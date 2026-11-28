@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parseLevel, initState, step, solve, hintMove, starsFor, Puzzle, normalizeSave, museumEntries, T, doorOpen, roomVariant } from '../src/sim.js';
 import { LEVELS, TOMBS } from '../src/levels.js';
+import { PAL, variantPalette } from '../src/textures.js';
 
 const mk = (rows, extra = {}) => parseLevel({ id: 99, tomb: 0, rows, par: 10, ...extra });
 const run = (P, moves) => { let last; for (const m of moves) last = P.move(m); return last; };
@@ -299,6 +300,20 @@ test('Certification Sweep A: every room has its own visual variant inside its to
     assert.equal(new Set(vs).size, 4, `tomb ${t}: no two rooms share a variant`);
   }
   for (let i = 1; i < LEVELS.length; i++) if (LEVELS[i].tomb === LEVELS[i - 1].tomb) assert.notEqual(roomVariant(LEVELS[i]), roomVariant(LEVELS[i - 1]), `rooms ${LEVELS[i - 1].id} and ${LEVELS[i].id} must not share a look`);
+});
+
+test('Certification completion pass: variant palettes are measurably separated (render-distance regression)', () => {
+  // The cycle-1 completion pass measured rooms 1 vs 4 (Saqqara v0 vs v3 — a room whose layout carries
+  // almost no carpet, so the tint is the only separator) at an average-frame colour distance of 2.4
+  // against the harness gate of > 6. Pin the palette-level guarantee behind that gate: for EVERY tomb
+  // palette, v3's floor must sit far from v0's, and all four variant floors must be distinct.
+  const rgb = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+  const d = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  for (const [name, P] of Object.entries(PAL)) {
+    const floors = [0, 1, 2, 3].map((v) => variantPalette(P, v).floorA);
+    assert.ok(d(floors[0], floors[3]) >= 40, `${name}: v3 floor too close to v0 (${d(floors[0], floors[3]).toFixed(1)})`);
+    for (let a = 0; a < 4; a++) for (let b = a + 1; b < 4; b++) assert.ok(d(floors[a], floors[b]) > 5, `${name}: variant ${a}/${b} floors nearly identical (${d(floors[a], floors[b]).toFixed(1)})`);
+  }
 });
 
 test('Certification Sweep A: a pre-2F-shaped save (12-room era) loads unbroken and keeps progressing', () => {

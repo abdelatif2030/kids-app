@@ -14,10 +14,16 @@ function rngf(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>
 /** Per-room palette variants (Certification Sweep A): rooms inside one tomb used to share byte-identical
  * textures. Variant v (0..3, the room's position in its tomb) shifts the floor/wall tints, darkens/lightens
  * the scene background and swaps the carpet to a clearly different colour scheme, so no two rooms of a tomb
- * look alike. All still code-drawn here — no image files. */
+ * look alike. All still code-drawn here — no image files.
+ * Completion pass (2026-11-28): the first full render-distance measurement caught Saqqara rooms 1 vs 4
+ * (v0 vs v3) at an average-frame colour distance of only 2.4 (gate > 6) — room 4's layout carries almost
+ * no carpet, so v3's original tint (0.10 toward dark brown) was its only separator and far too weak.
+ * v3 is now a deep plum at 0.28 (floorA distance from v0 is 59–80 across the five palettes; pinned by a
+ * unit test) — the tomb's deepest, evening room. v0/v1/v2 are untouched, so variant 0 keeps the exact
+ * pre-sweep look as decided. */
 const CARPET_SCHEMES = [null, ['#0f7a6a', '#084a40'], ['#2c4aa0', '#182a66'], ['#7a2a8a', '#481452']];
-const TINT_MIX = [0, 0.12, 0.24, 0.1];
-const TINT_TO = [null, '#ffffff', '#ffe9a8', '#2a1a08'];
+const TINT_MIX = [0, 0.12, 0.24, 0.28];
+const TINT_TO = [null, '#ffffff', '#ffe9a8', '#341830'];
 function mixHex(hex, to, f) {
   if (!to || !f) return hex;
   const a = parseInt(hex.slice(1), 16); const b = parseInt(to.slice(1), 16);
