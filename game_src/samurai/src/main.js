@@ -11,7 +11,7 @@ import * as THREE from 'three';
 import { Fight, STAGES, ARENA, normalizeSave, hasShield, campaignComplete } from './sim.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
-const SAMURAI_CLIPS = { trick: 3, bump: 3, lap: 2, near: 2, win: 2, lose: 2, count: 1 };
+const SAMURAI_CLIPS = { trick: 3, bump: 3, lap: 2, near: 2, win: 2, lose: 2, count: 1, shield: 2, campaign: 1 };
 import {
   mat, makeGuardian, makeRaider, makeGolem, makeScarab, makePylonGate, makeBrazier, makePalmTree, makeTemple,
   makeColumn, makeObelisk, makeSeatedStatue, makeFalconStatue, makeFelucca,
@@ -667,6 +667,9 @@ class Game {
       campaignDone = i + 1 === STAGES.length && campaignComplete(this.save);
       this.sound.play('win');
       this.voice.say('win');
+      // Shield/campaign lines wait out VoiceCoach's 4s gap after the win line.
+      if (shieldJustEarned) setTimeout(() => this.mode === 'results' && this.voice.say('shield'), 4500);
+      if (campaignDone) setTimeout(() => this.mode === 'results' && this.voice.say('campaign'), 4500);
       if (campaignDone) { // the campaign-complete celebration: golden sand fireworks over the arena
         this.petals.burst(f.p.x, 2.5, f.p.z, 160, 2.4);
         setTimeout(() => this.petals && this.petals.burst(0, 3, -3, 120, 2), 500);
@@ -763,6 +766,7 @@ class Game {
         this.petals.burst(e.x, 1.2, e.z, 30, 1.4);
         this._spark(e.x, 1.2, e.z, 16, 8);
         this._slice(t('shieldBlock'), e.x, e.z);
+        this.voice.say('shield');
         break;
       case 'hurt':
         this.sound.play('hurt');

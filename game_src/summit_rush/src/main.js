@@ -22,7 +22,7 @@ const PEAK_VIS = {
 import { Sound } from './audio.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
-const SUMMIT_CLIPS = { go: 2, nitro: 3, overtake: 3, near: 3, bump: 3, pickup: 2, win: 2, lose: 2, count: 1 };
+const SUMMIT_CLIPS = { go: 2, nitro: 3, overtake: 3, near: 3, bump: 3, pickup: 2, win: 2, lose: 2, count: 1, gust: 1, sled: 1 };
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { CSS, h, logo } from './ui.js';
 
@@ -512,8 +512,8 @@ class Game {
         case 'summit': this.sound.play('summit'); break;
         case 'finish': setTimeout(() => this._winCard(e.place), 1200); break;
         case 'lanterns': this.sound.play('summit'); this.voice.say('charge'); this._float(t('lanterns'), 'pill'); break;
-        case 'gust': this._float(t('gust'), 'wind'); this.sound.play('tailwind'); break;
-        case 'sledstart': this._float(t('sled'), 'pill'); this.sound.play('summit'); this._puff(mePos, 10, 1); break;
+        case 'gust': this._float(t('gust'), 'wind'); this.sound.play('tailwind'); this.voice.say('gust'); break;
+        case 'sledstart': this._float(t('sled'), 'pill'); this.sound.play('summit'); this.voice.say('sled'); this._puff(mePos, 10, 1); break;
         case 'sledcrystal': this.sound.play('crystal', this.streak); { const p = new THREE.Vector3(e.x, Y(e.s) + 0.8, -e.s); this._sparkle(p, 6, 0xffe27a); this._plus(`+${num(5)}`, p); } break;
         default:
       }
