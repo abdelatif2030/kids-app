@@ -9,6 +9,7 @@ import { Sound } from './audio.js';
 import { FQ_CSS } from './style.js';
 import { I, t } from './i18n.js';
 import { drawDoll, drawStage, BG_PICS } from './art.js';
+import { paintDoll3D } from './doll3d.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { makeThumbs } from './thumbs.js';
 import { STYLE_NAME, COLOR_NAME, HAIR_NAME } from './data.js';
@@ -272,6 +273,7 @@ class Game {
     const ang = o.angle || 0;
     const cs = Math.cos(ang);
     const turn = (2 / Math.PI) * Math.acos(Math.min(1, Math.abs(cs)));
+    if (!this._no3d) { try { paintDoll3D(c, cx, y0, s, look, t0, o); return; } catch (e) { this._no3d = true; } }
     c.save();
     if (cs < 0) { c.translate(cx, 0); c.scale(-1, 1); c.translate(-cx, 0); }
     drawDoll(c, cx, y0, s, look, t0, { ...o, turn });

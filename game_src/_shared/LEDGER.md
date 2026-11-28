@@ -72,3 +72,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - hero_tower: landscape tower widened (4.2:1 rooms), brighter. Frame looks like a leap (real depth, lit stone, arched windows). Clip being made.
 - hero_tower: floating golden dust motes in the hero room (3D points). Still need real combat motion in clip.
 - fashion_queen: DOM-heavy dress-up (closet/salon/pets/house/runway views) with a canvas drawDoll (art.js 171 lines) over 6 painted backdrops. Plan: replace drawDoll with a lit three.js doll (sphere/capsule body, hair/outfit colours from look) on a stage in front of the existing bg webp; menus already use art. Not started.
+- fashion_queen: doll3d.js wired (paintDoll tries 3D first, falls back). Landscape closet shows art girl sprite, not the 3D doll; tofu icons in tabs/HUD remain. Needs: find where the closet hero is drawn, show 3D doll, replace emoji. Not clip-ready.
