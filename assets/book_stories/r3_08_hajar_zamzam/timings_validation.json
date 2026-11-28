@@ -1,0 +1,124 @@
+[
+ {
+  "page": "title",
+  "audio": "r3_08_hajar_zamzam_title.mp3",
+  "duration_s": 4.24,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.739,
+  "first_word_ms": 227,
+  "last_word_end_ms": 3946,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r3_08_hajar_zamzam_p01.mp3",
+  "duration_s": 17.44,
+  "sentences": 2,
+  "pauses_detected": 7,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.715,
+  "first_word_ms": 254,
+  "last_word_end_ms": 17096,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r3_08_hajar_zamzam_p02.mp3",
+  "duration_s": 24.64,
+  "sentences": 5,
+  "pauses_detected": 10,
+  "boundaries_anchored": "8/8",
+  "speech_coverage": 0.637,
+  "first_word_ms": 401,
+  "last_word_end_ms": 24447,
+  "flags": [
+   "word 'فَسَأَلَتْهُ:' too long: 1640ms",
+   "word 'نَعَمْ.' too long: 2144ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r3_08_hajar_zamzam_p03.mp3",
+  "duration_s": 13.36,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.712,
+  "first_word_ms": 303,
+  "last_word_end_ms": 13098,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r3_08_hajar_zamzam_p04.mp3",
+  "duration_s": 18.44,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.723,
+  "first_word_ms": 245,
+  "last_word_end_ms": 18148,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r3_08_hajar_zamzam_p05.mp3",
+  "duration_s": 12.0,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.819,
+  "first_word_ms": 197,
+  "last_word_end_ms": 11684,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r3_08_hajar_zamzam_p06.mp3",
+  "duration_s": 15.8,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.821,
+  "first_word_ms": 354,
+  "last_word_end_ms": 15485,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "r3_08_hajar_zamzam_p07.mp3",
+  "duration_s": 19.2,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.731,
+  "first_word_ms": 276,
+  "last_word_end_ms": 18929,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r3_08_hajar_zamzam_p08.mp3",
+  "duration_s": 21.88,
+  "sentences": 2,
+  "pauses_detected": 10,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.682,
+  "first_word_ms": 312,
+  "last_word_end_ms": 21542,
+  "flags": [],
+  "status": "OK"
+ }
+]

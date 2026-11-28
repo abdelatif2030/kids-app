@@ -1,0 +1,124 @@
+[
+ {
+  "page": "title",
+  "audio": "r3_06_ibrahim_fire_title.mp3",
+  "duration_s": 4.2,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.755,
+  "first_word_ms": 203,
+  "last_word_end_ms": 3808,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r3_06_ibrahim_fire_p01.mp3",
+  "duration_s": 17.12,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.719,
+  "first_word_ms": 329,
+  "last_word_end_ms": 16771,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r3_06_ibrahim_fire_p02.mp3",
+  "duration_s": 16.2,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.731,
+  "first_word_ms": 244,
+  "last_word_end_ms": 15899,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r3_06_ibrahim_fire_p03.mp3",
+  "duration_s": 12.12,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.773,
+  "first_word_ms": 322,
+  "last_word_end_ms": 11856,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r3_06_ibrahim_fire_p04.mp3",
+  "duration_s": 14.56,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.749,
+  "first_word_ms": 272,
+  "last_word_end_ms": 14289,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r3_06_ibrahim_fire_p05.mp3",
+  "duration_s": 31.6,
+  "sentences": 4,
+  "pauses_detected": 14,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.731,
+  "first_word_ms": 301,
+  "last_word_end_ms": 31328,
+  "flags": [
+   "word 'أَرَادَ' overlaps a 0.43s silence by 0.43s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r3_06_ibrahim_fire_p06.mp3",
+  "duration_s": 12.44,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.696,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12178,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'وَقَالُوا:' too long: 1941ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "r3_06_ibrahim_fire_p07.mp3",
+  "duration_s": 21.68,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.81,
+  "first_word_ms": 229,
+  "last_word_end_ms": 21385,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r3_06_ibrahim_fire_p08.mp3",
+  "duration_s": 22.72,
+  "sentences": 3,
+  "pauses_detected": 10,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.684,
+  "first_word_ms": 231,
+  "last_word_end_ms": 22418,
+  "flags": [],
+  "status": "OK"
+ }
+]

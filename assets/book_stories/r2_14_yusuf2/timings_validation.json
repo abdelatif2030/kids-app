@@ -1,0 +1,142 @@
+[
+ {
+  "page": "title",
+  "audio": "r2_14_yusuf2_title.mp3",
+  "duration_s": 6.8,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.56,
+  "first_word_ms": 264,
+  "last_word_end_ms": 6474,
+  "flags": [
+   "word '—' too short: 56ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p01",
+  "audio": "r2_14_yusuf2_p01.mp3",
+  "duration_s": 14.08,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.754,
+  "first_word_ms": 276,
+  "last_word_end_ms": 13713,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r2_14_yusuf2_p02.mp3",
+  "duration_s": 14.32,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.744,
+  "first_word_ms": 0,
+  "last_word_end_ms": 14050,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r2_14_yusuf2_p03.mp3",
+  "duration_s": 17.76,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.78,
+  "first_word_ms": 294,
+  "last_word_end_ms": 17475,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r2_14_yusuf2_p04.mp3",
+  "duration_s": 12.04,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.689,
+  "first_word_ms": 315,
+  "last_word_end_ms": 11657,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r2_14_yusuf2_p05.mp3",
+  "duration_s": 16.28,
+  "sentences": 3,
+  "pauses_detected": 7,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.669,
+  "first_word_ms": 258,
+  "last_word_end_ms": 15796,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r2_14_yusuf2_p06.mp3",
+  "duration_s": 16.48,
+  "sentences": 1,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.675,
+  "first_word_ms": 225,
+  "last_word_end_ms": 16154,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r2_14_yusuf2_p07.mp3",
+  "duration_s": 17.32,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.759,
+  "first_word_ms": 227,
+  "last_word_end_ms": 16843,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "r2_14_yusuf2_p08.mp3",
+  "duration_s": 13.68,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.772,
+  "first_word_ms": 300,
+  "last_word_end_ms": 13388,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p09",
+  "audio": "r2_14_yusuf2_p09.mp3",
+  "duration_s": 22.2,
+  "sentences": 3,
+  "pauses_detected": 7,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.725,
+  "first_word_ms": 463,
+  "last_word_end_ms": 21891,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'صَابِرًا' too long: 1647ms",
+   "word 'وَطَيِّبًا،' too long: 2479ms"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

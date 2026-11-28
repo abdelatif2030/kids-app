@@ -1,0 +1,123 @@
+[
+ {
+  "page": "title",
+  "audio": "r5_38_thorn_title.mp3",
+  "duration_s": 2.08,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.633,
+  "first_word_ms": 0,
+  "last_word_end_ms": 1760,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r5_38_thorn_p01.mp3",
+  "duration_s": 13.08,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.795,
+  "first_word_ms": 274,
+  "last_word_end_ms": 12734,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r5_38_thorn_p02.mp3",
+  "duration_s": 13.92,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.704,
+  "first_word_ms": 290,
+  "last_word_end_ms": 13601,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r5_38_thorn_p03.mp3",
+  "duration_s": 11.6,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.745,
+  "first_word_ms": 287,
+  "last_word_end_ms": 11328,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r5_38_thorn_p04.mp3",
+  "duration_s": 15.0,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.726,
+  "first_word_ms": 333,
+  "last_word_end_ms": 14683,
+  "flags": [
+   "word 'الطَّرِيقِ.' overlaps a 0.47s silence by 0.47s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r5_38_thorn_p05.mp3",
+  "duration_s": 21.88,
+  "sentences": 2,
+  "pauses_detected": 7,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.734,
+  "first_word_ms": 284,
+  "last_word_end_ms": 21559,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r5_38_thorn_p06.mp3",
+  "duration_s": 11.0,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.789,
+  "first_word_ms": 225,
+  "last_word_end_ms": 10754,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r5_38_thorn_p07.mp3",
+  "duration_s": 11.48,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.767,
+  "first_word_ms": 292,
+  "last_word_end_ms": 11243,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r5_38_thorn_p08.mp3",
+  "duration_s": 13.76,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.79,
+  "first_word_ms": 0,
+  "last_word_end_ms": 13522,
+  "flags": [],
+  "status": "OK"
+ }
+]

@@ -1,0 +1,110 @@
+[
+ {
+  "page": "title",
+  "audio": "r3_22_adam_names_title.mp3",
+  "duration_s": 4.2,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.783,
+  "first_word_ms": 244,
+  "last_word_end_ms": 3980,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r3_22_adam_names_p01.mp3",
+  "duration_s": 11.28,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.765,
+  "first_word_ms": 284,
+  "last_word_end_ms": 11280,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "r3_22_adam_names_p02.mp3",
+  "duration_s": 14.76,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.679,
+  "first_word_ms": 301,
+  "last_word_end_ms": 14513,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r3_22_adam_names_p03.mp3",
+  "duration_s": 11.04,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.716,
+  "first_word_ms": 264,
+  "last_word_end_ms": 10654,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r3_22_adam_names_p04.mp3",
+  "duration_s": 11.16,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.725,
+  "first_word_ms": 199,
+  "last_word_end_ms": 10873,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r3_22_adam_names_p05.mp3",
+  "duration_s": 13.48,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.799,
+  "first_word_ms": 247,
+  "last_word_end_ms": 13204,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r3_22_adam_names_p06.mp3",
+  "duration_s": 9.44,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.851,
+  "first_word_ms": 255,
+  "last_word_end_ms": 9140,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r3_22_adam_names_p07.mp3",
+  "duration_s": 15.44,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.792,
+  "first_word_ms": 341,
+  "last_word_end_ms": 15075,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

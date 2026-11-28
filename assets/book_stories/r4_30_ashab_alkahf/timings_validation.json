@@ -1,0 +1,122 @@
+[
+ {
+  "page": "title",
+  "audio": "r4_30_ashab_alkahf_title.mp3",
+  "duration_s": 2.32,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.691,
+  "first_word_ms": 282,
+  "last_word_end_ms": 1886,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r4_30_ashab_alkahf_p01.mp3",
+  "duration_s": 15.84,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.784,
+  "first_word_ms": 284,
+  "last_word_end_ms": 15512,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r4_30_ashab_alkahf_p02.mp3",
+  "duration_s": 11.72,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.781,
+  "first_word_ms": 257,
+  "last_word_end_ms": 11392,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r4_30_ashab_alkahf_p03.mp3",
+  "duration_s": 19.2,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.791,
+  "first_word_ms": 250,
+  "last_word_end_ms": 18956,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r4_30_ashab_alkahf_p04.mp3",
+  "duration_s": 13.44,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.76,
+  "first_word_ms": 228,
+  "last_word_end_ms": 13151,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r4_30_ashab_alkahf_p05.mp3",
+  "duration_s": 19.4,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.797,
+  "first_word_ms": 332,
+  "last_word_end_ms": 19063,
+  "flags": [
+   "word 'وَيُقَلِّبُهُمْ' too long: 1912ms",
+   "word '«وَلَبِثُوا' overlaps a 0.38s silence by 0.38s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r4_30_ashab_alkahf_p06.mp3",
+  "duration_s": 16.64,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.752,
+  "first_word_ms": 273,
+  "last_word_end_ms": 16286,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r4_30_ashab_alkahf_p07.mp3",
+  "duration_s": 14.84,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.838,
+  "first_word_ms": 308,
+  "last_word_end_ms": 14507,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r4_30_ashab_alkahf_p08.mp3",
+  "duration_s": 16.52,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.807,
+  "first_word_ms": 228,
+  "last_word_end_ms": 16190,
+  "flags": [],
+  "status": "OK"
+ }
+]

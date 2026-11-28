@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r4_12_musa_shuayb_title.mp3",
+  "duration_s": 4.56,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.716,
+  "first_word_ms": 314,
+  "last_word_end_ms": 4207,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r4_12_musa_shuayb_p01.mp3",
+  "duration_s": 20.68,
+  "sentences": 2,
+  "pauses_detected": 8,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.727,
+  "first_word_ms": 297,
+  "last_word_end_ms": 20476,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r4_12_musa_shuayb_p02.mp3",
+  "duration_s": 14.36,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.734,
+  "first_word_ms": 286,
+  "last_word_end_ms": 14130,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r4_12_musa_shuayb_p03.mp3",
+  "duration_s": 14.96,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.768,
+  "first_word_ms": 0,
+  "last_word_end_ms": 14641,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r4_12_musa_shuayb_p04.mp3",
+  "duration_s": 16.52,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.744,
+  "first_word_ms": 249,
+  "last_word_end_ms": 16220,
+  "flags": [
+   "word 'رَبَّهُ:' overlaps a 0.49s silence by 0.49s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r4_12_musa_shuayb_p05.mp3",
+  "duration_s": 11.52,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.721,
+  "first_word_ms": 312,
+  "last_word_end_ms": 11183,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r4_12_musa_shuayb_p06.mp3",
+  "duration_s": 15.16,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.795,
+  "first_word_ms": 254,
+  "last_word_end_ms": 14914,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r4_12_musa_shuayb_p07.mp3",
+  "duration_s": 15.0,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.797,
+  "first_word_ms": 245,
+  "last_word_end_ms": 14715,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r4_12_musa_shuayb_p08.mp3",
+  "duration_s": 22.48,
+  "sentences": 2,
+  "pauses_detected": 9,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.736,
+  "first_word_ms": 292,
+  "last_word_end_ms": 22205,
+  "flags": [],
+  "status": "OK"
+ }
+]

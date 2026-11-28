@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r3_23_adam_tawba_title.mp3",
+  "duration_s": 3.6,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.708,
+  "first_word_ms": 185,
+  "last_word_end_ms": 3336,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r3_23_adam_tawba_p01.mp3",
+  "duration_s": 14.72,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.815,
+  "first_word_ms": 0,
+  "last_word_end_ms": 14405,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r3_23_adam_tawba_p02.mp3",
+  "duration_s": 11.56,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.771,
+  "first_word_ms": 198,
+  "last_word_end_ms": 11325,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r3_23_adam_tawba_p03.mp3",
+  "duration_s": 10.52,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.761,
+  "first_word_ms": 288,
+  "last_word_end_ms": 10232,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r3_23_adam_tawba_p04.mp3",
+  "duration_s": 10.08,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.775,
+  "first_word_ms": 250,
+  "last_word_end_ms": 9776,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r3_23_adam_tawba_p05.mp3",
+  "duration_s": 13.08,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.809,
+  "first_word_ms": 236,
+  "last_word_end_ms": 12615,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r3_23_adam_tawba_p06.mp3",
+  "duration_s": 10.0,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.758,
+  "first_word_ms": 264,
+  "last_word_end_ms": 9641,
+  "flags": [
+   "word 'الرَّحِيمُ،' overlaps a 0.49s silence by 0.49s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "r3_23_adam_tawba_p07.mp3",
+  "duration_s": 15.4,
+  "sentences": 2,
+  "pauses_detected": 7,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.74,
+  "first_word_ms": 314,
+  "last_word_end_ms": 15110,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r3_23_adam_tawba_p08.mp3",
+  "duration_s": 13.16,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.703,
+  "first_word_ms": 275,
+  "last_word_end_ms": 12866,
+  "flags": [],
+  "status": "OK"
+ }
+]

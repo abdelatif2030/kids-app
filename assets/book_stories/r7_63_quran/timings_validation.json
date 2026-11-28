@@ -1,0 +1,131 @@
+[
+ {
+  "page": "title",
+  "audio": "r7_63_quran_title.mp3",
+  "duration_s": 3.64,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.755,
+  "first_word_ms": 193,
+  "last_word_end_ms": 3471,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r7_63_quran_p01.mp3",
+  "duration_s": 15.36,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.827,
+  "first_word_ms": 225,
+  "last_word_end_ms": 15022,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "r7_63_quran_p02.mp3",
+  "duration_s": 7.08,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/3",
+  "speech_coverage": 0.83,
+  "first_word_ms": 0,
+  "last_word_end_ms": 6758,
+  "flags": [
+   "only 1/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r7_63_quran_p03.mp3",
+  "duration_s": 22.52,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.776,
+  "first_word_ms": 285,
+  "last_word_end_ms": 22136,
+  "flags": [
+   "word 'الْقُرْآنِ:' overlaps a 0.42s silence by 0.42s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r7_63_quran_p04.mp3",
+  "duration_s": 13.16,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.796,
+  "first_word_ms": 345,
+  "last_word_end_ms": 12870,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r7_63_quran_p05.mp3",
+  "duration_s": 6.4,
+  "sentences": 2,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/2",
+  "speech_coverage": 0.816,
+  "first_word_ms": 261,
+  "last_word_end_ms": 6069,
+  "flags": [
+   "only 0/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r7_63_quran_p06.mp3",
+  "duration_s": 12.88,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.854,
+  "first_word_ms": 305,
+  "last_word_end_ms": 12562,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r7_63_quran_p07.mp3",
+  "duration_s": 17.92,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.901,
+  "first_word_ms": 277,
+  "last_word_end_ms": 17593,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "r7_63_quran_p08.mp3",
+  "duration_s": 18.68,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/3",
+  "speech_coverage": 0.853,
+  "first_word_ms": 0,
+  "last_word_end_ms": 18310,
+  "flags": [
+   "only 1/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

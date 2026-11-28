@@ -1,0 +1,110 @@
+[
+ {
+  "page": "title",
+  "audio": "r1_41_hummara_title.mp3",
+  "duration_s": 2.64,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.752,
+  "first_word_ms": 275,
+  "last_word_end_ms": 2428,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r1_41_hummara_p01.mp3",
+  "duration_s": 14.56,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.779,
+  "first_word_ms": 188,
+  "last_word_end_ms": 14315,
+  "flags": [
+   "word 'الْحُمَّرَةُ.' overlaps a 0.63s silence by 0.63s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "r1_41_hummara_p02.mp3",
+  "duration_s": 13.88,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.77,
+  "first_word_ms": 285,
+  "last_word_end_ms": 13554,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r1_41_hummara_p03.mp3",
+  "duration_s": 14.72,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.754,
+  "first_word_ms": 332,
+  "last_word_end_ms": 14350,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r1_41_hummara_p04.mp3",
+  "duration_s": 12.44,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.745,
+  "first_word_ms": 258,
+  "last_word_end_ms": 12208,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r1_41_hummara_p05.mp3",
+  "duration_s": 10.16,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.772,
+  "first_word_ms": 272,
+  "last_word_end_ms": 9804,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r1_41_hummara_p06.mp3",
+  "duration_s": 11.8,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.681,
+  "first_word_ms": 275,
+  "last_word_end_ms": 11463,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r1_41_hummara_p07.mp3",
+  "duration_s": 13.32,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.813,
+  "first_word_ms": 282,
+  "last_word_end_ms": 12961,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]
