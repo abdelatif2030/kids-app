@@ -12,13 +12,15 @@ const repo = join(here, '..', '..');
 const out = join(repo, 'assets', 'book_stories', 'index.html');
 mkdirSync(dirname(out), { recursive: true });
 copyFileSync(join(here, 'src', 'index.html'), out);
-console.log('built', out);
+copyFileSync(join(here, 'library.json'), join(repo, 'assets', 'book_stories', 'library.json'));
+console.log('built', out, '+ library.json');
 
 const si = process.argv.indexOf('--standalone');
 if (si > -1) {
   const dir = process.argv[si + 1];
   mkdirSync(join(dir, 'fonts'), { recursive: true });
   copyFileSync(out, join(dir, 'index.html'));
+  copyFileSync(join(here, 'library.json'), join(dir, 'library.json'));
   for (const f of ['Tajawal-Regular.ttf', 'Tajawal-Bold.ttf'])
     copyFileSync(join(repo, 'assets', 'fonts', f), join(dir, 'fonts', f));
   cpSync(join(repo, 'assets', 'book_stories', 's01_thirsty_dog'),

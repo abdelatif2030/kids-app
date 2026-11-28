@@ -53,7 +53,7 @@ async function newPage(w, h, opts = {}) {
     await page.setRequestInterception(true);
     page.on('request', (r) => { if (r.url().endsWith('.mp3')) r.abort(); else r.continue(); });
   }
-  await page.goto(`http://127.0.0.1:${PORT}/book_stories/index.html`, { waitUntil: 'domcontentloaded', timeout: 60000 });
+  await page.goto(`http://127.0.0.1:${PORT}/book_stories/index.html?story=s01_thirsty_dog`, { waitUntil: 'domcontentloaded', timeout: 60000 });
   await page.waitForFunction(() => window.__book && document.getElementById('coverTitle').textContent.length > 3, { timeout: 20000 });
   return page;
 }
