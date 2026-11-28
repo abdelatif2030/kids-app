@@ -87,3 +87,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - viking_sling clip sent 00:24 (bot fixed: rec.mjs NOCLICK=1 env stops random clicks that burned shots; BOT return value is printed). Owed: 3D blocks/ground/slingshot, bigger actors, HUD tofu.
 - pearl_divers: 3D diver (8 swim frames) and 3D clam with pearl (src/actors3d.js), landscape column widened (Wc up to 1.0*ch). Held: divers still small, ledges/background art 2D, HUD tofu glyphs. Not a clear leap yet.
 - trick_or_treat: 8 costume kids now 3D (src/kid3d.js plugged into art.js sprite(), same 200x270 slot, run/jump poses). Ghost sheet is plain shaded cone, other costumes not yet frame-checked in play, background still 2D houses. Held, no clip.
+- trick_or_treat: kids enlarged ~1.5x in landscape; menu start click not matched by rec bot, gameplay frames unverified. Held.

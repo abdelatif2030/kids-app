@@ -310,7 +310,7 @@ class Game {
       if (z.type === 'pit') drawPit(g, x, gy, u, z.w, this.clock, th);
       else if (z.type === 'sprinkler') drawSprinkler(g, x, gy, u, sprinklerPhase(z, s.t), this.clock);
     }
-    for (const st of s.strays) drawKid(g, this._costumeFor({ c: st.c }), st.c, Math.floor(this.clock * 6) % 2, X(st.x), gy, 1.5 * u, true, Math.sin(this.clock * 8) * 0.1);
+    for (const st of s.strays) drawKid(g, this._costumeFor({ c: st.c }), st.c, Math.floor(this.clock * 6) % 2, X(st.x), gy, 2.0 * u, true, Math.sin(this.clock * 8) * 0.1);
     // crowd + hero
     this._crowd(g, s, X, u, gy);
     for (const z of s.L.hazards) { const x = X(z.x); if (x < -4 * u || x > W + 4 * u) continue; if (z.type === 'dog') drawDog(g, x, gy, u, this.clock, z.on); else if (z.type === 'jack') drawJack(g, x, gy, u, this.clock, z.w); }
@@ -358,7 +358,7 @@ class Game {
       const age = s.t - k.born;
       if (age < 0.7) { const p = age / 0.7; wx = k.from + (wx - k.from) * p; wy = Math.sin(p * Math.PI) * 1.4; }
       const sc = 1 - slot.lane * 0.06; const ph = wy > 0.05 ? 2 : Math.floor(this.clock * 11 + i) % 2;
-      drawKid(g, this._costumeFor(k), k.c, ph, X(wx) , gy - wy * u - slot.lane * 0.2 * u, 1.55 * u * sc, false, wy > 0.05 ? -0.08 : 0);
+      drawKid(g, this._costumeFor(k), k.c, ph, X(wx) , gy - wy * u - slot.lane * 0.2 * u, 2.3 * u * sc, false, wy > 0.05 ? -0.08 : 0);
     }
     const blink = hero.invuln > 0 && Math.floor(this.clock * 14) % 2 === 0;
     if (!blink) {
