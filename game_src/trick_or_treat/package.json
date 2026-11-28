@@ -2,10 +2,15 @@
   "name": "trick_or_treat",
   "private": true,
   "type": "module",
-  "description": "Rehlaty «حلاوة ولا مقلب» Halloween crowd runner (2D canvas). Built into assets/games/trick_or_treat/game.js",
+  "description": "Rehlaty \u00ab\u062d\u0644\u0627\u0648\u0629 \u0648\u0644\u0627 \u0645\u0642\u0644\u0628\u00bb Halloween crowd runner (2D canvas). Built into assets/games/trick_or_treat/game.js",
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=../../assets/games/trick_or_treat/game.js",
     "test": "node --test test/sim.test.js"
   },
-  "devDependencies": { "esbuild": "0.24.0" }
+  "devDependencies": {
+    "esbuild": "0.24.0"
+  },
+  "dependencies": {
+    "three": "0.170.0"
+  }
 }

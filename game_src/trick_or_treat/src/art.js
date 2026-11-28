@@ -1,3 +1,4 @@
+import { kid3dSprite } from './kid3d.js';
 // All pictures of «حلاوة ولا مقلب» drawn in code (canvas 2D): costume sprites, porches, hazards, the spider, parallax tiles.
 import { rng } from './sim.js';
 
@@ -142,10 +143,12 @@ function drawCostume(g, id, v, ph) {
   g.restore();
 }
 
+let no3d = false;
 const cache = new Map();
 export function sprite(id, v, ph) {
   const key = `${id}|${v % 3}|${ph}`;
   let c = cache.get(key);
+  if (!c && !no3d) { try { c = kid3dSprite(id, v, ph); cache.set(key, c); return c; } catch (e) { no3d = true; } }
   if (!c) {
     c = document.createElement('canvas'); c.width = 200; c.height = 270;
     const g = c.getContext('2d'); g.scale(2, 2); g.translate(0, 18);
