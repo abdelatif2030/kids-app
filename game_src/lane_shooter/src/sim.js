@@ -175,7 +175,7 @@ export class Run {
         if (rel < 46) t.z -= (this.easy ? 2.6 : 3.8) * dt;
         t.x += Math.sin(this.time * 2 + t.id * 1.7) * dt * 0.5;
       } else if (t.trait !== 'target' && t.trait !== 'grand' && rel < 46 && !t.boss) t.z -= (this.easy ? 2.2 : 3.2) * dt;
-      if (rel < 1.4 && Math.abs(t.x - this.x) < t.w / 2 + 1.2) {
+      if (rel < 1.4 && rel > -1.4 && Math.abs(t.x - this.x) < t.w / 2 + 1.2) {
         if (this.theme === 'squad' && t.trait === 'swim') {
           // reached the boat: the swimmer climbs aboard
           t.dead = true;
@@ -314,6 +314,17 @@ export const ARCHER_SCENES = [
 export function levelScene(theme, level) {
   const table = theme === 'archers' ? ARCHER_SCENES : SQUAD_SCENES;
   return table[Math.max(0, Math.min(table.length - 1, level | 0))];
+}
+
+/** HUD wind hint for the archers: which way the wind will bend the arrows
+ * ON SCREEN, and how hard. Arrows live at world x but render at −x (the
+ * camera mirrors the lane), and the wind adds +wind to a bullet's world x —
+ * so a positive wind drifts arrows toward screen-right. Pure, so the
+ * mapping is testable; the HUD shows 💨 + this string (archers only).
+ * Returns '·' for a calm bridge. */
+export function windHint(wind) {
+  if (!wind || Math.abs(wind) <= 0.2) return '·';
+  return (wind > 0 ? '➡' : '⬅').repeat(Math.abs(wind) >= 1 ? 2 : 1);
 }
 
 /** The Nile current for a rescue reach: strength and rhythm vary by reach

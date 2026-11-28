@@ -1,7 +1,9 @@
 // «عالم الأميرة» — the five girls' games for ages 2-4 as ONE game with five levels (owner 2026-11-22). A map of five big round doors:
 // dress up, hair salon, baby and pet, cupcake shop, butterfly garden. Every door is open (no locks); each one has six places inside and
-// gives ONE star when something is finished inside it. No spoken voice: the world plays interactive music (src/kit/music.js).
+// gives ONE star when something is finished inside it. The world plays interactive music (src/kit/music.js); the Phase 2H deep
+// layers speak out loud (DEEP_VOICE below) when they open and when they are finished.
 import { h } from '../../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../../cozy_kit/voice.js';
 import { music } from '../kit/music.js';
 import { CSS as KIT_CSS } from '../kit/kit.js';
 import { start as startDress } from '../dress/main.js';
@@ -44,6 +46,34 @@ export const DEEP_LAYERS = [
     { e: '👧', ar: 'نور', en: 'Nour' }, { e: '🐱', ar: 'القطة', en: 'Kitten' }, { e: '🐰', ar: 'الأرنوبة', en: 'Bunny' }, { e: '🐶', ar: 'الكلب', en: 'Puppy' }, { e: '👶', ar: 'البيبي', en: 'Baby' }] },
 ];
 export const deepFor = (id) => DEEP_LAYERS.find((d) => d.id === id) || null;
+
+/** Where the «More inside» pill may sit inside a room (Certification Sweep D).
+ * The pill is the world's own overlay, but every room lays out its own buttons
+ * differently (garden seed tray along the bottom, party guest slots bottom-left,
+ * salon options, cupcake options…), so NO fixed corner is free in all six rooms:
+ * a fixed bottom-left pill covered real room buttons in garden/party/salon/dress.
+ * Pure placement rule: try anchor spots in order (bottom-left first, so rooms
+ * where it is free keep the familiar spot) and take the first with zero overlap
+ * against the room's visible button rects; if every anchor is covered, take the
+ * least-covered one. btns = [left, top, right, bottom] in root coordinates. */
+export function pillSpot(pw, ph, W, H, u, btns) {
+  const cands = [
+    [3 * u, H - 2 * u - ph], [(W - pw) / 2, 2 * u], [(W - pw) / 2, 10.5 * u], [3 * u, 10.5 * u], [W - 3 * u - pw, 10.5 * u],
+    [2 * u, H * 0.44], [W - 2 * u - pw, H * 0.44], [(W - pw) / 2, H - 2 * u - ph], [W - 3 * u - pw, H - 2 * u - ph],
+  ];
+  let best = null;
+  for (const [x, y] of cands) {
+    let area = 0;
+    for (const b of btns) {
+      const ox = Math.max(0, Math.min(x + pw, b[2]) - Math.max(x, b[0]));
+      const oy = Math.max(0, Math.min(y + ph, b[3]) - Math.max(y, b[1]));
+      if (ox > 2 && oy > 2) area += ox * oy;
+    }
+    if (!best || area < best.area) best = { x, y, area };
+    if (area === 0) break;
+  }
+  return best;
+}
 
 /** The pure rules of one second-layer visit (no browser): tap a spot to reveal it;
  * garden spots need a second tap to bloom (seed -> flower). A spot counts once;
@@ -128,11 +158,27 @@ const CSS = `
 @media (prefers-reduced-motion:reduce){.gw-fairy{animation:none}}
 `;
 
+/** Phase 2H deep-layer voices: [ar, en] fallback text for each clip stem
+ * (voice/<lang>/deep_<id>_open.mp3 etc. under girls_world's assets). The
+ * stems have no _1 suffix, so they play via playClip, never say(). */
+export const DEEP_VOICE = {
+  deep_cupcake_open: ['طاولة الشاي! جهزي الطاولة حاجة حاجة!', 'The tea table! Set the table, one thing at a time!'],
+  deep_dress_open: ['ممر العرض! افتحي الهدايا وشوفي إيه جواها!', "The runway! Open the gifts and see what's inside!"],
+  deep_salon_open: ['غرفة المرايات! إيه الكنوز اللي مستخبية هنا؟', 'The mirror room! What treasures are hiding here?'],
+  deep_pet_open: ['ركن اللعب! يلا نلاقي اللعب كلها!', "The play corner! Let's find all the toys!"],
+  deep_garden_open: ['مواسم الجنينة! دوسي على البذرة مرتين عشان تفتح!', 'Garden seasons! Tap each seed twice to make it bloom!'],
+  deep_party_open: ['فلوكة النيل! ركبي الضيوف كلهم عشان نمشي وقت الغروب!', 'The Nile felucca! Board all the guests so we can sail at sunset!'],
+  deep_complete: ['برافو! لقيتي كل حاجة!', 'Bravo! You found everything!'],
+  deep_felucca_complete: ['الفلوكة ماشية على النيل وقت الغروب! يا سلام!', 'The felucca is sailing on the Nile at sunset! How lovely!'],
+};
+
 class World {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = (config.base || './').replace(/\/?$/, '/'); this.config = config;
     this.save = normalizeSave(config.save); music.setMuted(this.save.muted);
     music.setBase(this.base);
+    this.voice = new VoiceCoach({ base: this.base, lang: this.en ? 'en' : 'ar', girl: true });
+    this.voice.setMuted(this.save.muted);
     if (!document.getElementById('gw-style')) document.head.append(h('style', { id: 'gw-style' }, KIT_CSS + CSS));
     this.root = h('div', { class: 'gk-root gw-root', dir: this.en ? 'ltr' : 'rtl', style: 'background:none' });
     el.append(this.root);
@@ -141,7 +187,7 @@ class World {
     // the app's back (system back / the game's own arrow handled by the app) steps back INSIDE the world first: level -> map -> out
     window.__gameBack = () => { if (this.deepEl) { this._closeDeep(); return true; } if (this.game) { this._close(); return true; } return false; };
     // the first tap anywhere starts the sound (phones need a tap) and the background tune
-    this._gest = () => { music.unlock(); music.ambient(this.game ? 'play' : 'hub'); };
+    this._gest = () => { music.unlock(); this.voice.unlock(); music.ambient(this.game ? 'play' : 'hub'); };
     document.addEventListener('pointerdown', this._gest, true);
     this._hub();
   }
@@ -165,7 +211,7 @@ class World {
     // the gate for the older girls (owner 2026-11-22): "when you grow up: Fashion Queen" (ages 4+)
     hub.append(h('button', { class: 'gw-grow', 'aria-label': this.en ? 'When you grow up: Fashion Queen' : 'لما تكبري: ملكة الموضة', onclick: () => { music.tap(); this.post({ type: 'open_game', id: 'fashion_queen' }); } }, h('i', {}, '👑'), h('span', {}, this.en ? 'When you grow up: Fashion Queen' : 'لما تكبري: ملكة الموضة'), h('em', {}, this.en ? 'ages 4+' : '٤+ سنين')));
     hub.append(h('button', { class: 'gk-rb gw-back', 'aria-label': this.en ? 'Back' : 'رجوع', onclick: () => { music.stopAmbient(); this.post({ type: 'exit' }); } }, this.en ? '←' : '→'));
-    const snd = h('button', { class: 'gk-rb p gw-snd', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; music.setMuted(this.save.muted); snd.textContent = this.save.muted ? '🔇' : '🔊'; this._save(); } }, this.save.muted ? '🔇' : '🔊');
+    const snd = h('button', { class: 'gk-rb p gw-snd', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; music.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); snd.textContent = this.save.muted ? '🔇' : '🔊'; this._save(); } }, this.save.muted ? '🔇' : '🔊');
     hub.append(snd);
     this.root.append(hub);
     this.hub = hub;
@@ -204,12 +250,44 @@ class World {
       this._pillObs = new MutationObserver(syncPill);
       this._pillObs.observe(box, { childList: true, subtree: true });
       syncPill();
+      // Certification Sweep D: place the pill where it covers NONE of this room's
+      // own buttons (measured live — every room lays out differently). Re-measured
+      // on open, shortly after (art decode can shift trays), on resize, and whenever
+      // a room card closes (the places picker can change the stage layout).
+      this._placePill = () => {
+        if (!this.deepBtn || !this.game || this.game.box !== box) return;
+        const rr = this.root.getBoundingClientRect();
+        const pw = this.deepBtn.offsetWidth, ph = this.deepBtn.offsetHeight;
+        if (!pw || !ph || !rr.width) return;
+        const btns = [];
+        box.querySelectorAll('button').forEach((b) => {
+          if (!b.offsetParent) return;
+          const r = b.getBoundingClientRect();
+          if (r.width && r.height) btns.push([r.left - rr.left, r.top - rr.top, r.right - rr.left, r.bottom - rr.top]);
+        });
+        const spot = pillSpot(pw, ph, rr.width, rr.height, Math.min(rr.width, rr.height) / 100, btns);
+        this.deepBtn.style.left = `${Math.round(spot.x)}px`;
+        this.deepBtn.style.top = `${Math.round(spot.y)}px`;
+        this.deepBtn.style.right = 'auto';
+        this.deepBtn.style.bottom = 'auto';
+      };
+      this._pillResize = () => this._placePill();
+      window.addEventListener('resize', this._pillResize);
+      requestAnimationFrame(() => this._placePill());
+      setTimeout(() => this._placePill(), 450);
+      const syncPlace = () => { if (!box.querySelector('.gk-dim')) this._placePill(); };
+      this._pillPlaceObs = new MutationObserver(() => { clearTimeout(this._pillPlaceT); this._pillPlaceT = setTimeout(syncPlace, 160); });
+      this._pillPlaceObs.observe(box, { childList: true, subtree: true });
     }
   }
 
   _openDeep(level, def) {
     if (this.deepEl) return;
     music.unlock(); music.tap();
+    // Phase 2H: the deep layer introduces itself out loud as it opens.
+    const openStem = `deep_${level.id}_open`;
+    const openText = DEEP_VOICE[openStem];
+    if (openText) { this.voice.unlock(); this.voice.playClip(openStem, this.en ? openText[1] : openText[0]); }
     const room = new DeepRoom(def);
     const el = h('div', { class: 'gw-deep', 'data-deep-layer': level.id, style: `background:linear-gradient(180deg,${def.sky[0]},${def.sky[1]})` });
     const done = h('div', { class: 'gw-deep-done' });
@@ -253,6 +331,10 @@ class World {
     if (doneEl) doneEl.textContent = level.id === 'party'
       ? (this.en ? '⭐ The felucca sails at sunset! ⭐' : '⭐ الفلوكة ماشية وقت الغروب! ⭐')
       : (this.en ? '⭐ You found everything! ⭐' : '⭐ لقيتي كل حاجة! ⭐');
+    // Phase 2H: finishing a deep layer earns its celebration voice line.
+    const doneStem = level.id === 'party' ? 'deep_felucca_complete' : 'deep_complete';
+    const doneText = DEEP_VOICE[doneStem];
+    this.voice.unlock(); this.voice.playClip(doneStem, this.en ? doneText[1] : doneText[0]);
   }
 
   _closeDeep() { if (this.deepEl) { this.deepEl.remove(); this.deepEl = null; } music.tap(); }
@@ -261,6 +343,10 @@ class World {
     if (!this.game) return;
     this._closeDeep();
     if (this._pillObs) { this._pillObs.disconnect(); this._pillObs = null; }
+    if (this._pillPlaceObs) { this._pillPlaceObs.disconnect(); this._pillPlaceObs = null; }
+    if (this._pillPlaceT) { clearTimeout(this._pillPlaceT); this._pillPlaceT = null; }
+    if (this._pillResize) { window.removeEventListener('resize', this._pillResize); this._pillResize = null; }
+    this._placePill = null;
     if (this.deepBtn) { this.deepBtn.remove(); this.deepBtn = null; }
     try { this.game.api.dispose(); } catch (_) { /* fine */ }
     this.game.box.remove(); this.game = null;
@@ -275,6 +361,7 @@ class World {
     document.removeEventListener('pointerdown', this._gest, true);
     window.__gameBack = null;
     if (this.game) { try { this.game.api.dispose(); } catch (_) { /* fine */ } }
+    this.voice.dispose();
     music.stopAmbient(); this.ro.disconnect(); this.root.remove();
   }
 }

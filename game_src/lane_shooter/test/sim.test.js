@@ -1,6 +1,7 @@
 import { test } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { Run, buildRoad, levelLen, normalizeSave, ROAD, THEMES, CREW_FRIENDS, crewAlbum, crewClipName, SQUAD_SCENES, ARCHER_SCENES, levelScene, currentFor } from '../src/sim.js';
+import { Run, buildRoad, levelLen, normalizeSave, ROAD, THEMES, CREW_FRIENDS, crewAlbum, crewClipName, SQUAD_SCENES, ARCHER_SCENES, levelScene, currentFor, windHint } from '../src/sim.js';
 
 /** Deterministic fingerprint of a built road (kinds, traits, positions, hp,
  * gate values, cage frees) — pins existing content byte-for-byte in effect. */
@@ -260,6 +261,41 @@ test('director protocol: the Nile current differs per reach and stays gentle; ar
   assert.equal(new Run({ level: 0, seed: 3, theme: 'archers' }).current.amp, 0);
 });
 
+test('cert D regression: a hazard already passed can never hit from behind', () => {
+  // CERT D audit found the enemy collision had no lower z-bound: every live
+  // hazard BEHIND the squad whose lane the squad re-entered "hit" again —
+  // a teleport probe lost a full crew of 40 to hazards up to 700 m behind.
+  for (const theme of ['squad', 'archers']) {
+    const r = new Run({ level: 3, seed: 5, theme });
+    const hz = r.things.find((t) => t.kind === 'enemy' && !t.boss && t.trait !== 'swim');
+    assert.ok(hz, `${theme}: a hazard exists`);
+    r.n = 20; r.peak = 20;
+    hz.z = r.zs - 6; // already passed, 6 m behind
+    r.x = hz.x; r.targetX = hz.x; // squad squarely in its lane
+    const ev = r.step(1 / 30);
+    assert.ok(!ev.some((e) => e.type === 'hurt'), `${theme}: no phantom hurt from behind`);
+    assert.equal(r.n, 20, `${theme}: crew untouched by a passed hazard`);
+    assert.ok(!hz.dead, `${theme}: passed hazard not consumed from behind`);
+    // …while a hazard AT the squad still connects, as before
+    hz.z = r.zs + 0.4;
+    const ev2 = r.step(1 / 30);
+    if (theme === 'squad') assert.ok(ev2.some((e) => e.type === 'hurt'), 'squad: a log at the boat still hurts');
+  }
+});
+
+test('cert D: windHint maps every bridge wind to its on-screen arrow drift', () => {
+  // arrows render at -x, so a positive wind (world +x) drifts them screen-right
+  assert.equal(windHint(-1.4), '⬅⬅');
+  assert.equal(windHint(-0.7), '⬅');
+  assert.equal(windHint(0), '·');
+  assert.equal(windHint(0.7), '➡');
+  assert.equal(windHint(1.4), '➡➡');
+  for (let i = 0; i < THEMES.archers.levels; i++) {
+    const r = new Run({ level: i, seed: 3, theme: 'archers' });
+    assert.equal(windHint(r.wind), windHint(((i * 29) % 5 - 2) * 0.7), `bridge ${i + 1} wind hint`);
+  }
+});
+
 test('rescue has sixteen Nile reaches; a robot rescuer and a robot archer both finish their games', () => {
   for (let i = 0; i < 16; i++) assert.ok(buildRoad(i, 5, 'squad').things.some((t) => t.boss), `rescue level ${i + 1} boss`);
   function playT(level, theme, opts = {}) {
@@ -274,4 +310,14 @@ test('rescue has sixteen Nile reaches; a robot rescuer and a robot archer both f
   wins = 0;
   for (let i = 0; i < 8; i++) { const r = playT(i, 'archers', { bow: Math.min(3, i >> 1), rank: Math.min(4, i >> 1) }); if (r.state === 'done') wins += 1; }
   assert.ok(wins >= 6, `archers levels ${wins}/8 won`);
+});
+
+test('P2H voices: crew clip names map every friend to its voice file stem', () => {
+  for (const f of CREW_FRIENDS) assert.equal(crewClipName({ id: f.id }), `crew${f.id}_1`);
+  assert.equal(crewClipName({ id: 1 }), 'crew1_1');
+});
+
+test('P2H voices: crew album listen buttons play each rescued friend fact (game.js wiring)', () => {
+  const game = fs.readFileSync(new URL('../src/game.js', import.meta.url), 'utf8');
+  assert.ok(game.includes("playClip(crewClipName(e), en ? e.fact.en : e.fact.ar)"), 'crew card has a tap-to-listen button');
 });

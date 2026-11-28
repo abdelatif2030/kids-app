@@ -6,7 +6,7 @@
 //             arc, the wind bends them, the targets are wooden dummies on the far bank.
 // three.js, everything drawn from shapes in code, sound made live. No network, no ads, no tracking.
 import * as THREE from 'three';
-import { Run, ROAD, LANES, normalizeSave, BOW_COST, RANK_COST, crewAlbum, levelScene } from './sim.js';
+import { Run, ROAD, LANES, normalizeSave, BOW_COST, RANK_COST, crewAlbum, crewClipName, levelScene, windHint } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -42,6 +42,7 @@ const S = {
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
   album: ['ألبوم الفرقة', 'Crew Album'], albumSub: ['كل مرحلة على النيل ليها صاحب — أنقذه وكمّل المرحلة عشان تتعرّف عليه!', 'Every Nile reach has a friend — rescue them and finish the reach to meet them!'],
   lockedFact: ['لسه سرّ — كمّل المرحلة عشان تعرفه!', 'Still a secret — finish the reach to learn it!'],
+  listen: ['اسمع', 'Listen'],
 };
 const I = makeI18n(S);
 
@@ -387,12 +388,22 @@ class Game {
         W.add(mesh(geo.sphere, M(0x6e5226), bx, 2.6, z + 1.15, 0.85, 0.85, 0.85));
         W.add(mesh(geo.sphere, M(0x8a6a34), bx, 2.55, z + 1.35, 0.6, 0.6, 0.6));
         break;
-      case 'city': case 'highway': { // El Galaa / 6th of October: city buildings of varied heights
+      case 'city': { // El Galaa: street-level city buildings of varied heights
         const cols = [0xd8c8a8, 0xb8c4cc, 0xe0b090, 0xc4ccd8];
         for (let i = 0; i < 3; i++) {
           const hh = 3.5 + ((z * 7 + i * 3) % 4);
           W.add(mesh(geo.box, M(cols[(i + ((z / 14) | 0)) % 4]), bx + side * i * 1.4, hh / 2, z - 2.6 + i * 2.6, 2.4, hh, 2.4));
         }
+        break;
+      }
+      case 'highway': { // 6th of October: an ELEVATED flyover runs beside the deck — pillars, a raised roadway, little cars on top; low buildings behind it. (Split from 'city' in the CERT D audit: the two bridges shared one dressing case and read as the same place.)
+        const fx = bx + side * 1.2;
+        W.add(mesh(geo.box, M(0x8a8478), fx, 5.2, z, 3.2, 0.5, 26));
+        for (const dz of [-9, 0, 9]) W.add(mesh(geo.box, M(0x6e6a62), fx, 2.6, z + dz, 0.7, 5.2, 0.7));
+        const carCols = [0xe84a3a, 0x2a9ae8, 0xffd23a, 0x3aa88a];
+        for (let i = 0; i < 3; i++) W.add(mesh(geo.box, M(carCols[(i + ((z / 14) | 0)) % 4]), fx + (i - 1) * 0.7, 5.85, z - 8 + i * 7, 1.1, 0.8, 2.2));
+        W.add(mesh(geo.box, M(0xd8c8a8), bx + side * 4.6, 2.2, z - 3, 2.6, 4.4, 2.6));
+        W.add(mesh(geo.box, M(0xb8c4cc), bx + side * 4.6, 1.6, z + 3.4, 2.4, 3.2, 2.4));
         break;
       }
       case 'sea': // Stanley: corniche wall + white wave caps on the water side
@@ -616,6 +627,7 @@ class Game {
         h('div', { style: 'font-weight:900' }, en ? e.name.en : e.name.ar),
         h('div', { style: 'opacity:.75;font-size:calc(var(--u)*3)' }, en ? e.name.ar : e.name.en),
         h('div', { style: 'font-size:calc(var(--u)*3.4);line-height:1.5' }, en ? e.fact.en : e.fact.ar),
+        h('button', { style: 'font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.2);color:#fff;background:rgba(255,255,255,.25);border:calc(var(--u)*.4) solid rgba(255,255,255,.7);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*2.4);cursor:pointer', 'aria-label': I.t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(crewClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', I.t('listen')),
         h('div', {}, '⭐'.repeat(this.save.stars[e.id] || 0)))
       : h('div', { style: 'background:rgba(0,0,0,.25);border-radius:calc(var(--u)*3);padding:calc(var(--u)*2);text-align:center' },
         h('div', { style: 'font-size:calc(var(--u)*8);filter:brightness(0);opacity:.55' }, '🦆'),
@@ -659,7 +671,8 @@ class Game {
     const pause = h('button', { class: `${p}-round`, 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, '⏸');
     this.barEl = h('b', { style: 'width:0%' });
     this.layer.append(h('div', { class: `${p}-top` }, back, h('div', { class: `${p}-pill` }, this.cntEl), h('div', { class: `${p}-pill` }, this.coinEl), pause),
-      h('div', { class: `${p}-top`, style: 'top:calc(var(--u)*15)' }, h('span', {}, this.th.icon), h('div', { class: `${p}-bar` }, this.barEl), h('span', {}, '🏁')));
+      h('div', { class: `${p}-top`, style: 'top:calc(var(--u)*15)' }, h('span', {}, this.th.icon), h('div', { class: `${p}-bar` }, this.barEl), h('span', {}, '🏁'),
+        this.th.id === 'archers' ? h('div', { class: `${p}-pill` }, `💨 ${windHint(this.run.wind)}`) : null));
     this.hintEl = h('div', { class: `${p}-hint`, style: 'top:calc(var(--u)*24)' });
     this.layer.append(this.hintEl);
     this._soundPill();
