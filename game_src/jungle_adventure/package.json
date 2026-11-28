@@ -2,12 +2,15 @@
   "name": "jungle-adventure",
   "private": true,
   "type": "module",
-  "description": "Rehlaty «مغامرة الأدغال» jungle auto-runner (2D canvas). Built into assets/games/jungle_adventure/game.js",
+  "description": "Rehlaty \u00ab\u0645\u063a\u0627\u0645\u0631\u0629 \u0627\u0644\u0623\u062f\u063a\u0627\u0644\u00bb jungle auto-runner (2D canvas). Built into assets/games/jungle_adventure/game.js",
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=../../assets/games/jungle_adventure/game.js",
     "test": "node --test test/sim.test.js"
   },
   "devDependencies": {
     "esbuild": "0.24.0"
+  },
+  "dependencies": {
+    "three": "0.170.0"
   }
 }

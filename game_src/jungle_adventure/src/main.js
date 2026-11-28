@@ -5,6 +5,7 @@
 import { LEVELS, ROWS } from './levels.js';
 import { Sim, P } from './sim.js';
 import { setPics, THEMES, drawSolid, drawLedge, drawSpikes, drawHero, drawBeetle, drawBat, drawCoin, drawRelic, drawPower, drawFlag, drawGoal, drawShield } from './art.js';
+import { drawHero3D } from './hero3d.js';
 import { Backdrop } from './backdrop.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { Sound } from './audio.js';
@@ -110,7 +111,7 @@ class Game {
     this.canvas.width = Math.round(this.cw * this.dpr);
     this.canvas.height = Math.round(this.ch * this.dpr);
     // one tile: about 10.5 columns across a phone held upright, 9.5 rows on a wide screen
-    this.tile = Math.min(this.cw / 10.5, this.ch / 9.5) * this.dpr;
+    this.tile = Math.min(this.cw / 10.5, this.ch / (this.cw > this.ch * 1.15 ? 6.8 : 9.5)) * this.dpr;
     this.sprites.clear();
     if (this.backdrop) this.backdrop.build(this.canvas.width, this.canvas.height);
   }
@@ -377,6 +378,7 @@ class Game {
   }
 
   _drawHeroAt(g, x, y, s, hero = this.save.hero) {
+    if (!this._no3d) { try { drawHero3D(g, x, y, s, hero, lookOf(this.save, hero)); return; } catch (e) { this._no3d = true; } }
     drawHero(g, x, y, s, hero, lookOf(this.save, hero));
   }
 
