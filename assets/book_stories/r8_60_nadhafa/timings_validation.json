@@ -1,0 +1,112 @@
+[
+ {
+  "page": "title",
+  "audio": "r8_60_nadhafa_title.mp3",
+  "duration_s": 3.2,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.673,
+  "first_word_ms": 370,
+  "last_word_end_ms": 2876,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r8_60_nadhafa_p01.mp3",
+  "duration_s": 13.48,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.793,
+  "first_word_ms": 200,
+  "last_word_end_ms": 13170,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r8_60_nadhafa_p02.mp3",
+  "duration_s": 7.24,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.72,
+  "first_word_ms": 226,
+  "last_word_end_ms": 6785,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r8_60_nadhafa_p03.mp3",
+  "duration_s": 8.48,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/4",
+  "speech_coverage": 0.813,
+  "first_word_ms": 182,
+  "last_word_end_ms": 8232,
+  "flags": [
+   "only 1/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r8_60_nadhafa_p04.mp3",
+  "duration_s": 16.8,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.783,
+  "first_word_ms": 292,
+  "last_word_end_ms": 16430,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r8_60_nadhafa_p05.mp3",
+  "duration_s": 8.36,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/3",
+  "speech_coverage": 0.794,
+  "first_word_ms": 364,
+  "last_word_end_ms": 8049,
+  "flags": [
+   "only 1/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r8_60_nadhafa_p06.mp3",
+  "duration_s": 23.04,
+  "sentences": 2,
+  "pauses_detected": 8,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.749,
+  "first_word_ms": 366,
+  "last_word_end_ms": 22688,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r8_60_nadhafa_p07.mp3",
+  "duration_s": 17.44,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.751,
+  "first_word_ms": 271,
+  "last_word_end_ms": 17067,
+  "flags": [],
+  "status": "OK"
+ }
+]
