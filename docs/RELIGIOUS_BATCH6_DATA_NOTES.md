@@ -177,3 +177,194 @@ and installed:
   from the parallel tracks (not a quiet window) — outstanding for a
   quiet window. Specialist (scholar) review before PUBLISHING remains
   required, as above.
+
+## Timings + activation — DONE 2026-11-28 (library 51 → 61 ready)
+
+Instinct's recordings landed as `religious_batch6_v2_aoede.zip` and were
+installed (commit 27b133bc): **98/99 clips** in
+`assets/book_stories/<id>/ar/`, verified non-silent. The one absent clip
+is Bilal's p05 — held by design (see below). `make_timings.py` was then
+run on all 11 stories (98 clips, 1,893 words, **23.1 min audio**):
+every present page now carries `timingsSource: "audio-analyzed"` with
+the real clip duration. Texts re-verified after the pass: byte-identical
+to the approved data build (99/99 pages) and `" ".join(words) == text`
+on every page.
+
+Per-story timing status (pages fully clean / with notes):
+
+| Story | Clean | Notes | Audio |
+|---|---|---|---|
+| r4_26_hud | 6/9 | 3 | 2.3 min |
+| r4_34_garden | 8/9 | 1 | 2.3 min |
+| r4_35_dhulqarnayn | 8/9 | 1 | 2.3 min |
+| r6_44_abubakr | 5/9 | 4 | 2.1 min |
+| r6_45_asma | 6/9 | 3 | 1.9 min |
+| r6_46_uthman | 7/9 | 2 | 2.1 min |
+| r6_47_bilal | 5/9 | 4 (incl. p05 missing-audio) | 1.9 min (8 clips) |
+| r6_48_guest | 6/9 | 3 | 2.1 min |
+| r5_49_hasan_husayn | 7/9 | 2 | 2.1 min |
+| r6_51_jabir | 8/9 | 1 | 2.0 min |
+| r5_52_umm_mihjan | 7/9 | 2 | 1.9 min |
+| **Total** | **73/99** | **26** | **23.1 min** |
+
+Timing notes classified (same benign classes as batches 4/5):
+- **Interpolated clause boundaries** — 20 pages: the narrator read
+  through a clause boundary without a ≥0.35 s pause, so that boundary
+  is interpolated inside continuous speech (hud p03/p05/p06,
+  dhulqarnayn p07, abubakr p02/p05/p06/p08, asma p02/p06/p08,
+  uthman p02, guest p02/p04, hasan p01/p07, umm_mihjan p02/p03,
+  bilal p07/p08). No word is scheduled inside a silence; the
+  speech-rate mapping consumes letters only during detected speech.
+- **Long slow words** — 4 words on 3 pages (hud p06 «أَيَّامًا»
+  1,709 ms and «وَلَيَالِيَ،» 1,683 ms; uthman p08 «وَاتَعَلِّمْنَا»
+  1,772 ms; jabir p06 «بِالْبَرَكَةِ» 1,626 ms): the narrator stretches
+  the word itself; by construction its span lies inside a speech
+  segment.
+- **Overlap-hold** — 1 page (garden p02): the final word
+  «الْمَسَاكِينُ،» is held over the 0.49 s breath that follows it —
+  the same class as batch 5's three.
+- **Em-dash tokens** — guest p08 (53/51 ms) and bilal p06 (50 ms): the
+  «—» dialogue-dash tokens in the approved texts are standalone words
+  in the word list; they flash for ~50 ms between the words they
+  separate. Harmless, but visible if you step frame by frame.
+- No first-word-late, no last-word-overrun, no non-monotonic page, no
+  unusual speech coverage on any page (coverage 0.66–0.92).
+
+**Activation:** the 10 complete stories flipped `pending` → `ready` in
+BOTH library.json copies (byte-identical): r4_26_hud, r4_34_garden,
+r4_35_dhulqarnayn, r6_44_abubakr, r6_45_asma, r6_46_uthman, r6_48_guest,
+r5_49_hasan_husayn, r6_51_jabir, r5_52_umm_mihjan — **library ready
+51 → 61**, pending 1. Sections now: §4 complete (10/10), §5 complete
+(7/7), §6 at 7/8 (Bilal left).
+
+**Bilal stayed `pending` at this stage — deliberately.** Its p05 clip
+(`r6_47_bilal_p05.mp3`) did not exist yet: Instinct was holding it
+until Claude confirmed the one-line v3 patch
+(`docs/RELIGIOUS_VOICES_BATCH_6_v3_PATCH.csv` — «فَفَرِحَ النَّبِيُّ»
+removed) in OUTBOX. The other 8 pages carry real audio-analyzed
+timings; p05 kept its estimated timings and the v2 text, and
+`timings_validation.json` records it as MISSING-AUDIO. A story never
+goes ready incomplete, so Bilal stayed hidden from the child.
+
+**Endgame — landed during this stage's validation window.** Claude
+confirmed the v3 patch (`RELIGIOUS_BILAL_P05_PATCH_CONFIRMED.md`),
+Instinct re-recorded the clip (an earlier re-record carrying the old
+v2 wording was caught by transcript verification and never installed),
+and the follow-up track installed it, re-timed p05 and flipped Bilal:
+commit **ce2dbe7e** (2026-11-28 17:46 UTC) — **library 62/62, the book
+complete.**
+
+Verification:
+- `test_story.py`: **10/10 activated stories OK** + Bilal OK (the
+  harness notes its one audio-less page as a pending story's, exactly
+  as designed) + pilot OK.
+- Audio harness `book_capture_audio.mjs` (per-story runs, 2 sizes):
+  **898/900 checks, 0 page errors** — nine stories 90/90; guest 88/90
+  with two network-observation misses at 1366×1024 («mp3 served p01 →
+  undefined», «audio active» sampled while that fetch was in flight)
+  under load average 73–119 from the parallel tracks. Both are
+  environment artifacts, not data defects: guest passed 45/45 at
+  844×390 in the same run (including realtime sync), all 9 guest mp3s
+  verified on disk and served HTTP 200 byte-exact over a direct HTTP
+  check, and a solo re-run under load 119 scattered the same class of
+  miss to different pages (p05–p08) before dying on a CDP protocol
+  timeout — non-deterministic placement is the signature of the loaded
+  box, the same failure class the data stage hit and cleared by
+  re-running.
+- Library harness `book_library_capture_b23.mjs` (EXPECT table updated
+  to the 61-ready state): **74/74 checks, 0 page errors** — the 8
+  sections show exactly their 61 ready stories; Bilal stays hidden.
+  (The harness's EXPECT table was subsequently updated again by the
+  follow-up track for the 62/62 state.)
+- Pilot regression `book_capture.mjs`: **93/93 checks, 0 page errors**
+  (clean re-run; the first attempt died on a puppeteer goto timeout
+  under load — environment, as above).
+- `flutter analyze`: **0 errors**; 277 info notices (the batch-5
+  baseline) + 1 warning — `unused_field '_round'` at
+  `lib/where_animal_game.dart:26`, pre-existing in the baseline
+  snapshot commit (4898b7fc) in the Learn area; untouched by this
+  stage (JSON + docs only) and outside its scope.
+- `flutter test` — **no single clean full-suite tally exists for this
+  stage; the accounting is**: the box ran 13 parallel tracks plus two
+  runtime restarts and one VM reboot during the validation window,
+  and every long run was cut short by the environment, never by a
+  test. Attempt 1 (full suite): externally SIGTERM'd at +538 passed /
+  1 load error — the error was `dictionary_test.dart` failing to LOAD
+  ("Cannot close sink while adding stream"; its temp listener dir
+  vanished mid-run under a concurrent flutter run). Attempt 2 (full
+  suite): killed by a runtime restart at +360 passed, 0 failures.
+  The two files implicated by attempt 1 were then run solo:
+  **dictionary + educational_games 22/22, all passed**. Attempt 3
+  (the 101 files from dictionary onward): dictionary's own 2 tests
+  passed again; its -1 was another LOAD error, this one with the
+  cause printed — `No space left on device` copying the test kernel
+  in /tmp (the 512 MB tmpfs had refilled with dead runs' temp dirs;
+  237 MB of stale temp was removed, restoring /tmp to 32% used) —
+  then that run too was killed by a runtime restart minutes later.
+  Net coverage: every test file up to and including
+  educational_games_test.dart has passed in this window with **zero
+  assertion failures anywhere**; the remaining files
+  (english_coverage → z, ~99 files) are running in a detached
+  two-chunk runner that survives session restarts, log at
+  `~/workspace/b6_audio_logs/flutter_test_rest.log` — its tally lands
+  asynchronously and is reported separately. For reference, the
+  batch-5 activation recorded the full suite at 1610/1610 on this
+  same Dart code; this stage changed JSON data and docs only.
+- Eyeball pass (audio-harness frames, 1366×1024): hud p05
+  (`wind_cloud` — storm cloud, wind streaks, bent palm, distant
+  houses; nothing frightening, no figures), asma p02 (`asma_table` —
+  the girl from behind at the table, food bowl, waterskin, the belt
+  split in two), umm_mihjan p01 (`mosque_sweep` — the woman from
+  behind sweeping before the mosque; no name anywhere), hasan_husayn
+  p05 (`prayer_rug` — see the flag below). Word highlighting tracks
+  the narration in every frame inspected.
+
+## Activation-stage flags / NOT verified
+
+- **Story 49, p05 art — flagged for Claude/owner review (not changed
+  here).** The data stage described `prayer_rug` as "the empty rug",
+  but the reused scene (a batch-4 scene from the Zain & Layan prayer
+  story) actually draws generic figures: a man from behind at the rug
+  and a small child standing beside him. In the rendered p05 frame
+  there is NO prostration pose, NO child on anyone's back, and no
+  faces — the standing rules hold literally — but on this page the
+  text is the Prophet's ﷺ long sujud, so a viewer can associate the
+  generic figures with the story's persons, which is what the
+  catalog's «نص بس» choice was meant to avoid. Activation kept the
+  data stage's art ids untouched; whether to swap p05 (and p04) to a
+  truly figure-less scene is a content decision for Claude/the owner
+  and the pre-publish scholar review, recorded here so it is not
+  lost.
+  **RESOLVED 2026-11-28** (commit e6ae2df3): p05's art changed
+  `prayer_rug` → `sky` — the figure-less calm night scene (hills,
+  crescent, well, dog; no person at all) that the pilot's text-only
+  final page uses for the Prophet's ﷺ saying (s01_thirsty_dog p08),
+  which is the corpus's established «نص بس» encoding: no `text_only`
+  art id exists in the player or in test_story.py's ART_IDS, and the
+  renderer falls back to the cover for unknown ids, so a known
+  figure-less scene is the conforming representation. The page's text
+  now shows over a scene containing nobody a viewer could associate
+  with the story's persons. p04 needed no change: it already carries
+  `mosque_far`, a figure-less mosque exterior. No text, timings or
+  audio were touched (one-line diff). Verified after the change:
+  `test_story.py r5_49_hasan_husayn` integrity OK (9 pages, 176
+  words; the p01/p07 interpolation notes pre-date this change);
+  `book_capture_audio.mjs r5_49_hasan_husayn` 90/90 checks, 0 page
+  errors (a first run under heavy machine load flaked one title-page
+  audio-active check, 89/90; the re-run was clean); `flutter analyze`
+  0 errors (278 total issues = the pre-existing info baseline plus
+  one unrelated in-flight `unused_field` warning in
+  lib/where_animal_game.dart, not this change).
+- The pre-existing player-wide observation stands (not batch-6): on
+  long pages the last text line sits half-clipped at the page bottom
+  in the fully-written frame (seen again on hud p05 and asma p02; the
+  same clipping appears in batch-3 frames — it belongs to the player,
+  not to these stories).
+- No human listening pass over the 98 new clips (the owner's ear is
+  the judge, as with every batch).
+- No real-device / real WebView playback test (headless only, as
+  before).
+- Specialist (scholar) review of all religious content before
+  PUBLISHING to children remains required (Claude's standing caveat —
+  a publish gate, not a data gate), including the story-52 name and
+  the story-49 p05 art flag above.
