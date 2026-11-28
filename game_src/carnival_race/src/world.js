@@ -61,6 +61,22 @@ function at(o, x, y, z) {
 
 export const SKY = { top: new THREE.Color(0x1d1250), mid: new THREE.Color(0x7b2f8f), horizon: new THREE.Color(0xff9a6b), fog: new THREE.Color(0x8a3f8f) };
 
+// Certification Sweep A: per-track sky/fog/pano variation (code-drawn only, no new image files).
+// All 9 tracks shared one sunset sky, and tracks 7-9 reuse pano1/2/3 (also tracks 1-3's skies), so
+// several tracks read as the same place. Each track now gets its own sky gradient, fog colour and
+// pano tint. One row per track, in TRACKS order; a test pins all 9 triples distinct.
+export const TRACK_VARIANTS = [
+  { top: 0x1d1250, mid: 0x7b2f8f, horizon: 0xff9a6b, fog: 0x8a3f8f, panoTint: 0xffffff },
+  { top: 0x2a1a6a, mid: 0x9a3a7a, horizon: 0xffb36b, fog: 0x9a4a8f, panoTint: 0xffd8f0 },
+  { top: 0x0a1038, mid: 0x2a3a8f, horizon: 0xff9a8a, fog: 0x3a3a8f, panoTint: 0xc8d8ff },
+  { top: 0x3a1a5a, mid: 0xc25a7a, horizon: 0xffd8a0, fog: 0xa85a7a, panoTint: 0xffe0d0 },
+  { top: 0x0a2a4a, mid: 0x1a7a8a, horizon: 0xffc98a, fog: 0x2a7a8a, panoTint: 0xd0fff0 },
+  { top: 0x2a4a7a, mid: 0x7ab0d8, horizon: 0xfff0d8, fog: 0x8ab0d8, panoTint: 0xeaf6ff },
+  { top: 0x2a0a3a, mid: 0xa82a4a, horizon: 0xffb34a, fog: 0xa83a5a, panoTint: 0xffd8a8 },
+  { top: 0x1a2a5a, mid: 0xc27a2a, horizon: 0xffe0a0, fog: 0xc28a4a, panoTint: 0xfff0c8 },
+  { top: 0x0a3a6a, mid: 0x2a9ac2, horizon: 0xffd8b0, fog: 0x3a9ac2, panoTint: 0xd8f8ff },
+];
+
 export function makeSky() {
   const g = new THREE.Group();
   const m = new THREE.ShaderMaterial({
@@ -543,8 +559,11 @@ export class World {
     this.race = race;
     this.root = new THREE.Group();
     scene.add(this.root);
-    scene.fog = new THREE.Fog(SKY.fog, 70, 420);
-    scene.background = SKY.mid;
+    // per-track sky/fog variant (Sweep A); labels.variant is the track index
+    const variant = TRACK_VARIANTS[labels.variant ?? 0] || TRACK_VARIANTS[0];
+    this.variant = variant;
+    scene.fog = new THREE.Fog(variant.fog, 70, 420);
+    scene.background = new THREE.Color(variant.mid);
     const hemi = new THREE.HemisphereLight(0xffc2e8, 0x2a1650, 1.6);
     this.root.add(hemi);
     const sun = new THREE.DirectionalLight(0xffd0a0, 1.3);
@@ -553,6 +572,13 @@ export class World {
 
     this.sky = makeSky();
     this.sky.traverse((o) => { o.renderOrder = -20; });
+    // tint the sky dome's gradient for this track (the dome is the sky group's first child)
+    const dome = this.sky.children.find((o) => o.material && o.material.uniforms && o.material.uniforms.top);
+    if (dome) {
+      dome.material.uniforms.top.value.set(variant.top);
+      dome.material.uniforms.mid.value.set(variant.mid);
+      dome.material.uniforms.horizon.value.set(variant.horizon);
+    }
     this.root.add(this.sky);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshLambertMaterial({ color: 0x2b1660, emissive: 0x3a1a6e, emissiveIntensity: 0.6 }));
     water.rotation.x = -Math.PI / 2;
@@ -594,7 +620,7 @@ export class World {
       tex.wrapS = THREE.MirroredRepeatWrapping;
       tex.repeat.set(2, 0.66);
       tex.offset.set(0, 0.34);
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(R + 330, R + 330, 300, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }));
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(R + 330, R + 330, 300, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, color: variant.panoTint, side: THREE.BackSide, fog: false, depthWrite: false }));
       ring.position.set(c.x, 120, c.z);
       ring.renderOrder = -10;
       this.root.add(ring);

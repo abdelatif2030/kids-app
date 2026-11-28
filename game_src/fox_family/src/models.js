@@ -193,7 +193,10 @@ export function makeDen(season) {
 }
 
 /** A lane strip texture: grass (season), road with dashes, water, or a railway. */
-export function laneTexture(type, season) {
+const _hexRgb = (hex) => [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)];
+const _mixHex = (a, b, k) => { const A = _hexRgb(a); const B = [ (b >> 16) & 255, (b >> 8) & 255, b & 255 ]; return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * k)).join(',')})`; };
+
+export function laneTexture(type, season, grassTint = null) {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 32;
@@ -220,8 +223,9 @@ export function laneTexture(type, season) {
     g.fillRect(0, 8, 256, 3);
     g.fillRect(0, 21, 256, 3);
   } else {
-    const base = season === 'winter' ? '#f2f6fa' : season === 'autumn' ? '#7aa040' : '#5aaa3a';
-    const alt = season === 'winter' ? '#e4ecf4' : season === 'autumn' ? '#6c9238' : '#4f9c34';
+    let base = season === 'winter' ? '#f2f6fa' : season === 'autumn' ? '#7aa040' : '#5aaa3a';
+    let alt = season === 'winter' ? '#e4ecf4' : season === 'autumn' ? '#6c9238' : '#4f9c34';
+    if (grassTint !== null && grassTint !== undefined) { base = _mixHex(base, grassTint, 0.5); alt = _mixHex(alt, grassTint, 0.5); }
     g.fillStyle = base;
     g.fillRect(0, 0, 256, 32);
     g.fillStyle = alt;

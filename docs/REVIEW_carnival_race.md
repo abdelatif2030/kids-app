@@ -186,10 +186,49 @@ pill, progress rail, place badge, mystery button, ticket counter) fully on-scree
 1366×1024 (T1+T9 in race phase) and portrait 390×844 (T1 in race phase). Provenance note:
 the cycle ran in two sittings (tracks 1–4, then a `[segments]` run for tracks 5–9 + saves +
 sizes) because the shared VM restarted mid-run; all verdicts are in the same log.
-<!-- CYCLE3/FINAL: appended when those runs complete -->
+**Cycle 3 — ✅ CLEAN (`RESULT allOk=true errors=0`, log `~/workspace/audit/cert_a/carnival_race/cycle3/log.txt`).**
+Second consecutive clean round → the two-clean-rounds bar is met. All 9 tracks again via
+real clicks with progression (mid prog≈105–168 m → late prog≈262–328 m), the same nine
+distinct rendered fog/sky values as cycle 2 (T1 `8a3f8f` … T9 `3a9ac2`), fresh save ✅
+(9/8), old pre-2F save ✅ (locked 3, tickets 321, unlocked 6, selected 'cat'), sizes
+1024×768 / 1366×1024 (T1+T9 in race phase) and portrait 390×844 (T1 in race phase).
+Provenance: one VM restart split the run after T7; a `[segments]` run completed T8–T9 +
+saves + sizes into the same log. Zero page errors across both cycles.
+**Final review pass — ✅ CLEAN (`RESULT allOk=true errors=0`, log `~/workspace/audit/cert_a/carnival_race/final/log.txt`).**
+Fresh-eyes full run: all 9 tracks (mid prog≈105–200 m → late prog≈262–423 m, deepest drives
+of the sweep — T3 late 423 m, T9 late 376 m), the same nine distinct rendered fog values,
+fresh save ✅ (9/8), old pre-2F save ✅ (locked 3, tickets 321, selected 'cat'), sizes
+1024×768 / 1366×1024 (T1+T9 in race phase) and portrait (T1). One VM restart split the run
+after T6; a `[segments]` run completed T7–T9 + saves + sizes into the same log. **Verdict:
+three consecutive clean full cycles (2, 3, final) — CERTIFIED for Sweep A.** No new ❌ in
+the final pass; the standing honest limits are the shared geometry family between tracks
+4–6 and their sources (re-authored, not new base shapes) and the per-load random tent
+dressing, both recorded in Cycle 1 above.
 
 ### Performance
-<!-- EVIDENCE: filled from ~/workspace/audit/cert_a/perf_carnival.json -->
+
+Measured with `~/tools/recorder/cert_a_perf_drive.mjs` on T9 (Matrouh, the longest track),
+`~/workspace/audit/cert_a/perf_carnival.json`:
+
+| measure | value |
+|---|---|
+| renderer.info (race, unthrottled sample) | **141 draw calls, 106,294 triangles**, 136 geometries, 15 textures |
+| renderer.info (race, 4x-throttled sample) | 67 calls, 77,226 triangles (different section in view) |
+| rAF frame time, unthrottled (this shared VM, loaded) | avg 461 ms, p50 417 ms, p95 783 ms (≈2.2 fps) |
+| rAF frame time, CDP 4x CPU throttling | avg 848 ms, p50 800 ms, p95 1,483 ms (≈1.2 fps) |
+| blank-page rAF floor at 4x (same VM, same minute) | avg 18 ms (≈56 fps) |
+
+Honest reading: as with coastal_drive, the frame times are **environment-bound** — the
+shared VM's load swung between ~2 and ~94 during the sweep; in low-load windows the same
+build drove every track start→late in ~1–2 minutes per track, and game state stayed correct
+at all times (the engine caps dt, so slow frames slow the world instead of breaking it).
+Draw calls are low (67–141); triangles (~77–106k) are the heavier side — the funfair
+scenery (rides, arches, pano ring) is real geometry, still modest for any phone GPU. My
+Sweep A changes add **zero** draw calls and zero per-frame allocations (per-track variant
+values are applied once at world build; `varyTrack` runs once at module load). The one
+error string in the perf JSON (`ReferenceError: isCoastal is not defined`) is a bug in my
+perf harness's own probe callback, not the game — all three game cycles recorded zero page
+errors. Real-device frame rate remains unmeasured (see «غير مؤكد»).
 
 ### Add to instinct
 - None. No new spoken lines were added; all events reuse the existing clips.

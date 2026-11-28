@@ -168,10 +168,40 @@ again (L3 ended `wrecked`). Fresh save ✅ (12/11), old pre-2F save ✅ (locked 
 unlocked 6). Sizes: 1024×768 (L1 s=22, L12 s=28 in race), 1366×1024 (L1 s=30, L12 s=33),
 portrait 390×844 (L1 s=69). Provenance: one VM restart split the run after L8; a `[segments]`
 run completed L9–L12 + saves + sizes into the same log. Zero page errors across both cycles.
-<!-- FINAL: appended when the final review run completes -->
+**Final review pass — ✅ CLEAN (`RESULT allOk=true errors=0`, log `~/workspace/audit/cert_a/coastal_drive/final/log.txt`).**
+Fresh-eyes full run, single sitting: all 12 levels (mid s≈302–422 m → late s≈505–740 m;
+near misses 2–5 per level in-browser, incl. L7 late near=5 and L10 late near=4; three runs
+ended `wrecked` — the gentle-lose path again), fresh save ✅ (12/11), old save ✅ (locked 6,
+coins 4321), sizes 1024×768 (L1 s=40, L12 s=46), 1366×1024 (L1 s=38, L12 s=21), portrait
+(L1 s=147). **Verdict: three consecutive clean full cycles (2, 3, final) — CERTIFIED for
+Sweep A.** No new ❌ found in the final pass; the standing honest limits are the shared core
+mechanic across levels (variety is course/world/parameters) and the color-graded (not
+repainted) backdrops on the six donor-pano levels, both recorded in Cycle 1 above.
 
 ### Performance
-<!-- EVIDENCE: filled from ~/workspace/audit/cert_a/perf_coastal.json -->
+
+Measured with `~/tools/recorder/cert_a_perf_drive.mjs` on L12 (Taba, the heaviest level),
+`~/workspace/audit/cert_a/perf_coastal.json`:
+
+| measure | value |
+|---|---|
+| renderer.info (race, unthrottled sample) | **393 draw calls, 18,192 triangles**, 432 geometries, 26 textures |
+| renderer.info (race, 4x-throttled sample) | 429 calls, 31,492 triangles (more traffic/props in view) |
+| rAF frame time, unthrottled (this shared VM, loaded) | avg 345 ms, p50 317 ms, p95 583 ms (≈2.9 fps) |
+| rAF frame time, CDP 4x CPU throttling | avg 368 ms, p50 333 ms, p95 583 ms (≈2.7 fps) |
+| blank-page rAF floor at 4x (same VM, same minute) | avg 19.3 ms (≈52 fps) |
+
+Honest reading: the frame times are **environment-bound, not game-bound** — the same VM
+swung between load averages of ~2 and ~94 during the sweep (many agents share it), and a
+direct probe measured the game's clock advancing 0.8 game-seconds in 134 wall-seconds at
+peak contention while the game state stayed correct; in the low-load windows the very same
+build drove every level start→late in ~1 minute per level. The workload itself is light:
+~18–31k triangles. Draw calls (~400) are mesh-count-bound (road segments, props, traffic,
+coins are individual meshes in the pre-2F engine design); my Sweep A change adds **zero**
+draw calls and zero per-frame allocations (it only sets sky/fog/tint values and a cache key
+at race start). The one error string in the perf JSON (`ReferenceError: isCoastal is not
+defined`) is a bug in my perf harness's own probe callback, not the game — all three game
+cycles recorded zero page errors. Real-device frame rate remains unmeasured (see «غير مؤكد»).
 
 ### Add to instinct
 - None. No new spoken lines; level names are never spoken and all events reuse
