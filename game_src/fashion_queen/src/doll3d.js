@@ -73,8 +73,8 @@ function buildDoll(look) {
   // head
   body.add(mesh(sph, skinM, 0, 30, 0, 20, 23, 19));
   const eyeW = mat('#ffffff', { roughness: 0.2 }); const eyeC = mat(look.eye || '#4a2a1a', { roughness: 0.2 }); const pup = mat('#111');
-  const eyes = []; for (const sd of [-1, 1]) { const g = new THREE.Group(); g.position.set(sd * 8, Y(30), 17.2);
-    const w = new THREE.Mesh(sph, eyeW); w.scale.set(5, 4.8, 1.6); const ir = new THREE.Mesh(sph, eyeC); ir.scale.set(3.4, 3.5, 1); ir.position.z = 1.1; const p = new THREE.Mesh(sph, pup); p.scale.set(1.8, 1.9, 1); p.position.z = 1.7;
+  const eyes = []; for (const sd of [-1, 1]) { const g = new THREE.Group(); g.position.set(sd * 8.5, Y(31), 16.6);
+    const w = new THREE.Mesh(sph, eyeW); w.scale.set(6.6, 6.8, 1.8); const ir = new THREE.Mesh(sph, eyeC); ir.scale.set(4.6, 4.9, 1); ir.position.z = 1.1; const p = new THREE.Mesh(sph, pup); p.scale.set(2.5, 2.7, 1); p.position.z = 1.7;
     const hl = new THREE.Mesh(sph, mat('#fff', { emissive: 0xffffff })); hl.scale.set(1, 1, 0.5); hl.position.set(1.2, 1.4, 2.1); g.add(w, ir, p, hl); body.add(g); eyes.push(g); }
   body.userData.eyes = eyes;
   const lf = look.lash === 'glam' ? 3 : look.lash === 'wing' ? 2 : look.lash === 'long' ? 2 : 1;
@@ -82,7 +82,7 @@ function buildDoll(look) {
   if (look.shadow) for (const sd of [-1, 1]) { const m = mesh(sph, mat(look.shadow, { transparent: true, opacity: 0.8 }), sd * 8, 25.5, 16.6, 6.6, 3.2, 1); body.add(m); }
   if (look.blush) for (const sd of [-1, 1]) { const m = mesh(sph, mat(look.blush, { transparent: true, opacity: 0.55 }), sd * 12.5, 38, 15.8, 4.8, 3.2, 1.4); body.add(m); }
   body.add(mesh(sph, skinM, 0, 36, 18.8, 1.8, 2.1, 1.8));
-  body.add(mesh(sph, mat(look.lips || '#d88a8a', { roughness: 0.25 }), 0, 44.5, 16.3, 5, 2, 1.7));
+  { const sm = new THREE.Mesh(new THREE.TorusGeometry(5.2, 0.95, 8, 20, Math.PI * 0.75), mat(look.lips || '#e0607a', { roughness: 0.25 })); sm.position.set(0, Y(43), 17.2); sm.rotation.z = Math.PI * 1.125; body.add(sm); }
   // hair front: a cap above the brow plus side locks
   const cap = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 18, 0, Math.PI * 2, 0, 1.22), hairM); cap.scale.set(21.5, 24.5, 20.6); cap.position.set(0, Y(30), -0.5); body.add(cap);
   for (const sd of [-1, 1]) body.add(mesh(sph, hairM, sd * 19.5, 27, 2, 4.2, 12, 10));
