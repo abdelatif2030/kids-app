@@ -183,3 +183,30 @@ files; save shape unchanged (passport still save-pure); id/placement untouched.
 - Touch gestures beyond taps (salon rubbing, pet play, doll drag-rotate) were
   exercised in logic tests and earlier phases, not re-driven frame-by-frame
   in this protocol's captures.
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: 22/22 green.
+- Background audit (source level): THEME_ART = 8 theme sets + ROOM_ART = 6
+  room sets, all code-drawn and distinct.
+- Fresh real-click cycle (menu → play; frames at 844×390 / 1024×768 /
+  1366×1024 + portrait in ~/workspace/audit/cert_d/fashion_queen/cycle1/):
+  0 page errors; rAF fps 7.4 plain / 3.5 under 4x throttle before the fix
+  below, 4.2 / 1.5 after it (VM-contention floors under SwiftShader, not
+  device figures).
+- FLAG FOUND + FIXED by this sweep: the shared menubg shell's poster.webp
+  painted OVER this game's canvas across the whole stage area whenever a
+  menu panel was visible — the game's own menu stage (the palace hall and
+  Layla the doll waving in her gown) was completely hidden. Verified
+  first-hand by a dedicated probe
+  (~/workspace/audit/cert_d/fashion_queen/probe/): hiding the poster
+  changes 55.6% of frame pixels materially (fq_menubg_ON.png vs
+  fq_menubg_OFF.png). Fixed by removing the menubg include from this
+  game's own index.html (commit b42e84c1); poster.webp stays on disk
+  untouched. The post-fix menu frame (cycle1/menu_1024x768.png) shows the
+  doll back on her stage. The shared menubg.js itself was not changed.
+
+Verdict: ✅ CERTIFIED.

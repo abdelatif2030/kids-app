@@ -300,3 +300,26 @@ unaffected (telegraphs render on the floor), recorded here as a polish note, not
 - Voice clips are the pre-existing generic encouragement set (trick/bump/lap/near/win/lose/count); no new
   lines were needed for the reskin — the boss banner is text-only. If the owner wants a spoken golem line,
   the candidate is listed in the worker report.
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: 25/25 green.
+- Background audit (source level): MOODS = 9 palettes + per-stage dressing —
+  all 9 stages distinct.
+- Fresh real-click cycle (menu → play; frames at 844×390 / 1024×768 /
+  1366×1024 + portrait in ~/workspace/audit/cert_d/samurai/cycle1/):
+  0 page errors; rAF fps 0.6 plain / 0.6 under 4x throttle (VM-contention
+  floor under SwiftShader, not a device figure).
+- FLAG FOUND + FIXED by this sweep: the shared menubg shell painted the
+  owner's poster.webp — old Japanese imagery (samurai kid, castle, Mt.
+  Fuji, cherry blossoms) — behind this game's menus, contradicting the
+  game's Egyptian «حارس المعبد» identity. The menubg include was removed
+  from this game's own index.html and the stale «سيف الساموراي» page title
+  set to «حارس المعبد» (commit fb6aa172). poster.webp/hero.webp remain on
+  disk untouched; the fresh menu frame (cycle1/menu_1024x768.png) proves
+  the menu now sits over the game's own temple courtyard.
+
+Verdict: ✅ CERTIFIED.

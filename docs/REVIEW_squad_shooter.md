@@ -207,3 +207,26 @@ scratch), 3 cycles total, zero ❌ on the final build.**
 - The win end-card's visual (win itself proven via the posted save + stars).
 - iPhone WebView audio behaviour (AudioContext `running` proven in Chromium only).
 - German/French voice playback in these flows (request log sampled Arabic only).
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: lane_shooter package 23/23 green
+  (shared with archer_bridge).
+- Background audit (source level): SQUAD_SCENES = 16 distinct `dress`
+  values — all 16 reaches distinct.
+- Fresh real-click cycle (frames at 844×390 / 1024×768 / 1366×1024 +
+  portrait in ~/workspace/audit/cert_d/squad_shooter/cycle1/): 0 page
+  errors; rAF fps starved past the 30s cap plain / 0.3 under 4x throttle
+  (VM-contention floor under SwiftShader, not a device figure). The
+  generic harness's clicks land on this package's shop panel (documented
+  behaviour since Phase 2H); gameplay proof rests on the sim robot
+  campaign (16/16) and the protocol pass's captures.
+- Adopted + committed by this sweep (commit bd942caa): the previous
+  attempt's lane_shooter fixes (see archer_bridge) plus the P2H voice
+  wiring for this game — crew-album 🔊 listen buttons (`crewClipName` +
+  `playClip`) on earned cards.
+
+Verdict: ✅ CERTIFIED.

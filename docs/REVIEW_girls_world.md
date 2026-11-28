@@ -231,3 +231,27 @@ minimum three cycles run (five).**
 - The party room's six internal places share one stage background (sister-owned; flagged for the party game's own protocol pass).
 - Full sister-room *activities* were driven at the places level (picker + place switch + alive stage) and their completions are covered by the package unit tests; a full click-through of every sister activity (e.g. 3 dress looks) inside the world was not repeated in this pass.
 - The 43-webp compression pass remains out of scope (demo file budget unchanged by this pass: zero new files).
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: girls_games package 40/40 green.
+- Background audit (source level): DEEP_LAYERS = 6 distinct sky pairs +
+  decor sets across the 6 doors / 6 deep layers.
+- Fresh real-click cycle (frames at 844×390 / 1024×768 / 1366×1024 +
+  portrait in ~/workspace/audit/cert_d/girls_world/cycle1/): 0 page
+  errors; rAF fps 6.2 plain / 6.4 under 4x throttle (DOM game;
+  VM-contention floor under SwiftShader, not a device figure).
+- Adopted fix verified first-hand and committed by this sweep (commit
+  630b4610, together with the P2H deep-layer VoiceCoach wiring): the
+  «More inside» pill placement — `pillSpot()` (pure, unit-tested) + live
+  measurement place the pill at the first anchor with zero overlap
+  against each room's real button rects (the old fixed bottom-left pill
+  covered room buttons in garden/party/salon/dress). The deep-layer
+  capture harness was re-run by this sweep: DEEP-CAPTURE PASS, 0 errors —
+  dress/garden/party layers completed (5/5 found), pill clicked in every
+  room, back navigation restores rooms and hub.
+
+Verdict: ✅ CERTIFIED.

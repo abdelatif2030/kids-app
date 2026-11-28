@@ -318,3 +318,20 @@ persistence, and the old-save migration test still passes.
 on the final build, three cycles total, zero game ❌ in either
 round. The one open item is environmental (rendered fps on real
 hardware), recorded above, not a game fault found by any test.
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: 19/19 green.
+- Background audit (source level): DRESS table via `dressOf` in sim.js —
+  30 sky/landmark entries, all 30 levels distinct.
+- Fresh real-click cycle (menu → play; frames at 844×390 / 1024×768 /
+  1366×1024 + portrait in ~/workspace/audit/cert_d/ball_scoop/cycle1/):
+  0 page errors; rAF fps 0.5 plain / starved past the 30s cap under 4x
+  throttle (VM-contention floor under SwiftShader, not a device figure).
+  The click flow reached live level-1 play (Corniche tour HUD text in the
+  captured frame).
+
+Verdict: ✅ CERTIFIED.

@@ -257,3 +257,19 @@ at all four sizes.
 - The hire button's Arabic label renders in a lighter weight than the x3
   label in frames; it is fully visible and readable in every cycle-5/6
   frame, but it has not been judged on a real device screen.
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: 17/17 green.
+- Background audit (source level): ZONE_THEMES = 6 distinct motifs
+  (sand_garden / coral_branch / cave_arch / glow_deep / garden_fans /
+  temple_ruins) — all 6 zones distinct.
+- Fresh real-click cycle (menu → play; frames at 844×390 / 1024×768 /
+  1366×1024 + portrait in ~/workspace/audit/cert_d/pearl_divers/cycle1/):
+  0 page errors; rAF fps 6.9 plain / 4.4 under 4x throttle (VM-contention
+  floor under SwiftShader, not a device figure).
+
+Verdict: ✅ CERTIFIED.

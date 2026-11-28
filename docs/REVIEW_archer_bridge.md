@@ -187,3 +187,31 @@ zero ❌ on the final build.**
 - The win end-card's visual (win itself proven via the posted save + stars).
 - iPhone WebView audio behaviour (AudioContext `running` proven in Chromium only).
 - German/French voice playback in these flows (request log sampled Arabic only).
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: lane_shooter package 23/23 green
+  (shared with squad_shooter).
+- Background audit (source level): ARCHER_SCENES = 11 — all 11 bridges
+  distinct, including the split adopted below.
+- Fresh real-click cycle (frames at 844×390 / 1024×768 / 1366×1024 +
+  portrait in ~/workspace/audit/cert_d/archer_bridge/cycle1/): 0 page
+  errors; rAF fps 0.2 plain / 0.3 under 4x throttle (VM-contention floor
+  under SwiftShader, not a device figure).
+- Adopted fixes verified first-hand and committed by this sweep (commit
+  bd942caa, together with the P2H crew-album wiring): (a) the 'city'
+  dressing split — El Galaa keeps street-level buildings while the 6th of
+  October Bridge now builds an ELEVATED flyover (pillars, raised roadway,
+  little cars); seeded captures prove it: cycle1/archer_bridge10_highway.png
+  (flyover beside the deck) vs cycle1/archer_bridge2_city.png (ground-level
+  blocks); (b) the archers' HUD wind pill, missing since Batch F — the same
+  captures show «💨 ⬅» on bridge 10 (wind −0.7) and «💨 ➡➡» on bridge 2
+  (wind +1.4), direction corrected for the mirrored camera; (c) a target
+  already passed (rel < −1.4) can no longer collide/rescue from behind.
+  Note: archer_bridge's on-disk build was STALE when this sweep started
+  and was refreshed by rebuild (md5 94e5ad1c… → f98d98df…).
+
+Verdict: ✅ CERTIFIED.

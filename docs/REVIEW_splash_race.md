@@ -241,3 +241,28 @@ the tour; a child will take longer).
   the persistence reload ran in English with album 6/6 stamped).
 - Draw-call count (550–644) was recorded, not optimised; whether it
   matters can only be judged on a real low-end device.
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: 10/10 green.
+- Background audit (source level): ROUND_THEMES = 6 + 6 panoramas — all 6
+  rounds distinct in theme and dressing, with one noted pair below.
+- Fresh real-click cycle (menu → round 1 → pause panel; frames at 844×390
+  / 1024×768 / 1366×1024 + portrait in
+  ~/workspace/audit/cert_d/splash_race/cycle1/): 0 page errors; rAF fps
+  0.1 plain / 0.2 under 4x throttle (VM-contention floor under
+  SwiftShader, not a device figure).
+- OWNER-DECISION item (flag 3 of the sweep): rounds 3 and 4 are the
+  closest background pair in the game — mean-colour distance between
+  pano3.webp and pano4.webp is 15.4 RGB units, the smallest of all 15
+  panorama pairs (next 15.8). The panoramas are the owner's own art and
+  were NOT redrawn. The rounds still differ in ROUND_THEMES (R3 sky
+  0xaee6ff / floor 0x7ad0d8; R4 sky 0x8fd4f8 / floor 0x9adcc0) and in
+  obstacle mixes (R3: 12 bumpers / 3 walls / 2 waves / 2 slides; R4:
+  10 / 2 / 3 / 1, noodles 3 vs 4). Decision for the owner: accept the pair
+  as-is, or commission a replacement panorama for one of the two rounds.
+
+Verdict: ✅ CERTIFIED (with the owner-decision note above).

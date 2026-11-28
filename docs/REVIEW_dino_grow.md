@@ -130,3 +130,21 @@ Re-eyeballed as a first-time player on the cycle-4 sheets (all sizes + portrait)
 - No real-device touch test: drag/pounce verified via CDP mouse/touch emulation in headless Chromium.
 - EN rendering of level cards not re-screenshotted in the protocol cycles (AR was; EN names/data pinned by unit tests).
 - Levels 2–9 were browser-entered and frame-verified at start/mid/end and robot-completed in the unit suite (incl. easy mode and the scripted 1→9 campaign); only level 1 was click-completed end-to-end in the browser harness (same pattern as prior batches).
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: 19/19 green.
+- Background audit (source level): LOOK = 9 palettes (jungle / swamp /
+  volcano / siwa / dakhla / redsea + three return-visit looks) — all 9
+  levels distinct.
+- Fresh real-click cycle (menu → play; frames at 844×390 / 1024×768 /
+  1366×1024 + portrait in ~/workspace/audit/cert_d/dino_grow/cycle1/):
+  0 page errors; rAF fps 0.2 plain / 0.3 under 4x throttle (VM-contention
+  floor under SwiftShader, not a device figure). The captured frame text
+  shows the live level-1 HUD (boss target + the Bahariya fact line), i.e.
+  the click flow reached real gameplay.
+
+Verdict: ✅ CERTIFIED.

@@ -311,3 +311,21 @@ COURSE_VIS fix. Frames: `~/workspace/projects/audit/protocol_frames/summit_rush/
 - Racer-card portraits read dark at small sizes (cycle-1 observation) — cosmetic, unchanged;
   the cards are legible in the cycle C/D start frames.
 - The monastery bell at the Catherine finish — still not built (owner-gated).
+
+## Certification Sweep D (2026-11-28)
+
+Independent certification of the Phase-2H Director Protocol pass above, in
+the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
+
+- Fresh `npm test` on the final tree: 19/19 green (suite ~46s).
+- Background audit (source level): COURSE_VIS keys 1–13 over PEAK_VIS —
+  all 13 courses distinct.
+- Fresh real-click cycle (frames at 844×390 / 1024×768 / 1366×1024 +
+  portrait in ~/workspace/audit/cert_d/summit_rush/cycle1/): 0 page
+  errors; both rAF fps readings starved past the 30s cap (VM load ~40 at
+  the time; SwiftShader floor, not a device figure). The captured state
+  shows the Saint Catherine base camp alive (hearts, race positions,
+  «اطلع للقمة!»). Portable perf evidence rests on the protocol pass and
+  the robot suite, as recorded in the sweep log's «غير مؤكد» list.
+
+Verdict: ✅ CERTIFIED.
