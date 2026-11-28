@@ -11,7 +11,7 @@ import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
-const DINO_CLIPS = { pickup: 3, charge: 2, bump: 2, near: 1, trick: 3, win: 2, count: 1 };
+const DINO_CLIPS = { pickup: 3, charge: 2, bump: 2, near: 1, trick: 3, win: 2, count: 1, fact_siwa: 1, fact_dakhla: 1, fact_redsea: 1 };
 
 const S = {
   title: ['سبينو الصغير', 'LITTLE SPINO'], play: ['العب', 'PLAY'], levels: ['المراحل', 'LEVELS'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'],
@@ -522,6 +522,12 @@ class Game {
 
   start(i) {
     this.voice.say('count');
+    // Phase 2H fossil sites introduce themselves out loud once the count
+    // line has cleared the 4s voice gap (their text is the level banner's sub).
+    if (LEVELS[i].id === 'siwa' || LEVELS[i].id === 'dakhla' || LEVELS[i].id === 'redsea') {
+      const fid = 'fact_' + LEVELS[i].id;
+      setTimeout(() => { if (this.mode === 'play' && this.level === i) this.voice.say(fid); }, 4500);
+    }
     this._clear(); this.sound.unlock();
     this._loadLevel(i, false); this.mode = 'play'; this.paused = false; this.shake = 0; this.shown = new Set(); this.pounceQ = false; this.stick = null;
     this.sound.setMode(i);

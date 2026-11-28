@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Lagoon, LEDGES, RIVAL_GOAL, MAX_HIRE, UP_MULT, recordBest, normalizeSave, recordZone, pearlAlbum, ZONE_FACTS, depthOf, ZONE_THEMES } from '../src/sim.js';
+import { Lagoon, LEDGES, RIVAL_GOAL, MAX_HIRE, UP_MULT, recordBest, normalizeSave, recordZone, pearlAlbum, albumClipName, ZONE_FACTS, depthOf, ZONE_THEMES } from '../src/sim.js';
 
 /** A robot owner: taps all the time and buys the cheapest useful thing. */
 function tick(l, t) {
@@ -194,4 +194,17 @@ test('Director Protocol: the renderer draws every zone motif (no shared backgrou
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   for (const t of ZONE_THEMES) assert.ok(main.includes(t.motif), `main.js draws motif ${t.motif}`);
   assert.ok(main.includes('_zoneDress'), 'renderer has the per-zone dressing pass');
+});
+
+test('P2H voices: album clip names map every zone to its voice file stem', () => {
+  for (const l of LEDGES) assert.equal(albumClipName({ id: l.id }), `album_${l.id}_1`);
+  assert.equal(albumClipName({ id: 'giftun' }), 'album_giftun_1');
+});
+
+test('P2H voices: album listen buttons play each unlocked zone fact (main.js wiring)', () => {
+  const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(main.includes("playClip(albumClipName(e), en ? e.fact.en : e.fact.ar)"), 'album card has a tap-to-listen button');
+  assert.ok(main.includes('zone_giftun: 1, zone_ras_temple: 1'), 'new zones are in the VoiceCoach clips manifest');
+  assert.ok(main.includes("this.voice.say('zone_giftun')"), 'Giftun speaks when its ledge opens');
+  assert.ok(main.includes("this.voice.say('zone_ras_temple')"), 'Ras Mohammed speaks when its ledge opens');
 });

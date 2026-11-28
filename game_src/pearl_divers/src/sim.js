@@ -165,6 +165,11 @@ export function pearlAlbum(save) {
   });
 }
 
+/** Voice clip file stem (no extension) narrating a zone's album fact:
+ * voice/<lang>/album_<zone>_1.mp3 under pearl_divers' assets. Pure, so the
+ * tap-to-listen wiring is testable. */
+export function albumClipName(entry) { return `album_${entry.id}_1`; }
+
 /** Each UPGRADE multiplies a ledge's pearl value by this much (the shop label reads it from here, never a literal). */
 export const UP_MULT = 3;
 

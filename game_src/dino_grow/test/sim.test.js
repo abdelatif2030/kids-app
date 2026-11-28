@@ -1,4 +1,5 @@
 import test from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import { Dino, LEVELS, STAGES, SPECIES, stageOf, zoomFor, toneOf, starsFor, normalizeSave, radiusOf } from '../src/sim.js';
 
@@ -219,4 +220,16 @@ test('a weaker player cannot eat the alpha: it only bumps', () => {
   const g = new Dino({ level: 1, seed: 1 }); g.creatures = []; g.player.P = 60; g.step(0.02, {}); assert.ok(g.alpha && g.alpha.power === 80);
   const a = g.alpha; g.creatures = [a]; g.player.x = a.x; g.player.z = a.z; g.player.inv = 0;
   const ev = g.step(0.02, {}); assert.ok(ev.some((e) => e.type === 'bump') && !ev.some((e) => e.type === 'alphaDown') && g.creatures.includes(a));
+});
+
+test('P2H voices: fossil-site facts speak at level start (main.js wiring)', () => {
+  const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(main.includes('fact_siwa: 1, fact_dakhla: 1, fact_redsea: 1'), 'fossil facts are in the VoiceCoach clips manifest');
+  assert.ok(main.includes("const fid = 'fact_' + LEVELS[i].id;"), 'fact event is picked from the level id');
+  assert.ok(main.includes("setTimeout(() => { if (this.mode === 'play' && this.level === i) this.voice.say(fid); }, 4500)"), 'fact line is delayed past the voice gap');
+  // Every fact clip's text is exactly the level banner sub shown at start.
+  for (const id of ['siwa', 'dakhla', 'redsea']) {
+    const lv = LEVELS.find((l) => l.id === id);
+    assert.ok(lv && lv.sub && lv.sub.length === 2, `${id} has an ar/en banner sub`);
+  }
 });

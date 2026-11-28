@@ -356,6 +356,11 @@ export function normalizeSave(raw) {
  * { roundId, unlocked:false, hint } — the fact and the icon are not returned
  * at all, so an unearned place's fact can never leak (the hint only names
  * the race to finish, exactly like the tour map already does). */
+/** Voice clip file stem (no extension) narrating a stamp's fact:
+ * voice/<lang>/stamp<roundId>_1.mp3 under splash_race's assets. Pure, so the
+ * tap-to-listen wiring is testable. */
+export function stampClipName(entry) { return `stamp${entry.roundId}_1`; }
+
 export function stampEntries(save) {
   const s = normalizeSave(save);
   return STAMPS.map((def) => {

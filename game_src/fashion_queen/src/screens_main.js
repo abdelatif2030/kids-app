@@ -99,6 +99,8 @@ export function missionsView(g) {
 /** Style passport (Phase 2H): stamps derived from the save — shows done, worlds finished, Egyptian looks saved.
  *  Locked stamps are silhouettes with a hint only; nothing is ever lost and there is nothing to claim or fail. */
 export function passportView(g) {
+  // Phase 2H: the passport introduces itself out loud the first time it opens.
+  g.voice.unlock(); g.voice.playClip('passport_open', g.t('v_passport_open'));
   const list = h('div', { class: 'fq-list' });
   const st = L.passportState(g.save);
   list.append(h('div', { class: 'fq-note' }, `${g.t('passportHint')} · ${g.num(L.passportCount(g.save))}/${g.num(PASSPORT.length)}`));

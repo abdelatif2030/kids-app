@@ -1,6 +1,7 @@
 import { test } from 'node:test';
+import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { Swim, ROUNDS, HALF, normalizeSave, STAMPS, stampEntries } from '../src/sim.js';
+import { Swim, ROUNDS, HALF, normalizeSave, STAMPS, stampEntries, stampClipName } from '../src/sim.js';
 
 /** A robot swimmer: strokes on the beat (with a little human wobble), dives under noodles, leaps walls by stroking
  * in front of them, steers round bumpers. */
@@ -191,4 +192,14 @@ test('Egypt Waters Tour anchor + stamps: tour places, and a stamp unlocks like a
   assert.deepEqual(s.stamps, { 1: true, 2: true });
   assert.equal(s.unlocked, 3); // stamped rounds open the next one — nobody is eliminated
   assert.deepEqual(normalizeSave(null).stamps, {});
+});
+
+test('P2H voices: stamp clip names map every round to its voice file stem', () => {
+  for (const s of STAMPS) assert.equal(stampClipName({ roundId: s.roundId }), `stamp${s.roundId}_1`);
+  assert.equal(stampClipName({ roundId: 3 }), 'stamp3_1');
+});
+
+test('P2H voices: stamp album listen buttons play each earned round fact (main.js wiring)', () => {
+  const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  assert.ok(main.includes("playClip(stampClipName(e), en ? e.fact.en : e.fact.ar)"), 'stamp card has a tap-to-listen button');
 });

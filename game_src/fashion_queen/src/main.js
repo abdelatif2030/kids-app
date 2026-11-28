@@ -62,6 +62,7 @@ class Game {
     this.view = null;
     this.stage = { x: 0, y: 0, w: 100, h: 100 };
     this._ready = L.claimableCount(this.save) + L.levelsReady(this.save);
+    this._passport = L.passportCount(this.save);
     this._resize();
     this.ro = new ResizeObserver(() => this._resize());
     this.ro.observe(el);
@@ -203,6 +204,13 @@ class Game {
     const now = L.claimableCount(this.save) + L.levelsReady(this.save);
     if (now > this._ready) { this.toast(t('missionReady')); this.sound.play('ok'); this.voice.say('near'); }
     this._ready = now;
+    // Phase 2H: a new passport stamp earns its voice line, delayed past the
+    // voice gap so it never cuts the mission-ready line above.
+    const stamps = L.passportCount(this.save);
+    if (stamps > this._passport) {
+      this._passport = stamps;
+      setTimeout(() => { if (this.root.isConnected) this.voice.playClip('stamp', t('v_stamp')); }, 4500);
+    }
   }
 
   /** Give a reward with a flying text, sound and the pill bump. */

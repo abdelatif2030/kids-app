@@ -37,6 +37,7 @@ const S = {
   album: ['ألبوم أختام المياه', 'Water Stamps Album'],
   albumSub: ['كل ما تخلّص سباق، تختم ختم مكانه وتتعلم حاجة عنه!', 'Finish a race to stamp its place and learn about it!'],
   stampGot: ['اتختم! ✓', 'Stamped! ✓'],
+  listen: ['اسمع', 'Listen'],
   back: ['رجوع', 'Back'],
 };
 

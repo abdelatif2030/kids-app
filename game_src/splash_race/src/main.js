@@ -4,7 +4,7 @@
 // pool noodles, leap floating walls, dodge bumpers, ride waves, take slide shortcuts, watch your breath, qualify
 // through the rounds and win the final. No network, no links, no ads, no tracking.
 import * as THREE from 'three';
-import { Swim, ROUNDS, HALF, normalizeSave, stampEntries } from './sim.js';
+import { Swim, ROUNDS, HALF, normalizeSave, stampEntries, stampClipName } from './sim.js';
 import {
   mat, makeSwimmer, makeStandingOtter, makeBumper, makeNoodle, makeFloatWall, makeRope, makeSlide, makeFinishArch,
   makeStartBlock, makeIsland, waterTexture, makeReeds, makeFelucca, makeWaterwheel, makeFlamingo, makeRocks,
@@ -516,6 +516,7 @@ class Game {
         h('div', { class: 'ic' }, e.icon),
         h('div', { class: 'nm' }, name(e.round)),
         h('div', { class: 'fact' }, en ? e.fact.en : e.fact.ar),
+        h('button', { class: 'sp-listen', 'aria-label': t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(stampClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', t('listen')),
         h('div', { class: 'got' }, '🏅 ', t('stampGot')))
       : h('div', { class: 'sp-card lock' },
         h('div', { class: 'ic' }, '🔒'),

@@ -86,7 +86,7 @@ export function closetView(g, arg = {}) {
   const tools = h('div', { style: 'display:contents' },
     mkBtn('◀', g.t('turn'), () => { target -= Math.PI; }), mkBtn('🔄', g.t('spin'), () => { target += Math.PI * 2; }), mkBtn('▶', g.t('turn'), () => { target += Math.PI; }),
     mkBtn('🧹', g.t('clearSlot'), () => { if (g.save.look.outfit[slot]) { delete g.save.look.outfit[slot]; g.sound.play('unequip'); g.commit(); grid.refresh(); upd(); } }),
-    mkBtn('❤', g.t('saveLook'), () => { if (L.saveFav(g.save, g.save.look)) { g.sound.play('reward'); g.toast(g.t('lookSaved')); g.burst(g.cw / 2, g.stage.y + g.stage.h * 0.4, ['💖', '✨'], 8); g.afterEvent(); g.commit(); } else g.toast(g.t('looksFull')); }),
+    mkBtn('❤', g.t('saveLook'), () => { if (L.saveFav(g.save, g.save.look)) { g.sound.play('reward'); if (L.lookHasEgyptian(g.save.look)) { g.voice.unlock(); g.voice.playClip('egypt_look', g.t('v_egypt_look')); } g.toast(g.t('lookSaved')); g.burst(g.cw / 2, g.stage.y + g.stage.h * 0.4, ['💖', '✨'], 8); g.afterEvent(); g.commit(); } else g.toast(g.t('looksFull')); }),
     mkBtn('📂', g.t('myLooks'), () => looksModal(g, () => { grid.refresh(); upd(); })),
     runway ? h('button', { class: 'fq-btn gold', onclick: () => { g.sound.play('ok'); g.go('show', { theme }); } }, '▶ ', g.t('go')) : null);
 

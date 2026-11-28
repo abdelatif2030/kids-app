@@ -23,12 +23,22 @@ const BANKS = {
     bump: ['اوبس! خبطة صغيرة، كمّل!', 'ولا يهمك يا بطل، كمّل!'],
     charge: ['نيترو جديد جاهز!', 'عندك نيترو!'],
     pickup: ['أيوه! عملة!', 'جمعت عملة! برافو!'],
+    refill: ['ما تقلقش! العيال جابوا كور تانية، كمّل لعب!'],
     trick: ['حركة بهلوانية! واو!', 'يا سلام على الحركة!'],
     draft: ['راكب وراه! الهوا بيزقّك!', 'سليب ستريم! سرعة زيادة!'],
     lap: ['لفّة جديدة! كمّل يا بطل!', 'آخر لفّة! اديها كل اللي عندك!'],
     win: ['كسبت يا بطل! انت الأول!', 'مبروووك! بطل السباق!'],
     lose: ['لعبت حلو قوي! جرّب تاني وهتكسب!', 'كنت قريب! المرة الجاية بتاعتك!'],
     count: ['استعد!'],
+    shield: ['برافو! كسبت درع قرص الشمس! هيصدّ عنك ضربة ويرجع يتشحن', 'الدرع صدّها! الشمس حارساك'],
+    campaign: ['خلّصت كل المعابد! إنت حارس المعبد الأعظم!'],
+    gust: ['الله! رياح الجبل بتهب! اتمسّك كويس!'],
+    sled: ['يلا بينا! نزول بالمزلجة لحد المعسكر!'],
+    zone_giftun: ['عمق جديد! حدائق جفتون في الغردقة — مرجان ملوّن ودلافين!'],
+    zone_ras_temple: ['أعمق عمق! معبد رأس محمد الغارق — كنز اللؤلؤ الكبير مستنيك!'],
+    fact_siwa: ['رمل سيوة بيخبّي حفريات بحر قديم!'],
+    fact_dakhla: ['هنا لقوا ديناصور المنصوراصورس!'],
+    fact_redsea: ['تلال البحر الأحمر فيها حفريات بحر قديم!'],
   },
   en: {
     go: ["Let's go!", 'Go, champion, go!'],
@@ -39,12 +49,22 @@ const BANKS = {
     bump: ['Oops! Small bump, keep going!', "No worries, champion, keep going!"],
     charge: ['New nitro ready!', 'You have a nitro!'],
     pickup: ['Yes! A coin!', 'You got a coin! Bravo!'],
+    refill: ["Don't worry! The kids fetched more balls — play on!"],
     trick: ['Amazing trick! Wow!', 'What a move!'],
     draft: ['Right behind him! The wind pushes you!', 'Slipstream! Extra speed!'],
     lap: ['New lap! Keep going, champion!', 'Last lap! Give it everything!'],
     win: ['You won, champion! First place!', 'Hooray! Racing star!'],
     lose: ['Great racing! Try again and win!', 'So close! Next one is yours!'],
     count: ['Get ready!'],
+    shield: ['Bravo! You earned the sun-disc shield! It blocks a hit for you, then charges back up', 'The shield blocked it! The sun is guarding you'],
+    campaign: ['You finished every temple! You are the greatest temple guardian!'],
+    gust: ['Whoa! The mountain wind is blowing! Hold on tight!'],
+    sled: ['Here we go! Sled ride home to base camp!'],
+    zone_giftun: ['New depth! Giftun Coral Gardens in Hurghada — colourful coral and dolphins!'],
+    zone_ras_temple: ['The deepest depth! The Ras Mohammed Sunken Temple — the great pearl treasure is waiting for you!'],
+    fact_siwa: ["Siwa's sand hides fossils of an ancient sea!"],
+    fact_dakhla: ['Mansourasaurus the dinosaur was found here!'],
+    fact_redsea: ['These hills hold fossils of an ancient sea!'],
   },
 };
 
@@ -90,6 +110,29 @@ export class VoiceCoach {
     try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) { /* fine */ }
   }
 
+  /** URL of a clip file stem (e.g. 'refill_1', 'reef3_1') for the current language. */
+  voiceUrl(name) { return `${this.base}voice/${this.lang}/${name}.mp3`; }
+
+  /** Play one specific clip right now — for user-requested narration (album
+   * cards, story pages) where say()'s event cooldown/gap would swallow rapid
+   * browsing. Stops whatever is playing first. A missing/unplayable file
+   * falls back to speaking fallbackText when given, else to silence.
+   * Returns true when something was spoken. */
+  playClip(name, fallbackText) {
+    if (this.muted || !this.unlocked) return false;
+    this._stop();
+    this.lastSay = performance.now() / 1000;
+    if (this.failed.has(name)) return fallbackText ? this._speak(fallbackText) : false;
+    const a = new Audio(this.voiceUrl(name));
+    a.volume = 0.95;
+    const fail = () => { this.failed.add(name); if (fallbackText) this._speak(fallbackText); };
+    a.onerror = fail;
+    const pr = a.play();
+    if (pr && pr.catch) pr.catch(fail);
+    this.audio = a;
+    return true;
+  }
+
   _phrase(event) {
     const bank = (BANKS[this.lang] && BANKS[this.lang][event]) || BANKS.ar[event] || [];
     if (!bank.length) return null;
@@ -112,7 +155,7 @@ export class VoiceCoach {
     const count = this.clips[event] || 0;
     const clipKey = `${event}_${p.n}`;
     if (count >= p.n && !this.failed.has(clipKey)) {
-      const a = new Audio(`${this.base}voice/${this.lang}/${clipKey}.mp3`);
+      const a = new Audio(this.voiceUrl(clipKey));
       a.volume = 0.95;
       a.onerror = () => { this.failed.add(clipKey); this._speak(p.text); };
       const pr = a.play();

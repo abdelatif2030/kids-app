@@ -5,13 +5,13 @@
 // coins fly to your cash. Per ledge: HIRE (a diver who works alone) and an up-arrow x3 button; below the last ledge NEW LEDGE.
 // A bar at the top races your wealth to the rival's fortune on the pink yacht. 2D canvas, art and sound made in code.
 // No network, nothing lost for good.
-import { Lagoon, LEDGES, RIVAL_GOAL, MAX_HIRE, MAX_UP, BELL_TIME, UP_MULT, recordBest, normalizeSave, recordZone, pearlAlbum, depthOf, ZONE_THEMES } from './sim.js';
+import { Lagoon, LEDGES, RIVAL_GOAL, MAX_HIRE, MAX_UP, BELL_TIME, UP_MULT, recordBest, normalizeSave, recordZone, pearlAlbum, albumClipName, depthOf, ZONE_THEMES } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
-const PEARL_CLIPS = { go: 2, pickup: 2, charge: 2, win: 2 };
+const PEARL_CLIPS = { go: 2, pickup: 2, charge: 2, win: 2, zone_giftun: 1, zone_ras_temple: 1 };
 
 const S = {
   title: ['غوّاصو لؤلؤ البحر الأحمر', 'Red Sea Pearl Divers'], play: ['يلا نغوص', 'Dive in'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],
@@ -21,6 +21,7 @@ const S = {
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
   album: ['ألبوم اللؤلؤ', 'Pearl album'], albumSub: ['كل عمق جديد ليه كنز وحكاية — افتح الأعماق عشان تجمعهم!', 'Every new depth hides a treasure and a tale — open the depths to collect them!'],
   lockedFact: ['لسه مقفول — اغوص أعمق عشان تفتحه!', 'Still locked — dive deeper to open it!'], back: ['رجوع', 'Back'],
+  listen: ['اسمع', 'Listen'],
   depth: ['متر', 'm deep'],
 };
 const I = makeI18n(S);
@@ -100,6 +101,7 @@ class Game {
 .pd-acard .alt{font-size:calc(var(--u)*2.6);opacity:.85}
 .pd-acard .fact{font-size:calc(var(--u)*2.8);line-height:1.5}
 .pd-acard .dep{font-size:calc(var(--u)*2.4);opacity:.8}
+.pd-listen{font-family:inherit;font-weight:900;font-size:calc(var(--u)*3);color:#fff;background:rgba(255,255,255,.22);border:calc(var(--u)*.4) solid rgba(255,255,255,.7);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*2.4);cursor:pointer}
 ` ));
     this.root = h('div', { class: 'pd-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -179,6 +181,7 @@ class Game {
         h('div', { class: 'nm' }, en ? e.en : e.ar),
         h('div', { class: 'alt' }, en ? e.ar : e.en),
         h('div', { class: 'fact' }, en ? e.fact.en : e.fact.ar),
+        h('button', { class: 'pd-listen', 'aria-label': I.t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(albumClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', I.t('listen')),
         h('div', { class: 'dep' }, `${e.depth} ${I.t('depth')}`))
       : h('div', { class: 'pd-acard' },
         h('div', { class: 'ic shadow' }, '🦪'),
@@ -264,7 +267,7 @@ class Game {
     for (const e of l.drain()) {
       if (e.type === 'clam') this.voice.say('pickup');
       if (e.type === 'clam' && Math.random() < 0.4) this.sound.play('clam');
-      if (e.type === 'buy') this.voice.say('charge');
+      if (e.type === 'buy' && e.kind !== 'area') this.voice.say('charge');
       if (e.type === 'sold') {
         this.sound.play('sold');
         this.voice.say('charge');
@@ -277,6 +280,10 @@ class Game {
       if (e.type === 'buy' && e.kind === 'area') { // a new ladder rung opened: remember it in the save (feeds the pearl album)
         for (const a of l.areas) if (a.isOpen) this.save.zones = recordZone(this.save, a.id);
         this.post({ type: 'save', save: this.save });
+        // Phase 2H zones introduce themselves out loud the first time they open.
+        if (e.id === 'giftun') this.voice.say('zone_giftun');
+        else if (e.id === 'ras_temple') this.voice.say('zone_ras_temple');
+        else this.voice.say('charge');
       }
       if (e.type === 'won') this._won();
     }

@@ -1,6 +1,6 @@
 // Fashion Queen: pure game logic (no DOM, no canvas): save normalisation, economy, events, world objectives, daily tasks,
 // achievements, fashion score, pets, rooms. Everything here is covered by test/sim.test.js.
-import { ITEMS, SLOTS, THEMES, WORLDS, ACHIEVEMENTS, DAILY, HAIRS, PETS, ROOMS, WALLS, FLOORS, HAIR_COLORS, SKINS, PET_OUTFITS, PET_BEDS, PASSPORT } from './data.js';
+import { ITEMS, SLOTS, THEMES, WORLDS, ACHIEVEMENTS, DAILY, HAIRS, PETS, ROOMS, WALLS, FLOORS, HAIR_COLORS, SKINS, PET_OUTFITS, PET_BEDS, PASSPORT, COLLECTIONS } from './data.js';
 
 export const EVENT_KEYS = ['equip', 'buy', 'fav', 'salon', 'makeup', 'petcare', 'petunlock', 'place', 'room', 'runway', 'runwayStars', 'daily', 'achieve', 'coins'];
 export const ACCESSORY_SLOTS = ['bag', 'neck', 'ears', 'wrist', 'head', 'face'];
@@ -245,6 +245,16 @@ export function passportState(save) {
   });
 }
 export const passportCount = (save) => passportState(save).filter((e) => e.got).length;
+
+/** True when a look wears at least one piece of an Egyptian collection
+ * (galabeya / pharaoh / alex / nubian) — the egypt_look voice trigger. */
+export function lookHasEgyptian(look) {
+  if (!look || !look.outfit) return false;
+  return Object.values(look.outfit).some((id) => {
+    const it = byId.get(id);
+    return it && COLLECTIONS.some((c) => c.id === it.col);
+  });
+}
 
 // ---- worlds, daily tasks, achievements -------------------------------------------------------------------------------
 

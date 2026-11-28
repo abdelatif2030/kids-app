@@ -41,6 +41,7 @@ export const CSS = `
 .sp-card .pip{width:calc(var(--u)*3);height:calc(var(--u)*1.4);border-radius:9px;background:#e0c9a3}
 .sp-card .pip.on{background:#f2a51e}
 .sp-card .st{font-weight:900;font-size:calc(var(--u)*3.2)}
+.sp-listen{font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.2);color:#7a4a00;background:#ffe9b0;border:calc(var(--u)*.4) solid #e0a83a;border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*2.4);cursor:pointer}
 .sp-map{display:grid;grid-template-columns:repeat(4,calc(var(--u)*17));gap:calc(var(--u)*2.4) calc(var(--u)*3);justify-content:center}
 .sp-node{width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:50%;border:calc(var(--u)*.8) solid #fff;background:radial-gradient(circle at 40% 35%,#e9b46a,#b8742e);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*6.4);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 #8a4f1d;position:relative;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #8a4f1d}
 .sp-node.lock{background:radial-gradient(circle at 40% 35%,#e2e2e2,#a8a8a8);box-shadow:0 calc(var(--u)*.8) 0 #7a7a7a}

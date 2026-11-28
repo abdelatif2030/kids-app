@@ -254,3 +254,23 @@ test('2H migration: a pre-2H save keeps everything and earns its passport stamps
   const r = L.normalizeSave(JSON.parse(JSON.stringify(s)));
   assert.equal(L.passportCount(r), L.passportCount(s)); // stable across a save/load round-trip
 });
+
+test('P2H voices: lookHasEgyptian detects Egyptian-collection pieces', () => {
+  assert.equal(L.lookHasEgyptian(null), false);
+  assert.equal(L.lookHasEgyptian({ outfit: {} }), false);
+  // Known ids from data.js addEgypt (galabeya collection) vs a plain gown.
+  assert.ok(L.itemById('dress_galabeya_cream'), 'galabeya item exists in data');
+  assert.equal(L.lookHasEgyptian({ outfit: { dress: 'dress_galabeya_cream' } }), true);
+  assert.equal(L.lookHasEgyptian({ outfit: { dress: 'dress_gown_rose' } }), false);
+});
+
+test('P2H voices: passport/stamp/egypt_look triggers are wired (main.js wiring)', () => {
+  const main = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
+  const screens = readFileSync(new URL('../src/screens_main.js', import.meta.url), 'utf8');
+  const closet = readFileSync(new URL('../src/closet.js', import.meta.url), 'utf8');
+  assert.ok(screens.includes("playClip('passport_open', g.t('v_passport_open'))"), 'passport view speaks on open');
+  assert.ok(main.includes("playClip('stamp', t('v_stamp'))"), 'new stamp speaks after the voice gap');
+  assert.ok(main.includes('this._passport = L.passportCount(this.save)'), 'stamp count is tracked for changes');
+  assert.ok(closet.includes("playClip('egypt_look', g.t('v_egypt_look'))"), 'Egyptian look speaks on save');
+  assert.ok(closet.includes('L.lookHasEgyptian(g.save.look)'), 'egypt_look is gated on an Egyptian piece');
+});
