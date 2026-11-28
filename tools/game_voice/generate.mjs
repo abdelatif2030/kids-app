@@ -50,7 +50,7 @@ function manifest() {
     if (!existsSync(d)) continue;
     const have = new Set(readdirSync(d).filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4)));
     // English clips come from the owner's voice pack (word, <id>_slow, sentence): every file counts, whatever lines.json says
-    m[lang] = lang !== 'ar' ? [...have] : lines.filter((l) => l.lang === lang && have.has(l.id)).map((l) => l.id);
+    m[lang] = [...have]; // every clip on disk counts for every language (the Arabic names of the new words are heard first in the English/German/French/Italian sections)
   }
   writeFileSync(join(DIR, 'manifest.js'), `// made by tools/game_voice/generate.mjs: the recorded clips that exist\nwindow.__learnVoice = ${JSON.stringify(m)};\n`);
   console.log(`manifest: ${m.ar.length}/${lines.filter((l) => l.lang === 'ar').length} Arabic, ${m.en.length}/${lines.filter((l) => l.lang === 'en').length} English, ${m.de.length} German, ${m.fr.length} French, ${m.it.length} Italian clips`);
