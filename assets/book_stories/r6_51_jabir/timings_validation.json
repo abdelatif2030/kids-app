@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r6_51_jabir_title.mp3",
+  "duration_s": 3.88,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.702,
+  "first_word_ms": 224,
+  "last_word_end_ms": 3602,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r6_51_jabir_p01.mp3",
+  "duration_s": 12.84,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.829,
+  "first_word_ms": 323,
+  "last_word_end_ms": 12391,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r6_51_jabir_p02.mp3",
+  "duration_s": 12.96,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.839,
+  "first_word_ms": 292,
+  "last_word_end_ms": 12611,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r6_51_jabir_p03.mp3",
+  "duration_s": 13.56,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.848,
+  "first_word_ms": 289,
+  "last_word_end_ms": 13254,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r6_51_jabir_p04.mp3",
+  "duration_s": 12.36,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.775,
+  "first_word_ms": 289,
+  "last_word_end_ms": 12136,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r6_51_jabir_p05.mp3",
+  "duration_s": 17.16,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.917,
+  "first_word_ms": 306,
+  "last_word_end_ms": 16595,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r6_51_jabir_p06.mp3",
+  "duration_s": 17.52,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.778,
+  "first_word_ms": 197,
+  "last_word_end_ms": 17338,
+  "flags": [
+   "word 'بِالْبَرَكَةِ' too long: 1626ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "r6_51_jabir_p07.mp3",
+  "duration_s": 15.68,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.803,
+  "first_word_ms": 280,
+  "last_word_end_ms": 15349,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r6_51_jabir_p08.mp3",
+  "duration_s": 15.52,
+  "sentences": 1,
+  "pauses_detected": 6,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.755,
+  "first_word_ms": 257,
+  "last_word_end_ms": 15224,
+  "flags": [],
+  "status": "OK"
+ }
+]

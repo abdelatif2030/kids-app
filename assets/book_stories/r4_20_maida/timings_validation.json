@@ -1,0 +1,119 @@
+[
+ {
+  "page": "title",
+  "audio": "r4_20_maida_title.mp3",
+  "duration_s": 4.72,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.757,
+  "first_word_ms": 186,
+  "last_word_end_ms": 4225,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r4_20_maida_p01.mp3",
+  "duration_s": 12.08,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.839,
+  "first_word_ms": 0,
+  "last_word_end_ms": 11789,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "r4_20_maida_p02.mp3",
+  "duration_s": 15.12,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.789,
+  "first_word_ms": 215,
+  "last_word_end_ms": 14887,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r4_20_maida_p03.mp3",
+  "duration_s": 13.68,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.795,
+  "first_word_ms": 200,
+  "last_word_end_ms": 13437,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r4_20_maida_p04.mp3",
+  "duration_s": 15.92,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.778,
+  "first_word_ms": 344,
+  "last_word_end_ms": 15559,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r4_20_maida_p05.mp3",
+  "duration_s": 14.64,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.769,
+  "first_word_ms": 293,
+  "last_word_end_ms": 14405,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'اللَّهُ' too long: 1649ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r4_20_maida_p06.mp3",
+  "duration_s": 10.12,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.782,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9806,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r4_20_maida_p07.mp3",
+  "duration_s": 12.32,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "0/1",
+  "speech_coverage": 0.831,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12320,
+  "flags": [
+   "only 0/1 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

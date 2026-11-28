@@ -18,13 +18,14 @@ import 'story_filter.dart';
 import 'story_models.dart';
 import 'story_player.dart';
 import 'story_store.dart';
+import 'book_library.dart';
 import '../l10n/strings.dart';
 
 String _mmss(int s) =>
     '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 
-/// Owner request (2026-11-28): the stories page is EMPTY for now, because the owner is preparing videos that will go here. The
-/// library below (filters, cards, resume, branching stories) is kept untouched: set this to true to bring it back.
+/// The stories island opens the story book library (Muse's 62 stories, lib/stories/book_library.dart): her pictures, her stories.
+/// The older bedtime library below (filters, cards, resume, branching stories) is kept untouched: set this to true to bring it back.
 bool kStoriesLibraryVisible = false;
 
 /// «ليلة حلوة»: the bedtime story library.
@@ -84,15 +85,7 @@ class _StoriesHomeScreenState extends State<StoriesHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kStoriesLibraryVisible) {
-      // an empty page: only the sky, and the back arrow
-      return Scaffold(
-        key: const ValueKey('stories_empty'),
-        backgroundColor: kWorldPalettes[RWorld.story]!.top,
-        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: RC.ink),
-        body: PastelBackground(world: RWorld.story, quiet: true, child: const SizedBox.expand()),
-      );
-    }
+    if (!kStoriesLibraryVisible) return BookHubScreen(child: widget.child);
     final stories = filterStories(
       publishedStories(),
       age: widget.child.age,

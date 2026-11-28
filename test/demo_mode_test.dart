@@ -51,14 +51,14 @@ void main() {
   });
 
   group('creating and selecting children', () {
-    test('a child needs a nickname of 1 to 12 letters; the age is kept inside 1 to 6', () async {
+    test('a child needs a nickname of 1 to 12 letters; the age is kept inside 1 to 8', () async {
       expect(validateDemoNickname('   '), isNotNull);
       expect(validateDemoNickname('سلمى'), isNull);
       expect(validateDemoNickname('abcdefghijklm'), isNotNull);
       final s = await freshBrowser();
       final c = await createDemoChild(nickname: '  سلمى ', age: 9, avatar: 'g1');
       expect(c.nickname, 'سلمى');
-      expect(c.age, 6, reason: 'the demo is for ages 1 to 6 only');
+      expect(c.age, 8, reason: 'the demo is for ages 1 to 8 only (owner decision 2026-11-28)');
       expect(c.avatar, 'g1');
       expect(c.hasPhoto, isFalse);
       expect(c.birth, isNull);
@@ -299,13 +299,13 @@ void main() {
     expect(csp, isNot(contains('accounts.google.com')));
     expect(csp, isNot(contains('*')));
     expect(csp, contains("object-src 'none'"));
-    expect(csp, contains("frame-ancestors 'none'"));
+    expect(csp, contains("frame-ancestors 'self'"), reason: 'only the app itself may frame a page (the story book)');
     final connect = RegExp(r"connect-src ([^;]*)").firstMatch(csp)!.group(1)!;
     expect(connect, isNot(contains('firebase')), reason: 'no backend');
     expect(connect, isNot(contains('googleapis')));
     final hosts = RegExp(r'https://[a-z0-9.-]+').allMatches(csp).map((m) => m.group(0)).toSet();
     expect(hosts, {'https://fonts.gstatic.com'});
-    expect(csp, contains("frame-src 'none'"), reason: 'the app has no YouTube content, so nothing is framed');
+    expect(csp, contains("frame-src 'self'"), reason: 'the only frame is the story book page of the app itself; no outside site is ever framed');
     expect(text, contains('microphone=()'), reason: 'the browser speech service would send audio to a third party');
     expect(text, contains('camera=()'));
     expect(text, contains('Referrer-Policy: no-referrer'));
@@ -328,7 +328,7 @@ void main() {
     final csp = RegExp(r'Content-Security-Policy: (.*)').firstMatch(text)!.group(1)!;
     expect(csp, isNot(contains('*')));
     expect(csp, contains("object-src 'none'"));
-    expect(csp, contains("frame-ancestors 'none'"));
+    expect(csp, contains("frame-ancestors 'self'"));
     expect(csp, isNot(contains('analytics')));
     expect(csp, isNot(contains('googletagmanager')));
     final headerLines = text.split('\n').where((l) => !l.trimLeft().startsWith('#')).join('\n');

@@ -1,0 +1,132 @@
+[
+ {
+  "page": "title",
+  "audio": "r8_57_salam_title.mp3",
+  "duration_s": 3.56,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.819,
+  "first_word_ms": 301,
+  "last_word_end_ms": 3215,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r8_57_salam_p01.mp3",
+  "duration_s": 16.8,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.762,
+  "first_word_ms": 294,
+  "last_word_end_ms": 16549,
+  "flags": [
+   "word 'الْجِيرَانُ' too long: 1902ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "r8_57_salam_p02.mp3",
+  "duration_s": 7.12,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.725,
+  "first_word_ms": 169,
+  "last_word_end_ms": 6770,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r8_57_salam_p03.mp3",
+  "duration_s": 20.32,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.817,
+  "first_word_ms": 224,
+  "last_word_end_ms": 19971,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r8_57_salam_p04.mp3",
+  "duration_s": 5.04,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/1",
+  "speech_coverage": 0.9,
+  "first_word_ms": 0,
+  "last_word_end_ms": 4701,
+  "flags": [
+   "only 0/1 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r8_57_salam_p05.mp3",
+  "duration_s": 14.72,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.768,
+  "first_word_ms": 346,
+  "last_word_end_ms": 14405,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'وَقَالَ:' too long: 2079ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r8_57_salam_p06.mp3",
+  "duration_s": 14.96,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.768,
+  "first_word_ms": 293,
+  "last_word_end_ms": 14694,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r8_57_salam_p07.mp3",
+  "duration_s": 8.84,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/3",
+  "speech_coverage": 0.84,
+  "first_word_ms": 0,
+  "last_word_end_ms": 8308,
+  "flags": [
+   "only 1/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "r8_57_salam_p08.mp3",
+  "duration_s": 16.28,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.841,
+  "first_word_ms": 0,
+  "last_word_end_ms": 16050,
+  "flags": [],
+  "status": "OK"
+ }
+]

@@ -1,0 +1,114 @@
+[
+ {
+  "page": "title",
+  "audio": "r2_13_yusuf1_title.mp3",
+  "duration_s": 6.4,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.765,
+  "first_word_ms": 254,
+  "last_word_end_ms": 6096,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r2_13_yusuf1_p01.mp3",
+  "duration_s": 11.72,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.698,
+  "first_word_ms": 294,
+  "last_word_end_ms": 11383,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r2_13_yusuf1_p02.mp3",
+  "duration_s": 13.72,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.804,
+  "first_word_ms": 194,
+  "last_word_end_ms": 13398,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r2_13_yusuf1_p03.mp3",
+  "duration_s": 17.96,
+  "sentences": 1,
+  "pauses_detected": 7,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.69,
+  "first_word_ms": 347,
+  "last_word_end_ms": 17618,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r2_13_yusuf1_p04.mp3",
+  "duration_s": 17.44,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.73,
+  "first_word_ms": 289,
+  "last_word_end_ms": 17104,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r2_13_yusuf1_p05.mp3",
+  "duration_s": 27.32,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.806,
+  "first_word_ms": 289,
+  "last_word_end_ms": 27011,
+  "flags": [
+   "word 'يَعْنِي:' too long: 2364ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r2_13_yusuf1_p06.mp3",
+  "duration_s": 16.0,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.81,
+  "first_word_ms": 0,
+  "last_word_end_ms": 15536,
+  "flags": [
+   "word 'وَعَاشَ' overlaps a 0.35s silence by 0.35s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "r2_13_yusuf1_p07.mp3",
+  "duration_s": 17.04,
+  "sentences": 2,
+  "pauses_detected": 8,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.66,
+  "first_word_ms": 225,
+  "last_word_end_ms": 16672,
+  "flags": [],
+  "status": "OK"
+ }
+]

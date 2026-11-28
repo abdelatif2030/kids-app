@@ -1,0 +1,125 @@
+[
+ {
+  "page": "title",
+  "audio": "r3_09_fidaa_title.mp3",
+  "duration_s": 5.28,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.758,
+  "first_word_ms": 245,
+  "last_word_end_ms": 4891,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r3_09_fidaa_p01.mp3",
+  "duration_s": 21.64,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.804,
+  "first_word_ms": 287,
+  "last_word_end_ms": 21303,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "r3_09_fidaa_p02.mp3",
+  "duration_s": 16.04,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.802,
+  "first_word_ms": 307,
+  "last_word_end_ms": 15796,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r3_09_fidaa_p03.mp3",
+  "duration_s": 11.76,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.792,
+  "first_word_ms": 341,
+  "last_word_end_ms": 11489,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r3_09_fidaa_p04.mp3",
+  "duration_s": 12.4,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.788,
+  "first_word_ms": 214,
+  "last_word_end_ms": 12074,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r3_09_fidaa_p05.mp3",
+  "duration_s": 13.0,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.799,
+  "first_word_ms": 346,
+  "last_word_end_ms": 12642,
+  "flags": [
+   "word 'اللَّهِ.' overlaps a 0.49s silence by 0.49s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r3_09_fidaa_p06.mp3",
+  "duration_s": 16.4,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/5",
+  "speech_coverage": 0.802,
+  "first_word_ms": 0,
+  "last_word_end_ms": 16045,
+  "flags": [
+   "only 3/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "r3_09_fidaa_p07.mp3",
+  "duration_s": 17.52,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.745,
+  "first_word_ms": 280,
+  "last_word_end_ms": 17280,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r3_09_fidaa_p08.mp3",
+  "duration_s": 16.04,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.818,
+  "first_word_ms": 214,
+  "last_word_end_ms": 15676,
+  "flags": [],
+  "status": "OK"
+ }
+]

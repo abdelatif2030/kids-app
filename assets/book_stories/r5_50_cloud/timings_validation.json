@@ -1,0 +1,108 @@
+[
+ {
+  "page": "title",
+  "audio": "r5_50_cloud_title.mp3",
+  "duration_s": 2.64,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.772,
+  "first_word_ms": 312,
+  "last_word_end_ms": 2351,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r5_50_cloud_p01.mp3",
+  "duration_s": 11.56,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.751,
+  "first_word_ms": 210,
+  "last_word_end_ms": 11260,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r5_50_cloud_p02.mp3",
+  "duration_s": 12.36,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.768,
+  "first_word_ms": 158,
+  "last_word_end_ms": 12120,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r5_50_cloud_p03.mp3",
+  "duration_s": 14.32,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.823,
+  "first_word_ms": 305,
+  "last_word_end_ms": 13926,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r5_50_cloud_p04.mp3",
+  "duration_s": 14.48,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.75,
+  "first_word_ms": 302,
+  "last_word_end_ms": 14160,
+  "flags": [
+   "word 'فَسَأَلَهُ' overlaps a 0.50s silence by 0.50s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r5_50_cloud_p05.mp3",
+  "duration_s": 21.8,
+  "sentences": 1,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.794,
+  "first_word_ms": 226,
+  "last_word_end_ms": 21474,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r5_50_cloud_p06.mp3",
+  "duration_s": 13.88,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.765,
+  "first_word_ms": 236,
+  "last_word_end_ms": 13519,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r5_50_cloud_p07.mp3",
+  "duration_s": 14.04,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.658,
+  "first_word_ms": 273,
+  "last_word_end_ms": 13845,
+  "flags": [],
+  "status": "OK"
+ }
+]

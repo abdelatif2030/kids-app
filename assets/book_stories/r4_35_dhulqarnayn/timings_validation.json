@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r4_35_dhulqarnayn_title.mp3",
+  "duration_s": 4.28,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.735,
+  "first_word_ms": 203,
+  "last_word_end_ms": 3915,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r4_35_dhulqarnayn_p01.mp3",
+  "duration_s": 17.36,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.81,
+  "first_word_ms": 0,
+  "last_word_end_ms": 17092,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r4_35_dhulqarnayn_p02.mp3",
+  "duration_s": 15.84,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.827,
+  "first_word_ms": 273,
+  "last_word_end_ms": 15481,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r4_35_dhulqarnayn_p03.mp3",
+  "duration_s": 21.48,
+  "sentences": 1,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.775,
+  "first_word_ms": 296,
+  "last_word_end_ms": 21208,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r4_35_dhulqarnayn_p04.mp3",
+  "duration_s": 18.44,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.808,
+  "first_word_ms": 368,
+  "last_word_end_ms": 18183,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r4_35_dhulqarnayn_p05.mp3",
+  "duration_s": 10.88,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.825,
+  "first_word_ms": 276,
+  "last_word_end_ms": 10616,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r4_35_dhulqarnayn_p06.mp3",
+  "duration_s": 20.04,
+  "sentences": 1,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.767,
+  "first_word_ms": 265,
+  "last_word_end_ms": 19831,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r4_35_dhulqarnayn_p07.mp3",
+  "duration_s": 14.12,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.737,
+  "first_word_ms": 312,
+  "last_word_end_ms": 13706,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "r4_35_dhulqarnayn_p08.mp3",
+  "duration_s": 14.0,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.776,
+  "first_word_ms": 273,
+  "last_word_end_ms": 13749,
+  "flags": [],
+  "status": "OK"
+ }
+]

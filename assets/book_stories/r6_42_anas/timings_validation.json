@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r6_42_anas_title.mp3",
+  "duration_s": 2.08,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.626,
+  "first_word_ms": 262,
+  "last_word_end_ms": 1793,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r6_42_anas_p01.mp3",
+  "duration_s": 15.76,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.728,
+  "first_word_ms": 192,
+  "last_word_end_ms": 15527,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r6_42_anas_p02.mp3",
+  "duration_s": 17.4,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.79,
+  "first_word_ms": 314,
+  "last_word_end_ms": 17043,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r6_42_anas_p03.mp3",
+  "duration_s": 16.44,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.843,
+  "first_word_ms": 272,
+  "last_word_end_ms": 16170,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r6_42_anas_p04.mp3",
+  "duration_s": 15.48,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.776,
+  "first_word_ms": 279,
+  "last_word_end_ms": 15031,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r6_42_anas_p05.mp3",
+  "duration_s": 26.16,
+  "sentences": 3,
+  "pauses_detected": 8,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.782,
+  "first_word_ms": 229,
+  "last_word_end_ms": 25753,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r6_42_anas_p06.mp3",
+  "duration_s": 20.72,
+  "sentences": 2,
+  "pauses_detected": 7,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.709,
+  "first_word_ms": 186,
+  "last_word_end_ms": 20371,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r6_42_anas_p07.mp3",
+  "duration_s": 19.76,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.889,
+  "first_word_ms": 242,
+  "last_word_end_ms": 19526,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "r6_42_anas_p08.mp3",
+  "duration_s": 18.72,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.765,
+  "first_word_ms": 170,
+  "last_word_end_ms": 18385,
+  "flags": [],
+  "status": "OK"
+ }
+]

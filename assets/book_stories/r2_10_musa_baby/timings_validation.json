@@ -1,0 +1,125 @@
+[
+ {
+  "page": "title",
+  "audio": "r2_10_musa_baby_title.mp3",
+  "duration_s": 4.4,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.758,
+  "first_word_ms": 241,
+  "last_word_end_ms": 4095,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r2_10_musa_baby_p01.mp3",
+  "duration_s": 18.48,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.823,
+  "first_word_ms": 0,
+  "last_word_end_ms": 18242,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r2_10_musa_baby_p02.mp3",
+  "duration_s": 21.44,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.789,
+  "first_word_ms": 345,
+  "last_word_end_ms": 21189,
+  "flags": [
+   "word 'وَوَعَدَهَا:' too long: 2859ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r2_10_musa_baby_p03.mp3",
+  "duration_s": 8.48,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.772,
+  "first_word_ms": 304,
+  "last_word_end_ms": 8150,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r2_10_musa_baby_p04.mp3",
+  "duration_s": 12.24,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.829,
+  "first_word_ms": 283,
+  "last_word_end_ms": 11922,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r2_10_musa_baby_p05.mp3",
+  "duration_s": 15.24,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.747,
+  "first_word_ms": 263,
+  "last_word_end_ms": 14920,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r2_10_musa_baby_p06.mp3",
+  "duration_s": 18.36,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.779,
+  "first_word_ms": 228,
+  "last_word_end_ms": 18106,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r2_10_musa_baby_p07.mp3",
+  "duration_s": 20.56,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/5",
+  "speech_coverage": 0.866,
+  "first_word_ms": 231,
+  "last_word_end_ms": 20174,
+  "flags": [
+   "only 1/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "r2_10_musa_baby_p08.mp3",
+  "duration_s": 18.68,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.795,
+  "first_word_ms": 293,
+  "last_word_end_ms": 18458,
+  "flags": [],
+  "status": "OK"
+ }
+]

@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r1_04_noah_title.mp3",
+  "duration_s": 4.36,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.752,
+  "first_word_ms": 278,
+  "last_word_end_ms": 4056,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r1_04_noah_p01.mp3",
+  "duration_s": 12.6,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.725,
+  "first_word_ms": 249,
+  "last_word_end_ms": 12389,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r1_04_noah_p02.mp3",
+  "duration_s": 11.08,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.717,
+  "first_word_ms": 312,
+  "last_word_end_ms": 10497,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r1_04_noah_p03.mp3",
+  "duration_s": 8.24,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.767,
+  "first_word_ms": 215,
+  "last_word_end_ms": 7912,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r1_04_noah_p04.mp3",
+  "duration_s": 12.12,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.818,
+  "first_word_ms": 225,
+  "last_word_end_ms": 11747,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r1_04_noah_p05.mp3",
+  "duration_s": 17.72,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.744,
+  "first_word_ms": 281,
+  "last_word_end_ms": 17324,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r1_04_noah_p06.mp3",
+  "duration_s": 11.2,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.817,
+  "first_word_ms": 283,
+  "last_word_end_ms": 10870,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r1_04_noah_p07.mp3",
+  "duration_s": 16.24,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.683,
+  "first_word_ms": 198,
+  "last_word_end_ms": 15989,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r1_04_noah_p08.mp3",
+  "duration_s": 23.08,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.755,
+  "first_word_ms": 0,
+  "last_word_end_ms": 22773,
+  "flags": [
+   "word 'رَبَّهُ،' too long: 1748ms"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

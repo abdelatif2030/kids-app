@@ -1,0 +1,123 @@
+[
+ {
+  "page": "title",
+  "audio": "r6_46_uthman_title.mp3",
+  "duration_s": 4.24,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.736,
+  "first_word_ms": 274,
+  "last_word_end_ms": 3901,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r6_46_uthman_p01.mp3",
+  "duration_s": 13.52,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.833,
+  "first_word_ms": 216,
+  "last_word_end_ms": 13140,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r6_46_uthman_p02.mp3",
+  "duration_s": 18.36,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.843,
+  "first_word_ms": 329,
+  "last_word_end_ms": 18081,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r6_46_uthman_p03.mp3",
+  "duration_s": 17.08,
+  "sentences": 1,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.736,
+  "first_word_ms": 270,
+  "last_word_end_ms": 16792,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r6_46_uthman_p04.mp3",
+  "duration_s": 16.72,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.763,
+  "first_word_ms": 237,
+  "last_word_end_ms": 16430,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r6_46_uthman_p05.mp3",
+  "duration_s": 13.12,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.819,
+  "first_word_ms": 293,
+  "last_word_end_ms": 12812,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r6_46_uthman_p06.mp3",
+  "duration_s": 12.84,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.854,
+  "first_word_ms": 235,
+  "last_word_end_ms": 12565,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r6_46_uthman_p07.mp3",
+  "duration_s": 15.32,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.849,
+  "first_word_ms": 265,
+  "last_word_end_ms": 15072,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r6_46_uthman_p08.mp3",
+  "duration_s": 13.08,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.767,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12650,
+  "flags": [
+   "word 'وَاتَعَلِّمْنَا' too long: 1772ms"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]
