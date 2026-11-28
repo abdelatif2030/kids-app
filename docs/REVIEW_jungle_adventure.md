@@ -63,3 +63,50 @@ LEVELS=12, distinct signatures, the full unlock chain, the 6-level save migratio
 the existing robot proves every map start-to-goal. Build: game.js 164.9 KB. Click-flow verify
 (phase2e_verify, 3 landscape sizes): PASS, 0 page errors; menu, album and gameplay eyeballed from
 screenshots. Not tested: a full human playthrough of maps 4–12, real-device touch, sound.
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 12 maps (theme / variant = occurrence in theme):
+
+| # | map | theme/variant |
+|---|---|---|
+| 1 | Jungle Trail | jungle/0 |
+| 2 | Sunken Ruins | ruins/0 |
+| 3 | Sun Temple | temple/0 |
+| 4 | Wadi El Rayan Falls | jungle/1 |
+| 5 | Qasr Qarun Gate | temple/1 |
+| 6 | Wadi El Hitan Terraces | ruins/1 |
+| 7 | Siwa Oasis | oasis/0 |
+| 8 | Salt Lake Flats | oasis/1 |
+| 9 | Shali Fortress | temple/2 |
+| 10 | Cleopatra Spring | oasis/2 |
+| 11 | Palm Groves | oasis/3 |
+| 12 | Great Oracle Temple | temple/3 |
+
+**Cycle 1 (audit) — ❌ found:** only 4 backdrop themes for 12 levels,
+and the painted sky was picked at random per theme — same-theme
+levels could show byte-identical backdrops. **Fix (2f91f35b):**
+`Backdrop(theme, variant)` — every painted layer re-seeded per level,
+the sun travels, the painted sky alternates deterministically by
+variant, and a tint wash differs per variant. Test pins 12 distinct
+theme+variant keys. Suite 35/35.
+
+**Cycle 2 (browser, ~/workspace/audit/cert_b/jungle_adventure/cycle2/):**
+CLEAN. All 12 menu cards really clicked, each entering its level with
+the correct theme probe; frames at 1024×768 for all 12 + level 1 at
+844×390 / 1366×1024 / portrait. Eyeball: L1 (jungle/0) shows the open
+sky + stone towers painting, L4 (jungle/1) the dense-canopy + rope
+bridge painting — the formerly random pair is now deterministically
+distinct. Old save (3 maps) preserved; garbage save clamped to a
+clean menu (unlocked 12 = full range, no crash); 0 page errors. The
+generic driver's fresh-Play regex doesn't match this menu (the cards
+are the entry — level 1's card click from the menu covers the fresh
+flow). Perf: rAF under 4× throttle mean 380 ms over 60 frames —
+environment floor, not device evidence.
+
+**Cycle 3:** one confirmation round — see docs/AI_WORK_LOG_CERT_B.md.
+
+**Add-to-instinct candidates:** none new found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear, full
+12-map playthrough in the browser (sim tests cover level logic).

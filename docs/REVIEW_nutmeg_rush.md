@@ -201,3 +201,54 @@ is ever missing).
 - Not tested: a live in-play refill moment (needs 3 steals inside the
   harness window) — the event→clip mapping is pinned by the unit test
   instead. Not tested on a real device.
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 12 levels = 4 venues × 3, rising defenders /
+teammates / chase speed (sim data):
+
+| # | level | venue | vs | def | mates |
+|---|---|---|---|---|---|
+| 1 | Hara Pitch | 0 Hara | Hara Kids | 2 | 0 |
+| 2 | Hara Challenge | 0 Hara | Hara Falcons | 3 | 1 |
+| 3 | Hara Final | 0 Hara | Hara Stars | 4 | 1 |
+| 4 | School Pitch | 1 School | School Champs | 4 | 2 |
+| 5 | School Big Match | 1 School | School Lions | 5 | 2 |
+| 6 | Schools Cup | 1 School | School Knights | 5 | 2 |
+| 7 | Club Trials | 2 Club | Club Talents | 6 | 3 |
+| 8 | Local Club | 2 Club | Local Stars | 6 | 3 |
+| 9 | Club Cup Run | 2 Club | Club Wolves | 7 | 3 |
+| 10 | Cup Semi-Final | 3 Stadium | Cup Stars | 7 | 3 |
+| 11 | Cairo International Stadium | 3 Stadium | Stadium Champs | 8 | 4 |
+| 12 | Cup Final | 3 Stadium | Dream Team | 8 | 4 |
+
+**Cycle 1 (audit) — ❌ found:** one night-stadium scene (bg/fog
+0x070d26, one crowd palette) for all 12 levels. **Fix (320bc726):**
+`VENUE_LOOKS` — Hara warm dusk, School blue night, Club green night,
+Cairo Stadium grand night; sky/fog, hemisphere light and crowd
+colours repainted per venue in startLevel. Suite 25/25.
+
+**Cycle 2 (browser, three attempts under VM collapse/reboot):**
+attempts 1–2 were killed by the environment (chain shell death, then
+a VM reboot) after fresh-play/pause/levels 1–3 frames; attempt 3
+(cycle2c) captured the full frame set — fresh menu + fresh play,
+pause frame, all 12 levels at 1024×768 + level 1 at 844×390 /
+1366×1024 / portrait (~/workspace/audit/cert_b/nutmeg_rush/cycle2c/).
+Venue evidence measured from frames: far-pitch means L1–L3 (Hara)
+≈ (75–79, 102–104, 84–88) vs L4–L5 (School) ≈ (66–68, 98–99,
+96–103) — the blue-night fog shifts B +12 / R −9. The driver then
+hung ~20 min in the 4×-throttle rAF measurement (page starved by
+the overloaded VM) and was killed before writing report.json, so
+this round's save-migration/perf states are owed to cycle 3 (the
+driver's perf step has since been bounded to 60 frames / 150 s).
+
+**Cycles 3–4:** two full-report rounds required — see
+docs/AI_WORK_LOG_CERT_B.md.
+
+**Kind rules:** unchanged (lives are the pre-existing gentle
+3-try structure from the original game; no new pressure added).
+
+**Add-to-instinct candidates:** none new found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear,
+renderer.info draw calls for this game (owed with cycle 3's report).
