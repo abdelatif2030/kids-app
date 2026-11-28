@@ -1,5 +1,6 @@
 // Shows the game's painted picture (poster.webp, next to index.html) behind its menu panels; hidden again while playing.
 (function () {
+  if (window.__noMenuBg) return;
   var host = document.getElementById('game'); if (!host) return;
   var bg = document.createElement('div');
   bg.style.cssText = 'position:absolute;left:0;top:0;right:0;bottom:0;background:#000 url(poster.webp) center/cover no-repeat;opacity:0;pointer-events:none';
