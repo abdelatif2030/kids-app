@@ -46,11 +46,61 @@ sh game_src/book_stories/play.sh     # or play.bat on Windows
    `timings_validation.json`). **Read the flags** — a page marked SUSPICIOUS
    has interpolated timings somewhere and deserves a listen.
 4. Per page, set `art` (illustration id) and `ambience` (`wind` | `well` |
-   `calm`) in story.json. Existing art ids: `cover, road, thirst, well, dog,
-   thought, shoe, drink, sky`. A new scene means adding one SVG function to
+   `calm`) in story.json. Pilot art ids: `cover, road, thirst, well, dog,
+   thought, shoe, drink, sky`. Batch-1 (religious stories) added: `ant_valley,
+   ant_call, prophet_back_valley, birds_check, hoopoe_return, letter_flight,
+   ship_sea, sea_gentle_storm, great_fish, shore_gourd, kaaba,
+   elephants_distant, birds_flock, cave_mouth, cave_sleep, city_changed,
+   mustard_seed, luqman_teach, donkey_calm, rain_cave, cave_rock, milk_cup,
+   thorn_branch, valley_camels, valley_cows, valley_sheep, giving_hands,
+   madinah_house, boy_errand`. A new scene means adding one SVG function to
    the `ART` table in the player source — that is the only code a truly new
    scene ever needs; reusing an existing scene needs none.
 5. Open the player with `?story=<story_id>` (the pilot is the default).
+
+For a whole BATCH of stories in one CSV (the religious-stories batches),
+`tools/build_batch.py --csv docs/<BATCH>.csv --assets assets/book_stories`
+builds every story.json at once (per-page art/ambience + end fields live in
+its `STORIES` table; every text is copied byte-exact from the CSV and every
+art id is validated against the player's ART table).
+
+Optional story.json fields for the end screen (data-driven since batch 1):
+`endText` (the story's own closing moral line) and `endArt` (an ART id).
+The cover screen shows the title page's `art`. When the fields are absent
+the player falls back to the pilot's original end text/art, so the pilot
+renders exactly as before.
+
+## Narration beats — the illustration follows the words
+
+A page may add `beats`: a list of `{at, art}` where `at` is a word index.
+While the narrator reads, the illustration swaps (gentle fade) the moment
+the spoken word reaches a beat — so the picture always shows what the
+voice is talking about (the army marches in when the army is mentioned,
+the ants hurry home when the ant warns them, …). Without `beats` a page
+keeps its single `art` scene, exactly as before. `test/test_story.py`
+validates beat art ids and ordering. First story using beats:
+`r1_01_ant` («سليمان والنملة», batch 1) — including two scenes drawn for
+it: `army_march` (Suleiman leading his soldiers, all from behind) and
+`ants_home` (the ants streaming into their holes).
+
+## Story videos (`?video=1` + `tools/render_video.mjs`)
+
+The owner reviews stories as videos. Open the player with `&video=1`
+for the presentation mode: the book fills the whole frame, controls and
+buttons are hidden, and the text grows to fill its half of the screen
+(the in-app text was also enlarged: it now scales up to 50px instead of
+34px, and up to 36px in portrait). To render a full story video:
+
+```sh
+node game_src/book_stories/tools/render_video.mjs <story_id> <out.mp4>
+```
+
+The renderer drives the REAL player deterministically: it steps every
+page through its audio-analyzed word timings (headless audio clocks do
+not run at wall speed, so seeks — not playback — keep words and voice in
+sync), captures the book's own page-curl flips, and muxes the story's
+original narration mp3s on a timeline built from the same segment table
+(cover hold → page → pause+flip → … → end screen). Output: 1280×720 MP4.
 
 ## story.json format (`rehlaty-book-story/1`)
 
@@ -99,6 +149,7 @@ Rules the template keeps for every story:
 | `game_src/book_stories/build.mjs` | copies the player to `assets/book_stories/` (`--standalone <dir>` bundles fonts+story for a zip) |
 | `game_src/book_stories/tools/build_story.py` | CSV → story.json (exact text, estimated timings) |
 | `game_src/book_stories/tools/make_timings.py` | real word timings from the mp3s + validation report |
+| `game_src/book_stories/tools/render_video.mjs` | renders a whole story as one MP4 (real player, real narration, beat-following art) |
 | `game_src/book_stories/play.sh` / `play.bat` | local server for trying the demo |
 | `assets/book_stories/index.html` | built player |
 | `assets/book_stories/s01_thirsty_dog/story.json` | pilot story data (real timings) |
