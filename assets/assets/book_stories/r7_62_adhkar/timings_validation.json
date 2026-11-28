@@ -1,0 +1,125 @@
+[
+ {
+  "page": "title",
+  "audio": "r7_62_adhkar_title.mp3",
+  "duration_s": 5.08,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.737,
+  "first_word_ms": 259,
+  "last_word_end_ms": 4787,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r7_62_adhkar_p01.mp3",
+  "duration_s": 23.12,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.792,
+  "first_word_ms": 185,
+  "last_word_end_ms": 22831,
+  "flags": [
+   "word 'سَرِيرَيْهِمَا.' too long: 1913ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "r7_62_adhkar_p02.mp3",
+  "duration_s": 6.2,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.803,
+  "first_word_ms": 0,
+  "last_word_end_ms": 5953,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r7_62_adhkar_p03.mp3",
+  "duration_s": 10.72,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/2",
+  "speech_coverage": 0.861,
+  "first_word_ms": 255,
+  "last_word_end_ms": 10203,
+  "flags": [
+   "only 0/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r7_62_adhkar_p04.mp3",
+  "duration_s": 21.32,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.789,
+  "first_word_ms": 253,
+  "last_word_end_ms": 21320,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r7_62_adhkar_p05.mp3",
+  "duration_s": 15.08,
+  "sentences": 2,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/7",
+  "speech_coverage": 0.754,
+  "first_word_ms": 206,
+  "last_word_end_ms": 14677,
+  "flags": [
+   "only 6/7 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r7_62_adhkar_p06.mp3",
+  "duration_s": 19.6,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.738,
+  "first_word_ms": 352,
+  "last_word_end_ms": 19235,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r7_62_adhkar_p07.mp3",
+  "duration_s": 9.8,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.701,
+  "first_word_ms": 169,
+  "last_word_end_ms": 9513,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r7_62_adhkar_p08.mp3",
+  "duration_s": 16.4,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.745,
+  "first_word_ms": 335,
+  "last_word_end_ms": 16104,
+  "flags": [],
+  "status": "OK"
+ }
+]

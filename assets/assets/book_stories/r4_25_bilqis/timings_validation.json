@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r4_25_bilqis_title.mp3",
+  "duration_s": 4.48,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.802,
+  "first_word_ms": 244,
+  "last_word_end_ms": 4295,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r4_25_bilqis_p01.mp3",
+  "duration_s": 14.52,
+  "sentences": 1,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.73,
+  "first_word_ms": 312,
+  "last_word_end_ms": 14147,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r4_25_bilqis_p02.mp3",
+  "duration_s": 19.56,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.855,
+  "first_word_ms": 304,
+  "last_word_end_ms": 19334,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r4_25_bilqis_p03.mp3",
+  "duration_s": 18.36,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.84,
+  "first_word_ms": 269,
+  "last_word_end_ms": 18040,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r4_25_bilqis_p04.mp3",
+  "duration_s": 14.28,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.714,
+  "first_word_ms": 264,
+  "last_word_end_ms": 13909,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r4_25_bilqis_p05.mp3",
+  "duration_s": 19.16,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.756,
+  "first_word_ms": 258,
+  "last_word_end_ms": 18844,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r4_25_bilqis_p06.mp3",
+  "duration_s": 17.72,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.826,
+  "first_word_ms": 314,
+  "last_word_end_ms": 17473,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r4_25_bilqis_p07.mp3",
+  "duration_s": 17.08,
+  "sentences": 1,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.778,
+  "first_word_ms": 197,
+  "last_word_end_ms": 16814,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r4_25_bilqis_p08.mp3",
+  "duration_s": 12.76,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.713,
+  "first_word_ms": 269,
+  "last_word_end_ms": 12487,
+  "flags": [],
+  "status": "OK"
+ }
+]

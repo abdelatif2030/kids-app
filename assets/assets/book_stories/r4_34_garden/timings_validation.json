@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r4_34_garden_title.mp3",
+  "duration_s": 4.16,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.715,
+  "first_word_ms": 204,
+  "last_word_end_ms": 3943,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r4_34_garden_p01.mp3",
+  "duration_s": 19.96,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.767,
+  "first_word_ms": 343,
+  "last_word_end_ms": 19711,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r4_34_garden_p02.mp3",
+  "duration_s": 18.08,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.751,
+  "first_word_ms": 255,
+  "last_word_end_ms": 17810,
+  "flags": [
+   "word 'الْمَسَاكِينُ،' overlaps a 0.49s silence by 0.49s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r4_34_garden_p03.mp3",
+  "duration_s": 19.68,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.837,
+  "first_word_ms": 240,
+  "last_word_end_ms": 19431,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r4_34_garden_p04.mp3",
+  "duration_s": 18.56,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.828,
+  "first_word_ms": 225,
+  "last_word_end_ms": 18314,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r4_34_garden_p05.mp3",
+  "duration_s": 19.36,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.67,
+  "first_word_ms": 315,
+  "last_word_end_ms": 18808,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r4_34_garden_p06.mp3",
+  "duration_s": 10.72,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.8,
+  "first_word_ms": 279,
+  "last_word_end_ms": 10454,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r4_34_garden_p07.mp3",
+  "duration_s": 10.88,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.801,
+  "first_word_ms": 0,
+  "last_word_end_ms": 10880,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r4_34_garden_p08.mp3",
+  "duration_s": 15.16,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.75,
+  "first_word_ms": 227,
+  "last_word_end_ms": 14923,
+  "flags": [],
+  "status": "OK"
+ }
+]

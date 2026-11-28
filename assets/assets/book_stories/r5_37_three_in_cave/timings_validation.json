@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r5_37_three_in_cave_title.mp3",
+  "duration_s": 2.8,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.804,
+  "first_word_ms": 0,
+  "last_word_end_ms": 2519,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r5_37_three_in_cave_p01.mp3",
+  "duration_s": 14.08,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.726,
+  "first_word_ms": 362,
+  "last_word_end_ms": 13636,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r5_37_three_in_cave_p02.mp3",
+  "duration_s": 11.2,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.717,
+  "first_word_ms": 220,
+  "last_word_end_ms": 10864,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r5_37_three_in_cave_p03.mp3",
+  "duration_s": 17.0,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.687,
+  "first_word_ms": 294,
+  "last_word_end_ms": 16724,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r5_37_three_in_cave_p04.mp3",
+  "duration_s": 15.28,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.763,
+  "first_word_ms": 281,
+  "last_word_end_ms": 14994,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r5_37_three_in_cave_p05.mp3",
+  "duration_s": 32.64,
+  "sentences": 4,
+  "pauses_detected": 9,
+  "boundaries_anchored": "7/8",
+  "speech_coverage": 0.759,
+  "first_word_ms": 228,
+  "last_word_end_ms": 32151,
+  "flags": [
+   "only 7/8 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "r5_37_three_in_cave_p06.mp3",
+  "duration_s": 27.6,
+  "sentences": 3,
+  "pauses_detected": 9,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.739,
+  "first_word_ms": 294,
+  "last_word_end_ms": 27363,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r5_37_three_in_cave_p07.mp3",
+  "duration_s": 29.24,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "7/7",
+  "speech_coverage": 0.787,
+  "first_word_ms": 259,
+  "last_word_end_ms": 28854,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "r5_37_three_in_cave_p08.mp3",
+  "duration_s": 16.24,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.731,
+  "first_word_ms": 169,
+  "last_word_end_ms": 15990,
+  "flags": [],
+  "status": "OK"
+ }
+]

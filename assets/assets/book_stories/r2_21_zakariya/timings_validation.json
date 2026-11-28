@@ -1,0 +1,110 @@
+[
+ {
+  "page": "title",
+  "audio": "r2_21_zakariya_title.mp3",
+  "duration_s": 4.44,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.75,
+  "first_word_ms": 259,
+  "last_word_end_ms": 4162,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r2_21_zakariya_p01.mp3",
+  "duration_s": 12.52,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.775,
+  "first_word_ms": 313,
+  "last_word_end_ms": 12285,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r2_21_zakariya_p02.mp3",
+  "duration_s": 13.0,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.759,
+  "first_word_ms": 264,
+  "last_word_end_ms": 12694,
+  "flags": [
+   "word 'لَكِنَّهُ' overlaps a 0.55s silence by 0.55s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r2_21_zakariya_p03.mp3",
+  "duration_s": 20.56,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.725,
+  "first_word_ms": 370,
+  "last_word_end_ms": 20257,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r2_21_zakariya_p04.mp3",
+  "duration_s": 18.48,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.824,
+  "first_word_ms": 332,
+  "last_word_end_ms": 18084,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r2_21_zakariya_p05.mp3",
+  "duration_s": 12.12,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.794,
+  "first_word_ms": 262,
+  "last_word_end_ms": 11778,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r2_21_zakariya_p06.mp3",
+  "duration_s": 13.84,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.697,
+  "first_word_ms": 294,
+  "last_word_end_ms": 13507,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r2_21_zakariya_p07.mp3",
+  "duration_s": 11.36,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.794,
+  "first_word_ms": 241,
+  "last_word_end_ms": 11074,
+  "flags": [],
+  "status": "OK"
+ }
+]

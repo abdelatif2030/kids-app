@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "r2_17_ayyub_title.mp3",
+  "duration_s": 4.64,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.759,
+  "first_word_ms": 204,
+  "last_word_end_ms": 4329,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r2_17_ayyub_p01.mp3",
+  "duration_s": 15.92,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.779,
+  "first_word_ms": 348,
+  "last_word_end_ms": 15600,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r2_17_ayyub_p02.mp3",
+  "duration_s": 12.44,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.708,
+  "first_word_ms": 344,
+  "last_word_end_ms": 12059,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r2_17_ayyub_p03.mp3",
+  "duration_s": 13.48,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.821,
+  "first_word_ms": 263,
+  "last_word_end_ms": 13106,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r2_17_ayyub_p04.mp3",
+  "duration_s": 19.84,
+  "sentences": 2,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.696,
+  "first_word_ms": 245,
+  "last_word_end_ms": 19497,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r2_17_ayyub_p05.mp3",
+  "duration_s": 18.2,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.781,
+  "first_word_ms": 232,
+  "last_word_end_ms": 17757,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r2_17_ayyub_p06.mp3",
+  "duration_s": 13.96,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.754,
+  "first_word_ms": 330,
+  "last_word_end_ms": 13604,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r2_17_ayyub_p07.mp3",
+  "duration_s": 20.4,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.857,
+  "first_word_ms": 272,
+  "last_word_end_ms": 20091,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "r2_17_ayyub_p08.mp3",
+  "duration_s": 20.8,
+  "sentences": 2,
+  "pauses_detected": 9,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.686,
+  "first_word_ms": 228,
+  "last_word_end_ms": 20407,
+  "flags": [],
+  "status": "OK"
+ }
+]

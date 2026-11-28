@@ -1,0 +1,112 @@
+[
+ {
+  "page": "title",
+  "audio": "r3_07_ibrahim_kaaba_title.mp3",
+  "duration_s": 4.52,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.786,
+  "first_word_ms": 254,
+  "last_word_end_ms": 4311,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r3_07_ibrahim_kaaba_p01.mp3",
+  "duration_s": 12.88,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.791,
+  "first_word_ms": 253,
+  "last_word_end_ms": 12608,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r3_07_ibrahim_kaaba_p02.mp3",
+  "duration_s": 15.6,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.867,
+  "first_word_ms": 261,
+  "last_word_end_ms": 15243,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'إِبْرَاهِيمُ' too long: 1659ms",
+   "word 'إِسْمَاعِيلَ،' too long: 1660ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "r3_07_ibrahim_kaaba_p03.mp3",
+  "duration_s": 12.52,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.836,
+  "first_word_ms": 197,
+  "last_word_end_ms": 12278,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r3_07_ibrahim_kaaba_p04.mp3",
+  "duration_s": 14.36,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.803,
+  "first_word_ms": 298,
+  "last_word_end_ms": 14137,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r3_07_ibrahim_kaaba_p05.mp3",
+  "duration_s": 16.2,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.784,
+  "first_word_ms": 343,
+  "last_word_end_ms": 15828,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r3_07_ibrahim_kaaba_p06.mp3",
+  "duration_s": 18.36,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.848,
+  "first_word_ms": 294,
+  "last_word_end_ms": 18030,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r3_07_ibrahim_kaaba_p07.mp3",
+  "duration_s": 19.16,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.712,
+  "first_word_ms": 314,
+  "last_word_end_ms": 18883,
+  "flags": [],
+  "status": "OK"
+ }
+]

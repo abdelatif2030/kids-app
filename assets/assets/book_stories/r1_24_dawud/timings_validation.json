@@ -1,0 +1,109 @@
+[
+ {
+  "page": "title",
+  "audio": "r1_24_dawud_title.mp3",
+  "duration_s": 4.96,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.769,
+  "first_word_ms": 227,
+  "last_word_end_ms": 4670,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r1_24_dawud_p01.mp3",
+  "duration_s": 11.36,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.606,
+  "first_word_ms": 271,
+  "last_word_end_ms": 10992,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r1_24_dawud_p02.mp3",
+  "duration_s": 11.36,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.8,
+  "first_word_ms": 254,
+  "last_word_end_ms": 11063,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r1_24_dawud_p03.mp3",
+  "duration_s": 23.08,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.854,
+  "first_word_ms": 246,
+  "last_word_end_ms": 22758,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'وَالْإِشْرَاقِ،' too long: 1745ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "r1_24_dawud_p04.mp3",
+  "duration_s": 11.04,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.764,
+  "first_word_ms": 263,
+  "last_word_end_ms": 10708,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "r1_24_dawud_p05.mp3",
+  "duration_s": 10.04,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.775,
+  "first_word_ms": 403,
+  "last_word_end_ms": 9732,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r1_24_dawud_p06.mp3",
+  "duration_s": 19.0,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.773,
+  "first_word_ms": 252,
+  "last_word_end_ms": 18709,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r1_24_dawud_p07.mp3",
+  "duration_s": 9.6,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.739,
+  "first_word_ms": 212,
+  "last_word_end_ms": 9177,
+  "flags": [],
+  "status": "OK"
+ }
+]

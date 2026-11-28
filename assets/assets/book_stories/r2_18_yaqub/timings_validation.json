@@ -1,0 +1,108 @@
+[
+ {
+  "page": "title",
+  "audio": "r2_18_yaqub_title.mp3",
+  "duration_s": 3.8,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.785,
+  "first_word_ms": 216,
+  "last_word_end_ms": 3514,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "r2_18_yaqub_p01.mp3",
+  "duration_s": 18.12,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.779,
+  "first_word_ms": 0,
+  "last_word_end_ms": 17828,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "r2_18_yaqub_p02.mp3",
+  "duration_s": 15.52,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.789,
+  "first_word_ms": 204,
+  "last_word_end_ms": 15188,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "r2_18_yaqub_p03.mp3",
+  "duration_s": 16.0,
+  "sentences": 2,
+  "pauses_detected": 7,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.72,
+  "first_word_ms": 0,
+  "last_word_end_ms": 15714,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "r2_18_yaqub_p04.mp3",
+  "duration_s": 15.16,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/4",
+  "speech_coverage": 0.835,
+  "first_word_ms": 226,
+  "last_word_end_ms": 14874,
+  "flags": [
+   "only 1/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "r2_18_yaqub_p05.mp3",
+  "duration_s": 15.16,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.759,
+  "first_word_ms": 364,
+  "last_word_end_ms": 14911,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "r2_18_yaqub_p06.mp3",
+  "duration_s": 11.68,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.805,
+  "first_word_ms": 226,
+  "last_word_end_ms": 11189,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "r2_18_yaqub_p07.mp3",
+  "duration_s": 12.4,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.811,
+  "first_word_ms": 212,
+  "last_word_end_ms": 12043,
+  "flags": [],
+  "status": "OK"
+ }
+]

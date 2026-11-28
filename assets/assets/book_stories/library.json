@@ -1,0 +1,434 @@
+{
+ "format": "rehlaty-book-library/1",
+ "note": "status=ready means the story folder + recorded narration exist and the story may be shown to the child. status=pending stories are hidden in the player (never shown as coming soon). Adding a story = adding one line here + its folder.",
+ "sections": [
+  {
+   "n": 1,
+   "name": "حكايات الرحمة والطبيعة",
+   "emoji": "🐜",
+   "stories": [
+    {
+     "catalog": 1,
+     "id": "r1_01_ant",
+     "title": "سليمان والنملة",
+     "status": "ready"
+    },
+    {
+     "catalog": 2,
+     "id": "r1_02_hoopoe",
+     "title": "الهدهد",
+     "status": "ready"
+    },
+    {
+     "catalog": 3,
+     "id": "r1_03_yunus",
+     "title": "يونس والحوت",
+     "status": "ready"
+    },
+    {
+     "catalog": 4,
+     "id": "r1_04_noah",
+     "title": "نوح والسفينة",
+     "status": "ready"
+    },
+    {
+     "catalog": 24,
+     "id": "r1_24_dawud",
+     "title": "داود والطير",
+     "status": "ready"
+    },
+    {
+     "catalog": 27,
+     "id": "r1_27_saleh",
+     "title": "صالح والناقة",
+     "status": "ready"
+    },
+    {
+     "catalog": 29,
+     "id": "r1_29_elephant",
+     "title": "أصحاب الفيل",
+     "status": "ready"
+    },
+    {
+     "catalog": 36,
+     "id": "s01_thirsty_dog",
+     "title": "قصة الرجل الطيب والكلب العطشان",
+     "status": "ready"
+    },
+    {
+     "catalog": 41,
+     "id": "r1_41_hummara",
+     "title": "الحمّرة",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "name": "الصبر والأمل",
+   "emoji": "🌟",
+   "stories": [
+    {
+     "catalog": 13,
+     "id": "r2_13_yusuf1",
+     "title": "قصة يوسف (١)",
+     "status": "ready"
+    },
+    {
+     "catalog": 14,
+     "id": "r2_14_yusuf2",
+     "title": "قصة يوسف (٢)",
+     "status": "ready"
+    },
+    {
+     "catalog": 15,
+     "id": "r2_15_yusuf3",
+     "title": "قصة يوسف (٣)",
+     "status": "ready"
+    },
+    {
+     "catalog": 16,
+     "id": "r2_16_yusuf4",
+     "title": "قصة يوسف (٤)",
+     "status": "ready"
+    },
+    {
+     "catalog": 17,
+     "id": "r2_17_ayyub",
+     "title": "أيوب",
+     "status": "ready"
+    },
+    {
+     "catalog": 18,
+     "id": "r2_18_yaqub",
+     "title": "يعقوب",
+     "status": "ready"
+    },
+    {
+     "catalog": 21,
+     "id": "r2_21_zakariya",
+     "title": "زكريا ويحيى",
+     "status": "ready"
+    },
+    {
+     "catalog": 19,
+     "id": "r2_19_maryam",
+     "title": "مريم وعيسى",
+     "status": "ready"
+    },
+    {
+     "catalog": 10,
+     "id": "r2_10_musa_baby",
+     "title": "موسى في الصندوق",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "name": "من البداية: آدم وإبراهيم",
+   "emoji": "🌍",
+   "stories": [
+    {
+     "catalog": 22,
+     "id": "r3_22_adam_names",
+     "title": "آدم والأسماء",
+     "status": "ready"
+    },
+    {
+     "catalog": 23,
+     "id": "r3_23_adam_tawba",
+     "title": "آدم والتوبة",
+     "status": "ready"
+    },
+    {
+     "catalog": 5,
+     "id": "r3_05_ibrahim_star",
+     "title": "إبراهيم والنجم",
+     "status": "ready"
+    },
+    {
+     "catalog": 6,
+     "id": "r3_06_ibrahim_fire",
+     "title": "إبراهيم والأصنام",
+     "status": "ready"
+    },
+    {
+     "catalog": 7,
+     "id": "r3_07_ibrahim_kaaba",
+     "title": "الكعبة",
+     "status": "ready"
+    },
+    {
+     "catalog": 8,
+     "id": "r3_08_hajar_zamzam",
+     "title": "هاجر وزمزم",
+     "status": "ready"
+    },
+    {
+     "catalog": 9,
+     "id": "r3_09_fidaa",
+     "title": "الفداء وعيد الأضحى",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "name": "حكايات وعبر من القرآن",
+   "emoji": "📖",
+   "stories": [
+    {
+     "catalog": 11,
+     "id": "r4_11_musa_sea",
+     "title": "موسى والبحر",
+     "status": "ready"
+    },
+    {
+     "catalog": 12,
+     "id": "r4_12_musa_shuayb",
+     "title": "موسى وبنتين شعيب",
+     "status": "ready"
+    },
+    {
+     "catalog": 20,
+     "id": "r4_20_maida",
+     "title": "المائدة",
+     "status": "ready"
+    },
+    {
+     "catalog": 25,
+     "id": "r4_25_bilqis",
+     "title": "سليمان وبلقيس",
+     "status": "ready"
+    },
+    {
+     "catalog": 26,
+     "id": "r4_26_hud",
+     "title": "هود",
+     "status": "ready"
+    },
+    {
+     "catalog": 35,
+     "id": "r4_35_dhulqarnayn",
+     "title": "ذو القرنين",
+     "status": "ready"
+    },
+    {
+     "catalog": 30,
+     "id": "r4_30_ashab_alkahf",
+     "title": "أصحاب الكهف",
+     "status": "ready"
+    },
+    {
+     "catalog": 31,
+     "id": "r4_31_luqman",
+     "title": "لقمان الحكيم",
+     "status": "ready"
+    },
+    {
+     "catalog": 32,
+     "id": "r4_32_two_gardens",
+     "title": "صاحب الجنتين",
+     "status": "ready"
+    },
+    {
+     "catalog": 34,
+     "id": "r4_34_garden",
+     "title": "أصحاب الحديقة",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "name": "من أحاديث النبي ﷺ: خير وأجر",
+   "emoji": "🌱",
+   "stories": [
+    {
+     "catalog": 37,
+     "id": "r5_37_three_in_cave",
+     "title": "الثلاثة في الغار",
+     "status": "ready"
+    },
+    {
+     "catalog": 38,
+     "id": "r5_38_thorn",
+     "title": "غصن الشوك",
+     "status": "ready"
+    },
+    {
+     "catalog": 39,
+     "id": "r5_39_blind_bald_leper",
+     "title": "الأعمى والأقرع والأبرص",
+     "status": "ready"
+    },
+    {
+     "catalog": 40,
+     "id": "r5_40_forgiver",
+     "title": "المسامح",
+     "status": "ready"
+    },
+    {
+     "catalog": 50,
+     "id": "r5_50_cloud",
+     "title": "السحابة",
+     "status": "ready"
+    },
+    {
+     "catalog": 52,
+     "id": "r5_52_umm_mihjan",
+     "title": "أم محجن",
+     "status": "ready"
+    },
+    {
+     "catalog": 49,
+     "id": "r5_49_hasan_husayn",
+     "title": "الحسن والحسين",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "name": "الصحابة",
+   "emoji": "⭐",
+   "stories": [
+    {
+     "catalog": 42,
+     "id": "r6_42_anas",
+     "title": "أنس بن مالك",
+     "status": "ready"
+    },
+    {
+     "catalog": 43,
+     "id": "r6_43_ibn_abbas",
+     "title": "ابن عباس",
+     "status": "ready"
+    },
+    {
+     "catalog": 44,
+     "id": "r6_44_abubakr",
+     "title": "أبو بكر في الغار",
+     "status": "ready"
+    },
+    {
+     "catalog": 45,
+     "id": "r6_45_asma",
+     "title": "أسماء",
+     "status": "ready"
+    },
+    {
+     "catalog": 46,
+     "id": "r6_46_uthman",
+     "title": "عثمان وبئر رومة",
+     "status": "ready"
+    },
+    {
+     "catalog": 47,
+     "id": "r6_47_bilal",
+     "title": "بلال والأذان",
+     "status": "ready"
+    },
+    {
+     "catalog": 48,
+     "id": "r6_48_guest",
+     "title": "الضيف والأنصاري",
+     "status": "ready"
+    },
+    {
+     "catalog": 51,
+     "id": "r6_51_jabir",
+     "title": "جابر",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "name": "أتعلّم عباداتي مع زين وليان",
+   "emoji": "🕌",
+   "stories": [
+    {
+     "catalog": 53,
+     "id": "r7_53_wudu",
+     "title": "الوضوء",
+     "status": "ready"
+    },
+    {
+     "catalog": 54,
+     "id": "r7_54_prayer",
+     "title": "الصلاة",
+     "status": "ready"
+    },
+    {
+     "catalog": 55,
+     "id": "r7_55_fasting",
+     "title": "الصيام",
+     "status": "ready"
+    },
+    {
+     "catalog": 62,
+     "id": "r7_62_adhkar",
+     "title": "الأذكار",
+     "status": "ready"
+    },
+    {
+     "catalog": 63,
+     "id": "r7_63_quran",
+     "title": "القرآن",
+     "status": "ready"
+    },
+    {
+     "catalog": 64,
+     "id": "r7_64_sadaqa",
+     "title": "الصدقة",
+     "status": "ready"
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "name": "أخلاقي الحلوة مع زين وليان",
+   "emoji": "💛",
+   "stories": [
+    {
+     "catalog": 56,
+     "id": "r8_56_basmala",
+     "title": "بسم الله",
+     "status": "ready"
+    },
+    {
+     "catalog": 57,
+     "id": "r8_57_salam",
+     "title": "السلام",
+     "status": "ready"
+    },
+    {
+     "catalog": 58,
+     "id": "r8_58_honesty",
+     "title": "الصدق",
+     "status": "ready"
+    },
+    {
+     "catalog": 59,
+     "id": "r8_59_parents",
+     "title": "بر الوالدين",
+     "status": "ready"
+    },
+    {
+     "catalog": 60,
+     "id": "r8_60_nadhafa",
+     "title": "النظافة",
+     "status": "ready"
+    },
+    {
+     "catalog": 61,
+     "id": "r8_61_sharing",
+     "title": "المشاركة",
+     "status": "ready"
+    }
+   ]
+  }
+ ]
+}
