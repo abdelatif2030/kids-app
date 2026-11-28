@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "description": "Rehlaty Nutmeg Rush (three.js). Built into assets/games/nutmeg_rush/game.js",
-  "scripts": { "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/nutmeg_rush/game.js", "test": "node --test test/sim.test.js" },
+  "scripts": { "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/nutmeg_rush/game.js", "test": "node --test test/sim.test.js test/voice.test.js" },
   "dependencies": { "three": "0.170.0" }, "devDependencies": { "esbuild": "0.24.0" }
 }
