@@ -37152,7 +37152,7 @@ break A}if("shapes"===a){s="\ud83d\udd37"
 break A}if("math"===a){s="\ud83d\udd22"
 break A}s="\u2b50"
 break A}return s},
-ckI(){var s,r,q,p=B.o.b1("https://pub-9f36e80d6d2349feb9be77f9ef1dc3ad.r2.dev")
+ckI(){var s,r,q,p=B.o.b1("https://lessons.yourdomain.com")
 if(p.length===0)return null
 s=A.b78(B.o.lh(p,"/")?p:p+"/")
 if(s==null||!s.gRv())return null
