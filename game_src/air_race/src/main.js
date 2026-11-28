@@ -4,7 +4,7 @@
 // floating rings, under bridges and around rock pillars, against three rival planes. Drag to steer, rings charge the
 // boost. No network, no links, no ads, no tracking. Everything drawn and played from code.
 import * as THREE from 'three';
-import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave } from './sim.js';
+import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave, postcards } from './sim.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
@@ -411,13 +411,43 @@ class Game {
       this.save.best[c.id] ? h('span', { class: 'lp' }, `⏱ ${clock(this.save.best[c.id])}`) : null,
       h('span', { class: 'lp' }, t('laps')));
     });
+    const cardsGot = postcards(this.save).filter((e) => e.got).length;
     this.layer.append(
       h('button', { class: 'ar-round', style: this._corner(), 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
       h('div', { class: 'ar-dim', style: 'background:rgba(8,14,30,.25)' },
         h('div', { class: 'ar-card' },
           h('h2', { class: 'ar-big' }, '✈️ ', t('title')),
           h('div', { class: 'ar-courses' }, list),
+          h('button', { class: 'ar-cbtn alt', onclick: () => this.showPostcards() }, '✉️ ', t('postcards'), ' ', num(cardsGot), '/', num(COURSES.length)),
           h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(Math.min(this.save.unlocked, COURSES.length) - 1) }, '▶ ', t('play')))),
+      this._toastEl(),
+    );
+  }
+
+  /** Postcard album: one card per stop on the tour, derived from the save (postcards()). An earned card shows
+   *  the stop's own panorama painting, its name and a true one-line fact; a card not yet earned stays a
+   *  silhouette secret. Read-only — nothing new is stored. */
+  showPostcards() {
+    this.mode = 'postcards';
+    this._clear();
+    const en = getLang() === 'en';
+    const cards = postcards(this.save).map((e) => {
+      const c = e.course;
+      const pic = h('img', { class: `ar-cardpic${e.got ? '' : ' lock'}`, src: `${this.base}art/pano${c.pano}.webp`, alt: '' });
+      if (!e.got) return h('div', { class: 'ar-postcard lock' }, pic,
+        h('div', { class: 'pc-nm' }, '✉️ ', '؟؟؟'),
+        h('div', { class: 'pc-fact' }, t('cardLocked')));
+      return h('div', { class: 'ar-postcard' }, pic,
+        h('div', { class: 'pc-nm' }, name(c), ' ', h('span', { class: 'pc-stars' }, '★'.repeat(e.stars) + '☆'.repeat(3 - e.stars))),
+        h('div', { class: 'pc-fact' }, en ? e.fact.en : e.fact.ar));
+    });
+    this.layer.append(
+      h('div', { class: 'ar-dim', style: 'background:rgba(8,14,30,.45)' },
+        h('div', { class: 'ar-card wide' },
+          h('h2', {}, '✉️ ', t('postcards')),
+          h('div', { class: 'ar-sub' }, t('postcardsSub')),
+          h('div', { class: 'ar-postcards' }, cards),
+          h('button', { class: 'ar-cbtn alt', onclick: () => this.showMenu() }, t('menu')))),
       this._toastEl(),
     );
   }
@@ -482,6 +512,7 @@ class Game {
     const c = COURSES[i];
     this.mode = 'results';
     this.voice.say(r.place === 1 ? 'win' : 'lose');
+    const firstFinish = this.save.stars[c.id] === undefined; // this finish earns the stop's postcard
     this.save.stars[c.id] = Math.max(this.save.stars[c.id] ?? 0, r.stars);
     if (!this.save.best[c.id] || r.time < this.save.best[c.id]) this.save.best[c.id] = Math.round(r.time * 100) / 100;
     if (i + 2 > this.save.unlocked && i + 1 < COURSES.length) this.save.unlocked = i + 2;
@@ -494,6 +525,7 @@ class Game {
       h('h2', {}, last ? t('allDone') : t('finish')),
       h('div', { style: 'font-weight:900;font-size:calc(var(--u)*3.6);text-align:center' }, `${t('place')} ${num(r.place)}   ⏱ ${clock(r.time)}   ⭕ ${num(r.rings)}/${num(r.of)}`),
       h('div', { class: 'ar-row3' }, ['s1', 's2', 's3'].map((k, n) => h('div', { class: got[n] ? '' : 'off' }, h('b', {}, '⭐'), t(k)))),
+      firstFinish ? h('div', { class: 'ar-newcard' }, '✉️ ', t('cardNew'), ' ', name(c), '!') : null,
       h('div', { style: 'display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center' },
         !last ? h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(i + 1) }, t('next'), ' ▶') : h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(0) }, '▶ ', t('playAgain')),
         h('button', { class: 'ar-cbtn alt', onclick: () => this.startCourse(i) }, '↻ ', t('again')),
@@ -684,7 +716,7 @@ class Game {
     this._adapt(dt);
     if (!this.race) return;
     if (this.mode === 'play' && !this.paused) this._playFrame(dt, time);
-    else if (this.mode === 'results') { this.race.step(dt); this._sync(dt, time); } else if (this.mode === 'menu') {
+    else if (this.mode === 'results') { this.race.step(dt); this._sync(dt, time); } else if (this.mode === 'menu' || this.mode === 'postcards') {
       // parked in the menu: idle engines, slow orbit
       this.race.player.speed = 0;
       this._sync(dt, time);

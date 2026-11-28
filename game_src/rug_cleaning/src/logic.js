@@ -37,6 +37,38 @@ export const LEVELS = NAMES.map((n, i) => {
   };
 });
 
+// ---------- chapter 2: the Siwa workshop (append-only; ids 1-12 above never change) ----------
+// A second workshop in a palm-shade courtyard in Siwa Oasis. Same five tools, same Job
+// mechanics — only the rugs, clients, patterns and palettes are new. Dirt keeps rising
+// gently from rug 12 (dust 0.85 / strength 1.0) and rewards continue the same formula.
+const SIWA_NAMES = [
+  ['سجادة نخيل سيوة', 'Siwa Palm Rug'], ['كليم رمل الواحة', 'Oasis Sand Kilim'], ['سجادة عين الشمس', 'Sun Spring Rug'],
+  ['كليم تمر وزيتون', 'Dates & Olives Kilim'], ['سجادة غروب الواحة', 'Oasis Sunset Rug'], ['سجادة أم الواحة', 'Mother of the Oasis Rug'],
+];
+const SIWA_PATTERNS = ['palm', 'siwa', 'rings', 'kilim', 'palm', 'siwa'];
+const SIWA_PALETTE = [8, 9, 10, 9, 8, 10];
+const SIWA_COFFEE = [6, 6, 7, 7, 8, 8];
+const SIWA_MUD = [5, 5, 5, 6, 6, 6];
+const SIWA_CLIENTS = [['حاجّة فاطمة السيوية', 'Hajja Fatma of Siwa'], ['عم بركات', 'Mr. Barakat'], ['ست زينب', 'Mrs. Zeinab']];
+const SIWA_NOTES = [
+  ['دي منسوجة في سيوة من زمان، التمر والزيتون وقعوا عليها.', 'Woven in Siwa long ago — dates and olives fell on it.'],
+  ['اغسلها بمية العين وبالراحة عليها، دي غالية علينا.', 'Wash it gently with spring water, it is precious to us.'],
+  ['رمل الواحة دخل في كل حتة فيها، عايزاها ترجع تلمع.', 'Oasis sand got into every corner — make it shine again.'],
+];
+for (let k = 0; k < SIWA_NAMES.length; k++) {
+  const i = 12 + k; // index continues the chapter-1 curves
+  LEVELS.push({
+    id: i + 1, name: SIWA_NAMES[k], pattern: SIWA_PATTERNS[k], palette: SIWA_PALETTE[k], seed: 1000 + i * 97,
+    dust: 0.86 + 0.012 * k, coffee: SIWA_COFFEE[k], mud: SIWA_MUD[k], strength: 1,
+    client: SIWA_CLIENTS[k % SIWA_CLIENTS.length], note: SIWA_NOTES[k % SIWA_NOTES.length],
+    parTime: 110 + i * 8, parWater: 30 + i * 2, reward: Math.round(40 + 15 * i + i * i * 0.6),
+    chapter: 2, siwa: true,
+  });
+}
+/** 1 = the home courtyard workshop, 2 = the Siwa workshop. Old rugs carry no chapter field. */
+export const chapterOf = (def) => (def && def.chapter === 2 ? 2 : 1);
+export const CHAPTER2_FIRST_ID = 13;
+
 // ---------- save ----------
 
 export function normalizeSave(raw) {

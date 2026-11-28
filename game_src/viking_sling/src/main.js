@@ -1,7 +1,7 @@
 // «مقلاع الفايكنج» — Viking Slingshot. Entry: window.VikingSling.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // Pull back the giant slingshot and launch chubby vikings at goblin forts built of wood, stone and ice. Real 2D physics (src/phys.js),
-// ten levels with a boss fortress, special vikings (bomb, shield, giant) and a small gold shop. Art and sound are made in code.
+// sixteen levels (the first ten, then the six-fort Egypt pack up the Nile) with two boss fortresses, special vikings (bomb, shield, giant) and a small gold shop. Art and sound are made in code.
 import { Battle, ANCHOR, MAX_PULL, VIKINGS, GOBLINS, normalizeSave, recordResult, buyUpgrade, upgradeCost } from './sim.js';
 import { LEVELS } from './levels.js';
 import { Sound } from './audio.js';
@@ -150,8 +150,9 @@ class Game {
     const grid = h('div', { class: 'vs-lvs' });
     LEVELS.forEach((lv, i) => {
       const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i + 1] || 0;
-      grid.append(h('button', { class: `vs-lv${lock ? ' lock' : ''}${i === LEVELS.length - 1 ? ' boss' : ''}`, 'aria-label': `${I.t('lvl')} ${i + 1}`, onclick: () => { if (!lock) this.startLevel(i); } },
-        h('i', {}, lock ? '🔒' : i === LEVELS.length - 1 ? '👑' : I.num(i + 1)), h('span', {}, lock ? '' : '⭐'.repeat(st) + '☆'.repeat(3 - st))));
+      const isBoss = lv.goblins.some((g) => g.k === 'boss');
+      grid.append(h('button', { class: `vs-lv${lock ? ' lock' : ''}${isBoss ? ' boss' : ''}`, 'aria-label': `${I.t('lvl')} ${i + 1}`, onclick: () => { if (!lock) this.startLevel(i); } },
+        h('i', {}, lock ? '🔒' : isBoss ? '👑' : I.num(i + 1)), h('span', {}, lock ? '' : '⭐'.repeat(st) + '☆'.repeat(3 - st))));
     });
     this.layer.append(h('div', { class: 'vs-dim' }, h('div', { class: 'vs-card' }, h('div', { class: 'vs-title' }, I.t('levels')), grid, h('button', { class: 'vs-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
     this._soundPill();
@@ -182,7 +183,7 @@ class Game {
     this.queueEl = h('div', { class: 'vs-queue' });
     this.hintEl = h('div', { class: 'vs-hint' }, '');
     const back = h('button', { class: 'vs-round', 'aria-label': I.t('menu'), onclick: () => this.showPause() }, '☰');
-    this.layer.append(h('div', { class: 'vs-top' }, back, this.goalEl, this.goldEl), h('div', { class: 'vs-lvl' }, `${i === LEVELS.length - 1 ? '\u{1F451} ' : ''}${I.t('lvlName')} ${I.num(i + 1)}`), this.hintEl, this.queueEl);
+    this.layer.append(h('div', { class: 'vs-top' }, back, this.goalEl, this.goldEl), h('div', { class: 'vs-lvl' }, `${LEVELS[i].goblins.some((g) => g.k === 'boss') ? '\u{1F451} ' : ''}${I.t('lvlName')} ${I.num(i + 1)}`), this.hintEl, this.queueEl);
     this.firstRaid = !this.save.stars[i + 1];
     this._soundPill();
     this.lastQ = '';

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Climb, W, normalizeSave } from '../src/sim.js';
+import { Climb, W, ZONES, zoneAt, zoneIndexAt, passportEntries, normalizeSave } from '../src/sim.js';
 
 /** A robot jumper: aims for the highest reachable platform above it. */
 function robot(c) {
@@ -66,3 +66,81 @@ test('shots and bounces defeat monsters; a propeller makes you fly', () => {
 });
 
 test('damaged saves load safely', () => { assert.equal(normalizeSave(null).best, 0); });
+
+/** Phase 2G: a sticky-arc robot — it commits to the next platform for the whole bounce
+ *  (a real player steers before the bounce, not mid-fall). */
+function stickyRobot(c) {
+  const nextAbove = (y) => { let best = null; for (const pl of c.plats) { if (pl.dead || pl.kind === 'crumble') continue; if (pl.y <= y + 0.1) continue; if (!best || pl.y < best.y) best = pl; } return best; };
+  let target = nextAbove(0);
+  return (ev) => {
+    for (const e of ev) if (e.type === 'bounce' || e.type === 'spring') target = nextAbove(c.p.y);
+    if (!target || target.dead || c.p.y < target.y - 5) {
+      let best = null; for (const pl of c.plats) { if (pl.dead || pl.kind === 'crumble') continue; if (pl.y > c.p.y + 0.3) continue; if (!best || pl.y > best.y) best = pl; }
+      target = best || nextAbove(c.p.y);
+    }
+    c.targetX = target ? target.x : c.p.x;
+  };
+}
+
+test('Phase 2G freeze: the first four height zones and pre-240 generation are unchanged', () => {
+  assert.deepEqual(ZONES.slice(0, 4).map((z) => [z.id, z.at]), [['rooftops', 0], ['kites', 60], ['clouds', 120], ['balloons', 180]]);
+  assert.equal(ZONES.length, 9);
+  assert.deepEqual(ZONES.slice(4).map((z) => [z.id, z.at]), [['rainbow', 240], ['sunset', 300], ['stars', 360], ['moon', 420], ['galaxy', 480]]);
+  for (let i = 1; i < ZONES.length; i++) assert.ok(ZONES[i].at > ZONES[i - 1].at, 'zone thresholds strictly increase');
+  for (const z of ZONES) { assert.ok(z.name.ar && z.name.en && z.icon && z.dress, `zone ${z.id} has names/icon/dressing`); }
+  // generation below 240 is byte-identical to the pre-2G game (snapshot from seed 3)
+  const c = new Climb({ seed: 3 }); c._gen(240);
+  assert.deepEqual(c.plats.slice(0, 24).map((p) => [+p.x.toFixed(3), +p.y.toFixed(3), p.kind, +p.w.toFixed(3)]),
+    [[5, 0, 'normal', 2.2], [4.833, 1.9, 'move', 2], [4.723, 4.526, 'crumble', 2], [2.879, 6.518, 'move', 2], [1.189, 8.826, 'normal', 2], [5.501, 10.989, 'normal', 2], [4.445, 12.963, 'normal', 2], [1.045, 15.315, 'spring', 1.6], [8.452, 17.348, 'normal', 2], [6.624, 19.431, 'crumble', 2], [2.979, 21.605, 'spring', 1.6], [8.191, 24.057, 'move', 2], [7.975, 26.527, 'normal', 2], [2.918, 29.186, 'normal', 2], [3.865, 31.706, 'move', 2], [1.506, 33.806, 'normal', 2], [4.358, 35.916, 'normal', 2], [2.853, 38.135, 'normal', 2], [7.638, 40.573, 'normal', 2], [8.657, 42.72, 'normal', 2], [7.257, 44.992, 'move', 2], [5.197, 47.243, 'normal', 2], [5.331, 49.717, 'normal', 2], [1.908, 52.037, 'normal', 2]]);
+  assert.equal(c.plats.filter((p) => p.y < 240).length, 88);
+  // above 240 every generated hop stays within jump reach (gap cap in the new zones)
+  const d = new Climb({ seed: 5 }); d._gen(560);
+  const ys = d.plats.map((p) => p.y).sort((a, b) => a - b);
+  for (let i = 1; i < ys.length; i++) if (ys[i - 1] >= 240) assert.ok(ys[i] - ys[i - 1] <= 3.4 + 1e-9, `gap above 240: ${ys[i] - ys[i - 1]}`);
+});
+
+test('Phase 2G zones: zoneAt boundaries and a free-climbing robot enters zones in order', () => {
+  assert.equal(zoneAt(0).id, 'rooftops'); assert.equal(zoneAt(59.9).id, 'rooftops');
+  assert.equal(zoneAt(60).id, 'kites'); assert.equal(zoneAt(479.9).id, 'moon');
+  assert.equal(zoneAt(480).id, 'galaxy'); assert.equal(zoneAt(99999).id, 'galaxy');
+  assert.equal(zoneIndexAt(-5), 0);
+  const c = new Climb({ seed: 7, easy: false });
+  const steer = stickyRobot(c); const seen = [];
+  let t = 0;
+  while (c.state === 'play' && t < 300 && c.height < 130) { steer(c.events); const ev = c.step(1 / 60); c.mons.length = 0; for (const e of ev) if (e.type === 'zone') seen.push(e.zone.id); t += 1 / 60; }
+  assert.ok(c.height >= 120, `robot reached ${c.height}`);
+  assert.deepEqual(seen, ['kites', 'clouds']);
+});
+
+test('Phase 2G passport: stamps derive from best height only; old saves migrate', () => {
+  const locks = (s) => passportEntries(s).map((e) => e.unlocked);
+  assert.deepEqual(locks(null), [false, false, false, false, false, false, false, false, false], 'fresh save: all outlines');
+  assert.deepEqual(locks({ best: 1 }), [true, false, false, false, false, false, false, false, false], 'first hop stamps the rooftops');
+  assert.deepEqual(locks({ best: 2500 }), [true, true, true, true, true, false, false, false, false], 'best 250 (score 2500) reaches the rainbow');
+  assert.deepEqual(locks({ best: 4799 }), [true, true, true, true, true, true, true, true, false]);
+  assert.deepEqual(locks({ best: 4800 }), [true, true, true, true, true, true, true, true, true], 'best 480 stamps the galaxy');
+  assert.deepEqual(locks({ best: 'junk', muted: 1 }), locks(null), 'damaged save: all outlines, no crash');
+  // migration: the save shape itself is untouched — a legacy save loads identically and gains stamps for free
+  assert.deepEqual(normalizeSave({ best: 2500, muted: true }), { best: 2500, muted: true });
+  assert.deepEqual(passportEntries({ best: 2500 }).map((e) => e.zone.id), ZONES.map((z) => z.id));
+});
+
+test('Phase 2G campaign: scripted platform chain climbs first zone → top zone, passport completes', () => {
+  const c = new Climb({ seed: 5, easy: false });
+  c._gen(560); c.mons = []; c.items = [];
+  const chain = c.plats.filter((p) => p.kind !== 'crumble').sort((a, b) => a.y - b.y);
+  const seen = []; let hops = 0;
+  for (const pl of chain) {
+    if (c.height >= 540) break;
+    c.p.x = pl.x; c.p.y = pl.y + 0.4; c.p.vy = -2; c.targetX = pl.x; c.mons.length = 0;
+    let bounced = false;
+    for (let i = 0; i < 40 && !bounced; i++) { const ev = c.step(1 / 60); for (const e of ev) { if (e.type === 'zone') seen.push(e.zone.id); if (e.type === 'bounce' || e.type === 'spring') bounced = true; } }
+    assert.ok(bounced, `hop onto platform at ${pl.y.toFixed(1)} (${pl.kind}) bounces`);
+    hops++;
+  }
+  assert.ok(hops > 100, `chain hops ${hops}`);
+  assert.ok(c.height >= 540, `height ${c.height}`);
+  assert.equal(c.zoneIdx, ZONES.length - 1);
+  assert.deepEqual(seen, ['kites', 'clouds', 'balloons', 'rainbow', 'sunset', 'stars', 'moon', 'galaxy'], 'zone events fire once each, in order, to the top zone');
+  assert.ok(passportEntries({ best: c.score }).every((e) => e.unlocked), 'a full climb fills the whole passport');
+});

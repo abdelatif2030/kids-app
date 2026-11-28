@@ -5,7 +5,7 @@
 // nitro to overtake. No crashes: barriers are soft. No network, no links, no ads, no tracking.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Race, ROUNDS, RIDERS, LAPS, normalizeSave } from './sim.js';
+import { Race, ROUNDS, RIDERS, LAPS, normalizeSave, LIVERIES, liveryById, liveryUnlocked, rematchUnlocked, recordResult } from './sim.js';
 import { pointAt, HALF_W, WALL } from './track.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -31,6 +31,37 @@ const helmetDot = (c) => `<i style="display:inline-block;width:1em;height:1em;bo
 const COLORS = [0xe8342a, 0x2a7ae8, 0x2ab85a, 0x8a3ae8];
 const GEARS = [0, 13, 23, 32, 41, 50, 99];
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
+
+/** Livery swatch background (CSS) for a paint scheme: paint + accent in its pattern. Display only. */
+const liveryCss = (liv) => {
+  const p = hex(liv.paint);
+  const a = hex(liv.accent);
+  if (liv.pattern === 'stripe') return `background:linear-gradient(135deg,${p} 52%,${a} 52%,${a} 68%,${p} 68%)`;
+  if (liv.pattern === 'checker') return `background-color:${p};background-image:repeating-conic-gradient(${a} 0% 25%,transparent 0% 50%);background-size:calc(var(--u)*3.4) calc(var(--u)*3.4)`;
+  if (liv.pattern === 'stars') return `background-color:${p};background-image:radial-gradient(${a} 22%,transparent 26%);background-size:calc(var(--u)*4.4) calc(var(--u)*4.4)`;
+  return `background:${p}`;
+};
+
+const _glows = new Map();
+/** A soft pool of livery-coloured light under the child's bike (code-drawn, cached per colour). */
+function glowTexture(color) {
+  let tx = _glows.get(color);
+  if (tx) return tx;
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const col = new THREE.Color(color);
+  const rgb = `${Math.round(col.r * 255)},${Math.round(col.g * 255)},${Math.round(col.b * 255)}`;
+  const grd = g.createRadialGradient(64, 64, 4, 64, 64, 63);
+  grd.addColorStop(0, `rgba(${rgb},0.85)`);
+  grd.addColorStop(0.55, `rgba(${rgb},0.35)`);
+  grd.addColorStop(1, `rgba(${rgb},0)`);
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  tx = new THREE.CanvasTexture(c);
+  _glows.set(color, tx);
+  return tx;
+}
 
 let _dot;
 function dotTexture() {
@@ -252,7 +283,10 @@ class Game {
   _buildWorld(roundIndex) {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     const rd = ROUNDS[roundIndex];
-    this.race = new Race({ round: roundIndex, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+    this._worldRematch = !!this.rematchMode;
+    this.race = new Race({ round: roundIndex, rematch: this._worldRematch, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+    this.liv = liveryById(this.save.livery);
+    this.paintHex = hex(this.liv.paint);
     this.voice.say('count');
     const tr = this.race.track;
     const s = (this.scene = new THREE.Scene());
@@ -401,7 +435,15 @@ class Game {
         const set = k === 0 ? { c: mine, l: this.save.color === 0 ? P.bike_l : mine, r: this.save.color === 0 ? P.bike_r : mine, crash: P.bike_crash || mine, nitro: this.save.color === 0 ? P.bike_nitro || mine : mine }
           : { c: P[rivalKey] || P.bike_c, crash: P.bike_crash || P.bike_c };
         b = makeBillboardVehicle(THREE, set, 2.1);
-      } else b = makeBike(k === 0 ? COLORS[this.save.color] : r.color, r.suit, r.helmet, r.num);
+      } else b = makeBike(k === 0 ? this.liv.paint : r.color, k === 0 ? this.liv.paint : r.suit, k === 0 ? this.liv.accent : r.helmet, r.num, k === 0 ? this.liv : {});
+      if (k === 0) {
+        // the livery's pool of light under the child's bike (code-drawn; the painted art itself is never tinted)
+        const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: glowTexture(this.liv.paint), transparent: true, depthWrite: false, opacity: 0.5 }));
+        glow.rotation.x = -Math.PI / 2;
+        glow.position.y = 0.06;
+        glow.renderOrder = 1;
+        b.root.add(glow);
+      }
       s.add(b.root);
       return b;
     });
@@ -621,10 +663,11 @@ class Game {
   showMenu() {
     this.mode = 'menu';
     this.paused = false;
+    this.rematchMode = false;
     this.sound.engines(false);
     this.sound.setMode('menu');
     this.speedlines.style.opacity = '0';
-    if (!this.scene || this.roundIndex !== this.save.unlocked - 1) { this.roundIndex = this.save.unlocked - 1; this._buildWorld(this.roundIndex); }
+    if (!this.scene || this.roundIndex !== this.save.unlocked - 1 || this._worldRematch) { this.roundIndex = this.save.unlocked - 1; this._buildWorld(this.roundIndex); }
     this._clear();
     const nodes = ROUNDS.map((rd, i) => {
       const locked = i + 1 > this.save.unlocked;
@@ -639,25 +682,50 @@ class Game {
         },
       }, locked ? '🔒' : num(rd.id), h('span', { class: 'stars' }, locked ? '' : '⭐'.repeat(stars) + '☆'.repeat(3 - stars)));
     });
-    const colors = COLORS.map((c, i) => h('button', {
-      class: `mr-col${this.save.color === i ? ' on' : ''}`, style: `background:${hex(c)}`, 'aria-label': t('bike'),
-      onclick: () => { this.save.color = i; this._saveNow(); this._buildWorld(this.roundIndex); this.showMenu(); },
-    }));
+    // Phase 2G: the garage row is the liveries now — the four original colours plus the ones cups and rematches open
+    const liveries = LIVERIES.map((liv) => {
+      const open = liveryUnlocked(liv, this.save);
+      return h('button', {
+        class: `mr-col${this.save.livery === liv.id ? ' on' : ''}${open ? '' : ' lock'}`, style: liveryCss(liv), 'aria-label': name(liv), title: name(liv),
+        onclick: () => {
+          if (!open) { this.sound.play('no'); this.toast(t('liveryLocked')); return; }
+          this.save.livery = liv.id;
+          this.save.color = liv.art;
+          this._saveNow();
+          this._buildWorld(this.roundIndex);
+          this.showMenu();
+        },
+      }, open ? '' : '🔒');
+    });
+    // Phase 2G: a rematch chip for every round — greyed until that round has been podiumed, then a mirrored re-run
+    const chips = ROUNDS.map((rd, i) => {
+      const open = rematchUnlocked(this.save, rd.id);
+      const rs = this.save.rematch[rd.id] ?? 0;
+      return h('button', {
+        class: `mr-chip${open ? '' : ' lock'}`, 'aria-label': `${t('rematch')} ${num(rd.id)}`, title: name(rd),
+        onclick: () => {
+          if (!open) { this.sound.play('no'); this.toast(t('rematchLocked')); return; }
+          this.startRace(i, true);
+        },
+      }, '↻ ', num(rd.id), rs ? h('span', { class: 'st' }, '⭐'.repeat(rs)) : null);
+    });
     this.layer.append(
       h('button', { class: 'mr-round', style: this._topLeft(), 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
       h('div', { class: 'mr-dim', style: 'background:none;align-items:flex-end' },
         h('div', { class: 'mr-panel' },
           h('div', { class: 'mr-logo' }, t('title')),
           h('div', { class: 'mr-map' }, nodes),
-          h('div', { style: 'display:flex;align-items:center;gap:calc(var(--u)*2);font-weight:900' }, t('bike'), h('div', { class: 'mr-colors' }, colors)),
+          h('div', { style: 'display:flex;align-items:center;gap:calc(var(--u)*2);font-weight:900;flex-wrap:wrap;justify-content:center' }, t('livery'), h('div', { class: 'mr-colors' }, liveries)),
+          h('div', { style: 'display:flex;align-items:center;gap:calc(var(--u)*2);font-weight:900;flex-wrap:wrap;justify-content:center' }, t('rematch'), h('div', { class: 'mr-chips' }, chips)),
           h('button', { class: 'mr-btn2 mr-big', onclick: () => this.startRace(this.save.unlocked - 1) }, '▶ ', t('race')))),
       this._mute(`bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*3)`),
       this._toastEl(),
     );
   }
 
-  startRace(i) {
+  startRace(i, rematch = false) {
     this.roundIndex = i;
+    this.rematchMode = !!rematch;
     this._buildWorld(i);
     this.mode = 'race';
     this.paused = false;
@@ -683,8 +751,9 @@ class Game {
       steer: h('div', { class: 'mr-steer' }, h('i')),
       lights: h('div', { class: 'mr-lights' }, [0, 1, 2, 3, 4].map(() => h('i'))),
       tag: h('div', { class: 'mr-tag' }),
-      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex])), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}`), h('i')),
+      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex])), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}${this.rematchMode ? ` · ↻ ${t('rematch')}` : ''}`), h('i')),
     };
+    this.hud.speedo.style.borderColor = this.paintHex || '#ff6a3a'; // the livery accent rides along in the HUD
     this.mmCtx = mini.getContext('2d');
     const b = this.hud.brake;
     b.addEventListener('pointerdown', (e) => { e.stopPropagation(); e.preventDefault(); this.input.brake = true; b.classList.add('on'); try { b.setPointerCapture(e.pointerId); } catch (_) { /* fine */ } });
@@ -720,7 +789,7 @@ class Game {
     const dim = h('div', { class: 'mr-dim' }, h('div', { class: 'mr-panel' },
       h('div', { class: 'mr-title' }, t('paused')),
       h('button', { class: 'mr-btn2', onclick: () => { dim.remove(); this.paused = false; this.sound.resume(); } }, '▶ ', t('resume')),
-      h('button', { class: 'mr-btn2 wood', onclick: () => { this.sound.resume(); this.startRace(this.roundIndex); } }, '↻ ', t('restart')),
+      h('button', { class: 'mr-btn2 wood', onclick: () => { this.sound.resume(); this.startRace(this.roundIndex, !!this.rematchMode); } }, '↻ ', t('restart')),
       h('button', { class: 'mr-btn2 wood', onclick: () => { this.sound.resume(); this.showMenu(); } }, t('menu'))));
     this.layer.append(dim);
   }
@@ -731,27 +800,28 @@ class Game {
     const i = this.roundIndex;
     this.mode = 'results';
     this.sound.setMode('menu');
-    const id = ROUNDS[i].id;
-    this.save.stars[id] = Math.max(this.save.stars[id] ?? 0, r.stars);
-    if (r.place <= 3 && i + 2 > this.save.unlocked && i + 1 < ROUNDS.length) this.save.unlocked = i + 2;
-    if (!this.save.best[id] || r.time < this.save.best[id]) this.save.best[id] = Math.round(r.time * 10) / 10;
+    const wasOpen = new Set(LIVERIES.filter((l) => liveryUnlocked(l, this.save)).map((l) => l.id));
+    recordResult(this.save, i, r, !!this.rematchMode); // a rematch writes only its own card; normal progress is untouched
     this._saveNow();
+    const newLiv = LIVERIES.find((l) => !wasOpen.has(l.id) && liveryUnlocked(l, this.save));
+    if (newLiv) setTimeout(() => this.toast(`${t('newLivery')} ${name(newLiv)}`, 2.6), 600);
     this.sound.play(r.place === 1 ? 'win' : 'finish');
     this.voice.say(r.place === 1 ? 'win' : 'lose');
     const top = race.order.slice(0, 3);
     const podium = [top[1], top[0], top[2]].map((rr, k) => rr && h('div', {},
-      (() => { const e = h('span', { class: 'f' }); e.innerHTML = helmetDot(rr.helmet); return e; })(),
+      (() => { const e = h('span', { class: 'f' }); e.innerHTML = helmetDot(rr.isPlayer ? (this.liv ? this.liv.paint : rr.helmet) : rr.helmet); return e; })(),
       h('span', {}, rr.isPlayer ? t('you') : name(rr)),
       h('div', { class: 'st', style: `height:calc(var(--u)*${[9, 13, 6][k]});background:${['#c0c4cc', '#ffcf3a', '#d08a4a'][k]}` }, num([2, 1, 3][k]))));
-    const hasNext = r.place <= 3 && i + 1 < ROUNDS.length;
+    const hasNext = !this.rematchMode && r.place <= 3 && i + 1 < ROUNDS.length;
     const dim = h('div', { class: 'mr-dim' }, h('div', { class: 'mr-panel' },
       h('div', { class: 'mr-title' }, r.place === 1 ? t('win') : r.place <= 3 ? t('podium') : t('finish')),
+      this.rematchMode ? h('div', { class: 'mr-stat' }, `↻ ${t('rematch')} · ${name(ROUNDS[i])}`) : null,
       h('div', { class: 'mr-podium' }, podium),
       h('div', { class: 'mr-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= r.stars ? '' : 'off' }, '⭐'))),
       h('div', { class: 'mr-stat' }, h('span', {}, '🏁 ', t('place'), ' ', num(r.place)), h('span', {}, '⏱ ', this._fmt(r.time))),
       h('div', { style: 'display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center' },
         hasNext ? h('button', { class: 'mr-btn2', onclick: () => this.startRace(i + 1) }, t('next'), ' ▶') : null,
-        h('button', { class: hasNext ? 'mr-btn2 wood' : 'mr-btn2', onclick: () => this.startRace(i) }, '↻ ', t('again')),
+        h('button', { class: hasNext ? 'mr-btn2 wood' : 'mr-btn2', onclick: () => this.startRace(i, !!this.rematchMode) }, '↻ ', t('again')),
         h('button', { class: 'mr-btn2 wood', onclick: () => this.showMenu() }, t('menu')))));
     for (const k of ['brake', 'nitro', 'steer']) this.hud[k].remove();
     this.layer.append(dim);
@@ -913,7 +983,7 @@ class Game {
       const rows = [o[k - 1], p, o[k + 1]].filter(Boolean);
       this.hud.board.replaceChildren(...rows.map((r) => {
         const gap = r === p ? '' : `${r.prog > p.prog ? '-' : '+'}${num((Math.abs(r.prog - p.prog) / Math.max(15, p.v)).toFixed(1))}`;
-        return h('div', { class: r === p ? 'me' : '' }, h('span', {}, num(r.place)), h('i', { style: `background:${hex(r === p ? COLORS[this.save.color] : r.color)}` }), (() => { const e = h('span', {}); e.innerHTML = `${helmetDot(r.helmet)} `; e.append(r === p ? t('you') : name(r)); return e; })(), h('em', {}, gap));
+        return h('div', { class: r === p ? 'me' : '', style: r === p && this.paintHex ? `background:${this.paintHex}` : undefined }, h('span', {}, num(r.place)), h('i', { style: `background:${hex(r === p ? (this.liv ? this.liv.paint : COLORS[this.save.color]) : r.color)}` }), (() => { const e = h('span', {}); e.innerHTML = `${helmetDot(r === p && this.liv ? this.liv.paint : r.helmet)} `; e.append(r === p ? t('you') : name(r)); return e; })(), h('em', {}, gap));
       }));
     }
     // minimap
@@ -922,7 +992,7 @@ class Game {
     g.clearRect(0, 0, mm.S, mm.S);
     g.drawImage(this.mmPath, 0, 0);
     for (const r of [...race.riders].reverse()) {
-      g.fillStyle = r === p ? '#ffd23a' : hex(r.color);
+      g.fillStyle = r === p ? (this.paintHex || '#ffd23a') : hex(r.color);
       g.beginPath();
       g.arc(mm.ox + r.x * mm.sc, mm.oz + r.z * mm.sc, r === p ? 9 : 6, 0, Math.PI * 2);
       g.fill();

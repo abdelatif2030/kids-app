@@ -3,7 +3,7 @@
 // An endless climber with an ORIGINAL doodle creature on notebook paper: it bounces up by itself; drag left/right to steer (the
 // screen wraps around), tap to shoot. Normal, moving and crumbling platforms, springs, propeller hat and jetpack, silly monsters.
 // 2D canvas, art and sound made in code. No network, no ads, no tracking. Falling just starts a new climb.
-import { Climb, W, normalizeSave } from './sim.js';
+import { Climb, W, ZONES, zoneAt, zoneIndexAt, passportEntries, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
@@ -18,6 +18,8 @@ const S = {
   title: ['النطاط', 'Sky Jumper'], play: ['يلا نطّ', 'Jump!'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['تاني', 'Again'], paused: ['استراحة', 'Paused'], resume: ['كمّل', 'Continue'],
   how: ['اسحب يمين وشمال عشان تتحرك — دوس عشان تضرب الوحوش', 'Drag left and right to steer, tap to shoot monsters'], over: ['وقعت! جرّب تاني', 'You fell! Try again'], score: ['الارتفاع', 'Height'], best: ['أعلى ارتفاع', 'Best'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], newBest: ['رقم قياسي جديد! 🏆', 'New record! 🏆'],
+  passport: ['جواز سفر السما', 'Sky Passport'], passportSub: ['كل منطقة ليها ختم — اوصل لها عشان تختمه!', 'Every zone has a stamp — reach it to earn it!'],
+  stampGot: ['اتختم! ✓', 'Stamped! ✓'], stampNeed: ['اوصل لارتفاع', 'Reach height'], zoneNew: ['منطقة جديدة!', 'New zone!'], stamps: ['أختام', 'stamps'],
 };
 const I = makeI18n(S);
 
@@ -55,6 +57,12 @@ class Game {
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('sj-style')) document.head.append(h('style', { id: 'sj-style' }, css('sj', '#3aa8e8', '#1a5aa8', '#ffe04a')));
+    if (!document.getElementById('sj-pass-style')) document.head.append(h('style', { id: 'sj-pass-style' }, `
+.sj-stamp{width:calc(var(--u)*8.5);height:calc(var(--u)*8.5);border-radius:50%;border:calc(var(--u)*.55) dashed rgba(255,255,255,.95);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4.6);background:rgba(255,255,255,.16)}
+.sj-lv.lock .sj-stamp{border-style:solid;border-color:rgba(255,255,255,.45);background:transparent;filter:grayscale(1);opacity:.45}
+.sj-lv .sj-zoneheight{font-size:calc(var(--u)*2.4);opacity:.9;font-weight:700}
+.sj-passgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.6);width:100%}
+.sj-passgrid .sj-lv{min-height:calc(var(--u)*19)}`));
     this.root = h('div', { class: 'sj-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
@@ -82,7 +90,28 @@ class Game {
 
   showMenu() {
     this.mode = 'menu'; this.c = new Climb({ seed: 1, easy: true }); this.layer.replaceChildren(); this.sound.setMode(false);
-    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-logo' }, '🦘 ', I.t('title')), h('div', { class: 'sj-small' }, I.t('how')), h('div', { class: 'sj-small' }, `🏆 ${I.t('best')}: ${I.num(this.save.best)}`), h('button', { class: 'sj-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, I.t('play')), h('button', { class: 'sj-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
+    const stamps = passportEntries(this.save).filter((e) => e.unlocked).length;
+    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-logo' }, '🦘 ', I.t('title')), h('div', { class: 'sj-small' }, I.t('how')), h('div', { class: 'sj-small' }, `🏆 ${I.t('best')}: ${I.num(this.save.best)}`), h('button', { class: 'sj-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, I.t('play')), h('button', { class: 'sj-btn dark', onclick: () => { this.sound.play('tap'); this.showPassport(); } }, `🛂 ${I.t('passport')} (${I.num(stamps)}/${I.num(ZONES.length)})`), h('button', { class: 'sj-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
+    this._soundPill();
+  }
+
+  /** The sky passport (ocean_defense album pattern): one stamp per height zone, earned by reaching
+   *  that zone. Derived purely from the save's best height via passportEntries — nothing new is
+   *  persisted, so old saves show the stamps they already earned. Locked zones are unstamped
+   *  outlines (grey, dashed→faded circle, height still to reach). */
+  showPassport() {
+    this.mode = 'passport'; this.layer.replaceChildren(); this.sound.setMode(false);
+    const lang = I.getLang();
+    const cards = passportEntries(this.save).map(({ zone, unlocked }) => h('div', { class: `sj-lv${unlocked ? '' : ' lock'}` },
+      h('div', { class: 'sj-stamp' }, unlocked ? zone.icon : '🔒'),
+      h('span', {}, zone.name[lang]),
+      h('span', { class: 'sj-zoneheight' }, unlocked ? I.t('stampGot') : `${I.t('stampNeed')} ${I.num(zone.at * 10)}`)));
+    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' },
+      h('div', { class: 'sj-title' }, '🛂 ', I.t('passport')),
+      h('div', { class: 'sj-small' }, I.t('passportSub')),
+      h('div', { class: 'sj-passgrid' }, cards),
+      h('button', { class: 'sj-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, I.t('play')),
+      h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
     this._soundPill();
   }
 
@@ -92,10 +121,20 @@ class Game {
     this.mode = 'play'; this.paused = false; this.camY = 0;
     this.layer.replaceChildren(); this.sound.setMode(true);
     this.scoreEl = h('span', {}, '');
+    this.zoneEl = h('span', {}, ''); this._shownZone = -1;
+    this.hintEl = h('div', { class: 'sj-hint' }, '');
     const back = h('button', { class: 'sj-round', 'aria-label': I.t('menu'), onclick: () => this.showMenu() }, '☰');
     const pause = h('button', { class: 'sj-round', 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, '⏸');
-    this.layer.append(h('div', { class: 'sj-top' }, back, h('div', { class: 'sj-pill' }, this.scoreEl), pause));
+    this.layer.append(h('div', { class: 'sj-top' }, back, h('div', { class: 'sj-pill' }, this.scoreEl), h('div', { class: 'sj-pill' }, this.zoneEl), pause), this.hintEl);
     this._soundPill();
+  }
+
+  _showZoneBanner(zone) {
+    if (!this.hintEl) return;
+    this.hintEl.textContent = `${I.t('zoneNew')} ${zone.icon} ${zone.name[I.getLang()]}`;
+    this.hintEl.classList.add('show');
+    clearTimeout(this._hintTimer);
+    this._hintTimer = setTimeout(() => { if (this.hintEl) this.hintEl.classList.remove('show'); }, 2600);
   }
 
   togglePause() { if (this.mode !== 'play') return; this.paused = !this.paused; if (this.paused) { this.pauseEl = h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-title' }, I.t('paused')), h('button', { class: 'sj-btn', onclick: () => this.togglePause() }, I.t('resume')), h('button', { class: 'sj-btn dark', onclick: () => this.start() }, I.t('again')), h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))); this.layer.append(this.pauseEl); } else if (this.pauseEl) this.pauseEl.remove(); }
@@ -104,7 +143,8 @@ class Game {
     const sc = this.c.score; const rec = sc > this.save.best;
     if (rec) this.save.best = sc;
     this.post({ type: 'save', save: this.save }); this.sound.play('over'); this.voice.say(rec ? 'win' : 'lose');
-    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-title' }, I.t('over')), h('div', { class: 'sj-pill' }, `${I.t('score')} ${I.num(sc)}`), rec ? h('div', { class: 'sj-small' }, I.t('newBest')) : null, h('button', { class: 'sj-btn', onclick: () => this.start() }, I.t('again')), h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
+    const stamps = passportEntries(this.save).filter((e) => e.unlocked).length;
+    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-title' }, I.t('over')), h('div', { class: 'sj-pill' }, `${I.t('score')} ${I.num(sc)}`), rec ? h('div', { class: 'sj-small' }, I.t('newBest')) : null, h('div', { class: 'sj-small' }, `🛂 ${I.t('passport')}: ${I.num(stamps)}/${I.num(ZONES.length)} ${I.t('stamps')}`), h('button', { class: 'sj-btn', onclick: () => this.start() }, I.t('again')), h('button', { class: 'sj-btn dark', onclick: () => { this.showPassport(); } }, `🛂 ${I.t('passport')}`), h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
   }
 
   _loop() { const frame = (now) => { if (!this.root.isConnected) return; const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.clock += dt; if (this.mode === 'play' && !this.paused) this._update(dt); this._draw(); this.raf = requestAnimationFrame(frame); }; this.raf = requestAnimationFrame(frame); }
@@ -112,26 +152,31 @@ class Game {
   _update(dt) {
     const c = this.c;
     for (const e of c.step(dt)) {
-      switch (e.type) { case 'bounce': this.sound.play('bounce'); break; case 'spring': this.sound.play('spring'); this.voice.say('nitro'); break; case 'crumble': this.sound.play('crumble'); break; case 'power': this.sound.play('power'); this.voice.say('charge'); break; case 'squash': this.sound.play('squash'); this.voice.say('trick'); break; case 'bonk': this.sound.play('bonk'); this.voice.say('bump'); break; case 'over': this._over(); break; default: break; }
+      switch (e.type) { case 'bounce': this.sound.play('bounce'); break; case 'spring': this.sound.play('spring'); this.voice.say('nitro'); break; case 'crumble': this.sound.play('crumble'); break; case 'power': this.sound.play('power'); this.voice.say('charge'); break; case 'squash': this.sound.play('squash'); this.voice.say('trick'); break; case 'bonk': this.sound.play('bonk'); this.voice.say('bump'); break; case 'zone': this.sound.play('power'); this.voice.say('win'); this._showZoneBanner(e.zone); break; case 'over': this._over(); break; default: break; }
     }
     this.scoreEl.textContent = `⬆ ${I.num(c.score)}`;
+    if (this.zoneEl && c.zoneIdx !== this._shownZone) { this._shownZone = c.zoneIdx; const z = ZONES[c.zoneIdx]; this.zoneEl.textContent = `${z.icon} ${z.name[I.getLang()]}`; }
     this.camY = Math.max(this.camY, c.height);
   }
 
   _draw() {
     const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const Wd = this.cw; const H = this.ch; const c = this.c;
-    // a bright cartoon sky that gets deeper blue the higher the climb (the old notebook paper did not match the painted creature)
+    // Zone sky (Phase 2G): each height zone has its own sky colours, blended into the next
+    // zone near its top edge. Zones 1–4 reproduce the old bright-blue deepening climb;
+    // the new zones above 240 turn rainbow-pink, Nile-sunset orange, then night and space.
+    const cam = this.mode === 'play' ? Math.max(this.camY - 4, 0) : 0;
+    const midH = cam + 8;
+    const [topC, botC] = this._skyColors(midH);
     const sky = g.createLinearGradient(0, 0, 0, H);
-    const hgt = Math.min(1, (this.mode === 'play' ? this.camY : 0) / 400);
-    const top = [Math.round(120 - 70 * hgt), Math.round(200 - 80 * hgt), Math.round(255 - 40 * hgt)];
-    sky.addColorStop(0, `rgb(${top[0]},${top[1]},${top[2]})`); sky.addColorStop(1, '#e4f6ff');
+    sky.addColorStop(0, topC); sky.addColorStop(1, botC);
     g.fillStyle = sky; g.fillRect(0, 0, Wd, H);
     const sx = Wd / W; const sy = H / 16;
-    const cam = this.mode === 'play' ? Math.max(this.camY - 4, 0) : 0;
     const Y = (y) => H - (y - cam) * sy - H * 0.1;
-    // soft clouds drifting down slowly (parallax)
-    g.fillStyle = 'rgba(255,255,255,.85)';
+    const zi = zoneIndexAt(midH);
+    this._dress(g, ZONES[zi].dress, Wd, H, cam, sy);
+    // soft clouds drifting down slowly (parallax) — faint in the night/space zones
+    g.fillStyle = zi >= 6 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.85)';
     for (let i = 0; i < 7; i++) {
       const cx = ((i * 211 + 60) % 1000) / 1000 * Wd, cyBase = (i * 137) % 600;
       const cy = ((cyBase + cam * sy * 0.25) % (H + 160)) - 80;
@@ -162,6 +207,35 @@ class Game {
     for (const s of c.shots) { g.fillStyle = '#ff8a2a'; g.beginPath(); g.arc(s.x * sx, Y(s.y), 6, 0, 6.3); g.fill(); }
     // the creature (drawn wrapped at both edges)
     for (const dx of [0, -W, W]) this._creature(g, (c.p.x + dx) * sx, Y(c.p.y), sx, c.p);
+  }
+
+  /** Blended sky colours at a height: the zone's own colours, lerping into the next zone's
+   *  over the last 12 units of the band so the sky changes gently, never in a hard cut. */
+  _skyColors(hgt) {
+    const i = zoneIndexAt(hgt); const z = ZONES[i]; const n = ZONES[Math.min(i + 1, ZONES.length - 1)];
+    const local = hgt - z.at; const f = local > 48 ? Math.min(1, (local - 48) / 12) : 0;
+    const mix = (a, b) => Math.round(a + (b - a) * f);
+    return [`rgb(${mix(z.top[0], n.top[0])},${mix(z.top[1], n.top[1])},${mix(z.top[2], n.top[2])})`, `rgb(${mix(z.bot[0], n.bot[0])},${mix(z.bot[1], n.bot[1])},${mix(z.bot[2], n.bot[2])})`];
+  }
+
+  /** Code-drawn dressing per height zone — fixed-count loops, deterministic positions from
+   *  the camera (parallax like the clouds), no allocations and no per-frame rebuilds. */
+  _dress(g, dress, Wd, H, cam, sy) {
+    const t = this.clock; const R = Math.min(Wd, H);
+    const star = (n, seed) => { g.fillStyle = '#fff'; for (let i = 0; i < n; i++) { const x = ((i * 173 + seed * 97) % 997) / 997 * Wd; const y = ((i * 149 + seed * 61) % 613) / 613 * H; const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.7 + i * 1.3)); g.globalAlpha = tw; g.beginPath(); g.arc(x, y, 1.6 + (i % 3), 0, 6.3); g.fill(); } g.globalAlpha = 1; };
+    const bird = (x, y, s, col) => { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); g.arc(x - s, y, s, 3.5, 5.9); g.arc(x + s, y, s, 3.9, 6.6); g.stroke(); };
+    switch (dress) {
+      case 'birds': for (let i = 0; i < 3; i++) bird(((i * 331 + 90 + t * 14) % (Wd + 80)) - 40, H * (0.16 + i * 0.1), R * 0.02, 'rgba(40,70,110,.65)'); break;
+      case 'kites': for (let i = 0; i < 2; i++) { const x = Wd * (0.25 + i * 0.45) + Math.sin(t * 0.9 + i * 2.4) * R * 0.05, y = H * (0.2 + i * 0.14) + Math.cos(t * 1.1 + i) * R * 0.03, s = R * 0.055; g.save(); g.translate(x, y); g.rotate(Math.sin(t + i) * 0.25); g.fillStyle = i ? '#ff8a5a' : '#ffd24a'; g.strokeStyle = '#7a3a10'; g.lineWidth = 2; g.beginPath(); g.moveTo(0, -s); g.lineTo(s * 0.7, 0); g.lineTo(0, s); g.lineTo(-s * 0.7, 0); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.moveTo(0, s); g.quadraticCurveTo(s * 0.4, s * 1.7, 0, s * 2.4); g.stroke(); g.restore(); } break;
+      case 'cloudsea': g.fillStyle = 'rgba(255,255,255,.95)'; for (let i = 0; i < 3; i++) { const x = Wd * (0.18 + i * 0.32), y = H * (0.72 + (i % 2) * 0.1), r = R * 0.1; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.arc(x + r, y + r * 0.2, r * 0.8, 0, 6.3); g.arc(x - r, y + r * 0.25, r * 0.75, 0, 6.3); g.fill(); } break;
+      case 'balloons': for (let i = 0; i < 2; i++) { const x = Wd * (0.22 + i * 0.5) + Math.sin(t * 0.5 + i * 2) * R * 0.04, y = H * (0.24 + i * 0.16) - ((cam * sy * 0.12 + i * 40) % (H * 0.2)), s = R * 0.07; g.fillStyle = i ? '#e8564a' : '#2ab8a8'; g.beginPath(); g.ellipse(x, y, s * 0.8, s, 0, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x - s * 0.8, y - s * 0.25, s * 1.6, s * 0.22); g.strokeStyle = '#5a3a1a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - s * 0.4, y + s * 0.85); g.lineTo(x - s * 0.22, y + s * 1.35); g.moveTo(x + s * 0.4, y + s * 0.85); g.lineTo(x + s * 0.22, y + s * 1.35); g.stroke(); g.fillStyle = '#a0682a'; g.fillRect(x - s * 0.26, y + s * 1.35, s * 0.52, s * 0.34); } break;
+      case 'rainbow': { const cx = Wd * 0.82, cy = H * 0.34; const cols = ['#ff5a4a', '#ff9a3a', '#ffd24a', '#5ac850', '#4a9ae8', '#9a5ad8']; g.lineWidth = R * 0.022; for (let i = 0; i < cols.length; i++) { g.strokeStyle = cols[i]; g.globalAlpha = 0.75; g.beginPath(); g.arc(cx, cy, R * (0.1 + i * 0.024), Math.PI, 6.3); g.stroke(); } g.globalAlpha = 1; break; }
+      case 'sunset': { const x = Wd * 0.78, y = H * 0.3, r = R * 0.11; const grad = g.createRadialGradient(x, y, r * 0.2, x, y, r * 1.7); grad.addColorStop(0, 'rgba(255,230,150,.95)'); grad.addColorStop(0.45, 'rgba(255,170,80,.55)'); grad.addColorStop(1, 'rgba(255,150,70,0)'); g.fillStyle = grad; g.beginPath(); g.arc(x, y, r * 1.7, 0, 6.3); g.fill(); g.fillStyle = '#ffdf7a'; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); for (let i = 0; i < 3; i++) bird(Wd * (0.14 + i * 0.1), H * (0.2 + i * 0.07), R * 0.018, 'rgba(90,40,20,.7)'); break; }
+      case 'stars': star(36, 3); break;
+      case 'moon': star(24, 7); { const x = Wd * 0.8, y = H * 0.22, r = R * 0.085; g.fillStyle = '#f5efc8'; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); g.fillStyle = 'rgba(190,180,130,.5)'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.2, r * 0.2, 0, 6.3); g.arc(x + r * 0.25, y + r * 0.35, r * 0.15, 0, 6.3); g.fill(); const sc = this._skyColors(cam + 8); g.fillStyle = sc[0]; g.beginPath(); g.arc(x + r * 0.42, y - r * 0.3, r * 0.86, 0, 6.3); g.fill(); break; }
+      case 'galaxy': star(48, 11); { const x = Wd * 0.2, y = H * 0.24, r = R * 0.07; g.fillStyle = '#c86ad8'; g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill(); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.ellipse(x - r * 0.3, y - r * 0.3, r * 0.4, r * 0.25, -0.6, 0, 6.3); g.fill(); g.strokeStyle = '#ffd24a'; g.lineWidth = 3; g.beginPath(); g.ellipse(x, y + r * 0.25, r * 1.5, r * 0.36, -0.25, 0, 6.3); g.stroke(); const sx2 = ((t * 90) % (Wd + 200)) - 100, sy2 = H * 0.14 + ((t * 36) % (H * 0.25)); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(sx2, sy2); g.lineTo(sx2 - 44, sy2 + 20); g.stroke(); break; }
+      default: break;
+    }
   }
 
   /** A power-up drawn in code, in the game's own cartoon style — the fallback used to be

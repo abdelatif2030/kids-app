@@ -4,7 +4,7 @@
 // on the back and drops them on the glowing building site. Camp builds in order: log cabin, workshop, sawmill and a supply
 // sled that opens the frozen gate to new lands. Helpers (bought with coins) chop for you, the campfire keeps you warm and a
 // blizzard comes now and then. 2D canvas, art and sound made in code. No network, no links, nothing is lost for good.
-import { Camp, BUILDS, SITE, FIRE, SIZE, HELPER_COST, normalizeSave } from './sim.js';
+import { Camp, BUILDS, SITE, FIRE, SIZE, HELPER_COST, SUMMIT_START, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
@@ -184,6 +184,7 @@ class Game {
     const c = this.c;
     this.save.best = Math.max(this.save.best, c.logsTotal);
     this.save.finished += 1;
+    this.save.summits += 1;
     this.post({ type: 'save', save: this.save });
     this.sound.play('win');
     this.voice.say('win');
@@ -192,6 +193,7 @@ class Game {
       h('div', { class: 'wc-small' }, t('doneText')),
       h('div', { class: 'wc-pill' }, `🪵 ${t('logs')}: ${num(c.logsTotal)}`),
       h('div', { class: 'wc-pill' }, `🧑‍🚒 ${t('helpers')}: ${num(c.helpers.length)}`),
+      h('div', { class: 'wc-pill' }, `⛰️ ${t('summits')}: ${num(this.save.summits)}`),
       h('button', { class: 'wc-btn', onclick: () => { this._clear(); this.start(); } }, t('again')),
       h('button', { class: 'wc-btn dark', onclick: () => this.showMenu() }, t('menu')))));
   }
@@ -219,6 +221,7 @@ class Game {
         case 'log': this.sound.play('log'); if (e.me) { this.voice.say('pickup'); this.fx.push({ x: e.x, y: e.y - 1, text: '+🪵', t: 0, life: 1 }); } break;
         case 'drop': this.sound.play('drop'); this.voice.say('trick'); this.fx.push({ x: SITE.x, y: SITE.y - 1.5, text: `+${num(e.n)}`, t: 0, life: 1 }); break;
         case 'built': this.sound.play('built'); this.voice.say('charge'); this.hint(`${t('built')}: ${t(e.id)}`, 3000); break;
+        case 'summit': this.sound.play('built'); this.voice.say('charge'); this.hint(t('summit'), 5000); break;
         case 'storm': this.sound.play('storm'); this.voice.say('near'); this.hint(t('storm'), 4500); break;
         case 'stormEnd': this.sound.play('stormEnd'); this.voice.say('charge'); this.hint(t('stormEnd'), 2500); break;
         case 'gate': this.sound.play('gate'); this.voice.say('charge'); this.hint(t('gate'), 3500); break;
@@ -407,8 +410,11 @@ class Game {
     const x = this._sx(SITE.x);
     const y = this._sy(SITE.y);
     const pm = this.pm;
-    // finished builds stand in a row behind the site
-    const spots = [[-5.5, -2.2], [5.5, -2.2], [-5.5, 3.5], [5.5, 3.5], [-10, 0.6], [10, 0.6]];
+    // once the sled is built the rocky Saint Catherine summit ridge rises behind the camp,
+    // and the three summit-camp builds stand on it (code-drawn dressing, no new art)
+    if (c.stage >= SUMMIT_START) this._ridge(g, x, y, pm, c.stage >= BUILDS.length);
+    // finished builds stand in a row behind the site; the summit three sit up on the ridge
+    const spots = [[-5.5, -2.2], [5.5, -2.2], [-5.5, 3.5], [5.5, 3.5], [-10, 0.6], [10, 0.6], [-9, -5.4], [0, -6.6], [9, -5.4]];
     for (let i = 0; i < c.stage; i++) this._structure(g, BUILDS[i].id, x + spots[i][0] * pm, y + spots[i][1] * pm, pm, 1);
     if (c.build) {
       const b = c.build;
@@ -456,6 +462,49 @@ class Game {
       g.fillStyle = '#c8453a'; g.beginPath(); g.moveTo(-pm * 1.4, -pm * 2.2); g.lineTo(0, -pm * 3.5); g.lineTo(pm * 1.4, -pm * 2.2); g.closePath(); g.fill(); g.stroke();
       g.fillStyle = '#ffd23a'; g.fillRect(-pm * 0.35, -pm * 1.7, pm * 0.7, pm * 0.7);
       g.fillStyle = '#fff'; g.fillRect(-pm * 0.9, -pm * 2.4, pm * 1.8, pm * 0.25);
+    } else if (id === 'trail') {
+      // a dotted path of stone cairns with little flags, climbing away from the site
+      g.strokeStyle = 'rgba(120,100,80,.55)'; g.lineWidth = pm * 0.14; g.setLineDash([pm * 0.35, pm * 0.3]);
+      g.beginPath(); g.moveTo(-pm * 2.2, pm * 1.1); g.quadraticCurveTo(0, -pm * 0.4, pm * 2.2, -pm * 1.4); g.stroke(); g.setLineDash([]);
+      for (const [cx, cy, s] of [[-1.7, 0.7, 0.8], [-0.2, -0.1, 1], [1.4, -0.9, 1.2]]) {
+        g.fillStyle = '#7d8896'; g.strokeStyle = '#55606c'; g.lineWidth = pm * 0.08;
+        for (let i = 0; i < 3; i++) { const w = pm * (0.62 - i * 0.15) * s; g.beginPath(); g.roundRect(cx * pm - w / 2, cy * pm - i * pm * 0.3 * s, w, pm * 0.3 * s, pm * 0.08); g.fill(); g.stroke(); }
+        g.strokeStyle = '#6a4a2a'; g.lineWidth = pm * 0.09;
+        g.beginPath(); g.moveTo(cx * pm, cy * pm - pm * 0.85 * s); g.lineTo(cx * pm, cy * pm - pm * 1.55 * s); g.stroke();
+        g.fillStyle = '#e0483a'; g.beginPath(); g.moveTo(cx * pm, cy * pm - pm * 1.55 * s); g.lineTo(cx * pm + pm * 0.55 * s, cy * pm - pm * 1.32 * s); g.lineTo(cx * pm, cy * pm - pm * 1.1 * s); g.closePath(); g.fill();
+      }
+    } else if (id === 'shelter') {
+      // a grey granite hut like the summit shelters of Saint Catherine, snow on the roof, a warm window
+      g.fillStyle = '#98a2ae'; g.strokeStyle = '#5d6771'; g.lineWidth = pm * 0.12;
+      g.fillRect(-pm * 1.9, -pm * 1.0, pm * 3.8, pm * 2); g.strokeRect(-pm * 1.9, -pm * 1.0, pm * 3.8, pm * 2);
+      g.strokeStyle = 'rgba(93,103,113,.7)'; g.lineWidth = pm * 0.07;
+      for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(-pm * 1.9, -pm * 1.0 + i * pm * 0.66); g.lineTo(pm * 1.9, -pm * 1.0 + i * pm * 0.66); g.stroke(); }
+      for (const vx of [-0.7, 0.6]) { g.beginPath(); g.moveTo(vx * pm, -pm * 1.0); g.lineTo(vx * pm, pm * 1.0); g.stroke(); }
+      g.fillStyle = '#6d4a33'; g.strokeStyle = '#4a2e1a'; g.lineWidth = pm * 0.12;
+      g.beginPath(); g.moveTo(-pm * 2.3, -pm * 1.0); g.lineTo(0, -pm * 2.5); g.lineTo(pm * 2.3, -pm * 1.0); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.moveTo(-pm * 1.5, -pm * 1.45); g.lineTo(0, -pm * 2.45); g.lineTo(pm * 1.5, -pm * 1.45); g.closePath(); g.fill();
+      g.fillStyle = '#ffd23a'; g.fillRect(-pm * 0.4, -pm * 0.25, pm * 0.8, pm * 1.25);
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, pm * 1.05, pm * 2.1, pm * 0.3, 0, 0, 6.3); g.fill();
+    } else if (id === 'beacon') {
+      // a tall stone beacon tower; when finished (not a ghost) its lamp glows over the summit
+      if (!ghost) {
+        const glow = g.createRadialGradient(0, -pm * 3.6, 0, 0, -pm * 3.6, pm * 4.2);
+        glow.addColorStop(0, 'rgba(255,205,70,.65)');
+        glow.addColorStop(1, 'rgba(255,205,70,0)');
+        g.fillStyle = glow;
+        g.beginPath(); g.arc(0, -pm * 3.6, pm * 4.2, 0, 6.3); g.fill();
+      }
+      g.fillStyle = '#8b95a1'; g.strokeStyle = '#525c66'; g.lineWidth = pm * 0.12;
+      g.beginPath(); g.moveTo(-pm * 1.1, pm * 1.1); g.lineTo(-pm * 0.8, -pm * 2.6); g.lineTo(pm * 0.8, -pm * 2.6); g.lineTo(pm * 1.1, pm * 1.1); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = 'rgba(82,92,102,.7)'; g.lineWidth = pm * 0.07;
+      for (let i = 1; i < 4; i++) { const yy = pm * 1.1 - i * pm * 0.92; g.beginPath(); g.moveTo(-pm * (1.1 - i * 0.075), yy); g.lineTo(pm * (1.1 - i * 0.075), yy); g.stroke(); }
+      g.fillStyle = '#6d4a33'; g.fillRect(-pm * 1.15, -pm * 3.0, pm * 2.3, pm * 0.42);
+      g.fillStyle = '#ffd23a'; g.strokeStyle = '#8a6414'; g.lineWidth = pm * 0.09;
+      g.beginPath(); g.arc(0, -pm * 3.6, pm * 0.5, 0, 6.3); g.fill(); g.stroke();
+      g.strokeStyle = '#6a4a2a'; g.lineWidth = pm * 0.09;
+      g.beginPath(); g.moveTo(0, -pm * 3.0); g.lineTo(0, -pm * 4.6); g.stroke();
+      g.fillStyle = '#e0483a'; g.beginPath(); g.moveTo(0, -pm * 4.6); g.lineTo(pm * 0.8, -pm * 4.3); g.lineTo(0, -pm * 4.0); g.closePath(); g.fill();
+      g.fillStyle = '#fff'; g.beginPath(); g.ellipse(0, pm * 1.15, pm * 1.5, pm * 0.28, 0, 0, 6.3); g.fill();
     } else {
       g.fillStyle = '#8a5a2a'; g.strokeStyle = '#4a2a0a'; g.lineWidth = pm * 0.12;
       g.beginPath(); g.roundRect(-pm * 1.8, -pm * 0.7, pm * 3.6, pm * 1.4, pm * 0.3); g.fill(); g.stroke();
@@ -463,6 +512,32 @@ class Game {
       g.strokeStyle = '#c8ccd4'; g.lineWidth = pm * 0.18; g.beginPath(); g.moveTo(-pm * 2.2, pm * 1.0); g.lineTo(pm * 2.2, pm * 1.0); g.stroke();
     }
     g.restore();
+  }
+
+  _ridge(g, x, y, pm, beaconLit) {
+    // a band of grey granite peaks with snow caps behind the site — the summit of Saint Catherine
+    const base = y - pm * 3.9;
+    const peaks = [[-13, 3.0], [-8.5, 4.4], [-3.5, 3.5], [2, 5.4], [7, 3.8], [12, 4.6]];
+    for (const [off, hgt] of peaks) {
+      const px = x + off * pm;
+      const w = pm * 3.4;
+      const top = base - hgt * pm;
+      g.fillStyle = '#8d9bab';
+      g.beginPath(); g.moveTo(px - w, base + pm * 0.6); g.lineTo(px, top); g.lineTo(px + w, base + pm * 0.6); g.closePath(); g.fill();
+      g.fillStyle = '#aebdd0';
+      g.beginPath(); g.moveTo(px - w * 0.55, base + pm * 0.6); g.lineTo(px, top); g.lineTo(px, base + pm * 0.6); g.closePath(); g.fill();
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.moveTo(px - w * 0.34, top + hgt * pm * 0.3); g.lineTo(px, top); g.lineTo(px + w * 0.34, top + hgt * pm * 0.3); g.quadraticCurveTo(px, top + hgt * pm * 0.48, px - w * 0.34, top + hgt * pm * 0.3); g.closePath(); g.fill();
+    }
+    g.fillStyle = '#eef5fc';
+    g.beginPath(); g.ellipse(x, base + pm * 0.7, pm * 15, pm * 1.1, 0, 0, 6.3); g.fill();
+    if (beaconLit) { // a warm sunrise glow behind the lit beacon
+      const glow = g.createRadialGradient(x, base - pm * 5, 0, x, base - pm * 5, pm * 9);
+      glow.addColorStop(0, 'rgba(255,190,80,.35)');
+      glow.addColorStop(1, 'rgba(255,190,80,0)');
+      g.fillStyle = glow;
+      g.beginPath(); g.arc(x, base - pm * 5, pm * 9, 0, 6.3); g.fill();
+    }
   }
 
   _gate(g, c) {

@@ -19,6 +19,10 @@ export const PALETTES = [
   { field: '#3e7a4a', border: '#a8402f', a: '#f0dfae', b: '#e3b04a', dark: '#1d4026' },
   { field: '#6b3f86', border: '#e0a94a', a: '#f3e2c6', b: '#2f7f7a', dark: '#33174a' },
   { field: '#e0b04a', border: '#2a2a3a', a: '#a8442e', b: '#fff2d2', dark: '#7a5a14' },
+  // chapter 2 — Siwa workshop palettes (sand, oasis teal, terracotta)
+  { field: '#cd8f3d', border: '#2e6b5e', a: '#f7e6b8', b: '#7a3b1e', dark: '#5e3a14' },
+  { field: '#8a4a2b', border: '#e0a94a', a: '#f3e2c6', b: '#2f7f7a', dark: '#4a2410' },
+  { field: '#2e6b5e', border: '#d9a441', a: '#f2e3c0', b: '#c2553a', dark: '#173f36' },
 ];
 
 function diamond(g, cx, cy, rx, ry, fill) { g.fillStyle = fill; g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx + rx, cy); g.lineTo(cx, cy + ry); g.lineTo(cx - rx, cy); g.closePath(); g.fill(); }
@@ -34,7 +38,8 @@ export function drawRug(g, W, H, def) {
   let w = W; let h = H;
   if (H > W) { g.translate(W, 0); g.rotate(Math.PI / 2); w = H; h = W; }
   const pic = ART['rug_' + (((def.id || 1) - 1) % 4 + 1)];
-  if (pic) { const m = 0.025; g.drawImage(pic, pic.naturalWidth * m, pic.naturalHeight * m, pic.naturalWidth * (1 - 2 * m), pic.naturalHeight * (1 - 2 * m), 0, 0, w, h); g.restore(); weave(g, W, H, rnd); return; }
+  // Siwa rugs are always code-drawn: their palm / oasis patterns are the chapter's identity.
+  if (pic && !def.siwa) { const m = 0.025; g.drawImage(pic, pic.naturalWidth * m, pic.naturalHeight * m, pic.naturalWidth * (1 - 2 * m), pic.naturalHeight * (1 - 2 * m), 0, 0, w, h); g.restore(); weave(g, W, H, rnd); return; }
   // field
   g.fillStyle = pal.field; g.fillRect(0, 0, w, h);
   // border
@@ -77,6 +82,28 @@ export function drawRug(g, W, H, def) {
       const x = fx + (fw / cols) * (c + 0.5); const y = fy + (fh / rows) * (r + 0.5); const R = Math.min(fw / cols, fh / rows) * 0.46;
       octagon(g, x, y, R, pal.dark); octagon(g, x, y, R * 0.8, (r + c) % 2 ? pal.b : pal.a); octagon(g, x, y, R * 0.55, pal.border); star(g, x, y, R * 0.4, 6, pal.a); diamond(g, x + fw / cols / 2, y + fh / rows / 2, R * 0.2, R * 0.2, pal.b);
     }
+  } else if (P === 'palm') {
+    // Siwa palm grove: fan fronds over a woven field, with clusters of golden dates
+    const cols = 5; const rows = 3;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      const x = fx + (fw / cols) * (c + 0.5); const y = fy + (fh / rows) * (r + 0.5); const R = Math.min(fw / cols, fh / rows) * 0.52;
+      g.strokeStyle = (r + c) % 2 ? pal.b : pal.border; g.lineWidth = fh * 0.016; g.lineCap = 'round';
+      for (let f = 0; f < 7; f++) { const a = Math.PI * (0.08 + 0.84 * (f / 6)) + Math.PI; g.beginPath(); g.moveTo(x, y + R * 0.55); g.quadraticCurveTo(x + Math.cos(a) * R * 0.7, y + R * 0.55 + Math.sin(a) * R * 0.7 - R * 0.25, x + Math.cos(a) * R, y + R * 0.55 + Math.sin(a) * R); g.stroke(); }
+      g.strokeStyle = pal.dark; g.lineWidth = fh * 0.03; g.beginPath(); g.moveTo(x, y + R * 0.95); g.lineTo(x, y + R * 0.45); g.stroke();
+      g.fillStyle = pal.border === pal.a ? pal.b : pal.a;
+      for (const [dx, dy] of [[-0.16, 0.34], [0, 0.44], [0.16, 0.34]]) { g.beginPath(); g.arc(x + dx * R, y + dy * R, R * 0.11, 0, 6.3); g.fill(); }
+      diamond(g, x, y + R * 1.12, R * 0.14, R * 0.14, pal.dark);
+    }
+  } else if (P === 'siwa') {
+    // Siwan embroidery: zigzag bands top and bottom, a sun disc in the middle, diamond rows
+    const zig = (y0, col) => { g.fillStyle = col; g.beginPath(); const n = 16; for (let i = 0; i < n; i++) { const x = fx + (fw / n) * i; g.moveTo(x, y0 + fh * 0.055); g.lineTo(x + fw / n / 2, y0); g.lineTo(x + fw / n, y0 + fh * 0.055); } g.fill(); };
+    zig(fy + fh * 0.03, pal.a); zig(fy + fh * 0.1, pal.b); zig(fy + fh * 0.86, pal.b); zig(fy + fh * 0.93, pal.a);
+    for (const yy of [0.3, 0.7]) { const n = 8; for (let i = 0; i < n; i++) diamond(g, fx + (fw / n) * (i + 0.5), fy + fh * yy, fw / n * 0.2, fh * 0.075, i % 2 ? pal.a : pal.border); }
+    g.strokeStyle = pal.a; g.lineWidth = fh * 0.02;
+    for (let i = 0; i < 12; i++) { const a = (i / 12) * 6.2832; g.beginPath(); g.moveTo(cx + Math.cos(a) * fh * 0.17, cy + Math.sin(a) * fh * 0.17); g.lineTo(cx + Math.cos(a) * fh * 0.23, cy + Math.sin(a) * fh * 0.23); g.stroke(); }
+    g.fillStyle = pal.border; g.beginPath(); g.arc(cx, cy, fh * 0.155, 0, 6.3); g.fill();
+    g.fillStyle = pal.a; g.beginPath(); g.arc(cx, cy, fh * 0.11, 0, 6.3); g.fill();
+    star(g, cx, cy, fh * 0.075, 8, pal.dark);
   } else if (P === 'lattice') {
     const nx = 7; const ny = 4;
     for (let r = -1; r <= ny; r++) for (let c = -1; c <= nx; c++) {
@@ -106,8 +133,10 @@ function weave(g, W, H, rnd) {
   g.restore();
 }
 
-/** limestone courtyard with a whitewashed wall, geranium pots, dappled sun and a drain; pre-rendered once per size */
-export function drawCourtyard(g, W, H, u, drainY) {
+/** limestone courtyard with a whitewashed wall, geranium pots, dappled sun and a drain; pre-rendered once per size.
+ *  With `siwa`, the same courtyard is dressed as the Siwa workshop: palm-frond shade over the top,
+ *  sandier light, and a small spring pool — drawn once into the cached background, never per frame. */
+export function drawCourtyard(g, W, H, u, drainY, siwa = false) {
   const rnd = mulberry(77);
   const grad = g.createLinearGradient(0, 0, W, H); grad.addColorStop(0, '#efe3c8'); grad.addColorStop(1, '#dac7a0');
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
@@ -142,6 +171,22 @@ export function drawCourtyard(g, W, H, u, drainY) {
   g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(W * 0.06, drainY - u * 0.4, W * 0.88, u * 3.4);
   g.fillStyle = '#6b6f78'; g.fillRect(W * 0.06, drainY, W * 0.88, u * 2.6);
   g.fillStyle = '#2b2e36'; for (let x = W * 0.07; x < W * 0.93; x += u * 2) g.fillRect(x, drainY + u * 0.5, u * 1.2, u * 1.6);
+  if (siwa) {
+    // warm sand wash over the stones
+    g.fillStyle = 'rgba(214,164,80,0.13)'; g.fillRect(0, 0, W, H);
+    // a spring pool at the side, ringed with stones
+    const px = W * 0.9; const py = H * 0.42; const pr = u * 6.5;
+    g.fillStyle = 'rgba(0,0,0,.12)'; g.beginPath(); g.ellipse(px, py + pr * 0.25, pr * 1.15, pr * 0.55, 0, 0, 6.3); g.fill();
+    g.fillStyle = '#b8a888'; g.beginPath(); g.ellipse(px, py, pr * 1.12, pr * 0.6, 0, 0, 6.3); g.fill();
+    g.fillStyle = '#57b8c9'; g.beginPath(); g.ellipse(px, py, pr * 0.92, pr * 0.46, 0, 0, 6.3); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(px - pr * 0.3, py - pr * 0.12, pr * 0.34, pr * 0.1, -0.4, 0, 6.3); g.fill();
+    // palm fronds shading the courtyard from both top corners
+    const frond = (x, y, len, ang, col) => { g.strokeStyle = col; g.lineWidth = Math.max(2, u * 0.55); g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(ang) * len * 0.6, y + Math.sin(ang) * len * 0.6 - u * 2, x + Math.cos(ang) * len, y + Math.sin(ang) * len); g.stroke(); g.lineWidth = Math.max(1, u * 0.22); for (let i = 1; i <= 7; i++) { const t = i / 8; const bx = x + Math.cos(ang) * len * t; const by = y + Math.sin(ang) * len * t + u * 1.6 * t; g.beginPath(); g.moveTo(bx, by - u * 1.2); g.lineTo(bx + u * 1.6, by + u * 2.2); g.stroke(); } };
+    for (let i = 0; i < 5; i++) frond(-u * 2, -u * 1, u * (17 + i * 3.4), 0.32 + i * 0.16, i % 2 ? 'rgba(46,107,94,.85)' : 'rgba(63,138,74,.85)');
+    for (let i = 0; i < 5; i++) frond(W + u * 2, -u * 1, u * (17 + i * 3.4), Math.PI - 0.32 - i * 0.16, i % 2 ? 'rgba(63,138,74,.85)' : 'rgba(46,107,94,.85)');
+    // hanging date clusters under the fronds
+    for (const [dx, dy] of [[0.1, 0.1], [0.88, 0.12]]) { g.fillStyle = '#d9a441'; for (let i = 0; i < 6; i++) { g.beginPath(); g.arc(W * dx + (rnd() - 0.5) * u * 2.4, H * dy + rnd() * u * 2.4, u * 0.55, 0, 6.3); g.fill(); } }
+  }
   // dappled sunlight and leaf shadows
   for (let i = 0; i < 9; i++) { const x = rnd() * W; const y = H * 0.25 + rnd() * H * 0.7; const r = u * (5 + rnd() * 9); const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, 'rgba(60,70,30,0.10)'); rg.addColorStop(1, 'rgba(60,70,30,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); }
   const sun = g.createLinearGradient(0, 0, W, H); sun.addColorStop(0, 'rgba(255,230,160,0.22)'); sun.addColorStop(0.6, 'rgba(255,230,160,0)'); g.fillStyle = sun; g.fillRect(0, 0, W, H);

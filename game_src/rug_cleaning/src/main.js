@@ -2,7 +2,7 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A cozy rug-cleaning job in a sunny courtyard: beat the dust out, spray foam, scrub in circles, rinse with a jet, push the
 // water off with a squeegee. Dirt, foam and water are masks on a grid (see logic.js); the rug pattern is drawn in code.
-import { Job, LEVELS, STAGES, UPGRADES, READY, COLS, ROWS, MAX_LEVEL, normalizeSave, payout, upgradeCost, circularity, straightness } from './logic.js';
+import { Job, LEVELS, STAGES, UPGRADES, READY, COLS, ROWS, MAX_LEVEL, normalizeSave, payout, upgradeCost, circularity, straightness, chapterOf, CHAPTER2_FIRST_ID } from './logic.js';
 import { drawRug, drawCourtyard, drawFrame, drawTool, ICONS, setArt, clientArt } from './art.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { Sound } from './audio.js';
@@ -120,7 +120,7 @@ class Game {
   _buildBg() {
     const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(this.cw * this.dpr); c.height = Math.round(this.ch * this.dpr); const g = c.getContext('2d'); g.scale(this.dpr, this.dpr); return [c, g]; };
     const [bc, bg] = mk(); this.bg = bc;
-    drawCourtyard(bg, this.cw, this.ch, this.u, this.ch - (this.land ? 7.5 : 24.4) * this.u);
+    drawCourtyard(bg, this.cw, this.ch, this.u, this.ch - (this.land ? 7.5 : 24.4) * this.u, !!this.siwaMode);
     this._buildFrame();
   }
 
@@ -235,7 +235,7 @@ class Game {
   _saveNow() { this.post({ type: 'save', save: this.save }); }
 
   showMenu() {
-    this.mode = 'menu'; this.job = null; this.paused = false; this.layer.replaceChildren(); this.sound.setMode(true); this._buildFrame();
+    this.mode = 'menu'; this.job = null; this.paused = false; this.siwaMode = false; this._buildBg(); this.layer.replaceChildren(); this.sound.setMode(true); this._buildFrame();
     const mute = h('button', { class: 'rc-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); mute.textContent = this.save.muted ? '🔇' : '🔊'; this._saveNow(); } }, this.save.muted ? '🔇' : '🔊');
     this.layer.append(h('div', { class: 'rc-top' }, mute, this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.38)' }, h('div', { class: 'rc-card rc-menu' },
@@ -252,7 +252,10 @@ class Game {
   showLevels() {
     this.mode = 'menu'; this.layer.replaceChildren();
     const grid = h('div', { class: 'rc-lvs' });
+    const head = (txt, sub) => h('div', { style: 'grid-column:1/-1;text-align:start;font-weight:900;font-size:calc(var(--u)*3.6);color:#fff;padding-top:calc(var(--u)*1)' }, txt, sub ? h('small', { style: 'display:block;font-size:calc(var(--u)*2.6);opacity:.9' }, sub) : null);
     for (const def of LEVELS) {
+      if (def.id === 1) grid.append(head(I.t('ch1')));
+      if (def.id === CHAPTER2_FIRST_ID) grid.append(head(I.t('ch2'), I.t('ch2sub')));
       const open = def.id <= this.save.unlocked; const st = this.save.stars[def.id] || 0;
       grid.append(h('button', { class: `rc-lv${open ? '' : ' lock'}`, onclick: () => { if (open) { this.sound.play('tap'); this._ticket(def); } else this.sound.play('no'); } },
         this._thumb(def), h('span', {}, `${I.num(def.id)}. ${def.name[I.getLang() === 'en' ? 1 : 0]}`),
@@ -287,7 +290,7 @@ class Game {
     const goal = (t) => h('div', { class: 'gl' }, '\u2610 ', t);
     this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showLevels() }, '\u2630'), this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.3);align-items:flex-end;padding-bottom:calc(var(--u)*3)' }, h('div', { class: 'rc-card' }, h('div', { class: 'rc-tk' },
-        h('div', { class: 'who' }, h('div', { class: 'av' }, (() => { const c = clientArt(def.id); if (!c) return def.id % 2 ? '\u{1F469}' : '\u{1F468}'; const im = document.createElement('img'); im.src = c.src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%'; return im; })()), h('div', {}, h('div', { style: 'font-size:calc(var(--u)*2.4);opacity:.8' }, `${T('ticket')} #${I.num(def.id)} \u00b7 ${T('newJob')}`), nm)),
+        h('div', { class: 'who' }, h('div', { class: 'av' }, (() => { const c = clientArt(def.id); if (!c) return def.id % 2 ? '\u{1F469}' : '\u{1F468}'; const im = document.createElement('img'); im.src = c.src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%'; return im; })()), h('div', {}, h('div', { style: 'font-size:calc(var(--u)*2.4);opacity:.8' }, `${T('ticket')} #${I.num(def.id)} \u00b7 ${T('newJob')}${def.siwa ? ` \u00b7 \u{1F334} ${T('inSiwa')}` : ''}`), nm)),
         h('div', { class: 'quote' }, `\u201c${def.note[en ? 1 : 0]}\u201d`),
         h('h4', {}, T('whatsOn')), h('div', { class: 'tags' }, ...tags.map((t) => h('span', {}, t))),
         h('h4', {}, T('goals')), goal(T('g_clean')), goal(`${T('g_time')} ${mmss(def.parTime)}`), goal(`${T('g_water')} ${I.num(def.parWater)} ${I.t('litres')}`),
@@ -300,7 +303,9 @@ class Game {
     if (!accepted) { this._ticket(LEVELS[levelId - 1]); return; }
     this.voice.say('go');
     this._half = false;
-    const def = LEVELS[levelId - 1]; const a = this._avail();
+    const def = LEVELS[levelId - 1];
+    this.siwaMode = chapterOf(def) === 2; this._buildBg();
+    const a = this._avail();
     const portrait = a.w < a.h;
     const cols = portrait ? ROWS : COLS; const rows = portrait ? COLS : ROWS;
     this.job = new Job(def, cols, rows, this.save.upg);

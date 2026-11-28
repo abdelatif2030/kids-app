@@ -42,15 +42,47 @@ export const UPGRADES = [
 const PAD_R = 2.3;
 const KINDS = ['person', 'monkey', 'bear', 'person', 'person', 'monkey'];
 
+// ---- Sites (Phase 2G) -------------------------------------------------------------------------------
+// Site 1 is Cleopatra's Spring exactly as it always was: SITES.cleopatra references the exported
+// constants above unchanged (ids, order, costs, spots, lantern thresholds). Site 2, Bir Sigam — the
+// famous hot spring of the Bahariya Oasis — is APPEND-ONLY: the same layout mirrored left<->right on
+// the same field (so movement, seats, queues and the mill/spring loop work unchanged), the same eight
+// upgrade effects in the same order with costs continuing to rise, and a gently rising lantern curve
+// (66 warmed guests instead of 56). Bir Sigam unlocks once Cleopatra's Spring has been warmed once.
+const mirrorX = (p) => ({ x: SIZE.w - p.x, y: p.y });
+export const BIR_LANTERN_AT = [3, 6, 10, 15, 21, 28, 36, 45, 55, 66];
+export const BIR_UPGRADES = UPGRADES.map((u, i) => ({
+  ...u,
+  x: SIZE.w - u.x,
+  cost: [15, 22, 34, 48, 66, 90, 115, 140][i],
+}));
+export const SITES = {
+  cleopatra: {
+    id: 'cleopatra', spring: SPRING, gate: GATE, millSpots: MILL_SPOTS, teahouse: TEAHOUSE,
+    queue: QUEUE, lanternAt: LANTERN_AT, upgrades: UPGRADES, kinds: KINDS, gapBase: 6.2, gapSlope: 0.32,
+  },
+  bir: {
+    id: 'bir', spring: SPRING, gate: GATE,
+    millSpots: MILL_SPOTS.map((m) => ({ ...mirrorX(m), pad: mirrorX(m.pad) })),
+    teahouse: { ...mirrorX(TEAHOUSE), door: mirrorX(TEAHOUSE.door) },
+    queue: QUEUE.map(mirrorX),
+    lanternAt: BIR_LANTERN_AT, upgrades: BIR_UPGRADES,
+    kinds: ['person', 'bear', 'monkey', 'person', 'bear', 'person'], gapBase: 5.9, gapSlope: 0.3,
+  },
+};
+export function siteCfg(id) { return SITES[id] || SITES.cleopatra; }
+
 export class Village {
-  /** opts: { easy, seed } */
+  /** opts: { easy, seed, site } — site is 'cleopatra' (default) or 'bir' (Bir Sigam, Phase 2G) */
   constructor(opts = {}) {
+    this.cfg = siteCfg(opts.site);
+    this.site = this.cfg.id;
     this.rand = rng(opts.seed ?? 7);
     this.easy = !!opts.easy;
     this.me = { x: 24, y: 23, vx: 0, vy: 0, face: 1, stack: 0, near: null };
     this.stackMax = STACK_MAX[0];
     this.millPeriod = MILL_PERIOD[0];
-    this.mills = [{ ...MILL_SPOTS[0], tray: 3, t: 0, work: 0 }];
+    this.mills = [{ ...this.cfg.millSpots[0], tray: 3, t: 0, work: 0 }];
     this.heat = 0.6;
     this.coins = 0;
     this.coinsTotal = 0;
@@ -73,10 +105,10 @@ export class Village {
     this.events = [];
   }
 
-  get nextUpgrade() { return UPGRADES[this.up] || null; }
+  get nextUpgrade() { return this.cfg.upgrades[this.up] || null; }
   get soaking() { return this.guests.filter((g) => g.state === 'soak').length; }
   get waiting() { return this.guests.filter((g) => g.state === 'wait' || g.state === 'in').length; }
-  get gap() { return Math.max(2.6, 6.2 - 0.32 * this.lit); }
+  get gap() { return Math.max(2.6, this.cfg.gapBase - this.cfg.gapSlope * this.lit); }
 
   _buy() {
     const u = this.nextUpgrade;
@@ -88,7 +120,7 @@ export class Village {
       case 'stack': this.stackMax = STACK_MAX[1]; break;
       case 'stack2': this.stackMax = STACK_MAX[2]; break;
       case 'speed': this.millPeriod = MILL_PERIOD[1]; break;
-      case 'mill2': this.mills.push({ ...MILL_SPOTS[1], tray: 2, t: 0, work: 0 }); break;
+      case 'mill2': this.mills.push({ ...this.cfg.millSpots[1], tray: 2, t: 0, work: 0 }); break;
       case 'seats': this.seatCount = 6; break;
       case 'seats2': this.seatCount = 8; break;
       case 'helper': this.helper = { x: 30, y: 24, bag: 0, mode: 'seek', face: 1, mill: null, t: 0 }; break;
@@ -136,11 +168,11 @@ export class Village {
     const u = this.nextUpgrade;
     if (u && Math.hypot(me.x - u.x, me.y - u.y) < PAD_R) this._buy();
     // lanterns
-    while (this.lit < LANTERN_AT.length && this.thawed >= LANTERN_AT[this.lit]) {
+    while (this.lit < this.cfg.lanternAt.length && this.thawed >= this.cfg.lanternAt[this.lit]) {
       this.lit += 1;
       this.events.push({ type: 'lantern', i: this.lit - 1 });
     }
-    if (this.state === 'play' && this.lit >= LANTERN_AT.length) { this.state = 'glow'; this.glowT = 0; this.events.push({ type: 'glow' }); }
+    if (this.state === 'play' && this.lit >= this.cfg.lanternAt.length) { this.state = 'glow'; this.glowT = 0; this.events.push({ type: 'glow' }); }
     if (this.state === 'glow') { this.glowT += dt; if (this.glowT > 3.5) { this.state = 'done'; this.events.push({ type: 'done' }); } }
     return this.events;
   }
@@ -194,8 +226,8 @@ export class Village {
     // new frozen visitors come down the trail; when the line is full they just wait outside the valley
     this.spawnT -= dt;
     if (this.spawnT <= 0 && this.state === 'play') {
-      if (this.waiting < QUEUE.length) {
-        const kind = KINDS[Math.floor(this.rand() * KINDS.length)];
+      if (this.waiting < this.cfg.queue.length) {
+        const kind = this.cfg.kinds[Math.floor(this.rand() * this.cfg.kinds.length)];
         this.guests.push({ id: this.nextId++, kind, hue: Math.floor(this.rand() * 6), x: GATE.x + (this.rand() - 0.5) * 3, y: GATE.y + 1, frost: 1, state: 'in', seat: null, qi: 0, t: 0, face: 1, tx: 0, ty: 0 });
         this.events.push({ type: 'arrive' });
         this.spawnT = this.gap * (0.85 + this.rand() * 0.3);
@@ -211,7 +243,7 @@ export class Village {
         g.seat = seat;
         g.state = 'toSeat';
         g.tx = seat.x; g.ty = seat.y;
-      } else { g.qi = i; g.tx = QUEUE[Math.min(i, QUEUE.length - 1)].x; g.ty = QUEUE[Math.min(i, QUEUE.length - 1)].y; }
+      } else { g.qi = i; g.tx = this.cfg.queue[Math.min(i, this.cfg.queue.length - 1)].x; g.ty = this.cfg.queue[Math.min(i, this.cfg.queue.length - 1)].y; }
     });
     const th = this.easy ? 1.25 : 1;
     for (const g of this.guests) {
@@ -238,7 +270,7 @@ export class Village {
             g.seat.guest = null;
             g.seat = null;
             g.state = this.teahouse ? 'toTea' : 'leave';
-            g.tx = TEAHOUSE.door.x; g.ty = TEAHOUSE.door.y;
+            g.tx = this.cfg.teahouse.door.x; g.ty = this.cfg.teahouse.door.y;
           }
           break;
         }
@@ -249,7 +281,7 @@ export class Village {
         case 'tea':
           g.t += dt;
           if (g.t > 3) {
-            this._pile(TEAHOUSE.door.x + 0.8, TEAHOUSE.door.y + 2.2, 3);
+            this._pile(this.cfg.teahouse.door.x + 0.8, this.cfg.teahouse.door.y + 2.2, 3);
             this.events.push({ type: 'tea', x: g.x, y: g.y });
             g.state = 'leave';
           }
@@ -313,10 +345,25 @@ export class Village {
 export function normalizeSave(s) {
   const o = s && typeof s === 'object' ? s : {};
   const bt = Number(o.bestTime);
+  const count = (v) => Math.max(0, Math.floor(Number(v)) || 0);
+  // Phase 2G per-site finishes. Old saves only have the shared `finished` counter, and every
+  // finish in them was at Cleopatra's Spring (the only site that existed), so they migrate to
+  // finishedCleopatra — which also means Bir Sigam is newly available, never locked away again.
+  const hasPerSite = o.finishedCleopatra !== undefined || o.finishedBir !== undefined;
+  const finishedCleopatra = hasPerSite ? count(o.finishedCleopatra) : count(o.finished);
+  const finishedBir = count(o.finishedBir);
+  const birUnlocked = finishedCleopatra >= 1 || finishedBir >= 1;
+  const btB = Number(o.bestTimeBir);
   return {
     bestTime: Number.isFinite(bt) && bt > 0 ? Math.floor(bt) : 0,
-    finished: Math.max(0, Math.floor(Number(o.finished)) || 0),
-    guests: Math.max(0, Math.floor(Number(o.guests)) || 0),
+    bestTimeBir: Number.isFinite(btB) && btB > 0 ? Math.floor(btB) : 0,
+    finished: finishedCleopatra + finishedBir,
+    finishedCleopatra,
+    finishedBir,
+    birUnlocked,
+    // a save claiming Bir Sigam before Cleopatra was ever warmed is forced back to site 1
+    site: o.site === 'bir' && birUnlocked ? 'bir' : 'cleopatra',
+    guests: count(o.guests),
     muted: !!o.muted,
   };
 }

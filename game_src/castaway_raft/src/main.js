@@ -2,8 +2,8 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A little castaway on a raft throws a hook to grab floating planks, barrels, crates and golden bottles, then builds a
 // bigger raft, a sail, a fishing spot and a hut, scares off a hungry shark, and lands on an island with treasure.
-// Eight levels. 2D canvas; all art and sound made in code. No network, no links, nothing is lost for good.
-import { Voyage, LEVELS, COST, MAX_TILES, RAFT, normalizeSave } from './sim.js';
+// Twelve levels. 2D canvas; all art and sound made in code. No network, no links, nothing is lost for good.
+import { Voyage, LEVELS, COST, MAX_TILES, RAFT, normalizeSave, logbookEntries } from './sim.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
@@ -108,7 +108,7 @@ class Game {
       const lock = l.id > this.save.unlocked;
       const st = this.save.stars[l.id] || 0;
       return h('button', { class: `cr-lv${lock ? ' lock' : ''}`, 'aria-label': `${t('level')} ${l.id}`, onclick: () => { if (lock) { this.hint(t('locked')); return; } this.sound.play('tap'); this.start(i); } },
-        h('i', {}, lock ? '🔒' : ['🌴', '🪵', '🦈', '🪨', '🪸', '⛈️', '🐋', '💎'][i]),
+        h('i', {}, lock ? '🔒' : ['🌴', '🪵', '🦈', '🪨', '🪸', '⛈️', '🐋', '💎', '🌿', '🐘', '🪨', '🏛️'][i]),
         h('span', {}, num(l.id)),
         h('span', {}, '⭐'.repeat(st) || '·'));
     }));
@@ -117,7 +117,29 @@ class Game {
         h('div', { class: 'cr-logo' }, '🏝️ ', t('title')),
         h('div', { class: 'cr-small' }, t('tapSea')),
         lvs,
+        h('button', { class: 'cr-btn alt', onclick: () => { this.sound.play('tap'); this.showLogbook(); } }, t('logbook')),
         h('button', { class: 'cr-btn dark', onclick: () => this.post({ type: 'exit' }) }, t('exit')))));
+    this.hintEl = h('div', { class: 'cr-hint' });
+    this.layer.append(this.hintEl);
+    this._soundPill();
+  }
+
+  /** Stops logbook: a card per stop, derived from the save. Landed stops show
+   *  their name, stars and a true little fact; the rest stay secret. */
+  showLogbook() {
+    this.mode = 'logbook';
+    this._clear();
+    const en = getLang() === 'en';
+    const icons = ['🌴', '🪵', '🦈', '🪨', '🪸', '⛈️', '🐋', '💎', '🌿', '🐘', '🪨', '🏛️'];
+    const cards = logbookEntries(this.save).map(({ level, unlocked, stars }) => h('div', { class: 'cr-small', style: `width:100%;text-align:start;${unlocked ? '' : 'opacity:.55;filter:grayscale(1)'}` },
+      `${unlocked ? icons[level.id - 1] : '🔒'} ${num(level.id)}. ${unlocked ? (en ? level.en : level.ar) : '؟؟؟'}${unlocked && stars ? ` — ${'⭐'.repeat(stars)}` : ''}`,
+      h('div', {}, unlocked ? (en ? level.fact.en : level.fact.ar) : t('lockedFact'))));
+    this.layer.append(h('div', { class: 'cr-dim' },
+      h('div', { class: 'cr-card' },
+        h('div', { class: 'cr-title' }, t('logbook')),
+        h('div', { class: 'cr-small' }, t('logbookSub')),
+        ...cards,
+        h('button', { class: 'cr-btn dark', onclick: () => this.showMenu() }, t('menu')))));
     this.hintEl = h('div', { class: 'cr-hint' });
     this.layer.append(this.hintEl);
     this._soundPill();

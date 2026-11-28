@@ -24,5 +24,7 @@ export const S = {
   g_clean: ['نضافة ٩٥٪ أو أكتر', 'Clean 95% or more'], g_time: ['خلّصها في أقل من', 'Done under'], g_water: ['مية أقل من', 'Water under'],
   tg_dust: ['تراب كتير', 'Dust-heavy'], tg_coffee: ['بقع قهوة', 'Coffee'], tg_mud: ['آثار جزم طين', 'Mud boots'],
   buy: ['اشتري', 'Buy'], maxed: ['أقصى مستوى', 'Max'], need: ['فلوس مش كفاية', 'Not enough coins'],
+  ch1: ['🏠 ورشة الحوش', '🏠 The Courtyard Workshop'], ch2: ['🌴 ورشة سيوة', '🌴 The Siwa Workshop'],
+  ch2sub: ['سجاجيد الواحة تحت ظل النخيل', 'Oasis rugs under the palm shade'], inSiwa: ['ورشة سيوة', 'Siwa Workshop'],
 };
 export const I = makeI18n(S);
