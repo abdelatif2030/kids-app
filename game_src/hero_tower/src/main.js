@@ -9,6 +9,7 @@ import { CHAPTERS, Tower, fmt, normalizeSave, TROLL_FLOOR, SORCERER_FLOOR } from
 import { loadArt } from '../../cozy_kit/art.js';
 import { setArt, paintSky, drawCloud, drawRoom, drawBase, poly, drawHero, drawFoe, drawBoss, drawItem, drawBubble, drawPoof, drawFire, THEMES } from './art.js';
 import { Sound } from './audio.js';
+import { Tower3D } from './tower3d.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 
 const CSS = `
@@ -89,6 +90,8 @@ class Game {
     if (!document.getElementById('ht-style')) document.head.append(h('style', { id: 'ht-style' }, CSS));
     this.root = h('div', { class: 'ht-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
+    this.bgc = h('canvas'); this.root.append(this.bgc); this.gb = this.bgc.getContext('2d');
+    try { this.t3 = new Tower3D(this.root); } catch (e) { this.t3 = null; }
     this.cv = h('canvas');
     this.root.append(this.cv);
     this.g = this.cv.getContext('2d');
@@ -122,6 +125,7 @@ class Game {
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.cv.width = Math.round(this.cw * this.dpr);
     this.cv.height = Math.round(this.ch * this.dpr);
+    this.bgc.width = this.cv.width; this.bgc.height = this.cv.height; if (this.t3) this.t3.resize(this.cw, this.ch, this.dpr);
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${this.u}px`);
     this.skyKey = '';
@@ -438,11 +442,17 @@ class Game {
     this.last = now;
     const time = (now - this.t0) / 1000;
     const g = this.g;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.drawImage(this._sky(), 0, 0);
-    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    this._clouds(g, dt);
+    const use3d = !!(this.tw && this.t3);
+    const gs = use3d ? this.gb : g;
+    gs.setTransform(1, 0, 0, 1, 0, 0);
+    gs.drawImage(this._sky(), 0, 0);
+    gs.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this._clouds(gs, dt);
+    if (use3d) { g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); }
+    else { this.gb.clearRect(0, 0, this.bgc.width, this.bgc.height); if (this.t3) this.t3.clear(); }
+    this._rooms3 = use3d ? [] : null;
     if (this.tw) { this._step(dt); this._drawTower(g, time); } else this._drawMenuScene(g, time);
+    if (use3d) this.t3.render(this._rooms3, time);
   }
 
   _clouds(g, dt) {
@@ -561,7 +571,7 @@ class Game {
       if (top > this.ch || top + G.fh < 0) continue;
       const fl = tw.floors[i];
       if (fl.kind === 'dragon') this._drawRoof(g, G, top, T, time);
-      else drawRoom(g, G.x, top, G.W, G.fh, theme, i + 1, time, exitRight(i) ? 'R' : 'L', i > 0 ? (exitRight(i) ? 'L' : 'R') : null);
+      else { if (this._rooms3) this._rooms3.push({ top, x: G.x, w: G.W, h: G.fh, theme, T, hero: i === tw.index }); drawRoom(g, G.x, top, G.W, G.fh, theme, i + 1, time, exitRight(i) ? 'R' : 'L', i > 0 ? (exitRight(i) ? 'L' : 'R') : null, !!this._rooms3); }
       if (fl.kind === 'dragon') { const hx = G.x + G.W * (exitRight(i) ? 0.07 : 0.93); void hx; }
       // the floors above the hero's: the next one shows its foes, the one after it is only a dark shape (the unknown)
       if (i > tw.index && i <= tw.index + 2) {

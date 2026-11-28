@@ -72,8 +72,9 @@ export function drawCloud(g, x, y, s) {
 
 /** One room: x,y = top-left, w,h. [exitSide] 'L' | 'R' | null = where the ladder up to the next floor stands; [entrySide] = where the hatch
  *  the hero climbs through is (the ladders zig-zag from floor to floor, like the owner's video); [n] the floor number (for variety). */
-export function drawRoom(g, x, y, w, h, theme, n, time, exitSide, entrySide) {
+export function drawRoom(g, x, y, w, h, theme, n, time, exitSide, entrySide, flat3d) {
   const T = THEMES[theme] || THEMES.castle;
+  if (!flat3d) {
   // wall
   g.fillStyle = T.brick; g.fillRect(x, y, w, h);
   g.strokeStyle = T.brick2; g.lineWidth = Math.max(1, h * 0.012);
@@ -87,6 +88,7 @@ export function drawRoom(g, x, y, w, h, theme, n, time, exitSide, entrySide) {
   const wx = x + w * 0.5, wy = y + h * 0.42;
   g.fillStyle = T.glow; g.beginPath(); g.moveTo(wx - h * 0.2, wy + h * 0.28); g.lineTo(wx - h * 0.2, wy); g.arc(wx, wy, h * 0.2, Math.PI, 0); g.lineTo(wx + h * 0.2, wy + h * 0.28); g.closePath(); g.fill();
   g.lineWidth = h * 0.03; g.strokeStyle = T.wood; g.stroke();
+  }
   // torches
   for (const fx of [0.22, 0.78]) {
     const tx = x + w * fx, ty = y + h * 0.4;
@@ -101,6 +103,7 @@ export function drawRoom(g, x, y, w, h, theme, n, time, exitSide, entrySide) {
     const cols = ['#e84a4a', '#ffd23a', '#4ab8e8', '#6ad84a'];
     for (let i = 1; i < 9; i++) { const f = i / 9; const bx = x + w * (0.1 + 0.8 * f); const by = y + h * (0.1 + 0.4 * f * (1 - f) * 2 * 0.5 + 0.0) + h * 0.02; poly(g, [[bx - h * 0.03, by], [bx + h * 0.03, by], [bx, by + h * 0.07]], cols[i % 4]); }
   }
+  if (!flat3d) {
   // the floor boards
   g.fillStyle = T.wood; g.fillRect(x, y + h * 0.9, w, h * 0.1);
   g.fillStyle = 'rgba(255,220,170,0.25)'; g.fillRect(x, y + h * 0.9, w, h * 0.02);
@@ -108,6 +111,7 @@ export function drawRoom(g, x, y, w, h, theme, n, time, exitSide, entrySide) {
   for (let bx = x; bx < x + w; bx += h * 0.5) { g.beginPath(); g.moveTo(bx, y + h * 0.9); g.lineTo(bx, y + h); g.stroke(); }
   // the stone sides of the tower
   g.fillStyle = T.brick2; g.fillRect(x - h * 0.06, y, h * 0.06, h); g.fillRect(x + w, y, h * 0.06, h);
+  }
   const ladder = (lx, top, bottom) => {
     g.strokeStyle = '#d8a060'; g.lineWidth = h * 0.025;
     g.beginPath(); g.moveTo(lx - h * 0.06, top); g.lineTo(lx - h * 0.06, bottom); g.moveTo(lx + h * 0.06, top); g.lineTo(lx + h * 0.06, bottom); g.stroke();
