@@ -15,14 +15,14 @@ import { drawDoll, drawStage, BG_PICS } from './art.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { makeThumbs } from './thumbs.js';
 import { STYLE_NAME, COLOR_NAME, HAIR_NAME } from './data.js';
-import { menuView, mapView, missionsView, shopView, settingsView } from './screens_main.js';
+import { menuView, mapView, missionsView, shopView, settingsView, passportView } from './screens_main.js';
 import { closetView } from './closet.js';
 import { salonView } from './salon.js';
 import { petsView } from './pets.js';
 import { houseView } from './house.js';
 import { runwayPickView, runwayShowView } from './runway.js';
 
-const VIEWS = { menu: menuView, map: mapView, missions: missionsView, shop: shopView, settings: settingsView, studio: closetView, salon: salonView, pets: petsView, house: houseView, runway: runwayPickView, show: runwayShowView };
+const VIEWS = { menu: menuView, map: mapView, missions: missionsView, shop: shopView, settings: settingsView, passport: passportView, studio: closetView, salon: salonView, pets: petsView, house: houseView, runway: runwayPickView, show: runwayShowView };
 
 class Game {
   constructor(el, config, post) {
@@ -111,6 +111,7 @@ class Game {
     else if (this.portrait) { const ph = Math.round(ch * (v && v.panelH ? v.panelH : 0.5)); stage = { x: 0, y: topH, w: cw, h: ch - ph - topH }; panel = { x: 0, y: ch - ph, w: cw, h: ph }; }
     else { const pw = Math.round(Math.min(cw * 0.46, u * 78)); stage = { x: 0, y: topH, w: cw - pw, h: ch - topH }; panel = { x: cw - pw, y: topH, w: pw, h: ch - topH }; }
     this.stage = stage;
+    if (this._ov) { this._ov.style.left = `${stage.x}px`; this._ov.style.right = 'auto'; this._ov.style.width = `${stage.w}px`; } // the menu title lives over the stage only — the panel must never cover its start (1024×768 landscape ❌)
     const ps = this.panelEl.style;
     if (panel) { ps.display = 'flex'; ps.left = `${panel.x}px`; ps.top = `${panel.y}px`; ps.width = `${panel.w}px`; ps.height = `${panel.h}px`; } else ps.display = 'none';
     this.panelEl.classList.toggle('full', mode === 'full');
@@ -269,7 +270,7 @@ class Game {
   thumb(it) { return this.thumbs.item(it); }
   itemName(it) { return `${this.nameOf(STYLE_NAME[it.style])} · ${this.nameOf(COLOR_NAME[it.colorName])}`; }
 
-  bg(kind) { drawStage(this.c, this.cw, this.ch, kind, this.clock); }
+  bg(kind, variant) { drawStage(this.c, this.cw, this.ch, kind, this.clock, variant); }
 
   /** Doll metrics for a rectangle: scale, centre x, y of the head top. */
   dollFit(rect, tall = 228) {

@@ -8,12 +8,13 @@
 // NOTE: the old painted cut-outs in art/ (hero/slash/dash/win/ninja_*/oni.webp) depict the previous samurai /
 // ninja / oni identity, so they are no longer loaded; the files stay on disk untouched for the owner to decide.
 import * as THREE from 'three';
-import { Fight, STAGES, ARENA, normalizeSave } from './sim.js';
+import { Fight, STAGES, ARENA, normalizeSave, hasShield, campaignComplete } from './sim.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const SAMURAI_CLIPS = { trick: 3, bump: 3, lap: 2, near: 2, win: 2, lose: 2, count: 1 };
 import {
   mat, makeGuardian, makeRaider, makeGolem, makeScarab, makePylonGate, makeBrazier, makePalmTree, makeTemple,
+  makeColumn, makeObelisk, makeSeatedStatue, makeFalconStatue, makeFelucca,
   templeFloorTexture, moteGeometry,
 } from './models.js';
 import { Sound } from './audio.js';
@@ -36,7 +37,12 @@ const MOODS = [
   { sky: 0x2a2a5a, fog: 0x3a3a6a, hemi: [0xb8b8ff, 0x3a2a4a, 1.2], sun: [0xc8c8ff, 0.7], night: true }, // 4: courtyard at night
   { sky: 0xd98a5a, fog: 0xe0a070, hemi: [0xffd9ae, 0x6a4a30, 1.45], sun: [0xffc080, 1.1], night: false }, // 5: hypostyle hall, torchlight dusk
   { sky: 0xffd890, fog: 0xffdca8, hemi: [0xfff0d0, 0x7a6a4a, 1.7], sun: [0xffd070, 1.6], night: false }, // 6: temple roof, sunrise
+  { sky: 0xbfeee6, fog: 0xcfe8d8, hemi: [0xfff6da, 0x6a7a5a, 1.6], sun: [0xffe9b0, 1.35], night: false }, // 7: Philae, island morning
+  { sky: 0xff9a6a, fog: 0xf7b183, hemi: [0xffd9b8, 0x7a4a3a, 1.65], sun: [0xff9a50, 1.5], night: false }, // 8: Edfu, deep sunset
+  { sky: 0xffd9a0, fog: 0xffe0b0, hemi: [0xfff2d8, 0x8a6a45, 1.75], sun: [0xffcf6a, 1.65], night: false }, // 9: Abu Simbel, golden sunrise finale
 ];
+
+function boxMesh(w, h, d, color) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(color)); }
 
 let _dot;
 function dotTexture() {
@@ -252,6 +258,42 @@ class Game {
         s.add(pl);
       }
     }
+    // Director Protocol: EVERY stage gets its own arena dressing (layout + landmark), not just a
+    // recoloured sky. All code-drawn, built once per scene, no new files.
+    const idx = stageIndex;
+    const ringAt = (obj, x, z, ry = 0) => { obj.position.set(x, 0, z); obj.rotation.y = ry; s.add(obj); return obj; };
+    if (idx === 1 || idx === 4) { // hypostyle hall (sunset / torchlight): a ring of tall columns
+      for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2 + 0.39; ringAt(makeColumn(idx === 4 ? 4.4 : 5.2), Math.sin(a) * 14.8, Math.cos(a) * 14.8); }
+      if (idx === 4) for (let i = 0; i < 4; i++) { const a = (i / 4) * Math.PI * 2; ringAt(makeBrazier(true), Math.sin(a) * 13, Math.cos(a) * 13); }
+    }
+    if (idx === 2 || idx === 5) { // temple roof (dawn / sunrise): parapet wall + corner obelisks
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; const seg = boxMesh(2.6, 0.85, 0.4, mood.night ? 0x5a5060 : 0xb8a078); seg.position.set(Math.sin(a) * 13.4, 0.42, Math.cos(a) * 13.4); seg.rotation.y = a; s.add(seg); }
+      for (const [x, z] of [[-12, -12], [12, -12], [-12, 12], [12, 12]]) ringAt(makeObelisk(3.2), x, z);
+      if (idx === 5) { const disc = new THREE.Mesh(new THREE.CircleGeometry(3.4, 32), mat(0xffd25a, 0xffb040, 0.85)); disc.position.set(0, 7.5, -20); s.add(disc); }
+    }
+    if (idx === 3) { // courtyard at night: a big moon + extra gate braziers
+      const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 18, 14), mat(0xf4f0d8, 0xd8d8ff, 0.55));
+      moon.position.set(-17, 15, -26); s.add(moon);
+      for (const [x, z] of [[0, ARENA + 2.6], [ARENA + 2.6, 0], [0, -ARENA - 2.6], [-ARENA - 2.6, 0]]) ringAt(makeBrazier(true), x, z);
+    }
+    if (idx === 6) { // Philae: the arena is an island — Nile water all around, feluccas, palm clusters
+      const water = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), mat(0x2a7a9a));
+      water.rotation.x = -Math.PI / 2; water.position.y = -0.015; s.add(water);
+      const island = new THREE.Mesh(new THREE.CircleGeometry(17.5, 40), mat(0xd8b878));
+      island.rotation.x = -Math.PI / 2; island.position.y = -0.005; s.add(island);
+      const b1 = ringAt(makeFelucca(), -19, -13, 0.5); b1.position.y = 0.05;
+      const b2 = ringAt(makeFelucca(), 20, 10, -2.2); b2.position.y = 0.05; b2.scale.setScalar(0.8);
+      for (const [x, z] of [[-15, 10], [15.5, -11], [-16, -6]]) ringAt(makePalmTree(1.25), x, z);
+    }
+    if (idx === 7) { // Edfu: twin giant pylons at the front + falcon statues guarding the temple
+      for (const sd of [-1, 1]) { const pg = makePylonGate(4.6, 4.2); pg.scale.setScalar(1.7); ringAt(pg, sd * 13.5, 11.5, Math.atan2(sd * 13.5, 11.5)); ringAt(makeFalconStatue(1.5), sd * 6.5, -13.5); }
+    }
+    if (idx === 8) { // Abu Simbel: a rock cliff face with seated colossi — two flanking the arena where the
+      // camera actually sees them, two more carved into the cliff behind the temple
+      const cliff = boxMesh(40, 15, 3.5, 0xa8895e); cliff.position.set(0, 7.5, -21); s.add(cliff);
+      for (const x of [-3.5, 3.5]) { const st = makeSeatedStatue(1.9); st.position.set(x, 0, -18.6); s.add(st); }
+      for (const sd of [-1, 1]) { const st = makeSeatedStatue(2.3); st.position.set(sd * 9.8, 0, -13.5); st.rotation.y = -sd * 0.35; s.add(st); }
+    }
     // the guardian
     this.hero = makeGuardian(this.save.hero);
     s.add(this.hero.root);
@@ -259,6 +301,19 @@ class Game {
     this.ring.rotation.x = -Math.PI / 2;
     this.ring.position.y = 0.04;
     s.add(this.ring);
+    // the sun-disc shield (earned mid-campaign): a golden halo ring + little sun disc that hovers over
+    // the guardian while the shield is ready. Built once per scene; _sync only moves/toggles it.
+    this.shieldMesh = new THREE.Group();
+    const halo = new THREE.Mesh(new THREE.RingGeometry(0.78, 0.95, 32), new THREE.MeshBasicMaterial({ color: 0xffc84a, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }));
+    halo.rotation.x = -Math.PI / 2;
+    this.shieldMesh.add(halo);
+    const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 14), mat(0xf2c84a, 0xffb040, 0.7));
+    disc.rotation.x = Math.PI / 2;
+    disc.position.set(0, 0.55, 0);
+    this.shieldMesh.add(disc);
+    this.shieldMesh.position.y = 1.15;
+    this.shieldMesh.visible = false;
+    s.add(this.shieldMesh);
     // a white crescent for each swing
     this.arc = new THREE.Mesh(new THREE.RingGeometry(1.0, 2.1, 24, 1, -1.2, 2.4), new THREE.MeshBasicMaterial({ color: 0xeaf6ff, transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
     this.arc.rotation.x = -Math.PI / 2;
@@ -498,6 +553,8 @@ class Game {
           h('div', { class: 'sa-logo' }, '⚔️ ', t('title')),
           h('div', { style: 'font-weight:900;font-size:calc(var(--u)*4)' }, t('who')),
           h('div', { class: 'sa-chefs' }, heroBtn('boy', '👦'), heroBtn('girl', '👧')),
+          campaignComplete(this.save) ? h('div', { style: 'font-weight:900;font-size:calc(var(--u)*4.2);color:#c98a14' }, t('campaign')) : null,
+          hasShield(this.save) ? h('div', { style: 'font-weight:900;font-size:calc(var(--u)*3.6)' }, '☀️ ', t('shield')) : null,
           h('div', { class: 'sa-map', style: 'margin-bottom:calc(var(--u)*3)' }, nodes))),
       this._mute(this._bottomEnd()),
       this._toastEl(),
@@ -508,7 +565,8 @@ class Game {
     this._endFight();
     if (i !== this.stageIndex) this._buildScene(i);
     this.levelIndex = i;
-    this.fight = new Fight({ stage: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+    const shield = hasShield(this.save);
+    this.fight = new Fight({ stage: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1, shield });
     this.voice.say('count');
     this.mode = 'play';
     this.paused = false;
@@ -517,6 +575,7 @@ class Game {
     this._hud();
     this.cam = null;
     setTimeout(() => this.mode === 'play' && this.toast(t('how'), 3.5), 400);
+    if (shield) setTimeout(() => this.mode === 'play' && this.toast(`☀️ ${t('shield')}`, 2.2), 4400);
   }
 
   _endFight() {
@@ -526,6 +585,7 @@ class Game {
     for (const s of this.starModels) this.scene.remove(s);
     this.starModels = [];
     if (this.oni) { this.scene.remove(this.oni.root); this.oni = null; }
+    if (this.shieldMesh) this.shieldMesh.visible = false;
     for (const m of this.marks) m.material.opacity = 0;
     this.chargeMark.material.opacity = 0;
     this.fight = null;
@@ -540,6 +600,7 @@ class Game {
       combo: h('div', { class: 'sa-combo', style: 'opacity:0' }, h('b', {}, ''), h('span', {}, t('combo')), h('i', { style: 'width:100%' })),
       banner: h('div', { class: 'sa-banner' }),
       bossbar: h('div', { class: 'sa-bossbar' }, '🗿 ', t('oni'), h('div', {}, h('i', { style: 'width:100%' }))),
+      shield: h('div', { class: 'sa-kills', style: `top:max(calc(var(--u)*10.5),env(safe-area-inset-top));display:${f.shieldMax > 0 ? 'flex' : 'none'}`, 'aria-label': t('shield') }, '☀️'),
       dash: h('button', { class: 'sa-dashbtn', 'aria-label': 'dash', onclick: (e) => { e.stopPropagation(); const i = this._readInput(); this._dash(i.x, i.z); } }, '⚡'),
     };
     this.hud.dash.addEventListener('pointerdown', (e) => e.stopPropagation());
@@ -550,6 +611,7 @@ class Game {
       this.hud.combo,
       this.hud.banner,
       this.hud.bossbar,
+      this.hud.shield,
       this.hud.dash,
       this._mute(this._bottomEnd()),
       this._toastEl(),
@@ -590,21 +652,33 @@ class Game {
     this.mode = 'results';
     this.sound.setMode('menu');
     let stars = 0;
+    let shieldJustEarned = false;
+    let campaignDone = false;
     if (won) {
       const r = f.result;
       stars = r.stars;
       const id = STAGES[i].id;
+      const hadShield = hasShield(this.save);
       this.save.stars[id] = Math.max(this.save.stars[id] ?? 0, stars);
       if (i + 2 > this.save.unlocked && i + 1 < STAGES.length) this.save.unlocked = i + 2;
       this.save.best = Math.max(this.save.best, r.bestCombo);
       this._saveNow();
+      shieldJustEarned = !hadShield && hasShield(this.save);
+      campaignDone = i + 1 === STAGES.length && campaignComplete(this.save);
       this.sound.play('win');
       this.voice.say('win');
+      if (campaignDone) { // the campaign-complete celebration: golden sand fireworks over the arena
+        this.petals.burst(f.p.x, 2.5, f.p.z, 160, 2.4);
+        setTimeout(() => this.petals && this.petals.burst(0, 3, -3, 120, 2), 500);
+        setTimeout(() => this.petals && this.petals.burst(3, 2.5, 3, 120, 2), 1000);
+      }
     } else { this.sound.play('down'); this.voice.say('lose'); }
     const hasNext = won && i + 1 < STAGES.length;
     const dim = h('div', { class: won ? 'sa-dim sa-win' : 'sa-dim' }, h('div', { class: 'sa-panel' },
       h('div', { class: 'sa-title' }, won ? t('win') : t('down')),
       won ? h('div', { class: 'sa-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= stars ? '' : 'off' }, '⭐'))) : null,
+      campaignDone ? h('div', { style: 'font-weight:900;font-size:calc(var(--u)*5);color:#c98a14;text-align:center' }, t('campaign'), h('div', { style: 'font-size:calc(var(--u)*4)' }, t('campaignSub'))) : null,
+      shieldJustEarned ? h('div', { style: 'font-weight:900;font-size:calc(var(--u)*4);text-align:center' }, t('shieldNew')) : null,
       h('div', { class: 'sa-stat' }, h('span', {}, '✴️ ', num(f.kills), ' ', t('kills')), h('span', {}, '🔥 ', t('best'), ' ', num(f.bestCombo))),
       h('div', { style: 'display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center' },
         hasNext ? h('button', { class: 'sa-btn', onclick: () => this.startStage(i + 1) }, t('next'), ' ▶') : null,
@@ -684,6 +758,12 @@ class Game {
       case 'throw': this.sound.play('throw'); break;
       case 'wind': this.sound.play('wind'); break;
       case 'strike': this.sound.play('slash', 0); break;
+      case 'shieldBlock':
+        this.sound.play('deflect');
+        this.petals.burst(e.x, 1.2, e.z, 30, 1.4);
+        this._spark(e.x, 1.2, e.z, 16, 8);
+        this._slice(t('shieldBlock'), e.x, e.z);
+        break;
       case 'hurt':
         this.sound.play('hurt');
         this.voice.say('bump');
@@ -756,6 +836,14 @@ class Game {
     this.hero.body.rotation.x = p.dash > 0 ? 0.35 : 0;
     this.ring.position.set(p.x, 0.04, p.z);
     this.ring.scale.setScalar(1 + Math.sin(time * 6) * 0.06);
+    // the sun-disc shield halo hovers over the guardian while it is ready (position/visibility only)
+    if (this.shieldMesh) {
+      this.shieldMesh.visible = f.shieldReady;
+      if (f.shieldReady) {
+        this.shieldMesh.position.set(p.x, 1.15 + Math.sin(time * 3) * 0.06, p.z);
+        this.shieldMesh.rotation.y = time * 1.5;
+      }
+    }
     // swing crescent
     if (this.arcT > 0) { this.arcT -= rdt; this.arc.material.opacity = Math.max(0, this.arcT / 0.18) * 0.95; this.arc.position.set(p.x, 0.9, p.z); }
     // dash trail
@@ -868,6 +956,7 @@ class Game {
       }
     }
     this.hud.combo.lastChild.style.width = `${Math.max(0, f.comboT / 2.6) * 100}%`;
+    if (hc.shield !== f.shieldReady) { hc.shield = f.shieldReady; this.hud.shield.style.opacity = f.shieldReady ? '1' : '0.35'; }
     this.hud.dash.classList.toggle('cd', p.dashCd > 0);
   }
 

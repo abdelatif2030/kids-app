@@ -39,6 +39,19 @@ const LOOK = {
   swamp: { sky: 0xd8e8e8, fog: 0xd8cba0, ground: 0xc2a061, patch: 0xa8894f, sun: 0xfff0c0, hemi: [0xfff8e0, 0x9a8a5a] },
   // Black Desert: dark volcanic ground and hills.
   volcano: { sky: 0x6a2e2a, fog: 0x5a3230, ground: 0x2e2426, patch: 0x1e1618, sun: 0xffb070, hemi: [0xffd0a8, 0x40302e] },
+  // Siwa Oasis (Phase 2H): palm-green oasis; the ground patches are its teal salt lakes.
+  siwa: { sky: 0x9fe8ff, fog: 0xe8e0b0, ground: 0x6fae52, patch: 0x2f9a90, sun: 0xfff2c8, hemi: [0xffffff, 0x8a9a58] },
+  // Dakhla Oasis (Phase 2H): greener oasis fields with sandy patches.
+  dakhla: { sky: 0xaee8ff, fog: 0xe8d8a8, ground: 0x7fb84a, patch: 0xd9c078, sun: 0xfff2c8, hemi: [0xffffff, 0x7a9a50] },
+  // Red Sea Hills (Phase 2H): warm rocky hills at golden hour, no lava.
+  redsea: { sky: 0xffd8a8, fog: 0xd8a878, ground: 0x9a6a4a, patch: 0x7a4a34, sun: 0xffe0b0, hemi: [0xffe8c8, 0x7a5a3a] },
+  // Director Protocol: the three RETURN visits get their own looks so no two levels share a background.
+  // Deep Bahariya = the same oasis at golden hour: amber sky, deeper green, golden sand patches.
+  jungle2: { sky: 0xffc98a, fog: 0xe8c890, ground: 0x4a8a34, patch: 0xe8b85a, sun: 0xffd090, hemi: [0xffe8c0, 0x7a8a48] },
+  // Deep Wadi El Hitan = dusk at the whale valley: dusky teal sky, darker wet sand, bigger teal pools.
+  swamp2: { sky: 0x8ab8ac, fog: 0xa8b090, ground: 0x9a7a3f, patch: 0x8a6a34, sun: 0xffe0b0, hemi: [0xf0e8d0, 0x6a7a52] },
+  // Black Desert Peak = night on the volcano: near-black violet sky and ground, lava glow carries the scene.
+  volcano2: { sky: 0x241428, fog: 0x1e1420, ground: 0x1e1618, patch: 0x120c0e, sun: 0xff9a50, hemi: [0x8a7ab0, 0x2a1e2a] },
 };
 const FM = { beetle: 1.7, egg: 1.5, frog: 1.5, biped: 0.95, quad: 0.8 };
 
@@ -230,39 +243,57 @@ const VCOL = new THREE.MeshLambertMaterial({ vertexColors: true });
 const VGLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
 
 function tree(b, x, z, s, look) {
-  const dead = look === 'swamp'; const fol = look === 'jungle' ? [0x2f9a3a, 0x3cb44a, 0x57c85a] : [0x4a6a3a, 0x5a7a44, 0x3a5a34];
+  const dead = look === 'swamp' || look === 'swamp2'; const fol = look === 'jungle' ? [0x2f9a3a, 0x3cb44a, 0x57c85a] : look === 'jungle2' ? [0x2a7a30, 0x35923c, 0x47a848] : [0x4a6a3a, 0x5a7a44, 0x3a5a34];
   b.add(geo.cyl, 0x6a4a2a, x, 1.6 * s, z, 0.7 * s, 3.2 * s, 0.7 * s);
   if (dead) { b.add(geo.cyl, 0x5a4a38, x + 0.5 * s, 3.2 * s, z, 0.25 * s, 2 * s, 0.25 * s, 0, 0, -0.8); b.add(geo.sphere, 0x6a8a4a, x, 3.4 * s, z, 2.4 * s, 1.2 * s, 2.4 * s); return; }
   for (let i = 0; i < 3; i++) b.add(geo.sphere, fol[i], x + (i - 1) * 0.5 * s, (3.4 + i * 0.9) * s, z + (i === 1 ? 0.4 : -0.2) * s, (3.2 - i * 0.6) * s, (2.2 - i * 0.2) * s, (3.2 - i * 0.6) * s);
 }
 function rockAt(b, x, z, r, col) { b.add(geo.sphere, col, x, r * 0.5, z, r * 2.2, r * 1.3, r * 1.9, 0, x); b.add(geo.sphere, tint(col, 1.15), x + r * 0.4, r * 0.8, z - r * 0.2, r * 1.2, r * 0.9, r * 1.1); }
+/** A fossil whale ribcage (Wadi El Hitan's identity dressing): a spine lying along Z with five bone arches. Code-drawn, merged batch. */
+function ribs(b, x, z, s) {
+  const bone = 0xe8e0cc;
+  b.add(geo.cyl, bone, x, 0.3 * s, z, 0.5 * s, 7 * s, 0.5 * s, Math.PI / 2, 0, 0);
+  for (let i = 0; i < 5; i++) {
+    const dz = (i - 2) * 1.3 * s;
+    b.add(geo.cyl, bone, x - 1.15 * s, 1.05 * s, z + dz, 0.26 * s, 2.7 * s, 0.26 * s, 0, 0, -0.55);
+    b.add(geo.cyl, bone, x + 1.15 * s, 1.05 * s, z + dz, 0.26 * s, 2.7 * s, 0.26 * s, 0, 0, 0.55);
+    b.add(geo.cyl, bone, x, 2.25 * s, z + dz, 0.26 * s, 2.2 * s, 0.26 * s, 0, 0, Math.PI / 2);
+  }
+}
 
 function buildScenery(level, sim) {
   const id = LEVELS[level].id; const half = LEVELS[level].half; const R = rng(level * 977 + 5); const L = LOOK[LEVELS[level].look || id];
+  // Director Protocol: dressing follows the level's own LOOK family, so return visits (jungle2/swamp2/volcano2)
+  // dress as their place but in their own time of day — previously they fell through to the volcano decor branch.
+  const lookId = LEVELS[level].look || id;
+  const fam = lookId === 'redsea' ? 'redsea' : (lookId === 'swamp' || lookId === 'swamp2') ? 'swamp' : (lookId === 'volcano' || lookId === 'volcano2') ? 'volcano' : 'oasis';
   const g = new THREE.Group(); const sol = new Batch(); const glow = new Batch();
-  for (let i = 0; i < 26; i++) { const x = (R() * 2 - 1) * half; const z = (R() * 2 - 1) * half; const r = 2 + R() * 3.5; sol.add(geo.cyl, id === 'swamp' && i % 2 ? 0x2f7a78 : L.patch, x, 0.02 + i * 0.0006, z, r * 2, 0.04, r * 2); }
+  for (let i = 0; i < 26; i++) { const x = (R() * 2 - 1) * half; const z = (R() * 2 - 1) * half; const r = (2 + R() * 3.5) * (lookId === 'swamp2' && i % 2 ? 1.3 : 1); sol.add(geo.cyl, fam === 'swamp' && i % 2 ? 0x2f7a78 : L.patch, x, 0.02 + i * 0.0006, z, r * 2, 0.04, r * 2); }
   for (const o of sim.obstacles) {
-    if (o.kind === 'tree' || (o.kind === 'stump' && id === 'swamp')) { if (o.kind === 'tree') tree(sol, o.x, o.z, o.r * 0.9, id); else { sol.add(geo.cyl, 0x5a4636, o.x, 0.9, o.z, o.r * 2, 1.8, o.r * 2); sol.add(geo.cyl, 0x8a6a46, o.x, 1.82, o.z, o.r * 1.8, 0.1, o.r * 1.8); for (let i = 0; i < 3; i++) sol.add(geo.sphere, [0xe84a4a, 0xffd23a, 0xff8ab8][i], o.x + Math.sin(i * 2.1) * o.r * 0.6, 1.95, o.z + Math.cos(i * 2.1) * o.r * 0.6, 0.5, 0.35, 0.5); } }
+    if (o.kind === 'tree' || (o.kind === 'stump' && fam === 'swamp')) { if (o.kind === 'tree') tree(sol, o.x, o.z, o.r * 0.9, lookId); else { sol.add(geo.cyl, 0x5a4636, o.x, 0.9, o.z, o.r * 2, 1.8, o.r * 2); sol.add(geo.cyl, 0x8a6a46, o.x, 1.82, o.z, o.r * 1.8, 0.1, o.r * 1.8); for (let i = 0; i < 3; i++) sol.add(geo.sphere, [0xe84a4a, 0xffd23a, 0xff8ab8][i], o.x + Math.sin(i * 2.1) * o.r * 0.6, 1.95, o.z + Math.cos(i * 2.1) * o.r * 0.6, 0.5, 0.35, 0.5); } }
     else if (o.kind === 'pillar') { sol.add(geo.cyl, 0x3a2a2c, o.x, 2.2, o.z, o.r * 1.8, 4.4, o.r * 1.8); sol.add(geo.cone, 0x2a1e20, o.x, 5, o.z, o.r * 1.8, 1.8, o.r * 1.8); glow.add(geo.cyl, 0xff7a1a, o.x, 1.4, o.z, o.r * 1.9, 0.25, o.r * 1.9); }
-    else rockAt(sol, o.x, o.z, o.r, id === 'volcano' ? 0x4a3a3a : 0x8a8a84);
+    else rockAt(sol, o.x, o.z, o.r, fam === 'volcano' ? 0x4a3a3a : lookId === 'redsea' ? 0x8a5a3a : 0x8a8a84);
   }
   // decor
   for (let i = 0; i < 110; i++) {
     const x = (R() * 2 - 1) * (half - 1); const z = (R() * 2 - 1) * (half - 1);
     if (Math.hypot(x, z) < 2 || sim.obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 0.6)) continue;
-    if (id === 'jungle') { if (i % 4 === 0) { sol.add(geo.cone, 0x2f8a30, x, 0.4, z, 0.5, 0.9, 0.5); sol.add(geo.cone, 0x3a9a38, x + 0.3, 0.3, z, 0.4, 0.7, 0.4); } else if (i % 4 === 1) { sol.add(geo.cyl, 0x2f8a30, x, 0.3, z, 0.06, 0.6, 0.06); sol.add(geo.sphere, [0xff6a9a, 0xffe04a, 0xffffff, 0xb08aff][i % 4 + (i % 3)] || 0xffe04a, x, 0.65, z, 0.3, 0.3, 0.3); } else sol.add(geo.sphere, 0x6a9a50, x, 0.12, z, 0.7, 0.3, 0.6); }
-    else if (id === 'swamp') { if (i % 3 === 0) { sol.add(geo.cyl, 0x6a8a3a, x, 0.9, z, 0.08, 1.8, 0.08); sol.add(geo.cyl, 0x6a4a2a, x, 1.7, z, 0.2, 0.5, 0.2); sol.add(geo.cyl, 0x6a8a3a, x + 0.3, 0.7, z, 0.07, 1.4, 0.07); } else if (i % 3 === 1) sol.add(geo.cyl, 0x4aa85a, x, 0.07, z, 1.2, 0.05, 1.2); else sol.add(geo.sphere, 0x6a8a5a, x, 0.15, z, 0.8, 0.3, 0.7); }
-    else if (i % 3 === 0) glow.add(geo.cyl, 0xff6a1a, x, 0.04, z, 2 + R() * 3, 0.05, 1.6 + R() * 2.4, 0, R() * 3);
+    if (fam === 'oasis') { if (i % 4 === 0) { const gc = lookId === 'jungle2' ? 0xc9a83a : 0x2f8a30; sol.add(geo.cone, gc, x, 0.4, z, 0.5, 0.9, 0.5); sol.add(geo.cone, lookId === 'jungle2' ? 0xd8b84a : 0x3a9a38, x + 0.3, 0.3, z, 0.4, 0.7, 0.4); } else if (i % 4 === 1) { sol.add(geo.cyl, 0x2f8a30, x, 0.3, z, 0.06, 0.6, 0.06); sol.add(geo.sphere, [0xff6a9a, 0xffe04a, 0xffffff, 0xb08aff][i % 4 + (i % 3)] || 0xffe04a, x, 0.65, z, 0.3, 0.3, 0.3); } else sol.add(geo.sphere, 0x6a9a50, x, 0.12, z, 0.7, 0.3, 0.6); }
+    else if (fam === 'redsea') { if (i % 3 === 0) rockAt(sol, x, z, 0.3 + R() * 0.4, 0x8a5a3a); else if (i % 3 === 1) sol.add(geo.cone, 0x6a4a30, x, 0.35, z, 0.4, 0.7, 0.4); else sol.add(geo.sphere, 0x7a8a4a, x, 0.12, z, 0.7, 0.3, 0.6); }
+    else if (fam === 'swamp') { if (i % 3 === 0) { sol.add(geo.cyl, 0x6a8a3a, x, 0.9, z, 0.08, 1.8, 0.08); sol.add(geo.cyl, 0x6a4a2a, x, 1.7, z, 0.2, 0.5, 0.2); sol.add(geo.cyl, 0x6a8a3a, x + 0.3, 0.7, z, 0.07, 1.4, 0.07); } else if (i % 3 === 1) sol.add(geo.cyl, 0x4aa85a, x, 0.07, z, 1.2, 0.05, 1.2); else sol.add(geo.sphere, 0x6a8a5a, x, 0.15, z, 0.8, 0.3, 0.7); }
+    else if (lookId === 'volcano2' ? i % 2 === 0 : i % 3 === 0) glow.add(geo.cyl, 0xff6a1a, x, 0.04, z, 2 + R() * 3, 0.05, 1.6 + R() * 2.4, 0, R() * 3);
     else if (i % 3 === 1) rockAt(sol, x, z, 0.3 + R() * 0.4, 0x4a3a3a); else sol.add(geo.cone, 0x2a1e20, x, 0.35, z, 0.4, 0.7, 0.4);
   }
-  if (id === 'volcano') for (let i = 0; i < 5; i++) { const a = i * 1.4 + 0.5; glow.add(geo.cyl, 0xff8a2a, Math.sin(a) * (half - 6), 0.05, Math.cos(a) * (half - 6), 5 + R() * 2, 0.06, 4 + R() * 2); }
+  // Wadi El Hitan's fossil whale ribcages (both visits; the deep valley has more, and bigger)
+  if (fam === 'swamp') { const n = lookId === 'swamp2' ? 4 : 2; for (let k = 0; k < n; k++) { let x = 0; let z = 0; let ok = false; for (let t = 0; t < 30 && !ok; t++) { x = (R() * 2 - 1) * (half - 6); z = (R() * 2 - 1) * (half - 6); ok = Math.hypot(x, z) > 9 && !sim.obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 4.5); } if (ok) ribs(sol, x, z, (1.1 + R() * 0.7) * (lookId === 'swamp2' ? 1.25 : 1)); } }
+  if (fam === 'volcano') for (let i = 0; i < 5; i++) { const a = i * 1.4 + 0.5; glow.add(geo.cyl, 0xff8a2a, Math.sin(a) * (half - 6), 0.05, Math.cos(a) * (half - 6), 5 + R() * 2, 0.06, 4 + R() * 2); }
   // border ring + distant scenery
   for (let side = 0; side < 4; side++) for (let i = -half - 2; i <= half + 2; i += 3.2) {
     const j = (R() - 0.5) * 1.6; const out = half + 2 + R() * 1.5; const x = side < 2 ? (side ? out : -out) : i + j; const z = side < 2 ? i + j : (side === 2 ? out : -out);
-    if (id === 'jungle') tree(sol, x, z, 1.5 + R() * 0.8, id); else if (id === 'swamp') { if (R() < 0.5) tree(sol, x, z, 1.4 + R() * 0.6, id); else { sol.add(geo.cyl, 0x6a8a3a, x, 1.6, z, 0.12, 3.2, 0.12); sol.add(geo.cyl, 0x6a4a2a, x, 3.1, z, 0.3, 0.8, 0.3); } }
-    else { const hh = 3 + R() * 5; sol.add(geo.cone, 0x2e2224, x, hh / 2, z, 3 + R() * 2, hh, 3 + R() * 2); if (R() < 0.5) glow.add(geo.cone, 0xff8a2a, x, hh * 0.9, z, 0.9, 0.7, 0.9); }
+    if (fam === 'oasis') tree(sol, x, z, 1.5 + R() * 0.8, lookId); else if (fam === 'swamp') { if (R() < 0.5) tree(sol, x, z, 1.4 + R() * 0.6, lookId); else { sol.add(geo.cyl, 0x6a8a3a, x, 1.6, z, 0.12, 3.2, 0.12); sol.add(geo.cyl, 0x6a4a2a, x, 3.1, z, 0.3, 0.8, 0.3); } }
+    else { const hh = 3 + R() * 5; sol.add(geo.cone, lookId === 'redsea' ? 0x7a4a30 : lookId === 'volcano2' ? 0x1c1214 : 0x2e2224, x, hh / 2, z, 3 + R() * 2, hh, 3 + R() * 2); if (R() < 0.5 && fam === 'volcano') glow.add(geo.cone, 0xff8a2a, x, hh * 0.9, z, 0.9, 0.7, 0.9); }
   }
-  for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; const d = half + 24 + R() * 10; const hh = 8 + R() * 14; const col = id === 'jungle' ? 0x5a9a7a : id === 'swamp' ? 0x5a7a62 : 0x3a2428; sol.add(geo.cone, col, Math.sin(a) * d, hh / 2 - 1, Math.cos(a) * d, 14 + R() * 8, hh, 14 + R() * 8); if (id === 'volcano' && i % 3 === 0) glow.add(geo.cone, 0xff7a2a, Math.sin(a) * d, hh - 1.5, Math.cos(a) * d, 5, 3, 5); }
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; const d = half + 24 + R() * 10; const hh = 8 + R() * 14; const col = fam === 'oasis' ? 0x5a9a7a : fam === 'swamp' ? 0x5a7a62 : lookId === 'redsea' ? 0x8a5a3a : lookId === 'volcano2' ? 0x241a20 : 0x3a2428; sol.add(geo.cone, col, Math.sin(a) * d, hh / 2 - 1, Math.cos(a) * d, 14 + R() * 8, hh, 14 + R() * 8); if (fam === 'volcano' && i % 3 === 0) glow.add(geo.cone, 0xff7a2a, Math.sin(a) * d, hh - 1.5, Math.cos(a) * d, 5, 3, 5); }
   const a = sol.build(VCOL); if (a) g.add(a); const b = glow.build(VGLOW); if (b) g.add(b);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M(L.ground)); ground.rotation.x = -Math.PI / 2; g.add(ground);
   return g;
@@ -399,8 +430,8 @@ class Game {
   }
 
   showLevels() {
-    this._clear(); const ar = I.getLang() !== 'en'; const ic = ['🌴', '🐋', '🌋', '🌴', '🐋', '🌋'];
-    const bg = ['#7ac74f,#3a7a2a', '#d9b96a,#5a8a7a', '#5a4038,#1e1416', '#5aa844,#2a6626', '#c8a452,#4a7a6e', '#4a3436,#140c0e'];
+    this._clear(); const ar = I.getLang() !== 'en'; const ic = ['🌴', '🐋', '🌋', '🌅', '🐋', '🌙', '🏝️', '🦕', '⛰️'];
+    const bg = ['#7ac74f,#3a7a2a', '#d9b96a,#5a8a7a', '#5a4038,#1e1416', '#e8a84a,#4a7a2a', '#2f8a80,#6a5a30', '#4a2a4a,#0e0a12', '#8ad0c0,#3a7a5a', '#a8d86a,#4a7a2a', '#d88a5a,#6a3a2a'];
     const cards = LEVELS.map((l, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i] || 0; return h('button', { class: `dg-env${lock ? ' lock' : ''}`, style: `background:linear-gradient(180deg,${bg[i].split(',')[0]},${bg[i].split(',')[1]})`, onclick: () => { if (lock) { this.plainHint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('i', {}, ic[i]), h('span', {}, `${I.num(i + 1)}. ${ar ? l.ar : l.en}`), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) + '☆'.repeat(3 - st))); });
     this.layer.append(h('div', { class: 'dg-dim', style: 'background:rgba(5,25,10,.25)' }, h('div', { class: 'dg-card' }, h('div', { class: 'dg-title' }, I.t('select')), h('div', { class: 'dg-grid' }, cards), h('button', { class: 'dg-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
     this.hintEl = h('div', { class: 'dg-hint' }); this.layer.append(this.hintEl); this._soundPill();
@@ -462,7 +493,7 @@ class Game {
     for (const m of this.projMeshes.values()) this.things.remove(m); this.projMeshes.clear();
     this.stage.clear(); const id = LEVELS[i].look || LEVELS[i].id; const L = LOOK[id];
     this.stage.add(buildScenery(i, this.sim));
-    this.scene.background = new THREE.Color(L.sky); this.scene.fog = new THREE.Fog(L.fog, 38, id === 'volcano' ? 120 : 150);
+    this.scene.background = new THREE.Color(L.sky); this.scene.fog = new THREE.Fog(L.fog, 38, id === 'volcano' || id === 'volcano2' ? 120 : 150);
     this.hemi.color.set(L.hemi[0]); this.hemi.groundColor.set(L.hemi[1]); this.sun.color.set(L.sun);
     if (this.playerRec) { this.things.remove(this.playerRec.W, this.playerRec.spr); }
     this._makePlayer(this.sim.player.stage);
@@ -654,8 +685,8 @@ class Game {
     if (this.shockT > 0) { this.shockT -= dt; const k = 1 - this.shockT / 0.55; this.shock.visible = true; this.shock.scale.setScalar(Math.max(0.1, this.shockR * k)); this.shock.material.opacity = 0.8 * (1 - k); } else this.shock.visible = false;
     // ambience particles
     this._amb = (this._amb || 0) - dt; if (this._amb <= 0) { this._amb = 0.12; const id = sim.L.look || sim.L.id; const x = p.x + (Math.random() - 0.5) * this.camDist * 1.8; const z = p.z + (Math.random() - 0.5) * this.camDist * 1.4;
-      if (id === 'volcano') this.emit('dot', x, 14, z, -0.8, -3, 0.4, 4, 0.5, Math.random() < 0.5 ? 0xff9a3a : 0x6a5a5a, 0);
-      else if (id === 'swamp') this.emit('dot', x, 0.2, z, 0, 1.2, 0, 2.2, 0.6, 0xcfe8d0, 0, 0.5);
+      if (id === 'volcano' || id === 'volcano2') this.emit('dot', x, 14, z, -0.8, -3, 0.4, 4, 0.5, Math.random() < 0.5 ? 0xff9a3a : 0x6a5a5a, 0);
+      else if (id === 'swamp' || id === 'swamp2') this.emit('dot', x, 0.2, z, 0, 1.2, 0, 2.2, 0.6, 0xcfe8d0, 0, 0.5);
       else this.emit('leaf', x, 12, z, 0.6, -2.2, 0.3, 5, 0.6, 0x6adb5a, 0); }
     this._parts(dt);
     // camera

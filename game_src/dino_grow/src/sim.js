@@ -2,7 +2,8 @@
 // You are a baby Spinosaurus — Egypt's own dinosaur, whose bones were found in the Bahariya Oasis. Everything shows a POWER number.
 // You may eat only what is weaker than you (power < yours). Touching something stronger only pushes you back and costs a little power
 // (never a hard fail). Eating grows your power, and at thresholds you EVOLVE. The levels are real Egyptian fossil places: Bahariya Oasis,
-// Wadi El Hitan (the whale valley) and the Black Desert (plus a harder return visit to each). Levels 1 and 2 end when you outgrow and eat
+// Wadi El Hitan (the whale valley) and the Black Desert (plus a harder return visit to each), then Siwa Oasis, Dakhla Oasis (home of
+// Mansourasaurus) and the Red Sea Hills. Levels 1 and 2 end when you outgrow and eat
 // their ALPHA (a big red hunter whose power is shown: 'BEAT THE ALPHA 36'); the Black Desert boss telegraphs stomps and fire.
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -62,6 +63,7 @@ const SP = {
   spino: { power: 72, f: 0.95, ai: 'hunter', fleeK: 0.55, ws: 1.8, respawn: 22, look: 'spino', ar: 'سبينو', en: 'Spino' },
   alphaRaptor: { power: 36, f: 1.5, ai: 'hunter', fleeK: 0.8, ws: 2.2, respawn: 0, look: 'raptorRed', alpha: true, ar: 'ناب البحرية', en: 'Bahariya Fang' },
   alphaGator: { power: 80, f: 1.35, ai: 'hunter', fleeK: 0.75, ws: 1.8, respawn: 0, look: 'swampRex', alpha: true, ar: 'ناب وادي الحيتان', en: 'Whale Valley Fang' },
+  alphaSpino: { power: 145, f: 1.4, ai: 'hunter', fleeK: 0.75, ws: 1.9, respawn: 0, look: 'spino', alpha: true, ar: 'ناب سيوة', en: 'Siwa Fang' },
   rex: { power: 88, f: 0.95, ai: 'hunter', fleeK: 0.5, ws: 1.8, respawn: 26, look: 'rex', ar: 'ريكس', en: 'Rex' },
 };
 export const SPECIES = SP;
@@ -76,13 +78,23 @@ export const LEVELS = [
     boss: { power: 100, hp: 3, r: 4 },
     species: [['emberbug', 8], ['lavaEgg', 6], ['lizard', 6], ['ankyloRed', 3], ['trikeRed', 4], ['spino', 3], ['rex', 2]] },
   // 2026-11-21: three harder return visits to the same fossil places (same look, bigger world, stronger rivals)
-  { id: 'jungle2', look: 'jungle', ar: 'قلب واحة البحرية', en: 'Deep Bahariya Oasis', sub: ['الواحة أعمق والمنافسين أقوى!', 'Deeper into the oasis, stronger rivals!'], half: 32, start: 6, goal: 55, alpha: { kind: 'alphaRaptor', summon: 30 }, par: 130, obst: { kinds: ['tree', 'tree', 'rock'], n: 14 },
+  { id: 'jungle2', look: 'jungle2', ar: 'قلب واحة البحرية', en: 'Deep Bahariya Oasis', sub: ['الواحة أعمق والمنافسين أقوى!', 'Deeper into the oasis, stronger rivals!'], half: 32, start: 6, goal: 55, alpha: { kind: 'alphaRaptor', summon: 30 }, par: 130, obst: { kinds: ['tree', 'tree', 'rock'], n: 14 },
     species: [['beetle', 8], ['egg', 6], ['compy', 6], ['dodo', 5], ['stegoBaby', 5], ['trike', 4], ['raptorRed', 4], ['rexJr', 3]] },
-  { id: 'swamp2', look: 'swamp', ar: 'وادي الحيتان العميق', en: 'Deep Wadi El Hitan', sub: ['برك أعمق وحيتان أقدم!', 'Deeper pools, older whales!'], half: 36, start: 50, goal: 105, alpha: { kind: 'alphaGator', summon: 70 }, par: 170, obst: { kinds: ['stump', 'stump', 'rock'], n: 14 },
+  { id: 'swamp2', look: 'swamp2', ar: 'وادي الحيتان العميق', en: 'Deep Wadi El Hitan', sub: ['برك أعمق وحيتان أقدم!', 'Deeper pools, older whales!'], half: 36, start: 50, goal: 105, alpha: { kind: 'alphaGator', summon: 70 }, par: 170, obst: { kinds: ['stump', 'stump', 'rock'], n: 14 },
     species: [['mudbug', 9], ['frog', 8], ['swampEgg', 6], ['gator', 5], ['ankylo', 5], ['calf', 4], ['swampRex', 3]] },
-  { id: 'volcano2', look: 'volcano', ar: 'قمة الصحراء السوداء', en: 'Black Desert Peak', sub: ['البركان القديم بيزمجر!', 'The old volcano roars!'], half: 40, start: 70, goal: 130, par: 260, obst: { kinds: ['rock', 'pillar', 'rock'], n: 16 },
+  { id: 'volcano2', look: 'volcano2', ar: 'قمة الصحراء السوداء', en: 'Black Desert Peak', sub: ['البركان القديم بيزمجر!', 'The old volcano roars!'], half: 40, start: 70, goal: 130, par: 260, obst: { kinds: ['rock', 'pillar', 'rock'], n: 16 },
     boss: { power: 140, hp: 4, r: 4.4 },
     species: [['emberbug', 8], ['lavaEgg', 6], ['lizard', 6], ['ankyloRed', 4], ['trikeRed', 5], ['spino', 4], ['rex', 3]] },
+  // Phase 2H: three NEW fossil sites appended (append-only; the six levels above are frozen) — Siwa, Dakhla and the Red Sea hills
+  // complete the plan's six distinct fossil places. Same mechanics only: an alpha hunt, then two boss sites, gently rising.
+  { id: 'siwa', ar: 'واحة سيوة', en: 'Siwa Oasis', sub: ['رمل سيوة بيخبّي حفريات بحر قديم!', "Siwa's sand hides fossils of an ancient sea!"], half: 40, start: 75, goal: 146, alpha: { kind: 'alphaSpino', summon: 100 }, par: 280, obst: { kinds: ['tree', 'tree', 'rock'], n: 15 },
+    species: [['mudbug', 9], ['frog', 8], ['swampEgg', 6], ['compy', 5], ['gator', 4], ['ankylo', 4], ['calf', 4], ['swampRex', 3], ['spino', 3]] },
+  { id: 'dakhla', ar: 'واحة الداخلة', en: 'Dakhla Oasis', sub: ['هنا لقوا ديناصور المنصوراصورس!', 'Mansourasaurus the dinosaur was found here!'], half: 42, start: 85, goal: 170, par: 310, obst: { kinds: ['tree', 'rock', 'tree'], n: 15 },
+    boss: { power: 175, hp: 4, r: 4.2 },
+    species: [['beetle', 8], ['egg', 6], ['compy', 6], ['trike', 4], ['raptorRed', 4], ['rexJr', 3], ['trikeRed', 4], ['spino', 3], ['rex', 3]] },
+  { id: 'redsea', ar: 'تلال البحر الأحمر', en: 'Red Sea Hills', sub: ['تلال البحر الأحمر فيها حفريات بحر قديم!', 'These hills hold fossils of an ancient sea!'], half: 44, start: 100, goal: 195, par: 350, obst: { kinds: ['rock', 'rock', 'tree'], n: 16 },
+    boss: { power: 200, hp: 5, r: 4.6 },
+    species: [['emberbug', 8], ['lavaEgg', 5], ['lizard', 6], ['swampEgg', 5], ['ankyloRed', 4], ['trikeRed', 5], ['spino', 4], ['rex', 3]] },
 ];
 
 export function normalizeSave(s) {

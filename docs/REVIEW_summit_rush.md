@@ -224,33 +224,90 @@ owner-gated story element, not added.
 - ✅ `npm run build` green; built `game.js` **145.5 KB**. Commits `2411aad4` (src+test) and
   `bb1f17b4` (rebuild), local only.
 
-### Cycles 2–3 + flow + fps — NOT COMPLETED (environment blocker, stated plainly)
-The full browser re-test (per-course frames at 844×390 / 1024×768 / 1366×1024 / portrait
-390×844, real-click flow with reload persistence, fps under 4× CPU throttling) could not be
-completed in this session: the shared VM (1.5 CPUs) was saturated for hours by the parallel
-certification sweep (load averages 20–189, 130+ Chrome processes), two runtime restarts
-killed browser sessions, and headless Chrome renderers repeatedly died at boot
-("frame got detached", launch timeouts). The capture harness
-(`~/tools/recorder/protocol_summit_capture.mjs`, plus `protocol_summit_flow.mjs` and
-`protocol_summit_fps.mjs`) is resume-safe (skips banked frames) and was left running detached
-in three per-peak loops writing to the frames dir; frames produced after the rebuild marker
-(`REBUILD_MARKER.txt`, 2026-11-28T00:13:42Z) by a restarted loop are post-fix evidence.
-**Verdict: summit_rush is NOT protocol-certified yet** — the ❌ is fixed and unit-proven, but
-the required two consecutive clean browser cycles are still owed.
+### Finisher round (2026-11-28) — cycles A–D on the post-fix builds
+
+**Cycle A (build `bb1f17b4`, the COURSE_VIS build) — ❌ found and fixed.** The full capture
+was assembled (the harness's per-size click-start repeatedly stalled at 1024×768/1366×1024
+under VM load — a `tag`-scoping bug in its error handler also killed whole loops; both were
+harness bugs, fixed in `~/tools/recorder/protocol_summit_capture.mjs`, which now starts the
+race once at 844×390 and resizes per size for the race frames). Eyeballing the banked menu
+frames **confirmed the suspected menu crowding as a real ❌**: at 844×390 the drag-hint pill
+covered the «وادي الأربعين» chip and the selected peak tab touched the rotated logo banner;
+in portrait the pill covered the camp strip and the wrapped second peak-tab row was tucked
+behind the course chips. Cycle A mid frames already showed COURSE_VIS working (c06 dawn-gold
+Abbas vs c10 willow-green Safsafa vs c01 pale Catherine).
+
+**Fixes (presentation only, Catherine gameplay byte-frozen, `npm test` 19/19 after each):**
+- `4687203b` + rebuild `a4c33ce1`: logo raised and shrunk (wrap top 16u→9u, name 11u→9u,
+  peak 24×12u→19×9.5u) so its banner clears the peak tabs; drag pill moved off the chips
+  (landscape: left 70% / top 38%; portrait: top 64%, below the camp strip) and its font
+  capped at 20 px so it cannot balloon at large sizes.
+- `83c057fd` + rebuild `999b65cb`: peak tabs single-row (`nowrap`, smaller tabs, 38 px min
+  height) and chips nudged down (51.5u→53u) — the portrait Safsafa tab is no longer hidden.
+- `0f28f05c` + rebuild `ac1ed349`: win-card stats row spans the full card width in
+  landscape — the crystal stat was clipped at the card's left edge at 844×390.
+- `dbf5d59e` + rebuild `ba13de09`: **the landscape win card required scrolling at every
+  landscape size** (measured: scrollHeight 522 vs clientHeight 355 at 844×390, 1057 vs 697
+  at 1024×768, 1408 vs 928 at 1366×1024 — «↻ تاني» and «السباقات» off-screen, even
+  «السباق الجاي» cut). Compact landscape card (medal 24u→12u, smaller logo/type/buttons,
+  tighter gaps/padding): now scrollHeight == clientHeight at all 4 sizes with every stat
+  and button inside the card (win-card probe, `protocol_summit_wincard.mjs`).
+
+**Cycle B (build `999b65cb`) — capture clean, flow exposed the win-card ❌ above.** All
+**220 frames** banked (13 courses × menu/start/mid/end × 4 sizes + 12 sled frames), **0 page
+errors**; contact sheets eyeballed — **background differentiation VISIBLY confirmed**: the
+13 mid frames are 13 different worlds (Catherine pale dawn → violet-dusk summit with ski
+lift; Abbas cloudy dawn-gold → rose-sunset summit; Safsafa willow greens → teal sunset),
+and the sky-band means are all distinct with in-peak neighbours always apart (e.g. c04
+(201,169,160) → c05 (154,144,200); c08 (136,136,153) → c09 (210,157,131)). Sled frames on
+5/9/13 show three different home valleys. DOM probe: zero overlaps (logo∩peaks,
+drag∩chips, drag∩camp) at all 4 sizes. Flow then passed 20/20 — but its win-card screenshot
+showed the clipped crystal stat, and the dedicated probe proved the scrolling card → fixes
+above, clean-round count restarted.
+
+**Cycle C (final build `ba13de09`) — ✅ CLEAN.** Fresh capture from scratch: **220/220
+frames, 0 page errors**, contact sheets re-eyeballed (differentiation and un-crowded menus
+hold; sled sheet clean). Real-click flow **20/20 PASS, 0 failed checks**: fresh camp →
+locked tabs behave → real click starts the race (audio ctx + voice coach unlock on the
+gesture) → mouse drag and ArrowLeft steer → countdown completes → touch tap harmless →
+robot wins course 1 (place 1) → save posted `{unlocked:2, best{1:1}, crystals:62}` → win
+card buttons → "Next race" opens course 2 → exit posts `{type:exit}` → reload with the
+posted save restores medal chip + crystal counter. Voice instrumentation: `say` log
+go/pickup×many/near/nitro/win with real mp3 requests (`voice/ar/go_1.mp3`, `pickup_*.mp3`,
+`music.mp3`).
+
+**Cycle D (final build `ba13de09`) — ✅ CLEAN (second consecutive).** Fresh capture again:
+**220/220 frames, 0 page errors**; sheets re-eyeballed with fresh eyes (mid/sled/menu —
+differentiation holds, nothing cut or overlapping); DOM probe zero overlaps at all 4 sizes;
+win-card probe: scrollHeight == clientHeight at all 4 sizes, all stats/buttons inside;
+flow **20/20 PASS** again (win place 1, save `{unlocked:2, best{1:1}, crystals:62}`).
+`npm test` **19/19** on the final build.
+
+**FPS (final build, `protocol_summit_fps.mjs`, CDP 4× CPU throttle):** course 1 no-throttle
+**0.5 fps** (worst frame 3483 ms); 4× throttle: course 1 **0.4 fps**, course 9 **0.4 fps**
+(worst 4183 ms), course 13 **0.3 fps** (worst 4700 ms); 0 errors. These numbers are a
+**SwiftShader floor, not a device measurement**: the unthrottled control is equally slow,
+i.e. the shared 1.5-CPU VM software-rasterising a full three.js scene is the bottleneck
+(the game's dt is timestamp-capped at 50 ms, so game time simply runs slow here; the same
+build played a full real-click race to a win in the flow runs). On-device fps remains
+unmeasured — see غير مؤكد.
+
+**Verdict: ✅ PASS — Director Protocol certified.** Two consecutive clean rounds (C and D)
+with zero game ❌ on the final build `ba13de09`, on top of cycle 1's sim proof and the
+COURSE_VIS fix. Frames: `~/workspace/projects/audit/protocol_frames/summit_rush/`
+(cycle B in `cycleB/`, cycle C in `cycleC/`, cycle D in the root, win-card frames
+`wincard_c05_*.png`, `flow_result.json`, `fps_result.json`).
 
 ### غير مؤكد (unconfirmed)
-- Post-fix per-course frames at all 4 sizes (incl. portrait) and the background-sameness
-  contact-sheet comparison on real frames — capture loops still running/blocked (see above).
-- Sled frames on the 3 peak finals post-fix; win-card 🛷 stat frame post-fix.
-- Real-click flow this round (win course 1 → next → exit → reload persistence with the
-  posted save) — script written (`protocol_summit_flow.mjs`), not yet run to completion;
-  the same flow passed in Phase 2H's verify.
-- FPS under 4× CPU throttling — script written (`protocol_summit_fps.mjs`), no numbers yet.
-  (Headless SwiftShader numbers would be a floor, not a device measurement, in any case.)
-- Audio heard by ear; voice events were instrumented in the flow script (request log +
-  VoiceCoach.say log) but the run did not complete. The gust/sled voice lines remain
-  unrecorded by Instinct (screen floats only) — carried over from Phase 2H.
-- Menu crowding observations from `c01_menu_844x390` (peak tab vs rotated logo; drag pill
-  over a chip; dark card portraits) — unverified at native resolution.
-- Real device / real WebView / iPhone audio — never tested (headless only).
+- Real device / real WebView / iPhone: never tested (headless only) — including on-device
+  fps; the 4×-throttle numbers above are a SwiftShader floor on a saturated shared VM.
+- Audio heard by ear: voice *events and file requests* are instrumented and proven in the
+  flow runs, but no human listened. The gust/sled voice lines remain unrecorded by Instinct
+  (screen floats only) — carried over from Phase 2H.
+- The win-card 🛷 sled-crystals stat with sledGot > 0: the stat renders only when the sled
+  gathers crystals (code-gated, `main.js`); the win-card probe teleported through the sled
+  (sledGot 0), so the 4-stat card was measured by layout math (flex row, full-width span)
+  but not framed. The 3-stat card is framed and fits at all 4 sizes.
+- Racer-card portraits read dark at small sizes (cycle-1 observation) — cosmetic, unchanged;
+  the cards are legible in the cycle C/D start frames.
 - The monastery bell at the Catherine finish — still not built (owner-gated).

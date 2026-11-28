@@ -340,6 +340,61 @@ export function makeTemple() {
   return g;
 }
 
+/** Director Protocol stage dressing (code-drawn, no new files): hypostyle column, obelisk, seated
+ *  colossus (Abu Simbel), falcon statue (Edfu) and a Nile felucca (Philae). */
+export function makeColumn(hgt = 5.2) {
+  const g = new THREE.Group();
+  g.add(cyl(0.42, 0.52, hgt, mat(0xc8a878), 0, hgt / 2, 0, 12));
+  g.add(box(1.15, 0.35, 1.15, mat(0x1f8a8a), 0, hgt + 0.15, 0)); // teal capital
+  g.add(box(1.3, 0.3, 1.3, mat(0xa8906a), 0, 0.15, 0));
+  return g;
+}
+export function makeObelisk(hgt = 3.4) {
+  const g = new THREE.Group();
+  const ob = cyl(0.03, 0.34, hgt, mat(0xe8d5ae), 0, hgt / 2, 0, 4);
+  ob.rotation.y = Math.PI / 4;
+  g.add(ob);
+  g.add(cone(0.34, 0.45, mat(0xf2c84a), 0, hgt + 0.2, 0, 4).rotateY(Math.PI / 4));
+  g.add(box(1.0, 0.35, 1.0, mat(0xa8906a), 0, 0.17, 0));
+  return g;
+}
+export function makeSeatedStatue(s = 1) {
+  const g = new THREE.Group();
+  const stone = mat(0xb59a72);
+  g.add(box(1.5 * s, 0.5 * s, 1.6 * s, mat(0x8a7455), 0, 0.25 * s, 0)); // throne base
+  g.add(box(1.1 * s, 1.5 * s, 0.7 * s, stone, 0, 1.2 * s, -0.3 * s)); // torso on throne
+  g.add(box(1.15 * s, 1.7 * s, 0.35 * s, stone, 0, 1.35 * s, -0.75 * s)); // throne back
+  for (const sd of [-1, 1]) {
+    g.add(box(0.32 * s, 1.0 * s, 0.9 * s, stone, sd * 0.42 * s, 0.75 * s, 0.25 * s)); // legs forward
+    g.add(box(0.26 * s, 1.1 * s, 0.26 * s, stone, sd * 0.68 * s, 1.35 * s, 0)); // arms
+  }
+  g.add(ball(0.42 * s, stone, 0, 2.35 * s, -0.25 * s, 1, 1, 1, 12)); // head
+  g.add(box(0.95 * s, 0.22 * s, 0.95 * s, mat(0xd8a830), 0, 2.62 * s, -0.25 * s)); // nemes band
+  return g;
+}
+export function makeFalconStatue(s = 1) {
+  const g = new THREE.Group();
+  const stone = mat(0x9a8a70);
+  g.add(box(1.0 * s, 0.4 * s, 1.0 * s, mat(0x8a7455), 0, 0.2 * s, 0));
+  g.add(ball(0.5 * s, stone, 0, 1.05 * s, 0, 0.8, 1.25, 0.8, 12)); // body
+  g.add(ball(0.3 * s, stone, 0, 1.75 * s, 0.18 * s, 1, 0.9, 1, 10)); // head
+  g.add(cone(0.12 * s, 0.4 * s, mat(0xd8a830), 0, 1.68 * s, 0.5 * s, 8).rotateX(Math.PI / 2)); // beak
+  g.add(box(0.7 * s, 0.9 * s, 0.18 * s, stone, 0, 0.95 * s, -0.45 * s)); // tail feathers
+  return g;
+}
+export function makeFelucca() {
+  const g = new THREE.Group();
+  g.add(box(3.4, 0.35, 0.9, mat(0x7a5230), 0, 0.2, 0)); // hull
+  g.add(box(0.35, 0.5, 0.95, mat(0x7a5230), -1.8, 0.35, 0));
+  g.add(cyl(0.05, 0.05, 3.4, mat(0x5a3a1a), 0, 1.9, 0, 6)); // mast
+  const sail = new THREE.Mesh(new THREE.BufferGeometry(), mat(0xf2ead8));
+  sail.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 3.5, 0, 0, 0.6, 0, 2.4, 0.6, 0]), 3));
+  sail.geometry.computeVertexNormals();
+  sail.material.side = THREE.DoubleSide;
+  g.add(sail);
+  return g;
+}
+
 /** The round arena floor with sandstone tiles and a great sun disc in the middle (painted on a canvas). */
 export function templeFloorTexture(night) {
   const c = document.createElement('canvas');

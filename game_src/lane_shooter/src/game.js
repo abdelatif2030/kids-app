@@ -6,7 +6,7 @@
 //             arc, the wind bends them, the targets are wooden dummies on the far bank.
 // three.js, everything drawn from shapes in code, sound made live. No network, no ads, no tracking.
 import * as THREE from 'three';
-import { Run, ROAD, LANES, normalizeSave, BOW_COST, RANK_COST } from './sim.js';
+import { Run, ROAD, LANES, normalizeSave, BOW_COST, RANK_COST, crewAlbum, levelScene } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -25,7 +25,7 @@ const THEME = {
   archers: {
     id: 'archers', glob: 'ArcherBridge', prefix: 'ab', title: ['رماة جسر قصر النيل', 'Qasr El Nil Archers'], icon: '🏹', unit: ['رامي', 'archer'],
     sky: 0xffd8a0, fog: 0xf2c894, road: 0x9a8a72, ground: 0x2a6a9a, panel: ['#d8742a', '#7a2a0a'], accent: '#ffd23a',
-    names: ['جسر قصر النيل', 'جسر الجلاء', 'جسر ستانلي', 'جسر المنيا', 'جسر سوهاج', 'جسر الأقصر', 'جسر أسوان', 'سد أسوان'],
+    names: ['جسر قصر النيل', 'جسر الجلاء', 'جسر ستانلي', 'جسر المنيا', 'جسر سوهاج', 'جسر الأقصر', 'جسر أسوان', 'سد أسوان', 'جسر إمبابة', 'جسر ٦ أكتوبر', 'جسر تحيا مصر'],
     enemy: 'target', weapon: ['🏹', '🏹', '🏹', '🏹'], bow: ['قوس', 'Bow'], rank: ['رتبة', 'Rank'], tune: 'archers',
     gateHint: ['اضرب الأرقام عشان تكبر قبل ما تعدّي!', 'Shoot the numbers to grow before you pass!'],
     cageHint: ['اكسر القفص عشان تحرّر رماة!', 'Break the cage to free more archers!'],
@@ -40,6 +40,8 @@ const S = {
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], squad: ['الفرقة', 'Squad'], gateHint: ['اضرب الأرقام عشان تكبر قبل ما تعدّي!', 'Shoot the numbers to grow before you pass!'],
   cageHint: ['اكسر القفص عشان تحرّر أبطال', 'Break the cage to free more heroes'], boss: ['الزعيم!', 'Boss!'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
+  album: ['ألبوم الفرقة', 'Crew Album'], albumSub: ['كل مرحلة على النيل ليها صاحب — أنقذه وكمّل المرحلة عشان تتعرّف عليه!', 'Every Nile reach has a friend — rescue them and finish the reach to meet them!'],
+  lockedFact: ['لسه سرّ — كمّل المرحلة عشان تعرفه!', 'Still a secret — finish the reach to learn it!'],
 };
 const I = makeI18n(S);
 
@@ -269,39 +271,225 @@ class Game {
 
   // ---- world --------------------------------------------------------------------------------------------------------
 
-  _buildWorld(L) {
+  _buildWorld(L, level = 0) {
     for (const c of [...this.world.children]) this.world.remove(c);
     this.objs.clear();
     const th = this.th;
     const sq = th.id === 'squad';
-    this.world.add(mesh(geo.box, M(th.ground), 0, -0.6, L / 2, 120, 0.2, L + 160));
-    this.world.add(mesh(geo.box, M(th.road), 0, -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
+    const sc = levelScene(th.id, level);
+    this.scene.background = new THREE.Color(sc.sky);
+    if (this.scene.fog) this.scene.fog.color.set(sc.fog);
+    this.world.add(mesh(geo.box, M(sc.ground), 0, -0.6, L / 2, 120, 0.2, L + 160));
+    this.world.add(mesh(geo.box, M(sq ? sc.water : th.road), 0, -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
     for (let z = 4; z < L + 60; z += 6) { for (const x of [-1.6, 1.6]) this.world.add(mesh(geo.box, M(sq ? 0xe8d84a : 0x6a6458), x, 0.02, z, 0.15, 0.02, 2.6)); }
     for (const side of [-1, 1]) {
-      this.world.add(mesh(geo.box, M(sq ? 0x6a707c : 0x5a5448), side * (ROAD + 0.5), 0.45, L / 2, 0.7, 0.9, L + 80));
+      this.world.add(mesh(geo.box, M(sc.bank), side * (ROAD + 0.5), 0.45, L / 2, 0.7, 0.9, L + 80));
       for (let z = 10; z < L + 60; z += 14) {
+        const k = (z / 14) | 0;
         if (sq) {
-          // a palm on the bank, and huts between the palms
+          // a palm on the bank; between the palms, this reach's own dressing
           const trunk = mesh(geo.cyl, M(0x8a6a2a), side * (ROAD + 1.8), 2.2, z, 0.35, 4.4, 0.35);
           trunk.rotation.z = side * 0.12;
           this.world.add(trunk);
           for (let f = 0; f < 3; f++) this.world.add(mesh(geo.sphere, M(0x3a9a3a), side * (ROAD + 1.8) + (f - 1) * 0.9, 4.6, z + (f % 2) * 0.7 - 0.35, 1.5, 0.6, 1.5));
-          const k = (z / 14) | 0;
-          if (k % 2) {
-            this.world.add(mesh(geo.box, M(0xe8dcc0), side * (ROAD + 4.6), 1.1, z + 3, 2.8, 2.2, 3.4));
-            this.world.add(mesh(geo.cone, M(0xc86a2a), side * (ROAD + 4.6), 2.9, z + 3, 3.4, 1.6, 3.4));
-          }
+          if (k % 2) this._dress(side, z + 3, sc.dress);
         } else {
-          // stone blocks and the bridge lamps of Qasr El Nil
+          // stone blocks and the bridge lamps; between them, this bridge's own dressing
           this.world.add(mesh(geo.box, M(0x6a6458), side * (ROAD + 0.5), 1.1, z, 0.9, 0.7, 1.2));
           this.world.add(mesh(geo.cyl, M(0x3a3a44), side * (ROAD + 1.6), 2.5, z + 4, 0.16, 5, 0.16));
           this.world.add(mesh(geo.sphere, M(0xfff0b0, 0xfff0b0), side * (ROAD + 1.6), 5.2, z + 4, 0.7, 0.7, 0.7));
+          if (k % 2) this._dress(side, z + 3, sc.dress);
+          if (sc.dress === 'truss') { // Imbaba: a steel truss beam over the deck at every bay
+            this.world.add(mesh(geo.box, M(0x4c4c50), 0, 7.6, z, (ROAD + 1) * 2, 0.5, 0.5));
+            this.world.add(mesh(geo.box, M(0x5c5c62), side * (ROAD + 0.9), 3.8, z, 0.45, 7.6, 0.45));
+          }
         }
       }
     }
-    if (!sq) { const river = mesh(geo.box, new THREE.MeshBasicMaterial({ color: 0x2a7ab8 }), 0, -4, L / 2, 300, 0.2, L + 200); this.world.add(river); }
+    if (!sq) { const river = mesh(geo.box, new THREE.MeshBasicMaterial({ color: sc.water }), 0, -4, L / 2, 300, 0.2, L + 200); this.world.add(river); }
+    this._landmark(L * 0.5, sc.dress, 1);
+    this._landmark(L * 0.86, sc.dress, -1);
     // finish line
     this.world.add(mesh(geo.box, M(0xffffff, 0x8888ff), 0, 0.05, L + 6, ROAD * 2, 0.06, 1.2));
+  }
+
+  /** One code-drawn dressing set-piece for a level's own place (bank/bridge
+   * side at distance z). All shapes, no files — the demo file budget holds. */
+  _dress(side, z, kind) {
+    const W = this.world;
+    const bx = side * (ROAD + 4.6);
+    switch (kind) {
+      case 'granite': // Aswan / Aswan bridge: big pink-grey boulders
+        W.add(mesh(geo.sphere, M(0xb08a7a), bx, 0.7, z, 3.2, 2.0, 2.6));
+        W.add(mesh(geo.sphere, M(0x9a7a6e), bx + side * 1.6, 0.4, z + 1.6, 1.8, 1.2, 1.6));
+        break;
+      case 'lock': // Esna: lock bollards + a gate frame over the water
+        W.add(mesh(geo.cyl, M(0x3a3a44), side * (ROAD + 1.6), 0.8, z, 0.5, 1.6, 0.5));
+        W.add(mesh(geo.box, M(0x7c8474), bx, 1.6, z, 2.2, 3.2, 0.5));
+        break;
+      case 'temple': case 'pillars': { // Luxor / Sohag: a row of tall columns with capitals
+        const stone = kind === 'temple' ? 0xd8bc8e : 0xefe6d0;
+        for (let i = 0; i < 3; i++) {
+          W.add(mesh(geo.cyl, M(stone), bx, 2.6, z - 2.4 + i * 2.4, 0.8, 5.2, 0.8));
+          W.add(mesh(geo.box, M(stone), bx, 5.5, z - 2.4 + i * 2.4, 1.3, 0.7, 1.3));
+        }
+        break;
+      }
+      case 'pottery': // Qena: clay pots + a small kiln
+        for (let i = 0; i < 3; i++) W.add(mesh(geo.sphere, M(0xb06a34), bx + (i - 1) * 1.1, 0.55, z + (i % 2) * 0.5, 0.95, 1.1, 0.95));
+        W.add(mesh(geo.cyl, M(0x8a4a26), bx + side * 1.8, 1.1, z, 1.3, 2.2, 1.6));
+        break;
+      case 'cane': // Nag Hammadi: tall sugar-cane stalks
+        for (let i = 0; i < 5; i++) {
+          const cx = bx + (i - 2) * 0.8;
+          W.add(mesh(geo.cyl, M(0x4aa244), cx, 2.4, z + (i % 3) * 0.5, 0.16, 4.8, 0.16));
+          W.add(mesh(geo.cone, M(0x6abe52), cx, 5.1, z + (i % 3) * 0.5, 0.5, 0.9, 0.5));
+        }
+        break;
+      case 'barrage': // Assiut: an arched barrage block on the bank
+        W.add(mesh(geo.box, M(0xcfc4a8), bx, 1.7, z, 3.0, 3.4, 4.2));
+        W.add(mesh(geo.cyl, M(0x2a7ab8), bx - side * 1.6, 1.0, z, 0.9, 2.0, 2.6));
+        break;
+      case 'cliff': // Minya: rock cliff chunks with dark tomb openings
+        W.add(mesh(geo.box, M(0xbfa06c), bx + side * 1.2, 2.6, z, 3.6, 5.2, 4.6));
+        W.add(mesh(geo.box, M(0x2e2418), bx - side * 0.75, 2.2, z - 1, 0.25, 1.8, 1.4));
+        W.add(mesh(geo.box, M(0x2e2418), bx - side * 0.75, 2.2, z + 1.2, 0.25, 1.8, 1.4));
+        break;
+      case 'delta': // Benha: green field rows + orange trees
+        W.add(mesh(geo.sphere, M(0x2e8a34), bx, 1.7, z, 2.6, 2.2, 2.6));
+        for (let i = 0; i < 4; i++) W.add(mesh(geo.sphere, M(0xff8a1e), bx + (i - 1.5) * 0.8, 1.9 + (i % 2) * 0.5, z + (i % 3 - 1) * 0.7, 0.42, 0.42, 0.42));
+        W.add(mesh(geo.cyl, M(0x7a5a2e), bx, 0.7, z, 0.3, 1.4, 0.3));
+        break;
+      case 'festival': // Tanta: a moulid tent + banner poles
+        W.add(mesh(geo.cone, M(0xe84a6a), bx, 2.6, z, 3.4, 2.4, 3.4));
+        W.add(mesh(geo.box, M(0xf4f0e0), bx, 1.0, z, 2.8, 2.0, 2.8));
+        for (const dx of [-2.2, 2.2]) {
+          W.add(mesh(geo.cyl, M(0x8a5a2a), bx + dx, 2.2, z + 2.4, 0.12, 4.4, 0.12));
+          W.add(mesh(geo.cone, M(dx < 0 ? 0xffd23a : 0x2a9ae8), bx + dx, 4.2, z + 2.4, 0.55, 0.8, 0.55));
+        }
+        break;
+      case 'domes': // Mansoura: colourful houses with domes
+        W.add(mesh(geo.box, M(0xf2d8a8), bx, 1.3, z, 2.8, 2.6, 3.0));
+        W.add(mesh(geo.sphere, M(0x3aa88a), bx, 3.1, z, 1.7, 1.2, 1.7));
+        W.add(mesh(geo.box, M(0xe88a5a), bx + side * 2.6, 1.0, z + 0.6, 2.0, 2.0, 2.2));
+        break;
+      case 'boats': { // Damietta: a little fishing boat riding at the bank
+        const fx = side * (ROAD + 2.6);
+        W.add(mesh(geo.box, M(0xe84a3a), fx, 0.25, z, 1.6, 0.5, 4.2));
+        W.add(mesh(geo.cyl, M(0x8a5a2a), fx, 1.6, z, 0.1, 3.2, 0.1));
+        const sail = mesh(geo.cone, M(0xffffff), fx + 0.4, 2.0, z + 0.4, 1.6, 2.6, 0.15);
+        W.add(sail);
+        break;
+      }
+      case 'lions': // Qasr El Nil: a lion statue on a pedestal (body + head + mane)
+        W.add(mesh(geo.box, M(0x6a6458), bx, 0.8, z, 1.8, 1.6, 2.6));
+        W.add(mesh(geo.box, M(0x8a6a34), bx, 2.1, z, 1.1, 0.9, 1.9));
+        W.add(mesh(geo.sphere, M(0x6e5226), bx, 2.6, z + 1.15, 0.85, 0.85, 0.85));
+        W.add(mesh(geo.sphere, M(0x8a6a34), bx, 2.55, z + 1.35, 0.6, 0.6, 0.6));
+        break;
+      case 'city': case 'highway': { // El Galaa / 6th of October: city buildings of varied heights
+        const cols = [0xd8c8a8, 0xb8c4cc, 0xe0b090, 0xc4ccd8];
+        for (let i = 0; i < 3; i++) {
+          const hh = 3.5 + ((z * 7 + i * 3) % 4);
+          W.add(mesh(geo.box, M(cols[(i + ((z / 14) | 0)) % 4]), bx + side * i * 1.4, hh / 2, z - 2.6 + i * 2.6, 2.4, hh, 2.4));
+        }
+        break;
+      }
+      case 'sea': // Stanley: corniche wall + white wave caps on the water side
+        W.add(mesh(geo.box, M(0xd8d2c2), side * (ROAD + 1.7), 0.9, z, 0.8, 1.8, 5.5));
+        for (let i = 0; i < 3; i++) W.add(mesh(geo.sphere, M(0xffffff), side * (ROAD + 3.4), 0.12, z - 2 + i * 2, 1.1, 0.25, 0.7));
+        break;
+      case 'palms': // Minya bridge: extra palms + a hut on the far bank
+        W.add(mesh(geo.box, M(0xe8dcc0), bx, 1.1, z, 2.8, 2.2, 3.4));
+        W.add(mesh(geo.cone, M(0xc86a2a), bx, 2.9, z, 3.4, 1.6, 3.4));
+        break;
+      case 'steppyr': // Beni Suef: small stepped sandstone stacks along the bank
+        W.add(mesh(geo.box, M(0xd8bc84), bx, 0.8, z, 3.2, 1.6, 3.2));
+        W.add(mesh(geo.box, M(0xcdb078), bx, 2.1, z, 2.2, 1.0, 2.2));
+        break;
+      case 'pyramids': // Giza: a small pyramid silhouette far on the desert edge
+        W.add(mesh(geo.cone, M(0xd8bc84), side * (ROAD + 13), 2.2, z, 6.5, 4.4, 6.5));
+        W.add(mesh(geo.sphere, M(0xbfa06c), bx, 0.4, z + 1.5, 1.6, 0.9, 1.4));
+        break;
+      case 'skyline': { // Cairo: nearer buildings between the palms (see also 'city')
+        const cols = [0xd8c8a8, 0xb8c4cc, 0xe0b090];
+        for (let i = 0; i < 2; i++) {
+          const hh = 4 + ((z * 5 + i * 3) % 4);
+          W.add(mesh(geo.box, M(cols[(i + ((z / 14) | 0)) % 3]), bx + side * i * 1.6, hh / 2, z - 1.4 + i * 2.8, 2.6, hh, 2.6));
+        }
+        break;
+      }
+      case 'lighthouse': // Rosetta: a striped pole on the bank + white wave caps
+        W.add(mesh(geo.cyl, M(0xe83a2a), side * (ROAD + 1.8), 1.5, z, 0.35, 3.0, 0.35));
+        W.add(mesh(geo.cyl, M(0xffffff), side * (ROAD + 1.8), 2.2, z, 0.37, 1.4, 0.37));
+        for (let i = 0; i < 3; i++) W.add(mesh(geo.sphere, M(0xffffff), side * (ROAD + 3.2), 0.1, z - 2 + i * 2, 1.2, 0.25, 0.8));
+        break;
+      case 'dam': // Aswan Dam bridge: heavy concrete blocks along the deck
+        W.add(mesh(geo.box, M(0x9a9a94), bx, 1.8, z, 3.4, 3.6, 4.4));
+        W.add(mesh(geo.box, M(0xffffff), side * (ROAD + 2.6), 0.25, z, 1.0, 0.4, 3.6));
+        break;
+      case 'cablestay': // Tahya Misr: white pylon stubs + a red deck marker
+        W.add(mesh(geo.cyl, M(0xe8e8e4), side * (ROAD + 1.7), 2.6, z, 0.4, 5.2, 0.4));
+        W.add(mesh(geo.box, M(0xe83a2a), side * (ROAD + 1.7), 5.4, z, 0.9, 0.5, 0.9));
+        break;
+      default: // any future kind: a hut, never a bare bank
+        W.add(mesh(geo.box, M(0xe8dcc0), bx, 1.1, z, 2.8, 2.2, 3.4));
+        W.add(mesh(geo.cone, M(0xc86a2a), bx, 2.9, z, 3.4, 1.6, 3.4));
+        break;
+    }
+  }
+
+  /** The big set-piece of a level's place, placed mid-level and again near
+   * the end on the other side — the postcard view of that reach/bridge. */
+  _landmark(z, kind, side) {
+    const W = this.world;
+    const fx = side * (ROAD + 17);
+    switch (kind) {
+      case 'pyramids':
+        W.add(mesh(geo.cone, M(0xd8bc84), fx, 5, z, 15, 10, 15));
+        W.add(mesh(geo.cone, M(0xcdb078), side * (ROAD + 26), 3.6, z + 9, 11, 7.2, 11));
+        W.add(mesh(geo.cone, M(0xe2c88e), side * (ROAD + 10), 2.4, z + 12, 7, 4.8, 7));
+        break;
+      case 'steppyr':
+        for (let i = 0; i < 4; i++) W.add(mesh(geo.box, M(0xd8bc84), fx, 1 + i * 1.6, z, 13 - i * 2.8, 2, 13 - i * 2.8));
+        break;
+      case 'skyline': // Cairo: tower + a cluster of tall buildings
+        W.add(mesh(geo.cyl, M(0xc8ccd4), fx, 9, z, 1.6, 18, 1.6));
+        W.add(mesh(geo.sphere, M(0x9aa2ae), fx, 19, z, 3.4, 2.6, 3.4));
+        for (let i = 0; i < 4; i++) W.add(mesh(geo.box, M(i % 2 ? 0xb8c4cc : 0xd8c8a8), side * (ROAD + 10 + i * 4), 4 + i, z - 10 + i * 6, 3.4, 8 + i * 2, 3.4));
+        break;
+      case 'lighthouse': // Rosetta: a red-white striped lighthouse at the sea mouth
+        for (let i = 0; i < 4; i++) W.add(mesh(geo.cyl, M(i % 2 ? 0xe83a2a : 0xffffff), side * (ROAD + 6), 1.5 + i * 2.6, z, 2.2 - i * 0.25, 2.6, 2.2 - i * 0.25));
+        W.add(mesh(geo.sphere, M(0xffe27a, 0xffe27a), side * (ROAD + 6), 12.6, z, 1.1, 1.1, 1.1));
+        break;
+      case 'dam': // Aswan Dam: two massive concrete blocks + white spillway foam
+        for (const s of [-1, 1]) {
+          W.add(mesh(geo.box, M(0x9a9a94), s * (ROAD + 6.5), 3.4, z, 7, 6.8, 16));
+          W.add(mesh(geo.box, M(0xffffff), s * (ROAD + 2.8), 0.3, z, 1.2, 0.5, 12));
+        }
+        break;
+      case 'cablestay': { // Tahya Misr: twin pylons with fan cables to the deck
+        for (const s of [-1, 1]) {
+          W.add(mesh(geo.cyl, M(0xe8e8e4), s * (ROAD + 1.2), 8, z, 0.7, 16, 0.7));
+          for (let i = 0; i < 4; i++) {
+            const dz = -14 + i * 9; // deck anchor offset from the pylon base
+            const len = Math.hypot(14.5, dz);
+            const cable = mesh(geo.cyl, M(0xd8d8d8), s * (ROAD + 0.6), 7.5, z + dz / 2, 0.06, len, 0.06);
+            cable.rotation.x = Math.atan2(-dz, 14.5); // tilt the Y axis from deck anchor up to the pylon top
+            W.add(cable);
+          }
+        }
+        break;
+      }
+      case 'temple': // Luxor: an obelisk beside the columns
+        W.add(mesh(geo.cone, M(0xd8a86a), fx * 0.55, 5.5, z, 1.8, 11, 1.8));
+        break;
+      case 'lock': // Esna: the lock gate frame spanning the river behind the boat's path
+        W.add(mesh(geo.box, M(0x7c8474), -(ROAD + 3), 3, z, 4, 6, 1));
+        W.add(mesh(geo.box, M(0x7c8474), ROAD + 3, 3, z, 4, 6, 1));
+        break;
+      default: break;
+    }
   }
 
   _thing(t) {
@@ -383,7 +571,7 @@ class Game {
     this.run = null;
     this._clear();
     this.sound.setMode(false);
-    this._buildWorld(300);
+    this._buildWorld(300, this.levelIndex ?? 0);
     this._clearUnits();
     const ar = I.getLang() !== 'en';
     const lvs = h('div', { class: `${p}-lvs` }, th.names.map((nm, i) => {
@@ -394,12 +582,51 @@ class Game {
     }));
     const shop = h('div', { style: 'display:flex;gap:calc(var(--u)*2);width:100%' },
       this._shopBtn('bow', th.bow, BOW_COST, 3), this._shopBtn('rank', th.rank, RANK_COST, 4));
+    const albumBtn = th.id === 'squad'
+      ? h('button', { class: `${p}-btn alt`, onclick: () => { this.sound.play('tap'); this.showAlbum(); } }, '📖 ', I.t('album'))
+      : null;
     this.layer.append(h('div', { class: `${p}-dim` }, h('div', { class: `${p}-card` },
       h('div', { class: `${p}-logo` }, th.icon + ' ', th.title[ar ? 0 : 1]),
       h('div', { class: `${p}-small` }, I.t('drag')),
       h('div', { class: `${p}-pill` }, `🪙 ${I.num(this.save.coins)}`),
-      shop, lvs,
+      shop, lvs, albumBtn,
       h('button', { class: `${p}-btn dark`, onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
+    this.hintEl = h('div', { class: `${p}-hint` });
+    this.layer.append(this.hintEl);
+    this._soundPill();
+  }
+
+  /** Crew album (squad only): save-derived — a friend is earned by completing
+   * their reach. Earned cards show icon + name + fact; locked cards are
+   * silhouettes and the derivation never hands their fact to this screen. */
+  showAlbum() {
+    const p = this.p;
+    this.mode = 'album';
+    this.run = null;
+    this._clear();
+    this.sound.setMode(false);
+    this._buildWorld(300, 0);
+    this._clearUnits();
+    const en = I.getLang() === 'en';
+    const entries = crewAlbum(this.save);
+    const earned = entries.filter((e) => e.unlocked).length;
+    const card = (e) => e.unlocked
+      ? h('div', { style: 'background:rgba(255,255,255,.16);border-radius:calc(var(--u)*3);padding:calc(var(--u)*2);text-align:center' },
+        h('div', { style: 'font-size:calc(var(--u)*8)' }, e.icon),
+        h('div', { style: 'font-weight:900' }, en ? e.name.en : e.name.ar),
+        h('div', { style: 'opacity:.75;font-size:calc(var(--u)*3)' }, en ? e.name.ar : e.name.en),
+        h('div', { style: 'font-size:calc(var(--u)*3.4);line-height:1.5' }, en ? e.fact.en : e.fact.ar),
+        h('div', {}, '⭐'.repeat(this.save.stars[e.id] || 0)))
+      : h('div', { style: 'background:rgba(0,0,0,.25);border-radius:calc(var(--u)*3);padding:calc(var(--u)*2);text-align:center' },
+        h('div', { style: 'font-size:calc(var(--u)*8);filter:brightness(0);opacity:.55' }, '🦆'),
+        h('div', { style: 'font-weight:900' }, '🔒 ؟؟؟'),
+        h('div', { style: 'font-size:calc(var(--u)*3.4)' }, I.t('lockedFact')));
+    this.layer.append(h('div', { class: `${p}-dim` }, h('div', { class: `${p}-card` },
+      h('div', { class: `${p}-logo` }, '📖 ', I.t('album')),
+      h('div', { class: `${p}-small` }, I.t('albumSub')),
+      h('div', { class: `${p}-pill` }, `🛟 ${I.num(earned)}/${I.num(entries.length)}`),
+      h('div', { style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*2);width:100%' }, entries.map(card)),
+      h('button', { class: `${p}-btn dark`, onclick: () => this.showMenu() }, I.t('menu')))));
     this.hintEl = h('div', { class: `${p}-hint` });
     this.layer.append(this.hintEl);
     this._soundPill();
@@ -420,7 +647,7 @@ class Game {
     this.voice.say('count');
     this.levelIndex = i;
     this.run = new Run({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1, bow: this.save.bow, rank: this.save.rank, theme: this.th.id });
-    this._buildWorld(this.run.L);
+    this._buildWorld(this.run.L, i);
     this._clearUnits();
     this.mode = 'play';
     this.paused = false;

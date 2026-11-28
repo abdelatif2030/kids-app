@@ -93,11 +93,11 @@ export const CSS3 = `
 .sp-root .sp-logo{color:#ffd23a;-webkit-text-stroke-color:#0a5a8a;text-shadow:0 calc(var(--u)*.8) 0 #0a5a8a}
 .sp-root .sp-btn2{background:linear-gradient(180deg,#ffd84a,#f0a81a);color:#5a3a00;box-shadow:0 calc(var(--u)*.8) 0 #a86a00}
 .sp-root .sp-btn2.wood{background:linear-gradient(180deg,#5ad0e8,#1aa0c8);color:#fff;box-shadow:0 calc(var(--u)*.8) 0 #0a6a8a}
-.sp-map{position:relative;width:calc(var(--u)*64);height:calc(var(--u)*58);margin-top:calc(var(--u)*4)}
-.sp-isle{position:absolute;width:calc(var(--u)*16);height:calc(var(--u)*16);border-radius:50%;border:calc(var(--u)*.8) solid #fff;background:radial-gradient(circle at 40% 35%,#8ae86a,#3aa84a);box-shadow:0 0 0 calc(var(--u)*1.6) #f0d8a0,0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.3);font-family:inherit;font-weight:900;font-size:calc(var(--u)*5.4);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #1a6a2a;transform:translate(-50%,-50%)}
+.sp-map{position:relative;width:calc(var(--u)*92);height:calc(var(--u)*62);margin-top:calc(var(--u)*4)}
+.sp-isle{position:absolute;width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;border:calc(var(--u)*.8) solid #fff;background:radial-gradient(circle at 40% 35%,#8ae86a,#3aa84a);box-shadow:0 0 0 calc(var(--u)*1.6) #f0d8a0,0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.3);font-family:inherit;font-weight:900;font-size:calc(var(--u)*5.4);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #1a6a2a;transform:translate(-50%,-50%)}
 .sp-isle.lock{filter:grayscale(1);opacity:.6}
 .sp-isle .stars{position:absolute;bottom:calc(var(--u)*-5.4);left:50%;transform:translateX(-50%);font-size:calc(var(--u)*2.6);white-space:nowrap}
-.sp-isle small{position:absolute;top:calc(var(--u)*-5);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--u)*2.6);background:#fff;color:#0a5a8a;border-radius:999px;padding:0 calc(var(--u)*1.4);text-shadow:none}
+.sp-isle small{position:absolute;bottom:calc(var(--u)*.9);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--u)*2.3);background:rgba(255,255,255,.92);color:#0a5a8a;border-radius:999px;padding:0 calc(var(--u)*1.2);text-shadow:none;z-index:2}
 .sp-dots{position:absolute;inset:0;pointer-events:none}
 .sp-hudtop{position:absolute;top:max(calc(var(--u)*2),env(safe-area-inset-top));inset-inline:calc(var(--u)*3);display:flex;align-items:center;gap:calc(var(--u)*1.6);pointer-events:none}
 .sp-place{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:radial-gradient(circle at 40% 35%,#5ad8f0,#1a8ab8);border:calc(var(--u)*.7) solid #fff;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5);box-shadow:0 calc(var(--u)*.6) 0 #0a5a8a;flex:none}
@@ -124,4 +124,11 @@ export const CSS3 = `
 .sp-hint{position:absolute;left:50%;bottom:calc(max(calc(var(--u)*4),env(safe-area-inset-bottom)) + var(--u)*24);transform:translateX(-50%);background:rgba(255,255,255,.95);border:calc(var(--u)*.4) solid #1aa8c8;border-radius:999px;padding:calc(var(--u)*1) calc(var(--u)*3);font-weight:900;font-size:calc(var(--u)*3.4);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .3s;color:#0a3a5a}
 .sp-hint.show{opacity:1}
 .sp-count{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-weight:900;font-size:calc(var(--u)*18);color:#fff;-webkit-text-stroke:calc(var(--u)*.8) #1a8ab8;paint-order:stroke fill;pointer-events:none}
+@media (max-height:520px){.sp-map{width:calc(var(--u)*80);height:calc(var(--u)*46)}.sp-isle{width:calc(var(--u)*13);height:calc(var(--u)*13)}}
+.sp-album{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*2);width:calc(var(--u)*92);max-width:100%}
+.sp-land .sp-album{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sp-card .fact{font-size:calc(var(--u)*3);line-height:1.45;opacity:.9}
+.sp-card.lock{filter:grayscale(1);opacity:.55;background:#eef3f5}
+.sp-card.lock .ic{filter:grayscale(1)}
+.sp-card .got{font-weight:900;font-size:calc(var(--u)*3);color:#1a8a4a}
 `;

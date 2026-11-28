@@ -56,7 +56,7 @@ export function runwayShowView(g, arg) {
     },
     draw(c, dt, t) {
       const W = g.cw; const H = g.ch;
-      g.bg('runway');
+      g.bg('runway', theme.id);
       // crowd along both sides of the runway
       c.textBaseline = 'middle';
       for (const p of crowd) {

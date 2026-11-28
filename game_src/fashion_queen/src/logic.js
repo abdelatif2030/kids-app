@@ -1,6 +1,6 @@
 // Fashion Queen: pure game logic (no DOM, no canvas): save normalisation, economy, events, world objectives, daily tasks,
 // achievements, fashion score, pets, rooms. Everything here is covered by test/sim.test.js.
-import { ITEMS, SLOTS, THEMES, WORLDS, ACHIEVEMENTS, DAILY, HAIRS, PETS, ROOMS, WALLS, FLOORS, HAIR_COLORS, SKINS, PET_OUTFITS, PET_BEDS } from './data.js';
+import { ITEMS, SLOTS, THEMES, WORLDS, ACHIEVEMENTS, DAILY, HAIRS, PETS, ROOMS, WALLS, FLOORS, HAIR_COLORS, SKINS, PET_OUTFITS, PET_BEDS, PASSPORT } from './data.js';
 
 export const EVENT_KEYS = ['equip', 'buy', 'fav', 'salon', 'makeup', 'petcare', 'petunlock', 'place', 'room', 'runway', 'runwayStars', 'daily', 'achieve', 'coins'];
 export const ACCESSORY_SLOTS = ['bag', 'neck', 'ears', 'wrist', 'head', 'face'];
@@ -229,6 +229,22 @@ export function finishRunway(save, themeId, stars) {
   addEvent(save, 'runwayStars', stars);
   return r;
 }
+
+// ---- style passport (Phase 2H, save-derived: no new save field) --------------------------------------------------------
+
+/** One entry per passport stamp: got = derived from runway bests, finished worlds, or a saved/current look
+ *  wearing a piece of an Egyptian collection. Pure derivation, so old saves earn their stamps retroactively. */
+export function passportState(save) {
+  const looks = save.favs || []; // collections stamp from SAVED looks only — wearing alone is not a keepsake
+  return PASSPORT.map((e) => {
+    let got = false;
+    if (e.kind === 'theme') got = (save.runway[e.ref] || 0) >= 1;
+    else if (e.kind === 'world') { const w = WORLDS.find((q) => q.id === e.ref); got = !!w && (save.levels[e.ref] || 0) >= w.levels.length; }
+    else got = looks.some((l) => l && Object.values(l.outfit || {}).some((id) => { const it = byId.get(id); return it && it.col === e.ref; }));
+    return { ...e, got };
+  });
+}
+export const passportCount = (save) => passportState(save).filter((e) => e.got).length;
 
 // ---- worlds, daily tasks, achievements -------------------------------------------------------------------------------
 

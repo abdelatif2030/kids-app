@@ -1,6 +1,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Run, buildRoad, levelLen, normalizeSave, ROAD } from '../src/sim.js';
+import { Run, buildRoad, levelLen, normalizeSave, ROAD, THEMES, CREW_FRIENDS, crewAlbum, crewClipName, SQUAD_SCENES, ARCHER_SCENES, levelScene, currentFor } from '../src/sim.js';
+
+/** Deterministic fingerprint of a built road (kinds, traits, positions, hp,
+ * gate values, cage frees) — pins existing content byte-for-byte in effect. */
+function roadFp(level, theme) {
+  const r = buildRoad(level, 5, theme);
+  const s = r.things.map((t) => [t.kind, t.trait || '', Math.round(t.x * 100), t.z, Math.round((t.hp || 0) * 10), t.val || 0, t.free || 0].join(',')).join(';');
+  let h = 0;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h.toString(16);
+}
 
 /** A robot commander: steers to the nearest enemy/cage, prefers the better gate, otherwise stays central. */
 function robot(r) {
@@ -132,6 +142,122 @@ test('archers: targets stand still, the wind bends arrows, the grand target bloc
   rb.things = [{ id: 1, kind: 'enemy', trait: 'grand', x: 0, z: 8, hp: 9999, w: 3.2, t: 0, boss: true }];
   for (let i = 0; i < 90; i++) rb.step(1 / 30);
   assert.ok(rb.zs < 8, `blocked at ${rb.zs}`);
+});
+
+test('phase 2H freeze: the sixteen rescue reaches are byte-identical to before the album', () => {
+  const pinned = ['87494f91', '5767ce0c', '5caabbb3', '2fe68dad', 'b0b58143', '9e068dfd', 'd7ed6dac', 'b5698e2a', '7531a643', 'b27f70fa', 'f7ff244e', '2d32551a', '972305f4', '52310d72', 'c72208e4', '6c24ffe2'];
+  for (let i = 0; i < 16; i++) assert.equal(roadFp(i, 'squad'), pinned[i], `reach ${i + 1} road changed`);
+});
+
+test('crew album: 16 friends, one per reach, names and true facts in both languages', () => {
+  assert.equal(CREW_FRIENDS.length, 16);
+  CREW_FRIENDS.forEach((f, i) => {
+    assert.equal(f.id, i + 1, 'append-only ids 1..16 in order');
+    assert.ok(f.icon && f.name.ar && f.name.en, `friend ${f.id} icon + names`);
+    assert.ok(f.fact.ar.length > 10 && f.fact.en.length > 10, `friend ${f.id} fact in both languages`);
+  });
+  assert.equal(crewClipName(CREW_FRIENDS[0]), 'crew1_1');
+  assert.equal(crewClipName(CREW_FRIENDS[15]), 'crew16_1');
+});
+
+test('crew album is save-derived: locked friends return NO name, icon or fact at all', () => {
+  const fresh = crewAlbum(null);
+  assert.equal(fresh.length, 16);
+  for (const e of fresh) {
+    assert.equal(e.unlocked, false);
+    assert.deepEqual(Object.keys(e).sort(), ['id', 'unlocked'], 'a locked entry must not leak its fact');
+  }
+  const mid = crewAlbum({ unlocked: 3, stars: { 1: 2, 3: 1 } });
+  assert.deepEqual(mid.map((e) => e.unlocked), [true, false, true, false, false, false, false, false, false, false, false, false, false, false, false, false]);
+  assert.equal(mid[0].name.en, CREW_FRIENDS[0].name.en);
+  assert.equal(mid[2].fact.ar, CREW_FRIENDS[2].fact.ar);
+  const full = crewAlbum({ unlocked: 16, stars: Object.fromEntries(Array.from({ length: 16 }, (_, i) => [i + 1, 3])) });
+  assert.ok(full.every((e) => e.unlocked && e.fact && e.name && e.icon), 'a finished save opens the whole album');
+});
+
+test('old saves migrate to the album for free: no new persisted fields, stars drive everything', () => {
+  // a pre-album save exactly as the old game wrote it
+  const old = { unlocked: 9, stars: { 1: 3, 2: 2, 3: 1, 4: 3, 5: 2, 6: 1, 7: 3, 8: 2 }, coins: 120, bow: 1, rank: 2, muted: false };
+  const n = normalizeSave(old);
+  assert.deepEqual(Object.keys(n).sort(), ['bow', 'coins', 'muted', 'rank', 'stars', 'unlocked'], 'normalizeSave gains no album persistence');
+  const album = crewAlbum(old);
+  assert.equal(album.filter((e) => e.unlocked).length, 8, 'the 8 finished reaches open, the rest stay silhouettes');
+  assert.deepEqual(crewAlbum({ stars: { 1: 0 } })[0].unlocked, false, 'zero stars is not a completion');
+});
+
+test('phase 2H freeze: the eight original bridges are byte-identical to before the expansion', () => {
+  const pinned = ['4217b0bb', 'a9b414d5', '244f0ba5', 'ff33f59b', '8b05d5f0', 'd7421bf5', '7cd044a1', '19831745'];
+  for (let i = 0; i < 8; i++) assert.equal(roadFp(i, 'archers'), pinned[i], `bridge ${i + 1} road changed`);
+});
+
+test('phase 2H: three new bridges appended (Imbaba, 6th of October, Tahya Misr) on existing mechanics only', () => {
+  assert.equal(THEMES.archers.levels, 11);
+  const kinds = new Set(['gate', 'cage', 'crate', 'enemy']);
+  const traits = new Set([undefined, 'target', 'grand']);
+  for (let i = 8; i < 11; i++) {
+    const road = buildRoad(i, 5, 'archers');
+    assert.ok(road.things.some((t) => t.trait === 'grand' && t.boss), `bridge ${i + 1} ends with the grand target`);
+    assert.ok(road.things.some((t) => t.trait === 'target'), `bridge ${i + 1} has target dummies`);
+    assert.ok(road.things.some((t) => t.kind === 'gate') && road.things.some((t) => t.kind === 'cage'), `bridge ${i + 1} gates + cages`);
+    for (const t of road.things) { assert.ok(kinds.has(t.kind), `bridge ${i + 1} kind ${t.kind}`); assert.ok(traits.has(t.trait), `bridge ${i + 1} trait ${t.trait}`); }
+    const wind = new Run({ level: i, seed: 1, theme: 'archers' }).wind;
+    assert.ok(Math.abs(wind) <= 1.4, `bridge ${i + 1} wind ${wind} stays in the gentle existing band`);
+  }
+  for (let i = 1; i < 11; i++) assert.ok(levelLen(i) > levelLen(i - 1), 'bridges keep growing gently');
+});
+
+test('phase 2H: old archer saves migrate — a finished 8-bridge save keeps everything, new bridges unlock next', () => {
+  const old = { unlocked: 8, stars: { 1: 3, 2: 3, 3: 2, 4: 3, 5: 2, 6: 3, 7: 2, 8: 3 }, coins: 90, bow: 2, rank: 3, muted: false };
+  const n = normalizeSave(old);
+  assert.equal(n.unlocked, 8);
+  assert.deepEqual(n.stars, old.stars);
+  assert.equal(new Run({ level: 10, seed: 1, theme: 'archers' }).level, 10, 'bridge 11 is playable, not clamped to the old 8');
+  assert.equal(new Run({ level: 99, seed: 1, theme: 'archers' }).level, 10, 'clamp follows the new count');
+});
+
+test('phase 2H: scripted campaign — the robot archer crosses all eleven bridges in order', () => {
+  function playT(level, opts = {}) {
+    const r = new Run({ level, seed: 5, theme: 'archers', bow: opts.bow, rank: opts.rank });
+    let t = 0;
+    while (r.state === 'run' && t < 400) { robot(r); r.step(1 / 30); t += 1 / 30; }
+    return r;
+  }
+  let wins = 0;
+  for (let i = 0; i < 11; i++) { const r = playT(i, { bow: Math.min(3, i >> 1), rank: Math.min(4, i >> 1) }); if (r.state === 'done') wins += 1; }
+  assert.ok(wins >= 10, `campaign ${wins}/11 crossed`);
+  for (let i = 8; i < 11; i++) assert.equal(playT(i, { bow: 3, rank: 4 }).state, 'done', `new bridge ${i + 1} is crossable with full shop upgrades`);
+});
+
+test('director protocol: every level has a DIFFERENT scene — dressing and palette unique per level', () => {
+  assert.equal(SQUAD_SCENES.length, THEMES.squad.levels);
+  assert.equal(ARCHER_SCENES.length, THEMES.archers.levels);
+  for (const [theme, table] of [['squad', SQUAD_SCENES], ['archers', ARCHER_SCENES]]) {
+    const dresses = new Set(); const sigs = new Set();
+    for (let i = 0; i < table.length; i++) {
+      const sc = levelScene(theme, i);
+      assert.equal(sc, table[i]);
+      dresses.add(sc.dress);
+      sigs.add([sc.sky, sc.fog, sc.water, sc.ground, sc.bank].join('|'));
+      for (const k of ['sky', 'fog', 'water', 'ground', 'bank']) assert.ok(Number.isInteger(sc[k]), `${theme} L${i + 1} palette ${k}`);
+    }
+    assert.equal(dresses.size, table.length, `${theme}: every level its own dressing set (${[...dresses].join(',')})`);
+    assert.equal(sigs.size, table.length, `${theme}: every level its own palette`);
+  }
+  assert.equal(levelScene('squad', 99), SQUAD_SCENES[15], 'scene lookup clamps');
+  assert.equal(levelScene('archers', -3), ARCHER_SCENES[0], 'scene lookup clamps low');
+});
+
+test('director protocol: the Nile current differs per reach and stays gentle; archers have none', () => {
+  const seen = new Set();
+  for (let i = 0; i < 16; i++) {
+    const c = currentFor(i);
+    seen.add(`${c.amp}|${c.freq}`);
+    assert.ok(c.amp >= 0.4 && c.amp <= 1.2, `reach ${i + 1} current amp ${c.amp} gentle`);
+    const r = new Run({ level: i, seed: 3, theme: 'squad' });
+    assert.deepEqual(r.current, c, `reach ${i + 1} run carries its own current`);
+  }
+  assert.ok(seen.size >= 12, `currents genuinely vary (${seen.size} distinct of 16)`);
+  assert.equal(new Run({ level: 0, seed: 3, theme: 'archers' }).current.amp, 0);
 });
 
 test('rescue has sixteen Nile reaches; a robot rescuer and a robot archer both finish their games', () => {

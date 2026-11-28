@@ -2,7 +2,7 @@
 import { h } from '../../cozy_kit/ui.js';
 import * as L from './logic.js';
 import { ROOMS, WALLS, FLOORS } from './data.js';
-import { drawFurn } from './art.js';
+import { drawFurn, ROOM_ART } from './art.js';
 
 export function houseView(g) {
   const sv = g.save;
@@ -68,6 +68,8 @@ export function houseView(g) {
       const G = geo(); const r = room(); const W = G.cell * L.GRID.cols; const H = G.cell * L.GRID.rows; const fl = G.oy + G.cell * 2.4;
       c.fillStyle = WALLS[r.wall]; c.fillRect(G.ox, G.oy, W, fl - G.oy);
       c.fillStyle = FLOORS[r.floor]; c.fillRect(G.ox, fl, W, G.oy + H - fl);
+      const ra = ROOM_ART[sv.room]; // each room has its own wash + motif row on the wall, so no two rooms look alike
+      if (ra) { c.fillStyle = ra.wash; c.fillRect(G.ox, G.oy, W, fl - G.oy); c.font = `${Math.round(G.cell * 0.42)}px system-ui`; c.textAlign = 'center'; c.globalAlpha = 0.8; ra.motif.forEach((e, i) => c.fillText(e, G.ox + W * (0.18 + i * 0.32), G.oy + G.cell * 0.55)); c.globalAlpha = 1; }
       c.strokeStyle = 'rgba(0,0,0,.08)'; c.lineWidth = 2; for (let i = 1; i < 10; i++) { c.beginPath(); c.moveTo(G.ox, fl + ((G.oy + H - fl) * i) / 10); c.lineTo(G.ox + W, fl + ((G.oy + H - fl) * i) / 10); c.stroke(); }
       c.fillStyle = 'rgba(255,255,255,.7)'; c.fillRect(G.ox, fl - G.cell * 0.12, W, G.cell * 0.14);
       c.strokeStyle = '#fff'; c.lineWidth = 6; c.strokeRect(G.ox, G.oy, W, H);

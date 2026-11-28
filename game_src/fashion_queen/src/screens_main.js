@@ -1,7 +1,7 @@
 // Main menu, world map, missions (daily tasks and achievements), shop and settings.
 import { h } from '../../cozy_kit/ui.js';
 import * as L from './logic.js';
-import { WORLDS, ACHIEVEMENTS, DAILY, HAIRS, PETS, ROOMS, WALLS, FLOORS, SLOTS, CAT_ICON, CAT_NAME, ITEMS } from './data.js';
+import { WORLDS, ACHIEVEMENTS, DAILY, HAIRS, PETS, ROOMS, WALLS, FLOORS, SLOTS, CAT_ICON, CAT_NAME, ITEMS, PASSPORT } from './data.js';
 import { itemGrid } from './closet.js';
 
 const GOTO = { equip: 'studio', fav: 'studio', buy: 'shop', salon: 'salon', makeup: 'salon', petcare: 'pets', petunlock: 'pets', place: 'house', room: 'house', runway: 'runway', runwayStars: 'runway', daily: 'missions', achieve: 'missions', coins: 'runway' };
@@ -14,7 +14,8 @@ export function menuView(g) {
   const play = h('button', { class: 'fq-btn gold big', style: 'position:relative', onclick: () => { g.sound.play('ok'); g.voice.say('go'); g.go('map'); } }, '▶ ', g.t('play'), badge(L.levelsReady(g.save)));
   const grid = h('div', { class: 'fq-menu' },
     mb('', '👗', g.t('m_studio'), () => g.go('studio')), mb('p2', '💄', g.t('m_salon'), () => g.go('salon')), mb('p4', '🐶', g.t('m_pets'), () => g.go('pets')),
-    mb('p3', '🏠', g.t('m_house'), () => g.go('house')), mb('', '🌟', g.t('m_runway'), () => g.go('runway')), mb('p4', '🎯', g.t('m_missions'), () => g.go('missions'), L.claimableCount(g.save)));
+    mb('p3', '🏠', g.t('m_house'), () => g.go('house')), mb('', '🌟', g.t('m_runway'), () => g.go('runway')), mb('p4', '🎯', g.t('m_missions'), () => g.go('missions'), L.claimableCount(g.save)),
+    mb('p2', '🛂', g.t('m_passport'), () => g.go('passport'), L.passportCount(g.save)));
   const panel = h('div', { class: 'fq-wrap', style: 'justify-content:center' }, play, grid);
   const overlay = h('div', { class: 'fq-title-big', style: 'top:calc(var(--u)*13.5)' }, h('div', { class: 'a' }, '👑 ', g.t('title')), h('div', { class: 'b' }, g.t('subtitle')));
   return {
@@ -92,7 +93,23 @@ export function missionsView(g) {
   };
   for (const [k, ic] of [['daily', '📅'], ['ach', '🏅']]) tabs.append(h('button', { class: 'fq-tab sm', 'data-t': k, onclick: () => { tab = k; g.sound.play('tap'); render(); } }, ic, ' ', g.t(`tab_${k}`)));
   render();
-  return { layout: 'full', music: 'menu', panel, draw() { g.bg('shop'); } };
+  return { layout: 'full', music: 'menu', panel, draw() { g.bg('missions'); } };
+}
+
+/** Style passport (Phase 2H): stamps derived from the save — shows done, worlds finished, Egyptian looks saved.
+ *  Locked stamps are silhouettes with a hint only; nothing is ever lost and there is nothing to claim or fail. */
+export function passportView(g) {
+  const list = h('div', { class: 'fq-list' });
+  const st = L.passportState(g.save);
+  list.append(h('div', { class: 'fq-note' }, `${g.t('passportHint')} · ${g.num(L.passportCount(g.save))}/${g.num(PASSPORT.length)}`));
+  for (const e of st) {
+    list.append(h('div', { class: `fq-item${e.got ? ' done' : ' lock'}` },
+      h('div', { class: 'ic' }, e.got ? e.icon : '❔'),
+      h('div', { class: 'tx' }, h('div', { class: 'tt' }, e.got ? g.nameOf([e.ar, e.en]) : '؟؟؟'),
+        h('div', { class: 'ss' }, e.got ? `🛂 ${g.t('stampGot')}` : g.nameOf([e.hintAr, e.hintEn])))));
+  }
+  const panel = h('div', { class: 'fq-wrap' }, h('div', { class: 'fq-h2' }, '🛂 ', g.t('m_passport')), h('div', { class: 'fq-scroll' }, list));
+  return { layout: 'full', music: 'menu', panel, draw() { g.bg('passport'); } };
 }
 
 export function shopView(g) {

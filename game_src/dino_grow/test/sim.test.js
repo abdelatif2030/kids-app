@@ -111,7 +111,7 @@ test('stars', () => {
 test('deterministic and save normalisation', () => {
   const a = play(0, 7).g; const b = play(0, 7).g; assert.equal(a.time, b.time); assert.equal(a.player.P, b.player.P);
   const s = normalizeSave({ unlocked: 99, stars: [5, -1, 'x'], best: [10.4, null], muted: 1 });
-  assert.deepEqual(s.stars, [3, 0, 0, 0, 0, 0]); assert.equal(s.unlocked, 6); assert.equal(s.best[0], 10); assert.equal(normalizeSave(null).unlocked, 1);
+  assert.deepEqual(s.stars, [3, 0, 0, 0, 0, 0, 0, 0, 0]); assert.equal(s.unlocked, 9); assert.equal(s.best[0], 10); assert.equal(normalizeSave(null).unlocked, 1);
 });
 
 test('levels 1 and 2 end only when you eat the alpha (BEAT THE ALPHA 36), not by reaching a power', () => {
@@ -136,6 +136,83 @@ test('Egypt identity: levels are the real fossil places, stages are Spinosaurus 
   assert.equal(SPECIES.alphaRaptor.power, 36); assert.equal(SPECIES.alphaRaptor.en, 'Bahariya Fang');
   assert.equal(SPECIES.alphaGator.power, 80); assert.equal(SPECIES.alphaGator.en, 'Whale Valley Fang');
   assert.equal(LEVELS[2].boss.power, 100); // the Black Desert boss is untouched
+});
+
+test('Phase 2H freeze: the original six levels are byte-identical in structure', () => {
+  const frozen = [
+    { id: 'jungle', start: 3, goal: 37, par: 100, half: 28, alpha: ['alphaRaptor', 20], boss: null, species: [['beetle', 10], ['egg', 6], ['compy', 6], ['dodo', 5], ['stegoBaby', 4], ['trike', 3], ['raptorRed', 3], ['rexJr', 2]] },
+    { id: 'swamp', start: 40, goal: 81, par: 140, half: 32, alpha: ['alphaGator', 55], boss: null, species: [['mudbug', 10], ['frog', 8], ['swampEgg', 6], ['gator', 4], ['ankylo', 4], ['calf', 3], ['swampRex', 2]] },
+    { id: 'volcano', start: 56, goal: 100, par: 220, half: 36, alpha: null, boss: [100, 3, 4], species: [['emberbug', 8], ['lavaEgg', 6], ['lizard', 6], ['ankyloRed', 3], ['trikeRed', 4], ['spino', 3], ['rex', 2]] },
+    { id: 'jungle2', start: 6, goal: 55, par: 130, half: 32, alpha: ['alphaRaptor', 30], boss: null, species: [['beetle', 8], ['egg', 6], ['compy', 6], ['dodo', 5], ['stegoBaby', 5], ['trike', 4], ['raptorRed', 4], ['rexJr', 3]] },
+    { id: 'swamp2', start: 50, goal: 105, par: 170, half: 36, alpha: ['alphaGator', 70], boss: null, species: [['mudbug', 9], ['frog', 8], ['swampEgg', 6], ['gator', 5], ['ankylo', 5], ['calf', 4], ['swampRex', 3]] },
+    { id: 'volcano2', start: 70, goal: 130, par: 260, half: 40, alpha: null, boss: [140, 4, 4.4], species: [['emberbug', 8], ['lavaEgg', 6], ['lizard', 6], ['ankyloRed', 4], ['trikeRed', 5], ['spino', 4], ['rex', 3]] },
+  ];
+  assert.equal(LEVELS.length, 9);
+  frozen.forEach((f, i) => {
+    const l = LEVELS[i];
+    assert.equal(l.id, f.id); assert.equal(l.start, f.start); assert.equal(l.goal, f.goal); assert.equal(l.par, f.par); assert.equal(l.half, f.half);
+    assert.deepEqual(l.alpha ? [l.alpha.kind, l.alpha.summon] : null, f.alpha);
+    assert.deepEqual(l.boss ? [l.boss.power, l.boss.hp, l.boss.r] : null, f.boss);
+    assert.deepEqual(l.species, f.species);
+  });
+  // original alphas and bosses untouched
+  assert.equal(SPECIES.alphaRaptor.power, 36); assert.equal(SPECIES.alphaGator.power, 80);
+});
+
+test('Phase 2H: three new fossil sites appended — Siwa, Dakhla, Red Sea Hills (six distinct places)', () => {
+  const news = LEVELS.slice(6);
+  assert.deepEqual(news.map((l) => l.id), ['siwa', 'dakhla', 'redsea']);
+  assert.deepEqual(news.map((l) => l.en), ['Siwa Oasis', 'Dakhla Oasis', 'Red Sea Hills']);
+  assert.deepEqual(news.map((l) => l.ar), ['واحة سيوة', 'واحة الداخلة', 'تلال البحر الأحمر']);
+  for (const l of news) assert.ok(l.sub[0].length > 0 && l.sub[1].length > 0, 'each new site teaches one kid line');
+  const allNames = LEVELS.map((l) => l.en);
+  for (const place of ['Bahariya Oasis', 'Wadi El Hitan', 'Black Desert', 'Siwa Oasis', 'Dakhla Oasis', 'Red Sea Hills'])
+    assert.ok(allNames.some((n) => n.includes(place)), `fossil place present: ${place}`);
+  // gentle difficulty continuation from Black Desert Peak: starts, goals, pars and world size keep rising, never jump backwards
+  const prev = LEVELS[5];
+  for (const l of news) { assert.ok(l.start >= prev.start && l.goal > prev.goal && l.par > prev.par && l.half >= prev.half, `${l.id} continues gently`); }
+  assert.ok(news[0].start > prev.start && news[1].start > news[0].start && news[2].start > news[1].start, 'starts rise site by site');
+  // existing mechanics only: alpha kinds resolve in SPECIES, bosses use the existing boss shape, prey are existing species
+  assert.equal(news[0].alpha.kind, 'alphaSpino'); assert.equal(SPECIES.alphaSpino.power, 145); assert.equal(SPECIES.alphaSpino.en, 'Siwa Fang');
+  assert.equal(news[0].goal, SPECIES.alphaSpino.power + 1);
+  assert.deepEqual([news[1].boss.power, news[1].boss.hp], [175, 4]); assert.deepEqual([news[2].boss.power, news[2].boss.hp], [200, 5]);
+  for (const l of news) for (const [k] of l.species) assert.ok(SPECIES[k], `${l.id} uses existing species ${k}`);
+  // every new site is winnable in principle: edible prey gains can carry the player past its alpha/boss power
+  for (const l of news) {
+    const target = l.alpha ? SPECIES[l.alpha.kind].power : l.boss.power;
+    const bestGain = Math.max(...l.species.filter(([k]) => SPECIES[k].power < target).map(([k]) => SPECIES[k].gain));
+    assert.ok(bestGain >= 20, `${l.id} has strong respawning prey (best gain ${bestGain})`);
+  }
+});
+
+test('Phase 2H: scripted campaign walks the unlock chain from the first site to the last', () => {
+  let save = normalizeSave(null);
+  for (let lv = 0; lv < LEVELS.length; lv++) {
+    assert.equal(save.unlocked, lv + 1, `level ${lv} is the frontier before playing it`);
+    const { g } = play(lv, 11);
+    assert.ok(g.won, `campaign level ${lv} (${LEVELS[lv].id}) completed by the robot`);
+    save.stars[lv] = Math.max(save.stars[lv], g.result.stars);
+    save = normalizeSave(save);
+    assert.equal(save.unlocked, Math.min(LEVELS.length, lv + 2), `finishing level ${lv} opens the next`);
+  }
+  assert.equal(save.unlocked, 9); assert.ok(save.stars.every((s) => s > 0), 'all nine sites finished');
+});
+
+test('Phase 2H: an old six-level save migrates — stars intact, Siwa opens, new sites locked', () => {
+  const old = normalizeSave({ unlocked: 6, stars: [3, 2, 3, 1, 2, 3], best: [90, 120, 200, 110, 150, 240], eaten: 321, muted: true });
+  assert.equal(old.stars.length, 9); assert.deepEqual(old.stars.slice(0, 6), [3, 2, 3, 1, 2, 3]); assert.deepEqual(old.stars.slice(6), [0, 0, 0]);
+  assert.deepEqual(old.best.slice(0, 6), [90, 120, 200, 110, 150, 240]);
+  assert.equal(old.unlocked, 7, 'a finished Black Desert Peak opens Siwa');
+  assert.equal(old.eaten, 321); assert.equal(old.muted, true);
+  const fresh = normalizeSave(null); assert.equal(fresh.unlocked, 1); assert.deepEqual(fresh.stars, Array(9).fill(0));
+});
+
+test('Director Protocol: every level has a distinct presentation look — return visits never reuse the first visit look', () => {
+  const looks = LEVELS.map((l) => l.look || l.id);
+  assert.equal(new Set(looks).size, LEVELS.length, `each level needs its own look/background, got: ${looks.join(',')}`);
+  assert.notEqual(looks[3], looks[0], 'Deep Bahariya must not reuse the Bahariya look');
+  assert.notEqual(looks[4], looks[1], 'Deep Wadi El Hitan must not reuse the Wadi look');
+  assert.notEqual(looks[5], looks[2], 'Black Desert Peak must not reuse the Black Desert look');
 });
 
 test('a weaker player cannot eat the alpha: it only bumps', () => {

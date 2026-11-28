@@ -15,7 +15,10 @@ const SLASH_CD = 0.3;
 const COMBO_TIME = 2.6;
 const GATES = [[0, -ARENA], [ARENA, 0], [0, ARENA], [-ARENA, 0], [-7.4, -7.4], [7.4, -7.4]];
 
-/** Three stages: day, sunset, lantern night. Each wave is a list of [kind, count]. */
+/** Nine stages across three temples (Phase 2H): stages 1–6 are the original temple at six times of day
+ *  (frozen — pinned by a fingerprint test); stages 7–9 are appended only: Philae in the morning, Edfu at
+ *  sunset and the Abu Simbel sunrise finale, on the same wave/boss mechanics with the same gentle +12
+ *  boss curve. Each wave is a list of [kind, count]. */
 export const STAGES = [
   { id: 1, waves: [[['ninja', 3]], [['ninja', 5]], [['ninja', 4], ['thrower', 1]], [['ninja', 5], ['big', 1]]], boss: 40 },
   { id: 2, waves: [[['ninja', 5]], [['ninja', 4], ['thrower', 2]], [['ninja', 5], ['big', 2]], [['ninja', 6], ['big', 1], ['thrower', 2]]], boss: 52 },
@@ -23,7 +26,30 @@ export const STAGES = [
   { id: 4, waves: [[['ninja', 7], ['thrower', 2]], [['ninja', 6], ['big', 3]], [['ninja', 8], ['thrower', 3]], [['ninja', 7], ['big', 3], ['thrower', 3]]], boss: 76 },
   { id: 5, waves: [[['ninja', 8], ['thrower', 3]], [['ninja', 7], ['big', 3], ['thrower', 2]], [['ninja', 9], ['thrower', 4]], [['ninja', 8], ['big', 4], ['thrower', 3]]], boss: 88 },
   { id: 6, waves: [[['ninja', 9], ['thrower', 3]], [['ninja', 8], ['big', 4], ['thrower', 3]], [['ninja', 10], ['thrower', 4]], [['ninja', 9], ['big', 5], ['thrower', 4]]], boss: 100 },
+  { id: 7, waves: [[['ninja', 10], ['thrower', 3]], [['ninja', 9], ['big', 4], ['thrower', 3]], [['ninja', 11], ['thrower', 4]], [['ninja', 10], ['big', 5], ['thrower', 4]]], boss: 112 },
+  { id: 8, waves: [[['ninja', 11], ['thrower', 4]], [['ninja', 10], ['big', 5], ['thrower', 3]], [['ninja', 12], ['thrower', 5]], [['ninja', 11], ['big', 5], ['thrower', 5]]], boss: 124 },
+  { id: 9, waves: [[['ninja', 12], ['thrower', 4]], [['ninja', 11], ['big', 5], ['thrower', 4]], [['ninja', 13], ['thrower', 5]], [['ninja', 12], ['big', 6], ['thrower', 5]]], boss: 136 },
 ];
+
+/** Director Protocol (2026-11-27): per-stage traits so stages differ in MECHANIC, not just numbers.
+ *  Kept OUTSIDE STAGES so the frozen fingerprint of stages 1–6 is untouched. gates = indices into
+ *  GATES the raiders may use; spawn = seconds between raiders; foe/star/boss = gentle speed factors. */
+export const STAGE_TRAITS = [
+  { gates: [0, 1, 2, 3, 4, 5], spawn: 0.55, foe: 1.0, star: 1.0, boss: 1.0 }, // 1 courtyard morning: open, every gate
+  { gates: [1, 3, 4, 5], spawn: 0.5, foe: 1.0, star: 1.0, boss: 1.0 }, // 2 hypostyle sunset: side doors only
+  { gates: [0, 1, 2, 3, 4, 5], spawn: 0.45, foe: 1.06, star: 1.0, boss: 1.05 }, // 3 roof dawn: a brisker rush
+  { gates: [0, 1, 2, 3], spawn: 0.5, foe: 0.94, star: 1.0, boss: 0.95 }, // 4 courtyard night: cardinal gates, slower shadows
+  { gates: [0, 1, 2, 3, 4, 5], spawn: 0.5, foe: 1.0, star: 1.2, boss: 1.0 }, // 5 hypostyle torchlight: scarabs fly faster
+  { gates: [0, 1, 2, 3, 4, 5], spawn: 0.48, foe: 1.03, star: 1.05, boss: 1.12 }, // 6 roof sunrise: a quicker golem
+  { gates: [0, 1, 3], spawn: 0.65, foe: 0.9, star: 1.0, boss: 0.95 }, // 7 Philae: island gates only, raiders wade in slowly
+  { gates: [0, 4, 5], spawn: 0.38, foe: 1.0, star: 1.0, boss: 1.05 }, // 8 Edfu: twin-pylon stream — few gates, steady flow
+  { gates: [0, 1, 2, 3, 4, 5], spawn: 0.45, foe: 1.05, star: 1.1, boss: 1.15 }, // 9 Abu Simbel finale: everything, fastest golem
+];
+
+/** The sun-disc shield (master plan: unlocked mid-campaign): winning stage 5 earns it for every later
+ *  fight. While ready it gently blocks one hit — no heart lost, no combo reset — then recharges. */
+export const SHIELD_STAGE = 5;
+export const SHIELD_RECHARGE = 12;
 
 const KIND = {
   ninja: { hp: 1, speed: 2.7, reach: 1.45, wind: 0.75, r: 0.45 },
@@ -43,10 +69,13 @@ function rng(seed) {
 const ang = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
 
 export class Fight {
-  /** opts: { stage (0..2), easy (younger children: slower raiders, more hearts), seed } */
+  /** opts: { stage (0..8), easy (younger children: slower raiders, more hearts), seed, shield (sun-disc shield earned) } */
   constructor(opts = {}) {
     this.stage = STAGES[opts.stage ?? 0];
+    this.trait = STAGE_TRAITS[opts.stage ?? 0] ?? STAGE_TRAITS[0];
     this.easy = !!opts.easy;
+    this.shieldMax = opts.shield ? SHIELD_RECHARGE : 0;
+    this.shieldT = 0; // seconds until the shield is ready again (0 = ready)
     this.rand = rng(opts.seed ?? 5);
     this.maxHp = this.easy ? 8 : 5;
     this.p = { x: 0, z: 2, face: Math.PI, hp: this.maxHp, inv: 0, dash: 0, dx: 0, dz: 0, dashCd: 0, slashCd: 0, slash: 0, moving: 0, hitIds: new Set() };
@@ -69,10 +98,14 @@ export class Fight {
 
   get speedMul() { return this.easy ? 0.7 : 1; }
 
+  /** The sun-disc shield is up and ready to block one hit. */
+  get shieldReady() { return this.shieldMax > 0 && this.shieldT <= 0; }
+
   step(dt, input = { x: 0, z: 0 }) {
     this.events = [];
     if (this.state === 'won' || this.state === 'down') return this.events;
     this.time += dt;
+    if (this.shieldT > 0) this.shieldT -= dt;
     this._player(dt, input);
     this._spawn(dt);
     this._enemies(dt);
@@ -175,6 +208,13 @@ export class Fight {
   _hurtPlayer(fromX, fromZ) {
     const p = this.p;
     if (p.inv > 0 || p.dash > 0) return false;
+    if (this.shieldReady) {
+      // the sun-disc shield flashes and takes the hit instead: no heart lost, combo kept
+      this.shieldT = this.shieldMax;
+      p.inv = Math.max(p.inv, 0.6);
+      this.events.push({ type: 'shieldBlock', x: p.x, z: p.z });
+      return true;
+    }
     p.hp--;
     this.hurts++;
     p.inv = 1.3;
@@ -196,9 +236,10 @@ export class Fight {
       this.spawnT -= dt;
       if (this.spawnT <= 0 && this.enemies.length < 7) {
         const kind = this.queue.shift();
-        const [gx, gz] = GATES[Math.floor(this.rand() * GATES.length)];
+        const gi = this.trait.gates[Math.floor(this.rand() * this.trait.gates.length)];
+        const [gx, gz] = GATES[gi];
         this.enemies.push({ id: this.nextId++, kind, x: gx, z: gz, hp: KIND[kind].hp, state: 'run', t: 0, face: 0, wx: 0, wz: 0, flash: 0, side: this.rand() < 0.5 ? -1 : 1 });
-        this.spawnT = 0.55;
+        this.spawnT = this.trait.spawn;
       }
       return;
     }
@@ -221,7 +262,7 @@ export class Fight {
 
   _enemies(dt) {
     const p = this.p;
-    const m = this.speedMul;
+    const m = this.speedMul * this.trait.foe;
     for (const e of this.enemies) {
       const k = KIND[e.kind];
       e.flash = Math.max(0, e.flash - dt);
@@ -247,7 +288,7 @@ export class Fight {
         }
       } else if (e.state === 'wind' && e.t <= 0) {
         if (e.kind === 'thrower') {
-          this.stars.push({ x: e.x, z: e.z, vx: e.wx * 7 * m, vz: e.wz * 7 * m, life: 2.2 });
+          this.stars.push({ x: e.x, z: e.z, vx: e.wx * 7 * this.speedMul * this.trait.star, vz: e.wz * 7 * this.speedMul * this.trait.star, life: 2.2 });
           this.events.push({ type: 'throw', x: e.x, z: e.z });
         } else {
           this.events.push({ type: 'strike', id: e.id, x: e.x, z: e.z });
@@ -322,7 +363,7 @@ export class Fight {
     const b = this.boss;
     const p = this.p;
     if (b.hp <= 0) return;
-    const m = this.speedMul;
+    const m = this.speedMul * this.trait.boss;
     b.flash = Math.max(0, b.flash - dt);
     b.t -= dt;
     const dx = p.x - b.x;
@@ -407,7 +448,19 @@ function segDist(ax, az, bx, bz, px, pz) {
   return Math.hypot(ax + vx * t - px, az + vz * t - pz);
 }
 
-/** Save: { unlocked (1..3), stars: {stageId: n}, best: kills, muted, hero } made safe. */
+/** Save-derived campaign state (no new persistence): the shield is earned by winning stage
+ *  SHIELD_STAGE, and the campaign is complete when every stage carries at least one star. Both read
+ *  any raw save through normalizeSave, so old six-stage saves migrate on their own — a finished old
+ *  campaign (stars 1–6) already holds the shield and unlocks stage 7. */
+export function hasShield(raw) {
+  return (normalizeSave(raw).stars[SHIELD_STAGE] ?? 0) >= 1;
+}
+export function campaignComplete(raw) {
+  const s = normalizeSave(raw);
+  return STAGES.every((st) => (s.stars[st.id] ?? 0) >= 1);
+}
+
+/** Save: { unlocked (1..9), stars: {stageId: n}, best: kills, muted, hero } made safe. */
 export function normalizeSave(raw) {
   const s = raw && typeof raw === 'object' ? raw : {};
   const stars = {};

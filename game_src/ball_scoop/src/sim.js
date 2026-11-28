@@ -257,6 +257,108 @@ export function goalFor(level) {
 
 export const upgradeCost = (id, lv) => { const u = UPG.find((x) => x.id === id); return lv >= u.max ? null : Math.round(u.base * u.grow ** lv); };
 
+/** The 30 tour stops — one per level, six per theme leg, west→east / south→north through real
+    Egyptian places that match what each leg actually shows (Phase 2B pano truth). Display data
+    only: names + one TRUE one-line fact each (ar+en). Append-only: stop n is level n-1 forever. */
+export const STOPS = [
+  // Leg 1 — Qaitbey Coast: the Alexandria Corniche, west → east
+  { ar: 'قلعة قايتباي', en: 'Qaitbey Citadel', factAr: 'القلعة واقفة مكان فنار إسكندرية المشهور اللي كان بيهدي السفن', factEn: 'The citadel stands where the famous Pharos lighthouse once guided ships' },
+  { ar: 'الأنفوشي', en: 'El Anfoushi', factAr: 'الأنفوشي حي الصيادين، مشهور بمراكب الصيد وسوق السمك الطازة', factEn: 'El Anfoushi is the fishermen’s quarter, famous for its boats and fresh fish market' },
+  { ar: 'مكتبة إسكندرية', en: 'Bibliotheca Alexandrina', factAr: 'حيطة المكتبة الجرانيت منحوت عليها حروف من أبجديات العالم كله', factEn: 'The library’s granite wall is carved with letters from alphabets of the whole world' },
+  { ar: 'كوبري ستانلي', en: 'Stanley Bridge', factAr: 'كوبري ستانلي أول كوبري اتبنى فوق البحر في إسكندرية', factEn: 'Stanley Bridge was the first bridge built over the sea in Alexandria' },
+  { ar: 'سان ستيفانو', en: 'San Stefano', factAr: 'سان ستيفانو من أقدم وأشهر أحياء الكورنيش في إسكندرية', factEn: 'San Stefano is one of the oldest and most famous neighbourhoods on the Corniche' },
+  { ar: 'قصر المنتزه', en: 'Montazah Palace', factAr: 'حدايق المنتزه مليانة نخيل وورد وبتطل على البحر', factEn: 'Montazah’s gardens are full of palm trees and flowers overlooking the sea' },
+  // Leg 2 — Khan el-Khalili: Old Cairo
+  { ar: 'خان الخليلي', en: 'Khan el-Khalili', factAr: 'سوق خان الخليلي عمره أكتر من ٦٠٠ سنة', factEn: 'The Khan el-Khalili bazaar is more than 600 years old' },
+  { ar: 'الجامع الأزهر', en: 'Al-Azhar Mosque', factAr: 'الأزهر اتأسس من أكتر من ألف سنة ولسه منارة للعلم', factEn: 'Al-Azhar was founded over a thousand years ago and is still a beacon of learning' },
+  { ar: 'شارع المعز', en: 'Al-Muizz Street', factAr: 'شارع المعز بيتسمى أكبر متحف مفتوح للآثار الإسلامية في العالم', factEn: 'Al-Muizz Street is called the largest open-air museum of Islamic monuments in the world' },
+  { ar: 'باب زويلة', en: 'Bab Zuweila', factAr: 'باب زويلة هو الباب الجنوبي الباقي من أسوار القاهرة القديمة', factEn: 'Bab Zuweila is the southern gate still standing from old Cairo’s walls' },
+  { ar: 'جامع ابن طولون', en: 'Ibn Tulun Mosque', factAr: 'مئذنة ابن طولون سلمها الحلزوني من برّه، ومن أقدم جوامع القاهرة', factEn: 'Ibn Tulun is one of Cairo’s oldest mosques, and its minaret’s spiral staircase is on the outside' },
+  { ar: 'قلعة صلاح الدين', en: 'Citadel of Saladin', factAr: 'صلاح الدين بنى القلعة فوق هضبة المقطم عشان يحمي القاهرة', factEn: 'Saladin built the Citadel on the Mokattam hills to protect Cairo' },
+  // Leg 3 — Catherine Snow: Sinai
+  { ar: 'دير سانت كاترين', en: "Saint Catherine's Monastery", factAr: 'دير سانت كاترين من أقدم الأديرة العاملة في العالم', factEn: "Saint Catherine's Monastery is one of the oldest working monasteries in the world" },
+  { ar: 'جبل موسى', en: 'Mount Moses', factAr: 'الناس بتطلع جبل موسى بالليل عشان تشوف الشروق من فوق', factEn: 'Pilgrims climb Mount Moses at night to watch the sunrise from the top' },
+  { ar: 'جبل كاترين', en: 'Mount Catherine', factAr: 'جبل كاترين هو أعلى جبل في مصر كلها', factEn: 'Mount Catherine is the highest mountain in all of Egypt' },
+  { ar: 'الوادي الملون', en: 'The Coloured Canyon', factAr: 'صخور الوادي الملون بتلف بألوان أحمر وأصفر وبنفسجي', factEn: 'The Coloured Canyon’s rocks swirl in red, yellow and purple layers' },
+  { ar: 'البلو هول — دهب', en: 'Dahab Blue Hole', factAr: 'البلو هول في دهب حفرة زرقا عميقة في البحر الأحمر', factEn: 'Dahab’s Blue Hole is a deep blue sinkhole in the Red Sea' },
+  { ar: 'محمية رأس محمد', en: 'Ras Mohammed', factAr: 'رأس محمد أول محمية طبيعية في مصر ومليانة شعب مرجانية', factEn: 'Ras Mohammed is Egypt’s first national park, full of coral reefs' },
+  // Leg 4 — Moulid Funfair: Egypt's moulid celebrations
+  { ar: 'مولد طنطا', en: 'Tanta Moulid', factAr: 'مولد سيدي أحمد البدوي في طنطا من أكبر موالد مصر', factEn: 'Tanta’s moulid for Sayyid Ahmad al-Badawi is one of the biggest in Egypt' },
+  { ar: 'مولد السيدة زينب', en: 'Sayyida Zaynab Moulid', factAr: 'آلاف الناس بيزوروا مولد السيدة زينب في القاهرة كل سنة', factEn: 'Thousands of people visit Sayyida Zaynab’s moulid in Cairo every year' },
+  { ar: 'مولد دسوق', en: 'Desouk Moulid', factAr: 'دسوق بتحتفل بمولد سيدي إبراهيم الدسوقي على ضفة النيل', factEn: 'Desouk celebrates the moulid of Sidi Ibrahim El-Desouki by the Nile' },
+  { ar: 'مولد الأقصر', en: 'Luxor Moulid', factAr: 'مولد أبو الحجاج في الأقصر بيزف مراكب في الشوارع زي احتفال الأوبت القديم', factEn: 'Luxor’s Abu El-Haggag moulid parades boats through the streets, like the ancient Opet festival' },
+  { ar: 'مولد الحسين', en: 'Al-Hussein Moulid', factAr: 'مولد الحسين بيملأ الميدان قدام الجامع في القاهرة القديمة أنوار وحلويات', factEn: 'Al-Hussein’s moulid fills the square by the mosque in old Cairo with lights and sweets' },
+  { ar: 'مولد سيدي جابر', en: 'Sidi Gaber Moulid', factAr: 'مولد سيدي جابر بيحتفل بيه جنب جامعه على ساحل إسكندرية', factEn: 'Sidi Gaber’s moulid is celebrated near his mosque on the Alexandria coast' },
+  // Leg 5 — Rainbow Sky Road: Egypt under the sky
+  { ar: 'برج القاهرة', en: 'Cairo Tower', factAr: 'برج القاهرة طوله ١٨٧ متر — أطول من الهرم الأكبر', factEn: 'Cairo Tower is 187 metres tall — taller than the Great Pyramid' },
+  { ar: 'أهرامات الجيزة', en: 'Giza Pyramids', factAr: 'الهرم الأكبر فضل أطول مبنى في العالم أكتر من ٣٨٠٠ سنة', factEn: 'The Great Pyramid was the tallest building in the world for more than 3,800 years' },
+  { ar: 'واحة سيوة', en: 'Siwa Oasis', factAr: 'سما سيوة الصافية من أحلى الأماكن في مصر لمشاهدة النجوم', factEn: 'Siwa’s clear desert sky is one of the best places in Egypt to watch the stars' },
+  { ar: 'الصحراء السوداء', en: 'The Black Desert', factAr: 'تلال الصحراء السوداء متغطية بحجارة بركانية سودا', factEn: 'The Black Desert’s hills are covered with black volcanic stones' },
+  { ar: 'وادي الحيتان', en: 'Wadi El-Hitan', factAr: 'وادي الحيتان مخبّي حفريات حيتان قديمة في رمل الصحرا', factEn: 'Wadi El-Hitan hides fossils of ancient whales in the desert sand' },
+  { ar: 'شمس أسوان', en: 'Aswan Sky', factAr: 'أسوان من أكتر أماكن العالم شمسًا طول السنة', factEn: 'Aswan is one of the sunniest places on Earth all year round' },
+];
+
+/** Per-level dressing (Director Protocol: EVERY level a DIFFERENT, clear background).
+    The 30 levels sit in 5 theme legs of 6, and inside a leg they used to share the pano,
+    sky, ground, road and prop set — six near-identical backdrops per leg. DRESS gives each
+    stop its own sky colour, lamp accent and a code-drawn landmark from its REAL place
+    (Qaitbey's towers, Stanley Bridge's pylons, Ibn Tulun's spiral minaret, Luxor's pylons…).
+    Presentation only: roads, goals, physics and saves are untouched (freeze test still pins them).
+    Append-only like STOPS: dress n is level n forever. lm keys and sky colours are all unique. */
+export const DRESS = [
+  // Leg 1 — Qaitbey Coast (sea family, dawn → dusk along the Corniche)
+  { lm: 'citadel', sky: 0x8fd8e8, lamp: 0xffd23a },
+  { lm: 'boats', sky: 0x6fd8c8, lamp: 0xff8a2a },
+  { lm: 'library', sky: 0x7ec8f0, lamp: 0x4ab8ff },
+  { lm: 'bridge', sky: 0xf8d890, lamp: 0xffb81a },
+  { lm: 'towers', sky: 0xf0a878, lamp: 0xff6a8a },
+  { lm: 'palace', sky: 0x9fe0b8, lamp: 0x5af08a },
+  // Leg 2 — Khan el-Khalili / Old Cairo (gold family, morning → sunset)
+  { lm: 'bazaar', sky: 0xffd9a0, lamp: 0xff7a3a },
+  { lm: 'azhar', sky: 0xffe8c0, lamp: 0xffe36a },
+  { lm: 'muizz', sky: 0xf8c888, lamp: 0xe0a010 },
+  { lm: 'bab', sky: 0xf0b070, lamp: 0xff6a3a },
+  { lm: 'tulun', sky: 0xe89878, lamp: 0xff4a6a },
+  { lm: 'saladin', sky: 0xe8a0b8, lamp: 0xb86aff },
+  // Leg 3 — Catherine Snow (ice family, dawn sunrise → deep blue)
+  { lm: 'monastery', sky: 0xd8ecff, lamp: 0x3a9aff },
+  { lm: 'moses', sky: 0xf8d8b8, lamp: 0xffc85a },
+  { lm: 'catherine', sky: 0xb8d8f8, lamp: 0x7affd0 },
+  { lm: 'canyon', sky: 0xe8c8e0, lamp: 0xff4a9a },
+  { lm: 'bluehole', sky: 0x9fd8e8, lamp: 0x2a6ae0 },
+  { lm: 'ras', sky: 0x88c8e8, lamp: 0xff4a4a },
+  // Leg 4 — Moulid Funfair (festival family, pink → evening purple → sea teal)
+  { lm: 'tanta', sky: 0xffc8e8, lamp: 0x2ab05a },
+  { lm: 'zaynab', sky: 0xd8b8ff, lamp: 0xffb8ff },
+  { lm: 'desouk', sky: 0xa8e8ff, lamp: 0x6ac8ff },
+  { lm: 'luxor', sky: 0xffd8a0, lamp: 0xd89a2a },
+  { lm: 'hussein', sky: 0xb898e8, lamp: 0xff8aff },
+  { lm: 'gaber', sky: 0x98e0d8, lamp: 0x3ae0b0 },
+  // Leg 5 — Rainbow Sky Road (night family, violet shades → Aswan dawn)
+  { lm: 'cairotower', sky: 0x140a38, lamp: 0x3affff },
+  { lm: 'pyramids', sky: 0x2a1a58, lamp: 0xffe98a },
+  { lm: 'siwa', sky: 0x0a2a58, lamp: 0x8affd0 },
+  { lm: 'blackdesert', sky: 0x1a0a28, lamp: 0xffa85a },
+  { lm: 'wadi', sky: 0x38284a, lamp: 0xff6ad0 },
+  { lm: 'aswan', sky: 0x4a3a68, lamp: 0xffd88a },
+];
+export const dressOf = (lv) => DRESS[clamp(lv, 0, LEVELS - 1)];
+
+/** The tour card, derived purely from the existing save (no new persistence — old saves get
+    their cards for free). A card is earned by FINISHING its level (stars ≥ 1, completion only).
+    Locked cards are silhouettes: their fact is not even returned here. */
+export function tourCards(save) {
+  const s = normalizeSave(save);
+  return STOPS.map((stop, i) => {
+    const stars = s.stars[i + 1] || 0;
+    const earned = stars >= 1;
+    return {
+      n: i + 1, theme: themeOf(i), ar: stop.ar, en: stop.en, stars, best: s.best[i + 1] || 0, earned,
+      factAr: earned ? stop.factAr : null, factEn: earned ? stop.factEn : null,
+    };
+  });
+}
+
 export function normalizeSave(s) {
   const o = s && typeof s === 'object' ? s : {};
   const best = {}, stars = {};
