@@ -30,7 +30,7 @@ export class Tower3D {
     this.cv = document.createElement('canvas'); this.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
     parent.append(this.cv);
     this.r = new THREE.WebGLRenderer({ canvas: this.cv, alpha: true, antialias: true }); this.r.setClearColor(0, 0);
-    this.r.outputColorSpace = THREE.SRGBColorSpace; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.2;
+    this.r.outputColorSpace = THREE.SRGBColorSpace; this.r.toneMapping = THREE.ACESFilmicToneMapping; this.r.toneMappingExposure = 1.5;
     this.scene = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(30, 1, 10, 6000);
     this.scene.add(new THREE.HemisphereLight(0xfff0e0, 0x6a4a6a, 1.0));
     const sun = new THREE.DirectionalLight(0xffe8c8, 1.2); sun.position.set(-300, 400, 700); this.scene.add(sun);
@@ -62,8 +62,8 @@ export class Tower3D {
       const r = rooms[i]; if (!r) { o.grp.visible = false; return; }
       o.grp.visible = true; const tx = this._tex(r.theme, r.T); const d = r.h * 0.9;
       o.grp.position.set(r.x, -r.top, 0);
-      o.back.material.map = tx.wall; o.back.material.needsUpdate = true; o.back.scale.set(r.w, r.h, 1); o.back.position.set(r.w / 2, -r.h / 2, -d);
-      o.floor.material.map = tx.wood; o.floor.material.needsUpdate = true; o.floor.scale.set(r.w, r.h * 0.1, d); o.floor.position.set(r.w / 2, -r.h * 0.95, -d / 2);
+      o.back.material.map = tx.wall; o.back.material.emissive.set(0xffffff); o.back.material.emissiveMap = tx.wall; o.back.material.emissiveIntensity = 0.45; o.back.material.needsUpdate = true; o.back.scale.set(r.w, r.h, 1); o.back.position.set(r.w / 2, -r.h / 2, -d);
+      o.floor.material.map = tx.wood; o.floor.material.emissive.set(0x442200); o.floor.material.needsUpdate = true; o.floor.scale.set(r.w, r.h * 0.1, d); o.floor.position.set(r.w / 2, -r.h * 0.95, -d / 2);
       o.ceil.material.color.set(tx.T.wood); o.ceil.scale.set(r.w, r.h * 0.05, d); o.ceil.position.set(r.w / 2, -r.h * 0.025, -d / 2);
       for (const [mesh, px] of [[o.sl, -r.h * 0.03], [o.sr, r.w + r.h * 0.03]]) { mesh.material.color.set(tx.T.brick2); mesh.scale.set(r.h * 0.06, r.h, d); mesh.position.set(px, -r.h / 2, -d / 2); }
       if (li < this.lights.length && r.hero) { const l = this.lights[li++]; l.color.set(tx.T.glow); l.intensity = 2.4 + Math.sin(time * 9) * 0.2; l.distance = r.w * 1.2; l.position.set(r.x + r.w * 0.5, -r.top - r.h * 0.45, r.h * 0.5); }
