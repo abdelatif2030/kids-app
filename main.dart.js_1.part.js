@@ -1,22 +1,22 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
 $__dart_deferred_initializers__.current=function(a,b,c,$){var A,B={
-cwQ(d,e,f,g){var x=A.bw(new B.bQS(e,f,g),null,y.b)
+cwV(d,e,f,g){var x=A.bw(new B.bQV(e,f,g),null,y.b)
 A.al(d,!1).ba(x)},
-Sc:function Sc(d,e,f,g){var _=this
+Sd:function Sd(d,e,f,g){var _=this
 _.c=d
 _.d=e
 _.e=f
 _.a=g},
-anq:function anq(){this.c=this.a=this.d=null},
-bQS:function bQS(d,e,f){this.a=d
+ant:function ant(){this.c=this.a=this.d=null},
+bQV:function bQV(d,e,f){this.a=d
 this.b=e
 this.c=f}},C
 A=c[0]
 B=a.updateHolder(c[8],B)
 C=c[9]
-B.Sc.prototype={
-T(){return new B.anq()}}
-B.anq.prototype={
+B.Sd.prototype={
+T(){return new B.ant()}}
+B.ant.prototype={
 af(){this.aw()
 this.aJH()},
 aJH(){var x=this,w=x.a.d
@@ -40,14 +40,14 @@ u(d){var x,w,v,u=null
 if(this.a.c){x=$.m()
 w=x.a==="ar"?"\u0623\u0646\u0627 \u0645\u0646 \u0627\u0644\u0639\u0627\u0626\u0644\u0629":"I am family"}else{x=$.m()
 w=x.a==="ar"?"\u0639\u0627\u0626\u0644\u062a\u064a: \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a":"Family chat"}v=A.bM(u,!0,u,u,u,u,u,u,A.d(w,u,u,u,u,u,u,u,u,u),u)
-return A.bq(v,u,new C.Vf(x.a==="ar"?"\u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u0648\u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0627\u062a \u0627\u0644\u0639\u0627\u0626\u0644\u064a\u0629.":"Family chat and calls.",u),u,!1,u,u)}}
+return A.bq(v,u,new C.Vg(x.a==="ar"?"\u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u0648\u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0627\u062a \u0627\u0644\u0639\u0627\u0626\u0644\u064a\u0629.":"Family chat and calls.",u),u,!1,u,u)}}
 var z=a.updateTypes([])
-B.bQS.prototype={
-$1(d){return new B.Sc(this.a,this.b,this.c,null)},
-$S:346};(function inheritance(){var x=a.inherit
-x(B.Sc,A.U)
-x(B.anq,A.V)
-x(B.bQS,A.k8)})()
-A.qv(b.typeUniverse,JSON.parse('{"Sc":{"U":[],"e":[]},"anq":{"V":["Sc"]}}'))
-var y={f:A.a_("+(jt?,o)"),b:A.a_("@")}};
-(a=>{a["mlv0wBDB4KV7MtJ+qtGj6gVTDRk="]=a.current})($__dart_deferred_initializers__);
+B.bQV.prototype={
+$1(d){return new B.Sd(this.a,this.b,this.c,null)},
+$S:255};(function inheritance(){var x=a.inherit
+x(B.Sd,A.U)
+x(B.ant,A.V)
+x(B.bQV,A.k8)})()
+A.qv(b.typeUniverse,JSON.parse('{"Sd":{"U":[],"e":[]},"ant":{"V":["Sd"]}}'))
+var y={f:A.Z("+(jt?,o)"),b:A.Z("@")}};
+(a=>{a["H8if0vCvko/jXOFqesV3lhR9lTc="]=a.current})($__dart_deferred_initializers__);
