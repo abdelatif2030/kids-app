@@ -54,10 +54,29 @@ const LOOK = {
   lantern: { body: 0x3a3a6a, belly: 0x6a6a9a, glow: 0x5ae8ff, tail: 0x2a2a5a },
   tuna: { body: 0x1a3a7a, belly: 0xd8e0e8, stripe: 0xffd23a, tail: 0x1a3a7a },
   shark: { body: 0x7a8a9a, belly: 0xf2f2f2, tail: 0x6a7a8a },
+  fry: { body: 0xffb03a, belly: 0xfff2c8, tail: 0xff9a2a }, // baby fish: warm orange
 };
+
+/** A sea turtle: a domed patterned shell, a friendly head and four flippers. Faces +z like the fish. */
+function makeTurtle() {
+  const root = new THREE.Group();
+  const shell = ball(0.5, shiny(0x4a7a3a), 0, 0.05, 0, 0.85, 0.55, 1.05, 16);
+  root.add(shell);
+  for (let i = 0; i < 7; i++) root.add(ball(0.09, mat(0x6a9a4a), Math.sin(i * 2.4) * 0.25, 0.3, Math.cos(i * 1.7) * 0.3, 1, 0.4, 1, 8));
+  root.add(ball(0.42, mat(0xa8c890), 0, -0.12, 0, 0.8, 0.4, 0.95, 12)); // pale belly
+  root.add(ball(0.16, shiny(0x5a8a4a), 0, 0.02, 0.58, 0.9, 0.85, 1, 12)); // head
+  eyes(root, 0.07, 0.06, 0.68, 0.035);
+  for (const [sx, sz] of [[-1, 0.3], [1, 0.3], [-1, -0.32], [1, -0.32]]) {
+    const fl = ball(0.16, mat(0x5a8a4a), sx * 0.45, -0.05, sz, 1.1, 0.25, 0.7, 8);
+    fl.rotation.z = sx * 0.5;
+    root.add(fl);
+  }
+  return { root, tail: null };
+}
 
 /** A fish of length 1 (z), with a wagging tail. */
 export function makeFish(kind) {
+  if (kind === 'turtle') return makeTurtle();
   if (kind === 'puffer') return makePuffer();
   if (kind === 'butterfly') return makeButterfly();
   if (kind === 'squid') return makeSquid();
@@ -262,6 +281,63 @@ export function makeCoral(kind, color) {
   if (kind === 0) for (let i = 0; i < 6; i++) { const b = cyl(0.12, 0.2, 1.2 + (i % 3) * 0.5, m, Math.cos(i) * 0.5, 0.6, Math.sin(i) * 0.5, 6); b.rotation.set(Math.sin(i) * 0.4, 0, Math.cos(i) * 0.4); g.add(b); }
   else if (kind === 1) { g.add(ball(1, m, 0, 0.6, 0, 1, 0.65, 1, 12)); }
   else { const fan = new THREE.Mesh(new THREE.CircleGeometry(1.4, 16, 0, Math.PI), new THREE.MeshLambertMaterial({ color, side: THREE.DoubleSide })); fan.position.y = 0.1; g.add(fan); }
+  return g;
+}
+
+/** A sunken treasure: a little chest spilling gold coins (Abu Nuhas collect objective). ~1.6 units wide. */
+export function makeTreasure() {
+  const g = new THREE.Group();
+  const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.7, 0.9), mat(0x6a4a2a));
+  box.position.y = 0.35;
+  g.add(box);
+  const lid = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.3, 0.94), mat(0x8a6a3a));
+  lid.position.set(0, 0.85, -0.2);
+  lid.rotation.x = -0.7;
+  g.add(lid);
+  for (let i = 0; i < 6; i++) {
+    const coin = cyl(0.16, 0.16, 0.05, shiny(0xffd23a), (i % 3 - 1) * 0.3, 0.78 + Math.floor(i / 3) * 0.1, 0.15, 12);
+    coin.rotation.x = Math.PI / 2.4;
+    g.add(coin);
+  }
+  g.add(ball(0.5, basic(0xffd23a, { transparent: true, opacity: 0.25, depthWrite: false }), 0, 0.7, 0, 1.4, 1, 1.2, 12));
+  return g;
+}
+
+/** The great Abu Nuhas wreck: a tilted hull with a broken mast and portholes, built from primitives once. */
+export function makeWreck(color) {
+  const g = new THREE.Group();
+  const hullM = mat(color);
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(46, 9, 7), hullM);
+  hull.position.y = 3;
+  hull.rotation.z = 0.06;
+  g.add(hull);
+  const bow = new THREE.Mesh(new THREE.ConeGeometry(4.5, 12, 4), hullM);
+  bow.rotation.z = -Math.PI / 2;
+  bow.rotation.y = Math.PI / 4;
+  bow.position.set(28, 3, 0);
+  g.add(bow);
+  const deck = new THREE.Mesh(new THREE.BoxGeometry(16, 5, 5.6), hullM);
+  deck.position.set(-6, 9.5, 0);
+  g.add(deck);
+  const mast = cyl(0.5, 0.7, 24, hullM, 8, 16, 0, 8);
+  mast.rotation.z = 0.35;
+  g.add(mast);
+  for (let i = 0; i < 7; i++) g.add(ball(1.05, basic(0x0a1a1a), -18 + i * 6, 4.5, 3.6, 1, 1, 0.4, 12));
+  for (let i = 0; i < 5; i++) { const r = makeRock(2 + (i % 3), color); r.position.set(-24 + i * 11, -1, 3); g.add(r); }
+  return g;
+}
+
+/** A mangrove root arch: a half-torus standing on the floor, roots for baby fish to hide among. */
+export function makeRootArch(color) {
+  const g = new THREE.Group();
+  const m = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.42, 7, 12, Math.PI), mat(color));
+  m.scale.set(1, 1.25, 0.7);
+  g.add(m);
+  for (const s of [-1, 1]) {
+    const leg = cyl(0.3, 0.42, 2.6, mat(color), s * 3.1, -1, 0, 6);
+    leg.rotation.z = s * 0.25;
+    g.add(leg);
+  }
   return g;
 }
 

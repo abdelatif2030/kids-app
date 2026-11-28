@@ -3,11 +3,13 @@
 // Bouri the grey mullet in a 3D Red Sea: drag to swim, tap the red button to dash. Eat creatures smaller than you
 // to grow, keep away from bigger predators (a red "!" warns before they lunge). No timer and no lives: swim at
 // your own pace through Hurghada Reef, Ras Mohammed (hunt squid), the Blue Hole (grow big enough to devour the
-// reef shark), Dolphin House, the Great Wreck, Elphinstone, Wadi El Gemal and the Hamata Islands, and collect
-// the reef album. No network, no links, no ads.
+// reef shark), Dolphin House, the Great Wreck, Elphinstone, Wadi El Gemal, the Hamata Islands, Abu Nuhas (hunt
+// the wreck's treasure), El Gouna (plant a coral garden), Marsa Alam (follow the glowing pearl trail), Ras
+// Hankorab (escort the baby turtles) and the Nabq Mangroves (find the hidden baby fish), and collect the reef
+// album. No network, no links, no ads.
 import * as THREE from 'three';
-import { Sea, LEVELS, SPECIES, EAT, DANGER, normalizeSave, albumEntries, factClipName } from './sim.js';
-import { mat, basic, makeFish, sandTexture, causticTexture, makeRock, makeArch, makeCoral, makeKelp } from './models.js';
+import { Sea, LEVELS, SPECIES, EAT, DANGER, normalizeSave, albumEntries, factClipName, escortZone } from './sim.js';
+import { mat, basic, ball, makeFish, sandTexture, causticTexture, makeRock, makeArch, makeCoral, makeKelp, makeTreasure, makeWreck, makeRootArch } from './models.js';
 import { Sound } from './audio.js';
 import { applyBackdrop } from '../../cozy_kit/art.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
@@ -92,6 +94,13 @@ const BIOME = {
   // plates, but different water, light, sand and rock — plus look-specific dressing in _buildSea below.
   lagoon: { pic: 'bg_reef', bg: 0x2fd8a8, fog: 0x4ad8b0, near: 9, far: 78, sand: ['#f0e6b8', '#e2d498'], hemi: [0xeafff2, 0x5a9a6a, 2.1], sun: 1.55, rock: 0x7aa86a },
   islands: { pic: 'bg_kelp', bg: 0x1a86d8, fog: 0x2a96d8, near: 9, far: 74, sand: ['#eee2bc', '#ddd0a2'], hemi: [0xe8f8ff, 0x4a7a6a, 2.0], sun: 1.45, rock: 0x8a9a7a },
+  // Free-development wave: stops 9–13 each get their OWN palette + look dressing (same rule as Sweep A: no two
+  // stops share a background). Plates are reused (no new image files); water, light, sand and rock all differ.
+  wreckdeep: { pic: 'bg_wreck', bg: 0x14383a, fog: 0x1a4040, near: 7, far: 54, sand: ['#7a6a4a', '#665836'], hemi: [0xa8d8c8, 0x2a2a1a, 1.1], sun: 0.55, rock: 0x5a4a3a },
+  garden: { pic: 'bg_reef', bg: 0x2ab8d8, fog: 0x3ac0d8, near: 9, far: 76, sand: ['#f2e4c0', '#e2d2a8'], hemi: [0xf0faff, 0x5a8a7a, 2.0], sun: 1.5, rock: 0x8aa88a },
+  nightglow: { pic: 'bg_trench', bg: 0x040a24, fog: 0x060e30, near: 5, far: 46, sand: ['#2a3050', '#1e2440'], hemi: [0x6a8aff, 0x0a1030, 0.9], sun: 0.18, rock: 0x232a4a },
+  beach: { pic: 'bg_reef', bg: 0x3ac8d8, fog: 0x4ad0dc, near: 9, far: 80, sand: ['#f6ecc4', '#ecdcae'], hemi: [0xffffff, 0x6a9a7a, 2.2], sun: 1.6, rock: 0x9ab88a },
+  mangrove: { pic: 'bg_kelp', bg: 0x1a6a4a, fog: 0x226a4a, near: 8, far: 62, sand: ['#9a8a62', '#877550'], hemi: [0xd8f8d0, 0x2a4a2a, 1.6], sun: 0.9, rock: 0x4a5a3a },
 };
 
 class Game {
@@ -210,6 +219,9 @@ class Game {
     this.scene.add(g);
     this.scene.background = new THREE.Color(B.bg);
     applyBackdrop(THREE, this.scene, this.base, B.pic, () => this.seaIndex === index);
+    // the nightglow dive reuses the trench plate, so dim the backdrop itself: Marsa Alam at night must read
+    // near-black against the Blue Hole's twilight (every other sea keeps the plate at full strength)
+    this.scene.backgroundIntensity = lv.look === 'nightglow' ? 0.35 : 1;
     this.scene.fog = new THREE.Fog(B.fog, 14, 70);
     this.hemi.color.setHex(B.hemi[0]);
     this.hemi.groundColor.setHex(B.hemi[1]);
@@ -277,6 +289,37 @@ class Game {
     } else if (lv.look === 'islands') {
       const cols = [0xff8a5a, 0xffd23a, 0x3ad8c8, 0xff6a8a];
       for (let i = 0; i < 30; i++) { const c = makeCoral(i % 3, cols[i % cols.length]); c.position.set((rand(i + 2400) * 2 - 1) * half, floorY, -1 - rand(i + 2500) * 10); c.rotation.y = rand(i + 2600) * 6; c.scale.setScalar(0.9 + rand(i + 2700) * 1.1); g.add(c); }
+    }
+    // Free-development look dressing (build-time only, zero per-frame cost, zero new image files):
+    if (lv.look === 'wreckdeep') {
+      // one great tilted wreck lying behind the play lane, with broken cargo scattered around it
+      const w = makeWreck(B.rock);
+      w.position.set(0, floorY + 0.5, -11);
+      w.rotation.y = 0.15;
+      g.add(w);
+      for (let i = 0; i < 8; i++) { const r = makeRock(1 + rand(i + 3100) * 1.6, B.rock); r.position.set((rand(i + 3200) * 2 - 1) * half, floorY, -3 - rand(i + 3300) * 6); g.add(r); }
+    } else if (lv.look === 'garden') {
+      // El Gouna is one lush planted garden already: the densest coral dressing of the tour
+      const cols = [0xff6a8a, 0xffa83a, 0xb86ae8, 0x3ad8c8, 0xffd23a, 0xff4a4a, 0x5aff8a];
+      for (let i = 0; i < 55; i++) { const c = makeCoral(i % 3, cols[i % cols.length]); c.position.set((rand(i + 3400) * 2 - 1) * half, floorY, -1 - rand(i + 3500) * 11); c.rotation.y = rand(i + 3600) * 6; c.scale.setScalar(1 + rand(i + 3700) * 1.3); g.add(c); }
+    } else if (lv.look === 'nightglow') {
+      // bioluminescent night: extra glow orbs plus a static sparkle field (one Points draw, no per-frame work)
+      for (let i = 0; i < 36; i++) { const gl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 6, 4), basic([0x5ae8ff, 0x5affc8, 0xb85aff][i % 3])); gl.position.set((rand(i + 3800) * 2 - 1) * half, floorY + 1 + rand(i + 3900) * hy * 1.6, -2 - rand(i + 4000) * 9); g.add(gl); }
+      const n = 130;
+      const pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { pos[i * 3] = (rand(i + 4100) * 2 - 1) * half; pos[i * 3 + 1] = floorY + 1 + rand(i + 4200) * hy * 2; pos[i * 3 + 2] = -1 - rand(i + 4300) * 8; }
+      const pg = new THREE.BufferGeometry();
+      pg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      const pts = new THREE.Points(pg, new THREE.PointsMaterial({ color: 0x7affd8, size: 0.32, map: dotTexture(), transparent: true, depthWrite: false, opacity: 0.8, blending: THREE.AdditiveBlending }));
+      pts.frustumCulled = false;
+      g.add(pts);
+    } else if (lv.look === 'beach') {
+      // Ras Hankorab shallows: bright seagrass meadows and the turtles' sand-nest mounds along the back
+      for (let i = 0; i < 38; i++) kelp((rand(i + 4400) * 2 - 1) * half, -0.8 - rand(i + 4500) * 9, hy * 0.5 + rand(i + 4600) * hy * 0.35, 0.5);
+      for (let i = 0; i < 9; i++) { const m = ball(1.1, mat(0xe8d8a8), (rand(i + 4700) * 2 - 1) * half, floorY + 0.2, -7 - rand(i + 4800) * 3, 1.3, 0.45, 1, 10); g.add(m); }
+    } else if (lv.look === 'mangrove') {
+      // Nabq: a colonnade of mangrove root arches along the floor — the nursery's hiding places
+      for (let i = 0; i < 11; i++) { const a = makeRootArch(0x5a4632); a.position.set((rand(i + 4900) * 2 - 1) * half, floorY, -2.5 - rand(i + 5000) * 6); a.rotation.y = rand(i + 5100) * 0.8 - 0.4; a.scale.setScalar(1.1 + rand(i + 5200) * 0.9); g.add(a); }
     }
     // god-rays slanting down from the surface in EVERY world (the aquarium look) — deep worlds (trench/abyss,
     // low sun) get fainter rays via the palette's sun value; static planes, zero per-frame cost
@@ -451,6 +494,11 @@ class Game {
     const lv = LEVELS[i];
     const goal = [t('growTo', { n: num(lv.goal) })];
     if (lv.task) goal.push(t('eatSquid', { n: num(lv.task.n) }));
+    if (lv.collect) goal.push(t('findTreasure', { n: num(lv.collect.n) }));
+    if (lv.plant) goal.push(t('plantCoral', { n: num(lv.plant.n) }));
+    if (lv.trail) goal.push(t('followPearls', { n: num(lv.trail.n) }));
+    if (lv.escort) goal.push(t('helpTurtles', { n: num(lv.escort.n) }));
+    if (lv.gather) goal.push(t('findFry', { n: num(lv.gather.n) }));
     if (lv.boss) goal.push(t('eatShark'));
     this.layer.append(
       h('div', { class: 'ds-dim' }, h('div', { class: 'ds-card ds-glass' },
@@ -470,6 +518,7 @@ class Game {
     this._buildSea(i);
     this.levelIndex = i;
     this.s = new Sea({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+    this._buildObjectives();
     this.mode = 'play';
     this.paused = false;
     this.moved = false;
@@ -484,6 +533,109 @@ class Game {
     for (const m of this.models.values()) this.scene.remove(m.root);
     this.models.clear();
     this.s = null;
+  }
+
+  /** Free-dev objective models for the current Sea: built ONCE per level start from the sim's objective
+   * points; per frame only transforms/visibility change (no rebuilds). Baby/fry models are drawn larger
+   * than life — the same cartoon licence the game already takes with plankton — so a child can see them. */
+  _buildObjectives() {
+    if (this.objG) {
+      if (this.objG.parent) this.objG.parent.remove(this.objG);
+      this.objG.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    }
+    this.objG = null;
+    this.objModels = { pickups: new Map(), spots: new Map(), babies: new Map(), fry: new Map(), pearl: null, zone: null };
+    const s = this.s;
+    if (!s || !this.sea) return;
+    const g = (this.objG = new THREE.Group());
+    this.sea.add(g);
+    for (const p of s.pickups) {
+      const m = makeTreasure();
+      m.scale.setScalar(2.2); // oversized on purpose: readable at the far camera distances of a grown Bouri
+      m.position.set(p.x, -p.z, -1.6);
+      g.add(m);
+      this.objModels.pickups.set(p.id, m);
+    }
+    for (const sp of s.spots) {
+      const grp = new THREE.Group();
+      grp.scale.setScalar(2);
+      grp.position.set(sp.x, -sp.z, -1.6);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.1, 8, 24), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.85 }));
+      grp.add(ring);
+      const coral = makeCoral(sp.id % 3, [0xff6a8a, 0xffa83a, 0x3ad8c8][sp.id % 3]);
+      coral.position.y = -1.2;
+      coral.scale.setScalar(0.15);
+      grp.add(coral);
+      g.add(grp);
+      this.objModels.spots.set(sp.id, { grp, ring, coral });
+    }
+    if (s.level.trail) {
+      const grp = new THREE.Group();
+      grp.add(ball(0.85, basic(0x9afff2)));
+      grp.add(ball(1.7, basic(0x5ae8ff, { transparent: true, opacity: 0.28, depthWrite: false })));
+      g.add(grp);
+      this.objModels.pearl = grp;
+    }
+    for (const fr of s.school) {
+      const m = makeFish('fry');
+      m.root.scale.setScalar(2.2);
+      g.add(m.root);
+      this.objModels.fry.set(fr.id, m);
+    }
+    if (s.level.escort) {
+      // a dotted seagrass ring marks the safe meadow (the sim's escortZone for this level)
+      const zone = escortZone(s.level);
+      const grp = new THREE.Group();
+      grp.position.set(zone.x, -zone.z, -2);
+      for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2; grp.add(ball(0.34, basic(0x5aff8a, { transparent: true, opacity: 0.75 }), Math.cos(a) * 6, Math.sin(a) * 4.2, 0, 1, 1, 1, 8)); }
+      g.add(grp);
+      this.objModels.zone = grp;
+    }
+  }
+
+  _syncObjectives(dt, time) {
+    const s = this.s;
+    if (!s || !this.objG) return;
+    const om = this.objModels;
+    for (const p of s.pickups) {
+      const m = om.pickups.get(p.id);
+      if (!m) continue;
+      m.visible = !p.got;
+      m.position.y = -p.z + Math.sin(time * 2 + p.id) * 0.15;
+      m.rotation.y = time * 0.4 + p.id;
+    }
+    for (const sp of s.spots) {
+      const o = om.spots.get(sp.id);
+      if (!o) continue;
+      o.coral.scale.setScalar(0.15 + sp.prog * 1.15);
+      o.ring.material.opacity = sp.done ? 0.22 : 0.6 + Math.sin(time * 3 + sp.id) * 0.25;
+    }
+    if (om.pearl) {
+      const p = s.pearl;
+      om.pearl.visible = !!p;
+      if (p) {
+        om.pearl.position.set(p.x, -p.z + Math.sin(time * 2.4) * 0.2, -1.2);
+        om.pearl.scale.setScalar(2 * (1 + Math.sin(time * 4) * 0.15));
+      }
+    }
+    for (const b of s.babies) {
+      let m = om.babies.get(b.id);
+      if (!m) {
+        m = makeFish('turtle');
+        m.root.scale.setScalar(3.2);
+        this.objG.add(m.root);
+        om.babies.set(b.id, m);
+      }
+      m.root.position.set(b.x, -b.z, -1);
+      this._orient(m.root, Math.sin(b.a), -Math.cos(b.a), dt * 6);
+    }
+    for (const fr of s.school) {
+      const m = om.fry.get(fr.id);
+      if (!m) continue;
+      m.root.position.set(fr.x, -fr.z, fr.found ? -0.9 : -2.2);
+      this._orient(m.root, Math.sin(fr.a), -Math.cos(fr.a), dt * 6);
+      if (m.tail) m.tail.rotation.y = Math.sin(time * 10 + fr.id) * 0.4;
+    }
   }
 
   _hud() {
@@ -594,6 +746,12 @@ class Game {
       case 'bait': S.play('bait'); this.voice.say('pickup'); this.toast(t('bait'), 2.2, '🐟'); break;
       case 'ink': S.play('ink'); this.ink.burst(e.x, -e.z, 0, 16, 1.5, 2); break;
       case 'canEat': S.play('combo'); this.voice.say('charge'); this.toast(t('canEat', { x: name(SPECIES[e.kind]) }), 2.4, { plankton: '🟢', shrimp: '🦐', jelly: '🪼', sardine: '🐟', damsel: '🐠', butterfly: '🐠', puffer: '🐡', squid: '🦑', mackerel: '🐟', lantern: '🐟', tuna: '🐟' }[e.kind] || '🐟'); break;
+      case 'collect': S.play('star'); this.voice.say('pickup'); this.bits.burst(e.x, -e.z, 0.4, 12, 2, 0.6); this.toast(`${t('gotTreasure')} ${t('treasureTxt', { a: num(e.n), b: num(e.total) })}`, 1.6, '🪙'); break;
+      case 'planted': S.play('grow'); this.voice.say('trick'); this.bubbles.burst(e.x, -e.z, 0.4, 14, 2, 0.8); this.toast(`${t('plantedOne')} ${t('coralTxt', { a: num(e.n), b: num(e.total) })}`, 1.6, '🌸'); break;
+      case 'pearl': S.play('combo'); this.voice.say('charge'); this.bits.burst(e.x, -e.z, 0.4, 10, 2, 0.6); this.toast(`${t('pearlOne')} ${t('pearlTxt', { a: num(e.n), b: num(e.total) })}`, 1.4, '✨'); break;
+      case 'babyJoin': S.play('combo'); this.toast(t('babyJoin'), 1.8, '🐢'); break;
+      case 'delivered': S.play('star'); this.voice.say('trick'); this.bubbles.burst(e.x, -e.z, 0.4, 14, 2, 0.8); this.toast(`${t('deliveredOne')} ${t('turtleTxt', { a: num(e.n), b: num(e.total) })}`, 1.8, '🐢'); break;
+      case 'fryFound': S.play('gulp'); this.voice.say('pickup'); this.toast(`${t('fryOne')} ${t('fryTxt', { a: num(e.n), b: num(e.total) })}`, 1.4, '🐟'); break;
       case 'boss': S.play('boss'); S.setMode('boss'); this.voice.say('near'); this.toast(t('boss'), 3, '🦈', true); this.shake = 0.6; break;
       case 'won': S.play('grow'); this.voice.say('win'); this.bubbles.burst(f.x, -f.z, 0.4, 60, 5, 1.4); break;
       default:
@@ -651,6 +809,7 @@ class Game {
       } else if (tag) { tag.remove(); this.warnTags.delete(c.id); }
     }
     for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); this.models.delete(id); const tg = this.warnTags.get(id); if (tg) { tg.remove(); this.warnTags.delete(id); } }
+    this._syncObjectives(dt, time);
     this._ambient(dt, time);
     // camera: straight from the side (like the video), following the fish; it pulls back as the fish grows
     const dist = (this.land ? 11 : 13) + L * 2.4;
@@ -688,7 +847,19 @@ class Game {
     if (!this.hud) return;
     const hc = this._hc;
     const f = s.fish;
-    const goal = s.state === 'boss' ? t('boss') : s.level.task && f.cm >= s.level.goal ? t('squidLeft', { a: num(s.squid), b: num(s.level.task.n) }) : t('growTo', { n: num(s.level.goal) });
+    let goal;
+    if (s.state === 'boss') goal = t('boss');
+    else {
+      const parts = [];
+      const lv = s.level;
+      if (lv.collect && s.got < lv.collect.n) parts.push(t('treasureTxt', { a: num(s.got), b: num(lv.collect.n) }));
+      if (lv.plant && s.planted < lv.plant.n) parts.push(t('coralTxt', { a: num(s.planted), b: num(lv.plant.n) }));
+      if (lv.trail && s.pearls < lv.trail.n) parts.push(t('pearlTxt', { a: num(s.pearls), b: num(lv.trail.n) }));
+      if (lv.escort && s.delivered < lv.escort.n) parts.push(t('turtleTxt', { a: num(s.delivered), b: num(lv.escort.n) }));
+      if (lv.gather && s.found < lv.gather.n) parts.push(t('fryTxt', { a: num(s.found), b: num(lv.gather.n) }));
+      parts.push(lv.task && f.cm >= lv.goal ? t('squidLeft', { a: num(s.squid), b: num(lv.task.n) }) : t('growTo', { n: num(lv.goal) }));
+      goal = parts.join(' · ');
+    }
     if (hc.goal !== goal) { hc.goal = goal; this.hud.goalT.textContent = goal; }
     const w = Math.round(Math.max(0, Math.min(1, (f.cm - s.startCm) / (s.level.goal - s.startCm))) * 100);
     if (hc.w !== w) { hc.w = w; this.hud.bar.style.width = `${w}%`; }

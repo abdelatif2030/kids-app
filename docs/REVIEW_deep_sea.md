@@ -239,3 +239,115 @@ fact8 ar «الباراكودا جسمها طويل زي السهم، وبتند
   progress only); English album/menu rendering not screenshotted (Arabic was; en strings share the i18n path).
 - Draw calls / triangle counts not read from the live renderer (the game does not expose `renderer.info`);
   perf evidence is build-time-only dressing + frame behaviour, not a renderer profile.
+
+## Free-Development Wave 1 — five new stops, five new verbs (2026-11-28)
+
+deep_sea was certified in Sweep A but ranked #2 weakest-feel: a strong identity with only ≈14.5 child-model
+minutes against the ≈30 min world target. This wave grows the tour itself — five appended stops (ids 9–13;
+ids 1–8 are save data and never renumber), each with ONE new objective verb on top of growing, its own `look`
+palette and code-drawn dressing, and an album card. No new image files (demo file-count limit): the wreck,
+the mangrove roots, the treasures and the turtles are all built from primitives in code.
+
+### The new stops
+
+| # | Stop | Background (look) | World | Start→goal | Verb (objective) |
+|---|------|-------------------|-------|-----------|------------------|
+| 9 | أبو نحاس / Abu Nuhas | **wreckdeep** — dark rusty teal, bg_wreck plate, a 46-unit code-drawn wreck (hull, bow, broken mast, portholes) behind the lane | 150×24 | 240→1000 cm | **COLLECT** 12 sunken treasures, one per x-band — a real tour of the wreck field |
+| 10 | الجونة / El Gouna | **garden** — brightest turquoise, bg_reef plate, the densest coral dressing of the tour (55 extra corals/fans) | 150×24 | 260→1100 | **PLANT** 6 coral gardens: stay ~1.4 s by a gold-ringed bare spot and a coral blooms (progress never decays) |
+| 11 | مرسى علم / Marsa Alam | **nightglow** — near-black blue, bg_trench plate dimmed to 0.35 (`scene.backgroundIntensity`), +36 glow orbs and a 130-point bioluminescent sparkle field (1 draw) | 160×25 | 300→1250 | **TRAIL** follow 16 glowing pearls, one lit at a time, each ≥45 units from the last |
+| 12 | رأس حنكوراب / Ras Hankorab | **beach** — sunny shallows, palest sand, bg_reef plate, seagrass meadows + sand-nest mounds | 160×25 | 340→1450 | **ESCORT** 6 baby turtles: they hatch at the beach, join Bouri when it comes close, follow, and dash the last stretch into the dotted seagrass ring themselves |
+| 13 | محمية نبق / Nabq Mangroves | **mangrove** — green-brown lagoon, bg_kelp plate, 11 code-drawn root arches | 170×26 | 400→1700 | **GATHER** 10 baby fish hidden among the roots pop out when Bouri swims close and school with it — then the reef-shark boss finale |
+
+New species: **sea turtle** and **baby fish (fry)** are `friend: true` — Bouri never eats them, they never
+bite, they keep their true size while food species scale, and the robot ignores them as food. Adult turtles
+cruise stops 9 and 12; ambient fry drift in the Nabq mix.
+
+### The engineering finding that shaped the design
+
+Bouri's reachable z-band **narrows as it grows** (its body radius eats into `halfY`: at 1700 cm the fish
+centre can only reach |z| ≈ 10 of a ±26 world). Objective points placed near the top/bottom edges — and
+fixed small radii (a 3.4-unit planting ring, a 5-unit delivery zone) — are literally unreachable at goal
+size; the first robot runs proved it (0/6 wins on plant/escort/gather). Fixes, all in the sim: every
+objective point sits in a **central band** (|x| ≤ 0.6·half, |z| ≤ 0.36·halfY, collect/gather banded one per
+x-slice), every objective radius **scales with Bouri's radius**, and escort babies swim the last stretch to
+the meadow by themselves once Bouri leads them close (trailing a 170-unit Bouri from a body-length behind,
+they could never enter a fixed zone). A regression test pins the band for every objective point.
+
+### Length — measured, with the method stated
+
+Robot medians per stop (6 seeds, sim 30 Hz; stops 1–8 are Sweep A's published medians), child model =
+robot ×3 + 20 s/stop (the fleet's standing model):
+
+| Stops | Robot medians (s) | Sum |
+|-------|-------------------|-----|
+| 1–8 (before) | 87 / 27.6 / 18 / 13.2 / 14.1 / 8.4 / 51.1 / 18.1 | 237.5 s → child ≈ **14.5 min** |
+| 9–13 (new) | 18 / 48 / 22 / 50 / 48 | +186 s |
+| **1–13 (now)** | | **424 s → child ≈ 25.5 min** |
+
+Honest gap: ≈25.5 min by the model, still ~4–5 min short of the ≈30 min target. The same caveat Sweep A
+logged applies — the robot is an optimal bait-ball-chaining player and understates a young child's real pace
+(exploring, missing prey, watching the turtles) — but no bigger factor is claimed without evidence, and no
+padding was added to fake the number. The growth curve was stretched honestly (goals ×3.3–4.25 of start,
+leaner mixes, banded objectives that force full tours); stops 9/11 stay robot-fast (18–22 s) because their
+verbs complete en route, exactly like the Blue Hole before them.
+
+### Tests / build / verify
+
+- `npm test`: **23/23 pass** (was 14). New: 13-stop structure with first-six deep-equal pin; per-verb robot
+  assertions (treasures/planted/pearls/delivered/found + Nabq shark); friends never eaten/bitten; collect
+  gates the win; plant progress never decays; pearl chain spacing; escort join→follow→delivered; fry
+  reveal→school; central-band reachability; idle-forever on Nabq; **8-stop save migration** (album 1–8 open,
+  9–13 locked, stop 9 next). Robot wins **78/78** sampled runs (13 stops × 6 seeds); scripted campaign sails
+  1→13 unlocking the chain and completing the album.
+- Build: `npm run build` green, game.js **164.7 KB** (≤200 KB budget; was 150.5 KB).
+- Browser (own harness `~/tools/recorder/freedev_deep_sea*.mjs`, frames in `~/workspace/audit_freedev/deep_sea/`):
+  levels screen shows 13 stops; an old 6-stop save leaves stop 7 next-to-sail and 8–13 locked; every new stop
+  entered by real levels-screen clicks — intro cards name the objective in Arabic («ولاقي ١٢ كنز…», «وازرع ٦
+  حدائق مرجان», «وامشِ ورا ١٦ لؤلؤة», «ووصّل ٦ سلحفة صغيرة», «ولاقي ١٠ سمكة صغيرة مستخبية» + the shark line on
+  Nabq), HUD counters live (`كنوز: ٢/١٢` after the harness's own swim — treasures were genuinely collected;
+  `سمكات: ٢/١٠` — hidden fry genuinely found). Start+mid frames eyeballed at 1024×768 for all five stops,
+  stop 9 also at 844×390, 1366×1024 and portrait 390×844: turtles read instantly (domed shell, flippers),
+  treasure chests visible after a ×2.2 readability scale-up, plant rings gold and clear, Marsa Alam is the
+  darkest sea of the tour (dimmed plate vs the Blue Hole's twilight, compared side by side), Nabq's root
+  arches frame the lane. Album on a full save: **13 cards, 0 locked, 13 listen buttons**. **0 page errors in
+  every session.** Two harness runs were cut short by host flakes (a screenshot timeout, a navigation detach)
+  and re-run in smaller parts until every check had a clean pass.
+- Performance: no per-frame rebuilds — objective models are built once per level start and only transforms/
+  visibility change per frame; all new dressing is build-time (the nightglow sparkle field is a single Points
+  draw). rAF perf on stop 13 was attempted plain + 4× CPU throttle, but the shared SwiftShader host (several
+  sibling agents running) starved the measurement past 20 minutes without producing 90 frames; the run was
+  stopped and the numbers are recorded as **not obtainable this run** (see غير مؤكد) — the same host-contention
+  caveat Sweep A logged, not a device measurement.
+
+### Voice / audio
+
+Objective events ride the existing VoiceCoach clips (collect/fry → pickup, planted/delivered → trick, pearl →
+charge) plus synth sounds (star/grow/combo/gulp) and Arabic toasts with live counters — no new recorded lines
+needed for play. Album facts for stops 9–13 are new text (below): until Instinct records them, the album's
+spoken fallback reads them, exactly as stops 1–8 still do.
+
+### Add to instinct — NEW (free-dev wave; stops 1–8 facts above are still pending too)
+
+deep_sea, install to `assets/games/deep_sea/voice/<lang>/fact<stop>_1.mp3`:
+fact9 ar «الهامور بيحب يعيش جوه الكهوف وحطام السفن، وبيفضل مستني في مكانه بهدوء.» / en "Groupers love living in caves and shipwrecks, waiting quietly in their favourite spot." ·
+fact10 ar «فراشة البحر الأحمر ألوانها زاهية، وبتعيش دايمًا جنب المرجان اللي بتاكل منه.» / en "The Red Sea butterflyfish is bright and colourful, and it stays close to the coral it nibbles." ·
+fact11 ar «سمكة الفانوس عندها بقع بتنوّر في جسمها، وبتطلع قريب من السطح بالليل عشان تاكل.» / en "Lanternfish have glowing spots on their bodies, and they swim up near the surface at night to feed." ·
+fact12 ar «سلحفاة البحر بترجع لنفس الشاطئ اللي اتولدت عليه عشان تحط بيضها في الرمل.» / en "A sea turtle returns to the very same beach where it was born to lay its eggs in the sand." ·
+fact13 ar «أشجار المانجروف حضانة آمنة: السمك الصغير بيستخبى بين جذورها لحد ما يكبر.» / en "Mangrove trees are a safe nursery: baby fish hide among their roots until they grow up."
+
+### غير مؤكد (unconfirmed)
+
+- Real-device / iPhone WebView performance and touch feel — headless SwiftShader only; this run's rAF
+  measurement starved on the shared host, so no frame-time numbers are claimed at all for the new stops.
+  Draw calls / triangle counts still not read from the live renderer (the game does not expose
+  `renderer.info`); perf evidence is build-time-only dressing + frame behaviour.
+- No human has listened to the new stops' audio (objective toasts/voices by kit contract only); album facts
+  9–13 are unrecorded — spoken fallback until Instinct's clips land.
+- Escort join/delivery and a full win of stops 9–13 are proven in the sim (robot + scripted unit tests) and
+  the objectives were seen progressing live in the browser (treasures 2/12, fry 2/10), but no full human
+  start-to-finish browser playthrough of a new stop has been watched yet; baby turtles joining in a browser
+  frame specifically was not captured (babies hatch away from the spawn point; harness swims were short).
+- Marsa Alam's nightglow reuses the trench plate, dimmed — it is distinct in light level, dressing and
+  mechanic from the Blue Hole, but it is not a new plate (the file-count rule forbids new image files; a
+  dedicated night plate remains an owner art option, like stops 7–8's plates before Sweep A).
+- English intro/HUD rendering of the new stops not screenshotted (Arabic was; the en strings share the i18n path).
