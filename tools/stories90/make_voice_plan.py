@@ -1,26 +1,20 @@
-# docs/STORIES_90_VOICE_PLAN.csv: what Instinct has to prepare/record for the 90 stories, in waves of 10 (A1 first).
-import csv, sys
-sys.path.insert(0, 'tools/stories90')
-from batch_a1 import STORIES, STYLE, STYLE_SONG
-a1 = {s['gid'] for s in STORIES}
-rows = list(csv.DictReader(open('docs/STORIES_90_MASTER.csv', encoding='utf-8-sig')))
-prio = lambda r: 0 if r['trend_evidence'].startswith('مؤكد') else 1 if r['trend_evidence'].startswith('مؤشر: حواديت') else 2 if r['trend_evidence'].startswith('مؤشر: أغاني') else 3
-rest = sorted([r for r in rows if r['id'] not in a1], key=prio)
-wave = {r['id']: 'A1' for r in rows if r['id'] in a1}
-for i, r in enumerate(rest):
-    wave[r['id']] = f'A{2 + i // 10}'
-def clips(r):
-    if r['type'] == 'تفاعلية': return 18  # title + pages + the choice branches (estimate)
-    return int(r['pages']) + 1
-out = [['wave', 'id', 'title', 'ages', 'type', 'clips_est', 'voice', 'delivery_style', 'script_status']]
-order = sorted(rows, key=lambda r: (wave[r['id']], r['id']))
+# docs/STORIES_90_VOICE_PLAN.csv: what Instinct has to prepare/record for the 90 stories, by wave (A1..A9), from the real scripts.
+import csv, importlib, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+from batch_a1 import STORIES as A1, STYLE, STYLE_SONG, VOICE
+WAVES = {'A1': A1}
+for n in range(2, 10):
+    WAVES[f'A{n}'] = importlib.import_module(f'batch_a{n}').STORIES
+master = {r['id']: r for r in csv.DictReader(open('docs/STORIES_90_MASTER.csv', encoding='utf-8-sig'))}
+out = [['wave', 'id', 'title', 'ages', 'type', 'clips', 'voices', 'delivery_style', 'script_status']]
 tot = 0
-for r in order:
-    st = STYLE_SONG if r['type'] == 'نشيد' else STYLE[r['ages']]
-    v = 'Aoede (الراوي) لكل الصفحات' if wave[r['id']] == 'A1' else r['voices']
-    out.append([wave[r['id']], r['id'], r['title'], r['ages'], r['type'], clips(r), v, st, 'سكريبت جاهز (STORIES_A1_SCRIPTS.md)' if r['id'] in a1 else 'قيد الكتابة'])
-    tot += clips(r)
+for wave, stories in WAVES.items():
+    for s in sorted(stories, key=lambda s: s['gid']):
+        clips = len(s['pages']) + 1
+        voices = ' + '.join(sorted({VOICE[w] for w, _, _ in s['pages']} | {VOICE['N']}))
+        out.append([wave, s['gid'], master[s['gid']]['title'], s['band'], s['kind'], clips, voices, STYLE_SONG if s['kind'] == 'نشيد' else STYLE[s['band']], f'سكريبت جاهز (STORIES_{wave}_SCRIPTS.md)'])
+        tot += clips
 with open('docs/STORIES_90_VOICE_PLAN.csv', 'w', encoding='utf-8-sig', newline='') as f:
     csv.writer(f).writerows(out)
-from collections import Counter
-print('total clips est', tot, Counter(wave.values()))
+print('stories', len(out) - 1, 'clips', tot)

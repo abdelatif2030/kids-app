@@ -136,13 +136,13 @@ MASTER_TITLE = {
     'cinderella': 'سندريلا في حارة الورد', 'clever_rabbit': 'الأرنب الشاطر والثعلب المكار', 'rapunzel': 'ربانزل في برج النخيل',
     'rabbit_lion_well': 'الأرنب والأسد والبير',
 }
-def _link_master():
+def link_master(stories):
     import csv, os
     p = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'docs', 'STORIES_90_MASTER.csv')
     by = {r['title']: r['id'] for r in csv.DictReader(open(p, encoding='utf-8-sig'))}
-    for s in STORIES:
-        s['gid'] = by[MASTER_TITLE[s['code']]]
-_link_master()
+    for s in stories:
+        s['gid'] = by[s.get('mtitle') or MASTER_TITLE[s['code']]]
+link_master(STORIES)
 
 VOICE = {'N': 'Aoede (الراوي)', 'Z': 'Puck (زين)', 'L': 'Leda (ليان)'}
 STYLE = {
