@@ -3,7 +3,7 @@
 // Drag a card from your hand onto your half of the glowing arena (spells can go anywhere). Robots fight on their own; the Alien
 // Overlord answers with slimes, bugs and brutes. Destroy his UFO, or have more base health when 2:30 is up. Canvas 2D, art and
 // sound made in code. All the rules live in sim.js (pure, tested); this file only draws and listens.
-import { Battle, CARDS, UNITS, SPELLS, DIFFS, DT, L, HALF, CX, ENERGY_MAX, BASE_R, arenaHalfW, normalizeSave, recordResult, CAMPAIGN, recordCampaignResult, campaignUnlocked } from './sim.js';
+import { Battle, CARDS, UNITS, SPELLS, DIFFS, DT, L, HALF, CX, ENERGY_MAX, BASE_R, arenaHalfW, normalizeSave, recordResult, CAMPAIGN, recordCampaignResult, campaignUnlocked, arenaTheme } from './sim.js';
 import { drawUnit, drawPlayerBase, drawUFO, drawCardIcon, ground, bar, glow, blob, setArt } from './art.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { Sound } from './audio.js';
@@ -98,7 +98,7 @@ class Game {
     this.hor = nearY - this.k;
     this.sNear = Math.min((cw / 2 - 4) / 5, ((nearY - farY) / 16) * 1.45);
     this.nearY = nearY; this.farY = farY;
-    this._bakeBg();
+    this._bakeBg(this.duel ?? null); // Sweep B fix: _proj runs on every resize — rebake the CURRENT duel's arena, not the classic one
   }
   _Z(y) { return 1 + (L - y) * (this.Zf - 1) / L; }
   sc(y) { return this.sNear / this._Z(y); }
@@ -114,29 +114,33 @@ class Game {
   _poly(g, pts) { g.beginPath(); pts.forEach(([x, y], i) => { const [px, py] = this.P(x, y); if (i) g.lineTo(px, py); else g.moveTo(px, py); }); g.closePath(); }
   _hexPts() { return [[CX - 3.6, 0], [CX + 3.6, 0], [10, HALF], [CX + 3.6, L], [CX - 3.6, L], [0, HALF]]; }
 
-  _bakeBg() {
+  _bakeBg(duel = null) {
     const cw = this.cw; const ch = this.ch; const d = this.dpr;
+    // Certification Sweep B: campaign duels rebake the arena in their
+    // stop's palette (ARENA_THEMES); free play keeps the classic look.
+    const T = arenaTheme(duel);
+    const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${a})`; };
     const c = this.bg || (this.bg = document.createElement('canvas'));
     c.width = Math.round(cw * d); c.height = Math.round(ch * d);
     const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
-    const sky = g.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, '#0a0430'); sky.addColorStop(0.5, '#1a0a4a'); sky.addColorStop(1, '#07041a');
+    const sky = g.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, T ? T.sky[0] : '#0a0430'); sky.addColorStop(0.5, T ? T.sky[1] : '#1a0a4a'); sky.addColorStop(1, T ? T.sky[2] : '#07041a');
     g.fillStyle = sky; g.fillRect(0, 0, cw, ch);
-    glow(g, cw * 0.2, ch * 0.2, cw * 0.7, 'rgba(255,60,200,.28)'); glow(g, cw * 0.85, ch * 0.5, cw * 0.8, 'rgba(40,120,255,.25)');
+    glow(g, cw * 0.2, ch * 0.2, cw * 0.7, T ? rgba(T.glow1, 0.28) : 'rgba(255,60,200,.28)'); glow(g, cw * 0.85, ch * 0.5, cw * 0.8, T ? rgba(T.glow2, 0.25) : 'rgba(40,120,255,.25)');
     let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + rnd() * 0.7})`; const r = 0.4 + rnd() * 1.4; g.beginPath(); g.arc(rnd() * cw, rnd() * ch, r, 0, TAU); g.fill(); }
     // platform slab (the side of the floating hexagon)
     const th = Math.max(10, (this.nearY - this.farY) * 0.035);
     const pts = this._hexPts();
-    g.save(); g.translate(0, th); this._poly(g, pts); g.fillStyle = '#0a0626'; g.fill(); g.restore();
+    g.save(); g.translate(0, th); this._poly(g, pts); g.fillStyle = T ? T.slab : '#0a0626'; g.fill(); g.restore();
     const sl = g.createLinearGradient(0, this.farY, 0, this.nearY + th);
     sl.addColorStop(0, '#5a1a7a'); sl.addColorStop(1, '#0e3a6a');
     g.save(); this._poly(g, pts); g.lineWidth = th * 2.2; g.lineJoin = 'round'; g.strokeStyle = 'rgba(0,0,0,.0)'; g.restore();
     // underside glow
-    glow(g, this.cx, this.nearY + th * 2, cw * 0.5, 'rgba(60,200,255,.25)');
+    glow(g, this.cx, this.nearY + th * 2, cw * 0.5, T ? rgba(T.glow2, 0.25) : 'rgba(60,200,255,.25)');
     // floor
     this._poly(g, pts);
     const fl = g.createLinearGradient(0, this.farY, 0, this.nearY);
-    fl.addColorStop(0, '#34104e'); fl.addColorStop(0.49, '#1c1048'); fl.addColorStop(0.51, '#0c2050'); fl.addColorStop(1, '#0a3466');
+    fl.addColorStop(0, T ? T.floor[0] : '#34104e'); fl.addColorStop(0.49, T ? T.floor[1] : '#1c1048'); fl.addColorStop(0.51, T ? T.floor[2] : '#0c2050'); fl.addColorStop(1, T ? T.floor[3] : '#0a3466');
     g.fillStyle = fl; g.fill();
     g.save(); this._poly(g, pts); g.clip();
     // honeycomb
@@ -148,8 +152,8 @@ class Game {
         g.beginPath();
         for (let k = 0; k < 6; k++) { const a = Math.PI / 6 + k * Math.PI / 3; const [px, py] = this.P(x + Math.cos(a) * hr * 0.97, y + Math.sin(a) * hr * 0.97); if (k) g.lineTo(px, py); else g.moveTo(px, py); }
         g.closePath();
-        g.strokeStyle = y < HALF ? 'rgba(255,100,220,.16)' : 'rgba(80,220,255,.17)'; g.stroke();
-        if (((row * 7 + col * 3) % 11) === 0) { g.fillStyle = y < HALF ? 'rgba(255,100,220,.07)' : 'rgba(80,220,255,.08)'; g.fill(); }
+        g.strokeStyle = y < HALF ? (T ? rgba(T.glow1, 0.16) : 'rgba(255,100,220,.16)') : (T ? rgba(T.glow2, 0.17) : 'rgba(80,220,255,.17)'); g.stroke();
+        if (((row * 7 + col * 3) % 11) === 0) { g.fillStyle = y < HALF ? (T ? rgba(T.glow1, 0.07) : 'rgba(255,100,220,.07)') : (T ? rgba(T.glow2, 0.08) : 'rgba(80,220,255,.08)'); g.fill(); }
       }
     }
     // centre line
@@ -159,10 +163,10 @@ class Game {
     g.restore();
     // neon rim
     const rim = g.createLinearGradient(0, this.farY, 0, this.nearY);
-    rim.addColorStop(0, '#ff3fd0'); rim.addColorStop(0.5, '#b070ff'); rim.addColorStop(1, '#35e0ff');
+    rim.addColorStop(0, T ? T.rim[0] : '#ff3fd0'); rim.addColorStop(0.5, T ? T.rim[1] : '#b070ff'); rim.addColorStop(1, T ? T.rim[2] : '#35e0ff');
     this._poly(g, pts); g.lineJoin = 'round';
     g.strokeStyle = rim; g.globalAlpha = 0.25; g.lineWidth = 9; g.stroke(); g.globalAlpha = 0.5; g.lineWidth = 5; g.stroke(); g.globalAlpha = 1; g.lineWidth = 2; g.stroke();
-    for (const [x, y] of pts) { const [px, py] = this.P(x, y); glow(g, px, py, 14, y < HALF ? '#ff3fd0' : y > HALF ? '#35e0ff' : '#c090ff'); }
+    for (const [x, y] of pts) { const [px, py] = this.P(x, y); glow(g, px, py, 14, y < HALF ? (T ? T.rim[0] : '#ff3fd0') : y > HALF ? (T ? T.rim[2] : '#35e0ff') : (T ? T.rim[1] : '#c090ff')); }
   }
 
   // ---- input -----------------------------------------------------------------------------------------------------------
@@ -331,6 +335,7 @@ class Game {
     this.voice.say('count');
     this._menuPic(false);
     this.duel = Number.isInteger(duel) && CAMPAIGN[duel] && campaignUnlocked(this.save, duel) ? duel : null;
+    this._bakeBg(this.duel); // Sweep B: the arena wears this duel's palette
     this.battleDiff = this.duel !== null ? CAMPAIGN[this.duel].diff : this.diff;
     this.mode = 'play'; this.layer.replaceChildren(); this.parts = []; this.texts = []; this.beams = []; this.fxs = []; this.sel = -1; this.endT = 0; this.shake = 0;
     this.battle = new Battle({ seed: (Date.now() & 0xffffff) + 1, difficulty: this.battleDiff });

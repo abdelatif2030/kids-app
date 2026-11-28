@@ -41,13 +41,28 @@ function ridge(x, W, seed, amp) {
   return y;
 }
 
+// Certification Sweep B: 12 levels share 4 sky themes, so each level also
+// gets a VARIANT (its occurrence index within the theme): the variant
+// re-seeds every painted layer, moves the sun, alternates the painted sky
+// picture deterministically and lays a tint wash — no two levels share a
+// backdrop any more.
+export function backdropVariantFor(levels, i) {
+  const theme = levels[i] && levels[i].theme;
+  let v = 0;
+  for (let k = 0; k < i; k++) if (levels[k].theme === theme) v++;
+  return v;
+}
+
+const VARIANT_TINTS = [null, 'rgba(255,170,60,0.10)', 'rgba(60,140,255,0.10)', 'rgba(200,60,120,0.09)'];
+
 export class Backdrop {
-  constructor(theme) {
+  constructor(theme, variant = 0) {
     this.theme = theme;
+    this.variant = variant | 0;
     this.c = SKIES[theme] ?? SKIES.jungle;
   }
 
-  setPics(p) { const a = p?.['sky_' + this.theme], b = p?.['sky_' + this.theme + '2']; this.pic = (a && b ? (Math.random() < 0.5 ? a : b) : a || b) || null; } // two painted skies per level, one is picked each time
+  setPics(p) { const a = p?.['sky_' + this.theme], b = p?.['sky_' + this.theme + '2']; this.pic = (a && b ? (this.variant % 2 ? b : a) : a || b) || null; } // two painted skies per theme; the level's variant picks one deterministically (Sweep B)
 
   /** (Re)paints the layers for a screen of w x h device pixels. */
   build(w, h) {
@@ -63,8 +78,8 @@ export class Backdrop {
     grd.addColorStop(1, c.low);
     g.fillStyle = grd;
     g.fillRect(0, 0, w, h);
-    const sx = w * 0.78;
-    const sy = h * 0.42;
+    const sx = w * (0.78 - 0.17 * this.variant); // Sweep B: the sun travels per level
+    const sy = h * (0.42 - 0.05 * this.variant);
     const glow = g.createRadialGradient(sx, sy, 0, sx, sy, Math.max(w, h) * 0.6);
     glow.addColorStop(0, 'rgba(255,240,200,0.95)');
     glow.addColorStop(0.08, 'rgba(255,230,170,0.6)');
@@ -90,7 +105,7 @@ export class Backdrop {
     }
     g.restore();
     // a few soft clouds
-    const r0 = rng(3);
+    const r0 = rng(3 + this.variant * 13);
     for (let i = 0; i < 6; i++) {
       const cx = r0() * w;
       const cy = h * (0.08 + r0() * 0.25);
@@ -108,6 +123,8 @@ export class Backdrop {
       // a soft dark band at the top keeps the HUD readable over bright painted clouds
       const tg = g.createLinearGradient(0, 0, 0, h * 0.25); tg.addColorStop(0, 'rgba(10,20,20,0.32)'); tg.addColorStop(1, 'rgba(10,20,20,0)'); g.fillStyle = tg; g.fillRect(0, 0, w, h * 0.25);
     }
+    const tint = VARIANT_TINTS[this.variant % VARIANT_TINTS.length];
+    if (tint) { g.fillStyle = tint; g.fillRect(0, 0, w, h); }
     this.sky = sky;
 
     const LW = Math.max(w * 1.5, h * 1.6);
@@ -124,7 +141,7 @@ export class Backdrop {
     const g = cv.getContext('2d');
     // two ranges of tall, misty mountains
     const tall = this.theme === 'jungle' ? 1.6 : 1;
-    for (const [base, amp, col, seed, alpha] of [[0.5, 0.12 * tall, c.farMist, 11, 0.8], [0.6, 0.14 * tall, c.far, 17, 0.9]]) {
+    for (const [base, amp, col, seed, alpha] of [[0.5, 0.12 * tall, c.farMist, 11 + this.variant * 101, 0.8], [0.6, 0.14 * tall, c.far, 17 + this.variant * 101, 0.9]]) {
       g.beginPath();
       g.moveTo(0, h);
       for (let x = 0; x <= W; x += 6) {
@@ -140,7 +157,7 @@ export class Backdrop {
     }
     if (this.theme === 'jungle' || this.theme === 'ruins') {
       // thin waterfalls
-      const r = rng(5);
+      const r = rng(5 + this.variant * 7);
       for (let i = 0; i < 4; i++) {
         const x = r() * W;
         const top = h * (0.3 + r() * 0.15);
@@ -150,7 +167,7 @@ export class Backdrop {
     }
     if (this.theme === 'temple') {
       // a distant stepped pyramid in the haze
-      const r = rng(9);
+      const r = rng(9 + this.variant * 7);
       for (let i = 0; i < 2; i++) {
         const cx = W * (0.25 + i * 0.5) + r() * W * 0.1;
         const base = h * 0.62;
@@ -174,7 +191,7 @@ export class Backdrop {
     const c = this.c;
     const cv = canvas(W, h);
     const g = cv.getContext('2d');
-    const r = rng(this.theme.length * 31);
+    const r = rng(this.theme.length * 31 + this.variant * 131);
     const ground = h * 0.72;
     if (this.theme === 'jungle' || this.theme === 'oasis') {
       // canopy of round trees and palms
@@ -233,7 +250,7 @@ export class Backdrop {
     const c = this.c;
     const cv = canvas(W, h);
     const g = cv.getContext('2d');
-    const r = rng(this.theme.length * 77);
+    const r = rng(this.theme.length * 77 + this.variant * 173);
     // big leaves and ferns low on the screen
     const base = h * 0.82;
     for (let i = 0; i < 40; i++) {

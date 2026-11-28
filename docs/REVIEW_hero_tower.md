@@ -144,3 +144,47 @@ not heard. No new spoken lines were needed, so nothing for Instinct.
 
 **Owner question:** none blocking. Note the win card's "all chapters
 done" line now triggers after chapter 8, as derived from CHAPTERS.length.
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 8 chapters × 12 floors + dragon roof (104 rooms).
+
+| ch | theme | place | backdrop key |
+|---|---|---|---|
+| 1 | castle | citadel | castle/citadel |
+| 2 | ice | catherine | ice/catherine |
+| 3 | fire | pharos | fire/pharos |
+| 4 | castle | nubia | castle/nubia — dunes + palms |
+| 5 | ice | shali | ice/shali — oasis + palms |
+| 6 | fire | philae | fire/philae — Nile island temple |
+| 7 | sea | qaitbey | sea/qaitbey |
+| 8 | dawn | zweila | dawn/zweila |
+
+**Cycle 1 (audit) — ❌ found:** paintSky/drawRoom keyed on theme only
+→ chapters 4/5/6 were visually identical to 1/2/3. **Fix (e917c1a7):**
+place-keyed sky dressing + room tints/pennants; test pins distinct
+theme+place keys for all 8 chapters.
+
+**Cycle 2 (browser, ~/workspace/audit/cert_b/hero_tower/cycle2/):**
+the run was clean — fresh Play into ch1, all 8 chapter segments
+clicked with correct (theme, place) probes, old 6-chapter save →
+unlocked 7 with stars intact, garbage save → clean menu, 0 page
+errors — BUT frame review judged the Nubia dressing present yet not
+CLEAR against the painted castle sky (palms small at the margins,
+washes at 0.10 alpha). **Clarity fix (07db1100):** washes, bands and
+room tints roughly doubled, palms taller, Philae's Nile band raised.
+Suite 29/29.
+
+**Cycles 3–4:** two confirmation rounds required after 07db1100 —
+see docs/AI_WORK_LOG_CERT_B.md.
+
+**Perf:** canvas game; rAF under 4× throttle mean 332 ms — an
+environment floor on this shared VM, not device evidence. The
+protocol's full climb (104 floors) is covered by the sim solver
+tests; browser frames cover every chapter's first floors.
+
+**Add-to-instinct candidates:** none new found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear, the
+in-game pause button exercised by hand (the driver used Esc, which
+this game does not bind; play continued without error).

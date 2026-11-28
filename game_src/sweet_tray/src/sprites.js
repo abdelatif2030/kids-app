@@ -184,12 +184,19 @@ export const SPRITE_FILL = 0.74; // body diameter / canvas size
 // ---------- the bakery background ----------
 function scallop(g, cx, cy, r, n, bump) { g.beginPath(); for (let i = 0; i < n; i++) { const a0 = (i / n) * TAU; const a1 = ((i + 1) / n) * TAU; const am = (a0 + a1) / 2; g.arc(cx + Math.cos(am) * r, cy + Math.sin(am) * r, bump, a0 + Math.PI * 0.5 + Math.PI * 0.0 - 0.001, a1 + Math.PI * 1.5, false); } g.closePath(); }
 
-export function drawBackground(g, W, H, plate, layout, board = 'shop') {
+
+// Certification Sweep B: within a chapter the board scene repeats for 9
+// levels, so each level dresses it differently — a rotating table tint,
+// rotated bunting colours, shifted decor seeds and moved details.
+const VARIANT_TINTS = ['rgba(0,0,0,0)', 'rgba(255,120,160,0.08)', 'rgba(255,190,60,0.08)', 'rgba(120,220,140,0.08)', 'rgba(90,170,255,0.08)', 'rgba(170,120,255,0.08)', 'rgba(255,130,80,0.08)', 'rgba(80,220,210,0.08)', 'rgba(240,90,120,0.07)'];
+function rotCols(cols, v) { return cols.map((_, i) => cols[(i + v) % cols.length]); }
+export function drawBackground(g, W, H, plate, layout, board = 'shop', variant = 0) {
   // Phase 2E Batch F: the board itself changes per chapter. 'shop' is the
   // original bakery look below; the other three boards have their own scenes.
-  if (board === 'ramadan') return drawRamadan(g, W, H, plate, layout);
-  if (board === 'mawled') return drawMawled(g, W, H, plate, layout);
-  if (board === 'picnic') return drawPicnic(g, W, H, plate, layout);
+  const v = ((variant | 0) % 9 + 9) % 9;
+  if (board === 'ramadan') return drawRamadan(g, W, H, plate, layout, v);
+  if (board === 'mawled') return drawMawled(g, W, H, plate, layout, v);
+  if (board === 'picnic') return drawPicnic(g, W, H, plate, layout, v);
   // wall
   const wallH = Math.max(plate.cy - plate.r * 0.55, H * 0.2);
   g.fillStyle = lin(g, 0, 0, 0, wallH, '#fff4e6', '#ffe0ec'); g.fillRect(0, 0, W, wallH + 40);
@@ -201,13 +208,14 @@ export function drawBackground(g, W, H, plate, layout, board = 'shop') {
   // wooden table
   const ty = wallH + 30;
   g.fillStyle = lin(g, 0, ty, 0, H, '#f3cf9c', '#d9a56a'); g.fillRect(0, ty, W, H - ty);
+  g.fillStyle = VARIANT_TINTS[v]; g.fillRect(0, ty, W, H - ty); // Sweep B: per-level table tint
   g.strokeStyle = 'rgba(140,90,40,.22)'; g.lineWidth = 2;
   for (let y = ty + 38; y < H; y += 44) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
-  const r = seeded(5); for (let i = 0; i < 40; i++) { const x = r() * W; const y = ty + 20 + r() * (H - ty - 20); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 20 + r() * 40, y + (r() - 0.5) * 4); g.stroke(); }
+  const r = seeded(5 + v); for (let i = 0; i < 40; i++) { const x = r() * W; const y = ty + 20 + r() * (H - ty - 20); g.beginPath(); g.moveTo(x, y); g.lineTo(x + 20 + r() * 40, y + (r() - 0.5) * 4); g.stroke(); }
   g.fillStyle = '#fff4d8'; g.fillRect(0, ty - 4, W, 6);
   g.fillStyle = 'rgba(120,70,30,.35)'; g.fillRect(0, ty + 2, W, 4);
   // bunting
-  const cols = ['#ff8fb8', '#8fe3c8', '#ffe08a', '#b7a0ff'];
+  const cols = rotCols(['#ff8fb8', '#8fe3c8', '#ffe08a', '#b7a0ff'], v);
   const n = Math.max(6, Math.round(W / 56));
   g.strokeStyle = '#c47a9a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, layout.buntY); g.quadraticCurveTo(W / 2, layout.buntY + 26, W, layout.buntY); g.stroke();
   for (let i = 0; i < n; i++) {
@@ -237,12 +245,12 @@ export function drawBackground(g, W, H, plate, layout, board = 'shop') {
 // board, frame and dressing around them do.
 
 // Chapter 2: Ramadan nights — a copper tray on a red Ramadan table, lanterns above.
-function drawRamadan(g, W, H, plate, layout) {
+function drawRamadan(g, W, H, plate, layout, v = 0) {
   const { cx, cy, r: pr } = plate;
   // night wall
   const wallH = Math.max(cy - pr * 0.55, H * 0.2);
   g.fillStyle = lin(g, 0, 0, 0, wallH + 40, '#241d4e', '#4a2a6e'); g.fillRect(0, 0, W, wallH + 40);
-  const rs = seeded(9);
+  const rs = seeded(9 + v);
   g.fillStyle = 'rgba(255,244,190,.85)';
   for (let i = 0; i < 46; i++) { const x = rs() * W; const y = rs() * (wallH + 20); g.beginPath(); g.arc(x, y, 1 + rs() * 1.6, 0, TAU); g.fill(); }
   for (let i = 0; i < 7; i++) sparkle(g, rs() * W, rs() * wallH, 4 + rs() * 3, 'rgba(255,240,170,.9)');
@@ -255,13 +263,14 @@ function drawRamadan(g, W, H, plate, layout) {
   // Ramadan tablecloth
   const ty = wallH + 30;
   g.fillStyle = lin(g, 0, ty, 0, H, '#8c2434', '#5e1424'); g.fillRect(0, ty, W, H - ty);
+  g.fillStyle = VARIANT_TINTS[v]; g.fillRect(0, ty, W, H - ty); // Sweep B
   g.fillStyle = 'rgba(255,196,86,.16)';
   const step = 46;
   for (let y = ty + 24, row = 0; y < H + step; y += step, row++) for (let x = (row % 2) * (step / 2); x < W + step; x += step) { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-6, -6, 12, 12); g.restore(); }
   g.fillStyle = '#f4b942'; g.fillRect(0, ty - 4, W, 5);
   g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, ty + 1, W, 4);
   // lantern string instead of bunting
-  const cols = ['#ffb84d', '#ff8a5c', '#ffd968', '#7ae0c8'];
+  const cols = rotCols(['#ffb84d', '#ff8a5c', '#ffd968', '#7ae0c8'], v);
   const n = 5;
   g.strokeStyle = '#1c1440'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, layout.buntY); g.quadraticCurveTo(W / 2, layout.buntY + 26, W, layout.buntY); g.stroke();
   for (let i = 0; i < n; i++) {
@@ -294,19 +303,20 @@ function drawRamadan(g, W, H, plate, layout) {
 }
 
 // Chapter 3: a Mawled festival stall — sweets on a wooden stall shelf, striped awning above.
-function drawMawled(g, W, H, plate, layout) {
+function drawMawled(g, W, H, plate, layout, v = 0) {
   const { cx, cy, r: pr } = plate;
   // warm wall + stall counter
   const wallH = Math.max(cy - pr * 0.55, H * 0.2);
   g.fillStyle = lin(g, 0, 0, 0, wallH + 40, '#fff0d4', '#ffd9ae'); g.fillRect(0, 0, W, wallH + 40);
   const ty = wallH + 30;
   g.fillStyle = lin(g, 0, ty, 0, H, '#c98d54', '#a06a34'); g.fillRect(0, ty, W, H - ty);
+  g.fillStyle = VARIANT_TINTS[v]; g.fillRect(0, ty, W, H - ty); // Sweep B
   g.strokeStyle = 'rgba(110,64,20,.25)'; g.lineWidth = 2;
   for (let y = ty + 40; y < H; y += 46) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
   g.fillStyle = '#8a5426'; g.fillRect(0, ty - 4, W, 7);
   // back shelves with sweet jars (behind / above the board)
-  const jarCols = ['#ff8fb8', '#8fe3c8', '#ffe08a', '#b7a0ff', '#8fd0ff', '#ffb38a'];
-  const jr = seeded(21);
+  const jarCols = rotCols(['#ff8fb8', '#8fe3c8', '#ffe08a', '#b7a0ff', '#8fd0ff', '#ffb38a'], v);
+  const jr = seeded(21 + v);
   for (const sy of [wallH * 0.52, wallH * 0.86]) {
     g.fillStyle = '#a06a34'; g.fillRect(W * 0.04, sy + 16, W * 0.92, 7);
     g.fillStyle = 'rgba(90,50,15,.35)'; g.fillRect(W * 0.04, sy + 23, W * 0.92, 4);
@@ -321,7 +331,7 @@ function drawMawled(g, W, H, plate, layout) {
   const ah = layout.buntY + 40;
   const stripeW = Math.max(26, W / 18);
   g.save(); g.beginPath(); g.rect(0, 0, W, ah); g.clip();
-  for (let x = 0, i = 0; x < W + stripeW; x += stripeW, i++) { g.fillStyle = i % 2 ? '#fff6ea' : '#e2483d'; g.fillRect(x, 0, stripeW, ah); }
+  for (let x = 0, i = v % 2; x < W + stripeW; x += stripeW, i++) { g.fillStyle = i % 2 ? '#fff6ea' : '#e2483d'; g.fillRect(x, 0, stripeW, ah); }
   g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, ah - 10, W, 10);
   g.restore();
   for (let x = 0, i = 0; x < W + stripeW; x += stripeW, i++) { g.beginPath(); g.arc(x + stripeW / 2, ah, stripeW / 2, 0, Math.PI); g.fillStyle = i % 2 ? '#fff6ea' : '#e2483d'; g.fill(); g.lineWidth = 1.6; g.strokeStyle = 'rgba(120,40,30,.4)'; g.stroke(); }
@@ -348,13 +358,13 @@ function drawMawled(g, W, H, plate, layout) {
 }
 
 // Chapter 4: a family picnic — sweets on a red gingham cloth over the grass.
-function drawPicnic(g, W, H, plate, layout) {
+function drawPicnic(g, W, H, plate, layout, v = 0) {
   const { cx, cy, r: pr } = plate;
   // sky strip
   const skyH = Math.max(cy - pr * 1.02, H * 0.14);
   g.fillStyle = lin(g, 0, 0, 0, skyH, '#aee3ff', '#d8f4ff'); g.fillRect(0, 0, W, skyH);
   // sun + clouds
-  const sx = W * 0.1; const sy = skyH * 0.42; const sr = Math.min(W, H) * 0.045;
+  const sx = W * (0.1 + 0.09 * v); const sy = skyH * 0.42; // Sweep B: the sun travels per level const sr = Math.min(W, H) * 0.045;
   g.save(); g.shadowColor = 'rgba(255,200,60,.85)'; g.shadowBlur = 20; g.fillStyle = '#ffd23e'; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill(); g.restore();
   g.fillStyle = 'rgba(255,255,255,.92)';
   for (const [clx, cly, cls] of [[W * 0.42, skyH * 0.4, 1], [W * 0.74, skyH * 0.55, 0.75], [W * 0.9, skyH * 0.3, 0.6]]) {
@@ -362,7 +372,7 @@ function drawPicnic(g, W, H, plate, layout) {
   }
   // grass
   g.fillStyle = lin(g, 0, skyH, 0, H, '#8ed07a', '#5da244'); g.fillRect(0, skyH, W, H - skyH);
-  const gr = seeded(13);
+  const gr = seeded(13 + v);
   g.strokeStyle = 'rgba(46,110,32,.5)'; g.lineWidth = 2; g.lineCap = 'round';
   for (let i = 0; i < 130; i++) { const x = gr() * W; const y = skyH + 8 + gr() * (H - skyH - 8); const hgt = 6 + gr() * 8; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + (gr() - 0.5) * 5, y - hgt * 0.6, x + (gr() - 0.5) * 8, y - hgt); g.stroke(); }
   // tiny flowers away from the cloth
@@ -379,7 +389,7 @@ function drawPicnic(g, W, H, plate, layout) {
   g.save(); scallop(g, cx, cy, pr * 1.12, 26, pr * 0.075); g.clip();
   const band = pr / 3.4;
   g.fillStyle = 'rgba(232,72,61,.34)';
-  for (let x = cx - pr * 1.2; x < cx + pr * 1.2; x += band * 2) g.fillRect(x, cy - pr * 1.25, band, pr * 2.5);
+  for (let x = cx - pr * 1.2 + (v % 3) * band * 0.5; x < cx + pr * 1.2; x += band * 2) g.fillRect(x, cy - pr * 1.25, band, pr * 2.5);
   for (let y = cy - pr * 1.2; y < cy + pr * 1.2; y += band * 2) g.fillRect(cx - pr * 1.25, y, pr * 2.5, band);
   g.beginPath(); g.arc(cx, cy, pr * 0.92, 0, TAU); g.fillStyle = 'rgba(255,255,255,.28)'; g.fill();
   g.restore();

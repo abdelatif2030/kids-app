@@ -50,6 +50,33 @@ export function guideEntries(save) {
  * album's tap-to-listen wiring is testable. */
 export function reefClipName(level) { return `reef${level.id}_1`; }
 
+/** Which backdrop a level shows: one of the 7 painted reef plates, plus a
+ * code-drawn variant grade for the southern reefs (levels 8–10, indices
+ * 7–9) so no two levels share a background (Certification Sweep B). The
+ * plates themselves are never modified — main.js paints the variant onto
+ * a canvas copy at load. Pure. */
+// Sweep B (round 2): frame diffs proved the backdrop plate is ~invisible
+// in play — the corridor fills the screen. The VISIBLE water mood is the
+// fog + sand tint, so every reef also gets its own fog colour and sand
+// tint; the far end of the corridor (where foes arrive) changes clearly.
+const REEF_MOODS = [
+  { fog: '#3aa8e0', sand: '#ffffff' }, // 1 Ras Mohammed — classic blue
+  { fog: '#2fbfae', sand: '#eafffa' }, // 2 Tiran — teal
+  { fog: '#2a6fd0', sand: '#dfeaff' }, // 3 Blue Hole — deep blue
+  { fog: '#3ac8c0', sand: '#eafffd' }, // 4 turquoise shallows
+  { fog: '#4a9ad8', sand: '#eaf4ff' }, // 5 lagoon blue
+  { fog: '#7a6ad8', sand: '#efeaff' }, // 6 violet shallows
+  { fog: '#2a8ab0', sand: '#e6f6ff' }, // 7 strait steel-blue
+  { fog: '#6ab87a', sand: '#fff6da' }, // 8 Marsa Alam — warm seagrass green
+  { fog: '#5a4ab8', sand: '#e6e2ff' }, // 9 Elphinstone — deep violet
+  { fog: '#1a7a8a', sand: '#dcf6f2' }, // 10 Brothers — deep teal
+];
+export function reefBackdrop(i) {
+  const idx = Math.max(0, Math.min(LEVELS.length - 1, Math.floor(Number(i)) || 0));
+  const mood = REEF_MOODS[idx];
+  return { plate: (idx % 7) + 1, variant: idx >= 7 ? idx - 6 : 0, fog: mood.fog, sand: mood.sand };
+}
+
 export const POWERS = [
   { id: 'repair', icon: '🧱', ar: 'صلّح القلعة', en: 'Repair the fortress', sub: ['+٣٥ للسور', '+35 wall'] },
   { id: 'shell', icon: '🐚', ar: 'صدفة دوّارة', en: 'Spinning shell', sub: ['تخبط في الحيطان وتضرب', 'Bounces off the walls'] },

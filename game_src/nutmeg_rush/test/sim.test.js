@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Match, LEVELS, VENUES, PITCH, SKINS, LIVES, BALL_SPEED, normalizeSave, buySkin, selectSkin, LEG_OFF, COMET_TIME, TRIGGER_DIST } from '../src/sim.js';
+import { Match, LEVELS, VENUES, PITCH, SKINS, LIVES, BALL_SPEED, normalizeSave, buySkin, selectSkin, LEG_OFF, COMET_TIME, TRIGGER_DIST , VENUE_LOOKS, venueLook } from '../src/sim.js';
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const STAND = ['idle', 'chase', 'windup', 'recover', 'cheer', 'stun'];
@@ -332,4 +332,13 @@ test('kind rules: par time never grades stars — a slow clean goal beats a fast
   const tricky = new Match({ level: 0, seed: 3 });
   tricky.goals = 1; tricky.stats.nutmegs = tricky.def.trickGoal; tricky.time = 9999;
   assert.equal(tricky.result().stars, 3); // goal + tricks + clean
+});
+
+test('Certification Sweep B: 4 venues, 4 distinct night looks', () => {
+  assert.equal(VENUE_LOOKS.length, 4);
+  assert.equal(new Set(LEVELS.map((l) => l.venue)).size, 4);
+  assert.equal(new Set(VENUE_LOOKS.map((v) => v.bg)).size, 4);
+  assert.equal(new Set(VENUE_LOOKS.map((v) => v.crowd.join(','))).size, 4);
+  assert.equal(venueLook(3), VENUE_LOOKS[3]);
+  assert.equal(venueLook(99), VENUE_LOOKS[3]);
 });

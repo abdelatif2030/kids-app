@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { HEROES, createState, fire, step, cloneState, heroes, foes, LEVELS, HERO_ORDER, previewPath, teamHp, normalizeSave, W, H } from '../src/sim.js';
+import { HEROES, createState, fire, step, cloneState, heroes, foes, LEVELS, HERO_ORDER, previewPath, teamHp, normalizeSave, W, H , CHAPTER_GRADES, chapterGrade } from '../src/sim.js';
 
 function runShot(s, cap = 4000) { let n = 0; while (s.phase === 'shot' && n++ < cap) step(s); return n; }
 function runAll(s, cap = 8000) { let n = 0; while ((s.phase === 'shot' || s.phase === 'enemy') && n++ < cap) step(s); }
@@ -253,4 +253,14 @@ test('Phase 2E show finale: performers never hurt the heroes — the routine is 
   assert.equal(s.taken, 0, 'no hero took damage in the show');
   assert.equal(teamHp(s), 264, 'full team health at the curtain call');
   assert.ok(turns <= 15, `show finished in ${turns} turns`);
+});
+
+test('Certification Sweep B: 16 chapters, 16 distinct colour grades', () => {
+  assert.equal(CHAPTER_GRADES.length, LEVELS.length);
+  const tints = new Set(CHAPTER_GRADES.map((g) => g.tint));
+  const bunts = new Set(CHAPTER_GRADES.map((g) => g.bunt.join(',')));
+  assert.equal(tints.size, LEVELS.length);
+  assert.equal(bunts.size, LEVELS.length);
+  assert.equal(chapterGrade(1), CHAPTER_GRADES[0]);
+  assert.equal(chapterGrade(LEVELS.length), CHAPTER_GRADES[LEVELS.length - 1]);
 });

@@ -429,3 +429,15 @@ export class Match {
     return { goal: true, reason: null, stars, coins, tricks, time: this.time, score: Math.round(this.score), stats: { ...this.stats } };
   }
 }
+
+// Certification Sweep B: the four venues (Hara, School, Club, Cairo
+// Stadium) each get their own night — sky/fog colour, hemisphere light
+// and the crowd's colours. One shared night stadium for all 12 levels
+// was a ❌.
+export const VENUE_LOOKS = [
+  { bg: '#26143a', hemi: '#ffb48a', crowd: ['#ff8a5a', '#ffd23a', '#ff5a5a', '#ffffff', '#ff8ac8', '#6aeaa0', '#3aa8ff'] }, // 0 Hara dusk
+  { bg: '#0a1a3a', hemi: '#9ab4ff', crowd: ['#ffffff', '#3a8ae8', '#e83a3a', '#ffd23a', '#7ad0ff', '#2a5ab8', '#f0f6ff'] }, // 1 School night
+  { bg: '#0a2618', hemi: '#a8ffc8', crowd: ['#2fa85a', '#ffffff', '#ffd23a', '#6aeaa0', '#1a7a3a', '#e8fff0', '#3ac8c0'] }, // 2 Club green night
+  { bg: '#070d26', hemi: '#c8d8ff', crowd: ['#e83a3a', '#ffffff', '#222228', '#ffd23a', '#e83a3a', '#f6f6f6', '#c8a83a'] }, // 3 Cairo Stadium grand night
+];
+export function venueLook(v) { return VENUE_LOOKS[Math.max(0, Math.min(VENUE_LOOKS.length - 1, v | 0))]; }

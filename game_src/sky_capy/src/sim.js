@@ -35,8 +35,8 @@ export const STOPS = [
   { id: 'edfu', ar: 'إدفو', en: 'Edfu', base: 1, sky: 1, island: 0, boss: 'captain' },
   { id: 'luxor', ar: 'الأقصر', en: 'Luxor', base: 2, sky: 2, island: 1, boss: 'heron' },
   { id: 'qena', ar: 'قنا', en: 'Qena', base: 3, sky: 0, island: 2, boss: 'captain' },
-  { id: 'cairo', ar: 'القاهرة', en: 'Cairo', base: 1, sky: 2, island: 1, boss: 'heron' },
-  { id: 'alexandria', ar: 'الإسكندرية', en: 'Alexandria', base: 3, sky: 0, island: 2, boss: 'heron' },
+  { id: 'cairo', ar: 'القاهرة', en: 'Cairo', base: 1, sky: 1, island: 2, boss: 'heron' },
+  { id: 'alexandria', ar: 'الإسكندرية', en: 'Alexandria', base: 3, sky: 0, island: 1, boss: 'heron' },
 ];
 /** The second boss kind: the Storm Heron — faster, tougher, tighter bolt fan, summons gyros. */
 export const BOSS_KINDS = {

@@ -3,7 +3,7 @@
 // Turn-based physics battle: pull a hero back and let go, chain-hit goblins off crystals and teammates, then the goblins move.
 // Rules/physics live in sim.js (deterministic, tested). This file draws everything in code on a 2D canvas, no art files.
 import {
-  createState, fire, step, drain, previewPath, heroes, foes, teamHp, teamMax, LEVELS, HEROES, HERO_ORDER, W, H, DT, normalizeSave, upgradeCost,
+  createState, fire, step, drain, previewPath, heroes, foes, teamHp, teamMax, LEVELS, HEROES, HERO_ORDER, W, H, DT, normalizeSave, upgradeCost, chapterGrade,
 } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -236,6 +236,9 @@ class Game {
     const sky = g.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, '#cfe2f3'); sky.addColorStop(0.5, '#e6f1fa'); sky.addColorStop(1, '#d4e6f4');
     if (ART.bg_festival) g.clearRect(0, 0, cw, ch); // the painted festival (root background) shows through
     else { g.fillStyle = sky; g.fillRect(0, 0, cw, ch); }
+    // Certification Sweep B: the chapter's colour grade over the margins.
+    const GR = chapterGrade(this.level || 1);
+    g.fillStyle = GR.tint; g.fillRect(0, 0, cw, ch);
     for (let i = 0; i < 60; i++) R();
     // snowy hills + trees in the margins
     g.fillStyle = '#e8f1fb'; g.beginPath(); g.moveTo(0, ch); for (let x = 0; x <= cw; x += 12) g.lineTo(x, ch - 12 - Math.sin(x * 0.02) * 8 - 8); g.lineTo(cw, ch); g.fill();
@@ -248,7 +251,7 @@ class Game {
     }
     // crowd peeking over the rim (top and sides)
     const crowd = (x, y) => {
-      const c = ['#e8384f', '#ffd23a', '#3a8ae0', '#7a3ab8', '#ff8a3a', '#2fa85a'][(R() * 6) | 0];
+      const c = GR.bunt[(R() * GR.bunt.length) | 0]; // Sweep B: the crowd wears the chapter's colours
       g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(x, y, sc * 1.3, 0, TAU); g.fill();
       g.fillStyle = c; g.beginPath(); g.arc(x, y - sc * 0.5, sc * 1.35, Math.PI, 0); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y - sc * 1.9, sc * 0.4, 0, TAU); g.fill();
       g.fillStyle = '#222'; g.beginPath(); g.arc(x - sc * 0.45, y + sc * 0.05, sc * 0.13, 0, TAU); g.fill(); g.beginPath(); g.arc(x + sc * 0.45, y + sc * 0.05, sc * 0.13, 0, TAU); g.fill();
@@ -256,6 +259,20 @@ class Game {
     };
     for (let x = ox - sc * 2; x < ox + W * sc + sc * 3; x += sc * 3.4) { crowd(x + R() * sc, oy - sc * 4.1 + R() * sc * 0.6); }
     for (let y = oy; y < oy + H * sc; y += sc * 5) { if (ox > sc * 5) { crowd(ox - sc * 3.4, y); crowd(ox + W * sc + sc * 3.4, y + sc * 2); } }
+    // Sweep B: a bunting garland in the chapter's colours across the top
+    {
+      const bw = sc * 3.4, sag = sc * 1.6, top = sc * 0.7;
+      g.strokeStyle = 'rgba(60,40,20,.55)'; g.lineWidth = Math.max(1, sc * 0.22);
+      g.beginPath(); g.moveTo(-bw, top);
+      for (let x = -bw; x <= cw + bw; x += bw) g.lineTo(x, top + Math.sin((x / cw) * Math.PI) * sag + sag * 0.4);
+      g.stroke();
+      let bi = 0;
+      for (let x = 0; x < cw; x += bw) {
+        const y0 = top + Math.sin((x / cw) * Math.PI) * sag + sag * 0.4;
+        g.fillStyle = GR.bunt[bi++ % GR.bunt.length];
+        g.beginPath(); g.moveTo(x, y0); g.lineTo(x + bw, y0 + sag * 0.12); g.lineTo(x + bw * 0.5, y0 + sc * 2.4); g.closePath(); g.fill();
+      }
+    }
     // wooden rim
     const rim = sc * 3;
     const wood = g.createLinearGradient(0, oy - rim, 0, oy + H * sc + rim); wood.addColorStop(0, '#b87a3a'); wood.addColorStop(0.5, '#8a5222'); wood.addColorStop(1, '#6a3a16');

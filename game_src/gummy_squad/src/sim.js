@@ -613,3 +613,21 @@ export class Run {
     }
   }
 }
+
+// Certification Sweep B: every stage fights under its OWN sky — the ten
+// places (Sweet Shop, Ramadan Tent, Hara Bakery, Moulid, Eid Night...)
+// each get a sky gradient, fog, floor checker and light palette. Stage 1
+// keeps the original violet Sweet Shop look.
+export const STAGE_SKIES = [
+  { sky: ['#171040', '#3a2a80', '#6a4aa8'], fog: '#3a2a80', floor: ['#7a62c8', '#6c54ba'], emissive: '#5a3aa0', outer: '#3a2a80', rim: '#ff9ad8', glow: '#ffc0f0' }, // 1 Sweet Shop
+  { sky: ['#0c1030', '#232a6a', '#7a5a2a'], fog: '#232a6a', floor: ['#5a4a9a', '#4a3a86'], emissive: '#8a6a2a', outer: '#232a6a', rim: '#ffd23a', glow: '#ffe8a8' }, // 2 Ramadan Tent
+  { sky: ['#2a1408', '#8a4a1a', '#e88a4a'], fog: '#8a4a1a', floor: ['#c88a5a', '#b87a4a'], emissive: '#7a4a1a', outer: '#5a3010', rim: '#ffb03a', glow: '#ffd9a8' }, // 3 Hara Bakery
+  { sky: ['#2e0830', '#a83a7a', '#e86ab0'], fog: '#7a2a5e', floor: ['#c86ab0', '#b85aa0'], emissive: '#8a2a6a', outer: '#4e1440', rim: '#ff8ad0', glow: '#ffc0e8' }, // 4 Moulid
+  { sky: ['#04222e', '#0e5a6a', '#2a9ab0'], fog: '#0e4a5a', floor: ['#4aa8b8', '#3a98a8'], emissive: '#0e5a6a', outer: '#0a3444', rim: '#7af0e8', glow: '#a8f0ff' }, // 5 Eid Night
+  { sky: ['#220a33', '#6a2a8a', '#c86ad8'], fog: '#4e2066', floor: ['#a86ad0', '#9860c0'], emissive: '#6a2a8a', outer: '#33134d', rim: '#e88aff', glow: '#f0c0ff' }, // 6 Eid Feast
+  { sky: ['#33120a', '#b3541e', '#f08a3a'], fog: '#8a4416', floor: ['#d08a4a', '#c07a3e'], emissive: '#8a4a12', outer: '#542a0c', rim: '#ffc46a', glow: '#ffe0b0' }, // 7 Moulid Stall
+  { sky: ['#2b0f1e', '#8a3a5e', '#e88aa8'], fog: '#66284a', floor: ['#c88aa8', '#b87a98'], emissive: '#8a3a5e', outer: '#471c30', rim: '#ffb0c8', glow: '#ffd9e4' }, // 8 Grand Halawani
+  { sky: ['#060d24', '#14335e', '#1f6f8f'], fog: '#10294a', floor: ['#5a86b8', '#4a76a8'], emissive: '#14335e', outer: '#0c1e3a', rim: '#6ad0ff', glow: '#bfe8ff' }, // 9 Ramadan Market
+  { sky: ['#241503', '#7a5410', '#d9a83a'], fog: '#5e420e', floor: ['#d9b45a', '#c9a44a'], emissive: '#7a5410', outer: '#3d2a08', rim: '#ffe28a', glow: '#fff0b8' }, // 10 Grand Eid Banquet
+];
+export function stageSky(i) { return STAGE_SKIES[Math.max(0, Math.min(STAGE_SKIES.length - 1, i | 0))]; }

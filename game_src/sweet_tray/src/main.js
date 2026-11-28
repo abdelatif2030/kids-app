@@ -135,7 +135,7 @@ class UI {
   _bg() {
     const c = document.createElement('canvas'); c.width = Math.round(this.cw * this.dpr); c.height = Math.round(this.ch * this.dpr);
     const g = c.getContext('2d'); g.scale(this.dpr, this.dpr);
-    drawBackground(g, this.cw, this.ch, this.L.plate, this.L, this.boardId || 'shop');
+    drawBackground(g, this.cw, this.ch, this.L.plate, this.L, this.boardId || 'shop', this.n || 0); // Sweep B: per-level dressing variant
     this.bg = c;
   }
 

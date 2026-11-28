@@ -143,3 +143,45 @@ eyeballed — the tour map (duel 1 open, 2–8 locked), a live duel-1
 match with its landmark pill, and a free-play match at 3 sizes.
 Not tested on a real device; the album screen was code-reviewed and
 shares the verified menu flow but was not separately screenshotted.
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — Campaign (Nile tour, sequential unlock): 8 duels.
+
+| duel | stop | difficulty | arena (Sweep B) |
+|---|---|---|---|
+| 1 | Aswan | easy | dawn rose-gold |
+| 2 | Philae Island | easy | river-noon teal-blue |
+| 3 | Luxor Temple | normal | ember dusk |
+| 4 | Saqqara | normal | temple-night violet |
+| 5 | Giza Pyramids | hard | valley green |
+| 6 | Old Cairo | expert | golden hour |
+| 7 | Qaitbey Citadel | expert | sea blue |
+| 8 | Grand Egyptian Museum | expert | finale violet-pink |
+
+Free play (5 difficulties) keeps the classic cosmic arena.
+
+**Cycle 1 (audit) — ❌ found:** `_bakeBg()` painted ONE fixed arena
+for all 8 duels and free play. **Fix (02fabf5c):** `ARENA_THEMES` in
+sim.js — 8 palettes (sky/floor/rim/glows); `start(duel)` rebakes the
+arena in the duel's palette; test pins 8 distinct skies + floors.
+
+**Cycle 2 (browser) — ❌ caught by frames:** the run itself was clean
+(real tour-map clicks into all 8 duels, album opened, 0 page errors,
+~/workspace/audit/cert_b/card_battle/cycle2/), BUT the duel frames
+showed the CLASSIC arena in every duel. Root cause: `_proj()` — fired
+by the ResizeObserver when the battle UI lays out — rebaked with no
+duel, overwriting start()'s themed bake. **Fix (53d53f0b):** `_proj`
+now rebakes `this.duel ?? null`. Suite 19/19 after both fixes.
+
+**Cycles 3–4:** two confirmation rounds required after 53d53f0b —
+see docs/AI_WORK_LOG_CERT_B.md.
+
+**Perf:** canvas game; rAF under 4× throttle mean 219 ms in cycle 2 —
+environment floor on this shared VM, not device evidence.
+
+**Add-to-instinct candidates:** none — the tour narration and duel
+intros use existing voice lines; no text-only feature found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear, a full
+duel played to completion in the browser (sim robot covers wins).

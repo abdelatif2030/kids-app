@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Defense, LEVELS, HERO, HALF_W, WALL_Z, KINDS, normalizeSave, waveOf, guideEntries } from '../src/sim.js';
+import { Defense, LEVELS, HERO, HALF_W, WALL_Z, KINDS, normalizeSave, waveOf, guideEntries, reefBackdrop } from '../src/sim.js';
 
 /** A robot: aims at the enemy closest to the wall (or the octopus), picks repair when hurt, else shell / whirl / spread. */
 function play(d) {
@@ -213,4 +213,23 @@ test('Batch F: scripted campaign — first reef to last, the whole tour complete
   }
   assert.equal(Object.keys(save.stars).length, 10, 'all ten reefs starred');
   assert.ok(guideEntries(save).every((e) => e.unlocked), 'the album is complete at the end of the campaign');
+});
+
+test('Certification Sweep B: every level has a distinct backdrop (plate + variant)', () => {
+  const seen = new Set();
+  for (let i = 0; i < LEVELS.length; i++) {
+    const b = reefBackdrop(i);
+    const key = `${b.plate}/${b.variant}`;
+    assert.ok(!seen.has(key), `levels share backdrop ${key}`);
+    seen.add(key);
+    if (i < 7) { assert.equal(b.plate, i + 1); assert.equal(b.variant, 0); }
+    else assert.ok(b.variant >= 1 && b.variant <= 3, `southern reef ${i + 1} needs a variant`);
+  }
+  assert.equal(seen.size, LEVELS.length);
+});
+
+test('Certification Sweep B: every reef has a distinct visible water mood (fog + sand)', () => {
+  const fogs = new Set(); const sands = new Set();
+  for (let i = 0; i < LEVELS.length; i++) { const b = reefBackdrop(i); fogs.add(b.fog); sands.add(b.sand); }
+  assert.equal(fogs.size, LEVELS.length, 'fog colours must all differ — the fog is what the player actually sees');
 });

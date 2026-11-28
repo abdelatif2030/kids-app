@@ -261,3 +261,13 @@ test('save migration: an old save gains journey 0/done false and keeps everythin
   assert.equal(s2.journeyStops, 8, 'journey progress clamps to the 8 stops');
   assert.equal(s2.journeyDone, true);
 });
+
+test('Certification Sweep B: every journey stop has a distinct sky/island backdrop pair', () => {
+  const seen = new Set();
+  for (const s of STOPS) {
+    const key = `${s.sky}/${s.island}`;
+    assert.ok(!seen.has(key), `stops share backdrop pair ${key}`);
+    seen.add(key);
+  }
+  assert.equal(seen.size, STOPS.length);
+});

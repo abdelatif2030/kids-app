@@ -4,7 +4,7 @@
 // by themselves), dodge the telegraphed glaze rain and King Donut's rolling charge, tap SUPER for a giant jawbreaker. Candies buy
 // upgrades between runs. Portrait and landscape. three.js, art and sound made in code. No network, no ads, no tracking.
 import * as THREE from 'three';
-import { Run, ARENA, BEARS, KINDS, UPGRADES, normalizeSave, buyUpgrade, upgradeCost, applyResult, STAGES, placeOf, bossOf, RECIPES, recipeOf } from './sim.js';
+import { Run, ARENA, BEARS, KINDS, UPGRADES, normalizeSave, buyUpgrade, upgradeCost, applyResult, STAGES, placeOf, bossOf, RECIPES, recipeOf, stageSky } from './sim.js';
 import { Sound } from './audio.js';
 import { G, mesh, basic, clay, makeBear, makeEnemy, makeBoss, makeCandy, makeMint, makeJaw, shadowDisc, softDot, stripeTex, swirlTex } from './models.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -124,13 +124,14 @@ class Game {
     this.root.prepend(r.domElement);
     const sc = (this.scene = new THREE.Scene());
     const sky = document.createElement('canvas'); sky.width = 8; sky.height = 256; const sx = sky.getContext('2d');
+    this._skyCanvas = sky; this._skyCtx = sx;
     const gr = sx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#171040'); gr.addColorStop(0.6, '#3a2a80'); gr.addColorStop(1, '#6a4aa8'); sx.fillStyle = gr; sx.fillRect(0, 0, 8, 256);
-    const skyT = new THREE.CanvasTexture(sky); skyT.colorSpace = THREE.SRGBColorSpace; sc.background = skyT;
+    const skyT = new THREE.CanvasTexture(sky); skyT.colorSpace = THREE.SRGBColorSpace; sc.background = skyT; this._skyTex = skyT;
     sc.fog = new THREE.Fog(0x3a2a80, 55, 140);
     this.camera = new THREE.PerspectiveCamera(48, 1, 0.5, 300);
     sc.add(new THREE.HemisphereLight(0xb8b0ff, 0x5a3a78, 1.5));
     const moon = new THREE.DirectionalLight(0xd8e4ff, 2.2); moon.position.set(-10, 24, 12); sc.add(moon);
-    const rim = new THREE.DirectionalLight(0xff9ad8, 0.8); rim.position.set(12, 10, -14); sc.add(rim);
+    const rim = new THREE.DirectionalLight(0xff9ad8, 0.8); rim.position.set(12, 10, -14); sc.add(rim); this._rimLight = rim;
     this.glow = new THREE.PointLight(0xffc0f0, 55, 22, 1.6); this.glow.position.set(0, 5, 0); sc.add(this.glow);
     this._buildWorld();
     // bears (the same three models for the menu and the battle)
@@ -140,16 +141,39 @@ class Game {
     this._particles3d();
   }
 
+  _floorTexture(a, b) {
+    if (!this._floorCanvas) { this._floorCanvas = document.createElement('canvas'); this._floorCanvas.width = this._floorCanvas.height = 512; }
+    const c = this._floorCanvas; const x = c.getContext('2d'); const n = 8; const sz = 512 / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? a : b; x.fillRect(i * sz, j * sz, sz, sz); }
+    let sd = 3; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const cols = ['#ff9ad0', '#ffe08a', '#8affd8', '#9ad0ff', '#ffffff'];
+    for (let i = 0; i < 90; i++) { x.strokeStyle = cols[i % 5]; x.lineWidth = 5; x.lineCap = 'round'; const px = r() * 512; const py = r() * 512; const an = r() * TAU; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * 12, py + Math.sin(an) * 12); x.stroke(); }
+    if (!this._floorTex) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 4; this._floorTex = t; }
+    this._floorTex.needsUpdate = true;
+    return this._floorTex;
+  }
+
+  // Certification Sweep B: repaint sky/fog/floor/lights in the stage's palette.
+  _applyStageSky(stage) {
+    const T = stageSky(stage);
+    const sx = this._skyCtx; if (!sx) return;
+    const gr = sx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, T.sky[0]); gr.addColorStop(0.6, T.sky[1]); gr.addColorStop(1, T.sky[2]); sx.fillStyle = gr; sx.fillRect(0, 0, 8, 256);
+    this._skyTex.needsUpdate = true;
+    this.scene.fog.color.set(T.fog);
+    this._floorTexture(T.floor[0], T.floor[1]);
+    this._floorMat.emissive.set(T.emissive);
+    this._outerMat.color.set(T.outer); this._outerMat.emissive.set(T.outer);
+    this._rimLight.color.set(T.rim); this.glow.color.set(T.glow);
+  }
+
   _buildWorld() {
     const sc = this.scene;
-    const gT = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); const n = 8; const sz = 512 / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? '#7a62c8' : '#6c54ba'; x.fillRect(i * sz, j * sz, sz, sz); }
-      let s = 3; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-      const cols = ['#ff9ad0', '#ffe08a', '#8affd8', '#9ad0ff', '#ffffff'];
-      for (let i = 0; i < 90; i++) { x.strokeStyle = cols[i % 5]; x.lineWidth = 5; x.lineCap = 'round'; const px = r() * 512; const py = r() * 512; const a = r() * TAU; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * 12, py + Math.sin(a) * 12); x.stroke(); }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 4; return t; })();
-    const floor = mesh(G.box, new THREE.MeshStandardMaterial({ map: gT, roughness: 0.75, bumpMap: clay(0).bumpMap, bumpScale: 0.4, emissive: 0x5a3aa0, emissiveIntensity: 0.18 }), 0, -0.4, 0, ARENA.hx * 2 + 1, 0.8, ARENA.hy * 2 + 1);
+    const gT = this._floorTexture('#7a62c8', '#6c54ba');
+    this._floorMat = new THREE.MeshStandardMaterial({ map: gT, roughness: 0.75, bumpMap: clay(0).bumpMap, bumpScale: 0.4, emissive: 0x5a3aa0, emissiveIntensity: 0.18 });
+    const floor = mesh(G.box, this._floorMat, 0, -0.4, 0, ARENA.hx * 2 + 1, 0.8, ARENA.hy * 2 + 1);
     sc.add(floor);
-    const outer = mesh(G.box, new THREE.MeshStandardMaterial({ color: 0x3a2a80, roughness: 0.9, emissive: 0x2a1a60, emissiveIntensity: 0.3 }), 0, -0.9, 0, 220, 0.8, 220); sc.add(outer);
+    this._outerMat = new THREE.MeshStandardMaterial({ color: 0x3a2a80, roughness: 0.9, emissive: 0x2a1a60, emissiveIntensity: 0.3 });
+    const outer = mesh(G.box, this._outerMat, 0, -0.9, 0, 220, 0.8, 220); sc.add(outer);
     // gumdrop rim around the arena
     const rimCols = [0xff7ab8, 0xffe04a, 0x7affc8, 0x8ab8ff, 0xc08aff];
     const hx = ARENA.hx + 0.75; const hy = ARENA.hy + 0.75;
@@ -303,6 +327,7 @@ class Game {
 
   showMenu() {
     this.selStage = Math.min(this.selStage ?? this.save.stage, this.save.stage);
+    this._applyStageSky(this.selStage);
     this.mode = 'menu'; this._clear(); this._endRunVisuals(); this.root.setAttribute('dir', this.dir);
     this.sound.mode('calm');
     const best = this.save.bestStars;
@@ -354,6 +379,7 @@ class Game {
   startRun() {
     this.voice.say('count');
     this._endRunVisuals();
+    this._applyStageSky(this.selStage ?? 0);
     this.run = new Run({ seed: (Date.now() & 0xffffff) | 1, upgrades: this.save.upgrades, easy: this.age <= 3, stage: this.selStage ?? 0 });
     this.mode = 'play'; this.paused = false; this.shake = 0; this.endT = 0; this.bossDeadAt = null; this.camInit = false; this.hintShown = 0;
     this.sound.mode('calm');

@@ -5,7 +5,7 @@
 import { LEVELS, ROWS } from './levels.js';
 import { Sim, P } from './sim.js';
 import { setPics, THEMES, drawSolid, drawLedge, drawSpikes, drawHero, drawBeetle, drawBat, drawCoin, drawRelic, drawPower, drawFlag, drawGoal, drawShield } from './art.js';
-import { Backdrop } from './backdrop.js';
+import { Backdrop, backdropVariantFor } from './backdrop.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
@@ -122,10 +122,11 @@ class Game {
     if (this.backdrop) this.backdrop.build(this.canvas.width, this.canvas.height);
   }
 
-  _setTheme(theme) {
-    if (this.theme === theme && this.backdrop) return;
+  _setTheme(theme, variant = 0) {
+    if (this.theme === theme && this.backdropVariant === variant && this.backdrop) return;
     this.theme = theme;
-    this.backdrop = new Backdrop(theme);
+    this.backdropVariant = variant;
+    this.backdrop = new Backdrop(theme, variant); // Sweep B: per-level variant
     this.backdrop.setPics(this.pics);
     this.backdrop.build(this.canvas.width, this.canvas.height);
     this.sprites.clear();
@@ -339,7 +340,7 @@ class Game {
     this.levelIndex = i;
     const lv = LEVELS[i];
     this.sim = new Sim(lv, { easy: this.easy });
-    this._setTheme(lv.theme);
+    this._setTheme(lv.theme, backdropVariantFor(LEVELS, i));
     this.mode = 'play';
     this.paused = false;
     this.particles = [];

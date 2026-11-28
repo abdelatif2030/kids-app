@@ -61,3 +61,55 @@ Gameplay was already close (drag to fly, auto-fire + FIRE for a faster stream, S
 - **Playtime:** before — one endless loop ≈ 5–6 min (3 stages, timelines 50–60 s + boss) repeated forever, no ending. After — the journey is 8 stops × ~1.7–2.5 min (55–65 s timelines + boss fights vs 150–505 HP) ≈ 15–20 min to the finale, then the endless Migration Season. Estimate from timeline lengths + boss HP at the plane's base DPS.
 - **Verified:** `npm test` 14/14 (9 legacy + 5 new: stops/difficulty/boss endings, full journey playthrough 1→8 + migration unlock, fail-keeps-progress, all-20-badges, save migration). Build green, game.js 147.0 KB. `phase2e_verify.mjs sky_capy` PASS, 0 page errors; screenshots eyeballed — menu shows «كابي فوق النيل» with the «رحلة النيل» journey button; a self-driven capture (harness regex doesn't match the journey label) shows stop-1 gameplay with the FIRST POP achievement pill firing.
 - **Not tested:** heron boss visually distinct (same airship art — needs art), journey-complete card in the browser (proven in sim tests only), real phone / WebView, sound by ear.
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — Journey (default mode): 8 stops, each = a stage
+timeline ending in a boss (boss HP 150 → 505). Migration Season
+(endless 3-stage loop) unlocks after the journey.
+
+| stop | place | sky | island | boss |
+|---|---|---|---|---|
+| 1 | Lake Nasser | 0 | 0 | captain |
+| 2 | Aswan | 1 | 1 | captain |
+| 3 | Kom Ombo | 2 | 2 | heron |
+| 4 | Edfu | 1 | 0 | captain |
+| 5 | Luxor | 2 | 1 | heron |
+| 6 | Qena | 0 | 2 | captain |
+| 7 | Cairo | 1 | 2 | heron |
+| 8 | Alexandria | 0 | 1 | heron |
+
+**Cycle 1 (audit) — ❌ found:** stops 5 and 7 shared the (sky 2,
+island 1) backdrop pair and stops 6 and 8 shared (sky 0, island 2) —
+two stops with identical backgrounds. **Fix (commit b5496407):** Cairo
+is now (1, 2) and Alexandria (0, 1); all 8 pairs distinct, pinned by a
+regression test. Migration stages keep (0,0)/(1,1)/(2,2) — distinct
+within their mode.
+
+**Cycle 2 (browser, ~/workspace/audit/cert_b/sky_capy/cycle2/):**
+clean. Real «رحلة النيل» menu click → all 8 stops entered in journey
+mode via seeded progress, every stop in state `play` with the exact
+(sky, island) pair from the table (report.json); frames at 1024×768
+for every stop + stop 1 at 844×390 / 1366×1024 / portrait. Eyeball:
+stop 5 shows the laundry-line islands (kind 1), stop 7 the round
+hill islands (kind 2) — the formerly identical pair now visibly
+differs. Keyboard + touch evolution check ran; fresh journey click,
+old pre-2E save (no journey fields → defaults, progress intact) and
+garbage save all handled; 0 page errors. Perf: canvas game (no
+renderer.info); rAF under 4× throttle mean 289 ms — an environment
+floor on this shared VM, not device evidence. Note: stop frames were
+captured with each stop's story card up (the card is part of the
+journey flow; gameplay runs behind it, state `play`).
+
+**Cycle 3:** confirmation round — see docs/AI_WORK_LOG_CERT_B.md.
+
+**Kind rules:** unchanged — no timers/lives added; a failed stop is
+retried, completed stops stay completed; badges only for
+completion/collection.
+
+**Add-to-instinct candidates:** none new — the journey narration uses
+the existing event voice lines; no text-only feature was found.
+
+**غير مؤكد (unverified):** heron boss visually distinct from the
+captain (same airship art — owner's art step), journey-complete card
+in a real browser flow (sim-proven), real device/WebView, audio by ear.

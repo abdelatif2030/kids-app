@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Battle, CARDS, ALIEN_CARDS, UNITS, DT, HALF, ENERGY_MAX, REGEN, normalizeSave, recordResult, Deck, mulberry32, CAMPAIGN, DIFFS, DIFF_RANK, recordCampaignResult, campaignUnlocked } from '../src/sim.js';
+import { Battle, CARDS, ALIEN_CARDS, UNITS, DT, HALF, ENERGY_MAX, REGEN, normalizeSave, recordResult, Deck, mulberry32, CAMPAIGN, DIFFS, DIFF_RANK, recordCampaignResult, campaignUnlocked , ARENA_THEMES, arenaTheme } from '../src/sim.js';
 
 function adv(b, sec) { const ev = []; for (let t = 0; t < sec - 1e-9; t += DT) ev.push(...b.step(DT)); return ev; }
 
@@ -278,4 +278,15 @@ test("Heroes' Cards anchor: neon battle becomes the heroes' card game", () => {
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(main.includes("title: ['بطاقات الأبطال', \"Heroes' Cards\"]"));
   assert.ok(!main.includes('Neon Card Battle'));
+});
+
+test('Certification Sweep B: 8 campaign duels, 8 distinct arena palettes', () => {
+  assert.equal(ARENA_THEMES.length, CAMPAIGN.length);
+  const skies = new Set(ARENA_THEMES.map((t) => t.sky.join(',')));
+  const floors = new Set(ARENA_THEMES.map((t) => t.floor.join(',')));
+  assert.equal(skies.size, 8, 'arena skies must all differ');
+  assert.equal(floors.size, 8, 'arena floors must all differ');
+  for (let i = 0; i < 8; i++) assert.equal(arenaTheme(i), ARENA_THEMES[i]);
+  assert.equal(arenaTheme(null), null, 'free play keeps the classic arena');
+  assert.equal(arenaTheme(8), null);
 });

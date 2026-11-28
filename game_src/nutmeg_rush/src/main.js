@@ -5,7 +5,7 @@
 // comet. In the box a target slides over the goal: tap when it is outside the keeper's (shown) reach. All characters are original
 // cartoon figures built from shapes in code; no clubs, brands or real players. Nothing leaves the device.
 import * as THREE from 'three';
-import { Match, LEVELS, PITCH, SKINS, LEG_OFF, LANE_LEN, LANE_W, LIVES, DUMMY_R, normalizeSave, buySkin, selectSkin } from './sim.js';
+import { Match, LEVELS, PITCH, SKINS, LEG_OFF, LANE_LEN, LANE_W, LIVES, DUMMY_R, normalizeSave, buySkin, selectSkin, venueLook } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -147,7 +147,7 @@ class Game {
     const sc = (this.scene = new THREE.Scene());
     sc.background = new THREE.Color(0x070d26); sc.fog = new THREE.Fog(0x070d26, 70, 240);
     this.camera = new THREE.PerspectiveCamera(70, 1, 0.3, 500);
-    sc.add(new THREE.HemisphereLight(0x9ab4ff, 0x1d3a22, 1.45));
+    this._hemi = new THREE.HemisphereLight(0x9ab4ff, 0x1d3a22, 1.45); sc.add(this._hemi);
     const sun = new THREE.DirectionalLight(0xfff2dc, 1.15); sun.position.set(25, 60, -15); sc.add(sun);
     this.ballLight = new THREE.PointLight(0xffffff, 0, 28, 1.6); sc.add(this.ballLight);
     // grass: dark surround + 17 stripes
@@ -363,7 +363,21 @@ class Game {
     this._clearActors(); this._buildActors(); this.fx = []; this.shake = 0; this.camInit = false; this.celebrate = 0;
   }
 
+  // Certification Sweep B: repaint the night in the venue's colours.
+  _applyVenue(v) {
+    const T = venueLook(v);
+    this.scene.background.set(T.bg);
+    this.scene.fog.color.set(T.bg);
+    this._hemi.color.set(T.hemi);
+    if (this.crowd && this.people) {
+      const col = new THREE.Color();
+      this.people.forEach((p, i) => { col.set(T.crowd[(i * 5 + (i >> 3)) % T.crowd.length]); this.crowd.setColorAt(i, col); });
+      this.crowd.instanceColor.needsUpdate = true;
+    }
+  }
+
   startLevel() {
+    this._applyVenue(LEVELS[this.levelIdx || 0].venue);
     this._clear(); this.mode = 'play'; this.paused = false; this.sound.crowd(true); this.sound.excite(0.3);
     this.hudCoins = h('span', {}, '0'); this.hudLevel = h('span'); this.livesEl = h('div', { class: 'nm-pill nm-lives' }, ...[0, 1, 2].map(() => h('i'))); this.lastLives = -1; this.lastCoins = -1;
     const pause = h('button', { class: 'nm-round', 'aria-label': tx('paused'), onclick: () => this.togglePause() }, '⏸');

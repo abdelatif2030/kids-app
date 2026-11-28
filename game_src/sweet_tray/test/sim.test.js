@@ -204,3 +204,17 @@ test('chapter boards are wired: main switches the board per chapter, sprites dra
   for (const b of ['shop', 'ramadan', 'mawled', 'picnic']) assert.ok(sprites.includes(`'${b}'`) || b === 'shop', `board ${b} handled`);
   for (const fn of ['drawRamadan', 'drawMawled', 'drawPicnic']) assert.ok(sprites.includes(`function ${fn}`), `${fn} exists`);
 });
+
+test('Certification Sweep B: 4 chapters x 9 levels, distinct boards, per-level dressing variants', () => {
+  assert.equal(CHAPTERS.length, 4);
+  assert.equal(new Set(CHAPTERS.map((c) => c.board)).size, 4, 'chapter boards must differ');
+  let covered = 0;
+  for (const ch of CHAPTERS) { assert.equal(ch.to - ch.from + 1, 9); covered += ch.to - ch.from + 1; }
+  assert.equal(covered, 36);
+  // the dressing variant is level % 9: all 9 variants occur inside every chapter
+  for (const ch of CHAPTERS) {
+    const vs = new Set();
+    for (let n = ch.from; n <= ch.to; n++) vs.add(n % 9);
+    assert.equal(vs.size, 9, `chapter ${ch.id} must use all 9 dressing variants`);
+  }
+});

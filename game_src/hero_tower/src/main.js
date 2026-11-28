@@ -145,11 +145,12 @@ class Game {
   }
 
   _theme() { return this.tw ? this.tw.ch.theme : 'castle'; }
+  _place() { return this.tw ? this.tw.ch.place : null; }
 
   _sky() {
-    const th = this._theme();
-    const key = `${th}${this.cv.width}x${this.cv.height}`;
-    if (this.skyKey !== key) { this.sky = paintSky(this.cv.width, this.cv.height, th); this.skyKey = key; }
+    const th = this._theme(); const pl = this._place();
+    const key = `${th}/${pl}${this.cv.width}x${this.cv.height}`;
+    if (this.skyKey !== key) { this.sky = paintSky(this.cv.width, this.cv.height, th, pl); this.skyKey = key; }
     return this.sky;
   }
 
@@ -588,7 +589,7 @@ class Game {
       if (top > this.ch || top + G.fh < 0) continue;
       const fl = tw.floors[i];
       if (fl.kind === 'dragon') this._drawRoof(g, G, top, T, time);
-      else drawRoom(g, G.x, top, G.W, G.fh, theme, i + 1, time, exitRight(i) ? 'R' : 'L', i > 0 ? (exitRight(i) ? 'L' : 'R') : null);
+      else drawRoom(g, G.x, top, G.W, G.fh, theme, i + 1, time, exitRight(i) ? 'R' : 'L', i > 0 ? (exitRight(i) ? 'L' : 'R') : null, tw.ch.place);
       if (fl.kind === 'dragon') { const hx = G.x + G.W * (exitRight(i) ? 0.07 : 0.93); void hx; }
       // the floors above the hero's: the next one shows its foes, the one after it is only a dark shape (the unknown)
       if (i > tw.index && i <= tw.index + 2) {

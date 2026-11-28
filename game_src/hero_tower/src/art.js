@@ -47,7 +47,15 @@ export const THEMES = {
 };
 
 /** The sky behind the tower (painted once per size and theme). [h] is the height of the world the camera has risen (0 = the ground). */
-export function paintSky(w, h, theme) {
+
+function palmSilhouette(g, x, yBase, s, col) {
+  g.strokeStyle = col; g.lineWidth = Math.max(1.5, s * 0.09); g.lineCap = 'round';
+  g.beginPath(); g.moveTo(x, yBase); g.quadraticCurveTo(x + s * 0.18, yBase - s * 0.6, x + s * 0.3, yBase - s); g.stroke();
+  const tx = x + s * 0.3, ty = yBase - s;
+  for (const a of [-2.6, -2.0, -1.4, -0.8, -0.3]) { g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(tx + Math.cos(a) * s * 0.5, ty + Math.sin(a) * s * 0.35 - s * 0.12, tx + Math.cos(a) * s * 0.85, ty + Math.sin(a) * s * 0.6 + s * 0.28); g.stroke(); }
+}
+
+export function paintSky(w, h, theme, place) {
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const g = c.getContext('2d');
@@ -114,6 +122,31 @@ export function paintSky(w, h, theme) {
   g.beginPath(); g.moveTo(0, h);
   for (let x = 0; x <= w; x += w / 14) g.lineTo(x, h * (0.78 + 0.05 * Math.sin(x * 0.011) + 0.03 * Math.sin(x * 0.027)));
   g.lineTo(w, h); g.closePath(); g.fill();
+  // Certification Sweep B: chapters 4-6 reuse the castle/ice/fire themes,
+  // so each place paints its own horizon dressing over the shared sky.
+  if (place === 'nubia') { // golden Nubian sands + palms over the castle sky
+    g.fillStyle = 'rgba(255,180,60,0.17)'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(120,72,20,0.62)';
+    g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * 0.9); g.quadraticCurveTo(w * 0.3, h * 0.8, w * 0.55, h * 0.9); g.quadraticCurveTo(w * 0.8, h * 0.97, w, h * 0.88); g.lineTo(w, h); g.closePath(); g.fill();
+    palmSilhouette(g, w * 0.13, h * 0.97, h * 0.24, 'rgba(60,36,8,0.85)');
+    palmSilhouette(g, w * 0.87, h * 0.95, h * 0.18, 'rgba(60,36,8,0.85)');
+  } else if (place === 'shali') { // Siwa: oasis pool + palms over the ice sky
+    g.fillStyle = 'rgba(30,200,170,0.15)'; g.fillRect(0, 0, w, h);
+    g.fillStyle = 'rgba(214,164,80,0.68)';
+    g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * 0.92); g.quadraticCurveTo(w * 0.35, h * 0.82, w * 0.6, h * 0.91); g.quadraticCurveTo(w * 0.85, h * 0.98, w, h * 0.9); g.lineTo(w, h); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(40,160,190,0.5)'; g.beginPath(); g.ellipse(w * 0.5, h * 0.95, w * 0.1, h * 0.025, 0, 0, TAU); g.fill();
+    palmSilhouette(g, w * 0.28, h * 0.97, h * 0.23, 'rgba(24,60,30,0.88)');
+    palmSilhouette(g, w * 0.7, h * 0.98, h * 0.17, 'rgba(24,60,30,0.88)');
+  } else if (place === 'philae') { // Philae: the temple island in the Nile over the fire sky
+    g.fillStyle = 'rgba(40,40,160,0.20)'; g.fillRect(0, 0, w, h);
+    const ny = h * 0.8;
+    const ng = g.createLinearGradient(0, ny, 0, h); ng.addColorStop(0, 'rgba(30,90,160,0.85)'); ng.addColorStop(1, 'rgba(10,40,90,0.95)');
+    g.fillStyle = ng; g.fillRect(0, ny, w, h - ny);
+    g.fillStyle = 'rgba(255,255,255,0.5)';
+    for (let i = 0; i < 26; i++) { const px = ((i * 197) % 100) / 100 * w, py = ny + ((i * 89) % 100) / 100 * (h - ny) * 0.8; g.fillRect(px, py, Math.max(2, w * 0.012), 1.6); }
+    g.fillStyle = 'rgba(16,10,40,0.85)';
+    g.beginPath(); g.moveTo(w * 0.36, ny); g.lineTo(w * 0.42, ny - h * 0.07); g.lineTo(w * 0.46, ny - h * 0.07); g.lineTo(w * 0.47, ny); g.lineTo(w * 0.53, ny); g.lineTo(w * 0.54, ny - h * 0.07); g.lineTo(w * 0.58, ny - h * 0.07); g.lineTo(w * 0.64, ny); g.closePath(); g.fill();
+  }
   return c;
 }
 
@@ -126,10 +159,20 @@ export function drawCloud(g, x, y, s) {
 
 /** One room: x,y = top-left, w,h. [exitSide] 'L' | 'R' | null = where the ladder up to the next floor stands; [entrySide] = where the hatch
  *  the hero climbs through is (the ladders zig-zag from floor to floor, like the owner's video); [n] the floor number (for variety). */
-export function drawRoom(g, x, y, w, h, theme, n, time, exitSide, entrySide) {
+export function drawRoom(g, x, y, w, h, theme, n, time, exitSide, entrySide, place) {
   const T = THEMES[theme] || THEMES.castle;
   // wall
   g.fillStyle = T.brick; g.fillRect(x, y, w, h);
+  // Certification Sweep B: repeated-theme chapters tint their rooms per
+  // place and hang a place-coloured pennant, so no two chapters read alike.
+  const PLACE_TINT = { nubia: 'rgba(255,170,60,0.20)', shali: 'rgba(40,200,170,0.20)', philae: 'rgba(70,80,220,0.22)' };
+  const PLACE_BANNER = { nubia: '#e8a83a', shali: '#2ab89a', philae: '#5a6ae8' };
+  if (place && PLACE_TINT[place]) {
+    g.fillStyle = PLACE_TINT[place]; g.fillRect(x, y, w, h);
+    const bx = x + w * 0.5, by = y + h * 0.05;
+    g.fillStyle = '#3a2a18'; g.fillRect(bx - h * 0.012, by - h * 0.05, h * 0.024, h * 0.1);
+    poly(g, [[bx - h * 0.1, by], [bx + h * 0.1, by], [bx, by + h * 0.17]], PLACE_BANNER[place]);
+  }
   g.strokeStyle = T.brick2; g.lineWidth = Math.max(1, h * 0.012);
   const bh = h / 7;
   for (let r = 0; r < 7; r++) {

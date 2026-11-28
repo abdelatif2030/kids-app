@@ -439,3 +439,27 @@ export function normalizeSave(sv) {
   return { unlocked: clamp(o.unlocked | 0 || 1, 1, LEVELS.length), stars, coins: Math.max(0, o.coins | 0), up, muted: !!o.muted };
 }
 export const upgradeCost = (lvl) => 25 * (lvl + 1);
+
+// Certification Sweep B: every chapter plays under its own colour grade —
+// a tint wash over the festival margins, bunting in the chapter's colours
+// and the crowd dressed in them. (One shared festival backdrop for all 16
+// chapters was a ❌: two chapters may never look the same.)
+export const CHAPTER_GRADES = [
+  { tint: 'rgba(40,140,220,0.10)', bunt: ['#3a8ae0', '#7ad0ff', '#ffd23a'] }, // 1 Sharm Start
+  { tint: 'rgba(255,120,160,0.10)', bunt: ['#ff7aa8', '#ffb0c8', '#ff8a3a'] }, // 2 Rink Friends
+  { tint: 'rgba(60,200,160,0.10)', bunt: ['#2fa85a', '#7af0a8', '#3ac8c0'] }, // 3 Snowball Match
+  { tint: 'rgba(50,180,220,0.13)', bunt: ['#35b0e0', '#7ae0ff', '#2fa8d8'] }, // 4 Slush Pool
+  { tint: 'rgba(230,170,40,0.12)', bunt: ['#e8a83a', '#ffd23a', '#c87a2a'] }, // 5 Mall of Egypt Walls
+  { tint: 'rgba(90,90,200,0.12)', bunt: ['#5a5ad8', '#8a8aff', '#3a3ab8'] }, // 6 Captain Snow
+  { tint: 'rgba(230,90,50,0.10)', bunt: ['#e85a3a', '#ff8a5a', '#ffd23a'] }, // 7 The Big Match
+  { tint: 'rgba(90,200,120,0.10)', bunt: ['#4ad07a', '#a8f0b8', '#2fa85a'] }, // 8 Healers Rest
+  { tint: 'rgba(140,70,200,0.12)', bunt: ['#9a4ad8', '#c88aff', '#7a2ab8'] }, // 9 The Two Giants
+  { tint: 'rgba(240,140,30,0.10)', bunt: ['#f08a2a', '#ffb03a', '#e86a1a'] }, // 10 The Little Swarm
+  { tint: 'rgba(40,160,190,0.12)', bunt: ['#2a9ab8', '#6ad0e8', '#1a7a9a'] }, // 11 Ice Team Camp
+  { tint: 'rgba(70,60,180,0.14)', bunt: ['#4a3ab8', '#8a7aff', '#ffd23a'] }, // 12 Catherine Final
+  { tint: 'rgba(30,170,180,0.12)', bunt: ['#1ab8b0', '#6af0e0', '#ffd23a'] }, // 13 Alexandria Corniche
+  { tint: 'rgba(230,90,140,0.11)', bunt: ['#e85a9a', '#ff9ac0', '#c83a78'] }, // 14 Genena Mall
+  { tint: 'rgba(220,160,20,0.14)', bunt: ['#ffd23a', '#e8a83a', '#fff0a8'] }, // 15 Champions Cup
+  { tint: 'rgba(240,110,70,0.13)', bunt: ['#f08a4a', '#ffb08a', '#e85a3a'] }, // 16 Sunset Finale
+];
+export function chapterGrade(n) { return CHAPTER_GRADES[Math.max(0, Math.min(CHAPTER_GRADES.length - 1, (n | 0) - 1))] || CHAPTER_GRADES[0]; }

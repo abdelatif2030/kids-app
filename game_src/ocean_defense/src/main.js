@@ -4,7 +4,7 @@
 // stop grumpy fish, jellyfish and pufferfish before they reach the wall, choose a power at each level up (repair,
 // spinning shell, whirlpool, more bubbles, faster), and beat the giant octopus. No network, no links, no ads.
 import * as THREE from 'three';
-import { Defense, LEVELS, POWERS, UPGRADES, MAX_UP, upCost, HALF_W, TOP, HERO, normalizeSave, guideEntries, reefClipName } from './sim.js';
+import { Defense, LEVELS, POWERS, UPGRADES, MAX_UP, upCost, HALF_W, TOP, HERO, normalizeSave, guideEntries, reefClipName, reefBackdrop } from './sim.js';
 import {
   mat, makeClownfish, makeEnemyFish, loadRealFish, makeJelly, makePuffer, makeInk, makeOctopus, makeShell, makeTower, makeWall,
   makeCoral, makeSeaweed, sandTexture, causticTexture,
@@ -14,6 +14,101 @@ import { applyBackdrop } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const OCEAN_CLIPS = { trick: 3, bump: 3, lap: 2, near: 2, charge: 2, win: 2, lose: 2, count: 1 };
+
+// ---- southern-reef backdrop variants (Certification Sweep B) ----------------
+// Levels 8–10 used to reuse plates 1–3 byte-identically (two levels sharing
+// one background = ❌). The owner's plates are never modified: a variant is
+// painted onto a canvas COPY at load — a colour grade plus soft location
+// motifs. 1 = Marsa Alam (golden wash, dugong, seagrass), 2 = Elphinstone
+// (deep violet-blue, reef wall, sharks), 3 = Brothers Islands (deep teal,
+// lighthouse island with its beam).
+const REEF_WASH = [null,
+  ['rgba(255,186,92,0.20)', 'rgba(146,96,20,0.10)'],
+  ['rgba(52,52,168,0.22)', 'rgba(8,8,64,0.30)'],
+  ['rgba(8,72,104,0.26)', 'rgba(2,24,48,0.32)']];
+
+function _silhouette(g, pts, close = true) {
+  g.beginPath();
+  pts.forEach(([x, y], k) => { if (k) g.lineTo(x, y); else g.moveTo(x, y); });
+  if (close) g.closePath();
+  g.fill();
+}
+
+function paintReefVariant(img, variant) {
+  const w = img.width || 1024;
+  const h = img.height || 576;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  g.drawImage(img, 0, 0, w, h);
+  const [wash, deep] = REEF_WASH[variant] || REEF_WASH[1];
+  g.fillStyle = wash; g.fillRect(0, 0, w, h);
+  const dg = g.createLinearGradient(0, h * 0.45, 0, h);
+  dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(1, deep);
+  g.fillStyle = dg; g.fillRect(0, 0, w, h);
+  // soft light rays from the surface
+  g.fillStyle = 'rgba(255,255,255,0.07)';
+  for (let k = 0; k < 3; k++) {
+    const x = w * (0.18 + 0.3 * k) + (variant - 1) * w * 0.05;
+    _silhouette(g, [[x, 0], [x + w * 0.07, 0], [x + w * 0.17, h], [x + w * 0.03, h]]);
+  }
+  const ink = variant === 1 ? 'rgba(52,74,84,0.55)' : 'rgba(10,16,40,0.55)';
+  g.fillStyle = ink;
+  if (variant === 1) {
+    // dugong: round body, small head, fluked tail — mid-water, right of centre
+    const cx = w * 0.66, cy = h * 0.36, s = w * 0.0011;
+    g.save(); g.translate(cx, cy); g.rotate(-0.06); g.scale(s, s);
+    g.beginPath(); g.ellipse(0, 0, 95, 34, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(102, 8, 30, 20, 0.3, 0, Math.PI * 2); g.fill();
+    _silhouette(g, [[-88, -6], [-138, -30], [-128, 2], [-140, 30], [-86, 10]]);
+    g.beginPath(); g.ellipse(-30, 30, 26, 10, 0.7, 0, Math.PI * 2); g.fill();
+    g.restore();
+    // seagrass tufts along the bottom (the dugong's meadow)
+    g.strokeStyle = 'rgba(24,84,44,0.6)'; g.lineWidth = Math.max(2, w * 0.004); g.lineCap = 'round';
+    for (let k = 0; k < 26; k++) {
+      const x = w * (0.04 + 0.92 * ((k * 37 % 26) / 26)) + (k % 3) * w * 0.006;
+      const tall = h * (0.05 + (k % 4) * 0.014);
+      g.beginPath(); g.moveTo(x, h);
+      g.quadraticCurveTo(x + w * 0.008, h - tall * 0.6, x + (k % 2 ? w * 0.012 : -w * 0.006), h - tall);
+      g.stroke();
+    }
+  } else if (variant === 2) {
+    // reef wall: a dark drop-off down the right side
+    const wg = g.createLinearGradient(w * 0.62, 0, w, 0);
+    wg.addColorStop(0, 'rgba(6,10,44,0)'); wg.addColorStop(1, 'rgba(6,10,44,0.42)');
+    g.fillStyle = wg; g.fillRect(w * 0.62, 0, w * 0.38, h);
+    // two sharks cruising, soft and far
+    const shark = (cx, cy, s, flip) => {
+      g.save(); g.translate(cx, cy); g.scale(s * flip, s);
+      _silhouette(g, [[-100, 0], [-40, -16], [30, -14], [86, -4], [104, -26], [112, 2], [100, 20], [40, 16], [-30, 18], [-84, 12], [-118, 26], [-106, 2], [-120, -22]]);
+      g.restore();
+    };
+    shark(w * 0.30, h * 0.30, w * 0.0011, 1);
+    shark(w * 0.52, h * 0.52, w * 0.0007, -1);
+    // a small fish school: pale dots in a loose arc
+    g.fillStyle = 'rgba(220,235,255,0.5)';
+    for (let k = 0; k < 14; k++) {
+      const x = w * 0.14 + k * w * 0.012, y = h * 0.62 + Math.sin(k * 0.9) * h * 0.03;
+      g.beginPath(); g.ellipse(x, y, w * 0.006, w * 0.003, 0.4, 0, Math.PI * 2); g.fill();
+    }
+  } else {
+    // Brothers: a low island with its lighthouse at the surface, beam sweeping
+    const ix = w * 0.70, iy = h * 0.055;
+    g.fillStyle = 'rgba(8,14,30,0.75)';
+    g.beginPath(); g.ellipse(ix, iy + h * 0.02, w * 0.13, h * 0.035, 0, Math.PI, Math.PI * 2); g.fill();
+    g.fillRect(ix - w * 0.012, iy - h * 0.085, w * 0.024, h * 0.10);
+    g.fillStyle = 'rgba(255,214,120,0.95)';
+    g.beginPath(); g.arc(ix, iy - h * 0.088, w * 0.008, 0, Math.PI * 2); g.fill();
+    const beam = g.createLinearGradient(ix, iy - h * 0.088, ix - w * 0.34, iy + h * 0.05);
+    beam.addColorStop(0, 'rgba(255,224,150,0.34)'); beam.addColorStop(1, 'rgba(255,224,150,0)');
+    g.fillStyle = beam;
+    _silhouette(g, [[ix, iy - h * 0.095], [ix - w * 0.34, iy + h * 0.01], [ix - w * 0.33, iy + h * 0.075], [ix, iy - h * 0.078]]);
+    // a second, smaller rock island far left
+    g.fillStyle = 'rgba(8,14,30,0.55)';
+    g.beginPath(); g.ellipse(w * 0.16, h * 0.045, w * 0.06, h * 0.02, 0, Math.PI, Math.PI * 2); g.fill();
+  }
+  return cv;
+}
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, CSS3, h } from './ui.js';
 
@@ -204,6 +299,7 @@ class Game {
     const sand = sandTexture();
     sand.repeat.set(10, 10);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshLambertMaterial({ map: sand }));
+    this._sandFloor = floor; // Sweep B: tinted per reef in _reefBackdrop
     floor.rotation.x = -Math.PI / 2;
     floor.position.z = -10;
     s.add(floor);
@@ -482,10 +578,37 @@ class Game {
     );
   }
 
+  /** The level's backdrop: plates 1–7 as painted; the southern reefs
+   * (levels 8–10) get their code-drawn variant painted over a canvas copy
+   * of the plate (cached per level). See paintReefVariant above. */
+  _reefBackdrop(i) {
+    const { plate, variant, fog, sand } = reefBackdrop(i);
+    if (this.scene.fog) this.scene.fog.color.set(fog);
+    if (this._sandFloor) this._sandFloor.material.color.set(sand);
+    if (!variant) {
+      applyBackdrop(THREE, this.scene, this.base, `bg_reef${plate}`, () => this.levelIndex === i);
+      return;
+    }
+    this._reefCache = this._reefCache || {};
+    if (this._reefCache[i]) { this.scene.background = this._reefCache[i]; return; }
+    const root = (this.base || './').replace(/\/?$/, '/');
+    try {
+      new THREE.TextureLoader().load(`${root}art/bg_reef${plate}.webp`, (tex) => {
+        const img = tex.image;
+        tex.dispose();
+        if (this.levelIndex !== i || !img) return;
+        const ct = new THREE.CanvasTexture(paintReefVariant(img, variant));
+        ct.colorSpace = THREE.SRGBColorSpace;
+        this._reefCache[i] = ct;
+        this.scene.background = ct;
+      }, undefined, () => {});
+    } catch (_) { /* keep the previous background */ }
+  }
+
   startLevel(i) {
     this._endLevel();
     this.levelIndex = i;
-    applyBackdrop(THREE, this.scene, this.base, `bg_reef${(i % 7) + 1}`, () => this.levelIndex === i);
+    this._reefBackdrop(i);
     this.d = new Defense({ level: i, easy: this.age <= 4, up: this.save.up, seed: (Date.now() & 0xffff) + 1 });
     this.voice.say('count');
     this.mode = 'play';

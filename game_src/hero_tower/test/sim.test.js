@@ -155,3 +155,10 @@ test('Phase 2E: a 6-chapter save migrates — progress kept, chapters 7–8 lock
   const after7 = normalizeSave({ ...after6, stars: { ...after6.stars, 7: 1 } });
   assert.equal(after7.unlocked, 8, 'winning 7 opens 8');
 });
+
+test('Certification Sweep B: every chapter has a distinct theme+place backdrop key', () => {
+  const keys = new Set(CHAPTERS.map((c) => `${c.theme}/${c.place}`));
+  assert.equal(keys.size, CHAPTERS.length);
+  const places = new Set(CHAPTERS.map((c) => c.place));
+  assert.equal(places.size, CHAPTERS.length);
+});

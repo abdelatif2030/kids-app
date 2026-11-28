@@ -525,6 +525,22 @@ export const DIFF_RANK = { easy: 0, normal: 1, hard: 2, expert: 3, legend: 4 };
 // MECHANICALLY by its difficulty key (the rising curve below, the only per-match knob the sim
 // offers) and NARRATIVELY by `focus` — the alien kind the place is famous for in its flavour
 // text. `focus` is descriptive only; it does not change which cards the AI may play.
+// Certification Sweep B: every campaign duel fights in its OWN arena —
+// the tour travels the Nile, so each arena sky/floor/rim is painted from
+// its stop's palette. Free play (duel = null) keeps the classic cosmic
+// arena baked by the view. sky/floor/rim are gradient stop arrays.
+export const ARENA_THEMES = [
+  { sky: ['#2a0a3a', '#7a2a6a', '#3a0a26'], glow1: '#ff9a5a', glow2: '#ffd23a', floor: ['#4e1034', '#38103e', '#50200c', '#66340a'], slab: '#26061c', rim: ['#ff9a5a', '#ff3f8a', '#ffd23a'] }, // 1 Aswan dawn
+  { sky: ['#0a2a4a', '#1a6a9a', '#0a2438'], glow1: '#7ae8c8', glow2: '#5ad0ff', floor: ['#10403a', '#0e2c48', '#0c4a50', '#0a5a66'], slab: '#061e26', rim: ['#7ae8c8', '#35e0ff', '#b0f0ff'] }, // 2 Kom Ombo river noon
+  { sky: ['#3a0a1a', '#a83a2a', '#26060a'], glow1: '#ffb03a', glow2: '#ff5a3a', floor: ['#4e1410', '#38101e', '#50140c', '#661a0a'], slab: '#260a06', rim: ['#ffb03a', '#ff5a3a', '#ffd23a'] }, // 3 Edfu ember dusk
+  { sky: ['#120a2e', '#3a2a7a', '#0c0620'], glow1: '#b09aff', glow2: '#ffd23a', floor: ['#2c104e', '#1c1048', '#0c2050', '#143a66'], slab: '#120826', rim: ['#b09aff', '#ffd23a', '#8a6ae8'] }, // 4 Luxor temple night
+  { sky: ['#0a3a2a', '#1a8a5a', '#06231a'], glow1: '#7af0a8', glow2: '#ffe88a', floor: ['#104e2c', '#0e4028', '#0c5030', '#0a6640'], slab: '#06231a', rim: ['#7af0a8', '#ffe88a', '#35e0a0'] }, // 5 Saqqara step-pyramid green
+  { sky: ['#2e1a08', '#8a5a1a', '#201004'], glow1: '#ffd23a', glow2: '#ff9a5a', floor: ['#4e3410', '#3a2410', '#503410', '#664410'], slab: '#241204', rim: ['#ffd23a', '#ff9a5a', '#ffe88a'] }, // 6 Giza golden hour
+  { sky: ['#081a3a', '#1a4a8a', '#061226'], glow1: '#5ad0ff', glow2: '#b0f0ff', floor: ['#10344e', '#10243e', '#0c3450', '#0a4466'], slab: '#061426', rim: ['#5ad0ff', '#b0f0ff', '#7ae8c8'] }, // 7 Qaitbey sea blue
+  { sky: ['#1a0a2e', '#5a2a8a', '#10041e'], glow1: '#ff8ae8', glow2: '#ffd23a', floor: ['#3c104e', '#2c1048', '#200c50', '#341a66'], slab: '#160826', rim: ['#ff8ae8', '#c86ae8', '#ffd23a'] }, // 8 Grand Egyptian Museum finale
+];
+export function arenaTheme(duel) { return Number.isInteger(duel) && ARENA_THEMES[duel] ? ARENA_THEMES[duel] : null; }
+
 export const CAMPAIGN = [
   { id: 'aswan', ar: 'أسوان', en: 'Aswan', icon: '🌴', diff: 'easy', focus: ['bug'], foeAr: 'حارس أسوان', foeEn: 'the Aswan Guard' },
   { id: 'philae', ar: 'جزيرة فيلة', en: 'Philae Island', icon: '🏝️', diff: 'easy', focus: ['spitter'], foeAr: 'حارسة فيلة', foeEn: 'the Philae Keeper' },

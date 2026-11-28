@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Run, ARENA, BEAR_R, KINDS, MIN_WARN, normalizeSave, buyUpgrade, applyResult, upgradeCost, STAGES, STAGE_PLACES, BOSSES, placeOf, bossOf, RECIPES, recipeOf } from '../src/sim.js';
+import { Run, ARENA, BEAR_R, KINDS, MIN_WARN, normalizeSave, buyUpgrade, applyResult, upgradeCost, STAGES, STAGE_PLACES, BOSSES, placeOf, bossOf, RECIPES, recipeOf , STAGE_SKIES, stageSky } from '../src/sim.js';
 
 // A simple robot player: dodges telegraphed hazards, kites the nearest enemy, picks up mints, uses the super.
 export function robot(run) {
@@ -280,4 +280,14 @@ test('save migration: a six-stage save opens safely in the ten-stage game', () =
   assert.deepEqual(normalizeSave({ recipes: 'junk' }).recipes, []);
   assert.deepEqual(normalizeSave({ stage: 2, recipes: [3, 3, 99, -1, 'x', 0] }).recipes, [0, 3]);
   assert.deepEqual(normalizeSave(null).recipes, []);
+});
+
+test('Certification Sweep B: 10 stages, 10 distinct sky palettes', () => {
+  assert.equal(STAGE_SKIES.length, STAGES);
+  const skies = new Set(STAGE_SKIES.map((t) => t.sky.join(',')));
+  const fogs = new Set(STAGE_SKIES.map((t) => t.fog));
+  const floors = new Set(STAGE_SKIES.map((t) => t.floor.join(',')));
+  assert.equal(skies.size, STAGES); assert.equal(fogs.size, STAGES); assert.equal(floors.size, STAGES);
+  assert.equal(stageSky(0), STAGE_SKIES[0]);
+  assert.equal(stageSky(99), STAGE_SKIES[STAGES - 1]);
 });

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LEVELS, ROWS } from '../src/levels.js';
+import { backdropVariantFor } from '../src/backdrop.js';
 import { Sim, P } from '../src/sim.js';
 import { normalizeSave, applyLevel, emptySave } from '../src/save.js';
 
@@ -241,4 +242,14 @@ test('shop: coins buy clothes, free outfits are always there, a hero only wears 
   assert.equal(s2.hero, 'girl');
   assert.deepEqual(s2.owned, []);
   assert.ok(SHOP.every((i) => i.price >= 0 && i.ar && i.en));
+});
+
+test('Certification Sweep B: every level has a distinct theme+variant backdrop key', () => {
+  const keys = new Set();
+  for (let i = 0; i < LEVELS.length; i++) {
+    const key = `${LEVELS[i].theme}/${backdropVariantFor(LEVELS, i)}`;
+    assert.ok(!keys.has(key), `levels share backdrop ${key}`);
+    keys.add(key);
+  }
+  assert.equal(keys.size, LEVELS.length);
 });
