@@ -1,6 +1,7 @@
 // Fashion Studio (and the dress-up step of the runway): category tabs, item grid with buy-on-tap, rotating doll, favourite looks.
 import { h } from '../../cozy_kit/ui.js';
 import * as L from './logic.js';
+import { catSvg } from './icons.js';
 import { SLOTS, CAT_ICON, CAT_NAME, ITEMS } from './data.js';
 import { THEMES } from './data.js';
 
@@ -74,7 +75,7 @@ export function closetView(g, arg = {}) {
     holder.replaceChildren(grid.node);
     g.sound.play('tap');
   }
-  for (const s of SLOTS) tabs.append(h('button', { class: 'fq-tab', 'data-slot': s, onclick: () => showSlot(s) }, h('i', {}, CAT_ICON[s]), g.nameOf(CAT_NAME[s])));
+  for (const s of SLOTS) tabs.append(h('button', { class: 'fq-tab', 'data-slot': s, onclick: () => showSlot(s) }, (() => { const i = h('i', {}); i.innerHTML = catSvg(s); return i; })(), g.nameOf(CAT_NAME[s])));
 
   if (runway) {
     meter.append(h('div', { class: 'ic' }, theme.icon), h('div', { style: 'flex:1;display:flex;flex-direction:column;gap:.5em;min-width:0' },
