@@ -206,13 +206,13 @@
      "catalog": 26,
      "id": "r4_26_hud",
      "title": "هود",
-     "status": "pending"
+     "status": "ready"
     },
     {
      "catalog": 35,
      "id": "r4_35_dhulqarnayn",
      "title": "ذو القرنين",
-     "status": "pending"
+     "status": "ready"
     },
     {
      "catalog": 30,
@@ -236,7 +236,7 @@
      "catalog": 34,
      "id": "r4_34_garden",
      "title": "أصحاب الحديقة",
-     "status": "pending"
+     "status": "ready"
     }
    ]
   },
@@ -279,13 +279,13 @@
      "catalog": 52,
      "id": "r5_52_umm_mihjan",
      "title": "أم محجن",
-     "status": "pending"
+     "status": "ready"
     },
     {
      "catalog": 49,
      "id": "r5_49_hasan_husayn",
      "title": "الحسن والحسين",
-     "status": "pending"
+     "status": "ready"
     }
    ]
   },
@@ -310,37 +310,37 @@
      "catalog": 44,
      "id": "r6_44_abubakr",
      "title": "أبو بكر في الغار",
-     "status": "pending"
+     "status": "ready"
     },
     {
      "catalog": 45,
      "id": "r6_45_asma",
      "title": "أسماء",
-     "status": "pending"
+     "status": "ready"
     },
     {
      "catalog": 46,
      "id": "r6_46_uthman",
      "title": "عثمان وبئر رومة",
-     "status": "pending"
+     "status": "ready"
     },
     {
      "catalog": 47,
      "id": "r6_47_bilal",
      "title": "بلال والأذان",
-     "status": "pending"
+     "status": "ready"
     },
     {
      "catalog": 48,
      "id": "r6_48_guest",
      "title": "الضيف والأنصاري",
-     "status": "pending"
+     "status": "ready"
     },
     {
      "catalog": 51,
      "id": "r6_51_jabir",
      "title": "جابر",
-     "status": "pending"
+     "status": "ready"
     }
    ]
   },
