@@ -5,6 +5,7 @@
 // coins fly to your cash. Per ledge: HIRE (a diver who works alone) and an up-arrow x3 button; below the last ledge NEW LEDGE.
 // A bar at the top races your wealth to the rival's fortune on the pink yacht. 2D canvas, art and sound made in code.
 // No network, nothing lost for good.
+import { diverSprite, clamSprite } from './actors3d.js';
 import { Lagoon, LEDGES, RIVAL_GOAL, MAX_HIRE, MAX_UP, BELL_TIME, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -102,10 +103,10 @@ class Game {
 
   /** The play column (like the phone in the video): world positions inside it. */
   _lay() {
-    const Wc = Math.min(this.cw, this.ch * 0.64);
+    const land = this.cw > this.ch * 1.2; const Wc = Math.min(this.cw, this.ch * (land ? 1.0 : 0.64));
     const x0 = (this.cw - Wc) / 2;
     const surf = this.ch * 0.3;
-    const rowH = Math.max(this.ch * 0.27, Wc * 0.46);
+    const rowH = land ? this.ch * 0.3 : Math.max(this.ch * 0.27, Wc * 0.46);
     return { Wc, x0, surf, rowH, u: Wc / 56 };
   }
 
@@ -433,6 +434,7 @@ class Game {
   }
 
   _clam(g, x, floor, u, open, i) {
+    if (!this._no3d) { try { const w = u * 8; g.drawImage(clamSprite(i, open), x - w / 2, floor - w * 0.66, w, w); return; } catch (e) { this._no3d = true; } }
     if (this._pic(g, open ? 'clam_open' : 'clam_closed', x, floor + u * 0.3, u * 8)) return;
     const col = ['#b87ad8', '#d86a9a', '#8a6ad8', '#6a8ad8'][i];
     g.fillStyle = col; g.strokeStyle = 'rgba(40,0,60,.6)'; g.lineWidth = u * 0.3;
@@ -444,6 +446,7 @@ class Game {
 
   _diver(g, x, y, s, has, k, dir) {
     const sw = Math.sin(this.clock * 8 + k) * s * 0.4;
+    if (!this._no3d) { try { const w = s * 8.2; g.drawImage(diverSprite(k, this.clock * 1.5 + k * 0.3, has, dir), x - w / 2, y - w / 2 + s * 0.6 + Math.sin(this.clock * 6 + k) * s * 0.2, w, w); g.fillStyle = 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x + s, y - s * 3.8 - ((this.clock * 3 + k) % 1) * s * 2.4, s * 0.3, 0, 6.3); g.fill(); return; } catch (e) { this._no3d = true; } }
     if (this.art.diver) {
       const bob = Math.sin(this.clock * 6 + k) * s * 0.25;
       this._pic(g, 'diver', x, y + s * 3.4 + bob, s * 8.6, dir < 0);

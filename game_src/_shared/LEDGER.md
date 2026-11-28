@@ -85,3 +85,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - viking_sling bot note: node solver (/tmp/solve.mjs idea: Battle clone + _step grid search) says level 1 wins with launch(1.901,0.267), but live recording did not show the hit; investigate camera/live step mismatch before clip.
 - viking_sling clip checked 23:38: AFTER shows poster backdrop + 3D actors but no hit or win in 10 s (bot shot misses live), goblins small. NOT sent. Needs: closer zoom on fort, bot that hits, 3D goblin sprites bigger.
 - viking_sling clip sent 00:24 (bot fixed: rec.mjs NOCLICK=1 env stops random clicks that burned shots; BOT return value is printed). Owed: 3D blocks/ground/slingshot, bigger actors, HUD tofu.
+- pearl_divers: 3D diver (8 swim frames) and 3D clam with pearl (src/actors3d.js), landscape column widened (Wc up to 1.0*ch). Held: divers still small, ledges/background art 2D, HUD tofu glyphs. Not a clear leap yet.
