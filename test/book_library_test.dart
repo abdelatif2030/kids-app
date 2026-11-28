@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'dart:io';
-import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -54,6 +53,15 @@ void main() {
       final js = File('assets/book_stories/book.js').readAsStringSync();
       expect(js, contains("type: 'book-close'"));
       expect(js, isNot(contains('speechSynthesis.speak')), reason: 'the narrator is the only voice');
+    });
+
+    test('the nine cartoon welcome voices exist and are listed in the pubspec', () {
+      final pubspec = File('pubspec.yaml').readAsStringSync().replaceAll('\r\n', '\n');
+      expect(pubspec, contains('- assets/book_stories_ui/nav/\n'));
+      expect(File(BookNavVoice.hub).lengthSync(), greaterThan(50000));
+      for (var n = 1; n <= 8; n++) {
+        expect(File(BookNavVoice.section(n)).lengthSync(), greaterThan(50000), reason: 'section $n');
+      }
     });
 
     test('the layout lists exactly the stories of library.json, once each, in the right sections', () {

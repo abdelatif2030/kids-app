@@ -6,6 +6,8 @@ import 'package:flutter/services.dart';
 import '../design/picture_stage.dart';
 import '../journey/models.dart';
 import '../l10n/strings.dart';
+import '../media/page_voice.dart';
+import '../media/hub_music.dart' show isTestBinding;
 import 'book_layout.dart';
 import 'book_view.dart';
 
@@ -28,12 +30,49 @@ class BookLibrary {
   static void resetForTests() => _ready = null;
 }
 
+/// The cartoon voice (Puck) that welcomes the child to the library and to each section (assets/book_stories_ui/nav/). A missing file is silent.
+class BookNavVoice {
+  BookNavVoice._();
+  static const hub = 'assets/book_stories_ui/nav/book_nav_hub.mp3';
+  static const _sections = {1: 's1_rahmah', 2: 's2_sabr', 3: 's3_bidaya', 4: 's4_quran', 5: 's5_hadith', 6: 's6_sahaba', 7: 's7_ibadat', 8: 's8_akhlaq'};
+  static String section(int n) => 'assets/book_stories_ui/nav/book_nav_${_sections[n]}.mp3';
+
+  static void say(String asset) {
+    if (isTestBinding()) return; // no audio plugin in widget tests
+    PageVoice.say(asset);
+  }
+
+  static void stop() {
+    if (isTestBinding()) return;
+    PageVoice.stop();
+  }
+}
+
 PictureSpot _backSpot(BuildContext context) => PictureSpot('back', const Offset(0.07, 0.15), 0.14, 0.30, tr2('رجوع', 'Back'), () => Navigator.maybePop(context), key: const ValueKey('book_back'), radius: 40);
 
 /// «مكتبة الحكايات»: Muse's picture with the eight section islands. It opens when a child taps the stories island.
-class BookHubScreen extends StatelessWidget {
+class BookHubScreen extends StatefulWidget {
   final ChildProfile child;
   const BookHubScreen({super.key, required this.child});
+
+  @override
+  State<BookHubScreen> createState() => _BookHubScreenState();
+}
+
+class _BookHubScreenState extends State<BookHubScreen> {
+  ChildProfile get child => widget.child;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => BookNavVoice.say(BookNavVoice.hub));
+  }
+
+  @override
+  void dispose() {
+    BookNavVoice.stop();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -78,6 +117,13 @@ class _BookSectionScreenState extends State<BookSectionScreen> {
     BookLibrary.readyIds().then((r) {
       if (mounted) setState(() => _ready = r);
     });
+    WidgetsBinding.instance.addPostFrameCallback((_) => BookNavVoice.say(BookNavVoice.section(widget.section)));
+  }
+
+  @override
+  void dispose() {
+    BookNavVoice.stop();
+    super.dispose();
   }
 
   @override
@@ -96,7 +142,10 @@ class _BookSectionScreenState extends State<BookSectionScreen> {
                 () {
                   final id = pic.ids[i];
                   final s = islandSpot(pic.pills[i], up: pic.up, down: pic.down);
-                  return PictureSpot('story_$id', s.center, s.w, s.h, id, () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => BookPlayerScreen(storyId: id))), key: ValueKey('book_story_$id'));
+                  return PictureSpot('story_$id', s.center, s.w, s.h, id, () {
+                    BookNavVoice.stop();
+                    Navigator.push(context, MaterialPageRoute<void>(builder: (_) => BookPlayerScreen(storyId: id)));
+                  }, key: ValueKey('book_story_$id'));
                 }(),
           ],
         ),

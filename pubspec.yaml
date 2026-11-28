@@ -186,6 +186,7 @@ flutter:
     - assets/games/learn_voice/it/
     - assets/book_stories/
     - assets/book_stories_ui/
+    - assets/book_stories_ui/nav/
     - assets/book_stories/r1_01_ant/
     - assets/book_stories/r1_01_ant/ar/
     - assets/book_stories/r1_02_hoopoe/
