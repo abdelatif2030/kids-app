@@ -307,7 +307,8 @@ class Game {
     if (!this.sky) { const k = g.createLinearGradient(0, 0, 0, this.gy); k.addColorStop(0, '#5aaee8'); k.addColorStop(0.7, '#a8dcf6'); k.addColorStop(1, '#e8f6e0'); this.sky = k; }
     g.fillStyle = this.sky; g.fillRect(0, 0, W, H);
     const cam = this.camX;
-    const skyP = ART.sky_meadow;
+    if (!this._poster) { this._poster = new Image(); this._poster.src = (this.base || '') + 'poster.webp'; }
+    const skyP = ART.sky_meadow || (this._poster.complete && this._poster.naturalWidth ? this._poster : null);
     if (skyP) { const k = Math.max(W * 1.12 / skyP.naturalWidth, this.gy / skyP.naturalHeight); const dw = skyP.naturalWidth * k; const dh = skyP.naturalHeight * k; const off = Math.min(W * 0.06, Math.max(0, cam * 0.04 * s)); g.drawImage(skyP, -(dw - W) / 2 - off, this.gy - dh, dw, dh); }
     // sun
     if (!skyP) { g.fillStyle = '#fff6b0'; g.beginPath(); g.arc(W * 0.8, H * 0.14, Math.min(W, H) * 0.07, 0, 6.3); g.fill(); }
