@@ -69,3 +69,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - hero_tower: added src/tower3d.js (three.js lit open-box rooms: stone back wall with arched window, wood floor slab, side pillars, ceiling beam, torch point light) between a sky canvas and the sprite canvas; art.js drawRoom has flat3d flag. Tower still narrow in landscape.
 - hero_tower clip checked: AFTER is darker, depth subtle, tower narrow in landscape, no motion in the 10s test. HELD. Next: brighten rooms, widen tower in landscape (use side space for backdrop pillars/banners), add hero idle bob and foe motion.
 - hero_tower: brightened 3D rooms (exposure, emissive wall). Still held until a clip shows a clear leap.
+- hero_tower: landscape tower widened (4.2:1 rooms), brighter. Frame looks like a leap (real depth, lit stone, arched windows). Clip being made.

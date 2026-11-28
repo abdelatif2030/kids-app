@@ -146,8 +146,8 @@ class Game {
     // a narrow tower like the owner's video: three floors fit the screen (the one below, the hero's, the one above) and you can see
     // the next floor's foes. The hero's floor sits in the lower half.
     const land = this.cw > this.ch;
-    const fh = Math.min(this.ch / (land ? 3.5 : 4.3), (this.cw * 0.94) / 3.0);
-    const W = Math.min(this.cw * 0.94, fh * 3.0);
+    const fh = Math.min(this.ch / (land ? 3.5 : 4.3), (this.cw * 0.94) / (land ? 4.2 : 3.0));
+    const W = Math.min(this.cw * 0.94, fh * (land ? 4.2 : 3.0));
     const x = (this.cw - W) / 2;
     const currTop = this.ch - fh * 2 - Math.max(this.u * 1.5, 4);
     return { fh, W, x, currTop };
