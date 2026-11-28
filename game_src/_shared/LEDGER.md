@@ -75,3 +75,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - fashion_queen: doll3d.js wired (paintDoll tries 3D first, falls back). Landscape closet shows art girl sprite, not the 3D doll; tofu icons in tabs/HUD remain. Needs: find where the closet hero is drawn, show 3D doll, replace emoji. Not clip-ready.
 - fashion_queen finding: the shared menubg poster cover hides the canvas whenever a -panel is visible, so the 3D doll never shows on menu/closet screens. Fix = poster-cover audit (same TODO as above), then re-record the closet.
 - fashion_queen: added window.__noMenuBg opt-out in menubg.js (fashion_queen only). Landscape world-map panel is a full-width white list; next: landscape-friendly layout, then closet/runway doll check, then emoji to drawn icons.
+- fashion_queen: landscape 'full' screens now use side panel + stage (palace bg visible). Still owed: doll on menu stage, closet check, tofu icons.

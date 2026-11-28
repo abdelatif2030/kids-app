@@ -101,13 +101,13 @@ class Game {
     const topH = u * 13.5;
     let stage; let panel = null;
     if (mode === 'stage') stage = { x: 0, y: 0, w: cw, h: ch };
-    else if (mode === 'full') { stage = { x: 0, y: topH, w: cw, h: ch - topH }; panel = { x: 0, y: topH, w: cw, h: ch - topH }; }
+    else if (mode === 'full' && this.portrait) { stage = { x: 0, y: topH, w: cw, h: ch - topH }; panel = { x: 0, y: topH, w: cw, h: ch - topH }; }
     else if (this.portrait) { const ph = Math.round(ch * (v && v.panelH ? v.panelH : 0.5)); stage = { x: 0, y: topH, w: cw, h: ch - ph - topH }; panel = { x: 0, y: ch - ph, w: cw, h: ph }; }
     else { const pw = Math.round(Math.min(cw * 0.46, u * 78)); stage = { x: 0, y: topH, w: cw - pw, h: ch - topH }; panel = { x: cw - pw, y: topH, w: pw, h: ch - topH }; }
     this.stage = stage;
     const ps = this.panelEl.style;
     if (panel) { ps.display = 'flex'; ps.left = `${panel.x}px`; ps.top = `${panel.y}px`; ps.width = `${panel.w}px`; ps.height = `${panel.h}px`; } else ps.display = 'none';
-    this.panelEl.classList.toggle('full', mode === 'full');
+    this.panelEl.classList.toggle('full', mode === 'full' && this.portrait);
     const ts = this.toolsEl.style;
     ts.left = `${stage.x}px`; ts.width = `${stage.w}px`; ts.top = `${stage.y + stage.h - u * 11.5}px`; ts.height = `${u * 10}px`;
   }
