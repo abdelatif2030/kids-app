@@ -18,7 +18,7 @@ function buildDoll(look) {
   const root = new THREE.Group(); const body = new THREE.Group(); root.add(body); root.userData.body = body;
   const o = look.outfit || {}; const get = (slot) => (o[slot] ? byId.get(o[slot]) : null);
   const skin = look.skin || '#ffe0c8'; const hc = look.hairColor || '#7a4a2a'; const hs = look.hairStyle || 'long';
-  const skinM = mat(skin, { roughness: 0.62 }); const hairM = mat(hc, { roughness: 0.38, metalness: 0.08 });
+  const skinM = mat(skin, { roughness: 0.62, emissive: skin, emissiveIntensity: 0.12 }); const hairM = mat(hc, { roughness: 0.38, metalness: 0.08 });
   // hair back
   if (hs === 'long' || hs === 'wavy') { body.add(mesh(sph, hairM, 0, 40, -7, 25, 44, 17)); }
   else if (hs === 'curly') { for (let k = 0; k < 14; k++) { const a = (k / 14) * Math.PI * 2; body.add(mesh(sph, hairM, Math.cos(a) * 21, 34 + Math.sin(a * 2) * 5 + (k % 2) * 14, -5 + Math.sin(a) * 6, 9, 9, 9)); } body.add(mesh(sph, hairM, 0, 32, -6, 25, 36, 16)); }
@@ -29,7 +29,7 @@ function buildDoll(look) {
   else body.add(mesh(sph, hairM, 0, 30, -6, 22, 26, 17));
   // limbs
   const armL = new THREE.Group(), armR = new THREE.Group(); const arms = [armL, armR]; armL.position.set(-21, Y(62), 0); armR.position.set(21, Y(62), 0);
-  for (const a of arms) { const c = capsule(46, 4.4, skin, { roughness: 0.62 }); c.position.y = -23; a.add(c); body.add(a); }
+  for (const a of arms) { const c = capsule(46, 4.4, skin, { roughness: 0.62 }); c.position.y = -23; a.add(c); const hd = new THREE.Mesh(sph, mat(skin, { roughness: 0.6, emissive: skin, emissiveIntensity: 0.12 })); hd.scale.set(4.8, 5.6, 4); hd.position.y = -47; a.add(hd); body.add(a); }
   body.userData.armL = armL; body.userData.armR = armR;
   const legL = new THREE.Group(), legR = new THREE.Group(); legL.position.set(-6, Y(142), 0); legR.position.set(6, Y(142), 0);
   for (const l of [legL, legR]) { const c = capsule(58, 4.8, skin, { roughness: 0.62 }); c.position.y = -28; l.add(c); body.add(l); }

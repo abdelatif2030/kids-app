@@ -78,3 +78,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - fashion_queen: landscape 'full' screens now use side panel + stage (palace bg visible). Still owed: doll on menu stage, closet check, tofu icons.
 - fashion_queen: doll face now smiling with bigger eyes; studio shows 3D doll. Still plain vs target: needs hands, shoes visible, hair volume, tofu tab icons replaced, then BEFORE/AFTER clip.
 - fashion_queen: closet tabs use drawn SVG icons (src/icons.js). Owed: HUD pill icons, tool buttons, salon tabs, doll polish, clip.
+- fashion_queen: doll hands + warmer skin. Still not a clear leap vs 2D art doll, no clip sent.
