@@ -35,6 +35,9 @@ export class Tower3D {
     this.scene.add(new THREE.HemisphereLight(0xfff0e0, 0x6a4a6a, 1.0));
     const sun = new THREE.DirectionalLight(0xffe8c8, 1.2); sun.position.set(-300, 400, 700); this.scene.add(sun);
     this.pool = []; this.lights = []; this.themes = {}; this.theme = null;
+    { const n = 90, pos = new Float32Array(n * 3); this.mSeed = Array.from({ length: n }, () => [Math.random(), Math.random(), Math.random()]);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      this.motes = new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffe2a0, size: 4, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending })); this.motes.frustumCulled = false; this.scene.add(this.motes); }
     for (let i = 0; i < 4; i++) { const l = new THREE.PointLight(0xffb060, 0, 600, 1.6); this.scene.add(l); this.lights.push(l); }
   }
   _tex(theme, T) { if (!this.themes[theme]) this.themes[theme] = { wall: wallTex(T), wood: woodTex(T), T }; return this.themes[theme]; }
@@ -53,7 +56,7 @@ export class Tower3D {
     this.D = 1100; this.cam.aspect = cw / ch; this.cam.fov = 2 * Math.atan(ch / 2 / this.D) * 180 / Math.PI; this.cam.updateProjectionMatrix();
     this.cam.position.set(cw / 2, -ch / 2, this.D); this.cam.lookAt(cw / 2, -ch / 2, 0);
   }
-  clear() { for (const o of this.pool) o.grp.visible = false; for (const l of this.lights) l.intensity = 0; this.r.clear(); }
+  clear() { this.motes.visible = false; for (const o of this.pool) o.grp.visible = false; for (const l of this.lights) l.intensity = 0; this.r.clear(); }
   /** rooms: [{top, x, w, h, theme, T, hero}] in screen pixels */
   render(rooms, time) {
     while (this.pool.length < rooms.length) this.pool.push(this._room());
@@ -69,6 +72,9 @@ export class Tower3D {
       if (li < this.lights.length && r.hero) { const l = this.lights[li++]; l.color.set(tx.T.glow); l.intensity = 2.4 + Math.sin(time * 9) * 0.2; l.distance = r.w * 1.2; l.position.set(r.x + r.w * 0.5, -r.top - r.h * 0.45, r.h * 0.5); }
     });
     for (; li < this.lights.length; li++) this.lights[li].intensity = 0;
+    { const h = rooms.find((r) => r.hero) || rooms[0]; const p = this.motes.geometry.attributes.position.array; this.motes.visible = !!h;
+      if (h) for (let i = 0; i < this.mSeed.length; i++) { const q = this.mSeed[i]; p[i * 3] = h.x + ((q[0] + Math.sin(time * 0.3 + i) * 0.03 + 1) % 1) * h.w; p[i * 3 + 1] = -h.top - (((q[1] + time * (0.02 + q[2] * 0.04)) % 1) * 0.85 + 0.05) * h.h; p[i * 3 + 2] = -q[2] * h.h * 0.8; }
+      this.motes.geometry.attributes.position.needsUpdate = true; }
     this.r.render(this.scene, this.cam);
   }
 }
