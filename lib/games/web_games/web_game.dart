@@ -41,7 +41,7 @@ final WebGame kCarnivalRace = WebGame(
   global: 'CarnivalRace',
   storeKey: 'carnival_race',
   minAge: 3,
-  title: () => tr2('عربيات الملاهي', 'Funfair Cars'),
+  title: () => tr2('عربيات ملاهي المولد', 'Moulid Funfair Cars'),
 );
 
 /// «مغامرة الأدغال» (Jungle Adventure): the 2D explorer auto-runner (docs/JUNGLE_ADVENTURE.md).
@@ -61,7 +61,7 @@ final WebGame kHappyFarm = WebGame(
   global: 'HappyFarm',
   storeKey: 'happy_farm',
   minAge: 3,
-  title: () => tr2('مزرعتي السعيدة', 'Happy Farm'),
+  title: () => tr2('مزرعة الدلتا', 'Delta Farm'),
 );
 
 /// «مخبز اليقطين» (Pumpkin Pie Maker): the cozy 3D pumpkin pie bakery (docs/PUMPKIN_PIE.md).
@@ -71,7 +71,7 @@ final WebGame kPumpkinPie = WebGame(
   global: 'PumpkinPie',
   storeKey: 'pumpkin_pie',
   minAge: 3,
-  title: () => tr2('مخبز اليقطين', 'Pumpkin Pie Maker'),
+  title: () => tr2('مخبز الحارة', 'Hara Bakery'),
 );
 
 /// «سيف الساموراي» (Samurai Action): the cherry-blossom courtyard samurai (docs/SAMURAI_ACTION.md).
@@ -81,7 +81,7 @@ final WebGame kSamuraiAction = WebGame(
   global: 'SamuraiAction',
   storeKey: 'samurai',
   minAge: 4,
-  title: () => tr2('سيف الساموراي', 'Samurai Action'),
+  title: () => tr2('حارس المعبد', 'Guardian of the Temple'),
 );
 
 /// «مغامرة الذيل الذهبي» (Golden Tail Chase): the treetop chase with the plush dino (docs/GOLDEN_TAIL.md).
@@ -91,7 +91,7 @@ final WebGame kGoldenTail = WebGame(
   global: 'GoldenTail',
   storeKey: 'golden_tail',
   minAge: 3,
-  title: () => tr2('مغامرة الذيل الذهبي', 'Golden Tail Chase'),
+  title: () => tr2('الذيل الذهبي في الواحة', 'Golden Tail Oasis'),
 );
 
 /// «دفاع القلعة البحرية» (Ocean Defense): the clownfish guarding the coral fortress (docs/OCEAN_DEFENSE.md).
@@ -101,7 +101,7 @@ final WebGame kOceanDefense = WebGame(
   global: 'OceanDefense',
   storeKey: 'ocean_defense',
   minAge: 3,
-  title: () => tr2('دفاع القلعة البحرية', 'Ocean Defense'),
+  title: () => tr2('قلعة مرجان البحر الأحمر', 'Red Sea Reef Fort'),
 );
 
 /// «سباق الدراجات النارية» (Motorcycle Racing): the coastal circuit with animal riders (docs/MOTO_RACE.md).
@@ -121,7 +121,7 @@ final WebGame kRhythmSurvival = WebGame(
   global: 'RhythmSurvival',
   storeKey: 'rhythm',
   minAge: 3,
-  title: () => tr2('البقاء على الإيقاع', 'Rhythm Survival'),
+  title: () => tr2('إيقاع القاهرة', 'Cairo Rhythm'),
 );
 
 final List<WebGame> kWebGames = [kMotoRace, kCarnivalRace, kJungleAdventure, kHappyFarm, kPumpkinPie, kSamuraiAction, kGoldenTail, kOceanDefense, kRhythmSurvival, kSplashRace, kSpaceStore, kFoxFamily, kAirRace, kZombieRooftop, kGumBall, kDeepSea, kCoastalDrive, kHungryFrog, kFrostCoil, kSummitRush, kHeroTower, kCloudDash, kSkyCapy, kMarbleDozer, kDuneTitans, kCastawayRaft, kWinterCamp, kRainCircuit, kSquadShooter, kArcherBridge, kAlienSky, kRhinoSummit, kSunsetHighway, kCreatorTycoon, kPearlDivers, kHoneyFarm, kIceDragon, kBallScoop, kHamsterWarrior, kChompMaze, kFizzRunner, kHotSpring, kHopWorld, kMarsFarm, kPinPuzzle, kGemQuarry, kSkyAce, kNutmegRush, kTrickOrTreat, kVikingSling, kCardBattle, kDinoGrow, kIceRink, kTombPuzzle, kSweetTray, kBarrelKnights, kGummySquad, kFashionQueen, kRugCleaning, kTempleArmy, kSkyJumper, kGirlsWorld];
@@ -133,7 +133,7 @@ final WebGame kSpaceStore = WebGame(
   global: 'SpaceStore',
   storeKey: 'space_store',
   minAge: 3,
-  title: () => tr2('متجر الفضاء الذكي', 'Space Store Manager'),
+  title: () => tr2('متجر النيل الفضائي', 'Nile Space Store'),
 );
 
 /// «سباق السباحة العجيب» (Splash Race): the goggle-wearing otter's swimming obstacle race (docs/SPLASH_RACE.md).
@@ -143,7 +143,7 @@ final WebGame kSplashRace = WebGame(
   global: 'SplashRace',
   storeKey: 'splash_race',
   minAge: 3,
-  title: () => tr2('سباق السباحة', 'Swim Race'),
+  title: () => tr2('جولة مياه مصر', 'Egypt Waters Tour'),
 );
 
 /// «أم الثعلب ومغامرات العيور» (Fox Family Rescue): hop a fox mother and her cubs home (docs/FOX_FAMILY.md).
@@ -153,7 +153,7 @@ final WebGame kFoxFamily = WebGame(
   global: 'FoxFamily',
   storeKey: 'fox_family',
   minAge: 3,
-  title: () => tr2('أم الثعلب ومغامرات العيور', 'Fox Family Rescue'),
+  title: () => tr2('عيلة الفنك', 'Fennec Family Rescue'),
 );
 
 /// «سباق الطائرات الجوي» (Airplane Racing): two laps above tropical islands against three rival planes (docs/AIR_RACE.md).
@@ -163,7 +163,7 @@ final WebGame kAirRace = WebGame(
   global: 'AirRace',
   storeKey: 'air_race',
   minAge: 3,
-  title: () => tr2('سباق الطيارات', 'Plane Race'),
+  title: () => tr2('جولة النيل الجوية', 'Nile Air Tour'),
 );
 
 /// «البقاء على قيد الحياة» (Zombie Rooftop Shooter): a cartoon fighter clears city rooftops of goofy zombies and leaps
@@ -174,7 +174,7 @@ final WebGame kZombieRooftop = WebGame(
   global: 'ZombieRooftop',
   storeKey: 'zombie_rooftop',
   minAge: 4,
-  title: () => tr2('البقاء على قيد الحياة', 'Zombie Rooftop Shooter'),
+  title: () => tr2('سطوح القاهرة', 'Cairo Rooftops'),
 );
 
 /// «كرة العلكة العملاقة» (Gum Ball Roll): docs/GUM_BALL.md.
@@ -184,7 +184,7 @@ final WebGame kGumBall = WebGame(
   global: 'GumBall',
   storeKey: 'gum_ball',
   minAge: 3,
-  title: () => tr2('كرة العلكة العملاقة', 'Gum Ball Roll'),
+  title: () => tr2('لفة إسكندرية الكبيرة', 'The Great Alex Roll'),
 );
 
 /// «أسماك الأعماق» (Deep Sea Fish): docs/DEEP_SEA.md.
@@ -194,7 +194,7 @@ final WebGame kDeepSea = WebGame(
   global: 'DeepSea',
   storeKey: 'deep_sea',
   minAge: 4,
-  title: () => tr2('أسماك الأعماق', 'Deep Sea Fish'),
+  title: () => tr2('بُوري في البحر الأحمر', 'Bouri of the Red Sea'),
 );
 
 /// «سباق الطريق الساحلي» (Coastal Drive): docs/COASTAL_DRIVE.md.
@@ -214,7 +214,7 @@ final WebGame kHungryFrog = WebGame(
   global: 'HungryFrog',
   storeKey: 'hungry_frog',
   minAge: 3,
-  title: () => tr2('لعبة الضفدع الجائع', 'Hungry Frog'),
+  title: () => tr2('فرفور بحيرة البرلس', 'Farfour of Lake Burullus'),
 );
 
 /// «سباق القمة» (Summit Rush): a 3D race up a snowy mountain against three rivals, from the owner's video
@@ -225,7 +225,7 @@ final WebGame kSummitRush = WebGame(
   global: 'SummitRush',
   storeKey: 'summit_rush',
   minAge: 4,
-  title: () => tr2('سباق التلج', 'Snow Race'),
+  title: () => tr2('قمة سانت كاترين', 'Catherine Summit'),
 );
 
 /// «طريق التنين الجليدي» (Frost Coil): a snowy ice-path puzzle, from the owner's video (docs/FROST_COIL.md).
@@ -235,7 +235,7 @@ final WebGame kFrostCoil = WebGame(
   global: 'FrostCoil',
   storeKey: 'frost_coil',
   minAge: 4,
-  title: () => tr2('طريق التنين الجليدي', 'Frost Coil'),
+  title: () => tr2('تنين إسكندرية الثلجي', 'Snow Dragon of Alexandria'),
 );
 
 /// «برج الأبطال» (Hero Tower): a tower-climbing power puzzle, from the owner's video (docs/HERO_TOWER.md).
@@ -245,7 +245,7 @@ final WebGame kHeroTower = WebGame(
   global: 'HeroTower',
   storeKey: 'hero_tower',
   minAge: 4,
-  title: () => tr2('برج الأبطال', 'Hero Tower'),
+  title: () => tr2('برج القلعة', 'Citadel Tower'),
 );
 
 /// «ركضة السحاب» (Cloud Dash): a 3D pastel cloud runner, from the owner's video (docs/CLOUD_DASH.md).
@@ -255,7 +255,7 @@ final WebGame kCloudDash = WebGame(
   global: 'CloudDash',
   storeKey: 'cloud_dash',
   minAge: 3,
-  title: () => tr2('ركضة السحاب', 'Cloud Dash'),
+  title: () => tr2('ركضة فوق مصر', 'Dash Over Egypt'),
 );
 
 /// «سكاي كابي» (SKY CAPY): a top-down bubble shoot-'em-up with a capybara pilot, from the owner's video (docs/SKY_CAPY.md).
@@ -275,7 +275,7 @@ final WebGame kMarbleDozer = WebGame(
   global: 'MarbleDozer',
   storeKey: 'marble_dozer',
   minAge: 4,
-  title: () => tr2('جرّافة الكرات', 'Marble Dozer'),
+  title: () => tr2('البنّاء الصغير', 'Little Builder'),
 );
 
 /// «تيتان الكثبان» (Dune Titans): 3D desert truck race, from the owner's video (docs/DUNE_TITANS.md).
@@ -285,7 +285,7 @@ final WebGame kDuneTitans = WebGame(
   global: 'DuneTitans',
   storeKey: 'dune_titans',
   minAge: 4,
-  title: () => tr2('عربيات الصحرا', 'Desert Trucks'),
+  title: () => tr2('رالي الواحات', 'Oasis Rally'),
 );
 
 /// «طوف الناجي» (Castaway Raft): ocean survival with a hook, from the owner's video (docs/CASTAWAY_RAFT.md).
@@ -295,7 +295,7 @@ final WebGame kCastawayRaft = WebGame(
   global: 'CastawayRaft',
   storeKey: 'castaway_raft',
   minAge: 4,
-  title: () => tr2('طوف الناجي', 'Castaway Raft'),
+  title: () => tr2('فلوكة النيل', 'Nile Felucca'),
 );
 
 /// «معسكر الشتاء» (Winter Camp): cozy idle-tycoon in a snowy forest (docs/WINTER_CAMP.md).
@@ -305,7 +305,7 @@ final WebGame kWinterCamp = WebGame(
   global: 'WinterCamp',
   storeKey: 'winter_camp',
   minAge: 4,
-  title: () => tr2('معسكر الشتاء', 'Winter Camp'),
+  title: () => tr2('معسكر سانت كاترين', 'Saint Catherine Camp'),
 );
 
 /// «سباق حلبة المطر» (Rain Circuit): 3-lap wet-road car race with five rivals (docs/RAIN_CIRCUIT.md).
@@ -315,7 +315,7 @@ final WebGame kRainCircuit = WebGame(
   global: 'RainCircuit',
   storeKey: 'rain_circuit',
   minAge: 4,
-  title: () => tr2('سباق المطر', 'Rain Race'),
+  title: () => tr2('عاصفة إسكندرية', 'Alexandria Storm GP'),
 );
 
 /// «فرقة الجنود» (Squad Shooter): 3D night-road lane shooter (docs/LANE_SHOOTERS.md).
@@ -325,7 +325,7 @@ final WebGame kSquadShooter = WebGame(
   global: 'SquadShooter',
   storeKey: 'squad_shooter',
   minAge: 4,
-  title: () => tr2('فرقة الجنود', 'Squad Shooter'),
+  title: () => tr2('فرقة الإنقاذ', 'Rescue Squad'),
 );
 
 /// «رماة الجسر» (Archer Bridge): 3D lane shooter over lava, same engine as the squad shooter.
@@ -335,7 +335,7 @@ final WebGame kArcherBridge = WebGame(
   global: 'ArcherBridge',
   storeKey: 'archer_bridge',
   minAge: 4,
-  title: () => tr2('رماة الجسر', 'Archer Bridge'),
+  title: () => tr2('رماة جسر قصر النيل', 'Qasr El Nil Archers'),
 );
 
 /// «سباق السماء الغريبة» (Alien Sky Race): 3D obstacle race with a jetpack (docs/COURSE_RACES.md).
@@ -345,7 +345,7 @@ final WebGame kAlienSky = WebGame(
   global: 'AlienSky',
   storeKey: 'alien_sky',
   minAge: 4,
-  title: () => tr2('زومي في الفضا', 'Zoomi in Space'),
+  title: () => tr2('زومي فوق الأهرامات', 'Zoomi over the Pyramids'),
 );
 
 /// «سباق القمة» (Summit Race): 3D obstacle race for a helmeted rhino, same engine as the alien race.
@@ -355,7 +355,7 @@ final WebGame kRhinoSummit = WebGame(
   global: 'RhinoSummit',
   storeKey: 'rhino_summit',
   minAge: 4,
-  title: () => tr2('كركوز والغيوم', 'Karkoz in the Clouds'),
+  title: () => tr2('كركوز وقمم مصر', 'Karkoz Climbs Egypt'),
 );
 
 /// «طريق الغروب» (Sunset Highway): 3D coastal highway traffic race (docs/SUNSET_HIGHWAY.md).
@@ -375,7 +375,7 @@ final WebGame kCreatorTycoon = WebGame(
   global: 'CreatorTycoon',
   storeKey: 'creator_tycoon',
   minAge: 4,
-  title: () => tr2('مبدع الذكاء', 'AI Creator'),
+  title: () => tr2('استوديو النيل', 'Nile Studio'),
 );
 
 /// «غوّاصو اللؤلؤ» (Pearl Divers).
@@ -385,7 +385,7 @@ final WebGame kPearlDivers = WebGame(
   global: 'PearlDivers',
   storeKey: 'pearl_divers',
   minAge: 4,
-  title: () => tr2('غوّاصو اللؤلؤ', 'Pearl Divers'),
+  title: () => tr2('غوّاصو لؤلؤ البحر الأحمر', 'Red Sea Pearl Divers'),
 );
 
 /// «مزرعة العسل» (Honey Farm).
@@ -395,7 +395,7 @@ final WebGame kHoneyFarm = WebGame(
   global: 'HoneyFarm',
   storeKey: 'honey_farm',
   minAge: 4,
-  title: () => tr2('مزرعة العسل', 'Honey Farm'),
+  title: () => tr2('عسل سيوة', 'Siwa Honey'),
 );
 
 /// «تنين الجليد» (Ice Dragon).
@@ -405,7 +405,7 @@ final WebGame kIceDragon = WebGame(
   global: 'IceDragon',
   storeKey: 'ice_dragon',
   minAge: 4,
-  title: () => tr2('تنين الجليد', 'Ice Dragon'),
+  title: () => tr2('تنين الواحة', 'Oasis Dragon'),
 );
 
 /// «شاحنة الكور» (Ball Scoop).
@@ -415,7 +415,7 @@ final WebGame kBallScoop = WebGame(
   global: 'BallScoop',
   storeKey: 'ball_scoop',
   minAge: 4,
-  title: () => tr2('شاحنة عمورة', "Amoora's Truck"),
+  title: () => tr2('جولة الكورنيش', 'Corniche Scoop Tour'),
 );
 
 /// «الهامستر المحارب» (Hamster Warrior).
@@ -435,7 +435,7 @@ final WebGame kChompMaze = WebGame(
   global: 'ChompMaze',
   storeKey: 'chomp_maze',
   minAge: 4,
-  title: () => tr2('الأكول', 'Chomp Maze'),
+  title: () => tr2('مطاردة الحلويات في خان الخليلي', 'Sweet Chase in Khan el-Khalili'),
 );
 
 /// «فيزمان» (Fizz Man).
@@ -445,7 +445,7 @@ final WebGame kFizzRunner = WebGame(
   global: 'FizzRunner',
   storeKey: 'fizz_runner',
   minAge: 4,
-  title: () => tr2('فيزو الشاطر', 'Fizzo the Brave'),
+  title: () => tr2('فيزو في مصر', 'Fizzo in Egypt'),
 );
 
 /// «ينابيع القرية» (Hot Spring Village).
@@ -455,7 +455,7 @@ final WebGame kHotSpring = WebGame(
   global: 'HotSpring',
   storeKey: 'hot_spring',
   minAge: 4,
-  title: () => tr2('ينابيع القرية', 'Hot Spring Village'),
+  title: () => tr2('عين كليوباترا', "Cleopatra's Spring"),
 );
 
 /// «عالم القفز» (Hop World).
@@ -465,7 +465,7 @@ final WebGame kHopWorld = WebGame(
   global: 'HopWorld',
   storeKey: 'hop_world',
   minAge: 4,
-  title: () => tr2('عالم القفز', 'Hop World'),
+  title: () => tr2('نطّات النيل', 'Nile Hops'),
 );
 
 /// «مزرعة المريخ» (Mars Farm Colony).
@@ -485,7 +485,7 @@ final WebGame kPinPuzzle = WebGame(
   global: 'PinPuzzle',
   storeKey: 'pin_puzzle',
   minAge: 4,
-  title: () => tr2('اسحب الدبوس', 'Pull the Pin'),
+  title: () => tr2('دبابيس الحلواني', "Sweet-Maker's Pins"),
 );
 
 /// «محجر الجواهر» (Gemlode Quarry).
@@ -495,7 +495,7 @@ final WebGame kGemQuarry = WebGame(
   global: 'GemQuarry',
   storeKey: 'gem_quarry',
   minAge: 4,
-  title: () => tr2('محجر الجواهر', 'Gemlode Quarry'),
+  title: () => tr2('محاجر أسوان', 'Aswan Quarries'),
 );
 
 /// «طيار السحاب» (Sky Ace).
@@ -505,7 +505,7 @@ final WebGame kSkyAce = WebGame(
   global: 'SkyAce',
   storeKey: 'sky_ace',
   minAge: 4,
-  title: () => tr2('طيار السحاب', 'Sky Ace'),
+  title: () => tr2('طيّار النيل', 'Nile Sky Ace'),
 );
 
 /// «سكة الكورة» (Nutmeg Rush).
@@ -515,7 +515,7 @@ final WebGame kNutmegRush = WebGame(
   global: 'NutmegRush',
   storeKey: 'nutmeg_rush',
   minAge: 4,
-  title: () => tr2('سكة الكورة', 'Nutmeg Rush'),
+  title: () => tr2('كورة الحارة', 'Hara Football'),
 );
 
 /// «حلاوة ولا مقلب» (Trick or Treat Crowd).
@@ -525,7 +525,7 @@ final WebGame kTrickOrTreat = WebGame(
   global: 'TrickOrTreat',
   storeKey: 'trick_or_treat',
   minAge: 4,
-  title: () => tr2('حلاوة ولا مقلب', 'Trick or Treat Crowd'),
+  title: () => tr2('ليلة الوحاوي', 'Wahawy Night Run'),
 );
 
 /// «مقلاع الفايكنج» (Viking Slingshot).
@@ -545,7 +545,7 @@ final WebGame kCardBattle = WebGame(
   global: 'CardBattle',
   storeKey: 'card_battle',
   minAge: 4,
-  title: () => tr2('معركة الكروت النيون', 'Neon Card Battle'),
+  title: () => tr2('بطاقات الأبطال', "Heroes' Cards"),
 );
 
 /// «ديناصور صغير يكبر» (Dino Grow).
@@ -555,7 +555,7 @@ final WebGame kDinoGrow = WebGame(
   global: 'DinoGrow',
   storeKey: 'dino_grow',
   minAge: 4,
-  title: () => tr2('ديناصور صغير يكبر', 'Dino Grow'),
+  title: () => tr2('سبينو الصغير', 'Little Spino'),
 );
 
 /// «معركة حلبة الجليد» (Ice Rink Brawl).
@@ -565,7 +565,7 @@ final WebGame kIceRink = WebGame(
   global: 'IceRink',
   storeKey: 'ice_rink',
   minAge: 4,
-  title: () => tr2('معركة حلبة الجليد', 'Ice Rink Brawl'),
+  title: () => tr2('حلبة شرم', 'Sharm Ice Rink'),
 );
 
 /// «لغز المقبرة» (Tomb Puzzle).
@@ -575,7 +575,7 @@ final WebGame kTombPuzzle = WebGame(
   global: 'TombPuzzle',
   storeKey: 'tomb_puzzle',
   minAge: 4,
-  title: () => tr2('لغز المقبرة', 'Tomb Puzzle'),
+  title: () => tr2('سليم وكنوز الفراعنة', "Salim and the Pharaohs' Treasure"),
 );
 
 /// «طبق الحلويات» (Sweet Tray).
@@ -585,7 +585,7 @@ final WebGame kSweetTray = WebGame(
   global: 'SweetTray',
   storeKey: 'sweet_tray',
   minAge: 4,
-  title: () => tr2('طبق الحلويات', 'Sweet Tray'),
+  title: () => tr2('صينية الكنافة', 'Kunafa Tray'),
 );
 
 /// «فرسان البرميل» (Barrel Knights).
@@ -595,7 +595,7 @@ final WebGame kBarrelKnights = WebGame(
   global: 'BarrelKnights',
   storeKey: 'barrel_knights',
   minAge: 4,
-  title: () => tr2('فرسان البرميل', 'Barrel Knights'),
+  title: () => tr2('فرسان القلعة', 'Citadel Knights'),
 );
 
 /// «فرقة الدببة الجيلي» (Gummy Squad).
@@ -605,7 +605,7 @@ final WebGame kGummySquad = WebGame(
   global: 'GummySquad',
   storeKey: 'gummy_squad',
   minAge: 4,
-  title: () => tr2('فرقة الدببة الجيلي', 'Gummy Squad'),
+  title: () => tr2('فرقة الحلويات', 'The Sweet Shop Squad'),
 );
 
 /// «ملكة الموضة» (Fashion Queen).
@@ -615,7 +615,7 @@ final WebGame kFashionQueen = WebGame(
   global: 'FashionQueen',
   storeKey: 'fashion_queen',
   minAge: 4,
-  title: () => tr2('ملكة الموضة', 'Fashion Queen'),
+  title: () => tr2('ليلى، ملكة أزياء مصر', 'Layla, Fashion Queen of Egypt'),
 );
 
 /// «تنظيف السجاد» (Rug Cleaning).
@@ -635,7 +635,7 @@ final WebGame kTempleArmy = WebGame(
   global: 'TempleArmy',
   storeKey: 'temple_army',
   minAge: 4,
-  title: () => tr2('جيش المعبد', 'Temple Army'),
+  title: () => tr2('حرّاس الكرنك', 'Guardians of Karnak'),
 );
 
 /// «النطاط» (Sky Jumper).
@@ -655,7 +655,7 @@ final WebGame kGirlsWorld = WebGame(
   global: 'PrincessWorld',
   storeKey: 'girls_world',
   minAge: 2,
-  title: () => tr2('عالم الأميرة', 'Princess World'),
+  title: () => tr2('عالم نور', "Nour's World"),
 );
 
 // ---- rebuilt learning games (docs/LEARNING_GAMES_REBUILD.md) ----------------------------------------------------------

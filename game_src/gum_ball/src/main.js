@@ -2,7 +2,7 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A small pink ball of sticky gum rolls through a colourful city: drag anywhere to roll. Things small enough stick to
 // the ball and it grows: street clutter, then carts and umbrellas, cars, buses and buildings. Things still too big
-// bounce the ball. Reach a gigantic size before the time runs out (no losing). No network, no links, no ads.
+// bounce the ball. Roll up the whole city to finish — there is no clock and no losing. No network, no links, no ads.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Roll, buildCity, THINGS, GOALS, STARS, PICK, HALF, normalizeSave } from './sim.js';
@@ -363,7 +363,7 @@ class Game {
       bigger: h('div', { class: 'gb-bigger' }, h('b', {}, t('bigger')), h('span')),
       count: h('div', { class: 'gb-count' }),
     };
-    this.hud.timePill = pill(t('timeLeft'), this.hud.time);
+    this.hud.timePill = pill(t('elapsed'), this.hud.time);
     this.layer.append(
       h('div', { class: 'gb-pills' }, pill(t('diameter'), this.hud.d), pill(t('nextGoal'), this.hud.goal, h('div', { class: 'bar' }, this.hud.goalBar)), this.hud.timePill),
       this.hud.bigger,
@@ -412,7 +412,7 @@ class Game {
     this.voice.say('win');
     [0, 1, 2].forEach((k) => k < r.stars && setTimeout(() => this.sound.play('star', k), 700 + k * 280));
     this.layer.append(h('div', { class: 'gb-dim' }, h('div', { class: 'gb-card' },
-      h('h2', {}, t('timeUp')),
+      h('h2', {}, t('finished')),
       h('div', { class: 'gb-sub' }, t('finalSize')),
       h('div', { class: 'gb-big' }, `${num(fmtD(r.d))} ${t('m')}`),
       h('div', { class: 'gb-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= r.stars ? '' : 'off' }, '⭐'))),
@@ -453,7 +453,6 @@ class Game {
     switch (e.type) {
       case 'count': S.play('count'); if (e.n >= 3) this.voice.say('count'); this._count(num(e.n)); break;
       case 'go': S.play('go'); this.voice.say('go'); this._count(t('go')); setTimeout(() => this.mode === 'play' && !this.moved && this.toast(t('hint'), 3), 1200); break;
-      case 'tick': S.play('tick', e.n); break;
       case 'stick': {
         this.voice.say('pickup');
         const th = this.city[e.id];
@@ -498,7 +497,7 @@ class Game {
         this._burst(g.ball.x, g.r * 2, g.ball.z, 60, 6);
         break;
       }
-      case 'timeUp': S.play('timeUp'); this._count(t('timeUp')); break;
+      case 'finished': S.play('win'); this.voice.say('win'); this._count(t('finished')); break;
       default:
     }
   }
@@ -592,8 +591,8 @@ class Game {
     const prev = g.goal > 0 ? GOALS[g.goal - 1].d : 0.5;
     const w = Math.round(Math.max(0, Math.min(1, (g.d - prev) / (gd - prev))) * 100);
     if (hc.w !== w) { hc.w = w; this.hud.goalBar.style.width = `${w}%`; }
-    const tm = fmtT(Math.ceil(g.left));
-    if (hc.tm !== tm) { hc.tm = tm; this.hud.time.lastChild.textContent = getLang() === 'en' ? tm : num(tm); this.hud.timePill.classList.toggle('low', g.left <= 10); }
+    const tm = fmtT(Math.floor(g.elapsed)); // elapsed time only — counts up, never a countdown, never turns "low"
+    if (hc.tm !== tm) { hc.tm = tm; this.hud.time.lastChild.textContent = getLang() === 'en' ? tm : num(tm); }
   }
 
   // ---- loop ----------------------------------------------------------------------------------------------------------
