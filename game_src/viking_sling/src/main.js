@@ -4,6 +4,7 @@
 // ten levels with a boss fortress, special vikings (bomb, shield, giant) and a small gold shop. Art and sound are made in code.
 import { Battle, ANCHOR, MAX_PULL, VIKINGS, GOBLINS, normalizeSave, recordResult, buyUpgrade, upgradeCost } from './sim.js';
 import { LEVELS } from './levels.js';
+import { actorSprite } from './actors3d.js';
 import { Sound } from './audio.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -78,7 +79,7 @@ class Game {
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
     const portrait = this.ch > this.cw * 1.1;
-    this.s = portrait ? Math.max(8, this.cw / 17) : Math.max(8, Math.min(this.ch / 15, this.cw / 25));
+    this.s = portrait ? Math.max(8, this.cw / 17) : Math.max(8, Math.min(this.ch / 10.5, this.cw / 19));
     this.gy = portrait ? this.ch * 0.8 : this.ch - Math.min(this.ch * 0.1, 70);
     this.W = this.cw / this.s;
     this.sky = null;
@@ -422,6 +423,15 @@ class Game {
     const s = this.s; const x = this._sx(o.x); const y = this._sy(o.y); const r = o.r * s; const k = o.tag || 'g';
     const hurt = this.b.world.time - o.lastHit < 0.5;
     g.save(); g.translate(x, y); g.rotate(-o.a * 0.6);
+    if (!this._no3d) {
+      try {
+        const bl = Math.sin(this.clock * 2 + o.id) > 0.97;
+        const sp = actorSprite('g', k === 'boss' ? 'boss' : k === 'h' ? 'h' : 'g', hurt, bl); const w = r * (k === 'boss' ? 3.4 : 3.3);
+        g.drawImage(sp, -w / 2, -w / 2, w, w);
+        if (k === 'boss') { const hp = Math.max(0, o.hp) / o.maxHp; g.restore(); g.save(); g.translate(x, y - r * 1.9); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(-r * 0.9, 0, r * 1.8, s * 0.22); g.fillStyle = hp > 0.5 ? '#5af08a' : '#f0a02a'; g.fillRect(-r * 0.9, 0, r * 1.8 * hp, s * 0.22); }
+        g.restore(); return;
+      } catch (e) { this._no3d = true; }
+    }
     const gp = k === 'boss' ? ART.gob_boss : k === 'h' ? ART.gob_helm : ART.gob;
     if (gp) {
       const w = r * (k === 'boss' ? 3.1 : 3.3); const hh = w * gp.naturalHeight / gp.naturalWidth;
@@ -459,6 +469,7 @@ class Game {
     const s = this.s; const x = this._sx(wx); const y = this._sy(wy); const r = wr * s * sc;
     g.save(); g.translate(x, y); g.rotate(-ang * 0.35);
     const giant = type === 'giant';
+    if (!this._no3d) { try { const w = r * (giant ? 3.0 : 3.1); g.drawImage(actorSprite('v', type), -w / 2, -w / 2 - r * 0.05, w, w); g.restore(); return; } catch (e) { this._no3d = true; } }
     const vp = ART['vik_' + type] || (type === 'axe' ? null : ART.vik_axe);
     if (vp) { const w = r * 2.9; const hh = w * vp.naturalHeight / vp.naturalWidth; g.drawImage(vp, -w / 2, -hh / 2 - r * 0.1, w, hh); g.restore(); return; }
     g.lineWidth = Math.max(1.5, s * 0.07); g.strokeStyle = '#4a2a10';

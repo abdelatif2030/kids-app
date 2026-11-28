@@ -80,3 +80,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - fashion_queen: closet tabs use drawn SVG icons (src/icons.js). Owed: HUD pill icons, tool buttons, salon tabs, doll polish, clip.
 - fashion_queen: doll hands + warmer skin. Still not a clear leap vs 2D art doll, no clip sent.
 - jungle_adventure: real 3D explorer (src/hero3d.js, three.js offscreen, run/jump/wall poses, outfit from shop), landscape tile bigger (hero ~20% height). Terrain/backdrop still 2D. Clip recording.
+- viking_sling: 3D vikings and goblins (src/actors3d.js, lit sprites per type/pose), landscape zoom up. Held, no clip: environment is bare (flat sky, hills), launches need a better bot (~/rec/bot_vs.js lands short). Next: 3D dressed backdrop (trees, banners, castle), bigger scale, bot.
