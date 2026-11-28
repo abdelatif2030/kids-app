@@ -3,7 +3,8 @@
 import csv, importlib, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-from batch_a1 import STORIES as A1, VOICE, STYLE, STYLE_SONG
+from common import VOICE, STYLE, STYLE_SONG
+from batch_a1 import STORIES as A1
 
 WAVES = {'A1': A1}
 for n in range(2, 10):
@@ -12,7 +13,10 @@ for n in range(2, 10):
     except ModuleNotFoundError:
         pass
 
-PAGES = {'2-4': 6, '4-6': 8, '6-8': 10}
+PAGES = {'2-4': 7, '4-6': 8, '6-8': 10}
+MINW = {'2-4': 105, '4-6': 135, '6-8': 165}  # total words of the story (the 62 existing stories average 158 words and 123 seconds)
+WPS = 1.28  # measured on the 62: words per second of finished narration (pauses included)
+TARGET_SEC = 123
 MAXW = {'2-4': 40, '4-6': 48, '6-8': 56}
 BANNED = ['سيمبا', 'ديزني', 'Disney', 'أنا الفرخة', 'في البحر سمكة', 'كتاكيت بيبي', 'نونو', 'أرنوب', 'لولو', 'ميكي', 'سبونج', 'خنزير', 'خنازير']
 VIOLENCE = ['يموت', 'مات', 'قتل', 'دم ', 'دبح', 'يحرق', 'ابتلع', 'مخيف', 'يقطع', 'تموت']
@@ -28,6 +32,7 @@ def fail(msg):
 
 
 seen = set()
+EST = {}
 for wave, stories in WAVES.items():
     for s in stories:
         code, gid = s['code'], s['gid']
@@ -36,10 +41,17 @@ for wave, stories in WAVES.items():
         m = master[gid]
         n = len(s['pages'])
         if s['kind'] == 'نشيد':
-            if n != 6: fail(f'{code}: song must have 6 stanzas, has {n}')
+            if n != 7: fail(f'{code}: song must have 7 stanzas, has {n}')
         elif s['kind'] == 'تفاعلية':
             if not 10 <= n <= 14: fail(f'{code}: interactive has {n} pages (10-14 expected)')
         elif n != PAGES[s['band']]: fail(f"{code}: {n} pages, expected {PAGES[s['band']]} for {s['band']}")
+        eff = [p for p in s['pages'] if 'مسار ب' not in p[2]]  # an interactive story is heard along ONE path
+        words_total = sum(len(p[1].split()) for p in eff)
+        est = round(words_total / WPS + 4)
+        EST[s['gid']] = (s['band'], s['kind'], words_total, est)
+        floor = 88 if s['kind'] == 'نشيد' else 140 if s['kind'] == 'تفاعلية' else MINW[s['band']]
+        if words_total < floor: fail(f"{code}: only {words_total} words (~{est} s), needs >= {floor} to match the 62 stories")
+        if est > 195: fail(f'{code}: ~{est} s is longer than the longest existing story (184 s)')
         if m['ages'] != s['band']: fail(f"{code}: band {s['band']} vs master {m['ages']}")
         if m['type'] != s['kind']: fail(f"{code}: kind {s['kind']} vs master {m['type']}")
         for i, (who, text, vis) in enumerate(s['pages'], 1):
@@ -56,6 +68,13 @@ for wave, stories in WAVES.items():
             if 'كان في ' in text or 'كان فى' in text: fail(f'{code} p{i}: use «كان فيه»')
             if who not in VOICE: fail(f'{code} p{i}: unknown voice {who}')
         if s['kind'] not in ('نشيد', 'تفاعلية') and 'واتعلمنا' not in s['pages'][-1][1]: fail(f'{code}: last page has no «واتعلمنا»')
+import statistics
+if EST:
+    allsec = [v[3] for v in EST.values()]
+    print(f'estimated minutes: average {round(statistics.mean(allsec))} s ({statistics.mean(allsec)/60:.1f} min) vs 123 s for the 62 stories; shortest {min(allsec)} s, longest {max(allsec)} s')
+    for b in ('2-4', '4-6', '6-8'):
+        x = [v[3] for v in EST.values() if v[0] == b]
+        if x: print(f'  {b}: {len(x)} stories, average {round(statistics.mean(x))} s')
 missing = [g for g in master if g not in seen]
 print('waves', {w: len(s) for w, s in WAVES.items()}, '| stories', len(seen), '| still to write', len(missing))
 if flags: print('FLAGS for a human look (not errors):', *flags, sep='\n  ')

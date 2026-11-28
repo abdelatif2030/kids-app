@@ -2,7 +2,8 @@
 import csv, importlib, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
-from batch_a1 import STORIES as A1, STYLE, STYLE_SONG, VOICE
+from common import VOICE, STYLE, STYLE_SONG
+from batch_a1 import STORIES as A1
 WAVES = {'A1': A1}
 for n in range(2, 10):
     WAVES[f'A{n}'] = importlib.import_module(f'batch_a{n}').STORIES
