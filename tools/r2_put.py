@@ -2,7 +2,7 @@
 #   python tools/r2_put.py <key-in-bucket> <local-file> [content-type]      one file
 #   python tools/r2_put.py --dir <local-dir> <prefix> [--workers 8]         every file of a folder under <prefix>/
 # Env: R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET (read from the Windows user environment when this process does not have them).
-import datetime, hashlib, hmac, mimetypes, os, sys, urllib.request, urllib.error
+import datetime, hashlib, hmac, mimetypes, os, sys, time, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 
 
@@ -53,7 +53,15 @@ def put(key, data, ctype):
 def upload_file(key, path, ctype=None):
     ctype = ctype or mimetypes.guess_type(path)[0] or 'application/octet-stream'
     with open(path, 'rb') as f:
-        return key, put(key, f.read(), ctype)
+        data = f.read()
+    last = None
+    for attempt in range(5):  # a dropped connection (WinError 10054) must not fail a whole folder: try again, a PUT of the same bytes is harmless
+        try:
+            return key, put(key, data, ctype)
+        except (urllib.error.URLError, OSError, TimeoutError) as e:
+            last = f'ERR {e}'
+            time.sleep(1 + attempt * 2)
+    return key, last
 
 
 if __name__ == '__main__':

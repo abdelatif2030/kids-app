@@ -23,6 +23,10 @@ import '../l10n/strings.dart';
 String _mmss(int s) =>
     '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 
+/// Owner request (2026-11-28): the stories page is EMPTY for now, because the owner is preparing videos that will go here. The
+/// library below (filters, cards, resume, branching stories) is kept untouched: set this to true to bring it back.
+bool kStoriesLibraryVisible = false;
+
 /// «ليلة حلوة»: the bedtime story library.
 class StoriesHomeScreen extends StatefulWidget {
   final ChildProfile child;
@@ -80,6 +84,15 @@ class _StoriesHomeScreenState extends State<StoriesHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (!kStoriesLibraryVisible) {
+      // an empty page: only the sky, and the back arrow
+      return Scaffold(
+        key: const ValueKey('stories_empty'),
+        backgroundColor: kWorldPalettes[RWorld.story]!.top,
+        appBar: AppBar(backgroundColor: Colors.transparent, foregroundColor: RC.ink),
+        body: PastelBackground(world: RWorld.story, quiet: true, child: const SizedBox.expand()),
+      );
+    }
     final stories = filterStories(
       publishedStories(),
       age: widget.child.age,

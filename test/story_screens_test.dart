@@ -57,7 +57,20 @@ void main() {
     await AudioPrefs.instance.update(voiceOn: true, ambient: 'none', speechRate: 1.0);
   });
 
+  group('the empty stories page (owner request 2026-11-28)', () {
+    testWidgets('shows only the sky and a back arrow: no filters, no cards', (tester) async {
+      tall(tester);
+      await tester.pumpWidget(_app(const StoriesHomeScreen(child: _kid)));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('stories_empty')), findsOneWidget);
+      expect(find.byType(Text), findsNothing);
+      expect(find.byType(FilterChip), findsNothing);
+    });
+  });
+
   group('the story library', () {
+    setUp(() => kStoriesLibraryVisible = true);
+    tearDown(() => kStoriesLibraryVisible = false);
     testWidgets('shows stories for the child\'s age, filters by category and by favourites', (tester) async {
       tall(tester);
       await tester.pumpWidget(_app(const StoriesHomeScreen(child: _kid)));
