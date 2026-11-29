@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { Chase } from './sim.js';
 import { LEVELS, RIVALS, GROUND_R, normalizeSave, getArena } from './data.js';
-import { mat, cone, makeDino, makeAnimal, makeGoldenTail, makeDeck, makeStrip, makeMushroom, makeTree, makeBush } from './models.js';
+import { mat, cone, bakeMerge, makeDino, makeAnimal, makeGoldenTail, makeDeck, makeStrip, makeMushroom, makeTree, makeBush } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -183,33 +183,38 @@ class Game {
     const sun = new THREE.DirectionalLight(0xfff2d0, 1.5);
     sun.position.set(-10, 25, 12);
     s.add(sun);
+    // G2 perf: all static scenery (grass, dirt paths, forest, bushes) is baked into
+    // one merged mesh per material instead of ~150 individual meshes.
+    const statics = new THREE.Group();
     const grass = new THREE.Mesh(new THREE.CircleGeometry(GROUND_R + 30, 48), mat(0x7cc456));
     grass.rotation.x = -Math.PI / 2;
-    s.add(grass);
+    statics.add(grass);
     // soft dirt paths
     for (const [x, z, r] of [[0, 6, 3.6], [-6, -9, 3], [8, 1, 3.2], [-12, 1, 2.6], [12, -14, 2.4], [-14, -14, 2.6]]) {
       const d = new THREE.Mesh(new THREE.CircleGeometry(r, 24), mat(0xc8b078));
       d.rotation.x = -Math.PI / 2;
       d.position.set(x, 0.01, z);
-      s.add(d);
+      statics.add(d);
     }
-    this.playground = new THREE.Group();
-    s.add(this.playground);
-    this._buildPlayground(0);
     // forest around the playground
     for (let i = 0; i < 28; i++) {
       const a = (i / 28) * Math.PI * 2;
       const r = GROUND_R + 1.5 + (i % 3) * 2.2;
       const tr = makeTree(1 + (i % 4) * 0.18);
       tr.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-      s.add(tr);
+      statics.add(tr);
     }
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2 + 0.2;
       const b = makeBush(0.8 + (i % 3) * 0.3);
       b.position.set(Math.cos(a) * (GROUND_R - 1.5), 0, Math.sin(a) * (GROUND_R - 1.5));
-      s.add(b);
+      statics.add(b);
     }
+    bakeMerge(statics);
+    s.add(statics);
+    this.playground = new THREE.Group();
+    s.add(this.playground);
+    this._buildPlayground(0);
     this.dino = makeDino();
     s.add(this.dino.root);
     this.tail = makeGoldenTail();
@@ -229,6 +234,7 @@ class Game {
       this.dizzy.add(st);
     }
     this.dizzy.visible = false;
+    bakeMerge(this.dizzy); // G2 perf: the 3 dizzy stars are rigid in the group → 1 mesh
     s.add(this.dizzy);
     this.sparkles = new Sparkles(s, 260);
     this.animals = [];
@@ -250,6 +256,11 @@ class Game {
       this.playground.add(mm.root);
       return mm;
     });
+    // G2 perf: bake the whole static playground (decks, strips, mushroom stems) into
+    // one merged mesh per material. Mushroom caps stay live meshes — _sync squashes
+    // them on every bounce — so they are skipped here and re-found after the bake.
+    const caps = new Set(this.mushrooms.map((m) => m.cap));
+    bakeMerge(this.playground, { skip: (o) => caps.has(o) });
   }
 
   _setRivals(n) {

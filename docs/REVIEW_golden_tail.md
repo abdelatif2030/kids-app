@@ -255,3 +255,45 @@ a small child; the age-4 auto-grab is the safety net, and whether the
 - The 12 unused reward icons in `assets/games/golden_tail/art/`
   (owner question since Phase 2B — untouched).
 - Draw-call reduction (geometry merging) — flagged, not attempted.
+  **Resolved in G2 below.**
+
+## G2 free-dev pass (2026-11-29) — geometry merging: draw calls 397–422 → 44
+
+### What changed
+- `src/models.js`: new `bakeMerge(root, {exclude, skip})` helper — bakes
+  world-relative transforms into cloned geometries and merges them into
+  one mesh per material (disposes sources; falls back to baked clones if
+  a bucket cannot merge). Applied to: `makeDino` (legs + head baked
+  separately, body baked; the tail group stays live for the wag),
+  `makeAnimal` (same pattern), `makeMushroom` (stem+spots baked; the cap
+  stays live because `_sync` squashes it), `makeDeck` (baked internally,
+  ~28 meshes → ~7).
+- `src/main.js`: the static world (grass, dirt paths, 28 trees, 16
+  bushes) is baked into one group; the playground is baked whole with
+  mushroom caps skipped (they stay live); dizzy stars baked to 1 mesh.
+- Game id, placement, save format and level design are untouched.
+
+### Evidence
+- npm test **21/21** (2 new merge tests: mesh-count caps for dino /
+  animals / deck / mushroom + cap-stays-a-mesh). Build green
+  (game.js 147.2 KB).
+- Renderer probe (L6, full save): menu 130 calls; **play 44 calls
+  unthrottled / 57 at 4× CPU** (was 397–422), triangles 47–50k,
+  geometries 132 (was 548–588), zero page errors.
+- Certification harness, two consecutive clean cycles on the final
+  build (`g2_1`, `g2_2` in ~/workspace/audit/cert_a/golden_tail/):
+  errors **[]** both; fresh menu 6 nodes / 5 locked; L1 played to the
+  results card, L2–L6 driven per the harness's sampled design; frames at
+  844×390 / 1024×768 / 1366×1024 + portrait; touch jump verified
+  (y 3 → 4.04); old save loads with stars intact and enters L6; damaged
+  save sanitized; VoiceCoach config 9 s cooldown / 4 s gap; renderer
+  info in-cycle: 44 calls / 47,342 tris.
+- Visual spot-check of the g2_1 L1 mid frame: decks, rope bridges,
+  trees, dino and HUD all render exactly as before the merge.
+
+### «غير مؤكد» (unconfirmed)
+- Real-device fps: rAF on this shared VM is environment-bound
+  (~1.4 fps headless SwiftShader, same blank-floor caveat as Sweep A);
+  the draw-call reduction is the device-relevant change, but no real
+  Android WebView measurement exists yet.
+- Human ear check of voice clips (unchanged from Sweep A).
