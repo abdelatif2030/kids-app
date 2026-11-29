@@ -6,6 +6,8 @@
 import { Farm, SPOTS, SIZE, GOAL, HIVE_COST, BAG_COST, CONVEYOR_COST, MACHINE2_COST, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { farmerSprite, customerSprite, hiveSprite, SPR } from './actors3d.js';
+let no3d = false;
 
 const S = {
   title: ['مزرعة العسل', 'Honey Farm'], play: ['يلا نبدأ', 'Start'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],
@@ -200,6 +202,7 @@ class Game {
 
   _hive(g, hv) {
     const x = this._sx(hv.x); const y = this._sy(hv.y); const pm = this.pm;
+    if (!no3d) { try { const hh = pm * 5.0; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x, y + pm * 0.9, pm * 1.1, pm * 0.35, 0, 0, 6.3); g.fill(); g.drawImage(hiveSprite(), x - hh / 2, y + pm * 1.0 - hh * 0.91, hh, hh); for (let k = 0; k < 3; k++) { const a = this.clock * 2 + k * 2 + hv.x; g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(x + Math.cos(a) * pm * 1.6, y - pm * 0.6 + Math.sin(a * 1.3) * pm * 0.5, pm * 0.14, 0, 6.3); g.fill(); g.fillStyle = '#222'; g.fillRect(x + Math.cos(a) * pm * 1.6 - pm * 0.05, y - pm * 0.6 + Math.sin(a * 1.3) * pm * 0.5 - pm * 0.03, pm * 0.1, pm * 0.06); } for (let j = 0; j < hv.jars; j++) { g.fillStyle = '#ffb820'; g.strokeStyle = '#8a5a10'; g.lineWidth = pm * 0.06; g.beginPath(); g.roundRect(x + pm * 1.2, y + pm * 0.7 - j * pm * 0.32, pm * 0.5, pm * 0.3, pm * 0.08); g.fill(); g.stroke(); } return; } catch (e) { no3d = true; } }
     g.fillStyle = 'rgba(0,0,0,.18)'; g.beginPath(); g.ellipse(x, y + pm * 0.9, pm * 1.1, pm * 0.35, 0, 0, 6.3); g.fill();
     for (let i = 0; i < 3; i++) { g.fillStyle = i % 2 ? '#e8b030' : '#f4c848'; g.strokeStyle = '#8a5a10'; g.lineWidth = pm * 0.08; g.beginPath(); g.roundRect(x - pm * (0.9 - i * 0.1), y + pm * (0.5 - i * 0.55), pm * (1.8 - i * 0.2), pm * 0.55, pm * 0.2); g.fill(); g.stroke(); }
     g.fillStyle = '#8a5a10'; g.beginPath(); g.arc(x, y + pm * 0.25, pm * 0.14, 0, 6.3); g.fill();
@@ -230,6 +233,7 @@ class Game {
 
   _customer(g, c, i) {
     const pm = this.pm; const x = this._sx(SPOTS.counter.x + 3.2); const y = this._sy(SPOTS.counter.y - 3 + i * 2.1);
+    if (!no3d) { try { const k0 = c.patience / c.max; const hh = pm * 4.8; g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(x, y + pm * 0.85, pm * 0.6, pm * 0.2, 0, 0, 6.3); g.fill(); g.drawImage(customerSprite(c.hue, k0 > 0.4 ? 1 : 0), x - hh / 2, y + pm * 0.9 - hh * 0.91, hh, hh); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - pm * 0.7, y - pm * 2.0, pm * 1.4, pm * 0.22); g.fillStyle = k0 > 0.5 ? '#5af08a' : k0 > 0.25 ? '#f0c02a' : '#e8564a'; g.fillRect(x - pm * 0.7, y - pm * 2.0, pm * 1.4 * k0, pm * 0.22); return; } catch (e) { no3d = true; } }
     g.fillStyle = ['#e8564a', '#3a8ae8', '#8a5ae8', '#3ac88a', '#e89a3a'][c.hue]; g.beginPath(); g.roundRect(x - pm * 0.5, y - pm * 0.2, pm, pm * 1.1, pm * 0.3); g.fill();
     g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(x, y - pm * 0.5, pm * 0.45, 0, 6.3); g.fill();
     const k = c.patience / c.max;
@@ -244,6 +248,7 @@ class Game {
     g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.ellipse(0, pm * 0.9, pm * 0.6, pm * 0.2, 0, 0, 6.3); g.fill();
     for (let j = 0; j < me.jars; j++) { g.fillStyle = '#ffb820'; g.strokeStyle = '#8a5a10'; g.lineWidth = pm * 0.05; g.beginPath(); g.roundRect(-pm * 1.0, -pm * 0.1 - j * pm * 0.3, pm * 0.45, pm * 0.27, pm * 0.06); g.fill(); g.stroke(); }
     for (let c = 0; c < me.crates; c++) { g.fillStyle = '#d8a050'; g.strokeStyle = '#7a4a10'; g.fillRect(-pm * 1.0, -pm * 1.5 - c * pm * 0.5, pm * 0.7, pm * 0.45); g.strokeRect(-pm * 1.0, -pm * 1.5 - c * pm * 0.5, pm * 0.7, pm * 0.45); }
+    if (!no3d) { try { const mv = me.vx || me.vy; const sp = farmerSprite(mv ? Math.floor(this.clock * 8) % 6 : -1); const hh = pm * 5.2; g.drawImage(sp, -hh / 2, pm * 0.95 - hh * 0.91, hh, hh); g.restore(); return; } catch (e) { no3d = true; } }
     g.fillStyle = '#3a5a9a'; g.fillRect(-pm * 0.35, pm * 0.35, pm * 0.28, pm * 0.5); g.fillRect(pm * 0.07, pm * 0.35, pm * 0.28, pm * 0.5);
     g.fillStyle = '#5ab84a'; g.beginPath(); g.roundRect(-pm * 0.5, -pm * 0.45, pm, pm * 0.9, pm * 0.25); g.fill();
     g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(0, -pm * 0.8, pm * 0.42, 0, 6.3); g.fill();
