@@ -82,3 +82,73 @@ mirrored mill/teahouse confirmed at all 3 sizes, 0 page errors. Shots:
 not by a full in-browser robot playthrough of both sites back to back.
 No new voice lines were recorded; two optional Bir lines are listed in
 the Phase 2G log fragment's Add-to-instinct table.
+
+
+---
+
+
+---
+
+# Certification Sweep C — hot_spring (2026-11-28)
+
+Protocol: docs/GAMES_DIRECTOR_PROTOCOL.md. Frames: ~/workspace/audit/cert_c/hot_spring/<cycle>/.
+npm test at sweep start: 16/16 green.
+
+## Inventory — the 2 sites (the game's "levels": two springs, one village scene each)
+
+| # | Site | world | lantern stages (guests served) | upgrades | Background |
+|---|---|---|---|---|---|
+| 1 | Cleopatra's Spring (Siwa) | desert oasis, palms | 2, 4, 7, 11, 16, 22, 29, 37, 46, 56 | 8 (teahouse 12 → seats2 115) | warm desert day |
+| 2 | Bir Sigam | snow (unlocks after finishing Cleopatra once) | 3, 6, 10, 15, 21, 28, 36, 45, 55, 66 | 8 (teahouse 15 → …) | snowy, clearly distinct |
+
+The two sites are genuinely different worlds (desert vs snow dressing, own
+upgrade ladders, own lantern curves, own best times). Inside a site the scene
+evolves as guests are served (lanterns light at the stage counts, guests thaw)
+— progression dressing in one scene, the game's design. Stars are not used;
+finishing a site is the completion record (finished / finishedCleopatra /
+finishedBir), no timers or fail states (a site's "best time" is a record, not
+a countdown).
+
+## ❌ found
+
+None in the game. One ❌ in the sweep's own harness, caught and fixed during
+Cycle 1: the special driver's Play-button regex ('العب|Play') did not match
+the panel's actual start button («يلا نبدأ»), so the first pass framed the
+site-select panel twice and reported a hollow "2/2 ok". The identical
+fingerprints and the panel photos exposed it; that pass is archived as
+hot_spring/c1_panel_only, the regex was fixed, and Cycle 1 was rerun.
+
+## Cycle evidence
+
+**Cycles 1–3 (shipped bundle, unchanged): three consecutive clean cycles,
+2/2 sites entered in-play in each, zero errors in every cycle.** Cycle 1:
+Cleopatra entered via the panel's real «يلا نبدأ» click (played: يلا نبدأ),
+Bir Sigam framed in-play (its frame carries the game's pause overlay —
+the driver's crBack opens pause in this game; the snow world behind it is
+unmistakable: snow-covered mill, snowfall, icy path, steaming pool).
+Fingerprints stable across cycles (in-page canvas samples): Cleopatra
+[173–175, 187–188, 208–210] top band, Bir [174–175, 187–188, 210] — the
+two scenes are both blue-dominant, so the frames, not the averages, carry
+the distinction (desert palms/spring vs snow). Perf at Cleopatra
+(rAF under SwiftShader, environment floors): unthrottled avg 61.6–163.5
+ms/frame across cycles, 4×-throttled avg 204–417 ms/frame. Old pre-2G
+save (no Bir fields at all): boots with zero errors in every cycle.
+Fresh save: first-touch «يلا نبدأ» starts a run, audio context running,
+zero errors.
+
+**CERTIFICATION VERDICT: PASS** — no source change was needed; the game
+met the gate as shipped (two consecutive clean cycles, three run).
+
+## Voice candidates for Instinct (not yet requested)
+
+None. Every VoiceCoach event this game calls has recorded clips on disk in both
+languages — verified file-by-file against the game's CLIPS table
+(event × variant × {ar, en}) during this sweep; no add-to-instinct request is
+needed for this game.
+
+## غير مؤكد
+
+- Not played on a real device.
+- Late-stage lantern scenes (46–66 guests served) are evidenced from the sim
+  tests + the served-count dressing code, not from a full hand-played site per
+  cycle.

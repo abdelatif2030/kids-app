@@ -11,6 +11,18 @@ import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const MOTO_CLIPS = { go: 2, nitro: 3, overtake: 3, bump: 3, draft: 2, lap: 2, win: 2, lose: 2, count: 1 };
+// Certification Sweep C: per-round rematch looks (see _buildWorld). The cup looks
+// are morning (rounds 1-2: sky 0x8fd0ff / fog 0xbfe4ff) and sunset (rounds 3-6:
+// sky 0xffb07a / fog 0xffc89a) with an untinted panorama; every rematch tuple below
+// differs from both cup looks and from every other rematch.
+const REMATCH_LOOK = [
+  { sky: 0xffd9a0, fog: 0xffe2b8, sun: 0xffc890, panoTint: 0xffe8c8 },
+  { sky: 0xffb0a0, fog: 0xffc0b0, sun: 0xffa888, panoTint: 0xffd8cc },
+  { sky: 0x4a5aa8, fog: 0x6a6ab0, sun: 0xc8d4ff, panoTint: 0xb8c0ff },
+  { sky: 0x3a4a96, fog: 0x5a6aa8, sun: 0xbcccf8, panoTint: 0xaebcf8 },
+  { sky: 0x7a4a9a, fog: 0x9a6ab0, sun: 0xd8c0ff, panoTint: 0xd8b8ff },
+  { sky: 0x2a4a6a, fog: 0x4a6a8a, sun: 0xa8c8e8, panoTint: 0xa8d0e8 },
+];
 import { mat, makeBike, makePalm, makeStand, makeGantry, makeChevron, makeMountain, makeLighthouse, roadTexture, makeClouds, meshTexture } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
@@ -199,7 +211,7 @@ class Game {
   // ---- the circuit ----------------------------------------------------------------------------------------------
 
   /** The level's painted backdrop (art/pano<N>.webp): a mirrored ring around the circuit, its top part only (sky + landmarks). Null when the picture is missing. */
-  _panorama(roundIndex, cx, cz) {
+  _panorama(roundIndex, cx, cz, tint = null) {
     this._panoTex = this._panoTex || {};
     let tex = this._panoTex[roundIndex];
     if (tex === undefined) {
@@ -212,6 +224,7 @@ class Game {
     if (!tex) return null;
     const g = new THREE.CylinderGeometry(780, 780, 330, 48, 1, true);
     const mt = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false });
+    if (tint !== null) mt.color.set(tint); // Sweep C: rematch grade (the painting file is never touched)
     const cyl = new THREE.Mesh(g, mt);
     cyl.position.set(cx, 150, cz);
     cyl.renderOrder = -10;
@@ -290,11 +303,17 @@ class Game {
     this.voice.say('count');
     const tr = this.race.track;
     const s = (this.scene = new THREE.Scene());
-    const sky = rd.sunset ? 0xffb07a : 0x8fd0ff;
+    // Certification Sweep C: a rematch used to be the cup race mirrored with the
+    // IDENTICAL sky, fog and panorama — the same background twice. Rematches now
+    // run at a different hour: REMATCH_LOOK grades sky, fog, sun and the painted
+    // panorama per round (morning cups rematch at golden hour / rose dusk; sunset
+    // cups rematch into blue-violet night). test/backdrop.test.js pins all six.
+    const rl = this._worldRematch ? REMATCH_LOOK[roundIndex] : null;
+    const sky = rl ? rl.sky : rd.sunset ? 0xffb07a : 0x8fd0ff;
     s.background = new THREE.Color(sky);
-    s.fog = new THREE.Fog(rd.sunset ? 0xffc89a : 0xbfe4ff, 160, 620);
+    s.fog = new THREE.Fog(rl ? rl.fog : rd.sunset ? 0xffc89a : 0xbfe4ff, 160, 620);
     s.add(new THREE.HemisphereLight(rd.sunset ? 0xffe0c0 : 0xf4fbff, 0x6a8a4a, rd.sunset ? 1.6 : 1.9));
-    const sun = new THREE.DirectionalLight(rd.sunset ? 0xffb070 : 0xfff4dc, rd.sunset ? 1.6 : 1.5);
+    const sun = new THREE.DirectionalLight(rl ? rl.sun : rd.sunset ? 0xffb070 : 0xfff4dc, rd.sunset ? 1.6 : 1.5);
     sun.position.set(-120, 200, 80);
     s.add(sun);
     // centre of the circuit, the land, the beach and the sea around it
@@ -384,7 +403,7 @@ class Game {
     }
     // palms (two instanced draws), mountain islands, a lighthouse
     this._palms(tr, sideOut);
-    const pano = this._panorama(roundIndex, cx, cz);
+    const pano = this._panorama(roundIndex, cx, cz, rl ? rl.panoTint : null);
     if (pano) s.add(pano);
     for (let i = 0; i < 9 && !pano; i++) {
       const a = (i / 9) * Math.PI * 2 + 0.3;

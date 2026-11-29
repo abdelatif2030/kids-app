@@ -35,3 +35,90 @@ Six new forts appended after the Goblin King (levels 1–10 are frozen byte-for-
 - No 3D: it stays a 2D side-view physics game (planks/stone/ice physics is unchanged), no behind-the-sling camera, no low-poly trees/palisade/banners.
 - Launch is very sensitive (small pulls travel far, e.g. level 1 needs about 1 unit of pull): not changed because it is shared balance, but worth tuning.
 - No level intro banner, no title scene with vikings/star bar/Longhouse; no tutorial phrase sequence beyond the aim/tap hints.
+
+
+---
+
+
+---
+
+# Certification Sweep C — viking_sling (2026-11-28)
+
+Protocol: docs/GAMES_DIRECTOR_PROTOCOL.md. Frames: ~/workspace/audit/cert_c/viking_sling/<cycle>/.
+npm test at sweep start: 15/15 green; after the fix: 17/17 (test/backdrop.test.js added).
+
+## Inventory — all 16 forts
+
+| # | Fort (AR / EN) | blocks | goblins | queue | Background (before sweep) |
+|---|---|---|---|---|---|
+| 1 | الكوخ الأول / The First Hut | 3 | g g | axe×3 | sky_meadow painting + green meadow |
+| 2 | كوخان / Two Huts | 6 | g g g | axe×4 | same |
+| 3 | كوخ الثلج / Ice Shack | 7 | g×4 | axe bomb axe axe | same (despite the ice theme) |
+| 4 | خلف السور / Behind the Wall | 9 | g×4 | axe bomb shield axe | same |
+| 5 | بيت الحجر / The Stone House | 6 | g×4 | giant axe bomb shield | same |
+| 6 | البرج الخشبي / The Wooden Tower | 9 | g×4 | axe axe shield bomb | same |
+| 7 | القلعة الصغيرة / The Little Castle | 9 | h g g g h | shield bomb giant axe | same |
+| 8 | الجسر / The Bridge | 10 | g h g g g | axe bomb shield giant axe | same |
+| 9 | قلعة الغيلان / Goblin Citadel | 16 | h g h g g g | axe bomb shield giant bomb axe | same |
+| 10 | حصن زعيم الغيلان / The Goblin King | 14 | h h boss g g h g | axe bomb shield giant bomb giant axe | same |
+| 11 | حصن النيل / The Nile Fort | 9 | g×5 | axe axe bomb axe axe | same |
+| 12 | خان الصحراء / Desert Caravanserai | 11 | g g h g g | axe bomb axe shield axe | same |
+| 13 | قلعة الإسكندرية / Alexandria Citadel | 12 | h g g h g g | axe bomb shield giant axe axe | same |
+| 14 | برج واحة سيوة / Siwa Oasis Tower | 12 | g g g h g g g | shield axe bomb giant axe axe | same |
+| 15 | بوابة الكرنك / The Karnak Gate | 15 | h g h g g h g | axe bomb shield giant bomb axe | same |
+| 16 | حصن الفرعون / The Pharaoh's Fortress | 14 | h h boss g g h g | axe bomb shield giant bomb giant axe | same |
+
+Layouts, materials and queues genuinely differ per fort (the sim tests pin fort
+stability and the unlock chain); stars are score/completion-based, no pressure.
+
+## ❌ found in Cycle 1 and fixed
+
+1. **All 16 forts shared one background** — the same sky_meadow painting, the same
+   sky gradient, the same green ground (the Phase-2G log's own open question to the
+   owner). An ice fort, a desert caravanserai and a Nile fort all stood in the same
+   green meadow = ❌ under the certification rule.
+   **Fix (code-drawn only; the owner's sky_meadow painting is never modified):**
+   a `FORT_LOOK` table in game_src/viking_sling/src/main.js — per fort: sky
+   gradient, a translucent wash grading the painting, ridge and ground colours,
+   and a themed silhouette drawn behind the fort (snowfield for the Ice Shack, a
+   river for the Bridge and the Nile Fort, dunes for the caravanserai, the sea
+   for Alexandria, oasis palms for Siwa, temple columns for Karnak, a pylon
+   temple for the Pharaoh; time-of-day grades carry forts 1–10 apart).
+   test/backdrop.test.js pins all 16 looks distinct and the draw wiring in place.
+
+## Cycle evidence
+
+**Cycle 1 (shipped bundle): complete, 16/16 ok, zero game errors** (the
+cycle's 17 harness notes are all the driver's back-to-grid hard-reload
+marker — viking returns to the fort screen, so the grid check reloads;
+every entry still landed). One meadow in the fingerprints: forts 5/6/7
+read [144,200,236] / [156,210,241] / [106,142,76] and all sixteen match
+— the ❌ in frame data. Sections: perf avg 27.1 ms/frame unthrottled,
+75 ms at 4× (SwiftShader floors); old save boots zero-error with its
+stars; fresh save opens the fort map with fort 1 unlocked only.
+
+**Cycles 2–3 (fixed bundle): both complete, 16/16 ok, zero per-level
+errors.** The forts now read as their names (Cycle 2 fingerprints, top
+band): 1 stock meadow [144,201,236] (kept by design), 3 snow
+[199,220,238], 8 river [134,197,225] with a greener base, 11 Nile,
+12 dunes [239,205,139], 13 Alexandria sea [112,187,226], 14 palms,
+15 Karnak columns [229,195,123], 16 Pharaoh temple at rose dusk
+[205,128,140]; forts 2/4–7/9/10 separate by their time-of-day grades.
+Cycle 3 perf: avg 32.2 ms unthrottled, 125 ms throttled.
+
+**CERTIFICATION VERDICT: PASS** — ❌ found in C1, fixed with code-drawn
+grades and dressing (owner painting untouched), two consecutive clean
+cycles (C2, C3).
+
+## Voice candidates for Instinct (not yet requested)
+
+None. Every VoiceCoach event this game calls has recorded clips on disk in both
+languages — verified file-by-file against the game's CLIPS table
+(event × variant × {ar, en}) during this sweep; no add-to-instinct request is
+needed for this game.
+
+## غير مؤكد
+
+- Not played on a real device; sling feel is the owner's call.
+- The pine-tree painting still lines every horizon (owner art, left in place);
+  the grade + dressing is what separates the forts.

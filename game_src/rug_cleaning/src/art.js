@@ -136,10 +136,38 @@ function weave(g, W, H, rnd) {
 /** limestone courtyard with a whitewashed wall, geranium pots, dappled sun and a drain; pre-rendered once per size.
  *  With `siwa`, the same courtyard is dressed as the Siwa workshop: palm-frond shade over the top,
  *  sandier light, and a small spring pool — drawn once into the cached background, never per frame. */
-export function drawCourtyard(g, W, H, u, drainY, siwa = false) {
+// Certification Sweep C: per-rug courtyard grade. The courtyard used to be ONE
+// scene for all 12 chapter-1 rugs (plus the Siwa variant for chapter 2), and the
+// shipped rug photos cycle rug_1-4, so the full backdrop repeated constantly.
+// Each rug now gets its own light wash and wall-band colours (the photos and the
+// courtyard drawing are never modified — this is a render grade keyed by rug id).
+// One row per rug, in rug order; test/backdrop.test.js pins all 18 distinct.
+export const COURTYARD_LOOK = [
+  { wash: 'rgba(0,0,0,0)', band: '#2d6db5', bandDark: '#1e4f8a' },
+  { wash: 'rgba(255,190,90,0.06)', band: '#2a7ab8', bandDark: '#1c5484' },
+  { wash: 'rgba(120,180,255,0.05)', band: '#3a8ac2', bandDark: '#256aa0' },
+  { wash: 'rgba(255,150,80,0.07)', band: '#2f74ae', bandDark: '#1e4f80' },
+  { wash: 'rgba(90,200,170,0.05)', band: '#2a9a9a', bandDark: '#1c6e6e' },
+  { wash: 'rgba(255,200,110,0.08)', band: '#3574b0', bandDark: '#22507c' },
+  { wash: 'rgba(150,220,150,0.05)', band: '#4a9a6a', bandDark: '#2f7048' },
+  { wash: 'rgba(255,120,90,0.06)', band: '#2d6db5', bandDark: '#1e4f8a' },
+  { wash: 'rgba(200,160,255,0.05)', band: '#5a6ac0', bandDark: '#3c4a94' },
+  { wash: 'rgba(80,160,255,0.07)', band: '#2a6ab0', bandDark: '#1a4a80' },
+  { wash: 'rgba(255,215,130,0.09)', band: '#b8862a', bandDark: '#8a641c' },
+  { wash: 'rgba(255,170,120,0.08)', band: '#a85a2a', bandDark: '#7c421c' },
+  { wash: 'rgba(255,180,80,0.05)', band: '#2a8a7a', bandDark: '#1c5f54' },
+  { wash: 'rgba(255,160,60,0.08)', band: '#35748e', bandDark: '#22505f' },
+  { wash: 'rgba(255,200,100,0.06)', band: '#2a7a8c', bandDark: '#1c5566' },
+  { wash: 'rgba(240,150,70,0.09)', band: '#3a8a6a', bandDark: '#276048' },
+  { wash: 'rgba(255,140,80,0.10)', band: '#b86a2a', bandDark: '#8a4c1c' },
+  { wash: 'rgba(255,190,90,0.11)', band: '#8a6a2a', bandDark: '#64501c' },
+];
+export function drawCourtyard(g, W, H, u, drainY, siwa = false, lookIdx = 0) {
+  const look = COURTYARD_LOOK[Math.max(0, Math.min(COURTYARD_LOOK.length - 1, lookIdx || 0))];
   const rnd = mulberry(77);
   const grad = g.createLinearGradient(0, 0, W, H); grad.addColorStop(0, '#efe3c8'); grad.addColorStop(1, '#dac7a0');
   g.fillStyle = grad; g.fillRect(0, 0, W, H);
+  if (look.wash !== 'rgba(0,0,0,0)') { g.fillStyle = look.wash; g.fillRect(0, 0, W, H); } // Sweep C light grade
   const ts = Math.max(30, u * 13);
   const floorPic = ART.floor;
   if (floorPic) { const k = Math.max(W / floorPic.naturalWidth, H / floorPic.naturalHeight); const dw = floorPic.naturalWidth * k; const dh = floorPic.naturalHeight * k; g.drawImage(floorPic, (W - dw) / 2, (H - dh) / 2, dw, dh); }
@@ -152,9 +180,9 @@ export function drawCourtyard(g, W, H, u, drainY, siwa = false) {
   const wh = u * 20;
   const wg = g.createLinearGradient(0, 0, 0, wh); wg.addColorStop(0, '#fffaf0'); wg.addColorStop(1, '#f1e8d4');
   g.fillStyle = wg; g.fillRect(0, 0, W, wh);
-  g.fillStyle = '#2d6db5'; g.fillRect(0, wh - u * 2.2, W, u * 2.2); g.fillStyle = '#1e4f8a'; g.fillRect(0, wh - u * 0.5, W, u * 0.6);
-  for (const wx of [0.14, 0.86]) { g.fillStyle = '#d8ccb0'; g.fillRect(W * wx - u * 5.4, u * 3.4, u * 10.8, u * 11.8); g.fillStyle = '#9fd4ea'; g.fillRect(W * wx - u * 4.6, u * 4.2, u * 9.2, u * 10.2); g.fillStyle = '#2d6db5'; g.fillRect(W * wx - u * 7.2, u * 3.4, u * 2.4, u * 11.8); g.fillRect(W * wx + u * 4.8, u * 3.4, u * 2.4, u * 11.8); g.fillStyle = '#fff'; g.fillRect(W * wx - 1, u * 4.2, 2, u * 10.2); }
-  g.fillStyle = '#3d7fc4'; g.beginPath(); g.moveTo(W / 2 - u * 6, wh - u * 2.2); g.lineTo(W / 2 - u * 6, u * 8); g.arc(W / 2, u * 8, u * 6, Math.PI, 0); g.lineTo(W / 2 + u * 6, wh - u * 2.2); g.fill();
+  g.fillStyle = look.band; g.fillRect(0, wh - u * 2.2, W, u * 2.2); g.fillStyle = look.bandDark; g.fillRect(0, wh - u * 0.5, W, u * 0.6);
+  for (const wx of [0.14, 0.86]) { g.fillStyle = '#d8ccb0'; g.fillRect(W * wx - u * 5.4, u * 3.4, u * 10.8, u * 11.8); g.fillStyle = '#9fd4ea'; g.fillRect(W * wx - u * 4.6, u * 4.2, u * 9.2, u * 10.2); g.fillStyle = look.band; g.fillRect(W * wx - u * 7.2, u * 3.4, u * 2.4, u * 11.8); g.fillRect(W * wx + u * 4.8, u * 3.4, u * 2.4, u * 11.8); g.fillStyle = '#fff'; g.fillRect(W * wx - 1, u * 4.2, 2, u * 10.2); }
+  g.fillStyle = look.band; g.beginPath(); g.moveTo(W / 2 - u * 6, wh - u * 2.2); g.lineTo(W / 2 - u * 6, u * 8); g.arc(W / 2, u * 8, u * 6, Math.PI, 0); g.lineTo(W / 2 + u * 6, wh - u * 2.2); g.fill();
   g.fillStyle = '#e9b44c'; g.beginPath(); g.arc(W / 2 + u * 3.6, u * 13, u * 0.6, 0, 6.3); g.fill();
   // geranium pots
   const pot = (x, y, s) => {

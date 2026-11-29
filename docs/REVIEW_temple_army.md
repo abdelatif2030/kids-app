@@ -86,3 +86,71 @@ Scripted best-gate bot (`playLevel`, sim seconds, collects optionals): campaign 
 - The scarab on the captain's shield is small at gameplay zoom — a tasteful emblem, not a hero detail.
 - The plan's extra ideas (2-floor Karnak with sacred lake, procession mode, ≈35 min campaign) were NOT implemented — they would require sim/level changes, which this batch explicitly forbids.
 - No new voice lines were needed: the existing VoiceCoach clips are event-based (charge/win/lose/…) and contain no game- or level-name mentions.
+
+
+---
+
+
+---
+
+# Certification Sweep C — temple_army (2026-11-28)
+
+Protocol: docs/GAMES_DIRECTOR_PROTOCOL.md. Frames: ~/workspace/audit/cert_c/temple_army/<cycle>/.
+npm test at sweep start: 26/26 green (incl. unlock-chain and old-save migration tests).
+
+## Inventory — all 8 levels
+
+| # | Level (AR / EN) | sky | fog | floors | boss | rows | Background |
+|---|---|---|---|---|---|---|---|
+| 1 | معبد الكرنك / Karnak Temple | #87b8d8 | #e8d8a8 | 1 | – | 20 | day, warm haze |
+| 2 | معبد فيلة / Philae Temple | #7ab8d8 | #a8d0d8 | 1 | – | 20 | day, Nile-mist |
+| 3 | معبد إدفو / Edfu Temple | #d8a860 | #e0c090 | 1 | brute | 21 | amber afternoon |
+| 4 | معبد أبو سمبل / Abu Simbel Temple | #e8b060 | #e8cc98 | 1 | – | 21 | golden hour |
+| 5 | معبد الأقصر / Luxor Temple | #6a5a9a | #9a86b8 | 1 | – | 23 | violet dusk |
+| 6 | معبد دندرة / Dendera Temple | #5a7ab0 | #8aa0c0 | 1 | golem | 23 | blue evening |
+| 7 | الكرنك من طابقين / Karnak: Two Floors | #8fc0dc | #e8d8a8 | 2 | – | 20 | bright day, two-floor map |
+| 8 | موكب الحرّاس / Guardians Procession | #9fd0e8 | #f0dfae | 1 | – (procession) | 22 | finale, hazard-free procession |
+
+Every level's theme (sky + fog) is distinct in the data and is applied by the
+world builder (def.theme); every map layout differs (rows/gates per level in
+sim.js), level 7 is the two-floor map and level 8 the procession finale. Levels
+1 and 7 are the closest pair (both Karnak day) — their fog is identical
+(#e8d8a8) but skies differ (#87b8d8 vs #8fc0dc) and the maps are entirely
+different (one floor vs two). Judged a pass, not a ❌: the rule is a *clearly
+different* background, and the two-floor Karnak reads differently in play; the
+pair is recorded here explicitly so the judgement is visible.
+
+## ❌ found
+
+None.
+
+## Cycle evidence
+
+**Cycles 1–3 (shipped bundle, unchanged): three consecutive clean cycles,
+8/8 levels ok, ZERO errors in every cycle** — the only WebGL game of the
+ten to run its cycles without a single harness timeout. Frame
+fingerprints (1024×768 band averages) are distinct for all eight levels;
+the predicted closest pair behaves as judged above — L1 [174,169,127]
+vs L7 [181,171,124] top band (both Karnak day; different skies in the
+data, entirely different maps, L7 two-floored). Perf (level 7): **87
+draw calls** (inside the 150 ALIVE target), 19,284 triangles, 200
+geometries, 16 textures; rAF reads null on this VM (SwiftShader floor).
+Old pre-2G save: boots zero-error with its star pattern on the temple
+buttons (Karnak ⭐⭐⭐, Philae ⭐⭐ …). Fresh save: boots zero-error to
+the temple select with only Karnak unlocked, as designed.
+
+**CERTIFICATION VERDICT: PASS** — no source change was needed (two
+consecutive clean cycles, three run).
+
+## Voice candidates for Instinct (not yet requested)
+
+None. Every VoiceCoach event this game calls has recorded clips on disk in both
+languages — verified file-by-file against the game's CLIPS table
+(event × variant × {ar, en}) during this sweep; no add-to-instinct request is
+needed for this game.
+
+## غير مؤكد
+
+- Not played on a real device.
+- Levels 1 vs 7 background closeness (see inventory note) — owner's eye is the
+  final call.

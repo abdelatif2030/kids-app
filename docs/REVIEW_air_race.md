@@ -107,3 +107,97 @@ same-world panoramas (2F precedent), not bespoke Luxor/Aswan/Abu Simbel/Hurghada
 paintings; the full 9-race campaign was proven by the sim robot and spot-entered in the
 browser, not played end-to-end by hand; EN album strings verified via the shared i18n
 table, screenshotted in AR only.
+
+
+---
+
+
+---
+
+# Certification Sweep C — air_race (2026-11-28)
+
+Protocol: docs/GAMES_DIRECTOR_PROTOCOL.md. Frames: ~/workspace/audit/cert_c/air_race/<cycle>/.
+npm test at sweep start: 14/14 green; after the fix: 16/16 (test/backdrop.test.js added).
+
+## Inventory — all 9 courses
+
+| # | Course (AR / EN) | world | pano | rings | golden | course radius (rx×rz) | Background (before sweep) |
+|---|---|---|---|---|---|---|---|
+| 1 | مطار القاهرة / Cairo Airport | sunset | 1 | 26 | 4 | 380×300 | sunset sky/fog/sea + pano1 |
+| 2 | العاصمة الجديدة / New Capital | desert | 2 | 28 | 4 | 420×330 | desert sky/fog/sand + pano2 |
+| 3 | مكتبة إسكندرية / Alex Library | lagoon | 3 | 30 | 5 | 400×340 | lagoon sky/fog/sea + pano3 |
+| 4 | قصر المنتزه / Montaza Palace | lagoon | 4 | 30 | 5 | 440×340 | lagoon (same as 3) + pano4 |
+| 5 | قصر البارون / Baron Palace | sunset | 5 | 32 | 5 | 460×360 | sunset (same as 1) + pano5 |
+| 6 | معابد الأقصر / Luxor Temples | desert | 2 | 33 | 5 | 470×350 | desert (same as 2) + pano2 |
+| 7 | أسوان والنيل / Aswan & the Nile | lagoon | 4 | 34 | 5 | 480×365 | lagoon (same as 3/4) + pano4 |
+| 8 | أبو سمبل / Abu Simbel | sunset | 5 | 35 | 6 | 495×375 | sunset (same as 1/5) + pano5 |
+| 9 | الغردقة والبحر الأحمر / Hurghada & the Red Sea | lagoon | 3 | 36 | 6 | 515×395 | lagoon (same as 3/4/7) + pano3 |
+
+Courses differ in layout (radius grows, ring counts rise, obstacle mixes per course in
+sim.js) and laps are 2 everywhere. The unlock chain and star rules are completion-based
+(rings + placement, no fail timer — the 3.2s `count` in sim.js is the start countdown).
+
+## ❌ found in Cycle 1 and fixed
+
+1. **Sky, fog and ground were keyed by WORLD only, and four courses reuse another
+   course's panorama painting** — courses 3/4/7/9 were the same lagoon, 2/6 the same
+   desert, 1/5/8 the same sunset; 6/7/8/9 additionally fly over the exact paintings of
+   2/4/5/3. Near-identical backgrounds = ❌ under the certification rule (the P2G
+   review's own "honest gaps" already admitted the reused panoramas).
+   **Fix (code-only grade, the owner's paintings untouched):** a `COURSE_LOOK` table
+   in game_src/air_race/src/main.js gives every course its own fog colour, sky tint
+   (multiplies the vertex-colour sky), panorama tint and ground tint — Luxor flies at
+   golden hour, Aswan at green Nile dawn, Abu Simbel at violet dusk, Hurghada in vivid
+   azure. test/backdrop.test.js pins all 9 tuples distinct, every reused pano graded
+   away from its donor, and every same-world pair distinct.
+2. (perf observation, not a ❌) Renderer info at course 6 across the sweep's
+   samples: draw-call reads varied 32–168 by sampling point, triangles stable
+   at ~545–633k — the heaviest scene of the ten games (panorama cylinder, sky
+   sphere, ground disc). Triangle reduction is free-development work; headless
+   fps on this VM is an environment floor (SwiftShader + contention), so the
+   portable evidence is the geometry counts + the click-flow completing clean.
+
+## Cycle evidence
+
+**Cycle 1 (shipped bundle): complete, 9/9 ok, zero game errors in the
+final records** — the hardest cycle of the sweep to land (the heaviest
+scene on a melting VM: repeated reboots, OOM kills and CDP timeouts
+across many resume passes; courses 1–4 framed at all four sizes, 5–9
+completed in lean mode at 1024×768 and framed in full in Cycles 2–3).
+Sky fingerprints confirm the world-sharing: sunset pair L05 [175,135,186]
+≈ L08 [171,136,191]; lagoon courses 3/4/7/9 one blue family
+([148–174, 187–198, 208–214]); desert pair in one family. Sections:
+perf (course 6) 168 calls / 554,992 triangles at the perf-block read;
+old save boots zero-error with mixed stars and a recorded lap time
+(١:٢٨.٤٠); fresh save clicks «▶ يلا نطير!» into a live race.
+
+**Cycles 2–3 (fixed bundle): both complete, 9/9 ok, ZERO errors in each
+— the sweep's cleanest WebGL cycles.** Changed courses framed at all
+four sizes. Fingerprint deltas (top band): course 5 deep-gold
+[175,135,186] → [174,120,157], course 8 violet dusk [171,136,191] →
+[167,115,191], course 9 vivid azure [174,198,214] → [150,190,213];
+courses 1 and 3 (stock by design) identical. Because the lagoon/desert
+grades are subtle in band averages, they were verified at the scene
+level with a live probe (window.AirRace.last): course 3 reads stock
+(fog #bfe6fa, tints #ffffff), course 4 reads fog **#a8ecd8** / skyTint
+**#d8fff2** / panoTint **#eafffa**, course 9 reads fog **#9adcf8** /
+skyTint **#c0e8ff** / panoTint **#d8f4ff** — each exactly its
+COURSE_LOOK row. Cycle 3 sections clean again (old save zero errors,
+fresh start live; perf read 53 calls / 544,092 triangles).
+
+**CERTIFICATION VERDICT: PASS** — ❌ found in C1, fixed, two consecutive
+clean cycles (C2, C3) on the fixed bundle.
+
+## Voice candidates for Instinct (not yet requested)
+
+None. Every VoiceCoach event this game calls has recorded clips on disk in both
+languages — verified file-by-file against the game's CLIPS table
+(event × variant × {ar, en}) during this sweep; no add-to-instinct request is
+needed for this game.
+
+## غير مؤكد
+
+- Not played on a real device; touch steering feel is the owner's call.
+- The four southern courses still fly over graded reuses of earlier paintings, not
+  bespoke Luxor/Aswan/Abu Simbel/Hurghada paintings (a new-painting decision for the
+  owner, same as after Phase 2F).

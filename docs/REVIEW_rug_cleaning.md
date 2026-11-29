@@ -34,3 +34,92 @@ pale look. 7. Rug patterns are original code-drawn designs, not the video's meda
 - **Build:** game.js **131.5 KB** (was 128.0 KB; ≤200 KB budget respected). No per-frame rebuilds/allocations added.
 - **Verify:** `node phase2g_verify.mjs rug_cleaning` → **PASS, 0 page errors** at 844×390 / 1024×768 / 1366×1024. Seeded captures (finished chapter-1 save via `window.crStart`): level list with chapter headers, rug-13 ticket, and Siwa gameplay at all 3 sizes — palm rug, frond shade and dates visible, 0 errors. Shots in `~/workspace/projects/audit/shots_phase2g/rug_cleaning_siwa_*`.
 - **NOT tested:** real device/WebView, sound by ear, human playthrough of rugs 13–18, fps under 4× CPU slowdown (added cost is one cached background redraw per resize/job start only).
+
+
+---
+
+
+---
+
+# Certification Sweep C — rug_cleaning (2026-11-28)
+
+Protocol: docs/GAMES_DIRECTOR_PROTOCOL.md. Frames: ~/workspace/audit/cert_c/rug_cleaning/<cycle>/.
+npm test at sweep start: 17/17 green; after the fix: 19/19 (test/backdrop.test.js added).
+
+## Inventory — all 18 rugs
+
+| # | Rug (AR / EN) | chapter | pattern | palette | dust | coffee | mud | reward | par time / water |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | سجادة الباب / Doorway Rug | 1 | stripes | 0 | .45 | 1 | 0 | 40 | 110s / 30 |
+| 2 | كليم مخطط / Striped Kilim | 1 | kilim | 1 | .49 | 1 | 1 | 56 | 118 / 32 |
+| 3 | سجادة الورود / Rose Rug | 1 | floral | 2 | .52 | 2 | 0 | 72 | 126 / 34 |
+| 4 | سجادة الجدّة / Grandma's Rug | 1 | medallion | 3 | .56 | 2 | 1 | 90 | 134 / 36 |
+| 5 | سجادة الصحراء / Desert Rug | 1 | lattice | 4 | .60 | 2 | 2 | 110 | 142 / 38 |
+| 6 | سجادة الفيروز / Turquoise Rug | 1 | gul | 5 | .63 | 3 | 2 | 130 | 150 / 40 |
+| 7 | سجادة الحديقة / Garden Rug | 1 | floral | 6 | .67 | 3 | 2 | 152 | 158 / 42 |
+| 8 | سجادة السوق / Bazaar Rug | 1 | medallion | 0 | .70 | 3 | 3 | 174 | 166 / 44 |
+| 9 | سجادة القصر / Palace Rug | 1 | gul | 7 | .74 | 4 | 3 | 198 | 174 / 46 |
+| 10 | سجادة الليل / Midnight Rug | 1 | lattice | 3 | .78 | 4 | 3 | 224 | 182 / 48 |
+| 11 | سجادة الذهب / Golden Rug | 1 | rings | 7 | .81 | 5 | 4 | 250 | 190 / 50 |
+| 12 | سجادة السلطان / Sultan's Rug | 1 | medallion | 6 | .85 | 5 | 4 | 278 | 198 / 52 |
+| 13 | سجادة نخيل سيوة / Siwa Palm Rug | 2 (Siwa) | palm | 8 | .86 | 6 | 5 | 306 | 206 / 54 |
+| 14 | كليم رمل الواحة / Oasis Sand Kilim | 2 | siwa | 9 | .87 | 6 | 5 | 336 | 214 / 56 |
+| 15 | سجادة عين الشمس / Sun Spring Rug | 2 | rings | 10 | .88 | 7 | 5 | 368 | 222 / 58 |
+| 16 | كليم تمر وزيتون / Dates & Olives Kilim | 2 | kilim | 9 | .90 | 7 | 6 | 400 | 230 / 60 |
+| 17 | سجادة غروب الواحة / Oasis Sunset Rug | 2 | palm | 8 | .91 | 8 | 6 | 434 | 238 / 62 |
+| 18 | سجادة أم الواحة / Mother of the Oasis Rug | 2 | siwa | 10 | .92 | 8 | 6 | 468 | 246 / 64 |
+
+Rugs differ in dirt mix (dust/coffee/mud), client, note and pay; chapter-2 rugs are
+code-drawn with Siwa patterns, chapter-1 rugs use the shipped photos (cycling
+rug_1–4) under the dirt. **Stars come only from cleanliness** (starsFor in
+logic.js); the ticket's time/water goals pay *coin* bonuses in payout() — quicker
+or thriftier cleaning earns more coins, never more stars, and there is no fail
+state. Recorded as an observation, not a ❌: the kind rules bind stars, and coins
+are a soft bonus a child can ignore.
+
+## ❌ found in Cycle 1 and fixed
+
+1. **One courtyard for all 12 chapter-1 rugs** (plus one Siwa variant for
+   chapter 2), and the shipped rug photos cycle rug_1–4 — so rugs 1/5/9, 2/6/10,
+   3/7/11 and 4/8/12 presented the same photo in the same courtyard.
+   **Fix (grade only — photos and courtyard art untouched):** `COURTYARD_LOOK` in
+   game_src/rug_cleaning/src/art.js — per-rug light wash + wall band/shutter/door
+   colours, keyed by rug id through drawCourtyard (main.js records `this.rugId`
+   at start and passes it in _buildBg). test/backdrop.test.js pins all 18 grades
+   distinct, including every same-photo group.
+
+## Cycle evidence
+
+**Cycle 1 (shipped bundle): complete, 18/18 ok, zero errors** (after a
+first attempt exposed a harness gap — the rug grid sits behind the menu's
+«يلا نبدأ», now the config's openLevelsRe; that attempt is archived as
+c1_invalid_nogrid). The courtyard ❌ is in the fingerprints: every
+chapter-1 rug's top band reads the same courtyard [210,217,213], every
+chapter-2 rug [204,206,191]. Sections: perf on rug 14 avg 64.6 ms/frame
+unthrottled, 170.1 ms at 4× (SwiftShader floors); old save boots
+zero-error with its rug list and stars; fresh save boots to the select
+with only rug 1 unlocked.
+
+**Cycles 2–3 (fixed bundle): both complete, 18/18 ok, zero errors.**
+Each rug now carries its own courtyard grade — Cycle 2 top bands run
+from the near-stock [210,216,213] (rug 1) through the sandy Siwa family
+[203–205, 207–210, 180–185] to the warm sunset pair, rug 17 [223,205,171]
+and rug 18 [216,205,171]; the wall band/door/shutter colours pinned per
+rug in the backdrop test separate neighbours whose light is close.
+Cycle 3 perf: avg 47.6 ms unthrottled, 107.6 ms throttled.
+
+**CERTIFICATION VERDICT: PASS** — ❌ found in C1, fixed by grading only
+(photos/art untouched), two consecutive clean cycles (C2, C3).
+
+## Voice candidates for Instinct (not yet requested)
+
+None. Every VoiceCoach event this game calls has recorded clips on disk in both
+languages — verified file-by-file against the game's CLIPS table
+(event × variant × {ar, en}) during this sweep; no add-to-instinct request is
+needed for this game.
+
+## غير مؤكد
+
+- Not played on a real device; scrub feel is the owner's call.
+- Chapter-1 rugs still share the four shipped photos in a cycle — the courtyard
+  grade + dirt/pattern/client separate them; more photos are an owner decision.

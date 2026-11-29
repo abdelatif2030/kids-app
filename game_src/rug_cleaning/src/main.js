@@ -120,7 +120,7 @@ class Game {
   _buildBg() {
     const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(this.cw * this.dpr); c.height = Math.round(this.ch * this.dpr); const g = c.getContext('2d'); g.scale(this.dpr, this.dpr); return [c, g]; };
     const [bc, bg] = mk(); this.bg = bc;
-    drawCourtyard(bg, this.cw, this.ch, this.u, this.ch - (this.land ? 7.5 : 24.4) * this.u, !!this.siwaMode);
+    drawCourtyard(bg, this.cw, this.ch, this.u, this.ch - (this.land ? 7.5 : 24.4) * this.u, !!this.siwaMode, (this.rugId || 1) - 1); // Sweep C per-rug grade
     this._buildFrame();
   }
 
@@ -304,6 +304,7 @@ class Game {
     this.voice.say('go');
     this._half = false;
     const def = LEVELS[levelId - 1];
+    this.rugId = levelId;
     this.siwaMode = chapterOf(def) === 2; this._buildBg();
     const a = this._avail();
     const portrait = a.w < a.h;

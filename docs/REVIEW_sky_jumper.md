@@ -39,3 +39,72 @@ An original Doodle-Jump-like climber (notebook paper, green creature, platforms,
 **Not verified.** Real device/WebView; a human child's full climb to the galaxy (robot + scripted chain only); English passport rendering screenshotted (Arabic was; en strings go through the same i18n path).
 
 **Owner questions.** (1) Zone names/art: the five new zones reuse code-drawn dressing only — want dedicated art plates for any of them? (2) The Dart registry display name is unchanged («النطاط») — fine as-is? (3) Above-240 gap cap (3.4) makes the new zones gentler than the uncapped curve — accept, or prefer a slightly higher cap (3.6, still under the 3.8 apex)?
+
+
+---
+
+
+---
+
+# Certification Sweep C — sky_jumper (2026-11-28)
+
+Protocol: docs/GAMES_DIRECTOR_PROTOCOL.md. Frames: ~/workspace/audit/cert_c/sky_jumper/<cycle>/.
+npm test at sweep start: 8/8 green.
+
+## Inventory — the 9 height zones (the game's "levels": one endless climb)
+
+| # | Zone | starts at | sky top → bottom | dressing |
+|---|---|---|---|---|
+| 1 | rooftops | 0 m | (120,200,255) → (228,246,255) | rooftops |
+| 2 | kites | 60 m | (99,176,243) → (214,240,255) | kites |
+| 3 | clouds | 120 m | (78,152,231) → (200,232,255) | clouds |
+| 4 | balloons | 180 m | (64,132,218) → (186,222,250) | balloons |
+| 5 | rainbow | 240 m | (88,140,225) → (255,214,235) | rainbow |
+| 6 | sunset | 300 m | (255,140,80) → (255,205,130) | sunset |
+| 7 | stars | 360 m | (38,48,110) → (110,90,170) | stars |
+| 8 | moon | 420 m | (18,24,64) → (70,80,140) | moon |
+| 9 | galaxy | 480 m | (8,8,32) → (48,32,96) | galaxy |
+
+Every zone has a distinct sky gradient in the data (sim.js ZONES) AND its own
+code-drawn dressing kind (_dress in main.js) — the strongest background story of
+the ten games. The passport (`.sj-lv` grid) stamps each zone reached; the save
+is a single best-height (deci-units) with stamps derived from it — no level cap
+exists to go stale. Falling ends a run kindly (best is kept, instant restart);
+no lives, no timer.
+
+## ❌ found
+
+None.
+
+## Cycle evidence
+
+**Cycles 1–3 (shipped bundle, unchanged): three consecutive clean cycles,
+9/9 zones ok, zero errors in every cycle, and a save POST observed in each**
+(the best-height write fires as the climb teleports through the zones —
+the sweep's clearest save-write evidence). Zone fingerprints (canvas
+samples, top band) match the data table and are all distinct: rooftops
+[138,205,248], kites [125,188,239], clouds [95,162,234], balloons
+[77,141,221], rainbow [102,145,225] with its pink base [243,212,236],
+sunset fully orange [255,165,116], stars [49,57,118], moon [29,35,75],
+galaxy near-black [11,10,37]. Perf (zone 1, SwiftShader floors):
+unthrottled avg 43–61 ms/frame, 4×-throttled avg 122–131 ms/frame.
+Old save: the passport renders 9 cards with the reached zones stamped
+(«اتختم!») and 6 still locked. Fresh save: «يلا نطّ» clicked into a live
+climb (height counter running), audio running, zero errors.
+
+**CERTIFICATION VERDICT: PASS** — no source change was needed (two
+consecutive clean cycles, three run).
+
+## Voice candidates for Instinct (not yet requested)
+
+None. Every VoiceCoach event this game calls has recorded clips on disk in both
+languages — verified file-by-file against the game's CLIPS table
+(event × variant × {ar, en}) during this sweep; no add-to-instinct request is
+needed for this game.
+
+## غير مؤكد
+
+- Not played on a real device; bounce feel is the owner's call.
+- Zone frames are captured by teleporting the climb height through the game's
+  own api after a real-click start (playing 480 m by hand per cycle is not
+  feasible); the passport and the run start are real clicks.

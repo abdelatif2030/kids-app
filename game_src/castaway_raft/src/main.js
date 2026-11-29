@@ -10,6 +10,22 @@ import { h, css } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const RAFT_CLIPS = { go: 2, pickup: 2, charge: 2, trick: 2, near: 2, bump: 2, win: 2 };
+// Certification Sweep C: per-stop sea looks (see _draw). One row per stop, in stop
+// order; stops 6 and 11 are the storm voyages and sail slate-grey water.
+const STOP_LOOK = [
+  { sea: ['#2a9ae0', '#1a5eb8'], wave: 'rgba(255,255,255,.18)', isle: 'rgba(16,90,80,.35)' },
+  { sea: ['#2ea8d8', '#1a62b0'], wave: 'rgba(255,255,255,.20)', isle: 'rgba(20,95,85,.32)' },
+  { sea: ['#2694d8', '#165aa8'], wave: 'rgba(255,255,255,.16)', isle: 'rgba(40,80,95,.38)' },
+  { sea: ['#2a90cc', '#1a529c'], wave: 'rgba(255,255,255,.18)', isle: 'rgba(45,85,90,.36)' },
+  { sea: ['#2ab0c8', '#1468a8'], wave: 'rgba(255,255,255,.22)', isle: 'rgba(14,95,90,.34)' },
+  { sea: ['#5a7a94', '#34506c'], wave: 'rgba(255,255,255,.28)', isle: 'rgba(40,60,75,.45)' },
+  { sea: ['#34a8dc', '#1e66b4'], wave: 'rgba(255,255,255,.19)', isle: 'rgba(22,98,84,.33)' },
+  { sea: ['#2a9ad8', '#1858a0'], wave: 'rgba(255,240,200,.22)', isle: 'rgba(30,90,80,.35)' },
+  { sea: ['#28a4e4', '#1c62bc'], wave: 'rgba(255,255,255,.21)', isle: 'rgba(16,92,78,.36)' },
+  { sea: ['#228cd0', '#144e94'], wave: 'rgba(255,255,255,.15)', isle: 'rgba(48,82,92,.40)' },
+  { sea: ['#647e90', '#38506a'], wave: 'rgba(255,255,255,.30)', isle: 'rgba(44,62,74,.46)' },
+  { sea: ['#2eb4d0', '#1660a4'], wave: 'rgba(255,244,205,.24)', isle: 'rgba(18,96,88,.34)' },
+];
 
 const CSS = css('cr', '#3aa8d8', '#1a6a98', '#ffd23a');
 const ICON = { wood: '🪵', crate: '📦', barrel: '🛢️', bottle: '🍾' };
@@ -312,13 +328,22 @@ class Game {
     const H = this.ch;
     const v = this.mode === 'play' ? this.v : null;
     const tm = this.clock;
-    // water
+    // water — Certification Sweep C: every voyage used to sail the identical sea
+    // (one hard-coded gradient for all 12 stops). STOP_LOOK gives each stop its own
+    // sea colours, wave tint and horizon islets; the two storm stops sail slate-grey
+    // water. The island the child lands on still comes from the stop's isl kind.
+    const look = STOP_LOOK[(v ? v.level.id : 1) - 1] || STOP_LOOK[0];
     const grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#2a9ae0');
-    grad.addColorStop(1, '#1a5eb8');
+    grad.addColorStop(0, look.sea[0]);
+    grad.addColorStop(1, look.sea[1]);
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,255,255,.18)';
+    // distant islets on the horizon, tinted per stop
+    g.fillStyle = look.isle;
+    for (const [fx, fw, fh] of [[0.16, 0.13, 0.035], [0.55, 0.09, 0.026], [0.86, 0.15, 0.042]]) {
+      g.beginPath(); g.ellipse(W * fx, H * 0.055, W * fw, H * fh, 0, Math.PI, 0); g.fill();
+    }
+    g.strokeStyle = look.wave;
     g.lineWidth = Math.max(1.5, this.u * 0.35);
     const drift = v ? v.time * 0.05 : tm * 0.03;
     for (let i = 0; i < 34; i++) {

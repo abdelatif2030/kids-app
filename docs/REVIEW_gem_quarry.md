@@ -81,3 +81,73 @@ by the chapter plumbing rather than being visible in those frames; no
 real-device/WebView run; Tura levels proven by the robot, not hand-played
 end-to-end. No new spoken lines — museum facts are display-only, so the
 add-to-instinct table is empty.
+
+
+---
+
+
+---
+
+# Certification Sweep C — gem_quarry (2026-11-28)
+
+Protocol: docs/GAMES_DIRECTOR_PROTOCOL.md. Frames: ~/workspace/audit/cert_c/gem_quarry/<cycle>/.
+npm test at sweep start: 14/14 green; after the fix: 16/16 (test/backdrop.test.js added).
+
+## Inventory — all 15 levels
+
+| # | Chapter | goal (crystals) | price | fill rate | trip (s) | start coins | Background (before sweep) |
+|---|---|---|---|---|---|---|---|
+| 1–10 | Aswan (gold sand) | 30 → 320 | 10 → 22 | 0.68 → 0.84 | 3.5 → 4.9 | 0 → 400 | ONE identical Aswan backdrop for all 10 |
+| 11–15 | Tura (limestone) | 360 → 650 | 24 → 32 | 0.86 → 0.93 | 5.0 → 5.6 | 450 → 700 | ONE identical Tura backdrop for all 5 |
+
+(Full per-level numbers in ~/workspace/audit/cert_c/tables.json.) The board (road,
+nodes, pad) is one quarry site that the child's upgrades permanently improve —
+layout sameness is the game's tycoon design; each level also carries its own
+museum exhibit + fact. Challenge differs by economy: goal, price, fill rate, trip
+time and starting coins all move every level. Stars are completion-based.
+
+## ❌ found in Cycle 1 and fixed
+
+1. **The backdrop was keyed by chapter only** — levels 1–10 rendered the identical
+   Aswan sky/hills/ground and 11–15 the identical Tura one (`_bgRender` + a bg
+   cache key of chapter + road upgrades). Ten levels with one background = ❌.
+   **Fix:** `LEVEL_LOOK` in game_src/gem_quarry/src/main.js — every level gets its
+   own sky stops, hill colours and ground glow inside its chapter family (the
+   light deepens as the expedition pushes on: morning gold → amber → rose dusk in
+   Aswan; bright cream → pale → warm rose limestone in Tura), and the bg cache key
+   now includes the level id. test/backdrop.test.js pins all 15 distinct.
+
+## Cycle evidence
+
+**Cycle 1 (shipped bundle): complete, 15/15 ok, zero errors** (after the
+same «يلا نبدأ» config fix as rug_cleaning; the no-grid attempt is
+archived as c1_invalid_nogrid). The chapter ❌ in fingerprints: levels 9
+and 10 read identically ([244,217,157] / [228,199,137] / [210,173,119])
+and every Aswan level matches them; the Tura chapter reads its own
+single value ([252,244,221] …). Sections: perf the lightest of the sweep
+(avg 24.3 ms/frame unthrottled, 65.6 ms at 4× — SwiftShader floors); old
+save boots zero-error with its level stars; fresh save boots to the
+level select with only level 1 open.
+
+**Cycles 2–3 (fixed bundle): both complete, 15/15 ok, zero errors.**
+The Aswan family now warms level by level (Cycle 2: L9 [232,181,115],
+L10 [229,165,117] — distinct from each other and from L1's morning
+gold), and the Tura family separates inside its limestone range (L11
+keeps the chapter's stock cream by design as its opener).
+
+**CERTIFICATION VERDICT: PASS** — ❌ found in C1, fixed, two consecutive
+clean cycles (C2, C3) on the fixed bundle.
+
+## Voice candidates for Instinct (not yet requested)
+
+None. Every VoiceCoach event this game calls has recorded clips on disk in both
+languages — verified file-by-file against the game's CLIPS table
+(event × variant × {ar, en}) during this sweep; no add-to-instinct request is
+needed for this game.
+
+## غير مؤكد
+
+- Not played on a real device.
+- The board layout itself is shared by design (one growing quarry); if the owner
+  wants per-level board shapes, that is a free-development-phase change, not a
+  certification fix.

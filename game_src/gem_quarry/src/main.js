@@ -28,6 +28,28 @@ const I = makeI18n(S);
 const ICON = { diggers: '⛏️', trucks: '🚚', pile: '📦', truckCap: '🧰', road: '🛣️', loader: '🧑‍🏭', polish: '✨', mine2: '⛰️' };
 
 // ---- world geometry (units; screen X = x - y, Y = (x + y) * B - z * C) -------------------------------------------------------
+// Certification Sweep C: per-level backdrop looks (see _bgRender). Aswan levels stay
+// in the warm sand family and Tura levels in the pale limestone family, but every
+// level's sky stops, hill colours and ground glow are its own — the light changes as
+// the expedition pushes deeper (morning gold → amber → rose dusk in Aswan; bright
+// cream → mint-pale → warm rose limestone in Tura).
+const LEVEL_LOOK = [
+  { sky: ['#f6dca0', '#ebce8c', '#d9b070'], hills: ['#dfc07a', '#d6b46e', '#e8cd8e', '#efd8a0'], ground: '#f0d99c', groundFade: 'rgba(240,217,156,0)' },
+  { sky: ['#f8e0aa', '#eed094', '#dcb276'], hills: ['#e2c37e', '#d8b872', '#ead292', '#f2daa4'], ground: '#f2dca2', groundFade: 'rgba(242,220,162,0)' },
+  { sky: ['#f4d28e', '#e8c078', '#d4a862'], hills: ['#dbb96e', '#d0aa5e', '#e6c684', '#eed096'], ground: '#eed294', groundFade: 'rgba(238,210,148,0)' },
+  { sky: ['#f8dcae', '#f0d49c', '#e0ba7c'], hills: ['#e6c888', '#dcbc7a', '#f0d69c', '#f6e2ae'], ground: '#f4e0aa', groundFade: 'rgba(244,224,170,0)' },
+  { sky: ['#f0c888', '#e4b468', '#ce9c54'], hills: ['#d6b264', '#caa254', '#e2c078', '#eac888'], ground: '#eac98c', groundFade: 'rgba(234,201,140,0)' },
+  { sky: ['#f6d49a', '#ecc884', '#d8ac66'], hills: ['#dec07a', '#d4b26a', '#eacc8e', '#f4daa2'], ground: '#f0d69c', groundFade: 'rgba(240,214,156,0)' },
+  { sky: ['#eec27e', '#e2ae5c', '#c89248'], hills: ['#d2aa58', '#c49c48', '#dec074', '#e8cc84'], ground: '#e6c07e', groundFade: 'rgba(230,192,126,0)' },
+  { sky: ['#f2ce96', '#e8c07e', '#d4a45e'], hills: ['#dab878', '#cfae66', '#e8cc90', '#f2dca6'], ground: '#eed09a', groundFade: 'rgba(238,208,154,0)' },
+  { sky: ['#eab87a', '#dda452', '#c48840'], hills: ['#cea252', '#c09442', '#d8b468', '#e4c67c'], ground: '#e2b878', groundFade: 'rgba(226,184,120,0)' },
+  { sky: ['#e8a878', '#d89468', '#c07c50'], hills: ['#d09a68', '#c08a58', '#dcac78', '#e8bc8c'], ground: '#e0ac7c', groundFade: 'rgba(224,172,124,0)' },
+  { sky: ['#fdf6e0', '#f7ecd2', '#eee0bc'], hills: ['#e9dcba', '#e2d2a8', '#f2e7c8', '#f8f0da'], ground: '#f8efdb', groundFade: 'rgba(248,239,219,0)' },
+  { sky: ['#fbf3d8', '#f4e8c4', '#e8d6ac'], hills: ['#e6d6ae', '#dccca0', '#efe2c0', '#f6edd2'], ground: '#f4ead0', groundFade: 'rgba(244,234,208,0)' },
+  { sky: ['#f8f0dc', '#efe4c8', '#e2d0a4'], hills: ['#e2d2a6', '#d6c294', '#ece0b8', '#f2e8cc'], ground: '#f0e4c6', groundFade: 'rgba(240,228,198,0)' },
+  { sky: ['#f4ecd8', '#eaddc2', '#dcc9a0'], hills: ['#dccda2', '#d0ba8c', '#e6dab2', '#eee2c2'], ground: '#ece0be', groundFade: 'rgba(236,224,190,0)' },
+  { sky: ['#f8e8d4', '#f0dcc0', '#e4c8a2'], hills: ['#e4cda6', '#d8bc90', '#eedab6', '#f6e8c8'], ground: '#f2e2c4', groundFade: 'rgba(242,226,196,0)' },
+];
 const B = 0.62; const C = 0.95;
 const NODES = [[10, 10], [5, 10], [5, 5], [0, 5], [0, 0]];       // pad -> depot gate, 5 units per leg
 const SEG = 5; const ROUTE_LEN = SEG * 4;
@@ -401,18 +423,23 @@ class Game {
     const W = this.cw; const H = this.ch; const s = this.s;
     // Tura dressing: pale limestone world — bright cream sky, white hills, near-white ground (vs Aswan's gold sand).
     const tura = this.q && chapterOf(this.q.cfg) === 'tura';
+    // Certification Sweep C: per-level backdrop. The backdrop used to be keyed by
+    // CHAPTER only, so levels 1-10 were one identical Aswan scene and 11-15 one
+    // identical Tura scene. LEVEL_LOOK gives every level its own sky, hills and
+    // ground glow within its chapter's family; test/backdrop.test.js pins all 15.
+    const look = LEVEL_LOOK[(this.q ? this.q.cfg.id : 1) - 1] || LEVEL_LOOK[0];
     const sky = g.createLinearGradient(0, 0, 0, H);
-    if (tura) { sky.addColorStop(0, '#fdf6e0'); sky.addColorStop(0.5, '#f7ecd2'); sky.addColorStop(1, '#eee0bc'); } else { sky.addColorStop(0, '#f6dca0'); sky.addColorStop(0.5, '#ebce8c'); sky.addColorStop(1, '#d9b070'); }
+    sky.addColorStop(0, look.sky[0]); sky.addColorStop(0.5, look.sky[1]); sky.addColorStop(1, look.sky[2]);
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
     // dunes / hills behind the scene
     const hill = (cx, cy, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI, 0); g.fill(); };
     const [tx, ty] = this.P(0, 0, 0);
-    const hills = tura ? ['#e9dcba', '#e2d2a8', '#f2e7c8', '#f8f0da'] : ['#dfc07a', '#d6b46e', '#e8cd8e', '#efd8a0'];
+    const hills = look.hills;
     hill(tx - s * 9, ty - s * 2, s * 9, s * 5, hills[0]); hill(tx + s * 8, ty - s * 3, s * 10, s * 6.5, hills[1]); hill(tx, ty - s * 6, s * 13, s * 5.5, hills[2]);
     hill(tx - s * 4, ty - s * 7.5, s * 8, s * 3.5, hills[3]);
     // sandy ground disc under the whole site
     const [mx, my] = this.P(5, 9, 0);
-    const gr = g.createRadialGradient(mx, my, s * 2, mx, my, s * 16); gr.addColorStop(0, tura ? '#f8efdb' : '#f0d99c'); gr.addColorStop(1, tura ? 'rgba(248,239,219,0)' : 'rgba(240,217,156,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(mx, my, s * 17, s * 12, 0, 0, 6.3); g.fill();
+    const gr = g.createRadialGradient(mx, my, s * 2, mx, my, s * 16); gr.addColorStop(0, look.ground); gr.addColorStop(1, look.groundFade); g.fillStyle = gr; g.beginPath(); g.ellipse(mx, my, s * 17, s * 12, 0, 0, 6.3); g.fill();
     // pebbles and dry tufts (fixed pattern)
     for (let i = 0; i < 70; i++) { const x = ((i * 7.31) % 22) - 3; const y = ((i * 11.7) % 22) - 3; const [px, py] = this.P(x, y, 0); g.fillStyle = i % 3 ? 'rgba(150,110,50,.35)' : 'rgba(255,245,210,.5)'; g.beginPath(); g.ellipse(px, py, s * (0.12 + (i % 4) * 0.05), s * 0.07, 0, 0, 6.3); g.fill(); }
     // the road (parallelogram strips on the ground)
@@ -448,7 +475,7 @@ class Game {
     const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     if (!this.q || !this.s) return;
     const q = this.q;
-    const bgKey = `${this.cw}x${this.ch}|${q.up.road}|${q.up.mine2}|${chapterOf(q.cfg)}`;
+    const bgKey = `${this.cw}x${this.ch}|${q.up.road}|${q.up.mine2}|${chapterOf(q.cfg)}|L${q.cfg.id}`; // Sweep C: the look is per level, so the cache key is too
     if (!this.bg || this.bgKey !== bgKey) { this.bg = this._bgRender(); this.bgKey = bgKey; }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.bg, 0, 0); g.restore();
     const items = [];

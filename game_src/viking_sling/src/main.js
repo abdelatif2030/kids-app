@@ -22,6 +22,28 @@ const S = {
   kb_axe: ['', ''], kb_bomb: ['قنبلة', 'BOMB'], kb_shield: ['ارتداد', 'BOUNCE'], kb_giant: ['عملاق', 'GIANT'], goblins: ['الغيلان', 'Goblins'], plunder: ['الغنيمة', 'Plunder'], unused: ['فايكنج باقي', 'Unused vikings'], first: ['أول غارة', 'First raid'], lvlName: ['المرحلة', 'LEVEL'],
   kind_axe: ['اضغط: ينطّ بسرعة', 'Tap: speed burst'], kind_bomb: ['اضغط: ينفجر', 'Tap: explode'], kind_shield: ['يرتد بقوة، اضغط: دفعة', 'Bounces, tap: dash'], kind_giant: ['يكسّر الحيطان، اضغط: ضربة للأرض', 'Smashes walls, tap: slam'],
 };
+// Certification Sweep C: per-fort backdrop looks (see _fortLook/_dress). sky = gradient
+// stops [top, mid, horizon]; wash = translucent grade laid over the sky + the owner's
+// sky_meadow painting (the file itself is never modified); ground/groundTop/ridge are
+// the code-drawn meadow colours; dress = the fort's themed silhouette set.
+const FORT_LOOK = [
+  { sky: ['#5aaee8', '#a8dcf6', '#e8f6e0'], wash: 'rgba(0,0,0,0)', ground: '#5ab048', groundTop: '#7ad060', ridge: '#58a050', dress: 'none' },
+  { sky: ['#4aa8e8', '#a0d8f8', '#f0f8e0'], wash: 'rgba(255,190,80,0.05)', ground: '#54a844', groundTop: '#74cc5c', ridge: '#4c9a48', dress: 'none' },
+  { sky: ['#a8c8e8', '#d8ecfa', '#f4fbff'], wash: 'rgba(200,230,255,0.12)', ground: '#cfe4ee', groundTop: '#ffffff', ridge: '#9ab8cc', dress: 'snow' },
+  { sky: ['#7a94b8', '#b8c8dc', '#e8ecec'], wash: 'rgba(90,110,140,0.10)', ground: '#4c9450', groundTop: '#68b468', ridge: '#5c7a68', dress: 'none' },
+  { sky: ['#58b0e8', '#b0e0f8', '#fdf4d8'], wash: 'rgba(255,210,120,0.06)', ground: '#5ca84c', groundTop: '#7ed468', ridge: '#549850', dress: 'none' },
+  { sky: ['#e8a04c', '#f8cc88', '#fdeec8'], wash: 'rgba(255,150,50,0.10)', ground: '#549844', groundTop: '#74c05c', ridge: '#4c8a44', dress: 'none' },
+  { sky: ['#e88ca0', '#f8c0b0', '#fde8d8'], wash: 'rgba(255,120,120,0.08)', ground: '#4c9848', groundTop: '#6cbc60', ridge: '#488c48', dress: 'none' },
+  { sky: ['#4aa8d8', '#a8dcf0', '#e0f4e8'], wash: 'rgba(0,0,0,0)', ground: '#4c9a58', groundTop: '#68bc70', ridge: '#488c50', dress: 'river' },
+  { sky: ['#8a6ac0', '#c0a0e0', '#f0d8e8'], wash: 'rgba(90,40,140,0.10)', ground: '#448040', groundTop: '#5ca854', ridge: '#3c7040', dress: 'none' },
+  { sky: ['#5a2a6a', '#a04a7a', '#e88a6a'], wash: 'rgba(60,0,60,0.14)', ground: '#3c7038', groundTop: '#549c4c', ridge: '#346434', dress: 'none' },
+  { sky: ['#3aa0d8', '#a0dcf8', '#e8f8dc'], wash: 'rgba(0,0,0,0)', ground: '#4ca84f', groundTop: '#6ecc66', ridge: '#429848', dress: 'river' },
+  { sky: ['#e8b860', '#f8dc9a', '#fdf0c0'], wash: 'rgba(230,170,60,0.10)', ground: '#d8b060', groundTop: '#eccd7e', ridge: '#c8a052', dress: 'dunes' },
+  { sky: ['#2a9ad8', '#90d4f4', '#dcf6fc'], wash: 'rgba(0,0,0,0)', ground: '#4ca868', groundTop: '#6cc478', ridge: '#42985c', dress: 'sea' },
+  { sky: ['#58b868', '#b8e8b0', '#f8f4c8'], wash: 'rgba(60,180,80,0.06)', ground: '#58aa4c', groundTop: '#78cc64', ridge: '#4c9c46', dress: 'palms' },
+  { sky: ['#d8a848', '#f4cf78', '#fceec0'], wash: 'rgba(220,160,50,0.08)', ground: '#b89a58', groundTop: '#d0b878', ridge: '#a8894e', dress: 'columns' },
+  { sky: ['#b84a6a', '#e88a5a', '#f8c888'], wash: 'rgba(150,40,60,0.10)', ground: '#a8894e', groundTop: '#c4a566', ridge: '#96793f', dress: 'temple' },
+];
 const I = makeI18n(S);
 let ART = {}; // optional generated pictures (assets/games/viking_sling/art/*.webp); a missing one stays null and that thing is drawn in code
 const FARX = 38; // right edge of the playfield for the camera
@@ -92,6 +114,61 @@ class Game {
   }
 
   _maxCam() { return Math.max(-2, FARX - this.W); }
+
+  // Certification Sweep C: per-fort backdrop. All 16 forts used to share the one
+  // sky_meadow painting and the same code-drawn meadow (the Phase-2G log's own open
+  // question). The painting file is never touched — each fort now grades it with a
+  // translucent wash and gets its own sky gradient, ridge and ground colours plus a
+  // code-drawn dressing silhouette that matches the fort's name (river for the Nile
+  // forts, dunes for the caravanserai, the sea for Alexandria, palms for Siwa,
+  // columns for Karnak, a pylon temple for the Pharaoh). One row per fort, in order;
+  // test/backdrop.test.js pins all 16 looks distinct.
+  _fortLook() { return FORT_LOOK[Math.max(0, Math.min(FORT_LOOK.length - 1, this.li || 0))]; }
+
+  _dress(g, kind, W, s, cam) {
+    const gy = this.gy;
+    const par = (x) => (((x - cam * 0.85) % 90) + 90) % 90 - 10;
+    if (kind === 'river' || kind === 'sea') {
+      const top = kind === 'sea' ? gy - s * 1.5 : gy + s * 0.1;
+      const bot = kind === 'sea' ? gy + s * 0.25 : gy + s * 1.15;
+      const gr = g.createLinearGradient(0, top, 0, bot);
+      gr.addColorStop(0, kind === 'sea' ? '#57b8e8' : '#4aa8e0'); gr.addColorStop(1, kind === 'sea' ? '#2a8ac8' : '#2a7ac0');
+      g.fillStyle = gr; g.beginPath(); g.moveTo(-20, bot);
+      for (let x = -20; x <= W + 20; x += s * 2) g.lineTo(x, top + Math.sin(x * 0.05 + cam) * s * 0.12);
+      g.lineTo(W + 20, bot); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = Math.max(1, s * 0.09);
+      for (let i = 0; i < 7; i++) { const x = par(i * 13.7) * s; const y = top + (bot - top) * (0.3 + (i % 3) * 0.25); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * 0.8, y - s * 0.16, x + s * 1.6, y); g.stroke(); }
+    } else if (kind === 'dunes') {
+      g.fillStyle = '#e8c878';
+      for (const [fx, r, hgt] of [[0.16, 9, 1.5], [0.52, 12, 2.1], [0.86, 8, 1.3]]) { g.beginPath(); g.ellipse(W * fx + par(fx * 20) * s * 0.2, gy + s * 0.4, s * r, s * hgt, 0, Math.PI, 0); g.fill(); }
+      g.fillStyle = '#dcb45e'; g.beginPath(); g.ellipse(W * 0.52, gy + s * 0.4, s * 12, s * 0.5, 0, 0, 6.3); g.fill();
+    } else if (kind === 'palms') {
+      for (const fx of [0.1, 0.34, 0.9]) {
+        const x = W * fx + par(fx * 30) * s * 0.15; const hgt = s * (3 + fx * 2);
+        g.strokeStyle = '#7a5a34'; g.lineWidth = s * 0.22; g.beginPath(); g.moveTo(x, gy + s * 0.2); g.quadraticCurveTo(x + s * 0.4, gy - hgt * 0.6, x + s * 0.7, gy - hgt); g.stroke();
+        g.strokeStyle = '#3f9e4d'; g.lineWidth = s * 0.16;
+        for (let k = 0; k < 5; k++) { const a = -0.4 - k * 0.5; g.beginPath(); g.moveTo(x + s * 0.7, gy - hgt); g.quadraticCurveTo(x + s * 0.7 + Math.cos(a) * s * 1.1, gy - hgt + Math.sin(a) * s * 0.7 - s * 0.3, x + s * 0.7 + Math.cos(a) * s * 1.9, gy - hgt + Math.sin(a) * s * 1.1 + s * 0.35); g.stroke(); }
+      }
+    } else if (kind === 'columns' || kind === 'temple') {
+      g.fillStyle = kind === 'temple' ? '#b89058' : '#c8a868';
+      if (kind === 'temple') {
+        const cx = W * 0.52; const tw = s * 2.6; const th = s * 3.8;
+        for (const sgn of [-1, 1]) { g.beginPath(); const bx = cx + sgn * s * 3.4; g.moveTo(bx - tw / 2, gy + s * 0.2); g.lineTo(bx - tw * 0.32, gy - th); g.lineTo(bx + tw * 0.32, gy - th); g.lineTo(bx + tw / 2, gy + s * 0.2); g.closePath(); g.fill(); }
+        g.fillRect(cx - s * 3.4 - tw * 0.32, gy - th - s * 0.55, s * 6.8 + tw * 0.64, s * 0.55);
+        g.fillStyle = '#a87f46'; g.beginPath(); g.arc(cx, gy - th - s * 1.15, s * 0.5, 0, 6.3); g.fill();
+      } else {
+        for (const fx of [0.08, 0.3, 0.55, 0.8, 0.97]) {
+          const x = W * fx; const th = s * (2.6 + (fx * 7 % 1) * 0.9);
+          g.fillRect(x - s * 0.42, gy - th, s * 0.84, th + s * 0.2);
+          g.fillRect(x - s * 0.62, gy - th - s * 0.34, s * 1.24, s * 0.34);
+          g.fillRect(x - s * 0.58, gy - s * 0.3, s * 1.16, s * 0.3);
+        }
+      }
+    } else if (kind === 'snow') {
+      g.fillStyle = 'rgba(255,255,255,.75)';
+      for (let i = 0; i < 8; i++) { const x = par(i * 11.3) * s; g.beginPath(); g.ellipse(x, gy + s * (0.5 + (i % 3) * 0.45), s * (1 + (i % 4) * 0.5), s * 0.22, 0, 0, 6.3); g.fill(); }
+    }
+  }
 
   _bind() {
     const unlock = () => this.sound.unlock();
@@ -313,11 +390,13 @@ class Game {
   _draw() {
     const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const W = this.cw; const H = this.ch; const s = this.s;
-    if (!this.sky) { const k = g.createLinearGradient(0, 0, 0, this.gy); k.addColorStop(0, '#5aaee8'); k.addColorStop(0.7, '#a8dcf6'); k.addColorStop(1, '#e8f6e0'); this.sky = k; }
+    const look = this._fortLook();
+    if (this.skyKey !== (this.li || 0)) { const k = g.createLinearGradient(0, 0, 0, this.gy); k.addColorStop(0, look.sky[0]); k.addColorStop(0.7, look.sky[1]); k.addColorStop(1, look.sky[2]); this.sky = k; this.skyKey = this.li || 0; }
     g.fillStyle = this.sky; g.fillRect(0, 0, W, H);
     const cam = this.camX;
     const skyP = ART.sky_meadow;
     if (skyP) { const k = Math.max(W * 1.12 / skyP.naturalWidth, this.gy / skyP.naturalHeight); const dw = skyP.naturalWidth * k; const dh = skyP.naturalHeight * k; const off = Math.min(W * 0.06, Math.max(0, cam * 0.04 * s)); g.drawImage(skyP, -(dw - W) / 2 - off, this.gy - dh, dw, dh); }
+    if (look.wash !== 'rgba(0,0,0,0)') { g.fillStyle = look.wash; g.fillRect(0, 0, W, this.gy); } // Sweep C grade over sky + painting
     // sun
     if (!skyP) { g.fillStyle = '#fff6b0'; g.beginPath(); g.arc(W * 0.8, H * 0.14, Math.min(W, H) * 0.07, 0, 6.3); g.fill(); }
     // clouds
@@ -325,15 +404,16 @@ class Game {
     for (let i = 0; i < (skyP ? 0 : 6); i++) { const x = ((i * 9.3 - cam * 0.12 + this.clock * 0.15) % 60 + 60) % 60 - 6; const y = 2.8 + (i % 3) * 2.2; this._cloud(g, x * s, this.gy - (6 + y * 1.5) * s, s * (1.4 + (i % 2) * 0.5)); }
     // mountains and hills (parallax)
     if (!skyP) { this._ridge(g, cam * 0.2, '#8aa8c8', 7, 5.5, 0.35, 3.1); this._ridge(g, cam * 0.4, '#6c9a78', 5, 3.2, 0.55, 1.7); }
-    this._ridge(g, cam * 0.7, '#58a050', 3, 1.6, 0.9, 0.9);
+    this._ridge(g, cam * 0.7, look.ridge, 3, 1.6, 0.9, 0.9);
     const tp = ART.tree_pine;
     if (tp) for (let i = 0; i < 14; i++) { const wx = i * 5.3 + (i % 3) * 0.7; const px = (((wx - cam * 0.7) % 74) + 74) % 74 - 6; const th = (2.6 + (i % 4) * 0.5) * s; const tw = th * tp.naturalWidth / tp.naturalHeight; g.drawImage(tp, px * s - tw / 2, this.gy - th * 0.92, tw, th); }
     const sh = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 10 : 0;
     g.save(); g.translate(sh, sh * 0.6);
     // ground
     const gy = this.gy;
-    g.fillStyle = '#5ab048'; g.fillRect(-20, gy, W + 40, H - gy + 20);
-    g.fillStyle = '#7ad060'; g.fillRect(-20, gy, W + 40, s * 0.35);
+    g.fillStyle = look.ground; g.fillRect(-20, gy, W + 40, H - gy + 20);
+    g.fillStyle = look.groundTop; g.fillRect(-20, gy, W + 40, s * 0.35);
+    if (look.dress !== 'none') this._dress(g, look.dress, W, s, cam); // Sweep C themed silhouette behind the fort
     g.fillStyle = '#7a5a3a'; g.fillRect(-20, gy + s * 0.9, W + 40, H);
     g.fillStyle = '#6a4a2a'; for (let i = 0; i < 40; i++) { const x = (((i * 7.7 - cam) % 60) + 60) % 60; g.fillRect(this._sx(x + cam - (cam % 60) * 0) % (W + 40), gy + s * (1.2 + (i % 3) * 0.5), s * 0.5, s * 0.18); }
     const b = this.b;
