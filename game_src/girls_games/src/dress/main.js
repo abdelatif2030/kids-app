@@ -79,7 +79,7 @@ class Game {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = config.base || './';
     if (!document.getElementById('dr-style')) document.head.append(h('style', { id: 'dr-style' }, CSS));
     this.outfit = new Outfit(); this.cat = 'dress'; this.doll = 0; this.party = false; this.disposed = false;
-    const names = [...DOLLS, ...POSES, ...CATS.flatMap((c) => Array.from({ length: c.count }, (_, i) => nameOf(c.id, i + 1))), 'bg_bedroom', 'bg_garden_tea', 'bg_ice', 'bg_beach', 'bg_forest', 'bg_ballroom'];
+    const names = [...DOLLS, ...POSES, ...CATS.flatMap((c) => Array.from({ length: c.count }, (_, i) => nameOf(c.id, i + 1)))];
     loadAll(this.base, ['bgp_1', 'bgp_2', 'bgp_3', 'bgp_4', 'bgp_5', 'bgp_6', ...names, ...Array.from({ length: 12 }, (_, i) => `fairy_${String(i + 1).padStart(2, '0')}`)]).then((art) => { this.art = art; if (!this.disposed) this._build(); });
   }
 
