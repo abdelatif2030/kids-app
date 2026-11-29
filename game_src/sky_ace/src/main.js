@@ -10,7 +10,7 @@ import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 const S = {
   title: ['طيار السحاب', 'Sky Ace'], play: ['العب', 'PLAY'], stages: ['المراحل', 'STAGES'], hangar: ['الورشة', 'HANGAR'], settings: ['الإعدادات', 'SETTINGS'],
   exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], back: ['رجوع', 'Back'], resume: ['كمّل', 'Resume'], again: ['جرّب تاني', 'Try again'], next: ['المرحلة الجاية', 'Next stage'],
-  demo: ['تجربة — دوس عشان القائمة', 'DEMO — TAP FOR MENU'], paused: ['وقفة', 'Paused'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  demo: ['تجربة — دوس عشان القائمة', 'DEMO — TAP FOR MENU'], paused: ['وقفة', 'Paused'], sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
   how: ['اسحب إصبعك لتحريك الطيارة — بتضرب لوحدها!', 'Drag to fly — it shoots by itself!'], bomb: ['قنبلة', 'FIRE'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], lose: ['الطيارة اتعبت، حاول تاني!', 'Your plane needs a rest. Try again!'],
   score: ['النقاط', 'Score'], coins: ['العملات', 'Coins'], best: ['أفضل', 'Best'], warn: ['تحذير! زعيم قادم', 'WARNING! Boss incoming'], phase: ['الزعيم غضبان!', 'The boss is angry!'],
@@ -22,8 +22,8 @@ const S = {
 };
 const I = makeI18n(S);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
-const ICON = { dmg: '🔥', rate: '⚡', hp: '❤️', magnet: '🧲', bomb: '💣' };
-const PWR = { double: '⚡', shield: '🛡️', magnet: '🧲', bomb: '💣', x2: 'X2', heal: '❤️' };
+const ICON = { dmg: '', rate: '⚡', hp: '❤', magnet: '', bomb: '' };
+const PWR = { double: '⚡', shield: '', magnet: '', bomb: '', x2: 'X2', heal: '❤' };
 const PWR_COL = { double: '#ffb020', shield: '#4ab8ff', magnet: '#e85a5a', bomb: '#555', x2: '#b84aff', heal: '#ff5a8a' };
 const BOSS_TINT = [['#e8403a', '#fff0e0'], ['#a84aff', '#ff6ad0'], ['#7a8aa8', '#c8d4e8'], ['#e8803a', '#fff0b0'], ['#3ab8a8', '#a0ffe0'], ['#8a9ab8', '#e8f4ff'], ['#e8b030', '#fff4b0'], ['#6a4ac8', '#ff8ad0']];
 
@@ -47,6 +47,7 @@ class App {
 .sa-bomb{position:absolute;right:calc(var(--u)*4);bottom:max(calc(var(--u)*6),env(safe-area-inset-bottom));width:calc(var(--u)*21);height:calc(var(--u)*21);border-radius:50%;border:none;padding:0;cursor:pointer;pointer-events:auto;background:conic-gradient(#fff calc(var(--p,100)*1%),rgba(20,40,80,.6) 0);box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,20,40,.5);font-family:inherit;display:flex;align-items:center;justify-content:center}
 .sa-bomb i{width:82%;height:82%;border-radius:50%;background:linear-gradient(180deg,#ff8a5a,#d83a1a);display:flex;flex-direction:column;align-items:center;justify-content:center;font-style:normal;font-size:calc(var(--u)*8);color:#fff;line-height:1;filter:saturate(.35) brightness(.8)}
 .sa-bomb i small{font-size:calc(var(--u)*3);font-weight:900}
+.sa-bomb i::before{content:"";display:block;width:34%;height:34%;border-radius:50%;background:#222;box-shadow:inset -3px -3px 0 #666;margin-bottom:3%}.sa-pill::before,.sa-chip::before{content:"";display:inline-block;width:.85em;height:.85em;border-radius:50%;background:radial-gradient(#ffe88a,#e8a820);border:2px solid #a86a00;box-sizing:border-box;vertical-align:-.1em;margin-inline-end:.35em}
 .sa-bomb.ready i{filter:none;animation:sapulse .9s infinite}
 @keyframes sapulse{50%{transform:scale(1.08)}}
 .sa-flash{position:absolute;inset:0;background:#f33;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -129,7 +130,7 @@ class App {
     const g = h('div', { class: 'sa-lvs' });
     for (let n = 1; n <= STAGES; n++) {
       const ok = n <= this.save.unlocked; const st = this.save.stars[n];
-      const b = h('button', { class: `sa-lv ${ok ? '' : 'lock'}`, disabled: !ok, onclick: () => { this.sound.play('tap'); this.startStage(n); } }, h('i', {}, ok ? I.num(n) : '🔒'), h('span', {}, ok ? '★'.repeat(st) + '☆'.repeat(3 - st) : I.t('locked')));
+      const b = h('button', { class: `sa-lv ${ok ? '' : 'lock'}`, disabled: !ok, onclick: () => { this.sound.play('tap'); this.startStage(n); } }, h('i', {}, ok ? I.num(n) : ''), h('span', {}, ok ? '★'.repeat(st) + '☆'.repeat(3 - st) : I.t('locked')));
       g.append(b);
     }
     this._screen('menu', this._card(I.t('stages'), g, this._btn(I.t('back'), () => this.showMenu(), 'dark')));
@@ -138,10 +139,10 @@ class App {
   showHangar() {
     this.preview = true; this.sound.setMode('menu');
     const rows = h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*1.2);width:100%' });
-    const coins = h('div', { class: 'sa-pill' }, `🪙 ${I.num(this.save.coins)}`);
+    const coins = h('div', { class: 'sa-pill' }, ` ${I.num(this.save.coins)}`);
     for (const k of Object.keys(UPGRADES)) {
       const c = upgradeCost(this.save, k); const l = this.save.up[k];
-      const b = c === null ? h('span', {}, I.t('max')) : h('button', { class: 'sa-btn', disabled: this.save.coins < c, style: this.save.coins < c ? 'opacity:.5' : '', onclick: () => { const n = buyUpgrade(this.save, k); if (n) { this.save = n; this.sound.play('buy'); this._persist(); this.showHangar(); } } }, `🪙 ${I.num(c)}`);
+      const b = c === null ? h('span', {}, I.t('max')) : h('button', { class: 'sa-btn', disabled: this.save.coins < c, style: this.save.coins < c ? 'opacity:.5' : '', onclick: () => { const n = buyUpgrade(this.save, k); if (n) { this.save = n; this.sound.play('buy'); this._persist(); this.showHangar(); } } }, ` ${I.num(c)}`);
       rows.append(h('div', { class: 'sa-row' }, h('span', {}, ICON[k]), h('span', { class: 'nm' }, I.t(`up_${k}`)), h('span', { class: 'pips' }, '●'.repeat(l) + '○'.repeat(UPGRADES[k].max - l)), b));
     }
     const sk = h('div', { class: 'sa-sk' });
@@ -150,7 +151,7 @@ class App {
       sk.append(h('button', { class: this.save.skin === s.id ? 'on' : '', style: `background:linear-gradient(180deg,${col[0]},${col[1]});${!own && this.save.coins < s.cost ? 'opacity:.55' : ''}`, onclick: () => {
         if (own) { this.save = { ...this.save, skin: s.id }; this._persist(); this.sound.play('tap'); this.showHangar(); return; }
         const n = buySkin(this.save, s.id); if (n) { this.save = n; this.sound.play('buy'); this._persist(); this.showHangar(); }
-      } }, I.t(`sk_${s.id}`), h('small', {}, own ? (this.save.skin === s.id ? '✓' : I.t('use')) : `🪙 ${I.num(s.cost)}`)));
+      } }, I.t(`sk_${s.id}`), h('small', {}, own ? (this.save.skin === s.id ? '✓' : I.t('use')) : ` ${I.num(s.cost)}`)));
     }
     this._screen('hangar', h('div', { class: 'sa-dim', style: 'align-items:flex-end' }, h('div', { class: 'sa-card', style: 'max-height:78%' }, h('div', { class: 'sa-title' }, I.t('hangar')), coins, rows, h('div', { class: 'sa-small' }, I.t('skin')), sk, this._btn(I.t('back'), () => { this.preview = false; this.showMenu(); }, 'dark'))));
   }
@@ -166,17 +167,17 @@ class App {
     this.f = new Game({ stage: n, seed: (this.seed += 3), save: this.save, H: this.H, easy: this.easy });
     this.tgt = { x: 50, y: this.f.p.y }; this.fx = []; this.moved = 0; this.mode = 'play'; this.t0 = this.clock; this.bossWarned = false;
     this.sound.setMode('play');
-    this.hpEl = h('b', { style: 'width:100%' }); this.hpTx = h('span', { style: 'direction:ltr' }, '100%'); this.scEl = h('div', { class: 'sa-pill' }, '0'); this.coinEl = h('div', { class: 'sa-chip' }, '🪙 0');
+    this.hpEl = h('b', { style: 'width:100%' }); this.hpTx = h('span', { style: 'direction:ltr' }, '100%'); this.scEl = h('div', { class: 'sa-pill' }, '0'); this.coinEl = h('div', { class: 'sa-chip' }, ' 0');
     this.x2El = h('div', { class: 'sa-chip', style: 'display:none;background:#8a2ad0' }, 'X2'); this.pwEl = h('div', { class: 'sa-chip', style: 'display:none' }, '');
     this.bossEl = h('div', { class: 'sa-boss' }, h('b', { style: 'width:100%' }));
-    this.bombEl = h('button', { class: 'sa-bomb', 'aria-label': I.t('bomb') }, h('i', {}, '💥', h('small', {}, I.t('bomb'))));
+    this.bombEl = h('button', { class: 'sa-bomb', 'aria-label': I.t('bomb') }, h('i', {}, '', h('small', {}, I.t('bomb'))));
     this.bombEl.addEventListener('pointerdown', (e) => { e.stopPropagation(); this._bomb(); });
     this.flashEl = h('div', { class: 'sa-flash' }); this.banner = h('div', { class: 'sa-banner' });
     this.hint = h('div', { class: 'sa-hint', style: 'top:calc(var(--u)*30)' });
     const pause = h('button', { class: 'sa-round', 'aria-label': I.t('paused'), onclick: () => this.showPause() }, '❚❚');
     this.layer.replaceChildren(this.flashEl, h('div', { class: 'sa-top' }, pause, h('div', { class: 'sa-hp' }, this.hpEl, this.hpTx), this.scEl),
       h('div', { class: 'sa-hud2' }, this.coinEl, this.x2El, this.pwEl), this.bossEl, this.banner, this.hint, this.bombEl);
-    if (!this.save.tutorial) { this.hand = h('div', { class: 'sa-hand' }, '👆'); this.layer.append(this.hand); this.say(I.t('how'), 6000); } else this.hand = null;
+    if (!this.save.tutorial) { this.hand = h('div', { class: 'sa-hand' }, ''); this.layer.append(this.hand); this.say(I.t('how'), 6000); } else this.hand = null;
     this.say(`${I.t('stage')} ${I.num(n)} — ${this._stageName(n)}`, 2400);
     this._soundPill();
   }
@@ -197,8 +198,8 @@ class App {
     const stars = h('div', { class: 'sa-stars' }); for (let i = 0; i < 3; i++) stars.append(h('span', { class: i < r.stars ? '' : 'off' }, '⭐'));
     const next = r.won && this.stageN < STAGES ? this._btn(I.t('next'), () => this.startStage(this.stageN + 1)) : null;
     this.layer.append(this._card(r.won ? I.t('win') : I.t('lose'), r.won ? stars : null,
-      h('div', { class: 'sa-pill' }, `${I.t('score')}: ${I.num(r.score)}`), h('div', { class: 'sa-pill' }, `🪙 +${I.num(r.coins)}`),
-      r.won && r.score > before.best[this.stageN] ? h('div', { class: 'sa-small' }, `🏆 ${I.t('best')}!`) : null,
+      h('div', { class: 'sa-pill' }, `${I.t('score')}: ${I.num(r.score)}`), h('div', { class: 'sa-pill' }, ` +${I.num(r.coins)}`),
+      r.won && r.score > before.best[this.stageN] ? h('div', { class: 'sa-small' }, ` ${I.t('best')}!`) : null,
       next, this._btn(I.t('again'), () => this.startStage(this.stageN), next ? 'dark' : ''), this._btn(I.t('hangar'), () => this.showHangar(), 'dark'), this._btn(I.t('menu'), () => this.showMenu(), 'alt')));
   }
 
@@ -264,7 +265,7 @@ class App {
     const f = this.f; const p = f.p; const pct = Math.max(0, Math.round((p.hp / p.maxHp) * 100));
     if (pct !== this._pct) { this._pct = pct; this.hpEl.style.width = `${pct}%`; this.hpEl.style.background = pct > 55 ? 'linear-gradient(180deg,#8af07a,#2ab84a)' : pct > 28 ? 'linear-gradient(180deg,#ffe05a,#e0a010)' : 'linear-gradient(180deg,#ff8a7a,#d02a2a)'; this.hpTx.textContent = `${I.num(pct)}%`; }
     if (f.score !== this._sc) { this._sc = f.score; this.scEl.textContent = `⭐ ${I.num(f.score)}`; }
-    if (f.coinsGot !== this._co) { this._co = f.coinsGot; this.coinEl.textContent = `🪙 ${I.num(f.coinsGot)}`; }
+    if (f.coinsGot !== this._co) { this._co = f.coinsGot; this.coinEl.textContent = ` ${I.num(f.coinsGot)}`; }
     const x2 = p.x2 > 0; this.x2El.style.display = x2 ? '' : 'none'; if (x2) this.x2El.textContent = `X2 ${I.num(Math.ceil(p.x2))}`;
     const pw = [['double', p.double], ['shield', p.shield], ['magnet', p.magnet]].filter((q) => q[1] > 0).map((q) => `${PWR[q[0]]} ${I.num(Math.ceil(q[1]))}`).join('  ');
     this.pwEl.style.display = pw ? '' : 'none'; if (pw !== this._pw) { this._pw = pw; this.pwEl.textContent = pw; }
