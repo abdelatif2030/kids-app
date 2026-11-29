@@ -5,6 +5,7 @@
 // barrels into the dragon's path to blast many segments at once, and break every armored segment to win. three.js, art and sound
 // made in code. The hero is never hurt. No network, no ads, no tracking.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Hunt, LEVELS, AREA, LOOP, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -62,6 +63,20 @@ const _tmpVec = new THREE.Vector3();
 const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
 function mesh(g, m, x, y, z, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; }
+// G4 perf: bake a list of transformed unit-geometry parts that share ONE material into a
+// single mesh (the material instance is kept, so per-hunt recolouring still works).
+function mergedMesh(unitGeo, material, parts) {
+  if (!parts.length) return null;
+  const geos = parts.map((p) => {
+    let g = unitGeo.clone();
+    if (g.index) g = g.toNonIndexed();
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(p.sx, p.sy, p.sz)));
+    return g;
+  });
+  const merged = mergeGeometries(geos, false);
+  geos.forEach((g) => g.dispose());
+  return merged ? new THREE.Mesh(merged, material) : null;
+}
 const texCache = new Map();
 function labelTex(text, bg) {
   const k = `${text}|${bg}`;
@@ -134,7 +149,9 @@ class Game {
     this.scene.add(mesh(geo.box, this.matIsland, 0, -0.1, 0, AREA * 2 + 1, 0.8, AREA * 2 + 1));
     this.scene.add(mesh(geo.box, this.matTop, 0, 0.31, 0, AREA * 2, 0.04, AREA * 2));
     // maze walls are per-level (3 layouts) — built in start() into the dynamic group
-    for (let i = 0; i < 18; i++) { const a = (i / 18) * 6.28; this.scene.add(mesh(geo.cone, this.matCone, Math.cos(a) * 24, 1.5, Math.sin(a) * 24, 3, 4 + (i % 3), 3)); }
+    // G4: the 18 distant peaks share one material — bake them into ONE mesh (matCone recolours it per hunt)
+    const peaks = mergedMesh(geo.cone, this.matCone, Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 6.28; return { x: Math.cos(a) * 24, y: 1.5, z: Math.sin(a) * 24, sx: 3, sy: 4 + (i % 3), sz: 3 }; }));
+    if (peaks) this.scene.add(peaks);
     this.dynamic = new THREE.Group(); this.scene.add(this.dynamic);
     this.bulletMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.18, 6, 4), new THREE.MeshBasicMaterial({ color: 0x7affff }), 200);
     this.bulletMesh.frustumCulled = false;
@@ -200,14 +217,36 @@ class Game {
     this.scene.background.set(look.sky); this.scene.fog.color.set(look.sky);
     this.matWater.color.set(look.water); this.matWater.emissive.set(look.deep);
     this.matIsland.color.set(look.island); this.matTop.color.set(look.top); this.matCone.color.set(look.cone);
-    for (const w of r.walls) { this.dynamic.add(mesh(geo.box, M(look.wall, 0x104858), w.x, 0.9, w.z, w.hw * 2, 1.6, w.hd * 2)); this.dynamic.add(mesh(geo.box, M(0xffffff), w.x, 1.75, w.z, w.hw * 2 + 0.1, 0.15, w.hd * 2 + 0.1)); }
+    // G4: every wall body shares one material and every snow cap another — bake each set into ONE mesh
+    const wallBodies = mergedMesh(geo.box, M(look.wall, 0x104858), r.walls.map((w) => ({ x: w.x, y: 0.9, z: w.z, sx: w.hw * 2, sy: 1.6, sz: w.hd * 2 })));
+    if (wallBodies) this.dynamic.add(wallBodies);
+    const wallCaps = mergedMesh(geo.box, M(0xffffff), r.walls.map((w) => ({ x: w.x, y: 1.75, z: w.z, sx: w.hw * 2 + 0.1, sy: 0.15, sz: w.hd * 2 + 0.1 })));
+    if (wallCaps) this.dynamic.add(wallCaps);
     this.heroM = makeHero(0x2a8ae8); this.dynamic.add(this.heroM);
     this.segM = r.segs.map((sg, k) => {
       const g = new THREE.Group();
       const sz = (k === 0 ? 2.2 : 1.7) * r.layout.scale;
       g.add(mesh(geo.sphere, M(k === 0 ? r.layout.head : r.layout.tint, 0x0a3a4a), 0, 0.9, 0, sz, sz * 0.9, sz));
-      g.add(mesh(geo.sphere, M(0xe8fbff), 0, 1.5, 0, sz * 0.7, sz * 0.4, sz * 0.7));
-      if (k === 0) { g.add(mesh(geo.cone, M(0xffd23a), -0.5, 2.1, 0, 0.4, 1.0, 0.4), mesh(geo.cone, M(0xffd23a), 0.5, 2.1, 0, 0.4, 1.0, 0.4), mesh(geo.sphere, M(0xff2a2a, 0xff0000), -0.5, 1.3, 1.0, 0.3, 0.3, 0.3), mesh(geo.sphere, M(0xff2a2a, 0xff0000), 0.5, 1.3, 1.0, 0.3, 0.3, 0.3)); } else g.add(mesh(geo.cone, M(0xe8fbff), 0, 2.0, 0, 0.5, 0.9, 0.5));
+      if (k === 0) {
+        // G4: the head's paired gold horns and red eyes share materials — one merged mesh per pair
+        const horns = mergedMesh(geo.cone, M(0xffd23a), [{ x: -0.5, y: 2.1, z: 0, sx: 0.4, sy: 1.0, sz: 0.4 }, { x: 0.5, y: 2.1, z: 0, sx: 0.4, sy: 1.0, sz: 0.4 }]);
+        if (horns) g.add(horns);
+        const eyes = mergedMesh(geo.sphere, M(0xff2a2a, 0xff0000), [{ x: -0.5, y: 1.3, z: 1.0, sx: 0.3, sy: 0.3, sz: 0.3 }, { x: 0.5, y: 1.3, z: 1.0, sx: 0.3, sy: 0.3, sz: 0.3 }]);
+        if (eyes) g.add(eyes);
+        g.add(mesh(geo.sphere, M(0xe8fbff), 0, 1.5, 0, sz * 0.7, sz * 0.4, sz * 0.7));
+      } else {
+        // G4: the white crest (cap sphere + spike) shares one material — bake both into one mesh
+        const crestParts = [];
+        for (const [ug, p] of [[geo.sphere, { x: 0, y: 1.5, z: 0, sx: sz * 0.7, sy: sz * 0.4, sz: sz * 0.7 }], [geo.cone, { x: 0, y: 2.0, z: 0, sx: 0.5, sy: 0.9, sz: 0.5 }]]) {
+          let gg = ug.clone();
+          if (gg.index) gg = gg.toNonIndexed();
+          gg.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(p.sx, p.sy, p.sz)));
+          crestParts.push(gg);
+        }
+        const crest = mergeGeometries(crestParts, false);
+        crestParts.forEach((gg) => gg.dispose());
+        if (crest) g.add(new THREE.Mesh(crest, M(0xe8fbff)));
+      }
       g.userData.label = sprite(String(Math.ceil(sg.hp)), '#1a5a88', 0.9); g.userData.label.position.y = 3.2; g.add(g.userData.label); g.userData.hp = Math.ceil(sg.hp);
       this.dynamic.add(g); return g;
     });

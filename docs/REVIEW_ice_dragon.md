@@ -265,3 +265,41 @@ published scene weight as above. Suite re-verified 12/12 at this
 pass; no game code changed, so no count restart was needed. Still
 غير مؤكد: real device/WebView fps and feel, audio by ear, composed
 music + voice clips not heard by a human.
+
+## G4 perf-debt fix (2026-11-29) — hunt 6 draw calls 186 → 135
+
+The published scene weight above is now reduced. No gameplay, level,
+look or save changes — only how the same shapes reach the GPU:
+
+- **Maze walls merged per material:** every wall body (shared
+  `M(look.wall, 0x104858)`) bakes into ONE mesh per hunt, and every
+  snow cap (`M(0xffffff)`) into another — the material instances are
+  kept, so the per-hunt recolouring in `start()` works exactly as
+  before. (2 × N walls → 2 draws.)
+- **Distant peaks merged:** the 18 cones around the island become
+  ONE mesh that still uses `matCone`, so it recolours per hunt too.
+- **Dragon segments:** each body segment's white crest (cap sphere +
+  spike, one shared material) bakes into a single mesh, and the
+  head's paired gold horns and red eyes merge per material —
+  29 segments × ~4 draws → ~3 each. Segments still move, bob and
+  take damage independently; hp labels untouched.
+
+**Measured after** (full cert driver re-run, cycle `cycleg4`,
+evidence `~/workspace/audit/cert_a/ice_dragon/cycleg4/`): the
+driver's own 4×-throttle perf step reads **hunt 6 = 135 draw calls /
+13,106 triangles** (was 186 / 12,914 — tris flat, calls −27%, now
+under the 150-call ALIVE target). 38/40 checks green, zero page
+errors: all 6 hunts open/play/pause/exit, hunt looks all differ,
+touch drag moves the hero, hunt 1 won end-to-end, save regressions
+green, voice pacing green. The 2 non-green checks are the known
+environment ones, not regressions: (1) the frame-time gate itself
+(avg 916.9 ms under SwiftShader while the VM ran many parallel
+sprint agents — the same gate the certification above already
+treated as environment-bound); (2) hunt 4's "damage or roam" window
+closed at t=8 sim-seconds with neither registered — re-checked
+separately with real drags (`g4_probe_ice_h4.mjs`): the hero roams
+(0,5.6) → (−2.4,6.1) on hunt 4, zero errors. Suite green **12/12**.
+Frames at 844×390, 1024×768, 1366×1024 + portrait re-captured by the
+driver; hunt-6 frame compared by eye — merged walls/caps, crests and
+peaks render identically. Still غير مؤكد: real device/WebView fps,
+audio by ear.
