@@ -5,7 +5,7 @@
   "description": "Rehlaty «ركضة السحاب» pastel cloud runner (three.js). Built into assets/games/cloud_dash/game.js",
   "scripts": {
     "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/cloud_dash/game.js",
-    "test": "node --test test/sim.test.js"
+    "test": "node --test test/sim.test.js test/juice.test.js"
   },
   "dependencies": {
     "three": "0.170.0"
