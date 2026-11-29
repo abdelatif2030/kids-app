@@ -169,7 +169,7 @@ scene palette too.
   clean, locks correct. The cert harness's fresh-menu section also passed
   (title ✅, hunts 2–6 locked ✅) before the environment degraded.
 
-### Cycle status — NOT certified yet (honest)
+### Cycle status — NOT certified yet (honest) — SUPERSEDED, see closing section
 The full 3-cycle protocol (per-hunt frames at 3 sizes + portrait, 14 s of
 real keyboard play per hunt, a full in-browser win of hunt 1, the `_won()`
 unlock regression and pre-fix-save flows in the real UI, touch drag,
@@ -180,6 +180,9 @@ VM collapsed under ~a dozen concurrent sweep agents (load average peaked at
 tail) is left detached and accumulates `checks_*.json` + frames under
 `~/workspace/audit/cert_a/ice_dragon/cycle<N>/` — re-drive it when the
 machine is calm. **No two consecutive clean rounds are claimed.**
+*(This was the state at Sweep A close. The owed cycles were completed
+on 2026-11-29 — see "Certification debt closed — CERTIFIED" at the end
+of this file.)*
 
 ### غير مؤكد (unconfirmed)
 - Per-hunt look-distance numbers not yet measured (sampling harness queued
@@ -196,3 +199,69 @@ machine is calm. **No two consecutive clean rounds are claimed.**
 ### Add to instinct
 - None. No new spoken lines; the star-rule change is silent (the win card's
   spoken line is unchanged).
+
+## Certification debt closed — CERTIFIED (2026-11-29)
+
+The owed browser sections were completed on the calmer machine with
+the cert harness (`~/tools/recorder/cert_a_ice_dragon.mjs`; evidence
+in `~/workspace/audit/cert_a/ice_dragon/cycle2/` and `cycle3/`).
+Cycle 1 stands as the environment-blocked attempt documented above;
+cycles 2 and 3 are two consecutive, near-identical full cycles:
+
+- **Hunts 1–3 chunk: 15/15 checks, both cycles. Hunts 4–6 chunk:
+  16/16, both cycles.** Every hunt opens in play mode by real menu
+  click, is really played with robot-policy keyboard input (sim time
+  advances > 8 s with damage/roam evidence — kills recorded in hunts
+  2 and 4), pause card opens, exit returns to menu; zero page errors.
+  Per-hunt frames captured at 844×390 / 1024×768 / 1366×1024 +
+  portrait for every hunt.
+- **Per-hunt look verification (was غير مؤكد):** the frame-sampled
+  sameness check passes in both cycles — all 6 hunt looks differ,
+  min avg-colour distance 33.2 (cycle 2) / 32.4 (cycle 3) for the
+  closest pair (hunts 1↔2), far above the > 6 bar. Start frames for
+  hunts 2, 3, 5, 6 were also eyeballed: teal, green, lavender and
+  deep-navy worlds, all visibly distinct in play.
+- **Tail chunk: 12/13 checks, both cycles** — every behavioural item
+  verified: touch drag moves the hero; **hunt 1 won end-to-end in
+  the browser** (state=won, 2 stars, t=34 sim-s — reproduced
+  identically in both cycles); win stars inside the 1..3 collection
+  rule; **the `_won()` in-session unlock probe passes** (winning
+  hunt 3 unlocks hunt 4 in-session, hunt 4's button renders
+  unlocked, hunt 5 still locked); **the pre-fix save passes in the
+  real UI** (stars for hunts 4–6 kept after load; star-derived
+  unlock opens all hunts); **VoiceCoach audit passes on a really
+  played instance** (3 say() calls logged per cycle, 1–2 spoken,
+  the rest correctly held by the coach; global gap ≥ ~4 s and
+  per-event cooldown ≥ ~9 s respected; audio context `running`).
+- **The single ❌ in both cycles is the 4×-throttle frame-time gate**
+  (avg < 50 ms): measured avg 1,557 ms (cycle 2) / 1,567 ms
+  (cycle 3), p95 ~2,500/2,200 ms, on hunt 6. This is the SwiftShader
+  software-rendering floor of this VM — every game measured on it
+  lands at 415–1,973 ms on the same gate — so per the tomb_puzzle
+  precedent the measurement is published and the perf verdict rests
+  on scene weight: **hunt 6 = 186 draw calls / 12,914 triangles**
+  (reproduced exactly in both cycles). That is a light scene for any
+  real GPU; 186 calls is modestly over the 150-call ALIVE target and
+  is noted as free-development perf debt, not a blocker.
+
+**Harness calibration, disclosed:** two harness flaws were found and
+fixed during this pass — neither touched the game or weakened an
+assertion. (1) The playable check's drive window (14 s) could never
+advance the sim > 8 s on this VM: measured in-drive speed is
+~0.07× on hunt 1 (1.4 fps, probe_ice_drive.mjs) to ~0.13× on hunt 2,
+because the game clamps dt to 0.05 s/frame under SwiftShader. The
+window is now 150 wall-s; the assertion (sim advance > 8 s + damage
+or roam) is unchanged. (2) The VoiceCoach audit originally read the
+tap log of an instance that had never played (section F's reload
+wipes it) — its cycle-1 "events=0 / audio none" fails were that
+harness flaw; the audit now plays a real segment first (hunt entry
++ a brink finish using section E's own method) and audits that
+instance. Full write-up: PLAYABLE_ENV_DIAGNOSIS.md in the audit dir.
+
+**Final verdict: CERTIFIED** — two consecutive full cycles with
+every behavioural check green, the only exception being the
+environment-bound frame-time gate, handled by measurement +
+published scene weight as above. Suite re-verified 12/12 at this
+pass; no game code changed, so no count restart was needed. Still
+غير مؤكد: real device/WebView fps and feel, audio by ear, composed
+music + voice clips not heard by a human.
