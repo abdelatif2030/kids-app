@@ -11,6 +11,8 @@ const S = {
   oStock: ['حط السلال على الرف!', 'Stock the basket rack!'],
   oServe: ['قف عند الكاشير وخدّم الزباين!', 'Serve shoppers at the checkout!'],
   oCoins: ['لمّ العملات النجمة!', 'Collect the star coins!'],
+  oCrystal: ['لمّ بلّورات القمر اللامعة! 💎', 'Gather the shining moon crystals! 💎'],
+  crystal: ['لقيت بلّورة قمر! 💎', 'You found a moon crystal! 💎'],
   oBuild: ['ابني:', 'Build:'],
   full: ['إيدك مليانة!', 'Hands full!'],
   opened: ['اتفتح', 'New'],

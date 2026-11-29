@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { Store, AREAS, PADS, BOUNDS, normalizeSave, starsFor } from './sim.js';
 import {
-  mat, makeAstronaut, makeAlien, makeBasket, makeDispenser, makeRack, makeShelf, makeCheckout, makeRobot, loadRealRobot, makeCoin,
+  mat, makeAstronaut, makeAlien, makeBasket, makeDispenser, makeRack, makeShelf, makeCheckout, makeRobot, loadRealRobot, makeCoin, makeCrystal,
   makeShuttlePad, makeDeck, makeMoonDeck, makePlanet, makeEarth, makeStars, makeHazard,
 } from './models.js';
 import { Sound } from './audio.js';
@@ -213,6 +213,8 @@ class Game {
       if (!c.robot) { till = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 28), new THREE.MeshBasicMaterial({ color: 0x3ad8c8, transparent: true, opacity: 0.8 })); till.rotation.x = -Math.PI / 2; till.position.set(c.till.x, 0.03, c.till.z); s.add(till); }
       return { g, robot, coins, ring, till, c };
     });
+    // G1: a small pool of moon-crystal models (the sim keeps at most crystalMax alive at once)
+    const crystalModels = moon ? [0, 1, 2].map(() => { const m = makeCrystal(); m.visible = false; s.add(m); return m; }) : null;
     const shuttles = cfg.shuttles.map((sh) => { const m = makeShuttlePad(); m.position.set(sh.x, 0, sh.z); s.add(m); return { m, sh, land: 0 }; });
     const padModels = new Map();
     for (const p of cfg.pads) {
@@ -234,7 +236,7 @@ class Game {
       s.add(g);
       padModels.set(p.id, { g, prog, ring, f: -1 });
     }
-    return { group: s, sky, dispBaskets, rackModels, shelfModels, checkoutModels, shuttles, padModels, cfg };
+    return { group: s, sky, dispBaskets, rackModels, shelfModels, checkoutModels, shuttles, padModels, crystalModels, cfg };
   }
 
   _sparks(scene) {
@@ -517,6 +519,8 @@ class Game {
           break;
         }
         case 'collect': this.sound.play('coin', (this._run = (this._run ?? 0) + 1)); this._dirty = true; break;
+        case 'crystalSpawn': this._burst(e.x, 0.6, e.z, 8); break;
+        case 'crystal': this.sound.play('coin', 2); this.voice.say('trick'); this.toast(t('crystal'), 1.6); this._burst(e.x, 0.9, e.z, 16); this._dirty = true; break;
         case 'pay': this.sound.play('pay', e.paid / e.cost); this._dirty = true; break;
         case 'unlock': {
           const pad = PADS.find((p) => p.id === e.pad);
@@ -563,6 +567,17 @@ class Game {
     const p = st.p;
     w.dispBaskets.show(st.dispenser);
     w.dispBaskets.items.forEach((b, i) => { b.position.y = 0.15 + Math.floor(i / 2) * 0.32 + Math.sin(time * 3 + i) * 0.04; });
+    // G1 moon crystals: pooled models follow the sim's live crystals — spin, bob and pulse so they read as treasure
+    if (w.crystalModels) w.crystalModels.forEach((m, i) => {
+      const c = st.crystals[i];
+      m.visible = !!c;
+      if (c) {
+        m.position.set(c.x, Math.sin(time * 2 + c.id * 2.4) * 0.08, c.z);
+        m.rotation.y = time * 1.2 + c.id;
+        const s = 1 + Math.sin(time * 3 + c.id) * 0.07;
+        m.scale.setScalar(s);
+      }
+    });
     st.racks.forEach((r, k) => w.rackModels[k].pool.show(r.n));
     st.checkouts.forEach((c, k) => {
       const cm = w.checkoutModels[k];
@@ -658,7 +673,7 @@ class Game {
     const waiting = st._queue(main).some((s) => s.front) && !st.has(st.cfg.topPad);
     let target;
     let obj;
-    if (p.stack > 0) { target = { x: rack.x, z: rack.z + 0.9 }; obj = t('oStock'); } else if (pad) { target = pad; obj = `${t('oBuild')} ${name(pad)}`; } else if (waiting && rack.n > 1) { target = main.till; obj = t('oServe'); } else if (cash) { target = cash.coins; obj = t('oCoins'); } else if (rack.n < 6) { target = st.cfg.dispenser; obj = t('oGrab'); } else { target = main.till; obj = t('oServe'); }
+    if (p.stack > 0) { target = { x: rack.x, z: rack.z + 0.9 }; obj = t('oStock'); } else if (pad) { target = pad; obj = `${t('oBuild')} ${name(pad)}`; } else if (waiting && rack.n > 1) { target = main.till; obj = t('oServe'); } else if (cash) { target = cash.coins; obj = t('oCoins'); } else if (st.area === 'moon' && st.crystals.length) { target = st.crystals[0]; obj = t('oCrystal'); } else if (rack.n < 6) { target = st.cfg.dispenser; obj = t('oGrab'); } else { target = main.till; obj = t('oServe'); }
     const show = dist(target, p) > 1.1;
     this.arrow.visible = show;
     if (show) { this.arrow.position.set(target.x, 2.2 + Math.abs(Math.sin(time * 4)) * 0.5, target.z); this.arrow.rotation.y = time * 2; }

@@ -79,6 +79,9 @@ export const AREAS = {
   moon: {
     id: 'moon', start: { x: 4, z: 4 }, dispenser: MOON_DISPENSER, racks: MOON_RACKS, shelves: MOON_SHELVES, checkouts: MOON_CHECKOUTS, shuttles: MOON_SHUTTLES, pads: MOON_PADS,
     spawn: 2.6, spawnFast: 1.9, fastPad: 'moon_dome', maxBase: 7, maxFast: 3, maxTop: 2, topPad: 'moon_checkout', bonusPad: 'moon_dome', coinBonus: 2,
+    // G1: the Moon's own verb — shining crystals sprout on the regolith (see _crystals). The station has
+    // no crystal fields at all, which is exactly what keeps chapter 1 byte-identical.
+    crystalEvery: [18, 30], crystalMax: 3, crystalCoins: 6,
   },
 };
 
@@ -117,6 +120,11 @@ export class Store {
     this.shoppers = [];
     this.spawnT = 1;
     this.rocketT = 25; // the first Nile delivery rocket
+    // G1 moon crystals: their own RNG stream, so the shared stream's pinned shopper/rocket runs never shift
+    this.crystalRand = rng((seed ^ 0x9e3779b9) >>> 0);
+    this.crystals = [];
+    this.crystalT = 10; // the first crystal sprouts soon after arriving on the Moon
+    this.crystalSeq = 1;
     this.nextId = 1;
     this.events = [];
     this.time = 0;
@@ -138,6 +146,7 @@ export class Store {
     this._move(this.p, input, dt);
     this._dispense(dt);
     this._rocket(dt);
+    this._crystals(dt);
     this._player(dt);
     this._shoppers(dt);
     this._checkouts(dt);
@@ -240,6 +249,40 @@ export class Store {
           if (this.moonComplete && !this.save.moonComplete) { this.save.moonComplete = true; this.events.push({ type: 'moonComplete' }); }
         }
         return;
+      }
+    }
+  }
+
+  /** Moon crystals (Free-dev G1): the Moon chapter's own verb — chapter 2 used to be "the station's verbs
+   *  in a mirror". Shining crystal clusters sprout on the open regolith every so often; walking over one
+   *  gathers it for star coins. Kind rules hold: crystals never expire, never block, and ignoring them
+   *  costs nothing — they just wait, sparkling. Moon only (the station config has no crystal fields), and
+   *  the spawn stream is separate, so chapter 1's pinned runs are untouched. */
+  _crystals(dt) {
+    const every = this.cfg.crystalEvery;
+    if (!every) return;
+    this.crystalT -= dt;
+    if (this.crystalT <= 0) {
+      this.crystalT = every[0] + this.crystalRand() * (every[1] - every[0]);
+      if (this.crystals.length < this.cfg.crystalMax) {
+        const solids = this._solids();
+        for (let tries = 0; tries < 8; tries++) {
+          const x = -8 + this.crystalRand() * 16;
+          const z = -7.5 + this.crystalRand() * 15;
+          if (solids.some(([x0, z0, x1, z1]) => x > x0 - 0.9 && x < x1 + 0.9 && z > z0 - 0.9 && z < z1 + 0.9)) continue;
+          if (this.crystals.some((c) => Math.hypot(c.x - x, c.z - z) < 3)) continue;
+          if (Math.hypot(this.p.x - x, this.p.z - z) < 2) continue; // never sprout under the child's feet
+          this.crystals.push({ id: this.crystalSeq++, x, z });
+          this.events.push({ type: 'crystalSpawn', x, z });
+          break;
+        }
+      }
+    }
+    for (const c of [...this.crystals]) {
+      if (Math.hypot(this.p.x - c.x, this.p.z - c.z) < 1.15) {
+        this.crystals.splice(this.crystals.indexOf(c), 1);
+        this.save.coins += this.cfg.crystalCoins;
+        this.events.push({ type: 'crystal', x: c.x, z: c.z, n: this.cfg.crystalCoins });
       }
     }
   }

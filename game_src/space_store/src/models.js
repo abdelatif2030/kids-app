@@ -474,3 +474,26 @@ export function makeHazard(w, d) {
   m.rotation.x = -Math.PI / 2;
   return m;
 }
+
+/** A moon crystal cluster (Free-dev G1): three shiny cyan octahedra on a little grey rock. The Moon's
+ *  own treasure — it sprouts on the regolith and waits, sparkling, until the child walks over it. */
+export function makeCrystal() {
+  const g = new THREE.Group();
+  const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.42, 0), mat(0x9a93a8));
+  rock.scale.y = 0.55;
+  rock.position.y = 0.1;
+  g.add(rock);
+  const gem = mat(0x59e0e8, 0x1a7a80, 1); // Lambert + emissive glow: the fleet has no Phong helper here
+  const tall = new THREE.Mesh(new THREE.OctahedronGeometry(0.34, 0), gem);
+  tall.position.y = 0.62;
+  tall.scale.y = 1.7;
+  g.add(tall);
+  for (const s of [-1, 1]) {
+    const small = new THREE.Mesh(new THREE.OctahedronGeometry(0.2, 0), gem);
+    small.position.set(s * 0.3, 0.4, 0.12);
+    small.scale.y = 1.5;
+    small.rotation.z = s * 0.35;
+    g.add(small);
+  }
+  return g;
+}

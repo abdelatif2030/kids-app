@@ -178,3 +178,48 @@ audio scheduler's `setInterval`).
 clean with zero ❌, plus a clean final review.
 Weakest feel: chapter 2 is the station's verbs in a mirror — the Moon looks new, but the
 hands do exactly the same dance; the melon dome is the only genuinely new flavour.
+
+---
+
+## Free-Development G1 — Moon crystals: chapter 2 gets its own verb (2026-11-29)
+
+The certification verdict named this game's weakest feel honestly: «chapter 2 is the station's verbs in a
+mirror — the Moon looks new, but the hands do exactly the same dance.» G1 gives the Moon a verb the
+station does not have at all:
+
+- **Moon crystals.** Shining crystal clusters (three cyan octahedra on a regolith rock) sprout on the
+  Moon's open ground every 18–30 s, at most 3 alive, and **never expire** — they wait, spinning, bobbing
+  and pulsing, until the child walks over one and gathers it for **+6 star coins**. No timer, no fail, no
+  penalty for ignoring them: a crystal is a small expedition with a guaranteed happy ending, and the
+  guide arrow points to the nearest one whenever the child's hands are free (after the till/pad duties,
+  before the grab-baskets fallback). Collecting fires the coin chime + VoiceCoach `trick` + a burst + a
+  toast («لقيت بلّورة قمر! 💎»).
+- **Sim hygiene.** Crystals are config-gated (`crystalEvery` exists only in the Moon's AREAS entry) and
+  draw from their **own RNG stream** (`seed ^ 0x9e3779b9`), never the shared one — so chapter 1 is
+  provably untouched: the pinned robot run still finishes the station at **exactly 393 s / 109 served**,
+  and the Moon robot still completes (moon_checkout 365 s). Spawns avoid solids (0.9 margin), other
+  crystals (3 units) and the child's own feet (2 units). Crystals are session state, like shoppers —
+  nothing new is written to the save.
+- **Voice:** no new recorded lines — the collect rides the existing `trick` clip, like mars_farm's petting
+  rides its own. (The still-unrecorded `moon_hi`/`moon_done` lines remain Instinct's, as before.)
+
+### Tests / build / verify
+- `npm test`: **12/12 pass** (10 pre-G1 + 2 new: crystals sprout on the Moon only, wait forever, and pay
+  out on walk-over; the station grows none in two simulated hours).
+- `npm run build`: game.js 154.3 KB.
+- Browser (own harness `~/tools/recorder/g1_space_store.mjs`, frames in
+  `~/workspace/projects/g1_work/frames/space_store/`): fresh station boots and plays; a finished-station
+  save travels to the Moon; a crystal sprouts in the live game (frame eyeballed), and walking the hero
+  onto it pays **40 → 46 coins** with the crystal consumed. Frames at 844×390 / 1024×768 / 1366×1024 +
+  portrait 390×844, **0 page errors** in every session.
+- Draw calls (GL counter wrapped around the live game, this host): **station ≈166/frame** in active play
+  (certification's fresh-station figure was 175), **Moon ≈213/frame** with crystals alive (certification's
+  full-Moon figure was 273) — inside the envelope certification already accepted for this game. The three
+  crystal models add at most 12 draws when all are alive. No structural merge was attempted here: unlike
+  deep_sea's dressing, this world's models are pooled and grow-in animated, so baking them would break
+  the unlock animations; that trade is stated, not hidden.
+
+### غير مؤكد (unconfirmed)
+- Sound/voice by ear (the collect rides existing clips; not listened to by a person).
+- Real-device play and real-device fps (this host's SwiftShader fps is not evidence either way).
+- A child discovering crystals unaided (the guide arrow + objective line are the discovery path).

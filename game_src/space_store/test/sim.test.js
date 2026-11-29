@@ -259,3 +259,34 @@ test('chapter 2: a robot manager builds the whole Moon base and the game reads f
   assert.equal(back.moonComplete, true);
   assert.equal(new Store(back, 7, 'moon').allComplete, true);
 });
+
+test('G1 moon crystals: sprout on the Moon only, wait forever, and gather for coins', () => {
+  const fin = normalizeSave({ unlocked: [...STATION_IDS], complete: true, served: 95, coins: 0 });
+  const st = new Store(fin, 7, 'moon');
+  assert.equal(st.area, 'moon');
+  st.rocketT = 9999; st.spawnT = 9999; // quiet sky and doors: crystals only
+  let spawned = null;
+  for (let i = 0; i < 60 * 20 && !spawned; i++) {
+    for (const e of st.step(1 / 60, { x: 0, z: 0 })) if (e.type === 'crystalSpawn') spawned = e;
+  }
+  assert.ok(spawned, 'a crystal sprouted on the Moon');
+  const c = st.crystals[0];
+  assert.ok(Math.abs(c.x) <= 9 && Math.abs(c.z) <= 8.5, 'inside the moon bounds');
+  const before = st.save.coins;
+  for (let i = 0; i < 60 * 30; i++) st.step(1 / 60, { x: 0, z: 0 });
+  assert.ok(st.crystals.some((x) => x.id === c.id), 'the crystal never expired while the child idled');
+  let got = null;
+  for (let i = 0; i < 60 * 25 && !got; i++) {
+    const dx = c.x - st.p.x, dz = c.z - st.p.z;
+    const m = Math.hypot(dx, dz) || 1;
+    for (const e of st.step(1 / 60, { x: dx / m, z: dz / m })) if (e.type === 'crystal') got = e;
+  }
+  assert.ok(got, 'walking over the crystal gathered it');
+  assert.equal(st.save.coins, before + 6, 'a crystal pays six star coins');
+});
+
+test('G1 moon crystals: the station never grows any (chapter 1 untouched)', () => {
+  const st = new Store(normalizeSave({}), 3, 'station');
+  for (let i = 0; i < 60 * 120; i++) st.step(1 / 60, { x: 0, z: 0 });
+  assert.equal(st.crystals.length, 0);
+});
