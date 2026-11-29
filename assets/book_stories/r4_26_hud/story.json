@@ -190,6 +190,12 @@
      "start": 18388,
      "end": 18983
     }
+   ],
+   "beats": [
+    {
+     "at": 0,
+     "art": "hijr_houses"
+    }
    ]
   },
   {
@@ -336,6 +342,12 @@
      "start": 16514,
      "end": 17475
     }
+   ],
+   "beats": [
+    {
+     "at": 0,
+     "art": "prophet_back_valley"
+    }
    ]
   },
   {
@@ -426,6 +438,12 @@
      "w": "الْكَثِيرَةِ.",
      "start": 9227,
      "end": 10048
+    }
+   ],
+   "beats": [
+    {
+     "at": 0,
+     "art": "hijr_houses"
     }
    ]
   },
@@ -532,6 +550,12 @@
      "w": "مُعَانِدِينَ.",
      "start": 14280,
      "end": 15339
+    }
+   ],
+   "beats": [
+    {
+     "at": 0,
+     "art": "prophet_back_valley"
     }
    ]
   },
@@ -653,6 +677,12 @@
      "w": "مُّمْطِرُنَا».",
      "start": 15179,
      "end": 16175
+    }
+   ],
+   "beats": [
+    {
+     "at": 0,
+     "art": "wind_cloud"
     }
    ]
   },
@@ -795,6 +825,16 @@
      "start": 20762,
      "end": 21363
     }
+   ],
+   "beats": [
+    {
+     "at": 0,
+     "art": "wind_cloud"
+    },
+    {
+     "at": 19,
+     "art": "prophet_back_valley"
+    }
    ]
   },
   {
@@ -916,6 +956,12 @@
      "start": 16993,
      "end": 17788
     }
+   ],
+   "beats": [
+    {
+     "at": 0,
+     "art": "distant_dust"
+    }
    ]
   },
   {
@@ -1011,6 +1057,12 @@
      "w": "أَبَدًا.",
      "start": 12825,
      "end": 13419
+    }
+   ],
+   "beats": [
+    {
+     "at": 0,
+     "art": "heaven_light"
     }
    ]
   }
