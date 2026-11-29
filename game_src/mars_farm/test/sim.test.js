@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  Colony, normalizeSave, isSave, LEVELS, REGIONS, CROPS, GOODS, ARRIVAL_TIME, BUILD, GRID, HQ, MAX_LEVEL, CAP, levelBonus, regionOf, RESEARCH, researchDef, LEVEL_THEMES, themeForLevel,
+  Colony, normalizeSave, isSave, LEVELS, REGIONS, CROPS, GOODS, ARRIVAL_TIME, BUILD, GRID, HQ, MAX_LEVEL, CAP, levelBonus, regionOf, RESEARCH, researchDef, LEVEL_THEMES, themeForLevel, PET_AFTER,
 } from '../src/sim.js';
 
 /** A robot colonist: plays only through the public API, level after level, until the shuttle lands. */
@@ -565,4 +565,54 @@ test('Cert Sweep A: every level has a DISTINCT background theme (no two levels s
     assert.equal(t.sky.length, 4);
     assert.ok(t.name && t.planet && t.moon && t.pebble, 'theme is complete');
   }
+});
+
+test('G1 petting: a waiting goat asks for a pat, a petted goat gives happy milk', () => {
+  const c = new Colony();
+  const pen = c.blds.find((b) => b.k === 'pen');
+  assert.equal(c.petPen(pen), 0, 'nobody wants a pat yet');
+  c.step(PET_AFTER + 30); // the starter goat stays hungry (not eating), so its hope timer runs out
+  assert.equal(pen.goats[0].want, true);
+  assert.equal(c.penWantsPet(pen), true);
+  assert.equal(c.petPen(pen), 1);
+  assert.equal(pen.goats[0].happy, true);
+  assert.equal(pen.goats[0].want, false);
+  c.inv.wheat = 2;
+  let r = c.tapPen(pen);
+  assert.equal(r.fed, 1);
+  c.step(20);
+  assert.equal(pen.goats[0].s, 'milk');
+  r = c.tapPen(pen);
+  assert.equal(r.milk, 2, 'happy milk is two jugs');
+  assert.equal(c.inv.milk, 2);
+  assert.equal(pen.goats[0].happy, false, 'the happiness is spent by the milking');
+});
+
+test('G1 petting is optional: an ignored heart changes nothing at all', () => {
+  const c = new Colony();
+  const pen = c.blds.find((b) => b.k === 'pen');
+  c.step(PET_AFTER + 30);
+  assert.equal(pen.goats[0].want, true);
+  c.inv.wheat = 1;
+  const r = c.tapPen(pen);
+  assert.equal(r.fed, 1);
+  c.step(20);
+  const r2 = c.tapPen(pen);
+  assert.equal(r2.milk, 1, 'no pat, normal milk — no penalty for ignoring the heart');
+});
+
+test('G1 petting survives a save round trip (old saves without the flags load clean)', () => {
+  const c = new Colony({ seed: 9 });
+  const pen = c.blds.find((b) => b.k === 'pen');
+  c.step(PET_AFTER + 30);
+  c.petPen(pen);
+  const s = JSON.parse(JSON.stringify(c.toSave()));
+  const d = Colony.fromSave(s);
+  const dp = d.blds.find((b) => b.k === 'pen');
+  assert.equal(dp.goats[0].happy, true);
+  assert.deepEqual(d.toSave(), c.toSave());
+  const old = JSON.parse(JSON.stringify(c.toSave()));
+  delete old.blds.find((b) => b.k === 'pen').goats[0].h; // a pre-G1 save has no pet flags
+  const d2 = Colony.fromSave(old);
+  assert.equal(d2.blds.find((b) => b.k === 'pen').goats[0].happy, false);
 });

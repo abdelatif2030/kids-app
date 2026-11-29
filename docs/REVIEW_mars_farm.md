@@ -144,3 +144,43 @@ fail-time input anywhere (the only hits are comments); the suite idles a ready c
 **Verdict: PASS** — 5 cycles run, cycles 4 and 5 consecutive clean with zero ❌.
 Weakest feel: the colony's look changes per level, but the *play* rhythm (plant→wait→harvest→
 deliver) is the same verb loop for all 16 levels — distinct seasons, one heartbeat.
+
+---
+
+## Free-Development G1 — goat petting: a second heartbeat (2026-11-29)
+
+The certification verdict named this game's weakest feel: one verb loop (plant→wait→harvest→deliver)
+for all 16 levels. G1 adds a **second, different rhythm inside the pens — caring for the goats**:
+
+- **The hope timer.** A goat that is not eating quietly starts hoping for a pat (`PET_AFTER` = 40 s of
+  non-eating time + a per-goat offset, so goats do not all ask at once). When the hope runs out, the goat
+  shows a **❤️ bubble** over its pen (draw.js: the bubble takes priority over the milk/wheat bubbles).
+  No sound nags, nothing is ever lost: ignoring the heart changes *nothing* (pinned by a test).
+- **Petting.** Tapping the pen pets every waiting goat first (the same tap then milks/feeds exactly as
+  before, so no existing gesture changed). A petted goat is **happy**: it hops in the pen (draw.js bob)
+  and its next milking gives **two jugs of milk instead of one** («happy milk»). The tap fires a `pet`
+  event → goat sound + VoiceCoach `trick` + a ❤️ float and a pink burst in main.js.
+- **Sim shape.** Goats gain `want` / `happy` / `petT` fields (defaults keep every pre-G1 save valid;
+  `want`/`happy` persist as compact `w`/`h` flags, omitted when false, so `toSave()` round-trips are
+  byte-stable — pinned by tests). `Colony.petPen(b)` / `penWantsPet(b)` are the public API; the robot
+  never pets, so the scripted 1→16 campaign is untouched. A gentle tutorial hint (`tutPet`, ar/en) points
+  at the heart when the child idles.
+- **Voice:** no new recorded lines — the pet event rides the existing `trick` clip set, like `made` does.
+
+### Tests / build / verify
+- `npm test`: **34/34 pass** (31 pre-G1 + 3 new: the full want→pet→happy→double-milk flow; ignoring the
+  heart is penalty-free; pet flags survive a save round trip and a flag-less pre-G1 save loads clean).
+- `npm run build`: game.js rebuilt (bundle grew only by the new logic; still ≤200 KB budget class).
+- Browser (own harness `~/tools/recorder/g1_mars_farm.mjs`, frames in `~/workspace/projects/g1_work/frames/mars_farm/`):
+  fresh menu → Play; the starter goat's ❤️ appears after its hope timer (frame eyeballed — bubble clearly
+  over the pen); a **real canvas tap on the pen** pets it (happy=true, heart cleared); the live colony then
+  pays out **2 milk** for the happy goat; frames at 844×390 / 1024×768 / 1366×1024 + portrait 390×844 all
+  clean; a hand-built pre-G1 save (goat mid-eat, no pet flags) loads at level 3 and plays. **0 page errors
+  in every session.**
+- Gameplay video + playable zip delivered to the bridge (see the G1 batch report).
+
+### غير مؤكد (unconfirmed)
+- Sound/voice by ear (pet event rides existing clips; not listened to by a person).
+- Real-device play; the ❤️ bubble size on a small phone is code-reviewed + portrait-frame checked only.
+- A human child discovering the heart unaided (the idle hint + bubble are the discovery path; untested
+  with children, as everywhere in this fleet).

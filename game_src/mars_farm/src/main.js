@@ -279,8 +279,9 @@ class Game {
         else { this.sound.play('tap'); this._say(I.t('growing'), 1200); }
         break;
       case 'pen': {
+        const petted = c.petPen(b); // a waiting ❤️ is petted first — the same tap still milks/feeds as before
         const r = c.tapPen(b);
-        if (!r.milk && !r.fed) { this.sound.play('err'); this._say(r.hungryNoFood ? I.t('noFood') : I.t('goatsBusy')); } else if (r.hungryNoFood) this._say(I.t('noFood'));
+        if (!petted && !r.milk && !r.fed) { this.sound.play('err'); this._say(r.hungryNoFood ? I.t('noFood') : I.t('goatsBusy')); } else if (r.hungryNoFood) this._say(I.t('noFood'));
         break;
       }
       case 'bakery': case 'dairy': case 'juicer': {
@@ -453,6 +454,7 @@ class Game {
       if (ripe) this._say(I.t('tutRipe'), 3500);
       else if (c.orders.some((o) => c.canSend(o))) this._say(I.t('tutOrder'), 3500);
       else if (c.blds.some((b) => b.k === 'field' && !b.crop) && c.level < 3) this._say(I.t('tutPlant'), 3500);
+      else if (c.blds.some((b) => b.k === 'pen' && c.penWantsPet(b))) this._say(I.t('tutPet'), 3500);
       else if (c.blds.some((b) => b.k === 'pen' && b.goats.some((x) => x.s === 'hungry')) && c.inv.wheat > 0 && c.level < 4) this._say(I.t('tutGoat'), 3500);
     }
   }
@@ -464,6 +466,7 @@ class Game {
       case 'harvest': s.play('harvest'); this.voice.say('pickup'); this._fxAt(e.x, e.y, `+${I.num(e.n)} ${EMOJI[e.crop]}`); break;
       case 'ripe': if (this.clock - this.ripeT > 0.7) { this.ripeT = this.clock; s.play('ripe'); } break;
       case 'milk': s.play('milk'); this.voice.say('pickup'); this._fxAt(e.x, e.y, `+${I.num(e.n)} 🥛`); break;
+      case 'pet': s.play('goat'); this.voice.say('trick'); this._fxAt(e.x, e.y, '❤️'); this._burst(...sp(this, e.x + 0.5, e.y + 0.5, 14), 8, ['#ff8aa8', '#ffd0e0', '#fff']); break;
       case 'feed': s.play('feed'); break;
       case 'milkready': s.play('goat'); break;
       case 'load': s.play('load'); break;

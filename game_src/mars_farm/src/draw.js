@@ -171,11 +171,11 @@ function drawPen(G, b) {
     const ang = G.clock * 0.6 + i * 2.1;
     const gx = b.x + 0.55 + Math.cos(ang) * 0.18 + (i - 1) * 0.12; const gy = b.y + 0.62 + Math.sin(ang * 1.3) * 0.14;
     const [px, py] = sp(G, gx, gy, 0);
-    goat(G, px, py, Math.cos(ang) > 0 ? 1 : -1, gt.s, gt.s === 'eat' ? Math.abs(Math.sin(G.clock * 8)) * 1.2 * s : 0);
+    goat(G, px, py, Math.cos(ang) > 0 ? 1 : -1, gt.s, gt.s === 'eat' ? Math.abs(Math.sin(G.clock * 8)) * 1.2 * s : gt.happy ? Math.abs(Math.sin(G.clock * 7 + i * 1.7)) * 1.5 * s : 0);
   });
   post(x0, y1); post(x1, y1); rail(x0, y1, x1, y1); rail(x1, y0, x1, y1);
-  const milk = b.goats.some((x) => x.s === 'milk'); const hungry = b.goats.some((x) => x.s === 'hungry');
-  if (milk) bubble(G, b.x + 0.5, b.y + 0.5, 30, '🥛'); else if (hungry && G.c.inv.wheat + G.c.inv.corn > 0) bubble(G, b.x + 0.5, b.y + 0.5, 30, EMOJI.wheat);
+  const milk = b.goats.some((x) => x.s === 'milk'); const hungry = b.goats.some((x) => x.s === 'hungry'); const want = b.goats.some((x) => x.want);
+  if (want) bubble(G, b.x + 0.5, b.y + 0.5, 30, '❤️'); else if (milk) bubble(G, b.x + 0.5, b.y + 0.5, 30, '🥛'); else if (hungry && G.c.inv.wheat + G.c.inv.corn > 0) bubble(G, b.x + 0.5, b.y + 0.5, 30, EMOJI.wheat);
 }
 
 // ---------- factories, homes, HQ, spaceport ----------

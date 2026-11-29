@@ -30,6 +30,7 @@ const S = {
   keep: ['كمّل العب', 'Keep playing'], hqTip: ['اضغط على المركز عشان تبعت الطلبات', 'Tap the HQ to send orders'],
   tutPlant: ['اضغط على حقل فاضي عشان تزرع قمح 🌾', 'Tap an empty field to plant wheat 🌾'], tutRipe: ['المحصول جاهز! اضغط عليه عشان تحصده', 'The crop is ripe! Tap it to harvest'],
   tutOrder: ['عندك طلب جاهز! اضغط على المركز 📦', 'An order is ready! Tap the HQ 📦'], tutGoat: ['اضغط على الحظيرة عشان تأكل الماعز', 'Tap the pen to feed the goats'],
+  tutPet: ['الماعز عايزة حضن! اضغط على الحظيرة ❤️', 'A goat wants a cuddle! Tap the pen ❤️'],
   full: ['كامل', 'Full'], free: ['ببلاش', 'Free'], homeInfo: ['مستعمرين', 'colonists'],
   research: ['أبحاث', 'Research'], researchTitle: ['أبحاث المستعمرة 🔬', 'Colony research 🔬'],
   researchHint: ['اشتري تحسينات لطيفة بفلوس المستعمرة — بتفضل معاك على طول!', 'Buy gentle upgrades with colony coins — they stay with you forever!'],

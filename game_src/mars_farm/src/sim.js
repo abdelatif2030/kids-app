@@ -11,6 +11,7 @@ export const MAX_LEVEL = 16;
 export const CAP = 99;
 export const CROP_YIELD = 2;
 export const GOAT_TIME = 14;
+export const PET_AFTER = 40; // seconds of not-eating after which a goat quietly hopes for a pat (a heart bubble)
 export const GOATS_PER_PEN = 3;
 export const HOME_CAPACITY = 2;
 export const ARRIVAL_TIME = 10;
@@ -212,7 +213,7 @@ export class Colony {
         b.goats = [];
         for (const g of (Array.isArray(raw.goats) ? raw.goats : []).slice(0, GOATS_PER_PEN)) {
           const st = g && ['hungry', 'eat', 'milk'].includes(g.s) ? g.s : 'hungry';
-          b.goats.push({ s: st, t: st === 'eat' ? num(g.t, 0, GOAT_TIME, 0) : 0 });
+          b.goats.push({ s: st, t: st === 'eat' ? num(g.t, 0, GOAT_TIME, 0) : 0, want: !!(g && g.w), happy: !!(g && g.h), petT: 0 });
         }
         if (!b.goats.length) b.goats.push({ s: 'hungry', t: 0 });
       } else if (b.k === 'bakery' || b.k === 'dairy' || b.k === 'juicer') {
@@ -252,7 +253,7 @@ export class Colony {
       blds: this.blds.filter((b) => b.k !== 'hq').map((b) => {
         const o = { k: b.k, x: b.x, y: b.y };
         if (b.k === 'field') { o.crop = b.crop; o.t = Math.round(b.t * 10) / 10; }
-        if (b.k === 'pen') o.goats = b.goats.map((g) => ({ s: g.s, t: Math.round(g.t * 10) / 10 }));
+        if (b.k === 'pen') o.goats = b.goats.map((g) => ({ s: g.s, t: Math.round(g.t * 10) / 10, ...(g.want ? { w: 1 } : {}), ...(g.happy ? { h: 1 } : {}) }));
         if (b.q !== undefined) { o.q = b.q; o.t = Math.round(b.t * 10) / 10; o.out = b.out; }
         return o;
       }),
@@ -384,7 +385,7 @@ export class Colony {
 
   tapPen(b) {
     const r = { milk: 0, fed: 0, hungryNoFood: false, busy: false };
-    for (const g of b.goats) if (g.s === 'milk') { g.s = 'hungry'; g.t = 0; r.milk++; }
+    for (const g of b.goats) if (g.s === 'milk') { g.s = 'hungry'; g.t = 0; r.milk += g.happy ? 2 : 1; g.happy = false; } // a petted goat gives happy milk: two jugs!
     if (r.milk) {
       this.inv.milk = Math.min(CAP, this.inv.milk + r.milk);
       this.lv.milk += r.milk;
@@ -401,6 +402,18 @@ export class Colony {
     this._check();
     return r;
   }
+
+  /** Petting — the colony's second heartbeat (Free-dev G1). A goat that has waited with a ❤️ is petted by
+   *  tapping its pen: it becomes happy, and a happy goat gives TWO milks at the next milking instead of one.
+   *  Ignoring the heart costs nothing — no goat ever sulks, slows down or loses anything. */
+  petPen(b) {
+    if (!b || b.k !== 'pen') return 0;
+    let n = 0;
+    for (const g of b.goats) if (g.want) { g.want = false; g.happy = true; g.petT = 0; n++; }
+    if (n) this.events.push({ type: 'pet', x: b.x, y: b.y, n });
+    return n;
+  }
+  penWantsPet(b) { return !!b && b.k === 'pen' && b.goats.some((g) => g.want); }
 
   goodOf(b) { return b.k === 'bakery' ? 'bread' : b.k === 'dairy' ? 'cheese' : b.k === 'juicer' ? 'juice' : null; }
   tapFactory(b) {
@@ -532,7 +545,13 @@ export class Colony {
           if (b.t >= CROPS[b.crop].time) { b.t = CROPS[b.crop].time; this.events.push({ type: 'ripe', x: b.x, y: b.y, crop: b.crop }); }
         }
       } else if (b.k === 'pen') {
-        for (const g of b.goats) if (g.s === 'eat') { g.t += dt; if (g.t >= GOAT_TIME) { g.s = 'milk'; g.t = 0; this.events.push({ type: 'milkready', x: b.x, y: b.y }); } }
+        b.goats.forEach((g, gi) => {
+          if (g.s === 'eat') { g.t += dt; if (g.t >= GOAT_TIME) { g.s = 'milk'; g.t = 0; this.events.push({ type: 'milkready', x: b.x, y: b.y }); } }
+          else if (!g.want) { // a goat that is not eating quietly hopes for a pat; the hope never blocks or punishes anything
+            g.petT = (g.petT || 0) + dt;
+            if (g.petT >= PET_AFTER + ((b.id * 7 + gi * 13) % 25)) { g.want = true; this.events.push({ type: 'wantpet', x: b.x, y: b.y }); }
+          }
+        });
       } else if (b.q !== undefined && b.q > 0) {
         const good = this.goodOf(b);
         b.t += dt * (this.hasResearch('ovens') ? 1.3 : 1);
