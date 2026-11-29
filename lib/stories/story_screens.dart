@@ -18,7 +18,7 @@ import 'story_filter.dart';
 import 'story_models.dart';
 import 'story_player.dart';
 import 'story_store.dart';
-import 'book_library.dart';
+import 'book_new_library.dart';
 import '../l10n/strings.dart';
 
 String _mmss(int s) =>
@@ -85,7 +85,7 @@ class _StoriesHomeScreenState extends State<StoriesHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kStoriesLibraryVisible) return BookHubScreen(child: widget.child);
+    if (!kStoriesLibraryVisible) return BookEntry(child: widget.child);
     final stories = filterStories(
       publishedStories(),
       age: widget.child.age,

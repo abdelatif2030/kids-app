@@ -1,0 +1,114 @@
+[
+ {
+  "page": "title",
+  "audio": "a4_song_letters_title.mp3",
+  "duration_s": 2.72,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.787,
+  "first_word_ms": 295,
+  "last_word_end_ms": 2434,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a4_song_letters_p01.mp3",
+  "duration_s": 12.12,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.74,
+  "first_word_ms": 424,
+  "last_word_end_ms": 11863,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a4_song_letters_p02.mp3",
+  "duration_s": 9.28,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.778,
+  "first_word_ms": 241,
+  "last_word_end_ms": 9036,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a4_song_letters_p03.mp3",
+  "duration_s": 8.96,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.736,
+  "first_word_ms": 272,
+  "last_word_end_ms": 8632,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a4_song_letters_p04.mp3",
+  "duration_s": 10.12,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.686,
+  "first_word_ms": 308,
+  "last_word_end_ms": 9798,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a4_song_letters_p05.mp3",
+  "duration_s": 9.92,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.746,
+  "first_word_ms": 313,
+  "last_word_end_ms": 9531,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a4_song_letters_p06.mp3",
+  "duration_s": 11.4,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.684,
+  "first_word_ms": 264,
+  "last_word_end_ms": 11122,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a4_song_letters_p07.mp3",
+  "duration_s": 10.92,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.648,
+  "first_word_ms": 271,
+  "last_word_end_ms": 10620,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

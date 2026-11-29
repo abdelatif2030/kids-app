@@ -1,0 +1,113 @@
+[
+ {
+  "page": "title",
+  "audio": "a1_goldilocks_title.mp3",
+  "duration_s": 4.32,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.705,
+  "first_word_ms": 320,
+  "last_word_end_ms": 4042,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a1_goldilocks_p01.mp3",
+  "duration_s": 12.8,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.609,
+  "first_word_ms": 281,
+  "last_word_end_ms": 12453,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a1_goldilocks_p02.mp3",
+  "duration_s": 11.72,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.54,
+  "first_word_ms": 214,
+  "last_word_end_ms": 11243,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a1_goldilocks_p03.mp3",
+  "duration_s": 19.28,
+  "sentences": 6,
+  "pauses_detected": 7,
+  "boundaries_anchored": "5/8",
+  "speech_coverage": 0.631,
+  "first_word_ms": 225,
+  "last_word_end_ms": 18930,
+  "flags": [
+   "only 5/8 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'كبيرة،' too long: 3017ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a1_goldilocks_p04.mp3",
+  "duration_s": 16.8,
+  "sentences": 5,
+  "pauses_detected": 7,
+  "boundaries_anchored": "7/8",
+  "speech_coverage": 0.581,
+  "first_word_ms": 261,
+  "last_word_end_ms": 16345,
+  "flags": [
+   "only 7/8 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a1_goldilocks_p05.mp3",
+  "duration_s": 20.92,
+  "sentences": 4,
+  "pauses_detected": 8,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.607,
+  "first_word_ms": 214,
+  "last_word_end_ms": 20612,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a1_goldilocks_p06.mp3",
+  "duration_s": 17.2,
+  "sentences": 4,
+  "pauses_detected": 8,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.621,
+  "first_word_ms": 214,
+  "last_word_end_ms": 16679,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a1_goldilocks_p07.mp3",
+  "duration_s": 21.68,
+  "sentences": 5,
+  "pauses_detected": 9,
+  "boundaries_anchored": "7/7",
+  "speech_coverage": 0.643,
+  "first_word_ms": 258,
+  "last_word_end_ms": 21228,
+  "flags": [],
+  "status": "OK"
+ }
+]

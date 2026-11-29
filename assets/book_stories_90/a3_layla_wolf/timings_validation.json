@@ -1,0 +1,129 @@
+[
+ {
+  "page": "title",
+  "audio": "a3_layla_wolf_title.mp3",
+  "duration_s": 2.4,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.496,
+  "first_word_ms": 284,
+  "last_word_end_ms": 1997,
+  "flags": [
+   "unusual speech coverage: 50% of the clip"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p01",
+  "audio": "a3_layla_wolf_p01.mp3",
+  "duration_s": 17.4,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.729,
+  "first_word_ms": 293,
+  "last_word_end_ms": 17092,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a3_layla_wolf_p02.mp3",
+  "duration_s": 17.04,
+  "sentences": 3,
+  "pauses_detected": 7,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.66,
+  "first_word_ms": 308,
+  "last_word_end_ms": 16793,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a3_layla_wolf_p03.mp3",
+  "duration_s": 11.68,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.723,
+  "first_word_ms": 176,
+  "last_word_end_ms": 11385,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a3_layla_wolf_p04.mp3",
+  "duration_s": 12.88,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.655,
+  "first_word_ms": 257,
+  "last_word_end_ms": 12574,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a3_layla_wolf_p05.mp3",
+  "duration_s": 13.32,
+  "sentences": 5,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.583,
+  "first_word_ms": 259,
+  "last_word_end_ms": 12925,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a3_layla_wolf_p06.mp3",
+  "duration_s": 10.72,
+  "sentences": 4,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/5",
+  "speech_coverage": 0.861,
+  "first_word_ms": 208,
+  "last_word_end_ms": 10466,
+  "flags": [
+   "only 2/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a3_layla_wolf_p07.mp3",
+  "duration_s": 12.32,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/3",
+  "speech_coverage": 0.809,
+  "first_word_ms": 265,
+  "last_word_end_ms": 12134,
+  "flags": [
+   "only 1/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a3_layla_wolf_p08.mp3",
+  "duration_s": 10.8,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.646,
+  "first_word_ms": 255,
+  "last_word_end_ms": 10513,
+  "flags": [
+   "word 'وصيتك».' overlaps a 0.49s silence by 0.49s"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

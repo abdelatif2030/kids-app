@@ -1,0 +1,149 @@
+[
+ {
+  "page": "title",
+  "audio": "a9_dinosaurs_title.mp3",
+  "duration_s": 2.52,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.73,
+  "first_word_ms": 212,
+  "last_word_end_ms": 2249,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a9_dinosaurs_p01.mp3",
+  "duration_s": 13.52,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.735,
+  "first_word_ms": 284,
+  "last_word_end_ms": 13254,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a9_dinosaurs_p02.mp3",
+  "duration_s": 10.24,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.685,
+  "first_word_ms": 206,
+  "last_word_end_ms": 9882,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a9_dinosaurs_p03.mp3",
+  "duration_s": 9.96,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.615,
+  "first_word_ms": 214,
+  "last_word_end_ms": 9695,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a9_dinosaurs_p04.mp3",
+  "duration_s": 9.84,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.602,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9518,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a9_dinosaurs_p05.mp3",
+  "duration_s": 12.88,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.752,
+  "first_word_ms": 284,
+  "last_word_end_ms": 12611,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a9_dinosaurs_p06.mp3",
+  "duration_s": 10.84,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.643,
+  "first_word_ms": 304,
+  "last_word_end_ms": 10502,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a9_dinosaurs_p07.mp3",
+  "duration_s": 10.0,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.699,
+  "first_word_ms": 295,
+  "last_word_end_ms": 9706,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a9_dinosaurs_p08.mp3",
+  "duration_s": 12.12,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.661,
+  "first_word_ms": 262,
+  "last_word_end_ms": 11832,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p09",
+  "audio": "a9_dinosaurs_p09.mp3",
+  "duration_s": 11.72,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.849,
+  "first_word_ms": 0,
+  "last_word_end_ms": 11547,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p10",
+  "audio": "a9_dinosaurs_p10.mp3",
+  "duration_s": 8.72,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.683,
+  "first_word_ms": 0,
+  "last_word_end_ms": 8458,
+  "flags": [],
+  "status": "OK"
+ }
+]

@@ -1,13 +1,22 @@
-# Makes Muse's story-book player (assets/book_stories/index.html, one file with 4 inline scripts) safe for the app's page rules:
-#  1. the site's Content-Security-Policy allows scripts only from its own origin, so the 4 inline scripts are moved, in order, into book.js;
+# Makes Muse's story-book players (one file with inline scripts) safe for the app's page rules:
+#  1. the site's Content-Security-Policy allows scripts only from its own origin, so the inline scripts are moved, in order, into book.js;
 #  2. the «library» buttons no longer open Muse's own shelf: inside the app they tell the app to close the book
-#     (iframe on the web: postMessage; phone/tablet browser view: the RehlatyRace channel) and the app shows its picture library.
-# Input: game_src/book_stories_player/index.original.html (Muse's file, untouched). Output: assets/book_stories/index.html + book.js.
-# Run again whenever Muse ships a new player.  python -X utf8 tools/book_integrate.py
+#     (iframe on the web: postMessage; phone/tablet browser view: the RehlatyRace channel) and the app shows its own library.
+# Two players: the 62 religious stories (4 scripts) and the 90 new stories (6 scripts).
+#   python -X utf8 tools/book_integrate.py            -> the 62:  game_src/book_stories_player/index.original.html -> assets/book_stories/
+#   python -X utf8 tools/book_integrate.py 90         -> the 90:  game_src/book_stories_90_player/index.original.html -> assets/book_stories_90/
+# Run again whenever Muse ships a new player (put her untouched file at the input path first).
 import re, sys
-src = open('game_src/book_stories_player/index.original.html', encoding='utf-8').read()
+
+PLAYERS = {
+    '62': ('game_src/book_stories_player/index.original.html', 'assets/book_stories', 4),
+    '90': ('game_src/book_stories_90_player/index.original.html', 'assets/book_stories_90', 6),
+}
+which = sys.argv[1] if len(sys.argv) > 1 else '62'
+inp, out, count = PLAYERS[which]
+src = open(inp, encoding='utf-8').read()
 scripts = re.findall(r'<script>(.*?)</script>', src, re.S)
-assert len(scripts) == 4, len(scripts)
+assert len(scripts) == count, (len(scripts), count)
 first = src.index('<script>')
 last = src.rindex('</script>') + len('</script>')
 between = src[first:last]
@@ -21,6 +30,6 @@ js = js.replace(old, """function goLibrary(){
   try { if (window.RehlatyRace && window.RehlatyRace.postMessage) { window.RehlatyRace.postMessage(JSON.stringify({ type: 'book-close' })); return; } } catch (_) {}
   location.href = location.pathname;
 }""")
-open('assets/book_stories/book.js', 'w', encoding='utf-8').write('// made by tools/book_integrate.py from the inline scripts of Muse\'s player\n' + js + '\n')
-open('assets/book_stories/index.html', 'w', encoding='utf-8').write(src[:first] + '<script src="book.js"></script>' + src[last:])
-print('book.js', len(js), 'bytes; index.html', len(src) - len(between) + 30)
+open(out + '/book.js', 'w', encoding='utf-8').write('// made by tools/book_integrate.py from the inline scripts of Muse\'s player\n' + js + '\n')
+open(out + '/index.html', 'w', encoding='utf-8').write(src[:first] + '<script src="book.js"></script>' + src[last:])
+print(which, 'book.js', len(js), 'bytes; index.html', len(src) - len(between) + 30)

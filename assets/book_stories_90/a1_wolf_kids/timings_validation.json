@@ -1,0 +1,133 @@
+[
+ {
+  "page": "title",
+  "audio": "a1_wolf_kids_title.mp3",
+  "duration_s": 2.72,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.814,
+  "first_word_ms": 244,
+  "last_word_end_ms": 2457,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a1_wolf_kids_p01.mp3",
+  "duration_s": 9.84,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.759,
+  "first_word_ms": 257,
+  "last_word_end_ms": 9603,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a1_wolf_kids_p02.mp3",
+  "duration_s": 15.08,
+  "sentences": 4,
+  "pauses_detected": 8,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.647,
+  "first_word_ms": 233,
+  "last_word_end_ms": 14825,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a1_wolf_kids_p03.mp3",
+  "duration_s": 16.56,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.676,
+  "first_word_ms": 0,
+  "last_word_end_ms": 16282,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a1_wolf_kids_p04.mp3",
+  "duration_s": 9.12,
+  "sentences": 4,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.675,
+  "first_word_ms": 0,
+  "last_word_end_ms": 8808,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a1_wolf_kids_p05.mp3",
+  "duration_s": 10.84,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/5",
+  "speech_coverage": 0.71,
+  "first_word_ms": 250,
+  "last_word_end_ms": 10540,
+  "flags": [
+   "only 3/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a1_wolf_kids_p06.mp3",
+  "duration_s": 11.04,
+  "sentences": 6,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.562,
+  "first_word_ms": 259,
+  "last_word_end_ms": 10768,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a1_wolf_kids_p07.mp3",
+  "duration_s": 15.8,
+  "sentences": 5,
+  "pauses_detected": 6,
+  "boundaries_anchored": "6/7",
+  "speech_coverage": 0.658,
+  "first_word_ms": 279,
+  "last_word_end_ms": 15485,
+  "flags": [
+   "only 6/7 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'الذئب!»' too long: 1902ms",
+   "word 'عن' too short: 53ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a1_wolf_kids_p08.mp3",
+  "duration_s": 10.6,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.702,
+  "first_word_ms": 231,
+  "last_word_end_ms": 10370,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

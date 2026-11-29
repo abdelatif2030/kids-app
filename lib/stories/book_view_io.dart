@@ -12,7 +12,10 @@ bool get bookViewSupported => !kIsWeb && (defaultTargetPlatform == TargetPlatfor
 class BookView extends StatefulWidget {
   final String storyId;
   final VoidCallback onClose;
-  const BookView({super.key, required this.storyId, required this.onClose});
+
+  /// The folder of the collection under assets/: `book_stories` (the religious stories) or `book_stories_90` (the new stories).
+  final String collection;
+  const BookView({super.key, required this.storyId, required this.onClose, this.collection = 'book_stories'});
 
   @override
   State<BookView> createState() => _BookViewState();
@@ -43,7 +46,7 @@ class _BookViewState extends State<BookView> with WidgetsBindingObserver {
           },
         ),
       )
-      ..loadFlutterAsset('assets/book_stories/index.html');
+      ..loadFlutterAsset('assets/${widget.collection}/index.html');
   }
 
   static bool _isLocal(String url) => url.startsWith('file:') || url.startsWith('about:blank') || url.startsWith('data:');

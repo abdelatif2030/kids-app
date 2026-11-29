@@ -1,0 +1,125 @@
+[
+ {
+  "page": "title",
+  "audio": "a5_apology_title.mp3",
+  "duration_s": 3.0,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.852,
+  "first_word_ms": 0,
+  "last_word_end_ms": 2709,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a5_apology_p01.mp3",
+  "duration_s": 13.36,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.79,
+  "first_word_ms": 226,
+  "last_word_end_ms": 13138,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a5_apology_p02.mp3",
+  "duration_s": 11.76,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.838,
+  "first_word_ms": 284,
+  "last_word_end_ms": 11463,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a5_apology_p03.mp3",
+  "duration_s": 11.84,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.629,
+  "first_word_ms": 0,
+  "last_word_end_ms": 11464,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a5_apology_p04.mp3",
+  "duration_s": 10.72,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.757,
+  "first_word_ms": 286,
+  "last_word_end_ms": 10429,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a5_apology_p05.mp3",
+  "duration_s": 12.8,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.779,
+  "first_word_ms": 206,
+  "last_word_end_ms": 12445,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a5_apology_p06.mp3",
+  "duration_s": 8.44,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.722,
+  "first_word_ms": 241,
+  "last_word_end_ms": 8219,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a5_apology_p07.mp3",
+  "duration_s": 9.4,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.788,
+  "first_word_ms": 263,
+  "last_word_end_ms": 9116,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a5_apology_p08.mp3",
+  "duration_s": 10.0,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.728,
+  "first_word_ms": 202,
+  "last_word_end_ms": 9573,
+  "flags": [],
+  "status": "OK"
+ }
+]

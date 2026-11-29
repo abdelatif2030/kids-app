@@ -1,0 +1,119 @@
+[
+ {
+  "page": "title",
+  "audio": "a3_sultan_colors_title.mp3",
+  "duration_s": 5.52,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.73,
+  "first_word_ms": 246,
+  "last_word_end_ms": 5216,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a3_sultan_colors_p01.mp3",
+  "duration_s": 13.76,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.716,
+  "first_word_ms": 206,
+  "last_word_end_ms": 13434,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a3_sultan_colors_p02.mp3",
+  "duration_s": 12.68,
+  "sentences": 5,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.733,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12432,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a3_sultan_colors_p03.mp3",
+  "duration_s": 13.08,
+  "sentences": 5,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.67,
+  "first_word_ms": 231,
+  "last_word_end_ms": 12812,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'تدوّر.' overlaps a 0.60s silence by 0.60s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a3_sultan_colors_p04.mp3",
+  "duration_s": 12.92,
+  "sentences": 5,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.693,
+  "first_word_ms": 254,
+  "last_word_end_ms": 12600,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a3_sultan_colors_p05.mp3",
+  "duration_s": 16.96,
+  "sentences": 5,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/6",
+  "speech_coverage": 0.724,
+  "first_word_ms": 213,
+  "last_word_end_ms": 16728,
+  "flags": [
+   "only 3/6 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word '«بنفسجي!' too long: 2084ms",
+   "word 'بنفسجي!' too long: 1750ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a3_sultan_colors_p06.mp3",
+  "duration_s": 12.92,
+  "sentences": 4,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/5",
+  "speech_coverage": 0.758,
+  "first_word_ms": 293,
+  "last_word_end_ms": 12561,
+  "flags": [
+   "only 2/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a3_sultan_colors_p07.mp3",
+  "duration_s": 15.76,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.705,
+  "first_word_ms": 294,
+  "last_word_end_ms": 15440,
+  "flags": [],
+  "status": "OK"
+ }
+]

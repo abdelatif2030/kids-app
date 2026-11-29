@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_app/journey/models.dart';
 import 'package:kids_app/stories/book_layout.dart';
 import 'package:kids_app/stories/book_library.dart';
+import 'package:kids_app/stories/book_new_library.dart';
 import 'package:kids_app/stories/story_screens.dart';
 
 const _kid = ChildProfile(id: 'k', nickname: 'ليلى', age: 5);
@@ -107,8 +108,11 @@ void main() {
       tester.view.physicalSize = const Size(1600, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
+      NewBookLibrary.resetForTests();
+      NewBookLibrary.useTestPreview(false);
+      await tester.runAsync(() => NewBookLibrary.all()); // a real file read does not complete under the test's fake clock // a real file read does not complete under the test's fake clock
       await tester.pumpWidget(MaterialApp(home: StoriesHomeScreen(child: _kid)));
-      await tester.pump();
+      await tester.pumpAndSettle(); // the entry looks first at whether new stories are approved
       expect(find.byKey(const ValueKey('book_hub')), findsOneWidget);
       for (var n = 1; n <= 8; n++) {
         expect(find.byKey(ValueKey('book_section_$n')), findsOneWidget, reason: 'section $n');

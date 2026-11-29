@@ -1,0 +1,108 @@
+[
+ {
+  "page": "title",
+  "audio": "a3_sultan_pizza_title.mp3",
+  "duration_s": 3.92,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.72,
+  "first_word_ms": 224,
+  "last_word_end_ms": 3422,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a3_sultan_pizza_p01.mp3",
+  "duration_s": 12.24,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.755,
+  "first_word_ms": 241,
+  "last_word_end_ms": 11843,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a3_sultan_pizza_p02.mp3",
+  "duration_s": 12.84,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.695,
+  "first_word_ms": 216,
+  "last_word_end_ms": 12415,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a3_sultan_pizza_p03.mp3",
+  "duration_s": 11.08,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.709,
+  "first_word_ms": 163,
+  "last_word_end_ms": 10813,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a3_sultan_pizza_p04.mp3",
+  "duration_s": 12.96,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.67,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12642,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a3_sultan_pizza_p05.mp3",
+  "duration_s": 11.8,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.737,
+  "first_word_ms": 255,
+  "last_word_end_ms": 11636,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a3_sultan_pizza_p06.mp3",
+  "duration_s": 13.8,
+  "sentences": 5,
+  "pauses_detected": 7,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.619,
+  "first_word_ms": 290,
+  "last_word_end_ms": 13453,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a3_sultan_pizza_p07.mp3",
+  "duration_s": 15.68,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.702,
+  "first_word_ms": 243,
+  "last_word_end_ms": 15438,
+  "flags": [],
+  "status": "OK"
+ }
+]

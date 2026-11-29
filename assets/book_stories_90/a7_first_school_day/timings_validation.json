@@ -1,0 +1,123 @@
+[
+ {
+  "page": "title",
+  "audio": "a7_first_school_day_title.mp3",
+  "duration_s": 2.2,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.795,
+  "first_word_ms": 169,
+  "last_word_end_ms": 1918,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a7_first_school_day_p01.mp3",
+  "duration_s": 11.16,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.73,
+  "first_word_ms": 284,
+  "last_word_end_ms": 10930,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a7_first_school_day_p02.mp3",
+  "duration_s": 11.64,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.742,
+  "first_word_ms": 232,
+  "last_word_end_ms": 11361,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a7_first_school_day_p03.mp3",
+  "duration_s": 9.88,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.78,
+  "first_word_ms": 294,
+  "last_word_end_ms": 9535,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a7_first_school_day_p04.mp3",
+  "duration_s": 11.88,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.711,
+  "first_word_ms": 253,
+  "last_word_end_ms": 11577,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a7_first_school_day_p05.mp3",
+  "duration_s": 10.56,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.683,
+  "first_word_ms": 244,
+  "last_word_end_ms": 10278,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a7_first_school_day_p06.mp3",
+  "duration_s": 10.8,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.754,
+  "first_word_ms": 256,
+  "last_word_end_ms": 10506,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a7_first_school_day_p07.mp3",
+  "duration_s": 13.0,
+  "sentences": 4,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.801,
+  "first_word_ms": 227,
+  "last_word_end_ms": 12713,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a7_first_school_day_p08.mp3",
+  "duration_s": 8.92,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.676,
+  "first_word_ms": 301,
+  "last_word_end_ms": 8633,
+  "flags": [],
+  "status": "OK"
+ }
+]

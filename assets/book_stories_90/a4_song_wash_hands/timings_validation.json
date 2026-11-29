@@ -1,0 +1,119 @@
+[
+ {
+  "page": "title",
+  "audio": "a4_song_wash_hands_title.mp3",
+  "duration_s": 2.76,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.68,
+  "first_word_ms": 274,
+  "last_word_end_ms": 2421,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a4_song_wash_hands_p01.mp3",
+  "duration_s": 11.28,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/5",
+  "speech_coverage": 0.806,
+  "first_word_ms": 356,
+  "last_word_end_ms": 11029,
+  "flags": [
+   "only 2/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a4_song_wash_hands_p02.mp3",
+  "duration_s": 8.52,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.752,
+  "first_word_ms": 242,
+  "last_word_end_ms": 8172,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'الحنفية:' too long: 1646ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a4_song_wash_hands_p03.mp3",
+  "duration_s": 9.52,
+  "sentences": 2,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/3",
+  "speech_coverage": 0.855,
+  "first_word_ms": 232,
+  "last_word_end_ms": 9211,
+  "flags": [
+   "only 0/3 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'والفقاقيع' too long: 1815ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a4_song_wash_hands_p04.mp3",
+  "duration_s": 10.8,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.766,
+  "first_word_ms": 301,
+  "last_word_end_ms": 10521,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'الضوافر!' too long: 1653ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a4_song_wash_hands_p05.mp3",
+  "duration_s": 10.32,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.748,
+  "first_word_ms": 344,
+  "last_word_end_ms": 10012,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a4_song_wash_hands_p06.mp3",
+  "duration_s": 10.2,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.757,
+  "first_word_ms": 249,
+  "last_word_end_ms": 9858,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a4_song_wash_hands_p07.mp3",
+  "duration_s": 10.8,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.754,
+  "first_word_ms": 0,
+  "last_word_end_ms": 10481,
+  "flags": [],
+  "status": "OK"
+ }
+]

@@ -157,14 +157,17 @@ class _BookSectionScreenState extends State<BookSectionScreen> {
 /// A story, read aloud with its words appearing on the book page. The book's own «library» buttons close it.
 class BookPlayerScreen extends StatelessWidget {
   final String storyId;
-  const BookPlayerScreen({super.key, required this.storyId});
+
+  /// `book_stories` (the 62) or `book_stories_90` (the new stories).
+  final String collection;
+  const BookPlayerScreen({super.key, required this.storyId, this.collection = 'book_stories'});
 
   @override
   Widget build(BuildContext context) => Scaffold(
         backgroundColor: const Color(0xFF40240F),
         body: SafeArea(
           child: bookViewSupported
-              ? BookView(key: ValueKey('book_view_$storyId'), storyId: storyId, onClose: () => Navigator.maybePop(context))
+              ? BookView(key: ValueKey('book_view_$storyId'), storyId: storyId, collection: collection, onClose: () => Navigator.maybePop(context))
               : Center(
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Text(tr2('الحكاية تفتح على الموبايل والتابلت والويب', 'Stories open on phones, tablets and the web'), key: const ValueKey('book_unsupported'), style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800), textAlign: TextAlign.center),

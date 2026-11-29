@@ -13,7 +13,10 @@ int _bookViews = 0;
 class BookView extends StatefulWidget {
   final String storyId;
   final VoidCallback onClose;
-  const BookView({super.key, required this.storyId, required this.onClose});
+
+  /// The folder of the collection under assets/: `book_stories` (the religious stories) or `book_stories_90` (the new stories).
+  final String collection;
+  const BookView({super.key, required this.storyId, required this.onClose, this.collection = 'book_stories'});
 
   @override
   State<BookView> createState() => _BookViewState();
@@ -30,7 +33,7 @@ class _BookViewState extends State<BookView> {
     super.initState();
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int id) {
       final frame = _doc.callMethod<JSObject>('createElement'.toJS, 'iframe'.toJS);
-      final base = ui_web.assetManager.getAssetUrl('assets/book_stories/index.html');
+      final base = ui_web.assetManager.getAssetUrl('assets/${widget.collection}/index.html');
       frame.setProperty('src'.toJS, '$base?story=${Uri.encodeQueryComponent(widget.storyId)}'.toJS);
       frame.getProperty<JSObject>('style'.toJS).setProperty('cssText'.toJS, 'width:100%;height:100%;border:0'.toJS);
       frame.callMethod<JSAny?>('setAttribute'.toJS, 'allow'.toJS, 'autoplay; fullscreen'.toJS);

@@ -1,4 +1,5 @@
 import '../../design/layout.dart';
+import '../../stories/book_new_library.dart';
 import 'voice_picker.dart';
 import 'dart:convert';
 
@@ -119,6 +120,7 @@ class _AudioSettingsScreenState extends State<AudioSettingsScreen> {
                       subtitle: Text(tr2('تصفية وتشغيل وقبول أو رفض كل عنصر', 'Filter, play, approve or reject each item')),
                       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AudioReviewScreen())),
                     ),
+                    const NewStoriesPreviewTile(),
                     SwitchListTile(
                       secondary: const Icon(Icons.music_note_rounded),
                       title: Text(loc('المؤثرات الصوتية')),

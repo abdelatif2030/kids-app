@@ -1,0 +1,152 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kids_app/journey/models.dart';
+import 'package:kids_app/stories/book_library.dart';
+import 'package:kids_app/stories/book_new_library.dart';
+import 'package:kids_app/stories/story_screens.dart';
+
+const _kid = ChildProfile(id: 'k', nickname: 'ليلى', age: 5);
+const _dir = 'assets/book_stories_90';
+
+Map<String, dynamic> _lib() => jsonDecode(File('$_dir/library.json').readAsStringSync()) as Map<String, dynamic>;
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('the 90 new stories (Muse): files', () {
+    test('eight sections with 34/12/10/9/8/6/6/5 stories, 90 in all, unique ids, none approved yet', () {
+      final secs = (_lib()['sections'] as List).cast<Map<String, dynamic>>();
+      expect(secs.map((s) => (s['stories'] as List).length).toList(), [34, 12, 10, 9, 8, 6, 6, 5]);
+      final ids = [for (final s in secs) for (final x in s['stories'] as List) (x as Map<String, dynamic>)['id'] as String];
+      expect(ids.length, 90);
+      expect(ids.toSet().length, 90);
+      // owner approval is a separate step: until then no story is shown to a child
+      expect({for (final s in secs) for (final x in s['stories'] as List) (x as Map<String, dynamic>)['status']}, {'pending'});
+    });
+
+    test('every story has its story.json and every narration clip', () {
+      var clips = 0;
+      for (final sec in (_lib()['sections'] as List).cast<Map<String, dynamic>>()) {
+        for (final s in (sec['stories'] as List).cast<Map<String, dynamic>>()) {
+          final dir = '$_dir/${s['id']}';
+          final story = jsonDecode(File('$dir/story.json').readAsStringSync()) as Map<String, dynamic>;
+          for (final p in story['pages'] as List) {
+            final f = File('$dir/${story['audioDir']}/${p['audio']}');
+            expect(f.existsSync() && f.lengthSync() > 3000, isTrue, reason: '${s['id']} ${p['audio']}');
+            clips++;
+          }
+        }
+      }
+      expect(clips, 832);
+    });
+
+    test('the player has no inline script (the page rules allow scripts only from the app itself) and loads book.js', () {
+      final html = File('$_dir/index.html').readAsStringSync();
+      final scripts = RegExp(r'<script([^>]*)>(.*?)</script>', dotAll: true).allMatches(html).toList();
+      expect(scripts, hasLength(1));
+      expect(scripts.first.group(1), contains('src="book.js"'));
+      expect(scripts.first.group(2)!.trim(), isEmpty);
+      expect(File('$_dir/book.js').readAsStringSync(), contains("type: 'book-close'"));
+    });
+
+    test('the pubspec lists the folder of every story and its narration (an unlisted folder is not shipped)', () {
+      final pubspec = File('pubspec.yaml').readAsStringSync().replaceAll(String.fromCharCode(13), '');
+      expect(pubspec, contains('- assets/book_stories_90/\n'));
+      for (final sec in (_lib()['sections'] as List).cast<Map<String, dynamic>>()) {
+        for (final s in (sec['stories'] as List).cast<Map<String, dynamic>>()) {
+          expect(pubspec, contains('- assets/book_stories_90/${s['id']}/\n'), reason: '${s['id']}');
+          expect(pubspec, contains('- assets/book_stories_90/${s['id']}/ar/\n'), reason: '${s['id']}');
+        }
+      }
+    });
+
+    test('parse: only a story marked ready is ready', () {
+      final secs = NewBookLibrary.parse(jsonEncode({
+        'sections': [
+          {'n': 1, 'name': 'x', 'emoji': '📖', 'stories': [{'id': 'a', 'title': 'A', 'status': 'ready'}, {'id': 'b', 'title': 'B', 'status': 'pending'}]},
+        ],
+      }));
+      expect(secs.single.stories.map((s) => s.ready).toList(), [true, false]);
+    });
+  });
+
+  group('the screens', () {
+    setUp(() {
+      NewBookLibrary.resetForTests();
+      BookLibrary.resetForTests();
+    });
+
+    testWidgets('while nothing is approved the stories island still opens the library of the 62, with no choice screen', (tester) async {
+      NewBookLibrary.useTestPreview(false);
+      tester.view.physicalSize = const Size(1600, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => NewBookLibrary.all()); // a real file read does not complete under the test's fake clock
+      await tester.pumpWidget(MaterialApp(home: StoriesHomeScreen(child: _kid)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('book_hub')), findsOneWidget);
+      expect(find.byKey(const ValueKey('book_choose')), findsNothing);
+    });
+
+    testWidgets('with the parent\'s preview switch on: choice screen, new tales hub with 8 sections, a section lists its stories, a story opens, back returns', (tester) async {
+      NewBookLibrary.useTestPreview(true);
+      tester.view.physicalSize = const Size(1600, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      debugDefaultTargetPlatformOverride = TargetPlatform.windows; // the test host reports Android, which has the browser view
+      await tester.runAsync(() => NewBookLibrary.all());
+      await tester.pumpWidget(const MaterialApp(home: BookEntry(child: _kid)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('book_choose')), findsOneWidget);
+
+      // the religious stories: the library of the 62, untouched
+      await tester.tap(find.byKey(const ValueKey('book_choose_religious')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('book_hub')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('book_back')));
+      await tester.pumpAndSettle();
+
+      // the new tales
+      await tester.tap(find.byKey(const ValueKey('book_choose_new')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('book90_hub')), findsOneWidget);
+      for (var n = 1; n <= 8; n++) {
+        expect(find.byKey(ValueKey('book90_section_$n')), findsOneWidget, reason: 'section $n');
+      }
+      await tester.tap(find.byKey(const ValueKey('book90_section_8')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('book90_section_screen_8')), findsOneWidget);
+      final stories = ((_lib()['sections'] as List)[7] as Map<String, dynamic>)['stories'] as List;
+      expect(stories, hasLength(5));
+      for (final s in stories.cast<Map<String, dynamic>>()) {
+        expect(find.byKey(ValueKey('book90_story_${s['id']}')), findsOneWidget, reason: '${s['id']}');
+      }
+      await tester.tap(find.byKey(ValueKey('book90_story_${(stories.first as Map<String, dynamic>)['id']}')));
+      await tester.pumpAndSettle();
+      expect(find.byType(BookPlayerScreen), findsOneWidget);
+      expect(tester.widget<BookPlayerScreen>(find.byType(BookPlayerScreen)).collection, 'book_stories_90');
+      await tester.tap(find.byKey(const ValueKey('book_unsupported_back')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('book90_section_screen_8')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('book_back')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('book90_hub')), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null; // must be unset before the test ends
+    });
+
+    testWidgets('the preview switch in Parent settings is saved', (tester) async {
+      NewBookLibrary.useTestPreview(false);
+      await tester.pumpWidget(const MaterialApp(home: Scaffold(body: NewStoriesPreviewTile())));
+      await tester.pumpAndSettle();
+      expect(tester.widget<SwitchListTile>(find.byKey(const ValueKey('new_stories_preview'))).value, isFalse);
+      await tester.tap(find.byKey(const ValueKey('new_stories_preview')));
+      await tester.pumpAndSettle();
+      expect(NewBookLibrary.previewCached, isTrue);
+      expect(tester.widget<SwitchListTile>(find.byKey(const ValueKey('new_stories_preview'))).value, isTrue);
+    });
+  });
+}
