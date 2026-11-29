@@ -14,8 +14,8 @@ const S = {
   title: ['حلاوة ولا مقلب', 'Trick or Treat'], sub: ['قُد شلّة الأطفال في شارع الهالوين!', 'Lead the trick-or-treat crowd!'],
   play: ['يلا نلعب', 'PLAY'], levels: ['الشوارع', 'STREETS'], costumes: ['الأزياء', 'COSTUMES'], settings: ['الإعدادات', 'SETTINGS'], exit: ['خروج', 'Exit'], back: ['رجوع', 'Back'],
   resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], menu: ['القائمة', 'Menu'], next: ['الشارع التالي', 'Next street'], again: ['العب تاني', 'Play again'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], soundOn: ['الصوت', 'Sound'], lang: ['اللغة', 'Language'], on: ['شغّال', 'On'], off: ['مقفول', 'Off'],
-  paused: ['استراحة', 'Paused'], won: ['خلّصنا الشارع! 🎃', 'Street done! 🎃'], kids: ['الأطفال', 'Kids'], candy: ['حلاوة', 'Candy'], earned: ['كسبت', 'Earned'],
+  sound: ['دوس هنا عشان الصوت', 'Tap here for sound'], soundOn: ['الصوت', 'Sound'], lang: ['اللغة', 'Language'], on: ['شغّال', 'On'], off: ['مقفول', 'Off'],
+  paused: ['استراحة', 'Paused'], won: ['خلّصنا الشارع!', 'Street done!'], kids: ['الأطفال', 'Kids'], candy: ['حلاوة', 'Candy'], earned: ['كسبت', 'Earned'],
   hintJump: ['دوس للنط، وكمّل دوس لنطّة أعلى', 'Tap to jump, hold to jump higher'],
   hintHedge: ['السور محتاج أطفال كتير!', 'The hedge needs a big crowd!'],
   hintBoss: ['العنكبوت المنفوخ! استنى التحذير وانط', 'The inflatable spider! Watch the warning'],
@@ -24,7 +24,7 @@ const S = {
   hintGrumpy: ['البيت الزعلان؟ انط من فوقه!', 'Grumpy house? Jump over it!'],
   hintHold: ['كمّل دوس لنطّة أعلى', 'Hold for a bigger jump'], hintFloat: ['كمّل دوس وطير من الأبواب الطايرة', 'Hold to fly through floating doors'],
   hintPit: ['انط في نص الحفرة عشان تاخد «ممتاز!»', 'Jump in the middle of a pit for a Perfect'], perfect: ['ممتاز!', 'Perfect!'],
-  buy: ['اشتري', 'Buy'], wear: ['البس', 'Wear'], worn: ['لابسه ✓', 'Wearing ✓'], locked: ['مقفول', 'Locked'], street: ['شارع', 'Street'],
+  buy: ['اشتري', 'Buy'], wear: ['البس', 'Wear'], worn: ['لابسه +', 'Wearing +'], locked: ['مقفول', 'Locked'], street: ['شارع', 'Street'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], sizeMsg: ['أنت قدت', 'You led'], hold: ['اضغط مطوّلاً', 'hold'],
 };
 const I = makeI18n(S);
@@ -113,7 +113,7 @@ class Game {
     this.layer.append(this.card(
       h('div', { class: 'tt-logo' }, I.t('title')), h('div', { class: 'tt-small' }, I.t('sub')),
       this.btn(`${I.t('play')} · ${I.t('street')} ${I.num(next)}`, () => this.startLevel(next)),
-      this.btn(I.t('levels'), () => this.showLevels(), 'dark'), this.btn(`${I.t('costumes')} 👻`, () => this.showShop(), 'dark'),
+      this.btn(I.t('levels'), () => this.showLevels(), 'dark'), this.btn(`${I.t('costumes')}`, () => this.showShop(), 'dark'),
       this.btn(I.t('settings'), () => this.showSettings(), 'dark'), this.btn(I.t('exit'), () => this.post({ type: 'exit' }), 'alt')));
     this._soundPill();
   }
@@ -122,7 +122,7 @@ class Game {
     const grid = h('div', { class: 'tt-lvs' });
     for (let i = 1; i <= NUM_LEVELS; i++) {
       const open = i <= this.save.unlocked; const st = this.save.stars[i] || 0;
-      grid.append(h('button', { class: `tt-lv ${open ? '' : 'lock'}`, onclick: () => { if (open) { this.sound.play('tap'); this.startLevel(i); } } }, h('i', {}, open ? ['🎃', '🌫️', '🏰', '🌾', '🍬', '🏮', '🎆'][i - 1] : '🔒'), h('span', {}, I.num(i)), h('b', {}, '★'.repeat(st) + '☆'.repeat(open ? 3 - st : 0))));
+      grid.append(h('button', { class: `tt-lv ${open ? '' : 'lock'}`, onclick: () => { if (open) { this.sound.play('tap'); this.startLevel(i); } } }, h('i', {}, open ? ['', '', '', '', '', '', ''][i - 1] : ''), h('span', {}, I.num(i)), h('b', {}, ''.repeat(st) + ''.repeat(open ? 3 - st : 0))));
     }
     this.layer.append(this.card(h('div', { class: 'tt-title' }, I.t('levels')), grid, h('div', { class: 'tt-small' }, NAMES.map((n, i) => `${I.num(i + 1)} ${n[I.getLang() === 'en' ? 1 : 0]}`).join(' · ')), this.btn(I.t('back'), () => this.showMenu(), 'dark')));
     this._soundPill();
@@ -134,10 +134,10 @@ class Game {
       const owned = this.save.owned.includes(c.id); const worn = this.save.equipped === c.id;
       const cv = h('canvas', { width: 100, height: 135 }); cv.getContext('2d').drawImage(sprite(c.id, 0, 0), 0, 0, 100, 135);
       const can = this.save.candy >= c.price;
-      const b = h('button', { class: `tt-item ${worn ? 'worn' : ''} ${!owned && can ? 'can' : ''}`, onclick: () => this._shopTap(c) }, cv, h('span', {}, CNAMES[c.id][I.getLang() === 'en' ? 1 : 0]), h('small', {}, worn ? I.t('worn') : owned ? I.t('wear') : `🍬 ${I.num(c.price)}`));
+      const b = h('button', { class: `tt-item ${worn ? 'worn' : ''} ${!owned && can ? 'can' : ''}`, onclick: () => this._shopTap(c) }, cv, h('span', {}, CNAMES[c.id][I.getLang() === 'en' ? 1 : 0]), h('small', {}, worn ? I.t('worn') : owned ? I.t('wear') : `${I.num(c.price)}`));
       grid.append(b);
     }
-    this.layer.append(this.card(h('div', { class: 'tt-title' }, I.t('costumes')), h('div', { class: 'tt-pill' }, `🍬 ${I.num(this.save.candy)}`), grid, this.btn(I.t('back'), () => this.showMenu(), 'dark')));
+    this.layer.append(this.card(h('div', { class: 'tt-title' }, I.t('costumes')), h('div', { class: 'tt-pill' }, `${I.num(this.save.candy)}`), grid, this.btn(I.t('back'), () => this.showMenu(), 'dark')));
     this._soundPill();
   }
   _shopTap(c) {
@@ -162,10 +162,10 @@ class Game {
     this.crowdEl = h('span', {}, ''); this.candyEl = h('span', {}, ''); this.barEl = h('b', { style: 'width:0%' }); this.hintEl = h('div', { class: 'tt-hint' }, '');
     // the video's HUD: torn-paper tags (kids in orange, candy in purple), a round pause button, and a progress strip kid -> house
     this.crowdEl.className = 'tt-num'; this.candyEl.className = 'tt-num';
-    this.kidMark = h('i', { class: 'tt-mark' }, '🧒');
+    this.kidMark = h('i', { class: 'tt-mark' }, '');
     this.layer.append(h('div', { class: 'tt-hud' },
-      h('div', { class: 'tt-row' }, h('div', { class: 'tt-paper tt-kids' }, h('i', { class: 'tt-ico o' }, '👤'), this.crowdEl), h('div', { class: 'tt-paper tt-cand' }, h('i', { class: 'tt-ico p' }, '🍬'), this.candyEl), h('button', { class: 'tt-pause', 'aria-label': I.t('paused'), onclick: () => this.pauseGame() }, '❚❚')),
-      h('div', { class: 'tt-paper tt-prog' }, h('div', { class: 'tt-track' }, this.barEl, this.kidMark), h('i', { class: 'tt-ico d' }, '🏠'))), this.hintEl);
+      h('div', { class: 'tt-row' }, h('div', { class: 'tt-paper tt-kids' }, h('i', { class: 'tt-ico o' }, ''), this.crowdEl), h('div', { class: 'tt-paper tt-cand' }, h('i', { class: 'tt-ico p' }, ''), this.candyEl), h('button', { class: 'tt-pause', 'aria-label': I.t('paused'), onclick: () => this.pauseGame() }, '')),
+      h('div', { class: 'tt-paper tt-prog' }, h('div', { class: 'tt-track' }, this.barEl, this.kidMark), h('i', { class: 'tt-ico d' }, ''))), this.hintEl);
     this._soundPill();
     this.hint(I.t('hintJump'), 4.5);
     this.hinted = {};
@@ -212,9 +212,9 @@ class Game {
     this.save = applyResult(this.save, this.level, res); this.post({ type: 'save', save: this.save });
     this.layer.replaceChildren();
     const nextOk = this.level < NUM_LEVELS;
-    this.layer.append(this.card(h('div', { class: 'tt-title' }, I.t('won')), h('div', { class: 'tt-stars' }, ...[1, 2, 3].map((i) => h('span', { class: i <= res.stars ? '' : 'off' }, '⭐'))),
+    this.layer.append(this.card(h('div', { class: 'tt-title' }, I.t('won')), h('div', { class: 'tt-stars' }, ...[1, 2, 3].map((i) => h('span', { class: i <= res.stars ? '' : 'off' }, ''))),
       h('div', { class: 'tt-small' }, I.t('win_' + (I.t('win_f') === I.t('win_m') ? 'm' : 'm'))),
-      h('div', { class: 'tt-pill' }, `👻 ${I.num(res.kids)}`), h('div', { class: 'tt-pill' }, `${I.t('earned')} 🍬 ${I.num(res.earned)}`),
+      h('div', { class: 'tt-pill' }, `${I.num(res.kids)}`), h('div', { class: 'tt-pill' }, `${I.t('earned')}${I.num(res.earned)}`),
       nextOk ? this.btn(I.t('next'), () => this.startLevel(this.level + 1)) : null, this.btn(I.t('again'), () => this.startLevel(this.level), nextOk ? 'dark' : ''), this.btn(I.t('menu'), () => this.showMenu(), 'dark')));
     this._soundPill();
   }
@@ -318,7 +318,7 @@ class Game {
     if (s.boss) this._boss(g, s, X, u, gy);
     // fx
     g.textAlign = 'center'; g.font = `900 ${u * 0.9}px Tajawal, system-ui`; g.lineJoin = 'round';
-    for (const f of this.fx) { g.globalAlpha = Math.min(1, 1.1 - f.t); g.fillStyle = f.col; g.strokeStyle = 'rgba(30,10,50,.9)'; g.lineWidth = u * 0.18; const x = X(f.x); const y = gy - (f.y + f.t * 1.2) * u; const lab = f.big ? f.text : f.text + ' 👻'; if (f.big) g.font = `900 ${u * 1.3}px Tajawal, system-ui`; g.strokeText(lab, x, y); g.fillText(lab, x, y); g.font = `900 ${u * 0.9}px Tajawal, system-ui`; }
+    for (const f of this.fx) { g.globalAlpha = Math.min(1, 1.1 - f.t); g.fillStyle = f.col; g.strokeStyle = 'rgba(30,10,50,.9)'; g.lineWidth = u * 0.18; const x = X(f.x); const y = gy - (f.y + f.t * 1.2) * u; const lab = f.big ? f.text : f.text + ''; if (f.big) g.font = `900 ${u * 1.3}px Tajawal, system-ui`; g.strokeText(lab, x, y); g.fillText(lab, x, y); g.font = `900 ${u * 0.9}px Tajawal, system-ui`; }
     g.globalAlpha = 1;
     for (const p of this.parts) { g.globalAlpha = Math.max(0, 1 - p.t / p.life); g.fillStyle = p.col; g.fillRect(X(p.x), gy - p.y * u, p.s * u, p.s * u); } g.globalAlpha = 1;
     // foreground: fog + leaves + vignette
@@ -371,7 +371,7 @@ class Game {
     // the crowd-size tag floating over the leader (as in the video)
     { const cx = X(hero.x - 0.8); const cy = gy - 2.35 * u; const txt = I.num(n); g.save(); g.font = `900 ${u * 0.85}px Tajawal, system-ui`; g.textAlign = 'left'; const tw = g.measureText(txt).width + u * 1.5;
       g.fillStyle = 'rgba(40,16,70,.92)'; g.strokeStyle = '#ffb040'; g.lineWidth = u * 0.1; g.beginPath(); g.roundRect(cx - tw / 2, cy - u * 0.55, tw, u * 1.1, u * 0.55); g.fill(); g.stroke();
-      g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText('👤', cx - tw / 2 + u * 0.3, cy); g.fillText(txt, cx - tw / 2 + u * 1.2, cy + u * 0.02); g.restore(); }
+      g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText('', cx - tw / 2 + u * 0.3, cy); g.fillText(txt, cx - tw / 2 + u * 1.2, cy + u * 0.02); g.restore(); }
     // shadow
     g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(X(hero.x), gy + 0.05 * u, 0.7 * u * (1 - Math.min(0.5, hero.y * 0.15)), 0.14 * u, 0, 0, 6.3); g.fill();
   }
@@ -384,10 +384,10 @@ class Game {
     if (a.type === 'stomp') {
       const p = Math.min(1, a.t / a.tele); const act = a.t >= a.tele;
       g.fillStyle = act ? 'rgba(255,60,60,.5)' : `rgba(255,90,90,${0.15 + 0.35 * p})`; g.beginPath(); g.ellipse(X(hero.x), gy + 0.1 * u, (1.0 + (act ? 0.4 : 0.9 * (1 - p))) * u, 0.3 * u, 0, 0, 6.3); g.fill();
-      if (!act) { g.fillStyle = '#ffd24a'; g.font = `900 ${1.4 * u}px system-ui`; g.textAlign = 'center'; g.fillText('⚠', X(hero.x), gy - 4.4 * u + Math.sin(this.clock * 20) * 0.1 * u); }
+      if (!act) { g.fillStyle = '#ffd24a'; g.font = `900 ${1.4 * u}px system-ui`; g.textAlign = 'center'; g.fillText('!', X(hero.x), gy - 4.4 * u + Math.sin(this.clock * 20) * 0.1 * u); }
     }
-    if (a.type === 'swat' && a.t < a.tele) { g.fillStyle = '#ffd24a'; g.font = `900 ${1.4 * u}px system-ui`; g.textAlign = 'center'; g.fillText('⚠', X(hero.x), gy - 4.4 * u + Math.sin(this.clock * 20) * 0.1 * u); }
-    if (a.type === 'roll' && a.t < a.tele) { g.fillStyle = '#ffd24a'; g.font = `900 ${1.4 * u}px system-ui`; g.textAlign = 'center'; g.fillText('⚠', X(hero.x) + 3 * u, gy - 1.6 * u + Math.sin(this.clock * 20) * 0.1 * u); }
+    if (a.type === 'swat' && a.t < a.tele) { g.fillStyle = '#ffd24a'; g.font = `900 ${1.4 * u}px system-ui`; g.textAlign = 'center'; g.fillText('!', X(hero.x), gy - 4.4 * u + Math.sin(this.clock * 20) * 0.1 * u); }
+    if (a.type === 'roll' && a.t < a.tele) { g.fillStyle = '#ffd24a'; g.font = `900 ${1.4 * u}px system-ui`; g.textAlign = 'center'; g.fillText('!', X(hero.x) + 3 * u, gy - 1.6 * u + Math.sin(this.clock * 20) * 0.1 * u); }
   }
 
   dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.root.remove(); }
@@ -409,6 +409,7 @@ const CSS = `
 .tt-num{line-height:1}
 .tt-ico{width:calc(var(--u)*8.6);height:calc(var(--u)*8.6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:calc(var(--u)*4.4);flex:none}
 .tt-ico.o{background:#ee7a1c;color:#2a1a3a}.tt-ico.p{background:#9a4ab8}.tt-ico.d{background:#2a1a30;color:#ee9a3a}
+.tt-ico::after{content:"";width:46%;height:46%;border-radius:50% 50% 38% 38%;background:#fff3d8;box-shadow:inset -3px -3px 0 rgba(0,0,0,.18)}.tt-ico.d::after{border-radius:2px 2px 0 0;clip-path:polygon(50% 0,100% 45%,100% 100%,0 100%,0 45%);background:#ee9a3a}.tt-mark:empty::after{content:"";display:block;width:70%;height:70%;border-radius:50%;background:#fff3d8;margin:15%}
 .tt-pause{margin-left:auto;pointer-events:auto;width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:#22182a;color:#fff;border:calc(var(--u)*.9) solid #ee7a1c;font-size:calc(var(--u)*5);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit}
 .tt-prog{padding:calc(var(--u)*2.2) calc(var(--u)*2.4);gap:calc(var(--u)*2)}
 .tt-track{flex:1;height:calc(var(--u)*3);background:#2a1f33;border-radius:99px;position:relative}

@@ -283,7 +283,7 @@ export function drawHedge(g, hd, x, gy, u, kids, time) {
   // sign
   const sx = x + w / 2; const sy = gy - h - 0.9 * u;
   rr(g, sx - 1.1 * u, sy - 0.55 * u, 2.2 * u, 1.1 * u, u * 0.3); g.fillStyle = kids >= hd.need ? '#4ad07a' : '#ffd24a'; g.fill(); g.strokeStyle = OUT; g.lineWidth = u * 0.1; g.stroke();
-  g.fillStyle = '#2a1a3a'; g.font = `900 ${0.7 * u}px Tajawal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`👥 ${hd.need}`, sx, sy + u * 0.02); g.textBaseline = 'alphabetic';
+  g.fillStyle = '#2a1a3a'; g.font = `900 ${0.7 * u}px Tajawal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(`${hd.need}`, sx, sy + u * 0.02); g.textBaseline = 'alphabetic';
 }
 
 // ---- boss: giant inflatable spider ---------------------------------------------------------------------------------------

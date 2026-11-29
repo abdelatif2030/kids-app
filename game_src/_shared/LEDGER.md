@@ -88,3 +88,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - pearl_divers: 3D diver (8 swim frames) and 3D clam with pearl (src/actors3d.js), landscape column widened (Wc up to 1.0*ch). Held: divers still small, ledges/background art 2D, HUD tofu glyphs. Not a clear leap yet.
 - trick_or_treat: 8 costume kids now 3D (src/kid3d.js plugged into art.js sprite(), same 200x270 slot, run/jump poses). Ghost sheet is plain shaded cone, other costumes not yet frame-checked in play, background still 2D houses. Held, no clip.
 - trick_or_treat: kids enlarged ~1.5x in landscape; menu start click not matched by rec bot, gameplay frames unverified. Held.
+- trick_or_treat: emoji removed from HUD/menus/canvas (no tofu), CSS icon dots. Still held (ghost kids plain).
