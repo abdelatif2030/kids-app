@@ -26,7 +26,7 @@ for s in flat:
     by[section_of[s['catalog']]].append(s)
 assert sum(len(v) for v in by.values()) == 90 and set(by) == {m for m, _, _ in SECTIONS}, {k: len(v) for k, v in by.items()}
 lib['note'] = ('The 90 new stories, eight sections. status=ready means the story folder and its recorded narration exist and the story may be shown '
-               'to the child; they stay pending (hidden) until the owner approves the batch.')
+               'to the child. All 90 approved by the owner on 2026-11-29 (non-religious; the timing of 289 pages is to be checked by ear, FPS not measured on a real phone).')
 lib['sections'] = [{'emoji': e, 'n': i + 1, 'name': shown, 'stories': by[m]} for i, (m, shown, e) in enumerate(SECTIONS)]
 json.dump(lib, open(LIB, 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print([(s['name'], len(s['stories'])) for s in lib['sections']])

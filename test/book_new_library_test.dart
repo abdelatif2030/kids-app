@@ -15,18 +15,32 @@ const _dir = 'assets/book_stories_90';
 
 Map<String, dynamic> _lib() => jsonDecode(File('$_dir/library.json').readAsStringSync()) as Map<String, dynamic>;
 
+/// The new tales as they were before the owner's approval: nothing is ready.
+List<NewBookSection> _nothingApproved() => NewBookLibrary.parse(jsonEncode({
+      'sections': [
+        for (final sec in (_lib()['sections'] as List).cast<Map<String, dynamic>>())
+          {
+            ...sec,
+            'stories': [for (final x in sec['stories'] as List) {...(x as Map<String, dynamic>), 'status': 'pending'}],
+          },
+      ],
+    }));
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('the 90 new stories (Muse): files', () {
-    test('eight sections with 34/12/10/9/8/6/6/5 stories, 90 in all, unique ids, none approved yet', () {
+    test('eight sections with 34/12/10/9/8/6/6/5 stories, 90 in all, unique ids', () {
       final secs = (_lib()['sections'] as List).cast<Map<String, dynamic>>();
       expect(secs.map((s) => (s['stories'] as List).length).toList(), [34, 12, 10, 9, 8, 6, 6, 5]);
       final ids = [for (final s in secs) for (final x in s['stories'] as List) (x as Map<String, dynamic>)['id'] as String];
       expect(ids.length, 90);
       expect(ids.toSet().length, 90);
-      // owner approval is a separate step: until then no story is shown to a child
-      expect({for (final s in secs) for (final x in s['stories'] as List) (x as Map<String, dynamic>)['status']}, {'pending'});
+    });
+
+    test('all 90 are approved (the owner, 2026-11-29): every story is ready, so every story is shown', () {
+      final secs = (_lib()['sections'] as List).cast<Map<String, dynamic>>();
+      expect({for (final s in secs) for (final x in s['stories'] as List) (x as Map<String, dynamic>)['status']}, {'ready'});
     });
 
     test('every story has its story.json and every narration clip', () {
@@ -128,14 +142,30 @@ void main() {
 
     testWidgets('while nothing is approved the stories island still opens the library of the 62, with no choice screen', (tester) async {
       NewBookLibrary.useTestPreview(false);
+      NewBookLibrary.useTestLibrary(_nothingApproved());
       tester.view.physicalSize = const Size(1600, 900);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.reset);
-      await tester.runAsync(() => NewBookLibrary.all()); // a real file read does not complete under the test's fake clock
       await tester.pumpWidget(MaterialApp(home: StoriesHomeScreen(child: _kid)));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('book_hub')), findsOneWidget);
       expect(find.byKey(const ValueKey('book_choose')), findsNothing);
+    });
+
+    testWidgets('the 90 are approved: a child sees the choice screen and the new tales without any switch', (tester) async {
+      NewBookLibrary.useTestPreview(false);
+      tester.view.physicalSize = const Size(1600, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.runAsync(() => NewBookLibrary.all()); // a real file read does not complete under the test's fake clock
+      await tester.pumpWidget(const MaterialApp(home: BookEntry(child: _kid)));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('book_choose')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('book_choose_new')));
+      await tester.pumpAndSettle();
+      for (var n = 1; n <= 8; n++) {
+        expect(find.byKey(ValueKey('book90_section_$n')), findsOneWidget, reason: 'section $n');
+      }
     });
 
     testWidgets('with the parent\'s preview switch on: choice screen, new tales hub with 8 sections, a section lists its stories, a story opens, back returns', (tester) async {

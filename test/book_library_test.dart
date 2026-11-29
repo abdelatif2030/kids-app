@@ -110,7 +110,7 @@ void main() {
       addTearDown(tester.view.reset);
       NewBookLibrary.resetForTests();
       NewBookLibrary.useTestPreview(false);
-      await tester.runAsync(() => NewBookLibrary.all()); // a real file read does not complete under the test's fake clock // a real file read does not complete under the test's fake clock
+      NewBookLibrary.useTestLibrary(const <NewBookSection>[]); // no new tales: the island opens the library of the 62 directly // a real file read does not complete under the test's fake clock
       await tester.pumpWidget(MaterialApp(home: StoriesHomeScreen(child: _kid)));
       await tester.pumpAndSettle(); // the entry looks first at whether new stories are approved
       expect(find.byKey(const ValueKey('book_hub')), findsOneWidget);

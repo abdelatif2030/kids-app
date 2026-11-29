@@ -76,6 +76,13 @@ class NewBookLibrary {
     } catch (_) {}
   }
 
+  /// Tests give the library directly (the real one has all 90 stories approved).
+  @visibleForTesting
+  static void useTestLibrary(List<NewBookSection> sections) {
+    _loaded = sections;
+    _all = Future.value(sections);
+  }
+
   /// Tests set the switch directly (a real SharedPreferences read does not complete under the test's fake clock).
   @visibleForTesting
   static void useTestPreview(bool on) => _preview = on;
