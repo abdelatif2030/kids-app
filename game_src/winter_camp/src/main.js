@@ -8,6 +8,8 @@ import { Camp, BUILDS, SITE, FIRE, SIZE, HELPER_COST, normalizeSave } from './si
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
+import { personSprite, pineSprite } from './actors3d.js';
+let no3d = false;
 
 const CSS = css('wc', '#5aa8e0', '#2a5a98', '#bfe8ff') + `
 .wc-hp{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*24);background:rgba(20,50,90,.7);border:calc(var(--u)*.4) solid #bfe8ff;border-radius:999px;color:#fff;font-weight:900;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1) calc(var(--u)*3);display:flex;gap:calc(var(--u)*2);align-items:center;white-space:nowrap}
@@ -128,7 +130,7 @@ class Game {
     this.layer.append(h('div', { class: 'wc-dim' }, h('div', { class: 'wc-card' },
       h('div', { class: 'wc-logo' }, t('title')),
       h('div', { class: 'wc-small' }, t('how')),
-      h('div', { class: 'wc-small' }, `🏆 ${t('logs')}: ${num(this.save.best)}`),
+      h('div', { class: 'wc-small' }, ` ${t('logs')}: ${num(this.save.best)}`),
       h('button', { class: 'wc-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, t('play')),
       h('button', { class: 'wc-btn dark', onclick: () => this.post({ type: 'exit' }) }, t('exit')))));
     this._soundPill();
@@ -141,8 +143,8 @@ class Game {
     this.fx = [];
     this._clear();
     this.sound.setMode('play');
-    this.coinEl = h('span', {}, '🪙 0');
-    this.bagEl = h('span', {}, '🪵 0/4');
+    this.coinEl = h('span', {}, ' 0');
+    this.bagEl = h('span', {}, ' 0/4');
     this.buildEl = h('span', {}, '');
     this.buildBar = h('b', { style: 'width:0%' });
     this.coldBar = h('b', { style: 'width:100%;background:linear-gradient(180deg,#ff9a5a,#e0502a)' });
@@ -150,10 +152,10 @@ class Game {
     const pause = h('button', { class: 'wc-round', 'aria-label': t('paused'), onclick: () => this.togglePause() }, '⏸');
     const top = h('div', { class: 'wc-top' }, back, h('div', { class: 'wc-pill' }, this.coinEl), h('div', { class: 'wc-pill' }, this.bagEl), pause);
     const top2 = h('div', { class: 'wc-top', style: 'top:calc(var(--u)*15)' }, h('div', { class: 'wc-pill', style: 'flex:1;gap:0' }, this.buildEl), h('div', { class: 'wc-bar', style: 'max-width:calc(var(--u)*26)' }, this.buildBar));
-    const top3 = h('div', { class: 'wc-top', style: 'top:calc(var(--u)*23)' }, h('span', {}, '🔥'), h('div', { class: 'wc-bar' }, this.coldBar), h('span', {}, '❄️'));
+    const top3 = h('div', { class: 'wc-top', style: 'top:calc(var(--u)*23)' }, h('span', {}, ''), h('div', { class: 'wc-bar' }, this.coldBar), h('span', {}, '❄'));
     this.hintEl = h('div', { class: 'wc-hint', style: 'top:calc(var(--u)*31)' });
-    this.hireBtn = h('button', { class: 'wc-bld', onclick: () => { if (this.c.hireHelper()) this.sound.play('hire'); else this.hint(t('need'), 1500); } }, h('i', {}, '🧑‍🚒'), h('span', {}, t('hire')), h('small', {}, ''));
-    this.bagBtn = h('button', { class: 'wc-bld', onclick: () => { if (this.c.upgradeBag()) this.sound.play('hire'); else this.hint(t('need'), 1500); } }, h('i', {}, '🎒'), h('span', {}, t('bag')), h('small', {}, ''));
+    this.hireBtn = h('button', { class: 'wc-bld', onclick: () => { if (this.c.hireHelper()) this.sound.play('hire'); else this.hint(t('need'), 1500); } }, h('i', {}, ''), h('span', {}, t('hire')), h('small', {}, ''));
+    this.bagBtn = h('button', { class: 'wc-bld', onclick: () => { if (this.c.upgradeBag()) this.sound.play('hire'); else this.hint(t('need'), 1500); } }, h('i', {}, ''), h('span', {}, t('bag')), h('small', {}, ''));
     this.layer.append(top, top2, top3, this.hintEl, h('div', { class: 'wc-bot' }, this.hireBtn, this.bagBtn));
     this._soundPill();
     this.hint(t('chopHint'), 4000);
@@ -179,10 +181,10 @@ class Game {
     this.post({ type: 'save', save: this.save });
     this.sound.play('win');
     this.layer.append(h('div', { class: 'wc-dim' }, h('div', { class: 'wc-card' },
-      h('div', { class: 'wc-title' }, '🚪 ', t('done')),
+      h('div', { class: 'wc-title' }, ' ', t('done')),
       h('div', { class: 'wc-small' }, t('doneText')),
-      h('div', { class: 'wc-pill' }, `🪵 ${t('logs')}: ${num(c.logsTotal)}`),
-      h('div', { class: 'wc-pill' }, `🧑‍🚒 ${t('helpers')}: ${num(c.helpers.length)}`),
+      h('div', { class: 'wc-pill' }, ` ${t('logs')}: ${num(c.logsTotal)}`),
+      h('div', { class: 'wc-pill' }, ` ${t('helpers')}: ${num(c.helpers.length)}`),
       h('button', { class: 'wc-btn', onclick: () => { this._clear(); this.start(); } }, t('again')),
       h('button', { class: 'wc-btn dark', onclick: () => this.showMenu() }, t('menu')))));
   }
@@ -207,7 +209,7 @@ class Game {
     for (const e of c.step(dt, this._input())) {
       switch (e.type) {
         case 'chop': this.sound.play('chop'); this.puff(e.x, e.y, 3); break;
-        case 'log': this.sound.play('log'); if (e.me) this.fx.push({ x: e.x, y: e.y - 1, text: '+🪵', t: 0, life: 1 }); break;
+        case 'log': this.sound.play('log'); if (e.me) this.fx.push({ x: e.x, y: e.y - 1, text: '+', t: 0, life: 1 }); break;
         case 'drop': this.sound.play('drop'); this.fx.push({ x: SITE.x, y: SITE.y - 1.5, text: `+${num(e.n)}`, t: 0, life: 1 }); break;
         case 'built': this.sound.play('built'); this.hint(`${t('built')}: ${t(e.id)}`, 3000); break;
         case 'storm': this.sound.play('storm'); this.hint(t('storm'), 4500); break;
@@ -219,15 +221,15 @@ class Game {
       }
     }
     const b = c.build;
-    this.coinEl.textContent = `🪙 ${num(c.coins)}`;
-    this.bagEl.textContent = `🪵 ${num(c.me.bag)}/${num(c.bagMax)}`;
+    this.coinEl.textContent = ` ${num(c.coins)}`;
+    this.bagEl.textContent = ` ${num(c.me.bag)}/${num(c.bagMax)}`;
     this.buildEl.textContent = b ? `${t(b.id)}  ${num(c.progress)}/${num(b.logs)}` : t('gate');
     this.buildBar.style.width = b ? `${Math.round((c.progress / b.logs) * 100)}%` : '100%';
     this.coldBar.style.width = `${Math.round(c.cold * 100)}%`;
     const hc = c.nextHelperCost;
     const bc = c.nextBagCost;
-    this.hireBtn.querySelector('small').textContent = hc === null ? '✓' : `🪙 ${num(hc)}`;
-    this.bagBtn.querySelector('small').textContent = bc === null ? '✓' : `🪙 ${num(bc)}`;
+    this.hireBtn.querySelector('small').textContent = hc === null ? '✓' : ` ${num(hc)}`;
+    this.bagBtn.querySelector('small').textContent = bc === null ? '✓' : ` ${num(bc)}`;
     this.hireBtn.classList.toggle('can', hc !== null && c.coins >= hc);
     this.bagBtn.classList.toggle('can', bc !== null && c.coins >= bc);
     this.hireBtn.classList.toggle('done', hc === null);
@@ -345,6 +347,7 @@ class Game {
       return;
     }
     const shake = tr.hit > 0 ? Math.sin(this.clock * 60) * s * 0.03 : 0;
+    if (!no3d) { try { const hh = s * (0.5 + tr.hp * 0.17) * 2.0; g.drawImage(pineSprite(), x + shake - hh / 2, y + hh * 0.08 - hh * 0.91, hh, hh); return; } catch (e) { no3d = true; } }
     this._pineAt(g, x + shake, y, s * (0.5 + tr.hp * 0.17));
   }
 
@@ -357,6 +360,7 @@ class Game {
     g.translate(x, y - bob);
     g.scale(p.face || 1, 1);
     g.fillStyle = 'rgba(40,70,110,.2)'; g.beginPath(); g.ellipse(0, bob, s * 0.55, s * 0.18, 0, 0, 6.3); g.fill();
+    if (!no3d) { try { const hh = s * 5.2; const mv = p.vx || p.vy; g.drawImage(personSprite(coat, mv ? Math.floor(this.clock * 9) % 6 : 0, p.swing > 0 ? Math.min(1, 1 - p.swing / 0.45) + 0.01 : 0, Math.min(p.bag || 0, 4)), -hh / 2, s * 0.05 - hh * 0.91 + 0, hh, hh); g.restore(); return; } catch (e) { no3d = true; } }
     // logs on the back
     for (let i = 0; i < (p.bag || 0); i++) { g.fillStyle = i % 2 ? '#b8863f' : '#c8964f'; g.strokeStyle = '#6a4010'; g.lineWidth = s * 0.05; g.beginPath(); g.roundRect(-s * 0.75, -s * 0.9 - i * s * 0.16, s * 0.45, s * 0.14, s * 0.05); g.fill(); g.stroke(); }
     g.fillStyle = '#2a3a6a'; g.fillRect(-s * 0.3, -s * 0.3, s * 0.22, s * 0.35); g.fillRect(s * 0.08, -s * 0.3, s * 0.22, s * 0.35);

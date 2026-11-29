@@ -12,7 +12,7 @@ function ensure() {
   const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffd8c0, 0x6a3a5a, 1.4));
   const key = new THREE.DirectionalLight(0xfff0e0, 2.3); key.position.set(-3, 5, 6); scene.add(key);
   const rim = new THREE.DirectionalLight(0xff9a6a, 1.0); rim.position.set(4, 2, -3); scene.add(rim);
-  const cam = new THREE.OrthographicCamera(-2.2, 2.2, 4.0, -0.4, 0.1, 40); cam.position.set(0, 2.6, 10); cam.lookAt(0, 1.8, 0);
+  const cam = new THREE.OrthographicCamera(-2.2, 2.2, 2.2, -2.2, 0.1, 40); cam.position.set(0, 2.6, 10); cam.lookAt(0, 1.8, 0);
   R = { cv, r, scene, cam }; return R;
 }
 function snap(m) { const { cv, r, scene, cam } = ensure(); scene.add(m); r.render(scene, cam); scene.remove(m); const c = document.createElement('canvas'); c.width = c.height = S; c.getContext('2d').drawImage(cv, 0, 0); return c; }
