@@ -14,7 +14,10 @@ const rd = (f) => JSON.parse(fs.readFileSync(new URL(`../game_src/learn_games/sr
 const EN = rd('english'), DE = rd('german'), FR = rd('french'), IT = rd('italian');
 const engOf = (e) => (e.eng !== undefined ? e.eng : e.en).toLowerCase();
 const byKey = (rows) => new Map(rows.map((e) => [engOf(e), e]));
-const M = { en: byKey(EN), de: byKey(DE), fr: byKey(FR), it: byKey(IT) };
+// the German/French core words added later live in extra_words.js (cat x:*): they need examples too (the «new:» sections have none by design)
+const XW = (() => { const w = {}; new Function('window', fs.readFileSync(new URL('../assets/games/learn_voice/extra_words.js', import.meta.url), 'utf8'))(w); return w.__learnExtraWords || {}; })();
+const withExtra = (rows, lang) => [...rows, ...((XW[lang] || []).filter((e) => /^x:/.test(e.cat)))];
+const M = { en: byKey(EN), de: byKey(withExtra(DE, 'de')), fr: byKey(withExtra(FR, 'fr')), it: byKey(IT) };
 const IT_ART = /^(il|lo|la|i|gli|le|l') ?/;
 const itPlural = (w) => /^(i|gli|le) /.test(w);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
