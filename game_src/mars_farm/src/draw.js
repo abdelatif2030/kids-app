@@ -2,7 +2,7 @@ import { astroSprite, goatSprite } from './actors3d.js';
 let no3d = false;
 // Mars Farm isometric renderer: everything is drawn in code on a 2D canvas.
 import { GRID, REGIONS, CROPS, regionOf, HQ, GOODS } from './sim.js';
-import { EMOJI } from './i18n.js';
+import { DOT } from './i18n.js';
 
 export const sp = (G, gx, gy, z = 0) => [G.cw / 2 + ((gx - gy) * 32 - G.cam.x) * G.cam.s, G.vy + ((gx + gy) * 16 - z - G.cam.y) * G.cam.s];
 const hash = (x, y) => (((x * 374761393 + y * 668265263) ^ (x * y * 2147483647 + 99)) >>> 0);
@@ -133,7 +133,7 @@ function drawField(G, b) {
     const sway = Math.sin(G.clock * 2 + i + b.x) * 1.5 * G.cam.s * (gr >= 1 ? 1.6 : 0.6);
     if (b.crop === 'wheat') wheat(G, px, py, gr, sway); else if (b.crop === 'carrot') carrot(G, px, py, gr); else corn(G, px, py, gr, sway);
   });
-  if (gr >= 1) bubble(G, b.x + 0.5, b.y + 0.5, 30, EMOJI[b.crop]);
+  if (gr >= 1) bubble(G, b.x + 0.5, b.y + 0.5, 30, b.crop);
 }
 
 function bubble(G, gx, gy, z, emoji) {
@@ -141,8 +141,7 @@ function bubble(G, gx, gy, z, emoji) {
   const [x, y0] = sp(G, gx, gy, z); const y = y0 - Math.abs(Math.sin(G.clock * 3 + gx)) * 4 * s;
   ell(G, x, y, 11 * s, 11 * s, 'rgba(255,255,255,.95)', '#a0527a');
   poly(G, [[x - 3 * s, y + 9 * s], [x + 3 * s, y + 9 * s], [x, y + 14 * s]], 'rgba(255,255,255,.95)');
-  g.font = `${13 * s}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000';
-  g.fillText(emoji, x, y + s);
+  ell(G, x, y, 6.2 * s, 6.2 * s, DOT[emoji] || '#fff', '#6a3a5a'); ell(G, x - 1.8 * s, y - 2 * s, 1.8 * s, 1.2 * s, 'rgba(255,255,255,.7)');
 }
 
 // ---------- pen and goats ----------
@@ -178,7 +177,7 @@ function drawPen(G, b) {
   });
   post(x0, y1); post(x1, y1); rail(x0, y1, x1, y1); rail(x1, y0, x1, y1);
   const milk = b.goats.some((x) => x.s === 'milk'); const hungry = b.goats.some((x) => x.s === 'hungry');
-  if (milk) bubble(G, b.x + 0.5, b.y + 0.5, 30, '🥛'); else if (hungry && G.c.inv.wheat + G.c.inv.corn > 0) bubble(G, b.x + 0.5, b.y + 0.5, 30, EMOJI.wheat);
+  if (milk) bubble(G, b.x + 0.5, b.y + 0.5, 30, 'milk'); else if (hungry && G.c.inv.wheat + G.c.inv.corn > 0) bubble(G, b.x + 0.5, b.y + 0.5, 30, 'wheat');
 }
 
 // ---------- factories, homes, HQ, spaceport ----------
@@ -226,7 +225,7 @@ function drawFactory(G, b) {
     steam(G, cx, cy - 44 * s, working);
   }
   progress(G, b, 4, good);
-  if (b.out > 0) bubble(G, x + 0.5, y + 0.5, 46, EMOJI[good]);
+  if (b.out > 0) bubble(G, x + 0.5, y + 0.5, 46, good);
 }
 function drawHome(G, b) {
   const s = G.cam.s; const g = G.g; const [cx, cy] = sp(G, b.x + 0.5, b.y + 0.5, 0);
@@ -260,7 +259,7 @@ function drawHQ(G, b) {
   // flag
   g.strokeStyle = '#ccc'; g.lineWidth = 1.5 * s; g.beginPath(); g.moveTo(cx - 20 * s, cy + 20 * s); g.lineTo(cx - 20 * s, cy - 20 * s); g.stroke();
   poly(G, [[cx - 20 * s, cy - 20 * s], [cx - 8 * s, cy - 16 * s], [cx - 20 * s, cy - 12 * s]], '#ff4a5a');
-  if (G.c.orders.some((o) => G.c.canSend(o))) bubble(G, b.x + 1, b.y + 1, 56, '📦');
+  if (G.c.orders.some((o) => G.c.canSend(o))) bubble(G, b.x + 1, b.y + 1, 56, 'box');
 }
 export function drawShuttle(G, cx, cy, scale, flame) {
   const g = G.g; const k = scale * G.cam.s;
@@ -318,7 +317,7 @@ function drawLocks(G) {
     const [x, y] = sp(G, r.x + r.w / 2, r.y + r.h / 2, 0);
     const ok = c.level >= r.level; const afford = ok && c.coins >= r.cost;
     const pulse = afford ? 1 + Math.sin(G.clock * 4) * 0.06 : 1;
-    const label = ok ? `🔒 ${G.num(r.cost)}🪙` : `🔒⭐${G.num(r.level)}`;
+    const label = ok ? `${G.num(r.cost)}` : `⭐${G.num(r.level)}`;
     g.font = `900 ${10 * s * pulse}px Tajawal, system-ui, sans-serif`;
     const w = g.measureText(label).width + 12 * s; const h = 20 * s * pulse;
     g.fillStyle = afford ? '#3fbf6a' : ok ? '#7a5aa8' : '#5a4a68';

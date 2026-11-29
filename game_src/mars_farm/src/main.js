@@ -4,7 +4,7 @@
 import { Colony, GRID, REGIONS, CROPS, BUILD, LEVELS, ITEMS, MAX_LEVEL, HQ, regionOf, levelBonus, isSave, normalizeSave } from './sim.js';
 import { drawWorld, sp, isTall } from './draw.js';
 import { Sound } from './audio.js';
-import { I, EMOJI, LEVEL_TITLES, nm, lt, taskText, unlockText, REGION_NAMES } from './i18n.js';
+import { I, EMOJI, DOT, LEVEL_TITLES, nm, lt, taskText, unlockText, REGION_NAMES } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
 
 const EXTRA = `
@@ -13,6 +13,7 @@ const EXTRA = `
 .mf-pill.btn{cursor:pointer;pointer-events:auto;font-family:inherit}
 .mf-hint{top:calc(var(--u)*25)}
 .mf-inv{position:absolute;top:calc(var(--u)*15.5);left:calc(var(--u)*2);right:calc(var(--u)*2);display:flex;flex-wrap:wrap;gap:calc(var(--u)*1);justify-content:center;direction:ltr;pointer-events:none}
+.mf-dot{display:inline-block;width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;border:calc(var(--u)*.3) solid rgba(255,255,255,.9);box-shadow:inset calc(var(--u)*-.5) calc(var(--u)*-.5) 0 rgba(0,0,0,.2);vertical-align:middle;box-sizing:border-box;margin-inline:calc(var(--u)*.3)}.mf-bld i .mf-dot,.mf-item i .mf-dot{width:calc(var(--u)*6);height:calc(var(--u)*6)}
 .mf-chip{background:rgba(40,16,40,.62);border:calc(var(--u)*.3) solid rgba(255,255,255,.7);border-radius:999px;padding:calc(var(--u)*.3) calc(var(--u)*1.6);font-weight:900;font-size:calc(var(--u)*3.3);display:flex;gap:calc(var(--u)*.6);align-items:center}
 .mf-dock{position:absolute;left:calc(var(--u)*2);right:calc(var(--u)*2);bottom:max(calc(var(--u)*2),env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:calc(var(--u)*1.2);pointer-events:none}
 .mf-rowb{display:flex;gap:calc(var(--u)*1.2);justify-content:center;direction:ltr}
@@ -45,6 +46,7 @@ const EXTRA = `
 .mf-land .mf-fab{top:calc(var(--u)*17);left:calc(var(--u)*25)}
 `;
 
+const dotEl = (k) => h('b', { class: 'mf-dot', style: `background:${DOT[k] || '#fff'}` });
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
@@ -155,7 +157,7 @@ class Game {
   }
   _closeModal() { if (this.modalEl) { this.modalEl.remove(); this.modalEl = null; this.refreshPanel = null; const f = this.modalClose; this.modalClose = null; if (f) f(); } }
   _chips(need, inv) {
-    return Object.entries(need).map(([k, n]) => h('span', { class: `mf-need${inv && inv[k] >= n ? ' ok' : ''}` }, EMOJI[k], inv ? `${I.num(Math.min(inv[k], n))}/${I.num(n)}` : `×${I.num(n)}`));
+    return Object.entries(need).map(([k, n]) => h('span', { class: `mf-need${inv && inv[k] >= n ? ' ok' : ''}` }, dotEl(k), inv ? `${I.num(Math.min(inv[k], n))}/${I.num(n)}` : `×${I.num(n)}`));
   }
 
   showMenu() {
@@ -167,7 +169,7 @@ class Game {
     this._modalMenu = h('div', { class: 'mf-dim' }, h('div', { class: 'mf-card' },
       h('div', { class: 'mf-logo' }, I.t('title')),
       h('div', { class: 'mf-small' }, I.t('how')), h('div', { class: 'mf-small' }, I.t('how2')),
-      this.c.won ? h('div', { class: 'mf-small' }, '🏆 ' + I.t('welcome')) : h('div', { class: 'mf-small' }, `⭐ ${I.t('level')} ${I.num(this.c.level)}`),
+      this.c.won ? h('div', { class: 'mf-small' }, ' ' + I.t('welcome')) : h('div', { class: 'mf-small' }, `⭐ ${I.t('level')} ${I.num(this.c.level)}`),
       h('button', { class: 'mf-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, has ? I.t('cont') : I.t('play')),
       has ? nb : null,
       h('button', { class: 'mf-btn dark', onclick: () => { this._save(true); this.post({ type: 'exit' }); } }, I.t('exit'))));
@@ -202,20 +204,20 @@ class Game {
     this.layer.append(
       h('div', { class: 'mf-top' }, back, h('div', { class: 'mf-pill' }, this.coinEl), h('button', { class: 'mf-pill btn', onclick: () => this.showTasks() }, this.lvEl), h('div', { class: 'mf-pill' }, this.colEl)),
       this.invEl,
-      h('button', { class: 'mf-round mf-fab', 'aria-label': I.t('recenter'), onclick: () => { this._refit(false); this.sound.play('tap'); } }, '🎯'));
+      h('button', { class: 'mf-round mf-fab', 'aria-label': I.t('recenter'), onclick: () => { this._refit(false); this.sound.play('tap'); } }, ' '));
     this.cropBtns = {};
     const row1 = h('div', { class: 'mf-rowb' });
     for (const k of Object.keys(CROPS)) {
-      const lock = h('small'); const b = h('button', { class: 'mf-bld', onclick: () => this._selectCrop(k) }, h('i', {}, EMOJI[k]), h('span', {}, nm(k)), lock);
+      const lock = h('small'); const b = h('button', { class: 'mf-bld', onclick: () => this._selectCrop(k) }, h('i', {}, dotEl(k)), h('span', {}, nm(k)), lock);
       this.cropBtns[k] = { b, lock }; row1.append(b);
     }
-    row1.append(h('button', { class: 'mf-bld', onclick: () => this._harvestAll() }, h('i', {}, '🧺'), h('span', {}, I.t('harvestAll'))),
-      h('button', { class: 'mf-bld', onclick: () => this._plantAll() }, h('i', {}, '🌱'), h('span', {}, I.t('plantAll'))));
+    row1.append(h('button', { class: 'mf-bld', onclick: () => this._harvestAll() }, h('i', {}, ' '), h('span', {}, I.t('harvestAll'))),
+      h('button', { class: 'mf-bld', onclick: () => this._plantAll() }, h('i', {}, ' '), h('span', {}, I.t('plantAll'))));
     this.ordBadge = h('div', { class: 'mf-badge' }); this.taskBadge = h('div', { class: 'mf-badge' });
     const row2 = h('div', { class: 'mf-rowb big' },
-      h('button', { class: 'mf-bld', onclick: () => this.showBuild() }, h('i', {}, '🏗️'), h('span', {}, I.t('build'))),
-      h('button', { class: 'mf-bld', onclick: () => this.showOrders() }, h('i', {}, '📦'), h('span', {}, I.t('orders')), this.ordBadge),
-      h('button', { class: 'mf-bld', onclick: () => this.showTasks() }, h('i', {}, '📋'), h('span', {}, I.t('tasks')), this.taskBadge));
+      h('button', { class: 'mf-bld', onclick: () => this.showBuild() }, h('i', {}, '  '), h('span', {}, I.t('build'))),
+      h('button', { class: 'mf-bld', onclick: () => this.showOrders() }, h('i', {}, ' '), h('span', {}, I.t('orders')), this.ordBadge),
+      h('button', { class: 'mf-bld', onclick: () => this.showTasks() }, h('i', {}, ' '), h('span', {}, I.t('tasks')), this.taskBadge));
     this.dock = h('div', { class: 'mf-dock' }, row1, row2); this.layer.append(this.dock);
     this._soundPill();
     this.hudKey = '';
@@ -224,13 +226,13 @@ class Game {
     const c = this.c; const tasks = c.tasks(); const dn = tasks.filter((t) => t.done).length;
     const key = JSON.stringify([c.coins, c.level, c.colonists, c.capacity(), c.inv, this.selCrop, tasks.length, dn, c.orders.map((o) => c.canSend(o)), c.won]);
     if (key === this.hudKey) return; this.hudKey = key;
-    this.coinEl.textContent = `🪙 ${I.num(Math.floor(c.coins))}`;
-    this.lvEl.textContent = c.won ? `🏆 ${I.num(c.level)}` : `⭐ ${I.num(c.level)}`;
-    this.colEl.textContent = `👨‍🚀 ${I.num(c.colonists)}/${I.num(c.capacity())}`;
-    this.invEl.replaceChildren(...ITEMS.filter((i) => c.inv[i] > 0 || c.orderable(i)).map((i) => h('div', { class: 'mf-chip' }, EMOJI[i], I.num(c.inv[i]))));
+    this.coinEl.textContent = ` ${I.num(Math.floor(c.coins))}`;
+    this.lvEl.textContent = c.won ? ` ${I.num(c.level)}` : `⭐ ${I.num(c.level)}`;
+    this.colEl.textContent = `   ${I.num(c.colonists)}/${I.num(c.capacity())}`;
+    this.invEl.replaceChildren(...ITEMS.filter((i) => c.inv[i] > 0 || c.orderable(i)).map((i) => h('div', { class: 'mf-chip' }, dotEl(i), I.num(c.inv[i]))));
     for (const [k, v] of Object.entries(this.cropBtns)) {
       const ok = c.level >= CROPS[k].level;
-      v.b.classList.toggle('sel', ok && this.selCrop === k); v.b.classList.toggle('done', !ok); v.lock.textContent = ok ? '' : `🔒 ${I.num(CROPS[k].level)}`;
+      v.b.classList.toggle('sel', ok && this.selCrop === k); v.b.classList.toggle('done', !ok); v.lock.textContent = ok ? '' : ` ${I.num(CROPS[k].level)}`;
     }
     const ready = c.orders.filter((o) => c.canSend(o)).length;
     this.ordBadge.style.display = ready ? 'flex' : 'none'; this.ordBadge.textContent = I.num(ready);
@@ -276,8 +278,8 @@ class Game {
         break;
       }
       case 'hq': this.showOrders(); break;
-      case 'home': this.sound.play('tap'); this._say(`🏠 ${I.num(Math.min(c.colonists, 99))} ${I.t('colonists')}`, 1500); break;
-      case 'spaceport': this.sound.play('tap'); this._say(c.won ? '🚀 ' + I.t('welcome') : '🚀', 1800); break;
+      case 'home': this.sound.play('tap'); this._say(` ${I.num(Math.min(c.colonists, 99))} ${I.t('colonists')}`, 1500); break;
+      case 'spaceport': this.sound.play('tap'); this._say(c.won ? ' ' + I.t('welcome') : ' ', 1800); break;
       default: break;
     }
     this._dirty();
@@ -287,7 +289,7 @@ class Game {
     const k = this.placing; const r = this.c.build(k, x, y);
     if (r.ok) { if (k !== 'field') this._endPlacing(); this._dirty(); return; }
     this.sound.play('err');
-    this._say(r.why === 'coins' ? `${I.t('needCoins')} (🪙 ${I.num(r.cost)})` : r.why === 'level' ? `${I.t('needLevel')} ${I.num(r.level)}` : r.why === 'max' ? I.t('maxed') : I.t('needSpot'));
+    this._say(r.why === 'coins' ? `${I.t('needCoins')} ( ${I.num(r.cost)})` : r.why === 'level' ? `${I.t('needLevel')} ${I.num(r.level)}` : r.why === 'max' ? I.t('maxed') : I.t('needSpot'));
   }
   _beginPlacing(kind) {
     this._closeModal(); this.placing = kind; this.placeW = BUILD[kind].w; this._spots();
@@ -305,8 +307,8 @@ class Game {
     const r = REGIONS[id]; const c = this.c;
     if (c.level < r.level) { this.sound.play('err'); this._say(`${I.t('regionAt')} ${I.num(r.level)}`); return; }
     const can = c.coins >= r.cost;
-    this._modal(h('div', { class: 'mf-card' }, h('div', { class: 'mf-title' }, `🗺️ ${lt(REGION_NAMES[id])}`), h('div', { class: 'mf-small' }, I.t('openRegion')),
-      h('div', { class: 'mf-pill' }, `🪙 ${I.num(r.cost)}`),
+    this._modal(h('div', { class: 'mf-card' }, h('div', { class: 'mf-title' }, `  ${lt(REGION_NAMES[id])}`), h('div', { class: 'mf-small' }, I.t('openRegion')),
+      h('div', { class: 'mf-pill' }, ` ${I.num(r.cost)}`),
       h('button', { class: `mf-btn${can ? '' : ' dark'}`, onclick: () => { const x = c.unlockRegion(id); if (x.ok) { this._closeModal(); this._dirty(); } else { this.sound.play('err'); this._say(I.t('needCoins')); } } }, I.t('open')),
       h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('cancel'))));
   }
@@ -319,16 +321,16 @@ class Game {
       const list = h('div', { class: 'mf-list' });
       for (const k of Object.keys(BUILD)) {
         const d = BUILD[k]; const cost = c.costOf(k); const locked = c.level < d.level; const maxed = c.count(k) >= d.max; const can = !locked && !maxed && c.coins >= cost;
-        list.append(h('div', { class: `mf-item${locked || maxed ? ' dim' : ''}` }, h('i', {}, EMOJI[k]),
-          h('div', { class: 'grow' }, nm(k), h('small', {}, locked ? `🔒 ${I.t('lockedLevel')} ${I.num(d.level)}` : `${I.t('owned')}: ${I.num(c.count(k))}`)),
-          maxed ? h('span', {}, '✓') : h('button', { class: `mf-mini${can ? '' : ' off'}`, onclick: () => { if (locked) { this.sound.play('err'); this._say(`${I.t('needLevel')} ${I.num(d.level)}`); } else if (!can) { this.sound.play('err'); this._say(I.t('needCoins')); } else this._beginPlacing(k); } }, `🪙 ${I.num(cost)}`)));
+        list.append(h('div', { class: `mf-item${locked || maxed ? ' dim' : ''}` }, h('i', {}, dotEl(k)),
+          h('div', { class: 'grow' }, nm(k), h('small', {}, locked ? ` ${I.t('lockedLevel')} ${I.num(d.level)}` : `${I.t('owned')}: ${I.num(c.count(k))}`)),
+          maxed ? h('span', {}, '✓') : h('button', { class: `mf-mini${can ? '' : ' off'}`, onclick: () => { if (locked) { this.sound.play('err'); this._say(`${I.t('needLevel')} ${I.num(d.level)}`); } else if (!can) { this.sound.play('err'); this._say(I.t('needCoins')); } else this._beginPlacing(k); } }, ` ${I.num(cost)}`)));
       }
       const gc = c.goatCost(); const gl = c.level < 1;
-      list.append(h('div', { class: 'mf-item' }, h('i', {}, '🐐'), h('div', { class: 'grow' }, nm('goat'), h('small', {}, `${I.t('owned')}: ${I.num(c.goatCount())}`)),
-        h('button', { class: `mf-mini${c.coins >= gc && !gl ? '' : ' off'}`, onclick: () => { const r = c.buyGoat(); if (r.ok) { this._dirty(); this.refreshPanel && this.refreshPanel(); } else { this.sound.play('err'); this._say(r.why === 'pen' ? I.t('needPen') : I.t('needCoins')); } } }, `🪙 ${I.num(gc)}`)));
+      list.append(h('div', { class: 'mf-item' }, h('i', {}, ' '), h('div', { class: 'grow' }, nm('goat'), h('small', {}, `${I.t('owned')}: ${I.num(c.goatCount())}`)),
+        h('button', { class: `mf-mini${c.coins >= gc && !gl ? '' : ' off'}`, onclick: () => { const r = c.buyGoat(); if (r.ok) { this._dirty(); this.refreshPanel && this.refreshPanel(); } else { this.sound.play('err'); this._say(r.why === 'pen' ? I.t('needPen') : I.t('needCoins')); } } }, ` ${I.num(gc)}`)));
       return list;
     };
-    const card = h('div', { class: 'mf-card' }); const render = () => card.replaceChildren(h('div', { class: 'mf-title' }, '🏗️ ' + I.t('buildTitle')), body(), h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close')));
+    const card = h('div', { class: 'mf-card' }); const render = () => card.replaceChildren(h('div', { class: 'mf-title' }, '  ' + I.t('buildTitle')), body(), h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close')));
     render(); this._modal(card); this.refreshPanel = render;
   }
   showOrders() {
@@ -339,10 +341,10 @@ class Game {
       const list = h('div', { class: 'mf-list' });
       for (const o of c.orders) {
         const can = c.canSend(o);
-        list.append(h('div', { class: 'mf-item' }, h('i', {}, '📦'), h('div', { class: 'grow' }, this._chips(o.need, c.inv), h('small', {}, `${I.t('reward')}: 🪙 ${I.num(o.reward)}`)),
+        list.append(h('div', { class: 'mf-item' }, h('i', {}, ' '), h('div', { class: 'grow' }, this._chips(o.need, c.inv), h('small', {}, `${I.t('reward')}: ${I.num(o.reward)}`)),
           h('button', { class: `mf-mini${can ? '' : ' off'}`, onclick: () => this._send(o.id) }, can ? I.t('send') : I.t('need'))));
       }
-      card.replaceChildren(h('div', { class: 'mf-title' }, '📦 ' + I.t('ordersTitle')), list, h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close')));
+      card.replaceChildren(h('div', { class: 'mf-title' }, ' ' + I.t('ordersTitle')), list, h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close')));
     };
     render(); this._modal(card); this.refreshPanel = render;
   }
@@ -355,9 +357,9 @@ class Game {
     if (this.mode !== 'play') return;
     const c = this.c; const card = h('div', { class: 'mf-card' });
     const render = () => {
-      if (c.won) { card.replaceChildren(h('div', { class: 'mf-title' }, '🏆 ' + I.t('allDone')), h('div', { class: 'mf-small' }, I.t('welcomeText')), h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close'))); return; }
+      if (c.won) { card.replaceChildren(h('div', { class: 'mf-title' }, ' ' + I.t('allDone')), h('div', { class: 'mf-small' }, I.t('welcomeText')), h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close'))); return; }
       const list = h('div', { class: 'mf-list' });
-      for (const t of c.tasks()) list.append(h('div', { class: `mf-item${t.done ? ' dim' : ''}` }, h('i', {}, t.done ? '✅' : '🎯'),
+      for (const t of c.tasks()) list.append(h('div', { class: `mf-item${t.done ? ' dim' : ''}` }, h('i', {}, t.done ? '✅' : ' '),
         h('div', { class: 'grow' }, taskText(t), h('div', { class: 'mf-prog' }, h('b', { style: `width:${Math.round(t.v / t.n * 100)}%` }))), h('span', {}, `${I.num(t.v)}/${I.num(t.n)}`)));
       card.replaceChildren(h('div', { class: 'mf-title' }, `⭐ ${I.t('level')} ${I.num(c.level)}`), h('div', { class: 'mf-small' }, lt(LEVEL_TITLES[c.level - 1])), list, h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close')));
     };
@@ -368,16 +370,16 @@ class Game {
     const c = this.c; const last = c.level >= MAX_LEVEL; this.sound.play('ready');
     const next = LEVELS[Math.min(c.level, MAX_LEVEL - 1)]; // the unlocks of the level that comes next
     const card = h('div', { class: 'mf-card' },
-      h('div', { class: 'mf-title' }, last ? `🎉 ${I.t('finalTitle')}` : `🎉 ${I.t('levelDone')} ${I.num(c.level)}`),
+      h('div', { class: 'mf-title' }, last ? ` ${I.t('finalTitle')}` : ` ${I.t('levelDone')} ${I.num(c.level)}`),
       h('div', { class: 'mf-small' }, I.t(c.gender === 'girl' ? 'win_f' : 'win_m')),
       last ? h('div', { class: 'mf-small' }, I.t('finalText')) : h('div', { class: 'mf-small' }, `${I.t('newIn')}:`),
       last ? null : h('div', { class: 'mf-list' }, (next.unlock.length ? next.unlock : []).map((u) => h('div', { class: 'mf-item' }, unlockText(u)))),
-      h('div', { class: 'mf-pill' }, `${I.t('bonus')}: 🪙 ${I.num(levelBonus(c.level))}`),
+      h('div', { class: 'mf-pill' }, `${I.t('bonus')}: ${I.num(levelBonus(c.level))}`),
       h('button', { class: 'mf-btn', onclick: () => { this.levelModal = false; this._closeModal(); c.advance(); this._dirty(); } }, last ? I.t('shuttleBtn') : `${I.t('nextLevel')} ${I.num(c.level + 1)}`));
     this.levelModal = true; this._modal(card, { dismiss: false });
   }
   _win() {
-    this._modal(h('div', { class: 'mf-card' }, h('div', { class: 'mf-title' }, '🚀 ' + I.t('welcome')), h('div', { class: 'mf-small' }, I.t('welcomeText')), h('div', { class: 'mf-pill' }, `👨‍🚀 ${I.num(this.c.colonists)}`),
+    this._modal(h('div', { class: 'mf-card' }, h('div', { class: 'mf-title' }, ' ' + I.t('welcome')), h('div', { class: 'mf-small' }, I.t('welcomeText')), h('div', { class: 'mf-pill' }, `   ${I.num(this.c.colonists)}`),
       h('button', { class: 'mf-btn', onclick: () => { this._closeModal(); this.cel = null; this.layer.classList.remove('cel'); this._refit(false); this._save(true); } }, I.t('keep')),
       h('button', { class: 'mf-btn dark', onclick: () => { this._closeModal(); this.cel = null; this.layer.classList.remove('cel'); this._save(true); this.showMenu(); } }, I.t('menu'))), { dismiss: false });
   }
@@ -424,16 +426,16 @@ class Game {
       case 'plant': s.play('plant'); break;
       case 'harvest': s.play('harvest'); this._fxAt(e.x, e.y, `+${I.num(e.n)} ${EMOJI[e.crop]}`); break;
       case 'ripe': if (this.clock - this.ripeT > 0.7) { this.ripeT = this.clock; s.play('ripe'); } break;
-      case 'milk': s.play('milk'); this._fxAt(e.x, e.y, `+${I.num(e.n)} 🥛`); break;
+      case 'milk': s.play('milk'); this._fxAt(e.x, e.y, `+${I.num(e.n)} `); break;
       case 'feed': s.play('feed'); break;
       case 'milkready': s.play('goat'); break;
       case 'load': s.play('load'); break;
       case 'made': s.play('harvest'); this._fxAt(e.x, e.y, `+${I.num(e.n)} ${EMOJI[e.good]}`); break;
       case 'done': s.play('done'); break;
-      case 'goat': s.play('goat'); this._fxAt(e.x, e.y, '🐐 +1'); break;
+      case 'goat': s.play('goat'); this._fxAt(e.x, e.y, ' +1'); break;
       case 'build': s.play('build'); this._fxAt(e.x, e.y, EMOJI[e.kind]); this._burst(...sp(this, e.x + 0.5, e.y + 0.5, 6), 14, ['#ffe08a', '#fff', '#ff9a5a']); if (e.kind === 'home' || e.kind === 'field') this.hudKey = ''; break;
       case 'region': s.play('region'); this._refit(false); { const r = REGIONS[e.id]; this._burst(...sp(this, r.x + r.w / 2, r.y + r.h / 2, 6), 30, ['#ffe08a', '#7af0b0', '#fff', '#ff8aa8']); } break;
-      case 'deliver': s.play('drone'); setTimeout(() => s.play('coin'), 800); this.drones.push({ t: 0, dur: 2.2, reward: e.reward }); setTimeout(() => this.fx.push({ gx: HQ.x + 1, gy: HQ.y + 1, t: 0, text: `+${I.num(e.reward)} 🪙` }), 900); break;
+      case 'deliver': s.play('drone'); setTimeout(() => s.play('coin'), 800); this.drones.push({ t: 0, dur: 2.2, reward: e.reward }); setTimeout(() => this.fx.push({ gx: HQ.x + 1, gy: HQ.y + 1, t: 0, text: `+${I.num(e.reward)} ` }), 900); break;
       case 'colonist': s.play('colonist'); { const homes = c.blds.filter((b) => b.k === 'home'); const hm = homes[(e.n - 1) % Math.max(1, homes.length)]; if (hm) this.pods.push({ gx: hm.x + 0.5, gy: hm.y + 1.4, t: 0 }); } break;
       case 'levelready': this._levelReady(); break;
       case 'level': s.play('levelup'); this._refit(false); this._burst(this.cw / 2, this.ch / 3, 40, ['#ffe08a', '#7af0b0', '#fff', '#ff8aa8']); this.hudKey = ''; break;

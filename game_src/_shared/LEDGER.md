@@ -95,3 +95,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - sky_ace: emoji removed, CSS bomb/coin icons; BEFORE/AFTER clip sent to main.
 - marble_dozer: dozer3d.js 3D bulldozer + glossy 3D marbles as sprites. Arena is a fixed portrait trapezoid so in landscape everything is tiny (bot did not drive); not clip-worthy. Held. Needs landscape arena rework.
 - mars_farm: actors3d.js (3D astronaut colonists, goats) wired in draw.js; unverified in play (new game starts empty, needs build bot). HUD, bubbles and crop buttons full of emoji tofu; fix next. Held.
+- mars_farm: emoji removed everywhere, drawn colored item dots (HUD, chips, bubbles). Walker/goat 3D still unverified in play. Held.
