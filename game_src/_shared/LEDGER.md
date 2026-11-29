@@ -104,3 +104,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - hot_spring: 3D gatherer + fox sprites (actors3d.js), clip recorded, HELD (HUD tofu icons, guests/scene still 2D).
 - hot_spring: emoji stripped from HUD/end screens.
 - rug_cleaning: emoji stripped from HUD/menus (still 2D canvas).
+- marble_dozer: landscape arena fills height (was tiny); dozer still small, held.

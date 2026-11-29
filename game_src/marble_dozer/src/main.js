@@ -132,10 +132,10 @@ class Game2 {
     this.u = Math.min(this.cw, this.ch * 0.62) / 100;
     this.root.style.setProperty('--u', `${this.u}px`);
     // the arena on the screen: a trapezoid (narrower at the top), centred
-    const kBottom = Math.min((this.cw * 0.94) / AW, (this.ch * 0.74) / AH);
+    const kBottom = Math.min((this.cw * 0.94) / AW, (this.ch * (this.cw > this.ch ? 0.9 : 0.74)) / AH);
     this.k = kBottom;
     this.ax = this.cw / 2;
-    this.ay = this.ch * 0.2;
+    this.ay = this.ch * (this.cw > this.ch ? 0.07 : 0.2);
     this.ah = AH * kBottom * 0.92;
     this.mat = null;
   }
