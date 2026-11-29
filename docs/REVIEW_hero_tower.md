@@ -175,8 +175,21 @@ washes at 0.10 alpha). **Clarity fix (07db1100):** washes, bands and
 room tints roughly doubled, palms taller, Philae's Nile band raised.
 Suite 29/29.
 
-**Cycles 3–4:** two confirmation rounds required after 07db1100 —
-see docs/AI_WORK_LOG_CERT_B.md.
+**Cycle 3 (browser) — clarity ❌ AGAIN, caught by frame review:**
+the run itself was clean (all 8 chapters, correct probes, 0 errors),
+but the Shali frame showed the dressing was still unreadable: the
+bottom-rooted palms stand where the tower body covers them.
+**Fix round 3 (6c4a0ae3):** margin dressing in the always-visible
+side sky — margin palms for Nubia + Shali, a margin pylon + crescent
+for Philae. Re-eyeball of the post-fix Shali frame: two dark palm
+silhouettes stand in the side sky — the oasis reads at a glance.
+
+**Cycles 3–4 (post-fix runs, ~/workspace/audit/cert_b/hero_tower/):**
+both CLEAN — fresh Play, all 8 `.ht-seg` chapters with correct
+(theme, place) probes, old + garbage saves safe, 0 page errors.
+
+**Verdict: CERTIFIED** — two consecutive clean rounds after the
+final fix, 4 cycles total.
 
 **Perf:** canvas game; rAF under 4× throttle mean 332 ms — an
 environment floor on this shared VM, not device evidence. The

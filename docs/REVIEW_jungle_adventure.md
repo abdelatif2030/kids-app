@@ -104,7 +104,11 @@ are the entry — level 1's card click from the menu covers the fresh
 flow). Perf: rAF under 4× throttle mean 380 ms over 60 frames —
 environment floor, not device evidence.
 
-**Cycle 3:** one confirmation round — see docs/AI_WORK_LOG_CERT_B.md.
+**Cycle 3 (browser, ~/workspace/audit/cert_b/jungle_adventure/cycle3/):**
+CLEAN — 0 errors; 12/12 cards clicked; saves handled as in cycle 2.
+
+**Verdict: CERTIFIED** — two consecutive clean rounds (cycles 2–3),
+minimum 3 cycles met.
 
 **Add-to-instinct candidates:** none new found.
 

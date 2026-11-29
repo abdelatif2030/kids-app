@@ -364,7 +364,7 @@ function drawPicnic(g, W, H, plate, layout, v = 0) {
   const skyH = Math.max(cy - pr * 1.02, H * 0.14);
   g.fillStyle = lin(g, 0, 0, 0, skyH, '#aee3ff', '#d8f4ff'); g.fillRect(0, 0, W, skyH);
   // sun + clouds
-  const sx = W * (0.1 + 0.09 * v); const sy = skyH * 0.42; // Sweep B: the sun travels per level const sr = Math.min(W, H) * 0.045;
+  const sx = W * (0.1 + 0.09 * v); const sy = skyH * 0.42; const sr = Math.min(W, H) * 0.045; // Sweep B: the sun travels per level
   g.save(); g.shadowColor = 'rgba(255,200,60,.85)'; g.shadowBlur = 20; g.fillStyle = '#ffd23e'; g.beginPath(); g.arc(sx, sy, sr, 0, TAU); g.fill(); g.restore();
   g.fillStyle = 'rgba(255,255,255,.92)';
   for (const [clx, cly, cls] of [[W * 0.42, skyH * 0.4, 1], [W * 0.74, skyH * 0.55, 0.75], [W * 0.9, skyH * 0.3, 0.6]]) {

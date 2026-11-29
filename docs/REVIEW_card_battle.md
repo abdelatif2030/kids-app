@@ -174,8 +174,15 @@ by the ResizeObserver when the battle UI lays out — rebaked with no
 duel, overwriting start()'s themed bake. **Fix (53d53f0b):** `_proj`
 now rebakes `this.duel ?? null`. Suite 19/19 after both fixes.
 
-**Cycles 3–4:** two confirmation rounds required after 53d53f0b —
-see docs/AI_WORK_LOG_CERT_B.md.
+**Cycles 3–4 (browser, ~/workspace/audit/cert_b/card_battle/):**
+both CLEAN — tour clicks entered all 8 duels (real stop names:
+Aswan, Philae, Luxor Temple, Saqqara, Giza, Old Cairo, Qaitbey,
+Grand Egyptian Museum), album opened, 0 page errors. Frame proof
+the rebake fix works: duel 4 (Saqqara) plays in a violet arena with
+a gold rim — nothing like the classic blue of cycle 2.
+
+**Verdict: CERTIFIED** — two consecutive clean rounds after the
+final fix, 4 cycles total.
 
 **Perf:** canvas game; rAF under 4× throttle mean 219 ms in cycle 2 —
 environment floor on this shared VM, not device evidence.

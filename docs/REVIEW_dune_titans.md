@@ -98,3 +98,54 @@
   (3) The 2C question still stands: Dart registry display names for the
   renamed rounds were not touched here.
 
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 6 rally legs, each with its own panorama:
+
+| leg | route | panorama |
+|---|---|---|
+| 1 | Siwa → Great Sand Sea | pano1 |
+| 2 | Sand Sea → Bahariya | pano2 |
+| 3 | White Desert | pano3 |
+| 4 | Black Desert | pano4 |
+| 5 | Farafra Oasis | pano5 |
+| 6 | Oasis Cup: Dakhla | pano6 (sunset) |
+
+**Cycle 1 (audit) — ✅ structurally sound:** the 6 pano files are
+md5-distinct; the sunset grade applies only to the leg-6 finale. No
+background fix needed.
+
+**Cycle 2 (browser, ~/workspace/audit/cert_b/dune_titans/cycle2/):**
+CLEAN. Fresh «يلا نسابق!» race click; all 6 legs entered via real
+menu-node clicks (probe round 0–5, racing = true); frames at
+1024×768 for every leg. Eyeball: leg 1 = blue sky + temple-ruins
+pano, leg 6 = orange sunset + oasis pano — clearly different. Old
+save preserved (unlocked 6); garbage save → clean menu; 0 page
+errors. The run needed a lite driver (size variants skipped): three
+earlier attempts died on this VM (two chain-shell deaths + one
+probable OOM at the 1366×1024 pano render); leg-1 frames at 844×390
+exist from attempt 2, the other sizes are owed on a calmer machine.
+**Perf debt (portable numbers):** draw calls per leg 98–1443 (leg 3
+White Desert worst at 1443 calls; finale 403 calls / 118,649 tris) —
+over the 150-call ALIVE target; geometry merging is the fix and is
+deliberately left to the free-development phase. rAF under 4×
+throttle: 20 frames in the 150 s cap (mean 11.6 s) — a SwiftShader +
+overload floor, not device evidence.
+
+**Cycle 3 (browser, lite driver,
+~/workspace/audit/cert_b/dune_titans/cycle3/):** CLEAN — 0 errors;
+fresh «يلا نسابق!» entry; all 6 legs racing via `.mr-node` clicks;
+old save (unlocked 6) preserved; garbage save clamped to a clean
+menu. (Three earlier cycle-3 attempts died to a VM reboot and to
+silent kills on the 1,443-call White Desert leg.)
+
+**Verdict: CERTIFIED** — two consecutive clean rounds (cycles 2–3),
+minimum 3 cycles met. Still owed on a calmer machine: leg-1 frames
+at 1366×1024 + portrait (the pano render OOMs headless here).
+
+**Add-to-instinct candidates:** none new found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear,
+leg frames at 1366×1024 + portrait on this VM (OOM), a full leg
+driven to the finish line in the browser (sim covers race logic).

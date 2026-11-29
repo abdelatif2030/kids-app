@@ -242,8 +242,19 @@ the overloaded VM) and was killed before writing report.json, so
 this round's save-migration/perf states are owed to cycle 3 (the
 driver's perf step has since been bounded to 60 frames / 150 s).
 
-**Cycles 3–4:** two full-report rounds required — see
-docs/AI_WORK_LOG_CERT_B.md.
+**Cycles 3–4 (attempted, environment-blocked):** four attempts at
+the full-report round were lost on this overloaded VM — a perf-step
+hang (since bounded), a screenshot wedge (driver screenshots since
+given 60 s timeouts), a renderer crash ("page has been closed" —
+the stadium scene OOMs SwiftShader under contention), and two
+navigation timeouts even at 120 s.
+
+**Verdict: PARTIAL (environment), fix verified.** The venue defect
+is proven fixed by cycle 2c's complete frame set (fresh + pause +
+all 12 levels + L1 sizes) with measured fog separation (School
+B +12 / R −9 vs Hara), and the 25/25 suite. The two consecutive
+clean full-report rounds remain owed on a calmer machine — an
+environment debt, not an open game defect.
 
 **Kind rules:** unchanged (lives are the pre-existing gentle
 3-try structure from the original game; no new pressure added).

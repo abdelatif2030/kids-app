@@ -72,3 +72,51 @@ intact in all of them.
 leftover; this slice was the per-sky look only. Skies 2, 3, 4, 6, 7, 8, 9
 are covered by the unit tests and the shared `_applySky` path rather than
 individual screenshots. Not tested on a real device.
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 10 runs, each under its own named sky (palette
+top colour from sim PALETTES):
+
+| # | sky | top |
+|---|---|---|
+| 1 | سماء القاهرة (Cairo) | #d9a860 golden |
+| 2 | — | #dd943a amber |
+| 3 | — | #63b8e4 blue-teal |
+| 4 | — | #38b1d6 sky blue |
+| 5 | — | #2ab8ab turquoise |
+| 6 | سماء سيناء (Sinai) | #c284b4 pink |
+| 7 | — | #46a87a green |
+| 8 | — | #ddd2a6 pearl |
+| 9 | — | #d67f2c orange |
+| 10 | — | #468bd4 deep blue |
+
+**Cycle 1 (audit) — ✅ structurally sound:** 10 pairwise-distinct
+palettes (unit-tested in 2E); the shared backdrop image is tinted per
+sky. No background fix needed.
+
+**Cycle 2 (browser, ~/workspace/audit/cert_b/cloud_dash/cycle2/):**
+CLEAN. Fresh «يلا نجري» click; all 10 level cards really clicked and
+in play (probe n = 1–10); frames at 1024×768 for every level + level
+1 at 844×390 / 1366×1024 / portrait. Eyeball: level 1 warm
+golden-peach Cairo sky vs level 6 pink Sinai sky — clearly different
+worlds. Old save preserved (unlocked 10); garbage save → clean
+defaults; 0 page errors. **Perf debt:** 257–299 draw calls per level
+(15.2k tris) — over the 150-call ALIVE target on every level;
+geometry merging is the fix, left to the free-development phase.
+rAF under 4× throttle mean 4.7 s/frame over 32 frames — a
+SwiftShader + overload floor, not device evidence.
+
+**Cycle 3 (browser, ~/workspace/audit/cert_b/cloud_dash/cycle3/):**
+CLEAN — 0 errors; 10/10 levels in play again; old save (10)
+preserved; garbage save clamped to 1. (First cycle-3 attempt died
+on a hung screenshot; the drivers' screenshots now carry 60 s
+timeouts.)
+
+**Verdict: CERTIFIED** — two consecutive clean rounds (cycles 2–3),
+minimum 3 cycles met.
+
+**Add-to-instinct candidates:** none new found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear, a full
+run finished in the browser (sim tests cover run logic).

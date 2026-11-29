@@ -88,3 +88,46 @@ chapter-complete line was screenshot-verified.
 **Not tested:** a real device / WebView; the chapter-complete lines for
 18/27/36 in-browser (same code path as 9, which was verified); English UI
 frames (names come from the same ar/en arrays the tests pin).
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 36 levels = 4 chapters × 9 (triples 5 → 34,
+kinds 3 → 12, layers 2 → 6 across the climb):
+
+| chapter | levels | board |
+|---|---|---|
+| 1 | 1–9 | shop (bakery) |
+| 2 | 10–18 | ramadan (Ramadan nights) |
+| 3 | 19–27 | mawled (Moulid stall) |
+| 4 | 28–36 | picnic (gingham picnic) |
+
+**Cycle 1 (audit) — ❌ found:** 9 levels shared each board scene
+exactly. **Fix (9ffda946):** per-level dressing variant (level % 9) —
+rotating table tints, rotated bunting/jar colours, shifted decor
+seeds, travelling picnic sun, shifted gingham/awning phases. Test
+pins all 9 variants inside every chapter. Suite 18/18.
+
+**Cycle 2 (browser) — ❌ REAL BUG caught:** all 36 levels were really
+clicked and entered (probes n = 1–36), old save (20) and garbage
+save handled — but the run logged 10 × `ReferenceError: sr is not
+defined`. Root cause: the sun-travel edit placed a `//` comment
+mid-line in drawPicnic, commenting out `const sr = …` on the same
+line — the picnic board's background broke for levels 28–36 (+1
+menu draw). **Fix (c3945791):** declaration restored; every other
+sweep-touched file was scanned for the same mid-line-comment trap
+(none found). Suite 18/18 after the fix.
+
+**Cycles 3–4 (browser, ~/workspace/audit/cert_b/sweet_tray/):**
+both CLEAN — all 36 levels really clicked in each round (probes
+n = 1–36), **0 page errors** (the picnic chapter plays clean; the
+`sr` bug is dead), old save (20) preserved, garbage save clamped.
+
+**Verdict: CERTIFIED** — two consecutive clean rounds after the
+final fix, 4 cycles total.
+
+**Perf:** canvas 2D; rAF under 4× throttle mean 520 ms over 60
+frames — environment floor, not device evidence.
+
+**Add-to-instinct candidates:** none new found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear.

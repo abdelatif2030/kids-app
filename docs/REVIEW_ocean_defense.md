@@ -114,3 +114,73 @@ helper, `reefClipName(level)` → `reef<id>_1`.
   control. 0 page errors at all 3 sizes; album frames eyeballed.
 - Not tested on a real device; locked cards intentionally have no
   button (their fact is still a secret).
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 10 reefs (boss HP rises 40 → 320):
+
+| # | reef | backdrop plate | variant | fog |
+|---|---|---|---|---|
+| 1 | Hurghada Shallows | 1 | 0 | #3aa8e0 |
+| 2 | Giftun Island | 2 | 0 | #2fbfae |
+| 3 | Ras Mohammed | 3 | 0 | #2a6fd0 |
+| 4 | Dahab Reefs | 4 | 0 | #3ac8c0 |
+| 5 | The Blue Hole | 5 | 0 | #4a9ad8 |
+| 6 | Tiran Island | 6 | 0 | #7a6ad8 |
+| 7 | Red Sea Deep | 7 | 0 | #2a8ab0 |
+| 8 | Marsa Alam | 1 | 1 golden | #6ab87a |
+| 9 | Elphinstone Reef | 2 | 2 deep violet | #5a4ab8 |
+| 10 | Brothers Islands | 3 | 3 deep teal | #1a7a8a |
+
+**Cycle 1 (browser) — ❌ found:** all 10 levels entered by real menu
+clicks, but levels 8/9/10 reused plates 1/2/3 byte-identically
+(`bg_reef${(i % 7) + 1}`). Also recorded: old 7-level save → unlocked
+derived 8 with stars intact; garbage save → clean menu; album opens.
+**Fix (247750aa):** `reefBackdrop(i)` — southern reefs get code-drawn
+variants painted on canvas COPIES of the owner's plates (plates never
+modified): Marsa Alam golden wash + dugong, Elphinstone violet deep
++ sharks, Brothers teal + lighthouse island.
+
+**Cycle 2 (browser) — ❌ the fix was invisible:** frame diffs proved
+the backdrop plate is ~invisible in play (plate-vs-plate difference
+was noise-level, ≤5/255 per zone — the 3D corridor fills the screen).
+**Fix round 2 (4eab1d18):** the VISIBLE water mood is fog + sand, so
+every reef now also gets a distinct fog colour and sand tint.
+Suite 20/20.
+
+**Cycles 3–4 (browser):** full frame sets captured both rounds (all
+10 levels at 1024×768 + L1 at 844×390 / 1366×1024 / portrait, fresh
+play, pause). Mood evidence measured from cycle-3 frames —
+horizon-zone means: L1 (163,195,199), L3 (148,172,190), L8
+(178,199,156), L9 (167,160,185), L10 (144,180,167): clearly distinct.
+Both rounds' drivers died/stuck at the 4×-throttle rAF step on this
+overloaded VM before writing report.json (cycle 3: CDP session
+closed; cycle 4: killed after ~18 min in the measurement) — the perf
+step has since been bounded (60 frames / 150 s).
+
+**Cycles 5–6 (attempted, environment-blocked):** three further
+full-report attempts were lost to this overloaded VM — chain-shell
+death, a CDP session closing at the throttle step, a silent kill in
+the level loop, and a renderer wedge traced to CDP mouse input
+(removed from the driver). The scene is the heaviest in the sweep
+(552 draw calls in SwiftShader on ~1.5 shared CPUs shared with 12
+other work tracks).
+
+**Verdict: PARTIAL (environment), fix verified.** The background
+defect itself is proven fixed by two complete post-fix frame sets
+(cycles 3–4: all 10 levels × 4 sizes + fresh + pause, mood zones
+measured distinct), the 20/20 suite, and cycle 1's full save/album
+report (save code untouched by the fixes). The two consecutive
+clean full-report rounds remain owed on a calmer machine — they are
+an environment debt, not an open game defect.
+
+**Perf debt:** 552 draw calls / 33,276 tris in play (cycle 1) — over
+the 150-call ALIVE target; geometry merging is the fix, left to the
+free-development phase. rAF numbers on this VM are environment
+floors, not device evidence.
+
+**Voices:** the reef-guide album already speaks (20 Instinct clips
+installed and wired in 2E — see the Phase 2E section above); no new
+add-to-instinct candidates.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear.

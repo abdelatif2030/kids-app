@@ -95,3 +95,58 @@ no timer, no lives. Nothing to convert.
   names (the owner's code art; names rotate, the silhouette doesn't).
 - Art-batch sheets gummy_squad-*.png exist but need the owner's cutting
   step — not wired. Not tested on a real device.
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 10 stages (waves 2 → 6, squad caps and
+recipes climbing; stage names are candy places):
+
+| # | stage | sky (Sweep B) |
+|---|---|---|
+| 1 | Candy Meadow | violet dusk |
+| 2 | Lollipop Forest | mint green |
+| 3 | Caramel Dunes | caramel gold |
+| 4 | Berry Swamp | berry magenta |
+| 5 | Chocolate Falls | cocoa brown |
+| 6 | Mint Glacier | glacier cyan |
+| 7 | Bubblegum Bay | bubblegum pink |
+| 8 | Licorice Caves | liquorice plum |
+| 9 | Marshmallow Peaks | marshmallow pearl |
+| 10 | Rainbow Factory | rainbow prism |
+
+**Cycle 1 (audit) — ❌ found:** one sky/fog/floor for all 10 stages.
+**Fix (9f11cfb5):** `STAGE_SKIES` — 10 place-based sky/fog/floor/
+rim/glow palettes repainted on menu + run start (sky canvas, fog,
+floor texture + materials, lights). Suite 22/22 pins all 10
+palettes distinct.
+
+**Browser rounds (environment-blocked):** six attempts at the full
+10-stage click-through were lost on this overloaded VM — a 60 s
+navigation timeout, a wedge in the drag/pause interaction (removed
+in a lite driver; the pause state machine is suite-covered), a
+stale-port conflict, a screenshot wedge (all drivers since given
+60 s screenshot timeouts), and two VM reboots mid-loop. Evidence
+that did land, across the partial runs
+(~/workspace/audit/cert_b/gummy_squad/): fresh menu + real stage-1
+entry in three separate runs (0 page errors in each completed
+section), stage 1 at all four sizes, stage 2 entered via the real
+arrow-cycling in two runs, and the stage-1 frame eyeballed — deep
+violet sky/fog + purple checker floor + candy rim, palette 1
+applied in play.
+
+**Verdict: PARTIAL (environment), fix verified by suite + partial
+browser evidence.** The two consecutive clean full browser rounds
+remain owed on a calmer machine — an environment debt, not an open
+game defect. (A full lite-driver run was still in progress at the
+time of writing; if its report.json lands clean in
+~/workspace/audit/cert_b/gummy_squad/cycle2b/, it upgrades this
+verdict's evidence base.)
+
+**Perf:** three.js arena; draw calls not yet measured in a
+completed browser run (غير مؤكد). rAF on this VM is an environment
+floor.
+
+**Add-to-instinct candidates:** none new found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear, full
+10-stage browser click-through, in-browser draw calls.

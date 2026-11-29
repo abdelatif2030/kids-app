@@ -130,6 +130,10 @@ export function paintSky(w, h, theme, place) {
     g.beginPath(); g.moveTo(0, h); g.lineTo(0, h * 0.9); g.quadraticCurveTo(w * 0.3, h * 0.8, w * 0.55, h * 0.9); g.quadraticCurveTo(w * 0.8, h * 0.97, w, h * 0.88); g.lineTo(w, h); g.closePath(); g.fill();
     palmSilhouette(g, w * 0.13, h * 0.97, h * 0.24, 'rgba(60,36,8,0.85)');
     palmSilhouette(g, w * 0.87, h * 0.95, h * 0.18, 'rgba(60,36,8,0.85)');
+    // margin palms: the tower covers the bottom-centre dressing, so the
+    // place must also read in the always-visible side sky (Sweep B cycle-3 catch)
+    palmSilhouette(g, w * 0.045, h * 0.8, h * 0.22, 'rgba(60,36,8,0.9)');
+    palmSilhouette(g, w * 0.9, h * 0.82, h * 0.17, 'rgba(60,36,8,0.9)');
   } else if (place === 'shali') { // Siwa: oasis pool + palms over the ice sky
     g.fillStyle = 'rgba(30,200,170,0.15)'; g.fillRect(0, 0, w, h);
     g.fillStyle = 'rgba(214,164,80,0.68)';
@@ -137,6 +141,8 @@ export function paintSky(w, h, theme, place) {
     g.fillStyle = 'rgba(40,160,190,0.5)'; g.beginPath(); g.ellipse(w * 0.5, h * 0.95, w * 0.1, h * 0.025, 0, 0, TAU); g.fill();
     palmSilhouette(g, w * 0.28, h * 0.97, h * 0.23, 'rgba(24,60,30,0.88)');
     palmSilhouette(g, w * 0.7, h * 0.98, h * 0.17, 'rgba(24,60,30,0.88)');
+    palmSilhouette(g, w * 0.045, h * 0.8, h * 0.22, 'rgba(24,60,30,0.92)');
+    palmSilhouette(g, w * 0.9, h * 0.82, h * 0.17, 'rgba(24,60,30,0.92)');
   } else if (place === 'philae') { // Philae: the temple island in the Nile over the fire sky
     g.fillStyle = 'rgba(40,40,160,0.20)'; g.fillRect(0, 0, w, h);
     const ny = h * 0.8;
@@ -144,6 +150,11 @@ export function paintSky(w, h, theme, place) {
     g.fillStyle = ng; g.fillRect(0, ny, w, h - ny);
     g.fillStyle = 'rgba(255,255,255,0.5)';
     for (let i = 0; i < 26; i++) { const px = ((i * 197) % 100) / 100 * w, py = ny + ((i * 89) % 100) / 100 * (h - ny) * 0.8; g.fillRect(px, py, Math.max(2, w * 0.012), 1.6); }
+    // margin pylon + crescent: readable in the side sky beside the tower
+    g.fillStyle = 'rgba(16,10,40,0.88)';
+    g.beginPath(); g.moveTo(w * 0.015, ny + h * 0.02); g.lineTo(w * 0.035, ny - h * 0.05); g.lineTo(w * 0.075, ny - h * 0.05); g.lineTo(w * 0.095, ny + h * 0.02); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(255,246,200,0.9)'; g.beginPath(); g.arc(w * 0.06, h * 0.1, h * 0.035, 0, TAU); g.fill();
+    g.fillStyle = 'rgba(40,40,160,0.55)'; g.beginPath(); g.arc(w * 0.075, h * 0.09, h * 0.03, 0, TAU); g.fill();
     g.fillStyle = 'rgba(16,10,40,0.85)';
     g.beginPath(); g.moveTo(w * 0.36, ny); g.lineTo(w * 0.42, ny - h * 0.07); g.lineTo(w * 0.46, ny - h * 0.07); g.lineTo(w * 0.47, ny); g.lineTo(w * 0.53, ny); g.lineTo(w * 0.54, ny - h * 0.07); g.lineTo(w * 0.58, ny - h * 0.07); g.lineTo(w * 0.64, ny); g.closePath(); g.fill();
   }

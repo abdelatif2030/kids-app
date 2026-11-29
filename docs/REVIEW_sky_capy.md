@@ -101,7 +101,13 @@ floor on this shared VM, not device evidence. Note: stop frames were
 captured with each stop's story card up (the card is part of the
 journey flow; gameplay runs behind it, state `play`).
 
-**Cycle 3:** confirmation round — see docs/AI_WORK_LOG_CERT_B.md.
+**Cycle 3 (browser, ~/workspace/audit/cert_b/sky_capy/cycle3/):**
+CLEAN — 0 errors; all 8 stops in play with the exact fixed pairs
+(0,0), (1,1), (2,2), (1,0), (2,1), (0,2), (1,2), (0,1); old +
+garbage saves handled.
+
+**Verdict: CERTIFIED** — two consecutive clean rounds (cycles 2–3),
+minimum 3 cycles met.
 
 **Kind rules:** unchanged — no timers/lives added; a failed stop is
 retried, completed stops stay completed; badges only for

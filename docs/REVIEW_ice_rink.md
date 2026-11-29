@@ -118,3 +118,60 @@ won all 16 chapters in order and reached/won the show finale.
 **Not tested:** on a real device; the chapter-select grid with all 16
 buttons was not in the saved verify frames (menu text was verified by the
 harness). No new voices or images were generated.
+
+## Certification Sweep B (2026-11-28)
+
+**Level inventory** — 16 chapters (bosses at 6/12/15, show finale 16):
+
+| # | chapter | grade |
+|---|---|---|
+| 1 | Sharm Start | sea blue |
+| 2 | Rink Friends | rose |
+| 3 | Snowball Match | mint |
+| 4 | Slush Pool | pool blue |
+| 5 | Mall of Egypt Walls | gold |
+| 6 | Captain Snow (boss) | indigo |
+| 7 | The Big Match | ember |
+| 8 | Healers Rest | healer green |
+| 9 | The Two Giants | violet |
+| 10 | The Little Swarm | orange |
+| 11 | Ice Team Camp | deep teal |
+| 12 | Catherine Final (boss) | royal indigo |
+| 13 | Alexandria Corniche Rink | corniche teal |
+| 14 | Genena Mall Rink | mall pink |
+| 15 | Catherine Champions Cup (boss) | cup gold |
+| 16 | Sharm Skating Show | sunset |
+
+**Cycle 1 (audit) — ❌ found:** one painted festival backdrop + one
+fixed rink scene for all 16 chapters. **Fix (46875197):**
+`CHAPTER_GRADES` — per-chapter tint wash over the margins, a bunting
+garland in the chapter's colours, and the crowd dressed in them.
+Test pins 16 distinct tints + buntings.
+
+**Test-suite note:** the npm suite was twice cut at ~113 s by 120 s
+exec caps and looked like a hang; run uncapped it passes **20/20**
+(the bounded-search robot wins all 16 levels; robot test 22.8 min of
+starved wall time vs 6.1 s CPU in an 82 s IR_LEVEL=1 pass — pure VM
+contention, not a defect).
+
+**Cycle 2 (browser):** first attempt INVALID — the driver's
+level-select regex missed the real «المراحل» label (fresh Play entry
+was proven: mode play, level 1, turn 1). **Cycle 2b** (fixed config,
+~/workspace/audit/cert_b/ice_rink/cycle2b/): CLEAN — fresh Play, all
+16 chapters really clicked with correct level probes (1–16), old
+12-chapter save preserved, garbage save clamped, 0 page errors.
+Eyeball: chapter 13's margins are corniche-teal with a teal/yellow
+bunting garland across the top — the grade reads clearly in play.
+
+**Cycle 3 (browser, ~/workspace/audit/cert_b/ice_rink/cycle3/):**
+CLEAN — 0 errors; 16/16 chapters clicked again.
+
+**Verdict: CERTIFIED** — two consecutive clean rounds (cycles 2b–3),
+minimum 3 cycles met.
+
+**Perf:** canvas 2D; rAF under 4× throttle mean 343 ms over 60
+frames — environment floor, not device evidence.
+
+**Add-to-instinct candidates:** none new found.
+
+**غير مؤكد (unverified):** real device/WebView, audio by ear.
