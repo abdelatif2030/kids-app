@@ -9,7 +9,7 @@ import { loadSprites, makePaintedFigure } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const FOX_CLIPS = { go: 2, pickup: 2, charge: 2, bump: 3, near: 1, win: 2 };
-import { mat, makeFox, makeVehicle, makeTrain, makeLog, makeTree, makeBerry, makeDen, laneTexture } from './models.js';
+import { mat, makeFox, makeVehicle, makeTrain, makeLog, makeTree, makePalm, makeWhaleBones, makeMushroomRocks, makeBerry, makeDen, laneTexture } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, h } from './ui.js';
@@ -165,6 +165,29 @@ class Game {
         this.trains.push({ m: tr, row, lights });
       }
     });
+    // G1 landmark set-pieces: the famous places get the landmark a child would remember them by. Pure
+    // build-time scenery beside the board (outside every lane), so the crossing itself is untouched.
+    if (i === 0 || i === 3 || i === 8) { // the oases — Siwa, Farafra, Fayoum: date palms beyond the trees
+      for (const [px, pz, ps] of [[-(COLS + 6) * C, -3 * C, 1.15], [(COLS + 6) * C, -3 * C, 0.95], [-(COLS + 6) * C, -(this.trip.den - 2) * C, 1.0], [(COLS + 6) * C, -(this.trip.den - 2) * C, 1.25]]) {
+        const palm = makePalm(ps);
+        palm.position.set(px, 0, pz);
+        palm.rotation.y = px * 0.7;
+        s.add(palm);
+      }
+    }
+    if (i === 2) { // the White Desert: mushroom rocks of chalk
+      for (const [px, pz, ps] of [[-(COLS + 3.5) * C, -4 * C, 1.3], [(COLS + 3.5) * C, -(this.trip.den - 3) * C, 1.6]]) {
+        const rocks = makeMushroomRocks(ps);
+        rocks.position.set(px, 0, pz);
+        s.add(rocks);
+      }
+    }
+    if (i === 7) { // Wadi El Hitan: the fossil whale's ribcage arching out of the sand
+      const bones = makeWhaleBones(1.5);
+      bones.position.set((COLS + 3.5) * C, 0, -5 * C);
+      bones.rotation.y = -0.5;
+      s.add(bones);
+    }
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshLambertMaterial({ color: tint.ground }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, -0.31, 20 - C / 2);

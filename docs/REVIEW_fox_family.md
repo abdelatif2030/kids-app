@@ -202,3 +202,45 @@ fox_family, install to `assets/games/fox_family/voice/<lang>/picnic<id>_1.mp3` (
   a defect found by this sweep).
 - Draw calls / triangles not read from the live renderer (not exposed); perf evidence is build-time-only
   changes + frame behaviour.
+
+---
+
+## Free-Development G1 — true fennec ears + landmark set-pieces (2026-11-29)
+
+Two standing notes from certification are closed here. The sim is untouched (12/12 tests unchanged);
+this is model work and build-time scenery.
+
+### 1. The foxes are fennecs now
+`makeFox` carried a note owed since Phase 2D: «the fox models are still not re-eared into true fennecs».
+The old ears were small red-fox cones (0.1 × 0.24) with a **dark tip** — a red-fox marking a fennec does
+not have. They are now the animal's signature: **big fan ears** (cone 0.17 × 0.46, flattened front-to-back,
+tilted slightly outward) with a **cream inner ear** and no dark tip. Cubs get the same ears — on a fennec
+cub the ears are famously oversized, which reads even better at 0.55 scale. Deliberately NOT changed: the
+orange coat, white muzzle and tail tip, and Mama's lavender bow and scarf — that is the owner's card
+identity, not a zoology error.
+
+### 2. Landmark set-pieces
+The journeys cross famous places, and now three of them carry the landmark a child would remember:
+- **The oases (Siwa #1, Farafra #4, Fayoum #9): date palms** — leaning ringed trunks, a crown of seven
+  fronds and two clusters of dates, standing beyond the tree line on both sides of the board.
+- **The White Desert (#3): mushroom rocks** — wind-carved chalk stems with wide caps on a sand apron,
+  the desert's own sculpture garden.
+- **Wadi El Hitan (#8): the fossil whale** — five ivory ribs arching over a spine with the long skull at
+  the front, half out of the sand beside the crossing.
+All set-pieces are pure build-time scenery placed outside every lane (x beyond ±(COLS+3.5)·C), so the
+crossing, the traffic and the save are exactly as certified; they cost a handful of static meshes on
+three journeys and nothing anywhere else.
+
+### Tests / build / verify
+- `npm test`: **12/12 pass** (sim untouched). `npm run build`: game.js 135.5 KB.
+- Browser (own harness `~/tools/recorder/g1_fox_family.mjs`, frames in
+  `~/workspace/projects/g1_work/frames/fox_family/`): full-save menu → Siwa (palms + the re-eared fox,
+  close-up frame eyeballed), White Desert (mushroom rocks), Wadi El Hitan (whale ribs); keyboard hops;
+  frames at 844×390 / 1024×768 / 1366×1024 + portrait 390×844; **0 page errors** in every session.
+
+### غير مؤكد (unconfirmed)
+- Sound/voice by ear — unchanged from certification (nothing audio was touched).
+- Real-device play; set-piece silhouettes on a small phone are frame-checked at portrait size only.
+- Whether the owner prefers the menu header art (which still shows dark ear tips in its three fox
+  faces) redrawn to match the new in-game ears — that is menu art, outside this game's models, and it
+  was left exactly as it was.

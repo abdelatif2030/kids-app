@@ -55,10 +55,17 @@ export function makeFox(cub = false) {
   for (const s of [-1, 1]) {
     head.add(ball(0.07, mat(0x1a1010), s * 0.11, 0.06, -0.22, 1, 1.2, 0.7, 10));
     head.add(ball(0.025, mat(0xffffff), s * 0.11 + 0.02, 0.09, -0.27, 1, 1, 0.5, 6));
-    const ear = cone(0.1, 0.24, orange, s * 0.17, 0.27, 0.02, 4);
-    ear.rotation.z = -s * 0.25;
+    // G1: true fennec fans — a fennec's ears are nearly as tall as its head, cream inside, and carry NO
+    // dark tip (that was a red-fox marking). The orange coat, white muzzle and (for Mama) the lavender
+    // bow and scarf are the owner's card identity and stay exactly as they were.
+    const ear = cone(0.17, 0.46, orange, s * 0.19, 0.36, 0.03, 6);
+    ear.scale.z = 0.45;
+    ear.rotation.z = -s * 0.18;
     head.add(ear);
-    head.add(cone(0.05, 0.12, dark, s * 0.19, 0.36, 0.02, 4).rotateZ(-s * 0.25));
+    const inner = cone(0.11, 0.32, mat(0xffe8cc), s * 0.19, 0.34, -0.03, 6);
+    inner.scale.z = 0.3;
+    inner.rotation.z = -s * 0.18;
+    head.add(inner);
     head.add(ball(0.05, mat(0xff9aa8), s * 0.17, -0.06, -0.18, 1, 0.6, 0.4, 8));
   }
   if (!cub) {
@@ -146,6 +153,68 @@ export function makeLog(len, kind) {
   log.rotation.z = Math.PI / 2;
   g.add(log);
   for (const s of [-1, 1]) { const end = cyl(0.3, 0.3, 0.02, mat(0xe8c890), s * (len / 2 + 0.005), 0.1, 0, 12); end.rotation.z = Math.PI / 2; g.add(end); }
+  return g;
+}
+
+/** A date palm (G1 set-piece for the oasis journeys): a gently leaning trunk of stacked rings and a
+ *  crown of arching fronds with two clusters of dates. */
+export function makePalm(s = 1) {
+  const g = new THREE.Group();
+  const trunkM = mat(0x8a6a4a);
+  let x = 0;
+  let y = 0;
+  for (let i = 0; i < 5; i++) {
+    g.add(cyl(0.13 - i * 0.01, 0.15 - i * 0.01, 0.56, trunkM, x, y + 0.27, 0, 8));
+    x += 0.09;
+    y += 0.5;
+  }
+  const top = new THREE.Group();
+  top.position.set(x, y + 0.05, 0);
+  for (let k = 0; k < 7; k++) {
+    const a = (k / 7) * Math.PI * 2;
+    const frond = ball(0.5, mat(k % 2 ? 0x3a9a4a : 0x49b356), Math.cos(a) * 0.6, 0.16 - Math.abs(Math.sin(a)) * 0.05, Math.sin(a) * 0.6, 1.6, 0.1, 0.38, 8);
+    frond.rotation.y = -a;
+    top.add(frond);
+  }
+  top.add(ball(0.09, mat(0xe8a83a), 0.16, -0.14, 0.1, 1, 1.5, 1, 8));
+  top.add(ball(0.09, mat(0xe8a83a), -0.13, -0.16, -0.08, 1, 1.5, 1, 8));
+  g.add(top);
+  g.scale.setScalar(s);
+  return g;
+}
+
+/** The Wadi El Hitan signature (G1 set-piece): a fossil whale's ribcage — ivory arcs over a spine,
+ *  with the long skull at the front. The valley of the whales, beside the road home. */
+export function makeWhaleBones(s = 1) {
+  const g = new THREE.Group();
+  const bone = mat(0xf0ead8);
+  for (let i = 0; i < 5; i++) {
+    const r = 1.15 - Math.abs(i - 2) * 0.16;
+    const rib = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 6, 14, Math.PI), bone);
+    rib.position.set(0, 0.05, -0.9 + i * 0.45);
+    g.add(rib);
+  }
+  const spine = cyl(0.07, 0.07, 2.4, bone, 0, 0.14, 0, 8);
+  spine.rotation.x = Math.PI / 2;
+  g.add(spine);
+  g.add(ball(0.3, bone, 0, 0.16, 1.55, 0.8, 0.55, 1.7, 10));
+  g.scale.setScalar(s);
+  return g;
+}
+
+/** White Desert mushroom rocks (G1 set-piece): wind-carved chalk stems with wide caps on a sand apron. */
+export function makeMushroomRocks(s = 1) {
+  const g = new THREE.Group();
+  const chalk = mat(0xf2ede2);
+  const rock = (x, z, hgt, r) => {
+    g.add(cyl(r * 0.45, r * 0.62, hgt, chalk, x, hgt / 2, z, 10));
+    g.add(ball(r, chalk, x, hgt + r * 0.22, z, 1.25, 0.55, 1.25, 12));
+  };
+  rock(0, 0, 0.9, 0.75);
+  rock(1.15, 0.45, 0.55, 0.5);
+  rock(-0.95, 0.5, 0.38, 0.42);
+  g.add(ball(1.5, mat(0xe8dcc2), 0, -0.28, 0.1, 1, 0.3, 1, 12));
+  g.scale.setScalar(s);
   return g;
 }
 
