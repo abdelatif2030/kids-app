@@ -105,3 +105,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - hot_spring: emoji stripped from HUD/end screens.
 - rug_cleaning: emoji stripped from HUD/menus (still 2D canvas).
 - marble_dozer: landscape arena fills height (was tiny); dozer still small, held.
+- pin_puzzle: candies drawn 1.5x, HUD emoji replaced.

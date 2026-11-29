@@ -169,7 +169,7 @@ class Game {
     for (let i = 1; i <= LEVELS; i++) {
       const open = i <= this.save.unlocked; const st = this.save.stars[i] || 0;
       grid.append(h('button', { class: `pp-lv${open ? '' : ' lock'}`, disabled: open ? null : true, 'aria-label': `${I.t('level')} ${I.num(i)}`, onclick: () => { this.sound.play('tap'); this.startLevel(i - 1); } },
-        h('i', {}, open ? I.num(i) : '🔒'), h('span', {}, h('b', { style: 'color:#ffd23a;font-weight:900' }, '★'.repeat(st)), h('b', { style: 'opacity:.45;font-weight:900' }, '★'.repeat(open ? 3 - st : 0)))));
+        h('i', {}, open ? I.num(i) : '-'), h('span', {}, h('b', { style: 'color:#ffd23a;font-weight:900' }, '★'.repeat(st)), h('b', { style: 'opacity:.45;font-weight:900' }, '★'.repeat(open ? 3 - st : 0)))));
     }
     this.layer.append(h('div', { class: 'pp-dim' }, h('div', { class: 'pp-card' }, h('div', { class: 'pp-title' }, I.t('levels')), grid, h('button', { class: 'pp-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
     this._soundPill();
@@ -186,7 +186,7 @@ class Game {
     this.layer.append(h('div', { class: 'pp-top' },
       h('div', { class: 'pp-sbtn' }, btn('', I.t('menu'), '☰', () => this.showPause()), btn('', I.t('restart'), '↻', () => this.restart()), this.undoBtn),
       h('div', { class: 'pp-mid' }, h('div', { class: 'pp-pill' }, `${I.t('level')} ${I.num(this.puzzleLevel + 1)}`, ' · ', this.cntEl), h('div', { class: 'pp-bar', style: 'width:100%' }, this.barEl)),
-      h('div', { class: 'pp-sbtn' }, btn('', I.t('hint'), '💡', () => this.showHint()), btn('', 'sound', this.sound.muted ? '🔇' : '🔊', () => { this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this.post({ type: 'save', save: this.save }); this.soundBtn.textContent = this.sound.muted ? '🔇' : '🔊'; }))));
+      h('div', { class: 'pp-sbtn' }, btn('', I.t('hint'), '?', () => this.showHint()), btn('', 'sound', this.sound.muted ? 'x' : '))', () => { this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this.post({ type: 'save', save: this.save }); this.soundBtn.textContent = this.sound.muted ? 'x' : '))'; }))));
     this.soundBtn = this.layer.querySelectorAll('.pp-sbtn')[1].lastChild;
     this.tipEl = h('div', { class: 'pp-tip' }, '');
     this.layer.append(this.tipEl);
@@ -266,7 +266,7 @@ class Game {
       if (p.state !== 'play') break;
     }
     if (this.acc > 0.1) this.acc = 0;
-    this.cntEl.textContent = `🍬 ${I.num(Math.min(p.inJar, p.target))}/${I.num(p.target)}`;
+    this.cntEl.textContent = `${I.num(Math.min(p.inJar, p.target))}/${I.num(p.target)}`;
     this.barEl.style.width = `${Math.min(100, (p.inJar / p.target) * 100)}%`;
     if (!this.hintId && this.puzzleLevel < 2 && p.moves === 0 && this.clock - (this.hintT || 0) > 8) { this.hintId = p.hint(); this.hintT = this.clock; }
     for (const f of this.fx) f.t += dt;
@@ -319,7 +319,7 @@ class Game {
 
   _sprite(c) {
     if (!this.sprites) {
-      const d = Math.ceil(R * 2.2 * this.s * this.dpr) + 2; this.sprites = [];
+      const d = Math.ceil(R * 3.3 * this.s * this.dpr) + 2; this.sprites = [];
       for (const [lt, dk] of CANDY) {
         try { this.sprites.push(candySprite(lt, dk, d)); continue; } catch (e) { /* fall back to the drawn ball */ }
         const cv = document.createElement('canvas'); cv.width = cv.height = d; const g = cv.getContext('2d'); const r = d / 2 - 1;
@@ -342,7 +342,7 @@ class Game {
     this._lava(g);
     for (const sg of p.segs) if (sg.k === 'wood' || sg.k === 'ramp') this._plank(g, sg);
     // balls
-    const d = R * 2.2 * s;
+    const d = R * 3.3 * s;
     for (const b of p.balls) { if (!b.alive) continue; g.drawImage(this._sprite(b.c), this._X(b.x) - d / 2, this._Y(b.y) - d / 2, d, d); }
     // jar glass and counter
     g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(this._X(JAR.x1), this._Y(JAR.top - 0.4), (JAR.x2 - JAR.x1) * s, (H - JAR.top + 0.4) * s);
@@ -389,7 +389,7 @@ class Game {
       const k = (Math.sin(this.clock * 6) + 1) / 2;
       g.strokeStyle = `rgba(255,255,255,${0.5 + k * 0.5})`; g.lineWidth = s * 0.14; g.beginPath(); g.arc(this._X(q.hx), this._Y(q.hy), s * (0.5 + k * 0.25), 0, 6.3); g.stroke();
       g.font = `${s * 1.0}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('👆', this._X(q.hx), this._Y(q.hy) + s * (0.9 + k * 0.2));
+      g.beginPath(); g.arc(this._X(q.hx), this._Y(q.hy) + s * (0.9 + k * 0.2), s * 0.22, 0, 6.3); g.fillStyle='rgba(255,255,255,.85)'; g.fill(); g.strokeStyle='#e8892b'; g.lineWidth=3; g.stroke();
     }
   }
 
