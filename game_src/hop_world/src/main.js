@@ -136,7 +136,7 @@ class Game {
     this.voice.say('go');
     this.level = i;
     this.w = new World({ level: i, seed: 5, easy: this.easy });
-    this.mode = 'play'; this.fx = []; this.bumps.clear(); this.timers = []; this.acc = 0; this.padDir = 0; this.jumpBtn = false;
+    this.mode = 'play'; this.fx = []; this.bumps.clear(); this.timers = []; this.acc = 0; this.padDir = 0; this.jumpBtn = false; this.landT = -9; this.runDustT = 0;
     this._sprites(this.w.world);
     this.cam.x = 0; this.camSnap = true;
     this.layer.replaceChildren(); this.sound.setMode(this.w.world);
@@ -205,6 +205,8 @@ class Game {
 
   _update(dt) {
     const w = this.w;
+    const p = w.p;
+    const prevGround = p.ground; const prevVy = p.vy;
     this.acc += dt;
     let n = 0;
     while (this.acc >= 1 / 60 && n < 5) {
@@ -213,6 +215,19 @@ class Game {
       for (const e of w.step(1 / 60, this._input())) this._event(e);
       if (was === 'play' && w.state !== 'play') break;
     }
+    // G2 juice: landing squash + dust (the sim has no land event; a ground
+    // transition with downward speed is the landing), and run-dust puffs.
+    if (!prevGround && p.ground && prevVy > 3 && w.state === 'play') {
+      this.landT = this.clock;
+      this._burst(p.x + 0.4, p.y + p.h, prevVy > 9 ? 9 : 5, ['#fff', '#e8e0d0'], 'dust', 2.4);
+    }
+    if (p.ground && Math.abs(p.vx) > 3 && w.state === 'play') {
+      this.runDustT = (this.runDustT ?? 0) - dt;
+      if (this.runDustT <= 0) {
+        this.runDustT = 0.13;
+        this.fx.push({ kind: 'dust', x: p.x + 0.4 - Math.sign(p.vx) * 0.3, y: p.y + p.h - 0.04, vx: -Math.sign(p.vx) * (0.5 + Math.random() * 0.6), vy: -0.5 - Math.random() * 0.5, t: 0, life: 0.38, col: '#ffffff', r: 0.05 + Math.random() * 0.04 });
+      }
+    }
     this.coinEl.textContent = I.num(w.coins); this.lifeEl.textContent = I.num(w.lives);
     for (const f of this.fx) { f.t += dt; if (f.vx !== undefined) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 14 * dt; } }
     this.fx = this.fx.filter((f) => f.t < (f.life || 0.7));
@@ -220,7 +235,7 @@ class Game {
     for (const t of this.timers) t.t -= dt;
     const due = this.timers.filter((t) => t.t <= 0); this.timers = this.timers.filter((t) => t.t > 0); due.forEach((t) => t.fn());
     // camera
-    const vw = this.cw / this.ts; const p = w.p;
+    const vw = this.cw / this.ts;
     const tx = clamp(p.x + 0.4 + p.face * 1.2 - vw * (this.portrait ? 0.4 : 0.38), 0, Math.max(0, w.len - vw));
     this.cam.x = this.camSnap ? tx : this.cam.x + (tx - this.cam.x) * Math.min(1, dt * 7);
     this.camSnap = false;
@@ -312,7 +327,8 @@ class Game {
       }
       const p = w.p;
       const hop = w.state === 'won' ? Math.abs(Math.sin(this.clock * 8)) * 0.3 : 0;
-      drawHero(g, { x: sx(p.x + p.w / 2), y: sy(p.y + p.h) - hop * ts, s: ts, face: p.face, vx: w.state === 'won' ? 0 : p.vx, vy: p.vy, ground: p.ground, t: this.clock, h: p.h, girl: this.girl, inv: p.inv });
+      const sq = this.landT !== undefined ? Math.max(0, 1 - (this.clock - this.landT) / 0.18) : 0; // G2 landing squash
+      drawHero(g, { x: sx(p.x + p.w / 2), y: sy(p.y + p.h) - hop * ts, s: ts, face: p.face, vx: w.state === 'won' ? 0 : p.vx, vy: p.vy, ground: p.ground, t: this.clock, h: p.h, girl: this.girl, inv: p.inv, sq });
       for (const f of this.fx) {
         const k = f.t / (f.life || 0.7);
         g.globalAlpha = Math.max(0, 1 - k);

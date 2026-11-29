@@ -225,3 +225,40 @@ new verbs.
 - German/French HUD place names (ar/en only, as before 2F).
 - A human child's full 16-level playthrough (browser bot + sim bot
   only).
+
+## G2 free-dev pass (2026-11-29) — landing & running juice
+
+### What changed
+- `src/main.js`: landing detection in `_update` (ground transition with
+  fall speed > 3) records `landT` and fires a dust burst (bigger for
+  hard falls); run dust puffs at the trailing foot every 0.13 s while
+  running on the ground. The squash factor `sq` (0.18 s decay) is passed
+  to `drawHero`.
+- `src/art.js`: `drawHero` applies the landing squash
+  (`scale(1 + 0.26·sq, 1 − 0.3·sq)`) on top of the existing air stretch.
+- The sim is **untouched** — level layouts 1–8 stay byte-pinned and no
+  rng is consumed by the juice (guarded by a new test). Game id,
+  placement and save format unchanged. No new sounds were invented:
+  the sim has no land event and the audio set has no land clip, so the
+  juice is visual only.
+
+### Evidence
+- npm test **16/16** (3 new juice tests: landing wiring, run dust,
+  sim-untouched guard; the pinned-layout + sim-bot 16/16 tests still
+  pass — winnability is proven deterministically by the sim bot).
+  Build green.
+- Certification harness, two cycles on the final build (`g2_1`,
+  `g2_2`): **errors [] / errorCount 0 both**; fresh menu 16 levels /
+  15 locked; touch pad moves + jumps the hero; gentle-lose card seen;
+  pre-2F old save (unlocked 8) loads and plays; VoiceCoach 9 s / 4 s;
+  frames at 844×390 / 1024×768 / 1366×1024 + portrait.
+- Browser autopilot wins: g2_1 **15/16** (L16 lost at x=293 of 354
+  under heavy VM load), g2_2 **13/16** (L4/L6/L7 lost under load;
+  **L16 won**). Every level has a browser-bot win on this build across
+  the two cycles; the variance is the real-time bot's frame-rate
+  sensitivity on the shared VM, the same behaviour Sweep A documented.
+
+### «غير مؤكد» (unconfirmed)
+- The squash/dust feel judged from code + frames, not from a human
+  watching sustained motion on a real device.
+- Real-device frame rate (unchanged from Sweep A).

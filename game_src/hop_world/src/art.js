@@ -188,6 +188,7 @@ export function drawHero(g, o) {
   g.translate(o.x, o.y); g.scale(s * o.face, s);
   const k = Math.min(1, Math.abs(o.vy) / 16);
   if (air) g.scale(1 - 0.12 * k, 1 + 0.16 * k);
+  if (o.sq) g.scale(1 + 0.26 * o.sq, 1 - 0.3 * o.sq); // G2: landing squash (o.sq decays 1→0 in main)
   const bob = !air && speed > 0.1 ? Math.abs(Math.sin(ph)) * 0.07 : !air ? Math.sin(t * 3) * 0.012 : 0;
   g.translate(0, -bob);
   g.lineWidth = 0.055; g.lineJoin = 'round'; g.strokeStyle = '#4a2a12';
