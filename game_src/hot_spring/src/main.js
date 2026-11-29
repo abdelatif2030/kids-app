@@ -188,7 +188,7 @@ class Game {
     this._clear();
     this._demo();
     this.sound.setMode('menu');
-    const best = this.save.bestTime ? `🏆 ${t('best')}: ${fmtTime(this.save.bestTime)}` : '';
+    const best = this.save.bestTime ? ` ${t('best')}: ${fmtTime(this.save.bestTime)}` : '';
     this.layer.append(h('div', { class: 'hs-dim' }, h('div', { class: 'hs-card' },
       h('div', { class: 'hs-logo' }, t('title')),
       h('div', { class: 'hs-small' }, t('goal')),
@@ -209,15 +209,15 @@ class Game {
     this.cam = { x: this.c.me.x, y: this.c.me.y };
     this._clear();
     this.sound.setMode('play');
-    this.coinEl = h('span', {}, '🪙 0');
+    this.coinEl = h('span', {}, ' 0');
     this.stackEl = h('span', {}, '');
-    this.lampEl = h('span', {}, '🏮 0/10');
+    this.lampEl = h('span', {}, ' 0/10');
     this.heatBar = h('b', { style: 'width:60%' });
-    const back = h('button', { class: 'hs-round', 'aria-label': t('menu'), onclick: () => this.showMenu() }, '☰');
-    const pause = h('button', { class: 'hs-round', 'aria-label': t('paused'), onclick: () => this.togglePause() }, '⏸');
+    const back = h('button', { class: 'hs-round', 'aria-label': t('menu'), onclick: () => this.showMenu() }, '≡');
+    const pause = h('button', { class: 'hs-round', 'aria-label': t('paused'), onclick: () => this.togglePause() }, 'II');
     const sl = h('span', { class: 'hs-slice' });
     const top = h('div', { class: 'hs-top' }, back, h('div', { class: 'hs-pill' }, this.coinEl), h('div', { class: 'hs-pill' }, sl, this.stackEl), h('div', { class: 'hs-pill' }, this.lampEl), pause);
-    const top2 = h('div', { class: 'hs-top hs-heat', style: 'top:calc(var(--u)*15.5)' }, h('span', {}, '❄️'), h('div', { class: 'hs-bar' }, this.heatBar), h('span', {}, '♨️'));
+    const top2 = h('div', { class: 'hs-top hs-heat', style: 'top:calc(var(--u)*15.5)' }, h('span', {}, ''), h('div', { class: 'hs-bar' }, this.heatBar), h('span', {}, ''));
     this.hintEl = h('div', { class: 'hs-hint', style: 'top:calc(var(--u)*23)' });
     this.layer.append(top, top2, this.hintEl);
     this._soundPill();
@@ -246,10 +246,10 @@ class Game {
     this.post({ type: 'save', save: this.save });
     this.sound.play('win');
     this.layer.append(h('div', { class: 'hs-dim' }, h('div', { class: 'hs-card' },
-      h('div', { class: 'hs-title' }, '🏮 ', t('done')),
+      h('div', { class: 'hs-title' }, ' ', t('done')),
       h('div', { class: 'hs-small' }, t('doneText')),
-      h('div', { class: 'hs-pill' }, `😊 ${t('guests')}: ${num(c.thawed)}`),
-      h('div', { class: 'hs-pill' }, `⏱️ ${t('time')}: ${fmtTime(secs)}`),
+      h('div', { class: 'hs-pill' }, ` ${t('guests')}: ${num(c.thawed)}`),
+      h('div', { class: 'hs-pill' }, ` ${t('time')}: ${fmtTime(secs)}`),
       h('div', { class: 'hs-small' }, t('win')),
       h('button', { class: 'hs-btn', onclick: () => { this._clear(); this.start(); } }, t('again')),
       h('button', { class: 'hs-btn dark', onclick: () => this.showMenu() }, t('menu')))));
@@ -308,13 +308,13 @@ class Game {
       switch (e.type) {
         case 'cut': if (Math.hypot(e.x - c.me.x, e.y - c.me.y) < 14) this.sound.play('cut'); break;
         case 'pick': this.sound.play('pick'); break;
-        case 'drop': this.sound.play('drop'); this.fx.push({ x: e.x, y: e.y - 1.2, text: '♨️', t: 0, life: 0.8 }); this._burst(SPRING.x, SPRING.y, 2); break;
+        case 'drop': this.sound.play('drop'); this.fx.push({ x: e.x, y: e.y - 1.2, text: '', t: 0, life: 0.8 }); this._burst(SPRING.x, SPRING.y, 2); break;
         case 'splash': this.sound.play('splash'); break;
         case 'arrive': this.sound.play('arrive'); if (!this.said.guest) { this.said.guest = 1; this.hint(t('guestIn'), 3000); } break;
-        case 'thaw': this.sound.play('thaw'); this.fx.push({ x: e.x, y: e.y - 1.8, text: '😊', t: 0, life: 1.2 }); this._burst(e.x, e.y, 6); break;
+        case 'thaw': this.sound.play('thaw'); this.fx.push({ x: e.x, y: e.y - 1.8, text: '', t: 0, life: 1.2 }); this._burst(e.x, e.y, 6); break;
         case 'coin': this.sound.play('coin'); this.fx.push({ x: e.x, y: e.y - 1, text: `+${num(e.n)}`, t: 0, life: 1 }); break;
-        case 'tea': this.sound.play('tea'); this.fx.push({ x: e.x, y: e.y - 1.6, text: '🍵', t: 0, life: 1 }); break;
-        case 'buy': this.sound.play('buy'); this.hint(`${t('bought')}: ${t(UP_KEY[e.id])}`, 3200); this.fx.push({ x: e.x, y: e.y - 1.5, text: '✨', t: 0, life: 1.2 }); this._burst(e.x, e.y, 10); break;
+        case 'tea': this.sound.play('tea'); this.fx.push({ x: e.x, y: e.y - 1.6, text: '', t: 0, life: 1 }); break;
+        case 'buy': this.sound.play('buy'); this.hint(`${t('bought')}: ${t(UP_KEY[e.id])}`, 3200); this.fx.push({ x: e.x, y: e.y - 1.5, text: '', t: 0, life: 1.2 }); this._burst(e.x, e.y, 10); break;
         case 'lantern': this.sound.play('lantern'); this.hint(t('lantern'), 3200); this._burst(LANTERNS[e.i].x, LANTERNS[e.i].y, 8); break;
         case 'glow': this.sound.play('glow'); this.hint(t('glow'), 4000); break;
         case 'done': this._result(); break;
@@ -323,9 +323,9 @@ class Game {
     }
     this._particles(c, dt);
     const u = c.nextUpgrade;
-    this.coinEl.textContent = `🪙 ${num(c.coins)}`;
+    this.coinEl.textContent = ` ${num(c.coins)}`;
     this.stackEl.textContent = `${num(c.me.stack)}/${num(c.stackMax)}`;
-    this.lampEl.textContent = `🏮 ${num(c.lit)}/${num(LANTERN_AT.length)}`;
+    this.lampEl.textContent = ` ${num(c.lit)}/${num(LANTERN_AT.length)}`;
     this.heatBar.style.width = `${Math.round(c.heat * 100)}%`;
     if (c.heat < 0.28 && c.me.stack === 0 && !this.said.cool) { this.said.cool = 1; this.hint(t('cooling'), 3500); setTimeout(() => { this.said.cool = 0; }, 30000); }
     if (c.me.stack >= Math.min(c.stackMax, 4) && !this.said.spring && c.heat < 0.9) { this.said.spring = 1; this.hint(t('toSpring'), 3500); setTimeout(() => { this.said.spring = 0; }, 20000); }
@@ -530,7 +530,7 @@ class Game {
     g.strokeStyle = mix('#7fd0ff', '#ff8a3a', k); g.lineWidth = pm * 0.3;
     g.beginPath(); g.arc(x, y, R * 1.2, -Math.PI / 2, -Math.PI / 2 + k * 6.283); g.stroke();
     // little sign with the spring symbol
-    if (this.mode === 'play') this._txt('♨️', x, y + R * 1.55 + pm * 0.4, pm * 1.1, '#fff', 'rgba(30,60,90,.7)');
+    if (this.mode === 'play') this._txt('', x, y + R * 1.55 + pm * 0.4, pm * 1.1, '#fff', 'rgba(30,60,90,.7)');
   }
 
   _pad(g, c) {
@@ -546,7 +546,7 @@ class Game {
     g.beginPath(); g.arc(x, y, 2.3 * pm, 0, 6.3); g.stroke(); g.setLineDash([]);
     this._txt(u.ico, x, y + pm * 0.5, pm * 1.8, '#fff', 'rgba(40,20,0,.6)');
     this._txt(t(UP_KEY[u.id]), x, y - pm * 2.7, pm * 0.9);
-    this._txt(`🪙 ${num(u.cost)}`, x, y + pm * 2.15 + 0.4 * pm, pm * 1.0, can ? '#c8ffd8' : '#ffe9a0');
+    this._txt(` ${num(u.cost)}`, x, y + pm * 2.15 + 0.4 * pm, pm * 1.0, can ? '#c8ffd8' : '#ffe9a0');
   }
 
   _teahouseSpot(g, c) {
@@ -665,7 +665,7 @@ class Game {
       const col = i % 4; const row = Math.floor(i / 4);
       this._slice(g, tx - pm * 1.0 + col * pm * 0.66, ty - pm * 0.28 + row * pm * 0.5, pm * 0.3);
     }
-    if (m.tray >= TRAY_MAX) this._txt('✓', tx, ty - pm * 1.2, pm * 0.9, '#fff', 'rgba(20,90,40,.9)');
+    if (m.tray >= TRAY_MAX) this._txt('', tx, ty - pm * 1.2, pm * 0.9, '#fff', 'rgba(20,90,40,.9)');
   }
 
   _slice(g, x, y, r) {
@@ -834,7 +834,7 @@ class Game {
       g.beginPath(); g.ellipse(0, -s * 0.58, s * (0.72 + 0.1 * Math.sin(this.clock * 3 + q.id)), s * 0.22, 0, 0, 6.3); g.stroke();
     }
     g.restore();
-    if (q.state === 'wait' && fr > 0.5) this._txt('❄️', x, y - pm * 2.4 + Math.sin(this.clock * 3 + q.id) * pm * 0.1, pm * 0.7, '#fff', 'rgba(40,90,150,.8)');
+    if (q.state === 'wait' && fr > 0.5) this._txt('', x, y - pm * 2.4 + Math.sin(this.clock * 3 + q.id) * pm * 0.1, pm * 0.7, '#fff', 'rgba(40,90,150,.8)');
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
