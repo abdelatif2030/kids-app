@@ -10,10 +10,10 @@ import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 const S = {
   title: ['طبق الحلويات', 'Sweet Tray'], play: ['يلا نلعب', 'Play'], levels: ['المراحل', 'Levels'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'],
   how: ['دوس على الحلويات اللي مش مغطّاة، وكل ٣ زي بعض بيختفوا. لا تملّي الطبق الصغير!', 'Tap sweets that are not covered. Three of a kind vanish. Do not fill the little tray!'],
-  level: ['المرحلة', 'LEVEL'], pause: ['وقفة', 'Paused'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
-  soundOn: ['🔊 الصوت شغال', '🔊 Sound on'], soundOff: ['🔇 الصوت واقف', '🔇 Sound off'],
+  level: ['المرحلة', 'LEVEL'], pause: ['وقفة', 'Paused'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
+  soundOn: [' الصوت شغال', ' Sound on'], soundOff: [' الصوت واقف', ' Sound off'],
   undo: ['رجوع', 'Undo'], shuffle: ['اخلط', 'Shuffle'], slot: ['مكان زيادة', 'Extra slot'],
-  combo: ['كومبو', 'COMBO'], won: ['حلو أوي!', 'Sweet!'], wonText: ['فضّيت الطبق كله 🍰', 'You cleared the whole plate 🍰'],
+  combo: ['كومبو', 'COMBO'], won: ['حلو أوي!', 'Sweet!'], wonText: ['فضّيت الطبق كله ', 'You cleared the whole plate '],
   next: ['المرحلة الجاية', 'Next level'], replay: ['العب تاني', 'Play again'],
   full: ['مفيش مكان!', 'OUT OF SPACE!'], fullText: ['الطبق الصغير اتملى. جرّب تاني، من غير ما تخسر حاجة!', 'The tray is full. Try again, nothing is lost!'],
   stars: ['نجوم', 'Stars'], score: ['النقاط', 'Score'], wand: ['عصاية سحرية!', 'Magic wand!'], blocked: ['مغطّاة! شيل اللي فوقها الأول', 'Covered! Clear the ones on top first'],
@@ -229,7 +229,7 @@ class UI {
     for (let n = 1; n <= LEVELS; n++) {
       const open = n <= this.save.unlocked; const st = this.save.stars[n] || 0;
       grid.append(h('button', { class: `st-lv${open ? '' : ' lock'}`, 'aria-label': `${I.t('level')} ${n}`, onclick: () => { if (open) { this.sound.play('ui'); this.startLevel(n); } } },
-        h('i', {}, open ? I.num(n) : '🔒'), h('span', {}, open ? '⭐'.repeat(st) + '☆'.repeat(3 - st) : I.t('locked'))));
+        h('i', {}, open ? I.num(n) : ''), h('span', {}, open ? '★'.repeat(st) + '☆'.repeat(3 - st) : I.t('locked'))));
     }
     this.layer.append(h('div', { class: 'st-dim' }, h('div', { class: 'st-card', style: 'max-height:96%;width:calc(var(--u)*92)' },
       h('div', { class: 'st-title' }, I.t('levels')), grid,
@@ -247,10 +247,10 @@ class UI {
     this.layer.append(h('div', { class: 'st-top' },
       h('button', { class: 'st-round', 'aria-label': I.t('pause'), onclick: () => this.showPause() }, '⏸'),
       h('div', { class: 'st-badge' }, h('small', {}, I.t('level')), this.levelEl),
-      h('div', { class: 'st-pill st-score' }, '⭐ ', this.scoreEl)));
+      h('div', { class: 'st-pill st-score' }, '★ ', this.scoreEl)));
     this.btns = {};
     const mk = (key, icon, name) => { const cnt = h('small', {}, ''); const b = h('button', { class: 'st-bld', onclick: () => this.helper(key) }, h('i', {}, icon), h('span', {}, name), cnt); this.btns[key] = { b, cnt }; return b; };
-    this.helpBox = h('div', { class: 'st-helpers' }, mk('undo', '↩️', I.t('undo')), mk('shuffle', '🔀', I.t('shuffle')), mk('slot', '➕', I.t('slot')));
+    this.helpBox = h('div', { class: 'st-helpers' }, mk('undo', '↩', I.t('undo')), mk('shuffle', '⇄', I.t('shuffle')), mk('slot', '+', I.t('slot')));
     this.layer.append(this.helpBox);
     this.hintEl = h('div', { class: 'st-hint' }); this.layer.append(this.hintEl);
     this._layout(); this._soundPill();
@@ -291,7 +291,7 @@ class UI {
       for (let i = 0; i < 5; i++) this._burst(this.cw * (0.15 + i * 0.17), this.ch * 0.4, 14);
       this.layer.append(h('div', { class: 'st-dim' }, h('div', { class: 'st-card' },
         h('div', { class: 'st-title' }, I.t('won')), h('div', { class: 'st-small' }, I.t('wonText')),
-        h('div', { class: 'st-stars' }, [0, 1, 2].map((i) => h('span', { class: i < st ? '' : 'off' }, '⭐'))),
+        h('div', { class: 'st-stars' }, [0, 1, 2].map((i) => h('span', { class: i < st ? '' : 'off' }, '★'))),
         h('div', { class: 'st-title', style: 'font-size:calc(var(--u)*6)' }, I.t('win')),
         h('div', { class: 'st-pill' }, `${I.t('score')}: ${I.num(g.score)}`),
         this.n < LEVELS ? h('button', { class: 'st-btn', onclick: () => this.startLevel(this.n + 1) }, I.t('next')) : null,
@@ -305,8 +305,8 @@ class UI {
       const g = this.game; if (g.state !== 'lost') return;
       this.mode = 'end';
       const close = () => { this.lostEl.remove(); this.mode = 'play'; };
-      const kids = [h('div', { class: 'st-title' }, '😵 ', I.t('full')), h('div', { class: 'st-small' }, I.t('fullText'))];
-      if (g.canUndo()) kids.push(h('button', { class: 'st-btn', onclick: () => { this.helper('undo'); close(); } }, `↩️ ${I.t('undo')}`));
+      const kids = [h('div', { class: 'st-title' }, ' ', I.t('full')), h('div', { class: 'st-small' }, I.t('fullText'))];
+      if (g.canUndo()) kids.push(h('button', { class: 'st-btn', onclick: () => { this.helper('undo'); close(); } }, `↩ ${I.t('undo')}`));
       if (g.canSlot()) kids.push(h('button', { class: 'st-btn', onclick: () => { this.helper('slot'); close(); } }, `➕ ${I.t('slot')}`));
       kids.push(h('button', { class: 'st-btn alt', onclick: () => this.startLevel(this.n) }, I.t('replay')), h('button', { class: 'st-btn dark', onclick: () => this.showMap() }, I.t('levels')));
       this.lostEl = h('div', { class: 'st-dim' }, h('div', { class: 'st-card' }, ...kids));
@@ -444,13 +444,13 @@ class UI {
       const x = L.meterX; const y = L.meterY; const w = L.meterW; const hh = L.meterH * 0.62; const cy = y + L.meterH / 2;
       g.beginPath(); g.roundRect(x, cy - hh / 2, w, hh, hh / 2); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill(); g.lineWidth = u * 0.5; g.strokeStyle = '#fff'; g.stroke();
       if (p > 0) { g.beginPath(); g.roundRect(x + u * 0.3, cy - hh / 2 + u * 0.3, Math.max(hh - u * 0.6, (w - u * 0.6) * p), hh - u * 0.6, hh / 2); const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, '#ff9ec7'); gr.addColorStop(1, '#ffd23a'); g.fillStyle = gr; g.fill(); }
-      g.font = `${u * 5.4}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🪄', x - u * 3.6, cy + u * 0.2);
+      g.font = `${u * 5.4}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('', x - u * 3.6, cy + u * 0.2);
       if (game.combo > 0) { const k = game.comboT / COMBO_TIME; this._text(g, `×${I.num(game.combo)}`, L.comboX - u * 2, cy - u * 0.3, 6 + Math.min(game.combo, 5) * 0.3, '#fff27a'); g.fillStyle = 'rgba(255,255,255,.85)'; g.fillRect(L.comboX - u * 10, cy + u * 3, u * 16 * k, u * 0.8); }
     } else {
       const x = L.meterX; const y = L.meterY; const hh = L.meterW; const w = L.meterH * 0.7;
       g.beginPath(); g.roundRect(x, y, w, hh, w / 2); g.fillStyle = 'rgba(255,255,255,.75)'; g.fill(); g.lineWidth = u * 0.4; g.strokeStyle = '#fff'; g.stroke();
       if (p > 0) { g.beginPath(); g.roundRect(x + u * 0.25, y + hh - Math.max(w, (hh) * p) + u * 0.25, w - u * 0.5, Math.max(w, hh * p) - u * 0.5, w / 2); g.fillStyle = '#ffb44a'; g.fill(); }
-      g.font = `${u * 5}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('🪄', x + w / 2, y - u * 3);
+      g.font = `${u * 5}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('', x + w / 2, y - u * 3);
       if (game.combo > 0) this._text(g, `×${I.num(game.combo)}`, x + w / 2, y + hh + u * 4, 5, '#fff27a');
     }
   }

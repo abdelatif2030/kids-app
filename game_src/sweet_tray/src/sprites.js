@@ -1,3 +1,5 @@
+import { sweet3d } from './sweets3d.js';
+let no3d = false;
 // Sweet Tray art: twelve glossy, cute sweets drawn in code onto small cached canvases (bright + dimmed), and the
 // bakery background (wall, bunting, wooden table, lace doily, porcelain plate). No image files.
 const TAU = Math.PI * 2;
@@ -165,7 +167,9 @@ export function buildSprites() {
   const bright = []; const dim = [];
   for (let k = 0; k < DRAW.length; k++) {
     const raw = document.createElement('canvas'); raw.width = raw.height = SP;
-    const g = raw.getContext('2d'); g.translate(SP / 2, SP / 2 - 2); DRAW[k](g);
+    const g = raw.getContext('2d'); let done = false;
+    if (!no3d) { try { g.drawImage(sweet3d(k, SP), 0, 0); done = true; } catch (e) { no3d = true; } }
+    if (!done) { g.translate(SP / 2, SP / 2 - 2); DRAW[k](g); }
     const b = document.createElement('canvas'); b.width = b.height = SP;
     const bg = b.getContext('2d');
     bg.shadowColor = 'rgba(110,50,80,.38)'; bg.shadowBlur = 7; bg.shadowOffsetY = 5; bg.drawImage(raw, 0, 0);
