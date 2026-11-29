@@ -224,16 +224,16 @@ class Game {
   // ---------- screens ----------
   _soundPill() { const pill = h('button', { class: 'rc-soundpill', onclick: () => this.sound.unlock() }, I.t('sound')); this.layer.append(pill); const tick = () => { if (!this.root.isConnected) return; pill.style.display = !this.sound.ctx || this.sound.on || this.sound.muted ? 'none' : 'block'; setTimeout(tick, 600); }; tick(); }
   _btn(cls, label, fn) { return h('button', { class: `rc-btn ${cls}`, onclick: () => { this.sound.play('tap'); fn(); } }, label); }
-  _coinPill() { return h('div', { class: 'rc-pill' }, `💰 ${I.num(this.save.coins)}`); }
+  _coinPill() { return h('div', { class: 'rc-pill' }, ` ${I.num(this.save.coins)}`); }
   _saveNow() { this.post({ type: 'save', save: this.save }); }
 
   showMenu() {
     this.mode = 'menu'; this.job = null; this.paused = false; this.layer.replaceChildren(); this.sound.setMode(true); this._buildFrame();
-    const mute = h('button', { class: 'rc-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); mute.textContent = this.save.muted ? '🔇' : '🔊'; this._saveNow(); } }, this.save.muted ? '🔇' : '🔊');
+    const mute = h('button', { class: 'rc-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); mute.textContent = this.save.muted ? '' : ''; this._saveNow(); } }, this.save.muted ? '' : '');
     this.layer.append(h('div', { class: 'rc-top' }, mute, this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.38)' }, h('div', { class: 'rc-card rc-menu' },
         h('div', { class: 'rc-logo' }, I.t('title')), h('div', { class: 'rc-small' }, I.t('tagline')),
-        this._btn('', I.t('play'), () => this.showLevels()), this._btn('alt', `🔧 ${I.t('shop')}`, () => this.showShop()), this._btn('dark', I.t('exit'), () => this.post({ type: 'exit' })))));
+        this._btn('', I.t('play'), () => this.showLevels()), this._btn('alt', ` ${I.t('shop')}`, () => this.showShop()), this._btn('dark', I.t('exit'), () => this.post({ type: 'exit' })))));
     this._soundPill();
   }
 
@@ -249,11 +249,11 @@ class Game {
       const open = def.id <= this.save.unlocked; const st = this.save.stars[def.id] || 0;
       grid.append(h('button', { class: `rc-lv${open ? '' : ' lock'}`, onclick: () => { if (open) { this.sound.play('tap'); this._ticket(def); } else this.sound.play('no'); } },
         this._thumb(def), h('span', {}, `${I.num(def.id)}. ${def.name[I.getLang() === 'en' ? 1 : 0]}`),
-        h('small', {}, open ? `${'★'.repeat(st)}${'☆'.repeat(3 - st)}  💰${I.num(def.reward)}` : `🔒 ${I.t('locked')}`)));
+        h('small', {}, open ? `${'★'.repeat(st)}${'☆'.repeat(3 - st)}  ${I.num(def.reward)}` : ` ${I.t('locked')}`)));
     }
     this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showMenu() }, '☰'), this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.45);padding-top:calc(var(--u)*14)' }, h('div', { class: 'rc-card' },
-        h('div', { class: 'rc-title' }, I.t('pick')), grid, this._btn('alt', `🔧 ${I.t('shop')}`, () => this.showShop()))));
+        h('div', { class: 'rc-title' }, I.t('pick')), grid, this._btn('alt', ` ${I.t('shop')}`, () => this.showShop()))));
     this._soundPill();
   }
 
@@ -262,12 +262,12 @@ class Game {
     const rows = UPGRADES.map((id) => {
       const lvl = this.save.upg[id]; const maxed = lvl >= MAX_LEVEL; const cost = maxed ? 0 : upgradeCost(id, lvl);
       const can = !maxed && this.save.coins >= cost;
-      return h('div', { class: 'rc-row' }, id === 'nozzle' ? h('span', { style: 'font-size:calc(var(--u)*7)' }, '💧') : ic(id === 'brush' ? 'scrub' : id),
+      return h('div', { class: 'rc-row' }, id === 'nozzle' ? h('span', { style: 'font-size:calc(var(--u)*7)' }, '') : ic(id === 'brush' ? 'scrub' : id),
         h('span', { class: 'nm' }, I.t(`u_${id}`)), h('span', { class: 'pips' }, '●'.repeat(lvl) + '○'.repeat(MAX_LEVEL - lvl)),
-        h('button', { class: `rc-buy${can || maxed ? '' : ' no'}`, onclick: () => { if (maxed) return; if (!can) { this.sound.play('no'); return; } this.save.coins -= cost; this.save.upg[id]++; this.sound.play('buy'); this._saveNow(); this.showShop(); } }, maxed ? I.t('maxed') : `💰 ${I.num(cost)}`));
+        h('button', { class: `rc-buy${can || maxed ? '' : ' no'}`, onclick: () => { if (maxed) return; if (!can) { this.sound.play('no'); return; } this.save.coins -= cost; this.save.upg[id]++; this.sound.play('buy'); this._saveNow(); this.showShop(); } }, maxed ? I.t('maxed') : ` ${I.num(cost)}`));
     });
     this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showLevels() }, '☰'), this._coinPill()),
-      h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.5);padding-top:calc(var(--u)*14)' }, h('div', { class: 'rc-card' }, h('div', { class: 'rc-title' }, `🔧 ${I.t('shop')}`), ...rows, this._btn('', I.t('back'), () => this.showLevels()))));
+      h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.5);padding-top:calc(var(--u)*14)' }, h('div', { class: 'rc-card' }, h('div', { class: 'rc-title' }, ` ${I.t('shop')}`), ...rows, this._btn('', I.t('back'), () => this.showLevels()))));
     this._soundPill();
   }
 
@@ -324,7 +324,7 @@ class Game {
     peek.addEventListener('pointerdown', pk(true)); peek.addEventListener('pointerup', pk(false)); peek.addEventListener('pointerleave', pk(false)); peek.addEventListener('pointercancel', pk(false));
     this.peek = false;
     this.layer.append(
-      h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', 'aria-label': I.t('paused'), onclick: () => this._pause() }, '⏸'), h('div', { class: 'rc-pill' }, '💰 ', this.coinEl), h('div', { class: 'rc-pill' }, '⏱ ', this.timeEl), h('div', { class: 'rc-pill' }, '💧 ', this.waterEl)),
+      h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', 'aria-label': I.t('paused'), onclick: () => this._pause() }, '⏸'), h('div', { class: 'rc-pill' }, ' ', this.coinEl), h('div', { class: 'rc-pill' }, ' ', this.timeEl), h('div', { class: 'rc-pill' }, ' ', this.waterEl)),
       this.hintEl, h('div', { class: 'rc-pct' }, this.pctEl, h('i', {}, this.pctBar)), this.toastEl, peek, h('div', { class: 'rc-tools' }, ...this.chips, this.nextBtn));
     this._soundPill();
     this._stageUi();
@@ -390,9 +390,9 @@ class Game {
       h('div', { class: 'rc-resbody' },
         h('div', { class: 'rc-res' }, wrap, h('div', { class: 'rc-small' }, I.t('slide'))),
         h('div', { class: 'rc-res' }, stars,
-          h('div', { class: 'rc-pay' }, line(`✨ ${I.t('clean')}`, `${I.num(Math.round(clean * 100))}%`), line(`⏱ ${I.t('time')}`, mmss(j.time)), line(`💧 ${I.t('water')}`, `${I.num(Math.round(j.water))} ${I.t('litres')}`)),
-          h('div', { class: 'rc-pay' }, line(I.t('clean_pay'), `💰${I.num(pay.base)}`), line(I.t('speed_pay'), `💰${I.num(pay.speed)}`), line(I.t('water_pay'), `💰${I.num(pay.water)}`)),
-          h('div', { class: 'rc-pill', style: 'font-size:calc(var(--u)*4.4)' }, `${I.t('total')}: 💰 ${I.num(pay.total)}`),
+          h('div', { class: 'rc-pay' }, line(` ${I.t('clean')}`, `${I.num(Math.round(clean * 100))}%`), line(` ${I.t('time')}`, mmss(j.time)), line(` ${I.t('water')}`, `${I.num(Math.round(j.water))} ${I.t('litres')}`)),
+          h('div', { class: 'rc-pay' }, line(I.t('clean_pay'), `${I.num(pay.base)}`), line(I.t('speed_pay'), `${I.num(pay.speed)}`), line(I.t('water_pay'), `${I.num(pay.water)}`)),
+          h('div', { class: 'rc-pill', style: 'font-size:calc(var(--u)*4.4)' }, `${I.t('total')}:  ${I.num(pay.total)}`),
           h('div', { class: 'rc-btns' }, nextOk ? this._btn('', I.t('nextRug'), () => this.start(this.curDef.id + 1)) : null, this._btn(nextOk ? 'dark' : '', I.t('again'), () => this.start(this.curDef.id)), this._btn('dark', I.t('menu'), () => this.showLevels())))))));
     this._soundPill();
   }

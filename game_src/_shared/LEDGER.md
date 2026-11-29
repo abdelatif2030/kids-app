@@ -103,3 +103,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - pin_puzzle: candy3d.js 3D glossy candy balls with faces swapped into the sprite slot; balls are tiny in landscape, pins/board still 2D, HUD emoji tofu. Held.
 - hot_spring: 3D gatherer + fox sprites (actors3d.js), clip recorded, HELD (HUD tofu icons, guests/scene still 2D).
 - hot_spring: emoji stripped from HUD/end screens.
+- rug_cleaning: emoji stripped from HUD/menus (still 2D canvas).
