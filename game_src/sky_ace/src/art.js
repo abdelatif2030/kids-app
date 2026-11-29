@@ -1,3 +1,5 @@
+import { planeSprite } from './planes3d.js';
+let no3d = false;
 // Sky Ace art: everything is drawn in code (canvas 2D, world units). Glossy cartoon planes, UFOs, bosses, clouds, islands.
 const TAU = Math.PI * 2;
 export const SKIN_COLORS = {
@@ -61,6 +63,7 @@ export function drawBackground(g, sc, theme, scroll, x0, x1, H) {
 export function drawPlane(g, o) {
   g.save(); g.translate(o.x, o.y); g.rotate((o.rot || 0) + (o.tilt || 0)); g.scale(o.s, o.s);
   if (o.alpha != null) g.globalAlpha = o.alpha;
+  if (!no3d) { try { g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.ellipse(2, 4, 9, 4, 0, 0, TAU); g.fill(); g.drawImage(planeSprite(o), -15, -15, 30, 30); g.restore(); return; } catch (e) { no3d = true; } }
   g.lineJoin = 'round'; g.strokeStyle = 'rgba(40,20,60,.8)'; g.lineWidth = 0.45;
   const [b0, b1] = o.body; const [w0, w1] = o.wing; const t = o.t || 0;
   rr(g, -5.2, 5.2, 10.4, 2.8, 1.3, grad(g, -5, 0, 5, 0, w0, w1));
