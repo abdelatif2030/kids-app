@@ -1,0 +1,125 @@
+[
+ {
+  "page": "title",
+  "audio": "a5_turtle_ducks_title.mp3",
+  "duration_s": 3.16,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.637,
+  "first_word_ms": 278,
+  "last_word_end_ms": 2639,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a5_turtle_ducks_p01.mp3",
+  "duration_s": 10.52,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.813,
+  "first_word_ms": 229,
+  "last_word_end_ms": 10257,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a5_turtle_ducks_p02.mp3",
+  "duration_s": 12.96,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.709,
+  "first_word_ms": 265,
+  "last_word_end_ms": 12601,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a5_turtle_ducks_p03.mp3",
+  "duration_s": 9.88,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.813,
+  "first_word_ms": 276,
+  "last_word_end_ms": 9549,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a5_turtle_ducks_p04.mp3",
+  "duration_s": 13.72,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.585,
+  "first_word_ms": 293,
+  "last_word_end_ms": 13152,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a5_turtle_ducks_p05.mp3",
+  "duration_s": 11.2,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.797,
+  "first_word_ms": 371,
+  "last_word_end_ms": 10929,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a5_turtle_ducks_p06.mp3",
+  "duration_s": 10.88,
+  "sentences": 4,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/5",
+  "speech_coverage": 0.789,
+  "first_word_ms": 214,
+  "last_word_end_ms": 10582,
+  "flags": [
+   "only 1/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a5_turtle_ducks_p07.mp3",
+  "duration_s": 18.08,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.673,
+  "first_word_ms": 294,
+  "last_word_end_ms": 17705,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a5_turtle_ducks_p08.mp3",
+  "duration_s": 11.0,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.651,
+  "first_word_ms": 382,
+  "last_word_end_ms": 10631,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

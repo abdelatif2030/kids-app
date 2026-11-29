@@ -1,0 +1,132 @@
+[
+ {
+  "page": "title",
+  "audio": "a6_papa_birthday_title.mp3",
+  "duration_s": 1.96,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.663,
+  "first_word_ms": 168,
+  "last_word_end_ms": 1468,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a6_papa_birthday_p01.mp3",
+  "duration_s": 14.24,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.748,
+  "first_word_ms": 198,
+  "last_word_end_ms": 14013,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a6_papa_birthday_p02.mp3",
+  "duration_s": 9.8,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.688,
+  "first_word_ms": 206,
+  "last_word_end_ms": 9488,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a6_papa_birthday_p03.mp3",
+  "duration_s": 11.84,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.743,
+  "first_word_ms": 231,
+  "last_word_end_ms": 11479,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a6_papa_birthday_p04.mp3",
+  "duration_s": 10.44,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.707,
+  "first_word_ms": 369,
+  "last_word_end_ms": 10092,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a6_papa_birthday_p05.mp3",
+  "duration_s": 10.92,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.787,
+  "first_word_ms": 0,
+  "last_word_end_ms": 10671,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a6_papa_birthday_p06.mp3",
+  "duration_s": 15.48,
+  "sentences": 5,
+  "pauses_detected": 7,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.577,
+  "first_word_ms": 276,
+  "last_word_end_ms": 15225,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word '«ششش!' too long: 1998ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a6_papa_birthday_p07.mp3",
+  "duration_s": 11.2,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.701,
+  "first_word_ms": 207,
+  "last_word_end_ms": 10841,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a6_papa_birthday_p08.mp3",
+  "duration_s": 10.84,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.685,
+  "first_word_ms": 169,
+  "last_word_end_ms": 10539,
+  "flags": [],
+  "status": "OK"
+ }
+]

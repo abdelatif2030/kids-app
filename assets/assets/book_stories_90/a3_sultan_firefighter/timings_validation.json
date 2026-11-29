@@ -1,0 +1,119 @@
+[
+ {
+  "page": "title",
+  "audio": "a3_sultan_firefighter_title.mp3",
+  "duration_s": 3.2,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.769,
+  "first_word_ms": 0,
+  "last_word_end_ms": 3032,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a3_sultan_firefighter_p01.mp3",
+  "duration_s": 16.76,
+  "sentences": 4,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.818,
+  "first_word_ms": 236,
+  "last_word_end_ms": 16473,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a3_sultan_firefighter_p02.mp3",
+  "duration_s": 11.64,
+  "sentences": 5,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.635,
+  "first_word_ms": 278,
+  "last_word_end_ms": 11244,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a3_sultan_firefighter_p03.mp3",
+  "duration_s": 15.8,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.829,
+  "first_word_ms": 276,
+  "last_word_end_ms": 15400,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a3_sultan_firefighter_p04.mp3",
+  "duration_s": 12.84,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.719,
+  "first_word_ms": 206,
+  "last_word_end_ms": 12548,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a3_sultan_firefighter_p05.mp3",
+  "duration_s": 10.96,
+  "sentences": 4,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.726,
+  "first_word_ms": 301,
+  "last_word_end_ms": 10678,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word '«ششششش!»' too long: 1637ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a3_sultan_firefighter_p06.mp3",
+  "duration_s": 13.16,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/5",
+  "speech_coverage": 0.724,
+  "first_word_ms": 303,
+  "last_word_end_ms": 12815,
+  "flags": [
+   "only 3/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a3_sultan_firefighter_p07.mp3",
+  "duration_s": 15.12,
+  "sentences": 3,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.602,
+  "first_word_ms": 301,
+  "last_word_end_ms": 14883,
+  "flags": [],
+  "status": "OK"
+ }
+]

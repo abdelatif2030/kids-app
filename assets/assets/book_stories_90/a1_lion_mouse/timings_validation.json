@@ -1,0 +1,123 @@
+[
+ {
+  "page": "title",
+  "audio": "a1_lion_mouse_title.mp3",
+  "duration_s": 4.72,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.617,
+  "first_word_ms": 344,
+  "last_word_end_ms": 4283,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a1_lion_mouse_p01.mp3",
+  "duration_s": 16.4,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.778,
+  "first_word_ms": 0,
+  "last_word_end_ms": 16063,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a1_lion_mouse_p02.mp3",
+  "duration_s": 17.12,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.72,
+  "first_word_ms": 277,
+  "last_word_end_ms": 16639,
+  "flags": [
+   "word 'وجري' overlaps a 0.40s silence by 0.40s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a1_lion_mouse_p03.mp3",
+  "duration_s": 17.32,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.718,
+  "first_word_ms": 0,
+  "last_word_end_ms": 17022,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'أسد!' too long: 1643ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a1_lion_mouse_p04.mp3",
+  "duration_s": 23.04,
+  "sentences": 4,
+  "pauses_detected": 9,
+  "boundaries_anchored": "7/7",
+  "speech_coverage": 0.662,
+  "first_word_ms": 235,
+  "last_word_end_ms": 22468,
+  "flags": [
+   "word 'أوعدك!»' too long: 3130ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a1_lion_mouse_p05.mp3",
+  "duration_s": 25.72,
+  "sentences": 8,
+  "pauses_detected": 9,
+  "boundaries_anchored": "6/9",
+  "speech_coverage": 0.699,
+  "first_word_ms": 236,
+  "last_word_end_ms": 25302,
+  "flags": [
+   "only 6/9 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'الحبال!' too long: 1810ms",
+   "word 'وشد...' too long: 1844ms",
+   "word 'الحبال!' overlaps a 0.59s silence by 0.59s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a1_lion_mouse_p06.mp3",
+  "duration_s": 19.68,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.683,
+  "first_word_ms": 227,
+  "last_word_end_ms": 19385,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a1_lion_mouse_p07.mp3",
+  "duration_s": 22.8,
+  "sentences": 5,
+  "pauses_detected": 8,
+  "boundaries_anchored": "6/7",
+  "speech_coverage": 0.655,
+  "first_word_ms": 362,
+  "last_word_end_ms": 22535,
+  "flags": [
+   "only 6/7 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'والمساعدة' too long: 1734ms"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

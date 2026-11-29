@@ -1,0 +1,123 @@
+[
+ {
+  "page": "title",
+  "audio": "a3_proud_animals_title.mp3",
+  "duration_s": 5.2,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.685,
+  "first_word_ms": 310,
+  "last_word_end_ms": 4553,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a3_proud_animals_p01.mp3",
+  "duration_s": 15.32,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.67,
+  "first_word_ms": 293,
+  "last_word_end_ms": 14966,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a3_proud_animals_p02.mp3",
+  "duration_s": 17.52,
+  "sentences": 4,
+  "pauses_detected": 8,
+  "boundaries_anchored": "7/7",
+  "speech_coverage": 0.64,
+  "first_word_ms": 0,
+  "last_word_end_ms": 17073,
+  "flags": [
+   "word 'بتعيّط:' overlaps a 0.43s silence by 0.43s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a3_proud_animals_p03.mp3",
+  "duration_s": 12.0,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.704,
+  "first_word_ms": 254,
+  "last_word_end_ms": 11691,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a3_proud_animals_p04.mp3",
+  "duration_s": 12.8,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.641,
+  "first_word_ms": 259,
+  "last_word_end_ms": 12459,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a3_proud_animals_p05.mp3",
+  "duration_s": 13.56,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.697,
+  "first_word_ms": 259,
+  "last_word_end_ms": 13207,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a3_proud_animals_p06.mp3",
+  "duration_s": 11.88,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.709,
+  "first_word_ms": 0,
+  "last_word_end_ms": 11601,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a3_proud_animals_p07.mp3",
+  "duration_s": 11.04,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.722,
+  "first_word_ms": 224,
+  "last_word_end_ms": 10854,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a3_proud_animals_p08.mp3",
+  "duration_s": 9.84,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.66,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9493,
+  "flags": [],
+  "status": "OK"
+ }
+]

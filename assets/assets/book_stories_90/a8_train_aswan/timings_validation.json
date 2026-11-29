@@ -1,0 +1,125 @@
+[
+ {
+  "page": "title",
+  "audio": "a8_train_aswan_title.mp3",
+  "duration_s": 2.56,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.812,
+  "first_word_ms": 0,
+  "last_word_end_ms": 2309,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a8_train_aswan_p01.mp3",
+  "duration_s": 14.6,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.712,
+  "first_word_ms": 247,
+  "last_word_end_ms": 14286,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a8_train_aswan_p02.mp3",
+  "duration_s": 12.04,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.81,
+  "first_word_ms": 0,
+  "last_word_end_ms": 11588,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a8_train_aswan_p03.mp3",
+  "duration_s": 11.04,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.696,
+  "first_word_ms": 247,
+  "last_word_end_ms": 10720,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a8_train_aswan_p04.mp3",
+  "duration_s": 11.0,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.629,
+  "first_word_ms": 213,
+  "last_word_end_ms": 10809,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a8_train_aswan_p05.mp3",
+  "duration_s": 11.24,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.733,
+  "first_word_ms": 201,
+  "last_word_end_ms": 10924,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a8_train_aswan_p06.mp3",
+  "duration_s": 13.4,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.634,
+  "first_word_ms": 320,
+  "last_word_end_ms": 13041,
+  "flags": [
+   "word 'بلطف:' overlaps a 0.60s silence by 0.60s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a8_train_aswan_p07.mp3",
+  "duration_s": 9.68,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.685,
+  "first_word_ms": 218,
+  "last_word_end_ms": 9420,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a8_train_aswan_p08.mp3",
+  "duration_s": 9.24,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.646,
+  "first_word_ms": 249,
+  "last_word_end_ms": 9055,
+  "flags": [],
+  "status": "OK"
+ }
+]

@@ -1,0 +1,108 @@
+[
+ {
+  "page": "title",
+  "audio": "a7_lost_shoe_title.mp3",
+  "duration_s": 3.04,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.714,
+  "first_word_ms": 0,
+  "last_word_end_ms": 2543,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a7_lost_shoe_p01.mp3",
+  "duration_s": 12.8,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.63,
+  "first_word_ms": 238,
+  "last_word_end_ms": 12501,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a7_lost_shoe_p02.mp3",
+  "duration_s": 11.64,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.656,
+  "first_word_ms": 243,
+  "last_word_end_ms": 11328,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a7_lost_shoe_p03.mp3",
+  "duration_s": 13.64,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.644,
+  "first_word_ms": 254,
+  "last_word_end_ms": 13352,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a7_lost_shoe_p04.mp3",
+  "duration_s": 11.4,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.744,
+  "first_word_ms": 0,
+  "last_word_end_ms": 11112,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a7_lost_shoe_p05.mp3",
+  "duration_s": 13.0,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.598,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12691,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a7_lost_shoe_p06.mp3",
+  "duration_s": 10.68,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.676,
+  "first_word_ms": 0,
+  "last_word_end_ms": 10408,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a7_lost_shoe_p07.mp3",
+  "duration_s": 15.28,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.74,
+  "first_word_ms": 266,
+  "last_word_end_ms": 14965,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

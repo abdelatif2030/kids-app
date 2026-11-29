@@ -1,0 +1,151 @@
+[
+ {
+  "page": "title",
+  "audio": "a3_little_mermaid_title.mp3",
+  "duration_s": 2.68,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.784,
+  "first_word_ms": 294,
+  "last_word_end_ms": 2394,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a3_little_mermaid_p01.mp3",
+  "duration_s": 14.56,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.747,
+  "first_word_ms": 0,
+  "last_word_end_ms": 14257,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a3_little_mermaid_p02.mp3",
+  "duration_s": 11.68,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.759,
+  "first_word_ms": 326,
+  "last_word_end_ms": 11367,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a3_little_mermaid_p03.mp3",
+  "duration_s": 14.52,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.713,
+  "first_word_ms": 274,
+  "last_word_end_ms": 14318,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a3_little_mermaid_p04.mp3",
+  "duration_s": 9.12,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.73,
+  "first_word_ms": 336,
+  "last_word_end_ms": 8850,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a3_little_mermaid_p05.mp3",
+  "duration_s": 12.16,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.7,
+  "first_word_ms": 242,
+  "last_word_end_ms": 11783,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a3_little_mermaid_p06.mp3",
+  "duration_s": 12.88,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.648,
+  "first_word_ms": 375,
+  "last_word_end_ms": 12588,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a3_little_mermaid_p07.mp3",
+  "duration_s": 11.04,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.754,
+  "first_word_ms": 274,
+  "last_word_end_ms": 10704,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a3_little_mermaid_p08.mp3",
+  "duration_s": 12.2,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/3",
+  "speech_coverage": 0.824,
+  "first_word_ms": 212,
+  "last_word_end_ms": 11881,
+  "flags": [
+   "only 1/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p09",
+  "audio": "a3_little_mermaid_p09.mp3",
+  "duration_s": 11.92,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.687,
+  "first_word_ms": 186,
+  "last_word_end_ms": 11648,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p10",
+  "audio": "a3_little_mermaid_p10.mp3",
+  "duration_s": 13.68,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.697,
+  "first_word_ms": 188,
+  "last_word_end_ms": 13405,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

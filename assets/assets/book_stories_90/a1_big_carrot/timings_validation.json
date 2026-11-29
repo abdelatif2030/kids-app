@@ -1,0 +1,118 @@
+[
+ {
+  "page": "title",
+  "audio": "a1_big_carrot_title.mp3",
+  "duration_s": 3.24,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.644,
+  "first_word_ms": 255,
+  "last_word_end_ms": 2904,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a1_big_carrot_p01.mp3",
+  "duration_s": 16.0,
+  "sentences": 6,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.606,
+  "first_word_ms": 276,
+  "last_word_end_ms": 15736,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a1_big_carrot_p02.mp3",
+  "duration_s": 13.08,
+  "sentences": 5,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.563,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12821,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a1_big_carrot_p03.mp3",
+  "duration_s": 13.48,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.603,
+  "first_word_ms": 0,
+  "last_word_end_ms": 13244,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a1_big_carrot_p04.mp3",
+  "duration_s": 14.2,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.648,
+  "first_word_ms": 377,
+  "last_word_end_ms": 13951,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a1_big_carrot_p05.mp3",
+  "duration_s": 15.84,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/7",
+  "speech_coverage": 0.75,
+  "first_word_ms": 264,
+  "last_word_end_ms": 15459,
+  "flags": [
+   "only 5/7 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word '«ميو!»' too long: 1885ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a1_big_carrot_p06.mp3",
+  "duration_s": 15.0,
+  "sentences": 5,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.704,
+  "first_word_ms": 384,
+  "last_word_end_ms": 14679,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a1_big_carrot_p07.mp3",
+  "duration_s": 17.08,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.757,
+  "first_word_ms": 255,
+  "last_word_end_ms": 16713,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'واتعلمنا:' overlaps a 0.40s silence by 0.40s"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

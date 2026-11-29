@@ -1,0 +1,111 @@
+[
+ {
+  "page": "title",
+  "audio": "a4_song_colors_title.mp3",
+  "duration_s": 3.64,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.708,
+  "first_word_ms": 322,
+  "last_word_end_ms": 3303,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a4_song_colors_p01.mp3",
+  "duration_s": 10.88,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.67,
+  "first_word_ms": 267,
+  "last_word_end_ms": 10543,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a4_song_colors_p02.mp3",
+  "duration_s": 11.48,
+  "sentences": 4,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.778,
+  "first_word_ms": 233,
+  "last_word_end_ms": 11101,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'التفاحة.' too long: 1952ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a4_song_colors_p03.mp3",
+  "duration_s": 10.12,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.715,
+  "first_word_ms": 243,
+  "last_word_end_ms": 9777,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a4_song_colors_p04.mp3",
+  "duration_s": 10.12,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.637,
+  "first_word_ms": 331,
+  "last_word_end_ms": 9854,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a4_song_colors_p05.mp3",
+  "duration_s": 9.84,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.684,
+  "first_word_ms": 290,
+  "last_word_end_ms": 9840,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a4_song_colors_p06.mp3",
+  "duration_s": 13.48,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.679,
+  "first_word_ms": 251,
+  "last_word_end_ms": 13114,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a4_song_colors_p07.mp3",
+  "duration_s": 11.16,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.681,
+  "first_word_ms": 304,
+  "last_word_end_ms": 10940,
+  "flags": [],
+  "status": "OK"
+ }
+]

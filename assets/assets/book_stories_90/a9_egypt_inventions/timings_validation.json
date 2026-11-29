@@ -1,0 +1,151 @@
+[
+ {
+  "page": "title",
+  "audio": "a9_egypt_inventions_title.mp3",
+  "duration_s": 3.68,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.665,
+  "first_word_ms": 334,
+  "last_word_end_ms": 3146,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a9_egypt_inventions_p01.mp3",
+  "duration_s": 12.44,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.785,
+  "first_word_ms": 377,
+  "last_word_end_ms": 12089,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a9_egypt_inventions_p02.mp3",
+  "duration_s": 9.32,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.78,
+  "first_word_ms": 262,
+  "last_word_end_ms": 9028,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a9_egypt_inventions_p03.mp3",
+  "duration_s": 10.6,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.718,
+  "first_word_ms": 351,
+  "last_word_end_ms": 10391,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a9_egypt_inventions_p04.mp3",
+  "duration_s": 11.24,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.754,
+  "first_word_ms": 313,
+  "last_word_end_ms": 10896,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a9_egypt_inventions_p05.mp3",
+  "duration_s": 12.56,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.773,
+  "first_word_ms": 326,
+  "last_word_end_ms": 12293,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a9_egypt_inventions_p06.mp3",
+  "duration_s": 9.56,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.844,
+  "first_word_ms": 262,
+  "last_word_end_ms": 9235,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a9_egypt_inventions_p07.mp3",
+  "duration_s": 10.52,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.773,
+  "first_word_ms": 326,
+  "last_word_end_ms": 10158,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a9_egypt_inventions_p08.mp3",
+  "duration_s": 10.04,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.692,
+  "first_word_ms": 172,
+  "last_word_end_ms": 9720,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p09",
+  "audio": "a9_egypt_inventions_p09.mp3",
+  "duration_s": 16.28,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.754,
+  "first_word_ms": 233,
+  "last_word_end_ms": 15977,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p10",
+  "audio": "a9_egypt_inventions_p10.mp3",
+  "duration_s": 8.6,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.716,
+  "first_word_ms": 273,
+  "last_word_end_ms": 8328,
+  "flags": [],
+  "status": "OK"
+ }
+]

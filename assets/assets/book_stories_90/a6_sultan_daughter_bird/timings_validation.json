@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "a6_sultan_daughter_bird_title.mp3",
+  "duration_s": 3.44,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.785,
+  "first_word_ms": 246,
+  "last_word_end_ms": 3105,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a6_sultan_daughter_bird_p01.mp3",
+  "duration_s": 11.2,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.741,
+  "first_word_ms": 0,
+  "last_word_end_ms": 10956,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a6_sultan_daughter_bird_p02.mp3",
+  "duration_s": 13.04,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.706,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12837,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a6_sultan_daughter_bird_p03.mp3",
+  "duration_s": 11.88,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.7,
+  "first_word_ms": 299,
+  "last_word_end_ms": 11573,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a6_sultan_daughter_bird_p04.mp3",
+  "duration_s": 12.76,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.685,
+  "first_word_ms": 285,
+  "last_word_end_ms": 12410,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a6_sultan_daughter_bird_p05.mp3",
+  "duration_s": 9.96,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.689,
+  "first_word_ms": 245,
+  "last_word_end_ms": 9598,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a6_sultan_daughter_bird_p06.mp3",
+  "duration_s": 10.68,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.696,
+  "first_word_ms": 266,
+  "last_word_end_ms": 10276,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a6_sultan_daughter_bird_p07.mp3",
+  "duration_s": 10.64,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.681,
+  "first_word_ms": 232,
+  "last_word_end_ms": 10356,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a6_sultan_daughter_bird_p08.mp3",
+  "duration_s": 8.6,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.651,
+  "first_word_ms": 228,
+  "last_word_end_ms": 8322,
+  "flags": [],
+  "status": "OK"
+ }
+]

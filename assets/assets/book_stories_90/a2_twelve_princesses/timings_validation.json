@@ -1,0 +1,156 @@
+[
+ {
+  "page": "title",
+  "audio": "a2_twelve_princesses_title.mp3",
+  "duration_s": 3.92,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.739,
+  "first_word_ms": 253,
+  "last_word_end_ms": 3581,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a2_twelve_princesses_p01.mp3",
+  "duration_s": 12.68,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.792,
+  "first_word_ms": 245,
+  "last_word_end_ms": 12383,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a2_twelve_princesses_p02.mp3",
+  "duration_s": 13.04,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.748,
+  "first_word_ms": 228,
+  "last_word_end_ms": 12675,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a2_twelve_princesses_p03.mp3",
+  "duration_s": 10.36,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.705,
+  "first_word_ms": 262,
+  "last_word_end_ms": 10360,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a2_twelve_princesses_p04.mp3",
+  "duration_s": 11.24,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.65,
+  "first_word_ms": 206,
+  "last_word_end_ms": 10861,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a2_twelve_princesses_p05.mp3",
+  "duration_s": 11.08,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.836,
+  "first_word_ms": 312,
+  "last_word_end_ms": 10842,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a2_twelve_princesses_p06.mp3",
+  "duration_s": 14.2,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.788,
+  "first_word_ms": 293,
+  "last_word_end_ms": 13930,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'بالليل،' too long: 2846ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a2_twelve_princesses_p07.mp3",
+  "duration_s": 15.0,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.761,
+  "first_word_ms": 214,
+  "last_word_end_ms": 14674,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a2_twelve_princesses_p08.mp3",
+  "duration_s": 12.08,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.635,
+  "first_word_ms": 291,
+  "last_word_end_ms": 11776,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p09",
+  "audio": "a2_twelve_princesses_p09.mp3",
+  "duration_s": 11.6,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.769,
+  "first_word_ms": 232,
+  "last_word_end_ms": 11247,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p10",
+  "audio": "a2_twelve_princesses_p10.mp3",
+  "duration_s": 13.48,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.835,
+  "first_word_ms": 244,
+  "last_word_end_ms": 13184,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

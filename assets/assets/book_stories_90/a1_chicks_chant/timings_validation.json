@@ -1,0 +1,122 @@
+[
+ {
+  "page": "title",
+  "audio": "a1_chicks_chant_title.mp3",
+  "duration_s": 2.56,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.756,
+  "first_word_ms": 272,
+  "last_word_end_ms": 2209,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a1_chicks_chant_p01.mp3",
+  "duration_s": 12.4,
+  "sentences": 4,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/5",
+  "speech_coverage": 0.809,
+  "first_word_ms": 235,
+  "last_word_end_ms": 12125,
+  "flags": [
+   "only 0/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a1_chicks_chant_p02.mp3",
+  "duration_s": 12.4,
+  "sentences": 5,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/5",
+  "speech_coverage": 0.713,
+  "first_word_ms": 265,
+  "last_word_end_ms": 12093,
+  "flags": [
+   "only 2/5 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'حبايبي!' too long: 1877ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a1_chicks_chant_p03.mp3",
+  "duration_s": 11.0,
+  "sentences": 4,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/8",
+  "speech_coverage": 0.792,
+  "first_word_ms": 281,
+  "last_word_end_ms": 10687,
+  "flags": [
+   "only 1/8 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a1_chicks_chant_p04.mp3",
+  "duration_s": 14.88,
+  "sentences": 5,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.755,
+  "first_word_ms": 259,
+  "last_word_end_ms": 14585,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'وقالوا:' too long: 1823ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a1_chicks_chant_p05.mp3",
+  "duration_s": 12.56,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/7",
+  "speech_coverage": 0.654,
+  "first_word_ms": 273,
+  "last_word_end_ms": 12255,
+  "flags": [
+   "only 5/7 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a1_chicks_chant_p06.mp3",
+  "duration_s": 12.6,
+  "sentences": 4,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/5",
+  "speech_coverage": 0.776,
+  "first_word_ms": 208,
+  "last_word_end_ms": 12299,
+  "flags": [
+   "only 3/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a1_chicks_chant_p07.mp3",
+  "duration_s": 12.2,
+  "sentences": 6,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/5",
+  "speech_coverage": 0.772,
+  "first_word_ms": 273,
+  "last_word_end_ms": 11817,
+  "flags": [
+   "only 0/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

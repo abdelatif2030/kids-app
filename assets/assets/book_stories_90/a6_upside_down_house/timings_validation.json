@@ -1,0 +1,125 @@
+[
+ {
+  "page": "title",
+  "audio": "a6_upside_down_house_title.mp3",
+  "duration_s": 4.0,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.736,
+  "first_word_ms": 247,
+  "last_word_end_ms": 3567,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a6_upside_down_house_p01.mp3",
+  "duration_s": 10.68,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.729,
+  "first_word_ms": 282,
+  "last_word_end_ms": 10300,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a6_upside_down_house_p02.mp3",
+  "duration_s": 10.28,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.826,
+  "first_word_ms": 276,
+  "last_word_end_ms": 9947,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a6_upside_down_house_p03.mp3",
+  "duration_s": 10.52,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.829,
+  "first_word_ms": 0,
+  "last_word_end_ms": 10235,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a6_upside_down_house_p04.mp3",
+  "duration_s": 19.12,
+  "sentences": 4,
+  "pauses_detected": 8,
+  "boundaries_anchored": "7/7",
+  "speech_coverage": 0.672,
+  "first_word_ms": 0,
+  "last_word_end_ms": 18814,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a6_upside_down_house_p05.mp3",
+  "duration_s": 12.36,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.604,
+  "first_word_ms": 351,
+  "last_word_end_ms": 12047,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a6_upside_down_house_p06.mp3",
+  "duration_s": 9.6,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.682,
+  "first_word_ms": 261,
+  "last_word_end_ms": 9218,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a6_upside_down_house_p07.mp3",
+  "duration_s": 11.6,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.665,
+  "first_word_ms": 302,
+  "last_word_end_ms": 11307,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a6_upside_down_house_p08.mp3",
+  "duration_s": 7.76,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.721,
+  "first_word_ms": 269,
+  "last_word_end_ms": 7760,
+  "flags": [],
+  "status": "OK"
+ }
+]

@@ -1,0 +1,108 @@
+[
+ {
+  "page": "title",
+  "audio": "a5_red_hen_title.mp3",
+  "duration_s": 3.36,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.753,
+  "first_word_ms": 281,
+  "last_word_end_ms": 2999,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a5_red_hen_p01.mp3",
+  "duration_s": 15.2,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.698,
+  "first_word_ms": 264,
+  "last_word_end_ms": 14927,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a5_red_hen_p02.mp3",
+  "duration_s": 15.88,
+  "sentences": 5,
+  "pauses_detected": 10,
+  "boundaries_anchored": "10/10",
+  "speech_coverage": 0.539,
+  "first_word_ms": 264,
+  "last_word_end_ms": 15616,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a5_red_hen_p03.mp3",
+  "duration_s": 17.08,
+  "sentences": 6,
+  "pauses_detected": 10,
+  "boundaries_anchored": "9/9",
+  "speech_coverage": 0.545,
+  "first_word_ms": 274,
+  "last_word_end_ms": 16715,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a5_red_hen_p04.mp3",
+  "duration_s": 19.24,
+  "sentences": 6,
+  "pauses_detected": 10,
+  "boundaries_anchored": "9/9",
+  "speech_coverage": 0.557,
+  "first_word_ms": 242,
+  "last_word_end_ms": 18905,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a5_red_hen_p05.mp3",
+  "duration_s": 16.0,
+  "sentences": 6,
+  "pauses_detected": 10,
+  "boundaries_anchored": "9/9",
+  "speech_coverage": 0.558,
+  "first_word_ms": 272,
+  "last_word_end_ms": 15728,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a5_red_hen_p06.mp3",
+  "duration_s": 13.48,
+  "sentences": 5,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/6",
+  "speech_coverage": 0.67,
+  "first_word_ms": 0,
+  "last_word_end_ms": 13190,
+  "flags": [
+   "only 3/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a5_red_hen_p07.mp3",
+  "duration_s": 13.24,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.668,
+  "first_word_ms": 263,
+  "last_word_end_ms": 12915,
+  "flags": [],
+  "status": "OK"
+ }
+]

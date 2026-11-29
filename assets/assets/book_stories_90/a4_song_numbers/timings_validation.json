@@ -1,0 +1,117 @@
+[
+ {
+  "page": "title",
+  "audio": "a4_song_numbers_title.mp3",
+  "duration_s": 3.48,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.742,
+  "first_word_ms": 274,
+  "last_word_end_ms": 3172,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a4_song_numbers_p01.mp3",
+  "duration_s": 9.44,
+  "sentences": 6,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.707,
+  "first_word_ms": 255,
+  "last_word_end_ms": 9095,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a4_song_numbers_p02.mp3",
+  "duration_s": 11.88,
+  "sentences": 5,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.556,
+  "first_word_ms": 274,
+  "last_word_end_ms": 11566,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'تلاتة...' too long: 1633ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a4_song_numbers_p03.mp3",
+  "duration_s": 9.56,
+  "sentences": 5,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/5",
+  "speech_coverage": 0.58,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9112,
+  "flags": [
+   "only 0/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a4_song_numbers_p04.mp3",
+  "duration_s": 8.76,
+  "sentences": 5,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.71,
+  "first_word_ms": 168,
+  "last_word_end_ms": 8431,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a4_song_numbers_p05.mp3",
+  "duration_s": 8.48,
+  "sentences": 5,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.654,
+  "first_word_ms": 294,
+  "last_word_end_ms": 8245,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a4_song_numbers_p06.mp3",
+  "duration_s": 13.4,
+  "sentences": 4,
+  "pauses_detected": 10,
+  "boundaries_anchored": "10/10",
+  "speech_coverage": 0.568,
+  "first_word_ms": 296,
+  "last_word_end_ms": 13079,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a4_song_numbers_p07.mp3",
+  "duration_s": 12.8,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.739,
+  "first_word_ms": 267,
+  "last_word_end_ms": 12402,
+  "flags": [],
+  "status": "OK"
+ }
+]

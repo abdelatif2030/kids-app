@@ -1,0 +1,160 @@
+[
+ {
+  "page": "title",
+  "audio": "a1_rabbit_lion_well_title.mp3",
+  "duration_s": 3.52,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.685,
+  "first_word_ms": 429,
+  "last_word_end_ms": 3273,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a1_rabbit_lion_well_p01.mp3",
+  "duration_s": 10.84,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.736,
+  "first_word_ms": 290,
+  "last_word_end_ms": 10595,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a1_rabbit_lion_well_p02.mp3",
+  "duration_s": 6.92,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.669,
+  "first_word_ms": 216,
+  "last_word_end_ms": 6644,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'في' too short: 51ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a1_rabbit_lion_well_p03.mp3",
+  "duration_s": 11.68,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.631,
+  "first_word_ms": 260,
+  "last_word_end_ms": 11402,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a1_rabbit_lion_well_p04.mp3",
+  "duration_s": 8.6,
+  "sentences": 5,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.657,
+  "first_word_ms": 236,
+  "last_word_end_ms": 8281,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a1_rabbit_lion_well_p05.mp3",
+  "duration_s": 14.68,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.654,
+  "first_word_ms": 264,
+  "last_word_end_ms": 14258,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a1_rabbit_lion_well_p06.mp3",
+  "duration_s": 10.84,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.666,
+  "first_word_ms": 272,
+  "last_word_end_ms": 10550,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a1_rabbit_lion_well_p07.mp3",
+  "duration_s": 15.28,
+  "sentences": 5,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/8",
+  "speech_coverage": 0.665,
+  "first_word_ms": 247,
+  "last_word_end_ms": 15026,
+  "flags": [
+   "only 5/8 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a1_rabbit_lion_well_p08.mp3",
+  "duration_s": 12.36,
+  "sentences": 5,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.576,
+  "first_word_ms": 370,
+  "last_word_end_ms": 12076,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p09",
+  "audio": "a1_rabbit_lion_well_p09.mp3",
+  "duration_s": 13.48,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.721,
+  "first_word_ms": 214,
+  "last_word_end_ms": 13262,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p10",
+  "audio": "a1_rabbit_lion_well_p10.mp3",
+  "duration_s": 14.96,
+  "sentences": 3,
+  "pauses_detected": 8,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.619,
+  "first_word_ms": 297,
+  "last_word_end_ms": 14607,
+  "flags": [],
+  "status": "OK"
+ }
+]

@@ -1,0 +1,116 @@
+[
+ {
+  "page": "title",
+  "audio": "a4_song_animals_title.mp3",
+  "duration_s": 3.28,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.785,
+  "first_word_ms": 0,
+  "last_word_end_ms": 3040,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a4_song_animals_p01.mp3",
+  "duration_s": 11.0,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.72,
+  "first_word_ms": 282,
+  "last_word_end_ms": 10669,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a4_song_animals_p02.mp3",
+  "duration_s": 12.48,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.68,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12030,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a4_song_animals_p03.mp3",
+  "duration_s": 9.68,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.633,
+  "first_word_ms": 333,
+  "last_word_end_ms": 9429,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a4_song_animals_p04.mp3",
+  "duration_s": 10.92,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/5",
+  "speech_coverage": 0.722,
+  "first_word_ms": 254,
+  "last_word_end_ms": 10674,
+  "flags": [
+   "only 3/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a4_song_animals_p05.mp3",
+  "duration_s": 11.4,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.635,
+  "first_word_ms": 313,
+  "last_word_end_ms": 11115,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a4_song_animals_p06.mp3",
+  "duration_s": 12.6,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.634,
+  "first_word_ms": 312,
+  "last_word_end_ms": 12008,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a4_song_animals_p07.mp3",
+  "duration_s": 12.52,
+  "sentences": 3,
+  "pauses_detected": 7,
+  "boundaries_anchored": "5/7",
+  "speech_coverage": 0.684,
+  "first_word_ms": 252,
+  "last_word_end_ms": 12304,
+  "flags": [
+   "only 5/7 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'معاهم!' too long: 1972ms",
+   "word 'معاهم!' overlaps a 0.38s silence by 0.38s"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

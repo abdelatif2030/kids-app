@@ -1,0 +1,110 @@
+[
+ {
+  "page": "title",
+  "audio": "a6_potato_cat_title.mp3",
+  "duration_s": 3.96,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.709,
+  "first_word_ms": 209,
+  "last_word_end_ms": 3684,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a6_potato_cat_p01.mp3",
+  "duration_s": 15.08,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.597,
+  "first_word_ms": 214,
+  "last_word_end_ms": 14553,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a6_potato_cat_p02.mp3",
+  "duration_s": 10.0,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.767,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9737,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a6_potato_cat_p03.mp3",
+  "duration_s": 14.56,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.662,
+  "first_word_ms": 230,
+  "last_word_end_ms": 14233,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a6_potato_cat_p04.mp3",
+  "duration_s": 14.32,
+  "sentences": 2,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.637,
+  "first_word_ms": 227,
+  "last_word_end_ms": 13863,
+  "flags": [
+   "word 'وفتح' overlaps a 0.40s silence by 0.40s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a6_potato_cat_p05.mp3",
+  "duration_s": 16.6,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.671,
+  "first_word_ms": 163,
+  "last_word_end_ms": 16278,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a6_potato_cat_p06.mp3",
+  "duration_s": 12.32,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.62,
+  "first_word_ms": 352,
+  "last_word_end_ms": 12077,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a6_potato_cat_p07.mp3",
+  "duration_s": 9.6,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.675,
+  "first_word_ms": 250,
+  "last_word_end_ms": 9383,
+  "flags": [],
+  "status": "OK"
+ }
+]

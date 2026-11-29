@@ -1,0 +1,126 @@
+[
+ {
+  "page": "title",
+  "audio": "a6_ghoula_farmer_title.mp3",
+  "duration_s": 3.56,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.752,
+  "first_word_ms": 277,
+  "last_word_end_ms": 3313,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a6_ghoula_farmer_p01.mp3",
+  "duration_s": 13.56,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.738,
+  "first_word_ms": 236,
+  "last_word_end_ms": 13257,
+  "flags": [
+   "word 'وكان' overlaps a 0.36s silence by 0.36s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a6_ghoula_farmer_p02.mp3",
+  "duration_s": 8.56,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.649,
+  "first_word_ms": 383,
+  "last_word_end_ms": 8247,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a6_ghoula_farmer_p03.mp3",
+  "duration_s": 14.0,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.663,
+  "first_word_ms": 211,
+  "last_word_end_ms": 13504,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a6_ghoula_farmer_p04.mp3",
+  "duration_s": 14.2,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/5",
+  "speech_coverage": 0.689,
+  "first_word_ms": 196,
+  "last_word_end_ms": 13943,
+  "flags": [
+   "only 3/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a6_ghoula_farmer_p05.mp3",
+  "duration_s": 12.92,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.668,
+  "first_word_ms": 281,
+  "last_word_end_ms": 12712,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word '«أيوه،' too long: 2102ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a6_ghoula_farmer_p06.mp3",
+  "duration_s": 10.8,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.67,
+  "first_word_ms": 0,
+  "last_word_end_ms": 10493,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a6_ghoula_farmer_p07.mp3",
+  "duration_s": 9.96,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.685,
+  "first_word_ms": 238,
+  "last_word_end_ms": 9644,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a6_ghoula_farmer_p08.mp3",
+  "duration_s": 8.32,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.72,
+  "first_word_ms": 258,
+  "last_word_end_ms": 8102,
+  "flags": [],
+  "status": "OK"
+ }
+]

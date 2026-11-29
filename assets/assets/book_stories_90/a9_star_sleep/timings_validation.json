@@ -1,0 +1,116 @@
+[
+ {
+  "page": "title",
+  "audio": "a9_star_sleep_title.mp3",
+  "duration_s": 3.96,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.765,
+  "first_word_ms": 214,
+  "last_word_end_ms": 3651,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a9_star_sleep_p01.mp3",
+  "duration_s": 16.48,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.673,
+  "first_word_ms": 168,
+  "last_word_end_ms": 16238,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a9_star_sleep_p02.mp3",
+  "duration_s": 12.92,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.638,
+  "first_word_ms": 218,
+  "last_word_end_ms": 12420,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a9_star_sleep_p03.mp3",
+  "duration_s": 15.6,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.726,
+  "first_word_ms": 253,
+  "last_word_end_ms": 15349,
+  "flags": [
+   "word 'للريح،' too long: 1663ms",
+   "word 'هي' too short: 50ms",
+   "word 'بتعرف' too short: 50ms",
+   "word 'تهدّي».' too short: 50ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a9_star_sleep_p04.mp3",
+  "duration_s": 17.56,
+  "sentences": 3,
+  "pauses_detected": 9,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.625,
+  "first_word_ms": 272,
+  "last_word_end_ms": 17043,
+  "flags": [
+   "word 'النجمة' too long: 1754ms",
+   "word 'النجمة' overlaps a 0.37s silence by 0.37s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a9_star_sleep_p05.mp3",
+  "duration_s": 11.04,
+  "sentences": 4,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.717,
+  "first_word_ms": 299,
+  "last_word_end_ms": 10770,
+  "flags": [
+   "word '«ششششش...' too long: 2111ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a9_star_sleep_p06.mp3",
+  "duration_s": 13.8,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.667,
+  "first_word_ms": 306,
+  "last_word_end_ms": 13406,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a9_star_sleep_p07.mp3",
+  "duration_s": 10.4,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.646,
+  "first_word_ms": 246,
+  "last_word_end_ms": 10094,
+  "flags": [],
+  "status": "OK"
+ }
+]
