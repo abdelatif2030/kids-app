@@ -5,6 +5,8 @@
 // multiplier gates; stars by the time left. 2D canvas with a tilted (perspective) look, all art and sound made in code. Ten levels.
 import { Game, AW, AH, MR, COLORS, LEVELS, levelDef, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
+import { dozerSprite, marbleSprite } from './dozer3d.js';
+let no3d = false;
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 
 const CSS = `
@@ -431,6 +433,7 @@ class Game2 {
       g.fillStyle = 'rgba(60,30,90,0.28)'; g.beginPath(); g.ellipse(cx + r * 0.25, cy + r * 0.55, r * 0.95, r * 0.6, 0, 0, TAU); g.fill();
       const gr = g.createRadialGradient(cx - r * 0.35, cy - r * 0.35, r * 0.1, cx, cy, r * 1.05);
       gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.25, MARBLE[m.c][0]); gr.addColorStop(1, MARBLE[m.c][1]);
+      if (!no3d) { try { g.drawImage(marbleSprite(MARBLE[m.c][0], MARBLE[m.c][1]), cx - r * 1.1, cy - r * 1.1, r * 2.2, r * 2.2); continue; } catch (e) { no3d = true; } }
       g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, r, 0, TAU); g.fill();
     }
     this._drawDozer(g, gm.dz, time);
@@ -451,6 +454,7 @@ class Game2 {
     g.save(); g.translate(cx, cy); g.rotate(D.a + Math.PI / 2); g.scale(1, 0.94);
     const u = s * 10;
     g.fillStyle = 'rgba(40,20,80,0.3)'; g.beginPath(); g.ellipse(u * 0.06, u * 0.12, u * 0.62, u * 0.78, 0, 0, TAU); g.fill();
+    if (!no3d) { try { const sz = u * 2.53; g.drawImage(dozerSprite(Math.floor(time * 6) % 14 * ((D.vx || D.vy) ? 1 : 0)), -sz / 2, -sz / 2 - u * 0.15, sz, sz); g.restore(); return; } catch (e) { no3d = true; } }
     // tracks
     for (const sx of [-1, 1]) { g.fillStyle = '#2a2a3a'; g.beginPath(); g.roundRect(sx * u * 0.42 - u * 0.14, -u * 0.5, u * 0.28, u * 1.0, u * 0.12); g.fill(); g.strokeStyle = '#5a5a6a'; g.lineWidth = u * 0.03; for (let k = 0; k < 7; k++) { const yy = -u * 0.45 + ((k / 7) * u * 0.9 + time * D.speed * 0.02 * s * 0 + ((D.speed > 1 ? (performance.now() / 60) % 1 : 0) * u * 0.13)) % (u * 0.95); g.beginPath(); g.moveTo(sx * u * 0.42 - u * 0.14, yy); g.lineTo(sx * u * 0.42 + u * 0.14, yy); g.stroke(); } }
     // body and cab

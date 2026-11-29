@@ -93,3 +93,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - honey_farm: emoji removed, CSS coin/jar icons in shop. Still held (flat ground, 2D machines).
 - sky_ace: src/planes3d.js real 3D planes (fuselage, wings, pilot head/goggles, spinning prop) via drawPlane sprites; verified in play. Bomb button emoji tofu and UFO/boss still 2D; game column narrow in landscape. Held.
 - sky_ace: emoji removed, CSS bomb/coin icons; BEFORE/AFTER clip sent to main.
+- marble_dozer: dozer3d.js 3D bulldozer + glossy 3D marbles as sprites. Arena is a fixed portrait trapezoid so in landscape everything is tiny (bot did not drive); not clip-worthy. Held. Needs landscape arena rework.
