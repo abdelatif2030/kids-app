@@ -259,11 +259,10 @@ class Game {
 
   _setup(show) {
     for (const m of this.animalModels) this.scene.remove(m.root);
-    for (const m of this.shadows) this.scene.remove(m);
+    if (this.shadowMesh) { this.scene.remove(this.shadowMesh); this.shadowMesh.dispose(); this.shadowMesh = null; }
     for (const b of this.barModels) this.scene.remove(b);
     for (const g of this.gapModels) this.scene.remove(g.group);
     this.animalModels = [];
-    this.shadows = [];
     this.barModels = [];
     this.gapModels = [];
     show.animals.forEach((a, k) => {
@@ -272,11 +271,15 @@ class Game {
       m.root.scale.setScalar(0.85);
       this.scene.add(m.root);
       this.animalModels.push(m);
-      const sh = new THREE.Mesh(new THREE.CircleGeometry(0.34, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }));
-      sh.rotation.x = -Math.PI / 2;
-      this.scene.add(sh);
-      this.shadows.push(sh);
     });
+    // G3 perf: all 12 blob shadows are ONE InstancedMesh (was 12 separate meshes/draw calls)
+    const shGeo = new THREE.CircleGeometry(0.34, 16);
+    shGeo.rotateX(-Math.PI / 2);
+    this.shadowMesh = new THREE.InstancedMesh(shGeo, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.3, depthWrite: false }), show.animals.length);
+    this.shadowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.shadowMesh.frustumCulled = false;
+    this.scene.add(this.shadowMesh);
+    if (!this._sm) { this._sm = new THREE.Matrix4(); this._sv = new THREE.Vector3(); this._sq = new THREE.Quaternion(); this._ss = new THREE.Vector3(); }
     for (const arm of show.arms) {
       const g = makeBar(R - 1.0, arm.type === 'high');
       this.scene.add(g);
@@ -655,7 +658,6 @@ class Game {
     // animals
     sh.animals.forEach((a, k) => {
       const m = this.animalModels[k];
-      const shd = this.shadows[k];
       if (a.out) {
         const f = this.fallers.find((x) => x.id === a.id);
         if (f) {
@@ -664,7 +666,10 @@ class Game {
           m.root.rotation.x += dt * 8;
           if (f.t > 1.4) m.root.visible = false;
         } else m.root.visible = false;
-        shd.visible = false;
+        // hidden shadow: a zero-scale instance
+        this._sv.set(0, -5, 0); this._ss.set(0, 0, 0);
+        this._sm.compose(this._sv, this._sq, this._ss);
+        if (this.shadowMesh) this.shadowMesh.setMatrixAt(k, this._sm);
         return;
       }
       const hop = a.air > 0 ? Math.sin((1 - a.air / JUMP_T) * Math.PI) * 1.0 : 0;
@@ -683,10 +688,14 @@ class Game {
       m.body.position.y = bounce;
       m.body.scale.set(1, a.duck > 0 ? 0.55 : 1, 1);
       m.body.rotation.z = a.stun > 0 ? Math.sin(time * 20) * 0.35 : 0;
-      shd.position.set(a.x, 0.02, a.z);
-      shd.visible = true;
-      shd.scale.setScalar(1 - hop * 0.3);
+      if (this.shadowMesh) {
+        const sc = 1 - hop * 0.3;
+        this._sv.set(a.x, 0.02, a.z); this._ss.set(sc, 1, sc);
+        this._sm.compose(this._sv, this._sq, this._ss);
+        this.shadowMesh.setMatrixAt(k, this._sm);
+      }
     });
+    if (this.shadowMesh) this.shadowMesh.instanceMatrix.needsUpdate = true;
     const p = sh.player;
     this.ring.position.set(p.x, 0.03, p.z);
     this.ring.visible = !p.out;

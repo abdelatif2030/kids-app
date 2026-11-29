@@ -245,3 +245,54 @@ cooldowns (cozy_kit/voice.js defaults, verified in code).
 
 - None: every VoiceCoach event bank used by this game (go/trick/bump/charge/win/lose/count)
   already has clips in both ar and en. No new spoken lines were added.
+
+## G3 free-dev pass — draw-call debt paid (2026-11-29)
+
+Rhythm carried the batch's worst perf debt: on the heaviest track (12, all 12 animals
+on the record at once) the scene cost **379 draw calls / 702 geometries** — every plush
+animal was ~30 small meshes, every diner booth 4, the deck rim alone 27.
+
+### Changed (game_src/rhythm)
+- `src/models.js`: new merge helpers — a shared vertex-colour Lambert material, `_bake()`
+  (bakes a part's transform + its material colour/emissive into a `color` attribute),
+  `_mergeGeos()`, `mergeMeshes()`, `collapseKids()` (fold a group's direct mesh children
+  into one mesh, keeping articulated child groups) and `flatten()` (bake a whole subtree).
+  `makeAnimal` collapses head/legs/tail/body (per animal ~30 → ~6–7 meshes; heads, legs,
+  arms and the raccoon tail stay separate pivots so the dance/stun animation is unchanged).
+  `makeDino`'s paw prints moved into body space so they fold into the body merge.
+  Headphones 5 parts → 1 mesh; bars' end knobs/posts merged (striped cylinder keeps its
+  texture); tonearm 6 parts → 1 mesh; the deck's 3 rings + 24 rim bulbs → 1 mesh (the
+  textured record cylinder stays `children[0]` — the panorama mapping contract in
+  main.js is preserved); diner booths flattened (6×4 → 6), the 3 pano walls merged into
+  one mesh (`userData.walls` is now a 1-element array — `_setPano` iterates it exactly as
+  before), stripes merged, jukebox flattened.
+- `src/main.js`: the 12 ground shadows are ONE `InstancedMesh` (was 12 meshes), matrices
+  composed per frame in `_sync` with reused temps; animals that are out get a zero-scale
+  matrix below the stage.
+
+### Measured (cert_a_perf_sr2 harness, track 12, this machine)
+- Draw calls **379 → 97**; geometries **702 → 172**; triangles ~49.9k → ~50.6k (unchanged
+  shapes — the same models, batched). Under the <150 ALIVE budget with margin.
+- Headless fps on this shared 1.5-vCPU SwiftShader box is environment-bound (the
+  blank-page 4× floor itself moved 43.7 → 31.3 fps between the before/after runs), so —
+  as in Sweep A — the controlled metrics reported are draw calls/geometries; real-device
+  fps remains for the owner's phone (see «غير مؤكد» below).
+
+### Verification
+- `npm test` 14/14 pass; `npm run build` green (game.js 143.8 KB).
+- Two consecutive clean click-flow cycles on the merged build (cert_a_sunset_rhythm
+  cycles `cg3a` + `cg3b`): all 12 tracks opened by real menu clicks, start/mid frames at
+  844×390 / 1024×768 / 1366×1024 + portrait, back-to-menu every track, fresh-save and
+  old-save menu probes — **0 page errors** in both cycles. Frames eyeballed against the
+  Sweep A cycle-3 frames: animals, bars, tonearm, deck rim and venue skirt bands are
+  visually identical.
+- Feel/juice and VoiceCoach hooks were already complete per Sweep A (dance-to-beat,
+  stun wobble, whoosh/pop/shake, full ar+en event banks); this pass changed rendering
+  structure only, deliberately no gameplay or feel changes.
+
+### غير مؤكد (unverified)
+- Real-device fps (owner's phone/WebView) — headless numbers are not device evidence.
+- Synthesized timbres and voice clips heard by a human ear (unchanged from Sweep A).
+- The jukebox's emissive trim is baked flat into its merged mesh (slightly less glow
+  than the old separate emissive material) — visible only on close inspection of the
+  menu-orbit diner; accepted for the draw-call win.
