@@ -43,7 +43,49 @@ test('a robot chomper eats dots, scores and finishes easy levels', () => {
   assert.ok(wins >= 0);
 });
 
-test('a power fruit scares ghosts and a scared ghost can be eaten; a caught chomper loses a sweet and restarts', () => {
+test('WINNABILITY (Barq certification defect, 2026-11-29): the robot finishes EVERY level, easy and normal', () => {
+  // Before the fix this was 0/16: the catch teleported Sunny home (positional progress destroyed),
+  // ~165 dots per maze, near-optimal ghost hunters, and a turn window of a single instant at each
+  // tile centre that any steering latency missed. All four are fixed in sim.js.
+  for (const easy of [true, false]) for (let lv = 0; lv < LEVELS; lv++) {
+    const g = new Game({ level: lv, easy, seed: 3 });
+    let t = 0;
+    while (g.state === 'play' && t < 300) { bot(g); g.step(1 / 30); t += 1 / 30; }
+    assert.equal(g.state, 'won', `level ${lv + 1} (${easy ? 'easy' : 'normal'}) must be finishable — stuck with ${g.dots}/${g.total} dots after ${t.toFixed(0)}s`);
+    assert.ok(t < 180, `level ${lv + 1} (${easy ? 'easy' : 'normal'}) took ${t.toFixed(0)}s — too long for a child`);
+  }
+});
+
+test('a catch is a gentle bump: Sunny stays on his tile and the ghosts go home', () => {
+  const g = new Game({ level: 0, easy: false, seed: 2 });
+  g.pm.tx = 5; g.pm.ty = 19; g.pm.x = 5; g.pm.y = 19; g.pm.moving = false;
+  g.scared = 0; g.invuln = 0;
+  const gh = g.ghosts[0]; gh.mode = 'out'; gh.tx = 5; gh.ty = 19; gh.x = 5; gh.y = 19; gh.moving = false;
+  const sweets = g.sweets;
+  const ev = g.step(0.01);
+  assert.ok(ev.some((e) => e.type === 'caught'));
+  assert.equal(g.sweets, sweets - 1);
+  assert.equal(g.pm.tx, 5, 'Sunny must NOT be teleported home');
+  assert.equal(g.pm.ty, 19);
+  assert.ok(g.ghosts.every((x) => x.mode === 'house'), 'all ghosts are sent back to the house');
+  assert.ok(g.invuln >= 3, 'a generous invulnerable window follows a catch');
+});
+
+test('cornering: a turn pressed just after entering a tile still counts', () => {
+  const g = new Game({ level: 0, easy: true, seed: 5 });
+  g.invuln = 99; // keep the parked ghosts out of this test entirely
+  Object.assign(g.pm, { tx: 10, ty: 15, x: 10, y: 15, s: 0, dir: 'r', want: 'r', moving: true });
+  let pressed = false;
+  for (let i = 0; i < 30 && g.pm.ty === 15; i++) {
+    g.step(1 / 30);
+    if (!pressed && g.pm.tx === 11 && g.pm.s > 0) { g.setDir('u'); pressed = true; } // react one frame late, like a child
+  }
+  assert.ok(pressed, 'test setup: the late turn was pressed');
+  assert.equal(g.pm.dir, 'u', 'the late turn must still turn Sunny up at the junction');
+  assert.ok(g.pm.ty < 15, 'Sunny actually travelled up');
+});
+
+test('a power fruit scares ghosts and a scared ghost can be eaten; a caught chomper loses a sweet', () => {
   const g = new Game({ level: 0, easy: true, seed: 2 });
   g.scared = 5; g.invuln = 0;
   const gh = g.ghosts[0]; gh.mode = 'out'; gh.tx = g.pm.tx; gh.ty = g.pm.ty; gh.x = g.pm.x; gh.y = g.pm.y; gh.moving = false;
