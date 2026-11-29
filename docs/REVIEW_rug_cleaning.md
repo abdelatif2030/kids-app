@@ -123,3 +123,55 @@ needed for this game.
 - Not played on a real device; scrub feel is the owner's call.
 - Chapter-1 rugs still share the four shipped photos in a cycle — the courtyard
   grade + dirt/pattern/client separate them; more photos are an owner decision.
+
+## G5 Free-Dev — a stubborn spot, a watching client, a courtyard cat (2026-11-29)
+
+**Why this game:** Sweep C's #2 weakest feel — "charming scrub loop,
+repetitive over 18 rugs": the same five tools in the same order-feel on
+every rug, and nothing in the courtyard reacts to the work.
+
+**What changed:**
+- **One stubborn patch per rug (logic.js):** the darkest stain blob on
+  every rug now resists the brush — it scrubs at 45% power until its
+  stain falls to 35%, then it *breaks*. Deterministic from the
+  generated stains (no new randomness, no save fields, chapter tables
+  frozen). It is small enough that the campaign robot still finishes
+  every rug, and optional enough that 3 stars stay reachable without
+  it. In play it is marked with a pulsing dashed ring + 💢 that fades
+  as it weakens; breaking it bursts sparks, toasts «كسرت البقعة
+  العنيدة!» and fires the voice coach's 'trick' event. A hint toast
+  points it out when the brush is first picked.
+- **The client watches (main.js):** the rug's client (their photo from
+  the ticket) stands at the courtyard edge with a reaction bubble that
+  changes as cleanliness climbs — 😴 → 🙂 → 😄 → 🤩 — with a pop
+  animation at each stage. Visual encouragement alongside the existing
+  voice events.
+- **A courtyard cat:** a ginger cat patrols the strip below the rug,
+  tail wagging, blinking on the game clock — and hops away when the
+  rinse jet sprays near it. A handful of canvas paths per frame.
+- **75% sparkle wash** across the rug the first time a job crosses
+  three-quarters clean.
+
+**Tested:**
+- `npm test` 22/22 (19 certified + 3 new: every rug has a deterministic
+  stubborn patch on a real stain; focused scrubbing breaks it; the
+  campaign robot tests — which clean rugs 1/12/13/18 past 0.88 — pass
+  unchanged with the resistance live). Build green, game.js 140.5 KB.
+- Browser (SwiftShader, ~/workspace/audit/g5/rug_cleaning/): real
+  pointer flow menu → 18-rug list → ticket → accept; beating by real
+  taps, foam by real drags, then foam + **circular scrubbing on the
+  stubborn patch until it broke through real input** (left 1.00 → 0,
+  broken ✓); jet + squeegee strokes; Done → result card; save posted
+  (jobs 1). Frames at 844×390 / 1024×768 / 1366×1024 + portrait; the
+  marker, the client's bubble and the cat are all visible in frames;
+  0 page errors.
+- Perf: rAF under 4× CPU throttle averaged 210.6 ms/frame in this VM
+  (SwiftShader floor under fleet load; Sweep C recorded 107.6 ms on a
+  quieter VM) — the additions are one marker, one DOM bubble and ~10
+  canvas paths per frame.
+
+**Honest notes / غير مؤكد:** the harness session was a partial clean
+(27% — it played each tool genuinely but did not scrub the whole rug);
+full cleans remain proven by the robot suite. The cat reads small at
+the rug's bottom edge by design (it never covers the work). Real
+device/WebView and scrub feel remain the owner's call, غير مؤكد.

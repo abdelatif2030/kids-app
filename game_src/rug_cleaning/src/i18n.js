@@ -12,6 +12,7 @@ export const S = {
   h_jet: ['اشطف الرغوة بالخرطوم، وفّر المية', 'Rinse the suds away, save water'],
   h_squeegee: ['اسحب المسّاحة في خطوط مستقيمة', 'Pull the squeegee in straight lines'],
   needFoam: ['ارشّ رغوة الأول!', 'Add foam first!'], circles: ['لف في دوائر!', 'Scrub in circles!'], straight: ['خط مستقيم!', 'Straight lines!'],
+  stubborn: ['في بقعة عنيدة 💢 افركها كويس!', 'A stubborn spot 💢 — scrub it hard!'], stubbornDone: ['كسرت البقعة العنيدة! 💪', 'You broke the stubborn spot! 💪'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
   clean: ['النظافة', 'Cleanliness'], time: ['الوقت', 'Time'], water: ['المية', 'Water'], litres: ['لتر', 'L'], sec: ['ث', 's'],
   before: ['قبل', 'Before'], after: ['بعد', 'After'], slide: ['حرّك الشريط', 'Drag the slider'],
