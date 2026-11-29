@@ -249,6 +249,9 @@ class Game {
       g.fillStyle = '#1d5a44'; for (let l = 0; l < 3; l++) { g.beginPath(); g.moveTo(tx, ty - th + l * th * 0.3); g.lineTo(tx - th * (0.35 + l * 0.15), ty - th * 0.1 + l * th * 0.3 - th * 0.1); g.lineTo(tx + th * (0.35 + l * 0.15), ty - th * 0.1 + l * th * 0.3 - th * 0.1); g.fill(); }
       g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(tx, ty - th, sc * 0.5, 0, TAU); g.fill();
     }
+    // G5 free-dev: REAL scenery per chapter — Sweep B's grade was a tint + bunting;
+    // the places now exist (painted here into the cached bg: zero per-frame cost).
+    this._scenery(g, GR);
     // crowd peeking over the rim (top and sides)
     const crowd = (x, y) => {
       const c = GR.bunt[(R() * GR.bunt.length) | 0]; // Sweep B: the crowd wears the chapter's colours
@@ -300,6 +303,57 @@ class Game {
     g.fillStyle = edge; g.fillRect(ox, oy, W * sc, sc * 2.2);
     g.restore();
     this.bgLevel = null;
+  }
+
+  /** G5 free-dev scenery: each chapter's place drawn as silhouettes in the top
+   *  margin (focal landmark above the rink + flanking elements), inside the cached
+   *  background. The Sweep B grade (tint/bunting/crowd colours) still separates
+   *  chapters whose scenery family repeats. All sizes in sc units; painters bail
+   *  out when their anchor is off-canvas (portrait margins are narrow). */
+  _scenery(g, GR) {
+    const sc = this.sc, cw = this.cw, ox = this.ox, oy = this.oy;
+    const lv = this.level || 1;
+    const INK = 'rgba(35,70,105,0.80)';
+    const INK2 = 'rgba(35,70,105,0.55)';
+    const ACC = GR.bunt[0];
+    const baseY = oy - sc * 4.4; // just above the crowd line
+    const midX = ox + (W * sc) / 2;
+    const focalX = ox + sc * 6; // G5: focal landmark sits above the rink's left corner — the centred chapter pill hides midX
+    const onX = (x, s) => x > -s && x < cw + s;
+    const palm = (x, s) => { if (!onX(x, s * 4)) return; g.strokeStyle = '#7a5a30'; g.lineWidth = sc * 0.5; g.beginPath(); g.moveTo(x, baseY); g.quadraticCurveTo(x + s * 0.4, baseY - s * 0.6, x + s * 0.9, baseY - s); g.stroke(); g.strokeStyle = '#2a8a5a'; g.lineWidth = sc * 0.42; for (let f = 0; f < 5; f++) { const a = Math.PI * (0.08 + f * 0.21); g.beginPath(); g.moveTo(x + s * 0.9, baseY - s); g.quadraticCurveTo(x + s * 0.9 + Math.cos(a) * s * 0.75, baseY - s - Math.sin(a) * s * 0.75 - s * 0.18, x + s * 0.9 + Math.cos(a) * s * 1.25, baseY - s - Math.sin(a) * s * 0.55); g.stroke(); } };
+    const pine = (x, s) => { if (!onX(x, s)) return; g.fillStyle = '#1d5a44'; for (let l = 0; l < 3; l++) { g.beginPath(); g.moveTo(x, baseY - s + l * s * 0.28); g.lineTo(x - s * (0.34 + l * 0.13), baseY - s * 0.08 + l * s * 0.28); g.lineTo(x + s * (0.34 + l * 0.13), baseY - s * 0.08 + l * s * 0.28); g.closePath(); g.fill(); } g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(x, baseY - s, sc * 0.45, 0, TAU); g.fill(); };
+    const mountains = () => { g.fillStyle = INK2; g.beginPath(); g.moveTo(0, baseY); for (let x = 0; x <= cw; x += cw / 7) { g.lineTo(x + cw / 14, baseY - sc * (5.5 + ((x * 7) % 3) * 1.8)); g.lineTo(x + cw / 7, baseY); } g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; for (let x = cw / 14; x < cw; x += cw / 7) { g.beginPath(); g.arc(x, baseY - sc * (5.5 + ((x * 7 - cw / 14) % 3) * 1.8) + sc * 0.4, sc * 0.5, 0, TAU); g.fill(); } };
+    const sea = (sunCol) => { if (sunCol) { g.fillStyle = sunCol; g.beginPath(); g.arc(focalX, baseY - sc * 6.4, sc * 3.1, 0, TAU); g.fill(); } g.strokeStyle = 'rgba(40,130,190,.65)'; g.lineWidth = sc * 0.4; g.lineCap = 'round'; for (let r2 = 0; r2 < 3; r2++) { g.beginPath(); for (let x = sc * 2; x < cw - sc * 2; x += sc * 3.4) { g.arc(x, baseY - sc * (1 + r2 * 1.1), sc * 1.1, Math.PI * 1.12, Math.PI * 1.88); } g.stroke(); } };
+    const lighthouse = (x, s) => { if (!onX(x, s)) return; g.save(); g.translate(x, baseY); g.fillStyle = '#e8e2d4'; g.beginPath(); g.moveTo(-s * 0.30, 0); g.lineTo(-s * 0.20, -s); g.lineTo(s * 0.20, -s); g.lineTo(s * 0.30, 0); g.closePath(); g.fill(); g.fillStyle = '#d84a3a'; g.fillRect(-s * 0.265, -s * 0.62, s * 0.53, s * 0.2); g.fillRect(-s * 0.225, -s * 0.3, s * 0.45, s * 0.18); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(0, -s * 1.08, s * 0.13, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,210,58,.20)'; g.beginPath(); g.moveTo(0, -s * 1.08); g.lineTo(-s * 1.5, -s * 0.8); g.lineTo(-s * 1.5, -s * 1.36); g.closePath(); g.fill(); g.fillStyle = INK; g.fillRect(-s * 0.16, -s * 1.2, s * 0.32, s * 0.1); g.restore(); };
+    const mall = (x, s, col) => { if (!onX(x, s * 2)) return; g.save(); g.translate(x, baseY); g.fillStyle = INK; g.fillRect(-s * 1.5, -s * 0.78, s * 3, s * 0.78); g.fillStyle = 'rgba(255,225,150,.9)'; for (let d = 0; d < 4; d++) g.fillRect(-s * 1.28 + d * s * 0.68, -s * 0.6, s * 0.42, s * 0.34); g.fillStyle = col; g.beginPath(); g.arc(0, -s * 0.95, s * 0.34, Math.PI, 0); g.fill(); g.fillRect(-s * 0.34, -s * 0.95, s * 0.68, s * 0.14); g.restore(); };
+    const flood = (x, s) => { if (!onX(x, s)) return; g.save(); g.translate(x, baseY); g.strokeStyle = INK; g.lineWidth = sc * 0.45; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s); g.stroke(); g.fillStyle = INK; g.fillRect(-s * 0.34, -s * 1.14, s * 0.68, s * 0.2); g.fillStyle = '#fff6c8'; for (let d = 0; d < 3; d++) { g.beginPath(); g.arc(-s * 0.22 + d * s * 0.22, -s * 1.04, sc * 0.3, 0, TAU); g.fill(); } g.fillStyle = 'rgba(255,246,200,.13)'; g.beginPath(); g.moveTo(-s * 0.3, -s * 0.94); g.lineTo(s * 0.3, -s * 0.94); g.lineTo(s * 0.85, 0); g.lineTo(-s * 0.85, 0); g.closePath(); g.fill(); g.restore(); };
+    const tent = (x, s, col) => { if (!onX(x, s)) return; g.fillStyle = col; g.beginPath(); g.moveTo(x - s * 0.8, baseY); g.lineTo(x, baseY - s * 0.85); g.lineTo(x + s * 0.8, baseY); g.closePath(); g.fill(); g.fillStyle = 'rgba(40,25,10,.8)'; g.beginPath(); g.moveTo(x - s * 0.2, baseY); g.lineTo(x, baseY - s * 0.45); g.lineTo(x + s * 0.2, baseY); g.closePath(); g.fill(); };
+    const cabin = (x, s) => { if (!onX(x, s * 1.4)) return; g.save(); g.translate(x, baseY); g.fillStyle = '#8a5a2a'; g.fillRect(-s * 0.85, -s * 0.55, s * 1.7, s * 0.55); g.fillStyle = '#6a3a16'; g.beginPath(); g.moveTo(-s * 1.05, -s * 0.55); g.lineTo(0, -s * 1.05); g.lineTo(s * 1.05, -s * 0.55); g.closePath(); g.fill(); g.fillStyle = '#ffd98a'; g.fillRect(-s * 0.5, -s * 0.42, s * 0.34, s * 0.28); g.fillRect(s * 0.18, -s * 0.42, s * 0.34, s * 0.28); g.restore(); };
+    const snowman = (x, s) => { if (!onX(x, s)) return; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, baseY - s * 0.28, s * 0.3, 0, TAU); g.fill(); g.beginPath(); g.arc(x, baseY - s * 0.72, s * 0.21, 0, TAU); g.fill(); g.fillStyle = '#f08a2a'; g.beginPath(); g.moveTo(x, baseY - s * 0.72); g.lineTo(x + s * 0.3, baseY - s * 0.66); g.lineTo(x, baseY - s * 0.62); g.closePath(); g.fill(); };
+    const trophy = (x, s) => { if (!onX(x, s)) return; g.save(); g.translate(x, baseY); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(-s * 0.34, -s); g.lineTo(s * 0.34, -s); g.lineTo(s * 0.3, -s * 0.55); g.quadraticCurveTo(0, -s * 0.38, -s * 0.3, -s * 0.55); g.closePath(); g.fill(); g.beginPath(); g.arc(-s * 0.4, -s * 0.85, s * 0.16, 0, TAU); g.strokeStyle = '#ffd23a'; g.lineWidth = sc * 0.3; g.stroke(); g.beginPath(); g.arc(s * 0.4, -s * 0.85, s * 0.16, 0, TAU); g.stroke(); g.fillRect(-s * 0.07, -s * 0.42, s * 0.14, s * 0.24); g.fillRect(-s * 0.26, -s * 0.18, s * 0.52, s * 0.18); g.restore(); };
+    const fire = (x, s) => { if (!onX(x, s)) return; g.fillStyle = 'rgba(255,150,50,.20)'; g.beginPath(); g.arc(x, baseY - s * 0.3, s * 0.75, 0, TAU); g.fill(); g.fillStyle = '#ff8a3a'; g.beginPath(); g.moveTo(x - s * 0.22, baseY - s * 0.05); g.quadraticCurveTo(x, baseY - s * 0.85, x + s * 0.22, baseY - s * 0.05); g.closePath(); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(x - s * 0.11, baseY - s * 0.05); g.quadraticCurveTo(x, baseY - s * 0.5, x + s * 0.11, baseY - s * 0.05); g.closePath(); g.fill(); };
+    const umbrella = (x, s) => { if (!onX(x, s)) return; g.strokeStyle = INK; g.lineWidth = sc * 0.35; g.beginPath(); g.moveTo(x, baseY); g.lineTo(x, baseY - s * 0.8); g.stroke(); g.fillStyle = ACC; g.beginPath(); g.arc(x, baseY - s * 0.8, s * 0.55, Math.PI, 0); g.fill(); };
+    const L = ox - sc * 7, Rr = ox + W * sc + sc * 7, S = sc * 7;
+    switch (lv) {
+      case 1: sea('#ffd23a'); palm(L, S); palm(Rr, S); break; // Sharm Start
+      case 2: mountains(); pine(L, S); snowman(Rr, S * 0.9); break; // Rink Friends
+      case 3: mountains(); snowman(L, S * 0.9); pine(Rr, S); break; // Snowball Match
+      case 4: sea(null); palm(L, S); umbrella(Rr, S); break; // Slush Pool
+      case 5: mall(focalX, sc * 9, ACC); pine(L, S * 0.8); pine(Rr, S * 0.8); break; // Mall of Egypt
+      case 6: mountains(); flood(L, S * 1.15); flood(Rr, S * 1.15); break; // Captain Snow (boss)
+      case 7: flood(L, S * 1.15); flood(Rr, S * 1.15); pine(midX - sc * 16, S * 0.7); pine(midX + sc * 16, S * 0.7); break; // The Big Match
+      case 8: cabin(focalX, sc * 9); pine(L, S); pine(Rr, S); break; // Healers Rest
+      case 9: mountains(); pine(L, S * 1.5); pine(Rr, S * 1.5); break; // The Two Giants — giant pines
+      case 10: pine(L, S); pine(L + sc * 4.5, S * 0.75); pine(Rr, S); tent(focalX, sc * 8, ACC); break; // The Little Swarm
+      case 11: tent(L, S, ACC); tent(Rr, S, '#3ac8c0'); fire(focalX, sc * 8); break; // Ice Team Camp
+      case 12: flood(L, S * 1.15); flood(Rr, S * 1.15); trophy(focalX, sc * 7); break; // Catherine Final (boss)
+      case 13: sea(null); lighthouse(focalX, sc * 10.5); palm(L, S); palm(Rr, S); break; // Alexandria Corniche
+      case 14: mall(focalX, sc * 9, ACC); palm(L, S * 0.9); palm(Rr, S * 0.9); break; // Genena Mall
+      case 15: flood(L, S * 1.15); flood(Rr, S * 1.15); trophy(focalX, sc * 10); break; // Champions Cup (boss)
+      default: sea('#ff9a5a'); palm(L, S); palm(Rr, S); // 16 Sharm Skating Show — sunset over the sea
+        g.fillStyle = 'rgba(255,150,80,.16)'; g.beginPath(); g.moveTo(sc * 3, 0); g.lineTo(sc * 9, 0); g.lineTo(midX - sc * 6, baseY); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(cw - sc * 9, 0); g.lineTo(cw - sc * 3, 0); g.lineTo(midX + sc * 6, baseY); g.closePath(); g.fill();
+    }
   }
 
   _drawLevelStatic(g) {
@@ -533,7 +587,16 @@ class Game {
   }
 
   _fx(dt) {
-    for (const p of this.parts) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind !== 'ring') { p.vy += 10 * dt; p.vx *= 0.98; } }
+    for (const p of this.parts) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === 'flake') { p.x += Math.sin(p.life * 1.7 + p.rot) * 2.2 * dt; } else if (p.kind !== 'ring') { p.vy += 10 * dt; p.vx *= 0.98; } }
+    // G5: ambient snowfall over the rink (living world) — capped, recycled flakes
+    if (this.mode === 'play') {
+      this._flakeT = (this._flakeT || 0) + dt;
+      if (this._flakeT > 0.09) {
+        this._flakeT = 0;
+        let f = 0; for (const p of this.parts) if (p.kind === 'flake') f++;
+        if (f < 42) { const vy = 2.2 + Math.random() * 2.4; this.parts.push({ x: -4 + Math.random() * (W + 8), y: -4, vx: -1 + Math.random() * 2, vy, life: 0, max: (H + 12) / vy, kind: 'flake', color: '#ffffff', size: 0.5 + Math.random() * 0.7, rot: Math.random() * 6 }); }
+      }
+    }
     this.parts = this.parts.filter((p) => p.life < p.max);
     for (const x of this.texts) x.t += dt;
     this.texts = this.texts.filter((x) => x.t < 1.1);
@@ -628,6 +691,7 @@ class Game {
       const k = p.life / p.max; const x = this.X(p.x); const y = this.Y(p.y);
       if (p.kind === 'ring') { g.strokeStyle = p.color; g.globalAlpha = 1 - k; g.lineWidth = sc * 0.7 * (1 - k); g.beginPath(); g.arc(x, y, p.size * sc * (0.2 + 0.8 * k), 0, TAU); g.stroke(); g.globalAlpha = 1; }
       else if (p.kind === 'star') { g.globalAlpha = 1 - k; g.fillStyle = p.color; star(g, x, y, sc * p.size * 1.1, p.rot + p.life * 6); g.globalAlpha = 1; }
+      else if (p.kind === 'flake') { g.globalAlpha = 0.85; g.fillStyle = p.color; g.beginPath(); g.arc(x, y, sc * p.size * 0.6, 0, TAU); g.fill(); g.globalAlpha = 1; }
       else { g.globalAlpha = 1 - k; g.fillStyle = p.color; g.beginPath(); g.arc(x, y, sc * p.size * 0.6, 0, TAU); g.fill(); g.globalAlpha = 1; }
     }
     g.restore();

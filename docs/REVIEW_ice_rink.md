@@ -175,3 +175,52 @@ frames — environment floor, not device evidence.
 **Add-to-instinct candidates:** none new found.
 
 **غير مؤكد (unverified):** real device/WebView, audio by ear.
+
+## G5 Free-Dev — real scenery for all 16 chapters + living snowfall (2026-11-29)
+
+**Why this game:** Sweep B's #5 weakest feel — "the grade is a tint +
+bunting, not a place; chapters want real scenery." The certification
+fix had given every chapter a colour; none of them had their *place*.
+
+**What changed (main.js only — sim.js, chapter tables, grades and
+saves untouched):**
+- **`_scenery(g, GR)` in the cached background** (zero per-frame cost):
+  each chapter's place drawn as silhouettes in the top margin — a focal
+  landmark above the rink's left corner (moved off-centre after the
+  first frames showed the chapter pill hiding mid-screen focals) plus
+  flanking elements: Sharm sea + sun + palms (1), mountains + snowman
+  (2, 3), pool sea + umbrella (4), **Mall of Egypt facade** (5),
+  floodlights for the boss/match chapters (6, 7, 12, 15), Healers'
+  cabin (8), giant pines (9), forest + tent (10), camp tents +
+  campfire (11), trophies for the Catherine finals (12, small; 15,
+  big), **Alexandria lighthouse + corniche palms** (13), Genena Mall
+  facade (14), and the Sharm show's sunset + stage beams (16). The
+  Sweep B tint/bunting/crowd grade still separates chapters that share
+  a scenery family.
+- **Ambient snowfall:** capped at 42 recycled flakes drifting over the
+  rink during play (no gravity, soft alpha) — the living-world layer.
+
+**Tested:**
+- `npm test` **24/24** (20 certified + 4 new scenery/snowfall pins).
+  The full suite ran on the build before the focal-placement fix; that
+  fix touches only main.js scenery coordinates, and the juice pins
+  were re-run green (4/4) after it. Build green, game.js 149.6 KB.
+- Browser (SwiftShader, ~/workspace/audit/g5/ice_rink/): real clicks
+  menu → chapter grid → ch1; **3 slingshot shots fired with real
+  pointer drags** (turn advanced 1 → 4 through real play); snowfall
+  counted live (10 flakes at entry, capped at 42 in play); rich-save
+  visits to ch5/ch13/ch16 in play; frames at 844×390 / 1024×768 /
+  1366×1024 + portrait; the Alexandria lighthouse, corniche palms and
+  sea band verified in frames (v2 frame after the focal fix); 0 page
+  errors.
+- Perf: rAF under 4× CPU throttle averaged 116.4 ms/frame in this VM
+  (Sweep B recorded 343 ms for the same probe — SwiftShader floors,
+  not device evidence). Scenery is painted once into the cached bg;
+  snowfall is ≤42 tiny arcs.
+
+**Honest notes / غير مؤكد:** the harness's blind shots did not win
+ch1 (turns advanced, nobody died) — chapter wins remain proven by the
+sim robot suite (16/16, unchanged). Scenery frames were individually
+verified for ch1, ch5 (entered), ch13 and ch16 (entered); the other
+chapters' scenery shares the same painters and is pinned by tests.
+Real device/WebView غير مؤكد.
