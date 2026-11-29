@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "a2_ugly_duckling_title.mp3",
+  "duration_s": 2.6,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.541,
+  "first_word_ms": 273,
+  "last_word_end_ms": 2238,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a2_ugly_duckling_p01.mp3",
+  "duration_s": 15.36,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.697,
+  "first_word_ms": 0,
+  "last_word_end_ms": 15102,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a2_ugly_duckling_p02.mp3",
+  "duration_s": 13.36,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.646,
+  "first_word_ms": 237,
+  "last_word_end_ms": 12802,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a2_ugly_duckling_p03.mp3",
+  "duration_s": 14.44,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.67,
+  "first_word_ms": 206,
+  "last_word_end_ms": 14090,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a2_ugly_duckling_p04.mp3",
+  "duration_s": 12.76,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.786,
+  "first_word_ms": 152,
+  "last_word_end_ms": 12430,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a2_ugly_duckling_p05.mp3",
+  "duration_s": 9.64,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.809,
+  "first_word_ms": 246,
+  "last_word_end_ms": 9640,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a2_ugly_duckling_p06.mp3",
+  "duration_s": 10.44,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.735,
+  "first_word_ms": 237,
+  "last_word_end_ms": 10146,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a2_ugly_duckling_p07.mp3",
+  "duration_s": 11.12,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.631,
+  "first_word_ms": 281,
+  "last_word_end_ms": 10813,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a2_ugly_duckling_p08.mp3",
+  "duration_s": 12.32,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.717,
+  "first_word_ms": 307,
+  "last_word_end_ms": 11995,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

@@ -1,0 +1,149 @@
+[
+ {
+  "page": "title",
+  "audio": "a7_pyramid_treasure_title.mp3",
+  "duration_s": 4.08,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.718,
+  "first_word_ms": 205,
+  "last_word_end_ms": 3812,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a7_pyramid_treasure_p01.mp3",
+  "duration_s": 12.48,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.798,
+  "first_word_ms": 245,
+  "last_word_end_ms": 12207,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a7_pyramid_treasure_p02.mp3",
+  "duration_s": 11.68,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.771,
+  "first_word_ms": 275,
+  "last_word_end_ms": 11432,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a7_pyramid_treasure_p03.mp3",
+  "duration_s": 12.72,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.693,
+  "first_word_ms": 281,
+  "last_word_end_ms": 12337,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a7_pyramid_treasure_p04.mp3",
+  "duration_s": 14.76,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.653,
+  "first_word_ms": 370,
+  "last_word_end_ms": 14480,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a7_pyramid_treasure_p05.mp3",
+  "duration_s": 10.96,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.663,
+  "first_word_ms": 289,
+  "last_word_end_ms": 10671,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a7_pyramid_treasure_p06.mp3",
+  "duration_s": 8.24,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.728,
+  "first_word_ms": 249,
+  "last_word_end_ms": 7907,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a7_pyramid_treasure_p07.mp3",
+  "duration_s": 9.64,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.78,
+  "first_word_ms": 216,
+  "last_word_end_ms": 9288,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a7_pyramid_treasure_p08.mp3",
+  "duration_s": 12.04,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.722,
+  "first_word_ms": 178,
+  "last_word_end_ms": 11717,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p09",
+  "audio": "a7_pyramid_treasure_p09.mp3",
+  "duration_s": 9.28,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.734,
+  "first_word_ms": 293,
+  "last_word_end_ms": 8999,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p10",
+  "audio": "a7_pyramid_treasure_p10.mp3",
+  "duration_s": 7.68,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.734,
+  "first_word_ms": 294,
+  "last_word_end_ms": 7478,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

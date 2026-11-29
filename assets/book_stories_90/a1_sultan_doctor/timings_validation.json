@@ -1,0 +1,115 @@
+[
+ {
+  "page": "title",
+  "audio": "a1_sultan_doctor_title.mp3",
+  "duration_s": 3.2,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.743,
+  "first_word_ms": 313,
+  "last_word_end_ms": 2888,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a1_sultan_doctor_p01.mp3",
+  "duration_s": 14.52,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.723,
+  "first_word_ms": 215,
+  "last_word_end_ms": 14520,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a1_sultan_doctor_p02.mp3",
+  "duration_s": 17.16,
+  "sentences": 6,
+  "pauses_detected": 8,
+  "boundaries_anchored": "7/7",
+  "speech_coverage": 0.63,
+  "first_word_ms": 232,
+  "last_word_end_ms": 16870,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a1_sultan_doctor_p03.mp3",
+  "duration_s": 13.08,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.685,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12730,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a1_sultan_doctor_p04.mp3",
+  "duration_s": 14.76,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.657,
+  "first_word_ms": 224,
+  "last_word_end_ms": 14402,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a1_sultan_doctor_p05.mp3",
+  "duration_s": 9.68,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.69,
+  "first_word_ms": 293,
+  "last_word_end_ms": 9357,
+  "flags": [
+   "word 'يا' too short: 51ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a1_sultan_doctor_p06.mp3",
+  "duration_s": 17.12,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.646,
+  "first_word_ms": 252,
+  "last_word_end_ms": 16869,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word '«أتشي!' too long: 2678ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a1_sultan_doctor_p07.mp3",
+  "duration_s": 16.76,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/4",
+  "speech_coverage": 0.813,
+  "first_word_ms": 255,
+  "last_word_end_ms": 16376,
+  "flags": [
+   "only 1/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

@@ -1,0 +1,123 @@
+[
+ {
+  "page": "title",
+  "audio": "a6_sultan_garden_title.mp3",
+  "duration_s": 3.76,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.729,
+  "first_word_ms": 313,
+  "last_word_end_ms": 3429,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a6_sultan_garden_p01.mp3",
+  "duration_s": 17.76,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.765,
+  "first_word_ms": 0,
+  "last_word_end_ms": 17509,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a6_sultan_garden_p02.mp3",
+  "duration_s": 11.04,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.728,
+  "first_word_ms": 206,
+  "last_word_end_ms": 10726,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a6_sultan_garden_p03.mp3",
+  "duration_s": 13.0,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.645,
+  "first_word_ms": 357,
+  "last_word_end_ms": 12700,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a6_sultan_garden_p04.mp3",
+  "duration_s": 12.88,
+  "sentences": 6,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.567,
+  "first_word_ms": 262,
+  "last_word_end_ms": 12602,
+  "flags": [
+   "word 'قال' overlaps a 0.60s silence by 0.60s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a6_sultan_garden_p05.mp3",
+  "duration_s": 11.96,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.704,
+  "first_word_ms": 427,
+  "last_word_end_ms": 11684,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a6_sultan_garden_p06.mp3",
+  "duration_s": 12.12,
+  "sentences": 4,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.711,
+  "first_word_ms": 252,
+  "last_word_end_ms": 11787,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a6_sultan_garden_p07.mp3",
+  "duration_s": 11.64,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.773,
+  "first_word_ms": 272,
+  "last_word_end_ms": 11305,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a6_sultan_garden_p08.mp3",
+  "duration_s": 14.12,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.739,
+  "first_word_ms": 336,
+  "last_word_end_ms": 13848,
+  "flags": [],
+  "status": "OK"
+ }
+]

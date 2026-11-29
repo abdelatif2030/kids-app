@@ -1,0 +1,120 @@
+[
+ {
+  "page": "title",
+  "audio": "a4_song_body_title.mp3",
+  "duration_s": 3.08,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.645,
+  "first_word_ms": 215,
+  "last_word_end_ms": 2674,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a4_song_body_p01.mp3",
+  "duration_s": 10.24,
+  "sentences": 3,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/4",
+  "speech_coverage": 0.801,
+  "first_word_ms": 257,
+  "last_word_end_ms": 9993,
+  "flags": [
+   "only 1/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a4_song_body_p02.mp3",
+  "duration_s": 11.36,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.735,
+  "first_word_ms": 292,
+  "last_word_end_ms": 11120,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'والبرتقال.' too long: 1931ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a4_song_body_p03.mp3",
+  "duration_s": 9.76,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.689,
+  "first_word_ms": 293,
+  "last_word_end_ms": 9384,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a4_song_body_p04.mp3",
+  "duration_s": 9.8,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.712,
+  "first_word_ms": 237,
+  "last_word_end_ms": 9505,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a4_song_body_p05.mp3",
+  "duration_s": 11.68,
+  "sentences": 3,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/4",
+  "speech_coverage": 0.8,
+  "first_word_ms": 207,
+  "last_word_end_ms": 11217,
+  "flags": [
+   "only 1/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a4_song_body_p06.mp3",
+  "duration_s": 10.92,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.72,
+  "first_word_ms": 252,
+  "last_word_end_ms": 10720,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'الأرض:' too long: 1752ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a4_song_body_p07.mp3",
+  "duration_s": 13.2,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "6/7",
+  "speech_coverage": 0.636,
+  "first_word_ms": 253,
+  "last_word_end_ms": 12976,
+  "flags": [
+   "only 6/7 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

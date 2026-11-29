@@ -1,0 +1,149 @@
+[
+ {
+  "page": "title",
+  "audio": "a6_hansel_gretel_title.mp3",
+  "duration_s": 3.2,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.651,
+  "first_word_ms": 257,
+  "last_word_end_ms": 2962,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a6_hansel_gretel_p01.mp3",
+  "duration_s": 10.16,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.725,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9868,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a6_hansel_gretel_p02.mp3",
+  "duration_s": 13.92,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.741,
+  "first_word_ms": 0,
+  "last_word_end_ms": 13639,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a6_hansel_gretel_p03.mp3",
+  "duration_s": 11.36,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.78,
+  "first_word_ms": 213,
+  "last_word_end_ms": 11074,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a6_hansel_gretel_p04.mp3",
+  "duration_s": 11.8,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.688,
+  "first_word_ms": 291,
+  "last_word_end_ms": 11509,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a6_hansel_gretel_p05.mp3",
+  "duration_s": 12.28,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.659,
+  "first_word_ms": 0,
+  "last_word_end_ms": 11959,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a6_hansel_gretel_p06.mp3",
+  "duration_s": 10.88,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.68,
+  "first_word_ms": 295,
+  "last_word_end_ms": 10557,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a6_hansel_gretel_p07.mp3",
+  "duration_s": 14.0,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.703,
+  "first_word_ms": 264,
+  "last_word_end_ms": 13800,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a6_hansel_gretel_p08.mp3",
+  "duration_s": 11.16,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.795,
+  "first_word_ms": 226,
+  "last_word_end_ms": 10912,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p09",
+  "audio": "a6_hansel_gretel_p09.mp3",
+  "duration_s": 12.08,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.733,
+  "first_word_ms": 192,
+  "last_word_end_ms": 11777,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p10",
+  "audio": "a6_hansel_gretel_p10.mp3",
+  "duration_s": 8.6,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/2",
+  "speech_coverage": 0.801,
+  "first_word_ms": 296,
+  "last_word_end_ms": 8333,
+  "flags": [
+   "only 0/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

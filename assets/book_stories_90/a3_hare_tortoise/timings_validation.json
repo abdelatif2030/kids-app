@@ -1,0 +1,118 @@
+[
+ {
+  "page": "title",
+  "audio": "a3_hare_tortoise_title.mp3",
+  "duration_s": 4.96,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.692,
+  "first_word_ms": 0,
+  "last_word_end_ms": 4553,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a3_hare_tortoise_p01.mp3",
+  "duration_s": 18.52,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.678,
+  "first_word_ms": 169,
+  "last_word_end_ms": 18203,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a3_hare_tortoise_p02.mp3",
+  "duration_s": 16.36,
+  "sentences": 6,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/7",
+  "speech_coverage": 0.645,
+  "first_word_ms": 184,
+  "last_word_end_ms": 16115,
+  "flags": [
+   "only 6/7 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a3_hare_tortoise_p03.mp3",
+  "duration_s": 10.36,
+  "sentences": 4,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/4",
+  "speech_coverage": 0.757,
+  "first_word_ms": 254,
+  "last_word_end_ms": 10140,
+  "flags": [
+   "only 1/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a3_hare_tortoise_p04.mp3",
+  "duration_s": 15.2,
+  "sentences": 5,
+  "pauses_detected": 7,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.589,
+  "first_word_ms": 274,
+  "last_word_end_ms": 14850,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a3_hare_tortoise_p05.mp3",
+  "duration_s": 20.12,
+  "sentences": 6,
+  "pauses_detected": 10,
+  "boundaries_anchored": "5/7",
+  "speech_coverage": 0.601,
+  "first_word_ms": 324,
+  "last_word_end_ms": 19416,
+  "flags": [
+   "only 5/7 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'الشجرة».' too long: 1825ms",
+   "word 'الشجرة».' overlaps a 0.41s silence by 0.41s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a3_hare_tortoise_p06.mp3",
+  "duration_s": 14.8,
+  "sentences": 1,
+  "pauses_detected": 6,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.701,
+  "first_word_ms": 186,
+  "last_word_end_ms": 14485,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a3_hare_tortoise_p07.mp3",
+  "duration_s": 14.6,
+  "sentences": 5,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.755,
+  "first_word_ms": 182,
+  "last_word_end_ms": 14224,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'الأرنب.' too long: 2063ms",
+   "word 'واتعلمنا:' too long: 1715ms"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

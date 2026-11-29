@@ -1,0 +1,123 @@
+[
+ {
+  "page": "title",
+  "audio": "a8_lost_robot_title.mp3",
+  "duration_s": 3.84,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.733,
+  "first_word_ms": 347,
+  "last_word_end_ms": 3479,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a8_lost_robot_p01.mp3",
+  "duration_s": 15.04,
+  "sentences": 3,
+  "pauses_detected": 7,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.614,
+  "first_word_ms": 276,
+  "last_word_end_ms": 14700,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a8_lost_robot_p02.mp3",
+  "duration_s": 11.0,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.626,
+  "first_word_ms": 273,
+  "last_word_end_ms": 10701,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a8_lost_robot_p03.mp3",
+  "duration_s": 11.24,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.596,
+  "first_word_ms": 256,
+  "last_word_end_ms": 11020,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p04",
+  "audio": "a8_lost_robot_p04.mp3",
+  "duration_s": 12.64,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.573,
+  "first_word_ms": 291,
+  "last_word_end_ms": 12398,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a8_lost_robot_p05.mp3",
+  "duration_s": 10.32,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.657,
+  "first_word_ms": 331,
+  "last_word_end_ms": 10001,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a8_lost_robot_p06.mp3",
+  "duration_s": 9.16,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.69,
+  "first_word_ms": 193,
+  "last_word_end_ms": 8944,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a8_lost_robot_p07.mp3",
+  "duration_s": 11.04,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.682,
+  "first_word_ms": 274,
+  "last_word_end_ms": 10771,
+  "flags": [
+   "word '«بيب!' too long: 2015ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a8_lost_robot_p08.mp3",
+  "duration_s": 9.44,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.688,
+  "first_word_ms": 204,
+  "last_word_end_ms": 9190,
+  "flags": [],
+  "status": "OK"
+ }
+]

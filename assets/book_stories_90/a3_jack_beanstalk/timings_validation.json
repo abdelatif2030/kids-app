@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "a3_jack_beanstalk_title.mp3",
+  "duration_s": 2.92,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.586,
+  "first_word_ms": 300,
+  "last_word_end_ms": 2582,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a3_jack_beanstalk_p01.mp3",
+  "duration_s": 14.48,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.657,
+  "first_word_ms": 244,
+  "last_word_end_ms": 14122,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a3_jack_beanstalk_p02.mp3",
+  "duration_s": 15.12,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.703,
+  "first_word_ms": 193,
+  "last_word_end_ms": 14836,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a3_jack_beanstalk_p03.mp3",
+  "duration_s": 12.2,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.676,
+  "first_word_ms": 228,
+  "last_word_end_ms": 11948,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a3_jack_beanstalk_p04.mp3",
+  "duration_s": 14.64,
+  "sentences": 5,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.722,
+  "first_word_ms": 293,
+  "last_word_end_ms": 14335,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a3_jack_beanstalk_p05.mp3",
+  "duration_s": 13.12,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.796,
+  "first_word_ms": 201,
+  "last_word_end_ms": 12866,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a3_jack_beanstalk_p06.mp3",
+  "duration_s": 10.8,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.754,
+  "first_word_ms": 182,
+  "last_word_end_ms": 10457,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a3_jack_beanstalk_p07.mp3",
+  "duration_s": 11.08,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.702,
+  "first_word_ms": 260,
+  "last_word_end_ms": 10855,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a3_jack_beanstalk_p08.mp3",
+  "duration_s": 12.4,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.711,
+  "first_word_ms": 227,
+  "last_word_end_ms": 11908,
+  "flags": [],
+  "status": "OK"
+ }
+]

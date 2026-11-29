@@ -1,0 +1,154 @@
+[
+ {
+  "page": "title",
+  "audio": "a2_ali_baba_title.mp3",
+  "duration_s": 3.44,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.699,
+  "first_word_ms": 242,
+  "last_word_end_ms": 3080,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a2_ali_baba_p01.mp3",
+  "duration_s": 8.68,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.796,
+  "first_word_ms": 298,
+  "last_word_end_ms": 8349,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a2_ali_baba_p02.mp3",
+  "duration_s": 14.72,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.756,
+  "first_word_ms": 205,
+  "last_word_end_ms": 14529,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a2_ali_baba_p03.mp3",
+  "duration_s": 15.6,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.672,
+  "first_word_ms": 292,
+  "last_word_end_ms": 15341,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a2_ali_baba_p04.mp3",
+  "duration_s": 12.76,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.707,
+  "first_word_ms": 256,
+  "last_word_end_ms": 12415,
+  "flags": [
+   "word 'وقال:' too long: 1766ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a2_ali_baba_p05.mp3",
+  "duration_s": 10.04,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.71,
+  "first_word_ms": 312,
+  "last_word_end_ms": 9536,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a2_ali_baba_p06.mp3",
+  "duration_s": 9.0,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.769,
+  "first_word_ms": 254,
+  "last_word_end_ms": 8742,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a2_ali_baba_p07.mp3",
+  "duration_s": 12.12,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.787,
+  "first_word_ms": 285,
+  "last_word_end_ms": 11748,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'مرجانة،' too long: 2000ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a2_ali_baba_p08.mp3",
+  "duration_s": 11.08,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.784,
+  "first_word_ms": 299,
+  "last_word_end_ms": 10833,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p09",
+  "audio": "a2_ali_baba_p09.mp3",
+  "duration_s": 7.4,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.802,
+  "first_word_ms": 205,
+  "last_word_end_ms": 7241,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p10",
+  "audio": "a2_ali_baba_p10.mp3",
+  "duration_s": 11.28,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.766,
+  "first_word_ms": 355,
+  "last_word_end_ms": 10965,
+  "flags": [],
+  "status": "OK"
+ }
+]

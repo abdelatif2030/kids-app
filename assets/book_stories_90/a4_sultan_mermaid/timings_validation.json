@@ -1,0 +1,126 @@
+[
+ {
+  "page": "title",
+  "audio": "a4_sultan_mermaid_title.mp3",
+  "duration_s": 4.48,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.721,
+  "first_word_ms": 0,
+  "last_word_end_ms": 3805,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a4_sultan_mermaid_p01.mp3",
+  "duration_s": 13.08,
+  "sentences": 4,
+  "pauses_detected": 5,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.62,
+  "first_word_ms": 192,
+  "last_word_end_ms": 12812,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a4_sultan_mermaid_p02.mp3",
+  "duration_s": 13.16,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.758,
+  "first_word_ms": 296,
+  "last_word_end_ms": 12849,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a4_sultan_mermaid_p03.mp3",
+  "duration_s": 15.32,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "6/6",
+  "speech_coverage": 0.648,
+  "first_word_ms": 253,
+  "last_word_end_ms": 14964,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a4_sultan_mermaid_p04.mp3",
+  "duration_s": 10.24,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.718,
+  "first_word_ms": 276,
+  "last_word_end_ms": 9916,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a4_sultan_mermaid_p05.mp3",
+  "duration_s": 11.68,
+  "sentences": 4,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/5",
+  "speech_coverage": 0.726,
+  "first_word_ms": 383,
+  "last_word_end_ms": 11428,
+  "flags": [
+   "only 4/5 clause boundaries anchored to a detected pause — the rest are interpolated",
+   "word 'وضحك:' too long: 1864ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a4_sultan_mermaid_p06.mp3",
+  "duration_s": 11.96,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/4",
+  "speech_coverage": 0.755,
+  "first_word_ms": 283,
+  "last_word_end_ms": 11491,
+  "flags": [
+   "only 2/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a4_sultan_mermaid_p07.mp3",
+  "duration_s": 11.8,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.759,
+  "first_word_ms": 0,
+  "last_word_end_ms": 11583,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a4_sultan_mermaid_p08.mp3",
+  "duration_s": 10.2,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.668,
+  "first_word_ms": 246,
+  "last_word_end_ms": 9882,
+  "flags": [],
+  "status": "OK"
+ }
+]

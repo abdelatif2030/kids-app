@@ -1,0 +1,129 @@
+[
+ {
+  "page": "title",
+  "audio": "a2_red_shoes_title.mp3",
+  "duration_s": 3.12,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.819,
+  "first_word_ms": 294,
+  "last_word_end_ms": 2851,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a2_red_shoes_p01.mp3",
+  "duration_s": 14.36,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.757,
+  "first_word_ms": 184,
+  "last_word_end_ms": 14055,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a2_red_shoes_p02.mp3",
+  "duration_s": 16.68,
+  "sentences": 4,
+  "pauses_detected": 7,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.644,
+  "first_word_ms": 0,
+  "last_word_end_ms": 16360,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a2_red_shoes_p03.mp3",
+  "duration_s": 12.4,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.729,
+  "first_word_ms": 184,
+  "last_word_end_ms": 12028,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a2_red_shoes_p04.mp3",
+  "duration_s": 16.6,
+  "sentences": 6,
+  "pauses_detected": 9,
+  "boundaries_anchored": "8/8",
+  "speech_coverage": 0.547,
+  "first_word_ms": 275,
+  "last_word_end_ms": 16316,
+  "flags": [
+   "word 'تك' too short: 50ms",
+   "word 'تك' too short: 50ms",
+   "word 'تك!' too short: 50ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a2_red_shoes_p05.mp3",
+  "duration_s": 13.16,
+  "sentences": 3,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/6",
+  "speech_coverage": 0.764,
+  "first_word_ms": 253,
+  "last_word_end_ms": 12856,
+  "flags": [
+   "only 3/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a2_red_shoes_p06.mp3",
+  "duration_s": 15.64,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/6",
+  "speech_coverage": 0.782,
+  "first_word_ms": 239,
+  "last_word_end_ms": 15230,
+  "flags": [
+   "only 4/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a2_red_shoes_p07.mp3",
+  "duration_s": 12.84,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.68,
+  "first_word_ms": 243,
+  "last_word_end_ms": 12494,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a2_red_shoes_p08.mp3",
+  "duration_s": 13.04,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.76,
+  "first_word_ms": 229,
+  "last_word_end_ms": 12680,
+  "flags": [],
+  "status": "OK"
+ }
+]

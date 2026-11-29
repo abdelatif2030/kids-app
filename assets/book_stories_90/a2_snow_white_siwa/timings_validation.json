@@ -1,0 +1,125 @@
+[
+ {
+  "page": "title",
+  "audio": "a2_snow_white_siwa_title.mp3",
+  "duration_s": 4.88,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.725,
+  "first_word_ms": 272,
+  "last_word_end_ms": 3985,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a2_snow_white_siwa_p01.mp3",
+  "duration_s": 14.08,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.797,
+  "first_word_ms": 269,
+  "last_word_end_ms": 13800,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a2_snow_white_siwa_p02.mp3",
+  "duration_s": 10.64,
+  "sentences": 1,
+  "pauses_detected": 3,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.79,
+  "first_word_ms": 312,
+  "last_word_end_ms": 10312,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a2_snow_white_siwa_p03.mp3",
+  "duration_s": 14.76,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.69,
+  "first_word_ms": 0,
+  "last_word_end_ms": 14430,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a2_snow_white_siwa_p04.mp3",
+  "duration_s": 12.32,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.771,
+  "first_word_ms": 196,
+  "last_word_end_ms": 12112,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a2_snow_white_siwa_p05.mp3",
+  "duration_s": 16.04,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/4",
+  "speech_coverage": 0.744,
+  "first_word_ms": 0,
+  "last_word_end_ms": 15766,
+  "flags": [
+   "only 3/4 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p06",
+  "audio": "a2_snow_white_siwa_p06.mp3",
+  "duration_s": 13.28,
+  "sentences": 3,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.715,
+  "first_word_ms": 204,
+  "last_word_end_ms": 13006,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a2_snow_white_siwa_p07.mp3",
+  "duration_s": 12.72,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.857,
+  "first_word_ms": 256,
+  "last_word_end_ms": 12207,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a2_snow_white_siwa_p08.mp3",
+  "duration_s": 10.16,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.73,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9719,
+  "flags": [],
+  "status": "OK"
+ }
+]

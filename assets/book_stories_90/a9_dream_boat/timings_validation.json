@@ -1,0 +1,121 @@
+[
+ {
+  "page": "title",
+  "audio": "a9_dream_boat_title.mp3",
+  "duration_s": 3.52,
+  "sentences": 1,
+  "pauses_detected": 0,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.767,
+  "first_word_ms": 196,
+  "last_word_end_ms": 3154,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a9_dream_boat_p01.mp3",
+  "duration_s": 14.36,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/5",
+  "speech_coverage": 0.714,
+  "first_word_ms": 156,
+  "last_word_end_ms": 14088,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a9_dream_boat_p02.mp3",
+  "duration_s": 9.08,
+  "sentences": 2,
+  "pauses_detected": 1,
+  "boundaries_anchored": "1/2",
+  "speech_coverage": 0.842,
+  "first_word_ms": 215,
+  "last_word_end_ms": 8761,
+  "flags": [
+   "only 1/2 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p03",
+  "audio": "a9_dream_boat_p03.mp3",
+  "duration_s": 15.84,
+  "sentences": 3,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.664,
+  "first_word_ms": 424,
+  "last_word_end_ms": 15508,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a9_dream_boat_p04.mp3",
+  "duration_s": 11.0,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.761,
+  "first_word_ms": 303,
+  "last_word_end_ms": 10772,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p05",
+  "audio": "a9_dream_boat_p05.mp3",
+  "duration_s": 15.48,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.736,
+  "first_word_ms": 252,
+  "last_word_end_ms": 15150,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a9_dream_boat_p06.mp3",
+  "duration_s": 11.0,
+  "sentences": 1,
+  "pauses_detected": 5,
+  "boundaries_anchored": "1/1",
+  "speech_coverage": 0.709,
+  "first_word_ms": 255,
+  "last_word_end_ms": 10751,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a9_dream_boat_p07.mp3",
+  "duration_s": 9.92,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.742,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9616,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p08",
+  "audio": "a9_dream_boat_p08.mp3",
+  "duration_s": 11.04,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.645,
+  "first_word_ms": 264,
+  "last_word_end_ms": 10796,
+  "flags": [],
+  "status": "OK"
+ }
+]

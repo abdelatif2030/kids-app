@@ -1,0 +1,553 @@
+{
+ "format": "rehlaty-book-library/1",
+ "note": "90-collection PILOT shelf. status=ready means the story folder + recorded narration exist and the story may be shown to the child. Pilot stories stay status=pending (hidden from the child) until their batch is approved and their narration is installed.",
+ "sections": [
+  {
+   "emoji": "🦁",
+   "n": 90,
+   "name": "حكايات جديدة — تجريبي",
+   "stories": [
+    {
+     "catalog": "g010",
+     "id": "a1_lion_mouse",
+     "status": "pending",
+     "title": "الأسد والفار الصغير"
+    },
+    {
+     "catalog": "g053",
+     "id": "a1_chicks_chant",
+     "status": "pending",
+     "title": "الكتاكيت الصغيرة"
+    },
+    {
+     "catalog": "g001",
+     "id": "a1_rapunzel",
+     "status": "pending",
+     "title": "ربانزل في برج النخيل"
+    },
+    {
+     "catalog": "g080",
+     "id": "a8_drop_water",
+     "status": "pending",
+     "title": "الماء بتروح فين؟ مع القطرة"
+    },
+    {
+     "catalog": "g070",
+     "id": "a8_choose_forest",
+     "status": "pending",
+     "title": "اختار نهايتك: الغابة السحرية"
+    },
+    {
+     "catalog": "g041",
+     "id": "a4_sultan_mermaid",
+     "status": "pending",
+     "title": "الأسد سلطان وجنية البحر"
+    },
+    {
+     "catalog": "g054",
+     "id": "a4_song_fish",
+     "status": "pending",
+     "title": "السمكة الصغيرة"
+    },
+    {
+     "catalog": "g055",
+     "id": "a4_song_colors",
+     "status": "pending",
+     "title": "أغنية الألوان مع ميمو"
+    },
+    {
+     "catalog": "g056",
+     "id": "a4_song_numbers",
+     "status": "pending",
+     "title": "أغنية الأرقام من 1 لـ10"
+    },
+    {
+     "catalog": "g057",
+     "id": "a4_song_letters",
+     "status": "pending",
+     "title": "أغنية الحروف العربي"
+    },
+    {
+     "catalog": "g058",
+     "id": "a4_song_animals",
+     "status": "pending",
+     "title": "أغنية أصوات الحيوانات"
+    },
+    {
+     "catalog": "g059",
+     "id": "a4_song_wash_hands",
+     "status": "pending",
+     "title": "أغنية اغسل إيدك"
+    },
+    {
+     "catalog": "g060",
+     "id": "a4_song_body",
+     "status": "pending",
+     "title": "أغنية أجزاء الجسم"
+    },
+    {
+     "catalog": "g061",
+     "id": "a4_song_family",
+     "status": "pending",
+     "title": "أغنية الأسرة"
+    },
+    {
+     "catalog": "g062",
+     "id": "a4_song_morning_night",
+     "status": "pending",
+     "title": "أغنية الصبح والنوم"
+    },
+    {
+     "catalog": "g016",
+     "id": "a3_layla_wolf",
+     "status": "pending",
+     "title": "ليلى والذئب"
+    },
+    {
+     "catalog": "g017",
+     "id": "a3_little_mermaid",
+     "status": "pending",
+     "title": "حورية البحر الصغيرة"
+    },
+    {
+     "catalog": "g018",
+     "id": "a3_jack_beanstalk",
+     "status": "pending",
+     "title": "جاك وشجرة الفاصوليا"
+    },
+    {
+     "catalog": "g019",
+     "id": "a3_aladdin",
+     "status": "pending",
+     "title": "علاء الدين والمصباح"
+    },
+    {
+     "catalog": "g020",
+     "id": "a3_frog_prince",
+     "status": "pending",
+     "title": "الأمير الضفدع وبنت النيل"
+    },
+    {
+     "catalog": "g022",
+     "id": "a3_hare_tortoise",
+     "status": "pending",
+     "title": "الأرنب والسلحفاة في سباق الغيط"
+    },
+    {
+     "catalog": "g036",
+     "id": "a3_sultan_firefighter",
+     "status": "pending",
+     "title": "الأسد سلطان في المطافي"
+    },
+    {
+     "catalog": "g037",
+     "id": "a3_sultan_pizza",
+     "status": "pending",
+     "title": "الأسد سلطان وبيتزا الحارة"
+    },
+    {
+     "catalog": "g038",
+     "id": "a3_sultan_colors",
+     "status": "pending",
+     "title": "الأسد سلطان وتحدي الألوان"
+    },
+    {
+     "catalog": "g039",
+     "id": "a3_proud_animals",
+     "status": "pending",
+     "title": "العصفورة الصغيرة والحيوانات المغرورة"
+    },
+    {
+     "catalog": "g023",
+     "id": "a5_crow_fox",
+     "status": "pending",
+     "title": "الغراب والثعلب والجبنة"
+    },
+    {
+     "catalog": "g024",
+     "id": "a5_sinbad",
+     "status": "pending",
+     "title": "السندباد ورحلة الجزيرة الغريبة"
+    },
+    {
+     "catalog": "g025",
+     "id": "a5_happy_prince",
+     "status": "pending",
+     "title": "الأمير السعيد وطائر السنونو"
+    },
+    {
+     "catalog": "g026",
+     "id": "a5_pinocchio",
+     "status": "pending",
+     "title": "بينوكيو الدمية الصغيرة"
+    },
+    {
+     "catalog": "g027",
+     "id": "a5_red_hen",
+     "status": "pending",
+     "title": "الدجاجة الحمرا الصغيرة"
+    },
+    {
+     "catalog": "g028",
+     "id": "a5_turtle_ducks",
+     "status": "pending",
+     "title": "السلحفاة والبطتين"
+    },
+    {
+     "catalog": "g063",
+     "id": "a5_song_please",
+     "status": "pending",
+     "title": "أغنية لو سمحت وشكراً"
+    },
+    {
+     "catalog": "g064",
+     "id": "a5_song_week",
+     "status": "pending",
+     "title": "أغنية أيام الأسبوع"
+    },
+    {
+     "catalog": "g074",
+     "id": "a5_apology",
+     "status": "pending",
+     "title": "الاعتذار بيصلّح كل حاجة"
+    },
+    {
+     "catalog": "g079",
+     "id": "a5_sharing_toy",
+     "status": "pending",
+     "title": "مشاركة اللعبة"
+    },
+    {
+     "catalog": "g003",
+     "id": "a2_red_shoes",
+     "status": "pending",
+     "title": "الحذاء الأحمر الراقص"
+    },
+    {
+     "catalog": "g004",
+     "id": "a2_twelve_princesses",
+     "status": "pending",
+     "title": "الأميرات الاثنتا عشرة والرقص السري"
+    },
+    {
+     "catalog": "g005",
+     "id": "a2_beauty_beast",
+     "status": "pending",
+     "title": "الجميلة والوحش في قصر القلعة"
+    },
+    {
+     "catalog": "g006",
+     "id": "a2_snow_queen",
+     "status": "pending",
+     "title": "ملكة الثلج والولد كاي"
+    },
+    {
+     "catalog": "g007",
+     "id": "a2_pea_princess",
+     "status": "pending",
+     "title": "الأميرة وحبة البازلاء"
+    },
+    {
+     "catalog": "g008",
+     "id": "a2_snow_white_siwa",
+     "status": "pending",
+     "title": "بياض الثلج والأقزام السبعة في الواحة"
+    },
+    {
+     "catalog": "g011",
+     "id": "a2_ugly_duckling",
+     "status": "pending",
+     "title": "البطة القبيحة"
+    },
+    {
+     "catalog": "g012",
+     "id": "a2_ali_baba",
+     "status": "pending",
+     "title": "علي بابا والأربعين حرامي"
+    },
+    {
+     "catalog": "g014",
+     "id": "a2_puss_boots",
+     "status": "pending",
+     "title": "القط أبو جزمة"
+    },
+    {
+     "catalog": "g015",
+     "id": "a2_lazy_hardworking",
+     "status": "pending",
+     "title": "الفتاة الكسولة والفتاة المجتهدة"
+    },
+    {
+     "catalog": "g030",
+     "id": "a6_hansel_gretel",
+     "status": "pending",
+     "title": "هانسل وجريتل (نسخة هادية)"
+    },
+    {
+     "catalog": "g031",
+     "id": "a6_shater_hassan",
+     "status": "pending",
+     "title": "الشاطر حسن وست الحسن"
+    },
+    {
+     "catalog": "g032",
+     "id": "a6_ghoula_farmer",
+     "status": "pending",
+     "title": "حدوتة الغولة وولد الفلاح"
+    },
+    {
+     "catalog": "g033",
+     "id": "a6_juha_donkey",
+     "status": "pending",
+     "title": "جحا والحمار"
+    },
+    {
+     "catalog": "g034",
+     "id": "a6_sultan_daughter_bird",
+     "status": "pending",
+     "title": "بنت السلطان والعصفورة الحكيمة"
+    },
+    {
+     "catalog": "g042",
+     "id": "a6_sultan_garden",
+     "status": "pending",
+     "title": "الأسد سلطان يزرع حديقة"
+    },
+    {
+     "catalog": "g043",
+     "id": "a6_upside_down_house",
+     "status": "pending",
+     "title": "زين وسلمى والبيت المقلوب"
+    },
+    {
+     "catalog": "g044",
+     "id": "a6_missing_cake",
+     "status": "pending",
+     "title": "ميمو والكعكة الغايبة"
+    },
+    {
+     "catalog": "g045",
+     "id": "a6_papa_birthday",
+     "status": "pending",
+     "title": "يوم عيد ميلاد بابا"
+    },
+    {
+     "catalog": "g046",
+     "id": "a6_potato_cat",
+     "status": "pending",
+     "title": "بائع البطاطا والقطة الجعانة"
+    },
+    {
+     "catalog": "g047",
+     "id": "a7_lost_shoe",
+     "status": "pending",
+     "title": "زين والجزمة الضايعة"
+    },
+    {
+     "catalog": "g048",
+     "id": "a7_who_drew_wall",
+     "status": "pending",
+     "title": "مين رسم على الحيطة؟"
+    },
+    {
+     "catalog": "g049",
+     "id": "a7_memo_supermarket",
+     "status": "pending",
+     "title": "ميمو في السوبر ماركت"
+    },
+    {
+     "catalog": "g050",
+     "id": "a7_first_school_day",
+     "status": "pending",
+     "title": "يوم المدرسة الأول"
+    },
+    {
+     "catalog": "g051",
+     "id": "a7_power_cut_party",
+     "status": "pending",
+     "title": "حفلة الحارة والكهربا اللي قطعت"
+    },
+    {
+     "catalog": "g052",
+     "id": "a7_microbus_bag",
+     "status": "pending",
+     "title": "الميكروباص وحقيبة المدرسة"
+    },
+    {
+     "catalog": "g065",
+     "id": "a7_pyramid_treasure",
+     "status": "pending",
+     "title": "زين وسلمى ولغز الكنز في الهرم"
+    },
+    {
+     "catalog": "g066",
+     "id": "a7_detective_memo",
+     "status": "pending",
+     "title": "المحقق ميمو ومين خد الكورة"
+    },
+    {
+     "catalog": "g067",
+     "id": "a7_rocket_zizo",
+     "status": "pending",
+     "title": "رحلة للقمر مع صاروخ زيزو"
+    },
+    {
+     "catalog": "g068",
+     "id": "a7_museum_statue",
+     "status": "pending",
+     "title": "المتحف والتمثال اللي اتحرك"
+    },
+    {
+     "catalog": "g069",
+     "id": "a8_train_aswan",
+     "status": "pending",
+     "title": "القطر السريع لأسوان"
+    },
+    {
+     "catalog": "g071",
+     "id": "a8_choose_space",
+     "status": "pending",
+     "title": "اختار نهايتك: سفينة الفضاء"
+    },
+    {
+     "catalog": "g072",
+     "id": "a8_lost_robot",
+     "status": "pending",
+     "title": "الروبوت الصغير الضايع"
+    },
+    {
+     "catalog": "g073",
+     "id": "a8_desert_stars",
+     "status": "pending",
+     "title": "ليلة في الصحراء مع النجوم"
+    },
+    {
+     "catalog": "g075",
+     "id": "a8_no_mocking",
+     "status": "pending",
+     "title": "مش بنضحك على حد"
+    },
+    {
+     "catalog": "g076",
+     "id": "a8_honest_wallet",
+     "status": "pending",
+     "title": "الأمانة ومحفظة الشارع"
+    },
+    {
+     "catalog": "g077",
+     "id": "a8_brave_dark",
+     "status": "pending",
+     "title": "الشجاعة في الضلمة"
+    },
+    {
+     "catalog": "g078",
+     "id": "a8_help_neighbor",
+     "status": "pending",
+     "title": "مساعدة الجار"
+    },
+    {
+     "catalog": "g081",
+     "id": "a9_why_sunset",
+     "status": "pending",
+     "title": "ليه الشمس بتغيب؟"
+    },
+    {
+     "catalog": "g082",
+     "id": "a9_egg_chick",
+     "status": "pending",
+     "title": "من البيضة للكتكوت"
+    },
+    {
+     "catalog": "g083",
+     "id": "a9_dinosaurs",
+     "status": "pending",
+     "title": "الديناصورات القدام"
+    },
+    {
+     "catalog": "g084",
+     "id": "a9_egypt_inventions",
+     "status": "pending",
+     "title": "اختراعات المصريين القدماء"
+    },
+    {
+     "catalog": "g085",
+     "id": "a9_star_sleep",
+     "status": "pending",
+     "title": "نجمة صغيرة بتدور على النوم"
+    },
+    {
+     "catalog": "g086",
+     "id": "a9_sleepy_rabbit",
+     "status": "pending",
+     "title": "الأرنب النعسان وأصحابه"
+    },
+    {
+     "catalog": "g087",
+     "id": "a9_bear_blanket",
+     "status": "pending",
+     "title": "الدب الصغير والغطا الدافي"
+    },
+    {
+     "catalog": "g088",
+     "id": "a9_dream_teta",
+     "status": "pending",
+     "title": "الحلم الجميل مع تيتة"
+    },
+    {
+     "catalog": "g089",
+     "id": "a9_dream_boat",
+     "status": "pending",
+     "title": "السفينة الصغيرة في بحر الأحلام"
+    },
+    {
+     "catalog": "g090",
+     "id": "a9_little_lantern",
+     "status": "pending",
+     "title": "الفانوس الصغير"
+    },
+    {
+     "catalog": "g002",
+     "id": "a1_wolf_kids",
+     "status": "pending",
+     "title": "الذئب والجديان السبعة"
+    },
+    {
+     "catalog": "g009",
+     "id": "a1_cinderella",
+     "status": "pending",
+     "title": "سندريلا في حارة الورد"
+    },
+    {
+     "catalog": "g040",
+     "id": "a1_clever_rabbit",
+     "status": "pending",
+     "title": "الأرنب الشاطر والثعلب المكار"
+    },
+    {
+     "catalog": "g029",
+     "id": "a1_rabbit_lion_well",
+     "status": "pending",
+     "title": "الأرنب والأسد والبير"
+    },
+    {
+     "catalog": "g013",
+     "id": "a1_goldilocks",
+     "status": "pending",
+     "title": "جولديلوكس والدببة التلاتة"
+    },
+    {
+     "catalog": "g021",
+     "id": "a1_big_carrot",
+     "status": "pending",
+     "title": "الجزرة العملاقة"
+    },
+    {
+     "catalog": "g035",
+     "id": "a1_sultan_doctor",
+     "status": "pending",
+     "title": "الأسد سلطان الدكتور"
+    }
+   ]
+  }
+ ]
+}

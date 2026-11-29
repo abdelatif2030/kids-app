@@ -1,0 +1,129 @@
+[
+ {
+  "page": "title",
+  "audio": "a5_pinocchio_title.mp3",
+  "duration_s": 2.8,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.661,
+  "first_word_ms": 272,
+  "last_word_end_ms": 2561,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a5_pinocchio_p01.mp3",
+  "duration_s": 13.6,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.737,
+  "first_word_ms": 259,
+  "last_word_end_ms": 13326,
+  "flags": [
+   "word 'وبالسحر،' too long: 2776ms"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p02",
+  "audio": "a5_pinocchio_p02.mp3",
+  "duration_s": 10.28,
+  "sentences": 2,
+  "pauses_detected": 3,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.748,
+  "first_word_ms": 291,
+  "last_word_end_ms": 10013,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a5_pinocchio_p03.mp3",
+  "duration_s": 11.64,
+  "sentences": 2,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.649,
+  "first_word_ms": 183,
+  "last_word_end_ms": 11294,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a5_pinocchio_p04.mp3",
+  "duration_s": 12.72,
+  "sentences": 5,
+  "pauses_detected": 6,
+  "boundaries_anchored": "5/6",
+  "speech_coverage": 0.581,
+  "first_word_ms": 291,
+  "last_word_end_ms": 12449,
+  "flags": [
+   "only 5/6 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a5_pinocchio_p05.mp3",
+  "duration_s": 12.88,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.732,
+  "first_word_ms": 177,
+  "last_word_end_ms": 12591,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a5_pinocchio_p06.mp3",
+  "duration_s": 10.32,
+  "sentences": 2,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.815,
+  "first_word_ms": 0,
+  "last_word_end_ms": 9987,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p07",
+  "audio": "a5_pinocchio_p07.mp3",
+  "duration_s": 10.36,
+  "sentences": 1,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/3",
+  "speech_coverage": 0.791,
+  "first_word_ms": 243,
+  "last_word_end_ms": 9964,
+  "flags": [
+   "only 2/3 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p08",
+  "audio": "a5_pinocchio_p08.mp3",
+  "duration_s": 14.92,
+  "sentences": 3,
+  "pauses_detected": 2,
+  "boundaries_anchored": "2/5",
+  "speech_coverage": 0.786,
+  "first_word_ms": 273,
+  "last_word_end_ms": 14673,
+  "flags": [
+   "only 2/5 clause boundaries anchored to a detected pause — the rest are interpolated"
+  ],
+  "status": "SUSPICIOUS"
+ }
+]

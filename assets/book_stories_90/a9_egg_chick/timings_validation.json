@@ -1,0 +1,111 @@
+[
+ {
+  "page": "title",
+  "audio": "a9_egg_chick_title.mp3",
+  "duration_s": 3.64,
+  "sentences": 1,
+  "pauses_detected": 1,
+  "boundaries_anchored": "0/0",
+  "speech_coverage": 0.647,
+  "first_word_ms": 0,
+  "last_word_end_ms": 3324,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p01",
+  "audio": "a9_egg_chick_p01.mp3",
+  "duration_s": 14.8,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.654,
+  "first_word_ms": 230,
+  "last_word_end_ms": 14478,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p02",
+  "audio": "a9_egg_chick_p02.mp3",
+  "duration_s": 15.68,
+  "sentences": 4,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.651,
+  "first_word_ms": 285,
+  "last_word_end_ms": 14991,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p03",
+  "audio": "a9_egg_chick_p03.mp3",
+  "duration_s": 10.36,
+  "sentences": 1,
+  "pauses_detected": 4,
+  "boundaries_anchored": "2/2",
+  "speech_coverage": 0.784,
+  "first_word_ms": 0,
+  "last_word_end_ms": 10143,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p04",
+  "audio": "a9_egg_chick_p04.mp3",
+  "duration_s": 11.08,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.515,
+  "first_word_ms": 222,
+  "last_word_end_ms": 10580,
+  "flags": [
+   "word '«طق' too short: 50ms",
+   "word 'طق!»' too short: 50ms",
+   "word 'وسمعت' too long: 1648ms",
+   "word 'وسمعت' overlaps a 0.88s silence by 0.88s"
+  ],
+  "status": "SUSPICIOUS"
+ },
+ {
+  "page": "p05",
+  "audio": "a9_egg_chick_p05.mp3",
+  "duration_s": 10.04,
+  "sentences": 2,
+  "pauses_detected": 4,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.711,
+  "first_word_ms": 229,
+  "last_word_end_ms": 9726,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p06",
+  "audio": "a9_egg_chick_p06.mp3",
+  "duration_s": 12.84,
+  "sentences": 2,
+  "pauses_detected": 6,
+  "boundaries_anchored": "3/3",
+  "speech_coverage": 0.607,
+  "first_word_ms": 0,
+  "last_word_end_ms": 12338,
+  "flags": [],
+  "status": "OK"
+ },
+ {
+  "page": "p07",
+  "audio": "a9_egg_chick_p07.mp3",
+  "duration_s": 11.92,
+  "sentences": 3,
+  "pauses_detected": 5,
+  "boundaries_anchored": "4/4",
+  "speech_coverage": 0.676,
+  "first_word_ms": 228,
+  "last_word_end_ms": 11564,
+  "flags": [],
+  "status": "OK"
+ }
+]
