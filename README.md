@@ -4,19 +4,25 @@ Flutter, Android first (a web build on port 8080 is used for previews). **Ages 1
 Child data stays on the device. No ads, no analytics, no external links in the child area.
 The only contact feature is the parent-approved family chat and calls (`docs/FAMILY_CHAT_DESIGN.md`).
 
-> الملخص بالعربي: تطبيق تعليمي للأطفال (١–١٢ سنة) بالعربية أولاً، بدون إعلانات أو تتبع. هذا الملف يحفظ ما وصلنا إليه وما ينقص وما يحتاج منك.
+> الملخص بالعربي: تطبيق تعليمي للأطفال (١–٨ سنة) بالعربية أولاً، بدون إعلانات أو تتبع. هذا الملف يحفظ ما وصلنا إليه وما ينقص وما يحتاج منك.
 > Status below is honest: "built" means code + tests exist; **nothing here has been tested on a real phone** and the Android build has never been run in the cloud session (no Android SDK).
 
-## Current status (2026-11-29): read this first
+## Current status (end of 2026-11-29): read this first
 
 Full detail with numbers, commands and next steps: **`docs/STATUS_2026-11-29_FULL.md`** (Arabic). Short version:
 
 - **«اتعلّم» learn world (voices):** complete. 18,140/18,140 section clips, 4,318/4,318 game lines, 12,662 example sentences, all installed, on R2 and on the demo, backed up (`D:\rehlaty_backups`, 35,634 clips with sha256). **One batch is still owed by the voice assistant: `docs/CLAUDE_NEXT_VOICES_2.csv` (5,347 clips).** `assets/games/learn_voice/examples.js` stays on the old version on purpose until those clips arrive; then run `node tools/make_examples.mjs` (deterministic), the two audits (`tools/audit_learn_voice.mjs`, `tools/audit_learn_examples.mjs`), upload to R2, back up, deploy. Steps are in the status file.
-- **Stories:** the 62 religious stories are installed and `ready` (with nine library pictures and nine navigation voices). The **90 new stories** are installed and **approved by the owner on 2026-11-29 (all `ready`, shown to children)**: choice screen inside the stories island, eight-section hub and ten card screens with Muse's final pictures (V4, `assets/book_stories_ui/`; `lib/stories/book_new_library.dart`, `book_new_layout.dart`), parent preview switch (Parent settings → Sound and learning; no longer needed since all 90 are ready). Still open: 11 navigation voices are not recorded, 289 of 832 pages need an ear review, FPS never measured on a real phone. A story is shown to a child only when it is `ready` (the owner approves each batch; a religious batch also needs a scholar's review).
+- **Stories:** the 62 religious stories are installed and `ready` (with nine library pictures and nine navigation voices). The **90 new stories** are installed, **approved by the owner on 2026-11-29 (all `ready`, shown to children)** and **deployed to the demo; checked live** (library.json 8 sections / 90 ready, the 12 pictures, the player, narration clips, and one story opened and played with no console errors): choice screen inside the stories island, eight-section hub and ten card screens with Muse's final pictures (V4, `assets/book_stories_ui/`; `lib/stories/book_new_library.dart`, `book_new_layout.dart`), parent preview switch (Parent settings → Sound and learning; no longer needed since all 90 are ready). Still open: 11 navigation voices are not recorded (those screens are silent for now), 289 of 832 pages need an ear review, FPS never measured on a real phone, and the choice and hub screens were not opened on the live demo (they are behind the sign-in; tested with widget tests only). A story is shown to a child only when it is `ready` (the owner approves each batch; a religious batch also needs a scholar's review).
 - **Ramadan series (12 episodes):** NOT approved by the owner. Only a technical check (size/duration/file integrity) was done; nobody on the code side has watched it.
 - **Team:** Claude (this repo, `feature/rehlaty`, demo, R2), Muse (games, series, stories, curriculum videos; branch `ai/moss-work`), Instinct (all voice recording), Barq (second assistant; branch `ai/barq-work`; never touches `feature/rehlaty` or `demo-site`). Coordination is through the Drive folder «Muse × Instinct — أصوات الألعاب» (`OUTBOX.md` = Claude's decisions; `FROM_MUSE_PROGRESS.md` = shared progress board).
-- **Space:** Drive is ~90% full (the trash must be emptied by the owner after the 43 delivery zips were deleted); `build/` and `C:\dev\rehlaty_incoming` are temporary.
-- Tests on the stories screens: 27 pass; `flutter analyze` on `lib/stories` is clean. **The whole suite was NOT re-run in this session** (only the affected tests); the "1068 tests" line below is from an older run.
+- **Space:** Drive is ~90% full (the trash must be emptied by the owner after the 43 delivery zips were deleted; the raw art zips in «دفعة صور رحلتي» (~2 GB) were not touched, the owner decides); `build/` and `C:\dev\rehlaty_incoming` are temporary.
+- Tests on the stories screens: 31 pass (`test/book_new_library_test.dart`, `book_library_test.dart`, `story_screens_test.dart`); `flutter analyze` on `lib/stories` is clean. **The whole suite was NOT re-run in this session** (only the affected tests); the "1068 tests" line below is from an older run.
+
+### Next steps, in order
+1. The voice assistant records `docs/CLAUDE_NEXT_VOICES_2.csv` (5,347 clips) and the 11 story-navigation lines → install (commands in `docs/STATUS_2026-11-29_FULL.md`), regenerate `examples.js`, upload to R2, back up, deploy.
+2. The owner tries the demo (stories island → «حواديت جديدة») and reports; ear review of the 289 flagged pages; FPS on a real phone.
+3. Ramadan series: owner watches and decides; nothing installed or published from it.
+4. Owner: empty the Google Drive trash; decide about the raw art zips.
 
 ## Run
 
