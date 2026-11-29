@@ -5,7 +5,7 @@
   "description": "Rehlaty «سباق الطريق الساحلي» coastal highway near-miss driving game (three.js). Built into assets/games/coastal_drive/game.js",
   "scripts": {
     "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/coastal_drive/game.js",
-    "test": "node --test test/sim.test.js test/backdrop.test.js"
+    "test": "node --test test/sim.test.js test/backdrop.test.js test/merge.test.js"
   },
   "dependencies": {
     "three": "0.170.0"

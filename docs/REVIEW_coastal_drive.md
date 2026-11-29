@@ -217,3 +217,50 @@ cycles recorded zero page errors. Real-device frame rate remains unmeasured (see
   real-device fps unmeasured.
 - English UI frames not captured this sweep (Arabic verified; en strings share
   the same i18n path and are unit-pinned).
+
+## G2 free-dev pass (2026-11-29) — geometry merging + living world: draw calls 393/429 → 120/121
+
+### What changed
+- `src/models.js`: new `bakeMerge` helper (bakes world transforms into
+  cloned geometries, merges per material, normalises mixed
+  indexed/non-indexed buckets). Applied to: `wheel()` 7→3 meshes (the
+  wheel group still spins/steers), sports-car bodies (per material),
+  traffic-car bodies (blinkers and wheel groups stay live), `makePalm`
+  14→2 (coconut shares the trunk bucket), `makeLamp` 4→2,
+  `makeRailSegment` →2, `makeBush` →1, `makeCactus` 5→1.
+- `src/main.js`: guard rails are now **48 m segments** (was 12 m) with
+  the same posts/bar look — a quarter of the recycled rail props.
+  Living world: palms carry `userData.sway` and lean gently in the sea
+  breeze in `_placeRoad`; the sea strip's emissive pulses in `_sync`
+  (kept as `this.seaMat`) so the water shimmers.
+- NOT changed: game id, placement, save format, level design, and the
+  shared core mechanic. The mechanical kinship with sunset_highway
+  (flagged in Sweep A) is an identity question for a future rebuild
+  decision, not something this perf/juice pass attempts.
+
+### Evidence
+- npm test **18/18** (2 new merge tests with per-prop mesh caps,
+  incl. the 48 m rail). Build green.
+- Canonical perf drive (same harness as Sweep A), L12 in-race:
+  **120 calls unthrottled / 121 at 4× CPU** (was 393 / 429),
+  geometries **131** (was 432). Scene mesh census 247 → 151.
+  (The `isCoastal` ReferenceError in the perf JSON is the known
+  harness probe bug documented in Sweep A — not the game.)
+- Certification harness on the final build (`g2_2`): **RESULT
+  allOk=true, errors=0** — all 12 levels driven start→mid→late via the
+  real menu click-flow, fresh save 12/11 locked, old save preserved
+  (coins 4321, unlocked 6), frames at 844×390 / 1024×768 / 1366×1024 +
+  portrait. A first full cycle on the round-1 merge build (`g2_1`) was
+  also allOk=true / errors=0. A second final-build cycle (`g2_3`)
+  completed all 12 levels + fresh/old-save checks + the 1024×768 pass
+  with zero failures before a VM reboot killed it during the
+  1366×1024 pass — the missing tail is exactly what `g2_2` covered on
+  the identical build.
+- Visual spot-checks: L12 start frame (desert world) — merged palms,
+  cacti, rails, lamps and the player car all render as before.
+
+### «غير مؤكد» (unconfirmed)
+- Real-device fps (VM frame times are environment-bound, as in
+  Sweep A); the draw-call cut is the device-relevant change.
+- Palm sway / sea shimmer judged from code + frames, not from a
+  human watching sustained motion on a device.

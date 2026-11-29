@@ -267,9 +267,10 @@ class Game {
     else this.strips.add(box(60, 0.05, 600, mat(L.left), -(LANE_W * 2 + 2 + 30), -0.05, 0));
     this.strips.add(box(200, 0.05, 600, mat(L.right), LANE_W * 2 + 2 + 100, -0.05, 0));
     if (L.sea) {
-      this.strips.add(box(400, 0.05, 600, mat(L.sea, 0x0a3a6a, 0.25), -(LANE_W * 2 + 15 + 200), -0.25, 0));
+      this.seaMat = mat(L.sea, 0x0a3a6a, 0.25); // G2: pulsed gently in _sync so the water shimmers
+      this.strips.add(box(400, 0.05, 600, this.seaMat, -(LANE_W * 2 + 15 + 200), -0.25, 0));
       this.strips.add(box(2.5, 0.06, 600, mat(0xf4f0e0), -(LANE_W * 2 + 15.5), -0.12, 0)); // the foam line
-    }
+    } else this.seaMat = null;
     g.add(this.strips);
     // recycled scenery: [model, x, spacing, offset]
     this.props = [];
@@ -284,29 +285,29 @@ class Game {
     };
     const edge = LANE_W * 2 + 1.9;
     if (world === 'azure' || world === 'nile') {
-      add((i) => { const p = makePalm(5.5 + (i % 3)); p.rotation.y = i; return p; }, (i) => -(edge + 3 + (i % 3) * 1.6), 14, 22);
-      add((i) => { const p = makePalm(6 + (i % 2)); p.rotation.y = i * 2; return p; }, (i) => -(edge + 7 + (i % 4) * 1.4), 21, 14);
+      add((i) => { const p = makePalm(5.5 + (i % 3)); p.rotation.y = i; p.userData.sway = 1; return p; }, (i) => -(edge + 3 + (i % 3) * 1.6), 14, 22);
+      add((i) => { const p = makePalm(6 + (i % 2)); p.rotation.y = i * 2; p.userData.sway = 1; return p; }, (i) => -(edge + 7 + (i % 4) * 1.4), 21, 14);
       add(() => makeLamp(1), edge + 0.7, 45, 8);
-      add(() => makeRailSegment(12), edge + 0.4, 12, 34);
-      add(() => makeRailSegment(12), -(edge + 0.4), 12, 34);
+      add(() => makeRailSegment(48), edge + 0.4, 48, 10); // G2 perf: 48 m segments — same posts/bar, a quarter of the draw calls
+      add(() => makeRailSegment(48), -(edge + 0.4), 48, 10);
       if (false) add((i) => makeHill(15 + (i % 3) * 5, [0x3a7a2a, 0x4a8a3a, 0x2f6a24][i % 3]), (i) => edge + 48 + (i % 2) * 22, 90, 8);
       add((i) => makeBush([0x3a8a3a, 0x4a9a3a][i % 2]), (i) => edge + 3 + (i % 4) * 2, 11, 30);
-      add((i) => makePalm(6 + (i % 3)), (i) => edge + 6 + (i % 3) * 3, 37, 10);
+      add((i) => { const p = makePalm(6 + (i % 3)); p.userData.sway = 1; return p; }, (i) => edge + 6 + (i % 3) * 3, 37, 10);
     } else if (world === 'canyon') {
       if (false) add((i) => makeMesa(18 + (i % 3) * 8, 14 + (i % 4) * 6, 14), (i) => -(edge + 26 + (i % 3) * 14), 60, 9);
       if (false) add((i) => makeMesa(16 + (i % 2) * 10, 12 + (i % 3) * 7, 16), (i) => edge + 24 + (i % 3) * 16, 64, 9);
       add(() => makeCactus(), (i) => (i % 2 ? 1 : -1) * (edge + 3 + (i % 5) * 1.6), 17, 26);
       add((i) => { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(1 + (i % 3) * 0.6), mat(0xb8603a)); r.position.y = 0.4; const gg = new THREE.Group(); gg.add(r); return gg; }, (i) => (i % 2 ? 1 : -1) * (edge + 6 + (i % 4) * 2.5), 23, 20);
       add(() => makeLamp(1), edge + 0.7, 60, 6);
-      add(() => makeRailSegment(12), edge + 0.4, 12, 34);
+      add(() => makeRailSegment(48), edge + 0.4, 48, 10); // G2 perf: 48 m segments — same posts/bar, a quarter of the draw calls
     } else {
       const neon = [0xff4ab8, 0x4ae8ff, 0xb84aff, 0xffd23a];
       if (false) add((i) => makeTower(10 + (i % 3) * 4, 22 + (i % 5) * 10, 10, neon[i % 4]), (i) => -(edge + 9 + (i % 3) * 5), 16, 24);
       if (false) add((i) => makeTower(10 + (i % 2) * 5, 20 + (i % 4) * 12, 10, neon[(i + 2) % 4]), (i) => edge + 9 + (i % 3) * 5, 17, 24);
       add(() => makeLamp(1), edge + 0.7, 30, 12);
       add(() => makeLamp(-1), -(edge + 0.7), 30, 12);
-      add(() => makeRailSegment(12), edge + 0.4, 12, 34);
-      add(() => makeRailSegment(12), -(edge + 0.4), 12, 34);
+      add(() => makeRailSegment(48), edge + 0.4, 48, 10); // G2 perf: 48 m segments — same posts/bar, a quarter of the draw calls
+      add(() => makeRailSegment(48), -(edge + 0.4), 48, 10);
       // glowing lines on the shoulders
       for (const sx of [-1, 1]) this.strips.add(box(0.12, 0.05, 600, basic(sx > 0 ? 0xff4ab8 : 0x4ae8ff), sx * (LANE_W * 2 + 0.75), 0.06, 0));
     }
@@ -330,6 +331,8 @@ class Game {
       while (p.s < s - 30) p.s += p.span;
       while (p.s > s - 30 + p.span) p.s -= p.span;
       p.m.position.set(p.x, p.y, -p.s);
+      // G2 living world: palms lean gently in the sea breeze (phase from the prop's road offset)
+      if (p.m.userData.sway) p.m.rotation.z = Math.sin((this._time || 0) * 1.3 + p.s * 0.11) * 0.035;
     }
   }
 
@@ -735,6 +738,8 @@ class Game {
     const r = this.r;
     const p = r.p;
     const car = this.car;
+    this._time = time; // G2: drives the palm sway in _placeRoad
+    if (this.seaMat) this.seaMat.emissiveIntensity = 0.25 + Math.sin(time * 1.3) * 0.09; // G2: water shimmer
     // the player's car
     car.root.position.set(p.x, 0, -p.s);
     const steer = p.vx / 14;
@@ -882,6 +887,7 @@ class Game {
   _frame() {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const time = this.clock.elapsedTime;
+    this._time = time; // G2: palm sway / sea shimmer also live on menu screens
     this._adapt(dt);
     if (this.mode === 'race' && this.r && !this.paused) this._raceFrame(dt, time);
     else if (this.mode === 'race' && this.r) { /* paused */ } else if (this.mode === 'results' && this.r) {
