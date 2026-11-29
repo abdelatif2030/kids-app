@@ -216,6 +216,43 @@ const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
 function mesh(g, m, x, y, z, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; }
 
+/** G3 perf: batch a real car's static lean meshes by material — one mesh per material
+ *  instead of one per part (~25 small meshes on the hero/rival become ~7). Geometries are
+ *  baked with each part's local transform; materials are shared untouched, so setBrake's
+ *  tail-light material and the wheel pivots (groups, skipped) behave exactly as before.
+ *  Only used on the hero/rival — traffic cars already merge inside makeRealCar (simple). */
+function mergeLeanByMaterial(lean) {
+  const byMat = new Map();
+  for (const ch of [...lean.children]) {
+    if (!ch.isMesh) continue;
+    ch.updateMatrix();
+    const g = (ch.geometry.index ? ch.geometry.toNonIndexed() : ch.geometry.clone()).applyMatrix4(ch.matrix);
+    if (!byMat.has(ch.material)) byMat.set(ch.material, []);
+    byMat.get(ch.material).push(g);
+    lean.remove(ch);
+  }
+  for (const [mat, geos] of byMat) lean.add(new THREE.Mesh(geos.length === 1 ? geos[0] : mergeGeometries(geos), mat));
+}
+
+/** G3 perf: one merged vertex-coloured geometry for a traffic cone (was 3 meshes). */
+function coneGeoMerged() {
+  const paint = (g0, hex, x, y, z, sx, sy, sz) => {
+    const g = g0.clone();
+    g.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(sx, sy, sz)));
+    const n = g.attributes.position.count;
+    const col = new Float32Array(n * 3);
+    const c = new THREE.Color(hex);
+    for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  };
+  return mergeGeometries([
+    paint(geo.cone, 0xff7a2a, 0, 0.52, 0, 1.05, 1.05, 1.05),
+    paint(geo.cyl, 0xffffff, 0, 0.55, 0, 0.52, 0.16, 0.52),
+    paint(geo.box, 0xd8621e, 0, 0.04, 0, 0.95, 0.08, 0.95),
+  ]);
+}
+
 function makeCar(color, sport) {
   const g = new THREE.Group();
   g.add(mesh(geo.box, M(color), 0, 0.5, 0, 1.7, 0.55, 4.1));
@@ -342,23 +379,19 @@ class Game {
     for (const x of [-3, 0, 3]) segDash.push(bake(geo.box, 0xf4e8a0, x, 0.02, 0, 0.18, 0.04, 2.6));
     const segGeoA = mergeGeometries(segDash);
     const segGeoB = mergeGeometries(segBase);
-    this.road = [];
-    for (let i = 0; i < 70; i++) {
-      const seg = new THREE.Mesh(i % 2 === 0 ? segGeoA : segGeoB, vcMat);
-      this.scene.add(seg);
-      this.road.push(seg);
-    }
+    // G3 perf: repeated scenery lives in InstancedMeshes — the whole 70-segment road is
+    // 2 draw calls (was 70), the 36 palms 1 (was 36), rocks/temples/clouds/boats/fans the
+    // same. Per-frame cost is a few dozen matrix writes instead of hundreds of draw calls.
+    const inst = (geo2, count) => { const m = new THREE.InstancedMesh(geo2, vcMat, count); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; this.scene.add(m); return m; };
+    this._inst = inst;
+    this.roadA = inst(segGeoA, 35);
+    this.roadB = inst(segGeoB, 35);
     const palmParts = [bake(geo.cyl, 0xa9743f, 0, 2.2, 0, 0.5, 4.4, 0.5)];
     for (let k = 0; k < 6; k++) palmParts.push(bake(geo.sphere, k % 2 ? 0x35b84a : 0x5ed95e, Math.cos(k) * 1.4, 4.6, Math.sin(k) * 1.4, 0.55, 0.20, 2.6, -k));
     palmParts.push(bake(geo.sphere, 0x7a4a26, 0.28, 4.32, 0.1, 0.24, 0.24, 0.24));
     palmParts.push(bake(geo.sphere, 0x8a5a2e, -0.24, 4.28, -0.12, 0.20, 0.20, 0.20));
     const palmGeo = mergeGeometries(palmParts);
-    this.palms = [];
-    for (let i = 0; i < 36; i++) {
-      const p = new THREE.Mesh(palmGeo, vcMat);
-      this.scene.add(p);
-      this.palms.push(p);
-    }
+    this.palmsMesh = inst(palmGeo, 36);
     // stars for the night stage, white rocks for the desert stage (each stage its own world)
     {
       const N = 420;
@@ -380,13 +413,8 @@ class Game {
       bake(geo.cone, 0xe6dcc4, 1.5, 1.1, 0.4, 1.7, 2.3, 1.7),
       bake(geo.sphere, 0xefe4cc, -1.4, 0.55, -0.3, 1.5, 1.1, 1.3),
     ]);
-    this.rocks = [];
-    for (let i = 0; i < 26; i++) {
-      const r = new THREE.Mesh(rockGeo, vcMat);
-      r.visible = false;
-      this.scene.add(r);
-      this.rocks.push(r);
-    }
+    this.rocksMesh = inst(rockGeo, 26);
+    this.rocksMesh.visible = false;
     // Luxor dressing (Season 2): temple pylon pairs with an obelisk, merged sandstone —
     // silhouettes along the road, shown only on the Luxor stage (theme.temples)
     const templeGeo = mergeGeometries([
@@ -397,26 +425,17 @@ class Game {
       bake(new THREE.CylinderGeometry(0.06, 0.75, 6.4, 4), 0xe0b26a, 6.4, 3.2, 0, 1, 1, 1, Math.PI / 4),
       bake(geo.sphere, 0xc79348, -6.2, 0.7, 0.4, 1.6, 1.3, 2.6),
     ]);
-    this.temples = [];
-    for (let i = 0; i < 12; i++) {
-      const t = new THREE.Mesh(templeGeo, vcMat);
-      t.visible = false;
-      this.scene.add(t);
-      this.temples.push(t);
-    }
+    this.templesMesh = inst(templeGeo, 12);
+    this.templesMesh.visible = false;
     // a living cartoon sky (owner 2026-11-27): puffy clouds drifting overhead and birds flapping in the distance
     const cloudGeo = mergeGeometries([
       bake(geo.sphere, 0xffffff, 0, 0, 0, 7, 2.2, 3.4),
       bake(geo.sphere, 0xf4f6ff, -3.4, -0.3, 0.4, 4.6, 1.7, 2.6),
       bake(geo.sphere, 0xfdfdff, 3.4, -0.2, -0.3, 5.2, 1.9, 2.9),
     ]);
-    this.clouds = [];
-    for (let i = 0; i < 7; i++) {
-      const cl = new THREE.Mesh(cloudGeo, vcMat);
-      cl.userData = { off: i * 85 + (i % 3) * 31, x: (i % 2 ? -1 : 1) * (55 + (i * 23) % 70), y: 25 + (i * 7) % 13, drift: 1.1 + (i % 3) * 0.35 };
-      this.scene.add(cl);
-      this.clouds.push(cl);
-    }
+    this.cloudsMesh = inst(cloudGeo, 7);
+    this.cloudData = [];
+    for (let i = 0; i < 7; i++) this.cloudData.push({ off: i * 85 + (i % 3) * 31, x: (i % 2 ? -1 : 1) * (55 + (i * 23) % 70), y: 25 + (i * 7) % 13, drift: 1.1 + (i % 3) * 0.35 });
     this.birds = [];
     for (let i = 0; i < (this.lite ? 0 : 3); i++) { // lite: no birds to spawn or flap
       const b = new THREE.Group();
@@ -442,30 +461,20 @@ class Game {
       const flagCols = [0xef3e4a, 0xffcf3f, 0x35a7e8, 0x6aff8a, 0xff8ac2, 0xff922b, 0xb197fc];
       for (let i = 0; i < 7; i++) archParts.push(bake(geo.box, flagCols[i], -HALF + 1 + i * ((HALF * 2 - 2) / 6), 4.85, 0, 0.5, 0.42, 0.08));
       const archGeo = mergeGeometries(archParts);
-      const mkArch = () => {
-        const grp = new THREE.Group();
-        grp.add(new THREE.Mesh(archGeo, vcMat));
-        grp.userData.balloons = [];
-        const bCols = [0xef3e4a, 0xffcf3f, 0x35a7e8];
-        for (let i = 0; i < 3; i++) {
-          const bg = mergeGeometries([bake(geo.cyl, 0x888888, 0, -0.5, 0, 0.03, 1.0, 0.03), bake(geo.sphere, bCols[i], 0, 0.35, 0, 0.62, 0.78, 0.62)]);
-          const b = new THREE.Mesh(bg, vcMat);
-          b.position.set((i - 1) * (HALF + 0.5), 5.6, 0);
-          grp.add(b);
-          grp.userData.balloons.push(b);
-        }
-        this.scene.add(grp);
-        return grp;
-      };
-      this.arch = mkArch();
-      this.archGold = mkArch();
+      // G3 perf: both arch frames are one InstancedMesh (2 instances); the 6 balloons are
+      // another (balloon tint via instanceColor — the thin string darkens with the tint,
+      // barely visible at balloon size). Matrices are composed in _render.
+      this.archMesh = this._inst(archGeo, 2);
+      const balloonGeo = mergeGeometries([bake(geo.cyl, 0x888888, 0, -0.5, 0, 0.03, 1.0, 0.03), bake(geo.sphere, 0xffffff, 0, 0.35, 0, 0.62, 0.78, 0.62)]);
+      this.balloonMesh = this._inst(balloonGeo, 6);
+      { const bCols = [0xef3e4a, 0xffcf3f, 0x35a7e8]; const cc = new THREE.Color(); for (let a = 0; a < 2; a++) for (let i = 0; i < 3; i++) this.balloonMesh.setColorAt(a * 3 + i, cc.setHex(bCols[i])); this.balloonMesh.instanceColor.needsUpdate = true; }
       const boatGeo = mergeGeometries([
         bake(geo.box, 0xef3e4a, 0, 0.3, 0, 1.6, 0.6, 4.2),
         bake(geo.cyl, 0x8a5a2e, 0, 1.6, 0.2, 0.09, 2.2, 0.09),
         bake(geo.cone, 0xffffff, 0, 2.2, 0.2, 2.6, 2.6, 0.12),
       ]);
-      this.boats = [];
-      for (let i = 0; i < 3; i++) { const b = new THREE.Mesh(boatGeo, vcMat); b.userData = { off: i * 210 + 90 }; this.scene.add(b); this.boats.push(b); }
+      this.boatsMesh = this._inst(boatGeo, 3);
+      this.boatOff = [90, 300, 510];
       const lightGeo = mergeGeometries([
         bake(geo.cyl, 0xffffff, 0, 1.5, 0, 2.2, 3, 2.2),
         bake(geo.cyl, 0xef3e4a, 0, 3.4, 0, 1.9, 0.9, 1.9),
@@ -479,17 +488,13 @@ class Game {
       this.lighthouse.add(lamp);
       this.scene.add(this.lighthouse);
       const fanCols = [0xff8ac2, 0x35a7e8, 0xffcf3f, 0x6aff8a, 0xff922b, 0xb197fc];
-      this.fans = [];
-      for (let i = 0; i < 10; i++) {
-        const fg = mergeGeometries([
-          bake(geo.cone, fanCols[i % 6], 0, 0.55, 0, 0.85, 1.1, 0.85),
-          bake(geo.sphere, 0xffd9b3, 0, 1.35, 0, 0.52, 0.52, 0.52),
-        ]);
-        const f = new THREE.Mesh(fg, vcMat);
-        f.userData = { off: i * 130 + 40, side: i % 2 ? 1 : -1, ph: i * 1.31 };
-        this.scene.add(f);
-        this.fans.push(f);
-      }
+      // G3 perf: fans are two InstancedMeshes — cone bodies (tint per fan via instanceColor
+      // over a white bake) + identical skin-tone heads. Same matrices drive both.
+      this.fanBodyMesh = this._inst(mergeGeometries([bake(geo.cone, 0xffffff, 0, 0.55, 0, 0.85, 1.1, 0.85)]), 10);
+      this.fanHeadMesh = this._inst(mergeGeometries([bake(geo.sphere, 0xffd9b3, 0, 1.35, 0, 0.52, 0.52, 0.52)]), 10);
+      { const cc = new THREE.Color(); for (let i = 0; i < 10; i++) this.fanBodyMesh.setColorAt(i, cc.setHex(fanCols[i % 6])); this.fanBodyMesh.instanceColor.needsUpdate = true; }
+      this.fanData = [];
+      for (let i = 0; i < 10; i++) this.fanData.push({ off: i * 130 + 40, side: i % 2 ? 1 : -1, ph: i * 1.31 });
       const drawBoard = (fn) => { const cv = document.createElement('canvas'); cv.width = 256; cv.height = 160; fn(cv.getContext('2d')); return new THREE.CanvasTexture(cv); };
       const boards = [
         drawBoard((g) => { g.fillStyle = '#fff3d6'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#ffb020'; g.beginPath(); g.arc(128, 80, 42, 0, 7); g.fill(); g.strokeStyle = '#ff922b'; g.lineWidth = 9; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; g.beginPath(); g.moveTo(128 + Math.cos(a) * 54, 80 + Math.sin(a) * 54); g.lineTo(128 + Math.cos(a) * 72, 80 + Math.sin(a) * 72); g.stroke(); } g.fillStyle = '#2a2a3a'; g.beginPath(); g.arc(112, 72, 5, 0, 7); g.arc(144, 72, 5, 0, 7); g.fill(); g.strokeStyle = '#2a2a3a'; g.lineWidth = 5; g.beginPath(); g.arc(128, 84, 18, 0.3, Math.PI - 0.3); g.stroke(); }),
@@ -497,16 +502,15 @@ class Game {
         drawBoard((g) => { g.fillStyle = '#ffe9f2'; g.fillRect(0, 0, 256, 160); g.fillStyle = '#ef3e4a'; g.beginPath(); g.moveTo(128, 138); g.bezierCurveTo(30, 80, 52, 18, 96, 22); g.bezierCurveTo(116, 24, 128, 40, 128, 52); g.bezierCurveTo(128, 40, 140, 24, 160, 22); g.bezierCurveTo(204, 18, 226, 80, 128, 138); g.fill(); }),
         drawBoard((g) => { g.fillStyle = '#e6fbf0'; g.fillRect(0, 0, 256, 160); g.strokeStyle = '#a9743f'; g.lineWidth = 13; g.beginPath(); g.moveTo(128, 148); g.quadraticCurveTo(122, 90, 130, 52); g.stroke(); g.strokeStyle = '#35b84a'; g.lineWidth = 11; for (let i = 0; i < 5; i++) { const a = -0.4 - i * 0.5; g.beginPath(); g.moveTo(130, 52); g.quadraticCurveTo(130 + Math.cos(a) * 44, 52 + Math.sin(a) * 30 - 12, 130 + Math.cos(a) * 72, 52 + Math.sin(a) * 44 + 16); g.stroke(); } }),
       ];
+      // G3 perf: the 4 board posts are one InstancedMesh; the faces keep their own textured
+      // meshes (4 different pictures) but sit directly in the scene at y=3.6.
+      this.boardPostMesh = this._inst(mergeGeometries([bake(geo.box, 0x8a5a2e, 0, 1.4, 0, 0.35, 2.8, 0.35)]), 4);
       this.boards = [];
       boards.forEach((tex, i) => {
-        const grp = new THREE.Group();
-        grp.add(new THREE.Mesh(mergeGeometries([bake(geo.box, 0x8a5a2e, 0, 1.4, 0, 0.35, 2.8, 0.35)]), vcMat));
         const face = new THREE.Mesh(new THREE.BoxGeometry(4.6, 2.9, 0.18), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.7 }));
-        face.position.y = 3.6;
-        grp.add(face);
-        grp.userData = { off: i * 640 + 260, side: i % 2 ? 1 : -1 };
-        this.scene.add(grp);
-        this.boards.push(grp);
+        face.userData = { off: i * 640 + 260, side: i % 2 ? 1 : -1 };
+        this.scene.add(face);
+        this.boards.push(face);
       });
       {
         const cv = document.createElement('canvas'); cv.width = cv.height = 128;
@@ -838,9 +842,9 @@ class Game {
     this.boatsOn = !!t.boats;
     this.lighthouseOn = !!t.lighthouse;
     this.templesOn = !!t.temples;
-    if (this.palms) for (const p of this.palms) p.visible = this.palmsOn;
-    if (this.rocks) for (const r of this.rocks) r.visible = this.rocksOn;
-    if (this.temples) for (const r of this.temples) r.visible = this.templesOn;
+    if (this.palmsMesh) this.palmsMesh.visible = this.palmsOn;
+    if (this.rocksMesh) this.rocksMesh.visible = this.rocksOn;
+    if (this.templesMesh) this.templesMesh.visible = this.templesOn;
   }
 
   showMenu() {
@@ -887,6 +891,10 @@ class Game {
     // real car silhouettes, glossy paint, spoked wheels that roll and steer). Pure code, no model files.
     this.meV = makeRealCar(THREE, { kind: 'sports', color: HERO_COLORS[this.save.color || 0], cartoon: true });
     this.rivalV = makeRealCar(THREE, { kind: 'sports', color: 0x35a7e8, cartoon: true });
+    // G3 perf: batch each showcase car's static body parts by material (~25 meshes -> ~7);
+    // wheels, brake-light material and lean behaviour are untouched (see mergeLeanByMaterial)
+    mergeLeanByMaterial(this.meV.lean);
+    mergeLeanByMaterial(this.rivalV.lean);
     this.me = this.meV.root;
     this.rival = this.rivalV.root;
     // a bobblehead mascot friend on the rear shelf: blinks, smiles, and reacts to the race (ALIVE step 1)
@@ -1184,11 +1192,10 @@ class Game {
 
   _carMesh(c) {
     let m = this.carMeshes.get(c.id);
-    if (!m && c.cone) { // a traffic cone: orange, white band, tips over when clipped
+    if (!m && c.cone) { // a traffic cone: orange, white band, tips over when clipped (ONE merged mesh, G3 perf)
       m = new THREE.Group();
-      m.add(mesh(geo.cone, M(0xff7a2a), 0, 0.52, 0, 1.05, 1.05, 1.05));
-      m.add(mesh(geo.cyl, M(0xffffff), 0, 0.55, 0, 0.52, 0.16, 0.52));
-      m.add(mesh(geo.box, M(0xd8621e), 0, 0.04, 0, 0.95, 0.08, 0.95));
+      if (!this._coneGeo) { this._coneGeo = coneGeoMerged(); this._coneMat = new THREE.MeshLambertMaterial({ vertexColors: true }); }
+      m.add(new THREE.Mesh(this._coneGeo, this._coneMat));
       this.cars.add(m);
       this.carMeshes.set(c.id, m);
       return m;
@@ -1232,6 +1239,11 @@ class Game {
           veh.lean.add(bl);
           veh.blinker = bl;
         }
+        // G3 perf: this car's wheels + shadow are drawn by shared InstancedMeshes
+        // (see _renderTrafficInstances) — hide the per-car originals (~5 calls/car saved)
+        for (const w of veh.wheels) if (w.spin.children[0]) w.spin.children[0].visible = false;
+        veh.shadowMesh = veh.root.children.find((ch) => ch.isMesh) || null;
+        if (veh.shadowMesh) veh.shadowMesh.visible = false;
         m = veh.root;
         if (!this.carSpin) this.carSpin = new Map();
         this.carSpin.set(c.id, veh);
@@ -1242,30 +1254,110 @@ class Game {
     return m;
   }
 
+  /** G3 perf: draw ALL traffic wheels and car shadows through shared InstancedMeshes.
+   *  Per traffic car the original wheel meshes (4) and shadow (1) cost 5 draw calls; here
+   *  they cost a handful total, keyed by car kind + side. Matrices are composed from the
+   *  same transforms the scene graph would use (root · lean · pivot · spin), so the bob,
+   *  heading and wheel spin look identical. Hero/rival keep their real wheels. */
+  _renderTrafficInstances(r) {
+    if (!this._wheelInst) {
+      this._wheelInst = new Map();
+      const sg = new THREE.CircleGeometry(1, 20);
+      const sm = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false });
+      this._shadowInst = new THREE.InstancedMesh(sg, sm, 48);
+      this._shadowInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this._shadowInst.frustumCulled = false;
+      this.scene.add(this._shadowInst);
+    }
+    const A = this._tA || (this._tA = new THREE.Matrix4());
+    const B = this._tB || (this._tB = new THREE.Matrix4());
+    const T = this._tT || (this._tT = new THREE.Matrix4());
+    const Q = this._tQ || (this._tQ = new THREE.Quaternion());
+    const E = this._tE || (this._tE = new THREE.Euler());
+    const ONE = this._tONE || (this._tONE = new THREE.Vector3(1, 1, 1));
+    for (const slot of this._wheelInst.values()) slot.n = 0;
+    let shN = 0;
+    if (r && this.carSpin) {
+      for (const c of r.traffic) {
+        if (!(c.z > r.p.z - 4 && c.z < r.p.z + 260)) continue;
+        const veh = this.carSpin.get(c.id);
+        const m = this.carMeshes.get(c.id);
+        if (!veh || !m) continue;
+        E.set(0, m.rotation.y, 0); Q.setFromEuler(E);
+        A.compose(m.position, Q, ONE); // root matrix
+        if (veh.shadowMesh && shN < 48) { // shadow: root · T(0,0.04,0) · Rx(-90°) · S(0.75R, 1.15R, 1)
+          const R = veh.shadowMesh.geometry.parameters.radius || 2.4;
+          B.copy(A);
+          B.multiply(T.makeTranslation(0, 0.04, 0));
+          B.multiply(T.makeRotationX(-Math.PI / 2));
+          B.multiply(T.makeScale(0.75 * R, 1.15 * R, 1));
+          this._shadowInst.setMatrixAt(shN++, B);
+        }
+        veh.lean.updateMatrix();
+        A.multiply(veh.lean.matrix); // root · lean
+        for (const w of veh.wheels) {
+          const wm = w.spin.children[0];
+          if (!wm) continue;
+          const key = `${veh.spec ? veh.spec.kind : '?'}|${w.pivot.position.x > 0 ? 1 : -1}`;
+          let slot = this._wheelInst.get(key);
+          if (!slot) {
+            const im = new THREE.InstancedMesh(wm.geometry, wm.material, 48);
+            im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+            im.frustumCulled = false;
+            this.scene.add(im);
+            slot = { mesh: im, n: 0 };
+            this._wheelInst.set(key, slot);
+          }
+          if (slot.n >= 48) continue;
+          B.copy(A);
+          B.multiply(T.makeTranslation(w.pivot.position.x, w.pivot.position.y, w.pivot.position.z));
+          B.multiply(T.makeRotationX(w.spin.rotation.x));
+          slot.mesh.setMatrixAt(slot.n++, B);
+        }
+      }
+    }
+    for (const slot of this._wheelInst.values()) { slot.mesh.count = slot.n; slot.mesh.instanceMatrix.needsUpdate = true; }
+    this._shadowInst.count = shN;
+    this._shadowInst.instanceMatrix.needsUpdate = true;
+  }
+
   _render(dt) {
     const r = this.race;
     const zp = r ? r.p.z : (this.demoZ += dt * 20);
+    // G3 perf: compose instance matrices for the instanced scenery (temps reused, no allocs)
+    const M4 = this._iM || (this._iM = new THREE.Matrix4());
+    const Q = this._iQ || (this._iQ = new THREE.Quaternion());
+    const E = this._iE || (this._iE = new THREE.Euler());
+    const V = this._iV || (this._iV = new THREE.Vector3());
+    const S1 = this._iS || (this._iS = new THREE.Vector3(1, 1, 1));
+    const S0 = this._iS0 || (this._iS0 = new THREE.Vector3(0, 0, 0));
+    const put = (mesh, idx, x, y, z, rx, ry, rz, s) => { E.set(rx, ry, rz); Q.setFromEuler(E); V.set(x, y, z); M4.compose(V, Q, s || S1); mesh.setMatrixAt(idx, M4); };
     // road window
     const base = Math.floor((zp - 12) / 6.4) * 6.4;
-    this.road.forEach((seg, i) => {
+    for (let i = 0; i < 70; i++) {
       const z = base + i * 6.4;
-      seg.position.set(-bend(z), 0, z);
-      seg.rotation.y = -Math.atan(bendSlope(z));
-    });
+      put(i % 2 === 0 ? this.roadA : this.roadB, i >> 1, -bend(z), 0, z, 0, -Math.atan(bendSlope(z)), 0);
+    }
+    this.roadA.instanceMatrix.needsUpdate = true;
+    this.roadB.instanceMatrix.needsUpdate = true;
     this.tNow = (this.tNow || 0) + dt;
-    this.palms.forEach((p, i) => {
-      const z = Math.floor((zp - 10) / 18) * 18 + i * 18;
-      const side = i % 3 === 0 ? -1 : 1;
-      p.position.set(-bend(z) + side * (HALF + 5 + (i % 4) * 1.5), 0, z);
-      // the palms sway in the sea breeze while you drive
-      p.rotation.z = Math.sin(this.tNow * 1.35 + i * 1.93) * 0.05;
-      p.rotation.x = Math.cos(this.tNow * 1.05 + i * 2.41) * 0.03;
-    });
-    if (this.clouds) for (const cl of this.clouds) {
-      cl.visible = (this.degradeLevel || 0) < 2;
-      const u = cl.userData;
-      const off = ((u.off + (this.lite ? 0 : this.tNow * u.drift)) % 560 + 560) % 560 - 70; // lite: clouds hold still
-      cl.position.set(-bend(zp + off) * 0.4 + u.x, u.y, zp + off);
+    if (this.palmsMesh) {
+      for (let i = 0; i < 36; i++) {
+        const z = Math.floor((zp - 10) / 18) * 18 + i * 18;
+        const side = i % 3 === 0 ? -1 : 1;
+        // the palms sway in the sea breeze while you drive
+        put(this.palmsMesh, i, -bend(z) + side * (HALF + 5 + (i % 4) * 1.5), 0, z, Math.cos(this.tNow * 1.05 + i * 2.41) * 0.03, 0, Math.sin(this.tNow * 1.35 + i * 1.93) * 0.05);
+      }
+      this.palmsMesh.instanceMatrix.needsUpdate = true;
+    }
+    if (this.cloudsMesh) {
+      this.cloudsMesh.visible = (this.degradeLevel || 0) < 2;
+      for (let i = 0; i < this.cloudData.length; i++) {
+        const u = this.cloudData[i];
+        const off = ((u.off + (this.lite ? 0 : this.tNow * u.drift)) % 560 + 560) % 560 - 70; // lite: clouds hold still
+        put(this.cloudsMesh, i, -bend(zp + off) * 0.4 + u.x, u.y, zp + off, 0, 0, 0);
+      }
+      this.cloudsMesh.instanceMatrix.needsUpdate = true;
     }
     if (this.birds) for (const b of this.birds) {
       b.visible = (this.degradeLevel || 0) < 1;
@@ -1278,22 +1370,36 @@ class Game {
     }
     this.sea.position.set(-bend(zp) + 330, -0.6, zp);
     this.sunDisc.position.set(-bend(zp + 500) * 0.3, this.sunDisc.position.y, zp + 560);
-    if (this.arch) { // the next checkpoint arch waits at the charge line; a golden twin marks the finish
+    if (this.archMesh) { // the next checkpoint arch waits at the charge line; a golden twin marks the finish
       const az = r ? r.nextCharge : zp + 400;
-      this.arch.position.set(-bend(az), 0, az);
-      this.arch.rotation.y = -Math.atan(bendSlope(az));
       const fz = r ? r.cfg.dist : zp + 900;
-      this.archGold.position.set(-bend(fz), 0, fz);
-      this.archGold.rotation.y = -Math.atan(bendSlope(fz));
-      this.archGold.visible = !r || fz - zp < 800;
-      for (const a of [this.arch, this.archGold]) for (let i = 0; i < 3; i++) { const b = a.userData.balloons[i]; b.rotation.z = Math.sin(this.tNow * 1.8 + i * 2.1) * 0.14; b.rotation.x = Math.cos(this.tNow * 1.3 + i * 1.7) * 0.08; }
+      const goldVis = !r || fz - zp < 800;
+      const archAt = (idx, z, vis) => {
+        const ax = -bend(z), ary = -Math.atan(bendSlope(z));
+        put(this.archMesh, idx, ax, 0, z, 0, ary, 0, vis ? S1 : S0);
+        for (let i = 0; i < 3; i++) {
+          // balloon world transform: arch rotation applied to the local offset, then the sway
+          const lx = (i - 1) * (HALF + 0.5);
+          const wx = ax + Math.cos(ary) * lx, wz = z - Math.sin(ary) * lx;
+          const swayZ = Math.sin(this.tNow * 1.8 + i * 2.1) * 0.14, swayX = Math.cos(this.tNow * 1.3 + i * 1.7) * 0.08;
+          E.set(swayX, ary, swayZ); Q.setFromEuler(E); V.set(wx, 5.6, wz); M4.compose(V, Q, vis ? S1 : S0);
+          this.balloonMesh.setMatrixAt(idx * 3 + i, M4);
+        }
+      };
+      archAt(0, az, true);
+      archAt(1, fz, goldVis);
+      this.archMesh.instanceMatrix.needsUpdate = true;
+      this.balloonMesh.instanceMatrix.needsUpdate = true;
     }
-    if (this.boats) for (const b of this.boats) {
-      b.visible = !!this.boatsOn;
-      const off = ((b.userData.off - zp) % 700 + 700) % 700 - 60;
-      const z = zp + off;
-      b.position.set(-bend(z) + 58 + (b.userData.off % 3) * 9, Math.sin(this.tNow * 1.2 + b.userData.off) * 0.25, z);
-      b.rotation.z = Math.sin(this.tNow * 1.1 + b.userData.off * 2) * 0.05;
+    if (this.boatsMesh) {
+      this.boatsMesh.visible = !!this.boatsOn;
+      for (let i = 0; i < 3; i++) {
+        const off0 = this.boatOff[i];
+        const off = ((off0 - zp) % 700 + 700) % 700 - 60;
+        const z = zp + off;
+        put(this.boatsMesh, i, -bend(z) + 58 + (off0 % 3) * 9, Math.sin(this.tNow * 1.2 + off0) * 0.25, z, 0, 0, Math.sin(this.tNow * 1.1 + off0 * 2) * 0.05);
+      }
+      this.boatsMesh.instanceMatrix.needsUpdate = true;
     }
     if (this.lighthouse) {
       this.lighthouse.visible = !!this.lighthouseOn;
@@ -1302,17 +1408,26 @@ class Game {
       this.lighthouse.position.set(-bend(z) + HALF + 15, 0, z);
       if (this.lampMat) this.lampMat.color.setHex(Math.sin(this.tNow * 0.9) > -0.2 ? 0xffe89a : 0xbfa05e);
     }
-    if (this.fans) for (const f of this.fans) {
-      const rel = ((f.userData.off - zp) % 1300 + 1300) % 1300 - 40;
+    if (this.fanBodyMesh) for (let i = 0; i < this.fanData.length; i++) {
+      const f = this.fanData[i];
+      const rel = ((f.off - zp) % 1300 + 1300) % 1300 - 40;
       const z = zp + rel;
-      f.position.set(-bend(z) + f.userData.side * (HALF + 3.4), this.lite ? 0 : Math.abs(Math.sin(this.tNow * 5 + f.userData.ph)) * 0.16, z); // lite: fans stand still
+      const fx = -bend(z) + f.side * (HALF + 3.4), fy = this.lite ? 0 : Math.abs(Math.sin(this.tNow * 5 + f.ph)) * 0.16; // lite: fans stand still
+      put(this.fanBodyMesh, i, fx, fy, z, 0, 0, 0);
+      put(this.fanHeadMesh, i, fx, fy, z, 0, 0, 0);
     }
-    if (this.boards) for (const b of this.boards) {
+    if (this.fanBodyMesh) { this.fanBodyMesh.instanceMatrix.needsUpdate = true; this.fanHeadMesh.instanceMatrix.needsUpdate = true; }
+    if (this.boards) for (let i = 0; i < this.boards.length; i++) {
+      const b = this.boards[i];
       const rel = ((b.userData.off - zp) % 2600 + 2600) % 2600 - 60;
       const z = zp + rel;
-      b.position.set(-bend(z) + b.userData.side * (HALF + 6.5), 0, z);
-      b.rotation.y = -Math.atan(bendSlope(z)) + (b.userData.side > 0 ? -0.45 : 0.45);
+      const bx = -bend(z) + b.userData.side * (HALF + 6.5);
+      const bry = -Math.atan(bendSlope(z)) + (b.userData.side > 0 ? -0.45 : 0.45);
+      b.position.set(bx, 3.6, z);
+      b.rotation.y = bry;
+      put(this.boardPostMesh, i, bx, 0, z, 0, bry, 0);
     }
+    if (this.boardPostMesh) this.boardPostMesh.instanceMatrix.needsUpdate = true;
     if (this.sunGlow && this.sunDisc) this.sunGlow.position.copy(this.sunDisc.position);
     if (this.fireflies) {
       const on = !!(this.stars && this.stars.visible) && !(this.degradeLevel || 0);
@@ -1440,18 +1555,24 @@ class Game {
         }
       }
       if (this.stars && this.stars.visible) this.stars.position.set(-bend(zp) * 0.3, 0, zp);
-      if (this.rocksOn && this.rocks) this.rocks.forEach((rk, i) => {
-        const z = Math.floor((zp - 10) / 26) * 26 + i * 26;
-        const side = i % 3 === 0 ? -1 : 1;
-        rk.position.set(-bend(z) + side * (HALF + 6 + (i % 4) * 2), 0, z);
-      });
-      if (this.templesOn && this.temples) this.temples.forEach((tm, i) => {
-        const z = Math.floor((zp - 10) / 34) * 34 + i * 34;
-        const side = i % 2 === 0 ? -1 : 1;
-        tm.position.set(-bend(z) + side * (HALF + 9 + (i % 3) * 2), 0, z);
-        tm.rotation.y = side > 0 ? Math.PI : 0; // pylons face the road from both sides
-      });
+      if (this.rocksOn && this.rocksMesh) {
+        for (let i = 0; i < 26; i++) {
+          const z = Math.floor((zp - 10) / 26) * 26 + i * 26;
+          const side = i % 3 === 0 ? -1 : 1;
+          put(this.rocksMesh, i, -bend(z) + side * (HALF + 6 + (i % 4) * 2), 0, z, 0, 0, 0);
+        }
+        this.rocksMesh.instanceMatrix.needsUpdate = true;
+      }
+      if (this.templesOn && this.templesMesh) {
+        for (let i = 0; i < 12; i++) {
+          const z = Math.floor((zp - 10) / 34) * 34 + i * 34;
+          const side = i % 2 === 0 ? -1 : 1;
+          put(this.templesMesh, i, -bend(z) + side * (HALF + 9 + (i % 3) * 2), 0, z, 0, side > 0 ? Math.PI : 0, 0); // pylons face the road from both sides
+        }
+        this.templesMesh.instanceMatrix.needsUpdate = true;
+      }
     }
+    this._renderTrafficInstances(r);
     const bx = r ? -(bend(zp) + r.p.x * 0.6) : -bend(zp);
     this.camera.position.set(this.camera.position.x + (bx - this.camera.position.x) * Math.min(1, dt * 6), this.cw < this.ch ? 5.6 : 4.4, zp - (this.cw < this.ch ? 9.5 : 8));
     // speed you can SEE: the view widens as you fly, and kicks again on nitro

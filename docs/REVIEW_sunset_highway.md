@@ -127,3 +127,53 @@ the rival still earns a star). It is recorded here so the decision is explicit, 
 
 - None: every VoiceCoach event bank used by this game already has clips in both ar and en.
   No new spoken lines were added.
+
+## G3 free-dev pass — draw-call debt paid (2026-11-29)
+
+Sunset Highway is the ALIVE showcase, but the heaviest stage (12 · Dahab Shores) cost
+**401 draw calls / 280 geometries** — the road alone was 70 separate segment meshes,
+palms 36, rocks 26, and every traffic car ~6 calls (body + 4 wheels + shadow) with ~26
+cars in the window. This pass keeps every visual and behaviour identical and pays the
+debt with instancing and merging (cozy_kit/real_car.js is shared and was NOT touched).
+
+### Changed (game_src/highway_race/src/main.js only)
+- All repeated scenery is now `InstancedMesh` with per-frame matrix composition (reused
+  temps, no per-frame allocations): road 70 meshes → 2 (dash/plain), palms 36 → 1,
+  rocks 26 → 1, temples 12 → 1, clouds 7 → 1, boats 3 → 1, fans 10 → 2 (cone bodies with
+  per-fan `instanceColor` tint + shared heads), arch frames + balloons 8 → 2, sign-board
+  posts 4 → 1 (the 4 textured faces keep their own meshes). Sway, bobbing, drift and
+  per-stage visibility behave exactly as before.
+- Traffic cones: the 3-part group is now ONE merged vertex-coloured mesh per cone.
+- Hero/rival: their static lean meshes are batched by material at `start()`
+  (`mergeLeanByMaterial`, ~25 parts → ~7 meshes per car). Wheel pivots, the shared
+  brake-light material and the mascot/flame additions are untouched.
+- Traffic wheels + shadows: the per-car originals are hidden and drawn through shared
+  InstancedMeshes (`_renderTrafficInstances`) — wheels keyed by kind+side, matrices
+  composed as root · lean · pivot · spin, so the suspension bob and wheel spin are
+  preserved; shadows composed as root · T · Rx(−90°) · S with each car's own radius.
+
+### Measured (cert_a_perf_sr2 harness, stage 12, this machine)
+- Draw calls **401 → 99**; geometries **280 → 108**; triangles 261,982 → 248,516.
+  Traffic subtree meshes in the window: 162 → 32. Under the <150 ALIVE budget.
+- Headless fps on this shared SwiftShader box is environment-bound (blank-page 4× floor
+  ~29–32 fps across runs) — draw calls/geometries are the controlled metrics, as in
+  Sweep A; real-device fps remains the owner's phone test (غير مؤكد).
+
+### Verification
+- `npm test` 16/16 pass; `npm run build` green.
+- Frames eyeballed pre/post on stages 12 (Dahab), 9 (Luxor temples), 4 (White Desert
+  rocks) at 1024×768 + stage-12 portrait: road, palms, rocks, temples, boats, fans,
+  arches, traffic (wheels on the ground, shadows under cars) all render identically;
+  0 page errors.
+- Two consecutive clean click-flow cycles on the final build (cert_a_sunset_rhythm
+  cycles `cg3a` + `cg3b`): all 12 stages opened by real menu clicks, frames at
+  844×390 / 1024×768 / 1366×1024 + portrait, back-to-menu every stage, fresh/old-save
+  probes — **0 page errors** in both cycles. (The first g3b attempt was interrupted at
+  stage 3 by a VM restart; the recovery run completed clean — the interrupted attempt
+  is not counted.)
+
+### غير مؤكد (unverified)
+- Real-device fps and feel at speed (owner's phone) — headless is not device evidence.
+- Sound/voice heard by a human ear (unchanged from Sweep A).
+- Balloon strings take the balloon's instance tint (the string is 0.03 thick — not
+  discernible at gameplay distance; accepted).
