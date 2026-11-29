@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_app/journey/models.dart';
 import 'package:kids_app/stories/book_library.dart';
+import 'package:kids_app/stories/book_new_layout.dart';
 import 'package:kids_app/stories/book_new_library.dart';
 import 'package:kids_app/stories/story_screens.dart';
 
@@ -71,6 +72,51 @@ void main() {
         ],
       }));
       expect(secs.single.stories.map((s) => s.ready).toList(), [true, false]);
+    });
+  });
+
+  group('the pictures of the new tales (Muse, V4): layout', () {
+    Rect rect(Spot s) => Rect.fromCenter(center: Offset(s.center.dx, s.center.dy), width: s.w, height: s.h);
+
+    test('every picture file exists', () {
+      final files = [kChooseAsset, kNewHubAsset, for (final l in kNewScreens.values) for (final s in l) s.asset];
+      expect(files.toSet().length, 12);
+      for (final f in files) {
+        expect(File(f).existsSync(), isTrue, reason: f);
+      }
+    });
+
+    test('the cards of the pictures are exactly the stories of each section, 90 in all', () {
+      final secs = (_lib()['sections'] as List).cast<Map<String, dynamic>>();
+      var total = 0;
+      for (var i = 0; i < secs.length; i++) {
+        final n = secs[i]['n'] as int;
+        final cards = kNewScreens[n]!.fold<int>(0, (a, s) => a + s.count);
+        expect(cards, (secs[i]['stories'] as List).length, reason: 'section $n');
+        total += cards;
+      }
+      expect(total, 90);
+    });
+
+    test('tap areas are inside their picture and never overlap (each other or the back arrow)', () {
+      void check(String name, List<Spot> spots) {
+        final rs = [kNewBackSpot, ...spots].map(rect).toList();
+        for (var i = 0; i < rs.length; i++) {
+          expect(rs[i].left >= 0 && rs[i].top >= 0 && rs[i].right <= 1 && rs[i].bottom <= 1, isTrue, reason: '$name: spot $i is outside the picture ${rs[i]}');
+          for (var j = i + 1; j < rs.length; j++) {
+            expect(rs[i].overlaps(rs[j]), isFalse, reason: '$name: spot $i overlaps $j');
+          }
+        }
+      }
+
+      check('choose', [kChooseNew, kChooseReligious]);
+      check('hub', kNewHubSpots);
+      expect(kNewHubSpots, hasLength(8));
+      for (final e in kNewScreens.entries) {
+        for (var i = 0; i < e.value.length; i++) {
+          check('section ${e.key} picture $i', e.value[i].spots);
+        }
+      }
     });
   });
 
