@@ -90,3 +90,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - trick_or_treat: kids enlarged ~1.5x in landscape; menu start click not matched by rec bot, gameplay frames unverified. Held.
 - trick_or_treat: emoji removed from HUD/menus/canvas (no tofu), CSS icon dots. Still held (ghost kids plain).
 - honey_farm: src/actors3d.js (3D farmer w/ walk frames, customers, beehives) drawn as sprites; ground still flat 2D, HUD/shop tofu remains, body proportions stubby. Held, no clip.
+- honey_farm: emoji removed, CSS coin/jar icons in shop. Still held (flat ground, 2D machines).

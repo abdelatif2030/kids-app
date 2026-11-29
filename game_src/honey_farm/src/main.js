@@ -13,8 +13,8 @@ const S = {
   title: ['مزرعة العسل', 'Honey Farm'], play: ['يلا نبدأ', 'Start'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],
   how: ['اسحب المزارع: خد البرطمانات من الخلايا للماكينة، وصّل الصناديق للزبون، وخد الفلوس', 'Drag the farmer: jars from hives to the machine, crates to customers, then pick up the cash'],
   hive: ['خلية جديدة', 'New hive'], bag: ['شنطة أكبر', 'Bigger stack'], conveyor: ['سير ناقل', 'Conveyor belt'], machine2: ['ماكينة ثانية', 'Second machine'],
-  have: ['عندك', 'Owned'], won: ['كبّرت المشروع! 🍯', 'Business grown! 🍯'], wonText: ['بقيت أشهر مربّي نحل على الطريق.', 'You run the best honey stand on the road.'],
-  goal: ['الهدف', 'Goal'], hintDrag: ['اقرب من الخلية تاخد العسل', 'Walk up to a hive to collect honey'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  have: ['عندك', 'Owned'], won: ['كبّرت المشروع! ', 'Business grown! '], wonText: ['بقيت أشهر مربّي نحل على الطريق.', 'You run the best honey stand on the road.'],
+  goal: ['الهدف', 'Goal'], hintDrag: ['اقرب من الخلية تاخد العسل', 'Walk up to a hive to collect honey'], sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], served: ['زباين', 'Served'],
 };
 const I = makeI18n(S);
@@ -52,6 +52,7 @@ class Game {
 .hf-root{background:#8ad860}.hf-shop{position:absolute;left:0;right:0;bottom:0;display:flex;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.6);box-sizing:border-box;justify-content:center;pointer-events:none}
 .hf-item{pointer-events:auto;font-family:inherit;border:calc(var(--u)*.4) solid #fff;border-radius:calc(var(--u)*3);background:linear-gradient(180deg,#e8a830,#a85a10);padding:calc(var(--u)*1.2) calc(var(--u)*1.4);cursor:pointer;font-weight:900;font-size:calc(var(--u)*2.8);color:#fff;display:flex;flex-direction:column;align-items:center;flex:1;max-width:calc(var(--u)*26);gap:calc(var(--u)*.2)}
 .hf-item i{font-style:normal;font-size:calc(var(--u)*6)}.hf-item small{font-size:calc(var(--u)*2.5);opacity:.95}.hf-item.can{background:linear-gradient(180deg,#6ae08a,#2fa85a);animation:hfpulse 1s infinite}.hf-item.done{opacity:.5}
+.hf-item small::before{content:"";display:inline-block;width:.9em;height:.9em;border-radius:50%;background:radial-gradient(#ffe88a,#e8a820);border:2px solid #8a5a10;box-sizing:border-box;vertical-align:-.1em;margin-inline-end:.3em}.hf-item i:empty{display:block;width:calc(var(--u)*5);height:calc(var(--u)*5);margin:0 auto;border-radius:30% 30% 40% 40%;background:linear-gradient(180deg,#ffe060 0 33%,#e8a820 33% 66%,#ffe060 66%);border:2px solid #7a4a10;box-sizing:border-box}
 @keyframes hfpulse{50%{transform:scale(1.06)}}
 ` ));
     this.root = h('div', { class: 'hf-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -118,7 +119,7 @@ class Game {
     const mk = (kind, icon, name) => { const cost = h('small', {}, ''); const b = h('button', { class: 'hf-item', onclick: () => { if (this.f.buy(kind)) this.sound.play('buy'); } }, h('i', {}, icon), h('span', {}, name), cost); this.items[kind] = { b, cost }; return b; };
     this.layer.append(h('div', { class: 'hf-top' }, back, h('div', { class: 'hf-pill' }, this.cashEl), h('div', { class: 'hf-pill' }, this.goalEl)),
       h('div', { class: 'hf-top', style: 'top:calc(var(--u)*15)' }, h('div', { class: 'hf-bar' }, this.barEl)),
-      h('div', { class: 'hf-shop' }, mk('hive', '🐝', I.t('hive')), mk('bag', '🎒', I.t('bag')), mk('conveyor', '➡️', I.t('conveyor')), mk('machine2', '⚙️', I.t('machine2'))));
+      h('div', { class: 'hf-shop' }, mk('hive', '', I.t('hive')), mk('bag', '', I.t('bag')), mk('conveyor', '➡', I.t('conveyor')), mk('machine2', '⚙', I.t('machine2'))));
     this._soundPill();
   }
 
@@ -148,11 +149,11 @@ class Game {
         default: break;
       }
     }
-    this.cashEl.textContent = `💵 ${I.num(f.cash)}`;
-    this.goalEl.textContent = `🍯 ${I.num(f.earned)}/${I.num(GOAL)}`;
+    this.cashEl.textContent = ` ${I.num(f.cash)}`;
+    this.goalEl.textContent = ` ${I.num(f.earned)}/${I.num(GOAL)}`;
     this.barEl.style.width = `${Math.min(100, (f.earned / GOAL) * 100)}%`;
     const info = { hive: [f.hiveCost()], bag: [f.bagCost()], conveyor: [f.conveyor ? null : CONVEYOR_COST], machine2: [f.machine2.open ? null : MACHINE2_COST] };
-    for (const k of Object.keys(this.items)) { const c = info[k][0]; const it = this.items[k]; it.cost.textContent = c === null ? '✓' : `💵 ${I.num(c)}`; it.b.classList.toggle('can', c !== null && f.cash >= c); it.b.classList.toggle('done', c === null); }
+    for (const k of Object.keys(this.items)) { const c = info[k][0]; const it = this.items[k]; it.cost.textContent = c === null ? '✓' : ` ${I.num(c)}`; it.b.classList.toggle('can', c !== null && f.cash >= c); it.b.classList.toggle('done', c === null); }
     this.cam.x += (f.me.x - this.cam.x) * Math.min(1, dt * 5); this.cam.y += (f.me.y - this.cam.y) * Math.min(1, dt * 5);
     for (const x of this.fx) x.t += dt;
     this.fx = this.fx.filter((x) => x.t < 1);
@@ -184,7 +185,7 @@ class Game {
     g.fillStyle = '#e8d8a8'; for (let y = 0; y < SIZE.h; y += 3) g.fillRect(this._sx(38.5), this._sy(y), pm * 0.2, pm * 1.4);
     this._counter(g, f);
     // hives
-    f.hives.forEach((hv) => { if (!hv.open) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(this._sx(hv.x), this._sy(hv.y), pm * 1.2, pm * 0.9, 0, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.font = `900 ${pm}px system-ui`; g.textAlign = 'center'; g.fillText('🔒', this._sx(hv.x), this._sy(hv.y) + pm * 0.35); return; } this._hive(g, hv); });
+    f.hives.forEach((hv) => { if (!hv.open) { g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(this._sx(hv.x), this._sy(hv.y), pm * 1.2, pm * 0.9, 0, 0, 6.3); g.fill(); g.fillStyle = '#fff'; g.font = `900 ${pm}px system-ui`; g.textAlign = 'center'; g.fillText('', this._sx(hv.x), this._sy(hv.y) + pm * 0.35); return; } this._hive(g, hv); });
     // machines
     this._machine(g, SPOTS.machine, f.machine, true);
     this._machine(g, SPOTS.machine2, f.machine2, f.machine2.open);
@@ -212,7 +213,7 @@ class Game {
 
   _machine(g, p, m, open) {
     const x = this._sx(p.x); const y = this._sy(p.y); const pm = this.pm;
-    if (!open) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x - pm * 1.6, y - pm * 1.2, pm * 3.2, pm * 2.4); g.font = `900 ${pm}px system-ui`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('🔒', x, y + pm * 0.3); return; }
+    if (!open) { g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x - pm * 1.6, y - pm * 1.2, pm * 3.2, pm * 2.4); g.font = `900 ${pm}px system-ui`; g.fillStyle = '#fff'; g.textAlign = 'center'; g.fillText('', x, y + pm * 0.3); return; }
     g.fillStyle = '#8a98b8'; g.strokeStyle = '#4a5878'; g.lineWidth = pm * 0.1; g.beginPath(); g.roundRect(x - pm * 1.6, y - pm * 1.2, pm * 3.2, pm * 2.4, pm * 0.3); g.fill(); g.stroke();
     g.fillStyle = '#c8d4ec'; g.fillRect(x - pm * 1.2, y - pm * 0.9, pm * 2.4, pm * 0.9);
     g.fillStyle = m.jars >= 4 ? '#5af08a' : '#e8564a'; g.beginPath(); g.arc(x + pm * 1.1, y + pm * 0.6, pm * 0.2, 0, 6.3); g.fill();
@@ -227,7 +228,7 @@ class Game {
     g.fillStyle = '#e8564a'; for (let i = 0; i < 5; i++) { g.fillRect(x - pm * 1.2 + i * pm * 0.48, y - pm * 2.7, pm * 0.24, pm * 0.7); g.fillStyle = i % 2 ? '#e8564a' : '#fff'; }
     const cx = this._sx(SPOTS.cash.x); const cy = this._sy(SPOTS.cash.y);
     g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(cx, cy, pm * 1.4, 0, 6.3); g.fill();
-    g.font = `900 ${pm * 1.4}px system-ui`; g.textAlign = 'center'; g.fillText(f.cashPile > 0 ? '💰' : '', cx, cy + pm * 0.5);
+    g.font = `900 ${pm * 1.4}px system-ui`; g.textAlign = 'center'; g.fillText(f.cashPile > 0 ? '' : '', cx, cy + pm * 0.5);
     if (f.cashPile > 0) { g.font = `900 ${pm * 0.8}px Tajawal, system-ui`; g.fillStyle = '#6a3a10'; g.fillText(`$${f.cashPile}`, cx, cy + pm * 1.6); }
   }
 
@@ -238,7 +239,7 @@ class Game {
     g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(x, y - pm * 0.5, pm * 0.45, 0, 6.3); g.fill();
     const k = c.patience / c.max;
     g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x - pm * 0.7, y - pm * 1.4, pm * 1.4, pm * 0.22); g.fillStyle = k > 0.5 ? '#5af08a' : k > 0.25 ? '#f0c02a' : '#e8564a'; g.fillRect(x - pm * 0.7, y - pm * 1.4, pm * 1.4 * k, pm * 0.22);
-    g.font = `${pm * 0.8}px system-ui`; g.textAlign = 'center'; g.fillText(k > 0.5 ? '🙂' : k > 0.25 ? '😐' : '😠', x, y - pm * 1.7);
+    g.font = `${pm * 0.8}px system-ui`; g.textAlign = 'center'; g.fillText(k > 0.5 ? '' : k > 0.25 ? '' : '', x, y - pm * 1.7);
   }
 
   _farmer(g, me) {
