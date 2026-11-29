@@ -8,8 +8,9 @@
 // Hankorab (escort the baby turtles) and the Nabq Mangroves (find the hidden baby fish), and collect the reef
 // album. No network, no links, no ads.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sea, LEVELS, SPECIES, EAT, DANGER, normalizeSave, albumEntries, factClipName, escortZone } from './sim.js';
-import { mat, basic, ball, makeFish, sandTexture, causticTexture, makeRock, makeArch, makeCoral, makeKelp, makeTreasure, makeWreck, makeRootArch } from './models.js';
+import { mat, basic, ball, makeFish, makeDolphin, sandTexture, causticTexture, makeRock, makeArch, makeCoral, makeTreasure, makeWreck, makeRootArch } from './models.js';
 import { Sound } from './audio.js';
 import { applyBackdrop } from '../../cozy_kit/art.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
@@ -134,6 +135,8 @@ class Game {
     this.pr = this.maxPR;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    // G1 perf hook (the certification sweeps noted the game never exposed renderer.info): last frame's counts.
+    window.__deepSeaPerf = () => ({ calls: this.renderer.info.render.calls, triangles: this.renderer.info.render.triangles });
     this.root.prepend(this.renderer.domElement);
     this.layer = h('div', { class: 'ds-layer' });
     this.root.append(this.layer);
@@ -269,8 +272,12 @@ class Game {
     }
     for (let i = 0; i < 26; i++) { const r = makeRock(1 + rand(i) * 2.2, B.rock); r.position.set((rand(i + 1) * 2 - 1) * half, floorY, -2 - rand(i + 2) * 8); g.add(r); }
     for (let i = 0; i < 4; i++) { const a = makeArch(B.rock); a.position.set((rand(i + 60) * 2 - 1) * half * 0.8, floorY, -12); g.add(a); }
-    this.kelps = [];
-    const kelp = (x, z, h, sc = 1) => { const k = makeKelp(h); k.root.position.set(x, floorY, z); k.root.scale.setScalar(sc); g.add(k.root); this.kelps.push(k); };
+    // G1: kelp is no longer built as per-segment mesh chains (a tall plant was ~96 draw calls; the kelp
+    // seas measured 584–2,515 calls/frame). Plants are collected as descriptors here and built ONCE per
+    // sea as two InstancedMeshes (all stems = 1 call, all leaves = 1 call) in _buildKelp() below; the
+    // sway math is unchanged — the same chained segment rotations, written into instance matrices.
+    this.kelpData = [];
+    const kelp = (x, z, h, sc = 1) => { this.kelpData.push({ x, z, h, sc, floorY }); };
     if (lv.biome === 'reef') {
       const cols = [0xff6a8a, 0xffa83a, 0xb86ae8, 0x3ad8c8, 0xffd23a, 0xff4a4a];
       for (let i = 0; i < 70; i++) { const c = makeCoral(i % 3, cols[i % cols.length]); c.position.set((rand(i + 100) * 2 - 1) * half, floorY, -1 - rand(i + 200) * 10); c.rotation.y = rand(i + 300) * 6; c.scale.setScalar(0.8 + rand(i + 400) * 1.2); g.add(c); }
@@ -331,6 +338,155 @@ class Game {
     }
     // bubble columns rise from the floor (as in the video)
     this.columns = Array.from({ length: Math.round(half / 5) }, (_, i) => ({ x: (rand(i + 1500) * 2 - 1) * half, z: -1 - rand(i + 1600) * 6, t: rand(i) }));
+    // G1 performance pass: kelp becomes two instanced draws, the static dressing is baked into two
+    // merged meshes, and only then do the (animated) dolphins join the sea.
+    this._buildKelp(g);
+    this._mergeStatics(g);
+    this._buildDolphins(g, lv);
+  }
+
+  /** G1 kelp instancing. A kelp plant used to be a chain of segment groups with two meshes per segment —
+   *  up to ~96 draw calls for one tall plant, thousands per kelp sea. Now every plant is described by the
+   *  same chained Object3D skeleton (groups cost no draw calls) and its transforms are written into TWO
+   *  InstancedMeshes — all stems in one draw, all leaves in another. The sway itself is byte-identical:
+   *  the same per-segment rotation.z the old _ambient applied to the mesh groups. Plants far from the
+   *  camera keep their last written pose (they were posed once at build), so the per-frame matrix work
+   *  only covers the neighbourhood the child can actually see. */
+  _buildKelp(g) {
+    this.kelpSys = null;
+    const data = this.kelpData || [];
+    if (!data.length) return;
+    const SEG = 1.4;
+    let total = 0;
+    const plants = data.map((d) => {
+      const n = Math.max(4, Math.round(d.h / SEG));
+      const root = new THREE.Object3D();
+      root.position.set(d.x, d.floorY, d.z);
+      root.scale.setScalar(d.sc);
+      const segs = [];
+      let parent = root;
+      for (let i = 0; i < n; i++) {
+        const s = new THREE.Object3D();
+        s.position.y = i === 0 ? 0 : SEG;
+        parent.add(s);
+        segs.push(s);
+        parent = s;
+      }
+      total += n;
+      return { root, segs, x: d.x, idx: 0 };
+    });
+    let at = 0;
+    for (const p of plants) { p.idx = at; at += p.segs.length; }
+    const stemIM = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.06, 0.08, SEG, 5), mat(0x3a8a3a), total);
+    const leafIM = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 8, 6), mat(0x5aa83a), total);
+    for (const im of [stemIM, leafIM]) {
+      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      im.frustumCulled = false;
+      g.add(im);
+    }
+    const stemLocal = new THREE.Matrix4().makeTranslation(0, SEG / 2, 0);
+    const leafLocal = new THREE.Matrix4().compose(
+      new THREE.Vector3(0.3, 0.8, 0),
+      new THREE.Quaternion().setFromEuler(new THREE.Euler(0, 0, -0.5)),
+      new THREE.Vector3(0.9, 0.2, 0.35));
+    this.kelpSys = { plants, stemIM, leafIM, stemLocal, leafLocal, tmp: new THREE.Matrix4() };
+    this._kelpWrite(0, true);
+  }
+
+  _kelpWrite(time, all = false) {
+    const ks = this.kelpSys;
+    if (!ks) return;
+    const cx = this.camLook ? this.camLook.x : 0;
+    let wrote = false;
+    for (const p of ks.plants) {
+      if (!all && Math.abs(p.x - cx) > 70) continue;
+      p.segs.forEach((sg, i) => { sg.rotation.z = Math.sin(time * 0.9 + i * 0.5 + p.x) * 0.1; });
+      p.root.updateMatrixWorld(true);
+      p.segs.forEach((sg, i) => {
+        ks.stemIM.setMatrixAt(p.idx + i, ks.tmp.multiplyMatrices(sg.matrixWorld, ks.stemLocal));
+        ks.leafIM.setMatrixAt(p.idx + i, ks.tmp.multiplyMatrices(sg.matrixWorld, ks.leafLocal));
+      });
+      wrote = true;
+    }
+    if (wrote) {
+      ks.stemIM.instanceMatrix.needsUpdate = true;
+      ks.leafIM.instanceMatrix.needsUpdate = true;
+    }
+  }
+
+  /** G1 static merge. The sea's build-time dressing (rocks, arches, corals, glow orbs, the great wreck,
+   *  root arches, nest mounds) used to be hundreds of separate one-mesh objects. Everything opaque,
+   *  unmapped and non-emissive is baked into TWO meshes — one Lambert vertex-coloured, one Basic
+   *  vertex-coloured — with each source material's colour written into a colour attribute. Never touched:
+   *  the sand floor (textured), the caustic sheet and god-rays (transparent), particles (Points), the
+   *  kelp InstancedMeshes, and anything added later (objectives, dolphins). */
+  _mergeStatics(g) {
+    const buckets = { lambert: [], basic: [] };
+    g.updateMatrixWorld(true);
+    g.traverse((o) => {
+      if (!o.isMesh || o.isInstancedMesh) return;
+      const m = o.material;
+      if (!m || m.transparent || m.map) return;
+      if (m.isMeshLambertMaterial && (!m.emissive || m.emissive.getHex() === 0)) buckets.lambert.push(o);
+      else if (m.isMeshBasicMaterial) buckets.basic.push(o);
+    });
+    const col = new THREE.Color();
+    for (const [key, list] of Object.entries(buckets)) {
+      if (!list.length) continue;
+      const geos = list.map((o) => {
+        let geo = o.geometry.clone();
+        if (geo.index) geo = geo.toNonIndexed();
+        geo.applyMatrix4(o.matrixWorld);
+        col.setHex(o.material.color.getHex());
+        const n = geo.attributes.position.count;
+        const arr = new Float32Array(n * 3);
+        for (let i = 0; i < n; i++) arr.set([col.r, col.g, col.b], i * 3);
+        geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+        return geo;
+      });
+      const merged = mergeGeometries(geos, false);
+      for (const geo of geos) geo.dispose();
+      if (!merged) continue; // merge failed: leave the original meshes exactly as they were
+      const mesh = new THREE.Mesh(merged, key === 'lambert'
+        ? new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
+        : new THREE.MeshBasicMaterial({ vertexColors: true }));
+      g.add(mesh);
+      for (const o of list) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); }
+    }
+  }
+
+  /** G1: Dolphin House (stop 4) finally has dolphins — a pair arcing through the background on a slow
+   *  visiting loop, porpoising up and down as they cross. Pure ambient life: no sim state, no interaction,
+   *  no save, no voice (they are scenery, like the god-rays). Built AFTER the static merge so their parts
+   *  are never baked into the dressing. */
+  _buildDolphins(g, lv) {
+    this.dolphins = null;
+    if (lv.id !== 4) return;
+    const pair = [0, 1].map((k) => {
+      const d = makeDolphin();
+      const sc = k ? 2.1 : 2.6;
+      d.root.scale.setScalar(sc);
+      g.add(d.root);
+      return { root: d.root, tail: d.tail, off: k * 4.5, z: -7 - k * 2.5 };
+    });
+    this.dolphins = { pair, x: -((this.half || 60) + 24), dir: 1 };
+  }
+
+  _dolphinUpdate(dt, time) {
+    const D = this.dolphins;
+    if (!D) return;
+    const span = (this.half || 60) + 24;
+    D.x += D.dir * 3.4 * dt;
+    if (D.x > span) D.dir = -1;
+    if (D.x < -span) D.dir = 1;
+    for (const d of D.pair) {
+      const x = D.x - D.dir * d.off;
+      const y = -1.5 + Math.sin(x * 0.16) * 2.4;
+      d.root.position.set(x, y, d.z);
+      this._orient(d.root, D.dir, Math.cos(x * 0.16) * 1.1 * D.dir, dt * 5);
+      if (d.tail) d.tail.rotation.x = Math.sin(time * 6 + d.off) * 0.35;
+      if (Math.random() < dt * 2) this.bubbles.emit(x - D.dir * 2, y - 0.3, d.z + 1, 0, 0.7, 0, 1.4);
+    }
   }
 
   // ---- input --------------------------------------------------------------------------------------------------------
@@ -829,7 +985,8 @@ class Game {
 
   _ambient(dt, time) {
     if (this.caustic) this.caustic.offset.set(time * 0.015, time * 0.01);
-    for (const k of this.kelps) k.segs.forEach((sg, i) => { sg.rotation.z = Math.sin(time * 0.9 + i * 0.5 + k.root.position.x) * 0.1; });
+    this._kelpWrite(time);
+    this._dolphinUpdate(dt, time);
     const c = this.camLook;
     for (const col of this.columns ?? []) {
       col.t += dt;

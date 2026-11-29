@@ -351,3 +351,53 @@ fact13 ar «أشجار المانجروف حضانة آمنة: السمك الص
   mechanic from the Blue Hole, but it is not a new plate (the file-count rule forbids new image files; a
   dedicated night plate remains an owner art option, like stops 7–8's plates before Sweep A).
 - English intro/HUD rendering of the new stops not screenshotted (Arabic was; the en strings share the i18n path).
+
+---
+
+## Free-Development G1 — kelp instancing, merged statics, dolphins at Dolphin House (2026-11-29)
+
+The certification sweeps flagged this game's real problem twice: draw calls in the kelp seas
+(measured 584–2,515 calls/frame in the worst sea) and no live renderer readout. Both are closed
+here, and Dolphin House finally has dolphins. The sim is untouched (23/23 tests unchanged).
+
+### 1. Kelp: ~96 calls a plant → 2 calls a sea
+A kelp plant was a chain of segment groups with two meshes per segment; a tall plant cost up to
+~96 draw calls and a kelp sea thousands. Plants are now collected as descriptors at build time
+and written into **two InstancedMeshes** — all stems in one draw, all leaves in another —
+driven by the same chained Object3D skeletons and the *same* per-segment sway rotations the old
+code applied to mesh groups, so the motion is unchanged. Plants far from the camera keep their
+last written pose; per-frame matrix work covers only the visible neighbourhood.
+
+### 2. Static dressing merged
+Rocks, arches, corals, the wreck and the mangrove roots no longer draw piece by piece: the static
+dressing of each sea is baked into **two merged meshes** (`_mergeStatics`, BufferGeometryUtils).
+Animated things (fish, objectives, dolphins) stay individual, as they must.
+
+### 3. Dolphin House (stop 4) has dolphins
+A pair of dolphins (`makeDolphin`: grey body, pale belly, beak, dorsal fin, tail flukes) arcs
+through the background on a slow crossing, tails beating, trailing bubbles. Pure ambient
+wildlife — it never interacts, blocks, or frightens; it just visits, the way dolphins visit the
+real Dolphin House reef. `_buildDolphins` runs only for stop 4.
+
+### 4. Perf, measured live this time
+The game now exposes `window.__deepSeaPerf()` (renderer.info), closing the standing
+"draw calls not read from the live renderer" note. Measured after the pass (draw calls/frame,
+plain / 4× CPU throttle, perf harness `~/tools/recorder/g1_deep_sea_perf.mjs`):
+L1 87/65 · L2 144/154 · L4 127/143 · L13 252/276 — against baselines of 440 / 584 / 592 / 2,515.
+A live spot-check at Dolphin House read **41 calls / 60,110 triangles** on the intro frame.
+Build: game.js 174.7 KB.
+
+### Tests / verify
+- `npm test`: **23/23 pass** (sim untouched). `npm run build` clean.
+- Browser (harness `~/tools/recorder/g1_deep_sea_play.mjs` + dolphin probe): stop 1 real play
+  (keyboard swim) framed at 844×390 / 1024×768 / 1366×1024 + portrait 390×844, old save loads,
+  **0 page errors** in every session. Dolphin House opened by real clicks
+  (menu → المراحل → بيت الدلافين → ابدأ الغطس); the pair is built (stop 4 only) and its crossing
+  position advances in play mode exactly as coded.
+
+### غير مؤكد (unconfirmed)
+- A frame with a dolphin mid-crossing next to Bouri was not captured: on this shared headless
+  host the game's clock is dt-capped and the pair's 3.4 u/s crossing takes minutes of wall time
+  to reach the camera; the crossing is proven by position sampling, not by a photograph.
+- Sound/voice by ear — unchanged from certification (nothing audio was touched).
+- Real-device frame rate; the numbers above are headless SwiftShader on a loaded host.

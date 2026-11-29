@@ -341,6 +341,40 @@ export function makeRootArch(color) {
   return g;
 }
 
+/** A dolphin (Free-dev G1): a sleek grey body, a beak, a dorsal fin and tail flukes. Faces +z like the fish.
+ *  Ambient wildlife for the Dolphin House stop — it never interacts, it just visits. */
+export function makeDolphin() {
+  const root = new THREE.Group();
+  const grey = shiny(0x8aa8b8);
+  const pale = mat(0xe8f0f4);
+  root.add(ball(0.5, grey, 0, 0, 0, 0.52, 0.52, 1.5, 14)); // body
+  root.add(ball(0.3, pale, 0, -0.1, 0.15, 0.42, 0.38, 1.15, 10)); // pale belly
+  root.add(ball(0.34, grey, 0, 0.04, 0.62, 0.5, 0.48, 0.8, 12)); // head
+  const beak = cyl(0.045, 0.1, 0.5, grey, 0, -0.02, 1.05, 8);
+  beak.rotation.x = Math.PI / 2;
+  root.add(beak);
+  const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.42, 4), grey);
+  dorsal.position.set(0, 0.32, -0.15);
+  dorsal.scale.z = 0.35;
+  dorsal.rotation.x = -0.35;
+  root.add(dorsal);
+  for (const s of [-1, 1]) {
+    const pec = ball(0.16, grey, s * 0.3, -0.18, 0.25, 1.2, 0.25, 0.5, 8);
+    pec.rotation.z = s * 0.7;
+    root.add(pec);
+    root.add(ball(0.045, mat(0x14202a), s * 0.13, 0.08, 0.82, 0.5, 1, 1, 8)); // eye
+  }
+  const tail = new THREE.Group();
+  tail.position.set(0, 0, -0.72);
+  for (const s of [-1, 1]) {
+    const fl = ball(0.2, grey, s * 0.18, 0, -0.12, 1.1, 0.22, 0.45, 8);
+    fl.rotation.y = s * 0.5;
+    tail.add(fl);
+  }
+  root.add(tail);
+  return { root, tail };
+}
+
 export function makeKelp(h) {
   const g = new THREE.Group();
   const segs = [];
