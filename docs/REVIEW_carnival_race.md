@@ -243,3 +243,49 @@ errors. Real-device frame rate remains unmeasured (see «غير مؤكد»).
   older WebViews fall back to the pre-2F sizing.
 - Browser frame rates on this shared VM are environment-bound (see Performance);
   real-device fps unmeasured.
+
+## G2 free-dev pass (2026-11-29) — the moulid dressing finally built
+
+### What changed
+- `src/world.js`: the Phase-2D moulid dressing that was promised but
+  never built is now real: `makeFanous` (stem, cone cap, glowing glass,
+  bottom ball, in five glass colours), `makeLanternString` (a sagging
+  rope with hanging fanous), `makeTahtibX` (crossed banded tahtib
+  sticks with a glowing knot) and `makeTrackLanternString` (two poles
+  + a span across the track).
+- Wiring: the start arch gains two lantern strings and tahtib X frames
+  on both posts; every track gains lantern strings at 22 % / 47 % /
+  72 % of its length, skipped where the track is in a tunnel or too
+  low. All dressing is baked through the existing `mergeByMaterial`,
+  so it costs a handful of merged meshes, not per-lantern draw calls.
+- Game id, placement, save format and track layouts unchanged.
+
+### Evidence
+- npm test **20/20** (2 new source-level dressing tests: builders
+  exist, arch + world wiring present, tunnel/low sections skipped,
+  merge step used). Build green.
+- Perf drive (canonical harness, T9 — the heaviest track): **111
+  calls at 4× CPU** (target <150; Sweep A baseline 67) and 161
+  unthrottled at a worst-moment sample (baseline 141) — the increase
+  is the new dressing visible in frame; geometries 152. The only
+  "error" in the perf JSON is the known harness probe bug
+  (`isCoastal`), not the game.
+- Certification harness, two cycles (`g2_1`, `g2_2`): both drove
+  all **9/9 tracks** via the real menu click-flow, fresh save
+  9 total / 8 locked, old save preserved (tickets 321, unlocked 6,
+  selected cat) — every logged step "ok", no failures recorded.
+  `g2_1` completed the 1024×768 size pass and `g2_2` completed both
+  the 1024×768 and 1366×1024 passes; each run was killed by a VM
+  reboot in its final tail (after the last size pass), so neither
+  printed its RESULT line. The one missing piece, the portrait
+  pass, was closed with a targeted probe: T1 opened and raced at
+  390×844 with zero page errors (frames in
+  ~/workspace/audit/cert_a/carnival_race/g2_portrait_*.png).
+- Visual spot-check: T2 mid-race frame shows a lantern string —
+  poles, sagging rope and hanging fanous — spanning the track in the
+  Alexandria corniche world.
+
+### «غير مؤكد» (unconfirmed)
+- Real-device fps (VM frame times are environment-bound).
+- The dressing's look judged from frames, not from a human watching
+  a full race on a device.

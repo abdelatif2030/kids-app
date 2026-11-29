@@ -297,6 +297,15 @@ function makeStartArch(track, labels) {
   sign.rotation.y = Math.PI; // readable when driving towards it
   sign.userData.noMerge = true;
   g.add(sign);
+  // G2 moulid dressing: fanous strings sag between the gate towers, and crossed
+  // tahtib sticks frame both sides of the start line.
+  g.add(makeLanternString(w, 10.6, 1.0, 11, -1.6));
+  g.add(makeLanternString(w, 10.6, 1.0, 11, 1.6));
+  for (const sx of [-1, 1]) {
+    const tx = makeTahtibX();
+    tx.position.set(sx * (w + 1.6), 0, 3.4);
+    g.add(tx);
+  }
   // checkered line on the road
   const c = document.createElement('canvas');
   c.width = 128;
@@ -314,6 +323,79 @@ function makeStartArch(track, labels) {
   line.userData.noMerge = true;
   g.add(line);
   return placeOnTrack(g, track, 0);
+}
+
+// ---- Moulid dressing (G2 free-dev): fanous lanterns and a tahtib gate ----------------
+// The funfair is a moulid (Phase 2D anchor): strings of glowing fanous lanterns sag
+// over the start gate and across the track, and crossed tahtib sticks frame the gate.
+// Everything is plain geometry — mergeByMaterial bakes it into a few draws.
+
+const FANOUS_COLS = [0xffd43b, 0xff8cc6, 0x74c0fc, 0x69db7c, 0xff922b];
+
+/** One hanging fanous lantern; the hanging point is the local origin, lantern below. */
+function makeFanous(color, brass) {
+  const g = new THREE.Group();
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.3, 5), brass), 0, -0.15, 0));
+  g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.15, 6), brass), 0, -0.37, 0));
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.15, 0.32, 6), glow(color)), 0, -0.6, 0));
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.055, 6, 5), brass), 0, -0.8, 0));
+  return g;
+}
+
+/** A sagging rope (parabola) with fanous lanterns hanging along it, from (-hx, y) to (hx, y). */
+function makeLanternString(hx, y, sag, n, z) {
+  const g = new THREE.Group();
+  const brass = mat(0x8a6a2a);
+  const pts = [];
+  for (let i = 0; i <= 16; i++) {
+    const x = -hx + (i / 16) * hx * 2;
+    pts.push(new THREE.Vector3(x, y - sag * (1 - (x / hx) ** 2), z));
+  }
+  const rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.035, 5), mat(0x2a1a3a));
+  g.add(rope);
+  for (let i = 0; i < n; i++) {
+    const x = -hx + ((i + 0.5) / n) * hx * 2;
+    const f = makeFanous(FANOUS_COLS[i % FANOUS_COLS.length], brass);
+    f.position.set(x, y - sag * (1 - (x / hx) ** 2), z);
+    f.scale.setScalar(1.25);
+    g.add(f);
+  }
+  return g;
+}
+
+/** A tahtib frame: two long crossed sticks (an X) with coloured bands, ~7 m tall. */
+function makeTahtibX() {
+  const g = new THREE.Group();
+  const wood = mat(0x9a6a3a);
+  for (const s of [-1, 1]) {
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, 7.6, 7), wood);
+    stick.position.set(s * 1.05, 3.4, 0);
+    stick.rotation.z = s * 0.31;
+    g.add(stick);
+    for (let k = 0; k < 3; k++) {
+      const band = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.22, 7), glow(FANOUS_COLS[k % FANOUS_COLS.length]));
+      band.position.set(s * (1.05 - (k - 1) * 0.62), 3.4 + (k - 1) * 2.0, 0);
+      band.rotation.z = s * 0.31;
+      g.add(band);
+    }
+  }
+  const knot = new THREE.Mesh(new THREE.SphereGeometry(0.22, 8, 6), glow(0xffd43b));
+  knot.position.set(0, 3.4, 0);
+  g.add(knot);
+  return g;
+}
+
+/** A lantern string spanning the whole track at distance s, on two slim poles. */
+function makeTrackLanternString(track, s) {
+  const g = new THREE.Group();
+  const hx = track.width / 2 + 1.2;
+  const pole = mat(0x3b1f7a);
+  for (const sx of [-1, 1]) {
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 8.6, 7), pole), sx * hx, 4.3, 0));
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.7, 6), glow(0xffd43b)), sx * hx, 8.9, 0));
+  }
+  g.add(makeLanternString(hx, 8.4, 1.15, 9, 0));
+  return placeOnTrack(g, track, s);
 }
 
 function makeBalloonArch(track, s) {
@@ -587,6 +669,15 @@ export class World {
 
     this.root.add(makeRoad(track));
     this.root.add(mergeByMaterial(makeStartArch(track, labels)));
+    // G2 moulid dressing: fanous strings across the track at three points of every
+    // lap (skipped inside tunnels and on the loop, like the lamp posts below).
+    const lanterns = new THREE.Group();
+    for (const f of [0.22, 0.47, 0.72]) {
+      const s = f * track.length;
+      if (track.upAt(s).y < 0.9 || race.inTunnel(s)) continue;
+      lanterns.add(makeTrackLanternString(track, s));
+    }
+    if (lanterns.children.length) this.root.add(mergeByMaterial(lanterns));
     for (const f of track.def.arches) this.root.add(makeBalloonArch(track, f * track.length));
     for (const [a, b] of race.tunnels) this.root.add(makeTunnel(track, a, b));
     for (const r of race.ramps) this.root.add(mergeByMaterial(makeRamp(track, r.s)));
