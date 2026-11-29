@@ -265,3 +265,50 @@ clean rounds are claimed.**
 
 ### Add to instinct
 - None. No new spoken lines; VoiceCoach clips unchanged.
+
+## G3 free-dev pass — certification completed + push juice (2026-11-29)
+
+This pass closes the gaps this review carried as open: the browser certification
+sections that never completed (perf section G, gentle-fall, VoiceCoach cooldowns,
+old-save regression) are now measured on the current build, over two consecutive
+full cycles.
+
+### Changed (game_src/tomb_puzzle/src/main.js only)
+- Juice: a dust puff where a pushed block lands (5 sparks from the existing `_burst`
+  pool), and a bigger burst (16) when a block fills a pit — a slide now reads as
+  weight, not just motion. No new meshes, no new allocations per frame; the pool is
+  the same 48-sprite pool the game already had.
+
+### Perf — measured at last (g3_perf_tomb probe + cert misc section G)
+- Room 12 (largest grid): **92 draw calls**, 5,264 triangles, 16 geometries.
+- Room 20 (finale): **90 draw calls**, 5,256 triangles. Comfortably under the <150
+  ALIVE budget — this game never had a draw-call problem; it had an unmeasured one.
+- The cert harness's "avg frame < 50ms at 4× CPU throttle" gate FAILS in headless
+  SwiftShader (avg 1202ms cycle 3, 1158ms cycle 4) — recorded honestly as
+  **environment-bound, not a content defect**: the same harness measures 1600–5800ms
+  for the batch's other games on this shared 1.5-vCPU box, an empty page floors at
+  ~33ms/frame under the same throttle, and the scene itself is 90 calls / 5.3k
+  triangles. Real-device fps remains the owner's phone test (غير مؤكد below).
+
+### Verification — two consecutive full cycles (cert_a_tomb_puzzle cycles 3 + 4)
+- Menu 9/9 both cycles (fresh menu/museum/map, touch swipe moves the explorer,
+  pause → resume → levels).
+- Rooms: **all 20 rooms won via real keyboard input at 3 stars (all keys)** in both
+  cycles (chunks 7/7 + 6/6 + 6/6 + 7/7), start/mid/end frames at 844×390 /
+  1024×768 / 1366×1024 + portrait, per-room look sampling included.
+- Misc 11/12 both cycles: crumbling-fall returns the explorer to the entrance and
+  play continues (no game over) ✅, gentle reset ✅, voice spoke during real play
+  with global gap ≥ ~4s and per-event cooldown ≥ ~9s ✅, audio context running
+  after real clicks ✅, old pre-2F save regression (museum shows the 3 finished
+  tombs, rooms 13–20 locked, winning room 12 unlocks 13) ✅, zero page errors ✅.
+  The 1 non-pass is the environment-bound perf gate above — identical in both
+  cycles, so the cycles are consecutive and consistent.
+- `npm test` 26/26 pass; `npm run build` green.
+- (Cycle 4's last rooms chunk was interrupted once by a VM restart after all 5 of
+  its rooms had already been won; the chunk was re-run clean 7/7 and is the run of
+  record.)
+
+### غير مؤكد (unverified)
+- Real-device / real WebView fps and feel (owner's phone) — headless SwiftShader
+  numbers are not device evidence.
+- Audio and voice clips heard by a human ear.

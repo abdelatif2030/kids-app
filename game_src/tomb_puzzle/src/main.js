@@ -354,6 +354,9 @@ class Game {
         case 'push': {
           const m = this.blockMeshes.get(e.from); this.blockMeshes.delete(e.from); this.sound.play('scrape');
           if (m) { const [x, z] = cellXZ(e.to); m.userData.tx = x; m.userData.tz = z; if (e.fill) m.userData.sink = 0; else this.blockMeshes.set(e.to, m); }
+          // G3 juice: a dust puff where the block lands (bigger when it fills a pit) — the
+          // slide reads as weight, not just motion; reuses the spark pool, no new meshes
+          { const [dx, dz] = cellXZ(e.to); this._burst(dx, 0.15, dz, 0xd9b06a, e.fill ? 16 : 5); }
           if (e.fill) this.sound.play('crumble');
           break;
         }
