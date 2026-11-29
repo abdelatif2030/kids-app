@@ -16,14 +16,33 @@ const engOf = (e) => (e.eng !== undefined ? e.eng : e.en).toLowerCase();
 const byKey = (rows) => new Map(rows.map((e) => [engOf(e), e]));
 // the German/French core words added later live in extra_words.js (cat x:*): they need examples too (the «new:» sections have none by design)
 const XW = (() => { const w = {}; new Function('window', fs.readFileSync(new URL('../assets/games/learn_voice/extra_words.js', import.meta.url), 'utf8'))(w); return w.__learnExtraWords || {}; })();
-const withExtra = (rows, lang) => [...rows, ...((XW[lang] || []).filter((e) => /^x:/.test(e.cat)))];
-const M = { en: byKey(EN), de: byKey(withExtra(DE, 'de')), fr: byKey(withExtra(FR, 'fr')), it: byKey(IT) };
+// the «new:» sections whose words are plain nouns (the safe patterns «look at the ...» work); verbs, opposites, questions, polite phrases,
+// countries and landmarks stay without examples on purpose (a pattern would give a wrong sentence)
+const NOUN_NEW = new Set('l_birds l_wild l_farm l_sea l_insects l_reptiles l_fruit l_veg l_food l_vehicles l_nature l_space l_sports l_toys l_kitchen l_tools l_face l_school n_helpers n_fun n_materials n_playground n_money n_treats'.split(' '));
+const NOT_NOUNS = new Set(['swimming', 'bicycle race']); // «the swimming» is not a thing you look at
+const isNounNew = (e) => e.cat.startsWith('new:') && NOUN_NEW.has(e.cat.slice(4)) && !NOT_NOUNS.has((e.eng !== undefined ? e.eng : e.en).toLowerCase());
+const withExtra = (rows, lang) => { const have = new Set(rows.map((e) => engOf(e).toLowerCase())); return [...rows, ...((XW[lang] || []).filter((e) => (/^x:/.test(e.cat) || isNounNew(e)) && !have.has(engOf(e).toLowerCase())))]; }; // an existing word (the colour «mint») is never replaced by a new one with the same English name
+const M = { en: byKey(withExtra(EN, 'en')), de: byKey(withExtra(DE, 'de')), fr: byKey(withExtra(FR, 'fr')), it: byKey(withExtra(IT, 'it')) };
 const IT_ART = /^(il|lo|la|i|gli|le|l') ?/;
 const itPlural = (w) => /^(i|gli|le) /.test(w);
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 const DE_ART = /^(der|die|das) /;
 const FR_ART = /^(le|la|les|l') ?/;
-const accDe = (w) => w.replace(/^der /, 'den ');
+// accusative of a masculine German noun: «der» -> «den»; the weak nouns (n-declension) also take -n/-en (den Hasen, den Löwen, den Polizisten);
+// «der rote Ball» -> «den roten Ball» (colour words such as lila / rosa / orange do not change)
+const WEAK_DE = /(Hase|Affe|Bär|Löwe|Elefant|Falke|Junge|Drache|Welpe|Schimpanse|Lemur|Polizist|Nachbar|Bauer|Astronaut|Pilot|Spatz|Satellit|Komet|Planet|Außerirdische)$/;
+const FIXED_ADJ = new Set(['lila', 'rosa', 'orange', 'beige']);
+const accDe = (w) => {
+  if (!/^der /.test(w)) return w;
+  const rest = w.slice(4);
+  const m = rest.match(/^([a-zäöü]+) (.+)$/);
+  if (m && /e$/.test(m[1]) && !FIXED_ADJ.has(m[1])) return `den ${m[1]}n ${weakDe(m[2])}`;
+  return `den ${weakDe(rest)}`;
+};
+function weakDe(n) {
+  if (!WEAK_DE.test(n)) return n;
+  return /e$/.test(n) ? `${n}n` : /(er|bar)$/.test(n) ? `${n}n` : `${n}en`;
+}
 const noArt = (w) => w.replace(DE_ART, '').replace(/^(le|la|les) /, '').replace(/^l'/, '');
 
 // pattern -> [ar, en, de, fr] builders
@@ -56,6 +75,20 @@ const HAND = {
   autumn: [['الورق بيقع في الخريف.', 'Leaves fall in autumn.', 'Im Herbst fallen die Blätter.', 'En automne, les feuilles tombent.'], ['الجو معتدل في الخريف.', 'The weather is mild in autumn.', 'Im Herbst ist das Wetter mild.', 'En automne, il fait doux.'], ['المدرسة بتبدأ في الخريف.', 'School starts in autumn.', 'Im Herbst beginnt die Schule.', "En automne, l'école commence."]],
   winter: [['الدنيا برد في الشتا.', 'It is cold in winter.', 'Im Winter ist es kalt.', 'En hiver, il fait froid.'], ['بنلبس هدوم تقيلة في الشتا.', 'We wear warm clothes in winter.', 'Im Winter tragen wir warme Kleidung.', 'En hiver, nous portons des vêtements chauds.'], ['المطر بينزل في الشتا.', 'It rains in winter.', 'Im Winter regnet es.', 'En hiver, il pleut.']],
 };
+const HANDV = { // key -> 3 x [ar, en, de, fr, it, icon]: verbs and adjectives, where a noun pattern gives «Look at the wake up!»
+  'wake up': [['أنا بصحى الصبح.', 'I wake up in the morning.', 'Am Morgen wache ich auf.', 'Le matin, je me réveille.', 'La mattina mi sveglio.', '🌅'], ['يلا نصحى! الشمس طلعت.', "Let's wake up! The sun is up.", 'Los, wach auf! Die Sonne ist da.', 'Debout ! Le soleil est levé.', 'Svegliati! Il sole è alto.', '☀️'], ['بصحى وأقول صباح الخير.', 'I wake up and say good morning.', 'Ich wache auf und sage guten Morgen.', 'Je me réveille et je dis bonjour.', 'Mi sveglio e dico buongiorno.', '😊']],
+  'wash my face': [['بغسل وشي بالمية.', 'I wash my face with water.', 'Ich wasche mir das Gesicht mit Wasser.', "Je me lave le visage avec de l'eau.", "Mi lavo la faccia con l'acqua.", '💦'], ['أنا بغسل وشي الصبح.', 'I wash my face in the morning.', 'Am Morgen wasche ich mir das Gesicht.', 'Le matin, je me lave le visage.', 'La mattina mi lavo la faccia.', '🌅'], ['وشي نضيف وحلو.', 'My face is clean and nice.', 'Mein Gesicht ist sauber und schön.', 'Mon visage est propre et joli.', 'La mia faccia è pulita e bella.', '😊']],
+  'eat breakfast': [['بفطر مع عيلتي.', 'I eat breakfast with my family.', 'Ich frühstücke mit meiner Familie.', 'Je prends le petit déjeuner avec ma famille.', 'Faccio colazione con la mia famiglia.', '🥣'], ['الفطار بيبقى الصبح.', 'Breakfast is in the morning.', 'Das Frühstück gibt es am Morgen.', 'Le petit déjeuner est le matin.', 'La colazione è la mattina.', '🌅'], ['أنا بحب الفطار.', 'I like breakfast.', 'Ich mag das Frühstück.', "J'aime le petit déjeuner.", 'Mi piace la colazione.', '❤️']],
+  'go to school': [['أنا رايح المدرسة.', 'I go to school.', 'Ich gehe zur Schule.', "Je vais à l'école.", 'Vado a scuola.', '🏫'], ['بروح المدرسة مع صحابي.', 'I go to school with my friends.', 'Ich gehe mit meinen Freunden zur Schule.', "Je vais à l'école avec mes amis.", 'Vado a scuola con i miei amici.', '🎒'], ['المدرسة بتبدأ الصبح.', 'School starts in the morning.', 'Die Schule beginnt am Morgen.', "L'école commence le matin.", 'La scuola inizia la mattina.', '🌅']],
+  'eat lunch': [['بتغدى بعد الضهر.', 'I eat lunch at noon.', 'Ich esse mittags zu Mittag.', 'Je déjeune à midi.', 'Pranzo a mezzogiorno.', '🍽️'], ['الغدا حلو مع العيلة.', 'Lunch is nice with the family.', 'Das Mittagessen ist schön mit der Familie.', 'Le déjeuner est bon en famille.', 'Il pranzo è bello con la famiglia.', '👪'], ['أنا جعان وهاكل الغدا.', 'I am hungry and I will eat lunch.', 'Ich habe Hunger und esse zu Mittag.', "J'ai faim et je vais déjeuner.", 'Ho fame e pranzo.', '😋']],
+  'play': [['أنا بلعب مع صحابي.', 'I play with my friends.', 'Ich spiele mit meinen Freunden.', 'Je joue avec mes amis.', 'Gioco con i miei amici.', '⚽'], ['بنلعب في الجنينة.', 'We play in the garden.', 'Wir spielen im Garten.', 'Nous jouons dans le jardin.', 'Giochiamo in giardino.', '🌳'], ['اللعب حلو أوي.', 'Playing is so much fun.', 'Spielen macht so viel Spaß.', "Jouer, c'est très amusant.", 'Giocare è molto divertente.', '😄']],
+  'eat dinner': [['بتعشى مع ماما وبابا.', 'I eat dinner with mom and dad.', 'Ich esse mit Mama und Papa zu Abend.', 'Je dîne avec maman et papa.', 'Ceno con mamma e papà.', '🍽️'], ['العشا بيبقى بالليل.', 'Dinner is in the evening.', 'Das Abendessen gibt es am Abend.', 'Le dîner est le soir.', 'La cena è la sera.', '🌇'], ['بعد العشا بغسل سناني.', 'After dinner I brush my teeth.', 'Nach dem Abendessen putze ich mir die Zähne.', 'Après le dîner, je me brosse les dents.', 'Dopo cena mi lavo i denti.', '🪥']],
+  'have a bath': [['باستحمى قبل النوم.', 'I have a bath before bed.', 'Vor dem Schlafen bade ich.', 'Je prends un bain avant de dormir.', 'Faccio il bagno prima di dormire.', '🛁'], ['المية الدافية حلوة.', 'The warm water is nice.', 'Das warme Wasser ist schön.', "L'eau chaude est agréable.", "L'acqua calda è bella.", '💦'], ['بعد الحمام بحس إني نضيف.', 'After the bath I feel clean.', 'Nach dem Bad fühle ich mich sauber.', 'Après le bain, je me sens propre.', 'Dopo il bagno mi sento pulito.', '😊']],
+  'brush my teeth': [['بغسل سناني بالفرشة.', 'I brush my teeth with a toothbrush.', 'Ich putze mir die Zähne mit einer Zahnbürste.', 'Je me brosse les dents avec une brosse à dents.', 'Mi lavo i denti con lo spazzolino.', '🪥'], ['بغسل سناني الصبح وبالليل.', 'I brush my teeth morning and night.', 'Ich putze mir morgens und abends die Zähne.', 'Je me brosse les dents le matin et le soir.', 'Mi lavo i denti la mattina e la sera.', '🌙'], ['سناني نضيفة ولامعة.', 'My teeth are clean and shiny.', 'Meine Zähne sind sauber und glänzend.', 'Mes dents sont propres et brillantes.', 'I miei denti sono puliti e luccicanti.', '✨']],
+  'sleep': [['بنام بالليل.', 'I sleep at night.', 'Nachts schlafe ich.', 'La nuit, je dors.', 'Di notte dormo.', '🌙'], ['بنام في سريري.', 'I sleep in my bed.', 'Ich schlafe in meinem Bett.', 'Je dors dans mon lit.', 'Dormo nel mio letto.', '🛏️'], ['تصبح على خير!', 'Good night! Sleep well.', 'Gute Nacht! Schlaf gut.', 'Bonne nuit ! Dors bien.', 'Buonanotte! Dormi bene.', '😴']],
+  'hot': [['الجو حر النهاردة.', 'It is hot today.', 'Heute ist es heiß.', "Il fait chaud aujourd'hui.", 'Oggi fa caldo.', '☀️'], ['الشمس حارة في الصيف.', 'The sun is hot in summer.', 'Die Sonne ist im Sommer heiß.', 'Le soleil est chaud en été.', 'Il sole è caldo in estate.', '🏖️'], ['الشاي سخن، خلي بالك!', 'The tea is hot. Be careful!', 'Der Tee ist heiß. Vorsicht!', 'Le thé est chaud. Attention !', 'Il tè è caldo. Attenzione!', '☕']],
+  'cold': [['الجو برد النهاردة.', 'It is cold today.', 'Heute ist es kalt.', "Il fait froid aujourd'hui.", 'Oggi fa freddo.', '❄️'], ['التلج بارد.', 'Snow is cold.', 'Schnee ist kalt.', 'La neige est froide.', 'La neve è fredda.', '⛄'], ['بلبس جاكيت لما يبقى برد.', 'I wear a jacket when it is cold.', 'Ich trage eine Jacke, wenn es kalt ist.', 'Je porte une veste quand il fait froid.', 'Metto una giacca quando fa freddo.', '🧥']],
+};
 const HAND_IT = {"morning": ["Buongiorno! Il sole è alto.", "Al mattino mi lavo i denti.", "Al mattino faccio colazione."], "afternoon": ["Il pomeriggio giochiamo.", "Il pomeriggio pranziamo.", "Il pomeriggio il sole è alto."], "evening": ["La sera ceniamo.", "La sera il sole tramonta.", "La sera ascolto una storia."], "night": ["Di notte brillano le stelle.", "Di notte dormiamo.", "Di notte esce la luna."], "spring": ["In primavera crescono i fiori.", "In primavera il tempo è bello.", "In primavera volano le farfalle."], "summer": ["In estate nuotiamo.", "In estate fa caldo.", "In estate mangiamo il gelato."], "autumn": ["In autunno cadono le foglie.", "In autunno il tempo è mite.", "In autunno inizia la scuola."], "winter": ["In inverno fa freddo.", "In inverno indossiamo vestiti caldi.", "In inverno piove."]};
 const DAYS = [
   (a, e, d, f) => [`هنتقابل يوم ${a}.`, `See you on ${cap(e)}!`, d && `Bis ${d}!`, f && `À ${f} !`],
@@ -83,6 +116,12 @@ for (const s of learnSections('en')) {
   if (SKIP.has(s.id)) continue;
   for (const it of s.items) { const k = it.key.split(':').slice(1).join(':').toLowerCase(); if (!secOf.has(k)) secOf.set(k, s.id); }
 }
+// then the noun sections of «new:» (after the old ones, so that the sentences of the old words keep their patterns and their recordings)
+globalThis.window = globalThis; globalThis.__learnExtraWords = XW;
+for (const s of learnSections('en')) {
+  if (!NOUN_NEW.has(s.id)) continue;
+  for (const it of s.items) { const k = it.key.split(':').slice(1).join(':').toLowerCase(); if (!secOf.has(k) && !NOT_NOUNS.has(k)) secOf.set(k, s.id); }
+}
 let spin = 0;
 for (const [k, sec] of secOf) {
   const en = M.en.get(k); if (!en) continue;
@@ -92,6 +131,7 @@ for (const [k, sec] of secOf) {
   else if (sec === 'days') DAYS.forEach((f, i) => { const w = it && it.w; const t = [`Ci vediamo ${w}!`, `Il ${w} giochiamo.`, `${cap(w || '')} è un bel giorno.`, `${cap(w || '')} vedo la mia famiglia.`][i]; sets.push([...f(en.ar, en.w, de && de.w, fr && fr.w), w ? t : null, '📅']); });
   else if (sec === 'months') MONTHS.forEach((f, i) => { const w = it && it.w; const t = [`Il mio compleanno è a ${w}.`, `${cap(w || '')} è un mese dell'anno.`, `A ${w} ci divertiamo.`, `Il mio mese preferito è ${w}.`][i]; sets.push([...f(en.ar, en.w, de && de.w, fr && fr.w), w ? t : null, '🗓️']); });
   else if (sec === 'colours') COLOURS.forEach((f, i) => { const w = it && it.w; const d = w ? (/^[aeiou]/.test(w) ? `l'${w}` : `il ${w}`) : ''; const t = [`Mi piace ${d}.`, `${cap(d)} è un bel colore.`, `Riesci a trovare qualcosa di ${w}?`][i]; sets.push([...f(en.ar, en.w, de && de.w, fr && fr.w), w ? t : null, '🎨']); });
+  else if (HANDV[k]) { sets.push(...HANDV[k]); spin++; } // spin++ keeps the patterns (and recordings) of every later word as they were
   else if (!SPECIAL.has(sec)) {
     const pool = POOLS[sec] || DEFAULT;
     const plural = isPlural(en.w);
@@ -103,7 +143,7 @@ for (const [k, sec] of secOf) {
       const deOk = de && DE_ART.test(de.w) && !(p === 'where' && /^die /.test(de.w) && plural);
       const frOk = fr && FR_ART.test(fr.w) && !(p === 'where' && /^les /.test(fr.w));
       const itOk = it && IT_ART.test(it.w);
-      sets.push([en.ar ? b[0](en.ar) : null, b[1](en.w), deOk ? b[2](de.w) : null, frOk ? b[3](fr.w) : null, itOk ? b[4](it.w) : null, ICON[p]]);
+      sets.push([en.ar ? b[0](en.ar) : null, b[1](en.w).replace(/the (Mars|Jupiter|Saturn|Venus|Mercury)/, '$1'), deOk ? b[2](de.w) : null, frOk ? b[3](fr.w) : null, itOk ? b[4](it.w) : null, ICON[p]]);
     }
   } else continue;
   table[k] = sets.map((s) => ({ ar: s[0] || '', en: s[1] || '', de: s[2] || '', fr: s[3] || '', it: s[4] || '', ic: s[5] || '💡' }));
