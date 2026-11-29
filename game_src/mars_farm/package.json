@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Rehlaty Mars Farm colony builder (isometric canvas). Built into assets/games/mars_farm/game.js",
+  "dependencies": { "three": "0.170.0" },
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=../../assets/games/mars_farm/game.js",
     "test": "node --test test/sim.test.js"

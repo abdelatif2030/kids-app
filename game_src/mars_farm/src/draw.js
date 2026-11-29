@@ -1,3 +1,5 @@
+import { astroSprite, goatSprite } from './actors3d.js';
+let no3d = false;
 // Mars Farm isometric renderer: everything is drawn in code on a 2D canvas.
 import { GRID, REGIONS, CROPS, regionOf, HQ, GOODS } from './sim.js';
 import { EMOJI } from './i18n.js';
@@ -148,6 +150,7 @@ function goat(G, x, y, face, st, bob) {
   const s = G.cam.s; const g = G.g;
   g.save(); g.translate(x, y - bob); g.scale(face, 1);
   ell(G, 0, 1 * s, 7 * s, 2.4 * s, 'rgba(50,10,40,.25)');
+  if (!no3d) { try { const hh = 30 * s; g.drawImage(goatSprite(st === 'eat' ? 'eat' : st === 'milk' ? 'milk' : 'n', Math.floor(G.clock * 4) % 6), -hh / 2, 1.5 * s - hh * 0.91, hh, hh); g.restore(); return; } catch (e) { no3d = true; } }
   g.strokeStyle = '#6a5040'; g.lineWidth = 1.5 * s;
   for (const lx of [-4, -1.5, 2, 4.5]) { g.beginPath(); g.moveTo(lx * s, -3 * s); g.lineTo(lx * s, 0); g.stroke(); }
   ell(G, 0, -6 * s, 7 * s, 4.6 * s, '#f6efe4', '#a89888');
@@ -287,6 +290,7 @@ function drawSpaceport(G, b) {
 function drawWalker(G, w) {
   const s = G.cam.s; const g = G.g; const [x, y] = sp(G, w.gx, w.gy, 0); const bob = Math.abs(Math.sin(w.ph)) * 1.5 * s;
   ell(G, x, y, 4 * s, 1.6 * s, 'rgba(50,10,40,.3)');
+  if (!no3d) { try { const hh = 30 * s; g.drawImage(astroSprite(w.col, Math.floor(w.ph * 1.5) % 6), x - hh / 2, y - hh * 0.91 + 1 * s, hh, hh); return; } catch (e) { no3d = true; } }
   g.fillStyle = w.col; g.fillRect(x - 2.6 * s, y - 9 * s - bob, 5.2 * s, 7 * s);
   g.fillStyle = '#4a4a62'; g.fillRect(x - 2.6 * s, y - 3 * s - bob * 0.5, 2 * s, 3 * s); g.fillRect(x + 0.6 * s, y - 3 * s - bob * 0.5, 2 * s, 3 * s);
   ell(G, x, y - 12 * s - bob, 3.6 * s, 3.6 * s, '#f4f6fc', '#8a90b0'); ell(G, x + 0.6 * s, y - 12 * s - bob, 2.2 * s, 1.8 * s, '#5ab0ff');
