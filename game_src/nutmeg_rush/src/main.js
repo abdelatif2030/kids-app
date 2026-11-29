@@ -5,6 +5,7 @@
 // comet. In the box a target slides over the goal: tap when it is outside the keeper's (shown) reach. All characters are original
 // cartoon figures built from shapes in code; no clubs, brands or real players. Nothing leaves the device.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Match, LEVELS, PITCH, SKINS, LEG_OFF, LANE_LEN, LANE_W, LIVES, DUMMY_R, normalizeSave, buySkin, selectSkin, venueLook } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -42,6 +43,46 @@ const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
 const BM = (c, op = 1, add = false) => new THREE.MeshBasicMaterial({ color: c, transparent: op < 1 || add, opacity: op, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, side: THREE.DoubleSide });
 function mesh(g, m, x, y, z, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; }
+// G4 perf: merge a group's static child meshes into one mesh per material instance
+// (transforms baked relative to the group; skipped subtrees are left untouched).
+// Returns a Map material -> merged Mesh, or null (originals kept) if merging failed.
+function mergeParts(parent, skip = new Set()) {
+  parent.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(parent.matrixWorld).invert();
+  const rel = new THREE.Matrix4();
+  const buckets = new Map();
+  parent.traverse((o) => {
+    if (o === parent || !o.isMesh) return;
+    let p = o, skipped = false;
+    while (p && p !== parent) { if (skip.has(p)) { skipped = true; break; } p = p.parent; }
+    if (skipped) return;
+    if (!buckets.has(o.material)) buckets.set(o.material, []);
+    buckets.get(o.material).push(o);
+  });
+  const out = new Map();
+  for (const [material, meshes] of buckets) {
+    if (meshes.length < 2) continue;
+    const geos = [];
+    for (const o of meshes) {
+      let geo = o.geometry.clone();
+      if (geo.index) geo = geo.toNonIndexed();
+      rel.multiplyMatrices(inv, o.matrixWorld);
+      geo.applyMatrix4(rel);
+      geos.push(geo);
+    }
+    const merged = mergeGeometries(geos, false);
+    for (const geo of geos) geo.dispose();
+    if (!merged) return null;
+    out.set(material, { merged, meshes });
+  }
+  for (const { merged, meshes } of out.values()) {
+    for (const o of meshes) if (o.parent) o.parent.remove(o);
+    parent.add(new THREE.Mesh(merged, meshes[0].material));
+  }
+  return out;
+}
+const _coinDummy = new THREE.Object3D(); // scratch for the coin instancing in _render
+_coinDummy.rotation.order = 'YXZ';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const WX = (x) => -x; // the camera looks along +z, so screen-right is world -x
 
@@ -78,6 +119,7 @@ function makePlayer(shirt, shorts, skin, hair, keeper = false) {
   head.add(mesh(geo.sphere, M(skin), 0, 0, 0, 1.55, 1.5, 1.5), mesh(geo.sphere, M(hair), 0, 0.42, -0.12, 1.6, 0.95, 1.55));
   for (const s of [-1, 1]) head.add(mesh(geo.sphere, white, s * 0.36, 0.05, 0.66, 0.4, 0.46, 0.2), mesh(geo.sphere, M(0x101018), s * 0.36, 0.03, 0.78, 0.2, 0.24, 0.1), mesh(geo.sphere, M(skin), s * 0.78, 0, 0, 0.3, 0.4, 0.2));
   head.add(mesh(geo.box, M(0x6a2a2a), 0, -0.38, 0.72, 0.5, 0.1, 0.06));
+  mergeParts(head); // G4: face+ears / eye-whites / pupils -> one mesh per material (the head itself never articulates)
   u.stars = new THREE.Group(); for (let i = 0; i < 3; i++) u.stars.add(mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0xffe04a }), Math.cos(i * 2.1) * 1.0, 0, Math.sin(i * 2.1) * 1.0, 0.4, 0.4, 0.4));
   u.stars.position.y = 5.7; u.stars.visible = false; g.add(u.stars);
   u.shadow = mesh(geo.circle, new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35 }), 0, 0.04, 0, 4, 4, 4); u.shadow.rotation.x = -Math.PI / 2; g.add(u.shadow);
@@ -152,12 +194,17 @@ class Game {
     this.ballLight = new THREE.PointLight(0xffffff, 0, 28, 1.6); sc.add(this.ballLight);
     // grass: dark surround + 17 stripes
     sc.add(mesh(geo.box, M(0x14341c), 0, -0.3, L / 2, 220, 0.2, 260));
-    for (let i = 0; i < Math.ceil((L + 8) / 6.4); i++) sc.add(mesh(geo.box, M(i % 2 ? 0x2c8a3c : 0x35a048), 0, -0.05, -3 + i * 6.4 + 3.2, PITCH.W + 4, 0.1, 6.4));
-    // white lines
-    const line = (x, z, w, d) => sc.add(mesh(geo.box, BM(0xffffff, 0.9), x, 0.03, z, w, 0.02, d));
+    const grassG = new THREE.Group(); sc.add(grassG); // G4: stripes merge per material below
+    for (let i = 0; i < Math.ceil((L + 8) / 6.4); i++) grassG.add(mesh(geo.box, M(i % 2 ? 0x2c8a3c : 0x35a048), 0, -0.05, -3 + i * 6.4 + 3.2, PITCH.W + 4, 0.1, 6.4));
+    mergeParts(grassG);
+    // white lines (one shared material, merged into a single mesh — G4)
+    const lineMat = BM(0xffffff, 0.9);
+    const lineG = new THREE.Group(); sc.add(lineG);
+    const line = (x, z, w, d) => lineG.add(mesh(geo.box, lineMat, x, 0.03, z, w, 0.02, d));
     line(-HW, L / 2, 0.3, L); line(HW, L / 2, 0.3, L); line(0, 0, PITCH.W, 0.3); line(0, L, PITCH.W, 0.3); line(0, L / 2, PITCH.W, 0.3);
     line(-12, (L + PITCH.BOX_Z) / 2, 0.3, L - PITCH.BOX_Z); line(12, (L + PITCH.BOX_Z) / 2, 0.3, L - PITCH.BOX_Z); line(0, PITCH.BOX_Z, 24.3, 0.3);
-    const cc = mesh(geo.ring, BM(0xffffff, 0.9), 0, 0.03, L / 2, 6, 6, 6); cc.rotation.x = -Math.PI / 2; sc.add(cc);
+    const cc = mesh(geo.ring, lineMat, 0, 0.03, L / 2, 6, 6, 6); cc.rotation.x = -Math.PI / 2; lineG.add(cc);
+    mergeParts(lineG);
     this._goal(); this._stands(); this._lights();
     // the ball
     this.ball = new THREE.Group(); this.ballMesh = new THREE.Group(); this.ball.add(this.ballMesh); sc.add(this.ball);
@@ -166,6 +213,7 @@ class Game {
     const dirs = []; const p = (1 + Math.sqrt(5)) / 2;
     for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { dirs.push([0, a, b * p], [a, b * p, 0], [b * p, 0, a]); }
     for (const d of dirs) { const v = new THREE.Vector3(...d).normalize(); const pt = new THREE.Mesh(geo.circle, this.patchMat); pt.scale.set(0.5, 0.5, 1); pt.position.copy(v).multiplyScalar(0.553); pt.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), v); this.ballMesh.add(pt); this.patches.push(pt); }
+    mergeParts(this.ballMesh, new Set([this.ballBase])); // G4: the 12 patches share one material -> one mesh (still recoloured by skinApply via patchMat)
     this.glowTex = glowTexture();
     this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffa030, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.ball.add(this.glow);
@@ -201,10 +249,11 @@ class Game {
 
   _stands() {
     const sc = this.scene, L = PITCH.L, HW = PITCH.W / 2, people = [];
+    const tierG = new THREE.Group(); sc.add(tierG); // G4: all tiers share one material -> merged below
     const steps = (x0, z0, len, dirX, dirZ, rows) => { // tiered concrete + people; dirX/dirZ point away from the pitch
       for (let r = 0; r < rows; r++) {
         const off = 4 + r * 2.2, y = 1 + r * 1.8, ax = dirX ? x0 + dirX * off : 0, az = dirZ ? z0 + dirZ * off : 0;
-        if (dirX) sc.add(mesh(geo.box, M(0x2a3350), ax, y / 2, z0 + len / 2, 2.2, y, len)); else sc.add(mesh(geo.box, M(0x2a3350), x0 + len / 2, y / 2, az, len, y, 2.2));
+        if (dirX) tierG.add(mesh(geo.box, M(0x2a3350), ax, y / 2, z0 + len / 2, 2.2, y, len)); else tierG.add(mesh(geo.box, M(0x2a3350), x0 + len / 2, y / 2, az, len, y, 2.2));
         for (let i = 0; i < len / 1.4; i++) {
           const along = 0.7 + i * 1.4;
           if (dirX) people.push([ax, y + 0.5, z0 + along]); else people.push([x0 + along, y + 0.5, az]);
@@ -213,15 +262,20 @@ class Game {
     };
     steps(HW + 3, -10, L + 20, 1, 0, 5); steps(-HW - 3, -10, L + 20, -1, 0, 5);
     steps(-HW - 3, L + 9, PITCH.W + 6, 0, 1, 4); steps(-HW - 3, -9, PITCH.W + 6, 0, -1, 3);
+    mergeParts(tierG);
     const cols = [0xff5a5a, 0x5aa8ff, 0xffd23a, 0xffffff, 0x6aeaa0, 0xff8ac8, 0xff9a3a];
-    this.crowd = new THREE.InstancedMesh(geo.sphere, new THREE.MeshLambertMaterial({ color: 0xffffff }), people.length);
+    // G4: the crowd is ~1,100 far-away dots — a dedicated low-poly sphere (was the shared 14x10
+    // sphere: ~278k of the level's triangles). Same size, same colours, same bounce.
+    this.crowd = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 7, 5), new THREE.MeshLambertMaterial({ color: 0xffffff }), people.length);
     const col = new THREE.Color(); this.people = people.map((p, i) => ({ x: p[0], y: p[1], z: p[2], ph: (i * 7.31) % 6.28 }));
     people.forEach((p, i) => { col.setHex(cols[(i * 5 + (i >> 3)) % cols.length]); this.crowd.setColorAt(i, col); });
     this.crowd.instanceColor.needsUpdate = true; sc.add(this.crowd); this._crowdMat(0);
-    // ad boards (plain colour panels, no brands)
+    // ad boards (plain colour panels, no brands) — G4: merged per panel colour below
     const pan = [0xe83a5a, 0x3a8ae8, 0xffd23a, 0x3ae8a8];
-    for (let i = 0; i < Math.ceil((L + 6) / 5.5); i++) for (const s of [-1, 1]) sc.add(mesh(geo.box, M(pan[i % 4], pan[i % 4] & 0x555555), s * (HW + 1.4), 0.6, i * 5.5 - 3, 0.4, 1.2, 5.2));
-    for (let i = 0; i < 7; i++) sc.add(mesh(geo.box, M(pan[i % 4], pan[i % 4] & 0x555555), -HW + 2.5 + i * 5, 0.6, L + 7.5, 5.2, 1.2, 0.4));
+    const boardG = new THREE.Group(); sc.add(boardG);
+    for (let i = 0; i < Math.ceil((L + 6) / 5.5); i++) for (const s of [-1, 1]) boardG.add(mesh(geo.box, M(pan[i % 4], pan[i % 4] & 0x555555), s * (HW + 1.4), 0.6, i * 5.5 - 3, 0.4, 1.2, 5.2));
+    for (let i = 0; i < 7; i++) boardG.add(mesh(geo.box, M(pan[i % 4], pan[i % 4] & 0x555555), -HW + 2.5 + i * 5, 0.6, L + 7.5, 5.2, 1.2, 0.4));
+    mergeParts(boardG);
   }
   _crowdMat(t, amp = 0) {
     const d = this._dummy || (this._dummy = new THREE.Object3D());
@@ -231,14 +285,19 @@ class Game {
 
   _lights() {
     const sc = this.scene, L = PITCH.L, tex = glowTexture('rgba(255,255,240,1)');
+    const poleG = new THREE.Group(); sc.add(poleG); // G4: poles share one material -> merged
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xfffff0 }); // G4: one shared lamp material (was one per lamp)
     for (const [x, z] of [[-27, 8], [27, 8], [-27, L - 8], [27, L - 8], [-27, L / 2], [27, L / 2]]) {
-      sc.add(mesh(geo.cyl, M(0x555a6a), x, 15, z, 0.9, 30, 0.9));
+      poleG.add(mesh(geo.cyl, M(0x555a6a), x, 15, z, 0.9, 30, 0.9));
       const head = new THREE.Group(); head.position.set(x, 31, z);
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) head.add(mesh(geo.box, new THREE.MeshBasicMaterial({ color: 0xfffff0 }), (i - 1) * 2.2, j * 2.2, 0, 2, 2, 0.4));
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) head.add(mesh(geo.box, lampMat, (i - 1) * 2.2, j * 2.2, 0, 2, 2, 0.4));
       head.add(mesh(geo.box, M(0x3a3f4a), 0, 1, -0.3, 7, 5, 0.3));
-      head.lookAt(0, 0, z); sc.add(head);
+      head.lookAt(0, 0, z);
+      mergeParts(head); // G4: 6 lamps -> 1 mesh inside each head (the back plate is a different material, stays)
+      sc.add(head);
       const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xfffadc, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); gl.scale.set(26, 26, 1); gl.position.set(x + (x < 0 ? 1 : -1) * 2, 32, z); sc.add(gl);
     }
+    mergeParts(poleG);
   }
 
   skinApply() {
@@ -425,7 +484,7 @@ class Game {
   }
 
   // ---------- actors ----------
-  _clearActors() { for (const g of [...this.defMeshes, ...this.mateMeshes]) { this.scene.remove(g.g); if (g.lane) this.scene.remove(g.lane); if (g.lane2) this.scene.remove(g.lane2); } for (const g of this.dummyMeshes || []) this.scene.remove(g); for (const o of this.coinMeshes || []) this.scene.remove(o.g); this.defMeshes = []; this.mateMeshes = []; this.dummyMeshes = []; this.coinMeshes = []; }
+  _clearActors() { for (const g of [...this.defMeshes, ...this.mateMeshes]) { this.scene.remove(g.g); if (g.lane) this.scene.remove(g.lane); if (g.lane2) this.scene.remove(g.lane2); } for (const g of this.dummyMeshes || []) this.scene.remove(g); if (this.dummyGroup) { this.scene.remove(this.dummyGroup); this.dummyGroup = null; } if (this.coinDisc) { this.scene.remove(this.coinDisc); this.coinDisc = null; } if (this.coinStar) { this.scene.remove(this.coinStar); this.coinStar = null; } this.defMeshes = []; this.mateMeshes = []; this.dummyMeshes = []; this.coinMeshes = []; }
   _buildActors() {
     const kits = [[0xe0242a, 0x7a0a10, 0xf0b890, 0x2a1a10], [0xd01a3a, 0x5a0a20, 0xc88a60, 0x111111], [0xe8481a, 0x6a1a0a, 0xe8a880, 0x6a3a1a], [0xc81a5a, 0x4a0a2a, 0x8a5a3a, 0x1a1a1a]];
     for (const d of this.m.defenders) {
@@ -437,16 +496,24 @@ class Game {
       this.defMeshes.push({ g, lane, lane2, mark, gap, d, ph: d.id * 1.7 });
     }
     for (const mt of this.m.mates) { const g = makePlayer(0x5ac8ff, 0x1a5a9a, 0xf0b890, 0x2a3a5a); g.scale.setScalar(0.85); this.scene.add(g); const ring = mesh(geo.ring, BM(0x5ac8ff, 0.7), 0, 0.1, 0, 3.2, 3.2, 3.2); ring.rotation.x = -Math.PI / 2; g.add(ring); this.mateMeshes.push({ g, mt, ring }); }
+    // G4: training dummies never move — build them all into one group and merge per material
+    // (13 dummies x 4 parts = 52 meshes become 2: dark bases + yellow bodies).
+    const dummyG = new THREE.Group(); this.scene.add(dummyG); this.dummyGroup = dummyG;
     for (const d of this.m.dummies) {
       const g = new THREE.Group(), yel = M(0xffc61a, 0x4a3600);
       g.add(mesh(geo.cyl, M(0x3a3f4a), 0, 0.15, 0, 1.5, 0.3, 1.5), mesh(geo.cyl, yel, 0, 1.9, 0, 0.55, 3.2, 0.55), mesh(geo.sphere, yel, 0, 1.95, 0, 1.45, 1.9, 0.75), mesh(geo.sphere, yel, 0, 3.55, 0, 0.8, 0.8, 0.8));
-      g.position.set(WX(d.x), 0, d.z); this.scene.add(g); this.dummyMeshes.push(g);
+      g.position.set(WX(d.x), 0, d.z); dummyG.add(g);
     }
+    mergeParts(dummyG);
+    // G4: coins were 2 meshes each in their own group — now two InstancedMeshes (disc + star)
+    // whose matrices _render writes every frame with the same spin/bob as before.
     const coinMat = new THREE.MeshBasicMaterial({ color: 0xffc21a }), coinRim = new THREE.MeshBasicMaterial({ color: 0xffe880 });
-    for (const c of this.m.coinList) {
-      const g = new THREE.Group(); const disc = mesh(geo.cyl, coinMat, 0, 0, 0, 0.9, 0.16, 0.9); disc.rotation.x = Math.PI / 2; const star = mesh(geo.cyl, coinRim, 0, 0, 0.09, 0.5, 0.05, 0.5); star.rotation.x = Math.PI / 2; g.add(disc, star);
-      g.position.set(WX(c.x), 0.95, c.z); this.scene.add(g); this.coinMeshes.push({ g, c });
-    }
+    const nCoins = this.m.coinList.length;
+    this.coinDisc = new THREE.InstancedMesh(geo.cyl, coinMat, Math.max(1, nCoins));
+    this.coinStar = new THREE.InstancedMesh(geo.cyl, coinRim, Math.max(1, nCoins));
+    this.coinDisc.frustumCulled = false; this.coinStar.frustumCulled = false;
+    this.scene.add(this.coinDisc); this.scene.add(this.coinStar);
+    this.coinMeshes = this.m.coinList.map((c) => ({ c }));
   }
 
   // ---------- loop ----------
@@ -567,7 +634,19 @@ class Game {
         this._anim(g, d.state, t, moving, o.ph);
         g.userData.shadow.visible = d.state !== 'slide';
       }
-      for (const o of this.coinMeshes) { o.g.visible = !o.c.got; o.g.rotation.y = t * 3 + o.c.z; o.g.position.y = 0.95 + Math.sin(t * 4 + o.c.z) * 0.12; }
+      // G4: coin instances — same spin/bob as the old per-coin groups; a collected coin scales to 0
+      if (this.coinDisc && this.coinStar) {
+        const d = _coinDummy;
+        this.coinMeshes.forEach((o, i) => {
+          const c = o.c, spin = t * 3 + c.z, gy = 0.95 + Math.sin(t * 4 + c.z) * 0.12, hide = c.got ? 0 : 1;
+          d.rotation.set(Math.PI / 2, spin, 0);
+          d.position.set(WX(c.x), gy, c.z); d.scale.set(0.9 * hide, 0.16 * hide, 0.9 * hide); d.updateMatrix();
+          this.coinDisc.setMatrixAt(i, d.matrix);
+          d.position.set(WX(c.x) + 0.09 * Math.sin(spin), gy, c.z + 0.09 * Math.cos(spin)); d.scale.set(0.5 * hide, 0.05 * hide, 0.5 * hide); d.updateMatrix();
+          this.coinStar.setMatrixAt(i, d.matrix);
+        });
+        this.coinDisc.instanceMatrix.needsUpdate = true; this.coinStar.instanceMatrix.needsUpdate = true;
+      }
       for (const o of this.mateMeshes) { const q = o.mt; o.g.position.set(WX(q.x), 0, q.z); o.g.rotation.y = Math.atan2(WX(b.x) - WX(q.x), b.z - q.z); this._anim(o.g, q.state, t, false, 0); o.ring.visible = q.state === 'wait'; o.ring.scale.setScalar(3.2 + Math.sin(t * 5) * 0.3); }
       // keeper, target, reach
       const shootish = m.mode === 'shoot' || m.mode === 'shot';

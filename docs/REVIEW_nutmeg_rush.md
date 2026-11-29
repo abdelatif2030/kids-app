@@ -302,3 +302,52 @@ rounds, zero ❌, on top of the previously verified venue fix. Perf
 note for the free-development phase: the stadium scene is heavy
 (441 draw calls / ~278k tris — over the 150-call ALIVE target).
 Still غير مؤكد: real device/WebView fps, audio by ear.
+
+## G4 perf-debt fix (2026-11-29) — L12 draw calls 441 → 237, tris 277,894 → 103,126
+
+The free-development perf note above is now addressed. No gameplay,
+level, look or save changes — only how the same shapes reach the GPU
+(new `mergeParts` helper: static child meshes baked into one mesh per
+material instance, animated subtrees skipped):
+
+- **Stadium statics merged:** grass stripes 14 → 2 (per material);
+  pitch lines + centre ring 9 → 1 (one shared line material); stand
+  tiers 17 → 1; ad boards 39 → 4 (per panel colour); floodlight
+  poles 6 → 1 and each tower's 6 lamp boxes → 1 (one shared lamp
+  material; the head still aims with the same lookAt, baked in).
+- **Crowd triangles:** the ~1,100-strong instanced crowd was drawn
+  with the shared 14×10 sphere (~278k tris of the level total). It
+  now uses a dedicated 7×5 sphere — same size, colours and bounce;
+  at stand distance the silhouette is unchanged. This is where most
+  of the triangle cut comes from.
+- **Players:** each head's static parts merge per material (face +
+  ears / eye-whites / pupils) 8 → 5 meshes. Legs, arms and torso
+  stay articulated exactly as before.
+- **Ball patches:** the 12 patch discs (one shared material) merge
+  into a single mesh; `skinApply` still recolours it via `patchMat`.
+- **Coins:** 24 coins × 2 meshes in individual groups → 2
+  InstancedMeshes (disc + star); `_render` writes the same spin/bob
+  matrices per frame, collected coins scale to 0.
+- **Training dummies:** 13 static dummies × 4 parts = 52 meshes →
+  2 world-baked meshes (dark bases + yellow bodies).
+
+**Measured after** (same cert driver + config, full real-click pass,
+evidence `~/workspace/audit/g4/nutmeg_cert_after/`): `ok: true`,
+zero errors; all 12 levels entered by real level-select clicks in
+play mode with correct probes; old save loads (unlocked 8), garbage
+save degrades cleanly. Per-level calls now run L1 60 → **L12 237 /
+103,126 tris** in the driver's 4×-throttle perf step (was 441 /
+277,894: calls −46%, tris −63%). Suite green **25/25**. Frames at
+844×390, 1024×768, 1366×1024 + portrait re-captured; the L12 frame
+was compared by eye (boards, tiers, crowd, dummies, coins, players,
+ball patches all render as before).
+
+Honest limit: L12 stays above the 150-call ALIVE target. What
+remains is 13 articulated players (8 defenders + 4 mates + keeper)
+at ~18 draws each — legs/arms/torso/head/shadow in distinct
+materials that swing independently; going lower would mean
+de-articulating the players or flattening their materials, i.e.
+changing the look and feel, which this batch forbids. The driver's
+frame-time mean (4,315 ms) was again taken on the fleet-loaded
+SwiftShader VM and is a machine-load number, not device evidence.
+Still غير مؤكد: real device/WebView fps, audio by ear.
