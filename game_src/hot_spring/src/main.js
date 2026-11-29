@@ -22,6 +22,9 @@ const SCARF = ['#e0503a', '#3a8ae0', '#e0a83a', '#9a4ad0', '#3ab87a', '#e06aa8']
 const UP_KEY = { teahouse: 'teahouse', stack: 'stack1', stack2: 'stack2', speed: 'speed', mill2: 'mill2', seats: 'seats', seats2: 'seats2', helper: 'helper' };
 
 const cache = {};
+import { gathererSprite, foxSprite } from './actors3d.js';
+let no3d = false;
+
 function rgb(hex) {
   if (!cache[hex]) { const n = parseInt(hex.slice(1), 16); cache[hex] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   return cache[hex];
@@ -732,6 +735,7 @@ class Game {
       g.beginPath(); g.ellipse(-s * 0.66, sy, s * 0.36, s * 0.13, 0, 0, 6.3); g.fill(); g.stroke();
     }
     if (p.stack > 0) { g.strokeStyle = '#8a5a2a'; g.lineWidth = s * 0.06; g.beginPath(); g.moveTo(-s * 0.4, -s * 0.9); g.lineTo(-s * 0.55, -s * 0.5); g.moveTo(-s * 0.4, -s * 0.5); g.lineTo(-s * 0.2, -s * 0.4); g.stroke(); }
+    if (!no3d) { try { const hh = s * 5.2; g.drawImage(gathererSprite(moving ? Math.floor(this.clock * 9) % 6 : 0), -hh / 2, s * 0.05 - hh * 0.91 + 0, hh, hh); g.restore(); return; } catch (e) { no3d = true; } }
     g.fillStyle = '#2a4a6a'; g.fillRect(-s * 0.3, -s * 0.3, s * 0.22, s * 0.35); g.fillRect(s * 0.08, -s * 0.3, s * 0.22, s * 0.35);
     g.fillStyle = '#e9a23a'; g.beginPath(); g.roundRect(-s * 0.45, -s * 1.0, s * 0.9, s * 0.8, s * 0.2); g.fill();
     g.fillStyle = '#fff'; g.fillRect(-s * 0.45, -s * 0.62, s * 0.9, s * 0.08);
@@ -750,6 +754,7 @@ class Game {
     const s = this.pm * 0.9;
     g.save(); g.translate(x, y); g.scale(hp.face || 1, 1);
     g.fillStyle = 'rgba(40,70,110,.2)'; g.beginPath(); g.ellipse(0, 0, s * 0.55, s * 0.17, 0, 0, 6.3); g.fill();
+    if (!no3d) { try { const hh = s * 3.6; g.drawImage(foxSprite(hp.vx || hp.vy ? Math.floor(this.clock * 9) % 6 : 0), -hh / 2, s * 0.05 - hh * 0.91, hh, hh); for (let i = 0; i < hp.bag; i++) { g.fillStyle = '#f4d27a'; g.strokeStyle = '#c4862a'; g.lineWidth = s * 0.05; g.beginPath(); g.ellipse(-s * 0.05, -s * 0.9 - i * s * 0.1, s * 0.28, s * 0.1, 0, 0, 6.3); g.fill(); g.stroke(); } g.restore(); return; } catch (e) { no3d = true; } }
     g.fillStyle = '#e8863a';
     g.beginPath(); g.ellipse(-s * 0.55, -s * 0.5, s * 0.5, s * 0.2, -0.5, 0, 6.3); g.fill();
     g.fillStyle = '#fff'; g.beginPath(); g.ellipse(-s * 0.9, -s * 0.72, s * 0.17, s * 0.12, -0.5, 0, 6.3); g.fill();
