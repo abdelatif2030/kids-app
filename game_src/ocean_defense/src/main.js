@@ -4,6 +4,7 @@
 // stop grumpy fish, jellyfish and pufferfish before they reach the wall, choose a power at each level up (repair,
 // spinning shell, whirlpool, more bubbles, faster), and beat the giant octopus. No network, no links, no ads.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Defense, LEVELS, POWERS, UPGRADES, MAX_UP, upCost, HALF_W, TOP, HERO, normalizeSave, guideEntries, reefClipName, reefBackdrop } from './sim.js';
 import {
   mat, makeClownfish, makeEnemyFish, loadRealFish, makeJelly, makePuffer, makeInk, makeOctopus, makeShell, makeTower, makeWall,
@@ -14,6 +15,7 @@ import { applyBackdrop } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const OCEAN_CLIPS = { trick: 3, bump: 3, lap: 2, near: 2, charge: 2, win: 2, lose: 2, count: 1 };
+const _Q0 = new THREE.Quaternion(); // identity, for instanced-bead matrix composition (G4)
 
 // ---- southern-reef backdrop variants (Certification Sweep B) ----------------
 // Levels 8–10 used to reuse plates 1–3 byte-identically (two levels sharing
@@ -321,19 +323,23 @@ class Game {
     ca2.position.y = 0.03;
     s.add(ca2);
     // the coral walls along both sides of the corridor
+    // G4: all static dressing is built into one group and merged into a single
+    // vertex-coloured mesh below (was ~420 draw calls of corals/bricks/towers).
+    const dress = new THREE.Group();
+    s.add(dress);
     this.weeds = [];
     const colors = [0xff6aa8, 0xff8a3a, 0xb06ae8, 0x4ad8c8, 0xffd23a, 0xff4a6a];
     for (const side of [-1, 1]) {
       const bank = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 40), mat(0xd8b884));
       bank.position.set(side * (HALF_W + 1.6), 0.4, -10);
-      s.add(bank);
+      dress.add(bank);
       for (let i = 0; i < 26; i++) {
         const z = 2 - i * 1.0 - (i % 2) * 0.4;
         const c = makeCoral(i % 4, colors[(i + (side > 0 ? 3 : 0)) % colors.length]);
         c.position.set(side * (HALF_W + 0.5 + (i % 3) * 0.6), 0.9, z);
         c.rotation.y = i * 1.3;
         c.scale.setScalar(0.9 + (i % 3) * 0.25);
-        s.add(c);
+        dress.add(c);
         if (i % 3 === 1) {
           const w = makeSeaweed(1.6 + (i % 4) * 0.4);
           w.root.position.set(side * (HALF_W + 1.4 + (i % 2) * 0.8), 0.9, z - 0.5);
@@ -342,29 +348,50 @@ class Game {
         }
       }
     }
+    // G4: seaweed beads leave their segment skeletons and become two InstancedMeshes
+    // (one per green); _ambient drives them from the same chained segment rotations.
+    this.weedInst = [];
+    {
+      const byParity = [[], []];
+      for (const w of this.weeds) w.segs.forEach((seg, i) => {
+        const bm = seg.children.find((c) => c.isMesh);
+        if (!bm) return;
+        byParity[i % 2].push({ seg, y: bm.position.y, sx: bm.scale.x, sy: bm.scale.y, sz: bm.scale.z });
+        seg.remove(bm);
+      });
+      const wgeo = new THREE.SphereGeometry(0.12, 6, 8);
+      byParity.forEach((list, p) => {
+        if (!list.length) return;
+        const im = new THREE.InstancedMesh(wgeo, mat(p ? 0x3aa84a : 0x4fc85a), list.length);
+        im.frustumCulled = false;
+        s.add(im);
+        this.weedInst.push({ im, list });
+      });
+    }
     // the fortress: a wall with towers at both ends and the hero's tower in the middle
     const wall = makeWall(HALF_W * 2 + 1);
     wall.position.set(0, 0, 0.3);
-    s.add(wall);
+    dress.add(wall);
     for (const x of [-HALF_W - 0.4, HALF_W + 0.4]) {
       const tw = makeTower(1.1, 2.8);
       tw.position.set(x, 0, 0.4);
-      s.add(tw);
+      dress.add(tw);
     }
     this.wallGroup = wall;
     const heroTower = makeTower(1.15, 2.0);
     heroTower.position.set(HERO.x, 0, HERO.z);
-    s.add(heroTower);
+    dress.add(heroTower);
     this.hero = makeClownfish();
     this.hero.root.position.set(HERO.x, 2.75, HERO.z);
     s.add(this.hero.root);
     // the castle behind the wall (as on the card)
     const keep = makeTower(1.6, 4.2);
     keep.position.set(-3.5, 0, 4.2);
-    s.add(keep);
+    dress.add(keep);
     const keep2 = makeTower(1.3, 3.4);
     keep2.position.set(3.8, 0, 4);
-    s.add(keep2);
+    dress.add(keep2);
+    this._mergeDressing(dress);
     // the aim line: little dots
     this.aimDots = [];
     for (let i = 0; i < 16; i++) {
@@ -386,6 +413,66 @@ class Game {
     this.swirl = swirlTexture();
     this.octo = null;
     this._m = new THREE.Matrix4();
+  }
+
+  /** G4: bake the whole static dressing group (corals, sea fans, wall bricks, towers, banks)
+   *  into ONE vertex-coloured Lambert mesh — the deep_sea method. Only opaque, untextured,
+   *  zero-emissive Lambert parts qualify; anything else is left exactly as built. */
+  _mergeDressing(g) {
+    g.updateMatrixWorld(true);
+    const geos = [];
+    const col = new THREE.Color();
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      const m = o.material;
+      if (!m || !m.isMeshLambertMaterial || m.transparent || m.map || (m.emissive && m.emissive.getHex() !== 0)) return;
+      let geo = o.geometry.clone();
+      if (geo.index) geo = geo.toNonIndexed();
+      geo.applyMatrix4(o.matrixWorld);
+      col.setHex(m.color.getHex());
+      const n = geo.attributes.position.count;
+      const arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) arr.set([col.r, col.g, col.b], i * 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+      geos.push(geo);
+      o.userData._dressMerged = true;
+    });
+    if (!geos.length) return;
+    const merged = mergeGeometries(geos, false);
+    for (const geo of geos) geo.dispose();
+    if (!merged) { g.traverse((o) => { delete o.userData._dressMerged; }); return; }
+    g.add(new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+    const dead = [];
+    g.traverse((o) => { if (o.isMesh && o.userData._dressMerged) dead.push(o); });
+    for (const o of dead) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); }
+  }
+
+  /** G4: the octopus's 96 tentacle beads (8 chains x 6 segments x body+sucker) become two
+   *  InstancedMeshes parented to the octopus body; the segment groups stay as skeletons and
+   *  _sync writes their matrices every frame, so the wave motion is unchanged. */
+  _octoInstancing() {
+    const o = this.octo;
+    this.octoInst = null;
+    if (!o) return;
+    const purple = [];
+    const light = [];
+    for (const segs of o.tentacles) for (const seg of segs) {
+      for (const ch of [...seg.children]) {
+        if (!ch.isMesh) continue;
+        const r = (ch.geometry.parameters && ch.geometry.parameters.radius) || 1;
+        const rec = { seg, off: ch.position.clone(), scl: ch.scale.clone().multiplyScalar(r) };
+        (r > 0.1 ? purple : light).push(rec);
+        seg.remove(ch);
+      }
+    }
+    const mk = (list, w, hgt, material) => {
+      if (!list.length) return null;
+      const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, w, hgt), material, list.length);
+      im.frustumCulled = false;
+      o.body.add(im);
+      return { im, list };
+    };
+    this.octoInst = [mk(purple, 10, 8, mat(0xb04ad8)), mk(light, 6, 8, mat(0xe8a8ff))].filter(Boolean);
   }
 
   // ---- input --------------------------------------------------------------------------------------------------------
@@ -627,6 +714,7 @@ class Game {
     for (const w of this.whirlModels) this.scene.remove(w);
     this.whirlModels = [];
     if (this.octo) { this.scene.remove(this.octo.root); this.octo = null; }
+    this.octoInst = null;
     this.shotMesh.count = 0;
     this.d = null;
   }
@@ -774,6 +862,7 @@ class Game {
           this.octo = makeOctopus();
           this.octo.root.scale.setScalar(1.05);
           this.scene.add(this.octo.root);
+          this._octoInstancing();
           break;
         case 'ink': this.sound.play('ink'); break;
         case 'bossHit':
@@ -882,6 +971,22 @@ class Game {
         o.root.scale.setScalar(Math.max(0.01, 1.05 * (1 - this.octoDown * 0.7)));
         o.root.rotation.y += dt * 8;
       }
+      // G4: write the tentacle-bead instance matrices from the segment skeletons
+      if (this.octoInst) {
+        o.body.updateWorldMatrix(true, true);
+        const inv = this._oinv || (this._oinv = new THREE.Matrix4());
+        const loc = this._oloc || (this._oloc = new THREE.Matrix4());
+        inv.copy(o.body.matrixWorld).invert();
+        for (const { im, list } of this.octoInst) {
+          for (let i = 0; i < list.length; i++) {
+            const it = list[i];
+            loc.compose(it.off, _Q0, it.scl);
+            this._m.multiplyMatrices(it.seg.matrixWorld, loc).premultiply(inv);
+            im.setMatrixAt(i, this._m);
+          }
+          im.instanceMatrix.needsUpdate = true;
+        }
+      }
     }
     // ambient
     if (Math.random() < dt * 8) this.bubbles.emit((Math.random() - 0.5) * 16, 0.2, -Math.random() * 24, 0, 1.2, 0, 3);
@@ -911,6 +1016,23 @@ class Game {
     this.caustic.offset.set(time * 0.02, time * 0.013);
     this.caustic2.offset.set(-time * 0.015, time * 0.02);
     for (const w of this.weeds) w.segs.forEach((s, i) => { s.rotation.z = Math.sin(time * 1.4 + i * 0.6 + w.root.position.z) * 0.18; });
+    // G4: write the seaweed-bead instance matrices from the segment skeletons
+    if (this.weedInst && this.weedInst.length) {
+      const inv = this._winv || (this._winv = new THREE.Matrix4());
+      const loc = this._wloc || (this._wloc = new THREE.Matrix4());
+      for (const w of this.weeds) w.root.updateWorldMatrix(true, true);
+      inv.copy(this.scene.matrixWorld).invert();
+      for (const { im, list } of this.weedInst) {
+        for (let i = 0; i < list.length; i++) {
+          const it = list[i];
+          loc.makeScale(it.sx, it.sy, it.sz);
+          loc.setPosition(0, it.y, 0);
+          this._m.multiplyMatrices(it.seg.matrixWorld, loc).premultiply(inv);
+          im.setMatrixAt(i, this._m);
+        }
+        im.instanceMatrix.needsUpdate = true;
+      }
+    }
     this.halo.update(dt);
     this.sparks.update(dt);
     this.pearls.update(dt, -6);

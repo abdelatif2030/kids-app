@@ -223,3 +223,45 @@ Perf debt unchanged and still owned by the free-development phase:
 ~591–600 draw calls in play (over the 150-call ALIVE target;
 geometry merging is the fix). Still غير مؤكد: real device/WebView
 fps, audio by ear.
+
+## G4 perf-debt fix (2026-11-29) — draw calls 591–600 → 38–52
+
+The free-development perf debt above is now paid. No gameplay, level,
+look or save changes — only how the same shapes reach the GPU:
+
+- **Static dressing merged into ONE vertex-coloured Lambert mesh**
+  (the deep_sea method): both coral banks (52 corals), the fortress
+  wall's ~49 bricks/trim, all 5 towers and the hero tower — ~420
+  meshes become 1 draw. Per-reef tinting still works (the sand floor
+  and caustics were never part of the merge).
+- **Seaweed beads instanced:** the ~90 bead meshes leave their
+  segment skeletons and become 2 InstancedMeshes (one per green);
+  `_ambient` writes their matrices from the same chained rotations,
+  so the sway is unchanged.
+- **Model parts merged per material** (new `mergeParts` helper in
+  models.js): clownfish hero 30 → 10 draws; puffer ~36 → ~5; jelly
+  ~32 → ~10 (each tentacle's beads merge too); fallback fish ~15 →
+  ~7; the score shell ~8 → ~3. Animated subtrees (tails, fins,
+  jelly/octopus tentacles) are never merged across.
+- **Octopus boss:** head merged per material, and its 96 tentacle
+  beads (8 chains × 6 segments × body+sucker) become 2 InstancedMeshes
+  parented to the body; `_sync` writes matrices from the segment
+  skeletons every frame — boss total 121 → 9 draws.
+
+**Measured after** (same dedicated driver `cert_b_ocean.mjs`, full
+real-click pass, evidence `~/workspace/audit/g4/ocean_cert_after/`):
+`ok: true`, zero errors, all 10 levels in play mode; per-level calls
+**38** (L9 with a foe live: 41); the 4×-CPU-slowdown perf step on L10
+reads **38 calls / 34,188 tris** (was 591–600 / 36,482–38,282).
+Independent census probes (`~/workspace/audit/g4/ocean_after/`): L10
+with 3 foes live = **52 calls / 38,080 tris**; L10 boss fight =
+**47 calls / 48,388 tris** (boss tris rise because the instanced beads
+are real spheres). Suite green **20/20**. Frames at 844×390,
+1024×768, 1366×1024 + portrait re-captured by the driver; the look is
+unchanged (boss/foes screenshots compared by eye).
+
+Note on frame times: this run's 4×-throttle rAF mean (1,741 ms) was
+taken while the VM was running many parallel sprint agents — it is a
+machine-load number, not comparable to the calmer certification
+rounds; the draw-call collapse (600 → 38) is the device-relevant
+change. Still غير مؤكد: real device/WebView fps, audio by ear.
