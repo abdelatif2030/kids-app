@@ -151,3 +151,54 @@ needed for this game.
 - The board layout itself is shared by design (one growing quarry); if the owner
   wants per-level board shapes, that is a free-development-phase change, not a
   certification fix.
+
+## G5 Free-Dev — the quarry comes alive (2026-11-29)
+
+**Why this game:** Sweep C's weakest-feel ranking put gem_quarry first —
+"thinnest feel: one economy board; the loop is clicks." The loop itself
+(idle logistics: diggers → pile → tap-load trucks → depot → coins →
+upgrades) was certified sound; what was missing was *feedback* — the
+player's work was invisible between the numbers.
+
+**What changed (main.js only — sim.js untouched, saves/stars/level ids
+exactly as certified):**
+- **The monument (Batch F signature, made visible):** beside the depot
+  the crew raises an obelisk from the stone the player ships — one block
+  per eighth of the level goal, golden glowing capstone at the goal.
+  Pink granite in Aswan, pale limestone in Tura; a soft ground shadow
+  and a ✨ crown the newest block. It reads only q.shipped/q.goal.
+- **Crate flights:** tapping the pad (and every sim 'load' event) arcs
+  crates through the air from the pile onto the waiting truck —
+  the tap finally *shows* what it did.
+- **Dig dust + pile pop:** pickaxe digs puff dust; the newest crate on
+  the pile lands with a pop scale.
+- **Deliver burst:** a truck leaving the gate bursts gold sparks.
+- **Birds:** two birds circle over the quarry, wings flapping on the
+  game clock (the living-world layer the other boards already had).
+
+**Tested:**
+- `npm test` 20/20 (16 certified + 4 new juice pins: monument wiring,
+  crate/dust/pop/birds presence, juice absent from sim.js). Build green,
+  game.js 137.1 KB.
+- Browser (SwiftShader, ~/workspace/audit/g5/gem_quarry/): real-click
+  flow menu → map → L1 **played to a WIN by real canvas clicks + real
+  pad-button clicks** (shipped 32/30, 170 coins, save posted:
+  unlocked 2, stars {1: 2}); rich-save entries into L11 (Tura) and L15
+  played; frames at 844×390 / 1024×768 / 1366×1024 + portrait; 0 page
+  errors; audio context running.
+- Monument rendering proven two ways: a recording stub context captured
+  its exact polygons (x 183–305, y 126–262 at 1024×768, all 7 block face
+  colours at shipped 27/30), and an in-page canvas A/B diff localised
+  the shipped 0→27 change to exactly that region (~5.5K px in the
+  monument's grid cells; other cells only HUD/bird noise).
+- Perf: canvas-2D board, no new per-frame allocations (fx reuse the
+  existing list); rAF under 4× CPU throttle averaged 265.9 ms/frame in
+  this VM — the SwiftShader floor shared by every canvas game here,
+  not device evidence.
+
+**Honest notes / غير مؤكد:** at small sizes the monument reads subtly
+against the painted hills despite the pinker granite + shadow (it is
+unmistakable by mid-level at desktop sizes). The result card's
+"next level" button was not re-clicked in this pass (map-click entry
+was used for L11/L15; the win→save unlock chain is proven). Real-device
+feel remains غير مؤكد, as for every game in this VM.

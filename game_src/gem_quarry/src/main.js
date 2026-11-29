@@ -140,8 +140,23 @@ class Game {
   _tap() {
     if (this.mode !== 'play') return;
     const q = this.q; const f = q.front(); const n = q.tapLoad();
-    if (n) { this.sound.play('drop'); this.voice.say('trick'); const [x, y] = this.P(PAD[0], PAD[1], 2); this.fx.push({ kind: 'text', x, y: y - this.s, t: 0, text: `📦×${I.num(n)}`, col: '#fff' }); this.hintT = 99; }
+    if (n) { this.sound.play('drop'); this.voice.say('trick'); const [x, y] = this.P(PAD[0], PAD[1], 2); this.fx.push({ kind: 'text', x, y: y - this.s, t: 0, text: `📦×${I.num(n)}`, col: '#fff' }); this.hintT = 99; for (let i = 0; i < Math.min(n, 3); i++) this._crateFly(i * 0.07); }
     else if (!f) { this.sound.play('no'); this._hint(I.t('wait')); }
+  }
+
+  /** G5 free-dev juice: a crate arcs through the air from the pile onto the waiting truck. Pure
+   *  presentation — the sim has already moved the crates; this only shows the flight. */
+  _crateFly(delay = 0) {
+    const [x0, y0] = this.P(PILE_AT[0] + 1, PILE_AT[1] + 0.8, 2.8);
+    const [x1, y1] = this.P(PAD[0], PAD[1], 2.4);
+    this.fx.push({ kind: 'cratefly', x: x0, y: y0, tx: x1, ty: y1, t: -delay, dur: 0.5 });
+  }
+
+  /** G5 free-dev juice: a soft dust puff where a digger's pickaxe lands. */
+  _dustPuff() {
+    const d = DIG_POS[(Math.random() * Math.min(this.q.up.diggers, DIG_POS.length)) | 0] || DIG_POS[0];
+    const [x, y] = this.P(d[0], d[1], 0.4);
+    this.fx.push({ kind: 'dust', x: x + (Math.random() - 0.5) * this.s, y, t: 0, seed: Math.random() });
   }
 
   _hint(text) { if (!this.hintEl) return; this.hintEl.textContent = text; this.hintEl.classList.add('show'); clearTimeout(this._ht); this._ht = setTimeout(() => this.hintEl && this.hintEl.classList.remove('show'), 2200); }
@@ -277,8 +292,9 @@ class Game {
       this.last = now; this.clock += dt;
       if (this.mode === 'play') this._update(dt);
       else if (this.endT > 0) this._tickEnd(dt);
+      this.pilePop = Math.max(0, (this.pilePop || 0) - dt * 2.6);
       for (const f of this.fx) f.t += dt;
-      this.fx = this.fx.filter((f) => f.t < (f.kind === 'conf' ? 2.6 : 1.1));
+      this.fx = this.fx.filter((f) => f.t < (f.kind === 'conf' ? 2.6 : f.kind === 'cratefly' ? (f.dur || 0.5) : f.kind === 'dust' ? 0.7 : 1.1));
       if (this.needLayout) this._layout();
       this._draw(dt);
       this.raf = requestAnimationFrame(frame);
@@ -291,19 +307,24 @@ class Game {
   _update(dt) {
     const q = this.q;
     const prev = new Map(q.trucks.map((t) => [t.id, t.st]));
+    const prevPile = q.pile;
     for (const e of q.step(dt)) {
       switch (e.type) {
-        case 'dig': if (this.clock - this.digSnd > 0.18) { this.digSnd = this.clock; this.sound.play('dig'); } this._sparkle(); break;
+        case 'dig': if (this.clock - this.digSnd > 0.18) { this.digSnd = this.clock; this.sound.play('dig'); } this._sparkle(); if (Math.random() < 0.45) this._dustPuff(); break;
+        case 'load': if (this.clock - (this._flyT || 0) > 0.16) { this._flyT = this.clock; this._crateFly(); } break;
         case 'deliver': {
           this.sound.play('coin'); this.sound.play('horn');
           this.voice.say('pickup');
-          const [x, y] = this.P(GATE[0] - 1, GATE[1] - 1, 3.4); this.fx.push({ kind: 'text', x, y, t: 0, text: `+${I.num(e.pay)} 🪙`, col: '#ffe27a' }); break;
+          const [x, y] = this.P(GATE[0] - 1, GATE[1] - 1, 3.4); this.fx.push({ kind: 'text', x, y, t: 0, text: `+${I.num(e.pay)} 🪙`, col: '#ffe27a' });
+          for (let i = 0; i < 6; i++) this.fx.push({ kind: 'spark', x, y: y + this.s * 0.5, t: 0, vx: (i - 2.5) * 34, vy: -46 - (i % 3) * 26, col: i % 2 ? '#ffe27a' : '#fff3b0' });
+          break;
         }
         case 'overflow': this.sound.play('warn'); this.voice.say('near'); this.warnT = 0; break;
         case 'won': this._won(); break;
         default: break;
       }
     }
+    if (q.pile > prevPile) this.pilePop = 1;
     for (const t of q.trucks) if (prev.get(t.id) === 'wait' && t.st === 'go') this.sound.play('engine');
     if (q.isFull()) { this.warnT += dt; if (this.warnT > 6) { this.warnT = 0; this.sound.play('warn'); } }
     this.coinEl.textContent = I.num(q.coins);
@@ -478,8 +499,11 @@ class Game {
     const bgKey = `${this.cw}x${this.ch}|${q.up.road}|${q.up.mine2}|${chapterOf(q.cfg)}|L${q.cfg.id}`; // Sweep C: the look is per level, so the cache key is too
     if (!this.bg || this.bgKey !== bgKey) { this.bg = this._bgRender(); this.bgKey = bgKey; }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.bg, 0, 0); g.restore();
+    this._birds(g);
     const items = [];
     const add = (d, fn) => items.push({ d, fn });
+    // the monument the crew is building beside the depot (G5 free-dev signature, see _monument)
+    add(-14, () => this._monument(g));
     // depot
     add(-5, () => {
       this._building(g, -5.6, -5.6, 4, 4, 3.0, '#d0a060', '#e8c080', '#f0d8a0');
@@ -523,6 +547,54 @@ class Game {
     this._fxDraw(g);
   }
 
+  /** G5 free-dev signature — the Batch F "build a monument" meta-goal, made visible: beside the depot
+   *  the crew raises an obelisk from the very stone the player ships. One block lands per eighth of the
+   *  level goal; at the goal a golden capstone crowns it and glows. Pure presentation: it reads only
+   *  q.shipped / q.goal, so the sim, the saves and the star rules are untouched. In Tura the blocks are
+   *  pale limestone, in Aswan pink granite. */
+  _monument(g) {
+    const q = this.q; if (!q) return;
+    const frac = Math.min(1, q.shipped / Math.max(1, q.goal));
+    const blocks = Math.floor(frac * 8 + 1e-6);
+    const tura = chapterOf(q.cfg) === 'tura';
+    const bx = -10.6; const by = -3.4;
+    // a soft ground shadow so the monument reads against the painted hills
+    const [shx, shy] = this.P(bx + 1.5, by + 1.5, 0);
+    g.fillStyle = 'rgba(60,30,10,.30)'; g.beginPath(); g.ellipse(shx, shy, this.s * 2.6, this.s * 1.1, 0, 0, 6.3); g.fill();
+    this._box(g, bx - 0.3, by - 0.3, 0, 3.0, 3.0, 0.3, tura ? '#d8cba6' : '#c8a068', tura ? '#b3a37e' : '#a87f45', tura ? '#c9bb94' : '#b98d52');
+    for (let i = 0; i < blocks; i++) {
+      const w = 2.2 * (1 - i * 0.055); const o = (2.2 - w) / 2 + 0.4;
+      // Aswan granite is PINK — the pinker faces keep the stack readable over the orange backdrop hills
+      this._box(g, bx + o, by + o, 0.3 + i * 0.6, w, w, 0.6, tura ? '#f4ecd8' : '#f6b8c8', tura ? '#cfc3a4' : '#d9738f', tura ? '#e2d6b4' : '#e58aa5');
+    }
+    if (blocks > 0) {
+      const [tx2, ty2] = this.P(bx + 1.5, by + 1.5, 0.3 + blocks * 0.6 + 0.5);
+      g.font = `${this.s * (1 + 0.18 * Math.sin(this.clock * 4))}px system-ui`; g.textAlign = 'center'; g.fillText('✨', tx2, ty2);
+    }
+    if (frac >= 1) {
+      const w = 2.2 * (1 - 8 * 0.055); const o = (2.2 - w) / 2 + 0.4; const z = 0.3 + 8 * 0.6;
+      const [cx, cy] = this.P(bx + 1.2, by + 1.2, z + 0.4);
+      g.fillStyle = `rgba(255,210,80,${0.22 + 0.13 * Math.sin(this.clock * 4)})`; g.beginPath(); g.arc(cx, cy, this.s * 1.7, 0, 6.3); g.fill();
+      this._box(g, bx + o, by + o, z, w, w, 0.5, '#ffe27a', '#d9a017', '#f5b81c');
+    }
+  }
+
+  /** G5 free-dev living world: two birds circle high over the quarry, wings flapping on the game clock.
+   *  Screen-space, two strokes per bird — no allocations, no textures. */
+  _birds(g) {
+    g.save(); g.strokeStyle = 'rgba(70,45,20,.55)'; g.lineCap = 'round';
+    for (let k = 0; k < 2; k++) {
+      const ph = k * 2.4;
+      const cx = this.cw * (0.5 + 0.36 * Math.sin(this.clock * 0.09 + ph));
+      const cy = this.ch * 0.13 + Math.sin(this.clock * 0.5 + ph) * this.s * 1.1 + k * this.s * 1.6;
+      const w = this.s * (0.85 - k * 0.18); const flap = Math.sin(this.clock * 7 + ph) * w * 0.42;
+      g.lineWidth = Math.max(1.2, this.s * 0.13);
+      g.beginPath(); g.moveTo(cx - w, cy + flap); g.quadraticCurveTo(cx - w * 0.4, cy - w * 0.45 - flap * 0.4, cx, cy);
+      g.quadraticCurveTo(cx + w * 0.4, cy - w * 0.45 - flap * 0.4, cx + w, cy + flap); g.stroke();
+    }
+    g.restore();
+  }
+
   _pile(g, q) {
     const shown = Math.ceil(24 * (q.pile / q.pileCap()));
     const [x0, y0] = PILE_AT; const full = q.isFull();
@@ -531,7 +603,8 @@ class Game {
     this._box(g, x0 - 0.2, y0 - 0.2, 0, 2.2, 1.6, 0.18, '#a07840', '#7a5a2a', '#8a6830');
     for (let i = 0; i < shown; i++) {
       const layer = Math.floor(i / 6); const k = i % 6; const cx = x0 + 0.05 + (k % 3) * 0.64 + shake; const cy = y0 + 0.05 + Math.floor(k / 3) * 0.64;
-      this._crate(g, cx, cy, 0.18 + layer * 0.5);
+      // G5: the newest crate lands with a little pop (pilePop is set when the sim pile grows)
+      this._crate(g, cx, cy, 0.18 + layer * 0.5, i === shown - 1 ? 1 + 0.3 * (this.pilePop || 0) : 1);
     }
     if (full) {
       const [sx, sy] = this.P(x0 + 1, y0 + 0.8, 0.18 + Math.ceil(shown / 6) * 0.5 + 1.1 + Math.abs(Math.sin(this.clock * 6)) * 0.3);
@@ -550,6 +623,16 @@ class Game {
         const y = f.y - f.t * this.s * 2.6; g.strokeText(f.text, f.x, y); g.fillText(f.text, f.x, y);
       } else if (f.kind === 'spark') {
         g.globalAlpha = Math.max(0, 1 - f.t / 1.1); g.fillStyle = f.col; const x = f.x + f.vx * f.t; const y = f.y + f.vy * f.t * 0.6 + 60 * f.t * f.t; const r = this.s * 0.16; g.beginPath(); g.moveTo(x, y - r * 1.6); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.6); g.lineTo(x - r, y); g.fill();
+      } else if (f.kind === 'cratefly') {
+        if (f.t < 0) continue;
+        const p = Math.min(1, f.t / (f.dur || 0.5)); const x = f.x + (f.tx - f.x) * p; const y = f.y + (f.ty - f.y) * p - Math.sin(p * Math.PI) * this.s * 2.3; const sz = this.s * 0.62;
+        g.save(); g.translate(x, y); g.rotate((p - 0.5) * 0.7); g.globalAlpha = 1;
+        g.fillStyle = '#e8b868'; g.fillRect(-sz / 2, -sz / 2, sz, sz); g.strokeStyle = 'rgba(70,35,5,.8)'; g.lineWidth = Math.max(1, this.s * 0.07); g.strokeRect(-sz / 2, -sz / 2, sz, sz);
+        g.beginPath(); g.moveTo(-sz / 2, -sz / 2); g.lineTo(sz / 2, sz / 2); g.moveTo(sz / 2, -sz / 2); g.lineTo(-sz / 2, sz / 2); g.stroke();
+        g.fillStyle = '#a35cf5'; g.beginPath(); g.arc(0, 0, sz * 0.16, 0, 6.3); g.fill(); g.restore();
+      } else if (f.kind === 'dust') {
+        const p = f.t / 0.7; g.globalAlpha = Math.max(0, 0.5 * (1 - p)); g.fillStyle = '#c8a061';
+        g.beginPath(); g.arc(f.x, f.y - p * this.s * 0.7, this.s * (0.3 + p * 0.85 + (f.seed || 0) * 0.2), 0, 6.3); g.fill();
       } else if (f.kind === 'conf') {
         g.globalAlpha = Math.max(0, 1 - f.t / 2.6); g.fillStyle = f.col; g.fillRect(f.x + f.vx * f.t, f.y + f.vy * f.t + 260 * f.t * f.t, f.r * 1.4, f.r);
       }
