@@ -100,3 +100,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - honey_farm: clip sent (bot bot_hf.js plays the loop, 3D farmer/customers/hives, no tofu).
 - sweet_tray: sweets3d.js, all 12 sweets real 3D kawaii models rendered into the existing sprite slots; helper icons tofu-free. Clip sent.
 - sweet_tray: faces fixed on macaron, lollipop, strawberry; candy no longer clipped (verified all 12 on a test sheet).
+- pin_puzzle: candy3d.js 3D glossy candy balls with faces swapped into the sprite slot; balls are tiny in landscape, pins/board still 2D, HUD emoji tofu. Held.

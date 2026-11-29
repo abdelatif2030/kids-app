@@ -5,6 +5,7 @@
 // twelve levels with three stars. 2D canvas, all art and sound made in code.
 import { Puzzle, LEVELS, W, H, R, JAR, slide, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
+import { candySprite } from './candy3d.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 
 const S = {
@@ -320,6 +321,7 @@ class Game {
     if (!this.sprites) {
       const d = Math.ceil(R * 2.2 * this.s * this.dpr) + 2; this.sprites = [];
       for (const [lt, dk] of CANDY) {
+        try { this.sprites.push(candySprite(lt, dk, d)); continue; } catch (e) { /* fall back to the drawn ball */ }
         const cv = document.createElement('canvas'); cv.width = cv.height = d; const g = cv.getContext('2d'); const r = d / 2 - 1;
         const gr = g.createRadialGradient(d * 0.38, d * 0.34, r * 0.1, d / 2, d / 2, r); gr.addColorStop(0, '#fff'); gr.addColorStop(0.25, lt); gr.addColorStop(1, dk);
         g.fillStyle = gr; g.beginPath(); g.arc(d / 2, d / 2, r, 0, 6.3); g.fill();
