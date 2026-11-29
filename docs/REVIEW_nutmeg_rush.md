@@ -249,7 +249,9 @@ given 60 s timeouts), a renderer crash ("page has been closed" —
 the stadium scene OOMs SwiftShader under contention), and two
 navigation timeouts even at 120 s.
 
-**Verdict: PARTIAL (environment), fix verified.** The venue defect
+**Verdict: PARTIAL (environment), fix verified — SUPERSEDED by the
+closing section at the end of this file: CERTIFIED (2026-11-29).**
+The venue defect
 is proven fixed by cycle 2c's complete frame set (fresh + pause +
 all 12 levels + L1 sizes) with measured fog separation (School
 B +12 / R −9 vs Hara), and the 25/25 suite. The two consecutive
@@ -263,3 +265,40 @@ environment debt, not an open game defect.
 
 **غير مؤكد (unverified):** real device/WebView, audio by ear,
 renderer.info draw calls for this game (owed with cycle 3's report).
+
+## Certification debt closed — CERTIFIED (2026-11-29)
+
+The two owed consecutive clean FULL-report rounds were run on the
+calmer machine (generic driver `~/tools/recorder/cert_b_generic.mjs`
+with `cert_b_cfg/nutmeg_rush.json`; evidence in
+`~/workspace/audit/cert_b/nutmeg_rush/cycle4/` and `cycle5/`).
+Pre-flight: suite re-run green (25/25); rebuilt bundle differed from
+the committed one only by esbuild identifier-renaming noise, so the
+committed bundle was restored untouched — the rounds certify exactly
+what ships.
+
+- **Round 1 (cycle4): `ok: true`, zero errors.** Fresh ▶ into play
+  (level probe: levelIdx 0, live match); keyboard + mouse-drag input
+  leaves the match running; pause card opens and resumes; all 12
+  levels entered by real level-select clicks, each with the correct
+  level probe (levelIdx matches, hasMatch true) in play mode; a
+  7-level-era save loads with unlocked 8; a garbage save degrades to
+  a clean menu (unlocked 1). The previously owed renderer.info
+  numbers are now recorded: L12 (Cairo Stadium final) = 441 draw
+  calls / 277,894 tris; 4×-throttle rAF mean 1,106 ms over 60 frames
+  (SwiftShader floor on this VM — a number, not device evidence).
+- **Round 2 (cycle5): `ok: true`, zero errors** — the same full
+  pass, reproduced end to end (perf mean 1,257 ms, same floor).
+- **Venue distinctness, re-measured from both rounds' frames:**
+  plain-grass zone means (bottom-left pitch, fog+hemisphere tint)
+  are identical within each venue and clearly separated across
+  venues, reproducing exactly in both rounds — Hara (44,110,39),
+  School (33,110,56) [B +17 vs Hara], Club (34,133,47) [G +23],
+  Stadium (37,121,56). The suite pins 4 distinct venue looks
+  (`VENUE_LOOKS` bg set, 25/25).
+
+**Final verdict: CERTIFIED.** Two consecutive clean full-report
+rounds, zero ❌, on top of the previously verified venue fix. Perf
+note for the free-development phase: the stadium scene is heavy
+(441 draw calls / ~278k tris — over the 150-call ALIVE target).
+Still غير مؤكد: real device/WebView fps, audio by ear.

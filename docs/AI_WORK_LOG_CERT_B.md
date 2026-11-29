@@ -252,6 +252,47 @@ the final weakest-feel ranking (below, preliminary), and manifest
 regeneration (pushCSB1.nul/pushCSB2.nul in ~/workspace/projects/,
 built strictly from `git log --grep="Cert B"` commits).
 
+## CERTIFICATION DEBT CLOSED for the 3 partials (2026-11-29)
+
+The environment debt left above is now paid for all three PARTIAL
+games. On the calmer machine, each game got its two consecutive
+clean FULL-report rounds (real-click first→last level, frames at
+844×390 / 1024×768 / 1366×1024 + portrait, save/audio/perf states,
+suite green), zero ❌ in every round:
+
+- **ocean_defense — CERTIFIED.** Rounds: audit cycle6 + cycle7
+  (`cert_b_ocean.mjs`), both `ok: true`, zero errors. All 10 levels
+  in play mode, album opens, pre-10-level save migrates (unlocked
+  7→8, stars intact), garbage save → clean menu. Horizon-zone mood
+  means all-distinct and reproduced across rounds (closest pair
+  L1↔L5 ≈ 34, bright-blue family by design). Perf recorded: L10
+  591–600 draw calls / ~36–38k tris; 4×-throttle rAF mean 415–498 ms
+  (SwiftShader floor). Suite 20/20.
+- **nutmeg_rush — CERTIFIED.** Rounds: audit cycle4 + cycle5
+  (`cert_b_generic.mjs`), both `ok: true`, zero errors. All 12
+  levels with correct live-match probes, 7-era save → unlocked 8,
+  garbage → clean menu. Venue grass-zone means reproduced EXACTLY
+  across rounds (Hara (44,110,39), School (33,110,56), Club
+  (34,133,47), Stadium (37,121,56)). The long-owed draw calls are
+  now recorded: L12 = 441 calls / 277,894 tris. Suite 25/25.
+- **gummy_squad — CERTIFIED.** Rounds: audit cycle3 + cycle4 with
+  the FULL driver (`cert_b_gummy.mjs`, real mouse drag — no wedge),
+  both `ok: true`, zero errors; the earlier lite run (cycle2b) also
+  landed clean as supporting evidence. All 10 stages, recipe book,
+  pre-recipes save migration, garbage-save sanitising. Floor-patch
+  palette means all distinct (min pairwise 16.3) and reproduced
+  EXACTLY across rounds. Draw calls now measured: 149 / 74,732 tris
+  — inside the 150-call ALIVE target. Suite 22/22.
+
+Method note: before the rounds, each game's bundle was rebuilt and
+diffed against the committed bundle — differences were only esbuild
+identifier-renaming noise, so the committed bundles were restored
+untouched; the rounds certify exactly what ships. No game code
+changed in this pass, so no count restarts were needed. Per-game
+detail: the closing sections of REVIEW_ocean_defense.md,
+REVIEW_nutmeg_rush.md, REVIEW_gummy_squad.md. Manifest for this
+tail: ~/workspace/projects/pushCSB4.nul (docs only).
+
 Preliminary weakest-feel ranking (free-dev priority, from cycle-1/2
 evidence): 1 nutmeg_rush (venue mood barely reads through the
 pitch-locked camera + heaviest feel debt) 2 ocean_defense (552 draw

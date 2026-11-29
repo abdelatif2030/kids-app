@@ -166,7 +166,9 @@ the level loop, and a renderer wedge traced to CDP mouse input
 (552 draw calls in SwiftShader on ~1.5 shared CPUs shared with 12
 other work tracks).
 
-**Verdict: PARTIAL (environment), fix verified.** The background
+**Verdict: PARTIAL (environment), fix verified — SUPERSEDED by the
+closing section at the end of this file: CERTIFIED (2026-11-29).**
+The background
 defect itself is proven fixed by two complete post-fix frame sets
 (cycles 3–4: all 10 levels × 4 sizes + fresh + pause, mood zones
 measured distinct), the 20/20 suite, and cycle 1's full save/album
@@ -184,3 +186,40 @@ installed and wired in 2E — see the Phase 2E section above); no new
 add-to-instinct candidates.
 
 **غير مؤكد (unverified):** real device/WebView, audio by ear.
+
+## Certification debt closed — CERTIFIED (2026-11-29)
+
+The two owed consecutive clean FULL-report rounds were run on the
+calmer machine (dedicated driver `~/tools/recorder/cert_b_ocean.mjs`;
+evidence in `~/workspace/audit/cert_b/ocean_defense/cycle6/` and
+`cycle7/`). Pre-flight: suite re-run green (20/20); the rebuilt bundle
+differed from the committed one only by esbuild identifier-renaming
+noise, so the committed bundle was restored untouched — the rounds
+certify exactly what ships.
+
+- **Round 1 (cycle6): `ok: true`, zero errors.** Fresh ▶ real click
+  into play; gameplay evolves (foes 1→2 under auto-defence); pause
+  card opens and resumes; all 10 levels entered by real menu clicks
+  in play mode (L8–L10 show the canvas-variant backgrounds live);
+  reef-guide album opens; a pre-10-level save (unlocked 7) loads with
+  unlocked 8 and stars intact; a garbage save degrades to a clean
+  menu. Perf step completed: L10 = 591 draw calls / 36,482 tris;
+  4×-throttle rAF mean 498 ms over 60 frames (SwiftShader floor on
+  this VM — recorded as a number, not device evidence).
+- **Round 2 (cycle7): `ok: true`, zero errors** — same full pass,
+  reproduced: L10 = 600 calls / 38,282 tris; 4×-throttle rAF mean
+  415 ms.
+- **Background distinctness, re-measured from both rounds' frames:**
+  horizon-zone (top 12%) means are all-distinct triples in each
+  round and reproduce almost exactly across rounds (deterministic
+  per-reef fog+sand moods). Closest pair is L1↔L5 (distance ~34 —
+  both bright blue shallows by design: Marsa Matrouh vs Sataya);
+  every other pair is farther apart. The suite also pins distinct
+  plate+variant and distinct fog+sand per reef (20/20).
+
+**Final verdict: CERTIFIED.** Two consecutive clean full-report
+rounds, zero ❌, on top of the previously verified background fix.
+Perf debt unchanged and still owned by the free-development phase:
+~591–600 draw calls in play (over the 150-call ALIVE target;
+geometry merging is the fix). Still غير مؤكد: real device/WebView
+fps, audio by ear.

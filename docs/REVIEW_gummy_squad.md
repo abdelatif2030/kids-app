@@ -135,12 +135,13 @@ violet sky/fog + purple checker floor + candy rim, palette 1
 applied in play.
 
 **Verdict: PARTIAL (environment), fix verified by suite + partial
-browser evidence.** The two consecutive clean full browser rounds
-remain owed on a calmer machine — an environment debt, not an open
-game defect. (A full lite-driver run was still in progress at the
-time of writing; if its report.json lands clean in
-~/workspace/audit/cert_b/gummy_squad/cycle2b/, it upgrades this
-verdict's evidence base.)
+browser evidence — SUPERSEDED by the closing section at the end of
+this file: CERTIFIED (2026-11-29).** The two consecutive clean full
+browser rounds remain owed on a calmer machine — an environment
+debt, not an open game defect. (The lite-driver run did land clean
+in ~/workspace/audit/cert_b/gummy_squad/cycle2b/ — `ok: true`, zero
+errors, all 10 stages entered; it is supporting evidence only and
+never substituted for the full rounds below.)
 
 **Perf:** three.js arena; draw calls not yet measured in a
 completed browser run (غير مؤكد). rAF on this VM is an environment
@@ -150,3 +151,47 @@ floor.
 
 **غير مؤكد (unverified):** real device/WebView, audio by ear, full
 10-stage browser click-through, in-browser draw calls.
+
+## Certification debt closed — CERTIFIED (2026-11-29)
+
+The two owed consecutive clean FULL rounds were run on the calmer
+machine with the FULL driver (`~/tools/recorder/cert_b_gummy.mjs` —
+real mouse drag included, not the lite driver; evidence in
+`~/workspace/audit/cert_b/gummy_squad/cycle3/` and `cycle4/`).
+Pre-flight: suite re-run green (22/22); rebuilt bundle differed from
+the committed one only by esbuild identifier-renaming noise, so the
+committed bundle was restored untouched — the rounds certify exactly
+what ships.
+
+- **Round 1 (cycle3): `ok: true`, zero errors.** Fresh ▶ into play
+  (stage 0); the real mouse drag leaves the run in play (the drag
+  wedge of the overloaded-VM era did not recur); pause card opens
+  and resumes; all 10 stages entered by real arrow-cycling with the
+  selector and the live run agreeing on every stage; the recipe
+  book opens (الوصفات ٩/١٠); a pre-recipes save keeps stage 5 and
+  gains the default 5 recipes; a garbage save degrades to a clean
+  menu (stage clamped to 9, recipes sanitised to 1). The previously
+  owed draw calls are now measured: **149 draw calls / 74,732 tris**
+  in play (constant across stages — the arena geometry is shared,
+  palettes repaint) — inside the 150-call ALIVE target. 4×-throttle
+  rAF mean 1,698 ms over 90 frames (SwiftShader floor — a number,
+  not device evidence).
+- **Round 2 (cycle4): `ok: true`, zero errors** — the same full
+  pass, reproduced (149 calls / 74,732 tris exactly; perf mean
+  1,973 ms, same floor).
+- **Background distinctness, re-measured from both rounds' frames:**
+  open-floor patch means for the 10 stages are all distinct (min
+  pairwise distance 16.3 — caramel S3 vs orange S7, both warm by
+  design) and reproduce EXACTLY across the two rounds: violet
+  (154,111,225), indigo (125,97,183), caramel (214,159,122),
+  magenta (218,122,210), teal (108,189,215), purple (193,123,228),
+  orange (220,161,107), rose (214,159,204), steel blue
+  (104,153,216), gold (219,197,134) — tracking the code-pinned
+  `STAGE_SKIES` palettes, which the suite pins as 10 distinct
+  palettes (22/22). Frames eyeballed for stages 2, 3, 5, 6:
+  palettes visibly applied in play.
+
+**Final verdict: CERTIFIED.** Two consecutive clean full rounds,
+zero ❌, on top of the previously verified palette fix and the
+clean lite run. Still غير مؤكد: real device/WebView fps, audio
+by ear.
