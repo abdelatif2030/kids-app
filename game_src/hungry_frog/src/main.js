@@ -388,8 +388,8 @@ class Game {
         h('span', { class: 'st' }, '⭐'.repeat(st) + '☆'.repeat(3 - st)));
     });
     this.layer.append(
-      h('button', { class: 'hf-round', style: this._tl(), 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
       h('div', { class: 'hf-dim' }, h('div', { class: 'hf-card' }, h('div', { class: 'hf-ribbon green' }, t('map')), h('div', { class: 'hf-map' }, nodes))),
+      h('button', { class: 'hf-round', style: this._tl(), 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
       this._hintEl(),
     );
   }
