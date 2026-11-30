@@ -57,3 +57,30 @@ with kids/candy counters, frames at 3 sizes, 0 page errors.
 **Not done (Batch F):** lantern-light trail effects and a Ramadan
 street backdrop pass are not built — the night street art is unchanged
 beyond names. Not tested on a real device.
+
+---
+
+## Certification pass — 2026-11-30 (track TT, full protocol)
+
+Full details in `docs/CERT_trick_or_treat.md`. Summary:
+
+- **No code defects found; no changes needed.** The shipped bundle is
+  byte-equivalent to a fresh build of the current sources (verified by
+  string-set comparison; only esbuild identifier renaming differs).
+- Kind rules verified in play: no lives, no game-over, no fail timer —
+  dropped kids become re-collectable strays, a hedge always yields to
+  pushing (even at 0 kids, ~6 s), the boss can only be out-dodged, never
+  lost to; stars come from finishing + crowd kept. A never-jump player
+  still finishes (unit-tested).
+- Cycle 1 (844×390): all 7 streets won with real clicks (completed in
+  segments across a VM restart + one harness wall-cap, both disclosed in
+  the CERT). Cycle 2 (1024×768): all 7 streets won in ONE continuous
+  run — two consecutive clean cycles, the protocol pass condition.
+- Audio actually requested in play (305 requests, 15 unique voice/music
+  files in cycle 2); save posts verified after every street; zero
+  console errors in every run. Tests 17/17, build green.
+- غير مؤكد (honest list): real-device/WebView play, human listening to
+  the voice clips, keyboard-only full playthrough (keyboard input itself
+  is test-covered), and headless fps (1–7 rAF/s here) says nothing about
+  device fps — the game is delta-clocked and was measured at rAF 60 on
+  2026-11-27.
