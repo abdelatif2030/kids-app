@@ -69,3 +69,23 @@ at 3 sizes.
 **Not done (Batch F):** studio-room dressing (a Nile-view window, a
 team wall) and a second ladder (music studio) are not built. Not tested
 on a real device.
+
+---
+
+## Certification pass — Muse track, 2026-11-30 (Games Director Protocol)
+
+Full evidence: `docs/CERT_creator_tycoon.md`; frames + per-cycle results in `~/workspace/audit/ct_cert/cycle1..6/` (harness `~/tools/recorder/ct_cert.mjs`).
+
+**Defects found and fixed (commits on ai/moss-work):**
+1. **Promotion was never persisted** (027e80e2). The tap handler drains the `promote` event before the frame loop's persist branch can run, and the promotion window itself never saved — closing the app on the promotion window (or any time before a purchase / win / menu return) silently lost the rank-up, contradicting the Phase 1 design ("persist on promotion"). One-line fix: `_persist()` at the top of `_promote()`. Proven after the fix: in every certification cycle the first save post arrives at the first promotion.
+2. **Per-frame DOM churn** (adb52f88). `_update()` rewrote ~50 DOM text/style values and rebuilt the client-order row on every frame. All HUD/zone/button/order sync is now change-gated (the moving needle is the only unconditional per-frame write). fps under 4× CPU throttling in rank-2 play rose from 22.5 (cycle 1, pre-fix) to 48.6–56.7.
+3. **Pop-up words animated `margin-top`** (7d9b37d5) — a layout animation on every result. Now transform-based (compositor-only), visually identical.
+4. **Rank backgrounds strengthened** (027e80e2): the single office photo is now dressed as a distinct time-of-day per rank (night → indigo dawn → teal morning → gold → rose sunset), hues not just navy alpha. Measured on exact scene clips: adjacent-rank mean-RGB distance 53/43/31/15 (cycle 2), 47/39/29/17 full-frame (cycle 1) — every rank's scene is measurably different; desk art also changes at ranks 3–4.
+
+**Certification cycles** (real mouse clicks, state-driven bot, intern → board each time): cycle 1 ar 1024×768 (defects above found), cycle 2 ar 844×390, cycle 3 en 1366×1024 (**21/21 clean, zero errors/requests**), cycle 4 ar portrait 390×844, cycle 5 ar portrait on the final build, cycle 6 ar 1024×768 on the final build. Every cycle: full career, promotion modals fully visible at every size, shop (both entry points) + purchase persistence, restart restore exact (rank + cash to the coin), touch + keyboard, voice clips requested (ar + en, incl. win_1 and near_1). npm test 12/12 and build green on the final build (bundle 69,314 B).
+
+**Performance (4× CPU throttle, headless SwiftShader — software-GL lower bound, shared VM):** controlled diagnostic on the final build: tap-driven play 39.8 fps portrait / 49.8 fps landscape; cycle 3 measured 32.5 (rank 0) / 56.7 (rank 2). End-of-cycle measurements fluctuated with VM contention (worst 15.8–25.3 in congested windows) — recorded in the CERT, not hidden. Draw calls/triangles N/A: this is a DOM game (111 DOM nodes), no WebGL canvas.
+
+**Shared-file finding (not touched):** `assets/games/shared_controls.js:12` builds CSS referencing `kit/back.webp` / `sound_on/off.webp`; it 404'd in the standalone harness when the server root was the games folder, and did not recur with the root at `assets/` (cycles 2–6: zero failed requests) — in-app resolution depends on the shell's kit path; flagged for the shell owner.
+
+**Not verified:** flutter analyze/test (no Flutter run in this track), human-ear check of voice/synth audio, real device / real WebView, girl voice variant, fps while an order is visibly on screen in the dedicated perf window (orders proven in main runs), menu Exit post (menu return + save banking verified instead).

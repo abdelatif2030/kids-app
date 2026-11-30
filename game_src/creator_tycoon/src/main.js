@@ -68,6 +68,8 @@ class Sound extends SynthBase {
 }
 
 const money = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${(n / 1e3).toFixed(1)}K` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${Math.round(n)}`);
+/** Assign textContent only when the value actually changed (per-frame DOM writes are the main thread's scarcest resource). */
+const setT = (el, v) => { if (el._v !== v) { el._v = v; el.textContent = v; } };
 
 class Game {
   constructor(el, config, post) {
@@ -115,7 +117,7 @@ class Game {
 .ct-gc.trash{animation:cttrash .7s forwards}
 @keyframes cttrash{to{transform:translate(-120%,calc(var(--u)*30)) rotate(-60deg) scale(.4);opacity:0}}
 .ct-pop{position:absolute;left:50%;transform:translateX(-50%);font-weight:900;font-size:calc(var(--u)*5);letter-spacing:.05em;-webkit-text-stroke:calc(var(--u)*.35) #000;paint-order:stroke fill;animation:ctup 1.1s forwards;pointer-events:none;white-space:nowrap}
-@keyframes ctup{0%{opacity:0;margin-top:calc(var(--u)*2)}15%{opacity:1}100%{opacity:0;margin-top:calc(var(--u)*-6)}}
+@keyframes ctup{0%{opacity:0;transform:translateX(-50%) translateY(calc(var(--u)*2))}15%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(calc(var(--u)*-6))}}
 .ct-banner{position:absolute;left:0;right:0;top:12%;text-align:center;font-weight:900;color:#ffe04a;-webkit-text-stroke:calc(var(--u)*.5) #000;paint-order:stroke fill;font-size:calc(var(--u)*8);line-height:1.1;pointer-events:none;animation:ctban 2.2s forwards}
 .ct-banner small{display:block;font-size:calc(var(--u)*4.4);color:#fff}
 @keyframes ctban{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
@@ -204,6 +206,8 @@ class Game {
     };
     this.e.starsRow = E('ct-f');
     this.e.meter = E('ct-meter', ...[0, 1, 2].map(() => { const x = E('ct-seg'); this.e.zone.push(x); return x; }), this.e.needle);
+    this.e.meter.style.background = '#e03a3a';
+    this.orderSig = null; this.orderBar = null; this.orderPct = -1; this.orderLabel = null; this.zsig = null;
     const desk = E('ct-desk'); const me = E('ct-me', '🧑‍💻'); const boss = E('ct-boss', '👩‍💼'); const bin = E('ct-bin', '🗑️');
     this.e.desk = desk; this.e.boss = boss; this.e.me = me; this.e.bin = bin; this.artKey = '';
     for (let i = 0; i < 7; i++) { const n = E('ct-note'); n.style.cssText = `left:${8 + i * 13}%;top:${10 + (i * 37) % 30}%;background:${['#ffb0d0', '#ffe88a', '#8ad8ff', '#a8f0a0'][i % 4]}`; this.e.scene.append(n); }
@@ -234,6 +238,7 @@ class Game {
   _buildStars() {
     const g = this.s.goal || 1;
     this.starEls = [];
+    this.starLit = 0;
     this.e.starsRow.replaceChildren(h('span', {}, I.t('goal')), h('b', { style: 'display:flex;flex-wrap:wrap;gap:0' }, ...Array.from({ length: g }, () => { const x = h('span', { class: 'ct-st' }, '⭐'); this.starEls.push(x); return x; })), this.e.cnt);
     this.starsFor = g;
   }
@@ -282,6 +287,7 @@ class Game {
 
   _promote() {
     const s = this.s;
+    this._persist(); // the rank-up is durable from this moment, even if the app dies on this window
     const ar = I.getLang() !== 'en';
     const r = RANKS[s.rank];
     this.modal = 'promo';
@@ -352,30 +358,45 @@ class Game {
       }
     }
     const el = this.e;
-    el.lv.textContent = `LV${s.rank + 1}`;
-    el.rank.textContent = ar ? RANKS[s.rank].ar : RANKS[s.rank].en;
-    el.cash.textContent = money(s.cash);
+    setT(el.lv, `LV${s.rank + 1}`);
+    setT(el.rank, ar ? RANKS[s.rank].ar : RANKS[s.rank].en);
+    setT(el.cash, money(s.cash));
     if (this.starsFor !== (s.goal || 1)) this._buildStars();
-    this.starEls.forEach((x, i) => x.classList.toggle('on', i < s.stars));
-    el.cnt.textContent = s.goal ? `${I.num(s.stars)}/${I.num(s.goal)}` : '👑';
+    const lit = Math.min(s.stars, this.starEls.length);
+    if (lit !== this.starLit) { this.starEls.forEach((x, i) => { const on = i < lit; if (x.classList.contains('on') !== on) x.classList.toggle('on', on); }); this.starLit = lit; }
+    setT(el.cnt, s.goal ? `${I.num(s.stars)}/${I.num(s.goal)}` : '👑');
     const o = s.order;
     if (o) {
-      el.order.className = 'ct-f on';
-      el.order.replaceChildren(h('span', {}, '📋'), h('span', {}, `${I.t('client')}: ${o.total} ${ar ? KINDS[o.kind].ar : KINDS[o.kind].en}`), h('div', { class: 'ct-prog' }, h('i', { class: o.time < 6 ? 'late' : '', style: `width:${Math.max(0, o.time / o.max * 100)}%` })), h('span', {}, `${I.num(o.total - o.left)}/${I.num(o.total)}`));
+      const sig = `${o.kind}|${o.left}|${o.total}`;
+      if (this.orderSig !== sig) {
+        this.orderSig = sig;
+        el.order.className = 'ct-f on';
+        this.orderBar = h('i', {});
+        el.order.replaceChildren(h('span', {}, '📋'), h('span', {}, `${I.t('client')}: ${o.total} ${ar ? KINDS[o.kind].ar : KINDS[o.kind].en}`), h('div', { class: 'ct-prog' }, this.orderBar), h('span', {}, `${I.num(o.total - o.left)}/${I.num(o.total)}`));
+      }
+      const pct = Math.max(0, o.time / o.max * 100);
+      if (this.orderBar && Math.abs(pct - (this.orderPct ?? -1)) >= 0.5) { this.orderPct = pct; this.orderBar.style.width = `${pct}%`; this.orderBar.className = o.time < 6 ? 'late' : ''; }
       el.hintOrder = true;
-    } else { el.order.className = 'ct-f dim'; el.order.textContent = s.rank >= 1 ? '📋 ' + I.t('waiting') : '📋 ' + I.t('ordersFrom'); }
+    } else {
+      if (this.orderSig !== null) { this.orderSig = null; this.orderBar = null; this.orderPct = -1; }
+      const label = s.rank >= 1 ? '📋 ' + I.t('waiting') : '📋 ' + I.t('ordersFrom');
+      if (this.orderLabel !== label) { this.orderLabel = label; el.order.className = 'ct-f dim'; el.order.textContent = label; }
+    }
     const z = s.zone; const w = z.w;
-    const segs = [[z.c - w * 1.0, z.c - w / 2, '#f0c020'], [z.c - w / 2, z.c + w / 2, '#2ac85a'], [z.c + w / 2, z.c + w * 1.0, '#f0c020']];
-    el.meter.style.background = '#e03a3a';
-    segs.forEach(([a, b2, col], i) => { const x = el.zone[i]; const aa = Math.max(0, a); const bb = Math.min(1, b2); x.style.left = `${aa * 100}%`; x.style.width = `${Math.max(0, bb - aa) * 100}%`; x.style.background = col; });
+    const zsig = `${z.c.toFixed(3)}|${w.toFixed(3)}`;
+    if (zsig !== this.zsig) {
+      this.zsig = zsig;
+      const segs = [[z.c - w * 1.0, z.c - w / 2, '#f0c020'], [z.c - w / 2, z.c + w / 2, '#2ac85a'], [z.c + w / 2, z.c + w * 1.0, '#f0c020']];
+      segs.forEach(([a, b2, col], i) => { const x = el.zone[i]; const aa = Math.max(0, a); const bb = Math.min(1, b2); x.style.left = `${aa * 100}%`; x.style.width = `${Math.max(0, bb - aa) * 100}%`; x.style.background = col; });
+    }
     el.needle.style.left = `${s.needle.pos * 100}%`;
-    el.hot.textContent = s.hot ? I.t('hot') : '';
+    setT(el.hot, s.hot ? I.t('hot') : '');
     for (const x of this.btns) {
       const un = s.unlocked(x.k);
-      x.b.classList.toggle('lock', !un);
       const kk = KINDS[x.k];
-      const icon = x.b.querySelector('i'); icon.textContent = un ? kk.icon : '🔒';
-      x.small.textContent = un ? `+${I.num(s.starsFor(x.k))} ${I.t('stars')}${s.event && s.event.id === 'trend' && s.event.kind === x.k ? ' · ' + I.t('trend') : ''}` : `${I.t('locked')} ${I.num(kk.unlock + 1)}`;
+      const label = un ? `+${I.num(s.starsFor(x.k))} ${I.t('stars')}${s.event && s.event.id === 'trend' && s.event.kind === x.k ? ' · ' + I.t('trend') : ''}` : `${I.t('locked')} ${I.num(kk.unlock + 1)}`;
+      const bsig = `${un}|${label}`;
+      if (x.sig !== bsig) { x.sig = bsig; x.b.classList.toggle('lock', !un); x.b.querySelector('i').textContent = un ? kk.icon : '🔒'; x.small.textContent = label; }
     }
     const lag = s.event && s.event.id === 'lag';
     if (this.hintT > 0) this.hintT -= dt;
@@ -391,11 +412,11 @@ class Game {
   _dressScene(ri) {
     const A = this.art; const el = this.e;
     const TINTS = [
-      'linear-gradient(rgba(8,12,48,.62),rgba(8,12,48,.62))',
-      'linear-gradient(rgba(10,18,60,.48),rgba(10,18,60,.48))',
-      'linear-gradient(rgba(16,32,80,.30),rgba(16,32,80,.30))',
-      'linear-gradient(rgba(24,40,90,.16),rgba(24,40,90,.16))',
-      'linear-gradient(rgba(60,30,60,.10),rgba(60,30,60,.10))',
+      'linear-gradient(rgba(6,10,44,.66),rgba(6,10,44,.66))',
+      'linear-gradient(rgba(26,16,66,.50),rgba(26,16,66,.50))',
+      'linear-gradient(rgba(8,42,62,.30),rgba(8,42,62,.30))',
+      'linear-gradient(rgba(84,54,10,.18),rgba(84,54,10,.18))',
+      'linear-gradient(rgba(94,30,42,.14),rgba(94,30,42,.14))',
       '',
     ];
     const art = A.office_sunset;
