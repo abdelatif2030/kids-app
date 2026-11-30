@@ -24,6 +24,7 @@ const S = {
   knocked_m: ['اتخبطت! جرّب تاني 💪', 'Knocked out! Try again 💪'],
   knocked_f: ['اتخبطتي! جرّبي تاني 💪', 'Knocked out! Try again 💪'],
   knockedBanner: ['اتخبط!', 'Knocked out!'],
+  dizzyBanner: ['النور حماك! ✨ كمّل يا بطل', 'The light saved you! ✨ Keep going'],
   win_m: ['شطوووووور! 🎉', 'Well done! 🎉'],
   win_f: ['شطووووورة! 🎉', 'Well done! 🎉'],
   nextUnlocked: ['السطح الجاي اتفتح.', 'Next roof unlocked.'],

@@ -51,3 +51,41 @@ an achievement grade from the owner's doc, left as designed.
   but are multi-cell sheets needing the owner's cutting step — not wired.
 - Not tested on a real device; headless fps is SwiftShader-bound and not
   reported as a device number.
+
+---
+
+## 2026-11-30 — Kind-rules fix: the losing state is removed (sprint certification)
+
+**What changed and why.** The sprint's binding kind rules (ages 1–8: no
+lives, no game-over, no losing states that punish) were applied literally.
+The old flow — health reaches 0 → state `lost`, 0 stars, roof stays locked,
+the child replays the whole roof — is a losing state by that rule, so it was
+replaced inside the game folder (commit 6ef8cc75):
+
+- `sim.js`: health reaching 0 now triggers `_dizzyFlash()`: every ghoul on
+  the roof pops into a puff and is gone (no coins/xp for those), the hero
+  stands back up with **full health** and **3 s of no bumps**, and play simply
+  continues. There is no `lost` state anywhere in the sim any more.
+- Stars are now knockdown-based: finish = 1★, +1★ if the light rescued you
+  at most twice, +1★ more if it never had to (the same spirit as the old
+  health rule — fewer bumps, more stars — but finishing always counts).
+- Endless: with no death to end a run, the best-wave count is now saved the
+  moment a wave is cleared (`waveClear` in main.js) instead of at a results
+  screen that no longer exists for endless.
+- `main.js`: the `lost` → results path is gone; a `dizzy` event shows the
+  banner «النور حماك! ✨ كمّل يا بطل», the hero tips over with dizzy stars and
+  bounces back up (~1.1 s), and the 'lose' voice line is never requested
+  (the clips stay on disk, unused).
+- The unit test that encoded the old behaviour ("knocked out when the health
+  runs out") was rewritten to assert the new one; all 10 tests pass, and the
+  robot now wins 16/16 seed/perk runs (was "most").
+
+**Note for the owner.** The Phase 2D review above recorded the knock-out /
+retry flow as the owner's own design from docs/ZOMBIE_ROOFTOP.md. This fix
+follows the sprint directive's explicit rule instead; it is a single commit
+and reverts cleanly if the owner prefers the original design.
+
+**Still open at this point in the pass:** browser certification cycles
+(3 sizes + portrait, fps under 4× slowdown, draw calls) and the visual
+horror check of the real OBJ ghoul models vs the painted portraits — see
+`docs/CERT_zombie_rooftop.md`.

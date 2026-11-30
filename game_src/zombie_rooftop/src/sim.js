@@ -5,7 +5,8 @@
 // roof". Blue gas tanks blow up a crowd. A weapon crate on some roofs gives the light-orb launcher, then the sparkler
 // launcher, then the fireworks launcher (kept for later roofs). When every wave is cleared the pink launch pad lights
 // up: stand on it to leap across the gap to the next building. Eight roofs, plus Endless after roof 8.
-// Deterministic with a seed so a robot test can play it. Nobody is hurt: the hero is only "knocked out" and tries again.
+// Deterministic with a seed so a robot test can play it. Nobody is hurt and nobody loses: when the bumps pile up,
+// the hero's light flashes big, the ghouls pop away, and the hero stands back up with full health and keeps playing.
 
 export const KINDS = {
   shambler: { hp: 3, speed: 1.55, r: 0.42, dps: 13, xp: 1, coin: 4 },
@@ -137,7 +138,7 @@ export class Rooftop {
     this.queue = [];
     this.spawnT = 0;
     this.gap = 1.2; // a short calm before wave 1
-    this.state = 'play'; // play -> pad -> leap -> won | lost
+    this.state = 'play'; // play -> pad -> leap -> won (there is no losing state)
     this.time = 0;
     this.kills = 0;
     this.coins = 0;
@@ -152,6 +153,8 @@ export class Rooftop {
     this.leapT = 0;
     this.events = [];
     this.touchT = 0;
+    this.knockdowns = 0; // times the light had to flash and rescue the hero (fewer = more stars, never a failure)
+    this.invulnT = 0; // seconds of no-bump time right after a flash, so the child can step away
   }
 
   get W2() { return this.W; }
@@ -350,8 +353,9 @@ export class Rooftop {
 
   step(dt) {
     this.events = [];
-    if (this.choosing || this.state === 'won' || this.state === 'lost') return this.events;
+    if (this.choosing || this.state === 'won') return this.events;
     this.time += dt;
+    this.invulnT = Math.max(0, this.invulnT - dt);
     const h = this.hero;
     if (this.state === 'leap') {
       this.leapT += dt;
@@ -453,8 +457,9 @@ export class Rooftop {
       if (d < m) { z.x = h.x + (dx / d) * m; z.z = h.z + (dz / d) * m; }
     }
 
-    // contact: the hero gets bumped (cartoon "ouch"), never more than three zombies at a time
-    if (touching > 0) {
+    // contact: the hero gets bumped (cartoon "ouch"), never more than three zombies at a time.
+    // Right after a light flash the bumps do not count for a few seconds, so the child can step away.
+    if (touching > 0 && this.invulnT <= 0) {
       const cap = Math.min(1, 3 / touching);
       const dmg = (this._touchDmg ?? 0) * cap * (this.easy ? 0.5 : 1);
       h.hp -= dmg;
@@ -469,10 +474,7 @@ export class Rooftop {
     this._touchDmg = 0;
     this.lowest = Math.min(this.lowest, Math.max(0, h.hp) / h.maxHp);
     if (h.hp <= 0) {
-      h.hp = 0;
-      this.state = 'lost';
-      this.result = this._result();
-      this.events.push({ type: 'knocked' });
+      this._dizzyFlash();
       return this.events;
     }
 
@@ -538,6 +540,23 @@ export class Rooftop {
       }
     }
     return this.events;
+  }
+
+  /** The health ran out: the hero's light flashes BIG. Every ghoul on the roof pops into a puff and is gone
+   * (no coins or xp for those — the light scared them off), the hero stands back up with full health and a few
+   * seconds of no bumps. Nothing is lost, the roof is never failed, and play simply continues. */
+  _dizzyFlash() {
+    const h = this.hero;
+    this.knockdowns++;
+    for (const z of this.zombies) {
+      if (z.hp > 0) { z.hp = 0; this.events.push({ type: 'pop', id: z.id, kind: z.kind, x: z.x, z: z.z, flash: true }); }
+    }
+    this.zombies = this.zombies.filter((z) => z.hp > 0);
+    this.shots = [];
+    h.hp = h.maxHp;
+    this.invulnT = 3;
+    this._touchDmg = 0;
+    this.events.push({ type: 'dizzy', n: this.knockdowns });
   }
 
   _waveCleared() {
@@ -708,8 +727,9 @@ export class Rooftop {
 
   _result() {
     const won = this.state === 'won';
-    const stars = won ? 1 + (this.lowest >= 0.4 ? 1 : 0) + (this.lowest >= 0.75 ? 1 : 0) : 0;
-    return { won, stars, kills: this.kills, coins: this.coins, waves: this.wave, unlocked: this.unlocked };
+    // finishing the roof always counts; a run the light never had to rescue earns the most stars
+    const stars = won ? (this.knockdowns === 0 ? 3 : this.knockdowns <= 2 ? 2 : 1) : 0;
+    return { won, stars, kills: this.kills, coins: this.coins, waves: this.wave, unlocked: this.unlocked, knockdowns: this.knockdowns };
   }
 }
 
