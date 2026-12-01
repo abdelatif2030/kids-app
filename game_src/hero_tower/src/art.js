@@ -1,5 +1,6 @@
 // «برج الأبطال» art, all drawn in code (2D canvas): the sky, the tower rooms, the little knight, the foes, the bosses and the treasures.
 // Cartoon style: round shapes, a dark outline, big friendly eyes. No blood: a defeated foe pops into stars.
+import { actorSprite } from './actors3d.js';
 const OL = '#2b1b3d';
 const TAU = Math.PI * 2;
 
@@ -148,6 +149,22 @@ export function drawHero(g, x, y, s, time, pose = {}) {
   const fl = pose.flip ? -1 : 1;
   g.save(); g.translate(x, y + bob); g.scale(fl, 1);
   const k = pose.k ?? -1;
+  { // real 3D knight when WebGL is available: idle, strike, hurt and victory poses
+    const pk = pose.sad ? 'sad' : pose.win ? 'win' : (k >= 0.12 && k <= 0.85) ? 'attack' : 'idle';
+    const sp = actorSprite('hero', pk, time);
+    if (sp) {
+      const lunge = (pose.swing ?? 0) * s * 0.1 + (k >= 0 ? Math.sin(Math.min(1, k) * Math.PI) * s * 0.1 : 0);
+      g.translate(lunge, 0); if (pose.sad) g.rotate(-0.04);
+      if (k >= 0) g.rotate(Math.sin(Math.min(1, k) * Math.PI) * 0.08);
+      const hh = s * 1.6, w = hh;
+      g.drawImage(sp, -w / 2, -hh + s * 0.12, w, hh);
+      if (k >= 0.2 && k < 0.7) {
+        g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = Math.max(2, s * 0.05); g.beginPath();
+        g.arc(s * 0.1, -s * 0.62, s * 0.55, -1.1 + k * 1.4, 0.5 + k * 1.4); g.stroke();
+      }
+      g.restore(); return;
+    }
+  }
   const pic = (pose.sad && ART.hero_hurt) || (k >= 0.12 && k <= 0.85 && ART.hero_attack) || (pose.win && ART.hero_win) || ART.hero;
   if (pic) { // the painted knight (owner's sheet): one picture per pose (idle, attack, hurt, victory); he lunges toward the foe on a strike
     const lunge = (pose.swing ?? 0) * s * 0.1 + (k >= 0 ? Math.sin(Math.min(1, k) * Math.PI) * s * 0.08 : 0);
@@ -198,6 +215,8 @@ export function drawFoe(g, kind, x, y, s, time, face = 1, hit = 0) {
   if (hit >= 1) return;
   const bob = Math.sin(time * 3 + x * 0.05) * s * 0.02;
   g.save(); g.translate(x, y + bob); g.scale(face * (1 - hit * 0.5), 1 - hit * 0.5); g.rotate(hit * 0.6);
+  { const sp = actorSprite(kind, 'idle', time);
+    if (sp) { const hh = s * 1.55; g.drawImage(sp, -hh / 2, -hh + s * 0.08, hh, hh); g.restore(); return; } }
   const pic = ART['foe_' + kind];
   if (pic) { drawPic(g, pic, 0, 0, s * (FIT[kind] || 1), s * 1.1); g.restore(); return; }
   const lw = Math.max(1.5, s * 0.03);
