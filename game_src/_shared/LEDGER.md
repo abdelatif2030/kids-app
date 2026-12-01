@@ -207,3 +207,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - learn_sort: frame verified (conveyor sorting, robot host, fruit/car baskets with matching icons, progress pill, no tofu). Recording was done via raw frames (rec.mjs killed at timeout before mp4 mux).
 - fizz_runner scale pass (owner 2:49: hero too big): hero scale 1.18 -> 0.98, chase cam pulled back/up (z -7.2 -> -8.6, y 4.7 -> 5.3, lookAt y 2.3). Hero now ~1/5 screen height, road + obstacles clearly visible. Frames: chase_v2/v3.
 - learn_treasure: frame verified (island dig grid, pirate + parrot, flag/rock/pond props, prompt bar reads, progress pill, no tofu). Raw frames (rec killed before mux).
+- fizz_runner props pass 4 cont: balloons/bench/bush moved toward road (z 5.4-5.6) so they read in chase cam. ba2 re-recorded with a lane-dodge bot (bot_fizz.js): clean 10s runs both sides, no crash popup.
