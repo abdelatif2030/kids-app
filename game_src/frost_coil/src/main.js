@@ -18,6 +18,8 @@ const CSS = `
 .fc-wood::before{content:'';position:absolute;left:calc(var(--u)*1);right:calc(var(--u)*1);top:calc(var(--u)*-1.2);height:calc(var(--u)*2.4);background:#fff;border-radius:999px;box-shadow:0 0 0 calc(var(--u)*.2) #e8eaf6}
 .fc-top{position:absolute;top:max(calc(var(--u)*3),env(safe-area-inset-top));left:calc(var(--u)*3);right:calc(var(--u)*3);display:flex;gap:calc(var(--u)*1.6);direction:ltr}
 .fc-top>div{display:flex;align-items:center;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.2) calc(var(--u)*2.2);font-weight:900;font-size:calc(var(--u)*4)}
+.fc-wood[data-sk]::before{display:none}
+.fc-lv span{white-space:nowrap;font-size:calc(var(--u)*3.4);line-height:1.2}
 .fc-lv{flex:1.3;flex-direction:column;align-items:flex-start !important;gap:calc(var(--u)*.6) !important}
 .fc-lv i{display:block;width:100%;height:calc(var(--u)*1.2);border-radius:9px;background:rgba(0,0,0,.3);overflow:hidden}
 .fc-lv i b{display:block;height:100%;background:#b86ae8}

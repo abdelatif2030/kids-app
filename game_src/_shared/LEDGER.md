@@ -129,3 +129,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - fashion_queen: SVG spin/broom/folder buttons, SVG gem in diamond pill, diamond char in reward strings.
 - ice_rink: rink margins trimmed (topR 15->11, botR 9->6.5) and characters drawn 1.5x (faces readable at landscape).
 - pearl_divers: SVG megaphone/up/lock icons on shop buttons (Twemoji lacked them, showed as tofu); ledge icon no longer overwritten by emoji text.
+- frost_coil (track 2): removed orphan snow-cap pill on kit buttons (.fc-wood[data-sk]::before hidden) — the "blank white pill" bottom-right/top-left; level HUD text nowrap 3.4u so it stops clipping. Verified 960x540, 844x390, 390x844.
