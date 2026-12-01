@@ -23,6 +23,9 @@ const LVSV = [
 const lvIcon = (i) => { const d = document.createElement('span'); d.className = 'cr-lvico'; d.innerHTML = `<svg viewBox="0 0 48 48" width="100%" height="100%">${LVSV[i % 8]}</svg>`; return d; };
 const ICON = { wood: '🪵', crate: '📦', barrel: '🛢️', bottle: '🍾' };
 const CELLS = [[1, 1], [0, 1], [1, 2], [0, 2], [1, 0], [0, 0], [2, 1], [2, 2], [2, 0]];
+const svgSp = (d) => { const e = document.createElement('span'); e.style.cssText = 'display:inline-block;width:1.1em;height:1.1em;vertical-align:-.15em'; e.innerHTML = d; return e; };
+const SV_BOTTLE = '<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="9.5" y="2" width="5" height="4" rx="1" fill="#b07a3a"/><path d="M10 6h4v3c3 1.5 4 3 4 6v5a2 2 0 01-2 2H8a2 2 0 01-2-2v-5c0-3 1-4.500 4-6z" fill="#5cc8a8" stroke="#237a63" stroke-width="1.2"/><rect x="8" y="13" width="8" height="5" fill="#fff6d0"/></svg>';
+const SV_TILE = '<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="3" y="5" width="18" height="14" rx="2" fill="#c8863c" stroke="#7a4a18" stroke-width="1.2"/><path d="M3 10h18M3 14.500h18M9 5v14M15 5v14" stroke="#7a4a18" stroke-width="1" fill="none"/></svg>';
 const BUILD_ICON = { tile: '🟫', sail: '⛵', fish: '🎣', hut: '🛖' };
 
 class Game {
@@ -163,15 +166,15 @@ class Game {
     const res = h('div', { class: 'cr-bot', style: 'bottom:calc(var(--u)*22)' },
       h('div', { class: 'cr-pill' }, ICON.wood, this.resEl.wood),
       h('div', { class: 'cr-pill' }, ICON.crate, this.resEl.crate),
-      h('div', { class: 'cr-pill' }, ICON.bottle, this.resEl.bottle));
+      h('div', { class: 'cr-pill' }, svgSp(SV_BOTTLE), this.resEl.bottle));
     this.bldEl = {};
     const kinds = ['tile', ...['sail', 'fish', 'hut'].filter((k) => L.need[k])];
     const names = { tile: t('raftTile'), sail: t('sail'), fish: t('fish'), hut: t('hut') };
     const bot = h('div', { class: 'cr-bot' }, kinds.map((k) => {
       const c = COST[k];
-      const cost = Object.keys(c).filter((r) => c[r] > 0).map((r) => `${c[r]}${ICON[r]}`).join(' ');
+      const cost = Object.keys(c).filter((r) => c[r] > 0).map((r) => [`${c[r]}`, r === 'bottle' ? svgSp(SV_BOTTLE) : ICON[r], ' ']);
       const b = h('button', { class: 'cr-bld', 'aria-label': names[k], onclick: () => { if (this.v.build(k)) this._afterBuild(k); else this.hint(t('noWood')); } },
-        h('i', {}, BUILD_ICON[k]), h('span', {}, names[k]), h('small', {}, cost));
+        h('i', {}, k === 'tile' ? svgSp(SV_TILE) : BUILD_ICON[k]), h('span', {}, names[k]), h('small', {}, cost));
       this.bldEl[k] = b;
       return b;
     }));
@@ -250,7 +253,7 @@ class Game {
         case 'miss': this.sound.play('splash'); break;
         case 'got': {
           this.sound.play(e.what === 'bottle' ? 'bottle' : 'got');
-          this.fx.push({ x: RAFT.x, y: RAFT.y - 0.1, text: e.what === 'bottle' ? '+🍾' : `+${e.n} ${t(e.what)}`, t: 0, life: 1.1 });
+          this.fx.push({ x: RAFT.x, y: RAFT.y - 0.1, text: `+${e.n} ${t(e.what)}`, t: 0, life: 1.1 });
           break;
         }
         case 'needBuild': this.hint(t('needBuild'), 5000); break;
@@ -364,7 +367,7 @@ class Game {
       g.fillStyle = '#7a7a82';
       for (const [rx, ry, r] of [[0.15, 0.3, 4], [0.82, 0.4, 5], [0.7, 0.2, 3]]) { g.beginPath(); g.ellipse(W * rx, base * ry * 1.4, this.u * r, this.u * r * 0.7, 0, 0, 6.3); g.fill(); }
     }
-    if (kind === 'gold' && lift > 0.4) { g.font = `${this.u * 9}px system-ui`; g.textAlign = 'center'; g.fillText('💎', cx + this.u * 12, cy); }
+    if (kind === 'gold' && lift > 0.4) { g.font = `${this.u * 9}px system-ui`; g.textAlign = 'center'; { g.fillStyle = '#7fe8ff'; g.beginPath(); g.moveTo(cx + this.u * 12, cy - this.u * 3); g.lineTo(cx + this.u * 15, cy); g.lineTo(cx + this.u * 12, cy + this.u * 3); g.lineTo(cx + this.u * 9, cy); g.fill(); } }
   }
 
   _item(g, W, H, it, tm) {

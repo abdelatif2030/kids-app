@@ -125,3 +125,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - sweet_tray: all st-dim cards auto-scale to fit frame (no cut buttons/scrollbar), Arabic labels: undo=تراجع, slot=مساحة إضافية.
 - sweet_tray: badge digit centred, slot label مساحة, clip re-cut with gameplay-only BEFORE.
 - sweet_tray: badge padding fix (word and digit inside border with margin).
+- castaway_raft: bottle and tile emoji swapped for inline SVG (Twemoji lacks them, showed as tofu); canvas fx text plain; gem emoji replaced by drawn diamond.
