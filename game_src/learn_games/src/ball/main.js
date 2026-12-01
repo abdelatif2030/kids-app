@@ -105,13 +105,13 @@ class Game {
     s.add(rug);
     // a picture and a window on the wall
     const frame = new THREE.Mesh(new THREE.BoxGeometry(2, 1.5, 0.08), M(0xffc23a));
-    frame.position.set(4.2, 3.4, -3.1);
+    frame.position.set(3.4, 2.9, -3.1);
     s.add(frame);
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.2), M(0x8ad8ff));
-    pic.position.set(4.2, 3.4, -3.05);
+    pic.position.set(3.4, 2.9, -3.05);
     s.add(pic);
     const sunPic = new THREE.Mesh(new THREE.CircleGeometry(0.28, 20), M(0xffe05a));
-    sunPic.position.set(4.6, 3.6, -3.04);
+    sunPic.position.set(3.8, 3.1, -3.04);
     s.add(sunPic);
     // the table
     const wood = M(0xc8864a);
