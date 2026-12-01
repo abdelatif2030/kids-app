@@ -86,7 +86,7 @@ export function makePlane(paint = 'lagoon') {
   body.add(mesh(geo.box, M(c1), 0, 0.1, 1.9, 2.2, 0.1, 0.7));           // tailplane
   body.add(mesh(geo.box, M(c2), 0, 0.5, 1.95, 0.1, 0.9, 0.7));         // fin
   const dome = mesh(geo.sph, M(0xbfe6ff, 0x203040, { transparent: true, opacity: 0.55 }), 0, 0.55, -0.05, 0.95, 0.8, 1.2); body.add(dome);
-  const head = capyHead(); head.position.set(0, 0.55, 0.0); head.scale.setScalar(0.85); head.rotation.y = Math.PI; body.add(head);
+  const head = capyHead(); head.position.set(0, 0.62, 0.15); head.scale.setScalar(1.15); head.rotation.y = 0.3; body.add(head);
   const prop = new THREE.Group(); prop.position.set(0, 0, -1.75); body.add(prop);
   for (const a of [0, Math.PI]) { const b = mesh(geo.box, M(0xeeeeee), 0, 0, 0, 0.28, 1.9, 0.05); b.rotation.z = a; prop.add(b); }
   prop.add(rot(mesh(geo.cyl, M(0xffffff, 0, { transparent: true, opacity: 0.22 }), 0, 0, 0, 2.0, 0.02, 2.0),'x',Math.PI / 2));
@@ -311,7 +311,7 @@ export class View3D {
     // plane
     if (this.paint !== paint || !this.plane) { if (this.plane) this.world.remove(this.plane); this.plane = makePlane(paint); this.paint = paint; this.world.add(this.plane); }
     const pl = this.plane;
-    pl.visible = true; pl.scale.setScalar(1.0);
+    pl.visible = true; pl.scale.setScalar(1.5);
     const inv = run && run.inv > 0 && run.state === 'play';
     pl.position.set(sx(px), 0, sz(py));
     pl.rotation.z = -tilt * 0.5; pl.rotation.x = -0.08 + Math.sin(time * 2) * 0.03; pl.position.y = Math.sin(time * 2.4) * 0.25;
