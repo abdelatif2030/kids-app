@@ -144,6 +144,36 @@ export function drawSolid(ctx, x, y, th, solid, hx = x, hy = y) {
       ctx.fill();
     }
   }
+  // lush foreground dressing on top surfaces: shaded fern fans, flowers, mushrooms
+  if (!up && !th.brick) {
+    const h0 = hash(hx, hy, 40);
+    if (h0 < 0.38) {
+      const cx = x + 0.2 + hash(hx, hy, 41) * 0.6, n = 5;
+      for (let i = 0; i < n; i++) {
+        const a = -Math.PI / 2 + (i - (n - 1) / 2) * 0.42, L = 0.34 + hash(hx, hy, 50 + i) * 0.14;
+        const ex = cx + Math.cos(a) * L, ey = y + 0.04 + Math.sin(a) * L;
+        const lg = ctx.createLinearGradient(cx, y, ex, ey);
+        lg.addColorStop(0, th.topShade); lg.addColorStop(1, th.topLight);
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.moveTo(cx, y + 0.05);
+        ctx.quadraticCurveTo(cx + Math.cos(a - 0.5) * L * 0.6, y + 0.04 + Math.sin(a - 0.5) * L * 0.6, ex, ey);
+        ctx.quadraticCurveTo(cx + Math.cos(a + 0.5) * L * 0.6, y + 0.04 + Math.sin(a + 0.5) * L * 0.6, cx, y + 0.05);
+        ctx.fill();
+      }
+    } else if (h0 < 0.5) {
+      const fx = x + 0.25 + hash(hx, hy, 42) * 0.5, col = ['#ff6fa3', '#ffd23a', '#fff3d6'][Math.floor(hash(hx, hy, 43) * 3)];
+      ctx.strokeStyle = th.topShade; ctx.lineWidth = 0.035; ctx.beginPath(); ctx.moveTo(fx, y + 0.05); ctx.lineTo(fx, y - 0.2); ctx.stroke();
+      for (let i = 0; i < 5; i++) { const a = i * 1.2566; ell(ctx, fx + Math.cos(a) * 0.07, y - 0.22 + Math.sin(a) * 0.07, 0.06, 0.06, col, false); }
+      ell(ctx, fx, y - 0.22, 0.04, 0.04, '#b5651d', false);
+    } else if (h0 < 0.58) {
+      const mx = x + 0.3 + hash(hx, hy, 44) * 0.4;
+      ctx.fillStyle = '#f3e7cf'; ctx.fillRect(mx - 0.035, y - 0.1, 0.07, 0.14);
+      const mg = ctx.createRadialGradient(mx - 0.04, y - 0.18, 0.02, mx, y - 0.1, 0.16);
+      mg.addColorStop(0, '#ff7a6a'); mg.addColorStop(1, '#c0392b');
+      ctx.fillStyle = mg; ctx.beginPath(); ctx.ellipse(mx, y - 0.1, 0.14, 0.1, 0, Math.PI, 0); ctx.fill();
+      ell(ctx, mx - 0.04, y - 0.15, 0.025, 0.02, '#fff', false); ell(ctx, mx + 0.05, y - 0.13, 0.02, 0.016, '#fff', false);
+    }
+  }
   // bold outline only on the outside edges
   line(ctx, 0.07);
   ctx.beginPath();

@@ -109,3 +109,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - mars_farm: idle landscape play verified (menu, HUD, goat pen render, no tofu). Astronaut walkers not seen without player input, still needs a build bot.
 - i18n emoji stripped (text labels) in 30 games; all rebuilt, npm test 0 fails. Not pushed (no token).
 - jungle_adventure: ground lit gradient, strata, shaded rocks, depth darkening, grass-lip shadow (still tile-grid; needs 3D foreground props).
+- jungle_adventure: fern fans, flowers, mushrooms on grass; landscape zoom 8.5x5.6 tiles (hero ~25% bigger).

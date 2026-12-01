@@ -111,7 +111,7 @@ class Game {
     this.canvas.width = Math.round(this.cw * this.dpr);
     this.canvas.height = Math.round(this.ch * this.dpr);
     // one tile: about 10.5 columns across a phone held upright, 9.5 rows on a wide screen
-    this.tile = Math.min(this.cw / 10.5, this.ch / (this.cw > this.ch * 1.15 ? 6.8 : 9.5)) * this.dpr;
+    const wide = this.cw > this.ch * 1.15; this.tile = Math.min(this.cw / (wide ? 8.5 : 10.5), this.ch / (wide ? 5.6 : 9.5)) * this.dpr;
     this.sprites.clear();
     if (this.backdrop) this.backdrop.build(this.canvas.width, this.canvas.height);
   }
