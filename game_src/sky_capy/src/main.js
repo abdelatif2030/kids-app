@@ -127,6 +127,14 @@ function h(tag, attrs = {}, ...kids) {
 const UP_ICON = { engine: '✈️', tank: '🫧', power: '💥', armor: '🛡️', magnet: '🧲', storm: '🌪️' };
 const UP_NAME = { engine: ['engine', 'engineD'], tank: ['tank', 'tankD'], power: ['power', 'powerD'], armor: ['armor', 'armorD'], magnet: ['magnet', 'magnetD'], storm: ['stormUp', 'stormUpD'] };
 
+const SVGI = {
+  on: '<svg viewBox="0 0 24 24" width="1em" height="1em"><path fill="#fff" d="M3 9h4l5-4v14l-5-4H3z"/><path fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" d="M15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12"/></svg>',
+  off: '<svg viewBox="0 0 24 24" width="1em" height="1em"><path fill="#fff" d="M3 9h4l5-4v14l-5-4H3z"/><path fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" d="M15 9l6 6M21 9l-6 6"/></svg>',
+  tool: '<svg viewBox="0 0 24 24" width="1em" height="1em"><path fill="#fff" d="M20.5 6.5a5 5 0 01-6.6 4.7L6.4 18.7a2 2 0 11-2.8-2.8l7.5-7.5A5 5 0 0117.5 2l-3 3 .8 3.7L19 9.5z"/></svg>',
+  cup: '<svg viewBox="0 0 24 24" width="1em" height="1em"><path fill="#ffd23a" d="M7 3h10v6a5 5 0 01-10 0zM4 4h3v4a3 3 0 01-3-3zm16 0h-3v4a3 3 0 003-3zM11 14h2v4h3v3H8v-3h3z"/></svg>',
+};
+const ic = (k, el) => { el.innerHTML = SVGI[k]; return el; };
+
 class Game {
   constructor(el, config, post) {
     this.el = el;
@@ -243,8 +251,8 @@ class Game {
   _clear() { this.layer.replaceChildren(); this.hud = null; }
   _saveNow() { this.post({ type: 'save', save: JSON.parse(JSON.stringify(this.save)) }); }
   _soundBtn() {
-    const b = h('button', { class: 'sc-round', 'aria-label': 'sound' }, this.sound.muted ? '🔇' : '🔊');
-    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.textContent = this.sound.muted ? '🔇' : '🔊'; });
+    const b = h('button', { class: 'sc-round', 'aria-label': 'sound' }); b.innerHTML = SVGI[this.sound.muted ? 'off' : 'on'];
+    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.innerHTML = SVGI[this.sound.muted ? 'off' : 'on']; });
     return b;
   }
   _exitBtn() { return h('button', { class: 'sc-round', 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'); }
@@ -258,11 +266,11 @@ class Game {
     this.layer.append(this._topRow(),
       h('div', { class: 'sc-menu' },
         h('div', { class: 'sc-biglogo' }, t('title')),
-        h('div', { class: 'sc-bestpill' }, `🏆 ${t('best')} ${num(this.save.best)}`),
+        h('div', { class: 'sc-bestpill' }, ic('cup', h('i', { style: 'display:inline-block;vertical-align:middle;margin-inline-end:.3em' })), `${t('best')} ${num(this.save.best)}`),
         h('button', { class: 'sc-playbtn', onclick: () => this.startRun() }, t('play')),
         h('div', { class: 'sc-icons' },
-          h('button', { class: 'sc-icon', onclick: () => this.showHangar() }, h('i', {}, '🔧'), t('hangar')),
-          h('button', { class: 'sc-icon', onclick: () => this.showTop() }, h('i', {}, '🏆'), t('top10')))));
+          h('button', { class: 'sc-icon', onclick: () => this.showHangar() }, ic('tool', h('i', {})), t('hangar')),
+          h('button', { class: 'sc-icon', onclick: () => this.showTop() }, ic('cup', h('i', {})), t('top10')))));
   }
 
   showTop() {
@@ -313,6 +321,8 @@ class Game {
   /** The little story cards before stage 1 (SKIP / NEXT, like the video). */
   _story(done) {
     const slides = [['stage1', 'story1'], ['pirates', 'story2'], ['meetPip', 'story3']];
+    if (this.save.storySeen) { done(); return; }
+    const done0 = done; done = () => { this.save.storySeen = 1; this._saveNow(); done0(); };
     let i = 0;
     this.mode = 'story';
     const card = h('div', { class: 'sc-dim', style: 'background:rgba(20,40,90,.55)' });

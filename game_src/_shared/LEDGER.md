@@ -115,3 +115,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - sweet_tray: sweets 14% bigger, contact shadows.
 - sky_capy: plane 1.5x, pilot head turned and larger.
 - hot_spring: sunlit snow gradient, wind ripples, sparkles, lit drifts.
+- sky_capy: SVG menu icons (sound/wrench/cup), story cards shown once.
