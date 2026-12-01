@@ -106,3 +106,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - rug_cleaning: emoji stripped from HUD/menus (still 2D canvas).
 - marble_dozer: landscape arena fills height (was tiny); dozer still small, held.
 - pin_puzzle: candies drawn 1.5x, HUD emoji replaced.
+- mars_farm: idle landscape play verified (menu, HUD, goat pen render, no tofu). Astronaut walkers not seen without player input, still needs a build bot.
