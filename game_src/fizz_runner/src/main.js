@@ -297,18 +297,18 @@ function adTex(style, accent) {
       c.fillStyle = g; c.beginPath(); c.arc(w / 2, h / 2, 46, 0, 7); c.fill();
       c.fillStyle = '#e83a3a'; c.beginPath(); c.arc(w / 2, h / 2, 46, Math.PI * 1.05, Math.PI * 1.95); c.fill();
       c.fillStyle = '#fff'; c.beginPath(); c.ellipse(w / 2, h / 2, 46, 14, 0, 0, Math.PI); c.fill();
-      c.fillStyle = '#fff'; c.font = 'bold 26px sans-serif'; c.textAlign = 'center'; c.fillText('FIZZ', w / 2, h - 14);
+      c.fillStyle = '#fff'; c.font = 'bold 34px sans-serif'; c.textAlign = 'center'; c.fillText('FIZZ', w / 2, h - 12);
     } else if (style === 1) { // diagonal stripes
       c.fillStyle = '#f4f4f0'; c.fillRect(0, 0, w, h);
       c.fillStyle = hx(accent);
       for (let x = -h; x < w; x += 36) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + h, 0); c.lineTo(x + h + 18, 0); c.lineTo(x + 18, h); c.fill(); }
-      c.fillStyle = '#12357c'; c.fillRect(0, h - 24, w, 24);
-      c.fillStyle = '#fff'; c.font = 'bold 16px sans-serif'; c.textAlign = 'center'; c.fillText('ICE COLD', w / 2, h - 7);
+      c.fillStyle = '#12357c'; c.fillRect(0, h - 28, w, 28);
+      c.fillStyle = '#fff'; c.font = 'bold 22px sans-serif'; c.textAlign = 'center'; c.fillText('ICE COLD', w / 2, h - 7);
     } else { // big can silhouette
       c.fillStyle = '#e83a3a'; c.fillRect(0, 0, w, h);
       c.fillStyle = '#f8f8f4'; c.fillRect(w / 2 - 22, 18, 44, 92);
       c.fillStyle = '#12357c'; c.fillRect(w / 2 - 22, 46, 44, 28);
-      c.fillStyle = '#fff'; c.font = 'bold 20px sans-serif'; c.textAlign = 'center'; c.fillText('FIZZ', w / 2, 66);
+      c.fillStyle = '#fff'; c.font = 'bold 28px sans-serif'; c.textAlign = 'center'; c.fillText('FIZZ', w / 2, 68);
       c.fillStyle = 'rgba(255,255,255,0.5)'; c.fillRect(w / 2 - 16, 22, 6, 84);
     }
   });
@@ -319,6 +319,15 @@ function skylineTex(col, seedKey) {
     c.clearRect(0, 0, w, h);
     c.fillStyle = hx(col);
     let x = 0;
+    if (seedKey === 'highway') { // distant low mesas + sparse structures, not city slabs near the road
+      while (x < w) {
+        const bw = 90 + srnd() * 120, bh = 16 + srnd() * 34;
+        c.beginPath(); c.moveTo(x, h); c.lineTo(x + bw * 0.18, h - bh); c.lineTo(x + bw * 0.82, h - bh); c.lineTo(x + bw, h); c.fill();
+        if (srnd() < 0.18) c.fillRect(x + bw * 0.4, h - bh - 30, 4, 30); // lone antenna
+        x += bw + 26 + srnd() * 60;
+      }
+      return;
+    }
     while (x < w) {
       const bw = 30 + srnd() * 70, bh = 40 + srnd() * 100;
       c.fillRect(x, h - bh, bw, bh);
@@ -431,14 +440,56 @@ function billboardV2(L, i) {
   return g;
 }
 
+function gasStation(L) {
+  const g = new THREE.Group();
+  g.add(mesh(geo.box, M(0xf4ead8), 0, 1.4, -2.2, 6, 2.8, 3)); // shop
+  g.add(mesh(geo.box, M(L.accent), 0, 2.95, -2.2, 6.4, 0.4, 3.4)); // roof band
+  g.add(mesh(geo.box, M(0x2c3038), 0, 1.5, -0.66, 4.6, 1.6, 0.12)); // storefront glass
+  g.add(mesh(geo.box, M(0xf4ead8), 0, 3.6, 1.4, 6.6, 0.3, 3.6)); // canopy
+  g.add(mesh(geo.box, M(L.accent), 0, 3.8, 1.4, 6.7, 0.12, 3.7));
+  for (const x of [-2.6, 2.6]) g.add(mesh(geo.cyl, M(0xd8d2c4), x, 1.75, 1.4, 0.24, 3.5, 0.24));
+  for (const x of [-1.2, 1.2]) { g.add(mesh(geo.box, M(0xe84a3a), x, 0.7, 1.4, 0.7, 1.4, 0.55)); g.add(mesh(geo.box, M(0xfff4ec), x, 1.05, 1.4, 0.5, 0.45, 0.58)); } // pumps
+  g.add(mesh(geo.cyl, M(0x5a5e66), -3.4, 3, 1.4, 0.16, 6, 0.16)); // pole sign
+  g.add(mesh(geo.box, new THREE.MeshStandardMaterial({ map: adTex(2, L.accent), roughness: 0.6 }), -3.4, 6.4, 1.4, 2.4, 2.4, 0.2));
+  return g;
+}
+function dinerHut(L, i) {
+  const g = new THREE.Group();
+  g.add(mesh(geo.box, M(L.wall[(i + 1) % L.wall.length]), 0, 1.5, 0, 7, 3, 4));
+  const r = mesh(geo.cyl, M(0xe84a3a), 0, 3.3, 0, 4.2, 7.2, 4.2); r.rotation.z = Math.PI / 2; g.add(r); // round barrel roof
+  g.add(mesh(geo.box, M(0xfff4ec), 0, 1.7, 2.02, 5.6, 1.2, 0.1)); // window strip
+  g.add(mesh(geo.box, M(L.accent), 0, 2.62, 2.05, 7.2, 0.35, 0.14)); // sign band
+  return g;
+}
+function waterTower() {
+  const g = new THREE.Group();
+  for (const x of [-1.3, 1.3]) for (const z of [-1.3, 1.3]) g.add(mesh(geo.cyl, M(0x7a6a54), x, 3.4, z, 0.18, 7, 0.18));
+  g.add(mesh(geo.box, M(0x7a6a54), 0, 4.6, 0, 3.2, 0.14, 3.2));
+  g.add(mesh(geo.cyl, M(0xb85a3a), 0, 7.2, 0, 3.4, 2.6, 3.4));
+  g.add(mesh(geo.cone, M(0x8a4a30), 0, 9.1, 0, 3.8, 1.4, 3.8));
+  return g;
+}
+function roadShed(L, i) {
+  const g = new THREE.Group();
+  g.add(mesh(geo.box, M(L.wall[i % L.wall.length]), 0, 1.6, 0, 5.4, 3.2, 3.6));
+  const r = mesh(geo.cone, M(0x8a4a30), 0, 4.1, 0, 6.4, 1.8, 4.6); r.rotation.y = Math.PI / 4; g.add(r); // pyramid roof
+  g.add(mesh(geo.box, M(0x4a3828), -1.2, 1.1, 1.84, 1.4, 2.2, 0.1)); // door
+  g.add(mesh(geo.box, M(0x2c3038), 1.6, 1.9, 1.84, 1.5, 1.0, 0.1)); // window
+  return g;
+}
 function makeBlock(envId, i, L, rich) {
   const g = new THREE.Group();
   const pick = (arr, k) => arr[(i * 3 + k) % arr.length];
-  if (envId === 'highway') {
-    if (i % 3 === 0) g.add(billboardV2(L, i));
-    else if (i % 3 === 1) g.add(powerPole());
+  if (envId === 'highway') { // real roadside: buildings, towers, readable billboards, trees
+    const k = i % 6;
+    if (k === 0) g.add(billboardV2(L, i));
+    else if (k === 1) g.add(gasStation(L));
+    else if (k === 2) g.add(dinerHut(L, i));
+    else if (k === 3) g.add(waterTower());
+    else if (k === 4) g.add(roadShed(L, i));
     else g.add(bush(0x7a8a4a));
-    if (rich && i % 2 === 0) g.add(lampPost().translateZ(3.6).translateX(2));
+    if (rich && i % 2 === 0) g.add(powerPole().translateZ(3.8).translateX(3.2));
+    if (rich && i % 3 === 2) g.add(toyTree(L.tree, 1.0).translateZ(4.0).translateX(-2.6));
     return g;
   }
   if (envId === 'industry') {
@@ -471,6 +522,30 @@ function makeBlock(envId, i, L, rich) {
 }
 
 // ---------- Hero: the toy superhero (blue felt suit, silver panel, red scarf cape) ----------
+function makeDrone() { // card-art drone buddy: blue body, white face, quad rotors
+  const g = new THREE.Group();
+  g.add(mesh(geo.sphere, MS(0x4a9af0, 0x0a2a6a), 0, 0, 0, 0.5, 0.36, 0.5));
+  g.add(mesh(geo.sphere, M(0xffffff, 0x99aabb), 0, 0.02, 0.2, 0.3, 0.24, 0.18));
+  g.add(mesh(geo.sphere, M(0x12357c, 0x061a3c), -0.08, 0.05, 0.34, 0.07, 0.09, 0.05), mesh(geo.sphere, M(0x12357c, 0x061a3c), 0.08, 0.05, 0.34, 0.07, 0.09, 0.05));
+  const rot = new THREE.Group();
+  for (const x of [-0.32, 0.32]) for (const z of [-0.32, 0.32]) { rot.add(mesh(geo.cyl, M(0x8a929c), x * 0.7, 0.1, z * 0.7, 0.05, 0.14, 0.05)); rot.add(mesh(geo.box, M(0xd8dde4), x, 0.18, z, 0.36, 0.03, 0.07)); }
+  g.add(rot); g.userData.rotor = rot;
+  g.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, -0.17, 0, 0.12, 0.1, 0.12));
+  return g;
+}
+function makeCat() { // card-art cat companion: orange tabby, big head, curled tail
+  const g = new THREE.Group();
+  const fur = M(0xff9a3a, 0x5a3008), furD = M(0xe8782a);
+  g.add(mesh(geo.sphere, fur, 0, 0.42, 0, 0.62, 0.44, 0.9));
+  g.add(mesh(geo.sphere, M(0xfff4ec), 0, 0.34, 0.28, 0.4, 0.3, 0.5)); // cream chest
+  g.add(mesh(geo.sphere, fur, 0, 0.68, 0.5, 0.46, 0.42, 0.42)); // head
+  for (const x of [-0.15, 0.15]) { g.add(mesh(geo.cone, furD, x, 0.95, 0.5, 0.17, 0.22, 0.12)); } // ears
+  g.add(mesh(geo.sphere, M(0xfff4ec), 0, 0.6, 0.76, 0.24, 0.16, 0.14)); // muzzle
+  g.add(mesh(geo.sphere, M(0x2c3038), -0.12, 0.74, 0.85, 0.06, 0.08, 0.04), mesh(geo.sphere, M(0x2c3038), 0.12, 0.74, 0.85, 0.06, 0.08, 0.04)); // eyes
+  for (const x of [-0.2, 0.2]) for (const z of [-0.28, 0.3]) g.add(mesh(geo.cyl, fur, x, 0.14, z, 0.14, 0.28, 0.14)); // legs
+  const tail = mesh(geo.cyl, furD, 0, 0.66, -0.52, 0.1, 0.62, 0.1); tail.rotation.x = -0.9; g.add(tail); g.userData.tail = tail;
+  return g;
+}
 function makeHero() {
   const g = new THREE.Group();
   const body = new THREE.Group();
@@ -542,7 +617,8 @@ function makeHero() {
   g.userData.shinL = new THREE.Group(); g.userData.shinR = new THREE.Group();
   g.userData.foreL = new THREE.Group(); g.userData.foreR = new THREE.Group();
   for (const [grp, fore, x] of [[g.userData.armL, g.userData.foreL, -0.8], [g.userData.armR, g.userData.foreR, 0.8]]) {
-    grp.position.set(x, 2.0, 0); grp.add(mesh(caps(0.22, 0.3), suit, 0, -0.22, 0, 1.05, 1.05, 1.05), mesh(geo.cyl, silver, 0, -0.44, 0, 0.42, 0.1, 0.42)); // tapered blue sleeve + white band
+    grp.position.set(x, 2.0, 0); grp.rotation.z = x < 0 ? 0.22 : -0.22; // outward flare keeps hip canisters visible (card art); only rotation.x animates
+    grp.add(mesh(caps(0.22, 0.3), suit, 0, -0.22, 0, 1.05, 1.05, 1.05), mesh(geo.cyl, silver, 0, -0.44, 0, 0.42, 0.1, 0.42)); // tapered blue sleeve + white band
     fore.position.set(0, -0.48, 0); fore.add(mesh(caps(0.19, 0.26), silver, 0, -0.18, 0), mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, -0.34, 0, 0.52, 0.1, 0.52), mesh(geo.cyl, blue, 0, -0.43, 0, 0.56, 0.14, 0.56), mesh(geo.cyl, M(0xffffff), 0, -0.52, 0, 0.54, 0.08, 0.54), mesh(geo.sphere, M(0xffffff, 0x99aabb), 0, -0.64, 0, 0.58, 0.58, 0.58)); // tapered glove cuff rings + fist
     for (const kx of [-0.16, 0, 0.16]) fore.add(mesh(geo.sphere, M(0xf2f6fc, 0x99aabb), kx, -0.56, 0.22, 0.16, 0.14, 0.12)); // knuckle line on the gloved fist // silver forearm guard, orange-blue-white glove cuff, big white glove (card art)
     grp.add(fore); body.add(grp);
@@ -655,7 +731,7 @@ class Game {
       const sc = sun.shadow.camera; sc.left = -22; sc.right = 22; sc.top = 26; sc.bottom = -14; sc.near = 2; sc.far = 100;
     }
     this.world = new THREE.Group(); this.scene.add(this.world);
-    this.hero = makeHero(); this.scene.add(this.hero);
+    this.hero = makeHero(); this.scene.add(this.hero); this.drone = makeDrone(); this.scene.add(this.drone); this.cat = makeCat(); this.scene.add(this.cat);
     this.hero.traverse((o) => { if (o.isMesh && o !== this.hero.userData.shadow && o !== this.hero.userData.shield) o.castShadow = true; });
     this.heroLight = new THREE.PointLight(0xfff2e0, 5.5, 22, 1.5); this.scene.add(this.heroLight); // camera-side fill so the hero never goes muddy
     this.fizz = new Fizz(this.scene, this.low ? 120 : 260);
@@ -953,6 +1029,9 @@ class Game {
         p.needsUpdate = true;
         cape.rotation.x = 0.32 + Math.min(0.5, r.speed / 40) + (running ? Math.abs(Math.sin(k)) * 0.05 : 0.3);
       }
+      // card-art companions: drone hovers off the right shoulder, cat chases on the left
+      if (this.drone) { this.drone.position.set(-r.x + 1.6, r.y + 2.15 + Math.sin(this.clock * 2.4) * 0.15, zr - 0.8); this.drone.rotation.y = Math.sin(this.clock * 1.3) * 0.3; this.drone.userData.rotor.rotation.y = this.clock * 30; }
+      if (this.cat) { const cb = running ? Math.abs(Math.sin(k)) * 0.2 : 0; this.cat.position.set(-r.x - 1.75, r.y * 0.6 + cb, zr - 1.15); this.cat.rotation.y = (LANES[r.lane] - r.x) * 0.1; this.cat.userData.tail.rotation.x = -0.9 + Math.sin(k) * 0.18; }
       hr.userData.shield.visible = r.shield > 0 || r.starT > 0;
       hr.userData.shadow.position.y = 0.03 - r.y; hr.userData.shadow.scale.setScalar(Math.max(0.4, 1 - r.y * 0.1));
       // speed streaks at high speed
@@ -968,6 +1047,8 @@ class Game {
       this.hero.userData.shinL.rotation.x = Math.max(0, -Math.cos(this.clock * 12)) * 1.35; this.hero.userData.shinR.rotation.x = Math.max(0, Math.cos(this.clock * 12)) * 1.35;
       this.hero.userData.armL.rotation.x = Math.sin(this.clock * 12) * 0.9; this.hero.userData.armR.rotation.x = -Math.sin(this.clock * 12) * 0.9;
       this.hero.userData.foreL.rotation.x = -0.5 - Math.max(0, Math.sin(this.clock * 12)) * 0.7; this.hero.userData.foreR.rotation.x = -0.5 - Math.max(0, -Math.sin(this.clock * 12)) * 0.7;
+      if (this.drone) { this.drone.position.set(1.5, 2.2 + Math.sin(this.clock * 2.4) * 0.15, zr + 4); this.drone.userData.rotor.rotation.y = this.clock * 30; }
+      if (this.cat) { this.cat.position.set(-1.6, Math.abs(Math.sin(this.clock * 12)) * 0.14, zr + 4.5); this.cat.userData.tail.rotation.x = -0.9 + Math.sin(this.clock * 12) * 0.18; }
       this.streaks.forEach((s) => { s.material.opacity = 0; });
     }
     // scenery, road strips and markings roll along with the hero
