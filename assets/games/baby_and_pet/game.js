@@ -27,8 +27,9 @@ var BabyAndPet=(()=>{var y=Object.defineProperty;var w=Object.getOwnPropertyDesc
 @keyframes gkpop{0%{transform:scale(.2) rotate(-30deg);opacity:0}70%{transform:scale(1.25) rotate(8deg)}100%{transform:scale(1) rotate(0);opacity:1}}
 .gk-spark{position:absolute;pointer-events:none;font-size:calc(var(--u)*5);animation:gkspark 1s ease-out forwards;z-index:9}
 @keyframes gkspark{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.3) rotate(120deg);opacity:0}}
-.gk-dots{position:absolute;top:calc(var(--u)*2.6);left:calc(var(--u)*11);display:flex;gap:calc(var(--u)*.8);z-index:5;pointer-events:none;padding:calc(var(--u)*.6) calc(var(--u)*1.6);border-radius:999px;background:rgba(150,40,120,.35)}
-.gk-dot{width:calc(var(--u)*5);height:calc(var(--u)*5);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5);line-height:1;color:rgba(255,255,255,.75);text-shadow:0 2px 0 rgba(150,40,120,.55),0 0 6px rgba(255,255,255,.5)}
+.gk-dots:empty{display:none}
+.gk-dots{position:absolute;top:calc(var(--u)*2.6);left:calc(var(--u)*2.2);display:flex;gap:calc(var(--u)*.5);z-index:5;pointer-events:none;padding:calc(var(--u)*.6) calc(var(--u)*1.6);border-radius:999px;background:rgba(150,40,120,.35)}
+.gk-dot{width:calc(var(--u)*3.2);height:calc(var(--u)*3.2);display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*3.2);line-height:1;color:rgba(255,255,255,.75);text-shadow:0 2px 0 rgba(150,40,120,.55),0 0 6px rgba(255,255,255,.5)}
 .gk-dot:before{content:'\u2605'}
 .gk-dot.on{color:#ffd23a;text-shadow:0 2px 0 #c07a10,0 0 10px rgba(255,220,100,.9);animation:gkpop .5s ease-out}
 .gk-bounce{animation:gkb .5s ease-out}

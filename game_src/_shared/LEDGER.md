@@ -155,3 +155,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - cupcake_shop landscape: step ribbon fits one row (5 steps), cup panel fits in one row below the title, girl fully in frame, step icons given saturation and outline so they read as tappable. Verified frames: cupcake_shop, little_salon, learn_letters (no tofu).
 - cupcake_shop: baker now stands on the floor (feet anchored, landscape). little_salon: tools and look-picker are one panel on one 5-column tile grid. little_princess_dress frame verified clean. Pending frames: baby_and_pet, butterfly_garden, party, other learn_*.
 - girls_games: progress stars moved to a pill at top-left (they sat on the girl's head/bow); salon panel sized to content.
+- girls kit: progress pill smaller and hidden when empty; butterfly_garden pots lifted clear of the seed bar (landscape); baby_and_pet frame verified clean.
