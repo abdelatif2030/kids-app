@@ -255,7 +255,7 @@ class Game {
     this.sun.position.set(-8, 20, 6);
     s.add(this.sun);
     this.hero = makeHero(isGirl());
-    s.add(this.hero.root); this.hero.root.scale.setScalar(1.35); this.pfx = new FX(s);
+    s.add(this.hero.root); this.hero.root.scale.setScalar(1.8); this.pfx = new FX(s);
     this._setGun(this.save.weapon);
     this.muzzle = new THREE.PointLight(0xffe08a, 0, 5);
     s.add(this.muzzle);

@@ -112,7 +112,7 @@ export const CSS = `
 .zr-land .zr-perks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*2.4)}
 .zr-land .zr-perk{flex-direction:column;text-align:center}
 .zr-land .zr-map{grid-template-columns:repeat(5,minmax(0,1fr))}
-.zr-land .zr-logo{top:calc(var(--u)*8)}
+.zr-land .zr-logo{top:calc(var(--u)*13)}
 .zr-land .zr-menu{width:calc(var(--u)*64)}
 .zr-land .zr-menu .zr-btn.big{min-height:calc(var(--u)*15)}
 .zr-perks{display:flex;flex-direction:column;gap:calc(var(--u)*2.4);width:100%}
