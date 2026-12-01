@@ -157,3 +157,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - girls_games: progress stars moved to a pill at top-left (they sat on the girl's head/bow); salon panel sized to content.
 - girls kit: progress pill smaller and hidden when empty; butterfly_garden pots lifted clear of the seed bar (landscape); baby_and_pet frame verified clean.
 - butterfly_garden: removed a stray watering-can fragment from the red seed packet art (gi_02, largest-component crop) and replaced the flat orange square with a recoloured orange packet (gi_13). Party screen (girls_world) viewed: readable but busy, still to polish.
+- girls_world party: landscape layout redone (three labelled target groups fully in view, bigger tiles with pictures, 4x3 bag without scroll, one go-button, digits font fixed, hair tile icon). Baby_and_pet re-framed: empty pill gone.
