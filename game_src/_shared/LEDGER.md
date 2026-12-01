@@ -118,3 +118,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - sky_capy: SVG menu icons (sound/wrench/cup), story cards shown once.
 - hero_tower: camera shake on enemy/boss hits, key emoji replaced with Arabic text.
 - marble_dozer: dozer 1.74x bigger with contact shadow, marbles 1.27x; bot_md drives marbles. Weak: black hole sits under HUD in landscape, side bg still flat tiles.
+- rug_cleaning: removed wrench emoji from job card button. mars_farm: tried landscape zoom 1.3x, no visible change, reverted. Both still need real 3D rebuild.

@@ -285,7 +285,7 @@ class Game {
         h('h4', {}, T('whatsOn')), h('div', { class: 'tags' }, ...tags.map((t) => h('span', {}, t))),
         h('h4', {}, T('goals')), goal(T('g_clean')), goal(`${T('g_time')} ${mmss(def.parTime)}`), goal(`${T('g_water')} ${I.num(def.parWater)} ${I.t('litres')}`),
         h('div', {}, h('h4', {}, T('pay')), h('div', { class: 'pay' }, `\u{1F4B0} ${I.num(def.reward)}`), h('small', {}, `${T('tipsUp')} ${I.num(tip)}`)),
-        h('div', { class: 'rc-btns' }, this._btn('', T('accept'), () => this.start(def.id, true)), this._btn('alt', `\u{1F527} ${T('shop')}`, () => this.showShop()))))));
+        h('div', { class: 'rc-btns' }, this._btn('', T('accept'), () => this.start(def.id, true)), this._btn('alt', T("shop"), () => this.showShop()))))));
     this._soundPill();
   }
 
