@@ -451,7 +451,7 @@ function makeHero() {
   const suit = new THREE.MeshStandardMaterial({ color: 0x3a8af0, emissive: 0x1238a0, emissiveIntensity: 0.55, metalness: 0.3, roughness: 0.35 }); // bright blue fizz suit (card art)
   const blue = new THREE.MeshStandardMaterial({ color: 0x2a5ef0, emissive: 0x0a2060, emissiveIntensity: 0.5, metalness: 0.35, roughness: 0.35 });
   const silver = new THREE.MeshStandardMaterial({ color: 0xeef2fa, metalness: 0.7, roughness: 0.25 });
-  const skin = M(0xefb27a, 0x7a4a28); // warm tan skin (card art)
+  const skin = M(0xd98d52, 0x3a2008); // warm tan skin (card art), low emissive so it does not wash out
   const hairM = new THREE.MeshStandardMaterial({ color: 0x5e3a1c, emissive: 0x1e0e04, roughness: 0.65, metalness: 0.05 });
   const caps = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
   // rounded torso: capsule body + silver chest panel + glowing bubble emblem with ring
@@ -471,10 +471,10 @@ function makeHero() {
   head.add(mesh(geo.sphere, hairM, 0, 0.26, -0.22, 1.22, 1.02, 1.12)); // hair mass
   for (const [hx, hy, hz, hs] of [[-0.28, 0.56, -0.18, 0.46], [0, 0.6, -0.16, 0.48], [0.28, 0.56, -0.18, 0.46], [-0.46, 0.44, -0.24, 0.42], [0.46, 0.44, -0.26, 0.42], [-0.14, 0.5, -0.44, 0.46], [0.14, 0.52, -0.46, 0.44], [-0.38, 0.62, -0.3, 0.42], [0.38, 0.6, -0.32, 0.42], [0, 0.7, -0.28, 0.44], [-0.56, 0.26, -0.26, 0.4], [0.56, 0.24, -0.28, 0.4], [-0.3, 0.68, -0.4, 0.4], [0.24, 0.7, -0.38, 0.38], [-0.44, 0.56, -0.4, 0.38], [0.46, 0.54, -0.42, 0.38]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.8, hs)); // curly mass: small heavily-overlapping clumps
   for (const [hx, hy, hz, hs] of [[-0.34, 0.46, 0.36, 0.4], [-0.12, 0.5, 0.4, 0.44], [0.12, 0.5, 0.4, 0.44], [0.34, 0.46, 0.36, 0.4], [-0.24, 0.58, 0.28, 0.4], [0.06, 0.62, 0.26, 0.4], [0.26, 0.58, 0.26, 0.38]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // fringe sweeping over the top of the headband
-  for (const [hx, hy, hz, hs] of [[0.06, 0.78, 0.22, 0.44], [0.32, 0.7, 0.26, 0.4], [0.5, 0.56, 0.2, 0.34], [-0.18, 0.74, 0.22, 0.4], [-0.38, 0.62, 0.22, 0.34]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // swept curly quiff lifting at the front (card art)
+  for (const [hx, hy, hz, hs] of [[-0.3, 0.68, 0.26, 0.5], [0.08, 0.8, 0.24, 0.52], [0.44, 0.68, 0.2, 0.46], [0.64, 0.5, 0.12, 0.38]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // swept quiff: side part, fewer bigger locks sweeping across the front (card art)
   for (const [hx, hy, hz, hs] of [[-0.16, 0.46, 0.52, 0.3], [0.16, 0.47, 0.52, 0.3]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.7, hs)); // front curls overlapping the top of the goggle rims
   const hairHi = new THREE.MeshStandardMaterial({ color: 0x8a5a2e, emissive: 0x1e0e04, roughness: 0.4, metalness: 0.1 });
-  for (const [hx, hy, hz, hs] of [[-0.24, 0.62, -0.14, 0.3], [0.26, 0.64, -0.2, 0.28], [0, 0.5, 0.34, 0.24]]) head.add(mesh(geo.sphere, hairHi, hx, hy, hz, hs, hs * 0.7, hs)); // caramel highlights
+  for (const [hx, hy, hz, hs] of [[-0.24, 0.62, -0.14, 0.3], [0.26, 0.64, -0.2, 0.28], [0, 0.5, 0.34, 0.24], [0.14, 0.86, 0.18, 0.3], [0.48, 0.72, 0.16, 0.26]]) head.add(mesh(geo.sphere, hairHi, hx, hy, hz, hs, hs * 0.7, hs)); // caramel highlights, incl. lit quiff tips
   const band = mesh(geo.cyl, blue, 0, 0.34, 0, 1.16, 0.15, 1.16); head.add(band); // blue headband (card art)
   const gog = new THREE.Group(); gog.position.set(0, 0.34, 0.6); gog.rotation.x = -0.15; gog.scale.setScalar(0.42); head.add(gog); // goggles with lens centres right on the headband line, flush on the band (card art)
   for (const x of [-0.36, 0.36]) {
@@ -488,16 +488,21 @@ function makeHero() {
   for (const x of [-0.19, 0.19]) {
     head.add(mesh(geo.sphere, M(0xffffff, 0x999999), x, -0.02, 0.4, 0.36, 0.4, 0.15)); // huge glossy eye white
     head.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x5a2e10, roughness: 0.15, metalness: 0.1 }), x, -0.02, 0.5, 0.24, 0.27, 0.1)); // big glossy brown iris
+    head.add(mesh(new THREE.TorusGeometry(0.13, 0.025, 8, 20), M(0x2e1606), x, -0.02, 0.545)); // dark iris ring (card art)
     head.add(mesh(geo.sphere, M(0xffffff), x + 0.08, 0.08, 0.56, 0.07, 0.07, 0.03)); // single clear highlight
+    head.add(mesh(geo.sphere, M(0xffffff), x - 0.05, -0.1, 0.56, 0.035, 0.035, 0.02)); // second small highlight (card art)
+    head.add(mesh(geo.rbox, M(0x2a1608), x, 0.2, 0.48, 0.42, 0.06, 0.06).rotateZ(x > 0 ? -0.12 : 0.12)); // thick upper lash line
     head.add(mesh(geo.rbox, M(0x3a2010), x + (x > 0 ? 0.15 : -0.15), 0.14, 0.52, 0.12, 0.04, 0.02).rotateZ(x > 0 ? -0.5 : 0.5)); // lash flick
   }
-  for (const x of [-0.19, 0.19]) head.add(mesh(geo.rbox, M(0x4a2c14), x, 0.3, 0.42, 0.28, 0.09, 0.07)); // bold eyebrows
+  for (const x of [-0.19, 0.19]) head.add(mesh(geo.rbox, M(0x4a2c14), x, 0.32, 0.42, 0.28, 0.09, 0.07).rotateZ(x > 0 ? -0.18 : 0.18)); // bold arched eyebrows
   head.add(mesh(geo.sphere, M(0xeaa87c), 0, -0.16, 0.48, 0.09, 0.09, 0.07)); // nose
   head.add(mesh(geo.sphere, M(0x7a2020), 0, -0.34, 0.38, 0.42, 0.22, 0.12)); // wide open smile
   head.add(mesh(geo.rbox, M(0xffffff), 0, -0.27, 0.46, 0.3, 0.08, 0.05)); // teeth
   head.add(mesh(geo.sphere, M(0xe86a6a), 0, -0.41, 0.44, 0.2, 0.09, 0.06)); // tongue
   body.add(head); g.userData.head = head;
   body.add(mesh(geo.rboxS, M(0x1e4ee0, 0x0a1a55), 0, 0.9, 0, 1.1, 0.24, 0.74)); // blue belt
+  for (const x of [-0.34, 0.34]) { body.add(mesh(geo.rbox, M(0x2a5ef0, 0x0a2060), x, 0.88, 0.34, 0.24, 0.22, 0.14)); body.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), x, 0.97, 0.36, 0.26, 0.08, 0.15)); } // utility belt pouches with orange flaps (card art)
+  for (const x of [-0.31, 0.31]) body.add(mesh(geo.rbox, silver, x, 1.42, 0.42, 0.05, 0.72, 0.05)); // white suit panel seams (card art)
   body.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.9, 0.42, 0.16, 0.08, 0.16).rotateX(Math.PI / 2)); // orange belt buckle
   for (const z of [-0.08, 0.18, 0.44]) { body.add(mesh(geo.cyl, MS(0x4a9af0, 0x0a2a6a), -0.58, 0.9, z, 0.16, 0.34, 0.16)); body.add(mesh(geo.cyl, M(0xff9a2a), -0.58, 1.06, z, 0.17, 0.07, 0.17)); } // 3 belt canisters on the hip (card art)
   // red scarf + big flowing cape (curved, rippling)
@@ -513,7 +518,8 @@ function makeHero() {
   g.userData.foreL = new THREE.Group(); g.userData.foreR = new THREE.Group();
   for (const [grp, fore, x] of [[g.userData.armL, g.userData.foreL, -0.8], [g.userData.armR, g.userData.foreR, 0.8]]) {
     grp.position.set(x, 2.0, 0); grp.add(mesh(caps(0.22, 0.3), suit, 0, -0.22, 0, 1.05, 1.05, 1.05), mesh(geo.cyl, silver, 0, -0.44, 0, 0.42, 0.1, 0.42)); // tapered blue sleeve + white band
-    fore.position.set(0, -0.48, 0); fore.add(mesh(caps(0.19, 0.26), silver, 0, -0.18, 0), mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, -0.34, 0, 0.52, 0.1, 0.52), mesh(geo.cyl, blue, 0, -0.43, 0, 0.56, 0.14, 0.56), mesh(geo.cyl, M(0xffffff), 0, -0.52, 0, 0.54, 0.08, 0.54), mesh(geo.sphere, M(0xffffff, 0x99aabb), 0, -0.64, 0, 0.58, 0.58, 0.58)); // silver forearm guard, orange-blue-white glove cuff, big white glove (card art)
+    fore.position.set(0, -0.48, 0); fore.add(mesh(caps(0.19, 0.26), silver, 0, -0.18, 0), mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, -0.34, 0, 0.52, 0.1, 0.52), mesh(geo.cyl, blue, 0, -0.43, 0, 0.56, 0.14, 0.56), mesh(geo.cyl, M(0xffffff), 0, -0.52, 0, 0.54, 0.08, 0.54), mesh(geo.sphere, M(0xffffff, 0x99aabb), 0, -0.64, 0, 0.58, 0.58, 0.58)); // tapered glove cuff rings + fist
+    for (const kx of [-0.16, 0, 0.16]) fore.add(mesh(geo.sphere, M(0xf2f6fc, 0x99aabb), kx, -0.56, 0.22, 0.16, 0.14, 0.12)); // knuckle line on the gloved fist // silver forearm guard, orange-blue-white glove cuff, big white glove (card art)
     grp.add(fore); body.add(grp);
   } // arms pump with the elbows bent
   for (const [grp, shin, x] of [[g.userData.legL, g.userData.shinL, -0.32], [g.userData.legR, g.userData.shinR, 0.32]]) {
