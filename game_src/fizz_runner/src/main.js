@@ -21,7 +21,7 @@ const I = makeI18n(S);
 
 // Toy Town palettes: matte felt/wood colours, pastel pops, warm light.
 const LOOKS = {
-  city:     { skyTop: 0x4f9be0, skyBot: 0xd8ecfa, sun: 0xfff2dc, sunI: 1.6, hemiSky: 0xbfdcf8, hemiGnd: 0x77695a, hemiI: 0.85, fog: 0xc2dcec, fogFar: 200, grass: 0x598246, wall: [0xc4ad90, 0xb2bac0, 0xd0b896, 0xa49c8e], win: 0x44525e, lit: 0xffe2a0, litR: 0.12, accent: 0xd83a2a, tree: 0x4a7c3a, skySil: 0x5a6f8a, sunUv: [0.72, 0.28] },
+  city:     { skyTop: 0x2f86e8, skyBot: 0xd0e8fc, sun: 0xfff0d0, sunI: 1.9, hemiSky: 0xc4e0fa, hemiGnd: 0x8a7a5e, hemiI: 1.0, fog: 0xd2e4f4, fogFar: 260, grass: 0x5fae4e, wall: [0xf2b8c8, 0xbfe0c8, 0xf8e2b0, 0xb8d4f0], win: 0x3c4c5c, lit: 0xffe2a0, litR: 0.3, accent: 0xe84a3a, tree: 0x4a9a44, skySil: 0x7a94b8, sunUv: [0.72, 0.28] },
   downtown: { skyTop: 0x1e2c58, skyBot: 0xf8924c, sun: 0xffc890, sunI: 1.25, hemiSky: 0x8898c8, hemiGnd: 0x4a4038, hemiI: 0.75, fog: 0x9a7a68, fogFar: 180, grass: 0x4a6a40, wall: [0x8a7a6c, 0x6a7078, 0x9a8870, 0x5a6068], win: 0x1c2833, lit: 0xffd88a, litR: 0.45, accent: 0xffb82a, tree: 0x3f6a38, skySil: 0x2c3450, sunUv: [0.3, 0.42] },
   shops:    { skyTop: 0x101a3c, skyBot: 0x3c4a7c, sun: 0xaac8ff, sunI: 0.7, hemiSky: 0x5a6a9a, hemiGnd: 0x3a3440, hemiI: 0.7, fog: 0x2c3a5c, fogFar: 150, grass: 0x3c5638, wall: [0x7a7268, 0x5c6470, 0x8a7a6a, 0x646a74], win: 0x141c28, lit: 0xfff0b8, litR: 0.6, accent: 0x3ae0d0, tree: 0x3a6034, skySil: 0x1c2438, sunUv: [0.6, 0.2], neon: true },
   industry: { skyTop: 0x8a98a8, skyBot: 0xd8dcda, sun: 0xf0ead8, sunI: 1.1, hemiSky: 0xb8c0c8, hemiGnd: 0x5c564c, hemiI: 0.9, fog: 0xb8bcb8, fogFar: 170, grass: 0x5a7048, wall: [0xb09c84, 0x929498, 0xb8a488, 0x84888e], win: 0x3c4a56, lit: 0xd8e8f0, litR: 0.1, accent: 0xe8782a, tree: 0x4a6a3c, skySil: 0x5c646e, sunUv: [0.25, 0.3] },
@@ -218,7 +218,7 @@ function texCanvas(key, w, hgt, fn, repX = 1, repY = 1) {
 const hx = (c) => `#${c.toString(16).padStart(6, '0')}`;
 function asphaltTex(repY) {
   return texCanvas('asphalt', 256, 256, (c, w, h) => {
-    c.fillStyle = '#35383d'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#454a54'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 2400; i++) { const v = 42 + srnd() * 46; c.fillStyle = `rgba(${v},${v},${v + 6},${0.15 + srnd() * 0.22})`; c.fillRect(srnd() * w, srnd() * h, 1.6, 1.6); }
     for (let i = 0; i < 6; i++) { c.strokeStyle = 'rgba(16,17,20,0.55)'; c.lineWidth = 0.8 + srnd(); c.beginPath(); let x = srnd() * w, y = srnd() * h; c.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (srnd() - 0.5) * 46; y += (srnd() - 0.5) * 46; c.lineTo(x, y); } c.stroke(); }
     for (let i = 0; i < 3; i++) { c.fillStyle = 'rgba(22,23,27,0.4)'; c.fillRect(srnd() * w, srnd() * h, 28 + srnd() * 44, 18 + srnd() * 30); }
@@ -226,7 +226,7 @@ function asphaltTex(repY) {
 }
 function sidewalkTex(repY) {
   return texCanvas('sidewalk', 128, 128, (c, w, h) => {
-    c.fillStyle = '#8d887d'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#b4aea0'; c.fillRect(0, 0, w, h);
     for (let i = 0; i < 700; i++) { const v = 105 + srnd() * 32; c.fillStyle = `rgba(${v},${v - 4},${v - 12},${0.12 + srnd() * 0.18})`; c.fillRect(srnd() * w, srnd() * h, 1.4, 1.4); }
     c.strokeStyle = 'rgba(60,56,50,0.7)'; c.lineWidth = 2;
     for (let x = 0; x <= w; x += 42) { c.beginPath(); c.moveTo(x, 0); c.lineTo(x, h); c.stroke(); }
@@ -318,6 +318,11 @@ function skyTex(top, bot, sunCol, sunU, sunV) {
     sg.addColorStop(0, hx(sunCol)); sg.addColorStop(0.25, `${hx(sunCol)}cc`); sg.addColorStop(1, 'rgba(255,255,255,0)');
     c.fillStyle = sg; c.fillRect(0, 0, w, h);
     c.fillStyle = hx(sunCol); c.beginPath(); c.arc(sx, sy, 12, 0, 7); c.fill();
+    for (let i = 0; i < 7; i++) { // soft toy clouds
+      const cx = srnd() * w, cy = h * (0.12 + srnd() * 0.4), r = 10 + srnd() * 14;
+      c.fillStyle = 'rgba(255,255,255,0.85)';
+      for (const [ox, oy, rr] of [[0, 0, r], [r * 0.8, r * 0.15, r * 0.7], [-r * 0.8, r * 0.18, r * 0.65], [r * 0.2, -r * 0.4, r * 0.6]]) { c.beginPath(); c.arc(cx + ox, cy + oy, rr, 0, 7); c.fill(); }
+    }
   });
 }
 
