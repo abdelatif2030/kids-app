@@ -468,8 +468,13 @@ function makeHero() {
   cape.position.set(0, 1.55, -0.46); cape.rotation.x = 0.32; body.add(cape);
   g.userData.cape = cape; g.userData.capeBase = capeGeo.attributes.position.array.slice();
   g.userData.armL = new THREE.Group(); g.userData.armR = new THREE.Group(); g.userData.legL = new THREE.Group(); g.userData.legR = new THREE.Group();
+  g.userData.shinL = new THREE.Group(); g.userData.shinR = new THREE.Group();
   for (const [grp, x] of [[g.userData.armL, -0.74], [g.userData.armR, 0.74]]) { grp.position.set(x, 2.02, 0); grp.add(mesh(geo.cyl, suit, 0, -0.42, 0, 0.32, 0.85, 0.32), mesh(geo.sphere, blue, 0, -0.94, 0, 0.38, 0.38, 0.38)); body.add(grp); } // red sleeves, blue gloves
-  for (const [grp, x] of [[g.userData.legL, -0.3], [g.userData.legR, 0.3]]) { grp.position.set(x, 1.0, 0); grp.add(mesh(geo.cyl, blue, 0, -0.44, 0, 0.36, 0.88, 0.36), mesh(geo.rboxS, blue, 0, -0.97, 0.15, 0.42, 0.26, 0.64)); body.add(grp); } // blue pants + boots
+  for (const [grp, shin, x] of [[g.userData.legL, g.userData.shinL, -0.3], [g.userData.legR, g.userData.shinR, 0.3]]) {
+    grp.position.set(x, 1.0, 0); grp.add(mesh(geo.cyl, blue, 0, -0.24, 0, 0.36, 0.5, 0.36)); // thigh
+    shin.position.set(0, -0.48, 0); shin.add(mesh(geo.cyl, blue, 0, -0.22, 0, 0.32, 0.46, 0.32), mesh(geo.rboxS, blue, 0, -0.49, 0.13, 0.42, 0.26, 0.64)); // shin + boot
+    grp.add(shin); body.add(grp);
+  } // blue pants + boots, knees bend in the run cycle
   g.add(body); g.userData.body = body;
   g.userData.shadow = mesh(new THREE.CircleGeometry(0.85, 20), new THREE.MeshBasicMaterial({ color: 0x1a2030, transparent: true, opacity: 0.28 }), 0, 0.03, 0); g.userData.shadow.rotation.x = -Math.PI / 2; g.add(g.userData.shadow);
   g.userData.shield = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0x7ae0ff, transparent: true, opacity: 0.32 }), 0, 1.6, 0, 3.2, 3.2, 3.2); g.userData.shield.visible = false; g.add(g.userData.shield);
@@ -811,6 +816,7 @@ class Game {
       hr.position.set(-r.x, r.y, zr);
       const b = hr.userData.body; const running = r.y < 0.05;
       hr.userData.legL.rotation.x = running ? Math.sin(k) * 0.95 : -0.7; hr.userData.legR.rotation.x = running ? -Math.sin(k) * 0.95 : 0.55;
+      hr.userData.shinL.rotation.x = running ? Math.max(0, -Math.cos(k)) * 1.35 : 1.1; hr.userData.shinR.rotation.x = running ? Math.max(0, Math.cos(k)) * 1.35 : 0.4; // knees fold on the swing, straight on the plant
       hr.userData.armL.rotation.x = running ? -Math.sin(k) * 0.95 : -2.6 + (r.stunt ? Math.sin(this.clock * 20) * 0.3 : 0); hr.userData.armR.rotation.x = running ? Math.sin(k) * 0.95 : -2.6;
       b.rotation.x = r.slide > 0 ? -1.1 : 0.14;
       b.position.y = r.slide > 0 ? -0.55 : running ? Math.abs(Math.sin(k)) * 0.14 : 0;
@@ -851,6 +857,7 @@ class Game {
     } else {
       this.hero.position.set(0, 0, zr + 4);
       this.hero.userData.legL.rotation.x = Math.sin(this.clock * 12) * 0.9; this.hero.userData.legR.rotation.x = -Math.sin(this.clock * 12) * 0.9;
+      this.hero.userData.shinL.rotation.x = Math.max(0, -Math.cos(this.clock * 12)) * 1.35; this.hero.userData.shinR.rotation.x = Math.max(0, Math.cos(this.clock * 12)) * 1.35;
       this.hero.userData.armL.rotation.x = Math.sin(this.clock * 12) * 0.9; this.hero.userData.armR.rotation.x = -Math.sin(this.clock * 12) * 0.9;
       this.streaks.forEach((s) => { s.material.opacity = 0; });
     }
