@@ -134,7 +134,8 @@ class Game {
     this.lightDots(0);
     this.sign = h('div', { class: 'ls-sign' });
     this.signText = h('span');
-    this.sign.append(h('i', {}, '🔷'), this.signText, h('button', { class: 'ls-again', 'aria-label': sh.t('again'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
+    this.signIcon = h('canvas', { width: 48, height: 48, style: 'width:1.4em;height:1.4em' });
+    this.sign.append(this.signIcon, this.signText, h('button', { class: 'ls-again', 'aria-label': sh.t('again'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
     sh.layer.append(this.sign);
     sh.sound.setMode('play');
     for (const f of this.filled.values()) this.st.scene.remove(f);
@@ -173,6 +174,17 @@ class Game {
     this.st.focus = null;
     const a = this._asked();
     this.signText.textContent = question(a.s, a.c);
+    const ic = this.signIcon.getContext('2d');
+    ic.clearRect(0, 0, 48, 48);
+    ic.fillStyle = a.c ? a.c.hex : '#8a8a9a';
+    ic.beginPath();
+    const sh2 = a.s.id;
+    if (sh2 === 'circle') ic.arc(24, 24, 18, 0, Math.PI * 2);
+    else if (sh2 === 'square') ic.roundRect(8, 8, 32, 32, 6);
+    else if (sh2 === 'triangle') { ic.moveTo(24, 6); ic.lineTo(42, 40); ic.lineTo(6, 40); ic.closePath(); }
+    else if (sh2 === 'star') { for (let k = 0; k < 10; k++) { const r = k % 2 ? 9 : 19, an = -Math.PI / 2 + k * Math.PI / 5; ic[k ? 'lineTo' : 'moveTo'](24 + r * Math.cos(an), 24 + r * Math.sin(an)); } ic.closePath(); }
+    else { ic.moveTo(24, 42); ic.bezierCurveTo(-6, 20, 12, 0, 24, 14); ic.bezierCurveTo(36, 0, 54, 20, 24, 42); } // heart
+    ic.fill();
     this.sign.classList.remove('pop');
     void this.sign.offsetWidth;
     this.sign.classList.add('pop');
