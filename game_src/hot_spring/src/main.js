@@ -383,8 +383,11 @@ class Game {
     g.fillRect(0, Math.max(0, gy0 - pm * 0.5), W, H);
     g.fillStyle = '#f4f9fd';
     g.beginPath(); g.roundRect(this._sx(0), this._sy(0), SIZE.w * pm, SIZE.h * pm, pm * 1.5); g.fill();
+    { const x0 = this._sx(0), y0 = this._sy(0), fw = SIZE.w * pm, fh = SIZE.h * pm; const lg = g.createLinearGradient(x0, y0, x0 + fw * 0.6, y0 + fh); lg.addColorStop(0, 'rgba(255,240,215,.55)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(120,150,210,.35)'); g.fillStyle = lg; g.beginPath(); g.roundRect(x0, y0, fw, fh, pm * 1.5); g.fill();
+      g.strokeStyle = 'rgba(150,175,210,.35)'; g.lineWidth = pm * 0.12; for (let i = 0; i < 26; i++) { const bx = x0 + ((i * 17.3) % SIZE.w) * pm, by = y0 + ((i * 9.1 + 4) % SIZE.h) * pm; g.beginPath(); g.moveTo(bx - pm * 1.2, by); g.quadraticCurveTo(bx, by - pm * 0.5, bx + pm * 1.2, by); g.stroke(); }
+      for (let i = 0; i < 70; i++) { const bx = x0 + ((i * 13.7) % SIZE.w) * pm, by = y0 + ((i * 7.9 + 2) % SIZE.h) * pm; const tw = 0.4 + 0.6 * Math.abs(Math.sin(this.clock * 1.6 + i)); g.fillStyle = `rgba(255,255,255,${0.5 * tw})`; g.fillRect(bx - pm * 0.05, by - pm * 0.18, pm * 0.1, pm * 0.36); g.fillRect(bx - pm * 0.18, by - pm * 0.05, pm * 0.36, pm * 0.1); } }
     g.fillStyle = 'rgba(170,200,228,.4)';
-    for (const d of DECOR.drifts) { g.beginPath(); g.ellipse(this._sx(d.x), this._sy(d.y), pm * d.w, pm * d.w * 0.34, 0, 0, 6.3); g.fill(); }
+    for (const d of DECOR.drifts) { g.beginPath(); g.ellipse(this._sx(d.x), this._sy(d.y), pm * d.w, pm * d.w * 0.34, 0, 0, 6.3); g.fill(); } g.fillStyle = 'rgba(255,255,255,.7)'; for (const d of DECOR.drifts) { g.beginPath(); g.ellipse(this._sx(d.x), this._sy(d.y) - pm * d.w * 0.08, pm * d.w * 0.86, pm * d.w * 0.24, 0, 0, 6.3); g.fill(); }
     this._paths(g);
     this._spring(g, c);
     this._pad(g, c);

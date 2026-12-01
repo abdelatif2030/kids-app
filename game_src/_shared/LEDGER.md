@@ -114,3 +114,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - honey_farm: lit striped grass, tufts, dirt path, curb, vignette.
 - sweet_tray: sweets 14% bigger, contact shadows.
 - sky_capy: plane 1.5x, pilot head turned and larger.
+- hot_spring: sunlit snow gradient, wind ripples, sparkles, lit drifts.
