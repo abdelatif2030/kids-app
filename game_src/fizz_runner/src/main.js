@@ -15,6 +15,7 @@ const ICONS = {
   can: _IC('<path d="M8 4h8l1 3v11a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18V7l1-3z"/><path d="M7 7h10"/><path d="M8.5 12h7"/>'),
   run: _IC('<circle cx="15" cy="4.5" r="2"/><path d="M13 7l-3 5 3 2 2 5"/><path d="M10 12l-4 2"/><path d="M13 14l-4 4"/>'),
   play: _IC('<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>'),
+  pause: _IC('<path d="M6 4h4.5v16H6zM13.5 4H18v16h-4.5z" fill="currentColor" stroke="none"/>'),
   restart: _IC('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'),
   home: _IC('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
   lock: _IC('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
@@ -615,7 +616,7 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
     this.low = (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
-    if (!document.getElementById('fz-style')) document.head.append(h('style', { id: 'fz-style' }, css('fz', '#ff8a5a', '#e8562a', '#fff0c8') + '.fz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6);width:100%}.fz-env{border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);font-family:inherit;color:#fff;font-weight:900;padding:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);font-size:calc(var(--u)*2.6);min-height:calc(var(--u)*22);cursor:pointer;justify-content:flex-end}.fz-env.lock{filter:grayscale(1) brightness(.6)}.fz-menu{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%}.fz-row{display:flex;justify-content:space-between;width:100%;font-weight:900;font-size:calc(var(--u)*3.2)}'));
+    if (!document.getElementById('fz-style')) document.head.append(h('style', { id: 'fz-style' }, css('fz', '#ff8a5a', '#e8562a', '#fff0c8') + '.fz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6);width:100%}.fz-env{border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);font-family:inherit;color:#fff;font-weight:900;padding:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);font-size:calc(var(--u)*2.6);min-height:calc(var(--u)*22);cursor:pointer;justify-content:flex-end}.fz-env.lock{filter:grayscale(1) brightness(.6)}.fz-menu{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%}.fz-row{display:flex;justify-content:space-between;width:100%;font-weight:900;font-size:calc(var(--u)*3.2)}.fz-card{scrollbar-width:none}.fz-card::-webkit-scrollbar{display:none}'));
     this.root = h('div', { class: 'fz-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.layer = h('div', { class: 'fz-layer' });
@@ -798,8 +799,8 @@ class Game {
   showScores() {
     this._clear(); const ar = I.getLang() !== 'en';
     const rows = ENVS.map((e, i) => h('div', { class: 'fz-row' }, h('span', {}, ar ? e.ar : e.en), h('span', {}, this.save.best[i] ? I.num(this.save.best[i]) : '—')));
-    const ms = MISSIONS.map((m) => h('div', { class: 'fz-row' }, h('span', {}, ar ? m.ar : m.en), h('span', {}, this.save.done[m.id] ? '✅' : '▫️')));
-    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-title' }, '🏆 ', I.t('high')), ...rows, h('div', { class: 'fz-title', style: 'font-size:calc(var(--u)*5)' }, I.t('missions')), ...ms, h('div', { class: 'fz-row' }, h('span', {}, I.t('total')), h('span', {}, I.num(this.save.totalCans))), h('div', { class: 'fz-row' }, h('span', {}, I.t('dist')), h('span', {}, `${I.num(this.save.totalDist)} ${I.t('m')}`)), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
+    const ms = MISSIONS.map((m) => h('div', { class: 'fz-row' }, h('span', {}, ar ? m.ar : m.en), h('span', {}, this.save.done[m.id] ? ic('star') : ic('starO'))));
+    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card', style: 'gap:calc(var(--u)*1.1)' }, h('div', { class: 'fz-title' }, ic('trophy'), I.t('high')), ...rows, h('div', { class: 'fz-title', style: 'font-size:calc(var(--u)*4)' }, I.t('missions')), ...ms, h('div', { class: 'fz-row' }, h('span', {}, I.t('total')), h('span', {}, I.num(this.save.totalCans))), h('div', { class: 'fz-row' }, h('span', {}, I.t('dist')), h('span', {}, `${I.num(this.save.totalDist)} ${I.t('m')}`)), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
   }
 
   showSettings() {
@@ -817,7 +818,7 @@ class Game {
     this.mode = 'play'; this.paused = false; this.shake = 0; this.fx = []; this.lean = 0; this.stretch = 0; this.squash = 0;
     this._clear(); this.sound.setMode(true); this._say('go');
     this.scoreEl = h('span', {}, ''); this.canEl = h('span', {}, ''); this.distEl = h('span', {}, ''); this.pwrEl = h('span', {}, '');
-    const pause = h('button', { class: 'fz-round', 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, '⏸');
+    const pause = h('button', { class: 'fz-round', 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, ic('pause'));
     this.layer.append(h('div', { class: 'fz-top' }, pause, h('div', { class: 'fz-pill' }, this.scoreEl), h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*.8);align-items:flex-end' }, h('div', { class: 'fz-pill' }, this.canEl), h('div', { class: 'fz-pill' }, this.distEl))), h('div', { class: 'fz-pill', style: 'position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*16)' }, this.pwrEl));
     this.hintEl = h('div', { class: 'fz-hint', style: 'top:calc(var(--u)*26)' }); this.layer.append(this.hintEl); this._soundPill(); this.hint(I.t('how'), 3500);
   }
