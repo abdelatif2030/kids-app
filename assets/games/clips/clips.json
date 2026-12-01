@@ -1,27 +1,27 @@
 {
  "boy_jump": {
-  "file": "boy_jump.webp",
+  "file": "boy_jump_v2.webp",
   "frames": 24,
   "cols": 8,
   "rows": 3,
-  "w": 466,
-  "h": 588,
+  "w": 144,
+  "h": 182,
   "fps": 12,
   "loop": false,
-  "px": 504,
-  "ground": 585
+  "px": 156,
+  "ground": 181
  },
  "boy_laugh": {
-  "file": "boy_laugh.webp",
+  "file": "boy_laugh_v2.webp",
   "frames": 36,
   "cols": 12,
   "rows": 3,
-  "w": 336,
-  "h": 586,
+  "w": 96,
+  "h": 167,
   "fps": 12,
   "loop": false,
-  "px": 504,
-  "ground": 583
+  "px": 144,
+  "ground": 166
  },
  "boy_idle": {
   "file": "boy_idle.webp",
@@ -36,43 +36,43 @@
   "ground": 515
  },
  "boy_clap": {
-  "file": "boy_clap.webp",
+  "file": "boy_clap_v2.webp",
   "frames": 30,
   "cols": 17,
   "rows": 2,
-  "w": 234,
-  "h": 408,
+  "w": 68,
+  "h": 118,
   "fps": 12,
   "loop": false,
-  "px": 396,
+  "px": 115,
   "loopSec": 2.5,
-  "ground": 406
+  "ground": 117
  },
  "boy_walk": {
-  "file": "boy_walk.webp",
+  "file": "boy_walk_v2.webp",
   "frames": 16,
   "cols": 8,
   "rows": 2,
-  "w": 512,
-  "h": 398,
+  "w": 144,
+  "h": 112,
   "fps": 12,
   "loop": true,
-  "px": 385,
+  "px": 108,
   "loopSec": 1.3333333333333333,
-  "ground": 400
+  "ground": 113
  },
  "boy_wave": {
-  "file": "boy_wave.webp",
+  "file": "boy_wave_v2.webp",
   "frames": 34,
   "cols": 8,
   "rows": 5,
-  "w": 512,
-  "h": 368,
+  "w": 144,
+  "h": 104,
   "fps": 12,
   "loop": false,
-  "px": 361,
+  "px": 102,
   "loopSec": 2.8333333333333335,
-  "ground": 371
+  "ground": 105
  },
  "girl_idle": {
   "file": "girl_idle.webp",
@@ -88,68 +88,68 @@
   "ground": 354
  },
  "girl_jump": {
-  "file": "girl_jump.webp",
+  "file": "girl_jump_v2.webp",
   "frames": 34,
   "cols": 6,
   "rows": 6,
-  "w": 596,
-  "h": 402,
+  "w": 192,
+  "h": 130,
   "fps": 12,
   "loop": false,
-  "px": 346,
+  "px": 112,
   "loopSec": 2.8333333333333335,
-  "ground": 401
+  "ground": 130
  },
  "girl_laugh": {
-  "file": "girl_laugh.webp",
+  "file": "girl_laugh_v2.webp",
   "frames": 36,
   "cols": 18,
   "rows": 2,
-  "w": 226,
-  "h": 382,
+  "w": 64,
+  "h": 108,
   "fps": 12,
   "loop": false,
-  "px": 339,
+  "px": 96,
   "loopSec": 3,
-  "ground": 379
+  "ground": 107
  },
  "girl_walk": {
-  "file": "girl_walk.webp",
+  "file": "girl_walk_v2.webp",
   "frames": 14,
   "cols": 14,
   "rows": 1,
-  "w": 252,
-  "h": 372,
+  "w": 82,
+  "h": 121,
   "fps": 12,
   "loop": true,
-  "px": 349,
+  "px": 114,
   "loopSec": 1.1666666666666667,
-  "ground": 368
+  "ground": 120
  },
  "girl_clap": {
-  "file": "girl_clap.webp",
+  "file": "girl_clap_v2.webp",
   "frames": 30,
   "cols": 18,
   "rows": 2,
-  "w": 216,
-  "h": 366,
+  "w": 64,
+  "h": 108,
   "fps": 12,
   "loop": false,
-  "px": 336,
+  "px": 99,
   "loopSec": 2.5,
-  "ground": 364
+  "ground": 107
  },
  "girl_wave": {
-  "file": "girl_wave.webp",
+  "file": "girl_wave_v2.webp",
   "frames": 34,
   "cols": 16,
   "rows": 3,
-  "w": 248,
-  "h": 354,
+  "w": 72,
+  "h": 103,
   "fps": 12,
   "loop": false,
-  "px": 337,
+  "px": 98,
   "loopSec": 2.8333333333333335,
-  "ground": 353
+  "ground": 103
  }
 }

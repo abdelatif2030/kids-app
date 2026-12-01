@@ -82,16 +82,24 @@ export function withClips(kind, actor, height = 3.6) {
     const e = c.entry;
     c.mesh.material.map.offset.set((f % e.cols) / e.cols, 1 - (Math.floor(f / e.cols) + 1) / e.rows);
   };
+  let pending = null; // an act whose clip was still downloading when it was called
+  let time0 = 0;
   const baseAct = actor.act;
   const baseUpdate = actor.update;
   actor.act = (name) => {
     baseAct(name);
     const entry = MANIFEST && MANIFEST[`${kind}_${CLIP_FOR[name]}`];
     // only swap to a clip once its picture is really loaded, otherwise the hero would vanish while it downloads
-    if (entry && meshFor(entry).material.map.image) play(entry, !!entry.loop); else stop();
+    if (entry && meshFor(entry).material.map.image) { pending = null; play(entry, !!entry.loop); }
+    else { pending = entry ? { entry, at: time0 } : null; stop(); } // picture is on its way: play it as soon as it lands
   };
   actor.update = (dt, time) => {
     baseUpdate(dt, time);
+    time0 = time;
+    if (pending) {
+      if (time - pending.at > 1.5) pending = null; // too late, the moment has passed
+      else if (pending.entry && meshFor(pending.entry).material.map.image) { const pe = pending.entry; pending = null; play(pe, !!pe.loop); }
+    }
     if (!cur) { startIdle(); if (!cur) return; }
     cur.t += dt;
     const e = cur.entry;
@@ -100,7 +108,8 @@ export function withClips(kind, actor, height = 3.6) {
     if (f >= e.frames) { if (cur.loop) f %= e.frames; else { stop(); return; } }
     showFrame(cur, f);
   };
-  // start downloading this hero's clips right away
-  loadClips().then((m) => { for (const [k, e] of Object.entries(m || {})) if (k.startsWith(`${kind}_`)) meshFor(e); });
+  // Perf (2026-12-01): only the idle pose is fetched up front. The other clips (jump, laugh, clap, walk, wave) are fetched
+  // the first time their act is played, so the phone decodes one small sheet at a time instead of six at once.
+  loadClips().then((m) => { const e = m && m[`${kind}_idle`]; if (e) meshFor(e); });
   return actor;
 }

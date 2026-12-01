@@ -32,12 +32,32 @@
   Cache-Control: no-cache
 
 /assets/AssetManifest.bin.json
-  Cache-Control: no-cache
+  Cache-Control: public, max-age=600
 
 /assets/FontManifest.json
   Cache-Control: no-cache
 
-# Speed (2026-11-21): the games' scripts, posters and pictures are re-checked at most every 10 minutes (was: on every open),
-# so opening a game a second time does not wait for the server; an update still shows up within 10 minutes.
-/assets/assets/games/*
-  Cache-Control: no-cache
+# Speed (2026-12-01): long caching for the heavy files that are not rewritten in place.
+# Cloudflare joins the Cache-Control of EVERY rule that matches a URL, so these patterns must never overlap
+# (that is why the old "no-cache" catch-all for assets/games/* made every game file uncacheable).
+# Pictures, voices, 3D models and the drawing engine are cached for a year and marked immutable. A changed picture or
+# voice file must get a NEW file name when it is replaced, or returning visitors keep the old one.
+/canvaskit/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/assets/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.webp
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.mp3
+  Cache-Control: public, max-age=31536000, immutable
+/assets/*.glb
+  Cache-Control: public, max-age=31536000, immutable
+# Game scripts, pages and clip lists are rewritten in place: re-checked at most every 10 minutes.
+/assets/assets/games/*.js
+  Cache-Control: public, max-age=600
+/assets/assets/games/*.html
+  Cache-Control: public, max-age=600
+/assets/assets/games/*.json
+  Cache-Control: public, max-age=600
