@@ -235,7 +235,7 @@ class Game {
     const before = tw.p;
     const res = tw.tap(th.id);
     const G = this._geo();
-    if (res.type === 'locked') { this._float(sp.x, sp.y - sp.s * 0.9, '🔑?', '#ffd23a'); this.sound.play('no'); this._hint(t('needKey'), 2.2); this.anim.set(th.id, { hit: 0, shake: 0.4 }); return 'back'; }
+    if (res.type === 'locked') { this._float(sp.x, sp.y - sp.s * 0.9, 'مفتاح؟', '#ffd23a'); this.sound.play('no'); this._hint(t('needKey'), 2.2); this.anim.set(th.id, { hit: 0, shake: 0.4 }); return 'back'; }
     if (res.type === 'lose') {
       this.sound.play('lose');
       this.shakeHero = 0.5;
@@ -255,10 +255,11 @@ class Game {
     else if (kind === 'potion') { this.sound.play('potion'); this._float(sp.x, sp.y - sp.s * 1.1, `+${fmt(res.gain)}`, '#ff98a8'); }
     else if (kind === 'crystal') { this.sound.play('crystal'); this._float(sp.x, sp.y - sp.s * 1.1, `+${fmt(res.gain)}`, '#e0a0ff'); }
     else if (kind === 'mult') { this.sound.play('crystal'); this._float(sp.x, sp.y - sp.s * 1.1, `×${th.mul}`, '#ffd23a'); this.sound.play('power'); }
-    else if (kind === 'key') { this.sound.play('key'); this._float(sp.x, sp.y - sp.s * 1.1, '🔑', '#ffd23a'); }
+    else if (kind === 'key') { this.sound.play('key'); this._float(sp.x, sp.y - sp.s * 1.1, '+مفتاح', '#ffd23a'); }
     else if (kind === 'chest') { this.sound.play('chest'); this._float(sp.x, sp.y - sp.s * 1.1, `+${fmt(res.gain)}`, '#ffd23a'); }
     this.powerShown = this.powerShown ?? before;
     this.puff = 0.35;
+    if (kind === 'enemy' || kind === 'boss') this.camShake = kind === 'boss' ? 0.5 : 0.22;
     this.gainPulse = 1;
     if (res.cleared) {
       this.clearedAt = 0.6;
@@ -481,6 +482,7 @@ class Game {
     else { this.camIdx += (tw.index - this.camIdx) * Math.min(1, dt * 5); if (Math.abs(this.camIdx - tw.index) < 0.002) this.camIdx = tw.index; }
     // pulse timers
     if (this.puff) this.puff = Math.max(0, this.puff - dt);
+    if (this.camShake > 0) { this.camShake = Math.max(0, this.camShake - dt); const m = this.camShake * (this.u || 8) * 1.4; this.root.style.transform = `translate(${(Math.sin(this.camShake * 90) * m).toFixed(1)}px,${(Math.cos(this.camShake * 70) * m * 0.6).toFixed(1)}px)`; if (!this.camShake) this.root.style.transform = ''; }
     if (this.gainPulse) this.gainPulse = Math.max(0, this.gainPulse - dt * 2);
     if (this.shakeHero) this.shakeHero = Math.max(0, this.shakeHero - dt);
     for (const [id, a] of this.anim) { if (a.hit > 0 && a.hit < 1) a.hit = Math.min(1, a.hit + dt * 2.8); if (a.shake) a.shake = Math.max(0, a.shake - dt); if (a.hit >= 1 && !tw.gone.has(id)) a.hit = 0; }
@@ -642,7 +644,7 @@ class Game {
         if (th.type === 'enemy' || th.type === 'boss') drawBubble(g, fmt(th.power), x, ly, bs * (th.type === 'boss' ? 0.9 : 1.0), tw.isGreen(th) ? 'green' : 'red', true);
         else if (th.type === 'sword' || th.type === 'potion' || th.type === 'chest' || th.type === 'crystal') drawBubble(g, `+${fmt(th.add)}`, x, ly, bs, 'gold', false);
         else if (th.type === 'mult') drawBubble(g, `×${th.mul}`, x, ly, bs, 'purple', false);
-        else if (th.type === 'key') drawBubble(g, '🔑', x, ly, bs, 'blue', false);
+        else if (th.type === 'key') drawBubble(g, 'مفتاح', x, ly, bs, 'blue', false);
         // a green glow around beatable foes
         if (live && (th.type === 'enemy' || th.type === 'boss') && tw.isGreen(th) && this.mode === 'play') {
           g.strokeStyle = `rgba(90,255,110,${0.35 + 0.25 * Math.sin(time * 5)})`; g.lineWidth = sp.s * 0.05;
