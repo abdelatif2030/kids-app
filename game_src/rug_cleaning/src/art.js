@@ -170,6 +170,7 @@ export function drawFrame(g, x, y, w, h, u) {
 export function drawTool(g, kind, x, y, r, a, k) {
   g.save(); g.translate(x, y);
   g.lineJoin = 'round'; g.lineCap = 'round';
+  if (kind !== 'squeegee') { const sg = g.createRadialGradient(r * 0.25, r * 0.3, 0, r * 0.25, r * 0.3, r * 1.1); sg.addColorStop(0, 'rgba(40,20,5,.38)'); sg.addColorStop(1, 'rgba(40,20,5,0)'); g.fillStyle = sg; g.beginPath(); g.ellipse(r * 0.25, r * 0.3, r * 1.1, r * 0.7, 0, 0, 6.3); g.fill(); }
   if (kind !== 'squeegee') { g.strokeStyle = k.active ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.55)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.arc(0, 0, r, 0, 6.3); g.stroke(); g.setLineDash([]); }
   if (kind === 'beat') {
     const s = 1 + k.hit * 0.3; g.translate(r * 0.9, -r * 1.1); g.rotate(0.6 - k.hit * 0.5);
