@@ -46,6 +46,14 @@ export const CSS = `
 .gb-menu{position:absolute;left:50%;bottom:max(calc(var(--u)*8),env(safe-area-inset-bottom));transform:translateX(-50%);width:calc(var(--u)*70);display:flex;flex-direction:column;gap:calc(var(--u)*2.4);align-items:center}
 .gb-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*30);transform:translateX(-50%);z-index:30;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
 .gb-land .gb-card{width:calc(var(--u)*100)}
+/* landscape: the result card must fit without scrolling, so every row shrinks (the buttons were below the fold at 960x540) */
+.gb-land .gb-card{padding:calc(var(--u)*2.2) calc(var(--u)*4);gap:calc(var(--u)*1.1);width:calc(var(--u)*104);max-height:calc(var(--u)*88)}
+.gb-land .gb-card h2{font-size:calc(var(--u)*5.6)}
+.gb-land .gb-big{font-size:calc(var(--u)*8.5)}
+.gb-land .gb-stars{font-size:calc(var(--u)*6.6);letter-spacing:calc(var(--u)*.6)}
+.gb-land .gb-sub{font-size:calc(var(--u)*3.1)}
+.gb-land .gb-btn{min-height:calc(var(--u)*8.2);font-size:calc(var(--u)*4.2);padding:calc(var(--u)*.8) calc(var(--u)*4)}
+.gb-land .gb-btn.blue{font-size:calc(var(--u)*3.8)}
 .gb-land .gb-logo{top:calc(var(--u)*8)}
 `;
 

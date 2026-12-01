@@ -20,10 +20,10 @@ function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, s
   return g;
 }
 const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const S = (r, seg = 10) => new THREE.SphereGeometry(r, Math.min(seg, 8), 6);
-const Cy = (rt, rb, h, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, Math.min(seg, 8));
-const Co = (r, h, seg = 10) => new THREE.ConeGeometry(r, h, seg);
-const T = (r, t, seg = 12) => new THREE.TorusGeometry(r, t, 6, seg);
+const S = (r, seg = 8) => new THREE.SphereGeometry(r, Math.min(seg, 6), 4);
+const Cy = (rt, rb, h, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, Math.min(seg, 6));
+const Co = (r, h, seg = 8) => new THREE.ConeGeometry(r, h, Math.min(seg, 8));
+const T = (r, t, seg = 10) => new THREE.TorusGeometry(r, t, 4, Math.min(seg, 8));
 
 function wheels(out, len, wid, r, y = r) {
   for (const z of [-len * 0.32, len * 0.32]) for (const s of [-1, 1]) out.push(part(Cy(r, r, 0.12, 12), 0x1a1a1e, s * wid * 0.5, y, z, 0, 0, Math.PI / 2));
@@ -45,12 +45,12 @@ function car(body, roof = body, extra = []) {
 export const KIND_PARTS = {
   candy: () => [part(S(0.35), 0xff5ab8), part(Co(0.18, 0.3), 0xffe23a, 0.45, 0, 0, 0, 0, -Math.PI / 2), part(Co(0.18, 0.3), 0xffe23a, -0.45, 0, 0, 0, 0, Math.PI / 2)].map((g) => g.translate(0, 0.35, 0)),
   apple: () => [part(S(0.45, 12), 0xe8322a, 0, 0.45, 0), part(Cy(0.04, 0.04, 0.2), 0x6a4a22, 0, 0.95, 0), part(S(0.12), 0x4ab83a, 0.12, 0.95, 0, 0, 0, 0, 1.6, 0.4, 0.8)],
-  duck: () => [part(S(0.4, 12), 0xffd23a, 0, 0.35, 0, 0, 0, 0, 1, 0.8, 1.2), part(S(0.25, 12), 0xffd23a, 0, 0.75, -0.25), part(Co(0.1, 0.2), 0xff8a1a, 0, 0.72, -0.5, -Math.PI / 2), part(S(0.05), 0x111111, 0.12, 0.82, -0.38), part(S(0.05), 0x111111, -0.12, 0.82, -0.38)],
+  duck: () => [part(S(0.4), 0xffd23a, 0, 0.35, 0, 0, 0, 0, 1, 0.8, 1.2), part(S(0.25), 0xffd23a, 0, 0.75, -0.25), part(Co(0.1, 0.2, 6), 0xff8a1a, 0, 0.72, -0.5, -Math.PI / 2), part(S(0.05, 4), 0x111111, 0.12, 0.82, -0.39), part(S(0.05, 4), 0x111111, -0.12, 0.82, -0.39)],
   hotdog: () => [part(Cy(0.22, 0.22, 1, 10), 0xe8b06a, 0, 0.22, 0, Math.PI / 2, 0, 0, 1.4, 1, 0.5), part(Cy(0.13, 0.13, 1.15, 10), 0xc8502a, 0, 0.32, 0, Math.PI / 2), part(B(0.06, 0.04, 0.9), 0xffd23a, 0, 0.45, 0)],
   pretzel: () => [part(T(0.3, 0.1), 0xa8642a, -0.18, 0.12, 0, Math.PI / 2), part(T(0.3, 0.1), 0xa8642a, 0.18, 0.12, 0, Math.PI / 2), part(S(0.03), 0xffffff, 0.2, 0.25, 0.2), part(S(0.03), 0xffffff, -0.25, 0.25, -0.1)],
   banana: () => [part(T(0.4, 0.11, 10), 0xffd83a, 0, 0.12, 0, Math.PI / 2, 0, 0).scale(1, 1, 1), part(S(0.05), 0x5a3a1a, 0.4, 0.12, 0)].map((g) => g),
-  ball: () => [part(S(0.5, 14), 0xffffff, 0, 0.5, 0), part(S(0.18), 0x111111, 0, 0.5, -0.42), part(S(0.18), 0x111111, 0.4, 0.62, 0), part(S(0.18), 0x111111, -0.3, 0.75, 0.2)],
-  teddy: () => [part(S(0.32, 12), 0xb8763a, 0, 0.3, 0), part(S(0.24, 12), 0xb8763a, 0, 0.72, 0), part(S(0.09), 0xb8763a, 0.18, 0.9, 0), part(S(0.09), 0xb8763a, -0.18, 0.9, 0), part(S(0.08), 0xe8c8a0, 0, 0.68, -0.2), part(S(0.03), 0x111111, 0.08, 0.78, -0.2), part(S(0.03), 0x111111, -0.08, 0.78, -0.2), part(S(0.11), 0xb8763a, 0.3, 0.32, -0.1), part(S(0.11), 0xb8763a, -0.3, 0.32, -0.1)],
+  ball: () => [part(S(0.5, 10), 0xffffff, 0, 0.5, 0), part(S(0.18, 4), 0x111111, 0, 0.5, -0.42), part(S(0.18, 4), 0x111111, 0.4, 0.62, 0), part(S(0.18, 4), 0x111111, -0.3, 0.75, 0.2)],
+  teddy: () => [part(S(0.32), 0xb8763a, 0, 0.3, 0, 0, 0, 0, 1, 1.05, 1), part(S(0.24), 0xb8763a, 0, 0.72, 0), part(S(0.09, 4), 0xb8763a, 0.18, 0.9, 0), part(S(0.09, 4), 0xb8763a, -0.18, 0.9, 0), part(S(0.08, 4), 0xe8c8a0, 0, 0.68, -0.2), part(S(0.03, 4), 0x111111, 0.08, 0.78, -0.21), part(S(0.03, 4), 0x111111, -0.08, 0.78, -0.21)],
   cone: () => [part(Co(0.3, 0.9, 12), 0xff6a1a, 0, 0.5, 0), part(Cy(0.17, 0.22, 0.12, 12), 0xffffff, 0, 0.45, 0), part(B(0.7, 0.06, 0.7), 0xff6a1a, 0, 0.03, 0)],
   hydrant: () => [part(Cy(0.22, 0.25, 0.7, 12), 0xe8322a, 0, 0.35, 0), part(S(0.22), 0xe8322a, 0, 0.72, 0), part(Cy(0.08, 0.08, 0.7), 0xc8c8c8, 0, 0.5, 0, 0, 0, Math.PI / 2), part(Cy(0.3, 0.3, 0.06, 12), 0xb8202a, 0, 0.03, 0)],
   bin: () => [part(Cy(0.38, 0.32, 0.9, 12), 0x3a8a4a, 0, 0.45, 0), part(Cy(0.42, 0.42, 0.08, 12), 0x2a6a3a, 0, 0.92, 0), part(S(0.12), 0xffd23a, 0, 0.98, 0)],
@@ -89,7 +89,7 @@ export const KIND_PARTS = {
 /** A building: a box with window rows, a roof cap and sometimes a big colourful billboard. size 1 = footprint 1. */
 function building(color, h, bill, glass) {
   const o = [part(B(0.96, h, 0.96), color, 0, h / 2, 0), part(B(1, 0.04, 1), 0xd8d8d8, 0, h + 0.02, 0)];
-  const rows = Math.max(2, Math.round(h * 7));
+  const rows = Math.min(5, Math.max(2, Math.round(h * 4)));
   for (let i = 0; i < rows; i++) {
     const y = (i + 0.6) * (h / rows);
     const w = glass ? 0x8ad8ff : 0xfff0b8;
