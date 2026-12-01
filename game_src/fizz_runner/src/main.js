@@ -457,6 +457,9 @@ function makeHero() {
   body.add(mesh(geo.rboxS, silver, 0, 1.42, 0.32, 0.68, 0.95, 0.22)); // silver belly panel
   const orb = mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x8ae0ff, emissive: 0x2a9ae8, emissiveIntensity: 1.1, roughness: 0.2 }), 0, 1.66, 0.42, 0.3, 0.3, 0.18); body.add(orb); // glowing chest orb (card art)
   const orbRim = mesh(geo.cyl, silver, 0, 1.66, 0.4, 0.36, 0.06, 0.36); orbRim.rotation.x = Math.PI / 2; body.add(orbRim);
+  const orbRing = mesh(new THREE.TorusGeometry(0.2, 0.03, 8, 20), new THREE.MeshStandardMaterial({ color: 0xbfefff, emissive: 0x3ab0f0, emissiveIntensity: 0.9, roughness: 0.3 }), 0, 1.66, 0.46); body.add(orbRing); // glowing ring around the orb (card art)
+  for (const x of [-0.56, 0.56]) { const pad = mesh(geo.sphere, silver, x, 2.02, 0, 0.42, 0.34, 0.4); body.add(pad); } // white shoulder caps (card art)
+  for (const x of [-0.5, 0.5]) body.add(mesh(geo.rboxS, silver, x, 1.42, 0.06, 0.14, 1.0, 0.6)); // silver suit side stripes (card art)
   // head: chibi face matching the card art - big round head (~40% of height), huge brown eyes,
   // wide open smile, swept-back brown hair, orange goggles pushed up on the forehead
   const head = new THREE.Group(); head.position.set(0, 2.7, 0); head.scale.setScalar(1.3);
@@ -490,12 +493,12 @@ function makeHero() {
   g.userData.foreL = new THREE.Group(); g.userData.foreR = new THREE.Group();
   for (const [grp, fore, x] of [[g.userData.armL, g.userData.foreL, -0.74], [g.userData.armR, g.userData.foreR, 0.74]]) {
     grp.position.set(x, 2.02, 0); grp.add(mesh(geo.cyl, suit, 0, -0.22, 0, 0.32, 0.46, 0.32)); // upper sleeve
-    fore.position.set(0, -0.46, 0); fore.add(mesh(geo.cyl, silver, 0, -0.2, 0, 0.3, 0.42, 0.3), mesh(geo.sphere, M(0xf4f8ff, 0x8899aa), 0, -0.5, 0, 0.38, 0.38, 0.38)); // silver forearm pad + white glove
+    fore.position.set(0, -0.46, 0); fore.add(mesh(geo.cyl, silver, 0, -0.2, 0, 0.3, 0.42, 0.3), mesh(geo.cyl, blue, 0, -0.42, 0, 0.34, 0.12, 0.34), mesh(geo.sphere, M(0xf4f8ff, 0x8899aa), 0, -0.54, 0, 0.4, 0.4, 0.4)); // silver forearm pad, blue cuff, chunky white glove
     grp.add(fore); body.add(grp);
   } // red sleeves, blue gloves, elbows bend with the pump
   for (const [grp, shin, x] of [[g.userData.legL, g.userData.shinL, -0.3], [g.userData.legR, g.userData.shinR, 0.3]]) {
     grp.position.set(x, 1.0, 0); grp.add(mesh(geo.cyl, blue, 0, -0.24, 0, 0.36, 0.5, 0.36)); // thigh
-    shin.position.set(0, -0.48, 0); shin.add(mesh(geo.cyl, silver, 0, -0.22, 0, 0.33, 0.46, 0.33), mesh(geo.rboxS, M(0xf4f8ff, 0x8899aa), 0, -0.49, 0.13, 0.42, 0.26, 0.64), mesh(geo.rboxS, M(0xff9a2a, 0x7a3a08), 0, -0.6, 0.13, 0.42, 0.08, 0.64)); // silver shin pad + white sneaker, orange sole
+    shin.position.set(0, -0.48, 0); shin.add(mesh(geo.cyl, silver, 0, -0.22, 0, 0.33, 0.46, 0.33), mesh(geo.rboxS, M(0xf4f8ff, 0x8899aa), 0, -0.49, 0.15, 0.42, 0.26, 0.64), mesh(geo.rboxS, blue, 0, -0.42, 0.02, 0.44, 0.12, 0.5), mesh(geo.rboxS, M(0xff9a2a, 0x7a3a08), 0, -0.5, 0.42, 0.4, 0.16, 0.2), mesh(geo.rboxS, M(0xff9a2a, 0x7a3a08), 0, -0.6, 0.15, 0.42, 0.08, 0.64)); // silver shin pad + white sneaker, blue trim, orange toe cap and sole (card art)
     grp.add(shin); body.add(grp);
   } // blue pants + boots, knees bend in the run cycle
   g.add(body); g.userData.body = body;
@@ -593,6 +596,7 @@ class Game {
     this.hemi = new THREE.HemisphereLight(0xbfdcf8, 0x77695a, 0.9); this.scene.add(this.hemi);
     const sun = new THREE.DirectionalLight(0xfff2dc, 1.6); sun.position.set(-14, 30, -12); this.scene.add(sun); this.scene.add(sun.target);
     this.sun = sun;
+    const rim = new THREE.DirectionalLight(0x9ac8ff, 0.9); rim.position.set(8, 12, 18); this.scene.add(rim); // cool rim light so the hero pops from the street (Pepsiman gloss)
     if (!this.low) { // real shadows on capable GPUs; blob shadow on low-end
       this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); sun.shadow.bias = -0.002;
