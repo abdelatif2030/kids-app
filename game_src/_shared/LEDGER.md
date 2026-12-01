@@ -164,3 +164,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - character method v6 received from main (owner-approved fox-walk puppet): reference prototype installed at game_src/_shared/puppet_proto (rig, art parts, capture script, method doc). Character work unblocked; certified games change only after Mudir re-certification.
 - learn_day: bath card was a white tub on a near-white card (read as blank); added a blue rim, bluer water and a yellow duck. Frame verified clean.
 - learn_ladders: tile numbers moved to the tile front edge (slides and ladders crossing tile centres hid most numbers). Frame verified: nearly all numbers now read; a couple still sit behind slide ends (layout is randomized per game).
+- learn_maze: frame verified clean, no changes needed (maze, mouse, cheese, D-pad and hint all read well; no tofu).
