@@ -2,7 +2,7 @@ import { makeI18n } from '../../cozy_kit/ui.js';
 
 export const S = {
   title: ['تنظيف السجاد', 'Rug Cleaning'], play: ['يلا نبدأ', 'Play'], shop: ['الورشة', 'Workshop'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'],
-  back: ['رجوع', 'Back'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], paused: ['استراحة', 'Paused'], next: ['التالي', 'Next'], done: ['خلصنا ✓', 'Done ✓'],
+  back: ['رجوع', 'Back'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], paused: ['استراحة', 'Paused'], next: ['التالي', 'Next'], done: ['خلصنا', 'Done'],
   tagline: ['سجاجيد متسخة مستنياك في الحوش الدافي', 'Dusty rugs are waiting in the sunny courtyard'],
   pick: ['اختار سجادة', 'Pick a rug'], locked: ['مقفولة', 'Locked'],
   t_beat: ['المنفضة', 'Beater'], t_foam: ['الرغوة', 'Foam'], t_scrub: ['الفرشاة', 'Brush'], t_jet: ['الخرطوم', 'Rinse'], t_squeegee: ['المسّاحة', 'Squeegee'],

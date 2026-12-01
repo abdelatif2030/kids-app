@@ -27,7 +27,7 @@ const S = {
   shop: ['المحل', 'Shop'],
   chooseHero: ['مين هيلعب؟', 'Who is playing?'],
   wear: ['البس', 'Wear'],
-  wearing: ['لابسه ✓', 'Wearing ✓'],
+  wearing: ['لابسه', 'Wearing'],
   free: ['ببلاش', 'Free'],
   needMore: ['محتاج عملات أكتر — العب واجمع!', 'Need more coins — play and collect!'],
   bought: ['مبروك!', 'Yours now!'],

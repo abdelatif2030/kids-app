@@ -20,14 +20,14 @@ const S = {
   saved_m: ['اتنقذت! باقي لك', 'Saved! Lives left'],
   saved_f: ['اتنقذتي! باقي لك', 'Saved! Lives left'],
   knocked: ['وقعت من الأسطوانة!', 'Knocked off!'],
-  win_m: ['شطوووووور! كملت الأغنية للآخر 🎉', 'Well done! You made it to the end 🎉'],
-  win_f: ['شطووووورة! كملتي الأغنية للآخر 🎉', 'Well done! You made it to the end 🎉'],
+  win_m: ['شطوووووور! كملت الأغنية للآخر', 'Well done! You made it to the end'],
+  win_f: ['شطووووورة! كملتي الأغنية للآخر', 'Well done! You made it to the end'],
   retry: ['تاني', 'Retry'],
   next: ['الأغنية الجاية', 'Next track'],
   place: ['المركز', 'Place'],
   loading: ['بنشغّل الأسطوانة...', 'Putting the record on...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
 };
 
 let lang = 'ar';

@@ -14,14 +14,14 @@ const S = {
   oBuild: ['ابني:', 'Build:'],
   full: ['إيدك مليانة!', 'Hands full!'],
   opened: ['اتفتح', 'New'],
-  robot: ['روبوت شغّال! 🤖', 'Robot at work! 🤖'],
-  done_m: ['شطوووووور! بقيت سوبرماركت فضاء كبير 🚀', 'Well done! A busy space supermarket 🚀'],
-  done_f: ['شطووووورة! بقيت سوبرماركت فضاء كبير 🚀', 'Well done! A busy space supermarket 🚀'],
+  robot: ['روبوت شغّال!', 'Robot at work!'],
+  done_m: ['شطوووووور! بقيت سوبرماركت فضاء كبير', 'Well done! A busy space supermarket'],
+  done_f: ['شطووووورة! بقيت سوبرماركت فضاء كبير', 'Well done! A busy space supermarket'],
   served: ['زبون اتبسط', 'happy shoppers'],
   keep: ['كمّل الشغل', 'Keep going'],
   loading: ['المكوك جاي...', 'The shuttle is coming...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
 };
 
 let lang = 'ar';

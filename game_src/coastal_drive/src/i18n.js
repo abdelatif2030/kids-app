@@ -43,12 +43,12 @@ const S = {
   max: ['الأقصى', 'Max'],
   locked: ['اكسب المرحلة اللي قبلها', 'Win the level before'],
   bought: ['اتشترت!', 'Bought!'],
-  steer: ['👆 اسحب يمين وشمال عشان تغيّر الحارة', '👆 Drag left and right to change lanes'],
+  steer: [' اسحب يمين وشمال عشان تغيّر الحارة', ' Drag left and right to change lanes'],
   loading: ['بنجهّز الطريق...', 'Getting the road ready...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
-  win_m: ['شطوووووور! 🏁', 'Well done! 🏁'],
-  win_f: ['شطووووورة! 🏁', 'Well done! 🏁'],
+  sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
+  win_m: ['شطوووووور!', 'Well done!'],
+  win_f: ['شطووووورة!', 'Well done!'],
 };
 
 let lang = 'ar';

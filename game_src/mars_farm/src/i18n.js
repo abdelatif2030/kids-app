@@ -65,6 +65,6 @@ export function taskText(t) {
 }
 export function unlockText(u) {
   if (u.startsWith('region:')) return `${I.getLang() === 'en' ? 'New area' : 'منطقة جديدة'}: ${lt(REGION_NAMES[Number(u.slice(7))])}`;
-  return `${EMOJI[u] || '✨'} ${nm(u)}`;
+  return `${EMOJI[u] || ''} ${nm(u)}`;
 }
 export { REGIONS };

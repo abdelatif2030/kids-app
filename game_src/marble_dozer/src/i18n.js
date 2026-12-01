@@ -11,10 +11,10 @@ const S = {
   complete: ['المرحلة خلصت!', 'Level complete!'],
   timeup: ['الوقت خلص!', "Time's up!"], timeupText: ['جرّب تاني، هتلحق المرة دي!', 'Try again, you can make it!'],
   tryAgain: ['جرّب تاني', 'Try again'], next: ['المرحلة الجاية', 'Next level'], replay: ['العب تاني', 'Replay'],
-  allDone: ['خلصت كل المراحل! 🎉', 'All levels done! 🎉'],
+  allDone: ['خلصت كل المراحل!', 'All levels done!'],
   pause: ['وقفة', 'Paused'], resume: ['كمّل', 'Resume'], back: ['رجوع', 'Back'], exit: ['خروج', 'Exit'],
-  win_m: ['شطوووووور! 🚜', 'Well done! 🚜'], win_f: ['شطووووورة! 🚜', 'Well done! 🚜'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
+  sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
 };
 let lang = 'ar';
 let girl = false;

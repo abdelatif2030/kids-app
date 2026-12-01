@@ -29,12 +29,12 @@ const S = {
   next: ['السباق الجاي', 'Next race'],
   again: ['تاني', 'Again'],
   best: ['أحسن وقت', 'Best time'],
-  allDone_m: ['شطوووووور! كسبت كل السباقات 🏆', 'Well done! You flew every race 🏆'],
-  allDone_f: ['شطووووورة! كسبتي كل السباقات 🏆', 'Well done! You flew every race 🏆'],
+  allDone_m: ['شطوووووور! كسبت كل السباقات', 'Well done! You flew every race'],
+  allDone_f: ['شطووووورة! كسبتي كل السباقات', 'Well done! You flew every race'],
   playAgain: ['العب تاني', 'Play again'],
   loading: ['بنجهّز الطيارة...', 'Getting the plane ready...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
 };
 
 let lang = 'ar';

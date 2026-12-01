@@ -15,14 +15,14 @@ const S = {
   reward: ['المكافأة', 'Reward'],
   movesLeft: ['حركات باقية', 'Moves left'],
   starGot: ['جبت النجمة!', 'Star collected!'],
-  allDone: ['خلصت كل المراحل! 🎉', 'All levels done! 🎉'],
+  allDone: ['خلصت كل المراحل!', 'All levels done!'],
   locked: ['اكسب المرحلة اللي قبلها', 'Win the level before'],
   back: ['رجوع', 'Back'],
   exit: ['خروج', 'Exit'],
-  win_m: ['شطوووووور! 🐉', 'Well done! 🐉'],
-  win_f: ['شطووووورة! 🐉', 'Well done! 🐉'],
+  win_m: ['شطوووووور!', 'Well done!'],
+  win_f: ['شطووووورة!', 'Well done!'],
   loading: ['بنجهّز الجليد...', 'Getting the ice ready...'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
 };
 
 let lang = 'ar';

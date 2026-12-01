@@ -33,7 +33,7 @@ const S = {
   bought: ['اتركّبت!', 'Installed!'],
   loading: ['بنجهّز المزرعة...', 'Getting the farm ready...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
 };
 
 let lang = 'ar';

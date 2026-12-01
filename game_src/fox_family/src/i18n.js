@@ -10,7 +10,7 @@ const S = {
   restart: ['من الأول', 'Restart'],
   goal: ['اوصل البيت بأمان', 'Hop home safely'],
   how: ['دوس على الأسهم أو اسحب عشان تنط', 'Tap the arrows or swipe to hop'],
-  cub: ['لقيت عيّل! بيمشي وراك 🦊', 'Found a cub! It follows you 🦊'],
+  cub: ['لقيت عيّل! بيمشي وراك', 'Found a cub! It follows you'],
   splash: ['طرطشة!', 'SPLASH!'],
   bump: ['خبطة!', 'BUMP!'],
   welcome: ['أهلاً بالبيت!', 'Welcome home!'],
@@ -21,12 +21,12 @@ const S = {
   berries: ['توت', 'Berries'],
   next: ['المرحلة الجاية', 'Next'],
   again: ['تاني', 'Again'],
-  allHome_m: ['شطوووووور! كل العيال في البيت 🏡', 'Well done! Every cub is home 🏡'],
-  allHome_f: ['شطووووورة! كل العيال في البيت 🏡', 'Well done! Every cub is home 🏡'],
+  allHome_m: ['شطوووووور! كل العيال في البيت', 'Well done! Every cub is home'],
+  allHome_f: ['شطووووورة! كل العيال في البيت', 'Well done! Every cub is home'],
   playAgain: ['العب تاني', 'Play again'],
   loading: ['بنجهّز الطريق...', 'Getting the road ready...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
-  sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
 };
 
 let lang = 'ar';
