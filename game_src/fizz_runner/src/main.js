@@ -194,6 +194,7 @@ function fenceRow(col = 0xffffff) {
 }
 function hydrant() { const g = new THREE.Group(); g.add(mesh(geo.cyl, M(0xe84a3a), 0, 0.5, 0, 0.4, 1, 0.4), mesh(geo.sphere, M(0xe84a3a), 0, 1.05, 0, 0.45, 0.4, 0.45), mesh(geo.cyl, M(0xffd23a), 0, 0.7, 0, 0.44, 0.14, 0.44)); return g; }
 function bench() { const g = new THREE.Group(); g.add(mesh(geo.rbox, M(0xc89058), 0, 0.55, 0, 2.2, 0.18, 0.8), mesh(geo.rbox, M(0xc89058), 0, 1.05, -0.34, 2.2, 0.8, 0.14)); for (const x of [-0.9, 0.9]) g.add(mesh(geo.rbox, M(0x8a6848), x, 0.28, 0, 0.16, 0.55, 0.7)); return g; }
+function balloons() { const g = new THREE.Group(); const cols = [0xff5a6a, 0xffd23a, 0x4aa8ff]; cols.forEach((c, k) => { g.add(mesh(geo.cyl, M(0xe8e0d0), (k - 1) * 0.5, 1.9, 0, 0.03, 2.4, 0.03)); g.add(mesh(geo.sphere, M(c, 0x552222), (k - 1) * 0.6, 3.2 + (k % 2) * 0.4, 0, 0.6, 0.72, 0.6)); }); return g; }
 function bush(col = 0x6ac88a) { const g = new THREE.Group(); g.add(mesh(geo.sphere, M(col), 0, 0.6, 0, 1.3, 1, 1.3), mesh(geo.sphere, M(col), 0.7, 0.45, 0.3, 0.8, 0.7, 0.8)); return g; }
 function billboard(accent) { const g = new THREE.Group(); g.add(mesh(geo.cyl, M(0x9aa4b8), 0, 2.6, 0, 0.22, 5.2, 0.22), mesh(geo.rbox, M(0xfff4dc), 0, 5.8, 0, 5.4, 2.6, 0.3), mesh(geo.rbox, M(accent), 0, 6.9, 0.18, 5, 0.5, 0.06), mesh(geo.cyl, M(accent, 0x444444), -1.2, 5.4, 0.2, 0.65, 0.14, 0.65).rotateX(Math.PI / 2)); return g; }
 function giantCan() { const g = new THREE.Group(); g.add(mesh(geo.cyl, MS(0x2a6ae8, 0x0a2a6a), 0, 2.6, 0, 2.2, 5.2, 2.2), mesh(geo.cyl, MS(0xe8ecf4), 0, 5.25, 0, 2.0, 0.24, 2.0), mesh(geo.cyl, M(0xffffff), 0, 2.6, 0, 2.3, 1.4, 2.3)); return g; }
@@ -435,6 +436,9 @@ function makeBlock(envId, i, L, rich) {
     if (i % 3 === 1) g.add(parkedCar(pick(PARK_COLORS, i)).translateZ(4.3).translateX(1.2));
     if (i % 4 === 2) g.add(trafficLight().translateZ(4.2).translateX(-1.8));
     if (envId === 'city' && i % 3 === 2) g.add(toyTree(L.tree, 0.9).translateZ(4.2).translateX(2.6));
+    if (envId === 'city' && i % 4 === 3) g.add(bench().translateZ(4.6).translateX(1.6));
+    if (envId === 'city' && i % 4 === 0) g.add(balloons().translateZ(4.7).translateX(2.2));
+    if (envId === 'city' && i % 4 === 1) g.add(bush(0x5ab86a).translateZ(4.5).translateX(-2.8));
     if (envId !== 'city' && i % 4 === 1) g.add(hydrant().translateZ(4.3).translateX(-1.2));
   }
   return g;
@@ -444,23 +448,26 @@ function makeBlock(envId, i, L, rich) {
 function makeHero() {
   const g = new THREE.Group();
   const body = new THREE.Group();
-  const suit = new THREE.MeshStandardMaterial({ color: 0xe83a3a, emissive: 0x4a0a0a, emissiveIntensity: 0.5, metalness: 0.3, roughness: 0.5 }); // the red suit
+  const suit = new THREE.MeshStandardMaterial({ color: 0x2a6ae8, emissive: 0x0a2a6a, emissiveIntensity: 0.5, metalness: 0.4, roughness: 0.45 }); // the blue fizz suit (card/poster art)
   const blue = new THREE.MeshStandardMaterial({ color: 0x1e4ee0, emissive: 0x081a55, emissiveIntensity: 0.5, metalness: 0.5, roughness: 0.4 });
   const silver = new THREE.MeshStandardMaterial({ color: 0xe8ecf4, metalness: 0.85, roughness: 0.22 });
   const skin = M(0xf0c49a, 0x3a2418);
   const hairM = M(0x54341e, 0x180c04);
   body.add(mesh(geo.rboxS, suit, 0, 1.5, 0, 1.18, 1.38, 0.78)); // red jacket torso
   body.add(mesh(geo.rboxS, silver, 0, 1.42, 0.32, 0.68, 0.95, 0.22)); // silver belly panel
-  const emblem = mesh(geo.cyl, M(0xffffff, 0x777777), -0.24, 1.78, 0.4, 0.34, 0.06, 0.34); emblem.rotation.x = Math.PI / 2; body.add(emblem);
-  const ring = mesh(geo.cyl, M(0x1e4ee0, 0x0a1a55), -0.24, 1.78, 0.42, 0.26, 0.06, 0.26); ring.rotation.x = Math.PI / 2; body.add(ring);
+  const orb = mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x8ae0ff, emissive: 0x2a9ae8, emissiveIntensity: 1.1, roughness: 0.2 }), 0, 1.66, 0.42, 0.3, 0.3, 0.18); body.add(orb); // glowing chest orb (card art)
+  const orbRim = mesh(geo.cyl, silver, 0, 1.66, 0.4, 0.36, 0.06, 0.36); orbRim.rotation.x = Math.PI / 2; body.add(orbRim);
   // head: real face, brown hair, goggles on the forehead (no helmet — he must be recognizable)
   body.add(mesh(geo.sphere, skin, 0, 2.56, 0.05, 1.02, 1.04, 1.0)); // face
   body.add(mesh(geo.sphere, hairM, 0, 2.76, -0.16, 1.1, 0.92, 1.02)); // hair mass
   for (const [hx, hy, hz, hs] of [[-0.34, 3.08, -0.28, 0.52], [0.1, 3.16, -0.12, 0.56], [0.44, 3.02, -0.34, 0.44], [-0.06, 2.95, -0.52, 0.5], [-0.48, 2.92, -0.3, 0.4]]) body.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // messy tufts
   for (const x of [-0.24, 0.24]) body.add(mesh(geo.cyl, MS(0x8ad8f0, 0x1a4a5a), x, 2.9, 0.42, 0.26, 0.1, 0.26).rotateX(Math.PI / 2)); // goggle lenses
-  body.add(mesh(geo.rbox, M(0x3a2a1a), 0, 2.9, 0.36, 0.98, 0.1, 0.12)); // goggle strap
+  body.add(mesh(geo.rbox, M(0xff9a2a, 0x7a3a08), 0, 2.9, 0.36, 0.98, 0.1, 0.12)); // orange goggle strap
+  for (const x of [-0.24, 0.24]) body.add(mesh(geo.cyl, M(0xff9a2a, 0x7a3a08), x, 2.9, 0.4, 0.31, 0.08, 0.31).rotateX(Math.PI / 2)); // orange frames
   for (const x of [-0.2, 0.2]) { body.add(mesh(geo.sphere, M(0xffffff), x, 2.52, 0.5, 0.17, 0.2, 0.1)); body.add(mesh(geo.sphere, M(0x14141c), x, 2.52, 0.56, 0.08, 0.1, 0.06)); } // eyes
   body.add(mesh(geo.sphere, M(0xd88a6a), 0, 2.38, 0.52, 0.1, 0.1, 0.08)); // nose
+  body.add(mesh(geo.rboxS, M(0x1e4ee0, 0x0a1a55), 0, 0.92, 0, 1.1, 0.22, 0.72)); // blue belt
+  for (const x of [-0.34, 0, 0.34]) { body.add(mesh(geo.cyl, MS(0x2a6ae8, 0x0a2a6a), x, 0.92, 0.42, 0.12, 0.3, 0.12)); body.add(mesh(geo.cyl, M(0xff9a2a), x, 1.05, 0.42, 0.13, 0.06, 0.13)); } // canisters
   // red scarf + flowing red cape
   body.add(mesh(geo.sphere, M(0xc82a2a, 0x400808), 0, 2.14, 0, 1.02, 0.42, 0.92)); // scarf wrap
   const capeGeo = new THREE.PlaneGeometry(1.02, 1.42, 4, 5);
@@ -472,12 +479,12 @@ function makeHero() {
   g.userData.foreL = new THREE.Group(); g.userData.foreR = new THREE.Group();
   for (const [grp, fore, x] of [[g.userData.armL, g.userData.foreL, -0.74], [g.userData.armR, g.userData.foreR, 0.74]]) {
     grp.position.set(x, 2.02, 0); grp.add(mesh(geo.cyl, suit, 0, -0.22, 0, 0.32, 0.46, 0.32)); // upper sleeve
-    fore.position.set(0, -0.46, 0); fore.add(mesh(geo.cyl, suit, 0, -0.2, 0, 0.29, 0.42, 0.29), mesh(geo.sphere, blue, 0, -0.48, 0, 0.38, 0.38, 0.38)); // forearm + glove
+    fore.position.set(0, -0.46, 0); fore.add(mesh(geo.cyl, silver, 0, -0.2, 0, 0.3, 0.42, 0.3), mesh(geo.sphere, M(0xf4f8ff, 0x8899aa), 0, -0.5, 0, 0.38, 0.38, 0.38)); // silver forearm pad + white glove
     grp.add(fore); body.add(grp);
   } // red sleeves, blue gloves, elbows bend with the pump
   for (const [grp, shin, x] of [[g.userData.legL, g.userData.shinL, -0.3], [g.userData.legR, g.userData.shinR, 0.3]]) {
     grp.position.set(x, 1.0, 0); grp.add(mesh(geo.cyl, blue, 0, -0.24, 0, 0.36, 0.5, 0.36)); // thigh
-    shin.position.set(0, -0.48, 0); shin.add(mesh(geo.cyl, blue, 0, -0.22, 0, 0.32, 0.46, 0.32), mesh(geo.rboxS, blue, 0, -0.49, 0.13, 0.42, 0.26, 0.64)); // shin + boot
+    shin.position.set(0, -0.48, 0); shin.add(mesh(geo.cyl, silver, 0, -0.22, 0, 0.33, 0.46, 0.33), mesh(geo.rboxS, M(0xf4f8ff, 0x8899aa), 0, -0.49, 0.13, 0.42, 0.26, 0.64), mesh(geo.rboxS, M(0xff9a2a, 0x7a3a08), 0, -0.6, 0.13, 0.42, 0.08, 0.64)); // silver shin pad + white sneaker, orange sole
     grp.add(shin); body.add(grp);
   } // blue pants + boots, knees bend in the run cycle
   g.add(body); g.userData.body = body;
