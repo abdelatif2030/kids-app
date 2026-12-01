@@ -12,7 +12,7 @@ const S = {
   how: ['دوس على الحلويات اللي مش مغطّاة، وكل ٣ زي بعض بيختفوا. لا تملّي الطبق الصغير!', 'Tap sweets that are not covered. Three of a kind vanish. Do not fill the little tray!'],
   level: ['المرحلة', 'LEVEL'], pause: ['وقفة', 'Paused'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
   soundOn: [' الصوت شغال', ' Sound on'], soundOff: [' الصوت واقف', ' Sound off'],
-  undo: ['تراجع', 'Undo'], shuffle: ['اخلط', 'Shuffle'], slot: ['مساحة إضافية', 'Extra slot'],
+  undo: ['تراجع', 'Undo'], shuffle: ['اخلط', 'Shuffle'], slot: ['مساحة', 'Extra slot'],
   combo: ['كومبو', 'COMBO'], won: ['حلو أوي!', 'Sweet!'], wonText: ['فضّيت الطبق كله ', 'You cleared the whole plate '],
   next: ['المرحلة الجاية', 'Next level'], replay: ['العب تاني', 'Play again'],
   full: ['مفيش مكان!', 'OUT OF SPACE!'], fullText: ['الطبق الصغير اتملى. جرّب تاني، من غير ما تخسر حاجة!', 'The tray is full. Try again, nothing is lost!'],
@@ -34,8 +34,8 @@ class UI {
     this.sound.muted = !!this.save.muted;
     if (!document.getElementById('st-style')) document.head.append(h('style', { id: 'st-style' }, css('st', '#ff9ec7', '#e8609a', '#fff2a8') + `
 .st-root{background:#ffe9f1}
-.st-badge{display:flex;flex-direction:column;align-items:center;line-height:1;background:linear-gradient(180deg,#ffb0d2,#ee6ca4);border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*.8) calc(var(--u)*4.5);box-shadow:0 calc(var(--u)*.7) calc(var(--u)*1.4) rgba(120,30,70,.4)}
-.st-badge small{font-size:calc(var(--u)*2.5);font-weight:900;letter-spacing:.08em;color:#fff2f8}.st-badge b{font-size:calc(var(--u)*6.4);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--u)*.4) rgba(150,40,90,.8);paint-order:stroke fill}
+.st-badge{display:flex;flex-direction:column;align-items:center;line-height:1;background:linear-gradient(180deg,#ffb0d2,#ee6ca4);border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*1.1) calc(var(--u)*4.5) calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*.7) calc(var(--u)*1.4) rgba(120,30,70,.4)}
+.st-badge small{font-size:calc(var(--u)*2.5);font-weight:900;letter-spacing:.08em;color:#fff2f8}.st-badge b{line-height:1.15;margin-top:calc(var(--u)*-.2);font-size:calc(var(--u)*6.4);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--u)*.4) rgba(150,40,90,.8);paint-order:stroke fill}
 .st-score{background:linear-gradient(180deg,#a8ecd6,#52c4a2);min-width:calc(var(--u)*24);justify-content:center}
 .st-helpers{position:absolute;display:flex;gap:calc(var(--u)*1.6);justify-content:center;align-items:center;pointer-events:none;direction:ltr}
 .st-helpers .st-bld{pointer-events:auto;min-width:calc(var(--u)*17);flex:1;max-width:calc(var(--u)*27);padding:calc(var(--u)*.9) calc(var(--u)*1)}
