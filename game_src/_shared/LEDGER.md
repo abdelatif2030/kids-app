@@ -159,3 +159,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - butterfly_garden: removed a stray watering-can fragment from the red seed packet art (gi_02, largest-component crop) and replaced the flat orange square with a recoloured orange packet (gi_13). Party screen (girls_world) viewed: readable but busy, still to polish.
 - girls_world party: landscape layout redone (three labelled target groups fully in view, bigger tiles with pictures, 4x3 bag without scroll, one go-button, digits font fixed, hair tile icon). Baby_and_pet re-framed: empty pill gone.
 - learn_animals: food on plates auto-fitted (hay pile no longer covers the animal); learn_* emoji font now preloaded (no empty boxes in the progress pill on first paint).
+- learn_ball: wall picture (frame, art, sun) nudged fully into view (was cropped at the top/right screen edge); targets fully in view, puppy grounded, prompt bar clean. Frame verified.
