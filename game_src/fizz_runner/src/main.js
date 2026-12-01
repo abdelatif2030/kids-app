@@ -436,9 +436,9 @@ function makeBlock(envId, i, L, rich) {
     if (i % 3 === 1) g.add(parkedCar(pick(PARK_COLORS, i)).translateZ(4.3).translateX(1.2));
     if (i % 4 === 2) g.add(trafficLight().translateZ(4.2).translateX(-1.8));
     if (envId === 'city' && i % 3 === 2) g.add(toyTree(L.tree, 0.9).translateZ(4.2).translateX(2.6));
-    if (envId === 'city' && i % 4 === 3) g.add(bench().translateZ(4.6).translateX(1.6));
-    if (envId === 'city' && i % 4 === 0) g.add(balloons().translateZ(4.7).translateX(2.2));
-    if (envId === 'city' && i % 4 === 1) g.add(bush(0x5ab86a).translateZ(4.5).translateX(-2.8));
+    if (envId === 'city' && i % 4 === 3) g.add(bench().translateZ(5.4).translateX(2.4));
+    if (envId === 'city' && i % 4 === 0) g.add(balloons().translateZ(5.6).translateX(3.2));
+    if (envId === 'city' && i % 4 === 1) g.add(bush(0x5ab86a).translateZ(5.4).translateX(-3.4));
     if (envId !== 'city' && i % 4 === 1) g.add(hydrant().translateZ(4.3).translateX(-1.2));
   }
   return g;

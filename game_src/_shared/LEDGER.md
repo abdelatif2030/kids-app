@@ -206,3 +206,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - pass A13 (fizz_runner hero): eyes shrunk ~20%% and spaced apart, brows lifted clear, clean smile with pink tongue (teeth block removed). Frames: hvf/hvface + compare12.
 - learn_sort: frame verified (conveyor sorting, robot host, fruit/car baskets with matching icons, progress pill, no tofu). Recording was done via raw frames (rec.mjs killed at timeout before mp4 mux).
 - fizz_runner scale pass (owner 2:49: hero too big): hero scale 1.18 -> 0.98, chase cam pulled back/up (z -7.2 -> -8.6, y 4.7 -> 5.3, lookAt y 2.3). Hero now ~1/5 screen height, road + obstacles clearly visible. Frames: chase_v2/v3.
+- learn_treasure: frame verified (island dig grid, pirate + parrot, flag/rock/pond props, prompt bar reads, progress pill, no tofu). Raw frames (rec killed before mux).
