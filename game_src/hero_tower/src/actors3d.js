@@ -3,6 +3,8 @@
 // Poses are driven by the same `time` and `pose` the 2D art used, so attacks, hits and idle bobbing still read.
 import * as THREE from 'three';
 
+// The painted sprites stay the default until the 3D models clearly beat them. Flip to true to try the 3D set.
+const ENABLED = false;
 const S = 192;
 let R = null;
 let broken = false;
@@ -74,12 +76,17 @@ function knight() {
   const head = new THREE.Group(); head.position.set(0, 1.3, 0); body.add(head);
   ball(head, 0, 0, 0, 0.27, 0.27, 0.26, skin);
   const helmet = M('#3f74c4', { metalness: 0.55, roughness: 0.3 });
-  const hm = new THREE.Mesh(SPH, helmet); hm.position.set(0, 0.04, 0); hm.scale.set(0.3, 0.28, 0.29); hm.rotation.x = -0.25; head.add(hm);
-  hm.geometry = new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.42);
+  const hm = new THREE.Mesh(SPH, helmet); hm.position.set(0, 0.04, 0); hm.scale.set(0.31, 0.3, 0.3); hm.rotation.x = -0.2; head.add(hm);
+  hm.geometry = new THREE.SphereGeometry(1, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.5);
   box(head, 0, 0.16, 0.02, 0.06, 0.16, 0.44, gold);
   cone(head, 0, 0.3, -0.02, 0.07, 0.24, M('#e8384f'));
-  ball(head, -0.1, -0.02, 0.22, 0.045, 0.055, 0.03, M('#22182a'));
-  ball(head, 0.1, -0.02, 0.22, 0.045, 0.055, 0.03, M('#22182a'));
+  ball(head, -0.1, -0.03, 0.22, 0.065, 0.08, 0.04, M('#22182a'));
+  ball(head, 0.1, -0.03, 0.22, 0.065, 0.08, 0.04, M('#22182a'));
+  ball(head, -0.085, 0.0, 0.255, 0.02, 0.025, 0.015, M('#ffffff'));
+  ball(head, 0.115, 0.0, 0.255, 0.02, 0.025, 0.015, M('#ffffff'));
+  ball(head, -0.17, -0.1, 0.19, 0.05, 0.035, 0.02, M('#ff8f8f'));
+  ball(head, 0.17, -0.1, 0.19, 0.05, 0.035, 0.02, M('#ff8f8f'));
+  { const br = new THREE.Mesh(new THREE.TorusGeometry(1, 0.08, 8, 24), gold); br.position.set(0, 0.05, 0.0); br.rotation.x = Math.PI / 2; br.scale.set(0.3, 0.3, 0.3); head.add(br); }
   ball(head, 0, -0.13, 0.2, 0.07, 0.035, 0.03, M('#b8574f'));
   // sword in the right hand
   const sword = new THREE.Group(); sword.position.set(0, -0.4, 0.02); armR.add(sword);
@@ -205,7 +212,7 @@ function render(kind, poseKey, t) {
  * kind: 'hero' | 'slime' | 'goblin' | 'skeleton' | 'imp' | 'orc'
  */
 export function actorSprite(kind, poseKey, time) {
-  if (broken || typeof document === 'undefined') return null;
+  if (!ENABLED || broken || typeof document === 'undefined') return null;
   const t = Math.round((time || 0) * 12) / 12;
   const id = `${kind}|${poseKey}|${t}`;
   const hit = cache.get(id);
