@@ -295,6 +295,11 @@ class Game {
     g.strokeStyle = 'rgba(200,150,90,.18)'; g.lineWidth = s * 0.05;
     for (let x = 0.5; x < W; x += 1) { g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(H)); g.stroke(); }
     for (let y = 0.5; y < H; y += 1) { g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(W), Y(y)); g.stroke(); }
+    // wallpaper: pastel diagonal stripes, dots, inner shadow and a window light beam
+    g.fillStyle = 'rgba(255,170,120,.16)'; for (let k = -H; k < W + H; k += 2.2) { g.beginPath(); g.moveTo(X(k), Y(0)); g.lineTo(X(k + 1.1), Y(0)); g.lineTo(X(k + 1.1 - H * 0.5), Y(H)); g.lineTo(X(k - H * 0.5), Y(H)); g.fill(); }
+    g.fillStyle = 'rgba(255,255,255,.55)'; for (let y = 0.8; y < H; y += 1.6) for (let x = 0.8 + ((y / 1.6 | 0) % 2) * 0.8; x < W; x += 1.6) { g.beginPath(); g.arc(X(x), Y(y), s * 0.09, 0, 6.3); g.fill(); }
+    const lb = g.createLinearGradient(X(W * 0.1), Y(0), X(W * 0.6), Y(H)); lb.addColorStop(0, 'rgba(255,250,200,.4)'); lb.addColorStop(1, 'rgba(255,250,200,0)'); g.fillStyle = lb; g.beginPath(); g.moveTo(X(W * 0.05), Y(0)); g.lineTo(X(W * 0.4), Y(0)); g.lineTo(X(W * 0.9), Y(H)); g.lineTo(X(W * 0.35), Y(H)); g.fill();
+    const vg = g.createRadialGradient(X(W / 2), Y(H / 2), s * H * 0.35, X(W / 2), Y(H / 2), s * W * 0.62); vg.addColorStop(0, 'rgba(120,60,20,0)'); vg.addColorStop(1, 'rgba(120,60,20,.28)'); g.fillStyle = vg; g.fillRect(X(0), Y(0), W * s, H * s);
     // tower glass panels
     for (const tw of this.p ? this.p.towers : []) {
       g.fillStyle = 'rgba(140,200,255,.28)'; g.fillRect(X(tw.x0), Y(tw.topY), (tw.x1 - tw.x0) * s, (tw.floor - tw.topY) * s);
