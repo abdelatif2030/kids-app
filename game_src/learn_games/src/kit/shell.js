@@ -2,6 +2,7 @@
 // a top bar (back, five round marks, sound), a host speech bubble, the title card, the end card with the learning
 // star, the "tap here for sound" pill, the app bridge (save / exit / speak / round / complete), Arabic first with
 // English when the app is in English and boy/girl wording. Nothing is downloaded except the app's own fonts.
+import './emojifont.js';
 import { Sound } from './sound.js';
 import { Voice } from './voice.js';
 

@@ -1,6 +1,7 @@
 // Shared kit of the girls' games (ages 2-4): one DOM stage with a painted background, big round buttons, six places to pick from,
 // a voice helper (the app says the words), a finish panel with ONE star (never for time) and a gentle "again". No timers, no scores,
 // no locks, no coins, no failing. Pictures are optional: every picture has a fallback so a missing file never breaks a game.
+import './emojifont.js';
 import { h } from '../../../cozy_kit/ui.js';
 import { music } from './music.js';
 
