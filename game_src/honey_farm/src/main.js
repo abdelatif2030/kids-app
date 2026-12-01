@@ -129,7 +129,7 @@ class Game {
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now; this.clock += dt;
       if (this.mode === 'play') this._update(dt);
-      this._draw();
+      this._draw(); if (this._vg) { this.g.fillStyle = this._vg; this.g.fillRect(0, 0, this.cw, this.ch); }
       this.raf = requestAnimationFrame(frame);
     };
     this.raf = requestAnimationFrame(frame);
@@ -177,11 +177,15 @@ class Game {
     g.fillStyle = '#7ad050'; g.fillRect(0, 0, W, H);
     if (!f) return;
     const x0 = this._sx(0); const y0 = this._sy(0);
-    g.fillStyle = '#92e060'; g.fillRect(x0, y0, SIZE.w * pm, SIZE.h * pm);
+    { const fw = SIZE.w * pm, fh = SIZE.h * pm; const lg = g.createLinearGradient(0, y0, 0, y0 + fh); lg.addColorStop(0, '#6cc448'); lg.addColorStop(0.5, '#8ede58'); lg.addColorStop(1, '#5eb23e'); g.fillStyle = lg; g.fillRect(x0, y0, fw, fh);
+    for (let i = 0; i < 40; i += 2) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(x0 + i * pm, y0, pm, fh); }
+    g.fillStyle = 'rgba(40,90,20,.35)'; for (let i = 0; i < 260; i++) { const x = this._sx((i * 13.7) % SIZE.w), y = this._sy((i * 7.1 + (i % 7) * 3) % SIZE.h); g.beginPath(); g.moveTo(x - pm * .14, y); g.lineTo(x - pm * .05, y - pm * .38); g.lineTo(x, y); g.lineTo(x + pm * .06, y - pm * .46); g.lineTo(x + pm * .14, y); g.closePath(); g.fill(); }
+    g.fillStyle = 'rgba(160,110,60,.55)'; g.beginPath(); g.roundRect(x0 + pm * 2, y0 + SIZE.h * pm * 0.5 - pm * 1.2, fw - pm * 6, pm * 2.4, pm); g.fill(); g.fillStyle = 'rgba(210,160,90,.5)'; g.beginPath(); g.roundRect(x0 + pm * 2, y0 + SIZE.h * pm * 0.5 - pm * 1.2, fw - pm * 6, pm * 0.9, pm * 0.5); g.fill();
+    const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.35, W / 2, H / 2, Math.max(W, H) * 0.75); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(10,40,10,.35)'); this._vg = vg; }
     // flowers
     for (let i = 0; i < 80; i++) { const x = (i * 7.3) % SIZE.w; const y = (i * 11.9) % SIZE.h; g.fillStyle = ['#ff6a8a', '#ffe04a', '#fff', '#c88aff'][i % 4]; g.beginPath(); g.arc(this._sx(x), this._sy(y), pm * 0.17, 0, 6.3); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(this._sx(x), this._sy(y), pm * 0.06, 0, 6.3); g.fill(); }
     // road and shop counter
-    g.fillStyle = '#6a6a74'; g.fillRect(this._sx(37), y0, pm * 3.2, SIZE.h * pm);
+    g.fillStyle = '#6a6a74'; g.fillRect(this._sx(37), y0, pm * 3.2, SIZE.h * pm); g.fillStyle = '#9a9aa4'; g.fillRect(this._sx(37) - pm * 0.25, y0, pm * 0.25, SIZE.h * pm); g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(this._sx(37), y0, pm * 0.3, SIZE.h * pm);
     g.fillStyle = '#e8d8a8'; for (let y = 0; y < SIZE.h; y += 3) g.fillRect(this._sx(38.5), this._sy(y), pm * 0.2, pm * 1.4);
     this._counter(g, f);
     // hives
