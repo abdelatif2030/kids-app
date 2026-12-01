@@ -451,7 +451,7 @@ function makeHero() {
   const suit = new THREE.MeshStandardMaterial({ color: 0x2a6ae8, emissive: 0x0a2a6a, emissiveIntensity: 0.5, metalness: 0.4, roughness: 0.45 }); // the blue fizz suit (card/poster art)
   const blue = new THREE.MeshStandardMaterial({ color: 0x1e4ee0, emissive: 0x081a55, emissiveIntensity: 0.5, metalness: 0.5, roughness: 0.4 });
   const silver = new THREE.MeshStandardMaterial({ color: 0xe8ecf4, metalness: 0.85, roughness: 0.22 });
-  const skin = M(0xf0c49a, 0x3a2418);
+  const skin = M(0xf0c49a, 0x553522);
   const hairM = M(0x54341e, 0x180c04);
   body.add(mesh(geo.rboxS, suit, 0, 1.5, 0, 1.18, 1.38, 0.78)); // red jacket torso
   body.add(mesh(geo.rboxS, silver, 0, 1.42, 0.32, 0.68, 0.95, 0.22)); // silver belly panel
@@ -467,17 +467,18 @@ function makeHero() {
   for (const x of [-0.5, 0.5]) head.add(mesh(geo.sphere, skin, x, -0.06, -0.02, 0.18, 0.22, 0.14)); // ears
   head.add(mesh(geo.sphere, hairM, 0, 0.22, -0.2, 1.16, 0.96, 1.06)); // hair mass
   for (const [hx, hy, hz, hs] of [[-0.36, 0.5, -0.26, 0.54], [0.12, 0.56, -0.12, 0.58], [0.46, 0.44, -0.3, 0.46], [-0.08, 0.4, -0.52, 0.52], [-0.52, 0.34, -0.26, 0.42], [0.3, 0.52, -0.42, 0.44], [-0.56, 0.1, -0.28, 0.34], [0.56, 0.08, -0.3, 0.34]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // messy tufts
-  for (const x of [-0.27, 0.27]) { head.add(mesh(geo.cyl, MS(0x8ad8f0, 0x1a4a5a), x, 0.36, 0.34, 0.3, 0.12, 0.3).rotateX(Math.PI / 2)); head.add(mesh(geo.cyl, M(0xff9a2a, 0x7a3a08), x, 0.36, 0.32, 0.37, 0.1, 0.37).rotateX(Math.PI / 2)); } // blue lenses, thick orange frames
-  head.add(mesh(geo.rbox, M(0xff9a2a, 0x7a3a08), 0, 0.36, 0.26, 1.02, 0.14, 0.14)); // orange strap
-  for (const x of [-0.21, 0.21]) {
-    head.add(mesh(geo.sphere, M(0xffffff), x, -0.04, 0.42, 0.2, 0.24, 0.1)); // eye white
-    head.add(mesh(geo.sphere, M(0x5a3418), x, -0.04, 0.47, 0.11, 0.13, 0.06)); // brown iris
-    head.add(mesh(geo.sphere, M(0xffffff), x + 0.03, 0.01, 0.5, 0.035, 0.035, 0.02)); // sparkle
+  for (const x of [-0.27, 0.27]) { head.add(mesh(geo.cyl, MS(0x8ad8f0, 0x1a4a5a), x, 0.44, 0.36, 0.3, 0.12, 0.3).rotateX(Math.PI / 2)); head.add(mesh(geo.cyl, M(0xff9a2a, 0x7a3a08), x, 0.44, 0.34, 0.37, 0.1, 0.37).rotateX(Math.PI / 2)); } // blue lenses, thick orange frames up on the forehead
+  head.add(mesh(geo.rbox, M(0xff9a2a, 0x7a3a08), 0, 0.44, 0.28, 1.02, 0.14, 0.14)); // orange strap
+  for (const x of [-0.23, 0.23]) {
+    head.add(mesh(geo.sphere, M(0xffffff, 0x888888), x, -0.02, 0.44, 0.26, 0.3, 0.12)); // big eye white
+    head.add(mesh(geo.sphere, M(0x7a4a22), x, -0.02, 0.5, 0.14, 0.16, 0.07)); // brown iris
+    head.add(mesh(geo.sphere, M(0xffffff), x + 0.04, 0.04, 0.54, 0.05, 0.05, 0.03)); // sparkle
   }
-  for (const x of [-0.21, 0.21]) head.add(mesh(geo.rbox, hairM, x, 0.16, 0.42, 0.2, 0.05, 0.06)); // eyebrows
+  for (const x of [-0.23, 0.23]) head.add(mesh(geo.rbox, hairM, x, 0.24, 0.46, 0.24, 0.07, 0.06)); // eyebrows
   head.add(mesh(geo.sphere, M(0xe8a87a), 0, -0.15, 0.46, 0.09, 0.09, 0.07)); // nose
-  head.add(mesh(geo.sphere, M(0x6a1a1a), 0, -0.31, 0.4, 0.26, 0.15, 0.1)); // open smile
-  head.add(mesh(geo.sphere, M(0xe86a6a), 0, -0.34, 0.42, 0.14, 0.06, 0.06)); // tongue
+  head.add(mesh(geo.sphere, M(0x6a1a1a), 0, -0.33, 0.42, 0.3, 0.17, 0.11)); // open smile
+  head.add(mesh(geo.sphere, M(0xffffff), 0, -0.28, 0.46, 0.18, 0.06, 0.05)); // teeth
+  head.add(mesh(geo.sphere, M(0xe86a6a), 0, -0.37, 0.44, 0.15, 0.07, 0.06)); // tongue
   for (const x of [-0.35, 0.35]) head.add(mesh(geo.sphere, M(0xf8b0a0), x, -0.22, 0.32, 0.09, 0.06, 0.04)); // cheeks
   body.add(head); g.userData.head = head;
   body.add(mesh(geo.rboxS, M(0x1e4ee0, 0x0a1a55), 0, 0.92, 0, 1.1, 0.22, 0.72)); // blue belt
@@ -583,6 +584,7 @@ class Game {
 
   _three() {
     this.recMode = new URLSearchParams(location.search).has('rec'); // headless capture: software GL cannot afford AA
+    this.heroView = new URLSearchParams(location.search).has('heroview');
     this.renderer = new THREE.WebGLRenderer({ antialias: !this.recMode });
     this.renderer.setPixelRatio(this.recMode ? 1 : Math.min(window.devicePixelRatio || 1, this.low ? 1.2 : 1.6));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -792,7 +794,23 @@ class Game {
       h('button', { class: 'fz-btn alt', onclick: () => this.start(this.envIdx) }, '🔄 ', I.t('restart')), won && this.envIdx < 5 ? h('button', { class: 'fz-btn', onclick: () => this.start(this.envIdx + 1) }, '▶ ', I.t('play')) : null, h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, '🏠 ', I.t('home')))));
   }
 
-  _frame() { const now = performance.now(); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.clock += dt; if (this.mode === 'play' && !this.paused && this.run) this._update(dt); this._render(dt); this._followPano(); }
+  _frame() {
+    const now = performance.now(); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.clock += dt;
+    if (this.heroView) { // debug ?heroview=1: hero posed facing the camera for art comparison
+      this.layer.style.display = 'none';
+      if (!this._hvSetup) { this._hvSetup = true; for (const o of this.scene.children) if (o !== this.hero && !o.isLight) o.visible = false; this.scene.background = new THREE.Color(0x9ec8f0); const fill = new THREE.PointLight(0xfff2e0, 30, 20, 1.2); fill.position.set(1.5, 3.2, 5.5); this.scene.add(fill); }
+      const hr = this.hero; hr.position.set(0, 0, 0); hr.rotation.y = -0.18;
+      const b = hr.userData.body; b.rotation.set(0, 0, 0); b.position.y = 0;
+      hr.userData.legL.rotation.x = 0.08; hr.userData.legR.rotation.x = -0.08;
+      hr.userData.shinL.rotation.x = 0.1; hr.userData.shinR.rotation.x = 0.1;
+      hr.userData.armL.rotation.x = -0.5; hr.userData.armR.rotation.x = -0.5;
+      hr.userData.foreL.rotation.x = -0.4; hr.userData.foreR.rotation.x = -0.4;
+      this.camera.position.set(1.4, 2.7, 6.6); this.camera.lookAt(0, 1.9, 0);
+      this._followPano(); this.renderer.render(this.scene, this.camera);
+      return;
+    }
+    if (this.mode === 'play' && !this.paused && this.run) this._update(dt); this._render(dt); this._followPano();
+  }
 
   _update(dt) {
     const r = this.run;
