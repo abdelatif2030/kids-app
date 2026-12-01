@@ -452,7 +452,7 @@ function makeHero() {
   const blue = new THREE.MeshStandardMaterial({ color: 0x2a5ef0, emissive: 0x0a2060, emissiveIntensity: 0.5, metalness: 0.35, roughness: 0.35 });
   const silver = new THREE.MeshStandardMaterial({ color: 0xeef2fa, metalness: 0.7, roughness: 0.25 });
   const skin = M(0xf6c890, 0x7a4a28);
-  const hairM = new THREE.MeshStandardMaterial({ color: 0x5e3a1c, emissive: 0x1e0e04, roughness: 0.45, metalness: 0.1 });
+  const hairM = new THREE.MeshStandardMaterial({ color: 0x5e3a1c, emissive: 0x1e0e04, roughness: 0.65, metalness: 0.05 });
   const caps = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
   // rounded torso: capsule body + silver chest panel + glowing bubble emblem with ring
   body.add(mesh(caps(0.58, 0.6), suit, 0, 1.45, 0, 1.06, 1.05, 0.88)); // torso
@@ -469,18 +469,18 @@ function makeHero() {
   for (const x of [-0.52, 0.52]) head.add(mesh(geo.sphere, skin, x, -0.04, -0.02, 0.18, 0.22, 0.14)); // ears
   for (const x of [-0.3, 0.3]) head.add(mesh(geo.sphere, M(0xf8a888), x, -0.2, 0.36, 0.14, 0.1, 0.05)); // warm cheeks
   head.add(mesh(geo.sphere, hairM, 0, 0.26, -0.22, 1.22, 1.02, 1.12)); // hair mass
-  for (const [hx, hy, hz, hs] of [[-0.3, 0.56, -0.2, 0.62], [0.18, 0.6, -0.14, 0.62], [0.52, 0.44, -0.28, 0.56], [-0.56, 0.4, -0.24, 0.56], [-0.1, 0.5, -0.5, 0.6], [0.36, 0.6, -0.38, 0.54], [-0.4, 0.66, -0.34, 0.56], [0.02, 0.72, -0.3, 0.56], [-0.66, 0.14, -0.28, 0.5], [0.66, 0.12, -0.3, 0.5]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.8, hs)); // merged curly mass with side volume
-  for (const [hx, hy, hz, hs] of [[-0.34, 0.36, 0.42, 0.5], [-0.02, 0.42, 0.46, 0.54], [0.3, 0.38, 0.42, 0.48], [-0.18, 0.52, 0.32, 0.48], [0.16, 0.54, 0.3, 0.46]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // front fringe sweeping over the forehead
+  for (const [hx, hy, hz, hs] of [[-0.28, 0.56, -0.18, 0.46], [0, 0.6, -0.16, 0.48], [0.28, 0.56, -0.18, 0.46], [-0.46, 0.44, -0.24, 0.42], [0.46, 0.44, -0.26, 0.42], [-0.14, 0.5, -0.44, 0.46], [0.14, 0.52, -0.46, 0.44], [-0.38, 0.62, -0.3, 0.42], [0.38, 0.6, -0.32, 0.42], [0, 0.7, -0.28, 0.44], [-0.56, 0.26, -0.26, 0.4], [0.56, 0.24, -0.28, 0.4], [-0.3, 0.68, -0.4, 0.4], [0.24, 0.7, -0.38, 0.38], [-0.44, 0.56, -0.4, 0.38], [0.46, 0.54, -0.42, 0.38]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.8, hs)); // curly mass: small heavily-overlapping clumps
+  for (const [hx, hy, hz, hs] of [[-0.34, 0.46, 0.36, 0.4], [-0.12, 0.5, 0.4, 0.44], [0.12, 0.5, 0.4, 0.44], [0.34, 0.46, 0.36, 0.4], [-0.24, 0.58, 0.28, 0.4], [0.06, 0.62, 0.26, 0.4], [0.26, 0.58, 0.26, 0.38]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // fringe sweeping over the top of the headband
   const hairHi = new THREE.MeshStandardMaterial({ color: 0x8a5a2e, emissive: 0x1e0e04, roughness: 0.4, metalness: 0.1 });
   for (const [hx, hy, hz, hs] of [[-0.24, 0.62, -0.14, 0.3], [0.26, 0.64, -0.2, 0.28], [0, 0.5, 0.34, 0.24]]) head.add(mesh(geo.sphere, hairHi, hx, hy, hz, hs, hs * 0.7, hs)); // caramel highlights
   const band = mesh(geo.cyl, blue, 0, 0.34, 0, 1.16, 0.15, 1.16); head.add(band); // blue headband (card art)
-  const gog = new THREE.Group(); gog.position.set(0, 0.42, 0.95); gog.rotation.x = -0.35; gog.scale.setScalar(0.5); head.add(gog); // compact goggles glued to the forehead over the headband (card art)
+  const gog = new THREE.Group(); gog.position.set(0, 0.33, 1.16); gog.rotation.x = -0.2; gog.scale.setScalar(0.5); head.add(gog); // compact goggles resting on the headband across the forehead (card art)
   for (const x of [-0.36, 0.36]) {
-    gog.add(mesh(new THREE.TorusGeometry(0.34, 0.11, 10, 24), M(0xff8a1a, 0x8a4408), x, 0, 0)); // thick orange rim
-    gog.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x2a8ae8, emissive: 0x1a5ac0, emissiveIntensity: 0.9, roughness: 0.08, metalness: 0.4 }), x, 0, 0.1, 0.3, 0.3, 0.16)); // domed solid glossy blue lens filling the rim
-    gog.add(mesh(geo.sphere, M(0xffffff), x - 0.09, 0.11, 0.2, 0.07, 0.07, 0.03)); // lens highlight
+    gog.add(mesh(new THREE.TorusGeometry(0.34, 0.09, 10, 24), M(0xff8a1a, 0x8a4408), x, 0, 0)); // medium-thick flat orange rim
+    gog.add(mesh(geo.cyl, new THREE.MeshStandardMaterial({ color: 0x2a8ae8, emissive: 0x0a4aa0, emissiveIntensity: 0.5, roughness: 0.1, metalness: 0.5 }), x, 0, 0, 0.54, 0.12, 0.54).rotateX(Math.PI / 2)); // flat solid glossy deep-blue lens filling the rim
+    gog.add(mesh(geo.sphere, M(0xffffff), x - 0.07, 0.09, 0.07, 0.05, 0.05, 0.02)); // lens highlight
   }
-  gog.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), 0, 0, 0.04, 0.24, 0.12, 0.1)); // small bridge
+  gog.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), 0, 0, 0.02, 0.2, 0.1, 0.08)); // small bridge at the center of the forehead
   head.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.36, 0, 1.18, 0.08, 1.18)); // orange goggle strap merging into the blue headband
   for (const x of [-0.19, 0.19]) {
     head.add(mesh(geo.sphere, M(0xffffff, 0x999999), x, -0.02, 0.4, 0.36, 0.4, 0.15)); // huge glossy eye white

@@ -195,3 +195,8 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - Per main's A8: goggles shrunk ~40%, glued to forehead over the headband, tilted back; domed solid glossy blue lenses filling the orange rims (no empty rings), small bridge, orange strap ring merging into the blue headband. Eyes: bigger glossy brown irises, single clear highlight each, lash flicks. Thicker red scarf ring.
 - Verified frames: hvf.png, hvr.png, hvface.png; composite compare7.png.
 - npm test: 5 pass 0 fail.
+
+## fizz_runner pass A9 (goggle placement + lens fill) - 2026-12-01
+- Per main's A9: goggles moved down/forward onto the headband across the forehead, tilted back ~20deg, rims resting on the band in front of the hair; lenses now solid glossy deep-blue filling the rims (fixed half-size lens bug - geo.cyl radius is 0.5, lens scale doubled), small bridge at forehead center; orange strap ring merges into the blue headband; hair clumps smaller/more/heavily overlapped + fringe pulled over the headband top; hair roughness up (no more beady speculars).
+- Verified frames: hvf.png, hvr.png, hvface.png + gogzoom.png; composite compare8.png.
+- npm test: 5 pass 0 fail.
