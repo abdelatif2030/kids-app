@@ -50,7 +50,15 @@ function drawSky(G) {
   const px = W * 0.82 - G.cam.x * 0.02; const py = H * 0.13;
   ell(G, px, py, u * 7, u * 7, '#4fa8ff'); ell(G, px - u * 2, py - u * 2, u * 3, u * 2, 'rgba(255,255,255,.35)');
   ell(G, px + u * 2.5, py + u * 2.5, u * 3.5, u * 3, 'rgba(20,50,140,.35)');
-  ell(G, W * 0.15, H * 0.2, u * 2.2, u * 2.2, '#d9c7b8'); ell(G, W * 0.15 + u * 0.6, H * 0.2 - u * 0.4, u * 0.7, u * 0.7, '#b8a898');
+  // a shaded moon with craters (was a flat empty circle)
+  const mx = W * 0.15, my = H * 0.2, mr = u * 2.6;
+  const mg = g.createRadialGradient(mx - mr * 0.4, my - mr * 0.4, mr * 0.2, mx, my, mr);
+  mg.addColorStop(0, '#f4e8d8'); mg.addColorStop(0.7, '#d9c7b8'); mg.addColorStop(1, '#a89888');
+  ell(G, mx, my, mr, mr, mg);
+  for (const [cx, cy, cr] of [[0.35, -0.25, 0.3], [-0.3, 0.3, 0.22], [0.05, 0.45, 0.16]]) {
+    ell(G, mx + cx * mr, my + cy * mr, cr * mr, cr * mr * 0.9, '#b8a494');
+    ell(G, mx + cx * mr - cr * mr * 0.15, my + cy * mr - cr * mr * 0.2, cr * mr * 0.55, cr * mr * 0.45, '#cabad0');
+  }
   // far dunes
   for (let k = 0; k < 2; k++) {
     g.fillStyle = k ? '#c9505a' : '#a8405e';

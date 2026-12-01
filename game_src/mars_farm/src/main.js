@@ -22,6 +22,8 @@ const EXTRA = `
 .mf-bld{position:relative;pointer-events:auto}
 .mf-bld.sel{outline:calc(var(--u)*.7) solid #ffe08a;box-shadow:0 0 calc(var(--u)*2.5) #ffe08a}
 .mf-badge{position:absolute;top:calc(var(--u)*-1);right:calc(var(--u)*-.6);min-width:calc(var(--u)*5);height:calc(var(--u)*5);background:#ff3d5a;border:calc(var(--u)*.4) solid #fff;border-radius:999px;font-size:calc(var(--u)*2.9);display:flex;align-items:center;justify-content:center;padding:0 calc(var(--u)*.8);box-sizing:border-box}
+.mf-bld small{position:absolute;bottom:calc(var(--u)*.6);inset-inline-start:calc(var(--u)*1.2);background:rgba(30,10,30,.6);color:#ffd83a;border-radius:99px;padding:0 calc(var(--u)*1.2);font-size:calc(var(--u)*2.8);font-weight:900;pointer-events:none}
+.mf-bld small:empty{display:none}
 .mf-fab{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*25);width:calc(var(--u)*9);height:calc(var(--u)*9);font-size:calc(var(--u)*4.4)}
 .mf-layer.cel .mf-dock,.mf-layer.cel .mf-inv,.mf-layer.cel .mf-fab{display:none}
 .mf-list{display:flex;flex-direction:column;gap:calc(var(--u)*1.4);width:100%}
@@ -96,7 +98,7 @@ class Game {
     }
     const top = this.land ? this.uu * 17 : this.uu * 27; const bot = this.land ? this.uu * 3 : this.uu * 30;
     const aw = this.land ? this.cw - this.uu * 46 : this.cw * 0.96; const ah = Math.max(60, this.ch - top - bot);
-    const s = Math.max(0.45, Math.min(2.2, Math.min(aw / (x1 - x0 + 40), ah / (y1 - y0 + 20))));
+    const s = Math.max(0.45, Math.min(2.2, Math.min(aw / (x1 - x0 + 40), ah / (y1 - y0 + 20)) * 1.22));
     this.vy = top + ah / 2;
     this.camT = { x: (x0 + x1) / 2, y: (y0 + y1) / 2, s };
     this.userCam = false;
@@ -201,10 +203,11 @@ class Game {
     this.coinEl = h('span'); this.lvEl = h('span'); this.colEl = h('span');
     this.invEl = h('div', { class: 'mf-inv' });
     const back = h('button', { class: 'mf-round', 'aria-label': I.t('menu'), onclick: () => { this._save(true); this.showMenu(); } }, '☰');
+    const star = h('span', { style: 'display:inline-flex;width:1em;height:1em' }); star.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffd23a" stroke="#b8860b" stroke-width="1"/></svg>';
     this.layer.append(
-      h('div', { class: 'mf-top' }, back, h('div', { class: 'mf-pill' }, this.coinEl), h('button', { class: 'mf-pill btn', onclick: () => this.showTasks() }, this.lvEl), h('div', { class: 'mf-pill' }, this.colEl)),
+      h('div', { class: 'mf-top' }, back, h('div', { class: 'mf-pill' }, h('b', { class: 'mf-dot', style: 'background:#ffd23a' }), this.coinEl), h('button', { class: 'mf-pill btn', onclick: () => this.showTasks() }, star, this.lvEl), h('div', { class: 'mf-pill' }, h('b', { class: 'mf-dot', style: 'background:#ff7a5a' }), this.colEl)),
       this.invEl,
-      h('button', { class: 'mf-round mf-fab', 'aria-label': I.t('recenter'), onclick: () => { this._refit(false); this.sound.play('tap'); } }, ' '));
+      h('button', { class: 'mf-round mf-fab', 'aria-label': I.t('recenter'), onclick: () => { this._refit(false); this.sound.play('tap'); } }, (() => { const sp = h('span', { style: 'display:inline-flex;width:60%;height:60%' }); sp.innerHTML = '<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2.4"/><circle cx="12" cy="12" r="2.4" fill="#fff"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>'; return sp; })()));
     this.cropBtns = {};
     const row1 = h('div', { class: 'mf-rowb' });
     for (const k of Object.keys(CROPS)) {
@@ -226,9 +229,9 @@ class Game {
     const c = this.c; const tasks = c.tasks(); const dn = tasks.filter((t) => t.done).length;
     const key = JSON.stringify([c.coins, c.level, c.colonists, c.capacity(), c.inv, this.selCrop, tasks.length, dn, c.orders.map((o) => c.canSend(o)), c.won]);
     if (key === this.hudKey) return; this.hudKey = key;
-    this.coinEl.textContent = ` ${I.num(Math.floor(c.coins))}`;
-    this.lvEl.textContent = c.won ? ` ${I.num(c.level)}` : `⭐ ${I.num(c.level)}`;
-    this.colEl.textContent = `   ${I.num(c.colonists)}/${I.num(c.capacity())}`;
+    this.coinEl.textContent = I.num(Math.floor(c.coins));
+    this.lvEl.textContent = I.num(c.level);
+    this.colEl.textContent = `${I.num(c.colonists)}/${I.num(c.capacity())}`;
     this.invEl.replaceChildren(...ITEMS.filter((i) => c.inv[i] > 0 || c.orderable(i)).map((i) => h('div', { class: 'mf-chip' }, dotEl(i), I.num(c.inv[i]))));
     for (const [k, v] of Object.entries(this.cropBtns)) {
       const ok = c.level >= CROPS[k].level;
