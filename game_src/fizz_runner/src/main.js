@@ -245,6 +245,24 @@ function asphaltTex(repY) {
     for (let i = 0; i < 3; i++) { c.fillStyle = 'rgba(22,23,27,0.4)'; c.fillRect(srnd() * w, srnd() * h, 28 + srnd() * 44, 18 + srnd() * 30); }
   }, 1, repY);
 }
+function scrubTex(baseCol, repY) { // arid ground: speckles, dry patches, tiny tufts
+  const key = `scrub|${baseCol}`;
+  return texCanvas(key, 256, 256, (c, w, h) => {
+    const r = (baseCol >> 16) & 255, g = (baseCol >> 8) & 255, b = baseCol & 255;
+    c.fillStyle = `rgb(${r},${g},${b})`; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 2200; i++) { const v = 0.75 + srnd() * 0.5; c.fillStyle = `rgba(${Math.round(r * v)},${Math.round(g * v)},${Math.round(b * v)},${0.3 + srnd() * 0.3})`; c.fillRect(srnd() * w, srnd() * h, 1.8, 1.8); }
+    for (let i = 0; i < 26; i++) { c.fillStyle = `rgba(${Math.round(r * 0.62)},${Math.round(g * 0.62)},${Math.round(b * 0.62)},0.35)`; c.beginPath(); c.ellipse(srnd() * w, srnd() * h, 8 + srnd() * 20, 5 + srnd() * 12, srnd() * 3, 0, 7); c.fill(); } // dry patches
+    for (let i = 0; i < 40; i++) { const tx = srnd() * w, ty = srnd() * h; c.strokeStyle = 'rgba(90,102,48,0.8)'; c.lineWidth = 1.1; for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + (srnd() - 0.5) * 7, ty - 3 - srnd() * 5); c.stroke(); } } // grass tufts
+    for (let i = 0; i < 18; i++) { c.fillStyle = 'rgba(120,110,96,0.8)'; c.beginPath(); c.arc(srnd() * w, srnd() * h, 1 + srnd() * 1.6, 0, 7); c.fill(); } // pebbles
+  }, 2, repY);
+}
+function shoulderTex(repY) { // gravel road shoulder
+  return texCanvas('shoulder', 128, 128, (c, w, h) => {
+    c.fillStyle = '#a89a80'; c.fillRect(0, 0, w, h);
+    for (let i = 0; i < 900; i++) { const v = 118 + srnd() * 60; c.fillStyle = `rgba(${v},${v - 10},${v - 26},${0.25 + srnd() * 0.3})`; c.fillRect(srnd() * w, srnd() * h, 1.6, 1.6); }
+    for (let i = 0; i < 30; i++) { c.fillStyle = 'rgba(88,80,66,0.6)'; c.beginPath(); c.arc(srnd() * w, srnd() * h, 1 + srnd() * 1.8, 0, 7); c.fill(); }
+  }, 1, repY);
+}
 function sidewalkTex(repY) {
   return texCanvas('sidewalk', 128, 128, (c, w, h) => {
     c.fillStyle = '#b4aea0'; c.fillRect(0, 0, w, h);
@@ -319,13 +337,24 @@ function skylineTex(col, seedKey) {
     c.clearRect(0, 0, w, h);
     c.fillStyle = hx(col);
     let x = 0;
-    if (seedKey === 'highway') { // distant low mesas + sparse structures, not city slabs near the road
-      while (x < w) {
-        const bw = 90 + srnd() * 120, bh = 16 + srnd() * 34;
-        c.beginPath(); c.moveTo(x, h); c.lineTo(x + bw * 0.18, h - bh); c.lineTo(x + bw * 0.82, h - bh); c.lineTo(x + bw, h); c.fill();
-        if (srnd() < 0.18) c.fillRect(x + bw * 0.4, h - bh - 30, 4, 30); // lone antenna
-        x += bw + 26 + srnd() * 60;
-      }
+    if (seedKey === 'highway') { // distant layered mesas in sunset haze, no slabs
+      const cr = (col >> 16) & 255, cg = (col >> 8) & 255, cb = col & 255;
+      const mixc = (t) => `rgba(${Math.round(cr + (0xd8 - cr) * t)},${Math.round(cg + (0x9a - cg) * t)},${Math.round(cb + (0x70 - cb) * t)},1)`;
+      const mesa = (y0, colr) => { // stepped mesa profile: talus slope, cliff, cap rock
+        c.fillStyle = colr;
+        let mx = 0;
+        while (mx < w) {
+          const bw = 60 + srnd() * 110, bh = y0 + srnd() * 26;
+          c.beginPath(); c.moveTo(mx, h); c.lineTo(mx + bw * 0.16, h - bh); c.lineTo(mx + bw * 0.84, h - bh); c.lineTo(mx + bw, h); c.fill();
+          const cw = bw * (0.3 + srnd() * 0.3), cx = mx + (bw - cw) / 2, ch = bh * 0.45;
+          c.fillRect(cx, h - bh - ch * 0.4, cw, ch * 0.4); // cap ledge
+          if (srnd() < 0.5) c.fillRect(cx + cw * 0.2, h - bh - ch * 0.75, cw * 0.45, ch * 0.35); // upper tier
+          mx += bw + 30 + srnd() * 80;
+        }
+      };
+      c.globalAlpha = 0.35; mesa(10, mixc(0.75)); // far haze layer
+      c.globalAlpha = 0.6; mesa(16, mixc(0.45)); // nearer layer
+      c.globalAlpha = 1;
       return;
     }
     while (x < w) {
@@ -477,6 +506,8 @@ function roadShed(L, i) {
   g.add(mesh(geo.box, M(0x2c3038), 1.6, 1.9, 1.84, 1.5, 1.0, 0.1)); // window
   return g;
 }
+function rockCluster() { const g = new THREE.Group(); g.add(mesh(geo.sphere, M(0x9a8a72), 0, 0.3, 0, 1.1, 0.62, 0.9), mesh(geo.sphere, M(0x8a7a64), 0.6, 0.2, 0.3, 0.6, 0.4, 0.5), mesh(geo.sphere, M(0xa89a80), -0.5, 0.16, 0.4, 0.44, 0.3, 0.4)); return g; }
+function scrubTuft() { const g = new THREE.Group(); for (const [x, z, sc] of [[0, 0, 1], [0.5, 0.3, 0.7], [-0.45, 0.35, 0.6]]) g.add(mesh(geo.cone, M(0x6a7a40), x, 0.3 * sc, z, 0.5 * sc, 0.7 * sc, 0.5 * sc)); return g; }
 function makeBlock(envId, i, L, rich) {
   const g = new THREE.Group();
   const pick = (arr, k) => arr[(i * 3 + k) % arr.length];
@@ -490,6 +521,8 @@ function makeBlock(envId, i, L, rich) {
     else g.add(bush(0x7a8a4a));
     if (rich && i % 2 === 0) g.add(powerPole().translateZ(3.8).translateX(3.2));
     if (rich && i % 3 === 2) g.add(toyTree(L.tree, 1.0).translateZ(4.0).translateX(-2.6));
+    if (rich && i % 2 === 1) g.add(rockCluster().translateZ(3.6).translateX(-3.4));
+    if (rich && i % 3 === 1) g.add(scrubTuft().translateZ(3.4).translateX(2.8));
     return g;
   }
   if (envId === 'industry') {
@@ -604,7 +637,7 @@ function makeHero() {
   for (const x of [-0.34, 0.34]) { body.add(mesh(geo.rbox, M(0x2a5ef0, 0x0a2060), x, 0.88, 0.34, 0.24, 0.22, 0.14)); body.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), x, 0.97, 0.36, 0.26, 0.08, 0.15)); } // utility belt pouches with orange flaps (card art)
   for (const x of [-0.31, 0.31]) body.add(mesh(geo.rbox, silver, x, 1.42, 0.42, 0.05, 0.72, 0.05)); // white suit panel seams (card art)
   body.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.9, 0.42, 0.16, 0.08, 0.16).rotateX(Math.PI / 2)); // orange belt buckle
-  for (const z of [-0.1, 0.18, 0.46]) { body.add(mesh(geo.cyl, MS(0x4a9af0, 0x0a2a6a), -0.64, 0.9, z, 0.2, 0.42, 0.2)); body.add(mesh(geo.cyl, M(0xff9a2a), -0.64, 1.12, z, 0.21, 0.08, 0.21)); } // 3 big belt canisters on the hip, blue with orange caps (card art)
+  for (const z of [-0.14, 0.18, 0.5]) { body.add(mesh(geo.cyl, MS(0xeef2fa), -0.8, 0.74, z, 0.26, 0.52, 0.26)); body.add(mesh(geo.cyl, M(0x2a5ef0, 0x0a2060), -0.8, 0.66, z, 0.27, 0.08, 0.27)); body.add(mesh(geo.cyl, M(0xff9a2a, 0x6a3400), -0.8, 1.02, z, 0.27, 0.1, 0.27)); } // silver canisters + blue band + orange caps: readable against the blue suit (card art) // 3 big belt canisters on the hip, blue with orange caps (card art)
   // red scarf + big flowing cape (curved, rippling)
   body.add(mesh(geo.sphere, M(0xd83232, 0x500a0a), 0, 2.18, 0, 1.14, 0.54, 1.02)); // thick red scarf wrap
   const capeGeo = new THREE.PlaneGeometry(2.2, 2.5, 10, 10);
@@ -617,7 +650,7 @@ function makeHero() {
   g.userData.shinL = new THREE.Group(); g.userData.shinR = new THREE.Group();
   g.userData.foreL = new THREE.Group(); g.userData.foreR = new THREE.Group();
   for (const [grp, fore, x] of [[g.userData.armL, g.userData.foreL, -0.8], [g.userData.armR, g.userData.foreR, 0.8]]) {
-    grp.position.set(x, 2.0, 0); grp.rotation.z = x < 0 ? 0.22 : -0.22; // outward flare keeps hip canisters visible (card art); only rotation.x animates
+    grp.position.set(x, 2.0, 0); grp.rotation.z = x < 0 ? 0.3 : -0.3; // outward flare keeps hip canisters visible (card art); only rotation.x animates
     grp.add(mesh(caps(0.22, 0.3), suit, 0, -0.22, 0, 1.05, 1.05, 1.05), mesh(geo.cyl, silver, 0, -0.44, 0, 0.42, 0.1, 0.42)); // tapered blue sleeve + white band
     fore.position.set(0, -0.48, 0); fore.add(mesh(caps(0.19, 0.26), silver, 0, -0.18, 0), mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, -0.34, 0, 0.52, 0.1, 0.52), mesh(geo.cyl, blue, 0, -0.43, 0, 0.56, 0.14, 0.56), mesh(geo.cyl, M(0xffffff), 0, -0.52, 0, 0.54, 0.08, 0.54), mesh(geo.sphere, M(0xffffff, 0x99aabb), 0, -0.64, 0, 0.58, 0.58, 0.58)); // tapered glove cuff rings + fist
     for (const kx of [-0.16, 0, 0.16]) fore.add(mesh(geo.sphere, M(0xf2f6fc, 0x99aabb), kx, -0.56, 0.22, 0.16, 0.14, 0.12)); // knuckle line on the gloved fist // silver forearm guard, orange-blue-white glove cuff, big white glove (card art)
@@ -782,7 +815,11 @@ class Game {
     const L = LOOKS[envId];
     this._setSky(envId);
     this.scene.fog = new THREE.Fog(L.fog, 40, L.fogFar);
-    this.road.material = this.asphaltMat; this.walkL.material = this.walkR.material = this.sidewalkMat; this.grassL.material = this.grassR.material = M(L.grass);
+    this.road.material = this.asphaltMat;
+    if (envId === 'highway') { // arid roadside: scrub ground + gravel shoulder instead of lawn and pavement
+      this.grassL.material = this.grassR.material = new THREE.MeshStandardMaterial({ map: scrubTex(L.grass, 44), roughness: 0.97 });
+      this.walkL.material = this.walkR.material = new THREE.MeshStandardMaterial({ map: shoulderTex(56), roughness: 0.97 });
+    } else { this.walkL.material = this.walkR.material = this.sidewalkMat; this.grassL.material = this.grassR.material = M(L.grass); }
     for (const b of [...this.sideL, ...this.sideR]) this.scene.remove(b.m);
     this.sideL = []; this.sideR = [];
     const perSide = this.low ? 10 : 14;
