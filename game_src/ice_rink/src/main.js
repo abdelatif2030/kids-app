@@ -215,7 +215,7 @@ class Game {
     // wide screen (landscape phone): the three hero cards stand in a column on the right and the rink uses the full height
     this.land = this.cw > this.ch * 1.35; this.root.classList.toggle('ir-land', this.land);
     const uu = Math.min(this.u, 6.2);
-    const topR = uu * 15; const botR = this.land ? uu * 9 : uu * 26; const colW = this.land ? uu * 36 : 0;
+    const topR = uu * 11; const botR = this.land ? uu * 6.5 : uu * 26; const colW = this.land ? uu * 36 : 0;
     this.sc = Math.max(2, Math.min((this.cw - colW) / (W + 9), (this.ch - topR - botR) / (H + 9)));
     this.ox = (this.cw - colW - W * this.sc) / 2; this.oy = topR + (this.ch - topR - botR - H * this.sc) / 2;
     if (this.r3) { this.r3.resize(this.cw, this.ch, this.dpr); this.r3.build(this.ox, this.oy, this.sc); }
@@ -582,7 +582,7 @@ class Game {
       const hop = this.hop[b.id] ? Math.sin((1 - this.hop[b.id] / 0.35) * Math.PI) * sc * 1.1 : 0;
       const stretch = 1 + Math.min(0.12, sp / 600);
       g.save(); g.translate(x, y - hop - (b.kind === 'hero' ? 0 : 0));
-      const R = b.r * sc * 1.15;
+      const R = b.r * sc * 1.5;
       g.rotate(Math.atan2(b.vx, -b.vy) * 0 + Math.sin(this.clock * 9 + b.id) * Math.min(0.15, sp / 400));
       g.scale(1 / stretch, stretch);
       if (b.kind === 'hero') drawHero(g, b.type, R, { lx, ly, t: this.clock, ko: false });
