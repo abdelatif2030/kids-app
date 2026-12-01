@@ -434,10 +434,11 @@ function numberTex(n, color, flag, bubble) {
     g.fillRect(14, 14, 100, 100);
   }
   g.fillStyle = bubble ? '#fff' : '#3a2a5a';
-  g.font = `900 ${bubble ? 76 : 64}px Tajawal, sans-serif`;
+  g.font = `900 ${bubble ? 76 : 56}px Tajawal, sans-serif`;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText(flag ? '🏁' : String(n), 64, 70);
+  if (bubble || flag) g.fillText(flag ? '🏁' : String(n), 64, 70);
+  else g.fillText(String(n), 64, 102); // front edge of the tile, clear of the rides crossing the centre
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
