@@ -11,9 +11,13 @@ import 'family/memory_family_repository.dart';
 import 'family/firebase_family_repository.dart' deferred as family_firebase;
 import 'teachers_models.dart';
 
-/// The online features are INTENDED ON for release 1 (owner decision), but they start only when the release gate in
-/// `online_gate.dart` is open: a real Firebase configuration, account deletion that works, and a verified backend. While it is
-/// closed, the app never touches Firebase and the teacher/family screens say the service is not available yet.
+/// The online features are NOT intended for release 1 (owner decision, latest — see `online_gate.dart`, which
+/// supersedes the older note that said the opposite). They start only if a later phase flips that gate open:
+/// a real Firebase configuration, account deletion that works, and a verified backend. While it is
+/// closed — the shipped state — `initFirebase()` returns before `Firebase.initializeApp` is reached and
+/// the app never touches Firebase; the teacher/family screens say the service is not available yet.
+/// (Audit round 3, LG-07: the firebase/google_sign_in/webrtc packages stay in pubspec ONLY as this
+/// gated, never-initialised code; see the SDK decision table in the round-3 audit report.)
 bool get firebaseConfigured => DefaultFirebaseOptions.currentPlatform.apiKey != 'REPLACE_ME' && DefaultFirebaseOptions.currentPlatform.projectId != 'REPLACE_ME';
 
 TeacherRepository? _repository;

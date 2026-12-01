@@ -1,17 +1,24 @@
 import java.util.Properties
 
-// Release signing comes from android/key.properties (never committed). Without it, release builds fall back to
-// the debug key so `flutter run --release` still works, but such a build cannot be uploaded to Google Play.
+// Release signing comes from android/key.properties (never committed).
+// AUDIT B-12: there is deliberately NO debug-signing fallback for release builds. A release artifact
+// signed with the debug key looks like a release build but can never be uploaded to Google Play, and
+// producing one silently is worse than failing the build. Any release-variant task therefore FAILS
+// below when the upload key is unavailable. Debug/profile builds are unaffected.
 val keyProps = Properties().apply {
     val f = rootProject.file("key.properties")
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
-if (!keyProps.containsKey("storeFile")) {
-    logger.warn(
-        "Rehlaty: android/key.properties not found. Release builds are signed with the DEBUG key and Google Play will " +
-            "refuse them. See docs/ANDROID_SIGNING.md."
-    )
+gradle.taskGraph.whenReady {
+    val wantsRelease = allTasks.any { it.name.contains("Release") }
+    if (wantsRelease && !keyProps.containsKey("storeFile")) {
+        throw GradleException(
+            "Rehlaty release build refused: android/key.properties (storeFile/storePassword/keyAlias/keyPassword) " +
+                "is missing, so the release upload key is unavailable. Refusing to sign a release build with the " +
+                "debug key. See docs/ANDROID_SIGNING.md."
+        )
+    }
 }
 
 plugins {
@@ -58,7 +65,9 @@ android {
 
     buildTypes {
         release {
-            signingConfig = if (keyProps.containsKey("storeFile")) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            // Always the release signing config; the task-graph guard above fails the build when the
+            // upload key behind it is missing (audit B-12). Never the debug key.
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }

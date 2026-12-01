@@ -1,5 +1,6 @@
 
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -26,10 +27,24 @@ Future<void> openParentArea(BuildContext context) async {
   );
 }
 
+/// Audit B-16: after a question round is exhausted by wrong answers, new rounds are refused for
+/// this long. In-memory only (an app restart clears it) — this gate is a speed bump that keeps
+/// small children from creating a PIN, not a security boundary; the PIN itself is the protection.
+DateTime? _questionCooldownUntil;
+const _questionCooldown = Duration(seconds: 30);
+const _questionMaxWrong = 3;
+
 /// A multiplication question that small children cannot answer. True when answered correctly.
+/// Audit B-16: the operands used to be clock-derived from a 4×3 grid (a in 6..9, b in 7..9) with
+/// only 9 distinct products, guessable in a handful of tries with unlimited retries in the dialog.
+/// They are now drawn from a secure RNG over 6..12 × 6..12 (49 pairs, 27 distinct products), the
+/// dialog closes after [_questionMaxWrong] wrong answers, and a cooldown follows an exhausted round.
 Future<bool> askParentQuestion(BuildContext context, {int? a, int? b, String? purposeAr, String? purposeEn}) async {
-  final x = a ?? 6 + DateTime.now().second % 4; // 6..9
-  final y = b ?? 7 + DateTime.now().millisecond % 3; // 7..9
+  final until = _questionCooldownUntil;
+  if (until != null && DateTime.now().isBefore(until)) return false;
+  final rng = Random.secure();
+  final x = a ?? 6 + rng.nextInt(7); // 6..12
+  final y = b ?? 6 + rng.nextInt(7); // 6..12
   final ok = await showDialog<bool>(
     context: context,
     builder: (_) => _ParentQuestionDialog(a: x, b: y, purposeAr: purposeAr, purposeEn: purposeEn),
@@ -49,6 +64,7 @@ class _ParentQuestionDialog extends StatefulWidget {
 class _ParentQuestionDialogState extends State<_ParentQuestionDialog> {
   final _c = TextEditingController();
   bool _wrong = false;
+  int _wrongCount = 0;
 
   @override
   void dispose() {
@@ -59,6 +75,10 @@ class _ParentQuestionDialogState extends State<_ParentQuestionDialog> {
   void _check() {
     if (int.tryParse(_c.text.trim()) == widget.a * widget.b) {
       Navigator.pop(context, true);
+    } else if (++_wrongCount >= _questionMaxWrong) {
+      // Round exhausted (audit B-16): close and cool down instead of allowing unlimited guesses.
+      _questionCooldownUntil = DateTime.now().add(_questionCooldown);
+      Navigator.pop(context, false);
     } else {
       setState(() => _wrong = true);
     }
