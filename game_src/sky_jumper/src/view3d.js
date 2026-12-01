@@ -68,6 +68,23 @@ function makePlat(kind, w) {
   } else {
     g.add(mesh(geo.tcone, M(0x8a5a32), 0, -0.4, 0, w * 0.96, 0.8, 1.1)); g.add(mesh(geo.cyl, M(0x5ac850), 0, 0.02, 0, w, 0.22, 1.2)); g.add(mesh(geo.cyl, M(0x7ae060), 0, 0.14, 0, w * 0.86, 0.06, 1.0));
     for (const x of [-0.35, 0.3]) g.add(mesh(geo.sph, M(0x3aa040), x * w, 0.2, 0.3, 0.3, 0.22, 0.3));
+    // grass fringe around the rim
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU + w; const fx = Math.cos(a) * w * 0.47, fz = Math.sin(a) * 0.55; g.add(mesh(geo.cone, M(i % 2 ? 0x4ab040 : 0x68d058), fx, 0.2, fz, 0.14, 0.3, 0.14)); }
+    // flowers: stem + petals + center, colours vary per platform
+    const pet = [0xff5a8a, 0xffd23a, 0xc88aff, 0xff8a4a][Math.floor(Math.random() * 4)];
+    for (const fx of [-w * 0.28, w * 0.22]) {
+      g.add(mesh(geo.cyl, M(0x3a9038), fx, 0.32, 0.28, 0.05, 0.4, 0.05));
+      for (let k = 0; k < 5; k++) { const a2 = (k / 5) * TAU; g.add(mesh(geo.sph, M(pet), fx + Math.cos(a2) * 0.09, 0.54 + Math.sin(a2 * 2) * 0.01, 0.28 + Math.sin(a2) * 0.09, 0.11, 0.09, 0.11)); }
+      g.add(mesh(geo.sph, M(0xfff0a0), fx, 0.56, 0.28, 0.09, 0.09, 0.09));
+    }
+    // hanging roots under the cone
+    for (const rx of [-w * 0.25, 0, w * 0.22]) g.add(mesh(geo.cyl, M(0x6a4426), rx, -0.85, 0.1, 0.06, 0.35 + Math.random() * 0.25, 0.06));
+    if (Math.random() < 0.4) { // little mushroom
+      const mx = w * (Math.random() - 0.5) * 0.6;
+      g.add(mesh(geo.cyl, M(0xfff4e0), mx, 0.26, -0.3, 0.09, 0.24, 0.09));
+      g.add(mesh(geo.hem, M(0xe84a3a), mx, 0.44, -0.3, 0.24, 0.2, 0.24));
+      g.add(mesh(geo.sph, M(0xfff4e0), mx + 0.05, 0.5, -0.24, 0.05, 0.05, 0.05));
+    }
     if (kind === 'spring') {
       const sp = new THREE.Group(); sp.position.y = 0.15; for (let i = 0; i < 4; i++) sp.add(mesh(geo.tor, M(0xc8ccd8), 0, 0.08 + i * 0.16, 0, 0.6, 0.6, 0.6)).children.at(-1).rotation.x = Math.PI / 2;
       sp.add(mesh(geo.cyl, M(0xe8564a), 0, 0.72, 0, 0.8, 0.12, 0.8)); g.add(sp); g.userData.spring = sp;
@@ -77,6 +94,7 @@ function makePlat(kind, w) {
 }
 function makeProp() { const g = new THREE.Group(); g.add(mesh(geo.hem, M(0xe8402a), 0, 0, 0, 0.7, 0.5, 0.7)); g.add(mesh(geo.cyl, M(0x888899), 0, 0.25, 0, 0.06, 0.2, 0.06)); const b = new THREE.Group(); b.position.y = 0.36; for (let i = 0; i < 2; i++) { const x = mesh(geo.box, M(0xffd23a), 0, 0, 0, 1.2, 0.04, 0.18); x.rotation.y = i * 1.57; b.add(x); } g.add(b); g.userData.b = b; return g; }
 function makeJet() { const g = new THREE.Group(); for (const s of [-1, 1]) { g.add(mesh(geo.cyl, M(0xcfd6e6), s * 0.2, 0, 0, 0.3, 0.8, 0.3)); g.add(mesh(geo.cone, M(0xe8402a), s * 0.2, 0.5, 0, 0.3, 0.26, 0.3)); } g.add(mesh(geo.box, M(0x6a7a9a), 0, 0.1, 0, 0.5, 0.2, 0.2)); return g; }
+function balloon(hue) { const g = new THREE.Group(); g.add(mesh(geo.sph, M(hue, 0x221108), 0, 0.9, 0, 1.6, 1.9, 1.6)); g.add(mesh(geo.sph, M(0xfff4e0, 0x332211), 0, 0.9, 0, 1.66, 0.5, 1.66)); g.add(mesh(geo.box, M(0x8a5a32), 0, -0.35, 0, 0.5, 0.4, 0.5)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(mesh(geo.cyl, M(0xd8cbaa), sx * 0.3, 0.25, sz * 0.3, 0.03, 0.9, 0.03)); return g; }
 function cloud(s) { const g = new THREE.Group(); const m = M(0xffffff, 0x9aa4b4); for (const [x, y, r] of [[0, 0, 1.1], [1.0, -0.2, 0.9], [-1.0, -0.15, 0.85], [0.4, 0.45, 0.85], [-0.4, 0.35, 0.7]]) g.add(mesh(geo.sph, m, x, y, 0, r * 1.5, r, r)); g.scale.setScalar(s); return g; }
 
 export class View3D {
@@ -89,6 +107,7 @@ export class View3D {
     this.w = 1; this.h = 1; this.dist = 30; this.heroes = [makeHero(), makeHero(), makeHero()]; this.heroes.forEach((x) => this.scene.add(x));
     this.pool = { plat: new Map(), mon: new Map(), item: new Map() }; this.shots = []; this.bursts = []; this.cl = [];
     for (let i = 0; i < 14; i++) { const c = cloud(1.3 + (i % 4) * 0.5); c.userData = { x: -26 + ((i * 53) % 52), z: -8 - (i % 5) * 7, y: (i * 9.7) % 60 }; this.cl.push(c); this.scene.add(c); }
+    this.bal = []; for (let i = 0; i < 4; i++) { const b = balloon([0xe84a3a, 0x4a9ae8, 0xffb02a, 0xc86ae8][i]); b.userData = { x: -30 + i * 19, z: -22 - (i % 2) * 8, y: 18 + i * 33 }; this.bal.push(b); this.scene.add(b); }
     this.isl = []; for (let i = 0; i < 6; i++) { const g = new THREE.Group(); g.add(mesh(geo.tcone, M(0x7a6050), 0, -1.5, 0, 6, 3, 6)).children; g.add(mesh(geo.cyl, M(0x5ac850), 0, 0, 0, 6.4, 0.7, 6.4)); g.add(mesh(geo.cone, M(0x2a9a4a), 0.6, 1.6, 0, 2.2, 2.6, 2.2)); g.add(mesh(geo.cyl, M(0x6a4a2a), 0.6, 0.6, 0, 0.4, 1, 0.4)); g.userData = { x: (i % 2 ? 1 : -1) * (14 + (i * 3) % 7), z: -16 - (i % 3) * 8, y: i * 24 }; this.isl.push(g); this.scene.add(g); }
     this.sky = document.createElement('canvas'); this.sky.width = 4; this.sky.height = 256; this.skyT = new THREE.CanvasTexture(this.sky); this.skyT.colorSpace = THREE.SRGBColorSpace; this.scene.background = this.skyT; this.skyK = -1;
     this.shadows = [];
@@ -117,6 +136,7 @@ export class View3D {
     if (k !== this.skyK) { this.skyK = k; const hg = k / 20; const g = this.sky.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, `rgb(${Math.round(60 - 40 * hg)},${Math.round(150 - 70 * hg)},${Math.round(250 - 30 * hg)})`); gr.addColorStop(1, `rgb(${Math.round(200 - 60 * hg)},${Math.round(236 - 70 * hg)},255)`); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); this.skyT.needsUpdate = true; }
     // far scenery with parallax
     for (const o of this.cl) { const u = o.userData; const par = 0.3 + (-u.z) * 0.02; let y = (u.y - cam * par) % 70; if (y < -12) y += 70; o.position.set(W / 2 + u.x + Math.sin(clock * 0.1 + u.y) * 1.5, cam + y - 5, u.z); }
+    for (const o of this.bal) { const u = o.userData; let y = (u.y - cam * 0.5) % 90; if (y < -14) y += 90; o.position.set(W / 2 + u.x + Math.sin(clock * 0.08 + u.y) * 3, cam + y - 8, u.z); o.rotation.y = clock * 0.05; }
     for (const o of this.isl) { const u = o.userData; let y = (u.y - cam * 0.35) % 150; if (y < -20) y += 150; o.position.set(W / 2 + u.x, cam + y - 8, u.z); o.rotation.y = Math.sin(clock * 0.2 + u.y) * 0.3; }
     if (!c) { this._menu(menuT || clock, clock); this.renderer.render(this.scene, this.camera); return; }
     // platforms
@@ -138,7 +158,7 @@ export class View3D {
     this.heroes.forEach((hero, i) => {
       const x = p.x + offs[i]; hero.visible = i === 0; if (!hero.visible) return;
       const u = hero.userData, up = p.vy > 6, down = p.vy < -6;
-      hero.position.set(x, p.y, 0.3); hero.scale.setScalar(1.35); hero.rotation.y = (p.face >= 0 ? 0.55 : -0.55);
+      hero.position.set(x, p.y, 0.3); hero.scale.setScalar(1.7); hero.rotation.y = (p.face >= 0 ? 0.55 : -0.55);
       u.body.scale.set(up ? 0.88 : down ? 1.08 : 1, up ? 1.16 : down ? 0.9 : 1, up ? 0.9 : 1);
       u.legs[0].rotation.x = u.legs[1].rotation.x = up ? 0.7 : -0.4 + Math.sin(clock * 10) * 0.1; u.arms[0].rotation.z = up ? 1.2 : 0.2; u.arms[1].rotation.z = up ? -1.2 : -0.2;
       u.head.rotation.z = Math.sin(clock * 4) * 0.05;
@@ -155,7 +175,7 @@ export class View3D {
     this._sweep(this.pool.plat);
     this.pool.plat.get('menu').userData.seen = true;
     const b = Math.abs(Math.sin(clock * 3)); const hero = this.heroes[0]; hero.visible = true; this.heroes[1].visible = this.heroes[2].visible = false;
-    hero.position.set(W / 2, 2.35 + b * 2.0, 0.3); hero.scale.setScalar(1.35); hero.rotation.y = Math.sin(clock) * 0.6; const u = hero.userData; u.body.scale.set(1, 1 + (b < 0.15 ? -0.1 : 0.08), 1);
+    hero.position.set(W / 2, 2.35 + b * 2.0, 0.3); hero.scale.setScalar(1.7); hero.rotation.y = Math.sin(clock) * 0.6; const u = hero.userData; u.body.scale.set(1, 1 + (b < 0.15 ? -0.1 : 0.08), 1);
     u.legs.forEach((l) => { l.rotation.x = b > 0.2 ? 0.7 : -0.3; }); u.arms[0].rotation.z = 1.2; u.arms[1].rotation.z = -1.2; u.prop.visible = u.jet.visible = u.shield.visible = false;
   }
 }

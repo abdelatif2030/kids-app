@@ -76,7 +76,7 @@ class Game {
 
   showMenu() {
     this.mode = 'menu'; this.c = new Climb({ seed: 1, easy: true }); this.layer.replaceChildren(); this.sound.setMode(false);
-    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-logo' }, I.t('title')), h('div', { class: 'sj-small' }, I.t('how')), h('div', { class: 'sj-small' }, `🏆 ${I.t('best')}: ${I.num(this.save.best)}`), h('button', { class: 'sj-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, I.t('play')), h('button', { class: 'sj-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
+    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, ART.hero ? h('img', { src: `${this.base}art/hero.webp`, alt: '', style: 'display:block;width:24%;margin:0 auto calc(var(--u)*0.5);filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))' }) : null, h('div', { class: 'sj-logo' }, I.t('title')), h('div', { class: 'sj-small' }, I.t('how')), h('div', { class: 'sj-small' }, `🏆 ${I.t('best')}: ${I.num(this.save.best)}`), h('button', { class: 'sj-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, I.t('play')), h('button', { class: 'sj-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
     this._soundPill();
   }
 
@@ -97,7 +97,7 @@ class Game {
     const sc = this.c.score; const rec = sc > this.save.best;
     if (rec) this.save.best = sc;
     this.post({ type: 'save', save: this.save }); this.sound.play('over');
-    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-title' }, I.t('over')), h('div', { class: 'sj-pill' }, `${I.t('score')} ${I.num(sc)}`), rec ? h('div', { class: 'sj-small' }, I.t('newBest')) : null, h('button', { class: 'sj-btn', onclick: () => this.start() }, I.t('again')), h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
+    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, ART.monster ? h('img', { src: `${this.base}art/monster.webp`, alt: '', style: 'display:block;width:18%;margin:0 auto calc(var(--u)*0.5);filter:drop-shadow(0 4px 8px rgba(0,0,0,.3))' }) : null, h('div', { class: 'sj-title' }, I.t('over')), h('div', { class: 'sj-pill' }, `${I.t('score')} ${I.num(sc)}`), rec ? h('div', { class: 'sj-small' }, I.t('newBest')) : null, h('button', { class: 'sj-btn', onclick: () => this.start() }, I.t('again')), h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
   }
 
   _loop() { const frame = (now) => { if (!this.root.isConnected) return; const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.clock += dt; if (this.mode === 'play' && !this.paused) this._update(dt); this._draw(); this.raf = requestAnimationFrame(frame); }; this.raf = requestAnimationFrame(frame); }
