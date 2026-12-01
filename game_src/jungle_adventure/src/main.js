@@ -13,6 +13,13 @@ import { normalizeSave, applyLevel } from './save.js';
 import { HEROES, CATS, SHOP, ITEM, owns, buy, wear, lookOf } from './shop.js';
 import { setLang, getLang, setHero, t, num, name } from './i18n.js';
 import { CSS, h, LEVEL_ICON } from './ui.js';
+const svgI = (d, cls = '') => { const e = document.createElement('span'); e.className = cls; e.style.cssText = 'display:inline-block;width:1em;height:1em;vertical-align:-.1em'; e.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%">${d}</svg>`; return e; };
+const LV_SV = {
+  trail: '<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z" fill="#5ec96a" stroke="#2c7a38" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 19C9 13 13 9 20 4" fill="none" stroke="#2c7a38" stroke-width="1.2"/>',
+  ruins: '<path d="M4 20h16M6 20V9l3-2v13M11 20V6l3-2v16M16 20v-9l3 2v7" fill="#d8c9a8" stroke="#8a7648" stroke-width="1.3" stroke-linejoin="round"/>',
+  temple: '<circle cx="12" cy="12" r="5" fill="#ffd23a" stroke="#c98a12" stroke-width="1.4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2" stroke="#c98a12" stroke-width="1.6" stroke-linecap="round"/>',
+};
+
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
@@ -217,7 +224,7 @@ class Game {
         'aria-label': name(lv),
         onclick: () => (locked ? this.toast(t('locked'), '', 1.6) : this.startLevel(i)),
       },
-      h('div', { class: 'ic' }, LEVEL_ICON[lv.id]),
+      h('div', { class: 'ic' }, LV_SV[lv.id] ? svgI(LV_SV[lv.id]) : LEVEL_ICON[lv.id]),
       h('div', { class: 'nm ja-shadow' }, name(lv)),
       this._gems(best?.relics ?? 0),
       locked ? h('div', { class: 'lock' }, '🔒') : null);
