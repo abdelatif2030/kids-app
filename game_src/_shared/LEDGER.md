@@ -160,3 +160,5 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - girls_world party: landscape layout redone (three labelled target groups fully in view, bigger tiles with pictures, 4x3 bag without scroll, one go-button, digits font fixed, hair tile icon). Baby_and_pet re-framed: empty pill gone.
 - learn_animals: food on plates auto-fitted (hay pile no longer covers the animal); learn_* emoji font now preloaded (no empty boxes in the progress pill on first paint).
 - learn_ball: wall picture (frame, art, sun) nudged fully into view (was cropped at the top/right screen edge); targets fully in view, puppy grounded, prompt bar clean. Frame verified.
+- learn_counting: frame verified clean, no changes needed (apples, basket, chef, prompt and progress pill all read well).
+- character method v6 received from main (owner-approved fox-walk puppet): reference prototype installed at game_src/_shared/puppet_proto (rig, art parts, capture script, method doc). Character work unblocked; certified games change only after Mudir re-certification.
