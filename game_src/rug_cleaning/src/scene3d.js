@@ -212,12 +212,40 @@ export class Yard3D {
   worldRadius(cells) { return cells * (WR / this.cols); }
 
   // ---- per frame ------------------------------------------------------------------------------------------------------------
+
+  // ---- 3D particles (dust, foam, drops, sparks) living in the scene ---------------------------------------------------------
+  _initParts() {
+    this.pp = []; this.ppFree = []; this.ppGeo = { s: new THREE.SphereGeometry(1, 10, 8), b: new THREE.BoxGeometry(1, 1, 1) };
+    this.ppCol = { dust: '#cdb890', foam: '#ffffff', drop: '#8ad4ff', spark: '#ffd23a' }; this.ppT = 0;
+  }
+  emit(kind, wx, wz) {
+    if (!this.pp) this._initParts(); if (this.pp.length > 190) return;
+    const a = Math.random() * TAU, r = Math.random(); let m = this.ppFree.pop();
+    if (!m) { m = new THREE.Mesh(this.ppGeo.s, new THREE.MeshStandardMaterial({ transparent: true, roughness: 0.5 })); m.castShadow = true; this.scene.add(m); }
+    m.geometry = kind === 'spark' ? this.ppGeo.b : this.ppGeo.s; m.material.color.set(this.ppCol[kind]); m.material.emissive.set(kind === 'spark' ? '#ffb000' : kind === 'drop' ? '#2a6a9a' : '#000000');
+    const P = { m, kind, t: 0, max: 0.8, vx: 0, vy: 0, vz: 0, s: 0.6, g: 26 };
+    if (kind === 'dust') { P.vx = Math.cos(a) * 7; P.vz = Math.sin(a) * 5; P.vy = 6 + r * 8; P.max = 0.9 + r * 0.5; P.s = 0.9 + r * 1.2; P.g = 4; }
+    else if (kind === 'foam') { P.vx = Math.cos(a) * 5; P.vz = Math.sin(a) * 4; P.vy = 3 + r * 6; P.max = 0.7 + r * 0.5; P.s = 0.5 + r * 0.8; P.g = 10; }
+    else if (kind === 'drop') { P.vx = Math.cos(a) * 12; P.vz = Math.sin(a) * 9; P.vy = 6 + r * 9; P.max = 0.55; P.s = 0.35 + r * 0.4; }
+    else { P.vx = Math.cos(a) * 14; P.vz = Math.sin(a) * 10; P.vy = 8 + r * 10; P.max = 1; P.s = 0.4 + r * 0.4; }
+    m.position.set(wx, this.topY + 0.5, wz); m.visible = true; P.m = m; this.pp.push(P);
+  }
+  clearParts() { if (!this.pp) return; for (const P of this.pp) { P.m.visible = false; this.ppFree.push(P.m); } this.pp.length = 0; }
+  _stepParts(time) {
+    if (!this.pp) return; const dt = Math.min(0.05, Math.max(0, time - this.ppT)); this.ppT = time;
+    for (let i = this.pp.length - 1; i >= 0; i--) {
+      const P = this.pp[i]; P.t += dt; if (P.t >= P.max) { P.m.visible = false; this.ppFree.push(P.m); this.pp.splice(i, 1); continue; }
+      P.vy -= P.g * dt; const m = P.m; m.position.x += P.vx * dt; m.position.z += P.vz * dt; m.position.y = Math.max(this.topY + 0.1, m.position.y + P.vy * dt);
+      const k = P.t / P.max; m.material.opacity = P.kind === 'dust' ? 0.75 * (1 - k) : 1 - k * k; m.scale.setScalar(P.s * (P.kind === 'dust' ? 1 + k * 1.6 : 1 - k * 0.3)); m.rotation.y += dt * 5;
+    }
+  }
+
   /** tool = { kind: 'beat'|'foam'|'brush'|'jet'|'squeegee' | null, px, py, active, hit, spin, dirx, diry, radiusCells } */
   render(tool, time, shake = 0) {
     for (const k of Object.keys(this.tools)) this.tools[k].visible = false;
     if (tool && tool.kind) {
       const g = this.tools[tool.kind]; const c = this.cellAt(tool.px, tool.py); const wr = this.worldRadius(tool.radiusCells || 10);
-      const s = Math.max(0.55, Math.min(2.2, wr / 3)); g.visible = true; g.scale.setScalar(s); const y0 = this.topY;
+      const s = Math.max(0.9, Math.min(2.4, wr / 2.4)); g.visible = true; g.scale.setScalar(s); const y0 = this.topY;
       g.position.set(c.wx, y0, c.wz); g.rotation.set(0, 0, 0);
       const bob = tool.active ? 0 : Math.sin(time * 3) * 0.25;
       if (tool.kind === 'beat') { const lift = (tool.hit > 0 ? 0 : 0) + (1 - tool.hit) * 2.4 * s; g.position.y = y0 + 0.5 * s + lift + bob; g.rotation.x = -0.35 * (1 - tool.hit); g.rotation.z = 0; }
@@ -226,7 +254,7 @@ export class Yard3D {
       else if (tool.kind === 'jet') { g.position.y = y0 + 1.1 * s + bob * 0.4; g.rotation.y = -0.4; g.userData.cone.visible = !!tool.active; g.userData.cone.scale.set(1 + 0.2 * Math.sin(time * 40), 1, 1 + 0.2 * Math.cos(time * 37)); }
       else if (tool.kind === 'squeegee') { g.position.y = y0 + (tool.active ? 0.02 : 0.9 * s) + bob * 0.4; g.rotation.y = -Math.atan2(tool.diry || 0, tool.dirx || 1); }
     }
-    this.rugGroup.position.x = shake; this.r.render(this.scene, this.camera);
+    this._stepParts(time); this.rugGroup.position.x = shake; this.r.render(this.scene, this.camera);
   }
 
   dispose() { this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); }); }); this.r.dispose(); }

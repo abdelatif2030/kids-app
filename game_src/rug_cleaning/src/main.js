@@ -219,6 +219,7 @@ class Game {
   }
 
   _part(kind, x, y) {
+    if (this.yard) { const c = this.yard.cellAt(x, y); this.yard.emit(kind, c.wx, c.wz); return; }
     if (this.parts.length > 170) return;
     const u = this.u; const a = Math.random() * 6.28;
     const P = { kind, x, y, t: 0, max: 0.8, vx: 0, vy: 0, s: u };
@@ -312,7 +313,7 @@ class Game {
     for (let i = 0; i < 46; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; const x = (s % 1000) / 1000 * 256; s = (s * 1103515245 + 12345) & 0x7fffffff; const y = (s % 1000) / 1000 * 256; const r = 2 + (s % 6);
       for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { bg.fillStyle = 'rgba(255,255,255,.3)'; bg.strokeStyle = 'rgba(150,190,225,.5)'; bg.lineWidth = 1; bg.beginPath(); bg.arc(x + ox, y + oy, r, 0, 6.3); bg.fill(); bg.stroke(); bg.fillStyle = 'rgba(255,255,255,.8)'; bg.beginPath(); bg.arc(x + ox - r * 0.3, y + oy - r * 0.3, r * 0.28, 0, 6.3); bg.fill(); } }
     this.bubblePat = this.fmCtx.createPattern(bt, 'repeat');
-    this.curDef = def; this.stage = 0; this.parts = []; this.ptr = null; this.sh = 0; this.chimed = false; this.endT = 0;
+    this.curDef = def; this.stage = 0; this.parts = []; if (this.yard) this.yard.clearParts(); this.ptr = null; this.sh = 0; this.chimed = false; this.endT = 0;
     if (this.yard) this.yard.setRug(this.rugC, this.ovC, this.fm, cols, rows);
     this._buildFrame(); this._compose(); this.before = this._snap();
     this.ringPeak = [0, 0, 0, 0, 0]; this.job.beginStage(0); this.c0 = this.job.cleanliness();
