@@ -170,3 +170,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - fizz_runner v2 pass 3 (hero motion): arms split at the elbow; elbows stay bent and pump opposite the legs. Frame verified (fizz3a).
 - fizz_runner v2 pass 4 (street life): benches, balloon bunches, bushes added to city blocks. Frame check: props not clearly in captured frames yet (demo run crashes early); verification pending.
 - fizz_runner v2 pass 5 (hero = card art, owner direction): suit now blue with silver forearm/shin pads, white gloves and white sneakers with orange soles, glowing blue chest orb, orange goggle strap and frames, blue belt with canisters. Matches the game's card/poster character. Frame verified (fizz5a/b).
+- learn_pattern: frame verified clean, no changes needed (bead string pattern readable, three choices clear, progress pill fine).
