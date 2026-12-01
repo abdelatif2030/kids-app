@@ -21,7 +21,7 @@ const S = {
 const I = makeI18n(S);
 
 const CANDY = [['#ff9ab0', '#e0345a'], ['#ffe27a', '#f0a010'], ['#8ef0a0', '#20a850'], ['#8ad4ff', '#2078e0'], ['#d0a0ff', '#8040d8'], ['#ffb27a', '#f06a1a']];
-const VX0 = -0.9; const VX1 = 16.9; const VY0 = -1.5; const VY1 = 10.2;
+const VX0 = -0.45; const VX1 = 16.45; const VY0 = -0.55; const VY1 = 10.25;
 const CSS = css('pp', '#ff9a3a', '#e0602a', '#ffd23a') + `
 .pp-root{background:#bfe6ff}
 .pp-tip{position:absolute;left:50%;bottom:calc(var(--u)*2);transform:translateX(-50%);background:rgba(60,30,10,.8);border:calc(var(--u)*.4) solid #fff;border-radius:999px;color:#fff;font-weight:900;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1) calc(var(--u)*4);max-width:92%;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
@@ -324,7 +324,7 @@ class Game {
 
   _sprite(c) {
     if (!this.sprites) {
-      const d = Math.ceil(R * 3.3 * this.s * this.dpr) + 2; this.sprites = [];
+      const d = Math.ceil(R * 3.7 * this.s * this.dpr) + 2; this.sprites = [];
       for (const [lt, dk] of CANDY) {
         try { this.sprites.push(candySprite(lt, dk, d)); continue; } catch (e) { /* fall back to the drawn ball */ }
         const cv = document.createElement('canvas'); cv.width = cv.height = d; const g = cv.getContext('2d'); const r = d / 2 - 1;
@@ -347,7 +347,7 @@ class Game {
     this._lava(g);
     for (const sg of p.segs) if (sg.k === 'wood' || sg.k === 'ramp') this._plank(g, sg);
     // balls
-    const d = R * 3.3 * s;
+    const d = R * 3.7 * s;
     for (const b of p.balls) { if (!b.alive) continue; g.drawImage(this._sprite(b.c), this._X(b.x) - d / 2, this._Y(b.y) - d / 2, d, d); }
     // jar glass and counter
     g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(this._X(JAR.x1), this._Y(JAR.top - 0.4), (JAR.x2 - JAR.x1) * s, (H - JAR.top + 0.4) * s);

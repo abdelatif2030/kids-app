@@ -130,3 +130,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - ice_rink: rink margins trimmed (topR 15->11, botR 9->6.5) and characters drawn 1.5x (faces readable at landscape).
 - pearl_divers: SVG megaphone/up/lock icons on shop buttons (Twemoji lacked them, showed as tofu); ledge icon no longer overwritten by emoji text.
 - frost_coil (track 2): removed orphan snow-cap pill on kit buttons (.fc-wood[data-sk]::before hidden) — the "blank white pill" bottom-right/top-left; level HUD text nowrap 3.4u so it stops clipping. Verified 960x540, 844x390, 390x844.
+- pin_puzzle (track 2): camera tightened (VX -0.45..16.45, VY -0.55..10.25) and candy sprites 3.3R->3.7R: candies ~21% bigger, cabinet fills landscape. npm test 6/6. Verified 960x540 + 844x390.
