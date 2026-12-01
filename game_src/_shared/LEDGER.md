@@ -128,3 +128,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - castaway_raft: bottle and tile emoji swapped for inline SVG (Twemoji lacks them, showed as tofu); canvas fx text plain; gem emoji replaced by drawn diamond.
 - fashion_queen: SVG spin/broom/folder buttons, SVG gem in diamond pill, diamond char in reward strings.
 - ice_rink: rink margins trimmed (topR 15->11, botR 9->6.5) and characters drawn 1.5x (faces readable at landscape).
+- pearl_divers: SVG megaphone/up/lock icons on shop buttons (Twemoji lacked them, showed as tofu); ledge icon no longer overwritten by emoji text.

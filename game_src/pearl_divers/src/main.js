@@ -159,14 +159,18 @@ class Game {
     this.btnLayer = h('div', { class: 'pd-btns' });
     this.layer.append(this.btnLayer);
     this.shopEls = [];
+    const svgI = (d) => { const e = document.createElement('span'); e.style.cssText = 'display:inline-block;width:1em;height:1em;vertical-align:-.1em'; e.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%">${d}</svg>`; return e; };
+    const SV_MEGA = '<path d="M3 10v4l3 .5V9.5z" fill="#ffcf5e" stroke="#a86a12" stroke-width="1.2"/><path d="M6 9.5L18 5v14L6 14.5z" fill="#ff8a3c" stroke="#a84a12" stroke-width="1.4" stroke-linejoin="round"/><path d="M9 15l1.5 4.5h2.5L11.5 15z" fill="#a86a12"/>';
+    const SV_LOCK = '<rect x="5" y="10" width="14" height="10" rx="2" fill="#ffd76a" stroke="#a86a12" stroke-width="1.4"/><path d="M8 10V7a4 4 0 018 0v3" fill="none" stroke="#a86a12" stroke-width="2"/><circle cx="12" cy="15" r="1.8" fill="#a86a12"/>';
+    const SV_UP = '<path d="M12 20V6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><path d="M6 11l6-6 6 6" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
     const mk = (cls, icon, label) => { const cost = h('b', {}, ''); const lab = h('span', {}, label); const b = h('button', { class: `pd-shopb ${cls}` }, h('i', {}, icon), lab, cost); b.style.display = 'none'; this.btnLayer.append(b); return { b, cost, lab }; };
-    this.l.areas.forEach((a) => { this.shopEls.push({ hire: mk('pd-hire', '📣', I.t('hire')), up: mk('pd-upb', '⬆️', 'x3') }); });
+    this.l.areas.forEach((a) => { this.shopEls.push({ hire: mk('pd-hire', svgI(SV_MEGA), I.t('hire')), up: mk('pd-upb', svgI(SV_UP), 'x3') }); });
     this.shopEls.forEach((s, i) => {
       const id = this.l.areas[i].id;
       s.hire.b.onclick = () => { if (this.l.buy('hire', id)) this.sound.play('buy'); };
       s.up.b.onclick = () => { if (this.l.buy('up', id)) this.sound.play('buy'); };
     });
-    this.ledgeBtn = mk('pd-led', '🔒', I.t('ledge'));
+    this.ledgeBtn = mk('pd-led', svgI(SV_LOCK), I.t('ledge'));
     this.ledgeBtn.b.onclick = () => { const n = this.l.nextLedge; if (n && this.l.buy('area', n.id)) this.sound.play('buy'); };
     this._soundPill();
   }
@@ -250,7 +254,7 @@ class Game {
     });
     const nx = l.nextLedge;
     const ly = L.surf + open * L.rowH - this.cam - this.u * 1;
-    if (nx) { this.ledgeBtn.b.style.display = 'flex'; this.ledgeBtn.b.style.left = `${L.x0 + L.Wc * 0.5 - this.ledgeBtn.b.offsetWidth / 2}px`; this.ledgeBtn.b.style.top = `${Math.min(ly, this.ch - this.u * 10)}px`; this.ledgeBtn.cost.textContent = `$${f(nx.open)}`; this.ledgeBtn.b.classList.toggle('off', l.cash < nx.open); this.ledgeBtn.b.classList.toggle('can', l.cash >= nx.open); this.ledgeBtn.b.querySelector('i').textContent = l.cash >= nx.open ? '🔓' : '🔒'; } else this.ledgeBtn.b.style.display = 'none';
+    if (nx) { this.ledgeBtn.b.style.display = 'flex'; this.ledgeBtn.b.style.left = `${L.x0 + L.Wc * 0.5 - this.ledgeBtn.b.offsetWidth / 2}px`; this.ledgeBtn.b.style.top = `${Math.min(ly, this.ch - this.u * 10)}px`; this.ledgeBtn.cost.textContent = `$${f(nx.open)}`; this.ledgeBtn.b.classList.toggle('off', l.cash < nx.open); this.ledgeBtn.b.classList.toggle('can', l.cash >= nx.open); this.ledgeBtn.b.querySelector('i').style.opacity = l.cash >= nx.open ? '0.45' : '1'; } else this.ledgeBtn.b.style.display = 'none';
     if (!this.tappedOnce || l.areas.every((a) => a.boost <= 0 && a.hired === 0)) this.idleT += dt; else this.idleT = 0;
   }
 
