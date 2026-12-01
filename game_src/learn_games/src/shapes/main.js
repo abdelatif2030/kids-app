@@ -176,7 +176,7 @@ class Game {
     this.signText.textContent = question(a.s, a.c);
     const ic = this.signIcon.getContext('2d');
     ic.clearRect(0, 0, 48, 48);
-    ic.fillStyle = a.c ? a.c.hex : '#8a8a9a';
+    ic.fillStyle = a.c ? '#' + a.c.hex.toString(16).padStart(6, '0') : '#8a8a9a';
     ic.beginPath();
     const sh2 = a.s.id;
     if (sh2 === 'circle') ic.arc(24, 24, 18, 0, Math.PI * 2);

@@ -457,15 +457,26 @@ function makeHero() {
   body.add(mesh(geo.rboxS, silver, 0, 1.42, 0.32, 0.68, 0.95, 0.22)); // silver belly panel
   const orb = mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x8ae0ff, emissive: 0x2a9ae8, emissiveIntensity: 1.1, roughness: 0.2 }), 0, 1.66, 0.42, 0.3, 0.3, 0.18); body.add(orb); // glowing chest orb (card art)
   const orbRim = mesh(geo.cyl, silver, 0, 1.66, 0.4, 0.36, 0.06, 0.36); orbRim.rotation.x = Math.PI / 2; body.add(orbRim);
-  // head: real face, brown hair, goggles on the forehead (no helmet — he must be recognizable)
-  body.add(mesh(geo.sphere, skin, 0, 2.56, 0.05, 1.02, 1.04, 1.0)); // face
-  body.add(mesh(geo.sphere, hairM, 0, 2.76, -0.16, 1.1, 0.92, 1.02)); // hair mass
-  for (const [hx, hy, hz, hs] of [[-0.34, 3.08, -0.28, 0.52], [0.1, 3.16, -0.12, 0.56], [0.44, 3.02, -0.34, 0.44], [-0.06, 2.95, -0.52, 0.5], [-0.48, 2.92, -0.3, 0.4]]) body.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // messy tufts
-  for (const x of [-0.24, 0.24]) body.add(mesh(geo.cyl, MS(0x8ad8f0, 0x1a4a5a), x, 2.9, 0.42, 0.26, 0.1, 0.26).rotateX(Math.PI / 2)); // goggle lenses
-  body.add(mesh(geo.rbox, M(0xff9a2a, 0x7a3a08), 0, 2.9, 0.36, 0.98, 0.1, 0.12)); // orange goggle strap
-  for (const x of [-0.24, 0.24]) body.add(mesh(geo.cyl, M(0xff9a2a, 0x7a3a08), x, 2.9, 0.4, 0.31, 0.08, 0.31).rotateX(Math.PI / 2)); // orange frames
-  for (const x of [-0.2, 0.2]) { body.add(mesh(geo.sphere, M(0xffffff), x, 2.52, 0.5, 0.17, 0.2, 0.1)); body.add(mesh(geo.sphere, M(0x14141c), x, 2.52, 0.56, 0.08, 0.1, 0.06)); } // eyes
-  body.add(mesh(geo.sphere, M(0xd88a6a), 0, 2.38, 0.52, 0.1, 0.1, 0.08)); // nose
+  // head: chibi face matching the card art - big round head (~40% of height), huge brown eyes,
+  // wide open smile, swept-back brown hair, orange goggles pushed up on the forehead
+  const head = new THREE.Group(); head.position.set(0, 2.7, 0); head.scale.setScalar(1.3);
+  head.add(mesh(geo.sphere, skin, 0, 0, 0.03, 1.08, 1.04, 1.0)); // face
+  for (const x of [-0.5, 0.5]) head.add(mesh(geo.sphere, skin, x, -0.06, -0.02, 0.18, 0.22, 0.14)); // ears
+  head.add(mesh(geo.sphere, hairM, 0, 0.22, -0.2, 1.16, 0.96, 1.06)); // hair mass
+  for (const [hx, hy, hz, hs] of [[-0.36, 0.5, -0.26, 0.54], [0.12, 0.56, -0.12, 0.58], [0.46, 0.44, -0.3, 0.46], [-0.08, 0.4, -0.52, 0.52], [-0.52, 0.34, -0.26, 0.42], [0.3, 0.52, -0.42, 0.44], [-0.56, 0.1, -0.28, 0.34], [0.56, 0.08, -0.3, 0.34]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // messy tufts
+  for (const x of [-0.27, 0.27]) { head.add(mesh(geo.cyl, MS(0x8ad8f0, 0x1a4a5a), x, 0.36, 0.34, 0.3, 0.12, 0.3).rotateX(Math.PI / 2)); head.add(mesh(geo.cyl, M(0xff9a2a, 0x7a3a08), x, 0.36, 0.32, 0.37, 0.1, 0.37).rotateX(Math.PI / 2)); } // blue lenses, thick orange frames
+  head.add(mesh(geo.rbox, M(0xff9a2a, 0x7a3a08), 0, 0.36, 0.26, 1.02, 0.14, 0.14)); // orange strap
+  for (const x of [-0.21, 0.21]) {
+    head.add(mesh(geo.sphere, M(0xffffff), x, -0.04, 0.42, 0.2, 0.24, 0.1)); // eye white
+    head.add(mesh(geo.sphere, M(0x5a3418), x, -0.04, 0.47, 0.11, 0.13, 0.06)); // brown iris
+    head.add(mesh(geo.sphere, M(0xffffff), x + 0.03, 0.01, 0.5, 0.035, 0.035, 0.02)); // sparkle
+  }
+  for (const x of [-0.21, 0.21]) head.add(mesh(geo.rbox, hairM, x, 0.16, 0.42, 0.2, 0.05, 0.06)); // eyebrows
+  head.add(mesh(geo.sphere, M(0xe8a87a), 0, -0.15, 0.46, 0.09, 0.09, 0.07)); // nose
+  head.add(mesh(geo.sphere, M(0x6a1a1a), 0, -0.31, 0.4, 0.26, 0.15, 0.1)); // open smile
+  head.add(mesh(geo.sphere, M(0xe86a6a), 0, -0.34, 0.42, 0.14, 0.06, 0.06)); // tongue
+  for (const x of [-0.35, 0.35]) head.add(mesh(geo.sphere, M(0xf8b0a0), x, -0.22, 0.32, 0.09, 0.06, 0.04)); // cheeks
+  body.add(head); g.userData.head = head;
   body.add(mesh(geo.rboxS, M(0x1e4ee0, 0x0a1a55), 0, 0.92, 0, 1.1, 0.22, 0.72)); // blue belt
   for (const x of [-0.34, 0, 0.34]) { body.add(mesh(geo.cyl, MS(0x2a6ae8, 0x0a2a6a), x, 0.92, 0.42, 0.12, 0.3, 0.12)); body.add(mesh(geo.cyl, M(0xff9a2a), x, 1.05, 0.42, 0.13, 0.06, 0.13)); } // canisters
   // red scarf + flowing red cape
@@ -833,6 +844,7 @@ class Game {
       hr.userData.foreL.rotation.x = running ? -0.5 - Math.max(0, Math.sin(k)) * 0.7 : -0.3; hr.userData.foreR.rotation.x = running ? -0.5 - Math.max(0, -Math.sin(k)) * 0.7 : -0.3; // elbows bent, pumping
       b.rotation.x = r.slide > 0 ? -1.1 : 0.14;
       b.position.y = r.slide > 0 ? -0.55 : running ? Math.abs(Math.sin(k)) * 0.14 : 0;
+      if (hr.userData.head) hr.userData.head.rotation.z = running ? Math.sin(k) * 0.06 : 0; // chibi head sways with the stride
       // lean into the lane change, decaying
       this.lean = (this.lean || 0) * Math.max(0, 1 - dt * 4);
       const laneLean = (LANES[r.lane] - r.x) * 0.12;
