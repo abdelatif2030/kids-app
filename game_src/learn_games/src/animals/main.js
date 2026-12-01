@@ -160,6 +160,7 @@ class Game {
       rim.rotation.x = Math.PI / 2; rim.position.y = 0.12;
       const food = makeThing(f);
       food.scale.setScalar(FOOD_SCALE[f] || 1.2);
+      { const bb = new THREE.Box3().setFromObject(food); const sz = bb.getSize(new THREE.Vector3()); const k = Math.min(1, 0.7 / Math.max(0.01, sz.y), 1.7 / Math.max(0.01, sz.x)); if (k < 1) food.scale.multiplyScalar(k); }
       food.position.y = 0.1;
       const glow = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.05, 28), new THREE.MeshBasicMaterial({ color: 0xfff27a, transparent: true, opacity: 0, depthWrite: false }));
       glow.position.y = 0.02;
