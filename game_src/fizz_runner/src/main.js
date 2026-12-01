@@ -485,20 +485,19 @@ function makeHero() {
   gog.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), 0, 0, 0.02, 0.2, 0.1, 0.08)); // small bridge at the center of the forehead
   head.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.36, 0, 1.18, 0.08, 1.18)); // orange goggle strap merging into the blue headband
   for (const x of [-0.61, 0.61]) head.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), x, 0.35, 0.05, 0.1, 0.15, 0.6)); // visible strap band wrapping the headband on each side (card art)
-  for (const x of [-0.19, 0.19]) {
-    head.add(mesh(geo.sphere, M(0xffffff, 0x999999), x, -0.02, 0.4, 0.36, 0.4, 0.15)); // huge glossy eye white
-    head.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x5a2e10, roughness: 0.15, metalness: 0.1 }), x, -0.02, 0.5, 0.24, 0.27, 0.1)); // big glossy brown iris
-    head.add(mesh(new THREE.TorusGeometry(0.13, 0.025, 8, 20), M(0x2e1606), x, -0.02, 0.545)); // dark iris ring (card art)
-    head.add(mesh(geo.sphere, M(0xffffff), x + 0.08, 0.08, 0.56, 0.07, 0.07, 0.03)); // single clear highlight
-    head.add(mesh(geo.sphere, M(0xffffff), x - 0.05, -0.1, 0.56, 0.035, 0.035, 0.02)); // second small highlight (card art)
-    head.add(mesh(geo.rbox, M(0x2a1608), x, 0.2, 0.48, 0.42, 0.06, 0.06).rotateZ(x > 0 ? -0.12 : 0.12)); // thick upper lash line
-    head.add(mesh(geo.rbox, M(0x3a2010), x + (x > 0 ? 0.15 : -0.15), 0.14, 0.52, 0.12, 0.04, 0.02).rotateZ(x > 0 ? -0.5 : 0.5)); // lash flick
+  for (const x of [-0.23, 0.23]) {
+    head.add(mesh(geo.sphere, M(0xffffff, 0x999999), x, -0.02, 0.4, 0.29, 0.32, 0.12)); // big glossy eye white, spaced apart
+    head.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x5a2e10, roughness: 0.15, metalness: 0.1 }), x, -0.02, 0.48, 0.19, 0.22, 0.09)); // glossy brown iris
+    head.add(mesh(new THREE.TorusGeometry(0.1, 0.022, 8, 20), M(0x2e1606), x, -0.02, 0.52)); // dark iris ring (card art)
+    head.add(mesh(geo.sphere, M(0xffffff), x + 0.06, 0.06, 0.53, 0.055, 0.055, 0.025)); // clear highlight
+    head.add(mesh(geo.sphere, M(0xffffff), x - 0.04, -0.08, 0.53, 0.03, 0.03, 0.02)); // second small highlight (card art)
+    head.add(mesh(geo.rbox, M(0x2a1608), x, 0.15, 0.44, 0.34, 0.05, 0.05).rotateZ(x > 0 ? -0.12 : 0.12)); // thick upper lash line
+    head.add(mesh(geo.rbox, M(0x3a2010), x + (x > 0 ? 0.14 : -0.14), 0.11, 0.48, 0.1, 0.035, 0.02).rotateZ(x > 0 ? -0.5 : 0.5)); // lash flick
   }
-  for (const x of [-0.19, 0.19]) head.add(mesh(geo.rbox, M(0x4a2c14), x, 0.32, 0.42, 0.28, 0.09, 0.07).rotateZ(x > 0 ? -0.18 : 0.18)); // bold arched eyebrows
+  for (const x of [-0.22, 0.22]) head.add(mesh(geo.rbox, M(0x4a2c14), x, 0.38, 0.4, 0.26, 0.09, 0.07).rotateZ(x > 0 ? -0.18 : 0.18)); // bold arched eyebrows lifted clear of the eyes
   head.add(mesh(geo.sphere, M(0xeaa87c), 0, -0.16, 0.48, 0.09, 0.09, 0.07)); // nose
-  head.add(mesh(geo.sphere, M(0x7a2020), 0, -0.34, 0.38, 0.42, 0.22, 0.12)); // wide open smile
-  head.add(mesh(geo.rbox, M(0xffffff), 0, -0.27, 0.46, 0.3, 0.08, 0.05)); // teeth
-  head.add(mesh(geo.sphere, M(0xe86a6a), 0, -0.41, 0.44, 0.2, 0.09, 0.06)); // tongue
+  head.add(mesh(geo.sphere, M(0x7a2020), 0, -0.33, 0.38, 0.34, 0.18, 0.1)); // open smile
+  head.add(mesh(geo.sphere, M(0xf08a9a), 0, -0.38, 0.42, 0.18, 0.08, 0.05)); // pink tongue (no teeth block)
   body.add(head); g.userData.head = head;
   body.add(mesh(geo.rboxS, M(0x1e4ee0, 0x0a1a55), 0, 0.9, 0, 1.1, 0.24, 0.74)); // blue belt
   for (const x of [-0.34, 0.34]) { body.add(mesh(geo.rbox, M(0x2a5ef0, 0x0a2060), x, 0.88, 0.34, 0.24, 0.22, 0.14)); body.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), x, 0.97, 0.36, 0.26, 0.08, 0.15)); } // utility belt pouches with orange flaps (card art)
