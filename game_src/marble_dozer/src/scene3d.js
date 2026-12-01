@@ -242,6 +242,15 @@ export class Arena3D {
   /** world (x, y) -> screen pixels (for floating texts and sparks). */
   project(x, y, z = 1.5) { const v = new THREE.Vector3(x, z, y).project(this.camera); return [((v.x + 1) / 2) * this.w, ((1 - v.y) / 2) * this.h]; }
 
+  /** score sparks: small glowing stars that pop up from a hole and fall back, living in the scene */
+  spark(x, y, c = 0) {
+    if (!this.sp) { this.sp = []; this.spFree = []; this.spGeo = new THREE.OctahedronGeometry(0.55, 0); }
+    for (let i = 0; i < 7 && this.sp.length < 80; i++) {
+      let m = this.spFree.pop(); if (!m) { m = new THREE.Mesh(this.spGeo, new THREE.MeshStandardMaterial({ color: '#ffd23a', emissive: '#ff9a00', emissiveIntensity: 0.9, transparent: true })); this.scene.add(m); }
+      const a = Math.random() * 6.283, v = 5 + Math.random() * 6; m.material.color.setHSL(0.1 + ((c * 0.07) % 0.12), 1, 0.6); m.position.set(x, 1.5, y); m.visible = true;
+      this.sp.push({ m, vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: 9 + Math.random() * 7, t: 0 });
+    }
+  }
   bump(x, y) { for (const b of this.bumpers) if (Math.hypot(b.b.x - x, b.b.y - y) < b.b.r + 3) b.k = 1; }
 
   // ---- per frame ------------------------------------------------------------------------------------------------------------
@@ -282,6 +291,11 @@ export class Arena3D {
       const want = Math.max(this.AH * 0.4, Math.min(this.AH * 0.7, D.y * 0.6 + 6));
       this.tz += (want - this.tz) * Math.min(1, dt * 3);
       const cam = this.camera; cam.position.set(this.tx, Math.sin(this.el) * this.dist, this.tz + Math.cos(this.el) * this.dist); cam.lookAt(this.tx, 0, this.tz); cam.updateMatrixWorld();
+    }
+    if (this.sp) for (let i = this.sp.length - 1; i >= 0; i--) {
+      const P = this.sp[i]; P.t += dt; if (P.t > 0.8) { P.m.visible = false; this.spFree.push(P.m); this.sp.splice(i, 1); continue; }
+      P.vy -= 30 * dt; P.m.position.x += P.vx * dt; P.m.position.z += P.vz * dt; P.m.position.y = Math.max(0.3, P.m.position.y + P.vy * dt);
+      P.m.rotation.y += dt * 8; P.m.rotation.x += dt * 5; P.m.material.opacity = 1 - (P.t / 0.8) ** 2; P.m.scale.setScalar(1 - 0.4 * (P.t / 0.8));
     }
     this.r.render(this.scene, this.camera);
   }

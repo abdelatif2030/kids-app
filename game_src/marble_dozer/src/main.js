@@ -345,7 +345,7 @@ class Game2 {
     this._hud();
   }
 
-  _confetti(x, y, c) { for (let i = 0; i < 6; i++) this.fx.push({ k: 0, kind: 'spark', x, y, a: Math.random() * TAU, c }); }
+  _confetti(x, y, c) { if (this.arena) { this.arena.spark(x, y, c); return; } for (let i = 0; i < 6; i++) this.fx.push({ k: 0, kind: 'spark', x, y, a: Math.random() * TAU, c }); }
 
   // ---- drawing ------------------------------------------------------------------------------------------------------
 
