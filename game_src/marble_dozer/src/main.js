@@ -67,6 +67,13 @@ function h(tag, attrs = {}, ...kids) {
 }
 
 const TAU = Math.PI * 2;
+const svgI = (d, w = '1em') => { const e = document.createElement('span'); e.style.cssText = 'display:inline-flex;width:' + w + ';height:' + w + ';align-items:center;justify-content:center;vertical-align:-.12em'; e.innerHTML = d; return e; };
+const SV = {
+  lock: '<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#eef2f8"/><path d="M8 11V8a4 4 0 018 0v3" stroke="#eef2f8" stroke-width="2.4" fill="none"/></svg>',
+  star: '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffd23a" stroke="#b8860b" stroke-width="1"/></svg>',
+  clock: '<svg viewBox="0 0 24 24" width="100%" height="100%"><circle cx="12" cy="13" r="8.5" fill="#fff"/><path d="M12 8v5l3.5 2" stroke="#3a2a5a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M9 2.5h6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>',
+};
+const marbleDots = () => MARBLE.slice(0, 3).map(([lt, dk]) => h('i', { style: `display:inline-block;width:calc(var(--u)*3.2);height:calc(var(--u)*3.2);border-radius:50%;margin:0 calc(var(--u)*.7);background:radial-gradient(circle at 35% 30%,${lt},${dk})` }));
 const MARBLE = [['#6ad0ff', '#1a78e8'], ['#ff7a8a', '#d8283a'], ['#ffe86a', '#e8a810'], ['#7ae88a', '#1a9a3a'], ['#c89aff', '#7a3ad8']];
 const RING = ['#2a8ae8', '#e8323a', '#f0b010', '#2fa85a', '#8a4ad8'];
 const BORDER = ['#ff6a8a', '#ffa84a', '#5ac8ff', '#ffe05a', '#7ae88a', '#b08aff'];
@@ -131,11 +138,11 @@ class Game2 {
     this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch * 0.62) / 100;
     this.root.style.setProperty('--u', `${this.u}px`);
-    // the arena on the screen: a trapezoid (narrower at the top), centred
-    const kBottom = Math.min((this.cw * 0.94) / AW, (this.ch * (this.cw > this.ch ? 0.9 : 0.74)) / AH);
+    // the arena on the screen: a trapezoid (narrower at the top), centred; in landscape drop it below the HUD
+    const kBottom = Math.min((this.cw * 0.94) / AW, (this.ch * (this.cw > this.ch ? 0.8 : 0.74)) / AH);
     this.k = kBottom;
     this.ax = this.cw / 2;
-    this.ay = this.ch * (this.cw > this.ch ? 0.07 : 0.2);
+    this.ay = this.ch * (this.cw > this.ch ? 0.175 : 0.2);
     this.ah = AH * kBottom * 0.92;
     this.mat = null;
   }
@@ -209,12 +216,12 @@ class Game2 {
     this.layer.append(this._exitBtn(), this._soundBtn(),
       h('div', { class: 'md-dim', style: 'background:none' }, h('div', { class: 'md-card' },
         h('div', { class: 'md-logo' }, t('title')),
-        h('div', { class: 'md-small' }, '🚜 🔵 🔴 🟡'),
+        h('div', { class: 'md-small' }, marbleDots()),
         h('div', { class: 'md-grid' }, Array.from({ length: LEVELS }, (_, i) => {
           const n = i + 1;
           const locked = n > this.save.unlocked;
           const st = this.save.stars[n] ?? 0;
-          return h('button', { class: `md-lv${locked ? ' lock' : ''}`, 'aria-label': `${t('level')} ${n}`, onclick: () => { if (locked) { this.sound.play('no'); return; } this.startLevel(n); } }, locked ? '🔒' : num(n), h('small', {}, locked ? '' : '⭐'.repeat(st) || '·'));
+          return h('button', { class: `md-lv${locked ? ' lock' : ''}`, 'aria-label': `${t('level')} ${n}`, onclick: () => { if (locked) { this.sound.play('no'); return; } this.startLevel(n); } }, locked ? svgI(SV.lock, '1.3em') : num(n), h('small', {}, locked ? '' : (st ? Array.from({ length: st }, () => svgI(SV.star, '0.9em')) : '·')));
         })),
         h('button', { class: 'md-btn', onclick: () => this.startLevel(Math.min(this.save.unlocked, LEVELS)) }, '▶ ', t('play')),
         done >= LEVELS ? h('div', { class: 'md-small' }, t('allDone')) : null)));
@@ -240,7 +247,7 @@ class Game2 {
     const d = this.gm.def;
     this.hud = { time: h('span'), bar: h('b'), stars: h('span', { class: 'st' }), counts: d.holes.map((hl, i) => ({ el: h('span'), pill: null, i })) };
     this.sayEl = h('div', { class: 'md-say' });
-    this.hintEl = h('div', { class: 'md-hint' }, '👆 ', t('drag'));
+    this.hintEl = h('div', { class: 'md-hint' }, t('drag'));
     const pills = d.holes.map((hl, i) => {
       const cv = h('canvas', { width: 44, height: 44, style: 'width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)' });
       const g = cv.getContext('2d'); g.fillStyle = RING[hl.c]; shapePath(g, hl.c, 22, 22, 18); g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke();
@@ -248,10 +255,10 @@ class Game2 {
       this.hud.counts[i].pill = pill;
       return pill;
     });
-    this.layer.append(this._exitBtn(), h('button', { class: 'md-round', style: 'left:calc(var(--u)*12)', 'aria-label': t('pause'), onclick: () => this._pause() }, '⏸'), this._soundBtn(),
+    this.layer.append(this._exitBtn(), h('button', { class: 'md-round', style: 'left:calc(var(--u)*22)', 'aria-label': t('pause'), onclick: () => this._pause() }, '⏸'), this._soundBtn(),
       h('div', { class: 'md-top' },
         h('div', { class: 'md-ribbon' }, `${t('level').toUpperCase()} ${num(this.n)}`),
-        h('div', { class: 'md-timer' }, '⏱ ', this.hud.time, h('div', { class: 'bar' }, this.hud.bar), this.hud.stars),
+        h('div', { class: 'md-timer' }, svgI(SV.clock, '1.1em'), this.hud.time, h('div', { class: 'bar' }, this.hud.bar), this.hud.stars),
         h('div', { class: 'md-counts' }, pills)),
       this.sayEl, this.hintEl);
     this._hud();
@@ -266,7 +273,7 @@ class Game2 {
     this.hud.bar.style.width = `${f * 100}%`;
     this.hud.bar.classList.toggle('low', f < 0.25);
     const st = g.starsLive;
-    this.hud.stars.replaceChildren(...[1, 2, 3].map((k) => h('i', { class: k <= st ? '' : 'off' }, '⭐')));
+    this.hud.stars.replaceChildren(...[1, 2, 3].map((k) => h('i', { class: k <= st ? '' : 'off' }, svgI(SV.star))));
     this.hud.counts.forEach((c) => { const hl = g.holes[c.i]; c.el.textContent = `${num(Math.min(g.counts[c.i], hl.target))}/${num(hl.target)}`; c.pill.classList.toggle('done', g.done[c.i]); });
   }
 
@@ -290,7 +297,7 @@ class Game2 {
     this.layer.append(h('div', { class: 'md-dim' }, h('div', { class: 'md-card' },
       h('div', { class: 'md-title' }, t('complete')),
       h('div', { class: 'md-small' }, `${t('level')} ${num(this.n)} · ${t('win')}`),
-      h('div', { class: 'md-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= stars ? '' : 'off' }, '⭐'))),
+      h('div', { class: 'md-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= stars ? '' : 'off' }, svgI(SV.star, '1em')))),
       last ? h('div', { class: 'md-small' }, t('allDone')) : h('button', { class: 'md-btn', onclick: () => this.startLevel(this.n + 1) }, t('next'), ' ▶'),
       h('button', { class: 'md-btn alt', onclick: () => this.startLevel(this.n) }, '↻ ', t('replay')),
       h('button', { class: 'md-btn dark', onclick: () => this.showMenu() }, t('levels')))));
@@ -356,10 +363,20 @@ class Game2 {
     const cols = ['#ffd8ea', '#d8ecff', '#fff3c4', '#d8ffe4', '#ead8ff', '#ffe0c8'];
     for (let y = 0, j = 0; y < c.height + T; y += T, j++) for (let x = 0, i = 0; x < c.width + T; x += T, i++) {
       g.fillStyle = cols[(i + j * 2) % cols.length]; g.fillRect(x, y, T + 1, T + 1);
+      // quilted-light: soft top-left highlight to bottom-right shade + stitched seams, so the mat is not flat
+      const lg = g.createLinearGradient(x, y, x + T, y + T);
+      lg.addColorStop(0, 'rgba(255,255,255,.5)'); lg.addColorStop(0.45, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(90,60,140,.22)');
+      g.fillStyle = lg; g.fillRect(x, y, T + 1, T + 1);
+      g.strokeStyle = 'rgba(120,80,160,.28)'; g.lineWidth = Math.max(2, T * 0.035); g.strokeRect(x + 1, y + 1, T - 1, T - 1);
+      g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = Math.max(1, T * 0.012); g.strokeRect(x + T * 0.06, y + T * 0.06, T * 0.88, T * 0.88);
       g.fillStyle = 'rgba(255,255,255,0.55)'; g.beginPath(); const cx = x + T / 2, cy = y + T / 2, r = T * 0.22; const k = (i * 3 + j) % 4;
       if (k === 0) g.arc(cx, cy, r, 0, TAU); else if (k === 1) g.rect(cx - r, cy - r, r * 2, r * 2); else if (k === 2) { g.moveTo(cx, cy - r); g.lineTo(cx + r, cy + r); g.lineTo(cx - r, cy + r); g.closePath(); } else { for (let q = 0; q < 10; q++) { const a = -Math.PI / 2 + (q * Math.PI) / 5; const rr = q % 2 ? r * 0.5 : r; g.lineTo(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr); } g.closePath(); }
       g.fill();
     }
+    // gentle vignette so the mat edges fall off
+    const vg = g.createRadialGradient(c.width / 2, c.height / 2, Math.min(c.width, c.height) * 0.35, c.width / 2, c.height / 2, Math.max(c.width, c.height) * 0.75);
+    vg.addColorStop(0, 'rgba(70,40,120,0)'); vg.addColorStop(1, 'rgba(70,40,120,.3)');
+    g.fillStyle = vg; g.fillRect(0, 0, c.width, c.height);
     this.mat = c;
     return c;
   }
