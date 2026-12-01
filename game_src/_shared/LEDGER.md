@@ -110,3 +110,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - i18n emoji stripped (text labels) in 30 games; all rebuilt, npm test 0 fails. Not pushed (no token).
 - jungle_adventure: ground lit gradient, strata, shaded rocks, depth darkening, grass-lip shadow (still tile-grid; needs 3D foreground props).
 - jungle_adventure: fern fans, flowers, mushrooms on grass; landscape zoom 8.5x5.6 tiles (hero ~25% bigger).
+- jungle_adventure: integer tile size removes grid seams.
