@@ -67,6 +67,8 @@ function h(tag, attrs = {}, ...kids) {
 
 const SIDE_PT = { [N]: [0, -0.5], [S]: [0, 0.5], [E]: [0.5, 0], [W]: [-0.5, 0] };
 
+const svgI = (d, w = '1.2em') => { const e = document.createElement('span'); e.style.cssText = 'display:inline-flex;width:' + w + ';height:' + w + ';align-items:center;justify-content:center'; e.innerHTML = d; return e; };
+const SV = { on: '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M3 9v6h4l5 4V5L7 9z" fill="#fff"/><path d="M15 8.5a5 5 0 010 7M17.5 6a8.5 8.5 0 010 12" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>', off: '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M3 9v6h4l5 4V5L7 9z" fill="#fff"/><path d="M15 9l6 6M21 9l-6 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>', lock: '<svg viewBox="0 0 24 24" width="100%" height="100%"><rect x="5" y="11" width="14" height="10" rx="2.5" fill="#d8e6f2"/><path d="M8 11V8a4 4 0 018 0v3" stroke="#d8e6f2" stroke-width="2.4" fill="none"/></svg>', star: '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 2l3 6.6 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.2l1.5-7L2 9.4l7-.8z" fill="#ffd23a" stroke="#b8860b" stroke-width="1"/></svg>', cube: '<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z" fill="#bfe8ff" stroke="#5aa8d8" stroke-width="1.5"/><path d="M4 7.5L12 12l8-4.5M12 12v9" stroke="#5aa8d8" stroke-width="1.2" fill="none"/></svg>' };
 class Game {
   constructor(el, config, post) {
     this.el = el;
@@ -207,8 +209,8 @@ class Game {
     this._ht = setTimeout(() => this.hintEl && this.hintEl.classList.remove('show'), secs * 1000);
   }
   _soundBtn() {
-    const b = h('button', { class: 'fc-round fc-wood', style: 'right:calc(var(--u)*4)', 'aria-label': 'sound' }, this.sound.muted ? '🔇' : '🔊');
-    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.textContent = this.sound.muted ? '🔇' : '🔊'; });
+    const b = h('button', { class: 'fc-round fc-wood', style: 'right:calc(var(--u)*4)', 'aria-label': 'sound' }, svgI(this.sound.muted ? SV.off : SV.on, '70%'));
+    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.replaceChildren(svgI(this.sound.muted ? SV.off : SV.on, '70%')); });
     return b;
   }
 
@@ -221,12 +223,12 @@ class Game {
       h('button', { class: 'fc-round fc-wood', style: 'top:max(calc(var(--u)*3),env(safe-area-inset-top));bottom:auto;left:calc(var(--u)*4)', 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
       h('div', { class: 'fc-dim', style: 'background:none' }, h('div', { class: 'fc-card' },
         h('div', { class: 'fc-logo' }, t('title')),
-        h('div', { class: 'fc-small' }, '❄️🐉❄️'),
+        h('div', { class: 'fc-small' }, ''),
         h('button', { class: 'fc-btn', onclick: () => this.startLevel(Math.min(this.save.unlocked, LEVELS.length) - 1) }, '▶ ', t('play')),
         h('div', { class: 'fc-grid' }, LEVELS.map((lv, i) => {
           const locked = lv.id > this.save.unlocked;
           const st = this.save.stars[lv.id] ?? 0;
-          return h('button', { class: `fc-lvbtn${locked ? ' lock' : ''}`, 'aria-label': `${t('level')} ${lv.id}`, onclick: () => { if (locked) { this.sound.play('no'); return; } this.startLevel(i); } }, locked ? '🔒' : num(lv.id), h('small', {}, locked ? '' : '⭐'.repeat(st) || '·'));
+          return h('button', { class: `fc-lvbtn${locked ? ' lock' : ''}`, 'aria-label': `${t('level')} ${lv.id}`, onclick: () => { if (locked) { this.sound.play('no'); return; } this.startLevel(i); } }, locked ? svgI(SV.lock, '1.4em') : num(lv.id), h('small', {}, locked ? '' : (st ? Array.from({ length: st }, () => svgI(SV.star, '0.9em')) : '·')));
         })))),
       this._soundBtn(),
     );
@@ -253,7 +255,7 @@ class Game {
     this.layer.append(
       h('div', { class: 'fc-top' },
         h('div', { class: 'fc-wood fc-lv' }, this.hud.lvT, h('i', {}, this.hud.lv)),
-        h('div', { class: 'fc-wood fc-moves' }, h('span', { class: 'fc-cube' }, '🧊'), h('div', { class: 'bar' }, this.hud.bar, this.hud.barT)),
+        h('div', { class: 'fc-wood fc-moves' }, h('span', { class: 'fc-cube' }, svgI(SV.cube, '1em')), h('div', { class: 'bar' }, this.hud.bar, this.hud.barT)),
         h('div', { class: 'fc-wood fc-coins' }, h('i', { class: 'fc-coin' }), this.hud.coins)),
       h('div', { class: 'fc-banner' }, t('build')),
       h('button', { class: 'fc-round fc-wood', style: 'left:calc(var(--u)*4)', 'aria-label': t('again'), onclick: () => this.startLevel(this.levelIndex) }, '↻'),
