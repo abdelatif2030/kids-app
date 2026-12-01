@@ -31,7 +31,7 @@ export function runwayShowView(g, arg) {
     const st = h('div', { class: 'fq-stars' }, [0, 1, 2].map((i) => h('span', { class: i < sc.stars ? '' : 'off' }, '⭐')));
     const spans = [...st.children];
     spans.forEach((sp, i) => setTimeout(() => { sp.classList.add('in'); if (i < sc.stars) g.sound.play('star'); }, 500 + i * 450));
-    const parts = [r.coins ? `+${g.num(r.coins)} 🪙` : '', r.dia ? `+${g.num(r.dia)} 💎` : '', r.stars ? `+${g.num(r.stars)} ⭐` : ''].filter(Boolean).join('   ');
+    const parts = [r.coins ? `+${g.num(r.coins)} 🪙` : '', r.dia ? `+${g.num(r.dia)} ◆` : '', r.stars ? `+${g.num(r.stars)} ⭐` : ''].filter(Boolean).join('   ');
     g.modal(h('div', { class: 'fq-card fq-pop' }, h('div', { class: 'fq-bigicon' }, sc.stars === 3 ? '👑' : theme.icon), h('div', { class: 'fq-h2' }, g.t(`judge${sc.stars}`)), st,
       h('div', { class: 'fq-price' }, `${g.num(sc.total)} / ${g.num(100)}`), h('div', { class: 'fq-small' }, g.t(sc.parts.style < 25 ? 'tipStyle' : sc.parts.basics < 30 ? 'tipBasics' : sc.parts.makeup < 6 ? 'tipMakeup' : 'tipGreat')),
       h('div', { class: 'fq-price', style: 'font-size:calc(var(--u)*4.4)' }, parts),

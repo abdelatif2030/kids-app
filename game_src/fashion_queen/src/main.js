@@ -22,6 +22,8 @@ import { runwayPickView, runwayShowView } from './runway.js';
 
 const VIEWS = { menu: menuView, map: mapView, missions: missionsView, shop: shopView, settings: settingsView, studio: closetView, salon: salonView, pets: petsView, house: houseView, runway: runwayPickView, show: runwayShowView };
 
+const svgI = (d) => { const e = document.createElement('span'); e.style.cssText = 'display:inline-block;width:1em;height:1em;vertical-align:-.12em'; e.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%">${d}</svg>`; return e; };
+const SV_GEM = '<path d="M12 2l7 6-7 14L5 8z" fill="#7fd4ff" stroke="#2a9fd8" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 8h14M12 2l-3 6 3 14 3-14z" fill="none" stroke="#2a9fd8" stroke-width="1"/>';
 class Game {
   constructor(el, config, post) {
     this.el = el;
@@ -77,7 +79,7 @@ class Game {
   get en() { return this.lang === 'en'; }
   pick(ar, en) { return this.en ? en : ar; }
   nameOf(pair) { return pair[this.en ? 1 : 0]; }
-  priceStr(p) { return [p.coins ? `🪙${this.num(p.coins)}` : '', p.dia ? `💎${this.num(p.dia)}` : ''].filter(Boolean).join(' '); }
+  priceStr(p) { return [p.coins ? `🪙${this.num(p.coins)}` : '', p.dia ? `◆${this.num(p.dia)}` : ''].filter(Boolean).join(' '); }
 
   // ---- layout ------------------------------------------------------------------------------------------------------
   _resize() {
@@ -145,7 +147,7 @@ class Game {
     this.backBtn = h('button', { class: 'fq-round', 'aria-label': t('back'), onclick: () => this.back() }, this.lang === 'en' ? '←' : '→');
     this.pCoins = h('span', {}, '0'); this.pDia = h('span', {}, '0'); this.pStars = h('span', {}, '0');
     this.cPill = h('div', { class: 'fq-pill' }, '🪙', this.pCoins);
-    this.dPill = h('div', { class: 'fq-pill' }, '💎', this.pDia);
+    this.dPill = h('div', { class: 'fq-pill' }, svgI(SV_GEM), this.pDia);
     this.sPill = h('div', { class: 'fq-pill' }, '⭐', this.pStars);
     this.muteBtn = h('button', { class: 'fq-round', 'aria-label': t('sound'), onclick: () => { this.sound.unlock(); this.setMuted(!this.sound.muted); } }, '🔊');
     this.bar = h('div', { class: 'fq-topbar' }, this.backBtn, h('div', { class: 'sp' }), this.cPill, this.dPill, this.sPill, this.muteBtn);
@@ -200,7 +202,7 @@ class Game {
   /** Give a reward with a flying text, sound and the pill bump. */
   reward(r, x, y) {
     L.earn(this.save, r);
-    const parts = [r.coins ? `+${this.num(r.coins)} 🪙` : '', r.dia ? `+${this.num(r.dia)} 💎` : '', r.stars ? `+${this.num(r.stars)} ⭐` : ''].filter(Boolean);
+    const parts = [r.coins ? `+${this.num(r.coins)} 🪙` : '', r.dia ? `+${this.num(r.dia)} ◆` : '', r.stars ? `+${this.num(r.stars)} ⭐` : ''].filter(Boolean);
     if (parts.length) this.floatText(x ?? this.stage.x + this.stage.w / 2, y ?? this.stage.y + this.stage.h * 0.4, parts.join('  '), '#ffd23a');
     this.sound.play(r.dia || r.stars ? 'reward' : 'coin');
     this.refreshBar();

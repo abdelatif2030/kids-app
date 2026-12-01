@@ -83,12 +83,16 @@ export function closetView(g, arg = {}) {
       h('div', { class: 'fq-tags' }, theme.need.map((x) => h('span', {}, g.t(`tag_${x}`)))), h('div', { class: 'fq-row' }, h('div', { class: 'fq-prog gold' }, barFill), barTxt)));
   }
   const panel = h('div', { class: 'fq-wrap' }, meter, tabs, holder);
+  const svgI = (d) => { const e = document.createElement('span'); e.style.cssText = 'display:inline-block;width:1.05em;height:1.05em;vertical-align:-.12em'; e.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%">${d}</svg>`; return e; };
+  const SV_SPIN = '<path d="M12 4a8 8 0 107.5 5.3" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M19 3v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>';
+  const SV_BROOM = '<path d="M14 3l4 4-6 7-4-4z" fill="#c98b4b" stroke="#8a5a24" stroke-width="1.4" stroke-linejoin="round"/><path d="M8 10l-4 8c2 .5 4 1 6 0l2-4z" fill="#f2d27a" stroke="#b98a2e" stroke-width="1.2" stroke-linejoin="round"/>';
+  const SV_FOLDER = '<path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z" fill="#ffd76a" stroke="#c99b2a" stroke-width="1.4"/><path d="M3 10h18" stroke="#c99b2a" stroke-width="1.2"/>';
   const mkBtn = (txt, label, fn, cls = 'fq-round') => h('button', { class: cls, 'aria-label': label, onclick: () => { g.sound.play('tap'); fn(); } }, txt);
   const tools = h('div', { style: 'display:contents' },
-    mkBtn('◀', g.t('turn'), () => { target -= Math.PI; }), mkBtn('🔄', g.t('spin'), () => { target += Math.PI * 2; }), mkBtn('▶', g.t('turn'), () => { target += Math.PI; }),
-    mkBtn('🧹', g.t('clearSlot'), () => { if (g.save.look.outfit[slot]) { delete g.save.look.outfit[slot]; g.sound.play('unequip'); g.commit(); grid.refresh(); upd(); } }),
+    mkBtn('◀', g.t('turn'), () => { target -= Math.PI; }), mkBtn(svgI(SV_SPIN), g.t('spin'), () => { target += Math.PI * 2; }), mkBtn('▶', g.t('turn'), () => { target += Math.PI; }),
+    mkBtn(svgI(SV_BROOM), g.t('clearSlot'), () => { if (g.save.look.outfit[slot]) { delete g.save.look.outfit[slot]; g.sound.play('unequip'); g.commit(); grid.refresh(); upd(); } }),
     mkBtn('❤', g.t('saveLook'), () => { if (L.saveFav(g.save, g.save.look)) { g.sound.play('reward'); g.toast(g.t('lookSaved')); g.burst(g.cw / 2, g.stage.y + g.stage.h * 0.4, ['💖', '✨'], 8); g.afterEvent(); g.commit(); } else g.toast(g.t('looksFull')); }),
-    mkBtn('📂', g.t('myLooks'), () => looksModal(g, () => { grid.refresh(); upd(); })),
+    mkBtn(svgI(SV_FOLDER), g.t('myLooks'), () => looksModal(g, () => { grid.refresh(); upd(); })),
     runway ? h('button', { class: 'fq-btn gold', onclick: () => { g.sound.play('ok'); g.go('show', { theme }); } }, '▶ ', g.t('go')) : null);
 
   showSlot(slot);

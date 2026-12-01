@@ -6,7 +6,7 @@ import { itemGrid } from './closet.js';
 
 const GOTO = { equip: 'studio', fav: 'studio', buy: 'shop', salon: 'salon', makeup: 'salon', petcare: 'pets', petunlock: 'pets', place: 'house', room: 'house', runway: 'runway', runwayStars: 'runway', daily: 'missions', achieve: 'missions', coins: 'runway' };
 
-const rewardStr = (g, r) => [r.coins ? `+${g.num(r.coins)} 🪙` : '', r.dia ? `+${g.num(r.dia)} 💎` : '', r.stars ? `+${g.num(r.stars)} ⭐` : ''].filter(Boolean).join(' ');
+const rewardStr = (g, r) => [r.coins ? `+${g.num(r.coins)} 🪙` : '', r.dia ? `+${g.num(r.dia)} ◆` : '', r.stars ? `+${g.num(r.stars)} ⭐` : ''].filter(Boolean).join(' ');
 const badge = (n) => (n > 0 ? h('span', { class: 'fq-badge' }, n) : null);
 
 export function menuView(g) {
