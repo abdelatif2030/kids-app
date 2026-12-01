@@ -94,14 +94,26 @@ export function drawSolid(ctx, x, y, th, solid, hx = x, hy = y) {
       ctx.stroke();
     }
   } else {
-    // dirt with pebbles and roots
+    // dirt: lit gradient, strata bands, round rocks with highlights, roots
+    const g = ctx.createLinearGradient(x, y, x + 0.4, y + 1);
+    g.addColorStop(0, 'rgba(255,225,170,0.20)'); g.addColorStop(0.5, 'rgba(255,225,170,0.02)'); g.addColorStop(1, 'rgba(0,0,0,0.22)');
+    ctx.fillStyle = g; ctx.fillRect(x, y, 1.002, 1.002);
+    ctx.strokeStyle = 'rgba(0,0,0,0.13)'; ctx.lineWidth = 0.035; ctx.beginPath();
+    const sy = y + 0.3 + hash(hx, hy, 11) * 0.4; ctx.moveTo(x, sy); ctx.quadraticCurveTo(x + 0.5, sy + (hash(hx, hy, 12) - 0.5) * 0.25, x + 1, sy + (hash(hx, hy, 13) - 0.5) * 0.15); ctx.stroke();
     for (let i = 0; i < 3; i++) {
-      if (hash(hx, hy, i) < 0.6) ell(ctx, x + 0.15 + hash(hx, hy, i + 3) * 0.7, y + 0.2 + hash(hx, hy, i + 6) * 0.65, 0.07, 0.05, th.speck, false);
+      if (hash(hx, hy, i) < 0.62) {
+        const rx = x + 0.15 + hash(hx, hy, i + 3) * 0.7, ry = y + 0.25 + hash(hx, hy, i + 6) * 0.6, rr = 0.06 + hash(hx, hy, i + 30) * 0.07;
+        ell(ctx, rx + 0.015, ry + 0.025, rr * 1.05, rr * 0.8, 'rgba(0,0,0,0.28)', false);
+        const rg = ctx.createRadialGradient(rx - rr * 0.35, ry - rr * 0.35, rr * 0.1, rx, ry, rr * 1.1);
+        rg.addColorStop(0, '#b79a78'); rg.addColorStop(1, '#6a5238');
+        ell(ctx, rx, ry, rr, rr * 0.82, rg, false);
+      }
     }
   }
-  // shade the lower part of deep tiles
+  // depth: darker the deeper below the surface, so the ground reads as a solid mass
   if (up) {
-    ctx.fillStyle = 'rgba(0,0,0,0.12)';
+    let d = 1; while (d < 7 && solid(x, y - d - 1)) d++;
+    ctx.fillStyle = `rgba(8,4,0,${Math.min(0.5, 0.1 + d * 0.065)})`;
     ctx.fillRect(x, y, 1.002, 1.002);
   }
   // grass / moss cap on top surfaces
@@ -112,6 +124,10 @@ export function drawSolid(ctx, x, y, th, solid, hx = x, hy = y) {
     ctx.fillRect(x, y, 1.002, 0.24);
     ctx.fillStyle = th.topLight;
     ctx.fillRect(x, y, 1.002, 0.07);
+    // soft shadow the grass lip throws on the dirt
+    const sg = ctx.createLinearGradient(0, y + 0.34, 0, y + 0.62);
+    sg.addColorStop(0, 'rgba(0,0,0,0.38)'); sg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = sg; ctx.fillRect(x, y + 0.34, 1.002, 0.28);
     // soft round tufts of grass (no outline, so they never look like spikes)
     for (let i = 0; i < 2; i++) {
       if (hash(hx, hy, i + 20) < 0.55) {
