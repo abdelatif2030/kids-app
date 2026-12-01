@@ -44,11 +44,11 @@ const CSS = `
 .sl-girl .dr{position:absolute;left:50%;top:40%;transform:translateX(-50%);width:72%;height:45%;object-fit:contain;pointer-events:none}
 .sl-girl .bow{position:absolute;left:58%;top:-2%;width:30%;height:13%;object-fit:contain;pointer-events:none}
 .sl-nail{position:absolute;bottom:34%;width:7%;aspect-ratio:1;border-radius:50%;pointer-events:none;box-shadow:0 0 6px rgba(255,255,255,.8)}
-.sl-panel{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*17);bottom:calc(var(--u)*2);width:calc(var(--u)*45);z-index:6;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);align-items:center;padding:calc(var(--u)*2);direction:ltr}
+.sl-panel{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*17);max-height:calc(100% - var(--u)*19);width:calc(var(--u)*45);z-index:6;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);align-items:center;padding:calc(var(--u)*2);direction:ltr}
 .sl-tools{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.2);width:100%;padding:calc(var(--u)*.6)}
 .sl-tool{width:100%;aspect-ratio:1;min-width:0;height:auto;min-height:0;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#fff0fa,#ffc8e8);font-size:calc(var(--u)*5.2);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.7) 0 rgba(160,40,120,.5);padding:0;font-family:inherit}
 .sl-tool.on{background:linear-gradient(180deg,#ffe88a,#ffb030);outline:calc(var(--u)*.7) solid #fff}
-.sl-opts{display:grid;grid-template-columns:repeat(5,1fr);align-content:start;gap:calc(var(--u)*1.2);flex:1;min-height:0;width:100%;overflow-y:auto;padding:calc(var(--u)*.6);scrollbar-width:thin;touch-action:pan-y}
+.sl-opts{display:grid;grid-template-columns:repeat(5,1fr);align-content:start;gap:calc(var(--u)*1.2);flex:0 1 auto;min-height:0;width:100%;overflow-y:auto;padding:calc(var(--u)*.6);scrollbar-width:thin;touch-action:pan-y}
 .sl-opt{width:100%;aspect-ratio:1;min-height:0;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:calc(var(--u)*.8);box-shadow:0 calc(var(--u)*.7) 0 rgba(160,40,120,.45);font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#a82a78}
 .sl-opt img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
 .sl-dot{width:70%;height:70%;border-radius:50%;border:2px solid #fff;pointer-events:none}
