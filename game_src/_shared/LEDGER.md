@@ -122,3 +122,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - rug_cleaning: tool drop shadow; bot_rc.js scrub bot verified (25% clean, dust clouds). Still 2D, no 3D worker.
 - pin_puzzle: wallpaper stripes/dots, light beam, vignette. Subtle only; still 2D physics canvas with small candies.
 - frost_coil: emoji replaced by SVG (ice cube HUD, sound, lock, stars). Already 3D dragon + lit scene. Open: blank white pill bottom-right in play (unknown source), HUD panels overlap portal.
+- sweet_tray: all st-dim cards auto-scale to fit frame (no cut buttons/scrollbar), Arabic labels: undo=تراجع, slot=مساحة إضافية.

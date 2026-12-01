@@ -12,7 +12,7 @@ const S = {
   how: ['دوس على الحلويات اللي مش مغطّاة، وكل ٣ زي بعض بيختفوا. لا تملّي الطبق الصغير!', 'Tap sweets that are not covered. Three of a kind vanish. Do not fill the little tray!'],
   level: ['المرحلة', 'LEVEL'], pause: ['وقفة', 'Paused'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], sound: [' دوس هنا عشان الصوت', ' Tap here for sound'],
   soundOn: [' الصوت شغال', ' Sound on'], soundOff: [' الصوت واقف', ' Sound off'],
-  undo: ['رجوع', 'Undo'], shuffle: ['اخلط', 'Shuffle'], slot: ['مكان زيادة', 'Extra slot'],
+  undo: ['تراجع', 'Undo'], shuffle: ['اخلط', 'Shuffle'], slot: ['مساحة إضافية', 'Extra slot'],
   combo: ['كومبو', 'COMBO'], won: ['حلو أوي!', 'Sweet!'], wonText: ['فضّيت الطبق كله ', 'You cleared the whole plate '],
   next: ['المرحلة الجاية', 'Next level'], replay: ['العب تاني', 'Play again'],
   full: ['مفيش مكان!', 'OUT OF SPACE!'], fullText: ['الطبق الصغير اتملى. جرّب تاني، من غير ما تخسر حاجة!', 'The tray is full. Try again, nothing is lost!'],
@@ -55,6 +55,8 @@ class UI {
     this.root.append(this.cv);
     this.g = this.cv.getContext('2d');
     this.layer = h('div', { class: 'st-layer' });
+    const fit = () => { for (const c of this.layer.querySelectorAll('.st-dim > .st-card')) { c.style.transform = ''; c.style.overflow = 'visible'; c.style.maxHeight = 'none'; const d = c.parentElement; const k = Math.min(1, (d.clientHeight * 0.92) / Math.max(1, c.offsetHeight), (d.clientWidth * 0.96) / Math.max(1, c.offsetWidth)); if (k < 1) { c.style.transform = 'scale(' + k.toFixed(3) + ')'; } } };
+    new MutationObserver(() => requestAnimationFrame(fit)).observe(this.layer, { childList: true });
     this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.fx = []; this.parts = []; this.spr = new Map(); this.ghosts = []; this.shake = new Map();
     this.sprites = buildSprites();
