@@ -865,8 +865,8 @@ class Game {
       hr.rotation.y = runPose ? -0.35 : -0.05;
       if (hr.userData.head) { hr.userData.head.rotation.z = runPose ? 0.08 : 0; hr.userData.head.rotation.x = runPose ? -0.05 : 0; }
       const cape = hr.userData.cape; if (cape) cape.rotation.x = runPose ? 1.3 : 0.32;
-      if (faceView) { this.camera.position.set(0.5, 3.6, 3.2); this.camera.lookAt(0, 3.4, 0); }
-      else { this.camera.position.set(runPose ? 2.0 : 1.1, 2.7, runPose ? 5.4 : 5.2); this.camera.lookAt(0, 2.0, 0); }
+      if (faceView) { this.camera.position.set(0.35, 2.05, 1.65); this.camera.lookAt(0, 1.9, 0); }
+      else { this.camera.position.set(runPose ? 1.6 : 0.8, runPose ? 1.45 : 1.3, runPose ? 3.4 : 3.1); this.camera.lookAt(0, runPose ? 0.95 : 1.05, 0); }
       this._followPano(); this.renderer.render(this.scene, this.camera);
       return;
     }
