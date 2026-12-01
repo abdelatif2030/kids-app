@@ -68,6 +68,8 @@ class Game {
     this.age = Number(config.age) || 5;
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
+    this._bg = null;
+    { const im = new Image(); im.onload = () => { this._bg = im; }; im.src = `${this.base}poster.webp`; }
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
     if (!document.getElementById('hs-style')) document.head.append(h('style', { id: 'hs-style' }, CSS));
@@ -376,12 +378,18 @@ class Game {
     const sky = g.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, '#8fb2dc'); sky.addColorStop(1, '#cfe4f6');
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    if (this._bg) {
+      const im = this._bg, sc = Math.max(W / im.width, H / im.height);
+      const dw = im.width * sc, dh = im.height * sc;
+      g.drawImage(im, (W - dw) / 2, (H - dh) / 2, dw, dh);
+      g.fillStyle = 'rgba(226,240,251,.2)'; g.fillRect(0, 0, W, H);
+    }
     this._mountains(g);
     // snow ground, the outskirts a little bluer
     const gy0 = this._sy(0);
-    g.fillStyle = '#e0ecf7';
+    g.fillStyle = 'rgba(224,236,247,.3)';
     g.fillRect(0, Math.max(0, gy0 - pm * 0.5), W, H);
-    g.fillStyle = '#f4f9fd';
+    g.fillStyle = 'rgba(244,249,253,.34)';
     g.beginPath(); g.roundRect(this._sx(0), this._sy(0), SIZE.w * pm, SIZE.h * pm, pm * 1.5); g.fill();
     { const x0 = this._sx(0), y0 = this._sy(0), fw = SIZE.w * pm, fh = SIZE.h * pm; const lg = g.createLinearGradient(x0, y0, x0 + fw * 0.6, y0 + fh); lg.addColorStop(0, 'rgba(255,240,215,.55)'); lg.addColorStop(0.5, 'rgba(255,255,255,0)'); lg.addColorStop(1, 'rgba(120,150,210,.35)'); g.fillStyle = lg; g.beginPath(); g.roundRect(x0, y0, fw, fh, pm * 1.5); g.fill();
       g.strokeStyle = 'rgba(150,175,210,.35)'; g.lineWidth = pm * 0.12; for (let i = 0; i < 26; i++) { const bx = x0 + ((i * 17.3) % SIZE.w) * pm, by = y0 + ((i * 9.1 + 4) % SIZE.h) * pm; g.beginPath(); g.moveTo(bx - pm * 1.2, by); g.quadraticCurveTo(bx, by - pm * 0.5, bx + pm * 1.2, by); g.stroke(); }
