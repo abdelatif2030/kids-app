@@ -355,8 +355,14 @@ function cityBlock(L, i, kind) {
   const base = pick(L.wall, 0);
   const fTex = facadeTex(base, L.win, L.lit, Math.max(2, Math.round(hgt / 3)), Math.max(2, Math.round(w / 2)), L.litR);
   g.add(mesh(geo.box, new THREE.MeshStandardMaterial({ map: fTex, roughness: 0.92 }), 0, hgt / 2, 0, w, hgt, d));
+  const trim = M(0xf4efe4, 0x2a2620); // warm stone trim (cornice, pilasters)
   const sTex = storeTex(0x3a3f46, L.accent);
   g.add(mesh(geo.box, new THREE.MeshStandardMaterial({ map: sTex, roughness: 0.7 }), 0, 1.5, d / 2 + 0.12, w * 0.98, 3, 0.24));
+  g.add(mesh(geo.box, M(L.accent, L.accent), 0, 3.15, d / 2 + 0.42, w * 0.92, 0.14, 0.8).rotateX(-0.38)); // sloped awning over the storefront
+  for (const sx of [-w * 0.3, 0, w * 0.3]) g.add(mesh(geo.box, M(0xfaf6ee), sx, 3.15, d / 2 + 0.43, w * 0.12, 0.15, 0.82).rotateX(-0.38)); // awning stripes
+  for (const px of [-w / 2 + 0.28, w / 2 - 0.28]) g.add(mesh(geo.box, trim, px, hgt / 2, d / 2 + 0.05, 0.42, hgt, 0.14)); // pilasters framing the facade
+  g.add(mesh(geo.box, trim, 0, hgt - 0.35, 0, w + 0.5, 0.55, d + 0.5)); // cornice band under the roofline
+  if (kind !== 'low') { const h2 = 2.4 + (i % 3); g.add(mesh(geo.box, new THREE.MeshStandardMaterial({ map: facadeTex(base, L.win, L.lit, 2, 3, L.litR), roughness: 0.92 }), 0, hgt + h2 / 2 - 0.1, 0, w * 0.58, h2, d * 0.58)); g.add(mesh(geo.box, M(0x565a60), 0, hgt + h2 + 0.05, 0, w * 0.58 + 0.3, 0.3, d * 0.58 + 0.3)); } // stepped setback crown (breaks the box silhouette)
   g.add(mesh(geo.box, M(0x565a60), 0, hgt + 0.2, 0, w + 0.4, 0.4, d + 0.4)); // roof slab
   if (i % 2 === 0) { // water tank
     g.add(mesh(geo.cyl, M(0x8a6a4a), w * 0.22, hgt + 1.5, -d * 0.15, 1.7, 2.4, 1.7));
@@ -479,7 +485,7 @@ function makeHero() {
   const orb = mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x9ae4ff, emissive: 0x3ab0ff, emissiveIntensity: 2.2, roughness: 0.1 }), 0, 1.62, 0.52, 0.42, 0.42, 0.22); body.add(orb); // glowing bubble chest emblem (card art)
   body.add(new THREE.PointLight(0x5ac2ff, 6, 4, 1.5)); body.children[body.children.length - 1].position.set(0, 1.62, 0.8);
   const orbRing = mesh(new THREE.TorusGeometry(0.26, 0.045, 8, 22), new THREE.MeshStandardMaterial({ color: 0xbfefff, emissive: 0x3ab0f0, emissiveIntensity: 1.0, roughness: 0.25 }), 0, 1.62, 0.55); body.add(orbRing);
-  for (const x of [-0.64, 0.64]) body.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0xf8faff, metalness: 0.4, roughness: 0.3 }), x, 2.02, 0, 0.48, 0.42, 0.46)); // white shoulder pads (card art)
+  for (const x of [-0.64, 0.64]) { body.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0xf8faff, metalness: 0.4, roughness: 0.3 }), x, 2.02, 0, 0.48, 0.42, 0.46)); body.add(mesh(geo.cyl, blue, x, 1.84, 0, 0.4, 0.09, 0.4)); } // white shoulder pads with blue trim at the base (card art)
   for (const x of [-0.55, 0.55]) body.add(mesh(geo.rbox, blue, x, 1.35, 0.24, 0.22, 0.9, 0.24)); // darker blue suit side panels
   // head: sculpted chibi face - big round head, huge glossy close-set eyes with highlights,
   // bold brows, wide open smile with teeth, layered glossy curls + blue headband + orange goggles
@@ -518,11 +524,11 @@ function makeHero() {
   head.add(mesh(geo.sphere, M(0x7a2020), 0, -0.33, 0.38, 0.34, 0.18, 0.1)); // open smile
   head.add(mesh(geo.sphere, M(0xf08a9a), 0, -0.38, 0.42, 0.18, 0.08, 0.05)); // pink tongue (no teeth block)
   body.add(head); g.userData.head = head;
-  body.add(mesh(geo.rboxS, M(0x1e4ee0, 0x0a1a55), 0, 0.9, 0, 1.1, 0.24, 0.74)); // blue belt
+  body.add(mesh(geo.rboxS, silver, 0, 0.9, 0, 1.1, 0.24, 0.74)); // white belt (card art)
   for (const x of [-0.34, 0.34]) { body.add(mesh(geo.rbox, M(0x2a5ef0, 0x0a2060), x, 0.88, 0.34, 0.24, 0.22, 0.14)); body.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), x, 0.97, 0.36, 0.26, 0.08, 0.15)); } // utility belt pouches with orange flaps (card art)
   for (const x of [-0.31, 0.31]) body.add(mesh(geo.rbox, silver, x, 1.42, 0.42, 0.05, 0.72, 0.05)); // white suit panel seams (card art)
   body.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.9, 0.42, 0.16, 0.08, 0.16).rotateX(Math.PI / 2)); // orange belt buckle
-  for (const z of [-0.08, 0.18, 0.44]) { body.add(mesh(geo.cyl, MS(0x4a9af0, 0x0a2a6a), -0.58, 0.9, z, 0.16, 0.34, 0.16)); body.add(mesh(geo.cyl, M(0xff9a2a), -0.58, 1.06, z, 0.17, 0.07, 0.17)); } // 3 belt canisters on the hip (card art)
+  for (const z of [-0.1, 0.18, 0.46]) { body.add(mesh(geo.cyl, MS(0x4a9af0, 0x0a2a6a), -0.64, 0.9, z, 0.2, 0.42, 0.2)); body.add(mesh(geo.cyl, M(0xff9a2a), -0.64, 1.12, z, 0.21, 0.08, 0.21)); } // 3 big belt canisters on the hip, blue with orange caps (card art)
   // red scarf + big flowing cape (curved, rippling)
   body.add(mesh(geo.sphere, M(0xd83232, 0x500a0a), 0, 2.18, 0, 1.14, 0.54, 1.02)); // thick red scarf wrap
   const capeGeo = new THREE.PlaneGeometry(2.2, 2.5, 10, 10);
@@ -542,7 +548,7 @@ function makeHero() {
   } // arms pump with the elbows bent
   for (const [grp, shin, x] of [[g.userData.legL, g.userData.shinL, -0.32], [g.userData.legR, g.userData.shinR, 0.32]]) {
     grp.position.set(x, 1.0, 0); grp.add(mesh(caps(0.25, 0.32), blue, 0, -0.24, 0), mesh(geo.cyl, silver, 0, -0.08, 0, 0.3, 0.07, 0.3), mesh(geo.cyl, silver, 0, -0.38, 0, 0.29, 0.07, 0.29)); // thigh with silver armor bands
-    shin.position.set(0, -0.52, 0); shin.add(mesh(caps(0.21, 0.28), silver, 0, -0.2, 0), mesh(geo.sphere, silver, 0, 0.04, 0.14, 0.3, 0.26, 0.2), mesh(geo.cyl, blue, 0, -0.36, 0, 0.42, 0.1, 0.42), mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, -0.44, 0, 0.4, 0.09, 0.4), mesh(geo.rboxS, M(0xffffff, 0x99aabb), 0, -0.56, 0.2, 0.58, 0.34, 0.92), mesh(geo.rboxS, blue, 0, -0.47, 0.02, 0.6, 0.15, 0.62), mesh(geo.rboxS, M(0xff8a1a, 0x8a4408), 0, -0.58, 0.58, 0.54, 0.22, 0.26), mesh(geo.rboxS, M(0xff8a1a, 0x8a4408), 0, -0.72, 0.2, 0.58, 0.1, 0.92)); // knee pad, banded armor + orange ankle band, chunky white-orange sneaker (card art)
+    shin.position.set(0, -0.52, 0); shin.add(mesh(caps(0.21, 0.28), silver, 0, -0.2, 0), mesh(geo.sphere, silver, 0, 0.04, 0.14, 0.3, 0.26, 0.2), mesh(geo.cyl, blue, 0, -0.36, 0, 0.42, 0.1, 0.42), mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, -0.44, 0, 0.4, 0.09, 0.4), mesh(geo.rboxS, M(0xffffff, 0x99aabb), 0, -0.56, 0.2, 0.58, 0.34, 0.92), mesh(geo.rboxS, blue, 0, -0.47, 0.02, 0.6, 0.15, 0.62), mesh(geo.rboxS, MS(0x4ac8f0, 0x0a4a6a), 0, -0.58, 0.58, 0.54, 0.22, 0.26), mesh(geo.rboxS, M(0xff8a1a, 0x8a4408), 0, -0.52, -0.3, 0.56, 0.18, 0.2), mesh(geo.rboxS, M(0xb08858, 0x4a3418), 0, -0.72, 0.2, 0.58, 0.1, 0.92)); // knee pad, banded armor + orange ankle band, chunky white sneaker: blue side panels, cyan toe, orange heel, tan sole (card art)
     grp.add(shin); body.add(grp);
   } // legs fold at the knees in the run cycle
   g.add(body); g.userData.body = body;
