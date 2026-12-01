@@ -201,3 +201,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - Verified frames: hvf.png, hvr.png, hvface.png + gogzoom.png; composite compare8.png.
 - npm test: 5 pass 0 fail.
 - pass A10 (fizz_runner hero): goggle pair mirrored across head center line, seated flush on headband (z 0.97, tilt back), lenses ~22% head width; front pose yaw near zero for symmetric front view; glove cuffs added (orange+blue+white rings before white glove ball). Frames: hvf/hvr/hvface + compare9 (card vs front/face/run/cape).
+- pass A11 (fizz_runner hero): goggles lowered so lens centres sit on the headband line (y 0.34, z 0.60, flush on the band), scale 0.42 (pair ~55-60% head width); orange strap bands visible on both sides of the headband; swept curly quiff added at the front hairline; skin warmed to tan (0xefb27a); front curls overlap the rim tops. Frames: hvf/hvface/hvr + compare10.

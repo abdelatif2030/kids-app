@@ -451,7 +451,7 @@ function makeHero() {
   const suit = new THREE.MeshStandardMaterial({ color: 0x3a8af0, emissive: 0x1238a0, emissiveIntensity: 0.55, metalness: 0.3, roughness: 0.35 }); // bright blue fizz suit (card art)
   const blue = new THREE.MeshStandardMaterial({ color: 0x2a5ef0, emissive: 0x0a2060, emissiveIntensity: 0.5, metalness: 0.35, roughness: 0.35 });
   const silver = new THREE.MeshStandardMaterial({ color: 0xeef2fa, metalness: 0.7, roughness: 0.25 });
-  const skin = M(0xf6c890, 0x7a4a28);
+  const skin = M(0xefb27a, 0x7a4a28); // warm tan skin (card art)
   const hairM = new THREE.MeshStandardMaterial({ color: 0x5e3a1c, emissive: 0x1e0e04, roughness: 0.65, metalness: 0.05 });
   const caps = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
   // rounded torso: capsule body + silver chest panel + glowing bubble emblem with ring
@@ -471,10 +471,12 @@ function makeHero() {
   head.add(mesh(geo.sphere, hairM, 0, 0.26, -0.22, 1.22, 1.02, 1.12)); // hair mass
   for (const [hx, hy, hz, hs] of [[-0.28, 0.56, -0.18, 0.46], [0, 0.6, -0.16, 0.48], [0.28, 0.56, -0.18, 0.46], [-0.46, 0.44, -0.24, 0.42], [0.46, 0.44, -0.26, 0.42], [-0.14, 0.5, -0.44, 0.46], [0.14, 0.52, -0.46, 0.44], [-0.38, 0.62, -0.3, 0.42], [0.38, 0.6, -0.32, 0.42], [0, 0.7, -0.28, 0.44], [-0.56, 0.26, -0.26, 0.4], [0.56, 0.24, -0.28, 0.4], [-0.3, 0.68, -0.4, 0.4], [0.24, 0.7, -0.38, 0.38], [-0.44, 0.56, -0.4, 0.38], [0.46, 0.54, -0.42, 0.38]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.8, hs)); // curly mass: small heavily-overlapping clumps
   for (const [hx, hy, hz, hs] of [[-0.34, 0.46, 0.36, 0.4], [-0.12, 0.5, 0.4, 0.44], [0.12, 0.5, 0.4, 0.44], [0.34, 0.46, 0.36, 0.4], [-0.24, 0.58, 0.28, 0.4], [0.06, 0.62, 0.26, 0.4], [0.26, 0.58, 0.26, 0.38]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // fringe sweeping over the top of the headband
+  for (const [hx, hy, hz, hs] of [[0.06, 0.78, 0.22, 0.44], [0.32, 0.7, 0.26, 0.4], [0.5, 0.56, 0.2, 0.34], [-0.18, 0.74, 0.22, 0.4], [-0.38, 0.62, 0.22, 0.34]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // swept curly quiff lifting at the front (card art)
+  for (const [hx, hy, hz, hs] of [[-0.16, 0.46, 0.52, 0.3], [0.16, 0.47, 0.52, 0.3]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.7, hs)); // front curls overlapping the top of the goggle rims
   const hairHi = new THREE.MeshStandardMaterial({ color: 0x8a5a2e, emissive: 0x1e0e04, roughness: 0.4, metalness: 0.1 });
   for (const [hx, hy, hz, hs] of [[-0.24, 0.62, -0.14, 0.3], [0.26, 0.64, -0.2, 0.28], [0, 0.5, 0.34, 0.24]]) head.add(mesh(geo.sphere, hairHi, hx, hy, hz, hs, hs * 0.7, hs)); // caramel highlights
   const band = mesh(geo.cyl, blue, 0, 0.34, 0, 1.16, 0.15, 1.16); head.add(band); // blue headband (card art)
-  const gog = new THREE.Group(); gog.position.set(0, 0.44, 0.97); gog.rotation.x = -0.25; gog.scale.setScalar(0.55); head.add(gog); // compact goggles seated on the headband, centered on the forehead (card art)
+  const gog = new THREE.Group(); gog.position.set(0, 0.34, 0.6); gog.rotation.x = -0.15; gog.scale.setScalar(0.42); head.add(gog); // goggles with lens centres right on the headband line, flush on the band (card art)
   for (const x of [-0.36, 0.36]) {
     gog.add(mesh(new THREE.TorusGeometry(0.34, 0.09, 10, 24), M(0xff8a1a, 0x8a4408), x, 0, 0)); // medium-thick flat orange rim
     gog.add(mesh(geo.cyl, new THREE.MeshStandardMaterial({ color: 0x2a8ae8, emissive: 0x0a4aa0, emissiveIntensity: 0.5, roughness: 0.1, metalness: 0.5 }), x, 0, 0, 0.54, 0.12, 0.54).rotateX(Math.PI / 2)); // flat solid glossy deep-blue lens filling the rim
@@ -482,6 +484,7 @@ function makeHero() {
   }
   gog.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), 0, 0, 0.02, 0.2, 0.1, 0.08)); // small bridge at the center of the forehead
   head.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.36, 0, 1.18, 0.08, 1.18)); // orange goggle strap merging into the blue headband
+  for (const x of [-0.61, 0.61]) head.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), x, 0.35, 0.05, 0.1, 0.15, 0.6)); // visible strap band wrapping the headband on each side (card art)
   for (const x of [-0.19, 0.19]) {
     head.add(mesh(geo.sphere, M(0xffffff, 0x999999), x, -0.02, 0.4, 0.36, 0.4, 0.15)); // huge glossy eye white
     head.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x5a2e10, roughness: 0.15, metalness: 0.1 }), x, -0.02, 0.5, 0.24, 0.27, 0.1)); // big glossy brown iris
