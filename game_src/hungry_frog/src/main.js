@@ -380,11 +380,11 @@ class Game {
       const st = this.save.stars[lv.id] ?? 0;
       return h('button', { class: `hf-node ${cls[i]}${locked ? ' lock' : ''}`, onclick: () => { if (locked) { this.sound.play('no'); this.hint(t('locked')); return; } this.startLevel(i); } },
         h('span', { class: 'n' }, locked ? '🔒' : num(lv.id)),
-        h('span', { class: 'nm' }, name(lv), h('small', {}, `👑 ${name(BOSS[lv.bossKind])}`)),
+        h('span', { class: 'nm' }, name(lv), h('small', {}, h('i', { class: 'hf-crown' }), ' ', name(BOSS[lv.bossKind]))),
         h('span', { class: 'st' }, '⭐'.repeat(st) + '☆'.repeat(3 - st)));
     });
     this.layer.append(
-      h('button', { class: 'hf-round', style: this._tl(), 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
+      h('button', { class: 'hf-round hf-back', style: this._tl(), 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
       h('div', { class: 'hf-dim' }, h('div', { class: 'hf-card' }, h('div', { class: 'hf-ribbon green' }, t('map')), h('div', { class: 'hf-map' }, nodes))),
       this._hintEl(),
     );
@@ -429,7 +429,7 @@ class Game {
       barT: h('span'),
       leap: h('button', { class: 'hf-leap', 'aria-label': t('leap'), onclick: (e) => { e.stopPropagation(); this._leap(); } }, '🐸'),
       big: h('div', { class: 'hf-big' }, h('b'), h('span')),
-      boss: h('div', { class: 'hf-bossbar' }, '👑 ', h('span'), h('div', {}, h('i', { style: 'width:100%' }))),
+      boss: h('div', { class: 'hf-bossbar' }, h('i', { class: 'hf-crown' }), ' ', h('span'), h('div', {}, h('i', { style: 'width:100%' }))),
     };
     this.hud.barWrap = h('div', { class: 'hf-bar' }, this.hud.bar, this.hud.barT);
     this.layer.append(
@@ -806,7 +806,7 @@ class Game {
       const big = c.v > f.power;
       tag(c.id, c.x, (c.y || 0) + (c.kind === 'frog' ? sizeOf(c.v) * 2.4 : 0.8), c.z, num(c.v), big ? 'red' : '');
     }
-    if (p.boss && p.boss.hp > 0) tag('boss', p.boss.x, baseKind(p.boss.kind) === 'heron' ? 6 : 3.4, p.boss.z, `👑 ${num(p.boss.v)}`, 'red boss');
+    if (p.boss && p.boss.hp > 0) tag('boss', p.boss.x, baseKind(p.boss.kind) === 'heron' ? 6 : 3.4, p.boss.z, `${num(p.boss.v)}`, 'red boss');
     for (const [k, e] of this.tags) if (!used.has(k)) { e.remove(); this.tags.delete(k); }
   }
 
