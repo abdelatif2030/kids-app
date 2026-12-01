@@ -209,3 +209,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - learn_treasure: frame verified (island dig grid, pirate + parrot, flag/rock/pond props, prompt bar reads, progress pill, no tofu). Raw frames (rec killed before mux).
 - fizz_runner props pass 4 cont: balloons/bench/bush moved toward road (z 5.4-5.6) so they read in chase cam. ba2 re-recorded with a lane-dodge bot (bot_fizz.js): clean 10s runs both sides, no crash popup.
 - fizz_runner scale pass 2: hero 0.98 -> 0.60 + wider chase cam (owner: still too big, "كبير اوووي"). Verified frame before re-record; clean ba2 bot clip re-recorded after.
+- fizz_runner scale pass 2 DONE: clean 10s ba2 at hero scale 0.60 + wide cam sent to main (BEFORE needed bot retry loop with freeze-detect; try 3 clean, both sides popup-free, frame-verified). Leftover noted: HUD counter icon tofu in headless recordings.
