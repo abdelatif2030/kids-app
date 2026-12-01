@@ -356,7 +356,12 @@ const BUILD = {
     const wh = m(0xffffff, 0.25);
     g.add(new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.12, 0.8), wh).translateY(0.15));
     for (const [w, d, x, z] of [[1.5, 0.1, 0, 0.4], [1.5, 0.1, 0, -0.4], [0.1, 0.8, 0.75, 0], [0.1, 0.8, -0.75, 0]]) g.add(new THREE.Mesh(new THREE.BoxGeometry(w, 0.55, d), wh)).position.set(x, 0.4, z);
-    g.add(new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.04, 0.7), m(0x8ad8ff, 0.1)).translateY(0.5));
+    const rim = m(0x4aa8e8, 0.3);
+    for (const [w, d, x, z] of [[1.56, 0.14, 0, 0.4], [1.56, 0.14, 0, -0.4], [0.14, 0.86, 0.75, 0], [0.14, 0.86, -0.75, 0]]) g.add(new THREE.Mesh(new THREE.BoxGeometry(w, 0.08, d), rim)).position.set(x, 0.69, z);
+    g.add(new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.04, 0.7), m(0x5ac0f0, 0.1)).translateY(0.5));
+    g.add(sph(0.16, m(0xffd23a), 0.22, 0.64, 0.08, 1, 0.9, 1.1));
+    g.add(sph(0.1, m(0xffd23a), 0.34, 0.78, 0.08));
+    g.add(sph(0.04, m(0xff8a2a), 0.43, 0.77, 0.08, 1.3, 0.7, 0.8));
     for (const [x, y, z, r] of [[-0.3, 0.62, 0.1, 0.16], [0.1, 0.7, -0.1, 0.2], [0.4, 0.62, 0.15, 0.13], [-0.1, 0.8, 0.05, 0.12]]) g.add(sph(r, new THREE.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.85 }), x, y, z));
     for (const x of [-0.6, 0.6]) g.add(cyl(0.06, 0.06, 0.12, m(0xc8c8d0), x, 0.05, 0.3));
   },

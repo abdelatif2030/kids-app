@@ -162,3 +162,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - learn_ball: wall picture (frame, art, sun) nudged fully into view (was cropped at the top/right screen edge); targets fully in view, puppy grounded, prompt bar clean. Frame verified.
 - learn_counting: frame verified clean, no changes needed (apples, basket, chef, prompt and progress pill all read well).
 - character method v6 received from main (owner-approved fox-walk puppet): reference prototype installed at game_src/_shared/puppet_proto (rig, art parts, capture script, method doc). Character work unblocked; certified games change only after Mudir re-certification.
+- learn_day: bath card was a white tub on a near-white card (read as blank); added a blue rim, bluer water and a yellow duck so it reads as a bath. Frame re-verification pending next wake.
