@@ -117,3 +117,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - hot_spring: sunlit snow gradient, wind ripples, sparkles, lit drifts.
 - sky_capy: SVG menu icons (sound/wrench/cup), story cards shown once.
 - hero_tower: camera shake on enemy/boss hits, key emoji replaced with Arabic text.
+- marble_dozer: dozer 1.74x bigger with contact shadow, marbles 1.27x; bot_md drives marbles. Weak: black hole sits under HUD in landscape, side bg still flat tiles.
