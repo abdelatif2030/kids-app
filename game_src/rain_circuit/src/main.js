@@ -427,9 +427,18 @@ class Game {
     }
     for (let i = 0; i < 22; i++) {
       const a = (i / 22) * Math.PI * 2;
-      const d = new THREE.Mesh(new THREE.SphereGeometry(46 + (i % 4) * 14, 12, 8), mat(i % 2 ? 0x3f7a4a : 0x2f6a3a));
+      const radius = 46 + (i % 4) * 14;
+      const d = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), mat(i % 2 ? 0x3f7a4a : 0x2f6a3a));
       d.scale.y = 0.5;
-      d.position.set(this.center.x + Math.cos(a) * (360 + (i % 3) * 40), -8, this.center.z + Math.sin(a) * (360 + (i % 3) * 40));
+      let hx = this.center.x + Math.cos(a) * (360 + (i % 3) * 40);
+      let hz = this.center.z + Math.sin(a) * (360 + (i % 3) * 40);
+      // keep the hills clear of the road: a hill whose surface crowds the track fills the
+      // chase camera at the start line and hides the grid (reversed rounds — D1, 2026-11-30)
+      let nx = hx, nz = hz, nd = Infinity;
+      for (let k = 0; k < tr.N; k += 4) { const dx = hx - tr.xs[k], dz = hz - tr.zs[k], dd = dx * dx + dz * dz; if (dd < nd) { nd = dd; nx = tr.xs[k]; nz = tr.zs[k]; } }
+      nd = Math.sqrt(nd);
+      if (nd - radius < 60 && nd > 0.01) { const push = (radius + 60) / nd; hx = nx + (hx - nx) * push; hz = nz + (hz - nz) * push; }
+      d.position.set(hx, -8, hz);
       s.add(d);
     }
     this.pickups = [];
