@@ -6,6 +6,7 @@ import { Job, LEVELS, STAGES, UPGRADES, READY, COLS, ROWS, MAX_LEVEL, normalizeS
 import { drawRug, drawCourtyard, drawFrame, drawTool, ICONS, setArt, clientArt } from './art.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { Sound } from './audio.js';
+import { Yard3D } from './scene3d.js';
 import { I } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
 
@@ -91,7 +92,8 @@ class Game {
     if (!document.getElementById('rc-style')) document.head.append(h('style', { id: 'rc-style' }, STYLE));
     this.root = h('div', { class: 'rc-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
-    this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
+    this.glc = h('canvas'); this.cv = h('canvas'); this.root.append(this.glc, this.cv); this.g = this.cv.getContext('2d');
+    try { this.yard = new Yard3D(this.glc); } catch (e) { this.yard = null; }
     this.layer = h('div', { class: 'rc-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.paused = false; this.clock = 0; this.parts = []; this.thumbs = {};
     this.ptr = null; this.hover = null; this.shk = 0; this.frame = 0; this.lv = -1; this.progV = 0;
@@ -128,21 +130,9 @@ class Game {
     return { x: a.left + (a.w - rw) / 2, y: a.top + (a.h - rh) / 2, w: rw, h: rh };
   }
 
-  _buildBg() {
-    const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(this.cw * this.dpr); c.height = Math.round(this.ch * this.dpr); const g = c.getContext('2d'); g.scale(this.dpr, this.dpr); return [c, g]; };
-    const [bc, bg] = mk(); this.bg = bc;
-    drawCourtyard(bg, this.cw, this.ch, this.u, this.ch - (this.land ? 7.5 : 24.4) * this.u);
-    this._buildFrame();
-  }
+  _buildBg() { this._buildFrame(); }
 
-  _buildFrame() {
-    const asp = this.job ? this.job.cols / this.job.rows : (this.land ? COLS / ROWS : ROWS / COLS);
-    this.rect = this._rect(asp);
-    const c = document.createElement('canvas'); c.width = Math.round(this.cw * this.dpr); c.height = Math.round(this.ch * this.dpr);
-    const g = c.getContext('2d'); g.scale(this.dpr, this.dpr);
-    drawFrame(g, this.rect.x, this.rect.y, this.rect.w, this.rect.h, this.u);
-    this.frameC = c;
-  }
+  _buildFrame() { if (this.yard) { const a = this._avail(); this.yard.resize(this.cw, this.ch, this.dpr, a); this.rect = this.yard.rect; } else this.rect = this._rect(this.land ? COLS / ROWS : ROWS / COLS); }
 
   // ---------- rug canvases ----------
   _newRug(def, cols, rows) {
@@ -215,7 +205,7 @@ class Game {
     document.addEventListener('visibilitychange', this._onVis);
   }
 
-  _cell(x, y) { const r = this.rect; const j = this.job; return { x: ((x - r.x) / r.w) * (j ? j.cols : COLS), y: ((y - r.y) / r.h) * (j ? j.rows : ROWS) }; }
+  _cell(x, y) { if (this.yard) { const c = this.yard.cellAt(x, y); return { x: c.x, y: c.y }; } const r = this.rect; const j = this.job; return { x: ((x - r.x) / r.w) * (j ? j.cols : COLS), y: ((y - r.y) / r.h) * (j ? j.rows : ROWS) }; }
   _rpx() { const j = this.job; return j.radius(['beat', 'foam', 'brush', 'jet', 'squeegee'][this.stage]) * (this.rect.w / j.cols); }
   _sx(cx) { return this.rect.x + (cx / this.job.cols) * this.rect.w; }
   _sy(cy) { return this.rect.y + (cy / this.job.rows) * this.rect.h; }
@@ -323,6 +313,7 @@ class Game {
       for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { bg.fillStyle = 'rgba(255,255,255,.3)'; bg.strokeStyle = 'rgba(150,190,225,.5)'; bg.lineWidth = 1; bg.beginPath(); bg.arc(x + ox, y + oy, r, 0, 6.3); bg.fill(); bg.stroke(); bg.fillStyle = 'rgba(255,255,255,.8)'; bg.beginPath(); bg.arc(x + ox - r * 0.3, y + oy - r * 0.3, r * 0.28, 0, 6.3); bg.fill(); } }
     this.bubblePat = this.fmCtx.createPattern(bt, 'repeat');
     this.curDef = def; this.stage = 0; this.parts = []; this.ptr = null; this.sh = 0; this.chimed = false; this.endT = 0;
+    if (this.yard) this.yard.setRug(this.rugC, this.ovC, this.fm, cols, rows);
     this._buildFrame(); this._compose(); this.before = this._snap();
     this.ringPeak = [0, 0, 0, 0, 0]; this.job.beginStage(0); this.c0 = this.job.cleanliness();
     this.mode = 'play'; this.paused = false; this.sound.setMode(true);
@@ -479,27 +470,30 @@ class Game {
   }
 
   _draw(dt) {
-    const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.cw, this.ch);
     g.imageSmoothingEnabled = true;
-    g.drawImage(this.bg, 0, 0, this.cw, this.ch);
+    const Y = this.yard;
     if (this.mode === 'menu') {
       const por = !this.land;
-      if (!this.menuRug || this.menuRug.por !== por) { this.menuRug = this._newRug(LEVELS[3], por ? ROWS : COLS, por ? COLS : ROWS); this.menuRug.por = por; this._buildFrame(); }
-      const asp = this.menuRug.width / this.menuRug.height; const r = this._rect(asp);
-      g.drawImage(this.frameC, 0, 0, this.cw, this.ch); // frame matches the default rect
-      g.drawImage(this.menuRug, r.x, r.y, r.w, r.h);
+      if (Y && (!this.menuRug || this.menuRug.por !== por)) { this.menuRug = this._newRug(LEVELS[3], por ? ROWS : COLS, por ? COLS : ROWS); this.menuRug.por = por; Y.setRug(this.menuRug, null, null, por ? ROWS : COLS, por ? COLS : ROWS); this._buildFrame(); }
+      if (Y) { Y.setLayers(true, false); Y.render(null, this.clock); }
       return;
     }
     if (!this.job) return;
-    g.drawImage(this.frameC, 0, 0, this.cw, this.ch);
-    const R = this.rect; const sh = this.shk * Math.sin(this.clock * 70) * this.u * 0.35;
-    g.save(); g.translate(0, sh);
-    g.drawImage(this.rugC, R.x, R.y, R.w, R.h);
-    if (!this.peek) { g.drawImage(this.ovC, R.x, R.y, R.w, R.h); if (this.anyFoam) g.drawImage(this.fm, R.x, R.y, R.w, R.h); }
-    // lit rug: soft sheen from the upper left, darker far edge and a bevel so it reads as a thick rug lying on stone
-    { const lg = g.createLinearGradient(R.x, R.y, R.x + R.w * 0.7, R.y + R.h); lg.addColorStop(0, 'rgba(255,240,200,.20)'); lg.addColorStop(0.5, 'rgba(255,240,200,0)'); lg.addColorStop(1, 'rgba(40,20,0,.22)'); g.fillStyle = lg; g.fillRect(R.x, R.y, R.w, R.h);
-      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(R.x, R.y, R.w, Math.max(1.5, this.u * 0.3)); g.fillStyle = 'rgba(40,20,0,.3)'; g.fillRect(R.x, R.y + R.h - Math.max(1.5, this.u * 0.35), R.w, Math.max(1.5, this.u * 0.35)); }
-    g.restore();
+    if (Y) {
+      if (this._upl !== this.lv) { this._upl = this.lv; Y.refresh(); }
+      Y.setLayers(!!this.peek, this.anyFoam);
+      let tool = null;
+      if (this.mode === 'play' && !this.paused) {
+        const p = this.ptr || this.hover;
+        if (p) {
+          const st = this.stage; const k = { active: !!this.ptr, hit: this.hitAnim || 0, spin: this.spin || 0, dirx: this.ptr && this.ptr.dx ? this.ptr.dx : 1, diry: this.ptr && this.ptr.dy ? this.ptr.dy : 0 };
+          if (st === 4) { const a = this.ptr && this.ptr.dx !== undefined ? Math.atan2(this.ptr.dy, this.ptr.dx) : 0; k.dirx = Math.cos(a); k.diry = Math.sin(a); }
+          tool = { kind: ['beat', 'foam', 'brush', 'jet', 'squeegee'][st], px: p.x, py: p.y, radiusCells: this.job.radius(['beat', 'foam', 'brush', 'jet', 'squeegee'][st]), ...k };
+        }
+      }
+      Y.render(tool, this.clock, this.shk * Math.sin(this.clock * 70) * 0.25);
+    }
     // particles
     const ps = this.parts;
     for (let i = ps.length - 1; i >= 0; i--) {
@@ -512,20 +506,10 @@ class Game {
       else { g.fillStyle = '#ffd23a'; g.fillRect(q.x, q.y, q.s, q.s); }
     }
     g.globalAlpha = 1;
-    // the tool
-    if (this.mode === 'play' && !this.paused) {
-      const p = this.ptr || this.hover;
-      if (p) {
-        const st = this.stage; const kind = TOOL[st];
-        const k = { active: !!this.ptr, hit: this.hitAnim || 0, spin: this.spin || 0, dirx: this.ptr && this.ptr.dx ? this.ptr.dx : 1, diry: this.ptr && this.ptr.dy ? this.ptr.dy : 0 };
-        if (st === 4) { const a = this.ptr && this.ptr.dx !== undefined ? Math.atan2(this.ptr.dy, this.ptr.dx) : -Math.PI / 2; k.dirx = Math.cos(a); k.diry = Math.sin(a); }
-        drawTool(g, kind === 'foam' ? 'foam' : kind, p.x, p.y, this._rpx(), this.clock, k);
-      }
-    }
   }
 
   pause() { this.sound.silence(); this.sound.suspend(); if (this.mode === 'play') this._pause(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); if (this.yard) this.yard.dispose(); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
 }
 
 void STAGES;
