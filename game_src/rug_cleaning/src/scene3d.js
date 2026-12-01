@@ -74,6 +74,7 @@ export class Yard3D {
       Y.add(g);
     };
     for (const px of [-52, -18, 18, 52]) pot(px, wz + 3.2, 2.4);
+    { const wg = new THREE.Group(); const WS = 0.62; for (const c of [...Y.children]) { c.position.z -= wz; wg.add(c); } wg.scale.setScalar(WS); wg.position.set(0, 0, -Dr / 2 - 8.5); Y.add(wg); this.wallZ = wg.position.z; this.wallS = WS; }
     pot(-WR / 2 - 14, Dr * 0.18, 3.2); pot(WR / 2 + 14, Dr * 0.2, 3.2);
     // the drain in front of the rug
     const dz = Dr / 2 + 13;
@@ -110,34 +111,64 @@ export class Yard3D {
   // ---- the tools ------------------------------------------------------------------------------------------------------------
   _buildTools() {
     const T = this.tools = {};
-    const wood = mat('#b8803c', { roughness: 0.6 });
-    // 0 carpet beater: round wicker head on a long wooden handle
+    const gl = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.32, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, ...o });
+    const INK = '#3b2616';
+    // a prop part with a dark cartoon outline (inverted hull), sharing one transform
+    const part = (geo, material, hull = 1.07) => {
+      const g = new THREE.Group(); const m = shadowy(new THREE.Mesh(geo, material)); g.add(m);
+      const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide })); o.scale.setScalar(hull); g.add(o); return g;
+    };
+    const lathe = (pts, seg = 28) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), seg);
+    const face = (w, h, kind) => cnv(256, Math.round(256 * h / w), (g, W, H) => {
+      if (kind === 'bottle') { g.fillStyle = '#ffffff'; g.fillRect(0, 0, W, H); g.fillStyle = '#bfe6ff'; for (const [x, y, r] of [[40, 40, 22], [210, 60, 16], [60, 210, 14], [215, 215, 24], [128, 232, 10]]) { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); } }
+      g.fillStyle = '#2a1a10'; for (const x of [88, 168]) { g.beginPath(); g.ellipse(x, H * 0.42, 17, 24, 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 5, H * 0.42 - 8, 7, 0, TAU); g.fill(); g.fillStyle = '#2a1a10'; }
+      g.strokeStyle = '#2a1a10'; g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.arc(128, H * 0.55, 34, 0.2, Math.PI - 0.2); g.stroke();
+      g.fillStyle = 'rgba(255,110,130,.55)'; for (const x of [52, 204]) { g.beginPath(); g.ellipse(x, H * 0.6, 17, 11, 0, 0, TAU); g.fill(); }
+    });
+    // 0 carpet beater: glossy red wicker paddle with a flowing wooden handle
     { const g = new THREE.Group(); const head = new THREE.Group(); head.rotation.x = Math.PI / 2;
-      const ring = shadowy(new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.38, 10, 30), mat('#a86a28'))); head.add(ring);
-      const weave = canvasWeave(); const disc = shadowy(new THREE.Mesh(new THREE.CircleGeometry(2.6, 30), new THREE.MeshStandardMaterial({ map: weave, side: THREE.DoubleSide, roughness: 0.8 }))); head.add(disc);
-      for (const a of [-1, 1]) { const w = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 5.4, 8), wood)); w.rotation.z = Math.PI / 2; w.position.z = a * 0.0; head.add(w); }
-      g.add(head); const h = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 5.5, 10), wood)); h.position.set(0, 2.3, -4.0); h.rotation.x = -0.55; g.add(h); T.beat = g; }
-    // 1 foam sprayer: a cartoon spray bottle
-    { const g = new THREE.Group(); const b = shadowy(new THREE.Mesh(new RoundedBoxGeometry(2.8, 4.6, 2.0, 3, 0.5), mat('#4aa8e8', { roughness: 0.25 }))); b.position.y = 2.3; g.add(b);
-      const lab = new THREE.Mesh(new THREE.PlaneGeometry(2.2, 1.9), mat('#ffffff')); lab.position.set(0, 2.1, 1.02); g.add(lab);
-      const hd = shadowy(new THREE.Mesh(new RoundedBoxGeometry(3.4, 1.2, 1.6, 2, 0.3), mat('#f2f6fc'))); hd.position.set(0.3, 5.1, 0); g.add(hd);
-      const nz = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.55, 1.8, 10), mat('#f2f6fc'))); nz.rotation.z = Math.PI / 2; nz.position.set(2.3, 5.1, 0); g.add(nz);
-      const tr = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.6, 0.8), mat('#e8527a'))); tr.position.set(1.7, 3.8, 0); tr.rotation.z = -0.3; g.add(tr); T.foam = g; }
-    // 2 scrub brush: wooden back with bristles; spins
+      head.add(part(new THREE.TorusGeometry(2.6, 0.42, 14, 40), gl('#e0453a')));
+      const weave = canvasWeave(); const disc = shadowy(new THREE.Mesh(new THREE.CircleGeometry(2.6, 36), new THREE.MeshStandardMaterial({ map: weave, side: THREE.DoubleSide, roughness: 0.7 }))); head.add(disc);
+      for (const a of [0, 1]) { const w = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 5.3, 10), gl('#f2c230'))); w.rotation.z = a ? Math.PI / 2 : 0; head.add(w); }
+      g.add(head);
+      const h = part(lathe([[0.01, 0], [0.42, 0.1], [0.34, 1.2], [0.4, 4.2], [0.62, 4.9], [0.7, 5.6], [0.5, 6.2], [0.01, 6.3]], 18), gl('#f09a2e'), 1.12); h.position.set(0, 0.2, -2.5); h.rotation.x = -1.0 + Math.PI / 2 - Math.PI / 2; h.rotation.x = -1.15; h.position.set(0, 0.6, -2.9); g.add(h);
+      const bow = part(new THREE.TorusGeometry(0.75, 0.22, 10, 20), gl('#2fb870'), 1.1); bow.position.set(0, 1.5, -3.4); g.add(bow);
+      T.beat = g; }
+    // 1 foam sprayer: smiling glossy bottle
+    { const g = new THREE.Group(); const fT = new THREE.CanvasTexture(face(256, 256, 'bottle')); fT.colorSpace = THREE.SRGBColorSpace;
+      const body = part(lathe([[0.01, 0], [1.5, 0.05], [1.85, 0.6], [1.9, 3.1], [1.5, 4.2], [0.9, 4.7], [0.8, 5.2], [0.01, 5.2]], 32), gl('#35a7f0', { roughness: 0.2 }), 1.06); g.add(body);
+      const lab = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(1.93, 1.93, 2.7, 32, 1, true, -0.95, 1.9), new THREE.MeshStandardMaterial({ map: fT, roughness: 0.4 }))); lab.position.y = 1.9; lab.rotation.y = Math.PI / 2; g.add(lab);
+      const cap = part(lathe([[0.01, 0], [1.1, 0], [1.1, 0.7], [0.7, 1.0], [0.01, 1.0]], 24), gl('#ffffff'), 1.09); cap.position.y = 5.1; g.add(cap);
+      const hd = part(new RoundedBoxGeometry(3.4, 1.3, 1.5, 3, 0.55), gl('#ff5d8f'), 1.08); hd.position.set(0.6, 6.4, 0); g.add(hd);
+      const nz = part(lathe([[0.01, 0], [0.5, 0], [0.45, 1.3], [0.7, 1.5], [0.01, 1.5]], 14), gl('#ffffff'), 1.1); nz.rotation.z = -Math.PI / 2; nz.position.set(2.0, 6.4, 0); g.add(nz);
+      const tr = part(new RoundedBoxGeometry(0.5, 1.8, 0.7, 2, 0.2), gl('#ffd23a'), 1.1); tr.position.set(1.1, 4.9, 0); tr.rotation.z = 0.35; g.add(tr);
+      g.scale.setScalar(0.95); T.foam = g; }
+    // 2 scrub brush: round wooden back, colourful bristle tufts, green knob
     { const g = new THREE.Group(); const sp = new THREE.Group(); g.add(sp);
-      const back = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.6, 0.9, 28), mat('#d8913a'))); back.position.y = 1.3; sp.add(back);
-      const br = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.9, 28), new THREE.MeshStandardMaterial({ map: bristleTex(), roughness: 1 }))); br.position.y = 0.45; sp.add(br);
-      const kn = shadowy(new THREE.Mesh(new THREE.SphereGeometry(0.9, 14, 10), mat('#2fb870'))); kn.position.y = 2.2; sp.add(kn); g.userData.spin = sp; T.brush = g; }
-    // 3 water jet: hose nozzle with a spray cone
-    { const g = new THREE.Group(); const body = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1.0, 4.2, 14), mat('#4a5a70', { metalness: 0.4, roughness: 0.35 }))); body.rotation.z = Math.PI / 2 - 0.9; body.position.set(1.8, 4.2, 0); g.add(body);
-      const tip = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.85, 1.3, 14), mat('#f2c230'))); tip.position.set(0.2, 2.6, 0); tip.rotation.z = Math.PI / 2 - 0.9; g.add(tip);
-      const hose = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 6, 10), mat('#2fb870'))); hose.position.set(5.2, 7.2, 0); hose.rotation.z = Math.PI / 2 - 0.9; g.add(hose);
-      const trig = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.4, 1.4, 0.5), mat('#e8527a'))); trig.position.set(2.0, 3.2, 0); g.add(trig);
-      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.7, 3.2, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#8ad4ff', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); cone.position.set(0, 1.55, 0); g.add(cone); g.userData.cone = cone; T.jet = g; }
-    // 4 squeegee: T handle, yellow bar and black blade (blade along local z, motion along local x)
-    { const g = new THREE.Group(); const bar = shadowy(new THREE.Mesh(new RoundedBoxGeometry(0.9, 0.9, 7.6, 2, 0.25), mat('#ffd23a', { roughness: 0.35 }))); bar.position.set(0, 1.35, 0); g.add(bar);
-      const bl = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.9, 7.6), mat('#22222c', { roughness: 0.8 }))); bl.position.set(0, 0.5, 0); g.add(bl);
-      const hd = shadowy(new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.4, 4.2, 10), mat('#d8913a'))); hd.position.set(-1.1, 2.7, 0); hd.rotation.z = -0.5; g.add(hd);
+      const back = part(lathe([[0.01, 0.95], [2.1, 0.95], [2.75, 1.25], [2.75, 1.85], [2.1, 2.2], [0.01, 2.2]], 36), gl('#f0a23a'), 1.05); sp.add(back);
+      const tuftGeo = new THREE.CylinderGeometry(0.2, 0.17, 1.2, 8); const cols = ['#ff5d8f', '#35a7f0', '#ffd23a', '#2fb870'];
+      const tm = new THREE.InstancedMesh(tuftGeo, new THREE.MeshStandardMaterial({ roughness: 0.8 }), 61); let n = 0; const d = new THREE.Object3D();
+      for (let ring = 0; ring < 4; ring++) { const cnt = ring === 0 ? 1 : ring * 6 + 4, R = ring * 0.62; for (let i = 0; i < cnt && n < 61; i++) { const a = (i / cnt) * TAU; d.position.set(Math.cos(a) * R, 0.4, Math.sin(a) * R); d.updateMatrix(); tm.setMatrixAt(n, d.matrix); tm.setColorAt(n, new THREE.Color(cols[(ring + i) % 4])); n++; } }
+      tm.count = n; tm.castShadow = true; sp.add(tm);
+      const kn = part(new THREE.SphereGeometry(1.0, 20, 14), gl('#2fb870'), 1.1); kn.position.y = 3.0; kn.scale.y = 0.85; sp.add(kn);
+      const st = part(new THREE.CylinderGeometry(0.28, 0.4, 0.8, 10), gl('#d8913a'), 1.15); st.position.y = 2.4; sp.add(st);
+      g.userData.spin = sp; T.brush = g; }
+    // 3 water jet: chunky toy nozzle with coiled hose and spray cone
+    { const g = new THREE.Group(); const ang = Math.PI / 2 - 0.9; const holder = new THREE.Group(); holder.position.set(0.6, 2.6, 0); holder.rotation.z = ang - Math.PI / 2 + Math.PI; g.add(holder);
+      const bodyG = part(lathe([[0.01, 0], [0.55, 0], [0.9, 0.5], [1.15, 1.6], [1.15, 3.6], [0.9, 4.2], [0.01, 4.2]], 24), gl('#35a7f0', { roughness: 0.25 }), 1.07); bodyG.position.y = 0.6; holder.add(bodyG);
+      const tip = part(lathe([[0.01, 0], [0.5, 0], [0.62, 0.4], [0.8, 0.9], [0.01, 0.9]], 20), gl('#ffd23a'), 1.1); holder.add(tip);
+      const band = part(new THREE.TorusGeometry(1.18, 0.17, 8, 24), gl('#ffffff'), 1.1); band.rotation.x = Math.PI / 2; band.position.y = 2.6; holder.add(band);
+      const trig = part(new RoundedBoxGeometry(0.5, 1.6, 0.7, 2, 0.2), gl('#ff5d8f'), 1.1); trig.position.set(1.3, 1.9, 0); trig.rotation.z = 0.25; holder.add(trig);
+      const hose = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 4.7, 0), new THREE.Vector3(0.3, 6.5, 0.8), new THREE.Vector3(-1.2, 8.2, 1.4), new THREE.Vector3(0.4, 10, 0.6), new THREE.Vector3(2.2, 11.5, 0)]);
+      const hs = part(new THREE.TubeGeometry(hose, 36, 0.48, 10), gl('#2fb870'), 1.14); holder.add(hs);
+      const cone = new THREE.Mesh(new THREE.ConeGeometry(1.7, 3.2, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#8ad4ff', transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false })); cone.position.set(0, 1.55, 0); g.add(cone); g.userData.cone = cone; T.jet = g; }
+    // 4 squeegee: rounded yellow bar, rubber blade, curved blue grip
+    { const g = new THREE.Group();
+      const bar = part(new RoundedBoxGeometry(1.1, 1.1, 8, 3, 0.45), gl('#ffd23a', { roughness: 0.25 }), 1.08); bar.position.set(0, 1.5, 0); g.add(bar);
+      const bl = shadowy(new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.9, 7.8), new THREE.MeshStandardMaterial({ color: '#2a2a36', roughness: 0.6 }))); bl.position.set(0, 0.55, 0); g.add(bl);
+      const arc = new THREE.CatmullRomCurve3([new THREE.Vector3(0, 2.0, 0), new THREE.Vector3(-0.4, 2.8, 0), new THREE.Vector3(-1.3, 3.8, 0), new THREE.Vector3(-2.4, 4.4, 0)]);
+      const hd = part(new THREE.TubeGeometry(arc, 24, 0.4, 10), gl('#35a7f0'), 1.14); g.add(hd);
+      const grip = part(new THREE.SphereGeometry(0.9, 16, 12), gl('#ff5d8f'), 1.1); grip.position.set(-2.6, 4.5, 0); grip.scale.set(1.4, 0.9, 0.9); g.add(grip);
       T.squeegee = g; }
     for (const k of Object.keys(T)) { T[k].visible = false; this.scene.add(T[k]); }
     this.splash = null;
@@ -151,9 +182,10 @@ export class Yard3D {
 
   layout() {
     const { w, h, avail: a } = this; if (!a) return; const cam = this.camera; cam.aspect = w / h; cam.clearViewOffset();
-    const Dr = this.Dr; const land = w > h * 1.05; const el = ((land ? 52 : 60) * Math.PI) / 180; const tgt = new THREE.Vector3(0, 0.5, 0);
+    const Dr = this.Dr; const land = w > h * 1.05; const el = ((land ? 46 : 58) * Math.PI) / 180; const tgt = new THREE.Vector3(0, 0.5, 0);
     const xLo = -1 + (2 * a.left) / w, xHi = 1 - (2 * a.right) / w, yHi = 1 - (2 * a.top) / h, yLo = -1 + (2 * a.bot) / h;
     const pts = []; const hx = WR / 2 + 3, hz = Dr / 2 + 3; for (const sx of [-1, 1]) for (const sz of [-1, 1]) pts.push(new THREE.Vector3(sx * hx, 0, sz * hz), new THREE.Vector3(sx * hx, 1.4, sz * hz));
+    { const wy = land ? 9 : 13, wzp = this.wallZ !== undefined ? this.wallZ : -Dr / 2 - 8.5; for (const sx of [-1, 1]) pts.push(new THREE.Vector3(sx * hx * 0.6, wy, wzp)); }
     let d = 30, bx0 = 0, bx1 = 0, by0 = 0, by1 = 0;
     for (; d < 600; d += 1) {
       cam.position.set(tgt.x, Math.sin(el) * d, tgt.z + Math.cos(el) * d); cam.lookAt(tgt); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
