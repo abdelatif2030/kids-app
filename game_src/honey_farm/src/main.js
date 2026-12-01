@@ -177,6 +177,7 @@ class Game {
   }
 
   _won() {
+    this.mode = 'won'; // terminal: a won session must never re-save its farm (see _persistFarm)
     this.save.wins += 1; this.save.farm = null; // goal reached: the next game starts a fresh farm
     this.post({ type: 'save', save: this.save }); this.sound.play('win'); this.voice.say('win');
     this.layer.append(h('div', { class: 'hf-dim' }, h('div', { class: 'hf-card' },
