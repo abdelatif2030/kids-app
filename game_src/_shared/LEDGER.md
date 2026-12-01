@@ -190,3 +190,8 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - Per main's A7 list: goggles moved onto forehead/headband, tilted, larger glossy deep-blue lenses with highlights; cape rebuilt as draped cloth (narrow at shoulders, wide rippled hem, top corners wrap forward, deep red with valley shading, gold clasps on front shoulders); hair merged into smooth darker curly mass with front fringe + caramel highlights; white shoulder pads, darker suit side panels, glowing bubble emblem (brighter + point light), 3 hip canisters enlarged; legs got silver thigh bands, knee pads, orange ankle band; run pose stronger (higher knee, deeper lean, trailing arm back, cape streams).
 - Verified frames: hvf.png (front), hvr.png (run), hvface.png (face close-up); composite compare6.png.
 - npm test: 5 pass 0 fail.
+
+## fizz_runner pass A8 (goggles + eyes) - 2026-12-01
+- Per main's A8: goggles shrunk ~40%, glued to forehead over the headband, tilted back; domed solid glossy blue lenses filling the orange rims (no empty rings), small bridge, orange strap ring merging into the blue headband. Eyes: bigger glossy brown irises, single clear highlight each, lash flicks. Thicker red scarf ring.
+- Verified frames: hvf.png, hvr.png, hvface.png; composite compare7.png.
+- npm test: 5 pass 0 fail.

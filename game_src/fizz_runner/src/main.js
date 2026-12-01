@@ -474,17 +474,19 @@ function makeHero() {
   const hairHi = new THREE.MeshStandardMaterial({ color: 0x8a5a2e, emissive: 0x1e0e04, roughness: 0.4, metalness: 0.1 });
   for (const [hx, hy, hz, hs] of [[-0.24, 0.62, -0.14, 0.3], [0.26, 0.64, -0.2, 0.28], [0, 0.5, 0.34, 0.24]]) head.add(mesh(geo.sphere, hairHi, hx, hy, hz, hs, hs * 0.7, hs)); // caramel highlights
   const band = mesh(geo.cyl, blue, 0, 0.34, 0, 1.16, 0.15, 1.16); head.add(band); // blue headband (card art)
-  const gog = new THREE.Group(); gog.position.set(0, 0.4, 0.92); gog.rotation.x = -0.5; gog.scale.setScalar(0.8); head.add(gog); // goggles resting on the headband, tilted (card art)
+  const gog = new THREE.Group(); gog.position.set(0, 0.42, 0.95); gog.rotation.x = -0.35; gog.scale.setScalar(0.5); head.add(gog); // compact goggles glued to the forehead over the headband (card art)
   for (const x of [-0.36, 0.36]) {
-    gog.add(mesh(new THREE.TorusGeometry(0.3, 0.07, 10, 24), M(0xff8a1a, 0x8a4408), x, 0, 0)); // thick orange frame ring
-    gog.add(mesh(geo.cyl, new THREE.MeshStandardMaterial({ color: 0x2a8ae8, emissive: 0x1a5ac0, emissiveIntensity: 0.9, roughness: 0.08, metalness: 0.4 }), x, 0, 0.12, 0.27, 0.06, 0.27).rotateX(Math.PI / 2)); // glossy deep-blue lens
-    gog.add(mesh(geo.sphere, M(0xffffff), x - 0.08, 0.1, 0.17, 0.07, 0.07, 0.03)); // lens highlight
+    gog.add(mesh(new THREE.TorusGeometry(0.34, 0.11, 10, 24), M(0xff8a1a, 0x8a4408), x, 0, 0)); // thick orange rim
+    gog.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x2a8ae8, emissive: 0x1a5ac0, emissiveIntensity: 0.9, roughness: 0.08, metalness: 0.4 }), x, 0, 0.1, 0.3, 0.3, 0.16)); // domed solid glossy blue lens filling the rim
+    gog.add(mesh(geo.sphere, M(0xffffff), x - 0.09, 0.11, 0.2, 0.07, 0.07, 0.03)); // lens highlight
   }
-  gog.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), 0, 0, 0.04, 0.26, 0.12, 0.1)); // orange bridge
+  gog.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), 0, 0, 0.04, 0.24, 0.12, 0.1)); // small bridge
+  head.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.36, 0, 1.18, 0.08, 1.18)); // orange goggle strap merging into the blue headband
   for (const x of [-0.19, 0.19]) {
-    head.add(mesh(geo.sphere, M(0xffffff, 0x999999), x, -0.02, 0.4, 0.34, 0.38, 0.14)); // huge glossy eye white
-    head.add(mesh(geo.sphere, M(0x6a3a18), x, -0.02, 0.48, 0.18, 0.21, 0.08)); // big brown iris
-    head.add(mesh(geo.sphere, M(0xffffff), x + 0.06, 0.06, 0.54, 0.09, 0.09, 0.03)); // big highlight
+    head.add(mesh(geo.sphere, M(0xffffff, 0x999999), x, -0.02, 0.4, 0.36, 0.4, 0.15)); // huge glossy eye white
+    head.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x5a2e10, roughness: 0.15, metalness: 0.1 }), x, -0.02, 0.5, 0.24, 0.27, 0.1)); // big glossy brown iris
+    head.add(mesh(geo.sphere, M(0xffffff), x + 0.08, 0.08, 0.56, 0.07, 0.07, 0.03)); // single clear highlight
+    head.add(mesh(geo.rbox, M(0x3a2010), x + (x > 0 ? 0.15 : -0.15), 0.14, 0.52, 0.12, 0.04, 0.02).rotateZ(x > 0 ? -0.5 : 0.5)); // lash flick
   }
   for (const x of [-0.19, 0.19]) head.add(mesh(geo.rbox, M(0x4a2c14), x, 0.3, 0.42, 0.28, 0.09, 0.07)); // bold eyebrows
   head.add(mesh(geo.sphere, M(0xeaa87c), 0, -0.16, 0.48, 0.09, 0.09, 0.07)); // nose
@@ -496,7 +498,7 @@ function makeHero() {
   body.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.9, 0.42, 0.16, 0.08, 0.16).rotateX(Math.PI / 2)); // orange belt buckle
   for (const z of [-0.08, 0.18, 0.44]) { body.add(mesh(geo.cyl, MS(0x4a9af0, 0x0a2a6a), -0.58, 0.9, z, 0.16, 0.34, 0.16)); body.add(mesh(geo.cyl, M(0xff9a2a), -0.58, 1.06, z, 0.17, 0.07, 0.17)); } // 3 belt canisters on the hip (card art)
   // red scarf + big flowing cape (curved, rippling)
-  body.add(mesh(geo.sphere, M(0xd83232, 0x500a0a), 0, 2.18, 0, 1.06, 0.46, 0.96)); // scarf wrap
+  body.add(mesh(geo.sphere, M(0xd83232, 0x500a0a), 0, 2.18, 0, 1.14, 0.54, 1.02)); // thick red scarf wrap
   const capeGeo = new THREE.PlaneGeometry(2.2, 2.5, 10, 10);
   { const p = capeGeo.attributes.position; const capeCol = []; for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i); const f = (1.25 - y) / 2.5; const nx = x * (0.55 + 0.45 * f); p.setX(i, nx); p.setZ(i, f * f * 0.9 + Math.sin(nx * 3.1) * 0.25 * f + Math.abs(nx) * 0.3 * f + (1 - f) * Math.abs(x) * 0.5); const sh = 1 - 0.35 * Math.abs(Math.sin(nx * 3.1)) * f; capeCol.push(0.5 * sh, 0.05 * sh, 0.06 * sh); } capeGeo.setAttribute('color', new THREE.Float32BufferAttribute(capeCol, 3)); p.needsUpdate = true; capeGeo.computeVertexNormals(); } // draped cloth: narrow at shoulders, wide rippled hem, top corners wrap forward, valley shading
   const cape = new THREE.Mesh(capeGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, emissive: 0x200303, roughness: 0.85, side: THREE.DoubleSide }));
