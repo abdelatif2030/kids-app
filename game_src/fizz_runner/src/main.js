@@ -9,6 +9,25 @@ import { Run, ENVS, LANES, MISSIONS, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 
+// Drawn SVG icons (no emoji/font reliance): identical rendering everywhere.
+const _IC = (inner) => `<svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`;
+const ICONS = {
+  can: _IC('<path d="M8 4h8l1 3v11a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 18V7l1-3z"/><path d="M7 7h10"/><path d="M8.5 12h7"/>'),
+  run: _IC('<circle cx="15" cy="4.5" r="2"/><path d="M13 7l-3 5 3 2 2 5"/><path d="M10 12l-4 2"/><path d="M13 14l-4 4"/>'),
+  play: _IC('<path d="M7 4l13 8-13 8z" fill="currentColor" stroke="none"/>'),
+  restart: _IC('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'),
+  home: _IC('<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>'),
+  lock: _IC('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'),
+  star: _IC('<path d="M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9L6.5 20l1-6.1L3 9.5l6.3-.9z" fill="currentColor" stroke="none"/>'),
+  starO: _IC('<path d="M12 3l2.7 5.6 6.3.9-4.5 4.4 1 6.1-5.5-2.9L6.5 20l1-6.1L3 9.5l6.3-.9z"/>'),
+  gear: _IC('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/>'),
+  magnet: _IC('<path d="M7 4v7a5 5 0 0 0 10 0V4"/><path d="M7 4h4v4H7zM13 4h4v4h-4z" fill="currentColor" stroke="none"/>'),
+  crown: _IC('<path d="M3 18h18M4 18l-1-9 5 4 4-7 4 7 5-4-1 9z"/>'),
+  trophy: _IC('<path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4"/><path d="M12 14v3M8 20h8M10 17h4v3h-4z"/>'),
+  shield: _IC('<path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/>'),
+};
+const ic = (n) => { const s = h('span', { class: 'fz-ic', style: 'display:inline-flex;width:1em;height:1em;vertical-align:-0.14em;margin-inline-end:0.32em' }); s.innerHTML = ICONS[n]; return s; };
+
 const S = {
   title: ['فيزو الشاطر', 'Fizzo the Brave'], play: ['العب', 'PLAY'], levels: ['المراحل', 'LEVELS'], high: ['أعلى النقاط', 'HIGH SCORE'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'], missions: ['المهمات', 'MISSIONS'],
   score: ['النقاط', 'SCORE'], best: ['الأفضل', 'BEST'], restart: ['إعادة', 'RESTART'], home: ['الرئيسية', 'HOME'], paused: ['استراحة', 'PAUSED'], resume: ['كمّل', 'RESUME'], sound: ['الصوت', 'Sound'],
@@ -753,19 +772,19 @@ class Game {
   showMenu() {
     this.mode = 'menu'; this.run = null; this._clear(); this.sound.setMode(false);
     this._look('city'); this._clearThings(); this.demoZ = 0;
-    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo' }, '🥤 ', I.t('title')),
+    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo' }, ic('can'), I.t('title')),
       h('div', { class: 'fz-menu' },
-        h('button', { class: 'fz-btn', onclick: () => { this.sound.play('tap'); this.start(Math.min(this.save.unlocked - 1, 5)); } }, '▶ ', I.t('play')),
-        h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showLevels(); } }, '👑 ', I.t('levels')),
-        h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showScores(); } }, '🏆 ', I.t('high')),
-        h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showSettings(); } }, '⚙️ ', I.t('settings')),
+        h('button', { class: 'fz-btn', onclick: () => { this.sound.play('tap'); this.start(Math.min(this.save.unlocked - 1, 5)); } }, ic('play'), I.t('play')),
+        h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showLevels(); } }, ic('crown'), I.t('levels')),
+        h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showScores(); } }, ic('trophy'), I.t('high')),
+        h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showSettings(); } }, ic('gear'), I.t('settings')),
         h('button', { class: 'fz-btn alt', onclick: () => this.post({ type: 'exit' }) }, I.t('quit'))))));
     this._soundPill();
   }
 
   showLevels() {
     this._clear(); const ar = I.getLang() !== 'en';
-    const cards = ENVS.map((e, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i] || 0; const L = LOOKS[e.id]; return h('button', { class: `fz-env${lock ? ' lock' : ''}`, style: `background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.85)),url(${this.base}art/env_${e.id}.webp) center/cover,linear-gradient(180deg,#${L.sky.toString(16).padStart(6, '0')},#${L.side[0].toString(16).padStart(6, '0')});text-shadow:0 2px 4px #000a`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('span', {}, `${i + 1}`), h('span', {}, ar ? e.ar : e.en), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) || '☆')); });
+    const cards = ENVS.map((e, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i] || 0; const L = LOOKS[e.id]; return h('button', { class: `fz-env${lock ? ' lock' : ''}`, style: `background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.85)),url(${this.base}art/env_${e.id}.webp) center/cover,linear-gradient(180deg,#${L.sky.toString(16).padStart(6, '0')},#${L.side[0].toString(16).padStart(6, '0')});text-shadow:0 2px 4px #000a`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('span', {}, `${i + 1}`), h('span', {}, ar ? e.ar : e.en), h('span', {}, ...(lock ? [ic('lock')] : st ? Array.from({ length: st }, () => ic('star')) : [ic('starO')]))); });
     this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-title' }, I.t('select')), h('div', { class: 'fz-grid' }, cards), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
     this.hintEl = h('div', { class: 'fz-hint' }); this.layer.append(this.hintEl); this._soundPill();
   }
@@ -780,7 +799,7 @@ class Game {
   showSettings() {
     this._clear();
     const b = h('button', { class: 'fz-btn', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.post({ type: 'save', save: this.save }); b.textContent = `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`; this.sound.play('tap'); } }, `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`);
-    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-title' }, '⚙️ ', I.t('settings')), b, h('div', { class: 'fz-small' }, I.t('how')), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
+    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-title' }, ic('gear'), I.t('settings')), b, h('div', { class: 'fz-small' }, I.t('how')), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
   }
 
   _clearThings() { for (const m of this.meshes ? this.meshes.values() : []) this.world.remove(m); this.meshes = new Map(); }
@@ -800,7 +819,7 @@ class Game {
   togglePause() {
     if (this.mode !== 'play') return;
     this.paused = !this.paused;
-    if (this.paused) { this.pauseEl = h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-title' }, I.t('paused')), h('button', { class: 'fz-btn', onclick: () => this.togglePause() }, '▶ ', I.t('resume')), h('button', { class: 'fz-btn dark', onclick: () => this.start(this.envIdx) }, '🔄 ', I.t('restart')), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, '🏠 ', I.t('home')))); this.layer.append(this.pauseEl); } else if (this.pauseEl) this.pauseEl.remove();
+    if (this.paused) { this.pauseEl = h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-title' }, I.t('paused')), h('button', { class: 'fz-btn', onclick: () => this.togglePause() }, ic('play'), I.t('resume')), h('button', { class: 'fz-btn dark', onclick: () => this.start(this.envIdx) }, ic('restart'), I.t('restart')), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, ic('home'), I.t('home')))); this.layer.append(this.pauseEl); } else if (this.pauseEl) this.pauseEl.remove();
   }
 
   _finish(won) {
@@ -814,8 +833,8 @@ class Game {
     this.post({ type: 'save', save: this.save });
     this.sound.play(won ? 'win' : 'over');
     if (won) this.fizz.burst(-this.run.x, 2.5, this.run.z, 0xffd23a, 40, 6, 5);
-    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo', style: 'color:#ff4a4a' }, won ? I.t('won') : I.t('over')), h('div', { class: 'fz-row' }, h('span', {}, I.t('score')), h('span', {}, I.num(sc))), h('div', { class: 'fz-row' }, h('span', {}, I.t('best')), h('span', {}, I.num(this.save.best[this.envIdx] || sc))), h('div', { class: 'fz-row' }, h('span', {}, '🥤'), h('span', {}, I.num(r.cans))),
-      h('button', { class: 'fz-btn alt', onclick: () => this.start(this.envIdx) }, '🔄 ', I.t('restart')), won && this.envIdx < 5 ? h('button', { class: 'fz-btn', onclick: () => this.start(this.envIdx + 1) }, '▶ ', I.t('play')) : null, h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, '🏠 ', I.t('home')))));
+    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo', style: 'color:#ff4a4a' }, won ? I.t('won') : I.t('over')), h('div', { class: 'fz-row' }, h('span', {}, I.t('score')), h('span', {}, I.num(sc))), h('div', { class: 'fz-row' }, h('span', {}, I.t('best')), h('span', {}, I.num(this.save.best[this.envIdx] || sc))), h('div', { class: 'fz-row' }, h('span', {}, ic('can')), h('span', {}, I.num(r.cans))),
+      h('button', { class: 'fz-btn alt', onclick: () => this.start(this.envIdx) }, ic('restart'), I.t('restart')), won && this.envIdx < 5 ? h('button', { class: 'fz-btn', onclick: () => this.start(this.envIdx + 1) }, ic('play'), I.t('play')) : null, h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, ic('home'), I.t('home')))));
   }
 
   _frame() {
@@ -855,9 +874,9 @@ class Game {
         case 'jump': this.sound.play('jump'); break;
         case 'slide': this.sound.play('slide'); this.fizz.burst(-r.x, 0.3, r.z + 0.5, 0xd8c8b0, this.low ? 3 : 7, 2, 1.2); break;
         case 'land': this.sound.play('land'); this.squash = 1; this.fizz.burst(-r.x, 0.2, r.z + 0.5, 0xd8c8b0, this.low ? 4 : 8, 2.4, 1.4); break;
-        case 'stunt': this.sound.play('stunt'); this._say('hype'); this.fx.push({ t: 0, life: 1.1, text: '⭐ STUNT +300' }); this.fizz.burst(-r.x, 2 + r.y, r.z, 0xffd23a, this.low ? 8 : 16, 4, 4); break;
+        case 'stunt': this.sound.play('stunt'); this._say('hype'); this.fx.push({ t: 0, life: 1.1, text: ICONS.star + ' STUNT +300' }); this.fizz.burst(-r.x, 2 + r.y, r.z, 0xffd23a, this.low ? 8 : 16, 4, 4); break;
         case 'ramp': this.sound.play('jump'); break;
-        case 'power': this.sound.play('power'); this._say('hype'); this.fx.push({ t: 0, life: 1, text: { magnet: '🧲', shield: '🛡️', star: '⭐' }[e.kind] }); this.fizz.burst(-r.x, 1.8, r.z + 1, 0xffe86a, this.low ? 8 : 14, 3.4, 3.4); break;
+        case 'power': this.sound.play('power'); this._say('hype'); this.fx.push({ t: 0, life: 1, text: { magnet: ICONS.magnet, shield: ICONS.shield, star: ICONS.star }[e.kind] }); this.fizz.burst(-r.x, 1.8, r.z + 1, 0xffe86a, this.low ? 8 : 14, 3.4, 3.4); break;
         case 'shieldHit': this.sound.play('shield'); this._say('hit'); this.shake = 0.4; this.fizz.burst(-r.x, 1.5, r.z + 1, 0x7ae0ff, this.low ? 10 : 18, 5, 3); break;
         case 'smash': this.sound.play('crash'); this._say('hype'); this.fizz.burst(-r.x, 1.5, r.z + 1, 0xffe86a, this.low ? 10 : 20, 6, 4); break;
         case 'over': this.sound.play('crash'); this._say('over'); this.shake = 0.8; this.fizz.burst(-r.x, 1.6, r.z + 1, 0xff8a5a, this.low ? 12 : 24, 6, 4); this._finish(false); break;
@@ -865,8 +884,8 @@ class Game {
         default: break;
       }
     }
-    this.scoreEl.textContent = `${I.t('score')} ${I.num(Math.round(r.score))}`; this.canEl.textContent = `🥤 ${I.num(r.cans)}`; this.distEl.textContent = `🏃 ${I.num(Math.round(r.z))} ${I.t('m')}`;
-    this.pwrEl.textContent = [r.magnet > 0 ? '🧲' : '', r.shield > 0 ? '🛡️' : '', r.starT > 0 ? '⭐' : ''].join(' ');
+    this.scoreEl.textContent = `${I.t('score')} ${I.num(Math.round(r.score))}`; this.canEl.replaceChildren(ic('can'), document.createTextNode(`${I.num(r.cans)}`)); this.distEl.replaceChildren(ic('run'), document.createTextNode(`${I.num(Math.round(r.z))} ${I.t('m')}`));
+    this.pwrEl.replaceChildren(...[r.magnet > 0 && ic('magnet'), r.shield > 0 && ic('shield'), r.starT > 0 && ic('star')].filter(Boolean));
     this.pwrEl.parentElement.style.display = this.pwrEl.textContent.trim() ? 'flex' : 'none';
     for (const f of this.fx) f.t += dt; this.fx = this.fx.filter((f) => f.t < f.life);
   }
@@ -977,7 +996,7 @@ class Game {
 
   _floaters() {
     if (!this.fxEls) this.fxEls = [];
-    this.fx.forEach((f, i) => { let el = this.fxEls[i]; if (!el) { el = h('div', { style: 'position:absolute;left:50%;top:38%;font-weight:900;color:#ffe04a;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none;font-size:calc(var(--u)*6)' }); this.layer.append(el); this.fxEls[i] = el; } el.style.display = 'block'; el.style.opacity = String(1 - f.t / f.life); el.style.transform = `translate(-50%,${-f.t * 60}px)`; el.textContent = f.text; });
+    this.fx.forEach((f, i) => { let el = this.fxEls[i]; if (!el) { el = h('div', { style: 'position:absolute;left:50%;top:38%;font-weight:900;color:#ffe04a;text-shadow:0 0 8px #000,0 0 3px #000;pointer-events:none;font-size:calc(var(--u)*6)' }); this.layer.append(el); this.fxEls[i] = el; } el.style.display = 'block'; el.style.opacity = String(1 - f.t / f.life); el.style.transform = `translate(-50%,${-f.t * 60}px)`; el.innerHTML = f.text; });
     for (let i = this.fx.length; i < this.fxEls.length; i++) this.fxEls[i].style.display = 'none';
   }
 
