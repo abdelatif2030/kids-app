@@ -140,7 +140,7 @@ class UI {
   }
 
   itemPos(it) { const L = this.L; return { x: L.bx + (it.x / 100) * L.B, y: L.by + (it.y / 100) * L.B }; }
-  itemSize() { return (this.game.level.size / 100) * this.L.B * 1.32; }
+  itemSize() { return (this.game.level.size / 100) * this.L.B * 1.5; }
 
   _tapAt(px, py) {
     const g = this.game; const R = (this.game.level.size / 100) * this.L.B * 0.5;
@@ -373,7 +373,7 @@ class UI {
   // ---------- drawing ----------
   _sprite(g, kind, x, y, size, dim, alpha = 1) {
     const img = (dim ? this.sprites.dim : this.sprites.bright)[kind]; if (!img) return;
-    const d = size / SPRITE_FILL; g.globalAlpha = alpha; g.drawImage(img, x - d / 2, y - d / 2, d, d); g.globalAlpha = 1;
+    const d = size / SPRITE_FILL; g.globalAlpha = alpha * 0.28; g.fillStyle = '#5a1a3a'; g.beginPath(); g.ellipse(x + d * 0.04, y + d * 0.36, d * 0.3, d * 0.09, 0, 0, 6.3); g.fill(); g.globalAlpha = alpha; g.drawImage(img, x - d / 2, y - d / 2, d, d); g.globalAlpha = 1;
   }
 
   _text(g, str, x, y, sizeU, fill, stroke = 'rgba(120,30,80,.9)', align = 'center') {

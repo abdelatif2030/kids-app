@@ -112,3 +112,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - jungle_adventure: fern fans, flowers, mushrooms on grass; landscape zoom 8.5x5.6 tiles (hero ~25% bigger).
 - jungle_adventure: integer tile size removes grid seams.
 - honey_farm: lit striped grass, tufts, dirt path, curb, vignette.
+- sweet_tray: sweets 14% bigger, contact shadows.
