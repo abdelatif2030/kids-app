@@ -28,7 +28,15 @@ export function normalizeSave(s) {
   return o;
 }
 export const totalStars = (save) => LEVELS.reduce((n, l) => n + (save.stars[l.id] || 0), 0);
-export const starRow = (n) => '⭐'.repeat(Math.min(3, n)) + '☆'.repeat(3 - Math.min(3, n));
+const svgI = (d, fill, size = '1em', stroke) => { const sp = document.createElement('span'); sp.style.cssText = `display:inline-block;width:${size};height:${size};vertical-align:middle;line-height:0`; sp.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%"><path d="${d}" fill="${fill}"${stroke ? ` stroke="${stroke}" stroke-width="1.6" stroke-linejoin="round"` : ''}/></svg>`; return sp; };
+const D_STAR = 'M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z';
+const D_CROWN = 'M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z';
+const D_SPK = 'M3 9v6h4l5 4V5L7 9zM15.5 8.5a5 5 0 010 7M18 6a8.5 8.5 0 010 12';
+const D_MUTE = 'M3 9v6h4l5 4V5L7 9zM16 9l5 6M21 9l-5 6';
+const D_BAG = 'M7 8V6a5 5 0 0110 0v2h2l1 13H4L5 8zM9 8h6V6a3 3 0 00-6 0z';
+export const starRow = (n) => '⭐'.repeat(Math.min(3, n)) + '☆'.repeat(3 - Math.min(3, n)); // text form, kept for tests and fallbacks
+const starNode = (n) => { const w = document.createElement('span'); const k = Math.min(3, n); for (let i = 0; i < 3; i++) { const e = svgI(D_STAR, i < k ? '#ffd23a' : 'rgba(255,255,255,.35)', '1em', i < k ? '#b8790a' : '#ffffff'); e.style.margin = '0 .08em'; w.append(e); } return w; };
+const sndIcon = (muted) => svgI(muted ? D_MUTE : D_SPK, '#fff', '1.1em', '#fff');
 
 const CSS = `
 .gw-hub{position:absolute;inset:0;background:linear-gradient(180deg,#ffd8ec,#e8d8ff) center/cover no-repeat;font-family:Tajawal,system-ui,sans-serif;overflow:hidden}
@@ -38,9 +46,9 @@ const CSS = `
 .gw-door:nth-child(odd){transform:translateY(calc(var(--u)*-2))}
 .gw-door:nth-child(even){transform:translateY(calc(var(--u)*3))}
 .gw-door:active{filter:brightness(1.1)}
-.gw-door .num{position:absolute;top:calc(var(--u)*1);right:calc(var(--u)*1);width:calc(var(--u)*7);height:calc(var(--u)*7);min-width:30px;min-height:30px;border-radius:50%;background:linear-gradient(180deg,#ffe88a,#ffb030);border:calc(var(--u)*.5) solid #fff;color:#a85a00;font-weight:900;font-size:calc(var(--u)*4.4);display:flex;align-items:center;justify-content:center}
-.gw-door .nm{background:rgba(120,20,100,.7);width:100%;text-align:center;font-weight:900;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*.8) 0}
-.gw-door .st{background:rgba(120,20,100,.7);width:100%;text-align:center;font-size:calc(var(--u)*4);padding-bottom:calc(var(--u)*.6);letter-spacing:calc(var(--u)*.4)}
+.gw-door .num{position:absolute;top:calc(var(--u)*-3.2);right:calc(var(--u)*-.6);width:calc(var(--u)*7);height:calc(var(--u)*7);min-width:30px;min-height:30px;border-radius:50%;background:linear-gradient(180deg,#ffe88a,#ffb030);border:calc(var(--u)*.5) solid #fff;color:#a85a00;font-weight:900;font-size:calc(var(--u)*4.4);display:flex;align-items:center;justify-content:center}
+.gw-door .nm{background:rgba(120,20,100,.7);width:100%;text-align:center;font-weight:900;font-size:calc(var(--u)*3.1);line-height:1.15;padding:calc(var(--u)*.8) calc(var(--u)*.6)}
+.gw-door .st{background:rgba(120,20,100,.7);width:100%;text-align:center;white-space:nowrap;font-size:calc(var(--u)*3);padding-bottom:calc(var(--u)*.6);letter-spacing:calc(var(--u)*.4)}
 .gw-fairy{position:absolute;left:50%;margin-left:calc(var(--u)*-8);bottom:calc(var(--u)*0);height:calc(var(--u)*17);pointer-events:none;animation:gwf 3s ease-in-out infinite alternate}
 @keyframes gwf{0%{transform:translateY(0)}100%{transform:translateY(calc(var(--u)*-2))}}
 .gw-snd{position:absolute;top:calc(var(--u)*2);left:calc(var(--u)*2);z-index:6}
@@ -83,20 +91,20 @@ class World {
     hub.append(h('div', { class: 'gw-path' }, LEVELS.map((l, i) => {
       const card = `${this.base}../${l.folder}/card.webp`;
       return h('button', { class: `gw-door${l.id === 'party' ? ' party' : ''}`, 'data-level': l.id, 'aria-label': this.en ? l.en : l.ar, style: `background-image:url(${card})`, onclick: () => this._open(l) },
-        h('div', { class: 'num' }, String(i + 1)), h('div', { class: 'nm' }, `${l.emoji} ${this.en ? l.en : l.ar}`), h('div', { class: 'st' }, starRow(this.save.stars[l.id])));
+        h('div', { class: 'num' }, String(i + 1)), h('div', { class: 'nm' }, this.en ? l.en : l.ar), h('div', { class: 'st' }, starNode(this.save.stars[l.id])));
     })));
     const fairy = new Image(); fairy.src = `${this.base}../little_princess_dress/art/fairy_02.webp`;
     fairy.className = 'gw-fairy'; fairy.draggable = false; fairy.alt = '';
     fairy.onload = () => hub.append(fairy);
     // the gate for the older girls (owner 2026-11-22): "when you grow up: Fashion Queen" (ages 4+)
-    hub.append(h('button', { class: 'gw-grow', 'aria-label': this.en ? 'When you grow up: Fashion Queen' : 'لما تكبري: ملكة الموضة', onclick: () => { music.tap(); this.post({ type: 'open_game', id: 'fashion_queen' }); } }, h('i', {}, '👑'), h('span', {}, this.en ? 'When you grow up: Fashion Queen' : 'لما تكبري: ملكة الموضة'), h('em', {}, this.en ? 'ages 4+' : '٤+ سنين')));
+    hub.append(h('button', { class: 'gw-grow', 'aria-label': this.en ? 'When you grow up: Fashion Queen' : 'لما تكبري: ملكة الموضة', onclick: () => { music.tap(); this.post({ type: 'open_game', id: 'fashion_queen' }); } }, h('i', {}, svgI(D_CROWN, '#ffd23a', '1em', '#a86a00')), h('span', {}, this.en ? 'When you grow up: Fashion Queen' : 'لما تكبري: ملكة الموضة'), h('em', {}, this.en ? 'ages 4+' : '٤+ سنين')));
     hub.append(h('button', { class: 'gk-rb gw-back', 'aria-label': this.en ? 'Back' : 'رجوع', onclick: () => { music.stopAmbient(); this.post({ type: 'exit' }); } }, this.en ? '←' : '→'));
-    const snd = h('button', { class: 'gk-rb p gw-snd', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; music.setMuted(this.save.muted); snd.textContent = this.save.muted ? '🔇' : '🔊'; this._save(); } }, this.save.muted ? '🔇' : '🔊');
+    const snd = h('button', { class: 'gk-rb p gw-snd', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; music.setMuted(this.save.muted); snd.replaceChildren(sndIcon(this.save.muted)); this._save(); } }, sndIcon(this.save.muted));
     hub.append(snd);
     this.root.append(hub);
     this.hub = hub;
     const bg = this.save.bag; const have = bg.flowers.reduce((a, b) => a + b, 0) + bg.cupcakes + bg.looks + bg.hairdos + Object.values(bg.friends).reduce((a, b) => a + b, 0);
-    if (have > 0) hub.append(h('div', { class: 'gw-bagnote' }, this.en ? `🎒 ${have} things for the party` : `🎒 ${have} حاجة للحفلة`));
+    if (have > 0) hub.append(h('div', { class: 'gw-bagnote' }, svgI(D_BAG, '#ff7ab8', '1.1em', '#a82a78'), this.en ? ` ${have} things for the party` : ` ${have} حاجة للحفلة`));
     if (music.ctx) music.ambient('hub');
   }
 
