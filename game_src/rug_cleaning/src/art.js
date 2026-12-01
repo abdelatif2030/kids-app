@@ -150,7 +150,8 @@ export function drawCourtyard(g, W, H, u, drainY) {
 /** shadow + fringe under the rug. x,y,w,h = rug rect in the canvas; fringe sits on the two short ends */
 export function drawFrame(g, x, y, w, h, u) {
   const rnd = mulberry(5);
-  g.save(); g.shadowColor = 'rgba(60,40,10,.35)'; g.shadowBlur = u * 3; g.shadowOffsetY = u * 0.8; g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.restore();
+  g.save(); g.shadowColor = 'rgba(60,40,10,.45)'; g.shadowBlur = u * 4.5; g.shadowOffsetY = u * 1.4; g.shadowOffsetX = u * 0.5; g.fillStyle = '#000'; g.fillRect(x, y, w, h); g.restore();
+  g.fillStyle = '#5a3a1e'; g.fillRect(x, y + h, w, u * 0.9); g.fillStyle = '#8a6238'; g.fillRect(x, y + h, w, u * 0.35); // rug thickness
   const horiz = w >= h; const fl = Math.min(w, h) * 0.07;
   g.lineCap = 'round';
   const n = Math.round((horiz ? h : w) / (u * 0.9));

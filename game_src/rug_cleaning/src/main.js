@@ -11,6 +11,21 @@ import { h, css } from '../../cozy_kit/ui.js';
 
 const TOOL = ['beat', 'foam', 'scrub', 'jet', 'squeegee']; // also the keys of ICONS, t_* and h_*
 const ic = (k) => { const e = document.createElement('span'); e.innerHTML = ICONS[k]; return e; };
+const svg = (d, sz = 4) => { const e = document.createElement('span'); e.style.cssText = `display:inline-flex;width:calc(var(--u)*${sz});height:calc(var(--u)*${sz});vertical-align:middle;margin:0 calc(var(--u)*.4)`; e.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%">${d}</svg>`; return e; };
+const SV = {
+  coin: '<circle cx="12" cy="12" r="10" fill="#f6c343" stroke="#a8741a" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#c9922a" stroke-width="1.6"/>',
+  clock: '<circle cx="12" cy="12" r="10" fill="#fff" stroke="#4a3412" stroke-width="2"/><path d="M12 6v6l4 3" stroke="#4a3412" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+  drop: '<path d="M12 2C8 8 5 11 5 15a7 7 0 0014 0c0-4-3-7-7-13z" fill="#4aa8e8" stroke="#1e5a98" stroke-width="1.6"/>',
+  eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" fill="#fff" stroke="#4a3412" stroke-width="1.6"/><circle cx="12" cy="12" r="3.6" fill="#3a2a08"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2" fill="#c9a050" stroke="#4a3412" stroke-width="1.6"/><path d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="#4a3412" stroke-width="2"/>',
+  star: '<path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.5 5.7 21l1.5-7L2 9.3l7-.8z" fill="#ffd23a" stroke="#b8860b" stroke-width="1.4" stroke-linejoin="round"/>',
+  pause: '<rect x="6" y="5" width="4.5" height="14" rx="1.5" fill="#fff"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.5" fill="#fff"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+  snd: '<path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9z" fill="#fff"/><path d="M16 9l5 6M21 9l-5 6" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>',
+  box: '<rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="#fff" stroke-width="2"/>',
+};
+const vi = (k, sz) => svg(SV[k], sz);
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const STYLE = css('rc', '#d99a3a', '#9a5a1a', '#ffe29a') + `
 .rc-root{background:#e6d6b0}
@@ -26,7 +41,7 @@ const STYLE = css('rc', '#d99a3a', '#9a5a1a', '#ffe29a') + `
 .rc-pct{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*19.4);width:min(92%,calc(var(--u)*92));height:calc(var(--u)*5.6);border-radius:99px;background:rgba(255,255,255,.55);border:calc(var(--u)*.3) solid #fff;display:flex;align-items:center;gap:calc(var(--u)*2);padding:0 calc(var(--u)*2);box-sizing:border-box;direction:ltr;pointer-events:none}.rc-pct strong{font-size:calc(var(--u)*4.4);color:#27434f;min-width:calc(var(--u)*11)}.rc-pct i{flex:1;height:calc(var(--u)*1.2);border-radius:99px;background:rgba(80,120,140,.25);overflow:hidden;display:block}.rc-pct i b{display:block;height:100%;width:0;background:#3aa0e8}
 .rc-tk{display:flex;flex-direction:column;gap:calc(var(--u)*1.2);width:100%;text-align:start;font-size:calc(var(--u)*3)}.rc-tk .who{display:flex;align-items:center;gap:calc(var(--u)*2);font-weight:900;font-size:calc(var(--u)*4)}.rc-tk .av{overflow:hidden;width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;background:#ffd9a0;border:calc(var(--u)*.3) solid #fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*6)}.rc-tk .quote{background:rgba(255,255,255,.2);border-radius:calc(var(--u)*1.6);padding:calc(var(--u)*1) calc(var(--u)*2)}.rc-tk h4{margin:0;font-size:calc(var(--u)*2.4);opacity:.85;letter-spacing:.06em}.rc-tk .tags{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1)}.rc-tk .tags span{background:#3aa0e8;color:#fff;border-radius:99px;padding:calc(var(--u)*.3) calc(var(--u)*1.8);font-size:calc(var(--u)*2.7)}.rc-tk .gl{display:flex;gap:calc(var(--u)*1.2);align-items:center}.rc-tk .pay{font-size:calc(var(--u)*6);font-weight:900;color:#ffe29a}
 .rc-chip.cur{opacity:1;background:linear-gradient(180deg,#fff3c4,#ffd166);transform:translateY(calc(var(--u)*-.8));box-shadow:0 calc(var(--u)*1) calc(var(--u)*1.8) rgba(40,20,0,.4)}
-.rc-chip.done{opacity:.9}.rc-chip.done::after{content:'✓';position:absolute;top:calc(var(--u)*.2);right:calc(var(--u)*1);color:#2a9a58;font-size:calc(var(--u)*3.6)}
+.rc-chip.done{opacity:.9}.rc-chip.done::after{content:'';position:absolute;top:calc(var(--u)*.6);right:calc(var(--u)*1.4);width:calc(var(--u)*1.4);height:calc(var(--u)*2.4);border:solid #2a9a58;border-width:0 calc(var(--u)*.6) calc(var(--u)*.6) 0;transform:rotate(40deg)}
 .rc-next{pointer-events:auto;flex:1.15;max-width:calc(var(--u)*19);height:calc(var(--u)*17.5);border-radius:calc(var(--u)*3);font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.4);color:#fff;border:calc(var(--u)*.45) solid #fff;cursor:pointer;background:linear-gradient(180deg,#9aa4a8,#6a7478);box-shadow:0 calc(var(--u)*.6) 0 #3a4448}
 .rc-next.ready{background:linear-gradient(180deg,#6ae08a,#2fa85a);box-shadow:0 calc(var(--u)*.6) 0 #1a6a3a;animation:rcpulse 1s infinite}
 @keyframes rcpulse{50%{transform:scale(1.06)}}
@@ -35,6 +50,9 @@ const STYLE = css('rc', '#d99a3a', '#9a5a1a', '#ffe29a') + `
 .rc-land .rc-chip svg,.rc-land .rc-chip img{width:calc(var(--u)*6);height:calc(var(--u)*6)}
 
 .rc-land .rc-top{right:calc(var(--u)*3)}
+.rc-land .rc-peek{right:auto;left:calc(var(--u)*2);bottom:calc(var(--u)*3)}
+.rc-land .rc-pct{top:calc(var(--u)*18.2);height:calc(var(--u)*4.2)}.rc-land .rc-pct strong{font-size:calc(var(--u)*3.4)}
+.rc-peek svg{display:block}
 .rc-card{width:calc(var(--u)*92);max-height:94%}
 @media (orientation:landscape){.rc-card{width:calc(var(--u)*130)}}
 .rc-lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6);width:100%}
@@ -224,16 +242,16 @@ class Game {
   // ---------- screens ----------
   _soundPill() { const pill = h('button', { class: 'rc-soundpill', onclick: () => this.sound.unlock() }, I.t('sound')); this.layer.append(pill); const tick = () => { if (!this.root.isConnected) return; pill.style.display = !this.sound.ctx || this.sound.on || this.sound.muted ? 'none' : 'block'; setTimeout(tick, 600); }; tick(); }
   _btn(cls, label, fn) { return h('button', { class: `rc-btn ${cls}`, onclick: () => { this.sound.play('tap'); fn(); } }, label); }
-  _coinPill() { return h('div', { class: 'rc-pill' }, ` ${I.num(this.save.coins)}`); }
+  _coinPill() { return h('div', { class: 'rc-pill' }, vi('coin'), I.num(this.save.coins)); }
   _saveNow() { this.post({ type: 'save', save: this.save }); }
 
   showMenu() {
     this.mode = 'menu'; this.job = null; this.paused = false; this.layer.replaceChildren(); this.sound.setMode(true); this._buildFrame();
-    const mute = h('button', { class: 'rc-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); mute.textContent = this.save.muted ? '' : ''; this._saveNow(); } }, this.save.muted ? '' : '');
+    const mute = h('button', { class: 'rc-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); mute.replaceChildren(vi(this.save.muted ? 'mute' : 'snd', 5)); this._saveNow(); } }, vi(this.save.muted ? 'mute' : 'snd', 5));
     this.layer.append(h('div', { class: 'rc-top' }, mute, this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.38)' }, h('div', { class: 'rc-card rc-menu' },
         h('div', { class: 'rc-logo' }, I.t('title')), h('div', { class: 'rc-small' }, I.t('tagline')),
-        this._btn('', I.t('play'), () => this.showLevels()), this._btn('alt', ` ${I.t('shop')}`, () => this.showShop()), this._btn('dark', I.t('exit'), () => this.post({ type: 'exit' })))));
+        this._btn('', I.t('play'), () => this.showLevels()), this._btn('alt', I.t('shop'), () => this.showShop()), this._btn('dark', I.t('exit'), () => this.post({ type: 'exit' })))));
     this._soundPill();
   }
 
@@ -249,11 +267,11 @@ class Game {
       const open = def.id <= this.save.unlocked; const st = this.save.stars[def.id] || 0;
       grid.append(h('button', { class: `rc-lv${open ? '' : ' lock'}`, onclick: () => { if (open) { this.sound.play('tap'); this._ticket(def); } else this.sound.play('no'); } },
         this._thumb(def), h('span', {}, `${I.num(def.id)}. ${def.name[I.getLang() === 'en' ? 1 : 0]}`),
-        h('small', {}, open ? `${'★'.repeat(st)}${'☆'.repeat(3 - st)}  ${I.num(def.reward)}` : ` ${I.t('locked')}`)));
+        h('small', {}, open ? [...[1, 2, 3].map((n) => { const e = vi('star', 3.2); if (n > st) e.style.opacity = '.3'; return e; }), ' ', vi('coin', 3), I.num(def.reward)] : [vi('lock', 3.2), I.t('locked')])));
     }
-    this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showMenu() }, '☰'), this._coinPill()),
+    this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showMenu() }, vi('menu', 5)), this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.45);padding-top:calc(var(--u)*14)' }, h('div', { class: 'rc-card' },
-        h('div', { class: 'rc-title' }, I.t('pick')), grid, this._btn('alt', ` ${I.t('shop')}`, () => this.showShop()))));
+        h('div', { class: 'rc-title' }, I.t('pick')), grid, this._btn('alt', I.t('shop'), () => this.showShop()))));
     this._soundPill();
   }
 
@@ -262,12 +280,12 @@ class Game {
     const rows = UPGRADES.map((id) => {
       const lvl = this.save.upg[id]; const maxed = lvl >= MAX_LEVEL; const cost = maxed ? 0 : upgradeCost(id, lvl);
       const can = !maxed && this.save.coins >= cost;
-      return h('div', { class: 'rc-row' }, id === 'nozzle' ? h('span', { style: 'font-size:calc(var(--u)*7)' }, '') : ic(id === 'brush' ? 'scrub' : id),
+      return h('div', { class: 'rc-row' }, id === 'nozzle' ? vi('drop', 7) : ic(id === 'brush' ? 'scrub' : id),
         h('span', { class: 'nm' }, I.t(`u_${id}`)), h('span', { class: 'pips' }, '●'.repeat(lvl) + '○'.repeat(MAX_LEVEL - lvl)),
-        h('button', { class: `rc-buy${can || maxed ? '' : ' no'}`, onclick: () => { if (maxed) return; if (!can) { this.sound.play('no'); return; } this.save.coins -= cost; this.save.upg[id]++; this.sound.play('buy'); this._saveNow(); this.showShop(); } }, maxed ? I.t('maxed') : ` ${I.num(cost)}`));
+        h('button', { class: `rc-buy${can || maxed ? '' : ' no'}`, onclick: () => { if (maxed) return; if (!can) { this.sound.play('no'); return; } this.save.coins -= cost; this.save.upg[id]++; this.sound.play('buy'); this._saveNow(); this.showShop(); } }, maxed ? I.t('maxed') : [vi('coin', 3.4), I.num(cost)]));
     });
-    this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showLevels() }, '☰'), this._coinPill()),
-      h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.5);padding-top:calc(var(--u)*14)' }, h('div', { class: 'rc-card' }, h('div', { class: 'rc-title' }, ` ${I.t('shop')}`), ...rows, this._btn('', I.t('back'), () => this.showLevels()))));
+    this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showLevels() }, vi('menu', 5)), this._coinPill()),
+      h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.5);padding-top:calc(var(--u)*14)' }, h('div', { class: 'rc-card' }, h('div', { class: 'rc-title' }, I.t('shop')), ...rows, this._btn('', I.t('back'), () => this.showLevels()))));
     this._soundPill();
   }
 
@@ -277,14 +295,14 @@ class Game {
     const tags = [def.dust > 0.6 ? T('tg_dust') : null, def.coffee ? `${T('tg_coffee')} x${I.num(def.coffee)}` : null, def.mud ? `${T('tg_mud')}${def.mud > 1 ? ` x${I.num(def.mud)}` : ''}` : null].filter(Boolean);
     const tip = Math.round(def.reward * 0.45);
     this.mode = 'menu'; this.layer.replaceChildren();
-    const goal = (t) => h('div', { class: 'gl' }, '\u2610 ', t);
-    this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showLevels() }, '\u2630'), this._coinPill()),
+    const goal = (t) => h('div', { class: 'gl' }, vi('box', 3.2), t);
+    this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showLevels() }, vi('menu', 5)), this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.3);align-items:flex-end;padding-bottom:calc(var(--u)*3)' }, h('div', { class: 'rc-card' }, h('div', { class: 'rc-tk' },
         h('div', { class: 'who' }, h('div', { class: 'av' }, (() => { const c = clientArt(def.id); if (!c) return def.id % 2 ? '\u{1F469}' : '\u{1F468}'; const im = document.createElement('img'); im.src = c.src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%'; return im; })()), h('div', {}, h('div', { style: 'font-size:calc(var(--u)*2.4);opacity:.8' }, `${T('ticket')} #${I.num(def.id)} \u00b7 ${T('newJob')}`), nm)),
         h('div', { class: 'quote' }, `\u201c${def.note[en ? 1 : 0]}\u201d`),
         h('h4', {}, T('whatsOn')), h('div', { class: 'tags' }, ...tags.map((t) => h('span', {}, t))),
         h('h4', {}, T('goals')), goal(T('g_clean')), goal(`${T('g_time')} ${mmss(def.parTime)}`), goal(`${T('g_water')} ${I.num(def.parWater)} ${I.t('litres')}`),
-        h('div', {}, h('h4', {}, T('pay')), h('div', { class: 'pay' }, `\u{1F4B0} ${I.num(def.reward)}`), h('small', {}, `${T('tipsUp')} ${I.num(tip)}`)),
+        h('div', {}, h('h4', {}, T('pay')), h('div', { class: 'pay' }, [vi('coin', 5), I.num(def.reward)]), h('small', {}, `${T('tipsUp')} ${I.num(tip)}`)),
         h('div', { class: 'rc-btns' }, this._btn('', T('accept'), () => this.start(def.id, true)), this._btn('alt', T("shop"), () => this.showShop()))))));
     this._soundPill();
   }
@@ -319,12 +337,12 @@ class Game {
     this.chips = TOOL.map((k, i) => h('div', { class: 'rc-chip', role: 'button', tabindex: '0', 'aria-label': I.t(`t_${k}`), onclick: () => this._pick(i) }, ic(k), h('span', { class: 'lbl' }, I.t(`t_${k}`))));
     this.chips.forEach((c, i) => c.style.setProperty('--rc', i < 2 ? '#3fc060' : '#3aa0e8'));
     this.nextBtn = h('button', { class: 'rc-next', onclick: () => this._next() }, '');
-    const peek = h('button', { class: 'rc-peek', 'aria-label': I.t('peek') }, '\u{1F441}');
+    const peek = h('button', { class: 'rc-peek', 'aria-label': I.t('peek') }, vi('eye', 5));
     const pk = (v) => () => { this.peek = v; };
     peek.addEventListener('pointerdown', pk(true)); peek.addEventListener('pointerup', pk(false)); peek.addEventListener('pointerleave', pk(false)); peek.addEventListener('pointercancel', pk(false));
     this.peek = false;
     this.layer.append(
-      h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', 'aria-label': I.t('paused'), onclick: () => this._pause() }, '⏸'), h('div', { class: 'rc-pill' }, ' ', this.coinEl), h('div', { class: 'rc-pill' }, ' ', this.timeEl), h('div', { class: 'rc-pill' }, ' ', this.waterEl)),
+      h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', 'aria-label': I.t('paused'), onclick: () => this._pause() }, vi('pause', 5)), h('div', { class: 'rc-pill' }, vi('coin'), this.coinEl), h('div', { class: 'rc-pill' }, vi('clock'), this.timeEl), h('div', { class: 'rc-pill' }, vi('drop'), this.waterEl)),
       this.hintEl, h('div', { class: 'rc-pct' }, this.pctEl, h('i', {}, this.pctBar)), this.toastEl, peek, h('div', { class: 'rc-tools' }, ...this.chips, this.nextBtn));
     this._soundPill();
     this._stageUi();
@@ -382,7 +400,7 @@ class Game {
     const drag = (e) => { user = true; const r = wrap.getBoundingClientRect(); setPos(((e.clientX - r.left) / r.width) * 100); };
     wrap.addEventListener('pointerdown', (e) => { wrap.setPointerCapture(e.pointerId); drag(e); });
     wrap.addEventListener('pointermove', (e) => { if (wrap.hasPointerCapture(e.pointerId)) drag(e); });
-    const stars = h('div', { class: 'rc-stars' }, ...[1, 2, 3].map((n) => h('span', { class: n <= pay.stars ? '' : 'off' }, '⭐')));
+    const stars = h('div', { class: 'rc-stars' }, ...[1, 2, 3].map((n) => { const e = h('span', { class: n <= pay.stars ? '' : 'off' }, vi('star', 9)); if (n > pay.stars) e.style.opacity = '.3'; return e; }));
     const line = (a, b) => h('div', { class: 'rc-pill', style: 'font-size:calc(var(--u)*3.2)' }, a, ' ', b);
     const nextOk = pay.stars >= 1 && this.curDef.id < LEVELS.length;
     this.layer.replaceChildren(h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.55)' }, h('div', { class: 'rc-card' },
@@ -390,7 +408,7 @@ class Game {
       h('div', { class: 'rc-resbody' },
         h('div', { class: 'rc-res' }, wrap, h('div', { class: 'rc-small' }, I.t('slide'))),
         h('div', { class: 'rc-res' }, stars,
-          h('div', { class: 'rc-pay' }, line(` ${I.t('clean')}`, `${I.num(Math.round(clean * 100))}%`), line(` ${I.t('time')}`, mmss(j.time)), line(` ${I.t('water')}`, `${I.num(Math.round(j.water))} ${I.t('litres')}`)),
+          h('div', { class: 'rc-pay' }, line(I.t('clean'), `${I.num(Math.round(clean * 100))}%`), line(I.t('time'), mmss(j.time)), line(I.t('water'), `${I.num(Math.round(j.water))} ${I.t('litres')}`)),
           h('div', { class: 'rc-pay' }, line(I.t('clean_pay'), `${I.num(pay.base)}`), line(I.t('speed_pay'), `${I.num(pay.speed)}`), line(I.t('water_pay'), `${I.num(pay.water)}`)),
           h('div', { class: 'rc-pill', style: 'font-size:calc(var(--u)*4.4)' }, `${I.t('total')}:  ${I.num(pay.total)}`),
           h('div', { class: 'rc-btns' }, nextOk ? this._btn('', I.t('nextRug'), () => this.start(this.curDef.id + 1)) : null, this._btn(nextOk ? 'dark' : '', I.t('again'), () => this.start(this.curDef.id)), this._btn('dark', I.t('menu'), () => this.showLevels())))))));
@@ -478,6 +496,9 @@ class Game {
     g.save(); g.translate(0, sh);
     g.drawImage(this.rugC, R.x, R.y, R.w, R.h);
     if (!this.peek) { g.drawImage(this.ovC, R.x, R.y, R.w, R.h); if (this.anyFoam) g.drawImage(this.fm, R.x, R.y, R.w, R.h); }
+    // lit rug: soft sheen from the upper left, darker far edge and a bevel so it reads as a thick rug lying on stone
+    { const lg = g.createLinearGradient(R.x, R.y, R.x + R.w * 0.7, R.y + R.h); lg.addColorStop(0, 'rgba(255,240,200,.20)'); lg.addColorStop(0.5, 'rgba(255,240,200,0)'); lg.addColorStop(1, 'rgba(40,20,0,.22)'); g.fillStyle = lg; g.fillRect(R.x, R.y, R.w, R.h);
+      g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(R.x, R.y, R.w, Math.max(1.5, this.u * 0.3)); g.fillStyle = 'rgba(40,20,0,.3)'; g.fillRect(R.x, R.y + R.h - Math.max(1.5, this.u * 0.35), R.w, Math.max(1.5, this.u * 0.35)); }
     g.restore();
     // particles
     const ps = this.parts;
