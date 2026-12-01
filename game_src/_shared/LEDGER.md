@@ -185,3 +185,8 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - heroview debug mode extended: ?heroview=front|run|face (face = close-up cam).
 - Verified frames: /tmp/out/hvf.png (front), hvr.png (run), hvface.png (face close-up); composite /tmp/out/compare5.png (card|front|run|face|cape crop).
 - npm test: 5 pass 0 fail.
+
+## fizz_runner pass A7 (replica detail pass) - 2026-12-01
+- Per main's A7 list: goggles moved onto forehead/headband, tilted, larger glossy deep-blue lenses with highlights; cape rebuilt as draped cloth (narrow at shoulders, wide rippled hem, top corners wrap forward, deep red with valley shading, gold clasps on front shoulders); hair merged into smooth darker curly mass with front fringe + caramel highlights; white shoulder pads, darker suit side panels, glowing bubble emblem (brighter + point light), 3 hip canisters enlarged; legs got silver thigh bands, knee pads, orange ankle band; run pose stronger (higher knee, deeper lean, trailing arm back, cape streams).
+- Verified frames: hvf.png (front), hvr.png (run), hvface.png (face close-up); composite compare6.png.
+- npm test: 5 pass 0 fail.

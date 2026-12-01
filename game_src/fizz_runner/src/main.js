@@ -452,14 +452,16 @@ function makeHero() {
   const blue = new THREE.MeshStandardMaterial({ color: 0x2a5ef0, emissive: 0x0a2060, emissiveIntensity: 0.5, metalness: 0.35, roughness: 0.35 });
   const silver = new THREE.MeshStandardMaterial({ color: 0xeef2fa, metalness: 0.7, roughness: 0.25 });
   const skin = M(0xf6c890, 0x7a4a28);
-  const hairM = new THREE.MeshStandardMaterial({ color: 0x7a4a26, emissive: 0x2a1608, roughness: 0.5, metalness: 0.08 });
+  const hairM = new THREE.MeshStandardMaterial({ color: 0x5e3a1c, emissive: 0x1e0e04, roughness: 0.45, metalness: 0.1 });
   const caps = (r, l) => new THREE.CapsuleGeometry(r, l, 6, 14);
   // rounded torso: capsule body + silver chest panel + glowing bubble emblem with ring
   body.add(mesh(caps(0.58, 0.6), suit, 0, 1.45, 0, 1.06, 1.05, 0.88)); // torso
   body.add(mesh(geo.sphere, silver, 0, 1.42, 0.3, 0.74, 0.9, 0.34)); // silver chest panel (card art)
-  const orb = mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x9ae4ff, emissive: 0x3ab0ff, emissiveIntensity: 1.5, roughness: 0.12 }), 0, 1.62, 0.5, 0.38, 0.38, 0.2); body.add(orb); // glowing bubble chest emblem (card art)
+  const orb = mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0x9ae4ff, emissive: 0x3ab0ff, emissiveIntensity: 2.2, roughness: 0.1 }), 0, 1.62, 0.52, 0.42, 0.42, 0.22); body.add(orb); // glowing bubble chest emblem (card art)
+  body.add(new THREE.PointLight(0x5ac2ff, 6, 4, 1.5)); body.children[body.children.length - 1].position.set(0, 1.62, 0.8);
   const orbRing = mesh(new THREE.TorusGeometry(0.26, 0.045, 8, 22), new THREE.MeshStandardMaterial({ color: 0xbfefff, emissive: 0x3ab0f0, emissiveIntensity: 1.0, roughness: 0.25 }), 0, 1.62, 0.55); body.add(orbRing);
-  for (const x of [-0.64, 0.64]) body.add(mesh(geo.sphere, silver, x, 2.02, 0, 0.48, 0.42, 0.46)); // rounded white shoulder pads (card art)
+  for (const x of [-0.64, 0.64]) body.add(mesh(geo.sphere, new THREE.MeshStandardMaterial({ color: 0xf8faff, metalness: 0.4, roughness: 0.3 }), x, 2.02, 0, 0.48, 0.42, 0.46)); // white shoulder pads (card art)
+  for (const x of [-0.55, 0.55]) body.add(mesh(geo.rbox, blue, x, 1.35, 0.24, 0.22, 0.9, 0.24)); // darker blue suit side panels
   // head: sculpted chibi face - big round head, huge glossy close-set eyes with highlights,
   // bold brows, wide open smile with teeth, layered glossy curls + blue headband + orange goggles
   const head = new THREE.Group(); head.position.set(0, 2.78, 0); head.scale.setScalar(1.34);
@@ -467,11 +469,18 @@ function makeHero() {
   for (const x of [-0.52, 0.52]) head.add(mesh(geo.sphere, skin, x, -0.04, -0.02, 0.18, 0.22, 0.14)); // ears
   for (const x of [-0.3, 0.3]) head.add(mesh(geo.sphere, M(0xf8a888), x, -0.2, 0.36, 0.14, 0.1, 0.05)); // warm cheeks
   head.add(mesh(geo.sphere, hairM, 0, 0.26, -0.22, 1.22, 1.02, 1.12)); // hair mass
-  for (const [hx, hy, hz, hs] of [[-0.36, 0.52, -0.26, 0.54], [0.12, 0.58, -0.12, 0.58], [0.46, 0.46, -0.3, 0.48], [-0.08, 0.42, -0.54, 0.54], [-0.56, 0.34, -0.22, 0.46], [0.58, 0.32, -0.24, 0.46], [0.3, 0.54, -0.42, 0.46], [-0.56, 0.12, -0.26, 0.38], [0.58, 0.1, -0.28, 0.38], [-0.2, 0.64, -0.3, 0.5], [0.28, 0.64, -0.24, 0.44]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.74, hs)); // glossy curl clumps
-  for (const [hx, hy, hz, hs] of [[-0.3, 0.44, 0.3, 0.4], [0.02, 0.5, 0.32, 0.44], [0.32, 0.46, 0.28, 0.38], [-0.14, 0.58, 0.2, 0.42], [0.2, 0.6, 0.16, 0.4]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.7, hs)); // front fringe sweeping up
+  for (const [hx, hy, hz, hs] of [[-0.3, 0.56, -0.2, 0.62], [0.18, 0.6, -0.14, 0.62], [0.52, 0.44, -0.28, 0.56], [-0.56, 0.4, -0.24, 0.56], [-0.1, 0.5, -0.5, 0.6], [0.36, 0.6, -0.38, 0.54], [-0.4, 0.66, -0.34, 0.56], [0.02, 0.72, -0.3, 0.56], [-0.66, 0.14, -0.28, 0.5], [0.66, 0.12, -0.3, 0.5]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.8, hs)); // merged curly mass with side volume
+  for (const [hx, hy, hz, hs] of [[-0.34, 0.36, 0.42, 0.5], [-0.02, 0.42, 0.46, 0.54], [0.3, 0.38, 0.42, 0.48], [-0.18, 0.52, 0.32, 0.48], [0.16, 0.54, 0.3, 0.46]]) head.add(mesh(geo.sphere, hairM, hx, hy, hz, hs, hs * 0.72, hs)); // front fringe sweeping over the forehead
+  const hairHi = new THREE.MeshStandardMaterial({ color: 0x8a5a2e, emissive: 0x1e0e04, roughness: 0.4, metalness: 0.1 });
+  for (const [hx, hy, hz, hs] of [[-0.24, 0.62, -0.14, 0.3], [0.26, 0.64, -0.2, 0.28], [0, 0.5, 0.34, 0.24]]) head.add(mesh(geo.sphere, hairHi, hx, hy, hz, hs, hs * 0.7, hs)); // caramel highlights
   const band = mesh(geo.cyl, blue, 0, 0.34, 0, 1.16, 0.15, 1.16); head.add(band); // blue headband (card art)
-  for (const x of [-0.28, 0.28]) { head.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), x, 0.5, 0.34, 0.5, 0.17, 0.5).rotateX(Math.PI / 2)); head.add(mesh(geo.cyl, new THREE.MeshStandardMaterial({ color: 0x5ac2ff, emissive: 0x2a8ae0, emissiveIntensity: 0.8, roughness: 0.1, metalness: 0.3 }), x, 0.5, 0.4, 0.38, 0.1, 0.38).rotateX(Math.PI / 2)); head.add(mesh(geo.sphere, M(0xffffff), x - 0.09, 0.58, 0.44, 0.09, 0.09, 0.03)); } // thick orange goggles, solid glossy blue lenses with highlights
-  head.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), 0, 0.5, 0.28, 1.08, 0.16, 0.15)); // orange strap
+  const gog = new THREE.Group(); gog.position.set(0, 0.4, 0.92); gog.rotation.x = -0.5; gog.scale.setScalar(0.8); head.add(gog); // goggles resting on the headband, tilted (card art)
+  for (const x of [-0.36, 0.36]) {
+    gog.add(mesh(new THREE.TorusGeometry(0.3, 0.07, 10, 24), M(0xff8a1a, 0x8a4408), x, 0, 0)); // thick orange frame ring
+    gog.add(mesh(geo.cyl, new THREE.MeshStandardMaterial({ color: 0x2a8ae8, emissive: 0x1a5ac0, emissiveIntensity: 0.9, roughness: 0.08, metalness: 0.4 }), x, 0, 0.12, 0.27, 0.06, 0.27).rotateX(Math.PI / 2)); // glossy deep-blue lens
+    gog.add(mesh(geo.sphere, M(0xffffff), x - 0.08, 0.1, 0.17, 0.07, 0.07, 0.03)); // lens highlight
+  }
+  gog.add(mesh(geo.rbox, M(0xff8a1a, 0x8a4408), 0, 0, 0.04, 0.26, 0.12, 0.1)); // orange bridge
   for (const x of [-0.19, 0.19]) {
     head.add(mesh(geo.sphere, M(0xffffff, 0x999999), x, -0.02, 0.4, 0.34, 0.38, 0.14)); // huge glossy eye white
     head.add(mesh(geo.sphere, M(0x6a3a18), x, -0.02, 0.48, 0.18, 0.21, 0.08)); // big brown iris
@@ -485,13 +494,14 @@ function makeHero() {
   body.add(head); g.userData.head = head;
   body.add(mesh(geo.rboxS, M(0x1e4ee0, 0x0a1a55), 0, 0.9, 0, 1.1, 0.24, 0.74)); // blue belt
   body.add(mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, 0.9, 0.42, 0.16, 0.08, 0.16).rotateX(Math.PI / 2)); // orange belt buckle
-  for (const z of [-0.05, 0.18, 0.41]) { body.add(mesh(geo.cyl, MS(0x3a8af0, 0x0a2a6a), -0.54, 0.9, z, 0.14, 0.3, 0.14)); body.add(mesh(geo.cyl, M(0xff9a2a), -0.54, 1.03, z, 0.15, 0.06, 0.15)); } // belt canisters on the hip (card art)
+  for (const z of [-0.08, 0.18, 0.44]) { body.add(mesh(geo.cyl, MS(0x4a9af0, 0x0a2a6a), -0.58, 0.9, z, 0.16, 0.34, 0.16)); body.add(mesh(geo.cyl, M(0xff9a2a), -0.58, 1.06, z, 0.17, 0.07, 0.17)); } // 3 belt canisters on the hip (card art)
   // red scarf + big flowing cape (curved, rippling)
   body.add(mesh(geo.sphere, M(0xd83232, 0x500a0a), 0, 2.18, 0, 1.06, 0.46, 0.96)); // scarf wrap
-  const capeGeo = new THREE.PlaneGeometry(1.9, 2.3, 6, 8);
-  { const p = capeGeo.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i); p.setZ(i, (1.15 - y) * 0.18 + Math.sin(x * 2.2) * 0.08 * (1.15 - y)); } p.needsUpdate = true; capeGeo.computeVertexNormals(); } // baked flare + ripple
-  const cape = new THREE.Mesh(capeGeo, new THREE.MeshStandardMaterial({ color: 0xc02222, emissive: 0x380808, roughness: 0.8, side: THREE.DoubleSide }));
-  cape.position.set(0, 1.35, -0.56); cape.rotation.x = 0.38; body.add(cape);
+  const capeGeo = new THREE.PlaneGeometry(2.2, 2.5, 10, 10);
+  { const p = capeGeo.attributes.position; const capeCol = []; for (let i = 0; i < p.count; i++) { const y = p.getY(i), x = p.getX(i); const f = (1.25 - y) / 2.5; const nx = x * (0.55 + 0.45 * f); p.setX(i, nx); p.setZ(i, f * f * 0.9 + Math.sin(nx * 3.1) * 0.25 * f + Math.abs(nx) * 0.3 * f + (1 - f) * Math.abs(x) * 0.5); const sh = 1 - 0.35 * Math.abs(Math.sin(nx * 3.1)) * f; capeCol.push(0.5 * sh, 0.05 * sh, 0.06 * sh); } capeGeo.setAttribute('color', new THREE.Float32BufferAttribute(capeCol, 3)); p.needsUpdate = true; capeGeo.computeVertexNormals(); } // draped cloth: narrow at shoulders, wide rippled hem, top corners wrap forward, valley shading
+  const cape = new THREE.Mesh(capeGeo, new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, emissive: 0x200303, roughness: 0.85, side: THREE.DoubleSide }));
+  cape.position.set(0, 1.1, -0.6); cape.rotation.x = 0.32; body.add(cape);
+  for (const x of [-0.5, 0.5]) body.add(mesh(geo.sphere, M(0xffc23a, 0x8a5a08), x, 2.05, 0.26, 0.16, 0.16, 0.12)); // gold cape clasps on the front shoulders
   g.userData.cape = cape; g.userData.capeBase = capeGeo.attributes.position.array.slice();
   g.userData.armL = new THREE.Group(); g.userData.armR = new THREE.Group(); g.userData.legL = new THREE.Group(); g.userData.legR = new THREE.Group();
   g.userData.shinL = new THREE.Group(); g.userData.shinR = new THREE.Group();
@@ -502,8 +512,8 @@ function makeHero() {
     grp.add(fore); body.add(grp);
   } // arms pump with the elbows bent
   for (const [grp, shin, x] of [[g.userData.legL, g.userData.shinL, -0.32], [g.userData.legR, g.userData.shinR, 0.32]]) {
-    grp.position.set(x, 1.0, 0); grp.add(mesh(caps(0.25, 0.32), blue, 0, -0.24, 0)); // tapered thigh
-    shin.position.set(0, -0.52, 0); shin.add(mesh(caps(0.21, 0.28), silver, 0, -0.2, 0), mesh(geo.cyl, blue, 0, -0.36, 0, 0.4, 0.1, 0.4), mesh(geo.rboxS, M(0xffffff, 0x99aabb), 0, -0.52, 0.2, 0.56, 0.34, 0.9), mesh(geo.rboxS, blue, 0, -0.44, 0.02, 0.58, 0.15, 0.6), mesh(geo.rboxS, M(0xff8a1a, 0x8a4408), 0, -0.54, 0.56, 0.52, 0.22, 0.26), mesh(geo.rboxS, M(0xff8a1a, 0x8a4408), 0, -0.68, 0.2, 0.56, 0.1, 0.9)); // banded leg armor + big chunky white-orange sneaker (card art)
+    grp.position.set(x, 1.0, 0); grp.add(mesh(caps(0.25, 0.32), blue, 0, -0.24, 0), mesh(geo.cyl, silver, 0, -0.08, 0, 0.3, 0.07, 0.3), mesh(geo.cyl, silver, 0, -0.38, 0, 0.29, 0.07, 0.29)); // thigh with silver armor bands
+    shin.position.set(0, -0.52, 0); shin.add(mesh(caps(0.21, 0.28), silver, 0, -0.2, 0), mesh(geo.sphere, silver, 0, 0.04, 0.14, 0.3, 0.26, 0.2), mesh(geo.cyl, blue, 0, -0.36, 0, 0.42, 0.1, 0.42), mesh(geo.cyl, M(0xff8a1a, 0x8a4408), 0, -0.44, 0, 0.4, 0.09, 0.4), mesh(geo.rboxS, M(0xffffff, 0x99aabb), 0, -0.56, 0.2, 0.58, 0.34, 0.92), mesh(geo.rboxS, blue, 0, -0.47, 0.02, 0.6, 0.15, 0.62), mesh(geo.rboxS, M(0xff8a1a, 0x8a4408), 0, -0.58, 0.58, 0.54, 0.22, 0.26), mesh(geo.rboxS, M(0xff8a1a, 0x8a4408), 0, -0.72, 0.2, 0.58, 0.1, 0.92)); // knee pad, banded armor + orange ankle band, chunky white-orange sneaker (card art)
     grp.add(shin); body.add(grp);
   } // legs fold at the knees in the run cycle
   g.add(body); g.userData.body = body;
@@ -811,13 +821,14 @@ class Game {
       }
       const hr = this.hero; const runPose = this.heroView === 'run'; const faceView = this.heroView === 'face';
       hr.position.set(0, runPose ? 0.25 : 0, 0); hr.rotation.y = runPose ? -0.5 : -0.2;
-      const b = hr.userData.body; b.rotation.set(runPose ? 0.35 : 0, 0, 0); b.position.y = 0;
-      hr.userData.legL.rotation.x = runPose ? 1.45 : 0.08; hr.userData.legR.rotation.x = runPose ? -1.1 : -0.08;
-      hr.userData.shinL.rotation.x = runPose ? 0.25 : 0.1; hr.userData.shinR.rotation.x = runPose ? 1.6 : 0.1;
-      hr.userData.armL.rotation.x = runPose ? -1.3 : -0.5; hr.userData.armR.rotation.x = runPose ? 1.45 : -0.5;
-      hr.userData.foreL.rotation.x = runPose ? -1.2 : -0.4; hr.userData.foreR.rotation.x = runPose ? -0.35 : -0.4;
-      if (hr.userData.head) { hr.userData.head.rotation.z = runPose ? 0.08 : 0; hr.userData.head.rotation.x = runPose ? -0.12 : 0; }
-      const cape = hr.userData.cape; if (cape) cape.rotation.x = runPose ? 1.15 : 0.38;
+      const b = hr.userData.body; b.rotation.set(runPose ? 0.5 : 0, 0, 0); b.position.y = 0;
+      hr.userData.legL.rotation.x = runPose ? 1.9 : 0.08; hr.userData.legR.rotation.x = runPose ? -1.2 : -0.08;
+      hr.userData.shinL.rotation.x = runPose ? 0.3 : 0.1; hr.userData.shinR.rotation.x = runPose ? 1.7 : 0.1;
+      hr.userData.armL.rotation.x = runPose ? -1.5 : -0.5; hr.userData.armR.rotation.x = runPose ? 1.7 : -0.5;
+      hr.userData.foreL.rotation.x = runPose ? -1.3 : -0.4; hr.userData.foreR.rotation.x = runPose ? -0.2 : -0.4;
+      hr.rotation.y = runPose ? -0.35 : -0.2;
+      if (hr.userData.head) { hr.userData.head.rotation.z = runPose ? 0.08 : 0; hr.userData.head.rotation.x = runPose ? -0.05 : 0; }
+      const cape = hr.userData.cape; if (cape) cape.rotation.x = runPose ? 1.3 : 0.32;
       if (faceView) { this.camera.position.set(0.5, 3.6, 3.2); this.camera.lookAt(0, 3.4, 0); }
       else { this.camera.position.set(runPose ? 2.0 : 1.1, 2.7, runPose ? 5.4 : 5.2); this.camera.lookAt(0, 2.0, 0); }
       this._followPano(); this.renderer.render(this.scene, this.camera);
