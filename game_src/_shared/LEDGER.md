@@ -156,3 +156,4 @@ highway_race (assets/games/sunset_highway) DONE: race gantries, sun glow, bigger
 - cupcake_shop: baker now stands on the floor (feet anchored, landscape). little_salon: tools and look-picker are one panel on one 5-column tile grid. little_princess_dress frame verified clean. Pending frames: baby_and_pet, butterfly_garden, party, other learn_*.
 - girls_games: progress stars moved to a pill at top-left (they sat on the girl's head/bow); salon panel sized to content.
 - girls kit: progress pill smaller and hidden when empty; butterfly_garden pots lifted clear of the seed bar (landscape); baby_and_pet frame verified clean.
+- butterfly_garden: removed a stray watering-can fragment from the red seed packet art (gi_02, largest-component crop) and replaced the flat orange square with a recoloured orange packet (gi_13). Party screen (girls_world) viewed: readable but busy, still to polish.
