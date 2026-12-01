@@ -19,19 +19,24 @@ function makeHero() {
   const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
   const skin = M(0xa6e03a), dark = M(0x5aa022), belly = M(0xeaf8a8), eyeW = M(0xffffff), pup = M(0x16161e);
   body.add(mesh(geo.sph, skin, 0, 0.62, 0, 1.3, 1.25, 1.1)); body.add(mesh(geo.sph, belly, 0, 0.5, 0.36, 0.9, 0.9, 0.55));
-  for (const s of [-1, 1]) { // spots, ears
+  for (const s of [-1, 1]) { // spots, tall upright ears (card art)
     body.add(mesh(geo.sph, dark, s * 0.32, 0.95, -0.1, 0.18, 0.14, 0.1));
-    body.add(mesh(geo.sph, skin, s * 0.42, 1.34, -0.05, 0.42, 0.44, 0.2)); body.add(mesh(geo.sph, M(0xff8ab0), s * 0.42, 1.34, 0.04, 0.28, 0.3, 0.12));
+    const eo = mesh(geo.sph, skin, s * 0.3, 1.56, -0.02, 0.3, 0.58, 0.15); eo.rotation.z = -s * 0.12; body.add(eo);
+    const ei = mesh(geo.sph, M(0xff8ab0), s * 0.3, 1.54, 0.05, 0.18, 0.42, 0.08); ei.rotation.z = -s * 0.12; body.add(ei);
   }
   const head = new THREE.Group(); head.position.set(0, 0.88, 0.2); body.add(head);
-  const sn = mesh(geo.sph, M(0x8ed02e), 0, -0.1, 0.42, 0.6, 0.4, 0.55); head.add(sn); head.add(mesh(geo.sph, M(0x4a7a1a), 0.1, 0.02, 0.7, 0.1, 0.08, 0.08)); head.add(mesh(geo.sph, M(0x4a7a1a), -0.1, 0.02, 0.7, 0.1, 0.08, 0.08));
+  const sn = mesh(geo.sph, M(0x8ed02e), 0, -0.1, 0.42, 0.6, 0.4, 0.55); head.add(sn); head.add(mesh(geo.sph, M(0xe83a4a), 0, 0.02, 0.72, 0.1, 0.08, 0.07)); // small red nose at the snout tip (card art)
   const sm = mesh(geo.hem, M(0x7a1a2a), 0, -0.24, 0.55, 0.32, 0.14, 0.2); sm.rotation.x = Math.PI; head.add(sm);
-  for (const s of [-1, 1]) {
-    head.add(mesh(geo.sph, eyeW, s * 0.19, 0.24, 0.4, 0.36, 0.42, 0.2)); head.add(mesh(geo.sph, pup, s * 0.17, 0.22, 0.5, 0.2, 0.25, 0.1)); head.add(mesh(geo.sph, eyeW, s * 0.17 + 0.04, 0.29, 0.58, 0.07, 0.07, 0.04));
-    const lid = mesh(geo.hem, skin, s * 0.19, 0.3, 0.4, 0.4, 0.26, 0.24); lid.rotation.x = 0.15; head.add(lid);
+  for (const s of [-1, 1]) { // big white eyes, green iris, small pupil, highlight (card art)
+    head.add(mesh(geo.sph, eyeW, s * 0.2, 0.26, 0.4, 0.34, 0.44, 0.18));
+    head.add(mesh(geo.sph, M(0x3aa050), s * 0.19, 0.26, 0.5, 0.19, 0.25, 0.08));
+    head.add(mesh(geo.sph, pup, s * 0.19, 0.26, 0.55, 0.1, 0.13, 0.05));
+    head.add(mesh(geo.sph, eyeW, s * 0.19 + 0.04, 0.33, 0.59, 0.06, 0.06, 0.03));
+    const lid = mesh(geo.hem, skin, s * 0.2, 0.34, 0.4, 0.36, 0.2, 0.2); lid.rotation.x = 0.15; head.add(lid);
   }
   const tail = mesh(geo.tor, skin, 0.7, 0.4, -0.3, 0.9, 0.9, 0.9); tail.rotation.y = 1.2; body.add(tail);
-  const legs = []; for (const s of [-1, 1]) { const l = new THREE.Group(); l.position.set(s * 0.28, 0.12, 0.05); l.add(mesh(geo.cyl, dark, 0, -0.1, 0, 0.2, 0.3, 0.2)); l.add(mesh(geo.sph, M(0xff8a3a), 0, -0.28, 0.1, 0.36, 0.18, 0.5)); body.add(l); legs.push(l); }
+  const tailC = mesh(geo.sph, M(0x9ae4f0), 0.7, 0.4, -0.3, 0.32, 0.32, 0.18); tailC.rotation.y = 1.2; body.add(tailC); // cyan curl centre (card art)
+  const legs = []; for (const s of [-1, 1]) { const l = new THREE.Group(); l.position.set(s * 0.28, 0.12, 0.05); l.add(mesh(geo.cyl, dark, 0, -0.1, 0, 0.2, 0.3, 0.2)); l.add(mesh(geo.sph, M(0x7ac84a), 0, -0.28, 0.1, 0.36, 0.18, 0.5)); body.add(l); legs.push(l); } // green feet (card art)
   const arms = []; for (const s of [-1, 1]) { const a = new THREE.Group(); a.position.set(s * 0.52, 0.65, 0.05); a.add(mesh(geo.cyl, dark, s * 0.1, 0, 0, 0.16, 0.34, 0.16)).children.at(-1).rotation.z = s * 1.0; a.add(mesh(geo.sph, skin, s * 0.26, -0.12, 0, 0.2, 0.2, 0.2)); body.add(a); arms.push(a); }
   // propeller hat
   const prop = new THREE.Group(); prop.position.set(0, 1.62, 0.1); prop.add(mesh(geo.hem, M(0xe8402a), 0, -0.12, 0, 0.6, 0.4, 0.6)); prop.add(mesh(geo.cyl, M(0x888899), 0, 0.12, 0, 0.06, 0.2, 0.06));
@@ -68,22 +73,28 @@ function makePlat(kind, w) {
   } else {
     g.add(mesh(geo.tcone, M(0x8a5a32), 0, -0.4, 0, w * 0.96, 0.8, 1.1)); g.add(mesh(geo.cyl, M(0x5ac850), 0, 0.02, 0, w, 0.22, 1.2)); g.add(mesh(geo.cyl, M(0x7ae060), 0, 0.14, 0, w * 0.86, 0.06, 1.0));
     for (const x of [-0.35, 0.3]) g.add(mesh(geo.sph, M(0x3aa040), x * w, 0.2, 0.3, 0.3, 0.22, 0.3));
+    g.add(mesh(geo.tcone, M(0x6a4426), 0, -0.78, 0, w * 0.62, 0.5, 0.72)); // darker underside tip: two-tone depth
     // grass fringe around the rim
     for (let i = 0; i < 7; i++) { const a = (i / 7) * TAU + w; const fx = Math.cos(a) * w * 0.47, fz = Math.sin(a) * 0.55; g.add(mesh(geo.cone, M(i % 2 ? 0x4ab040 : 0x68d058), fx, 0.2, fz, 0.14, 0.3, 0.14)); }
-    // flowers: stem + petals + center, colours vary per platform
+    // open daisies: flat fanned petals + raised yellow centre, colours vary per platform
     const pet = [0xff5a8a, 0xffd23a, 0xc88aff, 0xff8a4a][Math.floor(Math.random() * 4)];
     for (const fx of [-w * 0.28, w * 0.22]) {
-      g.add(mesh(geo.cyl, M(0x3a9038), fx, 0.32, 0.28, 0.05, 0.4, 0.05));
-      for (let k = 0; k < 5; k++) { const a2 = (k / 5) * TAU; g.add(mesh(geo.sph, M(pet), fx + Math.cos(a2) * 0.09, 0.54 + Math.sin(a2 * 2) * 0.01, 0.28 + Math.sin(a2) * 0.09, 0.11, 0.09, 0.11)); }
-      g.add(mesh(geo.sph, M(0xfff0a0), fx, 0.56, 0.28, 0.09, 0.09, 0.09));
+      g.add(mesh(geo.cyl, M(0x3a9038), fx, 0.34, 0.28, 0.05, 0.44, 0.05));
+      for (let k = 0; k < 6; k++) { const a2 = (k / 6) * TAU; g.add(mesh(geo.sph, M(pet), fx + Math.cos(a2) * 0.13, 0.58, 0.28 + Math.sin(a2) * 0.13, 0.13, 0.045, 0.09)); }
+      g.add(mesh(geo.sph, M(0xfff0a0), fx, 0.6, 0.28, 0.1, 0.08, 0.1));
     }
     // hanging roots under the cone
-    for (const rx of [-w * 0.25, 0, w * 0.22]) g.add(mesh(geo.cyl, M(0x6a4426), rx, -0.85, 0.1, 0.06, 0.35 + Math.random() * 0.25, 0.06));
-    if (Math.random() < 0.4) { // little mushroom
+    for (const rx of [-w * 0.25, 0, w * 0.22]) g.add(mesh(geo.cyl, M(0x5a3a20), rx, -0.85, 0.1, 0.06, 0.35 + Math.random() * 0.25, 0.06));
+    if (Math.random() < 0.3) { // dotted mushroom, clearly flat-capped
       const mx = w * (Math.random() - 0.5) * 0.6;
-      g.add(mesh(geo.cyl, M(0xfff4e0), mx, 0.26, -0.3, 0.09, 0.24, 0.09));
-      g.add(mesh(geo.hem, M(0xe84a3a), mx, 0.44, -0.3, 0.24, 0.2, 0.24));
-      g.add(mesh(geo.sph, M(0xfff4e0), mx + 0.05, 0.5, -0.24, 0.05, 0.05, 0.05));
+      g.add(mesh(geo.cyl, M(0xfff4e0), mx, 0.24, -0.3, 0.08, 0.2, 0.08));
+      g.add(mesh(geo.hem, M(0xe84a3a), mx, 0.4, -0.3, 0.34, 0.18, 0.34));
+      for (const [dx, dz] of [[-0.09, 0.05], [0.08, -0.06], [0.02, 0.12]]) g.add(mesh(geo.sph, M(0xfff4e0), mx + dx, 0.5, -0.3 + dz, 0.05, 0.04, 0.05));
+    } else if (Math.random() < 0.45) { // tiny pine
+      const mx = w * (Math.random() - 0.5) * 0.5;
+      g.add(mesh(geo.cyl, M(0x6a4a2a), mx, 0.3, -0.28, 0.08, 0.36, 0.08));
+      g.add(mesh(geo.cone, M(0x2a9a4a), mx, 0.62, -0.28, 0.4, 0.6, 0.4));
+      g.add(mesh(geo.cone, M(0x3ab85a), mx, 0.9, -0.28, 0.28, 0.44, 0.28));
     }
     if (kind === 'spring') {
       const sp = new THREE.Group(); sp.position.y = 0.15; for (let i = 0; i < 4; i++) sp.add(mesh(geo.tor, M(0xc8ccd8), 0, 0.08 + i * 0.16, 0, 0.6, 0.6, 0.6)).children.at(-1).rotation.x = Math.PI / 2;
@@ -109,6 +120,10 @@ export class View3D {
     for (let i = 0; i < 14; i++) { const c = cloud(1.3 + (i % 4) * 0.5); c.userData = { x: -26 + ((i * 53) % 52), z: -8 - (i % 5) * 7, y: (i * 9.7) % 60 }; this.cl.push(c); this.scene.add(c); }
     this.bal = []; for (let i = 0; i < 4; i++) { const b = balloon([0xe84a3a, 0x4a9ae8, 0xffb02a, 0xc86ae8][i]); b.userData = { x: -30 + i * 19, z: -22 - (i % 2) * 8, y: 18 + i * 33 }; this.bal.push(b); this.scene.add(b); }
     this.isl = []; for (let i = 0; i < 6; i++) { const g = new THREE.Group(); g.add(mesh(geo.tcone, M(0x7a6050), 0, -1.5, 0, 6, 3, 6)).children; g.add(mesh(geo.cyl, M(0x5ac850), 0, 0, 0, 6.4, 0.7, 6.4)); g.add(mesh(geo.cone, M(0x2a9a4a), 0.6, 1.6, 0, 2.2, 2.6, 2.2)); g.add(mesh(geo.cyl, M(0x6a4a2a), 0.6, 0.6, 0, 0.4, 1, 0.4)); g.userData = { x: (i % 2 ? 1 : -1) * (14 + (i * 3) % 7), z: -16 - (i % 3) * 8, y: i * 24 }; this.isl.push(g); this.scene.add(g); }
+    const rim = new THREE.DirectionalLight(0xcfe8ff, 0.55); rim.position.set(6, 8, -10); this.scene.add(rim);
+    this.sun = new THREE.Group(); this.sun.add(mesh(geo.sph, new THREE.MeshBasicMaterial({ color: 0xfff6d8 }), 0, 0, 0, 5, 5, 1)); this.sun.add(mesh(geo.sph, new THREE.MeshBasicMaterial({ color: 0xffedb0, transparent: true, opacity: 0.35 }), 0, 0, -0.2, 8.5, 8.5, 1)); this.scene.add(this.sun);
+    this.birds = []; for (let i = 0; i < 4; i++) { const b = new THREE.Group(); const bm = M(0x4a5a7a); const w1 = mesh(geo.box, bm, -0.24, 0, 0, 0.5, 0.05, 0.1); w1.rotation.z = 0.45; const w2 = mesh(geo.box, bm, 0.24, 0, 0, 0.5, 0.05, 0.1); w2.rotation.z = -0.45; b.add(w1, w2); b.userData = { x: -24 + i * 14, z: -14 - (i % 2) * 6, y: 30 + i * 21, ph: i * 1.7 }; this.birds.push(b); this.scene.add(b); }
+    this.hazy = []; for (let i = 0; i < 3; i++) { const g = new THREE.Group(); g.add(mesh(geo.tcone, M(0x9ab4cc), 0, -1.2, 0, 4.4, 2.4, 4.4)); g.add(mesh(geo.cyl, M(0xa8d8b8), 0, 0, 0, 4.8, 0.55, 4.8)); g.userData = { x: (i % 2 ? 1 : -1) * (18 + i * 5), z: -34 - i * 5, y: 40 + i * 46 }; this.hazy.push(g); this.scene.add(g); }
     this.sky = document.createElement('canvas'); this.sky.width = 4; this.sky.height = 256; this.skyT = new THREE.CanvasTexture(this.sky); this.skyT.colorSpace = THREE.SRGBColorSpace; this.scene.background = this.skyT; this.skyK = -1;
     this.shadows = [];
     this._v = new THREE.Vector3(); this.lastClock = null; this.last = { camY: 0 };
@@ -136,6 +151,9 @@ export class View3D {
     if (k !== this.skyK) { this.skyK = k; const hg = k / 20; const g = this.sky.getContext('2d'); const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, `rgb(${Math.round(60 - 40 * hg)},${Math.round(150 - 70 * hg)},${Math.round(250 - 30 * hg)})`); gr.addColorStop(1, `rgb(${Math.round(200 - 60 * hg)},${Math.round(236 - 70 * hg)},255)`); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); this.skyT.needsUpdate = true; }
     // far scenery with parallax
     for (const o of this.cl) { const u = o.userData; const par = 0.3 + (-u.z) * 0.02; let y = (u.y - cam * par) % 70; if (y < -12) y += 70; o.position.set(W / 2 + u.x + Math.sin(clock * 0.1 + u.y) * 1.5, cam + y - 5, u.z); }
+    this.sun.position.set(W / 2 + 15, cam + 15, -44);
+    for (const o of this.birds) { const u = o.userData; let y = (u.y - cam * 0.6) % 100; if (y < -12) y += 100; o.position.set(W / 2 + u.x + Math.sin(clock * 0.13 + u.ph) * 4, cam + y - 6, u.z); const flap = Math.sin(clock * 6 + u.ph) * 0.25; o.children[0].rotation.z = 0.45 + flap; o.children[1].rotation.z = -0.45 - flap; }
+    for (const o of this.hazy) { const u = o.userData; let y = (u.y - cam * 0.18) % 160; if (y < -24) y += 160; o.position.set(W / 2 + u.x, cam + y - 10, u.z); }
     for (const o of this.bal) { const u = o.userData; let y = (u.y - cam * 0.5) % 90; if (y < -14) y += 90; o.position.set(W / 2 + u.x + Math.sin(clock * 0.08 + u.y) * 3, cam + y - 8, u.z); o.rotation.y = clock * 0.05; }
     for (const o of this.isl) { const u = o.userData; let y = (u.y - cam * 0.35) % 150; if (y < -20) y += 150; o.position.set(W / 2 + u.x, cam + y - 8, u.z); o.rotation.y = Math.sin(clock * 0.2 + u.y) * 0.3; }
     if (!c) { this._menu(menuT || clock, clock); this.renderer.render(this.scene, this.camera); return; }
@@ -158,8 +176,8 @@ export class View3D {
     this.heroes.forEach((hero, i) => {
       const x = p.x + offs[i]; hero.visible = i === 0; if (!hero.visible) return;
       const u = hero.userData, up = p.vy > 6, down = p.vy < -6;
-      hero.position.set(x, p.y, 0.3); hero.scale.setScalar(1.7); hero.rotation.y = (p.face >= 0 ? 0.55 : -0.55);
-      u.body.scale.set(up ? 0.88 : down ? 1.08 : 1, up ? 1.16 : down ? 0.9 : 1, up ? 0.9 : 1);
+      hero.position.set(x, p.y, 0.3); hero.scale.setScalar(1.7); hero.rotation.y = (p.face >= 0 ? 0.24 : -0.24); // clean 3/4 pose, no twist
+      u.body.scale.set(up ? 0.93 : down ? 1.05 : 1, up ? 1.1 : down ? 0.94 : 1, up ? 0.94 : 1);
       u.legs[0].rotation.x = u.legs[1].rotation.x = up ? 0.7 : -0.4 + Math.sin(clock * 10) * 0.1; u.arms[0].rotation.z = up ? 1.2 : 0.2; u.arms[1].rotation.z = up ? -1.2 : -0.2;
       u.head.rotation.z = Math.sin(clock * 4) * 0.05;
       const fly = p.fly > 0; u.prop.visible = fly && p.flyKind === 'propeller'; u.jet.visible = fly && p.flyKind === 'jetpack';
@@ -175,7 +193,7 @@ export class View3D {
     this._sweep(this.pool.plat);
     this.pool.plat.get('menu').userData.seen = true;
     const b = Math.abs(Math.sin(clock * 3)); const hero = this.heroes[0]; hero.visible = true; this.heroes[1].visible = this.heroes[2].visible = false;
-    hero.position.set(W / 2, 2.35 + b * 2.0, 0.3); hero.scale.setScalar(1.7); hero.rotation.y = Math.sin(clock) * 0.6; const u = hero.userData; u.body.scale.set(1, 1 + (b < 0.15 ? -0.1 : 0.08), 1);
+    hero.position.set(W / 2, 2.35 + b * 2.0, 0.3); hero.scale.setScalar(1.7); hero.rotation.y = Math.sin(clock) * 0.35; const u = hero.userData; u.body.scale.set(1, 1 + (b < 0.15 ? -0.1 : 0.08), 1);
     u.legs.forEach((l) => { l.rotation.x = b > 0.2 ? 0.7 : -0.3; }); u.arms[0].rotation.z = 1.2; u.arms[1].rotation.z = -1.2; u.prop.visible = u.jet.visible = u.shield.visible = false;
   }
 }
