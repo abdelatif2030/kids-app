@@ -529,7 +529,7 @@ function makeHero() {
   g.add(body); g.userData.body = body;
   g.userData.shadow = mesh(new THREE.CircleGeometry(0.85, 20), new THREE.MeshBasicMaterial({ color: 0x1a2030, transparent: true, opacity: 0.28 }), 0, 0.03, 0); g.userData.shadow.rotation.x = -Math.PI / 2; g.add(g.userData.shadow);
   g.userData.shield = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0x7ae0ff, transparent: true, opacity: 0.32 }), 0, 1.6, 0, 3.2, 3.2, 3.2); g.userData.shield.visible = false; g.add(g.userData.shield);
-  g.scale.setScalar(1.18); // bigger on screen
+  g.scale.setScalar(0.98); // natural scale vs street and cars
   return g;
 }
 
@@ -969,8 +969,8 @@ class Game {
     const fovT = (this.baseFov || 62) + kick;
     if (Math.abs(this.camera.fov - fovT) > 0.1) { this.camera.fov += (fovT - this.camera.fov) * Math.min(1, dt * 5); this.camera.updateProjectionMatrix(); }
     const bob = play && r.y < 0.05 && r.slide <= 0 ? Math.abs(Math.sin(this.clock * 14 * (r.speed / 18))) * 0.13 : 0;
-    this.camera.position.set(this.camX + (Math.random() - 0.5) * sh, (portrait ? 6.2 : 4.7) + (play ? r.y * 0.32 : 0) + bob, zr - (portrait ? 9 : 7.2));
-    this.camera.lookAt(this.camX * 0.6, 2.1, zr + 12);
+    this.camera.position.set(this.camX + (Math.random() - 0.5) * sh, (portrait ? 7.0 : 5.3) + (play ? r.y * 0.32 : 0) + bob, zr - (portrait ? 10.4 : 8.6));
+    this.camera.lookAt(this.camX * 0.6, 2.3, zr + 12);
     this.renderer.render(this.scene, this.camera);
     this._floaters();
   }
