@@ -35,6 +35,18 @@
   }, 60);
 })();
 
+// D1 (2026-12-02): while the pond map is open, device-back must step back to the game's menu. The generic crBack search below
+// skips pure-arrow buttons, and the map's back button is arrow-only, so without this hook the app left the game from the map.
+window.__gameBack = function () {
+  try {
+    if (!document.querySelector('.hf-dim .hf-map')) return false; // map is not open: let crBack decide
+    var b = document.querySelector('.hf-layer .hf-round.hf-back');
+    if (!b || b.offsetParent === null) return false;
+    b.click();
+    return true;
+  } catch (e) { return false; }
+};
+
 // In-game "back" (owner 2026-11-22): the app asks the page first. Returns true when the page stepped back INSIDE the game (closed a level into its
 // menu, paused a running game, left the level list); false when the game is at its main menu so the app may leave it.
 window.crBack = function () {
