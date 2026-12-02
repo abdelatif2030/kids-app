@@ -1,0 +1,391 @@
+{
+  "id": "market",
+  "lang": "de",
+  "title": "Auf dem Markt",
+  "ages": [
+    4,
+    8
+  ],
+  "note": "Every step lists several lines (options) and the game picks one at random each time, so the dialogue is never the same twice. The child in the picture is randomly a boy (Adam) or a girl (Nour): the name line follows the picture, NOT the player's own gender (gender is optional in the app and never used to choose content). Two recorded voices: shop (the shopkeeper) and kid (one neutral child voice for both). Pictures: the app's existing food pictures.",
+  "characters": [
+    {
+      "id": "boy",
+      "name": "Adam",
+      "nameLine": "name_adam"
+    },
+    {
+      "id": "girl",
+      "name": "Nour",
+      "nameLine": "name_nour"
+    }
+  ],
+  "items": [
+    {
+      "word": "apple",
+      "thing": "apple"
+    },
+    {
+      "word": "banana",
+      "thing": "banana"
+    },
+    {
+      "word": "bread",
+      "thing": "o_bread"
+    },
+    {
+      "word": "milk",
+      "thing": "o_milk"
+    },
+    {
+      "word": "cheese",
+      "thing": "o_cheese"
+    }
+  ],
+  "phrases": [
+    {
+      "id": "hello",
+      "voice": "shop",
+      "text": "Hallo!"
+    },
+    {
+      "id": "hi",
+      "voice": "shop",
+      "text": "Grüß dich!"
+    },
+    {
+      "id": "good_morning",
+      "voice": "shop",
+      "text": "Guten Morgen!"
+    },
+    {
+      "id": "hello_kid",
+      "voice": "kid",
+      "text": "Guten Tag!"
+    },
+    {
+      "id": "hi_kid",
+      "voice": "kid",
+      "text": "Hi!"
+    },
+    {
+      "id": "name_q",
+      "voice": "shop",
+      "text": "Wie heißt du?"
+    },
+    {
+      "id": "name_adam",
+      "voice": "kid",
+      "text": "Ich heiße Adam."
+    },
+    {
+      "id": "name_nour",
+      "voice": "kid",
+      "text": "Ich heiße Nour."
+    },
+    {
+      "id": "nice_to_meet",
+      "voice": "shop",
+      "text": "Freut mich!"
+    },
+    {
+      "id": "what_want",
+      "voice": "shop",
+      "text": "Was möchtest du?"
+    },
+    {
+      "id": "can_i_help",
+      "voice": "shop",
+      "text": "Kann ich dir helfen?"
+    },
+    {
+      "id": "want_apple",
+      "voice": "kid",
+      "text": "Ich möchte einen Apfel, bitte.",
+      "item": "apple"
+    },
+    {
+      "id": "want_banana",
+      "voice": "kid",
+      "text": "Ich möchte eine Banane, bitte.",
+      "item": "banana"
+    },
+    {
+      "id": "want_bread",
+      "voice": "kid",
+      "text": "Ich möchte Brot, bitte.",
+      "item": "bread"
+    },
+    {
+      "id": "want_milk",
+      "voice": "kid",
+      "text": "Ich möchte Milch, bitte.",
+      "item": "milk"
+    },
+    {
+      "id": "want_cheese",
+      "voice": "kid",
+      "text": "Ich möchte Käse, bitte.",
+      "item": "cheese"
+    },
+    {
+      "id": "have_apple",
+      "voice": "kid",
+      "text": "Kann ich einen Apfel haben, bitte?",
+      "item": "apple"
+    },
+    {
+      "id": "have_banana",
+      "voice": "kid",
+      "text": "Kann ich eine Banane haben, bitte?",
+      "item": "banana"
+    },
+    {
+      "id": "have_bread",
+      "voice": "kid",
+      "text": "Kann ich etwas Brot haben, bitte?",
+      "item": "bread"
+    },
+    {
+      "id": "how_much",
+      "voice": "kid",
+      "text": "Wie viel kostet das?"
+    },
+    {
+      "id": "how_much2",
+      "voice": "kid",
+      "text": "Wie viel, bitte?"
+    },
+    {
+      "id": "is_two",
+      "voice": "shop",
+      "text": "Das kostet zwei Euro."
+    },
+    {
+      "id": "is_five",
+      "voice": "shop",
+      "text": "Das kostet fünf Euro."
+    },
+    {
+      "id": "is_ten",
+      "voice": "shop",
+      "text": "Das kostet zehn Euro."
+    },
+    {
+      "id": "here_you_are",
+      "voice": "shop",
+      "text": "Bitte schön."
+    },
+    {
+      "id": "here_it_is",
+      "voice": "shop",
+      "text": "Hier ist es."
+    },
+    {
+      "id": "thank_you",
+      "voice": "kid",
+      "text": "Danke!"
+    },
+    {
+      "id": "thanks",
+      "voice": "kid",
+      "text": "Vielen Dank!"
+    },
+    {
+      "id": "welcome",
+      "voice": "shop",
+      "text": "Gern geschehen."
+    },
+    {
+      "id": "no_problem",
+      "voice": "shop",
+      "text": "Kein Problem!"
+    },
+    {
+      "id": "milk_or_juice",
+      "voice": "shop",
+      "text": "Möchtest du Milch oder Saft?"
+    },
+    {
+      "id": "milk_please",
+      "voice": "kid",
+      "text": "Milch, bitte."
+    },
+    {
+      "id": "juice_please",
+      "voice": "kid",
+      "text": "Saft, bitte."
+    },
+    {
+      "id": "goodbye",
+      "voice": "shop",
+      "text": "Auf Wiedersehen!"
+    },
+    {
+      "id": "bye",
+      "voice": "shop",
+      "text": "Bis bald!"
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "d0",
+      "title": "Hallo, wie heißt du?",
+      "steps": [
+        {
+          "options": [
+            "hello",
+            "hi",
+            "good_morning"
+          ]
+        },
+        {
+          "options": [
+            "hello_kid",
+            "hi_kid"
+          ]
+        },
+        {
+          "options": [
+            "name_q"
+          ]
+        },
+        {
+          "options": [
+            "@name"
+          ],
+          "choice": "name"
+        },
+        {
+          "options": [
+            "nice_to_meet"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d1",
+      "title": "Etwas kaufen",
+      "steps": [
+        {
+          "options": [
+            "what_want",
+            "can_i_help"
+          ]
+        },
+        {
+          "options": [
+            "@want"
+          ],
+          "choice": "item"
+        },
+        {
+          "options": [
+            "here_you_are",
+            "here_it_is"
+          ]
+        },
+        {
+          "options": [
+            "thank_you",
+            "thanks"
+          ]
+        },
+        {
+          "options": [
+            "welcome",
+            "no_problem"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d2",
+      "title": "Wie viel kostet das?",
+      "steps": [
+        {
+          "options": [
+            "@want"
+          ]
+        },
+        {
+          "options": [
+            "how_much",
+            "how_much2"
+          ]
+        },
+        {
+          "options": [
+            "is_two",
+            "is_five",
+            "is_ten"
+          ],
+          "choice": "price"
+        },
+        {
+          "options": [
+            "here_you_are",
+            "here_it_is"
+          ]
+        },
+        {
+          "options": [
+            "thank_you",
+            "thanks"
+          ]
+        },
+        {
+          "options": [
+            "goodbye",
+            "bye"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "d3",
+      "title": "Milch oder Saft?",
+      "steps": [
+        {
+          "options": [
+            "milk_or_juice"
+          ]
+        },
+        {
+          "options": [
+            "milk_please",
+            "juice_please"
+          ],
+          "choice": "drink"
+        },
+        {
+          "options": [
+            "here_you_are",
+            "here_it_is"
+          ]
+        },
+        {
+          "options": [
+            "thank_you",
+            "thanks"
+          ]
+        }
+      ]
+    }
+  ],
+  "slots": {
+    "@name": [
+      "name_adam",
+      "name_nour"
+    ],
+    "@want": [
+      "want_apple",
+      "want_banana",
+      "want_bread",
+      "want_milk",
+      "want_cheese",
+      "have_apple",
+      "have_banana",
+      "have_bread"
+    ]
+  }
+}

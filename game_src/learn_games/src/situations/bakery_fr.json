@@ -1,0 +1,299 @@
+{
+ "id": "bakery",
+ "lang": "fr",
+ "title": "À la boulangerie",
+ "emoji": "🥐",
+ "bg": "x_bakery",
+ "partner": "x_baker",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Bonjour !"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !"
+  },
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Bonne matinée !"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "De rien."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Pas de problème !"
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Voilà."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Tiens, voilà."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Au revoir !"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "À bientôt !"
+  },
+  {
+   "id": "fresh",
+   "voice": "shop",
+   "text": "Le pain est frais aujourd’hui."
+  },
+  {
+   "id": "b_what",
+   "voice": "shop",
+   "text": "Qu’est-ce que vous désirez ?"
+  },
+  {
+   "id": "b_bread",
+   "voice": "kid",
+   "text": "Je voudrais du pain, s’il vous plaît."
+  },
+  {
+   "id": "b_cake",
+   "voice": "kid",
+   "text": "Je voudrais un gâteau, s’il vous plaît."
+  },
+  {
+   "id": "b_pancake",
+   "voice": "kid",
+   "text": "Je voudrais une crêpe, s’il vous plaît."
+  },
+  {
+   "id": "b_choc",
+   "voice": "kid",
+   "text": "Je voudrais du chocolat, s’il vous plaît."
+  },
+  {
+   "id": "b_how_many",
+   "voice": "shop",
+   "text": "Combien en voulez-vous ?"
+  },
+  {
+   "id": "b_one",
+   "voice": "kid",
+   "text": "Un, s’il vous plaît."
+  },
+  {
+   "id": "b_two",
+   "voice": "kid",
+   "text": "Deux, s’il vous plaît."
+  },
+  {
+   "id": "b_three",
+   "voice": "kid",
+   "text": "Trois, s’il vous plaît."
+  },
+  {
+   "id": "b_warm",
+   "voice": "shop",
+   "text": "Attention, c’est encore chaud."
+  },
+  {
+   "id": "b_smells",
+   "voice": "kid",
+   "text": "Ça sent tellement bon !"
+  },
+  {
+   "id": "b_packed",
+   "voice": "shop",
+   "text": "Je le mets dans un sac."
+  }
+ ],
+ "pics": {
+  "b_bread": "o_bread",
+  "b_cake": "x_cake",
+  "b_pancake": "x_pancake",
+  "b_choc": "x_chocolate"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Un pain frais",
+   "steps": [
+    {
+     "options": [
+      "hello",
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "fresh"
+     ]
+    },
+    {
+     "options": [
+      "b_smells"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Choisir une gourmandise",
+   "steps": [
+    {
+     "options": [
+      "b_what"
+     ]
+    },
+    {
+     "options": [
+      "b_bread",
+      "b_cake",
+      "b_pancake",
+      "b_choc"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Combien ?",
+   "steps": [
+    {
+     "options": [
+      "b_what"
+     ]
+    },
+    {
+     "options": [
+      "b_cake",
+      "b_pancake"
+     ]
+    },
+    {
+     "options": [
+      "b_how_many"
+     ]
+    },
+    {
+     "options": [
+      "b_one",
+      "b_two",
+      "b_three"
+     ]
+    },
+    {
+     "options": [
+      "b_packed"
+     ]
+    },
+    {
+     "options": [
+      "b_warm"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Au revoir à la boulangerie",
+   "steps": [
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

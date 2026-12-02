@@ -1,0 +1,233 @@
+{
+ "id": "vet",
+ "lang": "it",
+ "title": "Dal veterinario",
+ "emoji": "🐶",
+ "bg": "x_hall",
+ "partner": "x_vet",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "A presto!"
+  },
+  {
+   "id": "v_what",
+   "voice": "shop",
+   "text": "Come posso aiutarti?"
+  },
+  {
+   "id": "v_puppy",
+   "voice": "kid",
+   "text": "Ho un cucciolo."
+  },
+  {
+   "id": "v_kitten",
+   "voice": "kid",
+   "text": "Ho un gattino."
+  },
+  {
+   "id": "v_hamster",
+   "voice": "kid",
+   "text": "Ho un criceto."
+  },
+  {
+   "id": "v_name_q",
+   "voice": "shop",
+   "text": "Come si chiama?"
+  },
+  {
+   "id": "v_name",
+   "voice": "kid",
+   "text": "Si chiama Lucky."
+  },
+  {
+   "id": "v_sick",
+   "voice": "kid",
+   "text": "Il mio animale non ha fame."
+  },
+  {
+   "id": "v_look",
+   "voice": "shop",
+   "text": "Fammi dare un’occhiata."
+  },
+  {
+   "id": "v_ok",
+   "voice": "shop",
+   "text": "Non preoccuparti. È un piccolo problema."
+  },
+  {
+   "id": "v_water",
+   "voice": "shop",
+   "text": "Dagli acqua fresca ogni giorno."
+  },
+  {
+   "id": "v_love",
+   "voice": "shop",
+   "text": "Gli animali hanno bisogno di amore e cure."
+  },
+  {
+   "id": "v_will",
+   "voice": "kid",
+   "text": "Mi prenderò cura di lui."
+  }
+ ],
+ "pics": {
+  "v_puppy": "x_puppy",
+  "v_kitten": "x_kitten",
+  "v_hamster": "x_hamster"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Conoscere l’animale",
+   "steps": [
+    {
+     "options": [
+      "v_what"
+     ]
+    },
+    {
+     "options": [
+      "v_puppy",
+      "v_kitten",
+      "v_hamster"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "v_name_q"
+     ]
+    },
+    {
+     "options": [
+      "v_name"
+     ]
+    },
+    {
+     "options": [
+      "v_look"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Un animale senza fame",
+   "steps": [
+    {
+     "options": [
+      "v_what"
+     ]
+    },
+    {
+     "options": [
+      "v_sick"
+     ]
+    },
+    {
+     "options": [
+      "v_look"
+     ]
+    },
+    {
+     "options": [
+      "v_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Come curare un animale",
+   "steps": [
+    {
+     "options": [
+      "v_water"
+     ]
+    },
+    {
+     "options": [
+      "v_love"
+     ]
+    },
+    {
+     "options": [
+      "v_will"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Arrivederci",
+   "steps": [
+    {
+     "options": [
+      "v_will"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

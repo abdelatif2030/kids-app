@@ -1,0 +1,233 @@
+{
+ "id": "library",
+ "lang": "de",
+ "title": "In der Bibliothek",
+ "emoji": "📚",
+ "bg": "x_library",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Auf Wiedersehen!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "Bis bald!"
+  },
+  {
+   "id": "l_hello",
+   "voice": "shop",
+   "text": "Hallo! Willkommen in der Bibliothek."
+  },
+  {
+   "id": "l_what",
+   "voice": "shop",
+   "text": "Was suchst du?"
+  },
+  {
+   "id": "l_animals",
+   "voice": "kid",
+   "text": "Ein Buch über Tiere, bitte."
+  },
+  {
+   "id": "l_space",
+   "voice": "kid",
+   "text": "Ein Buch über den Weltraum, bitte."
+  },
+  {
+   "id": "l_stories",
+   "voice": "kid",
+   "text": "Ein Buch mit Geschichten, bitte."
+  },
+  {
+   "id": "l_there",
+   "voice": "shop",
+   "text": "Es steht in diesem Regal."
+  },
+  {
+   "id": "l_quiet",
+   "voice": "shop",
+   "text": "Bitte sei leise in der Bibliothek."
+  },
+  {
+   "id": "l_quiet_ok",
+   "voice": "kid",
+   "text": "Okay. Ich flüstere."
+  },
+  {
+   "id": "l_borrow",
+   "voice": "kid",
+   "text": "Kann ich dieses Buch ausleihen?"
+  },
+  {
+   "id": "l_yes",
+   "voice": "shop",
+   "text": "Ja, für zwei Wochen."
+  },
+  {
+   "id": "l_return",
+   "voice": "shop",
+   "text": "Bring es bitte pünktlich zurück."
+  },
+  {
+   "id": "l_promise",
+   "voice": "kid",
+   "text": "Versprochen."
+  }
+ ],
+ "pics": {
+  "l_animals": "x_koala",
+  "l_space": "x_astronaut",
+  "l_stories": "x_star"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Ein Buch suchen",
+   "steps": [
+    {
+     "options": [
+      "l_hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "l_what"
+     ]
+    },
+    {
+     "options": [
+      "l_animals",
+      "l_space",
+      "l_stories"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "l_there"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Leise, bitte",
+   "steps": [
+    {
+     "options": [
+      "l_quiet"
+     ]
+    },
+    {
+     "options": [
+      "l_quiet_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Ein Buch ausleihen",
+   "steps": [
+    {
+     "options": [
+      "l_borrow"
+     ]
+    },
+    {
+     "options": [
+      "l_yes"
+     ]
+    },
+    {
+     "options": [
+      "l_return"
+     ]
+    },
+    {
+     "options": [
+      "l_promise"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Auf Wiedersehen",
+   "steps": [
+    {
+     "options": [
+      "l_return"
+     ]
+    },
+    {
+     "options": [
+      "l_promise"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

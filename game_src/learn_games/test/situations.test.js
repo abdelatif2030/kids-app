@@ -5,9 +5,45 @@ import { SITUATIONS, situationsFor, buildRun, priceOf } from '../src/situations/
 const seeded = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };
 const data = SITUATIONS.en[0];
 
-test('only English has situations so far', () => {
-  assert.equal(situationsFor('en').length, 1);
-  for (const l of ['ar', 'de', 'fr', 'it']) assert.equal(situationsFor(l).length, 0);
+test('English, German, French and Italian have situations; Arabic (the child own language) has none', () => {
+  for (const l of ['en', 'de', 'fr', 'it']) assert.equal(situationsFor(l).length, 13, l);
+  assert.equal(situationsFor('ar').length, 0);
+});
+
+test('every situation in every language: same structure as English, every line exists, every dialogue plays with many seeds', () => {
+  const en = SITUATIONS.en;
+  for (const l of ['de', 'fr', 'it']) {
+    assert.equal(SITUATIONS[l].length, en.length, l);
+    SITUATIONS[l].forEach((d, i) => {
+      assert.equal(d.id, en[i].id);
+      assert.deepEqual(d.phrases.map((p) => [p.id, p.voice]), en[i].phrases.map((p) => [p.id, p.voice]), `${l}:${d.id}`);
+      assert.deepEqual(d.dialogues.map((x) => x.steps), en[i].dialogues.map((x) => x.steps), `${l}:${d.id}`);
+    });
+  }
+  for (const l of ['en', 'de', 'fr', 'it']) for (const d of SITUATIONS[l]) {
+    const ids = new Set(d.phrases.map((p) => p.id));
+    for (const x of d.dialogues) for (const st of x.steps) for (const o of st.options) assert.ok(o.startsWith('@') || ids.has(o), `${l}:${d.id}:${o}`);
+    for (const x of d.dialogues) for (let s = 1; s <= 25; s++) {
+      const run = buildRun(d, x.id, seeded(s));
+      assert.ok(run.lines.length >= 2);
+      for (const ln of run.lines) if (ln.choice) {
+        assert.equal(ln.choice.options.length, 2); assert.notEqual(ln.choice.options[0], ln.choice.options[1]); assert.ok(ln.choice.options.includes(ln.id));
+        if (ln.choice.kind === 'pick') assert.ok(d.pics && d.pics[ln.id], `${l}:${d.id}:${ln.id} has no picture`);
+      }
+    }
+  }
+});
+
+test('every language has the same structure and a price in each price line', () => {
+  for (const l of ['de', 'fr', 'it']) {
+    const d = SITUATIONS[l][0], e = data;
+    assert.deepEqual(d.phrases.map((p) => [p.id, p.voice, p.item]), e.phrases.map((p) => [p.id, p.voice, p.item]), l);
+    assert.deepEqual(d.dialogues.map((x) => x.steps), e.dialogues.map((x) => x.steps), l);
+    for (const [id, n] of [['is_two', 2], ['is_five', 5], ['is_ten', 10]]) assert.equal(priceOf(d.phrases.find((p) => p.id === id).text), n, `${l}:${id}`);
+    const texts = d.phrases.map((p) => p.text);
+    assert.equal(new Set(texts).size, texts.length, `${l} has a repeated sentence`);
+  }
+  assert.equal(priceOf('Hello!'), null);
 });
 
 test('every line a dialogue can pick exists, with a voice', () => {

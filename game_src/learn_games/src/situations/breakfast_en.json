@@ -1,0 +1,240 @@
+{
+ "id": "breakfast",
+ "lang": "en",
+ "title": "Breakfast at home",
+ "emoji": "🥣",
+ "bg": "x_kitchen",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Good morning!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hi!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!"
+  },
+  {
+   "id": "k_hungry",
+   "voice": "shop",
+   "text": "Are you hungry?"
+  },
+  {
+   "id": "k_yes",
+   "voice": "kid",
+   "text": "Yes, I am hungry."
+  },
+  {
+   "id": "k_what",
+   "voice": "shop",
+   "text": "What do you want for breakfast?"
+  },
+  {
+   "id": "k_cereal",
+   "voice": "kid",
+   "text": "I want cereal."
+  },
+  {
+   "id": "k_pancake",
+   "voice": "kid",
+   "text": "I want a pancake."
+  },
+  {
+   "id": "k_yogurt",
+   "voice": "kid",
+   "text": "I want yogurt."
+  },
+  {
+   "id": "k_sandwich",
+   "voice": "kid",
+   "text": "I want a sandwich."
+  },
+  {
+   "id": "k_tea",
+   "voice": "kid",
+   "text": "I want tea."
+  },
+  {
+   "id": "k_soon",
+   "voice": "shop",
+   "text": "Okay, it will be ready soon."
+  },
+  {
+   "id": "k_ready",
+   "voice": "shop",
+   "text": "Breakfast is ready!"
+  },
+  {
+   "id": "k_wash",
+   "voice": "shop",
+   "text": "Wash your hands first."
+  },
+  {
+   "id": "k_wash_ok",
+   "voice": "kid",
+   "text": "Okay, I will wash my hands."
+  },
+  {
+   "id": "k_love",
+   "voice": "shop",
+   "text": "I love you. Have a nice day!"
+  },
+  {
+   "id": "k_love_kid",
+   "voice": "kid",
+   "text": "I love you too!"
+  }
+ ],
+ "pics": {
+  "k_cereal": "x_cereal",
+  "k_pancake": "x_pancake",
+  "k_yogurt": "x_yogurt",
+  "k_sandwich": "x_sandwich",
+  "k_tea": "x_tea"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Good morning!",
+   "steps": [
+    {
+     "options": [
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "k_hungry"
+     ]
+    },
+    {
+     "options": [
+      "k_yes"
+     ]
+    },
+    {
+     "options": [
+      "k_wash"
+     ]
+    },
+    {
+     "options": [
+      "k_wash_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "What for breakfast?",
+   "steps": [
+    {
+     "options": [
+      "k_what"
+     ]
+    },
+    {
+     "options": [
+      "k_cereal",
+      "k_pancake",
+      "k_yogurt",
+      "k_sandwich",
+      "k_tea"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "k_soon"
+     ]
+    },
+    {
+     "options": [
+      "k_ready"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Breakfast is ready",
+   "steps": [
+    {
+     "options": [
+      "k_ready"
+     ]
+    },
+    {
+     "options": [
+      "k_wash"
+     ]
+    },
+    {
+     "options": [
+      "k_wash_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Off to school",
+   "steps": [
+    {
+     "options": [
+      "k_love"
+     ]
+    },
+    {
+     "options": [
+      "k_love_kid"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

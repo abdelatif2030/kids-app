@@ -3,9 +3,9 @@
 // same twice. The child in the picture is randomly a boy (Adam) or a girl (Nour) and the name line follows the PICTURE (never the
 // player's own gender, which the app never uses to choose content). A "choice" step asks the child to pick the right reply
 // between two (never a penalty: a wrong tap only fades that button and the line is heard again).
-import MARKET_EN from './market_en.json' with { type: 'json' };
+import { ALL } from './all.js';
 
-export const SITUATIONS = { en: [MARKET_EN] };
+export const SITUATIONS = ALL;
 
 /** The situations that exist for [lang] (empty list = the language has none yet, the tile is not shown). */
 export function situationsFor(lang) { return SITUATIONS[lang] || []; }
@@ -32,10 +32,12 @@ export function buildRun(data, dialogueId, rnd = Math.random) {
   const d = data.dialogues.find((x) => x.id === dialogueId);
   if (!d) throw new Error(`no dialogue ${dialogueId}`);
   const P = byId(data);
-  const ctx = { character: pick(data.characters, rnd), item: pick(data.items, rnd) };
+  const ctx = { character: pick(data.characters, rnd), item: data.items ? pick(data.items, rnd) : null };
   const lines = [];
   for (const step of d.steps) {
-    const opt = pick(step.options, rnd);
+    // a "follow" step answers the line before it (e.g. "I am sad." is followed by the kind reply to sadness)
+    const prev = lines.length ? lines[lines.length - 1].id : null;
+    const opt = step.follow && step.follow[prev] ? step.follow[prev] : pick(step.options, rnd);
     const id = resolve(opt, data, ctx, rnd);
     const ph = P[id];
     const line = { id, voice: ph.voice, text: ph.text, who: ph.voice === 'shop' ? 'shop' : 'kid' };
@@ -60,13 +62,15 @@ function makeChoice(step, answer, data, ctx, rnd) {
   const DRINK = { milk_please: 'o_milk', juice_please: 'o_juice' };
   const picture = step.choice === 'item' ? { kind: 'thing', thing: ctx.item.thing }
     : step.choice === 'drink' ? { kind: 'thing', thing: DRINK[answer] }
-      : step.choice === 'name' ? { kind: 'character', id: ctx.character.id } : { kind: 'none' };
+      : step.choice === 'name' ? { kind: 'character', id: ctx.character.id }
+        : step.choice === 'pick' && data.pics && data.pics[answer] ? { kind: 'thing', thing: data.pics[answer] } : { kind: 'none' };
   return { kind: step.choice, options, answer, picture };
 }
 
-/** The price a "It is five pounds." line says (null for any other line): used to show the price tags in the choice. */
+/** The price a "It is five pounds." / "Das kostet fünf Euro." line says (null for any other line): used to show the price tags in the choice. */
+const NUM = { two: 2, five: 5, ten: 10, zwei: 2, 'fünf': 5, zehn: 10, deux: 2, cinq: 5, dix: 10, due: 2, cinque: 5, dieci: 10 };
 export function priceOf(text) {
-  const w = { two: 2, five: 5, ten: 10 };
-  const m = /It is (\w+) pounds/i.exec(text);
-  return m && w[m[1].toLowerCase()] ? w[m[1].toLowerCase()] : null;
+  if (!/pounds|euros?/i.test(text)) return null;
+  for (const w of text.toLowerCase().match(/[a-zäöüéèêàç]+/g) || []) if (NUM[w]) return NUM[w];
+  return null;
 }

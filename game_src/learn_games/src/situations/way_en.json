@@ -1,0 +1,264 @@
+{
+ "id": "way",
+ "lang": "en",
+ "title": "Asking the way",
+ "emoji": "🧭",
+ "bg": "x_street",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "You are welcome."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "No problem!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!"
+  },
+  {
+   "id": "w_excuse",
+   "voice": "kid",
+   "text": "Excuse me, please."
+  },
+  {
+   "id": "w_yes",
+   "voice": "shop",
+   "text": "Yes? How can I help?"
+  },
+  {
+   "id": "w_park",
+   "voice": "kid",
+   "text": "Where is the park?"
+  },
+  {
+   "id": "w_bank",
+   "voice": "kid",
+   "text": "Where is the bank?"
+  },
+  {
+   "id": "w_post",
+   "voice": "kid",
+   "text": "Where is the post office?"
+  },
+  {
+   "id": "w_bakery",
+   "voice": "kid",
+   "text": "Where is the bakery?"
+  },
+  {
+   "id": "w_straight",
+   "voice": "shop",
+   "text": "Go straight."
+  },
+  {
+   "id": "w_left",
+   "voice": "shop",
+   "text": "Turn left."
+  },
+  {
+   "id": "w_right",
+   "voice": "shop",
+   "text": "Turn right."
+  },
+  {
+   "id": "w_near",
+   "voice": "shop",
+   "text": "It is very near."
+  },
+  {
+   "id": "w_far",
+   "voice": "shop",
+   "text": "It is a little far."
+  },
+  {
+   "id": "w_light",
+   "voice": "shop",
+   "text": "Wait for the green light."
+  },
+  {
+   "id": "w_got",
+   "voice": "kid",
+   "text": "I understand. Thank you!"
+  }
+ ],
+ "pics": {
+  "w_park": "x_park",
+  "w_bank": "x_bank",
+  "w_post": "x_post_office",
+  "w_bakery": "x_bakery"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Where is it?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_near"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Which way?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_left",
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Crossing the street",
+   "steps": [
+    {
+     "options": [
+      "w_light"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "A long way",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_bank",
+      "w_post"
+     ]
+    },
+    {
+     "options": [
+      "w_far"
+     ]
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

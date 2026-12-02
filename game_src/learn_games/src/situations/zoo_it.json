@@ -1,0 +1,266 @@
+{
+ "id": "zoo",
+ "lang": "it",
+ "title": "Allo zoo",
+ "emoji": "🦒",
+ "bg": "x_zoo",
+ "partner": "x_gardener",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "A presto!"
+  },
+  {
+   "id": "z_welcome",
+   "voice": "shop",
+   "text": "Benvenuto allo zoo!"
+  },
+  {
+   "id": "z_which",
+   "voice": "shop",
+   "text": "Quale animale vuoi vedere?"
+  },
+  {
+   "id": "z_hippo",
+   "voice": "kid",
+   "text": "Voglio vedere l’ippopotamo."
+  },
+  {
+   "id": "z_koala",
+   "voice": "kid",
+   "text": "Voglio vedere il koala."
+  },
+  {
+   "id": "z_kangaroo",
+   "voice": "kid",
+   "text": "Voglio vedere il canguro."
+  },
+  {
+   "id": "z_sloth",
+   "voice": "kid",
+   "text": "Voglio vedere il bradipo."
+  },
+  {
+   "id": "z_bear",
+   "voice": "kid",
+   "text": "Voglio vedere l’orso polare."
+  },
+  {
+   "id": "z_otter",
+   "voice": "kid",
+   "text": "Voglio vedere la lontra."
+  },
+  {
+   "id": "z_way",
+   "voice": "shop",
+   "text": "Da questa parte, per favore."
+  },
+  {
+   "id": "z_look",
+   "voice": "shop",
+   "text": "Guarda! Eccolo!"
+  },
+  {
+   "id": "z_big",
+   "voice": "kid",
+   "text": "È così grande!"
+  },
+  {
+   "id": "z_cute",
+   "voice": "kid",
+   "text": "È così carino!"
+  },
+  {
+   "id": "z_eating",
+   "voice": "shop",
+   "text": "Sta mangiando adesso."
+  },
+  {
+   "id": "z_sleeping",
+   "voice": "shop",
+   "text": "Sta dormendo. Facciamo silenzio."
+  },
+  {
+   "id": "z_like",
+   "voice": "kid",
+   "text": "Mi piace molto!"
+  },
+  {
+   "id": "z_enjoy",
+   "voice": "shop",
+   "text": "Buona visita!"
+  }
+ ],
+ "pics": {
+  "z_hippo": "x_hippo",
+  "z_koala": "x_koala",
+  "z_kangaroo": "x_kangaroo",
+  "z_sloth": "x_sloth",
+  "z_bear": "x_polar_bear",
+  "z_otter": "x_otter"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Benvenuto allo zoo",
+   "steps": [
+    {
+     "options": [
+      "z_welcome"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "z_which"
+     ]
+    },
+    {
+     "options": [
+      "z_hippo",
+      "z_koala",
+      "z_kangaroo",
+      "z_sloth",
+      "z_bear",
+      "z_otter"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "z_way"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Quale animale?",
+   "steps": [
+    {
+     "options": [
+      "z_which"
+     ]
+    },
+    {
+     "options": [
+      "z_hippo",
+      "z_koala",
+      "z_kangaroo",
+      "z_sloth",
+      "z_bear",
+      "z_otter"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "z_look"
+     ]
+    },
+    {
+     "options": [
+      "z_big",
+      "z_cute"
+     ]
+    },
+    {
+     "options": [
+      "z_like"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Guardare gli animali",
+   "steps": [
+    {
+     "options": [
+      "z_look"
+     ]
+    },
+    {
+     "options": [
+      "z_big",
+      "z_cute"
+     ]
+    },
+    {
+     "options": [
+      "z_eating",
+      "z_sleeping"
+     ]
+    },
+    {
+     "options": [
+      "z_like"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "È ora di andare",
+   "steps": [
+    {
+     "options": [
+      "z_enjoy"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

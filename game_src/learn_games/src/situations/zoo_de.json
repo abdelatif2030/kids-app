@@ -1,0 +1,266 @@
+{
+ "id": "zoo",
+ "lang": "de",
+ "title": "Im Zoo",
+ "emoji": "🦒",
+ "bg": "x_zoo",
+ "partner": "x_gardener",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Auf Wiedersehen!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "Bis bald!"
+  },
+  {
+   "id": "z_welcome",
+   "voice": "shop",
+   "text": "Willkommen im Zoo!"
+  },
+  {
+   "id": "z_which",
+   "voice": "shop",
+   "text": "Welches Tier möchtest du sehen?"
+  },
+  {
+   "id": "z_hippo",
+   "voice": "kid",
+   "text": "Ich möchte das Nilpferd sehen."
+  },
+  {
+   "id": "z_koala",
+   "voice": "kid",
+   "text": "Ich möchte den Koala sehen."
+  },
+  {
+   "id": "z_kangaroo",
+   "voice": "kid",
+   "text": "Ich möchte das Känguru sehen."
+  },
+  {
+   "id": "z_sloth",
+   "voice": "kid",
+   "text": "Ich möchte das Faultier sehen."
+  },
+  {
+   "id": "z_bear",
+   "voice": "kid",
+   "text": "Ich möchte den Eisbären sehen."
+  },
+  {
+   "id": "z_otter",
+   "voice": "kid",
+   "text": "Ich möchte den Otter sehen."
+  },
+  {
+   "id": "z_way",
+   "voice": "shop",
+   "text": "Hier entlang, bitte."
+  },
+  {
+   "id": "z_look",
+   "voice": "shop",
+   "text": "Schau! Da ist es!"
+  },
+  {
+   "id": "z_big",
+   "voice": "kid",
+   "text": "Es ist so groß!"
+  },
+  {
+   "id": "z_cute",
+   "voice": "kid",
+   "text": "Es ist so süß!"
+  },
+  {
+   "id": "z_eating",
+   "voice": "shop",
+   "text": "Es frisst gerade."
+  },
+  {
+   "id": "z_sleeping",
+   "voice": "shop",
+   "text": "Es schläft. Seien wir leise."
+  },
+  {
+   "id": "z_like",
+   "voice": "kid",
+   "text": "Das gefällt mir sehr!"
+  },
+  {
+   "id": "z_enjoy",
+   "voice": "shop",
+   "text": "Viel Spaß bei deinem Besuch!"
+  }
+ ],
+ "pics": {
+  "z_hippo": "x_hippo",
+  "z_koala": "x_koala",
+  "z_kangaroo": "x_kangaroo",
+  "z_sloth": "x_sloth",
+  "z_bear": "x_polar_bear",
+  "z_otter": "x_otter"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Willkommen im Zoo",
+   "steps": [
+    {
+     "options": [
+      "z_welcome"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "z_which"
+     ]
+    },
+    {
+     "options": [
+      "z_hippo",
+      "z_koala",
+      "z_kangaroo",
+      "z_sloth",
+      "z_bear",
+      "z_otter"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "z_way"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Welches Tier?",
+   "steps": [
+    {
+     "options": [
+      "z_which"
+     ]
+    },
+    {
+     "options": [
+      "z_hippo",
+      "z_koala",
+      "z_kangaroo",
+      "z_sloth",
+      "z_bear",
+      "z_otter"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "z_look"
+     ]
+    },
+    {
+     "options": [
+      "z_big",
+      "z_cute"
+     ]
+    },
+    {
+     "options": [
+      "z_like"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Die Tiere beobachten",
+   "steps": [
+    {
+     "options": [
+      "z_look"
+     ]
+    },
+    {
+     "options": [
+      "z_big",
+      "z_cute"
+     ]
+    },
+    {
+     "options": [
+      "z_eating",
+      "z_sleeping"
+     ]
+    },
+    {
+     "options": [
+      "z_like"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Zeit zu gehen",
+   "steps": [
+    {
+     "options": [
+      "z_enjoy"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

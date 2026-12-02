@@ -1,0 +1,311 @@
+{
+ "id": "clothes",
+ "lang": "fr",
+ "title": "Acheter des vêtements",
+ "emoji": "👕",
+ "bg": "x_shop",
+ "partner": "x_tailor",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Bonjour !"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "De rien."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Pas de problème !"
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Voilà."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Tiens, voilà."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Au revoir !"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "À bientôt !"
+  },
+  {
+   "id": "c_help",
+   "voice": "shop",
+   "text": "Je peux t’aider ?"
+  },
+  {
+   "id": "c_hat",
+   "voice": "kid",
+   "text": "Je veux un chapeau."
+  },
+  {
+   "id": "c_coat",
+   "voice": "kid",
+   "text": "Je veux un manteau."
+  },
+  {
+   "id": "c_sweater",
+   "voice": "kid",
+   "text": "Je veux un pull."
+  },
+  {
+   "id": "c_tshirt",
+   "voice": "kid",
+   "text": "Je veux un tee-shirt."
+  },
+  {
+   "id": "c_skirt",
+   "voice": "kid",
+   "text": "Je veux une jupe."
+  },
+  {
+   "id": "c_shorts",
+   "voice": "kid",
+   "text": "Je veux un short."
+  },
+  {
+   "id": "c_boots",
+   "voice": "kid",
+   "text": "Je veux des bottes."
+  },
+  {
+   "id": "c_sandals",
+   "voice": "kid",
+   "text": "Je veux des sandales."
+  },
+  {
+   "id": "c_try",
+   "voice": "kid",
+   "text": "Je peux l’essayer ?"
+  },
+  {
+   "id": "c_try_yes",
+   "voice": "shop",
+   "text": "Bien sûr. Essaie-le."
+  },
+  {
+   "id": "c_fits",
+   "voice": "shop",
+   "text": "Ça te va très bien !"
+  },
+  {
+   "id": "c_big",
+   "voice": "kid",
+   "text": "C’est trop grand."
+  },
+  {
+   "id": "c_small",
+   "voice": "kid",
+   "text": "C’est trop petit."
+  },
+  {
+   "id": "c_other",
+   "voice": "shop",
+   "text": "Je vous apporte une autre taille."
+  },
+  {
+   "id": "c_like",
+   "voice": "kid",
+   "text": "Il me plaît !"
+  },
+  {
+   "id": "c_take",
+   "voice": "kid",
+   "text": "Je le prends."
+  }
+ ],
+ "pics": {
+  "c_hat": "x_hat",
+  "c_coat": "x_coat",
+  "c_sweater": "x_sweater",
+  "c_tshirt": "x_t_shirt",
+  "c_skirt": "x_skirt",
+  "c_shorts": "x_shorts",
+  "c_boots": "x_boots",
+  "c_sandals": "x_sandals"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Que veux-tu ?",
+   "steps": [
+    {
+     "options": [
+      "c_help"
+     ]
+    },
+    {
+     "options": [
+      "c_hat",
+      "c_coat",
+      "c_sweater",
+      "c_tshirt",
+      "c_skirt",
+      "c_shorts",
+      "c_boots",
+      "c_sandals"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Essayer",
+   "steps": [
+    {
+     "options": [
+      "c_try"
+     ]
+    },
+    {
+     "options": [
+      "c_try_yes"
+     ]
+    },
+    {
+     "options": [
+      "c_fits"
+     ]
+    },
+    {
+     "options": [
+      "c_like"
+     ]
+    },
+    {
+     "options": [
+      "c_take"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Mauvaise taille",
+   "steps": [
+    {
+     "options": [
+      "c_try"
+     ]
+    },
+    {
+     "options": [
+      "c_try_yes"
+     ]
+    },
+    {
+     "options": [
+      "c_big",
+      "c_small"
+     ]
+    },
+    {
+     "options": [
+      "c_other"
+     ]
+    },
+    {
+     "options": [
+      "c_fits"
+     ]
+    },
+    {
+     "options": [
+      "c_take"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Il est temps de payer",
+   "steps": [
+    {
+     "options": [
+      "c_take"
+     ]
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

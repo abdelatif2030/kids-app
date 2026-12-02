@@ -1,0 +1,256 @@
+{
+ "id": "feelings",
+ "lang": "en",
+ "title": "How are you?",
+ "emoji": "😊",
+ "bg": "x_park",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hello!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hi!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Goodbye!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "See you soon!"
+  },
+  {
+   "id": "f_how",
+   "voice": "shop",
+   "text": "How are you today?"
+  },
+  {
+   "id": "f_happy",
+   "voice": "kid",
+   "text": "I am happy."
+  },
+  {
+   "id": "f_sad",
+   "voice": "kid",
+   "text": "I am sad."
+  },
+  {
+   "id": "f_tired",
+   "voice": "kid",
+   "text": "I am tired."
+  },
+  {
+   "id": "f_hungry",
+   "voice": "kid",
+   "text": "I am hungry."
+  },
+  {
+   "id": "f_thirsty",
+   "voice": "kid",
+   "text": "I am thirsty."
+  },
+  {
+   "id": "f_scared",
+   "voice": "kid",
+   "text": "I am scared."
+  },
+  {
+   "id": "f_happy_r",
+   "voice": "shop",
+   "text": "I am glad to hear that!"
+  },
+  {
+   "id": "f_sad_r",
+   "voice": "shop",
+   "text": "Oh no. Do you want a hug?"
+  },
+  {
+   "id": "f_tired_r",
+   "voice": "shop",
+   "text": "Let us sit down and rest."
+  },
+  {
+   "id": "f_hungry_r",
+   "voice": "shop",
+   "text": "Let us have a snack."
+  },
+  {
+   "id": "f_thirsty_r",
+   "voice": "shop",
+   "text": "Here is some water."
+  },
+  {
+   "id": "f_scared_r",
+   "voice": "shop",
+   "text": "Do not worry. I am here with you."
+  },
+  {
+   "id": "f_better",
+   "voice": "kid",
+   "text": "I feel better now."
+  },
+  {
+   "id": "f_and_you",
+   "voice": "kid",
+   "text": "And you?"
+  },
+  {
+   "id": "f_fine",
+   "voice": "shop",
+   "text": "I am fine, thank you."
+  }
+ ],
+ "pics": {
+  "f_happy": "x_happy",
+  "f_sad": "x_sad",
+  "f_tired": "x_tired",
+  "f_hungry": "x_hungry",
+  "f_thirsty": "x_thirsty",
+  "f_scared": "x_scared"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Saying hello",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy"
+     ]
+    },
+    {
+     "options": [
+      "f_happy_r"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "How do you feel?",
+   "steps": [
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy",
+      "f_sad",
+      "f_tired",
+      "f_hungry",
+      "f_thirsty",
+      "f_scared"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "f_happy_r",
+      "f_sad_r",
+      "f_tired_r",
+      "f_hungry_r",
+      "f_thirsty_r",
+      "f_scared_r"
+     ],
+     "follow": {
+      "f_happy": "f_happy_r",
+      "f_sad": "f_sad_r",
+      "f_tired": "f_tired_r",
+      "f_hungry": "f_hungry_r",
+      "f_thirsty": "f_thirsty_r",
+      "f_scared": "f_scared_r"
+     }
+    },
+    {
+     "options": [
+      "f_better"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "And you?",
+   "steps": [
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy",
+      "f_tired",
+      "f_hungry"
+     ]
+    },
+    {
+     "options": [
+      "f_and_you"
+     ]
+    },
+    {
+     "options": [
+      "f_fine"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Time to go",
+   "steps": [
+    {
+     "options": [
+      "f_better"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

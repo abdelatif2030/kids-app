@@ -1,0 +1,256 @@
+{
+ "id": "feelings",
+ "lang": "fr",
+ "title": "Comment vas-tu ?",
+ "emoji": "😊",
+ "bg": "x_park",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Bonjour !"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Au revoir !"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "À bientôt !"
+  },
+  {
+   "id": "f_how",
+   "voice": "shop",
+   "text": "Comment vas-tu aujourd’hui ?"
+  },
+  {
+   "id": "f_happy",
+   "voice": "kid",
+   "text": "Je suis content."
+  },
+  {
+   "id": "f_sad",
+   "voice": "kid",
+   "text": "Je suis triste."
+  },
+  {
+   "id": "f_tired",
+   "voice": "kid",
+   "text": "Je suis fatigué."
+  },
+  {
+   "id": "f_hungry",
+   "voice": "kid",
+   "text": "J’ai faim."
+  },
+  {
+   "id": "f_thirsty",
+   "voice": "kid",
+   "text": "J’ai soif."
+  },
+  {
+   "id": "f_scared",
+   "voice": "kid",
+   "text": "J’ai peur."
+  },
+  {
+   "id": "f_happy_r",
+   "voice": "shop",
+   "text": "Je suis content de l’entendre !"
+  },
+  {
+   "id": "f_sad_r",
+   "voice": "shop",
+   "text": "Oh non. Tu veux un câlin ?"
+  },
+  {
+   "id": "f_tired_r",
+   "voice": "shop",
+   "text": "Asseyons-nous et reposons-nous."
+  },
+  {
+   "id": "f_hungry_r",
+   "voice": "shop",
+   "text": "Allons manger un petit quelque chose."
+  },
+  {
+   "id": "f_thirsty_r",
+   "voice": "shop",
+   "text": "Voici de l’eau."
+  },
+  {
+   "id": "f_scared_r",
+   "voice": "shop",
+   "text": "Ne t’inquiète pas. Je suis là."
+  },
+  {
+   "id": "f_better",
+   "voice": "kid",
+   "text": "Je me sens mieux maintenant."
+  },
+  {
+   "id": "f_and_you",
+   "voice": "kid",
+   "text": "Et toi ?"
+  },
+  {
+   "id": "f_fine",
+   "voice": "shop",
+   "text": "Je vais bien, merci."
+  }
+ ],
+ "pics": {
+  "f_happy": "x_happy",
+  "f_sad": "x_sad",
+  "f_tired": "x_tired",
+  "f_hungry": "x_hungry",
+  "f_thirsty": "x_thirsty",
+  "f_scared": "x_scared"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Dire bonjour",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy"
+     ]
+    },
+    {
+     "options": [
+      "f_happy_r"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Comment te sens-tu ?",
+   "steps": [
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy",
+      "f_sad",
+      "f_tired",
+      "f_hungry",
+      "f_thirsty",
+      "f_scared"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "f_happy_r",
+      "f_sad_r",
+      "f_tired_r",
+      "f_hungry_r",
+      "f_thirsty_r",
+      "f_scared_r"
+     ],
+     "follow": {
+      "f_happy": "f_happy_r",
+      "f_sad": "f_sad_r",
+      "f_tired": "f_tired_r",
+      "f_hungry": "f_hungry_r",
+      "f_thirsty": "f_thirsty_r",
+      "f_scared": "f_scared_r"
+     }
+    },
+    {
+     "options": [
+      "f_better"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Et toi ?",
+   "steps": [
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy",
+      "f_tired",
+      "f_hungry"
+     ]
+    },
+    {
+     "options": [
+      "f_and_you"
+     ]
+    },
+    {
+     "options": [
+      "f_fine"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Il est temps de partir",
+   "steps": [
+    {
+     "options": [
+      "f_better"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

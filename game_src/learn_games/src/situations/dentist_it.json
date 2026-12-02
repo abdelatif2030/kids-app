@@ -1,0 +1,220 @@
+{
+ "id": "dentist",
+ "lang": "it",
+ "title": "Dal dentista",
+ "emoji": "🦷",
+ "bg": "x_hall",
+ "partner": "x_dentist",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "A presto!"
+  },
+  {
+   "id": "dn_hello",
+   "voice": "shop",
+   "text": "Ciao! Entra, per favore."
+  },
+  {
+   "id": "dn_sit",
+   "voice": "shop",
+   "text": "Siediti sulla sedia."
+  },
+  {
+   "id": "dn_scared",
+   "voice": "kid",
+   "text": "Ho un po’ di paura."
+  },
+  {
+   "id": "dn_dont",
+   "voice": "shop",
+   "text": "Non preoccuparti. Non fa male."
+  },
+  {
+   "id": "dn_open",
+   "voice": "shop",
+   "text": "Apri la bocca."
+  },
+  {
+   "id": "dn_wide",
+   "voice": "shop",
+   "text": "Un po’ più grande, per favore."
+  },
+  {
+   "id": "dn_done",
+   "voice": "shop",
+   "text": "Fatto!"
+  },
+  {
+   "id": "dn_good",
+   "voice": "shop",
+   "text": "Molto bene! I tuoi denti sono puliti."
+  },
+  {
+   "id": "dn_brush",
+   "voice": "shop",
+   "text": "Lavati i denti due volte al giorno."
+  },
+  {
+   "id": "dn_sweets",
+   "voice": "shop",
+   "text": "Non mangiare troppi dolci."
+  },
+  {
+   "id": "dn_ok",
+   "voice": "kid",
+   "text": "Va bene, lo farò."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Entrare",
+   "steps": [
+    {
+     "options": [
+      "dn_hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "dn_sit"
+     ]
+    },
+    {
+     "options": [
+      "dn_scared"
+     ]
+    },
+    {
+     "options": [
+      "dn_dont"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Apri bene",
+   "steps": [
+    {
+     "options": [
+      "dn_open"
+     ]
+    },
+    {
+     "options": [
+      "dn_wide"
+     ]
+    },
+    {
+     "options": [
+      "dn_done"
+     ]
+    },
+    {
+     "options": [
+      "dn_good"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Denti sani",
+   "steps": [
+    {
+     "options": [
+      "dn_brush"
+     ]
+    },
+    {
+     "options": [
+      "dn_ok"
+     ]
+    },
+    {
+     "options": [
+      "dn_sweets"
+     ]
+    },
+    {
+     "options": [
+      "dn_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Arrivederci",
+   "steps": [
+    {
+     "options": [
+      "dn_good"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

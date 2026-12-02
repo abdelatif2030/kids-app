@@ -1,0 +1,233 @@
+{
+ "id": "library",
+ "lang": "it",
+ "title": "In biblioteca",
+ "emoji": "📚",
+ "bg": "x_library",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "A presto!"
+  },
+  {
+   "id": "l_hello",
+   "voice": "shop",
+   "text": "Ciao! Benvenuto in biblioteca."
+  },
+  {
+   "id": "l_what",
+   "voice": "shop",
+   "text": "Cosa cerchi?"
+  },
+  {
+   "id": "l_animals",
+   "voice": "kid",
+   "text": "Un libro sugli animali, per favore."
+  },
+  {
+   "id": "l_space",
+   "voice": "kid",
+   "text": "Un libro sullo spazio, per favore."
+  },
+  {
+   "id": "l_stories",
+   "voice": "kid",
+   "text": "Un libro di storie, per favore."
+  },
+  {
+   "id": "l_there",
+   "voice": "shop",
+   "text": "È su quello scaffale."
+  },
+  {
+   "id": "l_quiet",
+   "voice": "shop",
+   "text": "Sii silenzioso in biblioteca, per favore."
+  },
+  {
+   "id": "l_quiet_ok",
+   "voice": "kid",
+   "text": "Va bene. Sussurrerò."
+  },
+  {
+   "id": "l_borrow",
+   "voice": "kid",
+   "text": "Posso prendere in prestito questo libro?"
+  },
+  {
+   "id": "l_yes",
+   "voice": "shop",
+   "text": "Sì, per due settimane."
+  },
+  {
+   "id": "l_return",
+   "voice": "shop",
+   "text": "Riportalo in tempo, per favore."
+  },
+  {
+   "id": "l_promise",
+   "voice": "kid",
+   "text": "Te lo prometto."
+  }
+ ],
+ "pics": {
+  "l_animals": "x_koala",
+  "l_space": "x_astronaut",
+  "l_stories": "x_star"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Cercare un libro",
+   "steps": [
+    {
+     "options": [
+      "l_hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "l_what"
+     ]
+    },
+    {
+     "options": [
+      "l_animals",
+      "l_space",
+      "l_stories"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "l_there"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Silenzio, per favore",
+   "steps": [
+    {
+     "options": [
+      "l_quiet"
+     ]
+    },
+    {
+     "options": [
+      "l_quiet_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Prendere un libro in prestito",
+   "steps": [
+    {
+     "options": [
+      "l_borrow"
+     ]
+    },
+    {
+     "options": [
+      "l_yes"
+     ]
+    },
+    {
+     "options": [
+      "l_return"
+     ]
+    },
+    {
+     "options": [
+      "l_promise"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Arrivederci",
+   "steps": [
+    {
+     "options": [
+      "l_return"
+     ]
+    },
+    {
+     "options": [
+      "l_promise"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

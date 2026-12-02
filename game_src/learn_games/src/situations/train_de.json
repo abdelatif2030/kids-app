@@ -1,0 +1,265 @@
+{
+ "id": "train",
+ "lang": "de",
+ "title": "Am Bahnhof",
+ "emoji": "🚆",
+ "bg": "x_train_station",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hallo!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Auf Wiedersehen!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "Bis bald!"
+  },
+  {
+   "id": "t_where",
+   "voice": "shop",
+   "text": "Wohin möchtest du fahren?"
+  },
+  {
+   "id": "t_beach",
+   "voice": "kid",
+   "text": "Ich möchte zum Strand fahren."
+  },
+  {
+   "id": "t_zoo",
+   "voice": "kid",
+   "text": "Ich möchte zum Zoo fahren."
+  },
+  {
+   "id": "t_park",
+   "voice": "kid",
+   "text": "Ich möchte zum Park fahren."
+  },
+  {
+   "id": "t_museum",
+   "voice": "kid",
+   "text": "Ich möchte ins Museum fahren."
+  },
+  {
+   "id": "t_one",
+   "voice": "kid",
+   "text": "Eine Fahrkarte, bitte."
+  },
+  {
+   "id": "t_two",
+   "voice": "kid",
+   "text": "Zwei Fahrkarten, bitte."
+  },
+  {
+   "id": "t_ticket",
+   "voice": "shop",
+   "text": "Hier ist deine Fahrkarte."
+  },
+  {
+   "id": "t_platform",
+   "voice": "shop",
+   "text": "Der Zug fährt auf Gleis zwei ab."
+  },
+  {
+   "id": "t_when",
+   "voice": "kid",
+   "text": "Wann fährt der Zug ab?"
+  },
+  {
+   "id": "t_soon",
+   "voice": "shop",
+   "text": "In fünf Minuten."
+  },
+  {
+   "id": "t_trip",
+   "voice": "shop",
+   "text": "Gute Reise!"
+  }
+ ],
+ "pics": {
+  "t_beach": "x_beach",
+  "t_zoo": "x_zoo",
+  "t_park": "x_park",
+  "t_museum": "x_museum"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Eine Fahrkarte",
+   "steps": [
+    {
+     "options": [
+      "t_where"
+     ]
+    },
+    {
+     "options": [
+      "t_beach",
+      "t_zoo",
+      "t_park",
+      "t_museum"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "t_one"
+     ]
+    },
+    {
+     "options": [
+      "t_ticket"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "t_trip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Zwei Fahrkarten",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "t_where"
+     ]
+    },
+    {
+     "options": [
+      "t_beach",
+      "t_zoo",
+      "t_park",
+      "t_museum"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "t_two"
+     ]
+    },
+    {
+     "options": [
+      "t_ticket"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Wann fährt er ab?",
+   "steps": [
+    {
+     "options": [
+      "t_when"
+     ]
+    },
+    {
+     "options": [
+      "t_soon"
+     ]
+    },
+    {
+     "options": [
+      "t_platform"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "t_trip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Auf Wiedersehen",
+   "steps": [
+    {
+     "options": [
+      "t_trip"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

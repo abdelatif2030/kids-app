@@ -1,0 +1,233 @@
+{
+ "id": "vet",
+ "lang": "de",
+ "title": "Beim Tierarzt",
+ "emoji": "🐶",
+ "bg": "x_hall",
+ "partner": "x_vet",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Auf Wiedersehen!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "Bis bald!"
+  },
+  {
+   "id": "v_what",
+   "voice": "shop",
+   "text": "Wie kann ich helfen?"
+  },
+  {
+   "id": "v_puppy",
+   "voice": "kid",
+   "text": "Ich habe einen Welpen."
+  },
+  {
+   "id": "v_kitten",
+   "voice": "kid",
+   "text": "Ich habe ein Kätzchen."
+  },
+  {
+   "id": "v_hamster",
+   "voice": "kid",
+   "text": "Ich habe einen Hamster."
+  },
+  {
+   "id": "v_name_q",
+   "voice": "shop",
+   "text": "Wie heißt es?"
+  },
+  {
+   "id": "v_name",
+   "voice": "kid",
+   "text": "Es heißt Lucky."
+  },
+  {
+   "id": "v_sick",
+   "voice": "kid",
+   "text": "Mein Tier hat keinen Hunger."
+  },
+  {
+   "id": "v_look",
+   "voice": "shop",
+   "text": "Lass mich einmal schauen."
+  },
+  {
+   "id": "v_ok",
+   "voice": "shop",
+   "text": "Keine Sorge. Es ist ein kleines Problem."
+  },
+  {
+   "id": "v_water",
+   "voice": "shop",
+   "text": "Gib ihm jeden Tag frisches Wasser."
+  },
+  {
+   "id": "v_love",
+   "voice": "shop",
+   "text": "Haustiere brauchen Liebe und Pflege."
+  },
+  {
+   "id": "v_will",
+   "voice": "kid",
+   "text": "Ich werde gut auf es aufpassen."
+  }
+ ],
+ "pics": {
+  "v_puppy": "x_puppy",
+  "v_kitten": "x_kitten",
+  "v_hamster": "x_hamster"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Das Haustier",
+   "steps": [
+    {
+     "options": [
+      "v_what"
+     ]
+    },
+    {
+     "options": [
+      "v_puppy",
+      "v_kitten",
+      "v_hamster"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "v_name_q"
+     ]
+    },
+    {
+     "options": [
+      "v_name"
+     ]
+    },
+    {
+     "options": [
+      "v_look"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Ein Tier ohne Hunger",
+   "steps": [
+    {
+     "options": [
+      "v_what"
+     ]
+    },
+    {
+     "options": [
+      "v_sick"
+     ]
+    },
+    {
+     "options": [
+      "v_look"
+     ]
+    },
+    {
+     "options": [
+      "v_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Wie man ein Tier pflegt",
+   "steps": [
+    {
+     "options": [
+      "v_water"
+     ]
+    },
+    {
+     "options": [
+      "v_love"
+     ]
+    },
+    {
+     "options": [
+      "v_will"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Auf Wiedersehen",
+   "steps": [
+    {
+     "options": [
+      "v_will"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

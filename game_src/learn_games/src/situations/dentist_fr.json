@@ -1,0 +1,220 @@
+{
+ "id": "dentist",
+ "lang": "fr",
+ "title": "Chez le dentiste",
+ "emoji": "🦷",
+ "bg": "x_hall",
+ "partner": "x_dentist",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Au revoir !"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "À bientôt !"
+  },
+  {
+   "id": "dn_hello",
+   "voice": "shop",
+   "text": "Bonjour ! Entre, s’il te plaît."
+  },
+  {
+   "id": "dn_sit",
+   "voice": "shop",
+   "text": "Assieds-toi sur la chaise."
+  },
+  {
+   "id": "dn_scared",
+   "voice": "kid",
+   "text": "J’ai un peu peur."
+  },
+  {
+   "id": "dn_dont",
+   "voice": "shop",
+   "text": "Ne t’inquiète pas. Ça ne fait pas mal."
+  },
+  {
+   "id": "dn_open",
+   "voice": "shop",
+   "text": "Ouvre la bouche."
+  },
+  {
+   "id": "dn_wide",
+   "voice": "shop",
+   "text": "Un peu plus grand, s’il te plaît."
+  },
+  {
+   "id": "dn_done",
+   "voice": "shop",
+   "text": "C’est fini !"
+  },
+  {
+   "id": "dn_good",
+   "voice": "shop",
+   "text": "Très bien ! Tes dents sont propres."
+  },
+  {
+   "id": "dn_brush",
+   "voice": "shop",
+   "text": "Brosse-toi les dents deux fois par jour."
+  },
+  {
+   "id": "dn_sweets",
+   "voice": "shop",
+   "text": "Ne mange pas trop de bonbons."
+  },
+  {
+   "id": "dn_ok",
+   "voice": "kid",
+   "text": "D’accord, je le ferai."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Entrer",
+   "steps": [
+    {
+     "options": [
+      "dn_hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "dn_sit"
+     ]
+    },
+    {
+     "options": [
+      "dn_scared"
+     ]
+    },
+    {
+     "options": [
+      "dn_dont"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Ouvre grand",
+   "steps": [
+    {
+     "options": [
+      "dn_open"
+     ]
+    },
+    {
+     "options": [
+      "dn_wide"
+     ]
+    },
+    {
+     "options": [
+      "dn_done"
+     ]
+    },
+    {
+     "options": [
+      "dn_good"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Des dents en bonne santé",
+   "steps": [
+    {
+     "options": [
+      "dn_brush"
+     ]
+    },
+    {
+     "options": [
+      "dn_ok"
+     ]
+    },
+    {
+     "options": [
+      "dn_sweets"
+     ]
+    },
+    {
+     "options": [
+      "dn_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Au revoir",
+   "steps": [
+    {
+     "options": [
+      "dn_good"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

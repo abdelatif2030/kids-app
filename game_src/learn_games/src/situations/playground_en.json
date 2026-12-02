@@ -1,0 +1,226 @@
+{
+ "id": "playground",
+ "lang": "en",
+ "title": "At the playground",
+ "emoji": "🛝",
+ "bg": "x_playground",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "See you soon!"
+  },
+  {
+   "id": "g_play",
+   "voice": "shop",
+   "text": "Do you want to play?"
+  },
+  {
+   "id": "g_ball",
+   "voice": "kid",
+   "text": "I want to play with the ball."
+  },
+  {
+   "id": "g_yoyo",
+   "voice": "kid",
+   "text": "I want to play with the yo-yo."
+  },
+  {
+   "id": "g_blocks",
+   "voice": "kid",
+   "text": "I want to play with the blocks."
+  },
+  {
+   "id": "g_great",
+   "voice": "shop",
+   "text": "Great idea!"
+  },
+  {
+   "id": "g_turn",
+   "voice": "shop",
+   "text": "First you, then me."
+  },
+  {
+   "id": "g_share",
+   "voice": "kid",
+   "text": "Let us share."
+  },
+  {
+   "id": "g_fun",
+   "voice": "kid",
+   "text": "This is fun!"
+  },
+  {
+   "id": "g_careful",
+   "voice": "shop",
+   "text": "Be careful, do not run too fast."
+  },
+  {
+   "id": "g_water",
+   "voice": "shop",
+   "text": "Do you want some water?"
+  },
+  {
+   "id": "g_yes",
+   "voice": "kid",
+   "text": "Yes, please."
+  },
+  {
+   "id": "g_home",
+   "voice": "shop",
+   "text": "It is time to go home."
+  },
+  {
+   "id": "g_more",
+   "voice": "kid",
+   "text": "One more minute, please."
+  }
+ ],
+ "pics": {
+  "g_ball": "x_ball",
+  "g_yoyo": "x_yo_yo",
+  "g_blocks": "x_toy_blocks"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Let us play",
+   "steps": [
+    {
+     "options": [
+      "g_play"
+     ]
+    },
+    {
+     "options": [
+      "g_ball",
+      "g_yoyo",
+      "g_blocks"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "g_great"
+     ]
+    },
+    {
+     "options": [
+      "g_fun"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Sharing",
+   "steps": [
+    {
+     "options": [
+      "g_turn"
+     ]
+    },
+    {
+     "options": [
+      "g_share"
+     ]
+    },
+    {
+     "options": [
+      "g_great"
+     ]
+    },
+    {
+     "options": [
+      "g_fun"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Be careful",
+   "steps": [
+    {
+     "options": [
+      "g_careful"
+     ]
+    },
+    {
+     "options": [
+      "g_water"
+     ]
+    },
+    {
+     "options": [
+      "g_yes"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Time to go home",
+   "steps": [
+    {
+     "options": [
+      "g_home"
+     ]
+    },
+    {
+     "options": [
+      "g_more"
+     ]
+    },
+    {
+     "options": [
+      "g_yes"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

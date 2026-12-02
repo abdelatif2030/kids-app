@@ -1,0 +1,264 @@
+{
+ "id": "way",
+ "lang": "de",
+ "title": "Nach dem Weg fragen",
+ "emoji": "🧭",
+ "bg": "x_street",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Gern geschehen."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Kein Problem!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!"
+  },
+  {
+   "id": "w_excuse",
+   "voice": "kid",
+   "text": "Entschuldigung, bitte."
+  },
+  {
+   "id": "w_yes",
+   "voice": "shop",
+   "text": "Ja? Wie kann ich helfen?"
+  },
+  {
+   "id": "w_park",
+   "voice": "kid",
+   "text": "Wo ist der Park?"
+  },
+  {
+   "id": "w_bank",
+   "voice": "kid",
+   "text": "Wo ist die Bank?"
+  },
+  {
+   "id": "w_post",
+   "voice": "kid",
+   "text": "Wo ist die Post?"
+  },
+  {
+   "id": "w_bakery",
+   "voice": "kid",
+   "text": "Wo ist die Bäckerei?"
+  },
+  {
+   "id": "w_straight",
+   "voice": "shop",
+   "text": "Geh geradeaus."
+  },
+  {
+   "id": "w_left",
+   "voice": "shop",
+   "text": "Bieg links ab."
+  },
+  {
+   "id": "w_right",
+   "voice": "shop",
+   "text": "Bieg rechts ab."
+  },
+  {
+   "id": "w_near",
+   "voice": "shop",
+   "text": "Es ist ganz in der Nähe."
+  },
+  {
+   "id": "w_far",
+   "voice": "shop",
+   "text": "Es ist ein bisschen weit."
+  },
+  {
+   "id": "w_light",
+   "voice": "shop",
+   "text": "Warte auf das grüne Licht."
+  },
+  {
+   "id": "w_got",
+   "voice": "kid",
+   "text": "Ich habe verstanden. Danke!"
+  }
+ ],
+ "pics": {
+  "w_park": "x_park",
+  "w_bank": "x_bank",
+  "w_post": "x_post_office",
+  "w_bakery": "x_bakery"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Wo ist es?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_near"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Welcher Weg?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_left",
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Die Straße überqueren",
+   "steps": [
+    {
+     "options": [
+      "w_light"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Ein weiter Weg",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_bank",
+      "w_post"
+     ]
+    },
+    {
+     "options": [
+      "w_far"
+     ]
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

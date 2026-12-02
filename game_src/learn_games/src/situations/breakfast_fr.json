@@ -1,0 +1,240 @@
+{
+ "id": "breakfast",
+ "lang": "fr",
+ "title": "Le petit-déjeuner",
+ "emoji": "🥣",
+ "bg": "x_kitchen",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Bonne matinée !"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !"
+  },
+  {
+   "id": "k_hungry",
+   "voice": "shop",
+   "text": "Tu as faim ?"
+  },
+  {
+   "id": "k_yes",
+   "voice": "kid",
+   "text": "Oui, j’ai faim."
+  },
+  {
+   "id": "k_what",
+   "voice": "shop",
+   "text": "Qu’est-ce que tu veux pour le petit-déjeuner ?"
+  },
+  {
+   "id": "k_cereal",
+   "voice": "kid",
+   "text": "Je veux des céréales."
+  },
+  {
+   "id": "k_pancake",
+   "voice": "kid",
+   "text": "Je veux une crêpe."
+  },
+  {
+   "id": "k_yogurt",
+   "voice": "kid",
+   "text": "Je veux du yaourt."
+  },
+  {
+   "id": "k_sandwich",
+   "voice": "kid",
+   "text": "Je veux un sandwich."
+  },
+  {
+   "id": "k_tea",
+   "voice": "kid",
+   "text": "Je veux du thé."
+  },
+  {
+   "id": "k_soon",
+   "voice": "shop",
+   "text": "D’accord, ce sera bientôt prêt."
+  },
+  {
+   "id": "k_ready",
+   "voice": "shop",
+   "text": "Le petit-déjeuner est prêt !"
+  },
+  {
+   "id": "k_wash",
+   "voice": "shop",
+   "text": "Lave-toi d’abord les mains."
+  },
+  {
+   "id": "k_wash_ok",
+   "voice": "kid",
+   "text": "D’accord, je me lave les mains."
+  },
+  {
+   "id": "k_love",
+   "voice": "shop",
+   "text": "Je t’aime. Passe une bonne journée !"
+  },
+  {
+   "id": "k_love_kid",
+   "voice": "kid",
+   "text": "Moi aussi, je t’aime !"
+  }
+ ],
+ "pics": {
+  "k_cereal": "x_cereal",
+  "k_pancake": "x_pancake",
+  "k_yogurt": "x_yogurt",
+  "k_sandwich": "x_sandwich",
+  "k_tea": "x_tea"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Bonjour !",
+   "steps": [
+    {
+     "options": [
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "k_hungry"
+     ]
+    },
+    {
+     "options": [
+      "k_yes"
+     ]
+    },
+    {
+     "options": [
+      "k_wash"
+     ]
+    },
+    {
+     "options": [
+      "k_wash_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Quoi au petit-déjeuner ?",
+   "steps": [
+    {
+     "options": [
+      "k_what"
+     ]
+    },
+    {
+     "options": [
+      "k_cereal",
+      "k_pancake",
+      "k_yogurt",
+      "k_sandwich",
+      "k_tea"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "k_soon"
+     ]
+    },
+    {
+     "options": [
+      "k_ready"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Le petit-déjeuner est prêt",
+   "steps": [
+    {
+     "options": [
+      "k_ready"
+     ]
+    },
+    {
+     "options": [
+      "k_wash"
+     ]
+    },
+    {
+     "options": [
+      "k_wash_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "En route pour l’école",
+   "steps": [
+    {
+     "options": [
+      "k_love"
+     ]
+    },
+    {
+     "options": [
+      "k_love_kid"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

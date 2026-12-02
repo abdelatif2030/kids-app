@@ -1,0 +1,264 @@
+{
+ "id": "way",
+ "lang": "fr",
+ "title": "Demander son chemin",
+ "emoji": "🧭",
+ "bg": "x_street",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "De rien."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Pas de problème !"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !"
+  },
+  {
+   "id": "w_excuse",
+   "voice": "kid",
+   "text": "Excusez-moi, s’il vous plaît."
+  },
+  {
+   "id": "w_yes",
+   "voice": "shop",
+   "text": "Oui ? Comment puis-je aider ?"
+  },
+  {
+   "id": "w_park",
+   "voice": "kid",
+   "text": "Où est le parc ?"
+  },
+  {
+   "id": "w_bank",
+   "voice": "kid",
+   "text": "Où est la banque ?"
+  },
+  {
+   "id": "w_post",
+   "voice": "kid",
+   "text": "Où est la poste ?"
+  },
+  {
+   "id": "w_bakery",
+   "voice": "kid",
+   "text": "Où est la boulangerie ?"
+  },
+  {
+   "id": "w_straight",
+   "voice": "shop",
+   "text": "Va tout droit."
+  },
+  {
+   "id": "w_left",
+   "voice": "shop",
+   "text": "Tourne à gauche."
+  },
+  {
+   "id": "w_right",
+   "voice": "shop",
+   "text": "Tourne à droite."
+  },
+  {
+   "id": "w_near",
+   "voice": "shop",
+   "text": "C’est tout près."
+  },
+  {
+   "id": "w_far",
+   "voice": "shop",
+   "text": "C’est un peu loin."
+  },
+  {
+   "id": "w_light",
+   "voice": "shop",
+   "text": "Attends le feu vert."
+  },
+  {
+   "id": "w_got",
+   "voice": "kid",
+   "text": "J’ai compris. Merci !"
+  }
+ ],
+ "pics": {
+  "w_park": "x_park",
+  "w_bank": "x_bank",
+  "w_post": "x_post_office",
+  "w_bakery": "x_bakery"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Où est-ce ?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_near"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Quel chemin ?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_left",
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Traverser la rue",
+   "steps": [
+    {
+     "options": [
+      "w_light"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Un long chemin",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_bank",
+      "w_post"
+     ]
+    },
+    {
+     "options": [
+      "w_far"
+     ]
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

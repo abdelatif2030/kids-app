@@ -1,0 +1,299 @@
+{
+ "id": "bakery",
+ "lang": "de",
+ "title": "In der Bäckerei",
+ "emoji": "🥐",
+ "bg": "x_bakery",
+ "partner": "x_baker",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hallo!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!"
+  },
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Guten Morgen!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Gern geschehen."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Kein Problem!"
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Bitte schön."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Hier ist es."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Auf Wiedersehen!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "Bis bald!"
+  },
+  {
+   "id": "fresh",
+   "voice": "shop",
+   "text": "Das Brot ist heute frisch."
+  },
+  {
+   "id": "b_what",
+   "voice": "shop",
+   "text": "Was hättest du gern?"
+  },
+  {
+   "id": "b_bread",
+   "voice": "kid",
+   "text": "Ich hätte gern Brot, bitte."
+  },
+  {
+   "id": "b_cake",
+   "voice": "kid",
+   "text": "Ich hätte gern einen Kuchen, bitte."
+  },
+  {
+   "id": "b_pancake",
+   "voice": "kid",
+   "text": "Ich hätte gern einen Pfannkuchen, bitte."
+  },
+  {
+   "id": "b_choc",
+   "voice": "kid",
+   "text": "Ich hätte gern Schokolade, bitte."
+  },
+  {
+   "id": "b_how_many",
+   "voice": "shop",
+   "text": "Wie viele möchtest du?"
+  },
+  {
+   "id": "b_one",
+   "voice": "kid",
+   "text": "Eins, bitte."
+  },
+  {
+   "id": "b_two",
+   "voice": "kid",
+   "text": "Zwei, bitte."
+  },
+  {
+   "id": "b_three",
+   "voice": "kid",
+   "text": "Drei, bitte."
+  },
+  {
+   "id": "b_warm",
+   "voice": "shop",
+   "text": "Vorsicht, es ist noch warm."
+  },
+  {
+   "id": "b_smells",
+   "voice": "kid",
+   "text": "Das riecht so gut!"
+  },
+  {
+   "id": "b_packed",
+   "voice": "shop",
+   "text": "Ich packe es in eine Tüte."
+  }
+ ],
+ "pics": {
+  "b_bread": "o_bread",
+  "b_cake": "x_cake",
+  "b_pancake": "x_pancake",
+  "b_choc": "x_chocolate"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Ein frisches Brot",
+   "steps": [
+    {
+     "options": [
+      "hello",
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "fresh"
+     ]
+    },
+    {
+     "options": [
+      "b_smells"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Etwas Leckeres wählen",
+   "steps": [
+    {
+     "options": [
+      "b_what"
+     ]
+    },
+    {
+     "options": [
+      "b_bread",
+      "b_cake",
+      "b_pancake",
+      "b_choc"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Wie viele?",
+   "steps": [
+    {
+     "options": [
+      "b_what"
+     ]
+    },
+    {
+     "options": [
+      "b_cake",
+      "b_pancake"
+     ]
+    },
+    {
+     "options": [
+      "b_how_many"
+     ]
+    },
+    {
+     "options": [
+      "b_one",
+      "b_two",
+      "b_three"
+     ]
+    },
+    {
+     "options": [
+      "b_packed"
+     ]
+    },
+    {
+     "options": [
+      "b_warm"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Tschüss in der Bäckerei",
+   "steps": [
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

@@ -1,0 +1,265 @@
+{
+ "id": "train",
+ "lang": "fr",
+ "title": "À la gare",
+ "emoji": "🚆",
+ "bg": "x_train_station",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Bonjour !"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Au revoir !"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "À bientôt !"
+  },
+  {
+   "id": "t_where",
+   "voice": "shop",
+   "text": "Où veux-tu aller ?"
+  },
+  {
+   "id": "t_beach",
+   "voice": "kid",
+   "text": "Je veux aller à la plage."
+  },
+  {
+   "id": "t_zoo",
+   "voice": "kid",
+   "text": "Je veux aller au zoo."
+  },
+  {
+   "id": "t_park",
+   "voice": "kid",
+   "text": "Je veux aller au parc."
+  },
+  {
+   "id": "t_museum",
+   "voice": "kid",
+   "text": "Je veux aller au musée."
+  },
+  {
+   "id": "t_one",
+   "voice": "kid",
+   "text": "Un billet, s’il vous plaît."
+  },
+  {
+   "id": "t_two",
+   "voice": "kid",
+   "text": "Deux billets, s’il vous plaît."
+  },
+  {
+   "id": "t_ticket",
+   "voice": "shop",
+   "text": "Voici votre billet."
+  },
+  {
+   "id": "t_platform",
+   "voice": "shop",
+   "text": "Le train part du quai deux."
+  },
+  {
+   "id": "t_when",
+   "voice": "kid",
+   "text": "Quand part le train ?"
+  },
+  {
+   "id": "t_soon",
+   "voice": "shop",
+   "text": "Dans cinq minutes."
+  },
+  {
+   "id": "t_trip",
+   "voice": "shop",
+   "text": "Bon voyage !"
+  }
+ ],
+ "pics": {
+  "t_beach": "x_beach",
+  "t_zoo": "x_zoo",
+  "t_park": "x_park",
+  "t_museum": "x_museum"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Un billet",
+   "steps": [
+    {
+     "options": [
+      "t_where"
+     ]
+    },
+    {
+     "options": [
+      "t_beach",
+      "t_zoo",
+      "t_park",
+      "t_museum"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "t_one"
+     ]
+    },
+    {
+     "options": [
+      "t_ticket"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "t_trip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Deux billets",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "t_where"
+     ]
+    },
+    {
+     "options": [
+      "t_beach",
+      "t_zoo",
+      "t_park",
+      "t_museum"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "t_two"
+     ]
+    },
+    {
+     "options": [
+      "t_ticket"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Quand part-il ?",
+   "steps": [
+    {
+     "options": [
+      "t_when"
+     ]
+    },
+    {
+     "options": [
+      "t_soon"
+     ]
+    },
+    {
+     "options": [
+      "t_platform"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "t_trip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Au revoir",
+   "steps": [
+    {
+     "options": [
+      "t_trip"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

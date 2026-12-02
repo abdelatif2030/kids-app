@@ -1,0 +1,332 @@
+{
+ "id": "restaurant",
+ "lang": "en",
+ "title": "At the restaurant",
+ "emoji": "🍽️",
+ "bg": "x_restaurant",
+ "partner": "x_waiter",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "You are welcome."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "No problem!"
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Here you are."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Here it is."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Goodbye!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "See you soon!"
+  },
+  {
+   "id": "welcome1",
+   "voice": "shop",
+   "text": "Welcome!"
+  },
+  {
+   "id": "table",
+   "voice": "shop",
+   "text": "Here is your table."
+  },
+  {
+   "id": "menu",
+   "voice": "shop",
+   "text": "Here is the menu."
+  },
+  {
+   "id": "what_eat",
+   "voice": "shop",
+   "text": "What would you like to eat?"
+  },
+  {
+   "id": "eat_spaghetti",
+   "voice": "kid",
+   "text": "I would like spaghetti, please."
+  },
+  {
+   "id": "eat_burger",
+   "voice": "kid",
+   "text": "I would like a burger, please."
+  },
+  {
+   "id": "eat_sandwich",
+   "voice": "kid",
+   "text": "I would like a sandwich, please."
+  },
+  {
+   "id": "eat_salad",
+   "voice": "kid",
+   "text": "I would like a salad, please."
+  },
+  {
+   "id": "eat_soup",
+   "voice": "kid",
+   "text": "I would like soup, please."
+  },
+  {
+   "id": "eat_fries",
+   "voice": "kid",
+   "text": "I would like fries, please."
+  },
+  {
+   "id": "good_choice",
+   "voice": "shop",
+   "text": "Good choice!"
+  },
+  {
+   "id": "enjoy",
+   "voice": "shop",
+   "text": "Enjoy your meal!"
+  },
+  {
+   "id": "delicious",
+   "voice": "kid",
+   "text": "It is delicious!"
+  },
+  {
+   "id": "drink_q",
+   "voice": "shop",
+   "text": "What would you like to drink?"
+  },
+  {
+   "id": "drink_lemonade",
+   "voice": "kid",
+   "text": "Lemonade, please."
+  },
+  {
+   "id": "drink_tea",
+   "voice": "kid",
+   "text": "Tea, please."
+  },
+  {
+   "id": "drink_mango",
+   "voice": "kid",
+   "text": "Mango juice, please."
+  },
+  {
+   "id": "coming",
+   "voice": "shop",
+   "text": "It is coming soon."
+  },
+  {
+   "id": "more_q",
+   "voice": "shop",
+   "text": "Do you want anything else?"
+  },
+  {
+   "id": "no_thanks",
+   "voice": "kid",
+   "text": "No, thank you."
+  },
+  {
+   "id": "bill_pls",
+   "voice": "kid",
+   "text": "The bill, please."
+  },
+  {
+   "id": "bill_here",
+   "voice": "shop",
+   "text": "Here is the bill."
+  }
+ ],
+ "pics": {
+  "eat_spaghetti": "x_spaghetti",
+  "eat_burger": "x_burger",
+  "eat_sandwich": "x_sandwich",
+  "eat_salad": "x_salad",
+  "eat_soup": "x_lentil_soup",
+  "eat_fries": "x_french_fries",
+  "drink_lemonade": "x_lemonade",
+  "drink_tea": "x_tea",
+  "drink_mango": "x_mango_juice"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "A table for you",
+   "steps": [
+    {
+     "options": [
+      "welcome1"
+     ]
+    },
+    {
+     "options": [
+      "table"
+     ]
+    },
+    {
+     "options": [
+      "menu"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Ordering food",
+   "steps": [
+    {
+     "options": [
+      "what_eat"
+     ]
+    },
+    {
+     "options": [
+      "eat_spaghetti",
+      "eat_burger",
+      "eat_sandwich",
+      "eat_salad",
+      "eat_soup",
+      "eat_fries"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "good_choice"
+     ]
+    },
+    {
+     "options": [
+      "enjoy"
+     ]
+    },
+    {
+     "options": [
+      "delicious"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Ordering a drink",
+   "steps": [
+    {
+     "options": [
+      "drink_q"
+     ]
+    },
+    {
+     "options": [
+      "drink_lemonade",
+      "drink_tea",
+      "drink_mango"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "coming"
+     ]
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "The bill",
+   "steps": [
+    {
+     "options": [
+      "more_q"
+     ]
+    },
+    {
+     "options": [
+      "no_thanks"
+     ]
+    },
+    {
+     "options": [
+      "bill_pls"
+     ]
+    },
+    {
+     "options": [
+      "bill_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

@@ -31,6 +31,10 @@ const STYLE = `
 .sit-opt.fade{opacity:.35;transform:scale(.94)}
 .sit-opt.ok{background:linear-gradient(180deg,#6ae08a,#2fa85a);box-shadow:0 calc(var(--u)*.9) 0 #1a6a3a}
 .sit-hint{width:100%;text-align:center;font-weight:800;color:#6a3ad0;font-size:calc(var(--u)*4)}
+.sit-grid{background:rgba(40,30,90,.18);display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*34),1fr));gap:calc(var(--u)*3);align-content:start;overflow-y:auto;padding:calc(var(--u)*14) calc(var(--u)*4) calc(var(--u)*4)}
+.sit-tile{font-family:inherit;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:calc(var(--u)*2.5);min-height:calc(var(--u)*28);border-radius:calc(var(--u)*4);background:#fff;box-shadow:0 calc(var(--u)*.9) 0 #c9b8ff;color:#3a2a6a;font-weight:900}
+.sit-tile-e{font-size:calc(var(--u)*12)}
+.sit-tile-n{font-size:calc(var(--u)*4.2);text-align:center}
 .sit-list{display:flex;flex-direction:column;gap:calc(var(--u)*2.2);width:100%}
 `;
 
@@ -42,21 +46,29 @@ function ensureStyle() {
 /** The tile of the «اتعلّم» home: null when the language has no situation yet. */
 export function situationsTile(lang) {
   const list = situationsFor(lang);
-  return list.length ? { id: 'situations', emoji: '🛒', name: t('title', lang), count: list.reduce((n, s) => n + s.dialogues.length, 0) } : null;
+  return list.length ? { id: 'situations', emoji: list[0].emoji || '🛒', name: t('title', lang), count: list.reduce((n, s) => n + s.dialogues.length, 0) } : null;
 }
 
-/** The list of the language's situations and their dialogues. [game] is the Game of letters/main.js (sh = shell, _learnHome to go back). */
+/** The list of the language's situations: one big tile each (emoji + name); a tile opens the dialogues of that situation. */
 export function openSituations(game, lang) {
   ensureStyle();
   const sh = game.sh;
   sh.clear();
   sh.layer.append(h('div', { class: 'lk-top' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); game._learnHome(); } }, '→'), h('span'), sh.soundBtn()));
-  const cards = [];
-  for (const s of situationsFor(lang)) {
-    const btns = s.dialogues.map((d) => h('button', { class: 'lk-btn', dir: 'ltr', onclick: () => { sh.sound.play('tap'); playDialogue(game, lang, s, d.id); } }, d.title));
-    cards.push(h('div', { class: 'lk-card', style: 'width:min(92vw,calc(var(--u)*90))' }, h('div', { class: 'lk-title', dir: 'ltr' }, `🛒 ${s.title}`), h('div', { class: 'sit-list' }, btns)));
-  }
-  sh.layer.append(h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.18)' }, ...cards));
+  const tiles = situationsFor(lang).map((s) => h('button', { class: 'sit-tile', dir: 'ltr', onclick: () => { sh.sound.play('tap'); openSituation(game, lang, s); } },
+    h('span', { class: 'sit-tile-e' }, s.emoji || '🛒'), h('span', { class: 'sit-tile-n' }, s.title)));
+  sh.layer.append(h('div', { class: 'lk-dim sit-grid' }, ...tiles));
+}
+
+/** The dialogues of one situation (four short talks). */
+export function openSituation(game, lang, s) {
+  ensureStyle();
+  const sh = game.sh;
+  sh.clear();
+  sh.layer.append(h('div', { class: 'lk-top' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); openSituations(game, lang); } }, '→'), h('span'), sh.soundBtn()));
+  const btns = s.dialogues.map((d) => h('button', { class: 'lk-btn', dir: 'ltr', onclick: () => { sh.sound.play('tap'); playDialogue(game, lang, s, d.id); } }, d.title));
+  sh.layer.append(h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.18)' },
+    h('div', { class: 'lk-card', style: 'width:min(92vw,calc(var(--u)*90))' }, h('div', { class: 'lk-title', dir: 'ltr' }, `${s.emoji || '🛒'} ${s.title}`), h('div', { class: 'sit-list' }, btns))));
 }
 
 /** Plays one dialogue: line by line, with the choice steps. */
@@ -68,11 +80,11 @@ export function playDialogue(game, lang, data, dialogueId) {
   const kidPic = run.character.id === 'girl' ? 'girl_idle' : 'boy_idle';
   sh.clear();
   const bubble = h('div', { class: 'sit-bubble', dir: 'ltr' });
-  const shop = h('div', { class: 'sit-fig' }, h('img', { src: art('x_shopkeeper'), alt: '' }));
+  const shop = h('div', { class: 'sit-fig' }, h('img', { src: art(data.partner || 'x_shopkeeper'), alt: '' }));
   const kid = h('div', { class: 'sit-fig' }, h('img', { src: art(kidPic), alt: '' }), h('div', { class: 'sit-name', dir: 'ltr' }, run.character.name)); // the name tag tells the child who this is
   const stage = h('div', { class: 'sit-stage' }, shop, kid);
   const ctl = h('div', { class: 'sit-ctl' });
-  const root = h('div', { class: 'sit', style: `background-image:url(${art('x_market')})` }, h('div', { class: 'lk-top', style: 'position:absolute;top:0;left:0;right:0' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); openSituations(game, lang); } }, '→'), h('span'), sh.soundBtn()), stage, ctl);
+  const root = h('div', { class: 'sit', style: `background-image:url(${art(data.bg || 'x_market')})` }, h('div', { class: 'lk-top', style: 'position:absolute;top:0;left:0;right:0' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); openSituation(game, lang, data); } }, '→'), h('span'), sh.soundBtn()), stage, ctl);
   sh.layer.append(root);
 
   const say = (line) => sh.speak([{ t: line.text, lang, optional: true }]);
@@ -88,7 +100,7 @@ export function playDialogue(game, lang, data, dialogueId) {
   let i = 0;
   const finish = () => {
     for (const f of [shop, kid]) f.classList.remove('dim');
-    sh.finishCard(data.title, '🛒', () => playDialogue(game, lang, data, dialogueId), null, () => openSituations(game, lang));
+    sh.finishCard(data.title, data.emoji || '🛒', () => playDialogue(game, lang, data, dialogueId), null, () => openSituation(game, lang, data));
   };
   const nextBtn = (ok) => h('button', { class: 'lk-btn', style: 'width:auto;min-width:calc(var(--u)*34)', onclick: () => { sh.sound.play('tap'); i++; ok(); } }, t('next', lang));
 
