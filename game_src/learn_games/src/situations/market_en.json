@@ -1,0 +1,39 @@
+{
+  "id": "market",
+  "lang": "en",
+  "title": "At the market",
+  "ages": [4, 8],
+  "note": "No character names anywhere. Two voices: the shopkeeper (shop) and the child (kid). Pictures: the app's existing food pictures (thing ids below); nothing new to draw.",
+  "items": [
+    { "word": "apple", "thing": "apple", "a": "an" },
+    { "word": "banana", "thing": "banana", "a": "a" },
+    { "word": "bread", "thing": "o_bread", "a": "" },
+    { "word": "milk", "thing": "o_milk", "a": "" },
+    { "word": "cheese", "thing": "o_cheese", "a": "" }
+  ],
+  "phrases": [
+    { "id": "hello", "voice": "shop", "text": "Hello!" },
+    { "id": "what_want", "voice": "shop", "text": "What do you want?" },
+    { "id": "want_apple", "voice": "kid", "text": "I want an apple, please.", "item": "apple" },
+    { "id": "want_banana", "voice": "kid", "text": "I want a banana, please.", "item": "banana" },
+    { "id": "want_bread", "voice": "kid", "text": "I want bread, please.", "item": "bread" },
+    { "id": "want_milk", "voice": "kid", "text": "I want milk, please.", "item": "milk" },
+    { "id": "want_cheese", "voice": "kid", "text": "I want cheese, please.", "item": "cheese" },
+    { "id": "how_much", "voice": "kid", "text": "How much is it?" },
+    { "id": "is_two", "voice": "shop", "text": "It is two pounds." },
+    { "id": "is_five", "voice": "shop", "text": "It is five pounds." },
+    { "id": "is_ten", "voice": "shop", "text": "It is ten pounds." },
+    { "id": "here_you_are", "voice": "shop", "text": "Here you are." },
+    { "id": "thank_you", "voice": "kid", "text": "Thank you!" },
+    { "id": "welcome", "voice": "shop", "text": "You are welcome." },
+    { "id": "milk_or_juice", "voice": "shop", "text": "Do you want milk or juice?" },
+    { "id": "milk_please", "voice": "kid", "text": "Milk, please." },
+    { "id": "juice_please", "voice": "kid", "text": "Juice, please." },
+    { "id": "goodbye", "voice": "shop", "text": "Goodbye!" }
+  ],
+  "dialogues": [
+    { "id": "d1", "title": "Buying an apple", "lines": ["hello", "what_want", "want_apple", "here_you_are", "thank_you"], "choice": { "at": "want_apple", "wrong": ["want_banana", "want_bread"] } },
+    { "id": "d2", "title": "How much?", "lines": ["want_bread", "how_much", "is_five", "here_you_are", "thank_you", "goodbye"], "choice": { "at": "is_five", "wrong": ["is_two", "is_ten"], "picture": "price" } },
+    { "id": "d3", "title": "Milk or juice?", "lines": ["milk_or_juice", "milk_please", "here_you_are", "thank_you", "welcome"], "choice": { "at": "milk_please", "wrong": ["juice_please"] } }
+  ]
+}
