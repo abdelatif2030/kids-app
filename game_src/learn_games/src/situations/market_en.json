@@ -3,37 +3,74 @@
   "lang": "en",
   "title": "At the market",
   "ages": [4, 8],
-  "note": "No character names anywhere. Two voices: the shopkeeper (shop) and the child (kid). Pictures: the app's existing food pictures (thing ids below); nothing new to draw.",
+  "note": "Every step lists several lines (options) and the game picks one at random each time, so the dialogue is never the same twice. The child in the picture is randomly a boy (Adam) or a girl (Nour): the name line follows the picture, NOT the player's own gender (gender is optional in the app and never used to choose content). Two recorded voices: shop (the shopkeeper) and kid (one neutral child voice for both). Pictures: the app's existing food pictures.",
+  "characters": [ { "id": "boy", "name": "Adam", "nameLine": "name_adam" }, { "id": "girl", "name": "Nour", "nameLine": "name_nour" } ],
   "items": [
-    { "word": "apple", "thing": "apple", "a": "an" },
-    { "word": "banana", "thing": "banana", "a": "a" },
-    { "word": "bread", "thing": "o_bread", "a": "" },
-    { "word": "milk", "thing": "o_milk", "a": "" },
-    { "word": "cheese", "thing": "o_cheese", "a": "" }
+    { "word": "apple", "thing": "apple" }, { "word": "banana", "thing": "banana" }, { "word": "bread", "thing": "o_bread" },
+    { "word": "milk", "thing": "o_milk" }, { "word": "cheese", "thing": "o_cheese" }
   ],
   "phrases": [
     { "id": "hello", "voice": "shop", "text": "Hello!" },
+    { "id": "hi", "voice": "shop", "text": "Hi there!" },
+    { "id": "good_morning", "voice": "shop", "text": "Good morning!" },
+    { "id": "hello_kid", "voice": "kid", "text": "Hello!" },
+    { "id": "hi_kid", "voice": "kid", "text": "Hi!" },
+    { "id": "name_q", "voice": "shop", "text": "What is your name?" },
+    { "id": "name_adam", "voice": "kid", "text": "My name is Adam." },
+    { "id": "name_nour", "voice": "kid", "text": "My name is Nour." },
+    { "id": "nice_to_meet", "voice": "shop", "text": "Nice to meet you!" },
     { "id": "what_want", "voice": "shop", "text": "What do you want?" },
+    { "id": "can_i_help", "voice": "shop", "text": "Can I help you?" },
     { "id": "want_apple", "voice": "kid", "text": "I want an apple, please.", "item": "apple" },
     { "id": "want_banana", "voice": "kid", "text": "I want a banana, please.", "item": "banana" },
     { "id": "want_bread", "voice": "kid", "text": "I want bread, please.", "item": "bread" },
     { "id": "want_milk", "voice": "kid", "text": "I want milk, please.", "item": "milk" },
     { "id": "want_cheese", "voice": "kid", "text": "I want cheese, please.", "item": "cheese" },
+    { "id": "have_apple", "voice": "kid", "text": "Can I have an apple, please?", "item": "apple" },
+    { "id": "have_banana", "voice": "kid", "text": "Can I have a banana, please?", "item": "banana" },
+    { "id": "have_bread", "voice": "kid", "text": "Can I have some bread, please?", "item": "bread" },
     { "id": "how_much", "voice": "kid", "text": "How much is it?" },
+    { "id": "how_much2", "voice": "kid", "text": "How much, please?" },
     { "id": "is_two", "voice": "shop", "text": "It is two pounds." },
     { "id": "is_five", "voice": "shop", "text": "It is five pounds." },
     { "id": "is_ten", "voice": "shop", "text": "It is ten pounds." },
     { "id": "here_you_are", "voice": "shop", "text": "Here you are." },
+    { "id": "here_it_is", "voice": "shop", "text": "Here it is." },
     { "id": "thank_you", "voice": "kid", "text": "Thank you!" },
+    { "id": "thanks", "voice": "kid", "text": "Thanks a lot!" },
     { "id": "welcome", "voice": "shop", "text": "You are welcome." },
+    { "id": "no_problem", "voice": "shop", "text": "No problem!" },
     { "id": "milk_or_juice", "voice": "shop", "text": "Do you want milk or juice?" },
     { "id": "milk_please", "voice": "kid", "text": "Milk, please." },
     { "id": "juice_please", "voice": "kid", "text": "Juice, please." },
-    { "id": "goodbye", "voice": "shop", "text": "Goodbye!" }
+    { "id": "goodbye", "voice": "shop", "text": "Goodbye!" },
+    { "id": "bye", "voice": "shop", "text": "See you soon!" }
   ],
   "dialogues": [
-    { "id": "d1", "title": "Buying an apple", "lines": ["hello", "what_want", "want_apple", "here_you_are", "thank_you"], "choice": { "at": "want_apple", "wrong": ["want_banana", "want_bread"] } },
-    { "id": "d2", "title": "How much?", "lines": ["want_bread", "how_much", "is_five", "here_you_are", "thank_you", "goodbye"], "choice": { "at": "is_five", "wrong": ["is_two", "is_ten"], "picture": "price" } },
-    { "id": "d3", "title": "Milk or juice?", "lines": ["milk_or_juice", "milk_please", "here_you_are", "thank_you", "welcome"], "choice": { "at": "milk_please", "wrong": ["juice_please"] } }
-  ]
+    { "id": "d0", "title": "Hello, what is your name?", "steps": [
+      { "options": ["hello", "hi", "good_morning"] },
+      { "options": ["hello_kid", "hi_kid"] },
+      { "options": ["name_q"] },
+      { "options": ["@name"], "choice": "name" },
+      { "options": ["nice_to_meet"] } ] },
+    { "id": "d1", "title": "Buying something", "steps": [
+      { "options": ["what_want", "can_i_help"] },
+      { "options": ["@want"], "choice": "item" },
+      { "options": ["here_you_are", "here_it_is"] },
+      { "options": ["thank_you", "thanks"] },
+      { "options": ["welcome", "no_problem"] } ] },
+    { "id": "d2", "title": "How much?", "steps": [
+      { "options": ["@want"] },
+      { "options": ["how_much", "how_much2"] },
+      { "options": ["is_two", "is_five", "is_ten"], "choice": "price" },
+      { "options": ["here_you_are", "here_it_is"] },
+      { "options": ["thank_you", "thanks"] },
+      { "options": ["goodbye", "bye"] } ] },
+    { "id": "d3", "title": "Milk or juice?", "steps": [
+      { "options": ["milk_or_juice"] },
+      { "options": ["milk_please", "juice_please"], "choice": "drink" },
+      { "options": ["here_you_are", "here_it_is"] },
+      { "options": ["thank_you", "thanks"] } ] }
+  ],
+  "slots": { "@name": ["name_adam", "name_nour"], "@want": ["want_apple", "want_banana", "want_bread", "want_milk", "want_cheese", "have_apple", "have_banana", "have_bread"] }
 }
