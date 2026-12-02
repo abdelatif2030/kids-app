@@ -22,6 +22,7 @@ import { NUMBERS } from '../kit/words.js';
 import { LEVELS, ALL_LEVELS, EVERY_LEVEL, ARABIC_LEVELS, TOPIC_LEVELS, LevelPlay, levelsFor, cheer } from './levels.js';
 import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS } from '../english/levels.js';
 import { learnSections, numberItem } from '../learn/sections.js';
+import { situationsTile, openSituations } from '../situations/screen.js';
 import { EXTRA_DEFS } from '../learn/extra.js';
 import { nextNumber, prevNumber } from '../learn/numbers.js';
 import { gen as learnLine } from '../learn/lines.js';
@@ -576,6 +577,9 @@ class Game {
     const lang = this._lang();
     const tiles = this._learnData().map((s) => h('button', { class: 'lw-tile lw-lsec', 'aria-label': s.name, onclick: () => { sh.sound.play('tap'); this._learnOpen(s.id, 0, true); } },
       h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name)) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
+    const sit = situationsTile(lang); // «مواقف» (owner 2026-12-02): everyday dialogues; only for a language that has situations
+    if (sit) tiles.push(h('button', { class: 'lw-tile lw-lsec', 'aria-label': sit.name, onclick: () => { sh.sound.play('tap'); openSituations(this, lang); } },
+      h('i', {}, sit.emoji), h('span', { class: 'lw-bi' }, h('em', {}, 'مواقف'), h('small', { dir: 'ltr' }, sit.name)), h('small', { dir: 'ltr' }, String(sit.count))));
     const grid = h('div', { class: 'lw-grid lw-lgrid' }, tiles);
     const card = h('div', { class: `lw-card lw-learn${lang === 'ar' ? '' : ' lw-en'}` },
       h('div', { class: 'lw-title' }, this._lt('اختار رحلتك 📚', 'Choose your journey 📚', 'Wähle deine Reise 📚', 'Choisis ton voyage 📚', 'Scegli il tuo viaggio 📚')),
