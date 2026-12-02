@@ -599,7 +599,7 @@ class Game {
     const dim = h('div', { class: 'hf-dim hf-win' }, h('div', { class: 'hf-panel' },
       h('div', { class: 'hf-title' }, '🎉 ', t('done')),
       h('div', { class: 'hf-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= r.stars ? '' : 'off' }, '⭐'))),
-      h('div', { class: 'hf-pill', style: 'font-size:calc(var(--u)*5.4)' }, h('span', { class: 'hf-coin' }), '+', num(earned)),
+      h('div', { class: 'hf-pill', style: 'font-size:calc(var(--u)*4.8)' }, h('span', { class: 'hf-coin' }), '+', num(earned)),
       made.length ? h('div', { style: 'font-weight:900' }, t('made')) : null,
       made.length ? h('div', { class: 'hf-made' }, made.map(([k, ic]) => h('div', {}, h('b', {}, ic, ' ', num(Math.round(sold[k] / 10))), h('span', {}, t(k))))) : null,
       r.animals ? h('div', { style: 'font-weight:900' }, `🐑 ${t('animals')}: ${num(r.penned)}/${num(r.animals)}`) : null,
