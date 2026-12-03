@@ -248,8 +248,10 @@ void main() {
       final allowed = {
         'getUserMedia': 'lib/family/call_engine.dart',
         'hasPermission': 'lib/family/voice_io.dart',
+        // dictation and the voice navigator both start listening only when a person presses a microphone
         'SpeechToText()': 'lib/assistant/dictation.dart',
       };
+      const extra = {'SpeechToText()': 'lib/voice_nav/engine.dart', 'hasPermission': 'lib/voice_nav/engine.dart'};
       final files = Directory('lib')
           .listSync(recursive: true)
           .whereType<File>()
@@ -259,7 +261,7 @@ void main() {
           for (final f in files)
             if (f.readAsStringSync().contains(e.key)) f.path.replaceAll(r'\', '/'), // Windows lists backslashes
         ];
-        expect(hits, [e.value], reason: e.key);
+        expect(hits..sort(), ([e.value, if (extra[e.key] != null) extra[e.key]!]..sort()), reason: e.key);
       }
       final main = File('lib/main.dart').readAsStringSync();
       for (final w in [

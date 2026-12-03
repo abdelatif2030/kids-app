@@ -21,7 +21,7 @@ class VoiceMicButton extends StatefulWidget {
   final ChildProfile child;
   final void Function(int tab) setTab;
   final double size;
-  const VoiceMicButton({super.key, required this.child, required this.setTab, this.size = 76});
+  const VoiceMicButton({super.key, required this.child, required this.setTab, this.size = 56});
 
   @override
   State<VoiceMicButton> createState() => _VoiceMicButtonState();
