@@ -13,7 +13,7 @@ flutter build web --release --no-web-resources-cdn -o "$out" \
   --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
   --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
   --dart-define=FIREBASE_AUTH_DOMAIN="$FIREBASE_AUTH_DOMAIN" \
-  --dart-define=LESSONS_BASE_URL="${LESSONS_BASE_URL:-}"
+  --dart-define=LESSONS_BASE_URL="${LESSONS_BASE_URL:-}" ${EXTRA_DART_DEFINES:-}
 cp tool/headers_login "$out/_headers"
 # Start downloading the Firebase scripts at once, while the big app files download (the app would otherwise fetch them one
 # after another only after it has started, and the first screen waits for them). Same files and version the plugin loads
