@@ -154,3 +154,81 @@ event stream at the button (`pointerdown` vs `click`) will show which event
 his stack delivers — useful confirmation of the diagnosis, not a condition
 for the fix.
 
+---
+
+## D1 third fix — the tap's ghost `click` exits the game (2026-12-03)
+
+**Barq's cycle-1 evidence on the pushed second fix (remote `181b8d7523`, game.js
+MD5 `29527358…`, 2026-12-03 07:43–07:52Z, 844×390):** identical signature to
+fix 1 — hit-test passes (`elementFromPoint` → `BUTTON.hf-round hf-back`) but a
+real tap leaves `mode=map`, `L1:FAIL(stall)`, `FINISH mode=play`, 0 errors,
+0 failed requests. The pointerdown hypothesis is DEAD: pointerdown demonstrably
+fires and navigates in real Chromium (below), yet Barq's cycle still fails.
+
+**Diagnosis (this session, real headless Chromium 158 driven over CDP, game
+served standalone at 844×390, render loop paused only so CDP evaluates stay
+fast; full event stream + `HungryFrog.last.mode` timeline + `post()` log):**
+
+- The tap's `pointerdown` DOES reach the button and `showMenu()` DOES run
+  (`mode=map` → `menu`, verified in every scenario below). The navigation is
+  not the failing part.
+- What the pointerdown navigation **leaves behind** is the defect: `showMenu()`
+  synchronously replaces the layer, so the tap's `pointerup` and its
+  compatibility `click` re-target to the element now sitting at the tap point —
+  the menu's **EXIT button**, which occupies the exact same top-left slot
+  (`_tl()`, same 46px `shared_controls` size). The log proves it: after the
+  tap, `pointerup`/`mousedown`/`mouseup`/`click` all land on `BUTTON.hf-round`
+  (no `hf-back` class — that is the exit button, not the back button) and the
+  harness records `post({type:'save'})` followed by `post({type:'exit'})`. In
+  the real app that `exit` pops the game view: the player taps "back" on the
+  map and the game EXITS instead of showing the menu. A mouse click produces
+  no click at all (common-ancestor = layer) and no exit post, which is why
+  desktop-style checks pass while the touch-first recheck fails.
+- Hypothesis tests, all on the fix-2 build: clean touch tap → menu + exit post
+  ❌ · mouse click → menu, no post ✅ · touch tap + `touchend` suppression →
+  menu + exit post ❌ · touch tap + `touchstart` suppression (capture and
+  bubble) → menu + exit post ❌ (so neither suppression kills `pointerdown` —
+  the pointerdown hypothesis died twice over) · programmatic `.click()` →
+  menu, no post ✅ · `__gameBack()` → `true` + menu ✅. Mode never reverts
+  after a successful tap (10/10 polls over 2s = `menu`); no save/restore loop
+  re-asserts `map`; the tap never reaches a map node (the back button and the
+  card do not overlap at 844×390 — `u = min(w,h)/100`, card starts at x≈266).
+- The `L1:FAIL(stall)` in Barq's cycle is not explained by this defect and is
+  not claimed to be: after the exit post his cycle starts L1 (the menu PLAY
+  button sits where node 1 was) and the level stalls under load. It stays an
+  open observation for his cycle, not part of D1.
+
+**The fix (this commit):** in `showMap()` (`game_src/hungry_frog/src/main.js`)
+the back button now cancels **both** halves of the tap's tail: `pointerdown`
+is `preventDefault()`ed (kills the mouse compatibility events — for a real
+mouse the click disappears entirely) **and** `touchend` is `preventDefault()`ed
+(non-passive; navigation already happened on `pointerdown`, the click is no
+longer needed, and canceling `touchend` is exactly what suppresses its
+synthesis). Canceling `pointerdown` alone was tried first and proven
+INSUFFICIENT in Chromium: it suppressed `mousedown`/`mouseup` but the touch
+`click` still fired and still exited the game. Keyboard/programmatic
+activation never produces a `pointerdown`/`touchend`, so the `click` fallback
+for `boot.js` `__gameBack` and keyboard use is untouched. No other file
+changed; the menu exit button stays where the suite puts it.
+
+**Verification on the fixed build (same harness, fresh browser profile):**
+touch tap → `menu`, **zero posts** ✅ · mouse click → `menu`, zero posts ✅ ·
+touch tap + `touchend` suppression → `menu`, zero posts ✅ · touch tap +
+`touchstart` suppression (capture + bubble) → `menu`, zero posts ✅ ·
+programmatic `.click()` → `menu` ✅ · `__gameBack()` → `true` + `menu` ✅ ·
+touch tap + 2s mode poll → `menu` × 10, zero posts ✅ · 0 page exceptions
+throughout. `npm test` 7/7 pass; build green. Rebuilt
+`assets/games/hungry_frog/game.js`: MD5 `29527358…` → `ac176ff5623cfa4a6162468fa0883a86` (141,242 B).
+
+**What Barq should re-test:** the standard D1 protocol on this build — real
+tap/click on the map back button at 844×390, 1024×768, 1366×1024 and portrait:
+`elementFromPoint` → `BUTTON.hf-round` **and** the tap returns to the menu
+(`mode=menu`) **and stays there with the game still open (no `exit` post)**,
+two consecutive clean rounds. His cycle 2 (1024×768) was in `wait_mem` and
+skips ~11:22 EET without a ≥1500MB slot — the memo tells him to re-pull this
+build first and restart re-certification from zero on it. If his cycle still
+fails with this exact signature after re-pulling, the cause is in his harness's
+tap path (no pointer event reaches the page at all), not in the game: the game
+passes every real-input variant — touch, mouse, suppressed-touch, programmatic
+— in clean Chromium.
+

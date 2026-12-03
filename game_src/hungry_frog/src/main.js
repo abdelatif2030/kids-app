@@ -387,18 +387,37 @@ class Game {
         h('span', { class: 'nm' }, name(lv), h('small', {}, `👑 ${name(BOSS[lv.bossKind])}`)),
         h('span', { class: 'st' }, '⭐'.repeat(st) + '☆'.repeat(3 - st)));
     });
-    // D1 second fix (2026-12-03): navigate on pointerdown, not on the compatibility `click` alone.
+    // D1 third fix (2026-12-03): navigate on pointerdown AND cancel it.
     // A tap's `click` is synthesized after touchend and anything in the touch stack that cancels
     // touchend (webview gesture layers, dblclick/touch guards) silently swallows it — the button
     // is hit-tested correctly yet never activates (Barq cycle 1 on 743009c5de: elementFromPoint →
     // BUTTON.hf-round, real tap left mode=map, 0 errors; reproduced locally by cancelling
     // touchend). pointerdown fires before that suppression point in both touch and mouse
-    // sequences. The click listener stays as a guarded fallback for keyboard/programmatic
-    // activation (boot.js __gameBack uses .click()).
+    // sequences, so navigation moved there in fix 2 — but fix 2 failed identically in Barq's
+    // cycle 1 (181b8d7523, 2026-12-03 07:43Z) because of what the pointerdown navigation
+    // LEAVES BEHIND: showMenu() synchronously replaces the layer, so the tap's pointerup and
+    // its compatibility click re-target to the element now sitting at the tap point — the
+    // menu's EXIT button, which occupies the exact same top-left slot (_tl()) — and the game
+    // posts {type:'exit'} instead of showing the menu (proven in real headless Chromium 158:
+    // touch tap → pointerdown → showMenu, then pointerup/mousedown/mouseup/click all land on
+    // BUTTON.hf-round (the exit button, no hf-back class) and the harness logs save+exit posts;
+    // a mouse click produces no click at all and no exit post). Canceling pointerdown is the
+    // surgical cure: per Pointer Events, a canceled pointerdown suppresses the compatibility
+    // mouse events entirely, so no ghost click can escape to the menu. The click listener
+    // stays as a guarded fallback for keyboard/programmatic activation (boot.js __gameBack
+    // uses .click()).
     const backBtn = h('button', { class: 'hf-round hf-back', style: this._tl(), 'aria-label': t('back') }, getLang() === 'en' ? '←' : '→');
     let backDone = false;
     const goBack = () => { if (backDone) return; backDone = true; this.showMenu(); };
-    backBtn.addEventListener('pointerdown', goBack);
+    backBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); goBack(); });
+    // Canceling pointerdown kills the mouse compatibility events (mousedown/mouseup and, for a
+    // real mouse, the click) — proven in Chromium 158 — but NOT the click a touch tap
+    // synthesizes after touchend: that click still fires and re-targets to the menu's EXIT
+    // button (same _tl() slot), posting save+exit. So the tap's touchend is canceled too:
+    // navigation already happened on pointerdown, the click is no longer needed, and
+    // canceling touchend is exactly what suppresses its synthesis. Keyboard/programmatic
+    // activation never produces a touchend, so the click fallback below stays intact.
+    backBtn.addEventListener('touchend', (e) => { e.preventDefault(); }, { passive: false });
     backBtn.addEventListener('click', goBack);
     this.layer.append(
       h('div', { class: 'hf-dim' }, h('div', { class: 'hf-card' }, h('div', { class: 'hf-ribbon green' }, t('map')), h('div', { class: 'hf-map' }, nodes))),
