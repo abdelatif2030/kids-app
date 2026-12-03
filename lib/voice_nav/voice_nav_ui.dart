@@ -130,10 +130,15 @@ class VoiceNavFlow {
       key: const ValueKey('voice_explainer'),
       title: Text(tr2('نكلّم رحلتي؟', 'Talk to Rehlaty?'), textAlign: TextAlign.center),
       content: Text(
-        tr2(
-          'نستخدم الميكروفون عشان تقول لرحلتي عايز تروح فين، والصوت بيفضل على جهازك ومبيتبعتش لأي حد.',
-          'We use the microphone so you can tell Rehlaty where you want to go. Audio stays on your device and is never sent anywhere.',
-        ),
+        browserVoiceTest
+            ? tr2(
+                'وضع تجربة فقط: المتصفح بيبعت صوتك لخوادم صانع المتصفح (Apple أو Google) عشان يفهمه. التطبيق الحقيقي بيسمع على الجهاز بس.',
+                'Test mode only: your browser sends your voice to the browser maker (Apple or Google) to understand it. The real app listens on the device only.',
+              )
+            : tr2(
+                'نستخدم الميكروفون عشان تقول لرحلتي عايز تروح فين، والصوت بيفضل على جهازك ومبيتبعتش لأي حد.',
+                'We use the microphone so you can tell Rehlaty where you want to go. Audio stays on your device and is never sent anywhere.',
+              ),
         style: const TextStyle(fontSize: 20, height: 1.5),
         textAlign: TextAlign.center,
       ),

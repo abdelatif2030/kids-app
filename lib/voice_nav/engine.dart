@@ -27,6 +27,10 @@ abstract class VoiceEngine {
   Future<void> cancel();
 }
 
+/// TEST ONLY, web: the demo page opened with `?browservoice=1` lets the owner try real speech in the browser. The browser's recognizer
+/// sends audio to the browser maker's servers (Apple/Google), so it is never on by default, never in the real app, and the explainer says so.
+bool get browserVoiceTest => kIsWeb && Uri.base.queryParameters['browservoice'] == '1';
+
 VoiceEngine Function() newVoiceEngine = () => DeviceVoiceEngine();
 
 /// Locale ids to look for, best first (the recognizer lists ids like `ar_EG` or `ar-EG`).
@@ -62,7 +66,7 @@ class DeviceVoiceEngine implements VoiceEngine {
 
   @override
   Future<bool> canListenOnDevice(String lang) async {
-    if (!_mobile) return false; // the browser's recognizer sends audio to a server: never used
+    if (!_mobile) return browserVoiceTest; // the browser's recognizer sends audio to a server: only in the explicit test mode
     if (defaultTargetPlatform == TargetPlatform.android) {
       try {
         final r = await _channel.invokeMapMethod<String, Object?>('installedLanguages');
@@ -107,7 +111,7 @@ class DeviceVoiceEngine implements VoiceEngine {
           if (r.finalResult) finish(r.recognizedWords.trim().isEmpty ? const VoiceHeard.failed(VoiceFailure.silence) : VoiceHeard.text(r.recognizedWords));
         },
         listenOptions: SpeechListenOptions(
-          onDevice: true, // always: the default on Android may send audio to Google's servers
+          onDevice: !kIsWeb, // always on device in the apps (the web test mode cannot): the default on Android may send audio to Google's servers
           partialResults: true,
           cancelOnError: true,
           listenMode: ListenMode.search,
