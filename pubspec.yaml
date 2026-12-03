@@ -542,6 +542,8 @@ flutter:
     - assets/games/castaway_raft/voice/en/
     - assets/games/castaway_raft/voice/ar/
     - assets/games/winter_camp/
+    - assets/games/winter_camp/voice/en/
+    - assets/games/winter_camp/voice/ar/
     - assets/games/rain_circuit/
     - assets/games/rain_circuit/voice/ar/
     - assets/games/rain_circuit/voice/en/
@@ -590,6 +592,8 @@ flutter:
     - assets/games/sky_jumper/voice/ar/
     - assets/games/sky_jumper/art/
     - assets/games/temple_army/
+    - assets/games/temple_army/voice/en/
+    - assets/games/temple_army/voice/ar/
     - assets/games/rug_cleaning/
     - assets/games/rug_cleaning/voice/en/
     - assets/games/rug_cleaning/voice/ar/
@@ -606,6 +610,8 @@ flutter:
     - assets/games/sweet_tray/voice/en/
     - assets/games/sweet_tray/voice/ar/
     - assets/games/tomb_puzzle/
+    - assets/games/tomb_puzzle/voice/en/
+    - assets/games/tomb_puzzle/voice/ar/
     - assets/games/ice_rink/
     - assets/games/ice_rink/voice/en/
     - assets/games/ice_rink/voice/ar/
@@ -618,6 +624,8 @@ flutter:
     - assets/games/card_battle/voice/ar/
     - assets/games/card_battle/art/
     - assets/games/viking_sling/
+    - assets/games/viking_sling/voice/en/
+    - assets/games/viking_sling/voice/ar/
     - assets/games/viking_sling/art/
     - assets/games/trick_or_treat/
     - assets/games/trick_or_treat/voice/ar/

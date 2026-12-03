@@ -1,7 +1,9 @@
 // Winter Camp with no drawing. A lone survivor walks a snowy forest, chops pines (auto when near, 3 swings), carries the
 // logs on the back (capacity grows with upgrades) and drops them at the glowing building site (auto when standing on it).
 // Each delivered log is one step of the current build and one coin. Builds in order: log cabin, workshop, sawmill,
-// supply sled; the sled opens the frozen gate to new lands (the win). Helpers (bought with coins) chop and deliver by
+// glass greenhouse, watch tower, supply sled — then the sled hauls supplies up to the SUMMIT CAMP on Saint Catherine:
+// summit trail, summit stone shelter and the summit beacon; lighting the beacon opens the frozen gate to new lands
+// (the win). Helpers (bought with coins) chop and deliver by
 // themselves. The campfire warms: far from it the survivor shivers (slower), never worse. A blizzard comes now and then:
 // colder and harder to see. Positions in metres on a 60 x 60 field. Deterministic with a seed.
 import { rng, clamp } from '../../cozy_kit/ui.js';
@@ -16,7 +18,13 @@ export const BUILDS = [
   { id: 'greenhouse', ar: 'الصوبة الزجاجية', en: 'Glass greenhouse', logs: 34 },
   { id: 'tower', ar: 'برج المراقبة', en: 'Watch tower', logs: 42 },
   { id: 'sled', ar: 'زلاجة المؤن', en: 'Supply sled', logs: 52 },
+  // Phase 2G — the summit camp (append-only: the six builds above are frozen).
+  // The gentle finale of the same curve (+8 logs a step, exactly like the last steps before it).
+  { id: 'trail', ar: 'درب القمة', en: 'Summit trail', logs: 60 },
+  { id: 'shelter', ar: 'ملجأ القمة الحجري', en: 'Summit stone shelter', logs: 68 },
+  { id: 'beacon', ar: 'منارة القمة', en: 'Summit beacon', logs: 76 },
 ];
+export const SUMMIT_START = 6; // index of the first summit-camp build (the sled unlocks the climb)
 export const HELPER_COST = [10, 25, 45, 70];
 export const BAG_UPGRADE = [15, 35];
 const BAG0 = 4;
@@ -56,6 +64,7 @@ export class Camp {
 
   get bagMaxNow() { return this.bagMax; }
   get build() { return BUILDS[this.stage] || null; }
+  get atSummit() { return this.stage >= SUMMIT_START; }
   get nextHelperCost() { return this.helpers.length < HELPER_COST.length ? HELPER_COST[this.helpers.length] : null; }
   get nextBagCost() { const n = this.bagMax - BAG0; return n < BAG_UPGRADE.length * 2 ? BAG_UPGRADE[n / 2] : null; }
 
@@ -164,6 +173,7 @@ export class Camp {
       this.events.push({ type: 'built', id: b.id });
       this.stage += 1;
       this.progress = 0;
+      if (this.stage === SUMMIT_START) this.events.push({ type: 'summit' });
       if (this.stage >= BUILDS.length) { this.state = 'gate'; this.gateT = 0; this.events.push({ type: 'gate' }); }
     }
   }
@@ -200,5 +210,5 @@ export class Camp {
 
 export function normalizeSave(s) {
   const o = s && typeof s === 'object' ? s : {};
-  return { best: Math.max(0, Math.floor(Number(o.best)) || 0), finished: Math.max(0, Math.floor(Number(o.finished)) || 0), muted: !!o.muted };
+  return { best: Math.max(0, Math.floor(Number(o.best)) || 0), finished: Math.max(0, Math.floor(Number(o.finished)) || 0), summits: Math.max(0, Math.floor(Number(o.summits)) || 0), muted: !!o.muted };
 }

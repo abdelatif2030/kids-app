@@ -144,5 +144,97 @@ add('حصن زعيم الغيلان', 'The Goblin King', ['axe', 'bomb', 'shield
   k.gob(31, t2);
 });
 
+// ---- Phase 2G: the Egypt fort pack (levels 11-16, appended only; levels 1-10 above are frozen) ----
+// The raiders sail up the Nile: a riverbank fort, a desert caravanserai, the Alexandria citadel, an oasis
+// watchtower, the great temple gate, and finally the Pharaoh's own fortress. Same blocks, same goblins,
+// same vikings as the first campaign — only the forts are new, and the difficulty rises gently.
+
+// 11. a wooden fort on the Nile bank: the pack's gentle doorway
+add('حصن النيل', 'The Nile Fort', ['axe', 'axe', 'bomb', 'axe', 'axe'], (k) => {
+  const top = k.hut(15.5, 0, 3.2, 2.2);
+  k.gob(15.5, 0);
+  k.gob(15.5, top);
+  const t2 = k.hut(20.5, 0, 3.2, 2.2);
+  k.gob(20.5, 0);
+  k.gob(20.5, t2);
+  k.b('ice', 25, 0, 1, 1); k.b('ice', 25, 1, 1, 1); const t3 = k.b('ice', 25, 2, 1, 1);
+  k.gob(25, t3);
+});
+
+// 12. a desert caravanserai: a low stone wall, then the khan's two rooms
+add('خان الصحراء', 'Desert Caravanserai', ['axe', 'bomb', 'axe', 'shield', 'axe'], (k) => {
+  k.wall('stone', 13, 0, 1, 2, 1.4, 1.4);
+  const top = k.hut(17.5, 0, 3.4, 2.2, 'wood', 'wood');
+  k.gob(17.5, 0);
+  k.gob(17.5, top);
+  const t2 = k.hut(22.5, 0, 3.4, 2.2, 'stone', 'wood', 0.6);
+  k.gob(22.5, 0, 'h');
+  k.gob(22.5, t2);
+  k.b('wood', 27, 0, 0.5, 2.2); k.b('wood', 29.6, 0, 0.5, 2.2);
+  const t3 = k.b('wood', 28.3, 2.2, 3.1, 0.5);
+  k.gob(28.3, t3);
+});
+
+// 13. the Alexandria citadel: tall stone wall, a stone house and an ice lookout
+add('قلعة الإسكندرية', 'Alexandria Citadel', ['axe', 'bomb', 'shield', 'giant', 'axe', 'axe'], (k) => {
+  k.wall('stone', 13.5, 0, 1, 3, 1.5, 1.5);
+  const top = k.hut(18.5, 0, 4, 2.4, 'stone', 'stone', 0.7);
+  k.gob(18.5, 0, 'h');
+  k.gob(18.5, top);
+  const t2 = k.hut(24, 0, 3.4, 2.2, 'ice', 'wood');
+  k.gob(24, 0);
+  k.gob(24, t2, 'h');
+  const t3 = k.hut(28.5, 0, 3, 2.2, 'wood', 'wood');
+  k.gob(28.5, 0);
+  k.gob(28.5, t3);
+});
+
+// 14. the Siwa oasis watchtower: two wooden storeys over the palms, an ice hut beside it
+add('برج واحة سيوة', 'Siwa Oasis Tower', ['shield', 'axe', 'bomb', 'giant', 'axe', 'axe'], (k) => {
+  let top = 0;
+  for (let f = 0; f < 2; f++) {
+    top = k.hut(16.5, top, 3.6, 2.2);
+    k.gob(16.5, top - 2.5);
+  }
+  k.gob(16.5, top);
+  const t2 = k.hut(22.5, 0, 3.6, 2.4, 'stone', 'wood', 0.6);
+  k.gob(22.5, 0, 'h');
+  k.gob(22.5, t2);
+  const t3 = k.hut(27.5, 0, 3.2, 2.2, 'ice', 'ice');
+  k.gob(27.5, 0);
+  k.gob(27.5, t3);
+});
+
+// 15. the great temple gate: stone below, wood above, guards with helmets
+add('بوابة الكرنك', 'The Karnak Gate', ['axe', 'bomb', 'shield', 'giant', 'bomb', 'axe'], (k) => {
+  k.wall('stone', 13.5, 0, 1, 3, 1.4, 1.4);
+  let top = k.hut(18.5, 0, 4.4, 2.4, 'stone', 'stone', 0.7);
+  k.gob(18.5, 0, 'h');
+  top = k.hut(18.5, top, 3.4, 2.0, 'wood', 'ice');
+  k.gob(18.5, top - 2.5);
+  k.gob(18.5, top, 'h');
+  const t2 = k.hut(24.5, 0, 3.4, 2.4, 'wood', 'wood');
+  k.gob(24.5, 0);
+  k.gob(24.5, t2);
+  const t3 = k.hut(29, 0, 3, 2.2, 'ice', 'wood');
+  k.gob(29, 0, 'h');
+  k.gob(29, t3);
+});
+
+// 16. the Pharaoh's fortress: the goblin king in a golden crown, guarding the treasure hall
+add('حصن الفرعون', "The Pharaoh's Fortress", ['axe', 'bomb', 'shield', 'giant', 'bomb', 'giant', 'axe'], (k) => {
+  k.wall('stone', 13, 0, 1, 4, 1.4, 1.4);
+  let top = k.hut(20.5, 0, 7.2, 3.2, 'stone', 'stone', 0.8);
+  k.gob(18.5, 0, 'h'); k.gob(22.5, 0, 'h');
+  top = k.b('wood', 20.5, top, 3, 0.5);
+  k.gob(20.5, top, 'boss');
+  const t1 = k.hut(27, 0, 3.4, 2.4, 'wood', 'ice');
+  k.gob(27, 0);
+  k.gob(27, t1);
+  const t2 = k.hut(31, 0, 3.2, 2.2, 'ice', 'wood');
+  k.gob(31, 0, 'h');
+  k.gob(31, t2);
+});
+
 export const LEVELS = L;
 export const BOSS_LEVEL = L.length - 1;
