@@ -51,7 +51,29 @@ class _WebGameViewState extends State<WebGameView> {
     });
   }
 
+  /// Games built on the shared three.js engine (assets/games/three_shared.js sets window.__THREE__); their game.js throws without it.
+  static const _sharedThree = {
+    'air_race', 'archer_bridge', 'ball_scoop', 'carnival_race', 'cloud_dash', 'coastal_drive', 'dino_grow', 'dune_titans', 'golden_tail',
+    'gummy_squad', 'ice_dragon', 'moto_race', 'nutmeg_rush', 'ocean_defense', 'rain_circuit', 'rhythm', 'samurai', 'splash_race',
+    'squad_shooter', 'summit_rush', 'sunset_highway', 'temple_army', 'tomb_puzzle',
+  };
+
   void _whenLoaded(void Function() then) {
+    if (_sharedThree.contains(widget.game.folder) && !globalContext.has('__THREE__')) {
+      final existing = _doc.callMethod<JSObject?>('getElementById'.toJS, 'three-shared-js'.toJS);
+      final s = existing ?? _doc.callMethod<JSObject>('createElement'.toJS, 'script'.toJS);
+      s.callMethod<JSAny?>('addEventListener'.toJS, 'load'.toJS, (() => _loadGame(then)).toJS);
+      if (existing == null) {
+        s.setProperty('id'.toJS, 'three-shared-js'.toJS);
+        s.setProperty('src'.toJS, ui_web.assetManager.getAssetUrl('assets/games/three_shared.js').toJS);
+        _doc.getProperty<JSObject>('head'.toJS).callMethod<JSAny?>('append'.toJS, s);
+      }
+      return;
+    }
+    _loadGame(then);
+  }
+
+  void _loadGame(void Function() then) {
     if (globalContext.has(widget.game.global)) {
       then();
       return;
