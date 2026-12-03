@@ -3,11 +3,14 @@
 // Turn-based physics battle: pull a hero back and let go, chain-hit goblins off crystals and teammates, then the goblins move.
 // Rules/physics live in sim.js (deterministic, tested). This file draws everything in code on a 2D canvas, no art files.
 import {
-  createState, fire, step, drain, previewPath, heroes, foes, teamHp, teamMax, LEVELS, HEROES, HERO_ORDER, W, H, DT, normalizeSave, upgradeCost,
+  createState, fire, step, drain, previewPath, heroes, foes, teamHp, teamMax, LEVELS, HEROES, HERO_ORDER, W, H, DT, normalizeSave, upgradeCost, chapterGrade,
 } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const RINK_CLIPS = { trick: 3, charge: 2, bump: 3, pickup: 2, near: 1, win: 2, lose: 2, count: 1 };
 // Pictures made for the game (assets/games/ice_rink/art/): when one is loaded it replaces the code-drawn hero or goblin.
 let ART = {};
 function pic(g, img, R) {
@@ -16,21 +19,21 @@ function pic(g, img, R) {
 }
 
 const S = {
-  title: ['معركة حلبة الجليد', 'Ice Rink Brawl'], play: ['يلا نلعب', 'Play'], levels: ['المراحل', 'Levels'], heroes: ['الأبطال', 'Heroes'],
+  title: ['حلبة شرم', 'Sharm Ice Rink'], play: ['يلا نلعب', 'Play'], levels: ['المراحل', 'Levels'], heroes: ['الأبطال', 'Heroes'],
   exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], next: ['المرحلة الجاية', 'Next level'],
-  retry: ['جرّب تاني', 'Try again'], level: ['المرحلة', 'Level'], yourTurn: ['دورك!', 'Your turn!'], foeTurn: ['دور الغيلان!', 'Goblins move!'],
-  won: ['كسبت!', 'You won!'], lost: ['الغيلان كسبوا', 'The goblins won'], lostText: ['أبطالك محتاجين راحة. جرّب تاني!', 'Your heroes need a rest. Try again!'],
+  retry: ['جرّب تاني', 'Try again'], level: ['المرحلة', 'Level'], yourTurn: ['دورك!', 'Your turn!'], foeTurn: ['دور الفريق التاني!', 'The other team moves!'],
+  won: ['كسبت!', 'You won!'], lost: ['الفريق التاني كسب', 'The other team won'], lostText: ['أبطالك محتاجين راحة. جرّب تاني!', 'Your heroes need a rest. Try again!'],
   coins: ['عملات', 'Coins'], howTo: ['اسحب البطل لورا وسيّبه', 'Drag a hero back and let go'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
-  penguin: ['بنجو', 'Pengo'], fox: ['لهب', 'Ember'], bear: ['دبدوب', 'Bruno'],
+  penguin: ['لولو', 'Lulu'], fox: ['لهب', 'Ember'], bear: ['دبدوب', 'Bruno'],
   spin: ['دوّامة الجليد', 'Icy Spin'], flame: ['اندفاعة اللهب', 'Flame Dash'], slam: ['ضربة الدب', 'Bear Slam'],
-  spin_d: ['موجة تدفع الغيلان بعيد', 'A wave that knocks goblins back'], flame_d: ['تخترق الغيلان وتحرقهم', 'Pierces and burns goblins'], slam_d: ['ضربة تشلّ الغيلان اللي حواليه', 'Stuns goblins around it'],
+  spin_d: ['موجة تدفع المنافسين بعيد', 'A wave that knocks rivals back'], flame_d: ['تعدّي بين المنافسين وتدوّخهم', 'Dashes through rivals and dazzles them'], slam_d: ['ضربة تدوّخ المنافسين اللي حواليه', 'Stuns rivals around it'],
   hp: ['صحة', 'Health'], pow: ['قوة', 'Power'], max: ['أقصى', 'Max'], ready: ['جاهز!', 'Ready!'], gala: ['روح المهرجان', 'Gala Spirit'], turnw: ['الدور', 'Turn'],
   p_shield: ['حائط الدرع', 'Shield Wall'], p_shield_d: ['بياخد ضرر أقل بنسبة ٣٠٪.', 'Takes 30% less damage.'], p_ricochet: ['الارتداد', 'Ricochet'], p_ricochet_d: ['كل ارتداد من الحيطة قبل الضربة بيزوّد الضرر ٤٠٪.', 'Every wall bounce before a hit adds +40% damage.'], p_mend: ['وهج الشفاء', 'Mending Glow'], p_mend_d: ['بتعالج كل صاحب بتلمسه.', 'Heals every ally she touches.'], team: ['الفريق', 'Team'], ko: ['نايم', 'KO'],
   ff: ['اضغط للتسريع', 'Tap to speed up'], pause: ['وقفة', 'Paused'], continue: ['كمّل اللعب', 'Continue'], upgrades: ['تقوية الأبطال', 'Upgrade heroes'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], boss: ['زعيم!', 'Boss!'], special: ['قدرة خاصة', 'Special'],
 };
-const NAMES = ['بداية الثلج', 'صحبة اتنين', 'حرب كور الثلج', 'بركة الثلج الطري', 'حيطان الجليد', 'الزعيم جرومبو', 'مشكلة كبيرة', 'ملجأ المعالج', 'الوحشين الكبار', 'سرب العفاريت', 'معسكر الغيلان', 'ملك الغيلان'];
-const NAMES_EN = ['Snow Start', 'Two Friends', 'Snowball Fight', 'Slush Pool', 'Ice Walls', 'Chief Grumbo', 'Big Trouble', 'Healer Hideout', 'Double Brutes', 'Imp Swarm', 'Goblin Camp', 'Goblin King'];
+const NAMES = ['بداية في شرم', 'أصحاب الحلبة', 'ماتش كور الثلج', 'بركة الثلج الطري', 'حيطان مول مصر', 'كابتن فريق الثلج', 'الماتش الكبير', 'استراحة المعالج', 'العملاقين', 'سرب الصغيرين', 'معسكر فريق الجليد', 'نهائي سانت كاترين', 'حلبة كورنيش إسكندرية', 'حلبة مول جنينة', 'كأس أبطال كاترين', 'عرض شرم للتزلج'];
+const NAMES_EN = ['Sharm Start', 'Rink Friends', 'Snowball Match', 'Slush Pool', 'Mall of Egypt Walls', 'Captain Snow', 'The Big Match', "Healers Rest", 'The Two Giants', 'The Little Swarm', 'Ice Team Camp', 'Catherine Final', 'Alexandria Corniche Rink', 'Genena Mall Rink', 'Catherine Champions Cup', 'Sharm Skating Show'];
 const I = makeI18n(S);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const TAU = Math.PI * 2;
@@ -145,6 +148,10 @@ class Game {
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: RINK_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('ir-style')) document.head.append(h('style', { id: 'ir-style' }, css('ir', '#4a8ad8', '#1f3e7a', '#ffe27a') + `
 .ir-root{background:#d4e6f4}
 .ir-gala{position:absolute;left:calc(var(--u)*2);right:calc(var(--u)*2);display:flex;align-items:center;gap:calc(var(--u)*1.6);background:rgba(255,255,255,.92);border-radius:99px;padding:calc(var(--u)*1.2) calc(var(--u)*2.4);pointer-events:auto;box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.4) rgba(30,60,110,.3);color:#1f3e7a;font-weight:900;font-size:calc(var(--u)*3.2);direction:ltr}
@@ -229,6 +236,9 @@ class Game {
     const sky = g.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, '#cfe2f3'); sky.addColorStop(0.5, '#e6f1fa'); sky.addColorStop(1, '#d4e6f4');
     if (ART.bg_festival) g.clearRect(0, 0, cw, ch); // the painted festival (root background) shows through
     else { g.fillStyle = sky; g.fillRect(0, 0, cw, ch); }
+    // Certification Sweep B: the chapter's colour grade over the margins.
+    const GR = chapterGrade(this.level || 1);
+    g.fillStyle = GR.tint; g.fillRect(0, 0, cw, ch);
     for (let i = 0; i < 60; i++) R();
     // snowy hills + trees in the margins
     g.fillStyle = '#e8f1fb'; g.beginPath(); g.moveTo(0, ch); for (let x = 0; x <= cw; x += 12) g.lineTo(x, ch - 12 - Math.sin(x * 0.02) * 8 - 8); g.lineTo(cw, ch); g.fill();
@@ -239,9 +249,12 @@ class Game {
       g.fillStyle = '#1d5a44'; for (let l = 0; l < 3; l++) { g.beginPath(); g.moveTo(tx, ty - th + l * th * 0.3); g.lineTo(tx - th * (0.35 + l * 0.15), ty - th * 0.1 + l * th * 0.3 - th * 0.1); g.lineTo(tx + th * (0.35 + l * 0.15), ty - th * 0.1 + l * th * 0.3 - th * 0.1); g.fill(); }
       g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.arc(tx, ty - th, sc * 0.5, 0, TAU); g.fill();
     }
+    // G5 free-dev: REAL scenery per chapter — Sweep B's grade was a tint + bunting;
+    // the places now exist (painted here into the cached bg: zero per-frame cost).
+    this._scenery(g, GR);
     // crowd peeking over the rim (top and sides)
     const crowd = (x, y) => {
-      const c = ['#e8384f', '#ffd23a', '#3a8ae0', '#7a3ab8', '#ff8a3a', '#2fa85a'][(R() * 6) | 0];
+      const c = GR.bunt[(R() * GR.bunt.length) | 0]; // Sweep B: the crowd wears the chapter's colours
       g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(x, y, sc * 1.3, 0, TAU); g.fill();
       g.fillStyle = c; g.beginPath(); g.arc(x, y - sc * 0.5, sc * 1.35, Math.PI, 0); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y - sc * 1.9, sc * 0.4, 0, TAU); g.fill();
       g.fillStyle = '#222'; g.beginPath(); g.arc(x - sc * 0.45, y + sc * 0.05, sc * 0.13, 0, TAU); g.fill(); g.beginPath(); g.arc(x + sc * 0.45, y + sc * 0.05, sc * 0.13, 0, TAU); g.fill();
@@ -249,6 +262,20 @@ class Game {
     };
     for (let x = ox - sc * 2; x < ox + W * sc + sc * 3; x += sc * 3.4) { crowd(x + R() * sc, oy - sc * 4.1 + R() * sc * 0.6); }
     for (let y = oy; y < oy + H * sc; y += sc * 5) { if (ox > sc * 5) { crowd(ox - sc * 3.4, y); crowd(ox + W * sc + sc * 3.4, y + sc * 2); } }
+    // Sweep B: a bunting garland in the chapter's colours across the top
+    {
+      const bw = sc * 3.4, sag = sc * 1.6, top = sc * 0.7;
+      g.strokeStyle = 'rgba(60,40,20,.55)'; g.lineWidth = Math.max(1, sc * 0.22);
+      g.beginPath(); g.moveTo(-bw, top);
+      for (let x = -bw; x <= cw + bw; x += bw) g.lineTo(x, top + Math.sin((x / cw) * Math.PI) * sag + sag * 0.4);
+      g.stroke();
+      let bi = 0;
+      for (let x = 0; x < cw; x += bw) {
+        const y0 = top + Math.sin((x / cw) * Math.PI) * sag + sag * 0.4;
+        g.fillStyle = GR.bunt[bi++ % GR.bunt.length];
+        g.beginPath(); g.moveTo(x, y0); g.lineTo(x + bw, y0 + sag * 0.12); g.lineTo(x + bw * 0.5, y0 + sc * 2.4); g.closePath(); g.fill();
+      }
+    }
     // wooden rim
     const rim = sc * 3;
     const wood = g.createLinearGradient(0, oy - rim, 0, oy + H * sc + rim); wood.addColorStop(0, '#b87a3a'); wood.addColorStop(0.5, '#8a5222'); wood.addColorStop(1, '#6a3a16');
@@ -276,6 +303,57 @@ class Game {
     g.fillStyle = edge; g.fillRect(ox, oy, W * sc, sc * 2.2);
     g.restore();
     this.bgLevel = null;
+  }
+
+  /** G5 free-dev scenery: each chapter's place drawn as silhouettes in the top
+   *  margin (focal landmark above the rink + flanking elements), inside the cached
+   *  background. The Sweep B grade (tint/bunting/crowd colours) still separates
+   *  chapters whose scenery family repeats. All sizes in sc units; painters bail
+   *  out when their anchor is off-canvas (portrait margins are narrow). */
+  _scenery(g, GR) {
+    const sc = this.sc, cw = this.cw, ox = this.ox, oy = this.oy;
+    const lv = this.level || 1;
+    const INK = 'rgba(35,70,105,0.80)';
+    const INK2 = 'rgba(35,70,105,0.55)';
+    const ACC = GR.bunt[0];
+    const baseY = oy - sc * 4.4; // just above the crowd line
+    const midX = ox + (W * sc) / 2;
+    const focalX = ox + sc * 6; // G5: focal landmark sits above the rink's left corner — the centred chapter pill hides midX
+    const onX = (x, s) => x > -s && x < cw + s;
+    const palm = (x, s) => { if (!onX(x, s * 4)) return; g.strokeStyle = '#7a5a30'; g.lineWidth = sc * 0.5; g.beginPath(); g.moveTo(x, baseY); g.quadraticCurveTo(x + s * 0.4, baseY - s * 0.6, x + s * 0.9, baseY - s); g.stroke(); g.strokeStyle = '#2a8a5a'; g.lineWidth = sc * 0.42; for (let f = 0; f < 5; f++) { const a = Math.PI * (0.08 + f * 0.21); g.beginPath(); g.moveTo(x + s * 0.9, baseY - s); g.quadraticCurveTo(x + s * 0.9 + Math.cos(a) * s * 0.75, baseY - s - Math.sin(a) * s * 0.75 - s * 0.18, x + s * 0.9 + Math.cos(a) * s * 1.25, baseY - s - Math.sin(a) * s * 0.55); g.stroke(); } };
+    const pine = (x, s) => { if (!onX(x, s)) return; g.fillStyle = '#1d5a44'; for (let l = 0; l < 3; l++) { g.beginPath(); g.moveTo(x, baseY - s + l * s * 0.28); g.lineTo(x - s * (0.34 + l * 0.13), baseY - s * 0.08 + l * s * 0.28); g.lineTo(x + s * (0.34 + l * 0.13), baseY - s * 0.08 + l * s * 0.28); g.closePath(); g.fill(); } g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(x, baseY - s, sc * 0.45, 0, TAU); g.fill(); };
+    const mountains = () => { g.fillStyle = INK2; g.beginPath(); g.moveTo(0, baseY); for (let x = 0; x <= cw; x += cw / 7) { g.lineTo(x + cw / 14, baseY - sc * (5.5 + ((x * 7) % 3) * 1.8)); g.lineTo(x + cw / 7, baseY); } g.closePath(); g.fill(); g.fillStyle = 'rgba(255,255,255,.85)'; for (let x = cw / 14; x < cw; x += cw / 7) { g.beginPath(); g.arc(x, baseY - sc * (5.5 + ((x * 7 - cw / 14) % 3) * 1.8) + sc * 0.4, sc * 0.5, 0, TAU); g.fill(); } };
+    const sea = (sunCol) => { if (sunCol) { g.fillStyle = sunCol; g.beginPath(); g.arc(focalX, baseY - sc * 6.4, sc * 3.1, 0, TAU); g.fill(); } g.strokeStyle = 'rgba(40,130,190,.65)'; g.lineWidth = sc * 0.4; g.lineCap = 'round'; for (let r2 = 0; r2 < 3; r2++) { g.beginPath(); for (let x = sc * 2; x < cw - sc * 2; x += sc * 3.4) { g.arc(x, baseY - sc * (1 + r2 * 1.1), sc * 1.1, Math.PI * 1.12, Math.PI * 1.88); } g.stroke(); } };
+    const lighthouse = (x, s) => { if (!onX(x, s)) return; g.save(); g.translate(x, baseY); g.fillStyle = '#e8e2d4'; g.beginPath(); g.moveTo(-s * 0.30, 0); g.lineTo(-s * 0.20, -s); g.lineTo(s * 0.20, -s); g.lineTo(s * 0.30, 0); g.closePath(); g.fill(); g.fillStyle = '#d84a3a'; g.fillRect(-s * 0.265, -s * 0.62, s * 0.53, s * 0.2); g.fillRect(-s * 0.225, -s * 0.3, s * 0.45, s * 0.18); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(0, -s * 1.08, s * 0.13, 0, TAU); g.fill(); g.fillStyle = 'rgba(255,210,58,.20)'; g.beginPath(); g.moveTo(0, -s * 1.08); g.lineTo(-s * 1.5, -s * 0.8); g.lineTo(-s * 1.5, -s * 1.36); g.closePath(); g.fill(); g.fillStyle = INK; g.fillRect(-s * 0.16, -s * 1.2, s * 0.32, s * 0.1); g.restore(); };
+    const mall = (x, s, col) => { if (!onX(x, s * 2)) return; g.save(); g.translate(x, baseY); g.fillStyle = INK; g.fillRect(-s * 1.5, -s * 0.78, s * 3, s * 0.78); g.fillStyle = 'rgba(255,225,150,.9)'; for (let d = 0; d < 4; d++) g.fillRect(-s * 1.28 + d * s * 0.68, -s * 0.6, s * 0.42, s * 0.34); g.fillStyle = col; g.beginPath(); g.arc(0, -s * 0.95, s * 0.34, Math.PI, 0); g.fill(); g.fillRect(-s * 0.34, -s * 0.95, s * 0.68, s * 0.14); g.restore(); };
+    const flood = (x, s) => { if (!onX(x, s)) return; g.save(); g.translate(x, baseY); g.strokeStyle = INK; g.lineWidth = sc * 0.45; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s); g.stroke(); g.fillStyle = INK; g.fillRect(-s * 0.34, -s * 1.14, s * 0.68, s * 0.2); g.fillStyle = '#fff6c8'; for (let d = 0; d < 3; d++) { g.beginPath(); g.arc(-s * 0.22 + d * s * 0.22, -s * 1.04, sc * 0.3, 0, TAU); g.fill(); } g.fillStyle = 'rgba(255,246,200,.13)'; g.beginPath(); g.moveTo(-s * 0.3, -s * 0.94); g.lineTo(s * 0.3, -s * 0.94); g.lineTo(s * 0.85, 0); g.lineTo(-s * 0.85, 0); g.closePath(); g.fill(); g.restore(); };
+    const tent = (x, s, col) => { if (!onX(x, s)) return; g.fillStyle = col; g.beginPath(); g.moveTo(x - s * 0.8, baseY); g.lineTo(x, baseY - s * 0.85); g.lineTo(x + s * 0.8, baseY); g.closePath(); g.fill(); g.fillStyle = 'rgba(40,25,10,.8)'; g.beginPath(); g.moveTo(x - s * 0.2, baseY); g.lineTo(x, baseY - s * 0.45); g.lineTo(x + s * 0.2, baseY); g.closePath(); g.fill(); };
+    const cabin = (x, s) => { if (!onX(x, s * 1.4)) return; g.save(); g.translate(x, baseY); g.fillStyle = '#8a5a2a'; g.fillRect(-s * 0.85, -s * 0.55, s * 1.7, s * 0.55); g.fillStyle = '#6a3a16'; g.beginPath(); g.moveTo(-s * 1.05, -s * 0.55); g.lineTo(0, -s * 1.05); g.lineTo(s * 1.05, -s * 0.55); g.closePath(); g.fill(); g.fillStyle = '#ffd98a'; g.fillRect(-s * 0.5, -s * 0.42, s * 0.34, s * 0.28); g.fillRect(s * 0.18, -s * 0.42, s * 0.34, s * 0.28); g.restore(); };
+    const snowman = (x, s) => { if (!onX(x, s)) return; g.fillStyle = '#ffffff'; g.beginPath(); g.arc(x, baseY - s * 0.28, s * 0.3, 0, TAU); g.fill(); g.beginPath(); g.arc(x, baseY - s * 0.72, s * 0.21, 0, TAU); g.fill(); g.fillStyle = '#f08a2a'; g.beginPath(); g.moveTo(x, baseY - s * 0.72); g.lineTo(x + s * 0.3, baseY - s * 0.66); g.lineTo(x, baseY - s * 0.62); g.closePath(); g.fill(); };
+    const trophy = (x, s) => { if (!onX(x, s)) return; g.save(); g.translate(x, baseY); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(-s * 0.34, -s); g.lineTo(s * 0.34, -s); g.lineTo(s * 0.3, -s * 0.55); g.quadraticCurveTo(0, -s * 0.38, -s * 0.3, -s * 0.55); g.closePath(); g.fill(); g.beginPath(); g.arc(-s * 0.4, -s * 0.85, s * 0.16, 0, TAU); g.strokeStyle = '#ffd23a'; g.lineWidth = sc * 0.3; g.stroke(); g.beginPath(); g.arc(s * 0.4, -s * 0.85, s * 0.16, 0, TAU); g.stroke(); g.fillRect(-s * 0.07, -s * 0.42, s * 0.14, s * 0.24); g.fillRect(-s * 0.26, -s * 0.18, s * 0.52, s * 0.18); g.restore(); };
+    const fire = (x, s) => { if (!onX(x, s)) return; g.fillStyle = 'rgba(255,150,50,.20)'; g.beginPath(); g.arc(x, baseY - s * 0.3, s * 0.75, 0, TAU); g.fill(); g.fillStyle = '#ff8a3a'; g.beginPath(); g.moveTo(x - s * 0.22, baseY - s * 0.05); g.quadraticCurveTo(x, baseY - s * 0.85, x + s * 0.22, baseY - s * 0.05); g.closePath(); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(x - s * 0.11, baseY - s * 0.05); g.quadraticCurveTo(x, baseY - s * 0.5, x + s * 0.11, baseY - s * 0.05); g.closePath(); g.fill(); };
+    const umbrella = (x, s) => { if (!onX(x, s)) return; g.strokeStyle = INK; g.lineWidth = sc * 0.35; g.beginPath(); g.moveTo(x, baseY); g.lineTo(x, baseY - s * 0.8); g.stroke(); g.fillStyle = ACC; g.beginPath(); g.arc(x, baseY - s * 0.8, s * 0.55, Math.PI, 0); g.fill(); };
+    const L = ox - sc * 7, Rr = ox + W * sc + sc * 7, S = sc * 7;
+    switch (lv) {
+      case 1: sea('#ffd23a'); palm(L, S); palm(Rr, S); break; // Sharm Start
+      case 2: mountains(); pine(L, S); snowman(Rr, S * 0.9); break; // Rink Friends
+      case 3: mountains(); snowman(L, S * 0.9); pine(Rr, S); break; // Snowball Match
+      case 4: sea(null); palm(L, S); umbrella(Rr, S); break; // Slush Pool
+      case 5: mall(focalX, sc * 9, ACC); pine(L, S * 0.8); pine(Rr, S * 0.8); break; // Mall of Egypt
+      case 6: mountains(); flood(L, S * 1.15); flood(Rr, S * 1.15); break; // Captain Snow (boss)
+      case 7: flood(L, S * 1.15); flood(Rr, S * 1.15); pine(midX - sc * 16, S * 0.7); pine(midX + sc * 16, S * 0.7); break; // The Big Match
+      case 8: cabin(focalX, sc * 9); pine(L, S); pine(Rr, S); break; // Healers Rest
+      case 9: mountains(); pine(L, S * 1.5); pine(Rr, S * 1.5); break; // The Two Giants — giant pines
+      case 10: pine(L, S); pine(L + sc * 4.5, S * 0.75); pine(Rr, S); tent(focalX, sc * 8, ACC); break; // The Little Swarm
+      case 11: tent(L, S, ACC); tent(Rr, S, '#3ac8c0'); fire(focalX, sc * 8); break; // Ice Team Camp
+      case 12: flood(L, S * 1.15); flood(Rr, S * 1.15); trophy(focalX, sc * 7); break; // Catherine Final (boss)
+      case 13: sea(null); lighthouse(focalX, sc * 10.5); palm(L, S); palm(Rr, S); break; // Alexandria Corniche
+      case 14: mall(focalX, sc * 9, ACC); palm(L, S * 0.9); palm(Rr, S * 0.9); break; // Genena Mall
+      case 15: flood(L, S * 1.15); flood(Rr, S * 1.15); trophy(focalX, sc * 10); break; // Champions Cup (boss)
+      default: sea('#ff9a5a'); palm(L, S); palm(Rr, S); // 16 Sharm Skating Show — sunset over the sea
+        g.fillStyle = 'rgba(255,150,80,.16)'; g.beginPath(); g.moveTo(sc * 3, 0); g.lineTo(sc * 9, 0); g.lineTo(midX - sc * 6, baseY); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(cw - sc * 9, 0); g.lineTo(cw - sc * 3, 0); g.lineTo(midX + sc * 6, baseY); g.closePath(); g.fill();
+    }
   }
 
   _drawLevelStatic(g) {
@@ -344,7 +422,7 @@ class Game {
   _soundPill() { const pill = h('button', { class: 'ir-soundpill', onclick: () => this.sound.unlock() }, I.t('sound')); this.layer.append(pill); const tick = () => { if (!this.root.isConnected) return; pill.style.display = !this.sound.ctx || this.sound.on || this.sound.muted ? 'none' : 'block'; setTimeout(tick, 600); }; tick(); }
   _persist() { this.post({ type: 'save', save: this.save }); }
   lvName(i) { return (I.getLang() === 'en' ? NAMES_EN : NAMES)[i - 1]; }
-  _muteBtn() { const b = h('button', { class: 'ir-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); b.textContent = this.save.muted ? '🔇' : '🔊'; this._persist(); } }, this.save.muted ? '🔇' : '🔊'); return b; }
+  _muteBtn() { const b = h('button', { class: 'ir-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); b.textContent = this.save.muted ? '🔇' : '🔊'; this._persist(); } }, this.save.muted ? '🔇' : '🔊'); return b; }
 
   showMenu() {
     this.mode = 'menu'; this.layer.replaceChildren(); this.sound.setMode(false); this.sound.setMode('player');
@@ -367,7 +445,7 @@ class Game {
     for (let i = 1; i <= LEVELS.length; i++) {
       const lock = i > this.save.unlocked; const st = this.save.stars[i] || 0;
       grid.append(h('button', { class: `ir-lv${lock ? ' lock' : ''}`, disabled: lock ? true : undefined, onclick: () => { this.sound.play('tap'); this.startLevel(i); } },
-        h('i', {}, lock ? '🔒' : LEVELS[i - 1].boss ? '👑' : I.num(i)), h('span', {}, lock ? '' : '⭐'.repeat(st) + '☆'.repeat(3 - st))));
+        h('i', {}, lock ? '🔒' : LEVELS[i - 1].boss ? '👑' : LEVELS[i - 1].show ? '🎉' : I.num(i)), h('span', {}, lock ? '' : '⭐'.repeat(st) + '☆'.repeat(3 - st))));
     }
     this.layer.append(h('div', { class: 'ir-dim' }, h('div', { class: 'ir-card' }, h('div', { class: 'ir-title' }, I.t('levels')), grid,
       h('button', { class: 'ir-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
@@ -391,6 +469,7 @@ class Game {
   }
 
   startLevel(n) {
+    this.voice.say('count');
     this.level = n; this.sim = createState(n, { seed: (Date.now() & 0xffff) + n, up: this.save.up });
     this.mode = 'play'; this.parts = []; this.texts = []; this.trails = []; this.glow = {}; this.hop = {}; this.ff = false; this.aim = null; this.armed = {}; this.galaOff = false; this.acc = 0; this.endTimer = 0; this.ended = false;
     this.sel = 'penguin'; this._buildBg(); this._levelBg = null;
@@ -467,14 +546,14 @@ class Game {
     const sd = this.sound; const now = performance.now();
     for (const e of evs) {
       switch (e.t) {
-        case 'launch': sd.play('whoosh', e.power); this._spark(e.x, e.y, '#fff', 'snow', 6); if (e.special) { sd.play('special'); this._ring(e.x, e.y, 14, '#ffe27a'); } break;
+        case 'launch': sd.play('whoosh', e.power); this._spark(e.x, e.y, '#fff', 'snow', 6); if (e.special) { sd.play('special'); this.voice.say('charge'); this._ring(e.x, e.y, 14, '#ffe27a'); } break;
         case 'hit': sd.play('hit'); this._ring(e.x, e.y, 4 + Math.min(6, e.v / 8), '#fff'); this._spark(e.x, e.y, '#ffe27a', 'star', 4); this.shake = Math.max(this.shake, Math.min(1, e.v / 45)); break;
-        case 'crystal': sd.play('crystal', e.v / 40); this.glow[e.id] = 1; this._spark(e.x, e.y, '#9fe8ff', 'star', 3); break;
+        case 'crystal': sd.play('crystal', e.v / 40); this.voice.say('pickup'); this.glow[e.id] = 1; this._spark(e.x, e.y, '#9fe8ff', 'star', 3); break;
         case 'wall': sd.play('wall', e.v / 40); if (e.v > 22) this._spark(e.x, e.y, '#fff', 'snow', 5); break;
-        case 'chain': sd.play('chain'); this._spark(e.x, e.y, '#ffd23a', 'star', 6); this._text(e.x, e.y - 3, '✨', '#fff', 1.2); break;
+        case 'chain': sd.play('chain'); this.voice.say('trick'); this._spark(e.x, e.y, '#ffd23a', 'star', 6); this._text(e.x, e.y - 3, '✨', '#fff', 1.2); break;
         case 'bump': sd.play('bump'); break;
-        case 'dmg': this._text(e.x, e.y, `-${e.v}`, e.side === 'foe' ? '#fff3a0' : '#ff7a7a', e.v > 14 ? 1.4 : 1); if (e.side === 'hero') sd.play('hurt'); break;
-        case 'puff': sd.play('squeak'); sd.play('puff'); this._spark(e.x, e.y, '#ffe27a', 'star', e.boss ? 40 : 14); this._spark(e.x, e.y, '#fff', 'snow', 10); this._ring(e.x, e.y, e.r * 2.5, '#ffe27a'); this.shake = Math.max(this.shake, e.boss ? 1 : 0.4); break;
+        case 'dmg': this._text(e.x, e.y, `-${e.v}`, e.side === 'foe' ? '#fff3a0' : '#ff7a7a', e.v > 14 ? 1.4 : 1); if (e.side === 'hero') { sd.play('hurt'); this.voice.say('bump'); } break;
+        case 'puff': sd.play('squeak'); sd.play('puff'); this.voice.say('trick'); this._spark(e.x, e.y, '#ffe27a', 'star', e.boss ? 40 : 14); this._spark(e.x, e.y, '#fff', 'snow', 10); this._ring(e.x, e.y, e.r * 2.5, '#ffe27a'); this.shake = Math.max(this.shake, e.boss ? 1 : 0.4); break;
         case 'wave': sd.play(e.kind === 'stomp' ? 'stomp' : 'wave'); this._ring(e.x, e.y, e.rad, e.kind === 'flame' ? '#ff8a3a' : e.kind === 'slam' ? '#ffe27a' : e.kind === 'stomp' ? '#ff6a6a' : '#9fe8ff'); this._spark(e.x, e.y, '#fff', 'snow', 16); this.shake = Math.max(this.shake, 0.8); break;
         case 'special': this._ring(e.x, e.y, 10, '#ffe27a'); break;
         case 'throw': sd.play('throw'); break;
@@ -485,10 +564,10 @@ class Game {
         case 'spawn': this._spark(e.x, e.y, '#fff', 'snow', 10); sd.play('puff'); break;
         case 'stunned': this._text(e.x, e.y - 3, '💫', '#fff', 1.4); break;
         case 'burn': this._text(e.x, e.y - 3, '🔥', '#fff', 1.2); break;
-        case 'heroKO': this._text(e.x, e.y - 3, `💤 ${I.t('ko')}`, '#fff', 1.2); sd.play('lose'); break;
-        case 'phase': if (e.phase === 'enemy') { this._banner('foe'); sd.setMode('enemy'); } else { this._banner('you'); sd.setMode(LEVELS[this.level - 1].boss ? 'boss' : 'player'); this.ff = false; } break;
-        case 'won': this.endTimer = 1.1; this.ended = 'won'; break;
-        case 'lost': this.endTimer = 1.1; this.ended = 'lost'; break;
+        case 'heroKO': this._text(e.x, e.y - 3, `💤 ${I.t('ko')}`, '#fff', 1.2); sd.play('lose'); this.voice.say('bump'); break;
+        case 'phase': if (e.phase === 'enemy') { this._banner('foe'); this.voice.say('near'); sd.setMode('enemy'); } else { this._banner('you'); sd.setMode(LEVELS[this.level - 1].boss ? 'boss' : 'player'); this.ff = false; } break;
+        case 'won': this.endTimer = 1.1; this.ended = 'won'; this.voice.say('win'); break;
+        case 'lost': this.endTimer = 1.1; this.ended = 'lost'; this.voice.say('lose'); break;
         default: break;
       }
     }
@@ -508,7 +587,16 @@ class Game {
   }
 
   _fx(dt) {
-    for (const p of this.parts) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind !== 'ring') { p.vy += 10 * dt; p.vx *= 0.98; } }
+    for (const p of this.parts) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.kind === 'flake') { p.x += Math.sin(p.life * 1.7 + p.rot) * 2.2 * dt; } else if (p.kind !== 'ring') { p.vy += 10 * dt; p.vx *= 0.98; } }
+    // G5: ambient snowfall over the rink (living world) — capped, recycled flakes
+    if (this.mode === 'play') {
+      this._flakeT = (this._flakeT || 0) + dt;
+      if (this._flakeT > 0.09) {
+        this._flakeT = 0;
+        let f = 0; for (const p of this.parts) if (p.kind === 'flake') f++;
+        if (f < 42) { const vy = 2.2 + Math.random() * 2.4; this.parts.push({ x: -4 + Math.random() * (W + 8), y: -4, vx: -1 + Math.random() * 2, vy, life: 0, max: (H + 12) / vy, kind: 'flake', color: '#ffffff', size: 0.5 + Math.random() * 0.7, rot: Math.random() * 6 }); }
+      }
+    }
     this.parts = this.parts.filter((p) => p.life < p.max);
     for (const x of this.texts) x.t += dt;
     this.texts = this.texts.filter((x) => x.t < 1.1);
@@ -603,6 +691,7 @@ class Game {
       const k = p.life / p.max; const x = this.X(p.x); const y = this.Y(p.y);
       if (p.kind === 'ring') { g.strokeStyle = p.color; g.globalAlpha = 1 - k; g.lineWidth = sc * 0.7 * (1 - k); g.beginPath(); g.arc(x, y, p.size * sc * (0.2 + 0.8 * k), 0, TAU); g.stroke(); g.globalAlpha = 1; }
       else if (p.kind === 'star') { g.globalAlpha = 1 - k; g.fillStyle = p.color; star(g, x, y, sc * p.size * 1.1, p.rot + p.life * 6); g.globalAlpha = 1; }
+      else if (p.kind === 'flake') { g.globalAlpha = 0.85; g.fillStyle = p.color; g.beginPath(); g.arc(x, y, sc * p.size * 0.6, 0, TAU); g.fill(); g.globalAlpha = 1; }
       else { g.globalAlpha = 1 - k; g.fillStyle = p.color; g.beginPath(); g.arc(x, y, sc * p.size * 0.6, 0, TAU); g.fill(); g.globalAlpha = 1; }
     }
     g.restore();
@@ -666,7 +755,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play') this.showPause(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
 }
 
 void teamHp; void teamMax; void foes;

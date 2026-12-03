@@ -5,10 +5,13 @@
 // tracking. Everything drawn and played from code.
 import * as THREE from 'three';
 import { Chase } from './sim.js';
-import { LEVELS, RIVALS, PLATFORMS, STRIPS, MUSHROOMS, GROUND_R, normalizeSave } from './data.js';
-import { mat, cone, makeDino, makeAnimal, makeGoldenTail, makeDeck, makeStrip, makeMushroom, makeTree, makeBush } from './models.js';
+import { LEVELS, RIVALS, GROUND_R, normalizeSave, getArena } from './data.js';
+import { mat, cone, bakeMerge, makeDino, makeAnimal, makeGoldenTail, makeDeck, makeStrip, makeMushroom, makeTree, makeBush } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const TAIL_CLIPS = { go: 2, trick: 3, bump: 3, win: 2, lose: 2, count: 1 };
 import { CSS, CSS2, CSS3, h } from './ui.js';
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
@@ -88,6 +91,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: TAIL_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('gt-style')) document.head.append(h('style', { id: 'gt-style', text: CSS + CSS2 + CSS3 }));
     this.root = h('div', { class: 'gt-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -157,6 +164,17 @@ class Game {
 
   // ---- the playground -----------------------------------------------------------------------------------------------
 
+  /** The owner's painted panorama of the level (art/pano<N>.webp): a mirrored ring around the playground. Level i shows pano i+1. */
+  _setPano(n) {
+    if (this.panoMesh) { this.scene.remove(this.panoMesh); this.panoMesh.material.map.dispose(); this.panoMesh.material.dispose(); this.panoMesh = null; }
+    if (!n) return;
+    const tex = new THREE.TextureLoader().load(`${this.base}art/pano${n}.webp`, () => { if (this.panoMesh && this.panoMesh.material.map === tex) this.panoMesh.visible = true; });
+    tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.MirroredRepeatWrapping; tex.repeat.set(2, 0.66); tex.offset.set(0, 0.34);
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(58, 58, 42, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }));
+    ring.visible = false; ring.renderOrder = -10; this.panoMesh = ring; this.scene.add(ring);
+  }
+  _followPano() { if (this.panoMesh) this.panoMesh.position.set(this.camera.position.x, this.camera.position.y + 8, this.camera.position.z); }
+
   _buildWorld() {
     const s = (this.scene = new THREE.Scene());
     s.background = new THREE.Color(0x9fd8ff);
@@ -165,38 +183,38 @@ class Game {
     const sun = new THREE.DirectionalLight(0xfff2d0, 1.5);
     sun.position.set(-10, 25, 12);
     s.add(sun);
+    // G2 perf: all static scenery (grass, dirt paths, forest, bushes) is baked into
+    // one merged mesh per material instead of ~150 individual meshes.
+    const statics = new THREE.Group();
     const grass = new THREE.Mesh(new THREE.CircleGeometry(GROUND_R + 30, 48), mat(0x7cc456));
     grass.rotation.x = -Math.PI / 2;
-    s.add(grass);
+    statics.add(grass);
     // soft dirt paths
     for (const [x, z, r] of [[0, 6, 3.6], [-6, -9, 3], [8, 1, 3.2], [-12, 1, 2.6], [12, -14, 2.4], [-14, -14, 2.6]]) {
       const d = new THREE.Mesh(new THREE.CircleGeometry(r, 24), mat(0xc8b078));
       d.rotation.x = -Math.PI / 2;
       d.position.set(x, 0.01, z);
-      s.add(d);
+      statics.add(d);
     }
-    for (const p of PLATFORMS) s.add(makeDeck(p, false));
-    for (const st of STRIPS) s.add(makeStrip(st));
-    this.mushrooms = MUSHROOMS.map((m) => {
-      const mm = makeMushroom();
-      mm.root.position.set(m.x, 0, m.z);
-      s.add(mm.root);
-      return mm;
-    });
     // forest around the playground
     for (let i = 0; i < 28; i++) {
       const a = (i / 28) * Math.PI * 2;
       const r = GROUND_R + 1.5 + (i % 3) * 2.2;
       const tr = makeTree(1 + (i % 4) * 0.18);
       tr.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-      s.add(tr);
+      statics.add(tr);
     }
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2 + 0.2;
       const b = makeBush(0.8 + (i % 3) * 0.3);
       b.position.set(Math.cos(a) * (GROUND_R - 1.5), 0, Math.sin(a) * (GROUND_R - 1.5));
-      s.add(b);
+      statics.add(b);
     }
+    bakeMerge(statics);
+    s.add(statics);
+    this.playground = new THREE.Group();
+    s.add(this.playground);
+    this._buildPlayground(0);
     this.dino = makeDino();
     s.add(this.dino.root);
     this.tail = makeGoldenTail();
@@ -216,9 +234,33 @@ class Game {
       this.dizzy.add(st);
     }
     this.dizzy.visible = false;
+    bakeMerge(this.dizzy); // G2 perf: the 3 dizzy stars are rigid in the group → 1 mesh
     s.add(this.dizzy);
     this.sparkles = new Sparkles(s, 260);
     this.animals = [];
+  }
+
+  /** Rebuild the decks/strips/mushrooms for one level's own arena (build-time only; the old group's
+   *  geometries are disposed, the shared cached materials are kept). */
+  _buildPlayground(i) {
+    this.arena = getArena(i);
+    if (this.playground) {
+      this.playground.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+      this.playground.clear();
+    } else this.playground = new THREE.Group();
+    for (const p of this.arena.platforms) this.playground.add(makeDeck(p, false));
+    for (const st of this.arena.strips) this.playground.add(makeStrip(st));
+    this.mushrooms = this.arena.mushrooms.map((m) => {
+      const mm = makeMushroom();
+      mm.root.position.set(m.x, 0, m.z);
+      this.playground.add(mm.root);
+      return mm;
+    });
+    // G2 perf: bake the whole static playground (decks, strips, mushroom stems) into
+    // one merged mesh per material. Mushroom caps stay live meshes — _sync squashes
+    // them on every bounce — so they are skipped here and re-found after the bake.
+    const caps = new Set(this.mushrooms.map((m) => m.cap));
+    bakeMerge(this.playground, { skip: (o) => caps.has(o) });
   }
 
   _setRivals(n) {
@@ -329,6 +371,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -353,6 +396,8 @@ class Game {
     this.mode = 'menu';
     this.paused = false;
     this.chase = null;
+    this._buildPlayground(0);
+    this._setPano(1);
     if (this.joy) this.joy.style.display = 'none';
     this.sound.setMode('menu');
     this._setRivals(5);
@@ -385,6 +430,8 @@ class Game {
   startLevel(i) {
     this.levelIndex = i;
     this.chase = new Chase({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+    this._buildPlayground(i);
+    this._setPano(i + 1);
     this._setRivals(this.chase.rivals.length);
     this.mode = 'play';
     this.paused = false;
@@ -464,12 +511,14 @@ class Game {
       if (i + 2 > this.save.unlocked && i + 1 < LEVELS.length) this.save.unlocked = i + 2;
       this._saveNow();
       this.sound.play('win');
+      this.voice.say('win');
       this.sparkles.burst(c.player.x, c.player.y + 1.5, c.player.z, 80, 7);
-    } else this.sound.play('lose');
+    } else { this.sound.play('lose'); this.voice.say('lose'); }
     const hasNext = r.win && i + 1 < LEVELS.length;
     const dim = h('div', { class: r.win ? 'gt-dim gt-win' : 'gt-dim' }, h('div', { class: 'gt-panel' },
+      r.win ? h('img', { class: 'gt-winart', src: `${this.base}art/win.webp`, alt: '' }) : null,
       h('div', { class: 'gt-title' }, r.win ? t('win') : t('lose')),
-      r.win ? h('div', { class: 'gt-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= r.stars ? '' : 'off' }, '⭐'))) : null,
+      r.win ? h('div', { class: 'gt-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= r.stars ? '' : 'off' }, h('img', { src: `${this.base}art/icon_star.webp`, alt: '⭐' })))) : null,
       h('div', { class: 'gt-stat' }, h('span', {}, '✨ ', t('held'), ' ', num(Math.round(r.held)), t('sec')), h('span', {}, '✋ ', t('grabs'), ' ', num(r.grabs))),
       h('div', { style: 'display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center' },
         hasNext ? h('button', { class: 'gt-btn2', onclick: () => this.startLevel(i + 1) }, t('next'), ' ▶') : null,
@@ -488,9 +537,10 @@ class Game {
     const events = c.step(dt, this._readInput());
     for (const e of events) {
       switch (e.type) {
-        case 'count': this.sound.play('count'); this.hud.count.querySelector('.n').textContent = num(e.n); break;
+        case 'count': this.sound.play('count'); if (e.n >= 3) this.voice.say('count'); this.hud.count.querySelector('.n').textContent = num(e.n); break;
         case 'go':
           this.sound.play('go');
+          this.voice.say('go');
           this.hud.count.remove();
           this._banner(t('go'), 0.8);
           setTimeout(() => this.mode === 'play' && this.toast(t('hint'), 2.6), 900);
@@ -500,20 +550,21 @@ class Game {
         case 'land': if (e.who === 0) this.sound.play('land', e.hard); break;
         case 'bounce': {
           if (e.who === 0 || Math.hypot(e.x - c.player.x, e.z - c.player.z) < 10) this.sound.play('bounce');
-          const m = this.mushrooms[MUSHROOMS.findIndex((mm) => mm.x === e.x && mm.z === e.z)];
+          const m = this.mushrooms[this.arena.mushrooms.findIndex((mm) => mm.x === e.x && mm.z === e.z)];
           if (m) m.squash = 1;
           break;
         }
         case 'whiff': this.sound.play('whiff'); break;
         case 'fell':
           this.sound.play('stolen');
+          this.voice.say('bump');
           this.toast(t('fell'), 1.8);
           this.sparkles.burst(c.player.x, c.player.y + 1, c.player.z, 30, 4);
           this.cam = null;
           break;
         case 'steal':
           this.sparkles.burst(e.x, e.y + 1, e.z, e.by === 0 ? 40 : 18, e.by === 0 ? 6 : 4);
-          if (e.by === 0) { this.sound.play('grab'); this._banner(t('got')); } else if (e.from === 0) { this.sound.play('stolen'); this.toast(t('lost'), 1.6); } else this.sound.play('rivalGrab');
+          if (e.by === 0) { this.sound.play('grab'); this.voice.say('trick'); this._banner(t('got')); } else if (e.from === 0) { this.sound.play('stolen'); this.voice.say('bump'); this.toast(t('lost'), 1.6); } else this.sound.play('rivalGrab');
           break;
         case 'over':
           this.sound.play(e.win ? 'win' : 'lose');
@@ -591,6 +642,7 @@ class Game {
     this.cam.lerp(want, Math.min(1, dt * 4));
     this.camera.position.copy(this.cam);
     this.camera.lookAt(this.cam.x, this.cam.y - (portrait ? 7.5 : 5.6) + 1.0, this.cam.z - (portrait ? 8 : 6.6) - 1.5);
+    this._followPano();
     // HUD
     const hc = this._hc;
     const secs = Math.ceil(c.timeLeft);
@@ -646,7 +698,7 @@ class Game {
     else if (this.mode === 'results') { this.sparkles.update(dt); this._sync(0.0001, time); }
     else if (this.mode === 'menu') {
       // the dino and friends dance on the big deck while the camera circles
-      const deck = PLATFORMS[0];
+      const deck = getArena(0).platforms[0];
       const all = [this.dino, ...this.animals];
       all.forEach((m, i) => {
         const a = (i / all.length) * Math.PI * 2 + time * 0.4;
@@ -667,6 +719,7 @@ class Game {
       const r = portrait ? 14 : 10;
       this.camera.position.set(Math.sin(a) * r, deck.y + (portrait ? 9 : 5), Math.cos(a) * r);
       this.camera.lookAt(0, deck.y + 0.8, 0);
+      this._followPano();
       this.sparkles.update(dt);
     }
     this.renderer.render(this.scene, this.camera);
@@ -693,6 +746,8 @@ class Game {
   dispose() {
     clearInterval(this._pill);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
       this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });

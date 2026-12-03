@@ -110,6 +110,8 @@ flutter:
     - assets/games/carnival_race/art/
     - assets/games/carnival_race/skin/
     - assets/games/jungle_adventure/
+    - assets/games/jungle_adventure/voice/en/
+    - assets/games/jungle_adventure/voice/ar/
     - assets/games/jungle_adventure/skin/
     - assets/games/jungle_adventure/art/
     - assets/games/happy_farm/
@@ -123,6 +125,8 @@ flutter:
     - assets/games/samurai/skin/
     - assets/games/samurai/art/
     - assets/games/golden_tail/
+    - assets/games/golden_tail/voice/en/
+    - assets/games/golden_tail/voice/ar/
     - assets/games/golden_tail/art/
     - assets/games/golden_tail/skin/
     - assets/games/ocean_defense/
@@ -502,6 +506,8 @@ flutter:
     - assets/games/summit_rush/skin/
     - assets/games/summit_rush/art/
     - assets/games/hero_tower/
+    - assets/games/hero_tower/voice/en/
+    - assets/games/hero_tower/voice/ar/
     - assets/games/hero_tower/art/
     - assets/games/cloud_dash/
     - assets/games/cloud_dash/voice/en/
@@ -573,10 +579,14 @@ flutter:
     - assets/games/fashion_queen/voice/ar/
     - assets/games/fashion_queen/art/
     - assets/games/gummy_squad/
+    - assets/games/gummy_squad/voice/en/
+    - assets/games/gummy_squad/voice/ar/
     - assets/games/barrel_knights/
     - assets/games/sweet_tray/
     - assets/games/tomb_puzzle/
     - assets/games/ice_rink/
+    - assets/games/ice_rink/voice/en/
+    - assets/games/ice_rink/voice/ar/
     - assets/games/ice_rink/art/
     - assets/games/dino_grow/
     - assets/games/dino_grow/voice/en/
@@ -599,7 +609,11 @@ flutter:
     - assets/games/pin_puzzle/
     - assets/games/mars_farm/
     - assets/games/hop_world/
+    - assets/games/hop_world/voice/en/
+    - assets/games/hop_world/voice/ar/
     - assets/games/hot_spring/
+    - assets/games/hot_spring/voice/en/
+    - assets/games/hot_spring/voice/ar/
     - assets/games/fizz_runner/
     - assets/games/fizz_runner/skin/
     - assets/games/fizz_runner/art/
@@ -612,6 +626,8 @@ flutter:
     - assets/games/ball_scoop/skin/
     - assets/games/ball_scoop/art/
     - assets/games/ice_dragon/
+    - assets/games/ice_dragon/voice/en/
+    - assets/games/ice_dragon/voice/ar/
     - assets/games/honey_farm/
     - assets/games/pearl_divers/
     - assets/games/pearl_divers/art/

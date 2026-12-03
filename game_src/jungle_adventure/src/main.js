@@ -5,8 +5,11 @@
 import { LEVELS, ROWS } from './levels.js';
 import { Sim, P } from './sim.js';
 import { setPics, THEMES, drawSolid, drawLedge, drawSpikes, drawHero, drawBeetle, drawBat, drawCoin, drawRelic, drawPower, drawFlag, drawGoal, drawShield } from './art.js';
-import { Backdrop } from './backdrop.js';
+import { Backdrop, backdropVariantFor } from './backdrop.js';
 import { loadArt } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const JUNGLE_CLIPS = { pickup: 2, charge: 3, trick: 3, bump: 3, lap: 2, win: 2, lose: 2, count: 1 };
 import { Sound } from './audio.js';
 import { normalizeSave, applyLevel } from './save.js';
 import { HEROES, CATS, SHOP, ITEM, owns, buy, wear, lookOf } from './shop.js';
@@ -30,6 +33,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: this.save.hero === 'girl', clips: JUNGLE_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
 
     if (!document.getElementById('ja-style')) document.head.append(h('style', { id: 'ja-style', text: CSS }));
     this.root = h('div', { class: 'ja-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -115,10 +122,11 @@ class Game {
     if (this.backdrop) this.backdrop.build(this.canvas.width, this.canvas.height);
   }
 
-  _setTheme(theme) {
-    if (this.theme === theme && this.backdrop) return;
+  _setTheme(theme, variant = 0) {
+    if (this.theme === theme && this.backdropVariant === variant && this.backdrop) return;
     this.theme = theme;
-    this.backdrop = new Backdrop(theme);
+    this.backdropVariant = variant;
+    this.backdrop = new Backdrop(theme, variant); // Sweep B: per-level variant
     this.backdrop.setPics(this.pics);
     this.backdrop.build(this.canvas.width, this.canvas.height);
     this.sprites.clear();
@@ -188,6 +196,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -227,16 +236,44 @@ class Game {
         h('div', { class: 'ja-logo' }, t('title')),
         total,
         h('div', { class: 'ja-sub ja-shadow', style: 'opacity:1' }, t('pick')),
-        h('div', { class: 'ja-cards' }, cards),
+        h('div', { class: 'ja-cards', style: 'max-height:calc(var(--u)*66);overflow-y:auto;padding:calc(var(--u)*.6);pointer-events:auto' }, cards),
         h('div', { class: 'ja-sub ja-shadow', style: 'opacity:1' }, t('chooseHero')),
         h('div', { class: 'ja-heroes' }, Object.keys(HEROES).map((hero) => h('button', {
           class: `ja-hero${hero === this.save.hero ? ' sel' : ''}`,
           'aria-label': name(HEROES[hero]),
           onclick: () => { this.save.hero = hero; setHero(hero); this._saveNow(); this.showMenu(); },
         }, this._heroCanvas(hero, 13, 'ja-hero-pic'), h('span', {}, name(HEROES[hero])))),
-        h('button', { class: 'ja-hero ja-shopbtn', 'aria-label': t('shop'), onclick: () => this.showShop() }, h('span', { class: 'ic' }, '🛍️'), h('span', {}, t('shop'))))),
+        h('div', { class: 'ja-heroes' },
+          h('button', { class: 'ja-hero ja-shopbtn', 'aria-label': t('shop'), onclick: () => this.showShop() }, h('span', { class: 'ic' }, '🛍️'), h('span', {}, t('shop'))),
+          h('button', { class: 'ja-hero ja-shopbtn', 'aria-label': t('album'), onclick: () => this.showAlbum() }, h('span', { class: 'ic' }, '💎'), h('span', {}, t('album')))))),
       back,
       this._muteBtn('bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*3)'),
+      this._toastEl(),
+    );
+  }
+
+  /** The relic album: one named relic per map, earned by finding all 3 hidden jade relics in that map. */
+  showAlbum() {
+    this.mode = 'album';
+    this.sim = null;
+    this.sound.setMode('menu');
+    this._clear();
+    const found = new Set(this.save.album ?? []);
+    const rows = LEVELS.map((lv) => {
+      const has = found.has(lv.id);
+      return h('div', { class: 'ja-stat', style: 'display:flex;align-items:center;gap:calc(var(--u)*2);min-width:calc(var(--u)*62);text-align:start' },
+        h('span', { style: 'font-size:calc(var(--u)*6)' }, has ? '💎' : '❔'),
+        h('span', {},
+          h('b', { style: 'display:block;font-size:calc(var(--u)*4)' }, has ? name(lv.relicName) : t('albumHidden')),
+          h('span', { style: 'font-size:calc(var(--u)*3);opacity:.8' }, name(lv))));
+    });
+    this.layer.append(
+      h('button', { class: 'ja-round', style: 'top:max(calc(var(--u)*2.5),env(safe-area-inset-top));inset-inline-start:calc(var(--u)*3)', 'aria-label': t('menu'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
+      h('div', { class: 'ja-center', style: 'overflow:auto;justify-content:flex-start;padding-top:max(calc(var(--u)*12),env(safe-area-inset-top))' },
+        h('div', { class: 'ja-logo', style: 'font-size:calc(var(--u)*8)' }, '💎 ', t('album')),
+        h('div', { class: 'ja-sub ja-shadow', style: 'opacity:1' }, t('albumSub')),
+        h('div', { class: 'ja-sub ja-shadow', style: 'opacity:1' }, `${num(found.size)}/${num(LEVELS.length)}`),
+        h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*1.6);padding-bottom:calc(var(--u)*6)' }, rows)),
       this._toastEl(),
     );
   }
@@ -298,11 +335,12 @@ class Game {
   }
 
   startLevel(i) {
+    this.voice.say('count');
     setHero(this.save.hero); // the words follow whoever is playing
     this.levelIndex = i;
     const lv = LEVELS[i];
     this.sim = new Sim(lv, { easy: this.easy });
-    this._setTheme(lv.theme);
+    this._setTheme(lv.theme, backdropVariantFor(LEVELS, i));
     this.mode = 'play';
     this.paused = false;
     this.particles = [];
@@ -329,7 +367,7 @@ class Game {
       h('div', { class: 'ja-hud ja-shadow' },
         h('div', { class: 'grp' }, this.hud.hearts, h('span', { class: 'grp' }, h('span', { class: 'ja-coin' }), this.hud.coins)),
         h('div', { class: 'grp' }, this.hud.gems, h('span', {}, '⏱ ', this.hud.clock))),
-      h('div', { class: 'ja-prog ja-shadow' }, `${t('level')} ${num(this.levelIndex + 1)}`, h('div', { class: 'ja-bar' }, this.hud.fill, this.hud.dot, h('span', { class: 'end' }, this.levelIndex === 2 ? '☀️' : '🗿'))),
+      h('div', { class: 'ja-prog ja-shadow' }, `${t('level')} ${num(this.levelIndex + 1)}`, h('div', { class: 'ja-bar' }, this.hud.fill, this.hud.dot, h('span', { class: 'end' }, sim.goal?.kind === 'altar' ? '☀️' : '🗿'))),
       h('button', { class: 'ja-round', style: 'bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));inset-inline-start:calc(var(--u)*3)', 'aria-label': t('paused'), onclick: (e) => { e.stopPropagation(); this.pause(); } }, '⏸'),
       this._muteBtn('bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*3)'),
       (this.hintEl = h('div', { class: 'ja-hint ja-shadow' })),
@@ -424,6 +462,7 @@ class Game {
       won && result.bonus ? h('div', { class: 'ja-sub' }, `${t('bonus')}: +${num(result.bonus)}`) : null,
       h('div', { class: 'ja-reward' }, `${t('reward')}: `, reward),
       res.unlockedNext ? h('div', { class: 'ja-reward' }, '🎉 ', t('newLevel')) : null,
+      res.albumNew ? h('div', { class: 'ja-reward' }, '💎 ', t('albumNew'), ' ', name(LEVELS[i].relicName)) : null,
       hasNext ? h('button', { class: 'ja-btn', onclick: () => this.startLevel(i + 1) }, t('next'), ' ▶') : h('button', { class: 'ja-btn', onclick: () => this.startLevel(i) }, '↻ ', t('retry')),
       hasNext ? h('button', { class: 'ja-btn ghost', onclick: () => this.startLevel(i) }, '↻ ', t('retry')) : null,
       h('button', { class: 'ja-btn ghost', onclick: () => this.showMenu() }, t('menu')));
@@ -496,37 +535,40 @@ class Game {
       case 'jump': S.play('jump'); this._puff(p.x, p.y, '#e9dcc0', 4); break;
       case 'kick': S.play('kick'); this._puff(p.x + p.dir * -0.4, p.y - 0.7, '#e9dcc0', 4); break;
       case 'land': S.play('land', e.hard); if (e.hard) this._puff(p.x, p.y, '#e9dcc0', 6); break;
-      case 'coin': S.play('coin'); this._sparkle(e.x, e.y, '#ffe066', 4); break;
+      case 'coin': S.play('coin'); this.voice.say('pickup'); this._sparkle(e.x, e.y, '#ffe066', 4); break;
       case 'relic':
         S.play(e.all ? 'allRelics' : 'relic');
+        this.voice.say('charge');
         this.toast(e.all ? t('allRelics') : t('relic'), e.all ? `+${num(10)}` : '', 1.4);
         this._sparkle(e.x, e.y, '#7dffb0', 14);
         if (e.all) this.sim.coins += 10;
         break;
       case 'stomp':
         S.play('stomp');
+        this.voice.say('trick');
         setTimeout(() => S.play('coin'), 90);
         this._puff(e.x, e.y, '#ff8fb8', 8);
         this.particles.push({ x: e.x, y: e.y - 0.6, vx: 0, vy: -7, life: 0.7, max: 0.7, coin: true, g: 14 });
         break;
-      case 'hurt': S.play('hurt'); this.toast(t('ouch'), '', 0.7); break;
+      case 'hurt': S.play('hurt'); this.voice.say('bump'); this.toast(t('ouch'), '', 0.7); break;
       case 'fall': S.play('fall'); break;
       case 'respawn': S.play('respawn'); this._sparkle(p.x, p.y - 0.7, '#ffffff', 10); break;
-      case 'shield': S.play('shield'); this.toast(t('shield')); break;
+      case 'shield': S.play('shield'); this.voice.say('charge'); this.toast(t('shield')); break;
       case 'shieldPop': S.play('shieldPop'); break;
-      case 'magnet': S.play('magnet'); this.toast(t('magnet')); break;
-      case 'boots': S.play('boots'); this.toast(t('boots')); break;
-      case 'hourglass': S.play('hourglass'); this.toast(t('hourglass')); break;
-      case 'checkpoint': S.play('checkpoint'); this.toast(t('checkpoint'), '', 1); this._sparkle(e.x, e.y - 1.8, '#ff6b6b', 8); break;
+      case 'magnet': S.play('magnet'); this.voice.say('charge'); this.toast(t('magnet')); break;
+      case 'boots': S.play('boots'); this.voice.say('charge'); this.toast(t('boots')); break;
+      case 'hourglass': S.play('hourglass'); this.voice.say('charge'); this.toast(t('hourglass')); break;
+      case 'checkpoint': S.play('checkpoint'); this.voice.say('lap'); this.toast(t('checkpoint'), '', 1); this._sparkle(e.x, e.y - 1.8, '#ff6b6b', 8); break;
       case 'tick': S.play('tick'); break;
       case 'bonk': S.play('bonk'); break;
       case 'win':
         S.play('win');
+        this.voice.say('win');
         if (e.bonus) this.toast(t('timeBonus'), `+${num(e.bonus)}`, 1.6);
         this._sparkle(this.sim.goal.x, this.sim.goal.y - 2, '#ffd166', 30);
         this.endT = 1.8;
         break;
-      case 'lose': S.play('lose'); this.endT = 1.2; break;
+      case 'lose': S.play('lose'); this.voice.say('lose'); this.endT = 1.2; break;
       default:
     }
   }
@@ -725,6 +767,8 @@ class Game {
     clearInterval(this._pillTimer);
     cancelAnimationFrame(this.raf);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     this.ro.disconnect();
     window.removeEventListener('keydown', this._onKey);
     window.removeEventListener('keyup', this._onKey);

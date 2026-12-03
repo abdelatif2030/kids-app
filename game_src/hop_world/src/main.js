@@ -1,14 +1,17 @@
 // «عالم القفز» — Hop World. Entry: window.HopWorld.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A classic side-scrolling platformer with an original hero: run, jump over pits and pipes, bump question blocks, grab the
-// power-up, stomp bugs, reach the flag. 8 levels in 4 worlds. Canvas 2D, all art and sound made in code.
-import { World, LEVELS, WORLDS, normalizeSave } from './sim.js';
+// power-up, stomp bugs, reach the flag. 16 levels in 8 worlds. Canvas 2D, all art and sound made in code.
+import { World, LEVELS, WORLDS, worldName, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n, clamp } from '../../cozy_kit/ui.js';
-import { PAL, makeSprites, drawBackground, drawHero, drawBug, drawMushroom, drawCoin, drawPipe, drawFlag, drawCastle } from './art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const HOP_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 2, bump: 3, lap: 1, win: 2, lose: 2 };
+import { PAL, makeSprites, drawBackground, bgVariant, drawHero, drawBug, drawMushroom, drawCoin, drawPipe, drawFlag, drawCastle, drawLandmark } from './art.js';
 
 const S = {
-  title: ['عالم القفز', 'Hop World'], sub: ['اختار المستوى', 'Pick a level'], exit: ['خروج', 'Exit'], menu: ['المستويات', 'Levels'],
+  title: ['نطّات النيل', 'Nile Hops'], sub: ['اختار المستوى', 'Pick a level'], exit: ['خروج', 'Exit'], menu: ['المستويات', 'Levels'],
   again: ['من الأول', 'Try again'], next: ['المستوى الجاي', 'Next level'], resume: ['كمّل', 'Resume'], pausedT: ['استراحة', 'Paused'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], hint1: ['اجري يمين وانط فوق الحفر!', 'Run right and jump over the pits!'],
   hintMush: ['خد الفطرة! 💜', 'Grab the mushroom! 💜'], hintCp: ['علامة حفظ ✔', 'Checkpoint ✔'], hintBig: ['كبرت! 💪', 'You grew! 💪'],
@@ -18,7 +21,7 @@ const S = {
   jump: ['قفز', 'Jump'], left: ['شمال', 'Left'], right: ['يمين', 'Right'], mute: ['الصوت', 'Sound'], coins: ['عملات', 'Coins'],
 };
 const I = makeI18n(S);
-const WORLD_ICON = ['🌳', '🦇', '🏜️', '❄️'];
+const WORLD_ICON = ['🌳', '🦇', '🏜️', '❄️', '⛵', '🏛️', '🌊', '🌴'];
 
 class Game {
   constructor(el, config, post) {
@@ -30,6 +33,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: this.girl, clips: HOP_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('hw-style')) document.head.append(h('style', { id: 'hw-style' }, css('hw', '#ff9a3c', '#d9601a', '#ffe35a') + `
 .hw-root{background:#5cc8ff;--c:80px}
 .hw-pad{position:absolute;left:calc(var(--u)*2);bottom:max(calc(var(--u)*2.5),env(safe-area-inset-bottom));display:flex;gap:calc(var(--c)*.14);direction:ltr;pointer-events:auto;touch-action:none;padding:calc(var(--c)*.1)}
@@ -103,7 +110,7 @@ class Game {
 
   _soundPill() { const pill = h('button', { class: 'hw-soundpill', onclick: () => this.sound.unlock() }, I.t('sound')); this.layer.append(pill); const tick = () => { if (!this.root.isConnected) return; pill.style.display = !this.sound.ctx || this.sound.on || this.sound.muted ? 'none' : 'block'; setTimeout(tick, 600); }; tick(); }
 
-  _toggleMute(btn) { this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; btn.textContent = this.sound.muted ? '🔇' : '🔊'; this.post({ type: 'save', save: this.save }); }
+  _toggleMute(btn) { this.sound.setMuted(!this.sound.muted); this.voice.setMuted(this.sound.muted); this.save.muted = this.sound.muted; btn.textContent = this.sound.muted ? '🔇' : '🔊'; this.post({ type: 'save', save: this.save }); }
   _muteBtn() { const b = h('button', { class: 'hw-round', 'aria-label': I.t('mute') }, this.sound.muted ? '🔇' : '🔊'); b.onclick = () => this._toggleMute(b); return b; }
 
   stars(n) { return h('div', { class: 'hw-stars' }, [1, 2, 3].map((i) => h('span', { class: i <= n ? '' : 'off' }, '⭐'))); }
@@ -116,7 +123,7 @@ class Game {
       const open = i + 1 <= this.save.unlocked;
       const st = this.save.stars[i + 1] || 0;
       const b = h('button', { class: `hw-lv${open ? '' : ' lock'}`, 'aria-label': `${I.t('title')} ${i + 1}`, onclick: () => { if (!open) return; this.sound.play('tap'); this.startLevel(i); } },
-        h('i', {}, open ? WORLD_ICON[Math.floor(i / 2) % 4] : '🔒'), h('span', {}, I.num(i + 1)), h('span', {}, st ? '⭐'.repeat(st) : '·'));
+        h('i', {}, open ? WORLD_ICON[Math.floor(i / 2) % WORLD_ICON.length] : '🔒'), h('span', {}, I.num(i + 1)), h('span', {}, st ? '⭐'.repeat(st) : '·'));
       lvs.append(b);
     }
     this.layer.append(h('div', { class: 'hw-dim' }, h('div', { class: 'hw-card' },
@@ -126,9 +133,10 @@ class Game {
   }
 
   startLevel(i) {
+    this.voice.say('go');
     this.level = i;
     this.w = new World({ level: i, seed: 5, easy: this.easy });
-    this.mode = 'play'; this.fx = []; this.bumps.clear(); this.timers = []; this.acc = 0; this.padDir = 0; this.jumpBtn = false;
+    this.mode = 'play'; this.fx = []; this.bumps.clear(); this.timers = []; this.acc = 0; this.padDir = 0; this.jumpBtn = false; this.landT = -9; this.runDustT = 0;
     this._sprites(this.w.world);
     this.cam.x = 0; this.camSnap = true;
     this.layer.replaceChildren(); this.sound.setMode(this.w.world);
@@ -137,7 +145,7 @@ class Game {
     const pause = h('button', { class: 'hw-round', 'aria-label': I.t('pausedT'), onclick: () => this.pauseGame() }, '⏸');
     this.hint = h('div', { class: 'hw-hint' }, '');
     this.layer.append(this.flash,
-      h('div', { class: 'hw-top' }, pause, h('div', { class: 'hw-pill' }, '🪙 ', this.coinEl), h('div', { class: 'hw-pill' }, '❤️ ', this.lifeEl), h('div', { class: 'hw-pill' }, `${WORLD_ICON[Math.floor(i / 2) % 4]} ${I.num(i + 1)}`), this._muteBtn()),
+      h('div', { class: 'hw-top' }, pause, h('div', { class: 'hw-pill' }, '🪙 ', this.coinEl), h('div', { class: 'hw-pill' }, '❤️ ', this.lifeEl), h('div', { class: 'hw-pill' }, `${WORLD_ICON[Math.max(0, WORLDS.indexOf(this.w.world))]} ${worldName(this.w.world, I.getLang())} ${I.num(i + 1)}`), this._muteBtn()),
       this.hint, this._pad(), this._jump());
     this._soundPill();
     if (i === 0) this._say(I.t('hint1'), 4);
@@ -197,6 +205,8 @@ class Game {
 
   _update(dt) {
     const w = this.w;
+    const p = w.p;
+    const prevGround = p.ground; const prevVy = p.vy;
     this.acc += dt;
     let n = 0;
     while (this.acc >= 1 / 60 && n < 5) {
@@ -205,6 +215,19 @@ class Game {
       for (const e of w.step(1 / 60, this._input())) this._event(e);
       if (was === 'play' && w.state !== 'play') break;
     }
+    // G2 juice: landing squash + dust (the sim has no land event; a ground
+    // transition with downward speed is the landing), and run-dust puffs.
+    if (!prevGround && p.ground && prevVy > 3 && w.state === 'play') {
+      this.landT = this.clock;
+      this._burst(p.x + 0.4, p.y + p.h, prevVy > 9 ? 9 : 5, ['#fff', '#e8e0d0'], 'dust', 2.4);
+    }
+    if (p.ground && Math.abs(p.vx) > 3 && w.state === 'play') {
+      this.runDustT = (this.runDustT ?? 0) - dt;
+      if (this.runDustT <= 0) {
+        this.runDustT = 0.13;
+        this.fx.push({ kind: 'dust', x: p.x + 0.4 - Math.sign(p.vx) * 0.3, y: p.y + p.h - 0.04, vx: -Math.sign(p.vx) * (0.5 + Math.random() * 0.6), vy: -0.5 - Math.random() * 0.5, t: 0, life: 0.38, col: '#ffffff', r: 0.05 + Math.random() * 0.04 });
+      }
+    }
     this.coinEl.textContent = I.num(w.coins); this.lifeEl.textContent = I.num(w.lives);
     for (const f of this.fx) { f.t += dt; if (f.vx !== undefined) { f.x += f.vx * dt; f.y += f.vy * dt; f.vy += 14 * dt; } }
     this.fx = this.fx.filter((f) => f.t < (f.life || 0.7));
@@ -212,7 +235,7 @@ class Game {
     for (const t of this.timers) t.t -= dt;
     const due = this.timers.filter((t) => t.t <= 0); this.timers = this.timers.filter((t) => t.t > 0); due.forEach((t) => t.fn());
     // camera
-    const vw = this.cw / this.ts; const p = w.p;
+    const vw = this.cw / this.ts;
     const tx = clamp(p.x + 0.4 + p.face * 1.2 - vw * (this.portrait ? 0.4 : 0.38), 0, Math.max(0, w.len - vw));
     this.cam.x = this.camSnap ? tx : this.cam.x + (tx - this.cam.x) * Math.min(1, dt * 7);
     this.camSnap = false;
@@ -222,17 +245,17 @@ class Game {
     const w = this.w; const p = w.p; const s = this.sound;
     switch (e.type) {
       case 'jump': s.play('jump'); this._burst(p.x + 0.4, p.y + p.h, 4, ['#fff', '#e8e0d0'], 'dust', 1.5); break;
-      case 'coin': s.play('coin'); this._burst(p.x + 0.4, p.y + 0.4, 5, ['#ffe45a', '#fff'], 'spark', 3); break;
+      case 'coin': s.play('coin'); this.voice.say('pickup'); this._burst(p.x + 0.4, p.y + 0.4, 5, ['#ffe45a', '#fff'], 'spark', 3); break;
       case 'block': this.bumps.set(`${e.tx},${e.ty}`, this.clock); s.play('block'); this.fx.push({ kind: 'coin', x: e.tx + 0.5, y: e.ty - 0.2, t: 0, life: 0.6 }); if (e.mush) { s.play('appear'); this._say(I.t('hintMush'), 1.8); } break;
       case 'bump': this.bumps.set(`${e.tx},${e.ty}`, this.clock); s.play('bump'); break;
       case 'brick': s.play('brick'); this._burst(e.tx + 0.5, e.ty + 0.5, 10, [P(this.w).brick, P(this.w).brickD], 'chunk', 5); break;
-      case 'stomp': s.play('stomp'); this._burst(e.x + 0.45, e.y + 0.6, 8, ['#ffe45a', '#fff', '#ff9ad8'], 'spark', 4); break;
-      case 'power': s.play('power'); this._say(I.t('hintBig'), 2); this._burst(p.x + 0.4, p.y + 0.8, 14, ['#ffe45a', '#a05ae8', '#fff'], 'spark', 5); break;
-      case 'shrink': s.play('shrink'); break;
-      case 'lose': s.play('lose'); this.camSnap = true; this._flash(); break;
-      case 'checkpoint': s.play('check'); this._say(I.t('hintCp'), 1.6); break;
-      case 'lost': this._later(0.7, () => this._showLost()); break;
-      case 'won': s.play('win'); s.setMode(null); this._burst(p.x + 0.4, p.y, 24, ['#ffe45a', '#ff6a8a', '#6ae0ff', '#fff'], 'spark', 6); this._later(1.1, () => this._showWon()); break;
+      case 'stomp': s.play('stomp'); this.voice.say('trick'); this._burst(e.x + 0.45, e.y + 0.6, 8, ['#ffe45a', '#fff', '#ff9ad8'], 'spark', 4); break;
+      case 'power': s.play('power'); this.voice.say('charge'); this._say(I.t('hintBig'), 2); this._burst(p.x + 0.4, p.y + 0.8, 14, ['#ffe45a', '#a05ae8', '#fff'], 'spark', 5); break;
+      case 'shrink': s.play('shrink'); this.voice.say('bump'); break;
+      case 'lose': s.play('lose'); this.voice.say('bump'); this.camSnap = true; this._flash(); break;
+      case 'checkpoint': s.play('check'); this.voice.say('lap'); this._say(I.t('hintCp'), 1.6); break;
+      case 'lost': this.voice.say('lose'); this._later(0.7, () => this._showLost()); break;
+      case 'won': s.play('win'); this.voice.say('win'); s.setMode(null); this._burst(p.x + 0.4, p.y, 24, ['#ffe45a', '#ff6a8a', '#6ae0ff', '#fff'], 'spark', 6); this._later(1.1, () => this._showWon()); break;
       default: break;
     }
   }
@@ -272,7 +295,7 @@ class Game {
     const world = w.world; const P = PAL[world];
     if (inMenu) this._sprites(world);
     const gy = sy(12);
-    drawBackground(g, world, W, H, camX, ts, gy, this.clock);
+    drawBackground(g, world, W, H, camX, ts, gy, this.clock, inMenu ? 0 : bgVariant(this.level));
     const grid = w.grid; const sp = this.sprites; const T = Math.ceil(ts) + 1;
     const x0 = Math.max(0, Math.floor(camX) - 1); const x1 = Math.min(w.len - 1, Math.ceil(camX + vw) + 1);
     const y0 = Math.max(0, Math.floor(camY)); const y1 = Math.min(w.H - 1, Math.ceil(camY + vh));
@@ -280,6 +303,8 @@ class Game {
     // end of the level: castle and flag
     drawCastle(g, P, ts, sx(w.flagX + 1.7), sy(12), this.clock);
     drawFlag(g, ts, sx(w.flagX + 0.5), sy(5), sy(12), this.clock, '#ff5a8a');
+    // the world's signature set-piece landmark (decoration only)
+    if (w.landmark && w.landmark.x > camX - 5 && w.landmark.x < camX + vw + 5) drawLandmark(g, w.landmark.kind, sx(w.landmark.x), sy(12), ts, this.clock);
     for (let ty = y0; ty <= y1; ty++) {
       for (let tx = x0; tx <= x1; tx++) {
         const c = grid[ty][tx];
@@ -302,7 +327,8 @@ class Game {
       }
       const p = w.p;
       const hop = w.state === 'won' ? Math.abs(Math.sin(this.clock * 8)) * 0.3 : 0;
-      drawHero(g, { x: sx(p.x + p.w / 2), y: sy(p.y + p.h) - hop * ts, s: ts, face: p.face, vx: w.state === 'won' ? 0 : p.vx, vy: p.vy, ground: p.ground, t: this.clock, h: p.h, girl: this.girl, inv: p.inv });
+      const sq = this.landT !== undefined ? Math.max(0, 1 - (this.clock - this.landT) / 0.18) : 0; // G2 landing squash
+      drawHero(g, { x: sx(p.x + p.w / 2), y: sy(p.y + p.h) - hop * ts, s: ts, face: p.face, vx: w.state === 'won' ? 0 : p.vx, vy: p.vy, ground: p.ground, t: this.clock, h: p.h, girl: this.girl, inv: p.inv, sq });
       for (const f of this.fx) {
         const k = f.t / (f.life || 0.7);
         g.globalAlpha = Math.max(0, 1 - k);
@@ -314,7 +340,7 @@ class Game {
   }
 
   dispose() {
-    cancelAnimationFrame(this.raf); clearTimeout(this._hintT); this.sound.dispose(); if (this.ro) this.ro.disconnect();
+    cancelAnimationFrame(this.raf); clearTimeout(this._hintT); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey);
     this.root.remove();
   }

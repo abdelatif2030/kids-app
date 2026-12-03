@@ -4,22 +4,26 @@
 // by themselves), dodge the telegraphed glaze rain and King Donut's rolling charge, tap SUPER for a giant jawbreaker. Candies buy
 // upgrades between runs. Portrait and landscape. three.js, art and sound made in code. No network, no ads, no tracking.
 import * as THREE from 'three';
-import { Run, ARENA, BEARS, KINDS, UPGRADES, normalizeSave, buyUpgrade, upgradeCost, applyResult, STAGES } from './sim.js';
+import { Run, ARENA, BEARS, KINDS, UPGRADES, normalizeSave, buyUpgrade, upgradeCost, applyResult, STAGES, placeOf, bossOf, RECIPES, recipeOf, stageSky } from './sim.js';
 import { Sound } from './audio.js';
 import { G, mesh, basic, clay, makeBear, makeEnemy, makeBoss, makeCandy, makeMint, makeJaw, shadowDisc, softDot, stripeTex, swirlTex } from './models.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const GUMMY_CLIPS = { trick: 3, pickup: 2, bump: 3, lap: 2, near: 2, charge: 2, win: 2, lose: 2, count: 1 };
 
 const S = {
-  title: ['فرقة الدببة الجيلي', 'GUMMY SQUAD'], play: ['العب', 'PLAY'], stage: ['المرحلة', 'Stage'], nextStage: ['المرحلة الجاية', 'Next stage'], upgrades: ['التطويرات', 'UPGRADES'], settings: ['الإعدادات', 'SETTINGS'], back: ['رجوع', 'Back'],
+  title: ['فرقة الحلويات', 'THE SWEET SHOP SQUAD'], play: ['العب', 'PLAY'], stage: ['المرحلة', 'Stage'], nextStage: ['المرحلة الجاية', 'Next stage'], upgrades: ['التطويرات', 'UPGRADES'], settings: ['الإعدادات', 'SETTINGS'], back: ['رجوع', 'Back'],
   sound: ['الصوت', 'Sound'], on: ['شغّال', 'On'], off: ['مقفول', 'Off'], language: ['اللغة', 'Language'], quit: ['خروج', 'Quit'],
   paused: ['استراحة', 'PAUSED'], resume: ['كمّل', 'RESUME'], restart: ['من الأول', 'RESTART'], home: ['الرئيسية', 'HOME'],
-  wave: ['الموجة', 'WAVE'], boss: ['الملك دونات', 'KING DONUT'], bossIntro: ['الملك دونات وصل!', 'King Donut is here!'], super: ['سوبر', 'SUPER'],
-  won: ['كسبتوا! الملك بقى فتافيت 🍩', 'You win! King Donut is crumbs 🍩'], lost: ['الدببة دابت 💧', 'The bears melted 💧'], again: ['العب تاني', 'Play again'],
+  wave: ['الموجة', 'WAVE'], boss: ['الزعيم', 'THE BOSS'], super: ['سوبر', 'SUPER'],
+  won: ['كسبتوا! الزعيم بقى فتافيت 🍩', 'You win! The boss is crumbs 🍩'], lost: ['الفرقة دابت 💧', 'The squad melted 💧'], again: ['العب تاني', 'Play again'],
   earned: ['حلويات جمعتها', 'Candies collected'], bonus: ['مكافأة الفوز', 'Win bonus'], total: ['معاك', 'You have'],
-  dmg: ['قوة الضرب', 'Sweet Power'], dmgD: ['الدببة بتضرب أقوى', 'Bears hit harder'], hp: ['صحة الدببة', 'Bear Health'], hpD: ['الدببة تتحمل أكتر', 'Bears take more'], chg: ['شحن السوبر', 'Super Charge'], chgD: ['السوبر يتشحن أسرع', 'Super charges faster'],
-  buy: ['اشتري', 'Buy'], max: ['أقصى مستوى', 'MAX'], how: ['اسحب في أي مكان لتحريك الفرقة. الدببة بتضرب لوحدها!', 'Drag anywhere to move the squad. The bears fight by themselves!'],
+  dmg: ['قوة الضرب', 'Sweet Power'], dmgD: ['الفرقة بتضرب أقوى', 'The squad hits harder'], hp: ['صحة الفرقة', 'Squad Health'], hpD: ['الفرقة تتحمل أكتر', 'The squad takes more'], chg: ['شحن السوبر', 'Super Charge'], chgD: ['السوبر يتشحن أسرع', 'Super charges faster'],
+  buy: ['اشتري', 'Buy'], max: ['أقصى مستوى', 'MAX'], how: ['اسحب في أي مكان لتحريك الفرقة. الفرقة بتضرب لوحدها!', 'Drag anywhere to move the squad. The squad fights by itself!'],
   tapSound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], mintHint: ['خد النعناع لتصحّي دبدوب!', 'Grab the mint to wake a bear!'], dodge: ['اهرب من الدوائر الحمرا!', 'Dodge the red circles!'],
-  b0: ['فراولة', 'Strawberry'], b1: ['ليمون', 'Lime'], b2: ['توتة', 'Blueberry'], stars: ['نجوم', 'stars'], best: ['أفضل نتيجة', 'Best'],
+  b0: ['كنافة', 'Kunafa'], b1: ['بسبوسة', 'Basbousa'], b2: ['قطايف', 'Qatayef'], stars: ['نجوم', 'stars'], best: ['أفضل نتيجة', 'Best'],
+  recipes: ['الوصفات', 'RECIPES'], newRecipe: ['وصفة جديدة!', 'New recipe!'], lockedRecipe: ['لسه مقفولة — اكسب المرحلة عشان تتعلمها', 'Locked — win the stage to learn it'],
 };
 const I = makeI18n(S);
 const TAU = Math.PI * 2;
@@ -73,6 +77,12 @@ const STYLE = css('gs', '#6a4ad0', '#2a1a78', '#ffd0f0') + `
 .gs-row{display:flex;justify-content:space-between;align-items:center;width:100%;font-weight:900;font-size:calc(var(--u)*4)}
 .gs-stars{font-size:calc(var(--u)*11);letter-spacing:calc(var(--u)*1)}.gs-stars .off{filter:grayscale(1);opacity:.3}
 .gs-soundpill{background:#ffd166}
+.gs-recipe{background:linear-gradient(180deg,rgba(255,210,90,.28),rgba(255,150,200,.22));border:calc(var(--u)*.4) solid #ffd23a;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.8) calc(var(--u)*2.4);display:flex;flex-direction:column;gap:calc(var(--u)*.6);font-weight:900;font-size:calc(var(--u)*4);width:100%;box-sizing:border-box}
+.gs-recipe small{font-size:calc(var(--u)*3.2);opacity:.9;font-weight:700}
+.gs-rrow{display:flex;align-items:center;gap:calc(var(--u)*2);background:rgba(20,10,60,.55);border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6);width:100%;box-sizing:border-box}
+.gs-rrow>div{flex:1;display:flex;flex-direction:column;gap:calc(var(--u)*.5);font-weight:900;font-size:calc(var(--u)*3.8)}
+.gs-rrow small{font-size:calc(var(--u)*2.9);opacity:.85;font-weight:700}
+.gs-rrow.locked{opacity:.65}
 `;
 
 class Game {
@@ -83,6 +93,10 @@ class Game {
     this.age = Number(config.age) || 5;
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: GUMMY_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('gs-style')) document.head.append(h('style', { id: 'gs-style' }, STYLE));
     this.root = h('div', { class: 'gs-root' });
     el.append(this.root);
@@ -110,13 +124,14 @@ class Game {
     this.root.prepend(r.domElement);
     const sc = (this.scene = new THREE.Scene());
     const sky = document.createElement('canvas'); sky.width = 8; sky.height = 256; const sx = sky.getContext('2d');
+    this._skyCanvas = sky; this._skyCtx = sx;
     const gr = sx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#171040'); gr.addColorStop(0.6, '#3a2a80'); gr.addColorStop(1, '#6a4aa8'); sx.fillStyle = gr; sx.fillRect(0, 0, 8, 256);
-    const skyT = new THREE.CanvasTexture(sky); skyT.colorSpace = THREE.SRGBColorSpace; sc.background = skyT;
+    const skyT = new THREE.CanvasTexture(sky); skyT.colorSpace = THREE.SRGBColorSpace; sc.background = skyT; this._skyTex = skyT;
     sc.fog = new THREE.Fog(0x3a2a80, 55, 140);
     this.camera = new THREE.PerspectiveCamera(48, 1, 0.5, 300);
     sc.add(new THREE.HemisphereLight(0xb8b0ff, 0x5a3a78, 1.5));
     const moon = new THREE.DirectionalLight(0xd8e4ff, 2.2); moon.position.set(-10, 24, 12); sc.add(moon);
-    const rim = new THREE.DirectionalLight(0xff9ad8, 0.8); rim.position.set(12, 10, -14); sc.add(rim);
+    const rim = new THREE.DirectionalLight(0xff9ad8, 0.8); rim.position.set(12, 10, -14); sc.add(rim); this._rimLight = rim;
     this.glow = new THREE.PointLight(0xffc0f0, 55, 22, 1.6); this.glow.position.set(0, 5, 0); sc.add(this.glow);
     this._buildWorld();
     // bears (the same three models for the menu and the battle)
@@ -126,16 +141,39 @@ class Game {
     this._particles3d();
   }
 
+  _floorTexture(a, b) {
+    if (!this._floorCanvas) { this._floorCanvas = document.createElement('canvas'); this._floorCanvas.width = this._floorCanvas.height = 512; }
+    const c = this._floorCanvas; const x = c.getContext('2d'); const n = 8; const sz = 512 / n;
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? a : b; x.fillRect(i * sz, j * sz, sz, sz); }
+    let sd = 3; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    const cols = ['#ff9ad0', '#ffe08a', '#8affd8', '#9ad0ff', '#ffffff'];
+    for (let i = 0; i < 90; i++) { x.strokeStyle = cols[i % 5]; x.lineWidth = 5; x.lineCap = 'round'; const px = r() * 512; const py = r() * 512; const an = r() * TAU; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * 12, py + Math.sin(an) * 12); x.stroke(); }
+    if (!this._floorTex) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 4; this._floorTex = t; }
+    this._floorTex.needsUpdate = true;
+    return this._floorTex;
+  }
+
+  // Certification Sweep B: repaint sky/fog/floor/lights in the stage's palette.
+  _applyStageSky(stage) {
+    const T = stageSky(stage);
+    const sx = this._skyCtx; if (!sx) return;
+    const gr = sx.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, T.sky[0]); gr.addColorStop(0.6, T.sky[1]); gr.addColorStop(1, T.sky[2]); sx.fillStyle = gr; sx.fillRect(0, 0, 8, 256);
+    this._skyTex.needsUpdate = true;
+    this.scene.fog.color.set(T.fog);
+    this._floorTexture(T.floor[0], T.floor[1]);
+    this._floorMat.emissive.set(T.emissive);
+    this._outerMat.color.set(T.outer); this._outerMat.emissive.set(T.outer);
+    this._rimLight.color.set(T.rim); this.glow.color.set(T.glow);
+  }
+
   _buildWorld() {
     const sc = this.scene;
-    const gT = (() => { const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d'); const n = 8; const sz = 512 / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? '#7a62c8' : '#6c54ba'; x.fillRect(i * sz, j * sz, sz, sz); }
-      let s = 3; const r = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-      const cols = ['#ff9ad0', '#ffe08a', '#8affd8', '#9ad0ff', '#ffffff'];
-      for (let i = 0; i < 90; i++) { x.strokeStyle = cols[i % 5]; x.lineWidth = 5; x.lineCap = 'round'; const px = r() * 512; const py = r() * 512; const a = r() * TAU; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * 12, py + Math.sin(a) * 12); x.stroke(); }
-      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 4; return t; })();
-    const floor = mesh(G.box, new THREE.MeshStandardMaterial({ map: gT, roughness: 0.75, bumpMap: clay(0).bumpMap, bumpScale: 0.4, emissive: 0x5a3aa0, emissiveIntensity: 0.18 }), 0, -0.4, 0, ARENA.hx * 2 + 1, 0.8, ARENA.hy * 2 + 1);
+    const gT = this._floorTexture('#7a62c8', '#6c54ba');
+    this._floorMat = new THREE.MeshStandardMaterial({ map: gT, roughness: 0.75, bumpMap: clay(0).bumpMap, bumpScale: 0.4, emissive: 0x5a3aa0, emissiveIntensity: 0.18 });
+    const floor = mesh(G.box, this._floorMat, 0, -0.4, 0, ARENA.hx * 2 + 1, 0.8, ARENA.hy * 2 + 1);
     sc.add(floor);
-    const outer = mesh(G.box, new THREE.MeshStandardMaterial({ color: 0x3a2a80, roughness: 0.9, emissive: 0x2a1a60, emissiveIntensity: 0.3 }), 0, -0.9, 0, 220, 0.8, 220); sc.add(outer);
+    this._outerMat = new THREE.MeshStandardMaterial({ color: 0x3a2a80, roughness: 0.9, emissive: 0x2a1a60, emissiveIntensity: 0.3 });
+    const outer = mesh(G.box, this._outerMat, 0, -0.9, 0, 220, 0.8, 220); sc.add(outer);
     // gumdrop rim around the arena
     const rimCols = [0xff7ab8, 0xffe04a, 0x7affc8, 0x8ab8ff, 0xc08aff];
     const hx = ARENA.hx + 0.75; const hy = ARENA.hy + 0.75;
@@ -289,6 +327,7 @@ class Game {
 
   showMenu() {
     this.selStage = Math.min(this.selStage ?? this.save.stage, this.save.stage);
+    this._applyStageSky(this.selStage);
     this.mode = 'menu'; this._clear(); this._endRunVisuals(); this.root.setAttribute('dir', this.dir);
     this.sound.mode('calm');
     const best = this.save.bestStars;
@@ -297,10 +336,11 @@ class Game {
       h('div', { class: 'gs-btns' },
         h('div', { class: 'gs-stagebar' },
           h('button', { class: 'gs-round', 'aria-label': '-', onclick: this._tap(() => { this.selStage = Math.max(0, this.selStage - 1); this.showMenu(); }) }, '◀'),
-          h('b', {}, I.t('stage'), ' ', I.num(this.selStage + 1), ' / ', I.num(STAGES)),
+          h('b', {}, I.t('stage'), ' ', I.num(this.selStage + 1), ' / ', I.num(STAGES), ' · ', I.getLang() === 'en' ? placeOf(this.selStage).en : placeOf(this.selStage).ar),
           h('button', { class: 'gs-round', 'aria-label': '+', onclick: this._tap(() => { this.selStage = Math.min(this.save.stage, this.selStage + 1); this.showMenu(); }) }, '▶')),
         h('button', { class: 'gs-btn go', onclick: this._tap(() => this.startRun()) }, '▶ ', I.t('play')),
         h('button', { class: 'gs-btn', onclick: this._tap(() => this.showUpgrades()) }, '🍭 ', I.t('upgrades')),
+        h('button', { class: 'gs-btn', onclick: this._tap(() => this.showRecipes()) }, '📖 ', I.t('recipes'), ' ', I.num(this.save.recipes.length), '/', I.num(RECIPES.length)),
         h('button', { class: 'gs-btn dark', onclick: this._tap(() => this.showSettings()) }, '⚙ ', I.t('settings'))),
       h('button', { class: 'gs-round', style: 'position:absolute;top:max(calc(var(--u)*2.5),env(safe-area-inset-top));left:calc(var(--u)*3);direction:ltr', 'aria-label': I.t('quit'), onclick: this._tap(() => this.post({ type: 'exit' })) }, '✕')));
     this._soundPill();
@@ -317,15 +357,29 @@ class Game {
     this.layer.append(h('div', { class: 'gs-dim' }, h('div', { class: 'gs-card' }, h('div', { class: 'gs-title' }, I.t('upgrades')), h('div', { class: 'gs-row' }, h('span', {}, I.t('total')), h('span', {}, '🍬 ', I.num(this.save.candies))), h('div', { class: 'gs-up' }, ...rows), h('button', { class: 'gs-btn dark', onclick: this._tap(() => this.showMenu()) }, I.t('back')))));
   }
 
+  showRecipes() {
+    this.mode = 'menu'; this._clear();
+    const en = I.getLang() === 'en';
+    const rows = RECIPES.map((r, i) => {
+      const got = this.save.recipes.includes(i);
+      return h('div', { class: `gs-rrow${got ? '' : ' locked'}` }, h('div', { class: 'gs-uico' }, got ? '🍰' : '🔒'),
+        h('div', {}, h('div', {}, got ? (en ? r.en : r.ar) : (en ? placeOf(i).en : placeOf(i).ar)),
+          h('small', {}, got ? (en ? r.ingEn : r.ingAr) : I.t('lockedRecipe'))));
+    });
+    this.layer.append(h('div', { class: 'gs-dim' }, h('div', { class: 'gs-card' }, h('div', { class: 'gs-title' }, '📖 ', I.t('recipes'), ' ', I.num(this.save.recipes.length), '/', I.num(RECIPES.length)), h('div', { class: 'gs-up' }, ...rows), h('button', { class: 'gs-btn dark', onclick: this._tap(() => this.showMenu()) }, I.t('back')))));
+  }
+
   showSettings() {
     this.mode = 'menu'; this._clear();
-    const snd = h('button', { class: 'gs-btn dark', onclick: this._tap(() => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this._persist(); this.showSettings(); }) }, `🔊 ${I.t('sound')}: ${this.save.muted ? I.t('off') : I.t('on')}`);
+    const snd = h('button', { class: 'gs-btn dark', onclick: this._tap(() => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); this._persist(); this.showSettings(); }) }, `🔊 ${I.t('sound')}: ${this.save.muted ? I.t('off') : I.t('on')}`);
     const lang = h('button', { class: 'gs-btn dark', onclick: this._tap(() => { this.save.lang = I.getLang() === 'ar' ? 'en' : 'ar'; I.setLang(this.save.lang); this._persist(); this.root.setAttribute('dir', this.dir); this.showSettings(); }) }, `🌐 ${I.t('language')}: ${I.getLang() === 'ar' ? 'العربية' : 'English'}`);
     this.layer.append(h('div', { class: 'gs-dim' }, h('div', { class: 'gs-card' }, h('div', { class: 'gs-title' }, I.t('settings')), snd, lang, h('div', { class: 'gs-small' }, I.t('how')), h('button', { class: 'gs-btn', onclick: this._tap(() => this.showMenu()) }, I.t('back')))));
   }
 
   startRun() {
+    this.voice.say('count');
     this._endRunVisuals();
+    this._applyStageSky(this.selStage ?? 0);
     this.run = new Run({ seed: (Date.now() & 0xffffff) | 1, upgrades: this.save.upgrades, easy: this.age <= 3, stage: this.selStage ?? 0 });
     this.mode = 'play'; this.paused = false; this.shake = 0; this.endT = 0; this.bossDeadAt = null; this.camInit = false; this.hintShown = 0;
     this.sound.mode('calm');
@@ -381,13 +435,16 @@ class Game {
   _end() {
     const run = this.run; const res = run.result;
     this.endShown = true;
+    const isNewRecipe = res.win && !this.save.recipes.includes(res.stage);
     this.save = applyResult(this.save, res); this._persist();
     this.sound.mode('calm');
     this.sound.play(res.win ? 'win' : 'lose');
+    this.voice.say(res.win ? 'win' : 'lose');
     const stars = h('div', { class: 'gs-stars' }, ...[0, 1, 2].map((i) => h('span', { class: i < res.stars ? '' : 'off' }, '⭐')));
     this.layer.append(h('div', { class: 'gs-dim' }, h('div', { class: 'gs-card' }, h('div', { class: 'gs-title', style: 'font-size:calc(var(--u)*6.5)' }, I.t(res.win ? 'won' : 'lost')), res.win ? stars : null,
       h('div', { class: 'gs-row' }, h('span', {}, I.t('earned')), h('span', {}, '🍬 ', I.num(res.candies))), res.win ? h('div', { class: 'gs-row' }, h('span', {}, I.t('bonus')), h('span', {}, '🍬 ', I.num(res.bonus))) : null,
       h('div', { class: 'gs-row' }, h('span', {}, I.t('total')), h('span', {}, '🍬 ', I.num(this.save.candies))),
+      res.win ? h('div', { class: 'gs-recipe' }, h('div', {}, '📖 ', isNewRecipe ? I.t('newRecipe') : I.t('recipes')), h('div', {}, I.getLang() === 'en' ? recipeOf(res.stage).en : recipeOf(res.stage).ar), h('small', {}, I.getLang() === 'en' ? recipeOf(res.stage).ingEn : recipeOf(res.stage).ingAr)) : null,
       res.win && this.selStage < this.save.stage ? h('button', { class: 'gs-btn go', onclick: this._tap(() => { this.endShown = false; this.selStage += 1; this.startRun(); }) }, '▶ ', I.t('nextStage')) : null,
       h('button', { class: 'gs-btn go', onclick: this._tap(() => { this.endShown = false; this.startRun(); }) }, '▶ ', I.t('again')),
       h('button', { class: 'gs-btn', onclick: this._tap(() => { this.endShown = false; this.showUpgrades(); }) }, '🍭 ', I.t('upgrades')),
@@ -415,7 +472,7 @@ class Game {
   _hudUpdate() {
     const run = this.run; if (!this.hud) return;
     this.candyEl.textContent = I.num(run.candies);
-    this.waveEl.textContent = run.bossFight || run.boss ? I.t('boss') : `${I.t('wave')} ${I.num(run.wave + 1)}/${I.num(2)}`;
+    this.waveEl.textContent = run.bossFight || run.boss ? (I.getLang() === 'en' ? bossOf(run.stage).en : bossOf(run.stage).ar) : `${I.t('wave')} ${I.num(run.wave + 1)}/${I.num(run.waves.length)}`;
     run.bears.forEach((b, i) => { const p = this.hud.por[i]; const f = b.hp / b.maxHp; const w = `${Math.round(f * 100)}%`; if (this.hud.last[i] !== w) { p.hp.style.width = w; this.hud.last[i] = w; p.bar.classList.toggle('low', f < 0.34); } p.el.classList.toggle('down', !b.alive); });
     const pct = Math.round(run.charge);
     if (this._pct !== pct) { this._pct = pct; this.superBtn.style.setProperty('--p', `${pct}%`); this.superBtn.classList.toggle('ready', pct >= 100); }
@@ -432,14 +489,14 @@ class Game {
         case 'shoot': S_.play(e.idx === 1 ? 'lime' : 'blue'); this.bearVis[e.idx].userData.kick = 1; break;
         case 'hit': if (this._throttle('hit', 70)) S_.play('hit'); this.addSparks(e.x, 1.2, e.y, 0xffffff, 2, 2); break;
         case 'impact': if (e.kind === 'magic') { S_.play('limeBoom'); this.addSparks(e.x, 1, e.y, 0xb0ff6a, 12, 4); this.decal(e.x, e.y, 1.7, 0xb0ff6a, 0.35, 0.4); } else if (e.kind === 'gum') { if (this._throttle('imp', 60)) S_.play('impact'); this.addSparks(e.x, 1, e.y, 0x8ab8ff, 3, 2); } else this.addSparks(e.x, 1, e.y, 0xc08aff, 5, 2); break;
-        case 'crumble': { S_.play('crumble'); const c = e.kind === 'boss' ? 0xff6ab8 : KINDS[e.kind].color; this.addBits(e.x, 0.8, e.y, c, e.kind === 'tank' ? 22 : 12, 5, 5); this.addBits(e.x, 0.8, e.y, 0xffffff, 4, 4, 4); this.addSparks(e.x, 1, e.y, c, 14, 4); break; }
-        case 'candy': if (this._throttle('candy', 50)) S_.play('candy'); break;
+        case 'crumble': { S_.play('crumble'); this.voice.say('trick'); const c = e.kind === 'boss' ? 0xff6ab8 : KINDS[e.kind].color; this.addBits(e.x, 0.8, e.y, c, e.kind === 'tank' ? 22 : 12, 5, 5); this.addBits(e.x, 0.8, e.y, 0xffffff, 4, 4, 4); this.addSparks(e.x, 1, e.y, c, 14, 4); break; }
+        case 'candy': if (this._throttle('candy', 50)) { S_.play('candy'); this.voice.say('pickup'); } break;
         case 'mintDrop': this.hint(I.t('mintHint'), 3500); S_.play('warn'); break;
         case 'revive': S_.play('revive'); this.addSparks(e.x, 1, e.y, 0x8affd8, 30, 5); this.decal(e.x, e.y, 2.4, 0x8affd8, 0.7, 0.6, true); break;
         case 'heal': S_.play('mint'); this.addSparks(this.squad().x, 1, this.squad().y, 0x8affd8, 20, 4); break;
-        case 'bearHit': S_.play('bearHit'); this.shake = Math.max(this.shake, 0.25); this.addSparks(e.x, 1.2, e.y, 0xff5a6a, 6, 3); break;
-        case 'bearDown': S_.play('bearDown'); this.addBits(e.x, 0.8, e.y, BEARS[e.idx].color, 14, 3, 4); this.shake = 0.5; break;
-        case 'wave': if (e.n > 1) { this.banner(`${I.t('wave')} ${I.num(e.n)}`); S_.play('wave'); } break;
+        case 'bearHit': S_.play('bearHit'); this.voice.say('bump'); this.shake = Math.max(this.shake, 0.25); this.addSparks(e.x, 1.2, e.y, 0xff5a6a, 6, 3); break;
+        case 'bearDown': S_.play('bearDown'); this.voice.say('bump'); this.addBits(e.x, 0.8, e.y, BEARS[e.idx].color, 14, 3, 4); this.shake = 0.5; break;
+        case 'wave': if (e.n > 1) { this.banner(`${I.t('wave')} ${I.num(e.n)}`); S_.play('wave'); this.voice.say('lap'); } break;
         case 'waveClear': S_.play('wave'); break;
         case 'spit': S_.play('spit'); break;
         case 'fuse': S_.play('warn'); break;
@@ -449,13 +506,13 @@ class Game {
         case 'splat': S_.play('splat'); this.addBits(e.x, 0.5, e.y, 0xff6ab8, 14, 4, 4); this.decal(e.x, e.y, e.r, 0xff6ab8, 5, 0.38); this.shake = Math.max(this.shake, 0.15); break;
         case 'blast': S_.play('blast'); this.addBits(e.x, 0.5, e.y, 0xffa23a, 18, 6, 5); this.addSparks(e.x, 1, e.y, 0xffe04a, 24, 6); this.decal(e.x, e.y, e.r, 0x3a2a30, 6, 0.35); this.shake = Math.max(this.shake, 0.4); break;
         case 'bossSlam': S_.play('slam'); this.shake = 0.9; this.addBits(e.x, 0.8, e.y, 0xd89a5a, 16, 6, 6); break;
-        case 'bossIntro': S_.mode('battle'); S_.play('roar'); this.banner(I.t('bossIntro'), 2400); break;
+        case 'bossIntro': S_.mode('battle'); S_.play('roar'); this.voice.say('near'); this.banner(I.getLang() === 'en' ? `${bossOf(this.run.stage).en} is here!` : `${bossOf(this.run.stage).ar} وصل!`, 2400); break;
         case 'bossLand': S_.play('slam'); this.shake = 1.0; this.addBits(e.x, 0.8, e.y, 0xff6ab8, 24, 7, 6); break;
         case 'phase': S_.play('roar'); this.shake = 0.7; break;
         case 'summon': S_.play('roar'); this.addSparks(e.x, 2, e.y, 0xff6ab8, 24, 5); break;
-        case 'super': S_.play('super'); this.banner(I.t('super'), 900); break;
+        case 'super': S_.play('super'); this.voice.say('charge'); this.banner(I.t('super'), 900); break;
         case 'jawLand': S_.play('superBoom'); this.shake = 1.4; this.addBits(e.x, 1, e.y, 0xff8ad0, 40, 9, 8); this.addBits(e.x, 1, e.y, 0x6aeaff, 24, 8, 8); this.addSparks(e.x, 1, e.y, 0xffffff, 40, 9); this.decal(e.x, e.y, e.r, 0xffffff, 0.6, 0.7, true); this.decal(e.x, e.y, e.r * 0.9, 0xff8ad0, 6, 0.3); break;
-        case 'bossDown': this.bossDeadAt = this.clock; S_.play('roar'); this.shake = 1.2; this.addBits(e.x, 1.5, e.y, 0xff6ab8, 60, 8, 8); this.addBits(e.x, 1.5, e.y, 0xd89a5a, 40, 8, 8); this.addSparks(e.x, 2, e.y, 0xffe04a, 60, 8); this.bossBarEl.style.display = 'none'; break;
+        case 'bossDown': this.bossDeadAt = this.clock; S_.play('roar'); this.voice.say('win'); this.shake = 1.2; this.addBits(e.x, 1.5, e.y, 0xff6ab8, 60, 8, 8); this.addBits(e.x, 1.5, e.y, 0xd89a5a, 40, 8, 8); this.addSparks(e.x, 2, e.y, 0xffe04a, 60, 8); this.bossBarEl.style.display = 'none'; break;
         case 'won': this.banner('🎉', 2400); break;
         default: break;
       }
@@ -640,7 +697,7 @@ class Game {
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
   dispose() {
-    this.renderer.setAnimationLoop(null); this.sound.dispose(); if (this.ro) this.ro.disconnect();
+    this.renderer.setAnimationLoop(null); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey);
     this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove();
   }

@@ -2,8 +2,50 @@
 // the owner's card), plush animal rivals (raccoon, bear, fox, bunny, cat), the glowing golden tail, and the treetop
 // playground: round tree-house decks, rope bridges, ramps, slides and bouncy mushrooms. Soft, round, toy-like.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const cache = new Map();
+
+/** G2 perf: bake every mesh under `root` into ONE merged mesh per material (world transforms
+ *  relative to `root` folded into the geometry), cutting hundreds of tiny draw calls to a
+ *  handful. Subtrees in `exclude` (animated parts: legs, arms, heads are merged separately,
+ *  the dino's wagging tail, mushroom caps) and meshes matching `skip` are left untouched.
+ *  Source geometries are unique per mesh in this file, so they are disposed after cloning.
+ *  If a material bucket cannot merge (attribute mismatch), its meshes stay as baked clones. */
+export function bakeMerge(root, { exclude = new Set(), skip = null } = {}) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const tmp = new THREE.Matrix4();
+  const found = [];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    let n = o;
+    let ex = false;
+    while (n && n !== root) { if (exclude.has(n)) { ex = true; break; } n = n.parent; }
+    if (!ex && !(skip && skip(o))) found.push(o);
+  });
+  const byMat = new Map();
+  for (const o of found) {
+    const g = o.geometry.clone().applyMatrix4(tmp.multiplyMatrices(inv, o.matrixWorld));
+    o.geometry.dispose();
+    if (!byMat.has(o.material)) byMat.set(o.material, []);
+    byMat.get(o.material).push(g);
+  }
+  for (const o of found) if (o.parent) o.parent.remove(o);
+  const out = [];
+  for (const [m, gs] of byMat) {
+    const merged = gs.length === 1 ? gs[0] : mergeGeometries(gs, false);
+    if (merged) {
+      if (gs.length > 1) for (const g of gs) g.dispose();
+      const mesh = new THREE.Mesh(merged, m);
+      root.add(mesh);
+      out.push(mesh);
+    } else {
+      for (const g of gs) { const mesh = new THREE.Mesh(g, m); root.add(mesh); out.push(mesh); }
+    }
+  }
+  return out;
+}
 export function mat(color, emissive = 0, ei = 1) {
   const k = `${color}|${emissive}|${ei}`;
   if (!cache.has(k)) cache.set(k, new THREE.MeshLambertMaterial({ color, emissive, emissiveIntensity: ei }));
@@ -113,6 +155,11 @@ export function makeDino() {
   const back = new THREE.Group();
   back.position.set(0, 0.6, -0.4);
   body.add(back);
+  // G2 perf: merge each rigid part-group into one mesh per material. Legs/head keep
+  // their groups (pose swings them); the wagging tail group stays live and unmerged.
+  for (const leg of legs) bakeMerge(leg);
+  bakeMerge(head);
+  bakeMerge(body, { exclude: new Set([...legs, ...arms, head, tail, back]) });
   return { root, body, legs, arms, head, back, tail };
 }
 
@@ -203,6 +250,10 @@ export function makeAnimal(kind) {
   const back = new THREE.Group();
   back.position.set(0, 0.6, -0.38);
   body.add(back);
+  // G2 perf: same rigid-part merging as the dino (own tails are static in the body).
+  for (const leg of legs) bakeMerge(leg);
+  bakeMerge(head);
+  bakeMerge(body, { exclude: new Set([...legs, ...arms, head, back]) });
   return { root, body, legs, arms, head, back };
 }
 
@@ -260,6 +311,7 @@ export function makeDeck(p, low) {
     g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 9, 7), mat(0x6cc44f)).translateY(p.y + 1.2).translateX(0.55));
     g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 9, 7), mat(0x6cc44f)).translateY(p.y + 1.25).translateX(-0.5).translateZ(0.2));
   }
+  bakeMerge(g); // G2 perf: 28 meshes → ~7 (two plank shades, dark wood, trunk, hub, two leaf greens)
   return g;
 }
 
@@ -317,6 +369,9 @@ export function makeMushroom() {
     const r = i === 0 ? 0 : 0.48;
     g.add(ball(0.11, mat(0xffffff), Math.cos(a) * r, 0.86 - (r ? 0.12 : 0), Math.sin(a) * r, 1, 0.4, 1, 8));
   }
+  // G2 perf: stem + spots merge into the playground batch later via the root; the cap
+  // stays a live mesh because _sync squashes it on every bounce.
+  bakeMerge(g, { exclude: new Set([cap]) });
   return { root: g, cap };
 }
 
