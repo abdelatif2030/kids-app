@@ -66,8 +66,8 @@
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
 	<key>NSSpeechRecognitionUsageDescription</key>
-	<string>Rehlaty uses on-device speech recognition so a parent can say a note about their child instead of typing it. Nothing is stored or sent.</string>
+	<string>We use on-device speech recognition so you can tell Rehlaty where you want to go (and so a parent can dictate a note). Recognition happens on your device; nothing is recorded or sent.</string>
 	<key>NSMicrophoneUsageDescription</key>
-	<string>The microphone is used only while a parent dictates a note. Nothing is stored or sent.</string>
+	<string>We use the microphone so you can tell Rehlaty where you want to go. Audio stays on your device and is never sent anywhere.</string>
 </dict>
 </plist>

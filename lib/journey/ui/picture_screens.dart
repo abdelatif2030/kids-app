@@ -13,6 +13,7 @@ import '../avatars.dart';
 import '../models.dart';
 import '../../lessons_own/own_lessons_screens.dart';
 import '../../stories/story_screens.dart' show StoriesHomeScreen;
+import '../../voice_nav/voice_nav_ui.dart' show VoiceMicButton;
 import '../../studio/studio_screens.dart' show StudioScreen;
 
 // The owner's own pictures, each used whole with invisible buttons on top (see PictureStage). The numbers below are
@@ -76,6 +77,8 @@ class PictureHome extends StatelessWidget {
           // The picture shows a bell with a count and a boy's face: both would be wrong for this child, so real ones sit on top.
           disk(bell, w * 0.094, _RealBell(child: child, onTab: onTab)),
           disk(avatar, w * 0.082, _RealAvatar(child: child, onTab: onTab)),
+          // The voice navigator's microphone (shown only when the parent switched it on for this child; docs/VOICE_NAVIGATOR.md).
+          if (onTab != null) Positioned(right: 0.03 * w, bottom: 0.05 * h, child: VoiceMicButton(child: child, setTab: onTab!, size: (w * 0.075).clamp(64, 96).toDouble())),
           // A dot on the gear when the parent has something unread (the gear itself is the invisible button below).
           disk(gear, w * 0.06, const IgnorePointer(child: UnreadDot(audience: NotificationAudience.parent, child: SizedBox.expand()))),
           // The way out of child mode stays on the home: a small lock under the gear (asks for the PIN when one is set).

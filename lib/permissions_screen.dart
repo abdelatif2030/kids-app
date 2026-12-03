@@ -35,6 +35,27 @@ class PermissionInfo {
 /// only files/photos (which the app reaches through the phone's own picker, so there is no storage permission).
 final List<PermissionInfo> appPermissions = [
   PermissionInfo(
+    id: 'microphone',
+    icon: Icons.mic_rounded,
+    name: () => tr2('الميكروفون (الأوامر الصوتية)', 'Microphone (voice commands)'),
+    usedFor: () => tr2(
+      'زر الميكروفون على الشاشة الرئيسية، فقط إن شغّلته أنت لطفلك: يقول الطفل ما يريد فيفتح التطبيق الشاشة المناسبة.',
+      'The microphone button on the home screen, only if you switch it on for your child: the child says what they want and the app opens that screen.',
+    ),
+    whenAsked: () => tr2(
+      'عند أول ضغطة على زر الميكروفون فقط، بعد شرح قصير. لا يُطلب عند فتح التطبيق.',
+      'Only the first time the microphone button is pressed, after a short explanation. Never when the app opens.',
+    ),
+    ifRefused: () => tr2(
+      'يرى الطفل ثلاث بطاقات مصوّرة (ألعاب، رسم، كرتون) بدل الميكروفون، ولا يُطلب الإذن مرة أخرى.',
+      'The child sees three picture cards (games, drawing, cartoons) instead, and the permission is not asked again.',
+    ),
+    never: () => tr2(
+      'التعرف على الكلام يتم على الجهاز فقط، ولا يُسجَّل صوت ولا يُرسل ولا يُحفظ ما قيل.',
+      'Speech is recognised on the device only. No audio is recorded or sent and what was said is not kept.',
+    ),
+  ),
+  PermissionInfo(
     id: 'storage',
     icon: Icons.folder_rounded,
     name: () => tr2('الملفات والصور', 'Files and photos'),
