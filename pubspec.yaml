@@ -511,6 +511,8 @@ flutter:
     - assets/games/castaway_raft/
     - assets/games/winter_camp/
     - assets/games/rain_circuit/
+    - assets/games/rain_circuit/voice/ar/
+    - assets/games/rain_circuit/voice/en/
     - assets/games/rain_circuit/models/Textures/
     - assets/games/rain_circuit/models/
     - assets/games/rain_circuit/art/
@@ -524,6 +526,8 @@ flutter:
     - assets/games/rhino_summit/skin/
     - assets/games/rhino_summit/art/
     - assets/games/sunset_highway/
+    - assets/games/sunset_highway/voice/ar/
+    - assets/games/sunset_highway/voice/en/
     - assets/games/sunset_highway/skin/
     - assets/games/sunset_highway/art/
     - assets/games/sunset_highway/models/Textures/
@@ -561,6 +565,8 @@ flutter:
     - assets/games/viking_sling/
     - assets/games/viking_sling/art/
     - assets/games/trick_or_treat/
+    - assets/games/trick_or_treat/voice/ar/
+    - assets/games/trick_or_treat/voice/en/
     - assets/games/trick_or_treat/art/
     - assets/games/nutmeg_rush/
     - assets/games/sky_ace/
@@ -583,6 +589,8 @@ flutter:
     - assets/games/pearl_divers/
     - assets/games/pearl_divers/art/
     - assets/games/creator_tycoon/
+    - assets/games/creator_tycoon/voice/ar/
+    - assets/games/creator_tycoon/voice/en/
     - assets/games/creator_tycoon/art/
     - assets/home/home_main.webp
     - assets/home/cartoons_stories.webp

@@ -1,14 +1,18 @@
-// «سباق الدراجات النارية» — Motorcycle Racing. Entry: window.MotoRace.start(container, config, post).
+// «عاصفة إسكندرية» — Alexandria Storm GP. Entry: window.RainCircuit.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// A sunny coastal circuit with palms, mountains and grandstands: two laps against five animal riders. The bike
-// accelerates by itself; drag (or hold a side) to lean, brake before tight corners, ride in a slipstream and fire
-// nitro to overtake. No crashes: barriers are soft. No network, no links, no ads, no tracking.
+// A Grand Prix along Alexandria's Corniche in a winter storm that grows every round: the road is wet, the
+// puddles shine (and really do steal grip — see wetAt in track.js), the rain thickens and the fog closes in.
+// The car accelerates by itself; drag (or hold a side) to steer, brake early on the wet road, ride in a
+// slipstream and fire nitro to overtake. No crashes: barriers are soft. No network, no links, no ads, no tracking.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Race, ROUNDS, RIDERS, LAPS, normalizeSave } from './sim.js';
-import { pointAt, HALF_W, WALL } from './track.js';
+import { pointAt, wetAt, HALF_W, WALL } from './track.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadSprites, makeBillboardVehicle, loadGLBs, makeModelVehicle } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const RAIN_CLIPS = { go: 2, nitro: 3, overtake: 3, bump: 3, draft: 2, lap: 2, win: 2, lose: 2, count: 1 };
 import { mat, makeCar, makePalm, makeStand, makeGantry, makeChevron, makeMountain, roadTexture, makeClouds, meshTexture } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
@@ -85,6 +89,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: RAIN_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('mr-style')) document.head.append(h('style', { id: 'mr-style', text: CSS + CSS2 + CSS3 }));
     this.root = h('div', { class: 'mr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -178,11 +186,12 @@ class Game {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     const rd = ROUNDS[roundIndex];
     this.race = new Race({ round: roundIndex, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+    this.voice.say('count');
     const tr = this.race.track;
     const s = (this.scene = new THREE.Scene());
     const sky = rd.sunset ? 0x8a98a8 : 0x9aa8b8;
     s.background = new THREE.Color(sky);
-    s.fog = new THREE.Fog(rd.sunset ? 0xa8b4c0 : 0xb4bec8, 90, 420);
+    s.fog = new THREE.Fog(rd.sunset ? 0xa8b4c0 : 0xb4bec8, 90, 430 - 180 * (rd.rain ?? 0.5));
     s.add(new THREE.HemisphereLight(rd.sunset ? 0xffe0c0 : 0xf4fbff, 0x4a6a4a, rd.sunset ? 1.1 : 1.3));
     const sun = new THREE.DirectionalLight(rd.sunset ? 0xffb070 : 0xfff4dc, rd.sunset ? 1.6 : 1.5);
     sun.position.set(-120, 200, 80);
@@ -225,6 +234,26 @@ class Game {
     rg.setIndex(idx);
     rg.computeVertexNormals();
     s.add(new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })));
+    // the puddles are VISIBLE: flat shining ellipses on the road wherever the wet profile dips
+    {
+      const pudMat = new THREE.MeshBasicMaterial({ color: 0x9fc4e8, transparent: true, opacity: 0.4, depthWrite: false });
+      const pudGeo = new THREE.CircleGeometry(1, 20);
+      let run = 0;
+      for (let i = 0; i < tr.N; i++) {
+        if (wetAt(tr, i) < 0.8) { run++; continue; }
+        if (run >= 6) {
+          const mid = i - Math.floor(run / 2);
+          const pp = pointAt(tr, mid, ((mid * 7) % 5 - 2) * 1.1);
+          const pud = new THREE.Mesh(pudGeo, pudMat);
+          pud.rotation.x = -Math.PI / 2;
+          pud.rotation.z = pp.a;
+          pud.scale.set(2.6 + (mid % 3), (run * tr.step) / 2.2, 1);
+          pud.position.set(pp.x, 0.035, pp.z);
+          s.add(pud);
+        }
+        run = 0;
+      }
+    }
     // red and white curbs, and soft barriers
     s.add(this._band(tr, HALF_W, HALF_W + 1.3, 0.04, [0xe8342a, 0xffffff], 2));
     s.add(this._band(tr, -HALF_W - 1.3, -HALF_W, 0.04, [0xe8342a, 0xffffff], 2));
@@ -272,7 +301,7 @@ class Game {
       }
     }
     // palms (two instanced draws), mountain islands, a lighthouse
-    this._palms(tr, sideOut);
+    this._palms(tr, sideOut, rd.rain ?? 0.5);
     const pano = this._panorama(roundIndex, cx, cz);
     if (pano) s.add(pano);
     for (let i = 0; i < 9 && !pano; i++) {
@@ -380,7 +409,7 @@ class Game {
     return new THREE.CanvasTexture(c);
   }
 
-  _palms(tr, sideOut) {
+  _palms(tr, sideOut, rainLvl = 0.5) {
     // palms along the road, soft green hills beyond, glowing blue pickups, rain
     const s = this.scene;
     const palm = makePalm(1);
@@ -398,9 +427,18 @@ class Game {
     }
     for (let i = 0; i < 22; i++) {
       const a = (i / 22) * Math.PI * 2;
-      const d = new THREE.Mesh(new THREE.SphereGeometry(46 + (i % 4) * 14, 12, 8), mat(i % 2 ? 0x3f7a4a : 0x2f6a3a));
+      const radius = 46 + (i % 4) * 14;
+      const d = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), mat(i % 2 ? 0x3f7a4a : 0x2f6a3a));
       d.scale.y = 0.5;
-      d.position.set(this.center.x + Math.cos(a) * (360 + (i % 3) * 40), -8, this.center.z + Math.sin(a) * (360 + (i % 3) * 40));
+      let hx = this.center.x + Math.cos(a) * (360 + (i % 3) * 40);
+      let hz = this.center.z + Math.sin(a) * (360 + (i % 3) * 40);
+      // keep the hills clear of the road: a hill whose surface crowds the track fills the
+      // chase camera at the start line and hides the grid (reversed rounds — D1, 2026-11-30)
+      let nx = hx, nz = hz, nd = Infinity;
+      for (let k = 0; k < tr.N; k += 4) { const dx = hx - tr.xs[k], dz = hz - tr.zs[k], dd = dx * dx + dz * dz; if (dd < nd) { nd = dd; nx = tr.xs[k]; nz = tr.zs[k]; } }
+      nd = Math.sqrt(nd);
+      if (nd - radius < 60 && nd > 0.01) { const push = (radius + 60) / nd; hx = nx + (hx - nx) * push; hz = nz + (hz - nz) * push; }
+      d.position.set(hx, -8, hz);
       s.add(d);
     }
     this.pickups = [];
@@ -416,7 +454,7 @@ class Game {
     for (let k = 0; k < n; k++) { rp[k * 3] = (Math.random() - 0.5) * 60; rp[k * 3 + 1] = Math.random() * 30; rp[k * 3 + 2] = (Math.random() - 0.5) * 60; }
     this.rainG = new THREE.BufferGeometry();
     this.rainG.setAttribute('position', new THREE.BufferAttribute(rp, 3));
-    this.rain = new THREE.Points(this.rainG, new THREE.PointsMaterial({ color: 0xcfe0f4, size: 3.4, sizeAttenuation: false, map: dotTexture(), transparent: true, opacity: 0.75, depthWrite: false }) /* round drops of a fixed small size: the old flat squares grew into big blue boxes when a drop passed near the camera (owner report 2026-11-26) */);
+    this.rain = new THREE.Points(this.rainG, new THREE.PointsMaterial({ color: 0xcfe0f4, size: 3.4, sizeAttenuation: false, map: dotTexture(), transparent: true, opacity: 0.45 + 0.4 * rainLvl, depthWrite: false }) /* round drops of a fixed small size: the old flat squares grew into big blue boxes when a drop passed near the camera (owner report 2026-11-26) */);
     this.rain.frustumCulled = false;
     s.add(this.rain);
   }
@@ -523,6 +561,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -661,6 +700,7 @@ class Game {
     if (!this.save.best[id] || r.time < this.save.best[id]) this.save.best[id] = Math.round(r.time * 10) / 10;
     this._saveNow();
     this.sound.play(r.place === 1 ? 'win' : 'finish');
+    this.voice.say(r.place === 1 ? 'win' : 'lose');
     const top = race.order.slice(0, 3);
     const podium = [top[1], top[0], top[2]].map((rr, k) => rr && h('div', {},
       (() => { const e = h('span', { class: 'f' }); e.innerHTML = helmetDot(rr.helmet); return e; })(),
@@ -699,6 +739,7 @@ class Game {
         case 'light': this.sound.play('light'); this.lights.forEach((l, k) => l.material.color.set(k < e.n ? 0xff2a2a : 0x4a1010)); [...this.hud.lights.children].forEach((l, k) => l.classList.toggle('on', k < e.n)); break;
         case 'go':
           this.sound.play('go');
+          this.voice.say('go');
           this.lights.forEach((l) => l.material.color.set(0x3aff6a));
           this.hud.lights.classList.add('go');
           [...this.hud.lights.children].forEach((l) => l.classList.add('on'));
@@ -706,19 +747,19 @@ class Game {
           this.hud.title.remove();
           this._tag(t('go'), 0.8);
           break;
-        case 'nitro': if (e.id === 0) { this.sound.play('nitro'); this._tag(t('boost'), 0.9); } break;
-        case 'draft': this.sound.play('draft'); this._tag(t('draft'), 1); break;
+        case 'nitro': if (e.id === 0) { this.sound.play('nitro'); this.voice.say('nitro'); this._tag(t('boost'), 0.9); } break;
+        case 'draft': this.sound.play('draft'); this.voice.say('draft'); this._tag(t('draft'), 1); break;
         case 'bump': this.sound.play('bump'); this.shake = 0.3; break;
-        case 'wall': if (e.id === 0) { this.sound.play('wall'); this.shake = 0.45; for (let k = 0; k < 12; k++) this.sparks.emit(e.x, 0.6, e.z, (Math.random() - 0.5) * 6, Math.random() * 4, (Math.random() - 0.5) * 6, 0.5); } break;
+        case 'wall': if (e.id === 0) { this.sound.play('wall'); this.voice.say('bump'); this.shake = 0.45; for (let k = 0; k < 12; k++) this.sparks.emit(e.x, 0.6, e.z, (Math.random() - 0.5) * 6, Math.random() * 4, (Math.random() - 0.5) * 6, 0.5); } break;
         case 'grass': if (e.id === 0) this.sound.play('grass'); break;
         case 'crash':
-          if (e.id === 0) { this.sound.play('crash'); this.shake = 0.8; this._tag(t('crash'), 1.4, true); }
+          if (e.id === 0) { this.sound.play('crash'); this.voice.say('bump'); this.shake = 0.8; this._tag(t('crash'), 1.4, true); }
           for (let k = 0; k < 18; k++) this.sparks.emit(e.x, 0.5, e.z, (Math.random() - 0.5) * 8, Math.random() * 5, (Math.random() - 0.5) * 8, 0.6);
           break;
         case 'recover': if (e.id === 0) this.sound.play('lap'); break;
-        case 'lap': if (e.id === 0) { this.sound.play('lap'); this._tag(e.lap === LAPS ? t('lastLap') : `${t('lap')} ${num(e.lap)}`, 1.4); } break;
+        case 'lap': if (e.id === 0) { this.sound.play('lap'); this.voice.say('lap'); this._tag(e.lap === LAPS ? t('lastLap') : `${t('lap')} ${num(e.lap)}`, 1.4); } break;
         case 'cross': if (e.id === 0) this.sound.play('crowd'); break;
-        case 'overtake': if (e.place < before) { this.sound.play('overtake'); if (Math.random() < 0.5) this._tag(t('overtake'), 0.8); } break;
+        case 'overtake': if (e.place < before) { this.sound.play('overtake'); this.voice.say('overtake'); if (Math.random() < 0.5) this._tag(t('overtake'), 0.8); } break;
         case 'finish': setTimeout(() => this.mode === 'race' && this._results(), 1500); break;
         default:
       }
@@ -914,6 +955,8 @@ class Game {
   dispose() {
     clearInterval(this._pill);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
       if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
