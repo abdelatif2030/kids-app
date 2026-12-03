@@ -1,0 +1,294 @@
+{
+ "id": "bus",
+ "lang": "en",
+ "title": "On the bus",
+ "emoji": "🚌",
+ "bg": "x_street",
+ "partner": "x_captain",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hello!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hi!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "You are welcome.",
+   "ar": "العفو."
+  },
+  {
+   "id": "tb_go",
+   "voice": "kid",
+   "text": "Does this bus go to the park?",
+   "ar": "الأتوبيس ده بيروح الحديقة؟"
+  },
+  {
+   "id": "tb_yes",
+   "voice": "shop",
+   "text": "Yes. Get on, please.",
+   "ar": "أيوه. اركب لو سمحت."
+  },
+  {
+   "id": "tb_no",
+   "voice": "shop",
+   "text": "No. Take the number five bus.",
+   "ar": "لا. اركب الأتوبيس رقم خمسة."
+  },
+  {
+   "id": "tb_ticket",
+   "voice": "kid",
+   "text": "One ticket, please.",
+   "ar": "تذكرة واحدة لو سمحت."
+  },
+  {
+   "id": "tb_ticket_r",
+   "voice": "shop",
+   "text": "Here is your ticket.",
+   "ar": "اتفضل تذكرتك."
+  },
+  {
+   "id": "tb_stop",
+   "voice": "kid",
+   "text": "Which stop is the museum?",
+   "ar": "المحطة اللي فيها المتحف أنهي واحدة؟"
+  },
+  {
+   "id": "tb_stop_r",
+   "voice": "shop",
+   "text": "It is the third stop.",
+   "ar": "المحطة التالتة."
+  },
+  {
+   "id": "tb_tell",
+   "voice": "kid",
+   "text": "Can you tell me when we arrive?",
+   "ar": "ممكن تقولي لما نوصل؟"
+  },
+  {
+   "id": "tb_tell_r",
+   "voice": "shop",
+   "text": "Yes, I will tell you.",
+   "ar": "حاضر، هقولك."
+  },
+  {
+   "id": "tb_seat",
+   "voice": "shop",
+   "text": "Sit down and hold on tight.",
+   "ar": "اقعد وامسك كويس."
+  },
+  {
+   "id": "tb_belt",
+   "voice": "shop",
+   "text": "Please put on your seat belt.",
+   "ar": "اربط حزام الأمان لو سمحت."
+  },
+  {
+   "id": "tb_here",
+   "voice": "kid",
+   "text": "Stop here, please.",
+   "ar": "وقّف هنا لو سمحت."
+  },
+  {
+   "id": "tb_far",
+   "voice": "kid",
+   "text": "Is it far?",
+   "ar": "الطريق طويل؟"
+  },
+  {
+   "id": "tb_far_r",
+   "voice": "shop",
+   "text": "No, only ten minutes.",
+   "ar": "لا، عشر دقايق بس."
+  },
+  {
+   "id": "tb_ok",
+   "voice": "kid",
+   "text": "Okay.",
+   "ar": "حاضر."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Which bus?",
+   "steps": [
+    {
+     "options": [
+      "tb_go"
+     ]
+    },
+    {
+     "options": [
+      "tb_yes",
+      "tb_no"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "A bus ticket",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "tb_ticket"
+     ]
+    },
+    {
+     "options": [
+      "tb_ticket_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Which stop?",
+   "steps": [
+    {
+     "options": [
+      "tb_stop"
+     ]
+    },
+    {
+     "options": [
+      "tb_stop_r"
+     ]
+    },
+    {
+     "options": [
+      "tb_tell"
+     ]
+    },
+    {
+     "options": [
+      "tb_tell_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "In a taxi",
+   "steps": [
+    {
+     "options": [
+      "tb_belt"
+     ]
+    },
+    {
+     "options": [
+      "tb_ok"
+     ]
+    },
+    {
+     "options": [
+      "tb_far"
+     ]
+    },
+    {
+     "options": [
+      "tb_far_r"
+     ]
+    },
+    {
+     "options": [
+      "tb_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "title": "Hold on tight",
+   "steps": [
+    {
+     "options": [
+      "tb_seat"
+     ]
+    },
+    {
+     "options": [
+      "tb_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

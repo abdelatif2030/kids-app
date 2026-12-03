@@ -1,0 +1,262 @@
+{
+ "id": "party",
+ "lang": "it",
+ "title": "Una festa di compleanno",
+ "emoji": "🎂",
+ "bg": "x_hall",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bp_happy",
+   "voice": "kid",
+   "text": "Buon compleanno!",
+   "ar": "عيد ميلاد سعيد!"
+  },
+  {
+   "id": "bp_thanks",
+   "voice": "shop",
+   "text": "Grazie di essere venuto!",
+   "ar": "شكرًا إنك جيت!"
+  },
+  {
+   "id": "bp_gift",
+   "voice": "kid",
+   "text": "Questo è un regalo per te.",
+   "ar": "ده هدية ليك."
+  },
+  {
+   "id": "bp_love",
+   "voice": "shop",
+   "text": "Che bello! Mi piace tantissimo!",
+   "ar": "يا سلام! أنا بحبه!"
+  },
+  {
+   "id": "bp_cake",
+   "voice": "shop",
+   "text": "Vuoi un po’ di torta?",
+   "ar": "تحب تاكل كيكة؟"
+  },
+  {
+   "id": "bp_yes",
+   "voice": "kid",
+   "text": "Sì, per favore.",
+   "ar": "أيوه، لو سمحت."
+  },
+  {
+   "id": "bp_wish",
+   "voice": "shop",
+   "text": "Esprimi un desiderio e soffia sulle candeline!",
+   "ar": "اتمنّى أمنية وطفّي الشموع!"
+  },
+  {
+   "id": "bp_game",
+   "voice": "shop",
+   "text": "Giochiamo a un gioco!",
+   "ar": "يلا نلعب لعبة!"
+  },
+  {
+   "id": "bp_fun",
+   "voice": "kid",
+   "text": "Mi sto divertendo tantissimo!",
+   "ar": "أنا مبسوط أوي النهاردة!"
+  },
+  {
+   "id": "bp_party",
+   "voice": "kid",
+   "text": "Grazie per la bella festa!",
+   "ar": "شكرًا على الحفلة الجميلة!"
+  },
+  {
+   "id": "bp_bye",
+   "voice": "shop",
+   "text": "Ciao! Grazie per il regalo.",
+   "ar": "مع السلامة! شكرًا على الهدية."
+  },
+  {
+   "id": "bp_old",
+   "voice": "shop",
+   "text": "Oggi compio sei anni!",
+   "ar": "أنا عندي ست سنين النهاردة!"
+  },
+  {
+   "id": "bp_old_r",
+   "voice": "kid",
+   "text": "Stai diventando grande!",
+   "ar": "أنا شايف إنك كبرت!"
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Arrivare alla festa",
+   "steps": [
+    {
+     "options": [
+      "bp_happy"
+     ]
+    },
+    {
+     "options": [
+      "bp_thanks"
+     ]
+    },
+    {
+     "options": [
+      "bp_gift"
+     ]
+    },
+    {
+     "options": [
+      "bp_love"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Torta e candeline",
+   "steps": [
+    {
+     "options": [
+      "bp_wish"
+     ]
+    },
+    {
+     "options": [
+      "bp_cake"
+     ]
+    },
+    {
+     "options": [
+      "bp_yes"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "I giochi della festa",
+   "steps": [
+    {
+     "options": [
+      "bp_game"
+     ]
+    },
+    {
+     "options": [
+      "bp_fun"
+     ]
+    },
+    {
+     "options": [
+      "bp_cake"
+     ]
+    },
+    {
+     "options": [
+      "bp_yes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Tornare a casa",
+   "steps": [
+    {
+     "options": [
+      "bp_party"
+     ]
+    },
+    {
+     "options": [
+      "bp_bye"
+     ]
+    },
+    {
+     "options": [
+      "goodbye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "title": "Sei anni",
+   "steps": [
+    {
+     "options": [
+      "bp_old"
+     ]
+    },
+    {
+     "options": [
+      "bp_old_r"
+     ]
+    },
+    {
+     "options": [
+      "bp_happy"
+     ]
+    },
+    {
+     "options": [
+      "bp_thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

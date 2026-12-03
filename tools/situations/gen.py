@@ -1,13 +1,14 @@
 import json, os, sys, csv, re
 sys.path.insert(0, os.path.dirname(__file__))
-import src_a, src_b
+import src_a, src_b, src_c
 from common import LANGS
 from ar_text import AR
 ROOT = 'C:/dev/rehlaty'
 OUT = ROOT + '/game_src/learn_games/src/situations'
 ART = ROOT + '/assets/games/art'
 VOICE = ROOT + '/assets/games/learn_voice'
-SITS = src_a.SITS + src_b.SITS
+SITS = src_a.SITS + src_b.SITS + src_c.SITS
+AR = dict(AR); AR.update(src_c.AR2)
 NL = chr(13) + chr(10)  # CSV line ending (CRLF)
 
 def clip_id(text, lang):

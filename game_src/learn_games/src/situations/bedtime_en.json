@@ -1,0 +1,227 @@
+{
+ "id": "bedtime",
+ "lang": "en",
+ "title": "Bedtime",
+ "emoji": "🌙",
+ "bg": "x_bedroom",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "bd_time",
+   "voice": "shop",
+   "text": "It is time for bed.",
+   "ar": "جه وقت النوم."
+  },
+  {
+   "id": "bd_first",
+   "voice": "shop",
+   "text": "What do we do first?",
+   "ar": "إيه أول حاجة هنعملها؟"
+  },
+  {
+   "id": "bd_bath",
+   "voice": "kid",
+   "text": "I will take a bath.",
+   "ar": "هاخد حمّام."
+  },
+  {
+   "id": "bd_teeth",
+   "voice": "kid",
+   "text": "I will brush my teeth.",
+   "ar": "هغسل سناني."
+  },
+  {
+   "id": "bd_face",
+   "voice": "kid",
+   "text": "I will wash my face.",
+   "ar": "هغسل وشي."
+  },
+  {
+   "id": "bd_good",
+   "voice": "shop",
+   "text": "Well done! Put on your pajamas.",
+   "ar": "برافو! ألبس البيجاما."
+  },
+  {
+   "id": "bd_ready",
+   "voice": "kid",
+   "text": "I am ready.",
+   "ar": "أنا جاهز."
+  },
+  {
+   "id": "bd_story",
+   "voice": "kid",
+   "text": "Can I have a story, please?",
+   "ar": "ممكن حدوتة لو سمحت؟"
+  },
+  {
+   "id": "bd_story_r",
+   "voice": "shop",
+   "text": "Of course. What story do you want?",
+   "ar": "طبعًا. تحب حدوتة عن إيه؟"
+  },
+  {
+   "id": "bd_rabbit",
+   "voice": "kid",
+   "text": "A story about a rabbit.",
+   "ar": "حدوتة عن أرنب."
+  },
+  {
+   "id": "bd_once",
+   "voice": "shop",
+   "text": "Once upon a time, there was a little rabbit…",
+   "ar": "كان يا ما كان، فيه أرنب صغير…"
+  },
+  {
+   "id": "bd_night",
+   "voice": "shop",
+   "text": "Goodnight. Sweet dreams!",
+   "ar": "تصبح على خير. أحلام سعيدة!"
+  },
+  {
+   "id": "bd_night_kid",
+   "voice": "kid",
+   "text": "Goodnight!",
+   "ar": "تصبحي على خير!"
+  },
+  {
+   "id": "bd_love",
+   "voice": "kid",
+   "text": "I love you.",
+   "ar": "بحبك."
+  }
+ ],
+ "pics": {
+  "bd_bath": "x_routine_bath",
+  "bd_teeth": "x_routine_teeth",
+  "bd_face": "x_routine_wash_face"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Time for bed",
+   "steps": [
+    {
+     "options": [
+      "bd_time"
+     ]
+    },
+    {
+     "options": [
+      "bd_first"
+     ]
+    },
+    {
+     "options": [
+      "bd_bath",
+      "bd_teeth",
+      "bd_face"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "bd_good"
+     ]
+    },
+    {
+     "options": [
+      "bd_ready"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "A bedtime story",
+   "steps": [
+    {
+     "options": [
+      "bd_story"
+     ]
+    },
+    {
+     "options": [
+      "bd_story_r"
+     ]
+    },
+    {
+     "options": [
+      "bd_rabbit"
+     ]
+    },
+    {
+     "options": [
+      "bd_once"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Goodnight",
+   "steps": [
+    {
+     "options": [
+      "bd_night"
+     ]
+    },
+    {
+     "options": [
+      "bd_night_kid",
+      "bd_love"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Getting ready",
+   "steps": [
+    {
+     "options": [
+      "bd_first"
+     ]
+    },
+    {
+     "options": [
+      "bd_teeth",
+      "bd_face",
+      "bd_bath"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "bd_good"
+     ]
+    },
+    {
+     "options": [
+      "bd_ready"
+     ]
+    },
+    {
+     "options": [
+      "bd_time"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

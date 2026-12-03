@@ -1,0 +1,294 @@
+{
+ "id": "bus",
+ "lang": "fr",
+ "title": "Dans le bus",
+ "emoji": "🚌",
+ "bg": "x_street",
+ "partner": "x_captain",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Bonjour !",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "De rien.",
+   "ar": "العفو."
+  },
+  {
+   "id": "tb_go",
+   "voice": "kid",
+   "text": "Ce bus va-t-il au parc ?",
+   "ar": "الأتوبيس ده بيروح الحديقة؟"
+  },
+  {
+   "id": "tb_yes",
+   "voice": "shop",
+   "text": "Oui. Montez, s’il vous plaît.",
+   "ar": "أيوه. اركب لو سمحت."
+  },
+  {
+   "id": "tb_no",
+   "voice": "shop",
+   "text": "Non. Prenez le bus numéro cinq.",
+   "ar": "لا. اركب الأتوبيس رقم خمسة."
+  },
+  {
+   "id": "tb_ticket",
+   "voice": "kid",
+   "text": "Un billet, s’il vous plaît.",
+   "ar": "تذكرة واحدة لو سمحت."
+  },
+  {
+   "id": "tb_ticket_r",
+   "voice": "shop",
+   "text": "Voici votre billet.",
+   "ar": "اتفضل تذكرتك."
+  },
+  {
+   "id": "tb_stop",
+   "voice": "kid",
+   "text": "Quel arrêt est le musée ?",
+   "ar": "المحطة اللي فيها المتحف أنهي واحدة؟"
+  },
+  {
+   "id": "tb_stop_r",
+   "voice": "shop",
+   "text": "C’est le troisième arrêt.",
+   "ar": "المحطة التالتة."
+  },
+  {
+   "id": "tb_tell",
+   "voice": "kid",
+   "text": "Pouvez-vous me dire quand nous arrivons ?",
+   "ar": "ممكن تقولي لما نوصل؟"
+  },
+  {
+   "id": "tb_tell_r",
+   "voice": "shop",
+   "text": "Oui, je vous le dirai.",
+   "ar": "حاضر، هقولك."
+  },
+  {
+   "id": "tb_seat",
+   "voice": "shop",
+   "text": "Assieds-toi et tiens-toi bien.",
+   "ar": "اقعد وامسك كويس."
+  },
+  {
+   "id": "tb_belt",
+   "voice": "shop",
+   "text": "Attache ta ceinture, s’il te plaît.",
+   "ar": "اربط حزام الأمان لو سمحت."
+  },
+  {
+   "id": "tb_here",
+   "voice": "kid",
+   "text": "Arrêtez-vous ici, s’il vous plaît.",
+   "ar": "وقّف هنا لو سمحت."
+  },
+  {
+   "id": "tb_far",
+   "voice": "kid",
+   "text": "C’est loin ?",
+   "ar": "الطريق طويل؟"
+  },
+  {
+   "id": "tb_far_r",
+   "voice": "shop",
+   "text": "Non, seulement dix minutes.",
+   "ar": "لا، عشر دقايق بس."
+  },
+  {
+   "id": "tb_ok",
+   "voice": "kid",
+   "text": "D’accord.",
+   "ar": "حاضر."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Quel bus ?",
+   "steps": [
+    {
+     "options": [
+      "tb_go"
+     ]
+    },
+    {
+     "options": [
+      "tb_yes",
+      "tb_no"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Un billet de bus",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "tb_ticket"
+     ]
+    },
+    {
+     "options": [
+      "tb_ticket_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Quel arrêt ?",
+   "steps": [
+    {
+     "options": [
+      "tb_stop"
+     ]
+    },
+    {
+     "options": [
+      "tb_stop_r"
+     ]
+    },
+    {
+     "options": [
+      "tb_tell"
+     ]
+    },
+    {
+     "options": [
+      "tb_tell_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Dans un taxi",
+   "steps": [
+    {
+     "options": [
+      "tb_belt"
+     ]
+    },
+    {
+     "options": [
+      "tb_ok"
+     ]
+    },
+    {
+     "options": [
+      "tb_far"
+     ]
+    },
+    {
+     "options": [
+      "tb_far_r"
+     ]
+    },
+    {
+     "options": [
+      "tb_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "title": "Tiens-toi bien",
+   "steps": [
+    {
+     "options": [
+      "tb_seat"
+     ]
+    },
+    {
+     "options": [
+      "tb_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

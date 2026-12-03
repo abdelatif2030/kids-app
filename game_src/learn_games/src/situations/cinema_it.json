@@ -1,0 +1,226 @@
+{
+ "id": "cinema",
+ "lang": "it",
+ "title": "Al cinema",
+ "emoji": "🎬",
+ "bg": "x_cinema",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "ci_welcome",
+   "voice": "shop",
+   "text": "Benvenuti al cinema!",
+   "ar": "أهلًا بيكم في السينما!"
+  },
+  {
+   "id": "ci_tickets",
+   "voice": "kid",
+   "text": "Due biglietti per il film, per favore.",
+   "ar": "تذكرتين للفيلم لو سمحت."
+  },
+  {
+   "id": "ci_seats",
+   "voice": "shop",
+   "text": "I vostri posti sono nella fila cinque.",
+   "ar": "كراسيكم في الصف الخامس."
+  },
+  {
+   "id": "ci_popcorn",
+   "voice": "kid",
+   "text": "Posso avere dei popcorn, per favore?",
+   "ar": "ممكن فشار لو سمحت؟"
+  },
+  {
+   "id": "ci_juice",
+   "voice": "kid",
+   "text": "Posso avere un succo, per favore?",
+   "ar": "ممكن عصير لو سمحت؟"
+  },
+  {
+   "id": "ci_start",
+   "voice": "shop",
+   "text": "Il film inizia tra dieci minuti.",
+   "ar": "الفيلم هيبدأ بعد عشر دقايق."
+  },
+  {
+   "id": "ci_quiet",
+   "voice": "shop",
+   "text": "Per favore, state in silenzio durante il film.",
+   "ar": "ممكن الهدوء أثناء الفيلم لو سمحت."
+  },
+  {
+   "id": "ci_phone",
+   "voice": "kid",
+   "text": "Spengo il telefono.",
+   "ar": "هقفل التليفون."
+  },
+  {
+   "id": "ci_great",
+   "voice": "kid",
+   "text": "Che bel film!",
+   "ar": "الفيلم كان جميل أوي!"
+  },
+  {
+   "id": "ci_glad",
+   "voice": "shop",
+   "text": "Sono felice che vi sia piaciuto!",
+   "ar": "يسعدني إنه عجبكم!"
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Comprare i biglietti",
+   "steps": [
+    {
+     "options": [
+      "ci_welcome"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "ci_tickets"
+     ]
+    },
+    {
+     "options": [
+      "ci_seats"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Popcorn e da bere",
+   "steps": [
+    {
+     "options": [
+      "ci_popcorn"
+     ]
+    },
+    {
+     "options": [
+      "ci_juice"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "ci_start"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Il film inizia",
+   "steps": [
+    {
+     "options": [
+      "ci_quiet"
+     ]
+    },
+    {
+     "options": [
+      "ci_phone"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Dopo il film",
+   "steps": [
+    {
+     "options": [
+      "ci_great"
+     ]
+    },
+    {
+     "options": [
+      "ci_glad"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

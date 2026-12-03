@@ -1,0 +1,262 @@
+{
+ "id": "party",
+ "lang": "de",
+ "title": "Eine Geburtstagsfeier",
+ "emoji": "🎂",
+ "bg": "x_hall",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Auf Wiedersehen!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bp_happy",
+   "voice": "kid",
+   "text": "Alles Gute zum Geburtstag!",
+   "ar": "عيد ميلاد سعيد!"
+  },
+  {
+   "id": "bp_thanks",
+   "voice": "shop",
+   "text": "Danke, dass du gekommen bist!",
+   "ar": "شكرًا إنك جيت!"
+  },
+  {
+   "id": "bp_gift",
+   "voice": "kid",
+   "text": "Das ist ein Geschenk für dich.",
+   "ar": "ده هدية ليك."
+  },
+  {
+   "id": "bp_love",
+   "voice": "shop",
+   "text": "Wow! Ich liebe es!",
+   "ar": "يا سلام! أنا بحبه!"
+  },
+  {
+   "id": "bp_cake",
+   "voice": "shop",
+   "text": "Möchtest du etwas Kuchen?",
+   "ar": "تحب تاكل كيكة؟"
+  },
+  {
+   "id": "bp_yes",
+   "voice": "kid",
+   "text": "Ja, bitte.",
+   "ar": "أيوه، لو سمحت."
+  },
+  {
+   "id": "bp_wish",
+   "voice": "shop",
+   "text": "Wünsch dir was und puste die Kerzen aus!",
+   "ar": "اتمنّى أمنية وطفّي الشموع!"
+  },
+  {
+   "id": "bp_game",
+   "voice": "shop",
+   "text": "Lass uns ein Spiel spielen!",
+   "ar": "يلا نلعب لعبة!"
+  },
+  {
+   "id": "bp_fun",
+   "voice": "kid",
+   "text": "Ich habe so viel Spaß!",
+   "ar": "أنا مبسوط أوي النهاردة!"
+  },
+  {
+   "id": "bp_party",
+   "voice": "kid",
+   "text": "Danke für die schöne Feier!",
+   "ar": "شكرًا على الحفلة الجميلة!"
+  },
+  {
+   "id": "bp_bye",
+   "voice": "shop",
+   "text": "Tschüss! Danke für das Geschenk.",
+   "ar": "مع السلامة! شكرًا على الهدية."
+  },
+  {
+   "id": "bp_old",
+   "voice": "shop",
+   "text": "Ich bin heute sechs Jahre alt!",
+   "ar": "أنا عندي ست سنين النهاردة!"
+  },
+  {
+   "id": "bp_old_r",
+   "voice": "kid",
+   "text": "Du wirst groß!",
+   "ar": "أنا شايف إنك كبرت!"
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Bei der Feier ankommen",
+   "steps": [
+    {
+     "options": [
+      "bp_happy"
+     ]
+    },
+    {
+     "options": [
+      "bp_thanks"
+     ]
+    },
+    {
+     "options": [
+      "bp_gift"
+     ]
+    },
+    {
+     "options": [
+      "bp_love"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Kuchen und Kerzen",
+   "steps": [
+    {
+     "options": [
+      "bp_wish"
+     ]
+    },
+    {
+     "options": [
+      "bp_cake"
+     ]
+    },
+    {
+     "options": [
+      "bp_yes"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Partyspiele",
+   "steps": [
+    {
+     "options": [
+      "bp_game"
+     ]
+    },
+    {
+     "options": [
+      "bp_fun"
+     ]
+    },
+    {
+     "options": [
+      "bp_cake"
+     ]
+    },
+    {
+     "options": [
+      "bp_yes"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Nach Hause gehen",
+   "steps": [
+    {
+     "options": [
+      "bp_party"
+     ]
+    },
+    {
+     "options": [
+      "bp_bye"
+     ]
+    },
+    {
+     "options": [
+      "goodbye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "title": "Sechs Jahre alt",
+   "steps": [
+    {
+     "options": [
+      "bp_old"
+     ]
+    },
+    {
+     "options": [
+      "bp_old_r"
+     ]
+    },
+    {
+     "options": [
+      "bp_happy"
+     ]
+    },
+    {
+     "options": [
+      "bp_thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

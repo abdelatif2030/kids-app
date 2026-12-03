@@ -1,0 +1,306 @@
+{
+ "id": "supermarket",
+ "lang": "it",
+ "title": "Al supermercato",
+ "emoji": "🛍️",
+ "bg": "x_supermarket",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "sm_help",
+   "voice": "shop",
+   "text": "Cerchi qualcosa?",
+   "ar": "بتدور على حاجة؟"
+  },
+  {
+   "id": "sm_sugar",
+   "voice": "kid",
+   "text": "Dov’è lo zucchero, per favore?",
+   "ar": "فين السكر لو سمحت؟"
+  },
+  {
+   "id": "sm_salt",
+   "voice": "kid",
+   "text": "Dov’è il sale, per favore?",
+   "ar": "فين الملح لو سمحت؟"
+  },
+  {
+   "id": "sm_butter",
+   "voice": "kid",
+   "text": "Dov’è il burro, per favore?",
+   "ar": "فين الزبدة لو سمحت؟"
+  },
+  {
+   "id": "sm_cereal",
+   "voice": "kid",
+   "text": "Dove sono i cereali, per favore?",
+   "ar": "فين الكورن فليكس لو سمحت؟"
+  },
+  {
+   "id": "sm_jam",
+   "voice": "kid",
+   "text": "Dov’è la marmellata, per favore?",
+   "ar": "فين المربى لو سمحت؟"
+  },
+  {
+   "id": "sm_yogurt",
+   "voice": "kid",
+   "text": "Dov’è lo yogurt, per favore?",
+   "ar": "فين الزبادي لو سمحت؟"
+  },
+  {
+   "id": "sm_aisle",
+   "voice": "shop",
+   "text": "Lo trovi nella corsia tre.",
+   "ar": "هتلاقيه في الممر التالت."
+  },
+  {
+   "id": "sm_cart",
+   "voice": "kid",
+   "text": "Dove sono i carrelli?",
+   "ar": "فين عربيات التسوق؟"
+  },
+  {
+   "id": "sm_cart_r",
+   "voice": "shop",
+   "text": "Sono all’ingresso.",
+   "ar": "عند المدخل."
+  },
+  {
+   "id": "sm_bag",
+   "voice": "shop",
+   "text": "Ti serve una busta?",
+   "ar": "محتاج كيس؟"
+  },
+  {
+   "id": "sm_yes",
+   "voice": "kid",
+   "text": "Sì, per favore.",
+   "ar": "أيوه، لو سمحت."
+  },
+  {
+   "id": "sm_pay",
+   "voice": "shop",
+   "text": "Contanti o carta?",
+   "ar": "كاش ولا كارت؟"
+  },
+  {
+   "id": "sm_cash",
+   "voice": "kid",
+   "text": "Contanti, per favore.",
+   "ar": "كاش لو سمحت."
+  },
+  {
+   "id": "sm_card",
+   "voice": "kid",
+   "text": "Con carta, per favore.",
+   "ar": "كارت لو سمحت."
+  },
+  {
+   "id": "sm_receipt",
+   "voice": "shop",
+   "text": "Ecco lo scontrino.",
+   "ar": "اتفضل الإيصال."
+  }
+ ],
+ "pics": {
+  "sm_sugar": "x_sugar",
+  "sm_salt": "x_salt",
+  "sm_butter": "x_butter",
+  "sm_cereal": "x_cereal",
+  "sm_jam": "x_jam",
+  "sm_yogurt": "x_yogurt"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Dov’è?",
+   "steps": [
+    {
+     "options": [
+      "sm_help"
+     ]
+    },
+    {
+     "options": [
+      "sm_sugar",
+      "sm_salt",
+      "sm_butter",
+      "sm_cereal",
+      "sm_jam",
+      "sm_yogurt"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "sm_aisle"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Un’altra cosa",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "sm_yogurt",
+      "sm_jam",
+      "sm_butter",
+      "sm_salt"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "sm_aisle"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Alla cassa",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "sm_bag"
+     ]
+    },
+    {
+     "options": [
+      "sm_yes"
+     ]
+    },
+    {
+     "options": [
+      "sm_pay"
+     ]
+    },
+    {
+     "options": [
+      "sm_cash",
+      "sm_card"
+     ]
+    },
+    {
+     "options": [
+      "sm_receipt"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Il carrello",
+   "steps": [
+    {
+     "options": [
+      "sm_cart"
+     ]
+    },
+    {
+     "options": [
+      "sm_cart_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

@@ -1,0 +1,294 @@
+{
+ "id": "bus",
+ "lang": "it",
+ "title": "Sull’autobus",
+ "emoji": "🚌",
+ "bg": "x_street",
+ "partner": "x_captain",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "tb_go",
+   "voice": "kid",
+   "text": "Questo autobus va al parco?",
+   "ar": "الأتوبيس ده بيروح الحديقة؟"
+  },
+  {
+   "id": "tb_yes",
+   "voice": "shop",
+   "text": "Sì. Sali, per favore.",
+   "ar": "أيوه. اركب لو سمحت."
+  },
+  {
+   "id": "tb_no",
+   "voice": "shop",
+   "text": "No. Prendi l’autobus numero cinque.",
+   "ar": "لا. اركب الأتوبيس رقم خمسة."
+  },
+  {
+   "id": "tb_ticket",
+   "voice": "kid",
+   "text": "Un biglietto, per favore.",
+   "ar": "تذكرة واحدة لو سمحت."
+  },
+  {
+   "id": "tb_ticket_r",
+   "voice": "shop",
+   "text": "Ecco il tuo biglietto.",
+   "ar": "اتفضل تذكرتك."
+  },
+  {
+   "id": "tb_stop",
+   "voice": "kid",
+   "text": "Quale fermata è il museo?",
+   "ar": "المحطة اللي فيها المتحف أنهي واحدة؟"
+  },
+  {
+   "id": "tb_stop_r",
+   "voice": "shop",
+   "text": "È la terza fermata.",
+   "ar": "المحطة التالتة."
+  },
+  {
+   "id": "tb_tell",
+   "voice": "kid",
+   "text": "Puoi dirmi quando arriviamo?",
+   "ar": "ممكن تقولي لما نوصل؟"
+  },
+  {
+   "id": "tb_tell_r",
+   "voice": "shop",
+   "text": "Sì, te lo dico.",
+   "ar": "حاضر، هقولك."
+  },
+  {
+   "id": "tb_seat",
+   "voice": "shop",
+   "text": "Siediti e tieniti forte.",
+   "ar": "اقعد وامسك كويس."
+  },
+  {
+   "id": "tb_belt",
+   "voice": "shop",
+   "text": "Allaccia la cintura, per favore.",
+   "ar": "اربط حزام الأمان لو سمحت."
+  },
+  {
+   "id": "tb_here",
+   "voice": "kid",
+   "text": "Si fermi qui, per favore.",
+   "ar": "وقّف هنا لو سمحت."
+  },
+  {
+   "id": "tb_far",
+   "voice": "kid",
+   "text": "È lontano?",
+   "ar": "الطريق طويل؟"
+  },
+  {
+   "id": "tb_far_r",
+   "voice": "shop",
+   "text": "No, solo dieci minuti.",
+   "ar": "لا، عشر دقايق بس."
+  },
+  {
+   "id": "tb_ok",
+   "voice": "kid",
+   "text": "Va bene.",
+   "ar": "حاضر."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Quale autobus?",
+   "steps": [
+    {
+     "options": [
+      "tb_go"
+     ]
+    },
+    {
+     "options": [
+      "tb_yes",
+      "tb_no"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Un biglietto dell’autobus",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "tb_ticket"
+     ]
+    },
+    {
+     "options": [
+      "tb_ticket_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Quale fermata?",
+   "steps": [
+    {
+     "options": [
+      "tb_stop"
+     ]
+    },
+    {
+     "options": [
+      "tb_stop_r"
+     ]
+    },
+    {
+     "options": [
+      "tb_tell"
+     ]
+    },
+    {
+     "options": [
+      "tb_tell_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "In taxi",
+   "steps": [
+    {
+     "options": [
+      "tb_belt"
+     ]
+    },
+    {
+     "options": [
+      "tb_ok"
+     ]
+    },
+    {
+     "options": [
+      "tb_far"
+     ]
+    },
+    {
+     "options": [
+      "tb_far_r"
+     ]
+    },
+    {
+     "options": [
+      "tb_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "title": "Tieniti forte",
+   "steps": [
+    {
+     "options": [
+      "tb_seat"
+     ]
+    },
+    {
+     "options": [
+      "tb_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

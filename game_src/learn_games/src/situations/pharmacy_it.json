@@ -1,0 +1,300 @@
+{
+ "id": "pharmacy",
+ "lang": "it",
+ "title": "In farmacia",
+ "emoji": "💊",
+ "bg": "x_pharmacy",
+ "partner": "x_scientist",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "ph_help",
+   "voice": "shop",
+   "text": "Come posso aiutarti?",
+   "ar": "أقدر أساعدك إزاي؟"
+  },
+  {
+   "id": "ph_head",
+   "voice": "kid",
+   "text": "Ho mal di testa.",
+   "ar": "راسي بتوجعني."
+  },
+  {
+   "id": "ph_tummy",
+   "voice": "kid",
+   "text": "Ho mal di pancia.",
+   "ar": "بطني بتوجعني."
+  },
+  {
+   "id": "ph_fever",
+   "voice": "kid",
+   "text": "Ho la febbre.",
+   "ar": "عندي سخونية."
+  },
+  {
+   "id": "ph_cough",
+   "voice": "kid",
+   "text": "Ho la tosse.",
+   "ar": "عندي كحة."
+  },
+  {
+   "id": "ph_throat",
+   "voice": "kid",
+   "text": "Ho mal di gola.",
+   "ar": "زوري بيوجعني."
+  },
+  {
+   "id": "ph_since",
+   "voice": "shop",
+   "text": "Da quando?",
+   "ar": "من إمتى؟"
+  },
+  {
+   "id": "ph_yesterday",
+   "voice": "kid",
+   "text": "Da ieri.",
+   "ar": "من إمبارح."
+  },
+  {
+   "id": "ph_sorry",
+   "voice": "shop",
+   "text": "Mi dispiace. Guarisci presto.",
+   "ar": "معلش، ألف سلامة عليك."
+  },
+  {
+   "id": "ph_adult",
+   "voice": "shop",
+   "text": "Chiedi a mamma o papà prima di prendere una medicina.",
+   "ar": "اسأل ماما أو بابا قبل ما تاخد أي دواء."
+  },
+  {
+   "id": "ph_take",
+   "voice": "shop",
+   "text": "Prendi questa medicina due volte al giorno.",
+   "ar": "خد الدوا ده مرتين في اليوم."
+  },
+  {
+   "id": "ph_water",
+   "voice": "shop",
+   "text": "Bevi molta acqua e riposati.",
+   "ar": "اشرب مية كتير وارتاح."
+  },
+  {
+   "id": "ph_better",
+   "voice": "shop",
+   "text": "Spero che ti senta meglio presto!",
+   "ar": "أتمنى تبقى أحسن قريب!"
+  },
+  {
+   "id": "ph_will",
+   "voice": "kid",
+   "text": "Lo farò. Grazie!",
+   "ar": "حاضر. شكرًا!"
+  },
+  {
+   "id": "ph_plaster",
+   "voice": "kid",
+   "text": "Posso avere un cerotto, per favore?",
+   "ar": "ممكن بلاستر لو سمحت؟"
+  },
+  {
+   "id": "ph_knee",
+   "voice": "kid",
+   "text": "Sono caduto e mi sono fatto male al ginocchio.",
+   "ar": "وقعت وركبتي اتجرحت."
+  },
+  {
+   "id": "ph_here",
+   "voice": "shop",
+   "text": "Ecco. Ti aiuterà.",
+   "ar": "اتفضل. ده هيساعد."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Non mi sento bene",
+   "steps": [
+    {
+     "options": [
+      "ph_help"
+     ]
+    },
+    {
+     "options": [
+      "ph_head",
+      "ph_tummy",
+      "ph_throat"
+     ]
+    },
+    {
+     "options": [
+      "ph_since"
+     ]
+    },
+    {
+     "options": [
+      "ph_yesterday"
+     ]
+    },
+    {
+     "options": [
+      "ph_sorry"
+     ]
+    },
+    {
+     "options": [
+      "ph_take"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Febbre e tosse",
+   "steps": [
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "ph_fever",
+      "ph_cough"
+     ]
+    },
+    {
+     "options": [
+      "ph_water"
+     ]
+    },
+    {
+     "options": [
+      "ph_better"
+     ]
+    },
+    {
+     "options": [
+      "ph_will"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Prima chiedi a un adulto",
+   "steps": [
+    {
+     "options": [
+      "ph_help"
+     ]
+    },
+    {
+     "options": [
+      "ph_head",
+      "ph_tummy"
+     ]
+    },
+    {
+     "options": [
+      "ph_adult"
+     ]
+    },
+    {
+     "options": [
+      "ph_will"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Mi sono fatto male al ginocchio",
+   "steps": [
+    {
+     "options": [
+      "ph_knee"
+     ]
+    },
+    {
+     "options": [
+      "ph_sorry"
+     ]
+    },
+    {
+     "options": [
+      "ph_plaster"
+     ]
+    },
+    {
+     "options": [
+      "ph_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

@@ -6,7 +6,7 @@ const seeded = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; ret
 const data = SITUATIONS.en[0];
 
 test('English, German, French and Italian have situations; Arabic (the child own language) has none', () => {
-  for (const l of ['en', 'de', 'fr', 'it']) assert.equal(situationsFor(l).length, 13, l);
+  for (const l of ['en', 'de', 'fr', 'it']) assert.equal(situationsFor(l).length, 26, l);
   assert.equal(situationsFor('ar').length, 0);
 });
 

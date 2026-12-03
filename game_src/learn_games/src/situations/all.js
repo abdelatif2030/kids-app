@@ -51,9 +51,61 @@ import PLAYGROUND_EN from './playground_en.json' with { type: 'json' };
 import PLAYGROUND_DE from './playground_de.json' with { type: 'json' };
 import PLAYGROUND_FR from './playground_fr.json' with { type: 'json' };
 import PLAYGROUND_IT from './playground_it.json' with { type: 'json' };
+import AIRPORT_EN from './airport_en.json' with { type: 'json' };
+import AIRPORT_DE from './airport_de.json' with { type: 'json' };
+import AIRPORT_FR from './airport_fr.json' with { type: 'json' };
+import AIRPORT_IT from './airport_it.json' with { type: 'json' };
+import HOTEL_EN from './hotel_en.json' with { type: 'json' };
+import HOTEL_DE from './hotel_de.json' with { type: 'json' };
+import HOTEL_FR from './hotel_fr.json' with { type: 'json' };
+import HOTEL_IT from './hotel_it.json' with { type: 'json' };
+import PHARMACY_EN from './pharmacy_en.json' with { type: 'json' };
+import PHARMACY_DE from './pharmacy_de.json' with { type: 'json' };
+import PHARMACY_FR from './pharmacy_fr.json' with { type: 'json' };
+import PHARMACY_IT from './pharmacy_it.json' with { type: 'json' };
+import BANK_EN from './bank_en.json' with { type: 'json' };
+import BANK_DE from './bank_de.json' with { type: 'json' };
+import BANK_FR from './bank_fr.json' with { type: 'json' };
+import BANK_IT from './bank_it.json' with { type: 'json' };
+import POST_EN from './post_en.json' with { type: 'json' };
+import POST_DE from './post_de.json' with { type: 'json' };
+import POST_FR from './post_fr.json' with { type: 'json' };
+import POST_IT from './post_it.json' with { type: 'json' };
+import SUPERMARKET_EN from './supermarket_en.json' with { type: 'json' };
+import SUPERMARKET_DE from './supermarket_de.json' with { type: 'json' };
+import SUPERMARKET_FR from './supermarket_fr.json' with { type: 'json' };
+import SUPERMARKET_IT from './supermarket_it.json' with { type: 'json' };
+import LOST_EN from './lost_en.json' with { type: 'json' };
+import LOST_DE from './lost_de.json' with { type: 'json' };
+import LOST_FR from './lost_fr.json' with { type: 'json' };
+import LOST_IT from './lost_it.json' with { type: 'json' };
+import CINEMA_EN from './cinema_en.json' with { type: 'json' };
+import CINEMA_DE from './cinema_de.json' with { type: 'json' };
+import CINEMA_FR from './cinema_fr.json' with { type: 'json' };
+import CINEMA_IT from './cinema_it.json' with { type: 'json' };
+import BEDTIME_EN from './bedtime_en.json' with { type: 'json' };
+import BEDTIME_DE from './bedtime_de.json' with { type: 'json' };
+import BEDTIME_FR from './bedtime_fr.json' with { type: 'json' };
+import BEDTIME_IT from './bedtime_it.json' with { type: 'json' };
+import PARTY_EN from './party_en.json' with { type: 'json' };
+import PARTY_DE from './party_de.json' with { type: 'json' };
+import PARTY_FR from './party_fr.json' with { type: 'json' };
+import PARTY_IT from './party_it.json' with { type: 'json' };
+import TOYSHOP_EN from './toyshop_en.json' with { type: 'json' };
+import TOYSHOP_DE from './toyshop_de.json' with { type: 'json' };
+import TOYSHOP_FR from './toyshop_fr.json' with { type: 'json' };
+import TOYSHOP_IT from './toyshop_it.json' with { type: 'json' };
+import SCHOOL_EN from './school_en.json' with { type: 'json' };
+import SCHOOL_DE from './school_de.json' with { type: 'json' };
+import SCHOOL_FR from './school_fr.json' with { type: 'json' };
+import SCHOOL_IT from './school_it.json' with { type: 'json' };
+import BUS_EN from './bus_en.json' with { type: 'json' };
+import BUS_DE from './bus_de.json' with { type: 'json' };
+import BUS_FR from './bus_fr.json' with { type: 'json' };
+import BUS_IT from './bus_it.json' with { type: 'json' };
 export const ALL = {
-  en: [MARKET_EN, RESTAURANT_EN, BAKERY_EN, FEELINGS_EN, ZOO_EN, TRAIN_EN, BREAKFAST_EN, DENTIST_EN, LIBRARY_EN, VET_EN, WAY_EN, CLOTHES_EN, PLAYGROUND_EN],
-  de: [MARKET_DE, RESTAURANT_DE, BAKERY_DE, FEELINGS_DE, ZOO_DE, TRAIN_DE, BREAKFAST_DE, DENTIST_DE, LIBRARY_DE, VET_DE, WAY_DE, CLOTHES_DE, PLAYGROUND_DE],
-  fr: [MARKET_FR, RESTAURANT_FR, BAKERY_FR, FEELINGS_FR, ZOO_FR, TRAIN_FR, BREAKFAST_FR, DENTIST_FR, LIBRARY_FR, VET_FR, WAY_FR, CLOTHES_FR, PLAYGROUND_FR],
-  it: [MARKET_IT, RESTAURANT_IT, BAKERY_IT, FEELINGS_IT, ZOO_IT, TRAIN_IT, BREAKFAST_IT, DENTIST_IT, LIBRARY_IT, VET_IT, WAY_IT, CLOTHES_IT, PLAYGROUND_IT],
+  en: [MARKET_EN, RESTAURANT_EN, BAKERY_EN, FEELINGS_EN, ZOO_EN, TRAIN_EN, BREAKFAST_EN, DENTIST_EN, LIBRARY_EN, VET_EN, WAY_EN, CLOTHES_EN, PLAYGROUND_EN, AIRPORT_EN, HOTEL_EN, PHARMACY_EN, BANK_EN, POST_EN, SUPERMARKET_EN, LOST_EN, CINEMA_EN, BEDTIME_EN, PARTY_EN, TOYSHOP_EN, SCHOOL_EN, BUS_EN],
+  de: [MARKET_DE, RESTAURANT_DE, BAKERY_DE, FEELINGS_DE, ZOO_DE, TRAIN_DE, BREAKFAST_DE, DENTIST_DE, LIBRARY_DE, VET_DE, WAY_DE, CLOTHES_DE, PLAYGROUND_DE, AIRPORT_DE, HOTEL_DE, PHARMACY_DE, BANK_DE, POST_DE, SUPERMARKET_DE, LOST_DE, CINEMA_DE, BEDTIME_DE, PARTY_DE, TOYSHOP_DE, SCHOOL_DE, BUS_DE],
+  fr: [MARKET_FR, RESTAURANT_FR, BAKERY_FR, FEELINGS_FR, ZOO_FR, TRAIN_FR, BREAKFAST_FR, DENTIST_FR, LIBRARY_FR, VET_FR, WAY_FR, CLOTHES_FR, PLAYGROUND_FR, AIRPORT_FR, HOTEL_FR, PHARMACY_FR, BANK_FR, POST_FR, SUPERMARKET_FR, LOST_FR, CINEMA_FR, BEDTIME_FR, PARTY_FR, TOYSHOP_FR, SCHOOL_FR, BUS_FR],
+  it: [MARKET_IT, RESTAURANT_IT, BAKERY_IT, FEELINGS_IT, ZOO_IT, TRAIN_IT, BREAKFAST_IT, DENTIST_IT, LIBRARY_IT, VET_IT, WAY_IT, CLOTHES_IT, PLAYGROUND_IT, AIRPORT_IT, HOTEL_IT, PHARMACY_IT, BANK_IT, POST_IT, SUPERMARKET_IT, LOST_IT, CINEMA_IT, BEDTIME_IT, PARTY_IT, TOYSHOP_IT, SCHOOL_IT, BUS_IT],
 };

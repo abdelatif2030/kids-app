@@ -1,0 +1,300 @@
+{
+ "id": "pharmacy",
+ "lang": "de",
+ "title": "In der Apotheke",
+ "emoji": "💊",
+ "bg": "x_pharmacy",
+ "partner": "x_scientist",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hallo!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Gern geschehen.",
+   "ar": "العفو."
+  },
+  {
+   "id": "ph_help",
+   "voice": "shop",
+   "text": "Wie kann ich dir helfen?",
+   "ar": "أقدر أساعدك إزاي؟"
+  },
+  {
+   "id": "ph_head",
+   "voice": "kid",
+   "text": "Ich habe Kopfschmerzen.",
+   "ar": "راسي بتوجعني."
+  },
+  {
+   "id": "ph_tummy",
+   "voice": "kid",
+   "text": "Ich habe Bauchschmerzen.",
+   "ar": "بطني بتوجعني."
+  },
+  {
+   "id": "ph_fever",
+   "voice": "kid",
+   "text": "Ich habe Fieber.",
+   "ar": "عندي سخونية."
+  },
+  {
+   "id": "ph_cough",
+   "voice": "kid",
+   "text": "Ich habe Husten.",
+   "ar": "عندي كحة."
+  },
+  {
+   "id": "ph_throat",
+   "voice": "kid",
+   "text": "Ich habe Halsschmerzen.",
+   "ar": "زوري بيوجعني."
+  },
+  {
+   "id": "ph_since",
+   "voice": "shop",
+   "text": "Seit wann?",
+   "ar": "من إمتى؟"
+  },
+  {
+   "id": "ph_yesterday",
+   "voice": "kid",
+   "text": "Seit gestern.",
+   "ar": "من إمبارح."
+  },
+  {
+   "id": "ph_sorry",
+   "voice": "shop",
+   "text": "Das tut mir leid. Gute Besserung.",
+   "ar": "معلش، ألف سلامة عليك."
+  },
+  {
+   "id": "ph_adult",
+   "voice": "shop",
+   "text": "Frag Mama oder Papa, bevor du Medizin nimmst.",
+   "ar": "اسأل ماما أو بابا قبل ما تاخد أي دواء."
+  },
+  {
+   "id": "ph_take",
+   "voice": "shop",
+   "text": "Nimm diese Medizin zweimal am Tag.",
+   "ar": "خد الدوا ده مرتين في اليوم."
+  },
+  {
+   "id": "ph_water",
+   "voice": "shop",
+   "text": "Trink viel Wasser und ruh dich aus.",
+   "ar": "اشرب مية كتير وارتاح."
+  },
+  {
+   "id": "ph_better",
+   "voice": "shop",
+   "text": "Ich hoffe, es geht dir bald besser!",
+   "ar": "أتمنى تبقى أحسن قريب!"
+  },
+  {
+   "id": "ph_will",
+   "voice": "kid",
+   "text": "Mache ich. Danke!",
+   "ar": "حاضر. شكرًا!"
+  },
+  {
+   "id": "ph_plaster",
+   "voice": "kid",
+   "text": "Kann ich bitte ein Pflaster haben?",
+   "ar": "ممكن بلاستر لو سمحت؟"
+  },
+  {
+   "id": "ph_knee",
+   "voice": "kid",
+   "text": "Ich bin hingefallen und habe mir das Knie wehgetan.",
+   "ar": "وقعت وركبتي اتجرحت."
+  },
+  {
+   "id": "ph_here",
+   "voice": "shop",
+   "text": "Bitte sehr. Das hilft.",
+   "ar": "اتفضل. ده هيساعد."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Mir geht es nicht gut",
+   "steps": [
+    {
+     "options": [
+      "ph_help"
+     ]
+    },
+    {
+     "options": [
+      "ph_head",
+      "ph_tummy",
+      "ph_throat"
+     ]
+    },
+    {
+     "options": [
+      "ph_since"
+     ]
+    },
+    {
+     "options": [
+      "ph_yesterday"
+     ]
+    },
+    {
+     "options": [
+      "ph_sorry"
+     ]
+    },
+    {
+     "options": [
+      "ph_take"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Fieber und Husten",
+   "steps": [
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "ph_fever",
+      "ph_cough"
+     ]
+    },
+    {
+     "options": [
+      "ph_water"
+     ]
+    },
+    {
+     "options": [
+      "ph_better"
+     ]
+    },
+    {
+     "options": [
+      "ph_will"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Erst Erwachsene fragen",
+   "steps": [
+    {
+     "options": [
+      "ph_help"
+     ]
+    },
+    {
+     "options": [
+      "ph_head",
+      "ph_tummy"
+     ]
+    },
+    {
+     "options": [
+      "ph_adult"
+     ]
+    },
+    {
+     "options": [
+      "ph_will"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Ich habe mir das Knie wehgetan",
+   "steps": [
+    {
+     "options": [
+      "ph_knee"
+     ]
+    },
+    {
+     "options": [
+      "ph_sorry"
+     ]
+    },
+    {
+     "options": [
+      "ph_plaster"
+     ]
+    },
+    {
+     "options": [
+      "ph_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

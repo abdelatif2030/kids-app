@@ -1,0 +1,238 @@
+{
+ "id": "post",
+ "lang": "it",
+ "title": "All’ufficio postale",
+ "emoji": "📮",
+ "bg": "x_post_office",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "po_help",
+   "voice": "shop",
+   "text": "Posso aiutarti?",
+   "ar": "أقدر أساعدك؟"
+  },
+  {
+   "id": "po_letter",
+   "voice": "kid",
+   "text": "Voglio spedire una lettera.",
+   "ar": "عايز أبعت جواب."
+  },
+  {
+   "id": "po_parcel",
+   "voice": "kid",
+   "text": "Voglio spedire un pacco.",
+   "ar": "عايز أبعت طرد."
+  },
+  {
+   "id": "po_to",
+   "voice": "shop",
+   "text": "Dove vuoi spedirlo?",
+   "ar": "هتبعته لفين؟"
+  },
+  {
+   "id": "po_friend",
+   "voice": "kid",
+   "text": "Al mio amico in un altro paese.",
+   "ar": "لصاحبي في بلد تانية."
+  },
+  {
+   "id": "po_grandpa",
+   "voice": "kid",
+   "text": "Al mio nonno in un altro paese.",
+   "ar": "لجدو في بلد تانية."
+  },
+  {
+   "id": "po_stamp",
+   "voice": "shop",
+   "text": "Ti serve un francobollo.",
+   "ar": "لازم طابع بريد."
+  },
+  {
+   "id": "po_weigh",
+   "voice": "shop",
+   "text": "Un momento. Lo peso.",
+   "ar": "استنى، هوزن الطرد."
+  },
+  {
+   "id": "po_arrive",
+   "voice": "shop",
+   "text": "Arriverà in una settimana.",
+   "ar": "هيوصل في أسبوع."
+  },
+  {
+   "id": "po_address",
+   "voice": "shop",
+   "text": "Scrivi bene l’indirizzo.",
+   "ar": "اكتب العنوان بوضوح."
+  },
+  {
+   "id": "po_box",
+   "voice": "kid",
+   "text": "Dov’è la cassetta delle lettere?",
+   "ar": "فين صندوق البريد؟"
+  },
+  {
+   "id": "po_box_r",
+   "voice": "shop",
+   "text": "È fuori, all’angolo.",
+   "ar": "برّه، على الناصية."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Spedire una lettera",
+   "steps": [
+    {
+     "options": [
+      "po_help"
+     ]
+    },
+    {
+     "options": [
+      "po_letter"
+     ]
+    },
+    {
+     "options": [
+      "po_to"
+     ]
+    },
+    {
+     "options": [
+      "po_friend",
+      "po_grandpa"
+     ]
+    },
+    {
+     "options": [
+      "po_stamp"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Spedire un pacco",
+   "steps": [
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "po_parcel"
+     ]
+    },
+    {
+     "options": [
+      "po_weigh"
+     ]
+    },
+    {
+     "options": [
+      "po_arrive"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "La cassetta delle lettere",
+   "steps": [
+    {
+     "options": [
+      "po_address"
+     ]
+    },
+    {
+     "options": [
+      "po_box"
+     ]
+    },
+    {
+     "options": [
+      "po_box_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

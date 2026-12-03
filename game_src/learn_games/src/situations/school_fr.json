@@ -1,0 +1,224 @@
+{
+ "id": "school",
+ "lang": "fr",
+ "title": "Un nouvel ami à l’école",
+ "emoji": "🏫",
+ "bg": "x_school_gate",
+ "partner": "x_cousin",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "nice_to_meet",
+   "voice": "shop",
+   "text": "Enchanté !",
+   "ar": "تشرفت بيك!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "sc_new",
+   "voice": "kid",
+   "text": "Je suis nouveau ici.",
+   "ar": "أنا جديد هنا."
+  },
+  {
+   "id": "sc_welcome",
+   "voice": "shop",
+   "text": "Bienvenue ! Veux-tu jouer avec nous ?",
+   "ar": "أهلًا بيك! تحب تلعب معانا؟"
+  },
+  {
+   "id": "sc_yes",
+   "voice": "kid",
+   "text": "Oui, avec plaisir !",
+   "ar": "أيوه، يا ريت!"
+  },
+  {
+   "id": "sc_class",
+   "voice": "shop",
+   "text": "Dans quelle classe es-tu ?",
+   "ar": "إنت في أنهي فصل؟"
+  },
+  {
+   "id": "sc_class_r",
+   "voice": "kid",
+   "text": "Je suis en classe deux.",
+   "ar": "أنا في الفصل التاني."
+  },
+  {
+   "id": "sc_snack",
+   "voice": "shop",
+   "text": "Veux-tu partager mon goûter ?",
+   "ar": "تحب تاكل من السناك بتاعي؟"
+  },
+  {
+   "id": "sc_kind",
+   "voice": "kid",
+   "text": "Merci, tu es gentil.",
+   "ar": "شكرًا، إنت لطيف."
+  },
+  {
+   "id": "sc_bell",
+   "voice": "shop",
+   "text": "La cloche sonne. Allons en classe !",
+   "ar": "الجرس رن. يلا نروح الفصل!"
+  },
+  {
+   "id": "sc_friends",
+   "voice": "kid",
+   "text": "On peut être amis ?",
+   "ar": "ممكن نبقى أصحاب؟"
+  },
+  {
+   "id": "sc_friends_r",
+   "voice": "shop",
+   "text": "Bien sûr ! Nous sommes amis.",
+   "ar": "طبعًا! إحنا أصحاب."
+  },
+  {
+   "id": "sc_see",
+   "voice": "shop",
+   "text": "À demain !",
+   "ar": "أشوفك بكرة!"
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Je suis nouveau",
+   "steps": [
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "sc_new"
+     ]
+    },
+    {
+     "options": [
+      "sc_welcome"
+     ]
+    },
+    {
+     "options": [
+      "sc_yes"
+     ]
+    },
+    {
+     "options": [
+      "nice_to_meet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Quelle classe ?",
+   "steps": [
+    {
+     "options": [
+      "sc_class"
+     ]
+    },
+    {
+     "options": [
+      "sc_class_r"
+     ]
+    },
+    {
+     "options": [
+      "sc_snack"
+     ]
+    },
+    {
+     "options": [
+      "sc_kind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Soyons amis",
+   "steps": [
+    {
+     "options": [
+      "sc_friends"
+     ]
+    },
+    {
+     "options": [
+      "sc_friends_r"
+     ]
+    },
+    {
+     "options": [
+      "sc_bell"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Rentrer à la maison",
+   "steps": [
+    {
+     "options": [
+      "sc_see"
+     ]
+    },
+    {
+     "options": [
+      "goodbye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

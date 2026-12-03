@@ -1,0 +1,227 @@
+{
+ "id": "bedtime",
+ "lang": "fr",
+ "title": "L’heure du coucher",
+ "emoji": "🌙",
+ "bg": "x_bedroom",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "bd_time",
+   "voice": "shop",
+   "text": "C’est l’heure d’aller au lit.",
+   "ar": "جه وقت النوم."
+  },
+  {
+   "id": "bd_first",
+   "voice": "shop",
+   "text": "Que faisons-nous en premier ?",
+   "ar": "إيه أول حاجة هنعملها؟"
+  },
+  {
+   "id": "bd_bath",
+   "voice": "kid",
+   "text": "Je vais prendre un bain.",
+   "ar": "هاخد حمّام."
+  },
+  {
+   "id": "bd_teeth",
+   "voice": "kid",
+   "text": "Je vais me brosser les dents.",
+   "ar": "هغسل سناني."
+  },
+  {
+   "id": "bd_face",
+   "voice": "kid",
+   "text": "Je vais me laver le visage.",
+   "ar": "هغسل وشي."
+  },
+  {
+   "id": "bd_good",
+   "voice": "shop",
+   "text": "Bravo ! Mets ton pyjama.",
+   "ar": "برافو! ألبس البيجاما."
+  },
+  {
+   "id": "bd_ready",
+   "voice": "kid",
+   "text": "Je suis prêt.",
+   "ar": "أنا جاهز."
+  },
+  {
+   "id": "bd_story",
+   "voice": "kid",
+   "text": "Puis-je avoir une histoire, s’il vous plaît ?",
+   "ar": "ممكن حدوتة لو سمحت؟"
+  },
+  {
+   "id": "bd_story_r",
+   "voice": "shop",
+   "text": "Bien sûr. Quelle histoire veux-tu ?",
+   "ar": "طبعًا. تحب حدوتة عن إيه؟"
+  },
+  {
+   "id": "bd_rabbit",
+   "voice": "kid",
+   "text": "Une histoire de lapin.",
+   "ar": "حدوتة عن أرنب."
+  },
+  {
+   "id": "bd_once",
+   "voice": "shop",
+   "text": "Il était une fois un petit lapin…",
+   "ar": "كان يا ما كان، فيه أرنب صغير…"
+  },
+  {
+   "id": "bd_night",
+   "voice": "shop",
+   "text": "Bonne nuit. Fais de beaux rêves !",
+   "ar": "تصبح على خير. أحلام سعيدة!"
+  },
+  {
+   "id": "bd_night_kid",
+   "voice": "kid",
+   "text": "Bonne nuit !",
+   "ar": "تصبحي على خير!"
+  },
+  {
+   "id": "bd_love",
+   "voice": "kid",
+   "text": "Je t’aime.",
+   "ar": "بحبك."
+  }
+ ],
+ "pics": {
+  "bd_bath": "x_routine_bath",
+  "bd_teeth": "x_routine_teeth",
+  "bd_face": "x_routine_wash_face"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "L’heure d’aller au lit",
+   "steps": [
+    {
+     "options": [
+      "bd_time"
+     ]
+    },
+    {
+     "options": [
+      "bd_first"
+     ]
+    },
+    {
+     "options": [
+      "bd_bath",
+      "bd_teeth",
+      "bd_face"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "bd_good"
+     ]
+    },
+    {
+     "options": [
+      "bd_ready"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Une histoire du soir",
+   "steps": [
+    {
+     "options": [
+      "bd_story"
+     ]
+    },
+    {
+     "options": [
+      "bd_story_r"
+     ]
+    },
+    {
+     "options": [
+      "bd_rabbit"
+     ]
+    },
+    {
+     "options": [
+      "bd_once"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Bonne nuit",
+   "steps": [
+    {
+     "options": [
+      "bd_night"
+     ]
+    },
+    {
+     "options": [
+      "bd_night_kid",
+      "bd_love"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Se préparer",
+   "steps": [
+    {
+     "options": [
+      "bd_first"
+     ]
+    },
+    {
+     "options": [
+      "bd_teeth",
+      "bd_face",
+      "bd_bath"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "bd_good"
+     ]
+    },
+    {
+     "options": [
+      "bd_ready"
+     ]
+    },
+    {
+     "options": [
+      "bd_time"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

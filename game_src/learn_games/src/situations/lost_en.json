@@ -1,0 +1,258 @@
+{
+ "id": "lost",
+ "lang": "en",
+ "title": "I am lost",
+ "emoji": "🆘",
+ "bg": "x_street",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "You are welcome.",
+   "ar": "العفو."
+  },
+  {
+   "id": "ls_help",
+   "voice": "kid",
+   "text": "Excuse me, I need help.",
+   "ar": "لو سمحت، محتاج مساعدة."
+  },
+  {
+   "id": "ls_what",
+   "voice": "shop",
+   "text": "What is the matter?",
+   "ar": "في إيه؟ إيه اللي حصل؟"
+  },
+  {
+   "id": "ls_lost",
+   "voice": "kid",
+   "text": "I am lost.",
+   "ar": "أنا تهت."
+  },
+  {
+   "id": "ls_mom",
+   "voice": "kid",
+   "text": "I cannot find my mom.",
+   "ar": "مش لاقي ماما."
+  },
+  {
+   "id": "ls_dad",
+   "voice": "kid",
+   "text": "I cannot find my dad.",
+   "ar": "مش لاقي بابا."
+  },
+  {
+   "id": "ls_name_q",
+   "voice": "shop",
+   "text": "What is your name?",
+   "ar": "اسمك إيه؟"
+  },
+  {
+   "id": "ls_phone_q",
+   "voice": "shop",
+   "text": "Do you know your mom’s phone number?",
+   "ar": "عارف رقم تليفون ماما؟"
+  },
+  {
+   "id": "ls_know",
+   "voice": "kid",
+   "text": "Yes, I know it.",
+   "ar": "أيوه، عارفه."
+  },
+  {
+   "id": "ls_stay",
+   "voice": "shop",
+   "text": "Stay with me. We will call her.",
+   "ar": "خليك معايا. هنتصل بيها."
+  },
+  {
+   "id": "ls_safe",
+   "voice": "shop",
+   "text": "Do not worry. You are safe.",
+   "ar": "ما تخافش. إنت في أمان."
+  },
+  {
+   "id": "ls_rule",
+   "voice": "shop",
+   "text": "If you are lost, stay in one place and ask a grown-up for help.",
+   "ar": "لو تهت، استنى في مكانك واطلب مساعدة من شخص كبير."
+  },
+  {
+   "id": "ls_found",
+   "voice": "shop",
+   "text": "Look, there is your mom!",
+   "ar": "بص! أهي ماما!"
+  },
+  {
+   "id": "ls_found_kid",
+   "voice": "kid",
+   "text": "Mom! I found you!",
+   "ar": "ماما! لقيتك!"
+  },
+  {
+   "id": "ls_ok",
+   "voice": "kid",
+   "text": "Okay.",
+   "ar": "حاضر."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "I cannot find my mom",
+   "steps": [
+    {
+     "options": [
+      "ls_help"
+     ]
+    },
+    {
+     "options": [
+      "ls_what"
+     ]
+    },
+    {
+     "options": [
+      "ls_lost"
+     ]
+    },
+    {
+     "options": [
+      "ls_name_q"
+     ]
+    },
+    {
+     "options": [
+      "ls_stay"
+     ]
+    },
+    {
+     "options": [
+      "ls_safe"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Her phone number",
+   "steps": [
+    {
+     "options": [
+      "ls_mom",
+      "ls_dad"
+     ]
+    },
+    {
+     "options": [
+      "ls_phone_q"
+     ]
+    },
+    {
+     "options": [
+      "ls_know"
+     ]
+    },
+    {
+     "options": [
+      "ls_stay"
+     ]
+    },
+    {
+     "options": [
+      "ls_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Found!",
+   "steps": [
+    {
+     "options": [
+      "ls_found"
+     ]
+    },
+    {
+     "options": [
+      "ls_found_kid"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "What to do when lost",
+   "steps": [
+    {
+     "options": [
+      "ls_lost"
+     ]
+    },
+    {
+     "options": [
+      "ls_rule"
+     ]
+    },
+    {
+     "options": [
+      "ls_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}
