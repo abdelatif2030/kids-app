@@ -8,10 +8,13 @@
 import { Studio, RANKS, KINDS, SHOP, UNLOCKS, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const TYCOON_CLIPS = { go: 2, trick: 3, pickup: 2, bump: 2, charge: 2, near: 1, win: 2 };
 import { loadArt } from '../../cozy_kit/art.js';
 
 const S = {
-  title: ['مبدع الذكاء', 'AI Creator'], play: ['يلا نبدأ', 'Start'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],
+  title: ['استوديو النيل', 'Nile Studio'], play: ['يلا نبدأ', 'Start'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],
   tapGreen: ['دوس على الزرار لما المؤشر يبقى في الأخضر!', 'Tap a button when the needle is in the GREEN!'],
   master: ['تحفة!', 'MASTERPIECE!'], perfect: ['ممتاز!', 'PERFECT!'], ok: ['كويس', 'OK'], slop: ['زبالة!', 'SLOP'], bad: ['توقيت غلط', 'BAD TIMING'],
   slopMsg: ['أوه.. زبالة ذكاء اصطناعي!', 'Oops... slop!'],
@@ -24,7 +27,7 @@ const S = {
   newVideo: ['جديد: فيديو +٢ نجوم', 'NEW: VIDEO +2 STARS'], newGame: ['جديد: لعبة +٣ نجوم', 'NEW: GAME +3 STARS'],
   newOrders: ['جديد: طلبات العملاء', 'NEW: CLIENT ORDERS'], newHot: ['جديد: سلسلة ×٢', 'NEW: HOT STREAKS'], newEvents: ['جديد: ترند وسيرفر بطيء', 'NEW: TRENDS AND SERVER LAG'],
   levelDone: ['المستوى اتمّ', 'LEVEL COMPLETE'], more: ['نجوم كمان للترقية', 'more stars to level up'],
-  won: ['وصلت لمجلس الإدارة! 🎉', 'You reached the board! 🎉'], wonText: ['بقيت أنجح مبدع في الشركة.', 'You are the top creator of the company.'],
+  won: ['بقيت صاحب الاستوديو! 🎉', 'You own the studio now! 🎉'], wonText: ['بقيت أنجح صانع محتوى في استوديو النيل.', 'You are the top creator at Nile Studio.'],
   masters: ['تحف', 'Masterpieces'], trash: ['زبالة', 'Slop'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], max: ['أقصى', 'Max'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], stars: ['نجوم', 'STARS'], gpuHint: ['المولّد اشتغل لوحده', 'The GPU made one by itself'],
 };
@@ -39,7 +42,7 @@ const SCENE = [
   'linear-gradient(180deg,#ffb86a 0,#ffe0a8 55%,#b8864e 55%,#7a5028 100%)',
 ];
 // Optional generated pictures (assets/games/creator_tycoon/art/*.webp). Each one is optional: a missing picture keeps the emoji/gradient look.
-const ART_NAMES = ['office_dark', 'office_bright', 'office_sunset', 'creator', 'ceo', 'bin', 'desk_1', 'desk_2', 'desk_3', 'photo_a', 'photo_b', 'video_a', 'video_b', 'game_a', 'game_b', 'slop_a', 'slop_b'];
+const ART_NAMES = ['office_sunset', 'creator', 'ceo', 'bin', 'desk_1', 'desk_2', 'desk_3', 'photo_a', 'photo_b', 'video_a', 'video_b', 'game_a', 'game_b', 'slop_a', 'slop_b'];
 const ART_CARDS = { photo: ['photo_a', 'photo_b'], video: ['video_a', 'video_b'], game: ['game_a', 'game_b'], slop: ['slop_a', 'slop_b'] };
 const DESK_ART = ['desk_1', 'desk_1', 'desk_1', 'desk_2', 'desk_3'];
 const DESK = ['🖥️', '🖥️', '💻', '🖥️🖥️', '🖥️🖥️🖥️'];
@@ -65,6 +68,8 @@ class Sound extends SynthBase {
 }
 
 const money = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${(n / 1e3).toFixed(1)}K` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : `${Math.round(n)}`);
+/** Assign textContent only when the value actually changed (per-frame DOM writes are the main thread's scarcest resource). */
+const setT = (el, v) => { if (el._v !== v) { el._v = v; el.textContent = v; } };
 
 class Game {
   constructor(el, config, post) {
@@ -76,6 +81,10 @@ class Game {
     this.artP = loadArt(this.base, ART_NAMES).then((a) => { this.art = a; this.artKey = ''; });
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: TYCOON_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('ct-style')) document.head.append(h('style', { id: 'ct-style' }, css('ct', '#2a3a9a', '#141c5a', '#ffe04a') + `
 .ct-root{background:#0a1030;touch-action:manipulation}
 .ct-app{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,calc(var(--u)*66));display:flex;flex-direction:column;gap:calc(var(--u)*1);padding:calc(var(--u)*1.4);box-sizing:border-box}
@@ -108,7 +117,7 @@ class Game {
 .ct-gc.trash{animation:cttrash .7s forwards}
 @keyframes cttrash{to{transform:translate(-120%,calc(var(--u)*30)) rotate(-60deg) scale(.4);opacity:0}}
 .ct-pop{position:absolute;left:50%;transform:translateX(-50%);font-weight:900;font-size:calc(var(--u)*5);letter-spacing:.05em;-webkit-text-stroke:calc(var(--u)*.35) #000;paint-order:stroke fill;animation:ctup 1.1s forwards;pointer-events:none;white-space:nowrap}
-@keyframes ctup{0%{opacity:0;margin-top:calc(var(--u)*2)}15%{opacity:1}100%{opacity:0;margin-top:calc(var(--u)*-6)}}
+@keyframes ctup{0%{opacity:0;transform:translateX(-50%) translateY(calc(var(--u)*2))}15%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(calc(var(--u)*-6))}}
 .ct-banner{position:absolute;left:0;right:0;top:12%;text-align:center;font-weight:900;color:#ffe04a;-webkit-text-stroke:calc(var(--u)*.5) #000;paint-order:stroke fill;font-size:calc(var(--u)*8);line-height:1.1;pointer-events:none;animation:ctban 2.2s forwards}
 .ct-banner small{display:block;font-size:calc(var(--u)*4.4);color:#fff}
 @keyframes ctban{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
@@ -169,6 +178,7 @@ class Game {
   _soundPill() { const pill = h('button', { class: 'ct-soundpill', onclick: () => this.sound.unlock() }, I.t('sound')); this.layer.append(pill); const tick = () => { if (!this.root.isConnected) return; pill.style.display = !this.sound.ctx || this.sound.on || this.sound.muted ? 'none' : 'block'; setTimeout(tick, 600); }; tick(); }
 
   showMenu() {
+    if (this.s) this._persist(); // bank whatever the career earned before leaving the desk
     this.mode = 'menu'; this.modal = null;
     this.layer.replaceChildren();
     this.sound.setMode(false);
@@ -182,7 +192,9 @@ class Game {
   }
 
   start() {
+    this.voice.say('go');
     this.s = new Studio({ seed: (Date.now() & 0xffff) + 1 });
+    if (this.save.career) this.s.applyCareer(this.save.career); // the career survives between sessions
     this.mode = 'play'; this.modal = null; this.lastKind = 'photo'; this.cardT = 0; this.bossT = 0;
     this.layer.replaceChildren();
     this.sound.setMode(true);
@@ -194,6 +206,8 @@ class Game {
     };
     this.e.starsRow = E('ct-f');
     this.e.meter = E('ct-meter', ...[0, 1, 2].map(() => { const x = E('ct-seg'); this.e.zone.push(x); return x; }), this.e.needle);
+    this.e.meter.style.background = '#e03a3a';
+    this.orderSig = null; this.orderBar = null; this.orderPct = -1; this.orderLabel = null; this.zsig = null;
     const desk = E('ct-desk'); const me = E('ct-me', '🧑‍💻'); const boss = E('ct-boss', '👩‍💼'); const bin = E('ct-bin', '🗑️');
     this.e.desk = desk; this.e.boss = boss; this.e.me = me; this.e.bin = bin; this.artKey = '';
     for (let i = 0; i < 7; i++) { const n = E('ct-note'); n.style.cssText = `left:${8 + i * 13}%;top:${10 + (i * 37) % 30}%;background:${['#ffb0d0', '#ffe88a', '#8ad8ff', '#a8f0a0'][i % 4]}`; this.e.scene.append(n); }
@@ -224,6 +238,7 @@ class Game {
   _buildStars() {
     const g = this.s.goal || 1;
     this.starEls = [];
+    this.starLit = 0;
     this.e.starsRow.replaceChildren(h('span', {}, I.t('goal')), h('b', { style: 'display:flex;flex-wrap:wrap;gap:0' }, ...Array.from({ length: g }, () => { const x = h('span', { class: 'ct-st' }, '⭐'); this.starEls.push(x); return x; })), this.e.cnt);
     this.starsFor = g;
   }
@@ -265,16 +280,19 @@ class Game {
       card.classList.add('done', slop ? 'slop' : res === 'ok' ? 'ok' : 'master');
       tag.textContent = slop ? I.t('slop') : res === 'ok' ? I.t('ok') : I.t('master');
       if (e0) card.append(h('div', { class: 'pls' }, `+${I.num(e0.stars)} ${I.t('stars')}`));
+      this.voice.say(slop ? 'bump' : res === 'ok' ? 'pickup' : 'trick');
       if (slop) { this._pop(I.t('bad'), '#ff4a3a', 40); setTimeout(() => card.classList.add('trash'), 500); setTimeout(() => card.remove(), 1250); } else { this._pop(res === 'perfect' ? I.t('perfect') : res === 'ok' ? I.t('ok') : I.t('master'), res === 'ok' ? '#fff' : '#ffe04a', 40); setTimeout(() => card.remove(), 1400); }
     }, 650);
   }
 
   _promote() {
     const s = this.s;
+    this._persist(); // the rank-up is durable from this moment, even if the app dies on this window
     const ar = I.getLang() !== 'en';
     const r = RANKS[s.rank];
     this.modal = 'promo';
     this.sound.play('promote');
+    this.voice.say('charge');
     const ul = (UNLOCKS[s.rank] || []).map((u) => ({ video: I.t('newVideo'), game: I.t('newGame'), orders: I.t('newOrders'), hot: I.t('newHot'), events: I.t('newEvents') }[u]));
     const box = h('div', { class: 'ct-win ct-prm' }, h('div', { class: 'ct-wt' }, h('span', {}, `${I.t('levelDone')} ${I.num(s.rank)}`)), h('div', { class: 'ct-wb' },
       h('div', { class: 'ct-big' }, '✅'), h('h2', {}, I.t('promoted')),
@@ -298,7 +316,7 @@ class Game {
     const items = {};
     const grid = h('div', { class: 'ct-shop' }, SHOP.map((it) => {
       const lvl = h('span', {}, ''); const cost = h('small', {}, '');
-      const b = h('button', { class: 'ct-item', onclick: () => { if (this.s.buy(it.id)) { this.sound.play('coin'); refresh(); } } }, h('span', {}, ar ? it.ar : it.en), h('small', {}, ar ? it.desc[0] : it.desc[1]), lvl, cost);
+      const b = h('button', { class: 'ct-item', onclick: () => { if (this.s.buy(it.id)) { this.sound.play('coin'); this._persist(); refresh(); } } }, h('span', {}, ar ? it.ar : it.en), h('small', {}, ar ? it.desc[0] : it.desc[1]), lvl, cost);
       items[it.id] = { b, lvl, cost };
       return b;
     }));
@@ -330,39 +348,55 @@ class Game {
     const ar = I.getLang() !== 'en';
     for (const e of s.drain()) {
       switch (e.type) {
-        case 'event': this.sound.play('event'); if (e.id === 'trend') this._banner2(`${I.t('trend')}!`, I.t('trendTxt')); break;
-        case 'order': this.sound.play('event'); break;
-        case 'orderLate': this._pop(I.t('clientLeft'), '#ff4a3a', -10); this.e.boss.classList.add('show'); this.bossT = 2.5; break;
+        case 'event': this.sound.play('event'); if (e.id === 'trend') { this.voice.say('charge'); this._banner2(`${I.t('trend')}!`, I.t('trendTxt')); } break;
+        case 'order': this.sound.play('event'); this.voice.say('near'); break;
+        case 'promote': this._persist(); break;
+        case 'orderLate': this.voice.say('bump'); this._pop(I.t('clientLeft'), '#ff4a3a', -10); this.e.boss.classList.add('show'); this.bossT = 2.5; break;
         case 'auto': this.sound.play('coin'); this.e.hint.textContent = I.t('gpuHint'); break;
         case 'won': this._won(); break;
         default: break;
       }
     }
     const el = this.e;
-    el.lv.textContent = `LV${s.rank + 1}`;
-    el.rank.textContent = ar ? RANKS[s.rank].ar : RANKS[s.rank].en;
-    el.cash.textContent = money(s.cash);
+    setT(el.lv, `LV${s.rank + 1}`);
+    setT(el.rank, ar ? RANKS[s.rank].ar : RANKS[s.rank].en);
+    setT(el.cash, money(s.cash));
     if (this.starsFor !== (s.goal || 1)) this._buildStars();
-    this.starEls.forEach((x, i) => x.classList.toggle('on', i < s.stars));
-    el.cnt.textContent = s.goal ? `${I.num(s.stars)}/${I.num(s.goal)}` : '👑';
+    const lit = Math.min(s.stars, this.starEls.length);
+    if (lit !== this.starLit) { this.starEls.forEach((x, i) => { const on = i < lit; if (x.classList.contains('on') !== on) x.classList.toggle('on', on); }); this.starLit = lit; }
+    setT(el.cnt, s.goal ? `${I.num(s.stars)}/${I.num(s.goal)}` : '👑');
     const o = s.order;
     if (o) {
-      el.order.className = 'ct-f on';
-      el.order.replaceChildren(h('span', {}, '📋'), h('span', {}, `${I.t('client')}: ${o.total} ${ar ? KINDS[o.kind].ar : KINDS[o.kind].en}`), h('div', { class: 'ct-prog' }, h('i', { class: o.time < 6 ? 'late' : '', style: `width:${Math.max(0, o.time / o.max * 100)}%` })), h('span', {}, `${I.num(o.total - o.left)}/${I.num(o.total)}`));
+      const sig = `${o.kind}|${o.left}|${o.total}`;
+      if (this.orderSig !== sig) {
+        this.orderSig = sig;
+        el.order.className = 'ct-f on';
+        this.orderBar = h('i', {});
+        el.order.replaceChildren(h('span', {}, '📋'), h('span', {}, `${I.t('client')}: ${o.total} ${ar ? KINDS[o.kind].ar : KINDS[o.kind].en}`), h('div', { class: 'ct-prog' }, this.orderBar), h('span', {}, `${I.num(o.total - o.left)}/${I.num(o.total)}`));
+      }
+      const pct = Math.max(0, o.time / o.max * 100);
+      if (this.orderBar && Math.abs(pct - (this.orderPct ?? -1)) >= 0.5) { this.orderPct = pct; this.orderBar.style.width = `${pct}%`; this.orderBar.className = o.time < 6 ? 'late' : ''; }
       el.hintOrder = true;
-    } else { el.order.className = 'ct-f dim'; el.order.textContent = s.rank >= 1 ? '📋 ' + I.t('waiting') : '📋 ' + I.t('ordersFrom'); }
+    } else {
+      if (this.orderSig !== null) { this.orderSig = null; this.orderBar = null; this.orderPct = -1; }
+      const label = s.rank >= 1 ? '📋 ' + I.t('waiting') : '📋 ' + I.t('ordersFrom');
+      if (this.orderLabel !== label) { this.orderLabel = label; el.order.className = 'ct-f dim'; el.order.textContent = label; }
+    }
     const z = s.zone; const w = z.w;
-    const segs = [[z.c - w * 1.0, z.c - w / 2, '#f0c020'], [z.c - w / 2, z.c + w / 2, '#2ac85a'], [z.c + w / 2, z.c + w * 1.0, '#f0c020']];
-    el.meter.style.background = '#e03a3a';
-    segs.forEach(([a, b2, col], i) => { const x = el.zone[i]; const aa = Math.max(0, a); const bb = Math.min(1, b2); x.style.left = `${aa * 100}%`; x.style.width = `${Math.max(0, bb - aa) * 100}%`; x.style.background = col; });
+    const zsig = `${z.c.toFixed(3)}|${w.toFixed(3)}`;
+    if (zsig !== this.zsig) {
+      this.zsig = zsig;
+      const segs = [[z.c - w * 1.0, z.c - w / 2, '#f0c020'], [z.c - w / 2, z.c + w / 2, '#2ac85a'], [z.c + w / 2, z.c + w * 1.0, '#f0c020']];
+      segs.forEach(([a, b2, col], i) => { const x = el.zone[i]; const aa = Math.max(0, a); const bb = Math.min(1, b2); x.style.left = `${aa * 100}%`; x.style.width = `${Math.max(0, bb - aa) * 100}%`; x.style.background = col; });
+    }
     el.needle.style.left = `${s.needle.pos * 100}%`;
-    el.hot.textContent = s.hot ? I.t('hot') : '';
+    setT(el.hot, s.hot ? I.t('hot') : '');
     for (const x of this.btns) {
       const un = s.unlocked(x.k);
-      x.b.classList.toggle('lock', !un);
       const kk = KINDS[x.k];
-      const icon = x.b.querySelector('i'); icon.textContent = un ? kk.icon : '🔒';
-      x.small.textContent = un ? `+${I.num(s.starsFor(x.k))} ${I.t('stars')}${s.event && s.event.id === 'trend' && s.event.kind === x.k ? ' · ' + I.t('trend') : ''}` : `${I.t('locked')} ${I.num(kk.unlock + 1)}`;
+      const label = un ? `+${I.num(s.starsFor(x.k))} ${I.t('stars')}${s.event && s.event.id === 'trend' && s.event.kind === x.k ? ' · ' + I.t('trend') : ''}` : `${I.t('locked')} ${I.num(kk.unlock + 1)}`;
+      const bsig = `${un}|${label}`;
+      if (x.sig !== bsig) { x.sig = bsig; x.b.classList.toggle('lock', !un); x.b.querySelector('i').textContent = un ? kk.icon : '🔒'; x.small.textContent = label; }
     }
     const lag = s.event && s.event.id === 'lag';
     if (this.hintT > 0) this.hintT -= dt;
@@ -373,17 +407,32 @@ class Game {
     if (s.goal) el.hint.textContent = lag ? I.t('lag') : s.stars > 0 ? `${I.num(s.goal - s.stars)} ${I.t('more')}` : I.t('tapGreen');
   }
 
-  /** Office look for a level: generated pictures when they loaded, otherwise the emoji and gradients. */
+  /** Office look for a level: the owner's one office picture serves every rank,
+   *  mood-tinted per rank band (dark office → bright → sunset); without it, the emoji and gradients. */
   _dressScene(ri) {
     const A = this.art; const el = this.e;
-    const bg = ri <= 1 ? 'office_dark' : ri <= 3 ? 'office_bright' : 'office_sunset';
-    el.scene.style.background = A[bg] ? `#0a1030 url(${A[bg].src}) center/cover no-repeat` : SCENE[ri];
-    el.scene.classList.toggle('arted', !!A[bg]);
+    const TINTS = [
+      'linear-gradient(rgba(6,10,44,.66),rgba(6,10,44,.66))',
+      'linear-gradient(rgba(26,16,66,.50),rgba(26,16,66,.50))',
+      'linear-gradient(rgba(8,42,62,.30),rgba(8,42,62,.30))',
+      'linear-gradient(rgba(84,54,10,.18),rgba(84,54,10,.18))',
+      'linear-gradient(rgba(94,30,42,.14),rgba(94,30,42,.14))',
+      '',
+    ];
+    const art = A.office_sunset;
+    el.scene.style.background = art ? `${TINTS[Math.min(ri, TINTS.length - 1)] ? TINTS[Math.min(ri, TINTS.length - 1)] + ',' : ''}#0a1030 url(${art.src}) center/cover no-repeat` : SCENE[ri];
+    el.scene.classList.toggle('arted', !!art);
     const put = (node, name, emoji) => { if (A[name]) { node.classList.add('art'); node.replaceChildren(h('img', { src: A[name].src, alt: '', draggable: 'false' })); } else { node.classList.remove('art'); node.textContent = emoji; } };
     put(el.desk, DESK_ART[ri], DESK[ri]); put(el.me, 'creator', '🧑‍💻'); put(el.bin, 'bin', '🗑️'); put(el.boss, 'ceo', '👩‍💼');
   }
 
   _banner2(a, b) { const x = h('div', { class: 'ct-banner' }, a, h('small', {}, b)); this.e.scene.append(x); setTimeout(() => x.remove(), 2300); }
+
+  /** Persist the career (rank, cash, upgrades…) so closing the game never loses it. */
+  _persist() {
+    if (this.s) this.save.career = this.s.career();
+    this.post({ type: 'save', save: this.save });
+  }
 
   _won() {
     if (this.wonShown) return;
@@ -391,8 +440,9 @@ class Game {
     const s = this.s;
     this.save.best = Math.max(this.save.best, s.masterpieces);
     this.save.wins += 1;
-    this.post({ type: 'save', save: this.save });
+    this._persist();
     this.sound.play('promote');
+    this.voice.say('win');
     this.modal = 'won';
     this.layer.append(h('div', { class: 'ct-dim' }, h('div', { class: 'ct-card' },
       h('div', { class: 'ct-title' }, '👑 ', I.t('won')), h('div', { class: 'ct-small' }, I.t('wonText')),
@@ -402,7 +452,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
 }
 
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };

@@ -2,12 +2,15 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A cozy rug-cleaning job in a sunny courtyard: beat the dust out, spray foam, scrub in circles, rinse with a jet, push the
 // water off with a squeegee. Dirt, foam and water are masks on a grid (see logic.js); the rug pattern is drawn in code.
-import { Job, LEVELS, STAGES, UPGRADES, READY, COLS, ROWS, MAX_LEVEL, normalizeSave, payout, upgradeCost, circularity, straightness } from './logic.js';
+import { Job, LEVELS, STAGES, UPGRADES, READY, COLS, ROWS, MAX_LEVEL, normalizeSave, payout, upgradeCost, circularity, straightness, chapterOf, CHAPTER2_FIRST_ID } from './logic.js';
 import { drawRug, drawCourtyard, drawFrame, drawTool, ICONS, setArt, clientArt } from './art.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { Sound } from './audio.js';
 import { I } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const RUG_CLIPS = { go: 2, trick: 2, charge: 2, win: 2, lose: 2 };
 
 const TOOL = ['beat', 'foam', 'scrub', 'jet', 'squeegee']; // also the keys of ICONS, t_* and h_*
 const ic = (k) => { const e = document.createElement('span'); e.innerHTML = ICONS[k]; return e; };
@@ -60,6 +63,11 @@ const STYLE = css('rc', '#d99a3a', '#9a5a1a', '#ffe29a') + `
 @media (orientation:landscape){.rc-resbody{flex-direction:row}}
 .rc-btns{display:flex;flex-direction:column;gap:calc(var(--u)*1.4);width:100%}
 .rc-soundpill{bottom:calc(var(--u)*28)}
+.rc-react{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*26.5);display:flex;align-items:center;gap:calc(var(--u)*1.2);pointer-events:none;z-index:5}
+.rc-react .av{overflow:hidden;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:#ffd9a0;border:calc(var(--u)*.35) solid #fff;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5.4);box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.2) rgba(40,20,0,.35)}
+.rc-react .bub{background:#fff;border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*2.2);font-size:calc(var(--u)*4.6);box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.2) rgba(40,20,0,.3)}
+.rc-react.pop .bub{animation:rcpop .45s ease}
+@keyframes rcpop{40%{transform:scale(1.4) rotate(-6deg)}}
 @media (orientation:landscape){.rc-resbody .rc-card,.rc-card{padding:calc(var(--u)*1.8) calc(var(--u)*4);gap:calc(var(--u)*1)}.rc-title{font-size:calc(var(--u)*5.4)}.rc-stars{font-size:calc(var(--u)*7)}.rc-resbody .rc-pill{font-size:calc(var(--u)*2.5)!important;padding:calc(var(--u)*.4) calc(var(--u)*1.8);border-width:calc(var(--u)*.35)}.rc-res{gap:calc(var(--u)*.8)}.rc-btns{flex-direction:row}.rc-btns .rc-btn{min-height:calc(var(--u)*8);font-size:calc(var(--u)*3)!important;padding:calc(var(--u)*.6) calc(var(--u)*2)}.rc-cmp{max-height:calc(var(--u)*46)}.rc-lvs .rc-lv{padding:calc(var(--u)*.6)}}
 `;
 
@@ -70,6 +78,10 @@ class Game {
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: RUG_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('rc-style')) document.head.append(h('style', { id: 'rc-style' }, STYLE));
     this.root = h('div', { class: 'rc-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -113,7 +125,7 @@ class Game {
   _buildBg() {
     const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(this.cw * this.dpr); c.height = Math.round(this.ch * this.dpr); const g = c.getContext('2d'); g.scale(this.dpr, this.dpr); return [c, g]; };
     const [bc, bg] = mk(); this.bg = bc;
-    drawCourtyard(bg, this.cw, this.ch, this.u, this.ch - (this.land ? 7.5 : 24.4) * this.u);
+    drawCourtyard(bg, this.cw, this.ch, this.u, this.ch - (this.land ? 7.5 : 24.4) * this.u, !!this.siwaMode, (this.rugId || 1) - 1); // Sweep C per-rug grade
     this._buildFrame();
   }
 
@@ -228,8 +240,8 @@ class Game {
   _saveNow() { this.post({ type: 'save', save: this.save }); }
 
   showMenu() {
-    this.mode = 'menu'; this.job = null; this.paused = false; this.layer.replaceChildren(); this.sound.setMode(true); this._buildFrame();
-    const mute = h('button', { class: 'rc-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); mute.textContent = this.save.muted ? '🔇' : '🔊'; this._saveNow(); } }, this.save.muted ? '🔇' : '🔊');
+    this.mode = 'menu'; this.job = null; this.paused = false; this.siwaMode = false; this._buildBg(); this.layer.replaceChildren(); this.sound.setMode(true); this._buildFrame();
+    const mute = h('button', { class: 'rc-round', 'aria-label': 'sound', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); mute.textContent = this.save.muted ? '🔇' : '🔊'; this._saveNow(); } }, this.save.muted ? '🔇' : '🔊');
     this.layer.append(h('div', { class: 'rc-top' }, mute, this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.38)' }, h('div', { class: 'rc-card rc-menu' },
         h('div', { class: 'rc-logo' }, '🧽 ', I.t('title')), h('div', { class: 'rc-small' }, I.t('tagline')),
@@ -245,7 +257,10 @@ class Game {
   showLevels() {
     this.mode = 'menu'; this.layer.replaceChildren();
     const grid = h('div', { class: 'rc-lvs' });
+    const head = (txt, sub) => h('div', { style: 'grid-column:1/-1;text-align:start;font-weight:900;font-size:calc(var(--u)*3.6);color:#fff;padding-top:calc(var(--u)*1)' }, txt, sub ? h('small', { style: 'display:block;font-size:calc(var(--u)*2.6);opacity:.9' }, sub) : null);
     for (const def of LEVELS) {
+      if (def.id === 1) grid.append(head(I.t('ch1')));
+      if (def.id === CHAPTER2_FIRST_ID) grid.append(head(I.t('ch2'), I.t('ch2sub')));
       const open = def.id <= this.save.unlocked; const st = this.save.stars[def.id] || 0;
       grid.append(h('button', { class: `rc-lv${open ? '' : ' lock'}`, onclick: () => { if (open) { this.sound.play('tap'); this._ticket(def); } else this.sound.play('no'); } },
         this._thumb(def), h('span', {}, `${I.num(def.id)}. ${def.name[I.getLang() === 'en' ? 1 : 0]}`),
@@ -264,7 +279,7 @@ class Game {
       const can = !maxed && this.save.coins >= cost;
       return h('div', { class: 'rc-row' }, id === 'nozzle' ? h('span', { style: 'font-size:calc(var(--u)*7)' }, '💧') : ic(id === 'brush' ? 'scrub' : id),
         h('span', { class: 'nm' }, I.t(`u_${id}`)), h('span', { class: 'pips' }, '●'.repeat(lvl) + '○'.repeat(MAX_LEVEL - lvl)),
-        h('button', { class: `rc-buy${can || maxed ? '' : ' no'}`, onclick: () => { if (maxed) return; if (!can) { this.sound.play('no'); return; } this.save.coins -= cost; this.save.upg[id]++; this.sound.play('buy'); this._saveNow(); this.showShop(); } }, maxed ? I.t('maxed') : `💰 ${I.num(cost)}`));
+        h('button', { class: `rc-buy${can || maxed ? '' : ' no'}`, onclick: () => { if (maxed) return; if (!can) { this.sound.play('no'); return; } this.save.coins -= cost; this.save.upg[id]++; this.sound.play('buy'); this.voice.say('charge'); this._saveNow(); this.showShop(); } }, maxed ? I.t('maxed') : `💰 ${I.num(cost)}`));
     });
     this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showLevels() }, '☰'), this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.5);padding-top:calc(var(--u)*14)' }, h('div', { class: 'rc-card' }, h('div', { class: 'rc-title' }, `🔧 ${I.t('shop')}`), ...rows, this._btn('', I.t('back'), () => this.showLevels()))));
@@ -280,7 +295,7 @@ class Game {
     const goal = (t) => h('div', { class: 'gl' }, '\u2610 ', t);
     this.layer.append(h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', onclick: () => this.showLevels() }, '\u2630'), this._coinPill()),
       h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.3);align-items:flex-end;padding-bottom:calc(var(--u)*3)' }, h('div', { class: 'rc-card' }, h('div', { class: 'rc-tk' },
-        h('div', { class: 'who' }, h('div', { class: 'av' }, (() => { const c = clientArt(def.id); if (!c) return def.id % 2 ? '\u{1F469}' : '\u{1F468}'; const im = document.createElement('img'); im.src = c.src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%'; return im; })()), h('div', {}, h('div', { style: 'font-size:calc(var(--u)*2.4);opacity:.8' }, `${T('ticket')} #${I.num(def.id)} \u00b7 ${T('newJob')}`), nm)),
+        h('div', { class: 'who' }, h('div', { class: 'av' }, (() => { const c = clientArt(def.id); if (!c) return def.id % 2 ? '\u{1F469}' : '\u{1F468}'; const im = document.createElement('img'); im.src = c.src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%'; return im; })()), h('div', {}, h('div', { style: 'font-size:calc(var(--u)*2.4);opacity:.8' }, `${T('ticket')} #${I.num(def.id)} \u00b7 ${T('newJob')}${def.siwa ? ` \u00b7 \u{1F334} ${T('inSiwa')}` : ''}`), nm)),
         h('div', { class: 'quote' }, `\u201c${def.note[en ? 1 : 0]}\u201d`),
         h('h4', {}, T('whatsOn')), h('div', { class: 'tags' }, ...tags.map((t) => h('span', {}, t))),
         h('h4', {}, T('goals')), goal(T('g_clean')), goal(`${T('g_time')} ${mmss(def.parTime)}`), goal(`${T('g_water')} ${I.num(def.parWater)} ${I.t('litres')}`),
@@ -291,7 +306,12 @@ class Game {
 
   start(levelId, accepted) {
     if (!accepted) { this._ticket(LEVELS[levelId - 1]); return; }
-    const def = LEVELS[levelId - 1]; const a = this._avail();
+    this.voice.say('go');
+    this._half = false;
+    const def = LEVELS[levelId - 1];
+    this.rugId = levelId;
+    this.siwaMode = chapterOf(def) === 2; this._buildBg();
+    const a = this._avail();
     const portrait = a.w < a.h;
     const cols = portrait ? ROWS : COLS; const rows = portrait ? COLS : ROWS;
     this.job = new Job(def, cols, rows, this.save.upg);
@@ -305,6 +325,7 @@ class Game {
       for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { bg.fillStyle = 'rgba(255,255,255,.3)'; bg.strokeStyle = 'rgba(150,190,225,.5)'; bg.lineWidth = 1; bg.beginPath(); bg.arc(x + ox, y + oy, r, 0, 6.3); bg.fill(); bg.stroke(); bg.fillStyle = 'rgba(255,255,255,.8)'; bg.beginPath(); bg.arc(x + ox - r * 0.3, y + oy - r * 0.3, r * 0.28, 0, 6.3); bg.fill(); } }
     this.bubblePat = this.fmCtx.createPattern(bt, 'repeat');
     this.curDef = def; this.stage = 0; this.parts = []; this.ptr = null; this.sh = 0; this.chimed = false; this.endT = 0;
+    this._half = false; this._sparked = false; this._stubHinted = false; this._reactStage = -1; // G5 state
     this._buildFrame(); this._compose(); this.before = this._snap();
     this.ringPeak = [0, 0, 0, 0, 0]; this.job.beginStage(0); this.c0 = this.job.cleanliness();
     this.mode = 'play'; this.paused = false; this.sound.setMode(true);
@@ -323,9 +344,14 @@ class Game {
     const pk = (v) => () => { this.peek = v; };
     peek.addEventListener('pointerdown', pk(true)); peek.addEventListener('pointerup', pk(false)); peek.addEventListener('pointerleave', pk(false)); peek.addEventListener('pointercancel', pk(false));
     this.peek = false;
+    // G5: the client watches the work from the courtyard edge and reacts as the
+    // rug comes clean (visual encouragement; the voice coach keeps its own events).
+    this.reactEl = h('div', { class: 'rc-react' },
+      h('div', { class: 'av' }, (() => { const c = clientArt(this.curDef.id); if (!c) return this.curDef.id % 2 ? '\u{1F469}' : '\u{1F468}'; const im = document.createElement('img'); im.src = c.src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%'; return im; })()),
+      this.reactBub = h('div', { class: 'bub' }, '😴'));
     this.layer.append(
       h('div', { class: 'rc-top' }, h('button', { class: 'rc-round', 'aria-label': I.t('paused'), onclick: () => this._pause() }, '⏸'), h('div', { class: 'rc-pill' }, '💰 ', this.coinEl), h('div', { class: 'rc-pill' }, '⏱ ', this.timeEl), h('div', { class: 'rc-pill' }, '💧 ', this.waterEl)),
-      this.hintEl, h('div', { class: 'rc-pct' }, this.pctEl, h('i', {}, this.pctBar)), this.toastEl, peek, h('div', { class: 'rc-tools' }, ...this.chips, this.nextBtn));
+      this.hintEl, h('div', { class: 'rc-pct' }, this.pctEl, h('i', {}, this.pctBar)), this.toastEl, this.reactEl, peek, h('div', { class: 'rc-tools' }, ...this.chips, this.nextBtn));
     this._soundPill();
     this._stageUi();
   }
@@ -336,6 +362,8 @@ class Game {
     this.chips.forEach((c, i) => { c.className = `rc-chip${i === st ? ' cur' : ''}${i < st ? ' done' : ''}`; });
     this.nextBtn.textContent = I.t('done');
     this.chimed = false;
+    // G5: point the player at this rug's stubborn patch when the brush comes out
+    if (st === 2 && this.job && this.job.stubborn && !this.job.stubborn.broken && !this._stubHinted) { this._stubHinted = true; setTimeout(() => this._toast(I.t('stubborn')), 700); }
   }
 
   _next() {
@@ -371,6 +399,7 @@ class Game {
     this._saveNow();
     const after = this._snap();
     this.sound.play(pay.stars ? 'win' : 'no');
+    this.voice.say(pay.stars ? 'win' : 'lose');
     const ar = j.cols / j.rows;
     const wrap = h('div', { class: 'rc-cmp', style: `--ar:${ar}` }, this.before, after, h('div', { class: 'lb', style: 'left:calc(var(--u)*1)' }, I.t('before')), h('div', { class: 'lb', style: 'right:calc(var(--u)*1)' }, I.t('after')));
     const hd = h('div', { class: 'hd' }, h('i', {}, '↔')); wrap.append(hd);
@@ -427,6 +456,11 @@ class Game {
           const cn = circularity(p.trail); this.circ += (cn - this.circ) * 0.25;
           const eff = 0.3 + 0.7 * this.circ;
           const res = j.scrub(lc.x, lc.y, c.x, c.y, eff); p.lc = c;
+          if (res.broke) { // G5: the stubborn patch gave way — celebrate it
+            this._toast(I.t('stubbornDone')); this.voice.say('trick');
+            const bx = this._sx(j.stubborn.cx), by = this._sy(j.stubborn.cy);
+            for (let b = 0; b < 14; b++) this._part('spark', bx, by);
+          }
           this.dryT = res.dry > 0 && res.removed < 0.01 ? this.dryT + dt : 0; this.circT = this.circ < 0.35 ? this.circT + dt : 0;
           if (this.dryT > 0.7) { this._toast(I.t('needFoam')); this.dryT = 0; } else if (this.circT > 1.4 && j.progress(1) > 0.2) { this._toast(I.t('circles')); this.circT = 0; }
           scrub = Math.min(1, p.speed / 260) * (0.5 + 0.5 * eff); pitch = Math.min(1, p.speed / 400);
@@ -455,7 +489,12 @@ class Game {
       const clean = j.cleanliness(); const pc = Math.round(100 * Math.max(0, Math.min(1, (clean - this.c0) / Math.max(0.05, 0.97 - this.c0))));
       this.pctEl.textContent = `${I.num(pc)}%`; this.pctBar.style.width = `${pc}%`;
       const rd = j.progress(4) >= READY && j.progress(0) >= READY; this.nextBtn.classList.toggle('ready', rd);
-      if (rd && !this.chimed) { this.chimed = true; snd.play('coin'); }
+      if (pc >= 50 && !this._half) { this._half = true; this.voice.say('charge'); }
+      // G5: the watching client reacts as the rug comes clean; a sparkle wash at 75%
+      const rs = pc < 25 ? 0 : pc < 55 ? 1 : pc < 85 ? 2 : 3;
+      if (rs !== this._reactStage) { this._reactStage = rs; if (this.reactBub) { this.reactBub.textContent = ['😴', '🙂', '😄', '🤩'][rs]; if (this.reactEl) { this.reactEl.classList.remove('pop'); void this.reactEl.offsetWidth; this.reactEl.classList.add('pop'); } } }
+      if (pc >= 75 && !this._sparked) { this._sparked = true; for (let b = 0; b < 12; b++) this._part('spark', this.rect.x + Math.random() * this.rect.w, this.rect.y + Math.random() * this.rect.h); }
+      if (rd && !this.chimed) { this.chimed = true; snd.play('coin'); this.voice.say('trick'); }
       this.coinEl.textContent = I.num(this.save.coins); this.timeEl.textContent = mmss(j.time); this.waterEl.textContent = `${I.num(j.water.toFixed(1))}`;
     }
   }
@@ -491,6 +530,20 @@ class Game {
       else { g.fillStyle = '#ffd23a'; g.fillRect(q.x, q.y, q.s, q.s); }
     }
     g.globalAlpha = 1;
+    // G5: the stubborn patch marker — a pulsing dashed ring over the resisting stain
+    if (this.mode === 'play' && this.job.stubborn && !this.job.stubborn.broken && !this.peek) {
+      const sb = this.job.stubborn; const sx = this._sx(sb.cx), sy = this._sy(sb.cy); const rr = sb.r * (this.rect.w / this.job.cols);
+      const left = this.job.stubbornLeft();
+      g.save();
+      g.globalAlpha = 0.22 + 0.33 * left;
+      g.fillStyle = '#7a2a10'; g.beginPath(); g.arc(sx, sy, rr, 0, 6.3); g.fill();
+      g.globalAlpha = 0.65 + 0.35 * Math.sin(this.clock * 5);
+      g.strokeStyle = '#ff5a2a'; g.lineWidth = Math.max(2, this.u * 0.5); g.setLineDash([this.u * 1.6, this.u * 1.1]);
+      g.beginPath(); g.arc(sx, sy, rr + this.u * 0.5 + Math.sin(this.clock * 5) * this.u * 0.3, 0, 6.3); g.stroke();
+      g.setLineDash([]); g.globalAlpha = 1; g.font = `${this.u * 4.4}px system-ui`; g.textAlign = 'center'; g.fillText('💢', sx, sy - rr - this.u * 1.2);
+      g.restore();
+    }
+    this._cat(dt);
     // the tool
     if (this.mode === 'play' && !this.paused) {
       const p = this.ptr || this.hover;
@@ -503,8 +556,36 @@ class Game {
     }
   }
 
+  /** G5 living courtyard: a ginger cat patrols the strip below the rug, tail
+   *  wagging, blinking on the game clock — and hops away if the rinse jet
+   *  sprays near it. A handful of path ops per frame; no allocations. */
+  _cat(dt) {
+    if (this.mode !== 'play' || !this.rect) return;
+    const c = this.cat || (this.cat = { hop: 0 });
+    const u = this.u;
+    const baseY = Math.min(this.ch - u * 1.6, this.rect.y + this.rect.h + u * 4.6);
+    c.x = this.cw / 2 + Math.sin(this.clock * 0.07) * this.cw * 0.34;
+    if (this.stage === 3 && this.ptr && Math.abs(this.ptr.x - c.x) < u * 9 && Math.abs(this.ptr.y - baseY) < u * 10) c.hop = 1;
+    c.hop = Math.max(0, c.hop - dt * 2.2);
+    const hopY = Math.sin(Math.min(1, c.hop) * Math.PI) * u * 3;
+    const dir = Math.cos(this.clock * 0.07) >= 0 ? 1 : -1;
+    const g = this.g;
+    g.save(); g.translate(c.x, baseY - hopY); g.scale(dir, 1);
+    g.fillStyle = '#e8973a';
+    g.beginPath(); g.ellipse(0, -u * 1.1, u * 2.6, u * 1.15, 0, 0, 6.3); g.fill();
+    g.beginPath(); g.arc(u * 2.5, -u * 2.2, u * 1.25, 0, 6.3); g.fill();
+    for (const e of [-0.7, 0.7]) { g.beginPath(); g.moveTo(u * (2.5 + e) - u * 0.45, -u * 3.05); g.lineTo(u * (2.5 + e), -u * 4.05); g.lineTo(u * (2.5 + e) + u * 0.45, -u * 3.05); g.closePath(); g.fill(); }
+    g.strokeStyle = '#e8973a'; g.lineWidth = u * 0.55; g.lineCap = 'round';
+    const wag = Math.sin(this.clock * 2.4) * u * 0.7;
+    g.beginPath(); g.moveTo(-u * 2.5, -u * 1.5); g.quadraticCurveTo(-u * 4.2, -u * 2.2, -u * 4.4, -u * 3.4 + wag); g.stroke();
+    g.fillStyle = '#2a1a08';
+    const blink = (this.clock % 3.7) < 0.12 ? 0.15 : 1;
+    g.beginPath(); g.ellipse(u * 2.95, -u * 2.3, u * 0.17, u * 0.17 * blink, 0, 0, 6.3); g.fill();
+    g.restore();
+  }
+
   pause() { this.sound.silence(); this.sound.suspend(); if (this.mode === 'play') this._pause(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
 }
 
 void STAGES;

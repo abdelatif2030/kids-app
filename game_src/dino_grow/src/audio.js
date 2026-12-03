@@ -1,6 +1,6 @@
 import { attachSamples, attachMusic } from '../../cozy_kit/sample_hook.js';
 import { SAMPLES } from './samples.js';
-// Dino Grow sound: everything is synthesised live (Web Audio), no files. Per-level ambience beds (jungle birds and insects,
+// Little Spino sound: everything is synthesised live (Web Audio), no files. Per-level ambience beds (oasis birds and insects,
 // swamp bubbles and frogs, volcano rumble), per-level music, stomps that get deeper with size, chomp, evolve fanfare, roars.
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 
@@ -15,7 +15,10 @@ export class Sound extends SynthBase {
     this.level = level;
     clearInterval(this._amb);
     if (level === null || level === undefined) { this.setBed(null); this.setTune(null); return; }
-    const id = ['jungle', 'swamp', 'volcano'][level];
+    // Music/ambience family per level (Director Protocol fix: levels 4-9 previously indexed past this
+    // 3-entry table and got NO tune at all). Return visits keep their place's family; Siwa's salt lakes
+    // take the calm water tune, Dakhla the oasis tune, the Red Sea finale the volcano intensity.
+    const id = ['jungle', 'swamp', 'volcano', 'jungle', 'swamp', 'volcano', 'swamp', 'jungle', 'volcano'][level] || 'jungle';
     this.setBed(id === 'volcano' ? 'wind' : id === 'swamp' ? 'waves' : 'wind');
     this.setTune(TUNES[id]);
     this._amb = setInterval(() => this._ambience(id), 650);

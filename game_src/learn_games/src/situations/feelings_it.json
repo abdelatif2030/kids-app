@@ -1,0 +1,276 @@
+{
+ "id": "feelings",
+ "lang": "it",
+ "title": "Come stai?",
+ "emoji": "😊",
+ "bg": "x_park",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "A presto!",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "f_how",
+   "voice": "shop",
+   "text": "Come stai oggi?",
+   "ar": "عامل إيه النهاردة؟"
+  },
+  {
+   "id": "f_happy",
+   "voice": "kid",
+   "text": "Sono felice.",
+   "ar": "أنا في منتهى السعادة."
+  },
+  {
+   "id": "f_sad",
+   "voice": "kid",
+   "text": "Sono triste.",
+   "ar": "عندي زعل."
+  },
+  {
+   "id": "f_tired",
+   "voice": "kid",
+   "text": "Sono stanco.",
+   "ar": "جسمي تعبان."
+  },
+  {
+   "id": "f_hungry",
+   "voice": "kid",
+   "text": "Ho fame.",
+   "ar": "بطني جعانة."
+  },
+  {
+   "id": "f_thirsty",
+   "voice": "kid",
+   "text": "Ho sete.",
+   "ar": "عندي عطش."
+  },
+  {
+   "id": "f_scared",
+   "voice": "kid",
+   "text": "Ho paura.",
+   "ar": "أنا بخاف شوية."
+  },
+  {
+   "id": "f_happy_r",
+   "voice": "shop",
+   "text": "Che bello sentirlo!",
+   "ar": "يسعدني أسمع كده!"
+  },
+  {
+   "id": "f_sad_r",
+   "voice": "shop",
+   "text": "Oh no. Vuoi un abbraccio?",
+   "ar": "يا خبر! تحب حضن؟"
+  },
+  {
+   "id": "f_tired_r",
+   "voice": "shop",
+   "text": "Sediamoci e riposiamo.",
+   "ar": "تعالَ نقعد ونرتاح."
+  },
+  {
+   "id": "f_hungry_r",
+   "voice": "shop",
+   "text": "Facciamo uno spuntino.",
+   "ar": "تعالَ ناكل حاجة خفيفة."
+  },
+  {
+   "id": "f_thirsty_r",
+   "voice": "shop",
+   "text": "Ecco dell’acqua.",
+   "ar": "اتفضل شوية مية."
+  },
+  {
+   "id": "f_scared_r",
+   "voice": "shop",
+   "text": "Non preoccuparti. Sono qui con te.",
+   "ar": "ما تخافش. أنا معاك."
+  },
+  {
+   "id": "f_better",
+   "voice": "kid",
+   "text": "Ora mi sento meglio.",
+   "ar": "أنا بقيت أحسن دلوقتي."
+  },
+  {
+   "id": "f_and_you",
+   "voice": "kid",
+   "text": "E tu?",
+   "ar": "وإنت؟"
+  },
+  {
+   "id": "f_fine",
+   "voice": "shop",
+   "text": "Sto bene, grazie.",
+   "ar": "أنا بخير، شكرًا."
+  }
+ ],
+ "pics": {
+  "f_happy": "x_happy",
+  "f_sad": "x_sad",
+  "f_tired": "x_tired",
+  "f_hungry": "x_hungry",
+  "f_thirsty": "x_thirsty",
+  "f_scared": "x_scared"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Salutare",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy"
+     ]
+    },
+    {
+     "options": [
+      "f_happy_r"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Come ti senti?",
+   "steps": [
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy",
+      "f_sad",
+      "f_tired",
+      "f_hungry",
+      "f_thirsty",
+      "f_scared"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "f_happy_r",
+      "f_sad_r",
+      "f_tired_r",
+      "f_hungry_r",
+      "f_thirsty_r",
+      "f_scared_r"
+     ],
+     "follow": {
+      "f_happy": "f_happy_r",
+      "f_sad": "f_sad_r",
+      "f_tired": "f_tired_r",
+      "f_hungry": "f_hungry_r",
+      "f_thirsty": "f_thirsty_r",
+      "f_scared": "f_scared_r"
+     }
+    },
+    {
+     "options": [
+      "f_better"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "E tu?",
+   "steps": [
+    {
+     "options": [
+      "f_how"
+     ]
+    },
+    {
+     "options": [
+      "f_happy",
+      "f_tired",
+      "f_hungry"
+     ]
+    },
+    {
+     "options": [
+      "f_and_you"
+     ]
+    },
+    {
+     "options": [
+      "f_fine"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "È ora di andare",
+   "steps": [
+    {
+     "options": [
+      "f_better"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

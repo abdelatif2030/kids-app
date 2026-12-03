@@ -121,3 +121,88 @@ test('upgrades add vikings', () => {
   const b = new Battle(0, { extra: 2 });
   assert.equal(b.queue.length, LEVELS[0].vikings.length + 2);
 });
+
+// ---------------------------------------------------------------- Phase 2G: Egypt fort pack (levels 11-16)
+const PACK_START = 10; // index of the first Egypt-pack fort
+
+test('freeze: the first ten levels are byte-identical to before the Egypt pack', () => {
+  const s = JSON.stringify(LEVELS.slice(0, 10));
+  let hh = 0; for (let i = 0; i < s.length; i++) hh = ((hh * 31) + s.charCodeAt(i)) | 0;
+  assert.equal(hh >>> 0, 1613141200);
+  assert.deepEqual(LEVELS.slice(0, 10).map((l) => l.en), ['The First Hut', 'Two Huts', 'Ice Shack', 'Behind the Wall', 'The Stone House', 'The Wooden Tower', 'The Little Castle', 'The Bridge', 'Goblin Citadel', 'The Goblin King']);
+});
+
+test('Egypt pack: six appended forts with Egyptian identities, existing pieces only, gently rising', () => {
+  assert.equal(LEVELS.length, 16);
+  const pack = LEVELS.slice(PACK_START);
+  assert.deepEqual(pack.map((l) => l.en), ['The Nile Fort', 'Desert Caravanserai', 'Alexandria Citadel', 'Siwa Oasis Tower', 'The Karnak Gate', "The Pharaoh's Fortress"]);
+  for (const l of pack) {
+    assert.ok(l.ar.length > 0 && l.en.length > 0);
+    for (const b of l.blocks) { assert.ok(['wood', 'stone', 'ice'].includes(b.m), `new material ${b.m}`); assert.ok(b.x <= 34, 'fort stays inside the playfield'); }
+    for (const g of l.goblins) assert.ok(['g', 'h', 'boss'].includes(g.k || 'g'));
+    for (const v of l.vikings) assert.ok(['axe', 'bomb', 'shield', 'giant'].includes(v));
+  }
+  const counts = pack.map((l) => l.goblins.length);
+  for (let i = 1; i < counts.length; i++) assert.ok(counts[i] >= counts[i - 1], `goblin count falls at pack level ${i + 1}: ${counts}`);
+  assert.ok(pack[pack.length - 1].goblins.some((g) => g.k === 'boss'), 'the pack finale has a boss');
+  assert.ok(LEVELS[9].goblins.some((g) => g.k === 'boss'), 'the original boss fortress keeps its boss');
+});
+
+test('unlock chain: finishing the old campaign opens the pack, and each pack fort opens the next', () => {
+  const s = normalizeSave({ unlocked: 10, stars: { 10: 2 }, gold: 0 });
+  assert.equal(s.unlocked, 11, 'an old save that beat level 10 migrates to pack entry unlocked');
+  for (let i = PACK_START; i < LEVELS.length; i++) {
+    recordResult(s, i, { won: true, stars: 1, gold: 0 });
+    assert.equal(s.unlocked, Math.min(LEVELS.length, i + 2), `after level ${i + 1}`);
+    assert.equal(s.stars[i + 1], 1);
+  }
+  assert.equal(s.unlocked, 16);
+});
+
+// Winning shot sequences found by the greedy robot (levels 1-10, 12, 13) and by a beam search
+// (levels 11, 14, 15, 16 — the greedy robot alone could not clear those). The physics is
+// deterministic, so replaying a sequence is a proof the fort is clearable inside its shot economy.
+const WINNING = [
+  [[8, 0.6]], [[8, 0.6], [8, 0.6]], [[14, 0.6], [8, 0.6], [8, 0.85]], [[8, 0.85], [8, 0.6]], [[8, 0.85], [8, 0.6]],
+  [[20, 0.6], [8, 0.6], [8, 0.85]], [[14, 1], [8, 0.6]], [[14, 1], [32, 0.6]], [[32, 0.6], [8, 0.85], [62, 0.6], [8, 0.85]], [[14, 0.6], [8, 0.85], [20, 0.6]],
+  [[22, 0.5], [14, 0.5], [6, 0.85, 0.8]], [[8, 0.85], [8, 0.85]], [[56, 0.6], [20, 0.6], [14, 0.6]],
+  [[6, 0.85], [46, 0.5], [6, 1]], [[6, 1], [10, 0.5], [18, 0.7]], [[22, 0.5], [26, 0.7]],
+];
+function replay(index) {
+  const b = new Battle(index);
+  for (const [deg, f, tap] of WINNING[index]) { assert.equal(b.state, 'aim', `level ${index + 1}: ran out of vikings mid-proof`); playShot(b, deg, f * MAX_PULL, tap); }
+  return b;
+}
+
+test('solvability proof: every Egypt-pack fort is clearable by replaying its proven shots', () => {
+  for (let i = PACK_START; i < LEVELS.length; i++) {
+    const b = replay(i);
+    assert.equal(b.state, 'won', `pack level ${i + 1} (${LEVELS[i].en}) not cleared`);
+    assert.ok(b.stars >= 1);
+    assert.ok(b.shots <= LEVELS[i].vikings.length, 'proof used more shots than the fort gives');
+  }
+});
+
+test('scripted campaign: level 1 to level 16, each won by its proven shots, unlock chain intact', () => {
+  const s = normalizeSave(null);
+  for (let i = 0; i < LEVELS.length; i++) {
+    assert.ok(s.unlocked >= i + 1, `level ${i + 1} should be unlocked (unlocked=${s.unlocked})`);
+    const b = replay(i);
+    assert.equal(b.state, 'won', `campaign stopped at level ${i + 1} (${LEVELS[i].en})`);
+    recordResult(s, i, b.result());
+    assert.equal(s.stars[i + 1], b.stars);
+  }
+  assert.equal(s.unlocked, LEVELS.length);
+  assert.equal(Object.keys(s.stars).length, LEVELS.length);
+  assert.ok(s.gold > 0);
+});
+
+test('old-save migration: a full old (10-level) save keeps every star and coin', () => {
+  const stars = {}; for (let i = 1; i <= 10; i++) stars[i] = (i % 3) + 1;
+  const s = normalizeSave({ unlocked: 10, stars, gold: 1234, up: { power: 2, extra: 1 } });
+  assert.deepEqual(s.stars, stars);
+  assert.equal(s.gold, 1234); assert.equal(s.up.power, 2); assert.equal(s.up.extra, 1);
+  assert.equal(s.unlocked, 11);
+  const fresh = normalizeSave(null);
+  assert.equal(fresh.unlocked, 1); assert.deepEqual(fresh.stars, {});
+});

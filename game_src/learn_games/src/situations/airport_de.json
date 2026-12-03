@@ -1,0 +1,342 @@
+{
+ "id": "airport",
+ "lang": "de",
+ "title": "Am Flughafen",
+ "emoji": "✈️",
+ "bg": "x_airport_check",
+ "partner": "x_captain",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Guten Morgen!",
+   "ar": "صباح الخير!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Gern geschehen.",
+   "ar": "العفو."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Auf Wiedersehen!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "a_passport",
+   "voice": "shop",
+   "text": "Hallo! Deinen Pass, bitte.",
+   "ar": "مرحبًا! الباسبور لو سمحت."
+  },
+  {
+   "id": "a_here",
+   "voice": "kid",
+   "text": "Hier ist mein Pass.",
+   "ar": "اتفضل الباسبور."
+  },
+  {
+   "id": "a_where",
+   "voice": "shop",
+   "text": "Wohin reist ihr?",
+   "ar": "رايحين فين؟"
+  },
+  {
+   "id": "a_grandma",
+   "voice": "kid",
+   "text": "Wir besuchen meine Oma.",
+   "ar": "رايحين نزور تيتة."
+  },
+  {
+   "id": "a_holiday",
+   "voice": "kid",
+   "text": "Wir fahren in den Urlaub.",
+   "ar": "رايحين نقضي إجازة."
+  },
+  {
+   "id": "a_how_long",
+   "voice": "shop",
+   "text": "Wie lange bleibt ihr?",
+   "ar": "هتقعدوا قد إيه؟"
+  },
+  {
+   "id": "a_week",
+   "voice": "kid",
+   "text": "Eine Woche.",
+   "ar": "أسبوع واحد."
+  },
+  {
+   "id": "a_bag",
+   "voice": "shop",
+   "text": "Habt ihr Gepäck zum Aufgeben?",
+   "ar": "معاك شنطة للشحن؟"
+  },
+  {
+   "id": "a_suitcase",
+   "voice": "kid",
+   "text": "Ja, einen Koffer.",
+   "ar": "أيوه، شنطة واحدة."
+  },
+  {
+   "id": "a_boarding",
+   "voice": "shop",
+   "text": "Hier ist eure Bordkarte.",
+   "ar": "اتفضل كارت الصعود للطيارة."
+  },
+  {
+   "id": "a_gate",
+   "voice": "shop",
+   "text": "Euer Gate ist die Nummer fünf.",
+   "ar": "البوابة رقم خمسة."
+  },
+  {
+   "id": "a_when",
+   "voice": "kid",
+   "text": "Wann steigen wir ein?",
+   "ar": "هنركب الطيارة إمتى؟"
+  },
+  {
+   "id": "a_in_30",
+   "voice": "shop",
+   "text": "In dreißig Minuten.",
+   "ar": "بعد نص ساعة."
+  },
+  {
+   "id": "a_toilet",
+   "voice": "kid",
+   "text": "Wo ist die Toilette, bitte?",
+   "ar": "فين الحمّام لو سمحت؟"
+  },
+  {
+   "id": "a_toilet_r",
+   "voice": "shop",
+   "text": "Am Ende des Gangs, links.",
+   "ar": "في آخر الممر على الشمال."
+  },
+  {
+   "id": "a_flight",
+   "voice": "shop",
+   "text": "Guten Flug!",
+   "ar": "رحلة سعيدة!"
+  },
+  {
+   "id": "a_seatbelt",
+   "voice": "shop",
+   "text": "Bitte schnall dich an.",
+   "ar": "اربط حزام الأمان لو سمحت."
+  },
+  {
+   "id": "a_ok",
+   "voice": "kid",
+   "text": "Okay!",
+   "ar": "حاضر!"
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Passkontrolle",
+   "steps": [
+    {
+     "options": [
+      "a_passport"
+     ]
+    },
+    {
+     "options": [
+      "a_here"
+     ]
+    },
+    {
+     "options": [
+      "a_where"
+     ]
+    },
+    {
+     "options": [
+      "a_grandma",
+      "a_holiday"
+     ]
+    },
+    {
+     "options": [
+      "a_how_long"
+     ]
+    },
+    {
+     "options": [
+      "a_week"
+     ]
+    },
+    {
+     "options": [
+      "a_flight"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Einchecken",
+   "steps": [
+    {
+     "options": [
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "a_bag"
+     ]
+    },
+    {
+     "options": [
+      "a_suitcase"
+     ]
+    },
+    {
+     "options": [
+      "a_boarding"
+     ]
+    },
+    {
+     "options": [
+      "a_gate"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Wann steigen wir ein?",
+   "steps": [
+    {
+     "options": [
+      "a_gate"
+     ]
+    },
+    {
+     "options": [
+      "a_when"
+     ]
+    },
+    {
+     "options": [
+      "a_in_30"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Wo ist die Toilette?",
+   "steps": [
+    {
+     "options": [
+      "a_toilet"
+     ]
+    },
+    {
+     "options": [
+      "a_toilet_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "title": "Im Flugzeug",
+   "steps": [
+    {
+     "options": [
+      "a_seatbelt"
+     ]
+    },
+    {
+     "options": [
+      "a_ok"
+     ]
+    },
+    {
+     "options": [
+      "a_flight"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

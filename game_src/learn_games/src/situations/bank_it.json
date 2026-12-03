@@ -1,0 +1,243 @@
+{
+ "id": "bank",
+ "lang": "it",
+ "title": "In banca",
+ "emoji": "💱",
+ "bg": "x_bank",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "bk_help",
+   "voice": "shop",
+   "text": "Posso aiutarti?",
+   "ar": "أقدر أساعدك؟"
+  },
+  {
+   "id": "bk_change",
+   "voice": "kid",
+   "text": "Vorremmo cambiare dei soldi, per favore.",
+   "ar": "عايزين نغيّر فلوس لو سمحت."
+  },
+  {
+   "id": "bk_which",
+   "voice": "shop",
+   "text": "Che valuta avete?",
+   "ar": "معاكم عملة إيه؟"
+  },
+  {
+   "id": "bk_dollars",
+   "voice": "kid",
+   "text": "Abbiamo dei dollari.",
+   "ar": "معانا دولارات."
+  },
+  {
+   "id": "bk_euros",
+   "voice": "kid",
+   "text": "Abbiamo degli euro.",
+   "ar": "معانا يورو."
+  },
+  {
+   "id": "bk_passport",
+   "voice": "shop",
+   "text": "Mi serve il vostro passaporto, per favore.",
+   "ar": "محتاج جواز السفر لو سمحت."
+  },
+  {
+   "id": "bk_sign",
+   "voice": "shop",
+   "text": "Firmate qui, per favore.",
+   "ar": "امضي هنا لو سمحت."
+  },
+  {
+   "id": "bk_count",
+   "voice": "shop",
+   "text": "Un momento. Conto i soldi.",
+   "ar": "استنى، هعد الفلوس."
+  },
+  {
+   "id": "bk_here",
+   "voice": "shop",
+   "text": "Ecco i vostri soldi.",
+   "ar": "اتفضل فلوسكم."
+  },
+  {
+   "id": "bk_atm",
+   "voice": "kid",
+   "text": "Dov’è il bancomat?",
+   "ar": "فين ماكينة الفلوس؟"
+  },
+  {
+   "id": "bk_atm_r",
+   "voice": "shop",
+   "text": "È fuori, accanto alla porta.",
+   "ar": "برّه، جنب الباب."
+  },
+  {
+   "id": "bk_safe",
+   "voice": "shop",
+   "text": "Tieni i soldi in un posto sicuro.",
+   "ar": "خلّي فلوسك في مكان آمن."
+  },
+  {
+   "id": "bk_ok",
+   "voice": "kid",
+   "text": "Sì, lo farò.",
+   "ar": "حاضر، هعمل كده."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Cambiare soldi",
+   "steps": [
+    {
+     "options": [
+      "bk_help"
+     ]
+    },
+    {
+     "options": [
+      "bk_change"
+     ]
+    },
+    {
+     "options": [
+      "bk_which"
+     ]
+    },
+    {
+     "options": [
+      "bk_dollars",
+      "bk_euros"
+     ]
+    },
+    {
+     "options": [
+      "bk_passport"
+     ]
+    },
+    {
+     "options": [
+      "bk_sign"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Contare i soldi",
+   "steps": [
+    {
+     "options": [
+      "bk_count"
+     ]
+    },
+    {
+     "options": [
+      "bk_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "bk_safe"
+     ]
+    },
+    {
+     "options": [
+      "bk_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Il bancomat",
+   "steps": [
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "bk_atm"
+     ]
+    },
+    {
+     "options": [
+      "bk_atm_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

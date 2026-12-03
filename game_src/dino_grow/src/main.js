@@ -1,21 +1,26 @@
-// «ديناصور صغير يكبر» — Dino Grow. Entry: window.DinoGrow.start(container, config, post).
+// «سبينو الصغير» — Little Spino. Entry: window.DinoGrow.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// A 3D (three.js, top-down 3/4 camera) eat-and-grow game. Eat what is weaker than you (green/white numbers), run from what is stronger
-// (red numbers), evolve, and in Volcano Valley outgrow the giant boss. Original cartoon dinos built from primitives in code, no gore
-// (eaten creatures vanish in sparkles and leaves), sound synthesised in code. No network, no ads, no tracking.
+// A 3D (three.js, top-down 3/4 camera) eat-and-grow game starring a baby Spinosaurus — Egypt's own dinosaur. Eat what is weaker than you
+// (green/white numbers), run from what is stronger (red numbers), evolve through real Spinosaurus growth stages across real fossil places
+// (Bahariya Oasis, Wadi El Hitan, the Black Desert), and in the Black Desert outgrow the giant boss. Original cartoon dinos built from
+// primitives in code, no gore (eaten creatures vanish in sparkles and leaves), sound synthesised in code. No network, no ads, no tracking.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Dino, LEVELS, STAGES, SPECIES, stageOf, zoomFor, toneOf, normalizeSave, rng } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const DINO_CLIPS = { pickup: 3, charge: 2, bump: 2, near: 1, trick: 3, win: 2, count: 1, fact_siwa: 1, fact_dakhla: 1, fact_redsea: 1 };
 
 const S = {
-  title: ['ديناصور صغير يكبر', 'DINO GROW'], play: ['العب', 'PLAY'], levels: ['المراحل', 'LEVELS'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'],
+  title: ['سبينو الصغير', 'LITTLE SPINO'], play: ['العب', 'PLAY'], levels: ['المراحل', 'LEVELS'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'],
   back: ['رجوع', 'Back'], paused: ['استراحة', 'PAUSED'], resume: ['كمّل', 'RESUME'], restart: ['إعادة', 'RESTART'], home: ['الرئيسية', 'HOME'], sound: ['الصوت', 'Sound'],
   tapSound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], select: ['اختار المرحلة', 'SELECT LEVEL'], locked: ['خلّص المرحلة اللي قبلها', 'Finish the level before'],
   how: ['اسحب بإصبعك عشان تتحرك، وزرار الانقضاض عشان تمسك الهربان', 'Drag to move, and tap POUNCE to catch fast prey'],
   complete: ['المرحلة خلصت! 🏆', 'LEVEL COMPLETE! 🏆'], time: ['الوقت', 'Time'], power: ['القوة', 'Power'], eaten: ['اللي أكلته', 'Eaten'], bumps: ['خبطات', 'Bumps'],
-  next: ['المرحلة الجاية', 'NEXT LEVEL'], again: ['العب تاني', 'PLAY AGAIN'], all: ['خلّصت كل المراحل! أنت أقوى ديناصور 🦖', 'You beat every level! Strongest dino! 🦖'],
+  next: ['المرحلة الجاية', 'NEXT LEVEL'], again: ['العب تاني', 'PLAY AGAIN'], all: ['خلّصت كل المراحل! أنت أقوى سبينو 🦖', 'You beat every level! Strongest Spino! 🦖'],
+  album: ['من ألبوم سبينو', 'From the Spino album'],
   pounce: ['انقضّ', 'POUNCE'], boss: ['الزعيم', 'BOSS'], goal: ['الهدف', 'Goal'], next_stage: ['التطور الجاي', 'Next'], max: ['أقوى شكل!', 'Max form!'],
   h_eat: ['كُل الأخضر والأبيض عشان تكبر!', 'Eat GREEN and WHITE to grow!'], h_red: ['الأحمر أكبر منك - اجري!', 'RED IS BIGGER - RUN!'],
   h_pounce: ['اضغط انقضّ عشان تمسك الهربان!', 'Tap POUNCE to catch fast prey!'], h_evolve: ['تطوّرت! بقيت', 'You evolved! Now a'],
@@ -28,9 +33,25 @@ const S = {
 };
 const I = makeI18n(S);
 const LOOK = {
-  jungle: { sky: 0x9fe8ff, fog: 0xbff0ff, ground: 0x4cae3c, patch: 0x3c9a30, sun: 0xfff2c8, hemi: [0xffffff, 0x6a9a58] },
-  swamp: { sky: 0xb4d4a0, fog: 0x9cbc90, ground: 0x3c6e48, patch: 0x2e5a3a, sun: 0xe8f0c0, hemi: [0xf0ffe0, 0x4a6a50] },
-  volcano: { sky: 0x6a2e2a, fog: 0x7a3a30, ground: 0x3e2c2e, patch: 0x2c1e20, sun: 0xffb070, hemi: [0xffd0a8, 0x5a3030] },
+  // Bahariya Oasis: palm-oasis green with sandy patches.
+  jungle: { sky: 0x9fe8ff, fog: 0xd8ecc0, ground: 0x55a83e, patch: 0xd9c078, sun: 0xfff2c8, hemi: [0xffffff, 0x8a9a58] },
+  // Wadi El Hitan: sandy whale-bone desert; the ground patches are the wetland pools (teal, see buildScenery).
+  swamp: { sky: 0xd8e8e8, fog: 0xd8cba0, ground: 0xc2a061, patch: 0xa8894f, sun: 0xfff0c0, hemi: [0xfff8e0, 0x9a8a5a] },
+  // Black Desert: dark volcanic ground and hills.
+  volcano: { sky: 0x6a2e2a, fog: 0x5a3230, ground: 0x2e2426, patch: 0x1e1618, sun: 0xffb070, hemi: [0xffd0a8, 0x40302e] },
+  // Siwa Oasis (Phase 2H): palm-green oasis; the ground patches are its teal salt lakes.
+  siwa: { sky: 0x9fe8ff, fog: 0xe8e0b0, ground: 0x6fae52, patch: 0x2f9a90, sun: 0xfff2c8, hemi: [0xffffff, 0x8a9a58] },
+  // Dakhla Oasis (Phase 2H): greener oasis fields with sandy patches.
+  dakhla: { sky: 0xaee8ff, fog: 0xe8d8a8, ground: 0x7fb84a, patch: 0xd9c078, sun: 0xfff2c8, hemi: [0xffffff, 0x7a9a50] },
+  // Red Sea Hills (Phase 2H): warm rocky hills at golden hour, no lava.
+  redsea: { sky: 0xffd8a8, fog: 0xd8a878, ground: 0x9a6a4a, patch: 0x7a4a34, sun: 0xffe0b0, hemi: [0xffe8c8, 0x7a5a3a] },
+  // Director Protocol: the three RETURN visits get their own looks so no two levels share a background.
+  // Deep Bahariya = the same oasis at golden hour: amber sky, deeper green, golden sand patches.
+  jungle2: { sky: 0xffc98a, fog: 0xe8c890, ground: 0x4a8a34, patch: 0xe8b85a, sun: 0xffd090, hemi: [0xffe8c0, 0x7a8a48] },
+  // Deep Wadi El Hitan = dusk at the whale valley: dusky teal sky, darker wet sand, bigger teal pools.
+  swamp2: { sky: 0x8ab8ac, fog: 0xa8b090, ground: 0x9a7a3f, patch: 0x8a6a34, sun: 0xffe0b0, hemi: [0xf0e8d0, 0x6a7a52] },
+  // Black Desert Peak = night on the volcano: near-black violet sky and ground, lava glow carries the scene.
+  volcano2: { sky: 0x241428, fog: 0x1e1420, ground: 0x1e1618, patch: 0x120c0e, sun: 0xff9a50, hemi: [0x8a7ab0, 0x2a1e2a] },
 };
 const FM = { beetle: 1.7, egg: 1.5, frog: 1.5, biped: 0.95, quad: 0.8 };
 
@@ -67,15 +88,18 @@ function makeBiped(o) {
   body.add(mesh(geo.sphere, b, 0, 1.05, 0.18, 0.9, 0.7, 1.3));
   const head = new THREE.Group(); head.position.set(0, 1.78, 0.82); head.scale.setScalar(o.big || 1); body.add(head);
   head.add(mesh(geo.sphere, c, 0, 0, 0, 0.95, 0.85, 1.0));
-  head.add(mesh(geo.sphere, c, 0, -0.1, 0.5, 0.65, 0.5, 0.75));
-  head.add(mesh(geo.sphere, M(tint(o.c, 0.7)), 0, 0.05, 0.85, 0.12, 0.08, 0.08));
+  const sn = o.snout || 1; // Spinosaurus has a long crocodile-like snout (snout > 1 stretches the muzzle and jaw)
+  head.add(mesh(geo.sphere, c, 0, -0.1, 0.5 + (sn - 1) * 0.25, 0.65, 0.5, 0.75 * sn));
+  head.add(mesh(geo.sphere, M(tint(o.c, 0.7)), 0, 0.05, 0.85 * sn, 0.12, 0.08, 0.08));
   const jaw = new THREE.Group(); jaw.position.set(0, -0.2, 0.2); head.add(jaw);
-  jaw.add(mesh(geo.sphere, b, 0, -0.03, 0.32, 0.55, 0.2, 0.72));
+  jaw.add(mesh(geo.sphere, b, 0, -0.03, 0.32 + (sn - 1) * 0.2, 0.55, 0.2, 0.72 * sn));
   if (o.teeth) { teethRow(jaw, 0.08, 0.5, 0.4, 4, 0.1); }
   eyes(head, o, 0.2, 0.3, 0.3);
   if (o.crest) for (let i = 0; i < 4; i++) head.add(mesh(geo.cone, M(o.s || 0xffd23a), 0, 0.5 - i * 0.08, -0.15 - i * 0.18, 0.18, 0.5 - i * 0.07, 0.18));
   if (o.horns) for (const s of [-1, 1]) { const hn = mesh(geo.cone, M(0xf4ecd0), s * 0.35, 0.5, 0.05, 0.22, 0.7, 0.22); hn.rotation.z = -s * 0.35; head.add(hn); }
   if (o.sail) for (let i = 0; i < 6; i++) body.add(mesh(geo.box, M(o.s || 0xff9a3a), 0, 1.75 + Math.sin(i * 0.5) * 0.4, 0.5 - i * 0.32, 0.12, 0.8 + Math.sin(i * 0.5) * 0.5, 0.3));
+  // The hero's Spinosaurus sail: one low rounded plate along the back, built once with the model; sailK grows it per evolution stage.
+  if (o.sailRound) { const k = o.sailK || 1; body.add(mesh(geo.sphere, M(o.s || 0xff9a3a), 0, 1.5 + 0.35 * k, -0.05, 0.16, 1.5 * k, 1.75)); }
   if (o.spikes) for (let i = 0; i < 5; i++) body.add(mesh(geo.cone, M(o.s || 0xffd23a, o.glow || 0), 0, 1.75 - i * 0.04, 0.5 - i * 0.3, 0.28, 0.5, 0.28));
   const tail = tailChain(body, o, 1.15, -0.65, 0.65, 3);
   const legs = [];
@@ -146,11 +170,12 @@ const LOOKS = {
   spino: { m: 'biped', c: 0x2a5ac0, b: 0xc0d8ff, teeth: true, sail: true, s: 0xff9a3a, big: 1.2 }, rex: { m: 'biped', c: 0x9a2a2a, b: 0xffb888, teeth: true, big: 1.35, spikes: true, s: 0xe8c860 },
   boss: { m: 'biped', c: 0x5a1a1a, b: 0xff8a3a, teeth: true, big: 1.25, horns: true, spikes: true, s: 0xffa020, glow: 0x803000, eye: 0xffe04a, eyeGlow: 0xffa000, eyeS: 1.2 },
 };
+// The hero is a baby Spinosaurus at every stage: long snout + the signature back sail, which grows with each evolution (sailK).
 const PLAYER_LOOK = [
-  { m: 'biped', c: 0x62d84c, b: 0xeaffb0, big: 1.45, eyeS: 1.45 },
-  { m: 'biped', c: 0x24b8a8, b: 0xd8fff0, big: 1.25, eyeS: 1.25, crest: true, teeth: true, s: 0xffd23a },
-  { m: 'biped', c: 0xff8a2a, b: 0xffe6a8, big: 1.2, eyeS: 1.15, teeth: true, spikes: true, s: 0xffe04a },
-  { m: 'biped', c: 0x7a50e0, b: 0xffd8f0, big: 1.15, eyeS: 1.1, teeth: true, spikes: true, horns: true, s: 0xffe04a, glow: 0x806000 },
+  { m: 'biped', c: 0x62d84c, b: 0xeaffb0, big: 1.45, eyeS: 1.45, snout: 1.3, sailRound: true, sailK: 0.45, s: 0xffd23a },
+  { m: 'biped', c: 0x24b8a8, b: 0xd8fff0, big: 1.25, eyeS: 1.25, crest: true, teeth: true, snout: 1.35, sailRound: true, sailK: 0.7, s: 0xffd23a },
+  { m: 'biped', c: 0xff8a2a, b: 0xffe6a8, big: 1.2, eyeS: 1.15, teeth: true, snout: 1.4, sailRound: true, sailK: 1.0, s: 0xffe04a },
+  { m: 'biped', c: 0x7a50e0, b: 0xffd8f0, big: 1.15, eyeS: 1.1, teeth: true, horns: true, snout: 1.45, sailRound: true, sailK: 1.3, s: 0xffe04a, glow: 0x806000 },
 ];
 const BUILD = { biped: makeBiped, quad: makeQuad, beetle: makeBeetle, egg: makeEgg, frog: makeFrog };
 const makeModel = (look) => BUILD[look.m](look);
@@ -218,39 +243,57 @@ const VCOL = new THREE.MeshLambertMaterial({ vertexColors: true });
 const VGLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
 
 function tree(b, x, z, s, look) {
-  const dead = look === 'swamp'; const fol = look === 'jungle' ? [0x2f9a3a, 0x3cb44a, 0x57c85a] : [0x4a6a3a, 0x5a7a44, 0x3a5a34];
+  const dead = look === 'swamp' || look === 'swamp2'; const fol = look === 'jungle' ? [0x2f9a3a, 0x3cb44a, 0x57c85a] : look === 'jungle2' ? [0x2a7a30, 0x35923c, 0x47a848] : [0x4a6a3a, 0x5a7a44, 0x3a5a34];
   b.add(geo.cyl, 0x6a4a2a, x, 1.6 * s, z, 0.7 * s, 3.2 * s, 0.7 * s);
   if (dead) { b.add(geo.cyl, 0x5a4a38, x + 0.5 * s, 3.2 * s, z, 0.25 * s, 2 * s, 0.25 * s, 0, 0, -0.8); b.add(geo.sphere, 0x6a8a4a, x, 3.4 * s, z, 2.4 * s, 1.2 * s, 2.4 * s); return; }
   for (let i = 0; i < 3; i++) b.add(geo.sphere, fol[i], x + (i - 1) * 0.5 * s, (3.4 + i * 0.9) * s, z + (i === 1 ? 0.4 : -0.2) * s, (3.2 - i * 0.6) * s, (2.2 - i * 0.2) * s, (3.2 - i * 0.6) * s);
 }
 function rockAt(b, x, z, r, col) { b.add(geo.sphere, col, x, r * 0.5, z, r * 2.2, r * 1.3, r * 1.9, 0, x); b.add(geo.sphere, tint(col, 1.15), x + r * 0.4, r * 0.8, z - r * 0.2, r * 1.2, r * 0.9, r * 1.1); }
+/** A fossil whale ribcage (Wadi El Hitan's identity dressing): a spine lying along Z with five bone arches. Code-drawn, merged batch. */
+function ribs(b, x, z, s) {
+  const bone = 0xe8e0cc;
+  b.add(geo.cyl, bone, x, 0.3 * s, z, 0.5 * s, 7 * s, 0.5 * s, Math.PI / 2, 0, 0);
+  for (let i = 0; i < 5; i++) {
+    const dz = (i - 2) * 1.3 * s;
+    b.add(geo.cyl, bone, x - 1.15 * s, 1.05 * s, z + dz, 0.26 * s, 2.7 * s, 0.26 * s, 0, 0, -0.55);
+    b.add(geo.cyl, bone, x + 1.15 * s, 1.05 * s, z + dz, 0.26 * s, 2.7 * s, 0.26 * s, 0, 0, 0.55);
+    b.add(geo.cyl, bone, x, 2.25 * s, z + dz, 0.26 * s, 2.2 * s, 0.26 * s, 0, 0, Math.PI / 2);
+  }
+}
 
 function buildScenery(level, sim) {
   const id = LEVELS[level].id; const half = LEVELS[level].half; const R = rng(level * 977 + 5); const L = LOOK[LEVELS[level].look || id];
+  // Director Protocol: dressing follows the level's own LOOK family, so return visits (jungle2/swamp2/volcano2)
+  // dress as their place but in their own time of day — previously they fell through to the volcano decor branch.
+  const lookId = LEVELS[level].look || id;
+  const fam = lookId === 'redsea' ? 'redsea' : (lookId === 'swamp' || lookId === 'swamp2') ? 'swamp' : (lookId === 'volcano' || lookId === 'volcano2') ? 'volcano' : 'oasis';
   const g = new THREE.Group(); const sol = new Batch(); const glow = new Batch();
-  for (let i = 0; i < 26; i++) { const x = (R() * 2 - 1) * half; const z = (R() * 2 - 1) * half; const r = 2 + R() * 3.5; sol.add(geo.cyl, id === 'swamp' && i % 2 ? 0x2f7a78 : L.patch, x, 0.02 + i * 0.0006, z, r * 2, 0.04, r * 2); }
+  for (let i = 0; i < 26; i++) { const x = (R() * 2 - 1) * half; const z = (R() * 2 - 1) * half; const r = (2 + R() * 3.5) * (lookId === 'swamp2' && i % 2 ? 1.3 : 1); sol.add(geo.cyl, fam === 'swamp' && i % 2 ? 0x2f7a78 : L.patch, x, 0.02 + i * 0.0006, z, r * 2, 0.04, r * 2); }
   for (const o of sim.obstacles) {
-    if (o.kind === 'tree' || (o.kind === 'stump' && id === 'swamp')) { if (o.kind === 'tree') tree(sol, o.x, o.z, o.r * 0.9, id); else { sol.add(geo.cyl, 0x5a4636, o.x, 0.9, o.z, o.r * 2, 1.8, o.r * 2); sol.add(geo.cyl, 0x8a6a46, o.x, 1.82, o.z, o.r * 1.8, 0.1, o.r * 1.8); for (let i = 0; i < 3; i++) sol.add(geo.sphere, [0xe84a4a, 0xffd23a, 0xff8ab8][i], o.x + Math.sin(i * 2.1) * o.r * 0.6, 1.95, o.z + Math.cos(i * 2.1) * o.r * 0.6, 0.5, 0.35, 0.5); } }
+    if (o.kind === 'tree' || (o.kind === 'stump' && fam === 'swamp')) { if (o.kind === 'tree') tree(sol, o.x, o.z, o.r * 0.9, lookId); else { sol.add(geo.cyl, 0x5a4636, o.x, 0.9, o.z, o.r * 2, 1.8, o.r * 2); sol.add(geo.cyl, 0x8a6a46, o.x, 1.82, o.z, o.r * 1.8, 0.1, o.r * 1.8); for (let i = 0; i < 3; i++) sol.add(geo.sphere, [0xe84a4a, 0xffd23a, 0xff8ab8][i], o.x + Math.sin(i * 2.1) * o.r * 0.6, 1.95, o.z + Math.cos(i * 2.1) * o.r * 0.6, 0.5, 0.35, 0.5); } }
     else if (o.kind === 'pillar') { sol.add(geo.cyl, 0x3a2a2c, o.x, 2.2, o.z, o.r * 1.8, 4.4, o.r * 1.8); sol.add(geo.cone, 0x2a1e20, o.x, 5, o.z, o.r * 1.8, 1.8, o.r * 1.8); glow.add(geo.cyl, 0xff7a1a, o.x, 1.4, o.z, o.r * 1.9, 0.25, o.r * 1.9); }
-    else rockAt(sol, o.x, o.z, o.r, id === 'volcano' ? 0x4a3a3a : 0x8a8a84);
+    else rockAt(sol, o.x, o.z, o.r, fam === 'volcano' ? 0x4a3a3a : lookId === 'redsea' ? 0x8a5a3a : 0x8a8a84);
   }
   // decor
   for (let i = 0; i < 110; i++) {
     const x = (R() * 2 - 1) * (half - 1); const z = (R() * 2 - 1) * (half - 1);
     if (Math.hypot(x, z) < 2 || sim.obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 0.6)) continue;
-    if (id === 'jungle') { if (i % 4 === 0) { sol.add(geo.cone, 0x2f8a30, x, 0.4, z, 0.5, 0.9, 0.5); sol.add(geo.cone, 0x3a9a38, x + 0.3, 0.3, z, 0.4, 0.7, 0.4); } else if (i % 4 === 1) { sol.add(geo.cyl, 0x2f8a30, x, 0.3, z, 0.06, 0.6, 0.06); sol.add(geo.sphere, [0xff6a9a, 0xffe04a, 0xffffff, 0xb08aff][i % 4 + (i % 3)] || 0xffe04a, x, 0.65, z, 0.3, 0.3, 0.3); } else sol.add(geo.sphere, 0x6a9a50, x, 0.12, z, 0.7, 0.3, 0.6); }
-    else if (id === 'swamp') { if (i % 3 === 0) { sol.add(geo.cyl, 0x6a8a3a, x, 0.9, z, 0.08, 1.8, 0.08); sol.add(geo.cyl, 0x6a4a2a, x, 1.7, z, 0.2, 0.5, 0.2); sol.add(geo.cyl, 0x6a8a3a, x + 0.3, 0.7, z, 0.07, 1.4, 0.07); } else if (i % 3 === 1) sol.add(geo.cyl, 0x4aa85a, x, 0.07, z, 1.2, 0.05, 1.2); else sol.add(geo.sphere, 0x6a8a5a, x, 0.15, z, 0.8, 0.3, 0.7); }
-    else if (i % 3 === 0) glow.add(geo.cyl, 0xff6a1a, x, 0.04, z, 2 + R() * 3, 0.05, 1.6 + R() * 2.4, 0, R() * 3);
+    if (fam === 'oasis') { if (i % 4 === 0) { const gc = lookId === 'jungle2' ? 0xc9a83a : 0x2f8a30; sol.add(geo.cone, gc, x, 0.4, z, 0.5, 0.9, 0.5); sol.add(geo.cone, lookId === 'jungle2' ? 0xd8b84a : 0x3a9a38, x + 0.3, 0.3, z, 0.4, 0.7, 0.4); } else if (i % 4 === 1) { sol.add(geo.cyl, 0x2f8a30, x, 0.3, z, 0.06, 0.6, 0.06); sol.add(geo.sphere, [0xff6a9a, 0xffe04a, 0xffffff, 0xb08aff][i % 4 + (i % 3)] || 0xffe04a, x, 0.65, z, 0.3, 0.3, 0.3); } else sol.add(geo.sphere, 0x6a9a50, x, 0.12, z, 0.7, 0.3, 0.6); }
+    else if (fam === 'redsea') { if (i % 3 === 0) rockAt(sol, x, z, 0.3 + R() * 0.4, 0x8a5a3a); else if (i % 3 === 1) sol.add(geo.cone, 0x6a4a30, x, 0.35, z, 0.4, 0.7, 0.4); else sol.add(geo.sphere, 0x7a8a4a, x, 0.12, z, 0.7, 0.3, 0.6); }
+    else if (fam === 'swamp') { if (i % 3 === 0) { sol.add(geo.cyl, 0x6a8a3a, x, 0.9, z, 0.08, 1.8, 0.08); sol.add(geo.cyl, 0x6a4a2a, x, 1.7, z, 0.2, 0.5, 0.2); sol.add(geo.cyl, 0x6a8a3a, x + 0.3, 0.7, z, 0.07, 1.4, 0.07); } else if (i % 3 === 1) sol.add(geo.cyl, 0x4aa85a, x, 0.07, z, 1.2, 0.05, 1.2); else sol.add(geo.sphere, 0x6a8a5a, x, 0.15, z, 0.8, 0.3, 0.7); }
+    else if (lookId === 'volcano2' ? i % 2 === 0 : i % 3 === 0) glow.add(geo.cyl, 0xff6a1a, x, 0.04, z, 2 + R() * 3, 0.05, 1.6 + R() * 2.4, 0, R() * 3);
     else if (i % 3 === 1) rockAt(sol, x, z, 0.3 + R() * 0.4, 0x4a3a3a); else sol.add(geo.cone, 0x2a1e20, x, 0.35, z, 0.4, 0.7, 0.4);
   }
-  if (id === 'volcano') for (let i = 0; i < 5; i++) { const a = i * 1.4 + 0.5; glow.add(geo.cyl, 0xff8a2a, Math.sin(a) * (half - 6), 0.05, Math.cos(a) * (half - 6), 5 + R() * 2, 0.06, 4 + R() * 2); }
+  // Wadi El Hitan's fossil whale ribcages (both visits; the deep valley has more, and bigger)
+  if (fam === 'swamp') { const n = lookId === 'swamp2' ? 4 : 2; for (let k = 0; k < n; k++) { let x = 0; let z = 0; let ok = false; for (let t = 0; t < 30 && !ok; t++) { x = (R() * 2 - 1) * (half - 6); z = (R() * 2 - 1) * (half - 6); ok = Math.hypot(x, z) > 9 && !sim.obstacles.some((o) => Math.hypot(o.x - x, o.z - z) < o.r + 4.5); } if (ok) ribs(sol, x, z, (1.1 + R() * 0.7) * (lookId === 'swamp2' ? 1.25 : 1)); } }
+  if (fam === 'volcano') for (let i = 0; i < 5; i++) { const a = i * 1.4 + 0.5; glow.add(geo.cyl, 0xff8a2a, Math.sin(a) * (half - 6), 0.05, Math.cos(a) * (half - 6), 5 + R() * 2, 0.06, 4 + R() * 2); }
   // border ring + distant scenery
   for (let side = 0; side < 4; side++) for (let i = -half - 2; i <= half + 2; i += 3.2) {
     const j = (R() - 0.5) * 1.6; const out = half + 2 + R() * 1.5; const x = side < 2 ? (side ? out : -out) : i + j; const z = side < 2 ? i + j : (side === 2 ? out : -out);
-    if (id === 'jungle') tree(sol, x, z, 1.5 + R() * 0.8, id); else if (id === 'swamp') { if (R() < 0.5) tree(sol, x, z, 1.4 + R() * 0.6, id); else { sol.add(geo.cyl, 0x6a8a3a, x, 1.6, z, 0.12, 3.2, 0.12); sol.add(geo.cyl, 0x6a4a2a, x, 3.1, z, 0.3, 0.8, 0.3); } }
-    else { const hh = 3 + R() * 5; sol.add(geo.cone, 0x2e2224, x, hh / 2, z, 3 + R() * 2, hh, 3 + R() * 2); if (R() < 0.5) glow.add(geo.cone, 0xff8a2a, x, hh * 0.9, z, 0.9, 0.7, 0.9); }
+    if (fam === 'oasis') tree(sol, x, z, 1.5 + R() * 0.8, lookId); else if (fam === 'swamp') { if (R() < 0.5) tree(sol, x, z, 1.4 + R() * 0.6, lookId); else { sol.add(geo.cyl, 0x6a8a3a, x, 1.6, z, 0.12, 3.2, 0.12); sol.add(geo.cyl, 0x6a4a2a, x, 3.1, z, 0.3, 0.8, 0.3); } }
+    else { const hh = 3 + R() * 5; sol.add(geo.cone, lookId === 'redsea' ? 0x7a4a30 : lookId === 'volcano2' ? 0x1c1214 : 0x2e2224, x, hh / 2, z, 3 + R() * 2, hh, 3 + R() * 2); if (R() < 0.5 && fam === 'volcano') glow.add(geo.cone, 0xff8a2a, x, hh * 0.9, z, 0.9, 0.7, 0.9); }
   }
-  for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; const d = half + 24 + R() * 10; const hh = 8 + R() * 14; const col = id === 'jungle' ? 0x5a9a7a : id === 'swamp' ? 0x5a7a62 : 0x3a2428; sol.add(geo.cone, col, Math.sin(a) * d, hh / 2 - 1, Math.cos(a) * d, 14 + R() * 8, hh, 14 + R() * 8); if (id === 'volcano' && i % 3 === 0) glow.add(geo.cone, 0xff7a2a, Math.sin(a) * d, hh - 1.5, Math.cos(a) * d, 5, 3, 5); }
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; const d = half + 24 + R() * 10; const hh = 8 + R() * 14; const col = fam === 'oasis' ? 0x5a9a7a : fam === 'swamp' ? 0x5a7a62 : lookId === 'redsea' ? 0x8a5a3a : lookId === 'volcano2' ? 0x241a20 : 0x3a2428; sol.add(geo.cone, col, Math.sin(a) * d, hh / 2 - 1, Math.cos(a) * d, 14 + R() * 8, hh, 14 + R() * 8); if (fam === 'volcano' && i % 3 === 0) glow.add(geo.cone, 0xff7a2a, Math.sin(a) * d, hh - 1.5, Math.cos(a) * d, 5, 3, 5); }
   const a = sol.build(VCOL); if (a) g.add(a); const b = glow.build(VGLOW); if (b) g.add(b);
   const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M(L.ground)); ground.rotation.x = -Math.PI / 2; g.add(ground);
   return g;
@@ -263,6 +306,10 @@ class Game {
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5; this.girl = config.gender === 'girl'; this.save = normalizeSave(config.save); this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: this.girl, clips: DINO_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('dg-style')) document.head.append(h('style', { id: 'dg-style' }, css('dg', '#3fae4a', '#17692e', '#ffe04a') + `
 .dg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6);width:100%}.dg-env{border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);font-family:inherit;color:#fff;font-weight:900;padding:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);font-size:calc(var(--u)*3);min-height:calc(var(--u)*24);cursor:pointer;justify-content:flex-end;text-shadow:0 1px 3px #000}.dg-env i{font-style:normal;font-size:calc(var(--u)*9)}.dg-env.lock{filter:grayscale(1) brightness(.6)}
 .dg-menu{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%}.dg-row{display:flex;justify-content:space-between;width:100%;font-weight:900;font-size:calc(var(--u)*3.6)}
@@ -383,8 +430,8 @@ class Game {
   }
 
   showLevels() {
-    this._clear(); const ar = I.getLang() !== 'en'; const ic = ['🌴', '🐊', '🌋', '🌴', '🐊', '🌋'];
-    const bg = ['#5ac84a,#2a8a3a', '#6a9a70,#2e5a46', '#e0602a,#5a1e1e', '#3f9a38,#1f6a2c', '#56806a,#26463a', '#c8441c,#4a1414'];
+    this._clear(); const ar = I.getLang() !== 'en'; const ic = ['🌴', '🐋', '🌋', '🌅', '🐋', '🌙', '🏝️', '🦕', '⛰️'];
+    const bg = ['#7ac74f,#3a7a2a', '#d9b96a,#5a8a7a', '#5a4038,#1e1416', '#e8a84a,#4a7a2a', '#2f8a80,#6a5a30', '#4a2a4a,#0e0a12', '#8ad0c0,#3a7a5a', '#a8d86a,#4a7a2a', '#d88a5a,#6a3a2a'];
     const cards = LEVELS.map((l, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i] || 0; return h('button', { class: `dg-env${lock ? ' lock' : ''}`, style: `background:linear-gradient(180deg,${bg[i].split(',')[0]},${bg[i].split(',')[1]})`, onclick: () => { if (lock) { this.plainHint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('i', {}, ic[i]), h('span', {}, `${I.num(i + 1)}. ${ar ? l.ar : l.en}`), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) + '☆'.repeat(3 - st))); });
     this.layer.append(h('div', { class: 'dg-dim', style: 'background:rgba(5,25,10,.25)' }, h('div', { class: 'dg-card' }, h('div', { class: 'dg-title' }, I.t('select')), h('div', { class: 'dg-grid' }, cards), h('button', { class: 'dg-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
     this.hintEl = h('div', { class: 'dg-hint' }); this.layer.append(this.hintEl); this._soundPill();
@@ -392,7 +439,7 @@ class Game {
 
   showSettings() {
     this._clear();
-    const b = h('button', { class: 'dg-btn', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.post({ type: 'save', save: this.save }); b.textContent = `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`; this.sound.play('tap'); } }, `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`);
+    const b = h('button', { class: 'dg-btn', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); this.post({ type: 'save', save: this.save }); b.textContent = `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`; this.sound.play('tap'); } }, `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`);
     this.layer.append(h('div', { class: 'dg-dim', style: 'background:rgba(5,25,10,.25)' }, h('div', { class: 'dg-card' }, h('div', { class: 'dg-title' }, '⚙️ ', I.t('settings')), b, h('div', { class: 'dg-small' }, I.t('how')), h('button', { class: 'dg-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
   }
 
@@ -446,7 +493,7 @@ class Game {
     for (const m of this.projMeshes.values()) this.things.remove(m); this.projMeshes.clear();
     this.stage.clear(); const id = LEVELS[i].look || LEVELS[i].id; const L = LOOK[id];
     this.stage.add(buildScenery(i, this.sim));
-    this.scene.background = new THREE.Color(L.sky); this.scene.fog = new THREE.Fog(L.fog, 38, id === 'volcano' ? 120 : 150);
+    this.scene.background = new THREE.Color(L.sky); this.scene.fog = new THREE.Fog(L.fog, 38, id === 'volcano' || id === 'volcano2' ? 120 : 150);
     this.hemi.color.set(L.hemi[0]); this.hemi.groundColor.set(L.hemi[1]); this.sun.color.set(L.sun);
     if (this.playerRec) { this.things.remove(this.playerRec.W, this.playerRec.spr); }
     this._makePlayer(this.sim.player.stage);
@@ -474,6 +521,13 @@ class Game {
   }
 
   start(i) {
+    this.voice.say('count');
+    // Phase 2H fossil sites introduce themselves out loud once the count
+    // line has cleared the 4s voice gap (their text is the level banner's sub).
+    if (LEVELS[i].id === 'siwa' || LEVELS[i].id === 'dakhla' || LEVELS[i].id === 'redsea') {
+      const fid = 'fact_' + LEVELS[i].id;
+      setTimeout(() => { if (this.mode === 'play' && this.level === i) this.voice.say(fid); }, 4500);
+    }
     this._clear(); this.sound.unlock();
     this._loadLevel(i, false); this.mode = 'play'; this.paused = false; this.shake = 0; this.shown = new Set(); this.pounceQ = false; this.stick = null;
     this.sound.setMode(i);
@@ -487,12 +541,13 @@ class Game {
     const i = this.level; const s = this.save; const won = r.stars;
     s.stars[i] = Math.max(s.stars[i] || 0, won); s.unlocked = Math.max(s.unlocked, Math.min(LEVELS.length, i + 2)); s.eaten += r.eaten;
     const sc = Math.round(r.time); if (!s.best[i] || sc < s.best[i]) s.best[i] = sc;
-    this.post({ type: 'save', save: s }); this.sound.play('win'); this.mode = 'over';
-    const last = i === LEVELS.length - 1; const mm = Math.floor(r.time / 60); const ss = Math.round(r.time % 60);
+    this.post({ type: 'save', save: s }); this.sound.play('win'); this.voice.say('win'); this.mode = 'over';
+    const last = i === LEVELS.length - 1; const ar = I.getLang() !== 'en'; const mm = Math.floor(r.time / 60); const ss = Math.round(r.time % 60);
     const stars = h('div', { class: 'dg-stars' }); for (let k = 0; k < 3; k++) { const sp = h('span', { class: k < won ? '' : 'off', style: `animation-delay:${0.3 + k * 0.35}s` }, '⭐'); stars.append(sp); if (k < won) setTimeout(() => this.sound.play('star'), 300 + k * 350); }
     this.layer.append(h('div', { class: 'dg-dim' }, h('div', { class: 'dg-card' }, h('div', { class: 'dg-logo', style: 'color:#7dff9a' }, I.t('complete')), h('div', { class: 'dg-small' }, I.t(this.girl ? 'win_f' : 'win_m')), stars,
       h('div', { class: 'dg-row' }, h('span', {}, `⏱ ${I.t('time')}`), h('span', {}, `${I.num(mm)}:${I.num(String(ss).padStart(2, '0'))}`)), h('div', { class: 'dg-row' }, h('span', {}, `⚡ ${I.t('power')}`), h('span', {}, I.num(Math.round(r.power)))),
       h('div', { class: 'dg-row' }, h('span', {}, `🍖 ${I.t('eaten')}`), h('span', {}, I.num(r.eaten))), h('div', { class: 'dg-row' }, h('span', {}, `💥 ${I.t('bumps')}`), h('span', {}, I.num(r.hits))),
+      h('div', { class: 'dg-small' }, `🦖 ${I.t('album')}: ${STAGES[r.stage].fact[ar ? 0 : 1]}`),
       last ? h('div', { class: 'dg-small' }, I.t('all')) : h('button', { class: 'dg-btn', onclick: () => this.start(i + 1) }, '▶ ', I.t('next')),
       h('button', { class: 'dg-btn alt', onclick: () => this.start(i) }, '🔄 ', I.t('again')), h('button', { class: 'dg-btn dark', onclick: () => this.showMenu() }, '🏠 ', I.t('home')))));
   }
@@ -532,7 +587,7 @@ class Game {
     for (const e of evs) {
       switch (e.type) {
         case 'eat': {
-          this.sound.play('chomp'); pr.m.userData.bite = 0.35;
+          this.sound.play('chomp'); this.voice.say('pickup'); pr.m.userData.bite = 0.35;
           this.burst('star', e.x, 1.2, e.z, 10, 5, 0.7, 0.7, [0xffe04a, 0xffffff, 0xffb0e0], 4);
           this.burst('leaf', e.x, 0.8, e.z, 8, 4, 1, 0.6, [0x6adb5a, 0x3aa83a, 0x9aff7a], 5);
           this.floatText(`+${I.num(e.gain)}`, e.x, 2.5, e.z, '#9dff7a');
@@ -541,27 +596,27 @@ class Game {
           break;
         }
         case 'evolve': {
-          this._makePlayer(e.stage); this.pop = 1.7; this.sound.play('evolve'); this.shake += 0.6;
+          this._makePlayer(e.stage); this.pop = 1.7; this.sound.play('evolve'); this.voice.say('charge'); this.shake += 0.6;
           this.burst('star', p.x, 2, p.z, 36, 9, 1.2, 0.9, [0xffe04a, 0xffffff, 0x8affea, 0xff9ae0], 2);
           this.burst('dot', p.x, 1, p.z, 16, 6, 0.8, 2.2, [0xffffff], 0); const ar = I.getLang() !== 'en';
-          this.banner(I.t('evolved'), ar ? STAGES[e.stage].ar : STAGES[e.stage].en);
+          const stg = STAGES[e.stage]; this.banner(I.t('evolved'), `${ar ? stg.ar : stg.en} — ${stg.fact[ar ? 0 : 1]}`);
           break;
         }
         case 'bump': {
-          this.sound.play('bump'); this.shake += 0.7; this.burst('star', p.x, 1.5, p.z, 12, 6, 0.6, 0.6, [0xff4a4a, 0xffa040], 6);
+          this.sound.play('bump'); this.voice.say('bump'); this.shake += 0.7; this.burst('star', p.x, 1.5, p.z, 12, 6, 0.6, 0.6, [0xff4a4a, 0xffa040], 6);
           if (e.lost) this.floatText(`-${I.num(e.lost)}`, p.x, 2.8, p.z, '#ff6a6a'); if (e.src !== 'fire' && e.src !== 'stomp') this.hint('bump', 2200);
           break;
         }
         case 'pounce': this.sound.play('pounce'); this.burst('puff', p.x, 0.3, p.z, 6, 3, 0.5, 1.2, [0xd8c8a0], 0); break;
-        case 'alert': { if (!this.alertT || this.clock - this.alertT > 2) { this.alertT = this.clock; this.sound.play('alert'); this.hint('red', 3000); } this.floatText('❗', e.x, 4.5, e.z, '#ff4a4a', 0.9); break; }
+        case 'alert': { if (!this.alertT || this.clock - this.alertT > 2) { this.alertT = this.clock; this.sound.play('alert'); this.voice.say('near'); this.hint('red', 3000); } this.floatText('❗', e.x, 4.5, e.z, '#ff4a4a', 0.9); break; }
         case 'telegraph': this.sound.play('telegraph'); this.hint(e.kind === 'stomp' ? 'stomp' : 'fire', 2400); break;
         case 'stomp': this.sound.play('stomp', 1); this.sound.play('roar'); this.shake += 1.6; this.shockT = 0.55; this.shock.position.set(e.x, 0.15, e.z); this.shockR = e.radius;
           this.burst('puff', e.x, 0.5, e.z, 26, 11, 0.9, 3.2, [0xcbb68a, 0x9a8a6a], 0); break;
         case 'fire': this.sound.play('fire'); this.burst('dot', e.x, 3, e.z, 12, 7, 0.6, 2.2, [0xff9a2a, 0xffd23a], 0); break;
-        case 'bossBite': this.sound.play('bossHit'); this.sound.play('roar'); this.shake += 1.2; this.burst('star', e.x, 3, e.z, 28, 9, 1, 1, [0xffe04a, 0xff7a2a, 0xffffff], 3); this.hint('bossHit', 2000); this.floatText(`💥 ${'❤️'.repeat(e.hp)}`, e.x, 8, e.z, '#ffffff', 1.4); break;
-        case 'bossDown': this.sound.play('roar'); this.shake += 2; this.burst('star', e.x, 3, e.z, 60, 12, 1.8, 1.3, [0xffe04a, 0xffffff, 0xff9ae0, 0x8affea], 2); break;
+        case 'bossBite': this.sound.play('bossHit'); this.voice.say('trick'); this.sound.play('roar'); this.shake += 1.2; this.burst('star', e.x, 3, e.z, 28, 9, 1, 1, [0xffe04a, 0xff7a2a, 0xffffff], 3); this.hint('bossHit', 2000); this.floatText(`💥 ${'❤️'.repeat(e.hp)}`, e.x, 8, e.z, '#ffffff', 1.4); break;
+        case 'bossDown': this.sound.play('roar'); this.voice.say('win'); this.shake += 2; this.burst('star', e.x, 3, e.z, 60, 12, 1.8, 1.3, [0xffe04a, 0xffffff, 0xff9ae0, 0x8affea], 2); break;
         case 'alpha': { this.sound.play('roar'); this.sound.play('alert'); this.hint('alpha', 3600); break; }
-        case 'alphaDown': { const sp = SPECIES[e.kind]; const ar = I.getLang() !== 'en'; this.sound.play('roar'); this.shake += 1; this.banner(I.t('defeated'), ar ? sp.ar : sp.en); this.burst('star', e.x, 3, e.z, 40, 10, 1.4, 1.1, [0xffe04a, 0xffffff, 0xff9ae0, 0x8affea], 2); break; }
+        case 'alphaDown': { const sp = SPECIES[e.kind]; const ar = I.getLang() !== 'en'; this.sound.play('roar'); this.voice.say('trick'); this.shake += 1; this.banner(I.t('defeated'), ar ? sp.ar : sp.en); this.burst('star', e.x, 3, e.z, 40, 10, 1.4, 1.1, [0xffe04a, 0xffffff, 0xff9ae0, 0x8affea], 2); break; }
         case 'complete': this._finish(e); break;
         default: break;
       }
@@ -636,8 +691,8 @@ class Game {
     if (this.shockT > 0) { this.shockT -= dt; const k = 1 - this.shockT / 0.55; this.shock.visible = true; this.shock.scale.setScalar(Math.max(0.1, this.shockR * k)); this.shock.material.opacity = 0.8 * (1 - k); } else this.shock.visible = false;
     // ambience particles
     this._amb = (this._amb || 0) - dt; if (this._amb <= 0) { this._amb = 0.12; const id = sim.L.look || sim.L.id; const x = p.x + (Math.random() - 0.5) * this.camDist * 1.8; const z = p.z + (Math.random() - 0.5) * this.camDist * 1.4;
-      if (id === 'volcano') this.emit('dot', x, 14, z, -0.8, -3, 0.4, 4, 0.5, Math.random() < 0.5 ? 0xff9a3a : 0x6a5a5a, 0);
-      else if (id === 'swamp') this.emit('dot', x, 0.2, z, 0, 1.2, 0, 2.2, 0.6, 0xcfe8d0, 0, 0.5);
+      if (id === 'volcano' || id === 'volcano2') this.emit('dot', x, 14, z, -0.8, -3, 0.4, 4, 0.5, Math.random() < 0.5 ? 0xff9a3a : 0x6a5a5a, 0);
+      else if (id === 'swamp' || id === 'swamp2') this.emit('dot', x, 0.2, z, 0, 1.2, 0, 2.2, 0.6, 0xcfe8d0, 0, 0.5);
       else this.emit('leaf', x, 12, z, 0.6, -2.2, 0.3, 5, 0.6, 0x6adb5a, 0); }
     this._parts(dt);
     // camera
@@ -667,7 +722,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
-  dispose() { this.renderer.setAnimationLoop(null); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKeyUp); this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove(); }
+  dispose() { this.renderer.setAnimationLoop(null); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKeyUp); this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove(); }
 }
 
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };

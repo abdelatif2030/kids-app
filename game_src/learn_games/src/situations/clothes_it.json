@@ -1,0 +1,338 @@
+{
+ "id": "clothes",
+ "lang": "it",
+ "title": "Comprare vestiti",
+ "emoji": "👕",
+ "bg": "x_shop",
+ "partner": "x_tailor",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Nessun problema!",
+   "ar": "ولا يهمك!"
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Ecco a te.",
+   "ar": "اتفضل."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Ecco qui.",
+   "ar": "أهو."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "A presto!",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "c_help",
+   "voice": "shop",
+   "text": "Posso aiutarti?",
+   "ar": "أقدر أساعدك؟"
+  },
+  {
+   "id": "c_hat",
+   "voice": "kid",
+   "text": "Voglio un cappello.",
+   "ar": "نفسي في قبعة."
+  },
+  {
+   "id": "c_coat",
+   "voice": "kid",
+   "text": "Voglio un cappotto.",
+   "ar": "نفسي في معطف."
+  },
+  {
+   "id": "c_sweater",
+   "voice": "kid",
+   "text": "Voglio un maglione.",
+   "ar": "نفسي في بلوفر."
+  },
+  {
+   "id": "c_tshirt",
+   "voice": "kid",
+   "text": "Voglio una maglietta.",
+   "ar": "نفسي في تيشيرت."
+  },
+  {
+   "id": "c_skirt",
+   "voice": "kid",
+   "text": "Voglio una gonna.",
+   "ar": "نفسي في جيبة."
+  },
+  {
+   "id": "c_shorts",
+   "voice": "kid",
+   "text": "Voglio dei pantaloncini.",
+   "ar": "نفسي في شورت."
+  },
+  {
+   "id": "c_boots",
+   "voice": "kid",
+   "text": "Voglio degli stivali.",
+   "ar": "نفسي في بوت."
+  },
+  {
+   "id": "c_sandals",
+   "voice": "kid",
+   "text": "Voglio dei sandali.",
+   "ar": "نفسي في صندل."
+  },
+  {
+   "id": "c_try",
+   "voice": "kid",
+   "text": "Posso provarlo?",
+   "ar": "ممكن أقيسه؟"
+  },
+  {
+   "id": "c_try_yes",
+   "voice": "shop",
+   "text": "Certo. Provalo.",
+   "ar": "طبعًا. قيسه."
+  },
+  {
+   "id": "c_fits",
+   "voice": "shop",
+   "text": "Ti sta benissimo!",
+   "ar": "مقاسه مظبوط عليك!"
+  },
+  {
+   "id": "c_big",
+   "voice": "kid",
+   "text": "È troppo grande.",
+   "ar": "كبير أوي."
+  },
+  {
+   "id": "c_small",
+   "voice": "kid",
+   "text": "È troppo piccolo.",
+   "ar": "صغير أوي."
+  },
+  {
+   "id": "c_other",
+   "voice": "shop",
+   "text": "Ti porto un’altra taglia.",
+   "ar": "هجيبلك مقاس تاني."
+  },
+  {
+   "id": "c_like",
+   "voice": "kid",
+   "text": "Mi piace!",
+   "ar": "عجبني!"
+  },
+  {
+   "id": "c_take",
+   "voice": "kid",
+   "text": "Lo prendo.",
+   "ar": "هاخده."
+  }
+ ],
+ "pics": {
+  "c_hat": "x_hat",
+  "c_coat": "x_coat",
+  "c_sweater": "x_sweater",
+  "c_tshirt": "x_t_shirt",
+  "c_skirt": "x_skirt",
+  "c_shorts": "x_shorts",
+  "c_boots": "x_boots",
+  "c_sandals": "x_sandals"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Cosa vuoi?",
+   "steps": [
+    {
+     "options": [
+      "c_help"
+     ]
+    },
+    {
+     "options": [
+      "c_hat",
+      "c_coat",
+      "c_sweater",
+      "c_tshirt",
+      "c_skirt",
+      "c_shorts",
+      "c_boots",
+      "c_sandals"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Provare",
+   "steps": [
+    {
+     "options": [
+      "c_try"
+     ]
+    },
+    {
+     "options": [
+      "c_try_yes"
+     ]
+    },
+    {
+     "options": [
+      "c_fits"
+     ]
+    },
+    {
+     "options": [
+      "c_like"
+     ]
+    },
+    {
+     "options": [
+      "c_take"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "La taglia sbagliata",
+   "steps": [
+    {
+     "options": [
+      "c_try"
+     ]
+    },
+    {
+     "options": [
+      "c_try_yes"
+     ]
+    },
+    {
+     "options": [
+      "c_big",
+      "c_small"
+     ]
+    },
+    {
+     "options": [
+      "c_other"
+     ]
+    },
+    {
+     "options": [
+      "c_fits"
+     ]
+    },
+    {
+     "options": [
+      "c_take"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "È ora di pagare",
+   "steps": [
+    {
+     "options": [
+      "c_take"
+     ]
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

@@ -1,0 +1,323 @@
+{
+ "id": "bakery",
+ "lang": "it",
+ "title": "Dal panettiere",
+ "emoji": "🥐",
+ "bg": "x_bakery",
+ "partner": "x_baker",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Buongiorno!",
+   "ar": "صباح الخير!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Nessun problema!",
+   "ar": "ولا يهمك!"
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Ecco a te.",
+   "ar": "اتفضل."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Ecco qui.",
+   "ar": "أهو."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "A presto!",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "fresh",
+   "voice": "shop",
+   "text": "Il pane è fresco oggi.",
+   "ar": "العيش طازة النهاردة."
+  },
+  {
+   "id": "b_what",
+   "voice": "shop",
+   "text": "Cosa desideri?",
+   "ar": "تحب تاخد إيه؟"
+  },
+  {
+   "id": "b_bread",
+   "voice": "kid",
+   "text": "Vorrei del pane, per favore.",
+   "ar": "ممكن عيش لو سمحت."
+  },
+  {
+   "id": "b_cake",
+   "voice": "kid",
+   "text": "Vorrei una torta, per favore.",
+   "ar": "ممكن كيكة لو سمحت."
+  },
+  {
+   "id": "b_pancake",
+   "voice": "kid",
+   "text": "Vorrei una frittella, per favore.",
+   "ar": "ممكن فطيرة لو سمحت."
+  },
+  {
+   "id": "b_choc",
+   "voice": "kid",
+   "text": "Vorrei del cioccolato, per favore.",
+   "ar": "ممكن شوكولاتة لو سمحت."
+  },
+  {
+   "id": "b_how_many",
+   "voice": "shop",
+   "text": "Quanti ne vuoi?",
+   "ar": "كام واحدة تحب؟"
+  },
+  {
+   "id": "b_one",
+   "voice": "kid",
+   "text": "Uno, per favore.",
+   "ar": "واحدة لو سمحت."
+  },
+  {
+   "id": "b_two",
+   "voice": "kid",
+   "text": "Due, per favore.",
+   "ar": "اتنين لو سمحت."
+  },
+  {
+   "id": "b_three",
+   "voice": "kid",
+   "text": "Tre, per favore.",
+   "ar": "تلاتة لو سمحت."
+  },
+  {
+   "id": "b_warm",
+   "voice": "shop",
+   "text": "Attenzione, è ancora caldo.",
+   "ar": "خلي بالك، لسه سخن."
+  },
+  {
+   "id": "b_smells",
+   "voice": "kid",
+   "text": "Che buon profumo!",
+   "ar": "ريحته حلوة أوي!"
+  },
+  {
+   "id": "b_packed",
+   "voice": "shop",
+   "text": "Lo metto in un sacchetto.",
+   "ar": "هحطه في كيس."
+  }
+ ],
+ "pics": {
+  "b_bread": "o_bread",
+  "b_cake": "x_cake",
+  "b_pancake": "x_pancake",
+  "b_choc": "x_chocolate"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Un pane fresco",
+   "steps": [
+    {
+     "options": [
+      "hello",
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "fresh"
+     ]
+    },
+    {
+     "options": [
+      "b_smells"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Scegliere una bontà",
+   "steps": [
+    {
+     "options": [
+      "b_what"
+     ]
+    },
+    {
+     "options": [
+      "b_bread",
+      "b_cake",
+      "b_pancake",
+      "b_choc"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Quanti?",
+   "steps": [
+    {
+     "options": [
+      "b_what"
+     ]
+    },
+    {
+     "options": [
+      "b_cake",
+      "b_pancake"
+     ]
+    },
+    {
+     "options": [
+      "b_how_many"
+     ]
+    },
+    {
+     "options": [
+      "b_one",
+      "b_two",
+      "b_three"
+     ]
+    },
+    {
+     "options": [
+      "b_packed"
+     ]
+    },
+    {
+     "options": [
+      "b_warm"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Arrivederci dal panettiere",
+   "steps": [
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

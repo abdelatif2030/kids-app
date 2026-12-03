@@ -44,6 +44,7 @@ export function makeBot(opts = {}) {
       if (!path) path = bfs(run, [cx, cy], (x, y) => set.has(y * W + x), blocked);
     }
     if (!path && l.exit && l.exit.open) path = bfs(run, [cx, cy], (x, y) => x === l.exit.tx && y === l.exit.ty, blocked);
+    if (!path && l.stairs && l.stairs.length) path = bfs(run, [cx, cy], (x, y) => l.stairs.some((s) => s.tx === x && s.ty === y), blocked); // 2-floor levels: climb when this floor is done
     if (!path && b && bs.phase !== 'dead') { const tx = Math.floor(b.x / TILE); const ty = Math.floor(b.y / TILE); path = bfs(run, [cx, cy], (x, y) => Math.abs(x - tx) + Math.abs(y - ty) <= 3, blocked); }
     if (!path) return { x: 0, y: 0 };
     if (path.length < 2) { // inside the goal tile: walk to its centre

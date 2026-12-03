@@ -1,0 +1,294 @@
+{
+ "id": "bus",
+ "lang": "de",
+ "title": "Im Bus",
+ "emoji": "🚌",
+ "bg": "x_street",
+ "partner": "x_captain",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hallo!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Gern geschehen.",
+   "ar": "العفو."
+  },
+  {
+   "id": "tb_go",
+   "voice": "kid",
+   "text": "Fährt dieser Bus zum Park?",
+   "ar": "الأتوبيس ده بيروح الحديقة؟"
+  },
+  {
+   "id": "tb_yes",
+   "voice": "shop",
+   "text": "Ja. Steig bitte ein.",
+   "ar": "أيوه. اركب لو سمحت."
+  },
+  {
+   "id": "tb_no",
+   "voice": "shop",
+   "text": "Nein. Nimm den Bus Nummer fünf.",
+   "ar": "لا. اركب الأتوبيس رقم خمسة."
+  },
+  {
+   "id": "tb_ticket",
+   "voice": "kid",
+   "text": "Eine Fahrkarte, bitte.",
+   "ar": "تذكرة واحدة لو سمحت."
+  },
+  {
+   "id": "tb_ticket_r",
+   "voice": "shop",
+   "text": "Hier ist deine Fahrkarte.",
+   "ar": "اتفضل تذكرتك."
+  },
+  {
+   "id": "tb_stop",
+   "voice": "kid",
+   "text": "Welche Haltestelle ist das Museum?",
+   "ar": "المحطة اللي فيها المتحف أنهي واحدة؟"
+  },
+  {
+   "id": "tb_stop_r",
+   "voice": "shop",
+   "text": "Es ist die dritte Haltestelle.",
+   "ar": "المحطة التالتة."
+  },
+  {
+   "id": "tb_tell",
+   "voice": "kid",
+   "text": "Kannst du mir sagen, wann wir ankommen?",
+   "ar": "ممكن تقولي لما نوصل؟"
+  },
+  {
+   "id": "tb_tell_r",
+   "voice": "shop",
+   "text": "Ja, ich sage es dir.",
+   "ar": "حاضر، هقولك."
+  },
+  {
+   "id": "tb_seat",
+   "voice": "shop",
+   "text": "Setz dich und halt dich gut fest.",
+   "ar": "اقعد وامسك كويس."
+  },
+  {
+   "id": "tb_belt",
+   "voice": "shop",
+   "text": "Bitte schnall dich an.",
+   "ar": "اربط حزام الأمان لو سمحت."
+  },
+  {
+   "id": "tb_here",
+   "voice": "kid",
+   "text": "Halten Sie hier bitte an.",
+   "ar": "وقّف هنا لو سمحت."
+  },
+  {
+   "id": "tb_far",
+   "voice": "kid",
+   "text": "Ist es weit?",
+   "ar": "الطريق طويل؟"
+  },
+  {
+   "id": "tb_far_r",
+   "voice": "shop",
+   "text": "Nein, nur zehn Minuten.",
+   "ar": "لا، عشر دقايق بس."
+  },
+  {
+   "id": "tb_ok",
+   "voice": "kid",
+   "text": "Okay.",
+   "ar": "حاضر."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Welcher Bus?",
+   "steps": [
+    {
+     "options": [
+      "tb_go"
+     ]
+    },
+    {
+     "options": [
+      "tb_yes",
+      "tb_no"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Eine Busfahrkarte",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "tb_ticket"
+     ]
+    },
+    {
+     "options": [
+      "tb_ticket_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Welche Haltestelle?",
+   "steps": [
+    {
+     "options": [
+      "tb_stop"
+     ]
+    },
+    {
+     "options": [
+      "tb_stop_r"
+     ]
+    },
+    {
+     "options": [
+      "tb_tell"
+     ]
+    },
+    {
+     "options": [
+      "tb_tell_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Im Taxi",
+   "steps": [
+    {
+     "options": [
+      "tb_belt"
+     ]
+    },
+    {
+     "options": [
+      "tb_ok"
+     ]
+    },
+    {
+     "options": [
+      "tb_far"
+     ]
+    },
+    {
+     "options": [
+      "tb_far_r"
+     ]
+    },
+    {
+     "options": [
+      "tb_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "title": "Gut festhalten",
+   "steps": [
+    {
+     "options": [
+      "tb_seat"
+     ]
+    },
+    {
+     "options": [
+      "tb_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

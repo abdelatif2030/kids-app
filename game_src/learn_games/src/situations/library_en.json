@@ -1,0 +1,250 @@
+{
+ "id": "library",
+ "lang": "en",
+ "title": "At the library",
+ "emoji": "📚",
+ "bg": "x_library",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hi!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Goodbye!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "See you soon!",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "l_hello",
+   "voice": "shop",
+   "text": "Hello! Welcome to the library.",
+   "ar": "أهلًا! نورت المكتبة."
+  },
+  {
+   "id": "l_what",
+   "voice": "shop",
+   "text": "What are you looking for?",
+   "ar": "بتدور على إيه؟"
+  },
+  {
+   "id": "l_animals",
+   "voice": "kid",
+   "text": "A book about animals, please.",
+   "ar": "كتاب عن الحيوانات لو سمحت."
+  },
+  {
+   "id": "l_space",
+   "voice": "kid",
+   "text": "A book about space, please.",
+   "ar": "كتاب عن الفضاء لو سمحت."
+  },
+  {
+   "id": "l_stories",
+   "voice": "kid",
+   "text": "A book of stories, please.",
+   "ar": "كتاب حكايات لو سمحت."
+  },
+  {
+   "id": "l_there",
+   "voice": "shop",
+   "text": "It is on that shelf.",
+   "ar": "هو على الرف ده."
+  },
+  {
+   "id": "l_quiet",
+   "voice": "shop",
+   "text": "Please be quiet in the library.",
+   "ar": "ممكن الهدوء في المكتبة لو سمحت."
+  },
+  {
+   "id": "l_quiet_ok",
+   "voice": "kid",
+   "text": "Okay. I will whisper.",
+   "ar": "حاضر. هتكلم بصوت واطي."
+  },
+  {
+   "id": "l_borrow",
+   "voice": "kid",
+   "text": "Can I borrow this book?",
+   "ar": "ممكن أستعير الكتاب ده؟"
+  },
+  {
+   "id": "l_yes",
+   "voice": "shop",
+   "text": "Yes, for two weeks.",
+   "ar": "أيوه، لمدة أسبوعين."
+  },
+  {
+   "id": "l_return",
+   "voice": "shop",
+   "text": "Please bring it back on time.",
+   "ar": "رجّعه في معاده لو سمحت."
+  },
+  {
+   "id": "l_promise",
+   "voice": "kid",
+   "text": "I promise.",
+   "ar": "أوعدك."
+  }
+ ],
+ "pics": {
+  "l_animals": "x_koala",
+  "l_space": "x_astronaut",
+  "l_stories": "x_star"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Looking for a book",
+   "steps": [
+    {
+     "options": [
+      "l_hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "l_what"
+     ]
+    },
+    {
+     "options": [
+      "l_animals",
+      "l_space",
+      "l_stories"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "l_there"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Quiet, please",
+   "steps": [
+    {
+     "options": [
+      "l_quiet"
+     ]
+    },
+    {
+     "options": [
+      "l_quiet_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Borrowing a book",
+   "steps": [
+    {
+     "options": [
+      "l_borrow"
+     ]
+    },
+    {
+     "options": [
+      "l_yes"
+     ]
+    },
+    {
+     "options": [
+      "l_return"
+     ]
+    },
+    {
+     "options": [
+      "l_promise"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Goodbye",
+   "steps": [
+    {
+     "options": [
+      "l_return"
+     ]
+    },
+    {
+     "options": [
+      "l_promise"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

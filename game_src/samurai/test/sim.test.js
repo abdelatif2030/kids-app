@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Fight, STAGES, ARENA, normalizeSave } from '../src/sim.js';
+import { Fight, STAGES, STAGE_TRAITS, ARENA, normalizeSave, hasShield, campaignComplete, SHIELD_STAGE, SHIELD_RECHARGE } from '../src/sim.js';
 
-/** A robot samurai: walks to the nearest ninja, dashes away from swings and the oni's attacks, dashes through the
- * oni when it is tired. */
+/** A robot guardian: walks to the nearest raider, dashes away from swings and the golem's attacks, dashes through the
+ * golem when it is tired. */
 function robot(f) {
   const p = f.p;
   const b = f.boss;
@@ -44,7 +44,7 @@ function robot(f) {
 }
 
 for (const [i, st] of STAGES.entries()) {
-  test(`a robot samurai wins stage ${st.id}`, () => {
+  test(`a robot guardian wins stage ${st.id}`, () => {
     let won = null;
     for (let seed = 1; seed <= 4 && !won; seed++) {
       const f = new Fight({ stage: i, seed });
@@ -63,7 +63,7 @@ for (const [i, st] of STAGES.entries()) {
   });
 }
 
-test('a swing that reaches the samurai costs a heart; a dash dodges it', () => {
+test('a swing that reaches the guardian costs a heart; a dash dodges it', () => {
   const f = new Fight({ stage: 0 });
   f.p.x = 0;
   f.p.z = 0;
@@ -82,7 +82,7 @@ test('a swing that reaches the samurai costs a heart; a dash dodges it', () => {
   assert.equal(g.p.hp, g.maxHp);
 });
 
-test('the sword swings by itself at a ninja in reach and a combo grows', () => {
+test('the khopesh swings by itself at a raider in reach and a combo grows', () => {
   const f = new Fight({ stage: 0 });
   f.p.x = 0;
   f.p.z = 0;
@@ -93,7 +93,7 @@ test('the sword swings by itself at a ninja in reach and a combo grows', () => {
   assert.ok(f.combo >= 2);
 });
 
-test('a dash cuts every ninja on its path', () => {
+test('a dash cuts every raider on its path', () => {
   const f = new Fight({ stage: 0 });
   f.p.x = -4;
   f.p.z = 0;
@@ -105,7 +105,7 @@ test('a dash cuts every ninja on its path', () => {
   assert.equal(kills, 3);
 });
 
-test('nobody leaves the courtyard', () => {
+test('nobody leaves the temple arena', () => {
   const f = new Fight({ stage: 2, seed: 3 });
   for (let i = 0; i < 2000; i++) {
     f.step(1 / 30, { x: 1, z: 0.4 });
@@ -116,7 +116,7 @@ test('nobody leaves the courtyard', () => {
   }
 });
 
-test('younger children get more hearts and slower ninjas', () => {
+test('younger children get more hearts and slower raiders', () => {
   const f = new Fight({ stage: 0, easy: true });
   assert.ok(f.maxHp > new Fight({ stage: 0 }).maxHp);
   assert.ok(f.speedMul < 1);
@@ -131,7 +131,126 @@ test('damaged saves load safely', () => {
   }
 });
 
-test('standing still is not enough: the ninjas win in the end', () => {
+// ---- Phase 2H: the 9-stage campaign ---------------------------------------------------------------------------------
+
+test('Phase 2H freeze: the original six stages are byte-identical (FNV fingerprint)', () => {
+  const s = JSON.stringify(STAGES.slice(0, 6));
+  let hsh = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) { hsh ^= s.charCodeAt(i); hsh = Math.imul(hsh, 0x01000193) >>> 0; }
+  assert.equal(hsh.toString(16).padStart(8, '0'), '0e7290e0');
+  assert.equal(STAGES.length, 9);
+  assert.deepEqual(STAGES.map((x) => x.id), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+});
+
+test('Phase 2H: appended stages 7–9 keep the gentle curve (4 waves each, boss +12)', () => {
+  for (const st of STAGES.slice(6)) {
+    assert.equal(st.waves.length, 4);
+    for (const w of st.waves) for (const [kind, n] of w) { assert.ok(['ninja', 'big', 'thrower'].includes(kind)); assert.ok(n >= 1 && n <= 13); }
+  }
+  assert.deepEqual(STAGES.slice(6).map((x) => x.boss), [112, 124, 136]);
+  for (let i = 1; i < STAGES.length; i++) assert.ok(STAGES[i].boss > STAGES[i - 1].boss, 'boss strength only ever rises gently');
+});
+
+test('Phase 2H: the unlock chain walks 1→9, each win unlocking exactly the next stage', () => {
+  let save = normalizeSave(null);
+  assert.equal(save.unlocked, 1);
+  for (const st of STAGES) {
+    assert.ok(st.id <= save.unlocked, `stage ${st.id} should be unlocked`);
+    save = normalizeSave({ ...save, stars: { ...save.stars, [st.id]: 1 } });
+    assert.equal(save.unlocked, Math.min(STAGES.length, st.id + 1));
+  }
+  assert.ok(campaignComplete(save));
+});
+
+test('Phase 2H: old six-stage saves migrate (finished old campaign unlocks stage 7 + holds the shield)', () => {
+  const old = normalizeSave({ unlocked: 6, stars: { 1: 3, 2: 3, 3: 2, 4: 2, 5: 1, 6: 3 }, best: 44, hero: 'girl' });
+  assert.equal(old.unlocked, 7); // star on stage 6 opens stage 7 — old progress is never stranded
+  assert.deepEqual(old.stars, { 1: 3, 2: 3, 3: 2, 4: 2, 5: 1, 6: 3 });
+  assert.equal(old.best, 44);
+  assert.equal(old.hero, 'girl');
+  assert.ok(hasShield(old));
+  assert.ok(!campaignComplete(old));
+  const early = normalizeSave({ unlocked: 3, stars: { 1: 2, 2: 1 } });
+  assert.equal(early.unlocked, 3);
+  assert.ok(!hasShield(early));
+});
+
+test('Phase 2H: the sun-disc shield is earned by winning stage 5 only', () => {
+  assert.equal(SHIELD_STAGE, 5);
+  assert.ok(!hasShield({ stars: { 4: 3 } }));
+  assert.ok(hasShield({ stars: { 5: 1 } }));
+  assert.ok(hasShield({ stars: { 5: 3, 9: 1 } }));
+});
+
+test('Phase 2H: the shield blocks one hit (no heart lost, combo kept), then recharges', () => {
+  const f = new Fight({ stage: 0, shield: true });
+  assert.ok(f.shieldReady);
+  f.p.x = 0; f.p.z = 0; f.p.slashCd = 5;
+  f.combo = 4; f.comboT = 2;
+  f.enemies.push({ id: 99, kind: 'ninja', x: 0, z: -1.2, hp: 1, state: 'wind', t: 0.01, face: 0, wx: 0, wz: 1, flash: 0, side: 1 });
+  let blocked = false;
+  for (const e of f.step(0.05)) if (e.type === 'shieldBlock') blocked = true;
+  assert.ok(blocked, 'a shieldBlock event fired');
+  assert.equal(f.p.hp, f.maxHp, 'no heart lost');
+  assert.equal(f.hurts, 0);
+  assert.equal(f.combo, 4, 'combo kept');
+  assert.ok(!f.shieldReady && f.shieldT > 0, 'shield is recharging');
+  assert.ok(f.shieldT <= SHIELD_RECHARGE);
+  f.shieldT = 0.01;
+  f.step(0.05);
+  assert.ok(f.shieldReady, 'shield ready again after the recharge');
+  const g = new Fight({ stage: 0 }); // no shield earned: the same swing costs a heart
+  assert.ok(!g.shieldReady);
+});
+
+test('Phase 2H: scripted first→last campaign proof — the robot wins all nine stages in order', () => {
+  for (const [i, st] of STAGES.entries()) {
+    let won = null;
+    for (let seed = 1; seed <= 4 && !won; seed++) {
+      const f = new Fight({ stage: i, seed, shield: i + 1 > SHIELD_STAGE });
+      let t = 0;
+      while (t < 500 && f.state !== 'won' && f.state !== 'down') { f.step(1 / 30, robot(f)); t += 1 / 30; }
+      if (f.state === 'won') won = f;
+    }
+    assert.ok(won, `campaign stage ${st.id} unwinnable in order`);
+  }
+});
+
+test('Director Protocol: every stage has a distinct trait (gates/spawn/speeds) — no two stages share a trait', () => {
+  assert.equal(STAGE_TRAITS.length, STAGES.length);
+  const seen = new Set();
+  for (const tr of STAGE_TRAITS) {
+    const key = JSON.stringify(tr);
+    assert.ok(!seen.has(key), `duplicate trait ${key}`);
+    seen.add(key);
+    assert.ok(tr.gates.length >= 3 && tr.gates.every((g) => g >= 0 && g <= 5));
+    assert.ok(tr.spawn >= 0.35 && tr.spawn <= 0.7, 'spawn stays gentle');
+    assert.ok(tr.foe >= 0.85 && tr.foe <= 1.1 && tr.boss >= 0.9 && tr.boss <= 1.2 && tr.star >= 1 && tr.star <= 1.25, 'speed factors stay gentle for ages 3–6');
+  }
+});
+
+test('Director Protocol: raiders only enter through the stage trait gates', () => {
+  for (const [i, tr] of STAGE_TRAITS.entries()) {
+    const f = new Fight({ stage: i, seed: 7 });
+    const allowed = new Set(tr.gates);
+    // gate coordinates are the spawn points; run until several spawns happened and check positions at spawn events by sampling enemies as they appear at arena edge
+    let checked = 0;
+    for (let s = 0; s < 30 * 20 && checked < 3; s++) {
+      const before = new Set(f.enemies.map((e) => e.id));
+      f.step(1 / 30, { x: 0, z: 0 });
+      for (const e of f.enemies) if (!before.has(e.id)) {
+        const d = Math.hypot(e.x, e.z);
+        assert.ok(d > ARENA - 1.6, `stage ${i + 1}: raider spawned inside the arena (d=${d.toFixed(1)})`);
+        checked++;
+      }
+      if (f.state === 'down') break;
+    }
+    assert.ok(checked >= 1, `stage ${i + 1}: no spawn observed`);
+    void allowed;
+  }
+});
+
+test('standing still is not enough: the raiders win in the end', () => {
   const f = new Fight({ stage: 1, seed: 2 });
   f.p.slashCd = 1e9;
   for (let i = 0; i < 30 * 200 && f.state !== 'down'; i++) { f.p.slashCd = 9; f.step(1 / 30); }

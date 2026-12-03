@@ -12,6 +12,7 @@ export const S = {
   h_jet: ['اشطف الرغوة بالخرطوم، وفّر المية', 'Rinse the suds away, save water'],
   h_squeegee: ['اسحب المسّاحة في خطوط مستقيمة', 'Pull the squeegee in straight lines'],
   needFoam: ['ارشّ رغوة الأول!', 'Add foam first!'], circles: ['لف في دوائر!', 'Scrub in circles!'], straight: ['خط مستقيم!', 'Straight lines!'],
+  stubborn: ['في بقعة عنيدة 💢 افركها كويس!', 'A stubborn spot 💢 — scrub it hard!'], stubbornDone: ['كسرت البقعة العنيدة! 💪', 'You broke the stubborn spot! 💪'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
   clean: ['النظافة', 'Cleanliness'], time: ['الوقت', 'Time'], water: ['المية', 'Water'], litres: ['لتر', 'L'], sec: ['ث', 's'],
   before: ['قبل', 'Before'], after: ['بعد', 'After'], slide: ['حرّك الشريط', 'Drag the slider'],
@@ -24,5 +25,7 @@ export const S = {
   g_clean: ['نضافة ٩٥٪ أو أكتر', 'Clean 95% or more'], g_time: ['خلّصها في أقل من', 'Done under'], g_water: ['مية أقل من', 'Water under'],
   tg_dust: ['تراب كتير', 'Dust-heavy'], tg_coffee: ['بقع قهوة', 'Coffee'], tg_mud: ['آثار جزم طين', 'Mud boots'],
   buy: ['اشتري', 'Buy'], maxed: ['أقصى مستوى', 'Max'], need: ['فلوس مش كفاية', 'Not enough coins'],
+  ch1: ['🏠 ورشة الحوش', '🏠 The Courtyard Workshop'], ch2: ['🌴 ورشة سيوة', '🌴 The Siwa Workshop'],
+  ch2sub: ['سجاجيد الواحة تحت ظل النخيل', 'Oasis rugs under the palm shade'], inSiwa: ['ورشة سيوة', 'Siwa Workshop'],
 };
 export const I = makeI18n(S);

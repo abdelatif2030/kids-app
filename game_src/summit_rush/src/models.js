@@ -317,9 +317,55 @@ export function makeFlag(color = 0xe8b02a) {
   return g;
 }
 
-export function makeArch(width) {
+/** A Safsafa willow: a leaning trunk with long green strands drooping over a dusting of snow. */
+export function makeWillow(s = 1) {
   const g = new THREE.Group();
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.14 * s, 0.22 * s, 1.5 * s, 8), mat(0x6a4a30, { roughness: 1 }));
+  trunk.position.y = 0.75 * s;
+  trunk.rotation.z = 0.12;
+  g.add(trunk);
+  const leaf = mat(0x4a8a4a, { roughness: 0.9, flatShading: true });
+  const snowM = mat(0xf0f4fc, { roughness: 1, flatShading: true });
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    const strand = new THREE.Mesh(new THREE.ConeGeometry(0.34 * s, 2.1 * s, 6), i % 3 === 0 ? snowM : leaf);
+    strand.position.set(Math.cos(a) * 0.55 * s, 1.55 * s, Math.sin(a) * 0.55 * s);
+    strand.rotation.x = Math.PI + Math.sin(a) * 0.35;
+    strand.rotation.z = Math.cos(a) * 0.35;
+    g.add(strand);
+  }
+  const crown = new THREE.Mesh(new THREE.SphereGeometry(0.62 * s, 10, 8), leaf);
+  crown.position.y = 2.5 * s;
+  crown.scale.y = 0.7;
+  g.add(crown);
+  return g;
+}
+
+/** The sled for the ride home: two wooden runners, slats and a red seat board. */
+export function makeSled() {
+  const g = new THREE.Group();
+  const wood = mat(0x8a5a30, { roughness: 0.8 });
   const red = mat(0xe8402a, { roughness: 0.5 });
+  for (const s of [-1, 1]) {
+    const runner = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 1.7), wood);
+    runner.position.set(s * 0.42, 0.08, 0);
+    g.add(runner);
+    const tip = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.09, 0.4), wood);
+    tip.position.set(s * 0.42, 0.2, 0.95);
+    tip.rotation.x = -0.7;
+    g.add(tip);
+  }
+  for (let i = 0; i < 4; i++) {
+    const slat = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.06, 0.24), i % 2 ? wood : red);
+    slat.position.set(0, 0.2, -0.6 + i * 0.4);
+    g.add(slat);
+  }
+  return g;
+}
+
+export function makeArch(width, color = 0xe8402a) {
+  const g = new THREE.Group();
+  const red = mat(color, { roughness: 0.5 });
   for (const s of [-1, 1]) {
     const p = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 4.4, 12), red);
     p.position.set(s * width / 2, 2.2, 0);

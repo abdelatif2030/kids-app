@@ -1,0 +1,317 @@
+{
+ "id": "hotel",
+ "lang": "it",
+ "title": "In albergo",
+ "emoji": "🏨",
+ "bg": "x_hotel_desk",
+ "partner": "x_receptionist",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Prego.",
+   "ar": "العفو."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "h_welcome",
+   "voice": "shop",
+   "text": "Benvenuti nel nostro albergo!",
+   "ar": "أهلًا بيكم في الفندق بتاعنا!"
+  },
+  {
+   "id": "h_booking",
+   "voice": "shop",
+   "text": "Avete una prenotazione?",
+   "ar": "عندكم حجز؟"
+  },
+  {
+   "id": "h_yes",
+   "voice": "kid",
+   "text": "Sì, abbiamo una prenotazione.",
+   "ar": "أيوه، عندنا حجز."
+  },
+  {
+   "id": "h_room",
+   "voice": "shop",
+   "text": "La vostra camera è al terzo piano.",
+   "ar": "أوضتكم في الدور التالت."
+  },
+  {
+   "id": "h_key",
+   "voice": "shop",
+   "text": "Ecco la chiave della vostra camera.",
+   "ar": "اتفضلوا مفتاح الأوضة."
+  },
+  {
+   "id": "h_breakfast",
+   "voice": "kid",
+   "text": "A che ora è la colazione?",
+   "ar": "الفطار الساعة كام؟"
+  },
+  {
+   "id": "h_breakfast_r",
+   "voice": "shop",
+   "text": "La colazione è dalle sette alle dieci.",
+   "ar": "الفطار من سبعة لعشرة."
+  },
+  {
+   "id": "h_pillow",
+   "voice": "kid",
+   "text": "Posso avere un cuscino, per favore?",
+   "ar": "ممكن مخدة لو سمحت؟"
+  },
+  {
+   "id": "h_blanket",
+   "voice": "kid",
+   "text": "Posso avere una coperta, per favore?",
+   "ar": "ممكن بطانية لو سمحت؟"
+  },
+  {
+   "id": "h_soap",
+   "voice": "kid",
+   "text": "Posso avere del sapone, per favore?",
+   "ar": "ممكن صابونة لو سمحت؟"
+  },
+  {
+   "id": "h_bring",
+   "voice": "shop",
+   "text": "Certo. Te lo porto in camera.",
+   "ar": "طبعًا. هبعتهالك على الأوضة."
+  },
+  {
+   "id": "h_lift",
+   "voice": "kid",
+   "text": "Dov’è l’ascensore?",
+   "ar": "فين الأسانسير؟"
+  },
+  {
+   "id": "h_lift_r",
+   "voice": "shop",
+   "text": "È accanto alle scale.",
+   "ar": "جنب السلم."
+  },
+  {
+   "id": "h_wifi",
+   "voice": "kid",
+   "text": "C’è il wifi?",
+   "ar": "فيه واي فاي؟"
+  },
+  {
+   "id": "h_wifi_r",
+   "voice": "shop",
+   "text": "Sì, la password è sulla scheda.",
+   "ar": "أيوه، الباسورد مكتوب على الكارت."
+  },
+  {
+   "id": "h_leave",
+   "voice": "kid",
+   "text": "Oggi partiamo. Grazie di tutto!",
+   "ar": "هنمشي النهاردة. شكرًا على كل حاجة!"
+  },
+  {
+   "id": "h_bye",
+   "voice": "shop",
+   "text": "Grazie per aver soggiornato da noi. Arrivederci!",
+   "ar": "شكرًا إنكم أقمتوا عندنا. مع السلامة!"
+  }
+ ],
+ "pics": {
+  "h_pillow": "x_pillow",
+  "h_blanket": "x_blanket",
+  "h_soap": "x_soap"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Il check-in",
+   "steps": [
+    {
+     "options": [
+      "h_welcome"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "h_booking"
+     ]
+    },
+    {
+     "options": [
+      "h_yes"
+     ]
+    },
+    {
+     "options": [
+      "h_room"
+     ]
+    },
+    {
+     "options": [
+      "h_key"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Mi serve qualcosa",
+   "steps": [
+    {
+     "options": [
+      "h_pillow",
+      "h_blanket",
+      "h_soap"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "h_bring"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "La colazione",
+   "steps": [
+    {
+     "options": [
+      "h_breakfast"
+     ]
+    },
+    {
+     "options": [
+      "h_breakfast_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Ascensore e wifi",
+   "steps": [
+    {
+     "options": [
+      "h_lift"
+     ]
+    },
+    {
+     "options": [
+      "h_lift_r"
+     ]
+    },
+    {
+     "options": [
+      "h_wifi"
+     ]
+    },
+    {
+     "options": [
+      "h_wifi_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d4",
+   "title": "Il check-out",
+   "steps": [
+    {
+     "options": [
+      "h_leave"
+     ]
+    },
+    {
+     "options": [
+      "h_bye"
+     ]
+    },
+    {
+     "options": [
+      "goodbye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

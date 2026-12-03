@@ -1,5 +1,5 @@
 // Mars Farm isometric renderer: everything is drawn in code on a 2D canvas.
-import { GRID, REGIONS, CROPS, regionOf, HQ, GOODS } from './sim.js';
+import { GRID, REGIONS, CROPS, regionOf, HQ, GOODS, themeForLevel } from './sim.js';
 import { EMOJI } from './i18n.js';
 
 export const sp = (G, gx, gy, z = 0) => [G.cw / 2 + ((gx - gy) * 32 - G.cam.x) * G.cam.s, G.vy + ((gx + gy) * 16 - z - G.cam.y) * G.cam.s];
@@ -32,10 +32,10 @@ function ell(G, cx, cy, rx, ry, fill, stroke, a0 = 0, a1 = 6.2832) {
 const shadow = (G, x, y, w, h) => diamond(G, x + 0.1, y + 0.12, w, h, 0, 'rgba(50,10,40,.28)');
 
 // ---------- sky and island ----------
-function drawSky(G) {
+function drawSky(G, th) {
   const g = G.g; const W = G.cw; const H = G.ch;
   const gr = g.createLinearGradient(0, 0, 0, H);
-  gr.addColorStop(0, '#1d1450'); gr.addColorStop(0.5, '#7b3a90'); gr.addColorStop(0.85, '#ff8f6e'); gr.addColorStop(1, '#ffc27a');
+  gr.addColorStop(0, th.sky[0]); gr.addColorStop(0.5, th.sky[1]); gr.addColorStop(0.85, th.sky[2]); gr.addColorStop(1, th.sky[3]);
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 70; i++) {
     const x = (hash(i, 3) % 1000) / 1000 * W; const y = (hash(i, 9) % 1000) / 1000 * H * 0.55;
@@ -46,12 +46,12 @@ function drawSky(G) {
   const u = G.u;
   // a blue planet with a ring and a small moon
   const px = W * 0.82 - G.cam.x * 0.02; const py = H * 0.13;
-  ell(G, px, py, u * 7, u * 7, '#4fa8ff'); ell(G, px - u * 2, py - u * 2, u * 3, u * 2, 'rgba(255,255,255,.35)');
+  ell(G, px, py, u * 7, u * 7, th.planet); ell(G, px - u * 2, py - u * 2, u * 3, u * 2, 'rgba(255,255,255,.35)');
   ell(G, px + u * 2.5, py + u * 2.5, u * 3.5, u * 3, 'rgba(20,50,140,.35)');
-  ell(G, W * 0.15, H * 0.2, u * 2.2, u * 2.2, '#d9c7b8'); ell(G, W * 0.15 + u * 0.6, H * 0.2 - u * 0.4, u * 0.7, u * 0.7, '#b8a898');
+  ell(G, W * 0.15, H * 0.2, u * 2.2, u * 2.2, th.moon); ell(G, W * 0.15 + u * 0.6, H * 0.2 - u * 0.4, u * 0.7, u * 0.7, '#b8a898');
   // far dunes
   for (let k = 0; k < 2; k++) {
-    g.fillStyle = k ? '#c9505a' : '#a8405e';
+    g.fillStyle = k ? th.dune[1] : th.dune[0];
     g.beginPath(); g.moveTo(0, H);
     for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, H * (0.88 - k * 0.04) - Math.sin(x * 0.01 + k * 2 - G.cam.x * 0.002) * u * 3 - Math.sin(x * 0.027 + k) * u * 1.5);
     g.lineTo(W, H); g.closePath(); g.fill();
@@ -71,7 +71,7 @@ function drawSlab(G) {
   poly(G, [P(n, n, 0), P(n, 0, 0), P(n, 0, 22), P(n, n, 22)], '#a64229');
 }
 
-function drawGround(G) {
+function drawGround(G, th) {
   const c = G.c; const s = G.cam.s;
   for (let d = 0; d < GRID * 2 - 1; d++) {
     for (let y = 0; y < GRID; y++) {
@@ -79,16 +79,16 @@ function drawGround(G) {
       const open = c.regions[regionOf(x, y)];
       const h = hash(x, y);
       let col;
-      if (open) col = (x + y) % 2 ? '#e2794b' : '#da7045';
-      else col = (x + y) % 2 ? '#b5897e' : '#ad8176';
-      if (open && h % 5 === 0) col = '#e8845a';
+      if (open) col = (x + y) % 2 ? th.open[0] : th.open[1];
+      else col = (x + y) % 2 ? th.closed[0] : th.closed[1];
+      if (open && h % 5 === 0) col = th.open[0];
       diamond(G, x, y, 1, 1, 0, col, open ? 'rgba(120,40,20,.22)' : 'rgba(70,40,50,.25)');
       if (!open) {
         diamond(G, x, y, 1, 1, 0, 'rgba(50,25,60,.22)');
         if (h % 3 === 0) { const [cx, cy] = sp(G, x + 0.5, y + 0.5, 0); ell(G, cx, cy - 3 * s, 10 * s, 6 * s, '#8c6a68'); ell(G, cx - 2 * s, cy - 6 * s, 7 * s, 4 * s, '#a58583'); }
         else if (h % 7 === 1) { const [cx, cy] = sp(G, x + 0.5, y + 0.5, 0); ell(G, cx, cy, 14 * s, 7 * s, 'rgba(60,30,40,.35)'); ell(G, cx, cy - s, 11 * s, 5 * s, 'rgba(0,0,0,.12)'); }
       } else if (h % 11 === 0 && !c.bldAt(x, y)) {
-        const [cx, cy] = sp(G, x + 0.5, y + 0.5, 0); ell(G, cx, cy, 3 * s, 1.5 * s, '#b85a38');
+        const [cx, cy] = sp(G, x + 0.5, y + 0.5, 0); ell(G, cx, cy, 3 * s, 1.5 * s, th.pebble);
       }
     }
   }
@@ -171,11 +171,11 @@ function drawPen(G, b) {
     const ang = G.clock * 0.6 + i * 2.1;
     const gx = b.x + 0.55 + Math.cos(ang) * 0.18 + (i - 1) * 0.12; const gy = b.y + 0.62 + Math.sin(ang * 1.3) * 0.14;
     const [px, py] = sp(G, gx, gy, 0);
-    goat(G, px, py, Math.cos(ang) > 0 ? 1 : -1, gt.s, gt.s === 'eat' ? Math.abs(Math.sin(G.clock * 8)) * 1.2 * s : 0);
+    goat(G, px, py, Math.cos(ang) > 0 ? 1 : -1, gt.s, gt.s === 'eat' ? Math.abs(Math.sin(G.clock * 8)) * 1.2 * s : gt.happy ? Math.abs(Math.sin(G.clock * 7 + i * 1.7)) * 1.5 * s : 0);
   });
   post(x0, y1); post(x1, y1); rail(x0, y1, x1, y1); rail(x1, y0, x1, y1);
-  const milk = b.goats.some((x) => x.s === 'milk'); const hungry = b.goats.some((x) => x.s === 'hungry');
-  if (milk) bubble(G, b.x + 0.5, b.y + 0.5, 30, '🥛'); else if (hungry && G.c.inv.wheat + G.c.inv.corn > 0) bubble(G, b.x + 0.5, b.y + 0.5, 30, EMOJI.wheat);
+  const milk = b.goats.some((x) => x.s === 'milk'); const hungry = b.goats.some((x) => x.s === 'hungry'); const want = b.goats.some((x) => x.want);
+  if (want) bubble(G, b.x + 0.5, b.y + 0.5, 30, '❤️'); else if (milk) bubble(G, b.x + 0.5, b.y + 0.5, 30, '🥛'); else if (hungry && G.c.inv.wheat + G.c.inv.corn > 0) bubble(G, b.x + 0.5, b.y + 0.5, 30, EMOJI.wheat);
 }
 
 // ---------- factories, homes, HQ, spaceport ----------
@@ -328,9 +328,10 @@ function drawLocks(G) {
 export function drawWorld(G) {
   const g = G.g; const c = G.c; const s = G.cam.s;
   g.setTransform(G.dpr, 0, 0, G.dpr, 0, 0);
-  drawSky(G);
+  const th = themeForLevel(c.level);
+  drawSky(G, th);
   drawSlab(G);
-  drawGround(G);
+  drawGround(G, th);
   if (G.placing) {
     for (const p of G.spotsCache || []) diamond(G, p.x, p.y, G.placeW, G.placeW, 0, `rgba(80,255,140,${0.28 + 0.15 * Math.sin(G.clock * 5)})`, 'rgba(255,255,255,.6)');
   }

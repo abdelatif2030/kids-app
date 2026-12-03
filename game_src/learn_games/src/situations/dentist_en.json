@@ -1,0 +1,236 @@
+{
+ "id": "dentist",
+ "lang": "en",
+ "title": "At the dentist",
+ "emoji": "🦷",
+ "bg": "x_hall",
+ "partner": "x_dentist",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hi!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Goodbye!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "See you soon!",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "dn_hello",
+   "voice": "shop",
+   "text": "Hello! Come in, please.",
+   "ar": "أهلًا! ادخل لو سمحت."
+  },
+  {
+   "id": "dn_sit",
+   "voice": "shop",
+   "text": "Sit on the chair.",
+   "ar": "اقعد على الكرسي."
+  },
+  {
+   "id": "dn_scared",
+   "voice": "kid",
+   "text": "I am a little scared.",
+   "ar": "أنا بخاف شوية."
+  },
+  {
+   "id": "dn_dont",
+   "voice": "shop",
+   "text": "Do not worry. It will not hurt.",
+   "ar": "ما تقلقش. مش هتتوجع."
+  },
+  {
+   "id": "dn_open",
+   "voice": "shop",
+   "text": "Open your mouth.",
+   "ar": "افتح بوقك."
+  },
+  {
+   "id": "dn_wide",
+   "voice": "shop",
+   "text": "A little wider, please.",
+   "ar": "شوية كمان لو سمحت."
+  },
+  {
+   "id": "dn_done",
+   "voice": "shop",
+   "text": "All done!",
+   "ar": "خلصنا!"
+  },
+  {
+   "id": "dn_good",
+   "voice": "shop",
+   "text": "Very good! Your teeth are clean.",
+   "ar": "ممتاز! سنانك نضيفة."
+  },
+  {
+   "id": "dn_brush",
+   "voice": "shop",
+   "text": "Brush your teeth two times a day.",
+   "ar": "نضف سنانك مرتين في اليوم."
+  },
+  {
+   "id": "dn_sweets",
+   "voice": "shop",
+   "text": "Do not eat too many sweets.",
+   "ar": "ما تاكلش حلويات كتير."
+  },
+  {
+   "id": "dn_ok",
+   "voice": "kid",
+   "text": "Okay, I will.",
+   "ar": "حاضر، هعمل كده."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Coming in",
+   "steps": [
+    {
+     "options": [
+      "dn_hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "dn_sit"
+     ]
+    },
+    {
+     "options": [
+      "dn_scared"
+     ]
+    },
+    {
+     "options": [
+      "dn_dont"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Open wide",
+   "steps": [
+    {
+     "options": [
+      "dn_open"
+     ]
+    },
+    {
+     "options": [
+      "dn_wide"
+     ]
+    },
+    {
+     "options": [
+      "dn_done"
+     ]
+    },
+    {
+     "options": [
+      "dn_good"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Healthy teeth",
+   "steps": [
+    {
+     "options": [
+      "dn_brush"
+     ]
+    },
+    {
+     "options": [
+      "dn_ok"
+     ]
+    },
+    {
+     "options": [
+      "dn_sweets"
+     ]
+    },
+    {
+     "options": [
+      "dn_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Goodbye",
+   "steps": [
+    {
+     "options": [
+      "dn_good"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

@@ -59,7 +59,7 @@ const CSS = `
 .pt-step.next{animation:gkb 1.2s infinite;background:linear-gradient(180deg,#ffe88a,#ffb030)}
 .pt-step.done{background:linear-gradient(180deg,#bff5c8,#7ad88a);opacity:.85}
 .pt-hint{position:absolute;left:34%;top:calc(var(--u)*15);transform:translateX(-50%);z-index:4;background:rgba(255,255,255,.92);border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.4) calc(var(--u)*3);font-weight:900;font-size:calc(var(--u)*4.2);color:#a82a78;max-width:45%;text-align:center}
-@media (max-aspect-ratio:1/1){.pt-pet{left:50%;height:calc(var(--u)*55);bottom:calc(var(--u)*40)}.pt-steps{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;width:calc(var(--u)*94)}.pt-step{width:calc(var(--u)*22)}.pt-hint{left:50%}}
+@media (max-aspect-ratio:1/1){.pt-pet{left:50%;height:calc(var(--u)*55);bottom:calc(var(--u)*40)}.pt-steps{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;width:calc(var(--u)*94)}.pt-step{width:calc(var(--u)*22)}.pt-hint{left:50%}.pt-pick{flex-wrap:wrap;align-content:center}.pt-card{min-width:72px;height:calc(var(--u)*30)}}
 `;
 
 class Game {

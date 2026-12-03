@@ -103,11 +103,15 @@ flutter:
     - assets/games/clips/
     - assets/games/game_bg.webp
     - assets/games/carnival_race/
+    - assets/games/carnival_race/voice/en/
+    - assets/games/carnival_race/voice/ar/
     - assets/games/carnival_race/models/
     - assets/games/carnival_race/models/Textures/
     - assets/games/carnival_race/art/
     - assets/games/carnival_race/skin/
     - assets/games/jungle_adventure/
+    - assets/games/jungle_adventure/voice/en/
+    - assets/games/jungle_adventure/voice/ar/
     - assets/games/jungle_adventure/skin/
     - assets/games/jungle_adventure/art/
     - assets/games/happy_farm/
@@ -118,22 +122,34 @@ flutter:
     - assets/games/pumpkin_pie/art/
     - assets/games/pumpkin_pie/skin/
     - assets/games/samurai/
+    - assets/games/samurai/voice/en/
+    - assets/games/samurai/voice/ar/
     - assets/games/samurai/skin/
     - assets/games/samurai/art/
     - assets/games/golden_tail/
+    - assets/games/golden_tail/voice/en/
+    - assets/games/golden_tail/voice/ar/
     - assets/games/golden_tail/art/
     - assets/games/golden_tail/skin/
     - assets/games/ocean_defense/
+    - assets/games/ocean_defense/voice/en/
+    - assets/games/ocean_defense/voice/ar/
     - assets/games/ocean_defense/skin/
     - assets/games/ocean_defense/art/
     - assets/games/ocean_defense/models/
     - assets/games/moto_race/
+    - assets/games/moto_race/voice/en/
+    - assets/games/moto_race/voice/ar/
     - assets/games/moto_race/art/
     - assets/games/moto_race/skin/
     - assets/games/rhythm/
+    - assets/games/rhythm/voice/en/
+    - assets/games/rhythm/voice/ar/
     - assets/games/rhythm/art/
     - assets/games/rhythm/skin/
     - assets/games/splash_race/
+    - assets/games/splash_race/voice/en/
+    - assets/games/splash_race/voice/ar/
     - assets/games/splash_race/art/
     - assets/games/splash_race/skin/
     - assets/games/space_store/
@@ -144,6 +160,8 @@ flutter:
     - assets/games/fox_family/skin/
     - assets/games/fox_family/art/
     - assets/games/air_race/
+    - assets/games/air_race/voice/en/
+    - assets/games/air_race/voice/ar/
     - assets/games/air_race/art/
     - assets/games/air_race/skin/
     - assets/games/zombie_rooftop/
@@ -157,6 +175,8 @@ flutter:
     - assets/games/deep_sea/skin/
     - assets/games/deep_sea/art/
     - assets/games/coastal_drive/
+    - assets/games/coastal_drive/voice/en/
+    - assets/games/coastal_drive/voice/ar/
     - assets/games/coastal_drive/models/Textures/
     - assets/games/coastal_drive/models/
     - assets/games/coastal_drive/art/
@@ -493,30 +513,50 @@ flutter:
     - assets/book_stories/r8_61_sharing/
     - assets/book_stories/r8_61_sharing/ar/
     - assets/games/summit_rush/
+    - assets/games/summit_rush/voice/en/
+    - assets/games/summit_rush/voice/ar/
     - assets/games/summit_rush/skin/
     - assets/games/summit_rush/art/
     - assets/games/hero_tower/
+    - assets/games/hero_tower/voice/en/
+    - assets/games/hero_tower/voice/ar/
     - assets/games/hero_tower/art/
     - assets/games/cloud_dash/
+    - assets/games/cloud_dash/voice/en/
+    - assets/games/cloud_dash/voice/ar/
     - assets/games/cloud_dash/art/
     - assets/games/sky_capy/
+    - assets/games/sky_capy/voice/en/
+    - assets/games/sky_capy/voice/ar/
     - assets/games/sky_capy/art/
     - assets/games/marble_dozer/
     - assets/games/
     - assets/games/dune_titans/
+    - assets/games/dune_titans/voice/en/
+    - assets/games/dune_titans/voice/ar/
     - assets/games/dune_titans/art/
     - assets/games/dune_titans/skin/
     - assets/games/dune_titans/models/
     - assets/games/dune_titans/models/Textures/
     - assets/games/castaway_raft/
+    - assets/games/castaway_raft/voice/en/
+    - assets/games/castaway_raft/voice/ar/
     - assets/games/winter_camp/
+    - assets/games/winter_camp/voice/en/
+    - assets/games/winter_camp/voice/ar/
     - assets/games/rain_circuit/
+    - assets/games/rain_circuit/voice/ar/
+    - assets/games/rain_circuit/voice/en/
     - assets/games/rain_circuit/models/Textures/
     - assets/games/rain_circuit/models/
     - assets/games/rain_circuit/art/
     - assets/games/rain_circuit/skin/
     - assets/games/squad_shooter/
+    - assets/games/squad_shooter/voice/en/
+    - assets/games/squad_shooter/voice/ar/
     - assets/games/archer_bridge/
+    - assets/games/archer_bridge/voice/en/
+    - assets/games/archer_bridge/voice/ar/
     - assets/games/alien_sky/
     - assets/games/alien_sky/skin/
     - assets/games/alien_sky/art/
@@ -524,51 +564,100 @@ flutter:
     - assets/games/rhino_summit/skin/
     - assets/games/rhino_summit/art/
     - assets/games/sunset_highway/
+    - assets/games/sunset_highway/voice/ar/
+    - assets/games/sunset_highway/voice/en/
     - assets/games/sunset_highway/skin/
     - assets/games/sunset_highway/art/
     - assets/games/sunset_highway/models/Textures/
     - assets/games/sunset_highway/models/
     - assets/games/girls_world/
+    - assets/games/girls_world/voice/en/
+    - assets/games/girls_world/voice/ar/
+    - assets/games/girls_world/snd/
     - assets/games/girls_world/art/
     - assets/games/butterfly_garden/
+    - assets/games/butterfly_garden/voice/ar/
+    - assets/games/butterfly_garden/voice/en/
     - assets/games/butterfly_garden/art/
     - assets/games/cupcake_shop/
+    - assets/games/cupcake_shop/voice/ar/
+    - assets/games/cupcake_shop/voice/en/
     - assets/games/cupcake_shop/art/
     - assets/games/little_salon/
+    - assets/games/little_salon/voice/ar/
+    - assets/games/little_salon/voice/en/
     - assets/games/little_salon/art/
     - assets/games/baby_and_pet/
+    - assets/games/baby_and_pet/voice/ar/
+    - assets/games/baby_and_pet/voice/en/
     - assets/games/baby_and_pet/art/
     - assets/games/little_princess_dress/
+    - assets/games/little_princess_dress/voice/ar/
+    - assets/games/little_princess_dress/voice/en/
     - assets/games/little_princess_dress/art/
     - assets/games/sunset_highway/art/
     - assets/games/sections/
     - assets/games/sky_jumper/
+    - assets/games/sky_jumper/voice/en/
+    - assets/games/sky_jumper/voice/ar/
     - assets/games/sky_jumper/art/
     - assets/games/temple_army/
+    - assets/games/temple_army/voice/en/
+    - assets/games/temple_army/voice/ar/
     - assets/games/rug_cleaning/
+    - assets/games/rug_cleaning/voice/en/
+    - assets/games/rug_cleaning/voice/ar/
     - assets/games/rug_cleaning/art/
     - assets/games/fashion_queen/
+    - assets/games/fashion_queen/voice/en/
+    - assets/games/fashion_queen/voice/ar/
     - assets/games/fashion_queen/art/
     - assets/games/gummy_squad/
+    - assets/games/gummy_squad/voice/en/
+    - assets/games/gummy_squad/voice/ar/
     - assets/games/barrel_knights/
     - assets/games/sweet_tray/
+    - assets/games/sweet_tray/voice/en/
+    - assets/games/sweet_tray/voice/ar/
     - assets/games/tomb_puzzle/
+    - assets/games/tomb_puzzle/voice/en/
+    - assets/games/tomb_puzzle/voice/ar/
     - assets/games/ice_rink/
+    - assets/games/ice_rink/voice/en/
+    - assets/games/ice_rink/voice/ar/
     - assets/games/ice_rink/art/
     - assets/games/dino_grow/
+    - assets/games/dino_grow/voice/en/
+    - assets/games/dino_grow/voice/ar/
     - assets/games/card_battle/
+    - assets/games/card_battle/voice/en/
+    - assets/games/card_battle/voice/ar/
     - assets/games/card_battle/art/
     - assets/games/viking_sling/
+    - assets/games/viking_sling/voice/en/
+    - assets/games/viking_sling/voice/ar/
     - assets/games/viking_sling/art/
     - assets/games/trick_or_treat/
+    - assets/games/trick_or_treat/voice/ar/
+    - assets/games/trick_or_treat/voice/en/
     - assets/games/trick_or_treat/art/
     - assets/games/nutmeg_rush/
+    - assets/games/nutmeg_rush/voice/en/
+    - assets/games/nutmeg_rush/voice/ar/
     - assets/games/sky_ace/
     - assets/games/gem_quarry/
+    - assets/games/gem_quarry/voice/en/
+    - assets/games/gem_quarry/voice/ar/
     - assets/games/pin_puzzle/
     - assets/games/mars_farm/
+    - assets/games/mars_farm/voice/en/
+    - assets/games/mars_farm/voice/ar/
     - assets/games/hop_world/
+    - assets/games/hop_world/voice/en/
+    - assets/games/hop_world/voice/ar/
     - assets/games/hot_spring/
+    - assets/games/hot_spring/voice/en/
+    - assets/games/hot_spring/voice/ar/
     - assets/games/fizz_runner/
     - assets/games/fizz_runner/skin/
     - assets/games/fizz_runner/art/
@@ -576,13 +665,21 @@ flutter:
     - assets/games/hamster_warrior/
     - assets/games/hamster_warrior/art/
     - assets/games/ball_scoop/
+    - assets/games/ball_scoop/voice/en/
+    - assets/games/ball_scoop/voice/ar/
     - assets/games/ball_scoop/skin/
     - assets/games/ball_scoop/art/
     - assets/games/ice_dragon/
+    - assets/games/ice_dragon/voice/en/
+    - assets/games/ice_dragon/voice/ar/
     - assets/games/honey_farm/
     - assets/games/pearl_divers/
+    - assets/games/pearl_divers/voice/en/
+    - assets/games/pearl_divers/voice/ar/
     - assets/games/pearl_divers/art/
     - assets/games/creator_tycoon/
+    - assets/games/creator_tycoon/voice/ar/
+    - assets/games/creator_tycoon/voice/en/
     - assets/games/creator_tycoon/art/
     - assets/home/home_main.webp
     - assets/home/cartoons_stories.webp

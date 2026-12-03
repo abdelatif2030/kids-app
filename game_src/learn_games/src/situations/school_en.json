@@ -1,0 +1,224 @@
+{
+ "id": "school",
+ "lang": "en",
+ "title": "A new friend at school",
+ "emoji": "🏫",
+ "bg": "x_classroom",
+ "partner": "x_friend_boy",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hi!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "nice_to_meet",
+   "voice": "shop",
+   "text": "Nice to meet you!",
+   "ar": "تشرفت بيك!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Goodbye!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "sc_new",
+   "voice": "kid",
+   "text": "I am new here.",
+   "ar": "أنا جديد هنا."
+  },
+  {
+   "id": "sc_welcome",
+   "voice": "shop",
+   "text": "Welcome! Do you want to play with us?",
+   "ar": "أهلًا بيك! تحب تلعب معانا؟"
+  },
+  {
+   "id": "sc_yes",
+   "voice": "kid",
+   "text": "Yes, I would love to!",
+   "ar": "أيوه، يا ريت!"
+  },
+  {
+   "id": "sc_class",
+   "voice": "shop",
+   "text": "Which class are you in?",
+   "ar": "إنت في أنهي فصل؟"
+  },
+  {
+   "id": "sc_class_r",
+   "voice": "kid",
+   "text": "I am in class two.",
+   "ar": "أنا في الفصل التاني."
+  },
+  {
+   "id": "sc_snack",
+   "voice": "shop",
+   "text": "Do you want to share my snack?",
+   "ar": "تحب تاكل من السناك بتاعي؟"
+  },
+  {
+   "id": "sc_kind",
+   "voice": "kid",
+   "text": "Thank you, you are kind.",
+   "ar": "شكرًا، إنت لطيف."
+  },
+  {
+   "id": "sc_bell",
+   "voice": "shop",
+   "text": "The bell is ringing. Let us go to class!",
+   "ar": "الجرس رن. يلا نروح الفصل!"
+  },
+  {
+   "id": "sc_friends",
+   "voice": "kid",
+   "text": "Can we be friends?",
+   "ar": "ممكن نبقى أصحاب؟"
+  },
+  {
+   "id": "sc_friends_r",
+   "voice": "shop",
+   "text": "Of course! We are friends.",
+   "ar": "طبعًا! إحنا أصحاب."
+  },
+  {
+   "id": "sc_see",
+   "voice": "shop",
+   "text": "See you tomorrow!",
+   "ar": "أشوفك بكرة!"
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "I am new",
+   "steps": [
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "sc_new"
+     ]
+    },
+    {
+     "options": [
+      "sc_welcome"
+     ]
+    },
+    {
+     "options": [
+      "sc_yes"
+     ]
+    },
+    {
+     "options": [
+      "nice_to_meet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Which class?",
+   "steps": [
+    {
+     "options": [
+      "sc_class"
+     ]
+    },
+    {
+     "options": [
+      "sc_class_r"
+     ]
+    },
+    {
+     "options": [
+      "sc_snack"
+     ]
+    },
+    {
+     "options": [
+      "sc_kind"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Let us be friends",
+   "steps": [
+    {
+     "options": [
+      "sc_friends"
+     ]
+    },
+    {
+     "options": [
+      "sc_friends_r"
+     ]
+    },
+    {
+     "options": [
+      "sc_bell"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Going home",
+   "steps": [
+    {
+     "options": [
+      "sc_see"
+     ]
+    },
+    {
+     "options": [
+      "goodbye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

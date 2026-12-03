@@ -5,7 +5,45 @@
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { loadObjModels, fitModel } from '../../cozy_kit/art.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import * as THREE from 'three';
+
+const _relM = new THREE.Matrix4();
+const _invM = new THREE.Matrix4();
+/** G4 perf: merge every mesh under `parent` (except the subtrees in `skip`) into one mesh per
+ *  material, baking each mesh's transform relative to `parent`. Same geometries, same materials,
+ *  same look — only the draw-call count drops. Returns the merged meshes, or null (originals kept)
+ *  if a merge fails. `parent` must sit under an identity-transform root when called. */
+export function mergeParts(parent, skip = new Set()) {
+  parent.updateWorldMatrix(true, true);
+  _invM.copy(parent.matrixWorld).invert();
+  const buckets = new Map();
+  const found = [];
+  parent.traverse((o) => {
+    if (!o.isMesh) return;
+    let p = o;
+    let blocked = false;
+    while (p && p !== parent) { if (skip.has(p)) { blocked = true; break; } p = p.parent; }
+    if (blocked) return;
+    found.push(o);
+    const geo = o.geometry.clone();
+    _relM.multiplyMatrices(_invM, o.matrixWorld);
+    geo.applyMatrix4(_relM);
+    if (!buckets.has(o.material)) buckets.set(o.material, []);
+    buckets.get(o.material).push(geo);
+  });
+  if (!found.length) return [];
+  const out = [];
+  for (const [material, geos] of buckets) {
+    const merged = mergeGeometries(geos, false);
+    for (const g of geos) g.dispose();
+    if (!merged) return null;
+    out.push(new THREE.Mesh(merged, material));
+  }
+  for (const o of found) if (o.parent) o.parent.remove(o);
+  for (const m of out) parent.add(m);
+  return out;
+}
 
 const cache = new Map();
 export function mat(color, emissive = 0, ei = 1) {
@@ -104,6 +142,7 @@ export function makeClownfish() {
     crown.add(ball(0.03, mat(0xff4a6a, 0xff0040, 0.4), Math.cos(a) * 0.16, 0.22, Math.sin(a) * 0.16, 1, 1, 1, 6));
   }
   body.add(crown);
+  mergeParts(body, new Set([tail, ...fins])); // G4: static body parts -> one mesh per material
   return { root, body, tail, fins };
 }
 
@@ -144,6 +183,7 @@ export function makeEnemyFish(kind = 'fish') {
   body.add(cone(0.18, 0.4, mat(kind === 'fast' ? 0xff9a1a : 0x6a2aa8), 0, 0.5, -0.05, 4).rotateX(-0.4));
   const fins = [];
   for (const s of [-1, 1]) { const f = ball(0.14, m, s * 0.38, -0.1, 0.05, 1, 0.2, 0.8, 8); body.add(f); fins.push(f); }
+  mergeParts(body, new Set([tail, ...fins])); // G4: static body parts -> one mesh per material
   return { root, body, tail, fins };
 }
 
@@ -163,9 +203,11 @@ export function makeJelly() {
     const t = new THREE.Group();
     t.position.set(Math.cos(a) * 0.32, 0.25, Math.sin(a) * 0.32);
     for (let k = 0; k < 4; k++) t.add(ball(0.06 - k * 0.008, pink, 0, -0.12 - k * 0.14, 0, 1, 1.6, 1, 6));
+    mergeParts(t); // G4: a tentacle's beads never move relative to each other -> 1 mesh
     body.add(t);
     tentacles.push(t);
   }
+  mergeParts(body, new Set(tentacles)); // G4: bell + rim + eyes -> one mesh per material
   return { root, body, tentacles, tail: null, fins: [] };
 }
 
@@ -193,6 +235,7 @@ export function makePuffer() {
   tail.position.z = -0.8;
   tail.add(ball(0.28, mat(0xe0b020), 0, 0, -0.1, 0.14, 1, 0.6, 10));
   body.add(tail);
+  mergeParts(body, new Set([tail])); // G4: body + belly + 26 spikes + eyes -> one mesh per material
   return { root, body, tail, fins: [] };
 }
 
@@ -243,6 +286,8 @@ export function makeOctopus() {
     body.add(t);
     tentacles.push(segs);
   }
+  // G4: head parts -> one mesh per material (tentacle chains stay live for the instancing in main.js)
+  mergeParts(body, new Set(tentacles.map((segs) => segs[0].parent)));
   return { root, body, tentacles };
 }
 
@@ -258,6 +303,7 @@ export function makeShell() {
     g.add(h);
   }
   g.add(ball(0.18, mat(0xffd0c0), 0, 0, 0, 1, 0.5, 1, 8));
+  mergeParts(g); // G4: the shell spins as one group -> merge its ridges per material
   return g;
 }
 

@@ -1,0 +1,258 @@
+{
+ "id": "breakfast",
+ "lang": "de",
+ "title": "Frühstück zu Hause",
+ "emoji": "🥣",
+ "bg": "x_kitchen",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Guten Morgen!",
+   "ar": "صباح الخير!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "k_hungry",
+   "voice": "shop",
+   "text": "Hast du Hunger?",
+   "ar": "بطنك جعانة؟"
+  },
+  {
+   "id": "k_yes",
+   "voice": "kid",
+   "text": "Ja, ich habe Hunger.",
+   "ar": "أيوه، بطني جعانة."
+  },
+  {
+   "id": "k_what",
+   "voice": "shop",
+   "text": "Was möchtest du zum Frühstück?",
+   "ar": "تحب تفطر إيه؟"
+  },
+  {
+   "id": "k_cereal",
+   "voice": "kid",
+   "text": "Ich möchte Müsli.",
+   "ar": "نفسي في كورن فليكس."
+  },
+  {
+   "id": "k_pancake",
+   "voice": "kid",
+   "text": "Ich möchte einen Pfannkuchen.",
+   "ar": "نفسي في فطيرة."
+  },
+  {
+   "id": "k_yogurt",
+   "voice": "kid",
+   "text": "Ich möchte Joghurt.",
+   "ar": "نفسي في زبادي."
+  },
+  {
+   "id": "k_sandwich",
+   "voice": "kid",
+   "text": "Ich möchte ein Sandwich.",
+   "ar": "نفسي في ساندوتش."
+  },
+  {
+   "id": "k_tea",
+   "voice": "kid",
+   "text": "Ich möchte Tee.",
+   "ar": "نفسي في شاي."
+  },
+  {
+   "id": "k_soon",
+   "voice": "shop",
+   "text": "Gut, es ist gleich fertig.",
+   "ar": "حاضر، هيبقى جاهز بسرعة."
+  },
+  {
+   "id": "k_ready",
+   "voice": "shop",
+   "text": "Das Frühstück ist fertig!",
+   "ar": "الفطار جاهز!"
+  },
+  {
+   "id": "k_wash",
+   "voice": "shop",
+   "text": "Wasch dir zuerst die Hände.",
+   "ar": "إيديك لازم تتغسل الأول."
+  },
+  {
+   "id": "k_wash_ok",
+   "voice": "kid",
+   "text": "Okay, ich wasche mir die Hände.",
+   "ar": "حاضر، هغسل إيديا."
+  },
+  {
+   "id": "k_love",
+   "voice": "shop",
+   "text": "Ich hab dich lieb. Hab einen schönen Tag!",
+   "ar": "بحبك. يوم سعيد!"
+  },
+  {
+   "id": "k_love_kid",
+   "voice": "kid",
+   "text": "Ich hab dich auch lieb!",
+   "ar": "وأنا كمان بحبك!"
+  }
+ ],
+ "pics": {
+  "k_cereal": "x_cereal",
+  "k_pancake": "x_pancake",
+  "k_yogurt": "x_yogurt",
+  "k_sandwich": "x_sandwich",
+  "k_tea": "x_tea"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Guten Morgen!",
+   "steps": [
+    {
+     "options": [
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "k_hungry"
+     ]
+    },
+    {
+     "options": [
+      "k_yes"
+     ]
+    },
+    {
+     "options": [
+      "k_wash"
+     ]
+    },
+    {
+     "options": [
+      "k_wash_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Was zum Frühstück?",
+   "steps": [
+    {
+     "options": [
+      "k_what"
+     ]
+    },
+    {
+     "options": [
+      "k_cereal",
+      "k_pancake",
+      "k_yogurt",
+      "k_sandwich",
+      "k_tea"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "k_soon"
+     ]
+    },
+    {
+     "options": [
+      "k_ready"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Das Frühstück ist fertig",
+   "steps": [
+    {
+     "options": [
+      "k_ready"
+     ]
+    },
+    {
+     "options": [
+      "k_wash"
+     ]
+    },
+    {
+     "options": [
+      "k_wash_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Auf zur Schule",
+   "steps": [
+    {
+     "options": [
+      "k_love"
+     ]
+    },
+    {
+     "options": [
+      "k_love_kid"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

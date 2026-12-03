@@ -1,0 +1,283 @@
+{
+ "id": "train",
+ "lang": "en",
+ "title": "At the train station",
+ "emoji": "🚆",
+ "bg": "x_train_station",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hello!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hi!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Goodbye!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "See you soon!",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "t_where",
+   "voice": "shop",
+   "text": "Where do you want to go?",
+   "ar": "عايز تروح فين؟"
+  },
+  {
+   "id": "t_beach",
+   "voice": "kid",
+   "text": "I want to go to the beach.",
+   "ar": "نفسي أروح الشاطئ."
+  },
+  {
+   "id": "t_zoo",
+   "voice": "kid",
+   "text": "I want to go to the zoo.",
+   "ar": "نفسي أروح حديقة الحيوان."
+  },
+  {
+   "id": "t_park",
+   "voice": "kid",
+   "text": "I want to go to the park.",
+   "ar": "نفسي أروح الحديقة."
+  },
+  {
+   "id": "t_museum",
+   "voice": "kid",
+   "text": "I want to go to the museum.",
+   "ar": "نفسي أروح المتحف."
+  },
+  {
+   "id": "t_one",
+   "voice": "kid",
+   "text": "One ticket, please.",
+   "ar": "تذكرة واحدة لو سمحت."
+  },
+  {
+   "id": "t_two",
+   "voice": "kid",
+   "text": "Two tickets, please.",
+   "ar": "تذكرتين لو سمحت."
+  },
+  {
+   "id": "t_ticket",
+   "voice": "shop",
+   "text": "Here is your ticket.",
+   "ar": "اتفضل تذكرتك."
+  },
+  {
+   "id": "t_platform",
+   "voice": "shop",
+   "text": "The train leaves from platform two.",
+   "ar": "القطر بيمشي من الرصيف رقم اتنين."
+  },
+  {
+   "id": "t_when",
+   "voice": "kid",
+   "text": "When does the train leave?",
+   "ar": "القطر بيمشي إمتى؟"
+  },
+  {
+   "id": "t_soon",
+   "voice": "shop",
+   "text": "In five minutes.",
+   "ar": "بعد خمس دقايق."
+  },
+  {
+   "id": "t_trip",
+   "voice": "shop",
+   "text": "Have a good trip!",
+   "ar": "رحلة سعيدة!"
+  }
+ ],
+ "pics": {
+  "t_beach": "x_beach",
+  "t_zoo": "x_zoo",
+  "t_park": "x_park",
+  "t_museum": "x_museum"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "A ticket",
+   "steps": [
+    {
+     "options": [
+      "t_where"
+     ]
+    },
+    {
+     "options": [
+      "t_beach",
+      "t_zoo",
+      "t_park",
+      "t_museum"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "t_one"
+     ]
+    },
+    {
+     "options": [
+      "t_ticket"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "t_trip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Two tickets",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "t_where"
+     ]
+    },
+    {
+     "options": [
+      "t_beach",
+      "t_zoo",
+      "t_park",
+      "t_museum"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "t_two"
+     ]
+    },
+    {
+     "options": [
+      "t_ticket"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "When does it leave?",
+   "steps": [
+    {
+     "options": [
+      "t_when"
+     ]
+    },
+    {
+     "options": [
+      "t_soon"
+     ]
+    },
+    {
+     "options": [
+      "t_platform"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "t_trip"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Goodbye",
+   "steps": [
+    {
+     "options": [
+      "t_trip"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

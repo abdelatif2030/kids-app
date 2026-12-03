@@ -5,12 +5,16 @@
 // comet. In the box a target slides over the goal: tap when it is outside the keeper's (shown) reach. All characters are original
 // cartoon figures built from shapes in code; no clubs, brands or real players. Nothing leaves the device.
 import * as THREE from 'three';
-import { Match, LEVELS, PITCH, SKINS, LEG_OFF, LANE_LEN, LANE_W, LIVES, DUMMY_R, normalizeSave, buySkin, selectSkin } from './sim.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Match, LEVELS, PITCH, SKINS, LEG_OFF, LANE_LEN, LANE_W, LIVES, DUMMY_R, normalizeSave, buySkin, selectSkin, venueLook } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const NUTMEG_CLIPS = { trick: 3, near: 2, bump: 2, pickup: 2, nitro: 2, win: 2, lose: 2, count: 1, refill: 1 };
 
 const S = {
-  title: ['سكة الكورة', 'NUTMEG RUSH'], play: ['العب', 'PLAY'], levels: ['المراحل', 'LEVELS'], balls: ['الكور', 'BALLS'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'],
+  title: ['كورة الحارة', 'HARA FOOTBALL'], play: ['العب', 'PLAY'], levels: ['المراحل', 'LEVELS'], balls: ['الكور', 'BALLS'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'],
   back: ['رجوع', 'Back'], sound: ['الصوت', 'Sound'], paused: ['استراحة', 'PAUSED'], resume: ['كمّل', 'RESUME'], restart: ['إعادة', 'RETRY'], home: ['الرئيسية', 'HOME'], next: ['التالي', 'NEXT'],
   select: ['اختار المرحلة', 'SELECT LEVEL'], locked: ['خلّص المرحلة اللي قبلها', 'Finish the level before'], start: ['يلا!', "LET'S GO!"], level: ['المرحلة', 'LEVEL'],
   tip1: ['ابعد عن الممرات الحمرا الوامضة', 'Dodge the flashing RED lanes'], tip2: ['مرّر الكورة بين رجلين المدافع!', "Roll the ball between a defender's legs!"],
@@ -18,6 +22,7 @@ const S = {
   tip5: ['في الشباك دوس لما الدايرة تبقى خضرا', 'At the goal, TAP when the ring is GREEN'],
   how: ['اسحب صباعك عشان تحرّك الكورة', 'Drag your finger to roll the ball'],
   nutmeg: ['بين الرجلين!', 'NUTMEG!'], onetwo: ['تمريرة وراجعة!', 'ONE-TWO!'], stolen: ['اتسرقت!', 'STOLEN!'], dodge: ['فلتّ منه!', 'DODGE!'],
+  refill: ['العيال جابوا كور تانية! كمّل لعب ⚽', 'The kids fetched more balls! Play on! ⚽'],
   comet: ['🔥 كرة نار!! 🔥', '🔥 FLAMING COMET! 🔥'], burn: ['حرقتو!', 'BURNED THROUGH!'], goal: ['جووووول!', 'GOOOAL!'], save: ['الحارس صدّها! جرّب تاني', 'SAVED! Try again'],
   shootHint: ['دوس لما الدايرة تبقى خضرا!', 'TAP when the ring is GREEN!'], shootGo: ['اضرب!', 'SHOOT!'], shootWait: ['استنى...', 'WAIT...'],
   tricks: ['حركات', 'Tricks'], time: ['الوقت', 'Time'], coins: ['العملات', 'Coins'], score: ['النقاط', 'Score'], won: ['جووووول! 🏆', 'GOAL! 🏆'],
@@ -38,6 +43,46 @@ const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
 const BM = (c, op = 1, add = false) => new THREE.MeshBasicMaterial({ color: c, transparent: op < 1 || add, opacity: op, depthWrite: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, side: THREE.DoubleSide });
 function mesh(g, m, x, y, z, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; }
+// G4 perf: merge a group's static child meshes into one mesh per material instance
+// (transforms baked relative to the group; skipped subtrees are left untouched).
+// Returns a Map material -> merged Mesh, or null (originals kept) if merging failed.
+function mergeParts(parent, skip = new Set()) {
+  parent.updateWorldMatrix(true, true);
+  const inv = new THREE.Matrix4().copy(parent.matrixWorld).invert();
+  const rel = new THREE.Matrix4();
+  const buckets = new Map();
+  parent.traverse((o) => {
+    if (o === parent || !o.isMesh) return;
+    let p = o, skipped = false;
+    while (p && p !== parent) { if (skip.has(p)) { skipped = true; break; } p = p.parent; }
+    if (skipped) return;
+    if (!buckets.has(o.material)) buckets.set(o.material, []);
+    buckets.get(o.material).push(o);
+  });
+  const out = new Map();
+  for (const [material, meshes] of buckets) {
+    if (meshes.length < 2) continue;
+    const geos = [];
+    for (const o of meshes) {
+      let geo = o.geometry.clone();
+      if (geo.index) geo = geo.toNonIndexed();
+      rel.multiplyMatrices(inv, o.matrixWorld);
+      geo.applyMatrix4(rel);
+      geos.push(geo);
+    }
+    const merged = mergeGeometries(geos, false);
+    for (const geo of geos) geo.dispose();
+    if (!merged) return null;
+    out.set(material, { merged, meshes });
+  }
+  for (const { merged, meshes } of out.values()) {
+    for (const o of meshes) if (o.parent) o.parent.remove(o);
+    parent.add(new THREE.Mesh(merged, meshes[0].material));
+  }
+  return out;
+}
+const _coinDummy = new THREE.Object3D(); // scratch for the coin instancing in _render
+_coinDummy.rotation.order = 'YXZ';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const WX = (x) => -x; // the camera looks along +z, so screen-right is world -x
 
@@ -74,6 +119,7 @@ function makePlayer(shirt, shorts, skin, hair, keeper = false) {
   head.add(mesh(geo.sphere, M(skin), 0, 0, 0, 1.55, 1.5, 1.5), mesh(geo.sphere, M(hair), 0, 0.42, -0.12, 1.6, 0.95, 1.55));
   for (const s of [-1, 1]) head.add(mesh(geo.sphere, white, s * 0.36, 0.05, 0.66, 0.4, 0.46, 0.2), mesh(geo.sphere, M(0x101018), s * 0.36, 0.03, 0.78, 0.2, 0.24, 0.1), mesh(geo.sphere, M(skin), s * 0.78, 0, 0, 0.3, 0.4, 0.2));
   head.add(mesh(geo.box, M(0x6a2a2a), 0, -0.38, 0.72, 0.5, 0.1, 0.06));
+  mergeParts(head); // G4: face+ears / eye-whites / pupils -> one mesh per material (the head itself never articulates)
   u.stars = new THREE.Group(); for (let i = 0; i < 3; i++) u.stars.add(mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0xffe04a }), Math.cos(i * 2.1) * 1.0, 0, Math.sin(i * 2.1) * 1.0, 0.4, 0.4, 0.4));
   u.stars.position.y = 5.7; u.stars.visible = false; g.add(u.stars);
   u.shadow = mesh(geo.circle, new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35 }), 0, 0.04, 0, 4, 4, 4); u.shadow.rotation.x = -Math.PI / 2; g.add(u.shadow);
@@ -87,6 +133,10 @@ class Game {
     this.age = Number(config.age) || 5; this.base = config.base || './';
     this.save = normalizeSave(config.save);
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: NUTMEG_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('nm-style')) document.head.append(h('style', { id: 'nm-style' }, css('nm', '#1f6ae0', '#0a2470', '#ffe04a') + `
 .nm-menu{display:flex;flex-direction:column;gap:${U(1.6)};width:100%}.nm-row{display:flex;justify-content:space-between;width:100%;font-weight:900;font-size:${U(3.6)}}
 .nm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:${U(1.6)};width:100%}.nm-lvl{border:${U(.5)} solid #fff;border-radius:${U(3)};font-family:inherit;color:#fff;font-weight:900;padding:${U(1.2)};display:flex;flex-direction:column;align-items:center;gap:${U(.4)};font-size:${U(3)};min-height:${U(22)};cursor:pointer;justify-content:center;background:linear-gradient(180deg,#2fa84a,#12662a)}.nm-lvl.lock{filter:grayscale(1) brightness(.6)}
@@ -139,17 +189,22 @@ class Game {
     const sc = (this.scene = new THREE.Scene());
     sc.background = new THREE.Color(0x070d26); sc.fog = new THREE.Fog(0x070d26, 70, 240);
     this.camera = new THREE.PerspectiveCamera(70, 1, 0.3, 500);
-    sc.add(new THREE.HemisphereLight(0x9ab4ff, 0x1d3a22, 1.45));
+    this._hemi = new THREE.HemisphereLight(0x9ab4ff, 0x1d3a22, 1.45); sc.add(this._hemi);
     const sun = new THREE.DirectionalLight(0xfff2dc, 1.15); sun.position.set(25, 60, -15); sc.add(sun);
     this.ballLight = new THREE.PointLight(0xffffff, 0, 28, 1.6); sc.add(this.ballLight);
     // grass: dark surround + 17 stripes
     sc.add(mesh(geo.box, M(0x14341c), 0, -0.3, L / 2, 220, 0.2, 260));
-    for (let i = 0; i < Math.ceil((L + 8) / 6.4); i++) sc.add(mesh(geo.box, M(i % 2 ? 0x2c8a3c : 0x35a048), 0, -0.05, -3 + i * 6.4 + 3.2, PITCH.W + 4, 0.1, 6.4));
-    // white lines
-    const line = (x, z, w, d) => sc.add(mesh(geo.box, BM(0xffffff, 0.9), x, 0.03, z, w, 0.02, d));
+    const grassG = new THREE.Group(); sc.add(grassG); // G4: stripes merge per material below
+    for (let i = 0; i < Math.ceil((L + 8) / 6.4); i++) grassG.add(mesh(geo.box, M(i % 2 ? 0x2c8a3c : 0x35a048), 0, -0.05, -3 + i * 6.4 + 3.2, PITCH.W + 4, 0.1, 6.4));
+    mergeParts(grassG);
+    // white lines (one shared material, merged into a single mesh — G4)
+    const lineMat = BM(0xffffff, 0.9);
+    const lineG = new THREE.Group(); sc.add(lineG);
+    const line = (x, z, w, d) => lineG.add(mesh(geo.box, lineMat, x, 0.03, z, w, 0.02, d));
     line(-HW, L / 2, 0.3, L); line(HW, L / 2, 0.3, L); line(0, 0, PITCH.W, 0.3); line(0, L, PITCH.W, 0.3); line(0, L / 2, PITCH.W, 0.3);
     line(-12, (L + PITCH.BOX_Z) / 2, 0.3, L - PITCH.BOX_Z); line(12, (L + PITCH.BOX_Z) / 2, 0.3, L - PITCH.BOX_Z); line(0, PITCH.BOX_Z, 24.3, 0.3);
-    const cc = mesh(geo.ring, BM(0xffffff, 0.9), 0, 0.03, L / 2, 6, 6, 6); cc.rotation.x = -Math.PI / 2; sc.add(cc);
+    const cc = mesh(geo.ring, lineMat, 0, 0.03, L / 2, 6, 6, 6); cc.rotation.x = -Math.PI / 2; lineG.add(cc);
+    mergeParts(lineG);
     this._goal(); this._stands(); this._lights();
     // the ball
     this.ball = new THREE.Group(); this.ballMesh = new THREE.Group(); this.ball.add(this.ballMesh); sc.add(this.ball);
@@ -158,6 +213,7 @@ class Game {
     const dirs = []; const p = (1 + Math.sqrt(5)) / 2;
     for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { dirs.push([0, a, b * p], [a, b * p, 0], [b * p, 0, a]); }
     for (const d of dirs) { const v = new THREE.Vector3(...d).normalize(); const pt = new THREE.Mesh(geo.circle, this.patchMat); pt.scale.set(0.5, 0.5, 1); pt.position.copy(v).multiplyScalar(0.553); pt.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), v); this.ballMesh.add(pt); this.patches.push(pt); }
+    mergeParts(this.ballMesh, new Set([this.ballBase])); // G4: the 12 patches share one material -> one mesh (still recoloured by skinApply via patchMat)
     this.glowTex = glowTexture();
     this.glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffa030, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
     this.ball.add(this.glow);
@@ -193,10 +249,11 @@ class Game {
 
   _stands() {
     const sc = this.scene, L = PITCH.L, HW = PITCH.W / 2, people = [];
+    const tierG = new THREE.Group(); sc.add(tierG); // G4: all tiers share one material -> merged below
     const steps = (x0, z0, len, dirX, dirZ, rows) => { // tiered concrete + people; dirX/dirZ point away from the pitch
       for (let r = 0; r < rows; r++) {
         const off = 4 + r * 2.2, y = 1 + r * 1.8, ax = dirX ? x0 + dirX * off : 0, az = dirZ ? z0 + dirZ * off : 0;
-        if (dirX) sc.add(mesh(geo.box, M(0x2a3350), ax, y / 2, z0 + len / 2, 2.2, y, len)); else sc.add(mesh(geo.box, M(0x2a3350), x0 + len / 2, y / 2, az, len, y, 2.2));
+        if (dirX) tierG.add(mesh(geo.box, M(0x2a3350), ax, y / 2, z0 + len / 2, 2.2, y, len)); else tierG.add(mesh(geo.box, M(0x2a3350), x0 + len / 2, y / 2, az, len, y, 2.2));
         for (let i = 0; i < len / 1.4; i++) {
           const along = 0.7 + i * 1.4;
           if (dirX) people.push([ax, y + 0.5, z0 + along]); else people.push([x0 + along, y + 0.5, az]);
@@ -205,15 +262,20 @@ class Game {
     };
     steps(HW + 3, -10, L + 20, 1, 0, 5); steps(-HW - 3, -10, L + 20, -1, 0, 5);
     steps(-HW - 3, L + 9, PITCH.W + 6, 0, 1, 4); steps(-HW - 3, -9, PITCH.W + 6, 0, -1, 3);
+    mergeParts(tierG);
     const cols = [0xff5a5a, 0x5aa8ff, 0xffd23a, 0xffffff, 0x6aeaa0, 0xff8ac8, 0xff9a3a];
-    this.crowd = new THREE.InstancedMesh(geo.sphere, new THREE.MeshLambertMaterial({ color: 0xffffff }), people.length);
+    // G4: the crowd is ~1,100 far-away dots — a dedicated low-poly sphere (was the shared 14x10
+    // sphere: ~278k of the level's triangles). Same size, same colours, same bounce.
+    this.crowd = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 7, 5), new THREE.MeshLambertMaterial({ color: 0xffffff }), people.length);
     const col = new THREE.Color(); this.people = people.map((p, i) => ({ x: p[0], y: p[1], z: p[2], ph: (i * 7.31) % 6.28 }));
     people.forEach((p, i) => { col.setHex(cols[(i * 5 + (i >> 3)) % cols.length]); this.crowd.setColorAt(i, col); });
     this.crowd.instanceColor.needsUpdate = true; sc.add(this.crowd); this._crowdMat(0);
-    // ad boards (plain colour panels, no brands)
+    // ad boards (plain colour panels, no brands) — G4: merged per panel colour below
     const pan = [0xe83a5a, 0x3a8ae8, 0xffd23a, 0x3ae8a8];
-    for (let i = 0; i < Math.ceil((L + 6) / 5.5); i++) for (const s of [-1, 1]) sc.add(mesh(geo.box, M(pan[i % 4], pan[i % 4] & 0x555555), s * (HW + 1.4), 0.6, i * 5.5 - 3, 0.4, 1.2, 5.2));
-    for (let i = 0; i < 7; i++) sc.add(mesh(geo.box, M(pan[i % 4], pan[i % 4] & 0x555555), -HW + 2.5 + i * 5, 0.6, L + 7.5, 5.2, 1.2, 0.4));
+    const boardG = new THREE.Group(); sc.add(boardG);
+    for (let i = 0; i < Math.ceil((L + 6) / 5.5); i++) for (const s of [-1, 1]) boardG.add(mesh(geo.box, M(pan[i % 4], pan[i % 4] & 0x555555), s * (HW + 1.4), 0.6, i * 5.5 - 3, 0.4, 1.2, 5.2));
+    for (let i = 0; i < 7; i++) boardG.add(mesh(geo.box, M(pan[i % 4], pan[i % 4] & 0x555555), -HW + 2.5 + i * 5, 0.6, L + 7.5, 5.2, 1.2, 0.4));
+    mergeParts(boardG);
   }
   _crowdMat(t, amp = 0) {
     const d = this._dummy || (this._dummy = new THREE.Object3D());
@@ -223,14 +285,19 @@ class Game {
 
   _lights() {
     const sc = this.scene, L = PITCH.L, tex = glowTexture('rgba(255,255,240,1)');
+    const poleG = new THREE.Group(); sc.add(poleG); // G4: poles share one material -> merged
+    const lampMat = new THREE.MeshBasicMaterial({ color: 0xfffff0 }); // G4: one shared lamp material (was one per lamp)
     for (const [x, z] of [[-27, 8], [27, 8], [-27, L - 8], [27, L - 8], [-27, L / 2], [27, L / 2]]) {
-      sc.add(mesh(geo.cyl, M(0x555a6a), x, 15, z, 0.9, 30, 0.9));
+      poleG.add(mesh(geo.cyl, M(0x555a6a), x, 15, z, 0.9, 30, 0.9));
       const head = new THREE.Group(); head.position.set(x, 31, z);
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) head.add(mesh(geo.box, new THREE.MeshBasicMaterial({ color: 0xfffff0 }), (i - 1) * 2.2, j * 2.2, 0, 2, 2, 0.4));
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 2; j++) head.add(mesh(geo.box, lampMat, (i - 1) * 2.2, j * 2.2, 0, 2, 2, 0.4));
       head.add(mesh(geo.box, M(0x3a3f4a), 0, 1, -0.3, 7, 5, 0.3));
-      head.lookAt(0, 0, z); sc.add(head);
+      head.lookAt(0, 0, z);
+      mergeParts(head); // G4: 6 lamps -> 1 mesh inside each head (the back plate is a different material, stays)
+      sc.add(head);
       const gl = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, color: 0xfffadc, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, depthWrite: false })); gl.scale.set(26, 26, 1); gl.position.set(x + (x < 0 ? 1 : -1) * 2, 32, z); sc.add(gl);
     }
+    mergeParts(poleG);
   }
 
   skinApply() {
@@ -301,11 +368,11 @@ class Game {
 
   showMenu() {
     this.mode = 'menu'; this.m = null; this._clear(); this.sound.crowd(true); this.sound.excite(0.2); this.menuT = 0;
-    const ar = I.getLang() !== 'en', i = Math.min(this.save.unlocked - 1, 4), d = LEVELS[i];
-    const lv = h('div', { class: 'nm-lvname' }, `${tx('levelN')} ${I.num(i + 1)} - ${ar ? d.ar : d.en}`.toUpperCase());
+    const ar = I.getLang() !== 'en', i = Math.min(this.save.unlocked - 1, LEVELS.length - 1), d = LEVELS[i];
+    const lv = h('div', { class: 'nm-lvname' }, `${tx('levelN')} ${I.num(i + 1)} - ${ar ? d.ar : d.en} • ${ar ? 'ضد' : 'VS'} ${ar ? d.team.ar : d.team.en}`.toUpperCase());
     this.layer.append(h('div', { class: 'nm-coinpill' }, '🪙', h('span', {}, I.num(this.save.coins))));
     this.layer.append(h('div', { class: 'nm-menu2' },
-      h('div', { class: 'nm-title2' }, ar ? h('b', {}, tx('title')) : [document.createTextNode('NUTMEG'), h('b', {}, 'RUSH')]), h('div', { class: 'nm-ribbon' }, tx('youAre')), lv,
+      h('div', { class: 'nm-title2' }, ar ? h('b', {}, tx('title')) : [document.createTextNode('HARA'), h('b', {}, 'FOOTBALL')]), h('div', { class: 'nm-ribbon' }, tx('youAre')), lv,
       h('button', { class: 'nm-play', onclick: () => { this.sound.play('whistle'); this.showBrief(i); } }, '▶ ', tx('play')),
       h('div', { class: 'nm-tiles' },
         h('button', { class: 'nm-tile', onclick: () => { this.sound.play('tap'); this.showLevels(); } }, h('i', {}, '▦'), tx('levels')),
@@ -316,7 +383,7 @@ class Game {
 
   showLevels() {
     this._clear(); const ar = I.getLang() !== 'en';
-    const cards = LEVELS.map((d, i) => { const lock = i + 1 > this.save.unlocked, st = this.save.stars[i] || 0; return h('button', { class: `nm-lvl${lock ? ' lock' : ''}`, onclick: () => { if (lock) { this.hint(tx('locked')); return; } this.sound.play('tap'); this.showBrief(i); } }, h('span', { style: `font-size:${U(7)}` }, I.num(i + 1)), h('span', {}, ar ? d.ar : d.en), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) || '☆')); });
+    const cards = LEVELS.map((d, i) => { const lock = i + 1 > this.save.unlocked, st = this.save.stars[i] || 0; return h('button', { class: `nm-lvl${lock ? ' lock' : ''}`, onclick: () => { if (lock) { this.hint(tx('locked')); return; } this.sound.play('tap'); this.showBrief(i); } }, h('span', { style: `font-size:${U(7)}` }, I.num(i + 1)), h('span', {}, ar ? d.ar : d.en), h('span', { style: `font-size:${U(3)};opacity:.85` }, `⚔ ${ar ? d.team.ar : d.team.en}`), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) || '☆')); });
     this._card(h('div', { class: 'nm-title' }, tx('select')), h('div', { class: 'nm-grid' }, cards), h('button', { class: 'nm-btn dark', onclick: () => this.showMenu() }, tx('back')));
     this.hintEl = h('div', { class: 'nm-hint' }); this.layer.append(this.hintEl); this._soundPill();
   }
@@ -340,7 +407,7 @@ class Game {
 
   showSettings() {
     this._clear();
-    const b = h('button', { class: 'nm-btn', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.post({ type: 'save', save: this.save }); b.textContent = `${this.save.muted ? '🔇' : '🔊'} ${tx('sound')}`; this.sound.play('tap'); } }, `${this.save.muted ? '🔇' : '🔊'} ${tx('sound')}`);
+    const b = h('button', { class: 'nm-btn', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); this.post({ type: 'save', save: this.save }); b.textContent = `${this.save.muted ? '🔇' : '🔊'} ${tx('sound')}`; this.sound.play('tap'); } }, `${this.save.muted ? '🔇' : '🔊'} ${tx('sound')}`);
     this._card(h('div', { class: 'nm-title' }, '⚙️ ', tx('settings')), b, h('div', { class: 'nm-small' }, tx('how')), h('button', { class: 'nm-btn dark', onclick: () => this.showMenu() }, tx('back')));
     this._soundPill();
   }
@@ -350,11 +417,26 @@ class Game {
   }
 
   _newMatch(i) {
+    this.voice.say('count');
     this.m = new Match({ level: i, seed: (Date.now() & 0xff) + 1, easy: this.age <= 4 });
     this._clearActors(); this._buildActors(); this.fx = []; this.shake = 0; this.camInit = false; this.celebrate = 0;
   }
 
+  // Certification Sweep B: repaint the night in the venue's colours.
+  _applyVenue(v) {
+    const T = venueLook(v);
+    this.scene.background.set(T.bg);
+    this.scene.fog.color.set(T.bg);
+    this._hemi.color.set(T.hemi);
+    if (this.crowd && this.people) {
+      const col = new THREE.Color();
+      this.people.forEach((p, i) => { col.set(T.crowd[(i * 5 + (i >> 3)) % T.crowd.length]); this.crowd.setColorAt(i, col); });
+      this.crowd.instanceColor.needsUpdate = true;
+    }
+  }
+
   startLevel() {
+    this._applyVenue(LEVELS[this.levelIdx || 0].venue);
     this._clear(); this.mode = 'play'; this.paused = false; this.sound.crowd(true); this.sound.excite(0.3);
     this.hudCoins = h('span', {}, '0'); this.hudLevel = h('span'); this.livesEl = h('div', { class: 'nm-pill nm-lives' }, ...[0, 1, 2].map(() => h('i'))); this.lastLives = -1; this.lastCoins = -1;
     const pause = h('button', { class: 'nm-round', 'aria-label': tx('paused'), onclick: () => this.togglePause() }, '⏸');
@@ -379,19 +461,20 @@ class Game {
 
   _finish(r) {
     const i = this.levelIdx, sv = this.save;
-    sv.stars[i] = Math.max(sv.stars[i], r.stars); sv.unlocked = Math.max(sv.unlocked, Math.min(5, i + 2)); sv.coins += r.coins; sv.goals += 1; sv.tricks += r.tricks; sv.best[i] = Math.max(sv.best[i], r.score);
+    sv.stars[i] = Math.max(sv.stars[i], r.stars); sv.unlocked = Math.max(sv.unlocked, Math.min(LEVELS.length, i + 2)); sv.coins += r.coins; sv.goals += 1; sv.tricks += r.tricks; sv.best[i] = Math.max(sv.best[i] || 0, r.score);
     this.post({ type: 'save', save: sv });
-    this.sound.play('win'); this.mode = 'result';
+    this.sound.play('win'); this.voice.say('win'); this.mode = 'result';
     if (this.shootBtn) { this.shootBtn.remove(); this.shootBtn = null; }
     const row = (a, b) => h('div', { class: 'nm-row' }, h('span', {}, a), h('span', {}, b));
     const stars = h('div', { class: 'nm-stars' }, ...[1, 2, 3].map((n) => h('span', { class: n <= r.stars ? '' : 'off' }, '⭐')));
     this.layer.append(h('div', { class: 'nm-dim', style: 'background:rgba(5,8,25,.45)' }, h('div', { class: 'nm-white' }, h('h2', {}, tx('goal')), stars, h('p', {}, tx('win')),
       row(tx('score'), I.num(r.score)), row(`🦵 ${tx('nut')}`, I.num(r.stats.nutmegs)), row(`🔵 ${tx('one')}`, I.num(r.stats.onetwos)), row(`💨 ${tx('dod')}`, I.num(r.stats.dodges)), row(`🪙 ${tx('coins')}`, `+${I.num(r.coins)}`),
-      i < 4 ? h('button', { class: 'nm-red', onclick: () => this.showBrief(i + 1) }, '▶ ', tx('next')) : h('button', { class: 'nm-red', onclick: () => this.showBrief(i) }, '↻ ', tx('tryAgain')),
+      i < LEVELS.length - 1 ? h('button', { class: 'nm-red', onclick: () => this.showBrief(i + 1) }, '▶ ', tx('next')) : h('button', { class: 'nm-red', onclick: () => this.showBrief(i) }, '↻ ', tx('tryAgain')),
       h('button', { class: 'nm-navy', onclick: () => this.showMenu() }, '⌂ ', tx('menu')))));
   }
 
   _fail(r) {
+    this.voice.say('lose');
     const i = this.levelIdx, sv = this.save; sv.coins += r.coins; this.post({ type: 'save', save: sv });
     this.mode = 'result'; if (this.shootBtn) { this.shootBtn.remove(); this.shootBtn = null; } this.hideTip();
     const saved = r.reason === 'saved';
@@ -401,7 +484,7 @@ class Game {
   }
 
   // ---------- actors ----------
-  _clearActors() { for (const g of [...this.defMeshes, ...this.mateMeshes]) { this.scene.remove(g.g); if (g.lane) this.scene.remove(g.lane); if (g.lane2) this.scene.remove(g.lane2); } for (const g of this.dummyMeshes || []) this.scene.remove(g); for (const o of this.coinMeshes || []) this.scene.remove(o.g); this.defMeshes = []; this.mateMeshes = []; this.dummyMeshes = []; this.coinMeshes = []; }
+  _clearActors() { for (const g of [...this.defMeshes, ...this.mateMeshes]) { this.scene.remove(g.g); if (g.lane) this.scene.remove(g.lane); if (g.lane2) this.scene.remove(g.lane2); } for (const g of this.dummyMeshes || []) this.scene.remove(g); if (this.dummyGroup) { this.scene.remove(this.dummyGroup); this.dummyGroup = null; } if (this.coinDisc) { this.scene.remove(this.coinDisc); this.coinDisc = null; } if (this.coinStar) { this.scene.remove(this.coinStar); this.coinStar = null; } this.defMeshes = []; this.mateMeshes = []; this.dummyMeshes = []; this.coinMeshes = []; }
   _buildActors() {
     const kits = [[0xe0242a, 0x7a0a10, 0xf0b890, 0x2a1a10], [0xd01a3a, 0x5a0a20, 0xc88a60, 0x111111], [0xe8481a, 0x6a1a0a, 0xe8a880, 0x6a3a1a], [0xc81a5a, 0x4a0a2a, 0x8a5a3a, 0x1a1a1a]];
     for (const d of this.m.defenders) {
@@ -413,16 +496,24 @@ class Game {
       this.defMeshes.push({ g, lane, lane2, mark, gap, d, ph: d.id * 1.7 });
     }
     for (const mt of this.m.mates) { const g = makePlayer(0x5ac8ff, 0x1a5a9a, 0xf0b890, 0x2a3a5a); g.scale.setScalar(0.85); this.scene.add(g); const ring = mesh(geo.ring, BM(0x5ac8ff, 0.7), 0, 0.1, 0, 3.2, 3.2, 3.2); ring.rotation.x = -Math.PI / 2; g.add(ring); this.mateMeshes.push({ g, mt, ring }); }
+    // G4: training dummies never move — build them all into one group and merge per material
+    // (13 dummies x 4 parts = 52 meshes become 2: dark bases + yellow bodies).
+    const dummyG = new THREE.Group(); this.scene.add(dummyG); this.dummyGroup = dummyG;
     for (const d of this.m.dummies) {
       const g = new THREE.Group(), yel = M(0xffc61a, 0x4a3600);
       g.add(mesh(geo.cyl, M(0x3a3f4a), 0, 0.15, 0, 1.5, 0.3, 1.5), mesh(geo.cyl, yel, 0, 1.9, 0, 0.55, 3.2, 0.55), mesh(geo.sphere, yel, 0, 1.95, 0, 1.45, 1.9, 0.75), mesh(geo.sphere, yel, 0, 3.55, 0, 0.8, 0.8, 0.8));
-      g.position.set(WX(d.x), 0, d.z); this.scene.add(g); this.dummyMeshes.push(g);
+      g.position.set(WX(d.x), 0, d.z); dummyG.add(g);
     }
+    mergeParts(dummyG);
+    // G4: coins were 2 meshes each in their own group — now two InstancedMeshes (disc + star)
+    // whose matrices _render writes every frame with the same spin/bob as before.
     const coinMat = new THREE.MeshBasicMaterial({ color: 0xffc21a }), coinRim = new THREE.MeshBasicMaterial({ color: 0xffe880 });
-    for (const c of this.m.coinList) {
-      const g = new THREE.Group(); const disc = mesh(geo.cyl, coinMat, 0, 0, 0, 0.9, 0.16, 0.9); disc.rotation.x = Math.PI / 2; const star = mesh(geo.cyl, coinRim, 0, 0, 0.09, 0.5, 0.05, 0.5); star.rotation.x = Math.PI / 2; g.add(disc, star);
-      g.position.set(WX(c.x), 0.95, c.z); this.scene.add(g); this.coinMeshes.push({ g, c });
-    }
+    const nCoins = this.m.coinList.length;
+    this.coinDisc = new THREE.InstancedMesh(geo.cyl, coinMat, Math.max(1, nCoins));
+    this.coinStar = new THREE.InstancedMesh(geo.cyl, coinRim, Math.max(1, nCoins));
+    this.coinDisc.frustumCulled = false; this.coinStar.frustumCulled = false;
+    this.scene.add(this.coinDisc); this.scene.add(this.coinStar);
+    this.coinMeshes = this.m.coinList.map((c) => ({ c }));
   }
 
   // ---------- loop ----------
@@ -438,21 +529,22 @@ class Game {
       switch (e.type) {
         case 'tackleWarn': this.sound.play('warn'); break;
         case 'slide': this.sound.play('slide'); break;
-        case 'nutmeg': this.sound.play('nutmeg'); this.say('nutmeg', 'yellow'); this._burst(this.ball.position, 0xffe04a, 14); this.sound.excite(0.6); break;
-        case 'onetwo': this.sound.play('onetwo'); this.sound.play('kick'); this.say('onetwo', 'cyan'); this._burst(this.ball.position, 0x5ac8ff, 14); this.hideTip(); break;
-        case 'dodge': this.sound.play('dodge'); this.say('dodge', 'cyan'); break;
-        case 'stolen': this.sound.play('stolen'); this.say('stolen', 'red'); this.shake = 0.7; this.sound.excite(0.15); break;
-        case 'burn': this.sound.play('burn'); this.say('burn', 'yellow'); this._burst(this.ball.position, 0xff6a1a, 24); break;
-        case 'cometOn': this.sound.play('comet'); this.say('comet'); this.sound.excite(0.9); break;
+        case 'nutmeg': this.sound.play('nutmeg'); this.voice.say('trick'); this.say('nutmeg', 'yellow'); this._burst(this.ball.position, 0xffe04a, 14); this.sound.excite(0.6); break;
+        case 'onetwo': this.sound.play('onetwo'); this.sound.play('kick'); this.voice.say('trick'); this.say('onetwo', 'cyan'); this._burst(this.ball.position, 0x5ac8ff, 14); this.hideTip(); break;
+        case 'dodge': this.sound.play('dodge'); this.voice.say('near'); this.say('dodge', 'cyan'); break;
+        case 'stolen': this.sound.play('stolen'); this.voice.say('bump'); this.say('stolen', 'red'); this.shake = 0.7; this.sound.excite(0.15); break;
+        case 'refill': this.sound.play('coin'); this.voice.say('refill'); this.say('refill', 'cyan'); this._burst(this.ball.position, 0x5ad8ff, 14); break;
+        case 'burn': this.sound.play('burn'); this.voice.say('trick'); this.say('burn', 'yellow'); this._burst(this.ball.position, 0xff6a1a, 24); break;
+        case 'cometOn': this.sound.play('comet'); this.voice.say('nitro'); this.say('comet'); this.sound.excite(0.9); break;
         case 'cometOff': this.sound.excite(0.3); break;
         case 'shootStart': this._shootUI(); this.sound.play('whistle'); break;
-        case 'coin': this.sound.play('coin'); this._burst(this.ball.position, 0xffd23a, 5); break;
-        case 'blocked': this.sound.play('tap'); this.say('blocked', 'red'); this.shake = 0.3; break;
+        case 'coin': this.sound.play('coin'); this.voice.say('pickup'); this._burst(this.ball.position, 0xffd23a, 5); break;
+        case 'blocked': this.sound.play('tap'); this.voice.say('bump'); this.say('blocked', 'red'); this.shake = 0.3; break;
         case 'mateHint': this.tip('mate', 3600); break;
         case 'lost': this.sound.play('stolen'); break;
         case 'shoot': this.sound.play('shot'); this.hideTip(); if (this.shootBtn) { this.shootBtn.remove(); this.shootBtn = null; } break;
-        case 'save': this.sound.play('save'); this.say('savedT', 'cyan'); this.shake = 0.6; break;
-        case 'goal': this.sound.play('goal'); this.say('goal'); this.celebrate = 3; this.netT = 0; this.netX = e.x; this._confettiBurst(); break;
+        case 'save': this.sound.play('save'); this.voice.say('trick'); this.say('savedT', 'cyan'); this.shake = 0.6; break;
+        case 'goal': this.sound.play('goal'); this.voice.say('win'); this.say('goal'); this.celebrate = 3; this.netT = 0; this.netX = e.x; this._confettiBurst(); break;
         case 'end': if (e.result.goal) this._finish(e.result); else this._fail(e.result); break;
         default: break;
       }
@@ -542,7 +634,19 @@ class Game {
         this._anim(g, d.state, t, moving, o.ph);
         g.userData.shadow.visible = d.state !== 'slide';
       }
-      for (const o of this.coinMeshes) { o.g.visible = !o.c.got; o.g.rotation.y = t * 3 + o.c.z; o.g.position.y = 0.95 + Math.sin(t * 4 + o.c.z) * 0.12; }
+      // G4: coin instances — same spin/bob as the old per-coin groups; a collected coin scales to 0
+      if (this.coinDisc && this.coinStar) {
+        const d = _coinDummy;
+        this.coinMeshes.forEach((o, i) => {
+          const c = o.c, spin = t * 3 + c.z, gy = 0.95 + Math.sin(t * 4 + c.z) * 0.12, hide = c.got ? 0 : 1;
+          d.rotation.set(Math.PI / 2, spin, 0);
+          d.position.set(WX(c.x), gy, c.z); d.scale.set(0.9 * hide, 0.16 * hide, 0.9 * hide); d.updateMatrix();
+          this.coinDisc.setMatrixAt(i, d.matrix);
+          d.position.set(WX(c.x) + 0.09 * Math.sin(spin), gy, c.z + 0.09 * Math.cos(spin)); d.scale.set(0.5 * hide, 0.05 * hide, 0.5 * hide); d.updateMatrix();
+          this.coinStar.setMatrixAt(i, d.matrix);
+        });
+        this.coinDisc.instanceMatrix.needsUpdate = true; this.coinStar.instanceMatrix.needsUpdate = true;
+      }
       for (const o of this.mateMeshes) { const q = o.mt; o.g.position.set(WX(q.x), 0, q.z); o.g.rotation.y = Math.atan2(WX(b.x) - WX(q.x), b.z - q.z); this._anim(o.g, q.state, t, false, 0); o.ring.visible = q.state === 'wait'; o.ring.scale.setScalar(3.2 + Math.sin(t * 5) * 0.3); }
       // keeper, target, reach
       const shootish = m.mode === 'shoot' || m.mode === 'shot';
@@ -606,7 +710,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
-  dispose() { this.dead = true; this.renderer.setAnimationLoop(null); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove(); }
+  dispose() { this.dead = true; this.renderer.setAnimationLoop(null); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove(); }
 }
 const WXdir = (d) => -d;
 

@@ -1,0 +1,281 @@
+{
+ "id": "way",
+ "lang": "de",
+ "title": "Nach dem Weg fragen",
+ "emoji": "🧭",
+ "bg": "x_street",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Gern geschehen.",
+   "ar": "العفو."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Kein Problem!",
+   "ar": "ولا يهمك!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "w_excuse",
+   "voice": "kid",
+   "text": "Entschuldigung, bitte.",
+   "ar": "لو سمحت."
+  },
+  {
+   "id": "w_yes",
+   "voice": "shop",
+   "text": "Ja? Wie kann ich helfen?",
+   "ar": "أيوه؟ أقدر أساعدك؟"
+  },
+  {
+   "id": "w_park",
+   "voice": "kid",
+   "text": "Wo ist der Park?",
+   "ar": "فين الحديقة؟"
+  },
+  {
+   "id": "w_bank",
+   "voice": "kid",
+   "text": "Wo ist die Bank?",
+   "ar": "فين البنك؟"
+  },
+  {
+   "id": "w_post",
+   "voice": "kid",
+   "text": "Wo ist die Post?",
+   "ar": "فين مكتب البريد؟"
+  },
+  {
+   "id": "w_bakery",
+   "voice": "kid",
+   "text": "Wo ist die Bäckerei?",
+   "ar": "فين المخبز؟"
+  },
+  {
+   "id": "w_straight",
+   "voice": "shop",
+   "text": "Geh geradeaus.",
+   "ar": "امشي على طول."
+  },
+  {
+   "id": "w_left",
+   "voice": "shop",
+   "text": "Bieg links ab.",
+   "ar": "لف شمال."
+  },
+  {
+   "id": "w_right",
+   "voice": "shop",
+   "text": "Bieg rechts ab.",
+   "ar": "لف يمين."
+  },
+  {
+   "id": "w_near",
+   "voice": "shop",
+   "text": "Es ist ganz in der Nähe.",
+   "ar": "هو قريب أوي."
+  },
+  {
+   "id": "w_far",
+   "voice": "shop",
+   "text": "Es ist ein bisschen weit.",
+   "ar": "هو بعيد شوية."
+  },
+  {
+   "id": "w_light",
+   "voice": "shop",
+   "text": "Warte auf das grüne Licht.",
+   "ar": "استنى لما الإشارة تبقى خضرا."
+  },
+  {
+   "id": "w_got",
+   "voice": "kid",
+   "text": "Ich habe verstanden. Danke!",
+   "ar": "فهمت. شكرًا!"
+  }
+ ],
+ "pics": {
+  "w_park": "x_park",
+  "w_bank": "x_bank",
+  "w_post": "x_post_office",
+  "w_bakery": "x_bakery"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Wo ist es?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_near"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Welcher Weg?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_left",
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Die Straße überqueren",
+   "steps": [
+    {
+     "options": [
+      "w_light"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Ein weiter Weg",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_bank",
+      "w_post"
+     ]
+    },
+    {
+     "options": [
+      "w_far"
+     ]
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

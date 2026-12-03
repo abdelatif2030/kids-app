@@ -1,0 +1,242 @@
+{
+ "id": "playground",
+ "lang": "it",
+ "title": "Al parco giochi",
+ "emoji": "🛝",
+ "bg": "x_playground",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "A presto!",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "g_play",
+   "voice": "shop",
+   "text": "Vuoi giocare?",
+   "ar": "تحب نلعب؟"
+  },
+  {
+   "id": "g_ball",
+   "voice": "kid",
+   "text": "Voglio giocare con la palla.",
+   "ar": "نفسي ألعب بالكورة."
+  },
+  {
+   "id": "g_yoyo",
+   "voice": "kid",
+   "text": "Voglio giocare con lo yo-yo.",
+   "ar": "نفسي ألعب باليويو."
+  },
+  {
+   "id": "g_blocks",
+   "voice": "kid",
+   "text": "Voglio giocare con i mattoncini.",
+   "ar": "نفسي ألعب بالمكعبات."
+  },
+  {
+   "id": "g_great",
+   "voice": "shop",
+   "text": "Ottima idea!",
+   "ar": "فكرة حلوة!"
+  },
+  {
+   "id": "g_turn",
+   "voice": "shop",
+   "text": "Prima tu, poi io.",
+   "ar": "الأول إنت، وبعدين أنا."
+  },
+  {
+   "id": "g_share",
+   "voice": "kid",
+   "text": "Condividiamo.",
+   "ar": "تعالَ نتشارك."
+  },
+  {
+   "id": "g_fun",
+   "voice": "kid",
+   "text": "Che divertente!",
+   "ar": "ده جميل أوي!"
+  },
+  {
+   "id": "g_careful",
+   "voice": "shop",
+   "text": "Fai attenzione, non correre troppo veloce.",
+   "ar": "خلي بالك، ما تجريش بسرعة."
+  },
+  {
+   "id": "g_water",
+   "voice": "shop",
+   "text": "Vuoi dell’acqua?",
+   "ar": "تحب شوية مية؟"
+  },
+  {
+   "id": "g_yes",
+   "voice": "kid",
+   "text": "Sì, per favore.",
+   "ar": "أيوه، لو سمحت."
+  },
+  {
+   "id": "g_home",
+   "voice": "shop",
+   "text": "È ora di tornare a casa.",
+   "ar": "جه وقت نروح البيت."
+  },
+  {
+   "id": "g_more",
+   "voice": "kid",
+   "text": "Ancora un minuto, per favore.",
+   "ar": "دقيقة كمان لو سمحت."
+  }
+ ],
+ "pics": {
+  "g_ball": "x_ball",
+  "g_yoyo": "x_yo_yo",
+  "g_blocks": "x_toy_blocks"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Giochiamo",
+   "steps": [
+    {
+     "options": [
+      "g_play"
+     ]
+    },
+    {
+     "options": [
+      "g_ball",
+      "g_yoyo",
+      "g_blocks"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "g_great"
+     ]
+    },
+    {
+     "options": [
+      "g_fun"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Condividere",
+   "steps": [
+    {
+     "options": [
+      "g_turn"
+     ]
+    },
+    {
+     "options": [
+      "g_share"
+     ]
+    },
+    {
+     "options": [
+      "g_great"
+     ]
+    },
+    {
+     "options": [
+      "g_fun"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Fai attenzione",
+   "steps": [
+    {
+     "options": [
+      "g_careful"
+     ]
+    },
+    {
+     "options": [
+      "g_water"
+     ]
+    },
+    {
+     "options": [
+      "g_yes"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "È ora di tornare a casa",
+   "steps": [
+    {
+     "options": [
+      "g_home"
+     ]
+    },
+    {
+     "options": [
+      "g_more"
+     ]
+    },
+    {
+     "options": [
+      "g_yes"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

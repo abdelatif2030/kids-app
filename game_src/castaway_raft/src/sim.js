@@ -17,14 +17,19 @@ export const START_TILES = 4;
 export const RAFT = { x: 0.5, y: 0.6 };
 
 export const LEVELS = [
-  { id: 1, ar: 'رحلة جزيرة النخيل', en: 'Palm Cay Run', len: 40, spawn: 1.0, shark: false, bottles: 1, need: { tile: 1 }, isl: 'palm' },
-  { id: 2, ar: 'تيار الخشب العائم', en: 'Driftwood Current', len: 48, spawn: 1.0, shark: false, bottles: 1, need: { tile: 1, sail: 1 }, isl: 'sand' },
-  { id: 3, ar: 'شعاب القرش', en: 'Shark Shoals', len: 56, spawn: 1.1, shark: true, bottles: 2, need: { tile: 1, sail: 1, fish: 1 }, isl: 'rock' },
-  { id: 4, ar: 'صخرة الزعنفة', en: 'Fin Rock', len: 60, spawn: 1.1, shark: true, bottles: 2, need: { tile: 1, sail: 1, fish: 1, hut: 1 }, isl: 'rock' },
-  { id: 5, ar: 'مرجان تائه', en: 'Coral Drift', len: 64, spawn: 1.2, shark: true, bottles: 2, need: { tile: 2, sail: 1, fish: 1, hut: 1 }, isl: 'coral' },
-  { id: 6, ar: 'مضيق العاصفة', en: 'Storm Strait', len: 68, spawn: 1.3, shark: true, bottles: 3, need: { tile: 2, sail: 1, fish: 1, hut: 1 }, isl: 'palm', storm: true },
-  { id: 7, ar: 'بوابة الحوت', en: 'Whale Gate', len: 72, spawn: 1.3, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'sand' },
-  { id: 8, ar: 'جزيرة الكنز', en: 'Treasure Atoll', len: 80, spawn: 1.4, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'gold' },
+  { id: 1, ar: 'رحلة جزيرة النخيل', en: 'Palm Cay Run', len: 40, spawn: 1.0, shark: false, bottles: 1, need: { tile: 1 }, isl: 'palm', fact: { ar: 'النخلة بتعيش جنب المية وبتدينا بلح حلو وضل جميل.', en: 'A palm tree lives by the water and gives us sweet dates and lovely shade.' } },
+  { id: 2, ar: 'تيار الخشب العائم', en: 'Driftwood Current', len: 48, spawn: 1.0, shark: false, bottles: 1, need: { tile: 1, sail: 1 }, isl: 'sand', fact: { ar: 'الخشب بيطفو على وش المية، عشان كده التيار بياخده ويمشي بيه بعيد.', en: 'Wood floats on the water, so the current carries it far away.' } },
+  { id: 3, ar: 'شعاب القرش', en: 'Shark Shoals', len: 56, spawn: 1.1, shark: true, bottles: 2, need: { tile: 1, sail: 1, fish: 1 }, isl: 'rock', fact: { ar: 'تمساح النيل بيحب يستخبى في المية الهادية جنب الصخور.', en: 'The Nile crocodile likes to hide in calm water beside the rocks.' } },
+  { id: 4, ar: 'صخرة الزعنفة', en: 'Fin Rock', len: 60, spawn: 1.1, shark: true, bottles: 2, need: { tile: 1, sail: 1, fish: 1, hut: 1 }, isl: 'rock', fact: { ar: 'الصخور الكبيرة في النيل بتخلي المية تدور حواليها زي دوّامة صغيرة.', en: 'Big rocks in the Nile make the water swirl around them in a tiny whirlpool.' } },
+  { id: 5, ar: 'مرجان تائه', en: 'Coral Drift', len: 64, spawn: 1.2, shark: true, bottles: 2, need: { tile: 2, sail: 1, fish: 1, hut: 1 }, isl: 'coral', fact: { ar: 'الشعاب المرجانية بيوت صغيرة لسمك كتير ملوّن.', en: 'Coral reefs are tiny homes for lots of colourful fish.' } },
+  { id: 6, ar: 'مضيق العاصفة', en: 'Storm Strait', len: 68, spawn: 1.3, shark: true, bottles: 3, need: { tile: 2, sail: 1, fish: 1, hut: 1 }, isl: 'palm', storm: true, fact: { ar: 'الهوا القوي بيحرّك الشراع وبيخلي الفلوكة تجري بسرعة!', en: 'Strong wind pushes the sail and makes the felucca race along!' } },
+  { id: 7, ar: 'بوابة الحوت', en: 'Whale Gate', len: 72, spawn: 1.3, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'sand', fact: { ar: 'الحوت من أكبر الكائنات في الدنيا، وقلبه كبير زي عربية صغيرة!', en: 'The whale is one of the biggest creatures in the world, and its heart is as big as a small car!' } },
+  { id: 8, ar: 'جزيرة الكنز', en: 'Treasure Atoll', len: 80, spawn: 1.4, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'gold', fact: { ar: 'البحّارة زمان كانوا بيحطوا رسايلهم في زجاجات ويرموها في المية.', en: 'Long ago, sailors put their messages in bottles and tossed them into the water.' } },
+  // Phase 2G: the felucca sails on up the Nile to four real Aswan islands (append-only; ids 1-8 unchanged).
+  { id: 9, ar: 'جزيرة النباتات', en: "Kitchener's Island", len: 84, spawn: 1.4, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'palm', fact: { ar: 'جزيرة النباتات في أسوان مليانة شجر جاي من بلاد كتير في العالم كله.', en: "Kitchener's Island in Aswan is full of trees that came from many countries all over the world." } },
+  { id: 10, ar: 'جزيرة الفنتين', en: 'Elephantine Island', len: 88, spawn: 1.5, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'rock', fact: { ar: 'جزيرة الفنتين في أسوان اسمها جه من صخور كبيرة شكلها زي الفيل.', en: 'Elephantine Island in Aswan got its name from big rocks shaped like elephants.' } },
+  { id: 11, ar: 'جزيرة سهيل', en: 'Sehel Island', len: 92, spawn: 1.5, shark: true, bottles: 4, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'coral', storm: true, fact: { ar: 'على صخور جزيرة سهيل، المصريين القدام رسموا وكتبوا حكاياتهم من آلاف السنين.', en: 'On the rocks of Sehel Island, ancient Egyptians drew and wrote their stories thousands of years ago.' } },
+  { id: 12, ar: 'جزيرة فيلة', en: 'Philae Island', len: 96, spawn: 1.6, shark: true, bottles: 4, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'gold', fact: { ar: 'معبد فيلة اتفك حجر حجر واتنقل لجزيرة تانية عشان المية ما تغرّقهوش.', en: 'The temple of Philae was taken apart stone by stone and moved to another island so the water would not cover it.' } },
 ];
 
 export const KINDS = ['plank', 'barrel', 'crate', 'bottle'];
@@ -228,6 +233,14 @@ export class Voyage {
     this.reward = 40 + this.level.id * 10 + this.coins + this.bottles * 20;
     ev.push({ type: 'done', stars: this.stars });
   }
+}
+
+/** Stops logbook: one entry per stop, derived purely from the save's stars.
+ *  A stop opens in the logbook once it has been landed on (stars > 0), so old
+ *  saves migrate for free — a finished 8-stop save shows stops 1-8 open. */
+export function logbookEntries(save) {
+  const s = normalizeSave(save);
+  return LEVELS.map((level) => ({ level, unlocked: (s.stars[level.id] || 0) > 0, stars: s.stars[level.id] || 0 }));
 }
 
 export function normalizeSave(s) {

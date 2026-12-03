@@ -8,18 +8,21 @@ import * as L from './logic.js';
 import { Sound } from './audio.js';
 import { FQ_CSS } from './style.js';
 import { I, t } from './i18n.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const FASHION_CLIPS = { go: 2, pickup: 2, charge: 2, trick: 2, near: 1, win: 2 };
 import { drawDoll, drawStage, BG_PICS } from './art.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { makeThumbs } from './thumbs.js';
 import { STYLE_NAME, COLOR_NAME, HAIR_NAME } from './data.js';
-import { menuView, mapView, missionsView, shopView, settingsView } from './screens_main.js';
+import { menuView, mapView, missionsView, shopView, settingsView, passportView } from './screens_main.js';
 import { closetView } from './closet.js';
 import { salonView } from './salon.js';
 import { petsView } from './pets.js';
 import { houseView } from './house.js';
 import { runwayPickView, runwayShowView } from './runway.js';
 
-const VIEWS = { menu: menuView, map: mapView, missions: missionsView, shop: shopView, settings: settingsView, studio: closetView, salon: salonView, pets: petsView, house: houseView, runway: runwayPickView, show: runwayShowView };
+const VIEWS = { menu: menuView, map: mapView, missions: missionsView, shop: shopView, settings: settingsView, passport: passportView, studio: closetView, salon: salonView, pets: petsView, house: houseView, runway: runwayPickView, show: runwayShowView };
 
 class Game {
   constructor(el, config, post) {
@@ -34,6 +37,10 @@ class Game {
     L.ensureDaily(this.save);
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: this.lang, girl: true, clips: FASHION_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.sound.mv = this.save.music; this.sound.sv = this.save.sfx;
     if (!document.getElementById('fq-style')) document.head.append(h('style', { id: 'fq-style' }, FQ_CSS));
     this.root = h('div', { class: 'fq-root', dir: this.lang === 'en' ? 'ltr' : 'rtl' });
@@ -55,6 +62,7 @@ class Game {
     this.view = null;
     this.stage = { x: 0, y: 0, w: 100, h: 100 };
     this._ready = L.claimableCount(this.save) + L.levelsReady(this.save);
+    this._passport = L.passportCount(this.save);
     this._resize();
     this.ro = new ResizeObserver(() => this._resize());
     this.ro.observe(el);
@@ -104,6 +112,7 @@ class Game {
     else if (this.portrait) { const ph = Math.round(ch * (v && v.panelH ? v.panelH : 0.5)); stage = { x: 0, y: topH, w: cw, h: ch - ph - topH }; panel = { x: 0, y: ch - ph, w: cw, h: ph }; }
     else { const pw = Math.round(Math.min(cw * 0.46, u * 78)); stage = { x: 0, y: topH, w: cw - pw, h: ch - topH }; panel = { x: cw - pw, y: topH, w: pw, h: ch - topH }; }
     this.stage = stage;
+    if (this._ov) { this._ov.style.left = `${stage.x}px`; this._ov.style.right = 'auto'; this._ov.style.width = `${stage.w}px`; } // the menu title lives over the stage only — the panel must never cover its start (1024×768 landscape ❌)
     const ps = this.panelEl.style;
     if (panel) { ps.display = 'flex'; ps.left = `${panel.x}px`; ps.top = `${panel.y}px`; ps.width = `${panel.w}px`; ps.height = `${panel.h}px`; } else ps.display = 'none';
     this.panelEl.classList.toggle('full', mode === 'full');
@@ -170,6 +179,7 @@ class Game {
 
   setMuted(m) {
     this.sound.muted = m; if (this.sound.ctx) this.sound.setMuted(m);
+    this.voice.setMuted(m);
     this.save.muted = m; this.refreshBar(); this.commit();
   }
 
@@ -192,8 +202,15 @@ class Game {
   }
   afterEvent() {
     const now = L.claimableCount(this.save) + L.levelsReady(this.save);
-    if (now > this._ready) { this.toast(t('missionReady')); this.sound.play('ok'); }
+    if (now > this._ready) { this.toast(t('missionReady')); this.sound.play('ok'); this.voice.say('near'); }
     this._ready = now;
+    // Phase 2H: a new passport stamp earns its voice line, delayed past the
+    // voice gap so it never cuts the mission-ready line above.
+    const stamps = L.passportCount(this.save);
+    if (stamps > this._passport) {
+      this._passport = stamps;
+      setTimeout(() => { if (this.root.isConnected) this.voice.playClip('stamp', t('v_stamp')); }, 4500);
+    }
   }
 
   /** Give a reward with a flying text, sound and the pill bump. */
@@ -202,6 +219,7 @@ class Game {
     const parts = [r.coins ? `+${this.num(r.coins)} 🪙` : '', r.dia ? `+${this.num(r.dia)} 💎` : '', r.stars ? `+${this.num(r.stars)} ⭐` : ''].filter(Boolean);
     if (parts.length) this.floatText(x ?? this.stage.x + this.stage.w / 2, y ?? this.stage.y + this.stage.h * 0.4, parts.join('  '), '#ffd23a');
     this.sound.play(r.dia || r.stars ? 'reward' : 'coin');
+    if (parts.length) this.voice.say('pickup');
     this.refreshBar();
     this.afterEvent();
     this.commit();
@@ -214,7 +232,7 @@ class Game {
       img: o.img, icon: o.icon, title: o.title, text: t('buyAsk'), price: this.priceStr(p), yes: `${t('buy')}`,
       onYes: () => {
         const r = L.buy(this.save, kind, id);
-        if (r.ok) { this.sound.play('buy'); this.toast(t('bought')); this.burst(this.cw / 2, this.ch * 0.4, ['✨', '💖', '⭐'], 10); this.refreshBar(); this.afterEvent(); this.commit(); if (o.after) o.after(); }
+        if (r.ok) { this.sound.play('buy'); this.voice.say('charge'); this.toast(t('bought')); this.burst(this.cw / 2, this.ch * 0.4, ['✨', '💖', '⭐'], 10); this.refreshBar(); this.afterEvent(); this.commit(); if (o.after) o.after(); }
         else { this.sound.play('error'); this.toast(r.reason === 'poor' ? t('poor') : t('oops')); }
       },
     });
@@ -260,7 +278,7 @@ class Game {
   thumb(it) { return this.thumbs.item(it); }
   itemName(it) { return `${this.nameOf(STYLE_NAME[it.style])} · ${this.nameOf(COLOR_NAME[it.colorName])}`; }
 
-  bg(kind) { drawStage(this.c, this.cw, this.ch, kind, this.clock); }
+  bg(kind, variant) { drawStage(this.c, this.cw, this.ch, kind, this.clock, variant); }
 
   /** Doll metrics for a rectangle: scale, centre x, y of the head top. */
   dollFit(rect, tall = 228) {
@@ -359,6 +377,8 @@ class Game {
     this.flush();
     if (this.view && this.view.dispose) this.view.dispose();
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis);
     window.removeEventListener('keydown', this._onKey);

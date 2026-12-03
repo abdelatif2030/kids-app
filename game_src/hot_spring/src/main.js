@@ -9,6 +9,9 @@ import { Village, SIZE, SPRING, GATE, TEAHOUSE, LANTERNS, LANTERN_AT, UPGRADES, 
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const SPRING_CLIPS = { go: 2, trick: 2, pickup: 2, charge: 2, win: 2 };
 
 const CSS = css('hs', '#e0803a', '#a8431f', '#ffe08a') + `
 .hs-slice{display:inline-block;width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3b8,#f2c250 65%,#c98a2a);border:calc(var(--u)*.35) solid #fff}
@@ -64,9 +67,14 @@ class Game {
     setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5;
     this.save = normalizeSave(config.save);
+    this.selSite = this.save.site; // 'cleopatra', or 'bir' when Bir Sigam is unlocked (Phase 2G)
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: SPRING_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('hs-style')) document.head.append(h('style', { id: 'hs-style' }, CSS));
     this.root = h('div', { class: 'hs-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -185,19 +193,29 @@ class Game {
     this._clear();
     this._demo();
     this.sound.setMode('menu');
-    const best = this.save.bestTime ? `🏆 ${t('best')}: ${fmtTime(this.save.bestTime)}` : '';
+    const bt = this.selSite === 'bir' ? this.save.bestTimeBir : this.save.bestTime;
+    const best = bt ? `🏆 ${t('best')}: ${fmtTime(bt)}` : '';
+    const birBtn = this.save.birUnlocked
+      ? h('button', { class: this.selSite === 'bir' ? 'hs-btn' : 'hs-btn dark', onclick: () => { this.sound.play('tap'); this.selSite = 'bir'; this.showMenu(); } }, t('birName'))
+      : h('button', { class: 'hs-btn dark', onclick: () => this.sound.play('tap') }, `🔒 ${t('birName')}`);
     this.layer.append(h('div', { class: 'hs-dim' }, h('div', { class: 'hs-card' },
       h('div', { class: 'hs-logo' }, '♨️ ', t('title')),
       h('div', { class: 'hs-small' }, t('goal')),
       h('div', { class: 'hs-small' }, t('how')),
       best ? h('div', { class: 'hs-small' }, best) : null,
+      h('button', { class: this.selSite === 'cleopatra' ? 'hs-btn' : 'hs-btn dark', onclick: () => { this.sound.play('tap'); this.selSite = 'cleopatra'; this.showMenu(); } }, t('cleoName')),
+      birBtn,
+      this.save.birUnlocked ? null : h('div', { class: 'hs-small' }, t('birLocked')),
       h('button', { class: 'hs-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, t('play')),
       h('button', { class: 'hs-btn dark', onclick: () => this.post({ type: 'exit' }) }, t('exit')))));
     this._soundPill();
   }
 
-  start() {
-    this.c = new Village({ easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+  start(site = this.selSite) {
+    if (site === 'bir' && !this.save.birUnlocked) site = 'cleopatra';
+    this.selSite = site;
+    this.voice.say('go');
+    this.c = new Village({ easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1, site });
     this.mode = 'play';
     this.paused = false;
     this.fx = [];
@@ -208,7 +226,7 @@ class Game {
     this.sound.setMode('play');
     this.coinEl = h('span', {}, '🪙 0');
     this.stackEl = h('span', {}, '');
-    this.lampEl = h('span', {}, '🏮 0/10');
+    this.lampEl = h('span', {}, `🏮 0/${num(this.c.cfg.lanternAt.length)}`);
     this.heatBar = h('b', { style: 'width:60%' });
     const back = h('button', { class: 'hs-round', 'aria-label': t('menu'), onclick: () => this.showMenu() }, '☰');
     const pause = h('button', { class: 'hs-round', 'aria-label': t('paused'), onclick: () => this.togglePause() }, '⏸');
@@ -218,7 +236,7 @@ class Game {
     this.hintEl = h('div', { class: 'hs-hint', style: 'top:calc(var(--u)*23)' });
     this.layer.append(top, top2, this.hintEl);
     this._soundPill();
-    this.hint(t('mill'), 5000);
+    this.hint(this.c.site === 'bir' ? t('birHi') : t('mill'), 5000);
     this.said = {};
   }
 
@@ -237,18 +255,31 @@ class Game {
   _result() {
     const c = this.c;
     const secs = Math.round(c.time);
-    this.save.bestTime = this.save.bestTime ? Math.min(this.save.bestTime, secs) : secs;
-    this.save.finished += 1;
+    const wasUnlocked = this.save.birUnlocked;
+    if (c.site === 'bir') {
+      this.save.bestTimeBir = this.save.bestTimeBir ? Math.min(this.save.bestTimeBir, secs) : secs;
+      this.save.finishedBir += 1;
+    } else {
+      this.save.bestTime = this.save.bestTime ? Math.min(this.save.bestTime, secs) : secs;
+      this.save.finishedCleopatra += 1;
+    }
+    this.save.finished = this.save.finishedCleopatra + this.save.finishedBir;
+    this.save.birUnlocked = this.save.finishedCleopatra >= 1 || this.save.finishedBir >= 1;
+    this.save.site = c.site;
     this.save.guests += c.thawed;
     this.post({ type: 'save', save: this.save });
     this.sound.play('win');
+    this.voice.say('win');
+    const justOpened = c.site !== 'bir' && !wasUnlocked && this.save.birUnlocked;
     this.layer.append(h('div', { class: 'hs-dim' }, h('div', { class: 'hs-card' },
-      h('div', { class: 'hs-title' }, '🏮 ', t('done')),
-      h('div', { class: 'hs-small' }, t('doneText')),
+      h('div', { class: 'hs-title' }, '🏮 ', c.site === 'bir' ? t('doneBir') : t('done')),
+      h('div', { class: 'hs-small' }, c.site === 'bir' ? t('doneTextBir') : t('doneText')),
       h('div', { class: 'hs-pill' }, `😊 ${t('guests')}: ${num(c.thawed)}`),
       h('div', { class: 'hs-pill' }, `⏱️ ${t('time')}: ${fmtTime(secs)}`),
       h('div', { class: 'hs-small' }, t('win')),
-      h('button', { class: 'hs-btn', onclick: () => { this._clear(); this.start(); } }, t('again')),
+      justOpened ? h('div', { class: 'hs-small' }, t('birOpened')) : null,
+      justOpened ? h('button', { class: 'hs-btn', onclick: () => { this._clear(); this.start('bir'); } }, t('toBir')) : null,
+      h('button', { class: 'hs-btn', onclick: () => { this._clear(); this.start(c.site); } }, t('again')),
       h('button', { class: 'hs-btn dark', onclick: () => this.showMenu() }, t('menu')))));
   }
 
@@ -308,11 +339,11 @@ class Game {
         case 'drop': this.sound.play('drop'); this.fx.push({ x: e.x, y: e.y - 1.2, text: '♨️', t: 0, life: 0.8 }); this._burst(SPRING.x, SPRING.y, 2); break;
         case 'splash': this.sound.play('splash'); break;
         case 'arrive': this.sound.play('arrive'); if (!this.said.guest) { this.said.guest = 1; this.hint(t('guestIn'), 3000); } break;
-        case 'thaw': this.sound.play('thaw'); this.fx.push({ x: e.x, y: e.y - 1.8, text: '😊', t: 0, life: 1.2 }); this._burst(e.x, e.y, 6); break;
-        case 'coin': this.sound.play('coin'); this.fx.push({ x: e.x, y: e.y - 1, text: `+${num(e.n)}`, t: 0, life: 1 }); break;
-        case 'tea': this.sound.play('tea'); this.fx.push({ x: e.x, y: e.y - 1.6, text: '🍵', t: 0, life: 1 }); break;
-        case 'buy': this.sound.play('buy'); this.hint(`${t('bought')}: ${t(UP_KEY[e.id])}`, 3200); this.fx.push({ x: e.x, y: e.y - 1.5, text: '✨', t: 0, life: 1.2 }); this._burst(e.x, e.y, 10); break;
-        case 'lantern': this.sound.play('lantern'); this.hint(t('lantern'), 3200); this._burst(LANTERNS[e.i].x, LANTERNS[e.i].y, 8); break;
+        case 'thaw': this.sound.play('thaw'); this.voice.say('trick'); this.fx.push({ x: e.x, y: e.y - 1.8, text: '😊', t: 0, life: 1.2 }); this._burst(e.x, e.y, 6); break;
+        case 'coin': this.sound.play('coin'); this.voice.say('pickup'); this.fx.push({ x: e.x, y: e.y - 1, text: `+${num(e.n)}`, t: 0, life: 1 }); break;
+        case 'tea': this.sound.play('tea'); this.voice.say('charge'); this.fx.push({ x: e.x, y: e.y - 1.6, text: '🍵', t: 0, life: 1 }); break;
+        case 'buy': this.sound.play('buy'); this.voice.say('charge'); this.hint(`${t('bought')}: ${t(UP_KEY[e.id])}`, 3200); this.fx.push({ x: e.x, y: e.y - 1.5, text: '✨', t: 0, life: 1.2 }); this._burst(e.x, e.y, 10); break;
+        case 'lantern': this.sound.play('lantern'); this.voice.say('charge'); this.hint(t('lantern'), 3200); this._burst(LANTERNS[e.i].x, LANTERNS[e.i].y, 8); break;
         case 'glow': this.sound.play('glow'); this.hint(t('glow'), 4000); break;
         case 'done': this._result(); break;
         default: break;
@@ -322,7 +353,7 @@ class Game {
     const u = c.nextUpgrade;
     this.coinEl.textContent = `🪙 ${num(c.coins)}`;
     this.stackEl.textContent = `${num(c.me.stack)}/${num(c.stackMax)}`;
-    this.lampEl.textContent = `🏮 ${num(c.lit)}/${num(LANTERN_AT.length)}`;
+    this.lampEl.textContent = `🏮 ${num(c.lit)}/${num(c.cfg.lanternAt.length)}`;
     this.heatBar.style.width = `${Math.round(c.heat * 100)}%`;
     if (c.heat < 0.28 && c.me.stack === 0 && !this.said.cool) { this.said.cool = 1; this.hint(t('cooling'), 3500); setTimeout(() => { this.said.cool = 0; }, 30000); }
     if (c.me.stack >= Math.min(c.stackMax, 4) && !this.said.spring && c.heat < 0.9) { this.said.spring = 1; this.hint(t('toSpring'), 3500); setTimeout(() => { this.said.spring = 0; }, 20000); }
@@ -366,33 +397,34 @@ class Game {
     const g = this.g;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const c = this.mode === 'menu' || !this.c ? this.demo : this.c;
+    const bir = c.site === 'bir';
     const W = this.cw;
     const H = this.ch;
     const pm = this.pm;
     // sky
     const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, '#8fb2dc'); sky.addColorStop(1, '#cfe4f6');
+    if (bir) { sky.addColorStop(0, '#f0bd72'); sky.addColorStop(1, '#fbe8c4'); } else { sky.addColorStop(0, '#8fb2dc'); sky.addColorStop(1, '#cfe4f6'); }
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    this._mountains(g);
-    // snow ground, the outskirts a little bluer
+    this._mountains(g, bir);
+    // ground: snow at Cleopatra's Spring, warm sand at Bir Sigam
     const gy0 = this._sy(0);
-    g.fillStyle = '#e0ecf7';
+    g.fillStyle = bir ? '#e3c184' : '#e0ecf7';
     g.fillRect(0, Math.max(0, gy0 - pm * 0.5), W, H);
-    g.fillStyle = '#f4f9fd';
+    g.fillStyle = bir ? '#f6ead0' : '#f4f9fd';
     g.beginPath(); g.roundRect(this._sx(0), this._sy(0), SIZE.w * pm, SIZE.h * pm, pm * 1.5); g.fill();
-    g.fillStyle = 'rgba(170,200,228,.4)';
+    g.fillStyle = bir ? 'rgba(190,150,90,.35)' : 'rgba(170,200,228,.4)';
     for (const d of DECOR.drifts) { g.beginPath(); g.ellipse(this._sx(d.x), this._sy(d.y), pm * d.w, pm * d.w * 0.34, 0, 0, 6.3); g.fill(); }
-    this._paths(g);
+    this._paths(g, c);
     this._spring(g, c);
     this._pad(g, c);
     this._teahouseSpot(g, c);
     // things sorted by y so they overlap properly
     const things = [];
-    for (const p of DECOR.pines) things.push({ y: p.y, f: () => this._pine(g, p.x, p.y, p.s) });
-    for (const r of DECOR.rocks) things.push({ y: r.y, f: () => this._rock(g, r) });
+    for (const p of DECOR.pines) things.push({ y: p.y, f: () => (bir ? this._palm(g, p.x, p.y, p.s) : this._pine(g, p.x, p.y, p.s)) });
+    for (const r of DECOR.rocks) things.push({ y: r.y, f: () => this._rock(g, r, bir) });
     LANTERNS.forEach((l, i) => things.push({ y: l.y, f: () => this._lantern(g, l, i < c.lit, i) }));
     for (const m of c.mills) things.push({ y: m.y + 1.5, f: () => this._mill(g, m, c) });
-    if (c.teahouse) things.push({ y: TEAHOUSE.y + 2, f: () => this._tea(g) });
+    if (c.teahouse) things.push({ y: c.cfg.teahouse.y + 2, f: () => this._tea(g, c) });
     for (const p of c.piles) things.push({ y: p.y, f: () => this._coinPile(g, p) });
     for (const q of c.guests) things.push({ y: q.y, f: () => this._guest(g, q, c) });
     if (c.helper) things.push({ y: c.helper.y, f: () => this._fox(g, c.helper) });
@@ -415,10 +447,10 @@ class Game {
       g.beginPath(); g.arc(this._sx(p.x), this._sy(p.y), this.u * (p.lift ? 0.9 : 0.55), 0, 6.3); g.fill();
     }
     g.globalAlpha = 1;
-    // the valley is dusky and cold until the lanterns are lit
-    const lit = c.lit / LANTERN_AT.length;
+    // the site is dusky and cold until the lanterns are lit
+    const lit = c.lit / c.cfg.lanternAt.length;
     const dusk = 0.24 * (1 - lit) + 0.0;
-    g.fillStyle = `rgba(38,58,130,${dusk})`;
+    g.fillStyle = bir ? `rgba(120,62,18,${dusk * 0.7})` : `rgba(38,58,130,${dusk})`;
     g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = 'source-over';
     LANTERNS.forEach((l, i) => {
@@ -432,10 +464,10 @@ class Game {
     });
     g.globalCompositeOperation = 'source-over';
     if (c.state !== 'play') { g.fillStyle = `rgba(255,214,120,${Math.min(0.28, (c.glowT || 0) * 0.1)})`; g.fillRect(0, 0, W, H); }
-    // snow falling
-    g.fillStyle = 'rgba(255,255,255,.75)';
+    // falling snow at Cleopatra's Spring; golden dust motes drifting up at Bir Sigam
+    g.fillStyle = bir ? 'rgba(216,164,80,.55)' : 'rgba(255,255,255,.75)';
     for (const f of this.flakes) {
-      f.y = (f.y + (0.045 + f.s * 0.04) * 0.016) % 1;
+      f.y = bir ? (f.y - (0.02 + f.s * 0.02) * 0.016 + 1) % 1 : (f.y + (0.045 + f.s * 0.04) * 0.016) % 1;
       f.x = (f.x + 0.0003 * f.s + 1) % 1;
       g.beginPath(); g.arc(f.x * W, f.y * H, this.u * (0.25 + f.s * 0.25), 0, 6.3); g.fill();
     }
@@ -448,7 +480,7 @@ class Game {
     }
   }
 
-  _mountains(g) {
+  _mountains(g, bir = false) {
     const pm = this.pm;
     const base = this._sy(0) + pm * 0.3;
     if (base < -pm * 2) return;
@@ -456,34 +488,40 @@ class Game {
     const ox = this.cw / 2 - this.cam.x * pm * par;
     for (let layer = 0; layer < 2; layer++) {
       const k = layer === 0 ? 1 : 0.7;
-      g.fillStyle = layer === 0 ? '#9fb8da' : '#b6cde8';
+      const rock = bir ? (layer === 0 ? '#cf9a58' : '#e0b57e') : (layer === 0 ? '#9fb8da' : '#b6cde8');
+      g.fillStyle = rock;
       for (const [px, ph, pw] of PEAKS) {
         const x = (layer === 0 ? ox : this.cw / 2 - this.cam.x * pm * 0.4) + (px + (layer ? 4 : 0)) * pm * par * 1.4;
         const hh = ph * pm * k * 1.1;
         const w = pw * pm * 0.9;
         g.beginPath(); g.moveTo(x - w, base); g.lineTo(x, base - hh); g.lineTo(x + w, base); g.closePath(); g.fill();
-        g.fillStyle = '#fff';
-        g.beginPath(); g.moveTo(x - w * 0.38, base - hh * 0.62); g.lineTo(x, base - hh); g.lineTo(x + w * 0.38, base - hh * 0.62); g.lineTo(x + w * 0.14, base - hh * 0.7); g.lineTo(x, base - hh * 0.6); g.lineTo(x - w * 0.14, base - hh * 0.7); g.closePath(); g.fill();
-        g.fillStyle = layer === 0 ? '#9fb8da' : '#b6cde8';
+        if (!bir) { // snowy caps only at Cleopatra's Spring; Bir Sigam's plateau is bare sandstone
+          g.fillStyle = '#fff';
+          g.beginPath(); g.moveTo(x - w * 0.38, base - hh * 0.62); g.lineTo(x, base - hh); g.lineTo(x + w * 0.38, base - hh * 0.62); g.lineTo(x + w * 0.14, base - hh * 0.7); g.lineTo(x, base - hh * 0.6); g.lineTo(x - w * 0.14, base - hh * 0.7); g.closePath(); g.fill();
+        }
+        g.fillStyle = rock;
       }
     }
   }
 
-  _paths(g) {
+  _paths(g, c) {
     const pm = this.pm;
     g.lineCap = 'round'; g.lineJoin = 'round';
     const line = (pts, w, col) => {
       g.strokeStyle = col; g.lineWidth = w * pm;
       g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(this._sx(x), this._sy(y)) : g.moveTo(this._sx(x), this._sy(y)))); g.stroke();
     };
+    const cfg = c.cfg;
+    const door = cfg.teahouse.door;
     const sets = [
-      [[GATE.x, GATE.y + 1], [GATE.x, 31], [26, 26], [23, 22]],
-      [[23, 22], [18, 21.5], [14.5, 21]],
-      [[24, 29], [19, 32], [17.5, 33.5]],
-      [[34, 21], [38, 19], [41.5, 18]],
+      [[cfg.gate.x, cfg.gate.y + 1], [cfg.gate.x, 31], [26, 26], [23, 22]],
+      [[23, 22], [cfg.millSpots[0].pad.x + 3.5, cfg.millSpots[0].pad.y], [cfg.millSpots[0].pad.x, cfg.millSpots[0].pad.y]],
+      [[24, 29], [cfg.millSpots[1].pad.x - 1.5, cfg.millSpots[1].pad.y - 1.5], [cfg.millSpots[1].pad.x, cfg.millSpots[1].pad.y]],
+      [[34, 21], [door.x - 3.5, door.y + 1], [door.x, door.y]],
     ];
-    for (const s of sets) line(s, 3.0, '#d9d3c4');
-    for (const s of sets) line(s, 2.4, '#ece7da');
+    const bir = c.site === 'bir';
+    for (const s of sets) line(s, 3.0, bir ? '#d3b57e' : '#d9d3c4');
+    for (const s of sets) line(s, 2.4, bir ? '#e9d9ae' : '#ece7da');
   }
 
   _spring(g, c) {
@@ -504,9 +542,10 @@ class Game {
       g.fillStyle = '#a6b4c4'; g.beginPath(); g.ellipse(sx, sy, pm * s.s * 0.95, pm * s.s * 0.7, s.a, 0, 6.3); g.fill();
       g.fillStyle = '#fff'; g.beginPath(); g.ellipse(sx, sy - pm * 0.18, pm * s.s * 0.6, pm * s.s * 0.25, 0, 0, 6.3); g.fill();
     }
-    // the water: grey-blue when cold, bright turquoise when hot
+    // the water: grey-blue when cold, bright turquoise when hot (mineral green at Bir Sigam)
+    const bir = c.site === 'bir';
     const water = g.createRadialGradient(x, y - R * 0.2, R * 0.1, x, y, R);
-    water.addColorStop(0, mix('#a9c4d8', '#9ff3e6', k)); water.addColorStop(1, mix('#6f93b4', '#2fb9cf', k));
+    water.addColorStop(0, bir ? mix('#b9cfa4', '#a5f2bc', k) : mix('#a9c4d8', '#9ff3e6', k)); water.addColorStop(1, bir ? mix('#7d9a6c', '#1fae74', k) : mix('#6f93b4', '#2fb9cf', k));
     g.fillStyle = water; g.beginPath(); g.arc(x, y, R, 0, 6.3); g.fill();
     g.strokeStyle = `rgba(255,255,255,${0.3 + k * 0.3})`; g.lineWidth = pm * 0.12;
     for (let i = 0; i < 3; i++) {
@@ -549,14 +588,14 @@ class Game {
   _teahouseSpot(g, c) {
     if (c.teahouse) return;
     const pm = this.pm;
-    const x = this._sx(TEAHOUSE.x); const y = this._sy(TEAHOUSE.y);
+    const x = this._sx(c.cfg.teahouse.x); const y = this._sy(c.cfg.teahouse.y);
     g.save(); g.globalAlpha = 0.28; this._teaBody(g, x, y, pm); g.restore();
   }
 
-  _tea(g) {
-    this._teaBody(g, this._sx(TEAHOUSE.x), this._sy(TEAHOUSE.y), this.pm);
-    const x = this._sx(TEAHOUSE.x);
-    const y = this._sy(TEAHOUSE.y);
+  _tea(g, c) {
+    this._teaBody(g, this._sx(c.cfg.teahouse.x), this._sy(c.cfg.teahouse.y), this.pm);
+    const x = this._sx(c.cfg.teahouse.x);
+    const y = this._sy(c.cfg.teahouse.y);
     const pm = this.pm;
     // little tables with cups on the terrace
     for (const dx of [-3.2, 3.4]) {
@@ -599,11 +638,32 @@ class Game {
     }
   }
 
-  _rock(g, r) {
+  _palm(g, wx, wy, k) {
+    const x = this._sx(wx); const y = this._sy(wy);
+    if (x < -90 || y < -90 || x > this.cw + 90 || y > this.ch + 90) return;
+    const s = this.pm * 2.6 * k;
+    g.fillStyle = 'rgba(120,80,30,.18)'; g.beginPath(); g.ellipse(x, y + s * 0.05, s * 0.5, s * 0.15, 0, 0, 6.3); g.fill();
+    // curved trunk
+    g.strokeStyle = '#9a6f3a'; g.lineWidth = s * 0.09; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * 0.08, y - s * 0.6, x + s * 0.22, y - s * 1.05); g.stroke();
+    const tx = x + s * 0.22; const ty = y - s * 1.05;
+    // fronds
+    g.strokeStyle = '#3f9a4e'; g.lineWidth = s * 0.07;
+    for (const a of [-2.7, -2.1, -1.5, -0.9, -0.35]) {
+      g.beginPath(); g.moveTo(tx, ty);
+      g.quadraticCurveTo(tx + Math.cos(a) * s * 0.45, ty + Math.sin(a) * s * 0.3 - s * 0.12, tx + Math.cos(a) * s * 0.75, ty + Math.sin(a) * s * 0.45 + s * 0.22);
+      g.stroke();
+    }
+    // dates
+    g.fillStyle = '#d98a2a';
+    g.beginPath(); g.arc(tx - s * 0.08, ty + s * 0.14, s * 0.07, 0, 6.3); g.arc(tx + s * 0.05, ty + s * 0.2, s * 0.06, 0, 6.3); g.fill();
+  }
+
+  _rock(g, r, bir = false) {
     const x = this._sx(r.x); const y = this._sy(r.y); const s = this.pm * r.s * 1.6;
     if (x < -60 || y < -60 || x > this.cw + 60 || y > this.ch + 60) return;
-    g.fillStyle = '#8a98aa'; g.beginPath(); g.ellipse(x, y - s * 0.2, s * 0.6, s * 0.4, 0, 0, 6.3); g.fill();
-    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(x, y - s * 0.4, s * 0.45, s * 0.2, 0, 0, 6.3); g.fill();
+    g.fillStyle = bir ? '#b08c58' : '#8a98aa'; g.beginPath(); g.ellipse(x, y - s * 0.2, s * 0.6, s * 0.4, 0, 0, 6.3); g.fill();
+    g.fillStyle = bir ? '#e8cf9e' : '#fff'; g.beginPath(); g.ellipse(x, y - s * 0.4, s * 0.45, s * 0.2, 0, 0, 6.3); g.fill();
   }
 
   _lantern(g, l, lit, i) {
@@ -838,6 +898,8 @@ class Game {
     cancelAnimationFrame(this.raf);
     clearTimeout(this._ht);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis);
     window.removeEventListener('keydown', this._onKey);

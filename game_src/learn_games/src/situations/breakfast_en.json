@@ -1,0 +1,258 @@
+{
+ "id": "breakfast",
+ "lang": "en",
+ "title": "Breakfast at home",
+ "emoji": "🥣",
+ "bg": "x_kitchen",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Good morning!",
+   "ar": "صباح الخير!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hi!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "k_hungry",
+   "voice": "shop",
+   "text": "Are you hungry?",
+   "ar": "بطنك جعانة؟"
+  },
+  {
+   "id": "k_yes",
+   "voice": "kid",
+   "text": "Yes, I am hungry.",
+   "ar": "أيوه، بطني جعانة."
+  },
+  {
+   "id": "k_what",
+   "voice": "shop",
+   "text": "What do you want for breakfast?",
+   "ar": "تحب تفطر إيه؟"
+  },
+  {
+   "id": "k_cereal",
+   "voice": "kid",
+   "text": "I want cereal.",
+   "ar": "نفسي في كورن فليكس."
+  },
+  {
+   "id": "k_pancake",
+   "voice": "kid",
+   "text": "I want a pancake.",
+   "ar": "نفسي في فطيرة."
+  },
+  {
+   "id": "k_yogurt",
+   "voice": "kid",
+   "text": "I want yogurt.",
+   "ar": "نفسي في زبادي."
+  },
+  {
+   "id": "k_sandwich",
+   "voice": "kid",
+   "text": "I want a sandwich.",
+   "ar": "نفسي في ساندوتش."
+  },
+  {
+   "id": "k_tea",
+   "voice": "kid",
+   "text": "I want tea.",
+   "ar": "نفسي في شاي."
+  },
+  {
+   "id": "k_soon",
+   "voice": "shop",
+   "text": "Okay, it will be ready soon.",
+   "ar": "حاضر، هيبقى جاهز بسرعة."
+  },
+  {
+   "id": "k_ready",
+   "voice": "shop",
+   "text": "Breakfast is ready!",
+   "ar": "الفطار جاهز!"
+  },
+  {
+   "id": "k_wash",
+   "voice": "shop",
+   "text": "Wash your hands first.",
+   "ar": "إيديك لازم تتغسل الأول."
+  },
+  {
+   "id": "k_wash_ok",
+   "voice": "kid",
+   "text": "Okay, I will wash my hands.",
+   "ar": "حاضر، هغسل إيديا."
+  },
+  {
+   "id": "k_love",
+   "voice": "shop",
+   "text": "I love you. Have a nice day!",
+   "ar": "بحبك. يوم سعيد!"
+  },
+  {
+   "id": "k_love_kid",
+   "voice": "kid",
+   "text": "I love you too!",
+   "ar": "وأنا كمان بحبك!"
+  }
+ ],
+ "pics": {
+  "k_cereal": "x_cereal",
+  "k_pancake": "x_pancake",
+  "k_yogurt": "x_yogurt",
+  "k_sandwich": "x_sandwich",
+  "k_tea": "x_tea"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Good morning!",
+   "steps": [
+    {
+     "options": [
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "k_hungry"
+     ]
+    },
+    {
+     "options": [
+      "k_yes"
+     ]
+    },
+    {
+     "options": [
+      "k_wash"
+     ]
+    },
+    {
+     "options": [
+      "k_wash_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "What for breakfast?",
+   "steps": [
+    {
+     "options": [
+      "k_what"
+     ]
+    },
+    {
+     "options": [
+      "k_cereal",
+      "k_pancake",
+      "k_yogurt",
+      "k_sandwich",
+      "k_tea"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "k_soon"
+     ]
+    },
+    {
+     "options": [
+      "k_ready"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Breakfast is ready",
+   "steps": [
+    {
+     "options": [
+      "k_ready"
+     ]
+    },
+    {
+     "options": [
+      "k_wash"
+     ]
+    },
+    {
+     "options": [
+      "k_wash_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Off to school",
+   "steps": [
+    {
+     "options": [
+      "k_love"
+     ]
+    },
+    {
+     "options": [
+      "k_love_kid"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

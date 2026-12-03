@@ -37,6 +37,38 @@ export const LEVELS = NAMES.map((n, i) => {
   };
 });
 
+// ---------- chapter 2: the Siwa workshop (append-only; ids 1-12 above never change) ----------
+// A second workshop in a palm-shade courtyard in Siwa Oasis. Same five tools, same Job
+// mechanics — only the rugs, clients, patterns and palettes are new. Dirt keeps rising
+// gently from rug 12 (dust 0.85 / strength 1.0) and rewards continue the same formula.
+const SIWA_NAMES = [
+  ['سجادة نخيل سيوة', 'Siwa Palm Rug'], ['كليم رمل الواحة', 'Oasis Sand Kilim'], ['سجادة عين الشمس', 'Sun Spring Rug'],
+  ['كليم تمر وزيتون', 'Dates & Olives Kilim'], ['سجادة غروب الواحة', 'Oasis Sunset Rug'], ['سجادة أم الواحة', 'Mother of the Oasis Rug'],
+];
+const SIWA_PATTERNS = ['palm', 'siwa', 'rings', 'kilim', 'palm', 'siwa'];
+const SIWA_PALETTE = [8, 9, 10, 9, 8, 10];
+const SIWA_COFFEE = [6, 6, 7, 7, 8, 8];
+const SIWA_MUD = [5, 5, 5, 6, 6, 6];
+const SIWA_CLIENTS = [['حاجّة فاطمة السيوية', 'Hajja Fatma of Siwa'], ['عم بركات', 'Mr. Barakat'], ['ست زينب', 'Mrs. Zeinab']];
+const SIWA_NOTES = [
+  ['دي منسوجة في سيوة من زمان، التمر والزيتون وقعوا عليها.', 'Woven in Siwa long ago — dates and olives fell on it.'],
+  ['اغسلها بمية العين وبالراحة عليها، دي غالية علينا.', 'Wash it gently with spring water, it is precious to us.'],
+  ['رمل الواحة دخل في كل حتة فيها، عايزاها ترجع تلمع.', 'Oasis sand got into every corner — make it shine again.'],
+];
+for (let k = 0; k < SIWA_NAMES.length; k++) {
+  const i = 12 + k; // index continues the chapter-1 curves
+  LEVELS.push({
+    id: i + 1, name: SIWA_NAMES[k], pattern: SIWA_PATTERNS[k], palette: SIWA_PALETTE[k], seed: 1000 + i * 97,
+    dust: 0.86 + 0.012 * k, coffee: SIWA_COFFEE[k], mud: SIWA_MUD[k], strength: 1,
+    client: SIWA_CLIENTS[k % SIWA_CLIENTS.length], note: SIWA_NOTES[k % SIWA_NOTES.length],
+    parTime: 110 + i * 8, parWater: 30 + i * 2, reward: Math.round(40 + 15 * i + i * i * 0.6),
+    chapter: 2, siwa: true,
+  });
+}
+/** 1 = the home courtyard workshop, 2 = the Siwa workshop. Old rugs carry no chapter field. */
+export const chapterOf = (def) => (def && def.chapter === 2 ? 2 : 1);
+export const CHAPTER2_FIRST_ID = 13;
+
 // ---------- save ----------
 
 export function normalizeSave(raw) {
@@ -129,6 +161,34 @@ export class Job {
     this.foamStart = 1; this.wetStart = 1; this.foamCells0 = 1;
     this._generate();
     this.dust0 = sum(this.dust); this.stain0 = sum(this.stain);
+    // G5 free-dev: one stubborn patch per rug — the darkest stain blob resists the
+    // brush (scrubs at 45% power) until it "breaks" at 35% remaining, which the
+    // presentation celebrates. Deterministic from the generated stains (no new
+    // randomness), small enough that the campaign robot still finishes every rug.
+    this.stubborn = null;
+    {
+      let best = 0.3; let bi = -1;
+      const mx = Math.floor(cols * 0.2); const Mx = Math.ceil(cols * 0.8); const my = Math.floor(rows * 0.2); const My = Math.ceil(rows * 0.8);
+      for (let y = my; y < My; y++) for (let x = mx; x < Mx; x++) { const i = y * cols + x; if (this.stain[i] > best) { best = this.stain[i]; bi = i; } }
+      if (bi >= 0) {
+        const cx = bi % cols; const cy = Math.floor(bi / cols); const r = Math.max(3, 5.5 * this.sc);
+        const cells = new Set(); let total = 0;
+        const R = Math.ceil(r);
+        for (let y = Math.max(0, cy - R); y <= Math.min(rows - 1, cy + R); y++) for (let x = Math.max(0, cx - R); x <= Math.min(cols - 1, cx + R); x++) {
+          if (Math.hypot(x - cx, y - cy) <= r) { const i = y * cols + x; if (this.stain[i] > 0.2) { cells.add(i); total += this.stain[i]; } }
+        }
+        if (cells.size >= 6 && total > 0) this.stubborn = { cx, cy, r, cells, total0: total, broken: false };
+      }
+    }
+  }
+
+  /** 0..1 of the stubborn patch's stain still standing (0 once broken / none). */
+  stubbornLeft() {
+    if (!this.stubborn) return 0;
+    if (this.stubborn.broken) return 0;
+    let s = 0;
+    for (const i of this.stubborn.cells) s += this.stain[i];
+    return clamp(s / this.stubborn.total0, 0, 1);
   }
 
   _generate() {
@@ -264,7 +324,8 @@ export class Job {
       if (f > 0.15) {
         if (this.stain[i] > 0) {
           const hard = this.kind[i] === 2 ? 0.8 : 1;
-          const k = Math.min(this.stain[i], (0.18 * eff * fo * Math.min(1, f * 1.5)) / hard);
+          const sf = this.stubborn && !this.stubborn.broken && this.stubborn.cells.has(i) ? 0.45 : 1; // G5: the stubborn patch resists
+          const k = Math.min(this.stain[i], ((0.18 * eff * fo * Math.min(1, f * 1.5)) / hard) * sf);
           this.stain[i] -= k; removed += k;
         }
         const dk = Math.min(this.dust[i], 0.3 * eff * fo); this.dust[i] -= dk; removed += dk * 0.3;
@@ -276,7 +337,10 @@ export class Job {
       }
     }));
     this.ver++;
-    return { removed, dry };
+    // G5: the stubborn patch breaks once its stain falls to 35% — reported once.
+    let broke = false;
+    if (this.stubborn && !this.stubborn.broken && this.stubbornLeft() <= 0.35) { this.stubborn.broken = true; broke = true; }
+    return { removed, dry, broke };
   }
 
   /** rinse with the jet for `dt` seconds along a path: removes foam, wets the rug, costs water. returns foam removed */

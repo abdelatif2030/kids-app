@@ -3,12 +3,15 @@
 // An idle logistics game: diggers fill a pile of purple-gem crates, you tap the pile to load the waiting truck, trucks drive the
 // winding road to the depot and pay coins, coins buy upgrade pads. A full pile only pauses the diggers (red "!"), nothing is lost.
 // 2.5D isometric canvas, all art and sound made in code. Rules live in sim.js.
-import { Quarry, LEVELS, KINDS, MAXLV, normalizeSave, recordWin } from './sim.js';
+import { Quarry, LEVELS, KINDS, MAXLV, normalizeSave, recordWin, museumEntries, chapterOf } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const GEM_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 2, near: 1, win: 2 };
 
 const S = {
-  title: ['محجر الجواهر', 'Gemlode Quarry'], play: ['يلا نبدأ', 'Play'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'],
+  title: ['محاجر أسوان', 'Aswan Quarries'], play: ['يلا نبدأ', 'Play'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'],
   banner: ['فاض المحجر! تلحق؟', 'Quarry overflow! Can you keep up?'],
   how: ['دوس على الصناديق عشان تحمّلها على الشاحنة، والشاحنات توصّلها للمخزن وتجيب فلوس. اشتري التطويرات!', 'Tap the crates to load the truck. Trucks haul them to the depot for coins. Buy upgrades!'],
   levels: ['اختار مرحلة', 'Choose a level'], level: ['مرحلة', 'Level'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], map: ['المراحل', 'Levels'],
@@ -16,6 +19,8 @@ const S = {
   shipped: ['صناديق اتشحنت', 'Crates shipped'], overflow: ['وقت الازدحام', 'Overflow time'], sec: ['ث', 's'],
   warn: ['المخزن مليان!', 'Pile is full!'], tapHint: ['دوس على الصناديق عشان تحمّلها', 'Tap the crates to load the truck'],
   goal: ['شحن', 'Ship'], max: ['أقصى', 'MAX'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], wait: ['استنى الشاحنة', 'Truck is on its way'],
+  museum: ['كتاب المتحف', 'MUSEUM BOOK'], museumSub: ['كل محجر تخلّصه بيبقى معرض في المتحف!', 'Every quarry site you finish becomes a museum exhibit!'],
+  museumLocked: ['خلّص المحجر ده عشان تفتح المعرض', 'Finish this quarry site to open its exhibit'],
   diggers: ['عمال حفر', 'Diggers'], trucks: ['شاحنة', 'Truck'], pile: ['مخزن أكبر', 'Bigger pile'], truckCap: ['حمولة أكبر', 'Bigger load'],
   road: ['طريق أسرع', 'Faster road'], loader: ['عامل تحميل', 'Loader'], polish: ['ورشة تلميع', 'Polish shop'], mine2: ['منجم ثاني', 'Second mine'],
 };
@@ -23,6 +28,28 @@ const I = makeI18n(S);
 const ICON = { diggers: '⛏️', trucks: '🚚', pile: '📦', truckCap: '🧰', road: '🛣️', loader: '🧑‍🏭', polish: '✨', mine2: '⛰️' };
 
 // ---- world geometry (units; screen X = x - y, Y = (x + y) * B - z * C) -------------------------------------------------------
+// Certification Sweep C: per-level backdrop looks (see _bgRender). Aswan levels stay
+// in the warm sand family and Tura levels in the pale limestone family, but every
+// level's sky stops, hill colours and ground glow are its own — the light changes as
+// the expedition pushes deeper (morning gold → amber → rose dusk in Aswan; bright
+// cream → mint-pale → warm rose limestone in Tura).
+const LEVEL_LOOK = [
+  { sky: ['#f6dca0', '#ebce8c', '#d9b070'], hills: ['#dfc07a', '#d6b46e', '#e8cd8e', '#efd8a0'], ground: '#f0d99c', groundFade: 'rgba(240,217,156,0)' },
+  { sky: ['#f8e0aa', '#eed094', '#dcb276'], hills: ['#e2c37e', '#d8b872', '#ead292', '#f2daa4'], ground: '#f2dca2', groundFade: 'rgba(242,220,162,0)' },
+  { sky: ['#f4d28e', '#e8c078', '#d4a862'], hills: ['#dbb96e', '#d0aa5e', '#e6c684', '#eed096'], ground: '#eed294', groundFade: 'rgba(238,210,148,0)' },
+  { sky: ['#f8dcae', '#f0d49c', '#e0ba7c'], hills: ['#e6c888', '#dcbc7a', '#f0d69c', '#f6e2ae'], ground: '#f4e0aa', groundFade: 'rgba(244,224,170,0)' },
+  { sky: ['#f0c888', '#e4b468', '#ce9c54'], hills: ['#d6b264', '#caa254', '#e2c078', '#eac888'], ground: '#eac98c', groundFade: 'rgba(234,201,140,0)' },
+  { sky: ['#f6d49a', '#ecc884', '#d8ac66'], hills: ['#dec07a', '#d4b26a', '#eacc8e', '#f4daa2'], ground: '#f0d69c', groundFade: 'rgba(240,214,156,0)' },
+  { sky: ['#eec27e', '#e2ae5c', '#c89248'], hills: ['#d2aa58', '#c49c48', '#dec074', '#e8cc84'], ground: '#e6c07e', groundFade: 'rgba(230,192,126,0)' },
+  { sky: ['#f2ce96', '#e8c07e', '#d4a45e'], hills: ['#dab878', '#cfae66', '#e8cc90', '#f2dca6'], ground: '#eed09a', groundFade: 'rgba(238,208,154,0)' },
+  { sky: ['#eab87a', '#dda452', '#c48840'], hills: ['#cea252', '#c09442', '#d8b468', '#e4c67c'], ground: '#e2b878', groundFade: 'rgba(226,184,120,0)' },
+  { sky: ['#e8a878', '#d89468', '#c07c50'], hills: ['#d09a68', '#c08a58', '#dcac78', '#e8bc8c'], ground: '#e0ac7c', groundFade: 'rgba(224,172,124,0)' },
+  { sky: ['#fdf6e0', '#f7ecd2', '#eee0bc'], hills: ['#e9dcba', '#e2d2a8', '#f2e7c8', '#f8f0da'], ground: '#f8efdb', groundFade: 'rgba(248,239,219,0)' },
+  { sky: ['#fbf3d8', '#f4e8c4', '#e8d6ac'], hills: ['#e6d6ae', '#dccca0', '#efe2c0', '#f6edd2'], ground: '#f4ead0', groundFade: 'rgba(244,234,208,0)' },
+  { sky: ['#f8f0dc', '#efe4c8', '#e2d0a4'], hills: ['#e2d2a6', '#d6c294', '#ece0b8', '#f2e8cc'], ground: '#f0e4c6', groundFade: 'rgba(240,228,198,0)' },
+  { sky: ['#f4ecd8', '#eaddc2', '#dcc9a0'], hills: ['#dccda2', '#d0ba8c', '#e6dab2', '#eee2c2'], ground: '#ece0be', groundFade: 'rgba(236,224,190,0)' },
+  { sky: ['#f8e8d4', '#f0dcc0', '#e4c8a2'], hills: ['#e4cda6', '#d8bc90', '#eedab6', '#f6e8c8'], ground: '#f2e2c4', groundFade: 'rgba(242,226,196,0)' },
+];
 const B = 0.62; const C = 0.95;
 const NODES = [[10, 10], [5, 10], [5, 5], [0, 5], [0, 0]];       // pad -> depot gate, 5 units per leg
 const SEG = 5; const ROUTE_LEN = SEG * 4;
@@ -52,6 +79,10 @@ class Game {
     this.easy = Number(config.age) > 0 && Number(config.age) <= 4;
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: GEM_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('gq-style')) document.head.append(h('style', { id: 'gq-style' }, css('gq', '#9a4be0', '#5a1fa8', '#ffe27a') + STYLE));
     this.root = h('div', { class: 'gq-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -109,8 +140,23 @@ class Game {
   _tap() {
     if (this.mode !== 'play') return;
     const q = this.q; const f = q.front(); const n = q.tapLoad();
-    if (n) { this.sound.play('drop'); const [x, y] = this.P(PAD[0], PAD[1], 2); this.fx.push({ kind: 'text', x, y: y - this.s, t: 0, text: `📦×${I.num(n)}`, col: '#fff' }); this.hintT = 99; }
+    if (n) { this.sound.play('drop'); this.voice.say('trick'); const [x, y] = this.P(PAD[0], PAD[1], 2); this.fx.push({ kind: 'text', x, y: y - this.s, t: 0, text: `📦×${I.num(n)}`, col: '#fff' }); this.hintT = 99; for (let i = 0; i < Math.min(n, 3); i++) this._crateFly(i * 0.07); }
     else if (!f) { this.sound.play('no'); this._hint(I.t('wait')); }
+  }
+
+  /** G5 free-dev juice: a crate arcs through the air from the pile onto the waiting truck. Pure
+   *  presentation — the sim has already moved the crates; this only shows the flight. */
+  _crateFly(delay = 0) {
+    const [x0, y0] = this.P(PILE_AT[0] + 1, PILE_AT[1] + 0.8, 2.8);
+    const [x1, y1] = this.P(PAD[0], PAD[1], 2.4);
+    this.fx.push({ kind: 'cratefly', x: x0, y: y0, tx: x1, ty: y1, t: -delay, dur: 0.5 });
+  }
+
+  /** G5 free-dev juice: a soft dust puff where a digger's pickaxe lands. */
+  _dustPuff() {
+    const d = DIG_POS[(Math.random() * Math.min(this.q.up.diggers, DIG_POS.length)) | 0] || DIG_POS[0];
+    const [x, y] = this.P(d[0], d[1], 0.4);
+    this.fx.push({ kind: 'dust', x: x + (Math.random() - 0.5) * this.s, y, t: 0, seed: Math.random() });
   }
 
   _hint(text) { if (!this.hintEl) return; this.hintEl.textContent = text; this.hintEl.classList.add('show'); clearTimeout(this._ht); this._ht = setTimeout(() => this.hintEl && this.hintEl.classList.remove('show'), 2200); }
@@ -131,6 +177,7 @@ class Game {
       h('div', { class: 'gq-ribbon' }, `⚠️ ${I.t('banner')}`),
       h('div', { class: 'gq-small' }, I.t('how')),
       h('button', { class: 'gq-btn', onclick: () => { this.sound.play('tap'); this.showMap(); } }, I.t('play')),
+      h('button', { class: 'gq-btn dark', onclick: () => { this.sound.play('tap'); this.showMuseum(); } }, '🏛️ ', I.t('museum')),
       h('button', { class: 'gq-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
     this._soundPill();
   }
@@ -140,7 +187,7 @@ class Game {
     const grid = h('div', { class: 'gq-lvs' });
     for (const L of LEVELS) {
       const open = L.id <= this.save.unlocked; const st = this.save.stars[L.id] || 0;
-      grid.append(h('button', { class: `gq-lv${open ? '' : ' lock'}`, disabled: !open, 'aria-label': `${I.t('level')} ${L.id}`, onclick: () => { this.sound.play('tap'); this.startLevel(L.id); } },
+      grid.append(h('button', { class: `gq-lv${open ? '' : ' lock'}${chapterOf(L) === 'tura' ? ' tura' : ''}`, disabled: !open, 'aria-label': `${I.t('level')} ${L.id}`, onclick: () => { this.sound.play('tap'); this.startLevel(L.id); } },
         h('i', {}, open ? I.num(L.id) : '🔒'), h('span', { class: 'gq-ln' }, I.getLang() === 'en' ? L.en : L.ar), h('span', { class: 'gq-st' }, open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '')));
     }
     this.layer.append(h('div', { class: 'gq-dim' }, h('div', { class: 'gq-card' },
@@ -148,7 +195,26 @@ class Game {
     this._soundPill();
   }
 
+  /** Museum book: one exhibit per quarry site, derived from the existing save (museumEntries). A finished site
+   *  shows its icon, name, stars and a one-line true fact; an unfinished site stays a locked silhouette with its
+   *  progress hint. Read-only — it never writes to the save. */
+  showMuseum() {
+    this.mode = 'museum'; this._clear(); this.sound.setMode(false);
+    const en = I.getLang() === 'en';
+    const cards = museumEntries(this.save).map((e) => {
+      const nm = en ? e.en : e.ar; const alt = en ? e.ar : e.en;
+      if (!e.complete) return h('div', { class: 'gq-exhibit lock' }, h('div', { class: 'ic' }, '🔒'), h('div', { class: 'nm' }, nm), h('div', { class: 'alt' }, alt), h('div', { class: 'fact' }, I.t('museumLocked')));
+      return h('div', { class: `gq-exhibit${e.chapter === 'tura' ? ' tura' : ''}` }, h('div', { class: 'ic' }, e.icon), h('div', { class: 'nm' }, nm), h('div', { class: 'alt' }, alt), h('div', { class: 'fact' }, en ? e.fact[1] : e.fact[0]), h('div', { class: 'meta' }, `⭐ ${I.num(e.stars)}`));
+    });
+    this.layer.append(h('div', { class: 'gq-dim' }, h('div', { class: 'gq-card wide' },
+      h('div', { class: 'gq-title' }, '🏛️ ', I.t('museum')), h('div', { class: 'gq-small' }, I.t('museumSub')),
+      h('div', { class: 'gq-museum' }, cards),
+      h('button', { class: 'gq-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
+    this._soundPill();
+  }
+
   startLevel(id) {
+    this.voice.say('go');
     this.level = id; this.q = new Quarry({ level: id, easy: this.easy });
     this.mode = 'play'; this.fx = []; this.vis = new Map(); this.hintT = 0; this.warnT = 0; this.endT = 0; this.needLayout = true;
     this._clear(); this.sound.setMode(true);
@@ -164,7 +230,7 @@ class Game {
     for (const k of KINDS) {
       if (!this.q.has(k) || (k === 'loader' && this.easy && !this.q.cfg.tools.includes('loader'))) continue;
       const cost = h('small', {}, ''); const pips = h('em', {}, '');
-      const b = h('button', { class: 'gq-pad', onclick: () => { if (this.q.buy(k)) { this.sound.play('buy'); this._buyFx(k); } else this.sound.play('no'); } },
+      const b = h('button', { class: 'gq-pad', onclick: () => { if (this.q.buy(k)) { this.sound.play('buy'); this.voice.say('charge'); this._buyFx(k); } else this.sound.play('no'); } },
         h('i', {}, ICON[k]), h('span', {}, I.t(k)), pips, cost);
       this.pads[k] = { b, cost, pips, key: '' }; this.panel.append(b);
     }
@@ -196,7 +262,7 @@ class Game {
   _won() {
     const q = this.q; const stars = q.stars();
     this.save = recordWin(this.save, this.level, stars); this.post({ type: 'save', save: this.save });
-    this.sound.play('win'); this.endT = 0.0001; this.confetti();
+    this.sound.play('win'); this.voice.say('win'); this.endT = 0.0001; this.confetti();
     this._pendingResult = { stars };
   }
 
@@ -226,8 +292,9 @@ class Game {
       this.last = now; this.clock += dt;
       if (this.mode === 'play') this._update(dt);
       else if (this.endT > 0) this._tickEnd(dt);
+      this.pilePop = Math.max(0, (this.pilePop || 0) - dt * 2.6);
       for (const f of this.fx) f.t += dt;
-      this.fx = this.fx.filter((f) => f.t < (f.kind === 'conf' ? 2.6 : 1.1));
+      this.fx = this.fx.filter((f) => f.t < (f.kind === 'conf' ? 2.6 : f.kind === 'cratefly' ? (f.dur || 0.5) : f.kind === 'dust' ? 0.7 : 1.1));
       if (this.needLayout) this._layout();
       this._draw(dt);
       this.raf = requestAnimationFrame(frame);
@@ -240,18 +307,24 @@ class Game {
   _update(dt) {
     const q = this.q;
     const prev = new Map(q.trucks.map((t) => [t.id, t.st]));
+    const prevPile = q.pile;
     for (const e of q.step(dt)) {
       switch (e.type) {
-        case 'dig': if (this.clock - this.digSnd > 0.18) { this.digSnd = this.clock; this.sound.play('dig'); } this._sparkle(); break;
+        case 'dig': if (this.clock - this.digSnd > 0.18) { this.digSnd = this.clock; this.sound.play('dig'); } this._sparkle(); if (Math.random() < 0.45) this._dustPuff(); break;
+        case 'load': if (this.clock - (this._flyT || 0) > 0.16) { this._flyT = this.clock; this._crateFly(); } break;
         case 'deliver': {
           this.sound.play('coin'); this.sound.play('horn');
-          const [x, y] = this.P(GATE[0] - 1, GATE[1] - 1, 3.4); this.fx.push({ kind: 'text', x, y, t: 0, text: `+${I.num(e.pay)} 🪙`, col: '#ffe27a' }); break;
+          this.voice.say('pickup');
+          const [x, y] = this.P(GATE[0] - 1, GATE[1] - 1, 3.4); this.fx.push({ kind: 'text', x, y, t: 0, text: `+${I.num(e.pay)} 🪙`, col: '#ffe27a' });
+          for (let i = 0; i < 6; i++) this.fx.push({ kind: 'spark', x, y: y + this.s * 0.5, t: 0, vx: (i - 2.5) * 34, vy: -46 - (i % 3) * 26, col: i % 2 ? '#ffe27a' : '#fff3b0' });
+          break;
         }
-        case 'overflow': this.sound.play('warn'); this.warnT = 0; break;
+        case 'overflow': this.sound.play('warn'); this.voice.say('near'); this.warnT = 0; break;
         case 'won': this._won(); break;
         default: break;
       }
     }
+    if (q.pile > prevPile) this.pilePop = 1;
     for (const t of q.trucks) if (prev.get(t.id) === 'wait' && t.st === 'go') this.sound.play('engine');
     if (q.isFull()) { this.warnT += dt; if (this.warnT > 6) { this.warnT = 0; this.sound.play('warn'); } }
     this.coinEl.textContent = I.num(q.coins);
@@ -299,8 +372,10 @@ class Game {
     this._shadow(g, x + 0.3, y + 0.3, w * 1.2, w * 0.5);
     const T = [bx, by - hh]; const L = [bx - ww, by - hh * 0.38]; const R = [bx + ww, by - hh * 0.38];
     const BL = [bx - ww * 0.8, by]; const BR = [bx + ww * 0.8, by]; const BC = [bx, by + ww * 0.4];
-    this._poly(g, [T, L, BL, BC], '#6a2bd0', '#2e0a66', Math.max(1, s * 0.07));
-    this._poly(g, [T, R, BR, BC], '#a35cf5', '#2e0a66', Math.max(1, s * 0.07));
+    // Tura dressing: the crystals become pale white-limestone blocks (the quarry's famous stone), not purple gems.
+    const tura = this.q && chapterOf(this.q.cfg) === 'tura';
+    this._poly(g, [T, L, BL, BC], tura ? '#cfc3a4' : '#6a2bd0', tura ? '#7a6a48' : '#2e0a66', Math.max(1, s * 0.07));
+    this._poly(g, [T, R, BR, BC], tura ? '#f4ecd8' : '#a35cf5', tura ? '#7a6a48' : '#2e0a66', Math.max(1, s * 0.07));
     this._poly(g, [T, [bx + ww * 0.25, by - hh * 0.55], [bx - ww * 0.15, by - hh * 0.4]], `rgba(255,255,255,${0.55 + glow * 0.3})`);
     if (glow) { g.fillStyle = `rgba(230,190,255,${0.25 * glow})`; g.beginPath(); g.arc(bx, by - hh * 0.5, ww * 1.8, 0, 6.3); g.fill(); }
   }
@@ -367,15 +442,25 @@ class Game {
     const c = document.createElement('canvas'); c.width = this.cv.width; c.height = this.cv.height;
     const g = c.getContext('2d'); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const W = this.cw; const H = this.ch; const s = this.s;
-    const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#f6dca0'); sky.addColorStop(0.5, '#ebce8c'); sky.addColorStop(1, '#d9b070'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    // Tura dressing: pale limestone world — bright cream sky, white hills, near-white ground (vs Aswan's gold sand).
+    const tura = this.q && chapterOf(this.q.cfg) === 'tura';
+    // Certification Sweep C: per-level backdrop. The backdrop used to be keyed by
+    // CHAPTER only, so levels 1-10 were one identical Aswan scene and 11-15 one
+    // identical Tura scene. LEVEL_LOOK gives every level its own sky, hills and
+    // ground glow within its chapter's family; test/backdrop.test.js pins all 15.
+    const look = LEVEL_LOOK[(this.q ? this.q.cfg.id : 1) - 1] || LEVEL_LOOK[0];
+    const sky = g.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, look.sky[0]); sky.addColorStop(0.5, look.sky[1]); sky.addColorStop(1, look.sky[2]);
+    g.fillStyle = sky; g.fillRect(0, 0, W, H);
     // dunes / hills behind the scene
     const hill = (cx, cy, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI, 0); g.fill(); };
     const [tx, ty] = this.P(0, 0, 0);
-    hill(tx - s * 9, ty - s * 2, s * 9, s * 5, '#dfc07a'); hill(tx + s * 8, ty - s * 3, s * 10, s * 6.5, '#d6b46e'); hill(tx, ty - s * 6, s * 13, s * 5.5, '#e8cd8e');
-    hill(tx - s * 4, ty - s * 7.5, s * 8, s * 3.5, '#efd8a0');
+    const hills = look.hills;
+    hill(tx - s * 9, ty - s * 2, s * 9, s * 5, hills[0]); hill(tx + s * 8, ty - s * 3, s * 10, s * 6.5, hills[1]); hill(tx, ty - s * 6, s * 13, s * 5.5, hills[2]);
+    hill(tx - s * 4, ty - s * 7.5, s * 8, s * 3.5, hills[3]);
     // sandy ground disc under the whole site
     const [mx, my] = this.P(5, 9, 0);
-    const gr = g.createRadialGradient(mx, my, s * 2, mx, my, s * 16); gr.addColorStop(0, '#f0d99c'); gr.addColorStop(1, 'rgba(240,217,156,0)'); g.fillStyle = gr; g.beginPath(); g.ellipse(mx, my, s * 17, s * 12, 0, 0, 6.3); g.fill();
+    const gr = g.createRadialGradient(mx, my, s * 2, mx, my, s * 16); gr.addColorStop(0, look.ground); gr.addColorStop(1, look.groundFade); g.fillStyle = gr; g.beginPath(); g.ellipse(mx, my, s * 17, s * 12, 0, 0, 6.3); g.fill();
     // pebbles and dry tufts (fixed pattern)
     for (let i = 0; i < 70; i++) { const x = ((i * 7.31) % 22) - 3; const y = ((i * 11.7) % 22) - 3; const [px, py] = this.P(x, y, 0); g.fillStyle = i % 3 ? 'rgba(150,110,50,.35)' : 'rgba(255,245,210,.5)'; g.beginPath(); g.ellipse(px, py, s * (0.12 + (i % 4) * 0.05), s * 0.07, 0, 0, 6.3); g.fill(); }
     // the road (parallelogram strips on the ground)
@@ -411,11 +496,14 @@ class Game {
     const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     if (!this.q || !this.s) return;
     const q = this.q;
-    const bgKey = `${this.cw}x${this.ch}|${q.up.road}|${q.up.mine2}`;
+    const bgKey = `${this.cw}x${this.ch}|${q.up.road}|${q.up.mine2}|${chapterOf(q.cfg)}|L${q.cfg.id}`; // Sweep C: the look is per level, so the cache key is too
     if (!this.bg || this.bgKey !== bgKey) { this.bg = this._bgRender(); this.bgKey = bgKey; }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.bg, 0, 0); g.restore();
+    this._birds(g);
     const items = [];
     const add = (d, fn) => items.push({ d, fn });
+    // the monument the crew is building beside the depot (G5 free-dev signature, see _monument)
+    add(-14, () => this._monument(g));
     // depot
     add(-5, () => {
       this._building(g, -5.6, -5.6, 4, 4, 3.0, '#d0a060', '#e8c080', '#f0d8a0');
@@ -459,6 +547,54 @@ class Game {
     this._fxDraw(g);
   }
 
+  /** G5 free-dev signature — the Batch F "build a monument" meta-goal, made visible: beside the depot
+   *  the crew raises an obelisk from the very stone the player ships. One block lands per eighth of the
+   *  level goal; at the goal a golden capstone crowns it and glows. Pure presentation: it reads only
+   *  q.shipped / q.goal, so the sim, the saves and the star rules are untouched. In Tura the blocks are
+   *  pale limestone, in Aswan pink granite. */
+  _monument(g) {
+    const q = this.q; if (!q) return;
+    const frac = Math.min(1, q.shipped / Math.max(1, q.goal));
+    const blocks = Math.floor(frac * 8 + 1e-6);
+    const tura = chapterOf(q.cfg) === 'tura';
+    const bx = -10.6; const by = -3.4;
+    // a soft ground shadow so the monument reads against the painted hills
+    const [shx, shy] = this.P(bx + 1.5, by + 1.5, 0);
+    g.fillStyle = 'rgba(60,30,10,.30)'; g.beginPath(); g.ellipse(shx, shy, this.s * 2.6, this.s * 1.1, 0, 0, 6.3); g.fill();
+    this._box(g, bx - 0.3, by - 0.3, 0, 3.0, 3.0, 0.3, tura ? '#d8cba6' : '#c8a068', tura ? '#b3a37e' : '#a87f45', tura ? '#c9bb94' : '#b98d52');
+    for (let i = 0; i < blocks; i++) {
+      const w = 2.2 * (1 - i * 0.055); const o = (2.2 - w) / 2 + 0.4;
+      // Aswan granite is PINK — the pinker faces keep the stack readable over the orange backdrop hills
+      this._box(g, bx + o, by + o, 0.3 + i * 0.6, w, w, 0.6, tura ? '#f4ecd8' : '#f6b8c8', tura ? '#cfc3a4' : '#d9738f', tura ? '#e2d6b4' : '#e58aa5');
+    }
+    if (blocks > 0) {
+      const [tx2, ty2] = this.P(bx + 1.5, by + 1.5, 0.3 + blocks * 0.6 + 0.5);
+      g.font = `${this.s * (1 + 0.18 * Math.sin(this.clock * 4))}px system-ui`; g.textAlign = 'center'; g.fillText('✨', tx2, ty2);
+    }
+    if (frac >= 1) {
+      const w = 2.2 * (1 - 8 * 0.055); const o = (2.2 - w) / 2 + 0.4; const z = 0.3 + 8 * 0.6;
+      const [cx, cy] = this.P(bx + 1.2, by + 1.2, z + 0.4);
+      g.fillStyle = `rgba(255,210,80,${0.22 + 0.13 * Math.sin(this.clock * 4)})`; g.beginPath(); g.arc(cx, cy, this.s * 1.7, 0, 6.3); g.fill();
+      this._box(g, bx + o, by + o, z, w, w, 0.5, '#ffe27a', '#d9a017', '#f5b81c');
+    }
+  }
+
+  /** G5 free-dev living world: two birds circle high over the quarry, wings flapping on the game clock.
+   *  Screen-space, two strokes per bird — no allocations, no textures. */
+  _birds(g) {
+    g.save(); g.strokeStyle = 'rgba(70,45,20,.55)'; g.lineCap = 'round';
+    for (let k = 0; k < 2; k++) {
+      const ph = k * 2.4;
+      const cx = this.cw * (0.5 + 0.36 * Math.sin(this.clock * 0.09 + ph));
+      const cy = this.ch * 0.13 + Math.sin(this.clock * 0.5 + ph) * this.s * 1.1 + k * this.s * 1.6;
+      const w = this.s * (0.85 - k * 0.18); const flap = Math.sin(this.clock * 7 + ph) * w * 0.42;
+      g.lineWidth = Math.max(1.2, this.s * 0.13);
+      g.beginPath(); g.moveTo(cx - w, cy + flap); g.quadraticCurveTo(cx - w * 0.4, cy - w * 0.45 - flap * 0.4, cx, cy);
+      g.quadraticCurveTo(cx + w * 0.4, cy - w * 0.45 - flap * 0.4, cx + w, cy + flap); g.stroke();
+    }
+    g.restore();
+  }
+
   _pile(g, q) {
     const shown = Math.ceil(24 * (q.pile / q.pileCap()));
     const [x0, y0] = PILE_AT; const full = q.isFull();
@@ -467,7 +603,8 @@ class Game {
     this._box(g, x0 - 0.2, y0 - 0.2, 0, 2.2, 1.6, 0.18, '#a07840', '#7a5a2a', '#8a6830');
     for (let i = 0; i < shown; i++) {
       const layer = Math.floor(i / 6); const k = i % 6; const cx = x0 + 0.05 + (k % 3) * 0.64 + shake; const cy = y0 + 0.05 + Math.floor(k / 3) * 0.64;
-      this._crate(g, cx, cy, 0.18 + layer * 0.5);
+      // G5: the newest crate lands with a little pop (pilePop is set when the sim pile grows)
+      this._crate(g, cx, cy, 0.18 + layer * 0.5, i === shown - 1 ? 1 + 0.3 * (this.pilePop || 0) : 1);
     }
     if (full) {
       const [sx, sy] = this.P(x0 + 1, y0 + 0.8, 0.18 + Math.ceil(shown / 6) * 0.5 + 1.1 + Math.abs(Math.sin(this.clock * 6)) * 0.3);
@@ -486,6 +623,16 @@ class Game {
         const y = f.y - f.t * this.s * 2.6; g.strokeText(f.text, f.x, y); g.fillText(f.text, f.x, y);
       } else if (f.kind === 'spark') {
         g.globalAlpha = Math.max(0, 1 - f.t / 1.1); g.fillStyle = f.col; const x = f.x + f.vx * f.t; const y = f.y + f.vy * f.t * 0.6 + 60 * f.t * f.t; const r = this.s * 0.16; g.beginPath(); g.moveTo(x, y - r * 1.6); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.6); g.lineTo(x - r, y); g.fill();
+      } else if (f.kind === 'cratefly') {
+        if (f.t < 0) continue;
+        const p = Math.min(1, f.t / (f.dur || 0.5)); const x = f.x + (f.tx - f.x) * p; const y = f.y + (f.ty - f.y) * p - Math.sin(p * Math.PI) * this.s * 2.3; const sz = this.s * 0.62;
+        g.save(); g.translate(x, y); g.rotate((p - 0.5) * 0.7); g.globalAlpha = 1;
+        g.fillStyle = '#e8b868'; g.fillRect(-sz / 2, -sz / 2, sz, sz); g.strokeStyle = 'rgba(70,35,5,.8)'; g.lineWidth = Math.max(1, this.s * 0.07); g.strokeRect(-sz / 2, -sz / 2, sz, sz);
+        g.beginPath(); g.moveTo(-sz / 2, -sz / 2); g.lineTo(sz / 2, sz / 2); g.moveTo(sz / 2, -sz / 2); g.lineTo(-sz / 2, sz / 2); g.stroke();
+        g.fillStyle = '#a35cf5'; g.beginPath(); g.arc(0, 0, sz * 0.16, 0, 6.3); g.fill(); g.restore();
+      } else if (f.kind === 'dust') {
+        const p = f.t / 0.7; g.globalAlpha = Math.max(0, 0.5 * (1 - p)); g.fillStyle = '#c8a061';
+        g.beginPath(); g.arc(f.x, f.y - p * this.s * 0.7, this.s * (0.3 + p * 0.85 + (f.seed || 0) * 0.2), 0, 6.3); g.fill();
       } else if (f.kind === 'conf') {
         g.globalAlpha = Math.max(0, 1 - f.t / 2.6); g.fillStyle = f.col; g.fillRect(f.x + f.vx * f.t, f.y + f.vy * f.t + 260 * f.t * f.t, f.r * 1.4, f.r);
       }
@@ -494,7 +641,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play') this.pauseGame(); }
-  dispose() { cancelAnimationFrame(this.raf); clearTimeout(this._ht); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); clearTimeout(this._ht); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
 }
 
 const STYLE = `
@@ -524,6 +671,18 @@ const STYLE = `
 .gq-ln{font-size:calc(var(--u)*2.4)}.gq-st{color:#ffe27a;font-size:calc(var(--u)*3.4);letter-spacing:.05em}
 .gq-lv{background:linear-gradient(180deg,#a870e8,#6a38b8);box-shadow:0 calc(var(--u)*.6) 0 #2e1058}
 .gq-lv.lock{background:linear-gradient(180deg,#b8b0c4,#8a8498);box-shadow:0 calc(var(--u)*.6) 0 #5a5468}
+.gq-lv.tura{background:linear-gradient(180deg,#e8c96a,#b8862e);box-shadow:0 calc(var(--u)*.6) 0 #6a4a10}
+.gq-lv.tura.lock{background:linear-gradient(180deg,#b8b0c4,#8a8498);box-shadow:0 calc(var(--u)*.6) 0 #5a5468}
+.gq-card.wide{max-width:calc(var(--u)*150)}
+.gq-museum{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*34),1fr));gap:calc(var(--u)*1.6);max-height:52vh;overflow-y:auto;padding:calc(var(--u)*.6)}
+.gq-exhibit{background:rgba(255,255,255,.14);border:calc(var(--u)*.35) solid rgba(255,255,255,.5);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.6);text-align:center;color:#fff}
+.gq-exhibit.tura{background:rgba(255,240,200,.22)}
+.gq-exhibit.lock{opacity:.55;filter:grayscale(.8)}
+.gq-exhibit .ic{font-size:calc(var(--u)*6)}
+.gq-exhibit .nm{font-weight:900;font-size:calc(var(--u)*3.4)}
+.gq-exhibit .alt{font-size:calc(var(--u)*2.6);opacity:.85}
+.gq-exhibit .fact{font-size:calc(var(--u)*2.8);line-height:1.5;margin-top:calc(var(--u)*.8)}
+.gq-exhibit .meta{color:#ffe27a;font-weight:900;margin-top:calc(var(--u)*.6)}
 .gq-lvs{grid-template-columns:repeat(5,1fr)}
 @media (orientation:landscape){.gq-lvs{grid-template-columns:repeat(5,1fr)}.gq-root.land .gq-panel{left:auto;top:calc(var(--u)*14);bottom:0;width:calc(var(--u)*50);grid-template-columns:repeat(2,1fr);align-content:center;background:none}}
 .gq-root.land .gq-hud{right:calc(var(--u)*50)}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Job, LEVELS, normalizeSave, payout, starsFor, upgradeCost, circularity, straightness, READY, MAX_LEVEL, UPGRADES } from '../src/logic.js';
+import { Job, LEVELS, normalizeSave, payout, starsFor, upgradeCost, circularity, straightness, READY, MAX_LEVEL, UPGRADES, chapterOf, CHAPTER2_FIRST_ID } from '../src/logic.js';
 
 /** A robot cleaner that does all five stages with sweeping paths. */
 function sweep(j, fn, r, vertical = false) {
@@ -40,9 +40,76 @@ test('normalizeSave survives garbage and opens the next rug after a finished one
 });
 
 test('twelve rugs of growing difficulty', () => {
-  assert.equal(LEVELS.length, 12);
-  assert.equal(new Set(LEVELS.map((l) => l.id)).size, 12);
-  for (let i = 1; i < 12; i++) { assert.ok(LEVELS[i].reward > LEVELS[i - 1].reward); assert.ok(LEVELS[i].coffee + LEVELS[i].mud >= LEVELS[i - 1].coffee + LEVELS[i - 1].mud); }
+  assert.equal(new Set(LEVELS.map((l) => l.id)).size, LEVELS.length);
+  for (let i = 1; i < LEVELS.length; i++) { assert.ok(LEVELS[i].reward > LEVELS[i - 1].reward); assert.ok(LEVELS[i].coffee + LEVELS[i].mud >= LEVELS[i - 1].coffee + LEVELS[i - 1].mud); }
+});
+
+// ---- Phase 2G: Siwa workshop (chapter 2, rugs 13-18, append-only) ----
+
+test('FREEZE: chapter-1 rugs 1-12 are byte-identical in every gameplay field', () => {
+  const rows = LEVELS.slice(0, 12).map((l) => [l.id, l.name[0], l.name[1], l.pattern, l.palette, l.seed, +l.dust.toFixed(4), l.coffee, l.mud, +l.strength.toFixed(4), l.parTime, l.parWater, l.reward]);
+  assert.deepEqual(rows, [
+    [1, 'سجادة الباب', 'Doorway Rug', 'stripes', 0, 1000, 0.45, 1, 0, 0.72, 110, 30, 40],
+    [2, 'كليم مخطط', 'Striped Kilim', 'kilim', 1, 1097, 0.4864, 1, 1, 0.7455, 118, 32, 56],
+    [3, 'سجادة الورود', 'Rose Rug', 'floral', 2, 1194, 0.5227, 2, 0, 0.7709, 126, 34, 72],
+    [4, 'سجادة الجدّة', "Grandma's Rug", 'medallion', 3, 1291, 0.5591, 2, 1, 0.7964, 134, 36, 90],
+    [5, 'سجادة الصحراء', 'Desert Rug', 'lattice', 4, 1388, 0.5955, 2, 2, 0.8218, 142, 38, 110],
+    [6, 'سجادة الفيروز', 'Turquoise Rug', 'gul', 5, 1485, 0.6318, 3, 2, 0.8473, 150, 40, 130],
+    [7, 'سجادة الحديقة', 'Garden Rug', 'floral', 6, 1582, 0.6682, 3, 2, 0.8727, 158, 42, 152],
+    [8, 'سجادة السوق', 'Bazaar Rug', 'medallion', 0, 1679, 0.7045, 3, 3, 0.8982, 166, 44, 174],
+    [9, 'سجادة القصر', 'Palace Rug', 'gul', 7, 1776, 0.7409, 4, 3, 0.9236, 174, 46, 198],
+    [10, 'سجادة الليل', 'Midnight Rug', 'lattice', 3, 1873, 0.7773, 4, 3, 0.9491, 182, 48, 224],
+    [11, 'سجادة الذهب', 'Golden Rug', 'rings', 7, 1970, 0.8136, 5, 4, 0.9745, 190, 50, 250],
+    [12, 'سجادة السلطان', "Sultan's Rug", 'medallion', 6, 2067, 0.85, 5, 4, 1, 198, 52, 278],
+  ]);
+  for (const l of LEVELS.slice(0, 12)) assert.equal(chapterOf(l), 1);
+});
+
+test('chapter 2: six Siwa rugs appended, gently rising from rug 12, existing mechanics only', () => {
+  assert.equal(LEVELS.length, 18);
+  assert.equal(CHAPTER2_FIRST_ID, 13);
+  const siwa = LEVELS.slice(12);
+  assert.deepEqual(siwa.map((l) => l.id), [13, 14, 15, 16, 17, 18]);
+  for (const l of siwa) {
+    assert.equal(l.chapter, 2); assert.equal(l.siwa, true); assert.equal(chapterOf(l), 2);
+    assert.ok(['palm', 'siwa', 'rings', 'kilim'].includes(l.pattern), `pattern ${l.pattern}`);
+    assert.ok([8, 9, 10].includes(l.palette), `palette ${l.palette}`);
+    assert.ok(l.dust > LEVELS[11].dust && l.dust <= 0.95, `dust ${l.dust}`);
+    assert.equal(l.strength, 1);
+    assert.ok(l.client && l.note && l.client[0] && l.client[1] && l.note[0] && l.note[1]);
+  }
+  // no Siwa rug is a copy of another rug's seed/pattern/palette combo
+  assert.equal(new Set(LEVELS.map((l) => `${l.seed}|${l.pattern}|${l.palette}`)).size, 18);
+});
+
+test('old chapter-1 saves migrate: progress intact, Siwa opens only from rug 12', () => {
+  const done = {}; for (let i = 1; i <= 12; i++) done[i] = 3;
+  const s = normalizeSave({ coins: 500, stars: done, unlocked: 12, jobs: 12 });
+  assert.equal(s.coins, 500); assert.equal(s.jobs, 12);
+  for (let i = 1; i <= 12; i++) assert.equal(s.stars[i], 3);
+  assert.equal(s.unlocked, 13); // finishing rug 12 opens the Siwa workshop
+  assert.equal(s.stars[13], undefined);
+  const mid = normalizeSave({ stars: { 1: 2, 2: 1, 3: 3, 4: 1, 5: 2 }, unlocked: 6 });
+  assert.equal(mid.unlocked, 6); assert.deepEqual(mid.stars, { 1: 2, 2: 1, 3: 3, 4: 1, 5: 2 }); // chapter 2 stays locked mid-save
+  const fresh = normalizeSave(null); assert.equal(fresh.unlocked, 1);
+});
+
+test('unlock chain runs 1 -> 18 with no gaps (chapter 2 included)', () => {
+  let s = normalizeSave(null);
+  for (let id = 1; id <= 18; id++) {
+    assert.ok(s.unlocked >= id, `rug ${id} should be open at unlocked=${s.unlocked}`);
+    s = normalizeSave({ ...s, stars: { ...s.stars, [id]: 1 } });
+  }
+  assert.equal(s.unlocked, 18);
+  for (let id = 1; id <= 18; id++) assert.equal(s.stars[id], 1); // full campaign survives a save round-trip
+});
+
+test('scripted campaign proof: the robot cleans first rug -> last Siwa rug', () => {
+  for (const def of [LEVELS[0], LEVELS[11], LEVELS[12], LEVELS[17]]) {
+    const j = new Job(def); robot(j, 5); j.beginStage(4);
+    assert.ok(j.cleanliness() > 0.88, `rug ${def.id} cleanliness ${j.cleanliness()}`);
+    assert.ok(j.progress(0) >= READY && j.progress(2) >= READY && j.progress(3) >= READY);
+  }
 });
 
 test('dirt generation is deterministic and in range', () => {

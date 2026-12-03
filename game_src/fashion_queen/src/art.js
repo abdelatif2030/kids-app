@@ -48,13 +48,14 @@ export function drawDoll(c, cx, y0, s, look, t, opts = {}) {
       if (st === 'gown') { c.moveTo(-px(16), px(58)); c.lineTo(px(16), px(58)); c.lineTo(px(19), px(100)); c.lineTo(px(46), px(204)); c.quadraticCurveTo(0, px(218), -px(46), px(204)); c.lineTo(-px(19), px(100)); }
       else if (st === 'ball') { c.moveTo(-px(16), px(58)); c.lineTo(px(16), px(58)); c.lineTo(px(18), px(96)); c.bezierCurveTo(px(70), px(120), px(70), px(190), px(52), px(208)); c.quadraticCurveTo(0, px(222), -px(52), px(208)); c.bezierCurveTo(-px(70), px(190), -px(70), px(120), -px(18), px(96)); }
       else if (st === 'mermaid') { c.moveTo(-px(16), px(58)); c.lineTo(px(16), px(58)); c.lineTo(px(17), px(120)); c.quadraticCurveTo(px(20), px(168), px(40), px(206)); c.quadraticCurveTo(0, px(194), -px(40), px(206)); c.quadraticCurveTo(-px(20), px(168), -px(17), px(120)); }
-      else if (st === 'mini') { c.moveTo(-px(16), px(58)); c.lineTo(px(16), px(58)); c.lineTo(px(18), px(100)); c.lineTo(px(30), px(138)); c.lineTo(-px(30), px(138)); c.lineTo(-px(18), px(100)); }
+      else if (st === 'mini' || st === 'sundress') { c.moveTo(-px(16), px(58)); c.lineTo(px(16), px(58)); c.lineTo(px(18), px(100)); c.lineTo(px(30), px(138)); c.lineTo(-px(30), px(138)); c.lineTo(-px(18), px(100)); }
+      else if (st === 'galabeya') { c.moveTo(-px(16), px(58)); c.lineTo(px(16), px(58)); c.lineTo(px(19), px(100)); c.lineTo(px(40), px(182)); c.lineTo(-px(40), px(182)); c.lineTo(-px(19), px(100)); }
       else if (st === 'wrap') { c.moveTo(-px(16), px(58)); c.lineTo(px(16), px(58)); c.lineTo(px(18), px(104)); c.lineTo(px(34), px(160)); c.lineTo(-px(34), px(160)); c.lineTo(-px(18), px(104)); }
       else { c.moveTo(-px(16), px(58)); c.lineTo(px(16), px(58)); c.lineTo(px(18), px(100)); c.lineTo(px(38), px(174)); c.lineTo(-px(38), px(174)); c.lineTo(-px(18), px(100)); }
     });
     c.fillStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(-px(5), px(80), px(8), px(12), 0, 0, 6.3); c.fill();
     // a soft scoop neckline, thin straps, folds in the skirt, a ribbon sash at the waist and a trimmed hem
-    const HEM = { gown: [46, 204], ball: [52, 208], mermaid: [40, 206], mini: [30, 138], wrap: [34, 160], aline: [38, 174] }[st] || [38, 174];
+    const HEM = { gown: [46, 204], ball: [52, 208], mermaid: [40, 206], mini: [30, 138], sundress: [30, 138], galabeya: [40, 182], wrap: [34, 160], aline: [38, 174] }[st] || [38, 174];
     c.fillStyle = grad(c, 0, px(54), 0, px(66), skin); c.beginPath(); c.ellipse(0, px(57), px(10.5), px(7), 0, 0, Math.PI); c.fill();
     c.strokeStyle = shade(col, 0.8); c.lineWidth = px(1.1); c.beginPath(); c.arc(0, px(58.5), px(10.5), 0.05, Math.PI - 0.05); c.stroke();
     c.lineWidth = px(0.7);
@@ -69,6 +70,18 @@ export function drawDoll(c, cx, y0, s, look, t, opts = {}) {
     c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = px(1.2); c.setLineDash([px(1.6), px(2.2)]); c.beginPath(); c.moveTo(-px(HEM[0] * 0.95), px(HEM[1] - 2)); c.quadraticCurveTo(0, px(HEM[1] + 11), px(HEM[0] * 0.95), px(HEM[1] - 2)); c.stroke(); c.setLineDash([]);
     c.strokeStyle = shade(col, 0.7); c.lineWidth = px(1.2); c.beginPath(); c.moveTo(-px(16), px(100)); c.lineTo(px(16), px(100)); c.stroke();
     if (st === 'ball' || st === 'gown') { c.fillStyle = 'rgba(255,255,255,.7)'; for (let k = 0; k < 9; k++) { c.beginPath(); c.arc(px(-20 + (k * 11) % 40), px(120 + (k * 17) % 70), px(1.4), 0, 6.3); c.fill(); } }
+    if (st === 'galabeya') { // gold embroidery: a V at the chest, two stitched seams and a woven hem band
+      c.strokeStyle = '#d8a020'; c.lineWidth = px(1.6); c.beginPath(); c.moveTo(-px(9), px(60)); c.lineTo(0, px(76)); c.lineTo(px(9), px(60)); c.stroke();
+      c.fillStyle = '#ffd23a'; c.beginPath(); c.arc(0, px(76), px(2.2), 0, 6.3); c.fill();
+      c.strokeStyle = 'rgba(216,160,32,.75)'; c.lineWidth = px(1); c.setLineDash([px(3), px(2.4)]);
+      for (const sd of [-1, 1]) { c.beginPath(); c.moveTo(sd * px(10), px(104)); c.quadraticCurveTo(sd * px(16), px(140), sd * px(24), px(178)); c.stroke(); }
+      c.setLineDash([]);
+      c.fillStyle = 'rgba(216,160,32,.85)'; c.fillRect(-px(38), px(172), px(76), px(5));
+      c.fillStyle = 'rgba(255,240,190,.9)'; for (let k = 0; k < 9; k++) { c.beginPath(); c.arc(px(-32 + k * 8), px(174.5), px(1.3), 0, 6.3); c.fill(); }
+    }
+    if (st === 'sundress') { // a little white waist ribbon and a wavy sea hem
+      c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = px(2.4); c.beginPath(); c.moveTo(-px(29), px(134)); for (let k = 0; k <= 6; k++) c.quadraticCurveTo(px(-29 + k * 9.7 + 4.8), px(134 + (k % 2 ? -3 : 3)), px(-29 + (k + 1) * 9.7), px(134)); c.stroke();
+    }
   } else {
     if (bot) {
       const col = bot.color;
@@ -105,7 +118,11 @@ export function drawDoll(c, cx, y0, s, look, t, opts = {}) {
   // nails
   if (look.nails) { c.fillStyle = look.nails; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(sd * px(24), px(108), px(2.2), px(1.6), 0, 0, 6.3); c.fill(); } }
   // jewellery and accessories
-  const ne = get('neck'); if (ne) { c.strokeStyle = ne.color; c.fillStyle = ne.color; c.lineWidth = px(1.2); if (ne.style === 'pearls') { for (let k = 0; k < 9; k++) { const a = Math.PI * (0.15 + k * 0.088); c.beginPath(); c.arc(px(Math.cos(a) * 11), px(53 + Math.sin(a) * 7), px(1.6), 0, 6.3); c.fill(); } } else { c.beginPath(); c.arc(0, px(50), px(10), 0.2, Math.PI - 0.2); c.stroke(); c.font = `${px(7)}px system-ui`; c.textAlign = 'center'; if (ne.style === 'heart') c.fillText('💛', 0, px(64)); if (ne.style === 'star') c.fillText('⭐', 0, px(64)); } }
+  const ne = get('neck'); if (ne) { c.strokeStyle = ne.color; c.fillStyle = ne.color; c.lineWidth = px(1.2); if (ne.style === 'collar') { // the broad pharaoh collar: a striped gold band over the shoulders
+      c.beginPath(); c.moveTo(-px(15), px(52)); c.quadraticCurveTo(0, px(66), px(15), px(52)); c.lineTo(px(12), px(60)); c.quadraticCurveTo(0, px(71), -px(12), px(60)); c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(120,70,0,.55)'; c.lineWidth = px(0.8); for (const k of [-9, -4.5, 0, 4.5, 9]) { c.beginPath(); c.moveTo(px(k), px(54.5)); c.quadraticCurveTo(px(k * 1.05), px(60), px(k * 0.92), px(63.5)); c.stroke(); }
+      c.fillStyle = '#e8344a'; c.beginPath(); c.arc(0, px(63), px(2), 0, 6.3); c.fill();
+    } else if (ne.style === 'pearls') { for (let k = 0; k < 9; k++) { const a = Math.PI * (0.15 + k * 0.088); c.beginPath(); c.arc(px(Math.cos(a) * 11), px(53 + Math.sin(a) * 7), px(1.6), 0, 6.3); c.fill(); } } else { c.beginPath(); c.arc(0, px(50), px(10), 0.2, Math.PI - 0.2); c.stroke(); c.font = `${px(7)}px system-ui`; c.textAlign = 'center'; if (ne.style === 'heart') c.fillText('💛', 0, px(64)); if (ne.style === 'star') c.fillText('⭐', 0, px(64)); } }
   const ea = get('ears'); if (ea) { c.fillStyle = ea.color; c.strokeStyle = ea.color; c.lineWidth = px(1); for (const sd of [-1, 1]) { if (ea.style === 'hoops') { c.beginPath(); c.arc(sd * px(20), px(42), px(3), 0, 6.3); c.stroke(); } else if (ea.style === 'drops') { c.beginPath(); c.moveTo(sd * px(20), px(40)); c.lineTo(sd * px(20), px(50)); c.stroke(); c.beginPath(); c.arc(sd * px(20), px(51), px(1.8), 0, 6.3); c.fill(); } else { c.beginPath(); c.arc(sd * px(20), px(41), px(1.8), 0, 6.3); c.fill(); } } }
   const wr = get('wrist'); if (wr) { c.strokeStyle = wr.color; c.lineWidth = px(2); for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(sd * px(24), px(104), px(4), px(1.5), 0, 0, 6.3); c.stroke(); } }
   const bg = get('bag'); if (bg) { c.fillStyle = grad(c, 0, px(100), 0, px(120), bg.color); c.strokeStyle = shade(bg.color, 0.6); c.lineWidth = px(1); const bx = px(30); c.beginPath(); c.roundRect(bx - px(7), px(104), px(16), px(13), px(3)); c.fill(); c.stroke(); c.beginPath(); c.arc(bx + px(1), px(104), px(6), Math.PI, 0); c.stroke(); }
@@ -123,6 +140,12 @@ function drawHead(c, it, px) {
   else if (it.style === 'flowers') { c.font = `${px(9)}px system-ui`; c.textAlign = 'center'; for (const x of [-16, -8, 0, 8, 16]) c.fillText(['🌸', '🌷', '🌹', '🌷', '🌸'][(x + 16) / 8], px(x), px(14 + Math.abs(x) * 0.3)); }
   else if (it.style === 'veil') { c.fillStyle = 'rgba(255,255,255,.55)'; c.strokeStyle = 'rgba(200,200,220,.7)'; c.beginPath(); c.moveTo(-px(8), px(10)); c.quadraticCurveTo(-px(50), px(90), -px(44), px(190)); c.lineTo(px(44), px(190)); c.quadraticCurveTo(px(50), px(90), px(8), px(10)); c.closePath(); c.fill(); c.stroke(); }
   else if (it.style === 'beanie') { c.fillStyle = col; c.beginPath(); c.ellipse(0, px(12), px(22), px(16), 0, Math.PI, 0); c.fill(); c.fillRect(-px(22), px(10), px(44), px(6)); c.fillStyle = '#fff'; c.beginPath(); c.arc(0, px(-4), px(4), 0, 6.3); c.fill(); }
+  else if (it.style === 'nemes') { // the striped pharaoh headdress: a band over the brow and two falling side panels
+    for (const sd of [-1, 1]) { c.fillStyle = col; c.beginPath(); c.moveTo(sd * px(13), px(2)); c.lineTo(sd * px(24), px(6)); c.lineTo(sd * px(22), px(38)); c.lineTo(sd * px(13), px(34)); c.closePath(); c.fill(); c.fillStyle = 'rgba(30,60,160,.65)'; for (let k = 0; k < 3; k++) c.fillRect(sd > 0 ? px(14.5 + k * 3) : -px(14.5 + k * 3) - px(1.8), px(10 + k * 8), px(1.8), px(6)); }
+    c.fillStyle = col; c.fillRect(-px(21), px(-2), px(42), px(7));
+    c.fillStyle = 'rgba(30,60,160,.65)'; for (let k = 0; k < 5; k++) c.fillRect(px(-17 + k * 8.5), px(-2), px(3), px(7));
+    c.fillStyle = '#e8344a'; c.beginPath(); c.arc(0, px(1.5), px(2.4), 0, 6.3); c.fill();
+  }
   c.restore();
 }
 
@@ -156,9 +179,38 @@ export function drawPet(c, cx, cy, s, pet, t, st = {}) {
 
 /** The painted backdrops (assets/games/fashion_queen/art/bg_<name>.webp), set once by the game after they load; a missing one keeps the code-drawn gradient. */
 export const BG_PICS = {};
-const BG_NAME = { palace: 'palace', map: 'palace', shop: 'studio', studio: 'studio', salon: 'salon', pets: 'pets', house: 'house', runway: 'runway' };
+const BG_NAME = { palace: 'palace', shop: 'studio', studio: 'studio', salon: 'salon', pets: 'pets', house: 'house', runway: 'runway' };
 
-export function drawStage(c, W, H, kind, t) {
+// Director Protocol: every runway theme and every house room gets its OWN code-drawn backdrop identity
+// (colour wash + floor tint + motif row) over the shared base scene — no two stages look alike, no new files.
+export const THEME_ART = {
+  princess: { wash: 'rgba(255,150,210,.30)', floor: 'rgba(176,74,154,.55)', motif: ['👑', '💖', '🏰', '✨'] },
+  beach: { wash: 'rgba(80,195,255,.26)', floor: 'rgba(238,196,100,.62)', motif: ['🌴', '☀️', '🐚', '🌊'] },
+  wedding: { wash: 'rgba(255,252,245,.34)', floor: 'rgba(228,196,218,.58)', motif: ['💍', '🤍', '🕊️', '🌸'] },
+  winter: { wash: 'rgba(165,212,255,.34)', floor: 'rgba(224,242,255,.62)', motif: ['❄️', '⛄', '🌨️', '🧣'] },
+  school: { wash: 'rgba(255,218,120,.26)', floor: 'rgba(110,168,88,.48)', motif: ['🎒', '✏️', '📚', '🍎'] },
+  royal: { wash: 'rgba(148,88,220,.32)', floor: 'rgba(88,38,140,.58)', motif: ['👑', '⚜️', '💜', '🏰'] },
+  casual: { wash: 'rgba(140,228,160,.24)', floor: 'rgba(240,178,92,.48)', motif: ['☀️', '🌈', '🎈', '🌼'] },
+  fantasy: { wash: 'rgba(190,140,255,.32)', floor: 'rgba(108,68,200,.52)', motif: ['🦄', '🌟', '🔮', '🦋'] },
+};
+export const ROOM_ART = {
+  bedroom: { wash: 'rgba(148,138,232,.20)', motif: ['🌙', '⭐', '💤'] },
+  living: { wash: 'rgba(110,196,138,.16)', motif: ['🛋️', '🌿', '📚'] },
+  kitchen: { wash: 'rgba(255,168,88,.18)', motif: ['🍰', '☕', '🍓'] },
+  bath: { wash: 'rgba(108,198,255,.20)', motif: ['🫧', '💧', '🐤'] },
+  dress: { wash: 'rgba(255,138,200,.18)', motif: ['👗', '👑', '🪞'] },
+  garden: { wash: 'rgba(118,218,118,.20)', motif: ['🌷', '🦋', '🌻'] },
+};
+
+function themeOverlay(c, W, H, a, t) {
+  c.fillStyle = a.wash; c.fillRect(0, 0, W, H);
+  c.fillStyle = a.floor; c.beginPath(); c.moveTo(W * 0.38, H * 0.2); c.lineTo(W * 0.62, H * 0.2); c.lineTo(W * 0.92, H); c.lineTo(W * 0.08, H); c.closePath(); c.fill();
+  c.font = `${Math.round(H * 0.075)}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle';
+  for (let i = 0; i < 8; i++) { c.globalAlpha = 0.85; c.fillText(a.motif[i % a.motif.length], W * (0.07 + i * 0.125), H * (0.055 + 0.02 * Math.sin(t * 1.6 + i * 1.7))); }
+  c.globalAlpha = 1; c.textBaseline = 'alphabetic';
+}
+
+export function drawStage(c, W, H, kind, t, variant) {
   const pic = BG_PICS[BG_NAME[kind]];
   if (pic) {
     // cover the whole stage with the picture, then a soft veil so the dolls and the panels stay readable
@@ -167,15 +219,25 @@ export function drawStage(c, W, H, kind, t) {
     c.fillStyle = 'rgba(255,240,250,.14)'; c.fillRect(0, 0, W, H);
     c.font = '26px system-ui'; c.textAlign = 'center';
     for (let i = 0; i < 6; i++) { c.globalAlpha = 0.55; c.fillText(['✨', '💖', '⭐'][i % 3], W * (0.12 + i * 0.15), H * (0.08 + 0.03 * Math.sin(t * 2 + i))); } c.globalAlpha = 1;
+    if (variant && THEME_ART[variant]) themeOverlay(c, W, H, THEME_ART[variant], t);
     return;
   }
   const g = c.createLinearGradient(0, 0, 0, H);
-  const pal = { palace: ['#ffd8f0', '#d8a8f0'], studio: ['#ffe4f2', '#f8b8d8'], salon: ['#e8d8ff', '#ffb8d8'], pets: ['#c8f0ff', '#a8e8a0'], house: ['#fff0f8', '#ffd0e8'], runway: ['#2a1a5a', '#6a2a9a'], map: ['#a8e8ff', '#a8f0a8'], shop: ['#fff0c8', '#ffc8e8'] }[kind] || ['#ffd8f0', '#d8a8f0'];
+  const pal = { palace: ['#ffd8f0', '#d8a8f0'], studio: ['#ffe4f2', '#f8b8d8'], salon: ['#e8d8ff', '#ffb8d8'], pets: ['#c8f0ff', '#a8e8a0'], house: ['#fff0f8', '#ffd0e8'], runway: ['#2a1a5a', '#6a2a9a'], map: ['#a8e8ff', '#a8f0a8'], shop: ['#fff0c8', '#ffc8e8'], missions: ['#fff3c2', '#ffcf7a'], passport: ['#c2f2e4', '#7ad8bc'] }[kind] || ['#ffd8f0', '#d8a8f0'];
   g.addColorStop(0, pal[0]); g.addColorStop(1, pal[1]); c.fillStyle = g; c.fillRect(0, 0, W, H);
-  if (kind === 'palace' || kind === 'map') { c.fillStyle = 'rgba(255,255,255,.55)'; for (const x of [0.12, 0.3, 0.7, 0.88]) { c.fillRect(W * x - 22, H * 0.15, 44, H * 0.4); c.beginPath(); c.moveTo(W * x - 28, H * 0.15); c.lineTo(W * x, H * 0.04); c.lineTo(W * x + 28, H * 0.15); c.fill(); } }
+  if (kind === 'palace') { c.fillStyle = 'rgba(255,255,255,.55)'; for (const x of [0.12, 0.3, 0.7, 0.88]) { c.fillRect(W * x - 22, H * 0.15, 44, H * 0.4); c.beginPath(); c.moveTo(W * x - 28, H * 0.15); c.lineTo(W * x, H * 0.04); c.lineTo(W * x + 28, H * 0.15); c.fill(); } }
+  if (kind === 'map') { // the world map draws its own winding route through the six worlds — never the palace picture
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = Math.max(3, H * 0.008); c.setLineDash([H * 0.03, H * 0.022]); c.beginPath();
+    const pts = [0.1, 0.26, 0.42, 0.58, 0.74, 0.9].map((x, i) => [W * x, H * (i % 2 ? 0.62 : 0.34)]);
+    c.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length; i++) c.quadraticCurveTo(W * (pts[i - 1][0] + pts[i][0]) / 2, H * (i % 2 ? 0.2 : 0.76), pts[i][0], pts[i][1]);
+    c.stroke(); c.setLineDash([]);
+    c.font = `${Math.round(H * 0.085)}px system-ui`; c.textAlign = 'center';
+    ['🏙️', '💄', '🐶', '🏠', '🌟', '🏝️'].forEach((e, i) => { c.fillText(e, pts[i][0], pts[i][1]); });
+  }
   if (kind === 'runway') { for (let i = 0; i < 14; i++) { c.fillStyle = `rgba(255,255,255,${0.04 + (i % 3) * 0.03})`; c.beginPath(); c.moveTo(W * (i / 14), 0); c.lineTo(W * (i / 14) + 40, 0); c.lineTo(W * 0.5 + (i - 7) * 8, H); c.closePath(); c.fill(); } c.fillStyle = '#ff8ad8'; c.beginPath(); c.moveTo(W * 0.38, H * 0.2); c.lineTo(W * 0.62, H * 0.2); c.lineTo(W * 0.92, H); c.lineTo(W * 0.08, H); c.closePath(); c.fill(); }
   c.font = '26px system-ui'; c.textAlign = 'center';
   for (let i = 0; i < 9; i++) { c.globalAlpha = 0.6; c.fillText(['✨', '💖', '⭐'][i % 3], W * (0.08 + i * 0.105), H * (0.1 + 0.03 * Math.sin(t * 2 + i))); } c.globalAlpha = 1;
+  if (variant && THEME_ART[variant]) themeOverlay(c, W, H, THEME_ART[variant], t);
 }
 
 export function drawFurn(c, x, y, s, emoji, color, flip) {

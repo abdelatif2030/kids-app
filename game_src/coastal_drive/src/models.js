@@ -4,8 +4,57 @@
 // lines, and the scenery of three worlds: palms, sand, sea, green hills, guard rail and street lamps on the coast;
 // red mesas, rocks and cacti in the canyon; lit towers and neon strips in the city. Cars face -z (forward).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const cache = new Map();
+
+/** G2 perf: bake every mesh under `root` into ONE merged mesh per material (transforms
+ *  relative to `root` folded into the geometry). Props and car bodies are built from
+ *  dozens of tiny meshes; merging cuts the visible draw calls several-fold while the
+ *  recycled prop groups / car roots keep moving exactly as before. Subtrees in
+ *  `exclude` (spinning wheel groups, blinker lights) are left untouched. Source
+ *  geometries are unique per mesh in this file, so they are disposed after cloning.
+ *  Buckets mixing indexed and non-indexed geometry (boxes vs extruded profiles) are
+ *  normalised to non-indexed first; if a bucket still cannot merge, its meshes are
+ *  kept as baked clones (correct, just not fewer). */
+export function bakeMerge(root, { exclude = new Set() } = {}) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  const tmp = new THREE.Matrix4();
+  const found = [];
+  root.traverse((o) => {
+    if (!o.isMesh) return;
+    let n = o;
+    let ex = false;
+    while (n && n !== root) { if (exclude.has(n)) { ex = true; break; } n = n.parent; }
+    if (!ex) found.push(o);
+  });
+  const byMat = new Map();
+  for (const o of found) {
+    const g = o.geometry.clone().applyMatrix4(tmp.multiplyMatrices(inv, o.matrixWorld));
+    o.geometry.dispose();
+    if (!byMat.has(o.material)) byMat.set(o.material, []);
+    byMat.get(o.material).push(g);
+  }
+  for (const o of found) if (o.parent) o.parent.remove(o);
+  const out = [];
+  const add = (g, m) => { const mesh = new THREE.Mesh(g, m); root.add(mesh); out.push(mesh); };
+  for (const [m, gs] of byMat) {
+    if (gs.length === 1) { add(gs[0], m); continue; }
+    const mixed = gs.some((g) => !g.index) && gs.some((g) => g.index);
+    const list = mixed ? gs.map((g) => (g.index ? g.toNonIndexed() : g)) : gs;
+    const merged = mergeGeometries(list, false);
+    if (merged) {
+      for (const g of list) if (g !== merged) g.dispose();
+      if (mixed) for (const g of gs) if (!list.includes(g)) g.dispose();
+      add(merged, m);
+    } else {
+      if (mixed) for (const g of list) if (!gs.includes(g)) g.dispose();
+      for (const g of gs) add(g, m);
+    }
+  }
+  return out;
+}
 export function mat(color, emissive = 0, ei = 1) {
   const k = `${color}|${emissive}|${ei}`;
   if (!cache.has(k)) cache.set(k, new THREE.MeshLambertMaterial({ color, emissive, emissiveIntensity: ei }));
@@ -79,6 +128,7 @@ function wheel(r, w, rim = 0x2a2a30) {
     sp.rotation.x = (i / 5) * Math.PI;
     g.add(sp);
   }
+  bakeMerge(g); // G2 perf: tyre + hub + spokes = 3 meshes instead of 7; the group still spins/steers
   return g;
 }
 
@@ -167,6 +217,7 @@ export function makeSportsCar(id) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.02;
   root.add(shadow);
+  bakeMerge(body); // G2 perf: shell + glass + roof + lights + mirrors merge to one mesh per material
   return { root, body, wheels, tail, flames, len: L };
 }
 
@@ -230,6 +281,8 @@ export function makeTrafficCar(kind, colorIndex) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.02;
   g.add(shadow);
+  // G2 perf: body merges per material; wheel groups (spin) and blinkers (toggle) stay live.
+  bakeMerge(g, { exclude: new Set([...wheels, ...blinkers]) });
   return { root: g, wheels, blinkers };
 }
 
@@ -282,7 +335,8 @@ export function makePalm(h = 6) {
     l.rotateX(0);
     g.add(l);
   }
-  g.add(ball(0.22, mat(0x6a4a2a), x, h - 0.1, 0));
+  g.add(ball(0.22, trunk, x, h - 0.1, 0)); // coconut shares the trunk bucket
+  bakeMerge(g); // G2 perf: 14 meshes → 2 (trunk+coconut, leaves)
   return g;
 }
 
@@ -294,6 +348,7 @@ export function makeLamp(side) {
   g.add(arm);
   g.add(box(0.7, 0.14, 0.3, grey, -side * 2.5, 7.95, 0));
   g.add(box(0.6, 0.04, 0.24, mat(0xfff4d0, 0xfff0c0, 0.8), -side * 2.5, 7.86, 0));
+  bakeMerge(g); // G2 perf: 4 meshes → 2
   return g;
 }
 
@@ -302,6 +357,7 @@ export function makeRailSegment(len) {
   const m = shiny(0xc8ccd4);
   g.add(box(0.08, 0.32, len, m, 0, 0.62, 0));
   for (let z = -len / 2 + 1; z < len / 2; z += 4) g.add(box(0.12, 0.7, 0.12, mat(0x8a8e96), 0.08, 0.35, z));
+  bakeMerge(g); // G2 perf: bar + posts = 2 meshes
   return g;
 }
 
@@ -409,6 +465,7 @@ export function makeBush(color = 0x3a8a3a) {
   const g = new THREE.Group();
   g.add(ball(0.7, mat(color), 0, 0.4, 0, 1.2, 0.8, 1));
   g.add(ball(0.5, mat(color), 0.6, 0.3, 0.2));
+  bakeMerge(g); // G2 perf: 1 mesh
   return g;
 }
 
@@ -432,6 +489,7 @@ export function makeCactus() {
   g.add(cyl(0.15, 0.15, 0.8, m, -0.45, 1.7, 0, 8));
   g.add(box(0.5, 0.14, 0.14, m, 0.25, 1.0, 0));
   g.add(box(0.5, 0.14, 0.14, m, -0.25, 1.3, 0));
+  bakeMerge(g); // G2 perf: 5 meshes → 1 (single material)
   return g;
 }
 

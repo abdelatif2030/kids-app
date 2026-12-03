@@ -1,0 +1,306 @@
+{
+ "id": "supermarket",
+ "lang": "de",
+ "title": "Im Supermarkt",
+ "emoji": "🛍️",
+ "bg": "x_supermarket",
+ "partner": "x_shopkeeper_woman",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hallo!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "Gern geschehen.",
+   "ar": "العفو."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Auf Wiedersehen!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "sm_help",
+   "voice": "shop",
+   "text": "Suchst du etwas?",
+   "ar": "بتدور على حاجة؟"
+  },
+  {
+   "id": "sm_sugar",
+   "voice": "kid",
+   "text": "Wo ist der Zucker, bitte?",
+   "ar": "فين السكر لو سمحت؟"
+  },
+  {
+   "id": "sm_salt",
+   "voice": "kid",
+   "text": "Wo ist das Salz, bitte?",
+   "ar": "فين الملح لو سمحت؟"
+  },
+  {
+   "id": "sm_butter",
+   "voice": "kid",
+   "text": "Wo ist die Butter, bitte?",
+   "ar": "فين الزبدة لو سمحت؟"
+  },
+  {
+   "id": "sm_cereal",
+   "voice": "kid",
+   "text": "Wo sind die Cornflakes, bitte?",
+   "ar": "فين الكورن فليكس لو سمحت؟"
+  },
+  {
+   "id": "sm_jam",
+   "voice": "kid",
+   "text": "Wo ist die Marmelade, bitte?",
+   "ar": "فين المربى لو سمحت؟"
+  },
+  {
+   "id": "sm_yogurt",
+   "voice": "kid",
+   "text": "Wo ist der Joghurt, bitte?",
+   "ar": "فين الزبادي لو سمحت؟"
+  },
+  {
+   "id": "sm_aisle",
+   "voice": "shop",
+   "text": "Du findest es in Gang drei.",
+   "ar": "هتلاقيه في الممر التالت."
+  },
+  {
+   "id": "sm_cart",
+   "voice": "kid",
+   "text": "Wo sind die Einkaufswagen?",
+   "ar": "فين عربيات التسوق؟"
+  },
+  {
+   "id": "sm_cart_r",
+   "voice": "shop",
+   "text": "Sie sind am Eingang.",
+   "ar": "عند المدخل."
+  },
+  {
+   "id": "sm_bag",
+   "voice": "shop",
+   "text": "Brauchst du eine Tüte?",
+   "ar": "محتاج كيس؟"
+  },
+  {
+   "id": "sm_yes",
+   "voice": "kid",
+   "text": "Ja, bitte.",
+   "ar": "أيوه، لو سمحت."
+  },
+  {
+   "id": "sm_pay",
+   "voice": "shop",
+   "text": "Bar oder mit Karte?",
+   "ar": "كاش ولا كارت؟"
+  },
+  {
+   "id": "sm_cash",
+   "voice": "kid",
+   "text": "Bar, bitte.",
+   "ar": "كاش لو سمحت."
+  },
+  {
+   "id": "sm_card",
+   "voice": "kid",
+   "text": "Mit Karte, bitte.",
+   "ar": "كارت لو سمحت."
+  },
+  {
+   "id": "sm_receipt",
+   "voice": "shop",
+   "text": "Hier ist dein Kassenbon.",
+   "ar": "اتفضل الإيصال."
+  }
+ ],
+ "pics": {
+  "sm_sugar": "x_sugar",
+  "sm_salt": "x_salt",
+  "sm_butter": "x_butter",
+  "sm_cereal": "x_cereal",
+  "sm_jam": "x_jam",
+  "sm_yogurt": "x_yogurt"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Wo ist es?",
+   "steps": [
+    {
+     "options": [
+      "sm_help"
+     ]
+    },
+    {
+     "options": [
+      "sm_sugar",
+      "sm_salt",
+      "sm_butter",
+      "sm_cereal",
+      "sm_jam",
+      "sm_yogurt"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "sm_aisle"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Noch etwas",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "sm_yogurt",
+      "sm_jam",
+      "sm_butter",
+      "sm_salt"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "sm_aisle"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "An der Kasse",
+   "steps": [
+    {
+     "options": [
+      "hello"
+     ]
+    },
+    {
+     "options": [
+      "sm_bag"
+     ]
+    },
+    {
+     "options": [
+      "sm_yes"
+     ]
+    },
+    {
+     "options": [
+      "sm_pay"
+     ]
+    },
+    {
+     "options": [
+      "sm_cash",
+      "sm_card"
+     ]
+    },
+    {
+     "options": [
+      "sm_receipt"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Der Einkaufswagen",
+   "steps": [
+    {
+     "options": [
+      "sm_cart"
+     ]
+    },
+    {
+     "options": [
+      "sm_cart_r"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

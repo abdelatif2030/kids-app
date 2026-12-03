@@ -5,8 +5,7 @@
   "description": "Rehlaty «معركة حلبة الجليد» turn-based ice rink physics battle (canvas). Built into assets/games/ice_rink/game.js",
   "scripts": {
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=../../assets/games/ice_rink/game.js",
-    "test": "node --test test/sim.test.js"
+    "test": "node --test test/sim.test.js test/juice.test.js"
   },
-  "dependencies": { "three": "0.170.0" },
   "devDependencies": { "esbuild": "0.24.0" }
 }

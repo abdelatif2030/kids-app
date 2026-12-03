@@ -1,0 +1,259 @@
+{
+ "id": "toyshop",
+ "lang": "it",
+ "title": "Al negozio di giocattoli",
+ "emoji": "🧸",
+ "bg": "x_shop",
+ "partner": "x_shopkeeper",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Salve!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Ciao!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Grazie!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "ts_help",
+   "voice": "shop",
+   "text": "Posso aiutarti?",
+   "ar": "أقدر أساعدك؟"
+  },
+  {
+   "id": "ts_look",
+   "voice": "kid",
+   "text": "Cerco un giocattolo.",
+   "ar": "بدوّر على لعبة."
+  },
+  {
+   "id": "ts_which",
+   "voice": "shop",
+   "text": "Quale giocattolo ti piace?",
+   "ar": "أنهي لعبة تعجبك؟"
+  },
+  {
+   "id": "ts_ball",
+   "voice": "kid",
+   "text": "Mi piace la palla.",
+   "ar": "الكورة تعجبني."
+  },
+  {
+   "id": "ts_yoyo",
+   "voice": "kid",
+   "text": "Mi piace lo yo-yo.",
+   "ar": "اليويو يعجبني."
+  },
+  {
+   "id": "ts_blocks",
+   "voice": "kid",
+   "text": "Mi piacciono i cubi.",
+   "ar": "المكعبات تعجبني."
+  },
+  {
+   "id": "ts_xylo",
+   "voice": "kid",
+   "text": "Mi piace lo xilofono.",
+   "ar": "الإكسيلفون يعجبني."
+  },
+  {
+   "id": "ts_here",
+   "voice": "shop",
+   "text": "Ecco. Provalo.",
+   "ar": "اتفضل. جرّبها."
+  },
+  {
+   "id": "ts_ask",
+   "voice": "kid",
+   "text": "Devo prima chiedere alla mia mamma.",
+   "ar": "لازم أسأل ماما الأول."
+  },
+  {
+   "id": "ts_good",
+   "voice": "shop",
+   "text": "È una buona idea!",
+   "ar": "فكرة كويسة!"
+  },
+  {
+   "id": "ts_gift",
+   "voice": "shop",
+   "text": "È un regalo?",
+   "ar": "هي هدية؟"
+  },
+  {
+   "id": "ts_yes",
+   "voice": "kid",
+   "text": "Sì, per il mio amico.",
+   "ar": "أيوه، لصاحبي."
+  },
+  {
+   "id": "ts_wrap",
+   "voice": "shop",
+   "text": "Vuoi che lo incarti?",
+   "ar": "تحب أغلفها؟"
+  },
+  {
+   "id": "ts_wrap_y",
+   "voice": "kid",
+   "text": "Sì, per favore.",
+   "ar": "أيوه، لو سمحت."
+  }
+ ],
+ "pics": {
+  "ts_ball": "x_ball",
+  "ts_yoyo": "x_yo_yo",
+  "ts_blocks": "x_toy_blocks",
+  "ts_xylo": "x_xylophone"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Quale giocattolo?",
+   "steps": [
+    {
+     "options": [
+      "ts_help"
+     ]
+    },
+    {
+     "options": [
+      "ts_look"
+     ]
+    },
+    {
+     "options": [
+      "ts_which"
+     ]
+    },
+    {
+     "options": [
+      "ts_ball",
+      "ts_yoyo",
+      "ts_blocks",
+      "ts_xylo"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "ts_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Prima chiedi alla mamma",
+   "steps": [
+    {
+     "options": [
+      "ts_which"
+     ]
+    },
+    {
+     "options": [
+      "ts_ball",
+      "ts_xylo",
+      "ts_blocks"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "ts_ask"
+     ]
+    },
+    {
+     "options": [
+      "ts_good"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Un regalo per un amico",
+   "steps": [
+    {
+     "options": [
+      "hello_kid"
+     ]
+    },
+    {
+     "options": [
+      "ts_gift"
+     ]
+    },
+    {
+     "options": [
+      "ts_yes"
+     ]
+    },
+    {
+     "options": [
+      "ts_wrap"
+     ]
+    },
+    {
+     "options": [
+      "ts_wrap_y"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

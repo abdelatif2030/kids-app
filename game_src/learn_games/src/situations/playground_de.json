@@ -1,0 +1,242 @@
+{
+ "id": "playground",
+ "lang": "de",
+ "title": "Auf dem Spielplatz",
+ "emoji": "🛝",
+ "bg": "x_playground",
+ "partner": "x_aunt",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Danke!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "Bis bald!",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "g_play",
+   "voice": "shop",
+   "text": "Möchtest du spielen?",
+   "ar": "تحب نلعب؟"
+  },
+  {
+   "id": "g_ball",
+   "voice": "kid",
+   "text": "Ich möchte mit dem Ball spielen.",
+   "ar": "نفسي ألعب بالكورة."
+  },
+  {
+   "id": "g_yoyo",
+   "voice": "kid",
+   "text": "Ich möchte mit dem Jojo spielen.",
+   "ar": "نفسي ألعب باليويو."
+  },
+  {
+   "id": "g_blocks",
+   "voice": "kid",
+   "text": "Ich möchte mit den Bausteinen spielen.",
+   "ar": "نفسي ألعب بالمكعبات."
+  },
+  {
+   "id": "g_great",
+   "voice": "shop",
+   "text": "Tolle Idee!",
+   "ar": "فكرة حلوة!"
+  },
+  {
+   "id": "g_turn",
+   "voice": "shop",
+   "text": "Zuerst du, dann ich.",
+   "ar": "الأول إنت، وبعدين أنا."
+  },
+  {
+   "id": "g_share",
+   "voice": "kid",
+   "text": "Lass uns teilen.",
+   "ar": "تعالَ نتشارك."
+  },
+  {
+   "id": "g_fun",
+   "voice": "kid",
+   "text": "Das macht Spaß!",
+   "ar": "ده جميل أوي!"
+  },
+  {
+   "id": "g_careful",
+   "voice": "shop",
+   "text": "Pass auf, renn nicht zu schnell.",
+   "ar": "خلي بالك، ما تجريش بسرعة."
+  },
+  {
+   "id": "g_water",
+   "voice": "shop",
+   "text": "Möchtest du etwas Wasser?",
+   "ar": "تحب شوية مية؟"
+  },
+  {
+   "id": "g_yes",
+   "voice": "kid",
+   "text": "Ja, bitte.",
+   "ar": "أيوه، لو سمحت."
+  },
+  {
+   "id": "g_home",
+   "voice": "shop",
+   "text": "Es ist Zeit, nach Hause zu gehen.",
+   "ar": "جه وقت نروح البيت."
+  },
+  {
+   "id": "g_more",
+   "voice": "kid",
+   "text": "Noch eine Minute, bitte.",
+   "ar": "دقيقة كمان لو سمحت."
+  }
+ ],
+ "pics": {
+  "g_ball": "x_ball",
+  "g_yoyo": "x_yo_yo",
+  "g_blocks": "x_toy_blocks"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Lass uns spielen",
+   "steps": [
+    {
+     "options": [
+      "g_play"
+     ]
+    },
+    {
+     "options": [
+      "g_ball",
+      "g_yoyo",
+      "g_blocks"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "g_great"
+     ]
+    },
+    {
+     "options": [
+      "g_fun"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Teilen",
+   "steps": [
+    {
+     "options": [
+      "g_turn"
+     ]
+    },
+    {
+     "options": [
+      "g_share"
+     ]
+    },
+    {
+     "options": [
+      "g_great"
+     ]
+    },
+    {
+     "options": [
+      "g_fun"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Pass auf",
+   "steps": [
+    {
+     "options": [
+      "g_careful"
+     ]
+    },
+    {
+     "options": [
+      "g_water"
+     ]
+    },
+    {
+     "options": [
+      "g_yes"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Zeit nach Hause zu gehen",
+   "steps": [
+    {
+     "options": [
+      "g_home"
+     ]
+    },
+    {
+     "options": [
+      "g_more"
+     ]
+    },
+    {
+     "options": [
+      "g_yes"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

@@ -92,16 +92,17 @@ export function starsFor(levelIdx, survivors) {
 }
 
 // ---------- level parsing ----------
-export function parseLevel(def) {
-  const rows = def.map; const H = rows.length; const W = rows[0].length;
+export function parseLevel(def, rows = def.map) {
+  const H = rows.length; const W = rows[0].length;
   const solid = new Uint8Array(W * H);
-  const lv = { W, H, solid, gates: [], groups: [], traps: [], levers: [], saws: [], cages: [], hordes: [], coins: [], boss: null, exit: null, start: null };
+  const lv = { W, H, solid, rows, gates: [], groups: [], traps: [], levers: [], saws: [], cages: [], hordes: [], coins: [], boss: null, exit: null, start: null, stairs: [] };
   const cx = (x) => (x + 0.5) * TILE;
   const gateAt = new Map();
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     const ch = rows[y][x]; const i = y * W + x;
     if (ch === '#') solid[i] = 1;
     else if (ch === 'S') lv.start = { x: cx(x), y: cx(y) };
+    else if (ch === 'T') lv.stairs.push({ tx: x, ty: y, x: cx(x), y: cx(y) });
     else if (ch === 'E') lv.exit = { tx: x, ty: y, x: cx(x), y: cx(y), open: !def.boss };
     else if (ch === '$') lv.coins.push({ id: lv.coins.length, x: cx(x), y: cx(y), got: false });
     else if (ch === '^') lv.traps.push({ id: lv.traps.length, tx: x, ty: y, x: cx(x), y: cx(y), off: ((x * 5 + y * 3) % 3) * 0.6, state: 'idle' });
@@ -139,7 +140,12 @@ export class Run {
   constructor(opts = {}) {
     this.levelIdx = opts.level || 0;
     this.def = LEVELS[this.levelIdx];
-    this.lv = parseLevel(this.def);
+    // 2-floor levels (Phase 2G): `def.floors` holds one map per floor; each floor is parsed
+    // once up front and keeps its own entity state, `this.lv` points at the active floor.
+    this.floorLv = this.def.floors ? this.def.floors.map((m) => parseLevel(this.def, m)) : null;
+    this.floorIdx = 0;
+    this.lv = this.floorLv ? this.floorLv[0] : parseLevel(this.def);
+    this._stairsLatch = false; // set on arrival so the staircase does not bounce the army back
     this.easy = !!opts.easy;
     this.up = { start: 0, power: 0, speed: 0, ...(opts.up || {}) };
     this.army = this.def.start + (this.easy ? 4 : 0) + this.up.start * 3;
@@ -221,7 +227,25 @@ export class Run {
       if (d < min && d > 1e-6) { c.x = b.x + (dx / d) * min; c.y = b.y + (dy / d) * min; }
     }
     this.interact(h);
+    if (this.state === 'play' && this.floorLv) { this.tickStairs(); if (this.state !== 'play') return; }
     if (this.state === 'play' && b) this.tickBoss(h);
+  }
+
+  /** Staircase (2-floor levels): stepping on a `T` tile carries the army to the matching
+   *  staircase tile of the other floor. Army, coins and time carry over untouched; the latch
+   *  stops an instant bounce — the captain must step off the stairs before climbing again. */
+  tickStairs() {
+    const c = this.cap; const lv = this.lv;
+    const [tx, ty] = this.tileOf(c.x, c.y);
+    const on = lv.stairs.find((s) => s.tx === tx && s.ty === ty);
+    if (!on) { this._stairsLatch = false; return; }
+    if (this._stairsLatch || this.fight) return;
+    const next = 1 - this.floorIdx;
+    const dest = this.floorLv[next].stairs[0];
+    if (!dest) return;
+    this.floorIdx = next; this.lv = this.floorLv[next];
+    c.x = dest.x; c.y = dest.y; this._stairsLatch = true;
+    this.emit('floor', { floor: next });
   }
 
   interact(h) {

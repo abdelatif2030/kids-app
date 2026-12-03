@@ -4,13 +4,113 @@
 // stop grumpy fish, jellyfish and pufferfish before they reach the wall, choose a power at each level up (repair,
 // spinning shell, whirlpool, more bubbles, faster), and beat the giant octopus. No network, no links, no ads.
 import * as THREE from 'three';
-import { Defense, LEVELS, POWERS, UPGRADES, MAX_UP, upCost, HALF_W, TOP, HERO, normalizeSave } from './sim.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Defense, LEVELS, POWERS, UPGRADES, MAX_UP, upCost, HALF_W, TOP, HERO, normalizeSave, guideEntries, reefClipName, reefBackdrop } from './sim.js';
 import {
   mat, makeClownfish, makeEnemyFish, loadRealFish, makeJelly, makePuffer, makeInk, makeOctopus, makeShell, makeTower, makeWall,
   makeCoral, makeSeaweed, sandTexture, causticTexture,
 } from './models.js';
 import { Sound } from './audio.js';
 import { applyBackdrop } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const OCEAN_CLIPS = { trick: 3, bump: 3, lap: 2, near: 2, charge: 2, win: 2, lose: 2, count: 1 };
+const _Q0 = new THREE.Quaternion(); // identity, for instanced-bead matrix composition (G4)
+
+// ---- southern-reef backdrop variants (Certification Sweep B) ----------------
+// Levels 8–10 used to reuse plates 1–3 byte-identically (two levels sharing
+// one background = ❌). The owner's plates are never modified: a variant is
+// painted onto a canvas COPY at load — a colour grade plus soft location
+// motifs. 1 = Marsa Alam (golden wash, dugong, seagrass), 2 = Elphinstone
+// (deep violet-blue, reef wall, sharks), 3 = Brothers Islands (deep teal,
+// lighthouse island with its beam).
+const REEF_WASH = [null,
+  ['rgba(255,186,92,0.20)', 'rgba(146,96,20,0.10)'],
+  ['rgba(52,52,168,0.22)', 'rgba(8,8,64,0.30)'],
+  ['rgba(8,72,104,0.26)', 'rgba(2,24,48,0.32)']];
+
+function _silhouette(g, pts, close = true) {
+  g.beginPath();
+  pts.forEach(([x, y], k) => { if (k) g.lineTo(x, y); else g.moveTo(x, y); });
+  if (close) g.closePath();
+  g.fill();
+}
+
+function paintReefVariant(img, variant) {
+  const w = img.width || 1024;
+  const h = img.height || 576;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const g = cv.getContext('2d');
+  g.drawImage(img, 0, 0, w, h);
+  const [wash, deep] = REEF_WASH[variant] || REEF_WASH[1];
+  g.fillStyle = wash; g.fillRect(0, 0, w, h);
+  const dg = g.createLinearGradient(0, h * 0.45, 0, h);
+  dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(1, deep);
+  g.fillStyle = dg; g.fillRect(0, 0, w, h);
+  // soft light rays from the surface
+  g.fillStyle = 'rgba(255,255,255,0.07)';
+  for (let k = 0; k < 3; k++) {
+    const x = w * (0.18 + 0.3 * k) + (variant - 1) * w * 0.05;
+    _silhouette(g, [[x, 0], [x + w * 0.07, 0], [x + w * 0.17, h], [x + w * 0.03, h]]);
+  }
+  const ink = variant === 1 ? 'rgba(52,74,84,0.55)' : 'rgba(10,16,40,0.55)';
+  g.fillStyle = ink;
+  if (variant === 1) {
+    // dugong: round body, small head, fluked tail — mid-water, right of centre
+    const cx = w * 0.66, cy = h * 0.36, s = w * 0.0011;
+    g.save(); g.translate(cx, cy); g.rotate(-0.06); g.scale(s, s);
+    g.beginPath(); g.ellipse(0, 0, 95, 34, 0, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.ellipse(102, 8, 30, 20, 0.3, 0, Math.PI * 2); g.fill();
+    _silhouette(g, [[-88, -6], [-138, -30], [-128, 2], [-140, 30], [-86, 10]]);
+    g.beginPath(); g.ellipse(-30, 30, 26, 10, 0.7, 0, Math.PI * 2); g.fill();
+    g.restore();
+    // seagrass tufts along the bottom (the dugong's meadow)
+    g.strokeStyle = 'rgba(24,84,44,0.6)'; g.lineWidth = Math.max(2, w * 0.004); g.lineCap = 'round';
+    for (let k = 0; k < 26; k++) {
+      const x = w * (0.04 + 0.92 * ((k * 37 % 26) / 26)) + (k % 3) * w * 0.006;
+      const tall = h * (0.05 + (k % 4) * 0.014);
+      g.beginPath(); g.moveTo(x, h);
+      g.quadraticCurveTo(x + w * 0.008, h - tall * 0.6, x + (k % 2 ? w * 0.012 : -w * 0.006), h - tall);
+      g.stroke();
+    }
+  } else if (variant === 2) {
+    // reef wall: a dark drop-off down the right side
+    const wg = g.createLinearGradient(w * 0.62, 0, w, 0);
+    wg.addColorStop(0, 'rgba(6,10,44,0)'); wg.addColorStop(1, 'rgba(6,10,44,0.42)');
+    g.fillStyle = wg; g.fillRect(w * 0.62, 0, w * 0.38, h);
+    // two sharks cruising, soft and far
+    const shark = (cx, cy, s, flip) => {
+      g.save(); g.translate(cx, cy); g.scale(s * flip, s);
+      _silhouette(g, [[-100, 0], [-40, -16], [30, -14], [86, -4], [104, -26], [112, 2], [100, 20], [40, 16], [-30, 18], [-84, 12], [-118, 26], [-106, 2], [-120, -22]]);
+      g.restore();
+    };
+    shark(w * 0.30, h * 0.30, w * 0.0011, 1);
+    shark(w * 0.52, h * 0.52, w * 0.0007, -1);
+    // a small fish school: pale dots in a loose arc
+    g.fillStyle = 'rgba(220,235,255,0.5)';
+    for (let k = 0; k < 14; k++) {
+      const x = w * 0.14 + k * w * 0.012, y = h * 0.62 + Math.sin(k * 0.9) * h * 0.03;
+      g.beginPath(); g.ellipse(x, y, w * 0.006, w * 0.003, 0.4, 0, Math.PI * 2); g.fill();
+    }
+  } else {
+    // Brothers: a low island with its lighthouse at the surface, beam sweeping
+    const ix = w * 0.70, iy = h * 0.055;
+    g.fillStyle = 'rgba(8,14,30,0.75)';
+    g.beginPath(); g.ellipse(ix, iy + h * 0.02, w * 0.13, h * 0.035, 0, Math.PI, Math.PI * 2); g.fill();
+    g.fillRect(ix - w * 0.012, iy - h * 0.085, w * 0.024, h * 0.10);
+    g.fillStyle = 'rgba(255,214,120,0.95)';
+    g.beginPath(); g.arc(ix, iy - h * 0.088, w * 0.008, 0, Math.PI * 2); g.fill();
+    const beam = g.createLinearGradient(ix, iy - h * 0.088, ix - w * 0.34, iy + h * 0.05);
+    beam.addColorStop(0, 'rgba(255,224,150,0.34)'); beam.addColorStop(1, 'rgba(255,224,150,0)');
+    g.fillStyle = beam;
+    _silhouette(g, [[ix, iy - h * 0.095], [ix - w * 0.34, iy + h * 0.01], [ix - w * 0.33, iy + h * 0.075], [ix, iy - h * 0.078]]);
+    // a second, smaller rock island far left
+    g.fillStyle = 'rgba(8,14,30,0.55)';
+    g.beginPath(); g.ellipse(w * 0.16, h * 0.045, w * 0.06, h * 0.02, 0, Math.PI, Math.PI * 2); g.fill();
+  }
+  return cv;
+}
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, CSS3, h } from './ui.js';
 
@@ -112,6 +212,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: OCEAN_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('od-style')) document.head.append(h('style', { id: 'od-style', text: CSS + CSS2 + CSS3 }));
     this.root = h('div', { class: 'od-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -197,6 +301,7 @@ class Game {
     const sand = sandTexture();
     sand.repeat.set(10, 10);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshLambertMaterial({ map: sand }));
+    this._sandFloor = floor; // Sweep B: tinted per reef in _reefBackdrop
     floor.rotation.x = -Math.PI / 2;
     floor.position.z = -10;
     s.add(floor);
@@ -218,19 +323,23 @@ class Game {
     ca2.position.y = 0.03;
     s.add(ca2);
     // the coral walls along both sides of the corridor
+    // G4: all static dressing is built into one group and merged into a single
+    // vertex-coloured mesh below (was ~420 draw calls of corals/bricks/towers).
+    const dress = new THREE.Group();
+    s.add(dress);
     this.weeds = [];
     const colors = [0xff6aa8, 0xff8a3a, 0xb06ae8, 0x4ad8c8, 0xffd23a, 0xff4a6a];
     for (const side of [-1, 1]) {
       const bank = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 40), mat(0xd8b884));
       bank.position.set(side * (HALF_W + 1.6), 0.4, -10);
-      s.add(bank);
+      dress.add(bank);
       for (let i = 0; i < 26; i++) {
         const z = 2 - i * 1.0 - (i % 2) * 0.4;
         const c = makeCoral(i % 4, colors[(i + (side > 0 ? 3 : 0)) % colors.length]);
         c.position.set(side * (HALF_W + 0.5 + (i % 3) * 0.6), 0.9, z);
         c.rotation.y = i * 1.3;
         c.scale.setScalar(0.9 + (i % 3) * 0.25);
-        s.add(c);
+        dress.add(c);
         if (i % 3 === 1) {
           const w = makeSeaweed(1.6 + (i % 4) * 0.4);
           w.root.position.set(side * (HALF_W + 1.4 + (i % 2) * 0.8), 0.9, z - 0.5);
@@ -239,29 +348,50 @@ class Game {
         }
       }
     }
+    // G4: seaweed beads leave their segment skeletons and become two InstancedMeshes
+    // (one per green); _ambient drives them from the same chained segment rotations.
+    this.weedInst = [];
+    {
+      const byParity = [[], []];
+      for (const w of this.weeds) w.segs.forEach((seg, i) => {
+        const bm = seg.children.find((c) => c.isMesh);
+        if (!bm) return;
+        byParity[i % 2].push({ seg, y: bm.position.y, sx: bm.scale.x, sy: bm.scale.y, sz: bm.scale.z });
+        seg.remove(bm);
+      });
+      const wgeo = new THREE.SphereGeometry(0.12, 6, 8);
+      byParity.forEach((list, p) => {
+        if (!list.length) return;
+        const im = new THREE.InstancedMesh(wgeo, mat(p ? 0x3aa84a : 0x4fc85a), list.length);
+        im.frustumCulled = false;
+        s.add(im);
+        this.weedInst.push({ im, list });
+      });
+    }
     // the fortress: a wall with towers at both ends and the hero's tower in the middle
     const wall = makeWall(HALF_W * 2 + 1);
     wall.position.set(0, 0, 0.3);
-    s.add(wall);
+    dress.add(wall);
     for (const x of [-HALF_W - 0.4, HALF_W + 0.4]) {
       const tw = makeTower(1.1, 2.8);
       tw.position.set(x, 0, 0.4);
-      s.add(tw);
+      dress.add(tw);
     }
     this.wallGroup = wall;
     const heroTower = makeTower(1.15, 2.0);
     heroTower.position.set(HERO.x, 0, HERO.z);
-    s.add(heroTower);
+    dress.add(heroTower);
     this.hero = makeClownfish();
     this.hero.root.position.set(HERO.x, 2.75, HERO.z);
     s.add(this.hero.root);
     // the castle behind the wall (as on the card)
     const keep = makeTower(1.6, 4.2);
     keep.position.set(-3.5, 0, 4.2);
-    s.add(keep);
+    dress.add(keep);
     const keep2 = makeTower(1.3, 3.4);
     keep2.position.set(3.8, 0, 4);
-    s.add(keep2);
+    dress.add(keep2);
+    this._mergeDressing(dress);
     // the aim line: little dots
     this.aimDots = [];
     for (let i = 0; i < 16; i++) {
@@ -283,6 +413,66 @@ class Game {
     this.swirl = swirlTexture();
     this.octo = null;
     this._m = new THREE.Matrix4();
+  }
+
+  /** G4: bake the whole static dressing group (corals, sea fans, wall bricks, towers, banks)
+   *  into ONE vertex-coloured Lambert mesh — the deep_sea method. Only opaque, untextured,
+   *  zero-emissive Lambert parts qualify; anything else is left exactly as built. */
+  _mergeDressing(g) {
+    g.updateMatrixWorld(true);
+    const geos = [];
+    const col = new THREE.Color();
+    g.traverse((o) => {
+      if (!o.isMesh) return;
+      const m = o.material;
+      if (!m || !m.isMeshLambertMaterial || m.transparent || m.map || (m.emissive && m.emissive.getHex() !== 0)) return;
+      let geo = o.geometry.clone();
+      if (geo.index) geo = geo.toNonIndexed();
+      geo.applyMatrix4(o.matrixWorld);
+      col.setHex(m.color.getHex());
+      const n = geo.attributes.position.count;
+      const arr = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) arr.set([col.r, col.g, col.b], i * 3);
+      geo.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+      geos.push(geo);
+      o.userData._dressMerged = true;
+    });
+    if (!geos.length) return;
+    const merged = mergeGeometries(geos, false);
+    for (const geo of geos) geo.dispose();
+    if (!merged) { g.traverse((o) => { delete o.userData._dressMerged; }); return; }
+    g.add(new THREE.Mesh(merged, new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })));
+    const dead = [];
+    g.traverse((o) => { if (o.isMesh && o.userData._dressMerged) dead.push(o); });
+    for (const o of dead) { if (o.parent) o.parent.remove(o); o.geometry.dispose(); }
+  }
+
+  /** G4: the octopus's 96 tentacle beads (8 chains x 6 segments x body+sucker) become two
+   *  InstancedMeshes parented to the octopus body; the segment groups stay as skeletons and
+   *  _sync writes their matrices every frame, so the wave motion is unchanged. */
+  _octoInstancing() {
+    const o = this.octo;
+    this.octoInst = null;
+    if (!o) return;
+    const purple = [];
+    const light = [];
+    for (const segs of o.tentacles) for (const seg of segs) {
+      for (const ch of [...seg.children]) {
+        if (!ch.isMesh) continue;
+        const r = (ch.geometry.parameters && ch.geometry.parameters.radius) || 1;
+        const rec = { seg, off: ch.position.clone(), scl: ch.scale.clone().multiplyScalar(r) };
+        (r > 0.1 ? purple : light).push(rec);
+        seg.remove(ch);
+      }
+    }
+    const mk = (list, w, hgt, material) => {
+      if (!list.length) return null;
+      const im = new THREE.InstancedMesh(new THREE.SphereGeometry(1, w, hgt), material, list.length);
+      im.frustumCulled = false;
+      o.body.add(im);
+      return { im, list };
+    };
+    this.octoInst = [mk(purple, 10, 8, mat(0xb04ad8)), mk(light, 6, 8, mat(0xe8a8ff))].filter(Boolean);
   }
 
   // ---- input --------------------------------------------------------------------------------------------------------
@@ -352,6 +542,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -397,10 +588,12 @@ class Game {
       h('div', { class: 'od-dim', style: 'background:none' },
         h('div', { class: 'od-panel' },
           h('div', { class: 'od-logo' }, '🐠 ', t('title')),
+          h('div', { class: 'od-small', style: 'text-align:center;margin-bottom:calc(var(--u)*2)' }, t('hero')),
           h('div', { class: 'od-map', style: 'margin-bottom:calc(var(--u)*4)' }, nodes),
           h('div', { style: 'display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center' },
             h('button', { class: 'od-btn2 od-big', onclick: () => this.startLevel(this.save.unlocked - 1) }, '▶ ', t('play')),
-            h('button', { class: 'od-btn2 wood', onclick: () => this.showShop() }, '🐚 ', t('shop'))))),
+            h('button', { class: 'od-btn2 wood', onclick: () => this.showShop() }, '🐚 ', t('shop')),
+            h('button', { class: 'od-btn2 wood', onclick: () => this.showAlbum() }, '📖 ', t('album'))))),
       this._mute(this._bottomEnd()),
       this._toastEl(),
     );
@@ -442,11 +635,69 @@ class Game {
     );
   }
 
+  showAlbum() {
+    this.mode = 'album';
+    this._clear();
+    const en = getLang() === 'en';
+    const cards = guideEntries(this.save).map(({ level: lv, unlocked }) => unlocked
+      ? h('div', { class: 'od-card' },
+        h('div', { class: 'ic' }, lv.fish),
+        h('div', { class: 'nm' }, name(lv)),
+        h('div', { class: 'alt' }, en ? lv.ar : lv.en),
+        h('div', { class: 'fact' }, en ? lv.fact.en : lv.fact.ar),
+        h('div', { class: 'st' }, '⭐'.repeat(this.save.stars[lv.id] ?? 0)),
+        h('button', {
+          class: 'od-btn2 od-speak', 'aria-label': t('listen'),
+          onclick: () => { this.voice.unlock(); this.voice.playClip(reefClipName(lv), en ? lv.fact.en : lv.fact.ar); },
+        }, '🔊 ', t('listen')))
+      : h('div', { class: 'od-card lock' },
+        h('div', { class: 'ic shadow' }, lv.fish),
+        h('div', { class: 'nm' }, '🔒 ؟؟؟'),
+        h('div', { class: 'fact' }, t('lockedFact'))));
+    this.layer.append(
+      h('button', { class: 'od-round', style: this._topLeft(), 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
+      h('div', { class: 'od-dim', style: 'background:none' },
+        h('div', { class: 'od-panel' },
+          h('div', { class: 'od-title' }, '📖 ', t('album')),
+          h('div', { class: 'od-small', style: 'text-align:center' }, t('albumSub')),
+          h('div', { class: 'od-album' }, cards))),
+      this._toastEl(),
+    );
+  }
+
+  /** The level's backdrop: plates 1–7 as painted; the southern reefs
+   * (levels 8–10) get their code-drawn variant painted over a canvas copy
+   * of the plate (cached per level). See paintReefVariant above. */
+  _reefBackdrop(i) {
+    const { plate, variant, fog, sand } = reefBackdrop(i);
+    if (this.scene.fog) this.scene.fog.color.set(fog);
+    if (this._sandFloor) this._sandFloor.material.color.set(sand);
+    if (!variant) {
+      applyBackdrop(THREE, this.scene, this.base, `bg_reef${plate}`, () => this.levelIndex === i);
+      return;
+    }
+    this._reefCache = this._reefCache || {};
+    if (this._reefCache[i]) { this.scene.background = this._reefCache[i]; return; }
+    const root = (this.base || './').replace(/\/?$/, '/');
+    try {
+      new THREE.TextureLoader().load(`${root}art/bg_reef${plate}.webp`, (tex) => {
+        const img = tex.image;
+        tex.dispose();
+        if (this.levelIndex !== i || !img) return;
+        const ct = new THREE.CanvasTexture(paintReefVariant(img, variant));
+        ct.colorSpace = THREE.SRGBColorSpace;
+        this._reefCache[i] = ct;
+        this.scene.background = ct;
+      }, undefined, () => {});
+    } catch (_) { /* keep the previous background */ }
+  }
+
   startLevel(i) {
     this._endLevel();
     this.levelIndex = i;
-    applyBackdrop(THREE, this.scene, this.base, `bg_reef${(i % 7) + 1}`, () => this.levelIndex === i);
+    this._reefBackdrop(i);
     this.d = new Defense({ level: i, easy: this.age <= 4, up: this.save.up, seed: (Date.now() & 0xffff) + 1 });
+    this.voice.say('count');
     this.mode = 'play';
     this.paused = false;
     this.input.aimed = false;
@@ -463,6 +714,7 @@ class Game {
     for (const w of this.whirlModels) this.scene.remove(w);
     this.whirlModels = [];
     if (this.octo) { this.scene.remove(this.octo.root); this.octo = null; }
+    this.octoInst = null;
     this.shotMesh.count = 0;
     this.d = null;
   }
@@ -542,6 +794,7 @@ class Game {
     const r = d.result;
     const i = this.levelIndex;
     this.mode = 'results';
+    this.voice.say(won ? 'win' : 'lose');
     this.sound.setMode('menu');
     this.save.coins += d.coins;
     if (won) {
@@ -583,6 +836,7 @@ class Game {
           break;
         case 'kill': {
           this.sound.play('kill', d.kills);
+          this.voice.say('trick');
           this.sparks.burst(e.x, 1, e.z, 16, 4);
           this.pearls.emit(e.x, 1.2, e.z, 0, 4, 2, 0.8);
           this._num(e.x, e.z, e.coin ? `+${num(e.coin)}🐚` : '');
@@ -590,15 +844,17 @@ class Game {
         }
         case 'wallHit':
           this.sound.play('wallHit');
+          this.voice.say('bump');
           this.shake = 0.35;
           this.sparks.burst(e.x, 1.2, 0, 20, 4);
           if (!this._warned && e.wall < d.wallMax * 0.7) { this._warned = true; this.toast(t('wallHurt'), 2.2); }
           break;
-        case 'levelUp': this._powerChoice(e.choices); break;
+        case 'levelUp': this.voice.say('charge'); this._powerChoice(e.choices); break;
         case 'bounce': if (Math.random() < 0.6) this.sound.play('bounce'); break;
         case 'whirl': this.sound.play('whirl'); break;
-        case 'wave': this.sound.play('wave'); this._banner(`${t('wave')} ${num(e.n)}/${num(3)}`); break;
+        case 'wave': this.sound.play('wave'); this.voice.say('lap'); this._banner(`${t('wave')} ${num(e.n)}/${num(3)}`); break;
         case 'boss':
+          this.voice.say('near');
           this.sound.setMode('boss');
           this.sound.play('boss');
           this._banner(t('boss'), 2.2);
@@ -606,6 +862,7 @@ class Game {
           this.octo = makeOctopus();
           this.octo.root.scale.setScalar(1.05);
           this.scene.add(this.octo.root);
+          this._octoInstancing();
           break;
         case 'ink': this.sound.play('ink'); break;
         case 'bossHit':
@@ -614,6 +871,7 @@ class Game {
           break;
         case 'bossDown':
           this.sound.play('bossDown');
+          this.voice.say('win');
           this.sparks.burst(e.x, 2, e.z, 90, 8);
           this.pearls.burst(e.x, 2, e.z, 40, 5);
           this.octoDown = 0;
@@ -713,6 +971,22 @@ class Game {
         o.root.scale.setScalar(Math.max(0.01, 1.05 * (1 - this.octoDown * 0.7)));
         o.root.rotation.y += dt * 8;
       }
+      // G4: write the tentacle-bead instance matrices from the segment skeletons
+      if (this.octoInst) {
+        o.body.updateWorldMatrix(true, true);
+        const inv = this._oinv || (this._oinv = new THREE.Matrix4());
+        const loc = this._oloc || (this._oloc = new THREE.Matrix4());
+        inv.copy(o.body.matrixWorld).invert();
+        for (const { im, list } of this.octoInst) {
+          for (let i = 0; i < list.length; i++) {
+            const it = list[i];
+            loc.compose(it.off, _Q0, it.scl);
+            this._m.multiplyMatrices(it.seg.matrixWorld, loc).premultiply(inv);
+            im.setMatrixAt(i, this._m);
+          }
+          im.instanceMatrix.needsUpdate = true;
+        }
+      }
     }
     // ambient
     if (Math.random() < dt * 8) this.bubbles.emit((Math.random() - 0.5) * 16, 0.2, -Math.random() * 24, 0, 1.2, 0, 3);
@@ -742,6 +1016,23 @@ class Game {
     this.caustic.offset.set(time * 0.02, time * 0.013);
     this.caustic2.offset.set(-time * 0.015, time * 0.02);
     for (const w of this.weeds) w.segs.forEach((s, i) => { s.rotation.z = Math.sin(time * 1.4 + i * 0.6 + w.root.position.z) * 0.18; });
+    // G4: write the seaweed-bead instance matrices from the segment skeletons
+    if (this.weedInst && this.weedInst.length) {
+      const inv = this._winv || (this._winv = new THREE.Matrix4());
+      const loc = this._wloc || (this._wloc = new THREE.Matrix4());
+      for (const w of this.weeds) w.root.updateWorldMatrix(true, true);
+      inv.copy(this.scene.matrixWorld).invert();
+      for (const { im, list } of this.weedInst) {
+        for (let i = 0; i < list.length; i++) {
+          const it = list[i];
+          loc.makeScale(it.sx, it.sy, it.sz);
+          loc.setPosition(0, it.y, 0);
+          this._m.multiplyMatrices(it.seg.matrixWorld, loc).premultiply(inv);
+          im.setMatrixAt(i, this._m);
+        }
+        im.instanceMatrix.needsUpdate = true;
+      }
+    }
     this.halo.update(dt);
     this.sparks.update(dt);
     this.pearls.update(dt, -6);
@@ -786,6 +1077,8 @@ class Game {
   dispose() {
     clearInterval(this._pill);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
       this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });

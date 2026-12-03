@@ -1,0 +1,362 @@
+{
+ "id": "restaurant",
+ "lang": "fr",
+ "title": "Au restaurant",
+ "emoji": "🍽️",
+ "bg": "x_restaurant",
+ "partner": "x_waiter",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "De rien.",
+   "ar": "العفو."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Pas de problème !",
+   "ar": "ولا يهمك!"
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Voilà.",
+   "ar": "اتفضل."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Tiens, voilà.",
+   "ar": "أهو."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
+  },
+  {
+   "id": "welcome1",
+   "voice": "shop",
+   "text": "Bienvenue !",
+   "ar": "أهلًا بيك!"
+  },
+  {
+   "id": "table",
+   "voice": "shop",
+   "text": "Voici votre table.",
+   "ar": "دي ترابيزتك."
+  },
+  {
+   "id": "menu",
+   "voice": "shop",
+   "text": "Voici le menu.",
+   "ar": "اتفضل المنيو."
+  },
+  {
+   "id": "what_eat",
+   "voice": "shop",
+   "text": "Qu’est-ce que tu veux manger ?",
+   "ar": "تحب تاكل إيه؟"
+  },
+  {
+   "id": "eat_spaghetti",
+   "voice": "kid",
+   "text": "Je voudrais des spaghettis, s’il vous plaît.",
+   "ar": "ممكن مكرونة سباجيتي لو سمحت."
+  },
+  {
+   "id": "eat_burger",
+   "voice": "kid",
+   "text": "Je voudrais un hamburger, s’il vous plaît.",
+   "ar": "ممكن برجر لو سمحت."
+  },
+  {
+   "id": "eat_sandwich",
+   "voice": "kid",
+   "text": "Je voudrais un sandwich, s’il vous plaît.",
+   "ar": "ممكن ساندوتش لو سمحت."
+  },
+  {
+   "id": "eat_salad",
+   "voice": "kid",
+   "text": "Je voudrais une salade, s’il vous plaît.",
+   "ar": "ممكن سلطة لو سمحت."
+  },
+  {
+   "id": "eat_soup",
+   "voice": "kid",
+   "text": "Je voudrais de la soupe, s’il vous plaît.",
+   "ar": "ممكن شوربة لو سمحت."
+  },
+  {
+   "id": "eat_fries",
+   "voice": "kid",
+   "text": "Je voudrais des frites, s’il vous plaît.",
+   "ar": "ممكن بطاطس مقلية لو سمحت."
+  },
+  {
+   "id": "good_choice",
+   "voice": "shop",
+   "text": "Bon choix !",
+   "ar": "اختيار حلو!"
+  },
+  {
+   "id": "enjoy",
+   "voice": "shop",
+   "text": "Bon appétit !",
+   "ar": "بالهنا والشفا!"
+  },
+  {
+   "id": "delicious",
+   "voice": "kid",
+   "text": "C’est délicieux !",
+   "ar": "طعمه جميل أوي!"
+  },
+  {
+   "id": "drink_q",
+   "voice": "shop",
+   "text": "Qu’est-ce que tu veux boire ?",
+   "ar": "تحب تشرب إيه؟"
+  },
+  {
+   "id": "drink_lemonade",
+   "voice": "kid",
+   "text": "De la limonade, s’il vous plaît.",
+   "ar": "ليمونادة لو سمحت."
+  },
+  {
+   "id": "drink_tea",
+   "voice": "kid",
+   "text": "Du thé, s’il vous plaît.",
+   "ar": "شاي لو سمحت."
+  },
+  {
+   "id": "drink_mango",
+   "voice": "kid",
+   "text": "Du jus de mangue, s’il vous plaît.",
+   "ar": "عصير مانجة لو سمحت."
+  },
+  {
+   "id": "coming",
+   "voice": "shop",
+   "text": "Ça arrive tout de suite.",
+   "ar": "جاي حالًا."
+  },
+  {
+   "id": "more_q",
+   "voice": "shop",
+   "text": "Tu veux autre chose ?",
+   "ar": "تحب حاجة تانية؟"
+  },
+  {
+   "id": "no_thanks",
+   "voice": "kid",
+   "text": "Non, merci.",
+   "ar": "لا، شكرًا."
+  },
+  {
+   "id": "bill_pls",
+   "voice": "kid",
+   "text": "L’addition, s’il vous plaît.",
+   "ar": "الحساب لو سمحت."
+  },
+  {
+   "id": "bill_here",
+   "voice": "shop",
+   "text": "Voici l’addition.",
+   "ar": "اتفضل الحساب."
+  }
+ ],
+ "pics": {
+  "eat_spaghetti": "x_spaghetti",
+  "eat_burger": "x_burger",
+  "eat_sandwich": "x_sandwich",
+  "eat_salad": "x_salad",
+  "eat_soup": "x_lentil_soup",
+  "eat_fries": "x_french_fries",
+  "drink_lemonade": "x_lemonade",
+  "drink_tea": "x_tea",
+  "drink_mango": "x_mango_juice"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Une table pour toi",
+   "steps": [
+    {
+     "options": [
+      "welcome1"
+     ]
+    },
+    {
+     "options": [
+      "table"
+     ]
+    },
+    {
+     "options": [
+      "menu"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Commander à manger",
+   "steps": [
+    {
+     "options": [
+      "what_eat"
+     ]
+    },
+    {
+     "options": [
+      "eat_spaghetti",
+      "eat_burger",
+      "eat_sandwich",
+      "eat_salad",
+      "eat_soup",
+      "eat_fries"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "good_choice"
+     ]
+    },
+    {
+     "options": [
+      "enjoy"
+     ]
+    },
+    {
+     "options": [
+      "delicious"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Commander à boire",
+   "steps": [
+    {
+     "options": [
+      "drink_q"
+     ]
+    },
+    {
+     "options": [
+      "drink_lemonade",
+      "drink_tea",
+      "drink_mango"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "coming"
+     ]
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "L’addition",
+   "steps": [
+    {
+     "options": [
+      "more_q"
+     ]
+    },
+    {
+     "options": [
+      "no_thanks"
+     ]
+    },
+    {
+     "options": [
+      "bill_pls"
+     ]
+    },
+    {
+     "options": [
+      "bill_here"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

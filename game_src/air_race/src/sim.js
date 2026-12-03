@@ -24,18 +24,40 @@ function rng(seed) {
 }
 
 // Courses: shape numbers make the loop; obstacles are placed at ring numbers so the ring line always flies clear.
+// `fact` is the postcard book's one-line true fact for the place (ar + en), shown once that course is finished.
+// Phase 2G: ids 6–9 are the southern leg (Luxor → Aswan → Abu Simbel → Hurghada), appended only — ids 1–5 and
+// their data are frozen (pinned by test). New courses reuse a shipped same-world panorama via `pano`, exactly
+// like the Phase 2F batches did; a bespoke painting per southern stop can replace it with a one-line change.
 export const COURSES = [
-  { id: 1, ar: 'مطار القاهرة', en: 'Cairo Airport', world: 'lagoon', rx: 380, rz: 300, wob: [0.22, 3, 0.4], hy: [34, 10], rings: 26, golden: 4,
-    bridges: [5, 14, 21], pillars: [3, 9, 17, 24], arches: [12] },
-  { id: 2, ar: 'العاصمة الجديدة', en: 'New Capital', world: 'glacier', rx: 420, rz: 330, wob: [0.28, 2, 1.1], hy: [46, 14], rings: 28, golden: 4,
-    bridges: [19], pillars: [4, 10, 15, 23, 26], arches: [7, 13, 21], canyon: [0.62, 0.74] },
-  { id: 3, ar: 'مكتبة إسكندرية', en: 'Alex Library', world: 'sunset', rx: 400, rz: 340, wob: [0.3, 4, 2.2], hy: [38, 12], rings: 30, golden: 5,
-    bridges: [4, 11, 18, 26], pillars: [2, 8, 15, 22, 28], arches: [6, 20] },
+  { id: 1, ar: 'مطار القاهرة', en: 'Cairo Airport', world: 'sunset', pano: 1, rx: 380, rz: 300, wob: [0.22, 3, 0.4], hy: [34, 10], rings: 26, golden: 4,
+    bridges: [5, 14, 21], pillars: [3, 9, 17, 24], arches: [12],
+    fact: { ar: 'مطار القاهرة الدولي اتفتح سنة 1945 وهو أكبر مطارات مصر وأزحمها.', en: 'Cairo International Airport opened in 1945 and is the biggest, busiest airport in Egypt.' } },
+  { id: 2, ar: 'العاصمة الجديدة', en: 'New Capital', world: 'desert', pano: 2, rx: 420, rz: 330, wob: [0.28, 2, 1.1], hy: [46, 14], rings: 28, golden: 4,
+    bridges: [19], pillars: [4, 10, 15, 23, 26], arches: [7, 13, 21], canyon: [0.62, 0.74],
+    fact: { ar: 'البرج الأيقوني في العاصمة الإدارية طوله حوالي 385 متر، وهو أطول برج في أفريقيا.', en: 'The Iconic Tower in the New Administrative Capital is about 385 metres tall — the tallest tower in Africa.' } },
+  { id: 3, ar: 'مكتبة إسكندرية', en: 'Alex Library', world: 'lagoon', pano: 3, rx: 400, rz: 340, wob: [0.3, 4, 2.2], hy: [38, 12], rings: 30, golden: 5,
+    bridges: [4, 11, 18, 26], pillars: [2, 8, 15, 22, 28], arches: [6, 20],
+    fact: { ar: 'مكتبة الإسكندرية الجديدة اتفتحت سنة 2002 قريب من مكان المكتبة القديمة المشهورة.', en: 'The new Library of Alexandria opened in 2002, close to where the famous ancient library stood.' } },
   // 2026-11-21: two longer courses
-  { id: 4, ar: 'قصر المنتزه', en: 'Montaza Palace', world: 'lagoon', rx: 440, rz: 340, wob: [0.3, 4, 1.5], hy: [40, 12], rings: 30, golden: 5,
-    bridges: [3, 9, 15, 22, 27], pillars: [2, 7, 12, 18, 25], arches: [5, 13, 20] },
-  { id: 5, ar: 'قصر البارون', en: 'Baron Palace', world: 'glacier', rx: 460, rz: 360, wob: [0.3, 3, 2.6], hy: [48, 14], rings: 32, golden: 5,
-    bridges: [10, 24], pillars: [3, 8, 14, 19, 27, 30], arches: [6, 12, 17, 23, 29], canyon: [0.5, 0.64] },
+  { id: 4, ar: 'قصر المنتزه', en: 'Montaza Palace', world: 'lagoon', pano: 4, rx: 440, rz: 340, wob: [0.3, 4, 1.5], hy: [40, 12], rings: 30, golden: 5,
+    bridges: [3, 9, 15, 22, 27], pillars: [2, 7, 12, 18, 25], arches: [5, 13, 20],
+    fact: { ar: 'قصر المنتزه اتبنى سنة 1892 وكان مصيف الملك على شط إسكندرية.', en: "Montaza Palace was built in 1892 as the king's summer palace on Alexandria's shore." } },
+  { id: 5, ar: 'قصر البارون', en: 'Baron Palace', world: 'sunset', pano: 5, rx: 460, rz: 360, wob: [0.3, 3, 2.6], hy: [48, 14], rings: 32, golden: 5,
+    bridges: [10, 24], pillars: [3, 8, 14, 19, 27, 30], arches: [6, 12, 17, 23, 29], canyon: [0.5, 0.64],
+    fact: { ar: 'قصر البارون في مصر الجديدة اتبنى من أكتر من 100 سنة على طراز معابد الهند.', en: 'The Baron Palace in Heliopolis was built over 100 years ago in the style of Indian temples.' } },
+  // Phase 2G southern leg: down the Nile to Luxor and Aswan, then Abu Simbel, ending over the Red Sea.
+  { id: 6, ar: 'معابد الأقصر', en: 'Luxor Temples', world: 'desert', pano: 2, rx: 470, rz: 350, wob: [0.3, 3, 0.9], hy: [44, 13], rings: 33, golden: 5,
+    bridges: [6, 16, 25], pillars: [3, 9, 14, 20, 27, 31], arches: [8, 18, 28], canyon: [0.55, 0.68],
+    fact: { ar: 'الأقصر فيها معبد الكرنك، من أكبر المعابد اللي بناها المصريين القدام.', en: 'Luxor is home to Karnak, one of the largest temples the ancient Egyptians ever built.' } },
+  { id: 7, ar: 'أسوان والنيل', en: 'Aswan & the Nile', world: 'lagoon', pano: 4, rx: 480, rz: 365, wob: [0.3, 4, 1.9], hy: [40, 12], rings: 34, golden: 5,
+    bridges: [4, 12, 20, 28], pillars: [2, 8, 15, 22, 29, 32], arches: [6, 17, 25],
+    fact: { ar: 'السد العالي في أسوان عمل بحيرة ناصر، من أكبر البحيرات الصناعية في العالم.', en: 'The Aswan High Dam made Lake Nasser, one of the largest man-made lakes in the world.' } },
+  { id: 8, ar: 'أبو سمبل', en: 'Abu Simbel', world: 'sunset', pano: 5, rx: 495, rz: 375, wob: [0.3, 3, 2.9], hy: [46, 14], rings: 35, golden: 6,
+    bridges: [9, 22], pillars: [3, 8, 14, 19, 26, 31], arches: [5, 12, 17, 24, 30], canyon: [0.48, 0.62],
+    fact: { ar: 'معابد أبو سمبل اتنقلت حجر حجر في الستينيات عشان تنقذها من مية السد.', en: "The Abu Simbel temples were moved stone by stone in the 1960s to save them from the dam's water." } },
+  { id: 9, ar: 'الغردقة والبحر الأحمر', en: 'Hurghada & the Red Sea', world: 'lagoon', pano: 3, rx: 515, rz: 395, wob: [0.32, 4, 0.6], hy: [42, 13], rings: 36, golden: 6,
+    bridges: [3, 10, 17, 24, 31], pillars: [2, 7, 13, 19, 26, 30, 34], arches: [5, 14, 21, 28],
+    fact: { ar: 'البحر الأحمر عند الغردقة مليان شعاب مرجانية وسمك ملوّن عايش في ميته الدافية.', en: 'The Red Sea by Hurghada is full of coral reefs and colourful fish in its warm water.' } },
 ];
 
 // ---- the course as a closed Catmull-Rom spline with an arc-length table --------------------------------------------
@@ -404,4 +426,17 @@ export function normalizeSave(raw) {
   }
   const u = Math.floor(Number(s.unlocked));
   return { unlocked: Math.min(COURSES.length, Math.max(u >= 1 && u <= COURSES.length ? u : 1, ...Object.keys(stars).map((k) => Number(k) + 1))), stars, best, muted: s.muted === true };
+}
+
+/** Postcards: one per course, earned by finishing that course (a star in the save — stars are only ever
+ *  awarded for finishing, never for speed). Derived purely from the existing save, so nothing new is
+ *  stored and an old save shows exactly the cards its finishes have earned. A locked card is a secret:
+ *  its fact is not handed out until the race is flown. */
+export function postcards(rawSave) {
+  const s = normalizeSave(rawSave);
+  return COURSES.map((course) => {
+    const stars = s.stars[course.id] ?? 0;
+    const got = stars >= 1;
+    return { course, got, stars, fact: got ? course.fact : null };
+  });
 }

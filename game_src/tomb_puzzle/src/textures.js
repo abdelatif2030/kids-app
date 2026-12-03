@@ -5,9 +5,43 @@ export const PAL = {
   sand: { bg: 0x1c120b, floorA: '#dcbc82', floorB: '#cfae72', line: '#a07a44', wall: '#c99a5c', wallDark: '#8c6236', glyph: '#6d4120', trim: '#f0c850', carpet: '#b3202a', carpet2: '#7e1219', amb: 0xffe2b8, ambG: 0x6a4a2a, ambI: 1.15, sun: 0xffd9a0, sunI: 1.1, torch: 0xffa040 },
   gold: { bg: 0x241705, floorA: '#e6c872', floorB: '#d8b85c', line: '#9a7420', wall: '#d6a840', wallDark: '#8a6414', glyph: '#6a4208', trim: '#fff0a0', carpet: '#9c1530', carpet2: '#640a1a', amb: 0xfff0c0, ambG: 0x7a5a1a, ambI: 1.2, sun: 0xffe090, sunI: 1.2, torch: 0xffb030 },
   moon: { bg: 0x070c1c, floorA: '#8e9cbc', floorB: '#7f8eb0', line: '#566486', wall: '#7585ae', wallDark: '#434f78', glyph: '#27335c', trim: '#c4d8ff', carpet: '#2c40a0', carpet2: '#1a2a70', amb: 0xaec4ff, ambG: 0x28345a, ambI: 1.0, sun: 0xbcd0ff, sunI: 0.85, torch: 0xff9a48 },
+  tut: { bg: 0x1a1206, floorA: '#dfc078', floorB: '#cdb068', line: '#96702a', wall: '#c9992e', wallDark: '#7c5a10', glyph: '#5f4306', trim: '#ffe98a', carpet: '#147d72', carpet2: '#0b4f47', amb: 0xffeec2, ambG: 0x6a521a, ambI: 1.2, sun: 0xffdf94, sunI: 1.15, torch: 0xffa840 },
+  hat: { bg: 0x201410, floorA: '#e6cdb2', floorB: '#dbc09e', line: '#b08a5e', wall: '#d9b98c', wallDark: '#9a7648', glyph: '#7a5226', trim: '#fff0cd', carpet: '#b3543f', carpet2: '#7e3222', amb: 0xffe8cc, ambG: 0x77543a, ambI: 1.15, sun: 0xffd9ae, sunI: 1.1, torch: 0xff9a40 },
 };
 
 function rngf(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+
+/** Per-room palette variants (Certification Sweep A): rooms inside one tomb used to share byte-identical
+ * textures. Variant v (0..3, the room's position in its tomb) shifts the floor/wall tints, darkens/lightens
+ * the scene background and swaps the carpet to a clearly different colour scheme, so no two rooms of a tomb
+ * look alike. All still code-drawn here — no image files.
+ * Completion pass (2026-11-28): the first full render-distance measurement caught Saqqara rooms 1 vs 4
+ * (v0 vs v3) at an average-frame colour distance of only 2.4 (gate > 6) — room 4's layout carries almost
+ * no carpet, so v3's original tint (0.10 toward dark brown) was its only separator and far too weak.
+ * v3 is now a deep plum at 0.28 (floorA distance from v0 is 59–80 across the five palettes; pinned by a
+ * unit test) — the tomb's deepest, evening room. v0/v1/v2 are untouched, so variant 0 keeps the exact
+ * pre-sweep look as decided. */
+const CARPET_SCHEMES = [null, ['#0f7a6a', '#084a40'], ['#2c4aa0', '#182a66'], ['#7a2a8a', '#481452']];
+const TINT_MIX = [0, 0.12, 0.24, 0.28];
+const TINT_TO = [null, '#ffffff', '#ffe9a8', '#341830'];
+function mixHex(hex, to, f) {
+  if (!to || !f) return hex;
+  const a = parseInt(hex.slice(1), 16); const b = parseInt(to.slice(1), 16);
+  const ch = (s) => Math.round(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f);
+  return `#${((ch(16) << 16) | (ch(8) << 8) | ch(0)).toString(16).padStart(6, '0')}`;
+}
+function mixNum(n, to, f) { return parseInt(mixHex(`#${n.toString(16).padStart(6, '0')}`, to, f).slice(1), 16); }
+export function variantPalette(P, v = 0) {
+  if (!v) return P;
+  const to = TINT_TO[v] || '#ffffff'; const f = TINT_MIX[v] || 0;
+  const cs = CARPET_SCHEMES[v];
+  return {
+    ...P,
+    bg: mixNum(P.bg, to, f * 0.7), floorA: mixHex(P.floorA, to, f), floorB: mixHex(P.floorB, to, f),
+    wall: mixHex(P.wall, to, f), wallDark: mixHex(P.wallDark, to, f * 0.8),
+    carpet: cs ? cs[0] : P.carpet, carpet2: cs ? cs[1] : P.carpet2,
+  };
+}
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; }
 function tex(c, repeat = false) {
   const t = new THREE.CanvasTexture(c);
@@ -34,8 +68,8 @@ export function glyph(g, kind, x, y, s, col) {
   g.restore();
 }
 
-export function makeFloorTex(P) {
-  const [c, g] = canvas(256, 256); const r = rngf(7);
+export function makeFloorTex(P, seed = 7) {
+  const [c, g] = canvas(256, 256); const r = rngf(seed);
   g.fillStyle = P.floorA; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 1100; i++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.06)'; g.fillRect(r() * 256, r() * 256, 2 + r() * 3, 2 + r() * 3); }
   g.fillStyle = P.floorB; g.fillRect(8, 8, 240, 240);
@@ -45,8 +79,8 @@ export function makeFloorTex(P) {
   return tex(c);
 }
 
-export function makeCrumbleTex(P) {
-  const [c, g] = canvas(256, 256); const r = rngf(11);
+export function makeCrumbleTex(P, seed = 11) {
+  const [c, g] = canvas(256, 256); const r = rngf(seed);
   g.fillStyle = P.floorB; g.fillRect(0, 0, 256, 256);
   g.fillStyle = 'rgba(70,40,10,.22)'; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 900; i++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.1)'; g.fillRect(r() * 256, r() * 256, 2 + r() * 4, 2 + r() * 4); }
@@ -56,8 +90,8 @@ export function makeCrumbleTex(P) {
   return tex(c);
 }
 
-export function makeWallSideTex(P) {
-  const [c, g] = canvas(256, 256); const r = rngf(3);
+export function makeWallSideTex(P, seed = 3) {
+  const [c, g] = canvas(256, 256); const r = rngf(seed);
   g.fillStyle = P.wall; g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 1400; i++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,.05)' : 'rgba(0,0,0,.06)'; g.fillRect(r() * 256, r() * 256, 2 + r() * 4, 2 + r() * 4); }
   g.fillStyle = P.wallDark; g.fillRect(0, 0, 256, 20); g.fillStyle = P.trim; g.fillRect(0, 20, 256, 6);
@@ -68,15 +102,15 @@ export function makeWallSideTex(P) {
   return tex(c);
 }
 
-export function makeWallTopTex(P) {
-  const [c, g] = canvas(128, 128); const r = rngf(5);
+export function makeWallTopTex(P, seed = 5) {
+  const [c, g] = canvas(128, 128); const r = rngf(seed);
   g.fillStyle = P.wall; g.fillRect(0, 0, 128, 128);
   for (let i = 0; i < 400; i++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,.12)' : 'rgba(0,0,0,.08)'; g.fillRect(r() * 128, r() * 128, 2 + r() * 3, 2 + r() * 3); }
   g.strokeStyle = P.trim; g.lineWidth = 5; g.strokeRect(4, 4, 120, 120);
   return tex(c);
 }
 
-export function makeCarpetTex(P) {
+export function makeCarpetTex(P, variant = 0) {
   const [c, g] = canvas(256, 256);
   g.fillStyle = P.carpet; g.fillRect(0, 0, 256, 256);
   g.fillStyle = P.carpet2; for (let i = 0; i < 8; i++) { g.beginPath(); g.moveTo(40 + 22 * (i % 2), i * 32 + 16); g.lineTo(60 + 22 * (i % 2), i * 32); g.lineTo(80 + 22 * (i % 2), i * 32 + 16); g.lineTo(60 + 22 * (i % 2), i * 32 + 32); g.fill(); }
@@ -87,6 +121,11 @@ export function makeCarpetTex(P) {
   g.save(); g.translate(128, 128); g.fillStyle = '#f4d878'; g.strokeStyle = '#7a4a10'; g.lineWidth = 3;
   for (const a of [-1.1, -0.55, 0, 0.55, 1.1]) { g.save(); g.rotate(a); g.beginPath(); g.ellipse(0, -44, 14, 40, 0, 0, 7); g.fill(); g.stroke(); g.restore(); }
   g.fillStyle = '#e8402a'; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke(); g.restore();
+  // per-room pattern so carpets inside one tomb never repeat (Certification Sweep A)
+  g.strokeStyle = 'rgba(232,192,80,.85)'; g.fillStyle = 'rgba(232,192,80,.85)'; g.lineWidth = 5;
+  if (variant === 1) { for (let y = 26; y < 256; y += 36) { g.beginPath(); g.moveTo(30, y); g.lineTo(226, y); g.stroke(); } }
+  else if (variant === 2) { for (let y = 24; y < 256; y += 32) { g.beginPath(); for (let x = 30; x <= 226; x += 14) g.lineTo(x, y + ((x / 14) % 2 ? -7 : 7)); g.stroke(); } }
+  else if (variant === 3) { for (let y = 28; y < 256; y += 28) for (let x = 42 + ((y / 28) % 2) * 14; x < 230; x += 28) { g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-6, -6, 12, 12); g.restore(); } }
   return tex(c);
 }
 
@@ -101,8 +140,8 @@ export function makePlateTex(col) {
   return tex(c);
 }
 
-export function makeBlockTex(P) {
-  const [c, g] = canvas(256, 256); const r = rngf(9);
+export function makeBlockTex(P, seed = 9) {
+  const [c, g] = canvas(256, 256); const r = rngf(seed);
   g.fillStyle = P.wall; g.fillRect(0, 0, 256, 256);
   g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(0, 0, 256, 10);
   for (let i = 0; i < 700; i++) { g.fillStyle = r() > 0.5 ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.08)'; g.fillRect(r() * 256, r() * 256, 2 + r() * 4, 2 + r() * 4); }
@@ -133,6 +172,15 @@ export function makeArrowTex() {
   g.fillStyle = 'rgba(255,214,80,.95)'; g.strokeStyle = 'rgba(90,50,0,.85)'; g.lineWidth = 6; g.lineJoin = 'round';
   g.beginPath(); g.moveTo(64, 10); g.lineTo(112, 68); g.lineTo(80, 68); g.lineTo(80, 118); g.lineTo(48, 118); g.lineTo(48, 68); g.lineTo(16, 68); g.closePath(); g.fill(); g.stroke();
   return tex(c);
+}
+
+/** Loads a shared-pool exterior picture (assets/games/art/, reached via a ../art/ relative path) as a texture for
+ *  the menu / tomb-map backdrops. Failure is graceful by design: on error it calls onErr and the caller simply keeps
+ *  its existing background — the screen never breaks because a pool picture is missing. */
+export function loadExteriorTex(url, onOk, onErr) {
+  try {
+    new THREE.TextureLoader().load(url, (t) => { t.colorSpace = THREE.SRGBColorSpace; if (onOk) onOk(t); }, undefined, () => { if (onErr) onErr(); });
+  } catch (_) { if (onErr) onErr(); }
 }
 
 export function makeGlowTex(col = '255,200,100') {

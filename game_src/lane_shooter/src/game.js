@@ -1,24 +1,34 @@
-// Shared 3D lane-shooter game for «فرقة الجنود» (squad, night industrial road) and «رماة الجسر» (archers, stone bridge over
-// lava). Entry through squad.js / archers.js. A squad advances by itself and shoots by itself; drag to steer left and right.
-// Break cages (+soldiers), shoot number gates before passing through, grab weapon crates, defeat the enemies, win coins and
-// buy stronger bows/ranks. three.js, everything drawn from shapes in code, sound made live. No network, no ads, no tracking.
+// One lane engine, two different games. Entry through squad.js / archers.js.
+//   squad   → «فرقة الإنقاذ» Rescue Squad: a lifeboat crew on the Nile — throw life rings to swimmers, free the
+//             ducklings from the nets, grow at the numbered buoys, clear the sunken wreck. The current pushes
+//             the boat; there are no guns and nobody is an enemy.
+//   archers → «رماة جسر قصر النيل» Qasr El Nil Archers: target shooting on a great bridge over the Nile — arrows
+//             arc, the wind bends them, the targets are wooden dummies on the far bank.
+// three.js, everything drawn from shapes in code, sound made live. No network, no ads, no tracking.
 import * as THREE from 'three';
-import { Run, ROAD, LANES, normalizeSave, BOW_COST, RANK_COST } from './sim.js';
+import { Run, ROAD, LANES, normalizeSave, BOW_COST, RANK_COST, crewAlbum, crewClipName, levelScene, windHint } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const LANE_CLIPS = { trick: 3, charge: 3, bump: 2, win: 2, lose: 2, count: 1 };
 
 const THEME = {
   squad: {
-    id: 'squad', glob: 'SquadShooter', prefix: 'sq', title: ['فرقة الجنود', 'Squad Shooter'], icon: '🪖', unit: ['جندي', 'soldier'],
-    sky: 0x0b1030, fog: 0x0b1030, road: 0x3a3f4a, ground: 0x12162a, panel: ['#3a6ad8', '#1a2a78'], accent: '#7affc8',
-    names: ['الطريق الصناعي', 'الميناء', 'المصنع', 'الأنابيب', 'المستودع', 'الجسر', 'المحطة', 'القاعدة الأخيرة'],
-    enemy: 'thug', weapon: ['🔫', '🔫', '🔫', '🔫'], bow: ['بندقية', 'Rifle'], rank: ['رتبة', 'Rank'], tune: 'squad',
+    id: 'squad', glob: 'SquadShooter', prefix: 'sq', title: ['فرقة الإنقاذ', 'Rescue Squad'], icon: '🛟', unit: ['منقذ', 'rescuer'],
+    sky: 0x8fd0ff, fog: 0xbfe4ff, road: 0x2a7ab8, ground: 0x4a8a44, panel: ['#2a8ac8', '#1a4a78'], accent: '#ffd23a',
+    names: ['أسوان', 'إسنا', 'الأقصر', 'قنا', 'نجع حمادي', 'سوهاج', 'أسيوط', 'المنيا', 'بني سويف', 'الجيزة', 'القاهرة', 'بنها', 'طنطا', 'المنصورة', 'دمياط', 'رشيد'],
+    enemy: 'swimmer', weapon: ['🛟', '🛟', '🛟', '🛟'], bow: ['طوق نجاة', 'Life Ring'], rank: ['رتبة', 'Rank'], tune: 'squad',
+    gateHint: ['اضرب أرقام العوّامات عشان تكبّر الفرقة قبل ما تعدّي!', 'Hit the buoy numbers to grow the crew before you pass!'],
+    cageHint: ['حرّر البطّات الصغيرة من الشبكة!', 'Free the little ducklings from the net!'],
   },
   archers: {
-    id: 'archers', glob: 'ArcherBridge', prefix: 'ab', title: ['رماة الجسر', 'Archer Bridge'], icon: '🏹', unit: ['رامي', 'archer'],
-    sky: 0x5a1a10, fog: 0x7a2a14, road: 0x8a8274, ground: 0xff6a1a, panel: ['#d8742a', '#7a2a0a'], accent: '#ffd23a',
-    names: ['بوابة الجسر', 'وادي النار', 'برج العظام', 'الهاوية', 'ممر الجمر', 'قلعة اللهب', 'جسر التنين', 'عرش الهيكل'],
-    enemy: 'skeleton', weapon: ['🏹', '🏹', '🏹', '🏹'], bow: ['قوس', 'Bow'], rank: ['رتبة', 'Rank'], tune: 'archers',
+    id: 'archers', glob: 'ArcherBridge', prefix: 'ab', title: ['رماة جسر قصر النيل', 'Qasr El Nil Archers'], icon: '🏹', unit: ['رامي', 'archer'],
+    sky: 0xffd8a0, fog: 0xf2c894, road: 0x9a8a72, ground: 0x2a6a9a, panel: ['#d8742a', '#7a2a0a'], accent: '#ffd23a',
+    names: ['جسر قصر النيل', 'جسر الجلاء', 'جسر ستانلي', 'جسر المنيا', 'جسر سوهاج', 'جسر الأقصر', 'جسر أسوان', 'سد أسوان', 'جسر إمبابة', 'جسر ٦ أكتوبر', 'جسر تحيا مصر'],
+    enemy: 'target', weapon: ['🏹', '🏹', '🏹', '🏹'], bow: ['قوس', 'Bow'], rank: ['رتبة', 'Rank'], tune: 'archers',
+    gateHint: ['اضرب الأرقام عشان تكبر قبل ما تعدّي!', 'Shoot the numbers to grow before you pass!'],
+    cageHint: ['اكسر القفص عشان تحرّر رماة!', 'Break the cage to free more archers!'],
   },
 };
 
@@ -30,6 +40,9 @@ const S = {
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], squad: ['الفرقة', 'Squad'], gateHint: ['اضرب الأرقام عشان تكبر قبل ما تعدّي!', 'Shoot the numbers to grow before you pass!'],
   cageHint: ['اكسر القفص عشان تحرّر أبطال', 'Break the cage to free more heroes'], boss: ['الزعيم!', 'Boss!'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
+  album: ['ألبوم الفرقة', 'Crew Album'], albumSub: ['كل مرحلة على النيل ليها صاحب — أنقذه وكمّل المرحلة عشان تتعرّف عليه!', 'Every Nile reach has a friend — rescue them and finish the reach to meet them!'],
+  lockedFact: ['لسه سرّ — كمّل المرحلة عشان تعرفه!', 'Still a secret — finish the reach to learn it!'],
+  listen: ['اسمع', 'Listen'],
 };
 const I = makeI18n(S);
 
@@ -40,7 +53,7 @@ class Sound extends SynthBase {
     if (!c || c.state !== 'running' || this.muted) return;
     const t = c.currentTime;
     switch (name) {
-      case 'shoot': this.noise(t, 0.05, 0.05, 'highpass', 2500); this.tone('square', this.kind === 'squad' ? 220 : 520, t, 0.05, 0.03); break;
+      case 'shoot': if (this.kind === 'squad') { this.noise(t, 0.08, 0.05, 'lowpass', 900); this.tone('sine', 540, t, 0.06, 0.03); } else { this.noise(t, 0.05, 0.05, 'highpass', 2500); this.tone('square', 520, t, 0.05, 0.03); } break;
       case 'hit': this.tone('triangle', 300, t, 0.05, 0.05); break;
       case 'kill': this.noise(t, 0.18, 0.1, 'bandpass', 700, 2); this.slide('triangle', 400, 120, t, 0.18, 0.08); break;
       case 'gate': (a > 0 ? [0, 4, 7] : [0, -3, -6]).forEach((s, i) => this.tone('triangle', hz(72 + s), t + i * 0.06, 0.2, 0.12)); break;
@@ -61,7 +74,7 @@ class Sound extends SynthBase {
     const notes = sq
       ? [[0, 45, 1], [1, 45, 1], [2, 48, 1], [3, 45, 1], [4, 43, 1], [5, 43, 1], [6, 47, 1], [7, 43, 1], [8, 45, 1], [9, 45, 1], [10, 52, 1], [11, 50, 1], [12, 48, 1], [13, 47, 1], [14, 45, 2], [0, 69, 2], [8, 72, 2], [12, 69, 2]]
       : [[0, 57, 2], [2, 60, 1], [3, 64, 1], [4, 62, 2], [6, 60, 1], [7, 57, 1], [8, 55, 2], [10, 59, 1], [11, 62, 1], [12, 60, 2], [14, 57, 2], [0, 40, 4], [8, 43, 4]];
-    this.setTune({ tempo: sq ? 124 : 96, beats: 16, wave: sq ? 'sawtooth' : 'triangle', vol: sq ? 0.07 : 0.11, notes });
+    this.setTune({ tempo: sq ? 112 : 96, beats: 16, wave: 'triangle', vol: sq ? 0.09 : 0.11, notes });
   }
 }
 
@@ -95,9 +108,13 @@ function sprite(text, bg, sx, sy, fg) { const s = new THREE.Sprite(new THREE.Spr
 function makeUnit(th) {
   const g = new THREE.Group();
   const sq = th.id === 'squad';
-  g.add(mesh(geo.cyl, M(sq ? 0x4a6a3a : 0x2a8a8a), 0, 0.75, 0, 0.55, 0.9, 0.4));
+  g.add(mesh(geo.cyl, M(sq ? 0xff7a1a : 0x2a8a8a), 0, 0.75, 0, 0.55, 0.9, 0.4));
   g.add(mesh(geo.sphere, M(0xf2c9a0), 0, 1.45, 0, 0.5, 0.5, 0.5));
-  if (sq) { g.add(mesh(geo.sphere, M(0x3a5a2a), 0, 1.58, 0, 0.56, 0.36, 0.56)); g.add(mesh(geo.box, M(0x222222), 0.35, 1.0, 0.45, 0.1, 0.14, 0.7)); } else {
+  if (sq) {
+    g.add(mesh(geo.sphere, M(0xff8a2a), 0, 1.58, 0, 0.56, 0.36, 0.56));
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.09, 6, 14), M(0xffffff));
+    ring.position.set(0.4, 1.0, 0.35); g.add(ring);
+  } else {
     g.add(mesh(geo.cone, M(0xc83a2a), 0, 1.75, 0, 0.55, 0.5, 0.55));
     const bow = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 6, 14, Math.PI), M(0x8a5a2a));
     bow.position.set(0.38, 1.0, 0.3); bow.rotation.set(0, 0, Math.PI / 2); g.add(bow);
@@ -107,14 +124,45 @@ function makeUnit(th) {
   return g;
 }
 
-function makeEnemy(th, boss) {
+function makeEnemy(th, boss, trait) {
   const g = new THREE.Group();
-  const sk = th.enemy === 'skeleton';
-  g.add(mesh(geo.cyl, M(sk ? 0xe8e4d4 : 0x8a3a8a), 0, 0.8, 0, 0.6, 1.0, 0.45));
-  g.add(mesh(geo.sphere, M(sk ? 0xf4f0e0 : 0xb86ab8), 0, 1.55, 0, 0.62, 0.62, 0.6));
-  g.add(mesh(geo.sphere, M(0x111111, 0xff2a2a), -0.14, 1.6, 0.27, 0.14, 0.14, 0.1));
-  g.add(mesh(geo.sphere, M(0x111111, 0xff2a2a), 0.14, 1.6, 0.27, 0.14, 0.14, 0.1));
-  g.add(mesh(geo.box, M(0x8a8a92), 0.45, 1.0, 0.3, 0.1, 0.1, 0.9));
+  if (trait === 'swim') {
+    // a swimmer in the water: head and shoulders above the surface, arms on a float
+    g.add(mesh(geo.sphere, M(0xf2c9a0), 0, 0.55, 0, 0.55, 0.55, 0.55));
+    g.add(mesh(geo.sphere, M(0x3a2a1a), 0, 0.72, -0.05, 0.57, 0.4, 0.57));
+    g.add(mesh(geo.cyl, M(0x2a8ac8), 0, 0.18, 0, 0.75, 0.35, 0.6));
+    return g;
+  }
+  if (trait === 'log' || trait === 'wreck') {
+    // floating logs (the wreck is a bigger pile of them)
+    const n = trait === 'wreck' ? 4 : 1;
+    for (let i = 0; i < n; i++) {
+      const log = mesh(geo.cyl, M(0x8a5a2a), (i % 2) * 0.9 - 0.45, 0.25 + Math.floor(i / 2) * 0.45, (i % 3) * 0.3 - 0.3, 0.55, 2.6, 0.55);
+      log.rotation.z = Math.PI / 2;
+      log.rotation.y = (i * 37 % 40 - 20) * 0.02;
+      g.add(log);
+    }
+    if (trait === 'wreck') g.add(mesh(geo.box, M(0x6a4a22), 0, 1.1, 0, 2.6, 0.5, 1.6));
+    return g;
+  }
+  if (trait === 'target' || trait === 'grand') {
+    // a wooden target dummy on the far bank: post, board, rings, gold centre — nobody is hurt
+    g.add(mesh(geo.cyl, M(0x8a5a2a), 0, 0.8, 0, 0.22, 1.6, 0.22));
+    const board = mesh(geo.cyl, M(0xf4f0e0), 0, 1.9, 0, 1.5, 0.18, 1.5);
+    board.rotation.x = Math.PI / 2;
+    g.add(board);
+    const ringM = mesh(geo.cyl, M(0xe83a2a), 0, 1.9, 0.1, 0.95, 0.18, 0.95);
+    ringM.rotation.x = Math.PI / 2;
+    g.add(ringM);
+    const bull = mesh(geo.cyl, M(0xffd23a), 0, 1.9, 0.2, 0.42, 0.18, 0.42);
+    bull.rotation.x = Math.PI / 2;
+    g.add(bull);
+    if (trait === 'grand') g.scale.setScalar(2.2);
+    return g;
+  }
+  // legacy look (unused by the current themes)
+  g.add(mesh(geo.cyl, M(0x8a3a8a), 0, 0.8, 0, 0.6, 1.0, 0.45));
+  g.add(mesh(geo.sphere, M(0xb86ab8), 0, 1.55, 0, 0.62, 0.62, 0.6));
   g.add(mesh(geo.cyl, M(0x3a3a44), -0.15, 0.22, 0, 0.2, 0.45, 0.2));
   g.add(mesh(geo.cyl, M(0x3a3a44), 0.15, 0.22, 0, 0.2, 0.45, 0.2));
   g.scale.setScalar(boss ? 2.6 : 1);
@@ -133,6 +181,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound(th.id);
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: LANE_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     const p = th.prefix;
     this.p = p;
     if (!document.getElementById(`${p}-style`)) document.head.append(h('style', { id: `${p}-style` }, css(p, th.panel[0], th.panel[1], th.accent)));
@@ -171,8 +223,8 @@ class Game {
     this.scene.background = new THREE.Color(th.sky);
     this.scene.fog = new THREE.Fog(th.fog, 30, 120);
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, 400);
-    this.scene.add(new THREE.HemisphereLight(th.id === 'squad' ? 0x8aa0ff : 0xffd8a0, th.id === 'squad' ? 0x202040 : 0x802010, th.id === 'squad' ? 1.3 : 1.6));
-    const sun = new THREE.DirectionalLight(th.id === 'squad' ? 0xaab8ff : 0xffb070, 1.2);
+    this.scene.add(new THREE.HemisphereLight(0xeaf6ff, th.id === 'squad' ? 0x3a7a3a : 0x2a5a8a, 1.5));
+    const sun = new THREE.DirectionalLight(th.id === 'squad' ? 0xfff4dc : 0xffb070, 1.2);
     sun.position.set(-20, 40, -10);
     this.scene.add(sun);
     this.world = new THREE.Group();
@@ -220,32 +272,235 @@ class Game {
 
   // ---- world --------------------------------------------------------------------------------------------------------
 
-  _buildWorld(L) {
+  _buildWorld(L, level = 0) {
     for (const c of [...this.world.children]) this.world.remove(c);
     this.objs.clear();
     const th = this.th;
     const sq = th.id === 'squad';
-    this.world.add(mesh(geo.box, M(th.ground, sq ? 0 : 0x401000), 0, -0.6, L / 2, 120, 0.2, L + 160));
-    this.world.add(mesh(geo.box, M(th.road), 0, -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
+    const sc = levelScene(th.id, level);
+    this.scene.background = new THREE.Color(sc.sky);
+    if (this.scene.fog) this.scene.fog.color.set(sc.fog);
+    this.world.add(mesh(geo.box, M(sc.ground), 0, -0.6, L / 2, 120, 0.2, L + 160));
+    this.world.add(mesh(geo.box, M(sq ? sc.water : th.road), 0, -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
     for (let z = 4; z < L + 60; z += 6) { for (const x of [-1.6, 1.6]) this.world.add(mesh(geo.box, M(sq ? 0xe8d84a : 0x6a6458), x, 0.02, z, 0.15, 0.02, 2.6)); }
     for (const side of [-1, 1]) {
-      this.world.add(mesh(geo.box, M(sq ? 0x6a707c : 0x5a5448), side * (ROAD + 0.5), 0.45, L / 2, 0.7, 0.9, L + 80));
+      this.world.add(mesh(geo.box, M(sc.bank), side * (ROAD + 0.5), 0.45, L / 2, 0.7, 0.9, L + 80));
       for (let z = 10; z < L + 60; z += 14) {
+        const k = (z / 14) | 0;
         if (sq) {
-          this.world.add(mesh(geo.cyl, M(0x555a66), side * (ROAD + 1.6), 2.5, z, 0.2, 5, 0.2));
-          this.world.add(mesh(geo.sphere, M(0xfff0b0, 0xfff0b0), side * (ROAD + 1.6), 5.2, z, 0.7, 0.7, 0.7));
-          const k = (z / 14) | 0;
-          if (k % 2) this.world.add(mesh(geo.box, M([0xc84a2a, 0x2a6ac8, 0xd8a82a][k % 3]), side * (ROAD + 4.5), 1.4, z + 3, 2.6, 2.8, 5.5));
-          else this.world.add(mesh(geo.cyl, M(0x8a6a2a), side * (ROAD + 3.2), 0.8, z, 1.1, 1.6, 1.1));
+          // a palm on the bank; between the palms, this reach's own dressing
+          const trunk = mesh(geo.cyl, M(0x8a6a2a), side * (ROAD + 1.8), 2.2, z, 0.35, 4.4, 0.35);
+          trunk.rotation.z = side * 0.12;
+          this.world.add(trunk);
+          for (let f = 0; f < 3; f++) this.world.add(mesh(geo.sphere, M(0x3a9a3a), side * (ROAD + 1.8) + (f - 1) * 0.9, 4.6, z + (f % 2) * 0.7 - 0.35, 1.5, 0.6, 1.5));
+          if (k % 2) this._dress(side, z + 3, sc.dress);
         } else {
+          // stone blocks and the bridge lamps; between them, this bridge's own dressing
           this.world.add(mesh(geo.box, M(0x6a6458), side * (ROAD + 0.5), 1.1, z, 0.9, 0.7, 1.2));
-          this.world.add(mesh(geo.cone, M(0xff8a2a, 0xff5a10), side * (ROAD + 3.5), 0.5, z + 4, 1.4, 2.2 + ((z / 14) % 3), 1.4));
+          this.world.add(mesh(geo.cyl, M(0x3a3a44), side * (ROAD + 1.6), 2.5, z + 4, 0.16, 5, 0.16));
+          this.world.add(mesh(geo.sphere, M(0xfff0b0, 0xfff0b0), side * (ROAD + 1.6), 5.2, z + 4, 0.7, 0.7, 0.7));
+          if (k % 2) this._dress(side, z + 3, sc.dress);
+          if (sc.dress === 'truss') { // Imbaba: a steel truss beam over the deck at every bay
+            this.world.add(mesh(geo.box, M(0x4c4c50), 0, 7.6, z, (ROAD + 1) * 2, 0.5, 0.5));
+            this.world.add(mesh(geo.box, M(0x5c5c62), side * (ROAD + 0.9), 3.8, z, 0.45, 7.6, 0.45));
+          }
         }
       }
     }
-    if (!sq) { const lava = mesh(geo.box, new THREE.MeshBasicMaterial({ color: 0xff7a1a }), 0, -4, L / 2, 300, 0.2, L + 200); this.world.add(lava); }
+    if (!sq) { const river = mesh(geo.box, new THREE.MeshBasicMaterial({ color: sc.water }), 0, -4, L / 2, 300, 0.2, L + 200); this.world.add(river); }
+    this._landmark(L * 0.5, sc.dress, 1);
+    this._landmark(L * 0.86, sc.dress, -1);
     // finish line
     this.world.add(mesh(geo.box, M(0xffffff, 0x8888ff), 0, 0.05, L + 6, ROAD * 2, 0.06, 1.2));
+  }
+
+  /** One code-drawn dressing set-piece for a level's own place (bank/bridge
+   * side at distance z). All shapes, no files — the demo file budget holds. */
+  _dress(side, z, kind) {
+    const W = this.world;
+    const bx = side * (ROAD + 4.6);
+    switch (kind) {
+      case 'granite': // Aswan / Aswan bridge: big pink-grey boulders
+        W.add(mesh(geo.sphere, M(0xb08a7a), bx, 0.7, z, 3.2, 2.0, 2.6));
+        W.add(mesh(geo.sphere, M(0x9a7a6e), bx + side * 1.6, 0.4, z + 1.6, 1.8, 1.2, 1.6));
+        break;
+      case 'lock': // Esna: lock bollards + a gate frame over the water
+        W.add(mesh(geo.cyl, M(0x3a3a44), side * (ROAD + 1.6), 0.8, z, 0.5, 1.6, 0.5));
+        W.add(mesh(geo.box, M(0x7c8474), bx, 1.6, z, 2.2, 3.2, 0.5));
+        break;
+      case 'temple': case 'pillars': { // Luxor / Sohag: a row of tall columns with capitals
+        const stone = kind === 'temple' ? 0xd8bc8e : 0xefe6d0;
+        for (let i = 0; i < 3; i++) {
+          W.add(mesh(geo.cyl, M(stone), bx, 2.6, z - 2.4 + i * 2.4, 0.8, 5.2, 0.8));
+          W.add(mesh(geo.box, M(stone), bx, 5.5, z - 2.4 + i * 2.4, 1.3, 0.7, 1.3));
+        }
+        break;
+      }
+      case 'pottery': // Qena: clay pots + a small kiln
+        for (let i = 0; i < 3; i++) W.add(mesh(geo.sphere, M(0xb06a34), bx + (i - 1) * 1.1, 0.55, z + (i % 2) * 0.5, 0.95, 1.1, 0.95));
+        W.add(mesh(geo.cyl, M(0x8a4a26), bx + side * 1.8, 1.1, z, 1.3, 2.2, 1.6));
+        break;
+      case 'cane': // Nag Hammadi: tall sugar-cane stalks
+        for (let i = 0; i < 5; i++) {
+          const cx = bx + (i - 2) * 0.8;
+          W.add(mesh(geo.cyl, M(0x4aa244), cx, 2.4, z + (i % 3) * 0.5, 0.16, 4.8, 0.16));
+          W.add(mesh(geo.cone, M(0x6abe52), cx, 5.1, z + (i % 3) * 0.5, 0.5, 0.9, 0.5));
+        }
+        break;
+      case 'barrage': // Assiut: an arched barrage block on the bank
+        W.add(mesh(geo.box, M(0xcfc4a8), bx, 1.7, z, 3.0, 3.4, 4.2));
+        W.add(mesh(geo.cyl, M(0x2a7ab8), bx - side * 1.6, 1.0, z, 0.9, 2.0, 2.6));
+        break;
+      case 'cliff': // Minya: rock cliff chunks with dark tomb openings
+        W.add(mesh(geo.box, M(0xbfa06c), bx + side * 1.2, 2.6, z, 3.6, 5.2, 4.6));
+        W.add(mesh(geo.box, M(0x2e2418), bx - side * 0.75, 2.2, z - 1, 0.25, 1.8, 1.4));
+        W.add(mesh(geo.box, M(0x2e2418), bx - side * 0.75, 2.2, z + 1.2, 0.25, 1.8, 1.4));
+        break;
+      case 'delta': // Benha: green field rows + orange trees
+        W.add(mesh(geo.sphere, M(0x2e8a34), bx, 1.7, z, 2.6, 2.2, 2.6));
+        for (let i = 0; i < 4; i++) W.add(mesh(geo.sphere, M(0xff8a1e), bx + (i - 1.5) * 0.8, 1.9 + (i % 2) * 0.5, z + (i % 3 - 1) * 0.7, 0.42, 0.42, 0.42));
+        W.add(mesh(geo.cyl, M(0x7a5a2e), bx, 0.7, z, 0.3, 1.4, 0.3));
+        break;
+      case 'festival': // Tanta: a moulid tent + banner poles
+        W.add(mesh(geo.cone, M(0xe84a6a), bx, 2.6, z, 3.4, 2.4, 3.4));
+        W.add(mesh(geo.box, M(0xf4f0e0), bx, 1.0, z, 2.8, 2.0, 2.8));
+        for (const dx of [-2.2, 2.2]) {
+          W.add(mesh(geo.cyl, M(0x8a5a2a), bx + dx, 2.2, z + 2.4, 0.12, 4.4, 0.12));
+          W.add(mesh(geo.cone, M(dx < 0 ? 0xffd23a : 0x2a9ae8), bx + dx, 4.2, z + 2.4, 0.55, 0.8, 0.55));
+        }
+        break;
+      case 'domes': // Mansoura: colourful houses with domes
+        W.add(mesh(geo.box, M(0xf2d8a8), bx, 1.3, z, 2.8, 2.6, 3.0));
+        W.add(mesh(geo.sphere, M(0x3aa88a), bx, 3.1, z, 1.7, 1.2, 1.7));
+        W.add(mesh(geo.box, M(0xe88a5a), bx + side * 2.6, 1.0, z + 0.6, 2.0, 2.0, 2.2));
+        break;
+      case 'boats': { // Damietta: a little fishing boat riding at the bank
+        const fx = side * (ROAD + 2.6);
+        W.add(mesh(geo.box, M(0xe84a3a), fx, 0.25, z, 1.6, 0.5, 4.2));
+        W.add(mesh(geo.cyl, M(0x8a5a2a), fx, 1.6, z, 0.1, 3.2, 0.1));
+        const sail = mesh(geo.cone, M(0xffffff), fx + 0.4, 2.0, z + 0.4, 1.6, 2.6, 0.15);
+        W.add(sail);
+        break;
+      }
+      case 'lions': // Qasr El Nil: a lion statue on a pedestal (body + head + mane)
+        W.add(mesh(geo.box, M(0x6a6458), bx, 0.8, z, 1.8, 1.6, 2.6));
+        W.add(mesh(geo.box, M(0x8a6a34), bx, 2.1, z, 1.1, 0.9, 1.9));
+        W.add(mesh(geo.sphere, M(0x6e5226), bx, 2.6, z + 1.15, 0.85, 0.85, 0.85));
+        W.add(mesh(geo.sphere, M(0x8a6a34), bx, 2.55, z + 1.35, 0.6, 0.6, 0.6));
+        break;
+      case 'city': { // El Galaa: street-level city buildings of varied heights
+        const cols = [0xd8c8a8, 0xb8c4cc, 0xe0b090, 0xc4ccd8];
+        for (let i = 0; i < 3; i++) {
+          const hh = 3.5 + ((z * 7 + i * 3) % 4);
+          W.add(mesh(geo.box, M(cols[(i + ((z / 14) | 0)) % 4]), bx + side * i * 1.4, hh / 2, z - 2.6 + i * 2.6, 2.4, hh, 2.4));
+        }
+        break;
+      }
+      case 'highway': { // 6th of October: an ELEVATED flyover runs beside the deck — pillars, a raised roadway, little cars on top; low buildings behind it. (Split from 'city' in the CERT D audit: the two bridges shared one dressing case and read as the same place.)
+        const fx = bx + side * 1.2;
+        W.add(mesh(geo.box, M(0x8a8478), fx, 5.2, z, 3.2, 0.5, 26));
+        for (const dz of [-9, 0, 9]) W.add(mesh(geo.box, M(0x6e6a62), fx, 2.6, z + dz, 0.7, 5.2, 0.7));
+        const carCols = [0xe84a3a, 0x2a9ae8, 0xffd23a, 0x3aa88a];
+        for (let i = 0; i < 3; i++) W.add(mesh(geo.box, M(carCols[(i + ((z / 14) | 0)) % 4]), fx + (i - 1) * 0.7, 5.85, z - 8 + i * 7, 1.1, 0.8, 2.2));
+        W.add(mesh(geo.box, M(0xd8c8a8), bx + side * 4.6, 2.2, z - 3, 2.6, 4.4, 2.6));
+        W.add(mesh(geo.box, M(0xb8c4cc), bx + side * 4.6, 1.6, z + 3.4, 2.4, 3.2, 2.4));
+        break;
+      }
+      case 'sea': // Stanley: corniche wall + white wave caps on the water side
+        W.add(mesh(geo.box, M(0xd8d2c2), side * (ROAD + 1.7), 0.9, z, 0.8, 1.8, 5.5));
+        for (let i = 0; i < 3; i++) W.add(mesh(geo.sphere, M(0xffffff), side * (ROAD + 3.4), 0.12, z - 2 + i * 2, 1.1, 0.25, 0.7));
+        break;
+      case 'palms': // Minya bridge: extra palms + a hut on the far bank
+        W.add(mesh(geo.box, M(0xe8dcc0), bx, 1.1, z, 2.8, 2.2, 3.4));
+        W.add(mesh(geo.cone, M(0xc86a2a), bx, 2.9, z, 3.4, 1.6, 3.4));
+        break;
+      case 'steppyr': // Beni Suef: small stepped sandstone stacks along the bank
+        W.add(mesh(geo.box, M(0xd8bc84), bx, 0.8, z, 3.2, 1.6, 3.2));
+        W.add(mesh(geo.box, M(0xcdb078), bx, 2.1, z, 2.2, 1.0, 2.2));
+        break;
+      case 'pyramids': // Giza: a small pyramid silhouette far on the desert edge
+        W.add(mesh(geo.cone, M(0xd8bc84), side * (ROAD + 13), 2.2, z, 6.5, 4.4, 6.5));
+        W.add(mesh(geo.sphere, M(0xbfa06c), bx, 0.4, z + 1.5, 1.6, 0.9, 1.4));
+        break;
+      case 'skyline': { // Cairo: nearer buildings between the palms (see also 'city')
+        const cols = [0xd8c8a8, 0xb8c4cc, 0xe0b090];
+        for (let i = 0; i < 2; i++) {
+          const hh = 4 + ((z * 5 + i * 3) % 4);
+          W.add(mesh(geo.box, M(cols[(i + ((z / 14) | 0)) % 3]), bx + side * i * 1.6, hh / 2, z - 1.4 + i * 2.8, 2.6, hh, 2.6));
+        }
+        break;
+      }
+      case 'lighthouse': // Rosetta: a striped pole on the bank + white wave caps
+        W.add(mesh(geo.cyl, M(0xe83a2a), side * (ROAD + 1.8), 1.5, z, 0.35, 3.0, 0.35));
+        W.add(mesh(geo.cyl, M(0xffffff), side * (ROAD + 1.8), 2.2, z, 0.37, 1.4, 0.37));
+        for (let i = 0; i < 3; i++) W.add(mesh(geo.sphere, M(0xffffff), side * (ROAD + 3.2), 0.1, z - 2 + i * 2, 1.2, 0.25, 0.8));
+        break;
+      case 'dam': // Aswan Dam bridge: heavy concrete blocks along the deck
+        W.add(mesh(geo.box, M(0x9a9a94), bx, 1.8, z, 3.4, 3.6, 4.4));
+        W.add(mesh(geo.box, M(0xffffff), side * (ROAD + 2.6), 0.25, z, 1.0, 0.4, 3.6));
+        break;
+      case 'cablestay': // Tahya Misr: white pylon stubs + a red deck marker
+        W.add(mesh(geo.cyl, M(0xe8e8e4), side * (ROAD + 1.7), 2.6, z, 0.4, 5.2, 0.4));
+        W.add(mesh(geo.box, M(0xe83a2a), side * (ROAD + 1.7), 5.4, z, 0.9, 0.5, 0.9));
+        break;
+      default: // any future kind: a hut, never a bare bank
+        W.add(mesh(geo.box, M(0xe8dcc0), bx, 1.1, z, 2.8, 2.2, 3.4));
+        W.add(mesh(geo.cone, M(0xc86a2a), bx, 2.9, z, 3.4, 1.6, 3.4));
+        break;
+    }
+  }
+
+  /** The big set-piece of a level's place, placed mid-level and again near
+   * the end on the other side — the postcard view of that reach/bridge. */
+  _landmark(z, kind, side) {
+    const W = this.world;
+    const fx = side * (ROAD + 17);
+    switch (kind) {
+      case 'pyramids':
+        W.add(mesh(geo.cone, M(0xd8bc84), fx, 5, z, 15, 10, 15));
+        W.add(mesh(geo.cone, M(0xcdb078), side * (ROAD + 26), 3.6, z + 9, 11, 7.2, 11));
+        W.add(mesh(geo.cone, M(0xe2c88e), side * (ROAD + 10), 2.4, z + 12, 7, 4.8, 7));
+        break;
+      case 'steppyr':
+        for (let i = 0; i < 4; i++) W.add(mesh(geo.box, M(0xd8bc84), fx, 1 + i * 1.6, z, 13 - i * 2.8, 2, 13 - i * 2.8));
+        break;
+      case 'skyline': // Cairo: tower + a cluster of tall buildings
+        W.add(mesh(geo.cyl, M(0xc8ccd4), fx, 9, z, 1.6, 18, 1.6));
+        W.add(mesh(geo.sphere, M(0x9aa2ae), fx, 19, z, 3.4, 2.6, 3.4));
+        for (let i = 0; i < 4; i++) W.add(mesh(geo.box, M(i % 2 ? 0xb8c4cc : 0xd8c8a8), side * (ROAD + 10 + i * 4), 4 + i, z - 10 + i * 6, 3.4, 8 + i * 2, 3.4));
+        break;
+      case 'lighthouse': // Rosetta: a red-white striped lighthouse at the sea mouth
+        for (let i = 0; i < 4; i++) W.add(mesh(geo.cyl, M(i % 2 ? 0xe83a2a : 0xffffff), side * (ROAD + 6), 1.5 + i * 2.6, z, 2.2 - i * 0.25, 2.6, 2.2 - i * 0.25));
+        W.add(mesh(geo.sphere, M(0xffe27a, 0xffe27a), side * (ROAD + 6), 12.6, z, 1.1, 1.1, 1.1));
+        break;
+      case 'dam': // Aswan Dam: two massive concrete blocks + white spillway foam
+        for (const s of [-1, 1]) {
+          W.add(mesh(geo.box, M(0x9a9a94), s * (ROAD + 6.5), 3.4, z, 7, 6.8, 16));
+          W.add(mesh(geo.box, M(0xffffff), s * (ROAD + 2.8), 0.3, z, 1.2, 0.5, 12));
+        }
+        break;
+      case 'cablestay': { // Tahya Misr: twin pylons with fan cables to the deck
+        for (const s of [-1, 1]) {
+          W.add(mesh(geo.cyl, M(0xe8e8e4), s * (ROAD + 1.2), 8, z, 0.7, 16, 0.7));
+          for (let i = 0; i < 4; i++) {
+            const dz = -14 + i * 9; // deck anchor offset from the pylon base
+            const len = Math.hypot(14.5, dz);
+            const cable = mesh(geo.cyl, M(0xd8d8d8), s * (ROAD + 0.6), 7.5, z + dz / 2, 0.06, len, 0.06);
+            cable.rotation.x = Math.atan2(-dz, 14.5); // tilt the Y axis from deck anchor up to the pylon top
+            W.add(cable);
+          }
+        }
+        break;
+      }
+      case 'temple': // Luxor: an obelisk beside the columns
+        W.add(mesh(geo.cone, M(0xd8a86a), fx * 0.55, 5.5, z, 1.8, 11, 1.8));
+        break;
+      case 'lock': // Esna: the lock gate frame spanning the river behind the boat's path
+        W.add(mesh(geo.box, M(0x7c8474), -(ROAD + 3), 3, z, 4, 6, 1));
+        W.add(mesh(geo.box, M(0x7c8474), ROAD + 3, 3, z, 4, 6, 1));
+        break;
+      default: break;
+    }
   }
 
   _thing(t) {
@@ -254,8 +509,8 @@ class Game {
     const th = this.th;
     const g = new THREE.Group();
     if (t.kind === 'enemy') {
-      g.add(makeEnemy(th, t.boss));
-      g.userData.label = sprite(String(Math.ceil(t.hp)), '#8a1a1a', t.boss ? 3.4 : 1.7, t.boss ? 1.7 : 0.85);
+      g.add(makeEnemy(th, t.boss, t.trait));
+      g.userData.label = sprite(String(Math.ceil(t.hp)), t.trait === 'swim' ? '#1a6a9a' : '#8a5a1a', t.boss ? 3.4 : 1.7, t.boss ? 1.7 : 0.85);
       g.userData.label.position.y = t.boss ? 5.6 : 2.6;
       g.add(g.userData.label);
     } else if (t.kind === 'gate') {
@@ -270,7 +525,19 @@ class Game {
       g.add(mesh(geo.box, M(0x9a9aa4), 0, 1.3, 0, t.w, 0.2, 2));
       for (let i = -3; i <= 3; i++) g.add(mesh(geo.cyl, M(0x6a6a78), (i * t.w) / 7, 1.3, 1, 0.1, 2.6, 0.1));
       g.add(mesh(geo.box, M(0x9a9aa4), 0, 2.6, 0, t.w, 0.2, 2));
-      for (let i = 0; i < 2; i++) { const u = makeUnit(th); u.position.set(-0.6 + i * 1.2, 0, 0); g.add(u); }
+      if (th.id === 'squad') {
+        // a fishing net with two little ducklings inside
+        for (let i = 0; i < 2; i++) {
+          const duck = new THREE.Group();
+          duck.add(mesh(geo.sphere, M(0xffd23a), 0, 0.55, 0, 0.55, 0.5, 0.6));
+          duck.add(mesh(geo.sphere, M(0xffd23a), 0, 0.95, 0.25, 0.38, 0.38, 0.38));
+          duck.add(mesh(geo.cone, M(0xff8a2a), 0, 0.9, 0.55, 0.22, 0.3, 0.22));
+          duck.position.set(-0.6 + i * 1.2, 0, 0);
+          g.add(duck);
+        }
+      } else {
+        for (let i = 0; i < 2; i++) { const u = makeUnit(th); u.position.set(-0.6 + i * 1.2, 0, 0); g.add(u); }
+      }
       g.userData.label = sprite(String(Math.ceil(t.hp)), '#3a3a58', 1.5, 0.75);
       g.userData.label.position.y = 3.5;
       g.add(g.userData.label);
@@ -315,7 +582,7 @@ class Game {
     this.run = null;
     this._clear();
     this.sound.setMode(false);
-    this._buildWorld(300);
+    this._buildWorld(300, this.levelIndex ?? 0);
     this._clearUnits();
     const ar = I.getLang() !== 'en';
     const lvs = h('div', { class: `${p}-lvs` }, th.names.map((nm, i) => {
@@ -326,12 +593,52 @@ class Game {
     }));
     const shop = h('div', { style: 'display:flex;gap:calc(var(--u)*2);width:100%' },
       this._shopBtn('bow', th.bow, BOW_COST, 3), this._shopBtn('rank', th.rank, RANK_COST, 4));
+    const albumBtn = th.id === 'squad'
+      ? h('button', { class: `${p}-btn alt`, onclick: () => { this.sound.play('tap'); this.showAlbum(); } }, '📖 ', I.t('album'))
+      : null;
     this.layer.append(h('div', { class: `${p}-dim` }, h('div', { class: `${p}-card` },
       h('div', { class: `${p}-logo` }, th.icon + ' ', th.title[ar ? 0 : 1]),
       h('div', { class: `${p}-small` }, I.t('drag')),
       h('div', { class: `${p}-pill` }, `🪙 ${I.num(this.save.coins)}`),
-      shop, lvs,
+      shop, lvs, albumBtn,
       h('button', { class: `${p}-btn dark`, onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
+    this.hintEl = h('div', { class: `${p}-hint` });
+    this.layer.append(this.hintEl);
+    this._soundPill();
+  }
+
+  /** Crew album (squad only): save-derived — a friend is earned by completing
+   * their reach. Earned cards show icon + name + fact; locked cards are
+   * silhouettes and the derivation never hands their fact to this screen. */
+  showAlbum() {
+    const p = this.p;
+    this.mode = 'album';
+    this.run = null;
+    this._clear();
+    this.sound.setMode(false);
+    this._buildWorld(300, 0);
+    this._clearUnits();
+    const en = I.getLang() === 'en';
+    const entries = crewAlbum(this.save);
+    const earned = entries.filter((e) => e.unlocked).length;
+    const card = (e) => e.unlocked
+      ? h('div', { style: 'background:rgba(255,255,255,.16);border-radius:calc(var(--u)*3);padding:calc(var(--u)*2);text-align:center' },
+        h('div', { style: 'font-size:calc(var(--u)*8)' }, e.icon),
+        h('div', { style: 'font-weight:900' }, en ? e.name.en : e.name.ar),
+        h('div', { style: 'opacity:.75;font-size:calc(var(--u)*3)' }, en ? e.name.ar : e.name.en),
+        h('div', { style: 'font-size:calc(var(--u)*3.4);line-height:1.5' }, en ? e.fact.en : e.fact.ar),
+        h('button', { style: 'font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.2);color:#fff;background:rgba(255,255,255,.25);border:calc(var(--u)*.4) solid rgba(255,255,255,.7);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*2.4);cursor:pointer', 'aria-label': I.t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(crewClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', I.t('listen')),
+        h('div', {}, '⭐'.repeat(this.save.stars[e.id] || 0)))
+      : h('div', { style: 'background:rgba(0,0,0,.25);border-radius:calc(var(--u)*3);padding:calc(var(--u)*2);text-align:center' },
+        h('div', { style: 'font-size:calc(var(--u)*8);filter:brightness(0);opacity:.55' }, '🦆'),
+        h('div', { style: 'font-weight:900' }, '🔒 ؟؟؟'),
+        h('div', { style: 'font-size:calc(var(--u)*3.4)' }, I.t('lockedFact')));
+    this.layer.append(h('div', { class: `${p}-dim` }, h('div', { class: `${p}-card` },
+      h('div', { class: `${p}-logo` }, '📖 ', I.t('album')),
+      h('div', { class: `${p}-small` }, I.t('albumSub')),
+      h('div', { class: `${p}-pill` }, `🛟 ${I.num(earned)}/${I.num(entries.length)}`),
+      h('div', { style: 'display:grid;grid-template-columns:repeat(2,1fr);gap:calc(var(--u)*2);width:100%' }, entries.map(card)),
+      h('button', { class: `${p}-btn dark`, onclick: () => this.showMenu() }, I.t('menu')))));
     this.hintEl = h('div', { class: `${p}-hint` });
     this.layer.append(this.hintEl);
     this._soundPill();
@@ -349,9 +656,10 @@ class Game {
 
   start(i) {
     const p = this.p;
+    this.voice.say('count');
     this.levelIndex = i;
-    this.run = new Run({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1, bow: this.save.bow, rank: this.save.rank });
-    this._buildWorld(this.run.L);
+    this.run = new Run({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1, bow: this.save.bow, rank: this.save.rank, theme: this.th.id });
+    this._buildWorld(this.run.L, i);
     this._clearUnits();
     this.mode = 'play';
     this.paused = false;
@@ -363,7 +671,8 @@ class Game {
     const pause = h('button', { class: `${p}-round`, 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, '⏸');
     this.barEl = h('b', { style: 'width:0%' });
     this.layer.append(h('div', { class: `${p}-top` }, back, h('div', { class: `${p}-pill` }, this.cntEl), h('div', { class: `${p}-pill` }, this.coinEl), pause),
-      h('div', { class: `${p}-top`, style: 'top:calc(var(--u)*15)' }, h('span', {}, this.th.icon), h('div', { class: `${p}-bar` }, this.barEl), h('span', {}, '🏁')));
+      h('div', { class: `${p}-top`, style: 'top:calc(var(--u)*15)' }, h('span', {}, this.th.icon), h('div', { class: `${p}-bar` }, this.barEl), h('span', {}, '🏁'),
+        this.th.id === 'archers' ? h('div', { class: `${p}-pill` }, `💨 ${windHint(this.run.wind)}`) : null));
     this.hintEl = h('div', { class: `${p}-hint`, style: 'top:calc(var(--u)*24)' });
     this.layer.append(this.hintEl);
     this._soundPill();
@@ -391,11 +700,12 @@ class Game {
     if (won) {
       const lv = this.levelIndex + 1;
       this.save.stars[lv] = Math.max(this.save.stars[lv] || 0, r.stars);
-      this.save.unlocked = Math.max(this.save.unlocked, Math.min(8, lv + 1));
+      this.save.unlocked = Math.max(this.save.unlocked, Math.min(this.th.names.length, lv + 1));
     }
     this.post({ type: 'save', save: this.save });
     this.sound.play(won ? 'win' : 'lose');
-    const last = this.levelIndex >= 7;
+    this.voice.say(won ? 'win' : 'lose');
+    const last = this.levelIndex >= this.th.names.length - 1;
     this.layer.append(h('div', { class: `${p}-dim` }, h('div', { class: `${p}-card` },
       h('div', { class: `${p}-title` }, won ? I.t('win') : I.t('lost')),
       won ? h('div', { class: `${p}-stars` }, [1, 2, 3].map((s) => h('span', { class: s <= r.stars ? '' : 'off' }, '⭐'))) : null,
@@ -424,11 +734,12 @@ class Game {
       switch (e.type) {
         case 'volley': if (Math.random() < 0.5) this.sound.play('shoot'); break;
         case 'hit': break;
-        case 'kill': this.sound.play('kill'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 0.7, text: `+${e.coins}🪙` }); break;
-        case 'gate': this.sound.play('gate', e.val); this.fx.push({ x: r.x, z: r.zs + 3, t: 0, life: 1, text: e.val >= 0 ? `+${e.val}` : `${e.val}` }); break;
-        case 'free': this.sound.play('free'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: `+${e.n}` }); break;
-        case 'weapon': this.sound.play('weapon'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: `${this.th.weapon[0]}↑` }); break;
-        case 'hurt': this.sound.play('hurt'); this.fx.push({ x: r.x, z: r.zs + 2, t: 0, life: 1, text: `-${e.n}` }); break;
+        case 'kill': this.sound.play('kill'); this.voice.say('trick'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 0.7, text: `+${e.coins}🪙` }); break;
+        case 'gate': this.sound.play('gate', e.val); if (e.val > 0) this.voice.say('charge'); this.fx.push({ x: r.x, z: r.zs + 3, t: 0, life: 1, text: e.val >= 0 ? `+${e.val}` : `${e.val}` }); break;
+        case 'free': this.sound.play('free'); this.voice.say('charge'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: `+${e.n}` }); break;
+        case 'rescue': this.sound.play('free'); this.voice.say('pickup'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: `+${e.n} 🛟` }); break;
+        case 'weapon': this.sound.play('weapon'); this.voice.say('charge'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: `${this.th.weapon[0]}↑` }); break;
+        case 'hurt': this.sound.play('hurt'); this.voice.say('bump'); this.fx.push({ x: r.x, z: r.zs + 2, t: 0, life: 1, text: `-${e.n}` }); break;
         case 'done': this._end(true); break;
         case 'lost': this._end(false); break;
         default: break;
@@ -437,8 +748,8 @@ class Game {
     this.cntEl.textContent = `${this.th.icon} ${I.num(r.n)}`;
     this.coinEl.textContent = `🪙 ${I.num(r.coins)}`;
     this.barEl.style.width = `${Math.round(Math.min(1, r.zs / r.L) * 100)}%`;
-    if (!this.said.gate && r.things.some((t) => t.kind === 'gate' && !t.dead && t.z - r.zs < 12 && t.z > r.zs)) { this.said.gate = 1; this.hint(I.t('gateHint'), 3500); }
-    if (!this.said.cage && r.things.some((t) => t.kind === 'cage' && !t.dead && t.z - r.zs < 16 && t.z > r.zs)) { this.said.cage = 1; this.hint(I.t('cageHint'), 3500); }
+    if (!this.said.gate && r.things.some((t) => t.kind === 'gate' && !t.dead && t.z - r.zs < 12 && t.z > r.zs)) { this.said.gate = 1; this.hint(this.th.gateHint ? this.th.gateHint[I.getLang() === 'en' ? 1 : 0] : I.t('gateHint'), 3500); }
+    if (!this.said.cage && r.things.some((t) => t.kind === 'cage' && !t.dead && t.z - r.zs < 16 && t.z > r.zs)) { this.said.cage = 1; this.hint(this.th.cageHint ? this.th.cageHint[I.getLang() === 'en' ? 1 : 0] : I.t('cageHint'), 3500); }
     for (const f of this.fx) f.t += dt;
     this.fx = this.fx.filter((f) => f.t < f.life);
   }
@@ -467,9 +778,10 @@ class Game {
           }
         } else if (g.userData.label && t.hp !== undefined) {
           const key = `${Math.ceil(t.hp)}`;
-          if (g.userData.last !== key) { g.userData.last = key; g.userData.label.material.map = labelTex(key, t.kind === 'enemy' ? '#8a1a1a' : '#3a3a58'); g.userData.label.material.needsUpdate = true; }
+          if (g.userData.last !== key) { g.userData.last = key; g.userData.label.material.map = labelTex(key, t.kind === 'enemy' ? (t.trait === 'swim' ? '#1a6a9a' : '#8a5a1a') : '#3a3a58'); g.userData.label.material.needsUpdate = true; }
         }
-        if (t.kind === 'enemy') g.rotation.y = Math.PI + Math.sin(this.clock * 6 + t.id) * 0.1;
+        if (t.kind === 'enemy' && t.trait === 'swim') g.position.y = Math.sin(this.clock * 3 + t.id * 1.7) * 0.12 - 0.05;
+        else if (t.kind === 'enemy') g.rotation.y = Math.PI + Math.sin(this.clock * 6 + t.id) * 0.1;
         if (t.kind === 'crate') g.rotation.y = this.clock;
       }
       // squad formation
@@ -494,7 +806,7 @@ class Game {
       // bullets
       const m = new THREE.Matrix4();
       let k = 0;
-      for (const b of r.bullets) { if (k >= 240) break; m.makeTranslation(-b.x, 1.1, b.z); this.bulletMesh.setMatrixAt(k++, m); }
+      for (const b of r.bullets) { if (k >= 240) break; m.makeTranslation(-b.x, b.y ?? 1.1, b.z); this.bulletMesh.setMatrixAt(k++, m); }
       m.makeScale(0, 0, 0);
       for (let j = k; j < Math.max(k, this.lastBullets || 0); j++) this.bulletMesh.setMatrixAt(j, m);
       this.lastBullets = k;
@@ -533,6 +845,8 @@ class Game {
   dispose() {
     this.renderer.setAnimationLoop(null);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis);
     window.removeEventListener('keydown', this._onKey);

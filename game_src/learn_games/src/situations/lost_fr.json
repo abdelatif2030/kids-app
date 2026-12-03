@@ -1,0 +1,258 @@
+{
+ "id": "lost",
+ "lang": "fr",
+ "title": "Je suis perdu",
+ "emoji": "🆘",
+ "bg": "x_street",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "De rien.",
+   "ar": "العفو."
+  },
+  {
+   "id": "ls_help",
+   "voice": "kid",
+   "text": "Excusez-moi, j’ai besoin d’aide.",
+   "ar": "لو سمحت، محتاج مساعدة."
+  },
+  {
+   "id": "ls_what",
+   "voice": "shop",
+   "text": "Que se passe-t-il ?",
+   "ar": "في إيه؟ إيه اللي حصل؟"
+  },
+  {
+   "id": "ls_lost",
+   "voice": "kid",
+   "text": "Je suis perdu.",
+   "ar": "أنا تهت."
+  },
+  {
+   "id": "ls_mom",
+   "voice": "kid",
+   "text": "Je ne trouve pas ma maman.",
+   "ar": "مش لاقي ماما."
+  },
+  {
+   "id": "ls_dad",
+   "voice": "kid",
+   "text": "Je ne trouve pas mon papa.",
+   "ar": "مش لاقي بابا."
+  },
+  {
+   "id": "ls_name_q",
+   "voice": "shop",
+   "text": "Comment t’appelles-tu ?",
+   "ar": "اسمك إيه؟"
+  },
+  {
+   "id": "ls_phone_q",
+   "voice": "shop",
+   "text": "Connais-tu le numéro de téléphone de ta maman ?",
+   "ar": "عارف رقم تليفون ماما؟"
+  },
+  {
+   "id": "ls_know",
+   "voice": "kid",
+   "text": "Oui, je la connais.",
+   "ar": "أيوه، عارفه."
+  },
+  {
+   "id": "ls_stay",
+   "voice": "shop",
+   "text": "Reste avec moi. Nous allons l’appeler.",
+   "ar": "خليك معايا. هنتصل بيها."
+  },
+  {
+   "id": "ls_safe",
+   "voice": "shop",
+   "text": "N’aie pas peur. Tu es en sécurité.",
+   "ar": "ما تخافش. إنت في أمان."
+  },
+  {
+   "id": "ls_rule",
+   "voice": "shop",
+   "text": "Si tu es perdu, reste au même endroit et demande de l’aide à un adulte.",
+   "ar": "لو تهت، استنى في مكانك واطلب مساعدة من شخص كبير."
+  },
+  {
+   "id": "ls_found",
+   "voice": "shop",
+   "text": "Regarde, voilà ta maman !",
+   "ar": "بص! أهي ماما!"
+  },
+  {
+   "id": "ls_found_kid",
+   "voice": "kid",
+   "text": "Maman ! Je t’ai trouvée !",
+   "ar": "ماما! لقيتك!"
+  },
+  {
+   "id": "ls_ok",
+   "voice": "kid",
+   "text": "D’accord.",
+   "ar": "حاضر."
+  }
+ ],
+ "pics": {},
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Je ne trouve pas ma maman",
+   "steps": [
+    {
+     "options": [
+      "ls_help"
+     ]
+    },
+    {
+     "options": [
+      "ls_what"
+     ]
+    },
+    {
+     "options": [
+      "ls_lost"
+     ]
+    },
+    {
+     "options": [
+      "ls_name_q"
+     ]
+    },
+    {
+     "options": [
+      "ls_stay"
+     ]
+    },
+    {
+     "options": [
+      "ls_safe"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Son numéro de téléphone",
+   "steps": [
+    {
+     "options": [
+      "ls_mom",
+      "ls_dad"
+     ]
+    },
+    {
+     "options": [
+      "ls_phone_q"
+     ]
+    },
+    {
+     "options": [
+      "ls_know"
+     ]
+    },
+    {
+     "options": [
+      "ls_stay"
+     ]
+    },
+    {
+     "options": [
+      "ls_ok"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Retrouvée !",
+   "steps": [
+    {
+     "options": [
+      "ls_found"
+     ]
+    },
+    {
+     "options": [
+      "ls_found_kid"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Que faire si on est perdu",
+   "steps": [
+    {
+     "options": [
+      "ls_lost"
+     ]
+    },
+    {
+     "options": [
+      "ls_rule"
+     ]
+    },
+    {
+     "options": [
+      "ls_ok"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}

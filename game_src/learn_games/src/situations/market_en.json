@@ -1,0 +1,426 @@
+{
+ "id": "market",
+ "lang": "en",
+ "title": "At the market",
+ "ages": [
+  4,
+  8
+ ],
+ "note": "Every step lists several lines (options) and the game picks one at random each time, so the dialogue is never the same twice. The child in the picture is randomly a boy (Adam) or a girl (Nour): the name line follows the picture, NOT the player's own gender (gender is optional in the app and never used to choose content). Two recorded voices: shop (the shopkeeper) and kid (one neutral child voice for both). Pictures: the app's existing food pictures.",
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam",
+   "nameLine": "name_adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour",
+   "nameLine": "name_nour"
+  }
+ ],
+ "items": [
+  {
+   "word": "apple",
+   "thing": "apple"
+  },
+  {
+   "word": "banana",
+   "thing": "banana"
+  },
+  {
+   "word": "bread",
+   "thing": "o_bread"
+  },
+  {
+   "word": "milk",
+   "thing": "o_milk"
+  },
+  {
+   "word": "cheese",
+   "thing": "o_cheese"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Hello!",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hi",
+   "voice": "shop",
+   "text": "Hi there!",
+   "ar": "أهلًا وسهلًا!"
+  },
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Good morning!",
+   "ar": "صباح الخير!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Hello!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "hi_kid",
+   "voice": "kid",
+   "text": "Hi!",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "name_q",
+   "voice": "shop",
+   "text": "What is your name?",
+   "ar": "اسمك إيه؟"
+  },
+  {
+   "id": "name_adam",
+   "voice": "kid",
+   "text": "My name is Adam.",
+   "ar": "اسمي آدم."
+  },
+  {
+   "id": "name_nour",
+   "voice": "kid",
+   "text": "My name is Nour.",
+   "ar": "اسمي نور."
+  },
+  {
+   "id": "nice_to_meet",
+   "voice": "shop",
+   "text": "Nice to meet you!",
+   "ar": "تشرفت بيك!"
+  },
+  {
+   "id": "what_want",
+   "voice": "shop",
+   "text": "What do you want?",
+   "ar": "عايز إيه؟"
+  },
+  {
+   "id": "can_i_help",
+   "voice": "shop",
+   "text": "Can I help you?",
+   "ar": "أقدر أساعدك؟"
+  },
+  {
+   "id": "want_apple",
+   "voice": "kid",
+   "text": "I want an apple, please.",
+   "item": "apple",
+   "ar": "ممكن تفاحة لو سمحت."
+  },
+  {
+   "id": "want_banana",
+   "voice": "kid",
+   "text": "I want a banana, please.",
+   "item": "banana",
+   "ar": "ممكن موزة لو سمحت."
+  },
+  {
+   "id": "want_bread",
+   "voice": "kid",
+   "text": "I want bread, please.",
+   "item": "bread",
+   "ar": "ممكن عيش لو سمحت."
+  },
+  {
+   "id": "want_milk",
+   "voice": "kid",
+   "text": "I want milk, please.",
+   "item": "milk",
+   "ar": "ممكن لبن لو سمحت."
+  },
+  {
+   "id": "want_cheese",
+   "voice": "kid",
+   "text": "I want cheese, please.",
+   "item": "cheese",
+   "ar": "ممكن جبنة لو سمحت."
+  },
+  {
+   "id": "have_apple",
+   "voice": "kid",
+   "text": "Can I have an apple, please?",
+   "item": "apple",
+   "ar": "ممكن آخد تفاحة لو سمحت؟"
+  },
+  {
+   "id": "have_banana",
+   "voice": "kid",
+   "text": "Can I have a banana, please?",
+   "item": "banana",
+   "ar": "ممكن آخد موزة لو سمحت؟"
+  },
+  {
+   "id": "have_bread",
+   "voice": "kid",
+   "text": "Can I have some bread, please?",
+   "item": "bread",
+   "ar": "ممكن آخد شوية عيش لو سمحت؟"
+  },
+  {
+   "id": "how_much",
+   "voice": "kid",
+   "text": "How much is it?",
+   "ar": "بكام ده؟"
+  },
+  {
+   "id": "how_much2",
+   "voice": "kid",
+   "text": "How much, please?",
+   "ar": "بكام لو سمحت؟"
+  },
+  {
+   "id": "is_two",
+   "voice": "shop",
+   "text": "It is two pounds.",
+   "ar": "بجنيهين."
+  },
+  {
+   "id": "is_five",
+   "voice": "shop",
+   "text": "It is five pounds.",
+   "ar": "بخمسة جنيه."
+  },
+  {
+   "id": "is_ten",
+   "voice": "shop",
+   "text": "It is ten pounds.",
+   "ar": "بعشرة جنيه."
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Here you are.",
+   "ar": "اتفضل."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Here it is.",
+   "ar": "أهو."
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "You are welcome.",
+   "ar": "العفو."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "No problem!",
+   "ar": "ولا يهمك!"
+  },
+  {
+   "id": "milk_or_juice",
+   "voice": "shop",
+   "text": "Do you want milk or juice?",
+   "ar": "تحب لبن ولا عصير؟"
+  },
+  {
+   "id": "milk_please",
+   "voice": "kid",
+   "text": "Milk, please.",
+   "ar": "لبن لو سمحت."
+  },
+  {
+   "id": "juice_please",
+   "voice": "kid",
+   "text": "Juice, please.",
+   "ar": "عصير لو سمحت."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Goodbye!",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "See you soon!",
+   "ar": "أشوفك قريب!"
+  }
+ ],
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Hello, what is your name?",
+   "steps": [
+    {
+     "options": [
+      "hello",
+      "hi",
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid",
+      "hi_kid"
+     ]
+    },
+    {
+     "options": [
+      "name_q"
+     ]
+    },
+    {
+     "options": [
+      "@name"
+     ],
+     "choice": "name"
+    },
+    {
+     "options": [
+      "nice_to_meet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Buying something",
+   "steps": [
+    {
+     "options": [
+      "what_want",
+      "can_i_help"
+     ]
+    },
+    {
+     "options": [
+      "@want"
+     ],
+     "choice": "item"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "How much?",
+   "steps": [
+    {
+     "options": [
+      "@want"
+     ]
+    },
+    {
+     "options": [
+      "how_much",
+      "how_much2"
+     ]
+    },
+    {
+     "options": [
+      "is_two",
+      "is_five",
+      "is_ten"
+     ],
+     "choice": "price"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Milk or juice?",
+   "steps": [
+    {
+     "options": [
+      "milk_or_juice"
+     ]
+    },
+    {
+     "options": [
+      "milk_please",
+      "juice_please"
+     ],
+     "choice": "drink"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {
+  "@name": [
+   "name_adam",
+   "name_nour"
+  ],
+  "@want": [
+   "want_apple",
+   "want_banana",
+   "want_bread",
+   "want_milk",
+   "want_cheese",
+   "have_apple",
+   "have_banana",
+   "have_bread"
+  ]
+ }
+}

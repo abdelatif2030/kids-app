@@ -1,0 +1,281 @@
+{
+ "id": "way",
+ "lang": "en",
+ "title": "Asking the way",
+ "emoji": "🧭",
+ "bg": "x_street",
+ "partner": "x_neighbour",
+ "ages": [
+  4,
+  8
+ ],
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "You are welcome.",
+   "ar": "العفو."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "No problem!",
+   "ar": "ولا يهمك!"
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Thank you!",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "w_excuse",
+   "voice": "kid",
+   "text": "Excuse me, please.",
+   "ar": "لو سمحت."
+  },
+  {
+   "id": "w_yes",
+   "voice": "shop",
+   "text": "Yes? How can I help?",
+   "ar": "أيوه؟ أقدر أساعدك؟"
+  },
+  {
+   "id": "w_park",
+   "voice": "kid",
+   "text": "Where is the park?",
+   "ar": "فين الحديقة؟"
+  },
+  {
+   "id": "w_bank",
+   "voice": "kid",
+   "text": "Where is the bank?",
+   "ar": "فين البنك؟"
+  },
+  {
+   "id": "w_post",
+   "voice": "kid",
+   "text": "Where is the post office?",
+   "ar": "فين مكتب البريد؟"
+  },
+  {
+   "id": "w_bakery",
+   "voice": "kid",
+   "text": "Where is the bakery?",
+   "ar": "فين المخبز؟"
+  },
+  {
+   "id": "w_straight",
+   "voice": "shop",
+   "text": "Go straight.",
+   "ar": "امشي على طول."
+  },
+  {
+   "id": "w_left",
+   "voice": "shop",
+   "text": "Turn left.",
+   "ar": "لف شمال."
+  },
+  {
+   "id": "w_right",
+   "voice": "shop",
+   "text": "Turn right.",
+   "ar": "لف يمين."
+  },
+  {
+   "id": "w_near",
+   "voice": "shop",
+   "text": "It is very near.",
+   "ar": "هو قريب أوي."
+  },
+  {
+   "id": "w_far",
+   "voice": "shop",
+   "text": "It is a little far.",
+   "ar": "هو بعيد شوية."
+  },
+  {
+   "id": "w_light",
+   "voice": "shop",
+   "text": "Wait for the green light.",
+   "ar": "استنى لما الإشارة تبقى خضرا."
+  },
+  {
+   "id": "w_got",
+   "voice": "kid",
+   "text": "I understand. Thank you!",
+   "ar": "فهمت. شكرًا!"
+  }
+ ],
+ "pics": {
+  "w_park": "x_park",
+  "w_bank": "x_bank",
+  "w_post": "x_post_office",
+  "w_bakery": "x_bakery"
+ },
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Where is it?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_near"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Which way?",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_park",
+      "w_bank",
+      "w_post",
+      "w_bakery"
+     ],
+     "choice": "pick"
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_left",
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "Crossing the street",
+   "steps": [
+    {
+     "options": [
+      "w_light"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "A long way",
+   "steps": [
+    {
+     "options": [
+      "w_excuse"
+     ]
+    },
+    {
+     "options": [
+      "w_yes"
+     ]
+    },
+    {
+     "options": [
+      "w_bank",
+      "w_post"
+     ]
+    },
+    {
+     "options": [
+      "w_far"
+     ]
+    },
+    {
+     "options": [
+      "w_straight"
+     ]
+    },
+    {
+     "options": [
+      "w_right"
+     ]
+    },
+    {
+     "options": [
+      "w_got"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {}
+}
