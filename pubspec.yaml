@@ -161,6 +161,8 @@ flutter:
     - assets/games/deep_sea/skin/
     - assets/games/deep_sea/art/
     - assets/games/coastal_drive/
+    - assets/games/coastal_drive/voice/en/
+    - assets/games/coastal_drive/voice/ar/
     - assets/games/coastal_drive/models/Textures/
     - assets/games/coastal_drive/models/
     - assets/games/coastal_drive/art/
@@ -502,12 +504,16 @@ flutter:
     - assets/games/hero_tower/
     - assets/games/hero_tower/art/
     - assets/games/cloud_dash/
+    - assets/games/cloud_dash/voice/en/
+    - assets/games/cloud_dash/voice/ar/
     - assets/games/cloud_dash/art/
     - assets/games/sky_capy/
     - assets/games/sky_capy/art/
     - assets/games/marble_dozer/
     - assets/games/
     - assets/games/dune_titans/
+    - assets/games/dune_titans/voice/en/
+    - assets/games/dune_titans/voice/ar/
     - assets/games/dune_titans/art/
     - assets/games/dune_titans/skin/
     - assets/games/dune_titans/models/
@@ -541,6 +547,9 @@ flutter:
     - assets/games/sunset_highway/models/Textures/
     - assets/games/sunset_highway/models/
     - assets/games/girls_world/
+    - assets/games/girls_world/voice/en/
+    - assets/games/girls_world/voice/ar/
+    - assets/games/girls_world/snd/
     - assets/games/girls_world/art/
     - assets/games/butterfly_garden/
     - assets/games/butterfly_garden/art/
@@ -560,6 +569,8 @@ flutter:
     - assets/games/rug_cleaning/
     - assets/games/rug_cleaning/art/
     - assets/games/fashion_queen/
+    - assets/games/fashion_queen/voice/en/
+    - assets/games/fashion_queen/voice/ar/
     - assets/games/fashion_queen/art/
     - assets/games/gummy_squad/
     - assets/games/barrel_knights/
@@ -568,6 +579,8 @@ flutter:
     - assets/games/ice_rink/
     - assets/games/ice_rink/art/
     - assets/games/dino_grow/
+    - assets/games/dino_grow/voice/en/
+    - assets/games/dino_grow/voice/ar/
     - assets/games/card_battle/
     - assets/games/card_battle/voice/en/
     - assets/games/card_battle/voice/ar/
@@ -581,6 +594,8 @@ flutter:
     - assets/games/nutmeg_rush/
     - assets/games/sky_ace/
     - assets/games/gem_quarry/
+    - assets/games/gem_quarry/voice/en/
+    - assets/games/gem_quarry/voice/ar/
     - assets/games/pin_puzzle/
     - assets/games/mars_farm/
     - assets/games/hop_world/

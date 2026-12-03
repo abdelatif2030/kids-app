@@ -6,9 +6,12 @@
 // shield, a coin magnet and slow motion. Reach the finish gate with your hearts. 3D (three.js), all models, textures and sound made
 // in code. Ten levels. No network, no links.
 import * as THREE from 'three';
-import { Run, LEVELS, LANE_W, levelSpec, normalizeSave } from './sim.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { Run, LEVELS, skyOf, skyIndexOf, paletteOf, LANE_W, levelSpec, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
-import { applyBackdrop } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const CLOUD_CLIPS = { pickup: 2, charge: 2, trick: 2, bump: 3, win: 2, lose: 2, count: 1 };
 import { setLang, setGirl, getLang, isGirl, t, num } from './i18n.js';
 
 const CSS = `
@@ -99,12 +102,12 @@ function checkerTex() {
   tx.colorSpace = THREE.SRGBColorSpace;
   return tx;
 }
-function skyTex() {
+function skyTex(pal) {
   const c = document.createElement('canvas');
   c.width = 4; c.height = 256;
   const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 256);
-  gr.addColorStop(0, '#8a98f0'); gr.addColorStop(0.5, '#e8b0ec'); gr.addColorStop(1, '#ffe0e8');
+  gr.addColorStop(0, pal.top); gr.addColorStop(0.5, pal.mid); gr.addColorStop(1, pal.bottom);
   g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
   const tx = new THREE.CanvasTexture(c);
   tx.colorSpace = THREE.SRGBColorSpace;
@@ -172,6 +175,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: CLOUD_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('cd-style')) document.head.append(h('style', { id: 'cd-style' }, CSS));
     this.root = h('div', { class: 'cd-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -205,12 +212,28 @@ class Game {
     r.outputColorSpace = THREE.SRGBColorSpace;
     this.root.append(r.domElement);
     const sc = this.scene = new THREE.Scene();
-    sc.background = skyTex();
+    // Phase 2E: per-sky palettes. The gradient textures are cached per sky
+    // (10 tiny 4x256 canvases); the painted backdrop (art/bg_sky.webp — the
+    // only backdrop picture this game has, so no per-sky keys exist) is kept
+    // and re-tinted per sky into ONE canvas texture that is disposed and
+    // repainted only when the sky changes. Nothing here runs per frame.
+    this._skyTexCache = new Map(); // sky index -> gradient CanvasTexture
+    this._skyIdx = -1;
+    this._bgImg = null; // the painted backdrop image, once loaded
+    this._bgTinted = null; // the current sky's tinted backdrop texture
+    sc.background = this._skyGradient(0);
     sc.fog = new THREE.Fog(0xf6c8ea, 55, 175);
-    applyBackdrop(THREE, sc, this.base, 'bg_sky');
+    try {
+      new THREE.TextureLoader().load(`${(this.base || './').replace(/\/?$/, '/')}art/bg_sky.webp`, (tex) => {
+        this._bgImg = tex.image;
+        tex.dispose();
+        if (this._skyIdx >= 0) this._paintBackground(this._skyIdx); // repaint under the sky already on screen
+      }, undefined, () => { /* missing picture: the gradient stays, exactly as before */ });
+    } catch (_) { /* keep the gradient */ }
     this.cam = new THREE.PerspectiveCamera(62, 1, 0.1, 260);
-    sc.add(new THREE.HemisphereLight(0xfff4ff, 0xc8a8f0, 1.25));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.2);
+    this.hemi = new THREE.HemisphereLight(0xfff4ff, 0xc8a8f0, 1.25);
+    sc.add(this.hemi);
+    const sun = this.sun = new THREE.DirectionalLight(0xffffff, 1.2);
     sun.position.set(-6, 14, 8);
     sc.add(sun);
     // shared geometry and materials
@@ -236,22 +259,33 @@ class Game {
       red: M(0xe83a4a), blue: M(0x4a8aff), skin: M(0xffd0a8), hair: M(0x6a3a22), orange: M(0xff8a2a), cloth: M(0x3a78e8), shoe: M(0xfff0d8),
       wind: new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false }),
     };
+    this._tileBase = PASTEL.map((c) => new THREE.Color(c)); // multiplied by the sky's ground tint in _applySky
     this.spriteMat = {};
     for (const k of ['coin', 'shield', 'magnet', 'slow']) this.spriteMat[k] = new THREE.SpriteMaterial({ map: iconTex(k), transparent: true, depthWrite: false, fog: false });
     this.pops = []; // collected sprites flying up and fading
-    // the finished track in rows
+    // the finished track in rows — G5 free-dev: ONE InstancedMesh for all
+    // 44 rows × 3 lanes (was 132 separate meshes = 132 draw calls, the bulk of
+    // the 257–299-call perf debt). Row recycling now writes instance matrices
+    // and per-instance colours (pastel × the sky's ground tint); a hidden tile
+    // (gap / opened crumble) is an instance scaled to zero. Matrices are only
+    // rewritten when a row recycles or a tile's visibility flips.
     this.rows = [];
-    this.trackGroup = new THREE.Group();
-    sc.add(this.trackGroup);
-    for (let i = 0; i < ROWS_AHEAD + ROWS_BEHIND; i++) {
-      const row = { meshes: [], idx: -999 };
-      for (let l = -1; l <= 1; l++) { const m = new THREE.Mesh(this.geo.tile, this.mat.tiles[0]); m.position.set(l * LANE_W, -0.25, 0); this.trackGroup.add(m); row.meshes.push(m); }
-      this.rows.push(row);
-    }
-    // soft clouds around and below
+    for (let i = 0; i < ROWS_AHEAD + ROWS_BEHIND; i++) this.rows.push({ idx: -999, vis: [null, null, null], colIdx: [0, 0, 0] });
+    this._groundTint = new THREE.Color(0xffffff);
+    this.tileMesh = new THREE.InstancedMesh(this.geo.tile, new THREE.MeshLambertMaterial({ color: 0xffffff }), this.rows.length * 3);
+    this.tileMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.tileMesh.frustumCulled = false;
+    sc.add(this.tileMesh);
+    this._tileM = new THREE.Matrix4();
+    this._tileQ = new THREE.Quaternion();
+    this._tileP = new THREE.Vector3();
+    this._tileS = new THREE.Vector3();
+    this._tileC = new THREE.Color();
+    for (let i = 0; i < this.rows.length * 3; i++) { this._tileS.set(0.0001, 0.0001, 0.0001); this._tileM.compose(this._tileP.set(0, -50, 0), this._tileQ, this._tileS); this.tileMesh.setMatrixAt(i, this._tileM); this.tileMesh.setColorAt(i, this._tileC.set(0xffffff)); }
+    // soft clouds around and below (G5: 46 → 26 sprites — same sky, 20 fewer calls)
     const ptx = puffTex();
     this.puffs = [];
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 26; i++) {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ptx, transparent: true, depthWrite: false, fog: false, opacity: 0.9 }));
       const s = 14 + Math.random() * 26;
       sp.scale.set(s, s * 0.6, 1);
@@ -259,22 +293,30 @@ class Game {
       sc.add(sp);
       this.puffs.push(sp);
     }
-    // floating lollipops and balloons for the scenery
+    // floating lollipops and balloons for the scenery — G5: two InstancedMeshes
+    // (balls with per-instance colour + white sticks) instead of 18 groups × 2 meshes.
     this.deco = [];
     const cols = [0xffd84a, 0xff6aa8, 0x6ad0ff, 0xb08aff];
-    for (let i = 0; i < 18; i++) {
-      const g = new THREE.Group();
-      const c = cols[i % 4];
-      const ball = new THREE.Mesh(this.geo.sphere, new THREE.MeshLambertMaterial({ color: c }));
-      ball.scale.setScalar(1.3 + Math.random());
-      g.add(ball);
-      const stick = new THREE.Mesh(this.geo.cyl, this.mat.white);
-      stick.scale.set(0.07, 6, 0.07); stick.position.y = -4.5;
-      g.add(stick);
-      g.userData = { side: i % 2 ? 1 : -1, off: 9 + Math.random() * 18, y: 1 + Math.random() * 9, k: Math.random() * 180 };
-      sc.add(g);
-      this.deco.push(g);
+    for (let i = 0; i < 18; i++) this.deco.push({ side: i % 2 ? 1 : -1, off: 9 + Math.random() * 18, y: 1 + Math.random() * 9, k: Math.random() * 180, col: cols[i % 4], s: 1.3 + Math.random() });
+    this.decoBalls = new THREE.InstancedMesh(this.geo.sphere, new THREE.MeshLambertMaterial({ color: 0xffffff }), this.deco.length);
+    this.decoSticks = new THREE.InstancedMesh(this.geo.cyl, this.mat.white, this.deco.length);
+    for (const im of [this.decoBalls, this.decoSticks]) { im.instanceMatrix.setUsage(THREE.DynamicDrawUsage); im.frustumCulled = false; sc.add(im); }
+    this.deco.forEach((d, i) => this.decoBalls.setColorAt(i, this._tileC.set(d.col)));
+    // landing-dust pool (G5 juice): puff sprites that bloom at the kid's feet on landing
+    this.dusts = [];
+    for (let i = 0; i < 8; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: ptx, transparent: true, depthWrite: false, fog: false, opacity: 0 }));
+      sp.visible = false;
+      sc.add(sp);
+      this.dusts.push({ sp, t: 9 });
     }
+    this.squashT = 0;
+    this.stretchT = 0;
+    // per-sky landmark silhouettes (G5: the Batch F dressing the skies were promised)
+    this.landmarkL = null;
+    this.landmarkR = null;
+    this._lmGeos = [];
+    this._lmMats = [];
     this.objs = new Map(); // item index -> THREE.Object3D
     this.itemsGroup = new THREE.Group();
     sc.add(this.itemsGroup);
@@ -318,6 +360,89 @@ class Game {
     return g;
   }
 
+  /** G5: write one tile instance (row ri, lane slot l) at world z, or hide it (gap). */
+  _setTileInstance(ri, l, zPos, visible) {
+    const s = visible ? 1 : 0.0001;
+    this._tileP.set((l - 1) * LANE_W, -0.25, zPos);
+    this._tileS.set(s, s, s);
+    this._tileM.compose(this._tileP, this._tileQ, this._tileS);
+    this.tileMesh.setMatrixAt(ri * 3 + l, this._tileM);
+    this.tileMesh.instanceMatrix.needsUpdate = true;
+  }
+
+  /** G5: colour one tile instance = its pastel base × the current sky's ground tint. */
+  _setTileColor(ri, l) {
+    this._tileC.copy(this._tileBase[this.rows[ri].colIdx[l]]).multiply(this._groundTint);
+    this.tileMesh.setColorAt(ri * 3 + l, this._tileC);
+    if (this.tileMesh.instanceColor) this.tileMesh.instanceColor.needsUpdate = true;
+  }
+
+  /** G5 free-dev dressing — the Batch F promise: every sky gets its OWN landmark
+   *  silhouette on the horizon (the 2E palettes changed the light; the places now
+   *  exist too). Two flat-tinted groups ride the deco recycling band, one per side.
+   *  Built only on sky change from the shared geometries; per-sky extras are
+   *  disposed on rebuild. Shapes read at cloud height, so they stay simple. */
+  _buildLandmarks(idx) {
+    for (const g of [this.landmarkL, this.landmarkR]) if (g) this.scene.remove(g);
+    for (const g of this._lmGeos) g.dispose();
+    for (const m of this._lmMats) m.dispose();
+    this._lmGeos = []; this._lmMats = [];
+    const pal = paletteOf(idx + 1);
+    const sil = new THREE.MeshLambertMaterial({ color: new THREE.Color(pal.fog).multiplyScalar(0.66) });
+    const acc = new THREE.MeshLambertMaterial({ color: pal.sun });
+    this._lmMats.push(sil, acc);
+    const cone4 = (r, hgt) => { const g = new THREE.ConeGeometry(r, hgt, 4); this._lmGeos.push(g); return g; };
+    const sailGeo = () => { const g = new THREE.ConeGeometry(1.5, 3.4, 2); this._lmGeos.push(g); return g; };
+    const build = (side) => {
+      const g = new THREE.Group();
+      const add = (geo, mat, x, y, z, sx, sy, sz, rz = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); m.rotation.z = rz; m.rotation.y = Math.PI / 4 * 0; g.add(m); return m; };
+      const palm = (x, z, s) => { add(this.geo.cyl, sil, x, 1.6 * s, z, 0.1 * s, 3.2 * s, 0.1 * s, 0.12); add(this.geo.sphere, sil, x + 0.4 * s, 3.3 * s, z, 1.7 * s, 0.5 * s, 1.7 * s); };
+      const felucca = (x, z, s) => { add(this.geo.box, sil, x, 0.15 * s, z, 2.6 * s, 0.3 * s, 0.5 * s); add(sailGeo(), acc, x, 2 * s, z, s, s, 0.12 * s); };
+      switch (idx) {
+        case 0: // Cairo — Cairo Tower + a minaret
+          add(this.geo.cyl, sil, 0, 3.4, 0, 0.16, 6.8, 0.16); add(this.geo.sphere, acc, 0, 7, 0, 0.85, 0.85, 0.85);
+          add(this.geo.cyl, sil, 4.6, 2.4, 1, 0.3, 4.8, 0.3); add(this.geo.cone, sil, 4.6, 5.4, 1, 0.55, 1.4, 0.55);
+          break;
+        case 1: // Giza — the pyramids
+          add(cone4(3.6, 3.6), sil, 0, 1.8, 0, 1, 1, 1); add(cone4(2.6, 2.6), sil, 4.4, 1.3, 1.5, 1, 1, 1); add(cone4(1.7, 1.7), acc, -3.8, 0.85, 1, 1, 1, 1);
+          break;
+        case 2: // Nile Delta — palms + a felucca
+          palm(-3.4, 0, 1); palm(0.4, 1, 1.25); palm(3.8, 0, 0.9); felucca(1.6, 3.4, 0.9);
+          break;
+        case 3: // Alexandria — the lighthouse
+          add(this.geo.cyl, sil, 0, 2.9, 0, 0.75, 5.8, 0.75); add(this.geo.cyl, sil, 0, 6.2, 0, 0.42, 1, 0.42); add(this.geo.sphere, acc, 0, 7, 0, 0.5, 0.5, 0.5);
+          add(this.geo.sphere, sil, 4.2, 0.4, 1, 1.6, 0.8, 1.6);
+          break;
+        case 4: // Red Sea coast — mountains + a boat
+          add(this.geo.cone, sil, -2.6, 1.7, 0, 2.6, 3.4, 2.6); add(this.geo.cone, sil, 2.8, 2.3, 1, 3.2, 4.6, 3.2); felucca(0.6, 3.6, 0.8);
+          break;
+        case 5: // Sinai — rose peaks
+          add(this.geo.cone, sil, -3, 2.1, 0, 3, 4.2, 3); add(this.geo.cone, sil, 0.8, 2.9, 1, 3.6, 5.8, 3.6); add(this.geo.cone, acc, 4.4, 1.4, 0, 2, 2.8, 2);
+          break;
+        case 6: // Siwa — oasis palms + the spring
+          palm(-3.6, 0, 1.1); palm(-0.6, 1, 0.9); palm(2.6, 0, 1.2); add(this.geo.cyl, acc, 0.8, 0.06, 3, 2.2, 0.12, 2.2);
+          break;
+        case 7: // Western Desert — White Desert mushroom rocks
+          add(this.geo.cyl, sil, -2.4, 1, 0, 0.5, 2, 0.5); add(this.geo.sphere, sil, -2.4, 2.4, 0, 2, 1.1, 2);
+          add(this.geo.cyl, sil, 2.6, 0.7, 1, 0.38, 1.4, 0.38); add(this.geo.sphere, sil, 2.6, 1.8, 1, 1.5, 0.85, 1.5);
+          break;
+        case 8: // Luxor — obelisks + a temple pylon
+          add(this.geo.cyl, sil, -2.2, 2.6, 0, 0.34, 5.2, 0.34); add(this.geo.cyl, acc, 2.2, 2.6, 0, 0.34, 5.2, 0.34);
+          add(this.geo.box, sil, 0, 1.1, 2.6, 5.4, 2.2, 0.7);
+          break;
+        default: // Aswan — granite boulders + a felucca
+          add(this.geo.sphere, sil, -3, 0.5, 0, 1.9, 1, 1.9); add(this.geo.sphere, sil, 0.4, 0.7, 1, 2.4, 1.3, 2.4); add(this.geo.sphere, acc, 3.6, 0.4, 0, 1.3, 0.8, 1.3);
+          felucca(1.2, 3.8, 1);
+      }
+      g.scale.setScalar(2.1);
+      g.userData = { side, off: side < 0 ? 46 : 118 };
+      this.scene.add(g);
+      return g;
+    };
+    this.landmarkL = build(-1);
+    this.landmarkR = build(1);
+  }
+
   /** The 3D thing for a level item (created when it comes near). */
   _makeItem(it) {
     const m = this.mat;
@@ -336,7 +461,24 @@ class Game {
       const b = new THREE.Mesh(this.geo.sphere, m.slime); b.scale.set(0.62, 0.8, 0.55); b.position.y = 0.7; g.add(b); g.userData.blob = b;
       for (const sx of [-1, 1]) { const e = new THREE.Mesh(this.geo.sphere, m.white); e.scale.setScalar(0.16); e.position.set(sx * 0.2, 0.95, -0.42); g.add(e); const p = new THREE.Mesh(this.geo.sphere, m.black); p.scale.setScalar(0.08); p.position.set(sx * 0.2, 0.95, -0.55); g.add(p); }
     } else if (it.type === 'spike') {
-      for (let k = -2; k <= 2; k++) { const c = new THREE.Mesh(this.geo.cone, k % 2 ? m.spike : m.white); c.position.set(k * 0.34, 0.3, (k % 2) * 0.2); g.add(c); }
+      // G5: the 5 cones are ONE merged vertex-coloured geometry (built once,
+      // cached) — a spike row costs 1 draw call instead of 5.
+      if (!this._spikeGeo) {
+        const parts = [];
+        for (let k = -2; k <= 2; k++) {
+          const cg = this.geo.cone.clone();
+          cg.translate(k * 0.34, 0.3, (k % 2) * 0.2);
+          const col = new THREE.Color(k % 2 ? 0xff8ab8 : 0xffffff);
+          const n = cg.attributes.position.count;
+          const arr = new Float32Array(n * 3);
+          for (let vi = 0; vi < n; vi++) { arr[vi * 3] = col.r; arr[vi * 3 + 1] = col.g; arr[vi * 3 + 2] = col.b; }
+          cg.setAttribute('color', new THREE.BufferAttribute(arr, 3));
+          parts.push(cg);
+        }
+        this._spikeGeo = mergeGeometries(parts);
+        this._spikeMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+      }
+      g.add(new THREE.Mesh(this._spikeGeo, this._spikeMat));
     } else if (it.type === 'bar') {
       for (const sx of [-1, 1]) { const p = new THREE.Mesh(this.geo.cyl, m.post); p.scale.set(0.1, 1.5, 0.1); p.position.set(sx * 0.95, 0.75, 0); g.add(p); }
       const b = new THREE.Mesh(this.geo.box, m.stripe); b.scale.set(2.0, 0.28, 0.28); b.position.y = 1.35; g.add(b);
@@ -372,6 +514,64 @@ class Game {
       this.finish.position.set(0, 0, this.run.level.finishZ);
       this.finish.visible = true;
     }
+  }
+
+  /** The cached gradient texture for a sky index (painted once per sky, ever). */
+  _skyGradient(idx) {
+    let tx = this._skyTexCache.get(idx);
+    if (!tx) { tx = skyTex(paletteOf(idx + 1)); this._skyTexCache.set(idx, tx); }
+    return tx;
+  }
+
+  /** Repaint the scene background for a sky: the painted backdrop multiplied
+   *  by the sky's tint (plus a whisper of its gradient), or — until the
+   *  picture arrives / if it is missing — the sky's own gradient. The old
+   *  tinted texture is disposed; at most one tinted backdrop exists. */
+  _paintBackground(idx) {
+    const pal = paletteOf(idx + 1);
+    if (!this._bgImg) { this.scene.background = this._skyGradient(idx); return; }
+    const img = this._bgImg;
+    const scale = Math.min(1, 1024 / (img.width || 1024));
+    const c = document.createElement('canvas');
+    c.width = Math.max(2, Math.round((img.width || 1024) * scale));
+    c.height = Math.max(2, Math.round((img.height || 512) * scale));
+    const g = c.getContext('2d');
+    g.drawImage(img, 0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'multiply';
+    g.fillStyle = pal.tint; g.fillRect(0, 0, c.width, c.height);
+    g.globalCompositeOperation = 'source-over';
+    const gr = g.createLinearGradient(0, 0, 0, c.height);
+    gr.addColorStop(0, pal.top); gr.addColorStop(1, pal.bottom);
+    g.globalAlpha = 0.16; g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height);
+    g.globalAlpha = 1;
+    const tx = new THREE.CanvasTexture(c);
+    tx.colorSpace = THREE.SRGBColorSpace;
+    if (this._bgTinted) this._bgTinted.dispose();
+    this._bgTinted = tx;
+    this.scene.background = tx;
+  }
+
+  /** Put sky [n]'s palette on the scene (run start / menu only — never per
+   *  frame): background, fog, hemisphere + sun lights, cloud tint and the
+   *  track tiles' ground tint. Same clamping as the HUD sky name. */
+  _applySky(n) {
+    const idx = skyIndexOf(n);
+    const pal = paletteOf(n);
+    this._skyIdx = idx;
+    this._paintBackground(idx);
+    this.scene.fog.color.set(pal.fog);
+    this.hemi.color.set(pal.hemiSky);
+    this.hemi.groundColor.set(pal.hemiGround);
+    this.hemi.intensity = pal.hemiInt;
+    this.sun.color.set(pal.sun);
+    this.sun.intensity = pal.sunInt;
+    const cloud = new THREE.Color(pal.cloud);
+    for (const p of this.puffs) p.material.color.copy(cloud);
+    // G5: the ground tint now feeds the instanced tiles' per-instance colours.
+    this._groundTint.set(pal.ground);
+    for (let ri = 0; ri < this.rows.length; ri++) for (let l = 0; l < 3; l++) this._setTileColor(ri, l);
+    this._buildLandmarks(idx); // G5: this sky's landmark silhouettes
+    this.root.style.background = pal.bottom;
   }
 
   // ---- layout and input ---------------------------------------------------------------------------------------------
@@ -432,7 +632,7 @@ class Game {
     const r = this.run;
     this.seenInput = true;
     if (dir === 'left' || dir === 'right') { if (r.moveLane(dir === 'left' ? -1 : 1)) { this.sound.play('swipe'); this.laneTilt = dir === 'left' ? -1 : 1; } else this.sound.play('no'); }
-    else if (dir === 'up') { if (r.jump()) { this.sound.play('jump'); this.jumpFrom = r.z; } }
+    else if (dir === 'up') { if (r.jump()) { this.sound.play('jump'); this.jumpFrom = r.z; this.stretchT = 1; } }
     else if (dir === 'down') { if (r.doSlide()) this.sound.play('slide'); }
     this._hideHand();
   }
@@ -457,7 +657,7 @@ class Game {
   _hideHand() { if (this.handEl) this.handEl.classList.remove('show'); }
   _soundBtn() {
     const b = h('button', { class: 'cd-round', 'aria-label': 'sound' }, this.sound.muted ? '🔇' : '🔊');
-    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.textContent = this.sound.muted ? '🔇' : '🔊'; });
+    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.voice.setMuted(this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.textContent = this.sound.muted ? '🔇' : '🔊'; });
     return b;
   }
 
@@ -465,6 +665,7 @@ class Game {
     this.mode = 'menu';
     this.run = null;
     this.finish.visible = false;
+    this._applySky(Math.min(this.save.unlocked, LEVELS)); // the menu flies under the sky Play will start in
     this._resetWorld();
     this.sound.setMode('menu');
     this._clear();
@@ -488,6 +689,7 @@ class Game {
   }
 
   startLevel(n) {
+    this.voice.say('count');
     this.n = n;
     this.run = new Run(n, Math.floor(Math.random() * 1e9), this.easy);
     this.mode = 'play';
@@ -501,10 +703,11 @@ class Game {
     this.jumpFrom = null;
     this.seenInput = false;
     this.lastLandSay = -9;
+    this._applySky(n);
     this._resetWorld();
     this.sound.setMode('play');
     this._buildHud();
-    this._say(`${t('level')} ${num(n)}`, 1.8, true);
+    this._say(`${t('level')} ${num(n)} · ${getLang() === 'en' ? skyOf(n).en : skyOf(n).ar}`, 1.8, true);
     const spec = this.run.spec;
     const tip = n === 1 ? t('dodge') : n === 2 ? t('slide') : n === 3 ? t('gaps') : n === 4 ? t('spikes') : n === 5 ? t('wind') : n === 6 ? t('wall') : '';
     if (tip) setTimeout(() => this.mode === 'play' && this._say(tip, 2.4), 1900);
@@ -525,7 +728,7 @@ class Game {
         h('button', { class: 'cd-round', 'aria-label': t('pause'), onclick: () => this._pause() }, '⏸'),
         h('div', { class: 'cd-prog' }, this.hud.bar, h('i', {}, '🏆')),
         this._soundBtn()),
-      h('div', { class: 'cd-lvl' }, `${t('level').toUpperCase()} ${num(this.n)}`),
+      h('div', { class: 'cd-lvl' }, `${t('level').toUpperCase()} ${num(this.n)} · ${getLang() === 'en' ? skyOf(this.n).en : skyOf(this.n).ar}`),
       h('div', { class: 'cd-row2' }, this.hud.hearts, h('div', { class: 'cd-coins' }, h('i', { class: 'cd-coin' }), this.hud.coins)),
       this.hud.pw, this.sayEl, this.handEl,
     );
@@ -564,6 +767,7 @@ class Game {
     this.save.coins = Math.min(999999, this.save.coins + r.coins);
     this._saveNow();
     this.sound.play('finish');
+    this.voice.say('win');
     this.mode = 'won';
     const last = this.n >= LEVELS;
     this.layer.append(h('div', { class: 'cd-dim' }, h('div', { class: 'cd-card' },
@@ -577,6 +781,7 @@ class Game {
   }
 
   _loseCard() {
+    this.voice.say('lose');
     this.mode = 'lost';
     this.layer.append(h('div', { class: 'cd-dim' }, h('div', { class: 'cd-card' },
       h('div', { class: 'cd-title' }, t('lostTitle')),
@@ -627,23 +832,38 @@ class Game {
     const r = this.run;
     void time;
     switch (e.type) {
-      case 'coin': this.combo = Math.min(8, this.combo + 1); this.comboT = 0.6; this.sound.play('coin', this.combo); this._pop(e.i); break;
-      case 'power': this.sound.play(e.kind === 'shield' ? 'shield' : 'power'); this._say(t(e.kind), 1.8, true); this._pop(e.i); break;
-      case 'hit': this.sound.play('hit'); this.flash = 1; this.shake = 0.35; this._say(t('ouch'), 1); break;
-      case 'fall': this.sound.play('fall'); this.flash = 1; this.shake = 0.5; this._say(t('fell'), 1.3); break;
+      case 'coin': this.combo = Math.min(8, this.combo + 1); this.comboT = 0.6; this.sound.play('coin', this.combo); this.voice.say('pickup'); this._pop(e.i); break;
+      case 'power': this.sound.play(e.kind === 'shield' ? 'shield' : 'power'); this.voice.say('charge'); this._say(t(e.kind), 1.8, true); this._pop(e.i); break;
+      case 'hit': this.sound.play('hit'); this.voice.say('bump'); this.flash = 1; this.shake = 0.35; this._say(t('ouch'), 1); break;
+      case 'fall': this.sound.play('fall'); this.voice.say('bump'); this.flash = 1; this.shake = 0.5; this._say(t('fell'), 1.3); break;
       case 'shieldpop': this.sound.play('shield'); this._say(t('shieldPop'), 1.4, true); break;
       case 'crack': this.sound.play('crack'); break;
       case 'gust': this.sound.play('wind'); break;
       case 'land': {
         this.sound.play('land');
+        this.squashT = 1; // G5: landing squash + a dust bloom at the feet
+        this._spawnDust();
         if (this.jumpFrom != null) {
           const passed = r.level.items.some((i) => ['barrier', 'slime', 'spike', 'gap', 'crumble'].includes(i.type) && i.lane === r.lane && i.z > this.jumpFrom - 0.5 && i.z < r.z + 0.5);
-          if (passed && r.time - this.lastLandSay > 4) { this.lastLandSay = r.time; this._say(t('perfect'), 1.2, true); this.sound.play('perfect'); }
+          if (passed && r.time - this.lastLandSay > 4) { this.lastLandSay = r.time; this._say(t('perfect'), 1.2, true); this.sound.play('perfect'); this.voice.say('trick'); }
           this.jumpFrom = null;
         }
         break;
       }
       default:
+    }
+  }
+
+  /** G5 juice: two dust puffs bloom at the kid's feet (landing feedback). */
+  _spawnDust() {
+    const r = this.run;
+    if (!r) return;
+    let spawned = 0;
+    for (const d of this.dusts) {
+      if (d.t <= 0.5) continue;
+      d.t = 0;
+      d.sp.position.set((this.kidX ?? laneX(r.lane)) + (spawned === 0 ? -0.4 : 0.4), 0.3, r.z + 0.2);
+      if (++spawned >= 2) break;
     }
   }
 
@@ -664,33 +884,59 @@ class Game {
     const r = this.run;
     const z = r ? r.z : time * 6;
     const ground = Math.floor(z / ROW);
-    // the track rows
+    // the track rows — G5 instanced: a row recycle rewrites its 3 instance
+    // matrices + colours; a tile's visibility flip rewrites just its matrix.
     for (let i = 0; i < this.rows.length; i++) {
       const row = this.rows[i];
       const idx = ground - ROWS_BEHIND + ((i - (ground - ROWS_BEHIND)) % this.rows.length + this.rows.length) % this.rows.length;
       const want = idx;
       if (row.idx !== want) {
         row.idx = want;
-        for (let l = 0; l < 3; l++) { row.meshes[l].material = this.mat.tiles[(((want + l * 2) % 6) + 6) % 6]; row.meshes[l].position.z = want * ROW + ROW / 2; }
+        for (let l = 0; l < 3; l++) { row.colIdx[l] = (((want + l * 2) % 6) + 6) % 6; this._setTileColor(i, l); row.vis[l] = null; }
       }
       // gaps hide a tile
       for (let l = 0; l < 3; l++) {
         let vis = true;
         if (r) {
           const z0 = row.idx * ROW, z1 = z0 + ROW;
-          const lane = 1 - l; // mesh l sits at world x (l-1)*LANE_W = game lane (1-l)
+          const lane = 1 - l; // instance l sits at world x (l-1)*LANE_W = game lane (1-l)
           for (const it of r.level.items) {
             if (it.z > z1) break;
             if ((it.type === 'gap' || (it.type === 'crumble' && r.opened.has(r.level.items.indexOf(it)))) && it.lane === lane && it.z + it.len > z0 && it.z < z1) { vis = false; break; }
           }
           if (row.idx < 0 || row.idx * ROW > r.level.finishZ + 6) vis = false;
         }
-        row.meshes[l].visible = vis;
+        if (row.vis[l] !== vis) { row.vis[l] = vis; this._setTileInstance(i, l, want * ROW + ROW / 2, vis); }
       }
     }
     // scenery follows the runner
     for (const p of this.puffs) { const d = p.userData; p.position.set(d.x, d.y, z - 20 + ((d.k + z * 0.5) % 220)); }
-    for (const g of this.deco) { const d = g.userData; g.position.set(d.side * d.off, d.y + Math.sin(time + d.k) * 0.4, z - 10 + ((d.k * 1.7 + z) % 170)); }
+    // G5: deco via the two InstancedMeshes (ball + stick matrices per deco)
+    for (let i = 0; i < this.deco.length; i++) {
+      const d = this.deco[i];
+      const dx = d.side * d.off, dy = d.y + Math.sin(time + d.k) * 0.4, dz = z - 10 + ((d.k * 1.7 + z) % 170);
+      this._tileP.set(dx, dy, dz); this._tileS.set(d.s, d.s, d.s); this._tileM.compose(this._tileP, this._tileQ, this._tileS);
+      this.decoBalls.setMatrixAt(i, this._tileM);
+      this._tileP.set(dx, dy - 4.5, dz); this._tileS.set(0.07, 6, 0.07); this._tileM.compose(this._tileP, this._tileQ, this._tileS);
+      this.decoSticks.setMatrixAt(i, this._tileM);
+    }
+    this.decoBalls.instanceMatrix.needsUpdate = true;
+    this.decoSticks.instanceMatrix.needsUpdate = true;
+    // G5: the sky's landmarks ride the same recycling band, far on both sides
+    for (const g of [this.landmarkL, this.landmarkR]) {
+      if (!g) continue;
+      g.position.set(g.userData.side * 17, -1.2, z - 10 + ((g.userData.off + z) % 170));
+    }
+    // G5: landing dust blooms and fades
+    for (const d of this.dusts) {
+      if (d.t > 0.5) { d.sp.visible = false; continue; }
+      d.t += dt;
+      const k = Math.min(1, d.t / 0.5);
+      d.sp.visible = true;
+      const s = 1 + k * 2.4;
+      d.sp.scale.set(s, s * 0.55, 1);
+      d.sp.material.opacity = 0.65 * (1 - k);
+    }
     for (const p of this.pops) {
       p.t += dt;
       const sp = p.o.userData.sprite;
@@ -720,6 +966,10 @@ class Game {
       k.body.position.y = air ? 0 : run ? Math.abs(Math.sin(ph)) * 0.06 : 0;
       k.body.rotation.x = sl ? -1.1 : 0.12;
       k.body.position.y += sl ? -0.35 : 0;
+      // G5: squash on landing, stretch on jump (decaying springs, no allocation)
+      this.squashT = Math.max(0, this.squashT - dt * 5);
+      this.stretchT = Math.max(0, this.stretchT - dt * 5);
+      k.body.scale.set(1 + 0.14 * this.squashT - 0.05 * this.stretchT, 1 - 0.16 * this.squashT + 0.2 * this.stretchT, 1 + 0.14 * this.squashT - 0.05 * this.stretchT);
       k.root.rotation.z = wall ? Math.sign(r.lane) * (Math.PI / 2.3) * -1 : this.laneTilt * 0.25;
       k.root.rotation.y = this.mode === 'finishing' ? time * 4 : 0;
       this.laneTilt *= 0.9;
@@ -807,9 +1057,14 @@ class Game {
     clearInterval(this._pill);
     clearTimeout(this._st);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis);
     window.removeEventListener('keydown', this._onKey);
+    for (const tx of this._skyTexCache.values()) tx.dispose();
+    this._skyTexCache.clear();
+    if (this._bgTinted) { this._bgTinted.dispose(); this._bgTinted = null; }
     this.renderer.dispose();
     try { this.renderer.forceContextLoss(); } catch (_) { /* already gone */ } // free the GL context now (phones allow only a few)
     this.root.remove();

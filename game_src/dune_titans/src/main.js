@@ -1,14 +1,18 @@
-// «سباق الدراجات النارية» — Motorcycle Racing. Entry: window.MotoRace.start(container, config, post).
+// «رالي الواحات» — Oasis Rally. Entry: window.DuneTitans.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// A sunny coastal circuit with palms, mountains and grandstands: two laps against five animal riders. The bike
-// accelerates by itself; drag (or hold a side) to lean, brake before tight corners, ride in a slipstream and fire
-// nitro to overtake. No crashes: barriers are soft. No network, no links, no ads, no tracking.
+// A rally of six trucks across Egypt's Western Desert: one long leg per round, Siwa to Dakhla, over packed
+// dirt and soft sand drifts that steal your grip. The truck accelerates by itself; drag (or hold a side) to
+// steer, brake before the sweepers, ride in a slipstream and fire nitro to overtake. No crashes: the marker
+// rocks just bump you back. No network, no links, no ads, no tracking.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Race, ROUNDS, RIDERS, LAPS, normalizeSave } from './sim.js';
 import { pointAt, HALF_W, WALL } from './track.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadSprites, makeBillboardVehicle, loadGLBs, makeModelVehicle } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const DUNE_CLIPS = { go: 2, nitro: 3, overtake: 3, bump: 3, draft: 2, lap: 2, win: 2, lose: 2, count: 1 };
 import { mat, makeTruck, makeRock, makeCactus, makeTent, makeHelicopter, makeStand, makeGantry, makeChevron, makeMountain, roadTexture, makeClouds, meshTexture } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
@@ -85,6 +89,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: DUNE_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('mr-style')) document.head.append(h('style', { id: 'mr-style', text: CSS + CSS2 + CSS3 }));
     this.root = h('div', { class: 'mr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -106,7 +114,7 @@ class Game {
     this.layer = h('div', { class: 'mr-layer' });
     this.speedlines = h('div', { class: 'mr-speedlines' });
     this.root.append(this.speedlines, this.layer);
-    this.camera = new THREE.PerspectiveCamera(62, 1, 0.3, 900);
+    this.camera = new THREE.PerspectiveCamera(62, 1, 0.3, 2400); // far enough for the 780 m pano ring seen from the far side of the biggest leg (Phase 2E tracks reach ≈740 m from centre)
     this.input = { pointer: null, ox: 0, x: 0, t0: 0, moved: false, steer: 0, brake: false, nitro: false, keys: new Set() };
     this.mode = 'menu';
     this.paused = false;
@@ -178,6 +186,7 @@ class Game {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     const rd = ROUNDS[roundIndex];
     this.race = new Race({ round: roundIndex, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+    this.voice.say('count');
     const tr = this.race.track;
     const s = (this.scene = new THREE.Scene());
     const sky = rd.sunset ? 0xff9a6a : 0x9fd8ff;
@@ -194,6 +203,11 @@ class Game {
     cx /= tr.N;
     cz /= tr.N;
     this.center = { x: cx, z: cz };
+    // how far this leg reaches from its centre (Phase 2E legs differ: ≈590–740 m) — the
+    // decorative rings (dune humps, mountains) sit beyond it, never on the road
+    let ext = 0;
+    for (let i = 0; i < tr.N; i++) ext = Math.max(ext, Math.hypot(tr.xs[i] - cx, tr.zs[i] - cz));
+    this.extent = ext;
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mat(rd.sunset ? 0xc8854a : 0xe0b872));
     sea.rotation.x = -Math.PI / 2;
     sea.position.set(cx, -0.4, cz);
@@ -278,7 +292,7 @@ class Game {
     for (let i = 0; i < 9 && !pano; i++) {
       const a = (i / 9) * Math.PI * 2 + 0.3;
       const m = makeMountain(60 + (i % 3) * 25, 80 + (i % 4) * 30, [0xb07a4a, 0xc08a52, 0x9a6a42][i % 3]);
-      m.position.set(cx + Math.cos(a) * (520 + (i % 2) * 90), -0.4, cz + Math.sin(a) * (520 + (i % 2) * 90));
+      m.position.set(cx + Math.cos(a) * (this.extent + 150 + (i % 2) * 90), -0.4, cz + Math.sin(a) * (this.extent + 150 + (i % 2) * 90));
       s.add(m);
     }
     if (!pano) s.add(makeClouds(14, cx, cz));
@@ -300,7 +314,8 @@ class Game {
       fg.setIndex(idx);
       mt.repeat.set(1, 2.5);
       s.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: mt, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })));
-      for (let i = 0; i < tr.N; i += 6) {
+      const postStep = Math.max(6, Math.round(tr.N / 340)); // ≈the old post count, whatever the leg's length
+      for (let i = 0; i < tr.N; i += postStep) {
         const p = pointAt(tr, i, side * (WALL + 0.5));
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5), mat(0x6a6e78));
         post.position.set(p.x, 2.1, p.z);
@@ -386,7 +401,8 @@ class Game {
     const s = this.scene;
     const rockG = makeRock(1, 0x9a7a5a).geometry;
     const spots = [];
-    for (let i = 0; i < tr.N; i += 7) {
+    const spotStep = Math.max(7, Math.round(tr.N / 290)); // roadside density stays ≈the old track's, per metre
+    for (let i = 0; i < tr.N; i += spotStep) {
       for (const side of [-1, 1]) {
         if (side === sideOut && i > 2 && i < 66) continue;
         const k = (i * 7 + side * 3) % 5;
@@ -406,12 +422,13 @@ class Game {
     s.add(iR);
     spots.filter((q2) => q2[4] === 3).forEach(([x, z, sc, r]) => { const c = makeCactus(sc); c.position.set(x, 0, z); c.rotation.y = r; s.add(c); });
     spots.filter((q2) => q2[4] === 4 && Math.floor(q2[3]) % 3 === 0).forEach(([x, z, sc, r], n) => { const t2 = makeTent([0xe8342a, 0xffd23a, 0x2a7ae8][n % 3]); t2.position.set(x, 0, z); t2.rotation.y = r; s.add(t2); });
-    // dune humps far off (soft, no collision) and a helicopter that circles the arena
+    // dune humps far off (soft, no collision) and a helicopter that circles the arena —
+    // the ring sits beyond this leg's extent (Phase 2E legs reach ≈590–740 m, past the old 420 m ring)
     for (let i = 0; i < 26; i++) {
       const a = (i / 26) * Math.PI * 2;
       const d = new THREE.Mesh(new THREE.SphereGeometry(40 + (i % 4) * 14, 12, 8), mat(i % 2 ? 0xe0ae6a : 0xd89a58));
       d.scale.y = 0.35;
-      d.position.set(this.center.x + Math.cos(a) * (420 + (i % 3) * 40), -6, this.center.z + Math.sin(a) * (420 + (i % 3) * 40));
+      d.position.set(this.center.x + Math.cos(a) * (this.extent + 70 + (i % 3) * 40), -6, this.center.z + Math.sin(a) * (this.extent + 70 + (i % 3) * 40));
       s.add(d);
     }
     // oasis pools by the road (the video's water crossings, here only for looks)
@@ -528,6 +545,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -666,6 +684,7 @@ class Game {
     if (!this.save.best[id] || r.time < this.save.best[id]) this.save.best[id] = Math.round(r.time * 10) / 10;
     this._saveNow();
     this.sound.play(r.place === 1 ? 'win' : 'finish');
+    this.voice.say(r.place === 1 ? 'win' : 'lose');
     const top = race.order.slice(0, 3);
     const podium = [top[1], top[0], top[2]].map((rr, k) => rr && h('div', {},
       (() => { const e = h('span', { class: 'f' }); e.innerHTML = helmetDot(rr.helmet); return e; })(),
@@ -704,6 +723,7 @@ class Game {
         case 'light': this.sound.play('light'); this.lights.forEach((l, k) => l.material.color.set(k < e.n ? 0xff2a2a : 0x4a1010)); [...this.hud.lights.children].forEach((l, k) => l.classList.toggle('on', k < e.n)); break;
         case 'go':
           this.sound.play('go');
+          this.voice.say('go');
           this.lights.forEach((l) => l.material.color.set(0x3aff6a));
           this.hud.lights.classList.add('go');
           [...this.hud.lights.children].forEach((l) => l.classList.add('on'));
@@ -711,19 +731,19 @@ class Game {
           this.hud.title.remove();
           this._tag(t('go'), 0.8);
           break;
-        case 'nitro': if (e.id === 0) { this.sound.play('nitro'); this._tag(t('boost'), 0.9); this.shake = Math.max(this.shake || 0, 0.25); const pp = this.race.player; for (let k = 0; k < 16; k++) this.sparks.emit(pp.x - Math.sin(pp.h) * 2.4, 0.6, pp.z - Math.cos(pp.h) * 2.4, (Math.random() - 0.5) * 3 - Math.sin(pp.h) * 6, Math.random() * 3, (Math.random() - 0.5) * 3 - Math.cos(pp.h) * 6, 0.5); } break;
-        case 'draft': this.sound.play('draft'); this._tag(t('draft'), 1); break;
+        case 'nitro': if (e.id === 0) { this.sound.play('nitro'); this.voice.say('nitro'); this._tag(t('boost'), 0.9); this.shake = Math.max(this.shake || 0, 0.25); const pp = this.race.player; for (let k = 0; k < 16; k++) this.sparks.emit(pp.x - Math.sin(pp.h) * 2.4, 0.6, pp.z - Math.cos(pp.h) * 2.4, (Math.random() - 0.5) * 3 - Math.sin(pp.h) * 6, Math.random() * 3, (Math.random() - 0.5) * 3 - Math.cos(pp.h) * 6, 0.5); } break;
+        case 'draft': this.sound.play('draft'); this.voice.say('draft'); this._tag(t('draft'), 1); break;
         case 'bump': this.sound.play('bump'); this.shake = 0.3; break;
-        case 'wall': if (e.id === 0) { this.sound.play('wall'); this.shake = 0.45; for (let k = 0; k < 12; k++) this.sparks.emit(e.x, 0.6, e.z, (Math.random() - 0.5) * 6, Math.random() * 4, (Math.random() - 0.5) * 6, 0.5); } break;
-        case 'grass': if (e.id === 0) this.sound.play('grass'); break;
+        case 'wall': if (e.id === 0) { this.sound.play('wall'); this.voice.say('bump'); this.shake = 0.45; for (let k = 0; k < 12; k++) this.sparks.emit(e.x, 0.6, e.z, (Math.random() - 0.5) * 6, Math.random() * 4, (Math.random() - 0.5) * 6, 0.5); } break;
+        case 'sand': if (e.id === 0) this.sound.play('sand'); break;
         case 'crash':
-          if (e.id === 0) { this.sound.play('crash'); this.shake = 0.8; this._tag(t('crash'), 1.4, true); }
+          if (e.id === 0) { this.sound.play('crash'); this.voice.say('bump'); this.shake = 0.8; this._tag(t('crash'), 1.4, true); }
           for (let k = 0; k < 18; k++) this.sparks.emit(e.x, 0.5, e.z, (Math.random() - 0.5) * 8, Math.random() * 5, (Math.random() - 0.5) * 8, 0.6);
           break;
         case 'recover': if (e.id === 0) this.sound.play('lap'); break;
-        case 'lap': if (e.id === 0) { this.sound.play('lap'); this._tag(e.lap === LAPS ? t('lastLap') : `${t('lap')} ${num(e.lap)}`, 1.4); } break;
+        case 'lap': if (e.id === 0) { this.sound.play('lap'); this.voice.say('lap'); this._tag(e.lap === LAPS ? t('lastLap') : `${t('lap')} ${num(e.lap)}`, 1.4); } break;
         case 'cross': if (e.id === 0) this.sound.play('crowd'); break;
-        case 'overtake': if (e.place < before) { this.sound.play('overtake'); { const pp = this.race.player; for (let k = 0; k < 10; k++) this.sparks.emit(pp.x, 1.4, pp.z, (Math.random() - 0.5) * 5, 2 + Math.random() * 3, (Math.random() - 0.5) * 5, 0.7); } if (Math.random() < 0.5) this._tag(t('overtake'), 0.8); } break;
+        case 'overtake': if (e.place < before) { this.sound.play('overtake'); this.voice.say('overtake'); { const pp = this.race.player; for (let k = 0; k < 10; k++) this.sparks.emit(pp.x, 1.4, pp.z, (Math.random() - 0.5) * 5, 2 + Math.random() * 3, (Math.random() - 0.5) * 5, 0.7); } if (Math.random() < 0.5) this._tag(t('overtake'), 0.8); } break;
         case 'finish': setTimeout(() => this.mode === 'race' && this._results(), 1500); break;
         default:
       }
@@ -826,8 +846,9 @@ class Game {
       this.hud.pos.firstChild.textContent = num(p.place);
       this.hud.pos.classList.toggle('up', !!up);
     }
-    const lap = race.lap;
-    if (hc.lap !== lap) { hc.lap = lap; this.hud.lap.textContent = `${t('lap')} ${num(lap)}/${num(LAPS)}`; }
+    // a rally leg has no laps: the pill shows how much of the leg is done, as a percentage
+    const pct = Math.min(100, Math.max(0, Math.floor((100 * p.prog) / race.length)));
+    if (hc.lap !== pct) { hc.lap = pct; this.hud.lap.textContent = `${t('leg')} ${num(pct)}٪`; }
     const tt = Math.floor(race.time * 10);
     if (hc.t !== tt) { hc.t = tt; this.hud.time.textContent = this._fmt(race.time); }
     const kmh = Math.round(p.v * 3.6);
@@ -905,6 +926,8 @@ class Game {
   dispose() {
     clearInterval(this._pill);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
       if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });

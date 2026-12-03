@@ -2,7 +2,7 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A sports car on a busy coastal highway (palms, beach and sea on one side, green hills, guard rail and street lamps
 // on the other): drag or tap to change lanes, pass close to traffic for near misses, chain them for a combo, collect
-// coins and fire the nitro. Six levels in three worlds, a garage with four cars and upgrades. No network, no links.
+// coins and fire the nitro. Twelve levels in four worlds, a garage with four cars and upgrades. No network, no links.
 import * as THREE from 'three';
 import { Race, LEVELS, WORLDS, CARS, UPGRADES, MAX_UP, upCost, carOf, LANES, LANE_W, X_MAX, COUNTDOWN, normalizeSave } from './sim.js';
 import {
@@ -11,6 +11,9 @@ import {
 } from './models.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadSprites, makeSpriteVehicle, recolorSprite, loadGLBs, makeModelVehicle } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const COAST_CLIPS = { go: 2, nitro: 3, near: 3, bump: 3, pickup: 2, win: 2, lose: 2, count: 1 };
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h, arc } from './ui.js';
@@ -82,9 +85,31 @@ class Glow {
 
 const LOOK = {
   azure: { sky: ['#6aaee8', '#e8f2f8'], fog: 0xcfe2ee, fogNear: 25, fogFar: 190, hemi: [0xf4f8ff, 0x7a8a6a, 1.6], sun: [0xfff4e0, 1.7], left: 0xe8d4a0, right: 0x5aa04a, sea: 0x2a9ad8 },
+  nile: { sky: ['#7ec8e8', '#fdf0d0'], fog: 0xe8dcc0, fogNear: 25, fogFar: 190, hemi: [0xfff6e0, 0x8a7a4a, 1.6], sun: [0xffeec0, 1.7], left: 0xe8d4a0, right: 0x4a9a44, sea: 0x2a7ad8 },
   canyon: { sky: ['#ff8a4a', '#ffd8a0'], fog: 0xf0b888, fogNear: 25, fogFar: 180, hemi: [0xffe8d0, 0x8a5a3a, 1.5], sun: [0xffd8a8, 1.6], left: 0xd89a5a, right: 0xd08a50, sea: null },
   neon: { sky: ['#1a0e3a', '#6a2a8a'], fog: 0x3a1a5a, fogNear: 40, fogFar: 220, hemi: [0x9a8ae8, 0x2a1a4a, 1.2], sun: [0xc8b8ff, 0.7], left: 0x24242c, right: 0x24242c, sea: null },
 };
+
+// Certification Sweep A: per-level backdrop variation (code-drawn only, no new image files).
+// Worlds are shared by several levels and levels 7-12 reuse an earlier level's pano file, so before
+// this table five levels were pixel-identical in background to their pano donor (L7=L1, L8=L2,
+// L9=L5, L10=L4, L12=L4, L11=L6). Every level now gets its own sky gradient, fog colour and pano
+// tint, so all 12 backgrounds are clearly different. One line per level, in level order; a test in
+// test/backdrop.test.js pins all 12 (sky, fog, panoTint) triples distinct.
+const LEVEL_LOOK = [
+  { sky: ['#6aaee8', '#e8f2f8'], fog: 0xcfe2ee, panoTint: 0xffffff },
+  { sky: ['#5aa8e8', '#ffe8c8'], fog: 0xd8e8ee, panoTint: 0xfff2dd },
+  { sky: ['#7ec8e8', '#fdf0d0'], fog: 0xe8dcc0, panoTint: 0xffffff },
+  { sky: ['#ff8a4a', '#ffd8a0'], fog: 0xf0b888, panoTint: 0xffffff },
+  { sky: ['#4aa3e8', '#e0f4ff'], fog: 0xcfe8f4, panoTint: 0xeaf6ff },
+  { sky: ['#1a0e3a', '#6a2a8a'], fog: 0x3a1a5a, panoTint: 0xffffff },
+  { sky: ['#7a9ae8', '#ffd9b0'], fog: 0xe8d8c8, panoTint: 0xffd9b8 },
+  { sky: ['#6ab0e8', '#ffd9a0'], fog: 0xe0dcc0, panoTint: 0xffe2b0 },
+  { sky: ['#2a9ae8', '#c8f4ff'], fog: 0xb8e8f0, panoTint: 0xc8f0ff },
+  { sky: ['#8a4a8a', '#ffb080'], fog: 0xd8a0b0, panoTint: 0xe8c0d8 },
+  { sky: ['#0a1a4a', '#2a4a9a'], fog: 0x1a2a5a, panoTint: 0xb8c8ff },
+  { sky: ['#e85a2a', '#ffd8a0'], fog: 0xf0a878, panoTint: 0xffc8a0 },
+];
 
 class Game {
   constructor(el, config, post) {
@@ -97,6 +122,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: COAST_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('cd-style')) document.head.append(h('style', { id: 'cd-style', text: CSS }));
     this.root = h('div', { class: 'cd-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -202,14 +231,20 @@ class Game {
   }
 
   /** The road and the scenery of one world. Things are recycled as the car drives on. */
-  _buildWorld(world) {
-    if (this.world === world && this.worldGroup) return;
+  _buildWorld(world, levelIndex = -1) {
+    // the cache key includes the level: two levels in the same world must still rebuild so the
+    // per-level LEVEL_LOOK variation (sky/fog) is applied (Certification Sweep A)
+    const key = `${world}:${levelIndex}`;
+    if (this.worldKey === key && this.worldGroup) return;
     if (this.worldGroup) {
       this.scene.remove(this.worldGroup);
       this.worldGroup.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     }
     this.world = world;
-    const L = LOOK[world];
+    this.worldKey = key;
+    const base = LOOK[world];
+    const ov = levelIndex >= 0 ? LEVEL_LOOK[levelIndex] : null;
+    const L = ov ? { ...base, sky: ov.sky, fog: ov.fog } : base;
     const g = (this.worldGroup = new THREE.Group());
     this.scene.add(g);
     this.scene.background = skyTexture(L.sky[0], L.sky[1]);
@@ -232,9 +267,10 @@ class Game {
     else this.strips.add(box(60, 0.05, 600, mat(L.left), -(LANE_W * 2 + 2 + 30), -0.05, 0));
     this.strips.add(box(200, 0.05, 600, mat(L.right), LANE_W * 2 + 2 + 100, -0.05, 0));
     if (L.sea) {
-      this.strips.add(box(400, 0.05, 600, mat(L.sea, 0x0a3a6a, 0.25), -(LANE_W * 2 + 15 + 200), -0.25, 0));
+      this.seaMat = mat(L.sea, 0x0a3a6a, 0.25); // G2: pulsed gently in _sync so the water shimmers
+      this.strips.add(box(400, 0.05, 600, this.seaMat, -(LANE_W * 2 + 15 + 200), -0.25, 0));
       this.strips.add(box(2.5, 0.06, 600, mat(0xf4f0e0), -(LANE_W * 2 + 15.5), -0.12, 0)); // the foam line
-    }
+    } else this.seaMat = null;
     g.add(this.strips);
     // recycled scenery: [model, x, spacing, offset]
     this.props = [];
@@ -248,30 +284,30 @@ class Game {
       }
     };
     const edge = LANE_W * 2 + 1.9;
-    if (world === 'azure') {
-      add((i) => { const p = makePalm(5.5 + (i % 3)); p.rotation.y = i; return p; }, (i) => -(edge + 3 + (i % 3) * 1.6), 14, 22);
-      add((i) => { const p = makePalm(6 + (i % 2)); p.rotation.y = i * 2; return p; }, (i) => -(edge + 7 + (i % 4) * 1.4), 21, 14);
+    if (world === 'azure' || world === 'nile') {
+      add((i) => { const p = makePalm(5.5 + (i % 3)); p.rotation.y = i; p.userData.sway = 1; return p; }, (i) => -(edge + 3 + (i % 3) * 1.6), 14, 22);
+      add((i) => { const p = makePalm(6 + (i % 2)); p.rotation.y = i * 2; p.userData.sway = 1; return p; }, (i) => -(edge + 7 + (i % 4) * 1.4), 21, 14);
       add(() => makeLamp(1), edge + 0.7, 45, 8);
-      add(() => makeRailSegment(12), edge + 0.4, 12, 34);
-      add(() => makeRailSegment(12), -(edge + 0.4), 12, 34);
+      add(() => makeRailSegment(48), edge + 0.4, 48, 10); // G2 perf: 48 m segments — same posts/bar, a quarter of the draw calls
+      add(() => makeRailSegment(48), -(edge + 0.4), 48, 10);
       if (false) add((i) => makeHill(15 + (i % 3) * 5, [0x3a7a2a, 0x4a8a3a, 0x2f6a24][i % 3]), (i) => edge + 48 + (i % 2) * 22, 90, 8);
       add((i) => makeBush([0x3a8a3a, 0x4a9a3a][i % 2]), (i) => edge + 3 + (i % 4) * 2, 11, 30);
-      add((i) => makePalm(6 + (i % 3)), (i) => edge + 6 + (i % 3) * 3, 37, 10);
+      add((i) => { const p = makePalm(6 + (i % 3)); p.userData.sway = 1; return p; }, (i) => edge + 6 + (i % 3) * 3, 37, 10);
     } else if (world === 'canyon') {
       if (false) add((i) => makeMesa(18 + (i % 3) * 8, 14 + (i % 4) * 6, 14), (i) => -(edge + 26 + (i % 3) * 14), 60, 9);
       if (false) add((i) => makeMesa(16 + (i % 2) * 10, 12 + (i % 3) * 7, 16), (i) => edge + 24 + (i % 3) * 16, 64, 9);
       add(() => makeCactus(), (i) => (i % 2 ? 1 : -1) * (edge + 3 + (i % 5) * 1.6), 17, 26);
       add((i) => { const r = new THREE.Mesh(new THREE.DodecahedronGeometry(1 + (i % 3) * 0.6), mat(0xb8603a)); r.position.y = 0.4; const gg = new THREE.Group(); gg.add(r); return gg; }, (i) => (i % 2 ? 1 : -1) * (edge + 6 + (i % 4) * 2.5), 23, 20);
       add(() => makeLamp(1), edge + 0.7, 60, 6);
-      add(() => makeRailSegment(12), edge + 0.4, 12, 34);
+      add(() => makeRailSegment(48), edge + 0.4, 48, 10); // G2 perf: 48 m segments — same posts/bar, a quarter of the draw calls
     } else {
       const neon = [0xff4ab8, 0x4ae8ff, 0xb84aff, 0xffd23a];
       if (false) add((i) => makeTower(10 + (i % 3) * 4, 22 + (i % 5) * 10, 10, neon[i % 4]), (i) => -(edge + 9 + (i % 3) * 5), 16, 24);
       if (false) add((i) => makeTower(10 + (i % 2) * 5, 20 + (i % 4) * 12, 10, neon[(i + 2) % 4]), (i) => edge + 9 + (i % 3) * 5, 17, 24);
       add(() => makeLamp(1), edge + 0.7, 30, 12);
       add(() => makeLamp(-1), -(edge + 0.7), 30, 12);
-      add(() => makeRailSegment(12), edge + 0.4, 12, 34);
-      add(() => makeRailSegment(12), -(edge + 0.4), 12, 34);
+      add(() => makeRailSegment(48), edge + 0.4, 48, 10); // G2 perf: 48 m segments — same posts/bar, a quarter of the draw calls
+      add(() => makeRailSegment(48), -(edge + 0.4), 48, 10);
       // glowing lines on the shoulders
       for (const sx of [-1, 1]) this.strips.add(box(0.12, 0.05, 600, basic(sx > 0 ? 0xff4ab8 : 0x4ae8ff), sx * (LANE_W * 2 + 0.75), 0.06, 0));
     }
@@ -295,6 +331,8 @@ class Game {
       while (p.s < s - 30) p.s += p.span;
       while (p.s > s - 30 + p.span) p.s -= p.span;
       p.m.position.set(p.x, p.y, -p.s);
+      // G2 living world: palms lean gently in the sea breeze (phase from the prop's road offset)
+      if (p.m.userData.sway) p.m.rotation.z = Math.sin((this._time || 0) * 1.3 + p.s * 0.11) * 0.035;
     }
   }
 
@@ -382,6 +420,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -501,14 +540,16 @@ class Game {
   }
 
   /** The level's painted backdrop (art/pano<N>.webp): a mirrored ring that follows the camera (the road scrolls, the scenery stays far away). */
-  _setPano(i) {
+  _setPano(i, levelIndex = -1) {
     if (this.pano) { this.scene.remove(this.pano); this.pano.material.map.dispose(); this.pano.material.dispose(); this.pano = null; }
     const tex = new THREE.TextureLoader().load(`${this.base}art/pano${i + 1}.webp`, () => { if (ring) ring.visible = true; if (this.backdrop) this.backdrop.visible = false; /* the painted ring replaces the flat hill wall, which stood IN FRONT of the far cars and hid them (owner 2026-11-26) */ });
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.MirroredRepeatWrapping;
     tex.repeat.set(2, 0.66);
     tex.offset.set(0, 0.34);
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(430, 430, 230, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }));
+    // per-level tint so a reused pano file does not repeat its donor level's backdrop (Sweep A)
+    const tint = levelIndex >= 0 && LEVEL_LOOK[levelIndex] ? LEVEL_LOOK[levelIndex].panoTint : 0xffffff;
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(430, 430, 230, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, color: tint, side: THREE.BackSide, fog: false, depthWrite: false }));
     ring.visible = false;
     ring.renderOrder = -10;
     this.pano = ring;
@@ -519,8 +560,8 @@ class Game {
     this._endRace();
     const lv = LEVELS[i];
     this.levelIndex = i;
-    this._buildWorld(lv.world);
-    this._setPano(i);
+    this._buildWorld(lv.world, i);
+    this._setPano(lv.pano ? lv.pano - 1 : i, i); // levels 7-12 reuse a same-world pano (only pano1..6.webp exist)
     if (this.carId !== this.save.car) this._setCar(this.save.car);
     this.r = new Race({ level: i, car: this.save.car, up: this.save.up, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
     this.mode = 'race';
@@ -611,6 +652,7 @@ class Game {
     const i = this.levelIndex;
     const lv = LEVELS[i];
     this.mode = 'results';
+    this.voice.say(res.won ? 'win' : 'lose');
     this.sound.engines(false);
     this.sound.setMode('menu');
     const total = res.coins + res.reward;
@@ -655,27 +697,30 @@ class Game {
   _event(e, r) {
     const S = this.sound;
     switch (e.type) {
-      case 'count': S.play('count'); this._count(num(e.n), true); break;
+      case 'count': S.play('count'); if (e.n >= 3) this.voice.say('count'); this._count(num(e.n), true); break;
       case 'go':
         S.play('go');
+        this.voice.say('go');
         this._count(t('go'));
         setTimeout(() => this.mode === 'race' && !this._steered && this.toast(t('steer'), 3), 1500);
         break;
       case 'nearMiss':
         S.play('near', e.combo);
+        this.voice.say('near');
         this._pop('near', `${t('nearMiss').toUpperCase()} +${num(this.r.mult)}`);
         if (e.combo >= 2) { this._pop('combo', `${t('combo').toUpperCase()} ×${num(Math.min(5, e.combo))}`); if (e.combo % 3 === 0) S.play('combo'); }
         this.streakBurst = 0.3;
         if (e.gap < 0.6 && Math.random() < 0.5) setTimeout(() => S.play('honk', e.kind), 250);
         break;
       case 'coin':
-        if ((this._coinT ?? 0) <= 0) { S.play('coin'); this._coinT = 0.05; }
+        if ((this._coinT ?? 0) <= 0) { S.play('coin'); this.voice.say('pickup'); this._coinT = 0.05; }
         this.coinFx.burst(e.x, 1, -e.s, 6, 3, 0.4);
         break;
-      case 'nitro': S.play('nitro'); this.shake = 0.25; break;
+      case 'nitro': S.play('nitro'); this.voice.say('nitro'); this.shake = 0.25; break;
       case 'nitroEnd': S.play('nitroEnd'); break;
       case 'crash':
         S.play('crash');
+        this.voice.say('bump');
         setTimeout(() => S.play('honk'), 300);
         this.shake = 0.8;
         this.sparks.burst(e.x, 0.8, -e.s, 40, 7, 0.6);
@@ -684,7 +729,7 @@ class Game {
       case 'blink': if ((this.r.traffic.find((c) => c.id === e.id)?.s ?? 1e9) - this.r.p.s < 70) S.play('blink'); break;
       case 'needMore': S.play('needMore'); this.toast(t('needMore', { n: num(e.left) }), 3); break;
       case 'finish': S.play('finish'); this._count('🏁'); break;
-      case 'wrecked': S.play('wrecked'); this._count(t('wrecked')); break;
+      case 'wrecked': S.play('wrecked'); this.voice.say('bump'); this._count(t('wrecked')); break;
       default:
     }
   }
@@ -693,6 +738,8 @@ class Game {
     const r = this.r;
     const p = r.p;
     const car = this.car;
+    this._time = time; // G2: drives the palm sway in _placeRoad
+    if (this.seaMat) this.seaMat.emissiveIntensity = 0.25 + Math.sin(time * 1.3) * 0.09; // G2: water shimmer
     // the player's car
     car.root.position.set(p.x, 0, -p.s);
     const steer = p.vx / 14;
@@ -840,6 +887,7 @@ class Game {
   _frame() {
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const time = this.clock.elapsedTime;
+    this._time = time; // G2: palm sway / sea shimmer also live on menu screens
     this._adapt(dt);
     if (this.mode === 'race' && this.r && !this.paused) this._raceFrame(dt, time);
     else if (this.mode === 'race' && this.r) { /* paused */ } else if (this.mode === 'results' && this.r) {
@@ -909,6 +957,8 @@ class Game {
     clearInterval(this._pill);
     clearTimeout(this._tt);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
       this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });

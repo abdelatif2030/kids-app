@@ -18,7 +18,32 @@ addAll('wrist', 'wrist', ['bracelet', 'watch', 'bangles'], ['gold', 'rose'], 25,
 addAll('head', 'head', ['crown', 'tiara', 'bow', 'sunhat', 'flowers', 'veil', 'beanie'], ['gold', 'rose'], 40, (s) => ({ crown: ['royal', 'princess', 'fantasy'], tiara: ['princess', 'wedding', 'party'], bow: ['school', 'casual', 'party'], sunhat: ['beach', 'summer'], flowers: ['summer', 'fantasy', 'wedding'], veil: ['wedding'], beanie: ['winter'] }[s]));
 addAll('face', 'face', ['sunglasses', 'heartglasses'], ['black', 'rose'], 25, () => ['beach', 'summer', 'casual']);
 for (const it of list) if (['crown', 'veil', 'crystal', 'ball'].includes(it.style) && it.price > 0) { it.diamonds = 3 + (it.price > 90 ? 2 : 0); it.price = 0; }
+// ---- Phase 2H: the Egyptian collection (append-only; every id above stays byte-identical) ----------------------------
+// Four small collections in Layla's own colours, drawn by the existing code-art (galabeya embroidery, pharaoh collar,
+// nemes headdress and sundress shapes live in art.js). `col` marks the collection for the style passport.
+const addEgypt = (cat, slot, style, color, tags, col) => list.push({ ...mk(cat, slot, style, color, 50, tags, 1), col });
+// Galabeya: embroidered dresses in soft Egyptian cotton colours
+for (const c of ['cream', 'mint', 'sky', 'white']) addEgypt('dress', 'dress', 'galabeya', c, ['egypt', 'casual', 'summer', 'party'], 'galabeya');
+// Pharaonic gold: a gold gown, the broad pharaoh collar and the striped nemes headdress
+addEgypt('dress', 'dress', 'gown', 'gold', ['egypt', 'royal', 'party', 'princess'], 'pharaoh');
+for (const c of ['gold', 'white']) addEgypt('neck', 'neck', 'collar', c, ['egypt', 'royal', 'party', 'wedding'], 'pharaoh');
+for (const c of ['gold', 'blue']) addEgypt('head', 'head', 'nemes', c, ['egypt', 'royal', 'fantasy'], 'pharaoh');
+// Alexandria seaside: sundresses and sun hats for the Corniche
+for (const c of ['sky', 'white', 'mint']) addEgypt('dress', 'dress', 'sundress', c, ['egypt', 'beach', 'summer', 'casual'], 'alex');
+for (const c of ['white', 'sky']) addEgypt('head', 'head', 'sunhat', c, ['egypt', 'beach', 'summer'], 'alex');
+// Nubian colours: warm orange and green wraps, skirts and bangles from Aswan
+for (const c of ['orange', 'green']) addEgypt('dress', 'dress', 'wrap', c, ['egypt', 'casual', 'party', 'summer'], 'nubian');
+addEgypt('top', 'top', 'crop', 'orange', ['egypt', 'summer', 'casual'], 'nubian');
+for (const c of ['orange', 'green']) addEgypt('bottom', 'bottom', 'longskirt', c, ['egypt', 'casual', 'party'], 'nubian');
+addEgypt('wrist', 'wrist', 'bangles', 'orange', ['egypt', 'party', 'casual', 'wedding'], 'nubian');
 export const ITEMS = list;
+
+export const COLLECTIONS = [
+  { id: 'galabeya', ar: 'الجلابية المصرية', en: 'Egyptian Galabeya', icon: '🪡' },
+  { id: 'pharaoh', ar: 'ذهب الفراعنة', en: 'Pharaoh Gold', icon: '🏺' },
+  { id: 'alex', ar: 'نسيم إسكندرية', en: 'Alexandria Breeze', icon: '🌊' },
+  { id: 'nubian', ar: 'ألوان النوبة', en: 'Nubian Colours', icon: '🧡' },
+];
 export const SLOTS = ['dress', 'top', 'bottom', 'shoes', 'bag', 'neck', 'ears', 'wrist', 'head', 'face'];
 export const CAT_ICON = { dress: '👗', top: '👚', bottom: '👖', shoes: '👠', bag: '👜', neck: '📿', ears: '✨', wrist: '⌚', head: '👑', face: '🕶️' };
 export const CAT_NAME = { dress: ['فساتين', 'Dresses'], top: ['بلوزات', 'Tops'], bottom: ['تنانير وبناطيل', 'Skirts & Pants'], shoes: ['أحذية', 'Shoes'], bag: ['شنط', 'Bags'], neck: ['عقود', 'Necklaces'], ears: ['حلق', 'Earrings'], wrist: ['أساور', 'Bracelets'], head: ['تيجان', 'Crowns'], face: ['نظارات', 'Glasses'] };
@@ -31,6 +56,7 @@ export const STYLE_NAME = {
   pearls: ['عقد لؤلؤ', 'Pearls'], heart: ['عقد قلب', 'Heart necklace'], star: ['عقد نجمة', 'Star necklace'], choker: ['تشوكر', 'Choker'],
   studs: ['حلق صغير', 'Studs'], hoops: ['حلق دائري', 'Hoops'], drops: ['حلق طويل', 'Drops'], bracelet: ['إسورة', 'Bracelet'], watch: ['ساعة', 'Watch'], bangles: ['أساور', 'Bangles'],
   crown: ['تاج', 'Crown'], tiara: ['تاج صغير', 'Tiara'], bow: ['فيونكة', 'Bow'], sunhat: ['قبعة صيفية', 'Sun hat'], flowers: ['تاج ورد', 'Flower crown'], veil: ['طرحة', 'Veil'], beanie: ['طاقية شتوي', 'Beanie'],
+  galabeya: ['جلابية مطرزة', 'Galabeya'], sundress: ['فستان شاطئ', 'Sundress'], collar: ['قلادة فرعونية', 'Pharaoh collar'], nemes: ['نمس فرعوني', 'Nemes headdress'],
   sunglasses: ['نظارة شمس', 'Sunglasses'], heartglasses: ['نظارة قلب', 'Heart glasses'],
 };
 export const COLOR_NAME = { rose: ['وردي', 'Rose'], white: ['أبيض', 'White'], red: ['أحمر', 'Red'], purple: ['بنفسجي', 'Purple'], blue: ['أزرق', 'Blue'], mint: ['نعناعي', 'Mint'], gold: ['دهبي', 'Gold'], black: ['أسود', 'Black'], pink: ['بينك', 'Pink'], sky: ['سماوي', 'Sky'], orange: ['برتقالي', 'Orange'], green: ['أخضر', 'Green'], cream: ['كريمي', 'Cream'], silver: ['فضي', 'Silver'], denim: ['جينز', 'Denim'], brown: ['بني', 'Brown'] };
@@ -104,3 +130,13 @@ export const DAILY = [
 ];
 
 export const IDLE = 0;
+
+// ---- Phase 2H: style passport -----------------------------------------------------------------------------------------
+// One stamp per runway theme dressed for, per fashion world finished, and per Egyptian collection worn in a saved
+// look. Everything is derived from the existing save (runway bests, world levels, favourite looks) — no new field.
+// Locked entries show only a hint, never the name.
+export const PASSPORT = [
+  ...THEMES.map((t) => ({ id: `theme_${t.id}`, kind: 'theme', ref: t.id, ar: t.ar, en: t.en, icon: t.icon, hintAr: 'البسي لعرض أزياء واعمليه للآخر', hintEn: 'Dress up for a runway show and finish it' })),
+  ...WORLDS.map((w) => ({ id: `world_${w.id}`, kind: 'world', ref: w.id, ar: w.ar, en: w.en, icon: w.icon, hintAr: 'خلّصي كل مستويات عالم من عوالم الموضة', hintEn: 'Finish every level of a fashion world' })),
+  ...COLLECTIONS.map((c) => ({ id: `col_${c.id}`, kind: 'collection', ref: c.id, ar: c.ar, en: c.en, icon: c.icon, hintAr: 'البسي قطعة من مجموعة مصرية واحفظي الإطلالة', hintEn: 'Wear a piece from an Egyptian collection and save the look' })),
+];
