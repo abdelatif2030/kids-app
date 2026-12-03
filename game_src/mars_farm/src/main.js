@@ -1,11 +1,14 @@
 // «مزرعة المريخ» — Mars Farm Colony. Entry: window.MarsFarm.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // Isometric farming and colony building. Logic lives in sim.js, drawing in draw.js, sound in audio.js, texts in i18n.js.
-import { Colony, GRID, REGIONS, CROPS, BUILD, LEVELS, ITEMS, MAX_LEVEL, HQ, regionOf, levelBonus, isSave, normalizeSave } from './sim.js';
+import { Colony, GRID, REGIONS, CROPS, BUILD, LEVELS, ITEMS, MAX_LEVEL, HQ, regionOf, levelBonus, isSave, normalizeSave, RESEARCH } from './sim.js';
 import { drawWorld, sp, isTall } from './draw.js';
 import { Sound } from './audio.js';
-import { I, EMOJI, LEVEL_TITLES, nm, lt, taskText, unlockText, REGION_NAMES } from './i18n.js';
+import { I, EMOJI, LEVEL_TITLES, RESEARCH_TEXT, nm, lt, taskText, unlockText, REGION_NAMES } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const MARS_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 3, win: 2 };
 
 const EXTRA = `
 .mf-root{background:#3a1d3f}
@@ -53,6 +56,10 @@ class Game {
     this.rawSave = config.save;
     this.base = config.base || './';
     this.sound = new Sound();
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: MARS_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.easy = Number(config.age) > 0 && Number(config.age) <= 4;
     this.c = new Colony({ save: isSave(config.save) ? config.save : null, seed: (Date.now() & 0xfffff) + 1, speed: this.easy ? 1.3 : 1 });
     if (!document.getElementById('mf-style')) document.head.append(h('style', { id: 'mf-style' }, css('mf', '#ff8a4a', '#a8381a', '#ffe08a') + EXTRA));
@@ -106,7 +113,10 @@ class Game {
   }
   _pick(sx, sy) {
     const [gx, gy] = this._unproject(sx, sy); const tx = Math.floor(gx); const ty = Math.floor(gy);
-    for (const [d, big] of [[2, true], [1, false], [0, false]]) {
+    // The tapped tile's own building always wins (Cert Sweep A fix): the tall-building lookahead
+    // below used to run first, so a tap on the starter field at (5,5) — exactly 2 tiles up-left of
+    // the 2-wide HQ — opened the orders panel instead of planting/harvesting that field.
+    for (const [d, big] of [[0, false], [2, true], [1, false]]) {
       const b = this.c.bldAt(tx + d, ty + d);
       if (b && (d === 0 || (isTall(b.k) && (d === 1 || b.w === 2)))) return { x: tx + d, y: ty + d, b };
     }
@@ -168,6 +178,7 @@ class Game {
       h('div', { class: 'mf-logo' }, '🚀 ', I.t('title')),
       h('div', { class: 'mf-small' }, I.t('how')), h('div', { class: 'mf-small' }, I.t('how2')),
       this.c.won ? h('div', { class: 'mf-small' }, '🏆 ' + I.t('welcome')) : h('div', { class: 'mf-small' }, `⭐ ${I.t('level')} ${I.num(this.c.level)}`),
+      this.c.totalStars() > 0 ? h('div', { class: 'mf-small' }, `${I.t('totalStars')}: ⭐ ${I.num(this.c.totalStars())}`) : null,
       h('button', { class: 'mf-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, has ? I.t('cont') : I.t('play')),
       has ? nb : null,
       h('button', { class: 'mf-btn dark', onclick: () => { this._save(true); this.post({ type: 'exit' }); } }, I.t('exit'))));
@@ -186,6 +197,7 @@ class Game {
   }
 
   start() {
+    this.voice.say('go');
     this.mode = 'play'; this.started = true; this._closeModal();
     this.layer.replaceChildren(); this.layer.className = 'mf-layer'; this.hintEl = null; this.sound.setMode(true);
     this._buildHud();
@@ -215,6 +227,7 @@ class Game {
     const row2 = h('div', { class: 'mf-rowb big' },
       h('button', { class: 'mf-bld', onclick: () => this.showBuild() }, h('i', {}, '🏗️'), h('span', {}, I.t('build'))),
       h('button', { class: 'mf-bld', onclick: () => this.showOrders() }, h('i', {}, '📦'), h('span', {}, I.t('orders')), this.ordBadge),
+      h('button', { class: 'mf-bld', onclick: () => this.showResearch() }, h('i', {}, '🔬'), h('span', {}, I.t('research'))),
       h('button', { class: 'mf-bld', onclick: () => this.showTasks() }, h('i', {}, '📋'), h('span', {}, I.t('tasks')), this.taskBadge));
     this.dock = h('div', { class: 'mf-dock' }, row1, row2); this.layer.append(this.dock);
     this._soundPill();
@@ -266,8 +279,9 @@ class Game {
         else { this.sound.play('tap'); this._say(I.t('growing'), 1200); }
         break;
       case 'pen': {
+        const petted = c.petPen(b); // a waiting ❤️ is petted first — the same tap still milks/feeds as before
         const r = c.tapPen(b);
-        if (!r.milk && !r.fed) { this.sound.play('err'); this._say(r.hungryNoFood ? I.t('noFood') : I.t('goatsBusy')); } else if (r.hungryNoFood) this._say(I.t('noFood'));
+        if (!petted && !r.milk && !r.fed) { this.sound.play('err'); this._say(r.hungryNoFood ? I.t('noFood') : I.t('goatsBusy')); } else if (r.hungryNoFood) this._say(I.t('noFood'));
         break;
       }
       case 'bakery': case 'dairy': case 'juicer': {
@@ -346,6 +360,24 @@ class Game {
     };
     render(); this._modal(card); this.refreshPanel = render;
   }
+  showResearch() {
+    if (this.mode !== 'play') return;
+    const c = this.c; const en = I.getLang() === 'en';
+    const card = h('div', { class: 'mf-card' });
+    const render = () => {
+      const list = h('div', { class: 'mf-list' });
+      for (const def of RESEARCH) {
+        const txt = RESEARCH_TEXT[def.id]; const owned = c.hasResearch(def.id); const chk = c.canResearch(def.id);
+        const locked = !owned && chk.why === 'locked';
+        const sub = owned ? I.t('bought') : locked ? `${I.t('needFirst')}: ${RESEARCH_TEXT[chk.needs[0]][en ? 1 : 0]}` : txt[en ? 3 : 2];
+        list.append(h('div', { class: `mf-item${owned || locked ? ' dim' : ''}` }, h('i', {}, owned ? '✅' : '🔬'),
+          h('div', { class: 'grow' }, txt[en ? 1 : 0], h('small', {}, sub)),
+          owned ? h('span', {}, '⭐') : h('button', { class: `mf-mini${chk.ok ? '' : ' off'}`, onclick: () => { const r = c.buyResearch(def.id); if (r.ok) { this.sound.play('levelup'); this._dirty(); this.refreshPanel && this.refreshPanel(); } else { this.sound.play('err'); this._say(r.why === 'locked' ? I.t('needFirst') : I.t('needCoins')); } } }, `🪙 ${I.num(def.cost)}`)));
+      }
+      card.replaceChildren(h('div', { class: 'mf-title' }, I.t('researchTitle')), h('div', { class: 'mf-small' }, I.t('researchHint')), list, h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close')));
+    };
+    render(); this._modal(card); this.refreshPanel = render;
+  }
   _send(id) {
     const r = this.c.sendOrder(id);
     if (!r.ok) { this.sound.play('err'); this._say(I.t('need')); return; }
@@ -359,19 +391,27 @@ class Game {
       const list = h('div', { class: 'mf-list' });
       for (const t of c.tasks()) list.append(h('div', { class: `mf-item${t.done ? ' dim' : ''}` }, h('i', {}, t.done ? '✅' : '🎯'),
         h('div', { class: 'grow' }, taskText(t), h('div', { class: 'mf-prog' }, h('b', { style: `width:${Math.round(t.v / t.n * 100)}%` }))), h('span', {}, `${I.num(t.v)}/${I.num(t.n)}`)));
-      card.replaceChildren(h('div', { class: 'mf-title' }, `⭐ ${I.t('level')} ${I.num(c.level)}`), h('div', { class: 'mf-small' }, lt(LEVEL_TITLES[c.level - 1])), list, h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close')));
+      for (const [t, label] of [[c.bonusTask(), 'bonusTask'], [c.milestoneTask(), 'milestoneTask']]) {
+        if (!t) continue;
+        list.append(h('div', { class: `mf-item${t.done ? ' dim' : ''}` }, h('i', {}, t.done ? '⭐' : '☆'),
+          h('div', { class: 'grow' }, `${I.t(label)}: ${taskText(t)}`, h('div', { class: 'mf-prog' }, h('b', { style: `width:${Math.round(t.v / t.n * 100)}%` }))), h('span', {}, `${I.num(t.v)}/${I.num(t.n)}`)));
+      }
+      const title = LEVELS[c.level - 1].name ? lt(LEVELS[c.level - 1].name) : lt(LEVEL_TITLES[c.level - 1]);
+      card.replaceChildren(h('div', { class: 'mf-title' }, `⭐ ${I.t('level')} ${I.num(c.level)}`), h('div', { class: 'mf-small' }, title),
+        h('div', { class: 'mf-small' }, `${I.t('totalStars')}: ⭐ ${I.num(c.totalStars())}`), list, h('button', { class: 'mf-btn dark', onclick: () => this._closeModal() }, I.t('close')));
     };
     render(); this._modal(card); this.refreshPanel = render;
   }
   _levelReady() {
     if (this.modalEl && this.modalEl !== this._modalMenu && this.levelModal) return;
-    const c = this.c; const last = c.level >= MAX_LEVEL; this.sound.play('ready');
+    const c = this.c; const last = c.level >= MAX_LEVEL; this.sound.play('ready'); this.voice.say('win');
     const next = LEVELS[Math.min(c.level, MAX_LEVEL - 1)]; // the unlocks of the level that comes next
     const card = h('div', { class: 'mf-card' },
       h('div', { class: 'mf-title' }, last ? `🎉 ${I.t('finalTitle')}` : `🎉 ${I.t('levelDone')} ${I.num(c.level)}`),
       h('div', { class: 'mf-small' }, I.t(c.gender === 'girl' ? 'win_f' : 'win_m')),
       last ? h('div', { class: 'mf-small' }, I.t('finalText')) : h('div', { class: 'mf-small' }, `${I.t('newIn')}:`),
       last ? null : h('div', { class: 'mf-list' }, (next.unlock.length ? next.unlock : []).map((u) => h('div', { class: 'mf-item' }, unlockText(u)))),
+      h('div', { class: 'mf-pill' }, `${I.t('starsEarned')}: ${'⭐'.repeat(c.currentStars())}${'☆'.repeat(3 - c.currentStars())}`),
       h('div', { class: 'mf-pill' }, `${I.t('bonus')}: 🪙 ${I.num(levelBonus(c.level))}`),
       h('button', { class: 'mf-btn', onclick: () => { this.levelModal = false; this._closeModal(); c.advance(); this._dirty(); } }, last ? I.t('shuttleBtn') : `${I.t('nextLevel')} ${I.num(c.level + 1)}`));
     this.levelModal = true; this._modal(card, { dismiss: false });
@@ -414,6 +454,7 @@ class Game {
       if (ripe) this._say(I.t('tutRipe'), 3500);
       else if (c.orders.some((o) => c.canSend(o))) this._say(I.t('tutOrder'), 3500);
       else if (c.blds.some((b) => b.k === 'field' && !b.crop) && c.level < 3) this._say(I.t('tutPlant'), 3500);
+      else if (c.blds.some((b) => b.k === 'pen' && c.penWantsPet(b))) this._say(I.t('tutPet'), 3500);
       else if (c.blds.some((b) => b.k === 'pen' && b.goats.some((x) => x.s === 'hungry')) && c.inv.wheat > 0 && c.level < 4) this._say(I.t('tutGoat'), 3500);
     }
   }
@@ -422,21 +463,23 @@ class Game {
     const s = this.sound; const c = this.c;
     switch (e.type) {
       case 'plant': s.play('plant'); break;
-      case 'harvest': s.play('harvest'); this._fxAt(e.x, e.y, `+${I.num(e.n)} ${EMOJI[e.crop]}`); break;
+      case 'harvest': s.play('harvest'); this.voice.say('pickup'); this._fxAt(e.x, e.y, `+${I.num(e.n)} ${EMOJI[e.crop]}`); break;
       case 'ripe': if (this.clock - this.ripeT > 0.7) { this.ripeT = this.clock; s.play('ripe'); } break;
-      case 'milk': s.play('milk'); this._fxAt(e.x, e.y, `+${I.num(e.n)} 🥛`); break;
+      case 'milk': s.play('milk'); this.voice.say('pickup'); this._fxAt(e.x, e.y, `+${I.num(e.n)} 🥛`); break;
+      case 'pet': s.play('goat'); this.voice.say('trick'); this._fxAt(e.x, e.y, '❤️'); this._burst(...sp(this, e.x + 0.5, e.y + 0.5, 14), 8, ['#ff8aa8', '#ffd0e0', '#fff']); break;
       case 'feed': s.play('feed'); break;
       case 'milkready': s.play('goat'); break;
       case 'load': s.play('load'); break;
-      case 'made': s.play('harvest'); this._fxAt(e.x, e.y, `+${I.num(e.n)} ${EMOJI[e.good]}`); break;
+      case 'made': s.play('harvest'); this.voice.say('trick'); this._fxAt(e.x, e.y, `+${I.num(e.n)} ${EMOJI[e.good]}`); break;
       case 'done': s.play('done'); break;
-      case 'goat': s.play('goat'); this._fxAt(e.x, e.y, '🐐 +1'); break;
-      case 'build': s.play('build'); this._fxAt(e.x, e.y, EMOJI[e.kind]); this._burst(...sp(this, e.x + 0.5, e.y + 0.5, 6), 14, ['#ffe08a', '#fff', '#ff9a5a']); if (e.kind === 'home' || e.kind === 'field') this.hudKey = ''; break;
-      case 'region': s.play('region'); this._refit(false); { const r = REGIONS[e.id]; this._burst(...sp(this, r.x + r.w / 2, r.y + r.h / 2, 6), 30, ['#ffe08a', '#7af0b0', '#fff', '#ff8aa8']); } break;
-      case 'deliver': s.play('drone'); setTimeout(() => s.play('coin'), 800); this.drones.push({ t: 0, dur: 2.2, reward: e.reward }); setTimeout(() => this.fx.push({ gx: HQ.x + 1, gy: HQ.y + 1, t: 0, text: `+${I.num(e.reward)} 🪙` }), 900); break;
-      case 'colonist': s.play('colonist'); { const homes = c.blds.filter((b) => b.k === 'home'); const hm = homes[(e.n - 1) % Math.max(1, homes.length)]; if (hm) this.pods.push({ gx: hm.x + 0.5, gy: hm.y + 1.4, t: 0 }); } break;
+      case 'goat': s.play('goat'); this.voice.say('charge'); this._fxAt(e.x, e.y, '🐐 +1'); break;
+      case 'build': s.play('build'); this.voice.say('charge'); this._fxAt(e.x, e.y, EMOJI[e.kind]); this._burst(...sp(this, e.x + 0.5, e.y + 0.5, 6), 14, ['#ffe08a', '#fff', '#ff9a5a']); if (e.kind === 'home' || e.kind === 'field') this.hudKey = ''; break;
+      case 'region': s.play('region'); this.voice.say('charge'); this._refit(false); { const r = REGIONS[e.id]; this._burst(...sp(this, r.x + r.w / 2, r.y + r.h / 2, 6), 30, ['#ffe08a', '#7af0b0', '#fff', '#ff8aa8']); } break;
+      case 'deliver': s.play('drone'); this.voice.say('pickup'); setTimeout(() => s.play('coin'), 800); this.drones.push({ t: 0, dur: 2.2, reward: e.reward }); setTimeout(() => this.fx.push({ gx: HQ.x + 1, gy: HQ.y + 1, t: 0, text: `+${I.num(e.reward)} 🪙` }), 900); break;
+      case 'colonist': s.play('colonist'); this.voice.say('charge'); { const homes = c.blds.filter((b) => b.k === 'home'); const hm = homes[(e.n - 1) % Math.max(1, homes.length)]; if (hm) this.pods.push({ gx: hm.x + 0.5, gy: hm.y + 1.4, t: 0 }); } break;
+      case 'research': s.play('levelup'); this.voice.say('charge'); break;
       case 'levelready': this._levelReady(); break;
-      case 'level': s.play('levelup'); this._refit(false); this._burst(this.cw / 2, this.ch / 3, 40, ['#ffe08a', '#7af0b0', '#fff', '#ff8aa8']); this.hudKey = ''; break;
+      case 'level': s.play('levelup'); this.voice.say('charge'); this._refit(false); this._burst(this.cw / 2, this.ch / 3, 40, ['#ffe08a', '#7af0b0', '#fff', '#ff8aa8']); this.hudKey = ''; break;
       case 'shuttle': this._startCelebration(); break;
       default: break;
     }
@@ -491,7 +534,7 @@ class Game {
   pause() { this.sound.suspend(); this._save(true); }
   dispose() {
     this._save(true);
-    cancelAnimationFrame(this.raf); this.sound.dispose(); if (this.ro) this.ro.disconnect();
+    cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis); this.root.remove();
   }
 }

@@ -97,9 +97,14 @@ export const CSS3 = `
 .mr-root .mr-node{width:calc(var(--u)*16);height:calc(var(--u)*16)}
 .mr-root .mr-btn2{background:linear-gradient(180deg,#ff5a3a,#d0281a);box-shadow:0 calc(var(--u)*.8) 0 #7a1008}
 .mr-root .mr-btn2.wood{background:linear-gradient(180deg,#4a4e5a,#2a2e3a);box-shadow:0 calc(var(--u)*.8) 0 #10121a}
-.mr-colors{display:flex;gap:calc(var(--u)*2)}
+.mr-colors{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center;max-width:calc(var(--u)*92)}
 .mr-col{width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;border:calc(var(--u)*.6) solid rgba(255,255,255,.3);cursor:pointer;padding:0}
 .mr-col.on{border-color:#ffd23a;box-shadow:0 0 0 calc(var(--u)*.5) #ffd23a}
+.mr-col.lock{filter:grayscale(.85);opacity:.55;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4.4)}
+.mr-chips{display:flex;gap:calc(var(--u)*1.6);flex-wrap:wrap;justify-content:center}
+.mr-chip{font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#fff;background:linear-gradient(180deg,#4a6a8a,#2a4a6a);border:calc(var(--u)*.4) solid rgba(255,255,255,.35);border-radius:999px;padding:calc(var(--u)*.8) calc(var(--u)*2.4);cursor:pointer;display:inline-flex;align-items:center;gap:calc(var(--u)*.8)}
+.mr-chip.lock{background:linear-gradient(180deg,#5a5e68,#3a3e48);opacity:.6}
+.mr-chip .st{font-size:calc(var(--u)*2.8);text-shadow:none}
 .mr-pos{position:absolute;top:max(calc(var(--u)*2),env(safe-area-inset-top));inset-inline-start:calc(var(--u)*15);background:rgba(16,18,26,.82);color:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*.4) calc(var(--u)*2.4);font-weight:900;display:flex;align-items:baseline;gap:calc(var(--u)*.6);pointer-events:none}
 .mr-pos b{font-size:calc(var(--u)*9);line-height:1}
 .mr-pos span{font-size:calc(var(--u)*3.6);opacity:.8}

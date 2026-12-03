@@ -130,13 +130,19 @@ flutter:
     - assets/games/golden_tail/art/
     - assets/games/golden_tail/skin/
     - assets/games/ocean_defense/
+    - assets/games/ocean_defense/voice/en/
+    - assets/games/ocean_defense/voice/ar/
     - assets/games/ocean_defense/skin/
     - assets/games/ocean_defense/art/
     - assets/games/ocean_defense/models/
     - assets/games/moto_race/
+    - assets/games/moto_race/voice/en/
+    - assets/games/moto_race/voice/ar/
     - assets/games/moto_race/art/
     - assets/games/moto_race/skin/
     - assets/games/rhythm/
+    - assets/games/rhythm/voice/en/
+    - assets/games/rhythm/voice/ar/
     - assets/games/rhythm/art/
     - assets/games/rhythm/skin/
     - assets/games/splash_race/
@@ -602,12 +608,16 @@ flutter:
     - assets/games/trick_or_treat/voice/en/
     - assets/games/trick_or_treat/art/
     - assets/games/nutmeg_rush/
+    - assets/games/nutmeg_rush/voice/en/
+    - assets/games/nutmeg_rush/voice/ar/
     - assets/games/sky_ace/
     - assets/games/gem_quarry/
     - assets/games/gem_quarry/voice/en/
     - assets/games/gem_quarry/voice/ar/
     - assets/games/pin_puzzle/
     - assets/games/mars_farm/
+    - assets/games/mars_farm/voice/en/
+    - assets/games/mars_farm/voice/ar/
     - assets/games/hop_world/
     - assets/games/hop_world/voice/en/
     - assets/games/hop_world/voice/ar/
@@ -630,6 +640,8 @@ flutter:
     - assets/games/ice_dragon/voice/ar/
     - assets/games/honey_farm/
     - assets/games/pearl_divers/
+    - assets/games/pearl_divers/voice/en/
+    - assets/games/pearl_divers/voice/ar/
     - assets/games/pearl_divers/art/
     - assets/games/creator_tycoon/
     - assets/games/creator_tycoon/voice/ar/

@@ -54,7 +54,10 @@ function wheel(r = 0.34, rimColor = 0xd8a830) {
 
 /** A sport bike (facing +z) with a rider in racing leathers and a full-face helmet, tucked in. `suit` and `helmet`
  * are the rider's colours; the child is the kid in the red helmet from the owner's card. */
-export function makeBike(color = 0xe8342a, suit = 0xe8342a, helmet = 0xe8342a, number = 7) {
+/** opts (Phase 2G livery): { accent, pattern: 'plain'|'stripe'|'checker'|'stars' } — the accent recolours the side
+ *  stripes and helmet stripe; the pattern adds a few small code-drawn accents on the fairings/tank. Built once per
+ *  world build, never per frame. */
+export function makeBike(color = 0xe8342a, suit = 0xe8342a, helmet = 0xe8342a, number = 7, opts = {}) {
   const root = new THREE.Group(); // follows the track
   const lean = new THREE.Group(); // leans into turns (rotation.z)
   root.add(lean);
@@ -90,8 +93,26 @@ export function makeBike(color = 0xe8342a, suit = 0xe8342a, helmet = 0xe8342a, n
     plate.position.set(sx * 0.245, 0.7, 0.3);
     plate.rotation.y = sx * Math.PI / 2;
     lean.add(plate);
-    const stripe = box(0.065, 0.06, 0.8, white, sx * 0.215, 0.48, 0.2);
+    const stripe = box(0.065, 0.06, 0.8, opts.accent !== undefined ? mat(opts.accent) : white, sx * 0.215, 0.48, 0.2);
     lean.add(stripe);
+    if (opts.pattern === 'checker') {
+      // a chequered flag band across the side fairing: small alternating accent/white squares
+      for (let q = 0; q < 4; q++) for (let w = 0; w < 2; w++) lean.add(box(0.066, 0.09, 0.11, (q + w) % 2 ? mat(opts.accent ?? 0xffffff) : white, sx * 0.216, 0.62 + w * 0.1, 0.42 - q * 0.12));
+    }
+    if (opts.pattern === 'stars') {
+      // little accent stars (flattened octahedra read as sparkle-stars at this size) along the fairing
+      for (let q = 0; q < 3; q++) {
+        const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.055), mat(opts.accent ?? 0xffffff));
+        st.scale.set(0.35, 1, 1);
+        st.position.set(sx * 0.25, 0.78, 0.42 - q * 0.2);
+        lean.add(st);
+      }
+    }
+  }
+  if (opts.pattern === 'stars') {
+    const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.07), mat(opts.accent ?? 0xffffff));
+    st.position.set(0, 1.18, 0.08);
+    lean.add(st); // one star on the tank
   }
   lean.add(ball(0.27, paint, 0, 1.0, 0.08, 0.95, 0.6, 1.25, 14)); // tank
   lean.add(box(0.26, 0.08, 0.36, dark, 0, 0.98, -0.32)); // seat
@@ -145,7 +166,7 @@ export function makeBike(color = 0xe8342a, suit = 0xe8342a, helmet = 0xe8342a, n
   head.position.set(0, 0.45, 0.36);
   head.add(ball(0.24, mat(helmet), 0, 0, 0, 1, 1, 1.1, 18)); // full-face helmet
   head.add(ball(0.2, mat(0x14161c, 0x203048, 0.3), 0, 0.0, 0.1, 1.05, 0.55, 1.05, 14)); // dark visor
-  head.add(box(0.05, 0.06, 0.4, mat(0xffffff), 0, 0.2, -0.02)); // stripe
+  head.add(box(0.05, 0.06, 0.4, mat(opts.accent ?? 0xffffff), 0, 0.2, -0.02)); // stripe (the livery accent)
   head.add(box(0.22, 0.05, 0.12, mat(helmet), 0, 0.12, -0.24)); // spoiler
   rider.add(head);
   lean.add(rider);
