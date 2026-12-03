@@ -4,9 +4,12 @@
 // islands and pops sky-pirate rats in balloons, gyrocopters and gliders with streams of bubbles. Rescued songbirds join as wings and shoot
 // on their own; capsules, pearls and a screen-clearing Bubble Storm; three stages then a harder loop; HP bar, combo multipliers, stage
 // ranks, a top-10 table with initials, and a hangar where feathers buy upgrades and paint. 2D canvas, all art and sound made in code.
-import { Run, W, H, UPGRADES, PAINTS, ENEMY, normalizeSave, upgradeLevel, buyUpgrade, buyPaint, qualifies, addScore } from './sim.js';
+import { Run, W, H, UPGRADES, PAINTS, ENEMY, STOPS, checkBadges, normalizeSave, upgradeLevel, buyUpgrade, buyPaint, qualifies, addScore } from './sim.js';
 import { paintSky, drawCloud, drawIsland, drawPlane, drawEnemy, drawBoss, drawBird, drawCageItem, drawPickup, drawBubble, drawEnemyBullet, drawPopBurst, PAINT_COLORS, ART } from './art.js';
 import { loadArt } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const CAPY_CLIPS = { go: 2, trick: 3, pickup: 2, charge: 2, bump: 3, near: 2, win: 2, lose: 2 };
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 
@@ -138,6 +141,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: CAPY_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('sc-style')) document.head.append(h('style', { id: 'sc-style' }, CSS));
     this.root = h('div', { class: 'sc-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -185,7 +192,7 @@ class Game {
   }
 
   _sky() {
-    const st = this.run ? this.run.stage : 1;
+    const st = this.run ? this.run.backdrop + 1 : 1;
     const key = `${st}${this.cv.width}x${this.cv.height}`;
     if (this.skyKey !== key) { this.sky = paintSky(this.cv.width, this.cv.height, st); this.skyKey = key; }
     return this.sky;
@@ -239,7 +246,7 @@ class Game {
   _saveNow() { this.post({ type: 'save', save: JSON.parse(JSON.stringify(this.save)) }); }
   _soundBtn() {
     const b = h('button', { class: 'sc-round', 'aria-label': 'sound' }, this.sound.muted ? '🔇' : '🔊');
-    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.textContent = this.sound.muted ? '🔇' : '🔊'; });
+    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.voice.setMuted(this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.textContent = this.sound.muted ? '🔇' : '🔊'; });
     return b;
   }
   _exitBtn() { return h('button', { class: 'sc-round', 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'); }
@@ -250,14 +257,17 @@ class Game {
     this.run = null;
     this.sound.setMode('menu');
     this._clear();
-    this.layer.append(this._topRow(),
-      h('div', { class: 'sc-menu' },
-        h('div', { class: 'sc-biglogo' }, t('title')),
-        h('div', { class: 'sc-bestpill' }, `🏆 ${t('best')} ${num(this.save.best)}`),
-        h('button', { class: 'sc-playbtn', onclick: () => this.startRun() }, t('play')),
-        h('div', { class: 'sc-icons' },
-          h('button', { class: 'sc-icon', onclick: () => this.showHangar() }, h('i', {}, '🔧'), t('hangar')),
-          h('button', { class: 'sc-icon', onclick: () => this.showTop() }, h('i', {}, '🏆'), t('top10')))));
+    const kids = [
+      h('div', { class: 'sc-biglogo' }, t('title')),
+      h('div', { class: 'sc-bestpill' }, `🏆 ${t('best')} ${num(this.save.best)}`),
+    ];
+    if (this.save.journeyStops > 0 && !this.save.journeyDone) kids.push(h('div', { class: 'sc-bestpill' }, `🗺️ ${t('journey')}: ${num(this.save.journeyStops)}/${num(8)}`));
+    kids.push(h('button', { class: 'sc-playbtn', onclick: () => this.startRun('journey') }, this.save.journeyDone ? `${t('journey')} ↻` : t('journey')));
+    if (this.save.journeyDone) kids.push(h('button', { class: 'sc-btn blue', style: 'width:auto;padding-left:calc(var(--u)*6);padding-right:calc(var(--u)*6)', onclick: () => this.startRun('migration') }, `🦩 ${t('migration')}`));
+    kids.push(h('div', { class: 'sc-icons' },
+      h('button', { class: 'sc-icon', onclick: () => this.showHangar() }, h('i', {}, '🔧'), t('hangar')),
+      h('button', { class: 'sc-icon', onclick: () => this.showTop() }, h('i', {}, '🏆'), t('top10'))));
+    this.layer.append(this._topRow(), h('div', { class: 'sc-menu' }, kids));
   }
 
   showTop() {
@@ -293,8 +303,12 @@ class Game {
       h('button', { class: 'sc-btn blue', onclick: () => this.showMenu() }, t('back')))));
   }
 
-  startRun() {
-    this.run = new Run(this.save, Math.floor(Math.random() * 1e9), this.easy);
+  startRun(mode = 'journey') {
+    this.voice.say('go');
+    // Journey resumes at the first uncompleted stop (a finished journey replays from stop 1);
+    // Migration Season is the legacy endless loop, unlocked by finishing the journey.
+    const stop = mode === 'journey' ? (this.save.journeyDone ? 1 : Math.min(8, (this.save.journeyStops || 0) + 1)) : 1;
+    this.run = new Run(this.save, Math.floor(Math.random() * 1e9), this.easy, { mode, stop });
     this.mode = 'play';
     this.fx = []; this.texts = []; this.pops.clear();
     this.input = { tx: W / 2, ty: H - 30, fire: false };
@@ -390,9 +404,18 @@ class Game {
 
   _stageIntro() {
     const r = this.run;
-    this._banner(t(`stage${r.stage}`), r.loop ? `${t('loop')} ${num(r.loop + 1)}` : '', 2.4);
-    if (r.stage === 1 && r.loop === 0) { this._dragHint = true; setTimeout(() => this.mode === 'play' && this._toast(t('hintDrag'), 3), 600); setTimeout(() => this.mode === 'play' && this._toast(t('hint1'), 3), 4200); }
+    if (r.mode === 'journey') this._banner(t(`stop${r.stage}`), `${t('journey')} · ${num(r.stage)}/${num(8)}`, 2.4);
+    else this._banner(t(`stage${r.stage}`), r.loop ? `${t('loop')} ${num(r.loop + 1)}` : '', 2.4);
+    if (r.stage === r.startStop && r.loop === 0) { this._dragHint = true; setTimeout(() => this.mode === 'play' && this._toast(t('hintDrag'), 3), 600); setTimeout(() => this.mode === 'play' && this._toast(t('hint1'), 3), 4200); }
     this.sound.setMode('play');
+  }
+
+  /** Award any newly-earned badges from the current run; returns the new ids. */
+  _awardBadges() {
+    if (!this.run) return [];
+    const got = checkBadges(this.save, this.run.badgeStats(this.save));
+    if (got.length) { this._saveNow(); this._ach(t(`badge_${got[0]}`)); }
+    return got;
   }
 
   _pause() {
@@ -415,29 +438,60 @@ class Game {
   _stageCard(rank) {
     const r = this.run;
     this.mode = 'card';
+    this.voice.say('win');
     this.sound.play('rank');
+    // Journey progress persists the moment a stop is cleared — a later failed
+    // stop never takes completed stops away.
+    if (r.mode === 'journey') { this.save.journeyStops = Math.max(this.save.journeyStops || 0, r.stage); this._saveNow(); }
+    this._awardBadges();
     this.layer.append(h('div', { class: 'sc-dim' }, h('div', { class: 'sc-card' },
       h('div', { class: 'sc-title' }, t('clear')),
-      h('div', { class: 'sc-small' }, t(`stage${r.stage}`)),
+      h('div', { class: 'sc-small' }, r.mode === 'journey' ? t(`stop${r.stage}`) : t(`stage${r.stage}`)),
       h('div', { class: 'sc-rank' }, rank),
       h('div', { class: 'sc-small' }, `${t('score')}: ${num(r.score)}`),
       h('div', { class: 'sc-small' }, `🪶 ${num(r.feathers)}  ·  🫧 ${num(r.pearls)}`),
       h('button', { class: 'sc-btn green', onclick: () => { this.layer.querySelector('.sc-dim:last-child')?.remove(); r.nextStage(); this.mode = 'play'; this.last = performance.now(); this._stageIntro(); } }, t('cont'), ' ▶'))));
   }
 
+  _journeyCard() {
+    const r = this.run;
+    this.mode = 'over';
+    this.voice.say('win');
+    this.sound.play('rank');
+    this.save.journeyStops = 8;
+    this.save.journeyDone = true;
+    this.save.feathers = Math.min(99999, this.save.feathers + r.feathers);
+    this.save.best = Math.max(this.save.best, r.score);
+    this._saveNow();
+    this._awardBadges();
+    const ranks = r.ranks.map((x) => x.rank).join(' ') || '-';
+    this.layer.append(h('div', { class: 'sc-dim' }, h('div', { class: 'sc-card' },
+      h('div', { class: 'sc-ribbon' }, t('journeyDoneT')),
+      h('div', { class: 'sc-small' }, t('journeyDoneSub')),
+      h('div', { class: 'sc-bigscore' }, num(r.score)),
+      h('div', { class: 'sc-small' }, `${t('rank')}: ${ranks}`),
+      h('div', { class: 'sc-pill' }, `🪶 +${num(r.feathers)}`),
+      h('div', { class: 'sc-row' },
+        h('button', { class: 'sc-btn blue', onclick: () => this.showMenu() }, t('back')),
+        h('button', { class: 'sc-btn green', onclick: () => this.startRun('migration') }, `🦩 ${t('migration')}`)))));
+  }
+
   _gameOver() {
     const r = this.run;
     this.mode = 'over';
+    this.voice.say('lose');
     this.sound.play('dead');
     this.save.feathers = Math.min(99999, this.save.feathers + r.feathers);
     this.save.best = Math.max(this.save.best, r.score);
     this._saveNow();
+    this._awardBadges();
+    const stageNum = r.mode === 'journey' ? r.stage : r.stage + r.loop * 3;
     const ranks = r.ranks.map((x) => x.rank).join(' ') || '-';
     const finish = (name) => {
-      if (name) { this.save.top = addScore(this.save.top, { name, score: r.score, stage: r.stage + r.loop * 3 }); this._saveNow(); }
+      if (name) { this.save.top = addScore(this.save.top, { name, score: r.score, stage: stageNum }); this._saveNow(); }
       this.layer.append(h('div', { class: 'sc-dim' }, h('div', { class: 'sc-card' },
         h('div', { class: 'sc-ribbon' }, t('gameOver')),
-        h('div', { class: 'sc-small' }, `${t('stageWord')} ${num(r.stage + r.loop * 3)}`),
+        h('div', { class: 'sc-small' }, `${t('stageWord')} ${num(stageNum)}`),
         h('div', { class: 'sc-bigscore' }, num(r.score)),
         h('div', { class: 'sc-small' }, `${t('hiScore')} ${num(this.save.best)}`),
         h('div', { class: 'sc-pill' }, `🪶 +${num(r.feathers)}`),
@@ -484,6 +538,7 @@ class Game {
     this.scroll += dt * (r.stage === 3 ? 22 : 18);
     for (const e of events) this._event(e);
     if (r.state === 'stageclear' && this.mode === 'play') { const rank = r.ranks.at(-1).rank; setTimeout(() => this._stageCard(rank), 500); this.mode = 'wait'; }
+    else if (r.state === 'journeycomplete' && this.mode === 'play') { this.mode = 'wait'; setTimeout(() => this._journeyCard(), 700); }
     else if (r.state === 'dead' && this.mode === 'play') { this.mode = 'wait'; setTimeout(() => this._gameOver(), 900); }
     if (r.bossAlive && !this.bossMode) { this.bossMode = true; this.sound.setMode('boss'); } else if (!r.bossAlive && this.bossMode) { this.bossMode = false; this.sound.setMode('play'); }
     this._hudUpdate();
@@ -496,23 +551,24 @@ class Game {
       case 'hit': this.sound.play('hit'); if (e.dmg) this.texts.push({ x: e.x, y: e.y - 4, text: `-${Math.round(e.dmg * 10) / 10 >= 1 ? Math.round(e.dmg) : e.dmg.toFixed(1)}`, c: '#fff', k: 0 }); break;
       case 'pop':
         this.sound.play('pop', r.combo);
+        this.voice.say('trick');
         this.fx.push({ k: 0, kind: 'pop', x: e.x, y: e.y, s: ENEMY[e.kind].r * 2, e: e.kind });
         this.texts.push({ x: e.x, y: e.y - 6, text: `+${num(e.pts)}`, c: '#ffd23a', k: 0 });
         if (!this.save.badges.includes('firstpop')) { this.save.badges.push('firstpop'); this._saveNow(); this._ach(t('firstPop')); }
         break;
-      case 'pearl': this.sound.play('pearl', Math.min(8, r.pearls % 9)); break;
+      case 'pearl': this.sound.play('pearl', Math.min(8, r.pearls % 9)); this.voice.say('pickup'); break;
       case 'feather': this.sound.play('feather'); break;
-      case 'capsule': this.sound.play('capsule'); this._toast(`💊 ${t(e.cap)}`, 1.8); break;
-      case 'rescue': this.sound.play('rescue'); this._toast(`🐦 ${t('hintBird')} (${t(e.bird)})`, 2.6); break;
+      case 'capsule': this.sound.play('capsule'); this.voice.say('charge'); this._toast(`💊 ${t(e.cap)}`, 1.8); break;
+      case 'rescue': this.sound.play('rescue'); this.voice.say('charge'); this._toast(`🐦 ${t('hintBird')} (${t(e.bird)})`, 2.6); break;
       case 'wingshot': if (Math.random() < 0.35) this.sound.play('chirp'); break;
       case 'heal': this.texts.push({ x: e.x, y: e.y - 8, text: '+6', c: '#7af05a', k: 0 }); break;
-      case 'hurt': this.sound.play('hurt'); this.shake = 0.35; this.texts.push({ x: e.x, y: e.y - 6, text: `-${e.dmg}`, c: '#ff6a6a', k: 0 }); break;
+      case 'hurt': this.sound.play('hurt'); this.voice.say('bump'); this.shake = 0.35; this.texts.push({ x: e.x, y: e.y - 6, text: `-${e.dmg}`, c: '#ff6a6a', k: 0 }); break;
       case 'storm': this.sound.play('storm'); break;
-      case 'combo': if (e.mult > 1) this.sound.play('combo', e.mult); break;
-      case 'thief': this._banner(t('thief'), t('thiefSub'), 2.4); this.sound.play('boss'); break;
+      case 'combo': if (e.mult > 1) { this.sound.play('combo', e.mult); this.voice.say('trick'); } break;
+      case 'thief': this._banner(t('thief'), t('thiefSub'), 2.4); this.sound.play('boss'); this.voice.say('near'); break;
       case 'loot': this.texts.push({ x: e.x, y: e.y - 8, text: '🪶 +6', c: '#ffd23a', k: 0 }); this.sound.play('feather'); break;
-      case 'boss': this.sound.play('boss'); this._banner('⚓', t('hintBoss'), 2.4); break;
-      case 'bossdown': this.sound.play('rank'); this.shake = 0.6; break;
+      case 'boss': this.sound.play('boss'); this.voice.say('near'); this._banner(e.bossKind === 'heron' ? '🦩' : '⚓', e.bossKind === 'heron' ? t('bossHeron') : t('hintBoss'), 2.4); break;
+      case 'bossdown': this.sound.play('rank'); this.voice.say('win'); this.shake = 0.6; break;
       default:
     }
     // contextual hints, once each
@@ -540,7 +596,7 @@ class Game {
     for (const c of this.clouds) { c.y += c.v * dt * 0.06; if (c.y > 1.1) { c.y = -0.1; c.x = Math.random(); } drawCloud(g, c.x * this.cw, c.y * this.ch, this.sc * 10 * c.s, 0.55); }
     for (const [i, isl] of this.islands.entries()) {
       const cy = ((isl.y * this.ch + this.scroll * this.sc * 0.5 * (0.6 + i * 0.06)) % (this.ch * 1.3)) - this.ch * 0.15;
-      const kind = stage === 3 ? 2 : stage === 2 ? 1 : isl.k === 2 ? 0 : isl.k;
+      const kind = this.run ? this.run.islandKind : (isl.k === 2 ? 0 : isl.k);
       drawIsland(g, isl.x * this.cw, cy, this.sc * 100 * isl.s * 1.1, stage === 1 ? 0 : kind, time);
     }
     for (const c of this.clouds) if (c.s > 1.5) drawCloud(g, (c.x * 1.2 % 1.2) * this.cw, ((c.y + 0.4) % 1.1) * this.ch, this.sc * 12 * c.s, 0.9);
@@ -616,6 +672,8 @@ class Game {
     cancelAnimationFrame(this._raf);
     clearInterval(this._pill); clearTimeout(this._tt); clearTimeout(this._bt);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis);
     window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey);

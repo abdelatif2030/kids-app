@@ -122,6 +122,8 @@ flutter:
     - assets/games/pumpkin_pie/art/
     - assets/games/pumpkin_pie/skin/
     - assets/games/samurai/
+    - assets/games/samurai/voice/en/
+    - assets/games/samurai/voice/ar/
     - assets/games/samurai/skin/
     - assets/games/samurai/art/
     - assets/games/golden_tail/
@@ -146,6 +148,8 @@ flutter:
     - assets/games/rhythm/art/
     - assets/games/rhythm/skin/
     - assets/games/splash_race/
+    - assets/games/splash_race/voice/en/
+    - assets/games/splash_race/voice/ar/
     - assets/games/splash_race/art/
     - assets/games/splash_race/skin/
     - assets/games/space_store/
@@ -509,6 +513,8 @@ flutter:
     - assets/book_stories/r8_61_sharing/
     - assets/book_stories/r8_61_sharing/ar/
     - assets/games/summit_rush/
+    - assets/games/summit_rush/voice/en/
+    - assets/games/summit_rush/voice/ar/
     - assets/games/summit_rush/skin/
     - assets/games/summit_rush/art/
     - assets/games/hero_tower/
@@ -520,6 +526,8 @@ flutter:
     - assets/games/cloud_dash/voice/ar/
     - assets/games/cloud_dash/art/
     - assets/games/sky_capy/
+    - assets/games/sky_capy/voice/en/
+    - assets/games/sky_capy/voice/ar/
     - assets/games/sky_capy/art/
     - assets/games/marble_dozer/
     - assets/games/
@@ -542,6 +550,8 @@ flutter:
     - assets/games/rain_circuit/art/
     - assets/games/rain_circuit/skin/
     - assets/games/squad_shooter/
+    - assets/games/squad_shooter/voice/en/
+    - assets/games/squad_shooter/voice/ar/
     - assets/games/archer_bridge/
     - assets/games/archer_bridge/voice/en/
     - assets/games/archer_bridge/voice/ar/
@@ -576,9 +586,13 @@ flutter:
     - assets/games/sunset_highway/art/
     - assets/games/sections/
     - assets/games/sky_jumper/
+    - assets/games/sky_jumper/voice/en/
+    - assets/games/sky_jumper/voice/ar/
     - assets/games/sky_jumper/art/
     - assets/games/temple_army/
     - assets/games/rug_cleaning/
+    - assets/games/rug_cleaning/voice/en/
+    - assets/games/rug_cleaning/voice/ar/
     - assets/games/rug_cleaning/art/
     - assets/games/fashion_queen/
     - assets/games/fashion_queen/voice/en/
@@ -589,6 +603,8 @@ flutter:
     - assets/games/gummy_squad/voice/ar/
     - assets/games/barrel_knights/
     - assets/games/sweet_tray/
+    - assets/games/sweet_tray/voice/en/
+    - assets/games/sweet_tray/voice/ar/
     - assets/games/tomb_puzzle/
     - assets/games/ice_rink/
     - assets/games/ice_rink/voice/en/

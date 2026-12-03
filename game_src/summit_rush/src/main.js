@@ -6,12 +6,23 @@
 // overtake +20; blue ice pads and the tailwind orb give speed, the shield orb takes one hit. Reach the summit first
 // before the 60-second clock runs out. Three races. All models and sound made in code; no network, no links.
 import * as THREE from 'three';
-import { Race, COURSES, HALF, RACERS, normalizeSave } from './sim.js';
+import { Race, COURSES, HALF, RACERS, PEAKS, peakOf, normalizeSave, COURSE_VIS } from './sim.js';
 import {
   LOOKS, makeRunner, poseRun, poseDown, makeBoulder, makeSnowball, makeLog, makeLadder, makeCrystal, makePad, makeOrb,
-  makeShieldBubble, makePine, makeRock, makeFlag, makeArch, makeMountain, snowTexture, bankTexture, starTexture, puffTexture,
+  makeShieldBubble, makePine, makeWillow, makeRock, makeFlag, makeArch, makeMountain, makeSled, snowTexture, bankTexture, starTexture, puffTexture,
 } from './models.js';
+
+// Phase 2H: each peak dresses differently — Catherine is the frozen blue-white original, Abbas Pasha
+// is a dawn-gold rocky climb to the palace-ruins arch, Safsafa is a green willow valley at sunset.
+const PEAK_VIS = {
+  catherine: { bg: 0xd8dcf0, sun: 0xfff4e8, flag: 0xe8b02a, arch: 0xe8402a, pine: 0.75, rock: 0.2, tree: 'pine' },
+  abbas: { bg: 0xf0dcbc, sun: 0xffdfae, flag: 0xc8402a, arch: 0x9a8a72, pine: 0.3, rock: 0.55, tree: 'pine' },
+  safsafa: { bg: 0xdcead2, sun: 0xffe3c2, flag: 0x3f9e4d, arch: 0x2f7a5a, pine: 0.7, rock: 0.15, tree: 'willow' },
+};
 import { Sound } from './audio.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const SUMMIT_CLIPS = { go: 2, nitro: 3, overtake: 3, near: 3, bump: 3, pickup: 2, win: 2, lose: 2, count: 1, gust: 1, sled: 1 };
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { CSS, h, logo } from './ui.js';
 
@@ -30,6 +41,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: SUMMIT_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('sr-style')) document.head.append(h('style', { id: 'sr-style' }, CSS));
     this.root = h('div', { class: 'sr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -62,6 +77,9 @@ class Game {
     this.bubble = makeShieldBubble();
     this.bubble.visible = false;
     this.scene.add(this.bubble);
+    this.sled = makeSled();
+    this.sled.visible = false;
+    this.scene.add(this.sled);
     this.snow = this._snowfall();
     this.portraits = LOOKS.map((lk) => this._portrait(lk));
     this._resize();
@@ -140,25 +158,33 @@ class Game {
     if (this.world) { this.scene.remove(this.world); this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
     const w = (this.world = new THREE.Group());
     this.scene.add(w);
+    // Director Protocol: the peak's base look + this course's own overrides (COURSE_VIS) — every
+    // course has a different background (sky, sun, pano image/offset/tint, dressing, snow).
+    const vis = { ...PEAK_VIS[peakOf(course).id], ...(COURSE_VIS[course.id] || {}) };
+    this.scene.background.set(vis.bg);
+    this.scene.fog.color.set(vis.bg);
+    this.sun.color.set(vis.sun);
+    this.sun.intensity = vis.sunI ?? 2.1;
+    this.snow.material.opacity = vis.snowO ?? 0.85;
     if (this.panoMesh) { this.scene.remove(this.panoMesh); this.panoMesh.material.map.dispose(); this.panoMesh.material.dispose(); }
     { // the race's painted backdrop (art/pano<N>.webp): a mirrored ring that follows the camera
-      const tex = new THREE.TextureLoader().load(`${this.base}art/pano${((course.id - 1) % 3) + 1}.webp`, () => { ring.visible = true; });
-      tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.MirroredRepeatWrapping; tex.repeat.set(2, 0.66); tex.offset.set(0, 0.34);
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(300, 300, 240, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }));
+      const tex = new THREE.TextureLoader().load(`${this.base}art/pano${vis.pano ?? ((course.id - 1) % 3) + 1}.webp`, () => { ring.visible = true; });
+      tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.MirroredRepeatWrapping; tex.repeat.set(2, 0.66); tex.offset.set(vis.panoOff ?? 0, 0.34);
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(300, 300, 240, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, color: vis.panoTint ?? 0xffffff }));
       ring.visible = false; ring.renderOrder = -10; this.panoMesh = ring; this.scene.add(ring);
     }
     const len = course.len + 120;
     const tilt = Math.atan(SLOPE);
     const plen = len / Math.cos(tilt);
     // the run (trampled snow with tracks) and the deep snow banks on both sides
-    const run = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 1.2, plen), new THREE.MeshStandardMaterial({ map: snowTexture(), roughness: 0.95 }));
+    const run = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 1.2, plen), new THREE.MeshStandardMaterial({ map: snowTexture(), roughness: 0.95, color: vis.runTint ?? 0xffffff }));
     run.material.map.repeat.set(1, plen / 14);
     run.rotation.x = -Math.PI / 2 + tilt;
     run.position.set(0, Y(len / 2 - 40), -(len / 2 - 40));
     run.receiveShadow = true;
     w.add(run);
     for (const s of [-1, 1]) {
-      const bank = new THREE.Mesh(new THREE.PlaneGeometry(40, plen), new THREE.MeshStandardMaterial({ map: bankTexture(), roughness: 1 }));
+      const bank = new THREE.Mesh(new THREE.PlaneGeometry(40, plen), new THREE.MeshStandardMaterial({ map: bankTexture(), roughness: 1, color: vis.runTint ?? 0xffffff }));
       bank.material.map.repeat.set(4, plen / 20);
       bank.rotation.x = -Math.PI / 2 + tilt;
       bank.position.set(s * (HALF + 0.6 + 19.6), Y(len / 2 - 40) + 0.35, -(len / 2 - 40));
@@ -170,13 +196,13 @@ class Game {
     const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
     for (let s = -30; s < len; s += 5 + r() * 6) {
       for (const side of [-1, 1]) {
-        if (r() < 0.75) {
-          const p = makePine(0.9 + r() * 0.8);
+        if (r() < vis.pine) {
+          const p = vis.tree === 'willow' ? makeWillow(0.9 + r() * 0.8) : makePine(0.9 + r() * 0.8);
           const x = side * (HALF + 2.5 + r() * 10);
           p.position.set(x, Y(s) + Math.abs(x) * 0.12, -s);
           w.add(p);
         }
-        if (r() < 0.2) {
+        if (r() < vis.rock) {
           const rk = makeRock(0.5 + r() * 0.6, s);
           rk.position.set(side * (HALF + 1.3 + r() * 2), Y(s) + 0.15, -s);
           w.add(rk);
@@ -185,7 +211,7 @@ class Game {
     }
     for (let s = 6; s < course.len + 10; s += 16) {
       for (const side of [-1, 1]) {
-        const f = makeFlag(0xe8b02a);
+        const f = makeFlag(vis.flag);
         f.position.set(side * (HALF + 0.9), Y(s), -s);
         if (side > 0) f.userData.flag.scale.x = -1;
         w.add(f);
@@ -199,7 +225,7 @@ class Game {
       w.add(l);
     }
     // the summit: an arch with a checkered banner, then a flat top with flags
-    const arch = makeArch(HALF * 2 + 1.2);
+    const arch = makeArch(HALF * 2 + 1.2, vis.arch);
     arch.position.set(0, Y(course.len), -course.len);
     w.add(arch);
     // far mountains
@@ -224,6 +250,14 @@ class Game {
     this.orbMeshes = this.race.lay.orbs.map((o) => {
       const m = makeOrb(o.kind);
       m.position.set(o.x, Y(o.s) + 1, -o.s);
+      w.add(m);
+      return m;
+    });
+    // the sled-home crystals on a peak-final course: seen on the way up, gathered on the ride down
+    this.sledMeshes = this.race.sledLay.map((cr) => {
+      const m = makeCrystal();
+      m.scale.setScalar(0.9);
+      m.position.set(cr.x, Y(cr.s) + 0.6, -cr.s);
       w.add(m);
       return m;
     });
@@ -285,7 +319,7 @@ class Game {
 
   _soundBtn() {
     const b = h('button', { class: 'sr-round', 'aria-label': 'sound' }, this.sound.muted ? '🔇' : '🔊');
-    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.textContent = this.sound.muted ? '🔇' : '🔊'; });
+    b.addEventListener('click', (e) => { e.stopPropagation(); this.sound.unlock(); this.sound.setMuted(!this.sound.muted); this.voice.setMuted(this.sound.muted); this.save.muted = this.sound.muted; this._saveNow(); b.textContent = this.sound.muted ? '🔇' : '🔊'; });
     return b;
   }
 
@@ -301,14 +335,33 @@ class Game {
     this.sound.setMode('menu');
     this.layer.replaceChildren();
     this._hud();
-    const chips = h('div', { class: 'sr-chips' }, COURSES.map((c, i) => {
+    // Base-camp hub: three peak tabs, the selected peak's courses, and a camp strip whose
+    // stamps are all derived from the existing save (best places + crystal total) — no new fields.
+    const peak = peakOf(this.race.course);
+    const peakTabs = h('div', { class: 'sr-peaks' }, PEAKS.map((p, pi) => {
+      const locked = p.courses[0] > this.save.unlocked;
+      const done = p.courses.every((id) => this.save.best[id]);
+      return h('button', { class: `sr-chip peak${p.id === peak.id ? ' on' : ''}${locked ? ' lock' : ''}`, onclick: (e) => { e.stopPropagation(); if (locked) { this._float(t('locked'), 'pill'); return; } this.sound.play('tap'); const open = p.courses.filter((id) => id <= this.save.unlocked); this.showMenu((open.length ? open[open.length - 1] : p.courses[0]) - 1); } },
+        locked ? '🔒 ' : done ? '🏔️ ' : '⛰️ ', t(`peak${pi + 1}`));
+    }));
+    const peaksDone = PEAKS.filter((p) => p.courses.every((id) => this.save.best[id])).length;
+    const sledsDone = PEAKS.filter((p) => this.save.best[p.final]).length;
+    const camp = h('div', { class: 'sr-camp' },
+      h('span', {}, '🏕️ ', t('camp')),
+      h('span', {}, '💎 ', num(this.save.crystals)),
+      h('span', {}, '🏔️ ', num(peaksDone), '/', num(PEAKS.length), ' ', t('peaksDone')),
+      h('span', {}, '🛷 ', num(sledsDone), ' ', t('sledsDone')));
+    const chips = h('div', { class: 'sr-chips' }, peak.courses.map((id) => {
+      const i = id - 1;
+      const c = COURSES[i];
       const locked = c.id > this.save.unlocked;
       const best = this.save.best[c.id];
       return h('button', { class: `sr-chip${i === ci ? ' on' : ''}${locked ? ' lock' : ''}`, onclick: (e) => { e.stopPropagation(); if (locked) { this._float(t('locked'), 'pill'); return; } this.sound.play('tap'); this.showMenu(i); } },
         locked ? '🔒 ' : best ? `${['🥇', '🥈', '🥉', '🏅'][best - 1]} ` : '', t(`c${c.id}`));
-    }));
+    }), camp);
     this.layer.append(
       h('div', { class: 'sr-logo-wrap' }, logo(t('title'), t('tagline'))),
+      peakTabs,
       chips,
       (this.hint = h('div', { class: 'sr-drag' }, h('span', { class: 'sr-hand' }, '👆'), t('drag'))),
       h('button', { class: 'sr-round sr-exit', 'aria-label': t('exit'), onclick: (e) => { e.stopPropagation(); this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
@@ -322,7 +375,7 @@ class Game {
     this.sound.setMode('race');
     this.streak = 0;
     this.lastCrystalT = -9;
-    for (const n of [...this.layer.querySelectorAll('.sr-logo-wrap,.sr-chips,.sr-easy,.sr-exit')]) n.remove();
+    for (const n of [...this.layer.querySelectorAll('.sr-logo-wrap,.sr-chips,.sr-peaks,.sr-easy,.sr-exit')]) n.remove();
     this._big(num(3), 'count');
     this.sound.play('count');
   }
@@ -362,9 +415,8 @@ class Game {
       this.hudEl.hearts.replaceChildren(...[0, 1, 2].map((i) => h('span', { class: i < hearts ? '' : 'off' }, '♥')));
     }
     const rem = Math.ceil(race.remaining);
-    this.hudEl.clock.lastChild.textContent = num(rem);
-    this.hudEl.clock.querySelector('.sr-ring').setAttribute('stroke-dashoffset', String(100.5 * (1 - race.remaining / race.time)));
-    this.hudEl.clock.classList.toggle('low', rem <= 10 && race.state === 'run');
+    this.hudEl.clock.lastChild.textContent = race.state === 'sled' ? '🛷' : race.lanterns ? '🏮' : num(rem);
+    this.hudEl.clock.querySelector('.sr-ring').setAttribute('stroke-dashoffset', String(race.lanterns ? 0 : 100.5 * (race.remaining / race.time)));
     const side = getLang() === 'en' ? 'left' : 'right';
     race.runners.forEach((rn, i) => {
       this.hudEl.dots[i].style[side] = `${Math.min(1, rn.s / race.course.len) * 100}%`;
@@ -429,9 +481,9 @@ class Game {
     const mePos = new THREE.Vector3(me.x, Y(me.s) + 1.2, -me.s);
     for (const e of evs) {
       switch (e.type) {
-        case 'count': this._big(num(e.n), 'count'); this.sound.play('count'); break;
-        case 'go': this._big(t('go'), 'go'); this.sound.play('go'); if (this.hint) { this.hint.remove(); this.hint = null; } break;
-        case 'crystal': {
+        case 'count': this._big(num(e.n), 'count'); this.sound.play('count'); if (e.n >= 3) this.voice.say('count'); break;
+        case 'go': this._big(t('go'), 'go'); this.sound.play('go'); this.voice.say('go'); if (this.hint) { this.hint.remove(); this.hint = null; } break;
+        case 'crystal': this.voice.say('pickup'); {
           const now = this.race.t;
           this.streak = now - this.lastCrystalT < 0.6 ? this.streak + 1 : 0;
           this.lastCrystalT = now;
@@ -442,15 +494,16 @@ class Game {
           this._plus(`+${num(10)}`, p);
           break;
         }
-        case 'dodge': this._float(t('dodge')); this.sound.play('dodge'); this._sparkle(mePos, 12); this._plus(`+${num(5)}`, mePos); break;
-        case 'overtake': this._float(t('overtake')); this.sound.play('overtake'); this._plus(`+${num(20)}`, mePos); break;
-        case 'boost': this.sound.play('boost'); this._puff(mePos.clone().setY(mePos.y - 1), 6, 0.6); break;
-        case 'tailwind': this._float(t('tailwind'), 'wind'); this.sound.play('tailwind'); this._puff(mePos, 10, 1); break;
+        case 'dodge': this._float(t('dodge')); this.sound.play('dodge'); this.voice.say('near'); this._sparkle(mePos, 12); this._plus(`+${num(5)}`, mePos); break;
+        case 'overtake': this._float(t('overtake')); this.sound.play('overtake'); this.voice.say('overtake'); this._plus(`+${num(20)}`, mePos); break;
+        case 'boost': this.sound.play('boost'); this.voice.say('nitro'); this._puff(mePos.clone().setY(mePos.y - 1), 6, 0.6); break;
+        case 'tailwind': this._float(t('tailwind'), 'wind'); this.sound.play('tailwind'); this.voice.say('nitro'); this._puff(mePos, 10, 1); break;
         case 'shield': this._float(t('shield'), 'shield'); this.sound.play('shield'); break;
         case 'blocked': this._float(t('blocked'), 'shield'); this.sound.play('blocked'); this._sparkle(mePos, 14, 0xcfe8ff); break;
         case 'wipeout':
           this._float(t('wipeout'), 'pill');
           this.sound.play('wipeout');
+          this.voice.say('bump');
           if (!this.easy) this.sound.play('heart');
           this._puff(mePos.clone().setY(mePos.y - 0.8), 12, 1);
           this.shake = 0.45;
@@ -458,8 +511,10 @@ class Game {
         case 'up': this.sound.play('up'); break;
         case 'summit': this.sound.play('summit'); break;
         case 'finish': setTimeout(() => this._winCard(e.place), 1200); break;
-        case 'out': this.sound.play('lose'); setTimeout(() => this._loseCard('out'), 900); break;
-        case 'timeup': this.sound.play('lose'); setTimeout(() => this._loseCard('time'), 600); break;
+        case 'lanterns': this.sound.play('summit'); this.voice.say('charge'); this._float(t('lanterns'), 'pill'); break;
+        case 'gust': this._float(t('gust'), 'wind'); this.sound.play('tailwind'); this.voice.say('gust'); break;
+        case 'sledstart': this._float(t('sled'), 'pill'); this.sound.play('summit'); this.voice.say('sled'); this._puff(mePos, 10, 1); break;
+        case 'sledcrystal': this.sound.play('crystal', this.streak); { const p = new THREE.Vector3(e.x, Y(e.s) + 0.8, -e.s); this._sparkle(p, 6, 0xffe27a); this._plus(`+${num(5)}`, p); } break;
         default:
       }
     }
@@ -467,13 +522,14 @@ class Game {
 
   _winCard(place) {
     this.mode = 'end';
+    this.voice.say('win');
     this.sound.setMode('end');
     const c = this.race.course;
     const best = this.save.best[c.id];
     if (!best || place < best) this.save.best[c.id] = place;
     if (c.id + 1 > this.save.unlocked && c.id < COURSES.length) this.save.unlocked = c.id + 1;
     const got = this.race.lay.crystals.filter((x) => x.got).length;
-    this.save.crystals = Math.min(999999, this.save.crystals + got);
+    this.save.crystals = Math.min(999999, this.save.crystals + got + this.race.sledGot);
     this._saveNow();
     const last = this.ci + 1 >= COURSES.length;
     this.layer.append(h('div', { class: 'sr-dim' }, h('div', { class: 'sr-card-end' },
@@ -484,24 +540,11 @@ class Game {
       h('div', { class: 'sr-stats' },
         h('div', {}, h('small', {}, t('place')), h('b', {}, t(`p${place}`))),
         h('div', {}, h('small', {}, t('score')), h('b', {}, num(this.race.me.score))),
-        h('div', {}, h('small', {}, t('crystals')), h('b', {}, '💎 ', num(got)))),
+        h('div', {}, h('small', {}, t('crystals')), h('b', {}, '💎 ', num(got))),
+        this.race.sledGot > 0 ? h('div', {}, h('small', {}, t('sledCrystals')), h('b', {}, '🛷 ', num(this.race.sledGot))) : null),
       last ? null : h('button', { class: 'sr-btn', onclick: () => this.showMenu(this.ci + 1) }, t('next'), ' ▶'),
       h('button', { class: `sr-btn${last ? '' : ' alt'}`, onclick: () => this.showMenu(this.ci) }, '↻ ', t('again')),
       h('button', { class: 'sr-btn alt', onclick: () => this.showMenu(this.ci) }, t('courses')))));
-  }
-
-  _loseCard(why) {
-    this.mode = 'end';
-    this.sound.setMode('end');
-    this.layer.append(h('div', { class: 'sr-dim' }, h('div', { class: 'sr-card-end' },
-      logo(t('title'), t(`c${this.race.course.id}`), true),
-      h('div', { class: 'sr-medal' }, why === 'out' ? '❄️' : '⏱️'),
-      h('div', { class: 'sr-endtitle' }, why === 'out' ? t('outTitle') : t('timeTitle')),
-      h('div', { class: 'sr-endsub' }, why === 'out' ? t('outText') : t('timeText')),
-      h('div', { class: 'sr-stats' },
-        h('div', {}, h('small', {}, t('score')), h('b', {}, num(this.race.me.score))),
-        h('div', {}, h('small', {}, t('crystals')), h('b', {}, '💎 ', num(this.race.lay.crystals.filter((x) => x.got).length)))),
-      h('button', { class: 'sr-btn', onclick: () => this.showMenu(this.ci) }, '↻ ', t('again')))));
   }
 
   // ---- frame --------------------------------------------------------------------------------------------------------
@@ -557,12 +600,13 @@ class Game {
     if (this.mode === 'race' || this.mode === 'end') this._events(race.step(dt));
     const rumble = this._syncHazards(time);
     // runners
+    const sledding = race.state === 'sled';
     race.runners.forEach((rn, i) => {
       const r = this.runners[i];
       const y = Y(rn.s);
       r.root.position.set(rn.x, y, -rn.s);
-      r.root.rotation.y = Math.PI + (rn.want - rn.x) * -0.12;
-      const moving = this.mode !== 'menu' && race.state !== 'count' && rn.down <= 0 && !(rn.finished && rn.s >= race.course.len + 3);
+      r.root.rotation.y = (sledding && rn.me ? 0 : Math.PI) + (rn.want - rn.x) * -0.12;
+      const moving = this.mode !== 'menu' && race.state !== 'count' && !sledding && rn.down <= 0 && !(rn.finished && rn.s >= race.course.len + 3);
       if (rn.down > 0) {
         rn._fall = (rn._fall || 0) + dt;
         poseDown(r, rn._fall);
@@ -579,6 +623,8 @@ class Game {
       r.root.visible = !(rn.safe > 0 && Math.floor(time * 12) % 2 === 0);
     });
     const me = race.me;
+    this.sled.visible = sledding;
+    if (sledding) this.sled.position.set(me.x, Y(me.s) + 0.02, -me.s);
     this.bubble.visible = me.shield > 0;
     this.bubble.position.set(me.x, Y(me.s) + 0.95, -me.s);
     this.bubble.material.opacity = 0.25 + Math.sin(time * 6) * 0.08;
@@ -590,6 +636,11 @@ class Game {
       const cr = race.lay.crystals[i];
       m.visible = !cr.got && cr.s > me.s - 6 && cr.s < me.s + 90;
       if (m.visible) { m.rotation.y = time * 2.4 + i; m.position.y = Y(cr.s) + 0.75 + Math.sin(time * 3 + i) * 0.08; }
+    });
+    if (this.sledMeshes) this.sledMeshes.forEach((m, i) => {
+      const cr = race.sledLay[i];
+      m.visible = !cr.got && Math.abs(cr.s - me.s) < 90;
+      if (m.visible) { m.rotation.y = time * 2.4 + i; m.position.y = Y(cr.s) + 0.6 + Math.sin(time * 3 + i) * 0.08; }
     });
     this.orbMeshes.forEach((m, i) => {
       const o = race.lay.orbs[i];
@@ -603,12 +654,13 @@ class Game {
     const back = port ? 7 : 7.8;
     const up = port ? 5.4 : 4.6;
     const want = new THREE.Vector3(me.x * 0.8, my + up, -me.s + back);
+    if (sledding) want.set(me.x * 0.8, my + up, -me.s - back); // on the ride home the camera sits uphill, looking down
     if (this.mode === 'menu') want.set(me.x * 0.5, my + (port ? 3.2 : 3), -me.s + (port ? 6 : 7));
     if (!this.camPos) this.camPos = want.clone();
     this.camPos.lerp(want, Math.min(1, dt * 5));
     this.camera.position.copy(this.camPos);
     if (this.shake > 0) { this.shake -= dt; this.camera.position.x += (Math.random() - 0.5) * this.shake * 0.5; this.camera.position.y += (Math.random() - 0.5) * this.shake * 0.4; }
-    this.camera.lookAt(me.x * 0.75, my + (port ? 1.2 : 1.4), -me.s - 7);
+    this.camera.lookAt(me.x * 0.75, my + (port ? 1.2 : 1.4), -me.s + (sledding ? 7 : -7));
     if (this.panoMesh) this.panoMesh.position.set(this.camera.position.x, this.camera.position.y + 60, this.camera.position.z);
     const fovWant = (port ? 62 : 50) + (me.boost > 0 || me.wind > 0 ? 6 : 0);
     if (Math.abs(this.camera.fov - fovWant) > 0.05) { this.camera.fov += (fovWant - this.camera.fov) * Math.min(1, dt * 4); this.camera.updateProjectionMatrix(); }
@@ -659,6 +711,8 @@ class Game {
     window.removeEventListener('keydown', this._onKey);
     document.removeEventListener('visibilitychange', this._onVis);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     this.renderer.dispose();
     try { this.renderer.forceContextLoss(); } catch (_) { /* already gone */ } // free the GL context now (phones allow only a few)

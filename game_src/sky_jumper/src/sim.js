@@ -9,6 +9,44 @@ export const G = 24;
 export const JUMP = 13.5;
 export const SPRING = 21;
 
+/** Height zones (Phase 2G): the climb is divided into named 60-unit bands — the same
+ * 60-unit step the generator's difficulty `level` already used, so the first four zones
+ * formalise the climb that always existed (ids/thresholds frozen, pinned by tests) and
+ * five NEW zones are appended above them (240+). Difficulty keeps following the existing
+ * `_gen` formula (gap/crumble/move chances grow gently and are already capped), so the
+ * new zones continue the curve with no change to generation at all. `top`/`bot` are the
+ * zone's sky colours (RGB) and `dress` names its code-drawn dressing in main.js.
+ * A zone's passport stamp is earned by REACHING the zone (best height entering it). */
+export const ZONES = [
+  { id: 'rooftops', at: 0, icon: '🏠', name: { ar: 'سطوح الحارة', en: 'Rooftop Garden' }, top: [120, 200, 255], bot: [228, 246, 255], dress: 'birds' },
+  { id: 'kites', at: 60, icon: '🪁', name: { ar: 'طيارات الحارة', en: 'Kite Sky' }, top: [99, 176, 243], bot: [214, 240, 255], dress: 'kites' },
+  { id: 'clouds', at: 120, icon: '☁️', name: { ar: 'بحر السحاب', en: 'Cloud Sea' }, top: [78, 152, 231], bot: [200, 232, 255], dress: 'cloudsea' },
+  { id: 'balloons', at: 180, icon: '🎈', name: { ar: 'بالونات الأقصر', en: 'Luxor Balloons' }, top: [64, 132, 218], bot: [186, 222, 250], dress: 'balloons' },
+  { id: 'rainbow', at: 240, icon: '🌈', name: { ar: 'قوس قزح', en: 'Rainbow Ridge' }, top: [88, 140, 225], bot: [255, 214, 235], dress: 'rainbow' },
+  { id: 'sunset', at: 300, icon: '🌅', name: { ar: 'غروب النيل', en: 'Nile Sunset' }, top: [255, 140, 80], bot: [255, 205, 130], dress: 'sunset' },
+  { id: 'stars', at: 360, icon: '⭐', name: { ar: 'نجوم سيناء', en: 'Sinai Stars' }, top: [38, 48, 110], bot: [110, 90, 170], dress: 'stars' },
+  { id: 'moon', at: 420, icon: '🌙', name: { ar: 'قمر أسوان', en: 'Aswan Moon' }, top: [18, 24, 64], bot: [70, 80, 140], dress: 'moon' },
+  { id: 'galaxy', at: 480, icon: '🚀', name: { ar: 'مجرة النطاط', en: 'Jumper Galaxy' }, top: [8, 8, 32], bot: [48, 32, 96], dress: 'galaxy' },
+];
+
+/** Index of the zone a height is in (0-based, clamped to the top zone). Pure. */
+export function zoneIndexAt(height) {
+  const hgt = Math.max(0, Number(height) || 0);
+  let i = 0;
+  while (i + 1 < ZONES.length && hgt >= ZONES[i + 1].at) i++;
+  return i;
+}
+export function zoneAt(height) { return ZONES[zoneIndexAt(height)]; }
+
+/** Sky passport entries for a save: one stamp per zone, earned by reaching that zone.
+ * Derived PURELY from the existing save's `best` (score = height × 10) — no new
+ * persistence, so old saves migrate for free: a climber whose best already passes a
+ * new zone's threshold sees its stamp filled. Fresh saves (best 0) show all outlines. */
+export function passportEntries(save) {
+  const { best } = normalizeSave(save);
+  return ZONES.map((zone) => ({ zone, unlocked: best > 0 && best >= zone.at * 10 }));
+}
+
 export class Climb {
   constructor(opts = {}) {
     this.easy = !!opts.easy;
@@ -20,6 +58,7 @@ export class Climb {
     this.shots = [];
     this.top = 0; // highest generated y
     this.height = 0; this.best = 0; this.time = 0; this.state = 'play'; this.events = []; this.targetX = W / 2; this.id = 1;
+    this.zoneIdx = 0; // current height zone (ZONES index); a 'zone' event fires once per new zone entered
     this.plats.push({ id: this.id++, x: W / 2, y: 0, w: 2.2, kind: 'normal', vx: 0, dead: false });
     this._gen(16);
   }
@@ -30,7 +69,12 @@ export class Climb {
   _gen(upTo) {
     while (this.top < upTo) {
       const level = Math.floor(this.top / 60);
-      const gap = (this.easy ? 1.6 : 1.9) + Math.min(1.8, level * 0.35) + this.rand() * 0.8;
+      let gap = (this.easy ? 1.6 : 1.9) + Math.min(1.8, level * 0.35) + this.rand() * 0.8;
+      // New-zone territory only (Phase 2G, top ≥ 240 = the appended zones): the uncapped
+      // formula outgrows the jump apex (13.5² / 2·24 ≈ 3.8) from level 4 up, walling the
+      // climb. Capping the gap at 3.4 there keeps every hop reachable while the move /
+      // crumble chances below keep rising gently. Generation below 240 is byte-identical.
+      if (this.top >= 240) gap = Math.min(gap, 3.4);
       this.top += gap;
       const k = this.rand();
       const kind = k < 0.12 + level * 0.03 ? 'move' : k < 0.2 + level * 0.05 ? 'crumble' : k < 0.26 ? 'spring' : 'normal';
@@ -80,6 +124,8 @@ export class Climb {
     for (const s of this.shots) { s.y += s.vy * dt; s.life -= dt; for (const m of this.mons) if (!m.dead && Math.hypot(m.x - s.x, m.y - s.y) < 0.9) { m.dead = true; s.life = 0; ev.push({ type: 'squash' }); } }
     this.shots = this.shots.filter((s) => s.life > 0);
     this.height = Math.max(this.height, p.y); this.best = Math.max(this.best, this.height);
+    const zi = zoneIndexAt(this.height);
+    if (zi > this.zoneIdx) { this.zoneIdx = zi; ev.push({ type: 'zone', zone: ZONES[zi], index: zi }); }
     this._gen(this.height + 18);
     // clean up far below
     this.plats = this.plats.filter((pl) => pl.y > this.height - 14);

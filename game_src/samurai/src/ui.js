@@ -114,9 +114,25 @@ export const CSS3 = `
 @keyframes saCut{0%{opacity:1;transform:rotate(-18deg) scaleX(0)}30%{opacity:1;transform:rotate(-18deg) scaleX(1)}100%{opacity:0;transform:rotate(-18deg) scaleX(1)}}
 .sa-root .sa-node{background:radial-gradient(circle at 40% 35%,#ff8ab0,#c23a6a);box-shadow:0 calc(var(--u)*.8) 0 #7a1a40}
 .sa-root .sa-node.lock{background:radial-gradient(circle at 40% 35%,#e2e2e2,#a8a8a8);box-shadow:0 calc(var(--u)*.8) 0 #7a7a7a}
-.sa-root .sa-map{grid-template-columns:repeat(3,calc(var(--u)*17))}
+.sa-root .sa-map{grid-template-columns:repeat(3,calc(var(--u)*12));gap:calc(var(--u)*3) calc(var(--u)*2.4)}
+.sa-root .sa-node{width:calc(var(--u)*12);height:calc(var(--u)*12);font-size:calc(var(--u)*5)}
+.sa-root .sa-logo{font-size:calc(var(--u)*8)}
+.sa-root .sa-chef .f{font-size:calc(var(--u)*7.5)}
+.sa-root .sa-panel{gap:calc(var(--u)*1.1)}
+.sa-root .sa-map{margin-bottom:0 !important}
+.sa-root .sa-chef{padding:calc(var(--u)*1) calc(var(--u)*3.4)}
 .sa-root .sa-logo{-webkit-text-stroke-color:#7a1a3a;text-shadow:0 calc(var(--u)*.8) 0 #7a1a3a}
 .sa-root .sa-panel{background:rgba(255,244,248,.95);border-color:#e05a8a;box-shadow:0 calc(var(--u)*1.2) 0 #9a2a5a,0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.4);color:#4a1a30}
 .sa-root .sa-title{color:#c2255a}
 .sa-root .sa-pill{color:#4a1a30}
+/* Director Protocol fix: short landscape phones (e.g. 844x390) clipped the menu's third node row —
+   shrink the menu furniture when the viewport is short so all nine nodes fit without scrolling. */
+@media (max-height:820px){
+.sa-root .sa-node{width:calc(var(--u)*9);height:calc(var(--u)*9);font-size:calc(var(--u)*4.2)}
+.sa-root .sa-map{grid-template-columns:repeat(3,calc(var(--u)*9));gap:calc(var(--u)*2.2) calc(var(--u)*2)}
+.sa-root .sa-logo{font-size:calc(var(--u)*6)}
+.sa-root .sa-chef .f{font-size:calc(var(--u)*5.5)}
+.sa-root .sa-panel{gap:calc(var(--u)*.7);padding:calc(var(--u)*1.6) calc(var(--u)*3)}
+.sa-root .sa-node .stars{bottom:calc(var(--u)*-3.6);font-size:calc(var(--u)*2.4)}
+}
 `;

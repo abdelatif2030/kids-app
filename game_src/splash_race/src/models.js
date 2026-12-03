@@ -228,6 +228,113 @@ export function makeIsland(r) {
   return g;
 }
 
+/** Director Protocol dressing (code-drawn, no new files): one builder per real
+ * Egyptian water, so each round's banks read as its own place in the 3D scene —
+ * not just in the backdrop panorama. All static, built once per world. */
+
+/** Tall green reeds on a little sand tuft — the Nile's and Qarun's banks. */
+export function makeReeds() {
+  const g = new THREE.Group();
+  g.add(cyl(1.1, 1.3, 0.5, mat(0xe8d8a0), 0, 0, 0, 10));
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2;
+    const stalk = cyl(0.05, 0.07, 2.2 + (i % 3) * 0.5, mat(i % 2 ? 0x3aa84a : 0x52b84a), Math.cos(a) * 0.55, 1.2, Math.sin(a) * 0.55, 5);
+    stalk.rotation.z = Math.cos(a) * 0.16;
+    stalk.rotation.x = -Math.sin(a) * 0.16;
+    g.add(stalk);
+    g.add(ball(0.11, mat(0x8a6a3a), Math.cos(a) * 0.72, 2.35 + (i % 3) * 0.5, Math.sin(a) * 0.72, 1, 1.8, 1, 6));
+  }
+  return g;
+}
+
+/** A white-sailed felucca, the Nile boat of Aswan (and the Nile Pool). */
+export function makeFelucca() {
+  const g = new THREE.Group();
+  const hull = ball(1, mat(0x7a4a26), 0, 0.1, 0, 0.55, 0.35, 2.4, 10);
+  g.add(hull);
+  g.add(box(0.08, 3.4, 0.08, mat(0x5a3a1a), 0, 1.8, 0.2));
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0); shape.lineTo(0, 3.1); shape.lineTo(1.9, 0.25); shape.lineTo(0, 0);
+  const sail = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide }));
+  sail.position.set(0.05, 0.5, 0.25);
+  sail.rotation.y = Math.PI / 2;
+  g.add(sail);
+  return g;
+}
+
+/** A Faiyum waterwheel (saqia) turning over the bank — Wadi El Rayan / Faiyum's icon. */
+export function makeWaterwheel() {
+  const g = new THREE.Group();
+  for (const s of [-1, 1]) g.add(box(0.35, 2.6, 0.35, mat(0x8a6a3a), s * 0.9, 1.1, 0));
+  const wheel = new THREE.Group();
+  wheel.add(new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.14, 8, 22), mat(0x9a6a3a)));
+  for (let i = 0; i < 6; i++) {
+    const sp = box(0.12, 2.9, 0.12, mat(0x9a6a3a));
+    sp.rotation.z = (i / 6) * Math.PI;
+    wheel.add(sp);
+    const a = (i / 6) * Math.PI * 2;
+    wheel.add(box(0.5, 0.34, 0.4, mat(0xc89858), Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0));
+  }
+  wheel.position.set(0, 1.7, 0);
+  g.add(wheel);
+  g.userData.wheel = wheel;
+  g.add(cyl(1.3, 1.5, 0.5, mat(0xb8a888), 0, -0.1, 0, 10)); // stone base
+  return g;
+}
+
+/** A pink flamingo standing in the shallows — Lake Qarun's famous visitor. */
+export function makeFlamingo() {
+  const g = new THREE.Group();
+  const pink = mat(0xff9ac0);
+  for (const s of [-1, 1]) g.add(cyl(0.03, 0.03, 1.1, mat(0xe87aa0), s * 0.12, 0.55, 0, 5));
+  g.add(ball(0.42, pink, 0, 1.25, 0, 1, 0.8, 1.3, 10));
+  g.add(ball(0.3, mat(0xffb8d0), 0, 1.32, 0.18, 0.9, 0.6, 1, 8));
+  const neck = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.07, 6, 12, Math.PI * 0.9), pink);
+  neck.position.set(0, 1.55, -0.42);
+  neck.rotation.x = -0.5;
+  g.add(neck);
+  g.add(ball(0.13, pink, 0, 1.86, -0.62, 1, 0.9, 1.3, 8));
+  g.add(cone(0.05, 0.22, mat(0x2a2a2a), 0, 1.82, -0.78, 6).rotateX(-Math.PI / 2.4));
+  return g;
+}
+
+/** A cluster of sun-baked rocks (Sinai springs / Aswan granite, tinted by `color`). */
+export function makeRocks(color = 0xb8a088) {
+  const g = new THREE.Group();
+  const m = mat(color);
+  g.add(ball(1.1, m, 0, 0.3, 0, 1.2, 0.75, 1, 9));
+  g.add(ball(0.8, m, 1, 0.2, 0.4, 1, 0.7, 1.1, 9));
+  g.add(ball(0.6, m, -0.9, 0.15, -0.3, 1, 0.8, 0.9, 8));
+  g.add(ball(0.45, m, 0.3, 0.55, -0.5, 1, 0.9, 1, 8));
+  return g;
+}
+
+/** A bright spring pool among rocks — Moses Springs bubbling up. */
+export function makeSpringPool() {
+  const g = new THREE.Group();
+  g.add(new THREE.Mesh(new THREE.CircleGeometry(1.5, 18), mat(0x9fe8ff, 0x3ab8d8, 0.25)).rotateX(-Math.PI / 2).translateY(0.06));
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    g.add(ball(0.34, mat(0xb8a088), Math.cos(a) * 1.55, 0.1, Math.sin(a) * 1.55, 1, 0.7, 1, 8));
+  }
+  return g;
+}
+
+/** Red Sea floor dressing: a coral fan cluster + starfish, seen through the water. */
+export function makeCoral() {
+  const g = new THREE.Group();
+  const cols = [0xff6a5a, 0xff9a3a, 0xe84a8a, 0xffd23a];
+  for (let i = 0; i < 4; i++) {
+    const fan = cone(0.55, 1.1, mat(cols[i % 4], cols[i % 4], 0.3), (i - 1.5) * 0.5, 0.4, (i % 2) * 0.4 - 0.2, 8);
+    fan.scale.z = 0.35;
+    g.add(fan);
+  }
+  g.add(ball(0.3, mat(0x8a5ad8), 0.4, 0.15, 0.5, 1, 0.6, 1, 8));
+  const star = ball(0.32, mat(0xff8a2a), -0.7, 0.05, 0.55, 1, 0.25, 1, 5);
+  g.add(star);
+  return g;
+}
+
 /** Bright pool water with moving light lines. */
 export function waterTexture() {
   const c = document.createElement('canvas');
