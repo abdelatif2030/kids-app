@@ -1,0 +1,67 @@
+game_id,status,certification_commit,evaluation_file
+air_race,معتمدة,10bc8926,docs/REVIEW_air_race.md
+alien_sky,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_alien_sky.md exists but carries no certification section
+archer_bridge,معتمدة,1fb1a096,docs/REVIEW_archer_bridge.md
+baby_and_pet,معتمدة,eccb06c4,docs/REVIEW_baby_and_pet.md
+ball_scoop,معتمدة,1fb1a096,docs/REVIEW_ball_scoop.md
+barrel_knights,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — manager decision on board; REVIEW_barrel_knights.md carries no clean-cycle verdict
+butterfly_garden,معتمدة,60fe3215,docs/REVIEW_butterfly_garden.md
+card_battle,معتمدة,775c0d02,docs/REVIEW_card_battle.md
+carnival_race,معتمدة,0552fbd7,docs/REVIEW_carnival_race.md
+castaway_raft,معتمدة,659a9e21,docs/REVIEW_castaway_raft.md
+chomp_maze,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_chomp_maze.md predates the verdict («Not re-certified yet»)
+cloud_dash,معتمدة,adc6fb9b,docs/REVIEW_cloud_dash.md
+coastal_drive,معتمدة,337b726a,docs/REVIEW_coastal_drive.md
+creator_tycoon,معتمدة,2356352c,docs/CERT_creator_tycoon.md
+cupcake_shop,معتمدة,5b1f2a55,docs/REVIEW_cupcake_shop.md
+deep_sea,معتمدة,22a745cc,docs/REVIEW_deep_sea.md
+dino_grow,معتمدة,1fb1a096,docs/REVIEW_dino_grow.md
+dune_titans,معتمدة,a7d77c0b,docs/REVIEW_dune_titans.md
+fashion_queen,معتمدة,1fb1a096,docs/REVIEW_fashion_queen.md
+fizz_runner,مجمّدة,b0118abb,docs/REVIEW_fizz_runner.md
+fox_family,معتمدة,b0013a95,docs/REVIEW_fox_family.md
+frost_coil,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_frost_coil.md carries no certification section
+gem_quarry,معتمدة,ed75d81d,docs/REVIEW_gem_quarry.md
+girls_world,معتمدة,1fb1a096,docs/REVIEW_girls_world.md
+golden_tail,معتمدة,9dd67d35,docs/REVIEW_golden_tail.md
+gum_ball,مش معتمدة,Drive-only,FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) + board 2026-11-30 05:40; REVIEW_gum_ball.md (1823ff48) predates the verdict
+gummy_squad,معتمدة,36f8eb13,docs/REVIEW_gummy_squad.md
+hamster_warrior,تحت العمل,c2b6b3ed,docs/REVIEW_hamster_warrior.md
+happy_farm,تحت العمل,afb8999b,docs/REVIEW_happy_farm.md
+hero_tower,معتمدة,f494b4d6,docs/REVIEW_hero_tower.md
+honey_farm,تحت العمل,1c44b37d,docs/REVIEW_honey_farm.md
+hop_world,معتمدة,921092fa,docs/REVIEW_hop_world.md
+hot_spring,معتمدة,1f58c951,docs/REVIEW_hot_spring.md
+hungry_frog,مش معتمدة,2e3beabb,docs/REVIEW_hungry_frog.md
+ice_dragon,معتمدة,f25a95a9,docs/REVIEW_ice_dragon.md
+ice_rink,معتمدة,f9d69053,docs/REVIEW_ice_rink.md
+jungle_adventure,معتمدة,608a2653,docs/REVIEW_jungle_adventure.md
+little_princess_dress,معتمدة,f391e549,docs/REVIEW_little_princess_dress.md
+little_salon,معتمدة,fafd8a8f,docs/REVIEW_little_salon.md
+marble_dozer,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_marble_dozer.md carries no certification section
+mars_farm,معتمدة,592b587c,docs/REVIEW_mars_farm.md
+moto_race,معتمدة,2a4c8105,docs/REVIEW_moto_race.md
+nutmeg_rush,معتمدة,56fbc080,docs/REVIEW_nutmeg_rush.md
+ocean_defense,معتمدة,f0b14bde,docs/REVIEW_ocean_defense.md
+pearl_divers,معتمدة,1fb1a096,docs/REVIEW_pearl_divers.md
+pin_puzzle,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_pin_puzzle.md carries no certification section
+pumpkin_pie,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_pumpkin_pie.md carries no certification section
+rain_circuit,معتمدة,ee56ca57,docs/CERT_rain_circuit.md
+rhino_summit,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_rhino_summit.md carries no certification section
+rhythm,معتمدة,63471656,docs/REVIEW_rhythm.md
+rug_cleaning,معتمدة,4cfdc490,docs/REVIEW_rug_cleaning.md
+samurai,معتمدة,1fb1a096,docs/REVIEW_samurai.md
+sky_capy,معتمدة,5a6aa853,docs/REVIEW_sky_capy.md
+sky_jumper,معتمدة,70afd812,docs/REVIEW_sky_jumper.md
+space_store,معتمدة,780d2f7d,docs/REVIEW_space_store.md
+splash_race,معتمدة,1fb1a096,docs/REVIEW_splash_race.md
+squad_shooter,معتمدة,1fb1a096,docs/REVIEW_squad_shooter.md
+summit_rush,معتمدة,1fb1a096,docs/REVIEW_summit_rush.md
+sunset_highway,معتمدة,0669466c,docs/REVIEW_sunset_highway.md
+sweet_tray,معتمدة,9c47c763,docs/REVIEW_sweet_tray.md
+temple_army,معتمدة,d145e4ab,docs/REVIEW_temple_army.md
+tomb_puzzle,معتمدة,29809c65,docs/REVIEW_tomb_puzzle.md
+trick_or_treat,معتمدة,6ebd246e,docs/CERT_trick_or_treat.md
+viking_sling,معتمدة,d970403d,docs/REVIEW_viking_sling.md
+winter_camp,معتمدة,21836bea,docs/REVIEW_winter_camp.md
+zombie_rooftop,مش معتمدة,f257f6f7,docs/CERT_zombie_rooftop.md + docs/REVIEW_zombie_rooftop.md
