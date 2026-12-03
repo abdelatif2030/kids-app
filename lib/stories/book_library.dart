@@ -12,7 +12,7 @@ import 'book_layout.dart';
 import 'book_view.dart';
 
 /// The story book library (Muse's 62 stories, `assets/book_stories/library.json`): which stories are `ready`.
-/// A story that is not ready is never shown (no «coming soon»).
+/// A story that is not ready is never shown (nothing is promised for later).
 class BookLibrary {
   BookLibrary._();
   static Future<Set<String>>? _ready;

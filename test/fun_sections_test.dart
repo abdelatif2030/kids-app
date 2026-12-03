@@ -18,7 +18,9 @@ void main() {
 
   test('every fun (non-learning) web game with a card is reachable from a section', () {
     final listed = <String>{for (final s in kFunSections) ...s.games};
-    final missing = [for (final g in kWebGames) if (!g.isLearning && !listed.contains(g.id)) g.id];
+    // sky_ace is left out of the sections on purpose (owner decision, earlier session).
+    const leftOut = {'sky_ace'};
+    final missing = [for (final g in kWebGames) if (!g.isLearning && !listed.contains(g.id) && !leftOut.contains(g.id)) g.id];
     expect(missing, isEmpty, reason: 'fun games not in any section: $missing');
   });
 

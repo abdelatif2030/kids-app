@@ -1,5 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import '../../../assets/games/learn_letters/situations/en.js';
+import '../../../assets/games/learn_letters/situations/de.js';
+import '../../../assets/games/learn_letters/situations/fr.js';
+import '../../../assets/games/learn_letters/situations/it.js';
 import { SITUATIONS, situationsFor, buildRun, priceOf } from '../src/situations/logic.js';
 
 const seeded = (seed) => () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32; };

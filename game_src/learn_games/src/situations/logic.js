@@ -3,9 +3,21 @@
 // same twice. The child in the picture is randomly a boy (Adam) or a girl (Nour) and the name line follows the PICTURE (never the
 // player's own gender, which the app never uses to choose content). A "choice" step asks the child to pick the right reply
 // between two (never a penalty: a wrong tap only fades that button and the line is heard again).
-import { ALL } from './all.js';
+// The data lives in assets/games/learn_letters/situations/<lang>.js (loaded on demand by loadSituations), so the game bundle stays small.
+export const SITUATIONS = new Proxy({}, { get: (_, k) => (globalThis.__learnSituations || {})[k] });
 
-export const SITUATIONS = ALL;
+/** Loads the situations of [lang] (a script next to the game); resolves true when they are available. */
+export function loadSituations(base, lang) {
+  if (SITUATIONS[lang]) return Promise.resolve(true);
+  if (typeof document === 'undefined') return Promise.resolve(false);
+  return new Promise((ok) => {
+    const sc = document.createElement('script');
+    sc.src = `${base}situations/${lang}.js`;
+    sc.onload = () => ok(!!SITUATIONS[lang]);
+    sc.onerror = () => ok(false);
+    document.head.append(sc);
+  });
+}
 
 /** The situations that exist for [lang] (empty list = the language has none yet, the tile is not shown). */
 export function situationsFor(lang) { return SITUATIONS[lang] || []; }

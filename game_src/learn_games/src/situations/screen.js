@@ -3,7 +3,8 @@
 // (`optional: true`), so before the clips arrive the dialogue is text and pictures only. Every line is also WRITTEN and SAID in Arabic first
 // (owner 2026-12-03: the Arabic under the line, then the language being learned), when the Arabic text/clip exists.
 import { h } from '../kit/shell.js';
-import { situationsFor, buildRun, priceOf } from './logic.js';
+import { situationsFor, buildRun, priceOf, loadSituations } from './logic.js';
+import { META } from './meta.js';
 
 const T = {
   title: { ar: 'مواقف', en: 'Situations', de: 'Situationen', fr: 'Situations', it: 'Situazioni' },
@@ -48,14 +49,15 @@ function ensureStyle() {
 
 /** The tile of the «اتعلّم» home: null when the language has no situation yet. */
 export function situationsTile(lang) {
-  const list = situationsFor(lang);
-  return list.length ? { id: 'situations', emoji: list[0].emoji || '🛒', name: t('title', lang), count: list.reduce((n, s) => n + s.dialogues.length, 0) } : null;
+  const m = META[lang];
+  return m && m.count ? { id: 'situations', emoji: m.emoji, name: t('title', lang), count: m.count } : null;
 }
 
 /** The list of the language's situations: one big tile each (emoji + name); a tile opens the dialogues of that situation. */
 export function openSituations(game, lang) {
   ensureStyle();
   const sh = game.sh;
+  if (!situationsFor(lang).length) { loadSituations(sh.base, lang).then((ok) => { if (ok) openSituations(game, lang); else game._learnHome(); }); return; }
   sh.clear();
   sh.layer.append(h('div', { class: 'lk-top' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); game._learnHome(); } }, '→'), h('span'), sh.soundBtn()));
   const tiles = situationsFor(lang).map((s) => h('button', { class: 'sit-tile', dir: 'ltr', onclick: () => { sh.sound.play('tap'); openSituation(game, lang, s); } },
