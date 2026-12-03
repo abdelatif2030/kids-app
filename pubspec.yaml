@@ -576,14 +576,24 @@ flutter:
     - assets/games/girls_world/snd/
     - assets/games/girls_world/art/
     - assets/games/butterfly_garden/
+    - assets/games/butterfly_garden/voice/ar/
+    - assets/games/butterfly_garden/voice/en/
     - assets/games/butterfly_garden/art/
     - assets/games/cupcake_shop/
+    - assets/games/cupcake_shop/voice/ar/
+    - assets/games/cupcake_shop/voice/en/
     - assets/games/cupcake_shop/art/
     - assets/games/little_salon/
+    - assets/games/little_salon/voice/ar/
+    - assets/games/little_salon/voice/en/
     - assets/games/little_salon/art/
     - assets/games/baby_and_pet/
+    - assets/games/baby_and_pet/voice/ar/
+    - assets/games/baby_and_pet/voice/en/
     - assets/games/baby_and_pet/art/
     - assets/games/little_princess_dress/
+    - assets/games/little_princess_dress/voice/ar/
+    - assets/games/little_princess_dress/voice/en/
     - assets/games/little_princess_dress/art/
     - assets/games/sunset_highway/art/
     - assets/games/sections/
