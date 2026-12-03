@@ -90,3 +90,67 @@ consecutive clean rounds) must confirm `elementFromPoint` now returns
 on `ai/moss-work`; `feature/rehlaty` still carries the defect until a merge
 (register row 11 gap), and Barq's recheck waiter keys off origin, so it will only
 pick this up once the commit is pushed by the normal approval route.
+
+---
+
+## D1 second fix — the tap's `click` never fires (2026-12-03)
+
+**Barq's cycle-1 evidence on the pushed first fix (remote `743009c5de`, game.js
+MD5 `f742bc2de…`, 2026-12-02 17:43:59Z, 844×390):** the hit-test now passes —
+`elementFromPoint` returns `BUTTON.hf-round` — but a real tap still leaves
+`mode=map` («D1 STILL BROKEN», measured twice, 0 page errors, L1 itself winnable
+in the same harness). So the first fix cured the *hit-test* layer of D1 and a
+second, independent layer remained: the tap reaches the button, but the
+activation event the button listened for never fires.
+
+**Diagnosis (this session, headless Chromium 158 + Puppeteer 25 driven over CDP,
+game served standalone from this repo at 844×390):**
+
+- Static trace of the whole click path: the button's only activation was a
+  `click` listener (attached by `h()` in `src/ui.js`); `showMenu()` itself is
+  sound (verified live from menu, pause and results entries). No file in this
+  repo's click path (`src/*`, `boot.js`, `../nozoom.js`, `../shared_controls.js`,
+  `../menubg.js`, `../three_shared.js`) cancels `touchend` or otherwise
+  suppresses clicks — all read line by line.
+- The pre-fix build navigates correctly in ~30 clean-environment scenarios
+  (CDP mouse and touch taps, Puppeteer `mouse.click`/`handle.click()`/
+  `touchscreen.tap`, mobile emulation, DSF 2, fast clicks, 4× CPU throttling,
+  mid-session resizes, entries via menu/pause/results, drag-play before the
+  test). The failure is therefore **not** reproducible from the game tree alone.
+- The failure **is** reproduced exactly — same signature as Barq's (hit-test
+  returns the button, real tap leaves `mode=map`, zero errors, programmatic
+  `.click()` still works) — the moment a single non-passive `touchend`
+  `preventDefault()` exists anywhere in the document: a tap's compatibility
+  `click` is synthesized *after* `touchend`, and cancelling `touchend` silently
+  swallows it. Mouse input is immune (native events), which matches the
+  touch-first recheck failing while desktop-style checks pass. Which component
+  of Barq's serving/harness stack performs that cancellation lives on his VM
+  and is **غير مؤكد** from here; the game-side root cause is certain: this
+  navigation depended solely on the one event a touch stack is allowed to
+  suppress.
+
+**The fix (this commit):** in `showMap()` (`game_src/hungry_frog/src/main.js`)
+the back button now navigates on **`pointerdown`** — which fires before the
+suppression point in both touch and mouse sequences — via a guarded `goBack`
+closure; the `click` listener is kept as a fallback for keyboard and
+programmatic activation (so `boot.js` `__gameBack`'s `.click()` keeps working).
+The z-index/DOM-order fix from 2026-12-02 stays (hit priority is still what
+routes the press to the button). No `boot.js` change was needed. Rebuilt
+`assets/games/hungry_frog/game.js`: MD5 `f742bc2de…` →
+`295273585856ee3dbd78df9b89b784ac` (141,148 B, +81 B vs the previous build).
+
+**Verification on the fixed build (same headless harness, fresh browser
+profile):** tap under `touchend` suppression → `menu` ✅ (the reproduced
+failure, now cured); clean touch tap → `menu` ✅; clean mouse click → `menu`
+✅; programmatic `.click()` → `menu` ✅; `window.__gameBack()` → `true` +
+`menu` ✅; map node click still starts level 1 (`play`) ✅; pause → map → back
+→ `menu` ✅; 0 exceptions throughout. `npm test` 7/7 pass; build green.
+
+**What Barq should re-test:** the standard D1 protocol on this build — real
+tap/click on the map back button at 844×390, 1024×768, 1366×1024 and portrait:
+`elementFromPoint` → `BUTTON.hf-round` **and** the tap returns to the menu
+(`mode=menu`), two consecutive clean rounds. If his harness can log it, the
+event stream at the button (`pointerdown` vs `click`) will show which event
+his stack delivers — useful confirmation of the diagnosis, not a condition
+for the fix.
+

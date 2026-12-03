@@ -387,9 +387,22 @@ class Game {
         h('span', { class: 'nm' }, name(lv), h('small', {}, `👑 ${name(BOSS[lv.bossKind])}`)),
         h('span', { class: 'st' }, '⭐'.repeat(st) + '☆'.repeat(3 - st)));
     });
+    // D1 second fix (2026-12-03): navigate on pointerdown, not on the compatibility `click` alone.
+    // A tap's `click` is synthesized after touchend and anything in the touch stack that cancels
+    // touchend (webview gesture layers, dblclick/touch guards) silently swallows it — the button
+    // is hit-tested correctly yet never activates (Barq cycle 1 on 743009c5de: elementFromPoint →
+    // BUTTON.hf-round, real tap left mode=map, 0 errors; reproduced locally by cancelling
+    // touchend). pointerdown fires before that suppression point in both touch and mouse
+    // sequences. The click listener stays as a guarded fallback for keyboard/programmatic
+    // activation (boot.js __gameBack uses .click()).
+    const backBtn = h('button', { class: 'hf-round hf-back', style: this._tl(), 'aria-label': t('back') }, getLang() === 'en' ? '←' : '→');
+    let backDone = false;
+    const goBack = () => { if (backDone) return; backDone = true; this.showMenu(); };
+    backBtn.addEventListener('pointerdown', goBack);
+    backBtn.addEventListener('click', goBack);
     this.layer.append(
       h('div', { class: 'hf-dim' }, h('div', { class: 'hf-card' }, h('div', { class: 'hf-ribbon green' }, t('map')), h('div', { class: 'hf-map' }, nodes))),
-      h('button', { class: 'hf-round hf-back', style: this._tl(), 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
+      backBtn,
       this._hintEl(),
     );
   }
