@@ -1,6 +1,8 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// The parent's switches for the voice navigator. Local only. Off by default, per child. No words and no results are ever kept here:
+import '../demo/demo_mode.dart';
+
+/// The parent's switches for the voice navigator. Local only. Off by default, per child (only the web DEMO build, which cannot listen, starts with it on so the owner can see it without opening Parent settings). No words and no results are ever kept here:
 /// only "is it on", "was the short explanation shown" and "did the adult say no to the microphone".
 class VoiceNavPrefs {
   VoiceNavPrefs._();
@@ -8,7 +10,7 @@ class VoiceNavPrefs {
   static const _explained = 'voice_nav_explained';
   static const _denied = 'voice_nav_denied';
 
-  static Future<bool> enabledFor(String childId) async => (await SharedPreferences.getInstance()).getBool(_on(childId)) ?? false;
+  static Future<bool> enabledFor(String childId) async => (await SharedPreferences.getInstance()).getBool(_on(childId)) ?? DemoMode.enabled;
   static Future<void> setEnabled(String childId, bool v) async => (await SharedPreferences.getInstance()).setBool(_on(childId), v);
 
   static Future<bool> explained() async => (await SharedPreferences.getInstance()).getBool(_explained) ?? false;
