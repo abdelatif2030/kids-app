@@ -36,13 +36,14 @@ export const CSS = `
 @keyframes gkidle{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u)*-.7))}}
 .gk-idle{animation:gkidle 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gk-idle{animation:none}}
-.gk-btn{min-height:max(56px,calc(var(--u)*13));padding:0 calc(var(--u)*6);border-radius:999px;border:calc(var(--u)*.7) solid #fff;background:linear-gradient(180deg,#ff8ac8,#d84aa0);color:#fff;font-weight:900;font-size:calc(var(--u)*5.4);box-shadow:0 calc(var(--u)*.9) 0 #a82a78;cursor:pointer;font-family:inherit}
+.gk-btn{min-height:max(56px,calc(var(--u)*10.5));padding:0 calc(var(--u)*6);border-radius:999px;border:calc(var(--u)*.7) solid #fff;background:linear-gradient(180deg,#ff8ac8,#d84aa0);color:#fff;font-weight:900;font-size:calc(var(--u)*5.4);box-shadow:0 calc(var(--u)*.9) 0 #a82a78;cursor:pointer;font-family:inherit}
 .gk-btn.go{background:linear-gradient(180deg,#7ae88a,#2ab85a);box-shadow:0 calc(var(--u)*.9) 0 #1a8a3a}
 .gk-btn:active{transform:translateY(2px) scale(.97)}
 .gk-dim{position:absolute;inset:0;background:rgba(80,20,80,.45);display:flex;align-items:center;justify-content:center;z-index:20}
-.gk-card{background:linear-gradient(180deg,#fff0fa,#ffd8f0);border:calc(var(--u)*.8) solid #fff;border-radius:calc(var(--u)*5);padding:calc(var(--u)*4);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*4) rgba(120,20,100,.4);text-align:center;max-width:92%}
-.gk-places{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*2.4);margin-top:calc(var(--u)*2)}
-.gk-place{min-width:calc(var(--u)*24);min-height:calc(var(--u)*19);border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;color:#fff;font-weight:900;font-size:calc(var(--u)*4.4);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.6);cursor:pointer;padding:calc(var(--u)*1);background-size:cover;background-position:center;text-shadow:0 2px 3px rgba(0,0,0,.6);box-shadow:0 calc(var(--u)*.7) 0 rgba(120,30,100,.5);font-family:inherit}
+.gk-card{background:linear-gradient(180deg,#fff0fa,#ffd8f0);border:calc(var(--u)*.8) solid #fff;border-radius:calc(var(--u)*5);padding:calc(var(--u)*2.6);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*4) rgba(120,20,100,.4);text-align:center;max-width:92%;max-height:96%;max-height:96dvh;min-height:0;overflow-y:auto}
+.gk-places{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.8);margin-top:calc(var(--u)*1.2)}
+.gk-place{min-width:calc(var(--u)*24);min-height:calc(var(--u)*13);border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;color:#fff;font-weight:900;font-size:calc(var(--u)*3.9);line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.6);cursor:pointer;padding:calc(var(--u)*.7);background-size:cover;background-position:center;text-shadow:0 2px 3px rgba(0,0,0,.6);box-shadow:0 calc(var(--u)*.7) 0 rgba(120,30,100,.5);font-family:inherit}
+.gk-card .gk-title{font-size:calc(var(--u)*4.4)}
 .gk-place.on{outline:calc(var(--u)*.8) solid #ffe06a}
 .gk-place i{font-style:normal;font-size:calc(var(--u)*7)}
 .gk-stars{font-size:calc(var(--u)*11);filter:drop-shadow(0 3px 0 rgba(180,100,0,.4));animation:gkpop .6s ease-out}
@@ -58,6 +59,8 @@ export const CSS = `
 @keyframes gkfairy{0%{opacity:0;transform:translateY(8px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1)}80%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-14px)}}
 @keyframes gkb{0%{transform:scale(1)}35%{transform:scale(1.14)}70%{transform:scale(.96)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.gk-stars,.gk-spark,.gk-bounce{animation:none}}
+/* short landscape screens (phones at 844x390 and below): the places card must fit whole — title, all six places and the OK button (G6 cert, baby_and_pet cycle 1: the card overflowed the viewport at every size, worst at 844x390 where the title and OK were cut) */
+@media (max-height:500px){.gk-card{padding:calc(var(--u)*2.2)}.gk-places{gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*1.2)}.gk-place{min-height:calc(var(--u)*11.5);font-size:calc(var(--u)*3.8)}.gk-place i{font-size:calc(var(--u)*5.4)}.gk-btn{min-height:52px}}
 `;
 
 export const STAGE_FALLBACK = [
@@ -69,8 +72,18 @@ export const STAGE_FALLBACK = [
  * opts: { post, lang, title, places:[{ar,en,emoji}], bgs:[img|null x6], onPlace(i) }
  * returns { root, layer, setBg(i), say(text), sparkle(x,y), finish(onAgain,line), openPlaces(), place, dispose() }
  */
+import { VoiceCoach } from '../../../cozy_kit/voice.js';
+
+const TODDLER_CLIPS = { trick: 3, win: 2 };
+
 export function makeStage(el, opts) {
   const { post, lang, title, places, bgs, onPlace } = opts;
+  // Spoken praise for the youngest players (owner instruction 2026-11-27 supersedes the
+  // 2026-11-22 melody-only note): the fairy's lines are now also spoken aloud by VoiceCoach,
+  // with pre-generated clips in each game's own voice/ folder; the melody and fairy stay.
+  const voice = new VoiceCoach({ base: opts.base || './', lang, girl: true, clips: TODDLER_CLIPS });
+  const voiceArm = () => voice.unlock();
+  document.addEventListener('pointerdown', voiceArm, true);
   if (!document.getElementById('gk-style')) document.head.append(h('style', { id: 'gk-style' }, CSS));
   const en = lang === 'en';
   const root = h('div', { class: 'gk-root', dir: en ? 'ltr' : 'rtl' });
@@ -103,8 +116,8 @@ export function makeStage(el, opts) {
     root.append(e);
     setTimeout(() => e.remove(), 2500);
   };
-  // no spoken voice (owner 2026-11-22): every reward is a note of an interactive melody, plus the little fairy
-  const say = (t) => { if (t) { music.tap(); fairy(); } };
+  // every reward is a note of an interactive melody, the little fairy, and a spoken praise line
+  const say = (t) => { if (t) { music.tap(); fairy(); voice.setMuted(music.muted); voice.say('trick'); } };
   const sparkle = (x, y, n = 8) => {
     music.pop();
     const r = root.getBoundingClientRect();
@@ -136,6 +149,7 @@ export function makeStage(el, opts) {
       h('button', { class: 'gk-btn go', onclick: () => { dim.remove(); onAgain(); } }, en ? 'Again!' : 'تاني!')));
     root.append(dim);
     music.success(); fairy();
+    voice.setMuted(music.muted); voice.say('win');
     post({ type: 'star' });
   };
   // progress dots under the title: how many looks / girls / friends / orders of this level are done (a level now takes several rounds)
@@ -146,5 +160,5 @@ export function makeStage(el, opts) {
     h('button', { class: 'gk-rb', 'aria-label': en ? 'Back' : 'رجوع', onclick: () => post({ type: 'exit' }) }, en ? '←' : '→'),
     h('div', { class: 'gk-title' }, title),
     h('button', { class: 'gk-rb p', 'aria-label': en ? 'Places' : 'الأماكن', onclick: openPlaces }, '🗺️')));
-  return { root, layer, setBg, say, sparkle, progress, finish, openPlaces, get place() { return place; }, dispose() { ro.disconnect(); root.remove(); } };
+  return { root, layer, setBg, say, sparkle, progress, finish, openPlaces, get place() { return place; }, dispose() { ro.disconnect(); voice.dispose(); document.removeEventListener('pointerdown', voiceArm, true); root.remove(); } };
 }

@@ -103,6 +103,8 @@ flutter:
     - assets/games/clips/
     - assets/games/game_bg.webp
     - assets/games/carnival_race/
+    - assets/games/carnival_race/voice/en/
+    - assets/games/carnival_race/voice/ar/
     - assets/games/carnival_race/models/
     - assets/games/carnival_race/models/Textures/
     - assets/games/carnival_race/art/
@@ -144,6 +146,8 @@ flutter:
     - assets/games/fox_family/skin/
     - assets/games/fox_family/art/
     - assets/games/air_race/
+    - assets/games/air_race/voice/en/
+    - assets/games/air_race/voice/ar/
     - assets/games/air_race/art/
     - assets/games/air_race/skin/
     - assets/games/zombie_rooftop/
@@ -509,6 +513,8 @@ flutter:
     - assets/games/dune_titans/models/
     - assets/games/dune_titans/models/Textures/
     - assets/games/castaway_raft/
+    - assets/games/castaway_raft/voice/en/
+    - assets/games/castaway_raft/voice/ar/
     - assets/games/winter_camp/
     - assets/games/rain_circuit/
     - assets/games/rain_circuit/voice/ar/
@@ -519,6 +525,8 @@ flutter:
     - assets/games/rain_circuit/skin/
     - assets/games/squad_shooter/
     - assets/games/archer_bridge/
+    - assets/games/archer_bridge/voice/en/
+    - assets/games/archer_bridge/voice/ar/
     - assets/games/alien_sky/
     - assets/games/alien_sky/skin/
     - assets/games/alien_sky/art/
@@ -561,6 +569,8 @@ flutter:
     - assets/games/ice_rink/art/
     - assets/games/dino_grow/
     - assets/games/card_battle/
+    - assets/games/card_battle/voice/en/
+    - assets/games/card_battle/voice/ar/
     - assets/games/card_battle/art/
     - assets/games/viking_sling/
     - assets/games/viking_sling/art/
@@ -582,6 +592,8 @@ flutter:
     - assets/games/hamster_warrior/
     - assets/games/hamster_warrior/art/
     - assets/games/ball_scoop/
+    - assets/games/ball_scoop/voice/en/
+    - assets/games/ball_scoop/voice/ar/
     - assets/games/ball_scoop/skin/
     - assets/games/ball_scoop/art/
     - assets/games/ice_dragon/

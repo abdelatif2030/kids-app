@@ -4,8 +4,11 @@
 // floating rings, under bridges and around rock pillars, against three rival planes. Drag to steer, rings charge the
 // boost. No network, no links, no ads, no tracking. Everything drawn and played from code.
 import * as THREE from 'three';
-import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave } from './sim.js';
+import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave, postcards } from './sim.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const AIR_CLIPS = { go: 2, nitro: 3, pickup: 2, bump: 3, lap: 2, win: 2, lose: 2, count: 1 };
 import { makePlane, makeRing, ringGeometry, Instancer, palm, pine, island, cliff, mountain, cloud, makeBridge, makePillar, makeArch, makeSky, makeSun } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name, clock } from './i18n.js';
@@ -22,7 +25,26 @@ const webglOk = () => {
 };
 const rng = (seed) => { let x = seed >>> 0 || 1; return () => { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; return (x >>> 0) / 4294967296; }; };
 const V = (a) => new THREE.Vector3(a[0], a[1], a[2]);
-const FOG = { lagoon: 0xbfe6fa, glacier: 0xc8dcf0, sunset: 0xffc8a0 };
+const FOG = { lagoon: 0xbfe6fa, glacier: 0xc8dcf0, sunset: 0xffc8a0, desert: 0xf2ddb0 };
+// Certification Sweep C: per-course backdrop grade (code-only, the owner's paintings are
+// never touched). The 9 courses share 5 panorama paintings and 3 worlds, so before this
+// table the sky, fog and sea/sand were keyed by WORLD only: courses 3/4/7/9 were all the
+// same lagoon, 2/6 the same desert, 1/5/8 the same sunset, and the reused paintings
+// (6=pano2, 7=pano4, 8=pano5, 9=pano3) made the southern stops near-duplicates of their
+// donors. Every course now gets its own fog colour, sky tint, pano tint and ground tint;
+// a test in test/backdrop.test.js pins all 9 (fog, skyTint, panoTint, groundTint) distinct
+// and every reused pano graded away from its donor. One row per course, in course order.
+const COURSE_LOOK = [
+  { fog: 0xffc8a0, skyTint: 0xffffff, panoTint: 0xffffff, groundTint: 0xffffff }, // 1 Cairo Airport — sunset, as painted
+  { fog: 0xf2ddb0, skyTint: 0xf4f8ff, panoTint: 0xffffff, groundTint: 0xffffff }, // 2 New Capital — desert noon, cooler sky
+  { fog: 0xbfe6fa, skyTint: 0xffffff, panoTint: 0xffffff, groundTint: 0xffffff }, // 3 Alex Library — lagoon morning, as painted
+  { fog: 0xa8ecd8, skyTint: 0xd8fff2, panoTint: 0xeafffa, groundTint: 0xc8f0e0 }, // 4 Montaza — lagoon midday, greener sea
+  { fog: 0xffb070, skyTint: 0xffd9b0, panoTint: 0xffe2c0, groundTint: 0xffe8d8 }, // 5 Baron Palace — deep gold sunset
+  { fog: 0xe8b060, skyTint: 0xffe0b0, panoTint: 0xffd9a0, groundTint: 0xf0d9a0 }, // 6 Luxor — desert golden hour (pano2 graded away from 2)
+  { fog: 0xc8e8c0, skyTint: 0xe8ffd8, panoTint: 0xf2ffe8, groundTint: 0xd8f0c8 }, // 7 Aswan — Nile dawn green (pano4 graded away from 4)
+  { fog: 0xd8a0c8, skyTint: 0xe0c0ff, panoTint: 0xf0d0ff, groundTint: 0xd8c8e8 }, // 8 Abu Simbel — violet dusk (pano5 graded away from 5)
+  { fog: 0x9adcf8, skyTint: 0xc0e8ff, panoTint: 0xd8f4ff, groundTint: 0xa8e0f8 }, // 9 Hurghada — vivid Red Sea azure (pano3 graded away from 3)
+];
 const RIVAL_COLORS = { jet: '#2a6ad8', racer: '#ffffff', biplane: '#ffc21a' };
 
 class Game {
@@ -36,6 +58,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: AIR_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('ar-style')) document.head.append(h('style', { id: 'ar-style', text: CSS }));
     this.root = h('div', { class: 'ar-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -121,22 +147,27 @@ class Game {
     const world = c.world;
     this.sound.setWorld(world);
     const s = (this.scene = new THREE.Scene());
-    s.fog = new THREE.Fog(FOG[world], 160, 760);
-    s.add(makeSky(world));
-    { // the level's painted backdrop (art/pano<N>.webp, N = 1..5): a mirrored ring that follows the camera
-      const tex = new THREE.TextureLoader().load(`${this.base}art/pano${(i % 5) + 1}.webp`, () => { ring.visible = true; });
+    const look = COURSE_LOOK[i] || COURSE_LOOK[0]; // Sweep C per-course grade
+    s.fog = new THREE.Fog(look.fog, 160, 760);
+    const skyMesh = makeSky(world);
+    skyMesh.material.color.set(look.skyTint); // multiplies the vertex-colour gradient
+    s.add(skyMesh);
+    { // the course's own painted backdrop (art/pano<N>.webp, N = the course's pano field — each painting
+      // depicts that course's real landmark: airport, New Capital, Alex Library, Montaza, Baron Palace)
+      const tex = new THREE.TextureLoader().load(`${this.base}art/pano${c.pano}.webp`, () => { ring.visible = true; });
       tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.MirroredRepeatWrapping; tex.repeat.set(2, 0.66); tex.offset.set(0, 0.34);
-      const ring = new THREE.Mesh(new THREE.CylinderGeometry(800, 800, 560, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }));
+      const ring = new THREE.Mesh(new THREE.CylinderGeometry(800, 800, 560, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, color: look.panoTint, side: THREE.BackSide, fog: false }));
       ring.visible = false; ring.renderOrder = -9; this.panoMesh = ring; s.add(ring);
     }
     this.sun = makeSun(world);
     s.add(this.sun);
-    s.add(new THREE.HemisphereLight(0xffffff, world === 'glacier' ? 0x4a6a3a : 0x2a8ab0, 1.6));
+    s.add(new THREE.HemisphereLight(0xffffff, world === 'glacier' ? 0x4a6a3a : world === 'desert' ? 0x9a8a5a : 0x2a8ab0, 1.6));
     const light = new THREE.DirectionalLight(world === 'sunset' ? 0xffd2a0 : 0xfff6e0, 1.9);
     light.position.set(-300, 400, 200);
     s.add(light);
-    // the ground: sea for the islands, green valleys for the mountain pass
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(1400, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: world === 'glacier' ? 0x4f8f3f : world === 'sunset' ? 0x2a86b8 : 0x18a6d6 }));
+    // the ground: sea for the coastal courses, sand for the desert capital, green valleys for the mountain pass
+    const groundCol = new THREE.Color(world === 'glacier' ? 0x4f8f3f : world === 'desert' ? 0xdcbc7f : world === 'sunset' ? 0x2a86b8 : 0x18a6d6).multiply(new THREE.Color(look.groundTint));
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(1400, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: groundCol }));
     s.add(ground);
     this.water = world !== 'glacier' ? ground : null;
     // scenery around the course (instanced so phones stay smooth)
@@ -368,6 +399,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -402,13 +434,43 @@ class Game {
       this.save.best[c.id] ? h('span', { class: 'lp' }, `⏱ ${clock(this.save.best[c.id])}`) : null,
       h('span', { class: 'lp' }, t('laps')));
     });
+    const cardsGot = postcards(this.save).filter((e) => e.got).length;
     this.layer.append(
       h('button', { class: 'ar-round', style: this._corner(), 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
       h('div', { class: 'ar-dim', style: 'background:rgba(8,14,30,.25)' },
         h('div', { class: 'ar-card' },
           h('h2', { class: 'ar-big' }, '✈️ ', t('title')),
           h('div', { class: 'ar-courses' }, list),
+          h('button', { class: 'ar-cbtn alt', onclick: () => this.showPostcards() }, '✉️ ', t('postcards'), ' ', num(cardsGot), '/', num(COURSES.length)),
           h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(Math.min(this.save.unlocked, COURSES.length) - 1) }, '▶ ', t('play')))),
+      this._toastEl(),
+    );
+  }
+
+  /** Postcard album: one card per stop on the tour, derived from the save (postcards()). An earned card shows
+   *  the stop's own panorama painting, its name and a true one-line fact; a card not yet earned stays a
+   *  silhouette secret. Read-only — nothing new is stored. */
+  showPostcards() {
+    this.mode = 'postcards';
+    this._clear();
+    const en = getLang() === 'en';
+    const cards = postcards(this.save).map((e) => {
+      const c = e.course;
+      const pic = h('img', { class: `ar-cardpic${e.got ? '' : ' lock'}`, src: `${this.base}art/pano${c.pano}.webp`, alt: '' });
+      if (!e.got) return h('div', { class: 'ar-postcard lock' }, pic,
+        h('div', { class: 'pc-nm' }, '✉️ ', '؟؟؟'),
+        h('div', { class: 'pc-fact' }, t('cardLocked')));
+      return h('div', { class: 'ar-postcard' }, pic,
+        h('div', { class: 'pc-nm' }, name(c), ' ', h('span', { class: 'pc-stars' }, '★'.repeat(e.stars) + '☆'.repeat(3 - e.stars))),
+        h('div', { class: 'pc-fact' }, en ? e.fact.en : e.fact.ar));
+    });
+    this.layer.append(
+      h('div', { class: 'ar-dim', style: 'background:rgba(8,14,30,.45)' },
+        h('div', { class: 'ar-card wide' },
+          h('h2', {}, '✉️ ', t('postcards')),
+          h('div', { class: 'ar-sub' }, t('postcardsSub')),
+          h('div', { class: 'ar-postcards' }, cards),
+          h('button', { class: 'ar-cbtn alt', onclick: () => this.showMenu() }, t('menu')))),
       this._toastEl(),
     );
   }
@@ -472,6 +534,8 @@ class Game {
     const i = this.courseIndex;
     const c = COURSES[i];
     this.mode = 'results';
+    this.voice.say(r.place === 1 ? 'win' : 'lose');
+    const firstFinish = this.save.stars[c.id] === undefined; // this finish earns the stop's postcard
     this.save.stars[c.id] = Math.max(this.save.stars[c.id] ?? 0, r.stars);
     if (!this.save.best[c.id] || r.time < this.save.best[c.id]) this.save.best[c.id] = Math.round(r.time * 100) / 100;
     if (i + 2 > this.save.unlocked && i + 1 < COURSES.length) this.save.unlocked = i + 2;
@@ -484,6 +548,7 @@ class Game {
       h('h2', {}, last ? t('allDone') : t('finish')),
       h('div', { style: 'font-weight:900;font-size:calc(var(--u)*3.6);text-align:center' }, `${t('place')} ${num(r.place)}   ⏱ ${clock(r.time)}   ⭕ ${num(r.rings)}/${num(r.of)}`),
       h('div', { class: 'ar-row3' }, ['s1', 's2', 's3'].map((k, n) => h('div', { class: got[n] ? '' : 'off' }, h('b', {}, '⭐'), t(k)))),
+      firstFinish ? h('div', { class: 'ar-newcard' }, '✉️ ', t('cardNew'), ' ', name(c), '!') : null,
       h('div', { style: 'display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center' },
         !last ? h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(i + 1) }, t('next'), ' ▶') : h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(0) }, '▶ ', t('playAgain')),
         h('button', { class: 'ar-cbtn alt', onclick: () => this.startCourse(i) }, '↻ ', t('again')),
@@ -513,20 +578,21 @@ class Game {
     const events = race.step(dt);
     for (const e of events) {
       switch (e.type) {
-        case 'count': this.sound.play('count'); this._count(num(e.n)); break;
-        case 'go': this.sound.play('go'); this._count(t('go')); break;
+        case 'count': this.sound.play('count'); if (e.n >= 3) this.voice.say('count'); this._count(num(e.n)); break;
+        case 'go': this.sound.play('go'); this.voice.say('go'); this._count(t('go')); break;
         case 'ring':
           this.sound.play('ring', e);
+          this.voice.say('pickup');
           if (e.full) this.sound.play('full');
           this.ringModels[e.k].userData.flash = 0.45;
           if (e.golden) this._pop('+ ⚡');
           if (e.full && !this.toldBoost) { this.toldBoost = true; this.toast(t('boostNow'), 2.4); }
           break;
         case 'miss': this.sound.play('miss'); break;
-        case 'boost': this.sound.play('boost'); break;
-        case 'bump': this.sound.play('bump'); this.shake = 0.6; this._pop(t('bump')); break;
+        case 'boost': this.sound.play('boost'); this.voice.say('nitro'); break;
+        case 'bump': this.sound.play('bump'); this.voice.say('bump'); this.shake = 0.6; this._pop(t('bump')); break;
         case 'edge': if (!this._edgeT || time - this._edgeT > 0.6) { this.sound.play('edge'); this._edgeT = time; } break;
-        case 'lap': this.sound.play('lap'); this.toast(t('lapNow'), 2); break;
+        case 'lap': this.sound.play('lap'); this.voice.say('lap'); this.toast(t('lapNow'), 2); break;
         case 'finish':
           this.sound.play('finish');
           this._count('🏁');
@@ -673,7 +739,7 @@ class Game {
     this._adapt(dt);
     if (!this.race) return;
     if (this.mode === 'play' && !this.paused) this._playFrame(dt, time);
-    else if (this.mode === 'results') { this.race.step(dt); this._sync(dt, time); } else if (this.mode === 'menu') {
+    else if (this.mode === 'results') { this.race.step(dt); this._sync(dt, time); } else if (this.mode === 'menu' || this.mode === 'postcards') {
       // parked in the menu: idle engines, slow orbit
       this.race.player.speed = 0;
       this._sync(dt, time);
@@ -703,6 +769,8 @@ class Game {
   dispose() {
     clearInterval(this._pill);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
       if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });

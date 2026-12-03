@@ -2,11 +2,30 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A little castaway on a raft throws a hook to grab floating planks, barrels, crates and golden bottles, then builds a
 // bigger raft, a sail, a fishing spot and a hut, scares off a hungry shark, and lands on an island with treasure.
-// Eight levels. 2D canvas; all art and sound made in code. No network, no links, nothing is lost for good.
-import { Voyage, LEVELS, COST, MAX_TILES, RAFT, normalizeSave } from './sim.js';
+// Twelve levels. 2D canvas; all art and sound made in code. No network, no links, nothing is lost for good.
+import { Voyage, LEVELS, COST, MAX_TILES, RAFT, normalizeSave, logbookEntries } from './sim.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const RAFT_CLIPS = { go: 2, pickup: 2, charge: 2, trick: 2, near: 2, bump: 2, win: 2 };
+// Certification Sweep C: per-stop sea looks (see _draw). One row per stop, in stop
+// order; stops 6 and 11 are the storm voyages and sail slate-grey water.
+const STOP_LOOK = [
+  { sea: ['#2a9ae0', '#1a5eb8'], wave: 'rgba(255,255,255,.18)', isle: 'rgba(16,90,80,.35)' },
+  { sea: ['#2ea8d8', '#1a62b0'], wave: 'rgba(255,255,255,.20)', isle: 'rgba(20,95,85,.32)' },
+  { sea: ['#2694d8', '#165aa8'], wave: 'rgba(255,255,255,.16)', isle: 'rgba(40,80,95,.38)' },
+  { sea: ['#2a90cc', '#1a529c'], wave: 'rgba(255,255,255,.18)', isle: 'rgba(45,85,90,.36)' },
+  { sea: ['#2ab0c8', '#1468a8'], wave: 'rgba(255,255,255,.22)', isle: 'rgba(14,95,90,.34)' },
+  { sea: ['#5a7a94', '#34506c'], wave: 'rgba(255,255,255,.28)', isle: 'rgba(40,60,75,.45)' },
+  { sea: ['#34a8dc', '#1e66b4'], wave: 'rgba(255,255,255,.19)', isle: 'rgba(22,98,84,.33)' },
+  { sea: ['#2a9ad8', '#1858a0'], wave: 'rgba(255,240,200,.22)', isle: 'rgba(30,90,80,.35)' },
+  { sea: ['#28a4e4', '#1c62bc'], wave: 'rgba(255,255,255,.21)', isle: 'rgba(16,92,78,.36)' },
+  { sea: ['#228cd0', '#144e94'], wave: 'rgba(255,255,255,.15)', isle: 'rgba(48,82,92,.40)' },
+  { sea: ['#647e90', '#38506a'], wave: 'rgba(255,255,255,.30)', isle: 'rgba(44,62,74,.46)' },
+  { sea: ['#2eb4d0', '#1660a4'], wave: 'rgba(255,244,205,.24)', isle: 'rgba(18,96,88,.34)' },
+];
 
 const CSS = css('cr', '#3aa8d8', '#1a6a98', '#ffd23a');
 const ICON = { wood: '🪵', crate: '📦', barrel: '🛢️', bottle: '🍾' };
@@ -19,11 +38,16 @@ class Game {
     this.post = post || (() => {});
     setLang(config.lang);
     setGirl(config.gender === 'girl');
+    this.girl = config.gender === 'girl'; // the Game itself must remember: the win line depends on it
     this.age = Number(config.age) || 5;
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: RAFT_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('cr-style')) document.head.append(h('style', { id: 'cr-style' }, CSS));
     this.root = h('div', { class: 'cr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -100,7 +124,7 @@ class Game {
       const lock = l.id > this.save.unlocked;
       const st = this.save.stars[l.id] || 0;
       return h('button', { class: `cr-lv${lock ? ' lock' : ''}`, 'aria-label': `${t('level')} ${l.id}`, onclick: () => { if (lock) { this.hint(t('locked')); return; } this.sound.play('tap'); this.start(i); } },
-        h('i', {}, lock ? '🔒' : ['🌴', '🪵', '🦈', '🪨', '🪸', '⛈️', '🐋', '💎'][i]),
+        h('i', {}, lock ? '🔒' : ['🌴', '🪵', '🦈', '🪨', '🪸', '⛈️', '🐋', '💎', '🌿', '🐘', '🪨', '🏛️'][i]),
         h('span', {}, num(l.id)),
         h('span', {}, '⭐'.repeat(st) || '·'));
     }));
@@ -109,7 +133,29 @@ class Game {
         h('div', { class: 'cr-logo' }, '🏝️ ', t('title')),
         h('div', { class: 'cr-small' }, t('tapSea')),
         lvs,
+        h('button', { class: 'cr-btn alt', onclick: () => { this.sound.play('tap'); this.showLogbook(); } }, t('logbook')),
         h('button', { class: 'cr-btn dark', onclick: () => this.post({ type: 'exit' }) }, t('exit')))));
+    this.hintEl = h('div', { class: 'cr-hint' });
+    this.layer.append(this.hintEl);
+    this._soundPill();
+  }
+
+  /** Stops logbook: a card per stop, derived from the save. Landed stops show
+   *  their name, stars and a true little fact; the rest stay secret. */
+  showLogbook() {
+    this.mode = 'logbook';
+    this._clear();
+    const en = getLang() === 'en';
+    const icons = ['🌴', '🪵', '🦈', '🪨', '🪸', '⛈️', '🐋', '💎', '🌿', '🐘', '🪨', '🏛️'];
+    const cards = logbookEntries(this.save).map(({ level, unlocked, stars }) => h('div', { class: 'cr-small', style: `width:100%;text-align:start;${unlocked ? '' : 'opacity:.55;filter:grayscale(1)'}` },
+      `${unlocked ? icons[level.id - 1] : '🔒'} ${num(level.id)}. ${unlocked ? (en ? level.en : level.ar) : '؟؟؟'}${unlocked && stars ? ` — ${'⭐'.repeat(stars)}` : ''}`,
+      h('div', {}, unlocked ? (en ? level.fact.en : level.fact.ar) : t('lockedFact'))));
+    this.layer.append(h('div', { class: 'cr-dim' },
+      h('div', { class: 'cr-card' },
+        h('div', { class: 'cr-title' }, t('logbook')),
+        h('div', { class: 'cr-small' }, t('logbookSub')),
+        ...cards,
+        h('button', { class: 'cr-btn dark', onclick: () => this.showMenu() }, t('menu')))));
     this.hintEl = h('div', { class: 'cr-hint' });
     this.layer.append(this.hintEl);
     this._soundPill();
@@ -124,6 +170,7 @@ class Game {
   }
 
   start(i) {
+    this.voice.say('go');
     this.levelIndex = i;
     this.v = new Voyage({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
     this.mode = 'play';
@@ -195,6 +242,7 @@ class Game {
     this.save.coins += v.reward;
     this.post({ type: 'save', save: this.save });
     this.sound.play('win');
+    this.voice.say('win');
     const row = (ok, text) => h('div', { class: 'cr-small', style: 'width:100%;text-align:start' }, ok ? '✅ ' : '▫️ ', text);
     const last = L.id >= LEVELS.length;
     this.layer.append(h('div', { class: 'cr-dim' }, h('div', { class: 'cr-card' },
@@ -210,7 +258,10 @@ class Game {
       h('button', { class: 'cr-btn dark', onclick: () => this.showMenu() }, t('menu')))));
   }
 
-  _girl() { return t('win_f') !== t('win_m') && false; }
+  /** Feminine win text only for a girl player, and only where the language actually
+   *  has a distinct feminine form (otherwise win_m and win_f read the same anyway).
+   *  Was: `... && false` — hard-wired off, so girls always got the boy's line. */
+  _girl() { return this.girl && t('win_f') !== t('win_m'); }
 
   // ---- loop ---------------------------------------------------------------------------------------------------------
 
@@ -236,16 +287,17 @@ class Game {
         case 'miss': this.sound.play('splash'); break;
         case 'got': {
           this.sound.play(e.what === 'bottle' ? 'bottle' : 'got');
+          this.voice.say(e.what === 'bottle' ? 'charge' : 'pickup');
           this.fx.push({ x: RAFT.x, y: RAFT.y - 0.1, text: e.what === 'bottle' ? '+🍾' : `+${e.n} ${t(e.what)}`, t: 0, life: 1.1 });
           break;
         }
         case 'needBuild': this.hint(t('needBuild'), 5000); break;
-        case 'sharkIn': this.sound.play('sharkIn'); this.hint(t('shark'), 4000); break;
-        case 'sharkWarn': this.sound.play('sharkIn'); break;
-        case 'bitten': this.sound.play('bite'); this.fx.push({ x: RAFT.x + 0.1, y: RAFT.y, text: e.wood ? `-1 ${t('wood')}` : '', t: 0, life: 1.2 }); this.hint(t('bitten'), 1800); break;
-        case 'scare': this.sound.play('scare'); this.hint(t('scared'), 2200); break;
-        case 'fish': this.sound.play('fish'); this.fx.push({ x: RAFT.x + 0.22, y: RAFT.y - 0.05, text: `+${num(e.n)} 🐟`, t: 0, life: 1.1 }); break;
-        case 'landing': this.sound.play('land'); break;
+        case 'sharkIn': this.sound.play('sharkIn'); this.voice.say('near'); this.hint(t('shark'), 4000); break;
+        case 'sharkWarn': this.sound.play('sharkIn'); this.voice.say('near'); break;
+        case 'bitten': this.sound.play('bite'); this.voice.say('bump'); this.fx.push({ x: RAFT.x + 0.1, y: RAFT.y, text: e.wood ? `-1 ${t('wood')}` : '', t: 0, life: 1.2 }); this.hint(t('bitten'), 1800); break;
+        case 'scare': this.sound.play('scare'); this.voice.say('trick'); this.hint(t('scared'), 2200); break;
+        case 'fish': this.sound.play('fish'); this.voice.say('pickup'); this.fx.push({ x: RAFT.x + 0.22, y: RAFT.y - 0.05, text: `+${num(e.n)} 🐟`, t: 0, life: 1.1 }); break;
+        case 'landing': this.sound.play('land'); this.voice.say('charge'); break;
         case 'done': this._result(); break;
         default: break;
       }
@@ -276,13 +328,22 @@ class Game {
     const H = this.ch;
     const v = this.mode === 'play' ? this.v : null;
     const tm = this.clock;
-    // water
+    // water — Certification Sweep C: every voyage used to sail the identical sea
+    // (one hard-coded gradient for all 12 stops). STOP_LOOK gives each stop its own
+    // sea colours, wave tint and horizon islets; the two storm stops sail slate-grey
+    // water. The island the child lands on still comes from the stop's isl kind.
+    const look = STOP_LOOK[(v ? v.level.id : 1) - 1] || STOP_LOOK[0];
     const grad = g.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, '#2a9ae0');
-    grad.addColorStop(1, '#1a5eb8');
+    grad.addColorStop(0, look.sea[0]);
+    grad.addColorStop(1, look.sea[1]);
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
-    g.strokeStyle = 'rgba(255,255,255,.18)';
+    // distant islets on the horizon, tinted per stop
+    g.fillStyle = look.isle;
+    for (const [fx, fw, fh] of [[0.16, 0.13, 0.035], [0.55, 0.09, 0.026], [0.86, 0.15, 0.042]]) {
+      g.beginPath(); g.ellipse(W * fx, H * 0.055, W * fw, H * fh, 0, Math.PI, 0); g.fill();
+    }
+    g.strokeStyle = look.wave;
     g.lineWidth = Math.max(1.5, this.u * 0.35);
     const drift = v ? v.time * 0.05 : tm * 0.03;
     for (let i = 0; i < 34; i++) {
@@ -547,6 +608,8 @@ class Game {
   dispose() {
     cancelAnimationFrame(this.raf);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis);
     this.root.remove();

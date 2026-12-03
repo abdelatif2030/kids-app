@@ -65,6 +65,7 @@ const CSS = `
 .cu-opt img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
 .cu-dot{width:70%;height:70%;border-radius:50%;border:2px solid #fff;pointer-events:none}
 @media (max-aspect-ratio:1/1){.cu-baker{left:20%;height:calc(var(--u)*38);bottom:calc(var(--u)*48)}.cu-table{left:62%;bottom:calc(var(--u)*50);width:calc(var(--u)*36);height:calc(var(--u)*36)}.cu-guests{left:calc(var(--u)*2);right:calc(var(--u)*2);top:calc(var(--u)*14)}.cu-ribbon{flex-wrap:wrap;gap:calc(var(--u)*1.4)}.cu-step{height:calc(var(--u)*11);font-size:calc(var(--u)*3.6);padding:0 calc(var(--u)*2.4)}.cu-opts{bottom:calc(var(--u)*27)}.cu-opt{width:calc(var(--u)*19);height:calc(var(--u)*19)}}
+@media (max-height:500px){.cu-guests{top:calc(var(--u)*11)}.cu-guest{width:calc(var(--u)*10);height:calc(var(--u)*12)}}
 `;
 
 class Game {

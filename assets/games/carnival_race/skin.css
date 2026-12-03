@@ -18,3 +18,10 @@
 .cr-title{font-size:calc(var(--u)*6.6) !important}
 .cr-tracks{margin-top:calc(var(--u)*13) !important}
 .cr-track{min-height:calc(var(--u)*23) !important}
+/* Phase 2F: nine tracks — when the list holds more than six cards, shrink them so all three
+   rows fit above the garage button at every size (the six-card look above stays untouched). */
+.cr-center:has(.cr-tracks > :nth-child(7)){padding-top:calc(var(--u)*6) !important;padding-left:29% !important}
+.cr-tracks:has(> :nth-child(7)){margin-top:calc(var(--u)*1.5) !important;gap:calc(var(--u)*1.2) !important}
+.cr-tracks:has(> :nth-child(7)) .cr-track{width:calc(var(--u)*17) !important;min-height:calc(var(--u)*16) !important;padding:calc(var(--u)*2.2) calc(var(--u)*2) calc(var(--u)*2.6) !important}
+.cr-tracks:has(> :nth-child(7)) .cr-track .ic{font-size:calc(var(--u)*5.6) !important}
+.cr-tracks:has(> :nth-child(7)) .cr-track .nm{font-size:calc(var(--u)*2.9) !important}
