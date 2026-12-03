@@ -23,152 +23,182 @@
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Merci !"
+   "text": "Merci !",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Merci beaucoup !"
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "welcome",
    "voice": "shop",
-   "text": "De rien."
+   "text": "De rien.",
+   "ar": "العفو."
   },
   {
    "id": "no_problem",
    "voice": "shop",
-   "text": "Pas de problème !"
+   "text": "Pas de problème !",
+   "ar": "ولا يهمك!"
   },
   {
    "id": "here_you_are",
    "voice": "shop",
-   "text": "Voilà."
+   "text": "Voilà.",
+   "ar": "اتفضل."
   },
   {
    "id": "here_it_is",
    "voice": "shop",
-   "text": "Tiens, voilà."
+   "text": "Tiens, voilà.",
+   "ar": "أهو."
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Au revoir !"
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "À bientôt !"
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "welcome1",
    "voice": "shop",
-   "text": "Bienvenue !"
+   "text": "Bienvenue !",
+   "ar": "أهلًا بيك!"
   },
   {
    "id": "table",
    "voice": "shop",
-   "text": "Voici votre table."
+   "text": "Voici votre table.",
+   "ar": "دي ترابيزتك."
   },
   {
    "id": "menu",
    "voice": "shop",
-   "text": "Voici le menu."
+   "text": "Voici le menu.",
+   "ar": "اتفضل المنيو."
   },
   {
    "id": "what_eat",
    "voice": "shop",
-   "text": "Qu’est-ce que tu veux manger ?"
+   "text": "Qu’est-ce que tu veux manger ?",
+   "ar": "تحب تاكل إيه؟"
   },
   {
    "id": "eat_spaghetti",
    "voice": "kid",
-   "text": "Je voudrais des spaghettis, s’il vous plaît."
+   "text": "Je voudrais des spaghettis, s’il vous plaît.",
+   "ar": "ممكن مكرونة سباجيتي لو سمحت."
   },
   {
    "id": "eat_burger",
    "voice": "kid",
-   "text": "Je voudrais un hamburger, s’il vous plaît."
+   "text": "Je voudrais un hamburger, s’il vous plaît.",
+   "ar": "ممكن برجر لو سمحت."
   },
   {
    "id": "eat_sandwich",
    "voice": "kid",
-   "text": "Je voudrais un sandwich, s’il vous plaît."
+   "text": "Je voudrais un sandwich, s’il vous plaît.",
+   "ar": "ممكن ساندوتش لو سمحت."
   },
   {
    "id": "eat_salad",
    "voice": "kid",
-   "text": "Je voudrais une salade, s’il vous plaît."
+   "text": "Je voudrais une salade, s’il vous plaît.",
+   "ar": "ممكن سلطة لو سمحت."
   },
   {
    "id": "eat_soup",
    "voice": "kid",
-   "text": "Je voudrais de la soupe, s’il vous plaît."
+   "text": "Je voudrais de la soupe, s’il vous plaît.",
+   "ar": "ممكن شوربة لو سمحت."
   },
   {
    "id": "eat_fries",
    "voice": "kid",
-   "text": "Je voudrais des frites, s’il vous plaît."
+   "text": "Je voudrais des frites, s’il vous plaît.",
+   "ar": "ممكن بطاطس مقلية لو سمحت."
   },
   {
    "id": "good_choice",
    "voice": "shop",
-   "text": "Bon choix !"
+   "text": "Bon choix !",
+   "ar": "اختيار حلو!"
   },
   {
    "id": "enjoy",
    "voice": "shop",
-   "text": "Bon appétit !"
+   "text": "Bon appétit !",
+   "ar": "بالهنا والشفا!"
   },
   {
    "id": "delicious",
    "voice": "kid",
-   "text": "C’est délicieux !"
+   "text": "C’est délicieux !",
+   "ar": "طعمه جميل أوي!"
   },
   {
    "id": "drink_q",
    "voice": "shop",
-   "text": "Qu’est-ce que tu veux boire ?"
+   "text": "Qu’est-ce que tu veux boire ?",
+   "ar": "تحب تشرب إيه؟"
   },
   {
    "id": "drink_lemonade",
    "voice": "kid",
-   "text": "De la limonade, s’il vous plaît."
+   "text": "De la limonade, s’il vous plaît.",
+   "ar": "ليمونادة لو سمحت."
   },
   {
    "id": "drink_tea",
    "voice": "kid",
-   "text": "Du thé, s’il vous plaît."
+   "text": "Du thé, s’il vous plaît.",
+   "ar": "شاي لو سمحت."
   },
   {
    "id": "drink_mango",
    "voice": "kid",
-   "text": "Du jus de mangue, s’il vous plaît."
+   "text": "Du jus de mangue, s’il vous plaît.",
+   "ar": "عصير مانجة لو سمحت."
   },
   {
    "id": "coming",
    "voice": "shop",
-   "text": "Ça arrive tout de suite."
+   "text": "Ça arrive tout de suite.",
+   "ar": "جاي حالًا."
   },
   {
    "id": "more_q",
    "voice": "shop",
-   "text": "Tu veux autre chose ?"
+   "text": "Tu veux autre chose ?",
+   "ar": "تحب حاجة تانية؟"
   },
   {
    "id": "no_thanks",
    "voice": "kid",
-   "text": "Non, merci."
+   "text": "Non, merci.",
+   "ar": "لا، شكرًا."
   },
   {
    "id": "bill_pls",
    "voice": "kid",
-   "text": "L’addition, s’il vous plaît."
+   "text": "L’addition, s’il vous plaît.",
+   "ar": "الحساب لو سمحت."
   },
   {
    "id": "bill_here",
    "voice": "shop",
-   "text": "Voici l’addition."
+   "text": "Voici l’addition.",
+   "ar": "اتفضل الحساب."
   }
  ],
  "pics": {

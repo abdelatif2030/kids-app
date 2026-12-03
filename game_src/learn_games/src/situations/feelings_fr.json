@@ -23,102 +23,122 @@
   {
    "id": "hello",
    "voice": "shop",
-   "text": "Bonjour !"
+   "text": "Bonjour !",
+   "ar": "مرحبًا!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Salut !"
+   "text": "Salut !",
+   "ar": "أهلًا!"
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Au revoir !"
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "À bientôt !"
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "f_how",
    "voice": "shop",
-   "text": "Comment vas-tu aujourd’hui ?"
+   "text": "Comment vas-tu aujourd’hui ?",
+   "ar": "عامل إيه النهاردة؟"
   },
   {
    "id": "f_happy",
    "voice": "kid",
-   "text": "Je suis content."
+   "text": "Je suis content.",
+   "ar": "أنا في منتهى السعادة."
   },
   {
    "id": "f_sad",
    "voice": "kid",
-   "text": "Je suis triste."
+   "text": "Je suis triste.",
+   "ar": "عندي زعل."
   },
   {
    "id": "f_tired",
    "voice": "kid",
-   "text": "Je suis fatigué."
+   "text": "Je suis fatigué.",
+   "ar": "جسمي تعبان."
   },
   {
    "id": "f_hungry",
    "voice": "kid",
-   "text": "J’ai faim."
+   "text": "J’ai faim.",
+   "ar": "بطني جعانة."
   },
   {
    "id": "f_thirsty",
    "voice": "kid",
-   "text": "J’ai soif."
+   "text": "J’ai soif.",
+   "ar": "عندي عطش."
   },
   {
    "id": "f_scared",
    "voice": "kid",
-   "text": "J’ai peur."
+   "text": "J’ai peur.",
+   "ar": "أنا بخاف شوية."
   },
   {
    "id": "f_happy_r",
    "voice": "shop",
-   "text": "Je suis content de l’entendre !"
+   "text": "Je suis content de l’entendre !",
+   "ar": "يسعدني أسمع كده!"
   },
   {
    "id": "f_sad_r",
    "voice": "shop",
-   "text": "Oh non. Tu veux un câlin ?"
+   "text": "Oh non. Tu veux un câlin ?",
+   "ar": "يا خبر! تحب حضن؟"
   },
   {
    "id": "f_tired_r",
    "voice": "shop",
-   "text": "Asseyons-nous et reposons-nous."
+   "text": "Asseyons-nous et reposons-nous.",
+   "ar": "تعالَ نقعد ونرتاح."
   },
   {
    "id": "f_hungry_r",
    "voice": "shop",
-   "text": "Allons manger un petit quelque chose."
+   "text": "Allons manger un petit quelque chose.",
+   "ar": "تعالَ ناكل حاجة خفيفة."
   },
   {
    "id": "f_thirsty_r",
    "voice": "shop",
-   "text": "Voici de l’eau."
+   "text": "Voici de l’eau.",
+   "ar": "اتفضل شوية مية."
   },
   {
    "id": "f_scared_r",
    "voice": "shop",
-   "text": "Ne t’inquiète pas. Je suis là."
+   "text": "Ne t’inquiète pas. Je suis là.",
+   "ar": "ما تخافش. أنا معاك."
   },
   {
    "id": "f_better",
    "voice": "kid",
-   "text": "Je me sens mieux maintenant."
+   "text": "Je me sens mieux maintenant.",
+   "ar": "أنا بقيت أحسن دلوقتي."
   },
   {
    "id": "f_and_you",
    "voice": "kid",
-   "text": "Et toi ?"
+   "text": "Et toi ?",
+   "ar": "وإنت؟"
   },
   {
    "id": "f_fine",
    "voice": "shop",
-   "text": "Je vais bien, merci."
+   "text": "Je vais bien, merci.",
+   "ar": "أنا بخير، شكرًا."
   }
  ],
  "pics": {

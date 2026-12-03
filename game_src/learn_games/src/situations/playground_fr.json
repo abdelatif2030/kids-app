@@ -23,82 +23,98 @@
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Merci !"
+   "text": "Merci !",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Merci beaucoup !"
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "À bientôt !"
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "g_play",
    "voice": "shop",
-   "text": "Tu veux jouer ?"
+   "text": "Tu veux jouer ?",
+   "ar": "تحب نلعب؟"
   },
   {
    "id": "g_ball",
    "voice": "kid",
-   "text": "Je veux jouer au ballon."
+   "text": "Je veux jouer au ballon.",
+   "ar": "نفسي ألعب بالكورة."
   },
   {
    "id": "g_yoyo",
    "voice": "kid",
-   "text": "Je veux jouer au yo-yo."
+   "text": "Je veux jouer au yo-yo.",
+   "ar": "نفسي ألعب باليويو."
   },
   {
    "id": "g_blocks",
    "voice": "kid",
-   "text": "Je veux jouer aux cubes."
+   "text": "Je veux jouer aux cubes.",
+   "ar": "نفسي ألعب بالمكعبات."
   },
   {
    "id": "g_great",
    "voice": "shop",
-   "text": "Super idée !"
+   "text": "Super idée !",
+   "ar": "فكرة حلوة!"
   },
   {
    "id": "g_turn",
    "voice": "shop",
-   "text": "D’abord toi, ensuite moi."
+   "text": "D’abord toi, ensuite moi.",
+   "ar": "الأول إنت، وبعدين أنا."
   },
   {
    "id": "g_share",
    "voice": "kid",
-   "text": "Partageons."
+   "text": "Partageons.",
+   "ar": "تعالَ نتشارك."
   },
   {
    "id": "g_fun",
    "voice": "kid",
-   "text": "C’est amusant !"
+   "text": "C’est amusant !",
+   "ar": "ده جميل أوي!"
   },
   {
    "id": "g_careful",
    "voice": "shop",
-   "text": "Fais attention, ne cours pas trop vite."
+   "text": "Fais attention, ne cours pas trop vite.",
+   "ar": "خلي بالك، ما تجريش بسرعة."
   },
   {
    "id": "g_water",
    "voice": "shop",
-   "text": "Tu veux de l’eau ?"
+   "text": "Tu veux de l’eau ?",
+   "ar": "تحب شوية مية؟"
   },
   {
    "id": "g_yes",
    "voice": "kid",
-   "text": "Oui, s’il te plaît."
+   "text": "Oui, s’il te plaît.",
+   "ar": "أيوه، لو سمحت."
   },
   {
    "id": "g_home",
    "voice": "shop",
-   "text": "Il est temps de rentrer."
+   "text": "Il est temps de rentrer.",
+   "ar": "جه وقت نروح البيت."
   },
   {
    "id": "g_more",
    "voice": "kid",
-   "text": "Encore une minute, s’il te plaît."
+   "text": "Encore une minute, s’il te plaît.",
+   "ar": "دقيقة كمان لو سمحت."
   }
  ],
  "pics": {

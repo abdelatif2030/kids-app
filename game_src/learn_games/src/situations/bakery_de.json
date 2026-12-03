@@ -23,122 +23,146 @@
   {
    "id": "hello",
    "voice": "shop",
-   "text": "Hallo!"
+   "text": "Hallo!",
+   "ar": "مرحبًا!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Guten Tag!"
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
   },
   {
    "id": "good_morning",
    "voice": "shop",
-   "text": "Guten Morgen!"
+   "text": "Guten Morgen!",
+   "ar": "صباح الخير!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Danke!"
+   "text": "Danke!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Vielen Dank!"
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "welcome",
    "voice": "shop",
-   "text": "Gern geschehen."
+   "text": "Gern geschehen.",
+   "ar": "العفو."
   },
   {
    "id": "no_problem",
    "voice": "shop",
-   "text": "Kein Problem!"
+   "text": "Kein Problem!",
+   "ar": "ولا يهمك!"
   },
   {
    "id": "here_you_are",
    "voice": "shop",
-   "text": "Bitte schön."
+   "text": "Bitte schön.",
+   "ar": "اتفضل."
   },
   {
    "id": "here_it_is",
    "voice": "shop",
-   "text": "Hier ist es."
+   "text": "Hier ist es.",
+   "ar": "أهو."
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Auf Wiedersehen!"
+   "text": "Auf Wiedersehen!",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "Bis bald!"
+   "text": "Bis bald!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "fresh",
    "voice": "shop",
-   "text": "Das Brot ist heute frisch."
+   "text": "Das Brot ist heute frisch.",
+   "ar": "العيش طازة النهاردة."
   },
   {
    "id": "b_what",
    "voice": "shop",
-   "text": "Was hättest du gern?"
+   "text": "Was hättest du gern?",
+   "ar": "تحب تاخد إيه؟"
   },
   {
    "id": "b_bread",
    "voice": "kid",
-   "text": "Ich hätte gern Brot, bitte."
+   "text": "Ich hätte gern Brot, bitte.",
+   "ar": "ممكن عيش لو سمحت."
   },
   {
    "id": "b_cake",
    "voice": "kid",
-   "text": "Ich hätte gern einen Kuchen, bitte."
+   "text": "Ich hätte gern einen Kuchen, bitte.",
+   "ar": "ممكن كيكة لو سمحت."
   },
   {
    "id": "b_pancake",
    "voice": "kid",
-   "text": "Ich hätte gern einen Pfannkuchen, bitte."
+   "text": "Ich hätte gern einen Pfannkuchen, bitte.",
+   "ar": "ممكن فطيرة لو سمحت."
   },
   {
    "id": "b_choc",
    "voice": "kid",
-   "text": "Ich hätte gern Schokolade, bitte."
+   "text": "Ich hätte gern Schokolade, bitte.",
+   "ar": "ممكن شوكولاتة لو سمحت."
   },
   {
    "id": "b_how_many",
    "voice": "shop",
-   "text": "Wie viele möchtest du?"
+   "text": "Wie viele möchtest du?",
+   "ar": "كام واحدة تحب؟"
   },
   {
    "id": "b_one",
    "voice": "kid",
-   "text": "Eins, bitte."
+   "text": "Eins, bitte.",
+   "ar": "واحدة لو سمحت."
   },
   {
    "id": "b_two",
    "voice": "kid",
-   "text": "Zwei, bitte."
+   "text": "Zwei, bitte.",
+   "ar": "اتنين لو سمحت."
   },
   {
    "id": "b_three",
    "voice": "kid",
-   "text": "Drei, bitte."
+   "text": "Drei, bitte.",
+   "ar": "تلاتة لو سمحت."
   },
   {
    "id": "b_warm",
    "voice": "shop",
-   "text": "Vorsicht, es ist noch warm."
+   "text": "Vorsicht, es ist noch warm.",
+   "ar": "خلي بالك، لسه سخن."
   },
   {
    "id": "b_smells",
    "voice": "kid",
-   "text": "Das riecht so gut!"
+   "text": "Das riecht so gut!",
+   "ar": "ريحته حلوة أوي!"
   },
   {
    "id": "b_packed",
    "voice": "shop",
-   "text": "Ich packe es in eine Tüte."
+   "text": "Ich packe es in eine Tüte.",
+   "ar": "هحطه في كيس."
   }
  ],
  "pics": {

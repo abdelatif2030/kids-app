@@ -1,6 +1,7 @@
 // «مواقف» / Situations: the screens (DOM over the learning world). Logic is in logic.js. No points and no loss: a wrong tap only fades that
 // button; the star comes when the dialogue is finished (sh.finishCard). Voice: a line is spoken only when its recording exists
-// (`optional: true`), so before the clips arrive the dialogue is text and pictures only.
+// (`optional: true`), so before the clips arrive the dialogue is text and pictures only. Every line is also WRITTEN and SAID in Arabic first
+// (owner 2026-12-03: the Arabic under the line, then the language being learned), when the Arabic text/clip exists.
 import { h } from '../kit/shell.js';
 import { situationsFor, buildRun, priceOf } from './logic.js';
 
@@ -30,6 +31,8 @@ const STYLE = `
 .sit-opt.tag{background:linear-gradient(180deg,#ffb84a,#f08a1a);box-shadow:0 calc(var(--u)*.9) 0 #a85a0a;min-width:calc(var(--u)*22);font-size:calc(var(--u)*8)}
 .sit-opt.fade{opacity:.35;transform:scale(.94)}
 .sit-opt.ok{background:linear-gradient(180deg,#6ae08a,#2fa85a);box-shadow:0 calc(var(--u)*.9) 0 #1a6a3a}
+.sit-ar{display:block;direction:rtl;font-weight:900;font-size:.8em;color:#6a3ad0;margin-top:calc(var(--u)*.8);line-height:1.3}
+.sit-opt .sit-ar{color:#ffe9a8;font-size:.7em}
 .sit-hint{width:100%;text-align:center;font-weight:800;color:#6a3ad0;font-size:calc(var(--u)*4)}
 .sit-grid{background:rgba(40,30,90,.18);display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*34),1fr));gap:calc(var(--u)*3);align-content:start;overflow-y:auto;padding:calc(var(--u)*14) calc(var(--u)*4) calc(var(--u)*4)}
 .sit-tile{font-family:inherit;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:calc(var(--u)*2.5);min-height:calc(var(--u)*28);border-radius:calc(var(--u)*4);background:#fff;box-shadow:0 calc(var(--u)*.9) 0 #c9b8ff;color:#3a2a6a;font-weight:900}
@@ -87,7 +90,9 @@ export function playDialogue(game, lang, data, dialogueId) {
   const root = h('div', { class: 'sit', style: `background-image:url(${art(data.bg || 'x_market')})` }, h('div', { class: 'lk-top', style: 'position:absolute;top:0;left:0;right:0' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); openSituation(game, lang, data); } }, '→'), h('span'), sh.soundBtn()), stage, ctl);
   sh.layer.append(root);
 
-  const say = (line) => sh.speak([{ t: line.text, lang, optional: true }]);
+  // Arabic first (the child's own language), then the language being learned; each is skipped when its recording does not exist yet
+  const say = (line) => sh.speak([...(line.ar && lang !== 'ar' ? [{ t: line.ar, lang: 'ar', optional: true }] : []), { t: line.text, lang, optional: true }]);
+  const fill = (el, text, ar) => { el.replaceChildren(document.createTextNode(text)); if (ar && lang !== 'ar') el.append(h('span', { class: 'sit-ar' }, ar)); };
   const place = (line, thought) => { // the bubble sits over whoever speaks; the other one is dimmed
     const who = line.who === 'shop' ? shop : kid, other = who === shop ? kid : shop;
     who.classList.remove('dim'); other.classList.add('dim');
@@ -109,24 +114,24 @@ export function playDialogue(game, lang, data, dialogueId) {
     if (i >= run.lines.length) { finish(); return; }
     const line = run.lines[i];
     const ch = line.choice;
-    if (!ch) { bubble.textContent = line.text; place(line); say(line); ctl.append(nextBtn(step)); return; }
+    if (!ch) { fill(bubble, line.text, line.ar); place(line); say(line); ctl.append(nextBtn(step)); return; }
     // choice step: the child picks the right reply (or price) between two; a wrong tap only fades that button
     let wrongBefore = false;
     const P = Object.fromEntries(data.phrases.map((p) => [p.id, p]));
     const isPrice = ch.kind === 'price';
-    if (isPrice) { bubble.textContent = line.text; place(line); say(line); } // the shop says the price; the child picks the tag
+    if (isPrice) { fill(bubble, line.text, line.ar); place(line); say(line); } // the shop says the price; the child picks the tag
     else { bubble.textContent = ''; place({ who: 'kid', text: '' }, thoughtOf(ch.picture)); }
     ctl.append(h('div', { class: 'sit-hint' }, t(isPrice ? 'tag' : 'pick', lang)));
     const btns = ch.options.map((id) => {
       const ph = P[id], tag = isPrice ? priceOf(ph.text) : null;
       const b = h('button', { class: `sit-opt${isPrice ? ' tag' : ''}`, dir: 'ltr', onclick: () => {
         if (id !== ch.answer) { wrongBefore = true; b.classList.add('fade'); b.disabled = true; sh.round('vocab', false, `${data.id}:${line.id}`); return; }
-        if (!isPrice) { bubble.textContent = line.text; place(line); say(line); }
+        if (!isPrice) { fill(bubble, line.text, line.ar); place(line); say(line); }
         sh.round('vocab', !wrongBefore, `${data.id}:${line.id}`);
         sh.sound.play('tap');
         btns.forEach((x) => { x.disabled = true; }); b.classList.add('ok');
         ctl.replaceChildren(nextBtn(step));
-      } }, isPrice ? `${tag}` : ph.text);
+      } }, ...(isPrice ? [`${tag}`] : [ph.text, ...(ph.ar && lang !== 'ar' ? [h('span', { class: 'sit-ar' }, ph.ar)] : [])]));
       return b;
     });
     ctl.append(...btns);

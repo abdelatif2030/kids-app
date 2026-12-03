@@ -23,122 +23,146 @@
   {
    "id": "hello",
    "voice": "shop",
-   "text": "Hello!"
+   "text": "Hello!",
+   "ar": "مرحبًا!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Hi!"
+   "text": "Hi!",
+   "ar": "أهلًا!"
   },
   {
    "id": "good_morning",
    "voice": "shop",
-   "text": "Good morning!"
+   "text": "Good morning!",
+   "ar": "صباح الخير!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Thank you!"
+   "text": "Thank you!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Thanks a lot!"
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "welcome",
    "voice": "shop",
-   "text": "You are welcome."
+   "text": "You are welcome.",
+   "ar": "العفو."
   },
   {
    "id": "no_problem",
    "voice": "shop",
-   "text": "No problem!"
+   "text": "No problem!",
+   "ar": "ولا يهمك!"
   },
   {
    "id": "here_you_are",
    "voice": "shop",
-   "text": "Here you are."
+   "text": "Here you are.",
+   "ar": "اتفضل."
   },
   {
    "id": "here_it_is",
    "voice": "shop",
-   "text": "Here it is."
+   "text": "Here it is.",
+   "ar": "أهو."
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Goodbye!"
+   "text": "Goodbye!",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "See you soon!"
+   "text": "See you soon!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "fresh",
    "voice": "shop",
-   "text": "The bread is fresh today."
+   "text": "The bread is fresh today.",
+   "ar": "العيش طازة النهاردة."
   },
   {
    "id": "b_what",
    "voice": "shop",
-   "text": "What would you like?"
+   "text": "What would you like?",
+   "ar": "تحب تاخد إيه؟"
   },
   {
    "id": "b_bread",
    "voice": "kid",
-   "text": "I would like bread, please."
+   "text": "I would like bread, please.",
+   "ar": "ممكن عيش لو سمحت."
   },
   {
    "id": "b_cake",
    "voice": "kid",
-   "text": "I would like a cake, please."
+   "text": "I would like a cake, please.",
+   "ar": "ممكن كيكة لو سمحت."
   },
   {
    "id": "b_pancake",
    "voice": "kid",
-   "text": "I would like a pancake, please."
+   "text": "I would like a pancake, please.",
+   "ar": "ممكن فطيرة لو سمحت."
   },
   {
    "id": "b_choc",
    "voice": "kid",
-   "text": "I would like chocolate, please."
+   "text": "I would like chocolate, please.",
+   "ar": "ممكن شوكولاتة لو سمحت."
   },
   {
    "id": "b_how_many",
    "voice": "shop",
-   "text": "How many do you want?"
+   "text": "How many do you want?",
+   "ar": "كام واحدة تحب؟"
   },
   {
    "id": "b_one",
    "voice": "kid",
-   "text": "One, please."
+   "text": "One, please.",
+   "ar": "واحدة لو سمحت."
   },
   {
    "id": "b_two",
    "voice": "kid",
-   "text": "Two, please."
+   "text": "Two, please.",
+   "ar": "اتنين لو سمحت."
   },
   {
    "id": "b_three",
    "voice": "kid",
-   "text": "Three, please."
+   "text": "Three, please.",
+   "ar": "تلاتة لو سمحت."
   },
   {
    "id": "b_warm",
    "voice": "shop",
-   "text": "Careful, it is still warm."
+   "text": "Careful, it is still warm.",
+   "ar": "خلي بالك، لسه سخن."
   },
   {
    "id": "b_smells",
    "voice": "kid",
-   "text": "It smells so good!"
+   "text": "It smells so good!",
+   "ar": "ريحته حلوة أوي!"
   },
   {
    "id": "b_packed",
    "voice": "shop",
-   "text": "I will put it in a bag."
+   "text": "I will put it in a bag.",
+   "ar": "هحطه في كيس."
   }
  ],
  "pics": {

@@ -23,82 +23,98 @@
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Salut !"
+   "text": "Salut !",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Merci !"
+   "text": "Merci !",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Merci beaucoup !"
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Au revoir !"
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "À bientôt !"
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "dn_hello",
    "voice": "shop",
-   "text": "Bonjour ! Entre, s’il te plaît."
+   "text": "Bonjour ! Entre, s’il te plaît.",
+   "ar": "أهلًا! ادخل لو سمحت."
   },
   {
    "id": "dn_sit",
    "voice": "shop",
-   "text": "Assieds-toi sur la chaise."
+   "text": "Assieds-toi sur la chaise.",
+   "ar": "اقعد على الكرسي."
   },
   {
    "id": "dn_scared",
    "voice": "kid",
-   "text": "J’ai un peu peur."
+   "text": "J’ai un peu peur.",
+   "ar": "أنا بخاف شوية."
   },
   {
    "id": "dn_dont",
    "voice": "shop",
-   "text": "Ne t’inquiète pas. Ça ne fait pas mal."
+   "text": "Ne t’inquiète pas. Ça ne fait pas mal.",
+   "ar": "ما تقلقش. مش هتتوجع."
   },
   {
    "id": "dn_open",
    "voice": "shop",
-   "text": "Ouvre la bouche."
+   "text": "Ouvre la bouche.",
+   "ar": "افتح بوقك."
   },
   {
    "id": "dn_wide",
    "voice": "shop",
-   "text": "Un peu plus grand, s’il te plaît."
+   "text": "Un peu plus grand, s’il te plaît.",
+   "ar": "شوية كمان لو سمحت."
   },
   {
    "id": "dn_done",
    "voice": "shop",
-   "text": "C’est fini !"
+   "text": "C’est fini !",
+   "ar": "خلصنا!"
   },
   {
    "id": "dn_good",
    "voice": "shop",
-   "text": "Très bien ! Tes dents sont propres."
+   "text": "Très bien ! Tes dents sont propres.",
+   "ar": "ممتاز! سنانك نضيفة."
   },
   {
    "id": "dn_brush",
    "voice": "shop",
-   "text": "Brosse-toi les dents deux fois par jour."
+   "text": "Brosse-toi les dents deux fois par jour.",
+   "ar": "نضف سنانك مرتين في اليوم."
   },
   {
    "id": "dn_sweets",
    "voice": "shop",
-   "text": "Ne mange pas trop de bonbons."
+   "text": "Ne mange pas trop de bonbons.",
+   "ar": "ما تاكلش حلويات كتير."
   },
   {
    "id": "dn_ok",
    "voice": "kid",
-   "text": "D’accord, je le ferai."
+   "text": "D’accord, je le ferai.",
+   "ar": "حاضر، هعمل كده."
   }
  ],
  "pics": {},

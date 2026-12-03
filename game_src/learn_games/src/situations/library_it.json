@@ -23,87 +23,104 @@
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Ciao!"
+   "text": "Ciao!",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Grazie!"
+   "text": "Grazie!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Grazie mille!"
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Arrivederci!"
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "A presto!"
+   "text": "A presto!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "l_hello",
    "voice": "shop",
-   "text": "Ciao! Benvenuto in biblioteca."
+   "text": "Ciao! Benvenuto in biblioteca.",
+   "ar": "أهلًا! نورت المكتبة."
   },
   {
    "id": "l_what",
    "voice": "shop",
-   "text": "Cosa cerchi?"
+   "text": "Cosa cerchi?",
+   "ar": "بتدور على إيه؟"
   },
   {
    "id": "l_animals",
    "voice": "kid",
-   "text": "Un libro sugli animali, per favore."
+   "text": "Un libro sugli animali, per favore.",
+   "ar": "كتاب عن الحيوانات لو سمحت."
   },
   {
    "id": "l_space",
    "voice": "kid",
-   "text": "Un libro sullo spazio, per favore."
+   "text": "Un libro sullo spazio, per favore.",
+   "ar": "كتاب عن الفضاء لو سمحت."
   },
   {
    "id": "l_stories",
    "voice": "kid",
-   "text": "Un libro di storie, per favore."
+   "text": "Un libro di storie, per favore.",
+   "ar": "كتاب حكايات لو سمحت."
   },
   {
    "id": "l_there",
    "voice": "shop",
-   "text": "È su quello scaffale."
+   "text": "È su quello scaffale.",
+   "ar": "هو على الرف ده."
   },
   {
    "id": "l_quiet",
    "voice": "shop",
-   "text": "Sii silenzioso in biblioteca, per favore."
+   "text": "Sii silenzioso in biblioteca, per favore.",
+   "ar": "ممكن الهدوء في المكتبة لو سمحت."
   },
   {
    "id": "l_quiet_ok",
    "voice": "kid",
-   "text": "Va bene. Sussurrerò."
+   "text": "Va bene. Sussurrerò.",
+   "ar": "حاضر. هتكلم بصوت واطي."
   },
   {
    "id": "l_borrow",
    "voice": "kid",
-   "text": "Posso prendere in prestito questo libro?"
+   "text": "Posso prendere in prestito questo libro?",
+   "ar": "ممكن أستعير الكتاب ده؟"
   },
   {
    "id": "l_yes",
    "voice": "shop",
-   "text": "Sì, per due settimane."
+   "text": "Sì, per due settimane.",
+   "ar": "أيوه، لمدة أسبوعين."
   },
   {
    "id": "l_return",
    "voice": "shop",
-   "text": "Riportalo in tempo, per favore."
+   "text": "Riportalo in tempo, per favore.",
+   "ar": "رجّعه في معاده لو سمحت."
   },
   {
    "id": "l_promise",
    "voice": "kid",
-   "text": "Te lo prometto."
+   "text": "Te lo prometto.",
+   "ar": "أوعدك."
   }
  ],
  "pics": {

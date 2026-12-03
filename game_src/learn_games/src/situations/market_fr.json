@@ -1,391 +1,426 @@
 {
-  "id": "market",
-  "lang": "fr",
-  "title": "Au marché",
-  "ages": [
-    4,
-    8
-  ],
-  "note": "Every step lists several lines (options) and the game picks one at random each time, so the dialogue is never the same twice. The child in the picture is randomly a boy (Adam) or a girl (Nour): the name line follows the picture, NOT the player's own gender (gender is optional in the app and never used to choose content). Two recorded voices: shop (the shopkeeper) and kid (one neutral child voice for both). Pictures: the app's existing food pictures.",
-  "characters": [
-    {
-      "id": "boy",
-      "name": "Adam",
-      "nameLine": "name_adam"
-    },
-    {
-      "id": "girl",
-      "name": "Nour",
-      "nameLine": "name_nour"
-    }
-  ],
-  "items": [
-    {
-      "word": "apple",
-      "thing": "apple"
-    },
-    {
-      "word": "banana",
-      "thing": "banana"
-    },
-    {
-      "word": "bread",
-      "thing": "o_bread"
-    },
-    {
-      "word": "milk",
-      "thing": "o_milk"
-    },
-    {
-      "word": "cheese",
-      "thing": "o_cheese"
-    }
-  ],
-  "phrases": [
-    {
-      "id": "hello",
-      "voice": "shop",
-      "text": "Bonjour !"
-    },
-    {
-      "id": "hi",
-      "voice": "shop",
-      "text": "Bienvenue !"
-    },
-    {
-      "id": "good_morning",
-      "voice": "shop",
-      "text": "Bonne matinée !"
-    },
-    {
-      "id": "hello_kid",
-      "voice": "kid",
-      "text": "Salut !"
-    },
-    {
-      "id": "hi_kid",
-      "voice": "kid",
-      "text": "Coucou !"
-    },
-    {
-      "id": "name_q",
-      "voice": "shop",
-      "text": "Comment tu t’appelles ?"
-    },
-    {
-      "id": "name_adam",
-      "voice": "kid",
-      "text": "Je m’appelle Adam."
-    },
-    {
-      "id": "name_nour",
-      "voice": "kid",
-      "text": "Je m’appelle Nour."
-    },
-    {
-      "id": "nice_to_meet",
-      "voice": "shop",
-      "text": "Enchanté !"
-    },
-    {
-      "id": "what_want",
-      "voice": "shop",
-      "text": "Qu’est-ce que tu veux ?"
-    },
-    {
-      "id": "can_i_help",
-      "voice": "shop",
-      "text": "Je peux t’aider ?"
-    },
-    {
-      "id": "want_apple",
-      "voice": "kid",
-      "text": "Je voudrais une pomme, s’il vous plaît.",
-      "item": "apple"
-    },
-    {
-      "id": "want_banana",
-      "voice": "kid",
-      "text": "Je voudrais une banane, s’il vous plaît.",
-      "item": "banana"
-    },
-    {
-      "id": "want_bread",
-      "voice": "kid",
-      "text": "Je voudrais du pain, s’il vous plaît.",
-      "item": "bread"
-    },
-    {
-      "id": "want_milk",
-      "voice": "kid",
-      "text": "Je voudrais du lait, s’il vous plaît.",
-      "item": "milk"
-    },
-    {
-      "id": "want_cheese",
-      "voice": "kid",
-      "text": "Je voudrais du fromage, s’il vous plaît.",
-      "item": "cheese"
-    },
-    {
-      "id": "have_apple",
-      "voice": "kid",
-      "text": "Je peux avoir une pomme, s’il vous plaît ?",
-      "item": "apple"
-    },
-    {
-      "id": "have_banana",
-      "voice": "kid",
-      "text": "Je peux avoir une banane, s’il vous plaît ?",
-      "item": "banana"
-    },
-    {
-      "id": "have_bread",
-      "voice": "kid",
-      "text": "Je peux avoir du pain, s’il vous plaît ?",
-      "item": "bread"
-    },
-    {
-      "id": "how_much",
-      "voice": "kid",
-      "text": "C’est combien ?"
-    },
-    {
-      "id": "how_much2",
-      "voice": "kid",
-      "text": "Combien, s’il vous plaît ?"
-    },
-    {
-      "id": "is_two",
-      "voice": "shop",
-      "text": "Ça fait deux euros."
-    },
-    {
-      "id": "is_five",
-      "voice": "shop",
-      "text": "Ça fait cinq euros."
-    },
-    {
-      "id": "is_ten",
-      "voice": "shop",
-      "text": "Ça fait dix euros."
-    },
-    {
-      "id": "here_you_are",
-      "voice": "shop",
-      "text": "Voilà."
-    },
-    {
-      "id": "here_it_is",
-      "voice": "shop",
-      "text": "Tiens, voilà."
-    },
-    {
-      "id": "thank_you",
-      "voice": "kid",
-      "text": "Merci !"
-    },
-    {
-      "id": "thanks",
-      "voice": "kid",
-      "text": "Merci beaucoup !"
-    },
-    {
-      "id": "welcome",
-      "voice": "shop",
-      "text": "De rien."
-    },
-    {
-      "id": "no_problem",
-      "voice": "shop",
-      "text": "Pas de problème !"
-    },
-    {
-      "id": "milk_or_juice",
-      "voice": "shop",
-      "text": "Tu veux du lait ou du jus ?"
-    },
-    {
-      "id": "milk_please",
-      "voice": "kid",
-      "text": "Du lait, s’il vous plaît."
-    },
-    {
-      "id": "juice_please",
-      "voice": "kid",
-      "text": "Du jus, s’il vous plaît."
-    },
-    {
-      "id": "goodbye",
-      "voice": "shop",
-      "text": "Au revoir !"
-    },
-    {
-      "id": "bye",
-      "voice": "shop",
-      "text": "À bientôt !"
-    }
-  ],
-  "dialogues": [
-    {
-      "id": "d0",
-      "title": "Bonjour, comment tu t’appelles ?",
-      "steps": [
-        {
-          "options": [
-            "hello",
-            "hi",
-            "good_morning"
-          ]
-        },
-        {
-          "options": [
-            "hello_kid",
-            "hi_kid"
-          ]
-        },
-        {
-          "options": [
-            "name_q"
-          ]
-        },
-        {
-          "options": [
-            "@name"
-          ],
-          "choice": "name"
-        },
-        {
-          "options": [
-            "nice_to_meet"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "d1",
-      "title": "Acheter quelque chose",
-      "steps": [
-        {
-          "options": [
-            "what_want",
-            "can_i_help"
-          ]
-        },
-        {
-          "options": [
-            "@want"
-          ],
-          "choice": "item"
-        },
-        {
-          "options": [
-            "here_you_are",
-            "here_it_is"
-          ]
-        },
-        {
-          "options": [
-            "thank_you",
-            "thanks"
-          ]
-        },
-        {
-          "options": [
-            "welcome",
-            "no_problem"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "d2",
-      "title": "C’est combien ?",
-      "steps": [
-        {
-          "options": [
-            "@want"
-          ]
-        },
-        {
-          "options": [
-            "how_much",
-            "how_much2"
-          ]
-        },
-        {
-          "options": [
-            "is_two",
-            "is_five",
-            "is_ten"
-          ],
-          "choice": "price"
-        },
-        {
-          "options": [
-            "here_you_are",
-            "here_it_is"
-          ]
-        },
-        {
-          "options": [
-            "thank_you",
-            "thanks"
-          ]
-        },
-        {
-          "options": [
-            "goodbye",
-            "bye"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "d3",
-      "title": "Du lait ou du jus ?",
-      "steps": [
-        {
-          "options": [
-            "milk_or_juice"
-          ]
-        },
-        {
-          "options": [
-            "milk_please",
-            "juice_please"
-          ],
-          "choice": "drink"
-        },
-        {
-          "options": [
-            "here_you_are",
-            "here_it_is"
-          ]
-        },
-        {
-          "options": [
-            "thank_you",
-            "thanks"
-          ]
-        }
-      ]
-    }
-  ],
-  "slots": {
-    "@name": [
-      "name_adam",
-      "name_nour"
-    ],
-    "@want": [
-      "want_apple",
-      "want_banana",
-      "want_bread",
-      "want_milk",
-      "want_cheese",
-      "have_apple",
-      "have_banana",
-      "have_bread"
-    ]
+ "id": "market",
+ "lang": "fr",
+ "title": "Au marché",
+ "ages": [
+  4,
+  8
+ ],
+ "note": "Every step lists several lines (options) and the game picks one at random each time, so the dialogue is never the same twice. The child in the picture is randomly a boy (Adam) or a girl (Nour): the name line follows the picture, NOT the player's own gender (gender is optional in the app and never used to choose content). Two recorded voices: shop (the shopkeeper) and kid (one neutral child voice for both). Pictures: the app's existing food pictures.",
+ "characters": [
+  {
+   "id": "boy",
+   "name": "Adam",
+   "nameLine": "name_adam"
+  },
+  {
+   "id": "girl",
+   "name": "Nour",
+   "nameLine": "name_nour"
   }
+ ],
+ "items": [
+  {
+   "word": "apple",
+   "thing": "apple"
+  },
+  {
+   "word": "banana",
+   "thing": "banana"
+  },
+  {
+   "word": "bread",
+   "thing": "o_bread"
+  },
+  {
+   "word": "milk",
+   "thing": "o_milk"
+  },
+  {
+   "word": "cheese",
+   "thing": "o_cheese"
+  }
+ ],
+ "phrases": [
+  {
+   "id": "hello",
+   "voice": "shop",
+   "text": "Bonjour !",
+   "ar": "مرحبًا!"
+  },
+  {
+   "id": "hi",
+   "voice": "shop",
+   "text": "Bienvenue !",
+   "ar": "أهلًا وسهلًا!"
+  },
+  {
+   "id": "good_morning",
+   "voice": "shop",
+   "text": "Bonne matinée !",
+   "ar": "صباح الخير!"
+  },
+  {
+   "id": "hello_kid",
+   "voice": "kid",
+   "text": "Salut !",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "hi_kid",
+   "voice": "kid",
+   "text": "Coucou !",
+   "ar": "أهلًا!"
+  },
+  {
+   "id": "name_q",
+   "voice": "shop",
+   "text": "Comment tu t’appelles ?",
+   "ar": "اسمك إيه؟"
+  },
+  {
+   "id": "name_adam",
+   "voice": "kid",
+   "text": "Je m’appelle Adam.",
+   "ar": "اسمي آدم."
+  },
+  {
+   "id": "name_nour",
+   "voice": "kid",
+   "text": "Je m’appelle Nour.",
+   "ar": "اسمي نور."
+  },
+  {
+   "id": "nice_to_meet",
+   "voice": "shop",
+   "text": "Enchanté !",
+   "ar": "تشرفت بيك!"
+  },
+  {
+   "id": "what_want",
+   "voice": "shop",
+   "text": "Qu’est-ce que tu veux ?",
+   "ar": "عايز إيه؟"
+  },
+  {
+   "id": "can_i_help",
+   "voice": "shop",
+   "text": "Je peux t’aider ?",
+   "ar": "أقدر أساعدك؟"
+  },
+  {
+   "id": "want_apple",
+   "voice": "kid",
+   "text": "Je voudrais une pomme, s’il vous plaît.",
+   "item": "apple",
+   "ar": "ممكن تفاحة لو سمحت."
+  },
+  {
+   "id": "want_banana",
+   "voice": "kid",
+   "text": "Je voudrais une banane, s’il vous plaît.",
+   "item": "banana",
+   "ar": "ممكن موزة لو سمحت."
+  },
+  {
+   "id": "want_bread",
+   "voice": "kid",
+   "text": "Je voudrais du pain, s’il vous plaît.",
+   "item": "bread",
+   "ar": "ممكن عيش لو سمحت."
+  },
+  {
+   "id": "want_milk",
+   "voice": "kid",
+   "text": "Je voudrais du lait, s’il vous plaît.",
+   "item": "milk",
+   "ar": "ممكن لبن لو سمحت."
+  },
+  {
+   "id": "want_cheese",
+   "voice": "kid",
+   "text": "Je voudrais du fromage, s’il vous plaît.",
+   "item": "cheese",
+   "ar": "ممكن جبنة لو سمحت."
+  },
+  {
+   "id": "have_apple",
+   "voice": "kid",
+   "text": "Je peux avoir une pomme, s’il vous plaît ?",
+   "item": "apple",
+   "ar": "ممكن آخد تفاحة لو سمحت؟"
+  },
+  {
+   "id": "have_banana",
+   "voice": "kid",
+   "text": "Je peux avoir une banane, s’il vous plaît ?",
+   "item": "banana",
+   "ar": "ممكن آخد موزة لو سمحت؟"
+  },
+  {
+   "id": "have_bread",
+   "voice": "kid",
+   "text": "Je peux avoir du pain, s’il vous plaît ?",
+   "item": "bread",
+   "ar": "ممكن آخد شوية عيش لو سمحت؟"
+  },
+  {
+   "id": "how_much",
+   "voice": "kid",
+   "text": "C’est combien ?",
+   "ar": "بكام ده؟"
+  },
+  {
+   "id": "how_much2",
+   "voice": "kid",
+   "text": "Combien, s’il vous plaît ?",
+   "ar": "بكام لو سمحت؟"
+  },
+  {
+   "id": "is_two",
+   "voice": "shop",
+   "text": "Ça fait deux euros.",
+   "ar": "بجنيهين."
+  },
+  {
+   "id": "is_five",
+   "voice": "shop",
+   "text": "Ça fait cinq euros.",
+   "ar": "بخمسة جنيه."
+  },
+  {
+   "id": "is_ten",
+   "voice": "shop",
+   "text": "Ça fait dix euros.",
+   "ar": "بعشرة جنيه."
+  },
+  {
+   "id": "here_you_are",
+   "voice": "shop",
+   "text": "Voilà.",
+   "ar": "اتفضل."
+  },
+  {
+   "id": "here_it_is",
+   "voice": "shop",
+   "text": "Tiens, voilà.",
+   "ar": "أهو."
+  },
+  {
+   "id": "thank_you",
+   "voice": "kid",
+   "text": "Merci !",
+   "ar": "شكرًا!"
+  },
+  {
+   "id": "thanks",
+   "voice": "kid",
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
+  },
+  {
+   "id": "welcome",
+   "voice": "shop",
+   "text": "De rien.",
+   "ar": "العفو."
+  },
+  {
+   "id": "no_problem",
+   "voice": "shop",
+   "text": "Pas de problème !",
+   "ar": "ولا يهمك!"
+  },
+  {
+   "id": "milk_or_juice",
+   "voice": "shop",
+   "text": "Tu veux du lait ou du jus ?",
+   "ar": "تحب لبن ولا عصير؟"
+  },
+  {
+   "id": "milk_please",
+   "voice": "kid",
+   "text": "Du lait, s’il vous plaît.",
+   "ar": "لبن لو سمحت."
+  },
+  {
+   "id": "juice_please",
+   "voice": "kid",
+   "text": "Du jus, s’il vous plaît.",
+   "ar": "عصير لو سمحت."
+  },
+  {
+   "id": "goodbye",
+   "voice": "shop",
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
+  },
+  {
+   "id": "bye",
+   "voice": "shop",
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
+  }
+ ],
+ "dialogues": [
+  {
+   "id": "d0",
+   "title": "Bonjour, comment tu t’appelles ?",
+   "steps": [
+    {
+     "options": [
+      "hello",
+      "hi",
+      "good_morning"
+     ]
+    },
+    {
+     "options": [
+      "hello_kid",
+      "hi_kid"
+     ]
+    },
+    {
+     "options": [
+      "name_q"
+     ]
+    },
+    {
+     "options": [
+      "@name"
+     ],
+     "choice": "name"
+    },
+    {
+     "options": [
+      "nice_to_meet"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d1",
+   "title": "Acheter quelque chose",
+   "steps": [
+    {
+     "options": [
+      "what_want",
+      "can_i_help"
+     ]
+    },
+    {
+     "options": [
+      "@want"
+     ],
+     "choice": "item"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "welcome",
+      "no_problem"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d2",
+   "title": "C’est combien ?",
+   "steps": [
+    {
+     "options": [
+      "@want"
+     ]
+    },
+    {
+     "options": [
+      "how_much",
+      "how_much2"
+     ]
+    },
+    {
+     "options": [
+      "is_two",
+      "is_five",
+      "is_ten"
+     ],
+     "choice": "price"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    },
+    {
+     "options": [
+      "goodbye",
+      "bye"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d3",
+   "title": "Du lait ou du jus ?",
+   "steps": [
+    {
+     "options": [
+      "milk_or_juice"
+     ]
+    },
+    {
+     "options": [
+      "milk_please",
+      "juice_please"
+     ],
+     "choice": "drink"
+    },
+    {
+     "options": [
+      "here_you_are",
+      "here_it_is"
+     ]
+    },
+    {
+     "options": [
+      "thank_you",
+      "thanks"
+     ]
+    }
+   ]
+  }
+ ],
+ "slots": {
+  "@name": [
+   "name_adam",
+   "name_nour"
+  ],
+  "@want": [
+   "want_apple",
+   "want_banana",
+   "want_bread",
+   "want_milk",
+   "want_cheese",
+   "have_apple",
+   "have_banana",
+   "have_bread"
+  ]
+ }
 }

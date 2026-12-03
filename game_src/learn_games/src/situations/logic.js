@@ -24,7 +24,7 @@ function resolve(opt, data, ctx, rnd) {
 }
 
 /**
- * One run of dialogue [dialogueId]: { character, item, lines: [{ id, voice, text, who, choice? }] }.
+ * One run of dialogue [dialogueId]: { character, item, lines: [{ id, voice, text, ar (the Arabic line), who, choice? }] }.
  * [rnd] is a function returning a number in [0,1) (Math.random in the game, a seeded one in tests).
  * choice = { kind, options: [lineId, lineId] (shuffled), answer: lineId, picture } on the steps that ask the child to pick.
  */
@@ -40,7 +40,7 @@ export function buildRun(data, dialogueId, rnd = Math.random) {
     const opt = step.follow && step.follow[prev] ? step.follow[prev] : pick(step.options, rnd);
     const id = resolve(opt, data, ctx, rnd);
     const ph = P[id];
-    const line = { id, voice: ph.voice, text: ph.text, who: ph.voice === 'shop' ? 'shop' : 'kid' };
+    const line = { id, voice: ph.voice, text: ph.text, ar: ph.ar || '', who: ph.voice === 'shop' ? 'shop' : 'kid' };
     if (step.choice) line.choice = makeChoice(step, id, data, ctx, rnd);
     lines.push(line);
   }

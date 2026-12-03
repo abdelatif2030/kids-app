@@ -90,3 +90,14 @@ test('a choice step has two different options, the answer among them, and the pi
 test('no line contains a name other than the two characters', () => {
   for (const p of data.phrases) assert.ok(!/My name is/.test(p.text) || /Adam|Nour/.test(p.text), p.id);
 });
+
+test('every sentence has its Arabic line (written under the line and said first) and the Arabic is the same in every language', () => {
+  const byId = {};
+  for (const lang of ['en', 'de', 'fr', 'it']) {
+    for (const s of situationsFor(lang)) for (const p of s.phrases) {
+      assert.ok(typeof p.ar === 'string' && p.ar.length > 1, `${lang} ${s.id} ${p.id} has no Arabic`);
+      assert.ok(/[؀-ۿ]/.test(p.ar), `${p.id} Arabic line has no Arabic letters`);
+      if (byId[p.id]) assert.equal(byId[p.id], p.ar, `${p.id} differs between languages`); else byId[p.id] = p.ar;
+    }
+  }
+});

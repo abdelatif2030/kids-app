@@ -23,122 +23,146 @@
   {
    "id": "hello",
    "voice": "shop",
-   "text": "Bonjour !"
+   "text": "Bonjour !",
+   "ar": "مرحبًا!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Salut !"
+   "text": "Salut !",
+   "ar": "أهلًا!"
   },
   {
    "id": "good_morning",
    "voice": "shop",
-   "text": "Bonne matinée !"
+   "text": "Bonne matinée !",
+   "ar": "صباح الخير!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Merci !"
+   "text": "Merci !",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Merci beaucoup !"
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "welcome",
    "voice": "shop",
-   "text": "De rien."
+   "text": "De rien.",
+   "ar": "العفو."
   },
   {
    "id": "no_problem",
    "voice": "shop",
-   "text": "Pas de problème !"
+   "text": "Pas de problème !",
+   "ar": "ولا يهمك!"
   },
   {
    "id": "here_you_are",
    "voice": "shop",
-   "text": "Voilà."
+   "text": "Voilà.",
+   "ar": "اتفضل."
   },
   {
    "id": "here_it_is",
    "voice": "shop",
-   "text": "Tiens, voilà."
+   "text": "Tiens, voilà.",
+   "ar": "أهو."
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Au revoir !"
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "À bientôt !"
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "fresh",
    "voice": "shop",
-   "text": "Le pain est frais aujourd’hui."
+   "text": "Le pain est frais aujourd’hui.",
+   "ar": "العيش طازة النهاردة."
   },
   {
    "id": "b_what",
    "voice": "shop",
-   "text": "Qu’est-ce que vous désirez ?"
+   "text": "Qu’est-ce que vous désirez ?",
+   "ar": "تحب تاخد إيه؟"
   },
   {
    "id": "b_bread",
    "voice": "kid",
-   "text": "Je voudrais du pain, s’il vous plaît."
+   "text": "Je voudrais du pain, s’il vous plaît.",
+   "ar": "ممكن عيش لو سمحت."
   },
   {
    "id": "b_cake",
    "voice": "kid",
-   "text": "Je voudrais un gâteau, s’il vous plaît."
+   "text": "Je voudrais un gâteau, s’il vous plaît.",
+   "ar": "ممكن كيكة لو سمحت."
   },
   {
    "id": "b_pancake",
    "voice": "kid",
-   "text": "Je voudrais une crêpe, s’il vous plaît."
+   "text": "Je voudrais une crêpe, s’il vous plaît.",
+   "ar": "ممكن فطيرة لو سمحت."
   },
   {
    "id": "b_choc",
    "voice": "kid",
-   "text": "Je voudrais du chocolat, s’il vous plaît."
+   "text": "Je voudrais du chocolat, s’il vous plaît.",
+   "ar": "ممكن شوكولاتة لو سمحت."
   },
   {
    "id": "b_how_many",
    "voice": "shop",
-   "text": "Combien en voulez-vous ?"
+   "text": "Combien en voulez-vous ?",
+   "ar": "كام واحدة تحب؟"
   },
   {
    "id": "b_one",
    "voice": "kid",
-   "text": "Un, s’il vous plaît."
+   "text": "Un, s’il vous plaît.",
+   "ar": "واحدة لو سمحت."
   },
   {
    "id": "b_two",
    "voice": "kid",
-   "text": "Deux, s’il vous plaît."
+   "text": "Deux, s’il vous plaît.",
+   "ar": "اتنين لو سمحت."
   },
   {
    "id": "b_three",
    "voice": "kid",
-   "text": "Trois, s’il vous plaît."
+   "text": "Trois, s’il vous plaît.",
+   "ar": "تلاتة لو سمحت."
   },
   {
    "id": "b_warm",
    "voice": "shop",
-   "text": "Attention, c’est encore chaud."
+   "text": "Attention, c’est encore chaud.",
+   "ar": "خلي بالك، لسه سخن."
   },
   {
    "id": "b_smells",
    "voice": "kid",
-   "text": "Ça sent tellement bon !"
+   "text": "Ça sent tellement bon !",
+   "ar": "ريحته حلوة أوي!"
   },
   {
    "id": "b_packed",
    "voice": "shop",
-   "text": "Je le mets dans un sac."
+   "text": "Je le mets dans un sac.",
+   "ar": "هحطه في كيس."
   }
  ],
  "pics": {

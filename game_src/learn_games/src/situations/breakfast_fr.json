@@ -23,92 +23,110 @@
   {
    "id": "good_morning",
    "voice": "shop",
-   "text": "Bonne matinée !"
+   "text": "Bonne matinée !",
+   "ar": "صباح الخير!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Salut !"
+   "text": "Salut !",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Merci !"
+   "text": "Merci !",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Merci beaucoup !"
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "k_hungry",
    "voice": "shop",
-   "text": "Tu as faim ?"
+   "text": "Tu as faim ?",
+   "ar": "بطنك جعانة؟"
   },
   {
    "id": "k_yes",
    "voice": "kid",
-   "text": "Oui, j’ai faim."
+   "text": "Oui, j’ai faim.",
+   "ar": "أيوه، بطني جعانة."
   },
   {
    "id": "k_what",
    "voice": "shop",
-   "text": "Qu’est-ce que tu veux pour le petit-déjeuner ?"
+   "text": "Qu’est-ce que tu veux pour le petit-déjeuner ?",
+   "ar": "تحب تفطر إيه؟"
   },
   {
    "id": "k_cereal",
    "voice": "kid",
-   "text": "Je veux des céréales."
+   "text": "Je veux des céréales.",
+   "ar": "نفسي في كورن فليكس."
   },
   {
    "id": "k_pancake",
    "voice": "kid",
-   "text": "Je veux une crêpe."
+   "text": "Je veux une crêpe.",
+   "ar": "نفسي في فطيرة."
   },
   {
    "id": "k_yogurt",
    "voice": "kid",
-   "text": "Je veux du yaourt."
+   "text": "Je veux du yaourt.",
+   "ar": "نفسي في زبادي."
   },
   {
    "id": "k_sandwich",
    "voice": "kid",
-   "text": "Je veux un sandwich."
+   "text": "Je veux un sandwich.",
+   "ar": "نفسي في ساندوتش."
   },
   {
    "id": "k_tea",
    "voice": "kid",
-   "text": "Je veux du thé."
+   "text": "Je veux du thé.",
+   "ar": "نفسي في شاي."
   },
   {
    "id": "k_soon",
    "voice": "shop",
-   "text": "D’accord, ce sera bientôt prêt."
+   "text": "D’accord, ce sera bientôt prêt.",
+   "ar": "حاضر، هيبقى جاهز بسرعة."
   },
   {
    "id": "k_ready",
    "voice": "shop",
-   "text": "Le petit-déjeuner est prêt !"
+   "text": "Le petit-déjeuner est prêt !",
+   "ar": "الفطار جاهز!"
   },
   {
    "id": "k_wash",
    "voice": "shop",
-   "text": "Lave-toi d’abord les mains."
+   "text": "Lave-toi d’abord les mains.",
+   "ar": "إيديك لازم تتغسل الأول."
   },
   {
    "id": "k_wash_ok",
    "voice": "kid",
-   "text": "D’accord, je me lave les mains."
+   "text": "D’accord, je me lave les mains.",
+   "ar": "حاضر، هغسل إيديا."
   },
   {
    "id": "k_love",
    "voice": "shop",
-   "text": "Je t’aime. Passe une bonne journée !"
+   "text": "Je t’aime. Passe une bonne journée !",
+   "ar": "بحبك. يوم سعيد!"
   },
   {
    "id": "k_love_kid",
    "voice": "kid",
-   "text": "Moi aussi, je t’aime !"
+   "text": "Moi aussi, je t’aime !",
+   "ar": "وأنا كمان بحبك!"
   }
  ],
  "pics": {

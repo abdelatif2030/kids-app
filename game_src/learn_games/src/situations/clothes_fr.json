@@ -23,137 +23,164 @@
   {
    "id": "hello",
    "voice": "shop",
-   "text": "Bonjour !"
+   "text": "Bonjour !",
+   "ar": "مرحبًا!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Salut !"
+   "text": "Salut !",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Merci !"
+   "text": "Merci !",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Merci beaucoup !"
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "welcome",
    "voice": "shop",
-   "text": "De rien."
+   "text": "De rien.",
+   "ar": "العفو."
   },
   {
    "id": "no_problem",
    "voice": "shop",
-   "text": "Pas de problème !"
+   "text": "Pas de problème !",
+   "ar": "ولا يهمك!"
   },
   {
    "id": "here_you_are",
    "voice": "shop",
-   "text": "Voilà."
+   "text": "Voilà.",
+   "ar": "اتفضل."
   },
   {
    "id": "here_it_is",
    "voice": "shop",
-   "text": "Tiens, voilà."
+   "text": "Tiens, voilà.",
+   "ar": "أهو."
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Au revoir !"
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "À bientôt !"
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "c_help",
    "voice": "shop",
-   "text": "Je peux t’aider ?"
+   "text": "Je peux t’aider ?",
+   "ar": "أقدر أساعدك؟"
   },
   {
    "id": "c_hat",
    "voice": "kid",
-   "text": "Je veux un chapeau."
+   "text": "Je veux un chapeau.",
+   "ar": "نفسي في قبعة."
   },
   {
    "id": "c_coat",
    "voice": "kid",
-   "text": "Je veux un manteau."
+   "text": "Je veux un manteau.",
+   "ar": "نفسي في معطف."
   },
   {
    "id": "c_sweater",
    "voice": "kid",
-   "text": "Je veux un pull."
+   "text": "Je veux un pull.",
+   "ar": "نفسي في بلوفر."
   },
   {
    "id": "c_tshirt",
    "voice": "kid",
-   "text": "Je veux un tee-shirt."
+   "text": "Je veux un tee-shirt.",
+   "ar": "نفسي في تيشيرت."
   },
   {
    "id": "c_skirt",
    "voice": "kid",
-   "text": "Je veux une jupe."
+   "text": "Je veux une jupe.",
+   "ar": "نفسي في جيبة."
   },
   {
    "id": "c_shorts",
    "voice": "kid",
-   "text": "Je veux un short."
+   "text": "Je veux un short.",
+   "ar": "نفسي في شورت."
   },
   {
    "id": "c_boots",
    "voice": "kid",
-   "text": "Je veux des bottes."
+   "text": "Je veux des bottes.",
+   "ar": "نفسي في بوت."
   },
   {
    "id": "c_sandals",
    "voice": "kid",
-   "text": "Je veux des sandales."
+   "text": "Je veux des sandales.",
+   "ar": "نفسي في صندل."
   },
   {
    "id": "c_try",
    "voice": "kid",
-   "text": "Je peux l’essayer ?"
+   "text": "Je peux l’essayer ?",
+   "ar": "ممكن أقيسه؟"
   },
   {
    "id": "c_try_yes",
    "voice": "shop",
-   "text": "Bien sûr. Essaie-le."
+   "text": "Bien sûr. Essaie-le.",
+   "ar": "طبعًا. قيسه."
   },
   {
    "id": "c_fits",
    "voice": "shop",
-   "text": "Ça te va très bien !"
+   "text": "Ça te va très bien !",
+   "ar": "مقاسه مظبوط عليك!"
   },
   {
    "id": "c_big",
    "voice": "kid",
-   "text": "C’est trop grand."
+   "text": "C’est trop grand.",
+   "ar": "كبير أوي."
   },
   {
    "id": "c_small",
    "voice": "kid",
-   "text": "C’est trop petit."
+   "text": "C’est trop petit.",
+   "ar": "صغير أوي."
   },
   {
    "id": "c_other",
    "voice": "shop",
-   "text": "Je vous apporte une autre taille."
+   "text": "Je vous apporte une autre taille.",
+   "ar": "هجيبلك مقاس تاني."
   },
   {
    "id": "c_like",
    "voice": "kid",
-   "text": "Il me plaît !"
+   "text": "Il me plaît !",
+   "ar": "عجبني!"
   },
   {
    "id": "c_take",
    "voice": "kid",
-   "text": "Je le prends."
+   "text": "Je le prends.",
+   "ar": "هاخده."
   }
  ],
  "pics": {

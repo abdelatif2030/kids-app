@@ -23,87 +23,104 @@
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Guten Tag!"
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Danke!"
+   "text": "Danke!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Vielen Dank!"
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Auf Wiedersehen!"
+   "text": "Auf Wiedersehen!",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "Bis bald!"
+   "text": "Bis bald!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "v_what",
    "voice": "shop",
-   "text": "Wie kann ich helfen?"
+   "text": "Wie kann ich helfen?",
+   "ar": "أقدر أساعدك إزاي؟"
   },
   {
    "id": "v_puppy",
    "voice": "kid",
-   "text": "Ich habe einen Welpen."
+   "text": "Ich habe einen Welpen.",
+   "ar": "عندي جرو صغير."
   },
   {
    "id": "v_kitten",
    "voice": "kid",
-   "text": "Ich habe ein Kätzchen."
+   "text": "Ich habe ein Kätzchen.",
+   "ar": "عندي قطة صغيرة."
   },
   {
    "id": "v_hamster",
    "voice": "kid",
-   "text": "Ich habe einen Hamster."
+   "text": "Ich habe einen Hamster.",
+   "ar": "عندي هامستر."
   },
   {
    "id": "v_name_q",
    "voice": "shop",
-   "text": "Wie heißt es?"
+   "text": "Wie heißt es?",
+   "ar": "اسمه إيه؟"
   },
   {
    "id": "v_name",
    "voice": "kid",
-   "text": "Es heißt Lucky."
+   "text": "Es heißt Lucky.",
+   "ar": "اسمه لاكي."
   },
   {
    "id": "v_sick",
    "voice": "kid",
-   "text": "Mein Tier hat keinen Hunger."
+   "text": "Mein Tier hat keinen Hunger.",
+   "ar": "حيواني مش عايز ياكل."
   },
   {
    "id": "v_look",
    "voice": "shop",
-   "text": "Lass mich einmal schauen."
+   "text": "Lass mich einmal schauen.",
+   "ar": "خليني أشوفه."
   },
   {
    "id": "v_ok",
    "voice": "shop",
-   "text": "Keine Sorge. Es ist ein kleines Problem."
+   "text": "Keine Sorge. Es ist ein kleines Problem.",
+   "ar": "ما تقلقش. مشكلة بسيطة."
   },
   {
    "id": "v_water",
    "voice": "shop",
-   "text": "Gib ihm jeden Tag frisches Wasser."
+   "text": "Gib ihm jeden Tag frisches Wasser.",
+   "ar": "اديله مية نضيفة كل يوم."
   },
   {
    "id": "v_love",
    "voice": "shop",
-   "text": "Haustiere brauchen Liebe und Pflege."
+   "text": "Haustiere brauchen Liebe und Pflege.",
+   "ar": "الحيوانات محتاجة حب ورعاية."
   },
   {
    "id": "v_will",
    "voice": "kid",
-   "text": "Ich werde gut auf es aufpassen."
+   "text": "Ich werde gut auf es aufpassen.",
+   "ar": "هاخد بالي منه كويس."
   }
  ],
  "pics": {

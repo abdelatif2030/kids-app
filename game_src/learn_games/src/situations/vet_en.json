@@ -23,87 +23,104 @@
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Hi!"
+   "text": "Hi!",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Thank you!"
+   "text": "Thank you!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Thanks a lot!"
+   "text": "Thanks a lot!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Goodbye!"
+   "text": "Goodbye!",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "See you soon!"
+   "text": "See you soon!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "v_what",
    "voice": "shop",
-   "text": "How can I help you?"
+   "text": "How can I help you?",
+   "ar": "أقدر أساعدك إزاي؟"
   },
   {
    "id": "v_puppy",
    "voice": "kid",
-   "text": "I have a puppy."
+   "text": "I have a puppy.",
+   "ar": "عندي جرو صغير."
   },
   {
    "id": "v_kitten",
    "voice": "kid",
-   "text": "I have a kitten."
+   "text": "I have a kitten.",
+   "ar": "عندي قطة صغيرة."
   },
   {
    "id": "v_hamster",
    "voice": "kid",
-   "text": "I have a hamster."
+   "text": "I have a hamster.",
+   "ar": "عندي هامستر."
   },
   {
    "id": "v_name_q",
    "voice": "shop",
-   "text": "What is its name?"
+   "text": "What is its name?",
+   "ar": "اسمه إيه؟"
   },
   {
    "id": "v_name",
    "voice": "kid",
-   "text": "Its name is Lucky."
+   "text": "Its name is Lucky.",
+   "ar": "اسمه لاكي."
   },
   {
    "id": "v_sick",
    "voice": "kid",
-   "text": "My pet is not hungry."
+   "text": "My pet is not hungry.",
+   "ar": "حيواني مش عايز ياكل."
   },
   {
    "id": "v_look",
    "voice": "shop",
-   "text": "Let me take a look."
+   "text": "Let me take a look.",
+   "ar": "خليني أشوفه."
   },
   {
    "id": "v_ok",
    "voice": "shop",
-   "text": "Do not worry. It is a small problem."
+   "text": "Do not worry. It is a small problem.",
+   "ar": "ما تقلقش. مشكلة بسيطة."
   },
   {
    "id": "v_water",
    "voice": "shop",
-   "text": "Give it fresh water every day."
+   "text": "Give it fresh water every day.",
+   "ar": "اديله مية نضيفة كل يوم."
   },
   {
    "id": "v_love",
    "voice": "shop",
-   "text": "Pets need love and care."
+   "text": "Pets need love and care.",
+   "ar": "الحيوانات محتاجة حب ورعاية."
   },
   {
    "id": "v_will",
    "voice": "kid",
-   "text": "I will take good care of it."
+   "text": "I will take good care of it.",
+   "ar": "هاخد بالي منه كويس."
   }
  ],
  "pics": {

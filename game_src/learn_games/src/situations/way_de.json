@@ -23,87 +23,104 @@
   {
    "id": "welcome",
    "voice": "shop",
-   "text": "Gern geschehen."
+   "text": "Gern geschehen.",
+   "ar": "العفو."
   },
   {
    "id": "no_problem",
    "voice": "shop",
-   "text": "Kein Problem!"
+   "text": "Kein Problem!",
+   "ar": "ولا يهمك!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Danke!"
+   "text": "Danke!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Vielen Dank!"
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "w_excuse",
    "voice": "kid",
-   "text": "Entschuldigung, bitte."
+   "text": "Entschuldigung, bitte.",
+   "ar": "لو سمحت."
   },
   {
    "id": "w_yes",
    "voice": "shop",
-   "text": "Ja? Wie kann ich helfen?"
+   "text": "Ja? Wie kann ich helfen?",
+   "ar": "أيوه؟ أقدر أساعدك؟"
   },
   {
    "id": "w_park",
    "voice": "kid",
-   "text": "Wo ist der Park?"
+   "text": "Wo ist der Park?",
+   "ar": "فين الحديقة؟"
   },
   {
    "id": "w_bank",
    "voice": "kid",
-   "text": "Wo ist die Bank?"
+   "text": "Wo ist die Bank?",
+   "ar": "فين البنك؟"
   },
   {
    "id": "w_post",
    "voice": "kid",
-   "text": "Wo ist die Post?"
+   "text": "Wo ist die Post?",
+   "ar": "فين مكتب البريد؟"
   },
   {
    "id": "w_bakery",
    "voice": "kid",
-   "text": "Wo ist die Bäckerei?"
+   "text": "Wo ist die Bäckerei?",
+   "ar": "فين المخبز؟"
   },
   {
    "id": "w_straight",
    "voice": "shop",
-   "text": "Geh geradeaus."
+   "text": "Geh geradeaus.",
+   "ar": "امشي على طول."
   },
   {
    "id": "w_left",
    "voice": "shop",
-   "text": "Bieg links ab."
+   "text": "Bieg links ab.",
+   "ar": "لف شمال."
   },
   {
    "id": "w_right",
    "voice": "shop",
-   "text": "Bieg rechts ab."
+   "text": "Bieg rechts ab.",
+   "ar": "لف يمين."
   },
   {
    "id": "w_near",
    "voice": "shop",
-   "text": "Es ist ganz in der Nähe."
+   "text": "Es ist ganz in der Nähe.",
+   "ar": "هو قريب أوي."
   },
   {
    "id": "w_far",
    "voice": "shop",
-   "text": "Es ist ein bisschen weit."
+   "text": "Es ist ein bisschen weit.",
+   "ar": "هو بعيد شوية."
   },
   {
    "id": "w_light",
    "voice": "shop",
-   "text": "Warte auf das grüne Licht."
+   "text": "Warte auf das grüne Licht.",
+   "ar": "استنى لما الإشارة تبقى خضرا."
   },
   {
    "id": "w_got",
    "voice": "kid",
-   "text": "Ich habe verstanden. Danke!"
+   "text": "Ich habe verstanden. Danke!",
+   "ar": "فهمت. شكرًا!"
   }
  ],
  "pics": {

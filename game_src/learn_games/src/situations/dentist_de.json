@@ -23,82 +23,98 @@
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Guten Tag!"
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Danke!"
+   "text": "Danke!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Vielen Dank!"
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Auf Wiedersehen!"
+   "text": "Auf Wiedersehen!",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "Bis bald!"
+   "text": "Bis bald!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "dn_hello",
    "voice": "shop",
-   "text": "Hallo! Komm bitte herein."
+   "text": "Hallo! Komm bitte herein.",
+   "ar": "أهلًا! ادخل لو سمحت."
   },
   {
    "id": "dn_sit",
    "voice": "shop",
-   "text": "Setz dich auf den Stuhl."
+   "text": "Setz dich auf den Stuhl.",
+   "ar": "اقعد على الكرسي."
   },
   {
    "id": "dn_scared",
    "voice": "kid",
-   "text": "Ich habe ein bisschen Angst."
+   "text": "Ich habe ein bisschen Angst.",
+   "ar": "أنا بخاف شوية."
   },
   {
    "id": "dn_dont",
    "voice": "shop",
-   "text": "Keine Sorge. Es tut nicht weh."
+   "text": "Keine Sorge. Es tut nicht weh.",
+   "ar": "ما تقلقش. مش هتتوجع."
   },
   {
    "id": "dn_open",
    "voice": "shop",
-   "text": "Mach den Mund auf."
+   "text": "Mach den Mund auf.",
+   "ar": "افتح بوقك."
   },
   {
    "id": "dn_wide",
    "voice": "shop",
-   "text": "Ein bisschen weiter, bitte."
+   "text": "Ein bisschen weiter, bitte.",
+   "ar": "شوية كمان لو سمحت."
   },
   {
    "id": "dn_done",
    "voice": "shop",
-   "text": "Fertig!"
+   "text": "Fertig!",
+   "ar": "خلصنا!"
   },
   {
    "id": "dn_good",
    "voice": "shop",
-   "text": "Sehr gut! Deine Zähne sind sauber."
+   "text": "Sehr gut! Deine Zähne sind sauber.",
+   "ar": "ممتاز! سنانك نضيفة."
   },
   {
    "id": "dn_brush",
    "voice": "shop",
-   "text": "Putz dir zweimal am Tag die Zähne."
+   "text": "Putz dir zweimal am Tag die Zähne.",
+   "ar": "نضف سنانك مرتين في اليوم."
   },
   {
    "id": "dn_sweets",
    "voice": "shop",
-   "text": "Iss nicht zu viele Süßigkeiten."
+   "text": "Iss nicht zu viele Süßigkeiten.",
+   "ar": "ما تاكلش حلويات كتير."
   },
   {
    "id": "dn_ok",
    "voice": "kid",
-   "text": "Okay, mache ich."
+   "text": "Okay, mache ich.",
+   "ar": "حاضر، هعمل كده."
   }
  ],
  "pics": {},

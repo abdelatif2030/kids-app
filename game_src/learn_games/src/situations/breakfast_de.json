@@ -23,92 +23,110 @@
   {
    "id": "good_morning",
    "voice": "shop",
-   "text": "Guten Morgen!"
+   "text": "Guten Morgen!",
+   "ar": "صباح الخير!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Guten Tag!"
+   "text": "Guten Tag!",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Danke!"
+   "text": "Danke!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Vielen Dank!"
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "k_hungry",
    "voice": "shop",
-   "text": "Hast du Hunger?"
+   "text": "Hast du Hunger?",
+   "ar": "بطنك جعانة؟"
   },
   {
    "id": "k_yes",
    "voice": "kid",
-   "text": "Ja, ich habe Hunger."
+   "text": "Ja, ich habe Hunger.",
+   "ar": "أيوه، بطني جعانة."
   },
   {
    "id": "k_what",
    "voice": "shop",
-   "text": "Was möchtest du zum Frühstück?"
+   "text": "Was möchtest du zum Frühstück?",
+   "ar": "تحب تفطر إيه؟"
   },
   {
    "id": "k_cereal",
    "voice": "kid",
-   "text": "Ich möchte Müsli."
+   "text": "Ich möchte Müsli.",
+   "ar": "نفسي في كورن فليكس."
   },
   {
    "id": "k_pancake",
    "voice": "kid",
-   "text": "Ich möchte einen Pfannkuchen."
+   "text": "Ich möchte einen Pfannkuchen.",
+   "ar": "نفسي في فطيرة."
   },
   {
    "id": "k_yogurt",
    "voice": "kid",
-   "text": "Ich möchte Joghurt."
+   "text": "Ich möchte Joghurt.",
+   "ar": "نفسي في زبادي."
   },
   {
    "id": "k_sandwich",
    "voice": "kid",
-   "text": "Ich möchte ein Sandwich."
+   "text": "Ich möchte ein Sandwich.",
+   "ar": "نفسي في ساندوتش."
   },
   {
    "id": "k_tea",
    "voice": "kid",
-   "text": "Ich möchte Tee."
+   "text": "Ich möchte Tee.",
+   "ar": "نفسي في شاي."
   },
   {
    "id": "k_soon",
    "voice": "shop",
-   "text": "Gut, es ist gleich fertig."
+   "text": "Gut, es ist gleich fertig.",
+   "ar": "حاضر، هيبقى جاهز بسرعة."
   },
   {
    "id": "k_ready",
    "voice": "shop",
-   "text": "Das Frühstück ist fertig!"
+   "text": "Das Frühstück ist fertig!",
+   "ar": "الفطار جاهز!"
   },
   {
    "id": "k_wash",
    "voice": "shop",
-   "text": "Wasch dir zuerst die Hände."
+   "text": "Wasch dir zuerst die Hände.",
+   "ar": "إيديك لازم تتغسل الأول."
   },
   {
    "id": "k_wash_ok",
    "voice": "kid",
-   "text": "Okay, ich wasche mir die Hände."
+   "text": "Okay, ich wasche mir die Hände.",
+   "ar": "حاضر، هغسل إيديا."
   },
   {
    "id": "k_love",
    "voice": "shop",
-   "text": "Ich hab dich lieb. Hab einen schönen Tag!"
+   "text": "Ich hab dich lieb. Hab einen schönen Tag!",
+   "ar": "بحبك. يوم سعيد!"
   },
   {
    "id": "k_love_kid",
    "voice": "kid",
-   "text": "Ich hab dich auch lieb!"
+   "text": "Ich hab dich auch lieb!",
+   "ar": "وأنا كمان بحبك!"
   }
  ],
  "pics": {

@@ -2,11 +2,13 @@ import json, os, sys, csv, re
 sys.path.insert(0, os.path.dirname(__file__))
 import src_a, src_b
 from common import LANGS
+from ar_text import AR
 ROOT = 'C:/dev/rehlaty'
 OUT = ROOT + '/game_src/learn_games/src/situations'
 ART = ROOT + '/assets/games/art'
 VOICE = ROOT + '/assets/games/learn_voice'
 SITS = src_a.SITS + src_b.SITS
+NL = chr(13) + chr(10)  # CSV line ending (CRLF)
 
 def clip_id(text, lang):
     norm = re.sub(r'\s+', ' ', text).strip()
@@ -31,7 +33,7 @@ for sit in SITS:
         assert len(set(texts)) == len(texts), (sid, lang, [t for t in texts if texts.count(t) > 1])
         d = dict(id=sid, lang=lang, title=sit['titles'][lang], emoji=sit['emoji'], bg=sit['bg'], partner=sit['partner'], ages=[4, 8],
                  characters=[dict(id='boy', name='Adam'), dict(id='girl', name='Nour')],
-                 phrases=[dict(id=p['id'], voice=p['voice'], text=p['t'][lang]) for p in sit['phrases']],
+                 phrases=[dict(id=p['id'], voice=p['voice'], text=p['t'][lang], ar=AR[p['id']]) for p in sit['phrases']],
                  pics=sit['pics'], dialogues=[], slots={})
         for did, titles, steps in sit['dialogues']:
             st = []
@@ -81,6 +83,32 @@ for lang in LANGS:
         rows.append((lang, cid + '_slow.mp3', 'sentence read slowly', voice, text))
     path = f'{ROOT}/docs/SITUATIONS_{lang.upper()}_VOICE_REQUEST.csv'
     with open(path, 'w', encoding='utf-8-sig', newline='') as f:
-        w = csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator='\r\n'); w.writerow(['language', 'file_name', 'kind', 'voice', 'text']); w.writerows(rows)
+        w = csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator=NL); w.writerow(['language', 'file_name', 'kind', 'voice', 'text']); w.writerows(rows)
     print(lang, 'sentences', len(seen), 'already recorded', have, 'to record (files)', len(rows))
+
+# the market (hand-made files) gets its Arabic line too
+for lang in LANGS:
+    path = f'{OUT}/market_{lang}.json'
+    d = json.load(open(path, encoding='utf8'))
+    for p in d['phrases']: p['ar'] = AR[p['id']]
+    json.dump(d, open(path, 'w', encoding='utf8'), ensure_ascii=False, indent=1)
+
+# Arabic voice request: one Arabic sentence is shared by all four languages
+seen = {}
+for lang in LANGS:
+    for n in ['market'] + names:
+        for p in json.load(open(f'{OUT}/{n}_{lang}.json', encoding='utf8'))['phrases']:
+            cid = clip_id(p['ar'], 'ar')
+            if cid in seen:
+                if seen[cid][0] != p['voice']: print('NOTE Arabic same sentence two voices:', p['ar'], p['id'])
+                continue
+            seen[cid] = (p['voice'], p['ar'])
+rows = []
+have = 0
+for cid, (voice, text) in seen.items():
+    if all(os.path.exists(f'{VOICE}/ar/{cid}{s}.mp3') for s in ('', '_slow')): have += 1; continue
+    rows.append(('ar', cid + '.mp3', 'sentence', voice, text)); rows.append(('ar', cid + '_slow.mp3', 'sentence read slowly', voice, text))
+with open(f'{ROOT}/docs/SITUATIONS_AR_VOICE_REQUEST.csv', 'w', encoding='utf-8-sig', newline='') as f:
+    w = csv.writer(f, quoting=csv.QUOTE_ALL, lineterminator=NL); w.writerow(['language', 'file_name', 'kind', 'voice', 'text']); w.writerows(rows)
+print('ar sentences', len(seen), 'already recorded', have, 'to record (files)', len(rows))
 print('situations', len(names) + 1)

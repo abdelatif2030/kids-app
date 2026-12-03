@@ -23,107 +23,128 @@
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Ciao!"
+   "text": "Ciao!",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Grazie!"
+   "text": "Grazie!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Grazie mille!"
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Arrivederci!"
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "A presto!"
+   "text": "A presto!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "z_welcome",
    "voice": "shop",
-   "text": "Benvenuto allo zoo!"
+   "text": "Benvenuto allo zoo!",
+   "ar": "أهلًا بيك في حديقة الحيوان!"
   },
   {
    "id": "z_which",
    "voice": "shop",
-   "text": "Quale animale vuoi vedere?"
+   "text": "Quale animale vuoi vedere?",
+   "ar": "تحب تشوف أنهي حيوان؟"
   },
   {
    "id": "z_hippo",
    "voice": "kid",
-   "text": "Voglio vedere l’ippopotamo."
+   "text": "Voglio vedere l’ippopotamo.",
+   "ar": "نفسي أشوف فرس النهر."
   },
   {
    "id": "z_koala",
    "voice": "kid",
-   "text": "Voglio vedere il koala."
+   "text": "Voglio vedere il koala.",
+   "ar": "نفسي أشوف الكوالا."
   },
   {
    "id": "z_kangaroo",
    "voice": "kid",
-   "text": "Voglio vedere il canguro."
+   "text": "Voglio vedere il canguro.",
+   "ar": "نفسي أشوف الكنغر."
   },
   {
    "id": "z_sloth",
    "voice": "kid",
-   "text": "Voglio vedere il bradipo."
+   "text": "Voglio vedere il bradipo.",
+   "ar": "نفسي أشوف الكسلان."
   },
   {
    "id": "z_bear",
    "voice": "kid",
-   "text": "Voglio vedere l’orso polare."
+   "text": "Voglio vedere l’orso polare.",
+   "ar": "نفسي أشوف الدب القطبي."
   },
   {
    "id": "z_otter",
    "voice": "kid",
-   "text": "Voglio vedere la lontra."
+   "text": "Voglio vedere la lontra.",
+   "ar": "نفسي أشوف ثعلب الماء."
   },
   {
    "id": "z_way",
    "voice": "shop",
-   "text": "Da questa parte, per favore."
+   "text": "Da questa parte, per favore.",
+   "ar": "من هنا لو سمحت."
   },
   {
    "id": "z_look",
    "voice": "shop",
-   "text": "Guarda! Eccolo!"
+   "text": "Guarda! Eccolo!",
+   "ar": "بص! أهو هناك!"
   },
   {
    "id": "z_big",
    "voice": "kid",
-   "text": "È così grande!"
+   "text": "È così grande!",
+   "ar": "كبير أوي!"
   },
   {
    "id": "z_cute",
    "voice": "kid",
-   "text": "È così carino!"
+   "text": "È così carino!",
+   "ar": "جميل أوي!"
   },
   {
    "id": "z_eating",
    "voice": "shop",
-   "text": "Sta mangiando adesso."
+   "text": "Sta mangiando adesso.",
+   "ar": "بياكل دلوقتي."
   },
   {
    "id": "z_sleeping",
    "voice": "shop",
-   "text": "Sta dormendo. Facciamo silenzio."
+   "text": "Sta dormendo. Facciamo silenzio.",
+   "ar": "نايم. تعالَ نهدى."
   },
   {
    "id": "z_like",
    "voice": "kid",
-   "text": "Mi piace molto!"
+   "text": "Mi piace molto!",
+   "ar": "عجبني أوي!"
   },
   {
    "id": "z_enjoy",
    "voice": "shop",
-   "text": "Buona visita!"
+   "text": "Buona visita!",
+   "ar": "أتمنى لك زيارة سعيدة!"
   }
  ],
  "pics": {

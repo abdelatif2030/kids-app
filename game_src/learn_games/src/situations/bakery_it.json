@@ -23,122 +23,146 @@
   {
    "id": "hello",
    "voice": "shop",
-   "text": "Salve!"
+   "text": "Salve!",
+   "ar": "مرحبًا!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Ciao!"
+   "text": "Ciao!",
+   "ar": "أهلًا!"
   },
   {
    "id": "good_morning",
    "voice": "shop",
-   "text": "Buongiorno!"
+   "text": "Buongiorno!",
+   "ar": "صباح الخير!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Grazie!"
+   "text": "Grazie!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Grazie mille!"
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "welcome",
    "voice": "shop",
-   "text": "Prego."
+   "text": "Prego.",
+   "ar": "العفو."
   },
   {
    "id": "no_problem",
    "voice": "shop",
-   "text": "Nessun problema!"
+   "text": "Nessun problema!",
+   "ar": "ولا يهمك!"
   },
   {
    "id": "here_you_are",
    "voice": "shop",
-   "text": "Ecco a te."
+   "text": "Ecco a te.",
+   "ar": "اتفضل."
   },
   {
    "id": "here_it_is",
    "voice": "shop",
-   "text": "Ecco qui."
+   "text": "Ecco qui.",
+   "ar": "أهو."
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Arrivederci!"
+   "text": "Arrivederci!",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "A presto!"
+   "text": "A presto!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "fresh",
    "voice": "shop",
-   "text": "Il pane è fresco oggi."
+   "text": "Il pane è fresco oggi.",
+   "ar": "العيش طازة النهاردة."
   },
   {
    "id": "b_what",
    "voice": "shop",
-   "text": "Cosa desideri?"
+   "text": "Cosa desideri?",
+   "ar": "تحب تاخد إيه؟"
   },
   {
    "id": "b_bread",
    "voice": "kid",
-   "text": "Vorrei del pane, per favore."
+   "text": "Vorrei del pane, per favore.",
+   "ar": "ممكن عيش لو سمحت."
   },
   {
    "id": "b_cake",
    "voice": "kid",
-   "text": "Vorrei una torta, per favore."
+   "text": "Vorrei una torta, per favore.",
+   "ar": "ممكن كيكة لو سمحت."
   },
   {
    "id": "b_pancake",
    "voice": "kid",
-   "text": "Vorrei una frittella, per favore."
+   "text": "Vorrei una frittella, per favore.",
+   "ar": "ممكن فطيرة لو سمحت."
   },
   {
    "id": "b_choc",
    "voice": "kid",
-   "text": "Vorrei del cioccolato, per favore."
+   "text": "Vorrei del cioccolato, per favore.",
+   "ar": "ممكن شوكولاتة لو سمحت."
   },
   {
    "id": "b_how_many",
    "voice": "shop",
-   "text": "Quanti ne vuoi?"
+   "text": "Quanti ne vuoi?",
+   "ar": "كام واحدة تحب؟"
   },
   {
    "id": "b_one",
    "voice": "kid",
-   "text": "Uno, per favore."
+   "text": "Uno, per favore.",
+   "ar": "واحدة لو سمحت."
   },
   {
    "id": "b_two",
    "voice": "kid",
-   "text": "Due, per favore."
+   "text": "Due, per favore.",
+   "ar": "اتنين لو سمحت."
   },
   {
    "id": "b_three",
    "voice": "kid",
-   "text": "Tre, per favore."
+   "text": "Tre, per favore.",
+   "ar": "تلاتة لو سمحت."
   },
   {
    "id": "b_warm",
    "voice": "shop",
-   "text": "Attenzione, è ancora caldo."
+   "text": "Attenzione, è ancora caldo.",
+   "ar": "خلي بالك، لسه سخن."
   },
   {
    "id": "b_smells",
    "voice": "kid",
-   "text": "Che buon profumo!"
+   "text": "Che buon profumo!",
+   "ar": "ريحته حلوة أوي!"
   },
   {
    "id": "b_packed",
    "voice": "shop",
-   "text": "Lo metto in un sacchetto."
+   "text": "Lo metto in un sacchetto.",
+   "ar": "هحطه في كيس."
   }
  ],
  "pics": {

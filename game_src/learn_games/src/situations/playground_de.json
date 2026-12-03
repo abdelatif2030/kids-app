@@ -23,82 +23,98 @@
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Danke!"
+   "text": "Danke!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Vielen Dank!"
+   "text": "Vielen Dank!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "Bis bald!"
+   "text": "Bis bald!",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "g_play",
    "voice": "shop",
-   "text": "Möchtest du spielen?"
+   "text": "Möchtest du spielen?",
+   "ar": "تحب نلعب؟"
   },
   {
    "id": "g_ball",
    "voice": "kid",
-   "text": "Ich möchte mit dem Ball spielen."
+   "text": "Ich möchte mit dem Ball spielen.",
+   "ar": "نفسي ألعب بالكورة."
   },
   {
    "id": "g_yoyo",
    "voice": "kid",
-   "text": "Ich möchte mit dem Jojo spielen."
+   "text": "Ich möchte mit dem Jojo spielen.",
+   "ar": "نفسي ألعب باليويو."
   },
   {
    "id": "g_blocks",
    "voice": "kid",
-   "text": "Ich möchte mit den Bausteinen spielen."
+   "text": "Ich möchte mit den Bausteinen spielen.",
+   "ar": "نفسي ألعب بالمكعبات."
   },
   {
    "id": "g_great",
    "voice": "shop",
-   "text": "Tolle Idee!"
+   "text": "Tolle Idee!",
+   "ar": "فكرة حلوة!"
   },
   {
    "id": "g_turn",
    "voice": "shop",
-   "text": "Zuerst du, dann ich."
+   "text": "Zuerst du, dann ich.",
+   "ar": "الأول إنت، وبعدين أنا."
   },
   {
    "id": "g_share",
    "voice": "kid",
-   "text": "Lass uns teilen."
+   "text": "Lass uns teilen.",
+   "ar": "تعالَ نتشارك."
   },
   {
    "id": "g_fun",
    "voice": "kid",
-   "text": "Das macht Spaß!"
+   "text": "Das macht Spaß!",
+   "ar": "ده جميل أوي!"
   },
   {
    "id": "g_careful",
    "voice": "shop",
-   "text": "Pass auf, renn nicht zu schnell."
+   "text": "Pass auf, renn nicht zu schnell.",
+   "ar": "خلي بالك، ما تجريش بسرعة."
   },
   {
    "id": "g_water",
    "voice": "shop",
-   "text": "Möchtest du etwas Wasser?"
+   "text": "Möchtest du etwas Wasser?",
+   "ar": "تحب شوية مية؟"
   },
   {
    "id": "g_yes",
    "voice": "kid",
-   "text": "Ja, bitte."
+   "text": "Ja, bitte.",
+   "ar": "أيوه، لو سمحت."
   },
   {
    "id": "g_home",
    "voice": "shop",
-   "text": "Es ist Zeit, nach Hause zu gehen."
+   "text": "Es ist Zeit, nach Hause zu gehen.",
+   "ar": "جه وقت نروح البيت."
   },
   {
    "id": "g_more",
    "voice": "kid",
-   "text": "Noch eine Minute, bitte."
+   "text": "Noch eine Minute, bitte.",
+   "ar": "دقيقة كمان لو سمحت."
   }
  ],
  "pics": {

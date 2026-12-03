@@ -23,92 +23,110 @@
   {
    "id": "hello",
    "voice": "shop",
-   "text": "Bonjour !"
+   "text": "Bonjour !",
+   "ar": "مرحبًا!"
   },
   {
    "id": "hello_kid",
    "voice": "kid",
-   "text": "Salut !"
+   "text": "Salut !",
+   "ar": "أهلًا!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Merci !"
+   "text": "Merci !",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Merci beaucoup !"
+   "text": "Merci beaucoup !",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "goodbye",
    "voice": "shop",
-   "text": "Au revoir !"
+   "text": "Au revoir !",
+   "ar": "مع السلامة!"
   },
   {
    "id": "bye",
    "voice": "shop",
-   "text": "À bientôt !"
+   "text": "À bientôt !",
+   "ar": "أشوفك قريب!"
   },
   {
    "id": "t_where",
    "voice": "shop",
-   "text": "Où veux-tu aller ?"
+   "text": "Où veux-tu aller ?",
+   "ar": "عايز تروح فين؟"
   },
   {
    "id": "t_beach",
    "voice": "kid",
-   "text": "Je veux aller à la plage."
+   "text": "Je veux aller à la plage.",
+   "ar": "نفسي أروح الشاطئ."
   },
   {
    "id": "t_zoo",
    "voice": "kid",
-   "text": "Je veux aller au zoo."
+   "text": "Je veux aller au zoo.",
+   "ar": "نفسي أروح حديقة الحيوان."
   },
   {
    "id": "t_park",
    "voice": "kid",
-   "text": "Je veux aller au parc."
+   "text": "Je veux aller au parc.",
+   "ar": "نفسي أروح الحديقة."
   },
   {
    "id": "t_museum",
    "voice": "kid",
-   "text": "Je veux aller au musée."
+   "text": "Je veux aller au musée.",
+   "ar": "نفسي أروح المتحف."
   },
   {
    "id": "t_one",
    "voice": "kid",
-   "text": "Un billet, s’il vous plaît."
+   "text": "Un billet, s’il vous plaît.",
+   "ar": "تذكرة واحدة لو سمحت."
   },
   {
    "id": "t_two",
    "voice": "kid",
-   "text": "Deux billets, s’il vous plaît."
+   "text": "Deux billets, s’il vous plaît.",
+   "ar": "تذكرتين لو سمحت."
   },
   {
    "id": "t_ticket",
    "voice": "shop",
-   "text": "Voici votre billet."
+   "text": "Voici votre billet.",
+   "ar": "اتفضل تذكرتك."
   },
   {
    "id": "t_platform",
    "voice": "shop",
-   "text": "Le train part du quai deux."
+   "text": "Le train part du quai deux.",
+   "ar": "القطر بيمشي من الرصيف رقم اتنين."
   },
   {
    "id": "t_when",
    "voice": "kid",
-   "text": "Quand part le train ?"
+   "text": "Quand part le train ?",
+   "ar": "القطر بيمشي إمتى؟"
   },
   {
    "id": "t_soon",
    "voice": "shop",
-   "text": "Dans cinq minutes."
+   "text": "Dans cinq minutes.",
+   "ar": "بعد خمس دقايق."
   },
   {
    "id": "t_trip",
    "voice": "shop",
-   "text": "Bon voyage !"
+   "text": "Bon voyage !",
+   "ar": "رحلة سعيدة!"
   }
  ],
  "pics": {

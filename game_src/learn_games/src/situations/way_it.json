@@ -23,87 +23,104 @@
   {
    "id": "welcome",
    "voice": "shop",
-   "text": "Prego."
+   "text": "Prego.",
+   "ar": "العفو."
   },
   {
    "id": "no_problem",
    "voice": "shop",
-   "text": "Nessun problema!"
+   "text": "Nessun problema!",
+   "ar": "ولا يهمك!"
   },
   {
    "id": "thank_you",
    "voice": "kid",
-   "text": "Grazie!"
+   "text": "Grazie!",
+   "ar": "شكرًا!"
   },
   {
    "id": "thanks",
    "voice": "kid",
-   "text": "Grazie mille!"
+   "text": "Grazie mille!",
+   "ar": "شكرًا جزيلًا!"
   },
   {
    "id": "w_excuse",
    "voice": "kid",
-   "text": "Mi scusi, per favore."
+   "text": "Mi scusi, per favore.",
+   "ar": "لو سمحت."
   },
   {
    "id": "w_yes",
    "voice": "shop",
-   "text": "Sì? Come posso aiutare?"
+   "text": "Sì? Come posso aiutare?",
+   "ar": "أيوه؟ أقدر أساعدك؟"
   },
   {
    "id": "w_park",
    "voice": "kid",
-   "text": "Dov’è il parco?"
+   "text": "Dov’è il parco?",
+   "ar": "فين الحديقة؟"
   },
   {
    "id": "w_bank",
    "voice": "kid",
-   "text": "Dov’è la banca?"
+   "text": "Dov’è la banca?",
+   "ar": "فين البنك؟"
   },
   {
    "id": "w_post",
    "voice": "kid",
-   "text": "Dov’è l’ufficio postale?"
+   "text": "Dov’è l’ufficio postale?",
+   "ar": "فين مكتب البريد؟"
   },
   {
    "id": "w_bakery",
    "voice": "kid",
-   "text": "Dov’è la panetteria?"
+   "text": "Dov’è la panetteria?",
+   "ar": "فين المخبز؟"
   },
   {
    "id": "w_straight",
    "voice": "shop",
-   "text": "Vai dritto."
+   "text": "Vai dritto.",
+   "ar": "امشي على طول."
   },
   {
    "id": "w_left",
    "voice": "shop",
-   "text": "Gira a sinistra."
+   "text": "Gira a sinistra.",
+   "ar": "لف شمال."
   },
   {
    "id": "w_right",
    "voice": "shop",
-   "text": "Gira a destra."
+   "text": "Gira a destra.",
+   "ar": "لف يمين."
   },
   {
    "id": "w_near",
    "voice": "shop",
-   "text": "È molto vicino."
+   "text": "È molto vicino.",
+   "ar": "هو قريب أوي."
   },
   {
    "id": "w_far",
    "voice": "shop",
-   "text": "È un po’ lontano."
+   "text": "È un po’ lontano.",
+   "ar": "هو بعيد شوية."
   },
   {
    "id": "w_light",
    "voice": "shop",
-   "text": "Aspetta il semaforo verde."
+   "text": "Aspetta il semaforo verde.",
+   "ar": "استنى لما الإشارة تبقى خضرا."
   },
   {
    "id": "w_got",
    "voice": "kid",
-   "text": "Ho capito. Grazie!"
+   "text": "Ho capito. Grazie!",
+   "ar": "فهمت. شكرًا!"
   }
  ],
  "pics": {

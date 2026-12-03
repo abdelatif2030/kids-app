@@ -578,8 +578,10 @@ class Game {
     const tiles = this._learnData().map((s) => h('button', { class: 'lw-tile lw-lsec', 'aria-label': s.name, onclick: () => { sh.sound.play('tap'); this._learnOpen(s.id, 0, true); } },
       h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name)) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
     const sit = situationsTile(lang); // «مواقف» (owner 2026-12-02): everyday dialogues; only for a language that has situations
-    if (sit) tiles.push(h('button', { class: 'lw-tile lw-lsec', 'aria-label': sit.name, onclick: () => { sh.sound.play('tap'); openSituations(this, lang); } },
-      h('i', {}, sit.emoji), h('span', { class: 'lw-bi' }, h('em', {}, 'مواقف'), h('small', { dir: 'ltr' }, sit.name)), h('small', { dir: 'ltr' }, String(sit.count))));
+    // «مواقف» is shown FIRST and highlighted (owner 2026-12-03): a gold glowing tile with a tag, not the last tile on the page
+    if (sit) tiles.unshift(h('button', { class: 'lw-tile lw-lsec lw-feat', 'aria-label': sit.name, onclick: () => { sh.sound.play('tap'); openSituations(this, lang); } },
+      h('i', {}, sit.emoji), h('span', { class: 'lw-bi' }, h('em', {}, 'مواقف'), h('small', { dir: 'ltr' }, sit.name)), h('small', { dir: 'ltr' }, String(sit.count)),
+      h('span', { class: 'lw-newtag' }, this._lt('جديد ⭐', 'New ⭐', 'Neu ⭐', 'Nouveau ⭐', 'Nuovo ⭐'))));
     const grid = h('div', { class: 'lw-grid lw-lgrid' }, tiles);
     const card = h('div', { class: `lw-card lw-learn${lang === 'ar' ? '' : ' lw-en'}` },
       h('div', { class: 'lw-title' }, this._lt('اختار رحلتك 📚', 'Choose your journey 📚', 'Wähle deine Reise 📚', 'Choisis ton voyage 📚', 'Scegli il tuo viaggio 📚')),
@@ -1712,6 +1714,7 @@ const CSS = `
 .lw-fit .lw-tile b{width:calc(var(--th)*.2) !important;height:calc(var(--th)*.2) !important;font-size:calc(var(--th)*.12) !important}
 .lw-fit .lw-tile u{font-size:calc(var(--th)*.2) !important}
 .lw-fit .lw-lsec small{font-size:calc(var(--th)*.1) !important;padding:0 calc(var(--th)*.06)}
+.lw-feat{position:relative;background:linear-gradient(180deg,#fff3b0,#ffc83a) !important;border:calc(var(--th,60px)*.045) solid #ff8a1a !important;box-shadow:0 0 0 calc(var(--th,60px)*.03) #fff,0 0 calc(var(--th,60px)*.35) #ffb800 !important;animation:lw-feat-glow 1.8s ease-in-out infinite}.lw-feat .lw-bi em,.lw-feat .lw-bi small{color:#7a3a00 !important}.lw-feat .lw-newtag{position:absolute !important;top:calc(var(--th,60px)*-.12);inset-inline-start:calc(var(--tw,60px)*-.06);background:#ff3d6e;color:#fff;font-weight:900;border-radius:999px;padding:0 calc(var(--th,60px)*.1);font-size:calc(var(--th,60px)*.11) !important;line-height:1.5;box-shadow:0 2px 0 #b01a45;z-index:2;white-space:nowrap}@keyframes lw-feat-glow{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}@media (prefers-reduced-motion:reduce){.lw-feat{animation:none}}
 .lw-card:has(.lw-fit){overflow:hidden !important}
 .lw-card.ltr{direction:ltr}
 .lw-en .lw-lgrid{grid-template-columns:repeat(7,minmax(0,1fr)) !important}.lw-en .lw-lsec span{font-size:calc(var(--u)*1.95)}.lw-en .lw-grid:not(.lw-lgrid) .lw-tile{height:calc(var(--u)*18);min-height:84px}
