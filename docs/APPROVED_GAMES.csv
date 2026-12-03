@@ -1,15 +1,15 @@
 game_id,status,certification_commit,evaluation_file
 air_race,معتمدة,10bc8926,docs/REVIEW_air_race.md
-alien_sky,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_alien_sky.md exists but carries no certification section
+alien_sky,موثّقة على اللوحة فقط,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) 2026-11-29 23:00 + FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) §alien_sky — see docs/APPROVED_GAMES_EVIDENCE.md §alien_sky; REVIEW_alien_sky.md carries no certification section
 archer_bridge,معتمدة,1fb1a096,docs/REVIEW_archer_bridge.md
 baby_and_pet,معتمدة,eccb06c4,docs/REVIEW_baby_and_pet.md
 ball_scoop,معتمدة,1fb1a096,docs/REVIEW_ball_scoop.md
-barrel_knights,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — manager decision on board; REVIEW_barrel_knights.md carries no clean-cycle verdict
+barrel_knights,موثّقة على اللوحة فقط,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) 2026-11-29 21:29 + 21:40/21:45 + FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) §barrel_knights — manager decision after Barq ❌; see docs/APPROVED_GAMES_EVIDENCE.md §barrel_knights; REVIEW_barrel_knights.md carries no clean-cycle verdict
 butterfly_garden,معتمدة,60fe3215,docs/REVIEW_butterfly_garden.md
 card_battle,معتمدة,775c0d02,docs/REVIEW_card_battle.md
 carnival_race,معتمدة,0552fbd7,docs/REVIEW_carnival_race.md
 castaway_raft,معتمدة,659a9e21,docs/REVIEW_castaway_raft.md
-chomp_maze,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_chomp_maze.md predates the verdict («Not re-certified yet»)
+chomp_maze,موثّقة على اللوحة فقط,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) 2026-11-29 22:10 + FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) — see docs/APPROVED_GAMES_EVIDENCE.md §chomp_maze; REVIEW_chomp_maze.md predates the verdict («Not re-certified yet»)
 cloud_dash,معتمدة,adc6fb9b,docs/REVIEW_cloud_dash.md
 coastal_drive,معتمدة,337b726a,docs/REVIEW_coastal_drive.md
 creator_tycoon,معتمدة,2356352c,docs/CERT_creator_tycoon.md
@@ -20,7 +20,7 @@ dune_titans,معتمدة,a7d77c0b,docs/REVIEW_dune_titans.md
 fashion_queen,معتمدة,1fb1a096,docs/REVIEW_fashion_queen.md
 fizz_runner,مجمّدة,b0118abb,docs/REVIEW_fizz_runner.md
 fox_family,معتمدة,b0013a95,docs/REVIEW_fox_family.md
-frost_coil,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_frost_coil.md carries no certification section
+frost_coil,موثّقة على اللوحة فقط,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) 2026-11-29 19:35 + FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) §frost_coil — see docs/APPROVED_GAMES_EVIDENCE.md §frost_coil; REVIEW_frost_coil.md carries no certification section
 gem_quarry,معتمدة,ed75d81d,docs/REVIEW_gem_quarry.md
 girls_world,معتمدة,1fb1a096,docs/REVIEW_girls_world.md
 golden_tail,معتمدة,9dd67d35,docs/REVIEW_golden_tail.md
@@ -38,16 +38,16 @@ ice_rink,معتمدة,f9d69053,docs/REVIEW_ice_rink.md
 jungle_adventure,معتمدة,608a2653,docs/REVIEW_jungle_adventure.md
 little_princess_dress,معتمدة,f391e549,docs/REVIEW_little_princess_dress.md
 little_salon,معتمدة,fafd8a8f,docs/REVIEW_little_salon.md
-marble_dozer,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_marble_dozer.md carries no certification section
+marble_dozer,موثّقة على اللوحة فقط,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) 2026-11-30 00:04 + FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) §marble_dozer — see docs/APPROVED_GAMES_EVIDENCE.md §marble_dozer; REVIEW_marble_dozer.md carries no certification section
 mars_farm,معتمدة,592b587c,docs/REVIEW_mars_farm.md
 moto_race,معتمدة,2a4c8105,docs/REVIEW_moto_race.md
 nutmeg_rush,معتمدة,56fbc080,docs/REVIEW_nutmeg_rush.md
 ocean_defense,معتمدة,f0b14bde,docs/REVIEW_ocean_defense.md
 pearl_divers,معتمدة,1fb1a096,docs/REVIEW_pearl_divers.md
-pin_puzzle,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_pin_puzzle.md carries no certification section
-pumpkin_pie,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_pumpkin_pie.md carries no certification section
+pin_puzzle,موثّقة على اللوحة فقط,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) 2026-11-29 21:30 + FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) §pin_puzzle — see docs/APPROVED_GAMES_EVIDENCE.md §pin_puzzle; REVIEW_pin_puzzle.md carries no certification section
+pumpkin_pie,موثّقة على اللوحة فقط,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) 2026-11-29 22:47 + FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) §pumpkin_pie — see docs/APPROVED_GAMES_EVIDENCE.md §pumpkin_pie; REVIEW_pumpkin_pie.md carries no certification section
 rain_circuit,معتمدة,ee56ca57,docs/CERT_rain_circuit.md
-rhino_summit,معتمدة,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_rhino_summit.md carries no certification section
+rhino_summit,موثّقة على اللوحة فقط,Drive-only,FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) 2026-11-30 00:54 + FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) §rhino_summit — see docs/APPROVED_GAMES_EVIDENCE.md §rhino_summit; REVIEW_rhino_summit.md carries no certification section
 rhythm,معتمدة,63471656,docs/REVIEW_rhythm.md
 rug_cleaning,معتمدة,4cfdc490,docs/REVIEW_rug_cleaning.md
 samurai,معتمدة,1fb1a096,docs/REVIEW_samurai.md

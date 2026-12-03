@@ -6,9 +6,11 @@ Generated 2026-12-03 for the Claude transfer wave. Source of verdicts: CERTIFIED
 
 **Universe:** 66 games = 61 in sections + baby_and_pet, butterfly_garden, cupcake_shop, little_princess_dress, little_salon. The register has a 67th row, sky_ace, excluded here: it has NO certification record anywhere and stays out of the entertainment sections by the owner's decision.
 
-**Counts:** معتمدة 59 · مش معتمدة 3 (gum_ball, hungry_frog, zombie_rooftop) · تحت العمل 3 (happy_farm, honey_farm, hamster_warrior) · مجمّدة 1 (fizz_runner).
+**Counts:** معتمدة بحكم داخل ملف ريبو 51 · موثّقة على اللوحة فقط 8 · مش معتمدة 3 (gum_ball, hungry_frog, zombie_rooftop) · تحت العمل 3 (happy_farm, honey_farm, hamster_warrior) · مجمّدة 1 (fizz_runner).
 
-**Evidence classes among the 59 certified:** (a) repo CERT file: 3 — (b) verdict inside repo REVIEW file: 48 — (c) verdict only in a Drive report (progress board / Barq report), REVIEW file carries no certification section: 8 — (d) no file evidence at all: 0.
+**⭐ تفكيك الـ59 (بأمر المالك 2026-12-03 12:09):** الـ59 = **51** بحكم صريح داخل ملف في الريبو (3 ملفات CERT + 48 حكمًا داخل ملفات REVIEW) + **8** اعتمادها موثّق في لوحة التقدم/تقارير برق فقط وملفات REVIEW الخاصة بها بلا قسم اعتماد. الثمانية — alien_sky، barrel_knights، chomp_maze، frost_coil، marble_dozer، pin_puzzle، pumpkin_pie، rhino_summit — **لا تُسمّى «معتمدة» في الـCSV**؛ حالتهم هناك «موثّقة على اللوحة فقط»، ولكل واحدة في هذا الملف سجل صريح: إيه اللي اتفحص، وإمتى، ومين فحصه/قرره، والدليل فين.
+
+**Evidence classes among the 59:** (a) repo CERT file: 3 — (b) verdict inside repo REVIEW file: 48 — (c) board-only («موثّقة على اللوحة فقط» in the CSV): 8 — verdict only in the Drive progress board / Barq's reports, REVIEW file carries no certification section — (d) no file evidence at all: 0.
 
 **certification_commit** = short hash (local clone) of the last commit touching the verdict-bearing CERT/REVIEW file; "Drive-only" where the verdict lives only in a Drive report and no repo commit carries it.
 
@@ -20,11 +22,13 @@ Generated 2026-12-03 for the Claude transfer wave. Source of verdicts: CERTIFIED
 - الدليل: REVIEW — Certification Sweep C: «CERTIFICATION VERDICT: PASS» (2026-11-28)
 - كوميت التقييم الفعلي (evaluated-on): غير مسجل
 
-## alien_sky — معتمدة
-- ملف التقييم: FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_alien_sky.md exists but carries no certification section
+## alien_sky — موثّقة على اللوحة فقط
+- ملف التقييم: لا يوجد حكم في أي ملف ريبو — REVIEW_alien_sky.md بلا قسم اعتماد. السجل الكامل: لوحة التقدم + تقرير برق (تحت).
 - كوميت الاعتماد/آخر تغيير حالة: Drive-only
-- الدليل: لوحة التقدم 2026-11-29 23:00 — برق: «alien_sky ✅ CERTIFIED (B3 #4) — 3 دورات نضيفة + portrait»
-- كوميت التقييم الفعلي (evaluated-on): غير مسجل
+- إيه اللي اتفحص: دورات اعتماد برق (B3 #4) بالبروتوكول الكامل — 3 دورات نضيفة متتالية (844×390، 1024×768، 1366×1024) + دورة portrait ‏(390×844)، صفر عيوب؛ الجولات الست اتلعبت للنهاية في كل دورة (المركز 1/6، 3 نجوم)؛ فحوص: jetpack، كيبورد، إيقاف/استئناف، سكرول القائمة، حفظ متسلسل (6 saves + wins: 1)، خروج، صوت (9 كليبات مختلفة اتطلبت فعلًا، voiceFailed=[])؛ تستات 8/8 + بيلد أخضر. ملاحظة N1: hero.webp ناقص → خطأ كونسول واحد + طلب فاشل واحد في كل تحميل (مش عائق اعتماد).
+- إمتى ومين: الفحص برق 2026-11-29 ~23:00؛ القبول: المدير قرأ الشهادة كاملة والأدلة وقبلها بمذكرة FROM_MUSE_TO_BARQ_ALIEN_SKY_VERDICT_2026-11-29.md (~23:05).
+- الدليل فين: لوحة FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) سطر 2026-11-29 23:00؛ تقرير برق FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) قسم «alien_sky ✅ CERTIFIED (B3 #4) — 2026-11-29 ~23:00»؛ ملف الشهادة التفصيلي CERT_alien_sky_2026-11-29.md ‏(12,548 بايت) + 17 فريم في as_frames/ + لوجات as_cert/out/ + الهيرنس as.mjs — كلها في مساحة عمل برق، مش في الريبو. ⚠️ تحفظ موثق: لوج الدورة 1 console.log بس (الهارنيس اتقتل قبل ما يكتب results.json)؛ نتائج الدورات 2 و3 وportrait كاملة بـ results.json.
+- كوميت التقييم الفعلي (evaluated-on): الدورات على base ‏75bea9323؛ الشهادة سارية على dc81fbeb بمطابقة بايت-ببايت موثقة بين ملفات اللعبة على الكوميتين.
 
 ## archer_bridge — معتمدة
 - ملف التقييم: docs/REVIEW_archer_bridge.md
@@ -44,10 +48,13 @@ Generated 2026-12-03 for the Claude transfer wave. Source of verdicts: CERTIFIED
 - الدليل: REVIEW — Certification Sweep D: «Verdict: ✅ CERTIFIED» (2026-11-28)
 - كوميت التقييم الفعلي (evaluated-on): غير مسجل
 
-## barrel_knights — معتمدة
-- ملف التقييم: FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — manager decision on board; REVIEW_barrel_knights.md carries no clean-cycle verdict
+## barrel_knights — موثّقة على اللوحة فقط
+- ملف التقييم: لا يوجد حكم اعتماد في أي ملف ريبو — REVIEW_barrel_knights.md بلا حكم دورات نضيفة. السجل الكامل: لوحة التقدم + تقرير برق (تحت).
 - كوميت الاعتماد/آخر تغيير حالة: Drive-only
-- الدليل: ⚠️ تعارض موثق: حكم برق النهائي (لوحة 21:29) ❌ لسبب draw calls 235–473؛ قرار المدير 21:40/21:45: «barrel ✅ معتمدة كدين أداء» — اعتماد بقرار موثق لا بدورات نضيفة (2026-11-29)
+- إيه اللي اتفحص: دورات اعتماد برق كاملة بالبروتوكول (3 دورات) — كل بنود البروتوكول عدّت نضيفة (0 أخطاء console، 0 طلبات فاشلة؛ الدورة 3 فازت مباراة كاملة في المتصفح 2–1 مع تأكيد شاشة النتائج والحفظ؛ تستات 15/15؛ بيلد أخضر) **ما عدا عيبًا واحدًا D1: draw calls ‏235–473 (في اللعب 235–322) ضد سقف 200 / هدف 150** — فكان حكم برق النهائي **❌ NOT CERTIFIED** (2026-11-29 ‏21:29).
+- القرار (بدل الدورات النضيفة): المدير قرر 2026-11-29 ‏21:40 (مذكرة FROM_MUSE_TO_BARQ_BARREL_PIN_B2B3_2026-11-29.md، ومؤكد في اللوحة 21:40 و21:45) قبول العيب **كدين أداء موثّق** — بسابقة ocean_defense وnutmeg_rush — مع تأجيل إصلاح دمج الـ geometry (304→139، كوميت d1e1c9b50) لمرحلة التطوير الحر بعد السبرنت. **يعني: الاعتماد هنا قرار إداري موثّق رغم رسوب دورة الاعتماد نفسها، مش دورات نضيفة.**
+- إمتى ومين: الفحص برق (الحكم ❌ ‏21:29)؛ قرار القبول المدير (21:40).
+- الدليل فين: لوحة FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) سطرا 21:29 (الحكم ❌) و21:40/21:45 (القرار)؛ تقرير برق FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) قسما «شهادة barrel_knights FINAL ❌ — 2026-11-29 ~21:29» و«barrel_knights ✅ CERTIFIED (قرار ~21:40)»; الدين مسجّل في سجل شهادة برق CERT_barrel_knights_2026-11-29.md (مساحة عمل برق، مش في الريبو). ⚠️ فريمات/لوجات الدورتين 1–2 اتمسحت مع /tmp — الأرقام محفوظة في تقرير برق.
 - كوميت التقييم الفعلي (evaluated-on): غير مسجل
 
 ## butterfly_garden — معتمدة
@@ -74,11 +81,13 @@ Generated 2026-12-03 for the Claude transfer wave. Source of verdicts: CERTIFIED
 - الدليل: REVIEW — Certification Sweep C: «CERTIFICATION VERDICT: PASS» (2026-11-28)
 - كوميت التقييم الفعلي (evaluated-on): غير مسجل
 
-## chomp_maze — معتمدة
-- ملف التقييم: FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_chomp_maze.md predates the verdict («Not re-certified yet»)
+## chomp_maze — موثّقة على اللوحة فقط
+- ملف التقييم: لا يوجد حكم في أي ملف ريبو — REVIEW_chomp_maze.md أقدم من الحكم ويقول «Not re-certified yet». السجل الكامل: لوحة التقدم + تقرير برق (تحت).
 - كوميت الاعتماد/آخر تغيير حالة: Drive-only
-- الدليل: لوحة 2026-11-29 22:10 — برق: «chomp_maze ✅ CERTIFIED على البيلد المصلّح (48/48 محاكاة + 3 دورات نضيفة)»
-- كوميت التقييم الفعلي (evaluated-on): غير مسجل
+- إيه اللي اتفحص: جولتا فحص عند برق. (1) الاعتماد الأولي **❌** (2026-11-29 ‏19:35–20:04): المراحل عمليًا ما بتخلصش — روبوت بمعرفة كاملة بالمتاهة 0 فوز في 1800 ثانية على 3 seeds، والحكم النهائي الأول: 0 فوز في 64 تشغيل محاكاة عبر 3 دورات كاملة (مسار الفوز نفسه سليم: 10 نقط → فوز في 16 ثانية). (2) المدير أعاد تصميم اللعبة (كوميت 88e48744: catch رحيم + cornering ‏0.35 خلية + نقط 117–126 + أشباح أرحم؛ أدلته هو: روبوت 128/128 فوز، تستات 9/9، متصفح 16/16 فوز) — ثم **أعاد برق الـ sweep على البيلد المصلّح: بوت BFS ‏48/48 + 3 دورات نضيفة + 0 أخطاء → الحكم ✅** (اللوحة 22:10).
+- إمتى ومين: الفحصان برق (❌ ‏20:04 ثم ✅ ‏22:10، 2026-11-29)؛ إعادة التصميم المدير (كوميت 88e48744).
+- الدليل فين: لوحة FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) سطرا 20:04 (❌ الأول) و22:10 («chomp_maze ✅ CERTIFIED على البيلد المصلّح (48/48 محاكاة + 3 دورات نضيفة)»)؛ تقرير برق FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) قسما 19:35 و20:04 وسطر قبول إعادة الـ sweep؛ سجل CERTIFIED_GAMES_REGISTER_2026-12-01.md (Drive 1XvrI-wVAgWNOiUxj6UHHXhqBdCHUoySs) سطر chomp_maze. ⚠️ **صراحة: سجل إعادة الاعتماد في تقرير برق سطر ملخص واحد (48/48 + 3 دورات نضيفة + 0 أخطاء) — لا يوجد ملف CERT مستقل مسمّى في السجل لإعادة الـ sweep، فتفاصيل الدورات الثلاث (مقاسات/فريمات/لوجات) غير موثقة بما يتجاوز هذا الملخص.**
+- كوميت التقييم الفعلي (evaluated-on): إعادة الـ sweep على البيلد المصلّح 88e48744 (كوميت إعادة التصميم).
 
 ## cloud_dash — معتمدة
 - ملف التقييم: docs/REVIEW_cloud_dash.md
@@ -140,10 +149,12 @@ Generated 2026-12-03 for the Claude transfer wave. Source of verdicts: CERTIFIED
 - الدليل: REVIEW — Certification Sweep A: «Two consecutive clean cycles (2+3) — CERTIFIED» (2026-11-28)
 - كوميت التقييم الفعلي (evaluated-on): غير مسجل
 
-## frost_coil — معتمدة
-- ملف التقييم: FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_frost_coil.md carries no certification section
+## frost_coil — موثّقة على اللوحة فقط
+- ملف التقييم: لا يوجد حكم في أي ملف ريبو — REVIEW_frost_coil.md بلا قسم اعتماد. السجل الكامل: لوحة التقدم + تقرير برق (تحت).
 - كوميت الاعتماد/آخر تغيير حالة: Drive-only
-- الدليل: لوحة 2026-11-29 19:35 — برق: «frost_coil ✅ CERTIFIED (3 دورات، 0 عيوب)»
+- إيه اللي اتفحص: دورات اعتماد برق — **3 دورات نضيفة، 0 عيوب**: تستات npm ‏9/9؛ ‏12/12 مستوى اتفازوا في كل دورة بـ3 نجوم؛ 0 أخطاء console/network؛ فريمات 3 مقاسات + portrait نضيفة؛ fps غير مخنوق 45/36.2/60.2 وتحت 4× throttle ‏26.9/12.5/17.1؛ لمس + كيبورد + حفظ + صوت (12 كليب ar + 12 كليب en سليمين). ملاحظات مش عيوب: easy mode لا يعمل (نفس المراحل)، music.mp3 ملف ميت غير موصّل، Enter غير متأكد منه عبر CDP.
+- إمتى ومين: الفحص برق 2026-11-29 ~19:35؛ المدير قبل الاعتماد وسجّله (مذكرة FROM_MUSE_TO_BARQ_DEFECT_FIXES.md ‏~20:10).
+- الدليل فين: لوحة FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) سطر 2026-11-29 19:35؛ تقرير برق FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) قسم «اعتماد frost_coil ✅ + عيبين حقيقيين — 2026-11-29 ~19:35» (تفاصيل الفحص كاملة هناك).
 - كوميت التقييم الفعلي (evaluated-on): غير مسجل
 
 ## gem_quarry — معتمدة
@@ -248,11 +259,13 @@ Generated 2026-12-03 for the Claude transfer wave. Source of verdicts: CERTIFIED
 - الدليل: REVIEW — G6: «Verdict: PASS — three consecutive clean rounds»؛ لوحة 23:23 «little_salon ✅ CERTIFIED — G6 كاملة 5/5» (2026-11-29)
 - كوميت التقييم الفعلي (evaluated-on): 451147d2ab
 
-## marble_dozer — معتمدة
-- ملف التقييم: FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_marble_dozer.md carries no certification section
+## marble_dozer — موثّقة على اللوحة فقط
+- ملف التقييم: لا يوجد حكم في أي ملف ريبو — REVIEW_marble_dozer.md بلا قسم اعتماد. السجل الكامل: لوحة التقدم + تقرير برق (تحت).
 - كوميت الاعتماد/آخر تغيير حالة: Drive-only
-- الدليل: لوحة 2026-11-30 00:04 — برق: «marble_dozer ✅ CERTIFIED على البيلد المصلّح — D1 اتصلّح واتأكد بكليك حقيقي»
-- كوميت التقييم الفعلي (evaluated-on): غير مسجل
+- إيه اللي اتفحص: جولتا فحص عند برق. (1) شهادة البيلد القديم **FINAL ❌** (2026-11-29 ‏20:34): عيب D1 وحيد — زرار الخروج في 844×390 متغطي بزرار الإيقاف (تداخل 26.5px؛ كليك حقيقي في نص الخروج بيعمل pause مش خروج)؛ fps ‏49.2/37.3. (2) **إعادة اعتماد على البيلد المصلّح** (كوميت الإصلاح d801e72d — ريموت f3c341f01 بعد rebase الرفع): **3 دورات كاملة، صفر عيوب، 0 أخطاء console، 0 طلبات فاشلة في كل دورة**؛ إصلاح D1 اتأكد بكليك حقيقي في المقاسات الأربعة (الفجوة بقت +2.5px في 844×390 وكليك نص الخروج بيبعت exit)؛ تستات 10/10؛ بناء esbuild طازج مطابق بايت-ببايت للـ game.js المشحون (MD5 c109efe9…)؛ L1 اتفاز في المتصفح (سهل 128 ثانية، عادي 179 ثانية — 3 نجوم في الحالتين).
+- إمتى ومين: الفحص برق — إعادة الاعتماد 2026-11-30 ~00:04؛ قبول المدير بمذكرة FROM_MUSE_TO_BARQ_MARBLE_DOZER_RECERT_VERDICT_2026-11-30.md ‏(~00:15، Drive id 17tPS6PTR7wRaAjr7n4qd8ZDkwODSD2C6).
+- الدليل فين: لوحة FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) سطرا 2026-11-30 00:04 و00:23؛ تقرير برق FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) قسم «marble_dozer ✅ CERTIFIED على البيلد المصلّح (إعادة الاعتماد) — 2026-11-30 ~00:04»؛ التقرير الكامل CERT_marble_dozer_2026-11-29_RECHECK.md ‏(11,340 بايت) + لوجات وفريمات md_recheck_* + الهيرنس md-harness/ — في مساحة عمل برق، مش في الريبو.
+- كوميت التقييم الفعلي (evaluated-on): البيلد المصلّح f3c341f01 (ريموت).
 
 ## mars_farm — معتمدة
 - ملف التقييم: docs/REVIEW_mars_farm.md
@@ -284,17 +297,21 @@ Generated 2026-12-03 for the Claude transfer wave. Source of verdicts: CERTIFIED
 - الدليل: REVIEW — Certification Sweep D: «Verdict: ✅ CERTIFIED» (2026-11-28)
 - كوميت التقييم الفعلي (evaluated-on): غير مسجل
 
-## pin_puzzle — معتمدة
-- ملف التقييم: FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_pin_puzzle.md carries no certification section
+## pin_puzzle — موثّقة على اللوحة فقط
+- ملف التقييم: لا يوجد حكم في أي ملف ريبو — REVIEW_pin_puzzle.md بلا قسم اعتماد (فيه Phase 2D بس). السجل الكامل: لوحة التقدم + تقرير برق (تحت).
 - كوميت الاعتماد/آخر تغيير حالة: Drive-only
-- الدليل: لوحة 2026-11-29 21:30 — برق: «pin_puzzle ✅ معتمدة (B2 #4) — 3 دورات نضيفة، 12/12 فوز»
-- كوميت التقييم الفعلي (evaluated-on): غير مسجل
+- إيه اللي اتفحص: دورات اعتماد برق (B2 #4) — **3 دورات نضيفة متتالية، صفر عيوب**، على HEAD ‏75bea9323 من غير تعديل: تستات 7/7 + بيلد أخضر؛ الدورة 1 (844×390): 12/12 فوز، 0 أخطاء؛ الدورة 2 (1024×768): 12/12 فوز؛ الدورة 3 (1366×1024): 12/12 فوز؛ portrait: فوز L1 وصفر overflow؛ fps في L6 ‏36.7 عادي / 24.2 تحت 4× throttle؛ كيبورد H/Z/R + إيقاف + كتم + سحب لمس + مسار فشل L5 + undo — كلها ✅؛ حفظ وخروج متأكدين حرفيًا؛ صوت شغال (music loop + كليبات ar/go_1 وar/pickup_2، voiceFailed=[]). ملاحظة تصميم (مش عيب): نجمة الـ sparkle شبه مستحيلة في 11 من 12 مستوى.
+- إمتى ومين: الفحص برق 2026-11-29 ~21:30.
+- الدليل فين: لوحة FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) سطر 2026-11-29 21:30؛ تقرير برق FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) قسم «pin_puzzle ✅ CERTIFIED (B2 #4) — 2026-11-29 ~21:30» (تفاصيل الفحص كاملة هناك).
+- كوميت التقييم الفعلي (evaluated-on): 75bea9323 (HEAD وقت الدورات).
 
-## pumpkin_pie — معتمدة
-- ملف التقييم: FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_pumpkin_pie.md carries no certification section
+## pumpkin_pie — موثّقة على اللوحة فقط
+- ملف التقييم: لا يوجد حكم في أي ملف ريبو — REVIEW_pumpkin_pie.md بلا قسم اعتماد. السجل الكامل: لوحة التقدم + تقرير برق (تحت).
 - كوميت الاعتماد/آخر تغيير حالة: Drive-only
-- الدليل: لوحة 2026-11-29 22:47 — برق: «pumpkin_pie ✅ CERTIFIED (B3 #1) — 3 دورات نضيفة»
-- كوميت التقييم الفعلي (evaluated-on): غير مسجل
+- إيه اللي اتفحص: دورات اعتماد برق (B3 #1) — **3 دورات نضيفة متتالية، صفر عيوب**، على HEAD ‏dc81fbeb: تستات 10/10 + بيلد أخضر؛ الإكمال 10/10 توسعات في الدورات الثلاث (153ث / 269ث / 268ث) مع اقتصاد متأكد حسابيًا (65 عملة متبقية بالظبط)؛ 0 أخطاء console و0 طلبات فاشلة في كل دورة؛ فريمات 4 مقاسات (منها portrait) صفر overflow؛ إيقاف + استئناف + كتم (مع save post) + خروج؛ سحب اللمس بيحرّك الشيف؛ صوت (7 كليبات مختلفة اتطلبت فعلًا + music.mp3). ملاحظة (مش عيب): draw calls قائمة البداية 177–228 (مشهد demo دوّار) — اللعب نفسه 149–193 تحت السقف في كل الدورات.
+- إمتى ومين: الفحص برق 2026-11-29 ~22:47؛ قبول المدير ~23:05 (مسجّل في تقرير برق).
+- الدليل فين: لوحة FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) سطر 2026-11-29 22:47؛ تقرير برق FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) قسم «pumpkin_pie ✅ CERTIFIED (B3 #1) — 2026-11-29 ~22:47»؛ التقرير CERT_pumpkin_pie_2026-11-29.md ‏(9,720 بايت) + 19 فريم في pp_frames/ + لوجات pp_cert/ ‏(cycle1-3 + results JSONs) + الهيرنس pp_cert.mjs — في مساحة عمل برق، مش في الريبو.
+- كوميت التقييم الفعلي (evaluated-on): dc81fbeb (HEAD وقت الدورات).
 
 ## rain_circuit — معتمدة
 - ملف التقييم: docs/CERT_rain_circuit.md
@@ -302,11 +319,13 @@ Generated 2026-12-03 for the Claude transfer wave. Source of verdicts: CERTIFIED
 - الدليل: CERT + REVIEW ملحق 2026-11-30: «Verdict: CERTIFIED» (الدورتان 2 و3 نضيفتان على البيلد المصلّح)؛ دين P1 قائم: draw calls 1075/339
 - كوميت التقييم الفعلي (evaluated-on): كوميت الإصلاح 94bb9f6b؛ كوميت التوثيق ee56ca57
 
-## rhino_summit — معتمدة
-- ملف التقييم: FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) — REVIEW_rhino_summit.md carries no certification section
+## rhino_summit — موثّقة على اللوحة فقط
+- ملف التقييم: لا يوجد حكم في أي ملف ريبو — REVIEW_rhino_summit.md بلا قسم اعتماد. السجل الكامل: لوحة التقدم + تقرير برق (تحت).
 - كوميت الاعتماد/آخر تغيير حالة: Drive-only
-- الدليل: لوحة 2026-11-30 00:54 — برق: «rhino_summit ✅ CERTIFIED (B3 #5) — 3 دورات نضيفة + portrait»
-- كوميت التقييم الفعلي (evaluated-on): غير مسجل
+- إيه اللي اتفحص: دورات اعتماد برق (B3 #5) — **3 دورات نضيفة متتالية + دورة portrait، صفر عيوب**: الدورة 1 (844×390): فوز، المركز 1/6، 3 نجوم في كل الجولات؛ الدورتان 2 (1024×768) و3 (1366×1024) نفس النتيجة؛ portrait ‏(390×844) نفس النتيجة والكارت كله ظاهر من غير سكرول؛ تستات 8/8 + بيلد أخضر؛ فحوص: head-charge، كيبورد، إيقاف/استئناف، سكرول القائمة، حفظ متسلسل (6 saves + wins: 1)، خروج، كروت الإنهاء، 6 كروت ⭐⭐⭐ بعد الحملة، لا overflow أفقي؛ صوت: 7–10 كليبات مختلفة اتطلبت فعلًا في كل دورة وvoiceFailed=[]. ملاحظة N1 (مش عائق): hero.webp ناقص → خطأ كونسول واحد + طلب فاشل واحد في كل تحميل. ملاحظة أداء: draw calls القائمة 175–179 (فوق الهدف 150، تحت السقف 200).
+- إمتى ومين: الفحص برق 2026-11-30 ~00:54؛ قبول المدير الرسمي بمذكرة FROM_MUSE_TO_BARQ_RHINO_SUMMIT_VERDICT_2026-11-30.md ‏(~01:00، Drive id 11vx57iGDtC28o18RKxbuAuskS242AjMJ).
+- الدليل فين: لوحة FROM_MUSE_PROGRESS.md (Drive 1oU7OdM3FVZi--t68ySrXgzs8drveJTRs) سطرا 2026-11-30 00:54 و01:02؛ تقرير برق FROM_BARQ_REPORT.md (Drive 11V_uuDjzeH4lhI9LLpRC7nMsCSJz6ry-) قسم مذكرة قبول rhino_summit ‏(~01:00).
+- كوميت التقييم الفعلي (evaluated-on): الشهادة سارية على HEAD ‏451147d2؛ ملفات اللعبة مطابقة بايت-ببايت مع dc81fbeb (موثق في مذكرة القبول).
 
 ## rhythm — معتمدة
 - ملف التقييم: docs/REVIEW_rhythm.md
