@@ -3,8 +3,8 @@
  "lang": "en",
  "title": "At the hotel",
  "emoji": "🏨",
- "bg": "x_hall",
- "partner": "x_shopkeeper",
+ "bg": "x_hotel_desk",
+ "partner": "x_receptionist",
  "ages": [
   4,
   8

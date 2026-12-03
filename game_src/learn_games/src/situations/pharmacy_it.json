@@ -3,8 +3,8 @@
  "lang": "it",
  "title": "In farmacia",
  "emoji": "💊",
- "bg": "x_pharmacy",
- "partner": "x_scientist",
+ "bg": "x_pharmacy_inside",
+ "partner": "x_pharmacist",
  "ages": [
   4,
   8

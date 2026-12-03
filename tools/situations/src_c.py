@@ -11,7 +11,7 @@ def one(*ids): return (list(ids), None)
 def pick(*ids): return (list(ids), 'pick')
 
 # ---------------- airport ----------------
-SITS.append(dict(id='airport', emoji='✈️', bg='x_airport', partner='x_captain',
+SITS.append(dict(id='airport', emoji='✈️', bg='x_airport_check', partner='x_captain',
  titles=D('At the airport', 'Am Flughafen', 'À l’aéroport', 'In aeroporto'),
  phrases=C('hello_kid', 'good_morning', 'thank_you', 'thanks', 'welcome', 'goodbye') + [
   s2('a_passport', 'مرحبًا! الباسبور لو سمحت.', 'Hello! Your passport, please.', 'Hallo! Deinen Pass, bitte.', 'Bonjour ! Votre passeport, s’il vous plaît.', 'Salve! Il passaporto, per favore.'),
@@ -48,7 +48,7 @@ SITS.append(dict(id='airport', emoji='✈️', bg='x_airport', partner='x_captai
  ]))
 
 # ---------------- hotel ----------------
-SITS.append(dict(id='hotel', emoji='🏨', bg='x_hall', partner='x_shopkeeper',
+SITS.append(dict(id='hotel', emoji='🏨', bg='x_hotel_desk', partner='x_receptionist',
  titles=D('At the hotel', 'Im Hotel', 'À l’hôtel', 'In albergo'),
  phrases=C('hello', 'hello_kid', 'thank_you', 'thanks', 'welcome', 'goodbye') + [
   s2('h_welcome', 'أهلًا بيكم في الفندق بتاعنا!', 'Welcome to our hotel!', 'Willkommen in unserem Hotel!', 'Bienvenue dans notre hôtel !', 'Benvenuti nel nostro albergo!'),
@@ -84,7 +84,7 @@ SITS.append(dict(id='hotel', emoji='🏨', bg='x_hall', partner='x_shopkeeper',
  ]))
 
 # ---------------- pharmacy ----------------
-SITS.append(dict(id='pharmacy', emoji='💊', bg='x_pharmacy', partner='x_scientist',
+SITS.append(dict(id='pharmacy', emoji='💊', bg='x_pharmacy_inside', partner='x_pharmacist',
  titles=D('At the pharmacy', 'In der Apotheke', 'À la pharmacie', 'In farmacia'),
  phrases=C('hello', 'hello_kid', 'thank_you', 'thanks', 'welcome') + [
   s2('ph_help', 'أقدر أساعدك إزاي؟', 'How can I help you?', 'Wie kann ich dir helfen?', 'Comment puis-je vous aider ?', 'Come posso aiutarti?'),
@@ -173,7 +173,7 @@ SITS.append(dict(id='post', emoji='📮', bg='x_post_office', partner='x_shopkee
  ]))
 
 # ---------------- supermarket ----------------
-SITS.append(dict(id='supermarket', emoji='🛍️', bg='x_supermarket', partner='x_shopkeeper',
+SITS.append(dict(id='supermarket', emoji='🛍️', bg='x_supermarket', partner='x_shopkeeper_woman',
  titles=D('At the supermarket', 'Im Supermarkt', 'Au supermarché', 'Al supermercato'),
  phrases=C('hello', 'hello_kid', 'thank_you', 'thanks', 'welcome', 'goodbye') + [
   s2('sm_help', 'بتدور على حاجة؟', 'Are you looking for something?', 'Suchst du etwas?', 'Cherchez-vous quelque chose ?', 'Cerchi qualcosa?'),
@@ -356,7 +356,7 @@ SITS.append(dict(id='toyshop', emoji='🧸', bg='x_shop', partner='x_shopkeeper'
  ]))
 
 # ---------------- school: a new friend ----------------
-SITS.append(dict(id='school', emoji='🏫', bg='x_school_gate', partner='x_cousin',
+SITS.append(dict(id='school', emoji='🏫', bg='x_classroom', partner='x_friend_boy',
  titles=D('A new friend at school', 'Ein neuer Freund in der Schule', 'Un nouvel ami à l’école', 'Un nuovo amico a scuola'),
  phrases=C('hello_kid', 'nice_to_meet', 'thank_you', 'thanks', 'goodbye') + [
   k2('sc_new', 'أنا جديد هنا.', 'I am new here.', 'Ich bin neu hier.', 'Je suis nouveau ici.', 'Sono nuovo qui.'),
