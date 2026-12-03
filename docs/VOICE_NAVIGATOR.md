@@ -50,6 +50,6 @@ package for it was added). The Kotlin channel was not compiled here (no Android 
 
 ## Demo
 The demo is a web build: it shows the parent switch, the mic button, the explainer and the three picture cards, and the spotlight/matching
-only through the typed test box, which exists only in debug or with `--dart-define=VOICE_NAVIGATOR_TEXT_TEST` (name in code: `VOICE_NAV_TEXT_TEST=true`).
+only through the typed test box, which exists only in debug or with `--dart-define=VOICE_NAV_TEXT_TEST=true`.
 Publish step: the normal demo deploy (`deploy_nolessons.sh`, run by the assistant from `feature/rehlaty`) builds from `feature/rehlaty`, so the
 feature reaches the demo only after the owner merges the PR. The assistant does not touch `demo-site` by hand.
