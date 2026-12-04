@@ -36,7 +36,6 @@ import 'lazy_features.dart';
 import 'content_flags.dart';
 import 'firebase_config.dart';
 import 'parent_screens.dart';
-import 'voice_nav/voice_nav_settings.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -319,16 +318,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               'Choose what your child sees each day',
                             ),
                             onTap: () => _go(const DaySettingsScreen()),
-                          ),
-                          ParentRow(
-                            icon: Icons.mic_rounded,
-                            color: teal,
-                            title: tr2('الأوامر الصوتية', 'Voice commands'),
-                            subtitle: tr2(
-                              'الطفل يقول ما يريد فيفتح التطبيق الشاشة (على الجهاز فقط)',
-                              'The child says what they want and the app opens it (on the device only)',
-                            ),
-                            onTap: () => _go(const VoiceNavSettingsScreen()),
                           ),
                         ],
                       ),

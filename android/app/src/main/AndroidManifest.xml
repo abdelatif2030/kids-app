@@ -1,11 +1,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <!-- Needed by release builds for the YouTube player, video thumbnails and the optional teachers service. -->
     <uses-permission android:name="android.permission.INTERNET"/>
-    <!-- Release 1 (offline, owner decision 2026-11-18): NO camera. The microphone is declared ONLY for the local voice navigator (spec of
-         2026-12-03, docs/VOICE_NAVIGATOR.md): on-device speech recognition, nothing recorded or sent, requested in context on the first press of
-         the mic button and never at app start. The plugins (speech_to_text, record, flutter_webrtc) also declare CAMERA / MODIFY_AUDIO_SETTINGS
-         themselves, so those two stay removed from the merged manifest. Update docs/PRIVACY_POLICY_DRAFT.md and the store forms before release. -->
-    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
+    <!-- Release 1 (offline, owner decision 2026-11-18): NO microphone, NO camera. Parent dictation shows "type the note instead" and the
+         online family calls are off. The plugins (speech_to_text, record, flutter_webrtc) declare these permissions themselves, so they are
+         removed from the merged manifest here. Re-add RECORD_AUDIO / CAMERA / MODIFY_AUDIO_SETTINGS (delete these three lines) when calls or
+         dictation are enabled in the online phase, and update docs/PRIVACY_POLICY_DRAFT.md first. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove"/>
     <uses-permission android:name="android.permission.CAMERA" tools:node="remove"/>
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" tools:node="remove"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>

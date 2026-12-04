@@ -121,24 +121,6 @@ class LazyFunGames extends StatelessWidget {
   );
 }
 
-/// One fun-game section by id (opened by the voice navigator, which spotlights a game card inside it).
-class LazyFunSection extends StatelessWidget {
-  final String sectionId;
-  final ChildProfile? child;
-  const LazyFunSection({super.key, required this.sectionId, this.child});
-
-  @override
-  Widget build(BuildContext context) => FutureBuilder<void>(
-    future: fun_sections_lib.loadLibrary(),
-    builder: (context, snap) {
-      if (snap.connectionState != ConnectionState.done || snap.hasError) return Scaffold(body: _loading());
-      final i = fun_sections_lib.kFunSections.indexWhere((s) => s.id == sectionId);
-      if (i < 0) return fun_sections_lib.FunSectionsScreen(child: child);
-      return fun_sections_lib.FunSectionScreen(section: fun_sections_lib.kFunSections[i], child: child);
-    },
-  );
-}
-
 /// The ten-island learning games hub.
 class LazyGamesHub extends StatelessWidget {
   final ChildProfile child;
