@@ -11,7 +11,6 @@ import 'lessons/lesson_rules.dart';
 import 'lessons/lesson_store.dart';
 import 'journey/repository.dart' show JourneyStore;
 import 'main.dart' show Video, loadVideos;
-import 'player_screen.dart';
 
 /// The parent's own list of videos hidden from the children on this device (`video_hidden`). It can only take videos
 /// away: it can never add a video that is not in the whitelist, and it never overrides a `pending` or `rejected` status.
@@ -161,12 +160,6 @@ class _VideoReviewState extends State<VideoReviewScreen> {
         });
       }
     }
-  }
-
-  Future<void> _preview(Video v) async {
-    await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => PlayerScreen(video: v, preview: true)));
-    await LessonStore.markPreviewed(v.youtubeId);
-    await _load();
   }
 
   /// Names of the children this video is hidden from (only for that child, not for everyone).
@@ -325,7 +318,6 @@ class _VideoReviewState extends State<VideoReviewScreen> {
           if (!locked && !canApprove && !isApproved) Text(tr2('لم تُفتح المعاينة بعد.', 'Not previewed yet.'), style: DS.caption),
           const SizedBox(height: 6),
           Wrap(spacing: 8, runSpacing: 4, children: [
-            OutlinedButton.icon(key: ValueKey('preview_${v.youtubeId}'), onPressed: locked ? null : () => _preview(v), icon: const Icon(Icons.play_circle_outline_rounded), label: Text(tr2('معاينة', 'Preview'))),
             if (!locked && !isApproved && !isRejected)
               FilledButton.icon(key: ValueKey('approve_${v.youtubeId}'), onPressed: canApprove ? () => _review(v) : null, icon: const Icon(Icons.fact_check_rounded), label: Text(tr2('راجع وقرّر', 'Review and decide'))),
             if (!locked && isRejected) OutlinedButton(key: ValueKey('reopen_${v.youtubeId}'), onPressed: () => _reopen(v), child: Text(tr2('أعد فتح المراجعة', 'Reopen review'))),

@@ -25,11 +25,9 @@ import 'l10n/app_locale.dart';
 import 'media/audio.dart';
 import 'firebase_config.dart';
 import 'journey/repository.dart';
-import 'journey/ui/lesson_flow.dart';
 import 'design/app_intro.dart';
 import 'design/motion.dart';
 import 'offline/connectivity.dart';
-import 'player_screen.dart';
 import 'rest_screen.dart';
 import 'demo/demo_mode.dart';
 import 'session_manager.dart';
@@ -246,16 +244,7 @@ class _VideoCard extends StatelessWidget {
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
-                        Image.network(
-                          'https://img.youtube.com/vi/${video.youtubeId}/hqdefault.jpg',
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) =>
-                              ColoredBox(color: color.withAlpha(60)),
-                          loadingBuilder: (_, child, progress) =>
-                              progress == null
-                              ? child
-                              : ColoredBox(color: color.withAlpha(60)),
-                        ),
+                        ColoredBox(color: color.withAlpha(60)),
                         Center(
                           child: Icon(
                             Icons.play_circle_fill,
@@ -373,59 +362,13 @@ class _VideoListScreenState extends State<VideoListScreen> {
     ];
   }
 
+  // Third-party (YouTube) playback was removed (Instinct LG-07, owner decision 2026-11-06 + 2026-12-04): the video list
+  // is always empty and nothing here opens a player. The owner's own lesson videos use lib/lessons_own.
   Future<void> _runPlan(List<Video> plan) async {
-    var stars = 0;
-    for (final video in plan) {
-      final finished = await Navigator.push<bool>(
-        context,
-        MaterialPageRoute(builder: (_) => PlayerScreen(video: video)),
-      );
-      if (!mounted) return;
-      if (finished != true) {
-        _checkRest();
-        return;
-      }
-      stars++;
-      final reason = _session.reason.value;
-      if (reason != null) {
-        goToRest(context, reason);
-        return;
-      }
-    }
-    goToPlanDone(context, stars);
+    if (mounted) _checkRest();
   }
 
   Future<void> _play(Video video) async {
-    // Videos that may follow this one: the whitelist for the child's age (nothing else is ever played).
-    List<Video> related;
-    try {
-      related = [
-        for (final v in await loadVideos())
-          if (age >= v.minAge && age <= v.maxAge) v,
-      ];
-    } catch (_) {
-      related = const [];
-    }
-    if (!mounted) return;
-    final current = ValueNotifier<Video>(video);
-    final finished = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            PlayerScreen(video: video, related: related, current: current),
-      ),
-    );
-    if (!mounted) return;
-    // Watched to the end: watch -> try -> apply, unless time is up. The lesson is about the last video played.
-    final child = JourneyStore.instance.active;
-    if (finished == true && child != null && _session.reason.value == null) {
-      await Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => LessonFlowScreen(video: current.value, child: child),
-        ),
-      );
-    }
     if (mounted) _checkRest();
   }
 

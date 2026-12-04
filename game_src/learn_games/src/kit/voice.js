@@ -165,7 +165,7 @@ export class Voice {
     a.onended = () => { if (this.tok === token && this.audio === a) { this.audio = null; this._next(); } };
     a.onerror = () => { if (this.tok === token && this.audio === a) { this.audio = null; this._next(); } }; // a clip that cannot load: silent, never the device voice
     this.onTalk(2.5);
-    try { a.src = `${window.__learnVoiceBase || this.dir}${text.lang}/${this._clipName(text)}.mp3`; } catch (_) { /* fine */ } // the hosted demo sets window.__learnVoiceBase (in manifest.js) to the R2 bucket
+    try { a.src = `${(window.__learnVoiceBases && window.__learnVoiceBases[text.lang]) || window.__learnVoiceBase || this.dir}${text.lang}/${this._clipName(text)}.mp3`; } catch (_) { /* fine */ } // the hosted demo sets window.__learnVoiceBase (in manifest.js) to the R2 bucket; a store build sets window.__learnVoiceBases = {lang: url} for the languages it does not bundle (Arabic stays inside the app)
     const run = this.run;
     const p = a.play();
     if (p && p.catch) {

@@ -13,7 +13,11 @@ class ParentSettings {
   static final instance = ParentSettings._();
 
   static const _maxAttempts = 5;
-  static const _lockout = Duration(seconds: 30);
+  /// Each new lockout is longer (plan B-16: a 4-digit PIN must not fall to patient guessing): 30 s, 1 min, 5 min, 15 min, then 1 hour.
+  static const _lockouts = [Duration(seconds: 30), Duration(minutes: 1), Duration(minutes: 5), Duration(minutes: 15), Duration(hours: 1)];
+
+  /// How long the lockout number [n] (0 = the first) lasts.
+  static Duration lockoutFor(int n) => _lockouts[n.clamp(0, _lockouts.length - 1)];
 
   /// The PIN store. The phone's secure storage is used where it works. A browser page that is not served over HTTPS (for
   /// example a test over the local network, `http://192.168.x.x`) has no secure storage: the PIN is already salted and
@@ -32,13 +36,20 @@ class ParentSettings {
     await _secure.write(key: 'pin_v', value: '2');
     await _secure.delete(key: 'pin_failed');
     await _secure.delete(key: 'pin_locked_until');
+    await _secure.delete(key: 'pin_locked_at');
+    await _secure.delete(key: 'pin_lock_ms');
+    await _secure.delete(key: 'pin_lockouts');
   }
 
-  /// Seconds left on a lockout after too many wrong tries, or 0.
+  /// Seconds left on a lockout after too many wrong tries, or 0. Setting the phone's clock BACK does not shorten it: if the
+  /// clock is earlier than the moment the lock began, the whole lock counts again.
   Future<int> lockedSecondsLeft() async {
     final until = int.tryParse(await _secure.read(key: 'pin_locked_until') ?? '');
     if (until == null) return 0;
-    final left = until - DateTime.now().millisecondsSinceEpoch;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    final at = int.tryParse(await _secure.read(key: 'pin_locked_at') ?? '');
+    final ms = int.tryParse(await _secure.read(key: 'pin_lock_ms') ?? '');
+    final left = (at != null && ms != null && now < at) ? ms : until - now;
     return left > 0 ? (left / 1000).ceil() : 0;
   }
 
@@ -49,6 +60,7 @@ class ParentSettings {
     final v2 = await _secure.read(key: 'pin_v') == '2';
     if (salt != null && hash != null && constantTimeEquals(hash, v2 ? pinHashV2(salt, pin) : _hash(salt, pin))) {
       await _secure.delete(key: 'pin_failed');
+      await _secure.delete(key: 'pin_lockouts');
       if (!v2) {
         // An older PIN (single SHA-256) is upgraded to the stretched hash the first time it is entered correctly.
         await _secure.write(key: 'pin_hash', value: pinHashV2(salt, pin));
@@ -59,8 +71,13 @@ class ParentSettings {
     final failed = (int.tryParse(await _secure.read(key: 'pin_failed') ?? '') ?? 0) + 1;
     if (failed >= _maxAttempts) {
       await _secure.delete(key: 'pin_failed');
-      final until = DateTime.now().add(_lockout).millisecondsSinceEpoch;
-      await _secure.write(key: 'pin_locked_until', value: '$until');
+      final n = int.tryParse(await _secure.read(key: 'pin_lockouts') ?? '') ?? 0;
+      final len = lockoutFor(n);
+      final now = DateTime.now();
+      await _secure.write(key: 'pin_lockouts', value: '${n + 1}');
+      await _secure.write(key: 'pin_lock_ms', value: '${len.inMilliseconds}');
+      await _secure.write(key: 'pin_locked_at', value: '${now.millisecondsSinceEpoch}');
+      await _secure.write(key: 'pin_locked_until', value: '${now.add(len).millisecondsSinceEpoch}');
     } else {
       await _secure.write(key: 'pin_failed', value: '$failed');
     }

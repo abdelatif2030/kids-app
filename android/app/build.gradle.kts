@@ -7,11 +7,23 @@ val keyProps = Properties().apply {
     if (f.exists()) f.inputStream().use { load(it) }
 }
 
-if (!keyProps.containsKey("storeFile")) {
-    logger.warn(
-        "Rehlaty: android/key.properties not found. Release builds are signed with the DEBUG key and Google Play will " +
-            "refuse them. See docs/ANDROID_SIGNING.md."
-    )
+// A release build without android/key.properties must FAIL, never silently use the debug key (Google Play refuses it and it
+// would be a key anyone can reproduce). For a local `flutter run --release` on your own phone set
+// REHLATY_ALLOW_DEBUG_SIGNING=1 in the environment; the result is then clearly not uploadable.
+val hasReleaseKey = keyProps.containsKey("storeFile")
+val allowDebugSigning = System.getenv("REHLATY_ALLOW_DEBUG_SIGNING") == "1"
+gradle.taskGraph.whenReady {
+    val releaseRequested = allTasks.any { it.name.contains("Release", ignoreCase = true) && (it.name.startsWith("assemble") || it.name.startsWith("bundle") || it.name.startsWith("package")) }
+    if (releaseRequested && !hasReleaseKey) {
+        if (allowDebugSigning) {
+            logger.warn("Rehlaty: signing this RELEASE build with the DEBUG key (REHLATY_ALLOW_DEBUG_SIGNING=1). Do NOT upload it.")
+        } else {
+            throw GradleException(
+                "Rehlaty: android/key.properties not found, so a release build would be signed with the debug key. " +
+                    "Create the key file (docs/ANDROID_SIGNING.md) or set REHLATY_ALLOW_DEBUG_SIGNING=1 for a local test build."
+            )
+        }
+    }
 }
 
 plugins {

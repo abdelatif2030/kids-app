@@ -13,7 +13,6 @@ import 'offline/offline_ui.dart';
 import 'design/layout.dart';
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'dashboard_screen.dart';
 import 'display_prefs.dart';
 import 'l10n/app_locale.dart';
@@ -28,6 +27,9 @@ import 'journey/ui/profile_forms.dart';
 import 'notes_screen.dart';
 import 'parent_settings.dart';
 import 'permissions_screen.dart';
+import 'subscription/plans.dart';
+import 'subscription/service.dart';
+import 'subscription/subscription_screen.dart';
 import 'plan_screen.dart';
 import 'journey/ui/day_settings_screen.dart';
 import 'print/printables_screen.dart';
@@ -440,6 +442,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             subtitle: loc('ما نحفظه، وحذف بيانات الأطفال'),
                             onTap: () => _go(const PrivacyScreen()),
                           ),
+                          if (kSubscriptionEnabled && storeSupported)
+                            ParentRow(
+                              key: const ValueKey('subscription_tile'),
+                              icon: Icons.workspace_premium_outlined,
+                              color: pink,
+                              title: tr2('الاشتراك', 'Subscription'),
+                              subtitle: tr2('كل المحتوى، واستعادة المشتريات', 'All content, and restore purchases'),
+                              onTap: () => _go(SubscriptionScreen(service: StoreSubscriptionService())),
+                            ),
                           ParentRow(
                             key: const ValueKey('permissions_tile'),
                             icon: Icons.admin_panel_settings_outlined,

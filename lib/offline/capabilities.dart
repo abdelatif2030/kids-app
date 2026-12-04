@@ -46,7 +46,7 @@ final List<Capability> kCapabilities = [
       'lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only'),
   Capability('videos', () => tr2('الفيديوهات', 'Videos'), Availability.online,
       () => tr2('الفيديوهات والصور المصغّرة تأتي من يوتيوب وتحتاج إنترنت.', 'Videos and thumbnails come from YouTube and need internet.'),
-      'lib/player_screen.dart (YouTube IFrame), lib/main.dart img.youtube.com thumbnails'),
+      'no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own'),
   Capability('chat', () => tr2('محادثة العائلة', 'Family chat'), Availability.online,
       () => tr2('الرسائل والرسائل الصوتية تحتاج إنترنت. لم نتحقق مما يحدث لرسالة أُرسلت دون اتصال، فتأكد أنها ظهرت قبل الاعتماد عليها.', 'Messages and voice messages need internet. We have not verified what happens to a message sent while offline, so check that it appears before relying on it.'),
       'lib/family/firebase_family_repository.dart (Firestore)'),

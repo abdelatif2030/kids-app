@@ -52,5 +52,41 @@ void main() {
       expect(await s.lockedSecondsLeft(), greaterThan(0));
       expect(await s.verifyPin('1234'), isFalse);
     });
+
+    test('each new lockout is longer: 30 s, 1 min, 5 min, 15 min, then 1 hour', () {
+      expect([for (var i = 0; i < 7; i++) ParentSettings.lockoutFor(i).inSeconds], [30, 60, 300, 900, 3600, 3600, 3600]);
+    });
+
+    test('the second lockout lasts a minute, and a correct PIN resets the escalation', () async {
+      final s = ParentSettings.instance;
+      const st = FlutterSecureStorage();
+      await s.setPin('1234');
+      for (var i = 0; i < 5; i++) {
+        await s.verifyPin('9999');
+      }
+      expect(await st.read(key: 'pin_lock_ms'), '30000');
+      await st.delete(key: 'pin_locked_until'); // the 30 s are over
+      for (var i = 0; i < 5; i++) {
+        await s.verifyPin('9999');
+      }
+      expect(await st.read(key: 'pin_lock_ms'), '60000');
+      await st.delete(key: 'pin_locked_until');
+      expect(await s.verifyPin('1234'), isTrue);
+      expect(await st.read(key: 'pin_lockouts'), isNull);
+    });
+
+    test('putting the phone clock back does not shorten a lockout', () async {
+      final s = ParentSettings.instance;
+      const st = FlutterSecureStorage();
+      await s.setPin('1234');
+      for (var i = 0; i < 5; i++) {
+        await s.verifyPin('9999');
+      }
+      // the clock now reads EARLIER than the moment the lock began
+      await st.write(key: 'pin_locked_at', value: '${DateTime.now().add(const Duration(days: 1)).millisecondsSinceEpoch}');
+      await st.write(key: 'pin_locked_until', value: '${DateTime.now().subtract(const Duration(hours: 1)).millisecondsSinceEpoch}');
+      expect(await s.lockedSecondsLeft(), 30);
+      expect(await s.verifyPin('1234'), isFalse);
+    });
   });
 }

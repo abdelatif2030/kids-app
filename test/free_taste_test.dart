@@ -1,0 +1,40 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kids_app/games/fun_sections.dart';
+import 'package:kids_app/games/web_games/web_game.dart';
+import 'package:kids_app/stories/story_data.dart';
+import 'package:kids_app/subscription/entitlement.dart';
+import 'package:kids_app/subscription/free_taste.dart';
+
+void main() {
+  test('every Free Taste game exists in the catalog and in the section it is listed under', () {
+    final ids = {for (final g in kWebGames) g.id};
+    final sections = {for (final s in kFunSections) s.id: s.games};
+    kTasteGames.forEach((section, games) {
+      expect(sections.containsKey(section), isTrue, reason: section);
+      for (final g in games) {
+        expect(ids.contains(g), isTrue, reason: g);
+        expect(sections[section]!.contains(g), isTrue, reason: '$g in $section');
+      }
+    });
+  });
+
+  test('every Free Taste story exists', () {
+    final ids = {for (final s in kStories) s.id};
+    for (final l in kTasteStories.values) {
+      for (final id in l) {
+        expect(ids.contains(id), isTrue, reason: id);
+      }
+    }
+  });
+
+  test('shortages are reported honestly (girls has only 2 games, no video is listed yet)', () {
+    final catalog = {for (final s in kFunSections) s.id: s.games};
+    expect(tasteShortages(TasteKind.game, catalog), ['game:girls has 2 of 3']);
+    expect(tasteShortages(TasteKind.video, {'stories': ['x']}), ['video:stories has 0 of 1']);
+  });
+
+  test('nothing is locked while the subscription is off (Release 1)', () {
+    expect(isUnlocked(TasteKind.game, 'racing', 'dune_titans'), isTrue);
+    expect(isUnlocked(TasteKind.game, 'racing', 'dune_titans', entitlement: const Entitlement(active: true)), isTrue);
+  });
+}
