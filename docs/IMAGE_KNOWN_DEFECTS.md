@@ -4,12 +4,12 @@
 
 | الشيت | الخلية | اسم الملف |
 |---|---|---|
-| EXE-201 | 2 | assets/games/art/ex_wardrobe_3.webp |
-| EXE-201 | 5 | assets/games/art/ex_table_2.webp |
-| EXE-203 | 1 | assets/games/art/ex_school_2.webp |
-| EXE-203 | 2 | assets/games/art/ex_school_3.webp |
-| EXE-203 | 4 | assets/games/art/ex_hospital_1.webp |
-| EXE-203 | 5 | assets/games/art/ex_hospital_2.webp |
+| EXE-200 | 2 | assets/games/art/ex_wardrobe_3.webp |
+| EXE-200 | 5 | assets/games/art/ex_table_2.webp |
+| EXE-202 | 1 | assets/games/art/ex_school_2.webp |
+| EXE-202 | 2 | assets/games/art/ex_school_3.webp |
+| EXE-202 | 4 | assets/games/art/ex_hospital_1.webp |
+| EXE-202 | 5 | assets/games/art/ex_hospital_2.webp |
 
 عيوب صغيرة مقبولة عند ميوس (الهدف باين في الخلايا المجاورة): EXE-050 (3، 7)، EXE-051 (11)، وغيرها في README دفعة الإصلاح.
 
