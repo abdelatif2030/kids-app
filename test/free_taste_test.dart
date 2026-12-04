@@ -27,9 +27,10 @@ void main() {
     }
   });
 
-  test('shortages are reported honestly (girls has only 2 games, no video is listed yet)', () {
+  test('girls has only 2 games and both are free (owner), so no game shortage; a missing video is reported', () {
     final catalog = {for (final s in kFunSections) s.id: s.games};
-    expect(tasteShortages(TasteKind.game, catalog), ['game:girls has 2 of 3']);
+    expect(tasteShortages(TasteKind.game, catalog), isEmpty);
+    expect(kTasteGames['girls'], ['fashion_queen', 'girls_world']);
     expect(tasteShortages(TasteKind.video, {'stories': ['x']}), ['video:stories has 0 of 1']);
   });
 

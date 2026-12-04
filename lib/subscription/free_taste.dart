@@ -54,8 +54,11 @@ List<String> tasteShortages(TasteKind kind, Map<String, Iterable<String>> catalo
   final list = _listFor(kind);
   final out = <String>[];
   for (final e in catalog.entries) {
-    final have = (list[e.key] ?? const <String>[]).where(e.value.toSet().contains).length;
-    if (have < want) out.add('${kind.name}:${e.key} has $have of $want');
+    final exists = e.value.toSet();
+    final have = (list[e.key] ?? const <String>[]).where(exists.contains).length;
+    // A section smaller than the quota (girls: 2 games, owner 2026-12-04) gives ALL its items free: that is not a shortage.
+    final need = want < exists.length ? want : exists.length;
+    if (have < need) out.add('${kind.name}:${e.key} has $have of $need');
   }
   if (out.isNotEmpty) debugPrint('Free Taste shortages: ${out.join('; ')}');
   return out;
