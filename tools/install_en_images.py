@@ -1,4 +1,4 @@
-# Cuts the owner's English word sheets (EN-IMG-01..19, EN-MISS-01,02,04,05) into one picture per word:
+# Cuts the owner's English word sheets (EN-IMG-01..18, EN-MISS-01,02,04,05) into one picture per word:
 #   assets/games/art/x_<word>.webp  and writes tools/en_expansion/cells.json {sheet: [ids]}
 # The cell order comes from docs/ENGLISH_EXPANSION_IMAGE_PROMPTS.md and docs/ENGLISH_MISSING_PICTURES.md.
 #   python -X utf8 tools/install_en_images.py <dir with EN-IMG-*.png> [--jobs-only]
