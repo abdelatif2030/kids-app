@@ -4,7 +4,7 @@
 #                                           every example has its own EXE scene, so the word-level fallback is not needed)
 #   EXE-001..214 one scene per example   -> assets/games/art/ex_<word>_<n>.webp
 # The cell order and the grid come from the prompt docs (the same ones the sheets were made from).
-#   python -X utf8 tools/install_learn_sheets.py <incoming dir with part3/ part4/ part5/> [lnw|exp|exe|all] [--workers N]
+#   python -X utf8 tools/install_learn_sheets.py <incoming dir with part3/ part4/ part5/> [lnw|exp|exe|exm|all]  (exm = the 22 "missing example" sheets, 2026-12-04; `all` does not include exm: pass it by name) [--workers N]
 import io, os, re, subprocess, sys, glob, json
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image, ImageDraw, ImageChops
@@ -83,15 +83,16 @@ def main():
     workers = int(sys.argv[sys.argv.index('--workers') + 1]) if '--workers' in sys.argv else 4
     os.makedirs(ART, exist_ok=True)
     os.makedirs(WORD_ART, exist_ok=True)
-    report = {'lnw': {}, 'exp': {}, 'exe': {}}
+    report = {'lnw': {}, 'exp': {}, 'exe': {}, 'exm': {}}
     jobs = []
     if what in ('lnw', 'all'):
         for sid, (c, r, names) in parse('docs/LEARN_NEW_IMAGE_PROMPTS.md', 'LNW', r'Grid of (\d+) columns x (\d+) rows').items():
             p = find_sheet(root, sid)
             assert p, sid
             jobs.append(('lnw', sid, (p, c, r, names)))
-    for key, doc, tag in (('exp', 'docs/EXAMPLES_IMAGE_PROMPTS.md', 'EXP'), ('exe', 'docs/EXAMPLES_IMAGE_PROMPTS_PER_EXAMPLE.md', 'EXE')):
-        if what in (key, 'all'):
+    for key, doc, tag in (('exp', 'docs/EXAMPLES_IMAGE_PROMPTS.md', 'EXP'), ('exe', 'docs/EXAMPLES_IMAGE_PROMPTS_PER_EXAMPLE.md', 'EXE'),
+                           ('exm', 'docs/EXAMPLES_IMAGE_REQUEST_MISSING.md', 'EXM')):
+        if what == key or (what == 'all' and key != 'exm'):
             for sid, (c, r, names) in parse(doc, tag, r'grid of (\d+) columns x (\d+) rows').items():
                 p = find_sheet(root, sid)
                 assert p, sid
