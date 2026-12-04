@@ -32,6 +32,17 @@ void main() {
     expect(tasteShortages(TasteKind.game, catalog), isEmpty);
     expect(kTasteGames['girls'], ['fashion_queen', 'girls_world']);
     expect(tasteShortages(TasteKind.video, {'stories': ['x']}), ['video:stories has 0 of 1']);
+    expect(tasteShortages(TasteKind.video, {'lessons': ['lesson_01', 'lesson_02']}), isEmpty);
+  });
+
+  test('the free video id is a valid own-lesson id (same pattern as lessons.json parsing)', () {
+    final pattern = RegExp(r'^[a-z0-9][a-z0-9_-]{0,39}$');
+    expect(kTasteVideos['lessons'], ['lesson_01']);
+    for (final l in kTasteVideos.values) {
+      for (final id in l) {
+        expect(pattern.hasMatch(id), isTrue, reason: id);
+      }
+    }
   });
 
   test('nothing is locked while the subscription is off (Release 1)', () {

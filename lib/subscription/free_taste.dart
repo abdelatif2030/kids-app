@@ -25,8 +25,12 @@ const Map<String, List<String>> kTasteStories = {
   'stories': ['moon_star', 'three_apples'],
 };
 
-/// Educational videos: the owner's own lesson videos (lessons.json ids). None are listed yet: the owner supplies the id.
-const Map<String, List<String>> kTasteVideos = {};
+/// Educational videos: the owner's own lesson videos (ids from lessons.json at LESSONS_BASE_URL, streamed, never bundled).
+/// Chosen 2026-12-04: lesson_01 «حرف الألف بالعربي» (letters, ages 1-6, 18 min, 78 MB). The live list was read on that day;
+/// a lesson id that is not in the owner's list simply shows nothing, so a stale id can never open anything else.
+const Map<String, List<String>> kTasteVideos = {
+  'lessons': ['lesson_01'],
+};
 
 enum TasteKind { game, story, video }
 
