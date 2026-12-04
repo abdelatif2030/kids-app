@@ -81,6 +81,7 @@ def main():
     root = sys.argv[1]
     what = sys.argv[2] if len(sys.argv) > 2 and not sys.argv[2].startswith('--') else 'all'
     workers = int(sys.argv[sys.argv.index('--workers') + 1]) if '--workers' in sys.argv else 4
+    only = set(sys.argv[sys.argv.index('--only') + 1].split(',')) if '--only' in sys.argv else None   # e.g. --only EXE-200,EXE-202
     os.makedirs(ART, exist_ok=True)
     os.makedirs(WORD_ART, exist_ok=True)
     report = {'lnw': {}, 'exp': {}, 'exe': {}, 'exm': {}}
@@ -94,6 +95,8 @@ def main():
                            ('exm', 'docs/EXAMPLES_IMAGE_REQUEST_MISSING.md', 'EXM')):
         if what == key or (what == 'all' and key != 'exm'):
             for sid, (c, r, names) in parse(doc, tag, r'grid of (\d+) columns x (\d+) rows').items():
+                if only and sid not in only:
+                    continue
                 p = find_sheet(root, sid)
                 assert p, sid
                 jobs.append((key, sid, (p, c, r, names)))
