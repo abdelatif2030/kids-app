@@ -5,20 +5,23 @@
 // Telegraphed hazards: trapdoors, mud, rolling boulders. Nine tournament rounds, stars, coins for armour colours and helmets.
 // Original characters, art and sound made in code. No network, no ads, no tracking; the save stays on the device.
 import * as THREE from 'three';
-import { Match, ROUNDS, PITCH, BARREL_R, KNIGHT_R, COLORS, HELMETS, RIVAL_COLOR, MATCH_TIME, normalizeSave, applyResult, buy, equip } from './sim.js';
+import { Match, ROUNDS, PITCH, BARREL_R, KNIGHT_R, COLORS, HELMETS, RIVAL_COLOR, normalizeSave, applyResult, buy, equip } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const BARREL_CLIPS = { go: 2, trick: 3, bump: 2, near: 1, win: 2, lose: 2, count: 1 };
 
 const S = {
-  title: ['فرسان البرميل', 'BARREL KNIGHTS'], play: ['العب', 'PLAY'], rounds: ['الجولات', 'ROUNDS'], knights: ['الفرسان', 'KNIGHTS'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'],
+  title: ['فرسان القلعة', 'CITADEL KNIGHTS'], play: ['العب', 'PLAY'], rounds: ['الجولات', 'ROUNDS'], knights: ['الفرسان', 'KNIGHTS'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'],
   back: ['رجوع', 'Back'], paused: ['استراحة', 'PAUSED'], resume: ['كمّل', 'RESUME'], restart: ['إعادة', 'RESTART'], home: ['الرئيسية', 'HOME'], next: ['الجولة التالية', 'NEXT ROUND'],
   dash: ['اندفاع', 'DASH'], goal: ['هدف!', 'GOAL!'], go: ['يلا!', 'GO!'], round: ['الجولة', 'Round'], sound: ['الصوت', 'Sound'], diff: ['الصعوبة', 'Difficulty'],
   easy: ['سهل', 'Easy'], normal: ['عادي', 'Normal'], hard: ['صعب', 'Hard'], victory: ['فزتم! 🏆', 'YOU WIN! 🏆'], lose: ['حظ أوفر المرة الجاية', 'Good try!'], draw: ['تعادل', 'DRAW'],
-  coins: ['عملات', 'Coins'], earned: ['كسبت', 'Earned'], locked: ['خلّص الجولة اللي قبلها', 'Finish the round before'], overtime: ['وقت إضافي!', 'OVERTIME!'],
-  how: ['اسحب بإصبعك للحركة، واضغط اندفاع لدفع البرميل وإبعاد الخصوم', 'Drag to move, press DASH to shove the barrel and bump rivals'],
-  how2: ['ادفع البرميل العملاق داخل بوابة الخصم! الأبواب المخفية والصخور والطين بتتنبّه قبل ما تشتغل.', 'Push the giant barrel through the rival gate! Trapdoors, boulders and mud always warn you first.'],
+  coins: ['عملات', 'Coins'], earned: ['كسبت', 'Earned'], locked: ['خلّص الجولة اللي قبلها', 'Finish the round before'], firstTo: ['الأول لهدفين ⚽', 'First to 2 ⚽'],
+  how: ['اسحب بإصبعك للحركة، واضغط اندفاع لدفع الزير وإبعاد الخصوم', 'Drag to move, press DASH to shove the water jar and bump rivals'],
+  how2: ['ادفع الزير العملاق داخل بوابة الخصم! الأبواب المخفية والصخور والطين بتتنبّه قبل ما تشتغل.', 'Push the giant water jar through the rival gate! Trapdoors, boulders and mud always warn you first.'],
   colors: ['ألوان الدرع', 'Armour'], helmets: ['الخوذات', 'Helmets'], equipped: ['لابسه', 'On'], notEnough: ['العملات مش كفاية', 'Not enough coins'], tapSound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
-  final: ['النهائي', 'FINAL'], match: ['مباراة', 'MATCH'], first: ['الأول لهدفين', 'FIRST TO 2'], ready: ['استعد؟', 'READY?'], tip: ['ادفع البرميل داخل بوابتهم!', 'SHOVE IT THROUGH THEIR GATE!'], yourTeam: ['فريقك', 'You'], rivals: ['الخصوم', 'Rivals'],
+  final: ['النهائي', 'FINAL'], match: ['مباراة', 'MATCH'], first: ['الأول لهدفين', 'FIRST TO 2'], ready: ['استعد؟', 'READY?'], tip: ['ادفع الزير داخل بوابتهم!', 'SHOVE IT THROUGH THEIR GATE!'], yourTeam: ['فريقك', 'You'], rivals: ['الخصوم', 'Rivals'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
 };
 const I = makeI18n(S);
@@ -33,6 +36,49 @@ const geo = { sphere: new THREE.SphereGeometry(0.5, 16, 12), cyl: new THREE.Cyli
 const mats = new Map();
 const M = (c, em = 0, extra) => { const k = `${c}|${em}|${extra ? JSON.stringify(extra) : ''}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em, ...(extra || {}) })); return mats.get(k); };
 function mesh(g, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; }
+// Compose a placement matrix (position + euler rotation + scale), same
+// convention as mesh() + setting .rotation afterwards.
+function M4(x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+  const m = new THREE.Matrix4();
+  m.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
+  return m;
+}
+// Merge several single-material geometries (each already placed by its own
+// matrix) into ONE BufferGeometry, so N static meshes become 1 draw call.
+// The merged mesh keeps its parent's transform, so any animation of the
+// parent group is unchanged. All parts need position/normal/uv + an index
+// (every three.js primitive has them).
+function mergeParts(parts) {
+  const geos = parts.map(({ geo, matrix }) => { const g = geo.clone(); if (matrix) g.applyMatrix4(matrix); return g; });
+  let vCount = 0, iCount = 0;
+  for (const g of geos) { vCount += g.attributes.position.count; iCount += g.index ? g.index.count : g.attributes.position.count; }
+  const pos = new Float32Array(vCount * 3), nor = new Float32Array(vCount * 3), uv = new Float32Array(vCount * 2);
+  const idx = new (vCount > 65535 ? Uint32Array : Uint16Array)(iCount);
+  let vo = 0, io = 0;
+  for (const g of geos) {
+    const p = g.attributes.position, n = g.attributes.normal, u = g.attributes.uv;
+    pos.set(p.array, vo * 3);
+    if (n) nor.set(n.array, vo * 3);
+    if (u) uv.set(u.array, vo * 2);
+    if (g.index) { const ia = g.index.array; for (let i = 0; i < ia.length; i++) idx[io + i] = ia[i] + vo; io += ia.length; }
+    else { for (let i = 0; i < p.count; i++) idx[io + i] = vo + i; io += p.count; }
+    vo += p.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  out.setIndex(new THREE.BufferAttribute(idx, 1));
+  return out;
+}
+// Collect (material -> parts) and flush them as one merged Mesh per material.
+function partBucket() {
+  const buckets = new Map();
+  return {
+    add(mat, geo, matrix) { let b = buckets.get(mat); if (!b) { b = []; buckets.set(mat, b); } b.push({ geo, matrix }); },
+    flush(parent) { for (const [mat, parts] of buckets) parent.add(new THREE.Mesh(mergeParts(parts), mat)); buckets.clear(); },
+  };
+}
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
@@ -72,11 +118,16 @@ function makeBarrel() {
   const wood = new THREE.MeshLambertMaterial({ map: tex });
   body.add(new THREE.Mesh(new THREE.LatheGeometry(pts, 28), wood));
   const cap = new THREE.MeshLambertMaterial({ color: 0xa66a32 });
-  for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.CircleGeometry(BARREL_R * 0.84, 24), cap); c.position.y = s * hh; c.rotation.x = s * -Math.PI / 2; body.add(c); const ring = mesh(geo.torus, M(0x555a64), 0, s * (hh - 0.02), 0, BARREL_R * 1.72, BARREL_R * 1.72, 1.4); ring.rotation.x = Math.PI / 2; body.add(ring); }
-  for (const y of [-0.5, 0.5]) { const r = BARREL_R * (1 - 0.16 * (y / hh) ** 2) * 2.02; const ring = mesh(geo.torus, M(0x4a4e58), 0, y, 0, r, r, 1.8); ring.rotation.x = Math.PI / 2; body.add(ring); }
+  // Caps, hoops and painted stars are static inside the body: merge each
+  // same-material pair into one mesh (9 meshes -> 5, roll animation kept).
+  body.add(new THREE.Mesh(mergeParts([-1, 1].map((s) => ({ geo: new THREE.CircleGeometry(BARREL_R * 0.84, 24), matrix: M4(0, s * hh, 0, s * -Math.PI / 2, 0, 0) }))), cap));
+  body.add(new THREE.Mesh(mergeParts([-1, 1].map((s) => ({ geo: geo.torus, matrix: M4(0, s * (hh - 0.02), 0, Math.PI / 2, 0, 0, BARREL_R * 1.72, BARREL_R * 1.72, 1.4) }))), M(0x555a64)));
+  body.add(new THREE.Mesh(mergeParts([-0.5, 0.5].map((y) => { const r = BARREL_R * (1 - 0.16 * (y / hh) ** 2) * 2.02; return { geo: geo.torus, matrix: M4(0, y, 0, Math.PI / 2, 0, 0, r, r, 1.8) }; })), M(0x4a4e58)));
   // a painted star so the roll is easy to follow
-  const star = mesh(geo.star, M(0xffd23a, 0x886600), BARREL_R * 0.98, 0, 0, 0.5, 0.5, 0.2); star.rotation.z = 0.7; body.add(star);
-  const star2 = mesh(geo.star, M(0xffd23a, 0x886600), -BARREL_R * 0.98, 0, 0, 0.5, 0.5, 0.2); body.add(star2);
+  body.add(new THREE.Mesh(mergeParts([
+    { geo: geo.star, matrix: M4(BARREL_R * 0.98, 0, 0, 0, 0, 0.7, 0.5, 0.5, 0.2) },
+    { geo: geo.star, matrix: M4(-BARREL_R * 0.98, 0, 0, 0, 0, 0, 0.5, 0.5, 0.2) },
+  ]), M(0xffd23a, 0x886600)));
   g.userData = { yaw, roll, y: BARREL_R };
   return g;
 }
@@ -84,10 +135,16 @@ function makeBarrel() {
 function addHelmet(head, type, color) {
   const gold = M(0xffcf3a, 0x664400); const w = M(0xf6f2e8);
   if (type === 'plume') { const p = mesh(geo.sphere, M(color, 0x222222), 0, 0.5, -0.18, 0.2, 0.55, 0.5); p.rotation.x = -0.5; head.add(p); }
-  else if (type === 'crest') { for (let i = 0; i < 5; i++) head.add(mesh(geo.box, M(color, 0x222222), 0, 0.44 + Math.sin(i / 4 * Math.PI) * 0.1, -0.3 + i * 0.15, 0.1, 0.22 + Math.sin(i / 4 * Math.PI) * 0.15, 0.14)); }
-  else if (type === 'horns') { for (const s of [-1, 1]) { const hn = mesh(geo.cone, w, s * 0.5, 0.4, 0, 0.2, 0.6, 0.2); hn.rotation.z = -s * 0.7; head.add(hn); } }
-  else if (type === 'jester') { for (const s of [-1, 1]) { const c1 = mesh(geo.cone, M(s > 0 ? 0xe83a8a : 0x6a3ae8), s * 0.34, 0.5, 0, 0.3, 0.75, 0.3); c1.rotation.z = -s * 0.9; head.add(c1); head.add(mesh(geo.sphere, gold, s * 0.72, 0.62, 0, 0.14, 0.14, 0.14)); } }
-  else if (type === 'crown') { head.add(mesh(geo.cyl, gold, 0, 0.47, 0, 0.62, 0.16, 0.62)); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2; head.add(mesh(geo.cone, gold, Math.cos(a) * 0.28, 0.65, Math.sin(a) * 0.28, 0.14, 0.28, 0.14)); } head.add(mesh(geo.sphere, M(0xe83a3a, 0x440000), 0, 0.5, 0.31, 0.1, 0.1, 0.1)); }
+  else if (type === 'crest') { head.add(new THREE.Mesh(mergeParts(Array.from({ length: 5 }, (_, i) => ({ geo: geo.box, matrix: M4(0, 0.44 + Math.sin(i / 4 * Math.PI) * 0.1, -0.3 + i * 0.15, 0, 0, 0, 0.1, 0.22 + Math.sin(i / 4 * Math.PI) * 0.15, 0.14) }))), M(color, 0x222222))); }
+  else if (type === 'horns') { head.add(new THREE.Mesh(mergeParts([-1, 1].map((s) => ({ geo: geo.cone, matrix: M4(s * 0.5, 0.4, 0, 0, 0, -s * 0.7, 0.2, 0.6, 0.2) }))), w)); }
+  else if (type === 'jester') { for (const s of [-1, 1]) { const c1 = mesh(geo.cone, M(s > 0 ? 0xe83a8a : 0x6a3ae8), s * 0.34, 0.5, 0, 0.3, 0.75, 0.3); c1.rotation.z = -s * 0.9; head.add(c1); } head.add(new THREE.Mesh(mergeParts([-1, 1].map((s) => ({ geo: geo.sphere, matrix: M4(s * 0.72, 0.62, 0, 0, 0, 0, 0.14, 0.14, 0.14) }))), gold)); }
+  else if (type === 'crown') {
+    head.add(new THREE.Mesh(mergeParts([
+      { geo: geo.cyl, matrix: M4(0, 0.47, 0, 0, 0, 0, 0.62, 0.16, 0.62) },
+      ...Array.from({ length: 5 }, (_, i) => { const a = i / 5 * Math.PI * 2; return { geo: geo.cone, matrix: M4(Math.cos(a) * 0.28, 0.65, Math.sin(a) * 0.28, 0, 0, 0, 0.14, 0.28, 0.14) }; }),
+    ]), gold));
+    head.add(mesh(geo.sphere, M(0xe83a3a, 0x440000), 0, 0.5, 0.31, 0.1, 0.1, 0.1));
+  }
 }
 
 function makeKnight(color, helmet, isPlayer) {
@@ -99,15 +156,30 @@ function makeKnight(color, helmet, isPlayer) {
   const legL = new THREE.Group(), legR = new THREE.Group();
   for (const [lg, x] of [[legL, -0.26], [legR, 0.26]]) { lg.position.set(x, 0.55, 0); lg.add(mesh(geo.cyl, steel, 0, -0.2, 0, 0.3, 0.45, 0.3), mesh(geo.box, dark, 0, -0.45, 0.1, 0.34, 0.18, 0.5)); inner.add(lg); }
   const armL = new THREE.Group(), armR = new THREE.Group();
-  for (const [ar, x] of [[armL, -0.58], [armR, 0.58]]) { ar.position.set(x, 1.35, 0); ar.add(mesh(geo.cyl, steel, 0, -0.3, 0, 0.26, 0.6, 0.26), mesh(geo.sphere, steel, 0, -0.62, 0, 0.3, 0.3, 0.3)); inner.add(ar); }
-  const shield = new THREE.Group(); shield.position.set(-0.24, -0.32, 0.12); shield.add(mesh(geo.cyl, tunic, 0, 0, 0, 0.62, 0.08, 0.62), mesh(geo.torus, M(0xf4f4f4), 0, 0, 0, 0.94, 0.94, 1.4), mesh(geo.cyl, M(0xffffff), 0, 0.05, 0, 0.22, 0.04, 0.22)); shield.children[0].rotation.z = Math.PI / 2; shield.children[1].rotation.y = Math.PI / 2; shield.children[2].rotation.z = Math.PI / 2; shield.children[2].position.set(-0.05, 0, 0); armL.add(shield);
+  for (const [ar, x] of [[armL, -0.58], [armR, 0.58]]) { ar.position.set(x, 1.35, 0); ar.add(new THREE.Mesh(mergeParts([ // arm tube + fist, same steel, static inside the arm
+    { geo: geo.cyl, matrix: M4(0, -0.3, 0, 0, 0, 0, 0.26, 0.6, 0.26) },
+    { geo: geo.sphere, matrix: M4(0, -0.62, 0, 0, 0, 0, 0.3, 0.3, 0.3) },
+  ]), steel)); inner.add(ar); }
+  const shield = new THREE.Group(); shield.position.set(-0.24, -0.32, 0.12); shield.add(mesh(geo.cyl, tunic, 0, 0, 0, 0.62, 0.08, 0.62)); shield.children[0].rotation.z = Math.PI / 2;
+  // rim + boss were two near-white materials; unified to one white and merged.
+  shield.add(new THREE.Mesh(mergeParts([
+    { geo: geo.torus, matrix: M4(0, 0, 0, 0, Math.PI / 2, 0, 0.94, 0.94, 1.4) },
+    { geo: geo.cyl, matrix: M4(-0.05, 0, 0, 0, 0, Math.PI / 2, 0.22, 0.04, 0.22) },
+  ]), M(0xffffff)));
+  armL.add(shield);
   const head = new THREE.Group(); head.position.set(0, 1.95, 0); inner.add(head);
   head.add(mesh(geo.sphere, steel, 0, 0, 0, 0.82, 0.78, 0.8));
-  head.add(mesh(geo.box, M(0x14181f), 0, 0.02, 0.36, 0.5, 0.12, 0.1));
-  head.add(mesh(geo.box, M(0x14181f), 0, -0.1, 0.38, 0.06, 0.22, 0.08));
+  head.add(new THREE.Mesh(mergeParts([ // the two visor slits, same dark material
+    { geo: geo.box, matrix: M4(0, 0.02, 0.36, 0, 0, 0, 0.5, 0.12, 0.1) },
+    { geo: geo.box, matrix: M4(0, -0.1, 0.38, 0, 0, 0, 0.06, 0.22, 0.08) },
+  ]), M(0x14181f)));
   addHelmet(head, helmet, color);
   const shadow = mesh(new THREE.CircleGeometry(0.85, 18), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28, depthWrite: false }), 0, 0.03, 0); shadow.rotation.x = -Math.PI / 2; g.add(shadow);
-  const stars = new THREE.Group(); stars.position.y = 2.75; for (let i = 0; i < 3; i++) stars.add(mesh(geo.star, M(0xffe04a, 0xaa8800), 0, 0, 0, 0.36, 0.36, 0.16)); stars.visible = false; g.add(stars);
+  const stars = new THREE.Group(); stars.position.y = 2.75;
+  // one merged mesh at the three orbit offsets; the orbit is now the group
+  // rotating (see _syncKnight) instead of three meshes repositioned per frame.
+  stars.add(new THREE.Mesh(mergeParts([0, 1, 2].map((i) => { const a = i * 2.1; return { geo: geo.star, matrix: M4(Math.cos(a) * 0.7, 0, Math.sin(a) * 0.7, 0, 0, 0, 0.36, 0.36, 0.16) }; })), M(0xffe04a, 0xaa8800)));
+  stars.visible = false; g.add(stars);
   let marker = null;
   if (isPlayer) {
     marker = new THREE.Group(); const ring = mesh(new THREE.RingGeometry(1.0, 1.25, 28), new THREE.MeshBasicMaterial({ color: 0xffe04a, transparent: true, opacity: 0.9, side: THREE.DoubleSide, depthWrite: false }), 0, 0.05, 0); ring.rotation.x = -Math.PI / 2; marker.add(ring);
@@ -126,6 +198,10 @@ class Game {
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: BARREL_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('bk-style')) document.head.append(h('style', { id: 'bk-style' }, css('bk', '#8a5a2a', '#4a2a10', '#ffd23a') + EXTRA_CSS));
     this.root = h('div', { class: 'bk-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -169,11 +245,16 @@ class Game {
     const tex = sandTexture(L.sand[0], L.sand[1]); tex.repeat.set(1, 1);
     this.pitchMat.map = tex; this.pitchMat.needsUpdate = true;
     for (const t of this.torches) t.visible = L.torch;
+    if (this.torchPoles) this.torchPoles.visible = L.torch;
     this.groundMat.color.set(id === 'night' ? 0x35402a : 0x6aa84a);
   }
 
   _buildArena() {
     const A = this.arena; const { hw, hl, gate, pocket } = PITCH;
+    // Static arena dressing is merged per material (was ~330 meshes, now
+    // one mesh per material) — same shapes, colours and positions; only the
+    // ground/pitch planes stay separate (their materials change per look).
+    const P = partBucket();
     this.groundMat = new THREE.MeshLambertMaterial({ color: 0x6aa84a });
     const ground = mesh(new THREE.PlaneGeometry(300, 300), this.groundMat); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; A.add(ground);
     this.pitchMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
@@ -181,60 +262,76 @@ class Game {
     // stripes and lines on the sand
     const lineM = new THREE.MeshBasicMaterial({ color: 0xfff6dc, transparent: true, opacity: 0.55 });
     const stripeM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.07, depthWrite: false });
-    for (let i = -4; i < 4; i += 2) { const st = mesh(geo.box, stripeM, 0, 0.012, (i + 0.5) * 6.5, hw * 2, 0.01, 6.5); A.add(st); }
-    A.add(mesh(geo.box, lineM, 0, 0.02, 0, hw * 2, 0.01, 0.22));
-    const circ = mesh(new THREE.RingGeometry(4.6, 4.85, 40), lineM, 0, 0.02, 0); circ.rotation.x = -Math.PI / 2; A.add(circ);
-    for (const s of [-1, 1]) { A.add(mesh(geo.box, lineM, 0, 0.02, s * (hl - 6), gate * 2 + 6, 0.01, 0.2)); for (const x of [-1, 1]) A.add(mesh(geo.box, lineM, x * (gate + 3), 0.02, s * (hl - 3), 0.2, 0.01, 6)); }
+    for (let i = -4; i < 4; i += 2) P.add(stripeM, geo.box, M4(0, 0.012, (i + 0.5) * 6.5, 0, 0, 0, hw * 2, 0.01, 6.5));
+    P.add(lineM, geo.box, M4(0, 0.02, 0, 0, 0, 0, hw * 2, 0.01, 0.22));
+    P.add(lineM, new THREE.RingGeometry(4.6, 4.85, 40), M4(0, 0.02, 0, -Math.PI / 2, 0, 0));
+    for (const s of [-1, 1]) { P.add(lineM, geo.box, M4(0, 0.02, s * (hl - 6), 0, 0, 0, gate * 2 + 6, 0.01, 0.2)); for (const x of [-1, 1]) P.add(lineM, geo.box, M4(x * (gate + 3), 0.02, s * (hl - 3), 0, 0, 0, 0.2, 0.01, 6)); }
     // wooden fences
     const wood = M(0x8a5a2e), woodD = M(0x5a3a1a);
     const fenceRun = (x0, z0, x1, z1) => {
       const len = Math.hypot(x1 - x0, z1 - z0); const n = Math.max(1, Math.round(len / 3)); const ang = Math.atan2(x1 - x0, z1 - z0);
-      const g = new THREE.Group(); g.position.set(x0, 0, z0); g.rotation.y = ang;
-      for (let i = 0; i <= n; i++) g.add(mesh(geo.cyl, woodD, 0, 0.8, (i / n) * len, 0.34, 1.7, 0.34), mesh(geo.sphere, wood, 0, 1.7, (i / n) * len, 0.42, 0.42, 0.42));
-      g.add(mesh(geo.box, wood, 0, 1.3, len / 2, 0.16, 0.22, len), mesh(geo.box, wood, 0, 0.7, len / 2, 0.16, 0.22, len));
-      A.add(g);
+      const gm = new THREE.Matrix4().makeRotationY(ang).setPosition(x0, 0, z0);
+      for (let i = 0; i <= n; i++) {
+        const t = (i / n) * len;
+        P.add(woodD, geo.cyl, gm.clone().multiply(M4(0, 0.8, t, 0, 0, 0, 0.34, 1.7, 0.34)));
+        P.add(wood, geo.sphere, gm.clone().multiply(M4(0, 1.7, t, 0, 0, 0, 0.42, 0.42, 0.42)));
+      }
+      P.add(wood, geo.box, gm.clone().multiply(M4(0, 1.3, len / 2, 0, 0, 0, 0.16, 0.22, len)));
+      P.add(wood, geo.box, gm.clone().multiply(M4(0, 0.7, len / 2, 0, 0, 0, 0.16, 0.22, len)));
     };
     fenceRun(-hw - 0.4, -hl - 0.4, -hw - 0.4, hl + 0.4); fenceRun(hw + 0.4, -hl - 0.4, hw + 0.4, hl + 0.4);
     for (const s of [-1, 1]) { fenceRun(-hw - 0.4, s * (hl + 0.4), -gate, s * (hl + 0.4)); fenceRun(gate, s * (hl + 0.4), hw + 0.4, s * (hl + 0.4)); }
     // gates (pockets with nets); the +z gate is the player's own, the -z gate the rivals'
     const nt = netTex();
+    const netM = new THREE.MeshBasicMaterial({ map: nt, transparent: true, side: THREE.DoubleSide, depthWrite: false });
+    const dark = new THREE.MeshBasicMaterial({ color: 0x120c0a });
     for (const s of [-1, 1]) {
       const col = s > 0 ? 0x2a6ae8 : RIVAL_COLOR;
-      const gp = new THREE.Group(); gp.position.z = s * hl; A.add(gp);
-      const brick = M(0xb27a52), brickD = M(0x8a5a3a), dark = new THREE.MeshBasicMaterial({ color: 0x120c0a });
-      for (const x of [-gate, gate]) { gp.add(mesh(geo.box, brick, x, 2.6, 0, 1.5, 5.2, 1.5), mesh(geo.box, brickD, x, 5.35, 0, 1.9, 0.35, 1.9)); }
-      gp.add(mesh(geo.box, brick, 0, 5.4, 0, gate * 2 + 1.5, 1.3, 1.5)); for (let i = -3; i <= 3; i++) gp.add(mesh(geo.box, brickD, i * (gate * 2 / 6), 6.2, 0, 1.1, 0.5, 1.7));
-      const ban = mesh(geo.box, M(col, 0x111111), 0, 4.55, s * 0.9, gate * 2 - 0.4, 0.7, 0.12); gp.add(ban);
+      const gz = s * hl;
+      const brick = M(0xb27a52), brickD = M(0x8a5a3a);
+      for (const x of [-gate, gate]) { P.add(brick, geo.box, M4(x, 2.6, gz, 0, 0, 0, 1.5, 5.2, 1.5)); P.add(brickD, geo.box, M4(x, 5.35, gz, 0, 0, 0, 1.9, 0.35, 1.9)); }
+      P.add(brick, geo.box, M4(0, 5.4, gz, 0, 0, 0, gate * 2 + 1.5, 1.3, 1.5));
+      for (let i = -3; i <= 3; i++) P.add(brickD, geo.box, M4(i * (gate * 2 / 6), 6.2, gz, 0, 0, 0, 1.1, 0.5, 1.7));
+      P.add(M(col, 0x111111), geo.box, M4(0, 4.55, gz + s * 0.9, 0, 0, 0, gate * 2 - 0.4, 0.7, 0.12));
       // the stone end wall with the dark opening behind the gate (the video's arena has a castle wall at each end)
-      gp.add(mesh(geo.box, brick, 0, 4, s * (pocket + 0.9), hw * 2 + 8, 8, 1.6), mesh(geo.box, dark, 0, 2.2, s * (pocket + 0.05), gate * 2 - 0.5, 4.4, 0.1));
-      for (const x of [-hw - 3, hw + 3]) gp.add(mesh(geo.cyl, brickD, x, 5, s * (pocket + 0.9), 3.2, 10, 3.2));
-      const back = mesh(new THREE.PlaneGeometry(gate * 2, 3.4), new THREE.MeshBasicMaterial({ map: nt, transparent: true, side: THREE.DoubleSide, depthWrite: false }), 0, 1.7, s * pocket); gp.add(back);
-      for (const x of [-gate, gate]) { const side = mesh(new THREE.PlaneGeometry(pocket, 3.4), new THREE.MeshBasicMaterial({ map: nt, transparent: true, side: THREE.DoubleSide, depthWrite: false }), x, 1.7, s * pocket / 2); side.rotation.y = Math.PI / 2; gp.add(side); }
-      const floor = mesh(geo.box, M(col, 0x000000), 0, 0.02, s * pocket / 2, gate * 2, 0.02, pocket); floor.material = new THREE.MeshLambertMaterial({ color: col, transparent: true, opacity: 0.4 }); gp.add(floor);
+      P.add(brick, geo.box, M4(0, 4, gz + s * (pocket + 0.9), 0, 0, 0, hw * 2 + 8, 8, 1.6));
+      P.add(dark, geo.box, M4(0, 2.2, gz + s * (pocket + 0.05), 0, 0, 0, gate * 2 - 0.5, 4.4, 0.1));
+      for (const x of [-hw - 3, hw + 3]) P.add(brickD, geo.cyl, M4(x, 5, gz + s * (pocket + 0.9), 0, 0, 0, 3.2, 10, 3.2));
+      P.add(netM, new THREE.PlaneGeometry(gate * 2, 3.4), M4(0, 1.7, gz + s * pocket, 0, 0, 0));
+      for (const x of [-gate, gate]) P.add(netM, new THREE.PlaneGeometry(pocket, 3.4), M4(x, 1.7, gz + s * pocket / 2, 0, Math.PI / 2, 0));
+      P.add(new THREE.MeshLambertMaterial({ color: col, transparent: true, opacity: 0.4 }), geo.box, M4(0, 0.02, gz + s * pocket / 2, 0, 0, 0, gate * 2, 0.02, pocket));
     }
     // stands with a crowd, banners, castle
-    this._buildStands();
-    this._buildCastle();
+    this._buildStands(P);
+    this._buildCastle(P);
+    P.flush(A);
     this.torches = [];
+    const flameM = new THREE.MeshBasicMaterial({ color: 0xffa83a });
+    const poleParts = [];
     for (const x of [-hw - 3, hw + 3]) for (const z of [-hl + 4, 0, hl - 4]) {
-      const t = new THREE.Group(); t.position.set(x, 0, z); t.add(mesh(geo.cyl, M(0x4a3018), 0, 1.6, 0, 0.22, 3.2, 0.22)); const fl = mesh(geo.cone, new THREE.MeshBasicMaterial({ color: 0xffa83a }), 0, 3.5, 0, 0.55, 1.1, 0.55); t.add(fl); t.userData.fl = fl; t.visible = false; A.add(t); this.torches.push(t);
+      const t = new THREE.Group(); t.position.set(x, 0, z); const fl = mesh(geo.cone, flameM, 0, 3.5, 0, 0.55, 1.1, 0.55); t.add(fl); t.userData.fl = fl; t.visible = false; A.add(t); this.torches.push(t);
+      poleParts.push({ geo: geo.cyl, matrix: M4(x, 1.6, z, 0, 0, 0, 0.22, 3.2, 0.22) });
     }
+    // torch poles are one merged mesh (they never move); flames stay
+    // per-torch meshes because each flickers on its own phase.
+    this.torchPoles = new THREE.Mesh(mergeParts(poleParts), M(0x4a3018));
+    this.torchPoles.visible = false; A.add(this.torchPoles);
   }
 
-  _buildStands() {
+  _buildStands(P) {
     const A = this.arena; const { hw, hl } = PITCH; const wood = M(0x7a4e28);
     const crowdN = [];
     const place = (x, z, rowsAlong, rows, along, face) => crowdN.push({ x, z, rowsAlong, rows, along, face });
     // side stands (x), far end (-z), near end (+z)
     place(-hw - 3.5, 0, 'z', 4, hl * 2, 1); place(hw + 3.5, 0, 'z', 4, hl * 2, -1);
-    
+
     const heads = []; const cols = [0xe84a4a, 0x4a8ae8, 0xf0c030, 0x4ac870, 0xe86ab8, 0xf2f2f2, 0x9a5ae8, 0xff8a2a];
     for (const st of crowdN) {
       for (let r = 0; r < st.rows; r++) {
         const off = 1.4 + r * 1.7; const hgt = 0.9 + r * 1.1;
         const horiz = st.rowsAlong === 'z'; const len = st.along;
-        const tier = horiz ? mesh(geo.box, wood, st.x + st.face * -(-off + 1.4) * 0 + st.x * 0 + (st.x < 0 ? -1 : 1) * (off - 1.4), hgt / 2, 0, 1.7, hgt, len + 3) : mesh(geo.box, wood, 0, hgt / 2, st.z + (st.z < 0 ? -1 : 1) * (off - 1.4), len + 3, hgt, 1.7);
-        A.add(tier);
+        // (rowsAlong is always 'z' here; the tier sits on the stand's side)
+        P.add(wood, geo.box, M4(st.x + (st.x < 0 ? -1 : 1) * (off - 1.4), hgt / 2, 0, 0, 0, 0, 1.7, hgt, len + 3));
         const n = Math.floor(len / 1.6);
         for (let i = 0; i < n; i++) {
           const a = -len / 2 + (i + (r % 2) * 0.5) * (len / n);
@@ -253,7 +350,9 @@ class Game {
     // banners on poles around the pitch
     const bcols = [0x2a6ae8, 0xd83a3a, 0xf0c030];
     for (const x of [-hw - 1, hw + 1]) for (let i = -2; i <= 2; i++) {
-      const z = i * 10; A.add(mesh(geo.cyl, M(0x4a3018), x, 3.2, z, 0.18, 6.4, 0.18)); A.add(mesh(geo.box, M(bcols[(i + 2) % 3]), x + (x < 0 ? 0.7 : -0.7), 5.4, z, 1.3, 1.9, 0.08));
+      const z = i * 10;
+      P.add(M(0x4a3018), geo.cyl, M4(x, 3.2, z, 0, 0, 0, 0.18, 6.4, 0.18));
+      P.add(M(bcols[(i + 2) % 3]), geo.box, M4(x + (x < 0 ? 0.7 : -0.7), 5.4, z, 0, 0, 0, 1.3, 1.9, 0.08));
     }
   }
 
@@ -267,18 +366,25 @@ class Game {
     this.crowdBody.instanceMatrix.needsUpdate = true; this.crowdHead.instanceMatrix.needsUpdate = true; if (this.crowdBody.instanceColor) this.crowdBody.instanceColor.needsUpdate = true;
   }
 
-  _buildCastle() {
-    const A = this.arena; const stone = M(0xb8b0a0), stoneD = M(0x9a9282), roof = M(0xc84a3a);
+  _buildCastle(P) {
+    const stone = M(0xb8b0a0), stoneD = M(0x9a9282), roof = M(0xc84a3a);
     for (const zs of [-1, 1]) {
-      const z = zs * 62; const g = new THREE.Group(); g.position.z = z; A.add(g);
-      g.add(mesh(geo.box, stone, 0, 6, 0, 70, 12, 4));
-      for (let i = -17; i <= 17; i++) g.add(mesh(geo.box, stoneD, i * 2, 12.7, zs * 0, 1.2, 1.4, 4.2));
-      for (const x of [-34, -14, 14, 34]) { g.add(mesh(geo.cyl, stone, x, 10, 0, 6, 20, 6), mesh(geo.cone, roof, x, 22.5, 0, 7.4, 6, 7.4), mesh(geo.cyl, M(0x4a3018), x, 28, 0, 0.14, 4, 0.14), mesh(geo.box, M(x < 0 ? 0x2a6ae8 : 0xd83a3a), x + 1.1, 28.6, 0, 2, 1.1, 0.06)); }
-      g.add(mesh(geo.box, M(0x3a2a1a), 0, 3.5, zs * -2.05, 7, 7, 0.3), mesh(geo.cyl, M(0x3a2a1a), 0, 7, zs * -2.05, 7, 0.3, 0.3));
-      g.add(mesh(geo.cyl, stone, 0, 14, 0, 9, 28, 9), mesh(geo.cone, roof, 0, 31, 0, 11, 8, 11));
+      const z = zs * 62;
+      P.add(stone, geo.box, M4(0, 6, z, 0, 0, 0, 70, 12, 4));
+      for (let i = -17; i <= 17; i++) P.add(stoneD, geo.box, M4(i * 2, 12.7, z, 0, 0, 0, 1.2, 1.4, 4.2));
+      for (const x of [-34, -14, 14, 34]) {
+        P.add(stone, geo.cyl, M4(x, 10, z, 0, 0, 0, 6, 20, 6));
+        P.add(roof, geo.cone, M4(x, 22.5, z, 0, 0, 0, 7.4, 6, 7.4));
+        P.add(M(0x4a3018), geo.cyl, M4(x, 28, z, 0, 0, 0, 0.14, 4, 0.14));
+        P.add(M(x < 0 ? 0x2a6ae8 : 0xd83a3a), geo.box, M4(x + 1.1, 28.6, z, 0, 0, 0, 2, 1.1, 0.06));
+      }
+      P.add(M(0x3a2a1a), geo.box, M4(0, 3.5, z + zs * -2.05, 0, 0, 0, 7, 7, 0.3));
+      P.add(M(0x3a2a1a), geo.cyl, M4(0, 7, z + zs * -2.05, 0, 0, 0, 7, 0.3, 0.3));
+      P.add(stone, geo.cyl, M4(0, 14, z, 0, 0, 0, 9, 28, 9));
+      P.add(roof, geo.cone, M4(0, 31, z, 0, 0, 0, 11, 8, 11));
     }
     // distant hills
-    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; A.add(mesh(geo.sphere, M(0x4a8a4a), Math.cos(a) * 110, 0, Math.sin(a) * 110, 60, 22, 60)); }
+    for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; P.add(M(0x4a8a4a), geo.sphere, M4(Math.cos(a) * 110, 0, Math.sin(a) * 110, 0, 0, 0, 60, 22, 60)); }
   }
 
   _buildParticles() {
@@ -315,28 +421,53 @@ class Game {
     }
     this.barrelMesh = makeBarrel(); this.dyn.add(this.barrelMesh);
     const shadow = mesh(new THREE.CircleGeometry(1.5, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3, depthWrite: false }), 0, 0.03, 0); shadow.rotation.x = -Math.PI / 2; this.dyn.add(shadow); this.barrelShadow = shadow;
-    const wood = M(0x6a4422), woodL = M(0x8a5a2e);
+    const wood = M(0x6a4422);
     for (const d of m.doors) {
       const g = new THREE.Group(); g.position.set(d.x, 0, d.z); const hf = d.half;
       g.add(mesh(geo.box, M(0x14100c), 0, 0.03, 0, hf * 2, 0.04, hf * 2)); // the pit
-      g.add(mesh(geo.box, M(0x4a3018), 0, 0.06, -hf - 0.12, hf * 2 + 0.5, 0.14, 0.26), mesh(geo.box, M(0x4a3018), 0, 0.06, hf + 0.12, hf * 2 + 0.5, 0.14, 0.26), mesh(geo.box, M(0x4a3018), -hf - 0.12, 0.06, 0, 0.26, 0.14, hf * 2), mesh(geo.box, M(0x4a3018), hf + 0.12, 0.06, 0, 0.26, 0.14, hf * 2));
+      // frame: four static boards, one merged mesh
+      g.add(new THREE.Mesh(mergeParts([
+        { geo: geo.box, matrix: M4(0, 0.06, -hf - 0.12, 0, 0, 0, hf * 2 + 0.5, 0.14, 0.26) },
+        { geo: geo.box, matrix: M4(0, 0.06, hf + 0.12, 0, 0, 0, hf * 2 + 0.5, 0.14, 0.26) },
+        { geo: geo.box, matrix: M4(-hf - 0.12, 0.06, 0, 0, 0, 0, 0.26, 0.14, hf * 2) },
+        { geo: geo.box, matrix: M4(hf + 0.12, 0.06, 0, 0, 0, 0, 0.26, 0.14, hf * 2) },
+      ]), M(0x4a3018)));
       const panels = [];
       for (const s of [-1, 1]) {
         const pv = new THREE.Group(); pv.position.set(s * hf, 0.1, 0); const pm = new THREE.Group(); pm.position.x = -s * hf / 2; pv.add(pm);
-        pm.add(mesh(geo.box, wood, 0, 0, 0, hf, 0.12, hf * 2));
-        for (let i = 0; i < 4; i++) pm.add(mesh(geo.box, woodL, 0, 0.07, (i - 1.5) * hf * 0.5, hf - 0.1, 0.02, 0.06));
-        pm.add(mesh(geo.cyl, M(0x555a64), 0, 0.09, 0, 0.14, 0.04, 0.14));
+        // panel board + planks + knob were 6 meshes; the planks and the knob
+        // now share the panel wood (same brown — the planks were a shade
+        // lighter, the knob grey) and merge into one mesh. The pivot still
+        // swings the whole panel, animation unchanged.
+        pm.add(new THREE.Mesh(mergeParts([
+          { geo: geo.box, matrix: M4(0, 0, 0, 0, 0, 0, hf, 0.12, hf * 2) },
+          ...[0, 1, 2, 3].map((i) => ({ geo: geo.box, matrix: M4(0, 0.07, (i - 1.5) * hf * 0.5, 0, 0, 0, hf - 0.1, 0.02, 0.06) })),
+          { geo: geo.cyl, matrix: M4(0, 0.09, 0, 0, 0, 0, 0.14, 0.04, 0.14) },
+        ]), wood));
         g.add(pv); panels.push(pv);
       }
-      const tape = mesh(geo.box, new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0 }), 0, 0.2, 0, hf * 2 + 0.7, 0.05, hf * 2 + 0.7); g.add(tape);
+      const tape = mesh(geo.box, new THREE.MeshBasicMaterial({ color: 0xff3a2a, transparent: true, opacity: 0 }), 0, 0.2, 0, hf * 2 + 0.7, 0.05, hf * 2 + 0.7); tape.visible = false; g.add(tape);
       this.dyn.add(g); this.doorMesh.push({ g, panels, tape, d });
     }
-    for (const mu of m.muds) {
-      const g = new THREE.Group(); g.position.set(mu.x, 0, mu.z);
-      g.add(mesh(new THREE.CircleGeometry(mu.r, 28), new THREE.MeshLambertMaterial({ color: 0x5a3a20 }), 0, 0.03, 0)); g.children[0].rotation.x = -Math.PI / 2;
-      const ring = mesh(new THREE.RingGeometry(mu.r - 0.4, mu.r, 28), new THREE.MeshLambertMaterial({ color: 0x3e2812 }), 0, 0.035, 0); ring.rotation.x = -Math.PI / 2; g.add(ring);
-      for (let i = 0; i < 7; i++) { const a = i * 2.4; g.add(mesh(geo.sphere, M(0x7a5230), Math.cos(a) * mu.r * 0.6 * ((i % 3) / 3 + 0.4), 0.05, Math.sin(a) * mu.r * 0.6 * ((i % 3) / 3 + 0.4), 0.7, 0.18, 0.7)); }
-      this.dyn.add(g);
+    // mud patches: all patches share 3 InstancedMeshes (discs, rims, blobs)
+    // instead of 9 meshes per patch. All patches have the same radius (3.2).
+    if (m.muds.length) {
+      const mudDisc = new THREE.InstancedMesh(new THREE.CircleGeometry(3.2, 28), new THREE.MeshLambertMaterial({ color: 0x5a3a20 }), m.muds.length);
+      const mudRing = new THREE.InstancedMesh(new THREE.RingGeometry(3.2 - 0.4, 3.2, 28), new THREE.MeshLambertMaterial({ color: 0x3e2812 }), m.muds.length);
+      const mudBlob = new THREE.InstancedMesh(geo.sphere, M(0x7a5230), m.muds.length * 7);
+      const dummy = new THREE.Object3D();
+      m.muds.forEach((mu, j) => {
+        dummy.position.set(mu.x, 0.03, mu.z); dummy.rotation.set(-Math.PI / 2, 0, 0); dummy.scale.set(1, 1, 1); dummy.updateMatrix(); mudDisc.setMatrixAt(j, dummy.matrix);
+        dummy.position.set(mu.x, 0.035, mu.z); dummy.updateMatrix(); mudRing.setMatrixAt(j, dummy.matrix);
+        for (let i = 0; i < 7; i++) {
+          const a = i * 2.4; const f = (i % 3) / 3 + 0.4;
+          dummy.position.set(mu.x + Math.cos(a) * mu.r * 0.6 * f, 0.05, mu.z + Math.sin(a) * mu.r * 0.6 * f);
+          dummy.rotation.set(0, 0, 0); dummy.scale.set(0.7, 0.18, 0.7); dummy.updateMatrix(); mudBlob.setMatrixAt(j * 7 + i, dummy.matrix);
+        }
+      });
+      mudDisc.instanceMatrix.needsUpdate = true; mudRing.instanceMatrix.needsUpdate = true; mudBlob.instanceMatrix.needsUpdate = true;
+      this.dyn.add(mudDisc, mudRing, mudBlob);
+      this.mudMesh = [mudDisc, mudRing, mudBlob];
     }
     this.chev = chevTex('#ffffff');
   }
@@ -453,7 +584,7 @@ class Game {
 
   showSettings() {
     this._clear();
-    const snd = h('button', { class: 'bk-btn', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this._persist(); snd.textContent = `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`; this.sound.play('tap'); } }, `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`);
+    const snd = h('button', { class: 'bk-btn', onclick: () => { this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); this._persist(); snd.textContent = `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`; this.sound.play('tap'); } }, `${this.save.muted ? '🔇' : '🔊'} ${I.t('sound')}`);
     const dbtn = (id) => h('button', { class: `bk-seg${this.save.diff === id ? ' on' : ''}`, onclick: () => { this.save.diff = id; this._persist(); this.showSettings(); } }, I.t(id));
     this.layer.append(h('div', { class: 'bk-dim' }, h('div', { class: 'bk-card' }, h('div', { class: 'bk-title' }, '⚙️ ', I.t('settings')), snd,
       h('div', { class: 'bk-small' }, I.t('diff')), h('div', { class: 'bk-segs' }, dbtn('easy'), dbtn('normal'), dbtn('hard')),
@@ -506,7 +637,7 @@ class Game {
 
   _hud() {
     const pause = h('button', { class: 'bk-round', 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, '⏸');
-    this.scoreA = h('b', {}, '0'); this.scoreB = h('b', {}, '0'); this.timeEl = h('span', { class: 'bk-time' }, '2:00');
+    this.scoreA = h('b', {}, '0'); this.scoreB = h('b', {}, '0'); this.timeEl = h('span', { class: 'bk-time' }, I.t('firstTo'));
     const shield = (c, ico) => h('i', { class: 'bk-shield', style: `--c:#${c.toString(16).padStart(6, '0')}` }, ico);
     const board = h('div', { class: 'bk-board' }, h('div', { class: 'bk-score' }, shield(this.playerColor, '🏰'), this.scoreA, h('em', {}, '-'), this.scoreB, shield(RIVAL_COLOR, '☀')), this.timeEl);
     this.matchBadge = h('div', { class: 'bk-mbadge' }, h('small', {}, I.t('match')), h('b', {}, I.num(this.round + 1)));
@@ -538,7 +669,7 @@ class Game {
     const ar = I.getLang() !== 'en'; this.over = true;
     const before = this.save.stars[this.round] || 0;
     applyResult(this.save, this.round, res); this._persist();
-    this.sound.play(res.win ? 'win' : 'lose'); this.sound.setMode(null);
+    this.sound.play(res.win ? 'win' : 'lose'); if (!res.draw) this.voice.say(res.win ? 'win' : 'lose'); this.sound.setMode(null);
     const stars = h('div', { class: 'bk-stars' }, [1, 2, 3].map((n) => h('span', { class: n <= res.stars ? '' : 'off', style: `animation-delay:${n * 0.25}s` }, '⭐')));
     const final = this.round === ROUNDS.length - 1;
     void before; void ar;
@@ -559,10 +690,10 @@ class Game {
     for (const e of evs) {
       const k = e.id !== undefined && m.knights[e.id];
       switch (e.type) {
-        case 'count': if (live) { this.sound.play('count'); this._banner(I.num(e.n), I.t('ready'), 900, '#fff'); } break;
-        case 'go': if (live) { this.sound.play('go'); this.sound.play('whistle'); this._banner(I.t('go'), '', 900, '#7af07a'); if (m.kickoffs === 1) this.hint(I.t('tip'), 3600); } break;
+        case 'count': if (live) { this.sound.play('count'); if (e.n >= 3) this.voice.say('count'); this._banner(I.num(e.n), I.t('ready'), 900, '#fff'); } break;
+        case 'go': if (live) { this.sound.play('go'); this.voice.say('go'); this.sound.play('whistle'); this._banner(I.t('go'), '', 900, '#7af07a'); if (m.kickoffs === 1) this.hint(I.t('tip'), 3600); } break;
         case 'dash': if (k) { this.puff(k.x, 0.3, k.z, 8, 0xe8d8b0, 2.5); if (live) this.sound.play('dash'); } break;
-        case 'barrelHit': { const b = m.barrel; this.puff(b.x, 0.8, b.z, 5 + Math.round(e.power * 10), e.dash ? 0xffe9a0 : 0xe8d8b0, 3 + e.power * 4); if (live) { this.sound.play('thud', e.power); if (e.dash) this.sound.play('clang'); } if (e.power > 0.5) this.shakeT = Math.max(this.shakeT, 0.25 + e.power * 0.2); break; }
+        case 'barrelHit': { const b = m.barrel; this.puff(b.x, 0.8, b.z, 5 + Math.round(e.power * 10), e.dash ? 0xffe9a0 : 0xe8d8b0, 3 + e.power * 4); if (live) { this.sound.play('thud', e.power); if (e.dash) this.sound.play('clang'); if (e.dash && e.power > 0.5) this.voice.say('trick'); } if (e.power > 0.5) this.shakeT = Math.max(this.shakeT, 0.25 + e.power * 0.2); break; }
         case 'fence': if (live) this.sound.play('fence', e.power); break;
         case 'stun': if (k) { this.puff(k.x, 1.8, k.z, 14, 0xffe04a, 4, -4, 2); if (live) this.sound.play('stun'); } break;
         case 'clash': if (live) this.sound.play('clang'); break;
@@ -570,15 +701,14 @@ class Game {
         case 'doorWarn': if (live) this.sound.play('creak'); break;
         case 'doorOpen': if (live) this.sound.play('dooropen'); break;
         case 'fall': if (k) { this.puff(k.x, 0.4, k.z, 12, 0x6a4a2a, 3); if (live) this.sound.play('doorfall'); } break;
-        case 'boulderWarn': if (live) this.sound.play('warn'); break;
+        case 'boulderWarn': if (live) { this.sound.play('warn'); this.voice.say('near'); } break;
         case 'boulderGo': if (live) this.sound.play('rumble'); break;
         case 'goal': {
           this.cheer = 3; this.goalTeam = e.team; this.shakeT = 0.5;
-          if (live) { this.sound.play(e.team === 0 ? 'goal' : 'conceded'); if (e.team !== 0) this.sound.swell(0.07, 1.6); this._banner(I.t('goal'), '', 2300, e.team === 0 ? '#ffd23a' : '#ff8a8a', true); }
+          if (live) { this.sound.play(e.team === 0 ? 'goal' : 'conceded'); this.voice.say(e.team === 0 ? 'win' : 'bump'); if (e.team !== 0) this.sound.swell(0.07, 1.6); this._banner(I.t('goal'), '', 2300, e.team === 0 ? '#ffd23a' : '#ff8a8a', true); }
           const gz = e.team === 0 ? -PITCH.hl : PITCH.hl; for (let i = 0; i < 70; i++) this.puff((Math.random() - 0.5) * 10, 1 + Math.random() * 3, gz + (e.team === 0 ? 1 : -1) * Math.random() * 3, 1, [0xffd23a, 0xff5a8a, 0x5ae8ff, 0x7af07a, 0xffffff][i % 5], 5, -4, 3);
           break;
         }
-        case 'overtime': if (live) { this._banner(I.t('overtime'), '', 2000, '#ff8a3a'); this.sound.play('whistle'); } break;
         case 'over': if (live) { this.over = true; this.overT = 1.2; this.resEv = e.result; this.sound.play('whistle'); } break;
         default: break;
       }
@@ -606,9 +736,6 @@ class Game {
     const m = this.m;
     if (this.scoreA.textContent !== String(m.score[0])) this.scoreA.textContent = I.num(m.score[0]);
     if (this.scoreB.textContent !== String(m.score[1])) this.scoreB.textContent = I.num(m.score[1]);
-    const tl = Math.ceil(Math.max(0, m.timeLeft)); const txt = `${Math.floor(tl / 60)}:${String(tl % 60).padStart(2, '0')}`;
-    const full = m.overtime ? `⏱ ${txt}` : txt; if (this.timeEl.textContent !== (I.getLang() === 'en' ? full : full.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]))) this.timeEl.textContent = I.getLang() === 'en' ? full : full.replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
-    this.timeEl.classList.toggle('low', tl <= 15 && !m.overtime);
     const p = m.knights[0]; const f = clamp(1 - p.cd / (this.age <= 4 ? 1.1 : 1.5), 0, 1);
     this.dashFill.style.setProperty('--f', `${Math.round(f * 100)}%`); this.dashBtn.classList.toggle('ready', f >= 1);
   }
@@ -631,7 +758,7 @@ class Game {
     if (fell) { const prog = 1 - k.stun / (k.stunDur || 1); sc = prog < 0.2 ? 1 - prog * 5 : prog > 0.85 ? (prog - 0.85) / 0.15 : 0.001; if (k.fall) g.position.set(k.fall.x + (k.x - k.fall.x), 0, k.z); }
     u.inner.rotation.x = rx; u.inner.rotation.z = rz; u.inner.position.y = by;
     g.scale.set(1, Math.max(0.001, sc), 1); u.shadow.scale.setScalar(Math.max(0.5, 1 - by * 0.4));
-    u.stars.visible = stunned && !fell; if (u.stars.visible) u.stars.children.forEach((s, i) => { const a = this.clock * 5 + i * 2.1; s.position.set(Math.cos(a) * 0.7, Math.sin(this.clock * 8 + i) * 0.1, Math.sin(a) * 0.7); s.rotation.y = a * 2; });
+    u.stars.visible = stunned && !fell; if (u.stars.visible) u.stars.rotation.y = this.clock * 5;
     u.inner.visible = !(fell && sc < 0.01);
     if (u.marker) { u.marker.userData.arrow.position.y = 3.5 + Math.sin(this.clock * 6) * 0.2; u.marker.visible = !stunned; }
     if (k.mud && sp > 1 && Math.random() < dt * 8) this.puff(k.x, 0.2, k.z, 1, 0x6a4a2a, 1.2, -3);
@@ -652,7 +779,7 @@ class Game {
         if (d.state === 'open') open = Math.min(1, (2.4 - d.t) * 5) * Math.min(1, d.t * 3); // swing open, then close
         if (d.state === 'warn') { shake = Math.sin(this.clock * 40) * 0.04; open = 0; }
         dm.panels[0].rotation.z = open * 1.45 + shake; dm.panels[1].rotation.z = -open * 1.45 - shake;
-        dm.tape.material.opacity = d.state === 'warn' ? 0.35 + Math.sin(this.clock * 16) * 0.3 : 0; dm.tape.scale.y = 1;
+        dm.tape.visible = d.state === 'warn'; dm.tape.material.opacity = d.state === 'warn' ? 0.35 + Math.sin(this.clock * 16) * 0.3 : 0; dm.tape.scale.y = 1;
       }
       const seen = new Set();
       for (const bo of m.boulders) {
@@ -692,7 +819,7 @@ class Game {
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
   dispose() {
-    this.renderer.setAnimationLoop(null); this.sound.dispose(); if (this.ro) this.ro.disconnect();
+    this.renderer.setAnimationLoop(null); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKeyUp);
     this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove();
   }
@@ -764,4 +891,4 @@ const EXTRA_CSS = `
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };
 window.BarrelKnights = api;
 export default api;
-void MATCH_TIME; void KNIGHT_R; void HELMETS;
+void KNIGHT_R; void HELMETS;
