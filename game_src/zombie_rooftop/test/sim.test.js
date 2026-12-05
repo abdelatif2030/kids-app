@@ -21,7 +21,7 @@ export function play(opts, pick = 0, maxT = 600) {
       if (e.type === 'boom') seen.booms++;
       if (e.type === 'tank') seen.tanks++;
     }
-    if (g.state === 'won' || g.state === 'lost') break;
+    if (g.state === 'won') break;
   }
   return { g, seen };
 }
@@ -94,15 +94,20 @@ test('level up waits for a choice; perks change numbers', () => {
   assert.equal(PERKS.length, 7);
 });
 
-test('knocked out when the health runs out (nothing else is lost)', () => {
+test('when the health runs out, the light flashes: ghouls pop away, hero back up, nothing is lost', () => {
   const g = new Rooftop({ roof: 0, seed: 2 });
   g.hero.hp = 0.01;
   g.gap = 99;
   g._spawn('brute');
   const z = g.zombies[0]; z.climb = 0; z.x = g.hero.x + 1.1; z.z = g.hero.z;
-  for (let i = 0; i < 10 && g.state === 'play'; i++) g.step(1 / 30);
-  assert.equal(g.state, 'lost');
-  assert.equal(g.result.won, false);
+  let dizzy = 0;
+  for (let i = 0; i < 30 && !dizzy; i++) for (const e of g.step(1 / 30)) if (e.type === 'dizzy') dizzy++;
+  assert.equal(dizzy, 1);
+  assert.equal(g.state, 'play'); // there is no 'lost' state any more
+  assert.equal(g.knockdowns, 1);
+  assert.equal(g.hero.hp, g.hero.maxHp);
+  assert.equal(g.zombies.length, 0); // the flash popped the brute away
+  assert.ok(g.invulnT > 0); // a few seconds of no bumps to step away
 });
 
 test('endless keeps sending bigger waves', () => {
@@ -120,4 +125,13 @@ test('saves are cleaned', () => {
   assert.deepEqual(s.stars, { 1: 3 });
   assert.equal(s.up.power, 0);
   assert.deepEqual(normalizeSave(null).weapons, ['blaster']);
+});
+
+test('Cairo Rooftops anchor: Cairo roof names, light-tool ids unchanged for saves', () => {
+  assert.equal(ROOFS.length, 8);
+  assert.match(ROOFS[0].en, /Downtown/);
+  assert.match(ROOFS[1].ar, /الإسلامية/);
+  assert.match(ROOFS[7].en, /Qaitbey/);
+  // weapon ids are save data — the light-tool renames must not change them
+  assert.deepEqual(ROOFS.map((r) => r.crate && r.crate.weapon).filter(Boolean), ['bomb', 'bomb', 'rocket', 'rocket', 'fireworks', 'fireworks', 'fireworks']);
 });

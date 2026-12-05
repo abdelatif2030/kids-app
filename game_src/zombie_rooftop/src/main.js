@@ -7,9 +7,10 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Rooftop, ROOFS, PERKS, UPGRADES, WEAPONS, MAX_UP, upCost, weaponOf, normalizeSave } from './sim.js';
-import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
-import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
-import { loadSprites, loadObjModels, fitModel } from '../../cozy_kit/art.js';
+import { loadSprites } from '../../cozy_kit/art.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+const ZOMBIE_CLIPS = { trick: 3, pickup: 2, charge: 2, bump: 3, lap: 2, near: 2, win: 2, lose: 2, count: 1 };
 import {
   mat, basic, box, LOOKS, makeHero, makeWeapon, makeZombie, makeVent, makeWaterTower, makeTanks, makePlanter, makeChimney,
   makePad, makeCrate, makeHeart, coinGeometry, makeRoof, makeBuilding, makeNeonSign, makeCrane, makeClockTower, skyTexture,
@@ -115,16 +116,11 @@ function bakeInto(group, skip = []) {
 
 const zombieTemplates = new Map();
 let ZPICS = {};
-let ZOBJ = {}; // real low-poly zombies (Quaternius, CC0)
-/** The real 3D zombie: same fields as the others (legs/arms are dummies; the body bobs). */
-function realZombie(kind, variant) {
-  const src = variant % 2 ? ZOBJ.zf : ZOBJ.zm; if (!src) return null;
-  const s = kind === 'king' ? 2.1 : kind === 'brute' ? 1.45 : kind === 'sprinter' ? 0.92 : 1;
-  const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
-  body.add(fitModel(THREE, src, { height: 1.75 * s, yaw: 0 })); // the model's face looks to +z, the way the game turns zombies toward the hero
-  const dummy = () => ({ rotation: { x: 0, y: 0, z: 0 } });
-  return { root, body, legs: [dummy(), dummy()], arms: [dummy(), dummy()], s };
-}
+// The ghouls are the owner's painted pictures (cute costumed sprites). The old
+// Quaternius OBJ zombies were dropped in the 2026-11-30 certification pass:
+// their exposed-brain/guts materials are wrong for ages 1-8, and at ~10-15
+// draw calls and several thousand triangles each they blew the perf caps
+// (measured 444 calls / 163k tris on roof 5). A painted ghoul is 1 call, 2 tris.
 /** The painted zombie (owner's sheet): a camera-facing picture standing on the roof; it keeps the same fields as the 3D one. */
 function paintedZombie(kind, variant) {
   const names = kind === 'brute' ? ['z_fat'] : kind === 'king' ? ['z_bucket'] : kind === 'sprinter' ? ['z_small'] : ['z_normal', 'z_cone', 'z_bandage', 'z_flower', 'z_yellow', 'z_tutu'];
@@ -140,8 +136,6 @@ function paintedZombie(kind, variant) {
 }
 
 function zombieModel(kind, variant) {
-  const real = realZombie(kind, variant);
-  if (real) return real;
   const painted = paintedZombie(kind, variant);
   if (painted) return painted;
   const key = `${kind}${variant}`;
@@ -170,6 +164,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: ZOMBIE_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('zr-style')) document.head.append(h('style', { id: 'zr-style', text: CSS }));
     this.root = h('div', { class: 'zr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -205,7 +203,7 @@ class Game {
     this.goodWin = 0;
     this.clock = new THREE.Clock();
     this._buildScene();
-    Promise.all([this._fonts(), loadObjModels(OBJLoader, MTLLoader, this.base, [['zm', 'Zombie_Male'], ['zf', 'Zombie_Female']], { bright: 2.2, colors: { skin: 0x86c85a, face: 0xcfeaa0, clothes: 0x6a5acd, darkclothes: 0x4a3a7a, pants: 0xb89a62, bones: 0xf0e6c8, brain: 0xe88aa6, guts: 0xd8503a, hair: 0x4a2f1a } }).then((m) => { ZOBJ = m; }), loadSprites(THREE, this.base, ['z_normal', 'z_cone', 'z_bandage', 'z_flower', 'z_yellow', 'z_tutu', 'z_fat', 'z_bucket', 'z_small']).then((sp) => { ZPICS = sp; })]).then(() => {
+    Promise.all([this._fonts(), loadSprites(THREE, this.base, ['z_normal', 'z_cone', 'z_bandage', 'z_flower', 'z_yellow', 'z_tutu', 'z_fat', 'z_bucket', 'z_small']).then((sp) => { ZPICS = sp; })]).then(() => {
       this.loading.remove();
       this._buildWorld(Math.min(this.save.unlocked, ROOFS.length) - 1);
       this.showMenu();
@@ -253,6 +251,18 @@ class Game {
     s.add(this.sun);
     this.hero = makeHero(isGirl());
     s.add(this.hero.root);
+    // Bake the hero's static shapes into one mesh per moving part (the head
+    // alone was ~20 small meshes; draw calls matter on phones — same trick as
+    // the zombie templates). The headband tails stay loose: they flutter.
+    {
+      const hr = this.hero;
+      hr.legs.forEach((l) => bakeInto(l));
+      hr.arms.forEach((a) => bakeInto(a));
+      hr.tails.forEach((t) => t.parent.remove(t));
+      bakeInto(hr.head);
+      hr.tails.forEach((t) => hr.head.add(t));
+      bakeInto(hr.body, [...hr.legs, ...hr.arms, hr.head, hr.gunMount]);
+    }
     this._setGun(this.save.weapon);
     this.muzzle = new THREE.PointLight(0xffe08a, 0, 5);
     s.add(this.muzzle);
@@ -324,7 +334,9 @@ class Game {
     const D = roof.D;
     this.W = W;
     this.D = D;
-    w.add(makeRoof(W, D, look));
+    const roofG = makeRoof(W, D, look);
+    bakeInto(roofG); // static shell: merge the plain-colour shapes (textured floor stays)
+    w.add(roofG);
     // the city around: neighbours lower and higher, roofs with water towers and tanks (like the video)
     const city = new THREE.Group();
     const rnd = (k) => ((Math.sin((index + 1) * 91.7 + k * 12.3) * 43758.5453) % 1 + 1) % 1;
@@ -359,7 +371,7 @@ class Game {
     this.crane = null;
     this.clockTower = null;
     if (look.neon) {
-      const a = makeNeonSign(getLang() === 'en' ? 'ZOMBIE PIZZA' : 'بيتزا الزومبي', '#ff5ab8');
+      const a = makeNeonSign(getLang() === 'en' ? 'NILE PIZZA' : 'بيتزا النيل', '#ff5ab8');
       a.position.set(W + 6, -1, -D + 2);
       a.rotation.y = -Math.PI / 2;
       w.add(a);
@@ -371,11 +383,16 @@ class Game {
     if (look.crane) {
       this.crane = makeCrane();
       this.crane.root.position.set(W + 9, -18, -D - 4);
+      bakeInto(this.crane.root, [this.crane.jib]); // the jib keeps swinging
       w.add(this.crane.root);
     }
     if (look.clock) {
       this.clockTower = makeClockTower(look);
       this.clockTower.root.position.set(-W - 9, 0, -D - 18);
+      const hands = this.clockTower.hands;
+      hands.forEach((hd) => hd.parent.remove(hd));
+      bakeInto(this.clockTower.root);
+      hands.forEach((hd) => this.clockTower.root.add(hd)); // the hands keep ticking
       w.add(this.clockTower.root);
     }
     if (this.snow) { this.scene.remove(this.snow.pts); this.snow = null; }
@@ -385,8 +402,10 @@ class Game {
     this.vents = [];
     for (const p of sim.props) {
       let m;
-      if (p.kind === 'vent') { const v = makeVent(); this.vents.push(v.fan); m = v.root; } else if (p.kind === 'tower') m = makeWaterTower(1); else if (p.kind === 'planter') m = makePlanter(look); else m = makeChimney(look);
-      m.position.set(p.x, 0, p.z);
+      if (p.kind === 'vent') { const v = makeVent(); this.vents.push(v.fan); m = v.root; m.position.set(p.x, 0, p.z); bakeInto(m, [v.fan]); } // fan keeps spinning
+      else if (p.kind === 'tower') { m = makeWaterTower(1); m.position.set(p.x, 0, p.z); bakeInto(m); }
+      else if (p.kind === 'planter') { m = makePlanter(look); m.position.set(p.x, 0, p.z); bakeInto(m); }
+      else { m = makeChimney(look); m.position.set(p.x, 0, p.z); bakeInto(m); }
       w.add(m);
     }
     this.tankModels = sim.tanks.map((tk) => { const m = makeTanks(); m.root.position.set(tk.x, 0, tk.z); m.root.rotation.y = tk.x; w.add(m.root); return m; });
@@ -479,6 +498,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -644,10 +664,12 @@ class Game {
     if (this.worldIndex !== i) { this._buildWorld(endless ? 0 : i, endless); this.worldIndex = i; }
     this.roofIndex = i;
     this.g = new Rooftop({ roof: endless ? 0 : i, endless, easy: this.age <= 4, up: this.save.up, weapon: this.save.weapon, seed: (Date.now() & 0xffff) + 1 });
+    this.voice.say('count');
     this._setGun(this.g.weapon);
     this.mode = 'play';
     this.paused = false;
     this.knockT = 0;
+    this.dizzyT = 0;
     this.landed = false;
     this.hero.root.position.set(this.g.hero.x, 0, this.g.hero.z);
     this.hero.root.rotation.set(0, Math.PI, 0);
@@ -776,15 +798,14 @@ class Game {
       if (id + 1 > this.save.unlocked) { this.save.unlocked = id + 1; unlockedNext = true; }
     }
     this._saveNow();
-    if (r.won) {
-      this.sound.play('win');
-      [0, 1, 2].forEach((k) => k < r.stars && setTimeout(() => this.sound.play('star', k), 500 + k * 280));
-    }
+    this.voice.say('win');
+    this.sound.play('win');
+    [0, 1, 2].forEach((k) => k < r.stars && setTimeout(() => this.sound.play('star', k), 500 + k * 280));
     const hasNext = r.won && i + 1 < ROOFS.length;
-    const title = endless ? `${t('waves')}: ${num(g.wave)}` : r.won ? t('roofCleared') : t('knockedBanner');
+    const title = endless ? `${t('waves')}: ${num(g.wave)}` : t('roofCleared');
     const dim = h('div', { class: 'zr-dim' }, h('div', { class: 'zr-panel' },
       h('div', { class: 'zr-ribbon zr-gold', style: 'margin-top:calc(var(--u)*-1);font-size:calc(var(--u)*5)' }, title),
-      r.won ? this._stars(r.stars, true) : h('div', { class: 'zr-tip' }, endless ? t('win') : t('knocked')),
+      this._stars(r.stars, true),
       h('div', { class: 'zr-statrow' },
         h('div', { class: 'zr-stat' }, h('div', { class: 'zr-badge', style: 'width:calc(var(--u)*9);height:calc(var(--u)*10)' }, h('i', { style: 'width:calc(var(--u)*7.4);height:calc(var(--u)*8.4)' }, h('div', { class: 'zr-face', style: 'width:calc(var(--u)*5);height:calc(var(--u)*5)' }))), h('div', {}, h('b', {}, num(g.kills)), h('small', {}, t('zombies')))),
         h('div', { class: 'zr-stat' }, h('i', { class: 'zr-hex' }), h('div', {}, h('b', {}, `+${num(g.coins)}`), h('small', {}, t('coins'))))),
@@ -817,7 +838,6 @@ class Game {
     const events = g.step(dt);
     for (const e of events) this._event(e, g);
     if (before !== 'won' && g.state === 'won') setTimeout(() => this.mode === 'play' && this.g === g && this._results(), 500);
-    if (before !== 'lost' && g.state === 'lost') setTimeout(() => this.mode === 'play' && this.g === g && this._results(), 1900);
     this._sync(dt, time);
   }
 
@@ -834,6 +854,7 @@ class Game {
         break;
       case 'pop': {
         S.play('pop');
+        this.voice.say('trick');
         const big = e.kind === 'brute' || e.kind === 'king';
         this.puff.burst(e.x, 0.9, e.z, big ? 40 : 18, big ? 3.2 : 2.2, 0.8);
         this._splat(e.x, e.z, big ? 1.8 : 1);
@@ -843,6 +864,7 @@ class Game {
       }
       case 'spawn':
         if (e.kind === 'king') {
+          this.voice.say('near');
           S.play('king');
           S.setMode('king');
           this._banner(t('king'), 2.2);
@@ -863,7 +885,7 @@ class Game {
       case 'tankHit': S.play('clink'); break;
       case 'tankBack': break;
       case 'coin':
-        if ((this._coinT ?? 0) <= 0) { S.play('coin'); this._coinT = 0.06; }
+        if ((this._coinT ?? 0) <= 0) { S.play('coin'); this.voice.say('pickup'); this._coinT = 0.06; }
         this.coinSpark.burst(g.hero.x, 1.4, g.hero.z, 3, 2, 0.3);
         break;
       case 'heal':
@@ -873,9 +895,11 @@ class Game {
         break;
       case 'ouch':
         S.play('ouch');
+        this.voice.say('bump');
         this.hurtT = 0.25;
         break;
       case 'wave':
+        this.voice.say('lap');
         S.play('wave');
         this._banner(`${t('wave')} ${num(e.n)}`, 1.6);
         this.waveKills = 0;
@@ -883,12 +907,15 @@ class Game {
         break;
       case 'waveClear':
         S.play('waveClear');
+        // endless has no finish line any more: remember the best wave count as soon as it is reached
+        if (g.endless && g.wave > this.save.best) { this.save.best = g.wave; this._saveNow(); }
         if (g.state !== 'pad') this._banner(t('waveCleared'), 1.5);
         break;
       case 'crate':
         this.toast(t('tip_crate'), 2.6, '🎁');
         break;
       case 'weapon': {
+        this.voice.say('charge');
         S.play('weapon');
         this._setGun(e.weapon);
         this.sparks.burst(e.x, 1, e.z, 40, 5);
@@ -897,7 +924,7 @@ class Game {
         if (!this.save.weapons.includes(e.weapon)) { this.save.weapons.push(e.weapon); this.save.weapon = e.weapon; this._saveNow(); }
         break;
       }
-      case 'levelUp': this._perkChoice(e.choices); break;
+      case 'levelUp': this.voice.say('charge'); this._perkChoice(e.choices); break;
       case 'pad':
         S.play('pad');
         this._banner(t('roofCleared'), 2);
@@ -910,11 +937,14 @@ class Game {
         this.joy.style.display = 'none';
         this.input.pointer = null;
         break;
-      case 'knocked':
+      case 'dizzy':
+        // the light flashed and rescued the hero: a happy wobble, stars, and a cheerful banner — never a failure
         S.play('knocked');
-        this._banner(t('knockedBanner'), 2.2);
-        this.joy.style.display = 'none';
-        this.input.pointer = null;
+        this.voice.say('bump');
+        this._banner(t('dizzyBanner'), 2.2);
+        this.dizzyT = 1.1;
+        this.shake = Math.max(this.shake ?? 0, 0.3);
+        this.sparks.burst(g.hero.x, 1.2, g.hero.z, 26, 3.5);
         break;
       default:
     }
@@ -961,9 +991,11 @@ class Game {
       hr.ring.visible = false;
       if (k >= 1 && !this.landed) { this.landed = true; this.sound.play('land'); this.smoke.burst(g.pad.x, 0.4, z1, 16, 2.5, 0.8); }
       if (Math.random() < 0.6 && k < 1) this.sparks.emit(hr.root.position.x, hr.root.position.y, hr.root.position.z, 0, -1, 1, 0.5);
-    } else if (g.state === 'lost') {
-      this.knockT += dt;
-      hr.body.rotation.x = -Math.min(1.45, this.knockT * 4);
+    } else if ((this.dizzyT ?? 0) > 0) {
+      // just after the light flash: the hero tips over with dizzy stars, then bounces straight back up
+      this.dizzyT -= dt;
+      const k = 1 - Math.max(0, this.dizzyT) / 1.1;
+      hr.body.rotation.x = -Math.sin(Math.min(1, k) * Math.PI) * 0.9;
       hr.root.position.set(hx.x, 0, hx.z);
       if (Math.random() < dt * 8) this.sparks.emit(hx.x + Math.sin(time * 6) * 0.4, 1.0, hx.z + Math.cos(time * 6) * 0.4, 0, 0.3, 0, 0.4); // dizzy stars
     } else {
@@ -1221,6 +1253,8 @@ class Game {
     clearTimeout(this._tt);
     clearTimeout(this._bt);
     this.sound.dispose();
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
       this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
