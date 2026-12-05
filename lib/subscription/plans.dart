@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
+
 /// The two plans (owner decision 2026-11-30): monthly and yearly, nothing else. NO lifetime, no permanent free tier.
 /// The PRICE is never written here: it always comes from the store (so it follows the country and currency).
 ///
@@ -10,6 +12,12 @@ const Set<String> kProductIds = {kProductMonthly, kProductYearly};
 /// Off until the products exist in both stores AND the owner has decided what the free taste is: nothing is shown to anyone
 /// while it is off (no placeholder screens, Apple review rule).
 const bool kSubscriptionEnabled = false;
+
+/// DEVELOPMENT ONLY. `flutter run --dart-define=SUBS_TEST=true` (debug/profile only, never a release build) shows the subscription
+/// page in Parent settings with a FAKE store (fake prices, nothing is charged, nothing leaves the device) so the owner can try
+/// buy / restore before any store account exists. A release build ignores it.
+const bool kSubscriptionTestFlag = bool.fromEnvironment('SUBS_TEST');
+bool get subscriptionTestMode => kSubscriptionTestFlag && !kReleaseMode;
 
 enum PlanPeriod { month, year }
 

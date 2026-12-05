@@ -110,3 +110,39 @@ class StoreSubscriptionService implements SubscriptionService {
     _out.close();
   }
 }
+
+/// DEVELOPMENT ONLY (see [subscriptionTestMode]): a pretend store. Fake prices, nothing charged, nothing leaves the device.
+/// "Buying" saves an active entitlement exactly like the real service; restore re-sends what is saved.
+class FakeSubscriptionService implements SubscriptionService {
+  final _out = StreamController<Entitlement>.broadcast();
+
+  @override
+  Stream<Entitlement> get updates => _out.stream;
+
+  @override
+  Future<bool> available() async => true;
+
+  @override
+  Future<List<PlanOffer>> plans() async => const [
+    PlanOffer(id: kProductMonthly, title: 'Rehlaty monthly (TEST)', price: 'EGP 99.99', period: PlanPeriod.month),
+    PlanOffer(id: kProductYearly, title: 'Rehlaty yearly (TEST)', price: 'EGP 499.99', period: PlanPeriod.year),
+  ];
+
+  @override
+  Future<void> buy(PlanOffer plan) async {
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    final e = Entitlement(active: true, productId: plan.id, updatedAt: DateTime.now());
+    await EntitlementStore.save(e);
+    _out.add(e);
+  }
+
+  @override
+  Future<void> restore() async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    final e = await EntitlementStore.load();
+    if (e.active) _out.add(e);
+  }
+
+  @override
+  void dispose() => _out.close();
+}

@@ -442,14 +442,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             subtitle: loc('ما نحفظه، وحذف بيانات الأطفال'),
                             onTap: () => _go(const PrivacyScreen()),
                           ),
-                          if (kSubscriptionEnabled && storeSupported)
+                          if ((kSubscriptionEnabled && storeSupported) || subscriptionTestMode)
                             ParentRow(
                               key: const ValueKey('subscription_tile'),
                               icon: Icons.workspace_premium_outlined,
                               color: pink,
                               title: tr2('الاشتراك', 'Subscription'),
                               subtitle: tr2('كل المحتوى، واستعادة المشتريات', 'All content, and restore purchases'),
-                              onTap: () => _go(SubscriptionScreen(service: StoreSubscriptionService())),
+                              onTap: () => _go(SubscriptionScreen(service: subscriptionTestMode ? FakeSubscriptionService() : StoreSubscriptionService())),
                             ),
                           ParentRow(
                             key: const ValueKey('permissions_tile'),
