@@ -107,8 +107,13 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(app(const SettingsScreen()));
     await t.pump(const Duration(milliseconds: 200));
+    final more = find.byKey(const ValueKey('more_settings'));
+    await t.scrollUntilVisible(more, 300);
+    await t.ensureVisible(find.text('More (advanced)'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('More (advanced)')); // the permissions tile lives under "More (advanced)"
+    await t.pumpAndSettle();
     final tile = find.byKey(const ValueKey('permissions_tile'));
-    await t.scrollUntilVisible(tile, 300);
     await t.ensureVisible(tile);
     await t.pumpAndSettle();
     await t.tap(tile);

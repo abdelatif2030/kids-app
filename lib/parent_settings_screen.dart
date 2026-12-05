@@ -11,8 +11,11 @@ import 'assistant/assistant_screen.dart';
 import 'journey/repository.dart' show JourneyStore;
 import 'offline/offline_ui.dart';
 import 'design/layout.dart';
+
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+
 import 'dashboard_screen.dart';
 import 'display_prefs.dart';
 import 'l10n/app_locale.dart';
@@ -190,21 +193,30 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           onTap: () => _go(const ChildrenScreen()),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ParentQuickTile(
-                          keyName: 'family',
-                          icon: Icons.forum_rounded,
-                          label: (lastOnlineGate.open && familyRepository != null) ? tr2('عائلتي: المحادثات', 'Family chat') : tr2('المحادثات: إصدار لاحق', 'Chat: later version'),
-                          colors: const [Color(0xFFFF8FB6), pink],
-                          onTap: () => openFamily(
-                            context,
-                            asRelative: false,
-                            auth: teacherRepository,
-                            family: familyRepository,
+                      if (lastOnlineGate.open && familyRepository != null) ...[
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ParentQuickTile(
+                            keyName: 'family',
+                            icon: Icons.forum_rounded,
+                            label:
+                                (lastOnlineGate.open &&
+                                    familyRepository != null)
+                                ? tr2('عائلتي: المحادثات', 'Family chat')
+                                : tr2(
+                                    'المحادثات: إصدار لاحق',
+                                    'Chat: later version',
+                                  ),
+                            colors: const [Color(0xFFFF8FB6), pink],
+                            onTap: () => openFamily(
+                              context,
+                              asRelative: false,
+                              auth: teacherRepository,
+                              family: familyRepository,
+                            ),
                           ),
                         ),
-                      ),
+                      ],
                       const SizedBox(width: 10),
                       Expanded(
                         child: ParentQuickTile(
@@ -234,47 +246,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             title: loc('لوحة متابعة الطفل'),
                             subtitle: loc('المهارات والوقت وتقرير الأسبوع'),
                             onTap: () => _go(const DashboardScreen()),
-                          ),
-                          ParentRow(
-                            icon: Icons.checklist_rounded,
-                            color: purple,
-                            title: loc('الخطة الأسبوعية والمتابعة'),
-                            onTap: () => _go(const PlanScreen()),
-                          ),
-                          ParentRow(
-                            icon: Icons.bar_chart,
-                            color: purple,
-                            title: loc('ملخص المشاهدة'),
-                            onTap: () => _go(const WatchSummaryScreen()),
-                          ),
-                          ParentRow(
-                            key: const ValueKey('open_assistant'),
-                            icon: Icons.auto_awesome_rounded,
-                            color: purple,
-                            title: tr2(
-                              'مساعد رحلتي: خطة كاملة',
-                              'Rehlaty assistant: a full plan',
-                            ),
-                            subtitle: tr2(
-                              'احكِ عن طفلك واحصل على ثلاث خطط مع فيديوهات',
-                              'Tell us about your child and get three plans with videos',
-                            ),
-                            onTap: _openAssistant,
-                          ),
-                          ParentRow(
-                            icon: Icons.home_rounded,
-                            color: purple,
-                            title: loc('أنشطة البيت'),
-                            subtitle: loc(
-                              'مهام حقيقية بعد الأنشطة: أكّد أن الطفل فعلها',
-                            ),
-                            onTap: () => _go(const ParentHomeTasksScreen()),
-                          ),
-                          ParentRow(
-                            icon: Icons.edit_note_rounded,
-                            color: purple,
-                            title: loc('ملاحظات'),
-                            onTap: () => _go(const NotesScreen()),
                           ),
                           ParentRow(
                             icon: Icons.print_rounded,
@@ -310,16 +281,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               'إضافة وتعديل وحذف ملفات الأطفال وخططهم',
                             ),
                             onTap: () => _go(const ChildrenScreen()),
-                          ),
-                          ParentRow(
-                            icon: Icons.today_rounded,
-                            color: teal,
-                            title: tr2('محطات «يومي»', 'My day stations'),
-                            subtitle: tr2(
-                              'اختر ما يظهر لطفلك كل يوم',
-                              'Choose what your child sees each day',
-                            ),
-                            onTap: () => _go(const DaySettingsScreen()),
                           ),
                         ],
                       ),
@@ -399,69 +360,40 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             trailing: Text(_quietEnd.format(context)),
                             onTap: () => _pickTime(_quietEnd, false),
                           ),
-                          ParentRow(
-                            key: const ValueKey('family_chat_tile'),
-                            icon: Icons.forum_rounded,
-                            color: pink,
-                            title: tr2('عائلتي: المحادثات', 'Family chat'),
-                            subtitle: (lastOnlineGate.open && familyRepository != null)
-                                ? tr2(
-                                    'أقارب موافَق عليهم يراسلون طفلك، وتقرأ أنت كل شيء',
-                                    'Approved relatives message your child; you can read everything',
-                                  )
-                                : tr2('ليس جزءاً من هذا الإصدار — يأتي لاحقاً', 'Not part of this version — planned for later'),
-                            onTap: () => openFamily(
-                              context,
-                              asRelative: false,
-                              auth: teacherRepository,
-                              family: familyRepository,
-                            ),
-                          ),
-                          ParentRow(
-                            icon: Icons.school_rounded,
-                            color: pink,
-                            title: loc('المدرسون وحسابي'),
-                            subtitle: lastOnlineGate.open
-                                ? tr2('مدرسون يسجّلون بأنفسهم (لم يراجعهم التطبيق) وحجز حصص أونلاين', 'Teachers register themselves (the app has not vetted them); book online lessons')
-                                : tr2('ليس جزءاً من هذا الإصدار — يأتي لاحقاً', 'Not part of this version — planned for later'),
-                            onTap: () => _go(const LazyTeachersEntry()),
-                          ),
                           if (YoutubeContent.enabled)
-                          ParentRow(
-                            key: const ValueKey('video_review_tile'),
-                            icon: Icons.video_library_rounded,
-                            color: pink,
-                            title: tr2('مكتبة الدروس والفيديوهات', 'Lesson library'),
-                            subtitle: tr2('لا يرى طفلك أي فيديو قبل موافقتك عليه', 'Your child sees no video until you approve it'),
-                            onTap: () => _go(const VideoReviewScreen()),
-                          ),
-                          ParentRow(
-                            icon: Icons.privacy_tip_outlined,
-                            color: pink,
-                            title: loc('الخصوصية والبيانات'),
-                            subtitle: loc('ما نحفظه، وحذف بيانات الأطفال'),
-                            onTap: () => _go(const PrivacyScreen()),
-                          ),
-                          if ((kSubscriptionEnabled && storeSupported) || subscriptionTestMode)
+                            ParentRow(
+                              key: const ValueKey('video_review_tile'),
+                              icon: Icons.video_library_rounded,
+                              color: pink,
+                              title: tr2(
+                                'مكتبة الدروس والفيديوهات',
+                                'Lesson library',
+                              ),
+                              subtitle: tr2(
+                                'لا يرى طفلك أي فيديو قبل موافقتك عليه',
+                                'Your child sees no video until you approve it',
+                              ),
+                              onTap: () => _go(const VideoReviewScreen()),
+                            ),
+                          if ((kSubscriptionEnabled && storeSupported) ||
+                              subscriptionTestMode)
                             ParentRow(
                               key: const ValueKey('subscription_tile'),
                               icon: Icons.workspace_premium_outlined,
                               color: pink,
                               title: tr2('الاشتراك', 'Subscription'),
-                              subtitle: tr2('كل المحتوى، واستعادة المشتريات', 'All content, and restore purchases'),
-                              onTap: () => _go(SubscriptionScreen(service: subscriptionTestMode ? FakeSubscriptionService() : StoreSubscriptionService())),
+                              subtitle: tr2(
+                                'كل المحتوى، واستعادة المشتريات',
+                                'All content, and restore purchases',
+                              ),
+                              onTap: () => _go(
+                                SubscriptionScreen(
+                                  service: subscriptionTestMode
+                                      ? FakeSubscriptionService()
+                                      : StoreSubscriptionService(),
+                                ),
+                              ),
                             ),
-                          ParentRow(
-                            key: const ValueKey('permissions_tile'),
-                            icon: Icons.admin_panel_settings_outlined,
-                            color: pink,
-                            title: tr2('الأذونات', 'Permissions'),
-                            subtitle: tr2(
-                              'الميكروفون والكاميرا والملفات: لماذا ومتى',
-                              'Microphone, camera and files: why and when',
-                            ),
-                            onTap: () => _go(const PermissionsScreen()),
-                          ),
                           ParentRow(
                             icon: Icons.lock_reset,
                             color: pink,
@@ -597,31 +529,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             onTap: () => _go(const AudioSettingsScreen()),
                           ),
                           ParentRow(
-                            key: const ValueKey('engine_tile'),
-                            icon: Icons.record_voice_over_rounded,
-                            color: amber,
-                            title: tr2('أصوات الشخصيات', 'Character voices'),
-                            subtitle: tr2('آدم ونور والرفيق: تشغيل وإيقاف واختيار الصوت', 'Adam, Nour and the companion: on, off and voice choice'),
-                            onTap: () => _go(const EngineSettingsScreen()),
-                          ),
-                          ParentRow(
-                            icon: Icons.cloud_off_rounded,
-                            color: amber,
-                            title: tr2('العمل بلا إنترنت', 'Working offline'),
-                            subtitle: tr2(
-                              'ما يعمل وما يحتاج اتصالاً',
-                              'What works and what needs a connection',
-                            ),
-                            onTap: () => _go(const OfflineGuideScreen()),
-                          ),
-                          ParentRow(
-                            icon: Icons.dashboard_customize_rounded,
-                            color: amber,
-                            title: loc('إدارة المحتوى (تجريبي)'),
-                            subtitle: loc('الأقسام والأسئلة والمكافآت والخطط'),
-                            onTap: () => _go(const AdminScreen()),
-                          ),
-                          ParentRow(
                             key: const ValueKey('app_version_row'),
                             icon: Icons.info_outline_rounded,
                             color: amber,
@@ -630,6 +537,166 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             onTap: () {},
                           ),
                         ],
+                      ),
+                      Theme(
+                        data: Theme.of(context)
+                            .copyWith(dividerColor: Colors.transparent),
+                        child: ExpansionTile(
+                          key: const ValueKey('more_settings'),
+                          maintainState: true,
+                          tilePadding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                          ),
+                          title: Text(
+                            tr2('المزيد (للمتقدمين)', 'More (advanced)'),
+                            style: const TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                          subtitle: Text(
+                            tr2(
+                              'خطط وملاحظات وأذونات وأدوات إضافية',
+                              'Plans, notes, permissions and extra tools',
+                            ),
+                          ),
+                          children: [
+                            ParentRow(
+                              icon: Icons.checklist_rounded,
+                              color: purple,
+                              title: loc('الخطة الأسبوعية والمتابعة'),
+                              onTap: () => _go(const PlanScreen()),
+                            ),
+                            ParentRow(
+                              icon: Icons.bar_chart,
+                              color: purple,
+                              title: loc('ملخص المشاهدة'),
+                              onTap: () => _go(const WatchSummaryScreen()),
+                            ),
+                            ParentRow(
+                              key: const ValueKey('open_assistant'),
+                              icon: Icons.auto_awesome_rounded,
+                              color: purple,
+                              title: tr2(
+                                'مساعد رحلتي: خطة كاملة',
+                                'Rehlaty assistant: a full plan',
+                              ),
+                              subtitle: tr2(
+                                'احكِ عن طفلك واحصل على ثلاث خطط مع فيديوهات',
+                                'Tell us about your child and get three plans with videos',
+                              ),
+                              onTap: _openAssistant,
+                            ),
+                            ParentRow(
+                              icon: Icons.home_rounded,
+                              color: purple,
+                              title: loc('أنشطة البيت'),
+                              subtitle: loc(
+                                'مهام حقيقية بعد الأنشطة: أكّد أن الطفل فعلها',
+                              ),
+                              onTap: () => _go(const ParentHomeTasksScreen()),
+                            ),
+                            ParentRow(
+                              icon: Icons.edit_note_rounded,
+                              color: purple,
+                              title: loc('ملاحظات'),
+                              onTap: () => _go(const NotesScreen()),
+                            ),
+                            ParentRow(
+                              icon: Icons.today_rounded,
+                              color: teal,
+                              title: tr2('محطات «يومي»', 'My day stations'),
+                              subtitle: tr2(
+                                'اختر ما يظهر لطفلك كل يوم',
+                                'Choose what your child sees each day',
+                              ),
+                              onTap: () => _go(const DaySettingsScreen()),
+                            ),
+                            ParentRow(
+                              key: const ValueKey('family_chat_tile'),
+                              icon: Icons.forum_rounded,
+                              color: pink,
+                              title: tr2('عائلتي: المحادثات', 'Family chat'),
+                              subtitle:
+                                  (lastOnlineGate.open &&
+                                      familyRepository != null)
+                                  ? tr2(
+                                      'أقارب موافَق عليهم يراسلون طفلك، وتقرأ أنت كل شيء',
+                                      'Approved relatives message your child; you can read everything',
+                                    )
+                                  : tr2(
+                                      'ليس جزءاً من هذا الإصدار — يأتي لاحقاً',
+                                      'Not part of this version — planned for later',
+                                    ),
+                              onTap: () => openFamily(
+                                context,
+                                asRelative: false,
+                                auth: teacherRepository,
+                                family: familyRepository,
+                              ),
+                            ),
+                            ParentRow(
+                              icon: Icons.school_rounded,
+                              color: pink,
+                              title: loc('المدرسون وحسابي'),
+                              subtitle: lastOnlineGate.open
+                                  ? tr2(
+                                      'مدرسون يسجّلون بأنفسهم (لم يراجعهم التطبيق) وحجز حصص أونلاين',
+                                      'Teachers register themselves (the app has not vetted them); book online lessons',
+                                    )
+                                  : tr2(
+                                      'ليس جزءاً من هذا الإصدار — يأتي لاحقاً',
+                                      'Not part of this version — planned for later',
+                                    ),
+                              onTap: () => _go(const LazyTeachersEntry()),
+                            ),
+                            ParentRow(
+                              icon: Icons.privacy_tip_outlined,
+                              color: pink,
+                              title: loc('الخصوصية والبيانات'),
+                              subtitle: loc('ما نحفظه، وحذف بيانات الأطفال'),
+                              onTap: () => _go(const PrivacyScreen()),
+                            ),
+                            ParentRow(
+                              key: const ValueKey('permissions_tile'),
+                              icon: Icons.admin_panel_settings_outlined,
+                              color: pink,
+                              title: tr2('الأذونات', 'Permissions'),
+                              subtitle: tr2(
+                                'الميكروفون والكاميرا والملفات: لماذا ومتى',
+                                'Microphone, camera and files: why and when',
+                              ),
+                              onTap: () => _go(const PermissionsScreen()),
+                            ),
+                            ParentRow(
+                              key: const ValueKey('engine_tile'),
+                              icon: Icons.record_voice_over_rounded,
+                              color: amber,
+                              title: tr2('أصوات الشخصيات', 'Character voices'),
+                              subtitle: tr2(
+                                'آدم ونور والرفيق: تشغيل وإيقاف واختيار الصوت',
+                                'Adam, Nour and the companion: on, off and voice choice',
+                              ),
+                              onTap: () => _go(const EngineSettingsScreen()),
+                            ),
+                            ParentRow(
+                              icon: Icons.cloud_off_rounded,
+                              color: amber,
+                              title: tr2('العمل بلا إنترنت', 'Working offline'),
+                              subtitle: tr2(
+                                'ما يعمل وما يحتاج اتصالاً',
+                                'What works and what needs a connection',
+                              ),
+                              onTap: () => _go(const OfflineGuideScreen()),
+                            ),
+                            ParentRow(
+                              icon: Icons.dashboard_customize_rounded,
+                              color: amber,
+                              title: loc('إدارة المحتوى (تجريبي)'),
+                              subtitle: loc(
+                                'الأقسام والأسئلة والمكافآت والخطط',
+                              ),
+                              onTap: () => _go(const AdminScreen()),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
