@@ -1,6 +1,6 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
 $__dart_deferred_initializers__.current=function(a,b,c,$){var A,C,D={
-cjj(d,e,f,g){return new D.abp(f,g,e,d)},
+cjk(d,e,f,g){return new D.abp(f,g,e,d)},
 abp:function abp(d,e,f,g){var _=this
 _.c=d
 _.d=e
@@ -12,8 +12,8 @@ C=c[2]
 D=a.updateHolder(c[5],D)
 B=c[16]
 D.abp.prototype={
-u(d){return new A.q7("games",this.aKo(d),null)},
-aKo(d){var x=$.m().a==="ar",w=x?"\u0623\u0644\u0639\u0627\u0628 \u062a\u0639\u0644\u064a\u0645\u064a\u0629":"Learning games"
+u(d){return new A.q7("games",this.aKq(d),null)},
+aKq(d){var x=$.m().a==="ar",w=x?"\u0623\u0644\u0639\u0627\u0628 \u062a\u0639\u0644\u064a\u0645\u064a\u0629":"Learning games"
 x=x?"\u0623\u0644\u0639\u0627\u0628 \u0644\u0644\u062a\u0633\u0644\u064a\u0629":"Fun games"
 x=A.a([new A.dp("choice_educational",B.bqo,0.325,0.46,w,this.c,36,B.bPK,null),new A.dp("choice_fun",B.bqg,0.335,0.46,x,this.d,36,B.bPL,null)],y.d)
 return A.oq(1.7768331562167907,"assets/games/choice_scene.webp",B.bQt,C.i3,new D.aLF(this),!1,x)}}
@@ -23,7 +23,7 @@ $2(d,e){var x,w=null,v=0.075*d,u=C.n.Y(v,44,90)
 v=C.n.Y(v,44,90)
 x=$.m().a==="ar"?"\u0631\u062c\u0648\u0639":"Back"
 return A.a([A.lr(w,A.h1(A.b1(w,B.ao3,C.I,w,w,new A.aF(C.dy,w,A.cu(C.w,3),w,C.Pb,w,C.bG),w,w,w,w,w,w,w,w),B.bPJ,this.a.e,40,!1,x),v,w,0.02*d,w,0.03*e,u)],y.e)},
-$S:188};(function inheritance(){var x=a.inherit
+$S:189};(function inheritance(){var x=a.inherit
 x(D.abp,A.W)
 x(D.aLF,A.nP)})()
 A.qy(b.typeUniverse,JSON.parse('{"abp":{"W":[],"e":[]}}'))
@@ -34,4 +34,4 @@ B.bPJ=new A.R("choice_back",y.a)
 B.bPK=new A.R("choice_educational",y.a)
 B.bPL=new A.R("choice_fun",y.a)
 B.bQt=new A.R("games_choice",y.a)})()};
-(a=>{a["/8VZpUHVHF1ZSxO6TF83ADQ9GNY="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["Vn9DxAjXZWtuipEE5PF/qaDYXUs="]=a.current})($__dart_deferred_initializers__);
