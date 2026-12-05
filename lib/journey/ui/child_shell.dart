@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../demo/demo_mode.dart';
 import '../../lazy_features.dart';
 import '../../offline/offline_ui.dart';
 import '../../parent_screens.dart';
@@ -59,14 +60,32 @@ class _ChildShellState extends State<ChildShell> {
     super.dispose();
   }
 
+  /// The lock button («خروج للأهل»). With a screen below this one (the start / who-plays screen) a correct PIN leaves child mode.
+  /// When this screen is the first one of the app there is nothing to go back to, so «pop» did nothing and the parent saw no
+  /// change after typing the PIN (owner report 2026-12-05): then the parent area opens instead.
   Future<void> _exit() async {
     if (!await ParentSettings.instance.hasPin()) {
-      if (mounted) Navigator.pop(context);
+      if (!mounted) return;
+      if (Navigator.of(context).canPop() && !DemoMode.enabled) {
+        Navigator.pop(context);
+      } else {
+        await openParentArea(context); // no PIN yet: the grown-up question, then creating the PIN (never settings without a PIN)
+      }
       return;
     }
     if (!mounted) return;
     final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const PinEntryScreen(returnResult: true)));
-    if (ok == true && mounted) Navigator.pop(context);
+    if (ok == true && mounted) await _leave();
+  }
+
+  Future<void> _leave() async {
+    // The demo has no start page: leaving child mode would just open the child's home again (HomeEntry), so the parent saw nothing
+    // happen after the PIN. There the parent area opens on top of the home; going back returns to the home.
+    if (Navigator.of(context).canPop() && !DemoMode.enabled) {
+      Navigator.pop(context);
+    } else {
+      await Navigator.push(context, MaterialPageRoute(builder: (_) => const LazySettings()));
+    }
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kids_app/demo/demo_mode.dart';
 import 'video_fixture.dart';
 import 'package:kids_app/online_gate.dart';
 import 'package:kids_app/l10n/app_locale.dart';
@@ -473,6 +474,31 @@ void main() {
       await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
       await tester.pumpAndSettle();
       expect(find.text('go'), findsOneWidget);
+    });
+  });
+
+  group('exit button in the demo', () {
+    testWidgets('with no PIN, the demo opens the parent area (grown-up question) instead of leaving to a page that reopens the home', (tester) async {
+      DemoMode.overrideForTest(true);
+      addTearDown(() => DemoMode.overrideForTest(null));
+      _tall(tester);
+      await tester.runAsync(() => _newStore(withChild: true));
+      await tester.pumpWidget(_app(Builder(
+        builder: (context) => TextButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ChildShell(child: ChildProfile(id: 'kid1', nickname: 'سلمى', age: 5))),
+          ),
+          child: const Text('go'),
+        ),
+      )));
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('خروج (للأهل)'));
+      await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
+      await tester.pumpAndSettle();
+      expect(find.text('go'), findsNothing, reason: 'still inside child mode');
+      expect(find.textContaining('كم ناتج'), findsOneWidget, reason: 'the grown-up question for creating a PIN');
     });
   });
 
