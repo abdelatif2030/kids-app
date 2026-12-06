@@ -1,3 +1,4 @@
+import { drawIcon } from './glyphs.js';
 // Pet World: 7 pets, four stats that slowly go down, and care activities (feed, wash, brush, play, outfits, bed).
 import { h } from '../../cozy_kit/ui.js';
 import * as L from './logic.js';
@@ -111,11 +112,11 @@ export function petsView(g) {
       const mood = L.petMood(st());
       const jy = jump > 0 ? -Math.abs(Math.sin((0.5 - jump) * 6.3)) * G.s * 0.4 : 0;
       drawPet(c, G.cx, G.cy + jy, G.s * 0.9, pet(), t + (chew > 0 ? chew * 8 : 0), { happy: happy > 0, sad: mood === 'sad' && happy <= 0, outfit: st().outfit });
-      if (act === 'wash' && rub) { c.font = `${G.s * 0.4}px Tajawal, system-ui`; c.fillText('🧼', g.pointer.x, g.pointer.y); }
-      if (act === 'brush' && rub) { c.font = `${G.s * 0.4}px Tajawal, system-ui`; c.fillText('🪮', g.pointer.x, g.pointer.y); }
+      if (act === 'wash' && rub) { drawIcon(c, 'soap', g.pointer.x, g.pointer.y, G.s * 0.4); }
+      if (act === 'brush' && rub) { drawIcon(c, 'comb', g.pointer.x, g.pointer.y, G.s * 0.4); }
       if (toy) { c.font = `${G.s * 0.55}px Tajawal, system-ui`; c.textBaseline = 'middle'; c.fillText(toy.e, toy.x, toy.y + Math.sin(t * 5) * 6); }
       if (flying) { const k = flying.t / 0.8; c.font = `${G.s * 0.5}px Tajawal, system-ui`; c.textBaseline = 'middle'; c.fillText(flying.e, G.cx + (1 - k) * G.s * 1.2, G.cy - G.s * 1.3 * (1 - k) + k * G.s * 0.05); }
-      if (mood === 'sad') { c.font = `${G.s * 0.3}px Tajawal, system-ui`; c.textBaseline = 'middle'; c.fillText('💧', G.cx + G.s * 0.45, G.cy - G.s * 0.2 + Math.sin(t * 3) * 4); }
+      if (mood === 'sad') { c.font = `${G.s * 0.3}px Tajawal, system-ui`; c.textBaseline = 'middle'; drawIcon(c, 'drop', G.cx + G.s * 0.45, G.cy - G.s * 0.2 + Math.sin(t * 3) * 4, G.s * 0.3); }
     },
   };
 }
