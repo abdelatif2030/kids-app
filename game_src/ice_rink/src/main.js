@@ -9,6 +9,7 @@ import { Sound } from './audio.js';
 import { Rink3D } from './rink3d.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
+import './polish.js'; // side effects only: emoji font + drawn icon sweep (no polishRenderer)
 // Pictures made for the game (assets/games/ice_rink/art/): when one is loaded it replaces the code-drawn hero or goblin.
 let ART = {};
 function pic(g, img, R) {

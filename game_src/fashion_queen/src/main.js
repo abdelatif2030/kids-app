@@ -19,6 +19,7 @@ import { salonView } from './salon.js';
 import { petsView } from './pets.js';
 import { houseView } from './house.js';
 import { runwayPickView, runwayShowView } from './runway.js';
+import './polish.js'; // side effects only: emoji font + drawn icon sweep (no polishRenderer)
 
 const VIEWS = { menu: menuView, map: mapView, missions: missionsView, shop: shopView, settings: settingsView, studio: closetView, salon: salonView, pets: petsView, house: houseView, runway: runwayPickView, show: runwayShowView };
 

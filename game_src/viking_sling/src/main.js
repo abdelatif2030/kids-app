@@ -8,6 +8,7 @@ import { actorSprite } from './actors3d.js';
 import { Sound } from './audio.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import './polish.js'; // side effects only: emoji font + drawn icon sweep (no polishRenderer)
 
 const S = {
   title: ['مقلاع الفايكنج', 'Viking Slingshot'], play: ['يلا نلعب', 'Play'], levels: ['المراحل', 'Levels'], shop: ['المتجر', 'Shop'], exit: ['خروج', 'Exit'],

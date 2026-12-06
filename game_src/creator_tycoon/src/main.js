@@ -9,6 +9,7 @@ import { Studio, RANKS, KINDS, SHOP, UNLOCKS, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
+import './polish.js'; // side effects only: emoji font + drawn icon sweep (no polishRenderer)
 
 const S = {
   title: ['مبدع الذكاء', 'AI Creator'], play: ['يلا نبدأ', 'Start'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],

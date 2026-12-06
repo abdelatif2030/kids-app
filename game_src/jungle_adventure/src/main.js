@@ -13,6 +13,7 @@ import { normalizeSave, applyLevel } from './save.js';
 import { HEROES, CATS, SHOP, ITEM, owns, buy, wear, lookOf } from './shop.js';
 import { setLang, getLang, setHero, t, num, name } from './i18n.js';
 import { CSS, h, LEVEL_ICON } from './ui.js';
+import './polish.js'; // side effects only: emoji font + drawn icon sweep (no polishRenderer)
 const svgI = (d, cls = '') => { const e = document.createElement('span'); e.className = cls; e.style.cssText = 'display:inline-block;width:1em;height:1em;vertical-align:-.1em'; e.innerHTML = `<svg viewBox="0 0 24 24" width="100%" height="100%">${d}</svg>`; return e; };
 const LV_SV = {
   trail: '<path d="M5 19C5 9 11 4 20 4c0 9-5 15-15 15z" fill="#5ec96a" stroke="#2c7a38" stroke-width="1.4" stroke-linejoin="round"/><path d="M5 19C9 13 13 9 20 4" fill="none" stroke="#2c7a38" stroke-width="1.2"/>',
