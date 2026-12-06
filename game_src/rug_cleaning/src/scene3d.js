@@ -26,6 +26,7 @@ export class Yard3D {
     this.rug = null; this.w = 1; this.h = 1; this.cols = 144; this.rows = 92; this.Dr = (WR * 92) / 144;
     this._ray = new THREE.Raycaster(); this._plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.6);
     this._buildYard(); this._buildTools();
+    this.kid = this._buildKid(); this.kid.position.set(24.2, 0, 4.5); this.kid.rotation.y = -Math.PI / 2; this.scene.add(this.kid);
     this.rect = { x: 0, y: 0, w: 100, h: 60 };
   }
 
@@ -107,6 +108,39 @@ export class Yard3D {
   }
   setLayers(peek, anyFoam) { if (this.ov) this.ov.m.visible = !peek; if (this.foam) this.foam.m.visible = !peek && !!anyFoam; }
   refresh() { if (this.ov) this.ov.t.needsUpdate = true; if (this.foam) this.foam.t.needsUpdate = true; }
+
+
+  // ---- the kid: the hero art's child (yellow sun hat, red shirt, blue apron), built from code with the tools' outlined style ----
+  _buildKid() {
+    const g = new THREE.Group();
+    const INK = '#3b2616';
+    const gl = (c, o = {}) => new THREE.MeshPhysicalMaterial({ color: c, roughness: 0.45, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.12, ...o });
+    const part = (geo, material, hull = 1.07) => { const grp = new THREE.Group(); grp.add(shadowy(new THREE.Mesh(geo, material))); const o = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: INK, side: THREE.BackSide })); o.scale.setScalar(hull); grp.add(o); return grp; };
+    const add = (geo, m, x, y, z, hull = 1.07) => { const o = part(geo, m, hull); o.position.set(x, y, z); g.add(o); return o; };
+    const skin = gl('#f2c9a0', { roughness: 0.6 }), shirt = gl('#e8402a', { roughness: 0.5 }), apron = gl('#3a7ae8', { roughness: 0.45 }),
+      hat = gl('#ffd23a', { roughness: 0.35 }), boot = gl('#ffcf3a', { roughness: 0.4 }), dark = gl('#2a2a3a'), white = gl('#ffffff'), glove = gl('#5ad0e8');
+    for (const s2 of [-1, 1]) {
+      add(new RoundedBoxGeometry(0.56, 0.38, 0.86, 3, 0.17), boot, 0.06, 0.19, s2 * 0.28);
+      add(new THREE.CylinderGeometry(0.19, 0.22, 0.66, 10), gl('#3a4a6a'), 0, 0.66, s2 * 0.26);
+    }
+    add(new RoundedBoxGeometry(1.08, 1.2, 0.82, 3, 0.3), shirt, 0, 1.6, 0);
+    add(new RoundedBoxGeometry(0.9, 1.0, 0.88, 3, 0.24), apron, 0.03, 1.52, 0);
+    for (const s2 of [-1, 1]) {
+      add(new THREE.CylinderGeometry(0.16, 0.16, 0.92, 10), shirt, s2 * 0.66, 1.72, 0, 1.05).rotation.z = s2 * 0.3;
+      add(new THREE.SphereGeometry(0.21, 12, 10), glove, s2 * 0.84, 1.24, 0);
+    }
+    add(new THREE.SphereGeometry(0.63, 24, 18), skin, 0, 2.52, 0, 1.05);
+    add(new THREE.CylinderGeometry(0.54, 0.54, 0.1, 24), hat, 0, 3.02, 0);
+    add(new THREE.SphereGeometry(0.47, 20, 12, 0, TAU, 0, Math.PI * 0.55), hat, 0, 2.98, 0);
+    for (const s2 of [-1, 1]) {
+      add(new THREE.SphereGeometry(0.115, 12, 10), dark, s2 * 0.22, 2.58, 0.49, 1.02);
+      add(new THREE.SphereGeometry(0.042, 8, 8), white, s2 * 0.19, 2.64, 0.58, 1.02);
+    }
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 8, 18, Math.PI), dark);
+    smile.position.set(0, 2.3, 0.56); smile.rotation.z = Math.PI; g.add(smile);
+    g.scale.setScalar(1.5);
+    return g;
+  }
 
   // ---- the tools ------------------------------------------------------------------------------------------------------------
   _buildTools() {
