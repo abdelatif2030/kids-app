@@ -50,6 +50,8 @@ export class Arena3D {
     this.level = new THREE.Group(); this.scene.add(this.level);
     this._buildMarbles();
     this._buildDozer();
+    // decorative spectator: bottom-left corner of the arena, off the dozer lane and clear of the marble spawns and the hint bar
+    this.kid = this._buildKid(); this.kid.scale.setScalar(1.4); this.kid.position.set(7.2, 0, AH - 7.5); this.kid.rotation.y = 0.18; this.scene.add(this.kid);
     this.dist = 120; this.time = 0; this.wheel = 0; this.tracks = [];
     this.w = 1; this.h = 1;
   }
@@ -145,6 +147,34 @@ export class Arena3D {
     for (const s of [-1, 1]) { const w = new THREE.Mesh(new RoundedBoxGeometry(1.5, 2.4, 0.35, 3, 0.12), yel2); w.position.set(4.1, 1.45, s * 3.65); w.castShadow = true; body.add(w); }
     const edge = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.25, 7.2), mat('#dfe4f2', { metalness: 0.6, roughness: 0.2 })); edge.position.set(4.7, 0.35, 0); body.add(edge);
     this.dozer = grp; this.dozerBody = body; this.scene.add(grp);
+  }
+
+  // ---- the kid: same code-built technique and palette as the props (card colours: yellow hat, red shirt, blue apron) --------
+  _buildKid() {
+    const g = new THREE.Group();
+    const skin = mat('#f2c9a0', { roughness: 0.6 }), shirt = mat('#e8402a', { roughness: 0.5 }), apron = mat('#3a7ae8', { roughness: 0.45 }),
+      hat = mat('#ffd23a', { roughness: 0.35 }), boot = mat('#ffcf3a', { roughness: 0.4 }), dark = mat('#2a2a3a'), white = mat('#ffffff'), glove = mat('#5ad0e8');
+    const add = (geo, m, x, y, z, rz = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.rotation.z = rz; o.castShadow = true; o.receiveShadow = true; g.add(o); return o; };
+    for (const s of [-1, 1]) {
+      add(new RoundedBoxGeometry(0.56, 0.38, 0.86, 3, 0.17), boot, 0.06, 0.19, s * 0.28);
+      add(new THREE.CylinderGeometry(0.19, 0.22, 0.66, 10), mat('#3a4a6a'), 0, 0.66, s * 0.26);
+    }
+    add(new RoundedBoxGeometry(1.08, 1.2, 0.82, 3, 0.3), shirt, 0, 1.6, 0);
+    add(new RoundedBoxGeometry(0.9, 1.0, 0.88, 3, 0.24), apron, 0.03, 1.52, 0);
+    for (const s of [-1, 1]) {
+      add(new THREE.CylinderGeometry(0.16, 0.16, 0.92, 10), shirt, s * 0.66, 1.72, 0, s * 0.3);
+      add(new THREE.SphereGeometry(0.21, 12, 10), glove, s * 0.84, 1.24, 0);
+    }
+    add(new THREE.SphereGeometry(0.63, 24, 18), skin, 0, 2.52, 0);
+    add(new THREE.CylinderGeometry(0.58, 0.58, 0.1, 24), hat, 0, 3.02, 0);
+    add(new THREE.SphereGeometry(0.5, 20, 12, 0, TAU, 0, Math.PI * 0.55), hat, 0, 2.98, 0);
+    for (const s of [-1, 1]) {
+      add(new THREE.SphereGeometry(0.115, 12, 10), dark, s * 0.22, 2.58, 0.55);
+      add(new THREE.SphereGeometry(0.042, 8, 8), white, s * 0.19, 2.64, 0.64);
+    }
+    const smile = new THREE.Mesh(new THREE.TorusGeometry(0.19, 0.045, 8, 18, Math.PI), dark);
+    smile.position.set(0, 2.3, 0.56); smile.rotation.z = Math.PI; g.add(smile);
+    return g;
   }
 
   // ---- per level: walls, holes, bumpers, belts, ramps, gates ---------------------------------------------------------------
