@@ -7,7 +7,10 @@ const RAW = `
 .fq-topbar>*{pointer-events:auto}
 .fq-topbar .sp{flex:1;pointer-events:none}
 .fq-topbar .fq-round{width:8.6u;height:8.6u;font-size:4u;flex:none}
-.fq-topbar .fq-pill{font-size:3.1u;padding:.4u 1.3u;border-width:.35u;gap:.5u;min-height:7u;box-sizing:border-box;flex:none}
+.fq-topbar .fq-pill{font-size:3.1u;padding:.4u 1.7u;border-width:.35u;gap:1u;min-height:7u;box-sizing:border-box;flex:none}
+/* the shared shell pins a sound button with data-sk to the top-left corner (shared_controls.js, written for a menu toggle);
+   in this game the mute button lives in the topbar, so keep it in the row or it covers the star pill */
+.fq-topbar [data-sk="on"],.fq-topbar [data-sk="off"]{position:static!important;top:auto!important;left:auto!important;bottom:auto!important;right:auto!important;transform:none!important;z-index:auto!important}
 .fq-pill.pop{animation:fqpop .4s}
 @keyframes fqpop{40%{transform:scale(1.25)}}
 .fq-badge{position:absolute;top:-.8u;right:-.8u;min-width:3.8u;height:3.8u;border-radius:99px;background:#ff3a5a;color:#fff;font-size:2.6u;font-weight:900;display:flex;align-items:center;justify-content:center;border:.3u solid #fff;padding:0 .6u;box-sizing:border-box}
