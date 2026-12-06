@@ -88,9 +88,26 @@ function buildDoll(look) {
   for (const sd of [-1, 1]) body.add(mesh(sph, hairM, sd * 19.5, 27, 2, 4.2, 12, 10));
   if (hs === 'bun') body.add(mesh(sph, hairM, 0, 2, -2, 9, 9, 9));
   // jewellery and accessories
-  const ne = get('neck'); if (ne) { const m = mat(ne.color, { metalness: 0.5, roughness: 0.25 });
-    if (ne.style === 'pearls') for (let k = 0; k < 9; k++) { const a = Math.PI * (0.12 + k * 0.095); body.add(mesh(sph, mat('#fff', { roughness: 0.15 }), Math.cos(a) * 7 * -1 + 0, 58 + Math.sin(a) * 6, 5 + Math.sin(a) * 2, 1.6, 1.6, 1.6)); }
-    else { const t = new THREE.Mesh(new THREE.TorusGeometry(6, 0.9, 8, 24), m); t.position.set(0, Y(56), 1); t.rotation.x = Math.PI / 2 - 0.2; body.add(t); body.add(mesh(sph, m, 0, 66, 8.5, 2.6, 2.6, 1.4)); }
+  // NECKLACE (option A, round 2): the doll has no neck, so the chain hangs from the dress's top edge
+  // as an ellipse in perspective - dipping at the front, climbing at the sides - and the pendant hangs
+  // below it with a soft contact shadow so it reads as weight on the fabric rather than a sticker.
+  const ne = get('neck'); if (ne) {
+    const m = mat(ne.color, { metalness: 0.5, roughness: 0.25 });
+    const R = 16.5, TH = 1.15;
+    const px3 = (th) => Math.sin(th) * R, pz3 = (th) => Math.cos(th) * R, py3 = (th) => 66 - 8 * (1 - Math.cos(th));
+    if (ne.style === 'choker') {
+      const t = new THREE.Mesh(new THREE.TorusGeometry(R, 1.15, 8, 44), m); t.position.set(0, Y(59), 0); t.rotation.x = Math.PI / 2; body.add(t);
+    } else {
+      const bead = ne.style === 'pearls' ? mat('#fff', { roughness: 0.15 }) : m;
+      for (let k = -8; k <= 8; k++) { const th = (k / 8) * TH; const b = new THREE.Mesh(new THREE.SphereGeometry(ne.style === 'pearls' ? 1.5 : 0.85, 10, 8), bead); b.position.set(px3(th), Y(py3(th)), pz3(th)); body.add(b); }
+      const py = 71.5, pz = R + 0.4;
+      const sh = new THREE.Mesh(new THREE.CircleGeometry(2.6, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.22, depthWrite: false }));
+      sh.position.set(0, Y(py + 1.6), R + 0.05); sh.scale.set(1, 0.55, 1); body.add(sh);
+      body.add(mesh(cylG, m, 0, py - 3.4, pz - 0.3, 0.18, 3.2, 0.18));
+      if (ne.style === 'heart') { const h = mesh(sph, m, 0, py, pz, 1.9, 1.7, 0.9); body.add(h); }
+      else if (ne.style === 'star') { const st = new THREE.Mesh(new THREE.OctahedronGeometry(1.9, 0), m); st.position.set(0, Y(py), pz); body.add(st); }
+      else body.add(mesh(sph, m, 0, py, pz, 1.9, 1.9, 1.0));
+    }
   }
   const ea = get('ears'); if (ea) { const m = mat(ea.color, { metalness: 0.6, roughness: 0.2 }); for (const sd of [-1, 1]) { if (ea.style === 'hoops') { const t = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.5, 6, 16), m); t.position.set(sd * 20, Y(36), 0); t.rotation.y = Math.PI / 2; body.add(t); } else if (ea.style === 'drops') { body.add(mesh(cylG, m, sd * 20, 40, 0, 0.5, 9, 0.5)); body.add(mesh(sph, m, sd * 20, 46, 0, 1.8, 1.8, 1.8)); } else body.add(mesh(sph, m, sd * 20, 36, 0, 1.6, 1.6, 1.6)); } }
   const wr = get('wrist'); if (wr) { const m = mat(wr.color, { metalness: 0.6, roughness: 0.25 }); for (const a of arms) { const t = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.9, 8, 18), m); t.position.y = -40; t.rotation.x = Math.PI / 2; a.add(t); } }

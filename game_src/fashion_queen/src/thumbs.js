@@ -4,7 +4,7 @@ import { PETS } from './data.js';
 import { defaultLook } from './logic.js';
 
 // where to look at the doll for each slot: [centre x, centre y, size] in doll units
-const FOCUS = { dress: [0, 135, 170], top: [0, 80, 62], bottom: [0, 150, 110], shoes: [0, 204, 40], bag: [30, 110, 40], neck: [0, 56, 44], ears: [0, 42, 62], wrist: [24, 106, 40], head: [0, 12, 70], face: [0, 30, 48] };
+const FOCUS = { dress: [0, 135, 170], top: [0, 80, 62], bottom: [0, 150, 110], shoes: [0, 204, 40], bag: [30, 110, 40], neck: [0, 62, 40], ears: [0, 42, 62], wrist: [24, 106, 40], head: [0, 12, 70], face: [0, 30, 48] };
 const N = 112;
 
 function cv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
@@ -20,6 +20,9 @@ export function makeThumbs() {
         const [fx, fy, size] = FOCUS[it.slot] || [0, 100, 200];
         const s = N / size;
         const look = base(); look.outfit = { [it.slot]: it.id };
+        // a neck cell shows the chest the way the doll wears it: give her a real dress, so the cell is
+        // fabric and skin behind the chain instead of the near-white default top reading as a card.
+        if (it.slot === 'neck') look.outfit.dress = defaultLook().outfit.dress;
         drawDoll(g, N / 2 - fx * s, N / 2 - fy * s, s, look, 0, {});
         return c.toDataURL();
       });

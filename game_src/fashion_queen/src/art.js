@@ -92,7 +92,24 @@ export function drawDoll(c, cx, y0, s, look, t, opts = {}) {
   // nails
   if (look.nails) { c.fillStyle = look.nails; for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(sd * px(24), px(108), px(2.2), px(1.6), 0, 0, 6.3); c.fill(); } }
   // jewellery and accessories
-  const ne = get('neck'); if (ne) { c.strokeStyle = ne.color; c.fillStyle = ne.color; c.lineWidth = px(1.2); if (ne.style === 'pearls') { for (let k = 0; k < 9; k++) { const a = Math.PI * (0.15 + k * 0.088); c.beginPath(); c.arc(px(Math.cos(a) * 11), px(53 + Math.sin(a) * 7), px(1.6), 0, 6.3); c.fill(); } } else { c.beginPath(); c.arc(0, px(50), px(10), 0.2, Math.PI - 0.2); c.stroke(); c.font = `${px(7)}px Tajawal, system-ui`; c.textAlign = 'center'; if (ne.style === 'heart') drawIcon(c, 'heart', 0, px(64), px(7)); if (ne.style === 'star') c.fillText('⭐', 0, px(64)); } }
+  // NECKLACE: same shape as the 3D doll (dress-top ellipse in perspective, pendant under it) so the
+  // grid thumbnail agrees with the doll the child is dressing.
+  const ne = get('neck');
+  if (ne) {
+    const R = 16, TH = 1.15, cy = (th) => 66 - 8 * (1 - Math.cos(th));
+    c.strokeStyle = ne.color; c.fillStyle = ne.color;
+    if (ne.style === 'choker') { c.lineWidth = px(2.2); c.beginPath(); c.moveTo(-px(R * Math.sin(TH)), px(59)); c.quadraticCurveTo(0, px(63), px(R * Math.sin(TH)), px(59)); c.stroke(); }
+    else {
+      const bead = ne.style === 'pearls';
+      for (let k = -8; k <= 8; k++) { const th = (k / 8) * TH; c.fillStyle = bead ? '#fff' : ne.color; c.beginPath(); c.arc(px(Math.sin(th) * R), px(cy(th)), px(bead ? 1.5 : 0.85), 0, 6.3); c.fill(); }
+      c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(0, px(73.2), px(2.6), px(1.4), 0, 0, 6.3); c.fill();
+      c.strokeStyle = ne.color; c.lineWidth = px(0.5); c.beginPath(); c.moveTo(0, px(68.2)); c.lineTo(0, px(70)); c.stroke();
+      c.fillStyle = ne.color;
+      if (ne.style === 'heart') drawIcon(c, 'heart', 0, px(71.5), px(5));
+      else if (ne.style === 'star') drawIcon(c, 'sparkle', 0, px(71.5), px(5));
+      else drawIcon(c, 'drop', 0, px(71.5), px(5));
+    }
+  }
   const ea = get('ears'); if (ea) { c.fillStyle = ea.color; c.strokeStyle = ea.color; c.lineWidth = px(1); for (const sd of [-1, 1]) { if (ea.style === 'hoops') { c.beginPath(); c.arc(sd * px(20), px(42), px(3), 0, 6.3); c.stroke(); } else if (ea.style === 'drops') { c.beginPath(); c.moveTo(sd * px(20), px(40)); c.lineTo(sd * px(20), px(50)); c.stroke(); c.beginPath(); c.arc(sd * px(20), px(51), px(1.8), 0, 6.3); c.fill(); } else { c.beginPath(); c.arc(sd * px(20), px(41), px(1.8), 0, 6.3); c.fill(); } } }
   const wr = get('wrist'); if (wr) { c.strokeStyle = wr.color; c.lineWidth = px(2); for (const sd of [-1, 1]) { c.beginPath(); c.ellipse(sd * px(24), px(104), px(4), px(1.5), 0, 0, 6.3); c.stroke(); } }
   const bg = get('bag'); if (bg) { c.fillStyle = grad(c, 0, px(100), 0, px(120), bg.color); c.strokeStyle = shade(bg.color, 0.6); c.lineWidth = px(1); const bx = px(30); c.beginPath(); c.roundRect(bx - px(7), px(104), px(16), px(13), px(3)); c.fill(); c.stroke(); c.beginPath(); c.arc(bx + px(1), px(104), px(6), Math.PI, 0); c.stroke(); }
