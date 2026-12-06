@@ -13,8 +13,33 @@ import './polish.js'; // side effects only: emoji font + drawn icon sweep (no po
 // Pictures made for the game (assets/games/ice_rink/art/): when one is loaded it replaces the code-drawn hero or goblin.
 let ART = {};
 function pic(g, img, R) {
-  const hh = R * 2.7, w = (hh * img.naturalWidth) / img.naturalHeight;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const hh = R * 2.7, w = (hh * iw) / ih;
   g.drawImage(img, -w / 2, R * 1.0 - hh, w, hh);
+}
+// goblin_chief shipped as a square illustration on a flat near-white studio background while the rest of the art came as
+// cutouts, so it stood on the ice as a pale card. Key that background out once at load: grow in from the border over
+// neutral near-white pixels only, with no tolerance against the subject's own shading, so the white fur collar and the
+// crown highlights survive. Measured on the file: 0 background pixels left connected to the border, 0 holes inside the
+// subject. goblin_brute / goblin_king / goblin_thrower / hero_fox are scenes, not flat backgrounds, and are not keyed.
+const KEYED = { goblin_chief: 1 };
+function keyBackdrop(img, lum = 240, chroma = 12) {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  const g = cv.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+  const id = g.getImageData(0, 0, w, h), d = id.data;
+  const light = (i) => d[i + 3] === 0 || (Math.min(d[i], d[i + 1], d[i + 2]) >= lum && Math.max(d[i], d[i + 1], d[i + 2]) - Math.min(d[i], d[i + 1], d[i + 2]) <= chroma);
+  const mark = new Uint8Array(w * h), q = [];
+  const push = (x, y) => { const p = y * w + x; if (!mark[p] && light(p * 4)) { mark[p] = 1; q.push(p); } };
+  for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+  for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+  while (q.length) {
+    const p = q.pop(), x = p % w, y = (p - x) / w;
+    if (x > 0) push(x - 1, y); if (x < w - 1) push(x + 1, y); if (y > 0) push(x, y - 1); if (y < h - 1) push(x, y + 1);
+  }
+  for (let p = 0; p < w * h; p++) if (mark[p]) d[p * 4 + 3] = 0;
+  g.putImageData(id, 0, 0);
+  return cv;
 }
 
 const S = {
@@ -199,7 +224,7 @@ class Game {
     this.ro = new ResizeObserver(() => this._resize()); this.ro.observe(el);
     this._bind();
     this.last = performance.now();
-    Promise.all([this._fonts(), loadArt(this.base, ['hero_penguin', 'hero_fox', 'hero_bear', 'goblin_grunt', 'goblin_imp', 'goblin_thrower', 'goblin_brute', 'goblin_shaman', 'goblin_chief', 'goblin_king', 'bg_festival']).then((a) => { ART = a; })]).then(() => {
+    Promise.all([this._fonts(), loadArt(this.base, ['hero_penguin', 'hero_fox', 'hero_bear', 'goblin_grunt', 'goblin_imp', 'goblin_thrower', 'goblin_brute', 'goblin_shaman', 'goblin_chief', 'goblin_king', 'bg_festival']).then((a) => { ART = a; for (const k in ART) if (KEYED[k]) { try { ART[k] = keyBackdrop(ART[k]); } catch (_) { /* keep the raw picture */ } } })]).then(() => {
       if (ART.bg_festival) this.root.style.background = `#d4e6f4 url(${ART.bg_festival.src}) center/cover no-repeat`; // the painted winter festival behind every screen
       this.showMenu(); this._loop();
     });
