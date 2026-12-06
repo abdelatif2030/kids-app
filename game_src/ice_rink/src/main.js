@@ -21,7 +21,7 @@ function pic(g, img, R) {
 // cutouts, so it stood on the ice as a pale card. Key that background out once at load: grow in from the border over
 // neutral near-white pixels only, with no tolerance against the subject's own shading, so the white fur collar and the
 // crown highlights survive. Measured on the file: 0 background pixels left connected to the border, 0 holes inside the
-// subject. goblin_brute / goblin_king / goblin_thrower / hero_fox are scenes, not flat backgrounds, and are not keyed.
+// subject. goblin_brute / goblin_king / goblin_thrower are transparent cutouts now (Dec 7) and need no keying; hero_fox is still a scene.
 const KEYED = { goblin_chief: 1 };
 function keyBackdrop(img, lum = 240, chroma = 12) {
   const w = img.naturalWidth, h = img.naturalHeight;
