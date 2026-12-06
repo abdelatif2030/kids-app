@@ -676,7 +676,7 @@ class Game {
     void before; void ar;
     this.layer.append(h('div', { class: 'bk-dim' }, h('div', { class: 'bk-card res' },
       h('div', { class: 'bk-logo', style: `color:${res.win ? '#ffd23a' : res.draw ? '#bcd' : '#ff8a6a'}` }, res.win ? I.t('victory') : res.draw ? I.t('draw') : I.t('lose')),
-      h('div', { class: 'bk-bigscore' }, `${I.num(res.goals[0])} - ${I.num(res.goals[1])}`), stars,
+      h('div', { class: 'bk-bigscore' }, `${res.goals[0]} - ${res.goals[1]}`), stars,
       h('div', { class: 'bk-small' }, `${I.t('earned')} 🪙 ${I.num(res.coins)}`, res.win ? ` · ${I.t(this.age && this.gender === 'girl' ? 'win_f' : 'win_m')}` : ''),
       res.win && !final ? h('button', { class: 'bk-btn', onclick: () => { this.sound.play('tap'); this.start(this.round + 1); } }, '▶ ', I.t('next')) : null,
       h('button', { class: res.win ? 'bk-btn alt' : 'bk-btn', onclick: () => { this.sound.play('tap'); this.start(this.round); } }, '🔄 ', I.t('restart')),
@@ -735,8 +735,8 @@ class Game {
 
   _hudUpdate() {
     const m = this.m;
-    if (this.scoreA.textContent !== String(m.score[0])) this.scoreA.textContent = I.num(m.score[0]);
-    if (this.scoreB.textContent !== String(m.score[1])) this.scoreB.textContent = I.num(m.score[1]);
+    if (this.scoreA.textContent !== String(m.score[0])) this.scoreA.textContent = String(m.score[0]); // score stays in Latin digits
+    if (this.scoreB.textContent !== String(m.score[1])) this.scoreB.textContent = String(m.score[1]);
     const p = m.knights[0]; const f = clamp(1 - p.cd / (this.age <= 4 ? 1.1 : 1.5), 0, 1);
     this.dashFill.style.setProperty('--f', `${Math.round(f * 100)}%`); this.dashBtn.classList.toggle('ready', f >= 1);
   }
