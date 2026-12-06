@@ -31,7 +31,7 @@ export const CSS = `
 .sr-left{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);align-items:flex-start}
 .sr-round{width:max(44px,calc(var(--u)*10));height:max(44px,calc(var(--u)*10));border-radius:50%;border:calc(var(--u)*.5) solid rgba(255,255,255,.75);background:rgba(40,44,70,.55);color:#fff;font-size:calc(var(--u)*4.4);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit;box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(20,20,50,.3)}
 .sr-round:focus-visible,.sr-btn:focus-visible,.sr-chip:focus-visible{outline:calc(var(--u)*.7) solid #3a8ae8;outline-offset:calc(var(--u)*.5)}
-.sr-exit{position:absolute;bottom:calc(var(--u)*44);left:calc(var(--u)*3)}
+.sr-exit{position:absolute;bottom:calc(var(--u)*3);right:calc(var(--u)*18)}
 .sr-hearts{display:flex;gap:calc(var(--u)*.8);font-size:calc(var(--u)*5.2);line-height:1;color:#ff3a5a;text-shadow:0 0 calc(var(--u)*.6) #fff,0 calc(var(--u)*.3) calc(var(--u)*.6) rgba(0,0,0,.25)}
 .sr-hearts .off{color:rgba(255,255,255,.75)}
 .sr-track{flex:1;padding-top:calc(var(--u)*4.4)}
