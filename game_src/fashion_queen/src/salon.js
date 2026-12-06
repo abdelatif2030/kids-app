@@ -133,7 +133,7 @@ export function salonView(g) {
       if (anim) {
         const k = anim.t / anim.dur; const e = k * k * (3 - 2 * k);
         const x = anim.x0 + (anim.x1 - anim.x0) * e + Math.sin(k * 24) * G.s * 1.5; const y = anim.y0 + (anim.y1 - anim.y0) * e + Math.cos(k * 20) * G.s;
-        c.font = `${G.s * 14}px system-ui`; c.textBaseline = 'middle'; c.fillText(anim.e, x, y);
+        c.font = `${G.s * 14}px Tajawal, system-ui`; c.textBaseline = 'middle'; c.fillText(anim.e, x, y);
       }
       c.restore();
     },

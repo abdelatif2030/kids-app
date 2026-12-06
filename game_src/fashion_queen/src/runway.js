@@ -60,7 +60,7 @@ export function runwayShowView(g, arg) {
       c.textBaseline = 'middle';
       for (const p of crowd) {
         const y = H * (0.42 + p.row * 0.075); const x = W * (p.side < 0 ? 0.08 + (p.row % 3) * 0.05 : 0.92 - (p.row % 3) * 0.05);
-        c.font = `${H * (0.042 + p.row * 0.004)}px system-ui`; c.fillText(p.e, x, y + Math.sin(t * 4 + p.ph) * H * 0.008);
+        c.font = `${H * (0.042 + p.row * 0.004)}px Tajawal, system-ui`; c.fillText(p.e, x, y + Math.sin(t * 4 + p.ph) * H * 0.008);
       }
       const k = phase === 'walk' ? Math.min(1, time / WALK) : 1; const e = k * k * (3 - 2 * k);
       const feet = H * (0.4 + 0.5 * e); const s = (H * (0.26 + 0.42 * e)) / 228;

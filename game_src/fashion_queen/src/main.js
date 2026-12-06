@@ -349,7 +349,7 @@ class Game {
     for (const p of this.fx) {
       const k = p.life / p.max;
       c.globalAlpha = k > 0.7 ? 1 - (k - 0.7) / 0.3 : 1;
-      c.font = p.text ? `900 ${p.size}px Tajawal,system-ui` : `${p.size}px system-ui`;
+      c.font = p.text ? `900 ${p.size}px Tajawal,system-ui` : `${p.size}px Tajawal, system-ui`;
       if (p.text) { c.lineWidth = p.size * 0.22; c.strokeStyle = '#7a1a60'; c.strokeText(p.txt, p.x, p.y); c.fillStyle = p.color; }
       c.fillText(p.txt, p.x, p.y);
     }

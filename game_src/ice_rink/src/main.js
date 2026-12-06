@@ -594,8 +594,8 @@ class Game {
         const bw = Math.max(R * 1.8, sc * 4); const by = y - R * 1.6 - hop; const k = clamp(b.hp / b.maxHp, 0, 1);
         g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.roundRect(x - bw / 2 - 1, by - 1, bw + 2, sc * 1.1 + 2, 4); g.fill();
         g.fillStyle = k > 0.5 ? '#6ae08a' : k > 0.25 ? '#f0c02a' : '#e8564a'; g.beginPath(); g.roundRect(x - bw / 2, by, bw * k, sc * 1.1, 3); g.fill();
-        if (b.stun > 0) { g.font = `${sc * 2.2}px system-ui`; g.textAlign = 'center'; g.fillText('💫', x, by - 3); }
-        if (b.burn > 0) { g.font = `${sc * 2.2}px system-ui`; g.textAlign = 'center'; g.fillText('🔥', x + bw / 2, by - 3); }
+        if (b.stun > 0) { g.font = `${sc * 2.2}px Tajawal, system-ui`; g.textAlign = 'center'; g.fillText('💫', x, by - 3); }
+        if (b.burn > 0) { g.font = `${sc * 2.2}px Tajawal, system-ui`; g.textAlign = 'center'; g.fillText('🔥', x + bw / 2, by - 3); }
         if (b.ai === 'boss') { crownGlyph(g, x, by - 4, sc * 2.2); }
       } else {
         const bw = R * 1.7; const by = y + R * 1.15; const k = clamp(b.hp / b.maxHp, 0, 1);
