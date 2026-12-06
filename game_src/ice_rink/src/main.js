@@ -619,8 +619,8 @@ class Game {
         const bw = Math.max(R * 1.8, sc * 4); const by = y - R * 1.6 - hop; const k = clamp(b.hp / b.maxHp, 0, 1);
         g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.roundRect(x - bw / 2 - 1, by - 1, bw + 2, sc * 1.1 + 2, 4); g.fill();
         g.fillStyle = k > 0.5 ? '#6ae08a' : k > 0.25 ? '#f0c02a' : '#e8564a'; g.beginPath(); g.roundRect(x - bw / 2, by, bw * k, sc * 1.1, 3); g.fill();
-        if (b.stun > 0) { g.font = `${sc * 2.2}px Tajawal, system-ui`; g.textAlign = 'center'; g.fillText('💫', x, by - 3); }
-        if (b.burn > 0) { g.font = `${sc * 2.2}px Tajawal, system-ui`; g.textAlign = 'center'; g.fillText('🔥', x + bw / 2, by - 3); }
+        if (b.stun > 0) { swirlGlyph(g, x, by - 3, sc * 2.2); }
+        if (b.burn > 0) { flameGlyph(g, x + bw / 2, by - 3, sc * 2.2); }
         if (b.ai === 'boss') { crownGlyph(g, x, by - 4, sc * 2.2); }
       } else {
         const bw = R * 1.7; const by = y + R * 1.15; const k = clamp(b.hp / b.maxHp, 0, 1);
@@ -717,3 +717,46 @@ function crownGlyph(g, x, y, s) {
 }
 
 export default api;
+
+/** A drawn dizzy swirl for the stun marker above a stunned goblin (was U+1F4AB drawn as text). */
+function swirlGlyph(g, x, y, s) {
+  const R = s * 0.46;
+  g.save(); g.translate(x, y - R);
+  g.beginPath();
+  for (let i = 0; i <= 60; i++) {
+    const t = i / 60, a = t * Math.PI * 3.1, r = R * (0.16 + t * 0.84);
+    const px2 = Math.cos(a) * r, py = Math.sin(a) * r;
+    if (i) g.lineTo(px2, py); else g.moveTo(px2, py);
+  }
+  g.lineWidth = Math.max(1.6, s * 0.22); g.lineCap = 'round';
+  g.strokeStyle = 'rgba(0,0,0,.65)'; g.stroke();
+  g.lineWidth = Math.max(1, s * 0.13); g.strokeStyle = '#fff3c4'; g.stroke();
+  for (const [ax, ay] of [[-R * 0.95, -R * 0.5], [R * 0.95, -R * 0.35], [R * 0.1, -R * 1.15]]) {
+    g.beginPath(); g.arc(ax, ay, Math.max(1.2, s * 0.1), 0, Math.PI * 2); g.fillStyle = '#ffe27a'; g.fill();
+    g.lineWidth = Math.max(0.8, s * 0.06); g.strokeStyle = 'rgba(0,0,0,.55)'; g.stroke();
+  }
+  g.restore();
+}
+
+/** A drawn flame for the burn marker above a burning goblin (was U+1F525 drawn as text). */
+function flameGlyph(g, x, y, s) {
+  const w = s * 0.78, h = s * 1.15;
+  g.save(); g.translate(x, y - h * 0.62);
+  g.beginPath();
+  g.moveTo(0, -h / 2);
+  g.bezierCurveTo(w * 0.34, -h * 0.1, w / 2, h * 0.02, w / 2, h * 0.2);
+  g.bezierCurveTo(w / 2, h * 0.44, w * 0.26, h / 2, 0, h / 2);
+  g.bezierCurveTo(-w * 0.26, h / 2, -w / 2, h * 0.44, -w / 2, h * 0.2);
+  g.bezierCurveTo(-w / 2, h * 0.02, -w * 0.34, -h * 0.1, 0, -h / 2);
+  g.closePath();
+  const gr = g.createLinearGradient(0, -h / 2, 0, h / 2);
+  gr.addColorStop(0, '#ffd34d'); gr.addColorStop(0.55, '#ff8a1f'); gr.addColorStop(1, '#e0402a');
+  g.fillStyle = gr; g.fill();
+  g.lineWidth = Math.max(1, s * 0.1); g.strokeStyle = 'rgba(90,20,0,.75)'; g.stroke();
+  g.beginPath();
+  g.moveTo(0, -h * 0.1);
+  g.bezierCurveTo(w * 0.2, h * 0.06, w * 0.22, h * 0.2, 0, h * 0.34);
+  g.bezierCurveTo(-w * 0.22, h * 0.2, -w * 0.2, h * 0.06, 0, -h * 0.1);
+  g.closePath(); g.fillStyle = '#fff0a8'; g.fill();
+  g.restore();
+}
