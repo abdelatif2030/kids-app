@@ -345,7 +345,8 @@ class Game {
     el.cash.textContent = money(s.cash);
     if (this.starsFor !== (s.goal || 1)) this._buildStars();
     this.starEls.forEach((x, i) => x.classList.toggle('on', i < s.stars));
-    el.cnt.textContent = s.goal ? `${I.num(s.stars)}/${I.num(s.goal)}` : '👑';
+    if (s.goal) el.cnt.textContent = `${I.num(s.stars)}/${I.num(s.goal)}`;
+    else if (!el.cnt.querySelector('.tw-crown')) el.cnt.replaceChildren(h('i', { class: 'tw-crown' })); // drawn icon, not text: the sweep cannot hold on a per-frame textContent write
     const o = s.order;
     if (o) {
       el.order.className = 'ct-f on';
