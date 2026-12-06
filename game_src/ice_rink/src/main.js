@@ -596,7 +596,7 @@ class Game {
         g.fillStyle = k > 0.5 ? '#6ae08a' : k > 0.25 ? '#f0c02a' : '#e8564a'; g.beginPath(); g.roundRect(x - bw / 2, by, bw * k, sc * 1.1, 3); g.fill();
         if (b.stun > 0) { g.font = `${sc * 2.2}px system-ui`; g.textAlign = 'center'; g.fillText('💫', x, by - 3); }
         if (b.burn > 0) { g.font = `${sc * 2.2}px system-ui`; g.textAlign = 'center'; g.fillText('🔥', x + bw / 2, by - 3); }
-        if (b.ai === 'boss') { g.font = `900 ${sc * 2.2}px Tajawal, system-ui`; g.textAlign = 'center'; g.fillStyle = '#ffe27a'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3; g.strokeText('👑', x, by - 4); g.fillText('👑', x, by - 4); }
+        if (b.ai === 'boss') { crownGlyph(g, x, by - 4, sc * 2.2); }
       } else {
         const bw = R * 1.7; const by = y + R * 1.15; const k = clamp(b.hp / b.maxHp, 0, 1);
         g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect(x - bw / 2 - 1, by - 1, bw + 2, sc * 0.9 + 2, 3); g.fill();
@@ -679,4 +679,16 @@ class Game {
 void teamHp; void teamMax; void foes;
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };
 window.IceRink = api;
+
+/** A drawn crown for the boss marker. The emoji glyph has no coverage in the canvas font stack, so it was a tofu box. */
+function crownGlyph(g, x, y, s) {
+  const w = s * 1.05, h = s * 0.78;
+  g.save(); g.translate(x, y - h);
+  g.beginPath();
+  g.moveTo(-w / 2, h); g.lineTo(-w / 2, 0); g.lineTo(-w / 6, h * 0.55); g.lineTo(0, -h * 0.08); g.lineTo(w / 6, h * 0.55); g.lineTo(w / 2, 0); g.lineTo(w / 2, h); g.closePath();
+  g.fillStyle = '#ffe27a'; g.fill(); g.lineWidth = Math.max(1, s * 0.1); g.strokeStyle = 'rgba(0,0,0,.7)'; g.stroke();
+  g.beginPath(); g.arc(0, h * 0.62, Math.max(1, s * 0.09), 0, Math.PI * 2); g.fillStyle = '#4ad0e8'; g.fill();
+  g.restore();
+}
+
 export default api;
