@@ -11,7 +11,10 @@
     + '[data-sk]:active{transform:scale(.92)}[data-sk]>*{display:none !important}'
     + '[data-sk="back"]{background-image:url(' + kit + 'back.webp) !important}[data-sk="on"]{background-image:url(' + kit + 'sound_on.webp) !important}'
     + '[data-sk="off"]{background-image:url(' + kit + 'sound_off.webp) !important}[data-sk="pause"]{background-image:url(' + kit + 'pause.webp) !important}';
-  st.textContent += '.rk-menu [data-sk="on"],.rk-menu [data-sk="off"]{position:fixed !important;top:10px !important;left:10px !important;bottom:auto !important;right:auto !important;transform:none !important;z-index:50}';
+  // The corner pin is for a sound toggle that lives in a menu panel, not for every button that happens to carry data-sk:
+  // pinning those put the button on top of a game's own top bar (fashion_queen's star pill was under it). Scope it to the
+  // menu element itself, which is the context this rule was written for.
+  st.textContent += '.rk-menu [class*="-panel"] [data-sk="on"],.rk-menu [class*="-tracks"] [data-sk="on"],.rk-menu [class*="-panel"] [data-sk="off"],.rk-menu [class*="-tracks"] [data-sk="off"]{position:fixed !important;top:10px !important;left:10px !important;bottom:auto !important;right:auto !important;transform:none !important;z-index:50}';
   document.head.appendChild(st);
   var BACK = /^(←|→|⬅|➡|⬅️|➡️|◀|▶️?|‹|›|خروج|رجوع|exit|back|✕|✖|✖️|❌)$/i, SND = /^(🔊|🔇|🔈|🔉|🔔|🔕)$/, PAU = /^(⏸|⏸️|II|❚❚|‖)$/;
   function kind(b) {
