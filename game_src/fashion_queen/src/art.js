@@ -98,7 +98,12 @@ export function drawDoll(c, cx, y0, s, look, t, opts = {}) {
   if (ne) {
     const R = 16, TH = 1.15, cy = (th) => 66 - 8 * (1 - Math.cos(th));
     c.strokeStyle = ne.color; c.fillStyle = ne.color;
-    if (ne.style === 'choker') { c.lineWidth = px(2.2); c.beginPath(); c.moveTo(-px(R * Math.sin(TH)), px(59)); c.quadraticCurveTo(0, px(63), px(R * Math.sin(TH)), px(59)); c.stroke(); }
+    if (ne.style === 'choker') {
+      c.lineWidth = px(2.2); c.beginPath(); c.moveTo(-px(R * Math.sin(TH)), px(59)); c.quadraticCurveTo(0, px(63), px(R * Math.sin(TH)), px(59)); c.stroke();
+      c.fillStyle = 'rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(0, px(66.6), px(2.2), px(1.2), 0, 0, 6.3); c.fill();
+      c.strokeStyle = ne.color; c.lineWidth = px(0.5); c.beginPath(); c.moveTo(0, px(62.6)); c.lineTo(0, px(64)); c.stroke();
+      c.fillStyle = ne.color; c.beginPath(); c.arc(0, px(65.4), px(1.7), 0, 6.3); c.fill();
+    }
     else {
       const bead = ne.style === 'pearls';
       for (let k = -8; k <= 8; k++) { const th = (k / 8) * TH; c.fillStyle = bead ? '#fff' : ne.color; c.beginPath(); c.arc(px(Math.sin(th) * R), px(cy(th)), px(bead ? 1.5 : 0.85), 0, 6.3); c.fill(); }

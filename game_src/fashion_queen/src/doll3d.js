@@ -97,6 +97,11 @@ function buildDoll(look) {
     const px3 = (th) => Math.sin(th) * R, pz3 = (th) => Math.cos(th) * R, py3 = (th) => 66 - 8 * (1 - Math.cos(th));
     if (ne.style === 'choker') {
       const t = new THREE.Mesh(new THREE.TorusGeometry(R, 1.15, 8, 44), m); t.position.set(0, Y(59), 0); t.rotation.x = Math.PI / 2; body.add(t);
+      // a charm at the front centre: a band alone reads as dress trim, something hanging off it does not
+      const sh = new THREE.Mesh(new THREE.CircleGeometry(2.2, 18), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.2, depthWrite: false }));
+      sh.position.set(0, Y(65.4), R + 0.05); sh.scale.set(1, 0.55, 1); body.add(sh);
+      body.add(mesh(cylG, m, 0, 62.2, R + 0.15, 0.16, 3.0, 0.16));
+      body.add(mesh(sph, m, 0, 65, R + 0.4, 1.7, 1.7, 1.0));
     } else {
       const bead = ne.style === 'pearls' ? mat('#fff', { roughness: 0.15 }) : m;
       for (let k = -8; k <= 8; k++) { const th = (k / 8) * TH; const b = new THREE.Mesh(new THREE.SphereGeometry(ne.style === 'pearls' ? 1.5 : 0.85, 10, 8), bead); b.position.set(px3(th), Y(py3(th)), pz3(th)); body.add(b); }
