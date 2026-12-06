@@ -153,7 +153,7 @@ class Game {
     this.muteBtn = h('button', { class: 'fq-round', 'aria-label': t('sound'), onclick: () => { this.sound.unlock(); this.setMuted(!this.sound.muted); } }, '🔊');
     this.bar = h('div', { class: 'fq-topbar' }, this.backBtn, h('div', { class: 'sp' }), this.cPill, this.dPill, this.sPill, this.muteBtn);
     this.layer.append(this.bar);
-    this.layer.append(h('button', { class: 'fq-soundpill', onclick: () => this.sound.unlock() }, t('tapSound')));
+    this.layer.append(h('button', { class: 'fq-soundpill', onclick: (e) => { this.sound.unlock(); e.currentTarget.remove(); } }, t('tapSound')));
     this.soundPill = this.layer.lastChild;
   }
 
