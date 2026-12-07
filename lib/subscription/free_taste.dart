@@ -26,7 +26,7 @@ const Map<String, List<String>> kTasteStories = {
 };
 
 /// Educational videos: the owner's own lesson videos (ids from lessons.json at LESSONS_BASE_URL, streamed, never bundled).
-/// Chosen 2026-12-04: lesson_01 «حرف الألف بالعربي» (letters, ages 1-6, 18 min, 78 MB). The live list was read on that day;
+/// 2026-12-07: the 32 lessons were re-compressed and re-numbered; lesson_01 is now «الحروف — أ ب ت مع نور» (letters, ages 2-8, 6.7 min, 16 MB). The live list was read on that day;
 /// a lesson id that is not in the owner's list simply shows nothing, so a stale id can never open anything else.
 const Map<String, List<String>> kTasteVideos = {
   'lessons': ['lesson_01'],

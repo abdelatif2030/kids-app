@@ -237,7 +237,7 @@ final List<_LessonTile> _lessonTiles = [
   // The five tiles of the owner's picture (2026-11-07). Quran, songs and drawing are empty pages for now. «Learning to speak»
   // shows ALL the owner's lesson videos except the counting and numbers ones; «Maths» shows only those.
   _LessonTile('quran', const Offset(0.114, 0.65), const Offset(0.114, 0.707), () => tr2('القرآن الكريم', 'The Holy Quran'), (_, c) => OwnLessonsScreen(child: c, only: const {'quran'})),
-  _LessonTile('speech', const Offset(0.311, 0.65), const Offset(0.311, 0.707), () => tr2('تعليم النطق', 'Learning to speak'), (_, c) => OwnLessonsScreen(child: c, exclude: const {'math'})),
+  _LessonTile('speech', const Offset(0.311, 0.65), const Offset(0.311, 0.707), () => tr2('تعليم النطق', 'Learning to speak'), (_, c) => OwnLessonsScreen(child: c)),
   _LessonTile('songs', const Offset(0.502, 0.65), const Offset(0.502, 0.707), () => tr2('أناشيد', 'Songs'), (_, c) => OwnLessonsScreen(child: c, only: const {'songs'})),
   _LessonTile('drawing', const Offset(0.697, 0.65), const Offset(0.697, 0.707), () => tr2('الرسم', 'Drawing'), (_, c) => StudioScreen(child: c)),
   _LessonTile('math', const Offset(0.891, 0.65), const Offset(0.891, 0.707), () => tr2('الرياضيات', 'Maths'), (_, c) => OwnLessonsScreen(child: c, only: const {'math'})),
