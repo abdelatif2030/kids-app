@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import '../subscription/free_taste.dart';
@@ -481,8 +480,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
                   ]),
                 ),
               );
-    // A tall (portrait) lesson on a wide screen: the video takes the whole height, a blurred copy fills the sides, and
-    // the controls float over it, so the page is full like it is held upright.
+    // A tall (portrait) lesson on a wide screen: the video fills the whole screen and the controls float over it.
     final size = MediaQuery.sizeOf(context);
     if (ready && size.width > size.height && v.aspectRatio > 0 && v.aspectRatio < 1) {
       final show = _ctl || !v.isPlaying;
@@ -509,16 +507,15 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              ExcludeSemantics(
-                child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
-                  child: Opacity(
-                    opacity: 0.55,
-                    child: FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!))),
-                  ),
+              // Fills the whole landscape screen (the owner asked for it); the picture is anchored a little above the middle,
+              // where the lesson's letter or object usually is.
+              ClipRect(
+                child: FittedBox(
+                  fit: BoxFit.cover,
+                  alignment: const Alignment(0, -0.3),
+                  child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!)),
                 ),
               ),
-              Center(child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c))),
               if (!v.isPlaying)
                 Center(
                   child: Container(
