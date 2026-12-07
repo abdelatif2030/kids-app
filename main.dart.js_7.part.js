@@ -4,7 +4,7 @@ this.b=e},
 cl8(d){var x,w,v,u,t,s,r=B.ap(d.h(0,"i")),q=B.ap(d.h(0,"f")),p=B.ap(d.h(0,"c")),o=B.ag(d.h(0,"n"))
 if(o==null)o=""
 x=B.ap(d.h(0,"r"))
-w=J.n(d.h(0,"s"),"c")?C.a_J:C.bCu
+w=J.n(d.h(0,"s"),"c")?C.a_I:C.bCu
 v=B.ap(d.h(0,"k"))
 u=B.ap(d.h(0,"b"))
 t=B.aZ(d.h(0,"t"))
@@ -97,7 +97,7 @@ v.l(0,"f",w.b)
 v.l(0,"c",w.c)
 v.l(0,"n",w.d)
 v.l(0,"r",w.e)
-v.l(0,"s",w.f===C.a_J?"c":"r")
+v.l(0,"s",w.f===C.a_I?"c":"r")
 v.l(0,"k",w.r)
 v.l(0,"b",w.w)
 v.l(0,"t",w.x)
@@ -127,7 +127,7 @@ return B.c(B.aP(),$async$G2)
 case 2:s=e
 r=B.a([],y.k)
 q=v.a
-if(q==null)q=C.bfV
+if(q==null)q=C.bfU
 u=q.length
 t=0
 for(;t<q.length;q.length===u||(0,B.y)(q),++t)r.push(q[t].cQ())
@@ -225,13 +225,13 @@ var y={k:B.a_("w<aA<o,@>>"),g:B.a_("I<rE>"),y:B.a_("aA<o,@>"),r:B.a_("rE"),w:B.a
 C.vB=new A.H3(0,"offline")
 C.Df=new A.H3(1,"partial")
 C.ou=new A.H3(2,"online")
-C.a57=new A.H3(3,"unverified")
-C.aiK=new B.a7(16,12,16,12)
-C.alQ=new B.ah(983339,"MaterialIcons",!1)
-C.bfV=x([],B.a_("w<rE>"))
-C.a_J=new A.ahz(0,"child")
+C.a56=new A.H3(3,"unverified")
+C.aiJ=new B.a7(16,12,16,12)
+C.alP=new B.ah(983339,"MaterialIcons",!1)
+C.bfU=x([],B.a_("w<rE>"))
+C.a_I=new A.ahz(0,"child")
 C.bCu=new A.ahz(1,"relative")
 C.lr=new B.C(!0,null,null,null,null,null,null,D.bX,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cAm","caJ",()=>new A.aaA($.ad()))
-x($,"cG9","cdW",()=>B.a([A.tZ("games",new A.bMU(),C.vB,new A.bMV(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.tZ("letters",new A.bMW(),C.Df,new A.bN5(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.tZ("stories",new A.bN6(),C.Df,new A.bN7(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.tZ("studio",new A.bN8(),C.vB,new A.bN9(),"lib/studio: FamilyGallery in shared_preferences"),A.tZ("parent",new A.bNa(),C.vB,new A.bNb(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.tZ("videos",new A.bNc(),C.ou,new A.bMX(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.tZ("chat",new A.bMY(),C.ou,new A.bMZ(),"lib/family/firebase_family_repository.dart (Firestore)"),A.tZ("calls",new A.bN_(),C.ou,new A.bN0(),"lib/family/call_*: WebRTC + Firestore signalling"),A.tZ("teachers",new A.bN1(),C.ou,new A.bN2(),"lib/teachers_*, firebase_repository.dart"),A.tZ("web",new A.bN3(),C.a57,new A.bN4(),"No service worker offline test performed")],B.a_("w<a8m>")))})()};
-(a=>{a["jDTjNDDqMj2eZ27EgqPjZ9JRuLc="]=a.current})($__dart_deferred_initializers__);
+x($,"cG9","cdW",()=>B.a([A.tZ("games",new A.bMU(),C.vB,new A.bMV(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.tZ("letters",new A.bMW(),C.Df,new A.bN5(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.tZ("stories",new A.bN6(),C.Df,new A.bN7(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.tZ("studio",new A.bN8(),C.vB,new A.bN9(),"lib/studio: FamilyGallery in shared_preferences"),A.tZ("parent",new A.bNa(),C.vB,new A.bNb(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.tZ("videos",new A.bNc(),C.ou,new A.bMX(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.tZ("chat",new A.bMY(),C.ou,new A.bMZ(),"lib/family/firebase_family_repository.dart (Firestore)"),A.tZ("calls",new A.bN_(),C.ou,new A.bN0(),"lib/family/call_*: WebRTC + Firestore signalling"),A.tZ("teachers",new A.bN1(),C.ou,new A.bN2(),"lib/teachers_*, firebase_repository.dart"),A.tZ("web",new A.bN3(),C.a56,new A.bN4(),"No service worker offline test performed")],B.a_("w<a8m>")))})()};
+(a=>{a["02LDTCJ05oe+TpGh0owWgTVLpso="]=a.current})($__dart_deferred_initializers__);
