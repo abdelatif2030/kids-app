@@ -557,6 +557,7 @@ class Game {
 
   // ---- «اتعلّم»: the basics, one item at a time (owner 2026-11-26) -------------------------------------------------------
 
+  _nmStyle() { return this._learnEn() ? 'direction:ltr;unicode-bidi:isolate' : 'direction:rtl;unicode-bidi:isolate'; } // a German/French/Italian name must be isolated from the RTL page or its punctuation jumps
   _lang() { const l = this.sh.cfg && this.sh.cfg.learnLang; return l === 'en' || l === 'de' || l === 'fr' || l === 'it' ? l : 'ar'; }
   _lt(ar, en, de, fr, it) { const l = this._lang(); return l === 'it' ? (it || en) : { ar, en, de, fr }[l]; }
   _learnData() { const ex = !!window.__learnExtraWords; if (!this._secs || this._secsEx !== ex) { this._secs = learnSections(this._lang()); this._secsEx = ex; } return this._secs; }
@@ -576,7 +577,7 @@ class Game {
     sh.layer.append(h('div', { class: 'lk-top' }, sh.backBtn(), h('span'), sh.soundBtn()));
     const lang = this._lang();
     const tiles = this._learnData().map((s) => h('button', { class: 'lw-tile lw-lsec', 'aria-label': s.name, onclick: () => { sh.sound.play('tap'); this._learnOpen(s.id, 0, true); } },
-      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name)) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
+      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', { style: 'direction:ltr;unicode-bidi:isolate' }, s.name), h('small', { style: 'direction:rtl;unicode-bidi:isolate' }, s.nameAr)) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
     const sit = situationsTile(lang); // «مواقف» (owner 2026-12-02): everyday dialogues; only for a language that has situations
     // «مواقف» is shown FIRST and highlighted (owner 2026-12-03): a gold glowing tile with a tag, not the last tile on the page
     if (sit) tiles.unshift(h('button', { class: 'lw-tile lw-lsec lw-feat', 'aria-label': sit.name, onclick: () => { sh.sound.play('tap'); openSituations(this, lang); } },
@@ -838,7 +839,7 @@ class Game {
       return h('button', {
         class: `lw-tile${locked ? ' lock' : ''}${done ? ' done' : ''}`, 'aria-label': lv.ar, disabled: locked || null,
         onclick: () => { sh.sound.play('tap'); this._enter(lv.id); },
-      }, lv.art ? h('i', { class: 'lw-ic' }, h('img', { src: `${sh.base}art/${lv.art.icon}.webp`, alt: '' })) : h('i', {}, locked ? '🔒' : lv.emoji), h('b', {}, this._learnEn() ? String(i + 1) : sh.T.num(i + 1)), lv.arName ? h('span', { class: 'lw-bi' }, h('em', {}, lv.ar), h('small', { dir: 'rtl' }, lv.arName)) : h('span', {}, lv.ar), done ? h('u', {}, '⭐') : null);
+      }, lv.art ? h('i', { class: 'lw-ic' }, h('img', { src: `${sh.base}art/${lv.art.icon}.webp`, alt: '' })) : h('i', {}, locked ? '🔒' : lv.emoji), h('b', {}, this._learnEn() ? String(i + 1) : sh.T.num(i + 1)), lv.arName ? h('span', { class: 'lw-bi' }, h('em', { style: this._nmStyle() }, lv.ar), h('small', { dir: 'rtl' }, lv.arName)) : h('span', {}, lv.ar), done ? h('u', {}, '⭐') : null);
     });
     const mapArt = this._learnEn() && list[0].art ? `background:linear-gradient(rgba(40,30,90,.10),rgba(40,30,90,.10)),url(${sh.base}art/${list[0].art.map}.webp) center/cover no-repeat;` : '';
     const lvGrid = h('div', { class: 'lw-grid' }, tiles);
@@ -895,7 +896,7 @@ class Game {
       const cx = cols[k % 3], cy = rows[Math.floor(k / 3)];
       const stars = best[lv.id];
       const b = h('button', { class: `lw-ptile c${(k + Math.floor(k / 3)) % 6}${done[lv.id] ? ' done' : ''}${can === false ? ' off' : ''}`, 'aria-label': lv.ar, disabled: can === false || null, onclick: () => { sh.sound.play('tap'); this._enter(lv.id); } },
-        h('i', {}, h('em', {}, lv.emoji)), h('b', {}, sh.T.num(n)), h('span', {}, lv.ar), stars ? h('small', {}, '★'.repeat(stars)) : null, done[lv.id] ? h('u', {}, '⭐') : null);
+        h('i', {}, h('em', {}, lv.emoji)), h('b', {}, sh.T.num(n)), h('span', { style: this._nmStyle() }, lv.ar), stars ? h('small', {}, '★'.repeat(stars)) : null, done[lv.id] ? h('u', {}, '⭐') : null);
       place(b, cx, cy, 0.178, 0.157);
     });
   }
@@ -968,7 +969,7 @@ class Game {
       const lv = EVERY_LEVEL.find((l) => l.id === x.l);
       const d = new Date(x.t);
       return h('div', { class: 'lw-hrow' },
-        h('b', {}, `${lv ? lv.emoji : ''} ${lv ? lv.ar : x.l}  ${'⭐'.repeat(x.s || 1)}`),
+        h('b', { style: this._nmStyle() }, `${lv ? lv.emoji : ''} ${lv ? lv.ar : x.l}  ${'⭐'.repeat(x.s || 1)}`),
         h('small', {}, `${d.getDate()}/${d.getMonth() + 1}`),
         h('span', {}, (x.q || []).join('  •  ')));
     });
@@ -1035,7 +1036,7 @@ class Game {
     const tiles = TOPIC_LEVELS.map((lv, i) => h('button', {
       class: `lw-tile${done[lv.id] ? ' done' : ''}`, 'aria-label': lv.ar,
       onclick: () => { sh.sound.play('tap'); box.remove(); this._enter(lv.id); },
-    }, h('i', {}, lv.emoji), h('b', {}, sh.T.num(LEVELS.length + i + 1)), h('span', {}, lv.ar), done[lv.id] ? h('u', {}, '⭐') : null));
+    }, h('i', {}, lv.emoji), h('b', {}, sh.T.num(LEVELS.length + i + 1)), h('span', { style: this._nmStyle() }, lv.ar), done[lv.id] ? h('u', {}, '⭐') : null));
     const box = h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.45);z-index:30' },
       h('div', { class: 'lw-card' },
         h('div', { class: 'lw-title' }, en ? 'More levels' : 'مستويات أكتر'),
@@ -1586,7 +1587,7 @@ const CSS = `
 .lw-tile i{font-style:normal;font-size:calc(var(--u)*6.5);line-height:1}
 .lw-tile i.lw-ic{width:calc(var(--u)*9);height:calc(var(--u)*9)}.lw-tile i.lw-ic img{width:100%;height:100%;object-fit:contain;display:block}
 .lw-tile b{position:absolute;top:calc(var(--u)*.6);left:calc(var(--u)*1);font-size:calc(var(--u)*3);background:#ffd23a;color:#5a3a00;border-radius:999px;min-width:calc(var(--u)*4.6);text-align:center}
-.lw-tile span{font-size:calc(var(--u)*3.3);line-height:1.15;text-align:center}
+.lw-tile span{font-size:calc(var(--u)*3.3);line-height:1.15;text-align:center}.lw-tile span:not(.lw-bi){display:flex;align-items:center;justify-content:center;min-height:calc(var(--u)*7.6);max-width:100%}
 .lw-tile u{position:absolute;bottom:calc(var(--u)*.4);right:calc(var(--u)*.8);text-decoration:none;font-size:calc(var(--u)*3.6)}
 .lw-tile.done{background:linear-gradient(180deg,#8aeaa0,#2fb85a);box-shadow:0 calc(var(--u)*.8) 0 #1a7a3a,0 calc(var(--u)*1) calc(var(--u)*2) rgba(20,40,80,.3)}
 .lw-pic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#6cc0f0}
