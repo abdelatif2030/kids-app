@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
 import '../subscription/free_taste.dart';
@@ -315,6 +316,8 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
   bool _closing = false;
   bool _rewarded = false;
   Timer? _next; // the next lesson starts by itself a moment after one ends
+  Timer? _hide; // landscape: the controls fade away a moment after the video plays
+  bool _ctl = true;
   final _played = Stopwatch(); // time the video was really playing (not dragged)
   final _session = SessionManager.instance;
 
@@ -405,6 +408,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
   @override
   void dispose() {
     _next?.cancel();
+    _hide?.cancel();
     _session.reason.removeListener(_timeUp);
     _c?.removeListener(_tick);
     _c?.dispose();
@@ -418,6 +422,16 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
     _open();
   }
 
+  void _showControls() {
+    _hide?.cancel();
+    setState(() => _ctl = true);
+    if (_c?.value.isPlaying ?? false) {
+      _hide = Timer(const Duration(seconds: 3), () {
+        if (mounted) setState(() => _ctl = false);
+      });
+    }
+  }
+
   String _t(Duration d) => '${d.inMinutes}:${(d.inSeconds % 60).toString().padLeft(2, '0')}';
 
   @override
@@ -426,6 +440,109 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
     final v = c?.value;
     final ready = v != null && v.isInitialized;
     final ended = ready && v.duration > Duration.zero && v.position >= v.duration;
+    final controlsW = !ready
+        ? const SizedBox.shrink()
+        : Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
+                child: Directionality(
+                  textDirection: TextDirection.ltr, // a video timeline always runs left to right
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Row(children: [
+                      Text(_t(v.position), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                      Expanded(
+                        child: Slider(
+                          key: const ValueKey('player_seek'),
+                          value: v.position.inMilliseconds.clamp(0, v.duration.inMilliseconds == 0 ? 1 : v.duration.inMilliseconds).toDouble(),
+                          max: (v.duration.inMilliseconds == 0 ? 1 : v.duration.inMilliseconds).toDouble(),
+                          activeColor: const Color(0xFFB98CFF),
+                          inactiveColor: Colors.white24,
+                          onChanged: (x) => c!.seekTo(Duration(milliseconds: x.round())),
+                        ),
+                      ),
+                      Text(_t(v.duration), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+                    ]),
+                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      IconButton(key: const ValueKey('player_prev'), iconSize: 40, color: Colors.white, tooltip: tr2('السابق', 'Previous'), onPressed: _i > 0 ? () => _go(-1) : null, icon: const Icon(Icons.skip_previous_rounded)),
+                      const SizedBox(width: 12),
+                      IconButton(
+                        key: const ValueKey('player_play'),
+                        iconSize: 56,
+                        color: Colors.white,
+                        tooltip: v.isPlaying ? tr2('إيقاف مؤقت', 'Pause') : (ended ? tr2('إعادة', 'Replay') : tr2('تشغيل', 'Play')),
+                        onPressed: () async {
+                          if (ended) await c!.seekTo(Duration.zero);
+                          v.isPlaying ? await c!.pause() : await c!.play();
+                        },
+                        icon: Icon(v.isPlaying ? Icons.pause_circle_filled_rounded : (ended ? Icons.replay_circle_filled_rounded : Icons.play_circle_fill_rounded)),
+                      ),
+                      const SizedBox(width: 12),
+                      IconButton(key: const ValueKey('player_next'), iconSize: 40, color: Colors.white, tooltip: tr2('التالي', 'Next'), onPressed: _i < widget.playlist.length - 1 ? () => _go(1) : null, icon: const Icon(Icons.skip_next_rounded)),
+                    ]),
+                  ]),
+                ),
+              );
+    // A tall (portrait) lesson on a wide screen: the video takes the whole height, a blurred copy fills the sides, and
+    // the controls float over it, so the page is full like it is held upright.
+    final size = MediaQuery.sizeOf(context);
+    if (ready && size.width > size.height && v.aspectRatio > 0 && v.aspectRatio < 1) {
+      final show = _ctl || !v.isPlaying;
+      return Scaffold(
+        backgroundColor: const Color(0xFF1B1238),
+        extendBodyBehindAppBar: true,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          foregroundColor: Colors.white,
+          elevation: 0,
+          title: show ? Text(_lesson.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)) : null,
+        ),
+        body: GestureDetector(
+          key: const ValueKey('player_surface'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            if (!show) {
+              _showControls();
+              return;
+            }
+            v.isPlaying ? c.pause() : c.play();
+            _showControls();
+          },
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ExcludeSemantics(
+                child: ImageFiltered(
+                  imageFilter: ImageFilter.blur(sigmaX: 28, sigmaY: 28, tileMode: TileMode.clamp),
+                  child: Opacity(
+                    opacity: 0.55,
+                    child: FittedBox(fit: BoxFit.cover, clipBehavior: Clip.hardEdge, child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!))),
+                  ),
+                ),
+              ),
+              Center(child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c))),
+              if (!v.isPlaying)
+                Center(
+                  child: Container(
+                    width: 84,
+                    height: 84,
+                    decoration: BoxDecoration(color: _purple.withAlpha(220), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 4)),
+                    child: Icon(ended ? Icons.replay_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 58),
+                  ),
+                ),
+              if (show)
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: Container(
+                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x001B1238), Color(0xCC1B1238)])),
+                    child: SafeArea(top: false, child: controlsW),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      );
+    }
     return Scaffold(
       backgroundColor: const Color(0xFF1B1238),
       appBar: AppBar(
@@ -478,46 +595,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
                           ),
               ),
             ),
-            if (ready)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 14),
-                child: Directionality(
-                  textDirection: TextDirection.ltr, // a video timeline always runs left to right
-                  child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Row(children: [
-                      Text(_t(v.position), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                      Expanded(
-                        child: Slider(
-                          key: const ValueKey('player_seek'),
-                          value: v.position.inMilliseconds.clamp(0, v.duration.inMilliseconds == 0 ? 1 : v.duration.inMilliseconds).toDouble(),
-                          max: (v.duration.inMilliseconds == 0 ? 1 : v.duration.inMilliseconds).toDouble(),
-                          activeColor: const Color(0xFFB98CFF),
-                          inactiveColor: Colors.white24,
-                          onChanged: (x) => c!.seekTo(Duration(milliseconds: x.round())),
-                        ),
-                      ),
-                      Text(_t(v.duration), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
-                    ]),
-                    Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                      IconButton(key: const ValueKey('player_prev'), iconSize: 40, color: Colors.white, tooltip: tr2('السابق', 'Previous'), onPressed: _i > 0 ? () => _go(-1) : null, icon: const Icon(Icons.skip_previous_rounded)),
-                      const SizedBox(width: 12),
-                      IconButton(
-                        key: const ValueKey('player_play'),
-                        iconSize: 56,
-                        color: Colors.white,
-                        tooltip: v.isPlaying ? tr2('إيقاف مؤقت', 'Pause') : (ended ? tr2('إعادة', 'Replay') : tr2('تشغيل', 'Play')),
-                        onPressed: () async {
-                          if (ended) await c!.seekTo(Duration.zero);
-                          v.isPlaying ? await c!.pause() : await c!.play();
-                        },
-                        icon: Icon(v.isPlaying ? Icons.pause_circle_filled_rounded : (ended ? Icons.replay_circle_filled_rounded : Icons.play_circle_fill_rounded)),
-                      ),
-                      const SizedBox(width: 12),
-                      IconButton(key: const ValueKey('player_next'), iconSize: 40, color: Colors.white, tooltip: tr2('التالي', 'Next'), onPressed: _i < widget.playlist.length - 1 ? () => _go(1) : null, icon: const Icon(Icons.skip_next_rounded)),
-                    ]),
-                  ]),
-                ),
-              ),
+            if (ready) controlsW,
           ],
         ),
       ),
