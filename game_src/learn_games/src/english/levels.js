@@ -41,7 +41,7 @@ for (const l of EN_LEVELS) l.arName = AR_NAMES[l.id.slice(3)];
 // The owner's pictures of the English / German worlds (assets/games/learn_letters/art): a painted backdrop for each level (en_l01.. / de_l01..)
 // and a round badge (en_i0.. / de_i0..). Several levels of the same topic share one.
 const EN_ART = { animals: [1, 0], first: [9, 7], family: [7, 6], food: [5, 4], school: [6, 5], world: [8, 7], colorful: [2, 1], routine: [7, 7], numbers: [3, 2], letters: [9, 8], colors: [2, 1], shapes: [4, 3], time: [8, 7], tens: [3, 2], around: [9, 7], home: [7, 6], city: [8, 7], where: [4, 3], beads: [2, 1] };
-const DE_ART = { animals: [1, 0], first: [9, 8], family: [7, 6], food: [5, 4], school: [6, 5], world: [8, 7], colorful: [2, 1], routine: [7, 6], numbers: [3, 2], letters: [9, 8], colors: [2, 1], shapes: [4, 3], time: [10, 9], tens: [3, 2], around: [9, 8], home: [7, 6], city: [8, 7], where: [4, 3], beads: [2, 1] };
+const DE_ART = { animals: [1, 0], first: [9, 7], family: [7, 6], food: [5, 4], school: [6, 5], world: [8, 7], colorful: [2, 1], routine: [7, 6], numbers: [3, 2], letters: [9, 8], colors: [2, 1], shapes: [4, 3], time: [10, 9], tens: [3, 2], around: [9, 8], home: [7, 6], city: [8, 7], where: [4, 3], beads: [2, 9] };
 for (const l of EN_LEVELS) { const [b, i] = EN_ART[l.id.slice(3)]; l.art = { lang: 'en', bg: `en_l${String(b).padStart(2, '0')}`, icon: `en_i${i}`, map: 'en_map', win: 'en_win' }; }
 // German with Rehlaty: the same levels (same pictures), the German words of docs/GERMAN_WORDLIST.csv. Ids de_*; level names in German.
 const DE_NAMES = { animals: 'Tiere', first: 'Meine ersten Wörter', family: 'Ich und meine Familie', food: 'Lecker essen', school: 'Kleidung und Schule', world: 'Berufe, Musik und Wetter',
