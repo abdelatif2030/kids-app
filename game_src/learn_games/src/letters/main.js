@@ -838,11 +838,11 @@ class Game {
       return h('button', {
         class: `lw-tile${locked ? ' lock' : ''}${done ? ' done' : ''}`, 'aria-label': lv.ar, disabled: locked || null,
         onclick: () => { sh.sound.play('tap'); this._enter(lv.id); },
-      }, lv.art ? h('i', { class: 'lw-ic' }, h('img', { src: `${sh.base}art/${lv.art.icon}.webp`, alt: '' })) : h('i', {}, locked ? '🔒' : lv.emoji), h('b', {}, this._learnEn() ? String(i + 1) : sh.T.num(i + 1)), lv.arName ? h('span', { class: 'lw-bi' }, h('em', {}, lv.arName), h('small', { dir: 'ltr' }, lv.ar)) : h('span', {}, lv.ar), done ? h('u', {}, '⭐') : null);
+      }, lv.art ? h('i', { class: 'lw-ic' }, h('img', { src: `${sh.base}art/${lv.art.icon}.webp`, alt: '' })) : h('i', {}, locked ? '🔒' : lv.emoji), h('b', {}, this._learnEn() ? String(i + 1) : sh.T.num(i + 1)), lv.arName ? h('span', { class: 'lw-bi' }, h('em', {}, lv.ar), h('small', { dir: 'rtl' }, lv.arName)) : h('span', {}, lv.ar), done ? h('u', {}, '⭐') : null);
     });
     const mapArt = this._learnEn() && list[0].art ? `background:linear-gradient(rgba(40,30,90,.10),rgba(40,30,90,.10)),url(${sh.base}art/${list[0].art.map}.webp) center/cover no-repeat;` : '';
     const lvGrid = h('div', { class: 'lw-grid' }, tiles);
-    const lvCard = h('div', { class: `lw-card${this._learnEn() ? ' lw-en' : ''}` }, h('div', { class: 'lw-title' }, this._learnIt() ? 'Scegli un gioco 🎧' : this._learnFr() ? 'Choisis un jeu 🎧' : this._learnDe() ? 'Such ein Spiel aus 🎧' : this._learnEn() ? 'Pick a game 🎧' : sh.t('pick')), this._learnEn() ? h('div', { class: 'lw-arsub' }, 'اختار لعبة') : null, lvGrid);
+    const lvCard = h('div', { class: `lw-card${this._learnEn() ? ' lw-en' : ''}` }, h('div', { class: 'lw-title' }, this._learnIt() ? 'Scegli un gioco 🎧' : this._learnFr() ? 'Choisis un jeu 🎧' : this._learnDe() ? 'Such ein Spiel aus 🎧' : this._learnEn() ? 'Pick a game 🎧' : sh.t('pick')), null, lvGrid); // the Arabic sub-line was shown to German/French/Italian children too; the learning language is the only line now
     const oldCard = h('div', { class: 'lk-dim', style: mapArt + 'background-color:rgba(40,30,90,.18)' }, lvCard);
     const mountOld = () => { sh.layer.append(oldCard); this._fitGrid(lvCard, lvGrid, tiles.length); };
     if (this._learnEn()) {
@@ -907,10 +907,10 @@ class Game {
     const open = new Set(list.map((l) => l.id));
     this._drawBoard(place, LEVELS.map((lv, i) => ({ lv, n: i + 1, can: open.has(lv.id) })), this.save.lw.done || {}, this.save.lw.best || {});
     // «تقريري»: what was played and learned (the history), and the choice to continue after the last level played
-    place(h('button', { class: 'lw-more lw-rep', onclick: () => { sh.sound.play('tap'); this._report(); } }, sh.T.lang === 'en' ? '📒 My report' : '📒 تقريري'), 0.86, 0.945, 0.22, 0.06);
+    place(h('button', { class: 'lw-more lw-rep', onclick: () => { sh.sound.play('tap'); this._report(); } }, this._lt('📒 تقريري', '📒 My report', '📒 Mein Bericht', '📒 Mon rapport', '📒 Il mio rapporto')), 0.86, 0.945, 0.22, 0.06);
     if (!this._askedResume && (this.save.lw.history || []).length && this.save.lw.last) { this._askedResume = true; setTimeout(() => this._resumeChoice(), 600); }
     // «مستويات أكتر»: the topic levels (body, clothes, jobs...), drawn in code under the picture's tiles
-    place(h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._moreLevels(); } }, sh.T.lang === 'en' ? '➕ More levels' : '➕ مستويات أكتر'), 0.5, 0.945, 0.3, 0.06);
+    place(h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._moreLevels(); } }, this._lt('➕ مستويات أكتر', '➕ More levels', '➕ Mehr Level', '➕ Plus de niveaux', '➕ Altri livelli')), 0.5, 0.945, 0.3, 0.06);
     // "next level": the first level not done yet (the first one when all are done)
     const next = list.find((l) => !this.save.lw.done[l.id]) || list[0];
     place(h('button', { class: 'lw-hit', 'aria-label': 'next', onclick: () => { sh.sound.play('tap'); this._enter(next.id); } }), 0.114, 0.46, 0.22, 0.12);
@@ -942,7 +942,9 @@ class Game {
       en: ['Welcome back!', 'How about continuing where you stopped, or starting from the beginning?', `Last time: ${last.ar}`, `▶ Continue: ${next.ar}`, '↺ Start from the beginning', 'Choose a level'],
       de: ['Willkommen zurück!', 'Möchtest du dort weitermachen, wo du aufgehört hast, oder von vorne anfangen?', `Letztes Mal: ${last.ar}`, `▶ Weiter: ${next.ar}`, '↺ Von vorne anfangen', 'Level auswählen'],
       fr: ['Bon retour !', "Tu veux continuer là où tu t'es arrêté, ou recommencer depuis le début ?", `La dernière fois : ${last.ar}`, `▶ Continuer : ${next.ar}`, '↺ Recommencer depuis le début', 'Choisir un niveau'],
+      it: ['Bentornato!', "Vuoi continuare da dove ti eri fermato o ricominciare dall'inizio?", `L'ultima volta: ${last.ar}`, `▶ Continua: ${next.ar}`, "↺ Ricomincia dall'inizio", 'Scegli un livello'],
     }[lang];
+    if (!T) return; // a language with no entry shows no dialog rather than throwing
     const box = h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.45);z-index:30' },
       h('div', { class: `lw-card lw-resume${lang === 'ar' ? '' : ' ltr'}` },
         h('div', { class: 'lw-title' }, T[0]),
@@ -958,7 +960,6 @@ class Game {
   /** «تقريري»: games played, stars, and what was learned in each game (kept on the device). */
   _report() {
     const sh = this.sh;
-    const en = sh.T.lang === 'en';
     const lw = this.save.lw;
     const hist = lw.history || [];
     const done = this._list().filter((l) => lw.done[l.id]).length;
@@ -973,12 +974,15 @@ class Game {
     });
     const box = h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.5);z-index:40' },
       h('div', { class: 'lw-card lw-report' },
-        h('div', { class: 'lw-title' }, en ? 'My report' : 'تقريري'),
-        h('div', { class: 'lw-sub' }, en
-          ? `${hist.length} games • ${done} of ${this._list().length} levels • ${stars} stars`
-          : `لعبت ${sh.T.num(hist.length)} لعبة • خلصت ${sh.T.num(done)} من ${sh.T.num(this._list().length)} مستوى • ${sh.T.num(stars)} نجمة`),
-        rows.length ? h('div', { class: 'lw-hlist' }, rows) : h('div', { class: 'lw-sub' }, en ? 'Play a level and it will show here.' : 'العب مستوى وهيظهر هنا.'),
-        h('button', { class: 'lw-moreclose', onclick: () => box.remove() }, en ? 'Close' : 'اقفل')));
+        h('div', { class: 'lw-title' }, this._lt('تقريري', 'My report', 'Mein Bericht', 'Mon rapport', 'Il mio rapporto')),
+        h('div', { class: 'lw-sub' }, this._lt(
+          `لعبت ${sh.T.num(hist.length)} لعبة • خلصت ${sh.T.num(done)} من ${sh.T.num(this._list().length)} مستوى • ${sh.T.num(stars)} نجمة`,
+          `${hist.length} games • ${done} of ${this._list().length} levels • ${stars} stars`,
+          `${sh.T.num(hist.length)} Spiele • ${sh.T.num(done)} von ${sh.T.num(this._list().length)} Leveln • ${sh.T.num(stars)} Sterne`,
+          `${sh.T.num(hist.length)} parties • ${sh.T.num(done)} sur ${sh.T.num(this._list().length)} niveaux • ${sh.T.num(stars)} étoiles`,
+          `${sh.T.num(hist.length)} partite • ${sh.T.num(done)} di ${sh.T.num(this._list().length)} livelli • ${sh.T.num(stars)} stelle`)),
+        rows.length ? h('div', { class: 'lw-hlist' }, rows) : h('div', { class: 'lw-sub' }, this._lt('العب مستوى وهيظهر هنا.', 'Play a level and it will show here.', 'Spiel ein Level, dann steht es hier.', 'Joue un niveau et il apparaîtra ici.', 'Gioca un livello e apparirà qui.')),
+        h('button', { class: 'lw-moreclose', onclick: () => box.remove() }, this._lt('اقفل', 'Close', 'Schließen', 'Fermer', 'Chiudi'))));
     sh.layer.append(box);
   }
 
