@@ -87,6 +87,16 @@ class StoreSubscriptionService implements SubscriptionService {
     await _iap.restorePurchases();
   }
 
+  /// Asked once at every app start: the store replays the subscriptions that are still active as "restored", which
+  /// refreshes the saved confirmation time. A cancelled or refunded one is not replayed, so it lapses (see Entitlement.confirmWindow).
+  Future<void> refresh() async {
+    if (await available()) {
+      try {
+        await _iap.restorePurchases();
+      } catch (_) {}
+    }
+  }
+
   Future<void> _onPurchases(List<PurchaseDetails> list) async {
     for (final p in list) {
       if (!kProductIds.contains(p.productID)) continue;
@@ -111,6 +121,18 @@ class StoreSubscriptionService implements SubscriptionService {
   }
 }
 
+/// Keeps one store listener alive for the whole app run and re-confirms the subscription at start.
+class SubscriptionBootstrap {
+  static StoreSubscriptionService? _service;
+
+  static void start() {
+    if (!kSubscriptionEnabled || !storeSupported || _service != null) return;
+    final s = StoreSubscriptionService();
+    _service = s;
+    s.refresh();
+  }
+}
+
 /// DEVELOPMENT ONLY (see [subscriptionTestMode]): a pretend store. Fake prices, nothing charged, nothing leaves the device.
 /// "Buying" saves an active entitlement exactly like the real service; restore re-sends what is saved.
 class FakeSubscriptionService implements SubscriptionService {
@@ -124,8 +146,8 @@ class FakeSubscriptionService implements SubscriptionService {
 
   @override
   Future<List<PlanOffer>> plans() async => const [
-    PlanOffer(id: kProductMonthly, title: 'Rehlaty monthly (TEST)', price: 'EGP 99.99', period: PlanPeriod.month),
-    PlanOffer(id: kProductYearly, title: 'Rehlaty yearly (TEST)', price: 'EGP 499.99', period: PlanPeriod.year),
+    PlanOffer(id: kProductMonthly, title: 'Rehlaty monthly (TEST)', price: 'EGP 150.00', period: PlanPeriod.month),
+    PlanOffer(id: kProductYearly, title: 'Rehlaty yearly (TEST)', price: 'EGP 600.00', period: PlanPeriod.year),
   ];
 
   @override

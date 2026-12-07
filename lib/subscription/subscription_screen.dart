@@ -80,7 +80,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
           key: const ValueKey('subscription_page'),
           padding: const EdgeInsets.all(20),
           children: [
-            if (_owned.active)
+            if (_owned.currentAt(DateTime.now()))
               Card(
                 key: const ValueKey('subscription_active'),
                 child: ListTile(
@@ -110,7 +110,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                         FilledButton(
                           key: ValueKey('buy_${p.id}'),
                           style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(56)),
-                          onPressed: _busy || _owned.active
+                          onPressed: _busy || _owned.currentAt(DateTime.now())
                               ? null
                               : () async {
                                   setState(() {

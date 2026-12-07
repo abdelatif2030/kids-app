@@ -22,7 +22,7 @@ class FakeService implements SubscriptionService {
   @override
   Future<void> buy(PlanOffer plan) async {
     bought = plan;
-    final e = Entitlement(active: true, productId: plan.id, updatedAt: DateTime(2026, 12, 4));
+    final e = Entitlement(active: true, productId: plan.id, updatedAt: DateTime.now());
     await EntitlementStore.save(e);
     _c.add(e);
   }
@@ -35,8 +35,8 @@ class FakeService implements SubscriptionService {
   void dispose() => _c.close();
 }
 
-const _monthly = PlanOffer(id: kProductMonthly, title: 'Monthly', price: 'EGP 99.99', period: PlanPeriod.month);
-const _yearly = PlanOffer(id: kProductYearly, title: 'Yearly', price: 'EGP 499.99', period: PlanPeriod.year);
+const _monthly = PlanOffer(id: kProductMonthly, title: 'Monthly', price: 'EGP 150.00', period: PlanPeriod.month);
+const _yearly = PlanOffer(id: kProductYearly, title: 'Yearly', price: 'EGP 600.00', period: PlanPeriod.year);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -56,7 +56,7 @@ void main() {
 
   test('entitlement is stored on its own key, survives a restart, and damaged storage gives none', () async {
     expect((await EntitlementStore.load()).active, isFalse);
-    await EntitlementStore.save(Entitlement(active: true, productId: kProductYearly, updatedAt: DateTime(2026, 12, 4)));
+    await EntitlementStore.save(Entitlement(active: true, productId: kProductYearly, updatedAt: DateTime.now()));
     final e = await EntitlementStore.load();
     expect(e.active, isTrue);
     expect(e.productId, kProductYearly);
@@ -71,8 +71,8 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(home: SubscriptionScreen(service: FakeService([_monthly, _yearly]))));
     await t.pumpAndSettle();
-    expect(find.textContaining('EGP 99.99'), findsOneWidget);
-    expect(find.textContaining('EGP 499.99'), findsOneWidget);
+    expect(find.textContaining('EGP 150.00'), findsOneWidget);
+    expect(find.textContaining('EGP 600.00'), findsOneWidget);
     expect(find.byKey(const ValueKey('restore_purchases')), findsOneWidget);
     expect(find.byKey(const ValueKey('subscription_terms_text')), findsOneWidget);
     expect(find.byKey(const ValueKey('legal_privacy')), findsOneWidget);

@@ -34,6 +34,7 @@ import 'session_manager.dart';
 import 'ui.dart';
 import 'l10n/strings.dart';
 import 'media/rehlaty_audio_engine.dart';
+import 'subscription/service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -55,6 +56,7 @@ Future<void> main() async {
   RehlatyAudioEngine.instance.attachGameCues();
   WidgetsBinding.instance.addObserver(_AudioLifecycle());
   ConnectivityMonitor.instance.start();
+  SubscriptionBootstrap.start();
   runApp(const KidsApp());
 }
 

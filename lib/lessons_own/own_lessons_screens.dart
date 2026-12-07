@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../subscription/free_taste.dart';
+import '../subscription/gate.dart';
 import 'package:video_player/video_player.dart';
 
 import '../design/focusable_tap.dart';
@@ -65,6 +67,8 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
       });
 
   Future<void> _play(List<OwnLesson> list, int index) async {
+    if (!await ensureUnlocked(context, TasteKind.video, 'lessons', list[index].id)) return;
+    if (!mounted) return;
     await Navigator.push<void>(context, MaterialPageRoute<void>(builder: (_) => OwnLessonPlayer(playlist: list, index: index, childId: widget.child.id)));
     if (mounted) _checkRest();
   }

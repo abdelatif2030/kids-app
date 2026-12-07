@@ -20,6 +20,8 @@ import 'story_player.dart';
 import 'story_store.dart';
 import 'book_new_library.dart';
 import '../l10n/strings.dart';
+import '../subscription/free_taste.dart';
+import '../subscription/gate.dart';
 
 String _mmss(int s) =>
     '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
@@ -74,6 +76,8 @@ class _StoriesHomeScreenState extends State<StoriesHomeScreen> {
   }
 
   Future<void> _open(Story s) async {
+    if (!await ensureUnlocked(context, TasteKind.story, 'stories', s.id)) return;
+    if (!mounted) return;
     await Navigator.push(
       context,
       MaterialPageRoute(

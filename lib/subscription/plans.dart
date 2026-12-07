@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart' show kReleaseMode;
 /// The PRICE is never written here: it always comes from the store (so it follows the country and currency).
 ///
 /// OWNER TODO before this can work: create these two auto-renewing subscriptions with exactly these ids in App Store Connect
-/// and Google Play Console (target price 99.99 EGP monthly, 499.99 EGP yearly) and switch [kSubscriptionEnabled] on.
+/// and Google Play Console (target price 150 EGP monthly, 600 EGP yearly, owner decision 2026-12-07) and switch [kSubscriptionEnabled] on.
 const String kProductMonthly = 'rehlaty_monthly';
 const String kProductYearly = 'rehlaty_yearly';
 const Set<String> kProductIds = {kProductMonthly, kProductYearly};
@@ -25,7 +25,7 @@ enum PlanPeriod { month, year }
 class PlanOffer {
   final String id;
   final String title;
-  final String price; // already formatted by the store, e.g. "EGP 99.99"
+  final String price; // already formatted by the store, e.g. "EGP 150.00"
   final PlanPeriod period;
   const PlanOffer({required this.id, required this.title, required this.price, required this.period});
 }

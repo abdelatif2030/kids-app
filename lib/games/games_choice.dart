@@ -1,4 +1,7 @@
 import '../media/section_voice.dart';
+import '../subscription/free_taste.dart';
+import '../subscription/gate.dart';
+import 'fun_sections.dart' show kFunSections;
 import 'package:flutter/material.dart';
 
 import '../design/focusable_tap.dart';
@@ -93,14 +96,18 @@ const double kFunGamesAspect = 1536 / 1024;
 /// and a frost coil card made in the same style, on the softened page background with the same sign and back arrow.
 const String kFunGamesMorePicture = 'assets/games/fun_games_more.webp';
 
-void openFunGame(BuildContext context, ChildProfile? child, WebGame game) => _openGame(context, child, game);
+Future<void> openFunGame(BuildContext context, ChildProfile? child, WebGame game) => _openGame(context, child, game);
 
-void _openGame(BuildContext context, ChildProfile? child, WebGame game) {
+Future<void> _openGame(BuildContext context, ChildProfile? child, WebGame game) async {
   final age = child?.age ?? 6;
   if (age < game.minAge) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr2('اللعبة دي لما تكبر شوية!', 'This game is for a little later!'))));
     return;
   }
+  // Free Taste: only the fun-games sections are limited; learning games and the rest stay open.
+  final section = tasteSectionOfGame(game.id, [for (final s in kFunSections) MapEntry(s.id, s.games)]);
+  if (section != null && !await ensureUnlocked(context, TasteKind.game, section, game.id)) return;
+  if (!context.mounted) return;
   Navigator.push(
     context,
     MaterialPageRoute<void>(
