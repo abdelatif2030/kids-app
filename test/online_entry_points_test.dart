@@ -91,6 +91,13 @@ void main() {
         await show(t, const SettingsScreen(), lang: lang);
         await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 100)));
         await t.pump(const Duration(milliseconds: 300));
+        final more = find.byKey(const ValueKey('more_settings')); // the teachers row lives under the collapsed advanced section
+        await t.scrollUntilVisible(more, 300);
+        final moreTitle = find.text(lang == 'ar' ? 'المزيد (للمتقدمين)' : 'More (advanced)');
+        await t.ensureVisible(moreTitle);
+        await t.pumpAndSettle();
+        await t.tap(moreTitle);
+        await t.pumpAndSettle();
         final row = find.ancestor(of: find.byIcon(Icons.school_rounded), matching: find.byType(ParentRow));
         await t.scrollUntilVisible(row.first, 200, scrollable: find.byType(Scrollable).first);
         expect(find.text(lang == 'ar' ? 'ليس جزءاً من هذا الإصدار — يأتي لاحقاً' : 'Not part of this version — planned for later'), findsWidgets); // the tile itself already says so

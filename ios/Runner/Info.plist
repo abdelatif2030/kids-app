@@ -67,6 +67,12 @@
 	</array>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Rehlaty uses on-device speech recognition so a parent can say a note about their child instead of typing it. Nothing is stored or sent.</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used only when a parent starts a family video call or takes a profile photo. Nothing is recorded or stored.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>A parent can choose a picture from the photo library for a child's profile. The picture stays on this device.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>The microphone is used only while a parent dictates a note. Nothing is stored or sent.</string>
 </dict>

@@ -20,7 +20,14 @@ pluginManagement {
 plugins {
     id("dev.flutter.flutter-plugin-loader") version "1.0.0"
     id("com.android.application") version "9.1.0" apply false
+    id("com.android.asset-pack") version "9.1.0" apply false
     id("org.jetbrains.kotlin.android") version "2.4.0" apply false
 }
 
 include(":app")
+
+// Store builds only (tool/store_asset_pack.sh prepare): the big game/story/voice assets go into an install-time Play Asset Delivery
+// pack so the base module stays under Google Play's 200 MB limit. Without the staged folder nothing changes.
+if (file("rehlaty_content/src/main/assets").exists()) {
+    include(":rehlaty_content")
+}

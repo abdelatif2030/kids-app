@@ -621,6 +621,14 @@ class Game {
       grid.style.setProperty('--th', `${Math.floor(best.th)}px`);
       grid.style.setProperty('grid-template-columns', `repeat(${best.c}, ${Math.floor(best.tw)}px)`, 'important');
       grid.style.gap = `${gap}px`;
+      // A long name (for example «Berufe, Musik und Wetter») must stay inside its card: shrink that card's text step by step until it fits.
+      for (const t of grid.children) {
+        t.style.removeProperty('--k');
+        let k = 1;
+        // measure the text itself (a Range), because the label's box can be squeezed while its text still runs out of the card
+        const textBottom = () => { let m = 0; for (const e of t.querySelectorAll('.lw-bi em,.lw-bi small,span')) { const r = document.createRange(); r.selectNodeContents(e); m = Math.max(m, r.getBoundingClientRect().bottom); } return m; };
+        while (textBottom() > t.getBoundingClientRect().bottom - Math.max(8, t.clientHeight * 0.1) && k > 0.45) { k -= 0.05; t.style.setProperty('--k', k.toFixed(2)); }
+      }
       return true;
     };
     requestAnimationFrame(() => { fit(); });
@@ -1709,8 +1717,8 @@ const CSS = `
 .lw-fit .lw-tile{width:var(--tw) !important;height:var(--th) !important;min-width:0 !important;min-height:0 !important;padding:calc(var(--th)*.04) calc(var(--tw)*.03) !important;gap:calc(var(--th)*.02);border-radius:calc(var(--th)*.16) !important}
 .lw-fit .lw-tile i:not(.lw-ic){width:calc(var(--th)*.4);height:calc(var(--th)*.4);font-size:calc(var(--th)*.24) !important}
 .lw-fit .lw-tile i.lw-ic{width:calc(var(--th)*.42) !important;height:calc(var(--th)*.42) !important}
-.lw-fit .lw-tile span{font-size:calc(var(--th)*.15) !important}
-.lw-fit .lw-bi em{font-size:calc(var(--th)*.16) !important}.lw-fit .lw-bi small{font-size:calc(var(--th)*.095) !important}
+.lw-fit .lw-tile span{font-size:calc(var(--th)*.15*var(--k,1)) !important}
+.lw-fit .lw-bi em{font-size:calc(var(--th)*.16*var(--k,1)) !important}.lw-fit .lw-bi small{font-size:calc(var(--th)*.095*var(--k,1)) !important}
 .lw-fit .lw-tile b{width:calc(var(--th)*.2) !important;height:calc(var(--th)*.2) !important;font-size:calc(var(--th)*.12) !important}
 .lw-fit .lw-tile u{font-size:calc(var(--th)*.2) !important}
 .lw-fit .lw-lsec small{font-size:calc(var(--th)*.1) !important;padding:0 calc(var(--th)*.06)}

@@ -28,3 +28,10 @@ Voices inside the app go from 1,225 MB to 259 MB. Arabic still works offline. En
 
 ## Not yet measured (needs a Release build on the owner's machine)
 Real installed size, first-launch time on a weak phone, FPS and heat on a real device.
+
+## Android store build: measured 2026-12-06 (Play Asset Delivery, built and measured)
+`bash tool/store_asset_pack.sh prepare` then `flutter build appbundle --release` then `bash tool/store_asset_pack.sh restore`.
+- The script stages every folder under `assets/games/` plus `assets/book_stories` and `book_stories_90` as HARD LINKS in `android/rehlaty_content` (an install-time asset pack, module `:rehlaty_content`, wired in `settings.gradle.kts` and `app/build.gradle.kts` only when the staged folder exists) and removes those entries from `pubspec.yaml` for the build only. English, German, French and Italian clips are not in the pack: they load from the R2 bucket (`window.__learnVoiceBases`), so those four languages need the internet the first time (device voice is the offline fallback). Arabic stays inside the pack, offline.
+- Result (AAB 800 MB, `build/rehlaty-release-1.0.0+1.aab`): base module 80 MB compressed (limit 200 MB), pack `rehlaty_content` 711 MB (install-time limit 1 GB), 9,617 Arabic clips in the pack, 0 en/de/fr/it clips. minSdk 24, targetSdk 36, permissions INTERNET, ACCESS_NETWORK_STATE, BILLING.
+- NOT verified on a device: that the app and the WebView games read the pack's files (Play merges install-time packs into the app's AssetManager, so the same `flutter_assets/...` paths should work). Test on a real phone through Play internal testing before anything else. Run `restore` after every build: it puts `pubspec.yaml` back.
+- Disk: a build needs several GB free on C:.

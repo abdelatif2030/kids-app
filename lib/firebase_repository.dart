@@ -5,7 +5,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
 import 'package:crypto/crypto.dart' show sha256;
-import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'dart:math' show Random;
 
@@ -114,24 +113,10 @@ class FirebaseTeacherRepository implements TeacherRepository {
 
   @override
   Future<void> signInWithGoogle({required UserRole role}) => _guard(() async {
-        UserCredential cred;
-        try {
-          if (kIsWeb) {
-            // On the web Firebase opens Google's own pop-up (no extra client id in the page needed).
-            cred = await _auth.signInWithPopup(GoogleAuthProvider());
-          } else {
-            final google = GoogleSignIn.instance;
-            await google.initialize();
-            final account = await google.authenticate();
-            final idToken = account.authentication.idToken;
-            if (idToken == null) throw AccountException(loc('تعذر إكمال العملية، حاول مرة أخرى'));
-            cred = await _auth.signInWithCredential(GoogleAuthProvider.credential(idToken: idToken));
-          }
-        } on GoogleSignInException catch (e) {
-          throw AccountException(e.code == GoogleSignInExceptionCode.canceled
-              ? tr2('تم إلغاء الدخول', 'Sign-in was cancelled')
-              : loc('تعذر إكمال العملية، حاول مرة أخرى'));
-        }
+        // Google Play Families Policy: an app for children must not ship the Google Sign-In SDK, so the phone app has no Google
+        // sign-in. On the web Firebase opens Google's own pop-up (no SDK in the app).
+        if (!kIsWeb) throw AccountException(tr2('الدخول بجوجل غير متاح في التطبيق', 'Google sign-in is not available in the app'));
+        final cred = await _auth.signInWithPopup(GoogleAuthProvider());
         final user = cred.user!;
         final doc = _db.collection('users').doc(user.uid);
         // A brand-new Google account gets a users/{uid} record with the chosen role; an existing one is left as it is.
@@ -205,21 +190,11 @@ class FirebaseTeacherRepository implements TeacherRepository {
           }
           rethrow;
         }
-        if (!kIsWeb) {
-          try {
-            await GoogleSignIn.instance.signOut();
-          } catch (_) {}
-        }
       });
 
   @override
   Future<void> signOut() async {
     await _auth.signOut();
-    if (!kIsWeb) {
-      try {
-        await GoogleSignIn.instance.signOut();
-      } catch (_) {}
-    }
   }
 
   @override

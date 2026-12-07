@@ -57,6 +57,11 @@ android {
         versionName = flutter.versionName
     }
 
+    // Install-time asset pack (only present when tool/store_asset_pack.sh prepare staged it).
+    if (rootProject.findProject(":rehlaty_content") != null) {
+        assetPacks += listOf(":rehlaty_content")
+    }
+
     signingConfigs {
         create("release") {
             if (keyProps.containsKey("storeFile")) {

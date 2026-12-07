@@ -37,11 +37,14 @@ class TermsScreen extends StatelessWidget {
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [
+          // The publisher fills kPublisherContact (name and e-mail) before publishing; until then the draft note stays.
           Card(
-            color: const Color(0xFFFFF4D6),
+            color: kPublisherContact.isEmpty ? const Color(0xFFFFF4D6) : null,
             child: Padding(
               padding: const EdgeInsets.all(12),
-              child: Text(tr2('مسودة: اسم الجهة المسؤولة وبريد التواصل يُضافان قبل النشر.', 'Draft: the responsible party\'s name and contact e-mail are added before publishing.')),
+              child: Text(kPublisherContact.isEmpty
+                  ? tr2('مسودة: اسم الجهة المسؤولة وبريد التواصل يُضافان قبل النشر.', 'Draft: the responsible party\'s name and contact e-mail are added before publishing.')
+                  : tr2('الجهة المسؤولة والتواصل: $kPublisherContact', 'Publisher and contact: $kPublisherContact')),
             ),
           ),
           const SizedBox(height: 8),
@@ -63,6 +66,9 @@ class TermsScreen extends StatelessWidget {
 }
 
 /// Privacy policy + terms, one tap away. Put it on every sign-up / sign-in / purchase screen (Apple review rule).
+/// Name and contact e-mail of the publisher, shown on the terms page. EMPTY until the owner supplies the real values (never invented).
+const String kPublisherContact = '';
+
 class LegalLinks extends StatelessWidget {
   final Color? color;
   const LegalLinks({super.key, this.color});

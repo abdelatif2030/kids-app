@@ -8,24 +8,24 @@ Draft answers. Latest owner decision: **Release 1 is offline; every online featu
 | Child nickname, age, progress, drawings, notes, settings | `shared_preferences` on the device (Android backup disabled) | No |
 | Parent PIN (hashed with salt) | Keychain / Keystore via secure storage | No |
 | Optional child photo | device only, parent consent switch | No |
-| Videos | YouTube's official player loads the video; thumbnails come from `img.youtube.com` | Yes: requests to YouTube/Google when a child watches an approved video or sees its thumbnail (IP address and the video id). No account, no app identifier is sent by the app. |
+| Lesson videos and voices | the owner's own lesson videos from one storage address; English/German/French/Italian voice clips from the owner's Cloudflare R2 bucket (no YouTube) | Yes: the host sees the device's IP address and the file requested when a child plays them. No account, name, age or app identifier is sent. |
 | Speech dictation (parent notes) | on-device recognizer requested | No (if the on-device pack is missing the feature says it is unavailable) |
 | Plan assistant AI | OFF by default; no endpoint in the build | No |
 | Analytics, advertising, crash reporting SDKs | none | No |
 | Account, e-mail, chat, calls | online features OFF | No |
 
 ## 2. Google Play Data safety (default build)
-- Data collected: **none** by the app. Data shared: **none** by the app (YouTube playback is the user's connection to YouTube; mention it in the policy and the description).
+- Data collected: **none** by the app. Data shared: **none** by the app (lesson videos and voice files are plain file requests to the owner's storage; mention them in the policy).
 - Encrypted in transit: yes (HTTPS). Deletion: the parent can delete a child or all data inside the app.
-- Permissions declared (Release 1, offline): INTERNET, RECORD_AUDIO (parent dictation only, requested when the dictation button is pressed), MODIFY_AUDIO_SETTINGS, ACCESS_NETWORK_STATE. **CAMERA and CHANGE_NETWORK_STATE were removed** (owner decision after the offline audit; nothing offline uses them). Re-add CAMERA when video calls are enabled in the online phase.
-- **Families / target audience:** declare ages 5 and under and 6-8 as applicable (the product is 1-6; Play may offer "5 and under" and "6-8"). No ads; no SDK that is not approved for children; YouTube embedded player: follow the YouTube API Services terms and the Families policy on embedded content.
+- Permissions declared (Release 1, offline): INTERNET, ACCESS_NETWORK_STATE, BILLING (paid plans are switched off in Release 1). RECORD_AUDIO, CAMERA and MODIFY_AUDIO_SETTINGS are removed from the merged manifest. **CAMERA and CHANGE_NETWORK_STATE were removed** (owner decision after the offline audit; nothing offline uses them). Re-add CAMERA when video calls are enabled in the online phase.
+- **Families / target audience:** declare ages 5 and under and 6-8 as applicable (the product is 1-8; Play may offer "5 and under" and "6-8"). No ads; no SDK that is not approved for children. Google Sign-In is NOT in the phone app (Families policy).
 - Content rating questionnaire: no violence, no purchases, no user-to-user content in the default build.
 - Privacy policy URL: required; text in `docs/PRIVACY_POLICY_DRAFT.md` (needs publisher name, contact, legal review, and a hosted page).
 - Account deletion section: not applicable while no account can be created. **Becomes mandatory if the online features are enabled** (see `docs/FIREBASE_AND_ACCOUNTS.md`).
 
 ## 3. Apple App Privacy ("nutrition label") and review (default build)
 - Data collection: **Data Not Collected** is the honest answer for the default build; tracking: **No**. Add `PrivacyInfo.xcprivacy` to the Xcode project (`docs/IOS_RELEASE.md`).
-- Usage strings present: camera, microphone, speech recognition. Explain them in the review notes ("optional, off in this release").
+- Usage strings present: camera, photo library, microphone, speech recognition (required because the plugins are linked). Explain them in the review notes ("optional, off in this release").
 - Age rating: the questionnaire will give 4+; choosing the **Kids Category** (5 and under / 6-8) adds rules: no third-party analytics/ads, no links out without a parental gate, no external purchase. The YouTube web player is third-party web content; this is the main risk for Kids Category review. Decision for the owner (A8).
 - Parental gate: the parent area uses a PIN (and a multiplication question before the PIN is set). Apple's parental-gate expectation applies to links out and purchases; the app has neither.
 - Export compliance (encryption): owner's decision (A9); not set in `Info.plist`.

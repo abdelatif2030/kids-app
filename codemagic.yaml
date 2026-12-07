@@ -1,0 +1,49 @@
+# iOS release build for Rehlaty on Codemagic (macOS cloud, no Mac needed).
+# NOTHING here is a secret. Before the first run the owner must, in the Codemagic UI:
+#   1. Connect the Git repository.
+#   2. Teams > Integrations > App Store Connect: add an API key (Issuer ID, Key ID, .p8) under the name  rehlaty_asc
+#   3. Fill the three values marked OWNER below (bundle id is already com.rehlaty.app).
+# Steps and checks: docs/IOS_BUILD_CI.md
+workflows:
+  ios-release:
+    name: Rehlaty iOS release (TestFlight)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      app_store_connect: rehlaty_asc
+    environment:
+      xcode: latest          # Apple requires the iOS 26 SDK (Xcode 26) for uploads; check the pick in the build log
+      flutter: stable
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.rehlaty.app
+      vars:
+        BUNDLE_ID: com.rehlaty.app
+        LEARN_VOICE_R2_URL: https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev
+    scripts:
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Flutter packages
+        script: flutter packages pub get
+      - name: Voices of en/de/fr/it stream from R2 (keeps the app small)
+        script: bash tool/ios_remote_voices.sh prepare
+      - name: Build number from TestFlight
+        script: |
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          echo "BUILD_NUMBER=$((LATEST + 1))" >> $CM_ENV
+      - name: Build IPA
+        script: |
+          flutter build ipa --release --no-pub \
+            --build-number=$BUILD_NUMBER \
+            --export-options-plist=/Users/builder/export_options.plist
+      - name: Put the repo files back
+        script: bash tool/ios_remote_voices.sh restore
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true      # TestFlight only. Submitting for App Review stays a manual step.
+        # OWNER: APP_STORE_APPLE_ID (the numeric app id from App Store Connect) goes in the group of environment variables in Codemagic, not in this file.

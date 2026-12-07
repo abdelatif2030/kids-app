@@ -39,6 +39,7 @@ Rect _r(WidgetTester t, String key) => t.getRect(find.byKey(ValueKey(key)));
 
 void main() {
   setUp(() async {
+    debugGoogleSignInOverride = true; // the web build shows the Google button; tests run on the VM
     SharedPreferences.setMockInitialValues({});
     await AppLocale.instance.set('ar');
   });

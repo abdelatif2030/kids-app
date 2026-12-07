@@ -230,7 +230,8 @@ void main() {
       expect(find.text('ما لا نفعله أبداً'), findsOneWidget);
       expect(find.textContaining('لا إعلانات ولا تتبع'), findsOneWidget);
       expect(find.textContaining('لا يحتوي التطبيق على أي محتوى من YouTube'), findsOneWidget); // not hidden
-      expect(find.textContaining('docs/PRODUCTION.md'), findsOneWidget);
+      expect(find.textContaining('تُحمَّل عند الحاجة'), findsOneWidget); // honest note: foreign voices and lesson videos stream from our storage
+      expect(find.textContaining('docs/PRODUCTION.md'), findsNothing); // no developer note in a store build
     });
 
     testWidgets('reset deletes the children and their data but keeps the PIN and limits',

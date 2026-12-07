@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -882,7 +883,11 @@ class _RegisterPictureScreenState extends State<RegisterPictureScreen> {
 /// otherwise [HomeEntry]. Release 1 is offline, so there the start screen is simply the first page.
 /// Apple rule 4.8: Google sign-in on iPhone must come with Sign in with Apple. Both are offered now (the Apple button sits right under
 /// the Google one wherever Google is shown). The Apple button needs the setup in docs/APPLE_SIGN_IN_SETUP.md to work for real.
-bool get kGoogleSignInAllowed => true;
+/// Web only: the phone app does not ship the Google Sign-In SDK (Google Play Families Policy, apps for children).
+/// Tests run outside the browser, so they can force it on.
+@visibleForTesting
+bool? debugGoogleSignInOverride;
+bool get kGoogleSignInAllowed => debugGoogleSignInOverride ?? kIsWeb;
 bool get kAppleSignInAllowed => kGoogleSignInAllowed;
 
 class AuthGate extends StatefulWidget {

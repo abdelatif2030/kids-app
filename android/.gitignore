@@ -12,3 +12,5 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+# staged by tool/store_asset_pack.sh (a copy of the big assets, never committed)
+rehlaty_content/src/

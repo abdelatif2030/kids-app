@@ -14,9 +14,10 @@ the parent PIN (kept in the device's secure storage). Optional: an avatar pictur
 this device. A parent can export or delete one child's data, or all data, in Parent settings.
 
 ## Videos
-Lessons can play videos from a list of candidates that a **parent must review and approve** before any child can see them (the app has not verified them; the parent decides). A parent can also add one exact YouTube video link. They are played with YouTube's official player, so YouTube/Google may
-process data about playback under their own policy ([link to Google's privacy policy]). We cannot remove YouTube's
-branding or its own notices. The child cannot search YouTube or follow links out of the app.
+The app shows no third-party videos and no YouTube content. The only videos are the owner's own lesson videos, streamed from the owner's own storage (one address, set in the app). A parent can hide any video. The child cannot search or follow links out of the app. The storage host receives the device's IP address and the file requested, like any web request; no account, child name or age is sent.
+
+## Lesson voices
+Arabic lesson voices are inside the app. English, German, French and Italian voice clips are downloaded from the owner's Cloudflare R2 storage when a child plays that language (the clip file name only; no account, name or age is sent). Cloudflare, like any host, sees the device's IP address. Without internet the app uses the device's own voice.
 
 ## Device voice and printing
 Spoken words use the voice built into the device. Printing or sharing a worksheet uses the system dialogs; the file is
@@ -43,6 +44,6 @@ Last updated: [date].
 - **Publisher:** [your legal name, individual], contact [your support e-mail]. (Not filled in: I do not invent personal details.)
 - **Online features (family messages, voice messages, calls, teacher service):** these are prepared but **switched off in this version** until the service is connected and verified. If they are switched on in a later version this policy will be updated first. When on: an adult account (e-mail, display name), messages and short voice messages between the parent and relatives the parent approved (kept up to 14 days for voice), call signalling (calls go directly between devices; the network address is visible to the other device and to the connection helper servers), and, for teachers, a profile and optional CV. No data about a child other than the nickname the parent chose is sent. Children never create accounts.
 - **Permissions (this offline version):** the microphone is used only when a parent presses the dictation button (recognised on the device; nothing stored or sent); the app declares no camera permission and does not use the camera; it never listens in the background. (A future online version would ask for the microphone and camera only when a voice message or call starts, and this policy will be updated first.)
-- **Videos:** a parent approves each video; videos and thumbnails load from YouTube (Google may receive the viewer's IP address and the video id); the app cannot remove YouTube's branding or advertisements. [Add: whether the videos are marked made-for-kids by their owners cannot be verified by the app.]
+- **Videos:** no YouTube or third-party video. The only videos are the owner's own lessons streamed from the owner's own storage; a parent can hide any video. (Replaced 2026-12-07: the older text here wrongly said videos load from YouTube.)
 - **Deletion:** a parent can delete a child or all local data in the app. Deleting an online account is not available yet (it will be before online features are enabled).
 - **Unresolved for counsel:** COPPA/GDPR-K treatment of child-directed apps with embedded third-party video; retention periods; legal basis; international transfers (Google/Firebase); EU/UK representative and "trader" status.

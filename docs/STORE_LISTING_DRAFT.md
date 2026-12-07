@@ -2,42 +2,40 @@
 
 Rules for this text: describe only what the app really does today; no claim of review, safety certification, recorded voices, or online features that are not switched on; no medical or learning-outcome promises. Keep these edits true if the build changes (see "What not to write").
 
-## Facts to keep consistent
-App name **Rehlaty (رحلتي)** · Publisher: individual (your legal name) · Ages **1-6** · Languages **Arabic and English** · Landscape · Works offline except videos · No ads, no tracking, no in-app purchases · Parent area behind a PIN · Parents approve every video.
+## Facts to keep consistent (updated 2026-12-06)
+App name **Rehlaty (رحلتي)** · Publisher: individual (your legal name) · Ages **1-8** (owner decision 2026-11-28) · Interface **Arabic and English**; learning words in Arabic, English, German, French and Italian · Landscape · Arabic voices and games work offline; the English/German/French/Italian voices and the owner's lesson videos need the internet · No ads, no tracking, no in-app purchases in Release 1 (the paid plans are switched off) · No YouTube · Parent area behind a PIN · Voices are synthetic (generated), not recorded by actors.
 
 ## English (draft)
-**Title (<= 30):** Rehlaty - Kids Learning 1-6
-**Short description (<= 80):** Arabic and English learning games, stories and activities for ages 1-6.
+**Title (<= 30):** Rehlaty - Kids Learning 1-8
+**Short description (<= 80):** Learning games, stories and activities in Arabic and more languages, ages 1-8.
 **Full description:**
-Rehlaty is a learning journey for children aged 1 to 6, made for parents and children to use together. It is designed in Arabic and English and works without internet for most activities.
-- Learning games for letters, numbers, shapes, colours, listening and thinking, with gentle encouragement and no losing.
-- Original stories, including "choose your path" stories, and bedtime sounds.
-- A friendly companion (Adam or Nour) who says short, ready-made sentences.
-- A growing world, weekly adventures, a sticker album and an achievement museum that only show what your child really did.
-- Everyday-life activities to do together with a grown-up, with safety notes.
-- A parent area (PIN protected): progress, daily time limit and quiet hours, printable worksheets, data export and deletion.
-- Videos: your child sees only lessons that **you** have previewed and approved. Nothing is approved by default. Videos play in YouTube's official player and need internet.
-- No ads, no tracking, no purchases. Child information stays on the device.
-Voices use your phone's text-to-speech voice. Online features (family messages and calls, teacher service) are not part of this version unless this listing says otherwise.
+Rehlaty is a learning journey for children aged 1 to 8, made for parents and children to use together. The app is in Arabic and English, and children can also meet first words in English, German, French and Italian.
+- Learning games for letters, numbers, shapes, colours, animals, listening and thinking, with gentle encouragement and no losing.
+- Fun games to play and enjoy: racing, adventures, farms and puzzles, with no scores that punish and no ads.
+- Lessons on topics from everyday life, with voices that say each word.
+- Original stories for bedtime and for learning.
+- A parent area (PIN protected): progress, a daily time limit and quiet hours, printable worksheets, data export and deletion.
+- No ads, no tracking, no links out of the child screens. Child information stays on the device.
+Arabic voices are inside the app. Voices for other languages and the lesson videos are loaded from the internet when a child plays them. All voices are synthetic.
 
 ## Arabic (draft)
-**العنوان:** رحلتي - تعلّم للأطفال ١-٦
-**وصف قصير:** ألعاب وقصص وأنشطة تعليمية بالعربية والإنجليزية للأطفال من سنة إلى ٦ سنوات.
+**العنوان:** رحلتي - تعلّم للأطفال ١-٨
+**وصف قصير:** ألعاب وقصص وأنشطة تعليمية بالعربية ولغات أخرى للأطفال من سنة إلى ٨ سنوات.
 **الوصف الكامل:**
-رحلتي رحلة تعلّم للأطفال من سنة إلى ٦ سنوات، مصمَّمة ليستخدمها الأهل مع أطفالهم. بالعربية والإنجليزية، وأغلب الأنشطة تعمل بلا إنترنت.
-- ألعاب تعليمية للحروف والأرقام والأشكال والألوان والاستماع والتفكير، مع تشجيع لطيف وبلا خسارة.
-- قصص أصلية، منها قصص «اختر الطريق»، وأصوات للنوم.
-- رفيق ودود (آدم أو نور) يقول جملاً قصيرة جاهزة.
-- عالم ينمو، ومغامرات أسبوعية، وألبوم ملصقات ومتحف إنجازات يعرض فقط ما أنجزه طفلك فعلاً.
-- أنشطة من الحياة اليومية مع شخص بالغ، مع ملاحظات للسلامة.
+رحلتي رحلة تعلّم للأطفال من سنة إلى ٨ سنوات، مصمَّمة ليستخدمها الأهل مع أطفالهم. التطبيق بالعربية والإنجليزية، ويتعرّف الطفل أيضاً على أولى الكلمات بالإنجليزية والألمانية والفرنسية والإيطالية.
+- ألعاب تعليمية للحروف والأرقام والأشكال والألوان والحيوانات والاستماع والتفكير، مع تشجيع لطيف وبلا خسارة.
+- ألعاب للتسلية: سباقات ومغامرات ومزارع وألغاز، بلا إعلانات.
+- دروس من الحياة اليومية بأصوات تنطق كل كلمة.
+- قصص أصلية للنوم وللتعلّم.
 - منطقة للأهل محمية برقم سري: المتابعة، وحد الوقت اليومي، وأوراق للطباعة، وتصدير البيانات وحذفها.
-- الفيديوهات: لا يرى طفلك إلا الدروس التي عاينتَها ووافقتَ عليها أنت. لا شيء مقبول افتراضياً. تُعرض عبر مشغّل يوتيوب الرسمي وتحتاج إلى إنترنت.
-- بلا إعلانات ولا تتبّع ولا مشتريات. معلومات الطفل تبقى على الجهاز.
-الأصوات من صوت الهاتف (تحويل النص إلى كلام). الخدمات عبر الإنترنت (رسائل ومكالمات العائلة وخدمة المدرّسين) ليست جزءاً من هذا الإصدار ما لم يُذكر خلاف ذلك في هذه الصفحة.
+- بلا إعلانات ولا تتبّع ولا روابط خارجية في شاشات الطفل. معلومات الطفل تبقى على الجهاز.
+الأصوات العربية داخل التطبيق. أصوات اللغات الأخرى وفيديوهات الدروس تُحمَّل من الإنترنت عند لعب الطفل. كل الأصوات مولَّدة صناعياً.
 
 ## What NOT to write (until it is true and verified)
 - "All videos are reviewed / safe / curated by experts" (none is verified; the parent reviews).
-- "Professional voices / recorded by actors" (device text-to-speech only).
+- "Professional voices / recorded by actors" (the voices are synthetic; say so).
+- "Works fully offline" (foreign-language voices and lesson videos need the internet).
+- Any YouTube wording (the app has no YouTube content).
 - "Chat with grandparents / video calls / find a teacher" (online features are behind the closed release gate).
 - "Sign in with Google/Apple", "push notifications", "cloud sync".
 - "Approved by Google/Apple", "COPPA/GDPR-K compliant", or any legal or medical claim.
@@ -50,9 +48,9 @@ Google Play: Education; target audience 5 and under and 6-8 (declare honestly; F
 | Requirement or risk | The app today | Assessment |
 |---|---|---|
 | No third-party advertising or analytics | none | meets |
-| No links out or purchases without a parental gate | no external links on child screens; YouTube title/logo/end-screen suggestions are blocked by `safe_player.dart` (written without a device, NOT verified) | **needs device proof** |
-| Third-party web content | the embedded YouTube iframe player is third-party web content; it can show YouTube's own advertisements and branding (kept on purpose: removing them is forbidden by the project rules) | **main risk**: Apple may refuse, and YouTube terms for child-directed use must be satisfied |
+| No links out or purchases without a parental gate | no external links on child screens; the game WebViews are locked to the bundled pages (`web_game_view_io.dart` blocks every other address) | meets (confirm on a device) |
+| Third-party web content | none: no YouTube and no embedded third-party pages; audio files (not pages) load from the owner's R2 bucket | meets |
 | Parental gate | PIN for the parent area; multiplication question before the first PIN; a parent approves each video | likely meets; Apple may test it |
 | Human interaction / communication | family chat/calls exist in code but are behind the closed gate | if enabled in the first build, Kids Category review is much harder |
 | Privacy | no data collected in the default build; manifest present | meets for the default build |
-| **Recommendation** | Release 1: **normal Education category**, age rating by questionnaire, gate closed, YouTube only after parent approval. Consider Kids Category later, after (a) real-device proof of the player restrictions, (b) a decision on whether to keep YouTube, (c) reading Apple's current guidelines 1.3 and 5.1.4 with App Review's feedback. | owner's decision |
+| **Recommendation** | Release 1: **Education category**, age rating by questionnaire. Kids Category is now realistic (no YouTube, no ads, no analytics, no Google Sign-In in the phone app): read Apple's guidelines 1.3 and 5.1.4 and decide; if chosen, the paid plans (when switched on) must sit behind the parental gate. | owner's decision |

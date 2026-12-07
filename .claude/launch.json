@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "games-static", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8100", "--directory", "assets/games"], "port": 8100 },
+    { "name": "games-integrate", "runtimeExecutable": "python", "runtimeArgs": ["-m", "http.server", "8101", "--directory", "../rehlaty_integrate/assets/games"], "port": 8101 }
+  ]
+}

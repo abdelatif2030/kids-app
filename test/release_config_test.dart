@@ -57,10 +57,10 @@ void main() {
       final ignore = read('android/.gitignore');
       expect(ignore, contains('key.properties'));
       expect(ignore, contains('*.jks'));
-      expect(File('android/key.properties').existsSync(), isFalse);
-      for (final f in Directory('android').listSync(recursive: true).whereType<File>()) {
-        final n = f.path.toLowerCase();
-        expect(n.endsWith('.jks') || n.endsWith('.keystore'), isFalse, reason: f.path);
+      // The owner's real key may sit on this disk (git-ignored); what must hold is that git does not track any key material.
+      final tracked = Process.runSync('git', ['ls-files', 'android']).stdout.toString().toLowerCase().split(RegExp(r'\r?\n'));
+      for (final n in tracked) {
+        expect(n.endsWith('.jks') || n.endsWith('.keystore') || n.endsWith('key.properties'), isFalse, reason: n);
       }
     });
 
@@ -72,10 +72,12 @@ void main() {
   });
 
   group('ios', () {
-    test('privacy strings exist for the microphone and speech recognition (and none for the camera, which Release 1 does not use), the name is Rehlaty, and portrait is not offered', () {
+    test('privacy strings exist for the microphone, speech recognition, camera and photos (the camera/photo plugins are linked, so App Store Connect requires the text even while the feature is off), the name is Rehlaty, and portrait is not offered', () {
       expect(plist, contains('NSMicrophoneUsageDescription'));
       expect(plist, contains('NSSpeechRecognitionUsageDescription'));
-      expect(plist, isNot(contains('NSCameraUsageDescription')));
+      expect(plist, contains('NSCameraUsageDescription'));
+      expect(plist, contains('NSPhotoLibraryUsageDescription'));
+      expect(plist, contains('ITSAppUsesNonExemptEncryption'));
       expect(plist, contains('<key>CFBundleDisplayName</key>\n\t<string>Rehlaty</string>'));
       // iPhone is landscape only (iPad lists its own orientations, which Apple expects to include portrait unless full screen is required)
       final iphone = plist.substring(plist.indexOf('<key>UISupportedInterfaceOrientations</key>'), plist.indexOf('<key>UISupportedInterfaceOrientations~ipad</key>'));
