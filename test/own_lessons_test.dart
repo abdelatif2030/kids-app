@@ -70,6 +70,25 @@ void main() {
       expect(l[1].fitsAge(4), isTrue);
     });
 
+    test('videoPortrait is optional: read and resolved when it is there, ignored when it is missing, empty or unsafe', () {
+      final l = OwnLessons.parse(
+          _json([
+            {'id': 'both', 'title': 'نسختين', 'video': 'videos/both.mp4', 'videoPortrait': 'videos/both_portrait.mp4', 'poster': 'posters/both.jpg'},
+            {'id': 'land', 'title': 'عرضي بس', 'video': 'videos/land.mp4', 'poster': 'posters/land.jpg'},
+            {'id': 'blank', 'title': 'فاضي', 'video': 'videos/blank.mp4', 'videoPortrait': '', 'poster': 'posters/blank.jpg'},
+            {'id': 'sneaky', 'title': 'مش مسموح', 'video': 'videos/sneaky.mp4', 'videoPortrait': '../secret.mp4', 'poster': 'posters/sneaky.jpg'},
+            {'id': 'absolute', 'title': 'مش مسموح', 'video': 'videos/abs.mp4', 'videoPortrait': 'https://evil.example/x.mp4', 'poster': 'posters/abs.jpg'},
+          ]),
+          _base);
+      expect(l.map((e) => e.id), ['both', 'land', 'blank', 'sneaky', 'absolute'], reason: 'a bad portrait value never drops the lesson');
+      expect(l.first.videoPortrait.toString(), 'https://videos.example.org/videos/both_portrait.mp4');
+      expect(l.first.video.toString(), 'https://videos.example.org/videos/both.mp4', reason: 'video stays the landscape file');
+      expect(l[1].videoPortrait, isNull, reason: 'an entry with no videoPortrait behaves exactly as before');
+      expect(l[2].videoPortrait, isNull);
+      expect(l[3].videoPortrait, isNull);
+      expect(l[4].videoPortrait, isNull);
+    });
+
     test('bad entries are skipped and never throw: bad ids, duplicates, absolute or sneaky paths, empty titles', () {
       final text = _json([
         {'id': 'ok_1', 'title': 'جيد', 'video': 'videos/a.mp4', 'poster': 'posters/a.jpg'},

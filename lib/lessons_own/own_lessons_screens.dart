@@ -225,7 +225,11 @@ class _LessonCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Center(
+                  // The bottom-start corner, clear of the duration chip at the bottom-end. The middle of the poster
+                  // belongs to the lesson's own letter or picture, so the play disc no longer sits on top of it.
+                  PositionedDirectional(
+                    bottom: 6,
+                    start: 6,
                     child: Container(
                       width: 52,
                       height: 52,
@@ -317,20 +321,43 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
   Timer? _next; // the next lesson starts by itself a moment after one ends
   Timer? _hide; // landscape: the controls fade away a moment after the video plays
   bool _ctl = true;
+  bool _upright = false; // the phone is held upright: the portrait cut plays when the lesson has one
+  bool _opened = false; // the first file is opened once, from didChangeDependencies, where the screen size is known
   final _played = Stopwatch(); // time the video was really playing (not dragged)
   final _session = SessionManager.instance;
 
   OwnLesson get _lesson => widget.playlist[_i];
 
+  /// The file to play: [OwnLesson.videoPortrait] while the phone is upright and the lesson has one, and
+  /// [OwnLesson.video] (the landscape file) every other time.
+  Uri get _source => _upright && _lesson.videoPortrait != null ? _lesson.videoPortrait! : _lesson.video;
+
   @override
   void initState() {
     super.initState();
     _session.reason.addListener(_timeUp);
-    _open();
   }
 
-  Future<void> _open() async {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final size = MediaQuery.sizeOf(context);
+    final upright = size.height > size.width;
+    if (!_opened) {
+      _opened = true;
+      _upright = upright;
+      _open();
+      return;
+    }
+    if (upright == _upright) return;
+    _upright = upright;
+    // Turned while watching: a lesson with both cuts switches to the one that fits, from where it had reached.
+    if (_lesson.videoPortrait != null) _open(keepPosition: true);
+  }
+
+  Future<void> _open({bool keepPosition = false}) async {
     final old = _c;
+    final at = keepPosition ? (old?.value.position ?? Duration.zero) : Duration.zero;
     _rewarded = false;
     _next?.cancel();
     _next = null;
@@ -344,10 +371,15 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
     old?.removeListener(_tick);
     unawaited(old?.dispose());
     try {
-      final c = VideoPlayerController.networkUrl(_lesson.video, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      final c = VideoPlayerController.networkUrl(_source, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
       _c = c;
       await c.initialize().timeout(const Duration(seconds: 20));
       if (!mounted || _c != c) return;
+      if (at > Duration.zero) {
+        try {
+          await c.seekTo(at);
+        } catch (_) {}
+      }
       c.addListener(_tick);
       setState(() {});
       try {
@@ -562,7 +594,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
                           const SizedBox(height: 10),
                           Text(tr2('تعذّر تشغيل الفيديو. تحقق من الإنترنت.', 'The video could not play. Check the internet.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 18)),
                           const SizedBox(height: 14),
-                          FilledButton.icon(key: const ValueKey('player_retry'), onPressed: _open, icon: const Icon(Icons.refresh_rounded), label: Text(tr2('حاول مرة أخرى', 'Try again'))),
+                          FilledButton.icon(key: const ValueKey('player_retry'), onPressed: () => _open(), icon: const Icon(Icons.refresh_rounded), label: Text(tr2('حاول مرة أخرى', 'Try again'))),
                         ]),
                       )
                     : !ready

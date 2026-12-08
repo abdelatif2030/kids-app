@@ -49,8 +49,12 @@ class OwnLesson {
   final int maxAge;
   final int durationSec;
   final Uri video;
+
+  /// The same lesson cut for a phone held upright, when the owner has made one. Null means "only [video] exists", so an
+  /// entry without this field behaves exactly as it did before the field was added. [video] stays the landscape file.
+  final Uri? videoPortrait;
   final Uri poster;
-  const OwnLesson({required this.id, required this.title, required this.category, required this.minAge, required this.maxAge, required this.durationSec, required this.video, required this.poster});
+  const OwnLesson({required this.id, required this.title, required this.category, required this.minAge, required this.maxAge, required this.durationSec, required this.video, this.videoPortrait, required this.poster});
 
   bool fitsAge(int age) => age >= minAge && age <= maxAge;
 
@@ -139,6 +143,9 @@ class OwnLessons {
       if (id is! String || !_idPattern.hasMatch(id) || !seen.add(id)) continue;
       if (title is! String || title.trim().isEmpty) continue;
       if (!safePath(e['video']) || !safePath(e['poster'])) continue;
+      // Optional: a missing, empty or unsafe value only means "no portrait version". It never skips the entry.
+      final portrait = e['videoPortrait'];
+      final portraitUri = safePath(portrait) ? base.resolve(portrait as String) : null;
       var minAge = e['minAge'] is int ? e['minAge'] as int : 1;
       var maxAge = e['maxAge'] is int ? e['maxAge'] as int : 6;
       minAge = minAge.clamp(1, 6);
@@ -155,6 +162,7 @@ class OwnLessons {
         maxAge: maxAge,
         durationSec: dur is int && dur >= 0 ? dur : 0,
         video: base.resolve(e['video'] as String),
+        videoPortrait: portraitUri,
         poster: base.resolve(e['poster'] as String),
       ));
     }

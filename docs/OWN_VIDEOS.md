@@ -48,6 +48,21 @@ Until the address is set the page says "Videos are coming soon" and the app cont
   daily limit; a paused or finished one closes when time is up.
 - Only addresses inside the lessons address are ever requested. No ads, no tracking, no YouTube.
 
+## A portrait version of a video (optional)
+
+A phone held upright shows a 16:9 video as a strip in the middle of the screen. If a lesson also has a cut made for an
+upright phone, the app plays that one while the phone is upright and the landscape one as soon as it is turned sideways.
+Nothing is required: an entry with no `videoPortrait` behaves exactly as it does today.
+
+```json
+{"id": "lesson_01", "title": "تعليم الحروف", "category": "letters", "minAge": 1, "maxAge": 6, "durationSec": 125,
+ "video": "videos/lesson_01.mp4", "videoPortrait": "videos/lesson_01_portrait.mp4", "poster": "posters/lesson_01.jpg"}
+```
+
+- `videoPortrait` takes the same path style as `video`: a relative path inside the lessons address. An empty or unsafe
+  value is ignored and the lesson still loads with `video`.
+- `video` stays the landscape file. The poster, the card in the list and every other field are unchanged.
+
 ## Limits
 - Needs internet to watch. (Offline downloads can be added later.)
 - Nothing here checks the videos themselves: you decide what is in `lessons.json`.
