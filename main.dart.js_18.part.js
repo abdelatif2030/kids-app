@@ -22,16 +22,16 @@ D.aLE.prototype={
 $2(d,e){var x,w=null,v=0.075*d,u=C.n.Y(v,44,90)
 v=C.n.Y(v,44,90)
 x=$.m().a==="ar"?"\u0631\u062c\u0648\u0639":"Back"
-return A.a([A.kR(w,A.h2(A.b0(w,B.ao8,C.G,w,w,new A.aF(C.dz,w,A.cr(C.w,3),w,C.Pb,w,C.bD),w,w,w,w,w,w,w,w),B.bPR,this.a.e,40,!1,x),v,w,0.02*d,w,0.03*e,u)],y.e)},
+return A.a([A.kR(w,A.h2(A.b0(w,B.ao7,C.G,w,w,new A.aF(C.dz,w,A.cr(C.w,3),w,C.Pb,w,C.bD),w,w,w,w,w,w,w,w),B.bPR,this.a.e,40,!1,x),v,w,0.02*d,w,0.03*e,u)],y.e)},
 $S:189};(function inheritance(){var x=a.inherit
 x(D.abo,A.W)
 x(D.aLE,A.nQ)})()
 A.qx(b.typeUniverse,JSON.parse('{"abo":{"W":[],"e":[]}}'))
-var y={d:A.a_("w<dp>"),e:A.a_("w<e>"),a:A.a_("R<o>")};(function constants(){B.ao8=new A.ax(C.pX,30,C.w,null,null)
+var y={d:A.a_("w<dp>"),e:A.a_("w<e>"),a:A.a_("R<o>")};(function constants(){B.ao7=new A.ax(C.pX,30,C.w,null,null)
 B.bqm=new A.p(0.695,0.655)
 B.bqu=new A.p(0.312,0.655)
 B.bPR=new A.R("choice_back",y.a)
 B.bPS=new A.R("choice_educational",y.a)
 B.bPT=new A.R("choice_fun",y.a)
 B.bQB=new A.R("games_choice",y.a)})()};
-(a=>{a["CoakmR1gP9brtJ560Cbv/R3oN4g="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["fXVWCtv5/HPnPjn3tKL88X2jL9U="]=a.current})($__dart_deferred_initializers__);

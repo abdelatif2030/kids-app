@@ -142,7 +142,7 @@ var $async$JI=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:u=J
 x=2
 return B.c(v.NO(),$async$JI)
-case 2:u.c_r(f,new A.aIz(d))
+case 2:u.c_s(f,new A.aIz(d))
 x=3
 return B.c(v.G2(),$async$JI)
 case 3:return B.j(null,w)}})
@@ -234,4 +234,4 @@ C.bCD=new A.ahz(1,"relative")
 C.lr=new B.C(!0,null,null,null,null,null,null,D.bX,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cAq","caN",()=>new A.aaA($.ad()))
 x($,"cGd","ce_",()=>B.a([A.tZ("games",new A.bMY(),C.vB,new A.bMZ(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.tZ("letters",new A.bN_(),C.Dg,new A.bN9(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.tZ("stories",new A.bNa(),C.Dg,new A.bNb(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.tZ("studio",new A.bNc(),C.vB,new A.bNd(),"lib/studio: FamilyGallery in shared_preferences"),A.tZ("parent",new A.bNe(),C.vB,new A.bNf(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.tZ("videos",new A.bNg(),C.ou,new A.bN0(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.tZ("chat",new A.bN1(),C.ou,new A.bN2(),"lib/family/firebase_family_repository.dart (Firestore)"),A.tZ("calls",new A.bN3(),C.ou,new A.bN4(),"lib/family/call_*: WebRTC + Firestore signalling"),A.tZ("teachers",new A.bN5(),C.ou,new A.bN6(),"lib/teachers_*, firebase_repository.dart"),A.tZ("web",new A.bN7(),C.a5a,new A.bN8(),"No service worker offline test performed")],B.a_("w<a8m>")))})()};
-(a=>{a["51ylbvGqNap48RK7sfsjPvGy1OQ="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["lQOqohE7BYvaY28DyaY2nJHNU6E="]=a.current})($__dart_deferred_initializers__);

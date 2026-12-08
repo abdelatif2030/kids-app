@@ -28,17 +28,17 @@ $0(){var y=this.a,x=this.b
 return $.m().a==="ar"?y:x},
 $S:1};(function inheritance(){var y=a.inheritMany
 y(B.mL,[A.bPQ,A.bPS,A.bPR,A.bPT,A.bI8])})();(function lazyInitializers(){var y=a.lazyFinal
-y($,"cH0","c_4",()=>{var x="learn_english"
+y($,"cH0","c_5",()=>{var x="learn_english"
 return B.c_("learn_letters","LearnLetters",x,"english_world","en",null,2,x,new A.bPQ())})
-y($,"cH2","c_6",()=>{var x="learn_german"
+y($,"cH2","c_7",()=>{var x="learn_german"
 return B.c_("learn_letters","LearnLetters",x,"german_world","de",null,2,x,new A.bPS())})
-y($,"cH1","c_5",()=>{var x="learn_french"
+y($,"cH1","c_6",()=>{var x="learn_french"
 return B.c_("learn_letters","LearnLetters",x,"french_world","fr",null,2,x,new A.bPR())})
-y($,"cH3","c_7",()=>{var x="learn_italian"
+y($,"cH3","c_8",()=>{var x="learn_italian"
 return B.c_("learn_letters","LearnLetters",x,"italian_world","it",null,2,x,new A.bPT())})
-y($,"cGU","bZY",()=>A.axV("ar","\u0627\u062a\u0639\u0644\u0651\u0645","Learn"))
-y($,"cGW","c__",()=>A.axV("en","\u0627\u062a\u0639\u0644\u0651\u0645 \u0625\u0646\u062c\u0644\u064a\u0632\u064a","Learn English"))
-y($,"cGV","bZZ",()=>A.axV("de","\u0627\u062a\u0639\u0644\u0651\u0645 \u0623\u0644\u0645\u0627\u0646\u064a","Learn German"))
-y($,"cGX","c_0",()=>A.axV("fr","\u0627\u062a\u0639\u0644\u0651\u0645 \u0641\u0631\u0646\u0633\u0627\u0648\u064a","Learn French"))
-y($,"cGY","c_1",()=>A.axV("it","\u0627\u062a\u0639\u0644\u0651\u0645 \u0625\u064a\u0637\u0627\u0644\u064a","Learn Italian"))})()};
-(a=>{a["L2iqBDCM6lVpEQ4odlc648UMRkQ="]=a.current})($__dart_deferred_initializers__);
+y($,"cGU","bZZ",()=>A.axV("ar","\u0627\u062a\u0639\u0644\u0651\u0645","Learn"))
+y($,"cGW","c_0",()=>A.axV("en","\u0627\u062a\u0639\u0644\u0651\u0645 \u0625\u0646\u062c\u0644\u064a\u0632\u064a","Learn English"))
+y($,"cGV","c__",()=>A.axV("de","\u0627\u062a\u0639\u0644\u0651\u0645 \u0623\u0644\u0645\u0627\u0646\u064a","Learn German"))
+y($,"cGX","c_1",()=>A.axV("fr","\u0627\u062a\u0639\u0644\u0651\u0645 \u0641\u0631\u0646\u0633\u0627\u0648\u064a","Learn French"))
+y($,"cGY","c_2",()=>A.axV("it","\u0627\u062a\u0639\u0644\u0651\u0645 \u0625\u064a\u0637\u0627\u0644\u064a","Learn Italian"))})()};
+(a=>{a["Qqn+1tQ7Yu1i3HMSFB1FCQdh8cY="]=a.current})($__dart_deferred_initializers__);
