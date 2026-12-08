@@ -295,11 +295,10 @@ class Game {
         h('div', { class: 'cr-tracks' }, tracks),
       ),
       // One big Play button + a picture-and-word "how to drive" strip, so a pre-reader can start on their own.
-      h('div', { class: 'cr-bottom', style: 'justify-content:center;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6)' },
-        h('div', { class: 'cr-howto' }, h('span', { class: 'hand' }, this.easy ? '👉' : '👆'), this.easy ? t('holdEasy') : t('hold')),
-        h('div', { class: 'cr-row' },
-          h('button', { class: 'cr-btn blue', onclick: () => this.showGarage() }, '🛠️ ', t('garage')),
-          h('button', { class: 'cr-btn gold cr-play', 'aria-label': t('race'), style: 'font-size:calc(var(--u)*5.4);padding:calc(var(--u)*2.4) calc(var(--u)*6)', onclick: () => this.startRace(this._playNextIndex()) }, '🏁 ', t('race')))),
+      h('div', { class: 'cr-bottom', style: 'justify-content:center;align-items:center;flex-wrap:nowrap;bottom:calc(var(--u)*1.6)' },
+        h('button', { class: 'cr-btn blue', onclick: () => this.showGarage() }, '🛠️ ', t('garage')),
+        h('button', { class: 'cr-btn gold cr-play', 'aria-label': t('race'), onclick: () => this.startRace(this._playNextIndex()) }, '🏁 ', t('race')),
+        h('div', { class: 'cr-howto' }, h('span', { class: 'hand' }, this.easy ? '👉' : '👆'), this.easy ? t('holdEasy') : t('hold'))),
     );
     this.layer.append(safe, this._toastEl());
   }

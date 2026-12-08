@@ -89,3 +89,12 @@ build/browser step runs.
 
 ## Add to instinct (voice)
 None. No new spoken lines were added (the Play button and how-to reuse existing strings/clips).
+
+## Manager verification and fix (2026-12-08, first Claude Code session)
+The worker's sandbox could not run `npm install`, so the manager ran it from an export of this branch:
+- `npm test`: **23/23 pass** (all four test files, including the new `polish.test.js`). `npm run build`: bundle 242,666 B (was 241,188 B).
+- Headless Chrome (real page, shared scripts) at 844x390, 932x430, 1024x768, 1366x1024: canvas fills the viewport, no horizontal scroll,
+  no JS errors. The only console messages are 404s for optional files that the temporary test folder did not contain.
+- **Found and fixed**: the worker's menu put a two-row bottom bar (how-to strip + big Play) flush against the screen edge and the Play
+  button was clipped at 844x390. Now one row (Garage, Play, how-to strip), smaller strip text, lifted off the edge by `1.6u`.
+- Still not verified: a real phone, sound heard by a person, a race played end to end after the change (the robot tests cover the sim only).
