@@ -320,6 +320,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
   Timer? _next; // the next lesson starts by itself a moment after one ends
   Timer? _hide; // landscape: the controls fade away a moment after the video plays
   bool _ctl = true;
+  static bool _fillScreen = false; // landscape: false = the whole picture, true = fill the screen (crops)
   final _played = Stopwatch(); // time the video was really playing (not dragged)
   final _session = SessionManager.instance;
 
@@ -376,6 +377,11 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
     setState(() {});
     final v = _c?.value;
     if (v != null && v.isPlaying) {
+      if (_ctl && !(_hide?.isActive ?? false)) {
+        _hide = Timer(const Duration(seconds: 3), () {
+          if (mounted) setState(() => _ctl = false);
+        });
+      }
       if (!_played.isRunning) _played.start();
     } else if (_played.isRunning) {
       _played.stop();
@@ -501,6 +507,15 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
           elevation: 0,
+          actions: [
+            if (show)
+              IconButton(
+                key: const ValueKey('player_fit'),
+                tooltip: _fillScreen ? tr2('الصورة كاملة', 'Show the whole picture') : tr2('املأ الشاشة', 'Fill the screen'),
+                onPressed: () => setState(() => _fillScreen = !_fillScreen),
+                icon: Icon(_fillScreen ? Icons.fit_screen_rounded : Icons.zoom_out_map_rounded),
+              ),
+          ],
           title: show ? Text(_lesson.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)) : null,
         ),
         body: GestureDetector(
@@ -517,15 +532,18 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              // Fills the whole landscape screen (the owner asked for it); the picture is anchored a little above the middle,
-              // where the lesson's letter or object usually is.
-              ClipRect(
-                child: FittedBox(
-                  fit: BoxFit.cover,
-                  alignment: const Alignment(0, -0.3),
-                  child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!)),
-                ),
-              ),
+              // Default: the WHOLE picture at full height (nothing is cut). The corner button switches to filling the screen,
+              // which crops the top and bottom of an upright video.
+              if (_fillScreen)
+                ClipRect(
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    alignment: const Alignment(0, -0.3),
+                    child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!)),
+                  ),
+                )
+              else
+                Center(child: AspectRatio(aspectRatio: v.aspectRatio, child: VideoPlayer(c!))),
               if (!v.isPlaying)
                 Center(
                   child: Container(
