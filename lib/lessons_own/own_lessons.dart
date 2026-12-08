@@ -50,7 +50,10 @@ class OwnLesson {
   final int durationSec;
   final Uri video;
   final Uri poster;
-  const OwnLesson({required this.id, required this.title, required this.category, required this.minAge, required this.maxAge, required this.durationSec, required this.video, required this.poster});
+  /// Optional landscape cut (`videoLandscape` in lessons.json). `video` is the upright (portrait) file; a lesson without this
+  /// field behaves exactly as before.
+  final Uri? videoLandscape;
+  const OwnLesson({required this.id, required this.title, required this.category, required this.minAge, required this.maxAge, required this.durationSec, required this.video, required this.poster, this.videoLandscape});
 
   bool fitsAge(int age) => age >= minAge && age <= maxAge;
 
@@ -156,6 +159,8 @@ class OwnLessons {
         durationSec: dur is int && dur >= 0 ? dur : 0,
         video: base.resolve(e['video'] as String),
         poster: base.resolve(e['poster'] as String),
+        // An empty, absolute or unsafe value is ignored: the lesson still loads with `video`.
+        videoLandscape: safePath(e['videoLandscape']) ? base.resolve(e['videoLandscape'] as String) : null,
       ));
     }
     return out;

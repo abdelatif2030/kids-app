@@ -51,3 +51,6 @@ Until the address is set the page says "Videos are coming soon" and the app cont
 ## Limits
 - Needs internet to watch. (Offline downloads can be added later.)
 - Nothing here checks the videos themselves: you decide what is in `lessons.json`.
+
+## Landscape cut (optional)
+`lessons.json` entries may add `"videoLandscape": "videos/lesson_NN_land.mp4"` (same safe relative path rules as `video`). `video` is the upright cut. A wide screen plays `videoLandscape` when present, otherwise `video` filled with BoxFit.cover. Empty or unsafe values are ignored. The play disc on the cards sits in the bottom-start corner so the banner art stays clear.

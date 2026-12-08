@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -59,6 +60,21 @@ void main() {
   });
 
   group('the list file (lessons.json)', () {
+    test('videoLandscape is optional: used when safe, ignored (lesson still loads) when empty or unsafe', () {
+      final text = jsonEncode([
+        {'id': 'a1', 'title': 'x', 'video': 'videos/a.mp4', 'poster': 'posters/a.jpg', 'videoLandscape': 'videos/a_land.mp4'},
+        {'id': 'b1', 'title': 'x', 'video': 'videos/b.mp4', 'poster': 'posters/b.jpg'},
+        {'id': 'c1', 'title': 'x', 'video': 'videos/c.mp4', 'poster': 'posters/c.jpg', 'videoLandscape': ''},
+        {'id': 'd1', 'title': 'x', 'video': 'videos/d.mp4', 'poster': 'posters/d.jpg', 'videoLandscape': 'https://evil.example/x.mp4'},
+      ]);
+      final l = OwnLessons.parse(text, _base);
+      expect(l.map((e) => e.id), ['a1', 'b1', 'c1', 'd1']);
+      expect(l[0].videoLandscape.toString(), 'https://videos.example.org/videos/a_land.mp4');
+      expect(l[1].videoLandscape, isNull);
+      expect(l[2].videoLandscape, isNull);
+      expect(l[3].videoLandscape, isNull);
+    });
+
     test('a good entry becomes a lesson with full https addresses built from the base; ages default to 1 to 6', () {
       final l = OwnLessons.parse(_manifest(), _base);
       expect(l.map((e) => e.id), ['lesson_01', 'lesson_02', 'lesson_03', 'lesson_04']);

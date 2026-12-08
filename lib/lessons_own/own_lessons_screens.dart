@@ -225,12 +225,15 @@ class _LessonCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Center(
+                  // Bottom-start corner, so the big letter or word on the banner stays clear.
+                  PositionedDirectional(
+                    bottom: 6,
+                    start: 6,
                     child: Container(
-                      width: 52,
-                      height: 52,
+                      width: 44,
+                      height: 44,
                       decoration: BoxDecoration(color: _purple.withAlpha(215), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
-                      child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 36),
+                      child: const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 30),
                     ),
                   ),
                   if (lesson.durationSec > 0)
@@ -322,6 +325,13 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
 
   OwnLesson get _lesson => widget.playlist[_i];
 
+  /// The screen is wider than tall: a lesson that has a landscape cut plays that one.
+  bool get _wide {
+    // Read straight from the window (safe in initState, where MediaQuery cannot be used yet).
+    final s = WidgetsBinding.instance.platformDispatcher.views.first.physicalSize;
+    return s.width > s.height;
+  }
+
   @override
   void initState() {
     super.initState();
@@ -344,7 +354,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
     old?.removeListener(_tick);
     unawaited(old?.dispose());
     try {
-      final c = VideoPlayerController.networkUrl(_lesson.video, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      final c = VideoPlayerController.networkUrl(_wide && _lesson.videoLandscape != null ? _lesson.videoLandscape! : _lesson.video, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
       _c = c;
       await c.initialize().timeout(const Duration(seconds: 20));
       if (!mounted || _c != c) return;
