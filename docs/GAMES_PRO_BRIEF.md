@@ -89,3 +89,18 @@ garage progression, tests (`test/race.test.js`, `sim.test.js`, `dressing.test.js
   did not run. The manager reads the diff, plays it in a browser, and either merges the branch or sends back notes.
 - If a rule in section 2 conflicts with a request, the rule wins; ask the manager instead of guessing.
 - After the pilot is approved the manager gives the next games in order (ranked from your audit).
+
+## 9. ISOLATION (added 2026-12-08, owner's order: do not disturb our current work)
+The first session (manager) keeps working in `C:\devehlaty` on `feature/rehlaty` (demo builds, lessons, store prep). On
+2026-12-08 the worker changed the branch of that same folder; that must not happen again.
+- **Never work inside `C:\devehlaty`.** Use your own folder: `git clone C:\devehlaty C:\devehlaty_games` (or, if you
+  prefer, `git worktree add C:\devehlaty_games games-pro/<game>` run from the manager's folder only once, by the owner).
+  Set the clone's remote to the same GitHub origin and work only there. Disk is tight: use a sparse checkout
+  (`git sparse-checkout set game_src/<game> assets/games/<game> docs/games_pro`) and delete `node_modules` and any screenshots after.
+- Never run `git checkout`, `git reset`, `git stash`, `git clean`, build or deploy commands in the manager's folder.
+- Touch only: `game_src/<game>/`, `assets/games/<game>/`, `docs/games_pro/`. Not `lib/`, `pubspec.yaml`, `tool/`, `demo-site`, R2, Firebase.
+- Push only your own branch `games-pro/<game-id>`. The manager reads it from `origin`, tests it in a separate temporary folder and
+  merges only what the owner approves. Nothing of yours reaches the demo or the stores unless the owner approves after playing it.
+- If a command is blocked in your sandbox (for example `npm install`), say so in the report and stop; the manager can run that step.
+- Work on **one game at a time**: finish the pilot (`carnival_race`; the manager already built and verified it, see
+  `docs/games_pro/PILOT_carnival_race.md`), then wait for the owner's yes before the next game.
