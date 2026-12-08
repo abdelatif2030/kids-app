@@ -77,6 +77,9 @@ export const CSS = `
 .cr-trait{font-size:calc(var(--u)*3.4);font-weight:900;background:#fff;color:#1d1250;border-radius:calc(var(--u)*1.4);padding:calc(var(--u)*.3) calc(var(--u)*2);transform:skewX(-8deg)}
 .cr-land .cr-garage{flex-direction:row;align-items:flex-end;justify-content:space-between;padding:calc(var(--u)*3) calc(var(--u)*4)}
 .cr-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5);font-weight:900;background:linear-gradient(180deg,#1d1250,#7b2f8f 60%,#ff9a6b)}
+.cr-howto{display:inline-flex;align-items:center;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*3.6);font-weight:900;opacity:.95;text-shadow:0 2px 6px rgba(0,0,0,.6)}
+.cr-howto .hand{font-size:calc(var(--u)*5.5);animation:crSwipe 1.2s ease-in-out infinite alternate}
+@media (prefers-reduced-motion: reduce){.cr-item.full{animation:none}.cr-hint .hand,.cr-howto .hand{animation:none}.cr-toast.show{animation:none}.cr-track:active{transform:none}}
 `;
 
 export function h(tag, attrs = {}, ...kids) {

@@ -52,6 +52,17 @@ class Game {
     document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEndDevice() };
 
+    // Accessibility (bar §6.8): honour the device "reduce motion" setting — no spinning turntable, no camera
+    // sway, no speed/boost zoom pulse, no squash bounce, no flicker. Read once and follow live changes.
+    this.reduceMotion = false;
+    try {
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      this.reduceMotion = mq.matches;
+      const onChange = (ev) => { this.reduceMotion = ev.matches; };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    } catch (_) { /* very old browsers: keep motion on */ }
+
     if (!document.getElementById('cr-style')) document.head.append(h('style', { id: 'cr-style', text: CSS }));
     this.root = h('div', { class: 'cr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -225,6 +236,15 @@ class Game {
     return h('div', { class: 'cr-pill', 'aria-label': 'tickets' }, h('span', { class: 'tk' }), num(this.save.tickets));
   }
 
+  /** The track a single tap on the big Play button starts: the next one not yet finished, else the last unlocked.
+   *  Lets a child who cannot read the track cards still start a race with one obvious button (bar §6.1). */
+  _playNextIndex() {
+    for (let i = 0; i < this.save.unlocked && i < TRACKS.length; i++) {
+      if (!this.save.best[TRACKS[i].id]) return i;
+    }
+    return Math.max(0, Math.min(this.save.unlocked - 1, TRACKS.length - 1));
+  }
+
   _saveNow() {
     this.post({ type: 'save', save: JSON.parse(JSON.stringify(this.save)) });
   }
@@ -274,8 +294,12 @@ class Game {
         h('div', { class: 'cr-sub' }, t('pickTrack')),
         h('div', { class: 'cr-tracks' }, tracks),
       ),
-      h('div', { class: 'cr-bottom', style: 'justify-content:center' },
-        h('button', { class: 'cr-btn blue', onclick: () => this.showGarage() }, '🛠️ ', t('garage'))),
+      // One big Play button + a picture-and-word "how to drive" strip, so a pre-reader can start on their own.
+      h('div', { class: 'cr-bottom', style: 'justify-content:center;flex-direction:column;align-items:center;gap:calc(var(--u)*1.6)' },
+        h('div', { class: 'cr-howto' }, h('span', { class: 'hand' }, this.easy ? '👉' : '👆'), this.easy ? t('holdEasy') : t('hold')),
+        h('div', { class: 'cr-row' },
+          h('button', { class: 'cr-btn blue', onclick: () => this.showGarage() }, '🛠️ ', t('garage')),
+          h('button', { class: 'cr-btn gold cr-play', 'aria-label': t('race'), style: 'font-size:calc(var(--u)*5.4);padding:calc(var(--u)*2.4) calc(var(--u)*6)', onclick: () => this.startRace(this._playNextIndex()) }, '🏁 ', t('race')))),
     );
     this.layer.append(safe, this._toastEl());
   }
@@ -381,8 +405,17 @@ class Game {
         m.add(sp);
         return sp;
       });
+      // The child always knows which car is theirs: a soft gold ring under the player's bumper so the hero
+      // stands out from the busy carnival and the rivals at phone size (bar §6.4: main object clearly brighter).
+      let marker = null;
+      if (c.isPlayer) {
+        marker = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.13, 10, 40), glow(0xffe066));
+        marker.rotation.x = Math.PI / 2;
+        marker.position.y = 0.18;
+        m.add(marker);
+      }
       scene.add(m);
-      return { c, m, shield, flame, sparks };
+      return { c, m, shield, flame, sparks, marker };
     });
     const blast = new THREE.Mesh(new THREE.TorusGeometry(1, 0.25, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     blast.visible = false;
@@ -571,10 +604,10 @@ class Game {
 
   _showcaseFrame(dt) {
     const tt = this.clock.elapsedTime;
-    this.turntable.rotation.y += dt * 0.6;
+    if (!this.reduceMotion) this.turntable.rotation.y += dt * 0.6;
     const portrait = this.camera.aspect < 1;
     if (this.mode === 'results' && this.podium.visible) {
-      const a = Math.sin(tt * 0.3) * 0.35;
+      const a = this.reduceMotion ? 0 : Math.sin(tt * 0.3) * 0.35;
       this.camera.position.set(Math.sin(a) * 15, 6.5, Math.cos(a) * 15 + (portrait ? 4 : 0));
       this.camera.up.set(0, 1, 0);
       this.camera.lookAt(0, 2.6, 0);
@@ -734,8 +767,8 @@ class Game {
       o.m.quaternion.setFromRotationMatrix(basis);
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -c.yaw + c.spinAngle);
       o.m.quaternion.multiply(q);
-      // a little bounce while driving, a squash after a bump, a tilt in the air
-      const bob = Math.sin(tt * 18 + c.id) * 0.04 * Math.min(1, c.v / 10);
+      // a little bounce while driving, a squash after a bump, a tilt in the air (bounce off for reduce-motion)
+      const bob = this.reduceMotion ? 0 : Math.sin(tt * 18 + c.id) * 0.04 * Math.min(1, c.v / 10);
       o.m.position.addScaledVector(uv, bob);
       const sq = 1 + c.bump * 0.12;
       o.m.scale.set(sq, 1 / sq, sq);
@@ -743,7 +776,7 @@ class Game {
       o.shield.visible = c.shield > 0;
       o.flame.visible = c.boost > 0;
       if (o.flame.visible) {
-        const f = 1.8 + Math.random() * 1.2;
+        const f = this.reduceMotion ? 2.2 : 1.8 + Math.random() * 1.2;
         o.flame.scale.set(f, f, f);
       }
       const tier = c.drift > 0 ? (c.drift > 2.4 ? 3 : c.drift > 1.4 ? 2 : c.drift > 0.7 ? 1 : 0) : 0;
@@ -751,7 +784,7 @@ class Game {
         sp.visible = tier > 0;
         if (sp.visible) {
           sp.material.color.set([0, 0x4dabf7, 0xff922b, 0xff4fd8][tier]);
-          const s = 0.8 + Math.random() * 0.8;
+          const s = this.reduceMotion ? 1.1 : 0.8 + Math.random() * 0.8;
           sp.scale.set(s, s, s);
         }
       }
@@ -779,7 +812,8 @@ class Game {
     for (const o of r.carObjs) {
       if (!o.c.isPlayer) o.m.visible = o.m.position.distanceToSquared(r.camPos) > 3.6 * 3.6;
     }
-    const fov = this.baseFov + (c.boost > 0 ? 8 : 0) + Math.min(6, c.v * 0.12);
+    // speed/boost zoom pulse — skipped for reduce-motion users (bar §6.8)
+    const fov = this.reduceMotion ? this.baseFov : this.baseFov + (c.boost > 0 ? 8 : 0) + Math.min(6, c.v * 0.12);
     if (Math.abs(this.camera.fov - fov) > 0.05) {
       this.camera.fov += (fov - this.camera.fov) * damp(4, dt);
       this.camera.updateProjectionMatrix();
