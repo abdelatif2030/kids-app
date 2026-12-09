@@ -102,6 +102,7 @@ export class Car {
     this.vbounce = 0;
     this.slip = 0; // sideways speed relative to forward speed, for tyre sound and smoke
     this.kick = 0; // spin impulse after a bump (radians/s, fades)
+    this.wallBump = 0; // 0..1 – rises when the child scrapes a wall, fades when driving clean (adaptive steering help, ROUND 5)
     this.pers = PERSONALITIES.raccoon;
     this.wobble = 0; // seconds of a human-looking mistake (AI)
     this.wobbleDir = 0;
@@ -390,6 +391,8 @@ export class Race {
     if (c.shield > 0) c.shield -= dt;
     if (c.magnet > 0) c.magnet -= dt;
     if (c.bump > 0) c.bump = Math.max(0, c.bump - dt * 3);
+    // Adaptive steering help (ROUND 5): the "scrape" memory fades over a few seconds of clean driving.
+    if (c.wallBump > 0) c.wallBump = Math.max(0, c.wallBump - dt * 0.35);
 
     const boostV = c.boost > 0 ? 7 * c.boostPower * c.turbo : 0;
     const top = c.maxV * (c.isPlayer ? 1 : c.skill) + boostV;
@@ -405,7 +408,8 @@ export class Race {
     // steering and drifting (on the ground)
     const k = tr.curvature(c.s);
     const gripMul = this._inPuddle(c.s) ? 0.55 : 1; // a puddle is a soft slide for a moment
-    const assistK = this.assist === 'light' ? 0.6 : 1; // parent steering-help level
+    // Adaptive steering help (ROUND 5): the parent level, raised gently for a few seconds after the child scrapes a wall.
+    const assistK = (this.assist === 'light' ? 0.6 : 1) * (1 + c.wallBump * 1.8);
     if (!c.airborne) {
       // speed-sensitive steering: quick and light when slow, calmer (more stable) when fast
       const steerRate = 9 * c.grip * gripMul / (1 + c.v * 0.02);
@@ -415,6 +419,8 @@ export class Race {
       if (Math.abs(c.vx) > 4 && Math.sign(ctl.steer) !== -Math.sign(c.vx)) c.vx -= c.vx * Math.min(1, dt * 1.2 * c.grip * gripMul * assistK);
       // the bend pushes the car outwards; grip holds it
       c.vx -= k * c.v * c.v * 0.55 * dt / (c.grip * gripMul * assistK);
+      // adaptive: after a scrape, a gentle pull toward the middle so the child settles back onto the road
+      if (c.wallBump > 0.25 && c.x !== 0) c.vx -= Math.sign(c.x) * 3.4 * c.wallBump * dt;
       // drift: steering hard into a bend at speed builds a mini-turbo
       const into = Math.sign(ctl.steer) === Math.sign(k) && Math.abs(k) > 0.006;
       if (Math.abs(ctl.steer) > 0.55 && c.v > 14 && into) {
@@ -451,6 +457,7 @@ export class Race {
       if (Math.abs(c.vx) > 3) {
         this.emit('wall', { car: c.id });
         c.v *= 0.92;
+        if (c.isPlayer) c.wallBump = Math.min(1, c.wallBump + 0.4); // remember the scrape -> adaptive help kicks in
       }
       c.vx = -c.vx * 0.4;
       c.drift = 0;
