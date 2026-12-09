@@ -1336,6 +1336,18 @@ class Game {
       r.blast.material.opacity = 1 - k;
       if (k >= 1) r.blast.visible = false;
     }
+    // Invented (child-visible): driving under a balloon arch pops a little star-burst + a soft pop (off for reduce-motion)
+    if (race.phase === 'race') {
+      const s = race.player.s, L = r.track.length;
+      const prevS = r._archPrev != null ? r._archPrev : s;
+      for (const f of (r.track.def && r.track.def.arches) || []) {
+        const pos = f * L;
+        if (prevS <= pos && s > pos && s - prevS < L * 0.5) {
+          if (!this.reduceMotion) { this._bumpPuff(0.8); this.sound.play('bubbles'); }
+        }
+      }
+      r._archPrev = s;
+    }
     if (r.finishT >= 0) {
       r.finishT += dt;
       if (r.finishT > 2.4) this.showResults();

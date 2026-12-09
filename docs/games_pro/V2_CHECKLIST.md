@@ -152,3 +152,4 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 
 ### ROUND 3+ invented (child-visible)
 - **Lead confetti + final-lap banner** — **DONE** (`v2-r3-invent1`: a confetti burst when the child takes the lead, and a big «آخر لفة! 🏁» banner on the final lap; confetti off under reduce-motion). Guarded by `test/celebrations.test.js`.
+- **Balloon-arch pop** — **DONE** (`v2-r3-invent2`: driving under a balloon arch pops a little star-burst + a soft pop; off under reduce-motion). Guarded by `test/arch_pop.test.js`.
