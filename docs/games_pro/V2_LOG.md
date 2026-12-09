@@ -38,5 +38,9 @@
 - 2026-12-09 h11 — Backlog A.3: the six named rivals now give a friendly reaction (name + emoji, text-only) when they bump the player,
   and rival names/personalities are covered by tests. `npm test` 88 green, build 267.7 KiB (274,131 B). Tag `v2-a3-rivals`, pushed.
   Next: C quality loop (Arabic strings re-read, rule re-check, fix worst feel issues found by the robot/toddler).
+- 2026-12-09 h12 — Backlog C round 1: `test/quality.test.js` — seeded toddler finishes two tracks, determinism holds, profile
+  physics+AI ≈ 0.032 ms/frame. `npm test` 91 green, build 267.7 KiB. Tag `v2-c-quality1`, pushed. Owner extended the run past
+  07:00 with an EXTRA BACKLOG (story moments, secrets, day/night, interactive funfair, more cars, two-player, photo album, relax
+  drive, smarter AI, controls, audio depth, visual depth, perf round 2, review, playthrough). Next: extra item 1 — story moments.
 
 

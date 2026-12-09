@@ -59,7 +59,10 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
 - **A.8: "steering help" maps to an assist multiplier (full=1, light=0.6) on the counter-steer pull-back and the bend hold.** Default
   'full' keeps the exact pre-existing physics (all sim tests unchanged). Volume multiplies the existing master gain (quiet 0.55,
   loud 1.25, capped 1.4), so it never bypasses the limiter or the mute.
-- **A.3: rival reactions are text/emoji only** (the rival's Arabic name + a friendly emoji), because the brief forbids generating new
-  voices this session. A dedicated reaction voice set is listed in `V2_VOICE_REQUESTS.md` for the owner/manager.
+- **C: quality loop is test-driven, not a human play-test.** This session has no browser driver or ears, so "play two tracks as a robot
+  and a toddler" is done as a seeded simulation (`test/quality.test.js`): the toddler is random late inputs; the profile is wall-clock
+  on 2000 steps. Honest limitation, stated in the report.
+- **Owner extension (2026-12-09): keep working past 07:00 until told to stop; refresh `V2_FINAL_REPORT.md` every ~3 hours.** Applies the
+  same limits; work continues through the EXTRA BACKLOG list in order, then inventing more in the same spirit.
 
 
