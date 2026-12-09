@@ -10,8 +10,8 @@ const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')
 test('engine follows speed with gear-like pitch steps and a continuous tyre squeal', () => {
   assert.ok(audio.includes('gear-like pitch steps'), 'comment/marker');
   assert.ok(audio.includes('const gear = Math.min(4, Math.floor(v / 7))'), 'gears computed from speed');
-  assert.ok(audio.includes('tyre(slip)'), 'tyre squeal method');
-  assert.ok(main.includes('this.sound.tyre(race.player.slip)'), 'tyre driven by the car slip each frame');
+  assert.ok(audio.includes('tyre(slip, ground'), 'tyre squeal method (ground-aware)');
+  assert.ok(main.includes('this.sound.tyre(pp.slip, ground)'), 'tyre driven by the car slip + ground each frame');
 });
 
 test('crowd murmur bed and cheer exist and are wired to lead/finish', () => {

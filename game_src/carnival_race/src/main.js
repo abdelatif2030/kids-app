@@ -1285,7 +1285,11 @@ class Game {
     if (race.phase === 'race' && this.raceMode !== 'relax') {
       this.sound.engine(true);
       this.sound.engineUpdate(race.player.v, race.player.boost > 0, race.player.airborne);
-      this.sound.tyre(race.player.slip);
+      // ROUND 3 item 5: tyre sound follows the ground — wet (rain/puddle), sand (beach track), else dry
+      const pp = race.player;
+      const onWet = (race.puddles || []).some(([a, b]) => pp.s >= a && pp.s <= b);
+      const ground = onWet ? 'wet' : (TRACKS[this.trackIndex] && TRACKS[this.trackIndex].id === 'matrouh' ? 'sand' : 'dry');
+      this.sound.tyre(pp.slip, ground);
     } else if (this.raceMode === 'relax') {
       this.sound.engine(false); // a calm, quiet relax drive
     }
@@ -1447,6 +1451,7 @@ class Game {
         const cr = RACERS.find((x) => x.id === e.car);
         if (cr) this.toast(`${name(cr)} 👏`, 1.2);
         this.sound.cheer();
+        this.sound.swell(); // ROUND 3 item 5: a little music swell on an overtake
         break;
       }
       case 'fun': {
@@ -1504,7 +1509,7 @@ class Game {
       case 'trick': if (mine) S.play('trick'); break;
       case 'driftTier': if (mine) S.play('driftTier', e.tier); break;
       case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); if (e.lap === this.r.race.laps) S.setBright(true); break;
-      case 'lead': S.play('lead'); S.cheer(); break;
+      case 'lead': S.play('lead'); S.cheer(); S.swell(); break;
       case 'finish': S.engine(false); S.play('finish'); S.cheer(); break;
       default:
     }

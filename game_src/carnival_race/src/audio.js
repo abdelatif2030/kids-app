@@ -402,14 +402,29 @@ export class Sound {
     this._tyre = { s, f, g };
   }
 
-  /** Continuous tyre squeal, louder the more the car slides sideways (slip 0..1). */
-  tyre(slip) {
+  /** Continuous tyre squeal, louder the more the car slides sideways (slip 0..1). ROUND 3 item 5: the ground
+   *  changes the sound — wet is brighter/hissier, sand is muffled/softer, dry is the neutral squeal. */
+  tyre(slip, ground = 'dry') {
     if (!this.ctx || !this.engineOn) return;
     if (!this._tyre) this._buildTyre();
     const t = this.ctx.currentTime;
-    const v = Math.max(0, Math.min(0.16, (slip || 0) * 0.22));
-    this._tyre.g.gain.setTargetAtTime(v, t, 0.06);
-    this._tyre.f.frequency.setTargetAtTime(1900 + (slip || 0) * 2400, t, 0.08);
+    const s = slip || 0;
+    let v = Math.max(0, Math.min(0.16, s * 0.22));
+    let base = 1900, span = 2400;
+    if (ground === 'wet') { v *= 1.15; base = 2600; span = 2800; }
+    else if (ground === 'sand') { v *= 0.8; base = 1200; span = 1600; }
+    this._tyre.g.gain.setTargetAtTime(Math.min(0.18, v), t, 0.06);
+    this._tyre.f.frequency.setTargetAtTime(base + s * span, t, 0.08);
+  }
+
+  /** A brief music swell when the child overtakes or takes the lead (capped well under the limiter, no clipping). */
+  swell() {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    const base = 0.32;
+    this.music.gain.cancelScheduledValues(t);
+    this.music.gain.setTargetAtTime(Math.min(0.42, base * 1.31), t + 0.05, 0.08);
+    this.music.gain.setTargetAtTime(base, t + 0.6, 0.3);
   }
 
   _buildAmb() {
