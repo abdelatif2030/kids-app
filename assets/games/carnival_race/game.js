@@ -55,6 +55,8 @@
 /* screens fade in gently instead of snapping (disabled for reduce-motion) */
 .cr-safe{animation:crFade .26s ease-out}
 @keyframes crFade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+/* ROUND 2 item 10: keyboard users get a clear, bright focus ring on every control (outline was globally removed). */
+.cr-btn:focus-visible,.cr-track:focus-visible,.cr-round:focus-visible,.cr-item:focus-visible{outline:calc(var(--u)*.8) solid #ffe066;outline-offset:calc(var(--u)*.6)}
 /* a soft vignette over the 3D scene (above the canvas, below the UI layer) for a cosier, focused picture */
 .cr-root:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;box-shadow:inset 0 0 calc(var(--u)*22) rgba(20,0,40,.5)}
 .cr-lap{position:absolute;left:50%;top:0;transform:translateX(-50%) skewX(-8deg)}
