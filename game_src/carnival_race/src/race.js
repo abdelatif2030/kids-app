@@ -90,6 +90,7 @@ export class Race {
     this.events = [];
     this.easy = !!opts.easy;
     this.assist = opts.assist === 'light' ? 'light' : 'full'; // steering help: 'full' (default) or 'light'
+    this.follow = !!opts.follow; // friendly "follow the leader": rivals hang back and follow the child
     const L = track.length;
     const def = track.def;
 
@@ -114,6 +115,7 @@ export class Race {
         // rivals get a little faster on later tracks; easy mode keeps them gentle
         const base = [0.86, 0.9, 0.94, 0.97, 0.985][diff] ?? 0.9;
         c.skill = (this.easy ? base - 0.1 : base) + (i / 5) * 0.06 + (this.rand() - 0.5) * 0.04;
+        if (this.follow) c.skill = 0.66; // follow-the-leader: rivals never race ahead competitively
         c.lineNoise = (this.rand() - 0.5) * 0.5;
         c.itemTimer = 1 + this.rand() * 3;
         c.mistakeTimer = 4 + this.rand() * 8;
@@ -282,6 +284,8 @@ export class Race {
     if (gap > 40) throttle -= Math.min(0.2, (gap - 40) / 300);
     if (gap > 80) throttle -= Math.min(0.18, (gap - 80) / 400); // friendly mercy: ease off when a rival is far ahead, so a toddler can catch up
     if (gap < -40) throttle += Math.min(0.12, (-gap - 40) / 300);
+    // follow the leader: rivals hang back near the child so everyone drives together (nobody wins or loses)
+    if (this.follow) { if (gap > 6) throttle -= 0.6; else if (gap < -26) throttle += 0.22; }
     // slow a touch into sharp bends
     throttle -= Math.min(0.15, Math.abs(k) * 4);
     c.itemTimer -= dt;

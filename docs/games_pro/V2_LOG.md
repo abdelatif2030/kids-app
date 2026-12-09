@@ -88,5 +88,8 @@
 - 2026-12-09 h27 — Extra backlog #5 (slice): **12 selectable racers** (added lion/elephant/giraffe/penguin/monkey/turtle, each with a
   personality); a race still fields exactly 6 (player + 5 rivals, sliced) so the HUD/robots are unchanged. `npm test` 124 green, build
   284.4 KiB (291,243 B). Tag `v2-x5-racers`, pushed. Next: continue inventing / attempt #6 follow-the-leader.
+- 2026-12-09 h28 — Extra backlog #6 (slice): **follow-the-leader** 🧸 — rivals drive gently and hang back to follow the child, results say
+  "لعبنا مع بعض! مفيش خسران" (nobody loses). `npm test` 126 green, build 285.1 KiB (291,976 B). Tag `v2-x6-follow`, pushed.
+  Next: two-player split still TODO; continue inventing / C quality rounds.
 
 

@@ -94,5 +94,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   menu music bed and silences the engine so it stays restful.
 - **Extra #5: "more cars" = 12 selectable racers, but the race still fields 6** (player + five rivals, `.slice(0,5)`). This adds choice in the
   garage without changing the grid/HUD/test assumptions; paints/hats/horns/trails are still TODO.
+- **Extra #6: "follow the leader" is a Race option (`follow`)**, not a new engine: rivals get a low skill and strongly ease back when ahead of
+  the child, so they drive alongside and never race off. True two-player split-screen is left as TODO (needs a second input + split view).
 
 

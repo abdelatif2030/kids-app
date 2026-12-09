@@ -392,6 +392,7 @@ class Game {
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('trial') }, '⏱️ ', t('trial')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('party') }, '🎉 ', t('party')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('relax') }, '🚗 ', t('relax')),
+          h('button', { class: 'cr-btn small', onclick: () => this.startMode('follow') }, '🧸 ', t('follow')),
           h('button', { class: 'cr-btn small', onclick: () => this.showStickers() }, '⭐ ', t('stickers'), this.save.stickers && this.save.stickers.length ? ` ${num(this.save.stickers.length)}/${num(STICKERS.length)}` : ''),
           h('button', { class: 'cr-btn small', onclick: () => this.showAlbum() }, '📸 ', t('album')),
         ),
@@ -436,6 +437,8 @@ class Game {
       this.startRace(firstIdx, 'trial');
     } else if (mode === 'relax') {
       this.startRace(firstIdx, 'relax');
+    } else if (mode === 'follow') {
+      this.startRace(firstIdx, 'follow');
     } else {
       this.startRace(firstIdx, 'party');
     }
@@ -626,6 +629,7 @@ class Game {
       difficulty: def.difficulty + df.rivalBoost,
       assist: this.save.steerAssist,
       solo,
+      follow: mode === 'follow',
       seed: (Date.now() % 100000) + index,
       ...(laps ? { laps } : {}),
     });
@@ -1335,6 +1339,7 @@ class Game {
     if (mode === 'trial') title = t('trial');
     else if (mode === 'cup') title = cupDone ? t('cupDone') : t('cup');
     else if (mode === 'party') title = t('partyWin');
+    else if (mode === 'follow') title = t('followDone');
     else title = place <= 3 ? `${t('place')} ${ordinal(place)}!` : t('greatRace');
     const starRow = h('div', { class: 'cr-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= starCount ? '' : 'off' }, '⭐')));
     const wonEl = h('span', {}, num(0));
@@ -1371,6 +1376,9 @@ class Game {
         h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
     } else if (mode === 'party') {
       btns = [h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex, 'party') }, '↻ ', t('retry')),
+        h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
+    } else if (mode === 'follow') {
+      btns = [h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex, 'follow') }, '↻ ', t('retry')),
         h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
     } else {
       btns = [hasNext ? h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex + 1) }, t('nextRace'), ' ▶') : null,
