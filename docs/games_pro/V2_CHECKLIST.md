@@ -59,7 +59,7 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
 - **A.7 Tutorial/onboarding 40 s + parent info card** — PARTIAL (tutorial DONE; parent info card TODO).
 - **A.8 Parent settings: difficulty, camera, reduced motion, sound/music/voice volumes, steering assist, left/right-handed, show/hide tutorial** — PARTIAL (camera + motion only).
 - **A.9 Sound & music per track (organ/bells/crowd/sea/wind), stingers, loop points, headroom, ducking** — PARTIAL (layered music + ducking + per-track tempo DONE; distinct per-track ambience beds — TODO).
-- **A.10 Visual finish: bloom-lite, neon, wet reflections, fireworks, confetti cannons, day/night in free roam, title orbit, fades** — PARTIAL/TODO (fireworks + additive glow exist; title orbit / fades / day-night / confetti cannons — TODO).
+- **A.10 Visual finish: bloom-lite, neon, wet reflections, fireworks, confetti cannons, day/night in free roam, title orbit, fades** — **PARTIAL→improved**. Have: additive glow ("bloom-lite"), finish fireworks, results confetti, **living title (slow camera orbit, new)**, **screen fades (new)**. TODO: neon signage, wet reflections pass, confetti cannons, day/night (needs free roam).
 - **A.11 Performance & tiers: auto tier-drop with hysteresis, pooling, instancing, no hot-path allocs, memory stable 15 min** — PARTIAL (crowd instanced; no hysteresis/pooling/memory proof yet).
 - **A.12 Accessibility & robustness on every screen** — PARTIAL (see Phase 5).
 

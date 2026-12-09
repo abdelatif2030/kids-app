@@ -53,6 +53,9 @@ export const CSS = `
 .cr-hint{position:absolute;left:50%;bottom:calc(var(--u)*30);transform:translateX(-50%);background:rgba(29,18,80,.85);border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*3.4);font-size:calc(var(--u)*4.2);font-weight:900;white-space:nowrap;pointer-events:none;display:flex;align-items:center;gap:calc(var(--u)*1.5)}
 .cr-hint .hand{font-size:calc(var(--u)*7);animation:crSwipe 1.2s ease-in-out infinite alternate}
 @keyframes crSwipe{from{transform:translateX(calc(var(--u)*-5))}to{transform:translateX(calc(var(--u)*5))}}
+/* screens fade in gently instead of snapping (disabled for reduce-motion) */
+.cr-safe{animation:crFade .26s ease-out}
+@keyframes crFade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
 .cr-lap{position:absolute;left:50%;top:0;transform:translateX(-50%) skewX(-8deg)}
 .cr-panel{background:rgba(29,18,80,.88);border:calc(var(--u)*.7) solid #fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*4);box-shadow:0 calc(var(--u)*1.4) calc(var(--u)*4) rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2.4);max-width:calc(100% - var(--u)*4);box-sizing:border-box}
 .cr-dim{position:absolute;inset:0;background:rgba(10,5,40,.55);display:flex;align-items:center;justify-content:center}
@@ -79,7 +82,7 @@ export const CSS = `
 .cr-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5);font-weight:900;background:linear-gradient(180deg,#1d1250,#7b2f8f 60%,#ff9a6b)}
 .cr-howto{display:inline-flex;align-items:center;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*3);font-weight:900;opacity:.95;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .cr-howto .hand{font-size:calc(var(--u)*5.5);animation:crSwipe 1.2s ease-in-out infinite alternate}
-@media (prefers-reduced-motion: reduce){.cr-item.full{animation:none}.cr-hint .hand,.cr-howto .hand{animation:none}.cr-toast.show{animation:none}.cr-track:active{transform:none}}
+@media (prefers-reduced-motion: reduce){.cr-item.full{animation:none}.cr-hint .hand,.cr-howto .hand{animation:none}.cr-toast.show{animation:none}.cr-track:active{transform:none}.cr-safe{animation:none}}
 /* Accessibility: bigger text for grown-ups/children who need it. Enlarges the words and keeps the layout. */
 .cr-big .cr-title{font-size:calc(var(--u)*12)!important}
 .cr-big .cr-sub{font-size:calc(var(--u)*5)!important}

@@ -26,5 +26,8 @@
 - 2026-12-09 h7 — Backlog A.5: ticket **magnet** power-up (item box → 4 s aura pulls in tickets within ~7 m; icon 🧲, rising
   shimmer sfx, Arabic label). Item pool now rocket/shield/blast/magnet. `npm test` 76 green, build 265.7 KiB (271,823 B). Tag
   `v2-a5-magnet`, pushed. Next: A.4 free-roam/parade, A.6 sticker celebration polish, or rework grid for A.2.
+- 2026-12-09 h8 — Backlog A.10: living title (slow camera orbit around the funfair stage, still under reduce-motion) + gentle
+  screen-fade (crFade, off for reduce-motion). `npm test` 78 green, build 265.9 KiB (272,261 B). Tag `v2-a10-title`, pushed.
+  Next: A.8 settings (steering assist / handedness / volumes), A.3 rival chatter, or A.11 memory/tier proof.
 
 

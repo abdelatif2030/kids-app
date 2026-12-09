@@ -789,6 +789,13 @@ class Game {
       this.camera.position.set(Math.sin(a) * 15, 6.5, Math.cos(a) * 15 + (portrait ? 4 : 0));
       this.camera.up.set(0, 1, 0);
       this.camera.lookAt(0, 2.6, 0);
+    } else if (this.mode === 'menu' && !this.reduceMotion) {
+      // A living title: the camera drifts in a slow circle around the funfair stage (still for reduce-motion users).
+      const a = tt * 0.18;
+      const d = portrait ? 12 : 9.5;
+      this.camera.position.set(Math.sin(a) * d, 3.2 + Math.sin(tt * 0.5) * 0.4, Math.cos(a) * d);
+      this.camera.up.set(0, 1, 0);
+      this.camera.lookAt(0, portrait ? 0.2 : 1.2, 0);
     } else {
       const d = portrait ? 12 : this.mode === 'garage' ? 15 : 9.5;
       this.camera.position.set(0, 3.2, d);

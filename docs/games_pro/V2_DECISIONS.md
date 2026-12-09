@@ -54,5 +54,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   12 racers needs the grid + HUD reworked, so it is a larger, riskier change; paints/hats are art-dependent. Doing A.5/A.4 (logic) first.
 - **A.5: the magnet only helps collectible tickets, never steals from rivals or adds points directly.** It widens the pickup radius
   for 4 s; tickets are still the same ticket-lines a child drives to. This keeps it a gentle convenience, not a shortcut past the race.
+- **A.10: the title orbit is a slow (0.18 rad/s) circle, not a swooping fly-through**, and it stops entirely for reduce-motion users so
+  the title is still. Screen fades are 0.26 s and CSS-only (no JS timing), also disabled under reduce-motion.
 
 
