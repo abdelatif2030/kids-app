@@ -90,5 +90,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   Stereo panning / distance falloff need PannerNodes on every sfx and are left as TODO rather than done half-way.
 - **Extra #3: the day/night cycle is a slow tint of sky/fog/lights over 3 minutes**, only in relax drive (no sudden changes, so it is
   reduce-motion safe). A full open free-roam map is out of scope for this pass; weather and puddle soft-slides already work per track.
+- **Invented: finish fireworks show is a 6-burst volley inside the 2.4 s finish window**, off for reduce-motion; relax drive uses the calm
+  menu music bed and silences the engine so it stays restful.
 
 

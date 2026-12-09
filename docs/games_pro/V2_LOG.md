@@ -82,5 +82,8 @@
 - 2026-12-09 h25 — Extra backlog #3 (slice): **day/night cycle** — relax drive runs a slow 3-minute day→dusk→night cycle tinting the
   sky dome, fog and lights (gentle, no flicker). Weather + puddle soft-slides already per-track. `npm test` 121 green, build 282.8 KiB
   (289,569 B). Tag `v2-x3-daynight`, pushed. Next: refresh final report; then invent more (title/results scenes, more set pieces).
+- 2026-12-09 h26 — Invented extras: a **finish fireworks show** (short 6-burst volley, off for reduce-motion) and a **calm audio bed for
+  Relax drive** (menu music, engine silenced). `npm test` 123 green, build 283.1 KiB (289,915 B). Tag `v2-invent1`, pushed. Next:
+  more inventions / attempt #5 cars or #6 two-player.
 
 

@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/carnival_race/game.js",
     "watch": "esbuild src/main.js --bundle --format=iife --target=es2019 --outfile=../../assets/games/carnival_race/game.js --watch",
-    "test": "node --test test/race.test.js test/sim.test.js test/dressing.test.js test/polish.test.js test/feel.test.js test/camera.test.js test/phase2.test.js test/phase3.test.js test/phase4.test.js test/phase5.test.js test/gimmicks.test.js test/items.test.js test/visual.test.js test/settings.test.js test/robot.test.js test/rivals.test.js test/quality.test.js test/story.test.js test/secrets.test.js test/relax.test.js test/fun.test.js test/controls.test.js test/album.test.js test/fairness.test.js test/i18n_review.test.js test/perf.test.js test/audio_depth.test.js test/daynight.test.js"
+    "test": "node --test test/race.test.js test/sim.test.js test/dressing.test.js test/polish.test.js test/feel.test.js test/camera.test.js test/phase2.test.js test/phase3.test.js test/phase4.test.js test/phase5.test.js test/gimmicks.test.js test/items.test.js test/visual.test.js test/settings.test.js test/robot.test.js test/rivals.test.js test/quality.test.js test/story.test.js test/secrets.test.js test/relax.test.js test/fun.test.js test/controls.test.js test/album.test.js test/fairness.test.js test/i18n_review.test.js test/perf.test.js test/audio_depth.test.js test/daynight.test.js test/invent_polish.test.js"
   },
   "dependencies": {
     "three": "0.170.0"

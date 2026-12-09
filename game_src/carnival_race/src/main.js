@@ -513,6 +513,17 @@ class Game {
     this.layer.append(safe, this._toastEl());
   }
 
+  /** A little finish fireworks show (extra invention): a short volley of bursts; off for reduce-motion. */
+  _fireworksShow() {
+    if (this.reduceMotion) return;
+    let n = 0;
+    const iv = setInterval(() => {
+      if (!this.r || !this.r.world || !this.r.world.fireworks) { clearInterval(iv); return; }
+      try { this.r.world.fireworks.spawn(); } catch (_) { clearInterval(iv); return; }
+      if (++n >= 6) clearInterval(iv);
+    }, 260);
+  }
+
   /** A short, gentle confetti burst on the results screen (skipped for reduce-motion users). */
   _confetti() {
     if (this.reduceMotion || !this.root) return;
@@ -678,7 +689,7 @@ class Game {
     this.r = { track, race, scene, world, carObjs, blast, blastT: 0, camPos: null, camUp: new THREE.Vector3(0, 1, 0), finishT: -1, lastToastBump: 0 };
     this.mode = 'race';
     this.paused = false;
-    this.sound.setMode('race');
+    this.sound.setMode(solo ? 'menu' : 'race'); // relax drive keeps the calm music bed, no race tune
     this.sound.setTrack(index);
     world.fireworks.onSpawn = () => this.sound.play('firework');
     this._buildHud();
@@ -939,10 +950,12 @@ class Game {
       this.hud.hint = null;
     }
     for (const e of race.events) this._onEvent(e);
-    if (race.phase === 'race') {
+    if (race.phase === 'race' && this.raceMode !== 'relax') {
       this.sound.engine(true);
       this.sound.engineUpdate(race.player.v, race.player.boost > 0, race.player.airborne);
       this.sound.tyre(race.player.slip);
+    } else if (this.raceMode === 'relax') {
+      this.sound.engine(false); // a calm, quiet relax drive
     }
     r.world.update(dt, this.camera, this.reduceMotion);
     if (this.raceMode === 'relax') r.world.setDayNight((race.time % 180) / 180); // slow day→dusk→night in relax drive (extra #3)
@@ -1038,6 +1051,7 @@ class Game {
         this.toast(t('finish'), 2);
         r.finishT = 0;
         r.result = e;
+        this._fireworksShow();
         break;
       case 'golden': {
         const gid = TRACKS[this.trackIndex].id;
