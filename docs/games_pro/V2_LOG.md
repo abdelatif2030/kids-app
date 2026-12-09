@@ -157,4 +157,6 @@
 
 - 2026-12-09 h60 — Quality loop round 8: **UX guard** — no empty/dead button handlers, big tap targets (`.cr-btn` 11u, `.cr-track` 36u), a `:focus-visible` ring, and no anchors/external links anywhere in the source. `test/ux2.test.js` (3 tests). `npm test` 227 green, build 321.7 KB.
 
+- 2026-12-09 h61 — Quality loop round 9: **reduced-motion completeness** — every continuous animation (turntable, results sway, FOV pulse, driving bob, confetti, flags, balloons, dancers, bird wings) and every CSS animation is gated/off under reduce-motion. `test/reducedmotion2.test.js` (3 tests). `npm test` 230 green, build 321.7 KB.
+
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
