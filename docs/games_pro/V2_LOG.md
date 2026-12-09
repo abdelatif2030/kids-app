@@ -151,4 +151,6 @@
 
 - 2026-12-09 h57 — Quality loop round 6: shipped-source hygiene guard — no `console.log`/`debugger`/TODO/FIXME markers in any `src/` file, and the built `game.js` exists and stays within the 450 KB budget. `test/hygiene.test.js` (2 tests). `npm test` 218 green, build 321.3 KB.
 
+- 2026-12-09 h58 — Quality loop round 7: **save persistence** — a fully-populated save round-trips through `normalizeSave` + JSON unchanged (idempotent, all progress kept), an old save fills safe defaults, and a tampered save cannot equip an unowned cosmetic. `test/persist.test.js` (3 tests). `npm test` 221 green, build 321.3 KB.
+
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
