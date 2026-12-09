@@ -12,6 +12,7 @@ const S = {
   stuckHint: ['اسحب يمين وشمال عشان تمشي!', 'Drag left and right to drive!'],
   firstWin: ['أول فوز! 🎉', 'First win! 🎉'],
   sillyCheer: ['يا سلام عليك يا بطل! 🙌', 'High five, champ! 🙌'],
+  lastLapBanner: ['آخر لفة! 🏁', 'Final lap! 🏁'],
   race: ['يلا نتسابق!', "Let's race!"],
   back: ['رجوع', 'Back'],
   exit: ['خروج', 'Exit'],

@@ -189,5 +189,7 @@
 
 - 2026-12-09 h76 — ROUND 3 item 8: **self-review** — wrote `docs/games_pro/V2_VISUAL_NOTES.md`: for each round-3 item, what a person will notice and exactly how to see it (track / mode / button), plus an honest "not verified here" list (real device, 844×390 / 932×430 headless pass, measured 30 fps, ears). ROUND 3 complete.
 
+- 2026-12-09 h77 — Invented (child-visible): **lead confetti + final-lap banner** — a confetti burst when the child takes the lead, and a big «آخر لفة! 🏁» banner on the final lap (confetti off under reduce-motion). `test/celebrations.test.js` (2 tests). `npm test` 261 green, build 328.2 KB.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.

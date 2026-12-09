@@ -1532,8 +1532,8 @@ class Game {
       case 'cheerZone': S.cheer(); break;
       case 'trick': if (mine) S.play('trick'); break;
       case 'driftTier': if (mine) S.play('driftTier', e.tier); break;
-      case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); if (e.lap === this.r.race.laps) S.setBright(true); break;
-      case 'lead': S.play('lead'); S.cheer(); S.swell(); break;
+      case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); if (e.lap === this.r.race.laps) { S.setBright(true); this.toast(t('lastLapBanner'), 1.6); } break;
+      case 'lead': S.play('lead'); S.cheer(); S.swell(); if (!this.reduceMotion) this._confetti(); break;
       case 'finish': S.engine(false); S.play('finish'); S.cheer(); break;
       default:
     }
