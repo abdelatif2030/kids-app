@@ -18,6 +18,18 @@ export const TRAITS = {
   turbo: { ar: 'توربو', en: 'Turbo', speed: 0.2, grip: 0.2, turbo: 1.0 },
 };
 
+// Driving personalities of the rivals (the player's own car is never changed by these).
+// mass: heavier cars shove lighter ones in a bump. careful keeps away from others, bold takes tight lines,
+// bumper steers into cars that are close (a soft, friendly nudge), mistake: how often a rival wobbles like a human.
+export const PERSONALITIES = {
+  raccoon: { mass: 1.0, careful: 0.3, bold: 0.3, bumper: 0.0, mistake: 0.0 },
+  bunny: { mass: 0.9, careful: 1.0, bold: 0.0, bumper: 0.0, mistake: 0.5 },
+  cat: { mass: 0.95, careful: 0.2, bold: 1.0, bumper: 0.2, mistake: 0.8 },
+  bear: { mass: 1.25, careful: 0.1, bold: 0.3, bumper: 1.0, mistake: 0.6 },
+  fox: { mass: 1.0, careful: 0.1, bold: 0.8, bumper: 0.4, mistake: 0.7 },
+  panda: { mass: 1.15, careful: 0.8, bold: 0.1, bumper: 0.2, mistake: 0.4 },
+};
+
 export const UPGRADES = [
   { id: 'engine', ar: 'المحرك', en: 'Engine', icon: '⚙️' },
   { id: 'grip', ar: 'الثبات', en: 'Grip', icon: '🛞' },

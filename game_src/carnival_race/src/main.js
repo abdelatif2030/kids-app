@@ -51,6 +51,10 @@ class Game {
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEndDevice() };
+    // reduced motion: from the device or the host config; body motion and camera sway get much smaller
+    this.reduceMotion = !!config.reduceMotion || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
+    // camera view for parents: 'chase' (default, low and close) or 'high' (higher and further back)
+    this.cameraView = config.cameraView === 'high' ? 'high' : 'chase';
 
     if (!document.getElementById('cr-style')) document.head.append(h('style', { id: 'cr-style', text: CSS }));
     this.root = h('div', { class: 'cr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -732,8 +736,15 @@ class Game {
       rv.crossVectors(uv, tv);
       basis.makeBasis(rv, uv, tv);
       o.m.quaternion.setFromRotationMatrix(basis);
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -c.yaw + c.spinAngle);
+      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -c.yaw + c.spinAngle + (this.reduceMotion ? 0 : c.kick * 0.04));
       o.m.quaternion.multiply(q);
+      // suspension: lean into turns (roll), dip and rock (pitch), hop after a landing or a bump
+      const m = this.reduceMotion ? 0.25 : 1;
+      if (m > 0) {
+        q.setFromEuler(new THREE.Euler(-c.pitch * m, 0, -c.roll * m));
+        o.m.quaternion.multiply(q);
+        o.m.position.addScaledVector(uv, c.bounce * m);
+      }
       // a little bounce while driving, a squash after a bump, a tilt in the air
       const bob = Math.sin(tt * 18 + c.id) * 0.04 * Math.min(1, c.v / 10);
       o.m.position.addScaledVector(uv, bob);
@@ -762,8 +773,16 @@ class Game {
     const r = this.r;
     const tr = r.track;
     const c = r.race.player;
-    const want = tr.world(c.s - 7.6, c.x * 0.7, 4.7 + c.h * 0.6);
-    const look = tr.world(c.s + 11, c.x * 0.5, 0.9 + c.h * 0.7);
+    const high = this.cameraView === 'high';
+    const m = this.reduceMotion ? 0.3 : 1;
+    // speed-based pull-back: the faster (or boosting) the car, the further and a little higher the camera sits
+    const speedK = Math.min(1, c.v / 30) + (c.boost > 0 ? 0.25 : 0);
+    const back = (high ? 10.5 : 7.6) + speedK * 2.4 * m;
+    const height = (high ? 7.6 : 4.7) + speedK * 0.5 * m;
+    // look-ahead on turns: the camera aims into the bend and slides a little to the outside of it
+    const bend = Math.max(-1, Math.min(1, tr.curvature(c.s + 10) * 30)) * m;
+    const want = tr.world(c.s - back, c.x * 0.7 - bend * 0.9, height + c.h * 0.6);
+    const look = tr.world(c.s + 11, c.x * 0.5 + bend * 2.2, 0.9 + c.h * 0.7);
     const up = tr.upAt(c.s);
     if (!r.camPos || dt >= 1) {
       r.camPos = want.clone();

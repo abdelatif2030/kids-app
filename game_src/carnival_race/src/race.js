@@ -1,6 +1,6 @@
 // The race simulation. Pure logic (no drawing): cars, rivals, tickets, items, hazards, bumps, places.
 // Kid rules: nobody crashes out, a hit only spins the car and slows it for a moment, every car finishes.
-import { RACERS, TRAITS, LAPS } from './data.js';
+import { RACERS, TRAITS, LAPS, PERSONALITIES } from './data.js';
 
 const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast'];
@@ -46,6 +46,19 @@ export class Car {
     this.driftDir = 0;
     this.yaw = 0; // visual yaw relative to the road (drift angle)
     this.bump = 0; // visual squash after a bump
+    this.mass = 1; // heavier cars push lighter ones in a bump
+    this.roll = 0; // body lean (radians, + = leaning right), a spring-damper driven by cornering
+    this.vroll = 0;
+    this.pitch = 0; // body dip (+ = nose up), driven by acceleration and braking
+    this.vpitch = 0;
+    this.bounce = 0; // little vertical spring after a landing or a hit (metres)
+    this.vbounce = 0;
+    this.slip = 0; // sideways speed relative to forward speed, for tyre sound and smoke
+    this.kick = 0; // spin impulse after a bump (radians/s, fades)
+    this.pers = PERSONALITIES.raccoon;
+    this.wobble = 0; // seconds of a human-looking mistake (AI)
+    this.wobbleDir = 0;
+    this.mistakeTimer = 0;
     this.collected = 0;
     // stats filled by the race
     this.maxV = 24;
@@ -101,7 +114,10 @@ export class Race {
         c.skill = (this.easy ? base - 0.1 : base) + (i / 5) * 0.06 + (this.rand() - 0.5) * 0.04;
         c.lineNoise = (this.rand() - 0.5) * 0.5;
         c.itemTimer = 1 + this.rand() * 3;
+        c.mistakeTimer = 4 + this.rand() * 8;
       }
+      c.pers = PERSONALITIES[racer.id] ?? PERSONALITIES.raccoon;
+      c.mass = c.pers.mass;
       this.cars.push(c);
     });
     this.player = this.cars[0];
@@ -218,6 +234,33 @@ export class Race {
         if (b.live && d > 5 && d < 35) { target = b.x; break; }
       }
     }
+    const P = c.pers;
+    // personality: bold cars cut closer to the inside of the bend, careful ones keep a wide line
+    target += clamp(k * 60, -0.38, 0.38) * tr.width * 0.12 * (P.bold - P.careful);
+    // other cars close ahead / beside: careful ones give room, bumper-happy ones lean in for a friendly nudge
+    for (const o of this.cars) {
+      if (o === c) continue;
+      let ds = tr.wrap(o.s - c.s);
+      if (ds > tr.length / 2) ds -= tr.length;
+      if (Math.abs(ds) < 7 && Math.abs(o.x - c.x) < 3.2) {
+        const away = o.x >= c.x ? -1 : 1;
+        target += away * 2.2 * P.careful;
+        target -= away * 1.6 * P.bumper;
+      }
+    }
+    // human-looking mistakes: now and then a rival drifts wide for a moment and corrects
+    if (!this.easy || P.mistake > 0.5) {
+      c.mistakeTimer -= dt;
+      if (c.mistakeTimer <= 0) {
+        c.wobble = 0.5 + this.rand() * 0.5;
+        c.wobbleDir = this.rand() < 0.5 ? -1 : 1;
+        c.mistakeTimer = (6 + this.rand() * 10) / (0.4 + P.mistake);
+      }
+    }
+    if (c.wobble > 0) {
+      c.wobble -= dt;
+      target += c.wobbleDir * tr.width * 0.18 * Math.sin((c.wobble / 0.75) * Math.PI);
+    }
     target = clamp(target, -tr.width * 0.42, tr.width * 0.42);
     const steer = clamp((target - c.x) * 0.35 - c.vx * 0.15, -1, 1);
     // gentle rubber band so the race stays close and exciting for a small child
@@ -267,9 +310,12 @@ export class Race {
     // steering and drifting (on the ground)
     const k = tr.curvature(c.s);
     if (!c.airborne) {
-      const steerRate = 9 * c.grip;
+      // speed-sensitive steering: quick and light when slow, calmer (more stable) when fast
+      const steerRate = 9 * c.grip / (1 + c.v * 0.02);
       const wantVx = ctl.steer * (6 + c.v * 0.35);
       c.vx += (wantVx - c.vx) * Math.min(1, dt * steerRate * 0.5);
+      // counter-steer help: when the car slides sideways and the child is not steering against it, grip pulls it back
+      if (Math.abs(c.vx) > 4 && Math.sign(ctl.steer) !== -Math.sign(c.vx)) c.vx -= c.vx * Math.min(1, dt * 1.2 * c.grip);
       // the bend pushes the car outwards; grip holds it
       c.vx -= k * c.v * c.v * 0.55 * dt / c.grip;
       // drift: steering hard into a bend at speed builds a mini-turbo
@@ -297,6 +343,9 @@ export class Race {
     const targetYaw = c.drift > 0 ? c.driftDir * 0.45 : clamp(c.vx * 0.03, -0.25, 0.25);
     c.yaw += (targetYaw - c.yaw) * Math.min(1, dt * 8);
 
+    c.slip = c.v > 1 ? Math.abs(c.vx) / (c.v + 2) : 0;
+    this._suspension(c, dt, ctl);
+
     c.x += c.vx * dt;
     if (c.x > W || c.x < -W) {
       // soft cushion walls: a bounce, never a crash
@@ -319,6 +368,8 @@ export class Race {
         const turns = Math.floor(Math.abs(c.airSpin) / (TAU * 0.8));
         c.airSpin = 0;
         c.spinAngle = 0;
+        c.vbounce = -1.2;
+        c.vpitch -= 0.8;
         this.emit('land', { car: c.id, turns });
         if (turns > 0) {
           this._giveBoost(c, 0.8 + 0.3 * Math.min(2, turns), 0.8 + 0.2 * turns);
@@ -350,6 +401,25 @@ export class Race {
       if (c.isPlayer) for (const t of this.tickets) t.live = true; // tickets come back every lap
     }
     if (c.spin <= 0 && !c.airborne) c.spinAngle *= Math.max(0, 1 - dt * 10);
+  }
+
+  /** Spring-damper body motion: leans into turns, dips when braking, rocks back when accelerating, bounces after hits. */
+  _suspension(c, dt, ctl) {
+    const k = 60;
+    const damp = 7.5;
+    // roll: lean toward the side the car is moving (cornering force), more at speed
+    const rollTarget = clamp(-c.vx * 0.035 - this.track.curvature(c.s) * c.v * 0.5 * (c.v / 25), -0.22, 0.22) * -1;
+    c.vroll += ((rollTarget - c.roll) * k - c.vroll * damp) * dt;
+    c.roll = clamp(c.roll + c.vroll * dt, -0.35, 0.35);
+    // pitch: nose up on throttle, nose down when the pedal is released or after a bump
+    const accelNow = ctl.throttle > 0.05 ? (c.boost > 0 ? 0.1 : 0.05) : -0.07 * Math.min(1, c.v / 8);
+    c.vpitch += ((accelNow - c.pitch) * k - c.vpitch * damp) * dt;
+    c.pitch = clamp(c.pitch + c.vpitch * dt, -0.25, 0.25);
+    // bounce: vertical spring, kicked by landings and hits
+    c.vbounce += (-c.bounce * 140 - c.vbounce * 9) * dt;
+    c.bounce += c.vbounce * dt;
+    c.bounce = clamp(c.bounce, -0.12, 0.16);
+    if (c.kick) c.kick *= Math.max(0, 1 - dt * 5);
   }
 
   _giveBoost(c, power, secs) {
@@ -410,13 +480,20 @@ export class Race {
           const d = Math.sqrt(d2);
           const nx = dx / d;
           const ns = ds / d;
-          const push = (R - d) * 0.5;
-          a.x -= nx * push;
-          b.x += nx * push;
+          // mass-based: the lighter car is shoved further, the heavier one barely moves. Always soft, never a crash.
+          const wa = b.mass / (a.mass + b.mass);
+          const wb = a.mass / (a.mass + b.mass);
+          const push = R - d;
+          a.x -= nx * push * wa;
+          b.x += nx * push * wb;
           const sideKick = 4 + Math.abs(a.v - b.v) * 0.2;
-          a.vx -= nx * sideKick;
-          b.vx += nx * sideKick;
-          if (ns > 0.3) { a.v *= 0.97; b.v += 0.6; } else if (ns < -0.3) { b.v *= 0.97; a.v += 0.6; }
+          a.vx -= nx * sideKick * 2 * wa;
+          b.vx += nx * sideKick * 2 * wb;
+          if (ns > 0.3) { a.v *= 1 - 0.03 * wa * 2; b.v += 0.6 * wb * 2; } else if (ns < -0.3) { b.v *= 1 - 0.03 * wb * 2; a.v += 0.6 * wa * 2; }
+          // boing: a little spin and hop, bigger for the lighter car
+          a.kick += -nx * 2.2 * wa * 2; b.kick += nx * 2.2 * wb * 2;
+          a.vbounce += 0.9 * wa * 2; b.vbounce += 0.9 * wb * 2;
+          a.vroll += -nx * 0.8 * wa * 2; b.vroll += nx * 0.8 * wb * 2;
           a.bump = b.bump = 1;
           if (a.isPlayer || b.isPlayer) this.emit('bump', { a: a.id, b: b.id });
         }
