@@ -49,6 +49,15 @@ const S = {
   tapItem: ['دوس هنا!', 'Tap!'],
   loading: ['بنجهّز الملاهي...', 'Setting up the carnival...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
+  // Parent settings (camera view + motion), opened by the gear on the menu.
+  settings: ['إعدادات الأهل', 'Parent settings'],
+  camera: ['الكاميرا', 'Camera'],
+  camChase: ['قريبة', 'Close'],
+  camHigh: ['عالية', 'High'],
+  motion: ['الحركة', 'Motion'],
+  motionNormal: ['عادية', 'Normal'],
+  motionLess: ['أقل', 'Less'],
+  close: ['تمام', 'Done'],
 };
 
 let lang = 'ar';

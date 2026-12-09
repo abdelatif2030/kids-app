@@ -18,7 +18,8 @@ export const TRAITS = {
   turbo: { ar: 'توربو', en: 'Turbo', speed: 0.2, grip: 0.2, turbo: 1.0 },
 };
 
-// Driving personalities of the rivals (the player's own car is never changed by these).
+// Driving personalities of the rivals. Rivals use these for their AI; the player keeps full manual control and
+// only takes the bumper "mass" of the racer they picked (a heavier animal nudges lighter ones a bit more).
 // mass: heavier cars shove lighter ones in a bump. careful keeps away from others, bold takes tight lines,
 // bumper steers into cars that are close (a soft, friendly nudge), mistake: how often a rival wobbles like a human.
 export const PERSONALITIES = {
@@ -47,7 +48,7 @@ export const placeStars = (place) => (place === 1 ? 3 : place <= 3 ? 2 : 1);
 export const LAPS = 2;
 
 export function emptySave() {
-  return { v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {} };
+  return { v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {}, cameraView: 'chase' };
 }
 
 /** Accepts whatever the host stored (maybe nothing, maybe damaged) and returns a valid save. */
@@ -66,6 +67,9 @@ export function normalizeSave(raw) {
   if (typeof raw.selected === 'string' && s.owned.includes(raw.selected)) s.selected = raw.selected;
   s.unlocked = n(raw.unlocked, 1, TRACK_COUNT, 1);
   if (raw.muted === true) s.muted = true;
+  // Parent preferences (optional, old saves simply keep the defaults): camera view and a forced reduce-motion.
+  if (raw.cameraView === 'high') s.cameraView = 'high';
+  if (raw.reduceMotion === true) s.reduceMotion = true;
   if (raw.best && typeof raw.best === 'object') {
     for (const [k, v] of Object.entries(raw.best)) if (Number.isFinite(v)) s.best[k] = n(v, 1, 6, 6);
   }

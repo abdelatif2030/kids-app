@@ -51,10 +51,22 @@ class Game {
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEndDevice() };
-    // reduced motion: from the device or the host config; body motion and camera sway get much smaller
-    this.reduceMotion = !!config.reduceMotion || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches);
-    // camera view for parents: 'chase' (default, low and close) or 'high' (higher and further back)
-    this.cameraView = config.cameraView === 'high' ? 'high' : 'chase';
+    // Reduced motion: honour the device "reduce motion" setting, the host config, AND a parent override saved
+    // with this profile. Body lean, camera sway, zoom pulses and flicker go still for these users.
+    this._configReduce = !!config.reduceMotion;
+    this._osReduce = () => {
+      try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { return false; }
+    };
+    this.reduceMotion = !!this.save.reduceMotion || this._configReduce || this._osReduce();
+    try {
+      const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const onChange = (ev) => { this.reduceMotion = !!this.save.reduceMotion || this._configReduce || ev.matches; };
+      if (mq.addEventListener) mq.addEventListener('change', onChange);
+      else if (mq.addListener) mq.addListener(onChange);
+    } catch (_) { /* very old browsers: keep the default */ }
+    // Camera view for parents: 'chase' (default, low and close) or 'high' (higher and further back).
+    // A parent can switch it from the menu gear and the choice is remembered with this profile.
+    this.cameraView = (this.save.cameraView || config.cameraView) === 'high' ? 'high' : 'chase';
 
     if (!document.getElementById('cr-style')) document.head.append(h('style', { id: 'cr-style', text: CSS }));
     this.root = h('div', { class: 'cr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -229,8 +241,46 @@ class Game {
     return h('div', { class: 'cr-pill', 'aria-label': 'tickets' }, h('span', { class: 'tk' }), num(this.save.tickets));
   }
 
+  /** The track a single tap on the big Play button starts: the next one not yet finished, else the last unlocked.
+   *  Lets a child who cannot read the track cards still start a race with one obvious button (bar §6.1). */
+  _playNextIndex() {
+    for (let i = 0; i < this.save.unlocked && i < TRACKS.length; i++) {
+      if (!this.save.best[TRACKS[i].id]) return i;
+    }
+    return Math.max(0, Math.min(this.save.unlocked - 1, TRACKS.length - 1));
+  }
+
   _saveNow() {
     this.post({ type: 'save', save: JSON.parse(JSON.stringify(this.save)) });
+  }
+
+  /** The gear on the menu: opens the small parent settings panel (camera view and a forced reduce-motion). */
+  _settingsBtn() {
+    return h('button', { class: 'cr-round', 'aria-label': t('settings'), onclick: (e) => { e.stopPropagation(); this.sound.unlock(); this._openSettings(); } }, '⚙️');
+  }
+
+  _openSettings() {
+    this._clearLayer();
+    const chip = (label, on, onPick) => h('button', { class: `cr-btn${on ? ' gold' : ''}`, style: 'min-width:calc(var(--u)*22)', onclick: onPick }, label);
+    const camRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('camera')),
+      chip(t('camChase'), this.cameraView === 'chase', () => { this.cameraView = 'chase'; this.save.cameraView = 'chase'; this._saveNow(); this._openSettings(); }),
+      chip(t('camHigh'), this.cameraView === 'high', () => { this.cameraView = 'high'; this.save.cameraView = 'high'; this._saveNow(); this._openSettings(); }),
+    );
+    const reduceNow = !!(this.save.reduceMotion || this._configReduce);
+    const motRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('motion')),
+      chip(t('motionNormal'), !reduceNow, () => { this.save.reduceMotion = false; this.reduceMotion = this._configReduce || this._osReduce(); this._saveNow(); this._openSettings(); }),
+      chip(t('motionLess'), reduceNow, () => { this.save.reduceMotion = true; this.reduceMotion = true; this._saveNow(); this._openSettings(); }),
+    );
+    const panel = h('div', { class: 'cr-center', style: 'gap:calc(var(--u)*3)' },
+      h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6)' }, t('settings')),
+      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4)' }, camRow, motRow),
+      h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('close')),
+    );
+    this.layer.append(h('div', { class: 'cr-safe' },
+      h('div', { class: 'cr-top' }, h('button', { class: 'cr-round', 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→')),
+      panel), this._toastEl());
   }
 
   _showOnTurntable(racerId) {
@@ -252,7 +302,7 @@ class Game {
     safe.append(
       h('div', { class: 'cr-top' },
         h('button', { class: 'cr-round', 'aria-label': t('exit'), onclick: () => this.post({ type: 'exit' }) }, getLang() === 'en' ? '←' : '→'),
-        h('div', { class: 'cr-row' }, this._muteBtn(), this._tickets())),
+        h('div', { class: 'cr-row' }, this._settingsBtn(), this._muteBtn(), this._tickets())),
     );
     const tracks = TRACKS.map((tr, i) => {
       const locked = i + 1 > this.save.unlocked;
@@ -278,8 +328,11 @@ class Game {
         h('div', { class: 'cr-sub' }, t('pickTrack')),
         h('div', { class: 'cr-tracks' }, tracks),
       ),
-      h('div', { class: 'cr-bottom', style: 'justify-content:center' },
-        h('button', { class: 'cr-btn blue', onclick: () => this.showGarage() }, '🛠️ ', t('garage'))),
+      // One big Play button + a picture-and-word "how to drive" strip, so a pre-reader can start on their own.
+      h('div', { class: 'cr-bottom', style: 'justify-content:center;align-items:center;flex-wrap:nowrap;bottom:calc(var(--u)*1.6)' },
+        h('button', { class: 'cr-btn blue', onclick: () => this.showGarage() }, '🛠️ ', t('garage')),
+        h('button', { class: 'cr-btn gold cr-play', 'aria-label': t('race'), onclick: () => this.startRace(this._playNextIndex()) }, '🏁 ', t('race')),
+        h('div', { class: 'cr-howto' }, h('span', { class: 'hand' }, this.easy ? '👉' : '👆'), this.easy ? t('holdEasy') : t('hold'))),
     );
     this.layer.append(safe, this._toastEl());
   }
@@ -385,8 +438,17 @@ class Game {
         m.add(sp);
         return sp;
       });
+      // The child always knows which car is theirs: a soft gold ring under the player's bumper so the hero
+      // stands out from the busy carnival and the rivals at phone size (bar §6.4: main object clearly brighter).
+      let marker = null;
+      if (c.isPlayer) {
+        marker = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.13, 10, 40), glow(0xffe066));
+        marker.rotation.x = Math.PI / 2;
+        marker.position.y = 0.18;
+        m.add(marker);
+      }
       scene.add(m);
-      return { c, m, shield, flame, sparks };
+      return { c, m, shield, flame, sparks, marker };
     });
     const blast = new THREE.Mesh(new THREE.TorusGeometry(1, 0.25, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     blast.visible = false;
@@ -575,10 +637,10 @@ class Game {
 
   _showcaseFrame(dt) {
     const tt = this.clock.elapsedTime;
-    this.turntable.rotation.y += dt * 0.6;
+    if (!this.reduceMotion) this.turntable.rotation.y += dt * 0.6;
     const portrait = this.camera.aspect < 1;
     if (this.mode === 'results' && this.podium.visible) {
-      const a = Math.sin(tt * 0.3) * 0.35;
+      const a = this.reduceMotion ? 0 : Math.sin(tt * 0.3) * 0.35;
       this.camera.position.set(Math.sin(a) * 15, 6.5, Math.cos(a) * 15 + (portrait ? 4 : 0));
       this.camera.up.set(0, 1, 0);
       this.camera.lookAt(0, 2.6, 0);
@@ -739,14 +801,15 @@ class Game {
       q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -c.yaw + c.spinAngle + (this.reduceMotion ? 0 : c.kick * 0.04));
       o.m.quaternion.multiply(q);
       // suspension: lean into turns (roll), dip and rock (pitch), hop after a landing or a bump
-      const m = this.reduceMotion ? 0.25 : 1;
+      // (held still for reduce-motion users, who get a steady car)
+      const m = this.reduceMotion ? 0 : 1;
       if (m > 0) {
         q.setFromEuler(new THREE.Euler(-c.pitch * m, 0, -c.roll * m));
         o.m.quaternion.multiply(q);
         o.m.position.addScaledVector(uv, c.bounce * m);
       }
-      // a little bounce while driving, a squash after a bump, a tilt in the air
-      const bob = Math.sin(tt * 18 + c.id) * 0.04 * Math.min(1, c.v / 10);
+      // a little bounce while driving, a squash after a bump, a tilt in the air (bounce off for reduce-motion)
+      const bob = this.reduceMotion ? 0 : Math.sin(tt * 18 + c.id) * 0.04 * Math.min(1, c.v / 10);
       o.m.position.addScaledVector(uv, bob);
       const sq = 1 + c.bump * 0.12;
       o.m.scale.set(sq, 1 / sq, sq);
@@ -754,7 +817,7 @@ class Game {
       o.shield.visible = c.shield > 0;
       o.flame.visible = c.boost > 0;
       if (o.flame.visible) {
-        const f = 1.8 + Math.random() * 1.2;
+        const f = this.reduceMotion ? 2.2 : 1.8 + Math.random() * 1.2;
         o.flame.scale.set(f, f, f);
       }
       const tier = c.drift > 0 ? (c.drift > 2.4 ? 3 : c.drift > 1.4 ? 2 : c.drift > 0.7 ? 1 : 0) : 0;
@@ -762,7 +825,7 @@ class Game {
         sp.visible = tier > 0;
         if (sp.visible) {
           sp.material.color.set([0, 0x4dabf7, 0xff922b, 0xff4fd8][tier]);
-          const s = 0.8 + Math.random() * 0.8;
+          const s = this.reduceMotion ? 1.1 : 0.8 + Math.random() * 0.8;
           sp.scale.set(s, s, s);
         }
       }
@@ -774,7 +837,7 @@ class Game {
     const tr = r.track;
     const c = r.race.player;
     const high = this.cameraView === 'high';
-    const m = this.reduceMotion ? 0.3 : 1;
+    const m = this.reduceMotion ? 0 : 1; // reduce-motion: a calm, steady chase with no sway or speed zoom
     // speed-based pull-back: the faster (or boosting) the car, the further and a little higher the camera sits
     const speedK = Math.min(1, c.v / 30) + (c.boost > 0 ? 0.25 : 0);
     const back = (high ? 10.5 : 7.6) + speedK * 2.4 * m;
@@ -798,7 +861,8 @@ class Game {
     for (const o of r.carObjs) {
       if (!o.c.isPlayer) o.m.visible = o.m.position.distanceToSquared(r.camPos) > 3.6 * 3.6;
     }
-    const fov = this.baseFov + (c.boost > 0 ? 8 : 0) + Math.min(6, c.v * 0.12);
+    // speed/boost zoom pulse — skipped for reduce-motion users (bar §6.8)
+    const fov = this.reduceMotion ? this.baseFov : this.baseFov + (c.boost > 0 ? 8 : 0) + Math.min(6, c.v * 0.12);
     if (Math.abs(this.camera.fov - fov) > 0.05) {
       this.camera.fov += (fov - this.camera.fov) * damp(4, dt);
       this.camera.updateProjectionMatrix();
