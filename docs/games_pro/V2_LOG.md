@@ -215,5 +215,7 @@
 
 - 2026-12-09 h89 — ROUND 4 item 7: **quality & proof** — robot finishes every track on easy+normal; a ~10-min robot run (19,353 frames / 10 laps) had 2 slow frames only and no NaN; profile ≈0.043 ms/frame ≈0.17 ms at 4× (well under 16.7 ms). Every round-4 feature has a deterministic test + a `V2_VISUAL_NOTES.md` line. `test/proof.test.js` (3 tests). `npm test` 287 green, build 336.3 KB (344,414 B). NOT done: real GPU 4× frame time + the 4-size headless screenshots.
 
+- 2026-12-09 h90 — ROUND 4 item 8: **housekeeping** — all writes kept inside the repo (removed the outside `C:\dev\_dbg_cr` scratch dir), no temp screenshots left, `V2_FINAL_REPORT.md` refreshed (287 tests / 336.3 KiB). `node_modules` kept for ongoing builds (remove at final hand-off). ROUND 4 complete.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
