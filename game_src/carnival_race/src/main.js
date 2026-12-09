@@ -374,6 +374,7 @@ class Game {
           h('button', { class: 'cr-btn small gold', onclick: () => this.startMode('cup') }, '🏆 ', t('cup')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('trial') }, '⏱️ ', t('trial')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('party') }, '🎉 ', t('party')),
+          h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('relax') }, '🚗 ', t('relax')),
           h('button', { class: 'cr-btn small', onclick: () => this.showStickers() }, '⭐ ', t('stickers'), this.save.stickers && this.save.stickers.length ? ` ${num(this.save.stickers.length)}/${num(STICKERS.length)}` : ''),
         ),
       ),
@@ -415,6 +416,8 @@ class Game {
       this.startRace(tracks[0], 'cup');
     } else if (mode === 'trial') {
       this.startRace(firstIdx, 'trial');
+    } else if (mode === 'relax') {
+      this.startRace(firstIdx, 'relax');
     } else {
       this.startRace(firstIdx, 'party');
     }
@@ -543,13 +546,15 @@ class Game {
     const track = new TrackPath(def);
     const df = difficultyFlags(this.save, this.easy);
     this._raceEasy = df.easy;
-    const laps = mode === 'trial' || mode === 'party' ? 1 : undefined;
+    const solo = mode === 'relax';
+    const laps = mode === 'trial' || mode === 'party' ? 1 : solo ? 99 : undefined;
     const race = new Race(track, {
       racerId: this.save.selected,
       upgrades: this.save.upgrades,
       easy: df.easy,
       difficulty: def.difficulty + df.rivalBoost,
       assist: this.save.steerAssist,
+      solo,
       seed: (Date.now() % 100000) + index,
       ...(laps ? { laps } : {}),
     });
@@ -665,10 +670,10 @@ class Game {
       return d;
     });
     safe.append(prog);
-    this.hud.placeNum = h('b', {}, num(6));
+    this.hud.placeNum = h('b', {}, num(this.r.race.cars.length));
     this.hud.item = h('button', { class: 'cr-item', 'aria-label': 'item', onpointerdown: (e) => { e.stopPropagation(); e.preventDefault(); this.input.item = true; } });
     safe.append(h('div', { class: 'cr-bottom' },
-      h('div', { class: 'cr-place' }, this.hud.placeNum, h('i', {}, `/${num(6)}`)),
+      h('div', { class: 'cr-place' }, this.hud.placeNum, h('i', {}, `/${num(this.r.race.cars.length)}`)),
       this.hud.item));
     this.hud.count = h('div', { class: 'cr-count' });
     this.hud.hint = h('div', { class: 'cr-hint' }, h('span', { class: 'hand' }, '👆'), this.easy ? t('holdEasy') : t('hold'));

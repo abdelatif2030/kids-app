@@ -64,6 +64,7 @@ const S = {
   cup: ['كأس الملاهي', 'Funfair Cup'],
   trial: ['سباق الوقت', 'Time Trial'],
   party: ['حفلة البومب', 'Bumper Party'],
+  relax: ['مسار الاسترخاء', 'Relax drive'],
   difficulty: ['الصعوبة', 'Difficulty'],
   diffEasy: ['سهل', 'Easy'],
   diffNormal: ['عادي', 'Normal'],

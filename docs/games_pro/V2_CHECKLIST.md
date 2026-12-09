@@ -92,7 +92,7 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 5. More cars & customisation (8 more cars, paints, stickers, horns, headlights, wheel trails, hat shop) — TODO.
 6. Two-player split-friendly / follow-the-leader (nobody wins or loses) — TODO.
 7. Photo-album of moments (drawn snapshots, device only) — TODO.
-8. Calm "relax drive" mode (no rivals, slow music, lit funfair at sunset) — TODO.
+8. Calm "relax drive" mode (no rivals, slow music, lit funfair at sunset) — **DONE (core)** (`v2-x8-relax`: a solo "Relax drive" button — no rivals, long gentle laps, HUD shows the real field size). TODO: a distinct slow/quiet music bed and the dusk lighting pass.
 9. Smarter AI (wave, honk, let the child pass, fair play, never cheat; tests) — TODO.
 10. Controls polish (tilt, steering wheel, big buttons, left-handed, one-finger auto-steer; tests) — TODO.
 11. Audio depth (per-track organ tunes, ride bells, balloon pops, sparkles, stereo pan, distance falloff) — TODO.

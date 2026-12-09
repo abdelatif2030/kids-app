@@ -69,5 +69,8 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
 - **Extra #2: secrets are optional and never lost.** A golden ticket is worth 10 extra tickets and a hidden mascot is a pure "find"
   (sticker + a record only); neither is required and missing them costs nothing. `save.secrets`/`save.goldens` are optional arrays so
   old saves load empty. The "hidden shortcut" and "rainbow ride" need track-geometry work and are left as TODO.
+- **Extra #8: "Relax drive" is a solo race (Race option `solo`)** with 99 gentle laps, no rivals, place always 1. It reuses the whole race
+  pipeline (physics, sound, secrets, weather) rather than a separate engine, so it stays tested by the same robots. A dedicated calm
+  music bed and dusk lighting are still TODO (#3/#11).
 
 

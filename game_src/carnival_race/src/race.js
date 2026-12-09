@@ -93,13 +93,13 @@ export class Race {
     const L = track.length;
     const def = track.def;
 
-    // Rivals: the other five animals.
+    // Rivals: the other five animals, or none in solo "relax drive".
     const player = RACERS.find((r) => r.id === opts.racerId) ?? RACERS[0];
-    const rivals = RACERS.filter((r) => r.id !== player.id);
+    const rivals = opts.solo ? [] : RACERS.filter((r) => r.id !== player.id);
     this.cars = [];
     const grid = [player, ...rivals];
     // The player starts at the back like in a real race; rivals spread on the grid ahead.
-    const order = [5, 0, 1, 2, 3, 4]; // grid slot of each car: the player (index 0) takes the last slot
+    const order = opts.solo ? [0] : [5, 0, 1, 2, 3, 4]; // grid slot of each car: the player (index 0) takes the last slot
     grid.forEach((racer, i) => {
       const c = new Car(i, racer, i === 0);
       const slot = order[i];

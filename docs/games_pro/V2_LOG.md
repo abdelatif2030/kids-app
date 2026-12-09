@@ -48,5 +48,8 @@
 - 2026-12-09 h14 — Extra backlog #2: **secrets** — a golden ticket (worth 10 tickets) and a hidden mascot per track, drawn in the world
   as glowing finds, collected by driving over them, persisted in `save.secrets`/`save.goldens`; stickers raised 8→**12** (secret,
   golden, magnet, cheer). `npm test` 98 green, build 274.3 KiB (280,908 B). Tag `v2-x2-secrets`, pushed. Next: extra #3 day/night+weather.
+- 2026-12-09 h15 — Extra backlog #8 (slice): **Relax drive** — a solo mode (no rivals, 99 gentle laps) via `Race { solo }`; the menu has a
+  🚗 button and the HUD shows the real field size. `npm test` 100 green, build 274.6 KiB (281,241 B). Tag `v2-x8-relax`, pushed.
+  This is also the base for free-roam; day/night + weather cycle (#3) still to come.
 
 
