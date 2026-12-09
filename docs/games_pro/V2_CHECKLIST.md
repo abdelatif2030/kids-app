@@ -83,3 +83,20 @@ item 5 = A.12; item 6 = Phase 5 robustness; item 7 = `V2_FINAL_REPORT.md` (writt
 
 ---
 _This checklist is updated after every item below; see `V2_LOG.md` for the running timeline._
+
+## EXTRA BACKLOG (owner 2026-12-09, after the checklist; then keep inventing)
+1. Story moments (a tiny per-track story, picture bubbles + existing clips) — **DONE** (`v2-x1-story`: 9 picture-bubble stories, soft-paused before a single race, Arabic-first).
+2. Secrets to find (hidden shortcuts, golden tickets, rainbow ride, hidden mascot, 12 collectable stickers) — TODO.
+3. Day/night + weather cycle in free roam (lights at dusk, rain puddles, snow, sand; reduced-motion safe) — TODO.
+4. Interactive funfair (bubble ring, giant bell, toy train, fountain splash, honking animals) — TODO.
+5. More cars & customisation (8 more cars, paints, stickers, horns, headlights, wheel trails, hat shop) — TODO.
+6. Two-player split-friendly / follow-the-leader (nobody wins or loses) — TODO.
+7. Photo-album of moments (drawn snapshots, device only) — TODO.
+8. Calm "relax drive" mode (no rivals, slow music, lit funfair at sunset) — TODO.
+9. Smarter AI (wave, honk, let the child pass, fair play, never cheat; tests) — TODO.
+10. Controls polish (tilt, steering wheel, big buttons, left-handed, one-finger auto-steer; tests) — TODO.
+11. Audio depth (per-track organ tunes, ride bells, balloon pops, sparkles, stereo pan, distance falloff) — TODO.
+12. Visual depth (fountains, dancing-crowd stage, finish fireworks show, lanterns, waving banners, vignette, title/results scenes) — TODO.
+13. Performance round 2 (tiers with hysteresis, instancing, pooled particles, atlas; 4x CPU numbers) — TODO.
+14. Full review of every Arabic string, RTL, English fallbacks, section-2 rules — TODO.
+15. Written play-through guide (`V2_PLAYTHROUGH.md`) — TODO.

@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 //   post(message): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
-import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS } from './data.js';
+import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES } from './data.js';
 import { TrackPath } from './track.js';
 import { Race } from './race.js';
 import { World, makeSky, mergeByMaterial } from './world.js';
@@ -618,6 +618,25 @@ class Game {
     world.fireworks.onSpawn = () => this.sound.play('firework');
     this._buildHud();
     this._placeCamera(1);
+    // Extra backlog #1: a tiny picture-bubble story before a single race (a soft goal, no pressure).
+    this._storyPaused = false;
+    if (mode === 'race') {
+      const st = TRACK_STORIES[def.id];
+      if (st) this._showStoryCard(st);
+    }
+  }
+
+  /** Show the track's little story as a picture bubble; the race waits (soft-paused) until the child taps Play. */
+  _showStoryCard(story) {
+    this._storyPaused = true;
+    const card = h('div', { class: 'cr-safe', style: 'position:absolute;inset:0;z-index:45;display:flex;align-items:center;justify-content:center;background:rgba(20,10,50,.55)' },
+      h('div', { class: 'cr-col', style: 'gap:calc(var(--u)*3);background:linear-gradient(180deg,#3b1f7a,#7b2f8f);border-radius:calc(var(--u)*4);padding:calc(var(--u)*5);max-width:calc(var(--u)*80);text-align:center;box-shadow:0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.5)' },
+        h('div', { style: 'font-size:calc(var(--u)*16);line-height:1' }, story.emoji),
+        h('div', { class: 'cr-sub', style: 'font-size:calc(var(--u)*5);color:#fff;margin:0' }, name(story)),
+        h('button', { class: 'cr-btn gold', onclick: () => { card.remove(); this._storyPaused = false; this.sound.unlock(); this._voiceSay('go'); } }, '🏁 ', t('tutorialStart')),
+      ),
+    );
+    this.layer.append(card);
   }
 
   _endRace() {
@@ -822,6 +841,13 @@ class Game {
   _raceFrame(dt) {
     const r = this.r;
     const race = r.race;
+    if (this._storyPaused) { // the story bubble is up: hold the race still, keep the scene alive
+      r.world.update(dt, this.camera, this.reduceMotion);
+      this._placeCars(dt);
+      this._placeCamera(dt);
+      this._updateHud();
+      return;
+    }
     const ctl = this._readInput();
     race.step(dt, ctl);
     if (race.phase !== 'countdown' && this.hud.hint && (ctl.throttle > 0 || Math.abs(ctl.steer) > 0.2 || race.time > 6)) {

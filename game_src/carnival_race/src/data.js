@@ -386,3 +386,17 @@ TRACKS.push(
   },
 );
 export const TRACK_COUNT = TRACKS.length;
+
+// A tiny, gentle funfair story per track (extra backlog #1). Shown as a picture bubble before a single race; a soft goal, no
+// pressure, and stars still only come from finishing. Text is Arabic-first with an English fallback.
+export const TRACK_STORIES = {
+  pier: { emoji: '🎈', ar: 'بالونة طارت فوق الملاهي! نساعد نوصلها لصاحبها؟', en: 'A balloon floated away over the fair! Shall we help it back?' },
+  lanterns: { emoji: '🦁', ar: 'الأسد الصغير نايم في الملاهي... نصحّيه بصوت الكلاكس؟', en: 'The little lion is asleep at the fair... shall we wake him with a honk?' },
+  stars: { emoji: '🎉', ar: 'في عرض للملاهي الليلة! نلحق العرض ونجري معاه؟', en: "There's a parade tonight! Shall we join it?" },
+  pier2: { emoji: '🎩', ar: 'القط مِشمِش ضيّع قبعته! ندوّر عليها في اللفة؟', en: 'Mishmish the cat lost his hat! Shall we look for it?' },
+  lanterns2: { emoji: '⛵', ar: 'المركب الصغير عايز يوصل للمرسى! نساعده؟', en: 'The little boat wants to reach the harbour! Shall we help?' },
+  stars2: { emoji: '⛄', ar: 'الرجل الثلجي عايز يلعب معانا! يلا نجري؟', en: 'The snowman wants to play! Shall we race?' },
+  moulid: { emoji: '🎪', ar: 'عربة المولد محتاجة نجوم تزيّنها! نجمّعها؟', en: 'The Moulid cart needs stars to decorate it! Shall we gather them?' },
+  luxor: { emoji: '🏺', ar: 'في كنز مستخبّي ورا المعابد! ندوّر عليه؟', en: 'A treasure is hidden by the temples! Shall we find it?' },
+  matrouh: { emoji: '🐢', ar: 'السلحفاة عايمة وتعبانه، نساعدها توصل للشط؟', en: 'The turtle is tired in the water; shall we help her to the beach?' },
+};

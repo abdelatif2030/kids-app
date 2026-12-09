@@ -42,5 +42,8 @@
   physics+AI ≈ 0.032 ms/frame. `npm test` 91 green, build 267.7 KiB. Tag `v2-c-quality1`, pushed. Owner extended the run past
   07:00 with an EXTRA BACKLOG (story moments, secrets, day/night, interactive funfair, more cars, two-player, photo album, relax
   drive, smarter AI, controls, audio depth, visual depth, perf round 2, review, playthrough). Next: extra item 1 — story moments.
+- 2026-12-09 h13 — Extra backlog #1: a gentle **story moment** per track (9 picture-bubble stories, Arabic-first + English, e.g. a lost
+  balloon, a sleepy lion to wake with a honk, a parade to join). Shown before a single race; the race soft-pauses until the child taps
+  Play. `npm test` 93 green, build 271.5 KiB (278,018 B). Tag `v2-x1-story`, pushed. Next: extra #2 secrets/collectibles.
 
 

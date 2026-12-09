@@ -64,5 +64,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   on 2000 steps. Honest limitation, stated in the report.
 - **Owner extension (2026-12-09): keep working past 07:00 until told to stop; refresh `V2_FINAL_REPORT.md` every ~3 hours.** Applies the
   same limits; work continues through the EXTRA BACKLOG list in order, then inventing more in the same spirit.
+- **Extra #1: a single-race story bubble soft-pauses the countdown** (no time passes) and starts on the child's tap; cup/trial/party skip it
+  to keep those quick. The story is a soft goal only — it never changes stars (still only for finishing) or blocks anything.
 
 
