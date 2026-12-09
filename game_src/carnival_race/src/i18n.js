@@ -72,6 +72,7 @@ const S = {
   trial: ['سباق الوقت', 'Time Trial'],
   party: ['حفلة البومب', 'Bumper Party'],
   relax: ['مسار الاسترخاء', 'Relax drive'],
+  roam: ['استكشف الملاهي', 'Free roam'],
   follow: ['نمشي مع بعض', 'Follow the leader'],
   followDone: ['لعبنا مع بعض! مفيش خسران', 'We played together — nobody loses!'],
   difficulty: ['الصعوبة', 'Difficulty'],

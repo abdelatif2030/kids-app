@@ -21,7 +21,7 @@ test('a solo race has only the player and still finishes with place 1', () => {
 test('main offers a relax mode, passes solo + long laps, and the HUD shows the real field size', () => {
   assert.ok(main.includes("this.startMode('relax')"), 'relax button');
   assert.ok(main.includes("mode === 'relax'"), 'relax handled');
-  assert.ok(main.includes('const solo = mode === \'relax\''), 'solo for relax');
-  assert.ok(main.includes('solo ? 99'), 'relax is effectively endless');
+  assert.ok(/const solo = mode === 'relax' \|\| mode === 'roam'/.test(main), 'solo for relax (and roam)');
+  assert.ok(main.includes('solo ? 99') || /\(mode === 'relax' \|\| mode === 'roam'\) \? 99/.test(main), 'relax is effectively endless');
   assert.ok(main.includes('num(this.r.race.cars.length)'), 'HUD place uses the real car count');
 });

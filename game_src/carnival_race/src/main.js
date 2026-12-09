@@ -418,6 +418,7 @@ class Game {
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('trial') }, '⏱️ ', t('trial')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('party') }, '🎉 ', t('party')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('relax') }, '🚗 ', t('relax')),
+          h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('roam') }, '🗺️ ', t('roam')),
           h('button', { class: 'cr-btn small', onclick: () => this.startMode('follow') }, '🧸 ', t('follow')),
           h('button', { class: 'cr-btn small', onclick: () => this.showStickers() }, '⭐ ', t('stickers'), this.save.stickers && this.save.stickers.length ? ` ${num(this.save.stickers.length)}/${num(STICKERS.length)}` : ''),
           h('button', { class: 'cr-btn small', onclick: () => this.showAlbum() }, '📸 ', t('album')),
@@ -463,6 +464,8 @@ class Game {
       this.startRace(firstIdx, 'trial');
     } else if (mode === 'relax') {
       this.startRace(firstIdx, 'relax');
+    } else if (mode === 'roam') {
+      this.startRace(firstIdx, 'roam');
     } else if (mode === 'follow') {
       this.startRace(firstIdx, 'follow');
     } else {
@@ -682,8 +685,8 @@ class Game {
     const track = new TrackPath(def);
     const df = difficultyFlags(this.save, this.easy);
     this._raceEasy = df.easy;
-    const solo = mode === 'relax';
-    const laps = mode === 'trial' || mode === 'party' ? 1 : solo ? 99 : undefined;
+    const solo = mode === 'relax' || mode === 'roam';
+    const laps = mode === 'trial' || mode === 'party' ? 1 : (mode === 'relax' || mode === 'roam') ? 99 : undefined;
     const race = new Race(track, {
       racerId: this.save.selected,
       upgrades: this.save.upgrades,
@@ -800,6 +803,7 @@ class Game {
       h('div', { class: 'cr-row' }, this._muteBtn(),
         h('button', { class: 'cr-round', 'aria-label': t('paused'), onclick: (e) => { e.stopPropagation(); this.pause(); } }, '⏸'))));
     safe.append(this.hud.lap);
+    if (this.raceMode === 'roam') this.hud.lap.style.display = 'none'; // free roam: no lap pressure
     // progress bar: everyone's place on the lap, the finish flag on top
     const prog = h('div', { class: 'cr-prog' }, h('div', { class: 'flag' }, '🏁'));
     this.hud.dots = this.r.race.cars.map((c) => {
@@ -1037,7 +1041,7 @@ class Game {
       this.sound.engine(false); // a calm, quiet relax drive
     }
     r.world.update(dt, this.camera, this.reduceMotion);
-    if (this.raceMode === 'relax') r.world.setDayNight((race.time % 180) / 180); // slow day→dusk→night in relax drive (extra #3)
+    if (this.raceMode === 'relax' || this.raceMode === 'roam') r.world.setDayNight((race.time % 180) / 180); // slow day→dusk→night (extra #3)
     this._placeCars(dt);
     this._placeCamera(dt);
     // Phase 4: record the player's line (ghost) and replay the saved best in a time trial.
