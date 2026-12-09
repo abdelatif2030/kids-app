@@ -23,6 +23,7 @@ Open `assets/games/carnival_race/index.html` in a browser (or the app) — on it
 | 7 | ملاهي مولد القاهرة | Moulid, figure-eight | crowded lobes; cheer zones 0.15/0.5/0.85; 🔔 + 🫧 | big cheers |
 | 8 | ملاهي الأقصر | Luxor riverside | long straights, temple curves, gentle climbs | — |
 | 9 | ملاهي شاطئ مطروح | Matrouh beach | widest track; **two puddle zones**; 🫧 + 🔔 | splashy tyre squeal |
+| 10 | ملاهي الواحة | Oasis Fair, desert sunset | flowing desert loop; palm-oasis **puddle** 0.30–0.37; cheer zones 0.25/0.7; tunnel; 🔔 + 🫧; 🐪 story | warm sunset key |
 
 In every race: the gold ring marks the child's car; the right-edge line shows everyone's place; bottom-left is the place (e.g. /٦),
 bottom-right the item button. Tap the item to use rocket/shield/blast/magnet.
