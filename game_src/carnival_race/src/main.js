@@ -382,6 +382,15 @@ class Game {
     this._applyLook(car);
     car.scale.setScalar(1.6);
     this.turntable.add(car);
+    this._ttCar = car;
+    // ROUND 3 item 6: two little headlights that blink like a happy car (wobble + blink in _showcaseFrame)
+    this._ttLights = [];
+    for (const sx of [-1, 1]) {
+      const l = glowSprite(0xfff3bf, 1.2, 0.9);
+      l.position.set(sx * 0.6, 0.5, 1.3);
+      car.add(l);
+      this._ttLights.push(l);
+    }
     this.podium.visible = false;
     this.turntable.visible = true;
   }
@@ -1236,6 +1245,18 @@ class Game {
   _showcaseFrame(dt) {
     const tt = this.clock.elapsedTime;
     if (!this.reduceMotion) this.turntable.rotation.y += dt * 0.6;
+    // ROUND 3 item 6: a funny idle — the car on the turntable wobbles and blinks its headlights (off for reduce-motion)
+    if (this._ttCar) {
+      if (this.reduceMotion) {
+        this._ttCar.rotation.z = 0;
+        for (const l of this._ttLights || []) l.visible = true;
+      } else {
+        this._ttCar.rotation.z = Math.sin(tt * 1.6) * 0.05;
+        this._ttCar.position.y = Math.abs(Math.sin(tt * 1.6)) * 0.06;
+        const blink = Math.sin(tt * 2.4) > 0.55;
+        for (const l of this._ttLights || []) l.visible = blink;
+      }
+    }
     const portrait = this.camera.aspect < 1;
     if (this.mode === 'results' && this.podium.visible) {
       const a = this.reduceMotion ? 0 : Math.sin(tt * 0.3) * 0.35;
@@ -1861,7 +1882,9 @@ class Game {
         h('div', { class: 'cr-col', style: 'gap:calc(var(--u)*1)' },
           firstWin ? h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6.2);color:#ffe066;text-shadow:0 0 calc(var(--u)*3) #ff922b' }, t('firstWin')) : null,
           h('div', { class: 'cr-title' }, title),
-          starRow, info, stickerRow)),
+          starRow, info, stickerRow,
+          h('div', { style: 'font-size:calc(var(--u)*7);letter-spacing:calc(var(--u)*2);margin-top:calc(var(--u)*1)' }, '🙌 ✋ 🎉'),
+          h('div', { class: 'cr-sub', style: 'margin:0;color:#ffe066;font-weight:900' }, t('sillyCheer')))),
       h('div', { class: 'cr-bottom', style: 'justify-content:center' },
         h('div', { class: 'cr-col' },
           h('div', { class: 'cr-pill', style: 'font-size:calc(var(--u)*5.4)' }, h('span', { class: 'tk' }), '+', wonEl),
