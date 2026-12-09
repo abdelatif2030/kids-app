@@ -166,6 +166,7 @@ export class Race {
         const base = [0.86, 0.9, 0.94, 0.97, 0.985][diff] ?? 0.9;
         c.skill = (this.easy ? base - 0.1 : base) + (i / 5) * 0.06 + (this.rand() - 0.5) * 0.04;
         if (this.follow) c.skill = 0.66; // follow-the-leader: rivals never race ahead competitively
+        if (opts.firstRace) c.skill = Math.min(c.skill, 0.5); // ROUND 3 item 7: the very first race is gentle so the child wins
         c.lineNoise = (this.rand() - 0.5) * 0.5;
         c.itemTimer = 1 + this.rand() * 3;
         c.mistakeTimer = 4 + this.rand() * 8;

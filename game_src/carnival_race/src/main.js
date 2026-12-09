@@ -863,6 +863,8 @@ class Game {
     const two = mode === 'two';
     const laps = mode === 'trial' || mode === 'party' ? 1 : (mode === 'relax' || mode === 'roam') ? 99 : undefined;
     const p2Id = two ? (this.save.owned.find((id) => id !== this.save.selected) || 'bunny') : undefined;
+    // ROUND 3 item 7: is this the child's very first race? (no finishes yet) -> gentle rivals, a guaranteed first win.
+    const firstEver = mode === 'race' && !(this.save.stickers && this.save.stickers.length) && Object.keys(this.save.best || {}).length === 0;
     const race = new Race(track, {
       racerId: this.save.selected,
       upgrades: this.save.upgrades,
@@ -873,6 +875,7 @@ class Game {
       twoPlayer: two,
       p2RacerId: p2Id,
       follow: mode === 'follow',
+      firstRace: firstEver,
       seed: (Date.now() % 100000) + index,
       ...(laps ? { laps } : {}),
     });
