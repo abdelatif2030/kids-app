@@ -999,6 +999,52 @@ function makeWetSheen(track) {
   return mesh;
 }
 
+/** ROUND 3 item 4: one recognisable far landmark per track (code-drawn silhouette, visible on the horizon). */
+export const LANDMARKS = {
+  pier: 'lighthouse', pier2: 'lighthouse',
+  lanterns: 'arch', lanterns2: 'arch',
+  stars: 'tent', moulid: 'tent',
+  stars2: 'rocket', luxor: 'pyramid', matrouh: 'sandcastle', oasis: 'palm',
+};
+
+function makeLandmark(trackId) {
+  const type = LANDMARKS[trackId];
+  if (!type) return null;
+  const g = new THREE.Group();
+  if (type === 'lighthouse') {
+    for (let i = 0; i < 5; i++) g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2.6 - i * 0.3, 2.9 - i * 0.3, 6, 12), mat(i % 2 ? 0xffffff : 0xff6b6b)), 0, 3 + i * 6, 0));
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 2.4, 10), mat(0xffd43b, 0xffd43b, 0.3)), 0, 33, 0));
+    g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.7, 8, 6), glow(0xfff3bf)), 0, 34.6, 0));
+  } else if (type === 'arch') {
+    for (const sx of [-1, 1]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(2, 22, 2), mat(0x8a5a00)), sx * 7, 11, 0));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(18, 3, 2.4), mat(0x8a5a00)), 0, 23, 0));
+    for (let i = -3; i <= 3; i++) g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), glow(i % 2 ? 0xffd43b : 0xff8cc6)), i * 2.2, 20.5, 1));
+  } else if (type === 'tent') {
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(12, 12, 16), mat(0xff6b6b, 0xffb8dc, 0.25)), 0, 6, 0));
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(11, 11, 4, 16), mat(0xffd43b)), 0, 1, 0));
+    g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.8, 8, 6), glow(0xfff3bf)), 0, 12.6, 0));
+  } else if (type === 'pyramid') {
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(16, 20, 4), mat(0xffc94d, 0xff922b, 0.2)), 0, 10, 0));
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(9, 12, 4), mat(0xf59f00, 0xff922b, 0.2)), 18, 6, 6));
+  } else if (type === 'rocket') {
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2, 2.6, 20, 12), mat(0xdddddd)), 0, 10, 0));
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(2.2, 6, 12), mat(0xff4d4d)), 0, 23, 0));
+    for (const sx of [-2.6, 2.6]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(1, 6, 1), mat(0xff4d4d)), sx, 4, 0));
+    g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.9, 8, 6), glow(0x74c0fc)), 0, 15, 0));
+  } else if (type === 'sandcastle') {
+    for (const sx of [-6, 0, 6]) g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.8, 10, 8), mat(0xf5d6a0, 0xcaa86a, 0.15)), sx, 5, 0));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(18, 6, 6), mat(0xf5d6a0, 0xcaa86a, 0.15)), 0, 3, 0));
+    for (const sx of [-6, 0, 6]) g.add(at(new THREE.Mesh(new THREE.ConeGeometry(2.6, 3, 8), mat(0xf5d6a0)), sx, 11.5, 0));
+  } else if (type === 'palm') {
+    for (const [px, pz] of [[0, 0], [6, 3], [-5, 4], [2, -5]]) {
+      g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 16, 7), mat(0x8a5a00)), px, 8, pz));
+      for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.add(at(new THREE.Mesh(new THREE.ConeGeometry(1.4, 5, 6), mat(0x2f9e44)), px + Math.cos(a) * 2.6, 16, pz + Math.sin(a) * 2.6)); }
+    }
+  }
+  g.userData.landmark = type;
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1220,6 +1266,23 @@ export class World {
       this.root.add(bb);
       this.balloonBunches.push(bb);
       bbplaced++;
+    }
+
+    // ROUND 3 item 4: a distinct far landmark on the horizon for this track (skipped on the low tier).
+    this.landmark = null;
+    if (!(quality && quality.low) && LANDMARKS[track.def.id]) {
+      const lm = makeLandmark(track.def.id);
+      for (let k = 0; k < 40 && lm && !this.landmark; k++) {
+        const a = (k / 40) * Math.PI * 2 + 0.7;
+        const D = R + 95 + (k % 3) * 25;
+        const x = c.x + Math.cos(a) * D;
+        const z = c.z + Math.sin(a) * D;
+        if (!farFromTrack(track, x, z, 72)) continue;
+        lm.position.set(x, -9, z);
+        lm.lookAt(c.x, -9, c.z);
+        this.root.add(lm);
+        this.landmark = lm;
+      }
     }
 
     // hazards
