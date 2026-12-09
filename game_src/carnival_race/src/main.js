@@ -1269,6 +1269,12 @@ class Game {
       this.camera.position.set(Math.sin(a) * 15, 6.5, Math.cos(a) * 15 + (portrait ? 4 : 0));
       this.camera.up.set(0, 1, 0);
       this.camera.lookAt(0, 2.6, 0);
+      // ROUND 4 item 4: the podium cars bob and cheer (stilled under reduce-motion)
+      for (const o of this.podium.children) {
+        if (!o.userData.isCar) continue;
+        if (o.userData.baseY == null) o.userData.baseY = o.position.y;
+        o.position.y = o.userData.baseY + (this.reduceMotion ? 0 : Math.abs(Math.sin(tt * 3 + o.position.x)) * 0.3);
+      }
     } else if (this.mode === 'menu' && !this.reduceMotion) {
       // A living title: the camera drifts in a slow circle around the funfair stage (still for reduce-motion users).
       const a = tt * 0.18;
@@ -1554,7 +1560,7 @@ class Game {
       case 'cheerZone': S.cheer(); break;
       case 'trick': if (mine) S.play('trick'); break;
       case 'driftTier': if (mine) S.play('driftTier', e.tier); break;
-      case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); if (e.lap === this.r.race.laps) { S.setBright(true); this.toast(t('lastLapBanner'), 1.6); } break;
+      case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); if (e.lap === this.r.race.laps) { S.setBright(true); this.toast(t('lastLapBanner'), 1.6); this._fireworksShow(); } break;
       case 'lead': S.play('lead'); S.cheer(); S.swell(); if (!this.reduceMotion) this._confetti(); break;
       case 'finish': S.engine(false); S.play('finish'); S.cheer(); break;
       default:
@@ -1615,6 +1621,7 @@ class Game {
     const r = this.r;
     if (this.raceMode === 'two' && r.race.p2car) { this._placeCameraTwo(dt); return; }
     if (r.finishT >= 0) { this._photoFinishCamera(dt); return; } // ROUND 3 item 2: photo-finish slow orbit
+    if (r.race.phase === 'countdown') { this._startSweepCamera(dt); return; } // ROUND 4 item 4: start-line camera sweep
     const tr = r.track;
     const c = r.race.player;
     const high = this.cameraView === 'high';
@@ -1688,6 +1695,27 @@ class Game {
     this.root.append(f);
     requestAnimationFrame(() => { f.style.opacity = '0'; });
     setTimeout(() => f.remove(), 520);
+  }
+
+  /** ROUND 4 item 4: a start-line camera sweep during the countdown that settles behind the car by GO (still for reduce-motion). */
+  _startSweepCamera(dt) {
+    const r = this.r;
+    const p = r.race.player;
+    const tr = r.track;
+    const k = 1 - Math.min(1, Math.max(0, r.race.countdown) / 3.2); // 0 at start -> 1 at GO
+    const base = tr.world(p.s, p.x, 0.9);
+    const tv = tr.tangent(p.s);
+    const up = tr.upAt(p.s);
+    const right = new THREE.Vector3().crossVectors(up, tv).normalize();
+    const ang = (this.reduceMotion ? 0.3 : (1 - k) * 1.2 + 0.3);
+    const rad = 14 - k * 4;
+    const want = base.clone()
+      .addScaledVector(right, Math.cos(ang) * rad)
+      .addScaledVector(tv, Math.sin(ang) * rad)
+      .add(new THREE.Vector3(0, 6 - k, 0));
+    this.camera.position.lerp(want, this.reduceMotion ? 1 : damp(5, dt));
+    this.camera.up.copy(up);
+    this.camera.lookAt(base);
   }
 
   /** One chase camera following a car (used by both split-screen halves). */
