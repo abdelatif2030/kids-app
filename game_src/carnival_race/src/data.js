@@ -460,6 +460,20 @@ export const TRACK_SPRINGS = {
   matrouh: [[0.42, 0.35]],
 };
 
+// Rainbow boost pads (depth backlog A.5): a glowing rainbow pad you can drive over for a long, sparkly forward boost — a playful
+// "rainbow ride". Position is [fraction of lap, side offset in half-width units], off the racing line. No points, nothing lost.
+export const TRACK_RAINBOW = {
+  pier: [[0.32, -0.35]],
+  lanterns: [[0.62, 0.35]],
+  stars: [[0.3, -0.35]],
+  pier2: [[0.4, -0.35]],
+  lanterns2: [[0.5, 0.35]],
+  stars2: [[0.45, 0.35]],
+  moulid: [[0.62, -0.35]],
+  luxor: [[0.25, 0.35]],
+  matrouh: [[0.62, -0.35]],
+};
+
 // Interactive funfair spots (extra backlog #4): drive through them for a soft, funny moment — ring a big bell, splash a fountain,
 // pop a ring of bubbles. Position is [fraction of lap, side offset in half-width units]. Pure fun: no points, no pressure.
 export const TRACK_FUN = {

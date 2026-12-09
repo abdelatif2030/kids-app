@@ -570,6 +570,12 @@ export class Sound {
         this._kick(t, 0.32, S);
         this._noiseHit(t, 0.1, 0.12, 'lowpass', 1200);
         break;
+      case 'rainbow':
+        // a sparkly rising rainbow ride: a fast ascending arpeggio + a bright shimmer
+        [84, 88, 91, 96, 100, 103].forEach((n, i) => this.bell(n, t + i * 0.035, 0.09, S, 0.32));
+        this._slide('sine', 500, 1600, t, 0.5, 0.07);
+        this._noiseHit(t + 0.02, 0.4, 0.06, 'highpass', 6000, 0.6, S);
+        break;
       case 'creak':
         // a little spring/suspension creak on landing or a hard bump
         this._slide('triangle', 220, 150, t, 0.24, 0.05);

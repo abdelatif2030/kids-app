@@ -16,17 +16,17 @@ in `V2_CHECKLIST.md`.
 - **Modes**: single race, **Funfair Cup** (points+advance), **Time Trial** (best + ghost), **Bumper Party** (bump tickets), **Relax drive** (solo,
   calm music, day→night cycle), **Follow the leader** (rivals hang back, nobody loses) — Phase 4 + #6/#8/#3.
 - **Progression**: 12 selectable racers, buy/upgrade garage, **12 stickers** + album, **moments album**, **story bubble per track**.
-- **Secrets**: golden ticket + hidden mascot per track; **interactive funfair** spots (bell/fountain/bubbles); a glowing **spring "boing" pad** on every track (big soft hop + boing + confetti).
+- **Secrets**: golden ticket + hidden mascot per track; **interactive funfair** spots (bell/fountain/bubbles); a glowing **spring "boing" pad** (big soft hop + boing) and a **rainbow boost pad** (long sparkly boost) on every track, both with confetti.
 - **Accessibility**: bigger text, difficulty, camera, reduce-motion, volume, steering help, auto-steer (age 3), big buttons, left-handed, mute.
 - **Fair AI**: mercy let-pass, waves/honk; a test proves rivals never cheat.
 
 ## Numbers
-- `npm test`: **137 pass, 0 fail** (started this run at 58).
-- Bundle `assets/games/carnival_race/game.js`: **287.3 KiB (294,235 bytes)** — under 450 KB (500 KB absolute).
+- `npm test`: **142 pass, 0 fail** (started this run at 58).
+- Bundle `assets/games/carnival_race/game.js`: **289.0 KiB (295,890 bytes)** — under 450 KB (500 KB absolute).
 - Sim profile: physics+AI ≈ **0.11 ms/frame** for 6 cars (60 fps budget 16.7 ms); long run keeps all pickup pools fixed (no leak).
 
 ## Verified vs NOT verified (be honest)
-- **Verified here:** all 129 tests; long-run pool stability; the **full menu renders in headless Chrome at 844×390, 932×430, 1024×768,
+- **Verified here:** all 142 tests; long-run pool stability; the **full menu renders in headless Chrome at 844×390, 932×430, 1024×768,
   1366×1024 with no console errors** (checked again after adding Follow/Album/12-sticker counter — no clipping); vignette + title orbit safe.
 - **NOT verified:** a **real phone/tablet**; **ears** (no synthesised sound has been listened to); **iPhone** audio unlock; the *look* of live
   gameplay (only menus captured — `--headless --screenshot` can't capture a running rAF/WebGL loop, no puppeteer); a real 4×-CPU-throttled
@@ -41,4 +41,4 @@ in `V2_CHECKLIST.md`.
 
 Tags: `v2-phase-1..5`, `v2-a1-gimmicks`, `v2-a3-rivals`, `v2-a5-magnet`, `v2-a8-settings`, `v2-a10-title`, `v2-b-robots`, `v2-c-quality1/2`,
 `v2-x1-story`, `v2-x2-secrets`, `v2-x3-daynight`, `v2-x4-funspots`, `v2-x5-racers`, `v2-x6-follow`, `v2-x7-album`, `v2-x8-relax`,
-`v2-x9-ai`, `v2-x10-controls`, `v2-x11-audio`, `v2-x12-visual`, `v2-x13-perf`, `v2-x14-review`, `v2-x15-playthrough`, `v2-invent1`, `v2-a5-spring`.
+`v2-x9-ai`, `v2-x10-controls`, `v2-x11-audio`, `v2-x12-visual`, `v2-x13-perf`, `v2-x14-review`, `v2-x15-playthrough`, `v2-invent1`, `v2-a5-spring`, `v2-a5-rainbow`.

@@ -495,6 +495,29 @@ function makeSpringPad(track, s, x) {
   return placeOnTrack(g, track, s, x, 0);
 }
 
+/** A rainbow boost pad (A.5): a glowing pad with rainbow rings, for a long sparkly forward boost. */
+function makeRainbowPad(track, s, x) {
+  const g = new THREE.Group();
+  const cols = [0xff5c8a, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0xb197fc];
+  // a dark base so the rainbow rings read clearly on any road colour
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(2.1, 2.1, 0.12, 24), mat(0x2b2350));
+  base.position.y = 0.08;
+  g.add(base);
+  // concentric rainbow rings
+  cols.forEach((col, i) => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(1.9 - i * 0.28, 0.11, 6, 28), glow(col));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.2 + i * 0.005;
+    g.add(ring);
+  });
+  // a soft rainbow halo hovering above the pad
+  const halo = glowSprite(0xffe066, 4.6, 0.5);
+  halo.position.y = 1.2;
+  g.add(halo);
+  g.userData.halo = halo;
+  return placeOnTrack(g, track, s, x, 0);
+}
+
 // ---- Scenery --------------------------------------------------------------------------------------------------
 
 function stripedTexture(a, b, n = 8) {
@@ -913,6 +936,13 @@ export class World {
       this.root.add(pad);
       this.springObjs.push(pad.userData.halo);
     }
+    // Rainbow boost pads (A.5): rainbow-ringed pads, animated in update().
+    this.rainbowObjs = [];
+    for (const rb of race.rainbow || []) {
+      const pad = makeRainbowPad(track, rb.s, rb.x);
+      this.root.add(pad);
+      this.rainbowObjs.push(pad.userData.halo);
+    }
 
     // lamp posts just outside the barriers
     const lampSrc = makeLampPost();
@@ -1155,6 +1185,8 @@ export class World {
     (this.race.fun || []).forEach((f, i) => { const o = this.funObjs[i]; if (o) o.sp.position.y = o.base.y + Math.sin(t * 2 + i) * 0.15; });
     // spring pads: the halo breathes so the pad reads as "bounce here"
     (this.springObjs || []).forEach((h, i) => { if (!h) return; const k = 0.5 + 0.5 * Math.sin(t * 3 + i); h.material.opacity = 0.35 + 0.3 * k; h.scale.setScalar(3.6 + 1.2 * k); });
+    // rainbow pads: a brighter, faster sparkle to invite the boost
+    (this.rainbowObjs || []).forEach((h, i) => { if (!h) return; const k = 0.5 + 0.5 * Math.sin(t * 5 + i); h.material.opacity = 0.4 + 0.35 * k; h.scale.setScalar(3.8 + 1.6 * k); });
     this.fireworks.update(dt);
     // ---- living world animation ----
     if (this.crowd) this.crowd.update(dt, this.race.player.s, this.track, !!reduceMotion);

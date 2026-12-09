@@ -102,3 +102,5 @@
 
 
 - 2026-12-09 h32 — Depth backlog A.5 (slice): **spring "boing" pads** — every track now has a glowing green bounce pad off the racing line; driving over it launches a big soft hop (taller than a ramp), plays a synthesised boing, shows a «نطّة!» toast, drops a moment card and a gentle confetti puff. Nothing is lost, no spin-out, no points; a pad only fires when the car is actually over it sideways. `npm test` 137 green (6 new in `test/springs.test.js`), build 287.3 KiB (294,235 B). Next: rainbow shortcut, or keep inventing (dancing-crowd stage, wave banners, per-track ambience beds).
+
+- 2026-12-09 h33 — Depth backlog A.5 (slice 2): **rainbow boost pads** — every track gets a glowing rainbow-ringed pad off the racing line; driving over it grants a long sparkly forward boost (no jump, no spin, no points), with a rising shimmer sfx, a «قوس قزح!» toast, a moment card and confetti. `npm test` 142 green (5 new in `test/rainbow.test.js`), build 289.0 KiB (295,890 B). Next: per-track ambience beds.

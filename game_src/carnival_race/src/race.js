@@ -1,6 +1,6 @@
 // The race simulation. Pure logic (no drawing): cars, rivals, tickets, items, hazards, bumps, places.
 // Kid rules: nobody crashes out, a hit only spins the car and slows it for a moment, every car finishes.
-import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS, TRACK_FUN, TRACK_SPRINGS } from './data.js';
+import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS, TRACK_FUN, TRACK_SPRINGS, TRACK_RAINBOW } from './data.js';
 
 const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast', 'magnet'];
@@ -155,6 +155,8 @@ export class Race {
     this.fun = (TRACK_FUN[def.id] || []).map((z) => ({ kind: z.kind, s: z.at[0] * L, x: z.at[1] * def.width * 0.5, cd: 0 }));
     // Spring "boing" pads (A.5): drive over one for a big, soft bounce and a boing. Off the racing line, optional, no points.
     this.springs = (TRACK_SPRINGS[def.id] || []).map(([f, side]) => ({ s: f * L, x: side * def.width * 0.5 }));
+    // Rainbow boost pads (A.5): drive over one for a long, sparkly forward boost. Optional, off the racing line, no points.
+    this.rainbow = (TRACK_RAINBOW[def.id] || []).map(([f, side]) => ({ s: f * L, x: side * def.width * 0.5 }));
   }
 
   _stats(c, up) {
@@ -430,6 +432,15 @@ export class Race {
         c.airSpin = 0;
         c.vbounce = 0.5;
         if (c.isPlayer) this.emit('spring', { car: c.id });
+      }
+    }
+    // Rainbow boost pads (A.5): a long, sparkly forward boost (no jump). Off the line, optional, no points, never a penalty.
+    for (const rb of this.rainbow) {
+      const crossed = tr.wrap(rb.s - before) < c.v * dt + 0.001 && tr.wrap(rb.s - before) >= 0;
+      if (crossed && !c.airborne && c.v > 6 && Math.abs(c.x - rb.x) < 2.4) {
+        c.boost = Math.max(c.boost, 2.6 * c.turbo);
+        c.boostPower = Math.max(c.boost > 0 ? c.boostPower : 0, 1.8);
+        if (c.isPlayer) this.emit('rainbow', { car: c.id });
       }
     }
     // laps: crossing s = 0
