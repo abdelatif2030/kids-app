@@ -223,5 +223,7 @@
 
 - 2026-12-09 h93 — Invented (child-visible): **roadside marching band** — a 4-person band sways along beside the fair (reduce-motion safe, low-tier skip). `test/band.test.js` (1 test). `npm test` 292 green, build 338.6 KB.
 
+- 2026-12-09 h94 — Invented (child-visible): **balloon release at GO** — a burst of balloons floats up when the countdown ends (reduce-motion safe). `test/balloon_release.test.js` (1 test). `npm test` 293 green, build 339.3 KB.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.

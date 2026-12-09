@@ -722,6 +722,21 @@ class Game {
     setTimeout(() => wrap.remove(), 2300);
   }
 
+  /** ROUND 4 invented: a burst of balloons floats up from the bottom at GO (skipped for reduce-motion). */
+  _balloonRelease() {
+    if (this.reduceMotion || !this.root) return;
+    const wrap = h('div', { style: 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:35' });
+    const H = this.root.clientHeight || 400;
+    for (let i = 0; i < 10; i++) {
+      const x = 8 + Math.random() * 84;
+      const s = h('span', { style: `position:absolute;left:${x}%;bottom:-10%;font-size:calc(var(--u)*${5 + Math.random() * 4});opacity:.95;transition:transform 1.8s ease-out,opacity 1.8s ease-out` }, ['🎈', '🎈', '🎈', '🎉', '⭐'][i % 5]);
+      wrap.append(s);
+      requestAnimationFrame(() => { s.style.transform = `translateY(-${H * 1.1}px)`; s.style.opacity = '0'; });
+    }
+    this.layer.append(wrap);
+    setTimeout(() => wrap.remove(), 1900);
+  }
+
   /** ROUND 3 item 1: a small, quick star-burst near the child's car on a bumper contact (skipped for reduce-motion). */
   _bumpPuff(power = 0.5) {
     if (this.reduceMotion || !this.root) return;
@@ -1409,6 +1424,7 @@ class Game {
         this.hud.count.classList.add('word');
         this.hud.count.textContent = t('go');
         setTimeout(() => this.hud && this.hud.count && (this.hud.count.textContent = ''), 700);
+        if (!this.reduceMotion) this._balloonRelease(); // ROUND 4 invented: balloons rise at GO
         break;
       case 'perfectStart':
         // ROUND 4 item 3: a rocket start when the child holds the pedal at "go"
