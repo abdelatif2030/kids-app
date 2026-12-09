@@ -459,6 +459,11 @@ export class Sound {
         [79, 84, 88, 91].forEach((n, i) => this.bell(n, t + i * 0.03, 0.07, S, 0.9));
         this._slide('sine', 400, 900, t, 0.5, 0.06);
         break;
+      case 'magnet':
+        // a rising shimmer for the ticket magnet
+        [84, 88, 91, 95, 100].forEach((n, i) => this.bell(n, t + i * 0.04, 0.08, S, 0.45));
+        this._slide('sine', 500, 1100, t, 0.5, 0.05);
+        break;
       case 'shieldPop':
         this._noiseHit(t, 0.18, 0.25, 'highpass', 3000, 0.7);
         this.bell(96, t, 0.08, S, 0.3);

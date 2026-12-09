@@ -919,6 +919,7 @@ class Game {
       case 'rocket': if (mine) S.play('rocket'); break;
       case 'boost': S.play('boost'); break;
       case 'shield': if (mine) S.play('shield'); break;
+      case 'magnet': if (mine) S.play('magnet'); break;
       case 'shieldPop': if (mine) S.play('shieldPop'); break;
       case 'blast': {
         // everybody hears a blast that is close to the player

@@ -46,6 +46,7 @@ const S = {
   rocket: ['صاروخ', 'Rocket'],
   shield: ['درع', 'Shield'],
   blast: ['دفعة', 'Blast'],
+  magnet: ['مغناطيس', 'Magnet'],
   tapItem: ['دوس هنا!', 'Tap!'],
   loading: ['بنجهّز الملاهي...', 'Setting up the carnival...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],

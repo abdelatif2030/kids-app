@@ -52,5 +52,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   tyre squeal; cheer zones only make the crowd cheer (no boost, no points). Both are deterministic and unit-tested.
 - **A.2 deferred/deprioritised:** the race is built around exactly 6 cars (5 rivals + a fixed grid order and a 6-dot HUD). Adding
   12 racers needs the grid + HUD reworked, so it is a larger, riskier change; paints/hats are art-dependent. Doing A.5/A.4 (logic) first.
+- **A.5: the magnet only helps collectible tickets, never steals from rivals or adds points directly.** It widens the pickup radius
+  for 4 s; tickets are still the same ticket-lines a child drives to. This keeps it a gentle convenience, not a shortcut past the race.
 
 

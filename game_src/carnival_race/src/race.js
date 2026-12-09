@@ -3,7 +3,7 @@
 import { RACERS, TRAITS, LAPS, PERSONALITIES } from './data.js';
 
 const TAU = Math.PI * 2;
-export const ITEMS = ['rocket', 'shield', 'blast'];
+export const ITEMS = ['rocket', 'shield', 'blast', 'magnet'];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 // A small seeded random so a race can be replayed in tests.
@@ -35,6 +35,7 @@ export class Car {
     this.finishTime = 0;
     this.place = 0;
     this.item = null;
+    this.magnet = 0; // seconds of ticket-magnet left (from the magnet power-up)
     this.shield = 0;
     this.boost = 0;
     this.boostPower = 0;
@@ -297,6 +298,7 @@ export class Race {
     if (c.safe > 0) c.safe -= dt;
     if (c.boost > 0) c.boost -= dt;
     if (c.shield > 0) c.shield -= dt;
+    if (c.magnet > 0) c.magnet -= dt;
     if (c.bump > 0) c.bump = Math.max(0, c.bump - dt * 3);
 
     const boostV = c.boost > 0 ? 7 * c.boostPower * c.turbo : 0;
@@ -466,6 +468,9 @@ export class Race {
         const d = Math.abs(o.progress - c.progress);
         if (d < 16 && Math.abs(o.x - c.x) < 9) this._hit(o, 'blast');
       }
+    } else if (it === 'magnet') {
+      c.magnet = 4; // pull in every ticket near the car for four seconds
+      this.emit('magnet', { car: c.id });
     }
   }
 
@@ -541,11 +546,14 @@ export class Race {
         }
       }
       if (!c.isPlayer) continue;
+      const mag = c.magnet > 0;
+      const radS = mag ? 7 : 1.6;
+      const radX = mag ? 4.5 : 1.9;
       for (const t of this.tickets) {
         if (!t.live) continue;
         let ds = tr.wrap(t.s - c.s);
         if (ds > tr.length / 2) ds -= tr.length;
-        if (Math.abs(ds) < 1.6 && Math.abs(t.x - c.x) < 1.9) {
+        if (Math.abs(ds) < radS && Math.abs(t.x - c.x) < radX) {
           t.live = false;
           c.collected++;
           this.emit('ticket', { total: c.collected, car: c.id });
@@ -558,9 +566,10 @@ export class Race {
     // further back = more rockets, so everyone can catch up
     const behind = this.cars.filter((o) => o.progress > c.progress).length;
     const r = this.rand();
-    if (behind >= 3) return r < 0.6 ? 'rocket' : r < 0.8 ? 'blast' : 'shield';
-    if (behind === 0) return r < 0.6 ? 'shield' : r < 0.85 ? 'blast' : 'rocket';
-    return ITEMS[Math.floor(r * 3) % 3];
+    if (behind >= 3) return r < 0.55 ? 'rocket' : r < 0.72 ? 'blast' : r < 0.9 ? 'shield' : 'magnet';
+    if (behind === 0) return r < 0.5 ? 'shield' : r < 0.75 ? 'blast' : r < 0.9 ? 'rocket' : 'magnet';
+    const pool = ['rocket', 'shield', 'blast', 'magnet'];
+    return pool[Math.floor(r * 4) % 4];
   }
 
   _respawnBoxes(dt) {

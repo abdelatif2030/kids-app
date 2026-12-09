@@ -23,5 +23,8 @@
 - 2026-12-09 h6 — Backlog A.1: gentle per-track gimmicks — puddle zones (soft grip slide + tyre squeal; matrouh beach, lanterns wet
   pier) and cheer zones (crowd cheers on passing; pier, stars, moulid), wired in race.js + main.js. `npm test` 73 green, build
   265.0 KiB. Tag `v2-a1-gimmicks`, pushed. Next: A.2 (garage paints/hats — needs the 6-car grid reworked for 12 racers), A.5 power-ups.
+- 2026-12-09 h7 — Backlog A.5: ticket **magnet** power-up (item box → 4 s aura pulls in tickets within ~7 m; icon 🧲, rising
+  shimmer sfx, Arabic label). Item pool now rocket/shield/blast/magnet. `npm test` 76 green, build 265.7 KiB (271,823 B). Tag
+  `v2-a5-magnet`, pushed. Next: A.4 free-roam/parade, A.6 sticker celebration polish, or rework grid for A.2.
 
 

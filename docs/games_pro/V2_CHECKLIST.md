@@ -52,7 +52,9 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
 - **A.2 12 racers + paints/decals/horns/hats/wheels/trails + garage turntable** — PARTIAL. 6 racers + turntable + upgrades; no paints/decals/horns/hats; racer count 6 not 12.
 - **A.3 6 named rivals, personality, reaction line, colour-blind-safe livery, invisible rubber-band, friendly rivalry** — PARTIAL (6 personalities + rubber-band + mass); named rival captions / reaction lines / CB livery — TODO.
 - **A.4 Race variety: cups, time trial+ghost, party arena, free roam, parade/convoy, photo spot, mini-challenges** — PARTIAL (cup/trial/party scaffolds only; free roam/parade/photo/mini — TODO).
-- **A.5 Power-ups & tricks (boost, shield, magnet, confetti nudge, spring pad, rainbow shortcut)** — PARTIAL (boost/shield/rocket/blast exist; magnet/confetti/spring/rainbow — TODO).
+- **A.5 Power-ups & tricks (boost, shield, magnet, confetti nudge, spring pad, rainbow shortcut)** — **PARTIAL→improved**. Have: boost
+  (drift + rocket), bubble shield, rocket, blast (gentle nudge of nearby rivals), ramps (jumps), **ticket magnet (new)**. Still TODO:
+  a spring "boing" pad, a confetti-nudge, a rainbow shortcut.
 - **A.6 Reward & sticker system + album + celebration** — PARTIAL (data model only; awarding/album/celebration TODO).
 - **A.7 Tutorial/onboarding 40 s + parent info card** — PARTIAL (tutorial DONE; parent info card TODO).
 - **A.8 Parent settings: difficulty, camera, reduced motion, sound/music/voice volumes, steering assist, left/right-handed, show/hide tutorial** — PARTIAL (camera + motion only).
