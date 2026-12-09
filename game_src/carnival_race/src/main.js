@@ -1424,9 +1424,22 @@ class Game {
       }
       case 'fun': {
         const k = e.kind;
-        if (k === 'bell') { this.toast('🔔', 1); this.sound.play('bell'); }
-        else if (k === 'fountain') { this.toast('💦', 1); this.sound.play('splash'); }
-        else { this.toast('🫧', 1); this.sound.play('bubbles'); this.sound.cheer(); }
+        const pc = r.race.player;
+        // ROUND 2 item 8: the sound comes from the side of the track the spot sits on — pan it left/right so the
+        // child's ear can place the bell/splash/bubbles. Spots fire when the car is on them, so only the lateral
+        // offset drives the pan (distance gain stays near 1).
+        let spot = null, best = Infinity;
+        const L = r.track.length;
+        for (const f of r.race.fun || []) {
+          if (f.kind !== k) continue;
+          const raw = Math.abs(f.s - pc.s);
+          const dd = Math.min(raw, L - raw);
+          if (dd < best) { best = dd; spot = f; }
+        }
+        const play = (name) => (spot ? this.sound.playAt(name, { pan: panFor(spot.x - pc.x, 8) }) : this.sound.play(name));
+        if (k === 'bell') { this.toast('🔔', 1); play('bell'); }
+        else if (k === 'fountain') { this.toast('💦', 1); play('splash'); }
+        else { this.toast('🫧', 1); play('bubbles'); this.sound.cheer(); }
         break;
       }
       default:
