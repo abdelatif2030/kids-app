@@ -36,6 +36,9 @@ export class Sound {
     this.bright = false; // last-lap brightness layer
     this.volMult = 1; // parent volume multiplier (quiet < 1 < loud)
     this.trackPitch = 0; // per-track musical key (semitones)
+    this.ambFreq = 520; // per-track ambience colour: crowd rumble ... sea hiss ... wind (centre frequency of the noise bed)
+    this.ambQ = 0.5; // per-track ambience "narrowness" (higher = more whistling/wind, lower = more murmur)
+    this.ambGain = 0.05; // per-track ambience level
   }
 
   /** Must be called from a tap or key press (browsers only allow sound after one). */
@@ -152,9 +155,24 @@ export class Sound {
 
   /** A small per-track tempo change AND musical key so every fairground feels a little different. */
   setTrack(index) {
-    this.trackTempo = [0, 2, -2, 1, 3, -3, 2, -1, 1][((index % 9) + 9) % 9];
-    this.trackPitch = [0, -2, 2, -3, 3, -1, 4, -4, 1][((index % 9) + 9) % 9];
+    const i = ((index % 9) + 9) % 9;
+    this.trackTempo = [0, 2, -2, 1, 3, -3, 2, -1, 1][i];
+    this.trackPitch = [0, -2, 2, -3, 3, -1, 4, -4, 1][i];
+    // Per-track ambience bed colour (A.9): a seaside hiss, a desert rumble, a snowy wind, a fairground murmur — all from the same
+    // synthesised noise, only the filter colour changes, so there are no files and nothing to download.
+    this.ambFreq = [520, 760, 300, 640, 720, 360, 240, 480, 900][i];
+    this.ambQ = [0.5, 1.1, 0.35, 0.7, 0.95, 0.4, 0.3, 0.6, 1.3][i];
+    this.ambGain = [0.05, 0.06, 0.045, 0.05, 0.055, 0.05, 0.06, 0.05, 0.055][i];
+    if (this._amb) this._applyAmbColor(this.ctx.currentTime + 0.05);
     if (this.ctx && this.mode !== 'off') this.setMode(this.mode, true);
+  }
+
+  /** Push the current track's ambience colour onto the noise bed's filter and gain. */
+  _applyAmbColor(t) {
+    if (!this._amb) return;
+    this._amb.f.frequency.setTargetAtTime(this.ambFreq || 520, t, 0.4);
+    this._amb.f.Q.setTargetAtTime(this.ambQ ?? 0.5, t, 0.4);
+    this._amb.g.gain.setTargetAtTime(this.ambGain || 0.05, t, 0.4);
   }
 
   /** Last-lap brightness: adds a bright bell counter-melody layer over the tune. */
@@ -401,8 +419,8 @@ export class Sound {
     s.loop = true;
     const f = c.createBiquadFilter();
     f.type = 'bandpass';
-    f.frequency.value = 520;
-    f.Q.value = 0.5;
+    f.frequency.value = this.ambFreq || 520;
+    f.Q.value = this.ambQ ?? 0.5;
     const g = c.createGain();
     g.gain.value = 0.0001;
     s.connect(f).connect(g).connect(this.sfx);
@@ -410,11 +428,12 @@ export class Sound {
     this._amb = { s, f, g };
   }
 
-  /** A low crowd-murmur bed under the race, louder with more crowd around. */
+  /** A low crowd-murmur bed under the race, louder with more crowd around. Its colour varies per track (A.9). */
   ambience(on) {
     if (!this.ctx) return;
     if (!this._amb) this._buildAmb();
-    this._amb.g.gain.setTargetAtTime(on ? 0.05 : 0.0001, this.ctx.currentTime, 0.35);
+    if (on) this._applyAmbColor(this.ctx.currentTime);
+    this._amb.g.gain.setTargetAtTime(on ? (this.ambGain || 0.05) : 0.0001, this.ctx.currentTime, 0.35);
   }
 
   /** Duck the music and crowd for a moment so a spoken line is heard clearly. */
