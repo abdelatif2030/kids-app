@@ -975,7 +975,7 @@ class Game {
     safe.append(prog);
     this.hud.placeNum = h('b', {}, num(this.r.race.cars.length));
     this.hud.item = h('button', { class: 'cr-item', 'aria-label': 'item', onpointerdown: (e) => { e.stopPropagation(); e.preventDefault(); this.input.item = true; } });
-    this.hud.horn = h('button', { class: 'cr-round', 'aria-label': 'horn', style: 'width:calc(var(--u)*12);height:calc(var(--u)*12);font-size:calc(var(--u)*6);background:#e8590c', onpointerdown: (e) => { e.stopPropagation(); e.preventDefault(); this._honkPlayer(); } }, '📯');
+    this.hud.horn = h('button', { class: 'cr-round', 'aria-label': t('horn'), style: 'width:calc(var(--u)*12);height:calc(var(--u)*12);font-size:calc(var(--u)*6);background:#e8590c', onpointerdown: (e) => { e.stopPropagation(); e.preventDefault(); this._honkPlayer(); } }, '📯');
     safe.append(h('div', { class: 'cr-bottom' },
       h('div', { class: 'cr-place' }, this.hud.placeNum, h('i', {}, `/${num(this.r.race.cars.length)}`)),
       h('div', { style: 'display:flex;align-items:center;gap:calc(var(--u)*2)' }, this.hud.horn, this.hud.item)));
