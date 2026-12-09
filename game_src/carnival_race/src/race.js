@@ -638,16 +638,17 @@ export class Race {
           const push = R - d;
           a.x -= nx * push * wa;
           b.x += nx * push * wb;
+          const impact = Math.min(1.5, 0.9 + Math.abs(a.v - b.v) * 0.06 + (R - d) * 0.4);
           const sideKick = 4 + Math.abs(a.v - b.v) * 0.2;
           a.vx -= nx * sideKick * 2 * wa;
           b.vx += nx * sideKick * 2 * wb;
           if (ns > 0.3) { a.v *= 1 - 0.03 * wa * 2; b.v += 0.6 * wb * 2; } else if (ns < -0.3) { b.v *= 1 - 0.03 * wb * 2; a.v += 0.6 * wa * 2; }
-          // boing: a little spin and hop, bigger for the lighter car
-          a.kick += -nx * 2.2 * wa * 2; b.kick += nx * 2.2 * wb * 2;
-          a.vbounce += 0.9 * wa * 2; b.vbounce += 0.9 * wb * 2;
-          a.vroll += -nx * 0.8 * wa * 2; b.vroll += nx * 0.8 * wb * 2;
-          a.bump = b.bump = 1;
-          if (a.isPlayer || b.isPlayer) this.emit('bump', { a: a.id, b: b.id });
+          // boing: a clearly-visible spin, hop and squash, bigger for the lighter car (ROUND 3 item 1)
+          a.kick += -nx * 2.6 * wa * 2 * impact; b.kick += nx * 2.6 * wb * 2 * impact;
+          a.vbounce += 1.1 * wa * 2 * impact; b.vbounce += 1.1 * wb * 2 * impact;
+          a.vroll += -nx * 0.9 * wa * 2; b.vroll += nx * 0.9 * wb * 2;
+          a.bump = b.bump = impact;
+          if (a.isPlayer || b.isPlayer) this.emit('bump', { a: a.id, b: b.id, power: Math.abs(a.v - b.v) });
         }
       }
     }

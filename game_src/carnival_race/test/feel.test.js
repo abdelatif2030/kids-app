@@ -60,7 +60,7 @@ test('mass-based bump: the lighter car is pushed further than the heavier one, n
   r._bumps();
   assert.ok(Math.abs(a.vx) > Math.abs(b.vx), 'light car shoved more');
   assert.ok(a.v > 5 && b.v > 5);
-  assert.ok(a.bump === 1 && b.bump === 1);
+  assert.ok(a.bump > 0 && b.bump > 0 && a.bump <= 1.5, 'both squash, magnitude in range (ROUND 3: bump is an impact magnitude)');
 });
 
 test('AI: each rival has its own personality and they drive differently', () => {

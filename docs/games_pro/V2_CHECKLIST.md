@@ -138,3 +138,7 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 - **Quality loop round 14** — **DONE** (`v2-quality-r2n`: no pool growth — after a full race on any of the 10 tracks the pickup/secret/fun/spring/rainbow/shortcut pools stay the same size and the events array stays cleared; a leak regression guard across all tracks). Guarded by `test/leak.test.js`.
 - **Quality loop round 15** — **DONE** (`v2-quality-r2o`: two-player determinism — the split-screen / two-human path is deterministic on sample tracks and both human cars advance with finite state; this path was not covered by the single-player determinism test). Guarded by `test/twop_determinism.test.js`.
 - **Quality loop round 16** — **DONE** (`v2-quality-r2p`: every sticker id granted in code exists in `STICKERS` (a typo would silently deny a sticker), and every sticker has an emoji + bilingual name). Guarded by `test/stickers_ref.test.js`.
+
+## ROUND 3 (owner: child-visible changes)
+
+- **1 Driving feel** — **DONE** (`v2-r3-1`: the bump is now an impact magnitude driving a stronger, clearly-visible squash/stretch (up to ≈ +33%), a bigger spin + hop, mass-based (the lighter car bounces/shoves more); the bump event carries `power` so `main` adds a short camera nudge + a star puff, both off under reduce-motion. Measured curves + targets written in `V2_DECISIONS.md`; guarded by `test/feel_debug.test.js`).

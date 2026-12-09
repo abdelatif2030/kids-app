@@ -112,3 +112,12 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
 - **10th track appended last, everything per-track extended to 10 rows.** The new «ملاهي الواحة» (Oasis Fair) is authored (not a mirror), appended after matrouh so ids/order/unlock-chain never change; a finished 9-track save simply sees track 10 locked. Sky variant #10 is a warm desert sunset (clear weather); the tune transposes +3 semitones at tempo +2 and the ambience bed centres at 680 Hz. Pano art reuses pano4 via index % 6. Count-based tests were updated from 9 to 10 (race/phase2/ambience).
 - **Invented: floating balloon bunches are decoration only.** Cheerful, code-drawn (spheres + strings on a post), placed far from the racing line via `farFromTrack`, bobbing gently, skipped on the low tier and stilled under reduce-motion. No gameplay effect, no points, no cost — pure delight for a 3-6 year old watching the sky.
 - **Invented: more shop cosmetics (orange/teal/pink paints, flower/bow hats).** Data-only additions to `PAINTS`/`HATS`; the existing shop/turntable render them automatically. Bought with tickets earned by playing only (never money), ownership validated by `normalizeSave`/`buyCosmetic`, nothing changes the driving.
+
+## ROUND 3 (owner, child-visible) — measured targets
+
+### Item 1 — driving feel (measured by `test/feel_debug.test.js`)
+A real bumper car should feel heavy to start, quickly rolling, springy on contact, with a soft "boing" rebound and a slide that is easy to recover. Targets vs measured:
+- **Acceleration**: after the 3.2 s countdown, 0 → ~14 m/s in <1 s, ~20 m/s by 6 s (measured 14.03 @4 s, 17.19 @5 s, 20.01 @6 s, top ≈ 22 m/s). Weighty but never sluggish.
+- **Grip / slide**: a hard steer at ~18 m/s gives a strong lateral slide (measured max lateral ≈ 9.5) that stays finite and recovers when centred (slip ≈ 0.1 afterwards) — drifty, never a spin-out.
+- **Bump rebound (now clearly visible)**: impact scales a real squash/stretch (bump magnitude 0.9–1.5 × visual factor 0.22 → up to ≈ +33%), a spin kick (measured lighter car kick −5.2 vs heavier +2.6 ≈ 2×), and a hop (vbounce ≈ 2.2). Mass keeps the heavier car steadier and the lighter car bouncier. The `bump` event now carries `power`, so `main.js` adds a short **camera nudge** and a **star puff** at the car — both skipped under reduce-motion.
+- **Soft rules kept**: never a spin-out from a bump, never speed-to-zero, nobody loses anything.

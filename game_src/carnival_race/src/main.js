@@ -707,6 +707,24 @@ class Game {
     setTimeout(() => wrap.remove(), 2300);
   }
 
+  /** ROUND 3 item 1: a small, quick star-burst near the child's car on a bumper contact (skipped for reduce-motion). */
+  _bumpPuff(power = 0.5) {
+    if (this.reduceMotion || !this.root) return;
+    const wrap = h('div', { style: 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:34' });
+    const n = 6 + Math.round(power * 10);
+    const W = this.root.clientWidth || 400, H = this.root.clientHeight || 400;
+    const cx = W / 2, cy = H * 0.62;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
+      const r = 24 + Math.random() * 40 * (0.6 + power);
+      const s = h('span', { style: `position:absolute;left:${cx}px;top:${cy}px;font-size:calc(var(--u)*${3 + Math.random() * 2});opacity:1;transform:translate(-50%,-50%);transition:transform .5s ease-out,opacity .5s ease-out` }, ['✨', '⭐', '💥', '🎉'][i % 4]);
+      wrap.append(s);
+      requestAnimationFrame(() => { s.style.transform = `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px))`; s.style.opacity = '0'; });
+    }
+    this.layer.append(wrap);
+    setTimeout(() => wrap.remove(), 650);
+  }
+
   // ---- garage -------------------------------------------------------------------------------------------------
 
   showGarage(previewId) {
@@ -1360,6 +1378,12 @@ class Game {
         this._bumpCount += 1;
         this._awardStickers(['first_bump']);
         this._addMoment('bump');
+        // ROUND 3 item 1: make the rebound visible — camera nudge + a star puff (both off for reduce-motion)
+        if (!this.reduceMotion) {
+          this._shakeT = 0.22;
+          this._shakeAmp = Math.min(0.5, 0.14 + (e.power || 0) * 0.02);
+          this._bumpPuff(Math.min(1, (e.power || 0) / 10));
+        }
         if (r.race.time - r.lastToastBump > 4) {
           r.lastToastBump = r.race.time;
           // a named rival gives a friendly reaction (text/emoji only — no new voice lines)
@@ -1500,7 +1524,7 @@ class Game {
       rv.crossVectors(uv, tv);
       basis.makeBasis(rv, uv, tv);
       o.m.quaternion.setFromRotationMatrix(basis);
-      q.setFromAxisAngle(axis, -c.yaw + c.spinAngle + (this.reduceMotion ? 0 : c.kick * 0.04));
+      q.setFromAxisAngle(axis, -c.yaw + c.spinAngle + (this.reduceMotion ? 0 : c.kick * 0.06));
       o.m.quaternion.multiply(q);
       // suspension: lean into turns (roll), dip and rock (pitch), hop after a landing or a bump
       // (held still for reduce-motion users, who get a steady car)
@@ -1514,7 +1538,7 @@ class Game {
       // a little bounce while driving, a squash after a bump, a tilt in the air (bounce off for reduce-motion)
       const bob = this.reduceMotion ? 0 : Math.sin(tt * 18 + c.id) * 0.04 * Math.min(1, c.v / 10);
       o.m.position.addScaledVector(uv, bob);
-      const sq = 1 + c.bump * 0.12;
+      const sq = 1 + c.bump * 0.22; // ROUND 3 item 1: a clearly-visible squash/stretch on a bumper contact
       o.m.scale.set(sq, 1 / sq, sq);
       if (c.airborne) o.m.rotateX(-Math.min(0.35, c.vh * 0.03));
       o.shield.visible = c.shield > 0;
@@ -1559,6 +1583,14 @@ class Game {
       r.camUp.lerp(up, damp(5, dt)).normalize();
     }
     this.camera.position.copy(r.camPos);
+    // ROUND 3 item 1: a short, gentle camera nudge on a bumper contact (skipped for reduce-motion)
+    if (this._shakeT > 0) {
+      this._shakeT -= dt;
+      const k = Math.max(0, this._shakeT / 0.22) * (this._shakeAmp || 0.2);
+      this.camera.position.x += (Math.random() * 2 - 1) * k;
+      this.camera.position.y += (Math.random() * 2 - 1) * k * 0.6;
+      this.camera.position.z += (Math.random() * 2 - 1) * k;
+    }
     this.camera.up.copy(r.camUp);
     this.camera.lookAt(look);
     // a rival right behind the player would fill the screen: hide any car that comes too close to the camera
