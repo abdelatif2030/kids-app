@@ -108,9 +108,11 @@ class Game {
     this.root.append(this.layer);
 
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, 2000);
+    this.camera2 = new THREE.PerspectiveCamera(60, 1, 0.3, 2000); // second split-screen view (two-player)
+    this.splitTwo = true; // two-player renders split-screen; a single shared view is the fallback on weird sizes
     this.mode = 'loading';
     this.input = { throttle: 0, steer: 0, item: false, keys: new Set(), pointer: null, btnSteer: 0 };
-    this.input2 = { btnSteer: 0 }; // second player's steering (two-player mode)
+    this.input2 = { btnSteer: 0, pointer: null, x0: 0, x: 0, keys: new Set() }; // second player's steering (two-player)
     this._bindInput();
 
     // If the browser still keeps the sound off after a tap, show a clear button to switch it on.
@@ -184,9 +186,12 @@ class Game {
     if (!this.renderer) return;
     this.renderer.setSize(w, hh, false);
     this.camera.aspect = w / hh;
+    this.camera2.aspect = w / hh; // corrected to half-width each frame when split
     this.baseFov = w < hh ? 70 : 56; // portrait phones need a wider view
     this.camera.fov = this.baseFov;
+    this.camera2.fov = this.baseFov;
     this.camera.updateProjectionMatrix();
+    this.camera2.updateProjectionMatrix();
   }
 
   _buildShowcase() {
@@ -770,7 +775,7 @@ class Game {
       scene.add(gm);
       this.ghostObj = { m: gm };
     }
-    this.r = { track, race, scene, world, carObjs, blast, blastT: 0, camPos: null, camUp: new THREE.Vector3(0, 1, 0), finishT: -1, lastToastBump: 0 };
+    this.r = { track, race, scene, world, carObjs, blast, blastT: 0, camPos: null, camUp: new THREE.Vector3(0, 1, 0), camPos2: null, camUp2: new THREE.Vector3(0, 1, 0), finishT: -1, lastToastBump: 0 };
     this.mode = 'race';
     this.paused = false;
     this.sound.setMode(solo ? 'menu' : 'race'); // relax drive keeps the calm music bed, no race tune
@@ -848,8 +853,13 @@ class Game {
       }, label);
       safe.append(mkBtn(-1, '◀'), mkBtn(1, '▶'));
     }
-    // Two-player (B.2): on-screen steer buttons for the second child (blue), auto-throttle. Keyboard J/L also works.
+    // Two-player (B.2): split-screen divider, two labels, a second little HUD (P2) and on-screen steer buttons.
     if (this.raceMode === 'two') {
+      safe.append(h('div', { style: 'position:absolute;top:0;bottom:0;left:50%;width:calc(var(--u)*0.4);background:rgba(255,255,255,.65);z-index:15;pointer-events:none' }));
+      safe.append(h('div', { class: 'cr-sub', style: 'position:absolute;top:calc(var(--u)*2);left:calc(var(--u)*3);z-index:16;pointer-events:none' }, '🏎️ P1'));
+      safe.append(h('div', { class: 'cr-sub', style: 'position:absolute;top:calc(var(--u)*2);left:calc(50% + var(--u)*3);z-index:16;pointer-events:none' }, '👫 P2'));
+      this.hud2 = { lap: h('span', {}, ''), place: h('span', {}, '') };
+      safe.append(h('div', { class: 'cr-pill', style: 'position:absolute;top:calc(var(--u)*7);right:calc(var(--u)*3);z-index:16;pointer-events:none;font-size:calc(var(--u)*3.6)' }, '🏁 ', this.hud2.lap, ' · ', this.hud2.place));
       const mk2 = (dir, label, left) => h('button', {
         class: 'cr-round',
         'aria-label': dir < 0 ? 'player 2 left' : 'player 2 right',
@@ -895,6 +905,7 @@ class Game {
     if (this.mode !== 'race' || this.paused) return;
     this.paused = true;
     this.input.pointer = null;
+    if (this.input2) { this.input2.pointer = null; this.input2.btnSteer = 0; }
     this.sound.engine(false);
     this.sound.suspend();
     const dim = h('div', { class: 'cr-dim' }, h('div', { class: 'cr-panel' },
@@ -918,19 +929,22 @@ class Game {
     const onDown = (e) => {
       if (e.target.closest('button')) return;
       if (this.mode !== 'race' || this.paused) return;
-      if (this.input.pointer !== null) return;
-      this.input.pointer = e.pointerId;
-      this.input.x0 = e.clientX;
-      this.input.x = e.clientX;
+      // Two-player: two simple control zones — the left half of the screen drives P1, the right half drives P2.
+      let inp = this.input;
+      if (this.raceMode === 'two') inp = e.clientX < (this.root.clientWidth || window.innerWidth) / 2 ? this.input : this.input2;
+      if (inp.pointer !== null) return;
+      inp.pointer = e.pointerId;
+      inp.x0 = e.clientX;
+      inp.x = e.clientX;
       try { root.setPointerCapture(e.pointerId); } catch (_) { /* fine */ }
     };
     const onMove = (e) => {
-      if (e.pointerId !== this.input.pointer) return;
-      this.input.x = e.clientX;
+      if (e.pointerId === this.input.pointer) this.input.x = e.clientX;
+      else if (e.pointerId === this.input2.pointer) this.input2.x = e.clientX;
     };
     const onUp = (e) => {
-      if (e.pointerId !== this.input.pointer) return;
-      this.input.pointer = null;
+      if (e.pointerId === this.input.pointer) this.input.pointer = null;
+      else if (e.pointerId === this.input2.pointer) this.input2.pointer = null;
     };
     root.addEventListener('pointerdown', onDown);
     root.addEventListener('pointermove', onMove);
@@ -975,18 +989,25 @@ class Game {
     i.item = false;
     // big on-screen buttons override; then gentle auto-steer for the youngest when nothing is touched
     if (i.btnSteer) steer = i.btnSteer;
-    if (this.autoSteer && !i.pointer && !i.btnSteer && Math.abs(steer) < 0.05 && this.r && this.r.race) {
+    if (this.autoSteer && this.raceMode !== 'two' && !i.pointer && !i.btnSteer && Math.abs(steer) < 0.05 && this.r && this.r.race) {
       const c = this.r.race.player;
       steer = clamp(this.r.track.curvature(c.s + 6) * 18 - c.x / (this.r.track.width * 1.6), -1, 1);
     }
     return { throttle, steer: clamp(steer, -1, 1), item, trick: 0 };
   }
 
-  /** Second player (two-player mode): auto-throttle, steer with the J/L keys or the on-screen P2 ◀ ▶ buttons. */
+  /** Second player (two-player): right-half drag zone, J/L keys, or on-screen P2 ◀ ▶ — auto-throttle. */
   _readInput2() {
-    const i2 = this.input2 || (this.input2 = { btnSteer: 0 });
-    const k = this.input.keys;
+    const i2 = this.input2 || (this.input2 = { btnSteer: 0, pointer: null, x0: 0, x: 0, keys: new Set() });
+    const unit = parseFloat(this.root.style.getPropertyValue('--u')) || 4;
     let steer = i2.btnSteer || 0;
+    if (i2.pointer !== null) {
+      const max = unit * 13;
+      let d = i2.x - i2.x0;
+      if (Math.abs(d) > max) { i2.x0 = i2.x - Math.sign(d) * max; d = Math.sign(d) * max; }
+      steer = d / max;
+    }
+    const k = this.input.keys;
     if (k.has('j')) steer = -1;
     if (k.has('l')) steer = 1;
     return { throttle: 1, steer: clamp(steer, -1, 1), item: false, trick: 0 };
@@ -999,10 +1020,30 @@ class Game {
     this._adapt(dt);
     if (this.mode === 'race' && this.r && !this.paused) this._raceFrame(dt); // may end the race (results)
     if (this.mode === 'race' && this.r) {
-      this.renderer.render(this.r.scene, this.camera);
+      this._renderRace();
     } else if (this.showcase) {
       this._showcaseFrame(dt);
       this.renderer.render(this.showcase, this.camera);
+    }
+  }
+
+  /** Render the race. Two-player draws split-screen: left viewport = P1, right = P2, each its own camera. */
+  _renderRace() {
+    const r = this.r;
+    const gl = this.renderer;
+    if (this.raceMode === 'two' && this.splitTwo && r.race.p2car) {
+      const size = gl.getSize(new THREE.Vector2());
+      const w = Math.max(2, size.x), h = Math.max(2, size.y);
+      const half = Math.floor(w / 2);
+      this.camera.aspect = half / h; this.camera.updateProjectionMatrix();
+      this.camera2.aspect = (w - half) / h; this.camera2.updateProjectionMatrix();
+      gl.setScissorTest(true);
+      gl.setViewport(0, 0, half, h); gl.setScissor(0, 0, half, h); gl.render(r.scene, this.camera);
+      gl.setViewport(half, 0, w - half, h); gl.setScissor(half, 0, w - half, h); gl.render(r.scene, this.camera2);
+      gl.setScissorTest(false);
+      gl.setViewport(0, 0, w, h); gl.setScissor(0, 0, w, h);
+    } else {
+      gl.render(r.scene, this.camera);
     }
   }
 
@@ -1355,29 +1396,37 @@ class Game {
     }
   }
 
-  /** Two-player: one shared camera that keeps both human cars in view (couch co-op, single view — not split-screen). */
+  /** One chase camera following a car (used by both split-screen halves). */
+  _chaseInto(cam, r, c, posKey, upKey, dt) {
+    const tr = r.track;
+    const high = this.cameraView === 'high';
+    const m = this.reduceMotion ? 0 : 1;
+    const speedK = Math.min(1, c.v / 30) + (c.boost > 0 ? 0.25 : 0);
+    const back = (high ? 10.5 : 7.6) + speedK * 2.4 * m;
+    const height = (high ? 7.6 : 4.7) + speedK * 0.5 * m;
+    const bend = Math.max(-1, Math.min(1, tr.curvature(c.s + 10) * 30)) * m;
+    const want = tr.world(c.s - back, c.x * 0.7 - bend * 0.9, height + c.h * 0.6);
+    const look = tr.world(c.s + 11, c.x * 0.5 + bend * 2.2, 0.9 + c.h * 0.7);
+    const up = tr.upAt(c.s);
+    if (!r[posKey] || dt >= 1) { r[posKey] = want.clone(); r[upKey].copy(up); }
+    else { r[posKey].lerp(want, damp(7, dt)); r[upKey].lerp(up, damp(5, dt)).normalize(); }
+    cam.position.copy(r[posKey]);
+    cam.up.copy(r[upKey]);
+    cam.lookAt(look);
+    const fov = this.reduceMotion ? this.baseFov : this.baseFov + (c.boost > 0 ? 8 : 0) + Math.min(6, c.v * 0.12);
+    if (Math.abs(cam.fov - fov) > 0.05) { cam.fov += (fov - cam.fov) * damp(4, dt); cam.updateProjectionMatrix(); }
+  }
+
+  /** Two-player: place BOTH split-screen cameras — left view follows P1, right view follows P2. */
   _placeCameraTwo(dt) {
     const r = this.r;
-    const tr = r.track;
-    const a = r.race.player;
-    const b = r.race.p2car;
-    const L = tr.length;
-    let ds = tr.wrap(b.s - a.s); if (ds > L / 2) ds -= L;
-    const sMid = tr.wrap(a.s + ds / 2);
-    const xMid = (a.x + b.x) / 2;
-    const sep = Math.min(L / 2, Math.abs(ds)) + Math.abs(a.x - b.x);
-    const back = 11 + Math.min(9, sep * 0.18);
-    const height = 7.5 + Math.min(3, sep * 0.05);
-    const want = tr.world(sMid - back, xMid * 0.6, height + Math.max(a.h, b.h) * 0.5);
-    const look = tr.world(tr.wrap(sMid + 6), xMid * 0.4, 1.0);
-    const up = tr.upAt(sMid);
-    if (!r.camPos || dt >= 1) { r.camPos = want.clone(); r.camUp.copy(up); }
-    else { r.camPos.lerp(want, damp(7, dt)); r.camUp.lerp(up, damp(5, dt)).normalize(); }
-    this.camera.position.copy(r.camPos);
-    this.camera.up.copy(r.camUp);
-    this.camera.lookAt(look);
-    for (const o of r.carObjs) o.m.visible = o.m.position.distanceToSquared(r.camPos) > 3.6 * 3.6;
-    if (Math.abs(this.camera.fov - this.baseFov) > 0.05) { this.camera.fov += (this.baseFov - this.camera.fov) * damp(4, dt); this.camera.updateProjectionMatrix(); }
+    this._chaseInto(this.camera, r, r.race.player, 'camPos', 'camUp', dt);
+    this._chaseInto(this.camera2, r, r.race.p2car, 'camPos2', 'camUp2', dt);
+    for (const o of r.carObjs) {
+      const d1 = o.m.position.distanceToSquared(this.camera.position);
+      const d2 = o.m.position.distanceToSquared(this.camera2.position);
+      o.m.visible = Math.min(d1, d2) > 3.6 * 3.6;
+    }
   }
 
   _driveGhost(tt) {
@@ -1428,6 +1477,12 @@ class Game {
       const f = clamp(c.progress / total, 0, 1);
       this.hud.dots[i].style.top = `${(1 - f) * 100}%`;
     });
+    // two-player: the second little HUD (right half) tracks P2 independently
+    if (this.hud2 && race.p2car) {
+      const p2 = race.p2car;
+      this.hud2.lap.textContent = `${t('lap')} ${num(clamp(p2.lap + 1, 1, race.laps))}/${num(race.laps)}`;
+      this.hud2.place.textContent = ordinal(p2.place || race.cars.length);
+    }
   }
 
   // ---- results ------------------------------------------------------------------------------------------------
@@ -1500,6 +1555,7 @@ class Game {
     else if (mode === 'cup') title = cupDone ? t('cupDone') : t('cup');
     else if (mode === 'party') title = t('partyWin');
     else if (mode === 'follow') title = t('followDone');
+    else if (mode === 'two') title = t('followDone'); // friendly: nobody wins or loses
     else title = place <= 3 ? `${t('place')} ${ordinal(place)}!` : t('greatRace');
     const starRow = h('div', { class: 'cr-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= starCount ? '' : 'off' }, '⭐')));
     const wonEl = h('span', {}, num(0));
@@ -1539,6 +1595,9 @@ class Game {
         h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
     } else if (mode === 'follow') {
       btns = [h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex, 'follow') }, '↻ ', t('retry')),
+        h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
+    } else if (mode === 'two') {
+      btns = [h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex, 'two') }, '↻ ', t('retry')),
         h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
     } else {
       btns = [hasNext ? h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex + 1) }, t('nextRace'), ' ▶') : null,

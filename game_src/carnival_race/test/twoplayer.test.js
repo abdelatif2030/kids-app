@@ -47,6 +47,23 @@ test('main wires two-player: menu button, second input, shared camera, i18n', ()
   assert.ok(main.includes('twoPlayer: two'), 'passed to the race');
   assert.ok(main.includes('_readInput2'), 'reads a second input');
   assert.ok(main.includes('race.step(dt, ctl, ctl2)'), 'steps with both inputs');
-  assert.ok(main.includes('_placeCameraTwo'), 'frames both cars with one camera');
+  assert.ok(main.includes('_placeCameraTwo'), 'places the two-player cameras');
   assert.ok(/two:\s*\[/.test(i18nSrc), 'two label translated');
 });
+
+test('split-screen: two viewports, two cameras, two HUDs, two control zones', () => {
+  // render loop draws two scissored viewports with camera then camera2
+  assert.ok(main.includes('_renderRace'), 'race has a dedicated render path');
+  assert.ok(main.includes('setScissorTest(true)'), 'enables scissor for split viewports');
+  assert.ok(/setViewport\(0, 0, half, h\)/.test(main), 'left viewport = P1 half');
+  assert.ok(/setViewport\(half, 0, w - half, h\)/.test(main), 'right viewport = P2 half');
+  assert.ok(main.includes('gl.render(r.scene, this.camera)') && main.includes('gl.render(r.scene, this.camera2)'), 'renders both cameras');
+  assert.ok(main.includes('this.camera2 = new THREE.PerspectiveCamera'), 'a second camera exists');
+  // two HUDs
+  assert.ok(main.includes('this.hud2'), 'a second HUD exists');
+  assert.ok(main.includes('hud2.lap') && main.includes('hud2.place'), 'the P2 HUD tracks lap + place');
+  // two control zones (left half = P1, right half = P2)
+  assert.ok(/clientWidth[^;]*\/ 2/.test(main), 'pointer routes by screen half');
+  assert.ok(/inp = .*input2/.test(main), 'right-half pointers go to player 2');
+});
+
