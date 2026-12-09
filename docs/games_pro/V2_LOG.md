@@ -67,5 +67,8 @@
 - 2026-12-09 h20 — Extra backlog #14: **i18n/RTL review guard** — a test proves every `t('key')` used in `main.js` exists, every UI string
   has Arabic + English, and every track/racer has its emoji/background mapping (none missing). `npm test` 112 green, build 281.7 KiB.
   Tag `v2-x14-review`, pushed. Next: #15 play-through guide, then #3/#11/#12/#13.
+- 2026-12-09 h21 — Extra backlog #15: wrote `V2_PLAYTHROUGH.md` — a per-mode, per-track play guide with what to look and listen for, plus
+  how to open the game standalone with query flags. `npm test` 112 green, build 281.7 KiB. Tag `v2-x15-playthrough`, pushed.
+  Next: extra #3 day/night + weather, #11 audio depth, #12 visual depth, #13 perf round 2.
 
 
