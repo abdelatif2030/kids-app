@@ -494,6 +494,28 @@ TRACKS.push(
     arches: [0.2, 0.66],
   },
 );
+// ROUND 2 item 3: a 10th authored track — «ملاهي الواحة» (Oasis Fair): flowing desert loop with a palm-lined oasis puddle, a
+// sunset-arch landmark and gentle heights. Appended last so existing ids/order (and the unlock chain) never change.
+TRACKS.push({
+  id: 'oasis',
+  ar: 'ملاهي الواحة',
+  en: 'Oasis Fair',
+  width: 13,
+  difficulty: 3,
+  points: [
+    { p: [0, 0, 0] }, { p: [0, 0, 70] }, { p: [10, 1, 130] }, { p: [40, 2, 175] }, { p: [85, 3, 185] },
+    { p: [125, 2, 160] }, { p: [150, 0, 120] }, { p: [150, 0, 65] }, { p: [128, 1, 25] }, { p: [140, 2, -20] },
+    { p: [122, 2, -68] }, { p: [86, 1, -95] }, { p: [45, 1, -92] }, { p: [14, 0, -62] }, { p: [0, 0, -28] },
+  ],
+  items: [0.1, 0.35, 0.6, 0.85],
+  tickets: [[0.05, 0], [0.16, 0.45], [0.27, -0.45], [0.4, 0], [0.55, -0.45], [0.68, 0.45], [0.8, 0], [0.93, -0.4]],
+  ramps: [0.4, 0.78],
+  hazards: [{ type: 'teacups', at: 0.2 }, { type: 'hammer', at: 0.47 }, { type: 'boat', at: 0.66 }, { type: 'teacups', at: 0.88 }],
+  tunnels: [[0.5, 0.58]],
+  puddles: [[0.3, 0.37]],
+  cheers: [0.25, 0.7],
+  arches: [0.15, 0.65],
+});
 export const TRACK_COUNT = TRACKS.length;
 
 // A tiny, gentle funfair story per track (extra backlog #1). Shown as a picture bubble before a single race; a soft goal, no
@@ -508,6 +530,7 @@ export const TRACK_STORIES = {
   moulid: { emoji: '🎪', ar: 'عربة المولد محتاجة نجوم تزيّنها! نجمّعها؟', en: 'The Moulid cart needs stars to decorate it! Shall we gather them?' },
   luxor: { emoji: '🏺', ar: 'في كنز مستخبّي ورا المعابد! ندوّر عليه؟', en: 'A treasure is hidden by the temples! Shall we find it?' },
   matrouh: { emoji: '🐢', ar: 'السلحفاة عايمة وتعبانه، نساعدها توصل للشط؟', en: 'The turtle is tired in the water; shall we help her to the beach?' },
+  oasis: { emoji: '🐪', ar: 'الجمل عطشان! ندوّر على الواحة ونسقيه؟', en: 'The camel is thirsty! Shall we find the oasis and give it a drink?' },
 };
 
 // Hidden secrets per track (extra backlog #2): one golden ticket and one hidden mascot at an out-of-the-way spot (fraction of lap,
@@ -522,6 +545,7 @@ export const TRACK_SECRETS = {
   moulid: { golden: [0.58, -0.7], mascot: [0.3, 0.7] },
   luxor: { golden: [0.5, 0.7], mascot: [0.86, -0.7] },
   matrouh: { golden: [0.4, -0.7], mascot: [0.72, 0.7] },
+  oasis: { golden: [0.6, -0.7], mascot: [0.3, 0.7] },
 };
 
 // Spring "boing" pads (depth backlog A.5): a glowing bouncy pad you can drive over for a big, soft jump and a boing. Position is
@@ -536,6 +560,7 @@ export const TRACK_SPRINGS = {
   moulid: [[0.3, 0.35]],
   luxor: [[0.5, -0.35]],
   matrouh: [[0.42, 0.35]],
+  oasis: [[0.5, 0.35]],
 };
 
 // Rainbow boost pads (depth backlog A.5): a glowing rainbow pad you can drive over for a long, sparkly forward boost — a playful
@@ -550,6 +575,7 @@ export const TRACK_RAINBOW = {
   moulid: [[0.62, -0.35]],
   luxor: [[0.25, 0.35]],
   matrouh: [[0.62, -0.35]],
+  oasis: [[0.6, 0.35]],
 };
 
 // Real rainbow shortcut (ROUND 2 item 1a): a rainbow ramp whose hop carries the child over a stretch and lands them further along the
@@ -564,6 +590,7 @@ export const TRACK_SHORTCUT = {
   moulid: { at: 0.5, side: -0.3, len: 30 },
   luxor: { at: 0.72, side: 0.3, len: 32 },
   matrouh: { at: 0.25, side: -0.3, len: 30 },
+  oasis: { at: 0.55, side: -0.3, len: 28 },
 };
 
 // Interactive funfair spots (extra backlog #4): drive through them for a soft, funny moment — ring a big bell, splash a fountain,
@@ -578,4 +605,5 @@ export const TRACK_FUN = {
   moulid: [{ kind: 'bell', at: [0.3, 0.6] }, { kind: 'bubbles', at: [0.7, -0.5] }],
   luxor: [{ kind: 'fountain', at: [0.45, 0.6] }],
   matrouh: [{ kind: 'bubbles', at: [0.5, -0.5] }, { kind: 'bell', at: [0.82, 0.6] }],
+  oasis: [{ kind: 'bell', at: [0.4, 0.6] }, { kind: 'bubbles', at: [0.75, -0.5] }],
 };

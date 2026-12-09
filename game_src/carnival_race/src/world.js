@@ -75,6 +75,7 @@ export const TRACK_VARIANTS = [
   { top: 0x2a0a3a, mid: 0xa82a4a, horizon: 0xffb34a, fog: 0xa83a5a, panoTint: 0xffd8a8, weather: 'petals' },
   { top: 0x1a2a5a, mid: 0xc27a2a, horizon: 0xffe0a0, fog: 0xc28a4a, panoTint: 0xfff0c8, weather: 'clear' },
   { top: 0x0a3a6a, mid: 0x2a9ac2, horizon: 0xffd8b0, fog: 0x3a9ac2, panoTint: 0xd8f8ff, weather: 'rain' },
+  { top: 0x3a1a2a, mid: 0xd8963a, horizon: 0xffe0a0, fog: 0xd8a05a, panoTint: 0xfff0c8, weather: 'clear' },
 ];
 
 export function makeSky() {

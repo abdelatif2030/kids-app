@@ -36,10 +36,10 @@ for (let i = 0; i < TRACKS.length; i++) {
   });
 }
 
-test('Phase 2F: nine tracks, original six unchanged and in order, three new authored tracks appended', () => {
-  assert.equal(TRACK_COUNT, 9);
-  assert.equal(TRACKS.length, 9);
-  assert.deepEqual(TRACKS.map((t) => t.id), ['pier', 'lanterns', 'stars', 'pier2', 'lanterns2', 'stars2', 'moulid', 'luxor', 'matrouh']);
+test('Phase 2F + ROUND 2: ten tracks, original six unchanged and in order, authored tracks appended', () => {
+  assert.equal(TRACK_COUNT, 10);
+  assert.equal(TRACKS.length, 10);
+  assert.deepEqual(TRACKS.map((t) => t.id), ['pier', 'lanterns', 'stars', 'pier2', 'lanterns2', 'stars2', 'moulid', 'luxor', 'matrouh', 'oasis']);
   // the original six keep their identity (saves key progress by track id, order drives the unlock chain)
   const orig = [
     ['pier', 0, 15, 2], ['lanterns', 1, 14, 3], ['stars', 2, 23, 4],
@@ -58,10 +58,10 @@ test('Phase 2F: nine tracks, original six unchanged and in order, three new auth
     for (const f of [...t.items, ...t.ramps, ...t.arches, ...t.hazards.map((h) => h.at)]) assert.ok(f >= 0 && f < 1, `${t.id} fraction ${f} in [0,1)`);
     for (const [a, b] of t.tunnels) assert.ok(a >= 0 && a < b && b <= 1, `${t.id} tunnel ${a}..${b}`);
   }
-  assert.deepEqual(TRACKS.slice(6).map((t) => t.difficulty), [2, 3, 4]);
+  assert.deepEqual(TRACKS.slice(6).map((t) => t.difficulty), [2, 3, 4, 3]);
 });
 
-test('Phase 2F: the unlock chain walks all nine tracks and a finished 6-track save migrates intact', () => {
+test('Phase 2F + ROUND 2: the unlock chain walks all ten tracks and a finished 6-track save migrates intact', () => {
   // a save that had finished the old six tracks: progress intact, new tracks still locked
   const old = normalizeSave({ tickets: 321, unlocked: 6, best: { pier: 1, stars2: 2 }, owned: ['raccoon', 'cat'], selected: 'cat' });
   assert.equal(old.unlocked, 6);
@@ -70,8 +70,8 @@ test('Phase 2F: the unlock chain walks all nine tracks and a finished 6-track sa
   assert.equal(old.best.stars2, 2);
   assert.equal(old.selected, 'cat');
   // an over-large unlocked value from a damaged save clamps to the new count, not the old one
-  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 9);
-  // podium finishes walk the whole chain 1 -> 9; off-podium finishes do not unlock
+  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 10);
+  // podium finishes walk the whole chain 1 -> 10; off-podium finishes do not unlock
   const s = emptySave();
   for (let i = 0; i < TRACK_COUNT; i++) {
     const r = applyResult(s, i, 3, 0, false);
@@ -81,7 +81,7 @@ test('Phase 2F: the unlock chain walks all nine tracks and a finished 6-track sa
       assert.equal(s.unlocked, i + 2);
     } else {
       assert.equal(r.unlockedNext, false, 'no track after the last one');
-      assert.equal(s.unlocked, 9);
+      assert.equal(s.unlocked, 10);
     }
   }
   const s2 = emptySave();
@@ -122,10 +122,10 @@ test('Certification Sweep A: every track has a distinct sky/fog/pano variant', a
   assert.ok(m, 'TRACK_VARIANTS table exists in world.js');
   const rows = [...m[1].matchAll(/top: (0x[0-9a-f]+), mid: (0x[0-9a-f]+), horizon: (0x[0-9a-f]+), fog: (0x[0-9a-f]+), panoTint: (0x[0-9a-f]+)/gi)]
     .map((r) => r.slice(1).join('|'));
-  assert.equal(rows.length, 9, 'one variant row per track');
-  assert.equal(new Set(rows).size, 9, 'all 9 track variants are distinct');
-  // tracks 7-9 reuse pano1/2/3 (tracks 1-3's skies): their variants must differ from the donors
-  for (const [t, d] of [[6, 0], [7, 1], [8, 2]]) assert.notEqual(rows[t], rows[d], `track ${t + 1} variant differs from pano donor track ${d + 1}`);
+  assert.equal(rows.length, 10, 'one variant row per track');
+  assert.equal(new Set(rows).size, 10, 'all 10 track variants are distinct');
+  // tracks 7-10 reuse pano1/2/3/4 (earlier skies): their variants must differ from the donors
+  for (const [t, d] of [[6, 0], [7, 1], [8, 2], [9, 3]]) assert.notEqual(rows[t], rows[d], `track ${t + 1} variant differs from pano donor track ${d + 1}`);
 });
 
 test('easy mode: a child who never steers still finishes', () => {

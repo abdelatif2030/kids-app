@@ -18,11 +18,11 @@ test('living world: crowd, weather, birds, carousel and water sheen systems exis
   assert.ok(world.includes('class Fireworks'), 'finish fireworks still present');
 });
 
-test('per-track weather: all 9 sky variants declare a weather, with real rain and snow somewhere', () => {
+test('per-track weather: all 10 sky variants declare a weather, with real rain and snow somewhere', () => {
   const start = world.indexOf('export const TRACK_VARIANTS');
   const block = world.slice(start, world.indexOf('];', start));
   const rows = block.match(/weather:\s*'[a-z]+'/g) || [];
-  assert.equal(rows.length, 9, 'one weather per track variant');
+  assert.equal(rows.length, 10, 'one weather per track variant');
   const allowed = new Set(['clear', 'stars', 'rain', 'snow', 'petals']);
   for (const r of rows) {
     const w = r.split("'")[1];

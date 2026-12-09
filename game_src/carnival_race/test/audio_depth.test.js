@@ -8,7 +8,7 @@ const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8')
 
 test('each track transposes the tune to its own key (and has its own tempo)', () => {
   assert.ok(audio.includes('this.trackPitch'), 'track pitch stored');
-  assert.ok(/this\.trackPitch = \[0, -2, 2, -3, 3, -1, 4, -4, 1\]/.test(audio), 'nine distinct keys');
+  assert.ok(/this\.trackPitch = \[0, -2, 2, -3, 3, -1, 4, -4, 1, -5\]/.test(audio), 'ten distinct keys');
   assert.ok(audio.includes('const P = this.trackPitch'), 'pitch applied to the notes');
   assert.ok(audio.includes('n + P'), 'melody transposed');
 });

@@ -12,8 +12,8 @@ test('each track sets its own ambience colour (frequency, Q, gain) in setTrack',
   const m = audio.match(/this\.ambFreq = \[([^\]]+)\]/);
   assert.ok(m, 'frequency table found');
   const freqs = m[1].split(',').map((s) => Number(s.trim()));
-  assert.equal(freqs.length, 9, 'nine tracks');
-  assert.equal(new Set(freqs).size, 9, 'nine distinct ambience colours');
+  assert.equal(freqs.length, 10, 'ten tracks');
+  assert.equal(new Set(freqs).size, 10, 'ten distinct ambience colours');
   assert.ok(freqs.every((f) => f > 100 && f < 2000), 'frequencies are audible band-pass centres');
 });
 
