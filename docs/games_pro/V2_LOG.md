@@ -76,5 +76,8 @@
 - 2026-12-09 h23 — Extra backlog #12 (slice): **soft vignette** over the 3D scene (above the canvas, below the UI layer), joining the
   living title orbit, screen fades, finish fireworks, results confetti and the swaying/cheering crowd. `npm test` 116 green, build
   281.9 KiB (288,720 B). Tag `v2-x12-visual`, pushed. Next: #3 day/night+weather, #11 audio depth; then invent more.
+- 2026-12-09 h24 — Extra backlog #11 (slice): **audio depth** — each track transposes the tune to its own key (9 keys) on top of its tempo,
+  a synthesised **giggle sparkle** plays on cheer zones, plus the new bell/splash/bubbles/honk/magnet stingers. `npm test` 119 green,
+  build 282.2 KiB (288,952 B). Tag `v2-x11-audio`, pushed. Next: #3 day/night + weather; refresh final report.
 
 

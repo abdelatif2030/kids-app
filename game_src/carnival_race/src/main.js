@@ -1057,6 +1057,7 @@ class Game {
       }
       case 'cheerZone':
         this._awardStickers(['first_cheer']);
+        this.sound.play('giggle');
         break;
       case 'magnet':
         if (e.car === me) this._awardStickers(['first_magnet']);

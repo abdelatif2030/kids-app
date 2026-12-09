@@ -35,6 +35,7 @@ export class Sound {
     this.trackTempo = 0; // small per-track tempo change
     this.bright = false; // last-lap brightness layer
     this.volMult = 1; // parent volume multiplier (quiet < 1 < loud)
+    this.trackPitch = 0; // per-track musical key (semitones)
   }
 
   /** Must be called from a tap or key press (browsers only allow sound after one). */
@@ -149,9 +150,10 @@ export class Sound {
     if (mode !== 'race') { this.engine(false); this.ambience(false); }
   }
 
-  /** A small per-track tempo change so every fairground feels a little different. */
+  /** A small per-track tempo change AND musical key so every fairground feels a little different. */
   setTrack(index) {
     this.trackTempo = [0, 2, -2, 1, 3, -3, 2, -1, 1][((index % 9) + 9) % 9];
+    this.trackPitch = [0, -2, 2, -3, 3, -1, 4, -4, 1][((index % 9) + 9) % 9];
     if (this.ctx && this.mode !== 'off') this.setMode(this.mode, true);
   }
 
@@ -276,13 +278,16 @@ export class Sound {
     const ahead = c.currentTime + 0.18;
     const beat = 60 / this.tempo;
     const race = this.mode === 'race';
+    const P = this.trackPitch || 0; // per-track key so each fairground's tune sounds a little different
     // accompaniment on an eighth-note grid
     while (this.nextTime < ahead) {
       const t = this.nextTime;
       const step = this.step % 64; // 8 bars x 8 eighths
       const bar = Math.floor(step / 8);
       const inBar = step % 8;
-      const [root, chord] = CHORDS[bar];
+      const [root0, chord0] = CHORDS[bar];
+      const root = root0 + P;
+      const chord = chord0.map((n) => n + P);
       if (race) {
         if (inBar === 0 || inBar === 4) { this.organ(root, t, beat * 0.9, 0.16); this._kick(t, 0.42); }
         if (inBar === 2 || inBar === 6) {
@@ -303,8 +308,8 @@ export class Sound {
     // the tune
     while (this.melodyTime < ahead) {
       const [n, len] = MELODY[this.melodyIndex % MELODY.length];
-      if (race) this.organ(n, this.melodyTime, len * beat, 0.09);
-      else this.bell(n + 12, this.melodyTime, 0.06, this.music, Math.min(1.2, len * beat * 1.5));
+      if (race) this.organ(n + P, this.melodyTime, len * beat, 0.09);
+      else this.bell(n + 12 + P, this.melodyTime, 0.06, this.music, Math.min(1.2, len * beat * 1.5));
       this.melodyTime += len * beat;
       this.melodyIndex++;
     }
@@ -486,6 +491,10 @@ export class Sound {
         // a friendly little horn from a rival
         this._osc('square', 300, t, t + 0.14, S, 0.16, 0.005, 0.06, 0.7, 0.1);
         this._osc('square', 240, t + 0.02, t + 0.16, S, 0.14, 0.005, 0.06, 0.7, 0.1);
+        break;
+      case 'giggle':
+        // a synthesised "kids laughing" sparkle (no recorded voice)
+        [96, 100, 96, 103, 98, 105].forEach((n, i) => this.bell(n, t + i * 0.045, 0.05, S, 0.22));
         break;
       case 'shieldPop':
         this._noiseHit(t, 0.18, 0.25, 'highpass', 3000, 0.7);

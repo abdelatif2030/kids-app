@@ -86,5 +86,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   browser frame-time measurement is flagged for the manager (puppeteer/CDP), not claimed.
 - **Extra #12: the vignette is a CSS radial shadow, not a post-processing pass.** It costs nothing on the GPU, sits at z-index 6 (above the
   canvas, below the UI layer at z-index 10) so it dims only the edges of the 3D scene, never the buttons or text.
+- **Extra #11: per-track "different tunes" = a transposed key + tempo offset**, not nine separate melodies (which would bloat the bundle).
+  Stereo panning / distance falloff need PannerNodes on every sfx and are left as TODO rather than done half-way.
 
 
