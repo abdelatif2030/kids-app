@@ -163,4 +163,6 @@
 
 - 2026-12-09 h63 — Quality loop round 11: **build integrity** — the committed `game.js` is parsed by `node --check` (a corrupt/truncated build would fail the suite), and `index.html` loads the bundle and stays `lang="ar" dir="rtl"`. `test/buildcheck.test.js` (2 tests). `npm test` 234 green, build 321.7 KB.
 
+- 2026-12-09 h64 — Quality loop round 12: **big-text accessibility** — the saved preference toggles `cr-big` on the root and the CSS enlarges many text classes (title/sub/btn/pill/name/track/upgrade labels); reachable from parent settings. `test/a11y_bigtext.test.js` (2 tests). `npm test` 236 green, build 321.7 KB.
+
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
