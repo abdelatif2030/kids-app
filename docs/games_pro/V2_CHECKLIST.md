@@ -156,3 +156,7 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 - **Bulb glow halos** — **DONE** (`v2-r3-invent3`: every road bulb now has an additive glow halo — a cheap instanced neon/bloom feel with no extra draw count blow-up). Guarded by `test/glow2.test.js`.
 - **Hot-air balloon in the sky** — **DONE** (`v2-r3-invent4`: a big striped hot-air balloon drifts slowly across the sky on every track; stilled under reduce-motion, skipped on the low tier). Guarded by `test/hotair.test.js`.
 - **Checkered finish line** — **DONE** (`v2-r3-invent5`: a black/white checkered start/finish line is painted flat across the road at the line on every track, so each lap reads clearly). Guarded by `test/finishline.test.js`.
+
+## ROUND 4 (owner: more world life, weather/time, driving depth, moments, modes, car life, audio, proof)
+
+- **1 World life** — **DONE (core)** (`v2-r4-1`: pedestrians near the road now **jump and wave** as the child drives past; added a **balloon vendor**, a **little toy train that shuttles** across the fair and a **boat that drifts** on the water — all code-drawn, stilled under reduce-motion, skipped on the low tier). Guarded by `test/world_life.test.js`. PARTIAL: animals reacting to the horn, and kids cheering on the rides, not yet added.

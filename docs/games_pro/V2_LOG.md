@@ -199,5 +199,7 @@
 
 - 2026-12-09 h81 — Invented (child-visible): **checkered finish line** — a black/white checkered band painted flat across the road at the line on every track. `test/finishline.test.js` (1 test). `npm test` 266 green, build 330.1 KB.
 
+- 2026-12-09 h82 — ROUND 4 item 1: **world life** — pedestrians near the road jump and wave as the child passes; added a balloon vendor, a shuttling little train and a drifting boat (code-drawn, reduce-motion safe, low-tier skip). `test/world_life.test.js` (2 tests). `npm test` 268 green, build 331.9 KB. PARTIAL: animals reacting to the horn / cheering kids on rides.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.

@@ -38,6 +38,10 @@ To play: open `assets/games/carnival_race/index.html` (or the app). On a phone/t
 ## 8. This document (tag v2-r3-8)
 - Per-item "what changed / how to see it" above, so each can be checked quickly.
 
+## ROUND 4
+
+- **World life (v2-r4-1):** pedestrians by the road jump and wave as you drive past; a balloon vendor, a little shuttling toy train and a boat drifting on the water are around the fair. **See it:** any race — watch the sides of the road and the horizon.
+
 ## Honest limits (not verified in this session)
 - **Real phone/tablet:** not tested here. The headless multi-size screenshot pass at **844×390 and 932×430** and a measured **30 fps** were NOT run this session (no browser driver). Please confirm on a real device.
 - **Ears:** the synthesised sound (swell, ground tyres, organ, crowd) has not been listened to by a person.

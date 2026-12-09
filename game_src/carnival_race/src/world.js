@@ -780,8 +780,10 @@ class Crowd {
       const near = Math.abs(ds) < 22;
       const amp = reduceMotion ? 0 : near ? 0.3 : 0.08;
       const bob = Math.abs(Math.sin(t * 3 + it.phase)) * amp;
+      // ROUND 4 item 1: nearby pedestrians jump and wave as the child drives past
+      const jump = (!reduceMotion && near) ? Math.max(0, Math.sin(t * 5 + it.phase)) * 0.7 : 0;
       const sc = reduceMotion ? 1 : near ? 1.12 : 1;
-      this._pos.set(it.p.x, it.p.y + bob, it.p.z);
+      this._pos.set(it.p.x, it.p.y + bob + jump, it.p.z);
       this._sc.set(sc, sc, sc);
       this._m.compose(this._pos, it.q, this._sc);
       this.mesh.setMatrixAt(i, this._m);
@@ -1087,6 +1089,36 @@ function makeFinishLine(track) {
   return g;
 }
 
+/** ROUND 4 item 1: a balloon vendor — a little person holding a bunch of balloons. */
+function makeVendor() {
+  const g = new THREE.Group();
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.9, 2.4, 8), mat(0xffa94d)), 0, 1.2, 0));
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), mat(0xffd7a8)), 0, 2.9, 0));
+  const bun = makeBalloonBunch(); bun.scale.setScalar(0.5); bun.position.set(0.6, 2.2, 0); g.add(bun);
+  return g;
+}
+
+/** ROUND 4 item 1: a tiny toy train (engine + two carriages) that shuttles across the fair. */
+function makeTrain() {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(6, 3, 3), mat(0xff6b6b)); body.position.y = 1.6; g.add(body);
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 2, 8), mat(0x333333)), -1.6, 3.6, 0));
+  g.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.6, 2.4, 2.8), mat(0xffd43b)), 2, 1.4, 0));
+  for (let k = 0; k < 2; k++) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(4, 2.2, 2.6), mat(0x74c0fc)), -6 - k * 5, 1.2, 0));
+  for (const [wx] of [[-2], [2], [-7], [-11]]) { const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.4, 10), mat(0x222222)); wh.rotation.x = Math.PI / 2; wh.position.set(wx, 0.7, 1.2); g.add(wh); }
+  return g;
+}
+
+/** ROUND 4 item 1: a little boat drifting on the water. */
+function makeBoat() {
+  const g = new THREE.Group();
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.01, 2.4, 1.2, 4), mat(0x8a5a00)), 0, 0.3, 0));
+  g.add(at(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1, 3.6), mat(0xd9a066)), 0, 0.7, 0));
+  g.add(at(new THREE.Mesh(new THREE.PlaneGeometry(3, 4), mat(0xffffff)), 0, 2.6, 0));
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.35, 8, 6), glow(0xfff3bf)), 0, 3.6, 0));
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1339,6 +1371,27 @@ export class World {
       this.hotAir = hb;
     }
 
+    // ROUND 4 item 1: world life — balloon vendors, a shuttling little train and a drifting boat (skipped on the low tier)
+    this.vendors = [];
+    this.train = null; this.boat = null;
+    if (!(quality && quality.low)) {
+      for (const [k, a] of [[0, 0.6], [1, 3.4]]) {
+        const v = makeVendor();
+        const D = R + 18;
+        v.position.set(c.x + Math.cos(a) * D, -9, c.z + Math.sin(a) * D);
+        v.lookAt(c.x, -9, c.z);
+        this.root.add(v); this.vendors.push(v);
+      }
+      this.train = makeTrain();
+      this.train.position.set(c.x - 70, -8.6, c.z + R + 16);
+      this.train.userData.bx = this.train.position.x;
+      this.root.add(this.train);
+      this.boat = makeBoat();
+      this.boat.position.set(c.x + R + 26, -8.4, c.z - 40);
+      this.boat.userData.bz = this.boat.position.z;
+      this.root.add(this.boat);
+    }
+
     // hazards
     this.hazardObjs = race.hazards.map((h) => {
       if (h.type === 'teacups') {
@@ -1534,6 +1587,9 @@ export class World {
         this.hotAir.position.y = b.y + Math.sin(t * 0.2) * 2;
       }
     }
+    // ROUND 4 item 1: the little train shuttles and the boat drifts (still under reduce-motion)
+    if (this.train) this.train.position.x = this.train.userData.bx + (reduceMotion ? 0 : Math.sin(t * 0.12) * 70);
+    if (this.boat) this.boat.position.z = this.boat.userData.bz + (reduceMotion ? 0 : Math.sin(t * 0.03) * 55);
     if (this.birds) {
       const bd = this.birds.userData;
       for (const b of bd.birds) {
