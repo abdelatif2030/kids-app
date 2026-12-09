@@ -142,3 +142,4 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 ## ROUND 3 (owner: child-visible changes)
 
 - **1 Driving feel** — **DONE** (`v2-r3-1`: the bump is now an impact magnitude driving a stronger, clearly-visible squash/stretch (up to ≈ +33%), a bigger spin + hop, mass-based (the lighter car bounces/shoves more); the bump event carries `power` so `main` adds a short camera nudge + a star puff, both off under reduce-motion. Measured curves + targets written in `V2_DECISIONS.md`; guarded by `test/feel_debug.test.js`).
+- **2 Camera** — **DONE** (`v2-r3-2`: chase + high views, look-ahead into bends, speed pull-back and smooth damped follow were already present and are now pinned; added a **photo-finish** slow orbit around the child's car at the line plus a soft snapshot flash during the existing 2.4 s finish window — orbit stilled and flash skipped under reduce-motion). Guarded by `test/camera2.test.js`.

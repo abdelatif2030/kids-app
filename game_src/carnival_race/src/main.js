@@ -1405,6 +1405,7 @@ class Game {
         r.finishT = 0;
         r.result = e;
         this._fireworksShow();
+        if (!this.reduceMotion) this._photoFlash(); // ROUND 3 item 2: snapshot flash at the line
         break;
       case 'golden': {
         const gid = TRACKS[this.trackIndex].id;
@@ -1562,6 +1563,7 @@ class Game {
   _placeCamera(dt) {
     const r = this.r;
     if (this.raceMode === 'two' && r.race.p2car) { this._placeCameraTwo(dt); return; }
+    if (r.finishT >= 0) { this._photoFinishCamera(dt); return; } // ROUND 3 item 2: photo-finish slow orbit
     const tr = r.track;
     const c = r.race.player;
     const high = this.cameraView === 'high';
@@ -1603,6 +1605,38 @@ class Game {
       this.camera.fov += (fov - this.camera.fov) * damp(4, dt);
       this.camera.updateProjectionMatrix();
     }
+  }
+
+  /** ROUND 3 item 2: a "photo finish" — a slow, gentle orbit around the child's car at the line (still under reduce-motion). */
+  _photoFinishCamera(dt) {
+    const r = this.r;
+    const p = r.race.player;
+    const tr = r.track;
+    const base = tr.world(p.s, p.x, 0.9);
+    const tv = tr.tangent(p.s);
+    const up = tr.upAt(p.s);
+    const right = new THREE.Vector3().crossVectors(up, tv).normalize();
+    const ang = 0.6 + (this.reduceMotion ? 0 : r.finishT * 0.5);
+    const rad = 9;
+    const want = base.clone()
+      .addScaledVector(right, Math.cos(ang) * rad)
+      .addScaledVector(tv, Math.sin(ang) * rad)
+      .add(new THREE.Vector3(0, 5.2, 0));
+    this.camera.position.lerp(want, this.reduceMotion ? 1 : damp(4, dt));
+    this.camera.up.copy(up);
+    this.camera.lookAt(base);
+    const k = Math.min(1, r.finishT / 2.4);
+    const fov = this.baseFov - (this.reduceMotion ? 0 : 5 * k);
+    if (Math.abs(this.camera.fov - fov) > 0.05) { this.camera.fov += (fov - this.camera.fov) * damp(3, dt); this.camera.updateProjectionMatrix(); }
+  }
+
+  /** A quick soft white flash at the finish line (skipped for reduce-motion). */
+  _photoFlash() {
+    if (!this.root) return;
+    const f = h('div', { style: 'position:absolute;inset:0;background:#fff;opacity:.75;pointer-events:none;z-index:60;transition:opacity .4s ease-out' });
+    this.root.append(f);
+    requestAnimationFrame(() => { f.style.opacity = '0'; });
+    setTimeout(() => f.remove(), 520);
   }
 
   /** One chase camera following a car (used by both split-screen halves). */
