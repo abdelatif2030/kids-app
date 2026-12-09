@@ -130,7 +130,7 @@ export function emptySave() {
   return {
     v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {},
     cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {}, bigText: false,
-    steerAssist: 'full', volume: 'normal', secrets: [], goldens: [],
+    steerAssist: 'full', volume: 'normal', voiceOn: true, secrets: [], goldens: [],
     autoSteer: null, bigButtons: false, leftHanded: false, moments: [],
     look: defaultLook(),
     cosmetics: defaultCosmetics(),
@@ -191,6 +191,7 @@ export function normalizeSave(raw) {
   if (raw.bigText === true) s.bigText = true;
   if (raw.steerAssist === 'light' || raw.steerAssist === 'full') s.steerAssist = raw.steerAssist;
   if (raw.volume === 'quiet' || raw.volume === 'normal' || raw.volume === 'loud') s.volume = raw.volume;
+  if (raw.voiceOn === false) s.voiceOn = false; // ROUND 5: parent can silence spoken lines without muting all sound
   // Secret finds per track (device-local record of hidden mascots / golden tickets). Optional.
   if (Array.isArray(raw.secrets)) s.secrets = [...new Set(raw.secrets.filter((x) => typeof x === 'string'))].slice(0, 64);
   if (Array.isArray(raw.goldens)) s.goldens = [...new Set(raw.goldens.filter((x) => typeof x === 'string'))].slice(0, 64);

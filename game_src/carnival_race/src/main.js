@@ -50,7 +50,8 @@ class Game {
     this.sound.setVolume({ quiet: 0.55, normal: 1, loud: 1.25 }[this.save.volume] ?? 1);
     this.base = config.base || './';
     this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: CARNIVAL_CLIPS });
-    this.voice.setMuted(this.sound.muted);
+    this.voiceOn = this.save.voiceOn !== false; // ROUND 5: spoken lines can be silenced without muting all sound
+    this.voice.setMuted(this.sound.muted || !this.voiceOn);
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEndDevice() };
@@ -286,7 +287,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
-      this.voice.setMuted(this.sound.muted);
+      this.voice.setMuted(this.sound.muted || !this.voiceOn);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -370,9 +371,13 @@ class Game {
       h('span', { class: 'cr-sub', style: 'margin:0' }, t('leftHanded')),
       chip(t('on'), this.leftHanded, () => { this.leftHanded = true; this.save.leftHanded = true; this._saveNow(); this._openSettings(); }),
       chip(t('off'), !this.leftHanded, () => { this.leftHanded = false; this.save.leftHanded = false; this._saveNow(); this._openSettings(); }));
+    const voiceRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('voiceLines')),
+      chip(t('on'), this.voiceOn, () => { this.voiceOn = true; this.save.voiceOn = true; this.voice.setMuted(this.sound.muted); this._saveNow(); this._openSettings(); }),
+      chip(t('off'), !this.voiceOn, () => { this.voiceOn = false; this.save.voiceOn = false; this.voice.setMuted(true); this._saveNow(); this._openSettings(); }));
     const panel = h('div', { class: 'cr-center', style: 'gap:calc(var(--u)*3)' },
       h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6)' }, t('settings')),
-      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4);max-height:72vh;overflow:auto' }, camRow, motRow, diffRow, sizeRow, volRow, steerRow, autoRow, bigRow, leftRow, tutRow),
+      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4);max-height:72vh;overflow:auto' }, camRow, motRow, diffRow, sizeRow, volRow, steerRow, autoRow, bigRow, leftRow, voiceRow, tutRow),
       h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('close')),
     );
     this.layer.append(h('div', { class: 'cr-safe' },
