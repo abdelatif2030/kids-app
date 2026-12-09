@@ -29,8 +29,8 @@ rival honk — all noted in `V2_CHECKLIST.md`.
 - New tests added this session: `polish2`, `dressing2`, `audio2`, `robust2`, `i18n2`, `quality3`, `setpieces`, `quality4`, `quality5`.
 
 ## Numbers
-- `npm test`: **211 pass, 0 fail**.
-- Bundle `assets/games/carnival_race/game.js`: **321.1 KiB (328,762 B)** — under 450 KB (500 KB absolute).
+- `npm test`: **236 pass, 0 fail**.
+- Bundle `assets/games/carnival_race/game.js`: **321.7 KiB (329,462 B)** — under 450 KB (500 KB absolute).
 - Sim profile: physics+AI ≈ **0.11 ms/frame** for 6 cars (60 fps budget 16.7 ms); long run keeps all pickup pools fixed (no leak).
 
 ## Verified vs NOT verified (be honest)
@@ -50,4 +50,4 @@ rival honk — all noted in `V2_CHECKLIST.md`.
 Tags: `v2-phase-1..5`, `v2-a1-gimmicks`, `v2-a3-rivals`, `v2-a5-magnet`, `v2-a8-settings`, `v2-a10-title`, `v2-b-robots`, `v2-c-quality1/2`,
 `v2-x1-story`, `v2-x2-secrets`, `v2-x3-daynight`, `v2-x4-funspots`, `v2-x5-racers`, `v2-x6-follow`, `v2-x7-album`, `v2-x8-relax`,
 `v2-x9-ai`, `v2-x10-controls`, `v2-x11-audio`, `v2-x12-visual`, `v2-x13-perf`, `v2-x14-review`, `v2-x15-playthrough`, `v2-invent1`, `v2-a5-spring`, `v2-a5-rainbow`,
-`v2-round2-3-4-5-9`, `v2-round2-6`, `v2-round2-7`, `v2-round2-8`, `v2-round2-10`, `v2-round2-11`, `v2-round2-12`, `v2-invent-balloons`, `v2-quality-r2b`, `v2-quality-r2c`.
+`v2-round2-3-4-5-9`, `v2-round2-6`, `v2-round2-7`, `v2-round2-8`, `v2-round2-10`, `v2-round2-11`, `v2-round2-12`, `v2-invent-balloons`, `v2-invent-cosmetics`, `v2-quality-r2b`, `v2-quality-r2c`, `v2-quality-r2d`, `v2-quality-r2e`, `v2-quality-r2f`, `v2-quality-r2g`, `v2-quality-r2h`, `v2-quality-r2i`, `v2-quality-r2j`, `v2-quality-r2k`, `v2-quality-r2l`.
