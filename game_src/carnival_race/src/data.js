@@ -93,14 +93,21 @@ export const HEADLIGHTS = [
   { id: 'star', ar: 'نجمة', en: 'Star', emoji: '⭐', price: 80 },
   { id: 'square', ar: 'مربع', en: 'Square', emoji: '🔲', price: 80 },
 ];
+// ROUND 5: simple roof/body decals drawn on the car (A.2 decal patterns). Bought with tickets only, cosmetic.
+export const DECALS = [
+  { id: 'none', ar: 'من غير', en: 'None', price: 0 },
+  { id: 'stripes', ar: 'خطوط', en: 'Stripes', price: 40 },
+  { id: 'dots', ar: 'نقط', en: 'Dots', price: 40 },
+  { id: 'star', ar: 'نجمة', en: 'Star', price: 70 },
+];
 export function cosmeticList(cat) {
-  return cat === 'paint' ? PAINTS : cat === 'hat' ? HATS : cat === 'trail' ? TRAILS : cat === 'horn' ? HORNS : HEADLIGHTS;
+  return cat === 'paint' ? PAINTS : cat === 'hat' ? HATS : cat === 'trail' ? TRAILS : cat === 'horn' ? HORNS : cat === 'decal' ? DECALS : HEADLIGHTS;
 }
 export function defaultLook() {
-  return { paint: 'default', hat: 'none', trail: 'none', horn: 'classic', headlight: 'round' };
+  return { paint: 'default', hat: 'none', trail: 'none', horn: 'classic', headlight: 'round', decal: 'none' };
 }
 export function defaultCosmetics() {
-  return { paint: ['default'], hat: ['none'], trail: ['none'], horn: ['classic'], headlight: ['round'] };
+  return { paint: ['default'], hat: ['none'], trail: ['none'], horn: ['classic'], headlight: ['round'], decal: ['none'] };
 }
 /** Buy a cosmetic with funfair tickets. Returns true if it was newly unlocked. Never spends real money; never removes tickets you cannot afford. */
 export function buyCosmetic(save, cat, id) {
@@ -209,7 +216,7 @@ export function normalizeSave(raw) {
   // Car customisation shop (A.2/x5, round 2): validate ownership (unlocked with tickets) and the selected look; old/damaged data is safe.
   const cos = raw.cosmetics && typeof raw.cosmetics === 'object' ? raw.cosmetics : {};
   s.cosmetics = defaultCosmetics();
-  for (const cat of ['paint', 'hat', 'trail', 'horn', 'headlight']) {
+  for (const cat of ['paint', 'hat', 'trail', 'horn', 'headlight', 'decal']) {
     const known = new Set(cosmeticList(cat).map((x) => x.id));
     const arr = Array.isArray(cos[cat]) ? cos[cat].filter((id) => known.has(id)) : [];
     s.cosmetics[cat] = [...new Set([...s.cosmetics[cat], ...arr])];
@@ -222,6 +229,7 @@ export function normalizeSave(raw) {
     trail: pickOwned('trail', lk.trail, 'none'),
     horn: pickOwned('horn', lk.horn, 'classic'),
     headlight: pickOwned('headlight', lk.headlight, 'round'),
+    decal: pickOwned('decal', lk.decal, 'none'),
   };
   // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
   if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;

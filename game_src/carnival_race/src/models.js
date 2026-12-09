@@ -473,6 +473,20 @@ export function makeHeadlight(kind) {
   return g;
 }
 
+/** ROUND 5: a simple glowing decal for the car body/roof (stripes / dots / star). Purely cosmetic (A.2 decals). */
+export function makeDecal(kind) {
+  const g = new THREE.Group();
+  if (kind === 'stripes') {
+    for (const z of [-0.25, 0.25]) g.add(part(geo.box, glow(0xffd43b), 0.12, 0.03, 0.95, 0, 0.03, z));
+  } else if (kind === 'dots') {
+    for (let i = 0; i < 3; i++) g.add(part(geo.sphere, glow(0xffffff), 0.13, 0.05, 0.13, (i - 1) * 0.3, 0.03, 0.35));
+  } else if (kind === 'star') {
+    g.add(part(geo.box, glow(0xffe066), 0.55, 0.03, 0.12, 0, 0.03, 0.25));
+    g.add(part(geo.box, glow(0xffe066), 0.12, 0.03, 0.55, 0, 0.03, 0.25));
+  }
+  return g;
+}
+
 /** A pair of soft glowing wheel-trail puffs behind the car (added to the car group, so they follow it). */
 export function makeWheelTrail(color) {
   const g = new THREE.Group();

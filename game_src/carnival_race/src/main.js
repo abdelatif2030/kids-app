@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 //   post(message): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
-import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES, PAINTS, HATS, TRAILS, HORNS, HEADLIGHTS, cosmeticList, buyCosmetic } from './data.js';
+import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES, PAINTS, HATS, TRAILS, HORNS, HEADLIGHTS, DECALS, cosmeticList, buyCosmetic } from './data.js';
 import { panFor, gainForDistance } from './spatial.js';
 import { TrackPath } from './track.js';
 import { Race, StuckWatcher } from './race.js';
@@ -13,7 +13,7 @@ import { loadSprites, makeBillboardVehicle, loadGLBs } from '../../cozy_kit/art.
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const CARNIVAL_CLIPS = { go: 2, nitro: 3, overtake: 2, bump: 3, trick: 2, pickup: 2, lap: 2, win: 2, lose: 2, count: 1 };
-import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow, groundGlow, makeHat, makeWheelTrail, mat, makeHeadlight, headlightKind } from './models.js';
+import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow, groundGlow, makeHat, makeWheelTrail, mat, makeHeadlight, headlightKind, makeDecal } from './models.js';
 import { Roam, ROAM_CHALLENGES, ROAM_HALF } from './roam.js';
 import { setLang, getLang, t, num, name, ordinal } from './i18n.js';
 import { CSS, h, ANIMAL_EMOJI, ITEM_EMOJI, TRACK_EMOJI, TRACK_BG } from './ui.js';
@@ -273,6 +273,17 @@ class Game {
     // A.2/x5: draw the chosen headlight shape (star / square) on the model; 'round' keeps the built-in headlights
     const hl = headlightKind(look.headlight);
     if (hl) m.add(makeHeadlight(hl));
+    // ROUND 5: draw the chosen decal (stripes / dots / star) on top of the car (A.2 decals)
+    if (look.decal && look.decal !== 'none') {
+      try {
+        const bb2 = new THREE.Box3().setFromObject(m);
+        if (!bb2.isEmpty()) {
+          const dg = makeDecal(look.decal);
+          dg.position.set((bb2.min.x + bb2.max.x) / 2, bb2.max.y + 0.01, (bb2.min.z + bb2.max.z) / 2);
+          m.add(dg);
+        }
+      } catch (_) { /* bbox unavailable: skip the decal rather than break the car */ }
+    }
   }
 
   // ---- menu ---------------------------------------------------------------------------------------------------
@@ -853,8 +864,8 @@ class Game {
     this.mode = 'look';
     this.sound.setMode('menu');
     this._clearLayer();
-    if (!this.save.look) this.save.look = { paint: 'default', hat: 'none', trail: 'none', horn: 'classic', headlight: 'round' };
-    if (!this.save.cosmetics) this.save.cosmetics = { paint: ['default'], hat: ['none'], trail: ['none'], horn: ['classic'], headlight: ['round'] };
+    if (!this.save.look) this.save.look = { paint: 'default', hat: 'none', trail: 'none', horn: 'classic', headlight: 'round', decal: 'none' };
+    if (!this.save.cosmetics) this.save.cosmetics = { paint: ['default'], hat: ['none'], trail: ['none'], horn: ['classic'], headlight: ['round'], decal: ['none'] };
     const look = this.save.look, own = this.save.cosmetics;
     // A shop, not a text list: each item is a picture/swatch button; unowned items show a ticket price and are bought with earned tickets.
     const pick = (list, key, render) => h('div', { class: 'cr-row', style: 'flex-wrap:wrap;gap:calc(var(--u)*1.2)' }, list.map((it) => {
@@ -890,7 +901,8 @@ class Game {
         h('div', { class: 'cr-sub', style: 'margin:0' }, t('hat')), pick(HATS, 'hat', (it) => `${it.emoji} ${name(it)}`),
         h('div', { class: 'cr-sub', style: 'margin:0' }, t('trail')), pick(TRAILS, 'trail', swatch),
         h('div', { class: 'cr-sub', style: 'margin:0' }, t('horn')), pick(HORNS, 'horn', (it) => `📯 ${name(it)}`),
-        h('div', { class: 'cr-sub', style: 'margin:0' }, t('headlight')), pick(HEADLIGHTS, 'headlight', (it) => `${it.emoji} ${name(it)}`)));
+        h('div', { class: 'cr-sub', style: 'margin:0' }, t('headlight')), pick(HEADLIGHTS, 'headlight', (it) => `${it.emoji} ${name(it)}`),
+        h('div', { class: 'cr-sub', style: 'margin:0' }, t('decal')), pick(DECALS, 'decal', (it) => `${name(it)}`)));
     this.layer.append(safe, this._toastEl());
   }
 
