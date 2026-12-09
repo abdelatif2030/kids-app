@@ -393,6 +393,7 @@ export class Race {
     if (c.bump > 0) c.bump = Math.max(0, c.bump - dt * 3);
     // Adaptive steering help (ROUND 5): the "scrape" memory fades over a few seconds of clean driving.
     if (c.wallBump > 0) c.wallBump = Math.max(0, c.wallBump - dt * 0.35);
+    if (c.wallBump < 0.2) c._helpShown = false; // recovered -> the gentle cue can show again next time
 
     const boostV = c.boost > 0 ? 7 * c.boostPower * c.turbo : 0;
     const top = c.maxV * (c.isPlayer ? 1 : c.skill) + boostV;
@@ -457,7 +458,10 @@ export class Race {
       if (Math.abs(c.vx) > 3) {
         this.emit('wall', { car: c.id });
         c.v *= 0.92;
-        if (c.isPlayer) c.wallBump = Math.min(1, c.wallBump + 0.4); // remember the scrape -> adaptive help kicks in
+        if (c.isPlayer) {
+          c.wallBump = Math.min(1, c.wallBump + 0.4); // remember the scrape -> adaptive help kicks in
+          if (c.wallBump >= 0.5 && !c._helpShown) { c._helpShown = true; this.emit('wallHelp', { car: c.id }); } // one gentle cue
+        }
       }
       c.vx = -c.vx * 0.4;
       c.drift = 0;

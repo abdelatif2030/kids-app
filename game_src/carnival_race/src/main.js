@@ -1451,6 +1451,10 @@ class Game {
       case 'spin':
         if (e.car === me) { this._voiceSay('bump'); this.toast(t('oops'), 0.9); }
         break;
+      case 'wallHelp':
+        // ROUND 5: a gentle one-time cue when the child keeps scraping a wall (the adaptive help is quietly on)
+        this.toast(t('wallHelp'), 1.6);
+        break;
       case 'shieldPop':
         if (e.car === me) this.toast(t('shielded'), 1);
         break;
