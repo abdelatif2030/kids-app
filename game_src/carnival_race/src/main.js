@@ -352,6 +352,9 @@ class Game {
     const tutRow = h('div', { class: 'cr-row', style: 'justify-content:center' },
       h('button', { class: 'cr-btn small', onclick: () => { this.save.tutorialDone = false; this._saveNow(); this.toast('🎬 ' + t('tutorialReset'), 1.6); } }, '🎬 ', t('tutorialReset')),
     );
+    const infoRow = h('div', { class: 'cr-row', style: 'justify-content:center' },
+      h('button', { class: 'cr-btn small blue', onclick: () => this.showParentInfo() }, 'ℹ️ ', t('parentInfo')),
+    );
     // Accessibility: a bigger-text switch (enlarges the words; the layout stays).
     const sizeRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
       h('span', { class: 'cr-sub', style: 'margin:0' }, t('bigText')),
@@ -388,7 +391,7 @@ class Game {
       chip(t('off'), !this.voiceOn, () => { this.voiceOn = false; this.save.voiceOn = false; this.voice.setMuted(true); this._saveNow(); this._openSettings(); }));
     const panel = h('div', { class: 'cr-center', style: 'gap:calc(var(--u)*3)' },
       h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6)' }, t('settings')),
-      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4);max-height:72vh;overflow:auto' }, camRow, motRow, diffRow, sizeRow, volRow, steerRow, autoRow, bigRow, leftRow, voiceRow, tutRow),
+      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4);max-height:72vh;overflow:auto' }, camRow, motRow, diffRow, sizeRow, volRow, steerRow, autoRow, bigRow, leftRow, voiceRow, infoRow, tutRow),
       h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('close')),
     );
     this.layer.append(h('div', { class: 'cr-safe' },
@@ -922,6 +925,23 @@ class Game {
         h('div', { class: 'cr-sub', style: 'margin:0' }, t('headlight')), pick(HEADLIGHTS, 'headlight', (it) => `${it.emoji} ${name(it)}`),
         h('div', { class: 'cr-sub', style: 'margin:0' }, t('decal')), pick(DECALS, 'decal', (it) => `${name(it)}`)));
     this.layer.append(safe, this._toastEl());
+  }
+
+  /** A.7: a short parent information card (kid-safety, how tickets/progress work, controls). Read-only; nothing leaves the device. */
+  showParentInfo() {
+    this.mode = 'menu';
+    this.sound.setMode('menu');
+    this._clearLayer();
+    const line = (k) => h('div', { class: 'cr-sub', style: 'margin:0;text-align:start;max-width:calc(var(--u)*78);line-height:1.5' }, t(k));
+    const panel = h('div', { class: 'cr-center', style: 'gap:calc(var(--u)*3)' },
+      h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6)' }, t('parentInfo')),
+      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*2.4);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4);max-height:72vh;overflow:auto;max-width:calc(100% - var(--u)*6)' },
+        line('piSafe'), line('piTickets'), line('piProgress'), line('piControls')),
+      h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('close')),
+    );
+    this.layer.append(h('div', { class: 'cr-safe' },
+      h('div', { class: 'cr-top' }, h('button', { class: 'cr-round', 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→')),
+      panel), this._toastEl());
   }
 
   // ---- race ---------------------------------------------------------------------------------------------------
