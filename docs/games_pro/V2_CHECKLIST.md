@@ -46,8 +46,9 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
 
 ## Depth backlog A (DIRECTIVE_carnival_race_overnight_PLUS.md)
 
-- **A.1 Tracks (to 8, each with a gentle unique gimmick)** — PARTIAL. 9 tracks exist, but they differ only by layout/hazards, not by the
-  suggested gentle gimmicks (moving bridge, light tunnel, puddle slide, hill jump, ride pass-through, cheer zone). Add per-track gimmicks.
+- **A.1 Tracks (to 8, each with a gentle unique gimmick)** — **PARTIAL→improved**. 9 tracks exist (layouts/hazards distinct). Added
+  gentle **puddle zones** (soft slide: `matrouh` beach, `lanterns` wet pier) and **cheer zones** (crowd cheers as you pass: `pier`,
+  `stars`, `moulid`). Still TODO: a moving bridge / light-tunnel ride / ride you pass through / gentle-jump hill as *named* gimmicks.
 - **A.2 12 racers + paints/decals/horns/hats/wheels/trails + garage turntable** — PARTIAL. 6 racers + turntable + upgrades; no paints/decals/horns/hats; racer count 6 not 12.
 - **A.3 6 named rivals, personality, reaction line, colour-blind-safe livery, invisible rubber-band, friendly rivalry** — PARTIAL (6 personalities + rubber-band + mass); named rival captions / reaction lines / CB livery — TODO.
 - **A.4 Race variety: cups, time trial+ghost, party arena, free roam, parade/convoy, photo spot, mini-challenges** — PARTIAL (cup/trial/party scaffolds only; free roam/parade/photo/mini — TODO).

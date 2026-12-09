@@ -48,5 +48,9 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   must not freeze the game; errors are still logged for the manager, not swallowed silently beyond the third.
 - **Phase 5: added a guarded QA deep-link in `boot.js` (`?play=1&track=N`).** Lets the manager screenshot gameplay; only fires
   when the page is opened standalone (`!window.RehlatyRace`), wrapped in try/catch, so the app path is untouched.
+- **A.1: gimmicks are soft and reward-free.** Puddles lower grip to 55% for a moment (a slide, never a spin-out or loss) and raise
+  tyre squeal; cheer zones only make the crowd cheer (no boost, no points). Both are deterministic and unit-tested.
+- **A.2 deferred/deprioritised:** the race is built around exactly 6 cars (5 rivals + a fixed grid order and a 6-dot HUD). Adding
+  12 racers needs the grid + HUD reworked, so it is a larger, riskier change; paints/hats are art-dependent. Doing A.5/A.4 (logic) first.
 
 

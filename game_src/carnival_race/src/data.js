@@ -211,6 +211,7 @@ export const TRACKS = [
     ramps: [0.52],
     hazards: [{ type: 'teacups', at: 0.3 }, { type: 'teacups', at: 0.76 }],
     tunnels: [],
+    cheers: [0.2, 0.62],
     arches: [0.62],
   },
   {
@@ -229,6 +230,7 @@ export const TRACKS = [
     ramps: [0.44, 0.9],
     hazards: [{ type: 'hammer', at: 0.25 }, { type: 'hammer', at: 0.68 }, { type: 'teacups', at: 0.8 }],
     tunnels: [[0.5, 0.6]],
+    puddles: [[0.5, 0.58]],
     arches: [0.15],
   },
   {
@@ -250,6 +252,7 @@ export const TRACKS = [
     ramps: [0.48, 0.72],
     hazards: [{ type: 'boat', at: 0.31 }, { type: 'hammer', at: 0.55 }, { type: 'boat', at: 0.8 }, { type: 'teacups', at: 0.64 }],
     tunnels: [[0.36, 0.44], [0.86, 0.95]],
+    cheers: [0.3, 0.8],
     arches: [0.25],
   },
 ];
@@ -333,6 +336,7 @@ TRACKS.push(
     ramps: [0.46, 0.86],
     hazards: [{ type: 'teacups', at: 0.18 }, { type: 'hammer', at: 0.4 }, { type: 'boat', at: 0.68 }, { type: 'teacups', at: 0.82 }],
     tunnels: [[0.54, 0.62]],
+    cheers: [0.15, 0.5, 0.85],
     arches: [0.25, 0.75],
   },
   {
@@ -374,6 +378,7 @@ TRACKS.push(
     ramps: [0.3, 0.55, 0.8],
     hazards: [{ type: 'boat', at: 0.14 }, { type: 'hammer', at: 0.38 }, { type: 'teacups', at: 0.56 }, { type: 'boat', at: 0.74 }, { type: 'hammer', at: 0.9 }],
     tunnels: [[0.6, 0.68]],
+    puddles: [[0.18, 0.26], [0.68, 0.76]],
     arches: [0.2, 0.66],
   },
 );

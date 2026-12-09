@@ -138,6 +138,9 @@ export class Race {
     this.ramps = def.ramps.map((f) => ({ s: f * L }));
     this.hazards = def.hazards.map((h, i) => ({ ...h, s: h.at * L, phase: i * 1.7, angle: 0 }));
     this.tunnels = def.tunnels.map(([a, b]) => [a * L, b * L]);
+    // Gentle per-track gimmicks (Phase A.1): puddle zones soften grip (a slide, never a loss), cheer zones make the crowd cheer.
+    this.puddles = (def.puddles || []).map(([a, b]) => [a * L, b * L]);
+    this.cheers = (def.cheers || []).map((f) => f * L);
   }
 
   _stats(c, up) {
@@ -309,15 +312,16 @@ export class Race {
 
     // steering and drifting (on the ground)
     const k = tr.curvature(c.s);
+    const gripMul = this._inPuddle(c.s) ? 0.55 : 1; // a puddle is a soft slide for a moment
     if (!c.airborne) {
       // speed-sensitive steering: quick and light when slow, calmer (more stable) when fast
-      const steerRate = 9 * c.grip / (1 + c.v * 0.02);
+      const steerRate = 9 * c.grip * gripMul / (1 + c.v * 0.02);
       const wantVx = ctl.steer * (6 + c.v * 0.35);
       c.vx += (wantVx - c.vx) * Math.min(1, dt * steerRate * 0.5);
       // counter-steer help: when the car slides sideways and the child is not steering against it, grip pulls it back
-      if (Math.abs(c.vx) > 4 && Math.sign(ctl.steer) !== -Math.sign(c.vx)) c.vx -= c.vx * Math.min(1, dt * 1.2 * c.grip);
+      if (Math.abs(c.vx) > 4 && Math.sign(ctl.steer) !== -Math.sign(c.vx)) c.vx -= c.vx * Math.min(1, dt * 1.2 * c.grip * gripMul);
       // the bend pushes the car outwards; grip holds it
-      c.vx -= k * c.v * c.v * 0.55 * dt / c.grip;
+      c.vx -= k * c.v * c.v * 0.55 * dt / (c.grip * gripMul);
       // drift: steering hard into a bend at speed builds a mini-turbo
       const into = Math.sign(ctl.steer) === Math.sign(k) && Math.abs(k) > 0.006;
       if (Math.abs(ctl.steer) > 0.55 && c.v > 14 && into) {
@@ -344,6 +348,7 @@ export class Race {
     c.yaw += (targetYaw - c.yaw) * Math.min(1, dt * 8);
 
     c.slip = c.v > 1 ? Math.abs(c.vx) / (c.v + 2) : 0;
+    if (this._inPuddle(c.s)) c.slip = Math.min(1, c.slip + 0.35); // a puddle squeals a little even going straight
     this._suspension(c, dt, ctl);
 
     c.x += c.vx * dt;
@@ -401,6 +406,23 @@ export class Race {
       if (c.isPlayer) for (const t of this.tickets) t.live = true; // tickets come back every lap
     }
     if (c.spin <= 0 && !c.airborne) c.spinAngle *= Math.max(0, 1 - dt * 10);
+    // cheer zones: when the player rolls through, the crowd cheers (a friendly moment, no reward or penalty)
+    if (c._cheerCd > 0) c._cheerCd -= dt;
+    if (c.isPlayer && this.cheers.length && !(c._cheerCd > 0)) {
+      for (const cs of this.cheers) {
+        const d = tr.wrap(c.s - cs);
+        const dd = Math.min(d, tr.length - d);
+        if (dd < 5) { this.emit('cheerZone', { car: c.id }); c._cheerCd = 8; break; }
+      }
+    }
+  }
+
+  /** True when s (metres along the lap) is inside one of the track's puddle zones. */
+  _inPuddle(s) {
+    for (const [a, b] of this.puddles) {
+      if (b >= a ? (s >= a && s <= b) : (s >= a || s <= b)) return true;
+    }
+    return false;
   }
 
   /** Spring-damper body motion: leans into turns, dips when braking, rocks back when accelerating, bounces after hits. */

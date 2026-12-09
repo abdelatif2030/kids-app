@@ -931,6 +931,7 @@ class Game {
       case 'wall': if (mine) S.play('wall'); break;
       case 'jump': if (mine) S.play('jump'); break;
       case 'land': if (mine) { S.play('land'); S.play('creak'); } break;
+      case 'cheerZone': S.cheer(); break;
       case 'trick': if (mine) S.play('trick'); break;
       case 'driftTier': if (mine) S.play('driftTier', e.tier); break;
       case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); if (e.lap === this.r.race.laps) S.setBright(true); break;

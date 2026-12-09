@@ -20,5 +20,8 @@
   844×390, 932×430, 1024×768, 1366×1024 (screenshots in OS temp, no console errors; Arabic shaping is a headless font gap;
   running race not screenshottable without an interactive driver). `npm test` 69 green, build 264.4 KiB. Report `V2_PHASE_5.md`,
   tag `v2-phase-5`, pushed. Next: backlog A — tracks/cars/garage depth.
+- 2026-12-09 h6 — Backlog A.1: gentle per-track gimmicks — puddle zones (soft grip slide + tyre squeal; matrouh beach, lanterns wet
+  pier) and cheer zones (crowd cheers on passing; pier, stars, moulid), wired in race.js + main.js. `npm test` 73 green, build
+  265.0 KiB. Tag `v2-a1-gimmicks`, pushed. Next: A.2 (garage paints/hats — needs the 6-car grid reworked for 12 racers), A.5 power-ups.
 
 
