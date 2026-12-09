@@ -1690,6 +1690,7 @@ class Game {
     }
     if (mode === 'party') give('first_party');
     give('first_finish'); if (place <= 3) give('first_podium'); if (place === 1) give('first_win');
+    const firstWin = got.includes('first_win'); // the very first time this child ever wins a race
     this._saveNow();
     const order = [...race.cars].sort((a, b) => a.place - b.place).slice(0, 3);
     this._endRace();
@@ -1712,6 +1713,7 @@ class Game {
     });
     this._clearLayer();
     this._confetti();
+    if (firstWin) setTimeout(() => this._confetti(), 420); // a little extra sparkle for a first-ever win
     // title by mode
     let title;
     if (mode === 'trial') title = t('trial');
@@ -1771,6 +1773,7 @@ class Game {
     const safe = h('div', { class: 'cr-safe' },
       h('div', { class: 'cr-top', style: 'justify-content:center' },
         h('div', { class: 'cr-col', style: 'gap:calc(var(--u)*1)' },
+          firstWin ? h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6.2);color:#ffe066;text-shadow:0 0 calc(var(--u)*3) #ff922b' }, t('firstWin')) : null,
           h('div', { class: 'cr-title' }, title),
           starRow, info, stickerRow)),
       h('div', { class: 'cr-bottom', style: 'justify-content:center' },

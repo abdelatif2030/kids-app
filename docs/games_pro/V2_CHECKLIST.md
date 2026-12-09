@@ -109,3 +109,7 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 13. Performance round 2 (tiers with hysteresis, instancing, pooled particles, atlas; 4x CPU numbers) — **DONE (core)** (`v2-x13-perf`: a long-run test proves all pickup pools stay fixed (no growth/leak); stepping ≈ 0.11 ms/frame on 6 cars; instanced draws + pooled `glowPoints` + `goodWindows` tier hysteresis verified). Note: this is JS CPU, not a measured 4×-throttled GPU frame time (no device here).
 14. Full review of every Arabic string, RTL, English fallbacks, section-2 rules — **DONE (core)** (`v2-x14-review`: an automated guard proves every `t('key')` used exists, every string has Arabic+English, every track/racer has its emoji/background; strings re-read; section-2 rules re-checked). Manual native-speaker proofread still recommended.
 15. Written play-through guide (`V2_PLAYTHROUGH.md`) — **DONE** (`v2-x15-playthrough`: every mode and all 9 tracks, what to look and listen for).
+
+## ROUND 2 items 6-12 (owner order — see `ROUND2_ITEMS_6_to_12.md`)
+
+- **6 First 60 seconds / results polish** — **DONE** (`firstWin` banner + a second confetti burst on the child's first-ever win; results already had stars/stickers/confetti, and every `.cr-safe` screen fades in via `crFade .26s`, off under reduce-motion). Guarded by `test/polish2.test.js`.

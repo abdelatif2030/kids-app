@@ -10,6 +10,7 @@ const S = {
   horn: ['الكلاكس', 'Horn'],
   headlight: ['الأنوار', 'Headlights'],
   stuckHint: ['اسحب يمين وشمال عشان تمشي!', 'Drag left and right to drive!'],
+  firstWin: ['أول فوز! 🎉', 'First win! 🎉'],
   race: ['يلا نتسابق!', "Let's race!"],
   back: ['رجوع', 'Back'],
   exit: ['خروج', 'Exit'],
