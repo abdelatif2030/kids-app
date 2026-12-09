@@ -1119,6 +1119,23 @@ function makeBoat() {
   return g;
 }
 
+/** ROUND 4 item 2: fireflies that glow at night (additive points, drifting softly). */
+function makeFireflies(center) {
+  const n = 40;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() * 2 - 1) * 60; pos[i * 3 + 1] = 0.5 + Math.random() * 6; pos[i * 3 + 2] = (Math.random() * 2 - 1) * 60; }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const m = new THREE.PointsMaterial({ color: 0xd9f99d, size: 0.7, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+  const pts = new THREE.Points(g, m);
+  pts.position.copy(center);
+  pts.frustumCulled = false;
+  pts.visible = false;
+  pts.userData.n = n;
+  pts.userData.base = pos.slice();
+  return pts;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1392,6 +1409,10 @@ export class World {
       this.root.add(this.boat);
     }
 
+    // ROUND 4 item 2: fireflies that glow once it is dark (created unless the low tier)
+    this.fireflies = null;
+    if (!(quality && quality.low)) { this.fireflies = makeFireflies(c); this.root.add(this.fireflies); }
+
     // hazards
     this.hazardObjs = race.hazards.map((h) => {
       if (h.type === 'teacups') {
@@ -1590,6 +1611,21 @@ export class World {
     // ROUND 4 item 1: the little train shuttles and the boat drifts (still under reduce-motion)
     if (this.train) this.train.position.x = this.train.userData.bx + (reduceMotion ? 0 : Math.sin(t * 0.12) * 70);
     if (this.boat) this.boat.position.z = this.boat.userData.bz + (reduceMotion ? 0 : Math.sin(t * 0.03) * 55);
+    // ROUND 4 item 2: fireflies appear at night and drift (stilled under reduce-motion)
+    if (this.fireflies) {
+      this.fireflies.visible = (this._dayNight || 0) > 0.35;
+      if (this.fireflies.visible && !reduceMotion) {
+        const arr = this.fireflies.geometry.attributes.position.array;
+        const base = this.fireflies.userData.base;
+        for (let i = 0; i < this.fireflies.userData.n; i++) {
+          const o = i * 3;
+          arr[o] = base[o] + Math.sin(t * 0.8 + i) * 1.5;
+          arr[o + 1] = base[o + 1] + Math.sin(t * 1.3 + i * 1.7) * 0.8;
+          arr[o + 2] = base[o + 2] + Math.cos(t * 0.7 + i) * 1.5;
+        }
+        this.fireflies.geometry.attributes.position.needsUpdate = true;
+      }
+    }
     if (this.birds) {
       const bd = this.birds.userData;
       for (const b of bd.birds) {
