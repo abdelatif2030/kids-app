@@ -967,6 +967,28 @@ function makeFlag(color) {
   return g;
 }
 
+/** Invented set piece: a cheerful bunch of floating balloons on a little post (code-drawn, bobbing). Kids love them. */
+function makeBalloonBunch() {
+  const g = new THREE.Group();
+  const cols = [0xff5c8a, 0xffd43b, 0x74c0fc, 0x69db7c, 0xb197fc];
+  const balloons = [];
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.18, 1.4, 6), mat(0x4b2d7f));
+  post.position.y = 0.7; g.add(post);
+  for (let i = 0; i < 5; i++) {
+    const bx = (i - 2) * 0.7, by = 4.2 + (i % 2) * 0.8, bz = ((i % 3) - 1) * 0.5;
+    const b = new THREE.Mesh(new THREE.SphereGeometry(0.85, 12, 10), glow(cols[i % cols.length]));
+    b.scale.set(1, 1.15, 1);
+    b.position.set(bx, by, bz);
+    b.userData = { bx, by, bz, phase: i * 0.9 };
+    const str = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, by - 0.2, 3), mat(0xffffff));
+    str.position.set(bx * 0.5, (by + 0.2) / 2, bz * 0.5);
+    g.add(str, b);
+    balloons.push(b);
+  }
+  g.userData.balloons = balloons;
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1170,6 +1192,24 @@ export class World {
       fplaced++;
     }
 
+    // Invented set piece: floating balloon bunches around the fairground (bobbing), skipped on the low tier.
+    this.balloonBunches = [];
+    const nBB = quality && quality.low ? 0 : 5;
+    let bbplaced = 0;
+    for (let k = 0; k < 70 && bbplaced < nBB; k++) {
+      const a = (k / 70) * Math.PI * 2 * 1.3 + 2.1;
+      const d = R + 22 + (k % 3) * 10;
+      const x = c.x + Math.cos(a) * d;
+      const z = c.z + Math.sin(a) * d;
+      if (!farFromTrack(track, x, z, 24)) continue;
+      const bb = makeBalloonBunch();
+      bb.position.set(x, -9, z);
+      bb.userData.phase = bbplaced * 2.3;
+      this.root.add(bb);
+      this.balloonBunches.push(bb);
+      bbplaced++;
+    }
+
     // hazards
     this.hazardObjs = race.hazards.map((h) => {
       if (h.type === 'teacups') {
@@ -1343,6 +1383,15 @@ export class World {
         strips[i].rotation.z = reduceMotion ? 0 : Math.cos(t * 2.0 + phase + i * 0.5) * 0.08;
       }
       fl.rotation.z = reduceMotion ? 0 : Math.sin(t * 1.3 + phase) * 0.04;
+    }
+    // floating balloon bunches bob gently (still under reduce-motion)
+    for (const bb of this.balloonBunches || []) {
+      const phase = bb.userData.phase || 0;
+      for (const b of bb.userData.balloons) {
+        const u = b.userData;
+        b.position.y = u.by + (reduceMotion ? 0 : Math.sin(t * 1.6 + phase + u.phase) * 0.25);
+        b.position.x = u.bx + (reduceMotion ? 0 : Math.sin(t * 1.1 + phase + u.phase) * 0.12);
+      }
     }
     if (this.birds) {
       const bd = this.birds.userData;
