@@ -1,12 +1,16 @@
 # V2 FINAL REPORT — «سباق ملاهي الأبطال» deep upgrade
 
-_Refreshed 2026-12-09 ~h32 (fifth refresh). Owner extended the run past 07:00 — keep going until told to stop; refreshed ~every 3 hours._
+_Refreshed 2026-12-09 ~h39 (sixth refresh). Owner extended the run past 07:00 — keep going until told to stop; refreshed ~every 3 hours._
 
 ## Where things stand
-Phases 1-5, depth backlog A (core), proof B, quality loop C rounds 1-2, and ALL 15 EXTRA-backlog items (each as a tested core) are
-committed and tagged on `games-pro/carnival-race-v2`. Nothing reaches demo/store/`feature/rehlaty`. Remaining as explicit TODO:
-true two-player split-screen, paint/hats/horns/wheel-trail customisation, an open free-roam map, and stereo-panned audio — all noted
-in `V2_CHECKLIST.md`.
+Phases 1-5, depth backlog A (core), proof B, quality loop C rounds 1-3, ALL 15 EXTRA-backlog items, plus a fresh pass this run
+that closed the four headline gaps: **spring pads** (`v2-a5-spring`), **rainbow boost pads** (`v2-a5-rainbow`), **per-track ambience
+beds** (`v2-a9-ambience`), a **dancing-crowd stage** (`v2-x12-stage`), **stereo-panned audio + distance falloff** (`v2-x11-stereo`),
+**car customisation** paint/hat/trail/horn (`v2-customise`), a **free-roam mode** (`v2-roam`) and a **two-player couch co-op**
+mode (`v2-twoplayer`). All committed and tagged on `games-pro/carnival-race-v2`; nothing reaches demo/store/`feature/rehlaty`.
+Remaining as explicit TODO (honest): **true split-screen** two-player (the current mode is a shared single view), decals/patterns
+and a paid hat shop, a **true open (non-loop) free-roam map**, a bigger separate tune per track, and panning more sounds than the
+rival honk — all noted in `V2_CHECKLIST.md`.
 
 ## Tested features (all `npm test` green)
 - **Driving feel** (suspension, grip+assist, mass bumps, camera look-ahead, AI personalities) — Phase 1.
