@@ -6,6 +6,39 @@ const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast', 'magnet'];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
+/**
+ * Tutorial 2.0 (ROUND 2 item 4): a "stuck" watcher — if the child has barely moved for a while, a hint appears; it hides as soon
+ * as they move again, and never nags more than once per cooldown. Pure logic, so it is unit-testable without the UI.
+ */
+export class StuckWatcher {
+  constructor(opts = {}) {
+    this.threshold = opts.threshold ?? 2; // below this speed (m/s) counts as stuck
+    this.after = opts.after ?? 5; // seconds of being stuck before the first hint
+    this.cooldown = opts.cooldown ?? 8; // seconds between repeated hints
+    this.t = 0; // seconds stuck so far
+    this.cd = 0; // cooldown left after a hint
+    this.hintOn = false;
+  }
+  /** Step with the player's current speed. Returns 'show' when a hint should appear, 'hide' when it should go, else null. */
+  step(dt, speed) {
+    dt = Math.max(0, Math.min(dt, 0.1));
+    if (this.cd > 0) this.cd -= dt;
+    if ((speed || 0) >= this.threshold) {
+      this.t = 0;
+      if (this.hintOn) { this.hintOn = false; return 'hide'; }
+      return null;
+    }
+    this.t += dt;
+    if (this.t >= this.after && !(this.cd > 0)) {
+      this.t = 0;
+      this.cd = this.cooldown;
+      this.hintOn = true;
+      return 'show';
+    }
+    return null;
+  }
+}
+
 // A small seeded random so a race can be replayed in tests.
 export function rng(seed) {
   let a = seed >>> 0 || 1;

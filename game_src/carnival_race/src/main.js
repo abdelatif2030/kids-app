@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES, PAINTS, HATS, TRAILS, HORNS, HEADLIGHTS, cosmeticList, buyCosmetic } from './data.js';
 import { panFor, gainForDistance } from './spatial.js';
 import { TrackPath } from './track.js';
-import { Race } from './race.js';
+import { Race, StuckWatcher } from './race.js';
 import { World, makeSky, makeCarousel, mergeByMaterial } from './world.js';
 import { loadSprites, makeBillboardVehicle, loadGLBs } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -912,6 +912,8 @@ class Game {
       this.ghostObj = { m: gm };
     }
     this.r = { track, race, scene, world, carObjs, blast, blastT: 0, camPos: null, camUp: new THREE.Vector3(0, 1, 0), camPos2: null, camUp2: new THREE.Vector3(0, 1, 0), finishT: -1, lastToastBump: 0 };
+    // Tutorial 2.0 (round 2): a gentle hint appears only if the child is stuck for ~5 s; hides the moment they move.
+    this.stuck = new StuckWatcher({ threshold: 2, after: 5, cooldown: 8 });
     this.mode = 'race';
     this.paused = false;
     this.sound.setMode(solo ? 'menu' : 'race'); // relax drive keeps the calm music bed, no race tune
@@ -1250,6 +1252,11 @@ class Game {
     const ctl = this._readInput();
     const ctl2 = this.raceMode === 'two' ? this._readInput2() : null;
     race.step(dt, ctl, ctl2);
+    // Tutorial 2.0: show a hint only when the child has been stuck ~5 s (never during the countdown); hide it when they move.
+    if (race.phase === 'race' && !race.player.finished) {
+      const act = this.stuck.step(dt, race.player.v);
+      if (act === 'show') this.toast(`${t('stuckHint')} 👆`, 2.4);
+    }
     if (race.phase !== 'countdown' && this.hud.hint && (ctl.throttle > 0 || Math.abs(ctl.steer) > 0.2 || race.time > 6)) {
       this.hud.hint.remove();
       this.hud.hint = null;

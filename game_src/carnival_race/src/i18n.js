@@ -9,6 +9,7 @@ const S = {
   trail: ['خط الألوان', 'Trail'],
   horn: ['الكلاكس', 'Horn'],
   headlight: ['الأنوار', 'Headlights'],
+  stuckHint: ['اسحب يمين وشمال عشان تمشي!', 'Drag left and right to drive!'],
   race: ['يلا نتسابق!', "Let's race!"],
   back: ['رجوع', 'Back'],
   exit: ['خروج', 'Exit'],
