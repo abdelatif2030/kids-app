@@ -101,6 +101,8 @@ const S = {
   leftHanded: ['وضع اليسار', 'Left-handed'],
   on: ['مفتوح', 'On'],
   off: ['مقفول', 'Off'],
+  album: ['ألبوم اللحظات', 'Moments album'],
+  noMoments: ['لسه مفيش لحظات.. العب واجري!', 'No moments yet — go play!'],
 };
 
 let lang = 'ar';

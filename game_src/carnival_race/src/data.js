@@ -55,7 +55,7 @@ export function emptySave() {
     v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {},
     cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {}, bigText: false,
     steerAssist: 'full', volume: 'normal', secrets: [], goldens: [],
-    autoSteer: null, bigButtons: false, leftHanded: false,
+    autoSteer: null, bigButtons: false, leftHanded: false, moments: [],
   };
 }
 
@@ -120,6 +120,13 @@ export function normalizeSave(raw) {
   if (typeof raw.autoSteer === 'boolean') s.autoSteer = raw.autoSteer;
   if (raw.bigButtons === true) s.bigButtons = true;
   if (raw.leftHanded === true) s.leftHanded = true;
+  // "Moments" album (extra #7): small device-only records of a trick / funny bump / find. No image capture, no upload.
+  if (Array.isArray(raw.moments)) {
+    s.moments = raw.moments
+      .filter((m) => m && typeof m.kind === 'string' && typeof m.track === 'string')
+      .map((m) => ({ kind: m.kind, track: m.track, at: Number.isFinite(m.at) ? m.at : 0 }))
+      .slice(0, 40);
+  }
   // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
   if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;
   if (raw.tutorialDone === true) s.tutorialDone = true;

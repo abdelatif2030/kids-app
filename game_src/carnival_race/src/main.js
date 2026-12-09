@@ -393,6 +393,7 @@ class Game {
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('party') }, '🎉 ', t('party')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('relax') }, '🚗 ', t('relax')),
           h('button', { class: 'cr-btn small', onclick: () => this.showStickers() }, '⭐ ', t('stickers'), this.save.stickers && this.save.stickers.length ? ` ${num(this.save.stickers.length)}/${num(STICKERS.length)}` : ''),
+          h('button', { class: 'cr-btn small', onclick: () => this.showAlbum() }, '📸 ', t('album')),
         ),
       ),
       // One big Play button + a picture-and-word "how to drive" strip, so a pre-reader can start on their own.
@@ -467,6 +468,48 @@ class Game {
         h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*7)' }, t('stickers')),
         this._tickets()),
       h('div', { style: 'display:flex;flex-wrap:wrap;gap:calc(var(--u)*2);justify-content:center;align-content:flex-start;max-width:calc(var(--u)*92);margin:auto;overflow:auto' }, cells));
+    this.layer.append(safe, this._toastEl());
+  }
+
+  /** Record a small "moment" (extra #7) — a drawn snapshot, device only, no camera/upload. Newest first, capped at 40. */
+  _addMoment(kind) {
+    const id = TRACKS[this.trackIndex] ? TRACKS[this.trackIndex].id : '';
+    const now = Date.now();
+    const list = this.save.moments || (this.save.moments = []);
+    const last = list[0];
+    if (last && last.kind === kind && last.track === id && now - last.at < 5000) return; // no spam
+    list.unshift({ kind, track: id, at: now });
+    if (list.length > 40) list.length = 40;
+    this._saveNow();
+  }
+
+  /** The moments album: picture cards of tricks, funny bumps and finds, kept on this device only. */
+  showAlbum() {
+    this.mode = 'album';
+    this.sound.setMode('menu');
+    this._showOnTurntable(this.save.selected);
+    this._clearLayer();
+    const EMO = { trick: '🎈', bump: '💥', golden: '🎫', secret: '🔮' };
+    const CAP = { trick: 'حركة جامدة!', bump: 'بووم!', golden: 'تذكرة دهبية!', secret: 'لقيت السرّ!' };
+    const list = this.save.moments || [];
+    let body;
+    if (!list.length) {
+      body = h('div', { class: 'cr-sub', style: 'margin:auto' }, t('noMoments'));
+    } else {
+      body = h('div', { style: 'display:flex;flex-wrap:wrap;gap:calc(var(--u)*2);justify-content:center;align-content:flex-start;max-width:calc(var(--u)*92);margin:auto;overflow:auto' },
+        list.map((m) => {
+          const tr = TRACKS.find((x) => x.id === m.track);
+          return h('div', { style: 'display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1);width:calc(var(--u)*24);padding:calc(var(--u)*2);background:linear-gradient(180deg,#3b1f7a,#7b2f8f);border-radius:calc(var(--u)*3);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4)' },
+            h('div', { style: 'font-size:calc(var(--u)*9);line-height:1' }, EMO[m.kind] || '✨'),
+            h('div', { style: 'font-size:calc(var(--u)*3.2);font-weight:900;text-align:center' }, CAP[m.kind] || ''),
+            tr ? h('div', { style: 'font-size:calc(var(--u)*2.6);opacity:.9' }, name(tr)) : null);
+        }));
+    }
+    const safe = h('div', { class: 'cr-safe' },
+      h('div', { class: 'cr-top' },
+        h('button', { class: 'cr-round', 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
+        h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*7)' }, t('album'))),
+      body);
     this.layer.append(safe, this._toastEl());
   }
 
@@ -965,7 +1008,7 @@ class Game {
         if (e.car === me) this.toast(t('shielded'), 1);
         break;
       case 'trick':
-        if (e.car === me) { this._voiceSay('trick'); this.toast(t('trick'), 1); }
+        if (e.car === me) { this._voiceSay('trick'); this.toast(t('trick'), 1); this._addMoment('trick'); }
         break;
       case 'driftBoost':
         if (e.car === me && e.tier >= 2) { this._voiceSay('nitro'); this.toast(t('drift'), 0.8); }
@@ -973,6 +1016,7 @@ class Game {
       case 'bump':
         this._bumpCount += 1;
         this._awardStickers(['first_bump']);
+        this._addMoment('bump');
         if (r.race.time - r.lastToastBump > 4) {
           r.lastToastBump = r.race.time;
           // a named rival gives a friendly reaction (text/emoji only — no new voice lines)
@@ -998,6 +1042,7 @@ class Game {
         const gid = TRACKS[this.trackIndex].id;
         this.toast('🎫 ×10', 1.4);
         this._awardStickers(['first_golden']);
+        this._addMoment('golden');
         if (!this.save.goldens.includes(gid)) { this.save.goldens.push(gid); this._saveNow(); }
         break;
       }
@@ -1005,6 +1050,7 @@ class Game {
         const mid = TRACKS[this.trackIndex].id;
         this.toast('🔮 ' + t('newSticker'), 1.6);
         this._awardStickers(['first_secret']);
+        this._addMoment('secret');
         if (!this.save.secrets.includes(mid)) { this.save.secrets.push(mid); this._saveNow(); }
         this.sound.play('win');
         break;

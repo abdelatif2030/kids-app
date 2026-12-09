@@ -91,7 +91,7 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 4. Interactive funfair (bubble ring, giant bell, toy train, fountain splash, honking animals) — **DONE (core)** (`v2-x4-funspots`: drive-through bell/fountain/bubble-ring spots per track, glowing waypoints, soft sound + toast, 6 s cooldown). TODO: a pushable toy train and honking animals.
 5. More cars & customisation (8 more cars, paints, stickers, horns, headlights, wheel trails, hat shop) — TODO.
 6. Two-player split-friendly / follow-the-leader (nobody wins or loses) — TODO.
-7. Photo-album of moments (drawn snapshots, device only) — TODO.
+7. Photo-album of moments (drawn snapshots, device only) — **DONE** (`v2-x7-album`: tricks/bumps/finds recorded as picture cards, newest first, capped at 40, device only — no camera, no upload).
 8. Calm "relax drive" mode (no rivals, slow music, lit funfair at sunset) — **DONE (core)** (`v2-x8-relax`: a solo "Relax drive" button — no rivals, long gentle laps, HUD shows the real field size). TODO: a distinct slow/quiet music bed and the dusk lighting pass.
 9. Smarter AI (wave, honk, let the child pass, fair play, never cheat; tests) — TODO.
 10. Controls polish (tilt, steering wheel, big buttons, left-handed, one-finger auto-steer; tests) — **DONE (core)** (`v2-x10-controls`: auto-steer default-on for age ≤3, big on-screen ◀ ▶ steer buttons, left-handed layout that swaps them; all saved + tested). TODO: a physical "steering wheel" widget and device-tilt option.

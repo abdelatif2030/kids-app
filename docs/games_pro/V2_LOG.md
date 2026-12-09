@@ -57,5 +57,8 @@
 - 2026-12-09 h17 — Extra backlog #10: controls polish — **auto-steer** (default on for age ≤3, off otherwise, toggleable), **big on-screen
   ◀ ▶ steer buttons**, **left-handed layout** (swaps the buttons), all saved + tested; the settings panel is now scrollable. `npm test`
   105 green, build 278.8 KiB (285,474 B). Tag `v2-x10-controls`, pushed. Next: extra #5 cars/customisation, #3 day/night, #7 memo album.
+- 2026-12-09 h18 — Extra backlog #7: **moments album** — tricks, funny bumps and finds are recorded as drawn picture cards (device only,
+  no camera/upload, newest first, capped 40), shown from a 📸 menu button. `npm test` 107 green, build 281.2 KiB (287,976 B).
+  Tag `v2-x7-album`, pushed. Next: extra #5 cars/customisation or #9 smarter-AI fairness.
 
 

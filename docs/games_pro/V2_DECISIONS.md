@@ -76,5 +76,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   deterministic and tested) and drawn as cheap glow sprites in `world.js`; the sound is synthesised (bell/splash/bubbles).
 - **Extra #10: auto-steer only nudges when the child is NOT touching anything**, so it never fights a deliberate input; default on for
   age ≤3 only. Big buttons feed a separate `btnSteer` so drag still works; left-handed only swaps the two buttons' sides.
+- **Extra #7: "moments" are drawn picture cards, not real screenshots.** There is no camera and nothing uploaded; each moment is a small
+  `{kind, track, at}` record rendered as an emoji card. Kept on the device only, capped at 40, consecutive duplicates within 5 s suppressed.
 
 
