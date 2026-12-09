@@ -51,5 +51,8 @@
 - 2026-12-09 h15 — Extra backlog #8 (slice): **Relax drive** — a solo mode (no rivals, 99 gentle laps) via `Race { solo }`; the menu has a
   🚗 button and the HUD shows the real field size. `npm test` 100 green, build 274.6 KiB (281,241 B). Tag `v2-x8-relax`, pushed.
   This is also the base for free-roam; day/night + weather cycle (#3) still to come.
+- 2026-12-09 h16 — Extra backlog #4: **interactive funfair spots** — each track has drive-through bell / fountain / bubble-ring waypoints
+  (glow sprites), emitting soft events with new sfx (bell/splash/bubbles + cheer), toast + 6 s cooldown; pure fun, no points.
+  `npm test` 103 green, build 276.2 KiB (282,839 B). Tag `v2-x4-funspots`, pushed. Next: extra #5 cars/customisation or #10 controls.
 
 

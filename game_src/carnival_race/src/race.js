@@ -1,6 +1,6 @@
 // The race simulation. Pure logic (no drawing): cars, rivals, tickets, items, hazards, bumps, places.
 // Kid rules: nobody crashes out, a hit only spins the car and slows it for a moment, every car finishes.
-import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS } from './data.js';
+import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS, TRACK_FUN } from './data.js';
 
 const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast', 'magnet'];
@@ -149,6 +149,8 @@ export class Race {
     const sec = TRACK_SECRETS[def.id];
     if (sec && sec.golden) this.goldens.push({ s: sec.golden[0] * L, x: sec.golden[1] * def.width * 0.5, live: true });
     if (sec && sec.mascot) this.mascots.push({ s: sec.mascot[0] * L, x: sec.mascot[1] * def.width * 0.5, live: true });
+    // Interactive funfair spots (extra #4) — a soft, funny event when the player drives through (cooldown so it does not spam).
+    this.fun = (TRACK_FUN[def.id] || []).map((z) => ({ kind: z.kind, s: z.at[0] * L, x: z.at[1] * def.width * 0.5, cd: 0 }));
   }
 
   _stats(c, up) {
@@ -218,7 +220,7 @@ export class Race {
       if (ctl.item && c.item) this._useItem(c);
     }
     this._bumps();
-    this._pickups();
+    this._pickups(dt);
     this._hazardHits();
     this._places();
     this._respawnBoxes(dt);
@@ -536,7 +538,7 @@ export class Race {
     }
   }
 
-  _pickups() {
+  _pickups(dt = 1 / 60) {
     const tr = this.track;
     for (const c of this.cars) {
       if (c.airborne && c.h > 2.5) continue;
@@ -579,6 +581,14 @@ export class Race {
         let ds = tr.wrap(mk.s - c.s);
         if (ds > tr.length / 2) ds -= tr.length;
         if (Math.abs(ds) < 2.2 && Math.abs(mk.x - c.x) < 2.1) { mk.live = false; this.emit('mascot', { car: c.id }); }
+      }
+      // interactive funfair spots: ring/splash/pop once every few seconds
+      for (const f of this.fun) {
+        if (f.cd > 0) f.cd -= dt;
+        if (f.cd > 0) continue;
+        let ds = tr.wrap(f.s - c.s);
+        if (ds > tr.length / 2) ds -= tr.length;
+        if (Math.abs(ds) < 3 && Math.abs(f.x - c.x) < 3) { f.cd = 6; this.emit('fun', { car: c.id, kind: f.kind }); }
       }
     }
   }

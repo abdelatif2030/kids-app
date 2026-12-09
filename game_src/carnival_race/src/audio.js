@@ -471,6 +471,17 @@ export class Sound {
         [84, 88, 91, 95, 100].forEach((n, i) => this.bell(n, t + i * 0.04, 0.08, S, 0.45));
         this._slide('sine', 500, 1100, t, 0.5, 0.05);
         break;
+      case 'bell':
+        // a big fairground bell
+        [72, 76, 79, 84].forEach((n, i) => this.bell(n, t + i * 0.02, 0.12, S, 0.8));
+        break;
+      case 'splash':
+        this._noiseHit(t, 0.5, 0.3, 'highpass', 1500, 0.6, S);
+        [72, 79].forEach((n, i) => this.bell(n, t + i * 0.05, 0.08, S, 0.3));
+        break;
+      case 'bubbles':
+        [84, 88, 91, 88, 84].forEach((n, i) => this.bell(n, t + i * 0.06, 0.07, S, 0.3));
+        break;
       case 'shieldPop':
         this._noiseHit(t, 0.18, 0.25, 'highpass', 3000, 0.7);
         this.bell(96, t, 0.08, S, 0.3);

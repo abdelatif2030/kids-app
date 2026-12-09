@@ -1038,6 +1038,13 @@ export class World {
       const sp = glowSprite(0xff8cc6, 3.6, 0.95); sp.position.copy(v);
       this.root.add(sp); return { sp, base: v.clone() };
     });
+    // Interactive funfair spots (extra #4): bell (gold), fountain (blue), bubbles (pink) — soft glowing waypoints.
+    this.funObjs = (race.fun || []).map((z) => {
+      const v = track.world(z.s, z.x, 1.2);
+      const col = z.kind === 'bell' ? 0xffd43b : z.kind === 'fountain' ? 0x74c0fc : 0xff8cc6;
+      const sp = glowSprite(col, 3.2, 0.85); sp.position.copy(v);
+      this.root.add(sp); return { sp, base: v.clone() };
+    });
 
     this.fireworks = new Fireworks(this.root, c, R + 60);
     this.time = 0;
@@ -1093,6 +1100,7 @@ export class World {
     hp.needsUpdate = true;
     (this.race.goldens || []).forEach((g, i) => { const o = this.goldenObjs[i]; if (!o) return; o.sp.visible = g.live; if (g.live) o.sp.position.y = o.base.y + Math.sin(t * 3 + i) * 0.25; });
     (this.race.mascots || []).forEach((mk, i) => { const o = this.mascotObjs[i]; if (!o) return; o.sp.visible = mk.live; if (mk.live) o.sp.position.y = o.base.y + Math.sin(t * 2.5 + i) * 0.3; });
+    (this.race.fun || []).forEach((f, i) => { const o = this.funObjs[i]; if (o) o.sp.position.y = o.base.y + Math.sin(t * 2 + i) * 0.15; });
     this.fireworks.update(dt);
     // ---- living world animation ----
     if (this.crowd) this.crowd.update(dt, this.race.player.s, this.track, !!reduceMotion);

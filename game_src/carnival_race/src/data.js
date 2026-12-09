@@ -421,3 +421,17 @@ export const TRACK_SECRETS = {
   luxor: { golden: [0.5, 0.7], mascot: [0.86, -0.7] },
   matrouh: { golden: [0.4, -0.7], mascot: [0.72, 0.7] },
 };
+
+// Interactive funfair spots (extra backlog #4): drive through them for a soft, funny moment — ring a big bell, splash a fountain,
+// pop a ring of bubbles. Position is [fraction of lap, side offset in half-width units]. Pure fun: no points, no pressure.
+export const TRACK_FUN = {
+  pier: [{ kind: 'bell', at: [0.34, 0.6] }, { kind: 'fountain', at: [0.72, -0.5] }],
+  lanterns: [{ kind: 'bubbles', at: [0.42, 0.5] }, { kind: 'bell', at: [0.8, -0.5] }],
+  stars: [{ kind: 'fountain', at: [0.3, 0.6] }, { kind: 'bubbles', at: [0.7, -0.5] }],
+  pier2: [{ kind: 'bell', at: [0.5, 0.6] }],
+  lanterns2: [{ kind: 'fountain', at: [0.36, -0.5] }],
+  stars2: [{ kind: 'bubbles', at: [0.55, 0.6] }],
+  moulid: [{ kind: 'bell', at: [0.3, 0.6] }, { kind: 'bubbles', at: [0.7, -0.5] }],
+  luxor: [{ kind: 'fountain', at: [0.45, 0.6] }],
+  matrouh: [{ kind: 'bubbles', at: [0.5, -0.5] }, { kind: 'bell', at: [0.82, 0.6] }],
+};

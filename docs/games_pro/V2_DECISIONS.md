@@ -72,5 +72,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
 - **Extra #8: "Relax drive" is a solo race (Race option `solo`)** with 99 gentle laps, no rivals, place always 1. It reuses the whole race
   pipeline (physics, sound, secrets, weather) rather than a separate engine, so it stays tested by the same robots. A dedicated calm
   music bed and dusk lighting are still TODO (#3/#11).
+- **Extra #4: fun spots are pure delight — no points, no requirement, 6 s cooldown.** They are simulated in `race.js` (so they are
+  deterministic and tested) and drawn as cheap glow sprites in `world.js`; the sound is synthesised (bell/splash/bubbles).
 
 

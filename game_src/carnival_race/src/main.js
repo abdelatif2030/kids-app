@@ -979,6 +979,13 @@ class Game {
       case 'magnet':
         if (e.car === me) this._awardStickers(['first_magnet']);
         break;
+      case 'fun': {
+        const k = e.kind;
+        if (k === 'bell') { this.toast('🔔', 1); this.sound.play('bell'); }
+        else if (k === 'fountain') { this.toast('💦', 1); this.sound.play('splash'); }
+        else { this.toast('🫧', 1); this.sound.play('bubbles'); this.sound.cheer(); }
+        break;
+      }
       default:
     }
   }
