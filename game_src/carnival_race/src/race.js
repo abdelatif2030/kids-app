@@ -94,15 +94,20 @@ export class Race {
     const L = track.length;
     const def = track.def;
 
-    // Rivals: five of the other animals (the field stays six cars), or none in solo "relax drive".
+    // Rivals: the other animals (six cars), none in solo "relax drive", three when a second human joins (two-player = 5 cars).
     const player = RACERS.find((r) => r.id === opts.racerId) ?? RACERS[0];
-    const rivals = opts.solo ? [] : RACERS.filter((r) => r.id !== player.id).slice(0, 5);
+    const two = !!opts.twoPlayer;
+    const p2 = two ? (RACERS.find((r) => r.id === opts.p2RacerId) || RACERS.find((r) => r.id !== player.id)) : null;
+    const humans = two ? [player, p2] : [player];
+    const humanIds = new Set(humans.map((r) => r.id));
+    const rivals = opts.solo ? [] : RACERS.filter((r) => !humanIds.has(r.id)).slice(0, two ? 3 : 5);
     this.cars = [];
-    const grid = [player, ...rivals];
-    // The player starts at the back like in a real race; rivals spread on the grid ahead.
-    const order = opts.solo ? [0] : [5, 0, 1, 2, 3, 4]; // grid slot of each car: the player (index 0) takes the last slot
+    const grid = [...humans, ...rivals];
+    // The player starts at the back like in a real race; in two-player both humans start at the back, rivals ahead.
+    const order = opts.solo ? [0] : two ? [4, 3, 0, 1, 2] : [5, 0, 1, 2, 3, 4];
     grid.forEach((racer, i) => {
       const c = new Car(i, racer, i === 0);
+      if (two && i === 1) { c.isPlayer = false; c.isP2 = true; } // the second human car (driven by input2)
       const slot = order[i];
       const row = Math.floor(slot / 2); // row 0 is the front
       const col = slot % 2;
@@ -125,6 +130,7 @@ export class Race {
       this.cars.push(c);
     });
     this.player = this.cars[0];
+    this.p2car = two ? this.cars[1] : null;
     // the start line is s = 0; progress counts from there
     for (const c of this.cars) {
       c.progress = c.s > L / 2 ? c.s - L : c.s;
@@ -176,14 +182,14 @@ export class Race {
    * Advances the race by dt seconds. input: { throttle 0..1, steer -1..1, item bool, trick -1..1 } for the player.
    * Runs in fixed small steps so a slow phone drives exactly like a fast one. Events of all steps are kept.
    */
-  step(dt, input) {
+  step(dt, input, input2) {
     this.events.length = 0;
     dt = Math.min(dt, 0.1);
     const n = Math.max(1, Math.ceil(dt / (1 / 60) - 1e-6));
-    for (let i = 0; i < n; i++) this._step(dt / n, i === 0 ? input : { ...input, item: false });
+    for (let i = 0; i < n; i++) this._step(dt / n, i === 0 ? input : { ...input, item: false }, input2);
   }
 
-  _step(dt, input) {
+  _step(dt, input, input2) {
     if (this.phase === 'countdown') {
       const before = Math.ceil(this.countdown);
       this.countdown -= dt;
@@ -211,8 +217,8 @@ export class Race {
 
     for (const c of this.cars) {
       let ctl;
-      if (c.isPlayer && !c.finished) {
-        ctl = { ...input };
+      if ((c.isPlayer || c.isP2) && !c.finished) {
+        ctl = { ...(c.isP2 ? (input2 || input) : input) };
         if (this.easy) {
           // easy mode: the car drives itself; the child steers, and gentle help keeps it on the road
           ctl.throttle = 1;

@@ -73,6 +73,7 @@ const S = {
   party: ['حفلة البومب', 'Bumper Party'],
   relax: ['مسار الاسترخاء', 'Relax drive'],
   roam: ['استكشف الملاهي', 'Free roam'],
+  two: ['لاعبين', 'Two players'],
   follow: ['نمشي مع بعض', 'Follow the leader'],
   followDone: ['لعبنا مع بعض! مفيش خسران', 'We played together — nobody loses!'],
   difficulty: ['الصعوبة', 'Difficulty'],
