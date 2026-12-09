@@ -63,11 +63,14 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
 - **A.11 Performance & tiers: auto tier-drop with hysteresis, pooling, instancing, no hot-path allocs, memory stable 15 min** — PARTIAL (crowd instanced; no hysteresis/pooling/memory proof yet).
 - **A.12 Accessibility & robustness on every screen** — PARTIAL (see Phase 5).
 
-## B — tests and proof — **PARTIAL**
-- Deterministic test per feature — PARTIAL (feel/camera/phase2/phase3 exist; per-mode, per-power-up, per-gimmick tests TODO).
-- Robot finishes every track in every mode on easy & normal — PARTIAL (single-race robot on all 9 tracks DONE; cup/trial/party robot TODO).
-- 10-minute no-stuck / no-leak test — TODO.
-- Headless Chrome screenshots at 4 sizes (kept outside repo) — TODO (no browser in session).
+## B — tests and proof — **PARTIAL→largely DONE (browser screenshots still limited)**
+- Deterministic test per feature — DONE for feel/camera/phase2/3/4/5/gimmicks/items/visual/settings/magnet.
+- Robot finishes every track in every mode on easy & normal — DONE for the simulation (`test/robot.test.js`: all 9 tracks easy + normal,
+  single-lap trial/party length, 6-lap long run with no NaN / stuck cars / growing pools). Cup sequencing is UI-level (not a Race).
+- 10-minute no-stuck / no-leak test — PARTIAL: a 6-lap long run checks no NaN, monotonic progress and fixed pool sizes; a literal 10-minute
+  real-time run needs a browser.
+- Headless Chrome screenshots at 4 sizes (kept outside repo) — PARTIAL: **menu** captured at all 4 sizes, no console errors; per-track/garage/results
+  screens need an interactive driver (not installed) — see `V2_PHASE_5.md`.
 
 ## C — quality loop — **TODO** (started once A is exhausted; repeat until 07:00)
 

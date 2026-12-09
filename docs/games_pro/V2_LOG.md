@@ -32,5 +32,8 @@
 - 2026-12-09 h9 — Backlog A.8: parent settings gained **sound volume** (quiet/normal/loud → master gain multiplier) and **steering
   help** (lots/a little → assist factor in the grip/counter-steer model; default keeps current behaviour). `npm test` 81 green,
   build 267.6 KiB (274,000 B). Tag `v2-a8-settings`, pushed. Next: A.3 rival chatter, A.11 memory/tier, B robots, then C loop.
+- 2026-12-09 h10 — Backlog B: robot proof added (`test/robot.test.js`) — every track finishes on easy AND normal, single-lap
+  trial/party length finishes, and a 6-lap long run has no NaN, no stuck cars and fixed pool sizes. `npm test` 85 green, build
+  267.6 KiB. Tag `v2-b-robots`, pushed. Next: A.3 rival reactions, then the C quality loop.
 
 
