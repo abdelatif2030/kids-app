@@ -1099,7 +1099,9 @@ class Game {
     const id = (this.save.look && this.save.look.horn) || 'classic';
     const horn = HORNS.find((h) => h.id === id) || HORNS[0];
     this.sound.hornBeep(horn.note);
-    this.toast('📯', 0.5);
+    // ROUND 4 invented: ducks hop when the child honks
+    if (this.r && this.r.world && this.r.world.reactDucks) { this.r.world.reactDucks(); this.toast('📯 🦆', 0.6); }
+    else this.toast('📯', 0.5);
   }
 
   pause() {

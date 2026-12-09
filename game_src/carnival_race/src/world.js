@@ -1154,6 +1154,15 @@ function makeMarshal() {
   return g;
 }
 
+/** Invented (child-visible): a little duck that swims on the water and hops when the child honks. */
+function makeDuck() {
+  const g = new THREE.Group();
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.5, 10, 8), mat(0xffd43b)), 0, 0.4, 0));
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.3, 10, 8), mat(0xffd43b)), 0.4, 0.8, 0));
+  g.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.35, 6), mat(0xff922b)), 0.7, 0.78, 0));
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1436,6 +1445,20 @@ export class World {
       this.root.add(this.boat);
     }
 
+    // Invented (child-visible): little ducks on the water that hop when the child honks
+    this.ducks = [];
+    this.duckHop = 0;
+    if (!(quality && quality.low)) {
+      for (let k = 0; k < 5; k++) {
+        const d = makeDuck();
+        const a = (k / 5) * Math.PI * 2 + 1.1;
+        const D = R + 40 + (k % 2) * 20;
+        d.position.set(c.x + Math.cos(a) * D, -8.6, c.z + Math.sin(a) * D);
+        d.userData.by = -8.6; d.userData.phase = k * 1.3;
+        this.root.add(d); this.ducks.push(d);
+      }
+    }
+
     // ROUND 4 item 2: fireflies that glow once it is dark (created unless the low tier)
     this.fireflies = null;
     if (!(quality && quality.low)) { this.fireflies = makeFireflies(c); this.root.add(this.fireflies); }
@@ -1533,6 +1556,9 @@ export class World {
       if (this._dome) this._dome.material.uniforms.mid.value.lerpColors(new THREE.Color(this.variant.mid), new THREE.Color(0x0a0a2e), night);
     } catch (_) { /* unexpected material shape: skip tint */ }
   }
+
+  /** Invented (child-visible): ducks hop for a moment when the child honks the horn. */
+  reactDucks() { this.duckHop = 0.8; }
 
   update(dt, camera, reduceMotion) {
     this.time += dt;
@@ -1640,6 +1666,9 @@ export class World {
     if (this.boat) this.boat.position.z = this.boat.userData.bz + (reduceMotion ? 0 : Math.sin(t * 0.03) * 55);
     // ROUND 4 item 2: fireflies appear at night and drift (stilled under reduce-motion)
     if (this.marshal) this.marshal.userData.flag.rotation.z = reduceMotion ? 0.3 : 0.3 + Math.sin(t * 6) * 0.5; // marshal waves the flag
+    // ducks hop for a moment after a honk (stilled under reduce-motion)
+    if (this.duckHop > 0) this.duckHop -= dt;
+    if (this.ducks.length) for (const d of this.ducks) { const hop = (this.duckHop > 0 && !reduceMotion) ? Math.abs(Math.sin((0.8 - this.duckHop) * 20 + d.userData.phase)) * 1.2 : 0; d.position.y = d.userData.by + hop; }
     if (this.fireflies) {
       this.fireflies.visible = (this._dayNight || 0) > 0.35;
       if (this.fireflies.visible && !reduceMotion) {

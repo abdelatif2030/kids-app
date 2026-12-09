@@ -49,6 +49,7 @@ To play: open `assets/games/carnival_race/index.html` (or the app). On a phone/t
 - **Audio richness (v2-r4-6):** the music's melody subtly changes with the car's paint colour, and lifts on overtakes and the final lap. **See it (hear it):** change paint in «شكلي», then race and pass a rival.
 - **Proof (v2-r4-7):** a robot finishes every track on easy and normal; a ~10‑minute run had 2 slow frames only and no NaN; sim ≈0.04 ms/frame (≈0.17 ms at 4× slowdown). **Not measured here:** real GPU frame time at 4× and the 4‑size headless screenshots — please confirm on a device.
 - **Finish marshal (v2-r4-invent1):** a marshal **waves a checkered flag** at the start/finish line on every track. **See it:** start any race and look at the line.
+- **Ducks react to the horn (v2-r4-invent2):** little **ducks on the water hop and quack** when you press the 📯 horn. **See it:** during a race, tap the orange horn button.
 
 ## Honest limits (not verified in this session)
 - **Real phone/tablet:** not tested here. The headless multi-size screenshot pass at **844×390 and 932×430** and a measured **30 fps** were NOT run this session (no browser driver). Please confirm on a real device.

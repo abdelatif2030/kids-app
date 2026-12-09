@@ -219,5 +219,7 @@
 
 - 2026-12-09 h91 — Invented (child-visible): **finish marshal** — a marshal waves a checkered flag beside the line on every track (stilled under reduce-motion, skipped on the low tier). `test/marshal.test.js` (2 tests). `npm test` 289 green, build 337.1 KB.
 
+- 2026-12-09 h92 — Invented (child-visible): **ducks react to the horn** — little ducks swim on the water and hop when the child honks (reduce-motion safe, low-tier skip). `test/ducks.test.js` (2 tests). `npm test` 291 green, build 338.0 KB.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
