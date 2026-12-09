@@ -89,6 +89,7 @@ export class Race {
     this.countdown = 3.2;
     this.events = [];
     this.easy = !!opts.easy;
+    this.assist = opts.assist === 'light' ? 'light' : 'full'; // steering help: 'full' (default) or 'light'
     const L = track.length;
     const def = track.def;
 
@@ -315,15 +316,16 @@ export class Race {
     // steering and drifting (on the ground)
     const k = tr.curvature(c.s);
     const gripMul = this._inPuddle(c.s) ? 0.55 : 1; // a puddle is a soft slide for a moment
+    const assistK = this.assist === 'light' ? 0.6 : 1; // parent steering-help level
     if (!c.airborne) {
       // speed-sensitive steering: quick and light when slow, calmer (more stable) when fast
       const steerRate = 9 * c.grip * gripMul / (1 + c.v * 0.02);
       const wantVx = ctl.steer * (6 + c.v * 0.35);
       c.vx += (wantVx - c.vx) * Math.min(1, dt * steerRate * 0.5);
       // counter-steer help: when the car slides sideways and the child is not steering against it, grip pulls it back
-      if (Math.abs(c.vx) > 4 && Math.sign(ctl.steer) !== -Math.sign(c.vx)) c.vx -= c.vx * Math.min(1, dt * 1.2 * c.grip * gripMul);
+      if (Math.abs(c.vx) > 4 && Math.sign(ctl.steer) !== -Math.sign(c.vx)) c.vx -= c.vx * Math.min(1, dt * 1.2 * c.grip * gripMul * assistK);
       // the bend pushes the car outwards; grip holds it
-      c.vx -= k * c.v * c.v * 0.55 * dt / (c.grip * gripMul);
+      c.vx -= k * c.v * c.v * 0.55 * dt / (c.grip * gripMul * assistK);
       // drift: steering hard into a bend at speed builds a mini-turbo
       const into = Math.sign(ctl.steer) === Math.sign(k) && Math.abs(k) > 0.006;
       if (Math.abs(ctl.steer) > 0.55 && c.v > 14 && into) {

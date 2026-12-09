@@ -88,6 +88,13 @@ const S = {
   seconds: ['ثانية', 's'],
   stickerAlbum: ['ملصقاتي', 'My stickers'],
   bigText: ['خط كبير', 'Bigger text'],
+  volume: ['الصوت', 'Sound'],
+  volQuiet: ['هادي', 'Quiet'],
+  volNormal: ['عادي', 'Normal'],
+  volLoud: ['عالي', 'Loud'],
+  steerAssist: ['مساعدة التحكم', 'Steering help'],
+  steerFull: ['كتير', 'Lots'],
+  steerLight: ['شوية', 'A little'],
 };
 
 let lang = 'ar';

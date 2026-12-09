@@ -34,6 +34,7 @@ export class Sound {
     this._timer = null;
     this.trackTempo = 0; // small per-track tempo change
     this.bright = false; // last-lap brightness layer
+    this.volMult = 1; // parent volume multiplier (quiet < 1 < loud)
   }
 
   /** Must be called from a tap or key press (browsers only allow sound after one). */
@@ -46,7 +47,7 @@ export class Sound {
       iosWatch(this.ctx, () => !!(this.held || this._held));
       const c = this.ctx;
       this.master = c.createGain();
-      this.master.gain.value = this.muted ? 0 : 0.9;
+      this.master.gain.value = this.muted ? 0 : 0.9 * (this.volMult || 1);
       // a soft limiter so nothing ever gets harsh
       const comp = c.createDynamicsCompressor();
       comp.threshold.value = -14;
@@ -121,7 +122,13 @@ export class Sound {
 
   setMuted(m) {
     this.muted = m;
-    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05);
+    if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9 * (this.volMult || 1), this.ctx.currentTime, 0.05);
+  }
+
+  /** Parent volume multiplier (quiet ~0.55, normal 1, loud ~1.25). Applies to everything through the master gain. */
+  setVolume(mult) {
+    this.volMult = Math.max(0, Math.min(1.4, Number(mult) || 1));
+    if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 0.9 * this.volMult, this.ctx.currentTime, 0.05);
   }
 
   suspend() {

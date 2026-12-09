@@ -54,6 +54,7 @@ export function emptySave() {
   return {
     v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {},
     cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {}, bigText: false,
+    steerAssist: 'full', volume: 'normal',
   };
 }
 
@@ -105,6 +106,8 @@ export function normalizeSave(raw) {
   if (raw.cameraView === 'high') s.cameraView = 'high';
   if (raw.reduceMotion === true) s.reduceMotion = true;
   if (raw.bigText === true) s.bigText = true;
+  if (raw.steerAssist === 'light' || raw.steerAssist === 'full') s.steerAssist = raw.steerAssist;
+  if (raw.volume === 'quiet' || raw.volume === 'normal' || raw.volume === 'loud') s.volume = raw.volume;
   // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
   if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;
   if (raw.tutorialDone === true) s.tutorialDone = true;

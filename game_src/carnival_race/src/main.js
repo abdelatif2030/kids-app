@@ -45,6 +45,7 @@ class Game {
     this.save = normalizeSave(config.save);
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.sound.setVolume({ quiet: 0.55, normal: 1, loud: 1.25 }[this.save.volume] ?? 1);
     this.base = config.base || './';
     this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: CARNIVAL_CLIPS });
     this.voice.setMuted(this.sound.muted);
@@ -304,9 +305,20 @@ class Game {
       chip('Aa+', this.bigText, () => { this.bigText = true; this.save.bigText = true; this._saveNow(); this._sizeUnit(); this._openSettings(); }),
       chip('Aa', !this.bigText, () => { this.bigText = false; this.save.bigText = false; this._saveNow(); this._sizeUnit(); this._openSettings(); }),
     );
+    // Sound volume and steering help for the grown-up.
+    const volNow = this.save.volume || 'normal';
+    const volBtn = (v, label) => chip(label, volNow === v, () => { this.save.volume = v; this._saveNow(); this.sound.setVolume({ quiet: 0.55, normal: 1, loud: 1.25 }[v] ?? 1); this._openSettings(); });
+    const volRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('volume')),
+      volBtn('quiet', t('volQuiet')), volBtn('normal', t('volNormal')), volBtn('loud', t('volLoud')));
+    const steerNow = this.save.steerAssist || 'full';
+    const steerBtn = (v, label) => chip(label, steerNow === v, () => { this.save.steerAssist = v; this._saveNow(); this._openSettings(); });
+    const steerRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('steerAssist')),
+      steerBtn('full', t('steerFull')), steerBtn('light', t('steerLight')));
     const panel = h('div', { class: 'cr-center', style: 'gap:calc(var(--u)*3)' },
       h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6)' }, t('settings')),
-      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4)' }, camRow, motRow, diffRow, sizeRow, tutRow),
+      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4)' }, camRow, motRow, diffRow, sizeRow, volRow, steerRow, tutRow),
       h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('close')),
     );
     this.layer.append(h('div', { class: 'cr-safe' },
@@ -537,6 +549,7 @@ class Game {
       upgrades: this.save.upgrades,
       easy: df.easy,
       difficulty: def.difficulty + df.rivalBoost,
+      assist: this.save.steerAssist,
       seed: (Date.now() % 100000) + index,
       ...(laps ? { laps } : {}),
     });

@@ -56,5 +56,8 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   for 4 s; tickets are still the same ticket-lines a child drives to. This keeps it a gentle convenience, not a shortcut past the race.
 - **A.10: the title orbit is a slow (0.18 rad/s) circle, not a swooping fly-through**, and it stops entirely for reduce-motion users so
   the title is still. Screen fades are 0.26 s and CSS-only (no JS timing), also disabled under reduce-motion.
+- **A.8: "steering help" maps to an assist multiplier (full=1, light=0.6) on the counter-steer pull-back and the bend hold.** Default
+  'full' keeps the exact pre-existing physics (all sim tests unchanged). Volume multiplies the existing master gain (quiet 0.55,
+  loud 1.25, capped 1.4), so it never bypasses the limiter or the mute.
 
 

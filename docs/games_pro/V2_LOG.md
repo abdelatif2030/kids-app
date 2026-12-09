@@ -29,5 +29,8 @@
 - 2026-12-09 h8 — Backlog A.10: living title (slow camera orbit around the funfair stage, still under reduce-motion) + gentle
   screen-fade (crFade, off for reduce-motion). `npm test` 78 green, build 265.9 KiB (272,261 B). Tag `v2-a10-title`, pushed.
   Next: A.8 settings (steering assist / handedness / volumes), A.3 rival chatter, or A.11 memory/tier proof.
+- 2026-12-09 h9 — Backlog A.8: parent settings gained **sound volume** (quiet/normal/loud → master gain multiplier) and **steering
+  help** (lots/a little → assist factor in the grip/counter-steer model; default keeps current behaviour). `npm test` 81 green,
+  build 267.6 KiB (274,000 B). Tag `v2-a8-settings`, pushed. Next: A.3 rival chatter, A.11 memory/tier, B robots, then C loop.
 
 
