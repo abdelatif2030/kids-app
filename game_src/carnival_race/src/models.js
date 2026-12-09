@@ -66,6 +66,31 @@ export function groundGlow(color, size) {
   return p;
 }
 
+// A soft, dark radial blob used as a cheap fake contact shadow under the cars.
+let _shadowTex;
+export function shadowTexture() {
+  if (_shadowTex) return _shadowTex;
+  const c = document.createElement('canvas');
+  c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grd.addColorStop(0, 'rgba(0,0,0,0.55)');
+  grd.addColorStop(0.6, 'rgba(0,0,0,0.28)');
+  grd.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 64, 64);
+  _shadowTex = new THREE.CanvasTexture(c);
+  return _shadowTex;
+}
+
+/** A soft fake shadow lying flat on the road under a car. */
+export function groundShadow(size) {
+  const m = new THREE.MeshBasicMaterial({ map: shadowTexture(), transparent: true, depthWrite: false, opacity: 0.6 });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m);
+  p.rotation.x = -Math.PI / 2;
+  return p;
+}
+
 // ---- Animals --------------------------------------------------------------------------------------------------
 
 const ANIMAL = {

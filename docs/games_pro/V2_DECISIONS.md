@@ -17,3 +17,13 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
 - **Did not measure real render frame time at 4x CPU slowdown.** No puppeteer/CDP client and the standalone page's shared
   `assets/games/*` files are outside the sparse checkout. Reported the per-frame physics/AI CPU cost instead and flagged
   the browser perf step for the manager. (Honest: not claimed.)
+- **Phase 2: fake blob shadows instead of real shadow maps.** Real shadows are a heavy GPU cost on the phones this ships to
+  and could tank the 30 fps floor. A soft dark contact blob reads fine at phone size and costs nothing. "Bloom-lite" is the
+  existing additive glow, not a post-processing pass (a real bloom pass risks a big perf hit / black screen on old GPUs).
+- **Phase 2: water "waves" as a scrolling additive ripple sheen, not a vertex shader.** The water plane already looked
+  correct; a displacement/sparkle shader I cannot see could regress it. The sheen is additive and safe.
+- **Phase 2: weather as cheap Points (rain dots / snow / petals) centred on the camera.** Counts scale with the device
+  tier; the 'stars' and 'clear' tracks show none. Chosen over a particle texture atlas to stay within budget with no files.
+- **Phase 2: crowd = one instanced draw, all instances recomposed each frame (~150 tiny matrix ops).** Density halves on
+  the low-end tier; carousel and birds are skipped there too.
+

@@ -66,15 +66,15 @@ export const SKY = { top: new THREE.Color(0x1d1250), mid: new THREE.Color(0x7b2f
 // several tracks read as the same place. Each track now gets its own sky gradient, fog colour and
 // pano tint. One row per track, in TRACKS order; a test pins all 9 triples distinct.
 export const TRACK_VARIANTS = [
-  { top: 0x1d1250, mid: 0x7b2f8f, horizon: 0xff9a6b, fog: 0x8a3f8f, panoTint: 0xffffff },
-  { top: 0x2a1a6a, mid: 0x9a3a7a, horizon: 0xffb36b, fog: 0x9a4a8f, panoTint: 0xffd8f0 },
-  { top: 0x0a1038, mid: 0x2a3a8f, horizon: 0xff9a8a, fog: 0x3a3a8f, panoTint: 0xc8d8ff },
-  { top: 0x3a1a5a, mid: 0xc25a7a, horizon: 0xffd8a0, fog: 0xa85a7a, panoTint: 0xffe0d0 },
-  { top: 0x0a2a4a, mid: 0x1a7a8a, horizon: 0xffc98a, fog: 0x2a7a8a, panoTint: 0xd0fff0 },
-  { top: 0x2a4a7a, mid: 0x7ab0d8, horizon: 0xfff0d8, fog: 0x8ab0d8, panoTint: 0xeaf6ff },
-  { top: 0x2a0a3a, mid: 0xa82a4a, horizon: 0xffb34a, fog: 0xa83a5a, panoTint: 0xffd8a8 },
-  { top: 0x1a2a5a, mid: 0xc27a2a, horizon: 0xffe0a0, fog: 0xc28a4a, panoTint: 0xfff0c8 },
-  { top: 0x0a3a6a, mid: 0x2a9ac2, horizon: 0xffd8b0, fog: 0x3a9ac2, panoTint: 0xd8f8ff },
+  { top: 0x1d1250, mid: 0x7b2f8f, horizon: 0xff9a6b, fog: 0x8a3f8f, panoTint: 0xffffff, weather: 'clear' },
+  { top: 0x2a1a6a, mid: 0x9a3a7a, horizon: 0xffb36b, fog: 0x9a4a8f, panoTint: 0xffd8f0, weather: 'clear' },
+  { top: 0x0a1038, mid: 0x2a3a8f, horizon: 0xff9a8a, fog: 0x3a3a8f, panoTint: 0xc8d8ff, weather: 'stars' },
+  { top: 0x3a1a5a, mid: 0xc25a7a, horizon: 0xffd8a0, fog: 0xa85a7a, panoTint: 0xffe0d0, weather: 'clear' },
+  { top: 0x0a2a4a, mid: 0x1a7a8a, horizon: 0xffc98a, fog: 0x2a7a8a, panoTint: 0xd0fff0, weather: 'rain' },
+  { top: 0x2a4a7a, mid: 0x7ab0d8, horizon: 0xfff0d8, fog: 0x8ab0d8, panoTint: 0xeaf6ff, weather: 'snow' },
+  { top: 0x2a0a3a, mid: 0xa82a4a, horizon: 0xffb34a, fog: 0xa83a5a, panoTint: 0xffd8a8, weather: 'petals' },
+  { top: 0x1a2a5a, mid: 0xc27a2a, horizon: 0xffe0a0, fog: 0xc28a4a, panoTint: 0xfff0c8, weather: 'clear' },
+  { top: 0x0a3a6a, mid: 0x2a9ac2, horizon: 0xffd8b0, fog: 0x3a9ac2, panoTint: 0xd8f8ff, weather: 'rain' },
 ];
 
 export function makeSky() {
@@ -632,6 +632,197 @@ class Fireworks {
   }
 }
 
+// ---- Living set dressing (Phase 2): a cheering crowd, per-track weather, birds, a carousel, water sheen --------
+
+const CROWD_COLS = [0xff6b6b, 0xffd43b, 0x74c0fc, 0x69db7c, 0xb197fc, 0xff8cc6, 0xffa94d];
+
+/** One round little person (body + head in a single geometry) so a whole crowd is one instanced draw. */
+function personGeometry() {
+  const body = new THREE.CapsuleGeometry(0.32, 0.66, 4, 8);
+  body.translate(0, 0.72, 0);
+  const head = new THREE.SphereGeometry(0.3, 8, 6);
+  head.translate(0, 1.45, 0);
+  return mergeGeometries([body, head]);
+}
+
+/** A crowd lining both sides of the track: sways gently, and the people the player is passing jump and cheer. */
+class Crowd {
+  constructor(track, quality) {
+    const maxN = quality && quality.low ? 70 : 150;
+    this.mesh = new THREE.InstancedMesh(personGeometry(), new THREE.MeshLambertMaterial(), maxN);
+    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.mesh.frustumCulled = false;
+    this.items = [];
+    const m = new THREE.Matrix4();
+    const q = new THREE.Quaternion();
+    const up = new THREE.Vector3(0, 1, 0);
+    const one = new THREE.Vector3(1, 1, 1);
+    const step = Math.max(4, track.length / (maxN + 1));
+    let placed = 0;
+    for (let s = 3; s < track.length && placed < maxN; s += step) {
+      if (track.upAt(s).y < 0.9) continue; // skip the upside-down loop section
+      const side = placed % 2 ? 1 : -1;
+      const off = side * (track.width / 2 + 2.6 + (placed % 3) * 1.2);
+      const p = track.world(s, off, 0);
+      const tan = track.tangent(s);
+      const yaw = Math.atan2(tan.x, tan.z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2);
+      q.setFromAxisAngle(up, yaw);
+      m.compose(p, q, one);
+      this.mesh.setMatrixAt(placed, m);
+      this.mesh.setColorAt(placed, new THREE.Color(CROWD_COLS[placed % CROWD_COLS.length]));
+      this.items.push({ p: p.clone(), q: q.clone(), s, phase: Math.random() * Math.PI * 2 });
+      placed++;
+    }
+    this.mesh.count = placed;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+    this._m = new THREE.Matrix4();
+    this._pos = new THREE.Vector3();
+    this._sc = new THREE.Vector3();
+    this.time = 0;
+  }
+
+  update(dt, playerS, track, reduceMotion) {
+    if (!this.items.length) return;
+    this.time += dt;
+    const t = this.time;
+    for (let i = 0; i < this.items.length; i++) {
+      const it = this.items[i];
+      let ds = track.wrap(it.s - playerS);
+      if (ds > track.length / 2) ds -= track.length;
+      const near = Math.abs(ds) < 22;
+      const amp = reduceMotion ? 0 : near ? 0.3 : 0.08;
+      const bob = Math.abs(Math.sin(t * 3 + it.phase)) * amp;
+      const sc = reduceMotion ? 1 : near ? 1.12 : 1;
+      this._pos.set(it.p.x, it.p.y + bob, it.p.z);
+      this._sc.set(sc, sc, sc);
+      this._m.compose(this._pos, it.q, this._sc);
+      this.mesh.setMatrixAt(i, this._m);
+    }
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/** Weather particles (rain / snow / petals) kept centred on the camera so it always surrounds the player. */
+class Weather {
+  constructor(kind, center, radius, quality) {
+    this.kind = kind;
+    this.ok = !!kind && kind !== 'clear' && kind !== 'stars';
+    if (!this.ok) return;
+    const low = !!(quality && quality.low);
+    const n = this.kind === 'snow' ? (low ? 160 : 340) : this.kind === 'petals' ? (low ? 140 : 300) : (low ? 260 : 520);
+    this.n = n;
+    const pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      pos[i * 3] = (Math.random() * 2 - 1) * radius;
+      pos[i * 3 + 1] = Math.random() * 60;
+      pos[i * 3 + 2] = (Math.random() * 2 - 1) * radius;
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const col = this.kind === 'snow' ? 0xffffff : this.kind === 'petals' ? 0xffb8dc : 0xaecbff;
+    let size = this.kind === 'snow' ? 1.5 : this.kind === 'petals' ? 1.3 : 1.0;
+    let opacity = this.kind === 'petals' ? 0.85 : this.kind === 'rain' ? 0.55 : 0.75;
+    const m = new THREE.PointsMaterial({ color: col, size, transparent: true, opacity, depthWrite: false });
+    this.pts = new THREE.Points(g, m);
+    this.pts.frustumCulled = false;
+    this.radius = radius;
+    this.pts.position.copy(center);
+    this.time = 0;
+  }
+
+  update(dt, camPos) {
+    if (!this.ok) return;
+    this.time += dt;
+    this.pts.position.set(camPos.x, 0, camPos.z);
+    const arr = this.pts.geometry.attributes.position.array;
+    const fall = this.kind === 'snow' ? 3.2 : this.kind === 'petals' ? 1.8 : 24;
+    const drift = this.kind === 'snow' ? 0.7 : this.kind === 'petals' ? 1.3 : 0.25;
+    const t = this.time;
+    for (let i = 0; i < this.n; i++) {
+      const o = i * 3;
+      arr[o + 1] -= fall * dt;
+      arr[o] += Math.sin(t * 1.3 + i) * drift * dt;
+      if (arr[o + 1] < -2) {
+        arr[o + 1] = 60;
+        arr[o] = (Math.random() * 2 - 1) * this.radius;
+        arr[o + 2] = (Math.random() * 2 - 1) * this.radius;
+      }
+    }
+    this.pts.geometry.attributes.position.needsUpdate = true;
+  }
+}
+
+/** A few birds circling high over the funfair. */
+function makeBirds(center) {
+  const g = new THREE.Group();
+  const wingM = mat(0x2b2350);
+  const birds = [];
+  const count = 3;
+  for (let i = 0; i < count; i++) {
+    const b = new THREE.Group();
+    b.add(new THREE.Mesh(new THREE.SphereGeometry(0.34, 6, 4), wingM));
+    const wings = [];
+    for (const sx of [-1, 1]) {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.07, 0.3), wingM);
+      w.position.set(sx * 0.5, 0, 0);
+      b.add(w);
+      wings.push(w);
+    }
+    g.add(b);
+    birds.push({ b, wings, phase: (i / count) * Math.PI * 2, r: 46 + i * 10, h: 46 + i * 7, sp: 0.32 + i * 0.05 });
+  }
+  g.userData = { birds, center: center.clone() };
+  return g;
+}
+
+/** A spinning carousel (horses on poles) — one more ride that really turns. */
+function makeCarousel() {
+  const g = new THREE.Group();
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 2, 24), mat(0xffd43b, 0x6b3a00, 0.2)), 0, 1, 0));
+  g.add(at(new THREE.Mesh(new THREE.ConeGeometry(12.5, 6, 24), mat(0xff6b6b, 0x6b0000, 0.2)), 0, 9, 0));
+  const turning = new THREE.Group();
+  turning.position.y = 2;
+  const poleM = mat(0xffffff);
+  const cols = [0xff8cc6, 0x74c0fc, 0xffd43b, 0x69db7c, 0xb197fc, 0xffa94d];
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 8, 6), poleM);
+    pole.position.set(Math.cos(a) * 9, 4, Math.sin(a) * 9);
+    turning.add(pole);
+    const horse = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), mat(cols[i % 6], cols[i % 6], 0.2));
+    horse.position.set(Math.cos(a) * 9, 1.2, Math.sin(a) * 9);
+    turning.add(horse);
+  }
+  g.add(turning);
+  g.userData.turn = turning;
+  return g;
+}
+
+/** A soft moving ripple sheen just above the water — "simple waves" for almost no cost. */
+function makeWaterSheen() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  g.strokeStyle = 'rgba(255,220,255,0.55)';
+  g.lineWidth = 2;
+  for (let y = 0; y < 128; y += 9) {
+    g.beginPath();
+    for (let x = 0; x <= 128; x += 8) {
+      const yy = y + Math.sin((x / 128) * Math.PI * 2 + y) * 3;
+      x === 0 ? g.moveTo(x, yy) : g.lineTo(x, yy);
+    }
+    g.stroke();
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(48, 48);
+  const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0.12, depthWrite: false, blending: THREE.AdditiveBlending, fog: false });
+  const p = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), m);
+  p.rotation.x = -Math.PI / 2;
+  p.position.y = -8.8;
+  return p;
+}
+
 // ---- The whole world ------------------------------------------------------------------------------------------
 
 export class World {
@@ -666,6 +857,9 @@ export class World {
     water.rotation.x = -Math.PI / 2;
     water.position.y = -9;
     this.root.add(water);
+    // a soft moving ripple sheen over the water = simple waves (cheap, additive, no geometry displacement)
+    this.sheen = makeWaterSheen();
+    this.root.add(this.sheen);
 
     this.root.add(makeRoad(track));
     this.root.add(mergeByMaterial(makeStartArch(track, labels)));
@@ -753,6 +947,29 @@ export class World {
     }
     this.root.add(mergeByMaterial(tentGroup));
 
+    // Phase 2: a living world — a cheering crowd, per-track weather, birds and a carousel.
+    this.crowd = new Crowd(track, quality);
+    this.root.add(this.crowd.mesh);
+    this.weather = new Weather(variant.weather, c, Math.max(60, R * 0.8), quality);
+    if (this.weather.ok) this.root.add(this.weather.pts);
+    this.birds = makeBirds(c);
+    this.root.add(this.birds);
+    this.carousels = [];
+    const nCar = quality && quality.low ? 0 : 1;
+    let cplaced = 0;
+    for (let k = 0; k < 60 && cplaced < nCar; k++) {
+      const a = (k / 60) * Math.PI * 2 * 1.7;
+      const d = R + 30 + (k % 3) * 22;
+      const x = c.x + Math.cos(a) * d;
+      const z = c.z + Math.sin(a) * d;
+      if (!farFromTrack(track, x, z, 34)) continue;
+      const car = makeCarousel();
+      car.position.set(x, -9, z);
+      this.root.add(car);
+      this.carousels.push(car);
+      cplaced++;
+    }
+
     // hazards
     this.hazardObjs = race.hazards.map((h) => {
       if (h.type === 'teacups') {
@@ -814,7 +1031,7 @@ export class World {
     this.time = 0;
   }
 
-  update(dt) {
+  update(dt, camera, reduceMotion) {
     this.time += dt;
     const t = this.time;
     for (const w of this.wheels) w.userData.wheel.rotation.z = t * 0.12;
@@ -863,6 +1080,24 @@ export class World {
     tp.needsUpdate = true;
     hp.needsUpdate = true;
     this.fireworks.update(dt);
+    // ---- living world animation ----
+    if (this.crowd) this.crowd.update(dt, this.race.player.s, this.track, !!reduceMotion);
+    if (this.weather && this.weather.ok && camera) this.weather.update(dt, camera.position);
+    if (this.sheen) { const tex = this.sheen.material.map; tex.offset.y += dt * 0.015; tex.offset.x += dt * 0.006; }
+    for (const car of this.carousels || []) car.userData.turn.rotation.y = t * 0.5;
+    if (this.birds) {
+      const bd = this.birds.userData;
+      for (const b of bd.birds) {
+        const a = t * b.sp + b.phase;
+        b.b.position.set(bd.center.x + Math.cos(a) * b.r, b.h, bd.center.z + Math.sin(a) * b.r);
+        b.b.rotation.y = -a;
+        if (!reduceMotion) {
+          const flap = Math.sin(t * 9 + b.phase) * 0.5;
+          b.wings[0].rotation.z = flap;
+          b.wings[1].rotation.z = -flap;
+        }
+      }
+    }
   }
 
   dispose() {

@@ -12,7 +12,7 @@ import { loadSprites, makeBillboardVehicle, loadGLBs } from '../../cozy_kit/art.
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const CARNIVAL_CLIPS = { go: 2, nitro: 3, overtake: 2, bump: 3, trick: 2, pickup: 2, lap: 2, win: 2, lose: 2, count: 1 };
-import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow } from './models.js';
+import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow } from './models.js';
 import { setLang, getLang, t, num, name, ordinal } from './i18n.js';
 import { CSS, h, ANIMAL_EMOJI, ITEM_EMOJI, TRACK_EMOJI, TRACK_BG } from './ui.js';
 import { Sound } from './audio.js';
@@ -424,6 +424,10 @@ class Game {
     const world = new World(scene, track, race, { start: t('title'), sub: name(def), base: this.base, pano: index % 6, variant: index }, this.quality);
     const carObjs = race.cars.map((c) => {
       const m = this._carModel(c.racer.id);
+      // a soft round contact shadow so the car reads as sitting on the road (cheap fake shadow)
+      const shadow = groundShadow(3.6);
+      shadow.position.y = 0.05;
+      m.add(shadow);
       const shield = makeShieldBubble();
       shield.visible = false;
       m.add(shield);
@@ -668,7 +672,7 @@ class Game {
       this.sound.engine(true);
       this.sound.engineUpdate(race.player.v, race.player.boost > 0, race.player.airborne);
     }
-    r.world.update(dt);
+    r.world.update(dt, this.camera, this.reduceMotion);
     this._placeCars(dt);
     this._placeCamera(dt);
     this._updateHud();

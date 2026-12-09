@@ -4,3 +4,7 @@
   (pilot) and reconciled reduce-motion; added the parent Camera/Motion settings panel; unified save fields.
   `npm test` 49 green, `npm run build` ok (241.8 KiB), sim CPU 0.0135 ms/frame. Phase 1 report written, tag `v2-phase-1`,
   pushed. Next: Phase 2 (living, lit world).
+- 2026-12-09 h2 — Phase 2: added a reacting instanced crowd, per-track weather (rain/snow/petals), circling birds, an animated
+  carousel, a moving water sheen and contact shadows under the cars; all scaled by the quality tier. `npm test` 53 green,
+  build 247.8 KiB. Report written, tag `v2-phase-2`, pushed. Next: Phase 3 (synthesised sound).
+
