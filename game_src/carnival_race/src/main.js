@@ -5,6 +5,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
 import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES } from './data.js';
+import { panFor, gainForDistance } from './spatial.js';
 import { TrackPath } from './track.js';
 import { Race } from './race.js';
 import { World, makeSky, mergeByMaterial } from './world.js';
@@ -1097,7 +1098,12 @@ class Game {
       case 'rivalHello': {
         const hr = RACERS.find((x) => x.id === e.car);
         if (hr) this.toast(`${name(hr)} 👋`, 1.2);
-        this.sound.play('honk');
+        // x11: the honk comes from the rival's side — pan it left/right and fade it with distance so the ear can place it.
+        const rc = r.race.cars.find((c) => c.id === e.car);
+        const pc = r.race.player;
+        if (rc && pc) {
+          this.sound.playAt('honk', { pan: panFor(rc.x - pc.x, 12), gain: gainForDistance(Math.abs(rc.progress - pc.progress), { near: 2, far: 20, min: 0.45 }) });
+        } else this.sound.play('honk');
         break;
       }
       case 'fun': {

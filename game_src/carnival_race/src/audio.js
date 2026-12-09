@@ -459,10 +459,10 @@ export class Sound {
 
   // ---- effects --------------------------------------------------------------------------------------------------
 
-  play(name, arg) {
+  play(name, arg, bus) {
     if (!this.ctx || this.ctx.state !== 'running') return;
     const t = this.ctx.currentTime + 0.005;
-    const S = this.sfx;
+    const S = bus || this.sfx;
     switch (name) {
       case 'count':
         this._osc('square', 660, t, t + 0.12, S, 0.12, 0.005, 0.05, 0.7, 0.08);
@@ -646,6 +646,27 @@ export class Sound {
         this._osc('square', 196, t + 0.13, t + 0.25, S, 0.07, 0.005, 0.05, 0.6, 0.08);
         break;
       default:
+    }
+  }
+
+  /**
+   * Play a named effect positioned in stereo: pan -1..1 and a distance gain 0..1 (x11). Falls back to a plain play() when the
+   * browser has no StereoPannerNode. Used for sounds that come from another car, so the ear can tell left from right.
+   */
+  playAt(name, opts = {}) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const pan = Math.max(-1, Math.min(1, Number(opts.pan) || 0));
+    const gain = Math.max(0, Math.min(1, opts.gain == null ? 1 : Number(opts.gain)));
+    if (!this.ctx.createStereoPanner) { this.play(name, opts.arg); return; }
+    try {
+      const p = this.ctx.createStereoPanner();
+      p.pan.value = pan;
+      const g = this.ctx.createGain();
+      g.gain.value = gain;
+      g.connect(p).connect(this.sfx);
+      this.play(name, opts.arg, g);
+    } catch (_) {
+      this.play(name, opts.arg);
     }
   }
 }

@@ -21,12 +21,12 @@ in `V2_CHECKLIST.md`.
 - **Fair AI**: mercy let-pass, waves/honk; a test proves rivals never cheat.
 
 ## Numbers
-- `npm test`: **148 pass, 0 fail** (started this run at 58).
-- Bundle `assets/games/carnival_race/game.js`: **290.9 KiB (297,905 B)** — under 450 KB (500 KB absolute).
+- `npm test`: **151 pass, 0 fail** (started this run at 58).
+- Bundle `assets/games/carnival_race/game.js`: **291.9 KiB (298,877 B)** — under 450 KB (500 KB absolute).
 - Sim profile: physics+AI ≈ **0.11 ms/frame** for 6 cars (60 fps budget 16.7 ms); long run keeps all pickup pools fixed (no leak).
 
 ## Verified vs NOT verified (be honest)
-- **Verified here:** all 148 tests; long-run pool stability; the **full menu renders in headless Chrome at 844×390, 932×430, 1024×768,
+- **Verified here:** all 151 tests; long-run pool stability; the **full menu renders in headless Chrome at 844×390, 932×430, 1024×768,
   1366×1024 with no console errors** (checked again after adding Follow/Album/12-sticker counter — no clipping); vignette + title orbit safe.
 - **NOT verified:** a **real phone/tablet**; **ears** (no synthesised sound has been listened to); **iPhone** audio unlock; the *look* of live
   gameplay (only menus captured — `--headless --screenshot` can't capture a running rAF/WebGL loop, no puppeteer); a real 4×-CPU-throttled
