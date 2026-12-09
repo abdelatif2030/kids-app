@@ -29,8 +29,8 @@ rival honk — all noted in `V2_CHECKLIST.md`.
 - New tests added this session: `polish2`, `dressing2`, `audio2`, `robust2`, `i18n2`, `quality3`, `setpieces`, `quality4`, `quality5`.
 
 ## Numbers
-- `npm test`: **236 pass, 0 fail**.
-- Bundle `assets/games/carnival_race/game.js`: **321.7 KiB (329,462 B)** — under 450 KB (500 KB absolute).
+- `npm test`: **287 pass, 0 fail**.
+- Bundle `assets/games/carnival_race/game.js`: **336.3 KiB (344,414 B)** — under 450 KB (500 KB absolute).
 - Sim profile: physics+AI ≈ **0.11 ms/frame** for 6 cars (60 fps budget 16.7 ms); long run keeps all pickup pools fixed (no leak).
 
 ## Verified vs NOT verified (be honest)
