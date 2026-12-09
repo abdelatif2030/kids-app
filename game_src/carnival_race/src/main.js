@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 //   post(message): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
-import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES, PAINTS, HATS, TRAILS, HORNS } from './data.js';
+import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES, PAINTS, HATS, TRAILS, HORNS, HEADLIGHTS, cosmeticList, buyCosmetic } from './data.js';
 import { panFor, gainForDistance } from './spatial.js';
 import { TrackPath } from './track.js';
 import { Race } from './race.js';
@@ -778,14 +778,27 @@ class Game {
     this.mode = 'look';
     this.sound.setMode('menu');
     this._clearLayer();
-    const look = this.save.look || (this.save.look = { paint: 'default', hat: 'none', trail: 'none', horn: 'classic' });
+    if (!this.save.look) this.save.look = { paint: 'default', hat: 'none', trail: 'none', horn: 'classic', headlight: 'round' };
+    if (!this.save.cosmetics) this.save.cosmetics = { paint: ['default'], hat: ['none'], trail: ['none'], horn: ['classic'], headlight: ['round'] };
+    const look = this.save.look, own = this.save.cosmetics;
+    // A shop, not a text list: each item is a picture/swatch button; unowned items show a ticket price and are bought with earned tickets.
     const pick = (list, key, render) => h('div', { class: 'cr-row', style: 'flex-wrap:wrap;gap:calc(var(--u)*1.2)' }, list.map((it) => {
       const sel = look[key] === it.id;
+      const owned = (own[key] || []).includes(it.id);
+      const price = it.price || 0;
       return h('button', {
-        class: `cr-btn small${sel ? ' gold' : ''}`,
+        class: `cr-btn small${sel ? ' gold' : owned ? '' : ' blue'}`,
         'aria-pressed': sel ? 'true' : 'false',
-        onclick: () => { look[key] = it.id; this._saveNow(); this._showOnTurntable(this.save.selected); if (key === 'horn') this._honkPlayer(); this.showLook(); },
-      }, render(it));
+        disabled: !owned && this.save.tickets < price,
+        onclick: () => {
+          if (!owned) { if (!buyCosmetic(this.save, key, it.id)) { this.sound.play('locked'); return; } this.sound.play('buy'); }
+          look[key] = it.id;
+          this._saveNow();
+          this._showOnTurntable(this.save.selected);
+          if (key === 'horn') this._honkPlayer();
+          this.showLook();
+        },
+      }, render(it), owned ? '' : ` 🎟️${num(price)}`);
     }));
     const swatch = (it) => {
       const dot = it.color != null ? h('span', { style: `display:inline-block;width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:#${it.color.toString(16).padStart(6, '0')};border:calc(var(--u)*.4) solid #fff;margin-inline-end:calc(var(--u)*1)` }) : null;
@@ -801,7 +814,8 @@ class Game {
         h('div', { class: 'cr-sub', style: 'margin:0' }, t('paint')), pick(PAINTS, 'paint', swatch),
         h('div', { class: 'cr-sub', style: 'margin:0' }, t('hat')), pick(HATS, 'hat', (it) => `${it.emoji} ${name(it)}`),
         h('div', { class: 'cr-sub', style: 'margin:0' }, t('trail')), pick(TRAILS, 'trail', swatch),
-        h('div', { class: 'cr-sub', style: 'margin:0' }, t('horn')), pick(HORNS, 'horn', (it) => `📯 ${name(it)}`)));
+        h('div', { class: 'cr-sub', style: 'margin:0' }, t('horn')), pick(HORNS, 'horn', (it) => `📯 ${name(it)}`),
+        h('div', { class: 'cr-sub', style: 'margin:0' }, t('headlight')), pick(HEADLIGHTS, 'headlight', (it) => `${it.emoji} ${name(it)}`)));
     this.layer.append(safe, this._toastEl());
   }
 

@@ -19,14 +19,14 @@ rival honk — all noted in `V2_CHECKLIST.md`.
   bell/splash/bubbles/honk/magnet/giggle stingers) — Phase 3 + #11.
 - **Modes**: single race, **Funfair Cup** (points+advance), **Time Trial** (best + ghost), **Bumper Party** (bump tickets), **Relax drive** (solo,
   calm music, day→night cycle), **Follow the leader** (rivals hang back, nobody loses), **Free roam** (solo, endless, day→night, ticket collecting), **Two players** (true split-screen, two cameras + two HUDs), **True free-roam** (open 2-D plaza, 5 mini-challenges, minimap) — Phase 4 + #6/#8/#3/A.4/B.2.
-- **Progression**: 12 selectable racers, buy/upgrade garage, free «شكلي» paint/hat/trail/horn customisation, **12 stickers** + album, **moments album**, **story bubble per track**.
+- **Progression**: 12 selectable racers, buy/upgrade garage, a picture cosmetics shop (paint/hat/trail stars-bubbles-hearts/horn/headlights) bought with tickets, **12 stickers** + album, **moments album**, **story bubble per track**.
 - **Secrets**: golden ticket + hidden mascot per track; **interactive funfair** spots (bell/fountain/bubbles); a glowing **spring "boing" pad** (big soft hop + boing) and a **rainbow boost pad** (long sparkly boost), and a **real rainbow shortcut** (a rainbow arch + road that hops the player ~28 m ahead and lands safely), all with confetti.
 - **Accessibility**: bigger text, difficulty, camera, reduce-motion, volume, steering help, auto-steer (age 3), big buttons, left-handed, mute.
 - **Fair AI**: mercy let-pass, waves/honk; a test proves rivals never cheat.
 
 ## Numbers
 - `npm test`: **170 pass, 0 fail** (started this run at 58).
-- Bundle `assets/games/carnival_race/game.js`: **313.2 KiB (320,764 B)** — under 450 KB (500 KB absolute).
+- Bundle `assets/games/carnival_race/game.js`: **315.3 KiB (322,852 B)** — under 450 KB (500 KB absolute).
 - Sim profile: physics+AI ≈ **0.11 ms/frame** for 6 cars (60 fps budget 16.7 ms); long run keeps all pickup pools fixed (no leak).
 
 ## Verified vs NOT verified (be honest)

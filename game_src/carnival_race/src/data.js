@@ -52,35 +52,63 @@ export const MAX_LEVEL = 5;
 /** Ticket cost of the next level (level is the current one, 0..4). */
 export const upgradeCost = (level) => 40 + level * 20;
 
-// Car customisation (A.2/x5): free to choose (no purchase, nothing lost) — paint, hat, wheel trail and horn. Purely cosmetic.
+// Car customisation shop (A.2/x5, ROUND 2 item 2): cosmetics are unlocked with funfair tickets ONLY (earned by finishing races or
+// playing) — never real money, never a timer, never lost. Purely cosmetic; nothing here changes the driving.
 export const PAINTS = [
-  { id: 'default', ar: 'زي الأصل', en: 'Original', color: null },
-  { id: 'red', ar: 'أحمر', en: 'Red', color: 0xff4d4d },
-  { id: 'blue', ar: 'أزرق', en: 'Blue', color: 0x4dabf7 },
-  { id: 'green', ar: 'أخضر', en: 'Green', color: 0x51cf66 },
-  { id: 'gold', ar: 'دهبي', en: 'Gold', color: 0xffd43b },
-  { id: 'purple', ar: 'بنفسجي', en: 'Purple', color: 0xb197fc },
+  { id: 'default', ar: 'زي الأصل', en: 'Original', color: null, price: 0 },
+  { id: 'red', ar: 'أحمر', en: 'Red', color: 0xff4d4d, price: 60 },
+  { id: 'blue', ar: 'أزرق', en: 'Blue', color: 0x4dabf7, price: 60 },
+  { id: 'green', ar: 'أخضر', en: 'Green', color: 0x51cf66, price: 60 },
+  { id: 'gold', ar: 'دهبي', en: 'Gold', color: 0xffd43b, price: 120 },
+  { id: 'purple', ar: 'بنفسجي', en: 'Purple', color: 0xb197fc, price: 120 },
 ];
 export const HATS = [
-  { id: 'none', ar: 'من غير', en: 'None', emoji: '🚫' },
-  { id: 'party', ar: 'قبعة حفلة', en: 'Party hat', emoji: '🎉' },
-  { id: 'crown', ar: 'تاج', en: 'Crown', emoji: '👑' },
-  { id: 'cap', ar: 'كاسكيت', en: 'Cap', emoji: '🧢' },
+  { id: 'none', ar: 'من غير', en: 'None', emoji: '🚫', price: 0 },
+  { id: 'party', ar: 'قبعة حفلة', en: 'Party hat', emoji: '🎉', price: 60 },
+  { id: 'crown', ar: 'تاج', en: 'Crown', emoji: '👑', price: 150 },
+  { id: 'cap', ar: 'كاسكيت', en: 'Cap', emoji: '🧢', price: 90 },
 ];
 export const TRAILS = [
-  { id: 'none', ar: 'من غير', en: 'None', color: null },
-  { id: 'pink', ar: 'وردي', en: 'Pink', color: 0xff8cc6 },
-  { id: 'blue', ar: 'أزرق', en: 'Blue', color: 0x4dabf7 },
-  { id: 'gold', ar: 'دهبي', en: 'Gold', color: 0xffe066 },
+  { id: 'none', ar: 'من غير', en: 'None', color: null, style: 'none', price: 0 },
+  { id: 'pink', ar: 'وردي', en: 'Pink', color: 0xff8cc6, style: 'glow', price: 50 },
+  { id: 'blue', ar: 'أزرق', en: 'Blue', color: 0x4dabf7, style: 'glow', price: 50 },
+  { id: 'gold', ar: 'دهبي', en: 'Gold', color: 0xffe066, style: 'glow', price: 90 },
+  { id: 'stars', ar: 'نجوم', en: 'Stars', color: 0xffe066, style: 'stars', price: 120 },
+  { id: 'bubbles', ar: 'فقاقيع', en: 'Bubbles', color: 0x74c0fc, style: 'bubbles', price: 120 },
+  { id: 'hearts', ar: 'قلوب', en: 'Hearts', color: 0xff6b6b, style: 'hearts', price: 120 },
 ];
 export const HORNS = [
-  { id: 'classic', ar: 'كلاكس عادي', en: 'Classic', note: 300 },
-  { id: 'high', ar: 'كلاكس عالي', en: 'High', note: 520 },
-  { id: 'low', ar: 'كلاكس غليظ', en: 'Low', note: 180 },
-  { id: 'chime', ar: 'جرس', en: 'Chime', note: 660 },
+  { id: 'classic', ar: 'كلاكس عادي', en: 'Classic', note: 300, price: 0 },
+  { id: 'high', ar: 'كلاكس عالي', en: 'High', note: 520, price: 40 },
+  { id: 'low', ar: 'كلاكس غليظ', en: 'Low', note: 180, price: 40 },
+  { id: 'chime', ar: 'جرس', en: 'Chime', note: 660, price: 120 },
 ];
+export const HEADLIGHTS = [
+  { id: 'round', ar: 'مدور', en: 'Round', emoji: '⭕', price: 0 },
+  { id: 'star', ar: 'نجمة', en: 'Star', emoji: '⭐', price: 80 },
+  { id: 'square', ar: 'مربع', en: 'Square', emoji: '🔲', price: 80 },
+];
+export function cosmeticList(cat) {
+  return cat === 'paint' ? PAINTS : cat === 'hat' ? HATS : cat === 'trail' ? TRAILS : cat === 'horn' ? HORNS : HEADLIGHTS;
+}
 export function defaultLook() {
-  return { paint: 'default', hat: 'none', trail: 'none', horn: 'classic' };
+  return { paint: 'default', hat: 'none', trail: 'none', horn: 'classic', headlight: 'round' };
+}
+export function defaultCosmetics() {
+  return { paint: ['default'], hat: ['none'], trail: ['none'], horn: ['classic'], headlight: ['round'] };
+}
+/** Buy a cosmetic with funfair tickets. Returns true if it was newly unlocked. Never spends real money; never removes tickets you cannot afford. */
+export function buyCosmetic(save, cat, id) {
+  const item = cosmeticList(cat).find((x) => x.id === id);
+  if (!item) return false;
+  if (!save.cosmetics) save.cosmetics = defaultCosmetics();
+  const own = save.cosmetics[cat] || (save.cosmetics[cat] = []);
+  if (own.includes(id)) return false;
+  const price = item.price || 0;
+  if ((save.tickets || 0) < price) return false;
+  save.tickets -= price;
+  own.push(id);
+  return true;
 }
 
 /** Tickets won at the finish by place (1st..6th). Every finish wins something. */
@@ -100,6 +128,7 @@ export function emptySave() {
     steerAssist: 'full', volume: 'normal', secrets: [], goldens: [],
     autoSteer: null, bigButtons: false, leftHanded: false, moments: [],
     look: defaultLook(),
+    cosmetics: defaultCosmetics(),
   };
 }
 
@@ -171,13 +200,22 @@ export function normalizeSave(raw) {
       .map((m) => ({ kind: m.kind, track: m.track, at: Number.isFinite(m.at) ? m.at : 0 }))
       .slice(0, 40);
   }
-  // Car customisation (A.2/x5): validate each cosmetic choice against the known lists; unknown/old values fall back safely.
+  // Car customisation shop (A.2/x5, round 2): validate ownership (unlocked with tickets) and the selected look; old/damaged data is safe.
+  const cos = raw.cosmetics && typeof raw.cosmetics === 'object' ? raw.cosmetics : {};
+  s.cosmetics = defaultCosmetics();
+  for (const cat of ['paint', 'hat', 'trail', 'horn', 'headlight']) {
+    const known = new Set(cosmeticList(cat).map((x) => x.id));
+    const arr = Array.isArray(cos[cat]) ? cos[cat].filter((id) => known.has(id)) : [];
+    s.cosmetics[cat] = [...new Set([...s.cosmetics[cat], ...arr])];
+  }
   const lk = raw.look && typeof raw.look === 'object' ? raw.look : {};
+  const pickOwned = (cat, want, fb) => (cosmeticList(cat).some((x) => x.id === want) && s.cosmetics[cat].includes(want) ? want : fb);
   s.look = {
-    paint: PAINTS.some((x) => x.id === lk.paint) ? lk.paint : 'default',
-    hat: HATS.some((x) => x.id === lk.hat) ? lk.hat : 'none',
-    trail: TRAILS.some((x) => x.id === lk.trail) ? lk.trail : 'none',
-    horn: HORNS.some((x) => x.id === lk.horn) ? lk.horn : 'classic',
+    paint: pickOwned('paint', lk.paint, 'default'),
+    hat: pickOwned('hat', lk.hat, 'none'),
+    trail: pickOwned('trail', lk.trail, 'none'),
+    horn: pickOwned('horn', lk.horn, 'classic'),
+    headlight: pickOwned('headlight', lk.headlight, 'round'),
   };
   // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
   if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;

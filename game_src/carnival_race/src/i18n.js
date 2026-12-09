@@ -8,6 +8,7 @@ const S = {
   hat: ['قبعة', 'Hat'],
   trail: ['خط الألوان', 'Trail'],
   horn: ['الكلاكس', 'Horn'],
+  headlight: ['الأنوار', 'Headlights'],
   race: ['يلا نتسابق!', "Let's race!"],
   back: ['رجوع', 'Back'],
   exit: ['خروج', 'Exit'],
