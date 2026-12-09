@@ -34,5 +34,13 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   game currently reuses existing clips (generic lap for last lap, overtake for lead).
 - **Phase 3: per-track "ambience" is a small tempo offset** rather than separate recorded beds — keeps it synthesised and
   in budget. The full organ tune already carries the carnival character.
+- **Phase 4: side modes do NOT open new tracks.** Only a normal single race advances `save.unlocked`, so a child cannot skip the
+  gentle progression by repeating the party. Side modes still pay finish tickets (nothing lost) and party adds 2 tickets/bump (cap 60).
+- **Phase 4: the time trial saves only a NEW best** (both the time and the ghost line together), so the ghost always matches the
+  best time a child actually drove. Old saves without `ghost`/`trialBest` load empty and are filled on the first trial.
+- **Phase 4: stickers are "fun firsts" only** (first finish/lap/bump/podium/win/party/trial/cup), granted once, never removed, never
+  for time spent. They are separate from the star rating (stars still only for finishing a race) and are not a counter.
+- **Phase 4: celebration is DOM confetti**, 36 pieces, removed after 2.3 s, off under reduce-motion — no GPU particle cost and no
+  effect on the low-end tier.
 
 

@@ -45,6 +45,9 @@ export const PLACE_TICKETS = [50, 40, 32, 26, 20, 15];
 /** Stars by place: 3 for the winner, 2 for the podium, 1 for every other finish. */
 export const placeStars = (place) => (place === 1 ? 3 : place <= 3 ? 2 : 1);
 
+/** Cup points by finishing place (1st..6th). A whole cup is scored on these; nothing is lost for a low place. */
+export const CUP_POINTS = [5, 4, 3, 2, 1, 0];
+
 export const LAPS = 2;
 
 export function emptySave() {

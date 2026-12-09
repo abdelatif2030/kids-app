@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 //   post(message): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
-import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker } from './data.js';
+import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS } from './data.js';
 import { TrackPath } from './track.js';
 import { Race } from './race.js';
 import { World, makeSky, mergeByMaterial } from './world.js';
@@ -75,6 +75,7 @@ class Game {
     this._ghostIdx = 0;
     this.ghostObj = null;
     this._tutorialShown = false;
+    this._bumpCount = 0; // bumps this race (bumper-party pays tickets for these)
 
     if (!document.getElementById('cr-style')) document.head.append(h('style', { id: 'cr-style', text: CSS }));
     this.root = h('div', { class: 'cr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -281,9 +282,19 @@ class Game {
       chip(t('motionNormal'), !reduceNow, () => { this.save.reduceMotion = false; this.reduceMotion = this._configReduce || this._osReduce(); this._saveNow(); this._openSettings(); }),
       chip(t('motionLess'), reduceNow, () => { this.save.reduceMotion = true; this.reduceMotion = true; this._saveNow(); this._openSettings(); }),
     );
+    // Difficulty for the grown-up: easy / normal / challenge. Normal keeps the gentle age rule (age 3 = easy).
+    const diffNow = this.save.difficulty || 'normal';
+    const diffBtn = (v, label) => chip(label, diffNow === v, () => { this.save.difficulty = v; this._saveNow(); this._openSettings(); });
+    const diffRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('difficulty')),
+      diffBtn('easy', t('diffEasy')), diffBtn('normal', t('diffNormal')), diffBtn('challenge', t('diffChallenge')),
+    );
+    const tutRow = h('div', { class: 'cr-row', style: 'justify-content:center' },
+      h('button', { class: 'cr-btn small', onclick: () => { this.save.tutorialDone = false; this._saveNow(); this.toast('🎬 ' + t('tutorialReset'), 1.6); } }, '🎬 ', t('tutorialReset')),
+    );
     const panel = h('div', { class: 'cr-center', style: 'gap:calc(var(--u)*3)' },
       h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6)' }, t('settings')),
-      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4)' }, camRow, motRow),
+      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4)' }, camRow, motRow, diffRow, tutRow),
       h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('close')),
     );
     this.layer.append(h('div', { class: 'cr-safe' },
@@ -335,10 +346,11 @@ class Game {
         h('div', { class: 'cr-title' }, t('title')),
         h('div', { class: 'cr-sub' }, t('pickTrack')),
         h('div', { class: 'cr-tracks' }, tracks),
-        h('div', { style: 'display:flex;gap:calc(var(--u)*2);justify-content:center;margin-top:calc(var(--u)*2)' },
+        h('div', { style: 'display:flex;gap:calc(var(--u)*2);justify-content:center;flex-wrap:wrap;margin-top:calc(var(--u)*2)' },
           h('button', { class: 'cr-btn small gold', onclick: () => this.startMode('cup') }, '🏆 ', t('cup')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('trial') }, '⏱️ ', t('trial')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('party') }, '🎉 ', t('party')),
+          h('button', { class: 'cr-btn small', onclick: () => this.showStickers() }, '⭐ ', t('stickers'), this.save.stickers && this.save.stickers.length ? ` ${num(this.save.stickers.length)}/${num(STICKERS.length)}` : ''),
         ),
       ),
       // One big Play button + a picture-and-word "how to drive" strip, so a pre-reader can start on their own.
@@ -382,6 +394,51 @@ class Game {
     } else {
       this.startRace(firstIdx, 'party');
     }
+  }
+
+  /** Award one or more "fun first" stickers; save + a small toast for the first new one. Never takes any away. */
+  _awardStickers(ids) {
+    let gotFirst = null;
+    for (const id of ids) if (awardSticker(this.save, id)) { if (!gotFirst) gotFirst = STICKERS.find((x) => x.id === id); }
+    if (gotFirst) { this._saveNow(); this.toast(`🎉 ${t('newSticker')}`, 1.5); }
+  }
+
+  /** The sticker album: every "fun first" as a picture, locked ones shown as a question mark. Pictures first, no reading needed. */
+  showStickers() {
+    this.mode = 'stickers';
+    this.sound.setMode('menu');
+    this._showOnTurntable(this.save.selected);
+    this._clearLayer();
+    const owned = new Set(this.save.stickers || []);
+    const cells = STICKERS.map((s) => {
+      const has = owned.has(s.id);
+      return h('div', { class: 'cr-sticker', style: `display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1);width:calc(var(--u)*24);min-height:calc(var(--u)*28);padding:calc(var(--u)*2);border-radius:calc(var(--u)*3);background:${has ? 'linear-gradient(180deg,#3b1f7a,#7b2f8f)' : 'rgba(29,18,80,.45)'};box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);opacity:${has ? '1' : '.6'}` },
+        h('div', { style: `font-size:calc(var(--u)*10);line-height:1.1;filter:${has ? 'none' : 'grayscale(1)'}` }, has ? s.emoji : '❓'),
+        h('div', { style: 'font-size:calc(var(--u)*3.2);font-weight:900;text-align:center;min-height:calc(var(--u)*4)' }, has ? name(s) : ''),
+      );
+    });
+    const safe = h('div', { class: 'cr-safe' },
+      h('div', { class: 'cr-top' },
+        h('button', { class: 'cr-round', 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
+        h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*7)' }, t('stickers')),
+        this._tickets()),
+      h('div', { style: 'display:flex;flex-wrap:wrap;gap:calc(var(--u)*2);justify-content:center;align-content:flex-start;max-width:calc(var(--u)*92);margin:auto;overflow:auto' }, cells));
+    this.layer.append(safe, this._toastEl());
+  }
+
+  /** A short, gentle confetti burst on the results screen (skipped for reduce-motion users). */
+  _confetti() {
+    if (this.reduceMotion || !this.root) return;
+    const cols = ['#ffd43b', '#ff8cc6', '#74c0fc', '#69db7c', '#b197fc', '#ffa94d'];
+    const wrap = h('div', { style: 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:35' });
+    const H = this.root.clientHeight || 400;
+    for (let i = 0; i < 36; i++) {
+      const p = h('span', { style: `position:absolute;top:-8%;left:${Math.random() * 100}%;width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);background:${cols[i % cols.length]};border-radius:${Math.random() < 0.5 ? '50%' : '20%'};opacity:.95;transform:translateY(0) rotate(0deg);transition:transform 2.1s ease-in,opacity 2.1s ease-in` });
+      wrap.append(p);
+      requestAnimationFrame(() => { p.style.transform = `translateY(${H * 0.95}px) rotate(${Math.random() * 720 - 360}deg)`; p.style.opacity = '0'; });
+    }
+    this.layer.append(wrap);
+    setTimeout(() => wrap.remove(), 2300);
   }
 
   // ---- garage -------------------------------------------------------------------------------------------------
@@ -457,6 +514,7 @@ class Game {
     this._endRace();
     this.trackIndex = index;
     this.raceMode = mode;
+    this._bumpCount = 0;
     const def = TRACKS[index];
     const track = new TrackPath(def);
     const df = difficultyFlags(this.save, this.easy);
@@ -599,7 +657,7 @@ class Game {
     const dim = h('div', { class: 'cr-dim' }, h('div', { class: 'cr-panel' },
       h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*8)' }, t('paused')),
       h('button', { class: 'cr-btn gold', onclick: () => { dim.remove(); this.paused = false; this.sound.resume(); } }, '▶ ', t('resume')),
-      h('button', { class: 'cr-btn blue', onclick: () => { this.sound.resume(); this.startRace(this.trackIndex); } }, '↻ ', t('restart')),
+      h('button', { class: 'cr-btn blue', onclick: () => { this.sound.resume(); this.startRace(this.trackIndex, this.raceMode); } }, '↻ ', t('restart')),
       h('button', { class: 'cr-btn', onclick: () => { this.sound.resume(); this.showMenu(); } }, t('quit'))));
     this.layer.append(dim);
   }
@@ -788,6 +846,7 @@ class Game {
         break;
       case 'lap':
         this._voiceSay('lap');
+        this._awardStickers(['first_lap']);
         this.toast(e.lap === r.race.laps ? t('lastLap') : `${t('lap')} ${num(e.lap)}`, 1.4);
         break;
       case 'lead':
@@ -813,6 +872,8 @@ class Game {
         if (e.car === me && e.tier >= 2) { this._voiceSay('nitro'); this.toast(t('drift'), 0.8); }
         break;
       case 'bump':
+        this._bumpCount += 1;
+        this._awardStickers(['first_bump']);
         if (r.race.time - r.lastToastBump > 4) {
           r.lastToastBump = r.race.time;
           this.toast(t('bump'), 0.6);
@@ -1011,16 +1072,50 @@ class Game {
     const r = this.r;
     const race = r.race;
     const place = r.result.place;
-    const res = applyResult(this.save, this.trackIndex, place, r.result.collected, this.easy);
+    const mode = this.raceMode;
+    const trackIndex = this.trackIndex;
+    const trackId = TRACKS[trackIndex].id;
+    const time = r.result.time || 0;
+    // ---- record the result: tickets & stars. Opening new tracks happens only in a normal single race. ----
+    let won, starCount, unlockedNext = false;
+    if (mode === 'race') {
+      const out = applyResult(this.save, trackIndex, place, r.result.collected, this.easy);
+      won = out.won; starCount = out.stars; unlockedNext = out.unlockedNext;
+    } else {
+      won = PLACE_TICKETS[place - 1] + r.result.collected;
+      starCount = placeStars(place);
+      this.save.best[trackId] = Math.min(this.save.best[trackId] ?? 6, place);
+      if (mode === 'party') won += Math.min(60, (this._bumpCount || 0) * 2); // bumps pay in the bumper party
+      this.save.tickets += won;
+    }
+    // ---- gentle "fun first" stickers ----
+    const got = [];
+    const give = (id) => { if (awardSticker(this.save, id)) got.push(id); };
+    let trialBest = false, cupPts = 0, cupDone = false;
+    if (mode === 'trial') {
+      const tt = Math.round(time * 100) / 100;
+      if (!this.save.trialBest[trackId] || tt < this.save.trialBest[trackId]) {
+        this.save.trialBest[trackId] = tt; trialBest = true;
+        if (this._ghostRec && this._ghostRec.length > 4) this.save.ghost[trackId] = this._ghostRec.slice(0, 6000);
+      }
+      give('first_trial');
+    }
+    if (mode === 'cup') {
+      cupPts = CUP_POINTS[place - 1] ?? 0;
+      if (this.cup) { this.cup.points += cupPts; this.cup.race += 1; cupDone = this.cup.race >= this.cup.tracks.length; }
+      if (cupDone) this.save.cupBest.cup = Math.max(this.save.cupBest.cup || 0, this.cup ? this.cup.points : 0);
+      give('first_cup');
+    }
+    if (mode === 'party') give('first_party');
+    give('first_finish'); if (place <= 3) give('first_podium'); if (place === 1) give('first_win');
     this._saveNow();
     const order = [...race.cars].sort((a, b) => a.place - b.place).slice(0, 3);
-    const trackIndex = this.trackIndex;
     this._endRace();
     this.mode = 'results';
     this.sound.engine(false);
     this.sound.setMode('menu');
-    if (place === 1) this.sound.play('win');
-    this._voiceSay(place === 1 ? 'win' : 'lose');
+    if (place === 1 || mode !== 'race') this.sound.play('win');
+    this._voiceSay(place === 1 || mode !== 'race' ? 'win' : 'lose');
     // the podium with the top three
     this.turntable.visible = false;
     this.podium.visible = true;
@@ -1034,31 +1129,73 @@ class Game {
       this.podium.add(m);
     });
     this._clearLayer();
-    const stars = h('div', { class: 'cr-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= res.stars ? '' : 'off' }, '⭐')));
+    this._confetti();
+    // title by mode
+    let title;
+    if (mode === 'trial') title = t('trial');
+    else if (mode === 'cup') title = cupDone ? t('cupDone') : t('cup');
+    else if (mode === 'party') title = t('partyWin');
+    else title = place <= 3 ? `${t('place')} ${ordinal(place)}!` : t('greatRace');
+    const starRow = h('div', { class: 'cr-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= starCount ? '' : 'off' }, '⭐')));
     const wonEl = h('span', {}, num(0));
+    // one extra line of mode information under the stars
+    let info = null;
+    if (mode === 'trial') {
+      info = h('div', { class: 'cr-sub', style: 'margin:0' },
+        `⏱️ ${t('yourTime')}: ${num(Math.round(time * 10) / 10)} ${t('seconds')}${this.save.trialBest[trackId] ? ` · ${t('bestTime')}: ${num(this.save.trialBest[trackId])}` : ''}`,
+        trialBest ? h('div', { style: 'color:#ffe066;font-weight:900' }, '🎉 ', t('newBest')) : null);
+    } else if (mode === 'cup') {
+      info = h('div', { class: 'cr-sub', style: 'margin:0' }, `🏆 ${t('cupPoints')}: ${num(cupPts)} → ${num(this.cup ? this.cup.points : cupPts)}`);
+    } else if (mode === 'party') {
+      info = h('div', { class: 'cr-sub', style: 'margin:0' }, `💥 ${t('partyBumps')}: ${num(this._bumpCount || 0)}`);
+    } else if (unlockedNext) {
+      info = h('div', { class: 'cr-sub', style: 'color:#ffe066;font-weight:900' }, '🎉 ', t('newTrack'));
+    }
+    // newly earned stickers (pictures, no reading needed)
+    let stickerRow = null;
+    if (got.length) {
+      stickerRow = h('div', { style: 'display:flex;gap:calc(var(--u)*2);justify-content:center;flex-wrap:wrap;margin-top:calc(var(--u)*1)' },
+        got.map((id) => { const s = STICKERS.find((x) => x.id === id); return s ? h('div', { style: 'display:flex;flex-direction:column;align-items:center;font-size:calc(var(--u)*3)' }, h('div', { style: 'font-size:calc(var(--u)*8)' }, s.emoji), h('div', { style: 'font-weight:900' }, name(s))) : null; }));
+    }
+    // action buttons by mode
     const hasNext = trackIndex + 1 < TRACKS.length && this.save.unlocked > trackIndex + 1;
+    let btns;
+    if (mode === 'cup' && !cupDone && this.cup) {
+      btns = [h('button', { class: 'cr-btn gold', onclick: () => this.startRace(this.cup.tracks[this.cup.race], 'cup') }, '🏁 ', t('nextCup')),
+        h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
+    } else if (mode === 'cup') {
+      btns = [h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('menu')),
+        h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('cup') }, '↻ ', t('retry'))];
+    } else if (mode === 'trial') {
+      btns = [h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex, 'trial') }, '↻ ', t('retry')),
+        h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
+    } else if (mode === 'party') {
+      btns = [h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex, 'party') }, '↻ ', t('retry')),
+        h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))];
+    } else {
+      btns = [hasNext ? h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex + 1) }, t('nextRace'), ' ▶') : null,
+        h('button', { class: 'cr-btn blue', onclick: () => this.startRace(trackIndex) }, '↻ ', t('retry')),
+        h('button', { class: 'cr-btn', onclick: () => this.showGarage() }, '🛠️ ', t('garage')),
+        h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))].filter(Boolean);
+    }
     const safe = h('div', { class: 'cr-safe' },
       h('div', { class: 'cr-top', style: 'justify-content:center' },
         h('div', { class: 'cr-col', style: 'gap:calc(var(--u)*1)' },
-          h('div', { class: 'cr-title' }, place <= 3 ? `${t('place')} ${ordinal(place)}!` : t('greatRace')),
-          stars)),
+          h('div', { class: 'cr-title' }, title),
+          starRow, info, stickerRow)),
       h('div', { class: 'cr-bottom', style: 'justify-content:center' },
         h('div', { class: 'cr-col' },
           h('div', { class: 'cr-pill', style: 'font-size:calc(var(--u)*5.4)' }, h('span', { class: 'tk' }), '+', wonEl),
-          res.unlockedNext ? h('div', { class: 'cr-sub', style: 'color:#ffe066;font-weight:900' }, '🎉 ', t('newTrack')) : null,
-          h('div', { class: 'cr-row' },
-            hasNext ? h('button', { class: 'cr-btn gold', onclick: () => this.startRace(trackIndex + 1) }, t('nextRace'), ' ▶') : null,
-            h('button', { class: 'cr-btn blue', onclick: () => this.startRace(trackIndex) }, '↻ ', t('retry')),
-            h('button', { class: 'cr-btn', onclick: () => this.showGarage() }, '🛠️ ', t('garage')),
-            h('button', { class: 'cr-btn small blue', onclick: () => this.showMenu() }, t('menu'))))));
+          h('div', { class: 'cr-row' }, btns))));
     this.layer.append(safe, this._toastEl());
+    if (got.length) this.toast(`🎉 ${t('newSticker')}`, 1.6);
     // count the tickets up
     let shown = 0;
     const tick = () => {
       if (this.mode !== 'results') return;
-      shown = Math.min(res.won, shown + Math.max(1, Math.round(res.won / 25)));
+      shown = Math.min(won, shown + Math.max(1, Math.round(won / 25)));
       wonEl.textContent = num(shown);
-      if (shown < res.won) setTimeout(tick, 40);
+      if (shown < won) setTimeout(tick, 40);
     };
     setTimeout(tick, 300);
   }

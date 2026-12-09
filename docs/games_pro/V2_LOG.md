@@ -10,5 +10,10 @@
 - 2026-12-09 h3 — Phase 3: gear-step engine, slip-driven tyre squeal, crowd murmur + cheer on lead/finish, spring creak,
   voice ducking, last-lap bright layer, per-track tempo. `npm test` 58 green, build 250.0 KiB. Report + voice-requests
   written, tag `v2-phase-3`, pushed. Next: Phase 4 (modes and garage).
+- 2026-12-09 h4 — Reconciled the tree: Phase 3 was actually uncommitted (the h3 line was written ahead of the commit);
+  committed it as `15f895a5a` with tag `v2-phase-3`, pushed. Then completed **Phase 4** for real (the inherited scaffolding
+  was never wired): mode-aware results (cup points+advance, time-trial best+ghost save, party bump tickets), stickers truly
+  awarded + album, difficulty + "show tutorial again" in parent settings, confetti celebration. `npm test` 64 green,
+  build 263.0 KiB. Report `V2_PHASE_4.md`, tag `v2-phase-4`, pushed. Next: Phase 5 (polish/accessibility/proof), then backlog A.
 
 

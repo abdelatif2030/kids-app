@@ -30,13 +30,13 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
 - Music in layers (calm / rhythm / last-lap bright), mute + volume everywhere — DONE (bright layer + ducking; master mute).
 - Voice via existing clips + shared VoiceCoach — DONE (no new voices generated; extras listed in `V2_VOICE_REQUESTS.md`).
 
-### Phase 4 — more to play (modes, garage, progression) — **PARTIAL**
-- Modes exist as entry buttons (`startMode`) + ghost recording — PARTIAL: results screen is **not** mode-aware — cup never advances/scores,
-  trial best time not saved, party tickets not awarded, ghost never written to `save.ghost`. Free Roam — TODO.
-- Garage: buy racers + upgrades + turntable — DONE. Paint jobs / decals / horns / hats / wheels / light trails — TODO.
-- Results: stars DONE; **stickers never awarded or shown** (`awardSticker`/`STICKERS` imported but unused; no album) — TODO; finish celebration — TODO.
-- Difficulty: `difficultyFlags` exists but **no parent UI to set it** (always 'normal'); auto-easy for age 3 — DONE.
-- First-time picture tutorial (skippable, once) — DONE.
+### Phase 4 — more to play (modes, garage, progression) — **DONE** (tag `v2-phase-4`)
+- Modes: single race, Funfair Cup (3 tracks, points, advances, best total saved), Time Trial (best time + ghost saved/replayed),
+  Bumper Party (bumps pay tickets, nobody out) — DONE and wired into the results screen (`phase4.test.js`). Free Roam — TODO (tracked as A.4).
+- Garage: buy racers + upgrades + turntable — DONE. Paint jobs / decals / horns / hats / wheels / light trails — TODO (tracked as A.2).
+- Results: stars DONE; stickers awarded + shown + album (`showStickers`) DONE; finish celebration (confetti, reduced-motion safe) DONE.
+- Difficulty parent setting (easy/normal/challenge) + auto-easy for age 3 — DONE (settings panel).
+- First-time picture tutorial (skippable, once) + "show tutorial again" — DONE.
 
 ### Phase 5 — polish, accessibility, proof — **PARTIAL**
 - HUD/menus pictures-first, big targets, RTL, safe areas — PARTIAL (RTL `dir`, `.cr-safe`, big buttons; not audited on all screens).

@@ -79,6 +79,13 @@ const S = {
   nextCup: ['السباق الجاي في الكأس', 'Next cup race'],
   cupDone: ['خلصت الكأس!', 'Cup finished!'],
   noTimer: ['من غير وقت', 'No clock'],
+  tutorialReset: ['شغّل الشرح تاني', 'Show tutorial again'],
+  partyWin: ['حفلة حلوة!', 'Fun party!'],
+  partyBumps: ['بومبات', 'Bumps'],
+  newBest: ['أحسن وقت جديد!', 'New best time!'],
+  yourTime: ['وقتك', 'Your time'],
+  seconds: ['ثانية', 's'],
+  stickerAlbum: ['ملصقاتي', 'My stickers'],
 };
 
 let lang = 'ar';
