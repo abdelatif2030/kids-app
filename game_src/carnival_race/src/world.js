@@ -1136,6 +1136,24 @@ function makeFireflies(center) {
   return pts;
 }
 
+/** Invented (child-visible): a finish-line marshal waving a checkered flag. */
+function makeMarshal() {
+  const g = new THREE.Group();
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 2.2, 8), mat(0x2b6cb0)), 0, 1.1, 0));
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 8), mat(0xffd7a8)), 0, 2.6, 0));
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5), mat(0x888888)), 0.5, 2.2, 0));
+  const flag = new THREE.Group();
+  flag.position.set(0.5, 3.3, 0);
+  for (let j = 0; j < 2; j++) for (let i = 0; i < 4; i++) {
+    const q = new THREE.Mesh(new THREE.PlaneGeometry(0.34, 0.34), new THREE.MeshBasicMaterial({ color: (i + j) % 2 ? 0x101018 : 0xffffff, side: THREE.DoubleSide }));
+    q.position.set(i * 0.34 - 0.66, -j * 0.34 + 0.17, 0);
+    flag.add(q);
+  }
+  g.add(flag);
+  g.userData.flag = flag;
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1178,6 +1196,15 @@ export class World {
     this.root.add(makeRoad(track));
     // Invented (child-visible): a checkered start/finish line on the road
     this.root.add(makeFinishLine(track));
+    // and a marshal waving a checkered flag beside the line (skipped on the low tier)
+    this.marshal = null;
+    if (!(quality && quality.low)) {
+      this.marshal = makeMarshal();
+      const mp = track.world(2.5, -(track.width / 2 + 2.4), 0);
+      this.marshal.position.copy(mp);
+      this.marshal.lookAt(mp.x, mp.y, mp.z + 1);
+      this.root.add(this.marshal);
+    }
     // ROUND 3 item 3: the rainy track gets a glossy wet-ground reflection band (cheap additive sheen)
     if (variant.weather === 'rain') { this.wetSheen = makeWetSheen(track); this.root.add(this.wetSheen); }
     this.root.add(mergeByMaterial(makeStartArch(track, labels)));
@@ -1612,6 +1639,7 @@ export class World {
     if (this.train) this.train.position.x = this.train.userData.bx + (reduceMotion ? 0 : Math.sin(t * 0.12) * 70);
     if (this.boat) this.boat.position.z = this.boat.userData.bz + (reduceMotion ? 0 : Math.sin(t * 0.03) * 55);
     // ROUND 4 item 2: fireflies appear at night and drift (stilled under reduce-motion)
+    if (this.marshal) this.marshal.userData.flag.rotation.z = reduceMotion ? 0.3 : 0.3 + Math.sin(t * 6) * 0.5; // marshal waves the flag
     if (this.fireflies) {
       this.fireflies.visible = (this._dayNight || 0) > 0.35;
       if (this.fireflies.visible && !reduceMotion) {
