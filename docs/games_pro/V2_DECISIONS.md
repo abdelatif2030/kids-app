@@ -81,5 +81,8 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
 - **Extra #9: fairness is a hard invariant, not a feel.** Mercy only *reduces* a rival's throttle when it is far ahead (never boosts beyond
   their own top speed), and a test asserts every rival's speed stays bounded, progress never goes backwards, and no frame moves a rival
   more than ~1.2 m — so the AI cannot cheat to win.
+- **Extra #13: "4x CPU slowdown" can't be reproduced here (no device/GPU-throttler).** I report the honest JS simulation cost (~0.11 ms/frame
+  for 6 cars) and pool-stability instead, and keep the existing pixel-ratio tier-dropper with its `goodWindows` hysteresis. A real 4x-throttled
+  browser frame-time measurement is flagged for the manager (puppeteer/CDP), not claimed.
 
 

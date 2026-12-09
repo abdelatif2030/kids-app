@@ -70,5 +70,8 @@
 - 2026-12-09 h21 — Extra backlog #15: wrote `V2_PLAYTHROUGH.md` — a per-mode, per-track play guide with what to look and listen for, plus
   how to open the game standalone with query flags. `npm test` 112 green, build 281.7 KiB. Tag `v2-x15-playthrough`, pushed.
   Next: extra #3 day/night + weather, #11 audio depth, #12 visual depth, #13 perf round 2.
+- 2026-12-09 h22 — Extra backlog #13: **performance round 2** — long-run stability test (all pickup pools fixed, no growth), sim stepping
+  ≈ 0.11 ms/frame on 6 cars, and confirmed instanced draws + pooled `glowPoints` + `goodWindows` hysteresis. `npm test` 115 green,
+  build 281.7 KiB. Tag `v2-x13-perf`, pushed. Next: #12 visual depth (vignette), #3 day/night, #11 audio depth.
 
 
