@@ -515,6 +515,9 @@ class Game {
       const dome = new THREE.Mesh(new THREE.SphereGeometry(1.1, 12, 10), glow(0xffd43b)); dome.position.y = 6; dome.scale.set(1, 0.9, 1); bell.add(dome); }
     bell.position.set(roam.bell.x, 0, roam.bell.z); scene.add(bell); roam.bell.obj = bell;
     roam.golden.obj = glowSprite(0xffd43b, 8, 0.95); roam.golden.obj.position.set(roam.golden.x, 1.8, roam.golden.z); scene.add(roam.golden.obj);
+    // ROUND 4 item 5: a treasure sparkle trail that leads the child toward the golden ticket
+    roam.trail = [];
+    for (let i = 1; i <= 10; i++) { const f = i / 11; const sp = glowSprite(0xffe066, 2.4, 0.9); sp.position.set(roam.golden.x * f, 1.2, roam.golden.z * f); scene.add(sp); roam.trail.push(sp); }
     roam.tickets.forEach((t) => { t.obj = glowSprite(0xffe066, 3, 0.9); t.obj.position.set(t.x, 1.2, t.z); scene.add(t.obj); });
     roam.balloons.forEach((b) => { b.obj = glowSprite(0xff8cc6, 3.6, 0.95); b.obj.position.set(b.x, 3.2, b.z); scene.add(b.obj); });
     roam.parade.objs = [0, 1, 2, 3].map(() => { const s = glowSprite(0xffa94d, 3, 0.9); scene.add(s); return s; });
@@ -573,6 +576,8 @@ class Game {
     for (const b of r.balloons) if (b.obj) { b.obj.visible = b.live; if (b.live) b.obj.position.y = 3.2 + Math.sin(performance.now() / 400 + b.x) * 0.3; }
     for (const rd of r.rides) if (rd.obj && rd.obj.userData.turn) rd.obj.userData.turn.rotation.y += dt * 0.5;
     if (r.golden.obj) r.golden.obj.visible = !r.golden.found;
+    // ROUND 4 item 5: the treasure trail sparkles toward the ticket (calm under reduce-motion)
+    if (r.trail) { const tn = performance.now() / 300; r.trail.forEach((sp, i) => { sp.visible = !r.golden.found; sp.material.opacity = this.reduceMotion ? 0.8 : 0.4 + 0.55 * Math.max(0, Math.sin(tn - i * 0.6)); }); }
     if (r.parade.objs) r.parade.objs.forEach((o, i) => { o.position.set(r.parade.x - Math.sin(r.parade.t + i) * 3, 2 + i * 0.1, r.parade.z - Math.cos(r.parade.t + i) * 3); });
     this._placeRoamCamera();
     this._updateRoamHud();
@@ -727,6 +732,23 @@ class Game {
       const a = (i / n) * Math.PI * 2 + Math.random() * 0.5;
       const r = 24 + Math.random() * 40 * (0.6 + power);
       const s = h('span', { style: `position:absolute;left:${cx}px;top:${cy}px;font-size:calc(var(--u)*${3 + Math.random() * 2});opacity:1;transform:translate(-50%,-50%);transition:transform .5s ease-out,opacity .5s ease-out` }, ['✨', '⭐', '💥', '🎉'][i % 4]);
+      wrap.append(s);
+      requestAnimationFrame(() => { s.style.transform = `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px))`; s.style.opacity = '0'; });
+    }
+    this.layer.append(wrap);
+    setTimeout(() => wrap.remove(), 650);
+  }
+
+  /** ROUND 4 item 5: a quick burst of golden tickets on a bumper-party bump (skipped for reduce-motion). */
+  _ticketBurst() {
+    if (this.reduceMotion || !this.root) return;
+    const wrap = h('div', { style: 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:34' });
+    const W = this.root.clientWidth || 400, H = this.root.clientHeight || 400;
+    const cx = W / 2, cy = H * 0.62;
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      const r = 30 + Math.random() * 40;
+      const s = h('span', { style: `position:absolute;left:${cx}px;top:${cy}px;font-size:calc(var(--u)*4);opacity:1;transform:translate(-50%,-50%);transition:transform .55s ease-out,opacity .55s ease-out` }, '🎫');
       wrap.append(s);
       requestAnimationFrame(() => { s.style.transform = `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px))`; s.style.opacity = '0'; });
     }
@@ -1439,6 +1461,7 @@ class Game {
           this._shakeT = 0.22;
           this._shakeAmp = Math.min(0.5, 0.14 + (e.power || 0) * 0.02);
           this._bumpPuff(Math.min(1, (e.power || 0) / 10));
+          if (this.raceMode === 'party') this._ticketBurst(); // ROUND 4 item 5: bumper-party ticket bursts
         }
         if (r.race.time - r.lastToastBump > 4) {
           r.lastToastBump = r.race.time;

@@ -207,5 +207,7 @@
 
 - 2026-12-09 h85 — ROUND 4 item 4: **race moments** — start-line camera sweep during the countdown → settles at GO; final-lap fireworks cue; podium cars bob/cheer; countdown/overtake-banner/photo-finish pinned. `test/race_moments.test.js` (3 tests). `npm test` 277 green, build 334.8 KB.
 
+- 2026-12-09 h86 — ROUND 4 item 5: **more modes** — free roam draws a treasure sparkle trail toward the golden ticket; bumper-party bumps pop a golden-ticket burst; free roam / party / relax and the 5 roam challenges pinned. `test/modes2.test.js` (3 tests). `npm test` 280 green, build 335.8 KB. PARTIAL: colour-and-shape drive-through mini-game + a separate counting mode.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
