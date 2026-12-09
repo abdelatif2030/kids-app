@@ -39,6 +39,7 @@ export class Sound {
     this.ambFreq = 520; // per-track ambience colour: crowd rumble ... sea hiss ... wind (centre frequency of the noise bed)
     this.ambQ = 0.5; // per-track ambience "narrowness" (higher = more whistling/wind, lower = more murmur)
     this.ambGain = 0.05; // per-track ambience level
+    this.carBias = 0; // ROUND 4 item 6: a gentle melody bias from the car's paint colour (semitones)
   }
 
   /** Must be called from a tap or key press (browsers only allow sound after one). */
@@ -177,6 +178,12 @@ export class Sound {
 
   /** Last-lap brightness: adds a bright bell counter-melody layer over the tune. */
   setBright(on) { this.bright = !!on; }
+
+  /** ROUND 4 item 6: the melody gently follows the car's paint colour (a small semitone bias, never harsh). */
+  setCarColour(paintId) {
+    const bias = { default: 0, red: 2, blue: -3, green: 1, gold: 4, purple: -1, orange: 3, teal: -2, pink: 5 };
+    this.carBias = bias[paintId] ?? 0;
+  }
 
   dispose() {
     clearInterval(this._timer);
@@ -326,8 +333,8 @@ export class Sound {
     // the tune
     while (this.melodyTime < ahead) {
       const [n, len] = MELODY[this.melodyIndex % MELODY.length];
-      if (race) this.organ(n + P, this.melodyTime, len * beat, 0.09);
-      else this.bell(n + 12 + P, this.melodyTime, 0.06, this.music, Math.min(1.2, len * beat * 1.5));
+      if (race) this.organ(n + P + (this.carBias || 0), this.melodyTime, len * beat, 0.09);
+      else this.bell(n + 12 + P + (this.carBias || 0), this.melodyTime, 0.06, this.music, Math.min(1.2, len * beat * 1.5));
       this.melodyTime += len * beat;
       this.melodyIndex++;
     }

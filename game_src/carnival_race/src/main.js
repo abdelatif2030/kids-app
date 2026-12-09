@@ -972,6 +972,7 @@ class Game {
     this.mode = 'race';
     this.paused = false;
     this.sound.setMode(solo ? 'menu' : 'race'); // relax drive keeps the calm music bed, no race tune
+    this.sound.setCarColour(this.save.look && this.save.look.paint); // ROUND 4 item 6: melody follows the car colour
     this.sound.setTrack(index);
     world.fireworks.onSpawn = () => this.sound.play('firework');
     this._buildHud();

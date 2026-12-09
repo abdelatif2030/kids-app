@@ -211,5 +211,7 @@
 
 - 2026-12-09 h87 — ROUND 4 item 4b: **car life** — the chosen hat wobbles as the car drives and does a happy wobble + scale-bounce on the turntable; light/wheel trails and per-car horns pinned. `test/car_life.test.js` (2 tests). `npm test` 282 green, build 336.1 KB. PARTIAL: eyes-look / speed-smile (karts have no face geometry).
 
+- 2026-12-09 h88 — ROUND 4 item 6: **audio richness** — the melody gently follows the car's paint colour (small semitone bias); pinned per-track key+tempo+ambience, stereo panning, overtake swell, ducking, limiter. `test/audio_rich.test.js` (2 tests). `npm test` 284 green, build 336.3 KB. PARTIAL: separate recorded tune per track / by-ear loop check.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
