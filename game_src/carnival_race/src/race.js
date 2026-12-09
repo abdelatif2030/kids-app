@@ -220,7 +220,8 @@ export class Race {
    */
   step(dt, input, input2) {
     this.events.length = 0;
-    dt = Math.min(dt, 0.1);
+    // quality loop (ROUND 2): a bad dt (0, negative, NaN, Infinity, a huge stall) must never corrupt the sim.
+    dt = Number.isFinite(dt) ? Math.max(0, Math.min(dt, 0.1)) : 0;
     const n = Math.max(1, Math.ceil(dt / (1 / 60) - 1e-6));
     for (let i = 0; i < n; i++) this._step(dt / n, i === 0 ? input : { ...input, item: false }, input2);
   }
