@@ -42,5 +42,11 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   for time spent. They are separate from the star rating (stars still only for finishing a race) and are not a counter.
 - **Phase 4: celebration is DOM confetti**, 36 pieces, removed after 2.3 s, off under reduce-motion — no GPU particle cost and no
   effect on the low-end tier.
+- **Phase 5: "bigger text" enlarges words via CSS overrides, not a global scale.** Scaling `--u` would push buttons off small
+  screens; enlarging the text classes keeps the layout and only grows the words an older child/grown-up needs to read.
+- **Phase 5: frame loop wrapped in try/catch (logs first 3 errors).** One bad frame (lost GL context, resize race, low memory)
+  must not freeze the game; errors are still logged for the manager, not swallowed silently beyond the third.
+- **Phase 5: added a guarded QA deep-link in `boot.js` (`?play=1&track=N`).** Lets the manager screenshot gameplay; only fires
+  when the page is opened standalone (`!window.RehlatyRace`), wrapped in try/catch, so the app path is untouched.
 
 

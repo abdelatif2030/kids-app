@@ -18,6 +18,10 @@
   if (!window.RehlatyRace) {
     var q = new URLSearchParams(location.search);
     window.crStart({ lang: q.get('lang') || 'ar', age: Number(q.get('age') || 5), save: q.get('rich') ? { tickets: 900, unlocked: 3 } : null });
+    // QA/deep-link aid (owner/manager screenshots): ?play=1 jumps straight into a race on ?track=N.
+    if (q.get('play')) setTimeout(function () {
+      try { var g = window.CarnivalRace && window.CarnivalRace.last; if (g && g.startRace) g.startRace(Number(q.get('track') || 0)); } catch (e) {}
+    }, 900);
   } else {
     post({ type: 'loaded' });
   }

@@ -67,6 +67,7 @@ class Game {
     // Camera view for parents: 'chase' (default, low and close) or 'high' (higher and further back).
     // A parent can switch it from the menu gear and the choice is remembered with this profile.
     this.cameraView = (this.save.cameraView || config.cameraView) === 'high' ? 'high' : 'chase';
+    this.bigText = !!this.save.bigText; // accessibility: larger menu/HUD text
     // Phase 4: race modes (single race / cup / time trial / party), ghost recording and playback state.
     this.raceMode = 'race';
     this.cup = null;
@@ -139,7 +140,11 @@ class Game {
       this._buildShowcase();
       this.loading.remove();
       this.showMenu();
-      this.renderer.setAnimationLoop(() => this._frame());
+      // One bad frame (a lost GL context, a resize race, low memory) must not freeze the game: log it and keep going.
+      let frameErrors = 0;
+      this.renderer.setAnimationLoop(() => {
+        try { this._frame(); } catch (err) { if (frameErrors++ < 3) { try { console.error('carnival_race frame error', err); } catch (_) { /* no console */ } } }
+      });
     });
   }
 
@@ -163,6 +168,7 @@ class Game {
     const hh = r.height || window.innerHeight;
     this.root.style.setProperty('--u', `${Math.min(w, hh) / 100}px`);
     this.root.classList.toggle('cr-land', w > hh * 1.15);
+    this.root.classList.toggle('cr-big', !!this.bigText);
     return [w, hh];
   }
 
@@ -292,9 +298,15 @@ class Game {
     const tutRow = h('div', { class: 'cr-row', style: 'justify-content:center' },
       h('button', { class: 'cr-btn small', onclick: () => { this.save.tutorialDone = false; this._saveNow(); this.toast('🎬 ' + t('tutorialReset'), 1.6); } }, '🎬 ', t('tutorialReset')),
     );
+    // Accessibility: a bigger-text switch (enlarges the words; the layout stays).
+    const sizeRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('bigText')),
+      chip('Aa+', this.bigText, () => { this.bigText = true; this.save.bigText = true; this._saveNow(); this._sizeUnit(); this._openSettings(); }),
+      chip('Aa', !this.bigText, () => { this.bigText = false; this.save.bigText = false; this._saveNow(); this._sizeUnit(); this._openSettings(); }),
+    );
     const panel = h('div', { class: 'cr-center', style: 'gap:calc(var(--u)*3)' },
       h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6)' }, t('settings')),
-      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4)' }, camRow, motRow, diffRow, tutRow),
+      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4)' }, camRow, motRow, diffRow, sizeRow, tutRow),
       h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('close')),
     );
     this.layer.append(h('div', { class: 'cr-safe' },

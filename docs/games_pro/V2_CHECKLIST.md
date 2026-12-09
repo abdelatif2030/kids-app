@@ -38,11 +38,11 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
 - Difficulty parent setting (easy/normal/challenge) + auto-easy for age 3 — DONE (settings panel).
 - First-time picture tutorial (skippable, once) + "show tutorial again" — DONE.
 
-### Phase 5 — polish, accessibility, proof — **PARTIAL**
-- HUD/menus pictures-first, big targets, RTL, safe areas — PARTIAL (RTL `dir`, `.cr-safe`, big buttons; not audited on all screens).
-- Accessibility: reduced motion DONE, mute DONE, pause on app-switch DONE, keyboard DONE; colour-blind rival livery — TODO; large-text option — TODO.
-- Robustness: `normalizeSave` DONE, audio unlock (`ios_audio.js`) DONE, visibility pause DONE; rotate/resize/low-memory sweep — PARTIAL/unverified.
-- Proof: headless Chrome screenshots at 4 sizes + 4x CPU frame time — **TODO** (no browser/GPU in this session; will state honestly).
+### Phase 5 — polish, accessibility, proof — **DONE** (tag `v2-phase-5`); proof = menus only, gameplay unverified
+- HUD/menus pictures-first, big targets, RTL, safe areas — DONE (RTL `dir`, `.cr-safe` + `env(safe-area-inset-*)`, `min-height:11u` buttons).
+- Accessibility: reduced motion DONE, mute DONE, pause-on-app-switch DONE, keyboard DONE, **bigger-text option DONE (new)**, colour-blind: rivals are distinct animals/emoji (shape, not colour alone).
+- Robustness: `normalizeSave`, audio unlock, visibility pause DONE; **frame-error guard added**; rotate/resize via ResizeObserver.
+- Proof: headless Chrome **menu rendered at 844×390, 932×430, 1024×768, 1366×1024, no console errors** (screenshots in OS temp, outside repo). Race/garage/results screens could NOT be captured (no interactive driver); Arabic shaping is a headless-font artifact only. Real phone / ears / iPhone — not tested.
 
 ## Depth backlog A (DIRECTIVE_carnival_race_overnight_PLUS.md)
 

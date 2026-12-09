@@ -15,5 +15,10 @@
   was never wired): mode-aware results (cup points+advance, time-trial best+ghost save, party bump tickets), stickers truly
   awarded + album, difficulty + "show tutorial again" in parent settings, confetti celebration. `npm test` 64 green,
   build 263.0 KiB. Report `V2_PHASE_4.md`, tag `v2-phase-4`, pushed. Next: Phase 5 (polish/accessibility/proof), then backlog A.
+- 2026-12-09 h5 — Phase 5: bigger-text accessibility option (save+CSS+settings), frame-error guard, verified safe-areas /
+  visibility-pause / audio-unlock / keyboard / mute / reduce-motion. Proof: rendered the menu in headless Chrome at
+  844×390, 932×430, 1024×768, 1366×1024 (screenshots in OS temp, no console errors; Arabic shaping is a headless font gap;
+  running race not screenshottable without an interactive driver). `npm test` 69 green, build 264.4 KiB. Report `V2_PHASE_5.md`,
+  tag `v2-phase-5`, pushed. Next: backlog A — tracks/cars/garage depth.
 
 

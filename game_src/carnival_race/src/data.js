@@ -53,7 +53,7 @@ export const LAPS = 2;
 export function emptySave() {
   return {
     v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {},
-    cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {},
+    cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {}, bigText: false,
   };
 }
 
@@ -104,6 +104,7 @@ export function normalizeSave(raw) {
   // Parent preferences (optional, old saves simply keep the defaults): camera view and a forced reduce-motion.
   if (raw.cameraView === 'high') s.cameraView = 'high';
   if (raw.reduceMotion === true) s.reduceMotion = true;
+  if (raw.bigText === true) s.bigText = true;
   // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
   if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;
   if (raw.tutorialDone === true) s.tutorialDone = true;

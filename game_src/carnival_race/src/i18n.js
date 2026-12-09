@@ -86,6 +86,7 @@ const S = {
   yourTime: ['وقتك', 'Your time'],
   seconds: ['ثانية', 's'],
   stickerAlbum: ['ملصقاتي', 'My stickers'],
+  bigText: ['خط كبير', 'Bigger text'],
 };
 
 let lang = 'ar';

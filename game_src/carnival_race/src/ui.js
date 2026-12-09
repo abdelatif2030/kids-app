@@ -80,6 +80,18 @@ export const CSS = `
 .cr-howto{display:inline-flex;align-items:center;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*3);font-weight:900;opacity:.95;text-shadow:0 2px 6px rgba(0,0,0,.6)}
 .cr-howto .hand{font-size:calc(var(--u)*5.5);animation:crSwipe 1.2s ease-in-out infinite alternate}
 @media (prefers-reduced-motion: reduce){.cr-item.full{animation:none}.cr-hint .hand,.cr-howto .hand{animation:none}.cr-toast.show{animation:none}.cr-track:active{transform:none}}
+/* Accessibility: bigger text for grown-ups/children who need it. Enlarges the words and keeps the layout. */
+.cr-big .cr-title{font-size:calc(var(--u)*12)!important}
+.cr-big .cr-sub{font-size:calc(var(--u)*5)!important}
+.cr-big .cr-btn{font-size:calc(var(--u)*5.4)!important}
+.cr-big .cr-btn.small{font-size:calc(var(--u)*4.2)!important}
+.cr-big .cr-pill{font-size:calc(var(--u)*5.4)!important}
+.cr-big .cr-name{font-size:calc(var(--u)*8.4)!important}
+.cr-big .cr-track .nm{font-size:calc(var(--u)*5.2)!important}
+.cr-big .cr-track .bs{font-size:calc(var(--u)*3.8)!important}
+.cr-big .cr-up .nm{font-size:calc(var(--u)*5)!important}
+.cr-big .cr-trait{font-size:calc(var(--u)*4.2)!important}
+.cr-big .cr-hint,.cr-big .cr-howto{font-size:calc(var(--u)*4.6)!important}
 `;
 
 export function h(tag, attrs = {}, ...kids) {
