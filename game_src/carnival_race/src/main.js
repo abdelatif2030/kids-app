@@ -1011,6 +1011,9 @@ class Game {
     safe.append(h('div', { class: 'cr-bottom' },
       h('div', { class: 'cr-place' }, this.hud.placeNum, h('i', {}, `/${num(this.r.race.cars.length)}`)),
       h('div', { style: 'display:flex;align-items:center;gap:calc(var(--u)*2)' }, this.hud.horn, this.hud.item)));
+    // ROUND 4 item 3: a little boost meter under the HUD (fills by clean driving + bumping friends)
+    this.hud.boostFill = h('div', { style: 'height:100%;width:0%;background:linear-gradient(90deg,#74c0fc,#ffd43b);transition:width .12s' });
+    safe.append(h('div', { id: 'cr-boost', style: 'position:absolute;left:50%;bottom:calc(var(--u)*13.5);transform:translateX(-50%);width:calc(var(--u)*34);height:calc(var(--u)*3);background:rgba(29,18,80,.6);border:calc(var(--u)*.4) solid #fff;border-radius:calc(var(--u)*1.5);overflow:hidden;z-index:11' }, this.hud.boostFill));
     this.hud.count = h('div', { class: 'cr-count' });
     this.hud.hint = h('div', { class: 'cr-hint' }, h('span', { class: 'hand' }, '👆'), this.easy ? t('holdEasy') : t('hold'));
     safe.append(this.hud.count, this.hud.hint);
@@ -1371,6 +1374,13 @@ class Game {
         this.hud.count.classList.add('word');
         this.hud.count.textContent = t('go');
         setTimeout(() => this.hud && this.hud.count && (this.hud.count.textContent = ''), 700);
+        break;
+      case 'perfectStart':
+        // ROUND 4 item 3: a rocket start when the child holds the pedal at "go"
+        this.toast(t('perfectStart'), 1.4);
+        this.sound.play('boost');
+        this.sound.swell();
+        if (!this.reduceMotion) this._confetti();
         break;
       case 'lap':
         this._voiceSay('lap');
@@ -1745,6 +1755,11 @@ class Game {
     if (hc.place !== p.place) {
       hc.place = p.place;
       this.hud.placeNum.textContent = num(p.place || 6);
+    }
+    // ROUND 4 item 3: reflect the boost meter
+    if (hc.boost !== p.boostCharge) {
+      hc.boost = p.boostCharge;
+      if (this.hud.boostFill) this.hud.boostFill.style.width = `${Math.round((p.boostCharge || 0) * 100)}%`;
     }
     const lap = clamp(p.lap + 1, 1, race.laps);
     if (hc.lap !== lap) {

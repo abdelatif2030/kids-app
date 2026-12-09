@@ -92,6 +92,7 @@ export class Car {
     this.driftDir = 0;
     this.yaw = 0; // visual yaw relative to the road (drift angle)
     this.bump = 0; // visual squash after a bump
+    this.boostCharge = 0; // ROUND 4 item 3: boost meter (fills by clean driving + bumping friends)
     this.mass = 1; // heavier cars push lighter ones in a bump
     this.roll = 0; // body lean (radians, + = leaning right), a spring-damper driven by cornering
     this.vroll = 0;
@@ -261,7 +262,7 @@ export class Race {
       return;
     }
     if (this._startCharge !== undefined) {
-      if (this._startCharge > 0.4) this._giveBoost(this.player, 1.0, 0.8);
+      if (this._startCharge > 0.4) { this._giveBoost(this.player, 1.0, 0.8); this.emit('perfectStart', { car: this.player.id }); } // ROUND 4 item 3: perfect start
       this._startCharge = undefined;
     }
     this.time += dt;
@@ -287,6 +288,12 @@ export class Race {
     this._pickups(dt);
     this._hazardHits();
     this._places();
+    // ROUND 4 item 3: the boost meter fills by clean driving; when full it gifts a gentle boost
+    const pp = this.player;
+    if (!pp.finished) {
+      if (pp.v > 8 && pp.spin <= 0) pp.boostCharge = Math.min(1, (pp.boostCharge || 0) + dt * 0.12);
+      if (pp.boostCharge >= 1) { pp.boostCharge = 0; pp.boost = Math.max(pp.boost, 0.9); if ((pp.boostPower || 0) < 1.4) pp.boostPower = 1.4; this.emit('boostReady', { car: pp.id }); }
+    }
     this._respawnBoxes(dt);
   }
 
@@ -649,7 +656,10 @@ export class Race {
           a.vbounce += 1.1 * wa * 2 * impact; b.vbounce += 1.1 * wb * 2 * impact;
           a.vroll += -nx * 0.9 * wa * 2; b.vroll += nx * 0.9 * wb * 2;
           a.bump = b.bump = impact;
-          if (a.isPlayer || b.isPlayer) this.emit('bump', { a: a.id, b: b.id, power: Math.abs(a.v - b.v) });
+          if (a.isPlayer || b.isPlayer) {
+            this.emit('bump', { a: a.id, b: b.id, power: Math.abs(a.v - b.v) });
+            if (!this.player.finished) this.player.boostCharge = Math.min(1, (this.player.boostCharge || 0) + 0.15); // bumping a friend fills the boost meter
+          }
         }
       }
     }

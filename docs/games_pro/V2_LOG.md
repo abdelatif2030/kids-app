@@ -203,5 +203,7 @@
 
 - 2026-12-09 h83 — ROUND 4 item 2: **weather & time** — fireflies glow at night in relax/free-roam (drift softly, reduce-motion safe, low-tier skip); pinned the day→dusk→night cycle, rain/snow/petals weather and the puddle soft-slide. `test/weather2.test.js` (2 tests). `npm test` 270 green, build 332.8 KB.
 
+- 2026-12-09 h84 — ROUND 4 item 3: **driving depth** — a boost meter fills by clean driving + bumping friends and auto-boosts when full (HUD bar); perfect start (hold at GO) shows «انطلاقة مثالية! 🚀» + rocket + confetti. `test/driving3.test.js` (4 tests). `npm test` 274 green, build 334.1 KB. PARTIAL: adaptive wall-hit steering assist.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.

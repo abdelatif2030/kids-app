@@ -13,6 +13,7 @@ const S = {
   firstWin: ['أول فوز! 🎉', 'First win! 🎉'],
   sillyCheer: ['يا سلام عليك يا بطل! 🙌', 'High five, champ! 🙌'],
   lastLapBanner: ['آخر لفة! 🏁', 'Final lap! 🏁'],
+  perfectStart: ['انطلاقة مثالية! 🚀', 'Perfect start! 🚀'],
   race: ['يلا نتسابق!', "Let's race!"],
   back: ['رجوع', 'Back'],
   exit: ['خروج', 'Exit'],
