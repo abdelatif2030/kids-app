@@ -113,7 +113,7 @@ export function h(tag, attrs = {}, ...kids) {
   return e;
 }
 
-export const ANIMAL_EMOJI = { raccoon: '🦝', bunny: '🐰', cat: '🐱', bear: '🐻', fox: '🦊', panda: '🐼' };
+export const ANIMAL_EMOJI = { raccoon: '🦝', bunny: '🐰', cat: '🐱', bear: '🐻', fox: '🦊', panda: '🐼', lion: '🦁', elephant: '🐘', giraffe: '🦒', penguin: '🐧', monkey: '🐵', turtle: '🐢' };
 export const ITEM_EMOJI = { rocket: '🚀', shield: '🛡️', blast: '💥', magnet: '🧲' };
 export const TRACK_EMOJI = { pier: '🎡', lanterns: '🏮', stars: '🎢', pier2: '🎠', lanterns2: '🎪', stars2: '🚀', moulid: '🎈', luxor: '🏛️', matrouh: '🏖️' };
 export const TRACK_BG = {

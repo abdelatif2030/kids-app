@@ -9,6 +9,12 @@ export const RACERS = [
   { id: 'bear', ar: 'دُبدوب', en: 'Dubdub', animal: 'bear', body: 0x9775fa, accent: 0xffd43b, price: 350, trait: 'speed' },
   { id: 'fox', ar: 'ثعلوب', en: 'Foxy', animal: 'fox', body: 0xff6b6b, accent: 0xfff3bf, price: 500, trait: 'speed' },
   { id: 'panda', ar: 'بَندا', en: 'Panda', animal: 'panda', body: 0x69db7c, accent: 0x343a40, price: 650, trait: 'grip' },
+  { id: 'lion', ar: 'سِباع', en: 'Simba', animal: 'lion', body: 0xffc94d, accent: 0xd9480f, price: 750, trait: 'speed' },
+  { id: 'elephant', ar: 'دُلْدُل', en: 'Duldule', animal: 'elephant', body: 0x9aa7ff, accent: 0xffd8a8, price: 800, trait: 'balanced' },
+  { id: 'giraffe', ar: 'زَقْزوق', en: 'Zaqzoq', animal: 'giraffe', body: 0xffd43b, accent: 0x8a5a00, price: 850, trait: 'grip' },
+  { id: 'penguin', ar: 'بَطْبَط', en: 'Batbat', animal: 'penguin', body: 0x4dabf7, accent: 0xfff3bf, price: 900, trait: 'turbo' },
+  { id: 'monkey', ar: 'قِرْدود', en: 'Qirdud', animal: 'monkey', body: 0xb197fc, accent: 0xffe066, price: 950, trait: 'balanced' },
+  { id: 'turtle', ar: 'سُلْسول', en: 'Sulsool', animal: 'turtle', body: 0x63e6be, accent: 0x0b7285, price: 1000, trait: 'grip' },
 ];
 
 export const TRAITS = {
@@ -29,6 +35,12 @@ export const PERSONALITIES = {
   bear: { mass: 1.25, careful: 0.1, bold: 0.3, bumper: 1.0, mistake: 0.6 },
   fox: { mass: 1.0, careful: 0.1, bold: 0.8, bumper: 0.4, mistake: 0.7 },
   panda: { mass: 1.15, careful: 0.8, bold: 0.1, bumper: 0.2, mistake: 0.4 },
+  lion: { mass: 1.1, careful: 0.1, bold: 0.9, bumper: 0.3, mistake: 0.5 },
+  elephant: { mass: 1.3, careful: 0.2, bold: 0.2, bumper: 1.0, mistake: 0.5 },
+  giraffe: { mass: 1.05, careful: 0.9, bold: 0.1, bumper: 0.1, mistake: 0.6 },
+  penguin: { mass: 0.85, careful: 0.4, bold: 0.5, bumper: 0.2, mistake: 0.8 },
+  monkey: { mass: 0.9, careful: 0.2, bold: 0.9, bumper: 0.5, mistake: 1.0 },
+  turtle: { mass: 1.2, careful: 1.0, bold: 0.0, bumper: 0.0, mistake: 0.3 },
 };
 
 export const UPGRADES = [

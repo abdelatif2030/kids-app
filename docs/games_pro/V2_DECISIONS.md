@@ -92,5 +92,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   reduce-motion safe). A full open free-roam map is out of scope for this pass; weather and puddle soft-slides already work per track.
 - **Invented: finish fireworks show is a 6-burst volley inside the 2.4 s finish window**, off for reduce-motion; relax drive uses the calm
   menu music bed and silences the engine so it stays restful.
+- **Extra #5: "more cars" = 12 selectable racers, but the race still fields 6** (player + five rivals, `.slice(0,5)`). This adds choice in the
+  garage without changing the grid/HUD/test assumptions; paints/hats/horns/trails are still TODO.
 
 

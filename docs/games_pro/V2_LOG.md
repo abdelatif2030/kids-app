@@ -85,5 +85,8 @@
 - 2026-12-09 h26 — Invented extras: a **finish fireworks show** (short 6-burst volley, off for reduce-motion) and a **calm audio bed for
   Relax drive** (menu music, engine silenced). `npm test` 123 green, build 283.1 KiB (289,915 B). Tag `v2-invent1`, pushed. Next:
   more inventions / attempt #5 cars or #6 two-player.
+- 2026-12-09 h27 — Extra backlog #5 (slice): **12 selectable racers** (added lion/elephant/giraffe/penguin/monkey/turtle, each with a
+  personality); a race still fields exactly 6 (player + 5 rivals, sliced) so the HUD/robots are unchanged. `npm test` 124 green, build
+  284.4 KiB (291,243 B). Tag `v2-x5-racers`, pushed. Next: continue inventing / attempt #6 follow-the-leader.
 
 
