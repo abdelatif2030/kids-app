@@ -1,0 +1,76 @@
+# V2 checklist — honest audit (2026-12-09, overnight)
+
+Sources: `DIRECTIVE_carnival_race_v2.md` (phases 1-5), `DIRECTIVE_carnival_race_overnight.md` (extra backlog 1-7),
+`DIRECTIVE_carnival_race_overnight_PLUS.md` (depth backlog A.1-A.12, B, C). Legend: **DONE** (built and tested, commit/tag
+given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started).
+
+> Rule I am holding myself to: nothing is marked DONE unless `npm test` covers it and it is actually wired in `main.js`.
+> Scaffolding that is imported but never used is PARTIAL, not DONE.
+
+## Phases 1-5 (DIRECTIVE_carnival_race_v2.md)
+
+### Phase 1 — feel of driving — **DONE** (tag `v2-phase-1`)
+- Suspension & body roll (lean/dip/bounce, reduced-motion aware) — DONE (`_placeCars`, `feel.test.js`).
+- Real grip model (slip, drift assist for age 3, counter-steer, speed-sensitive steering) — DONE (`race.js`, `feel.test.js`).
+- Bumper collisions (mass impulse, soft rebound, spin, sparks, squash, boing, never stuck) — DONE (`race.test.js` "never stuck").
+- Camera (look-ahead, speed pull-back, damping, chase/high) — DONE (`camera.test.js`).
+- AI personalities + invisible rubber-banding + human mistakes — DONE (`PERSONALITIES`, `feel.test.js`).
+- Deterministic sim tests + robot finishes easy & normal — DONE (`race.test.js` all 9 tracks).
+
+### Phase 2 — living world — **DONE** (tag `v2-phase-2`); a few items use deliberate cheap proxies
+- Lighting warm key / glow / fog / depth — DONE. Soft shadows = fake contact blobs (decision); "bloom-lite" = existing additive glow (decision).
+- Neon signs / wet-ground reflections — PARTIAL (additive sheen on water; no true neon signage or wet reflection pass — cheap by decision).
+- Materials painted metal / clear-coat / rubber / fabric — PARTIAL (car models are multi-part shapes; no explicit clear-coat/fabric material pass).
+- Set dressing: crowd, balloons, flags, fireworks, moving rides, birds, water — DONE (crowd reacts, carousel, ferris, birds, water sheen, fireworks). Vendors / confetti cannons — TODO.
+- Per-track place / time / weather — DONE (9 tracks, rain/snow/petals/clear; `phase2.test.js`).
+- Performance tiers auto-drop — PARTIAL (`quality.low` + dynamic pixel-ratio; no multi-step hysteresis).
+
+### Phase 3 — synthesised sound — **DONE** (tag `v2-phase-3`)
+- Gear-step engine, tyre squeal on slip, spring creak, crowd murmur + cheer, voice ducking, last-lap bright layer, per-track tempo — DONE (`phase3.test.js`).
+- Music in layers (calm / rhythm / last-lap bright), mute + volume everywhere — DONE (bright layer + ducking; master mute).
+- Voice via existing clips + shared VoiceCoach — DONE (no new voices generated; extras listed in `V2_VOICE_REQUESTS.md`).
+
+### Phase 4 — more to play (modes, garage, progression) — **PARTIAL**
+- Modes exist as entry buttons (`startMode`) + ghost recording — PARTIAL: results screen is **not** mode-aware — cup never advances/scores,
+  trial best time not saved, party tickets not awarded, ghost never written to `save.ghost`. Free Roam — TODO.
+- Garage: buy racers + upgrades + turntable — DONE. Paint jobs / decals / horns / hats / wheels / light trails — TODO.
+- Results: stars DONE; **stickers never awarded or shown** (`awardSticker`/`STICKERS` imported but unused; no album) — TODO; finish celebration — TODO.
+- Difficulty: `difficultyFlags` exists but **no parent UI to set it** (always 'normal'); auto-easy for age 3 — DONE.
+- First-time picture tutorial (skippable, once) — DONE.
+
+### Phase 5 — polish, accessibility, proof — **PARTIAL**
+- HUD/menus pictures-first, big targets, RTL, safe areas — PARTIAL (RTL `dir`, `.cr-safe`, big buttons; not audited on all screens).
+- Accessibility: reduced motion DONE, mute DONE, pause on app-switch DONE, keyboard DONE; colour-blind rival livery — TODO; large-text option — TODO.
+- Robustness: `normalizeSave` DONE, audio unlock (`ios_audio.js`) DONE, visibility pause DONE; rotate/resize/low-memory sweep — PARTIAL/unverified.
+- Proof: headless Chrome screenshots at 4 sizes + 4x CPU frame time — **TODO** (no browser/GPU in this session; will state honestly).
+
+## Depth backlog A (DIRECTIVE_carnival_race_overnight_PLUS.md)
+
+- **A.1 Tracks (to 8, each with a gentle unique gimmick)** — PARTIAL. 9 tracks exist, but they differ only by layout/hazards, not by the
+  suggested gentle gimmicks (moving bridge, light tunnel, puddle slide, hill jump, ride pass-through, cheer zone). Add per-track gimmicks.
+- **A.2 12 racers + paints/decals/horns/hats/wheels/trails + garage turntable** — PARTIAL. 6 racers + turntable + upgrades; no paints/decals/horns/hats; racer count 6 not 12.
+- **A.3 6 named rivals, personality, reaction line, colour-blind-safe livery, invisible rubber-band, friendly rivalry** — PARTIAL (6 personalities + rubber-band + mass); named rival captions / reaction lines / CB livery — TODO.
+- **A.4 Race variety: cups, time trial+ghost, party arena, free roam, parade/convoy, photo spot, mini-challenges** — PARTIAL (cup/trial/party scaffolds only; free roam/parade/photo/mini — TODO).
+- **A.5 Power-ups & tricks (boost, shield, magnet, confetti nudge, spring pad, rainbow shortcut)** — PARTIAL (boost/shield/rocket/blast exist; magnet/confetti/spring/rainbow — TODO).
+- **A.6 Reward & sticker system + album + celebration** — PARTIAL (data model only; awarding/album/celebration TODO).
+- **A.7 Tutorial/onboarding 40 s + parent info card** — PARTIAL (tutorial DONE; parent info card TODO).
+- **A.8 Parent settings: difficulty, camera, reduced motion, sound/music/voice volumes, steering assist, left/right-handed, show/hide tutorial** — PARTIAL (camera + motion only).
+- **A.9 Sound & music per track (organ/bells/crowd/sea/wind), stingers, loop points, headroom, ducking** — PARTIAL (layered music + ducking + per-track tempo DONE; distinct per-track ambience beds — TODO).
+- **A.10 Visual finish: bloom-lite, neon, wet reflections, fireworks, confetti cannons, day/night in free roam, title orbit, fades** — PARTIAL/TODO (fireworks + additive glow exist; title orbit / fades / day-night / confetti cannons — TODO).
+- **A.11 Performance & tiers: auto tier-drop with hysteresis, pooling, instancing, no hot-path allocs, memory stable 15 min** — PARTIAL (crowd instanced; no hysteresis/pooling/memory proof yet).
+- **A.12 Accessibility & robustness on every screen** — PARTIAL (see Phase 5).
+
+## B — tests and proof — **PARTIAL**
+- Deterministic test per feature — PARTIAL (feel/camera/phase2/phase3 exist; per-mode, per-power-up, per-gimmick tests TODO).
+- Robot finishes every track in every mode on easy & normal — PARTIAL (single-race robot on all 9 tracks DONE; cup/trial/party robot TODO).
+- 10-minute no-stuck / no-leak test — TODO.
+- Headless Chrome screenshots at 4 sizes (kept outside repo) — TODO (no browser in session).
+
+## C — quality loop — **TODO** (started once A is exhausted; repeat until 07:00)
+
+## Extra backlog (first overnight file, items 1-7)
+Mapped onto A/B/C above: item 1 = A-quality review (robot per mode); item 2 = A.11; item 3 = A.1/A.2; item 4 = A.7;
+item 5 = A.12; item 6 = Phase 5 robustness; item 7 = `V2_FINAL_REPORT.md` (written at 07:00).
+
+---
+_This checklist is updated after every item below; see `V2_LOG.md` for the running timeline._

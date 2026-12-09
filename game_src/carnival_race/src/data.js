@@ -48,7 +48,38 @@ export const placeStars = (place) => (place === 1 ? 3 : place <= 3 ? 2 : 1);
 export const LAPS = 2;
 
 export function emptySave() {
-  return { v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {}, cameraView: 'chase' };
+  return {
+    v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {},
+    cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {},
+  };
+}
+
+// Stickers are little "fun firsts" — silly Arabic captions, one per first, never taken away. Not stars.
+export const STICKERS = [
+  { id: 'first_finish', ar: 'أول سباق!', en: 'First race', emoji: '🏁' },
+  { id: 'first_lap', ar: 'لفة كاملة!', en: 'First lap', emoji: '⏱️' },
+  { id: 'first_bump', ar: 'بووم!', en: 'First bump', emoji: '💥' },
+  { id: 'first_podium', ar: 'على المنصة!', en: 'On the podium', emoji: '🥉' },
+  { id: 'first_win', ar: 'إنت الأول!', en: 'First win', emoji: '🏆' },
+  { id: 'first_party', ar: 'حفلة البومب!', en: 'Bumper party', emoji: '🎉' },
+  { id: 'first_trial', ar: 'سباق الوقت!', en: 'Time trial', emoji: '⏰' },
+  { id: 'first_cup', ar: 'كأس الملاهي!', en: 'Funfair cup', emoji: '🏅' },
+];
+export function awardSticker(save, id) {
+  if (!STICKERS.some((x) => x.id === id)) return false;
+  if (!Array.isArray(save.stickers)) save.stickers = [];
+  if (save.stickers.includes(id)) return false;
+  save.stickers.push(id);
+  return true;
+}
+
+/** Map the parent difficulty setting (easy / normal / challenge) to the race flags. Normal keeps the age-based easy rule. */
+export function difficultyFlags(save, ageEasy) {
+  const d = (save && save.difficulty) || 'normal';
+  return {
+    easy: d === 'easy' ? true : d === 'challenge' ? false : !!ageEasy,
+    rivalBoost: d === 'challenge' ? 0.8 : 0,
+  };
 }
 
 /** Accepts whatever the host stored (maybe nothing, maybe damaged) and returns a valid save. */
@@ -70,6 +101,24 @@ export function normalizeSave(raw) {
   // Parent preferences (optional, old saves simply keep the defaults): camera view and a forced reduce-motion.
   if (raw.cameraView === 'high') s.cameraView = 'high';
   if (raw.reduceMotion === true) s.reduceMotion = true;
+  // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
+  if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;
+  if (raw.tutorialDone === true) s.tutorialDone = true;
+  if (Array.isArray(raw.stickers)) {
+    const known = new Set(STICKERS.map((x) => x.id));
+    s.stickers = [...new Set(raw.stickers.filter((x) => typeof x === 'string' && known.has(x)))].slice(0, STICKERS.length);
+  }
+  if (raw.ghost && typeof raw.ghost === 'object') {
+    for (const [k, v] of Object.entries(raw.ghost)) {
+      if (Array.isArray(v)) s.ghost[k] = v.filter((q) => q && Number.isFinite(q.s) && Number.isFinite(q.x)).slice(0, 6000);
+    }
+  }
+  if (raw.cupBest && typeof raw.cupBest === 'object') {
+    for (const [k, v] of Object.entries(raw.cupBest)) if (Number.isFinite(v)) s.cupBest[k] = Math.max(0, Math.floor(v));
+  }
+  if (raw.trialBest && typeof raw.trialBest === 'object') {
+    for (const [k, v] of Object.entries(raw.trialBest)) if (Number.isFinite(v) && v > 0) s.trialBest[k] = Math.min(9999, v);
+  }
   if (raw.best && typeof raw.best === 'object') {
     for (const [k, v] of Object.entries(raw.best)) if (Number.isFinite(v)) s.best[k] = n(v, 1, 6, 6);
   }

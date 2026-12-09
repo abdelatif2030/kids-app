@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 //   post(message): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
-import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer } from './data.js';
+import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker } from './data.js';
 import { TrackPath } from './track.js';
 import { Race } from './race.js';
 import { World, makeSky, mergeByMaterial } from './world.js';
@@ -67,6 +67,14 @@ class Game {
     // Camera view for parents: 'chase' (default, low and close) or 'high' (higher and further back).
     // A parent can switch it from the menu gear and the choice is remembered with this profile.
     this.cameraView = (this.save.cameraView || config.cameraView) === 'high' ? 'high' : 'chase';
+    // Phase 4: race modes (single race / cup / time trial / party), ghost recording and playback state.
+    this.raceMode = 'race';
+    this.cup = null;
+    this._ghostRec = null;
+    this._ghostData = null;
+    this._ghostIdx = 0;
+    this.ghostObj = null;
+    this._tutorialShown = false;
 
     if (!document.getElementById('cr-style')) document.head.append(h('style', { id: 'cr-style', text: CSS }));
     this.root = h('div', { class: 'cr-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -327,6 +335,11 @@ class Game {
         h('div', { class: 'cr-title' }, t('title')),
         h('div', { class: 'cr-sub' }, t('pickTrack')),
         h('div', { class: 'cr-tracks' }, tracks),
+        h('div', { style: 'display:flex;gap:calc(var(--u)*2);justify-content:center;margin-top:calc(var(--u)*2)' },
+          h('button', { class: 'cr-btn small gold', onclick: () => this.startMode('cup') }, '🏆 ', t('cup')),
+          h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('trial') }, '⏱️ ', t('trial')),
+          h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('party') }, '🎉 ', t('party')),
+        ),
       ),
       // One big Play button + a picture-and-word "how to drive" strip, so a pre-reader can start on their own.
       h('div', { class: 'cr-bottom', style: 'justify-content:center;align-items:center;flex-wrap:nowrap;bottom:calc(var(--u)*1.6)' },
@@ -335,6 +348,40 @@ class Game {
         h('div', { class: 'cr-howto' }, h('span', { class: 'hand' }, this.easy ? '👉' : '👆'), this.easy ? t('holdEasy') : t('hold'))),
     );
     this.layer.append(safe, this._toastEl());
+    if (!this.save.tutorialDone) this._showTutorial();
+  }
+
+  /** First-time picture tutorial (shown once, skippable; never again after done). */
+  _showTutorial() {
+    const card = h('div', { class: 'cr-safe', style: 'position:absolute;inset:0;z-index:40;background:rgba(20,10,50,.72);display:flex;align-items:center;justify-content:center' },
+      h('div', { class: 'cr-col', style: 'gap:calc(var(--u)*3);background:linear-gradient(180deg,#3b1f7a,#7b2f8f);border-radius:calc(var(--u)*4);padding:calc(var(--u)*5);max-width:calc(var(--u)*90);text-align:center;box-shadow:0 calc(var(--u)*2) calc(var(--u)*8) rgba(0,0,0,.5)' },
+        h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*7)' }, t('tutorialTitle')),
+        h('div', { style: 'font-size:calc(var(--u)*11);line-height:1.1' }, '👉 🏎️ 💨'),
+        h('div', { class: 'cr-sub', style: 'margin:0;font-size:calc(var(--u)*4)' }, this.easy ? t('holdEasy') : t('hold')),
+        h('div', { class: 'cr-row', style: 'justify-content:center;gap:calc(var(--u)*3)' },
+          h('button', { class: 'cr-btn gold', onclick: () => { this.save.tutorialDone = true; this._saveNow(); this._voiceSay('go'); this.startRace(this._playNextIndex()); } }, '🏁 ', t('tutorialStart')),
+          h('button', { class: 'cr-btn small', onclick: () => { this.save.tutorialDone = true; this._saveNow(); } }, t('tutorialSkip')),
+        ),
+      ),
+    );
+    this.layer.append(card);
+  }
+
+  /** Start one of the optional calm modes: 'cup' (3 tracks, points), 'trial' (time + ghost), 'party' (bump fun). */
+  startMode(mode) {
+    const unlocked = Math.max(1, this.save.unlocked);
+    const firstIdx = this._playNextIndex();
+    if (mode === 'cup') {
+      const tracks = [];
+      for (let i = 0; i < TRACKS.length && tracks.length < 3; i++) if (i < unlocked) tracks.push(i);
+      while (tracks.length < 3) tracks.push(tracks[tracks.length - 1] ?? 0);
+      this.cup = { tracks, race: 0, points: 0 };
+      this.startRace(tracks[0], 'cup');
+    } else if (mode === 'trial') {
+      this.startRace(firstIdx, 'trial');
+    } else {
+      this.startRace(firstIdx, 'party');
+    }
   }
 
   // ---- garage -------------------------------------------------------------------------------------------------
@@ -406,17 +453,22 @@ class Game {
 
   // ---- race ---------------------------------------------------------------------------------------------------
 
-  startRace(index) {
+  startRace(index, mode = 'race') {
     this._endRace();
     this.trackIndex = index;
+    this.raceMode = mode;
     const def = TRACKS[index];
     const track = new TrackPath(def);
+    const df = difficultyFlags(this.save, this.easy);
+    this._raceEasy = df.easy;
+    const laps = mode === 'trial' || mode === 'party' ? 1 : undefined;
     const race = new Race(track, {
       racerId: this.save.selected,
       upgrades: this.save.upgrades,
-      easy: this.easy,
-      difficulty: def.difficulty,
+      easy: df.easy,
+      difficulty: def.difficulty + df.rivalBoost,
       seed: (Date.now() % 100000) + index,
+      ...(laps ? { laps } : {}),
     });
     const scene = new THREE.Scene();
     // Backdrop panoramas: only pano1..pano6 exist as art, so later tracks reuse them in turn
@@ -457,10 +509,29 @@ class Game {
     const blast = new THREE.Mesh(new THREE.TorusGeometry(1, 0.25, 8, 40), new THREE.MeshBasicMaterial({ color: 0xffe066, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
     blast.visible = false;
     scene.add(blast);
+    // Phase 4: ghost (time-trial) — replay the saved best line as a translucent car.
+    this._ghostRec = [];
+    this._ghostIdx = 0;
+    this._ghostData = mode === 'trial' && Array.isArray(this.save.ghost[def.id]) && this.save.ghost[def.id].length > 4 ? this.save.ghost[def.id] : null;
+    this.ghostObj = null;
+    if (this._ghostData) {
+      const gm = this._carModel(this.save.selected);
+      gm.traverse((o) => {
+        if (o.isMesh && o.material) {
+          o.material = o.material.clone();
+          o.material.transparent = true;
+          o.material.opacity = 0.35;
+          o.material.depthWrite = false;
+        }
+      });
+      scene.add(gm);
+      this.ghostObj = { m: gm };
+    }
     this.r = { track, race, scene, world, carObjs, blast, blastT: 0, camPos: null, camUp: new THREE.Vector3(0, 1, 0), finishT: -1, lastToastBump: 0 };
     this.mode = 'race';
     this.paused = false;
     this.sound.setMode('race');
+    this.sound.setTrack(index);
     world.fireworks.onSpawn = () => this.sound.play('firework');
     this._buildHud();
     this._placeCamera(1);
@@ -671,10 +742,18 @@ class Game {
     if (race.phase === 'race') {
       this.sound.engine(true);
       this.sound.engineUpdate(race.player.v, race.player.boost > 0, race.player.airborne);
+      this.sound.tyre(race.player.slip);
     }
     r.world.update(dt, this.camera, this.reduceMotion);
     this._placeCars(dt);
     this._placeCamera(dt);
+    // Phase 4: record the player's line (ghost) and replay the saved best in a time trial.
+    if (this._ghostRec && race.phase === 'race') {
+      const p = race.player;
+      const last = this._ghostRec[this._ghostRec.length - 1];
+      if (!last || race.time - last.t >= 0.033) this._ghostRec.push({ t: +race.time.toFixed(3), s: +p.s.toFixed(3), x: +p.x.toFixed(3), h: +p.h.toFixed(3) });
+    }
+    if (this.ghostObj && this._ghostData) this._driveGhost(race.time);
     this._updateHud();
     if (r.blast.visible) {
       r.blastT += dt;
@@ -689,46 +768,49 @@ class Game {
     }
   }
 
+  /** Speak an Egyptian-Arabic line, ducking the music/ambience so it is heard clearly. */
+  _voiceSay(key) { this.sound.duck(1.2); this.voice.say(key); }
+
   _onEvent(e) {
     const r = this.r;
     const me = r.race.player.id;
     this._sfx(e, me);
     switch (e.type) {
       case 'count':
-        if (e.n >= 3) this.voice.say('count');
+        if (e.n >= 3) this._voiceSay('count');
         this.hud.count.textContent = num(e.n);
         break;
       case 'go':
-        this.voice.say('go');
+        this._voiceSay('go');
         this.hud.count.classList.add('word');
         this.hud.count.textContent = t('go');
         setTimeout(() => this.hud && this.hud.count && (this.hud.count.textContent = ''), 700);
         break;
       case 'lap':
-        this.voice.say('lap');
+        this._voiceSay('lap');
         this.toast(e.lap === r.race.laps ? t('lastLap') : `${t('lap')} ${num(e.lap)}`, 1.4);
         break;
       case 'lead':
-        this.voice.say('overtake');
+        this._voiceSay('overtake');
         this.toast(t('lead'), 1.2);
         break;
       case 'boost':
-        this.voice.say('nitro');
+        this._voiceSay('nitro');
         break;
       case 'ticket':
-        if (e.car === me) this.voice.say('pickup');
+        if (e.car === me) this._voiceSay('pickup');
         break;
       case 'spin':
-        if (e.car === me) { this.voice.say('bump'); this.toast(t('oops'), 0.9); }
+        if (e.car === me) { this._voiceSay('bump'); this.toast(t('oops'), 0.9); }
         break;
       case 'shieldPop':
         if (e.car === me) this.toast(t('shielded'), 1);
         break;
       case 'trick':
-        if (e.car === me) { this.voice.say('trick'); this.toast(t('trick'), 1); }
+        if (e.car === me) { this._voiceSay('trick'); this.toast(t('trick'), 1); }
         break;
       case 'driftBoost':
-        if (e.car === me && e.tier >= 2) { this.voice.say('nitro'); this.toast(t('drift'), 0.8); }
+        if (e.car === me && e.tier >= 2) { this._voiceSay('nitro'); this.toast(t('drift'), 0.8); }
         break;
       case 'bump':
         if (r.race.time - r.lastToastBump > 4) {
@@ -775,12 +857,12 @@ class Game {
       case 'spin': if (mine) S.play('spin'); break;
       case 'wall': if (mine) S.play('wall'); break;
       case 'jump': if (mine) S.play('jump'); break;
-      case 'land': if (mine) S.play('land'); break;
+      case 'land': if (mine) { S.play('land'); S.play('creak'); } break;
       case 'trick': if (mine) S.play('trick'); break;
       case 'driftTier': if (mine) S.play('driftTier', e.tier); break;
-      case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); break;
-      case 'lead': S.play('lead'); break;
-      case 'finish': S.engine(false); S.play('finish'); break;
+      case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); if (e.lap === this.r.race.laps) S.setBright(true); break;
+      case 'lead': S.play('lead'); S.cheer(); break;
+      case 'finish': S.engine(false); S.play('finish'); S.cheer(); break;
       default:
     }
   }
@@ -873,6 +955,26 @@ class Game {
     }
   }
 
+  _driveGhost(tt) {
+    const data = this._ghostData;
+    if (!data || !data.length) return;
+    let i = this._ghostIdx || 0;
+    while (i < data.length - 1 && data[i + 1].t <= tt) i++;
+    this._ghostIdx = i;
+    const a = data[i];
+    const b = data[Math.min(i + 1, data.length - 1)];
+    const k = b.t > a.t ? Math.max(0, Math.min(1, (tt - a.t) / (b.t - a.t))) : 0;
+    const s = a.s + (b.s - a.s) * k;
+    const x = a.x + (b.x - a.x) * k;
+    const h = a.h + (b.h - a.h) * k;
+    const tr = this.r.track;
+    tr.world(s, x, h, this.ghostObj.m.position);
+    const tv = tr.tangent(s);
+    const up = tr.upAt(s);
+    const rv = new THREE.Vector3().crossVectors(up, tv);
+    this.ghostObj.m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rv, up, tv));
+  }
+
   _updateHud() {
     const race = this.r.race;
     const p = race.player;
@@ -918,7 +1020,7 @@ class Game {
     this.sound.engine(false);
     this.sound.setMode('menu');
     if (place === 1) this.sound.play('win');
-    this.voice.say(place === 1 ? 'win' : 'lose');
+    this._voiceSay(place === 1 ? 'win' : 'lose');
     // the podium with the top three
     this.turntable.visible = false;
     this.podium.visible = true;

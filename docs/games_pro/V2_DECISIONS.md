@@ -26,4 +26,13 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   tier; the 'stars' and 'clear' tracks show none. Chosen over a particle texture atlas to stay within budget with no files.
 - **Phase 2: crowd = one instanced draw, all instances recomposed each frame (~150 tiny matrix ops).** Density halves on
   the low-end tier; carousel and birds are skipped there too.
+- **Phase 3: gear steps and tyre squeal are synthesised from the existing oscillators/noise buffer** — no files, no new
+  packages. Tyre squeal is a band-passed noise bed driven by the physics `slip`, silent when the car is straight.
+- **Phase 3: voice ducking lowers the music + crowd bed, not the voice.** The Egyptian-Arabic clips play through the shared
+  VoiceCoach (not our gains), so ducking our own buses is exactly what makes the line stand out. Restores after ~1.2 s.
+- **Phase 3: no new voice lines generated** (owner rule). Any nice-to-have lines are listed in `V2_VOICE_REQUESTS.md`; the
+  game currently reuses existing clips (generic lap for last lap, overtake for lead).
+- **Phase 3: per-track "ambience" is a small tempo offset** rather than separate recorded beds — keeps it synthesised and
+  in budget. The full organ tune already carries the carnival character.
+
 

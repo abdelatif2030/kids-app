@@ -7,4 +7,8 @@
 - 2026-12-09 h2 — Phase 2: added a reacting instanced crowd, per-track weather (rain/snow/petals), circling birds, an animated
   carousel, a moving water sheen and contact shadows under the cars; all scaled by the quality tier. `npm test` 53 green,
   build 247.8 KiB. Report written, tag `v2-phase-2`, pushed. Next: Phase 3 (synthesised sound).
+- 2026-12-09 h3 — Phase 3: gear-step engine, slip-driven tyre squeal, crowd murmur + cheer on lead/finish, spring creak,
+  voice ducking, last-lap bright layer, per-track tempo. `npm test` 58 green, build 250.0 KiB. Report + voice-requests
+  written, tag `v2-phase-3`, pushed. Next: Phase 4 (modes and garage).
+
 

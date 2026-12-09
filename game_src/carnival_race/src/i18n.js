@@ -58,6 +58,27 @@ const S = {
   motionNormal: ['عادية', 'Normal'],
   motionLess: ['أقل', 'Less'],
   close: ['تمام', 'Done'],
+  // Phase 4: modes, difficulty, tutorial, stickers.
+  modes: ['الأوضاع', 'Modes'],
+  cup: ['كأس الملاهي', 'Funfair Cup'],
+  trial: ['سباق الوقت', 'Time Trial'],
+  party: ['حفلة البومب', 'Bumper Party'],
+  difficulty: ['الصعوبة', 'Difficulty'],
+  diffEasy: ['سهل', 'Easy'],
+  diffNormal: ['عادي', 'Normal'],
+  diffChallenge: ['تحدي', 'Challenge'],
+  bestTime: ['أحسن وقت', 'Best time'],
+  ghost: ['الشبح', 'Ghost'],
+  cupPoints: ['نقاط', 'Points'],
+  tutorialTitle: ['بص كده!', 'Like this!'],
+  tutorialStart: ['يلا نلعب!', "Let's play!"],
+  tutorialSkip: ['تخطي', 'Skip'],
+  stickers: ['ملصقاتي', 'My stickers'],
+  newSticker: ['ملصق جديد!', 'New sticker!'],
+  partyTickets: ['تذاكر الحفلة', 'Party tickets'],
+  nextCup: ['السباق الجاي في الكأس', 'Next cup race'],
+  cupDone: ['خلصت الكأس!', 'Cup finished!'],
+  noTimer: ['من غير وقت', 'No clock'],
 };
 
 let lang = 'ar';

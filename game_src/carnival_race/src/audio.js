@@ -32,6 +32,8 @@ export class Sound {
     this.mode = 'off'; // 'menu' | 'race' | 'off'
     this.engineOn = false;
     this._timer = null;
+    this.trackTempo = 0; // small per-track tempo change
+    this.bright = false; // last-lap brightness layer
   }
 
   /** Must be called from a tap or key press (browsers only allow sound after one). */
@@ -131,13 +133,23 @@ export class Sound {
     if (this.mode === mode && !force) return;
     this.mode = mode;
     if (!this.ctx) return;
-    this.tempo = mode === 'race' ? 138 : 104;
+    this.bright = false;
+    this.tempo = (mode === 'race' ? 138 : 104) + (this.trackTempo || 0);
     this.step = 0;
     this.nextTime = this.ctx.currentTime + 0.1;
     this.melodyIndex = 0;
     this.melodyTime = this.nextTime;
-    if (mode !== 'race') this.engine(false);
+    if (mode !== 'race') { this.engine(false); this.ambience(false); }
   }
+
+  /** A small per-track tempo change so every fairground feels a little different. */
+  setTrack(index) {
+    this.trackTempo = [0, 2, -2, 1, 3, -3, 2, -1, 1][((index % 9) + 9) % 9];
+    if (this.ctx && this.mode !== 'off') this.setMode(this.mode, true);
+  }
+
+  /** Last-lap brightness: adds a bright bell counter-melody layer over the tune. */
+  setBright(on) { this.bright = !!on; }
 
   dispose() {
     clearInterval(this._timer);
@@ -271,6 +283,8 @@ export class Sound {
           this._noiseHit(t, 0.12, 0.12, 'bandpass', 1800, 0.8, this.music);
         }
         this._noiseHit(t, 0.04, inBar % 2 ? 0.035 : 0.05, 'highpass', 7000, 0.7, this.music);
+        // last lap: a bright bell counter-melody on the off-beats lifts the tune
+        if (this.bright && inBar % 2 === 0) this.bell(chord[0] + 24, t, 0.03, this.music, 0.25);
       } else {
         // the menu: a soft waltz-like music box
         if (inBar === 0) this.bell(root + 12, t, 0.07, this.music, 1.2);
@@ -322,7 +336,9 @@ export class Sound {
       e.o1.stop(c.currentTime + 0.4);
       e.o2.stop(c.currentTime + 0.4);
       this._eng = null;
+      if (this._tyre) this._tyre.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.1);
     }
+    this.ambience(on);
   }
 
   /** speed in m/s, boosting, on the road or flying */
@@ -330,11 +346,84 @@ export class Sound {
     if (!this._eng) return;
     const c = this.ctx;
     const t = c.currentTime;
-    const f = 48 + v * 3.4 + (boost ? 30 : 0) + (air ? 25 : 0);
-    this._eng.o1.frequency.setTargetAtTime(f, t, 0.06);
-    this._eng.o2.frequency.setTargetAtTime(f, t, 0.06);
+    // gear-like pitch steps: the note climbs within a gear, then drops as it shifts up
+    const gear = Math.min(4, Math.floor(v / 7));
+    const inGear = (v - gear * 7) / 7;
+    const f = 46 + gear * 13 + inGear * 26 + (boost ? 30 : 0) + (air ? 25 : 0);
+    this._eng.o1.frequency.setTargetAtTime(f, t, 0.05);
+    this._eng.o2.frequency.setTargetAtTime(f, t, 0.05);
     this._eng.lp.frequency.setTargetAtTime(380 + v * 45 + (boost ? 900 : 0), t, 0.08);
     this._eng.g.gain.setTargetAtTime(0.025 + Math.min(0.045, v * 0.0018), t, 0.1);
+  }
+
+  _buildTyre() {
+    const c = this.ctx;
+    const s = c.createBufferSource();
+    s.buffer = this.noiseBuf;
+    s.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 2200;
+    f.Q.value = 9;
+    const g = c.createGain();
+    g.gain.value = 0.0001;
+    s.connect(f).connect(g).connect(this.sfx);
+    s.start();
+    this._tyre = { s, f, g };
+  }
+
+  /** Continuous tyre squeal, louder the more the car slides sideways (slip 0..1). */
+  tyre(slip) {
+    if (!this.ctx || !this.engineOn) return;
+    if (!this._tyre) this._buildTyre();
+    const t = this.ctx.currentTime;
+    const v = Math.max(0, Math.min(0.16, (slip || 0) * 0.22));
+    this._tyre.g.gain.setTargetAtTime(v, t, 0.06);
+    this._tyre.f.frequency.setTargetAtTime(1900 + (slip || 0) * 2400, t, 0.08);
+  }
+
+  _buildAmb() {
+    const c = this.ctx;
+    const s = c.createBufferSource();
+    s.buffer = this.noiseBuf;
+    s.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.frequency.value = 520;
+    f.Q.value = 0.5;
+    const g = c.createGain();
+    g.gain.value = 0.0001;
+    s.connect(f).connect(g).connect(this.sfx);
+    s.start();
+    this._amb = { s, f, g };
+  }
+
+  /** A low crowd-murmur bed under the race, louder with more crowd around. */
+  ambience(on) {
+    if (!this.ctx) return;
+    if (!this._amb) this._buildAmb();
+    this._amb.g.gain.setTargetAtTime(on ? 0.05 : 0.0001, this.ctx.currentTime, 0.35);
+  }
+
+  /** Duck the music and crowd for a moment so a spoken line is heard clearly. */
+  duck(secs = 1.2) {
+    if (!this.ctx) return;
+    const t = this.ctx.currentTime;
+    this.music.gain.cancelScheduledValues(t);
+    this.music.gain.setTargetAtTime(0.09, t, 0.05);
+    this.music.gain.setTargetAtTime(0.32, t + secs, 0.25);
+    if (this._amb) {
+      this._amb.g.gain.cancelScheduledValues(t);
+      this._amb.g.gain.setTargetAtTime(0.0001, t, 0.05);
+      this._amb.g.gain.setTargetAtTime(0.05, t + secs, 0.25);
+    }
+  }
+
+  /** A crowd cheer (on taking the lead or crossing the line). */
+  cheer() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + 0.005;
+    for (let i = 0; i < 3; i++) this._noiseHit(t + i * 0.12, 0.5 + Math.random() * 0.3, 0.1, 'bandpass', 1300 + Math.random() * 900, 0.7, this.sfx);
   }
 
   // ---- effects --------------------------------------------------------------------------------------------------
@@ -417,6 +506,11 @@ export class Sound {
         this._kick(t, 0.32, S);
         this._noiseHit(t, 0.1, 0.12, 'lowpass', 1200);
         break;
+      case 'creak':
+        // a little spring/suspension creak on landing or a hard bump
+        this._slide('triangle', 220, 150, t, 0.24, 0.05);
+        this._noiseHit(t, 0.06, 0.05, 'bandpass', 680, 4);
+        break;
       case 'trick':
         [84, 88, 91, 96, 100].forEach((n, i) => this.bell(n, t + i * 0.045, 0.09, S, 0.3));
         break;
@@ -432,6 +526,9 @@ export class Sound {
         break;
       case 'lead':
         [76, 79, 84].forEach((n, i) => this.organ(n, t + i * 0.08, i === 2 ? 0.4 : 0.1, 0.1, S));
+        break;
+      case 'cheer':
+        this.cheer();
         break;
       case 'finish':
         // fanfare and a cheering crowd
