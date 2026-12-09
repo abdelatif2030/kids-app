@@ -35,5 +35,8 @@
 - 2026-12-09 h10 — Backlog B: robot proof added (`test/robot.test.js`) — every track finishes on easy AND normal, single-lap
   trial/party length finishes, and a 6-lap long run has no NaN, no stuck cars and fixed pool sizes. `npm test` 85 green, build
   267.6 KiB. Tag `v2-b-robots`, pushed. Next: A.3 rival reactions, then the C quality loop.
+- 2026-12-09 h11 — Backlog A.3: the six named rivals now give a friendly reaction (name + emoji, text-only) when they bump the player,
+  and rival names/personalities are covered by tests. `npm test` 88 green, build 267.7 KiB (274,131 B). Tag `v2-a3-rivals`, pushed.
+  Next: C quality loop (Arabic strings re-read, rule re-check, fix worst feel issues found by the robot/toddler).
 
 

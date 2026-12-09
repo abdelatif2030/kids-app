@@ -908,7 +908,10 @@ class Game {
         this._awardStickers(['first_bump']);
         if (r.race.time - r.lastToastBump > 4) {
           r.lastToastBump = r.race.time;
-          this.toast(t('bump'), 0.6);
+          // a named rival gives a friendly reaction (text/emoji only — no new voice lines)
+          const otherId = e.a === me ? e.b : e.a;
+          const rr = RACERS.find((x) => x.id === otherId);
+          this.toast(rr ? `${name(rr)} ${['💥', '😄', '🎈', '😆'][this._bumpCount % 4]}` : t('bump'), 0.8);
         }
         break;
       case 'blast': {

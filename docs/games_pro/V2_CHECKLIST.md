@@ -50,7 +50,7 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
   gentle **puddle zones** (soft slide: `matrouh` beach, `lanterns` wet pier) and **cheer zones** (crowd cheers as you pass: `pier`,
   `stars`, `moulid`). Still TODO: a moving bridge / light-tunnel ride / ride you pass through / gentle-jump hill as *named* gimmicks.
 - **A.2 12 racers + paints/decals/horns/hats/wheels/trails + garage turntable** — PARTIAL. 6 racers + turntable + upgrades; no paints/decals/horns/hats; racer count 6 not 12.
-- **A.3 6 named rivals, personality, reaction line, colour-blind-safe livery, invisible rubber-band, friendly rivalry** — PARTIAL (6 personalities + rubber-band + mass); named rival captions / reaction lines / CB livery — TODO.
+- **A.3 6 named rivals, personality, reaction line, colour-blind-safe livery, invisible rubber-band, friendly rivalry** — **PARTIAL→mostly DONE**. 6 named rivals (Arabic+English) each with a full personality (mass/careful/bold/bumper/mistake) and invisible rubber-banding/varying skill; **a bump now shows the rival's name + a friendly emoji (text only, new)**; rivals are distinct animals (shape, not colour alone). TODO: dedicated reaction voice clips (not generated — see `V2_VOICE_REQUESTS.md`).
 - **A.4 Race variety: cups, time trial+ghost, party arena, free roam, parade/convoy, photo spot, mini-challenges** — PARTIAL (cup/trial/party scaffolds only; free roam/parade/photo/mini — TODO).
 - **A.5 Power-ups & tricks (boost, shield, magnet, confetti nudge, spring pad, rainbow shortcut)** — **PARTIAL→improved**. Have: boost
   (drift + rocket), bubble shield, rocket, blast (gentle nudge of nearby rivals), ramps (jumps), **ticket magnet (new)**. Still TODO:
