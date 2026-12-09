@@ -1473,11 +1473,9 @@ class Game {
   _placeCars(dt) {
     const r = this.r;
     const tr = r.track;
-    const tv = new THREE.Vector3();
-    const uv = new THREE.Vector3();
-    const rv = new THREE.Vector3();
-    const basis = new THREE.Matrix4();
-    const q = new THREE.Quaternion();
+    // Performance round 3 (ROUND 2 item 9): scratch objects reused every frame — no per-frame allocations in the hot loop.
+    const sc = this._scratch || (this._scratch = { tv: new THREE.Vector3(), uv: new THREE.Vector3(), rv: new THREE.Vector3(), basis: new THREE.Matrix4(), q: new THREE.Quaternion(), axis: new THREE.Vector3(0, 1, 0), euler: new THREE.Euler(), v: new THREE.Vector3() });
+    const { tv, uv, rv, basis, q, axis, euler } = sc;
     const tt = r.race.time;
     for (const o of r.carObjs) {
       const c = o.c;
@@ -1487,13 +1485,14 @@ class Game {
       rv.crossVectors(uv, tv);
       basis.makeBasis(rv, uv, tv);
       o.m.quaternion.setFromRotationMatrix(basis);
-      q.setFromAxisAngle(new THREE.Vector3(0, 1, 0), -c.yaw + c.spinAngle + (this.reduceMotion ? 0 : c.kick * 0.04));
+      q.setFromAxisAngle(axis, -c.yaw + c.spinAngle + (this.reduceMotion ? 0 : c.kick * 0.04));
       o.m.quaternion.multiply(q);
       // suspension: lean into turns (roll), dip and rock (pitch), hop after a landing or a bump
       // (held still for reduce-motion users, who get a steady car)
       const m = this.reduceMotion ? 0 : 1;
       if (m > 0) {
-        q.setFromEuler(new THREE.Euler(-c.pitch * m, 0, -c.roll * m));
+        euler.set(-c.pitch * m, 0, -c.roll * m);
+        q.setFromEuler(euler);
         o.m.quaternion.multiply(q);
         o.m.position.addScaledVector(uv, c.bounce * m);
       }
@@ -1608,8 +1607,9 @@ class Game {
     tr.world(s, x, h, this.ghostObj.m.position);
     const tv = tr.tangent(s);
     const up = tr.upAt(s);
-    const rv = new THREE.Vector3().crossVectors(up, tv);
-    this.ghostObj.m.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(rv, up, tv));
+    const sc = this._scratch || (this._scratch = { tv: new THREE.Vector3(), uv: new THREE.Vector3(), rv: new THREE.Vector3(), basis: new THREE.Matrix4(), q: new THREE.Quaternion(), axis: new THREE.Vector3(0, 1, 0), euler: new THREE.Euler(), v: new THREE.Vector3() });
+    sc.rv.crossVectors(up, tv);
+    this.ghostObj.m.quaternion.setFromRotationMatrix(sc.basis.makeBasis(sc.rv, up, tv));
   }
 
   _updateHud() {
