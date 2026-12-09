@@ -98,5 +98,5 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 11. Audio depth (per-track organ tunes, ride bells, balloon pops, sparkles, stereo pan, distance falloff) — TODO.
 12. Visual depth (fountains, dancing-crowd stage, finish fireworks show, lanterns, waving banners, vignette, title/results scenes) — TODO.
 13. Performance round 2 (tiers with hysteresis, instancing, pooled particles, atlas; 4x CPU numbers) — TODO.
-14. Full review of every Arabic string, RTL, English fallbacks, section-2 rules — TODO.
+14. Full review of every Arabic string, RTL, English fallbacks, section-2 rules — **DONE (core)** (`v2-x14-review`: an automated guard proves every `t('key')` used exists, every string has Arabic+English, every track/racer has its emoji/background; strings re-read; section-2 rules re-checked). Manual native-speaker proofread still recommended.
 15. Written play-through guide (`V2_PLAYTHROUGH.md`) — TODO.
