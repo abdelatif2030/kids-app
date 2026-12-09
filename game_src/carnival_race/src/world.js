@@ -852,7 +852,7 @@ function makeBirds(center) {
 }
 
 /** A spinning carousel (horses on poles) — one more ride that really turns. */
-function makeCarousel() {
+export function makeCarousel() {
   const g = new THREE.Group();
   g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 2, 24), mat(0xffd43b, 0x6b3a00, 0.2)), 0, 1, 0));
   g.add(at(new THREE.Mesh(new THREE.ConeGeometry(12.5, 6, 24), mat(0xff6b6b, 0x6b0000, 0.2)), 0, 9, 0));

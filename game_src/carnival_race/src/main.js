@@ -8,12 +8,13 @@ import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave
 import { panFor, gainForDistance } from './spatial.js';
 import { TrackPath } from './track.js';
 import { Race } from './race.js';
-import { World, makeSky, mergeByMaterial } from './world.js';
+import { World, makeSky, makeCarousel, mergeByMaterial } from './world.js';
 import { loadSprites, makeBillboardVehicle, loadGLBs } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const CARNIVAL_CLIPS = { go: 2, nitro: 3, overtake: 2, bump: 3, trick: 2, pickup: 2, lap: 2, win: 2, lose: 2, count: 1 };
-import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow, groundGlow, makeHat, makeWheelTrail } from './models.js';
+import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow, groundGlow, makeHat, makeWheelTrail, mat } from './models.js';
+import { Roam, ROAM_CHALLENGES, ROAM_HALF } from './roam.js';
 import { setLang, getLang, t, num, name, ordinal } from './i18n.js';
 import { CSS, h, ANIMAL_EMOJI, ITEM_EMOJI, TRACK_EMOJI, TRACK_BG } from './ui.js';
 import { Sound } from './audio.js';
@@ -426,6 +427,7 @@ class Game {
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('relax') }, '🚗 ', t('relax')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('roam') }, '🗺️ ', t('roam')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('two') }, '👫 ', t('two')),
+          h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('freeroam') }, '🏞️ ', t('freeroam')),
           h('button', { class: 'cr-btn small', onclick: () => this.startMode('follow') }, '🧸 ', t('follow')),
           h('button', { class: 'cr-btn small', onclick: () => this.showStickers() }, '⭐ ', t('stickers'), this.save.stickers && this.save.stickers.length ? ` ${num(this.save.stickers.length)}/${num(STICKERS.length)}` : ''),
           h('button', { class: 'cr-btn small', onclick: () => this.showAlbum() }, '📸 ', t('album')),
@@ -475,12 +477,132 @@ class Game {
       this.startRace(firstIdx, 'roam');
     } else if (mode === 'two') {
       this.startRace(firstIdx, 'two');
+    } else if (mode === 'freeroam') {
+      this.startRoam();
     } else if (mode === 'follow') {
       this.startRace(firstIdx, 'follow');
     } else {
       this.startRace(firstIdx, 'party');
     }
   }
+
+  // ---- true free-roam (ROUND 2 1b): open plaza, tickets, 5 mini-challenges, minimap ------------------------------
+  startRoam() {
+    this._endRace();
+    const roam = new Roam({ seed: (Date.now() % 100000) });
+    const scene = new THREE.Scene();
+    scene.add(makeSky());
+    scene.fog = new THREE.Fog(0x8a3f8f, 120, 460);
+    scene.add(new THREE.HemisphereLight(0xffe0f0, 0x4a3a7a, 1.25));
+    const sun = new THREE.DirectionalLight(0xfff0d0, 1.0); sun.position.set(60, 90, 40); scene.add(sun);
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(roam.half, 56), mat(0x4b3f8f));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
+    const carpet = new THREE.Mesh(new THREE.CircleGeometry(roam.half * 0.72, 48), mat(0x6a59d6, 0x6a59d6, 0.12));
+    carpet.rotation.x = -Math.PI / 2; carpet.position.y = 0.01; scene.add(carpet);
+    for (const r of roam.rides) { const c = makeCarousel(); c.position.set(r.x, 0, r.z); c.scale.setScalar(1.05); scene.add(c); r.obj = c; }
+    const bell = new THREE.Group();
+    { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 6, 8), mat(0x8a5a3a)); post.position.y = 3; bell.add(post);
+      const dome = new THREE.Mesh(new THREE.SphereGeometry(1.1, 12, 10), glow(0xffd43b)); dome.position.y = 6; dome.scale.set(1, 0.9, 1); bell.add(dome); }
+    bell.position.set(roam.bell.x, 0, roam.bell.z); scene.add(bell); roam.bell.obj = bell;
+    roam.golden.obj = glowSprite(0xffd43b, 8, 0.95); roam.golden.obj.position.set(roam.golden.x, 1.8, roam.golden.z); scene.add(roam.golden.obj);
+    roam.tickets.forEach((t) => { t.obj = glowSprite(0xffe066, 3, 0.9); t.obj.position.set(t.x, 1.2, t.z); scene.add(t.obj); });
+    roam.balloons.forEach((b) => { b.obj = glowSprite(0xff8cc6, 3.6, 0.95); b.obj.position.set(b.x, 3.2, b.z); scene.add(b.obj); });
+    roam.parade.objs = [0, 1, 2, 3].map(() => { const s = glowSprite(0xffa94d, 3, 0.9); scene.add(s); return s; });
+    const m = this._carModel(this.save.selected); this._applyLook(m); scene.add(m); roam.obj = m;
+    roam.scene = scene;
+    this.roam = roam;
+    this.mode = 'freeroam';
+    this.sound.setMode('menu'); this.sound.engine(false);
+    this._buildRoamHud();
+    this._placeRoamCamera(1);
+  }
+
+  _buildRoamHud() {
+    this._clearLayer();
+    const safe = h('div', { class: 'cr-safe' });
+    this.roamHud = {};
+    this.roamHud.tickets = h('span', {}, num(0));
+    safe.append(h('div', { class: 'cr-top' },
+      h('div', { class: 'cr-pill' }, h('span', { class: 'tk' }), this.roamHud.tickets),
+      h('div', { class: 'cr-row' }, this._muteBtn(),
+        h('button', { class: 'cr-round', 'aria-label': t('exit'), onclick: (e) => { e.stopPropagation(); this.showMenu(); } }, getLang() === 'en' ? '←' : '→'))));
+    this.roamHud.chips = {};
+    safe.append(h('div', { class: 'cr-row', style: 'margin-top:calc(var(--u)*10);gap:calc(var(--u)*1.4);flex-wrap:wrap;justify-content:center' },
+      ROAM_CHALLENGES.map((c) => { const el = h('div', { class: 'cr-pill', style: 'font-size:calc(var(--u)*3.2);opacity:.6' }, `${c.emoji} ${name(c)}`); this.roamHud.chips[c.id] = el; return el; })));
+    const cv = document.createElement('canvas'); cv.width = 130; cv.height = 130;
+    cv.setAttribute('style', 'position:absolute;right:calc(var(--u)*3);bottom:calc(var(--u)*3);width:calc(var(--u)*22);height:calc(var(--u)*22);border-radius:calc(var(--u)*2);border:calc(var(--u)*.6) solid #fff;background:rgba(29,18,80,.85);z-index:16');
+    safe.append(cv);
+    this.roamHud.map = cv; this.roamHud.ctx = cv.getContext('2d');
+    this.layer.append(safe, this._toastEl());
+  }
+
+  _placeRoamCamera() {
+    const p = this.roam.player;
+    const back = 12 + Math.min(1, p.v / 16) * 3;
+    this.camera.position.set(p.x - Math.sin(p.heading) * back, 11, p.z - Math.cos(p.heading) * back);
+    this.camera.up.set(0, 1, 0);
+    this.camera.lookAt(p.x, 1.2, p.z);
+    if (Math.abs(this.camera.fov - 60) > 0.1) { this.camera.fov = 60; this.camera.updateProjectionMatrix(); }
+  }
+
+  _roamFrame(dt) {
+    const ctl = this._readInput();
+    const evs = this.roam.step(dt, { throttle: ctl.throttle, steer: ctl.steer });
+    const S = this.sound;
+    for (const e of evs) {
+      if (e.type === 'ticket') { S.play('ticket', e.total); this.toast('🎫 +1', 0.7); }
+      else if (e.type === 'pop') { S.play('bubbles'); this.toast('🎈', 0.6); }
+      else if (e.type === 'visit') { S.play('bell'); this.toast('🎡', 0.8); }
+      else if (e.type === 'bell') { S.play('bell'); S.cheer(); this.toast('🔔', 1); }
+      else if (e.type === 'golden') { S.play('win'); this._confetti(); this.toast('🎫 ×10', 1.4); }
+    }
+    const r = this.roam;
+    r.obj.position.set(r.player.x, 0, r.player.z);
+    r.obj.rotation.y = r.player.heading;
+    for (const t of r.tickets) if (t.obj) t.obj.visible = t.live;
+    for (const b of r.balloons) if (b.obj) { b.obj.visible = b.live; if (b.live) b.obj.position.y = 3.2 + Math.sin(performance.now() / 400 + b.x) * 0.3; }
+    for (const rd of r.rides) if (rd.obj && rd.obj.userData.turn) rd.obj.userData.turn.rotation.y += dt * 0.5;
+    if (r.golden.obj) r.golden.obj.visible = !r.golden.found;
+    if (r.parade.objs) r.parade.objs.forEach((o, i) => { o.position.set(r.parade.x - Math.sin(r.parade.t + i) * 3, 2 + i * 0.1, r.parade.z - Math.cos(r.parade.t + i) * 3); });
+    this._placeRoamCamera();
+    this._updateRoamHud();
+  }
+
+  _updateRoamHud() {
+    if (!this.roamHud) return;
+    this.roamHud.tickets.textContent = num(this.roam.collected);
+    for (const c of ROAM_CHALLENGES) {
+      const el = this.roamHud.chips[c.id];
+      if (!el) continue;
+      const done = !!this.roam.ch[c.id];
+      el.style.opacity = done ? '1' : '0.6';
+      el.textContent = `${done ? '✅' : c.emoji} ${name(c)}`;
+    }
+    this._drawRoamMinimap();
+  }
+
+  _drawRoamMinimap() {
+    const cv = this.roamHud && this.roamHud.map;
+    const ctx = this.roamHud && this.roamHud.ctx;
+    if (!cv || !ctx) return;
+    const mm = this.roam.minimap();
+    const W = cv.width, H = cv.height;
+    const X = (n) => Math.round(n * W), Z = (n) => Math.round((1 - n) * H);
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#ffe066';
+    for (const t of mm.tickets) ctx.fillRect(X(t.x) - 1, Z(t.z) - 1, 2, 2);
+    ctx.fillStyle = '#ff8cc6';
+    for (const b of mm.balloons) { ctx.beginPath(); ctx.arc(X(b.x), Z(b.z), 2, 0, Math.PI * 2); ctx.fill(); }
+    for (const r of mm.rides) { ctx.fillStyle = r.seen ? '#69db7c' : '#adb5bd'; ctx.fillRect(X(r.x) - 3, Z(r.z) - 3, 6, 6); }
+    ctx.fillStyle = '#ffa94d'; ctx.beginPath(); ctx.arc(X(mm.parade.x), Z(mm.parade.z), 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = mm.bell.done ? '#69db7c' : '#ffd43b'; ctx.beginPath(); ctx.arc(X(mm.bell.x), Z(mm.bell.z), 3, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = mm.golden.done ? '#69db7c' : '#ffd43b'; ctx.fillRect(X(mm.golden.x) - 4, Z(mm.golden.z) - 4, 8, 8);
+    const px = X(mm.player.x), pz = Z(mm.player.z);
+    ctx.save(); ctx.translate(px, pz); ctx.rotate(-mm.player.h); ctx.fillStyle = '#ffffff';
+    ctx.beginPath(); ctx.moveTo(0, -6); ctx.lineTo(3, 4); ctx.lineTo(-3, 4); ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+
+  _renderRoam() { if (this.roam) this.renderer.render(this.roam.scene, this.camera); }
 
   /** Award one or more "fun first" stickers; save + a small toast for the first new one. Never takes any away. */
   _awardStickers(ids) {
@@ -805,6 +927,10 @@ class Game {
   }
 
   _endRace() {
+    if (this.roam) {
+      try { this.roam.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); } catch (_) { /* fine */ }
+      this.roam = null; this.roamHud = null;
+    }
     if (!this.r) return;
     this.r.world.dispose();
     this.r.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
@@ -928,7 +1054,7 @@ class Game {
     root.addEventListener('click', (e) => { if (e.target.closest('button')) this.sound.play('tap'); }, true);
     const onDown = (e) => {
       if (e.target.closest('button')) return;
-      if (this.mode !== 'race' || this.paused) return;
+      if ((this.mode !== 'race' && this.mode !== 'freeroam') || this.paused) return;
       // Two-player: two simple control zones — the left half of the screen drives P1, the right half drives P2.
       let inp = this.input;
       if (this.raceMode === 'two') inp = e.clientX < (this.root.clientWidth || window.innerWidth) / 2 ? this.input : this.input2;
@@ -1019,8 +1145,11 @@ class Game {
     const dt = Math.min(this.clock.getDelta(), 0.1);
     this._adapt(dt);
     if (this.mode === 'race' && this.r && !this.paused) this._raceFrame(dt); // may end the race (results)
+    if (this.mode === 'freeroam' && this.roam && !this.paused) this._roamFrame(dt);
     if (this.mode === 'race' && this.r) {
       this._renderRace();
+    } else if (this.mode === 'freeroam' && this.roam) {
+      this._renderRoam();
     } else if (this.showcase) {
       this._showcaseFrame(dt);
       this.renderer.render(this.showcase, this.camera);
