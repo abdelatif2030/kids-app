@@ -452,6 +452,27 @@ export function makeHat(kind) {
   return g;
 }
 
+/** Which selectable headlight shapes get drawn on the car model (A.2/x5): 'star' and 'square'. 'round' keeps the
+ *  model's built-in headlights, so the default look is unchanged. Pure helper (tested without WebGL). */
+export function headlightKind(id) {
+  return id === 'star' || id === 'square' ? id : null;
+}
+
+/** A pair of glowing headlight bulbs at the FRONT of the car (front = +z, matching makeBumperCar). Square = flat boxes;
+ *  star = crossed thin bars (a little sparkle). Added to the car group so it follows the car. */
+export function makeHeadlight(kind) {
+  const g = new THREE.Group();
+  for (const sx of [-1, 1]) {
+    if (kind === 'square') {
+      g.add(part(geo.box, glow(0xfff3bf), 0.2, 0.16, 0.08, sx * 0.48, 0.62, 1.16));
+    } else {
+      g.add(part(geo.box, glow(0xfff3bf), 0.26, 0.07, 0.07, sx * 0.48, 0.62, 1.16));
+      g.add(part(geo.box, glow(0xfff3bf), 0.07, 0.26, 0.07, sx * 0.48, 0.62, 1.16));
+    }
+  }
+  return g;
+}
+
 /** A pair of soft glowing wheel-trail puffs behind the car (added to the car group, so they follow it). */
 export function makeWheelTrail(color) {
   const g = new THREE.Group();

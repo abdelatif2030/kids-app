@@ -13,7 +13,7 @@ import { loadSprites, makeBillboardVehicle, loadGLBs } from '../../cozy_kit/art.
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const CARNIVAL_CLIPS = { go: 2, nitro: 3, overtake: 2, bump: 3, trick: 2, pickup: 2, lap: 2, win: 2, lose: 2, count: 1 };
-import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow, groundGlow, makeHat, makeWheelTrail, mat } from './models.js';
+import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow, groundGlow, makeHat, makeWheelTrail, mat, makeHeadlight, headlightKind } from './models.js';
 import { Roam, ROAM_CHALLENGES, ROAM_HALF } from './roam.js';
 import { setLang, getLang, t, num, name, ordinal } from './i18n.js';
 import { CSS, h, ANIMAL_EMOJI, ITEM_EMOJI, TRACK_EMOJI, TRACK_BG } from './ui.js';
@@ -269,6 +269,9 @@ class Game {
         }
       } catch (_) { /* bbox unavailable: skip the hat rather than break the car */ }
     }
+    // A.2/x5: draw the chosen headlight shape (star / square) on the model; 'round' keeps the built-in headlights
+    const hl = headlightKind(look.headlight);
+    if (hl) m.add(makeHeadlight(hl));
   }
 
   // ---- menu ---------------------------------------------------------------------------------------------------
