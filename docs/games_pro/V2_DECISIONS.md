@@ -74,5 +74,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   music bed and dusk lighting are still TODO (#3/#11).
 - **Extra #4: fun spots are pure delight — no points, no requirement, 6 s cooldown.** They are simulated in `race.js` (so they are
   deterministic and tested) and drawn as cheap glow sprites in `world.js`; the sound is synthesised (bell/splash/bubbles).
+- **Extra #10: auto-steer only nudges when the child is NOT touching anything**, so it never fights a deliberate input; default on for
+  age ≤3 only. Big buttons feed a separate `btnSteer` so drag still works; left-handed only swaps the two buttons' sides.
 
 

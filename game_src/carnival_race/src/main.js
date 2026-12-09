@@ -69,6 +69,10 @@ class Game {
     // A parent can switch it from the menu gear and the choice is remembered with this profile.
     this.cameraView = (this.save.cameraView || config.cameraView) === 'high' ? 'high' : 'chase';
     this.bigText = !!this.save.bigText; // accessibility: larger menu/HUD text
+    // Controls (extra #10): auto-steer defaults on for the youngest (age <= 3) unless explicitly turned off.
+    this.autoSteer = this.save.autoSteer === true || (this.save.autoSteer !== false && this.age <= 3);
+    this.bigButtons = !!this.save.bigButtons;
+    this.leftHanded = !!this.save.leftHanded;
     // Phase 4: race modes (single race / cup / time trial / party), ghost recording and playback state.
     this.raceMode = 'race';
     this.cup = null;
@@ -104,7 +108,7 @@ class Game {
 
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, 2000);
     this.mode = 'loading';
-    this.input = { throttle: 0, steer: 0, item: false, keys: new Set(), pointer: null };
+    this.input = { throttle: 0, steer: 0, item: false, keys: new Set(), pointer: null, btnSteer: 0 };
     this._bindInput();
 
     // If the browser still keeps the sound off after a tap, show a clear button to switch it on.
@@ -316,9 +320,22 @@ class Game {
     const steerRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
       h('span', { class: 'cr-sub', style: 'margin:0' }, t('steerAssist')),
       steerBtn('full', t('steerFull')), steerBtn('light', t('steerLight')));
+    // Controls (extra #10): auto-steer, big buttons, left-handed layout.
+    const autoRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('autoSteer')),
+      chip(t('on'), this.autoSteer, () => { this.autoSteer = true; this.save.autoSteer = true; this._saveNow(); this._openSettings(); }),
+      chip(t('off'), !this.autoSteer, () => { this.autoSteer = false; this.save.autoSteer = false; this._saveNow(); this._openSettings(); }));
+    const bigRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('bigButtons')),
+      chip(t('on'), this.bigButtons, () => { this.bigButtons = true; this.save.bigButtons = true; this._saveNow(); this._openSettings(); }),
+      chip(t('off'), !this.bigButtons, () => { this.bigButtons = false; this.save.bigButtons = false; this._saveNow(); this._openSettings(); }));
+    const leftRow = h('div', { class: 'cr-row', style: 'justify-content:space-between;gap:calc(var(--u)*2)' },
+      h('span', { class: 'cr-sub', style: 'margin:0' }, t('leftHanded')),
+      chip(t('on'), this.leftHanded, () => { this.leftHanded = true; this.save.leftHanded = true; this._saveNow(); this._openSettings(); }),
+      chip(t('off'), !this.leftHanded, () => { this.leftHanded = false; this.save.leftHanded = false; this._saveNow(); this._openSettings(); }));
     const panel = h('div', { class: 'cr-center', style: 'gap:calc(var(--u)*3)' },
       h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6)' }, t('settings')),
-      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4)' }, camRow, motRow, diffRow, sizeRow, volRow, steerRow, tutRow),
+      h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*3);background:rgba(29,18,80,.66);border-radius:calc(var(--u)*3);padding:calc(var(--u)*4) calc(var(--u)*4);max-height:72vh;overflow:auto' }, camRow, motRow, diffRow, sizeRow, volRow, steerRow, autoRow, bigRow, leftRow, tutRow),
       h('button', { class: 'cr-btn gold', onclick: () => this.showMenu() }, t('close')),
     );
     this.layer.append(h('div', { class: 'cr-safe' },
@@ -678,6 +695,19 @@ class Game {
     this.hud.count = h('div', { class: 'cr-count' });
     this.hud.hint = h('div', { class: 'cr-hint' }, h('span', { class: 'hand' }, '👆'), this.easy ? t('holdEasy') : t('hold'));
     safe.append(this.hud.count, this.hud.hint);
+    // Big on-screen steer buttons (extra #10), swapped for left-handed children.
+    if (this.bigButtons) {
+      const mkBtn = (dir, label) => h('button', {
+        class: 'cr-round',
+        'aria-label': dir < 0 ? 'left' : 'right',
+        style: `position:absolute;bottom:calc(var(--u)*26);${dir < 0 ? (this.leftHanded ? 'right' : 'left') : (this.leftHanded ? 'left' : 'right')}:calc(var(--u)*3);width:calc(var(--u)*15);height:calc(var(--u)*15);font-size:calc(var(--u)*7);z-index:20`,
+        onpointerdown: (e) => { e.stopPropagation(); e.preventDefault(); this.input.btnSteer = dir; },
+        onpointerup: () => { this.input.btnSteer = 0; },
+        onpointercancel: () => { this.input.btnSteer = 0; },
+        onpointerleave: () => { this.input.btnSteer = 0; },
+      }, label);
+      safe.append(mkBtn(-1, '◀'), mkBtn(1, '▶'));
+    }
     this.layer.append(safe, this._toastEl());
     this._hudCache = {};
   }
@@ -779,6 +809,12 @@ class Game {
     if (k.has('arrowright') || k.has('d')) steer = 1;
     const item = i.item;
     i.item = false;
+    // big on-screen buttons override; then gentle auto-steer for the youngest when nothing is touched
+    if (i.btnSteer) steer = i.btnSteer;
+    if (this.autoSteer && !i.pointer && !i.btnSteer && Math.abs(steer) < 0.05 && this.r && this.r.race) {
+      const c = this.r.race.player;
+      steer = clamp(this.r.track.curvature(c.s + 6) * 18 - c.x / (this.r.track.width * 1.6), -1, 1);
+    }
     return { throttle, steer: clamp(steer, -1, 1), item, trick: 0 };
   }
 

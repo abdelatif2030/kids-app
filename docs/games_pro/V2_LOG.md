@@ -54,5 +54,8 @@
 - 2026-12-09 h16 — Extra backlog #4: **interactive funfair spots** — each track has drive-through bell / fountain / bubble-ring waypoints
   (glow sprites), emitting soft events with new sfx (bell/splash/bubbles + cheer), toast + 6 s cooldown; pure fun, no points.
   `npm test` 103 green, build 276.2 KiB (282,839 B). Tag `v2-x4-funspots`, pushed. Next: extra #5 cars/customisation or #10 controls.
+- 2026-12-09 h17 — Extra backlog #10: controls polish — **auto-steer** (default on for age ≤3, off otherwise, toggleable), **big on-screen
+  ◀ ▶ steer buttons**, **left-handed layout** (swaps the buttons), all saved + tested; the settings panel is now scrollable. `npm test`
+  105 green, build 278.8 KiB (285,474 B). Tag `v2-x10-controls`, pushed. Next: extra #5 cars/customisation, #3 day/night, #7 memo album.
 
 

@@ -55,6 +55,7 @@ export function emptySave() {
     v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {},
     cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {}, bigText: false,
     steerAssist: 'full', volume: 'normal', secrets: [], goldens: [],
+    autoSteer: null, bigButtons: false, leftHanded: false,
   };
 }
 
@@ -115,6 +116,10 @@ export function normalizeSave(raw) {
   // Secret finds per track (device-local record of hidden mascots / golden tickets). Optional.
   if (Array.isArray(raw.secrets)) s.secrets = [...new Set(raw.secrets.filter((x) => typeof x === 'string'))].slice(0, 64);
   if (Array.isArray(raw.goldens)) s.goldens = [...new Set(raw.goldens.filter((x) => typeof x === 'string'))].slice(0, 64);
+  // Controls (extra #10): auto-steer can be explicitly on/off; big buttons and left-handed layout are simple flags.
+  if (typeof raw.autoSteer === 'boolean') s.autoSteer = raw.autoSteer;
+  if (raw.bigButtons === true) s.bigButtons = true;
+  if (raw.leftHanded === true) s.leftHanded = true;
   // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
   if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;
   if (raw.tutorialDone === true) s.tutorialDone = true;

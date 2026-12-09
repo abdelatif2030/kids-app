@@ -96,6 +96,11 @@ const S = {
   steerAssist: ['مساعدة التحكم', 'Steering help'],
   steerFull: ['كتير', 'Lots'],
   steerLight: ['شوية', 'A little'],
+  autoSteer: ['سواقة تلقائية', 'Auto-steer'],
+  bigButtons: ['أزرار كبيرة', 'Big buttons'],
+  leftHanded: ['وضع اليسار', 'Left-handed'],
+  on: ['مفتوح', 'On'],
+  off: ['مقفول', 'Off'],
 };
 
 let lang = 'ar';
