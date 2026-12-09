@@ -21,3 +21,10 @@ test('main records and shows moments', () => {
   assert.ok(main.includes('showAlbum()') && main.includes('this.showAlbum()'), 'album screen + menu button');
   assert.ok(main.includes('this.save.moments'), 'persists moments');
 });
+
+test('the album shows how many secrets / golden tickets were found', () => {
+  assert.ok(main.includes('countsLine'), 'a counts line in the album');
+  assert.ok(main.includes('(this.save.secrets || []).length'), 'shows secrets found');
+  assert.ok(main.includes('(this.save.goldens || []).length'), 'shows golden tickets found');
+});
+

@@ -94,5 +94,7 @@
 - 2026-12-09 h29 — Backlog C round 2: `test/quality2.test.js` — the new modes survive a random toddler: relax (solo) and follow-the-leader
   both finish; puddle/cheer tracks finish with no NaN. `npm test` 129 green, build 285.1 KiB (291,976 B). Tag `v2-c-quality2`, pushed.
   Next: keep inventing (bigger set pieces) and more quality rounds; refresh report.
+- 2026-12-09 h30 — Invented: the moments album now shows discovery progress (🔮 secrets found /9, 🎫 golden tickets found /9). `npm test`
+  130 green, build 285.3 KiB (292,168 B). Tag `v2-invent2`, pushed. Fully re-verified the menu (all 9 tracks + 7 mode buttons) at 932×430.
 
 

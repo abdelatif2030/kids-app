@@ -508,10 +508,13 @@ class Game {
             tr ? h('div', { style: 'font-size:calc(var(--u)*2.6);opacity:.9' }, name(tr)) : null);
         }));
     }
+    const countsLine = h('div', { class: 'cr-sub', style: 'margin:calc(var(--u)*1) 0' },
+      `🔮 ${num((this.save.secrets || []).length)}/${num(TRACKS.length)}   🎫 ${num((this.save.goldens || []).length)}/${num(TRACKS.length)}`);
     const safe = h('div', { class: 'cr-safe' },
       h('div', { class: 'cr-top' },
         h('button', { class: 'cr-round', 'aria-label': t('back'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
         h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*7)' }, t('album'))),
+      countsLine,
       body);
     this.layer.append(safe, this._toastEl());
   }
