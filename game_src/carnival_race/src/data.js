@@ -52,6 +52,37 @@ export const MAX_LEVEL = 5;
 /** Ticket cost of the next level (level is the current one, 0..4). */
 export const upgradeCost = (level) => 40 + level * 20;
 
+// Car customisation (A.2/x5): free to choose (no purchase, nothing lost) — paint, hat, wheel trail and horn. Purely cosmetic.
+export const PAINTS = [
+  { id: 'default', ar: 'زي الأصل', en: 'Original', color: null },
+  { id: 'red', ar: 'أحمر', en: 'Red', color: 0xff4d4d },
+  { id: 'blue', ar: 'أزرق', en: 'Blue', color: 0x4dabf7 },
+  { id: 'green', ar: 'أخضر', en: 'Green', color: 0x51cf66 },
+  { id: 'gold', ar: 'دهبي', en: 'Gold', color: 0xffd43b },
+  { id: 'purple', ar: 'بنفسجي', en: 'Purple', color: 0xb197fc },
+];
+export const HATS = [
+  { id: 'none', ar: 'من غير', en: 'None', emoji: '🚫' },
+  { id: 'party', ar: 'قبعة حفلة', en: 'Party hat', emoji: '🎉' },
+  { id: 'crown', ar: 'تاج', en: 'Crown', emoji: '👑' },
+  { id: 'cap', ar: 'كاسكيت', en: 'Cap', emoji: '🧢' },
+];
+export const TRAILS = [
+  { id: 'none', ar: 'من غير', en: 'None', color: null },
+  { id: 'pink', ar: 'وردي', en: 'Pink', color: 0xff8cc6 },
+  { id: 'blue', ar: 'أزرق', en: 'Blue', color: 0x4dabf7 },
+  { id: 'gold', ar: 'دهبي', en: 'Gold', color: 0xffe066 },
+];
+export const HORNS = [
+  { id: 'classic', ar: 'كلاكس عادي', en: 'Classic', note: 300 },
+  { id: 'high', ar: 'كلاكس عالي', en: 'High', note: 520 },
+  { id: 'low', ar: 'كلاكس غليظ', en: 'Low', note: 180 },
+  { id: 'chime', ar: 'جرس', en: 'Chime', note: 660 },
+];
+export function defaultLook() {
+  return { paint: 'default', hat: 'none', trail: 'none', horn: 'classic' };
+}
+
 /** Tickets won at the finish by place (1st..6th). Every finish wins something. */
 export const PLACE_TICKETS = [50, 40, 32, 26, 20, 15];
 /** Stars by place: 3 for the winner, 2 for the podium, 1 for every other finish. */
@@ -68,6 +99,7 @@ export function emptySave() {
     cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {}, bigText: false,
     steerAssist: 'full', volume: 'normal', secrets: [], goldens: [],
     autoSteer: null, bigButtons: false, leftHanded: false, moments: [],
+    look: defaultLook(),
   };
 }
 
@@ -139,6 +171,14 @@ export function normalizeSave(raw) {
       .map((m) => ({ kind: m.kind, track: m.track, at: Number.isFinite(m.at) ? m.at : 0 }))
       .slice(0, 40);
   }
+  // Car customisation (A.2/x5): validate each cosmetic choice against the known lists; unknown/old values fall back safely.
+  const lk = raw.look && typeof raw.look === 'object' ? raw.look : {};
+  s.look = {
+    paint: PAINTS.some((x) => x.id === lk.paint) ? lk.paint : 'default',
+    hat: HATS.some((x) => x.id === lk.hat) ? lk.hat : 'none',
+    trail: TRAILS.some((x) => x.id === lk.trail) ? lk.trail : 'none',
+    horn: HORNS.some((x) => x.id === lk.horn) ? lk.horn : 'classic',
+  };
   // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
   if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;
   if (raw.tutorialDone === true) s.tutorialDone = true;

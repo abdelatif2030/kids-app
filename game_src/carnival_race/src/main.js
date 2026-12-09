@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 //   post(message): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
-import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES } from './data.js';
+import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES, PAINTS, HATS, TRAILS, HORNS } from './data.js';
 import { panFor, gainForDistance } from './spatial.js';
 import { TrackPath } from './track.js';
 import { Race } from './race.js';
@@ -13,7 +13,7 @@ import { loadSprites, makeBillboardVehicle, loadGLBs } from '../../cozy_kit/art.
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const CARNIVAL_CLIPS = { go: 2, nitro: 3, overtake: 2, bump: 3, trick: 2, pickup: 2, lap: 2, win: 2, lose: 2, count: 1 };
-import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow } from './models.js';
+import { makeGlbKart, makeBumperCar, makeShieldBubble, glowSprite, makePodium, glow, groundShadow, groundGlow, makeHat, makeWheelTrail } from './models.js';
 import { setLang, getLang, t, num, name, ordinal } from './i18n.js';
 import { CSS, h, ANIMAL_EMOJI, ITEM_EMOJI, TRACK_EMOJI, TRACK_BG } from './ui.js';
 import { Sound } from './audio.js';
@@ -238,6 +238,30 @@ class Game {
     return mergeByMaterial(makeBumperCar(r));
   }
 
+  /** Apply the child's chosen paint / hat / wheel-trail to a built car model (purely cosmetic, nothing to buy). */
+  _applyLook(m) {
+    const look = this.save.look || {};
+    const paint = PAINTS.find((p) => p.id === look.paint);
+    if (paint && paint.color != null) {
+      const ug = groundGlow(paint.color, 4.4);
+      ug.position.y = 0.075;
+      m.add(ug);
+    }
+    const trail = TRAILS.find((x) => x.id === look.trail);
+    if (trail && trail.color != null) m.add(makeWheelTrail(trail.color));
+    const hat = HATS.find((x) => x.id === look.hat);
+    if (hat && hat.id !== 'none') {
+      try {
+        const bb = new THREE.Box3().setFromObject(m);
+        if (!bb.isEmpty()) {
+          const g = makeHat(hat.id);
+          g.position.set((bb.min.x + bb.max.x) / 2, bb.max.y + 0.02, (bb.min.z + bb.max.z) / 2);
+          m.add(g);
+        }
+      } catch (_) { /* bbox unavailable: skip the hat rather than break the car */ }
+    }
+  }
+
   // ---- menu ---------------------------------------------------------------------------------------------------
 
   _clearLayer() {
@@ -347,6 +371,7 @@ class Game {
   _showOnTurntable(racerId) {
     this.turntable.clear();
     const car = this._carModel(racerId);
+    this._applyLook(car);
     car.scale.setScalar(1.6);
     this.turntable.add(car);
     this.podium.visible = false;
@@ -607,9 +632,42 @@ class Game {
         h('div', { class: 'cr-name' }, name(racer)),
         h('div', { class: 'cr-trait' }, name(trait)),
         racers,
-        action),
+        action,
+        h('button', { class: 'cr-btn small', onclick: () => this.showLook() }, '🎨 ', t('myLook'))),
       h('div', { class: 'cr-col' }, ups),
     ));
+    this.layer.append(safe, this._toastEl());
+  }
+
+  /** "My look" (A.2/x5): choose paint / hat / wheel-trail / horn for the child's car. All free, purely cosmetic. */
+  showLook() {
+    this.mode = 'look';
+    this.sound.setMode('menu');
+    this._clearLayer();
+    const look = this.save.look || (this.save.look = { paint: 'default', hat: 'none', trail: 'none', horn: 'classic' });
+    const pick = (list, key, render) => h('div', { class: 'cr-row', style: 'flex-wrap:wrap;gap:calc(var(--u)*1.2)' }, list.map((it) => {
+      const sel = look[key] === it.id;
+      return h('button', {
+        class: `cr-btn small${sel ? ' gold' : ''}`,
+        'aria-pressed': sel ? 'true' : 'false',
+        onclick: () => { look[key] = it.id; this._saveNow(); this._showOnTurntable(this.save.selected); if (key === 'horn') this._honkPlayer(); this.showLook(); },
+      }, render(it));
+    }));
+    const swatch = (it) => {
+      const dot = it.color != null ? h('span', { style: `display:inline-block;width:calc(var(--u)*4);height:calc(var(--u)*4);border-radius:50%;background:#${it.color.toString(16).padStart(6, '0')};border:calc(var(--u)*.4) solid #fff;margin-inline-end:calc(var(--u)*1)` }) : null;
+      return h('span', { style: 'display:inline-flex;align-items:center' }, dot, name(it));
+    };
+    this._showOnTurntable(this.save.selected);
+    const safe = h('div', { class: 'cr-safe' },
+      h('div', { class: 'cr-top' },
+        h('button', { class: 'cr-round', 'aria-label': t('back'), onclick: () => this.showGarage() }, getLang() === 'en' ? '←' : '→'),
+        h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*7)' }, t('myLook')),
+        this._tickets()),
+      h('div', { class: 'cr-col', style: 'margin-top:calc(var(--u)*14);gap:calc(var(--u)*1.8);max-height:calc(100% - var(--u)*24);overflow:auto' },
+        h('div', { class: 'cr-sub', style: 'margin:0' }, t('paint')), pick(PAINTS, 'paint', swatch),
+        h('div', { class: 'cr-sub', style: 'margin:0' }, t('hat')), pick(HATS, 'hat', (it) => `${it.emoji} ${name(it)}`),
+        h('div', { class: 'cr-sub', style: 'margin:0' }, t('trail')), pick(TRAILS, 'trail', swatch),
+        h('div', { class: 'cr-sub', style: 'margin:0' }, t('horn')), pick(HORNS, 'horn', (it) => `📯 ${name(it)}`)));
     this.layer.append(safe, this._toastEl());
   }
 
@@ -669,6 +727,7 @@ class Game {
         marker.rotation.x = Math.PI / 2;
         marker.position.y = 0.18;
         m.add(marker);
+        this._applyLook(m); // paint / hat / wheel-trail chosen by the child
       }
       scene.add(m);
       return { c, m, shield, flame, sparks, marker };
@@ -751,9 +810,10 @@ class Game {
     safe.append(prog);
     this.hud.placeNum = h('b', {}, num(this.r.race.cars.length));
     this.hud.item = h('button', { class: 'cr-item', 'aria-label': 'item', onpointerdown: (e) => { e.stopPropagation(); e.preventDefault(); this.input.item = true; } });
+    this.hud.horn = h('button', { class: 'cr-round', 'aria-label': 'horn', style: 'width:calc(var(--u)*12);height:calc(var(--u)*12);font-size:calc(var(--u)*6);background:#e8590c', onpointerdown: (e) => { e.stopPropagation(); e.preventDefault(); this._honkPlayer(); } }, '📯');
     safe.append(h('div', { class: 'cr-bottom' },
       h('div', { class: 'cr-place' }, this.hud.placeNum, h('i', {}, `/${num(this.r.race.cars.length)}`)),
-      this.hud.item));
+      h('div', { style: 'display:flex;align-items:center;gap:calc(var(--u)*2)' }, this.hud.horn, this.hud.item)));
     this.hud.count = h('div', { class: 'cr-count' });
     this.hud.hint = h('div', { class: 'cr-hint' }, h('span', { class: 'hand' }, '👆'), this.easy ? t('holdEasy') : t('hold'));
     safe.append(this.hud.count, this.hud.hint);
@@ -787,6 +847,17 @@ class Game {
     this.toastEl.classList.add('show');
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => this.toastEl && this.toastEl.classList.remove('show'), secs * 1000);
+  }
+
+  /** The child's own horn (A.2/x5): a friendly beep at the pitch they chose in «شكلي». Small cooldown so it cannot spam. */
+  _honkPlayer() {
+    if (this._hornCd && Date.now() - this._hornCd < 300) return;
+    this._hornCd = Date.now();
+    try { this.sound.unlock(); } catch (_) {}
+    const id = (this.save.look && this.save.look.horn) || 'classic';
+    const horn = HORNS.find((h) => h.id === id) || HORNS[0];
+    this.sound.hornBeep(horn.note);
+    this.toast('📯', 0.5);
   }
 
   pause() {

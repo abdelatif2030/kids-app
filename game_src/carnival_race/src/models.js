@@ -431,3 +431,34 @@ export function makeGlbKart(THREE, glb, racer, length = 2.7) {
   }
   return root;
 }
+
+// ---- Car customisation attachments (A.2/x5) -------------------------------------------------------------------
+/** A little hat that sits on top of the driver. Model-agnostic (added above the car's bounding box by the caller). */
+export function makeHat(kind) {
+  const g = new THREE.Group();
+  if (kind === 'party') {
+    g.add(part(geo.cone, mat(0xff6b6b), 0.42, 0.7, 0.42, 0, 0.35, 0));
+    g.add(part(geo.sphere, glow(0xffe066), 0.12, 0.12, 0.12, 0, 0.72, 0));
+  } else if (kind === 'crown') {
+    g.add(part(geo.cyl, mat(0xffd43b, 0xffd43b, 0.3), 0.5, 0.26, 0.5, 0, 0.13, 0));
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      g.add(part(geo.cone, mat(0xffd43b, 0xffb703, 0.3), 0.12, 0.3, 0.12, Math.cos(a) * 0.4, 0.38, Math.sin(a) * 0.4));
+    }
+  } else if (kind === 'cap') {
+    g.add(part(geo.sphere, mat(0x4dabf7), 0.5, 0.3, 0.5, 0, 0.16, 0));
+    g.add(part(geo.box, mat(0x1c7ed6), 0.5, 0.08, 0.5, 0, 0.08, 0.42));
+  }
+  return g;
+}
+
+/** A pair of soft glowing wheel-trail puffs behind the car (added to the car group, so they follow it). */
+export function makeWheelTrail(color) {
+  const g = new THREE.Group();
+  for (const sx of [-1, 1]) {
+    const sp = glowSprite(color, 1.7, 0.9);
+    sp.position.set(sx * 0.62, 0.28, -1.05);
+    g.add(sp);
+  }
+  return g;
+}

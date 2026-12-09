@@ -649,6 +649,15 @@ export class Sound {
     }
   }
 
+  /** The child's own horn: a friendly two-tone beep at the chosen pitch (A.2/x5). */
+  hornBeep(base = 300) {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + 0.005;
+    const S = this.sfx;
+    this._osc('square', base, t, t + 0.16, S, 0.16, 0.005, 0.06, 0.7, 0.2);
+    this._osc('square', base * 0.8, t + 0.02, t + 0.18, S, 0.14, 0.005, 0.06, 0.7, 0.2);
+  }
+
   /**
    * Play a named effect positioned in stereo: pan -1..1 and a distance gain 0..1 (x11). Falls back to a plain play() when the
    * browser has no StereoPannerNode. Used for sounds that come from another car, so the ear can tell left from right.
