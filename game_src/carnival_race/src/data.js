@@ -54,7 +54,7 @@ export function emptySave() {
   return {
     v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {},
     cameraView: 'chase', difficulty: 'normal', tutorialDone: false, stickers: [], ghost: {}, cupBest: {}, trialBest: {}, bigText: false,
-    steerAssist: 'full', volume: 'normal',
+    steerAssist: 'full', volume: 'normal', secrets: [], goldens: [],
   };
 }
 
@@ -68,6 +68,10 @@ export const STICKERS = [
   { id: 'first_party', ar: 'حفلة البومب!', en: 'Bumper party', emoji: '🎉' },
   { id: 'first_trial', ar: 'سباق الوقت!', en: 'Time trial', emoji: '⏰' },
   { id: 'first_cup', ar: 'كأس الملاهي!', en: 'Funfair cup', emoji: '🏅' },
+  { id: 'first_secret', ar: 'لقيت السرّ!', en: 'Found a secret', emoji: '🔮' },
+  { id: 'first_golden', ar: 'تذكرة دهبية!', en: 'Golden ticket', emoji: '🎫' },
+  { id: 'first_magnet', ar: 'مغناطيس سحري!', en: 'Magic magnet', emoji: '🧲' },
+  { id: 'first_cheer', ar: 'الجمهور بيشجّعني!', en: 'The crowd cheers', emoji: '📣' },
 ];
 export function awardSticker(save, id) {
   if (!STICKERS.some((x) => x.id === id)) return false;
@@ -108,6 +112,9 @@ export function normalizeSave(raw) {
   if (raw.bigText === true) s.bigText = true;
   if (raw.steerAssist === 'light' || raw.steerAssist === 'full') s.steerAssist = raw.steerAssist;
   if (raw.volume === 'quiet' || raw.volume === 'normal' || raw.volume === 'loud') s.volume = raw.volume;
+  // Secret finds per track (device-local record of hidden mascots / golden tickets). Optional.
+  if (Array.isArray(raw.secrets)) s.secrets = [...new Set(raw.secrets.filter((x) => typeof x === 'string'))].slice(0, 64);
+  if (Array.isArray(raw.goldens)) s.goldens = [...new Set(raw.goldens.filter((x) => typeof x === 'string'))].slice(0, 64);
   // Phase 4: difficulty, tutorial flag, stickers, recorded ghosts and cup bests — all optional, old saves keep defaults.
   if (raw.difficulty === 'easy' || raw.difficulty === 'normal' || raw.difficulty === 'challenge') s.difficulty = raw.difficulty;
   if (raw.tutorialDone === true) s.tutorialDone = true;
@@ -399,4 +406,18 @@ export const TRACK_STORIES = {
   moulid: { emoji: '🎪', ar: 'عربة المولد محتاجة نجوم تزيّنها! نجمّعها؟', en: 'The Moulid cart needs stars to decorate it! Shall we gather them?' },
   luxor: { emoji: '🏺', ar: 'في كنز مستخبّي ورا المعابد! ندوّر عليه؟', en: 'A treasure is hidden by the temples! Shall we find it?' },
   matrouh: { emoji: '🐢', ar: 'السلحفاة عايمة وتعبانه، نساعدها توصل للشط؟', en: 'The turtle is tired in the water; shall we help her to the beach?' },
+};
+
+// Hidden secrets per track (extra backlog #2): one golden ticket and one hidden mascot at an out-of-the-way spot (fraction of lap,
+// sideways offset in units of the track half-width). Finding them is a gentle discovery, never required, never lost.
+export const TRACK_SECRETS = {
+  pier: { golden: [0.47, -0.7], mascot: [0.9, 0.7] },
+  lanterns: { golden: [0.66, 0.7], mascot: [0.32, -0.7] },
+  stars: { golden: [0.6, -0.7], mascot: [0.78, 0.7] },
+  pier2: { golden: [0.36, 0.7], mascot: [0.84, -0.7] },
+  lanterns2: { golden: [0.52, -0.7], mascot: [0.24, 0.7] },
+  stars2: { golden: [0.44, 0.7], mascot: [0.7, -0.7] },
+  moulid: { golden: [0.58, -0.7], mascot: [0.3, 0.7] },
+  luxor: { golden: [0.5, 0.7], mascot: [0.86, -0.7] },
+  matrouh: { golden: [0.4, -0.7], mascot: [0.72, 0.7] },
 };

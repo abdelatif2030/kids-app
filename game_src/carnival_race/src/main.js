@@ -953,6 +953,27 @@ class Game {
         r.finishT = 0;
         r.result = e;
         break;
+      case 'golden': {
+        const gid = TRACKS[this.trackIndex].id;
+        this.toast('🎫 ×10', 1.4);
+        this._awardStickers(['first_golden']);
+        if (!this.save.goldens.includes(gid)) { this.save.goldens.push(gid); this._saveNow(); }
+        break;
+      }
+      case 'mascot': {
+        const mid = TRACKS[this.trackIndex].id;
+        this.toast('🔮 ' + t('newSticker'), 1.6);
+        this._awardStickers(['first_secret']);
+        if (!this.save.secrets.includes(mid)) { this.save.secrets.push(mid); this._saveNow(); }
+        this.sound.play('win');
+        break;
+      }
+      case 'cheerZone':
+        this._awardStickers(['first_cheer']);
+        break;
+      case 'magnet':
+        if (e.car === me) this._awardStickers(['first_magnet']);
+        break;
       default:
     }
   }

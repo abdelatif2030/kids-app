@@ -86,7 +86,7 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 
 ## EXTRA BACKLOG (owner 2026-12-09, after the checklist; then keep inventing)
 1. Story moments (a tiny per-track story, picture bubbles + existing clips) — **DONE** (`v2-x1-story`: 9 picture-bubble stories, soft-paused before a single race, Arabic-first).
-2. Secrets to find (hidden shortcuts, golden tickets, rainbow ride, hidden mascot, 12 collectable stickers) — TODO.
+2. Secrets to find (hidden shortcuts, golden tickets, rainbow ride, hidden mascot, 12 collectable stickers) — **DONE (core)** (`v2-x2-secrets`: a golden ticket + a hidden mascot per track, rendered + collected, persisted in `save.secrets`/`save.goldens`; stickers raised to 12). TODO: a true hidden *shortcut* geometry and a "rainbow ride".
 3. Day/night + weather cycle in free roam (lights at dusk, rain puddles, snow, sand; reduced-motion safe) — TODO.
 4. Interactive funfair (bubble ring, giant bell, toy train, fountain splash, honking animals) — TODO.
 5. More cars & customisation (8 more cars, paints, stickers, horns, headlights, wheel trails, hat shop) — TODO.

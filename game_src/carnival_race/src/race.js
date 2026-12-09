@@ -1,6 +1,6 @@
 // The race simulation. Pure logic (no drawing): cars, rivals, tickets, items, hazards, bumps, places.
 // Kid rules: nobody crashes out, a hit only spins the car and slows it for a moment, every car finishes.
-import { RACERS, TRAITS, LAPS, PERSONALITIES } from './data.js';
+import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS } from './data.js';
 
 const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast', 'magnet'];
@@ -143,6 +143,12 @@ export class Race {
     // Gentle per-track gimmicks (Phase A.1): puddle zones soften grip (a slide, never a loss), cheer zones make the crowd cheer.
     this.puddles = (def.puddles || []).map(([a, b]) => [a * L, b * L]);
     this.cheers = (def.cheers || []).map((f) => f * L);
+    // Secrets to find (extra #2): one golden ticket and one hidden mascot at an out-of-the-way spot.
+    this.goldens = [];
+    this.mascots = [];
+    const sec = TRACK_SECRETS[def.id];
+    if (sec && sec.golden) this.goldens.push({ s: sec.golden[0] * L, x: sec.golden[1] * def.width * 0.5, live: true });
+    if (sec && sec.mascot) this.mascots.push({ s: sec.mascot[0] * L, x: sec.mascot[1] * def.width * 0.5, live: true });
   }
 
   _stats(c, up) {
@@ -560,6 +566,19 @@ export class Race {
           c.collected++;
           this.emit('ticket', { total: c.collected, car: c.id });
         }
+      }
+      // secrets: a golden ticket (worth 10) and a hidden mascot (a find, no points) — both gentle and optional
+      for (const g of this.goldens) {
+        if (!g.live) continue;
+        let ds = tr.wrap(g.s - c.s);
+        if (ds > tr.length / 2) ds -= tr.length;
+        if (Math.abs(ds) < 2.4 && Math.abs(g.x - c.x) < 2.4) { g.live = false; c.collected += 10; this.emit('golden', { car: c.id }); }
+      }
+      for (const mk of this.mascots) {
+        if (!mk.live) continue;
+        let ds = tr.wrap(mk.s - c.s);
+        if (ds > tr.length / 2) ds -= tr.length;
+        if (Math.abs(ds) < 2.2 && Math.abs(mk.x - c.x) < 2.1) { mk.live = false; this.emit('mascot', { car: c.id }); }
       }
     }
   }

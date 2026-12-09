@@ -1027,6 +1027,18 @@ export class World {
     this.ticketPts.material.depthWrite = true;
     this.root.add(this.ticketHalo, this.ticketPts);
 
+    // Secrets to find (extra #2): a golden ticket (bright gold) and a hidden mascot (pink sparkle) per track.
+    this.goldenObjs = (race.goldens || []).map((g) => {
+      const v = track.world(g.s, g.x, 1.5);
+      const sp = glowSprite(0xffd43b, 4.2, 0.95); sp.position.copy(v);
+      this.root.add(sp); return { sp, base: v.clone() };
+    });
+    this.mascotObjs = (race.mascots || []).map((mk) => {
+      const v = track.world(mk.s, mk.x, 1.5);
+      const sp = glowSprite(0xff8cc6, 3.6, 0.95); sp.position.copy(v);
+      this.root.add(sp); return { sp, base: v.clone() };
+    });
+
     this.fireworks = new Fireworks(this.root, c, R + 60);
     this.time = 0;
   }
@@ -1079,6 +1091,8 @@ export class World {
     });
     tp.needsUpdate = true;
     hp.needsUpdate = true;
+    (this.race.goldens || []).forEach((g, i) => { const o = this.goldenObjs[i]; if (!o) return; o.sp.visible = g.live; if (g.live) o.sp.position.y = o.base.y + Math.sin(t * 3 + i) * 0.25; });
+    (this.race.mascots || []).forEach((mk, i) => { const o = this.mascotObjs[i]; if (!o) return; o.sp.visible = mk.live; if (mk.live) o.sp.position.y = o.base.y + Math.sin(t * 2.5 + i) * 0.3; });
     this.fireworks.update(dt);
     // ---- living world animation ----
     if (this.crowd) this.crowd.update(dt, this.race.player.s, this.track, !!reduceMotion);

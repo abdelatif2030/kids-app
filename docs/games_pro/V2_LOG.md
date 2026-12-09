@@ -45,5 +45,8 @@
 - 2026-12-09 h13 — Extra backlog #1: a gentle **story moment** per track (9 picture-bubble stories, Arabic-first + English, e.g. a lost
   balloon, a sleepy lion to wake with a honk, a parade to join). Shown before a single race; the race soft-pauses until the child taps
   Play. `npm test` 93 green, build 271.5 KiB (278,018 B). Tag `v2-x1-story`, pushed. Next: extra #2 secrets/collectibles.
+- 2026-12-09 h14 — Extra backlog #2: **secrets** — a golden ticket (worth 10 tickets) and a hidden mascot per track, drawn in the world
+  as glowing finds, collected by driving over them, persisted in `save.secrets`/`save.goldens`; stickers raised 8→**12** (secret,
+  golden, magnet, cheer). `npm test` 98 green, build 274.3 KiB (280,908 B). Tag `v2-x2-secrets`, pushed. Next: extra #3 day/night+weather.
 
 

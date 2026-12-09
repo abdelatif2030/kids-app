@@ -66,5 +66,8 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   same limits; work continues through the EXTRA BACKLOG list in order, then inventing more in the same spirit.
 - **Extra #1: a single-race story bubble soft-pauses the countdown** (no time passes) and starts on the child's tap; cup/trial/party skip it
   to keep those quick. The story is a soft goal only — it never changes stars (still only for finishing) or blocks anything.
+- **Extra #2: secrets are optional and never lost.** A golden ticket is worth 10 extra tickets and a hidden mascot is a pure "find"
+  (sticker + a record only); neither is required and missing them costs nothing. `save.secrets`/`save.goldens` are optional arrays so
+  old saves load empty. The "hidden shortcut" and "rainbow ride" need track-geometry work and are left as TODO.
 
 
