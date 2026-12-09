@@ -764,6 +764,20 @@ export class Race {
       if (c.isPlayer && c.place && i + 1 < c.place && i === 0) this.emit('lead', {});
       c.place = i + 1;
     });
+    // Rival personality 2.0 (ROUND 2 item 5): when the CHILD passes a rival, that rival applauds — a friendly
+    // "well done!" moment (text + cheer in main), never a penalty. Once per pass, with a cooldown so it cannot spam.
+    for (const c of this.cars) {
+      if (c.isPlayer || c.isP2) continue;
+      // "ahead" = the child is in front of this rival. Initialise to the current state so nobody counts as freshly
+      // passed on the first frame; then cheer only on a real behind -> ahead flip (the child actually overtook them).
+      const wasAhead = (c._wasAhead ??= this.player.progress > c.progress);
+      const nowAhead = this.player.progress > c.progress;
+      if (!wasAhead && nowAhead && this.time - (c._applauseCd ?? -999) > 10) {
+        c._applauseCd = this.time;
+        this.emit('rivalCheer', { car: c.id });
+      }
+      c._wasAhead = nowAhead;
+    }
   }
 
   _finish() {

@@ -1415,6 +1415,13 @@ class Game {
         } else this.sound.play('honk');
         break;
       }
+      case 'rivalCheer': {
+        // Rival personality 2.0: a rival the child just passed applauds them (friendly, no penalty).
+        const cr = RACERS.find((x) => x.id === e.car);
+        if (cr) this.toast(`${name(cr)} 👏`, 1.2);
+        this.sound.cheer();
+        break;
+      }
       case 'fun': {
         const k = e.kind;
         if (k === 'bell') { this.toast('🔔', 1); this.sound.play('bell'); }
