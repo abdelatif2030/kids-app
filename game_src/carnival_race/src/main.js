@@ -945,6 +945,7 @@ class Game {
       this.sound.tyre(race.player.slip);
     }
     r.world.update(dt, this.camera, this.reduceMotion);
+    if (this.raceMode === 'relax') r.world.setDayNight((race.time % 180) / 180); // slow day→dusk→night in relax drive (extra #3)
     this._placeCars(dt);
     this._placeCamera(dt);
     // Phase 4: record the player's line (ghost) and replay the saved best in a time trial.

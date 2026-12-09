@@ -79,5 +79,8 @@
 - 2026-12-09 h24 — Extra backlog #11 (slice): **audio depth** — each track transposes the tune to its own key (9 keys) on top of its tempo,
   a synthesised **giggle sparkle** plays on cheer zones, plus the new bell/splash/bubbles/honk/magnet stingers. `npm test` 119 green,
   build 282.2 KiB (288,952 B). Tag `v2-x11-audio`, pushed. Next: #3 day/night + weather; refresh final report.
+- 2026-12-09 h25 — Extra backlog #3 (slice): **day/night cycle** — relax drive runs a slow 3-minute day→dusk→night cycle tinting the
+  sky dome, fog and lights (gentle, no flicker). Weather + puddle soft-slides already per-track. `npm test` 121 green, build 282.8 KiB
+  (289,569 B). Tag `v2-x3-daynight`, pushed. Next: refresh final report; then invent more (title/results scenes, more set pieces).
 
 

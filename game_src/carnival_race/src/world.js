@@ -842,6 +842,8 @@ export class World {
     const sun = new THREE.DirectionalLight(0xffd0a0, 1.3);
     sun.position.set(-1, 0.6, 1.5);
     this.root.add(sun);
+    // keep refs so a slow day/night cycle (relax / free roam) can tint the sky and lights (extra #3)
+    this._scene = scene; this._hemi = hemi; this._sun = sun; this._dayNight = 0;
 
     this.sky = makeSky();
     this.sky.traverse((o) => { o.renderOrder = -20; });
@@ -852,6 +854,7 @@ export class World {
       dome.material.uniforms.mid.value.set(variant.mid);
       dome.material.uniforms.horizon.value.set(variant.horizon);
     }
+    this._dome = dome;
     this.root.add(this.sky);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshLambertMaterial({ color: 0x2b1660, emissive: 0x3a1a6e, emissiveIntensity: 0.6 }));
     water.rotation.x = -Math.PI / 2;
@@ -1048,6 +1051,20 @@ export class World {
 
     this.fireworks = new Fireworks(this.root, c, R + 60);
     this.time = 0;
+  }
+
+  /** Slow day→dusk→night cycle for relax/free-roam (extra #3). k in [0,1): 0 golden day, ~0.5 dusk, ~0.95 night. Gentle, no flicker. */
+  setDayNight(k) {
+    if (!this._hemi || !this._scene) return;
+    const night = Math.max(0, Math.min(1, (k - 0.35) / 0.6));
+    this._dayNight = night;
+    this._hemi.intensity = 1.6 - night * 0.9;
+    if (this._sun) this._sun.intensity = 1.3 - night * 1.05;
+    try {
+      this._hemi.color.lerpColors(new THREE.Color(0xffc2e8), new THREE.Color(0x3a2a6a), night);
+      if (this._scene.fog) this._scene.fog.color.lerpColors(new THREE.Color(this.variant.fog), new THREE.Color(0x0a0620), night);
+      if (this._dome) this._dome.material.uniforms.mid.value.lerpColors(new THREE.Color(this.variant.mid), new THREE.Color(0x0a0a2e), night);
+    } catch (_) { /* unexpected material shape: skip tint */ }
   }
 
   update(dt, camera, reduceMotion) {

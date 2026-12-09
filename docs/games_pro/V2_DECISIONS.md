@@ -88,5 +88,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   canvas, below the UI layer at z-index 10) so it dims only the edges of the 3D scene, never the buttons or text.
 - **Extra #11: per-track "different tunes" = a transposed key + tempo offset**, not nine separate melodies (which would bloat the bundle).
   Stereo panning / distance falloff need PannerNodes on every sfx and are left as TODO rather than done half-way.
+- **Extra #3: the day/night cycle is a slow tint of sky/fog/lights over 3 minutes**, only in relax drive (no sudden changes, so it is
+  reduce-motion safe). A full open free-roam map is out of scope for this pass; weather and puddle soft-slides already work per track.
 
 
