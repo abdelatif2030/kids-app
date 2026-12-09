@@ -155,3 +155,4 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 - **Balloon-arch pop** — **DONE** (`v2-r3-invent2`: driving under a balloon arch pops a little star-burst + a soft pop; off under reduce-motion). Guarded by `test/arch_pop.test.js`.
 - **Bulb glow halos** — **DONE** (`v2-r3-invent3`: every road bulb now has an additive glow halo — a cheap instanced neon/bloom feel with no extra draw count blow-up). Guarded by `test/glow2.test.js`.
 - **Hot-air balloon in the sky** — **DONE** (`v2-r3-invent4`: a big striped hot-air balloon drifts slowly across the sky on every track; stilled under reduce-motion, skipped on the low tier). Guarded by `test/hotair.test.js`.
+- **Checkered finish line** — **DONE** (`v2-r3-invent5`: a black/white checkered start/finish line is painted flat across the road at the line on every track, so each lap reads clearly). Guarded by `test/finishline.test.js`.

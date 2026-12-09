@@ -1068,6 +1068,25 @@ function makeHotAirBalloon() {
   return g;
 }
 
+/** Invented (child-visible): a black/white checkered finish line painted flat across the road at s = 0. */
+function makeFinishLine(track) {
+  const g = new THREE.Group();
+  const w = track.width / 2 - 0.3, cells = 8, cw = (w * 2) / cells, depth = 1.4;
+  const p = new THREE.Vector3();
+  for (let j = 0; j < 2; j++) {
+    for (let i = 0; i < cells; i++) {
+      const x = -w + cw * (i + 0.5);
+      track.world(j * depth - depth / 2, x, 0.06, p);
+      const q = new THREE.Mesh(new THREE.PlaneGeometry(cw * 0.96, depth * 0.96), mat((i + j) % 2 ? 0x101018 : 0xf5f5f5));
+      q.position.copy(p);
+      q.rotation.x = -Math.PI / 2;
+      g.add(q);
+    }
+  }
+  g.userData.finishLine = true;
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1108,6 +1127,8 @@ export class World {
     this.root.add(this.sheen);
 
     this.root.add(makeRoad(track));
+    // Invented (child-visible): a checkered start/finish line on the road
+    this.root.add(makeFinishLine(track));
     // ROUND 3 item 3: the rainy track gets a glossy wet-ground reflection band (cheap additive sheen)
     if (variant.weather === 'rain') { this.wetSheen = makeWetSheen(track); this.root.add(this.wetSheen); }
     this.root.add(mergeByMaterial(makeStartArch(track, labels)));
