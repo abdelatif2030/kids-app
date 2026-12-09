@@ -84,5 +84,7 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
 - **Extra #13: "4x CPU slowdown" can't be reproduced here (no device/GPU-throttler).** I report the honest JS simulation cost (~0.11 ms/frame
   for 6 cars) and pool-stability instead, and keep the existing pixel-ratio tier-dropper with its `goodWindows` hysteresis. A real 4x-throttled
   browser frame-time measurement is flagged for the manager (puppeteer/CDP), not claimed.
+- **Extra #12: the vignette is a CSS radial shadow, not a post-processing pass.** It costs nothing on the GPU, sits at z-index 6 (above the
+  canvas, below the UI layer at z-index 10) so it dims only the edges of the 3D scene, never the buttons or text.
 
 

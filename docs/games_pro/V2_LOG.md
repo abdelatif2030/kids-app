@@ -73,5 +73,8 @@
 - 2026-12-09 h22 — Extra backlog #13: **performance round 2** — long-run stability test (all pickup pools fixed, no growth), sim stepping
   ≈ 0.11 ms/frame on 6 cars, and confirmed instanced draws + pooled `glowPoints` + `goodWindows` hysteresis. `npm test` 115 green,
   build 281.7 KiB. Tag `v2-x13-perf`, pushed. Next: #12 visual depth (vignette), #3 day/night, #11 audio depth.
+- 2026-12-09 h23 — Extra backlog #12 (slice): **soft vignette** over the 3D scene (above the canvas, below the UI layer), joining the
+  living title orbit, screen fades, finish fireworks, results confetti and the swaying/cheering crowd. `npm test` 116 green, build
+  281.9 KiB (288,720 B). Tag `v2-x12-visual`, pushed. Next: #3 day/night+weather, #11 audio depth; then invent more.
 
 

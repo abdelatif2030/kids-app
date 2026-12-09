@@ -18,3 +18,9 @@ test('screens fade in instead of snapping, and fades are off for reduce-motion',
   assert.ok(ui.includes('.cr-safe{animation:none}'), 'fade disabled for reduce-motion');
   assert.ok(ui.includes('@media (prefers-reduced-motion: reduce)'), 'in a reduced-motion media query');
 });
+
+test('a soft vignette sits above the scene and below the UI layer', () => {
+  assert.ok(ui.includes('.cr-root:after'), 'vignette overlay');
+  assert.ok(/\.cr-root:after\{[^}]*z-index:6/.test(ui.replace(/\n/g, '')), 'vignette above the canvas');
+  assert.ok(/\.cr-layer\{[^}]*z-index:10/.test(ui.replace(/\n/g, '')), 'UI layer above the vignette');
+});

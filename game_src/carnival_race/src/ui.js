@@ -4,7 +4,7 @@
 export const CSS = `
 .cr-root{position:absolute;inset:0;overflow:hidden;font-family:Tajawal,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;background:#1d1250}
 .cr-root canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-.cr-layer{position:absolute;inset:0;pointer-events:none}
+.cr-layer{position:absolute;inset:0;pointer-events:none;z-index:10}
 .cr-layer *{pointer-events:auto}
 .cr-safe{position:absolute;inset:0;padding:calc(var(--u)*2.2) calc(var(--u)*2.6);padding-top:max(calc(var(--u)*2.2), env(safe-area-inset-top));padding-bottom:max(calc(var(--u)*2.2), env(safe-area-inset-bottom));box-sizing:border-box;pointer-events:none}
 .cr-btn{font-family:inherit;font-weight:900;border:none;cursor:pointer;color:#fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*4.5);font-size:calc(var(--u)*4.4);background:linear-gradient(180deg,#ff5c8a,#d6336c);box-shadow:0 calc(var(--u)*.8) 0 #8f1d47,0 calc(var(--u)*1.4) calc(var(--u)*2.4) rgba(0,0,0,.35);transform:skewX(-6deg);transition:transform .08s;min-height:calc(var(--u)*11);display:inline-flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.4);outline:none}
@@ -56,6 +56,8 @@ export const CSS = `
 /* screens fade in gently instead of snapping (disabled for reduce-motion) */
 .cr-safe{animation:crFade .26s ease-out}
 @keyframes crFade{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+/* a soft vignette over the 3D scene (above the canvas, below the UI layer) for a cosier, focused picture */
+.cr-root:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:6;box-shadow:inset 0 0 calc(var(--u)*22) rgba(20,0,40,.5)}
 .cr-lap{position:absolute;left:50%;top:0;transform:translateX(-50%) skewX(-8deg)}
 .cr-panel{background:rgba(29,18,80,.88);border:calc(var(--u)*.7) solid #fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*3) calc(var(--u)*4);box-shadow:0 calc(var(--u)*1.4) calc(var(--u)*4) rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2.4);max-width:calc(100% - var(--u)*4);box-sizing:border-box}
 .cr-dim{position:absolute;inset:0;background:rgba(10,5,40,.55);display:flex;align-items:center;justify-content:center}
