@@ -595,6 +595,12 @@ export class Sound {
         this._slide('sine', 500, 1600, t, 0.5, 0.07);
         this._noiseHit(t + 0.02, 0.4, 0.06, 'highpass', 6000, 0.6, S);
         break;
+      case 'shortcut':
+        // a rainbow shortcut whoosh: a fast upward sweep + sparkle run
+        this._slide('sawtooth', 300, 1800, t, 0.5, 0.1);
+        this._noiseHit(t, 0.6, 0.18, 'bandpass', 900, 1, S, 4000);
+        [88, 91, 96, 100, 103].forEach((n, i) => this.bell(n, t + 0.05 + i * 0.03, 0.07, S, 0.28));
+        break;
       case 'creak':
         // a little spring/suspension creak on landing or a hard bump
         this._slide('triangle', 220, 150, t, 0.24, 0.05);

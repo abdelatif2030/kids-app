@@ -20,17 +20,17 @@ rival honk — all noted in `V2_CHECKLIST.md`.
 - **Modes**: single race, **Funfair Cup** (points+advance), **Time Trial** (best + ghost), **Bumper Party** (bump tickets), **Relax drive** (solo,
   calm music, day→night cycle), **Follow the leader** (rivals hang back, nobody loses), **Free roam** (solo, endless, day→night, ticket collecting), **Two players** (true split-screen, two cameras + two HUDs) — Phase 4 + #6/#8/#3/A.4/B.2.
 - **Progression**: 12 selectable racers, buy/upgrade garage, free «شكلي» paint/hat/trail/horn customisation, **12 stickers** + album, **moments album**, **story bubble per track**.
-- **Secrets**: golden ticket + hidden mascot per track; **interactive funfair** spots (bell/fountain/bubbles); a glowing **spring "boing" pad** (big soft hop + boing) and a **rainbow boost pad** (long sparkly boost) on every track, both with confetti.
+- **Secrets**: golden ticket + hidden mascot per track; **interactive funfair** spots (bell/fountain/bubbles); a glowing **spring "boing" pad** (big soft hop + boing) and a **rainbow boost pad** (long sparkly boost), and a **real rainbow shortcut** (a rainbow arch + road that hops the player ~28 m ahead and lands safely), all with confetti.
 - **Accessibility**: bigger text, difficulty, camera, reduce-motion, volume, steering help, auto-steer (age 3), big buttons, left-handed, mute.
 - **Fair AI**: mercy let-pass, waves/honk; a test proves rivals never cheat.
 
 ## Numbers
-- `npm test`: **162 pass, 0 fail** (started this run at 58).
-- Bundle `assets/games/carnival_race/game.js`: **302.5 KiB (309,774 B)** — under 450 KB (500 KB absolute).
+- `npm test`: **165 pass, 0 fail** (started this run at 58).
+- Bundle `assets/games/carnival_race/game.js`: **304.2 KiB (311,461 B)** — under 450 KB (500 KB absolute).
 - Sim profile: physics+AI ≈ **0.11 ms/frame** for 6 cars (60 fps budget 16.7 ms); long run keeps all pickup pools fixed (no leak).
 
 ## Verified vs NOT verified (be honest)
-- **Verified here:** all 162 tests; long-run pool stability; the **full menu renders in headless Chrome at 844×390, 932×430, 1024×768,
+- **Verified here:** all 165 tests; long-run pool stability; the **full menu renders in headless Chrome at 844×390, 932×430, 1024×768,
   1366×1024 with no console errors** (checked again after adding Follow/Album/12-sticker counter — no clipping); vignette + title orbit safe.
 - **NOT verified:** a **real phone/tablet**; **ears** (no synthesised sound has been listened to); **iPhone** audio unlock; the *look* of live
   gameplay (only menus captured — `--headless --screenshot` can't capture a running rAF/WebGL loop, no puppeteer); a real 4×-CPU-throttled

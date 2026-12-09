@@ -530,8 +530,8 @@ class Game {
     this.sound.setMode('menu');
     this._showOnTurntable(this.save.selected);
     this._clearLayer();
-    const EMO = { trick: '🎈', bump: '💥', golden: '🎫', secret: '🔮', spring: '🟢', rainbow: '🌈' };
-    const CAP = { trick: 'حركة جامدة!', bump: 'بووم!', golden: 'تذكرة دهبية!', secret: 'لقيت السرّ!', spring: 'نطّة عالية!', rainbow: 'انطلاقة قوس قزح!' };
+    const EMO = { trick: '🎈', bump: '💥', golden: '🎫', secret: '🔮', spring: '🟢', rainbow: '🌈', shortcut: '🌈' };
+    const CAP = { trick: 'حركة جامدة!', bump: 'بووم!', golden: 'تذكرة دهبية!', secret: 'لقيت السرّ!', spring: 'نطّة عالية!', rainbow: 'انطلاقة قوس قزح!', shortcut: 'طريق قوس قزح!' };
     const list = this.save.moments || [];
     let body;
     if (!list.length) {
@@ -1199,6 +1199,11 @@ class Game {
         this._addMoment('rainbow');
         this._confetti();
         break;
+      case 'shortcut':
+        this.toast(t('shortcut'), 1.1);
+        this._addMoment('shortcut');
+        this._confetti();
+        break;
       case 'bump':
         this._bumpCount += 1;
         this._awardStickers(['first_bump']);
@@ -1296,6 +1301,7 @@ class Game {
       case 'jump': if (mine) S.play('jump'); break;
       case 'spring': if (mine) S.play('spring'); break;
       case 'rainbow': if (mine) S.play('rainbow'); break;
+      case 'shortcut': if (mine) S.play('shortcut'); break;
       case 'land': if (mine) { S.play('land'); S.play('creak'); } break;
       case 'cheerZone': S.cheer(); break;
       case 'trick': if (mine) S.play('trick'); break;

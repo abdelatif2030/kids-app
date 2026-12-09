@@ -514,6 +514,20 @@ export const TRACK_RAINBOW = {
   matrouh: [[0.62, -0.35]],
 };
 
+// Real rainbow shortcut (ROUND 2 item 1a): a rainbow ramp whose hop carries the child over a stretch and lands them further along the
+// lap (a genuine distance shortcut), always safely. `at` = fraction of lap, `side` = half-width offset, `len` = metres skipped.
+export const TRACK_SHORTCUT = {
+  pier: { at: 0.45, side: -0.3, len: 28 },
+  lanterns: { at: 0.55, side: 0.3, len: 30 },
+  stars: { at: 0.4, side: 0.3, len: 26 },
+  pier2: { at: 0.65, side: -0.3, len: 28 },
+  lanterns2: { at: 0.3, side: 0.3, len: 26 },
+  stars2: { at: 0.72, side: -0.3, len: 24 },
+  moulid: { at: 0.5, side: -0.3, len: 30 },
+  luxor: { at: 0.72, side: 0.3, len: 32 },
+  matrouh: { at: 0.25, side: -0.3, len: 30 },
+};
+
 // Interactive funfair spots (extra backlog #4): drive through them for a soft, funny moment — ring a big bell, splash a fountain,
 // pop a ring of bubbles. Position is [fraction of lap, side offset in half-width units]. Pure fun: no points, no pressure.
 export const TRACK_FUN = {

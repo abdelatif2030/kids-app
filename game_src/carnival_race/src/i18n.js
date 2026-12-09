@@ -27,6 +27,7 @@ const S = {
   drift: ['انطلاقة!', 'Boost!'],
   spring: ['نطّة!', 'Boing!'],
   rainbow: ['قوس قزح!', 'Rainbow!'],
+  shortcut: ['طريق قوس قزح!', 'Rainbow road!'],
   shielded: ['الدرع حماك!', 'Shield saved you!'],
   finish: ['خط النهاية!', 'Finish!'],
   place: ['المركز', 'Place'],

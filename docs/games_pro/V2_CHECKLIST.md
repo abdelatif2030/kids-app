@@ -57,7 +57,9 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
   **spring "boing" pad (new, `v2-a5-spring`)**: a glowing green bounce pad on every track that launches a big soft hop, plays a
   synthesised boing, drops a moment card and a confetti puff — off the racing line, optional, no points, never spins the car out.
   **rainbow boost pad (new, `v2-a5-rainbow`)**: a glowing rainbow pad on every track for a long sparkly forward boost (no jump),
-  same gentle rules. Together these cover "spring pad" + "rainbow shortcut" + a confetti moment. Nothing left open in A.5.
+  same gentle rules. **REAL rainbow shortcut (new, `v2-shortcut`, ROUND 2 1a)**: a rainbow arch gate + a glowing "rainbow road" on
+  every track; hitting the ramp hops the player PAST ~24-32 m of the lap (a genuine distance shortcut) and lands safely (a gentle
+  arc, with a leftover-height settle so no car floats). Player-only, so rival fairness is untouched. A.5 fully covered.
 - **A.6 Reward & sticker system + album + celebration** — PARTIAL (data model only; awarding/album/celebration TODO).
 - **A.7 Tutorial/onboarding 40 s + parent info card** — PARTIAL (tutorial DONE; parent info card TODO).
 - **A.8 Parent settings: difficulty, camera, reduced motion, sound/music/voice volumes, steering assist, left/right-handed, show/hide tutorial** — **PARTIAL→largely DONE**. In: camera, reduced motion, difficulty, bigger text, **volume (quiet/normal/loud, new)**, **steering help (lots/a little, new)**, show-tutorial-again. TODO: separate music-vs-voice sliders, left/right-handed toggle.

@@ -1,6 +1,6 @@
 // The race simulation. Pure logic (no drawing): cars, rivals, tickets, items, hazards, bumps, places.
 // Kid rules: nobody crashes out, a hit only spins the car and slows it for a moment, every car finishes.
-import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS, TRACK_FUN, TRACK_SPRINGS, TRACK_RAINBOW } from './data.js';
+import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS, TRACK_FUN, TRACK_SPRINGS, TRACK_RAINBOW, TRACK_SHORTCUT } from './data.js';
 
 const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast', 'magnet'];
@@ -163,6 +163,9 @@ export class Race {
     this.springs = (TRACK_SPRINGS[def.id] || []).map(([f, side]) => ({ s: f * L, x: side * def.width * 0.5 }));
     // Rainbow boost pads (A.5): drive over one for a long, sparkly forward boost. Optional, off the racing line, no points.
     this.rainbow = (TRACK_RAINBOW[def.id] || []).map(([f, side]) => ({ s: f * L, x: side * def.width * 0.5 }));
+    // Real rainbow shortcut (ROUND 2 1a): a ramp that hops the player forward past a stretch and lands safely.
+    const sc = TRACK_SHORTCUT[def.id];
+    this.shortcuts = sc ? [{ s: sc.at * L, x: sc.side * def.width * 0.5, len: sc.len }] : [];
   }
 
   _stats(c, up) {
@@ -415,6 +418,10 @@ export class Race {
           this.emit('trick', { car: c.id, turns });
         }
       }
+    } else if (c.h > 0) {
+      // settle any tiny residual height so a car never floats a hair above the road
+      c.h = 0;
+      c.vh = 0;
     }
     const before = c.s;
     c.s = tr.wrap(c.s + c.v * dt);
@@ -447,6 +454,23 @@ export class Race {
         c.boost = Math.max(c.boost, 2.6 * c.turbo);
         c.boostPower = Math.max(c.boost > 0 ? c.boostPower : 0, 1.8);
         if (c.isPlayer) this.emit('rainbow', { car: c.id });
+      }
+    }
+    // Real rainbow shortcut (ROUND 2 1a): the player's rainbow ramp hops them past `len` metres and lands safely (a gentle arc).
+    // Player-only, so the AI rivals and their fairness tests are untouched.
+    if (c.isPlayer) {
+      for (const sc of this.shortcuts) {
+        const d0 = tr.wrap(sc.s - before);
+        const crossed = d0 < c.v * dt + 0.001 && d0 >= 0;
+        if (crossed && !c.airborne && c.v > 6 && Math.abs(c.x - sc.x) < 2.8) {
+          c.s = tr.wrap(c.s + sc.len); // skip ahead along the lap = a real distance shortcut
+          c.progress += sc.len;
+          c.h = Math.max(c.h, 0.06); // a visible hop...
+          c.vh = 5.5; // ...that arcs down and lands safely
+          c.airSpin = 0;
+          c.vbounce = 0.3;
+          this.emit('shortcut', { car: c.id, len: sc.len });
+        }
       }
     }
     // laps: crossing s = 0

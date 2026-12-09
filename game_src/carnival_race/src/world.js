@@ -518,6 +518,31 @@ function makeRainbowPad(track, s, x) {
   return placeOnTrack(g, track, s, x, 0);
 }
 
+/** A real rainbow shortcut (ROUND 2 1a): a rainbow arch gate + a glowing "rainbow road" of stepping stones over the skipped stretch. */
+function makeRainbowShortcut(track, s, x, len) {
+  const g = new THREE.Group();
+  const cols = [0xff5c8a, 0xffa94d, 0xffe066, 0x69db7c, 0x4dabf7, 0xb197fc];
+  const gate = new THREE.Group();
+  const halfW = track.width * 0.42;
+  for (let i = 0; i < cols.length; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(halfW - i * 0.5, 0.22, 6, 28, Math.PI), glow(cols[i]));
+    gate.add(ring);
+  }
+  placeOnTrack(gate, track, s, x, 0);
+  g.add(gate);
+  // the rainbow road: glowing stepping stones along the skipped stretch
+  const pos = [];
+  const col = [];
+  for (let d = 3; d <= len; d += 3) {
+    const p = track.world(track.wrap(s + d), x * 0.5, 0.5);
+    pos.push(p.x, p.y, p.z);
+    const c = new THREE.Color(cols[Math.floor(d / 3) % cols.length]);
+    col.push(c.r, c.g, c.b);
+  }
+  if (pos.length) g.add(glowPoints(pos, col, 2.2, 0.85));
+  return g;
+}
+
 // ---- Scenery --------------------------------------------------------------------------------------------------
 
 function stripedTexture(a, b, n = 8) {
@@ -983,6 +1008,8 @@ export class World {
       this.root.add(pad);
       this.rainbowObjs.push(pad.userData.halo);
     }
+    // Real rainbow shortcut (ROUND 2 1a): a rainbow arch gate + a rainbow road of stepping stones over the skipped stretch.
+    for (const sc of race.shortcuts || []) this.root.add(makeRainbowShortcut(track, sc.s, sc.x, sc.len));
 
     // lamp posts just outside the barriers
     const lampSrc = makeLampPost();
