@@ -172,3 +172,4 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 ### ROUND 4+ invented (child-visible)
 - **Finish marshal** — **DONE** (`v2-r4-invent1`: a finish‑line marshal waves a checkered flag beside the line on every track; stilled under reduce-motion, skipped on the low tier). Guarded by `test/marshal.test.js`.
 - **Ducks react to the horn** — **DONE** (`v2-r4-invent2`: little ducks swim on the water and hop when the child honks the horn; reduce-motion safe, low-tier skip). Guarded by `test/ducks.test.js`.
+- **Roadside marching band** — **DONE** (`v2-r4-invent3`: a little 4-person band sways along beside the fair; reduce-motion safe, low-tier skip). Guarded by `test/band.test.js`.

@@ -1163,6 +1163,20 @@ function makeDuck() {
   return g;
 }
 
+/** Invented (child-visible): a little roadside marching band that sways along the fair. */
+function makeBand() {
+  const g = new THREE.Group();
+  const cols = [0xff6b6b, 0x74c0fc, 0x69db7c, 0xffd43b];
+  for (let i = 0; i < 4; i++) {
+    const m = new THREE.Group();
+    m.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.6, 2, 8), mat(cols[i])), 0, 1, 0));
+    m.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 6), mat(0xffd7a8)), 0, 2.3, 0));
+    m.position.set(i * 2.2, 0, 0);
+    g.add(m);
+  }
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1459,6 +1473,17 @@ export class World {
       }
     }
 
+    // Invented (child-visible): a roadside marching band that sways along (skipped on the low tier)
+    this.band = null;
+    if (!(quality && quality.low)) {
+      this.band = makeBand();
+      const a = 2.0, D = R + 34;
+      this.band.position.set(c.x + Math.cos(a) * D, -9, c.z + Math.sin(a) * D);
+      this.band.lookAt(c.x, -9, c.z);
+      this.band.userData.bx = this.band.position.x;
+      this.root.add(this.band);
+    }
+
     // ROUND 4 item 2: fireflies that glow once it is dark (created unless the low tier)
     this.fireflies = null;
     if (!(quality && quality.low)) { this.fireflies = makeFireflies(c); this.root.add(this.fireflies); }
@@ -1682,6 +1707,11 @@ export class World {
         }
         this.fireflies.geometry.attributes.position.needsUpdate = true;
       }
+    }
+    // the roadside band sways along (still under reduce-motion)
+    if (this.band) {
+      this.band.position.x = this.band.userData.bx + (reduceMotion ? 0 : Math.sin(t * 0.4) * 6);
+      this.band.children.forEach((m, i) => { m.position.y = reduceMotion ? 0 : Math.abs(Math.sin(t * 3 + i)) * 0.2; });
     }
     if (this.birds) {
       const bd = this.birds.userData;
