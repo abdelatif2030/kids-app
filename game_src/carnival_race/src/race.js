@@ -1,6 +1,6 @@
 // The race simulation. Pure logic (no drawing): cars, rivals, tickets, items, hazards, bumps, places.
 // Kid rules: nobody crashes out, a hit only spins the car and slows it for a moment, every car finishes.
-import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS, TRACK_FUN } from './data.js';
+import { RACERS, TRAITS, LAPS, PERSONALITIES, TRACK_SECRETS, TRACK_FUN, TRACK_SPRINGS } from './data.js';
 
 const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast', 'magnet'];
@@ -153,6 +153,8 @@ export class Race {
     if (sec && sec.mascot) this.mascots.push({ s: sec.mascot[0] * L, x: sec.mascot[1] * def.width * 0.5, live: true });
     // Interactive funfair spots (extra #4) — a soft, funny event when the player drives through (cooldown so it does not spam).
     this.fun = (TRACK_FUN[def.id] || []).map((z) => ({ kind: z.kind, s: z.at[0] * L, x: z.at[1] * def.width * 0.5, cd: 0 }));
+    // Spring "boing" pads (A.5): drive over one for a big, soft bounce and a boing. Off the racing line, optional, no points.
+    this.springs = (TRACK_SPRINGS[def.id] || []).map(([f, side]) => ({ s: f * L, x: side * def.width * 0.5 }));
   }
 
   _stats(c, up) {
@@ -416,6 +418,18 @@ export class Race {
         c.h = 0.02;
         c.airSpin = 0;
         this.emit('jump', { car: c.id });
+      }
+    }
+    // Spring pads (A.5): driving over the glowing pad launches a bigger, bouncier hop than a ramp. Only if the car is on the pad
+    // sideways, so it stays a playful choice; the player gets a boing + confetti, and nobody ever loses anything.
+    for (const sp of this.springs) {
+      const crossed = tr.wrap(sp.s - before) < c.v * dt + 0.001 && tr.wrap(sp.s - before) >= 0;
+      if (crossed && !c.airborne && c.v > 6 && Math.abs(c.x - sp.x) < 2.4) {
+        c.vh = 7.5 + c.v * 0.45;
+        c.h = 0.02;
+        c.airSpin = 0;
+        c.vbounce = 0.5;
+        if (c.isPlayer) this.emit('spring', { car: c.id });
       }
     }
     // laps: crossing s = 0

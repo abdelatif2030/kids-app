@@ -446,6 +446,20 @@ export const TRACK_SECRETS = {
   matrouh: { golden: [0.4, -0.7], mascot: [0.72, 0.7] },
 };
 
+// Spring "boing" pads (depth backlog A.5): a glowing bouncy pad you can drive over for a big, soft jump and a boing. Position is
+// [fraction of lap, side offset in half-width units] — slightly off the racing line, so it is a playful choice, never required.
+export const TRACK_SPRINGS = {
+  pier: [[0.58, 0.35]],
+  lanterns: [[0.3, -0.35]],
+  stars: [[0.6, 0.35]],
+  pier2: [[0.55, 0.35]],
+  lanterns2: [[0.42, -0.35]],
+  stars2: [[0.3, -0.35]],
+  moulid: [[0.3, 0.35]],
+  luxor: [[0.5, -0.35]],
+  matrouh: [[0.42, 0.35]],
+};
+
 // Interactive funfair spots (extra backlog #4): drive through them for a soft, funny moment — ring a big bell, splash a fountain,
 // pop a ring of bubbles. Position is [fraction of lap, side offset in half-width units]. Pure fun: no points, no pressure.
 export const TRACK_FUN = {

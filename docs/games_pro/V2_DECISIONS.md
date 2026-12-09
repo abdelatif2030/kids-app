@@ -98,3 +98,4 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   the child, so they drive alongside and never race off. True two-player split-screen is left as TODO (needs a second input + split view).
 
 
+- **A.5 spring pad: optional, off the racing line, no points, no spin-out.** The pad only launches a jump (taller than a ramp, vh = 7.5 + 0.45v) when the car is grounded, moving and actually over the pad sideways (|dx| < 2.4 m), so it is a playful choice, never forced. Rivals can bounce too but only the player emits the event (sound/toast/moment/confetti), keeping the sim deterministic and the tests simple. Confetti reuses the existing DOM burst and is off under reduce-motion. A "rainbow shortcut" is still TODO (needs track geometry).

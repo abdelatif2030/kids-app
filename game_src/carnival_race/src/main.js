@@ -492,8 +492,8 @@ class Game {
     this.sound.setMode('menu');
     this._showOnTurntable(this.save.selected);
     this._clearLayer();
-    const EMO = { trick: '🎈', bump: '💥', golden: '🎫', secret: '🔮' };
-    const CAP = { trick: 'حركة جامدة!', bump: 'بووم!', golden: 'تذكرة دهبية!', secret: 'لقيت السرّ!' };
+    const EMO = { trick: '🎈', bump: '💥', golden: '🎫', secret: '🔮', spring: '🟢' };
+    const CAP = { trick: 'حركة جامدة!', bump: 'بووم!', golden: 'تذكرة دهبية!', secret: 'لقيت السرّ!', spring: 'نطّة عالية!' };
     const list = this.save.moments || [];
     let body;
     if (!list.length) {
@@ -1034,6 +1034,11 @@ class Game {
       case 'driftBoost':
         if (e.car === me && e.tier >= 2) { this._voiceSay('nitro'); this.toast(t('drift'), 0.8); }
         break;
+      case 'spring':
+        this.toast(t('spring'), 0.9);
+        this._addMoment('spring');
+        this._confetti();
+        break;
       case 'bump':
         this._bumpCount += 1;
         this._awardStickers(['first_bump']);
@@ -1124,6 +1129,7 @@ class Game {
       case 'spin': if (mine) S.play('spin'); break;
       case 'wall': if (mine) S.play('wall'); break;
       case 'jump': if (mine) S.play('jump'); break;
+      case 'spring': if (mine) S.play('spring'); break;
       case 'land': if (mine) { S.play('land'); S.play('creak'); } break;
       case 'cheerZone': S.cheer(); break;
       case 'trick': if (mine) S.play('trick'); break;

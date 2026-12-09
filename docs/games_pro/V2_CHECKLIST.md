@@ -53,8 +53,10 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
 - **A.3 6 named rivals, personality, reaction line, colour-blind-safe livery, invisible rubber-band, friendly rivalry** — **PARTIAL→mostly DONE**. 6 named rivals (Arabic+English) each with a full personality (mass/careful/bold/bumper/mistake) and invisible rubber-banding/varying skill; **a bump now shows the rival's name + a friendly emoji (text only, new)**; rivals are distinct animals (shape, not colour alone). TODO: dedicated reaction voice clips (not generated — see `V2_VOICE_REQUESTS.md`).
 - **A.4 Race variety: cups, time trial+ghost, party arena, free roam, parade/convoy, photo spot, mini-challenges** — PARTIAL (cup/trial/party scaffolds only; free roam/parade/photo/mini — TODO).
 - **A.5 Power-ups & tricks (boost, shield, magnet, confetti nudge, spring pad, rainbow shortcut)** — **PARTIAL→improved**. Have: boost
-  (drift + rocket), bubble shield, rocket, blast (gentle nudge of nearby rivals), ramps (jumps), **ticket magnet (new)**. Still TODO:
-  a spring "boing" pad, a confetti-nudge, a rainbow shortcut.
+  (drift + rocket), bubble shield, rocket, blast (gentle nudge of nearby rivals), ramps (jumps), **ticket magnet (new)**, and a
+  **spring "boing" pad (new, `v2-a5-spring`)**: a glowing green bounce pad on every track that launches a big soft hop, plays a
+  synthesised boing, drops a moment card and a confetti puff — off the racing line, optional, no points, never spins the car out.
+  Still TODO: a rainbow shortcut. (confetti nudge — partly covered by the spring's confetti puff.)
 - **A.6 Reward & sticker system + album + celebration** — PARTIAL (data model only; awarding/album/celebration TODO).
 - **A.7 Tutorial/onboarding 40 s + parent info card** — PARTIAL (tutorial DONE; parent info card TODO).
 - **A.8 Parent settings: difficulty, camera, reduced motion, sound/music/voice volumes, steering assist, left/right-handed, show/hide tutorial** — **PARTIAL→largely DONE**. In: camera, reduced motion, difficulty, bigger text, **volume (quiet/normal/loud, new)**, **steering help (lots/a little, new)**, show-tutorial-again. TODO: separate music-vs-voice sliders, left/right-handed toggle.

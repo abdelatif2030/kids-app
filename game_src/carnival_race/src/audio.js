@@ -539,6 +539,33 @@ export class Sound {
       case 'jump':
         this._slide('triangle', 280, 760, t, 0.32, 0.12);
         break;
+      case 'spring':
+        // a cartoon "boing": a fast rising slide plus a wobbling sine and a bright ping
+        this._slide('sine', 300, 1200, t, 0.42, 0.16);
+        this._slide('triangle', 220, 900, t, 0.5, 0.08);
+        this.bell(88, t + 0.08, 0.09, S, 0.5);
+        {
+          const c = this.ctx;
+          const o = c.createOscillator();
+          o.type = 'sine';
+          o.frequency.setValueAtTime(520, t);
+          o.frequency.exponentialRampToValueAtTime(340, t + 0.35);
+          const wob = c.createOscillator();
+          wob.frequency.value = 26;
+          const wg = c.createGain();
+          wg.gain.value = 40;
+          wob.connect(wg).connect(o.frequency);
+          const g = c.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.4);
+          o.connect(g).connect(S);
+          o.start(t);
+          wob.start(t);
+          o.stop(t + 0.45);
+          wob.stop(t + 0.45);
+        }
+        break;
       case 'land':
         this._kick(t, 0.32, S);
         this._noiseHit(t, 0.1, 0.12, 'lowpass', 1200);

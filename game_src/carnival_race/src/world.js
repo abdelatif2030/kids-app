@@ -467,6 +467,34 @@ function makeRamp(track, s) {
   return placeOnTrack(g, track, s);
 }
 
+/** A spring "boing" pad (A.5): a glowing green bouncy pad lying on the road with bright rings and an upward pulse. */
+function makeSpringPad(track, s, x) {
+  const g = new THREE.Group();
+  // the pad itself: a soft green disc that reads as a trampoline
+  const disc = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.0, 0.14, 22), mat(0x37b24d, 0x51cf66, 0.55));
+  disc.position.y = 0.1;
+  g.add(disc);
+  // bright glowing rings that make it pop against the road
+  for (const r of [1.85, 1.15, 0.5]) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r, 0.09, 6, 26), glow(0xd3f9c2));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.y = 0.2;
+    g.add(ring);
+  }
+  // chevrons pointing up, so a child knows it bounces you
+  for (let i = 0; i < 3; i++) {
+    const c = new THREE.Mesh(new THREE.BoxGeometry(1.5 - i * 0.25, 0.07, 0.28), glow(0xffffff));
+    c.position.set(0, 0.24, 0.35 - i * 0.42);
+    g.add(c);
+  }
+  // a soft glow hovering over the pad
+  const halo = glowSprite(0x8ce99a, 4.4, 0.5);
+  halo.position.y = 1.1;
+  g.add(halo);
+  g.userData.halo = halo;
+  return placeOnTrack(g, track, s, x, 0);
+}
+
 // ---- Scenery --------------------------------------------------------------------------------------------------
 
 function stripedTexture(a, b, n = 8) {
@@ -878,6 +906,13 @@ export class World {
     for (const f of track.def.arches) this.root.add(makeBalloonArch(track, f * track.length));
     for (const [a, b] of race.tunnels) this.root.add(makeTunnel(track, a, b));
     for (const r of race.ramps) this.root.add(mergeByMaterial(makeRamp(track, r.s)));
+    // Spring "boing" pads (A.5): glowing green bounce pads, animated in update().
+    this.springObjs = [];
+    for (const sp of race.springs || []) {
+      const pad = makeSpringPad(track, sp.s, sp.x);
+      this.root.add(pad);
+      this.springObjs.push(pad.userData.halo);
+    }
 
     // lamp posts just outside the barriers
     const lampSrc = makeLampPost();
@@ -1118,6 +1153,8 @@ export class World {
     (this.race.goldens || []).forEach((g, i) => { const o = this.goldenObjs[i]; if (!o) return; o.sp.visible = g.live; if (g.live) o.sp.position.y = o.base.y + Math.sin(t * 3 + i) * 0.25; });
     (this.race.mascots || []).forEach((mk, i) => { const o = this.mascotObjs[i]; if (!o) return; o.sp.visible = mk.live; if (mk.live) o.sp.position.y = o.base.y + Math.sin(t * 2.5 + i) * 0.3; });
     (this.race.fun || []).forEach((f, i) => { const o = this.funObjs[i]; if (o) o.sp.position.y = o.base.y + Math.sin(t * 2 + i) * 0.15; });
+    // spring pads: the halo breathes so the pad reads as "bounce here"
+    (this.springObjs || []).forEach((h, i) => { if (!h) return; const k = 0.5 + 0.5 * Math.sin(t * 3 + i); h.material.opacity = 0.35 + 0.3 * k; h.scale.setScalar(3.6 + 1.2 * k); });
     this.fireworks.update(dt);
     // ---- living world animation ----
     if (this.crowd) this.crowd.update(dt, this.race.player.s, this.track, !!reduceMotion);
