@@ -169,4 +169,6 @@
 
 - 2026-12-09 h66 — Quality loop round 14: **no pool growth** — after a full race on any of the 10 tracks the pickup/secret/fun/spring/rainbow/shortcut pools stay the same size and the events array stays cleared (leak guard). `test/leak.test.js` (1 test). `npm test` 238 green, build 321.7 KB.
 
+- 2026-12-09 h67 — Quality loop round 15: **two-player determinism** — the split-screen / two-human path is deterministic on sample tracks and both human cars advance with finite state (previously only single-player determinism was proven). `test/twop_determinism.test.js` (1 test). `npm test` 239 green, build 321.7 KB.
+
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
