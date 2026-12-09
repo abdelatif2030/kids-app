@@ -222,6 +222,17 @@ function makeRoad(track) {
     }
   }
   g.add(bulbs);
+  // ROUND 3 item 3 (deepened): additive glow halos around every bulb — a cheap bloom/neon feel, one instanced draw.
+  const halos = new THREE.InstancedMesh(new THREE.SphereGeometry(0.55, 8, 6), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.32, blending: THREE.AdditiveBlending, depthWrite: false }), n * 2);
+  for (let i = 0; i < n; i++) {
+    for (const [k, sx] of [[0, -1], [1, 1]]) {
+      track.world(i * step, sx * (w + 0.15), 1.05, p);
+      m.makeTranslation(p.x, p.y, p.z);
+      halos.setMatrixAt(i * 2 + k, m);
+      halos.setColorAt(i * 2 + k, colors[i % 3]);
+    }
+  }
+  g.add(halos);
   // pier posts down into the water where the road is flat enough
   const postGeos = [];
   for (let s = 0; s < track.length; s += 18) {

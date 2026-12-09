@@ -193,5 +193,7 @@
 
 - 2026-12-09 h78 — Invented (child-visible): **balloon-arch pop** — driving under a balloon arch pops a little star-burst + a soft pop (off under reduce-motion). `test/arch_pop.test.js` (1 test). `npm test` 262 green, build 328.5 KB.
 
+- 2026-12-09 h79 — Invented (child-visible): **bulb glow halos** — every road bulb now carries an additive glow halo (one instanced draw) for a cheap neon/bloom feel. `test/glow2.test.js` (1 test). `npm test` 263 green, build 328.8 KB.
+
 
 - 2026-12-09 h45 — ROUND 2 items 4/5/9 + a11y: **tutorial 2.0 stuck hint** (StuckWatcher: a «اسحب يمين وشمال» toast only after ~5 s of not moving, hides on movement, 8 s cooldown); **rival applause 2.0** (a genuinely overtaken rival shows «name 👏» + a cheer, 10 s per-rival cooldown; fixed the pass-detection condition and used a dedicated `_applauseCd`, not the cheer-zone `_cheerCd`); **perf slice** (no per-frame allocations in `_placeCars`/`_driveGhost` via a reused scratch pool); **a11y** (horn button aria-label now `t('horn')`). Tests added: `stuck.test.js`, `rival2.test.js`, `perf2.test.js`. `npm test` 181 green, build 318.0 KB (package.json test list extended to the three new files). Committed as five separate item commits.
