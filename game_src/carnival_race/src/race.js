@@ -280,6 +280,7 @@ export class Race {
     const gap = c.progress - this.player.progress;
     let throttle = c.skill;
     if (gap > 40) throttle -= Math.min(0.2, (gap - 40) / 300);
+    if (gap > 80) throttle -= Math.min(0.18, (gap - 80) / 400); // friendly mercy: ease off when a rival is far ahead, so a toddler can catch up
     if (gap < -40) throttle += Math.min(0.12, (-gap - 40) / 300);
     // slow a touch into sharp bends
     throttle -= Math.min(0.15, Math.abs(k) * 4);
@@ -288,6 +289,13 @@ export class Race {
     if (c.item && c.itemTimer <= 0) {
       item = true;
       c.itemTimer = 2 + this.rand() * 4;
+    }
+    // Friendly chatter: now and then a rival beside the player waves/honks (text/emoji + a soft honk in main). Fair play only.
+    if (c.helloCd > 0) c.helloCd -= dt;
+    if (!(c.helloCd > 0)) {
+      let ds = tr.wrap(c.s - this.player.s);
+      if (ds > tr.length / 2) ds -= tr.length;
+      if (Math.abs(ds) < 6 && Math.abs(c.x - this.player.x) < 4) { c.helloCd = 14; this.emit('rivalHello', { car: c.id }); }
     }
     return { throttle: clamp(throttle, 0.4, 1.1), steer, item, trick: 0 };
   }

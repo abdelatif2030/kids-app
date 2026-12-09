@@ -60,5 +60,9 @@
 - 2026-12-09 h18 — Extra backlog #7: **moments album** — tricks, funny bumps and finds are recorded as drawn picture cards (device only,
   no camera/upload, newest first, capped 40), shown from a 📸 menu button. `npm test` 107 green, build 281.2 KiB (287,976 B).
   Tag `v2-x7-album`, pushed. Next: extra #5 cars/customisation or #9 smarter-AI fairness.
+- 2026-12-09 h19 — Extra backlog #9: **fair, friendly rivals** — gentle mercy (ease off when far ahead so a toddler can catch up), a
+  👋 wave + soft honk when a rival is beside the child, human mistakes kept. A fairness test proves rivals never cheat (speed bounded,
+  progress monotonic, no per-frame teleport > 1.2 m). `npm test` 109 green, build 281.7 KiB (288,461 B). Tag `v2-x9-ai`, pushed.
+  Next: extra #3 day/night + weather, #12 visual depth, #11 audio depth, #13 perf round 2.
 
 

@@ -78,5 +78,8 @@ One line per ambiguous choice: what I decided and why. Safest option that respec
   age ≤3 only. Big buttons feed a separate `btnSteer` so drag still works; left-handed only swaps the two buttons' sides.
 - **Extra #7: "moments" are drawn picture cards, not real screenshots.** There is no camera and nothing uploaded; each moment is a small
   `{kind, track, at}` record rendered as an emoji card. Kept on the device only, capped at 40, consecutive duplicates within 5 s suppressed.
+- **Extra #9: fairness is a hard invariant, not a feel.** Mercy only *reduces* a rival's throttle when it is far ahead (never boosts beyond
+  their own top speed), and a test asserts every rival's speed stays bounded, progress never goes backwards, and no frame moves a rival
+  more than ~1.2 m — so the AI cannot cheat to win.
 
 

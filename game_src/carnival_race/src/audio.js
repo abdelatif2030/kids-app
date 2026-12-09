@@ -482,6 +482,11 @@ export class Sound {
       case 'bubbles':
         [84, 88, 91, 88, 84].forEach((n, i) => this.bell(n, t + i * 0.06, 0.07, S, 0.3));
         break;
+      case 'honk':
+        // a friendly little horn from a rival
+        this._osc('square', 300, t, t + 0.14, S, 0.16, 0.005, 0.06, 0.7, 0.1);
+        this._osc('square', 240, t + 0.02, t + 0.16, S, 0.14, 0.005, 0.06, 0.7, 0.1);
+        break;
       case 'shieldPop':
         this._noiseHit(t, 0.18, 0.25, 'highpass', 3000, 0.7);
         this.bell(96, t, 0.08, S, 0.3);

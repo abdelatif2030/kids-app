@@ -1061,6 +1061,12 @@ class Game {
       case 'magnet':
         if (e.car === me) this._awardStickers(['first_magnet']);
         break;
+      case 'rivalHello': {
+        const hr = RACERS.find((x) => x.id === e.car);
+        if (hr) this.toast(`${name(hr)} 👋`, 1.2);
+        this.sound.play('honk');
+        break;
+      }
       case 'fun': {
         const k = e.kind;
         if (k === 'bell') { this.toast('🔔', 1); this.sound.play('bell'); }

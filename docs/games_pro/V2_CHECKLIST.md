@@ -93,7 +93,7 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 6. Two-player split-friendly / follow-the-leader (nobody wins or loses) — TODO.
 7. Photo-album of moments (drawn snapshots, device only) — **DONE** (`v2-x7-album`: tricks/bumps/finds recorded as picture cards, newest first, capped at 40, device only — no camera, no upload).
 8. Calm "relax drive" mode (no rivals, slow music, lit funfair at sunset) — **DONE (core)** (`v2-x8-relax`: a solo "Relax drive" button — no rivals, long gentle laps, HUD shows the real field size). TODO: a distinct slow/quiet music bed and the dusk lighting pass.
-9. Smarter AI (wave, honk, let the child pass, fair play, never cheat; tests) — TODO.
+9. Smarter AI (wave, honk, let the child pass, fair play, never cheat; tests) — **DONE (core)** (`v2-x9-ai`: rivals ease off when far ahead (mercy), wave/👋 + soft honk when beside the child, human mistakes kept; a test proves they never cheat — bounded speed, monotonic progress, no per-frame teleport).
 10. Controls polish (tilt, steering wheel, big buttons, left-handed, one-finger auto-steer; tests) — **DONE (core)** (`v2-x10-controls`: auto-steer default-on for age ≤3, big on-screen ◀ ▶ steer buttons, left-handed layout that swaps them; all saved + tested). TODO: a physical "steering wheel" widget and device-tilt option.
 11. Audio depth (per-track organ tunes, ride bells, balloon pops, sparkles, stereo pan, distance falloff) — TODO.
 12. Visual depth (fountains, dancing-crowd stage, finish fireworks show, lanterns, waving banners, vignette, title/results scenes) — TODO.
