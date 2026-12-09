@@ -61,12 +61,17 @@ export const PAINTS = [
   { id: 'green', ar: 'أخضر', en: 'Green', color: 0x51cf66, price: 60 },
   { id: 'gold', ar: 'دهبي', en: 'Gold', color: 0xffd43b, price: 120 },
   { id: 'purple', ar: 'بنفسجي', en: 'Purple', color: 0xb197fc, price: 120 },
+  { id: 'orange', ar: 'برتقالي', en: 'Orange', color: 0xff922b, price: 60 },
+  { id: 'teal', ar: 'تركوازي', en: 'Teal', color: 0x22b8cf, price: 90 },
+  { id: 'pink', ar: 'وردي', en: 'Pink', color: 0xff8cc6, price: 90 },
 ];
 export const HATS = [
   { id: 'none', ar: 'من غير', en: 'None', emoji: '🚫', price: 0 },
   { id: 'party', ar: 'قبعة حفلة', en: 'Party hat', emoji: '🎉', price: 60 },
   { id: 'crown', ar: 'تاج', en: 'Crown', emoji: '👑', price: 150 },
   { id: 'cap', ar: 'كاسكيت', en: 'Cap', emoji: '🧢', price: 90 },
+  { id: 'flower', ar: 'زهرة', en: 'Flower', emoji: '🌸', price: 90 },
+  { id: 'bow', ar: 'فيونكة', en: 'Bow', emoji: '🎀', price: 110 },
 ];
 export const TRAILS = [
   { id: 'none', ar: 'من غير', en: 'None', color: null, style: 'none', price: 0 },
