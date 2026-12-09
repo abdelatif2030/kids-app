@@ -1281,10 +1281,12 @@ export class World {
         ho.obj.userData.pivot.rotation.z = Math.asin(Math.max(-1, Math.min(1, -x / L)));
       }
     }
-    const spin = new THREE.Matrix4().makeRotationY(t * 2).multiply(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(0.6, 0, 0.6)));
-    const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
-    const m = new THREE.Matrix4();
-    const v = new THREE.Vector3();
+    // quality loop (ROUND 2 item 12): reuse one scratch pool instead of allocating matrices/vectors every frame
+    const U = (this._upd ||= { spin: new THREE.Matrix4(), rot: new THREE.Matrix4(), euler: new THREE.Euler(0.6, 0, 0.6), hidden: new THREE.Matrix4().makeScale(0, 0, 0), m: new THREE.Matrix4(), v: new THREE.Vector3() });
+    const spin = U.spin.makeRotationY(t * 2).multiply(U.rot.makeRotationFromEuler(U.euler));
+    const hidden = U.hidden;
+    const m = U.m;
+    const v = U.v;
     const gp = this.boxGlow.geometry.attributes.position;
     this.race.boxes.forEach((bx, i) => {
       if (bx.live) m.multiplyMatrices(this.boxBase[i], spin);

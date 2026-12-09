@@ -183,8 +183,9 @@ class Game {
   }
 
   _resize() {
-    const [w, hh] = this._sizeUnit();
+    const [w0, hh0] = this._sizeUnit();
     if (!this.renderer) return;
+    const w = Math.max(1, w0), hh = Math.max(1, hh0); // guard a zero-size container (never divide by 0)
     this.renderer.setSize(w, hh, false);
     this.camera.aspect = w / hh;
     this.camera2.aspect = w / hh; // corrected to half-width each frame when split
@@ -696,7 +697,8 @@ class Game {
     const cols = ['#ffd43b', '#ff8cc6', '#74c0fc', '#69db7c', '#b197fc', '#ffa94d'];
     const wrap = h('div', { style: 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:35' });
     const H = this.root.clientHeight || 400;
-    for (let i = 0; i < 36; i++) {
+    const pieces = this.quality && this.quality.low ? 16 : 36; // fewer confetti pieces on the low tier (30 fps floor)
+    for (let i = 0; i < pieces; i++) {
       const p = h('span', { style: `position:absolute;top:-8%;left:${Math.random() * 100}%;width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);background:${cols[i % cols.length]};border-radius:${Math.random() < 0.5 ? '50%' : '20%'};opacity:.95;transform:translateY(0) rotate(0deg);transition:transform 2.1s ease-in,opacity 2.1s ease-in` });
       wrap.append(p);
       requestAnimationFrame(() => { p.style.transform = `translateY(${H * 0.95}px) rotate(${Math.random() * 720 - 360}deg)`; p.style.opacity = '0'; });
