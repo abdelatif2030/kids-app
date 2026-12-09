@@ -791,6 +791,24 @@ class Game {
     setTimeout(() => wrap.remove(), 650);
   }
 
+  /** ROUND 5: a quick water splash when the child drives into a puddle (skipped for reduce-motion). */
+  _splash() {
+    if (this.reduceMotion || !this.root) return;
+    const wrap = h('div', { style: 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:34' });
+    const W = this.root.clientWidth || 400, H = this.root.clientHeight || 400;
+    const cx = W / 2, cy = H * 0.64;
+    const n = this.quality && this.quality.low ? 6 : 12;
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (Math.random() - 0.5) * Math.PI * 1.2;
+      const r = 26 + Math.random() * 46;
+      const s = h('span', { style: `position:absolute;left:${cx}px;top:${cy}px;font-size:calc(var(--u)*${3 + Math.random() * 2});opacity:1;transform:translate(-50%,-50%);transition:transform .5s ease-out,opacity .5s ease-out` }, ['💧', '💧', '🫧'][i % 3]);
+      wrap.append(s);
+      requestAnimationFrame(() => { s.style.transform = `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px))`; s.style.opacity = '0'; });
+    }
+    this.layer.append(wrap);
+    setTimeout(() => wrap.remove(), 650);
+  }
+
   // ---- garage -------------------------------------------------------------------------------------------------
 
   showGarage(previewId) {
@@ -1474,6 +1492,11 @@ class Game {
       case 'wallHelp':
         // ROUND 5: a gentle one-time cue when the child keeps scraping a wall (the adaptive help is quietly on)
         this.toast(t('wallHelp'), 1.6);
+        break;
+      case 'puddleSplash':
+        // ROUND 5: a little water splash when the child drives into a puddle
+        this.sound.play('bubbles');
+        this._splash();
         break;
       case 'shieldPop':
         if (e.car === me) this.toast(t('shielded'), 1);

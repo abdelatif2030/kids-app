@@ -561,6 +561,12 @@ export class Race {
         if (dd < 5) { this.emit('cheerZone', { car: c.id }); c._cheerCd = 8; break; }
       }
     }
+    // ROUND 5: a soft splash the moment the child drives into a puddle at speed (one per entry; visual in main).
+    if (c.isPlayer) {
+      const inP = this._inPuddle(c.s);
+      if (inP && !c._wasPuddle && c.v > 8) this.emit('puddleSplash', { car: c.id });
+      c._wasPuddle = inP;
+    }
   }
 
   /** True when s (metres along the lap) is inside one of the track's puddle zones. */
