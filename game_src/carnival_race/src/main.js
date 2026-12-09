@@ -265,6 +265,7 @@ class Game {
           const g = makeHat(hat.id);
           g.position.set((bb.min.x + bb.max.x) / 2, bb.max.y + 0.02, (bb.min.z + bb.max.z) / 2);
           m.add(g);
+          m.userData.hat = g; // ROUND 4 item 4b: keep the hat so it can wobble
         }
       } catch (_) { /* bbox unavailable: skip the hat rather than break the car */ }
     }
@@ -1281,6 +1282,9 @@ class Game {
       } else {
         this._ttCar.rotation.z = Math.sin(tt * 1.6) * 0.05;
         this._ttCar.position.y = Math.abs(Math.sin(tt * 1.6)) * 0.06;
+        this._ttCar.scale.setScalar(1.6 + Math.abs(Math.sin(tt * 3)) * 0.05); // a happy little dance
+        const th = this._ttCar.userData && this._ttCar.userData.hat;
+        if (th) th.rotation.z = Math.sin(tt * 2.4) * 0.18; // ROUND 4 item 4b: hat wobbles on the turntable
         const blink = Math.sin(tt * 2.4) > 0.55;
         for (const l of this._ttLights || []) l.visible = blink;
       }
@@ -1621,6 +1625,9 @@ class Game {
       o.m.position.addScaledVector(uv, bob);
       const sq = 1 + c.bump * 0.22; // ROUND 3 item 1: a clearly-visible squash/stretch on a bumper contact
       o.m.scale.set(sq, 1 / sq, sq);
+      // ROUND 4 item 4b: the little hat wobbles as the car drives (and on bumps)
+      const hat = o.m.userData && o.m.userData.hat;
+      if (hat) hat.rotation.z = this.reduceMotion ? 0 : Math.sin(tt * 12 + c.id) * 0.12 * Math.min(1, c.v / 12) + c.kick * 0.06;
       if (c.airborne) o.m.rotateX(-Math.min(0.35, c.vh * 0.03));
       o.shield.visible = c.shield > 0;
       o.flame.visible = c.boost > 0;

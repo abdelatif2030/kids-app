@@ -45,6 +45,7 @@ To play: open `assets/games/carnival_race/index.html` (or the app). On a phone/t
 - **Driving depth (v2-r4-3):** a small **boost bar** under the HUD fills as you drive cleanly and when you bump rivals; when full the car gets a gentle rocket. Hold the pedal through the 3‑2‑1 and you get a **«انطلاقة مثالية! 🚀» perfect start** with confetti. **See it:** start a race, watch the bar; hold to launch.
 - **Race moments (v2-r4-4):** starting a race you get a **camera sweep** into position; on the **final lap fireworks** fire and a banner shows; at the results the **podium cars bob and cheer**. **See it:** start/finish any single race.
 - **More modes (v2-r4-5):** in **Free Roam** a **sparkle trail** leads to the golden ticket; in **Bumper Party** bumping rivals pops a **ticket burst**. **See it:** menu → «🏞️ استكشف» (free roam) / «🎉» (party).
+- **Car life (v2-r4-4b):** pick a hat in «شكلي» — it **wobbles** as you drive and does a happy wobble + bounce on the **Garage turntable**. **See it:** Garage / «شكلي».
 
 ## Honest limits (not verified in this session)
 - **Real phone/tablet:** not tested here. The headless multi-size screenshot pass at **844×390 and 932×430** and a measured **30 fps** were NOT run this session (no browser driver). Please confirm on a real device.
