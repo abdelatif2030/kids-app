@@ -10,7 +10,7 @@ in `V2_CHECKLIST.md`.
 
 ## Tested features (all `npm test` green)
 - **Driving feel** (suspension, grip+assist, mass bumps, camera look-ahead, AI personalities) — Phase 1.
-- **Living world** (instanced crowd that reacts, per-track weather rain/snow/petals, birds, carousel, water sheen, contact shadows) — Phase 2.
+- **Living world** (instanced crowd that reacts, per-track weather rain/snow/petals, birds, carousel, a dancing-crowd stage, water sheen, contact shadows) — Phase 2.
 - **Synthesised sound** (gear-step engine, slip tyre squeal, crowd murmur + cheer, voice ducking, last-lap bright layer, per-track key+tempo+ambience colour,
   bell/splash/bubbles/honk/magnet/giggle stingers) — Phase 3 + #11.
 - **Modes**: single race, **Funfair Cup** (points+advance), **Time Trial** (best + ghost), **Bumper Party** (bump tickets), **Relax drive** (solo,
@@ -21,12 +21,12 @@ in `V2_CHECKLIST.md`.
 - **Fair AI**: mercy let-pass, waves/honk; a test proves rivals never cheat.
 
 ## Numbers
-- `npm test`: **145 pass, 0 fail** (started this run at 58).
-- Bundle `assets/games/carnival_race/game.js`: **289.5 KiB (296,469 B)** — under 450 KB (500 KB absolute).
+- `npm test`: **148 pass, 0 fail** (started this run at 58).
+- Bundle `assets/games/carnival_race/game.js`: **290.9 KiB (297,905 B)** — under 450 KB (500 KB absolute).
 - Sim profile: physics+AI ≈ **0.11 ms/frame** for 6 cars (60 fps budget 16.7 ms); long run keeps all pickup pools fixed (no leak).
 
 ## Verified vs NOT verified (be honest)
-- **Verified here:** all 145 tests; long-run pool stability; the **full menu renders in headless Chrome at 844×390, 932×430, 1024×768,
+- **Verified here:** all 148 tests; long-run pool stability; the **full menu renders in headless Chrome at 844×390, 932×430, 1024×768,
   1366×1024 with no console errors** (checked again after adding Follow/Album/12-sticker counter — no clipping); vignette + title orbit safe.
 - **NOT verified:** a **real phone/tablet**; **ears** (no synthesised sound has been listened to); **iPhone** audio unlock; the *look* of live
   gameplay (only menus captured — `--headless --screenshot` can't capture a running rAF/WebGL loop, no puppeteer); a real 4×-CPU-throttled

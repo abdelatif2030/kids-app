@@ -849,6 +849,46 @@ function makeCarousel() {
   return g;
 }
 
+/** A dancing-crowd stage set piece (A.10): a lit little bandstand with bobbing dancers — pure decoration, far from the road. */
+function makeDanceStage() {
+  const g = new THREE.Group();
+  // stage deck + a glowing dance floor
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(10, 11, 2, 24), mat(0x5f3dc4, 0x3a1a6e, 0.15)), 0, 1, 0));
+  const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.2, 8.2, 0.3, 24), glow(0xff8cc6));
+  floor.position.y = 2.15;
+  g.add(floor);
+  // canopy poles + striped roof
+  const poleM = mat(0xf1f3f5);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 11, 6), poleM), Math.cos(a) * 9, 7.5, Math.sin(a) * 9));
+  }
+  g.add(at(new THREE.Mesh(new THREE.ConeGeometry(12, 5, 24), mat(0xff6b6b, 0x6b0000, 0.2)), 0, 13, 0));
+  // string lights round the canopy top
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    g.add(at(glowSprite(i % 2 ? 0xffe066 : 0xff8cc6, 1.5, 0.9), Math.cos(a) * 10, 10, Math.sin(a) * 10));
+  }
+  // dancers bobbing on the floor
+  const cols = [0xff8cc6, 0x74c0fc, 0xffd43b, 0x69db7c, 0xb197fc, 0xffa94d, 0x63e6be, 0xff6b6b];
+  const dancers = [];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2;
+    const d = new THREE.Group();
+    d.position.set(Math.cos(a) * 6, 2.3, Math.sin(a) * 6);
+    const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.5, 1.2, 4, 8), mat(cols[i % cols.length]));
+    body.position.y = 1.0;
+    d.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8), mat(0xffe0bd));
+    head.position.y = 2.2;
+    d.add(head);
+    g.add(d);
+    dancers.push({ d, phase: a });
+  }
+  g.userData.dancers = dancers;
+  return g;
+}
+
 /** A soft moving ripple sheen just above the water — "simple waves" for almost no cost. */
 function makeWaterSheen() {
   const c = document.createElement('canvas');
@@ -1038,6 +1078,24 @@ export class World {
       cplaced++;
     }
 
+    // A dancing-crowd stage (A.10): a lit bandstand set piece far from the road, with bobbing dancers. Skipped on the low tier.
+    this.danceStages = [];
+    const nStage = quality && quality.low ? 0 : 1;
+    let stPlaced = 0;
+    for (let k = 0; k < 80 && stPlaced < nStage; k++) {
+      const a = (k / 80) * Math.PI * 2 * 1.3 + 1.2;
+      const d = R + 70 + (k % 3) * 20;
+      const x = c.x + Math.cos(a) * d;
+      const z = c.z + Math.sin(a) * d;
+      if (!farFromTrack(track, x, z, 46)) continue;
+      const st = makeDanceStage();
+      st.position.set(x, -9, z);
+      st.lookAt(c.x, -9, c.z);
+      this.root.add(st);
+      this.danceStages.push(st);
+      stPlaced++;
+    }
+
     // hazards
     this.hazardObjs = race.hazards.map((h) => {
       if (h.type === 'teacups') {
@@ -1193,6 +1251,13 @@ export class World {
     if (this.weather && this.weather.ok && camera) this.weather.update(dt, camera.position);
     if (this.sheen) { const tex = this.sheen.material.map; tex.offset.y += dt * 0.015; tex.offset.x += dt * 0.006; }
     for (const car of this.carousels || []) car.userData.turn.rotation.y = t * 0.5;
+    // dancing-crowd stage: dancers bob and sway (still under reduce-motion? tiny motion, kept gentle)
+    for (const st of this.danceStages || []) {
+      for (const { d, phase } of st.userData.dancers) {
+        d.position.y = 2.3 + (reduceMotion ? 0 : Math.abs(Math.sin(t * 4 + phase)) * 0.5);
+        d.rotation.y = reduceMotion ? 0 : Math.sin(t * 2 + phase) * 0.5;
+      }
+    }
     if (this.birds) {
       const bd = this.birds.userData;
       for (const b of bd.birds) {
