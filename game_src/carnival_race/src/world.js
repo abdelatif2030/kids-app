@@ -1056,6 +1056,18 @@ function makeLandmark(trackId) {
   return g;
 }
 
+/** Invented (child-visible): a big striped hot-air balloon that drifts slowly across the sky. */
+function makeHotAirBalloon() {
+  const g = new THREE.Group();
+  const env = new THREE.Mesh(new THREE.SphereGeometry(6, 16, 14), mat(0xff5c8a, 0xffb8dc, 0.25));
+  env.scale.set(1, 1.15, 1); env.position.y = 14; g.add(env);
+  for (let k = 0; k < 6; k++) { const s = new THREE.Mesh(new THREE.TorusGeometry(6.05, 0.35, 6, 20, Math.PI), mat(k % 2 ? 0xffd43b : 0xffffff)); s.position.y = 14; s.rotation.y = (k / 6) * Math.PI * 2; g.add(s); }
+  g.add(at(new THREE.Mesh(new THREE.BoxGeometry(3, 2.2, 3), mat(0x8a5a00)), 0, 5, 0));
+  for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const rope = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 4, 4), mat(0x3b1f7a)); rope.position.set(sx * 1.2, 8, sz * 1.2); g.add(rope); }
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), glow(0xfff3bf)), 0, 6.6, 0));
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1296,6 +1308,16 @@ export class World {
       }
     }
 
+    // Invented (child-visible): a big hot-air balloon drifting slowly across the sky (skipped on the low tier)
+    this.hotAir = null;
+    if (!(quality && quality.low)) {
+      const hb = makeHotAirBalloon();
+      hb.userData.base = new THREE.Vector3(c.x + 55, 30, c.z - 70);
+      hb.position.copy(hb.userData.base);
+      this.root.add(hb);
+      this.hotAir = hb;
+    }
+
     // hazards
     this.hazardObjs = race.hazards.map((h) => {
       if (h.type === 'teacups') {
@@ -1479,6 +1501,16 @@ export class World {
         const u = b.userData;
         b.position.y = u.by + (reduceMotion ? 0 : Math.sin(t * 1.6 + phase + u.phase) * 0.25);
         b.position.x = u.bx + (reduceMotion ? 0 : Math.sin(t * 1.1 + phase + u.phase) * 0.12);
+      }
+    }
+    // hot-air balloon drifts across the sky (still under reduce-motion)
+    if (this.hotAir) {
+      const b = this.hotAir.userData.base;
+      if (reduceMotion) this.hotAir.position.copy(b);
+      else {
+        this.hotAir.position.x = b.x + Math.sin(t * 0.06) * 40;
+        this.hotAir.position.z = b.z + Math.cos(t * 0.05) * 30;
+        this.hotAir.position.y = b.y + Math.sin(t * 0.2) * 2;
       }
     }
     if (this.birds) {
