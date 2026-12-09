@@ -942,6 +942,31 @@ function makeWaterSheen() {
 
 // ---- The whole world ------------------------------------------------------------------------------------------
 
+/** ROUND 2 item 7: a flag/banner — a pole with a cloth of vertical strips that flutters in the wind.
+ *  Each strip is translated so it pivots from the pole side; update() waves them (still under reduce-motion). */
+function makeFlag(color) {
+  const g = new THREE.Group();
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 8, 6), mat(0xdddddd));
+  pole.position.y = 4;
+  g.add(pole);
+  const finial = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), glow(0xffd43b));
+  finial.position.y = 8.1;
+  g.add(finial);
+  const strips = [];
+  const n = 6, wEach = 0.55, h = 2.6;
+  for (let i = 0; i < n; i++) {
+    const geo = new THREE.PlaneGeometry(wEach, h);
+    geo.translate(wEach / 2, 0, 0); // pivot from the pole side so it flutters like cloth
+    const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ color: i % 2 ? 0xfff3bf : color, side: THREE.DoubleSide }));
+    m.position.set(0.25 + i * wEach, 7.5 - h / 2, 0);
+    m.userData.phase = i * 0.5;
+    strips.push(m);
+    g.add(m);
+  }
+  g.userData.strips = strips;
+  return g;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1124,6 +1149,27 @@ export class World {
       stPlaced++;
     }
 
+    // Waving flags/banners around the fairground (ROUND 2 item 7): code-drawn poles + fluttering cloth,
+    // placed well off the racing line. Skipped entirely on the low performance tier so the 30 fps floor holds.
+    this.flags = [];
+    const nFlag = quality && quality.low ? 0 : 7;
+    let fplaced = 0;
+    const flagCols = [0xff5c8a, 0xffd43b, 0x74c0fc, 0x69db7c, 0xb197fc];
+    for (let k = 0; k < 90 && fplaced < nFlag; k++) {
+      const a = (k / 90) * Math.PI * 2 * 1.1 + 0.4;
+      const d = R + 16 + (k % 4) * 8;
+      const x = c.x + Math.cos(a) * d;
+      const z = c.z + Math.sin(a) * d;
+      if (!farFromTrack(track, x, z, 22)) continue;
+      const fl = makeFlag(flagCols[fplaced % flagCols.length]);
+      fl.position.set(x, -9, z);
+      fl.lookAt(c.x, -9, c.z);
+      fl.userData.phase = fplaced * 1.7;
+      this.root.add(fl);
+      this.flags.push(fl);
+      fplaced++;
+    }
+
     // hazards
     this.hazardObjs = race.hazards.map((h) => {
       if (h.type === 'teacups') {
@@ -1285,6 +1331,16 @@ export class World {
         d.position.y = 2.3 + (reduceMotion ? 0 : Math.abs(Math.sin(t * 4 + phase)) * 0.5);
         d.rotation.y = reduceMotion ? 0 : Math.sin(t * 2 + phase) * 0.5;
       }
+    }
+    // waving flags/banners: each cloth strip flutters from the pole (still under reduce-motion)
+    for (const fl of this.flags || []) {
+      const strips = fl.userData.strips || [];
+      const phase = fl.userData.phase || 0;
+      for (let i = 0; i < strips.length; i++) {
+        strips[i].rotation.x = reduceMotion ? 0 : Math.sin(t * 2.6 + phase + i * 0.7) * 0.3;
+        strips[i].rotation.z = reduceMotion ? 0 : Math.cos(t * 2.0 + phase + i * 0.5) * 0.08;
+      }
+      fl.rotation.z = reduceMotion ? 0 : Math.sin(t * 1.3 + phase) * 0.04;
     }
     if (this.birds) {
       const bd = this.birds.userData;

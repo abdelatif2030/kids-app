@@ -113,3 +113,4 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 ## ROUND 2 items 6-12 (owner order — see `ROUND2_ITEMS_6_to_12.md`)
 
 - **6 First 60 seconds / results polish** — **DONE** (`firstWin` banner + a second confetti burst on the child's first-ever win; results already had stars/stickers/confetti, and every `.cr-safe` screen fades in via `crFade .26s`, off under reduce-motion). Guarded by `test/polish2.test.js`.
+- **7 Visual depth** — **DONE (core)** (`v2-round2-7`: new code-drawn **waving flags/banners** (pole + fluttering cloth strips, stilled under reduce-motion, skipped on the low tier, off the racing line) on top of the existing bloom-lite glow, neon-ish glow bulbs, hanging lantern strings, depth fog, water-sheen reflection, finish fireworks, vignette, title orbit and screen fades). Guarded by `test/dressing2.test.js`.
