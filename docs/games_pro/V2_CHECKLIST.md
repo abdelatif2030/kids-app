@@ -78,6 +78,7 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
   section-2 rules re-checked OK.
 - Round 2: `test/quality2.test.js` — the new modes survive the toddler: relax (solo) and follow-the-leader both finish; cheer/puddle tracks
   finish with no NaN. 129 tests total. Next rounds keep fixing the worst feel issues and re-checking strings.
+- Round 3: deepened the Arabic review — a test proves every Arabic label contains no stray Latin letters (all really Arabic). 131 tests.
 
 ## Extra backlog (first overnight file, items 1-7)
 Mapped onto A/B/C above: item 1 = A-quality review (robot per mode); item 2 = A.11; item 3 = A.1/A.2; item 4 = A.7;

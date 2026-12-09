@@ -27,6 +27,12 @@ test('every UI string has an Arabic and an English form', () => {
   }
 });
 
+test('Arabic labels contain no stray Latin letters (they are really Arabic)', () => {
+  const pairs = [...i18n.matchAll(/^  ([A-Za-z0-9_]+): \['([^']*)'/gm)];
+  const bad = pairs.filter(([, , ar]) => /[A-Za-z]/.test(ar));
+  assert.deepEqual(bad.map(([, k]) => k), [], 'no Latin letters inside an Arabic label');
+});
+
 test('every track has an emoji and a background, every racer an animal emoji', () => {
   for (const tr of TRACKS) {
     assert.ok(TRACK_EMOJI[tr.id], `track ${tr.id} emoji`);

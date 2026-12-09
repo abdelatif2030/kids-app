@@ -96,5 +96,7 @@
   Next: keep inventing (bigger set pieces) and more quality rounds; refresh report.
 - 2026-12-09 h30 — Invented: the moments album now shows discovery progress (🔮 secrets found /9, 🎫 golden tickets found /9). `npm test`
   130 green, build 285.3 KiB (292,168 B). Tag `v2-invent2`, pushed. Fully re-verified the menu (all 9 tracks + 7 mode buttons) at 932×430.
+- 2026-12-09 h31 — Backlog C round 3: deepened the Arabic review — a test proves every Arabic label has no stray Latin letters. `npm test`
+  131 green, build 285.3 KiB (292,168 B). Tag `v2-c-quality3`, pushed.
 
 
