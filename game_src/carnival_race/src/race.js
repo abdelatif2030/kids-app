@@ -6,6 +6,18 @@ const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast', 'magnet'];
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
+/** Quality loop: a control input from any source is clamped to sane ranges (a bad value from a pointer,
+ *  a host bridge or a fuzz test must never corrupt the physics). */
+function sanitizeCtl(c) {
+  if (!c) return { throttle: 0, steer: 0, item: false, trick: 0 };
+  return {
+    throttle: Number.isFinite(c.throttle) ? clamp(c.throttle, 0, 1) : 0,
+    steer: Number.isFinite(c.steer) ? clamp(c.steer, -1, 1) : 0,
+    item: !!c.item,
+    trick: Number.isFinite(c.trick) ? clamp(c.trick, -1, 1) : 0,
+  };
+}
+
 /**
  * Tutorial 2.0 (ROUND 2 item 4): a "stuck" watcher — if the child has barely moved for a while, a hint appears; it hides as soon
  * as they move again, and never nags more than once per cooldown. Pure logic, so it is unit-testable without the UI.
@@ -222,6 +234,8 @@ export class Race {
     this.events.length = 0;
     // quality loop (ROUND 2): a bad dt (0, negative, NaN, Infinity, a huge stall) must never corrupt the sim.
     dt = Number.isFinite(dt) ? Math.max(0, Math.min(dt, 0.1)) : 0;
+    input = sanitizeCtl(input);
+    if (input2) input2 = sanitizeCtl(input2);
     const n = Math.max(1, Math.ceil(dt / (1 / 60) - 1e-6));
     for (let i = 0; i < n; i++) this._step(dt / n, i === 0 ? input : { ...input, item: false }, input2);
   }
