@@ -91,5 +91,8 @@
 - 2026-12-09 h28 — Extra backlog #6 (slice): **follow-the-leader** 🧸 — rivals drive gently and hang back to follow the child, results say
   "لعبنا مع بعض! مفيش خسران" (nobody loses). `npm test` 126 green, build 285.1 KiB (291,976 B). Tag `v2-x6-follow`, pushed.
   Next: two-player split still TODO; continue inventing / C quality rounds.
+- 2026-12-09 h29 — Backlog C round 2: `test/quality2.test.js` — the new modes survive a random toddler: relax (solo) and follow-the-leader
+  both finish; puddle/cheer tracks finish with no NaN. `npm test` 129 green, build 285.1 KiB (291,976 B). Tag `v2-c-quality2`, pushed.
+  Next: keep inventing (bigger set pieces) and more quality rounds; refresh report.
 
 

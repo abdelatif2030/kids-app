@@ -72,10 +72,12 @@ given) · **PARTIAL** (what exists vs what is missing) · **TODO** (not started)
 - Headless Chrome screenshots at 4 sizes (kept outside repo) — PARTIAL: **menu** captured at all 4 sizes, no console errors; per-track/garage/results
   screens need an interactive driver (not installed) — see `V2_PHASE_5.md`.
 
-## C — quality loop — **IN PROGRESS** (round 1 done; repeats every round)
+## C — quality loop — **IN PROGRESS** (rounds 1-2 done; repeats every round)
 - Round 1: added `test/quality.test.js` — a seeded "toddler" (random, late inputs) finishes two tracks; the sim is deterministic for a
   fixed seed+input; profile shows physics+AI ≈ **0.032 ms/frame** (16.7 ms budget). Arabic strings re-read (kid-friendly, no typos found);
-  section-2 rules re-checked OK. Next rounds keep fixing the worst feel issues and re-checking strings.
+  section-2 rules re-checked OK.
+- Round 2: `test/quality2.test.js` — the new modes survive the toddler: relax (solo) and follow-the-leader both finish; cheer/puddle tracks
+  finish with no NaN. 129 tests total. Next rounds keep fixing the worst feel issues and re-checking strings.
 
 ## Extra backlog (first overnight file, items 1-7)
 Mapped onto A/B/C above: item 1 = A-quality review (robot per mode); item 2 = A.11; item 3 = A.1/A.2; item 4 = A.7;
