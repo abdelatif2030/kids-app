@@ -989,6 +989,16 @@ function makeBalloonBunch() {
   return g;
 }
 
+/** ROUND 3 item 3: a cheap wet-ground reflection band down the road for the rainy track (additive sheen,
+ *  no files, no shadow passes). Pulses gently in update() — stilled under reduce-motion. */
+function makeWetSheen(track) {
+  const w = (track.width / 2) * 0.92;
+  const geo = stripGeometry(track, [[-w, 0.03, 'up'], [w, 0.03, 'up']], 14);
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x9ad0ff, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
+  mesh.userData.wet = true;
+  return mesh;
+}
+
 export class World {
   constructor(scene, track, race, labels, quality) {
     this.scene = scene;
@@ -1029,6 +1039,8 @@ export class World {
     this.root.add(this.sheen);
 
     this.root.add(makeRoad(track));
+    // ROUND 3 item 3: the rainy track gets a glossy wet-ground reflection band (cheap additive sheen)
+    if (variant.weather === 'rain') { this.wetSheen = makeWetSheen(track); this.root.add(this.wetSheen); }
     this.root.add(mergeByMaterial(makeStartArch(track, labels)));
     // G2 moulid dressing: fanous strings across the track at three points of every
     // lap (skipped inside tunnels and on the loop, like the lamp posts below).
@@ -1366,6 +1378,8 @@ export class World {
     if (this.crowd) this.crowd.update(dt, this.race.player.s, this.track, !!reduceMotion);
     if (this.weather && this.weather.ok && camera) this.weather.update(dt, camera.position);
     if (this.sheen) { const tex = this.sheen.material.map; tex.offset.y += dt * 0.015; tex.offset.x += dt * 0.006; }
+    // wet-ground reflection shimmer on the rainy track (stilled under reduce-motion)
+    if (this.wetSheen) this.wetSheen.material.opacity = reduceMotion ? 0.14 : 0.12 + 0.05 * Math.sin(t * 2);
     for (const car of this.carousels || []) car.userData.turn.rotation.y = t * 0.5;
     // dancing-crowd stage: dancers bob and sway (still under reduce-motion? tiny motion, kept gentle)
     for (const st of this.danceStages || []) {
