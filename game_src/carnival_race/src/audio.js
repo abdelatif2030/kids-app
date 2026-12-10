@@ -157,13 +157,13 @@ export class Sound {
   /** A small per-track tempo change AND musical key so every fairground feels a little different. */
   setTrack(index) {
     const i = ((index % 10) + 10) % 10;
-    this.trackTempo = [0, 2, -2, 1, 3, -3, 2, -1, 1, 2][i];
-    this.trackPitch = [0, -2, 2, -3, 3, -1, 4, -4, 1, -5][i];
+    this.trackTempo = [0, 2, -2, 1, 3, -3, 2, -1, 1, 2, 0, -2, 3, 1][i];
+    this.trackPitch = [0, -2, 2, -3, 3, -1, 4, -4, 1, -5, 5, -6, 6, -7][i];
     // Per-track ambience bed colour (A.9): a seaside hiss, a desert rumble, a snowy wind, a fairground murmur — all from the same
     // synthesised noise, only the filter colour changes, so there are no files and nothing to download.
-    this.ambFreq = [520, 760, 300, 640, 720, 360, 240, 480, 900, 680][i];
-    this.ambQ = [0.5, 1.1, 0.35, 0.7, 0.95, 0.4, 0.3, 0.6, 1.3, 0.55][i];
-    this.ambGain = [0.05, 0.06, 0.045, 0.05, 0.055, 0.05, 0.06, 0.05, 0.055, 0.05][i];
+    this.ambFreq = [520, 760, 300, 640, 720, 360, 240, 480, 900, 680, 610, 430, 820, 340][i];
+    this.ambQ = [0.5, 1.1, 0.35, 0.7, 0.95, 0.4, 0.3, 0.6, 1.3, 0.55, 0.6, 0.45, 1.0, 0.5][i];
+    this.ambGain = [0.05, 0.06, 0.045, 0.05, 0.055, 0.05, 0.06, 0.05, 0.055, 0.05, 0.05, 0.05, 0.05, 0.05][i];
     if (this._amb) this._applyAmbColor(this.ctx.currentTime + 0.05);
     if (this.ctx && this.mode !== 'off') this.setMode(this.mode, true);
   }

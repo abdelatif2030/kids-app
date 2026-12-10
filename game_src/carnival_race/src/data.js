@@ -530,6 +530,46 @@ TRACKS.push({
   cheers: [0.25, 0.7],
   arches: [0.15, 0.65],
 });
+// ROUND 6 item 2: four new tracks (total 14), each an authored oval with its own theme, weather (in world.js),
+// landmark, tune (in audio.js), ambience (in audio.js) and story/secret/spring/rainbow/shortcut/fun entries below.
+function ovalPoints(rx, rz, n, h) {
+  const pts = [];
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2;
+    pts.push({ p: [Math.cos(a) * rx, (h || 0) * (0.5 + 0.5 * Math.sin(a * 2)), Math.sin(a) * rz] });
+  }
+  return pts;
+}
+TRACKS.push(
+  {
+    id: 'nilebridge', ar: 'كوبري النيل', en: 'Nile Bridge Fair', width: 13, difficulty: 2,
+    points: ovalPoints(160, 120, 16, 3),
+    items: [0.1, 0.4, 0.7], tickets: [[0.06, 0], [0.2, 0.45], [0.34, -0.45], [0.55, 0.4], [0.75, -0.4], [0.9, 0]],
+    ramps: [0.5], hazards: [{ type: 'teacups', at: 0.3 }, { type: 'hammer', at: 0.75 }], tunnels: [],
+    puddles: [[0.15, 0.22], [0.6, 0.68]], cheers: [0.25, 0.65], arches: [0.4],
+  },
+  {
+    id: 'carousel', ar: 'نفق الكاروسيل', en: 'Carousel Tunnel Fair', width: 12, difficulty: 2,
+    points: ovalPoints(100, 85, 16, 2),
+    items: [0.12, 0.5], tickets: [[0.06, 0], [0.22, -0.4], [0.4, 0.45], [0.58, -0.45], [0.74, 0.4], [0.9, 0]],
+    ramps: [0.35, 0.8], hazards: [{ type: 'teacups', at: 0.25 }, { type: 'boat', at: 0.6 }], tunnels: [[0.45, 0.56]],
+    arches: [0.2],
+  },
+  {
+    id: 'pyramids', ar: 'طريق الأهرامات', en: 'Pyramid Trail', width: 13, difficulty: 3,
+    points: ovalPoints(145, 100, 16, 4),
+    items: [0.1, 0.45, 0.8], tickets: [[0.05, 0], [0.18, 0.45], [0.3, -0.45], [0.5, 0], [0.68, 0.4], [0.86, -0.4]],
+    ramps: [0.4, 0.75], hazards: [{ type: 'hammer', at: 0.3 }, { type: 'teacups', at: 0.7 }], tunnels: [],
+    puddles: [[0.55, 0.62]], cheers: [0.35, 0.8], arches: [0.25],
+  },
+  {
+    id: 'alley', ar: 'زنقة الفوانيس', en: 'Lantern Alley', width: 10, difficulty: 3,
+    points: ovalPoints(85, 70, 16, 1),
+    items: [0.15, 0.6], tickets: [[0.08, 0], [0.24, 0.4], [0.42, -0.4], [0.6, 0.4], [0.78, -0.4], [0.92, 0]],
+    ramps: [0.5], hazards: [{ type: 'teacups', at: 0.28 }, { type: 'boat', at: 0.72 }], tunnels: [[0.4, 0.5]],
+    arches: [0.15, 0.65],
+  },
+);
 export const TRACK_COUNT = TRACKS.length;
 
 // A tiny, gentle funfair story per track (extra backlog #1). Shown as a picture bubble before a single race; a soft goal, no
@@ -545,6 +585,10 @@ export const TRACK_STORIES = {
   luxor: { emoji: '🏺', ar: 'في كنز مستخبّي ورا المعابد! ندوّر عليه؟', en: 'A treasure is hidden by the temples! Shall we find it?' },
   matrouh: { emoji: '🐢', ar: 'السلحفاة عايمة وتعبانه، نساعدها توصل للشط؟', en: 'The turtle is tired in the water; shall we help her to the beach?' },
   oasis: { emoji: '🐪', ar: 'الجمل عطشان! ندوّر على الواحة ونسقيه؟', en: 'The camel is thirsty! Shall we find the oasis and give it a drink?' },
+  nilebridge: { emoji: '🌉', ar: 'الكوبري عايز يفتح للسفينة! نعدّي بأمان؟', en: 'The bridge opens for a boat! Shall we cross safely?' },
+  carousel: { emoji: '🎠', ar: 'كاروسيل الأضواء بيلفّ! نلفّ معاه؟', en: 'The light carousel is spinning! Shall we ride along?' },
+  pyramids: { emoji: '🔺', ar: 'في كنز جوه الهرم! ندخل من الطريق السريع؟', en: 'Treasure inside the pyramid! Shall we take the fast way?' },
+  alley: { emoji: '🪔', ar: 'زنقة الفوانيس منوّرة! نعدّي بين الفوانيس؟', en: 'The lantern alley is glowing! Shall we weave through?' },
 };
 
 // Hidden secrets per track (extra backlog #2): one golden ticket and one hidden mascot at an out-of-the-way spot (fraction of lap,
@@ -560,6 +604,10 @@ export const TRACK_SECRETS = {
   luxor: { golden: [0.5, 0.7], mascot: [0.86, -0.7] },
   matrouh: { golden: [0.4, -0.7], mascot: [0.72, 0.7] },
   oasis: { golden: [0.6, -0.7], mascot: [0.3, 0.7] },
+  nilebridge: { golden: [0.5, -0.7], mascot: [0.8, 0.7] },
+  carousel: { golden: [0.4, 0.7], mascot: [0.7, -0.7] },
+  pyramids: { golden: [0.6, -0.7], mascot: [0.3, 0.7] },
+  alley: { golden: [0.55, 0.7], mascot: [0.82, -0.7] },
 };
 
 // Spring "boing" pads (depth backlog A.5): a glowing bouncy pad you can drive over for a big, soft jump and a boing. Position is
@@ -575,6 +623,10 @@ export const TRACK_SPRINGS = {
   luxor: [[0.5, -0.35]],
   matrouh: [[0.42, 0.35]],
   oasis: [[0.5, 0.35]],
+  nilebridge: [[0.35, 0.35]],
+  carousel: [[0.5, -0.35]],
+  pyramids: [[0.45, 0.35]],
+  alley: [[0.3, -0.35]],
 };
 
 // Rainbow boost pads (depth backlog A.5): a glowing rainbow pad you can drive over for a long, sparkly forward boost — a playful
@@ -590,6 +642,10 @@ export const TRACK_RAINBOW = {
   luxor: [[0.25, 0.35]],
   matrouh: [[0.62, -0.35]],
   oasis: [[0.6, 0.35]],
+  nilebridge: [[0.65, -0.35]],
+  carousel: [[0.3, 0.35]],
+  pyramids: [[0.55, -0.35]],
+  alley: [[0.5, 0.35]],
 };
 
 // Real rainbow shortcut (ROUND 2 item 1a): a rainbow ramp whose hop carries the child over a stretch and lands them further along the
@@ -605,6 +661,10 @@ export const TRACK_SHORTCUT = {
   luxor: { at: 0.72, side: 0.3, len: 32 },
   matrouh: { at: 0.25, side: -0.3, len: 30 },
   oasis: { at: 0.55, side: -0.3, len: 28 },
+  nilebridge: { at: 0.6, side: 0.3, len: 26 },
+  carousel: { at: 0.62, side: -0.3, len: 24 },
+  pyramids: { at: 0.5, side: -0.3, len: 30 },
+  alley: { at: 0.7, side: 0.3, len: 22 },
 };
 
 // Interactive funfair spots (extra backlog #4): drive through them for a soft, funny moment — ring a big bell, splash a fountain,
@@ -620,4 +680,8 @@ export const TRACK_FUN = {
   luxor: [{ kind: 'fountain', at: [0.45, 0.6] }],
   matrouh: [{ kind: 'bubbles', at: [0.5, -0.5] }, { kind: 'bell', at: [0.82, 0.6] }],
   oasis: [{ kind: 'bell', at: [0.4, 0.6] }, { kind: 'bubbles', at: [0.75, -0.5] }],
+  nilebridge: [{ kind: 'fountain', at: [0.4, 0.5] }],
+  carousel: [{ kind: 'bell', at: [0.55, -0.5] }],
+  pyramids: [{ kind: 'bubbles', at: [0.45, 0.6] }],
+  alley: [{ kind: 'bell', at: [0.6, -0.5] }],
 };

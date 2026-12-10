@@ -76,6 +76,10 @@ export const TRACK_VARIANTS = [
   { top: 0x1a2a5a, mid: 0xc27a2a, horizon: 0xffe0a0, fog: 0xc28a4a, panoTint: 0xfff0c8, weather: 'clear' },
   { top: 0x0a3a6a, mid: 0x2a9ac2, horizon: 0xffd8b0, fog: 0x3a9ac2, panoTint: 0xd8f8ff, weather: 'rain' },
   { top: 0x3a1a2a, mid: 0xd8963a, horizon: 0xffe0a0, fog: 0xd8a05a, panoTint: 0xfff0c8, weather: 'clear' },
+  { top: 0x08243e, mid: 0x1c5a8a, horizon: 0xffca8a, fog: 0x2a5a8a, panoTint: 0xcfe8ff, weather: 'rain' },
+  { top: 0x140a2e, mid: 0x3a1a7a, horizon: 0xff9ad0, fog: 0x2a1a5a, panoTint: 0xffd6f4, weather: 'stars' },
+  { top: 0x3a2a0a, mid: 0xd8942a, horizon: 0xffe6a8, fog: 0xc88a3a, panoTint: 0xfff2cc, weather: 'clear' },
+  { top: 0x0a1a2e, mid: 0x2a2a7a, horizon: 0xffb0c0, fog: 0x3a2a6a, panoTint: 0xffd0e0, weather: 'petals' },
 ];
 
 export function makeSky() {
@@ -1059,6 +1063,7 @@ export const LANDMARKS = {
   lanterns: 'arch', lanterns2: 'arch',
   stars: 'tent', moulid: 'tent',
   stars2: 'rocket', luxor: 'pyramid', matrouh: 'sandcastle', oasis: 'palm',
+  nilebridge: 'bridge', carousel: 'carousel', pyramids: 'pyramid', alley: 'arch',
 };
 
 function makeLandmark(trackId) {
@@ -1094,6 +1099,14 @@ function makeLandmark(trackId) {
       g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.9, 16, 7), mat(0x8a5a00)), px, 8, pz));
       for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.add(at(new THREE.Mesh(new THREE.ConeGeometry(1.4, 5, 6), mat(0x2f9e44)), px + Math.cos(a) * 2.6, 16, pz + Math.sin(a) * 2.6)); }
     }
+  } else if (type === 'bridge') {
+    for (const sx of [-14, 14]) g.add(at(new THREE.Mesh(new THREE.BoxGeometry(3, 20, 3), mat(0x9aa7b0)), sx, 10, 0));
+    g.add(at(new THREE.Mesh(new THREE.BoxGeometry(34, 2.4, 6), mat(0xb0b8c0)), 0, 18, 0));
+    for (let i = -2; i <= 2; i++) g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 6), glow(0xfff3bf)), i * 6, 16.5, 1.6));
+  } else if (type === 'carousel') {
+    g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 14, 8), mat(0xffd43b)), 0, 7, 0));
+    g.add(at(new THREE.Mesh(new THREE.ConeGeometry(10, 6, 16), mat(0xff6b6b, 0xffb8dc, 0.25)), 0, 15, 0));
+    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.6, 8, 6), glow(k % 2 ? 0x74c0fc : 0xff8cc6)), Math.cos(a) * 9, 12.5, Math.sin(a) * 9)); }
   }
   g.userData.landmark = type;
   return g;

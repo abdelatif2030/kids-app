@@ -25,7 +25,7 @@ test('the landmark is placed far from the road and skipped on the low tier', () 
 
 test('each track still has its own sky variant, tune key and ambience colour (identity beyond the landmark)', () => {
   const trv = world.slice(world.indexOf('export const TRACK_VARIANTS'), world.indexOf('];', world.indexOf('export const TRACK_VARIANTS')));
-  assert.equal((trv.match(/weather:\s*'[a-z]+'/g) || []).length, 10, '10 sky variants');
+  assert.equal((trv.match(/weather:\s*'[a-z]+'/g) || []).length, 14, '14 sky variants');
   const audio = fs.readFileSync(new URL('../src/audio.js', import.meta.url), 'utf8');
   assert.ok(audio.includes('this.trackPitch') && audio.includes('this.trackTempo') && audio.includes('this.ambFreq'), 'per-track tune key/tempo/ambience');
 });

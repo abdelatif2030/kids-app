@@ -117,7 +117,7 @@ export function h(tag, attrs = {}, ...kids) {
 
 export const ANIMAL_EMOJI = { raccoon: '🦝', bunny: '🐰', cat: '🐱', bear: '🐻', fox: '🦊', panda: '🐼', lion: '🦁', elephant: '🐘', giraffe: '🦒', penguin: '🐧', monkey: '🐵', turtle: '🐢' };
 export const ITEM_EMOJI = { rocket: '🚀', shield: '🛡️', blast: '💥', magnet: '🧲' };
-export const TRACK_EMOJI = { pier: '🎡', lanterns: '🏮', stars: '🎢', pier2: '🎠', lanterns2: '🎪', stars2: '🚀', moulid: '🎈', luxor: '🏛️', matrouh: '🏖️', oasis: '🐪' };
+export const TRACK_EMOJI = { pier: '🎡', lanterns: '🏮', stars: '🎢', pier2: '🎠', lanterns2: '🎪', stars2: '🚀', moulid: '🎈', luxor: '🏛️', matrouh: '🏖️', oasis: '🐪', nilebridge: '🌉', carousel: '🎠', pyramids: '🔺', alley: '🪔' };
 export const TRACK_BG = {
   pier: 'linear-gradient(160deg,#ff922b,#c2255c)',
   lanterns: 'linear-gradient(160deg,#be4bdb,#5f3dc4)',
@@ -129,4 +129,8 @@ export const TRACK_BG = {
   luxor: 'linear-gradient(160deg,#f59f00,#7048e8)',
   matrouh: 'linear-gradient(160deg,#22b8cf,#1971c2)',
   oasis: 'linear-gradient(160deg,#f59f00,#c2255c)',
+  nilebridge: 'linear-gradient(160deg,#1c7ed6,#0b4a8a)',
+  carousel: 'linear-gradient(160deg,#f783ac,#6741d9)',
+  pyramids: 'linear-gradient(160deg,#f59f00,#a86400)',
+  alley: 'linear-gradient(160deg,#f06595,#5f3dc4)',
 };
