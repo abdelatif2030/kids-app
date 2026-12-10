@@ -744,6 +744,26 @@ class Game {
     setTimeout(() => wrap.remove(), 2300);
   }
 
+  /** ROUND 5: two confetti cannons fire from the bottom corners at the finish (skipped for reduce-motion). */
+  _confettiCannons() {
+    if (this.reduceMotion || !this.root) return;
+    const cols = ['#ffd43b', '#ff8cc6', '#74c0fc', '#69db7c', '#b197fc', '#ffa94d'];
+    const wrap = h('div', { style: 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:36' });
+    const W = this.root.clientWidth || 400, H = this.root.clientHeight || 400;
+    const n = this.quality && this.quality.low ? 12 : 24;
+    for (const side of [0, 1]) {
+      for (let i = 0; i < n; i++) {
+        const p = h('span', { style: `position:absolute;bottom:-6%;${side ? 'right' : 'left'}:0;width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);background:${cols[i % cols.length]};border-radius:${Math.random() < 0.5 ? '50%' : '20%'};opacity:.95;transform:translate(0,0) rotate(0deg);transition:transform 1.6s ease-out,opacity 1.6s ease-out` });
+        wrap.append(p);
+        const dx = (side ? -1 : 1) * W * (0.15 + Math.random() * 0.5) + (Math.random() - 0.5) * W * 0.2;
+        const dy = -H * (0.3 + Math.random() * 0.55);
+        requestAnimationFrame(() => { p.style.transform = `translate(${dx}px, ${dy}px) rotate(${Math.random() * 720 - 360}deg)`; p.style.opacity = '0'; });
+      }
+    }
+    this.layer.append(wrap);
+    setTimeout(() => wrap.remove(), 1800);
+  }
+
   /** ROUND 4 invented: a burst of balloons floats up from the bottom at GO (skipped for reduce-motion). */
   _balloonRelease() {
     if (this.reduceMotion || !this.root) return;
@@ -1574,6 +1594,7 @@ class Game {
         r.finishT = 0;
         r.result = e;
         this._fireworksShow();
+        if (!this.reduceMotion) this._confettiCannons(); // ROUND 5: corner confetti cannons at the finish
         if (!this.reduceMotion) this._photoFlash(); // ROUND 3 item 2: snapshot flash at the line
         break;
       case 'golden': {
