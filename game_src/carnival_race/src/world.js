@@ -1012,6 +1012,20 @@ function makeWetSheen(track) {
   return mesh;
 }
 
+/** ROUND 5: settled snow — white snow-banks along both road shoulders on the snow track (2 draws, code-drawn,
+ *  no files). Follows the road's up direction so it also works on the track's loop. */
+function makeSnowGround(track) {
+  const g = new THREE.Group();
+  const w = track.width / 2;
+  const snowMat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xbfd8ff, emissiveIntensity: 0.12 });
+  for (const sx of [-1, 1]) {
+    const geo = stripGeometry(track, [[sx * w, 0.05, 'up'], [sx * (w + 5.5), 0.12, 'up']], 16);
+    g.add(new THREE.Mesh(geo, snowMat));
+  }
+  g.userData.snowGround = true;
+  return g;
+}
+
 /** ROUND 3 item 4: one recognisable far landmark per track (code-drawn silhouette, visible on the horizon). */
 export const LANDMARKS = {
   pier: 'lighthouse', pier2: 'lighthouse',
@@ -1230,6 +1244,8 @@ export class World {
     }
     // ROUND 3 item 3: the rainy track gets a glossy wet-ground reflection band (cheap additive sheen)
     if (variant.weather === 'rain') { this.wetSheen = makeWetSheen(track); this.root.add(this.wetSheen); }
+    // ROUND 5: the snow track gets settled snow-banks along the shoulders
+    if (variant.weather === 'snow') { this.snowGround = makeSnowGround(track); this.root.add(this.snowGround); }
     this.root.add(mergeByMaterial(makeStartArch(track, labels)));
     // G2 moulid dressing: fanous strings across the track at three points of every
     // lap (skipped inside tunnels and on the loop, like the lamp posts below).
