@@ -51,3 +51,15 @@ Tags: `v2-phase-1..5`, `v2-a1-gimmicks`, `v2-a3-rivals`, `v2-a5-magnet`, `v2-a8-
 `v2-x1-story`, `v2-x2-secrets`, `v2-x3-daynight`, `v2-x4-funspots`, `v2-x5-racers`, `v2-x6-follow`, `v2-x7-album`, `v2-x8-relax`,
 `v2-x9-ai`, `v2-x10-controls`, `v2-x11-audio`, `v2-x12-visual`, `v2-x13-perf`, `v2-x14-review`, `v2-x15-playthrough`, `v2-invent1`, `v2-a5-spring`, `v2-a5-rainbow`,
 `v2-round2-3-4-5-9`, `v2-round2-6`, `v2-round2-7`, `v2-round2-8`, `v2-round2-10`, `v2-round2-11`, `v2-round2-12`, `v2-invent-balloons`, `v2-invent-cosmetics`, `v2-quality-r2b`, `v2-quality-r2c`, `v2-quality-r2d`, `v2-quality-r2e`, `v2-quality-r2f`, `v2-quality-r2g`, `v2-quality-r2h`, `v2-quality-r2i`, `v2-quality-r2j`, `v2-quality-r2k`, `v2-quality-r2l`.
+
+## ROUND 6 — performance round 4 (item 7)
+
+- **CPU hot path (physics + AI, 6‑car field)** measured in `test/perf4.test.js` across all **14 tracks**:
+  **avg 0.041 ms/frame, worst 0.101 ms, worst ×4 (CPU‑slowdown estimate) 0.403 ms** — far under the **16.7 ms** (60 fps)
+  budget, so **no CPU hot spot needed fixing** (removing per‑frame allocations in `world.update` was already done in
+  ROUND 2). Pool sizes stay fixed (leak test).
+- **NOT measured here (honest):** real **GPU/render** frame time at 844×390 / 932×430 / 1024×768 / 1366×1024 and a real
+  **4×‑CPU‑throttled rAF** (no browser driver in this sandbox). Screen size affects only the renderer, not the sim numbers
+  above — the manager should capture GPU numbers when building.
+- **Quality tiers:** `quality.low` halves crowd/weather/particles and skips landmarks/neon; dynamic pixel‑ratio +
+  good‑window hysteresis kept from earlier rounds (protects the ~30 fps low‑end floor).
