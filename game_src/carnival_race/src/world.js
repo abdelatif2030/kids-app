@@ -1026,6 +1026,33 @@ function makeSnowGround(track) {
   return g;
 }
 
+/** ROUND 5: neon signage along the road on the night track (code-drawn glowing sign boards, no files). */
+function makeNeon(track, quality) {
+  const g = new THREE.Group();
+  const low = !!(quality && quality.low);
+  const n = low ? 4 : 7;
+  const cols = [0xff4fd8, 0x4dabf7, 0xffd43b, 0x51cf66];
+  for (let i = 0; i < n; i++) {
+    const s = ((i + 0.5) / n) * track.length;
+    if (track.upAt(s).y < 0.9) continue; // skip the loop / steeply banked bits
+    const side = i % 2 ? 1 : -1;
+    const x = side * (track.width / 2 + 3.2);
+    const sign = new THREE.Group();
+    sign.add(new THREE.Mesh(new THREE.BoxGeometry(0.3, 3.2, 2.6), mat(0x2b2350)));
+    const face = new THREE.Mesh(new THREE.BoxGeometry(0.12, 2.6, 2.0), glow(cols[i % cols.length]));
+    face.position.x = 0.16;
+    sign.add(face);
+    sign.position.copy(track.world(s, x, 0));
+    sign.position.y += 3.4;
+    const look = track.world(s, 0, 0);
+    look.y += 3.4;
+    sign.lookAt(look);
+    g.add(sign);
+  }
+  g.userData.neon = true;
+  return g;
+}
+
 /** ROUND 3 item 4: one recognisable far landmark per track (code-drawn silhouette, visible on the horizon). */
 export const LANDMARKS = {
   pier: 'lighthouse', pier2: 'lighthouse',
@@ -1246,6 +1273,8 @@ export class World {
     if (variant.weather === 'rain') { this.wetSheen = makeWetSheen(track); this.root.add(this.wetSheen); }
     // ROUND 5: the snow track gets settled snow-banks along the shoulders
     if (variant.weather === 'snow') { this.snowGround = makeSnowGround(track); this.root.add(this.snowGround); }
+    // ROUND 5: neon signage along the road on the night track
+    if (variant.weather === 'stars') { this.neon = makeNeon(track, quality); this.root.add(this.neon); }
     this.root.add(mergeByMaterial(makeStartArch(track, labels)));
     // G2 moulid dressing: fanous strings across the track at three points of every
     // lap (skipped inside tunnels and on the loop, like the lamp posts below).
