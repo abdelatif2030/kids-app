@@ -1524,6 +1524,7 @@ class Game {
         this.hud.count.textContent = t('go');
         setTimeout(() => this.hud && this.hud.count && (this.hud.count.textContent = ''), 700);
         if (!this.reduceMotion) this._balloonRelease(); // ROUND 4 invented: balloons rise at GO
+        this.sound.introJingle(); // ROUND 6 item 6: per-track intro jingle at GO
         break;
       case 'perfectStart':
         // ROUND 4 item 3: a rocket start when the child holds the pedal at "go"
@@ -1540,6 +1541,7 @@ class Game {
       case 'lead':
         this._voiceSay('overtake');
         this.toast(t('lead'), 1.2);
+        this.sound.crowdRoar(); // ROUND 6 item 6: crowd roar swell
         break;
       case 'boost':
         this._voiceSay('nitro');
@@ -1615,6 +1617,7 @@ class Game {
         r.finishT = 0;
         r.result = e;
         this._fireworksShow();
+        this.sound.crowdRoar(); // ROUND 6 item 6: crowd roar at the finish
         if (!this.reduceMotion) this._confettiCannons(); // ROUND 5: corner confetti cannons at the finish
         if (!this.reduceMotion) this._photoFlash(); // ROUND 3 item 2: snapshot flash at the line
         break;

@@ -185,6 +185,21 @@ export class Sound {
     this.carBias = bias[paintId] ?? 0;
   }
 
+  /** ROUND 6 item 6: a short per-track intro jingle at GO (transposed by the track's own key). */
+  introJingle() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + 0.01;
+    const P = this.trackPitch || 0;
+    [72, 76, 79, 84].forEach((n, i) => this.organ(n + P, t + i * 0.09, 0.28, 0.1, this.music));
+  }
+
+  /** ROUND 6 item 6: a crowd roar swell (band-passed noise burst) for big moments — bounded under the master limiter. */
+  crowdRoar() {
+    if (!this.ctx || this.ctx.state !== 'running') return;
+    const t = this.ctx.currentTime + 0.02;
+    this._noiseHit(t, 1.0, 0.28, 'bandpass', 1200, 0.6, this.music);
+  }
+
   dispose() {
     clearInterval(this._timer);
     if (this.ctx) this.ctx.close();
