@@ -4,7 +4,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 //   post(message): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
-import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, TRACK_STORIES, PAINTS, HATS, TRAILS, HORNS, HEADLIGHTS, DECALS, cosmeticList, buyCosmetic } from './data.js';
+import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer, difficultyFlags, STICKERS, awardSticker, PLACE_TICKETS, placeStars, CUP_POINTS, rivalHornNote, TRACK_STORIES, PAINTS, HATS, TRAILS, HORNS, HEADLIGHTS, DECALS, cosmeticList, buyCosmetic } from './data.js';
 import { panFor, gainForDistance } from './spatial.js';
 import { TrackPath } from './track.js';
 import { Race, StuckWatcher } from './race.js';
@@ -1628,8 +1628,8 @@ class Game {
         const rc = r.race.cars.find((c) => c.id === e.car);
         const pc = r.race.player;
         if (rc && pc) {
-          this.sound.playAt('honk', { pan: panFor(rc.x - pc.x, 12), gain: gainForDistance(Math.abs(rc.progress - pc.progress), { near: 2, far: 20, min: 0.45 }) });
-        } else this.sound.play('honk');
+          this.sound.playAt('honk', { pan: panFor(rc.x - pc.x, 12), gain: gainForDistance(Math.abs(rc.progress - pc.progress), { near: 2, far: 20, min: 0.45 }), arg: rivalHornNote(e.car) });
+        } else this.sound.play('honk', rivalHornNote(e.car));
         break;
       }
       case 'rivalCheer': {
@@ -1995,6 +1995,9 @@ class Game {
     const firstWin = got.includes('first_win'); // the very first time this child ever wins a race
     this._saveNow();
     const order = [...race.cars].sort((a, b) => a.place - b.place).slice(0, 3);
+    // ROUND 6 item 3: rival win/lose reactions + a little celebration on the results podium (emoji only, no 3D faces)
+    const rivalsRow = h('div', { class: 'cr-sub', style: 'margin:0;display:flex;gap:calc(var(--u)*1.4);justify-content:center;flex-wrap:wrap' },
+      order.map((c, i) => h('span', {}, `${name(c.racer)} ${i === 0 ? '🥳' : '👏'}`)));
     this._endRace();
     this.mode = 'results';
     this.sound.engine(false);
@@ -2077,7 +2080,7 @@ class Game {
         h('div', { class: 'cr-col', style: 'gap:calc(var(--u)*1)' },
           firstWin ? h('div', { class: 'cr-title', style: 'font-size:calc(var(--u)*6.2);color:#ffe066;text-shadow:0 0 calc(var(--u)*3) #ff922b' }, t('firstWin')) : null,
           h('div', { class: 'cr-title' }, title),
-          starRow, info, stickerRow,
+          starRow, info, stickerRow, rivalsRow,
           h('div', { style: 'font-size:calc(var(--u)*7);letter-spacing:calc(var(--u)*2);margin-top:calc(var(--u)*1)' }, '🙌 ✋ 🎉'),
           h('div', { class: 'cr-sub', style: 'margin:0;color:#ffe066;font-weight:900' }, t('sillyCheer')))),
       h('div', { class: 'cr-bottom', style: 'justify-content:center' },

@@ -528,11 +528,13 @@ export class Sound {
       case 'bubbles':
         [84, 88, 91, 88, 84].forEach((n, i) => this.bell(n, t + i * 0.06, 0.07, S, 0.3));
         break;
-      case 'honk':
-        // a friendly little horn from a rival
-        this._osc('square', 300, t, t + 0.14, S, 0.16, 0.005, 0.06, 0.7, 0.1);
-        this._osc('square', 240, t + 0.02, t + 0.16, S, 0.14, 0.005, 0.06, 0.7, 0.1);
+      case 'honk': {
+        // a friendly little horn from a rival — ROUND 6: pitched per rival (arg is a multiplier) so each sounds different
+        const m = Number(arg) || 1;
+        this._osc('square', 300 * m, t, t + 0.14, S, 0.16, 0.005, 0.06, 0.7, 0.1);
+        this._osc('square', 240 * m, t + 0.02, t + 0.16, S, 0.14, 0.005, 0.06, 0.7, 0.1);
         break;
+      }
       case 'giggle':
         // a synthesised "kids laughing" sparkle (no recorded voice)
         [96, 100, 96, 103, 98, 105].forEach((n, i) => this.bell(n, t + i * 0.045, 0.05, S, 0.22));

@@ -37,5 +37,5 @@ test('rivals have a friendly mercy (ease off when far ahead) and can say hello',
   assert.ok(raceSrc.includes('friendly mercy'), 'mercy line present');
   assert.ok(raceSrc.includes("emit('rivalHello'"), 'rivals greet the child');
   assert.ok(main.includes("case 'rivalHello'"), 'main handles the greeting');
-  assert.ok(main.includes("this.sound.play('honk')"), 'a soft honk plays');
+  assert.ok(main.includes("this.sound.play('honk', rivalHornNote(e.car))"), 'a soft, per-rival honk plays');
 });

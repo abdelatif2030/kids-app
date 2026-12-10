@@ -43,6 +43,12 @@ export const PERSONALITIES = {
   turtle: { mass: 1.2, careful: 1.0, bold: 0.0, bumper: 0.0, mistake: 0.3 },
 };
 
+const HORN_PITCH = [0.8, 0.9, 1.0, 1.1, 1.2, 1.3, 0.85, 0.95, 1.05, 1.15, 0.75, 1.25];
+/** ROUND 6: each rival has its own horn pitch (a multiplier on the shared honk) so children can tell them apart. */
+export function rivalHornNote(id) {
+  const i = RACERS.findIndex((r) => r.id === id);
+  return HORN_PITCH[i] ?? 1;
+}
 export const UPGRADES = [
   { id: 'engine', ar: 'المحرك', en: 'Engine', icon: '⚙️' },
   { id: 'grip', ar: 'الثبات', en: 'Grip', icon: '🛞' },
