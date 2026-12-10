@@ -174,3 +174,14 @@ _This checklist is updated after every item below; see `V2_LOG.md` for the runni
 - **Ducks react to the horn** — **DONE** (`v2-r4-invent2`: little ducks swim on the water and hop when the child honks the horn; reduce-motion safe, low-tier skip). Guarded by `test/ducks.test.js`.
 - **Roadside marching band** — **DONE** (`v2-r4-invent3`: a little 4-person band sways along beside the fair; reduce-motion safe, low-tier skip). Guarded by `test/band.test.js`.
 - **Balloon release at GO** — **DONE** (`v2-r4-invent4`: a burst of balloons floats up when the countdown ends; reduce-motion safe). Guarded by `test/balloon_release.test.js`.
+
+## ROUND 6 (owner order 2026-12-10) — honest status
+
+- **1 visual pop + wet‑reflection polish** — **DONE** (`v2-r6-visual-pop`): bigger crowd reactions, brighter wet band + snow (amplitude/opacity only, no extra draws). `test/visual_pop.test.js`.
+- **2 four new tracks (14 total)** — **DONE** for layout/weather/tune/ambience/landmark/story/secret/spring/rainbow/shortcut/fun/emoji/bg (`v2-r6-tracks14`). **PARTIAL:** bespoke gimmick *geometry* (moving bridge, carousel tunnel of lights) approximated with existing engine features (puddles/tunnel/shortcut/narrow). `test/tracks14.test.js`.
+- **3 rival & crowd life** — **PARTIAL** (`v2-r6-rival-life`): per‑rival horn pitch + results win/cheer reactions DONE. **TODO:** rival 3D faces, crowd signs in the child's colour, kids waving flags in rival colours. `test/rival_life.test.js`.
+- **4 Garage 2.0** — **PARTIAL** (`v2-r6-garage2`): 12‑pattern paint editor + turntable sparkle DONE. **TODO:** car‑wash mini‑moment, wheel shapes, on‑body stickers. `test/garage2.test.js`.
+- **5 gentle challenge modes** — **PARTIAL** (`v2-r6-mirror`): «اقلد صاحبك» mirror drive DONE. **TODO:** drive the colour, count the balloons, follow the parade. `test/mirror_mode.test.js`.
+- **6 sound** — **PARTIAL** (`v2-r6-sound`): per‑track intro jingle + crowd roar swells DONE, on top of adaptive layers/key/tempo/ambience/panning/limiter. **TODO:** a fully separate recorded/synth tune per track. `test/sound6.test.js`.
+- **7 performance round 4** — **DONE (CPU)** (`v2-r6-perf4`): sim avg 0.041 / worst 0.101 / ×4 0.403 ms; numbers in `V2_FINAL_REPORT.md`. **NOT measured:** real GPU at the 4 sizes / real 4× rAF (no browser here). `test/perf4.test.js`.
+- **8 playthrough + checklist** — **DONE** (this section + the ROUND 6 section in `V2_PLAYTHROUGH.md`).

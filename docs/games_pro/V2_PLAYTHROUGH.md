@@ -57,3 +57,12 @@ Steering help (Lots/A little) · Auto-steer (On/Off; default on for age ≤3) ·
 ## What this build could NOT verify (see V2_FINAL_REPORT.md)
 Real phone, real ears (none of the synthesis listened to), iPhone audio unlock, and the look of live gameplay (only menus were captured
 headless). Arabic shaping in headless screenshots is a font gap, not a game bug.
+
+## ROUND 6 — how to see each new item in ~10 seconds
+- **Visual pop (item 1):** start a race and drive near the crowd → they jump/wave/swell bigger. On the rainy track the wet‑reflection band is brighter; on Snow Fair the shoulder snow‑banks are brighter.
+- **4 new tracks (item 2):** the track picker now has **14 cards** — «كوبري النيل» 🌉, «نفق الكاروسيل» 🎠, «طريق الأهرامات» 🔺, «زنقة الفوانيس» 🪔.
+- **Rival horn + reactions (item 3):** drive beside a rival → it honks at its own pitch and waves; at the results screen the top‑3 rivals show 🥳/👏.
+- **Garage 2.0 patterns (item 4):** Menu → «شكلي» → tap one of the 12 patterns → it appears on the car; the turntable sparkles.
+- **Mirror drive (item 5):** Menu modes → «اقلد صاحبك» 🪞 — follow the friend's line; the results say «مشينا ورا بعض!».
+- **Sound (item 6):** at GO you hear a short per‑track jingle; taking the lead and finishing trigger a crowd roar swell.
+- **Performance (item 7):** numbers in `V2_FINAL_REPORT.md` (sim ≈0.041 ms/frame avg; GPU/4‑size not measured here).
