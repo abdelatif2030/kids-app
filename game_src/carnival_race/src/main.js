@@ -462,6 +462,7 @@ class Game {
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('two') }, '👫 ', t('two')),
           h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('freeroam') }, '🏞️ ', t('freeroam')),
           h('button', { class: 'cr-btn small', onclick: () => this.startMode('follow') }, '🧸 ', t('follow')),
+          h('button', { class: 'cr-btn small blue', onclick: () => this.startMode('mirror') }, '🪞 ', t('mirror')),
           h('button', { class: 'cr-btn small', onclick: () => this.showStickers() }, '⭐ ', t('stickers'), this.save.stickers && this.save.stickers.length ? ` ${num(this.save.stickers.length)}/${num(STICKERS.length)}` : ''),
           h('button', { class: 'cr-btn small', onclick: () => this.showAlbum() }, '📸 ', t('album')),
         ),
@@ -514,6 +515,8 @@ class Game {
       this.startRoam();
     } else if (mode === 'follow') {
       this.startRace(firstIdx, 'follow');
+    } else if (mode === 'mirror') {
+      this.startRace(firstIdx, 'mirror');
     } else {
       this.startRace(firstIdx, 'party');
     }
@@ -1008,6 +1011,7 @@ class Game {
       twoPlayer: two,
       p2RacerId: p2Id,
       follow: mode === 'follow',
+      mirror: mode === 'mirror',
       firstRace: firstEver,
       seed: (Date.now() % 100000) + index,
       ...(laps ? { laps } : {}),
@@ -2042,6 +2046,7 @@ class Game {
     else if (mode === 'cup') title = cupDone ? t('cupDone') : t('cup');
     else if (mode === 'party') title = t('partyWin');
     else if (mode === 'follow') title = t('followDone');
+    else if (mode === 'mirror') title = t('mirrorDone');
     else if (mode === 'two') title = t('followDone'); // friendly: nobody wins or loses
     else title = place <= 3 ? `${t('place')} ${ordinal(place)}!` : t('greatRace');
     const starRow = h('div', { class: 'cr-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= starCount ? '' : 'off' }, '⭐')));

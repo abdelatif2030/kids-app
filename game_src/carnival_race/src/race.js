@@ -138,6 +138,8 @@ export class Race {
     this.easy = !!opts.easy;
     this.assist = opts.assist === 'light' ? 'light' : 'full'; // steering help: 'full' (default) or 'light'
     this.follow = !!opts.follow; // friendly "follow the leader": rivals hang back and follow the child
+    this.mirror = !!opts.mirror; // ROUND 6 item 5: "mirror drive" gentle challenge (stay on a friend's line)
+    this.mirrorClose = 0;
     const L = track.length;
     const def = track.def;
 
@@ -178,6 +180,7 @@ export class Race {
       this.cars.push(c);
     });
     this.player = this.cars[0];
+    this.mirrorCar = this.mirror ? this.cars[1] : null;
     this.p2car = two ? this.cars[1] : null;
     // the start line is s = 0; progress counts from there
     for (const c of this.cars) {
@@ -296,6 +299,15 @@ export class Race {
       if (pp.boostCharge >= 1) { pp.boostCharge = 0; pp.boost = Math.max(pp.boost, 0.9); if ((pp.boostPower || 0) < 1.4) pp.boostPower = 1.4; this.emit('boostReady', { car: pp.id }); }
     }
     this._respawnBoxes(dt);
+    // ROUND 6 item 5: mirror drive — gently reward staying near the friend's line (no penalty, no timer)
+    if (this.mirror && this.mirrorCar && !this.player.finished) {
+      const raw = Math.abs(this.track.wrap(this.mirrorCar.s - this.player.s));
+      const ds = Math.min(raw, this.track.length - raw);
+      if (ds < 12) {
+        const dx = Math.abs(this.mirrorCar.x - this.player.x);
+        this.mirrorClose += Math.max(0, 1 - dx / (this.track.width / 2)) * dt;
+      }
+    }
   }
 
   _ai(c, dt) {
@@ -829,6 +841,7 @@ export class Race {
     // the player's place is fixed at the line; everybody still racing finishes behind in their current order
     this._places();
     this.result = { place: this.player.place, collected: this.player.collected, time: this.time };
+    if (this.mirror) this.result.mirrorClose = Math.round(this.mirrorClose * 10) / 10;
     this.emit('finish', this.result);
   }
 
