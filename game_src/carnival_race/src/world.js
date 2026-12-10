@@ -778,11 +778,11 @@ class Crowd {
       let ds = track.wrap(it.s - playerS);
       if (ds > track.length / 2) ds -= track.length;
       const near = Math.abs(ds) < 22;
-      const amp = reduceMotion ? 0 : near ? 0.3 : 0.08;
+      const amp = reduceMotion ? 0 : near ? 0.5 : 0.08;
       const bob = Math.abs(Math.sin(t * 3 + it.phase)) * amp;
-      // ROUND 4 item 1: nearby pedestrians jump and wave as the child drives past
-      const jump = (!reduceMotion && near) ? Math.max(0, Math.sin(t * 5 + it.phase)) * 0.7 : 0;
-      const sc = reduceMotion ? 1 : near ? 1.12 : 1;
+      // ROUND 4 item 1: nearby pedestrians jump and wave as the child drives past (ROUND 6: bigger, more noticeable)
+      const jump = (!reduceMotion && near) ? Math.max(0, Math.sin(t * 5 + it.phase)) * 1.0 : 0;
+      const sc = reduceMotion ? 1 : near ? 1.25 : 1;
       this._pos.set(it.p.x, it.p.y + bob + jump, it.p.z);
       this._sc.set(sc, sc, sc);
       this._m.compose(this._pos, it.q, this._sc);
@@ -1007,7 +1007,7 @@ function makeBalloonBunch() {
 function makeWetSheen(track) {
   const w = (track.width / 2) * 0.92;
   const geo = stripGeometry(track, [[-w, 0.03, 'up'], [w, 0.03, 'up']], 14);
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x9ad0ff, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false }));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xc4e6ff, transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false }));
   mesh.userData.wet = true;
   return mesh;
 }
@@ -1017,7 +1017,7 @@ function makeWetSheen(track) {
 function makeSnowGround(track) {
   const g = new THREE.Group();
   const w = track.width / 2;
-  const snowMat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xbfd8ff, emissiveIntensity: 0.12 });
+  const snowMat = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xbfd8ff, emissiveIntensity: 0.22 });
   for (const sx of [-1, 1]) {
     const geo = stripGeometry(track, [[sx * w, 0.05, 'up'], [sx * (w + 5.5), 0.12, 'up']], 16);
     g.add(new THREE.Mesh(geo, snowMat));
