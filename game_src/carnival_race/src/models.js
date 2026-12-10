@@ -476,14 +476,20 @@ export function makeHeadlight(kind) {
 /** ROUND 5: a simple glowing decal for the car body/roof (stripes / dots / star). Purely cosmetic (A.2 decals). */
 export function makeDecal(kind) {
   const g = new THREE.Group();
-  if (kind === 'stripes') {
-    for (const z of [-0.25, 0.25]) g.add(part(geo.box, glow(0xffd43b), 0.12, 0.03, 0.95, 0, 0.03, z));
-  } else if (kind === 'dots') {
-    for (let i = 0; i < 3; i++) g.add(part(geo.sphere, glow(0xffffff), 0.13, 0.05, 0.13, (i - 1) * 0.3, 0.03, 0.35));
-  } else if (kind === 'star') {
-    g.add(part(geo.box, glow(0xffe066), 0.55, 0.03, 0.12, 0, 0.03, 0.25));
-    g.add(part(geo.box, glow(0xffe066), 0.12, 0.03, 0.55, 0, 0.03, 0.25));
-  }
+  const Y = 0.03;
+  const add = (gn, color, sx, sy, sz, x, z, ry) => { const m = part(geo[gn], glow(color), sx, sy, sz, x, Y, z); if (ry) m.rotation.y = ry; g.add(m); };
+  if (kind === 'stripes') { for (const z of [-0.25, 0.25]) add('box', 0xffd43b, 0.12, 0.03, 0.95, 0, z); }
+  else if (kind === 'dots') { for (let i = 0; i < 3; i++) add('sphere', 0xffffff, 0.13, 0.05, 0.13, (i - 1) * 0.3, 0.35); }
+  else if (kind === 'star') { add('box', 0xffe066, 0.55, 0.03, 0.12, 0, 0.25); add('box', 0xffe066, 0.12, 0.03, 0.55, 0, 0.25); }
+  else if (kind === 'checker') { for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) if ((a + b) % 2 === 0) add('box', (a + b) % 4 === 0 ? 0xffffff : 0x333333, 0.16, 0.03, 0.16, (a - 1) * 0.22, (b - 1) * 0.22 - 0.1); }
+  else if (kind === 'zigzag') { for (let i = 0; i < 4; i++) add('box', 0xff4fd8, 0.42, 0.03, 0.1, 0, (i - 1.5) * 0.22, i % 2 ? 0.6 : -0.6); }
+  else if (kind === 'heart') { add('sphere', 0xff5c8a, 0.16, 0.14, 0.16, -0.12, 0.2); add('sphere', 0xff5c8a, 0.16, 0.14, 0.16, 0.12, 0.2); add('cone', 0xff5c8a, 0.26, 0.28, 0.26, 0, 0.42); }
+  else if (kind === 'diamond') { add('box', 0x74c0fc, 0.3, 0.03, 0.3, 0, 0.2, Math.PI / 4); }
+  else if (kind === 'waves') { for (let i = 0; i < 5; i++) add('sphere', 0x22b8cf, 0.1, 0.05, 0.1, (i - 2) * 0.18, 0.3 + (i % 2 ? 0.08 : -0.08)); }
+  else if (kind === 'sunburst') { for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; add('box', 0xffd43b, 0.42, 0.03, 0.06, Math.cos(a) * 0.22, Math.sin(a) * 0.22 + 0.2, -a); } }
+  else if (kind === 'paw') { add('sphere', 0xff922b, 0.18, 0.1, 0.16, 0, 0.1); for (const [dx, dz] of [[-0.16, 0.3], [0, 0.34], [0.16, 0.3], [-0.22, 0.18], [0.22, 0.18]]) add('sphere', 0xff922b, 0.08, 0.06, 0.08, dx, dz); }
+  else if (kind === 'rainbow') { [0xff5c8a, 0xffa94d, 0xffd43b, 0x51cf66, 0x4dabf7].forEach((c, i) => add('box', c, 0.5, 0.03, 0.08, 0, 0.2 + (i - 2) * 0.11)); }
+  else if (kind === 'lightning') { add('box', 0xffe066, 0.1, 0.03, 0.22, -0.05, 0.4, -0.5); add('box', 0xffe066, 0.1, 0.03, 0.22, 0.05, 0.2, 0.5); add('box', 0xffe066, 0.1, 0.03, 0.22, -0.05, 0.0, -0.5); }
   return g;
 }
 

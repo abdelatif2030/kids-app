@@ -764,6 +764,22 @@ class Game {
     setTimeout(() => wrap.remove(), 1800);
   }
 
+  /** ROUND 6 item 4: a soft sparkle on the garage/turntable preview (skipped for reduce-motion). */
+  _ttSparkle() {
+    if (this.reduceMotion || !this.root) return;
+    const wrap = h('div', { style: 'position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:33' });
+    const W = this.root.clientWidth || 400, H = this.root.clientHeight || 400;
+    const cx = W / 2, cy = H * 0.42;
+    for (let i = 0; i < 8; i++) {
+      const a = Math.random() * Math.PI * 2, r = 20 + Math.random() * 44;
+      const s = h('span', { style: `position:absolute;left:${cx}px;top:${cy}px;font-size:calc(var(--u)*3);opacity:1;transform:translate(-50%,-50%);transition:transform .7s ease-out,opacity .7s ease-out` }, '✨');
+      wrap.append(s);
+      requestAnimationFrame(() => { s.style.transform = `translate(calc(-50% + ${Math.cos(a) * r}px),calc(-50% + ${Math.sin(a) * r}px))`; s.style.opacity = '0'; });
+    }
+    this.layer.append(wrap);
+    setTimeout(() => wrap.remove(), 800);
+  }
+
   /** ROUND 4 invented: a burst of balloons floats up from the bottom at GO (skipped for reduce-motion). */
   _balloonRelease() {
     if (this.reduceMotion || !this.root) return;
@@ -932,6 +948,7 @@ class Game {
       return h('span', { style: 'display:inline-flex;align-items:center' }, dot, name(it));
     };
     this._showOnTurntable(this.save.selected);
+    this._ttSparkle(); // ROUND 6 item 4: sparkle on the turntable preview
     const safe = h('div', { class: 'cr-safe' },
       h('div', { class: 'cr-top' },
         h('button', { class: 'cr-round', 'aria-label': t('back'), onclick: () => this.showGarage() }, getLang() === 'en' ? '←' : '→'),

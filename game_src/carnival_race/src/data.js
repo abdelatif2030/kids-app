@@ -105,6 +105,15 @@ export const DECALS = [
   { id: 'stripes', ar: 'خطوط', en: 'Stripes', price: 40 },
   { id: 'dots', ar: 'نقط', en: 'Dots', price: 40 },
   { id: 'star', ar: 'نجمة', en: 'Star', price: 70 },
+  { id: 'checker', ar: 'مربعات', en: 'Checker', price: 60 },
+  { id: 'zigzag', ar: 'متعرّج', en: 'Zigzag', price: 60 },
+  { id: 'heart', ar: 'قلب', en: 'Heart', price: 70 },
+  { id: 'diamond', ar: 'معيّن', en: 'Diamond', price: 60 },
+  { id: 'waves', ar: 'موج', en: 'Waves', price: 60 },
+  { id: 'sunburst', ar: 'شمس', en: 'Sunburst', price: 80 },
+  { id: 'paw', ar: 'كفّ', en: 'Paw', price: 70 },
+  { id: 'rainbow', ar: 'قوس قزح', en: 'Rainbow', price: 90 },
+  { id: 'lightning', ar: 'برق', en: 'Lightning', price: 80 },
 ];
 export function cosmeticList(cat) {
   return cat === 'paint' ? PAINTS : cat === 'hat' ? HATS : cat === 'trail' ? TRAILS : cat === 'horn' ? HORNS : cat === 'decal' ? DECALS : HEADLIGHTS;
