@@ -78,6 +78,8 @@ export const HATS = [
   { id: 'cap', ar: 'كاسكيت', en: 'Cap', emoji: '🧢', price: 90 },
   { id: 'flower', ar: 'زهرة', en: 'Flower', emoji: '🌸', price: 90 },
   { id: 'bow', ar: 'فيونكة', en: 'Bow', emoji: '🎀', price: 110 },
+  { id: 'cowboy', ar: 'قبعة كاوبوي', en: 'Cowboy hat', emoji: '🤠', price: 100 },
+  { id: 'tiara', ar: 'تاج صغير', en: 'Tiara', emoji: '👑', price: 120 },
 ];
 export const TRAILS = [
   { id: 'none', ar: 'من غير', en: 'None', color: null, style: 'none', price: 0 },

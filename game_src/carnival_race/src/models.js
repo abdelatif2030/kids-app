@@ -448,6 +448,12 @@ export function makeHat(kind) {
   } else if (kind === 'cap') {
     g.add(part(geo.sphere, mat(0x4dabf7), 0.5, 0.3, 0.5, 0, 0.16, 0));
     g.add(part(geo.box, mat(0x1c7ed6), 0.5, 0.08, 0.5, 0, 0.08, 0.42));
+  } else if (kind === 'cowboy') {
+    g.add(part(geo.cyl, mat(0x8a5a00), 0.64, 0.08, 0.64, 0, 0.06, 0)); // wide brim
+    g.add(part(geo.sphere, mat(0x8a5a00), 0.34, 0.22, 0.34, 0, 0.2, 0)); // dome
+  } else if (kind === 'tiara') {
+    for (let i = 0; i < 3; i++) g.add(part(geo.cone, mat(0xffd43b, 0xffb703, 0.3), 0.1, 0.2 + i * 0.03, 0.1, (i - 1) * 0.3, 0.15, 0));
+    g.add(part(geo.sphere, glow(0xfff3bf), 0.08, 0.08, 0.08, 0, 0.34, 0));
   }
   return g;
 }
