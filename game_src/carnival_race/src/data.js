@@ -70,6 +70,9 @@ export const PAINTS = [
   { id: 'orange', ar: 'برتقالي', en: 'Orange', color: 0xff922b, price: 60 },
   { id: 'teal', ar: 'تركوازي', en: 'Teal', color: 0x22b8cf, price: 90 },
   { id: 'pink', ar: 'وردي', en: 'Pink', color: 0xff8cc6, price: 90 },
+  { id: 'mint', ar: 'نعناعي', en: 'Mint', color: 0x63e6be, price: 70 },
+  { id: 'coral', ar: 'مرجاني', en: 'Coral', color: 0xff8787, price: 70 },
+  { id: 'lavender', ar: 'بنفسجي فاتح', en: 'Lavender', color: 0xb8a8ff, price: 90 },
 ];
 export const HATS = [
   { id: 'none', ar: 'من غير', en: 'None', emoji: '🚫', price: 0 },
