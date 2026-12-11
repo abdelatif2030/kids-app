@@ -12,6 +12,8 @@ const S = {
   decal: ['رسمة', 'Decal'],
   mirror: ['اقلد صاحبك', 'Mirror a friend'],
   mirrorDone: ['مشينا ورا بعض!', 'We followed together!'],
+  parade: ['اتبع الاستعراض', 'Follow the parade'],
+  paradeDone: ['الاستعراض وصل!', 'The parade arrived!'],
   parentInfo: ['معلومات للوالدين', 'For parents'],
   piSafe: ['اللعبة آمنة للأطفال: مفيش إعلانات، ولا روابط خارجية، ولا تتبّع.', 'Kid-safe: no ads, no external links, no tracking.'],
   piTickets: ['التذاكر بتتكسَب باللعب بس، مفيش شراء حقيقي، ومفيش حاجة بتضيع.', 'Tickets come only from playing: no real money, nothing is lost.'],

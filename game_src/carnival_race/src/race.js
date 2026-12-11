@@ -140,6 +140,9 @@ export class Race {
     this.follow = !!opts.follow; // friendly "follow the leader": rivals hang back and follow the child
     this.mirror = !!opts.mirror; // ROUND 6 item 5: "mirror drive" gentle challenge (stay on a friend's line)
     this.mirrorClose = 0;
+    this.parade = !!opts.parade; // ROUND 6: "follow the parade" gentle challenge
+    this.paradeClose = 0;
+    this.paradeS = 0;
     const L = track.length;
     const def = track.def;
 
@@ -181,6 +184,7 @@ export class Race {
     });
     this.player = this.cars[0];
     this.mirrorCar = this.mirror ? this.cars[1] : null;
+    if (this.parade) this.paradeS = this.track.wrap(this.player.s + 18); // the float starts just ahead
     this.p2car = two ? this.cars[1] : null;
     // the start line is s = 0; progress counts from there
     for (const c of this.cars) {
@@ -307,6 +311,14 @@ export class Race {
         const dx = Math.abs(this.mirrorCar.x - this.player.x);
         this.mirrorClose += Math.max(0, 1 - dx / (this.track.width / 2)) * dt;
       }
+    }
+    // ROUND 6: follow the parade — a float drifts ahead; gently reward staying close (no penalty, no timer)
+    if (this.parade && !this.player.finished) {
+      this.paradeS = this.track.wrap(this.paradeS + 14 * dt);
+      let d = this.track.wrap(this.player.s - this.paradeS);
+      if (d > this.track.length / 2) d -= this.track.length;
+      const dist = Math.abs(d);
+      if (dist < 16) this.paradeClose += (1 - dist / 16) * dt;
     }
   }
 
@@ -842,6 +854,7 @@ export class Race {
     this._places();
     this.result = { place: this.player.place, collected: this.player.collected, time: this.time };
     if (this.mirror) this.result.mirrorClose = Math.round(this.mirrorClose * 10) / 10;
+    if (this.parade) this.result.paradeClose = Math.round(this.paradeClose * 10) / 10;
     this.emit('finish', this.result);
   }
 
