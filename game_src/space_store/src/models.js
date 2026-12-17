@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import { loadObjModels, fitModel } from '../../cozy_kit/art.js';
+import { skinMerge, mergeRigid } from '../../cozy_kit/merge_static.js';
 
 let REAL_ROBOT = null; // the Quaternius robot (CC0): a real low-poly model for the cashiers
 export async function loadRealRobot(base) { const m = await loadObjModels(OBJLoader, MTLLoader, base, [['robot', 'Robot']], { bright: 1.5 }); REAL_ROBOT = m.robot || null; }
@@ -44,13 +45,13 @@ const TEAL = 0x3ad8c8;
 /** A kid in a space suit (facing +z). `back` holds the carried basket stack. */
 export function makeAstronaut(suit = SUIT, trim = TEAL, skin = 0xf0c09a, hair = 0x3a2414, headset = true) {
   const root = new THREE.Group();
-  const body = new THREE.Group();
+  const body = new THREE.Bone(); // joints are Bones so the whole figure can be merged into a few SkinnedMeshes (draw-call saver)
   root.add(body);
   const s = mat(suit);
   const tr = mat(trim);
   const legs = [];
   for (const x of [-0.14, 0.14]) {
-    const leg = new THREE.Group();
+    const leg = new THREE.Bone();
     leg.position.set(x, 0.42, 0);
     leg.add(cyl(0.11, 0.12, 0.36, s, 0, -0.18, 0, 10));
     leg.add(ball(0.13, tr, 0, -0.38, 0.04, 1, 0.65, 1.3, 10));
@@ -64,14 +65,14 @@ export function makeAstronaut(suit = SUIT, trim = TEAL, skin = 0xf0c09a, hair = 
   body.add(box(0.5, 0.42, 0.22, s, 0, 0.78, -0.3)); // backpack
   const arms = [];
   for (const sx of [-1, 1]) {
-    const arm = new THREE.Group();
+    const arm = new THREE.Bone();
     arm.position.set(sx * 0.34, 0.92, 0);
     arm.add(cyl(0.09, 0.1, 0.36, s, 0, -0.17, 0, 8));
     arm.add(ball(0.1, tr, 0, -0.37, 0, 1, 1, 1, 8));
     body.add(arm);
     arms.push(arm);
   }
-  const head = new THREE.Group();
+  const head = new THREE.Bone();
   head.position.y = 1.3;
   head.add(ball(0.3, mat(skin)));
   head.add(ball(0.315, mat(hair), 0, 0.08, -0.06, 1, 0.85, 0.95));
@@ -93,13 +94,14 @@ export function makeAstronaut(suit = SUIT, trim = TEAL, skin = 0xf0c09a, hair = 
   const back = new THREE.Group();
   back.position.set(0, 0.55, 0.42);
   body.add(back);
+  skinMerge(root, [body, ...legs, ...arms, head]);
   return { root, body, legs, arms, head, back };
 }
 
 /** Alien shoppers: a green one with antennae, a purple one-eyed blob, a pink one with little tentacles. */
 export function makeAlien(kind = 'alien') {
   const root = new THREE.Group();
-  const body = new THREE.Group();
+  const body = new THREE.Bone();
   root.add(body);
   const col = kind === 'blob' ? 0xb06ae8 : kind === 'squid' ? 0xff8ab8 : kind === 'alien2' ? 0x5ad8f0 : 0x7ae05a;
   const m = mat(col);
@@ -107,13 +109,15 @@ export function makeAlien(kind = 'alien') {
   if (kind === 'squid') {
     for (let i = 0; i < 6; i++) {
       const a = (i / 6) * Math.PI * 2;
-      const leg = ball(0.08, m, Math.cos(a) * 0.22, 0.15, Math.sin(a) * 0.22, 1, 2.2, 1, 8);
+      const leg = new THREE.Bone();
+      leg.position.set(Math.cos(a) * 0.22, 0.15, Math.sin(a) * 0.22);
+      leg.add(ball(0.08, m, 0, 0, 0, 1, 2.2, 1, 8));
       body.add(leg);
       legs.push(leg);
     }
   } else {
     for (const x of [-0.14, 0.14]) {
-      const leg = new THREE.Group();
+      const leg = new THREE.Bone();
       leg.position.set(x, 0.35, 0);
       leg.add(cyl(0.08, 0.1, 0.32, m, 0, -0.16, 0, 8));
       body.add(leg);
@@ -122,7 +126,7 @@ export function makeAlien(kind = 'alien') {
   }
   body.add(ball(0.36, m, 0, 0.72, 0, 1, 1.1, 0.95, 16));
   body.add(ball(0.24, mat(0xffffff), 0, 0.68, 0.2, 1, 1, 0.5, 12)); // belly
-  const head = new THREE.Group();
+  const head = new THREE.Bone();
   head.position.y = 1.25;
   head.add(ball(0.32, m, 0, 0, 0, 1.1, 1, 1, 16));
   if (kind === 'blob') {
@@ -146,7 +150,7 @@ export function makeAlien(kind = 'alien') {
   body.add(head);
   const arms = [];
   for (const sx of [-1, 1]) {
-    const arm = new THREE.Group();
+    const arm = new THREE.Bone();
     arm.position.set(sx * 0.36, 0.85, 0);
     arm.add(ball(0.08, m, 0, -0.16, 0, 0.9, 2.2, 0.9, 8));
     body.add(arm);
@@ -155,6 +159,7 @@ export function makeAlien(kind = 'alien') {
   const back = new THREE.Group();
   back.position.set(0, 0.7, 0.4);
   body.add(back);
+  skinMerge(root, [body, ...legs, ...arms, head]);
   return { root, body, legs, arms, head, back };
 }
 
@@ -169,6 +174,7 @@ export function makeBasket(s = 1) {
   g.add(handle);
   g.add(cyl(0.18 * s, 0.18 * s, 0.03 * s, mat(0x9affff, 0x3affff, 0.9), 0, 0.0, 0, 12));
   void _basketGeo;
+  mergeRigid(g);
   return g;
 }
 
@@ -187,6 +193,7 @@ export function makeDispenser() {
   g.add(pad);
   g.add(box(0.2, 0.5, 2.8, mat(0xd8d8f0), -1.5, 0.25, 0));
   g.add(box(2.8, 0.5, 0.2, mat(0xd8d8f0), 0, 0.25, -1.5));
+  mergeRigid(g);
   return g;
 }
 
@@ -196,6 +203,7 @@ export function makeRack() {
   for (const sx of [-0.75, 0.75]) g.add(box(0.08, 1.6, 0.08, metal, sx, 0.8, 0));
   for (let k = 0; k < 3; k++) g.add(box(1.6, 0.05, 0.6, mat(0xe8eaf4), 0, 0.2 + k * 0.55, 0));
   g.add(box(1.64, 0.14, 0.12, mat(TEAL, 0x2ab8b0, 0.4), 0, 1.65, 0));
+  mergeRigid(g);
   return g;
 }
 
@@ -215,6 +223,7 @@ export function makeShelf() {
     for (let i = 0; i < 5; i++) g.add(ball(0.11, mat(fruit[(i + k) % 5]), -0.45 + i * 0.22, 0.67 + k * 0.5, 0.15 + (i % 2) * 0.12, 1, 1, 1, 8));
   }
   g.add(box(1.42, 0.06, 0.06, mat(0x9affff, 0x3affff, 0.8), 0, 0.31, 0.5));
+  mergeRigid(g);
   return g;
 }
 
@@ -233,6 +242,7 @@ export function makeCheckout(hyper = false) {
     arch.position.y = 0.2;
     g.add(arch);
   }
+  mergeRigid(g);
   return g;
 }
 
@@ -299,6 +309,7 @@ export function makeShuttlePad() {
   shuttle.add(ball(0.18, mat(0x8ad8ff, 0x3a8aff, 0.5), 0, 0.3, 0.5, 1, 0.6, 1.4, 10));
   shuttle.position.y = 0.6;
   g.add(shuttle);
+  mergeRigid(shuttle);
   g.userData.shuttle = shuttle;
   return g;
 }
@@ -339,6 +350,7 @@ export function makeDeck(b) {
   }
   // the dashed walkway lines
   for (let i = 0; i < 16; i++) g.add(box(0.4, 0.02, 0.1, mat(0xffc83a), -4 + i * 0.6, 0.01, -0.5));
+  mergeRigid(g);
   return g;
 }
 

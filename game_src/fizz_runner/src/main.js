@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Run, ENVS, LANES, MISSIONS, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { skinMerge, mergeRigid, bakeStatic } from '../../cozy_kit/merge_static.js';
 
 const S = {
   title: ['فيزو الشاطر', 'Fizzo the Brave'], play: ['العب', 'PLAY'], levels: ['المراحل', 'LEVELS'], high: ['أعلى النقاط', 'HIGH SCORE'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'], missions: ['المهمات', 'MISSIONS'],
@@ -58,7 +59,7 @@ function mesh(g, m, x, y, z, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(
 
 function makeHero() {
   const g = new THREE.Group();
-  const body = new THREE.Group();
+  const body = new THREE.Bone(); // joints are Bones so the hero merges into a few SkinnedMeshes (draw-call saver)
   const blue = M(0x1a4ae8, 0x0a1a6a); const silver = M(0xd8dce8, 0x303040);
   body.add(mesh(geo.sphere, blue, 0, 1.45, 0, 0.95, 1.15, 0.6)); // torso
   body.add(mesh(geo.sphere, silver, 0.0, 1.2, 0.2, 0.55, 0.9, 0.3)); // silver belly panel
@@ -66,16 +67,17 @@ function makeHero() {
   const ring = mesh(geo.cyl, M(0xe8242a, 0x601010), -0.2, 1.65, 0.31, 0.26, 0.05, 0.26); ring.rotation.x = Math.PI / 2; body.add(ring);
   body.add(mesh(geo.sphere, silver, 0, 2.3, 0.05, 0.5, 0.62, 0.52)); // helmeted head
   body.add(mesh(geo.sphere, M(0x1a2a3a, 0x203050), 0, 2.28, 0.2, 0.34, 0.2, 0.18)); // visor
-  g.userData.armL = new THREE.Group(); g.userData.armR = new THREE.Group(); g.userData.legL = new THREE.Group(); g.userData.legR = new THREE.Group();
+  g.userData.armL = new THREE.Bone(); g.userData.armR = new THREE.Bone(); g.userData.legL = new THREE.Bone(); g.userData.legR = new THREE.Bone();
   for (const [grp, x] of [[g.userData.armL, -0.62], [g.userData.armR, 0.62]]) { grp.position.set(x, 1.8, 0); grp.add(mesh(geo.cyl, blue, 0, -0.45, 0, 0.26, 0.9, 0.26), mesh(geo.sphere, silver, 0, -0.95, 0, 0.3, 0.3, 0.3)); body.add(grp); }
   for (const [grp, x] of [[g.userData.legL, -0.25], [g.userData.legR, 0.25]]) { grp.position.set(x, 0.95, 0); grp.add(mesh(geo.cyl, blue, 0, -0.45, 0, 0.3, 0.9, 0.3), mesh(geo.box, silver, 0, -0.95, 0.12, 0.34, 0.2, 0.5)); body.add(grp); }
   g.add(body); g.userData.body = body;
   g.userData.shadow = mesh(new THREE.CircleGeometry(0.8, 16), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3 }), 0, 0.03, 0); g.userData.shadow.rotation.x = -Math.PI / 2; g.add(g.userData.shadow);
   g.userData.shield = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.35 }), 0, 1.5, 0, 3, 3, 3); g.userData.shield.visible = false; g.add(g.userData.shield);
+  skinMerge(g, [body, g.userData.armL, g.userData.armR, g.userData.legL, g.userData.legR], [g.userData.shadow, g.userData.shield]);
   return g;
 }
 
-function makeCan() { const g = new THREE.Group(); g.add(mesh(geo.cyl, M(0x1a5ae8, 0x0a2a8a), 0, 0, 0, 0.55, 0.9, 0.55), mesh(geo.cyl, M(0xd8dce8), 0, 0.47, 0, 0.5, 0.06, 0.5), mesh(geo.cyl, M(0xffffff), 0, 0, 0.0, 0.57, 0.3, 0.57)); return g; }
+function makeCan() { const g = new THREE.Group(); g.add(mesh(geo.cyl, M(0x1a5ae8, 0x0a2a8a), 0, 0, 0, 0.55, 0.9, 0.55), mesh(geo.cyl, M(0xd8dce8), 0, 0.47, 0, 0.5, 0.06, 0.5), mesh(geo.cyl, M(0xffffff), 0, 0, 0.0, 0.57, 0.3, 0.57)); mergeRigid(g); return g; }
 const COLORS = [0xe8d83a, 0xe8452a, 0xf4f4f4, 0x3ae8a8, 0x8a5ae8, 0x3a8ae8];
 function makeObstacle(kind, id) {
   const g = new THREE.Group();
@@ -88,6 +90,7 @@ function makeObstacle(kind, id) {
   else if (kind === 'magnet') { const m = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.18, 8, 16, Math.PI), M(0xe8242a, 0x601010)); m.rotation.z = Math.PI; m.position.y = 0.6; g.add(m, mesh(geo.box, M(0xd8dce8), -0.5, 0.2, 0, 0.36, 0.3, 0.36), mesh(geo.box, M(0xd8dce8), 0.5, 0.2, 0, 0.36, 0.3, 0.36)); }
   else if (kind === 'shield') { g.add(mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.7 }), 0, 0.7, 0, 1.2, 1.4, 0.5), mesh(geo.sphere, M(0xffffff, 0x888888), 0, 0.7, 0, 0.5, 0.5, 0.5)); }
   else if (kind === 'star') { const s = mesh(geo.cone, M(0xffd23a, 0xaa8800), 0, 0.7, 0, 1, 1, 0.3); g.add(s, mesh(geo.sphere, M(0xffe86a, 0xaa8800), 0, 0.7, 0, 0.9, 0.9, 0.5)); }
+  mergeRigid(g); // one draw call per material instead of one per part
   return g;
 }
 
@@ -127,7 +130,8 @@ class Game {
     this.world = new THREE.Group(); this.scene.add(this.world);
     this.hero = makeHero(); this.scene.add(this.hero);
     this.road = mesh(geo.box, M(0x4a4e58), 0, -0.1, 0, 9.6, 0.2, 420); this.scene.add(this.road);
-    this.lanes = []; for (let i = 0; i < 60; i++) { const d = mesh(geo.box, M(0xf4f4f4), 0, 0.02, 0, 0.18, 0.02, 2); this.scene.add(d); this.lanes.push(d); }
+    // the 60 lane dashes repeat every 6 m, so they are ONE merged mesh whose group slides along the road
+    this.laneG = new THREE.Group(); for (let i = 0; i < 60; i++) this.laneG.add(mesh(geo.box, M(0xf4f4f4), i % 2 ? 1.3 : -1.3, 0.02, Math.floor(i / 2) * 6, 0.18, 0.02, 2)); bakeStatic(this.laneG); this.scene.add(this.laneG);
     this.sideL = []; this.sideR = [];
   }
 
@@ -304,7 +308,7 @@ class Game {
         if (t.kind === 'movecar') m.rotation.y = 0;
         m.visible = true;
       }
-      for (const [id, m] of this.meshes) if (!live.has(id)) { this.world.remove(m); this.meshes.delete(id); }
+      for (const [id, m] of this.meshes) if (!live.has(id)) { this.world.remove(m); m.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); this.meshes.delete(id); }
       // the hero
       const hr = this.hero; const k = this.clock * 14 * (r.speed / 18);
       hr.position.set(-r.x, r.y, zr);
@@ -320,7 +324,7 @@ class Game {
     const step = 16;
     this.sideL.forEach((b, i) => { const z = Math.floor((zr - 20) / (step * 1.8)) * (step * 1.8) + i * step * 1.8 / 1; b.m.position.set(-11 - (i % 3) * 0.6, 0, z); });
     this.sideR.forEach((b, i) => { const z = Math.floor((zr - 20) / (step * 1.8)) * (step * 1.8) + i * step * 1.8 / 1 + 7; b.m.position.set(11 + (i % 3) * 0.6, 0, z); });
-    this.lanes.forEach((d, i) => { const row = Math.floor(i / 2); const z = Math.floor((zr - 6) / 6) * 6 + row * 6; d.position.set(i % 2 ? 1.3 : -1.3, 0.02, z); });
+    this.laneG.position.z = Math.floor((zr - 6) / 6) * 6;
     this.road.position.set(0, -0.1, zr + 150);
     // camera follows, with a little shake on crashes and a wider view at speed
     this.shake = Math.max(0, (this.shake || 0) - dt * 2);

@@ -10,6 +10,7 @@ import { Run, ROAD, LANES, normalizeSave, BOW_COST, RANK_COST, crewAlbum, crewCl
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 
 const LANE_CLIPS = { trick: 3, charge: 3, bump: 2, win: 2, lose: 2, count: 1 };
 
@@ -231,6 +232,20 @@ class Game {
     this.scene.add(this.world);
     this.squadG = new THREE.Group();
     this.scene.add(this.squadG);
+    // The squad: every rescuer/archer is the same figure, so one merged template per material drawn as an InstancedMesh (5 calls for up to 80 figures).
+    const tpl = makeUnit(th);
+    mergeRigid(tpl);
+    this.unitInst = [];
+    for (const part of tpl.children) {
+      if (!part.isMesh) continue;
+      part.updateMatrix(); // single pieces were not merged and still carry their own placement: bake it
+      const im = new THREE.InstancedMesh(part.geometry.clone().applyMatrix4(part.matrix), part.material, 80);
+      im.frustumCulled = false;
+      im.count = 0;
+      this.unitInst.push(im);
+      this.squadG.add(im);
+    }
+    this.unitN = 0;
     this.cntSprite = null;
     const bg = new THREE.InstancedMesh(new THREE.SphereGeometry(0.18, 6, 4), new THREE.MeshBasicMaterial({ color: th.id === 'squad' ? 0xffe27a : 0xfff2c0 }), 240);
     bg.frustumCulled = false;
@@ -273,7 +288,7 @@ class Game {
   // ---- world --------------------------------------------------------------------------------------------------------
 
   _buildWorld(L, level = 0) {
-    for (const c of [...this.world.children]) this.world.remove(c);
+    for (const c of [...this.world.children]) { this.world.remove(c); c.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
     this.objs.clear();
     const th = this.th;
     const sq = th.id === 'squad';
@@ -312,6 +327,9 @@ class Game {
     this._landmark(L * 0.86, sc.dress, -1);
     // finish line
     this.world.add(mesh(geo.box, M(0xffffff, 0x8888ff), 0, 0.05, L + 6, ROAD * 2, 0.06, 1.2));
+    // Draw-call saver: everything above is static, so merge it into a few meshes per material (chunks along the road keep culling).
+    // The ground/road/river slabs are huge and always visible, so they stay out of the chunking via minGroup (single pieces are left alone).
+    bakeStatic(this.world, { chunk: 36, axis: 'z' });
   }
 
   /** One code-drawn dressing set-piece for a level's own place (bank/bridge
@@ -516,6 +534,7 @@ class Game {
     } else if (t.kind === 'gate') {
       const pos = t.val >= 0;
       const panel = mesh(geo.box, new THREE.MeshBasicMaterial({ color: pos ? 0x3a8aff : 0xff3a4a, transparent: true, opacity: 0.45 }), 0, 1.8, 0, t.w, 3.4, 0.2);
+      panel.userData.keepMesh = true;
       g.add(panel);
       g.add(mesh(geo.box, M(pos ? 0x2a5ac8 : 0xc82a3a), -t.w / 2, 1.8, 0, 0.3, 3.6, 0.3));
       g.add(mesh(geo.box, M(pos ? 0x2a5ac8 : 0xc82a3a), t.w / 2, 1.8, 0, 0.3, 3.6, 0.3));
@@ -551,6 +570,8 @@ class Game {
       g.userData.label.position.y = 2.2;
       g.add(g.userData.label);
     }
+    for (const c of g.children) if (c.userData && c.userData.panel) c.userData.keepMesh = true;
+    mergeRigid(g);
     this.world.add(g);
     this.objs.set(t.id, g);
     return g;
@@ -717,7 +738,7 @@ class Game {
 
   // ---- frame --------------------------------------------------------------------------------------------------------
 
-  _clearUnits() { for (const u of this.units) this.squadG.remove(u); this.units = []; if (this.cntSprite) { this.squadG.remove(this.cntSprite); this.cntSprite = null; } }
+  _clearUnits() { this.unitN = 0; for (const im of this.unitInst) im.count = 0; if (this.cntSprite) { this.squadG.remove(this.cntSprite); this.cntSprite = null; } }
 
   _frame() {
     const now = performance.now();
@@ -785,17 +806,18 @@ class Game {
         if (t.kind === 'crate') g.rotation.y = this.clock;
       }
       // squad formation
-      while (this.units.length < r.n) { const u = makeUnit(this.th); this.squadG.add(u); this.units.push(u); }
-      while (this.units.length > r.n) this.squadG.remove(this.units.pop());
+      const nU = Math.min(80, r.n);
       const cols = Math.min(6, Math.max(2, Math.ceil(Math.sqrt(r.n * 1.6))));
-      this.units.forEach((u, i) => {
+      const um = this._um || (this._um = new THREE.Matrix4());
+      for (let i = 0; i < nU; i++) {
         const col = i % cols;
         const row = Math.floor(i / cols);
         const rowN = Math.min(cols, r.n - row * cols);
         const px = (col - (rowN - 1) / 2) * 0.95;
-        u.position.set(-r.x - px, Math.abs(Math.sin(this.clock * 9 + i)) * 0.12, zs - row * 1.0);
-        u.rotation.y = 0;
-      });
+        um.makeTranslation(-r.x - px, Math.abs(Math.sin(this.clock * 9 + i)) * 0.12, zs - row * 1.0);
+        for (const im of this.unitInst) im.setMatrixAt(i, um);
+      }
+      for (const im of this.unitInst) { im.count = nU; im.instanceMatrix.needsUpdate = true; }
       if (!this.cntSprite || this.cntKey !== r.n) {
         if (this.cntSprite) this.squadG.remove(this.cntSprite);
         this.cntKey = r.n;

@@ -9,6 +9,7 @@ import {
   mat, makeAstronaut, makeAlien, makeBasket, makeDispenser, makeRack, makeShelf, makeCheckout, makeRobot, loadRealRobot, makeCoin,
   makeShuttlePad, makeDeck, makePlanet, makeStars, makeHazard,
 } from './models.js';
+import { disposeSkinned } from '../../cozy_kit/merge_static.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, h } from './ui.js';
@@ -42,6 +43,42 @@ class Pool {
         if (o.userData.pop >= 1) delete o.userData.pop;
       }
     });
+  }
+}
+
+/** Same job as Pool, but for many copies of one small model (baskets, coins): the model is merged per material and drawn as
+ *  InstancedMesh, so any number of copies costs the same few draw calls. `items` are plain Object3D placeholders (set .position
+ *  on them, then call show()); show(n) keeps the first n visible and plays the same pop-in as Pool. */
+class InstPool {
+  constructor(parent, template, n, place) {
+    this.items = [];
+    this.pop = new Float32Array(n).fill(1);
+    this.vis = new Uint8Array(n);
+    this.meshes = [];
+    for (const part of template.children) {
+      if (!part.isMesh) continue;
+      part.updateMatrix(); // an unmerged piece still carries its own placement: bake it into the geometry
+      const im = new THREE.InstancedMesh(part.geometry.clone().applyMatrix4(part.matrix), part.material, n);
+      im.frustumCulled = false;
+      im.count = 0;
+      parent.add(im);
+      this.meshes.push(im);
+    }
+    for (let i = 0; i < n; i++) { const o = new THREE.Object3D(); place(o, i); this.items.push(o); }
+  }
+  show(n) {
+    const c = Math.min(n, this.items.length);
+    for (let i = 0; i < c; i++) {
+      const o = this.items[i];
+      if (!this.vis[i]) this.pop[i] = 0;
+      this.vis[i] = 1;
+      if (this.pop[i] < 1) this.pop[i] = Math.min(1, this.pop[i] + 0.12);
+      o.scale.setScalar(Math.max(0.01, easeBack(this.pop[i])));
+      o.updateMatrix();
+      for (const im of this.meshes) im.setMatrixAt(i, o.matrix);
+    }
+    for (let i = c; i < this.items.length; i++) this.vis[i] = 0;
+    for (const im of this.meshes) { im.count = c; im.instanceMatrix.needsUpdate = true; }
   }
 }
 
@@ -145,14 +182,14 @@ class Game {
     const hz = makeHazard(3.2, 2.6);
     hz.position.set(DISPENSER.x, 0.015, DISPENSER.z);
     s.add(hz);
-    this.dispBaskets = new Pool(s, () => makeBasket(0.9), DISPENSER.cap, (b, i) => b.position.set(DISPENSER.x - 0.5 + (i % 2) * 1.0, 0.15 + Math.floor(i / 2) * 0.32, DISPENSER.z));
+    this.dispBaskets = new InstPool(s, makeBasket(0.9), DISPENSER.cap, (b, i) => b.position.set(DISPENSER.x - 0.5 + (i % 2) * 1.0, 0.15 + Math.floor(i / 2) * 0.32, DISPENSER.z));
     this.rackModels = RACKS.map((r) => {
       const g = new THREE.Group();
       const rack = makeRack();
       g.add(rack);
       g.position.set(r.x, 0, r.z);
       s.add(g);
-      const pool = new Pool(g, () => makeBasket(0.55), r.cap, (b, i) => b.position.set(-0.55 + (i % 4) * 0.37, 0.24 + Math.floor(i / 4) * 0.55, 0));
+      const pool = new InstPool(g, makeBasket(0.55), r.cap, (b, i) => b.position.set(-0.55 + (i % 4) * 0.37, 0.24 + Math.floor(i / 4) * 0.55, 0));
       return { g, pool, id: r.id };
     });
     this.shelfModels = SHELVES.map((sh) => { const m = makeShelf(); m.position.set(sh.x, 0, sh.z); s.add(m); return { m, sh }; });
@@ -163,7 +200,7 @@ class Game {
       s.add(g);
       let robot = null;
       if (c.robot) { robot = makeRobot(); robot.position.set(c.till.x, 0, c.till.z); robot.rotation.y = -Math.PI / 2; s.add(robot); }
-      const coins = new Pool(s, () => makeCoin(), 24, (o, i) => o.position.set(c.coins.x - 0.5 + (i % 3) * 0.48, 0.02 + Math.floor(i / 6) * 0.07, c.coins.z - 0.2 + (Math.floor(i / 3) % 2) * 0.45));
+      const coins = new InstPool(s, makeCoin(), 24, (o, i) => o.position.set(c.coins.x - 0.5 + (i % 3) * 0.48, 0.02 + Math.floor(i / 6) * 0.07, c.coins.z - 0.2 + (Math.floor(i / 3) % 2) * 0.45));
       const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.05, 28), new THREE.MeshBasicMaterial({ color: 0xffc83a, transparent: true, opacity: 0.7 }));
       ring.rotation.x = -Math.PI / 2;
       ring.position.set(c.coins.x, 0.03, c.coins.z);
@@ -177,7 +214,7 @@ class Game {
     this.hero = makeAstronaut(0xf2f6fa, this.girl ? 0xff6aa8 : 0x3ad8c8, 0xf0c09a, this.girl ? 0x6a3a1a : 0x3a2414);
     if (this.girl) this.hero.head.add(new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), mat(0x6a3a1a)).translateY(-0.05).translateZ(-0.32));
     s.add(this.hero.root);
-    this.heroStack = new Pool(this.hero.back, () => makeBasket(0.7), 10, (b, i) => b.position.set(0, -0.1 + i * 0.25, 0.1));
+    this.heroStack = new InstPool(this.hero.back, makeBasket(0.7), 10, (b, i) => b.position.set(0, -0.1 + i * 0.25, 0.1));
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.45, 0.6, 28), new THREE.MeshBasicMaterial({ color: 0xffc83a, transparent: true, opacity: 0.9 }));
     this.ring.rotation.x = -Math.PI / 2;
     s.add(this.ring);
@@ -479,8 +516,8 @@ class Game {
   _sync(dt, time) {
     const st = this.store;
     const p = st.p;
-    this.dispBaskets.show(st.dispenser);
     this.dispBaskets.items.forEach((b, i) => { b.position.y = 0.15 + Math.floor(i / 2) * 0.32 + Math.sin(time * 3 + i) * 0.04; });
+    this.dispBaskets.show(st.dispenser);
     st.racks.forEach((r, k) => this.rackModels[k].pool.show(r.n));
     st.checkouts.forEach((c, k) => {
       const cm = this.checkoutModels[k];
@@ -540,7 +577,7 @@ class Game {
       m.bubble.visible = !!s.waiting;
       m.body.position.y = s.happy > 0 ? Math.abs(Math.sin(time * 10)) * 0.25 : 0;
     }
-    for (const [id, m] of this.shopperModels) if (!seen.has(id)) { this.scene.remove(m.root); this.shopperModels.delete(id); }
+    for (const [id, m] of this.shopperModels) if (!seen.has(id)) { this.scene.remove(m.root); disposeSkinned(m.root); this.shopperModels.delete(id); }
     // pads
     const shown = new Set(st.pads.map((x) => x.id));
     for (const [id, pm] of this.padModels) {
