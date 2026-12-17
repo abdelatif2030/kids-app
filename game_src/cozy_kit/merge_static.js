@@ -120,13 +120,15 @@ export function bakeStatic(root, opts = {}) {
 
 /** Plain opaque lit materials (no map, no emissive) can share one material that reads colour/roughness/metalness per vertex. */
 function unifiable(m) {
-  return m && m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && !m.map && !m.normalMap && !m.emissiveMap && !m.transparent && m.opacity === 1 &&
-    m.emissive.getHex() === 0 && !m.vertexColors && !m.alphaTest && !m.envMap;
+  return m && (m.isMeshStandardMaterial || m.isMeshLambertMaterial) && !m.isMeshPhysicalMaterial && !m.map && !m.normalMap && !m.emissiveMap && !m.transparent && m.opacity === 1 &&
+    m.emissive.getHex() === 0 && !m.vertexColors && !m.alphaTest && !m.envMap && !m.lightMap && !m.aoMap && !m.bumpMap;
 }
 const _unified = new Map();
 function unifiedMaterial(src) {
-  const k = `${src.flatShading ? 1 : 0}${src.side}`;
+  const lambert = !!src.isMeshLambertMaterial;
+  const k = `${lambert ? 'L' : 'S'}${src.flatShading ? 1 : 0}${src.side}`;
   if (_unified.has(k)) return _unified.get(k);
+  if (lambert) { const lm = new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: src.flatShading, side: src.side }); _unified.set(k, lm); return lm; }
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, flatShading: src.flatShading, side: src.side });
   m.onBeforeCompile = (sh) => {
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRough;\nattribute float aMetal;\nvarying float vRough;\nvarying float vMetal;')
@@ -157,7 +159,7 @@ export function skinMerge(root, bones, keep = [], opts = {}) {
     while (b && !boneIndex.has(b)) b = b.parent;
     if (!b) { if (!opts.rootBone) return; b = bones[0]; }
     const uni = opts.unify && unifiable(o.material);
-    const key = uni ? `U${o.material.flatShading ? 1 : 0}${o.material.side}#${o.castShadow ? 1 : 0}${o.receiveShadow ? 1 : 0}` : `${matSig(o.material)}#${o.castShadow ? 1 : 0}${o.receiveShadow ? 1 : 0}`;
+    const key = uni ? `U${o.material.isMeshLambertMaterial ? 'L' : 'S'}${o.material.flatShading ? 1 : 0}${o.material.side}#${o.castShadow ? 1 : 0}${o.receiveShadow ? 1 : 0}` : `${matSig(o.material)}#${o.castShadow ? 1 : 0}${o.receiveShadow ? 1 : 0}`;
     let g = groups.get(key);
     if (!g) groups.set(key, (g = { items: [], mat: uni ? unifiedMaterial(o.material) : o.material, uni }));
     mx.multiplyMatrices(inv, o.matrixWorld);
@@ -167,7 +169,7 @@ export function skinMerge(root, bones, keep = [], opts = {}) {
   const made = [];
   for (const g of groups.values()) {
     const pieces = [];
-    for (const it of g.items) addPiece(pieces, it.o.geometry, it.m, it.bi, g.uni ? { r: it.o.material.color.r, g: it.o.material.color.g, b: it.o.material.color.b, rough: it.o.material.roughness, metal: it.o.material.metalness } : null);
+    for (const it of g.items) addPiece(pieces, it.o.geometry, it.m, it.bi, g.uni ? { r: it.o.material.color.r, g: it.o.material.color.g, b: it.o.material.color.b, rough: it.o.material.roughness ?? 1, metal: it.o.material.metalness ?? 0 } : null);
     const geo = build(pieces, true, g.uni);
     const sm = new THREE.SkinnedMesh(geo, g.mat);
     sm.castShadow = g.items[0].o.castShadow; sm.receiveShadow = g.items[0].o.receiveShadow;

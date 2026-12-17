@@ -44,7 +44,7 @@ const FUR = {
 export function makeSwimmer(kind = 'otter', cap = 0x2ab8c8, goggles = true) {
   const s = buildSwimmer(kind, cap, goggles);
   // one SkinnedMesh per material instead of ~25 little meshes per swimmer (same look, far fewer draw calls)
-  skinMerge(s.root, [s.body, s.head, ...s.arms, ...s.legs]);
+  skinMerge(s.root, [s.body, s.head, ...s.arms, ...s.legs], [], { unify: true });
   return s;
 }
 

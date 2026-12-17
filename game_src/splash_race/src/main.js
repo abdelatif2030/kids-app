@@ -248,8 +248,8 @@ class Game {
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 28), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.9, depthWrite: false }));
     this.ring.rotation.x = -Math.PI / 2;
     s.add(this.ring);
-    // everything that never moves becomes a few big meshes (per material and 60 m chunk)
-    bakeStatic(s, { chunk: 60 });
+    // everything that never moves becomes a few big meshes (per material and 150 m chunk)
+    bakeStatic(s, { chunk: 150 });
     this.drops = new Drops(s, 260, 0.35, 0xffffff);
     this.bubbles = new Drops(s, 80, 0.22, 0xe0f8ff);
     this.cam = null;
