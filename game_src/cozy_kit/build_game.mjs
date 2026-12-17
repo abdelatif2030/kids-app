@@ -24,7 +24,10 @@ const shimPath = path.join(kitDir, 'three_shim.js');
 const require = createRequire(path.join(process.cwd(), 'package.json'));
 const esbuild = require('esbuild');
 
-const [entry, outfile] = process.argv.slice(2);
+const [entry, outfile, ...flags] = process.argv.slice(2);
+// Optional third argument --utf8: write non-ASCII characters (Arabic text, JSON data) as-is instead of
+// \uXXXX escapes (about 3x smaller for Arabic). Off by default so other games build byte-for-byte as before.
+const charset = flags.includes('--utf8') ? 'utf8' : 'ascii';
 if (!entry || !outfile) {
   console.error('usage: node ../cozy_kit/build_game.mjs <entry> <outfile>');
   process.exit(2);
@@ -43,6 +46,7 @@ await esbuild.build({
   minify: true,
   format: 'iife',
   target: 'es2019',
+  charset,
   outfile,
   plugins: [threeShimPlugin],
   logLevel: 'info',
