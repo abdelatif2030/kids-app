@@ -6,7 +6,11 @@
   // the game's hero (hero.webp, cut from the owner's character sheet) stands beside the menu on wide screens
   var hero = document.createElement('img'); hero.alt = ''; hero.decoding = 'async';
   hero.style.cssText = 'position:absolute;left:2%;bottom:0;height:58%;max-width:30%;object-fit:contain;object-position:left bottom;opacity:0;pointer-events:none;filter:drop-shadow(0 6px 10px rgba(0,0,0,.35))';
-  var heroOk = false; hero.onload = function () { heroOk = true; }; hero.onerror = function () { heroOk = false; }; hero.src = 'hero.webp';
+  var heroOk = false; hero.onload = function () { heroOk = true; }; hero.onerror = function () { heroOk = false; };
+  // only games that ship a hero.webp ask for it (a missing file would log a 404 in the console); add the game folder here when a hero is added
+  var HERO_GAMES = ['barrel_knights','card_battle','castaway_raft','cloud_dash','deep_sea','dino_grow','dune_titans','fox_family','frost_coil','gem_quarry','golden_tail','gum_ball','gummy_squad','hero_tower','hop_world','hot_spring','hungry_frog','ice_rink','marble_dozer','mars_farm','nutmeg_rush','pin_puzzle','pumpkin_pie','rhythm','rug_cleaning','sky_ace','sky_capy','sweet_tray','temple_army','tomb_puzzle','trick_or_treat','viking_sling','winter_camp','zombie_rooftop'];
+  var gname = location.pathname.split('/').slice(-2, -1)[0];
+  if (HERO_GAMES.indexOf(gname) >= 0) hero.src = 'hero.webp';
   function root() { return host.querySelector('[class$="-layer"],[class*="-layer "]'); }
   function menuUp() { var p = host.querySelectorAll('[class*="-panel"],[class*="-tracks"],.sh-card,.ar-card,.as-card,.rs-card,.fz-menu,.hw-card'); for (var i = 0; i < p.length; i++) { if (p[i].offsetParent !== null) return true; } return false; }
   var busy = false;
