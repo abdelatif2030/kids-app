@@ -29,23 +29,23 @@ export function buildPath(level, seed) {
   const things = [];
   let id = 1;
   let z = 18;
-  let est = 5 + level * 1.2; // a guess of the hero's power at this point, so that the numbers stay fair
+  let est = 5; // a careful guess of the hero's power at this point (he starts at 5 and takes ONE choice per row), so that the numbers stay fair and every level can be won
   let rowNo = 0;
   const pick = (n) => Math.floor(r() * n);
   while (z < L - (isBossLevel(level) ? 40 : 26)) {
     rowNo++;
-    const k = r();
+    const k = rowNo === 2 ? 0.6 : r(); // row 2 is always a card row, so every level offers cards
     if (k < 0.5 || rowNo === 1) {
       // an enemy row: two or three sprout creatures, at least one weaker than the hero, the others sometimes stronger
       const lanes = [0, 1, 2].sort(() => r() - 0.5).slice(0, 2 + (r() < 0.5 ? 1 : 0));
-      let gain = 0;
+      let gain = 0; // the hero can take only ONE creature per row: count the strongest weak one
       lanes.forEach((ln, i) => {
         const weak = i === 0 || r() < 0.5;
         const p = weak ? Math.max(1, Math.min(rowNo === 1 ? 4 : 1e9, Math.round(est * (0.15 + r() * 0.5)))) : Math.max(est + 2, Math.round(est * (1.4 + r() * 1.1)));
-        if (weak) gain += p;
+        if (weak) gain = Math.max(gain, p);
         things.push({ id: id++, kind: 'enemy', x: LANES[ln], z, power: p, type: level >= 8 ? 2 : level >= 4 ? 1 : 0, seed: pick(1000) });
       });
-      est += Math.round(gain * 0.55);
+      est += Math.floor(gain * 0.9);
       z += 13;
     } else if (k < 0.78) {
       // a row of cards on little stone pedestals: blue +N (good) and sometimes a red -N (bad)
@@ -154,9 +154,12 @@ export function normalizeSave(s) {
 /** A simple player for tests: looks at the NEXT row only and steers to its best lane (a weaker creature, a good card, coins), never into a danger. */
 export function robotSteer(run) {
   let rowZ = null;
-  for (const t of run.things) if (!t.done && t.kind !== 'coin' && t.z >= run.z - 0.7 && (rowZ === null || t.z < rowZ)) rowZ = t.z;
+  // a row he already took something from is finished (a child does not swerve back for the other cards of that row)
+  const taken = new Set(run.things.filter((t) => t.done && t.kind !== 'coin').map((t) => t.z));
+  if ([...taken].some((z) => Math.abs(z - run.z) < 1.2)) return; // still passing the row he took from: hold the lane
+  for (const t of run.things) if (!t.done && t.kind !== 'coin' && !taken.has(t.z) && t.z >= run.z - 0.7 && (rowZ === null || t.z < rowZ)) rowZ = t.z;
   if (rowZ === null) { run.targetX = 0; return; }
-  const row = run.things.filter((t) => !t.done && t.kind !== 'coin' && Math.abs(t.z - rowZ) < 0.1);
+  const row = run.things.filter((t) => !t.done && t.kind !== 'coin' && !taken.has(t.z) && Math.abs(t.z - rowZ) < 0.1);
   let best = null, bestScore = 0;
   const bad = (t) => ((t.kind === 'enemy' || t.kind === 'boss') && run.power <= t.power) || (t.kind === 'card' && t.v < 0);
   for (const t of row) { const s = t.kind === 'card' ? 40 + t.v : bad(t) ? -1 : 50 + t.power; if (s > bestScore) { bestScore = s; best = t; } }
