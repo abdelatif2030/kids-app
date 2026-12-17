@@ -221,6 +221,7 @@ class Game {
     this.coinFx = new Glow(s, 90, 0.5, 0xffe27a);
     this.streaks = new Glow(s, 160, 0.18, 0xffffff, false, 0.8);
     this._dummy = new THREE.Object3D();
+    this._mx = new THREE.Matrix4();
   }
 
   _setCar(id) {
@@ -311,9 +312,48 @@ class Game {
       // glowing lines on the shoulders
       for (const sx of [-1, 1]) this.strips.add(box(0.12, 0.05, 600, basic(sx > 0 ? 0xff4ab8 : 0x4ae8ff), sx * (LANE_W * 2 + 0.75), 0.06, 0));
     }
+    this._instanceProps(g);
     this.backdrop = makeBackdrop(world, L.fog);
     g.add(this.backdrop);
     this._placeRoad(0);
+  }
+
+  /**
+   * Draw-call saver: scenery pieces that are the same model (same geometry, same material) are drawn as ONE InstancedMesh per
+   * mesh of the model instead of one draw per piece. The pieces keep moving/swaying as before; _placeRoad writes their
+   * matrices into the instances every frame. Anything that is not a plain group of opaque meshes is left alone.
+   */
+  _instanceProps(g) {
+    this.instSets = [];
+    const geoKey = (geo) => {
+      const a = geo.attributes.position.array;
+      let h = 0;
+      for (let i = 0; i < a.length; i++) h = (h * 31 + Math.round(a[i] * 1000)) | 0;
+      return `${geo.attributes.position.count}:${geo.index ? geo.index.count : 0}:${h}`;
+    };
+    const sets = new Map();
+    for (const p of this.props) {
+      const kids = p.m.children;
+      if (!kids.length || !kids.every((c) => c.isMesh && !Array.isArray(c.material) && !c.material.transparent && !c.children.length)) continue;
+      const key = kids.map((c) => `${c.material.uuid}|${geoKey(c.geometry)}|${c.matrix.elements.join(',')}|${c.renderOrder}`).join('#');
+      if (!sets.has(key)) sets.set(key, []);
+      sets.get(key).push(p);
+    }
+    for (const list of sets.values()) {
+      if (list.length < 2) continue;
+      const first = list[0].m.children;
+      const meshes = first.map((c) => {
+        c.updateMatrix();
+        const im = new THREE.InstancedMesh(c.geometry, c.material, list.length);
+        im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        im.frustumCulled = false;
+        im.renderOrder = c.renderOrder;
+        g.add(im);
+        return { im, local: c.matrix.clone() };
+      });
+      for (const p of list) g.remove(p.m);
+      this.instSets.push({ list, meshes });
+    }
   }
 
   _backdropFollow() {
@@ -333,6 +373,14 @@ class Game {
       p.m.position.set(p.x, p.y, -p.s);
       // G2 living world: palms lean gently in the sea breeze (phase from the prop's road offset)
       if (p.m.userData.sway) p.m.rotation.z = Math.sin((this._time || 0) * 1.3 + p.s * 0.11) * 0.035;
+    }
+    for (const set of this.instSets || []) {
+      for (let i = 0; i < set.list.length; i++) {
+        const m = set.list[i].m;
+        m.updateMatrix();
+        for (const mm of set.meshes) { this._mx.multiplyMatrices(m.matrix, mm.local); mm.im.setMatrixAt(i, this._mx); }
+      }
+      for (const mm of set.meshes) mm.im.instanceMatrix.needsUpdate = true;
     }
   }
 
