@@ -137,7 +137,7 @@ export function makeRunner(look) {
   root.add(shadow);
   // one SkinnedMesh per material instead of ~40 little meshes (same look, far fewer draw calls)
   const bones = [body, torso, head, ...legs.flatMap((l) => [l.hip, l.knee]), ...arms.flatMap((a) => [a.sh, a.el])];
-  skinMerge(root, bones, [shadow]);
+  skinMerge(root, bones, [shadow], { unify: true });
   return { root, body, torso, head, legs, arms, shadow };
 }
 

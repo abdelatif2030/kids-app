@@ -265,8 +265,8 @@ class Game {
       w.add(m);
       return m;
     });
-    // everything that never moves is merged into a few big meshes (per material and 60 m chunk): ~1000 draw calls -> ~100
-    bakeStatic(w, { chunk: 60 });
+    // everything that never moves is merged into a few big meshes (per material and 150 m chunk): ~1000 draw calls -> ~40
+    bakeStatic(w, { chunk: 150 });
     this.hazMeshes = new Map();
   }
 

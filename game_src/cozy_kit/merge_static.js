@@ -19,16 +19,17 @@ const _v = new THREE.Vector3();
 const _n = new THREE.Matrix3();
 
 /** Appends `geo` (positioned by matrix `mx`) to the pieces arrays. Returns false if the geometry cannot be merged. */
-function addPiece(pieces, geo, mx, extra) {
-  pieces.push({ geo, mx: mx.clone(), extra });
+function addPiece(pieces, geo, mx, extra, attr) {
+  pieces.push({ geo, mx: mx.clone(), extra, attr });
   return true;
 }
 
-function build(pieces, withSkin) {
+function build(pieces, withSkin, withAttr) {
   let nv = 0, ni = 0;
   for (const p of pieces) { nv += p.geo.attributes.position.count; ni += p.geo.index ? p.geo.index.count : p.geo.attributes.position.count; }
   const P = new Float32Array(nv * 3), N = new Float32Array(nv * 3), U = new Float32Array(nv * 2);
   const I = new Uint32Array(ni);
+  const CO = withAttr ? new Float32Array(nv * 3) : null, RO = withAttr ? new Float32Array(nv) : null, ME = withAttr ? new Float32Array(nv) : null;
   const SI = withSkin ? new Uint16Array(nv * 4) : null, SW = withSkin ? new Float32Array(nv * 4) : null;
   let vo = 0, io = 0;
   for (const p of pieces) {
@@ -41,6 +42,7 @@ function build(pieces, withSkin) {
       N[(vo + i) * 3] = _v.x; N[(vo + i) * 3 + 1] = _v.y; N[(vo + i) * 3 + 2] = _v.z;
       if (uv) { U[(vo + i) * 2] = uv.getX(i); U[(vo + i) * 2 + 1] = uv.getY(i); }
       if (withSkin) { SI[(vo + i) * 4] = p.extra; SW[(vo + i) * 4] = 1; }
+      if (withAttr) { const a = p.attr; CO[(vo + i) * 3] = a.r; CO[(vo + i) * 3 + 1] = a.g; CO[(vo + i) * 3 + 2] = a.b; RO[vo + i] = a.rough; ME[vo + i] = a.metal; }
     }
     const flip = p.mx.determinant() < 0;
     const cnt = g.index ? g.index.count : pos.count;
@@ -54,6 +56,7 @@ function build(pieces, withSkin) {
   out.setAttribute('position', new THREE.BufferAttribute(P, 3));
   out.setAttribute('normal', new THREE.BufferAttribute(N, 3));
   out.setAttribute('uv', new THREE.BufferAttribute(U, 2));
+  if (withAttr) { out.setAttribute('color', new THREE.BufferAttribute(CO, 3)); out.setAttribute('aRough', new THREE.BufferAttribute(RO, 1)); out.setAttribute('aMetal', new THREE.BufferAttribute(ME, 1)); }
   if (withSkin) { out.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); out.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4)); }
   out.setIndex(new THREE.BufferAttribute(I, 1));
   return out;
@@ -115,8 +118,31 @@ export function bakeStatic(root, opts = {}) {
   return made;
 }
 
+/** Plain opaque lit materials (no map, no emissive) can share one material that reads colour/roughness/metalness per vertex. */
+function unifiable(m) {
+  return m && m.isMeshStandardMaterial && !m.isMeshPhysicalMaterial && !m.map && !m.normalMap && !m.emissiveMap && !m.transparent && m.opacity === 1 &&
+    m.emissive.getHex() === 0 && !m.vertexColors && !m.alphaTest && !m.envMap;
+}
+const _unified = new Map();
+function unifiedMaterial(src) {
+  const k = `${src.flatShading ? 1 : 0}${src.side}`;
+  if (_unified.has(k)) return _unified.get(k);
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 1, flatShading: src.flatShading, side: src.side });
+  m.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute float aRough;\nattribute float aMetal;\nvarying float vRough;\nvarying float vMetal;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRough = aRough;\nvMetal = aMetal;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vRough;\nvarying float vMetal;')
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= vRough;')
+      .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor *= vMetal;');
+  };
+  m.customProgramCacheKey = () => 'unifiedPerVertexPBR';
+  _unified.set(k, m);
+  return m;
+}
+
 /** Merge a posed character into SkinnedMeshes (one per material). `bones` are Bone objects below `root`; `keep` meshes stay. */
 export function skinMerge(root, bones, keep = [], opts = {}) {
+  // opts.unify: also fold every plain opaque MeshStandardMaterial into ONE mesh (colour, roughness, metalness per vertex: same look, one draw call).
   // opts.rootBone: add an identity bone for meshes that sit under no bone; opts.cull: keep frustum culling (sphere padded by 30%)
   bones = [...bones];
   if (opts.rootBone) { const rb = new THREE.Bone(); root.add(rb); bones.unshift(rb); }
@@ -130,9 +156,10 @@ export function skinMerge(root, bones, keep = [], opts = {}) {
     let b = o.parent;
     while (b && !boneIndex.has(b)) b = b.parent;
     if (!b) { if (!opts.rootBone) return; b = bones[0]; }
-    const key = `${matSig(o.material)}#${o.castShadow ? 1 : 0}${o.receiveShadow ? 1 : 0}`;
+    const uni = opts.unify && unifiable(o.material);
+    const key = uni ? `U${o.material.flatShading ? 1 : 0}${o.material.side}#${o.castShadow ? 1 : 0}${o.receiveShadow ? 1 : 0}` : `${matSig(o.material)}#${o.castShadow ? 1 : 0}${o.receiveShadow ? 1 : 0}`;
     let g = groups.get(key);
-    if (!g) groups.set(key, (g = { items: [], mat: o.material }));
+    if (!g) groups.set(key, (g = { items: [], mat: uni ? unifiedMaterial(o.material) : o.material, uni }));
     mx.multiplyMatrices(inv, o.matrixWorld);
     g.items.push({ o, m: mx.clone(), bi: boneIndex.get(b) });
   });
@@ -140,8 +167,8 @@ export function skinMerge(root, bones, keep = [], opts = {}) {
   const made = [];
   for (const g of groups.values()) {
     const pieces = [];
-    for (const it of g.items) addPiece(pieces, it.o.geometry, it.m, it.bi);
-    const geo = build(pieces, true);
+    for (const it of g.items) addPiece(pieces, it.o.geometry, it.m, it.bi, g.uni ? { r: it.o.material.color.r, g: it.o.material.color.g, b: it.o.material.color.b, rough: it.o.material.roughness, metal: it.o.material.metalness } : null);
+    const geo = build(pieces, true, g.uni);
     const sm = new THREE.SkinnedMesh(geo, g.mat);
     sm.castShadow = g.items[0].o.castShadow; sm.receiveShadow = g.items[0].o.receiveShadow;
     sm.frustumCulled = !!opts.cull;
