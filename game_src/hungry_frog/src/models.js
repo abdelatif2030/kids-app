@@ -3,6 +3,7 @@
 // Big Bo with a crown), Sly the snake, the Grand Heron, flies, mosquitoes, beetles, dragonflies, fish, lily pads with
 // their notch, pink lotus flowers, cattails and reeds, and the misty water. Round and cartoon, nothing scary.
 import * as THREE from 'three';
+import { skinMerge, mergeRigid } from '../../cozy_kit/merge_static.js';
 
 const cache = new Map();
 export function mat(color, emissive = 0, ei = 1) {
@@ -36,15 +37,16 @@ export function ball(r, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, seg = 16
 function eyes(g, x, y, z, r, lids) {
   const out = [];
   for (const s of [-1, 1]) {
-    const e = new THREE.Group();
+    const e = new THREE.Bone();
     e.position.set(s * x, y, z);
     e.add(ball(r, mat(lids), 0, 0, 0, 1, 1, 1, 14));
     e.add(ball(r * 0.86, mat(0xffffff), 0, r * 0.15, r * 0.25, 1, 1, 1, 14));
     e.add(ball(r * 0.45, mat(0x111111), s * r * 0.05, r * 0.2, r * 0.75, 1, 1, 0.6, 10));
     e.add(ball(r * 0.15, mat(0xffffff), s * r * 0.05 + r * 0.15, r * 0.4, r * 0.95, 1, 1, 0.5, 6));
-    const lid = ball(r * 1.02, mat(lids), 0, 0, 0, 1, 1, 1, 14);
+    const lid = new THREE.Bone(); // a Bone whose scale.y the game animates (blinking); the lid ball sits inside it
     lid.scale.y = 0.05;
     lid.position.y = r * 0.95;
+    lid.add(ball(r * 1.02, mat(lids), 0, 0, 0, 1, 1, 1, 14));
     e.add(lid);
     g.add(e);
     out.push({ e, lid });
@@ -53,14 +55,16 @@ function eyes(g, x, y, z, r, lids) {
 }
 
 /** The player's frog, about 1 unit wide at scale 1, facing +z. */
-export function makeFrog(colors = { body: 0x6ad83a, belly: 0xd8f8a8, dark: 0x3a9a2a }) {
+export function makeFrog(colors = { body: 0x6ad83a, belly: 0xd8f8a8, dark: 0x3a9a2a }, extra = null) {
   const root = new THREE.Group();
-  const body = new THREE.Group();
+  const body = new THREE.Bone(); // joints are Bones so the frog merges into a few SkinnedMeshes (draw-call saver)
   root.add(body);
   const skin = shiny(colors.body);
   body.add(ball(0.5, skin, 0, 0.42, 0, 1.05, 0.72, 1.0, 20));
   body.add(ball(0.42, mat(colors.belly), 0, 0.32, 0.12, 1, 0.6, 0.9));
-  const throat = ball(0.26, mat(colors.belly), 0, 0.3, 0.38, 1.2, 0.8, 0.9);
+  const throat = new THREE.Bone(); // the game sets its uniform scale every frame (puffing)
+  throat.position.set(0, 0.3, 0.38);
+  throat.add(ball(0.26, mat(colors.belly), 0, 0, 0));
   body.add(throat);
   // head bump and the wide smile
   body.add(ball(0.42, skin, 0, 0.6, 0.2, 1.1, 0.7, 0.9, 18));
@@ -73,13 +77,13 @@ export function makeFrog(colors = { body: 0x6ad83a, belly: 0xd8f8a8, dark: 0x3a9
   // legs: big back legs folded, small front legs
   const legs = [];
   for (const s of [-1, 1]) {
-    const back = new THREE.Group();
+    const back = new THREE.Bone();
     back.position.set(s * 0.42, 0.18, -0.2);
     back.add(ball(0.22, skin, 0, 0.05, 0, 1, 0.8, 1.6));
     back.add(ball(0.14, skin, s * 0.08, -0.05, 0.3, 1.4, 0.5, 1.2));
     body.add(back);
     legs.push(back);
-    const front = new THREE.Group();
+    const front = new THREE.Bone();
     front.position.set(s * 0.3, 0.12, 0.35);
     front.add(ball(0.09, skin, 0, 0.05, 0, 1, 1.5, 1));
     front.add(ball(0.1, skin, s * 0.03, -0.05, 0.06, 1.4, 0.4, 1.3));
@@ -97,6 +101,12 @@ export function makeFrog(colors = { body: 0x6ad83a, belly: 0xd8f8a8, dark: 0x3a9
   crown.position.set(0, 0.92, 0.0);
   crown.visible = false;
   body.add(crown);
+  if (extra) extra(body);
+  const keep = [mergeRigid(spots)[0], mergeRigid(crown)[0]].filter(Boolean);
+  const bones = [body, throat, ...legs, ...eyeL.flatMap((q) => [q.e, q.lid])];
+  const skins = skinMerge(root, bones, keep);
+  const shown = { v: true };
+  Object.defineProperty(body, 'visible', { configurable: true, get: () => shown.v, set: (v) => { shown.v = v; skins.forEach((m) => { m.visible = v; }); } });
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.6, 20), basic(0x1a2a3a, { transparent: true, opacity: 0.25, depthWrite: false }));
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.02;
@@ -106,13 +116,14 @@ export function makeFrog(colors = { body: 0x6ad83a, belly: 0xd8f8a8, dark: 0x3a9
 
 /** A bully frog: brown-green, grumpy brows and a pink collar; Big Bo gets a crown. */
 export function makeBully(big = false) {
-  const f = makeFrog({ body: big ? 0x8a8a4a : 0x9aa05a, belly: 0xe8e0a8, dark: 0x5a5a2a });
+  const f = makeFrog({ body: big ? 0x8a8a4a : 0x9aa05a, belly: 0xe8e0a8, dark: 0x5a5a2a }, (body) => {
+    const collar = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 8, 24), mat(0xff5a9a));
+    collar.rotation.x = Math.PI / 2 - 0.3;
+    collar.position.set(0, 0.36, 0.12);
+    body.add(collar);
+    for (const s of [-1, 1]) { const br = box(0.22, 0.05, 0.05, mat(0x3a3a1a), s * 0.25, 1.06, 0.3); br.rotation.z = s * 0.4; body.add(br); }
+  });
   f.spots.visible = true;
-  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 8, 24), mat(0xff5a9a));
-  collar.rotation.x = Math.PI / 2 - 0.3;
-  collar.position.set(0, 0.36, 0.12);
-  f.body.add(collar);
-  for (const s of [-1, 1]) { const br = box(0.22, 0.05, 0.05, mat(0x3a3a1a), s * 0.25, 1.06, 0.3); br.rotation.z = s * 0.4; f.body.add(br); }
   if (big) f.crown.visible = true;
   return f;
 }

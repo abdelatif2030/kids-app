@@ -5,6 +5,7 @@
 // (a red dotted line) and herons swoop (a shadow) — hop away. Six levels from misty dawn to the legend lake, each
 // with a boss. No network, no links, no ads.
 import * as THREE from 'three';
+import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { Pond, LEVELS, BOSS, KINDS, W, D, sizeOf, baseKind, normalizeSave } from './sim.js';
 import { mat, basic, makeFrog, makeBully, makeSnake, makeHeron, makeFly, makePad, makeLotus, makeCattail, waterTexture } from './models.js';
 import { Sound } from './audio.js';
@@ -263,6 +264,7 @@ class Game {
       g.add(p);
       if (i % 5 === 0) { const l = makeLotus(); l.position.set(p.position.x + r * 0.3, 0.05, p.position.z); g.add(l); }
     }
+    bakeStatic(g, { chunk: 0 }); // the whole decoration is still: a few merged meshes instead of ~400
   }
 
   // ---- input --------------------------------------------------------------------------------------------------------
