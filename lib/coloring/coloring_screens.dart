@@ -1,3 +1,4 @@
+import '../design/app_logo.dart';
 import 'dart:async';
 import 'dart:ui' as ui;
 
@@ -135,7 +136,7 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
         }
         return GridView.builder(
           padding: const EdgeInsets.all(DS.s16),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: DS.s16, mainAxisSpacing: DS.s16, childAspectRatio: 0.72),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: DS.s16, mainAxisSpacing: DS.s16, childAspectRatio: 0.46),
           itemCount: books.length,
           itemBuilder: (_, i) {
             final b = books[i];
@@ -149,18 +150,33 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
                 decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(DS.rLarge), border: Border.all(color: DS.border, width: 2), boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 6, offset: Offset(0, 3))]),
                 clipBehavior: Clip.antiAlias,
                 child: Column(children: [
-                  Expanded(child: ExcludeSemantics(child: Image.asset(b.bannerAsset, fit: BoxFit.cover, width: double.infinity, errorBuilder: (_, _, _) => _artFallback()))),
-                  Padding(
-                    padding: const EdgeInsets.all(DS.s8),
-                    child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Text(b.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: DS.cardTitle),
-                      const SizedBox(height: DS.s4),
-                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        const Icon(Icons.brush_rounded, size: 18, color: DS.accent),
-                        const SizedBox(width: DS.s4),
-                        Text('$done/${b.pages.length}', key: ValueKey('book_progress_${b.id}'), style: DS.label),
-                      ]),
-                    ]),
+                  // The logo sits on a purple band so it is always clear, then the WHOLE cover (never cropped), then the title.
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(vertical: DS.s8),
+                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF8A5CFF), DS.primary])),
+                    child: Center(child: AppLogo(width: 104, key: ValueKey('book_logo_${b.id}'))),
+                  ),
+                  AspectRatio(
+                    aspectRatio: 720 / 960,
+                    child: ExcludeSemantics(child: Image.asset(b.bannerAsset, fit: BoxFit.cover, width: double.infinity, errorBuilder: (_, _, _) => _artFallback())),
+                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: DS.s8, vertical: DS.s4),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Column(mainAxisSize: MainAxisSize.min, children: [
+                          Text(b.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: DS.cardTitle),
+                          const SizedBox(height: DS.s4),
+                          Row(mainAxisSize: MainAxisSize.min, children: [
+                            const Icon(Icons.brush_rounded, size: 18, color: DS.accent),
+                            const SizedBox(width: DS.s4),
+                            Text('$done/${b.pages.length}', key: ValueKey('book_progress_${b.id}'), style: DS.label),
+                          ]),
+                        ]),
+                      ),
+                    ),
                   ),
                 ]),
               ),
