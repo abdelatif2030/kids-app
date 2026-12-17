@@ -4,7 +4,7 @@ this.b=e},
 cmM(d){var x,w,v,u,t,s,r=B.ap(d.h(0,"i")),q=B.ap(d.h(0,"f")),p=B.ap(d.h(0,"c")),o=B.ah(d.h(0,"n"))
 if(o==null)o=""
 x=B.ap(d.h(0,"r"))
-w=J.n(d.h(0,"s"),"c")?C.a_Y:C.bDt
+w=J.n(d.h(0,"s"),"c")?C.a_Z:C.bDw
 v=B.ap(d.h(0,"k"))
 u=B.ap(d.h(0,"b"))
 t=B.b0(d.h(0,"t"))
@@ -97,7 +97,7 @@ v.l(0,"f",w.b)
 v.l(0,"c",w.c)
 v.l(0,"n",w.d)
 v.l(0,"r",w.e)
-v.l(0,"s",w.f===C.a_Y?"c":"r")
+v.l(0,"s",w.f===C.a_Z?"c":"r")
 v.l(0,"k",w.r)
 v.l(0,"b",w.w)
 v.l(0,"t",w.x)
@@ -127,7 +127,7 @@ return B.c(B.aM(),$async$Gc)
 case 2:s=e
 r=B.a([],y.k)
 q=v.a
-if(q==null)q=C.bgF
+if(q==null)q=C.bgI
 u=q.length
 t=0
 for(;t<q.length;q.length===u||(0,B.y)(q),++t)r.push(q[t].cM())
@@ -225,13 +225,13 @@ var y={k:B.a_("w<aB<o,@>>"),g:B.a_("J<rG>"),y:B.a_("aB<o,@>"),r:B.a_("rG"),w:B.a
 C.vN=new A.Hg(0,"offline")
 C.Dn=new A.Hg(1,"partial")
 C.ox=new A.Hg(2,"online")
-C.a5w=new A.Hg(3,"unverified")
-C.ajl=new B.a8(16,12,16,12)
-C.amq=new B.af(983339,"MaterialIcons",!1)
-C.bgF=x([],B.a_("w<rG>"))
-C.a_Y=new A.ahY(0,"child")
-C.bDt=new A.ahY(1,"relative")
+C.a5x=new A.Hg(3,"unverified")
+C.ajo=new B.a8(16,12,16,12)
+C.amt=new B.af(983339,"MaterialIcons",!1)
+C.bgI=x([],B.a_("w<rG>"))
+C.a_Z=new A.ahY(0,"child")
+C.bDw=new A.ahY(1,"relative")
 C.lx=new B.C(!0,null,null,null,null,null,null,D.bI,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cC4","ccm",()=>new A.aaZ($.ad()))
-x($,"cHU","cfz",()=>B.a([A.u1("games",new A.bOk(),C.vN,new A.bOl(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.u1("letters",new A.bOm(),C.Dn,new A.bOw(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.u1("stories",new A.bOx(),C.Dn,new A.bOy(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.u1("studio",new A.bOz(),C.vN,new A.bOA(),"lib/studio: FamilyGallery in shared_preferences"),A.u1("parent",new A.bOB(),C.vN,new A.bOC(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.u1("videos",new A.bOD(),C.ox,new A.bOn(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.u1("chat",new A.bOo(),C.ox,new A.bOp(),"lib/family/firebase_family_repository.dart (Firestore)"),A.u1("calls",new A.bOq(),C.ox,new A.bOr(),"lib/family/call_*: WebRTC + Firestore signalling"),A.u1("teachers",new A.bOs(),C.ox,new A.bOt(),"lib/teachers_*, firebase_repository.dart"),A.u1("web",new A.bOu(),C.a5w,new A.bOv(),"No service worker offline test performed")],B.a_("w<a8I>")))})()};
-(a=>{a["9zqJwXXshLengfLX0Ghtw+6A6ag="]=a.current})($__dart_deferred_initializers__);
+x($,"cHU","cfz",()=>B.a([A.u1("games",new A.bOk(),C.vN,new A.bOl(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.u1("letters",new A.bOm(),C.Dn,new A.bOw(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.u1("stories",new A.bOx(),C.Dn,new A.bOy(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.u1("studio",new A.bOz(),C.vN,new A.bOA(),"lib/studio: FamilyGallery in shared_preferences"),A.u1("parent",new A.bOB(),C.vN,new A.bOC(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.u1("videos",new A.bOD(),C.ox,new A.bOn(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.u1("chat",new A.bOo(),C.ox,new A.bOp(),"lib/family/firebase_family_repository.dart (Firestore)"),A.u1("calls",new A.bOq(),C.ox,new A.bOr(),"lib/family/call_*: WebRTC + Firestore signalling"),A.u1("teachers",new A.bOs(),C.ox,new A.bOt(),"lib/teachers_*, firebase_repository.dart"),A.u1("web",new A.bOu(),C.a5x,new A.bOv(),"No service worker offline test performed")],B.a_("w<a8I>")))})()};
+(a=>{a["5kH3MtKfDOx0x8DsFku77M1issQ="]=a.current})($__dart_deferred_initializers__);
