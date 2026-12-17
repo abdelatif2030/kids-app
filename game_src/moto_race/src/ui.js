@@ -85,6 +85,8 @@ export const CSS2 = `
 .mr-chef .f{font-size:calc(var(--u)*9)}
 .mr-chef.on{border-color:#f2a51e;background:#fff3d0;box-shadow:0 0 0 calc(var(--u)*.6) #ffd75e}
 .mr-big{font-size:calc(var(--u)*6);padding:calc(var(--u)*2.4) calc(var(--u)*8)}
+.mr-panel>.mr-big{position:sticky;bottom:0;flex:none;box-shadow:0 0 0 calc(var(--u)*1.2) #1c1e2a,0 calc(var(--u)*.9) 0 #8a1a10}
+@media (max-height:460px){.mr-panel{gap:calc(var(--u)*1);padding:calc(var(--u)*2) calc(var(--u)*3)}.mr-big{padding:calc(var(--u)*1.4) calc(var(--u)*8)}}
 .mr-stat{display:flex;gap:calc(var(--u)*3);font-weight:900;font-size:calc(var(--u)*3.6)}
 `;
 export const CSS3 = `

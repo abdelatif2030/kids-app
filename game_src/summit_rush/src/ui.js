@@ -103,7 +103,9 @@ export const CSS = `
 .sr-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*32);transform:translateX(-50%);z-index:30;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
 
 .land .sr-chips{display:grid;grid-template-columns:1fr 1fr;align-items:start}
-.land .sr-camp{grid-column:1/3}
+.land .sr-chips{gap:calc(var(--u)*.8);max-width:calc(var(--u)*80);max-height:calc(100% - var(--u)*53 - 6px);overflow-y:auto;overflow-x:hidden}
+.land .sr-chip{min-height:36px;padding:calc(var(--u)*.5) calc(var(--u)*2);font-size:calc(var(--u)*3.2)}
+.land .sr-camp{grid-column:1/3;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*.5) calc(var(--u)*1.6);gap:calc(var(--u)*.2) calc(var(--u)*1.6)}
 .land .sr-cards{left:auto;right:calc(var(--u)*2.4);bottom:auto;top:calc(var(--u)*17);transform:none;flex-direction:column;gap:calc(var(--u)*1.2)}
 .land .sr-card{width:calc(var(--u)*13);height:calc(var(--u)*17.5);border-radius:calc(var(--u)*4)}
 .land .sr-card img{bottom:calc(var(--u)*-1)}

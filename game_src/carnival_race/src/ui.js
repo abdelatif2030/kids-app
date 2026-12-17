@@ -27,6 +27,8 @@ export const CSS = `
 .cr-track{width:calc(var(--u)*30);min-height:calc(var(--u)*36);border-radius:calc(var(--u)*4);border:calc(var(--u)*.7) solid #fff;padding:calc(var(--u)*2.4);box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:space-between;cursor:pointer;color:#fff;font-family:inherit;box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.45);position:relative;transition:transform .1s}
 .cr-track:active{transform:scale(.96)}
 .cr-track:focus-visible{outline:calc(var(--u)*.8) solid #ffe066;outline-offset:calc(var(--u)*.6)}
+.cr-land .cr-tracks{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;justify-content:safe center;padding:calc(var(--u)*1.4);box-sizing:border-box;-webkit-overflow-scrolling:touch}
+.cr-land .cr-track{flex:none;width:calc(var(--u)*24);min-height:calc(var(--u)*30)}
 .cr-track .ic{font-size:calc(var(--u)*12);line-height:1}
 .cr-track .nm{font-size:calc(var(--u)*4.4);font-weight:900;text-align:center}
 .cr-track .bs{font-size:calc(var(--u)*3);font-weight:700;opacity:.95}

@@ -153,6 +153,7 @@ class Game {
 .nm-heat{top:${U(21.5)};height:${U(1.8)};border-width:${U(.3)};opacity:.0;transition:opacity .3s}.nm-heat.on{opacity:1}
 .nm-banner.red{color:#ff3a4a;-webkit-text-stroke:${U(.8)} #fff}.nm-banner.cyan{color:#5ad8ff;-webkit-text-stroke:${U(.8)} #0a2a50}.nm-banner.white{color:#fff;-webkit-text-stroke:${U(.8)} #0a1a40}.nm-banner{font-size:${U(8.4)};transform:rotate(-4deg)}
 .nm-tip{position:absolute;left:0;right:0;bottom:${U(30)};text-align:center;font-weight:900;font-size:${U(5.4)};color:#fff;-webkit-text-stroke:${U(.7)} #0a1a40;paint-order:stroke fill;pointer-events:none;opacity:0;transition:opacity .35s}.nm-tip.show{opacity:1}.nm-tip em{display:block;font-style:normal;font-size:${U(11)};animation:nmhand .7s infinite alternate}@keyframes nmhand{to{transform:translateY(${U(-2)})}}
+.nm-exit{position:absolute;left:${U(3)};bottom:${U(3)};width:max(48px,${U(10)});height:max(48px,${U(10)});border-radius:50%;border:${U(.6)} solid #fff;background:linear-gradient(180deg,#a64ae8,#6a1fb8);color:#fff;font-size:${U(5.4)};font-weight:900;cursor:pointer;pointer-events:auto;box-shadow:0 ${U(.8)} 0 #3a0f70;z-index:5}
 .nm-menu2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:${U(2.2)};padding:${U(4)};box-sizing:border-box;pointer-events:none;background:linear-gradient(180deg,rgba(5,8,25,.55),rgba(5,8,25,.2) 40%,rgba(5,8,25,.65))}
 .nm-title2{font-weight:900;text-align:center;line-height:.95;font-size:${U(15)};color:#fff;-webkit-text-stroke:${U(1.4)} #0a1230;paint-order:stroke fill;text-shadow:0 ${U(1.2)} 0 #0a1230;letter-spacing:.02em}.nm-title2 b{display:block;color:#ffb21a;font-size:${U(19)}}
 .nm-ribbon{background:linear-gradient(180deg,#ff3a5a,#c8102e);color:#fff;font-weight:900;font-size:${U(3.6)};padding:${U(.8)} ${U(4)};border-radius:${U(2)};transform:rotate(-3deg);box-shadow:0 ${U(.6)} 0 #6a0a1a;border:${U(.4)} solid #fff;margin-top:${U(-1)}}
@@ -378,6 +379,7 @@ class Game {
         h('button', { class: 'nm-tile', onclick: () => { this.sound.play('tap'); this.showLevels(); } }, h('i', {}, '▦'), tx('levels')),
         h('button', { class: 'nm-tile', onclick: () => { this.sound.play('tap'); this.showShop(); } }, h('i', {}, '⚽'), tx('balls')),
         h('button', { class: 'nm-tile', onclick: () => { this.sound.play('tap'); this.showSettings(); } }, h('i', {}, '⚙'), tx('settings')))));
+    this.layer.append(h('button', { class: 'nm-exit', 'aria-label': tx('back'), onclick: () => { this.post({ type: 'save', save: this.save }); this.post({ type: 'exit' }); } }, I.getLang() === 'en' ? '←' : '→'));
     this._soundPill();
   }
 
