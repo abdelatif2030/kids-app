@@ -30,3 +30,6 @@ These are rules for every change. `test/apple_review_test.dart` keeps the checka
 - [ ] Screenshots from the final build; iPad screenshots present.
 - [ ] Review notes: how to reach every feature; test account if online is on.
 - [ ] Kids Category: no external links, no ads, parental gate before anything leaving the app (done: PIN).
+
+## Promo codes (2026-12-17)
+Self-made promo codes must not unlock subscription content on iOS (guideline 3.1.1). The own-code field is never built on iOS; "Have a code?" opens Apple's Redeem Code sheet (Offer Codes from App Store Connect). Guard test in `test/apple_review_test.dart`; details in `docs/PROMO_CODES.md`.

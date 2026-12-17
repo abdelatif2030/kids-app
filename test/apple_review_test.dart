@@ -19,6 +19,15 @@ void main() {
     expect(hits, isEmpty);
   });
 
+  test('promo codes: no own-code field is built for iOS (guideline 3.1.1); iOS uses Apple\'s redeem sheet', () {
+    final src = File('lib/subscription/promo.dart').readAsStringSync();
+    expect(src.contains('if (isIos) return appleSheetAvailable ? PromoRoute.appleSheet : PromoRoute.none;'), isTrue);
+    final screen = File('lib/subscription/subscription_screen.dart').readAsStringSync();
+    expect(screen.contains('_promoRoute != PromoRoute.none'), isTrue);
+    expect(screen.contains('showDialog<PromoOutcome>'), isTrue);
+    expect(screen.contains('_promoRoute == PromoRoute.appleSheet'), isTrue, reason: 'the dialog is only reached after the iOS branch returned');
+  });
+
   test('no "coming soon" screens or messages are shown to anyone', () {
     final soon = RegExp(r'ComingSoon|coming soon|are coming|قادمة قريباً|جاي قريب|ستظهر.*قريباً|سنضيف.*قريباً', caseSensitive: false);
     final hits = [

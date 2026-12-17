@@ -8,7 +8,15 @@ class Entitlement {
   final bool active;
   final String? productId;
   final DateTime? updatedAt;
-  const Entitlement({required this.active, this.productId, this.updatedAt});
+
+  /// Where it came from: [sourceStore] (default, also for data saved before promo codes existed) or [sourcePromo].
+  final String source;
+
+  /// Promo grants only: the moment the free days end. A promo grant needs no store confirmation, it is valid until this date.
+  final DateTime? until;
+  static const sourceStore = 'store';
+  static const sourcePromo = 'promo';
+  const Entitlement({required this.active, this.productId, this.updatedAt, this.source = sourceStore, this.until});
   static const none = Entitlement(active: false);
 
   /// How long a purchase stays valid without the store confirming it again. The app asks the store at every start, so a
@@ -18,14 +26,32 @@ class Entitlement {
 
   /// True when the parent owns the subscription AND the store confirmed it recently ([updatedAt] is refreshed on every
   /// purchase and every restore the store reports).
-  bool currentAt(DateTime now) => active && updatedAt != null && now.difference(updatedAt!) < confirmWindow;
+  ///
+  /// A promo grant (see promo.dart) is valid until its own [until] date and is not re-confirmed by the store. A real store
+  /// purchase always replaces a promo grant (the store service saves a store entitlement over it).
+  bool get isPromo => source == sourcePromo;
 
-  Map<String, Object?> toJson() => {'active': active, 'product': productId, 'at': updatedAt?.toIso8601String()};
+  bool currentAt(DateTime now) {
+    if (!active) return false;
+    if (isPromo) return until != null && now.isBefore(until!);
+    return updatedAt != null && now.difference(updatedAt!) < confirmWindow;
+  }
+
+  Map<String, Object?> toJson() => {
+        'active': active,
+        'product': productId,
+        'at': updatedAt?.toIso8601String(),
+        if (isPromo) 'source': sourcePromo,
+        if (until != null) 'until': until!.toIso8601String(),
+      };
 
   static Entitlement fromJson(Object? raw) {
     if (raw is! Map) return none;
     final at = raw['at'];
+    final until = raw['until'];
     return Entitlement(
+      source: raw['source'] == sourcePromo ? sourcePromo : sourceStore,
+      until: until is String ? DateTime.tryParse(until) : null,
       active: raw['active'] == true,
       productId: raw['product'] is String ? raw['product'] as String : null,
       updatedAt: at is String ? DateTime.tryParse(at) : null,

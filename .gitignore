@@ -61,3 +61,7 @@ game_src/_generated_images/
 game_src/_sheets/
 build/
 tools/game_sfx/src/
+
+# plain promo codes (never commit; only hashes go to assets/promo)
+tools/promo_out/
+promo_batch_*.csv

@@ -78,6 +78,7 @@ flutter:
 
   assets:
     - assets/videos.json
+    - assets/promo/promo_hashes.json
     - assets/audio/
     - assets/audio/music/
     - assets/audio/manifest.json

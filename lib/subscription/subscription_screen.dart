@@ -7,6 +7,8 @@ import '../l10n/strings.dart';
 import '../legal/terms_screen.dart';
 import 'entitlement.dart';
 import 'plans.dart';
+import 'promo.dart';
+import 'promo_apple.dart';
 import 'service.dart';
 
 /// The subscription page. Reached ONLY from Parent settings (behind the parent PIN), never from a child screen.
@@ -14,7 +16,15 @@ import 'service.dart';
 /// privacy + terms links. Nothing is shown about a plan the store does not really sell.
 class SubscriptionScreen extends StatefulWidget {
   final SubscriptionService service;
-  const SubscriptionScreen({super.key, required this.service});
+
+  /// Whether the "Have a code?" action may exist at all: only while subscriptions are on (or in the fake-store test mode).
+  final bool? promoEnabled;
+
+  /// Test hooks: the platform rule and Apple's redeem sheet.
+  final bool? isIos;
+  final Future<bool> Function()? appleRedeem;
+  final PromoRedeemer? redeemer;
+  const SubscriptionScreen({super.key, required this.service, this.promoEnabled, this.isIos, this.appleRedeem, this.redeemer});
 
   @override
   State<SubscriptionScreen> createState() => _SubscriptionScreenState();
@@ -66,6 +76,35 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       _busy = false;
       _message = tr2('لم نجد اشتراكاً سابقاً على حساب المتجر هذا.', 'No earlier subscription was found on this store account.');
     });
+  }
+
+  PromoRoute get _promoRoute {
+    if (!(widget.promoEnabled ?? (kSubscriptionEnabled || subscriptionTestMode))) return PromoRoute.none;
+    final ios = widget.isIos ?? isIosPlatform;
+    // iOS: Apple's sheet only (guideline 3.1.1). The self-made field is never built there.
+    return promoRouteFor(isIos: ios, appleSheetAvailable: ios);
+  }
+
+  Future<void> _haveCode() async {
+    if (_promoRoute == PromoRoute.appleSheet) {
+      final ok = await (widget.appleRedeem ?? presentAppleRedeemSheet)();
+      if (!mounted) return;
+      if (!ok) setState(() => _message = tr2('تعذّر فتح شاشة الكود الآن.', 'The code screen could not be opened right now.'));
+      return;
+    }
+    final outcome = await showDialog<PromoOutcome>(
+      context: context,
+      builder: (_) => PromoCodeDialog(redeemer: widget.redeemer ?? PromoRedeemer()),
+    );
+    if (outcome == null || !mounted) return;
+    if (outcome.result == PromoResult.ok) {
+      final e = await EntitlementStore.load();
+      if (!mounted) return;
+      setState(() {
+        _owned = e;
+        _message = promoMessage(outcome);
+      });
+    }
   }
 
   String _periodText(PlanPeriod p) => p == PlanPeriod.year ? tr2('في السنة', 'per year') : tr2('في الشهر', 'per month');
@@ -133,6 +172,15 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
               onPressed: _busy ? null : _restore,
               child: Text(tr2('استعادة المشتريات', 'Restore purchases')),
             ),
+            if (_promoRoute != PromoRoute.none) ...[
+              const SizedBox(height: 8),
+              TextButton(
+                key: const ValueKey('have_code'),
+                style: TextButton.styleFrom(minimumSize: const Size.fromHeight(56)),
+                onPressed: _busy ? null : _haveCode,
+                child: Text(tr2('عندك كود؟', 'Have a code?')),
+              ),
+            ],
             if (_message != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(_message!, key: const ValueKey('subscription_message'), textAlign: TextAlign.center)),
             const SizedBox(height: 16),
             Text(
@@ -150,4 +198,78 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
       ),
     );
   }
+}
+
+/// The words for every result (Arabic + English).
+String promoMessage(PromoOutcome o) => switch (o.result) {
+      PromoResult.ok => tr2('تم تفعيل ${o.days} يوم مجانًا', '${o.days} free days are active'),
+      PromoResult.invalid => tr2('الكود غير صحيح. راجع الحروف وحاول مرة أخرى.', 'This code is not valid. Check the letters and try again.'),
+      PromoResult.expired => tr2('انتهت صلاحية هذا الكود.', 'This code has expired.'),
+      PromoResult.alreadyUsed => tr2('تم استخدام هذا الكود من قبل.', 'This code has already been used.'),
+      PromoResult.revoked => tr2('تم إيقاف هذا الكود.', 'This code has been switched off.'),
+      PromoResult.alreadySubscribed => tr2('اشتراكك فعّال بالفعل، لا حاجة للكود.', 'Your subscription is already active, no code needed.'),
+      PromoResult.notAvailableHere => tr2('الأكواد غير متاحة هنا.', 'Codes are not available here.'),
+    };
+
+class PromoCodeDialog extends StatefulWidget {
+  final PromoRedeemer redeemer;
+  const PromoCodeDialog({super.key, required this.redeemer});
+
+  @override
+  State<PromoCodeDialog> createState() => _PromoCodeDialogState();
+}
+
+class _PromoCodeDialogState extends State<PromoCodeDialog> {
+  final _c = TextEditingController();
+  String? _error;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  Future<void> _go() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final o = await widget.redeemer.redeem(_c.text);
+    if (!mounted) return;
+    if (o.result == PromoResult.ok) {
+      Navigator.pop(context, o);
+    } else {
+      setState(() {
+        _busy = false;
+        _error = promoMessage(o);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        key: const ValueKey('promo_dialog'),
+        title: Text(tr2('عندك كود؟', 'Have a code?')),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const ValueKey('promo_field'),
+              controller: _c,
+              autofocus: true,
+              textCapitalization: TextCapitalization.characters,
+              textDirection: TextDirection.ltr,
+              decoration: const InputDecoration(hintText: 'ABCD-EFGH-JKLM'),
+              onSubmitted: (_) => _go(),
+            ),
+            if (_error != null) Padding(padding: const EdgeInsets.only(top: 8), child: Text(_error!, key: const ValueKey('promo_error'))),
+          ],
+        ),
+        actions: [
+          TextButton(key: const ValueKey('promo_cancel'), onPressed: () => Navigator.pop(context), child: Text(tr2('إلغاء', 'Cancel'))),
+          FilledButton(key: const ValueKey('promo_apply'), onPressed: _busy ? null : _go, child: Text(tr2('تفعيل', 'Apply'))),
+        ],
+      );
 }
