@@ -3,6 +3,7 @@
 // Guide a fox mother one hop at a time across roads, rivers and railway tracks to a tree-stump den; lost cubs join a
 // parade that follows her exact path. Three short levels (summer meadow, autumn woods, winter hills). No network,
 // no links, no ads, no tracking. Everything drawn and played from code.
+import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 import * as THREE from 'three';
 import { Trip, LEVELS, COLS, normalizeSave } from './sim.js';
 import { loadSprites, makePaintedFigure } from '../../cozy_kit/art.js';
@@ -175,6 +176,15 @@ class Game {
     this.shadow.rotation.x = -Math.PI / 2;
     s.add(this.shadow);
     this.splash = this._drops(s);
+    // draw-call savers: moving things merge inside themselves (one call per material), the static scenery merges per z chunk
+    const live = (o) => { o.userData.dynamic = true; };
+    this.vehicleModels.forEach((v) => { live(v.m); mergeRigid(v.m); });
+    this.platformModels.forEach((p) => { live(p.m); mergeRigid(p.m); });
+    this.trains.forEach((t2) => { live(t2.m); mergeRigid(t2.m); t2.lights.forEach((l) => { l.userData.keepMesh = true; }); });
+    this.berryModels.forEach((b) => { live(b); mergeRigid(b); });
+    this.cubModels.forEach((c) => live(c.root));
+    live(this.fox.root); live(this.shadow);
+    bakeStatic(s, { chunk: 30 });
     this.cam = null;
   }
 
