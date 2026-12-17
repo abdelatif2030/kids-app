@@ -622,6 +622,9 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
                     child: Icon(ended ? Icons.replay_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 58),
                   ),
                 ),
+              // On the web the <video> element swallows touches unless something is painted above it: this almost invisible
+              // layer (alpha 1/255) makes taps, double taps and the controls reach Flutter.
+              const Positioned.fill(child: ColoredBox(color: Color(0x01000000))),
               _flashBadge(),
               if (show)
                 Positioned(
@@ -677,6 +680,9 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
                                 fit: StackFit.expand,
                                 children: [
                                   VideoPlayer(c!),
+                                  // On the web the <video> element swallows touches unless something is painted above it: this almost invisible
+                                  // layer (alpha 1/255) makes taps, double taps and the controls reach Flutter.
+                                  const Positioned.fill(child: ColoredBox(color: Color(0x01000000))),
                                   _flashBadge(),
                                   if (!v.isPlaying)
                                     Center(
