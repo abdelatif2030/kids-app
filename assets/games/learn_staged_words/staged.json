@@ -1,0 +1,565 @@
+{
+ "note": "Pictures staged only (not in pubspec, not bundled). Waiting for audio unless a recording exists.",
+ "items": [
+  {
+   "id": "actor",
+   "ar": "ممثل",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "ankle",
+   "ar": "كعب الرجل",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "axe",
+   "ar": "فأس",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "bowling",
+   "ar": "بولينج",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "button",
+   "ar": "زرار",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "carry",
+   "ar": "يشيل",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "carry_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "chalk",
+   "ar": "طباشير",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "clap",
+   "ar": "يصقّف",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "clap_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "classroom",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "coffee",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "cut",
+   "ar": "يقصّ",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "cut_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "cycling",
+   "ar": "ركوب العجل",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "daughter",
+   "ar": "ابنة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "drill",
+   "ar": "مثقاب",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "electrician",
+   "ar": "كهربائي",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "fan",
+   "ar": "مروحة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "ferry",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "fingernail",
+   "ar": "ضفر",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "flour",
+   "ar": "دقيق",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "foal",
+   "ar": "مهر",
+   "inWordsAddV2": true,
+   "recording": true,
+   "status": "picture+recording_ready_not_wired"
+  },
+  {
+   "id": "fog",
+   "ar": "ضباب",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "footballer",
+   "ar": "لاعب كورة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "golf",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "gymnastics",
+   "ar": "جمباز",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "hairdresser",
+   "ar": "كوافير",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "heater",
+   "ar": "دفاية",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "hip",
+   "ar": "وسط",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "husband",
+   "ar": "جوز",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "journalist",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "judge",
+   "ar": "قاضي",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "jug",
+   "ar": "إبريق",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "karate",
+   "ar": "كاراتيه",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "kick",
+   "ar": "يشوط",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "kick_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "kiss",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "kiss_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "lawyer",
+   "ar": "محامي",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "librarian",
+   "ar": "أمين مكتبة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "lunch_box",
+   "ar": "علبة الأكل",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "nail",
+   "ar": "مسمار",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "nod",
+   "ar": "يهز راسه",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "nod_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "oil",
+   "ar": "زيت",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "pasta",
+   "ar": "مكرونة",
+   "inWordsAddV2": true,
+   "recording": true,
+   "status": "picture+recording_ready_not_wired"
+  },
+  {
+   "id": "pen",
+   "ar": "قلم حبر",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "pliers",
+   "ar": "زرادية",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "plumber",
+   "ar": "سباك",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "pocket",
+   "ar": "جيب (هدوم)",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "point",
+   "ar": "يشاور",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "point_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "postman",
+   "ar": "ساعي البريد",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "sailboat",
+   "ar": "مركب شراعي",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "school_uniform",
+   "ar": "يونيفورم المدرسة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "sharp",
+   "ar": "حاد",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "skating",
+   "ar": "تزلج",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "slippers",
+   "ar": "شبشب",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "smile",
+   "ar": "يبتسم",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "smile_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "soldier",
+   "ar": "جندي",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "son",
+   "ar": "ابن",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "storm",
+   "ar": "عاصفة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "student",
+   "ar": "تلميذ",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "suit",
+   "ar": "بدلة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "sweep",
+   "ar": "يكنس",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "sweep_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "swimsuit",
+   "ar": "مايوه",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "tap",
+   "ar": "حنفية",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "tie",
+   "ar": "كرافتة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "tray",
+   "ar": "صينية",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "van",
+   "ar": "ميكروباص",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "volleyball",
+   "ar": "كورة طايرة",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "wave",
+   "ar": "يلوّح",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "wave_action",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "whisk",
+   "ar": "مضرب بيض",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "wife",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "yoga",
+   "ar": "يوجا",
+   "inWordsAddV2": true,
+   "recording": false,
+   "status": "waiting_for_audio"
+  },
+  {
+   "id": "zip",
+   "ar": null,
+   "inWordsAddV2": false,
+   "recording": false,
+   "status": "waiting_for_audio"
+  }
+ ]
+}

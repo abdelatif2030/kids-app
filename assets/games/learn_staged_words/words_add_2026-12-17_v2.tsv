@@ -1,0 +1,142 @@
+id	ar_eg	en	de	fr	it	category
+slippers	شبشب	slippers	Hausschuhe	pantoufles	pantofole	Clothes
+tie	كرافتة	tie	Krawatte	cravate	cravatta	Clothes
+school_uniform	يونيفورم المدرسة	school uniform	Schuluniform	uniforme scolaire	divisa scolastica	Clothes
+suit	بدلة	suit	Anzug	costume	abito	Clothes
+swimsuit	مايوه	swimsuit	Badeanzug	maillot de bain	costume da bagno	Clothes
+pocket	جيب (هدوم)	pocket	Tasche	poche	tasca	Clothes
+button	زرار	button	Knopf	bouton	bottone	Clothes
+fan	مروحة	fan	Ventilator	ventilateur	ventilatore	Home and school
+heater	دفاية	heater	Heizung	radiateur	stufa	Home and school
+tap	حنفية	tap	Wasserhahn	robinet	rubinetto	Home and school
+pen	قلم حبر	pen	Kugelschreiber	stylo	penna	Home and school
+chalk	طباشير	chalk	Kreide	craie	gesso	Home and school
+lunch_box	علبة الأكل	lunch box	Brotdose	boîte à goûter	portamerenda	Home and school
+student	تلميذ	student	Schüler	élève	alunno	Home and school
+van	ميكروباص	van	Lieferwagen	camionnette	furgone	Transport
+sailboat	مركب شراعي	sailboat	Segelboot	voilier	barca a vela	Transport
+storm	عاصفة	storm	Sturm	tempête	tempesta	Weather
+fog	ضباب	fog	Nebel	brouillard	nebbia	Weather
+sunny	مشمس	sunny	sonnig	ensoleillé	soleggiato	Weather
+rainy	ممطر	rainy	regnerisch	pluvieux	piovoso	Weather
+windy	عاصف	windy	windig	venteux	ventoso	Weather
+month	شهر	month	Monat	mois	mese	Time
+year	عام	year	Jahr	an	anno	Time
+now	دلوقتي	now	jetzt	maintenant	adesso	Time
+later	بعدين	later	später	plus tard	dopo	Time
+early	بدري	early	früh	tôt	presto	Time
+late	متأخر	late	spät	tard	tardi	Time
+always	دايمًا	always	immer	toujours	sempre	Time
+never	أبدًا	never	nie	jamais	mai	Time
+sometimes	أحيانًا	sometimes	manchmal	parfois	a volte	Time
+before	قبل	before	vor	avant	prima	Time
+bored	زهقان	bored	gelangweilt	ennuyé	annoiato	Feelings
+lonely	وحيد	lonely	einsam	seul	solo	Feelings
+worried	قلقان	worried	besorgt	inquiet	preoccupato	Feelings
+jealous	غيران	jealous	eifersüchtig	jaloux	geloso	Feelings
+calm	هادي	calm	ruhig	calme	calmo	Feelings
+nervous	متوتر	nervous	nervös	nerveux	nervoso	Feelings
+young	صغير في السن	young	jung	jeune	giovane	Opposites and positions
+bad	وحش	bad	schlecht	mauvais	cattivo	Opposites and positions
+wrong	غلط	wrong	falsch	faux	sbagliato	Opposites and positions
+easy	سهل	easy	leicht	facile	facile	Opposites and positions
+difficult	صعب	difficult	schwer	difficile	difficile	Opposites and positions
+middle	في النص	middle	Mitte	milieu	mezzo	Opposites and positions
+bottom	تحت خالص	bottom	unten	en bas	in basso	Opposites and positions
+forward	لقدام	forward	vorwärts	en avant	avanti	Opposites and positions
+backward	لورا	backward	rückwärts	en arrière	indietro	Opposites and positions
+straight	على طول	straight	geradeaus	tout droit	dritto	Opposites and positions
+judge	قاضي	judge	Richter	juge	giudice	Jobs
+soldier	جندي	soldier	Soldat	soldat	soldato	Jobs
+postman	ساعي البريد	postman	Briefträger	facteur	postino	Jobs
+electrician	كهربائي	electrician	Elektriker	électricien	elettricista	Jobs
+plumber	سباك	plumber	Klempner	plombier	idraulico	Jobs
+librarian	أمين مكتبة	librarian	Bibliothekar	bibliothécaire	bibliotecario	Jobs
+hairdresser	كوافير	hairdresser	Friseur	coiffeur	parrucchiere	Jobs
+actor	ممثل	actor	Schauspieler	acteur	attore	Jobs
+footballer	لاعب كورة	footballer	Fußballspieler	footballeur	calciatore	Jobs
+lawyer	محامي	lawyer	Anwalt	avocat	avvocato	Jobs
+cut	يقصّ	cut	schneiden	couper	tagliare	Verbs and gestures
+kick	يشوط	kick	kicken	donner un coup de pied	calciare	Verbs and gestures
+wear	يلبس	wear	anziehen	porter	indossare	Verbs and gestures
+carry	يشيل	carry	tragen	porter	portare	Verbs and gestures
+sweep	يكنس	sweep	fegen	balayer	spazzare	Verbs and gestures
+clap	يصقّف	clap	klatschen	applaudir	applaudire	Verbs and gestures
+point	يشاور	point	zeigen	montrer du doigt	indicare	Verbs and gestures
+wave	يلوّح	wave (hand)	winken	faire signe	salutare	Verbs and gestures
+nod	يهز راسه	nod	nicken	hocher la tête	annuire	Verbs and gestures
+smile	يبتسم	smile	lächeln	sourire	sorridere	Verbs and gestures
+sharp	حاد	sharp	scharf	tranchant	affilato	Adjectives
+lazy	كسلان	lazy	faul	paresseux	pigro	Adjectives
+noisy	عالي الصوت	noisy	laut	bruyant	rumoroso	Adjectives
+rich	غني	rich	reich	riche	ricco	Adjectives
+poor	فقير	poor	arm	pauvre	povero	Adjectives
+gymnastics	جمباز	gymnastics	Turnen	gymnastique	ginnastica	Sports
+volleyball	كورة طايرة	volleyball	Volleyball	volley-ball	pallavolo	Sports
+cycling	ركوب العجل	cycling	Radfahren	cyclisme	ciclismo	Sports
+skating	تزلج	skating	Eislaufen	patinage	pattinaggio	Sports
+karate	كاراتيه	karate	Karate	karaté	karate	Sports
+yoga	يوجا	yoga	Yoga	yoga	yoga	Sports
+bowling	بولينج	bowling	Bowling	bowling	bowling	Sports
+drill	مثقاب	drill	Bohrmaschine	perceuse	trapano	Tools, kitchen, food
+nail	مسمار	nail	Nagel	clou	chiodo	Tools, kitchen, food
+axe	فأس	axe	Axt	hache	ascia	Tools, kitchen, food
+pliers	زرادية	pliers	Zange	pince	pinza	Tools, kitchen, food
+whisk	مضرب بيض	whisk	Schneebesen	fouet	frusta	Tools, kitchen, food
+tray	صينية	tray	Tablett	plateau	vassoio	Tools, kitchen, food
+jug	إبريق	jug	Krug	carafe	brocca	Tools, kitchen, food
+pasta	مكرونة	pasta	Nudeln	pâtes	pasta	Tools, kitchen, food
+oil	زيت	oil	Öl	huile	olio	Tools, kitchen, food
+flour	دقيق	flour	Mehl	farine	farina	Tools, kitchen, food
+fingernail	ضفر	fingernail	Fingernagel	ongle	unghia	Body and family
+ankle	كعب الرجل	ankle	Knöchel	cheville	caviglia	Body and family
+hip	وسط	hip	Hüfte	hanche	anca	Body and family
+son	ابن	son	Sohn	fils	figlio	Body and family
+daughter	ابنة	daughter	Tochter	fille	figlia	Body and family
+husband	جوز	husband	Ehemann	mari	marito	Body and family
+foal	مهر	foal	Fohlen	poulain	puledro	Animal babies
+cub	شبل	cub	Junges	petit	cucciolo	Animal babies
+kid	جدي	kid (goat)	Zicklein	chevreau	capretto	Animal babies
+piglet	خنزير صغير	piglet	Ferkel	porcelet	porcellino	Animal babies
+duckling	كتكوت البط	duckling	Entenküken	caneton	anatroccolo	Animal babies
+nest	عش	nest	Nest	nid	nido	Animal homes
+den	عرين	den	Höhle	tanière	covo	Animal homes
+hive	خلية النحل	hive	Bienenstock	ruche	alveare	Animal homes
+burrow	جحر	burrow	Bau	terrier	tana	Animal homes
+stable	إسطبل	stable	Stall	écurie	scuderia	Animal homes
+kennel	بيت الكلب	kennel	Hundehütte	niche	cuccia	Animal homes
+barn	حظيرة	barn	Scheune	grange	fienile	Animal homes
+cage	قفص	cage	Käfig	cage	gabbia	Animal homes
+wing	جناح	wing	Flügel	aile	ala	Animal parts
+tail	ديل	tail	Schwanz	queue	coda	Animal parts
+fur	فرو	fur	Fell	fourrure	pelo	Animal parts
+beak	منقار	beak	Schnabel	bec	becco	Animal parts
+paw	كف الحيوان	paw	Pfote	patte	zampa	Animal parts
+horn	قرن	horn	Horn	corne	corno	Animal parts
+fin	زعنفة	fin	Flosse	nageoire	pinna	Animal parts
+feather	ريشة	feather	Feder	plume	piuma	Animal parts
+claw	مخلب	claw	Kralle	griffe	artiglio	Animal parts
+hoof	حافر	hoof	Huf	sabot	zoccolo	Animal parts
+mane	عُرف	mane	Mähne	crinière	criniera	Animal parts
+tusk	ناب	tusk	Stoßzahn	défense	zanna	Animal parts
+silk	حرير	silk	Seide	soie	seta	Other
+bush	شجيرة	bush	Busch	buisson	cespuglio	Other
+sandbox	صندوق الرمل	sandbox	Sandkasten	bac à sable	sabbiera	Other
+menu	قايمة الأكل	menu	Speisekarte	menu	menù	Other
+bill	الحساب	bill	Rechnung	addition	conto	Other
+order	الطلب	order	Bestellung	commande	ordine	Other
+cash	فلوس كاش	cash	Bargeld	espèces	contanti	Other
+mop	موب	mop	Wischmopp	serpillière	mocio	Other
+sponge	ليفة	sponge	Schwamm	éponge	spugna	Other
+radio	راديو	radio	Radio	radio	radio	Other
+thousand	ألف	thousand	tausend	mille	mille	Other
+million	مليون	million	Million	million	milione	Other
+spiral	لولب	spiral	Spirale	spirale	spirale	Other
+wave_b	موجة	wave	Welle	vague	onda	Other
+sailor	بحّار	sailor	Matrose	marin	marinaio	Other
+alexandria	الإسكندرية	Alexandria	Alexandria	Alexandrie	Alessandria	Other
+egyptian_pound	جنيه مصري	Egyptian pound	ägyptisches Pfund	livre égyptienne	sterlina egiziana	Other
+even_number	رقم زوجي	even number	gerade Zahl	nombre pair	numero pari	Other
+odd_number	رقم فردي	odd number	ungerade Zahl	nombre impair	numero dispari	Other
+hotel	فندق	hotel	Hotel	hôtel	albergo	Other
+petrol_station	محطة بنزين	petrol station	Tankstelle	station-service	distributore di benzina	Other

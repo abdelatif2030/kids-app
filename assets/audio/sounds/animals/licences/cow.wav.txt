@@ -1,0 +1,8 @@
+File: cow.wav
+Source: Freesound
+Title: cows_mooing_mono_4824.wav
+Author: Mystikuum
+URL: https://freesound.org/people/Mystikuum/sounds/401636/
+Licence: Creative Commons 0 (CC0 1.0 Universal, public domain dedication)
+Licence verified on the original Freesound page on 2026-12-17.
+Processing: trimmed, mono 44.1kHz 16-bit WAV, loudness-normalised approx -16 LUFS, 50ms silence head/tail. Real recording, no synthesis/TTS.

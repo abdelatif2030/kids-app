@@ -1,0 +1,133 @@
+{
+ "note": "Real CC0 recordings (see licences/). Present, not approved, not played yet.",
+ "items": [
+  {
+   "id": "bee",
+   "file": "assets/audio/sounds/animals/bee.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/bee.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "cat",
+   "file": "assets/audio/sounds/animals/cat.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/cat.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "chick",
+   "file": "assets/audio/sounds/animals/chick.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/chick.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "cow",
+   "file": "assets/audio/sounds/animals/cow.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/cow.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "dog",
+   "file": "assets/audio/sounds/animals/dog.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/dog.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "donkey",
+   "file": "assets/audio/sounds/animals/donkey.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/donkey.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "duck",
+   "file": "assets/audio/sounds/animals/duck.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/duck.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "elephant",
+   "file": "assets/audio/sounds/animals/elephant.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/elephant.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "frog",
+   "file": "assets/audio/sounds/animals/frog.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/frog.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "hen",
+   "file": "assets/audio/sounds/animals/hen.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/hen.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "horse",
+   "file": "assets/audio/sounds/animals/horse.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/horse.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "lion",
+   "file": "assets/audio/sounds/animals/lion.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/lion.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "monkey",
+   "file": "assets/audio/sounds/animals/monkey.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/monkey.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "pigeon",
+   "file": "assets/audio/sounds/animals/pigeon.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/pigeon.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "rooster",
+   "file": "assets/audio/sounds/animals/rooster.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/rooster.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  },
+  {
+   "id": "sheep",
+   "file": "assets/audio/sounds/animals/sheep.wav",
+   "licenceFile": "assets/audio/sounds/animals/licences/sheep.wav.txt",
+   "status": "present_not_approved",
+   "audioReview": "pending",
+   "languageReview": "n/a"
+  }
+ ]
+}
