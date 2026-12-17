@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Race, ROUNDS, RIDERS, LAPS, normalizeSave } from './sim.js';
+import { mergeStatic } from './merge.js';
 import { pointAt, wetAt, HALF_W, WALL } from './track.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadSprites, makeBillboardVehicle, loadGLBs, makeModelVehicle } from '../../cozy_kit/art.js';
@@ -336,6 +337,11 @@ class Game {
         s.add(post);
       }
     }
+    // bake the static scenery into a few merged meshes (draw-call saver, see merge.js)
+    if (this.heli) this.heli.userData.keep = true;
+    for (const pk of this.pickups || []) pk.m.userData.keep = true;
+    this.fogFar = 430 - 180 * (rd.rain ?? 0.5);
+    this.merged = mergeStatic(s, { cell: 300, keepMaterials: new Set(this.lights.map((l) => l.material)) });
     // the riders
     this.bikes = this.race.riders.map((r, k) => {
       const P = this.pics;
@@ -931,6 +937,7 @@ class Game {
       this.camera.position.set(p.x + Math.sin(a) * 7, 2.6, p.z + Math.cos(a) * 7);
       this.camera.lookAt(p.x, 1, p.z);
     }
+    if (this.merged) this.merged.update(this.camera.position.x, this.camera.position.z, this.fogFar);
     this.renderer.render(this.scene, this.camera);
   }
 

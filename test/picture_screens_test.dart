@@ -188,7 +188,7 @@ void main() {
       expect(find.byKey(const ValueKey('lessons_more')), findsNothing);
     });
 
-    testWidgets('quran and songs open the lesson list of their own subject, drawing opens the studio; speech shows every lesson video but the counting ones; maths shows only those', (t) async {
+    testWidgets('quran and songs open the lesson list of their own subject, drawing opens the studio; speech shows every lesson video; maths shows only the counting ones', (t) async {
       _size(t, const Size(1672, 941));
       await _setup(t);
       await _show(t, const LessonsPictureScreen(child: _kid));
@@ -207,7 +207,7 @@ void main() {
       await open('speech');
       var screen = t.widget<OwnLessonsScreen>(find.byType(OwnLessonsScreen));
       expect(screen.child.id, 'k1');
-      expect(screen.exclude, {'math'});
+      expect(screen.exclude, isEmpty, reason: 'speech shows all 32 lessons (b9a104356)');
       expect(screen.only, isNull);
       await _pop(t);
       await _settle(t);
