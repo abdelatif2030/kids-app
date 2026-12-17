@@ -2,6 +2,7 @@
 // soft studio environment (so glossy things shine and shadows are not black), a gradient sky with fluffy 3D clouds, and
 // natural scenery (trees, bushes, flowers, rocks). Everything is built from shapes in code; nothing is downloaded.
 import * as THREE from 'three';
+import { mergeRigid } from './bake.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
 /** Tone mapping + image-based light on the scene. Call once, after the renderer and the scene exist. */
@@ -46,6 +47,7 @@ export function addClouds(scene, n = 7, { y = 11, spread = 36, z = -22 } = {}) {
       s.scale.y = 0.7;
       cl.add(s);
     }
+    mergeRigid(cl); // the puffs of one cloud never move against each other: one draw call per cloud
     cl.position.set((i / n - 0.5) * spread + Math.sin(i * 3) * 3, y + (i % 3) * 1.6, z - (i % 2) * 6);
     cl.userData.v = 0.08 + (i % 4) * 0.03;
     grp.add(cl);

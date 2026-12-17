@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { polish } from '../kit/realism.js';
 import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
+import { bakeScene, mergeRigid } from '../kit/bake.js';
 import { Hunt, clueText } from './sim.js';
 
 const TEXT = {
@@ -127,6 +128,7 @@ class Game {
     ship.position.set(-14, 0, -16);
     this.ship = ship;
     this.scene.add(ship);
+    bakeScene(this.scene, [ship]); // performance: the still island becomes a few big meshes (same picture, far fewer draw calls)
   }
 
   /** The sand squares and landmarks of the current map. */
@@ -150,14 +152,17 @@ class Game {
     // a rope fence with posts around the board
     const R = (n * CELL) / 2 + 0.35;
     const postMat = new THREE.MeshStandardMaterial({ color: 0x8a5a2a });
+    const fence = new THREE.Group();
+    b.add(fence);
     for (let i = 0; i <= n; i++) {
       for (const [x, z] of [[-R + (i * 2 * R) / n, -R], [-R + (i * 2 * R) / n, R], [-R, -R + (i * 2 * R) / n], [R, -R + (i * 2 * R) / n]]) {
         const p = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.6, 8), postMat);
         p.position.set(x, 0.3, z);
         p.castShadow = true;
-        b.add(p);
+        fence.add(p);
       }
     }
+    mergeRigid(fence); // performance: all the posts are one mesh
     const rope = new THREE.Mesh(new THREE.TorusGeometry(1, 0.025, 4, 4), new THREE.MeshStandardMaterial({ color: 0xd8b07a }));
     rope.rotation.set(Math.PI / 2, 0, Math.PI / 4);
     rope.scale.set(R * Math.SQRT2, R * Math.SQRT2, 1);
@@ -165,6 +170,7 @@ class Game {
     b.add(rope);
     for (const mk of m.marks) {
       const o = makeMark(mk.id);
+      mergeRigid(o);
       o.position.copy(this.pos(mk.cell));
       b.add(o);
     }
@@ -460,6 +466,7 @@ function makePalm(s = 1) {
     nut.position.copy(top).add(new THREE.Vector3(Math.cos(i * 2) * 0.12 * s, -0.18 * s, Math.sin(i * 2) * 0.12 * s));
     g.add(nut);
   }
+  mergeRigid(g); // performance: a palm is one mesh per look, not one per leaf
   return g;
 }
 

@@ -9,6 +9,7 @@ import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { makeItem } from '../kit/toys3d.js';
 import { NUMBERS } from '../kit/words.js';
+import { bakeScene } from '../kit/bake.js';
 import { Race, LADDERS, SLIDES, LAST, cellXY } from './sim.js';
 
 const TEXT = {
@@ -66,6 +67,7 @@ class Game {
     };
     this._playground();
     this._board();
+    bakeScene(this.scene, [this.flag]); // performance: the still playground and board become a few big meshes (same picture, far fewer draw calls)
     this.kid = makeKid();
     this.kid.scale.setScalar(1.5);
     this.bear = makeItem('teddy');
@@ -128,9 +130,26 @@ class Game {
 
   _board() {
     const s = this.scene;
+    // one picture holds all the numbered squares (a grid of 128 px cells), so the whole board is ONE draw call (performance 2026-12-17)
+    const COLS = 6, ROWS = Math.ceil(LAST / COLS);
+    const atlas = document.createElement('canvas');
+    atlas.width = COLS * 128; atlas.height = ROWS * 128;
+    const ag = atlas.getContext('2d');
+    for (let n = 1; n <= LAST; n++) {
+      const small = numberTex(n, TILE_COLORS[(n * 7) % TILE_COLORS.length], n === LAST);
+      ag.drawImage(small.image, ((n - 1) % COLS) * 128, Math.floor((n - 1) / COLS) * 128);
+      small.dispose();
+    }
+    const atlasTex = new THREE.CanvasTexture(atlas);
+    atlasTex.colorSpace = THREE.SRGBColorSpace;
+    const tileMat = new THREE.MeshStandardMaterial({ map: atlasTex, roughness: 0.6 });
     for (let n = 1; n <= LAST; n++) {
       const p = this.at(n);
-      const tile = new THREE.Mesh(new THREE.BoxGeometry(T * 0.96, 0.16, T * 0.96), new THREE.MeshStandardMaterial({ map: numberTex(n, TILE_COLORS[(n * 7) % TILE_COLORS.length], n === LAST), roughness: 0.6 }));
+      const geo = new THREE.BoxGeometry(T * 0.96, 0.16, T * 0.96);
+      const cx = (n - 1) % COLS, cy = Math.floor((n - 1) / COLS);
+      const uv = geo.getAttribute('uv');
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, (cx + uv.getX(i)) / COLS, 1 - (cy + 1 - uv.getY(i)) / ROWS);
+      const tile = new THREE.Mesh(geo, tileMat);
       tile.position.set(p.x, 0.12, p.z);
       tile.receiveShadow = true;
       s.add(tile);

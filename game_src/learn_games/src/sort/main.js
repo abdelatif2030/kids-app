@@ -10,6 +10,7 @@ import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { makeItem } from '../kit/toys3d.js';
 import { ITEM_WORDS } from '../kit/words.js';
+import { bakeScene, mergeRigid } from '../kit/bake.js';
 import { SortPlay, GROUPS } from './sim.js';
 
 const TEXT = {
@@ -166,6 +167,7 @@ class Game {
     this.robi.position.set(-this.side * 4.3, 0, BELT_Z + 0.3);
     this.robi.rotation.y = this.side * 0.5;
     s.add(this.robi);
+    bakeScene(s, [this.robi, top]); // performance: the still shop becomes a few big meshes (same picture, far fewer draw calls)
   }
 
   _makeBaskets(groups) {
@@ -518,6 +520,7 @@ function makeBasket(color) {
     handle.rotation.y = Math.PI / 2;
     g.add(handle);
   }
+  mergeRigid(g); // rim and handles share one look: fewer draw calls
   return g;
 }
 

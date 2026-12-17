@@ -9,6 +9,7 @@ import { THEME_GARDEN } from '../kit/sound.js';
 import { Stage, M, canvasTex } from '../kit/stage3d.js';
 import { makeThing } from '../kit/things3d.js';
 import { addSky, addClouds, scatter } from '../kit/realism.js';
+import { bakeScene } from '../kit/bake.js';
 import { AnimalsPlay, question, reward } from './sim.js';
 
 const TEXT = {
@@ -111,6 +112,7 @@ class Game {
       leg.position.set(x, 0.5, 2.6);
       s.add(leg);
     }
+    bakeScene(s, [this.clouds]); // performance: the still scenery becomes a few big meshes (same picture, far fewer draw calls)
   }
 
   _start() {

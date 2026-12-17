@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { addSky, addClouds, scatter, makeTree, makeFlower, makeRock } from './realism.js';
 import { makeThing } from './things3d.js';
 import { artProp, artTexture } from './actors.js';
+import { bakeStatics, bakeClusters, bakeSway, findMoving } from './bake.js';
 
 const m = (c, r = 0.8, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: r, ...o });
 const box = (w, h, d, mat, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); o.position.set(x, y, z); o.castShadow = true; o.receiveShadow = true; return o; };
@@ -676,8 +677,10 @@ function makeJumper() {
 /** Life for every world: swaying trees and flowers, and what suits the place (birds, butterflies, a leaping fish, moving water). */
 function decorate(id, g, water) {
   const ups = [];
-  const sways = [];
-  g.traverse((o) => { if (o.userData && o.userData.sway) sways.push(o); });
+  const swayAll = [];
+  g.traverse((o) => { if (o.userData && o.userData.sway) swayAll.push(o); });
+  const swayBaked = bakeSway(g, swayAll); // plain plants sway on the GPU (a few draw calls instead of hundreds)
+  const sways = swayAll.filter((o) => !swayBaked.has(o));
   // the owner's scenery pictures that did not move before now move too (owner 2026-11-18): trees and plants sway from their roots, the sun
   // breathes and turns slowly, clouds drift across, balloons and kites bob. Pictures that already have their own motion are left alone.
   const TREE = /tree|palm|pine|bush|flower|tulip|cactus|vine|weed|coral|plant|grass|tuft|lotus|mushroom|banana|mango/i;
@@ -717,6 +720,11 @@ export function buildWorld(id) {
   const info = BUILD[id](group);
   group.visible = false;
   const life = decorate(id, group, info.water);
+  // performance (2026-12-17): the still plain meshes of the place (hills, hundreds of tiny balls, fences...) become a few big ones.
+  // What moves is found by running the place's own animation at a few times; it is left alone.
+  const moving = findMoving([group], (dt, t) => { info.update(dt, t); life(dt, t); });
+  bakeStatics(group, [group], { skip: (o) => moving.has(o) });
+  bakeClusters([group], moving);
   // A seam for the walk between places: while two worlds slide past each other, each one is cut by a vertical plane that moves
   // with the scroll (the old world keeps what is left of it, the new one what is right of it), so the two floors never overlap
   // (no flicker where both are at the same height, no colour pop at the end). Off = nothing is cut. The sky (first child) is not cut.

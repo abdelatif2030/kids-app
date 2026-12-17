@@ -3860,7 +3860,7 @@ void main() {
 .lmz-pad [data-d="1"]{grid-column:3;grid-row:2}
 .lmz-pad [data-d="2"]{grid-column:2;grid-row:3}
 .lmz-pad .lmz-hintbtn{grid-column:2;grid-row:2;transform:scale(.8)}
-`,mc={start(i,t,e){document.getElementById("lmz-style")||document.head.append(Yt("style",{id:"lmz-style"},g0));let n=new pc(i,t||{},e);return mc.last=n,{dispose:()=>n.dispose(),pause:()=>n.pause()}}};window.LearnMaze=mc;var D0=mc;})();
+`,mc={start(i,t,e){document.getElementById("lmz-style")||document.head.append(Yt("style",{id:"lmz-style"},g0));let n=new pc(i,t||{},e);return mc.last=n,{dispose:()=>n.dispose(),pause:()=>n.pause()}}};window.LearnMaze=mc;var F0=mc;})();
 /*! Bundled license information:
 
 three/build/three.module.js:

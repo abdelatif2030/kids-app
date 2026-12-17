@@ -2,6 +2,7 @@
 // vehicles in a bright glossy toy style. Every model stands on y = 0, fits in about 0.9 x 0.9 x 0.9 and faces +z.
 // makeItem(id) returns a THREE.Group. Words for each id are in words.js.
 import * as THREE from 'three';
+import { mergeRigid } from './bake.js';
 
 const cache = new Map();
 export function mat(color, rough = 0.45) {
@@ -299,6 +300,7 @@ export function makeItem(id) {
   const outer = new THREE.Group();
   const inner = new THREE.Group();
   (BUILD[id] || BUILD.ball)(inner);
+  mergeRigid(inner, (o) => o === inner.userData.prop); // performance: the model's still parts become a few meshes (a spinning propeller stays apart)
   outer.add(inner);
   outer.userData.id = id;
   outer.userData.inner = inner;
