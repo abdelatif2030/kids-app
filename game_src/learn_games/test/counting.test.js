@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { maxFor, maxCountFor, makeRounds, optionsFor, CountPlay, askText, ROUNDS } from '../src/counting/sim.js';
+import { maxSumFor, maxFor, maxCountFor, makeRounds, optionsFor, CountPlay, askText, ROUNDS } from '../src/counting/sim.js';
 
 test('bigger numbers for older children; age 4 has no count-the-apples rounds', () => {
   assert.equal(maxFor(4), 3); assert.equal(maxFor(5), 6); assert.equal(maxFor(6), 10);
@@ -8,7 +8,7 @@ test('bigger numbers for older children; age 4 has no count-the-apples rounds', 
     for (const age of [4, 5, 6]) {
       const r = makeRounds(age, s);
       assert.equal(r.length, ROUNDS);
-      r.forEach((x) => { assert.ok(x.n >= 1 && x.n <= (x.mode === 'count' ? maxCountFor(age) : maxFor(age))); });
+      r.forEach((x) => { assert.ok(x.n >= 1 && x.n <= (x.mode === 'count' ? maxCountFor(age) : x.mode === 'add' || x.mode === 'sub' ? maxSumFor(age) : maxFor(age))); });
       if (age === 4) assert.ok(r.every((x) => x.mode === 'give'));
       else assert.ok(r.some((x) => x.mode === 'count'));
     }

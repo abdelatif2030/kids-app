@@ -4,8 +4,14 @@
 //  • "count" rounds (ages 5-6): some apples sit in the basket and the app asks "how many apples?"; the child taps the
 //    number card. A wrong card only wobbles ("count with me": the apples are counted aloud); after two misses the right
 //    card glows.
-// Ages: 4 → numbers 1-3 (all give), 5 → up to 6, 6 → up to 10. Five rounds; skill 'counting'; one event per round.
+//  • "add" / "sub" rounds (ages 5-8): "two plus three equals how many?" — two groups of apples sit on the table and the app
+//    says the numbers with the words «زائد»/«ناقص»/«يساوي» (all recorded clips that already exist); for a subtraction
+//    some of the apples leave. The child taps the number card. A wrong card only wobbles and the apples are counted aloud
+//    (the groups joined, or what is left); after two misses the right card glows. Age 5 stays within 10, ages 6-8 within 20.
+// Ages: 4 → numbers 1-3 (all give), 5 → up to 6, 6 → up to 10. Eight rounds; skills 'counting' (give/count), 'addition',
+// 'subtraction'; one event per round. Ages 1-4 never see the sum rounds.
 import { rng } from '../maze/sim.js';
+import { NUMBERS } from '../kit/words.js';
 
 export const ROUNDS = 8;
 export const maxFor = (age) => (age <= 4 ? 3 : age === 5 ? 6 : 10);
@@ -19,12 +25,58 @@ export function askText(n) {
   return `هات ${NUM[n]} تفاحات`;
 }
 export const COUNT_Q = 'كام تفاحة؟';
-export const NUM = ['', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية', 'تسعة', 'عشرة'];
+export const NUM = ['', ...NUMBERS.slice(0, 20).map((x) => x[0])]; // 1-20 (the number words that have recorded clips)
+
+/** The largest result of a sum / difference: ten for a five-year-old, twenty for six to eight. */
+export const maxSumFor = (age) => (age <= 5 ? 10 : 20);
+export const hasSums = (age) => age >= 5;
+export const OP = { add: 'زائد', sub: 'ناقص', eq: 'يساوي', q: 'كام؟' };
+/** The sentence as a list of recorded clips, in order (each item is one clip that already exists). */
+export function sumClips(c) {
+  if (c.mode === 'add') return [NUM[c.a], OP.add, NUM[c.b], OP.eq, OP.q];
+  return [NUM[c.a], OP.sub, NUM[c.b], OP.eq, OP.q];
+}
+export function sumText(c) { return `${NUM[c.a]} ${c.mode === 'add' ? '+' : '−'} ${NUM[c.b]} = ؟`; }
+const MODES_5PLUS = ['give', 'count', 'give', 'count', 'add', 'sub', 'add', 'sub'];
+
+function pickSum(mode, age, r, prev) {
+  const cap = maxSumFor(age);
+  const older = age >= 7;
+  for (let t = 0; t < 60; t++) {
+    let a, b;
+    if (mode === 'add') {
+      const hi = Math.min(10, cap - 1);
+      a = 1 + Math.floor(r() * hi);
+      b = 1 + Math.floor(r() * hi);
+      if (a + b > cap) continue;
+      if (older && t < 40 && a + b <= 10) continue; // seven and eight: mostly the sums that cross ten
+    } else {
+      a = 2 + Math.floor(r() * (cap - 1));
+      b = 1 + Math.floor(r() * (a - 1));
+      if (older && t < 40 && a <= 10) continue;
+    }
+    if (prev && prev.a === a && prev.b === b) continue;
+    return { a, b, n: mode === 'add' ? a + b : a - b };
+  }
+  return mode === 'add' ? { a: 2, b: 3, n: 5 } : { a: 5, b: 2, n: 3 };
+}
 
 export function makeRounds(age, seed) {
   const r = rng(seed);
   const out = [];
   const modes = COUNT_ROUNDS(age);
+  if (hasSums(age)) {
+    let prev;
+    for (let i = 0; i < ROUNDS; i++) {
+      const mode = MODES_5PLUS[i];
+      if (mode === 'add' || mode === 'sub') { const x = pickSum(mode, age, r, prev); prev = x; out.push({ mode, ...x }); continue; }
+      const max = mode === 'count' ? maxCountFor(age) : maxFor(age);
+      let n, tries = 0;
+      do { n = 1 + Math.floor(r() * max); tries++; } while (tries < 20 && (out.length && out[out.length - 1].n === n || (max > 1 && n === 1 && i > 0 && r() < 0.5)));
+      out.push({ mode, n });
+    }
+    return out;
+  }
   for (let i = 0; i < ROUNDS; i++) {
     const max = modes.includes(i) ? maxCountFor(age) : maxFor(age);
     let n;
@@ -44,6 +96,16 @@ export function optionsFor(age, n, seed, cap = maxCountFor(age)) {
   return [n, pool[0], pool[1]].sort((a, b) => a - b);
 }
 
+/** Three number cards for a sum: the answer and two near it, never above the cap, never below one. */
+export function optionsMath(n, cap, seed) {
+  const r = rng(seed);
+  const pool = [];
+  for (let d = -3; d <= 3; d++) if (d && n + d >= 1 && n + d <= cap) pool.push(n + d);
+  pool.sort(() => r() - 0.5);
+  pool.sort((x, y) => Math.abs(x - n) - Math.abs(y - n) + (r() - 0.5) * 2); // the near ones first, a little shuffled
+  return [n, pool[0], pool[1]].sort((a, b) => a - b);
+}
+
 export class CountPlay {
   constructor(age, seed = Date.now()) {
     this.age = age;
@@ -55,8 +117,14 @@ export class CountPlay {
   }
   get finished() { return this.round >= this.rounds.length; }
   get cur() { return this.finished ? null : this.rounds[this.round]; }
-  get options() { return this.cur && this.cur.mode === 'count' ? optionsFor(this.age, this.cur.n, this.seed + this.round * 31) : []; }
-  get hint() { return this.cur && this.cur.mode === 'count' && this.misses >= 2 ? this.cur.n : null; }
+  get options() {
+    const c = this.cur;
+    if (!c) return [];
+    if (c.mode === 'count') return optionsFor(this.age, c.n, this.seed + this.round * 31);
+    if (c.mode === 'add' || c.mode === 'sub') return optionsMath(c.n, maxSumFor(this.age), this.seed + this.round * 31);
+    return [];
+  }
+  get hint() { return this.cur && this.cur.mode !== 'give' && this.misses >= 2 ? this.cur.n : null; }
 
   /** One apple into the basket (give round): {k, done, finished}. */
   pick() {
@@ -70,7 +138,7 @@ export class CountPlay {
   /** A number card (count round). */
   choose(v) {
     const c = this.cur;
-    if (!c || c.mode !== 'count') return null;
+    if (!c || c.mode === 'give') return null;
     if (v !== c.n) { this.misses++; return { ok: false, firstMiss: this.misses === 1 }; }
     const ev = { ok: true, first: this.misses === 0, n: c.n };
     this._next(ev);

@@ -4,14 +4,17 @@
 //    ("one... two... three"); at the number asked the shopkeeper cheers.
 //  • Older children also get "how many apples?": apples sit in the basket, the app counts them aloud, and the child taps
 //    the number card. A wrong card only wobbles and the apples are counted aloud again; after two the right card glows.
-// Five rounds; skill 'counting'; the learning star the first time.
+//  • Ages 5-8 also get "two plus three equals how many?" (two groups of apples, the app says the numbers and «زائد»/
+//    «يساوي», from clips that already exist; within 10 for five, within 20 for six to eight) and "five minus two..." (some
+//    apples hop away). The child taps the number card; wrong = wobble + the apples counted aloud, no loss.
+// Eight rounds (the last four are the sums); skill 'counting'; the learning star the first time.
 import * as THREE from 'three';
 import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { NUMBERS } from '../kit/words.js';
 import { makeItem } from '../kit/toys3d.js';
 import { Stage, M, canvasTex, labelTex } from '../kit/stage3d.js';
-import { CountPlay, askText, COUNT_Q } from './sim.js';
+import { CountPlay, askText, COUNT_Q, sumClips, sumText } from './sim.js';
 
 const TEXT = {
   title: ['الحساب والعدّ', 'Counting at the Market'],
@@ -34,6 +37,13 @@ const SLOT = (k, big = false) => (big
   ? new THREE.Vector3(BASKET.x - 0.95 + (k % 5) * 0.48, 0.9 + Math.floor(k / 5) * 0.5, BASKET.z - 0.4 + (k % 2) * 0.45)
   : new THREE.Vector3(BASKET.x - 0.85 + (k % 4) * 0.57, 0.9 + Math.floor(k / 4) * 0.62, BASKET.z - 0.35 + (k % 2) * 0.4));
 
+/** Apples in two blocks of ten (5 x 2): block 0 on the left, block 1 to its right, a gap between for the plus sign. */
+const GRID = (i) => {
+  const block = Math.floor(i / 10), w = i % 10;
+  return new THREE.Vector3(-6.4 + block * 4.4 + (w % 5) * 0.74, 1.18, -1.0 + Math.floor(w / 5) * 0.8);
+};
+const SUM_SKILL = { count: 'counting', add: 'addition', sub: 'subtraction' };
+
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_MARKET });
@@ -43,6 +53,7 @@ class Game {
     this.apples = [];
     this.cards = [];
     this.flights = [];
+    this.extras = [];
     sh.fonts().then(() => sh.titleCard(sh.t('title'), '🍎🧺🔢', () => this._start()));
     this.st.onFrame((dt, time) => this._frame(dt, time));
   }
@@ -130,16 +141,19 @@ class Game {
   _clearApples() {
     for (const a of this.apples) this.st.scene.remove(a.m);
     for (const c of this.cards) this.st.scene.remove(c.g);
+    for (const e of this.extras) this.st.scene.remove(e);
+    this.extras = [];
+    clearTimeout(this._lt);
     this.apples = [];
     this.cards = [];
     this.flights = [];
   }
 
   _start() {
-    this.play = new CountPlay(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.play = new CountPlay(Math.max(2, Math.min(8, Number(this.sh.cfg.age) || 5)), Math.floor(Math.random() * 1e9)); // the kit clamps its age to 6: sums for 7 and 8 use the real age
     const sh = this.sh;
     sh.clear();
-    this.lightDots = sh.topBar(5, '🍎');
+    this.lightDots = sh.topBar(this.play.rounds.length, '🍎');
     this.lightDots(0);
     this.sign = h('div', { class: 'lc-sign' });
     this.signText = h('span');
@@ -168,6 +182,8 @@ class Game {
       }
       this.signText.textContent = askText(c.n);
       this.st.setPicks(this.apples.map((a) => ({ hit: a.hit })), (id) => this._pickApple(Number(id.slice(1))));
+    } else if (c.mode === 'add' || c.mode === 'sub') {
+      this._askSum(c);
     } else {
       // n apples already in the basket; three number cards on the table
       const big = c.n > 10;
@@ -202,6 +218,7 @@ class Game {
       this.signText.textContent = COUNT_Q;
       this.st.setPicks(this.cards.map((x) => ({ hit: x.hit })), (id) => this._choose(Number(id.slice(1))));
     }
+    if (c.mode === 'add' || c.mode === 'sub') this.signText.textContent = sumText(c);
     this.st.focus = null;
     this.sign.classList.remove('pop');
     void this.sign.offsetWidth;
@@ -209,9 +226,73 @@ class Game {
     this._say();
   }
 
+  /** A sum: groups of apples on the table (a, and b next to it; for a subtraction only a, b of them leave) and three number cards in front. */
+  _askSum(c) {
+    const total = c.mode === 'add' ? c.a + c.b : c.a;
+    for (let i = 0; i < total; i++) {
+      const m = makeItem('apple');
+      m.scale.setScalar(0.95);
+      // an addition: the second group starts in block 1; a subtraction: one group of a (ten, then the rest in block 1)
+      m.position.copy(GRID(c.mode === 'add' && i >= c.a ? 10 + (i - c.a) : i));
+      m.traverse((o) => { o.castShadow = true; });
+      this.st.add(m);
+      this.apples.push({ m, in: false, bob: Math.random() * 6 });
+    }
+    if (c.mode === 'add') {
+      const sign = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 0.85), new THREE.MeshBasicMaterial({ map: labelTex('+', { size: 200, color: '#e8302a' }), transparent: true }));
+      sign.rotation.x = -1.0;
+      sign.position.set(-2.72, 1.5, -0.4);
+      this.st.add(sign);
+      this.extras.push(sign);
+    }
+    c.left = false;
+    this.cards = [];
+    this.play.options.forEach((v, i) => {
+      const g = new THREE.Group();
+      const card = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.2, 1.5), M(0xffffff, { roughness: 0.4 }));
+      card.castShadow = true;
+      const face = new THREE.Mesh(new THREE.PlaneGeometry(1.4, 1.3), new THREE.MeshBasicMaterial({ map: labelTex(this.sh.T.num(v), { size: 200, color: ['#e8302a', '#2a8ae8', '#2aa84a'][i % 3] }), transparent: true }));
+      face.rotation.x = -Math.PI / 2;
+      face.position.y = 0.11;
+      const glow = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.12, 1.9), new THREE.MeshBasicMaterial({ color: 0xfff27a, transparent: true, opacity: 0 }));
+      glow.position.y = -0.02;
+      const hit = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 1.8), new THREE.MeshBasicMaterial({ visible: false }));
+      hit.userData.id = 'v' + v;
+      g.add(glow, card, face, hit);
+      g.position.set(-3.4 + i * 2.3, 1.45, 1.2);
+      g.rotation.x = 0.55; // leans up toward the camera so the number reads
+      this.st.add(g);
+      this.cards.push({ g, v, hit, glow, wig: 0, sum: true });
+    });
+    this.st.setPicks(this.cards.map((x) => ({ hit: x.hit })), (id) => this._choose(Number(id.slice(1))));
+    if (c.mode === 'sub') this._lt = setTimeout(() => this._leave(), 3200); // in case the voice is off: the apples still leave
+  }
+
+  /** The apples that go away in a subtraction hop off the table and vanish (the last b of the group). */
+  _leave() {
+    const c = this.play && this.play.cur;
+    if (!c || c.mode !== 'sub' || c.left) return;
+    c.left = true;
+    for (let i = c.a - c.b; i < c.a; i++) {
+      const a = this.apples[i];
+      if (!a) continue;
+      a.in = true;
+      this.flights.push({ a, from: a.m.position.clone(), to: a.m.position.clone().add(new THREE.Vector3(2.2 + (i % 3) * 0.6, 3.6, -3)), t: -(i - (c.a - c.b)) * 0.12, vanish: true });
+    }
+    this.sh.sound.play('drop');
+  }
+
+  /** Voice beat i of the sum sentence ("a", "plus", "b", "equals", "how many?"): the matching group hops. */
+  _sumBeat(c, i) {
+    if (!this.play || this.play.cur !== c) return;
+    const hop = (from, to) => { for (let k = from; k < to; k++) if (this.apples[k] && !this.apples[k].in) this.apples[k].jump = 0.4; };
+    if (c.mode === 'add') { if (i === 0) hop(0, c.a); else if (i === 2) hop(c.a, c.a + c.b); else if (i === 3) hop(0, c.a + c.b); } else if (i === 0) hop(0, c.a); else if (i === 2) this._leave();
+  }
+
   _say() {
     this.sh.sound.play('sparkle');
     const c = this.play.cur;
+    if (c.mode === 'add' || c.mode === 'sub') { this.sh.speak(sumClips(c), (i) => this._sumBeat(c, i)); return; }
     this.sh.speak(c.mode === 'give' ? askText(c.n) : COUNT_Q);
   }
 
@@ -245,14 +326,34 @@ class Game {
       card.wig = 0.6;
       this.sh.sound.play('bump');
       this.sh.say(this.sh.t('no'), false, 2);
-      if (ev.firstMiss) this.sh.round('counting', false, String(c.n));
+      if (ev.firstMiss) this.sh.round(SUM_SKILL[c.mode], false, this._detail(c));
+      if (c.mode !== 'count') this._leave(); // a subtraction: show what is left
       this._countAloud(c.n, 500);
       return;
     }
-    if (ev.first) this.sh.round('counting', true, String(c.n));
+    if (ev.first) this.sh.round(SUM_SKILL[c.mode], true, this._detail(c));
     this.st.mode = 'found';
     this.st.setPicks([], null);
+    if (c.mode === 'add' || c.mode === 'sub') { this._leave(); this._gather(c, ev); return; }
     this._countAloud(c.n, 300, () => this._celebrate(ev, 400));
+  }
+
+  _detail(c) { return c.mode === 'add' ? `${c.a}+${c.b}` : c.mode === 'sub' ? `${c.a}-${c.b}` : String(c.n); }
+
+  /** The right answer of a sum: the apples that are left on the table hop into the basket one by one, counted aloud. */
+  _gather(c, ev) {
+    clearTimeout(this._ct);
+    this._ct = setTimeout(() => {
+      const big = c.n > 10;
+      const words = NUMBERS.slice(0, c.n).map((x) => x[0]);
+      this.sh.speak(words, (i) => {
+        const a = this.apples[i];
+        if (!a) return;
+        a.in = true;
+        this.flights.push({ a, from: a.m.position.clone(), to: SLOT(i, big).add(new THREE.Vector3(0, 1.12 - 0.3 + 0.1, 0)), t: 0 });
+        this.sh.sound.play('drop');
+      }, () => this._celebrate(ev, 300));
+    }, 700);
   }
 
   /** Counts the apples in the basket aloud, lighting each in turn. */
@@ -297,17 +398,18 @@ class Game {
     }
     for (let i = this.flights.length - 1; i >= 0; i--) {
       const f = this.flights[i];
-      f.t += dt / 0.55;
-      const k = Math.min(1, f.t);
+      f.t += dt / (f.vanish ? 0.9 : 0.55);
+      const k = Math.max(0, Math.min(1, f.t));
       f.a.m.position.lerpVectors(f.from, f.to, k);
-      f.a.m.position.y += Math.sin(k * Math.PI) * 1.8;
+      f.a.m.position.y += Math.sin(k * Math.PI) * (f.vanish ? 0.6 : 1.8);
       f.a.m.rotation.z = Math.sin(k * Math.PI) * 0.5;
-      if (k >= 1) { f.a.m.rotation.z = 0; this.flights.splice(i, 1); }
+      if (f.vanish) f.a.m.scale.setScalar(Math.max(0.001, 0.95 * (1 - k * k)));
+      if (k >= 1) { f.a.m.rotation.z = 0; if (f.vanish) f.a.m.visible = false; this.flights.splice(i, 1); }
     }
     for (const c of this.cards) {
       const on = c.v === hint || (fid && fid === 'v' + c.v);
       c.glow.material.opacity = on ? 0.6 + Math.sin(time * 6) * 0.2 : 0;
-      c.g.position.y = 1.35 + (on ? Math.sin(time * 5) * 0.05 : 0);
+      c.g.position.y = (c.sum ? 1.45 : 1.35) + (on ? Math.sin(time * 5) * 0.05 : 0);
       if (c.wig > 0) { c.wig -= dt; c.g.rotation.z = Math.sin(c.wig * 40) * 0.25 * c.wig; } else c.g.rotation.z = 0;
     }
     for (const a of this.apples) if (a.hit && !a.in && fid === a.hit.userData.id) a.m.position.y += 0.15 + Math.sin(time * 8) * 0.05;
@@ -322,6 +424,7 @@ class Game {
 
   dispose() {
     clearTimeout(this._ct);
+    clearTimeout(this._lt);
     this.st.dispose();
     this.sh.dispose();
   }
