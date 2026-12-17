@@ -63,7 +63,7 @@ function cached(key, make) {
 }
 export const tileTexture = (look) => cached(`t${look.tile}`, () => tileTex(look));
 export const brickTexture = (look, lit = false) => cached(`b${look.brick}${lit}`, () => brickTex(look, lit));
-export function clearTextures() { for (const t of texCache.values()) t.dispose(); texCache.clear(); }
+export function clearTextures() { for (const t of texCache.values()) t.dispose(); texCache.clear(); clearBuildingMaterials(); }
 
 function tileTex(look) {
   const c = document.createElement('canvas');
@@ -574,24 +574,35 @@ export function makeRoof(W, D, look) {
   return g;
 }
 
+// perf: the brick/tile materials are shared and each face's texture repeat is baked into its UVs (it used to be one cloned
+// texture + one draw call per face), so the whole city can be merged into a few draws. The hidden bottom face is dropped.
+const bMats = new Map();
+function buildingMat(kind, look, lit) {
+  const key = `${kind}${kind === 'b' ? look.brick : look.tile}${lit}`;
+  if (!bMats.has(key)) bMats.set(key, new THREE.MeshLambertMaterial({ map: kind === 'b' ? brickTexture(look, lit) : tileTexture(look) }));
+  return bMats.get(key);
+}
+export function clearBuildingMaterials() { for (const m of bMats.values()) { if (m.map) m.map.dispose(); m.dispose(); } bMats.clear(); }
+
 /** One city building: a brick box with windows and a few things on its roof. */
 export function makeBuilding(w, h, d, look, seed = 0, lit = false) {
   const g = new THREE.Group();
-  const tex = brickTexture(look, lit);
-  const m = [];
-  for (const [ww] of [[d], [d], [w], [w]]) {
-    const t = tex.clone();
-    t.needsUpdate = true;
-    t.repeat.set(ww / 4, h / 4);
-    m.push(new THREE.MeshLambertMaterial({ map: t }));
-  }
-  const tiles = tileTexture(look);
-  tiles.repeat.set(w / 4, d / 4);
-  const roofM = new THREE.MeshLambertMaterial({ map: tiles });
-  const mats = [m[0], m[1], roofM, roofM, m[2], m[3]];
-  const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats);
-  b.position.y = -h / 2;
-  g.add(b);
+  const box0 = new THREE.BoxGeometry(w, h, d);
+  const uv = box0.attributes.uv;
+  const rep = [[d / 4, h / 4], [d / 4, h / 4], [w / 4, d / 4], [w / 4, d / 4], [w / 4, h / 4], [w / 4, h / 4]]; // px nx py ny pz nz
+  for (let f = 0; f < 6; f++) for (let i = 0; i < 4; i++) uv.setXY(f * 4 + i, uv.getX(f * 4 + i) * rep[f][0], uv.getY(f * 4 + i) * rep[f][1]);
+  const idx = box0.index.array;
+  const part = (faces, material) => {
+    const out = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal', 'uv']) out.setAttribute(k, box0.attributes[k]);
+    const arr = new Uint16Array(faces.length * 6);
+    faces.forEach((f, j) => arr.set(idx.subarray(f * 6, f * 6 + 6), j * 6));
+    out.setIndex(new THREE.BufferAttribute(arr, 1));
+    const m = new THREE.Mesh(out, material);
+    m.position.y = -h / 2; m.userData.texBake = true;
+    return m;
+  };
+  g.add(part([0, 1, 4, 5], buildingMat('b', look, lit)), part([2], buildingMat('t', look, false)));
   const cap = mat(look.snow ? 0xffffff : look.cap);
   for (const [x, z, ww, dd] of [[0, -d / 2, w, 0.4], [0, d / 2, w, 0.4], [-w / 2, 0, 0.4, d], [w / 2, 0, 0.4, d]]) g.add(box(ww, 0.4, dd, cap, x, 0.2, z));
   const r = (k) => ((Math.sin(seed * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;

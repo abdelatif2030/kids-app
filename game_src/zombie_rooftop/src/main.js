@@ -114,6 +114,25 @@ function bakeInto(group, skip = []) {
   if (geos.length) group.add(new THREE.Mesh(mergeGeometries(geos), vcMat));
 }
 
+/** perf: merges the textured building faces (`userData.texBake`) that share a material into one mesh per material. */
+function bakeTextured(group) {
+  group.updateMatrixWorld(true);
+  const inv = group.matrixWorld.clone().invert();
+  const by = new Map();
+  group.traverse((o) => {
+    if (!o.isMesh || !o.userData.texBake) return;
+    const g = o.geometry.clone();
+    g.applyMatrix4(inv.clone().multiply(o.matrixWorld));
+    if (!by.has(o.material)) by.set(o.material, []);
+    by.get(o.material).push(g);
+    o.userData.texDone = true;
+  });
+  const gone = [];
+  group.traverse((o) => { if (o.userData.texDone) gone.push(o); });
+  for (const o of gone) { o.parent.remove(o); o.geometry.dispose(); }
+  for (const [m, list] of by) { const merged = mergeGeometries(list); list.forEach((g) => g.dispose()); const mesh = new THREE.Mesh(merged, m); group.add(mesh); }
+}
+
 const zombieTemplates = new Map();
 let ZPICS = {};
 // The ghouls are the owner's painted pictures (cute costumed sprites). The old
@@ -366,6 +385,7 @@ class Game {
     street.position.y = -70;
     city.add(street);
     bakeInto(city);
+    bakeTextured(city);
     w.add(city);
     // special pieces for each look
     this.crane = null;
