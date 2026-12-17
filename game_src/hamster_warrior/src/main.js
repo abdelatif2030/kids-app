@@ -104,7 +104,7 @@ const dirtTex = () => cached('dirt', () => canvasTex(256, 256, (g, w, hh) => {
 const grassTex = () => cached('grass', () => canvasTex(256, 256, (g, w, hh) => { g.fillStyle = '#58b43a'; g.fillRect(0, 0, w, hh); const r = rng(5); for (let i = 0; i < 1400; i++) { g.strokeStyle = `rgba(${40 + r() * 50},${130 + r() * 70},${30 + r() * 30},.35)`; g.lineWidth = 1 + r() * 2; const x = r() * w, y = r() * hh; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y - 4 - r() * 8); g.stroke(); } }, true));
 
 const cardPlane = new THREE.PlaneGeometry(1.25, 1.7);
-const cardMats = new Map(); const cardMat = (v) => { if (!cardMats.has(v)) cardMats.set(v, new THREE.MeshBasicMaterial({ map: cardTex(v), transparent: true, side: THREE.DoubleSide })); return cardMats.get(v); };
+const cardMats = new Map(); const cardMat = (v) => { if (!cardMats.has(v)) cardMats.set(v, new THREE.MeshBasicMaterial({ map: cardTex(v), transparent: true, side: THREE.DoubleSide, forceSinglePass: true })); return cardMats.get(v); };
 let _coinMat = null; const coinMat = () => (_coinMat || (_coinMat = new THREE.MeshLambertMaterial({ map: coinTex(), emissive: 0x6a4a00 })));
 let _ped = null; // the stone pedestal (two parts) baked once into one mesh and shared by every card
 function pedestal() { if (!_ped) { const t = new THREE.Group(); t.add(mesh(geo.cyl, M(0x9a9aa4), 0, 0.3, 0, 1.5, 0.6, 1.5), mesh(geo.cyl, M(0xb8b8c4), 0, 0.62, 0, 1.2, 0.08, 1.2)); bakeColors(t); _ped = t.children[0]; } return new THREE.Mesh(_ped.geometry, _ped.material); }
@@ -298,7 +298,7 @@ class Game {
       }
       g.position.set(-t.x, 0, t.z); g.matrixAutoUpdate = false; g.updateMatrix(); this.world.add(g); this.objs.set(t.id, g);
     }
-    this.coinInst = null; this.coinThings = coins;
+    this.coinInst = null; this.coinThings = coins; this._coinHid = null;
     if (coins.length) {
       this.coinInst = new THREE.InstancedMesh(geo.cyl, coinMat(), coins.length); this.coinInst.frustumCulled = false; this.coinInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       this._coinMatrices(0); this.world.add(this.coinInst);
@@ -314,11 +314,15 @@ class Game {
   /** Spinning coins: one instanced mesh, matrices rewritten each frame only for coins that are not collected and near the hero. */
   _coinMatrices(zr) {
     const inst = this.coinInst; if (!inst) return; const d = this._cd || (this._cd = new THREE.Object3D()); const a = this.clock * 3;
-    this.coinThings.forEach((t, i) => {
-      if (t.done || t.z - zr > 160 || t.z - zr < -15) d.scale.setScalar(0); else { d.position.set(-t.x, 0.9, t.z); d.scale.set(0.8, 0.14, 0.8); d.rotation.set(Math.PI / 2, 0, a); }
-      d.updateMatrix(); inst.setMatrixAt(i, d.matrix);
-    });
-    inst.instanceMatrix.needsUpdate = true;
+    const hid = this._coinHid && this._coinHid.length === this.coinThings.length ? this._coinHid : (this._coinHid = new Uint8Array(this.coinThings.length)); // perf: a hidden coin is written once, not every frame
+    let dirty = false; const th = this.coinThings;
+    for (let i = 0; i < th.length; i++) {
+      const t = th[i];
+      if (t.done || t.z - zr > 160 || t.z - zr < -15) { if (hid[i] === 1) continue; hid[i] = 1; d.scale.setScalar(0); d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); }
+      else { hid[i] = 0; d.position.set(-t.x, 0.9, t.z); d.scale.set(0.8, 0.14, 0.8); d.rotation.set(Math.PI / 2, 0, a); }
+      d.updateMatrix(); inst.setMatrixAt(i, d.matrix); dirty = true;
+    }
+    if (dirty) inst.instanceMatrix.needsUpdate = true;
   }
 
   // ------------------------------------------------------------------------------------------------------------------- screens
