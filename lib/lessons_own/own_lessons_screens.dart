@@ -324,7 +324,10 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
   Timer? _next; // the next lesson starts by itself a moment after one ends
   Timer? _hide; // landscape: the controls fade away a moment after the video plays
   bool _ctl = true;
-  static bool _fillScreen = false; // landscape: false = the whole picture, true = fill the screen (crops)
+  // On a wide screen: null = automatic (a landscape cut fills the screen edge to edge, a tall one is shown whole); the corner
+  // button sets it by hand (true = fill the screen and crop, false = the whole picture).
+  static bool? _fillPref;
+  bool _fillNow(VideoPlayerValue v) => _fillPref ?? (v.aspectRatio > 1);
   final _played = Stopwatch(); // time the video was really playing (not dragged)
   final _session = SessionManager.instance;
 
@@ -559,9 +562,10 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
                   ]),
                 ),
               );
-    // A tall (portrait) lesson on a wide screen: the video fills the whole screen and the controls float over it.
+    // A wide screen (phone held sideways, tablet, browser): the video fills the whole screen and the controls float over it
+    // (the landscape cut fills it edge to edge; a tall one is shown whole, or cropped with the corner button).
     final size = MediaQuery.sizeOf(context);
-    if (ready && size.width > size.height && v.aspectRatio > 0 && v.aspectRatio < 1) {
+    if (ready && size.width > size.height && v.aspectRatio > 0) {
       final show = _ctl || !v.isPlaying;
       return Scaffold(
         backgroundColor: const Color(0xFF1B1238),
@@ -574,9 +578,9 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
             if (show)
               IconButton(
                 key: const ValueKey('player_fit'),
-                tooltip: _fillScreen ? tr2('الصورة كاملة', 'Show the whole picture') : tr2('املأ الشاشة', 'Fill the screen'),
-                onPressed: () => setState(() => _fillScreen = !_fillScreen),
-                icon: Icon(_fillScreen ? Icons.fit_screen_rounded : Icons.zoom_out_map_rounded),
+                tooltip: _fillNow(v) ? tr2('الصورة كاملة', 'Show the whole picture') : tr2('املأ الشاشة', 'Fill the screen'),
+                onPressed: () => setState(() => _fillPref = !_fillNow(v)),
+                icon: Icon(_fillNow(v) ? Icons.fit_screen_rounded : Icons.zoom_out_map_rounded),
               ),
           ],
           title: show ? Text(_lesson.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)) : null,
@@ -599,11 +603,11 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
             children: [
               // Default: the WHOLE picture at full height (nothing is cut). The corner button switches to filling the screen,
               // which crops the top and bottom of an upright video.
-              if (_fillScreen)
+              if (_fillNow(v))
                 ClipRect(
                   child: FittedBox(
                     fit: BoxFit.cover,
-                    alignment: const Alignment(0, -0.3),
+                    alignment: v.aspectRatio > 1 ? Alignment.center : const Alignment(0, -0.3),
                     child: SizedBox(width: v.size.width, height: v.size.height, child: VideoPlayer(c!)),
                   ),
                 )
