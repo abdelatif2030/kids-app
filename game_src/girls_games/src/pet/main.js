@@ -3,7 +3,7 @@
 // The character shows how it feels (hungry, muddy, towel, sleepy) and gets happy; nothing can go wrong, no timers, locks or coins.
 // When all four steps are done it gives a big hug and the child earns ONE star for finishing the round (never for time).
 import { h } from '../../../cozy_kit/ui.js';
-import { loadAll, makeStage } from '../kit/kit.js';
+import { loadAll, makeStage, isEasy, NUM_AR, NUM_EN } from '../kit/kit.js';
 
 export const CHARS = [
   { id: 'baby', ar: 'بيبي', en: 'Baby', emoji: '👶' },
@@ -21,6 +21,12 @@ export const PLACES = [
   { ar: 'غرفة البيبي', en: 'Nursery', emoji: '🍼' }, { ar: 'الجنينة', en: 'Garden', emoji: '🌳' }, { ar: 'الحمّام', en: 'Bathroom', emoji: '🛁' },
   { ar: 'الحظيرة', en: 'Barn', emoji: '🐄' }, { ar: 'الكوخ الدافي', en: 'Cozy cabin', emoji: '🏔️' }, { ar: 'غرفة قوس قزح', en: 'Rainbow room', emoji: '🌈' },
 ];
+
+/** What each friend likes to eat: three choices, none of them wrong. */
+export const FOODS = { baby: ['🍼', '🍌', '🥣'], kitten: ['🐟', '🥛', '🍗'], bunny: ['🥕', '🥬', '🍎'], puppy: ['🦴', '🍖', '🥩'] };
+/** The little game inside each care step: how many things to tap (ages 2-3 tap fewer). Feed is a choice of one. */
+export const MINI = { feed: { pick: true }, bath: { icon: '🫧', n: 3, easy: 2 }, brush: { icon: '🪮', n: 3, easy: 2 }, sleep: { icon: '⭐', n: 3, easy: 2 } };
+export const miniCount = (id, easy) => { const m = MINI[id]; return !m || m.pick ? 1 : (easy ? m.easy : m.n); };
 
 /** A day of care: ALL FOUR friends in turn (the one the child picked first), each with the four steps; ONE star at the end (owner 2026-11-22: levels were too short). */
 export class Journey {
@@ -58,6 +64,9 @@ const CSS = `
 .pt-step i{font-style:normal;font-size:calc(var(--u)*7)}
 .pt-step.next{animation:gkb 1.2s infinite;background:linear-gradient(180deg,#ffe88a,#ffb030)}
 .pt-step.done{background:linear-gradient(180deg,#bff5c8,#7ad88a);opacity:.85}
+.pt-mini{position:absolute;left:34%;transform:translateX(-50%);top:calc(var(--u)*24);z-index:8;display:flex;gap:calc(var(--u)*3);align-items:center;justify-content:center;flex-wrap:wrap;max-width:60%}
+.pt-mb{width:calc(var(--u)*15);height:calc(var(--u)*15);min-width:68px;min-height:68px;border-radius:50%;border:calc(var(--u)*.7) solid #fff;background:radial-gradient(circle at 35% 30%,#fff,#ffd8f0);font-size:calc(var(--u)*8);cursor:pointer;box-shadow:0 calc(var(--u)*.9) 0 rgba(160,40,120,.5);padding:0;animation:gkb 1.6s infinite;font-family:inherit}
+.pt-mb:nth-child(2){animation-delay:.3s}.pt-mb:nth-child(3){animation-delay:.6s}
 .pt-hint{position:absolute;left:34%;top:calc(var(--u)*15);transform:translateX(-50%);z-index:4;background:rgba(255,255,255,.92);border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.4) calc(var(--u)*3);font-weight:900;font-size:calc(var(--u)*4.2);color:#a82a78;max-width:45%;text-align:center}
 @media (max-aspect-ratio:1/1){.pt-pet{left:50%;height:calc(var(--u)*55);bottom:calc(var(--u)*40)}.pt-steps{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);display:flex;flex-direction:row;flex-wrap:wrap;justify-content:center;width:calc(var(--u)*94)}.pt-step{width:calc(var(--u)*22)}.pt-hint{left:50%}.pt-pick{flex-wrap:wrap;align-content:center}.pt-card{min-width:72px;height:calc(var(--u)*30)}}
 `;
@@ -66,7 +75,7 @@ class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = config.base || './'; this.disposed = false;
     if (!document.getElementById('pt-style')) document.head.append(h('style', { id: 'pt-style' }, CSS));
-    this.round = new Round(); this.char = null; this.pose = 'happy'; this.busy = false; this.journey = null;
+    this.easy = isEasy(config); this.round = new Round(); this.char = null; this.pose = 'happy'; this.busy = false; this.journey = null;
     const poses = ['happy', 'hungry', 'eating', 'bottle', 'muddy', 'bath', 'towel', 'brush', 'dressed', 'yawn', 'sleep', 'hug'];
     const names = [...CHARS.flatMap((c) => poses.map((p) => `${c.id}_${p}`)), 'care_01', 'care_05', 'care_08', 'care_11', 'bg_nursery', 'bg_garden'];
     loadAll(this.base, ['bgp_1', 'bgp_2', 'bgp_3', 'bgp_4', 'bgp_5', 'bgp_6', ...names, ...Array.from({ length: 12 }, (_, i) => `fairy_${String(i + 1).padStart(2, '0')}`)]).then((art) => { this.art = art; if (!this.disposed) this._build(); });
@@ -91,7 +100,7 @@ class Game {
     this.stage.say(this.en ? 'Pick a friend to take care of!' : 'اختاري صاحب تاخدي بالك منه!');
   }
 
-  _clear() { this.stage.layer.replaceChildren(); }
+  _clear() { this.miniEl = null; this.stage.layer.replaceChildren(); }
 
   _img(pose) { const im = this.art[`${this.char}_${pose}`]; return im ? im.src : null; }
 
@@ -122,14 +131,42 @@ class Game {
     if (nx) this.stage.say(this._t(nx.ask));
   }
 
+  /** The little game of a step: feed = choose a food; bath/brush/sleep = tap 2-3 things, each tap shows its number. Calls done() after the last tap. */
+  _mini(step, done) {
+    const clear = () => { if (this.miniEl) { this.miniEl.remove(); this.miniEl = null; } };
+    clear();
+    const wrap = h('div', { class: 'pt-mini' });
+    this.miniEl = wrap;
+    const n = miniCount(step.id, this.easy);
+    let left = n;
+    const ask = { feed: ['إيه الأكل اللي تحبه؟ اختاري!', 'What does she like? Choose!'], bath: ['فرقعي الفقاقيع!', 'Pop the bubbles!'], brush: ['سرّحي بالمشط!', 'Brush her!'], sleep: ['ولّعي النجوم!', 'Light the stars!'] }[step.id];
+    this.hintEl.textContent = this._t(ask); this.hintEl.style.display = '';
+    this.stage.say(this._t(ask));
+    const items = step.id === 'feed' ? FOODS[this.char] : Array.from({ length: n }, () => MINI[step.id].icon);
+    items.forEach((ic, k) => wrap.append(h('button', { class: 'pt-mb', 'aria-label': `${step.id} ${k + 1}`, onclick: (e) => {
+      const x = e.clientX, y = e.clientY;
+      this.stage.sparkle(x, y, 6);
+      left -= 1;
+      if (step.id !== 'feed') { const done_ = n - left; this.stage.count(x, y, done_); this.stage.say(this.en ? NUM_EN[done_] : NUM_AR[done_]); }
+      e.currentTarget.remove();
+      if (step.id === 'feed' || left <= 0) { clear(); done(x, y); }
+    } }, ic)));
+    this.stage.layer.append(wrap);
+  }
+
   _doStep(step, e) {
+    if (this.busy && this.miniEl) { this.miniEl.remove(); this.miniEl = null; this.busy = false; } // the child changed her mind: pick another step
     if (this.busy || this.round.done.has(step.id)) return;
     this.busy = true;
+    this._mini(step, (x, y) => this._finishStep(step, x, y));
+  }
+
+  _finishStep(step, x, y) {
     const res = this.journey.step(step.id);
     if (res === 'no') { this.busy = false; return; }
     if (res === 'friend' || res === 'star') this.post({ type: 'item', kind: 'friend', char: this.char });
     this._show(step.id === 'feed' && this.char === 'baby' ? 'bottle' : step.doing);
-    this.stage.sparkle(e.clientX, e.clientY, 8);
+    this.stage.sparkle(x, y, 8);
     this.stage.say(this._t(step.done));
     setTimeout(() => {
       if (this.disposed) return;

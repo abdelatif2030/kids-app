@@ -31,3 +31,10 @@ test('a robot cares for all four friends in turn starting from each one: a star 
     assert.equal(seen.size, 4); assert.equal(j.stars, 1); assert.equal(j.friendsDone, 0);
   }
 });
+
+test('mini games inside the care steps: feed is a choice of one among 3 foods, the others need 3 taps (2 for ages 2-3)', async () => {
+  const { FOODS, miniCount } = await import('../src/pet/main.js');
+  for (const c of CHARS) assert.equal(FOODS[c.id].length, 3);
+  assert.equal(miniCount('feed', false), 1); assert.equal(miniCount('bath', false), 3); assert.equal(miniCount('bath', true), 2);
+  assert.equal(miniCount('brush', false), 3); assert.equal(miniCount('sleep', true), 2);
+});

@@ -43,3 +43,13 @@ test('dress places: Nile garden and Alexandria beach are in', () => {
   assert.equal(PLACES[1].en, 'Nile garden party');
   assert.equal(PLACES[3].en, 'Alexandria beach party');
 });
+
+test('easy mode (ages 2-3): two looks make the star; surprise outfit is always complete; the 12 magic extras exist', async () => {
+  const { EASY_SHOW, MAGIC } = await import('../src/dress/main.js');
+  const o = new Outfit(EASY_SHOW);
+  for (let look = 1; look <= EASY_SHOW; look++) { o.surprise(() => 0.5); assert.equal(o.complete, true); assert.equal(o.party(), look < EASY_SHOW ? 'look' : 'star'); o.reset(); }
+  assert.equal(o.stars, 1);
+  o.surprise(() => 0.999999); assert.ok(o.worn.dress >= 1 && o.worn.dress <= 24);
+  assert.equal(MAGIC.length, 12); assert.equal(CATS.find((c) => c.id === 'magic').count, 12);
+  o.wear('magic', 3); assert.equal(o.worn.magic, 3); o.reset(); assert.equal(o.worn.magic, 0);
+});

@@ -218,3 +218,18 @@ test('Certification Sweep B: 4 chapters x 9 levels, distinct boards, per-level d
     assert.equal(vs.size, 9, `chapter ${ch.id} must use all 9 dressing variants`);
   }
 });
+
+test('easy mode (ages 2-3): every level is gentler (fewer kinds and triples, bigger sweets) and still solvable, with an 8-slot tray', async () => {
+  const { MAX_CAP, EASY_HELPERS } = await import('../src/sim.js');
+  for (let n = 1; n <= LEVELS; n++) {
+    const hard = levelParams(n); const easy = levelParams(n, true);
+    assert.ok(easy.kinds <= hard.kinds && easy.triples <= hard.triples && easy.size >= hard.size, `level ${n} easy is not harder`);
+    const lv = makeLevel(n, true);
+    assert.equal(lv.items.length, easy.triples * 3);
+    const path = solve(lv, MAX_CAP);
+    assert.ok(path, `easy level ${n} must be solvable`);
+    const g = new Game(lv, EASY_HELPERS, MAX_CAP); g.bonus = -1e9;
+    for (const id of topFirst(lv)) g.tap(id);
+    assert.equal(g.state, 'won', `easy level ${n} top-first wins`);
+  }
+});

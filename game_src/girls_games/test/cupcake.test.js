@@ -32,3 +32,17 @@ test('a robot works a whole shift in every bakery: three orders with more and mo
     assert.equal(sh.stars, 1);
   }
 });
+
+test('easy mode: two orders make the star; the friends hope for a cream colour but any colour works (bonus only when it matches)', async () => {
+  const { EASY_ORDERS, BATTERS, COLORS_PLUS } = await import('../src/cupcake/main.js');
+  const sh = new Shift(1, EASY_ORDERS);
+  for (let n = 0; n < EASY_ORDERS; n++) {
+    const o = sh.order; o.setWish(3);
+    for (const s of STEPS) assert.equal(o.do(s.id, s.id === 'frost' ? 3 : 0), true);
+    assert.equal(o.perfect, true);
+    for (let g = 0; g < o.guests; g++) o.serve();
+    assert.equal(sh.served(), n < EASY_ORDERS - 1 ? 'next' : 'star');
+  }
+  const o2 = new Order(2); o2.setWish(2); for (const s of STEPS) o2.do(s.id, s.id === 'frost' ? 5 : 0); assert.equal(o2.perfect, false); assert.equal(o2.cupcakeDone, true);
+  assert.equal(BATTERS.length, 4); assert.equal(COLORS_PLUS.length, 2);
+});

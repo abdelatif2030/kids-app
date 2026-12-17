@@ -37,9 +37,11 @@ export function rng(seed) {
   return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
 
-export function levelParams(n) {
+/** Ages 2-3 (easy mode): two fewer sweet kinds, two fewer triples, sweets a little bigger, a tray of 8 (the extra slot is already there) and more helpers. Every easy level is still solvable. */
+export const EASY_HELPERS = { undo: 3, shuffle: 3, slot: 0 };
+export function levelParams(n, easy = false) {
   const lv = Math.max(1, Math.min(LEVELS, Math.floor(n) || 1));
-  return {
+  const base = {
     n: lv,
     seed: lv * 7919 + 13,
     triples: Math.min(34, 4 + lv),
@@ -47,14 +49,18 @@ export function levelParams(n) {
     window: lv < 5 ? 1 : lv < 12 ? 2 : 3,
     layers: Math.min(6, 2 + Math.floor(lv / 5)),
     size: Math.max(11, Math.min(15, 15 - lv * 0.12)),
+    ...(easy ? { easy: true } : {}),
   };
+  return easy ? easyParams(base) : base;
 }
+
+function easyParams(p) { return { ...p, triples: Math.max(4, p.triples - 2), kinds: Math.max(3, p.kinds - 2), size: Math.min(15, p.size + 1.5), layers: Math.max(2, p.layers - 1) }; }
 
 const OVERLAP = 0.7; // two sweets overlap when their centres are closer than size * OVERLAP
 
 /** Builds a level: layered positions, then kinds dealt so that a perfect order exists. */
-export function makeLevel(n) {
-  const p = levelParams(n);
+export function makeLevel(n, easy = false) {
+  const p = levelParams(n, easy);
   const r = rng(p.seed);
   const total = p.triples * 3;
   const S = p.size;
@@ -147,13 +153,13 @@ export function topFirst(level) { return level.items.map((i) => i.id).reverse();
 
 // ---------- the game ----------
 export class Game {
-  constructor(level, helpers = HELPERS) {
+  constructor(level, helpers = HELPERS, cap = TRAY_CAP) {
     this.level = level;
     this.items = level.items.map((i) => ({ ...i }));
     this.over = level.over;
     this.alive = new Uint8Array(this.items.length).fill(1);
     this.tray = []; // { id, kind }
-    this.cap = TRAY_CAP;
+    this.cap = cap;
     this.score = 0; this.combo = 0; this.comboT = 0; this.maxCombo = 0; this.bonus = 0;
     this.moves = 0; this.matches = 0; this.used = 0;
     this.state = 'play';

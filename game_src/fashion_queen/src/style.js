@@ -5,6 +5,8 @@ const RAW = `
 .fq-root{background:#ffd8f0}
 .fq-topbar{position:absolute;top:max(2u,env(safe-area-inset-top));left:2.5u;right:2.5u;display:flex;gap:1.1u;align-items:center;pointer-events:none;z-index:6}
 .fq-topbar>*{pointer-events:auto}
+/* the shared controls pin the sound button to the top-left corner while a menu panel is open: keep the coin/gem/star pills clear of it (2026-12-18) */
+.rk-menu .fq-topbar{padding-left:70px;box-sizing:border-box}
 .fq-topbar .sp{flex:1;pointer-events:none}
 .fq-topbar .fq-round{width:8.6u;height:8.6u;font-size:4u;flex:none}
 .fq-topbar .fq-pill{font-size:3.1u;padding:.4u 1.3u;border-width:.35u;gap:.5u;min-height:7u;box-sizing:border-box;flex:none}

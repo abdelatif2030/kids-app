@@ -3,7 +3,7 @@
 // No locks, coins, timers or failing. When she has a dress, shoes and a crown a big "Party!" button appears: she twirls, confetti,
 // and ONE star for finishing the outfit (never for time). Pictures from the owner's sheets with a code-drawn fallback.
 import { h } from '../../../cozy_kit/ui.js';
-import { loadAll, makeStage } from '../kit/kit.js';
+import { loadAll, makeStage, isEasy } from '../kit/kit.js';
 
 export const PLACES = [
   { ar: 'غرفة القلعة', en: 'Castle room', emoji: '🏰' },
@@ -18,8 +18,16 @@ export const CATS = [
   { id: 'shoes', ar: 'الحذاء', en: 'Shoes', emoji: '👠', pre: 'shoes_', count: 12 },
   { id: 'crown', ar: 'التاج', en: 'Crown', emoji: '👑', pre: 'crown_', count: 12 },
   { id: 'bow', ar: 'فيونكة', en: 'Bow', emoji: '🎀', pre: 'bow_', count: 12 },
+  // «سحر»: 12 sparkly extras drawn in code (no pictures). The tab opens after the FIRST finished look (nothing is ever lost or locked again).
+  { id: 'magic', ar: 'سحر', en: 'Magic', emoji: '✨', pre: 'magic_', count: 12, code: true },
 ];
-export const SHOW = 3; // a fashion show: THREE finished looks make ONE star
+/** The magic extras: emoji + where they sit on the doll (back = behind her, hand, neck, face, head, aura = around her). */
+export const MAGIC = [
+  { e: '🦋', at: 'back' }, { e: '🪽', at: 'back' }, { e: '🪄', at: 'hand' }, { e: '🌟', at: 'hand' }, { e: '🎈', at: 'hand' }, { e: '🧸', at: 'hand' },
+  { e: '👜', at: 'hand' }, { e: '📿', at: 'neck' }, { e: '🕶️', at: 'face' }, { e: '🌸', at: 'head' }, { e: '💫', at: 'aura' }, { e: '🌈', at: 'aura' },
+];
+export const SHOW = 3; // a fashion show: THREE finished looks make ONE star (ages 2-3: EASY_SHOW)
+export const EASY_SHOW = 2;
 export const ITEMS_PER_PAGE = 4;
 const DOLLS = ['doll_light', 'doll_dark', 'doll_straight', 'doll_red'];
 const POSES = ['pose_stand', 'pose_wave', 'pose_twirl', 'pose_clap', 'pose_jump', 'pose_kiss', 'pose_dance'];
@@ -38,17 +46,19 @@ export const nameOf = (cat, n) => `${CATS.find((x) => x.id === cat).pre}${String
 
 /** The pure rules (tested without a browser): she can party once she has all three things; one star per finished outfit. */
 export class Outfit {
-  constructor() { this.worn = { dress: 0, shoes: 0, crown: 0, bow: 0 }; this.stars = 0; this.looks = 0; this.seen = new Set(); }
+  constructor(show = SHOW) { this.show = show; this.worn = { dress: 0, shoes: 0, crown: 0, bow: 0, magic: 0 }; this.stars = 0; this.looks = 0; this.seen = new Set(); }
   wear(cat, n) { this.worn[cat] = this.worn[cat] === n ? 0 : n; }
   get complete() { return !!(this.worn.dress && this.worn.shoes && this.worn.crown); }
   /** A finished look walks the runway. Returns 'no' (not finished), 'look' (a look counted, the show goes on) or 'star' (the third look: the show is over). */
   party() {
     if (!this.complete) return 'no';
     this.looks += 1; this.seen.add(`${this.worn.dress}-${this.worn.shoes}-${this.worn.crown}`);
-    if (this.looks >= SHOW) { this.stars += 1; this.looks = 0; return 'star'; }
+    if (this.looks >= this.show) { this.stars += 1; this.looks = 0; return 'star'; }
     return 'look';
   }
-  reset() { this.worn = { dress: 0, shoes: 0, crown: 0, bow: 0 }; }
+  reset() { this.worn = { dress: 0, shoes: 0, crown: 0, bow: 0, magic: 0 }; }
+  /** A surprise outfit from the given random numbers (0..1): a dress, shoes and a crown, never anything locked. */
+  surprise(r = Math.random) { const pick = (c) => 1 + Math.floor(r() * CATS.find((x) => x.id === c).count) % CATS.find((x) => x.id === c).count; this.worn.dress = pick('dress'); this.worn.shoes = pick('shoes'); this.worn.crown = pick('crown'); }
 }
 
 const CSS = `
@@ -59,16 +69,26 @@ const CSS = `
 .dr-shoes{bottom:1%;width:38%;height:8%}
 .dr-crown{top:-1%;width:50%;height:14%}
 .dr-bow{top:3%;left:30%!important;width:26%;height:11%}
-.dr-panel{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*17);bottom:calc(var(--u)*2);width:calc(var(--u)*44);z-index:6;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);align-items:center;padding:calc(var(--u)*2);direction:ltr}
-.dr-cats{display:flex;gap:calc(var(--u)*2);justify-content:center}
-.dr-cat{width:calc(var(--u)*9.5);min-width:52px;height:calc(var(--u)*9.5);min-height:52px;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#fff0fa,#ffc8e8);font-size:calc(var(--u)*6.4);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.7) 0 rgba(160,40,120,.5);font-family:inherit;padding:0}
+.dr-panel{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*17);bottom:calc(var(--u)*2);width:calc(var(--u)*52);z-index:6;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);align-items:center;padding:calc(var(--u)*2);direction:ltr}
+.dr-cats{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2);justify-content:center}
+.dr-cat{width:calc(var(--u)*8.4);min-width:50px;height:calc(var(--u)*8.4);min-height:50px;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#fff0fa,#ffc8e8);font-size:calc(var(--u)*6.4);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.7) 0 rgba(160,40,120,.5);font-family:inherit;padding:0}
 .dr-cat.on{background:linear-gradient(180deg,#ffe88a,#ffb030);outline:calc(var(--u)*.7) solid #fff}
-.dr-tray{display:grid;grid-template-columns:1fr 1fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0;width:100%;overflow-y:auto;padding:calc(var(--u)*.6);scrollbar-width:thin;touch-action:pan-y}
-.dr-item{width:100%;aspect-ratio:1;min-height:60px;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:calc(var(--u)*.8);box-shadow:0 calc(var(--u)*.7) 0 rgba(160,40,120,.45)}
+.dr-tray{display:grid;align-content:start;align-items:start;grid-template-columns:1fr 1fr 1fr;gap:calc(var(--u)*1.6);flex:1;min-height:0;width:100%;overflow-y:auto;padding:calc(var(--u)*.6);scrollbar-width:thin;touch-action:pan-y}
+.dr-item{width:100%;height:calc(var(--u)*14);min-height:60px;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:calc(var(--u)*.8);box-shadow:0 calc(var(--u)*.7) 0 rgba(160,40,120,.45)}
 .dr-item img{max-width:100%;max-height:100%;object-fit:contain;pointer-events:none}
 .dr-item.on{background:#fff6c0;outline:calc(var(--u)*.7) solid #ffd23a}
 .dr-item .fb{width:70%;height:70%;border-radius:30%;pointer-events:none}
-.dr-party{position:absolute;left:calc(var(--u)*3);bottom:calc(var(--u)*3);z-index:7;animation:gkb 1.2s infinite}
+.dr-m{position:absolute;pointer-events:none;line-height:1;filter:drop-shadow(0 2px 3px rgba(120,20,100,.35))}
+.dr-m.back{left:50%;top:18%;transform:translateX(-50%);font-size:calc(var(--u)*30);z-index:-1;opacity:.95}
+.dr-m.hand{right:-6%;top:52%;font-size:calc(var(--u)*10)}
+.dr-m.neck{left:50%;top:30%;transform:translateX(-50%);font-size:calc(var(--u)*7)}
+.dr-m.face{left:50%;top:13%;transform:translateX(-50%);font-size:calc(var(--u)*8)}
+.dr-m.head{left:6%;top:0;font-size:calc(var(--u)*8)}
+.dr-m.aura{left:50%;top:6%;transform:translateX(-50%);font-size:calc(var(--u)*14);z-index:-1;opacity:.55;animation:gkidle 2.4s ease-in-out infinite}
+.dr-m.big{font-size:calc(var(--u)*13)}
+.dr-lucky{position:absolute;left:calc(var(--u)*3);bottom:calc(var(--u)*3);z-index:7;width:calc(var(--u)*11);min-width:56px;height:calc(var(--u)*11);min-height:56px;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#c8f0ff,#7ac8f0);font-size:calc(var(--u)*6.2);cursor:pointer;box-shadow:0 calc(var(--u)*.7) 0 rgba(40,100,160,.5);padding:0}
+.dr-item .em{font-size:calc(var(--u)*7);pointer-events:none}
+.dr-party{position:absolute;left:calc(var(--u)*17);bottom:calc(var(--u)*3);z-index:7;animation:gkb 1.2s infinite}
 .dr-twirl{animation:drtw 1.1s ease-in-out 2}
 @keyframes drtw{0%{transform:translateX(-50%) rotate(0)}50%{transform:translateX(-50%) rotate(8deg) scale(1.06)}100%{transform:translateX(-50%) rotate(0)}}
 @media (max-aspect-ratio:1/1){.dr-doll{left:50%;height:calc(var(--u)*55);bottom:calc(var(--u)*50)}.dr-panel{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);width:calc(var(--u)*94);height:calc(var(--u)*44)}.dr-tray{grid-template-columns:repeat(4,1fr)}}
@@ -78,8 +98,8 @@ class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = config.base || './';
     if (!document.getElementById('dr-style')) document.head.append(h('style', { id: 'dr-style' }, CSS));
-    this.outfit = new Outfit(); this.cat = 'dress'; this.doll = 0; this.party = false; this.disposed = false;
-    const names = [...DOLLS, ...POSES, ...CATS.flatMap((c) => Array.from({ length: c.count }, (_, i) => nameOf(c.id, i + 1)))];
+    this.easy = isEasy(config); this.show = this.easy ? EASY_SHOW : SHOW; this.outfit = new Outfit(this.show); this.magicOpen = false; this.cat = 'dress'; this.doll = 0; this.party = false; this.disposed = false;
+    const names = [...DOLLS, ...POSES, ...CATS.filter((c) => !c.code).flatMap((c) => Array.from({ length: c.count }, (_, i) => nameOf(c.id, i + 1)))];
     loadAll(this.base, ['bgp_1', 'bgp_2', 'bgp_3', 'bgp_4', 'bgp_5', 'bgp_6', ...names, ...Array.from({ length: 12 }, (_, i) => `fairy_${String(i + 1).padStart(2, '0')}`)]).then((art) => { this.art = art; if (!this.disposed) this._build(); });
   }
 
@@ -90,10 +110,11 @@ class Game {
     this.layer = this.stage.layer;
     this.dollEl = h('div', { class: 'dr-doll gk-idle', onclick: () => { this.doll = (this.doll + 1) % DOLLS.length; this._doll(); this.stage.say(this.en ? 'A new princess!' : 'أميرة جديدة!'); } });
     this.layer.append(this.dollEl);
-    this.cats = h('div', { class: 'dr-cats' }, CATS.map((c) => h('button', { class: 'dr-cat', 'data-cat': c.id, 'aria-label': this.en ? c.en : c.ar, onclick: () => { this.cat = c.id; this.stage.say(this.en ? c.en : c.ar); this._tray(); } }, c.emoji)));
+    this.cats = h('div', { class: 'dr-cats' }, CATS.map((c) => h('button', { class: 'dr-cat', 'data-cat': c.id, style: c.code ? 'display:none' : '', 'aria-label': this.en ? c.en : c.ar, onclick: () => { this.cat = c.id; this.stage.say(this.en ? c.en : c.ar); this._tray(); } }, c.emoji)));
+    this.layer.append(h('button', { class: 'dr-lucky', 'aria-label': this.en ? 'Surprise me' : 'فاجئيني', onclick: (e) => this._surprise(e) }, '🎲'));
     this.trayEl = h('div', { class: 'dr-tray' });
     this.layer.append(h('div', { class: 'dr-panel gk-panel' }, this.cats, this.trayEl));
-    this._doll(); this._tray(); this.stage.progress(0, SHOW);
+    this._doll(); this._tray(); this.stage.progress(0, this.show);
     this.stage.say(this.en ? 'Pick a dress for the princess!' : 'اختاري فستان للأميرة!');
   }
 
@@ -109,6 +130,7 @@ class Game {
     if (!pose || pose === 'pose_stand') {
       const w = this.outfit.worn;
       const put = (cat, n, cls) => { if (!n) return; const src = this._img(nameOf(cat, n)); if (src) this.dollEl.append(h('img', { class: `ov ${cls}`, src, draggable: 'false', alt: '' })); else this.dollEl.append(h('div', { class: `ov ${cls}`, style: `background:${FALL[cat][n % 4]};border-radius:30%;opacity:.9` })); };
+      if (w.magic) { const m = MAGIC[w.magic - 1]; const el = h('div', { class: `dr-m ${m.at}` }, m.e); if (m.at === 'back') this.dollEl.prepend(el); else this.dollEl.append(el); }
       put('dress', w.dress, 'dr-dress'); put('shoes', w.shoes, 'dr-shoes'); put('crown', w.crown, 'dr-crown'); put('bow', w.bow, 'dr-bow');
     }
   }
@@ -118,10 +140,11 @@ class Game {
     this.trayEl.replaceChildren();
     const all = CATS.find((x) => x.id === this.cat).count;
     for (let n = 1; n <= all; n++) {
-      const src = this._img(nameOf(this.cat, n));
+      const code = this.cat === 'magic';
+      const src = code ? null : this._img(nameOf(this.cat, n));
       const on = this.outfit.worn[this.cat] === n;
       this.trayEl.append(h('button', { class: `dr-item${on ? ' on' : ''}`, 'aria-label': `${this.cat} ${n}`, onclick: (e) => this._wear(n, e) },
-        src ? h('img', { src, alt: '', draggable: 'false' }) : h('div', { class: 'fb', style: `background:${FALL[this.cat][n % 4]}` })));
+        code ? h('div', { class: 'em' }, MAGIC[n - 1].e) : src ? h('img', { src, alt: '', draggable: 'false' }) : h('div', { class: 'fb', style: `background:${FALL[this.cat][n % 4]}` })));
     }
     this._partyBtn();
   }
@@ -132,6 +155,21 @@ class Game {
     this.stage.sparkle(e.clientX, e.clientY, 6);
     this.stage.say((this.en ? PRAISE_EN : PRAISE_AR)[Math.floor(Math.random() * 5)]);
     this.dollEl.classList.remove('gk-bounce'); void this.dollEl.offsetWidth; this.dollEl.classList.add('gk-bounce');
+  }
+
+  _surprise(e) {
+    if (this.party) return;
+    this.outfit.surprise();
+    this.cat = 'dress'; this._doll(); this._tray();
+    this.stage.sparkle(e.clientX, e.clientY, 10);
+    this.stage.say(this.en ? 'A surprise outfit!' : 'لبس مفاجأة!');
+    this.dollEl.classList.remove('gk-bounce'); void this.dollEl.offsetWidth; this.dollEl.classList.add('gk-bounce');
+  }
+
+  _openMagic() {
+    if (this.magicOpen) return; this.magicOpen = true;
+    const b = this.cats.querySelector('[data-cat="magic"]'); if (b) { b.style.display = ''; b.classList.add('gk-bounce'); }
+    this.stage.say(this.en ? 'A new magic tab opened!' : 'اتفتحت حاجات سحرية جديدة!');
   }
 
   _partyBtn() {
@@ -157,8 +195,9 @@ class Game {
       if (this.disposed) return;
       this.dollEl.classList.remove('dr-twirl');
       this._doll();
-      this.stage.progress(res === 'star' ? SHOW : this.outfit.looks, SHOW);
-      const again = () => { this.outfit.reset(); this.party = false; this._doll(); this._tray(); this.cat = 'dress'; this.stage.progress(this.outfit.looks, SHOW); this.stage.say(this.en ? 'Pick a new dress!' : 'اختاري فستان جديد!'); };
+      this.stage.progress(res === 'star' ? this.show : this.outfit.looks, this.show);
+      this._openMagic();
+      const again = () => { this.outfit.reset(); this.party = false; this._doll(); this._tray(); this.cat = 'dress'; this.stage.progress(this.outfit.looks, this.show); this.stage.say(this.en ? 'Pick a new dress!' : 'اختاري فستان جديد!'); };
       if (res === 'star') this.stage.finish(again); else { this.stage.sparkle(innerWidth / 2, innerHeight / 3, 10); again(); }
     }, 2600);
   }

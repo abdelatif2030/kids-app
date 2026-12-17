@@ -20,3 +20,13 @@ test('a robot plants, waters three times and catches every butterfly in every ga
     assert.equal(g.finish(), true); assert.equal(g.stars, 1); assert.equal(g.pots.every((x) => x.stage === 0), true); assert.equal(g.caught, 0);
   }
 });
+
+test('easy garden (4 pots) finishes with one star; the rainbow flower is an extra colour that never breaks the rules', async () => {
+  const { EASY_POTS, ALL_COLORS, RAINBOW } = await import('../src/garden/main.js');
+  assert.equal(ALL_COLORS.length, COLORS.length + 1); assert.equal(ALL_COLORS[6], RAINBOW);
+  const g = new Garden(EASY_POTS);
+  for (let i = 0; i < EASY_POTS; i++) { assert.equal(g.plant(i, i === 0 ? 6 : i), true); for (let k = 0; k < 3; k++) g.water(i); }
+  assert.equal(g.complete, false);
+  for (let k = 0; k < EASY_POTS; k++) g.catchOne();
+  assert.equal(g.complete, true); assert.equal(g.finish(), true); assert.equal(g.stars, 1);
+});

@@ -2,7 +2,7 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // Triple-match puzzle: tap sweets that are not covered, they fly into a 7-slot tray, three of a kind vanish.
 // Combos, a bonus meter with a magic wand, undo / shuffle / extra slot helpers, 36 levels. Canvas 2D, art and sound in code.
-import { Game, makeLevel, normalizeSave, LEVELS, CHAPTERS, chapterOf, TRAY_CAP, COMBO_TIME, BONUS_MAX, MAX_CAP, solveState } from './sim.js';
+import { Game, makeLevel, normalizeSave, LEVELS, CHAPTERS, chapterOf, TRAY_CAP, COMBO_TIME, BONUS_MAX, MAX_CAP, solveState, EASY_HELPERS } from './sim.js';
 import { Sound } from './audio.js';
 import { buildSprites, drawBackground, SP, SPRITE_FILL } from './sprites.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -35,6 +35,7 @@ class UI {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
+    this.easy = Number(config.age) > 0 && Number(config.age) <= 3; // ages 2-3: simpler levels, bigger sweets, a tray of 8, more helpers
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound();
@@ -74,7 +75,7 @@ class UI {
     this.boardId = 'shop'; this._lastChap = 0;
     this.sprites = buildSprites();
     this.dispScore = 0; this.idle = 0; this.hintId = -1; this.timers = [];
-    this.game = new Game(makeLevel(Math.min(3, LEVELS)));
+    this.game = new Game(makeLevel(Math.min(3, LEVELS), this.easy), this.easy ? EASY_HELPERS : undefined, this.easy ? MAX_CAP : undefined);
     this._resize();
     this.ro = new ResizeObserver(() => this._resize());
     this.ro.observe(el);
@@ -230,7 +231,7 @@ class UI {
   showMenu() {
     this.mode = 'menu'; this.layer.replaceChildren(); this.sound.setMode(false); this.helpBox = null;
     this.boardId = 'shop'; this._lastChap = 0;
-    this.game = new Game(makeLevel(3)); this.spr.clear(); this.ghosts = []; this._layout();
+    this.game = new Game(makeLevel(3, this.easy), this.easy ? EASY_HELPERS : undefined, this.easy ? MAX_CAP : undefined); this.spr.clear(); this.ghosts = []; this._layout();
     const cur = Math.min(this.save.unlocked, LEVELS);
     this.layer.append(h('div', { class: 'st-dim' }, h('div', { class: 'st-card' },
       h('div', { class: 'st-logo' }, '🍰 ', I.t('title')), h('div', { class: 'st-small' }, I.t('how')),
@@ -264,7 +265,7 @@ class UI {
     const ch = chapterOf(this.n);
     this.boardId = ch.board;
     this.timers.forEach(clearTimeout); this.timers = [];
-    this.game = new Game(makeLevel(this.n));
+    this.game = new Game(makeLevel(this.n, this.easy), this.easy ? EASY_HELPERS : undefined, this.easy ? MAX_CAP : undefined);
     this.spr.clear(); this.ghosts = []; this.fx = []; this.parts = []; this.shake.clear(); this.dispScore = 0; this.idle = 0; this.hintId = -1; this.hintText = ''; this.hinted = false;
     this.mode = 'play'; this.layer.replaceChildren(); this.sound.setMode(true);
     this.levelEl = h('b', {}, I.num(this.n)); this.scoreEl = h('span', {}, '0');

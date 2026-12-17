@@ -55,6 +55,12 @@ export const CSS = `
 .gk-dot:before{content:'★'}
 .gk-dot.on{color:#ffd23a;text-shadow:0 2px 0 #c07a10,0 0 10px rgba(255,220,100,.9);animation:gkpop .5s ease-out}
 .gk-bounce{animation:gkb .5s ease-out}
+.gk-conf{position:absolute;top:-8%;pointer-events:none;z-index:30;font-size:calc(var(--u)*5);animation:gkconf var(--d,3s) linear forwards}
+@keyframes gkconf{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(calc(var(--u)*80)) rotate(var(--r,200deg));opacity:.9}}
+.gk-count{position:absolute;pointer-events:none;z-index:31;font-weight:900;font-size:calc(var(--u)*9);color:#fff;-webkit-text-stroke:calc(var(--u)*.5) #d84aa0;text-shadow:0 3px 0 #a82a78;animation:gkcount 1.1s ease-out forwards}
+@keyframes gkcount{0%{transform:translate(-50%,0) scale(.3);opacity:0}25%{transform:translate(-50%,calc(var(--u)*-3)) scale(1.2);opacity:1}100%{transform:translate(-50%,calc(var(--u)*-12)) scale(1);opacity:0}}
+.gk-hint{position:absolute;z-index:4;left:50%;transform:translateX(-50%);top:calc(var(--u)*24);background:rgba(255,255,255,.92);border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.2) calc(var(--u)*3);font-weight:900;font-size:calc(var(--u)*3.8);color:#a82a78;pointer-events:none;max-width:60%;text-align:center}
+@media (prefers-reduced-motion:reduce){.gk-conf,.gk-count{animation:none;display:none}}
 .gk-fairy{position:absolute;left:calc(var(--u)*1.5);top:calc(var(--u)*14);height:calc(var(--u)*24);z-index:4;pointer-events:none;animation:gkfairy 2.4s ease-in-out forwards;filter:drop-shadow(0 3px 4px rgba(120,20,100,.35))}
 @keyframes gkfairy{0%{opacity:0;transform:translateY(8px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1)}80%{opacity:1;transform:translateY(-6px)}100%{opacity:0;transform:translateY(-14px)}}
 @keyframes gkb{0%{transform:scale(1)}35%{transform:scale(1.14)}70%{transform:scale(.96)}100%{transform:scale(1)}}
@@ -62,6 +68,11 @@ export const CSS = `
 /* short landscape screens (phones at 844x390 and below): the places card must fit whole — title, all six places and the OK button (G6 cert, baby_and_pet cycle 1: the card overflowed the viewport at every size, worst at 844x390 where the title and OK were cut) */
 @media (max-height:500px){.gk-card{padding:calc(var(--u)*2.2)}.gk-places{gap:calc(var(--u)*1.6);margin-top:calc(var(--u)*1.2)}.gk-place{min-height:calc(var(--u)*11.5);font-size:calc(var(--u)*3.8)}.gk-place i{font-size:calc(var(--u)*5.4)}.gk-btn{min-height:52px}}
 `;
+
+/** Easy mode: ages 2-3 get shorter rounds (fewer things to finish) and bigger helpers; age 4 and unknown ages get the normal game. */
+export const isEasy = (config) => { const a = Number(config && config.age); return a > 0 && a <= 3; };
+export const NUM_AR = ['', 'واحد', 'اتنين', 'تلاتة', 'أربعة', 'خمسة', 'ستة', 'سبعة', 'تمانية'];
+export const NUM_EN = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'];
 
 export const STAGE_FALLBACK = [
   ['#ffd8ec', '#e8d8ff'], ['#d8f8e0', '#fff8d8'], ['#d8ecff', '#f4faff'], ['#ffecc8', '#c8f0ff'], ['#d8d8ff', '#a8e0c8'], ['#ffd8e8', '#ffe8a8'],
@@ -142,13 +153,28 @@ export function makeStage(el, opts) {
     dim.append(card);
     root.append(dim);
   };
+  // a gentle shower of hearts and stars over the whole screen when something is finished (decoration only, removes itself)
+  const confetti = (n = 26) => {
+    const sym = ['💖', '⭐', '🌸', '🎀', '✨', '🦋'];
+    for (let i = 0; i < n; i++) {
+      const e = h('div', { class: 'gk-conf', style: `left:${(i * 37 + Math.random() * 20) % 100}%;--d:${2.4 + Math.random() * 1.6}s;--r:${(Math.random() - 0.5) * 500}deg;animation-delay:${Math.random() * 0.8}s` }, sym[i % sym.length]);
+      root.append(e);
+      setTimeout(() => e.remove(), 4800);
+    }
+  };
+  // a big number that floats up from a tap: counting made visible (1, 2, 3...), spoken by the same praise sound
+  const count = (x, y, n) => {
+    const r = root.getBoundingClientRect();
+    const e = h('div', { class: 'gk-count', style: `left:${x - r.left}px;top:${y - r.top}px` }, String(n));
+    root.append(e); setTimeout(() => e.remove(), 1200);
+  };
   const finish = (onAgain, line) => {
     const dim = h('div', { class: 'gk-dim' }, h('div', { class: 'gk-card' },
       h('div', { class: 'gk-stars' }, '⭐'),
       h('div', { class: 'gk-title', style: 'color:#b83a90;text-shadow:none;margin:calc(var(--u)*2) 0' }, line || (en ? 'Well done!' : 'برافو!')),
       h('button', { class: 'gk-btn go', onclick: () => { dim.remove(); onAgain(); } }, en ? 'Again!' : 'تاني!')));
     root.append(dim);
-    music.success(); fairy();
+    music.success(); fairy(); confetti();
     voice.setMuted(music.muted); voice.say('win');
     post({ type: 'star' });
   };
@@ -160,5 +186,5 @@ export function makeStage(el, opts) {
     h('button', { class: 'gk-rb', 'aria-label': en ? 'Back' : 'رجوع', onclick: () => post({ type: 'exit' }) }, en ? '←' : '→'),
     h('div', { class: 'gk-title' }, title),
     h('button', { class: 'gk-rb p', 'aria-label': en ? 'Places' : 'الأماكن', onclick: openPlaces }, '🗺️')));
-  return { root, layer, setBg, say, sparkle, progress, finish, openPlaces, get place() { return place; }, dispose() { ro.disconnect(); voice.dispose(); document.removeEventListener('pointerdown', voiceArm, true); root.remove(); } };
+  return { root, layer, setBg, say, sparkle, confetti, count, progress, finish, openPlaces, get place() { return place; }, dispose() { ro.disconnect(); voice.dispose(); document.removeEventListener('pointerdown', voiceArm, true); root.remove(); } };
 }
