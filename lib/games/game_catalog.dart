@@ -164,7 +164,7 @@ final List<GameInfo> kEducationalGames = [
     () => tr2('العدّ والجمع والطرح بالصور', 'Counting, adding and taking away with pictures'),
     Icons.calculate_rounded,
     4,
-    6,
+    8, // ages 7-8 get the add/subtract rounds (up to 20)
     (id, age, _) => learnWebGameScreen(kLearnCounting, id, age), // rebuilt: a fruit market, counted aloud
   ),
 ];
