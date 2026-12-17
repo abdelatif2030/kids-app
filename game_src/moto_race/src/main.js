@@ -9,6 +9,7 @@ import { Race, ROUNDS, RIDERS, LAPS, normalizeSave, LIVERIES, liveryById, livery
 import { pointAt, HALF_W, WALL } from './track.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { bakeStatic } from '../../cozy_kit/merge_static.js';
 
 const MOTO_CLIPS = { go: 2, nitro: 3, overtake: 3, bump: 3, draft: 2, lap: 2, win: 2, lose: 2, count: 1 };
 // Certification Sweep C: per-round rematch looks (see _buildWorld). The cup looks
@@ -381,12 +382,14 @@ class Game {
       const p = pointAt(tr, i0, sideOut * (WALL + 3));
       st.position.set(p.x, 0, p.z);
       st.rotation.y = p.a + (sideOut > 0 ? -Math.PI / 2 : Math.PI / 2);
+      bakeStatic(st); // perf: rows, roof and poles become a few meshes (the animated crowd stays instanced)
       s.add(st);
       this.stands.push(st);
     }
     this.standRange = [5, 60];
     // chevrons at the sharp corners, on the outside
     let last = -99;
+    const deco = new THREE.Group(); // perf: chevrons and fence posts are baked into a few chunked meshes below
     for (let i = 0; i < tr.N; i++) {
       const c = tr.curv[i];
       if (Math.abs(c) > 0.022 && i - last > 25) {
@@ -398,7 +401,7 @@ class Game {
         ch.position.set(p.x, 0, p.z);
         ch.rotation.y = p.a + Math.PI;
         ch.scale.x = c > 0 ? -1 : 1;
-        s.add(ch);
+        deco.add(ch);
       }
     }
     // palms (two instanced draws), mountain islands, a lighthouse
@@ -414,6 +417,7 @@ class Game {
     if (!pano) s.add(makeClouds(14, cx, cz));
     // see-through catch fences in front of the crowd and the trees
     const mt = meshTexture();
+    const postGeo = new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5);
     for (const side of [-1, 1]) {
       const pos = [];
       const uv = [];
@@ -432,11 +436,12 @@ class Game {
       s.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: mt, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })));
       for (let i = 0; i < tr.N; i += 6) {
         const p = pointAt(tr, i, side * (WALL + 0.5));
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5), mat(0x6a6e78));
+        const post = new THREE.Mesh(postGeo, mat(0x6a6e78));
         post.position.set(p.x, 2.1, p.z);
-        s.add(post);
+        deco.add(post);
       }
     }
+    bakeStatic(deco, { chunk: 90 }); s.add(deco);
     if (!pano) {
       const lh = makeLighthouse();
       lh.position.set(cx + 300, -0.2, cz - 220);
