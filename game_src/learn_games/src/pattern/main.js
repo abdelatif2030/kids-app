@@ -145,7 +145,7 @@ class Game {
   // ---- flow ---------------------------------------------------------------------------------------------------------
 
   _start() {
-    this.play = new PatternPlay(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.play = new PatternPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
     this.sh.clear();
     this.lightDots = this.sh.topBar(5, '📿');
     this.lightDots(0);

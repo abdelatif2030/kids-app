@@ -158,12 +158,17 @@ export const animalById = (id) => ANIMALS.find((a) => a.id === id);
 export const question = (a) => `${a.the} ${a.fem ? 'جعانة' : 'جعان'}! ${a.fem ? 'هتاكل' : 'هياكل'} إيه؟`;
 export const reward = (a) => `${a.the} ${a.fem ? 'بتحب' : 'بيحب'} ${FOODS[a.food].the}`;
 
-export function makeRounds(age, seed, world = null) {
+/** Rounds of the standalone game: eight, ten for seven and eight (2026-12-17). The letters game keeps ROUNDS. */
+export const roundsFor = (age) => (age >= 7 ? 10 : ROUNDS);
+/** Plates of the standalone game: two for one- to three-year-olds, then as platesFor (three, four). */
+export const platesForGame = (age) => (age <= 3 ? 2 : platesFor(age));
+
+export function makeRounds(age, seed, world = null, rounds = ROUNDS) {
   const r = rng(seed);
   const pool = poolFor(age, world).map((a) => a.id);
   const out = [];
   let bag = [];
-  for (let i = 0; i < ROUNDS; i++) {
+  for (let i = 0; i < rounds; i++) {
     if (!bag.length) bag = [...pool].sort(() => r() - 0.5);
     let k = bag.findIndex((x) => x !== out[out.length - 1]);
     if (k < 0) k = 0;
@@ -174,7 +179,7 @@ export function makeRounds(age, seed, world = null) {
 
 /** The plates of one round: the right food and other animals' foods (never one this animal also eats), shuffled. */
 /** [used] (optional Map food -> times shown in this game): the wrong plates are the least shown foods, and the shown ones are counted. */
-export function platesOf(age, animalId, seed, world = null, used = null) {
+export function platesOf(age, animalId, seed, world = null, used = null, count = platesFor(age)) {
   const r = rng(seed);
   const a = animalById(animalId);
   const right = a.food;
@@ -184,7 +189,7 @@ export function platesOf(age, animalId, seed, world = null, used = null) {
   for (const x of ANIMALS) if (!bad.has(x.food) && !others.includes(x.food)) others.push(x.food);
   let list = [...new Set(others)].sort(() => r() - 0.5);
   if (used) list = list.sort((x, y) => (used.get(x) || 0) - (used.get(y) || 0));
-  const take = list.slice(0, platesFor(age) - 1);
+  const take = list.slice(0, count - 1);
   if (used) for (const f of [right, ...take]) used.set(f, (used.get(f) || 0) + 1);
   return [right, ...take].sort(() => r() - 0.5);
 }
@@ -193,13 +198,13 @@ export class AnimalsPlay {
   constructor(age, seed = Date.now()) {
     this.age = age;
     this.seed = seed;
-    this.targets = makeRounds(age, seed);
+    this.targets = makeRounds(age, seed, null, roundsFor(age));
     this.round = 0;
     this.misses = 0;
   }
   get finished() { return this.round >= this.targets.length; }
   get animal() { return this.finished ? null : animalById(this.targets[this.round]); }
-  get plates() { return this.finished ? [] : platesOf(this.age, this.animal.id, this.seed + this.round * 41); }
+  get plates() { return this.finished ? [] : platesOf(this.age, this.animal.id, this.seed + this.round * 41, null, null, platesForGame(this.age)); }
   get hint() { return this.misses >= 2 ? this.animal.food : null; }
   tap(food) {
     if (this.finished) return null;

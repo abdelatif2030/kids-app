@@ -38,6 +38,8 @@ export function sumClips(c) {
 }
 export function sumText(c) { return `${NUM[c.a]} ${c.mode === 'add' ? '+' : '−'} ${NUM[c.b]} = ؟`; }
 const MODES_5PLUS = ['give', 'count', 'give', 'count', 'add', 'sub', 'add', 'sub'];
+// seven and eight (2026-12-17): one give and one count, then three additions and three subtractions
+const MODES_7PLUS = ['give', 'count', 'add', 'sub', 'add', 'sub', 'add', 'sub'];
 
 function pickSum(mode, age, r, prev) {
   const cap = maxSumFor(age);
@@ -68,7 +70,7 @@ export function makeRounds(age, seed) {
   if (hasSums(age)) {
     let prev;
     for (let i = 0; i < ROUNDS; i++) {
-      const mode = MODES_5PLUS[i];
+      const mode = (age >= 7 ? MODES_7PLUS : MODES_5PLUS)[i];
       if (mode === 'add' || mode === 'sub') { const x = pickSum(mode, age, r, prev); prev = x; out.push({ mode, ...x }); continue; }
       const max = mode === 'count' ? maxCountFor(age) : maxFor(age);
       let n, tries = 0;

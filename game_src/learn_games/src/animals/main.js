@@ -116,10 +116,10 @@ class Game {
   }
 
   _start() {
-    this.play = new AnimalsPlay(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.play = new AnimalsPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
     const sh = this.sh;
     sh.clear();
-    this.lightDots = sh.topBar(5, '🥕');
+    this.lightDots = sh.topBar(this.play.targets.length, '🥕');
     this.lightDots(0);
     this.sign = h('div', { class: 'la-sign' });
     this.signText = h('span');

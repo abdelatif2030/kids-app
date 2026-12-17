@@ -9,9 +9,9 @@ import { polish } from '../kit/realism.js';
 import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { makeItem } from '../kit/toys3d.js';
-import { ITEM_WORDS } from '../kit/words.js';
+import { makeThing } from '../kit/things3d.js';
 import { bakeScene, mergeRigid } from '../kit/bake.js';
-import { SortPlay, GROUPS } from './sim.js';
+import { SortPlay, GROUPS, WORDS } from './sim.js';
 
 const TEXT = {
   title: ['رتّب في مجموعات', 'Sort into Groups'],
@@ -34,7 +34,9 @@ const THEME_SHOP = {
 const BELT_Y = 0.95;
 const BELT_Z = -1.3;
 const BASKET_Z = 1.35;
-const ICON = { fruit: 'apple', toys: 'ball', animals: 'cat', vehicles: 'car' };
+const ICON = { fruit: 'apple', veg: 'carrot', toys: 'ball', vehicles: 'car', farm: 'cow', wild: 'j_lion', sea: 'u_dolphin', birds: 'hen', insects: 'bee', music: 'm_guitar' };
+/** Pictures of the owner's art stand flat and are drawn a little smaller than the round toys. */
+const fit = (obj, toy, art) => { obj.scale.setScalar(obj.userData.art ? art : toy); return obj; };
 
 class Game {
   constructor(el, cfg, post) {
@@ -174,7 +176,7 @@ class Game {
     for (const b of this.baskets) this.scene.remove(b.g);
     this.labels.replaceChildren();
     const n = groups.length;
-    const gap = n === 3 ? 2.6 : 3;
+    const gap = n >= 4 ? 2.5 : n === 3 ? 2.6 : 3;
     this.baskets = groups.map((gid, i) => {
       const g = new THREE.Group();
       const col = GROUPS[gid].color;
@@ -187,8 +189,7 @@ class Game {
       sign.add(disc);
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.06, 8, 28), new THREE.MeshStandardMaterial({ color: col, roughness: 0.4 }));
       sign.add(rim);
-      const icon = makeItem(ICON[gid]);
-      icon.scale.setScalar(0.55);
+      const icon = fit(makeThing(ICON[gid] || GROUPS[gid].items[0]), 0.55, 0.42);
       icon.position.set(0, -0.2, 0.08);
       sign.add(icon);
       sign.position.set(0, 1.18, 0.15);
@@ -302,7 +303,7 @@ class Game {
   // ---- flow ---------------------------------------------------------------------------------------------------------
 
   _start() {
-    this.play = new SortPlay(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.play = new SortPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
     this.sh.clear();
     this.lightDots = this.sh.topBar(5, '🧺');
     this.lightDots(0);
@@ -318,8 +319,8 @@ class Game {
   _next() {
     if (this.item) this.scene.remove(this.item);
     const id = this.play.item;
-    this.item = makeItem(id);
-    this.item.scale.setScalar(1.3); // big and clear on the belt
+    this.item = makeThing(id);
+    fit(this.item, 1.3, 1.0); // big and clear on the belt
     this.item.position.set(this.side * 6.4, BELT_Y, BELT_Z);
     this.item.rotation.y = this.side * -0.4;
     this.scene.add(this.item);
@@ -334,7 +335,7 @@ class Game {
   _arrived() {
     this.mode = 'wait';
     this.sh.sound.play('drop');
-    const w = ITEM_WORDS[this.play.item];
+    const w = WORDS[this.play.item];
     this.sh.speak(this.en ? w[1] : w[0], 1.4);
     this.idle = 0;
     if (this.firstHint) { this.firstHint = false; setTimeout(() => this.mode === 'wait' && this.sh.say(this.sh.t('howTo'), false, 3), 1500); }
@@ -353,7 +354,7 @@ class Game {
   _landed(b) {
     const ev = this.play.drop(b);
     const bk = this.baskets[b];
-    const w = ITEM_WORDS[ev.item];
+    const w = WORDS[ev.item];
     if (!ev.ok) {
       // a gentle "no": the basket shakes its head, the thing hops back to the belt
       bk.no = 0.6;
@@ -372,7 +373,9 @@ class Game {
     this.robiJoy = 1.2;
     this._sparkle(bk.g.position.clone().setY(1));
     const g = GROUPS[ev.group];
-    this.sh.say(this.en ? `${w[1]}: ${g.en}!` : `${w[2]} ${g.ar}!`, true, 2);
+    // the words on screen as before; the voice says the thing, then the group (two recordings that already exist)
+    this.sh.say(this.en ? `${w[1]}: ${g.en}!` : `${w[2]} ${g.ar}!`, false, 2);
+    this.sh.speak(this.en ? [`${w[1]}: ${g.en}!`] : [w[0], g.say]);
     // the thing stays in the basket (small, stacked)
     const kept = this.item;
     this.item = null;

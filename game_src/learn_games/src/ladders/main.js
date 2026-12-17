@@ -9,8 +9,8 @@ import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { makeItem } from '../kit/toys3d.js';
 import { NUMBERS } from '../kit/words.js';
-import { bakeScene } from '../kit/bake.js';
-import { Race, LADDERS, SLIDES, LAST, cellXY } from './sim.js';
+import { bakeScene, mergeRigid } from '../kit/bake.js';
+import { Race, BOARDS, LAST, cellXY } from './sim.js';
 
 const TEXT = {
   title: ['السلالم والزلاجات', 'Ladders & Slides'],
@@ -68,6 +68,7 @@ class Game {
     this._playground();
     this._board();
     bakeScene(this.scene, [this.flag]); // performance: the still playground and board become a few big meshes (same picture, far fewer draw calls)
+    this._rides(BOARDS[0]); // after the baking: the ladders and slides change from play to play
     this.kid = makeKid();
     this.kid.scale.setScalar(1.5);
     this.bear = makeItem('teddy');
@@ -162,9 +163,17 @@ class Game {
     this.flag = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.4), new THREE.MeshStandardMaterial({ color: 0xff3a5a, side: THREE.DoubleSide }));
     this.flag.position.set(f.x + 0.75, 1.42, f.z - 0.45);
     s.add(this.flag);
+  }
+
+  /** The ladders and slides of one board (they change from play to play; built into one group and merged into a few meshes). */
+  _rides(board) {
+    const s = this.scene;
+    if (this.rides) { s.remove(this.rides); this.rides.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+    const grp = new THREE.Group();
+    this.rides = grp;
     // ladders (wooden rails and rungs)
     const wood = new THREE.MeshStandardMaterial({ color: 0xc8864a, roughness: 0.7 });
-    for (const [a, b] of Object.entries(LADDERS)) {
+    for (const [a, b] of Object.entries(board.ladders)) {
       const A = this.at(Number(a)).setY(0.3), B = this.at(b).setY(0.3);
       const dir = B.clone().sub(A);
       const len = dir.length();
@@ -184,12 +193,12 @@ class Game {
         r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), side.clone().normalize());
         g.add(r);
       }
-      s.add(g);
+      grp.add(g);
     }
     // slides (smooth colourful tubes that dip down)
     this.slideCurves = {};
     const cols = [0x4aa8ff, 0xff5a8a, 0xffc23a, 0x3ec86a];
-    Object.entries(SLIDES).forEach(([a, b], i) => {
+    Object.entries(board.slides).forEach(([a, b], i) => {
       const A = this.at(Number(a)), B = this.at(b);
       // a playground slide: a flat chute with low side rails, high at the top square, gently down to the bottom one
       const curve = new THREE.CatmullRomCurve3([A.clone().setY(1.0), A.clone().lerp(B, 0.3).setY(0.75), A.clone().lerp(B, 0.7).setY(0.38), B.clone().setY(0.26)]);
@@ -204,19 +213,21 @@ class Game {
         piece.position.copy(p0).lerp(p1, 0.5);
         piece.lookAt(p1);
         piece.castShadow = true;
-        s.add(piece);
+        grp.add(piece);
         const sideV = new THREE.Vector3(-seg.z, 0, seg.x).normalize().multiplyScalar(0.23);
         for (const sgn of [-1, 1]) {
           const r = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.12, seg.length() + 0.02), rail);
           r.position.copy(piece.position).addScaledVector(sideV, sgn).add(new THREE.Vector3(0, 0.06, 0));
           r.lookAt(r.position.clone().add(seg));
-          s.add(r);
+          grp.add(r);
         }
       }
       const top = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.8, 8), new THREE.MeshStandardMaterial({ color: 0x888899 }));
       top.position.copy(A).setY(0.55);
-      s.add(top);
+      grp.add(top);
     });
+    mergeRigid(grp);
+    s.add(grp);
   }
 
   _place() {
@@ -259,7 +270,8 @@ class Game {
   // ---- flow ---------------------------------------------------------------------------------------------------------
 
   _start() {
-    this.race = new Race(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.race = new Race(this.sh.ageFull, Math.floor(Math.random() * 1e9));
+    this._rides(this.race.board);
     this._place();
     this.sh.clear();
     this.turnPill = h('div', { class: 'lld-turn' });

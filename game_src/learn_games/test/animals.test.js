@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { poolFor, platesFor, makeRounds, platesOf, AnimalsPlay, question, reward, animalById, ROUNDS, ANIMALS } from '../src/animals/sim.js';
+import { roundsFor, platesForGame, poolFor, platesFor, makeRounds, platesOf, AnimalsPlay, question, reward, animalById, ROUNDS, ANIMALS } from '../src/animals/sim.js';
 
 test('more animals for older children, never the same animal twice in a row', () => {
   assert.ok(poolFor(4).length > 3); assert.ok(poolFor(5).length > poolFor(4).length); assert.equal(poolFor(6).length, ANIMALS.length);
@@ -70,4 +70,20 @@ test('the animals level follows the world it is in', async () => {
   for (const r of p.rounds) if (r.show) assert.ok(poolFor(6, 'jungle').some((a) => a.thing === r.show.thing));
   const f = new LevelPlay('animals', 6, 3, null, 'farm');
   for (const r of f.rounds) if (r.show) assert.ok(poolFor(6, 'farm').some((a) => a.thing === r.show.thing));
+});
+
+test('the standalone game: two plates up to three, ten rounds from seven, a wrong plate is never something the animal eats', () => {
+  assert.equal(platesForGame(2), 2); assert.equal(platesForGame(4), platesFor(4)); assert.equal(roundsFor(7), 10); assert.equal(roundsFor(5), ROUNDS);
+  for (const age of [1, 2, 3, 5, 8]) for (let s = 1; s < 15; s++) {
+    const p = new AnimalsPlay(age, s);
+    assert.equal(p.targets.length, roundsFor(age));
+    let guard = 0;
+    while (!p.finished && guard++ < 30) {
+      assert.equal(p.plates.length, platesForGame(age));
+      assert.ok(p.plates.includes(p.animal.food));
+      for (const f of p.plates) if (f !== p.animal.food) assert.ok(!(p.animal.also || []).includes(f));
+      assert.ok(p.tap(p.animal.food).ok);
+    }
+    assert.ok(p.finished);
+  }
 });

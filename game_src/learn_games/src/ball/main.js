@@ -203,9 +203,9 @@ class Game {
   // ---- flow ---------------------------------------------------------------------------------------------------------
 
   _start() {
-    this.play = new BallPlay(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.play = new BallPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
     this.sh.clear();
-    this.lightDots = this.sh.topBar(5, '⚽');
+    this.lightDots = this.sh.topBar(this.play.targets.length, '⚽');
     this.lightDots(0);
     this.sign = h('div', { class: 'lbl-sign' });
     this.signText = h('span');

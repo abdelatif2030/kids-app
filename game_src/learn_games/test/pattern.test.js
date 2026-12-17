@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { makeRounds, PatternPlay, ROUNDS, BEADS } from '../src/pattern/sim.js';
 
 test('each pattern repeats, the missing bead continues it, and the options hold it once', () => {
-  for (const age of [3, 4, 5, 6]) {
+  for (const age of [1, 2, 3, 4, 5, 6, 7, 8]) {
     for (let seed = 1; seed < 80; seed++) {
       for (const r of makeRounds(age, seed)) {
         const unit = r.unit.split('').map(Number);
@@ -23,10 +23,21 @@ test('each pattern repeats, the missing bead continues it, and the options hold 
   }
 });
 
-test('the pattern gets harder with age: AB, then AAB or ABB, then ABC', () => {
-  assert.equal(makeRounds(4, 1)[0].unit, '01');
-  assert.ok(['001', '011'].includes(makeRounds(5, 1)[0].unit));
-  assert.equal(makeRounds(6, 1)[0].unit, '012');
+test('the pattern gets harder with age: AB, then AAB or ABB, then ABC, then four-bead units', () => {
+  for (let seed = 1; seed < 60; seed++) {
+    for (const r of makeRounds(3, seed)) assert.equal(r.unit, '01');
+    for (const r of makeRounds(4, seed)) assert.ok(['01', '001'].includes(r.unit));
+    for (const r of makeRounds(5, seed)) assert.ok(['001', '011', '01'].includes(r.unit));
+    for (const r of makeRounds(6, seed)) assert.ok(['012', '0011', '001', '011'].includes(r.unit));
+    for (const r of makeRounds(8, seed)) assert.ok(['0123', '0121', '0012', '0102'].includes(r.unit));
+  }
+  const seen = new Set();
+  for (let seed = 1; seed < 60; seed++) for (const r of makeRounds(8, seed)) seen.add(r.unit);
+  assert.equal(seen.size, 4, 'all four units of age 8 turn up');
+});
+
+test('the long units are never more than 8 beads shown (the voice names every bead)', () => {
+  for (let seed = 1; seed < 60; seed++) for (const age of [5, 6, 7, 8]) for (const r of makeRounds(age, seed)) assert.ok(r.shown.length <= 8);
 });
 
 test('five rounds; a wrong bead is a miss, two misses hint the right one, first try reported', () => {

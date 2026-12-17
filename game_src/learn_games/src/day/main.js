@@ -156,10 +156,10 @@ class Game {
   // ---- flow ---------------------------------------------------------------------------------------------------------
 
   _start() {
-    this.play = new DayPlay(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.play = new DayPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
     const sh = this.sh;
     sh.clear();
-    this.lightDots = sh.topBar(5, '☀️');
+    this.lightDots = sh.topBar(this.play.rounds.length, '☀️');
     this.lightDots(0);
     sh.sound.setMode('play');
     sh.say(sh.t('intro'), true, 3);

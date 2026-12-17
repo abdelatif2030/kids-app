@@ -8,7 +8,8 @@ import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { Stage, M, canvasTex } from '../kit/stage3d.js';
 import { makeThing } from '../kit/things3d.js';
-import { ShapesPlay, shapeById, colorById, question, reward, SHAPES } from './sim.js';
+import { shapeGeo } from '../kit/shapes3d.js';
+import { ShapesPlay, shapeById, colorById, question, reward, SHAPES, BOARDS } from './sim.js';
 
 const TEXT = {
   title: ['أين الشكل؟', 'Find the Shape'],
@@ -25,26 +26,6 @@ const THEME_SHAPES = {
   chords: [[48, [64, 67, 72]], [43, [62, 67, 71]], [45, [64, 69, 72]], [41, [65, 69, 72]], [48, [64, 67, 72]], [45, [64, 69, 72]], [43, [62, 67, 71]], [48, [64, 67, 76]]],
   melody: [[0, 0, 79], [0, 4, 84], [1, 0, 83], [1, 4, 79], [2, 0, 81], [2, 4, 84], [3, 0, 86], [3, 4, 81], [4, 0, 84], [4, 4, 88], [5, 0, 86], [5, 4, 81], [6, 0, 79], [6, 4, 83], [7, 0, 84]],
 };
-
-function shapeGeo(kind, depth = 0.34, bevel = 0.07) {
-  const s = new THREE.Shape();
-  if (kind === 'circle') s.absarc(0, 0, 0.72, 0, Math.PI * 2);
-  else if (kind === 'square') { const a = 0.62, r = 0.14; s.moveTo(-a + r, -a); s.lineTo(a - r, -a); s.quadraticCurveTo(a, -a, a, -a + r); s.lineTo(a, a - r); s.quadraticCurveTo(a, a, a - r, a); s.lineTo(-a + r, a); s.quadraticCurveTo(-a, a, -a, a - r); s.lineTo(-a, -a + r); s.quadraticCurveTo(-a, -a, -a + r, -a); }
-  else if (kind === 'triangle') { s.moveTo(-0.82, -0.6); s.lineTo(0.82, -0.6); s.lineTo(0, 0.82); s.closePath(); }
-  else if (kind === 'star') {
-    for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * Math.PI) / 5, r = i % 2 ? 0.42 : 0.92; const x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) s.lineTo(x, y); else s.moveTo(x, y); }
-    s.closePath();
-  } else { // heart
-    s.moveTo(0, -0.78);
-    s.bezierCurveTo(-0.2, -0.55, -0.9, -0.2, -0.9, 0.28);
-    s.bezierCurveTo(-0.9, 0.7, -0.35, 0.85, 0, 0.4);
-    s.bezierCurveTo(0.35, 0.85, 0.9, 0.7, 0.9, 0.28);
-    s.bezierCurveTo(0.9, -0.2, 0.2, -0.55, 0, -0.78);
-  }
-  const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 20 });
-  g.center();
-  return g;
-}
 
 class Game {
   constructor(el, cfg, post) {
@@ -97,14 +78,8 @@ class Game {
       s.add(leg);
     }
     this.holes = new Map();
-    SHAPES.forEach((sh, i) => {
-      const x = -4.0 + i * 2.0;
-      const hole = new THREE.Mesh(this.geo[sh.id], new THREE.MeshStandardMaterial({ color: 0x5a4a6a, roughness: 1 }));
-      hole.scale.set(0.9, 0.9, 0.08);
-      hole.position.set(x, 3.1, -2.12);
-      s.add(hole);
-      this.holes.set(sh.id, { x, hole });
-    });
+    this.holeMeshes = [];
+    this._setBoard(BOARDS.basic);
     // the shelf the shapes wait on
     const shelf = new THREE.Mesh(new THREE.BoxGeometry(11, 0.3, 2.3), M(0xd8964a));
     shelf.position.set(0, 0.85, 0.9);
@@ -126,8 +101,26 @@ class Game {
     s.add(this.kitty);
   }
 
+  /** The five dark outlines of the board for this play (the shapes change with the age: sim.js BOARDS). */
+  _setBoard(ids) {
+    const s = this.st.scene;
+    for (const m of this.holeMeshes) s.remove(m);
+    this.holeMeshes = [];
+    this.holes = new Map();
+    ids.forEach((id, i) => {
+      const x = -4.0 + i * 2.0;
+      const hole = new THREE.Mesh(this.geo[id], new THREE.MeshStandardMaterial({ color: 0x5a4a6a, roughness: 1 }));
+      hole.scale.set(0.9, 0.9, 0.08);
+      hole.position.set(x, 3.1, -2.12);
+      s.add(hole);
+      this.holeMeshes.push(hole);
+      this.holes.set(id, { x, hole });
+    });
+  }
+
   _start() {
-    this.play = new ShapesPlay(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.play = new ShapesPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
+    this._setBoard(this.play.board);
     const sh = this.sh;
     sh.clear();
     this.lightDots = sh.topBar(5, '🔷');

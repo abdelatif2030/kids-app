@@ -12,6 +12,8 @@ export const SPOTS = [
   { id: 'beside_table', ar: 'جنب الترابيزة', en: 'next to the table' },
 ];
 export const ROUNDS = 5;
+/** Seven and eight play seven rounds (2026-12-17); every place is asked more than once so a spot is met again, not memorised. */
+export const roundsFor = (age) => (age >= 7 ? 7 : ROUNDS);
 export const spotsFor = (age) => SPOTS.slice(0, age <= 4 ? 3 : age === 5 ? 4 : 5).map((s) => s.id);
 export const spotById = (id) => SPOTS.find((s) => s.id === id);
 
@@ -25,7 +27,7 @@ export function makeRounds(age, seed) {
   const spots = spotsFor(age);
   const out = [];
   let bag = [];
-  for (let i = 0; i < ROUNDS; i++) {
+  for (let i = 0; i < roundsFor(age); i++) {
     if (!bag.length) bag = [...spots].sort(() => r() - 0.5);
     let k = bag.findIndex((s) => s !== out[out.length - 1]);
     if (k < 0) k = 0;

@@ -20,14 +20,16 @@ export const STEPS = [
 ];
 
 export const ROUNDS = 5;
-export const lengthFor = (age) => (age <= 4 ? 3 : age === 5 ? 4 : 5);
+// 2026-12-17: ages 1-2 order two steps, ages 7 and 8 six and seven steps of the ten, and play six rounds
+export const lengthFor = (age) => (age <= 2 ? 2 : age <= 4 ? 3 : age === 5 ? 4 : age === 6 ? 5 : age === 7 ? 6 : 7);
+export const roundsFor = (age) => (age >= 7 ? 6 : ROUNDS);
 
 export function makeRounds(age, seed) {
   const r = rng(seed);
   const k = lengthFor(age);
   const out = [];
   let last = -1;
-  for (let i = 0; i < ROUNDS; i++) {
+  for (let i = 0; i < roundsFor(age); i++) {
     let start;
     do { start = Math.floor(r() * (STEPS.length - k + 1)); } while (start === last && STEPS.length - k > 0);
     last = start;

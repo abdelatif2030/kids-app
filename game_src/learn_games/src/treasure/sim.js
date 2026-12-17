@@ -1,7 +1,7 @@
 // «كنز الجزيرة» rules (pure): an island map of cols x cols sand squares with landmarks (palm, rock, hut, pond, flag)
 // and one hidden treasure. The parrot gives clues that are ALL true and together leave exactly one square, so a clue
 // never misleads and the answer can always be reasoned out (same rule as the old game). Ages 3-4: 3x3, one direct clue
-// (above/below/left/right of a landmark). Age 5: 4x4, direct clues or "next to". Age 6: 4x4, any clue, sometimes two.
+// (above/below/left/right of a landmark). Age 5: 4x4, direct clues or "next to". Age 6: 4x4, any clue, sometimes two. Age 7: 4 landmarks; age 8: 5x5 island, six maps.
 // Five maps a set. One dashboard event per map (skill 'spatial'): found it without a wrong dig.
 import { rng } from '../maze/sim.js';
 
@@ -25,10 +25,16 @@ export function holds(kind, mark, cell, cols) {
 }
 
 export function planFor(age) {
+  if (age <= 2) return { cols: 3, marks: 2, kinds: ['next', ...DIRECT], maxClues: 1 };
   if (age <= 4) return { cols: 3, marks: 2, kinds: DIRECT, maxClues: 1 };
   if (age === 5) return { cols: 4, marks: 3, kinds: [...DIRECT, 'next'], maxClues: 2 };
-  return { cols: 4, marks: 3, kinds: KINDS, maxClues: 2 };
+  if (age === 6) return { cols: 4, marks: 3, kinds: KINDS, maxClues: 2 };
+  // seven and eight (2026-12-17): a bigger island, more landmarks, every kind of clue, up to two at once
+  if (age === 7) return { cols: 4, marks: 4, kinds: KINDS, maxClues: 2 };
+  return { cols: 5, marks: 4, kinds: KINDS, maxClues: 2 };
 }
+/** Maps in a set: five, six for the oldest. */
+export const roundsFor = (age) => (age >= 8 ? 6 : 5);
 
 export function candidates(map) {
   const out = [];
@@ -83,7 +89,7 @@ export class Hunt {
     this.age = age;
     this.r = rng(seed);
     this.round = 0;
-    this.rounds = 5;
+    this.rounds = roundsFor(age);
     this.map = makeMap(age, this.r);
     this.misses = 0;
     this.dug = new Set();

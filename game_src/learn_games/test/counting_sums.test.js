@@ -7,14 +7,14 @@ import { clipId } from '../src/kit/voice.js';
 const mf = readFileSync(new URL('../../../assets/games/learn_voice/manifest.js', import.meta.url), 'utf8');
 const manifest = JSON.parse(mf.slice(mf.indexOf('{'), mf.lastIndexOf('}') + 1));
 
-test('ages 1-4 never get a sum; ages 5-8 get two additions and two subtractions', () => {
+test('ages 1-4 never get a sum; ages 5-6 get two additions and two subtractions, ages 7-8 three of each', () => {
   for (let s = 1; s < 80; s++) {
     for (const age of [1, 2, 3, 4]) assert.ok(makeRounds(age, s).every((x) => x.mode === 'give'));
     for (const age of [5, 6, 7, 8]) {
       const r = makeRounds(age, s);
       assert.equal(r.length, ROUNDS);
-      assert.equal(r.filter((x) => x.mode === 'add').length, 2);
-      assert.equal(r.filter((x) => x.mode === 'sub').length, 2);
+      assert.equal(r.filter((x) => x.mode === 'add').length, age >= 7 ? 3 : 2);
+      assert.equal(r.filter((x) => x.mode === 'sub').length, age >= 7 ? 3 : 2);
     }
   }
 });
@@ -49,7 +49,7 @@ test('a whole game with sums can be played: wrong then hint then right, no loss'
         assert.equal(p.choose(c.n).ok, true);
       } else p.choose(c.n);
     }
-    assert.ok(p.finished); assert.equal(sums, 4);
+    assert.ok(p.finished); assert.equal(sums, age >= 7 ? 6 : 4);
   }
 });
 test('a sum answered first time reports first=true', () => {

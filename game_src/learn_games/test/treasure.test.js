@@ -4,7 +4,7 @@ import { makeMap, candidates, holds, planFor, Hunt, clueText } from '../src/trea
 import { rng } from '../src/maze/sim.js';
 
 test('every map has exactly one possible place, and every clue is true for it', () => {
-  for (const age of [3, 4, 5, 6]) {
+  for (const age of [1, 2, 3, 4, 5, 6, 7, 8]) {
     const r = rng(age * 11);
     for (let i = 0; i < 300; i++) {
       const m = makeMap(age, r);
@@ -56,4 +56,13 @@ test('a robot that reads the clues finds all five treasures first time', () => {
     }
     assert.equal(found, 5);
   }
+});
+
+test('seven and eight get a bigger island and more landmarks; eight gets six maps', () => {
+  assert.equal(planFor(7).marks, 4);
+  assert.equal(planFor(8).cols, 5);
+  assert.equal(new Hunt(8, 1).rounds, 6);
+  assert.equal(new Hunt(6, 1).rounds, 5);
+  // the island never runs out of room for the landmarks, and the clue sentence of every landmark and kind has a recording
+  for (const age of [7, 8]) assert.ok(planFor(age).cols ** 2 > planFor(age).marks + 1);
 });

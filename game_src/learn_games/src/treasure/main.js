@@ -70,7 +70,7 @@ class Game {
     this._bind();
     this.clock = new THREE.Clock();
     this.mode = 'title';
-    this.hunt = new Hunt(sh.age, 1);
+    this.hunt = new Hunt(sh.ageFull, 1);
     this._build();
     sh.fonts().then(() => sh.titleCard(sh.t('title'), '🦜🗺️💰', () => this._start()));
     this._loop();
@@ -238,10 +238,10 @@ class Game {
   // ---- flow ---------------------------------------------------------------------------------------------------------
 
   _start() {
-    this.hunt = new Hunt(this.sh.age, Math.floor(Math.random() * 1e9));
+    this.hunt = new Hunt(this.sh.ageFull, Math.floor(Math.random() * 1e9));
     this._build();
     this.sh.clear();
-    this.lightDots = this.sh.topBar(5, '💰');
+    this.lightDots = this.sh.topBar(this.hunt.rounds, '💰');
     this.lightDots(0);
     this.sign = h('div', { class: 'ltr-sign' });
     this.signText = h('span');

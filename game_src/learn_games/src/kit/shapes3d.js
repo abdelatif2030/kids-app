@@ -6,6 +6,10 @@ export function shapeGeo(kind, depth = 0.34, bevel = 0.07) {
   const s = new THREE.Shape();
   if (kind === 'circle') s.absarc(0, 0, 0.72, 0, Math.PI * 2);
   else if (kind === 'square') { const a = 0.62, r = 0.14; s.moveTo(-a + r, -a); s.lineTo(a - r, -a); s.quadraticCurveTo(a, -a, a, -a + r); s.lineTo(a, a - r); s.quadraticCurveTo(a, a, a - r, a); s.lineTo(-a + r, a); s.quadraticCurveTo(-a, a, -a, a - r); s.lineTo(-a, -a + r); s.quadraticCurveTo(-a, -a, -a + r, -a); }
+  else if (kind === 'rectangle') { const w = 0.95, hh = 0.58, r = 0.1; s.moveTo(-w + r, -hh); s.lineTo(w - r, -hh); s.quadraticCurveTo(w, -hh, w, -hh + r); s.lineTo(w, hh - r); s.quadraticCurveTo(w, hh, w - r, hh); s.lineTo(-w + r, hh); s.quadraticCurveTo(-w, hh, -w, hh - r); s.lineTo(-w, -hh + r); s.quadraticCurveTo(-w, -hh, -w + r, -hh); }
+  else if (kind === 'oval') s.absellipse(0, 0, 0.95, 0.6, 0, Math.PI * 2, false, 0);
+  else if (kind === 'diamond') { s.moveTo(0, -0.95); s.lineTo(0.7, 0); s.lineTo(0, 0.95); s.lineTo(-0.7, 0); s.closePath(); }
+  else if (kind === 'pentagon' || kind === 'hexagon') { const n = kind === 'pentagon' ? 5 : 6; for (let i = 0; i < n; i++) { const a = Math.PI / 2 + (i * 2 * Math.PI) / n, x = Math.cos(a) * 0.85, y = Math.sin(a) * 0.85; if (i) s.lineTo(x, y); else s.moveTo(x, y); } s.closePath(); }
   else if (kind === 'octagon') { for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + (i * Math.PI) / 4, x = Math.cos(a) * 0.8, y = Math.sin(a) * 0.8; if (i) s.lineTo(x, y); else s.moveTo(x, y); } s.closePath(); }
   else if (kind === 'plus') { const a = 0.26, b = 0.78; s.moveTo(-a, -b); s.lineTo(a, -b); s.lineTo(a, -a); s.lineTo(b, -a); s.lineTo(b, a); s.lineTo(a, a); s.lineTo(a, b); s.lineTo(-a, b); s.lineTo(-a, a); s.lineTo(-b, a); s.lineTo(-b, -a); s.lineTo(-a, -a); s.closePath(); }
   else if (kind === 'crescent') { s.absarc(0, 0, 0.82, Math.PI * 0.32, Math.PI * 1.68, false); s.absarc(0.34, 0, 0.66, Math.PI * 1.62, Math.PI * 0.38, true); s.closePath(); }
