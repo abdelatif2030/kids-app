@@ -41,6 +41,19 @@ class ColoringStore {
     return out;
   }
 
+  /// Page ids of [book] whose every region this child coloured.
+  static Future<Set<String>> donePages(String childId, String book) async {
+    final p = await SharedPreferences.getInstance();
+    final prefix = '${childPrefix(childId)}${book}_';
+    final out = <String>{};
+    for (final k in p.getKeys()) {
+      if (!k.startsWith(prefix)) continue;
+      final raw = p.get(k);
+      if (ColoringPageState.fromJson(raw is String ? raw : null).done) out.add(k.substring(prefix.length));
+    }
+    return out;
+  }
+
   /// Removes everything this child coloured.
   static Future<void> forgetChild(String childId) async {
     final p = await SharedPreferences.getInstance();

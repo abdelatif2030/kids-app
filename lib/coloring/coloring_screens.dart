@@ -101,6 +101,7 @@ class ColoringBooksScreen extends StatefulWidget {
 
 class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
   final Map<String, int> _filled = {}; // book id -> pages with any fill
+  final Map<String, int> _finished = {}; // book id -> pages coloured completely
 
   @override
   void initState() {
@@ -109,11 +110,17 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
   }
 
   Future<void> _reload() async {
-    final out = <String, int>{};
+    final out = <String, int>{}, fin = <String, int>{};
     for (final b in widget.env.books) {
       out[b.id] = (await ColoringStore.filledPages(widget.child.id, b.id)).length;
+      fin[b.id] = (await ColoringStore.donePages(widget.child.id, b.id)).length;
     }
-    if (mounted) setState(() => _filled..clear()..addAll(out));
+    if (mounted) {
+      setState(() {
+        _filled..clear()..addAll(out);
+        _finished..clear()..addAll(fin);
+      });
+    }
   }
 
   Future<void> _open(ColoringBook b) async {
@@ -141,6 +148,7 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
           itemBuilder: (_, i) {
             final b = books[i];
             final done = _filled[b.id] ?? 0;
+            final finished = _finished[b.id] ?? 0;
             return FocusableTap(
               key: ValueKey('book_${b.id}'),
               radius: DS.rLarge,
@@ -173,6 +181,12 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
                             const Icon(Icons.brush_rounded, size: 18, color: DS.accent),
                             const SizedBox(width: DS.s4),
                             Text('$done/${b.pages.length}', key: ValueKey('book_progress_${b.id}'), style: DS.label),
+                            if (finished > 0) ...[
+                              const SizedBox(width: DS.s8),
+                              const Icon(Icons.check_circle_rounded, size: 18, color: Color(0xFF2E9E5B)),
+                              const SizedBox(width: DS.s4),
+                              Text('$finished', key: ValueKey('book_finished_${b.id}'), style: DS.label),
+                            ],
                           ]),
                         ]),
                       ),
@@ -202,6 +216,7 @@ class ColoringPagesScreen extends StatefulWidget {
 class _ColoringPagesScreenState extends State<ColoringPagesScreen> {
   int _round = 0; // bumped after a page closes so thumbnails reload
   Map<String, int> _filled = {};
+  Set<String> _done = {};
 
   @override
   void initState() {
@@ -211,9 +226,11 @@ class _ColoringPagesScreenState extends State<ColoringPagesScreen> {
 
   Future<void> _reload() async {
     final f = await ColoringStore.filledPages(widget.child.id, widget.book.id);
+    final d = await ColoringStore.donePages(widget.child.id, widget.book.id);
     if (mounted) {
       setState(() {
         _filled = f;
+        _done = d;
         _round++;
       });
     }
@@ -241,6 +258,7 @@ class _ColoringPagesScreenState extends State<ColoringPagesScreen> {
           itemBuilder: (_, i) {
             final p = b.pages[i];
             final started = (_filled[p] ?? 0) > 0;
+            final finished = _done.contains(p);
             return FocusableTap(
               key: ValueKey('page_$p'),
               radius: DS.rMedium,
@@ -255,7 +273,7 @@ class _ColoringPagesScreenState extends State<ColoringPagesScreen> {
                     padding: const EdgeInsets.symmetric(vertical: DS.s4),
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text('${i + 1}', style: DS.cardTitle),
-                      if (started) ...[const SizedBox(width: DS.s4), const Icon(Icons.brush_rounded, size: 16, color: DS.accent)],
+                      if (finished) ...[const SizedBox(width: DS.s4), const Icon(Icons.check_circle_rounded, key: ValueKey('page_done_mark'), size: 18, color: Color(0xFF2E9E5B))] else if (started) ...[const SizedBox(width: DS.s4), const Icon(Icons.brush_rounded, size: 16, color: DS.accent)],
                     ]),
                   ),
                 ]),
@@ -374,6 +392,20 @@ class _ColoringPageScreenState extends State<ColoringPageScreen> {
     super.dispose();
   }
 
+  /// A calm cheer the moment the last region is coloured. No score, no star pile: finishing is the reward.
+  void _cheer() {
+    if (!_c.justFinished || !mounted) return;
+    _c.justFinished = false;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(
+        key: const ValueKey('page_finished_cheer'),
+        backgroundColor: const Color(0xFF2E9E5B),
+        duration: const Duration(seconds: 4),
+        content: Text(tr2('برافو! لوّنت الصفحة كلها 🎉', 'Well done! You coloured the whole page 🎉'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: Colors.white)),
+      ));
+  }
+
   Future<void> _confirmReset() async {
     final yes = await showDialog<bool>(
       context: context,
@@ -416,7 +448,7 @@ class _ColoringPageScreenState extends State<ColoringPageScreen> {
   @override
   Widget build(BuildContext context) {
     final index = widget.book.pages.indexOf(widget.page) + 1;
-    final canvas = ColoringCanvas(controller: _c, color: Color(kColoringSwatches[_selected].$1), transform: _zoom);
+    final canvas = ColoringCanvas(controller: _c, color: Color(kColoringSwatches[_selected].$1), transform: _zoom, onFilled: _cheer);
     return Scaffold(
       backgroundColor: DS.cream,
       appBar: AppBar(

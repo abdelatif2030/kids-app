@@ -38,6 +38,9 @@ class ColoringPageController extends ChangeNotifier {
   bool get loading => art == null && error == null;
   bool get ready => art != null && map != null;
 
+  /// True right after the fill that completed the page (the screen shows a cheer once, then it is read and cleared).
+  bool justFinished = false;
+
   Uint8List? _rgba;
   int _version = 0;
   bool _disposed = false;
@@ -97,6 +100,9 @@ class ColoringPageController extends ChangeNotifier {
     if (id == null) return null;
     if (!state.fill(id, color)) return null;
     m.paint(rgba, id, color);
+    final wasDone = state.done;
+    state.done = m.fillableIds.every((r) => state.colorOf(r) != null);
+    justFinished = state.done && !wasDone;
     await _persist();
     await _refreshFill();
     return id;
@@ -108,6 +114,7 @@ class ColoringPageController extends ChangeNotifier {
     final id = state.undo();
     if (id == null) return;
     m.paint(rgba, id, state.colorOf(id));
+    state.done = false;
     await _persist();
     await _refreshFill();
   }

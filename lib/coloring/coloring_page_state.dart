@@ -8,6 +8,9 @@ class ColoringPageState {
 
   ColoringPageState();
 
+  /// True once every fillable region of the page has a colour (set by the controller, which knows the regions).
+  bool done = false;
+
   Map<int, int> get fills => Map.unmodifiable(_fills);
   bool get isEmpty => _fills.isEmpty;
   int get fillCount => _fills.length;
@@ -39,9 +42,10 @@ class ColoringPageState {
   void reset() {
     _fills.clear();
     _undo.clear();
+    done = false;
   }
 
-  String toJson() => jsonEncode({'v': 1, 'fills': {for (final e in _fills.entries) '${e.key}': e.value}});
+  String toJson() => jsonEncode({'v': 1, if (done) 'done': true, 'fills': {for (final e in _fills.entries) '${e.key}': e.value}});
 
   /// Reads stored JSON; anything damaged gives an empty page, a bad single entry is skipped. Never throws.
   factory ColoringPageState.fromJson(String? raw) {
@@ -50,6 +54,7 @@ class ColoringPageState {
     try {
       final map = jsonDecode(raw);
       final fills = map is Map ? map['fills'] : null;
+      if (map is Map && map['done'] == true) s.done = true;
       if (fills is Map) {
         for (final e in fills.entries) {
           final id = int.tryParse('${e.key}');

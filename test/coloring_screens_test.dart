@@ -65,6 +65,30 @@ void main() {
     await AppLocale.instance.set('ar');
   });
 
+  testWidgets('a page is done when every region is coloured; undo or reset clears it; the flag is stored', (t) async {
+    final saved = <String>[];
+    final c = ColoringPageController(childId: 'kid1', book: _book, page: 'p01', loader: _fixtureLoader, loadState: () async => ColoringPageState(), saveState: (st) async => saved.add(st.toJson()));
+    addTearDown(c.dispose);
+    await t.runAsync(c.load);
+    final w = c.map!.width, h = c.map!.height;
+    // left half and right half of the fixture are the two regions (see tap mapping tests)
+    await t.runAsync(() => c.fillAt((w * 0.2).round(), h ~/ 2, 0xFFE53935));
+    expect(c.state.done, isFalse);
+    expect(c.justFinished, isFalse);
+    await t.runAsync(() => c.fillAt((w * 0.8).round(), h ~/ 2, 0xFF42A5F5));
+    expect(c.state.done, isTrue);
+    expect(c.justFinished, isTrue, reason: 'the cheer fires once, on the fill that finished it');
+    expect(ColoringPageState.fromJson(saved.last).done, isTrue);
+    c.justFinished = false;
+    await t.runAsync(() => c.fillAt((w * 0.8).round(), h ~/ 2, 0xFF00FF00)); // recolour: still done, no second cheer
+    expect(c.state.done, isTrue);
+    expect(c.justFinished, isFalse);
+    await t.runAsync(c.undo);
+    await t.runAsync(c.undo);
+    expect(c.state.done, isFalse);
+    expect(ColoringPageState.fromJson(saved.last).done, isFalse);
+  });
+
   group('tap mapping', () {
     test('pagePixelFromLocal maps the shown page onto image pixels and rejects outside', () {
       const shown = Size(300, 400);

@@ -33,11 +33,30 @@ OUT_DART = REPO / 'lib' / 'coloring' / 'coloring_books.dart'
 ARABIC_DIGITS = str.maketrans('٠١٢٣٤٥٦٧٨٩', '0123456789')
 
 
+# Books the factory finished after manifest.csv was last written (title and band from its delivery notes).
+EXTRA = {'b17': {'book_id': 'b17', 'title': 'حروفي: حرف الخاء', 'age_band': 'من ٤ إلى ٦'}}
+
+
 def parse_ages(label):
     nums = [int(x) for x in re.findall(r'\d+', label.translate(ARABIC_DIGITS))]
     if not nums:
         return None
     return nums[0], nums[-1]
+
+
+def find_mask(masks_dir, stem):
+    """The newest mask of a page: <stem>_mask_v2.png wins over <stem>_mask.png; *_superseded_* files are never used."""
+    for name in (f'{stem}_mask_v2.png', f'{stem}_mask.png'):
+        if (masks_dir / name).is_file():
+            return masks_dir / name
+    return None
+
+
+def page_order(stem):
+    """Reading order: sample pages (s1..), then c01.., then the activity and the half page, then plain pNN pages."""
+    m = re.match(r'([a-z]+)(\d*)$', stem)
+    rank = {'s': 0, 'c': 1, 'act': 2, 'half': 3, 'p': 4}.get(m.group(1) if m else '', 5)
+    return (rank, int(m.group(2)) if m and m.group(2) else 0, stem)
 
 
 def check_book(src, book_id):
@@ -47,13 +66,18 @@ def check_book(src, book_id):
         return None, 'no pages folder (only PDFs/masks)'
     if not banner.is_file():
         return None, 'no banner'
-    pages = sorted(p.stem for p in pages_dir.glob('p*.png'))
+    pages = sorted((p.stem for p in pages_dir.glob('*.png')), key=page_order)
     if not pages:
         return None, 'no page images'
+    usable = []
     for p in pages:
-        mask = masks_dir / f'{p}_mask.png'
-        if not mask.is_file():
-            return None, f'{p} has no mask'
+        mask = find_mask(masks_dir, p)
+        if mask is None:
+            print(f'  note {book_id}: page {p} left out (no current mask)')
+            continue
+        usable.append(p)
+        if False:
+            pass
         a, m = Image.open(pages_dir / f'{p}.png'), Image.open(mask)
         if a.size != m.size:
             return None, f'{p} mask size {m.size} differs from page {a.size}'
@@ -61,7 +85,8 @@ def check_book(src, book_id):
         fillable = [c for n, c in colours if c != (0, 0, 0)]
         if len(fillable) < 2:
             return None, f'{p} mask has no fillable region besides the background ({len(fillable)} non-black colour)'
-    return pages, None
+    pages = usable
+    return (pages, None) if pages else (None, 'no page with a mask')
 
 
 def main(root_arg):
@@ -75,7 +100,7 @@ def main(root_arg):
         if not src.is_dir() or not m:
             continue
         book_id = m.group(1)
-        info = manifest.get(book_id)
+        info = manifest.get(book_id) or EXTRA.get(book_id)
         if info is None:
             skipped.append((book_id, 'not in manifest'))
             continue
@@ -87,7 +112,7 @@ def main(root_arg):
         (dest / 'masks').mkdir(parents=True, exist_ok=True)
         for p in pages:
             shutil.copyfile(src / 'pages' / f'{p}.png', dest / f'{p}.png')
-            shutil.copyfile(src / 'masks' / f'{p}_mask.png', dest / 'masks' / f'{p}.png')
+            shutil.copyfile(find_mask(src / 'masks', p), dest / 'masks' / f'{p}.png')
         shutil.copyfile(src / f'{book_id}_banner.webp', dest / 'banner.webp')
         ages = parse_ages(info['age_band']) or (3, 6)
         books.append({'id': book_id, 'title': info['title'], 'ageLabel': info['age_band'], 'ageMin': ages[0], 'ageMax': ages[1], 'pages': pages})
