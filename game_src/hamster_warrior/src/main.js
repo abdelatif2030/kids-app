@@ -5,6 +5,7 @@
 // power pills, blue +N and red -N cards on stone pedestals, coin arcs, three hearts, a bottom power pill with three stars, a wooden
 // arch with flags at the end and a big boss at the end of each chapter. three.js, everything drawn in code (pictures optional).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Run, LEVELS, UPG, HALF, LANES, upgradeCost, normalizeSave, isBossLevel } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n, rng } from '../../cozy_kit/ui.js';
@@ -46,6 +47,28 @@ const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
 function mesh(g, m, x, y, z, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; }
 const canvasTex = (w, hh, draw, repeat) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; draw(c.getContext('2d'), w, hh); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; if (repeat) { t.wrapS = t.wrapT = THREE.RepeatWrapping; } t.anisotropy = 4; return t; };
+// Perf: bake every plain mesh under `root` (those not in `exclude`) into ONE mesh per emissive colour, with the Lambert colour moved into
+// vertex colours. Same look, one draw call instead of one per part. Shared geometries are cloned, never disposed.
+const vcMats = new Map();
+const vcMat = (em) => { if (!vcMats.has(em)) vcMats.set(em, new THREE.MeshLambertMaterial({ vertexColors: true, emissive: em })); return vcMats.get(em); };
+function bakeColors(root, exclude = null) {
+  root.updateMatrixWorld(true);
+  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert(); const tmp = new THREE.Matrix4(); const found = [];
+  root.traverse((o) => { if (!o.isMesh || !o.material.isMeshLambertMaterial) return; if (exclude) { let n = o; while (n && n !== root) { if (exclude.has(n)) return; n = n.parent; } } found.push(o); });
+  const by = new Map();
+  for (const o of found) {
+    const g = o.geometry.clone().applyMatrix4(tmp.multiplyMatrices(inv, o.matrixWorld)); const c = o.material.color; const n = g.attributes.position.count;
+    const col = new Float32Array(n * 3); for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const em = o.material.emissive.getHex(); if (!by.has(em)) by.set(em, []); by.get(em).push(g);
+  }
+  for (const o of found) if (o.parent) o.parent.remove(o);
+  for (const [em, gs] of by) {
+    const flat = gs.some((g) => !g.index); const list = flat ? gs.map((g) => (g.index ? g.toNonIndexed() : g)) : gs;
+    const merged = mergeGeometries(list, false); if (!merged) continue;
+    const m = new THREE.Mesh(merged, vcMat(em)); m.matrixAutoUpdate = false; m.userData.baked = true; root.add(m);
+  }
+}
 const texCache = new Map();
 const cached = (k, mk) => { if (!texCache.has(k)) texCache.set(k, mk()); return texCache.get(k); };
 const fmt = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(1)}M` : n >= 1e4 ? `${(n / 1e3).toFixed(1)}K` : String(Math.round(n)));
@@ -80,6 +103,11 @@ const dirtTex = () => cached('dirt', () => canvasTex(256, 256, (g, w, hh) => {
 }, true));
 const grassTex = () => cached('grass', () => canvasTex(256, 256, (g, w, hh) => { g.fillStyle = '#58b43a'; g.fillRect(0, 0, w, hh); const r = rng(5); for (let i = 0; i < 1400; i++) { g.strokeStyle = `rgba(${40 + r() * 50},${130 + r() * 70},${30 + r() * 30},.35)`; g.lineWidth = 1 + r() * 2; const x = r() * w, y = r() * hh; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y - 4 - r() * 8); g.stroke(); } }, true));
 
+const cardPlane = new THREE.PlaneGeometry(1.25, 1.7);
+const cardMats = new Map(); const cardMat = (v) => { if (!cardMats.has(v)) cardMats.set(v, new THREE.MeshBasicMaterial({ map: cardTex(v), transparent: true, side: THREE.DoubleSide })); return cardMats.get(v); };
+let _coinMat = null; const coinMat = () => (_coinMat || (_coinMat = new THREE.MeshLambertMaterial({ map: coinTex(), emissive: 0x6a4a00 })));
+let _ped = null; // the stone pedestal (two parts) baked once into one mesh and shared by every card
+function pedestal() { if (!_ped) { const t = new THREE.Group(); t.add(mesh(geo.cyl, M(0x9a9aa4), 0, 0.3, 0, 1.5, 0.6, 1.5), mesh(geo.cyl, M(0xb8b8c4), 0, 0.62, 0, 1.2, 0.08, 1.2)); bakeColors(t); _ped = t.children[0]; } return new THREE.Mesh(_ped.geometry, _ped.material); }
 function sprite(tex, sx, sy) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false })); sp.scale.set(sx, sy, 1); sp.renderOrder = 10; return sp; }
 
 function makeHero() {
@@ -96,6 +124,7 @@ function makeHero() {
   stick.position.set(0.72, 0.75, 0.1); stick.rotation.z = -0.45; body.add(stick);
   body.add(mesh(geo.sphere, M(0xf0a050), 0.68, 0.9, 0.1, 0.28, 0.3, 0.28), mesh(geo.sphere, M(0xf0a050), -0.68, 0.9, 0.05, 0.28, 0.3, 0.28));
   const feet = [mesh(geo.sphere, M(0xfff0d8), -0.28, 0.12, 0, 0.36, 0.22, 0.52), mesh(geo.sphere, M(0xfff0d8), 0.28, 0.12, 0, 0.36, 0.22, 0.52)]; feet.forEach((f) => body.add(f));
+  bakeColors(body, new Set([...feet, stick])); bakeColors(stick); // perf: body parts that never move relative to each other become one mesh
   g.add(body); g.userData.body = body; g.userData.feet = feet; g.userData.stick = stick;
   const ring = mesh(new THREE.RingGeometry(0.7, 1.15, 32), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }), 0, 0.04, 0, 1, 1, 1);
   ring.rotation.x = -Math.PI / 2; g.add(ring); g.userData.ring = ring;
@@ -124,6 +153,7 @@ function makeCreature(type, seed, img) {
     b.add(mesh(geo.sphere, M(0x8a78b8), 0, 0.7, 0, 1.25, 1.2, 1.1), mesh(geo.cone, M(0x6a5a98), -0.38, 1.45, 0, 0.3, 0.55, 0.3), mesh(geo.cone, M(0x6a5a98), 0.38, 1.45, 0, 0.3, 0.55, 0.3));
     b.add(mesh(geo.sphere, M(0xffe04a, 0x886600), -0.25, 0.85, 0.5, 0.28, 0.2, 0.12), mesh(geo.sphere, M(0xffe04a, 0x886600), 0.25, 0.85, 0.5, 0.28, 0.2, 0.12));
   }
+  bakeColors(b); // perf: one draw call per creature
   g.add(b); g.userData.body = b; g.userData.seed = seed;
   return g;
 }
@@ -213,7 +243,7 @@ class Game {
 
   // ------------------------------------------------------------------------------------------------------------------- world
   _buildWorld(run) {
-    for (const c of [...this.world.children]) this.world.remove(c);
+    for (const c of [...this.world.children]) { this.world.remove(c); c.traverse((o) => { if (o.userData.baked && o.geometry) o.geometry.dispose(); }); } // baked geometry is rebuilt each level
     this.objs = new Map(); this.pills = [];
     const L = run.L; const ch = Math.floor(run.level / 4); const r = rng(run.level * 7 + 3);
     const grass = grassTex().clone(); grass.repeat.set(30, (L + 200) / 8); grass.needsUpdate = true;
@@ -221,12 +251,13 @@ class Game {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(240, L + 260), new THREE.MeshLambertMaterial({ map: grass, color: tint })); ground.rotation.x = -Math.PI / 2; ground.position.set(0, -0.03, L / 2 + 30); this.world.add(ground);
     const dirt = dirtTex().clone(); dirt.repeat.set(2.4, (L + 80) / 7); dirt.needsUpdate = true;
     const path = new THREE.Mesh(new THREE.PlaneGeometry(8.4, L + 90), new THREE.MeshLambertMaterial({ map: dirt })); path.rotation.x = -Math.PI / 2; path.position.set(0, 0, L / 2 + 20); this.world.add(path);
-    for (const s of [-1, 1]) this.world.add(mesh(geo.box, M(0x9aa83a), s * 4.35, 0.01, L / 2 + 20, 0.5, 0.03, L + 90));
+    const statics = new THREE.Group(); // perf: every plain static decoration below is baked into ONE mesh at the end
+    for (const s of [-1, 1]) statics.add(mesh(geo.box, M(0x9aa83a), s * 4.35, 0.01, L / 2 + 20, 0.5, 0.03, L + 90));
     // wooden fences along both sides
     const posts = new THREE.InstancedMesh(geo.box, M(0x8a5a2a), Math.ceil((L + 80) / 3.5) * 2); let pi = 0; const dm = new THREE.Object3D();
     for (const s of [-1, 1]) for (let z = -6; z < L + 70; z += 3.5) { dm.position.set(s * 4.9, 0.6, z); dm.scale.set(0.22, 1.2, 0.22); dm.rotation.set(0, 0, 0); dm.updateMatrix(); posts.setMatrixAt(pi++, dm.matrix); }
     posts.count = pi; this.world.add(posts);
-    for (const s of [-1, 1]) for (const y of [0.45, 0.95]) this.world.add(mesh(geo.box, M(0xa8703a), s * 4.9, y, L / 2 + 30, 0.12, 0.12, L + 90));
+    for (const s of [-1, 1]) for (const y of [0.45, 0.95]) statics.add(mesh(geo.box, M(0xa8703a), s * 4.9, y, L / 2 + 30, 0.12, 0.12, L + 90));
     // bushes, trees, rocks (instanced)
     const nB = 260, nT = 110;
     const bush = new THREE.InstancedMesh(geo.sphere, new THREE.MeshLambertMaterial({ color: 0xffffff }), nB); const trunk = new THREE.InstancedMesh(geo.cyl, M(0x7a4a22), nT); const canopy = new THREE.InstancedMesh(geo.sphere, new THREE.MeshLambertMaterial({ color: 0xffffff }), nT * 2);
@@ -239,17 +270,17 @@ class Game {
       for (let j = 0; j < 2; j++) { dm.position.set(x + (j ? 0.8 : -0.4), k * 1.25 + j * 0.9, z); const cs = k * (1.5 - j * 0.3); dm.scale.set(cs, cs * 0.9, cs); dm.updateMatrix(); canopy.setMatrixAt(i * 2 + j, dm.matrix); canopy.setColorAt(i * 2 + j, col.setHex(greens[Math.floor(r() * greens.length)])); }
     }
     this.world.add(bush, trunk, canopy);
-    for (let i = 0; i < 40; i++) { const s = r() < 0.5 ? -1 : 1; this.world.add(mesh(geo.dode, M(0x9a9aa4), s * (5.4 + r() * 2.5), 0.25, r() * (L + 60), 0.5 + r() * 0.5, 0.4 + r() * 0.3, 0.5 + r() * 0.5)); }
-    for (let i = 0; i < 90; i++) { const s = r() < 0.5 ? -1 : 1; this.world.add(mesh(geo.sphere, M([0xffe04a, 0xff7aa8, 0xffffff][i % 3]), s * (5.4 + r() * 4), 0.15, r() * (L + 60), 0.22, 0.22, 0.22)); }
+    for (let i = 0; i < 40; i++) { const s = r() < 0.5 ? -1 : 1; statics.add(mesh(geo.dode, M(0x9a9aa4), s * (5.4 + r() * 2.5), 0.25, r() * (L + 60), 0.5 + r() * 0.5, 0.4 + r() * 0.3, 0.5 + r() * 0.5)); }
+    for (let i = 0; i < 90; i++) { const s = r() < 0.5 ? -1 : 1; statics.add(mesh(geo.sphere, M([0xffe04a, 0xff7aa8, 0xffffff][i % 3]), s * (5.4 + r() * 4), 0.15, r() * (L + 60), 0.22, 0.22, 0.22)); }
     // wooden arch with flags at the end
     const arch = new THREE.Group();
     for (const s of [-1, 1]) { arch.add(mesh(geo.cyl, M(0x8a5028), s * 4.2, 3.4, 0, 1.1, 6.8, 1.1)); for (const y of [1.4, 2.4, 3.4]) { const ring = mesh(geo.torus, M(0xd8b878), s * 4.2, y, 0, 2.5, 2.5, 6); ring.rotation.x = Math.PI / 2; arch.add(ring); } }
     arch.add(mesh(geo.box, M(0x9a5a2e), 0, 7, 0, 10.4, 1.0, 1.1));
     const flagCols = [0xe8453a, 0xffd23a, 0x3a8aff, 0x5ac84a];
     for (let i = 0; i < 14; i++) { const x = -4.3 + i * 0.66; const f = mesh(geo.cone, M(flagCols[i % 4]), x, 6.2 - Math.sin((i / 13) * Math.PI) * 0.3, 0.1, 0.5, 0.8, 0.1); f.rotation.z = Math.PI; arch.add(f); }
-    arch.position.set(0, 0, L); this.world.add(arch);
+    arch.position.set(0, 0, L); statics.add(arch); bakeColors(statics); this.world.add(statics); statics.matrixAutoUpdate = false;
     // things
-    const bossArt = this.art['boss_' + (ch + 1)];
+    const bossArt = this.art['boss_' + (ch + 1)]; const coins = [];
     for (const t of run.things) {
       const g = new THREE.Group();
       if (t.kind === 'enemy') {
@@ -260,12 +291,17 @@ class Game {
         else { const c = makeCreature(ch === 1 ? 1 : ch === 2 ? 2 : 0, 3); c.scale.setScalar(3.4); g.add(c); }
         const p = sprite(pillTex('boss', fmt(t.power)), 3.4, 1.5); p.position.y = 8.2; g.add(p); this.pills.push({ t, sp: p, state: 'boss' });
       } else if (t.kind === 'card') {
-        g.add(mesh(geo.cyl, M(0x9a9aa4), 0, 0.3, 0, 1.5, 0.6, 1.5), mesh(geo.cyl, M(0xb8b8c4), 0, 0.62, 0, 1.2, 0.08, 1.2));
-        const c = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.7), new THREE.MeshBasicMaterial({ map: cardTex(t.v), transparent: true, side: THREE.DoubleSide })); c.position.y = 1.7; g.add(c); g.userData.card = c;
+        g.add(pedestal());
+        const c = new THREE.Mesh(cardPlane, cardMat(t.v)); c.position.y = 1.7; g.add(c); g.userData.card = c;
       } else if (t.kind === 'coin') {
-        const c = mesh(geo.cyl, new THREE.MeshLambertMaterial({ map: coinTex(), emissive: 0x6a4a00 }), 0, 0.9, 0, 0.8, 0.14, 0.8); c.rotation.x = Math.PI / 2; g.add(c); g.userData.coin = c;
+        coins.push(t); continue; // perf: all coins are drawn by one InstancedMesh (below)
       }
-      g.position.set(-t.x, 0, t.z); this.world.add(g); this.objs.set(t.id, g);
+      g.position.set(-t.x, 0, t.z); g.matrixAutoUpdate = false; g.updateMatrix(); this.world.add(g); this.objs.set(t.id, g);
+    }
+    this.coinInst = null; this.coinThings = coins;
+    if (coins.length) {
+      this.coinInst = new THREE.InstancedMesh(geo.cyl, coinMat(), coins.length); this.coinInst.frustumCulled = false; this.coinInst.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+      this._coinMatrices(0); this.world.add(this.coinInst);
     }
     // sky picture behind the forest, if one exists
     const skyImg = this.art['sky_' + (ch + 1)] || this.art.sky_1;
@@ -273,6 +309,16 @@ class Game {
     if (skyImg) { const tx = new THREE.Texture(skyImg); tx.colorSpace = THREE.SRGBColorSpace; tx.needsUpdate = true; this.sky.material.map = tx; this.sky.material.needsUpdate = true; this.sky.visible = true; } else this.sky.visible = false;
     this.scene.fog.color.setHex([0xcfeedd, 0xf6dce8, 0xd8dce8][ch]);
     this.scene.background.setHex([0xbfe8ff, 0xf6d8ec, 0xc8d4e8][ch]);
+  }
+
+  /** Spinning coins: one instanced mesh, matrices rewritten each frame only for coins that are not collected and near the hero. */
+  _coinMatrices(zr) {
+    const inst = this.coinInst; if (!inst) return; const d = this._cd || (this._cd = new THREE.Object3D()); const a = this.clock * 3;
+    this.coinThings.forEach((t, i) => {
+      if (t.done || t.z - zr > 160 || t.z - zr < -15) d.scale.setScalar(0); else { d.position.set(-t.x, 0.9, t.z); d.scale.set(0.8, 0.14, 0.8); d.rotation.set(Math.PI / 2, 0, a); }
+      d.updateMatrix(); inst.setMatrixAt(i, d.matrix);
+    });
+    inst.instanceMatrix.needsUpdate = true;
   }
 
   // ------------------------------------------------------------------------------------------------------------------- screens
@@ -386,10 +432,11 @@ class Game {
     if (play) {
       for (const t of r.things) {
         const o = this.objs.get(t.id); if (!o) continue; if (t.done) { o.visible = false; continue; }
-        if (o.userData.coin) o.userData.coin.rotation.z = this.clock * 3;
-        else if (o.userData.card) { o.userData.card.position.y = 1.7 + Math.sin(this.clock * 2.4 + t.id) * 0.1; o.userData.card.rotation.y = Math.sin(this.clock * 1.4 + t.id) * 0.25; }
+        const dz = t.z - zr; if (dz > 160 || dz < -15) { o.visible = false; continue; } o.visible = true; // perf: beyond the fog / behind the camera
+        if (o.userData.card) { o.userData.card.position.y = 1.7 + Math.sin(this.clock * 2.4 + t.id) * 0.1; o.userData.card.rotation.y = Math.sin(this.clock * 1.4 + t.id) * 0.25; }
         else if (t.kind === 'enemy' || t.kind === 'boss') { const b = o.children[0]; if (b && b.userData.body) { b.userData.body.position.y = Math.abs(Math.sin(this.clock * 3 + t.id)) * 0.12; b.userData.body.rotation.z = Math.sin(this.clock * 2.4 + t.id) * 0.06; } }
       }
+      this._coinMatrices(zr);
       for (const p of this.pills) { if (p.state === 'boss' || p.t.done) continue; const want = r.power > p.t.power ? 'weak' : 'strong'; if (want !== p.state) { p.state = want; p.sp.material.map = pillTex(want, fmt(p.t.power)); p.sp.material.needsUpdate = true; } }
     }
     for (const q of this.parts) { const d = q.userData; if (d.life > 0) { d.life -= dt; q.position.x += d.vx * dt; q.position.y += d.vy * dt; q.position.z += d.vz * dt; d.vy -= 9 * dt; q.material.opacity = Math.max(0, d.life * 2); if (d.life <= 0) q.visible = false; } }

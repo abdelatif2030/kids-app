@@ -12,6 +12,13 @@ const cache = new Map();
  *  the dino's wagging tail, mushroom caps) and meshes matching `skip` are left untouched.
  *  Source geometries are unique per mesh in this file, so they are disposed after cloning.
  *  If a material bucket cannot merge (attribute mismatch), its meshes stay as baked clones. */
+const vcCache = new Map();
+const vcKey = (m) => `${m.emissive.getHex()}|${m.emissiveIntensity}`;
+function vcMaterial(m) {
+  const k = vcKey(m);
+  if (!vcCache.has(k)) vcCache.set(k, new THREE.MeshLambertMaterial({ vertexColors: true, emissive: m.emissive.getHex(), emissiveIntensity: m.emissiveIntensity }));
+  return vcCache.get(k);
+}
 export function bakeMerge(root, { exclude = new Set(), skip = null } = {}) {
   root.updateMatrixWorld(true);
   const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
@@ -24,24 +31,35 @@ export function bakeMerge(root, { exclude = new Set(), skip = null } = {}) {
     while (n && n !== root) { if (exclude.has(n)) { ex = true; break; } n = n.parent; }
     if (!ex && !(skip && skip(o))) found.push(o);
   });
+  // Perf (round 2): the Lambert colour of each part moves into vertex colours, so one rigid group becomes ONE mesh per
+  // emissive setting (usually one) instead of one per colour. Lighting and fog are unchanged (same material model).
   const byMat = new Map();
   for (const o of found) {
     const g = o.geometry.clone().applyMatrix4(tmp.multiplyMatrices(inv, o.matrixWorld));
     o.geometry.dispose();
-    if (!byMat.has(o.material)) byMat.set(o.material, []);
-    byMat.get(o.material).push(g);
+    if (!(o.material.vertexColors && g.attributes.color)) { // already baked (nested bake): its vertex colours are kept as they are
+      const n = g.attributes.position.count;
+      const c = o.material.color;
+      const col = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) { col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b; }
+      g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    }
+    const key = vcKey(o.material);
+    if (!byMat.has(key)) byMat.set(key, { m: vcMaterial(o.material), gs: [] });
+    byMat.get(key).gs.push(g);
   }
   for (const o of found) if (o.parent) o.parent.remove(o);
   const out = [];
-  for (const [m, gs] of byMat) {
-    const merged = gs.length === 1 ? gs[0] : mergeGeometries(gs, false);
+  for (const { m, gs } of byMat.values()) {
+    const list = gs.some((g) => !g.index) ? gs.map((g) => (g.index ? g.toNonIndexed() : g)) : gs;
+    const merged = list.length === 1 ? list[0] : mergeGeometries(list, false);
     if (merged) {
-      if (gs.length > 1) for (const g of gs) g.dispose();
+      if (list.length > 1) for (const g of list) g.dispose();
       const mesh = new THREE.Mesh(merged, m);
       root.add(mesh);
       out.push(mesh);
     } else {
-      for (const g of gs) { const mesh = new THREE.Mesh(g, m); root.add(mesh); out.push(mesh); }
+      for (const g of list) { const mesh = new THREE.Mesh(g, m); root.add(mesh); out.push(mesh); }
     }
   }
   return out;

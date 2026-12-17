@@ -57,9 +57,11 @@ class Sparkles {
   }
   emit(x, y, z, vx, vy, vz, life = 0.8) {
     const k = this.i++ % this.n;
-    this.pos.set([x, y, z], k * 3);
-    this.vel.set([vx, vy, vz], k * 3);
+    const o = k * 3;
+    this.pos[o] = x; this.pos[o + 1] = y; this.pos[o + 2] = z;
+    this.vel[o] = vx; this.vel[o + 1] = vy; this.vel[o + 2] = vz;
     this.life[k] = life;
+    this.live = true;
   }
   burst(x, y, z, n = 30, power = 5) {
     for (let i = 0; i < n; i++) {
@@ -69,14 +71,18 @@ class Sparkles {
     }
   }
   update(dt) {
+    if (!this.live) return; // perf: nothing alive, no upload
+    let alive = false;
     for (let k = 0; k < this.n; k++) {
       if (this.life[k] <= 0) continue;
+      alive = true;
       this.life[k] -= dt;
       this.vel[k * 3 + 1] -= 7 * dt;
       for (let a = 0; a < 3; a++) this.pos[k * 3 + a] += this.vel[k * 3 + a] * dt;
       if (this.life[k] <= 0) this.pos[k * 3 + 1] = -50;
     }
-    this.g.attributes.position.needsUpdate = true;
+    this.live = alive;
+    this.g.attributes.position.needsUpdate = true; // one last upload after the final sparkle dies
   }
 }
 
@@ -614,7 +620,7 @@ class Game {
     const h = c.holder;
     if (this._lastHolder !== h) { this._lastHolder = h; this.tailPop = 0; }
     holderModel.back.updateWorldMatrix(true, false);
-    const wp = new THREE.Vector3();
+    const wp = this._wp || (this._wp = new THREE.Vector3());
     holderModel.back.getWorldPosition(wp);
     this.tail.root.position.copy(wp);
     this.tail.root.rotation.y = holderModel.root.rotation.y;
@@ -637,7 +643,7 @@ class Game {
     this.sparkles.update(dt);
     // camera: behind and above the dino
     const portrait = this.cw < this.ch;
-    const want = new THREE.Vector3(p.x, p.y + (portrait ? 7.5 : 5.6), p.z + (portrait ? 8 : 6.6));
+    const want = (this._want || (this._want = new THREE.Vector3())).set(p.x, p.y + (portrait ? 7.5 : 5.6), p.z + (portrait ? 8 : 6.6));
     if (!this.cam) this.cam = want.clone();
     this.cam.lerp(want, Math.min(1, dt * 4));
     this.camera.position.copy(this.cam);
@@ -659,8 +665,9 @@ class Game {
       this.hud.holder.lastChild.textContent = me ? t('me') : name(h.name);
     }
     const sp = this._screen(p.x, p.y + 2.1, p.z);
-    this.hud.you.style.left = `${sp[0]}px`;
-    this.hud.you.style.top = `${sp[1]}px`;
+    const yl = `${Math.round(sp[0])}px`, yt = `${Math.round(sp[1])}px`; // perf: skip identical style writes
+    if (this._yl !== yl) { this._yl = yl; this.hud.you.style.left = yl; }
+    if (this._yt !== yt) { this._yt = yt; this.hud.you.style.top = yt; }
     // a pointer at the screen edge when the tail is off screen
     const hp = this._screen(h.x, h.y + 1, h.z);
     const off = h !== p && (hp[0] < 0 || hp[0] > this.cw || hp[1] < 0 || hp[1] > this.ch || !hp[2]);
@@ -684,7 +691,7 @@ class Game {
   }
 
   _screen(x, y, z) {
-    const v = new THREE.Vector3(x, y, z).project(this.camera);
+    const v = (this._sv || (this._sv = new THREE.Vector3())).set(x, y, z).project(this.camera);
     return [(v.x * 0.5 + 0.5) * this.cw, (-v.y * 0.5 + 0.5) * this.ch, v.z < 1];
   }
 
@@ -706,7 +713,7 @@ class Game {
         this._pose(m, e, dt, time, i === 0);
       });
       this.dino.back.updateWorldMatrix(true, false);
-      const wp = new THREE.Vector3();
+      const wp = this._wp || (this._wp = new THREE.Vector3());
       this.dino.back.getWorldPosition(wp);
       this.tail.root.position.copy(wp);
       this.tail.root.rotation.y = this.dino.root.rotation.y;
