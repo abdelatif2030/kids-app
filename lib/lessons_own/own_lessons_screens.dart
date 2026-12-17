@@ -311,11 +311,15 @@ class OwnLessonPlayer extends StatefulWidget {
   State<OwnLessonPlayer> createState() => _OwnLessonPlayerState();
 }
 
-class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
+class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingObserver {
   VideoPlayerController? _c;
   late int _i = widget.index;
   bool _failed = false;
   bool _closing = false;
+  double _dtx = 0; // where the last double tap landed
+  int _flash = 0; // +10 / -10 shown for a moment after a skip (0 = nothing)
+  Timer? _flashT;
+  bool _openedWide = false; // which cut (landscape or portrait) is loaded now
   bool _rewarded = false;
   Timer? _next; // the next lesson starts by itself a moment after one ends
   Timer? _hide; // landscape: the controls fade away a moment after the video plays
@@ -336,18 +340,71 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _session.reason.addListener(_timeUp);
     _open();
   }
 
-  Future<void> _open() async {
+  /// Skip by [secs] seconds (negative = back), like a double tap on YouTube; stays inside the video.
+  void _skip(int secs) {
+    final c = _c;
+    if (c == null || !c.value.isInitialized) return;
+    final end = c.value.duration;
+    var to = c.value.position + Duration(seconds: secs);
+    if (to < Duration.zero) to = Duration.zero;
+    if (to > end) to = end;
+    c.seekTo(to);
+    _showControls();
+    _flashT?.cancel();
+    setState(() => _flash = secs);
+    _flashT = Timer(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _flash = 0);
+    });
+  }
+
+  /// Double tap: the left half goes back 10 s, the right half forward 10 s (the timeline always runs left to right).
+  void _skipAt(double dx) => _skip(dx < MediaQuery.sizeOf(context).width / 2 ? -10 : 10);
+
+  Widget _flashBadge() => Positioned.fill(
+        child: IgnorePointer(
+          child: Align(
+            alignment: _flash < 0 ? const Alignment(-0.7, 0) : const Alignment(0.7, 0),
+            child: AnimatedOpacity(
+              duration: const Duration(milliseconds: 150),
+              opacity: _flash == 0 ? 0 : 1,
+              child: Container(
+                key: const ValueKey('player_skip_flash'),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(40)),
+                child: Text(_flash < 0 ? '⏪ 10' : '10 ⏩', style: const TextStyle(color: Colors.white, fontSize: 24, fontWeight: FontWeight.w800)),
+              ),
+            ),
+          ),
+        ),
+      );
+
+  /// The phone was turned: a lesson that has both cuts switches to the matching one and goes on from the same second.
+  @override
+  void didChangeMetrics() {
+    if (!mounted || _closing || _failed) return;
+    if (_lesson.videoLandscape == null || _c == null || _wide == _openedWide) return;
+    final at = _c!.value.isInitialized ? _c!.value.position : Duration.zero;
+    _open(resume: at);
+  }
+
+  Future<void> _open({Duration? resume}) async {
     final old = _c;
-    _rewarded = false;
+    _openedWide = _wide;
     _next?.cancel();
     _next = null;
-    _played
-      ..stop()
-      ..reset();
+    if (resume == null) {
+      _rewarded = false;
+      _played
+        ..stop()
+        ..reset();
+    } else {
+      _played.stop();
+    }
     setState(() {
       _c = null;
       _failed = false;
@@ -355,11 +412,12 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
     old?.removeListener(_tick);
     unawaited(old?.dispose());
     try {
-      final c = VideoPlayerController.networkUrl(_wide && _lesson.videoLandscape != null ? _lesson.videoLandscape! : _lesson.video, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      final c = VideoPlayerController.networkUrl(_openedWide && _lesson.videoLandscape != null ? _lesson.videoLandscape! : _lesson.video, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
       _c = c;
       await c.initialize().timeout(const Duration(seconds: 20));
       if (!mounted || _c != c) return;
       c.addListener(_tick);
+      if (resume != null && resume > Duration.zero && resume < c.value.duration) await c.seekTo(resume);
       setState(() {});
       try {
         await c.play();
@@ -422,6 +480,8 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
 
   @override
   void dispose() {
+    _flashT?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
     _next?.cancel();
     _hide?.cancel();
     _session.reason.removeListener(_timeUp);
@@ -478,6 +538,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
                     ]),
                     Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       IconButton(key: const ValueKey('player_prev'), iconSize: 40, color: Colors.white, tooltip: tr2('السابق', 'Previous'), onPressed: _i > 0 ? () => _go(-1) : null, icon: const Icon(Icons.skip_previous_rounded)),
+                      IconButton(key: const ValueKey('player_back10'), iconSize: 40, color: Colors.white, tooltip: tr2('رجوع ١٠ ثواني', 'Back 10 seconds'), onPressed: () => _skip(-10), icon: const Icon(Icons.replay_10_rounded)),
                       const SizedBox(width: 12),
                       IconButton(
                         key: const ValueKey('player_play'),
@@ -490,6 +551,8 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
                         },
                         icon: Icon(v.isPlaying ? Icons.pause_circle_filled_rounded : (ended ? Icons.replay_circle_filled_rounded : Icons.play_circle_fill_rounded)),
                       ),
+                      const SizedBox(width: 12),
+                      IconButton(key: const ValueKey('player_fwd10'), iconSize: 40, color: Colors.white, tooltip: tr2('تقديم ١٠ ثواني', 'Forward 10 seconds'), onPressed: () => _skip(10), icon: const Icon(Icons.forward_10_rounded)),
                       const SizedBox(width: 12),
                       IconButton(key: const ValueKey('player_next'), iconSize: 40, color: Colors.white, tooltip: tr2('التالي', 'Next'), onPressed: _i < widget.playlist.length - 1 ? () => _go(1) : null, icon: const Icon(Icons.skip_next_rounded)),
                     ]),
@@ -521,6 +584,8 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
         body: GestureDetector(
           key: const ValueKey('player_surface'),
           behavior: HitTestBehavior.opaque,
+          onDoubleTapDown: (d) => _dtx = d.globalPosition.dx,
+          onDoubleTap: () => _skipAt(_dtx),
           onTap: () {
             if (!show) {
               _showControls();
@@ -553,6 +618,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
                     child: Icon(ended ? Icons.replay_rounded : Icons.play_arrow_rounded, color: Colors.white, size: 58),
                   ),
                 ),
+              _flashBadge(),
               if (show)
                 Positioned(
                   left: 0,
@@ -598,6 +664,8 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
                         : GestureDetector(
                             key: const ValueKey('player_surface'),
                             behavior: HitTestBehavior.opaque,
+                            onDoubleTapDown: (d) => _dtx = d.globalPosition.dx,
+                            onDoubleTap: () => _skipAt(_dtx),
                             onTap: () => v.isPlaying ? c.pause() : c.play(),
                             child: AspectRatio(
                               aspectRatio: v.aspectRatio == 0 ? 16 / 9 : v.aspectRatio,
@@ -605,6 +673,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> {
                                 fit: StackFit.expand,
                                 children: [
                                   VideoPlayer(c!),
+                                  _flashBadge(),
                                   if (!v.isPlaying)
                                     Center(
                                       child: Container(
