@@ -2,6 +2,7 @@
 // bump texture, gentle emissive glow so they read well at night). No files, no network.
 import * as THREE from 'three';
 import { KINDS } from './sim.js';
+import { mergeRigid } from '../../cozy_kit/merge_static.js';
 
 const TAU = Math.PI * 2;
 export const G = {
@@ -113,6 +114,10 @@ export function makeBear(def) {
   for (const sx of [-1, 1]) { const l = new THREE.Group(); l.position.set(sx * 0.2, 0.36, 0.02); l.add(mesh(G.sph, mat, 0, -0.1, 0.04, 0.2, 0.24, 0.24)); body.add(l); legs.push(l); }
   const sh = shadowDisc(0.75); g.add(sh);
   const ring = new THREE.Mesh(G.ring, basic(0xffffff, 0.8)); ring.rotation.x = -Math.PI / 2; ring.position.y = 0.06; ring.scale.setScalar(1); ring.visible = false; g.add(ring);
+  // draw-call saver: meshes of one group that share a material become one mesh (animated parts and the ones main.js touches stay)
+  sh.userData.keepMesh = true; ring.userData.keepMesh = true;
+  if (weapon.userData.orb) weapon.userData.orb.userData.keepMesh = true;
+  mergeRigid(g);
   g.userData = { body, head, arms, legs, weapon, mat, pale, ring, shadow: sh, kick: 0, def };
   return g;
 }
@@ -139,7 +144,10 @@ export function makeEnemy(kind) {
   else if (kind === 'sour') { for (let i = 0; i < 5; i++) { const a = (i / 5) * TAU; body.add(mesh(G.cone, sugar, Math.cos(a) * r * 0.55, r * 1.0, Math.sin(a) * r * 0.55 - r * 0.1, 0.07, 0.2, 0.07)); } body.add(mesh(G.box, BLACK(), 0, r * 0.18, fz * 0.9, r * 0.36, r * 0.07, r * 0.07)); }
   else body.add(mesh(G.box, BLACK(), 0, r * 0.18, fz * 0.9, r * 0.36, r * 0.07, r * 0.07));
   const sh = shadowDisc(r * 1.1); g.add(sh);
-  g.userData = { body, mat, r, kind };
+  sh.userData.keepMesh = true;
+  if (g.userData.spark) g.userData.spark.userData.keepMesh = true;
+  mergeRigid(g);
+  g.userData = { body, mat, r, kind, spark: g.userData.spark };
   return g;
 }
 
@@ -166,6 +174,7 @@ export function makeBoss() {
   crown.rotation.x = 0.35; ring.add(crown);
   const stars = new THREE.Group(); for (let i = 0; i < 4; i++) stars.add(mesh(G.sph, basic(0xffe04a), Math.cos((i / 4) * TAU) * 1.3, 0, Math.sin((i / 4) * TAU) * 1.3, 0.16)); stars.position.y = 3.3; stars.visible = false; g.add(stars);
   const sh = shadowDisc(2.3); g.add(sh);
+  mergeRigid(g);
   g.userData = { lean, ring, stars, dough, glaze, shadow: sh };
   return g;
 }

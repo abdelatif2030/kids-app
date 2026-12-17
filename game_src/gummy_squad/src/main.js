@@ -8,6 +8,7 @@ import { Run, ARENA, BEARS, KINDS, UPGRADES, normalizeSave, buyUpgrade, upgradeC
 import { Sound } from './audio.js';
 import { G, mesh, basic, clay, makeBear, makeEnemy, makeBoss, makeCandy, makeMint, makeJaw, shadowDisc, softDot, stripeTex, swirlTex } from './models.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const GUMMY_CLIPS = { trick: 3, pickup: 2, bump: 3, lap: 2, near: 2, charge: 2, win: 2, lose: 2, count: 1 };
@@ -208,6 +209,8 @@ class Game {
     this.starPts = new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xfff4d0, size: 2.2, map: softDot(), transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
     sc.add(this.starPts);
     const moonM = new THREE.Mesh(G.sph, new THREE.MeshBasicMaterial({ color: 0xfff6d8, fog: false })); moonM.position.set(-60, 55, -110); moonM.scale.setScalar(9); sc.add(moonM);
+    // the arena dressing never moves: merge it into a few meshes per material (draw-call saver)
+    bakeStatic(sc);
   }
 
   _particles3d() {
