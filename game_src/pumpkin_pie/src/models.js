@@ -3,6 +3,7 @@
 // the pumpkin chute. Original, cute and bright; Lambert materials keep phones fast.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { skinMerge, mergeRigid } from '../../cozy_kit/merge_static.js';
 
 const cache = new Map();
 export function mat(color, emissive = 0, ei = 1) {
@@ -83,6 +84,7 @@ function pumpkinMerged() {
 }
 export function makePumpkin(s = 0.3) {
   const m = new THREE.Mesh(pumpkinMerged(), vcMat);
+  m.userData.keepMesh = true; // vertex colours: the shared merger does not carry them
   m.scale.setScalar(s);
   return m;
 }
@@ -100,6 +102,7 @@ function pieMerged() {
 }
 export function makePie(s = 1) {
   const m = new THREE.Mesh(pieMerged(), vcMat);
+  m.userData.keepMesh = true;
   m.scale.setScalar(s);
   return m;
 }
@@ -125,7 +128,7 @@ export function makeCoin() {
 /** Nour or Adam as a little chef. `back` is where the carried stack sits. */
 export function makeChef(kind = 'girl') {
   const root = new THREE.Group();
-  const body = new THREE.Group();
+  const body = new THREE.Bone(); // joints are Bones so the figure merges into a few SkinnedMeshes (draw-call saver)
   root.add(body);
   const skin = mat(0xf6c9a0);
   const white = mat(0xffffff);
@@ -133,7 +136,7 @@ export function makeChef(kind = 'girl') {
   const hair = mat(kind === 'girl' ? 0x7a3e1d : 0x3a2414);
   const legs = [];
   for (const x of [-0.13, 0.13]) {
-    const leg = new THREE.Group();
+    const leg = new THREE.Bone();
     leg.position.set(x, 0.45, 0);
     leg.add(cyl(0.08, 0.08, 0.4, mat(0x5a4636), 0, -0.2, 0, 8));
     leg.add(ball(0.11, mat(0x7a4a2a), 0, -0.42, 0.04, 1, 0.6, 1.4, 8));
@@ -144,14 +147,14 @@ export function makeChef(kind = 'girl') {
   body.add(cyl(0.24, 0.3, 0.45, white, 0, 0.69, 0.05)); // apron
   const arms = [];
   for (const s of [-1, 1]) {
-    const arm = new THREE.Group();
+    const arm = new THREE.Bone();
     arm.position.set(s * 0.3, 0.92, 0);
     arm.add(cyl(0.065, 0.065, 0.36, clothes, 0, -0.17, 0, 8));
     arm.add(ball(0.08, skin, 0, -0.37, 0, 1, 1, 1, 8));
     body.add(arm);
     arms.push(arm);
   }
-  const head = new THREE.Group();
+  const head = new THREE.Bone();
   head.position.y = 1.32;
   head.add(ball(0.32, skin));
   head.add(ball(0.335, hair, 0, 0.06, -0.06, 1, 0.92, 0.95));
@@ -175,9 +178,10 @@ export function makeChef(kind = 'girl') {
   for (let i = 0; i < 5; i++) head.add(ball(0.15, white, Math.cos(i * 1.256) * 0.12, 0.5, Math.sin(i * 1.256) * 0.12, 1, 0.9, 1, 10));
   head.add(ball(0.17, white, 0, 0.56, 0, 1, 0.9, 1, 10));
   body.add(head);
-  const back = new THREE.Group();
+  const back = new THREE.Bone();
   back.position.set(0, 0.9, -0.42);
   body.add(back);
+  skinMerge(root, [body, ...legs, ...arms, head, back]);
   return { root, body, legs, arms, head, back };
 }
 
@@ -194,13 +198,13 @@ const ANIMALS = {
 export function makeAnimal(kind = 'bear', outfit = null) {
   const c = ANIMALS[kind] ?? ANIMALS.bear;
   const root = new THREE.Group();
-  const body = new THREE.Group();
+  const body = new THREE.Bone();
   root.add(body);
   const fur = mat(c.fur);
   const belly = mat(c.belly);
   const legs = [];
   for (const x of [-0.13, 0.13]) {
-    const leg = new THREE.Group();
+    const leg = new THREE.Bone();
     leg.position.set(x, 0.3, 0);
     leg.add(ball(0.12, fur, 0, -0.17, 0.03, 1, 1, 1.3, 8));
     body.add(leg);
@@ -209,7 +213,7 @@ export function makeAnimal(kind = 'bear', outfit = null) {
   body.add(ball(0.34, fur, 0, 0.52, 0, 1, 1.05, 0.95));
   body.add(ball(0.24, belly, 0, 0.48, 0.16, 1, 1.1, 0.6));
   if (outfit) body.add(cyl(0.3, 0.36, 0.3, mat(outfit), 0, 0.5, 0.02)); // apron / scarf
-  const head = new THREE.Group();
+  const head = new THREE.Bone();
   head.position.y = 1.0;
   head.add(ball(0.3, fur));
   head.add(ball(0.14, belly, 0, -0.07, 0.24, 1.2, 0.8, 0.7, 10));
@@ -252,9 +256,10 @@ export function makeAnimal(kind = 'bear', outfit = null) {
     body.add(tail);
   }
   body.add(head);
-  const back = new THREE.Group();
+  const back = new THREE.Bone();
   back.position.set(0, 0.7, -0.38);
   body.add(back);
+  skinMerge(root, [body, ...legs, head, back]);
   return { root, body, legs, arms: [], head, back };
 }
 
@@ -385,25 +390,47 @@ export function makeScarecrow() {
   return g;
 }
 
-/** Bulbs on posts (the "autumn lights"); returns the bulbs so they can twinkle. */
+/** Bulbs on posts (the "autumn lights"). The posts are one mesh and all bulbs are one mesh with a colour per vertex;
+ *  `twinkle(time)` rewrites those colours (one draw call instead of ~30 meshes with a material each). */
 export function makeLights(points) {
   const g = new THREE.Group();
-  const bulbs = [];
   const cols = [0xffd23a, 0xff7a3a, 0xff4f6a, 0x7adf6a];
   for (const [x, z] of points) g.add(cyl(0.06, 0.06, 2.6, mat(0x6b4a2a), x, 1.3, z, 6));
+  mergeRigid(g);
+  const parts = [];
+  const base = [];
   for (let i = 0; i < points.length - 1; i++) {
     const [x0, z0] = points[i];
     const [x1, z1] = points[i + 1];
     for (let k = 1; k < 8; k++) {
       const t = k / 8;
       const sag = Math.sin(t * Math.PI) * 0.5;
-      const m = new THREE.MeshLambertMaterial({ color: cols[(i * 8 + k) % 4], emissive: cols[(i * 8 + k) % 4], emissiveIntensity: 0.8 });
-      const b = ball(0.09, m, x0 + (x1 - x0) * t, 2.5 - sag, z0 + (z1 - z0) * t, 1, 1.2, 1, 8);
-      g.add(b);
-      bulbs.push(b);
+      const geo = new THREE.SphereGeometry(0.09, 8, 8);
+      geo.scale(1, 1.2, 1);
+      geo.translate(x0 + (x1 - x0) * t, 2.5 - sag, z0 + (z1 - z0) * t);
+      geo.deleteAttribute('uv');
+      parts.push(geo);
+      base.push(new THREE.Color(cols[(i * 8 + k) % 4]));
     }
   }
-  return { root: g, bulbs };
+  const merged = mergeGeometries(parts);
+  const per = parts[0].attributes.position.count;
+  const colors = new Float32Array(merged.attributes.position.count * 3);
+  const attr = new THREE.BufferAttribute(colors, 3);
+  merged.setAttribute('color', attr);
+  const bulbs = new THREE.Mesh(merged, new THREE.MeshBasicMaterial({ vertexColors: true }));
+  bulbs.userData.keepMesh = true;
+  g.add(bulbs);
+  const twinkle = (time) => {
+    for (let i = 0; i < base.length; i++) {
+      const f = 1 + 0.5 + 0.5 * Math.abs(Math.sin(time * 2 + i)); // lit colour plus the glow, as the old emissive bulbs
+      const c = base[i];
+      for (let v = i * per; v < (i + 1) * per; v++) { colors[v * 3] = c.r * f; colors[v * 3 + 1] = c.g * f; colors[v * 3 + 2] = c.b * f; }
+    }
+    attr.needsUpdate = true;
+  };
+  twinkle(0);
+  return { root: g, twinkle };
 }
 
 /** A round pad on the ground: paid by standing on it. */

@@ -2,6 +2,7 @@
 // stacks on backs, pumpkins in crates, pies on shelves and the counter, coins in the cash pile, customers walking,
 // helpers, new parts popping in when they are bought, falling autumn leaves and little sparkles.
 import * as THREE from 'three';
+import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 import { COUNTER, OVENS, COUNTER_ZONE, CASH_ZONE, CHUTE, FIELDS, PLOT, REGROW, PADS, BOUNDS } from './data.js';
 import {
   mat, box, cyl, makePumpkin, makeSprout, makePie, makeCoin, makeChef, makeAnimal, makeOven, makeCrate, makeShelf,
@@ -78,6 +79,7 @@ class Pool {
       const o = make(i);
       place(o, i);
       o.visible = false;
+      o.userData.dynamic = true;
       parent.add(o);
       this.items.push(o);
     }
@@ -125,6 +127,22 @@ export class BakeryWorld {
     this.sparkles = new Sparkles(scene, 260);
     this._leaves();
     this.syncUnlocked(true);
+    this._bake();
+  }
+
+  /** Draw-call savers: toggled/popping groups merge inside themselves, everything that never moves merges per x chunk. */
+  _bake() {
+    const live = (o) => { o.userData.dynamic = true; };
+    for (const m of this.plotModels) { live(m.g); mergeRigid(m.sprout); }
+    for (const g of Object.values(this.fieldModels)) { live(g); mergeRigid(g); }
+    for (const o of Object.values(this.ovenModels)) { live(o.group); mergeRigid(o.group); }
+    live(this.chuteModel); mergeRigid(this.chuteModel);
+    live(this.tables); mergeRigid(this.tables);
+    live(this.lights.root);
+    for (const m of this.padModels.values()) live(m.root);
+    for (const p of [this.chef, this.waiter, this.farmer]) live(p.root);
+    for (const st of [this.chefStack, this.waiterStack, this.farmerStack]) { live(st.pumpkins.group); live(st.pies.group); }
+    bakeStatic(this.scene, { chunk: 20, axis: 'x' });
   }
 
   // ---- static parts -------------------------------------------------------------------------------------------------
@@ -512,7 +530,7 @@ export class BakeryWorld {
       }
     }
     // lights twinkle
-    if (this.lights.root.visible) this.lights.bulbs.forEach((bl, i) => { bl.material.emissiveIntensity = 0.5 + 0.5 * Math.abs(Math.sin(time * 2 + i)); });
+    if (this.lights.root.visible) this.lights.twinkle(time);
     // things that just appeared
     for (const p of this.pops) {
       p.t = Math.min(1, p.t + dt * 2.2);
