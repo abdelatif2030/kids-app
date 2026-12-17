@@ -90,6 +90,10 @@ flutter:
     - assets/audio/comparison/
     - assets/content/
     - assets/branding/logo.webp
+    - assets/coloring/b15/
+    - assets/coloring/b15/masks/
+    - assets/coloring/b16/
+    - assets/coloring/b16/masks/
     - assets/home/home_scene.webp
     - assets/ui/kit/
     - assets/ui/

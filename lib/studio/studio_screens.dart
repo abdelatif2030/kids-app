@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../coloring/coloring_screens.dart';
 import '../design/picture_stage.dart';
 
 import '../design/motion.dart';
@@ -50,6 +51,8 @@ class StudioScreen extends StatelessWidget {
             PictureNameLabel(const Offset(0.50, 0.195), 0.21, 0.085, tr2('استوديو الإبداع', 'Creative studio')),
             for (final i in islands) PictureNameLabel(Offset(i.$2, 0.581), 0.125, 0.058, i.$4),
           ],
+          // «كتب التلوين»: a pill under the islands (the owner's picture has no eighth island)
+          overlays: (w, h) => [Positioned(left: 0, right: 0, bottom: h * 0.02, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Flexible(child: ColoringEntryPill(child: child))]))],
           spots: [
             PictureSpot('back', const Offset(0.057, 0.085), 0.085, 0.15, tr2('رجوع', 'Back'), () => Navigator.maybePop(context), radius: 44, key: const ValueKey('studio_back')),
             for (final i in islands) PictureSpot(i.$1, Offset(i.$2, 0.55), 0.125, 0.32, tr2(i.$3, i.$4), () => open(i.$5), radius: 34, key: ValueKey('studio_${i.$1}')),

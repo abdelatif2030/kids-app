@@ -1,3 +1,4 @@
+import 'coloring/coloring_store.dart';
 import 'games/web_games/web_game_store.dart';
 import 'adventures/adventure_store.dart';
 import 'everyday/everyday_store.dart';
@@ -120,6 +121,7 @@ Future<void> deleteChildData() async {
         key == 'family_outbox' ||
         key == 'ai_assistant_enabled' ||
         key.startsWith('child_photo_') ||
+        key.startsWith('coloring_') ||
         key.startsWith('used_') ||
         key.startsWith('bonus_') ||
         key.startsWith('plan_target_')) {
@@ -166,6 +168,7 @@ Future<void> deleteOneChild(String childId) async {
   await dropKey('game_completions');
   await dropKey('learn_points');
   await WebGameStore.forgetChild(childId);
+  await ColoringStore.forgetChild(childId);
   await ChildPhotoStore.delete(childId);
   await ResumeStore.forget(childId);
   await FeelingStore.forget(childId);

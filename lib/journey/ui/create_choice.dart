@@ -1,6 +1,7 @@
 import '../../media/section_voice.dart';
 import 'package:flutter/material.dart';
 
+import '../../coloring/coloring_screens.dart';
 import '../../design/picture_stage.dart';
 import '../../drawing_screen.dart';
 import '../../l10n/app_locale.dart';
@@ -35,6 +36,8 @@ class CreateChoiceScreen extends StatelessWidget {
         PictureNameLabel(const Offset(0.374, 0.655), 0.16, 0.07, tr2('رسم حر', 'Free drawing')),
         PictureNameLabel(const Offset(0.652, 0.655), 0.17, 0.07, tr2('استوديو الإبداع', 'Creative studio')),
       ],
+      // «كتب التلوين»: a pill under the two islands (the owner's picture has no third island)
+      overlays: (w, h) => [Positioned(left: 0, right: 0, bottom: h * 0.02, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [Flexible(child: ColoringEntryPill(child: child))]))],
       spots: [
         if (onBack != null) PictureSpot('back', const Offset(0.06, 0.08), 0.085, 0.15, tr2('رجوع', 'Back'), onBack!, radius: 44, key: const ValueKey('create_back')),
         PictureSpot('drawing', const Offset(0.374, 0.62), 0.25, 0.46, tr2('رسم حر', 'Free drawing'), () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => DrawingScreen(child: child))), radius: 40, key: const ValueKey('create_drawing')),

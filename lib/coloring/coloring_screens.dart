@@ -1,0 +1,445 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/material.dart';
+
+import '../design/focusable_tap.dart';
+import '../design/layout.dart';
+import '../design/tokens.dart';
+import '../journey/models.dart' show ChildProfile;
+import '../l10n/strings.dart';
+import '../parent_screens.dart';
+import '../parent_settings.dart';
+import '../rest_screen.dart';
+import 'coloring_books.dart';
+import 'coloring_canvas.dart';
+import 'coloring_controller.dart';
+import 'coloring_models.dart';
+import 'coloring_print.dart';
+import 'coloring_store.dart';
+import 'region_map.dart';
+
+/// Everything the colouring screens depend on, so tests can swap the books, the asset loader and the print path.
+class ColoringEnv {
+  final List<ColoringBook> books;
+  final AssetBytesLoader? loader;
+
+  /// Asks the grown-up (PIN) before printing. True = allowed.
+  final Future<bool> Function(BuildContext) parentGate;
+
+  /// Prints the ORIGINAL page of [book].
+  final Future<void> Function(ColoringBook book, String page) printPage;
+  const ColoringEnv({this.books = kColoringBooks, this.loader, this.parentGate = askParentForPrint, this.printPage = printColoringPage});
+}
+
+/// Printing is for the parent: with a PIN set it asks for the PIN, before the first PIN it asks the grown-up question.
+Future<bool> askParentForPrint(BuildContext context) async {
+  final hasPin = await ParentSettings.instance.hasPin();
+  if (!context.mounted) return false;
+  if (!hasPin) {
+    return askParentQuestion(context, purposeAr: 'لطباعة الصفحة', purposeEn: 'to print the page');
+  }
+  final ok = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => const PinEntryScreen(returnResult: true)));
+  return ok == true;
+}
+
+/// A pill that opens the colouring books, placed next to the free-drawing entry.
+class ColoringEntryPill extends StatelessWidget {
+  final ChildProfile child;
+  final ColoringEnv env;
+  const ColoringEntryPill({super.key, required this.child, this.env = const ColoringEnv()});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tr2('كتب التلوين', 'Colouring books'),
+      child: FocusableTap(
+        key: const ValueKey('coloring_entry'),
+        radius: 30,
+        onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ColoringBooksScreen(child: child, env: env))),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 56, minWidth: 56),
+          padding: const EdgeInsets.symmetric(horizontal: DS.s24, vertical: DS.s8),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(colors: [Color(0xFFFF8A4C), Color(0xFFFF5E8A)]),
+            borderRadius: BorderRadius.circular(30),
+            border: Border.all(color: Colors.white, width: 2),
+            boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 4, offset: Offset(0, 2))],
+          ),
+          // shrinks on a narrow phone with large text instead of overflowing
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.palette_rounded, color: Colors.white, size: 28),
+              const SizedBox(width: DS.s8),
+              Text(tr2('كتب التلوين', 'Colouring books'), style: DS.button.copyWith(color: Colors.white)),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _artFallback() => Container(
+      color: DS.highlightSoft,
+      alignment: Alignment.center,
+      child: const Icon(Icons.brush_rounded, size: 48, color: DS.warning),
+    );
+
+/// 1. The books.
+class ColoringBooksScreen extends StatefulWidget {
+  final ChildProfile child;
+  final ColoringEnv env;
+  const ColoringBooksScreen({super.key, required this.child, this.env = const ColoringEnv()});
+
+  @override
+  State<ColoringBooksScreen> createState() => _ColoringBooksScreenState();
+}
+
+class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
+  final Map<String, int> _filled = {}; // book id -> pages with any fill
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  Future<void> _reload() async {
+    final out = <String, int>{};
+    for (final b in widget.env.books) {
+      out[b.id] = (await ColoringStore.filledPages(widget.child.id, b.id)).length;
+    }
+    if (mounted) setState(() => _filled..clear()..addAll(out));
+  }
+
+  Future<void> _open(ColoringBook b) async {
+    if (await restIfTimeUp(context)) return;
+    if (!mounted) return;
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ColoringPagesScreen(child: widget.child, book: b, env: widget.env)));
+    _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final books = widget.env.books;
+    return Scaffold(
+      backgroundColor: DS.cream,
+      appBar: AppBar(title: Text(tr2('كتب التلوين', 'Colouring books')), centerTitle: true),
+      body: LayoutBuilder(builder: (context, box) {
+        final cols = columnsFor(box.maxWidth - DS.s16 * 2, minTileWidth: 180, maxColumns: 5);
+        if (books.isEmpty) {
+          return Center(child: Text(tr2('لا توجد كتب بعد', 'No books yet'), style: DS.heading));
+        }
+        return GridView.builder(
+          padding: const EdgeInsets.all(DS.s16),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: DS.s16, mainAxisSpacing: DS.s16, childAspectRatio: 0.72),
+          itemCount: books.length,
+          itemBuilder: (_, i) {
+            final b = books[i];
+            final done = _filled[b.id] ?? 0;
+            return FocusableTap(
+              key: ValueKey('book_${b.id}'),
+              radius: DS.rLarge,
+              semanticLabel: b.title,
+              onTap: () => _open(b),
+              child: Container(
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(DS.rLarge), border: Border.all(color: DS.border, width: 2), boxShadow: const [BoxShadow(color: Color(0x22000000), blurRadius: 6, offset: Offset(0, 3))]),
+                clipBehavior: Clip.antiAlias,
+                child: Column(children: [
+                  Expanded(child: ExcludeSemantics(child: Image.asset(b.bannerAsset, fit: BoxFit.cover, width: double.infinity, errorBuilder: (_, _, _) => _artFallback()))),
+                  Padding(
+                    padding: const EdgeInsets.all(DS.s8),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Text(b.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: DS.cardTitle),
+                      const SizedBox(height: DS.s4),
+                      Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        const Icon(Icons.brush_rounded, size: 18, color: DS.accent),
+                        const SizedBox(width: DS.s4),
+                        Text('$done/${b.pages.length}', key: ValueKey('book_progress_${b.id}'), style: DS.label),
+                      ]),
+                    ]),
+                  ),
+                ]),
+              ),
+            );
+          },
+        );
+      }),
+    );
+  }
+}
+
+/// 2. The pages of one book, each thumbnail showing the child's own colours.
+class ColoringPagesScreen extends StatefulWidget {
+  final ChildProfile child;
+  final ColoringBook book;
+  final ColoringEnv env;
+  const ColoringPagesScreen({super.key, required this.child, required this.book, this.env = const ColoringEnv()});
+
+  @override
+  State<ColoringPagesScreen> createState() => _ColoringPagesScreenState();
+}
+
+class _ColoringPagesScreenState extends State<ColoringPagesScreen> {
+  int _round = 0; // bumped after a page closes so thumbnails reload
+  Map<String, int> _filled = {};
+
+  @override
+  void initState() {
+    super.initState();
+    _reload();
+  }
+
+  Future<void> _reload() async {
+    final f = await ColoringStore.filledPages(widget.child.id, widget.book.id);
+    if (mounted) {
+      setState(() {
+        _filled = f;
+        _round++;
+      });
+    }
+  }
+
+  Future<void> _open(String page) async {
+    if (await restIfTimeUp(context)) return;
+    if (!mounted) return;
+    await Navigator.push(context, MaterialPageRoute<void>(builder: (_) => ColoringPageScreen(child: widget.child, book: widget.book, page: page, env: widget.env)));
+    _reload();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final b = widget.book;
+    return Scaffold(
+      backgroundColor: DS.cream,
+      appBar: AppBar(title: Text(b.title), centerTitle: true),
+      body: LayoutBuilder(builder: (context, box) {
+        final cols = columnsFor(box.maxWidth - DS.s16 * 2, minTileWidth: 130, maxColumns: 8, gap: DS.s12);
+        return GridView.builder(
+          padding: const EdgeInsets.all(DS.s16),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: DS.s12, mainAxisSpacing: DS.s12, childAspectRatio: 0.74),
+          itemCount: b.pages.length,
+          itemBuilder: (_, i) {
+            final p = b.pages[i];
+            final started = (_filled[p] ?? 0) > 0;
+            return FocusableTap(
+              key: ValueKey('page_$p'),
+              radius: DS.rMedium,
+              semanticLabel: tr2('صفحة ${i + 1}', 'Page ${i + 1}'),
+              onTap: () => _open(p),
+              child: Container(
+                decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(DS.rMedium), border: Border.all(color: started ? DS.accent : DS.border, width: started ? 3 : 2)),
+                clipBehavior: Clip.antiAlias,
+                child: Column(children: [
+                  Expanded(child: ColoringThumbnail(key: ValueKey('thumb_${p}_$_round'), childId: widget.child.id, book: b, page: p, hasFills: started, loader: widget.env.loader)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: DS.s4),
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      Text('${i + 1}', style: DS.cardTitle),
+                      if (started) ...[const SizedBox(width: DS.s4), const Icon(Icons.brush_rounded, size: 16, color: DS.accent)],
+                    ]),
+                  ),
+                ]),
+              ),
+            );
+          },
+        );
+      }),
+    );
+  }
+}
+
+/// The page picture; with colours it is composed from the page and the child's fills (cheap: sampled, not flood-filled).
+class ColoringThumbnail extends StatefulWidget {
+  final String childId;
+  final ColoringBook book;
+  final String page;
+  final bool hasFills;
+  final AssetBytesLoader? loader;
+  const ColoringThumbnail({super.key, required this.childId, required this.book, required this.page, required this.hasFills, this.loader});
+
+  @override
+  State<ColoringThumbnail> createState() => _ColoringThumbnailState();
+}
+
+class _ColoringThumbnailState extends State<ColoringThumbnail> {
+  ui.Image? _art, _fills;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.hasFills) _compose();
+  }
+
+  Future<void> _compose() async {
+    try {
+      final load = widget.loader ?? (a) async => (await DefaultAssetBundle.of(context).load(a)).buffer.asUint8List();
+      final state = await ColoringStore.load(widget.childId, widget.book.id, widget.page);
+      final artBytes = await load(widget.book.pageAsset(widget.page));
+      final maskBytes = await load(widget.book.maskAsset(widget.page));
+      final codecA = await ui.instantiateImageCodec(artBytes, targetWidth: 240);
+      final art = (await codecA.getNextFrame()).image;
+      codecA.dispose();
+      final codecM = await ui.instantiateImageCodec(maskBytes);
+      final mask = (await codecM.getNextFrame()).image;
+      codecM.dispose();
+      final data = await mask.toByteData(format: ui.ImageByteFormat.rawRgba);
+      final tw = art.width, th = art.height;
+      final px = sampleFillThumbnail(maskWidth: mask.width, maskHeight: mask.height, maskRgba: data!.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes), fills: state.fills, thumbWidth: tw, thumbHeight: th);
+      mask.dispose();
+      final done = Completer<ui.Image>();
+      ui.decodeImageFromPixels(px, tw, th, ui.PixelFormat.rgba8888, done.complete);
+      final fills = await done.future;
+      if (!mounted) {
+        art.dispose();
+        fills.dispose();
+        return;
+      }
+      setState(() {
+        _art = art;
+        _fills = fills;
+      });
+    } catch (_) {
+      // keep the plain picture
+    }
+  }
+
+  @override
+  void dispose() {
+    _art?.dispose();
+    _fills?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_art != null) {
+      return ExcludeSemantics(child: RepaintBoundary(child: CustomPaint(painter: ColoringPainter(_art!, _fills), size: Size.infinite)));
+    }
+    final asset = widget.book.pageAsset(widget.page);
+    return ExcludeSemantics(
+      child: widget.loader != null
+          ? Container(color: Colors.white)
+          : Image.asset(asset, fit: BoxFit.contain, cacheWidth: 300, filterQuality: FilterQuality.medium, errorBuilder: (_, _, _) => _artFallback()),
+    );
+  }
+}
+
+/// 3. One page to colour.
+class ColoringPageScreen extends StatefulWidget {
+  final ChildProfile child;
+  final ColoringBook book;
+  final String page;
+  final ColoringEnv env;
+  const ColoringPageScreen({super.key, required this.child, required this.book, required this.page, this.env = const ColoringEnv()});
+
+  @override
+  State<ColoringPageScreen> createState() => _ColoringPageScreenState();
+}
+
+class _ColoringPageScreenState extends State<ColoringPageScreen> {
+  late final ColoringPageController _c = ColoringPageController(childId: widget.child.id, book: widget.book, page: widget.page, loader: widget.env.loader);
+  final TransformationController _zoom = TransformationController();
+  int _selected = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _c.load();
+  }
+
+  @override
+  void dispose() {
+    _zoom.dispose();
+    _c.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirmReset() async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(tr2('نمسح كل الألوان؟', 'Clear all the colours?')),
+        content: Text(tr2('الصفحة هترجع بيضاء من الأول.', 'The page will be white again.')),
+        actionsAlignment: MainAxisAlignment.spaceEvenly,
+        actions: [
+          FilledButton(key: const ValueKey('reset_cancel'), style: FilledButton.styleFrom(minimumSize: const Size(110, 56)), onPressed: () => Navigator.pop(ctx, false), child: Text(tr2('لا', 'No'))),
+          FilledButton.tonal(key: const ValueKey('reset_yes'), style: FilledButton.styleFrom(minimumSize: const Size(110, 56)), onPressed: () => Navigator.pop(ctx, true), child: Text(tr2('امسح', 'Clear'))),
+        ],
+      ),
+    );
+    if (yes == true) await _c.reset();
+  }
+
+  Future<void> _print() async {
+    final allowed = await widget.env.parentGate(context);
+    if (!allowed || !mounted) return;
+    await widget.env.printPage(widget.book, widget.page);
+  }
+
+  Widget _buttons() {
+    Widget btn(Key k, IconData icon, String label, VoidCallback? onTap) => FilledButton.tonalIcon(
+          key: k,
+          style: FilledButton.styleFrom(minimumSize: const Size(120, 56), textStyle: DS.button.copyWith(fontSize: 16)),
+          onPressed: onTap,
+          icon: Icon(icon),
+          label: Text(label),
+        );
+    return ListenableBuilder(
+      listenable: _c,
+      builder: (_, _) => Wrap(alignment: WrapAlignment.center, spacing: DS.s8, runSpacing: DS.s8, children: [
+        btn(const ValueKey('undo'), Icons.undo_rounded, tr2('تراجع', 'Undo'), _c.state.canUndo ? _c.undo : null),
+        btn(const ValueKey('reset'), Icons.layers_clear_rounded, tr2('ابدأ من جديد', 'Start over'), _c.state.isEmpty ? null : _confirmReset),
+      ]),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final index = widget.book.pages.indexOf(widget.page) + 1;
+    final canvas = ColoringCanvas(controller: _c, color: Color(kColoringSwatches[_selected].$1), transform: _zoom);
+    return Scaffold(
+      backgroundColor: DS.cream,
+      appBar: AppBar(
+        title: Text('${widget.book.title}  ·  $index'),
+        actions: [
+          ListenableBuilder(
+            listenable: _zoom,
+            builder: (_, _) => _zoom.value.getMaxScaleOnAxis() > 1.01
+                ? IconButton(key: const ValueKey('zoom_reset'), iconSize: 30, tooltip: tr2('الصفحة كاملة', 'Whole page'), icon: const Icon(Icons.fit_screen_rounded), onPressed: () => _zoom.value = Matrix4.identity())
+                : const SizedBox.shrink(),
+          ),
+          IconButton(key: const ValueKey('print'), iconSize: 30, tooltip: tr2('اطبع الصفحة (للأهل)', 'Print the page (parents)'), icon: const Icon(Icons.print_rounded), onPressed: _print),
+        ],
+      ),
+      body: SafeArea(
+        child: LayoutBuilder(builder: (context, box) {
+          final wide = box.maxWidth > box.maxHeight * 1.1;
+          final palette = ColoringPalette(selected: _selected, onSelect: (i) => setState(() => _selected = i), size: wide ? 52 : 50);
+          if (wide) {
+            return Row(children: [
+              Expanded(child: canvas),
+              Container(
+                width: 232,
+                color: Colors.white,
+                child: SingleChildScrollView(padding: const EdgeInsets.all(DS.s12), child: Column(children: [palette, const SizedBox(height: DS.s16), _buttons()])),
+              ),
+            ]);
+          }
+          return Column(children: [
+            Expanded(child: canvas),
+            Container(
+              color: Colors.white,
+              padding: const EdgeInsets.fromLTRB(DS.s8, DS.s8, DS.s8, DS.s8),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [palette, const SizedBox(height: DS.s8), _buttons()]),
+            ),
+          ]);
+        }),
+      ),
+    );
+  }
+}
+
