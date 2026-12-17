@@ -8,6 +8,7 @@
 // NOTE: the old painted cut-outs in art/ (hero/slash/dash/win/ninja_*/oni.webp) depict the previous samurai /
 // ninja / oni identity, so they are no longer loaded; the files stay on disk untouched for the owner to decide.
 import * as THREE from 'three';
+import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { Fight, STAGES, ARENA, normalizeSave, hasShield, campaignComplete } from './sim.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
@@ -294,6 +295,8 @@ class Game {
       for (const x of [-3.5, 3.5]) { const st = makeSeatedStatue(1.9); st.position.set(x, 0, -18.6); s.add(st); }
       for (const sd of [-1, 1]) { const st = makeSeatedStatue(2.3); st.position.set(sd * 9.8, 0, -13.5); st.rotation.y = -sd * 0.35; s.add(st); }
     }
+    // the arena dressing never moves: merge it into a few meshes per material (draw-call saver)
+    bakeStatic(s, { chunk: 20, axis: 'x' });
     // the guardian
     this.hero = makeGuardian(this.save.hero);
     s.add(this.hero.root);
