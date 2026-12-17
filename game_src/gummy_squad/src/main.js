@@ -38,7 +38,7 @@ const STYLE = css('gs', '#6a4ad0', '#2a1a78', '#ffd0f0') + `
 .gs-menu .gs-logo{font-size:calc(var(--u)*11);margin-top:calc(var(--u)*3);filter:drop-shadow(0 calc(var(--u)*.8) 0 rgba(60,10,90,.8))}
 .gs-stagebar{white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3);color:#fff;font-weight:900;font-size:calc(var(--u)*4.2);text-shadow:0 2px 0 rgba(0,0,0,.35)}
 .gs-btns{display:flex;flex-direction:column;gap:calc(var(--u)*2);width:min(calc(var(--u)*70),90%)}
-@media (orientation:landscape){.gs-btns{flex-direction:row;width:min(calc(var(--u)*150),94%)}.gs-menu .gs-logo{font-size:calc(var(--u)*8);margin-top:0}}
+@media (orientation:landscape){.gs-btns{flex-direction:row;flex-wrap:wrap;justify-content:center;width:min(calc(var(--u)*150),94%)}.gs-btns .gs-stagebar{flex:0 0 100%}.gs-btns .gs-btn{width:auto;flex:1 1 0;min-width:0;padding-left:calc(var(--u)*1.5);padding-right:calc(var(--u)*1.5);font-size:calc(var(--u)*4);white-space:nowrap}.gs-menu .gs-logo{font-size:calc(var(--u)*8);margin-top:0}}
 .gs-btn{background:linear-gradient(180deg,#ff9ad8,#e8509a);box-shadow:0 calc(var(--u)*.9) 0 #902a62,inset 0 calc(var(--u)*.5) 0 rgba(255,255,255,.4)}
 .gs-btn.dark{background:linear-gradient(180deg,#8a7aff,#5a44d0);box-shadow:0 calc(var(--u)*.9) 0 #2a1a80}
 .gs-btn.go{background:linear-gradient(180deg,#8aff9a,#2fc86a);box-shadow:0 calc(var(--u)*.9) 0 #1a7a3a}
