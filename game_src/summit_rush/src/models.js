@@ -4,6 +4,7 @@
 // blue ice boost pads with chevrons, the tailwind and shield orbs, snowy pines, rocks, yellow pennant flags, the
 // summit arch, far mountains and the snow-ground textures with ski tracks and footprints.
 import * as THREE from 'three';
+import { skinMerge, mergeRigid } from '../../cozy_kit/merge_static.js';
 
 const cache = new Map();
 export function mat(color, opts = {}) {
@@ -42,7 +43,7 @@ export const LOOKS = [
 /** A runner (about 1.75 m). Returns the parts the animation needs. */
 export function makeRunner(look) {
   const root = new THREE.Group();
-  const body = new THREE.Group(); // pivots at the hips for the wipeout fall
+  const body = new THREE.Bone(); // pivots at the hips for the wipeout fall
   body.position.y = 0.95;
   root.add(body);
   const jacket = mat(look.jacket, { roughness: 0.55 });
@@ -55,10 +56,10 @@ export function makeRunner(look) {
   // legs: hip -> knee -> boot
   const legs = [];
   for (const s of [-1, 1]) {
-    const hip = new THREE.Group();
+    const hip = new THREE.Bone();
     hip.position.set(s * 0.12, 0, 0);
     hip.add(capsule(0.09, 0.32, pants, 0, -0.22, 0));
-    const knee = new THREE.Group();
+    const knee = new THREE.Bone();
     knee.position.set(0, -0.44, 0);
     knee.add(capsule(0.08, 0.3, pants, 0, -0.2, 0));
     knee.add(box(0.15, 0.13, 0.28, boot, 0, -0.44, 0.05));
@@ -68,7 +69,7 @@ export function makeRunner(look) {
     legs.push({ hip, knee });
   }
   // torso: a puffer jacket with quilted bands and darker shoulders
-  const torso = new THREE.Group();
+  const torso = new THREE.Bone();
   torso.position.y = 0.05;
   body.add(torso);
   const chest = capsule(0.22, 0.34, jacket, 0, 0.3, 0);
@@ -89,7 +90,7 @@ export function makeRunner(look) {
   collar.position.y = 0.66;
   torso.add(collar);
   // head
-  const head = new THREE.Group();
+  const head = new THREE.Bone();
   head.position.set(0, 0.82, 0.01);
   torso.add(head);
   head.add(ball(0.13, skin, 0, 0, 0, 0.92, 1.05, 0.98));
@@ -117,10 +118,10 @@ export function makeRunner(look) {
   // arms: shoulder -> elbow -> glove
   const arms = [];
   for (const s of [-1, 1]) {
-    const sh = new THREE.Group();
+    const sh = new THREE.Bone();
     sh.position.set(s * 0.25, 0.55, 0);
     sh.add(capsule(0.075, 0.2, jacket, 0, -0.15, 0));
-    const el = new THREE.Group();
+    const el = new THREE.Bone();
     el.position.set(0, -0.3, 0);
     el.add(capsule(0.068, 0.18, jacket, 0, -0.13, 0));
     el.add(ball(0.06, glove, 0, -0.29, 0));
@@ -134,6 +135,9 @@ export function makeRunner(look) {
   shadow.rotation.x = -Math.PI / 2;
   shadow.position.y = 0.02;
   root.add(shadow);
+  // one SkinnedMesh per material instead of ~40 little meshes (same look, far fewer draw calls)
+  const bones = [body, torso, head, ...legs.flatMap((l) => [l.hip, l.knee]), ...arms.flatMap((a) => [a.sh, a.el])];
+  skinMerge(root, bones, [shadow]);
   return { root, body, torso, head, legs, arms, shadow };
 }
 
@@ -195,6 +199,8 @@ export function makeBoulder(r, seed = 1) {
     const a = i * 1.7 + seed;
     g.add(ball(r * 0.18, mat(0xdfe6f2), Math.cos(a) * r * 0.85, Math.sin(a * 1.3) * r * 0.6, Math.sin(a) * r * 0.85, 1, 0.5, 1, 8));
   }
+  m.userData.keepMesh = true; // the rolling lump is spun by the game; the flecks merge into one mesh
+  mergeRigid(g);
   return { root: g, spin: m };
 }
 
@@ -225,6 +231,7 @@ export function makeLog(half, r) {
     const p = ball(r * 0.5, mat(0xf2f6fc, { roughness: 1 }), -half * 0.75 + i * half * 0.38, r * 0.82, (i % 2 ? 1 : -1) * r * 0.2, 1.4, 0.35, 0.9, 10);
     spin.add(p);
   }
+  mergeRigid(spin);
   return { root: g, spin, axis: 'x' };
 }
 

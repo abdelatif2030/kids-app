@@ -3,6 +3,7 @@
 // grouper, mackerel, squid with tentacles, barracuda, glowing lanternfish, the anglerfish with its light, tuna and the
 // shark; and the sea: sand with light ripples, rock arches, corals, sea fans, kelp, and the dark trench. Faces +z.
 import * as THREE from 'three';
+import { skinMerge } from '../../cozy_kit/merge_static.js';
 
 const cache = new Map();
 export function mat(color, emissive = 0, ei = 1) {
@@ -56,8 +57,16 @@ const LOOK = {
   shark: { body: 0x7a8a9a, belly: 0xf2f2f2, tail: 0x6a7a8a },
 };
 
-/** A fish of length 1 (z), with a wagging tail. */
+/** A fish of length 1 (z), with a wagging tail. Its many little parts are merged into a few SkinnedMeshes (one per
+ *  material, the tail is a bone) so a creature costs ~5 draw calls instead of ~25. Same look. */
 export function makeFish(kind) {
+  const f = buildFish(kind);
+  const bones = f.tail && f.tail.isBone ? [f.tail] : [];
+  skinMerge(f.root, bones, f.bell ? [f.bell] : [], { rootBone: true, cull: true });
+  return f;
+}
+
+function buildFish(kind) {
   if (kind === 'puffer') return makePuffer();
   if (kind === 'butterfly') return makeButterfly();
   if (kind === 'squid') return makeSquid();
@@ -76,7 +85,7 @@ export function makeFish(kind) {
   if (L.spots) for (let i = 0; i < 10; i++) root.add(ball(0.035, mat(L.spots), (i % 2 ? 1 : -1) * 0.2, (i % 3) * 0.06 - 0.03, (i / 10 - 0.5) * 0.7 * long));
   if (L.glow) for (let i = 0; i < 5; i++) root.add(ball(0.03, basic(L.glow), (i % 2 ? 1 : -1) * 0.2, -0.08, (i / 5 - 0.4) * 0.7));
   eyes(root, 0.13, 0.06 * tall, 0.33 * long, kind === 'shark' ? 0.04 : 0.07);
-  const tail = new THREE.Group();
+  const tail = new THREE.Bone();
   tail.position.z = -0.48 * long;
   const tf = fin(0.38, 0.45 * tall, mat(L.tail));
   tf.rotation.y = Math.PI / 2;
@@ -129,7 +138,7 @@ function makePuffer() {
   }
   for (let i = 0; i < 12; i++) root.add(ball(0.04, mat(0x6a5a2a), Math.sin(i) * 0.4, Math.cos(i * 1.3) * 0.3, Math.cos(i) * 0.3));
   eyes(root, 0.22, 0.12, 0.38, 0.1);
-  const tail = new THREE.Group();
+  const tail = new THREE.Bone();
   tail.position.z = -0.5;
   const tf = fin(0.2, 0.25, mat(0xc8b06a));
   tf.material.side = THREE.DoubleSide;
@@ -146,7 +155,7 @@ function makeButterfly() {
   for (const z of [-0.12, 0.08, 0.26]) root.add(ball(0.5, mat(0x1a1a1a), 0, 0, z, 0.19, 0.56, 0.06, 12));
   { const _m = new THREE.Mesh(new THREE.ConeGeometry(0.05, 0.5, 4), mat(0xffe23a)); _m.position.set(0, 0.45, -0.1); root.add(_m); }
   eyes(root, 0.08, 0.06, 0.24, 0.05);
-  const tail = new THREE.Group();
+  const tail = new THREE.Bone();
   tail.position.z = -0.3;
   const tf = fin(0.2, 0.3, mat(0xffd23a));
   tf.material.side = THREE.DoubleSide;
@@ -165,7 +174,7 @@ function makeSquid() {
   fins.position.z = 0.48;
   root.add(fins);
   eyes(root, 0.13, 0.04, -0.15, 0.07);
-  const tail = new THREE.Group();
+  const tail = new THREE.Bone();
   tail.position.z = -0.25;
   for (let i = 0; i < 8; i++) {
     const t = cyl(0.025, 0.01, 0.55, mat(0xff7a8a), Math.cos(i) * 0.08, Math.sin(i) * 0.08, -0.25, 6);
@@ -184,7 +193,7 @@ function makeShrimp() {
   for (let i = 0; i < 5; i++) root.add(ball(0.13 - i * 0.015, shiny(0xff9a7a), 0, Math.sin(i * 0.5) * 0.08, 0.25 - i * 0.12, 1, 0.9, 0.9, 10));
   for (const s of [-1, 1]) { const a = cyl(0.008, 0.008, 0.6, mat(0xff8a6a), s * 0.06, 0.08, 0.5, 4); a.rotation.x = 1.2; root.add(a); }
   eyes(root, 0.06, 0.06, 0.3, 0.03);
-  const tail = new THREE.Group();
+  const tail = new THREE.Bone();
   tail.position.z = -0.38;
   tail.add(ball(0.1, mat(0xff8a6a), 0, 0, 0, 1, 0.3, 0.8));
   root.add(tail);
@@ -199,7 +208,7 @@ function makePlankton() {
 }
 
 function makeAngler() {
-  const f = makeFish('grouper');
+  const f = buildFish('grouper');
   f.root.children[0].material = shiny(0x3a2a3a);
   const stalk = cyl(0.015, 0.015, 0.5, mat(0x3a2a3a), 0, 0.42, 0.35, 4);
   stalk.rotation.x = 0.6;
@@ -271,7 +280,7 @@ export function makeKelp(h) {
   const n = Math.max(4, Math.round(h / 1.4));
   let parent = g;
   for (let i = 0; i < n; i++) {
-    const s = new THREE.Group();
+    const s = new THREE.Bone();
     s.position.y = i === 0 ? 0 : 1.4;
     s.add(cyl(0.06, 0.08, 1.4, mat(0x3a8a3a), 0, 0.7, 0, 5));
     const leaf = ball(0.5, mat(0x5aa83a), 0.3, 0.8, 0, 0.9, 0.2, 0.35);

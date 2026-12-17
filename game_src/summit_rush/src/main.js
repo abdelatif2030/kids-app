@@ -19,6 +19,7 @@ const PEAK_VIS = {
   abbas: { bg: 0xf0dcbc, sun: 0xffdfae, flag: 0xc8402a, arch: 0x9a8a72, pine: 0.3, rock: 0.55, tree: 'pine' },
   safsafa: { bg: 0xdcead2, sun: 0xffe3c2, flag: 0x3f9e4d, arch: 0x2f7a5a, pine: 0.7, rock: 0.15, tree: 'willow' },
 };
+import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { Sound } from './audio.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
@@ -237,6 +238,7 @@ class Game {
     // pick-ups
     this.crystalMeshes = this.race.lay.crystals.map((cr) => {
       const m = makeCrystal();
+      m.userData.dynamic = true;
       m.position.set(cr.x, Y(cr.s) + 0.75, -cr.s);
       w.add(m);
       return m;
@@ -249,6 +251,7 @@ class Game {
     }
     this.orbMeshes = this.race.lay.orbs.map((o) => {
       const m = makeOrb(o.kind);
+      m.userData.dynamic = true;
       m.position.set(o.x, Y(o.s) + 1, -o.s);
       w.add(m);
       return m;
@@ -256,11 +259,14 @@ class Game {
     // the sled-home crystals on a peak-final course: seen on the way up, gathered on the ride down
     this.sledMeshes = this.race.sledLay.map((cr) => {
       const m = makeCrystal();
+      m.userData.dynamic = true;
       m.scale.setScalar(0.9);
       m.position.set(cr.x, Y(cr.s) + 0.6, -cr.s);
       w.add(m);
       return m;
     });
+    // everything that never moves is merged into a few big meshes (per material and 60 m chunk): ~1000 draw calls -> ~100
+    bakeStatic(w, { chunk: 60 });
     this.hazMeshes = new Map();
   }
 

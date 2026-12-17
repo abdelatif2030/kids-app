@@ -5,6 +5,7 @@
 // (Bahariya Oasis, Wadi El Hitan, the Black Desert), and in the Black Desert outgrow the giant boss. Original cartoon dinos built from
 // primitives in code, no gore (eaten creatures vanish in sparkles and leaves), sound synthesised in code. No network, no ads, no tracking.
 import * as THREE from 'three';
+import { skinMerge, disposeSkinned } from '../../cozy_kit/merge_static.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Dino, LEVELS, STAGES, SPECIES, stageOf, zoomFor, toneOf, normalizeSave, rng } from './sim.js';
 import { Sound } from './audio.js';
@@ -75,23 +76,23 @@ function teethRow(parent, y, z, w, n, size) { for (let i = 0; i < n; i++) { cons
 function tailChain(root, o, y, z, len, n) {
   const tail = []; let parent = root; let w = 0.8; let zz = z; let yy = y;
   for (let i = 0; i < n; i++) {
-    const g = new THREE.Group(); g.position.set(0, i ? 0 : yy, i ? -len : zz); parent.add(g);
+    const g = new THREE.Bone(); g.position.set(0, i ? 0 : yy, i ? -len : zz); parent.add(g);
     g.add(mesh(geo.sphere, M(i % 2 ? (o.b2 || o.c) : o.c), 0, 0, -len * 0.45, w, w * 0.8, len * 1.3)); tail.push(g); parent = g; w *= 0.68;
   }
-  if (o.club) { const k = new THREE.Group(); k.position.set(0, 0, -len); parent.add(k); k.add(mesh(geo.sphere, M(o.s || 0x8a8a8a), 0, 0, -0.3, 0.8, 0.7, 0.8)); for (const s of [-1, 1]) k.add(mesh(geo.cone, M(0xdddddd), s * 0.4, 0, -0.3, 0.2, 0.4, 0.2).rotateZ(-s * Math.PI / 2)); }
+  if (o.club) { const k = new THREE.Bone(); k.position.set(0, 0, -len); parent.add(k); k.add(mesh(geo.sphere, M(o.s || 0x8a8a8a), 0, 0, -0.3, 0.8, 0.7, 0.8)); for (const s of [-1, 1]) k.add(mesh(geo.cone, M(0xdddddd), s * 0.4, 0, -0.3, 0.2, 0.4, 0.2).rotateZ(-s * Math.PI / 2)); }
   return tail;
 }
 function makeBiped(o) {
-  const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
+  const g = new THREE.Bone(); const body = new THREE.Bone(); g.add(body);
   const c = M(o.c); const b = M(o.b || o.c);
   body.add(mesh(geo.sphere, c, 0, 1.2, 0, 1.1, 1.0, 1.6));
   body.add(mesh(geo.sphere, b, 0, 1.05, 0.18, 0.9, 0.7, 1.3));
-  const head = new THREE.Group(); head.position.set(0, 1.78, 0.82); head.scale.setScalar(o.big || 1); body.add(head);
+  const head = new THREE.Bone(); head.position.set(0, 1.78, 0.82); head.scale.setScalar(o.big || 1); body.add(head);
   head.add(mesh(geo.sphere, c, 0, 0, 0, 0.95, 0.85, 1.0));
   const sn = o.snout || 1; // Spinosaurus has a long crocodile-like snout (snout > 1 stretches the muzzle and jaw)
   head.add(mesh(geo.sphere, c, 0, -0.1, 0.5 + (sn - 1) * 0.25, 0.65, 0.5, 0.75 * sn));
   head.add(mesh(geo.sphere, M(tint(o.c, 0.7)), 0, 0.05, 0.85 * sn, 0.12, 0.08, 0.08));
-  const jaw = new THREE.Group(); jaw.position.set(0, -0.2, 0.2); head.add(jaw);
+  const jaw = new THREE.Bone(); jaw.position.set(0, -0.2, 0.2); head.add(jaw);
   jaw.add(mesh(geo.sphere, b, 0, -0.03, 0.32 + (sn - 1) * 0.2, 0.55, 0.2, 0.72 * sn));
   if (o.teeth) { teethRow(jaw, 0.08, 0.5, 0.4, 4, 0.1); }
   eyes(head, o, 0.2, 0.3, 0.3);
@@ -104,7 +105,7 @@ function makeBiped(o) {
   const tail = tailChain(body, o, 1.15, -0.65, 0.65, 3);
   const legs = [];
   for (const s of [-1, 1]) {
-    const lg = new THREE.Group(); lg.position.set(s * 0.42, 0.95, -0.05); body.parent === g && g.add(lg);
+    const lg = new THREE.Bone(); lg.position.set(s * 0.42, 0.95, -0.05); body.parent === g && g.add(lg);
     lg.add(mesh(geo.sphere, c, 0, -0.2, 0, 0.55, 0.75, 0.65), mesh(geo.cyl, c, 0, -0.55, 0.05, 0.3, 0.5, 0.3), mesh(geo.box, M(tint(o.c, 0.8)), 0, -0.82, 0.18, 0.4, 0.2, 0.6));
     legs.push(lg);
     const arm = mesh(geo.cyl, c, s * 0.55, 1.2, 0.8, 0.14, 0.4, 0.14); arm.rotation.x = 0.9; body.add(arm);
@@ -112,16 +113,16 @@ function makeBiped(o) {
   return Object.assign(g, { userData: { m: 'biped', body, head, jaw, tail, legs, ph: Math.random() * 6, o, top: 3.0 * (o.big ? 0.95 + o.big * 0.1 : 1) } });
 }
 function makeQuad(o) {
-  const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
+  const g = new THREE.Bone(); const body = new THREE.Bone(); g.add(body);
   const c = M(o.c); const b = M(o.b || o.c); const low = o.low ? 0.55 : 1;
   body.add(mesh(geo.sphere, c, 0, 1.0 * low + 0.2, 0, 1.2, 1.0 * low + 0.1, 2.0));
   body.add(mesh(geo.sphere, b, 0, 0.85 * low + 0.2, 0.1, 1.0, 0.7 * low + 0.1, 1.7));
-  const head = new THREE.Group(); head.position.set(0, o.neck ? 2.7 : 1.1 * low + 0.3, o.neck ? 1.5 : 1.35); body.add(head);
+  const head = new THREE.Bone(); head.position.set(0, o.neck ? 2.7 : 1.1 * low + 0.3, o.neck ? 1.5 : 1.35); body.add(head);
   if (o.neck) { const nk = mesh(geo.cyl, c, 0, 1.75, 1.25, 0.5, 1.9, 0.5); nk.rotation.x = 0.5; body.add(nk); }
   head.add(mesh(geo.sphere, c, 0, 0, 0, 0.8, 0.7, 0.85));
   const sn = o.longSnout ? 1.5 : 0.7;
   head.add(mesh(geo.sphere, c, 0, -0.1, 0.4 + (sn - 0.7) * 0.3, 0.55, 0.38, sn));
-  const jaw = new THREE.Group(); jaw.position.set(0, -0.2, 0.1); head.add(jaw); jaw.add(mesh(geo.sphere, b, 0, -0.02, 0.3 + (sn - 0.7) * 0.3, 0.5, 0.16, sn * 0.9));
+  const jaw = new THREE.Bone(); jaw.position.set(0, -0.2, 0.1); head.add(jaw); jaw.add(mesh(geo.sphere, b, 0, -0.02, 0.3 + (sn - 0.7) * 0.3, 0.5, 0.16, sn * 0.9));
   if (o.teeth) teethRow(jaw, 0.08, 0.4 + (sn - 0.7) * 0.3, 0.35, 4, 0.08);
   eyes(head, o, 0.18, 0.28, 0.28);
   if (o.horns) { for (const s of [-1, 1]) { const hn = mesh(geo.cone, M(0xf4ecd0), s * 0.3, 0.3, 0.45, 0.16, 0.9, 0.16); hn.rotation.x = 0.9; head.add(hn); } head.add(mesh(geo.cone, M(0xf4ecd0), 0, 0.0, 0.85, 0.2, 0.4, 0.2).rotateX(1.2)); const fr = mesh(geo.cyl, M(o.s || 0xff9a3a), 0, 0.35, -0.3, 1.5, 0.12, 1.3); fr.rotation.x = -0.9; head.add(fr); }
@@ -130,31 +131,31 @@ function makeQuad(o) {
   const tail = tailChain(body, o, 1.0 * low + 0.2, -0.9, 0.7, 3);
   const legs = [];
   for (const [x, z] of [[-1, 1], [1, -1], [1, 1], [-1, -1]]) {
-    const lg = new THREE.Group(); lg.position.set(x * 0.55, 0.7 * low + 0.1, z * 0.7); g.add(lg);
+    const lg = new THREE.Bone(); lg.position.set(x * 0.55, 0.7 * low + 0.1, z * 0.7); g.add(lg);
     lg.add(mesh(geo.cyl, c, 0, -0.3 * low, 0, 0.42, 0.7 * low + 0.1, 0.42), mesh(geo.box, M(tint(o.c, 0.8)), 0, -0.62 * low, 0.1, 0.46, 0.18, 0.56)); legs.push(lg);
   }
   return Object.assign(g, { userData: { m: 'quad', body, head, jaw, tail, legs, ph: Math.random() * 6, o, top: o.neck ? 4.0 : 2.3 } });
 }
 function makeBeetle(o) {
-  const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
+  const g = new THREE.Bone(); const body = new THREE.Bone(); g.add(body);
   body.add(mesh(geo.sphere, M(o.c, o.glow || 0), 0, 0.4, 0, 0.9, 0.6, 1.1), mesh(geo.sphere, M(tint(o.c, 0.6)), 0, 0.35, 0.55, 0.5, 0.4, 0.4));
   for (const s of [-1, 1]) { body.add(mesh(geo.sphere, M(0xffffff), s * 0.14, 0.5, 0.75, 0.16, 0.16, 0.16)); for (const [i, z] of [[0, 0.25], [1, 0], [2, -0.25]]) body.add(mesh(geo.sphere, M(o.s || 0x222222), s * 0.2, 0.62, z, 0.18, 0.1, 0.18)); }
   const legs = [];
-  for (let i = 0; i < 6; i++) { const lg = new THREE.Group(); const s = i % 2 ? 1 : -1; lg.position.set(s * 0.4, 0.25, -0.3 + Math.floor(i / 2) * 0.3); lg.add(mesh(geo.cyl, M(0x222222), s * 0.2, 0, 0, 0.45, 0.06, 0.06).rotateZ(0.0)); g.add(lg); legs.push(lg); }
+  for (let i = 0; i < 6; i++) { const lg = new THREE.Bone(); const s = i % 2 ? 1 : -1; lg.position.set(s * 0.4, 0.25, -0.3 + Math.floor(i / 2) * 0.3); lg.add(mesh(geo.cyl, M(0x222222), s * 0.2, 0, 0, 0.45, 0.06, 0.06).rotateZ(0.0)); g.add(lg); legs.push(lg); }
   return Object.assign(g, { userData: { m: 'beetle', body, legs, tail: [], ph: Math.random() * 6, o, top: 0.9 } });
 }
 function makeEgg(o) {
-  const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
+  const g = new THREE.Bone(); const body = new THREE.Bone(); g.add(body);
   body.add(mesh(geo.sphere, M(o.c, o.glow || 0), 0, 0.7, 0, 1.0, 1.35, 1.0));
   for (let i = 0; i < 7; i++) { const a = i * 2.4; const y = 0.35 + (i % 4) * 0.28; const rr = 0.46 * Math.sqrt(1 - Math.pow((y - 0.7) / 0.68, 2)); { const sp = mesh(geo.sphere, M(o.s, o.glow || 0), Math.sin(a) * rr, y, Math.cos(a) * rr, 0.22, 0.22, 0.12); sp.lookAt(Math.sin(a) * 3, y, Math.cos(a) * 3); body.add(sp); } }
   return Object.assign(g, { userData: { m: 'egg', body, legs: [], tail: [], ph: Math.random() * 6, o, top: 1.9 } });
 }
 function makeFrog(o) {
-  const g = new THREE.Group(); const body = new THREE.Group(); g.add(body);
+  const g = new THREE.Bone(); const body = new THREE.Bone(); g.add(body);
   body.add(mesh(geo.sphere, M(o.c), 0, 0.55, 0, 1.2, 0.9, 1.3), mesh(geo.sphere, M(o.b), 0, 0.42, 0.12, 0.95, 0.6, 1.0));
-  const head = new THREE.Group(); head.position.set(0, 0.7, 0.55); body.add(head); eyes(head, { eyeS: 1.5 }, 0.42, 0.1, 0.3);
+  const head = new THREE.Bone(); head.position.set(0, 0.7, 0.55); body.add(head); eyes(head, { eyeS: 1.5 }, 0.42, 0.1, 0.3);
   const legs = [];
-  for (const s of [-1, 1]) { const lg = new THREE.Group(); lg.position.set(s * 0.55, 0.4, -0.3); lg.add(mesh(geo.sphere, M(o.c), 0, 0, -0.2, 0.5, 0.45, 0.9)); g.add(lg); legs.push(lg); }
+  for (const s of [-1, 1]) { const lg = new THREE.Bone(); lg.position.set(s * 0.55, 0.4, -0.3); lg.add(mesh(geo.sphere, M(o.c), 0, 0, -0.2, 0.5, 0.45, 0.9)); g.add(lg); legs.push(lg); }
   return Object.assign(g, { userData: { m: 'frog', body, head, legs, tail: [], ph: Math.random() * 6, o, top: 1.9 } });
 }
 const LOOKS = {
@@ -178,7 +179,14 @@ const PLAYER_LOOK = [
   { m: 'biped', c: 0x7a50e0, b: 0xffd8f0, big: 1.15, eyeS: 1.1, teeth: true, horns: true, snout: 1.45, sailRound: true, sailK: 1.3, s: 0xffe04a, glow: 0x806000 },
 ];
 const BUILD = { biped: makeBiped, quad: makeQuad, beetle: makeBeetle, egg: makeEgg, frog: makeFrog };
-const makeModel = (look) => BUILD[look.m](look);
+// The many little parts of a dino become a few SkinnedMeshes (one per material; body, head, jaw, tail pieces and legs are
+// the bones the walk cycle already turns) so a creature costs ~6 draw calls instead of ~30. Same look.
+const makeModel = (look) => {
+  const g = BUILD[look.m](look); const u = g.userData;
+  const bones = [u.body, u.head, u.jaw, ...u.tail, ...u.legs].filter(Boolean);
+  skinMerge(g, bones, [], { rootBone: true, cull: true });
+  return g;
+};
 
 /** Walk / idle / bite animation. Returns true when a foot hit the ground this frame (heavy step). */
 function animate(g, dt, speed, clock) {
@@ -488,14 +496,14 @@ class Game {
   _loadLevel(i, demo) {
     this.level = i; this.sim = new Dino({ level: i, seed: demo ? 3 : (Date.now() & 0xffff) + 1, easy: this.age <= 4 });
     if (demo) this.sim.player.inv = 1e9;
-    for (const r of this.recs.values()) this.things.remove(r.W, r.spr); this.recs.clear();
-    for (const v of this.vanish) this.things.remove(v.W); this.vanish = [];
-    for (const m of this.projMeshes.values()) this.things.remove(m); this.projMeshes.clear();
+    for (const r of this.recs.values()) this._rm(r.W, r.spr); this.recs.clear();
+    for (const v of this.vanish) this._rm(v.W); this.vanish = [];
+    for (const m of this.projMeshes.values()) this._rm(m); this.projMeshes.clear();
     this.stage.clear(); const id = LEVELS[i].look || LEVELS[i].id; const L = LOOK[id];
     this.stage.add(buildScenery(i, this.sim));
     this.scene.background = new THREE.Color(L.sky); this.scene.fog = new THREE.Fog(L.fog, 38, id === 'volcano' || id === 'volcano2' ? 120 : 150);
     this.hemi.color.set(L.hemi[0]); this.hemi.groundColor.set(L.hemi[1]); this.sun.color.set(L.sun);
-    if (this.playerRec) { this.things.remove(this.playerRec.W, this.playerRec.spr); }
+    if (this.playerRec) { this._rm(this.playerRec.W, this.playerRec.spr); }
     this._makePlayer(this.sim.player.stage);
     this.boss = null;
     if (this.sim.boss) {
@@ -505,8 +513,11 @@ class Game {
     this.camDist = zoomFor(this.sim.player.P); this.stats = { cd: 0 };
   }
 
+  /** Remove from the scene and free the creature's skin data (geometry + bone texture) on the GPU. */
+  _rm(...objs) { for (const o of objs) { this.things.remove(o); disposeSkinned(o); } }
+
   _makePlayer(stage) {
-    if (this.playerRec) this.things.remove(this.playerRec.W, this.playerRec.spr);
+    if (this.playerRec) this._rm(this.playerRec.W, this.playerRec.spr);
     const m = makeModel(PLAYER_LOOK[stage]); const W = new THREE.Group(); W.add(m);
     const sh = mesh(new THREE.CircleGeometry(1, 20), BM(0x000000, 0.3), 0, 0.04, 0); sh.rotation.x = -Math.PI / 2; W.add(sh);
     const spr = new THREE.Sprite(numMat('0', 'gold')); spr.renderOrder = 10; this.things.add(W, spr);
@@ -591,7 +602,7 @@ class Game {
           this.burst('star', e.x, 1.2, e.z, 10, 5, 0.7, 0.7, [0xffe04a, 0xffffff, 0xffb0e0], 4);
           this.burst('leaf', e.x, 0.8, e.z, 8, 4, 1, 0.6, [0x6adb5a, 0x3aa83a, 0x9aff7a], 5);
           this.floatText(`+${I.num(e.gain)}`, e.x, 2.5, e.z, '#9dff7a');
-          const r = this.recs.get(e.id); if (r) { this.recs.delete(e.id); this.things.remove(r.spr); this.vanish.push({ W: r.W, t: 0, x: e.x, z: e.z, sc: r.W.scale.x }); }
+          const r = this.recs.get(e.id); if (r) { this.recs.delete(e.id); this._rm(r.spr); this.vanish.push({ W: r.W, t: 0, x: e.x, z: e.z, sc: r.W.scale.x }); }
           this.shake += 0.08 + p.r * 0.03;
           break;
         }
@@ -664,10 +675,10 @@ class Game {
       const tone = toneOf(c.power, p.P); const key = `${tone}`; if (rec.key !== key) { rec.key = key; rec.spr.material = numMat(I.num(c.power), tone); }
       rec.spr.position.set(c.x, rec.m.userData.top * rec.sc + 0.4 * zf, c.z); rec.spr.scale.set(2.6 * zf, 1.3 * zf, 1);
     }
-    for (const [id, r] of this.recs) if (!seen.has(id)) { this.things.remove(r.W, r.spr); this.recs.delete(id); }
+    for (const [id, r] of this.recs) if (!seen.has(id)) { this._rm(r.W, r.spr); this.recs.delete(id); }
     // vanishing creatures: swirl into sparkles toward the player's mouth
     for (const v of this.vanish) { v.t += dt * 3.5; const k = Math.min(1, v.t); v.W.scale.setScalar(Math.max(0.001, 1 - k)); v.W.position.set(v.x + (p.x - v.x) * k * 0.6, k * 1.4, v.z + (p.z - v.z) * k * 0.6); v.W.rotation.y += dt * 12; }
-    this.vanish = this.vanish.filter((v) => { if (v.t >= 1) { this.things.remove(v.W); return false; } return true; });
+    this.vanish = this.vanish.filter((v) => { if (v.t >= 1) { this._rm(v.W); return false; } return true; });
     // boss
     const b = sim.boss; const br = this.boss;
     if (b && br) {
@@ -686,7 +697,7 @@ class Game {
     // fireballs
     const liveP = new Set();
     for (const q of sim.projectiles) { liveP.add(q.id); let m = this.projMeshes.get(q.id); if (!m) { m = mesh(geo.sphere, BM(0xff7a1a), 0, 1, 0, 1.5, 1.5, 1.5); m.add(mesh(geo.sphere, BM(0xffe08a), 0, 0, 0, 0.55, 0.55, 0.55)); this.things.add(m); this.projMeshes.set(q.id, m); } m.position.set(q.x, 1.1, q.z); if (Math.random() < 0.5) this.emit('dot', q.x, 1.1, q.z, 0, 0.5, 0, 0.5, 1.4, 0xff9a2a, 0); }
-    for (const [id, m] of this.projMeshes) if (!liveP.has(id)) { this.things.remove(m); this.projMeshes.delete(id); }
+    for (const [id, m] of this.projMeshes) if (!liveP.has(id)) { this._rm(m); this.projMeshes.delete(id); }
     // shock ring
     if (this.shockT > 0) { this.shockT -= dt; const k = 1 - this.shockT / 0.55; this.shock.visible = true; this.shock.scale.setScalar(Math.max(0.1, this.shockR * k)); this.shock.material.opacity = 0.8 * (1 - k); } else this.shock.visible = false;
     // ambience particles

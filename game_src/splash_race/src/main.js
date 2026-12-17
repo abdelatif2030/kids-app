@@ -22,6 +22,7 @@ const ROUND_THEMES = [
   { sky: 0xffd9a8, fog: 0xffd9b0, floor: 0x7ac8d8, sun: 0xffc888, sunI: 1.3 },
   { sky: 0x35477a, fog: 0x4a5f9e, floor: 0x2a7a9a, sun: 0xbfd0ff, sunI: 1.0 },
 ];
+import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { Sound } from './audio.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
@@ -231,10 +232,11 @@ class Game {
     // obstacles
     const c = this.sw.course;
     c.bumpers.forEach((b, k) => { const m = makeBumper(BUMPER_COLORS[k % 3]); m.position.set(b.x, -0.4, -b.s); s.add(m); });
-    this.noodles = c.noodles.map((n) => { const m = makeNoodle(n.len); m.position.set(n.x, 0, -n.s); s.add(m); return m; });
+    this.noodles = c.noodles.map((n) => { const m = makeNoodle(n.len); m.userData.arm.userData.dynamic = true; m.position.set(n.x, 0, -n.s); s.add(m); return m; });
     c.walls.forEach((w) => { const m = makeFloatWall(w.x0, w.x1); m.position.z = -w.s; s.add(m); });
     this.waves = c.waves.map((w) => {
       const m = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2, w.len), new THREE.MeshBasicMaterial({ map: this._waveTex(), transparent: true, opacity: 0.8, depthWrite: false }));
+      m.userData.dynamic = true; // its texture scrolls
       m.rotation.x = -Math.PI / 2;
       m.position.set(0, 0.06, -(w.s + w.len / 2));
       s.add(m);
@@ -246,6 +248,8 @@ class Game {
     this.ring = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.75, 28), new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.9, depthWrite: false }));
     this.ring.rotation.x = -Math.PI / 2;
     s.add(this.ring);
+    // everything that never moves becomes a few big meshes (per material and 60 m chunk)
+    bakeStatic(s, { chunk: 60 });
     this.drops = new Drops(s, 260, 0.35, 0xffffff);
     this.bubbles = new Drops(s, 80, 0.22, 0xe0f8ff);
     this.cam = null;
@@ -278,7 +282,7 @@ class Game {
       for (const k of [2, 5]) { const f = makeFelucca(); f.position.set(k === 2 ? -19.5 : 20.5, 0, -40 - k * 34); f.rotation.y = 0.4; s.add(f); }
     } else if (roundIndex === 1) { // Faiyum Pool: waterwheels (Wadi El Rayan) + rocks
       for (let k = 0; k < 8; k++) {
-        if (k % 3 === 1) { const w = bank(k, makeWaterwheel, 0); this.wheels.push(w.userData.wheel); }
+        if (k % 3 === 1) { const w = bank(k, makeWaterwheel, 0); w.userData.wheel.userData.dynamic = true; this.wheels.push(w.userData.wheel); }
         else bank(k, () => makeRocks(0xc0aa84));
       }
     } else if (roundIndex === 2) { // Qarun Lake: flamingos in the shallows + reeds

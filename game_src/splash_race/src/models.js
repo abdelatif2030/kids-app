@@ -2,6 +2,7 @@
 // owner's card) and other swimmers (penguin, beaver, seal, duck) in caps, inflatable bumper pillars, swinging pool
 // noodles, floating walls, rainbow lane ropes, water slides, start platforms, the finish arch and tropical islands.
 import * as THREE from 'three';
+import { skinMerge } from '../../cozy_kit/merge_static.js';
 
 const cache = new Map();
 export function mat(color, emissive = 0, ei = 1) {
@@ -41,9 +42,16 @@ const FUR = {
 
 /** A swimmer lying in the water (facing -z, the way the race goes). Arms paddle, the head turns to breathe. */
 export function makeSwimmer(kind = 'otter', cap = 0x2ab8c8, goggles = true) {
+  const s = buildSwimmer(kind, cap, goggles);
+  // one SkinnedMesh per material instead of ~25 little meshes per swimmer (same look, far fewer draw calls)
+  skinMerge(s.root, [s.body, s.head, ...s.arms, ...s.legs]);
+  return s;
+}
+
+function buildSwimmer(kind, cap, goggles) {
   const c = FUR[kind] ?? FUR.otter;
   const root = new THREE.Group();
-  const body = new THREE.Group();
+  const body = new THREE.Bone();
   root.add(body);
   const fur = mat(c.fur);
   const light = mat(c.light);
@@ -51,7 +59,7 @@ export function makeSwimmer(kind = 'otter', cap = 0x2ab8c8, goggles = true) {
   body.add(ball(0.3, light, 0, -0.12, 0.05, 0.75, 0.4, 1.1, 12));
   // swimsuit band
   body.add(cyl(0.37, 0.37, 0.22, mat(kind === 'otter' ? 0x2a6ae8 : cap), 0, 0, 0.32, 14).rotateX(Math.PI / 2));
-  const head = new THREE.Group();
+  const head = new THREE.Bone();
   head.position.set(0, 0.15, -0.5);
   head.add(ball(0.32, fur, 0, 0, 0, 1.05, 0.95, 1, 16));
   head.add(ball(0.16, light, 0, -0.08, -0.25, 1.2, 0.8, 0.8, 12)); // muzzle
@@ -74,7 +82,7 @@ export function makeSwimmer(kind = 'otter', cap = 0x2ab8c8, goggles = true) {
   body.add(head);
   const arms = [];
   for (const s of [-1, 1]) {
-    const arm = new THREE.Group();
+    const arm = new THREE.Bone();
     arm.position.set(s * 0.36, 0.05, -0.15);
     arm.add(ball(0.09, kind === 'penguin' ? fur : fur, 0, 0, -0.25, kind === 'penguin' ? 0.4 : 0.8, 0.6, 3.2, 8));
     body.add(arm);
@@ -82,7 +90,11 @@ export function makeSwimmer(kind = 'otter', cap = 0x2ab8c8, goggles = true) {
   }
   const legs = [];
   for (const s of [-1, 1]) {
-    const leg = ball(0.1, kind === 'duck' || kind === 'penguin' ? mat(0xff8a1a) : fur, s * 0.15, -0.02, 0.7, 0.9, 0.4, 1.8, 8);
+    const lg = ball(0.1, kind === 'duck' || kind === 'penguin' ? mat(0xff8a1a) : fur, s * 0.15, -0.02, 0.7, 0.9, 0.4, 1.8, 8);
+    const leg = new THREE.Bone(); // the game swings the leg about its own centre
+    leg.position.copy(lg.position);
+    lg.position.set(0, 0, 0);
+    leg.add(lg);
     body.add(leg);
     legs.push(leg);
   }
@@ -101,7 +113,7 @@ export function makeStandingOtter() {
   g.add(ball(0.32, mat(0xd8b088), 0, 0.68, 0.18, 0.85, 1.1, 0.5, 12));
   g.add(cyl(0.4, 0.4, 0.3, mat(0xe8342a), 0, 0.45, 0, 14)); // swim shorts
   for (const s of [-1, 1]) g.add(ball(0.13, fur, s * 0.2, 0.12, 0.06, 1, 0.7, 1.4, 8));
-  const head = makeSwimmer('otter', 0xe8342a).head;
+  const head = buildSwimmer('otter', 0xe8342a, true).head;
   head.position.set(0, 1.45, 0);
   head.rotation.y = Math.PI;
   g.add(head);

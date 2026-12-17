@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { Sea, LEVELS, SPECIES, EAT, DANGER, normalizeSave } from './sim.js';
 import { mat, basic, makeFish, sandTexture, causticTexture, makeRock, makeArch, makeCoral, makeKelp } from './models.js';
 import { Sound } from './audio.js';
+import { bakeStatic, skinMerge } from '../../cozy_kit/merge_static.js';
 import { applyBackdrop } from '../../cozy_kit/art.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h } from './ui.js';
@@ -246,7 +247,7 @@ class Game {
     for (let i = 0; i < 26; i++) { const r = makeRock(1 + rand(i) * 2.2, B.rock); r.position.set((rand(i + 1) * 2 - 1) * half, floorY, -2 - rand(i + 2) * 8); g.add(r); }
     for (let i = 0; i < 4; i++) { const a = makeArch(B.rock); a.position.set((rand(i + 60) * 2 - 1) * half * 0.8, floorY, -12); g.add(a); }
     this.kelps = [];
-    const kelp = (x, z, h, sc = 1) => { const k = makeKelp(h); k.root.position.set(x, floorY, z); k.root.scale.setScalar(sc); g.add(k.root); this.kelps.push(k); };
+    const kelp = (x, z, h, sc = 1) => { const k = makeKelp(h); k.root.position.set(x, floorY, z); k.root.scale.setScalar(sc); this.kelps.push(k); };
     if (lv.biome === 'reef') {
       const cols = [0xff6a8a, 0xffa83a, 0xb86ae8, 0x3ad8c8, 0xffd23a, 0xff4a4a];
       for (let i = 0; i < 70; i++) { const c = makeCoral(i % 3, cols[i % cols.length]); c.position.set((rand(i + 100) * 2 - 1) * half, floorY, -1 - rand(i + 200) * 10); c.rotation.y = rand(i + 300) * 6; c.scale.setScalar(0.8 + rand(i + 400) * 1.2); g.add(c); }
@@ -267,6 +268,18 @@ class Game {
         g.add(ray);
       }
     }
+    // Draw-call savers (same look): all the kelp of a 30-unit stretch becomes a few SkinnedMeshes (its segments are the
+    // bones that sway), and every other still piece of the sea is merged per material and stretch.
+    const stretches = new Map();
+    for (const k of this.kelps) {
+      const c = Math.floor(k.root.position.x / 30);
+      let cg = stretches.get(c);
+      if (!cg) { cg = new THREE.Group(); cg.userData.bones = []; stretches.set(c, cg); g.add(cg); }
+      cg.add(k.root);
+      cg.userData.bones.push(...k.segs);
+    }
+    for (const cg of stretches.values()) skinMerge(cg, cg.userData.bones, [], { cull: true });
+    bakeStatic(g, { chunk: 30, axis: 'x' });
     // bubble columns rise from the floor (as in the video)
     this.columns = Array.from({ length: Math.round(half / 5) }, (_, i) => ({ x: (rand(i + 1500) * 2 - 1) * half, z: -1 - rand(i + 1600) * 6, t: rand(i) }));
   }
@@ -598,7 +611,7 @@ class Game {
         tag.style.top = `${q.y}px`;
       } else if (tag) { tag.remove(); this.warnTags.delete(c.id); }
     }
-    for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); this.models.delete(id); const tg = this.warnTags.get(id); if (tg) { tg.remove(); this.warnTags.delete(id); } }
+    for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); m.root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); if (o.geometry) o.geometry.dispose(); }); this.models.delete(id); const tg = this.warnTags.get(id); if (tg) { tg.remove(); this.warnTags.delete(id); } }
     this._ambient(dt, time);
     // camera: straight from the side (like the video), following the fish; it pulls back as the fish grows
     const dist = (this.land ? 11 : 13) + L * 2.4;
