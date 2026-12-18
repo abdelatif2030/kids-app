@@ -26,3 +26,7 @@
 
 ## مع إنستنكت
 طلبات على Drive: كلمات الألعاب (210 صف)، صور ناقصة (4 ألعاب)، أصول ألعاب البنات، كتب التلوين الناقصة. ما اتمسحش أي حاجة على Drive (قاعدتهم: المسح بأمرهم بالاسم).
+
+## Addendum (morning): games development pass
+Six agents (racing, action, puzzle, sim, adventure, girls/learning) shrank assets (~14 MB), moved 5 games to the shared three.js (`web_game_view_web.dart` list updated), fixed 404s, made marble_dozer winnable, and added levels/pickups/easy modes (see docs/GAMES_DEV_LOG_A..F.md and GAMES_DEVELOPMENT_PLAN_2026-12-18.md). Full headless audit of 78 games at 844x390: 0 console errors, 0 failed requests. Flutter game tests pass (25). Cache headers fixed (web/_headers, tool/headers_login). Store audit: STORE_READINESS_AUDIT_2026-12-18.md, STORE_BUILD_RECIPE_2026-12-18.md. App perf audit: APP_PERFORMANCE_AUDIT_2026-12-18.md (WebGameView failure path and cacheWidth still to do).
+Not verified: new content seen by eye (robots/unit tests only), real devices, sound.
