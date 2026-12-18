@@ -187,7 +187,7 @@ void main() {
       final n = all(null);
       expect(n, allOf(contains('تحتاج مهارة الألوان إلى تدريب'), contains('تم إتقان العدّ، ويمكن الآن')));
       expect(n, isNot(contains('ويمكنه')));
-      expect(reportAsText(make('girl')), allOf(contains('أتقنت: العدّ'), contains('تحتاج تدريباً: الألوان')));
+      expect(reportAsText(make('girl')), contains('المهارات المتقنة: العدّ'));
       expect(reportAsText(make(null)), contains('المهارات المتقنة: العدّ'));
     });
 

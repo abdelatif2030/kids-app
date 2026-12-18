@@ -92,7 +92,9 @@ class LazyLoader extends StatefulWidget {
 class _LazyLoaderState extends State<LazyLoader> {
   late Future<void> _f = widget.load();
 
-  void _retry() => setState(() => _f = widget.load());
+  void _retry() => setState(() {
+    _f = widget.load();
+  });
 
   @override
   Widget build(BuildContext context) => FutureBuilder<void>(

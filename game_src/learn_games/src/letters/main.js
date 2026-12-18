@@ -43,6 +43,7 @@ const TEXT = {
   replay: ['العب معانا تاني', 'Play with us again'], replaySay: ['يلا نلعب تاني!', "Let's play again!"],
   age2: ['عندك سنتين', 'You are two'], age3: ['عندك تلات سنين', 'You are three'], age4: ['عندك أربع سنين', 'You are four'],
   age5: ['عندك خمس سنين', 'You are five'], age6: ['عندك ست سنين', 'You are six'],
+  age1: ['عندك سنة', 'You are one'], age7: ['عندك سبع سنين', 'You are seven'], age8: ['عندك تمان سنين', 'You are eight'],
 };
 
 // calm, gentle music (slow, soft bells and a rocking bass); it opens up as the child answers
@@ -113,7 +114,7 @@ class Game {
     this.save = sh.save;
     if (!this.save.lw) this.save.lw = { unlocked: 1, done: {} };
     this.mem = new FreshMemory(this.save.lw.fresh); // what this child already met (new things come first)
-    if (this.save.lw.age >= 2 && this.save.lw.age <= 6) sh.age = this.save.lw.age; // the age the child chose in the game wins over the app's
+    if (this.save.lw.age >= 1 && this.save.lw.age <= 8) sh.age = this.save.lw.age; // the age the child chose in the game wins over the app's
     this.st.onFrame((dt, time) => this._frame(dt, time));
     sh.fonts().then(() => this._start()); // no start screen any more (owner 2026-11-13): straight to the levels page
   }
@@ -512,7 +513,7 @@ class Game {
 
   /** After the hero is known: straight into the level the child tapped on the app's page (a sign of the picture), else the list. */
   /** The age is known when the app told us or the child chose it in the game (2 to 6). */
-  _ageKnown() { return !!(this.save.lw.age >= 2) || Number(this.sh.cfg && this.sh.cfg.age) >= 2; }
+  _ageKnown() { return !!(this.save.lw.age >= 1) || Number(this.sh.cfg && this.sh.cfg.age) >= 1; }
 
   /** «عندك كام سنة؟»: five big buttons 2-6, each with its balloons; the choice is kept and decides what comes first. */
   _chooseAge(then) {
@@ -522,7 +523,7 @@ class Game {
     this.st.mode = 'age';
     sh.sound.setMode('menu');
     sh.layer.append(h('div', { class: 'lk-top' }, sh.backBtn(), h('span'), sh.soundBtn()));
-    const row = h('div', { class: 'lw-agerow' }, [2, 3, 4, 5, 6].map((n) => h('button', {
+    const row = h('div', { class: 'lw-agerow' }, [1, 2, 3, 4, 5, 6, 7, 8].map((n) => h('button', {
       class: `lw-agebtn2${sh.age === n && this._ageKnown() ? ' on' : ''}`, 'aria-label': sh.t(`age${n}`),
       onclick: () => {
         sh.sound.unlock();

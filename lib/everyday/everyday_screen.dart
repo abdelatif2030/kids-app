@@ -4,7 +4,7 @@ import '../design/focusable_tap.dart';
 import '../journey/models.dart';
 import '../journey/ui/kit.dart';
 import '../l10n/strings.dart';
-import '../parent_screens.dart' show askParentQuestion;
+import '../parent_screens.dart' show confirmAsParent;
 import 'everyday_data.dart';
 import 'everyday_store.dart';
 
@@ -121,7 +121,7 @@ class _EverydayDetailState extends State<EverydayDetail> {
   }
 
   Future<void> _confirm() async {
-    if (!await askParentQuestion(context)) return;
+    if (!await confirmAsParent(context)) return;
     await EverydayStore.confirm(widget.child.id, widget.task.id, now: widget.today);
     if (mounted) setState(() => _doneToday = true);
   }

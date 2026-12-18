@@ -4,7 +4,7 @@ import '../design/focusable_tap.dart';
 import '../journey/models.dart';
 import '../journey/ui/kit.dart';
 import '../l10n/strings.dart';
-import '../parent_screens.dart' show askParentQuestion;
+import '../parent_screens.dart' show confirmAsParent;
 import 'family_time.dart';
 
 String weekdayName(int d) => [
@@ -54,13 +54,13 @@ class _FamilyTimeScreenState extends State<FamilyTimeScreen> {
   String _dayKey() => '${_now.year}-${_now.month.toString().padLeft(2, '0')}-${_now.day.toString().padLeft(2, '0')}';
 
   Future<void> _plan({int? weekday, bool clear = false, int? minutes}) async {
-    if (!await askParentQuestion(context)) return;
+    if (!await confirmAsParent(context)) return;
     await FamilyTimeStore.plan(widget.child.id, weekday: clear ? null : (weekday ?? _wd), minutes: minutes);
     _load();
   }
 
   Future<void> _confirm(FamilyIdea idea) async {
-    if (!await askParentQuestion(context)) return;
+    if (!await confirmAsParent(context)) return;
     await FamilyTimeStore.confirm(widget.child.id, idea.id, now: _now);
     _load();
   }

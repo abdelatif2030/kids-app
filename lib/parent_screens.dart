@@ -26,6 +26,27 @@ Future<void> openParentArea(BuildContext context) async {
   );
 }
 
+/// Parent check for confirming something for a child: the PIN when one is set (a times-table question is only
+/// a speed bump a 7-8 year old can pass), otherwise the grown-up question.
+Future<bool> confirmAsParent(BuildContext context, {String? purposeAr, String? purposeEn}) async {
+  var hasPin = false;
+  try {
+    hasPin = await ParentSettings.instance.hasPin();
+  } catch (_) {
+    // secure storage unavailable: fall back to the grown-up question
+  }
+  if (hasPin) {
+    if (!context.mounted) return false;
+    final ok = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => const PinEntryScreen(returnResult: true)),
+    );
+    return ok == true;
+  }
+  if (!context.mounted) return false;
+  return askParentQuestion(context, purposeAr: purposeAr, purposeEn: purposeEn);
+}
+
 /// A multiplication question that small children cannot answer. True when answered correctly.
 Future<bool> askParentQuestion(BuildContext context, {int? a, int? b, String? purposeAr, String? purposeEn}) async {
   final x = a ?? 6 + DateTime.now().second % 4; // 6..9

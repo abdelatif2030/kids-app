@@ -1,4 +1,5 @@
 import 'coloring/coloring_store.dart';
+import 'games/web_games/web_game.dart' show kWebGames, kLearnWebGames;
 import 'games/web_games/web_game_store.dart';
 import 'adventures/adventure_store.dart';
 import 'everyday/everyday_store.dart';
@@ -31,8 +32,16 @@ Future<void> deleteChildData() async {
   await NotificationStore.instance.clearAll();
   ChildPhotoStore.clearCache();
   final prefs = await SharedPreferences.getInstance();
+  // Every web game keeps its saves under its own store key; derive them so a new
+  // game can never be left out of "delete all data".
+  final gameKeys = <String>{
+    for (final g in kWebGames) g.storeKey,
+    for (final g in kLearnWebGames.values) g.storeKey,
+  };
   for (final key in prefs.getKeys().toList()) {
-    if (key == 'watch_history' ||
+    if (gameKeys.contains(key) ||
+        key == 'onboarding_draft' ||
+        key == 'watch_history' ||
         key == 'skill_events' ||
         key == 'parent_notes' ||
         key == 'home_tasks' ||
@@ -167,6 +176,7 @@ Future<void> deleteOneChild(String childId) async {
   await dropKey('video_completions');
   await dropKey('game_completions');
   await dropKey('learn_points');
+  await dropKey('wordbook_seen');
   await WebGameStore.forgetChild(childId);
   await ColoringStore.forgetChild(childId);
   await ChildPhotoStore.delete(childId);

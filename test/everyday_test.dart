@@ -122,6 +122,8 @@ void main() {
       expect(find.byKey(const ValueKey('safety_note')), findsOneWidget);
       await t.ensureVisible(find.byKey(const ValueKey('confirm_done')));
       await t.tap(find.byKey(const ValueKey('confirm_done')));
+      await t.pump();
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200))); // the PIN lookup is a real platform call
       await t.pumpAndSettle();
       expect(find.byType(AlertDialog), findsOneWidget); // the question; not answered, nothing recorded
       expect(await t.runAsync(() => EverydayStore.done('k1')), isEmpty);

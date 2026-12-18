@@ -95,6 +95,8 @@ void main() {
     }
     await t.scrollUntilVisible(find.byKey(const ValueKey('ft_day_3')), 100, scrollable: find.byType(Scrollable).first);
     await t.tap(find.byKey(const ValueKey('ft_day_3')));
+    await t.pump();
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 200))); // the PIN lookup is a real platform call
     await t.pumpAndSettle();
     expect(find.byType(AlertDialog), findsOneWidget);
     expect(await t.runAsync(() => FamilyTimeStore.weekday('k1')), isNull); // not answered, so not planned

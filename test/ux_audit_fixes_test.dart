@@ -88,6 +88,8 @@ void main() {
     expect(find.byType(RestScreen), findsNothing);
     SessionManager.instance.reason.value = RestReason.limit;
     await tester.pump();
+    await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 300)));
+    await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     expect(find.byType(RestScreen), findsOneWidget);
   });
