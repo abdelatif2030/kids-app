@@ -66,6 +66,7 @@ class _WebGameViewState extends State<WebGameView> {
       final existing = _doc.callMethod<JSObject?>('getElementById'.toJS, 'three-shared-js'.toJS);
       final s = existing ?? _doc.callMethod<JSObject>('createElement'.toJS, 'script'.toJS);
       s.callMethod<JSAny?>('addEventListener'.toJS, 'load'.toJS, (() => _loadGame(then)).toJS);
+      s.callMethod<JSAny?>('addEventListener'.toJS, 'error'.toJS, _failedLoad.toJS);
       if (existing == null) {
         s.setProperty('id'.toJS, 'three-shared-js'.toJS);
         s.setProperty('src'.toJS, ui_web.assetManager.getAssetUrl('assets/games/three_shared.js').toJS);
@@ -76,6 +77,15 @@ class _WebGameViewState extends State<WebGameView> {
     _loadGame(then);
   }
 
+  /// A script that cannot be fetched: remove the dead tags (so Try again can add fresh ones) and tell the screen.
+  void _failedLoad() {
+    for (final id in ['three-shared-js', '${widget.game.id}-js']) {
+      final el = _doc.callMethod<JSObject?>('getElementById'.toJS, id.toJS);
+      if (el != null && !globalContext.has(id == 'three-shared-js' ? '__THREE__' : widget.game.global)) el.callMethod<JSAny?>('remove'.toJS);
+    }
+    if (!_disposed) widget.onMessage('{"type":"load_failed"}');
+  }
+
   void _loadGame(void Function() then) {
     if (globalContext.has(widget.game.global)) {
       then();
@@ -84,6 +94,7 @@ class _WebGameViewState extends State<WebGameView> {
     final existing = _doc.callMethod<JSObject?>('getElementById'.toJS, '${widget.game.id}-js'.toJS);
     final script = existing ?? _doc.callMethod<JSObject>('createElement'.toJS, 'script'.toJS);
     script.callMethod<JSAny?>('addEventListener'.toJS, 'load'.toJS, (() => then()).toJS);
+    script.callMethod<JSAny?>('addEventListener'.toJS, 'error'.toJS, _failedLoad.toJS);
     if (existing == null) {
       script.setProperty('id'.toJS, '${widget.game.id}-js'.toJS);
       script.setProperty('src'.toJS, ui_web.assetManager.getAssetUrl(widget.game.bundle).toJS);

@@ -60,8 +60,12 @@ class _WebGameScreenState extends State<WebGameScreen> {
   Map<String, Object?>? _config;
 
   /// The poster (`assets/games/<folder>/poster.webp`) covers the screen while the game loads, so a child never stares at a black page.
-  /// Gone as soon as the game says it is ready, at the latest after 2.5 s. Not in tests (no timers there), not for learning games.
+  /// Gone as soon as the game says it is ready, at the latest after 6 s (a slow phone used to lose the poster after 1.8 s, before the game scripts had even arrived). Not in tests (no timers there), not for learning games.
   bool _poster = false;
+
+  /// A game script that could not be downloaded (offline, blocked): a plain message with Try again, never a blank page.
+  bool _failed = false;
+  int _attempt = 0;
   Timer? _posterTimer;
   late final WebGameStore _store = WebGameStore(widget.game);
 
@@ -71,7 +75,7 @@ class _WebGameScreenState extends State<WebGameScreen> {
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     if (!widget.game.isLearning && !isTestBinding()) {
       _poster = true;
-      _posterTimer = Timer(const Duration(milliseconds: 1800), _hidePoster);
+      _posterTimer = Timer(const Duration(seconds: 6), _hidePoster); // safety only: the game's own "ready" hides it as soon as its menu exists
     }
     _start();
   }
@@ -103,6 +107,11 @@ class _WebGameScreenState extends State<WebGameScreen> {
     try {
       msg = jsonDecode(raw) as Map<String, dynamic>;
     } catch (_) {
+      return;
+    }
+    if (msg['type'] == 'load_failed') {
+      _hidePoster();
+      if (mounted) setState(() => _failed = true);
       return;
     }
     if (_poster && msg['type'] != 'loaded') _hidePoster(); // any sign of life from the game: it is ready
@@ -169,13 +178,23 @@ class _WebGameScreenState extends State<WebGameScreen> {
     final view = config == null
         ? const Center(child: CircularProgressIndicator(color: Colors.white))
         : webGameViewSupported
-        ? WebGameView(key: ValueKey('${widget.game.id}_view'), game: widget.game, config: config, onMessage: _onMessage)
+        ? WebGameView(key: ValueKey('${widget.game.id}_view_$_attempt'), game: widget.game, config: config, onMessage: _onMessage)
         : _Unsupported(onBack: () => Navigator.maybePop(context));
     return Scaffold(
       backgroundColor: const Color(0xFF1D1250),
       body: Stack(
         children: [
           Positioned.fill(child: view),
+          if (_failed)
+            Positioned.fill(
+              child: _LoadFailed(
+                onRetry: () => setState(() {
+                  _failed = false;
+                  _attempt++;
+                }),
+                onBack: () => Navigator.maybePop(context),
+              ),
+            ),
           if (_poster) Positioned.fill(child: IgnorePointer(key: const ValueKey('web_game_poster'), child: _Poster(game: widget.game))),
         ],
       ),
@@ -286,3 +305,35 @@ class LearnBridge {
 }
 
 /// The small translucent round back button on the screen edges of a fun game.
+
+
+/// Shown when a game's script could not be loaded: one clear sentence, Try again and Back (large buttons).
+class _LoadFailed extends StatelessWidget {
+  final VoidCallback onRetry;
+  final VoidCallback onBack;
+  const _LoadFailed({required this.onRetry, required this.onBack});
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    key: const ValueKey('web_game_load_failed'),
+    color: const Color(0xFF1D1250),
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(tr2('تعذّر تحميل اللعبة. تأكد من الإنترنت وجرّب تاني.', 'The game could not load. Check the internet and try again.'), textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w700)),
+          const SizedBox(height: 20),
+          Wrap(
+            spacing: 16,
+            runSpacing: 12,
+            alignment: WrapAlignment.center,
+            children: [
+              FilledButton(style: FilledButton.styleFrom(minimumSize: const Size(160, 56)), onPressed: onRetry, child: Text(tr2('جرّب تاني', 'Try again'))),
+              OutlinedButton(style: OutlinedButton.styleFrom(minimumSize: const Size(160, 56), foregroundColor: Colors.white), onPressed: onBack, child: Text(tr2('رجوع', 'Back'))),
+            ],
+          ),
+        ],
+      ),
+    ),
+  );
+}

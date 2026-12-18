@@ -312,7 +312,7 @@ class _GameCard extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(24),
           child: Stack(fit: StackFit.expand, children: [
-            Image.asset('assets/games/${game.folder}/card.webp', fit: BoxFit.cover, errorBuilder: (_, _, _) => _CardFallback(emoji: kFunGameEmoji[game.id] ?? section.emoji)),
+            Image.asset('assets/games/${game.folder}/card.webp', fit: BoxFit.cover, cacheWidth: 512, errorBuilder: (_, _, _) => _CardFallback(emoji: kFunGameEmoji[game.id] ?? section.emoji)),
             const DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment(0, 0.1), end: Alignment.bottomCenter, colors: [Color(0x00000000), Color(0xAA100A30)]))),
             PositionedDirectional(
               top: 8,
