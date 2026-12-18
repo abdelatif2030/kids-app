@@ -100,8 +100,8 @@ final List<GameInfo> kEducationalGames = [
     () => tr2('عالم رحلتي التعليمي', 'Rehlaty Learning World'),
     () => tr2('حروف وأرقام وأشكال وحيوانات وعادات حلوة، بالصور والصوت', 'Letters, numbers, shapes, animals and good habits, with pictures and sound'),
     Icons.phishing_rounded,
-    3,
-    6,
+    1,
+    8,
     (id, age, _) => learnWebGameScreen(kLearnLetters, id, age), // rebuilt: things that start with each letter float on rafts
   ),
   GameInfo(
@@ -176,5 +176,12 @@ List<GameInfo> gamesForAge(int age) => [
   for (final g in kEducationalGames)
     if (g.id == LetterFishingGame.gameId) g, // the learning world opens for any age (owner 2026-11-13); the game itself picks the content
 ];
+
+GameInfo get _learningWorldInfo => kEducationalGames.firstWhere((g) => g.id == LetterFishingGame.gameId);
+
+/// The real age range of the learning world, for messages (no hard-coded numbers in screens).
+String learningWorldAgesEn() => '${_learningWorldInfo.minAge} to ${_learningWorldInfo.maxAge}';
+String learningWorldAgesAr() => '${_toArabicDigits(_learningWorldInfo.minAge)} إلى ${_toArabicDigits(_learningWorldInfo.maxAge)}';
+String _toArabicDigits(int n) => n.toString().split('').map((d) => String.fromCharCode(0x0660 + int.parse(d))).join();
 
 String learnLangOf(ChildProfile? c) => c?.learnLang ?? 'both';
