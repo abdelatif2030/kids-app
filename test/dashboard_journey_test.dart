@@ -95,7 +95,7 @@ void main() {
     expect(find.text('أتقنها'), findsNothing);
     expect(find.text('1/5'), findsOneWidget); // colors: one level
     expect(find.text('✅ 1 نشاطاً'), findsOneWidget);
-    expect(find.textContaining('يحتاج إلى تدريب في الألوان'), findsOneWidget);
+    expect(find.textContaining('تحتاج مهارة الألوان إلى تدريب'), findsOneWidget);
 
     await tester.tap(find.text('نسخ التقرير'));
     await tester.pump();

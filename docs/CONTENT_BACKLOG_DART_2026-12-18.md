@@ -1,0 +1,9 @@
+# Content backlog, Dart side (2026-12-18)
+
+Done from `APP_AUDIT_CONTENT_2026-12-18.md`:
+
+- (a) «اتعلّم» age filter: `NEW_SECTION_AGES` (newsections.js) = the union of the `ages` column of `docs/LEARN_NEW_ITEMS.csv` per section; `sectionsForAge` (sections.js) hides a section outside the child's age. Sections without an `ages` range (the older ones and the LRN word sections) stay visible to every age. If the filter would leave fewer than 8 sections, or the age is unknown, everything is shown. Needs `npm run build` of learn_games to reach the bundled game.
+- (b) Dashboard: `buildReport(gender:)` and `reportAsText(gender:)` give boy / girl wording; unknown gender gets neutral wording (no pronoun). Games: `skillOfLevel` (english/levels.js) reports `english_vocab` for English word levels and `letters_en|de|fr` for the ABC levels. German/French/Italian word levels keep `vocab` (no skill exists for them in `skills.dart`).
+- (c) Stories: optional `ageMin` / `ageMax` per story in `assets/book_stories_90/library.json`, read by `NewBookStory` and applied by `BookEntry` with the child's age. Untagged stories show to every age. Tags added (ageMin 4, because they explain things or are 12-page choose-your-path stories, not because of a per-story review): a8_drop_water, a9_why_sunset, a9_dinosaurs, a9_egypt_inventions (category: science and animals), a8_choose_forest, a8_choose_space (category: adventures, branching, 12 pages). The owner should confirm or change these. The 62 religious stories (`book_stories`) have no age mechanism yet.
+- (d) `learning_page.dart`: the "this game is for ages ..." text now reads the learning world's real range (1-8, `GameInfo` min/max).
+- (e) `assets/content/` removed from `pubspec.yaml`: no file under `lib/`, `test/`, `tool*/`, `game_src/`, `web/`, `android/`, `ios/` mentions `assets/content` or any of its 11 file names. The files stay in the repo.

@@ -105,6 +105,7 @@ WeekReport buildReport({
   required List<Video> videos,
   required Map<String, int> targets,
   required int age,
+  String? gender,
 }) {
   final endDay = _dateOnly(end);
   final days = [for (var i = 6; i >= 0; i--) endDay.subtract(Duration(days: i))];
@@ -169,9 +170,14 @@ WeekReport buildReport({
     lessonsPerSubject: lessons,
     targets: targets,
     recommendations: _recommend(stats, lessons, targets, videos, age,
+        gender: gender,
         hasActivity: secondsPerDay.any((s) => s > 0) || weekEvents.isNotEmpty || videosFinished > 0),
   );
 }
+
+/// Arabic wording that follows the child's gender when the parent set it ('boy' / 'girl'); [neutral] (no pronoun) otherwise. Gender is never required.
+String _g(String? gender, {required String boy, required String girl, required String neutral}) =>
+    gender == 'boy' ? boy : gender == 'girl' ? girl : neutral;
 
 const _nextSkill = {
   'counting': 'addition',
@@ -185,6 +191,7 @@ List<Recommendation> _recommend(
   Map<String, int> targets,
   List<Video> videos,
   int age, {
+  String? gender,
   required bool hasActivity,
 }) {
   final recs = <Recommendation>[];
@@ -197,7 +204,7 @@ List<Recommendation> _recommend(
     final detail = s.missed.isEmpty ? '' : tr2(' (أكثر ما أخطأ فيه: ${s.missed.join(loc('، '))})', ' (most often wrong in: ${s.missed.join(loc('، '))})');
     recs.add(Recommendation(
       RecKind.practice,
-      tr2('يحتاج إلى تدريب في ${s.skill.label}$detail. جرّب لعبة «${s.skill.game}» بضع جولات كل يوم.', 'Needs practice in ${s.skill.label}$detail. Try the “${s.skill.game}” game for a few rounds every day.'),
+      tr2('${_g(gender, boy: 'يحتاج إلى تدريب في ${s.skill.label}', girl: 'تحتاج إلى تدريب في ${s.skill.label}', neutral: 'تحتاج مهارة ${s.skill.label} إلى تدريب')}$detail. جرّب لعبة «${s.skill.game}» بضع جولات كل يوم.', 'Needs practice in ${s.skill.label}$detail. Try the “${s.skill.game}” game for a few rounds every day.'),
     ));
   }
 
@@ -217,8 +224,8 @@ List<Recommendation> _recommend(
     recs.add(Recommendation(
       RecKind.next,
       next == null
-          ? tr2('أتقن ${s.skill.label}. ما شاء الله!', 'Has mastered ${s.skill.label}. Well done!')
-          : tr2('أتقن ${s.skill.label}، ويمكنه الآن تجربة «${next.label}».', 'Has mastered ${s.skill.label} and can now try “${next.label}”.'),
+          ? tr2('${_g(gender, boy: 'أتقن', girl: 'أتقنت', neutral: 'تم إتقان')} ${s.skill.label}. ما شاء الله!', 'Has mastered ${s.skill.label}. Well done!')
+          : tr2('${_g(gender, boy: 'أتقن ${s.skill.label}، ويمكنه', girl: 'أتقنت ${s.skill.label}، ويمكنها', neutral: 'تم إتقان ${s.skill.label}، ويمكن')} الآن تجربة «${next.label}».', 'Has mastered ${s.skill.label} and can now try “${next.label}”.'),
     ));
   }
 
@@ -243,7 +250,7 @@ List<Recommendation> _recommend(
 String _d(DateTime d) => '${d.day}/${d.month}';
 
 /// A plain-text version of the report, for copying into WhatsApp and so on.
-String reportAsText(WeekReport r, {String? childName, List<String> journey = const []}) {
+String reportAsText(WeekReport r, {String? childName, String? gender, List<String> journey = const []}) {
   final b = StringBuffer()
     ..writeln(tr2('تقرير ${childName == null ? '' : '$childName، '}أسبوع ${_d(r.start)} – ${_d(r.end)}', 'Report ${childName == null ? '' : '$childName, '}week ${_d(r.start)} – ${_d(r.end)}'))
     ..writeln(tr2('الوقت في التعلم: ${formatDuration(r.secondsInApp)} (${r.activeDays} أيام نشاط)', 'Time learning: ${formatDuration(r.secondsInApp)} (${r.activeDays} active days)'))
@@ -252,10 +259,10 @@ String reportAsText(WeekReport r, {String? childName, List<String> journey = con
     b.writeln(line);
   }
   if (r.mastered.isNotEmpty) {
-    b.writeln(tr2('أتقن: ${r.mastered.map((s) => s.skill.label).join(loc('، '))}', 'Mastered: ${r.mastered.map((s) => s.skill.label).join(', ')}'));
+    b.writeln(tr2('${_g(gender, boy: 'أتقن', girl: 'أتقنت', neutral: 'المهارات المتقنة')}: ${r.mastered.map((s) => s.skill.label).join(loc('، '))}', 'Mastered: ${r.mastered.map((s) => s.skill.label).join(', ')}'));
   }
   if (r.needsPractice.isNotEmpty) {
-    b.writeln(tr2('يحتاج تدريباً: ${r.needsPractice.map((s) => s.skill.label).join(loc('، '))}', 'Needs practice: ${r.needsPractice.map((s) => s.skill.label).join(', ')}'));
+    b.writeln(tr2('${_g(gender, boy: 'يحتاج تدريباً', girl: 'تحتاج تدريباً', neutral: 'مهارات تحتاج تدريباً')}: ${r.needsPractice.map((s) => s.skill.label).join(loc('، '))}', 'Needs practice: ${r.needsPractice.map((s) => s.skill.label).join(', ')}'));
   }
   if (r.recommendations.isNotEmpty) {
     b.writeln(loc('توصيات:'));

@@ -137,6 +137,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       videos: d.videos,
       targets: d.targets,
       age: child?.age ?? d.age,
+      gender: child?.gender,
     );
     final isCurrent = !_end.isBefore(_today());
     return Center(
@@ -215,6 +216,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                         text: reportAsText(
                           report,
                           childName: child?.nickname,
+                          gender: child?.gender,
                           journey: child == null
                               ? const []
                               : _journeyLines(child),
