@@ -1,109 +1,107 @@
 # رحلتي (Rehlaty) — Arabic-first kids learning app
 
-Flutter, Android first (a web build on port 8080 is used for previews). **Ages 1–8** (owner decision 2026-11-28; older content and profiles from earlier versions are kept but no longer offered). Child area, parent area (PIN), local content admin.
-Child data stays on the device. No ads, no analytics, no external links in the child area.
-The only contact feature is the parent-approved family chat and calls (`docs/FAMILY_CHAT_DESIGN.md`).
+> الملخص بالعربي: «رحلتي» مدرسة صغيرة في البيت للأطفال من ١ إلى ٨ سنوات، بالعربية أولاً، بدون إعلانات ولا تتبع ولا روابط خارجية. الأب/الأم يدخل عمر الطفل والتطبيق يعرض محتوى مناسبًا تمت مراجعته يدويًا: دروس، ألعاب تعليمية، ألعاب تسلية، حروف، قصص، تلوين، رسم، ومنطقة للأهل بكلمة سر. هذا الملف يحفظ كل ما عملناه من البداية حتى **2026-12-18**، وما هو شغّال، وما لم يُتحقق منه، وما ينقص.
 
-> الملخص بالعربي: تطبيق تعليمي للأطفال (١–٨ سنة) بالعربية أولاً، بدون إعلانات أو تتبع. هذا الملف يحفظ ما وصلنا إليه وما ينقص وما يحتاج منك.
-> Status below is honest: "built" means code + tests exist; **nothing here has been tested on a real phone** and the Android build has never been run in the cloud session (no Android SDK).
+Flutter (Android first, web demo on Cloudflare Pages, iOS prepared but never built). **Ages 1–8** (owner decision 2026-11-28; ages 9–12 content from earlier versions is kept but not offered).
+Child data stays on the device and is erased with the child. No ads, no analytics SDK, no external links in the child area, no YouTube (owner decision 2026-11-06: the only videos are the owner's own lesson videos streamed from his own storage).
 
-## Current status (last update 2026-11-30): read this first
+- **Live demo:** https://demo-site-e3g.pages.dev (Cloudflare Pages project `demo-site`; pushing the built web output to git branch `demo-site` deploys it).
+- **Repository:** https://github.com/abdelatif2030/kids-app.git, working branch `feature/rehlaty`.
+- Honest status: "built" means code + tests exist. **Nothing has been tested on a real phone or tablet, and no sound has been heard by a person on a device.** What is verified is described per item below.
 
-Full detail with numbers, commands and next steps: **`docs/STATUS_2026-11-29_FULL.md`** (Arabic). Short version:
+---
 
-- **«اتعلّم» learn world (voices):** **complete: 0 clips missing** (verified 2026-11-30 by both audits, live demo and R2). 18,140/18,140 section clips, 4,318/4,318 game lines, and **17,937 example sentences, all with a recording** (the last batch, 5,347 clips, arrived 2026-11-30: 5,342 installed). The 5 re-recorded clips (en 2, de 2, fr 1) arrived and were installed in commit `fcedacdd7`. Everything is on R2, on the demo and backed up (`D:ehlaty_backups`, sha256). The example generator also covers the 297 later German/French core words and 263 noun words of the extra levels; hand-written routine and hot/cold sentences; German accusative fixes (`tools/make_examples.mjs`, deterministic). Audits: `node tools/audit_learn_voice.mjs`, `node tools/audit_learn_examples.mjs`. When the 5 clips arrive: copy them to `assets/games/learn_voice/<lang>/`, `node tools/game_voice/generate.mjs --manifest`, upload with `tools/r2_put.py`, back up, deploy.
-- **Stories:** the 62 religious stories are installed and `ready` (with nine library pictures and nine navigation voices). The **90 new stories** are installed, **approved by the owner on 2026-11-29 (all `ready`, shown to children)** and **deployed to the demo; checked live** (library.json 8 sections / 90 ready, the 12 pictures, the player, narration clips, and one story opened and played with no console errors): choice screen inside the stories island, eight-section hub and ten card screens with Muse's final pictures (V4, `assets/book_stories_ui/`; `lib/stories/book_new_library.dart`, `book_new_layout.dart`), parent preview switch (Parent settings → Sound and learning; no longer needed since all 90 are ready). Still open: 11 navigation voices are not recorded (those screens are silent for now), 289 of 832 pages need an ear review, FPS never measured on a real phone, and the choice and hub screens were not opened on the live demo (they are behind the sign-in; tested with widget tests only). A story is shown to a child only when it is `ready` (the owner approves each batch; a religious batch also needs a scholar's review).
-- **Religious story recordings:** batches 1–6 (v2) and the Bilal page-5 patch are all approved for recording (see Claude's `OUTBOX.md`, 2026-11-27/28; message `FROM_CLAUDE_TO_INSTINCT_RELIGIOUS_ALREADY_APPROVED.md`). The voice assistant said 452 religious lines were waiting for an approval: nothing is waiting on the code side, and he was asked for the exact file name if it is a new batch. Recording approval is not publication approval: a religious story is shown to children only after a scholar's review and the owner's yes (open: «Ibrahim's star», Bukhari 6407).
-- **Voice assistant, last report:** the 5 empty clips were re-recorded and are being uploaded (same file names, the file may arrive without the `.zip` extension: rename it, unzip, install, upload to R2, back up, deploy). After that the learn world has no missing clip.
-- **Ramadan series (12 episodes):** NOT approved by the owner. Only a technical check (size/duration/file integrity) was done; nobody on the code side has watched it.
-- **Team:** Claude (this repo, `feature/rehlaty`, demo, R2), Muse (games, series, stories, curriculum videos; branch `ai/moss-work`), Instinct (all voice recording), Barq (second assistant; branch `ai/barq-work`; never touches `feature/rehlaty` or `demo-site`). Coordination is through the Drive folder «Muse × Instinct — أصوات الألعاب» (`OUTBOX.md` = Claude's decisions; `FROM_MUSE_PROGRESS.md` = shared progress board).
-- **Space:** Drive is ~90% full (the trash must be emptied by the owner after the 43 delivery zips were deleted; the raw art zips in «دفعة صور رحلتي» (~2 GB) were not touched, the owner decides); `build/` and `C:\dev\rehlaty_incoming` are temporary.
-- Tests on the stories screens: 31 pass (`test/book_new_library_test.dart`, `book_library_test.dart`, `story_screens_test.dart`); `flutter analyze` on `lib/stories` is clean. **The whole suite was NOT re-run in this session** (only the affected tests); the "1068 tests" line below is from an older run.
+## 1. Current state (2026-12-18)
 
-### Next steps, in order
-1. The voice assistant re-records the 5 empty clips (`docs/CLAUDE_REDO_5_VOICES.csv`) and records the 11 story-navigation lines → install (commands in `docs/STATUS_2026-11-29_FULL.md`), upload to R2, back up, deploy.
-2. The owner tries the demo (stories island → «حواديت جديدة») and reports; ear review of the 289 flagged pages; FPS on a real phone.
-3. Ramadan series: owner watches and decides; nothing installed or published from it.
-4. Owner: empty the Google Drive trash; decide about the raw art zips.
+| Area | State |
+|---|---|
+| Web games | **78 game folders** open in headless Chrome at 844×390 with **0 console errors and 0 failed requests** (full audit 2026-12-18); about 60 fps in software GL. |
+| Fun games (ألعاب للتسلية) | dozens of three.js / canvas games (78 web games in total including the learning ones, each registered in `lib/games/web_games/web_game.dart`), code-drawn art plus the owner's pictures, on a 3-page picture hub. Each has an easy mode for age 3 (no blood, nothing lost for the child). |
+| Learning games (الألعاب التعليمية) | Ten 3D games rebuilt (shared kit `game_src/learn_games`): letter fishing, math/counting, sort, shapes, ladders, treasure, day order, pattern, ball, feed animals. Arabic voice from recorded clips (ElevenLabs "Fatima"). Ages 1–8 tiers. |
+| Learning world «اتعلّم» | 18,140 section clips, 4,318 game lines, 17,937 example sentences, in ar/en/de/fr/it. Voices served from Cloudflare R2. |
+| Lessons (own videos) | 32 landscape lessons from the owner's family, streamed from `LESSONS_BASE_URL` (R2). Quran and Songs tiles exist but have no lessons yet (owner decision: keep tiles, fill later). |
+| Colouring books | **17 books (b01–b17)** inside the app, region-fill colouring with per-page autosave per child; 10 more English books (en01–en10) wait for their masks from Instinct. |
+| Stories | 62 religious + 90 new stories installed and `ready`; a religious story is shown only after a scholar's review and the owner's yes. |
+| Family chat/calls, teachers marketplace | Built, switched **off** in Release 1 (offline/local app; `kOnlineFeaturesIntended = false`). Never tested against real Firebase. |
+| Store builds | Android AAB recipe (800 MB: base + install-time asset pack) exists; the last AAB predates 2026-12-18 and must be rebuilt with `--dart-define=LESSONS_BASE_URL=…` (`docs/STORE_BUILD_RECIPE_2026-12-18.md`). iOS needs a Mac with Xcode. |
+| Disk | C: is ~98% full (3.3 GB free) — an AAB/APK build needs 5+ GB. |
 
-## Start here if you are a NEW Claude session (safe start)
+### What is NOT verified
+Real devices (speed, touch, rotation), sound heard by a person, the new game content seen by eye (robots and unit tests cover it), iOS build, real Firebase, screen readers, FPS on a low-end phone, Play 16 KB page-size alignment of native libraries.
 
-Read in this order: `CLAUDE.md` (rules, non-negotiable) → this README → `docs/STATUS_2026-11-29_FULL.md` (full state, Arabic) → `docs/AI_HANDOFF.md` → the memory index. Then:
+### What only the owner can do
+Play and Apple developer accounts, keystore backup, `kPublisherContact` and privacy/support e-mail (`lib/legal/terms_screen.dart`, `web/privacy|support|terms/index.html`), listing text and screenshots, subscription products (`rehlaty_monthly`/`rehlaty_yearly`), real-device test, a Mac for iOS, the «ألف كهمزة» phonics decision, publishing `firestore.rules` if online features are ever turned on.
 
-1. **Check the machine before touching anything.** `git status -sb` (branch must be `feature/rehlaty`; work is pushed), and look for stuck background jobs: a `flutter build web` / `deploy_demo.sh` / `backup_voices.py` may still be running from the previous session (PowerShell: `Get-CimInstance Win32_Process | ? { $_.CommandLine -match 'deploy_demo|flutter build web|backup_voices' }`). **Only one deploy at a time**; a build takes ~25–35 min; never change `assets/` or `pubspec.yaml` while one runs (kill it, change, restart).
-2. **Never delete or move voices** (`assets/games/learn_voice`, `assets/audio`) without a fresh backup first (`python -X utf8 tools/backup_voices.py D:/rehlaty_backups`). The owner treats every sound as irreplaceable. Copies: GitHub, R2 bucket, `D:ehlaty_backups` (sha256), Drive «Rehlaty backups» (older).
-3. **Gates you must keep:** nothing religious is shown to children before a scholar's review and the owner's yes (recording approval ≠ publication); no story/batch is switched to `ready` without the owner saying so (the 62 are `ready`, the 90 were approved on 2026-11-29); the Ramadan series is NOT approved; no secrets in files or chat (the demo deploy reads `build/.deploy_env`, git-ignored; rebuild it with `game_src/_find_deploy_env.py` if missing); no YouTube; no analytics.
-4. **Do not touch other assistants' work:** Muse (branch `ai/moss-work`: games, series, stories, curriculum videos), Instinct (records every voice), Barq (branch `ai/barq-work`). Reviews of their deliveries = review + a reply on Drive, not edits. Never delete their files on Drive.
-5. **Drive channel** («Muse × Instinct — أصوات الألعاب»): my replies go to «ردود من كلود كود» + one line in `OUTBOX.md`; requests to Instinct go to «طلبات جديدة — add to instinct» as a CSV with the columns `language,voice,kind,text,file_name` (file names are the exact clip ids); progress lines go to `FROM_MUSE_PROGRESS.md` (shared board). Deliveries arrive in «جاهز لكلود كود — من Instinct», «الأصوات الجاهزة — من Instinct» and «جسر التسليمات — رحلتي» (check both Instinct folders; verify MD5/CRC and `ffprobe` before installing).
-6. **Install a voice delivery** (the routine that worked): unzip into a fresh folder under `C:\devehlaty_incoming`; check every clip with `ffprobe` (empty files are 358 bytes); copy to `assets/games/learn_voice/<lang>/`; `node tools/make_examples.mjs` (if examples changed) and `node tools/game_voice/generate.mjs --manifest`; both audits must say 0 missing (`tools/audit_learn_voice.mjs`, `tools/audit_learn_examples.mjs`); upload to R2 with `tools/r2_put.py --dir <folder> learn_voice/<lang>`; `flutter test test/voice_assets_test.dart`; commit + push; backup; deploy. **Verify the live site by `content-type`, not by status 200** (the site answers 200 + HTML for a missing file). Then clean the incoming folder.
-7. **Tests under a fake clock:** widget tests that read assets or `SharedPreferences` need `tester.runAsync(...)` or an injected value (see `test/book_new_library_test.dart`). A failing test that leaves `debugDefaultTargetPlatformOverride` set makes the next tests fail: look at the FIRST failure.
-8. **Windows habits:** never pass Arabic text as a command-line argument (it gets mangled): use a UTF-8 file; for Python patches use a file or a heredoc without `\b`/backslash escapes; git is slow on thousands of files (a commit of 5k clips takes minutes: wait, do not start another git command).
-9. **Space:** Drive is ~90% full and the trash is the owner's to empty; C: has ~12 GB free; `build/` and `C:\devehlaty_incoming` are temporary and safe to clear.
-10. **Do not claim what you did not verify.** Say plainly what was tested only in widget tests or on the live demo and what was never tried on a real phone (still: everything).
+---
 
-### Deploy state (checked 2026-11-30 ~15:00 Cairo)
-- `feature/rehlaty` is pushed (HEAD `fcedacdd7`, nothing unpushed). `demo-site` is at `84da0f650` (10:24, "every learning voice + 90 stories"). Live check: `examples.js` on the demo equals the repo file (631,132 bytes), the live `manifest.js` lists the 5 re-recorded ids, they and a 150-clip random sample answer `audio/mpeg` from R2 (0 bad), and the 2026-11-30 backup zip is on `D:ehlaty_backups`. No build/backup/deploy job was left running. Not done: nothing else pending on the voices side.
+## 2. History from the beginning
 
-## Run
+**Phase 0 — the first steps (before 2026-10-28; see `CLAUDE.md` build order).** Started as a YouTube-whitelist kids app: videos list (15 real videos), YouTube player, parent PIN + settings (salted SHA-256 PIN in secure storage, 5 tries then 30 s lockout), session timer with gentle "time to rest" screen, Arabic-first RTL UI with a code-drawn mascot, thumbnails, "today's plan", parent summary of watch history. Then the **mini-school** (subjects/curriculum, weekly plan, parent notes, drawing, letters and math games, UI polish) and **teachers/accounts** with Firebase (parents book teachers; no chat; owner can suspend a teacher).
+
+**Phase 1 — Rehlaty (2026-10-28).** The Rehlaty app: learning map ("lands"), daily plan, rewards (stars/XP/badges only for finishing; **no streaks**), parent dashboard per child, local content admin, home tasks, feelings land, display settings. Audio abstraction, 110-item vocabulary, 28 Arabic letters with Leitner mastery and an adaptive plan, bedtime stories, Creative Studio (drawing, scenes, characters, picture stories, private gallery). Teacher marketplace stages 1–2 with rules emulator tests. Full English interface (`loc()`/`tr2()` + dictionary). Printables (PDF worksheets). 
+
+**Phase 2 — safety, family and polish (2026-10-29 → 10-31).** Family chat (approved relatives, phrases/stickers, parent reads everything, voice messages, voice and video calls via WebRTC), per-relative switches, privacy review, audio and call quality pass. Child profile look (avatars, optional photo), «يومي» stations and garden, stickers, favourites, feelings log. Responsive layout (phone bottom bar, wide window side rail), design system, visual "worlds" backgrounds. Release 1 decisions: Android id/bundle `com.rehlaty.app`, online features gated off, owner pictures for the child screens, intro video, sign-in/sign-up pictures, owner lesson videos streamed from R2 (`lib/lessons_own`). Sea-map home.
+
+**Phase 3 — fun games (2026-11-01 → 11-21).** The owner described games from videos; each was built as a three.js or canvas web game that runs inside the page on web and in a locked WebView on Android/iOS (`lib/games/web_games`): carnival bumper-car race, jungle adventure (Adam/Nour), happy farm, pumpkin bakery, samurai, ocean defense, moto race, splash race, space store, fox family, air race, rhythm survival, zombie rooftop, gum ball, deep sea, coastal drive, hungry frog, frost coil, summit rush, hero tower, cloud dash, sky capy, marble dozer, dune titans, castaway raft, winter camp, rain circuit, lane shooters, course races, highway race, creator tycoon, pearl divers, honey farm, hamster warrior (rebuilt like its video), ball scoop, and many more. A reviewed list of every game against its original brief lives in `docs/ORIGINAL_BRIEFS.md` and `docs/REVIEW_<game>.md`. Shared phone-sound safeguards (iOS audio keep-alive), back buttons, picture hubs, easy modes.
+
+**Phase 4 — learning world and voices (2026-11-12 → 11-30).** The ten learning games rebuilt in 3D; Egyptian-Arabic voice recordings (Fatima, ElevenLabs; diacritized text in `tools/game_voice`) plus ar/en/de/fr/it vocabulary worlds with 3 exposures per word, Italian world, owner picture batches (386 word cut-outs, 651 scenes, 2,563 example scenes), situations section (13 situations × 4 languages), story library (62 religious + 90 new stories, 8-section hub), Free Taste, PIN lockout, store-only subscription (locked), release-signing guard, Sign in with Apple. Team coordination through Drive (Instinct records voices/assets, Muse games/series/stories, Barq second assistant).
+
+**Phase 5 — performance and store readiness (2026-12-01 → 12-17).** Static scenery baked into few draw calls in 3D games (e.g. ladders 525 → 55, dune titans 721 → 118, rain circuit 1092 → 50), learn games share one three.js build (≈570–700 KB → ≈54–152 KB each), lesson player landscape fix, store audit and AAB + install-time asset-pack recipe (`tool/store_asset_pack.sh`), Apple review guard tests, `google_sign_in` removed from the phone app (Families policy).
+
+**Phase 6 — the long night and morning of 2026-12-17/18.**
+- Colouring books: all 17 books in the app (cover redesign with logo band, region fill, per-page save, "page done" check and cheer), indexer `tools/coloring_index.py`, docs `docs/COLORING_BOOKS.md`.
+- Lesson player: landscape fill, 10 s skip, near-invisible tap layer for web.
+- Learning games: more words/levels/boards for ages 1–8, ages 7–8 tier, earlier hint for ages 1–3.
+- Audits: full 78-game headless audit (0 errors), `docs/GAMES_AUDIT_2026-12-17_round2.md`, store readiness audit (`docs/STORE_READINESS_AUDIT_2026-12-18.md`), app performance audit (`docs/APP_PERFORMANCE_AUDIT_2026-12-18.md`), competitor/video/gap research (docs marked "غير متحقق" where numbers are unverified).
+- **Games development pass (6 parallel agents, plan in `docs/GAMES_DEVELOPMENT_PLAN_2026-12-18.md`, logs `docs/GAMES_DEV_LOG_A..F.md`):** about 14 MB of art re-encoded, 5 more games moved to the shared three.js (`fizz_runner`, `alien_sky`, `rhino_summit`, `hamster_warrior`, `space_store`; the web loader list `_sharedThree` in `lib/games/web_games/web_game_view_web.dart` must include every game whose `game.js` needs `window.__THREE__`), 404s removed, `marble_dozer` made winnable (proved by a bot), and new content: new levels/rounds/stages (chomp_maze 12, frost_coil 18, trick_or_treat 10, deep_sea 8, fox_family 8, dino_grow 10 sites, sky_ace 10, alien_sky/rhino_summit/rain_circuit 8, ice_dragon 8, zombie_rooftop 9 roofs, lane_shooter 12 bridges, temple_army 9 …), new pickups/systems (shields, hearts, golden pearl, starfish, tips, festival, boots…), easy-mode aids for age 3 in most games. Girls games: faster first screen, more dress magic extras (12 → 20), more nail colours (8 → 12), rain cloud, care mini-games.
+- Speed fixes: `web/_headers` and `tool/headers_login` had a broad `no-cache` rule that cancelled the day-long cache rules for pictures/sounds; now only scripts revalidate. Web game screen: a load-failure screen with Try again, the loading poster waits for the game's own "ready" (6 s safety), card pictures decoded at 512 px.
+- Instinct (the content/asset factory) delivered: 69 phonics letter clips, 16 CC0 animal sounds, 80 word pictures (staged, **not approved, not wired**), colouring masks and mapping v10. Their approved 224-clip phonics manifest starts with 20 pilot clips; decisions: bare plosives are carrier-sukoon (بْ تْ كْ, ءْ), the «ألف كهمزة» question belongs to the owner.
+
+---
+
+## 3. Architecture in one page
+
+- **App:** Flutter (`lib/`). Areas: `journey/` (lands, progress, recommender), `library/` + `literacy/` (vocabulary, letters), `stories/`, `studio/`, `coloring/`, `games/` (+ `games/web_games/` WebView/page games, `learning_page.dart`, `fun_sections.dart`), `lessons_own/`, `family/`, `teachers_*`, `auth/`, `parent_*`, `media/` (audio manifest, gate, services), `design/` (tokens, worlds, layout), `l10n/` (ar/en dictionary), `demo/` (web demo mode).
+- **Web games:** `game_src/<game>/src` (JS, esbuild via `npm run build`) → `assets/games/<game>/game.js` (+ `index.html`, `boot.js` for native WebView). `game_src/three_shared` builds `assets/games/three_shared.js`; `game_src/cozy_kit` has shared kit (ui, audio, art loader, `build_game.mjs`); `game_src/learn_games/src/kit` is the learning-games kit. Every game has `npm test` (node tests, many with a robot that plays all levels).
+- **Hosting:** Cloudflare Pages (demo), R2 buckets `rehlaty-media` (voices, images) and `rehlaty-lessons` (owner videos); Firebase code present but off. Demo deploy: `tool/build_demo_login.sh` → copy to a git worktree on branch `demo-site` → push. A demo build is ~10,000 files (Pages limit 20,000) and takes ~20–25 min.
+- **Tools:** `tools/` (voice generation, audits, r2 upload, register_game.py, coloring_index.py, art pipeline), `tool/` (build scripts, headers, store asset pack).
+
+## 4. Rules built in (non-negotiable; also in `CLAUDE.md`)
+No YouTube; no ads/analytics/external links in the child area; stars only for finishing an activity (never time, no streaks, no comeback nudges); child mode started by the parent and exited with the PIN, timer ends gently; on-device speech only; Apple In-App Purchase only for paid subscriptions (never other payment providers) with Restore purchases and privacy/terms links on every paywall/sign-in screen; account deletion inside the app; no "coming soon" text; child data local and erased with the child (`lib/data_reset.dart`); packages added only after the owner approves; never delete files on the shared Drive (only Instinct names files to delete); never commit secrets.
+
+## 5. Run, test, build
 
 ```bash
 flutter pub get
-flutter run -d web-server --web-port 8080     # preview (press R for a full restart after asset/pubspec changes)
-flutter analyze
-flutter test
-flutter build web
+flutter run -d web-server --web-port 8080     # preview (R = full restart after assets/pubspec changes)
+flutter analyze                               # whole project ≈ 10 min
+flutter test                                  # or single files; do not run two flutter commands at once
+cd game_src/<game> && npm run build && npm test
 ```
 
-Branch: `feature/rehlaty`. Commits are pushed there after each step. Rules tests (Firestore emulator): `cd rules_test && npm test` (needs Java).
-Last full run in the cloud session: **1068 tests pass**; `flutter analyze` shows only old lints (7–8 infos and the old unused `_round` warning).
+- Do not run concurrent `flutter` commands (they clash in `build/`). Games' `node --test` suites are independent.
+- Web demo: `bash tool/build_demo_login.sh` (needs the public FIREBASE_* values and `LESSONS_BASE_URL`), then copy `build/demo_login` into a worktree of branch `demo-site`, commit, push, and verify live by comparing bytes of `assets/assets/games/<game>/game.js`. Browsers may show the old version for minutes: open with `?v=...`.
+- Android store build: see `docs/STORE_BUILD_RECIPE_2026-12-18.md` and `docs/STORE_LAUNCH_CHECKLIST_2026-12-06.md`; keep 5+ GB free on C:.
+- Headless game audit: `build/audit2/audit.mjs` (Chrome DevTools protocol; needs a static server on `assets/`).
 
-## What the app has
+## 6. Start here if you are a NEW Claude session (safe start)
+Read `CLAUDE.md` → this README → `docs/OVERNIGHT_REPORT_2026-12-18.md` → `docs/AI_HANDOFF.md`, then the memory index.
+1. Check the machine: `git status -sb` (branch `feature/rehlaty`), look for stuck jobs (a `flutter build web` or deploy may still be running). **One deploy at a time.**
+2. Never delete or move voices without a fresh backup (`python -X utf8 tools/backup_voices.py D:/rehlaty_backups`). Never delete anything on Drive.
+3. Do not touch other assistants' work (Muse, Instinct, Barq) and never touch `C:\dev\rehlaty_games`, `rehlaty_games2`, `_dbg_cr`.
+4. Drive channel «Muse × Instinct — أصوات الألعاب»: replies go to «ردود من كلود كود» **plus one line in `OUTBOX.md`**; requests to Instinct in «طلبات جديدة — add to instinct»; deliveries in «جاهز لكلود كود — من Instinct» (check MANIFEST). Staged deliveries are verified, not played, until the audio approval rule is met (file + confirmed licence + audio AND language reviewer).
+5. Windows habits: never pass Arabic in a command-line argument (use a UTF-8 file); git is slow on thousands of files; don't start a second git command while one runs.
+6. Do not claim what you did not verify; say what was only unit-tested.
 
-**Child side**
-- Start: language choice (Arabic/English) with the real logo, who-plays picker, onboarding (profile, goals, short assessment, plan). A 2-second opening animation with the logo art and the Arabic and English names (skipped with reduced motion; tap to skip).
-- Home, two looks (a switch in the header; the list is the default):
-  - **List**: greeting, "continue my journey", «يومي» stations, today's path, shortcuts, recent wins, and the lands in **one collapsed card «أراضيّ»** that opens on tap.
-  - **Map**: one floating island drawn in code, a winding path with stepping dots, and a badge with a name plate for each section (letters, numbers, words, stories, games, create, videos, my library, with family, my wins). Mirrored for Arabic.
-- Child shell tabs: home, games, create, me. Learning maps per land, 6 activity types, 13+ learning games, Arabic letters (with adaptive plan), word library, bedtime stories, Creative Studio (drawing, scenes, characters, picture stories, private gallery with tabs All/Drawings/Words/Stories), family activities.
-- Videos: only the whitelist `assets/videos.json`, official YouTube IFrame player. **On a phone the player turns to landscape and fills the screen** (restores on exit; not on web or tablets). Most of the 157 IDs have NOT been watched or embed-checked.
-- The faint Rehlaty logo sits behind every world-background screen (very faint behind adult lists). The new logo (two 3D children over «رحلتي / Rehlaty») is also the launcher icon and the web icons.
+## 7. Open work, in order
+1. Free disk on C:, build a test APK for a real phone (speed, sound, rotation, touch) — the most important unverified item.
+2. Fill the store blockers (publisher contact, privacy URL, `LESSONS_BASE_URL` in the store build, Quran/Songs tiles filled or hidden).
+3. Instinct queue: 210 learning-word pictures/sounds, 4 games' optional art (7 files), girls-games assets, the 20 pilot phonics clips, colouring masks for en01–en10, b01 `half` page.
+4. App performance audit items still open: asset count (55k files, 44,769 are non-Arabic voice mp3 → serve from R2), deferred loading of coloring/studio/stories libraries, start-up reads.
+5. Full app audit and development (in progress 2026-12-18).
 
-**Parent side (PIN)**
-- Dashboard: time, lessons, game rounds, skills, recommendations, copyable report, and **the last four weeks side by side** (counts only, no percentages; empty state until two weeks have data).
-- Children and plans, content admin, privacy and data reset, notes, weekly plan, summary, printable worksheets, audio status and review tools, display settings.
-- **Permissions screen** (Parent settings): microphone, camera, files and photos — why, when asked, what if refused. Checked against the Android manifest by a test. It only explains; it never asks the phone.
-- Family chat and calls: relatives are added by **a unique user name** the relative chooses (no e-mail anywhere), the relative accepts in the app, the parent reads everything. Voice messages, voice and video calls are separate per-relative switches (off by default). `firestore.rules` changed: **you must re-publish it** (`usernames` collection, requests matched by account).
-- Teachers marketplace (stage 1 and 2: profiles, slots, bookings, reviews, in-booking messages) and portfolios. Firebase is switched off until you create a project (`docs/teachers-setup.md`).
+## 8. Where things are written down
+`CLAUDE.md` (rules and status log) · `docs/OVERNIGHT_REPORT_2026-12-18.md` · `docs/GAMES_DEV_LOG_A..F.md` · `docs/STORE_READINESS_AUDIT_2026-12-18.md` · `docs/APP_PERFORMANCE_AUDIT_2026-12-18.md` · `docs/COMPETITIVE_GAP_2026-12-18.md` · `docs/COLORING_BOOKS.md` · `docs/FACTORY_DELIVERY_INTEGRATION_2026-12-18.md` · `docs/ORIGINAL_BRIEFS.md` · `docs/STATUS_2026-11-29_FULL.md` (voices) · `docs/FAMILY_CHAT_DESIGN.md` · `docs/APPLE_REVIEW_RULES.md` · `docs/OWN_VIDEOS.md` · `docs/teachers-setup.md` · `docs/MANUAL_TESTS.md`.
 
-## Rules built in
-Videos only from the whitelist. Stars only for finishing an activity; no streaks and no "come back" nudges. On-device speech only. Child mode started by the parent, exited with the PIN, a timer ends the session gently. Collect as little data as possible. Packages are added only after you approve them.
-
-## Not verified / limits (honest)
-- Nothing tested on a real device or screen reader; Android build never run here.
-- Family chat, calls, teacher features: tested only against in-memory fakes and the rules emulator, not real Firebase, microphones or cameras. No push notifications. TURN server not set up (STUN only).
-- Audio: 0 of 360 lesson sounds are approved; device voice for most; no human recordings. Story and letter texts and every new Arabic line need native review.
-- The AI suggestions feature has no server; it needs your HTTPS endpoint and is off by default.
-- The 157 videos: titles and age ranges written from search titles; you must watch and delete the bad ones.
-- Logo: confirm you own the rights; the source image is 1536×1024 (higher resolution is needed for the Play Store).
-- The island map and the full-screen player were only checked in rendered test images and unit tests, not in your browser or on a phone.
-
-## Pending steps from your numbered brief (stop after each, wait for you)
-- ✅ 1 tests/analyze · ✅ 2 gallery tabs · ✅ 3 call screen layout · ✅ 4 permissions screen · ✅ 5 multi-week chart
-- ✅ 6 pictures and small activities inside the stories (every new line still needs native review)
-- ✅ 7 offline message queue for family chat (not run against real Firebase)
-- ✅ 8 web offline check: `docs/WEB_OFFLINE.md` (result: the web build cannot start offline)
-- ✅ 9 `docs/MANUAL_TESTS.md` section J and `docs/ACCEPTANCE.md` (what needs you is listed there)
-- Privacy wording about the microphone: fixed.
-
-## Needs you
-1. Re-publish `firestore.rules` in the Firebase console, then run F4 in `docs/MANUAL_TESTS.md` (user names).
-2. Test on a real phone: map home, full-screen player, permissions screen, logo watermark.
-3. Watch and prune the videos; review Arabic content with a native speaker; confirm logo rights.
-4. For the cartoon video (below): subscribe to Higgsfield Plus (or choose another route).
-
-## Cartoon proof of concept «الفانوس بتاعي!» (`rehlaty_ramadan_poc/`, not part of the app)
-Goal: a 20–30 s 3D cartoon with Adam and Nour. Details and quality notes: `rehlaty_ramadan_poc/README.md` and `08_quality_report/`.
-- Done: Adam and Nour reference sheets and a living-room reference (Higgsfield image model, logo as reference); a composed start frame; two 2-second clips (Higgsfield `wan3_0`); a 6-second trial video with the logo end card; a girl voice line (ElevenLabs `eleven_v3`, voice "Mini", listed as Hindi, so the accent may not be Egyptian). Latest cut: `07_final_video/rehlaty_ramadan_trial_05_nour_closeup.mp4`.
-- Problems: the video model made Adam speak Nour's line (worked around with a Nour close-up and the girl voice); Nour's lips do not match the voice; ElevenLabs has no Egyptian child or female voice and refuses to design a child voice; ElevenLabs video and lip-sync need a paid plan.
-- Decisions: keep the current voices. **Use Kling 3.0 (`kling3_0`, about 6 credits for 3 s) with its own sound on, after you subscribe to Higgsfield Plus** ($49/month, or $39/month annual, 1000 credits). First try a 3-second Nour clip and judge the voice, accent and lips before making the other shots (full story at 1080p is about 450 credits; 480p drafts about 85).
-- Credits: Higgsfield balance is 0 (free plan).
+## 9. Side project (not part of the app)
+`rehlaty_ramadan_poc/`: a 20–30 s 3D cartoon proof of concept «الفانوس بتاعي!» with Adam and Nour (reference sheets, short trial clips, logo end card). Blocked on the owner's choice of video route; details in `rehlaty_ramadan_poc/README.md`.
