@@ -11,6 +11,23 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 
 ---
 
+## 0. WHERE WE STOPPED (live checkpoint — update this first when resuming; last update 2026-12-18 ~12:10 Cairo-US clock of the machine)
+
+**In flight right now**
+1. **Test APK build** (background, log at `%TEMP%\build_apk.log`): `bash %TEMP%\build_apk.sh` = `tool/store_voice_pack.sh prepare` → `flutter build apk --release --dart-define=LESSONS_BASE_URL=https://pub-9f36e80d6d2349feb9be77f9ef1dc3ad.r2.dev` → `store_voice_pack.sh restore` (trap, runs even on failure). en/de/fr/it voice clips were MOVED to `build/voice_stash` for the build. **If the build died or the session restarted: run `bash tool/store_voice_pack.sh restore` and check `git status` shows no deleted `assets/games/learn_voice/*` and `pubspec.yaml` unchanged.** Output path when done: `build/app/outputs/flutter-apk/app-release.apk`. Not yet installed on any phone.
+2. **Disk C: is ~100% full (1.2 GB free).** Already deleted: build/chrome_pp_*, d_probe prof_*/orig, audit2 prof_*/shots, unit_test_assets, demo_login (regenerable). Keep >5 GB free for builds.
+3. **Audit fixes (agents, worktrees, NOT merged):**
+   - Branch `worktree-agent-aa42a4811f7ed2db3` (5 commits on top of 02843b03a): session timer on ChildShell/WebGameScreen, scrolling rest/PIN screens, Back on tabs, 48dp lock, LazyLoader error+retry, start-up error guards, double-tap guard, Arabic-Indic PIN digits, RTL back arrow, `test/ux_audit_fixes_test.dart` (9 tests, NEVER RUN). Its worktree folder is partly deleted (a stuck flutter process held files); merge with `git merge worktree-agent-aa42a4811f7ed2db3`, then run only `flutter test test/ux_audit_fixes_test.dart test/pin_gate_test.dart test/journey_flow_test.dart`; check `ModalRoute.secondaryAnimation` use in `child_shell.dart` first.
+   - Agent for content fixes (`aad9cf2111644a1b3`, worktree branch `worktree-agent-aad9cf2111644a1b3`): «اتعلّم» age filter, gender-aware report wording, story age tags, learning_page.dart:68 text, orphan `assets/content/*.json`. Check its report/branch.
+4. **Safety audit fixes still TO DO by me** (docs/APP_AUDIT_SAFETY_2026-12-18.md): (a) `deleteChildData` (lib/data_reset.dart:34-127) misses `summit_rush` and all `learn_*` game store keys → derive keys from `kWebGames` + `kLearnWebGames`; also `wordbook_seen` in `deleteOneChild`, `onboarding_draft` in full reset; (b) `lib/offline/net_probe_io.dart:7` resolves `www.youtube.com` every 20 s → use a neutral host or the lessons host; (c) grown-up question should be the PIN when a PIN exists (`everyday_screen.dart:124`, `family_time_screen.dart:57,63`); (d) owner taste items (not changed): violent-sounding titles for 4+, «فرقة الجنود» rename, «وحشتنا!».
+5. **Content audit backlog** (docs/APP_AUDIT_CONTENT_2026-12-18.md): age 1 cannot be picked in `game_src/learn_games/src/letters/main.js` (picker 2–6) — small JS fix; reading ladder; ages 7–8 tier; harakat/tanween/shadda/hamza lessons (needs ~70 Instinct clips); Arabic register/alef policy (owner decision).
+
+**After the APK**: merge UX branch → targeted tests → safety fixes → `flutter analyze lib` (≈10 min, one flutter command at a time) → rebuild web demo (`bash "$TEMP/build_demo.sh"`, ~25 min, needs `$TEMP/live/k_*` files; if missing re-extract FIREBASE_* from the live `main.dart.js`) → deploy to `demo-site` (owner must grant the robocopy command) → verify live (md5 of `main.dart.js` and a game) → push `feature/rehlaty`.
+
+**Instinct/Drive**: replies already written (`ردود من كلود كود\FROM_CLAUDE_REPLY_TO_INSTINCT_6_NOTES_2026-12-18.md` + OUTBOX line). When the APK exists, put its path + a real-phone checklist (speed, sound, rotation, touch, after screen lock, games read from the pack) in that folder and add an OUTBOX line. Never delete on Drive. Still waiting from Instinct: b18, 198 game images, 210 word pictures, en01–en10 masks.
+
+**Owner-only**: publisher e-mail/privacy URL, Play/Apple accounts, keystore backup, real-device test, alef-as-hamza and Arabic register decisions, Quran/Songs tiles (kept for now), violent-title taste decisions.
+
 ## 1. Current state (2026-12-18)
 
 | Area | State |
