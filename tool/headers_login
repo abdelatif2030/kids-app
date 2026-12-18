@@ -39,5 +39,15 @@
 
 # Speed (2026-11-21): the games' scripts, posters and pictures are re-checked at most every 10 minutes (was: on every open),
 # so opening a game a second time does not wait for the server; an update still shows up within 10 minutes.
-/assets/assets/games/*
-  Cache-Control: no-cache
+# 2026-12-18: scripts keep Pages default (revalidate with ETag); pictures/models/sounds cache a day (the old broad no-cache rule overrode the day-long rules).
+/assets/assets/games/*.webp
+  Cache-Control: public, max-age=86400
+/assets/assets/games/*.png
+  Cache-Control: public, max-age=86400
+/assets/assets/games/*.jpg
+  Cache-Control: public, max-age=86400
+/assets/assets/games/*.mp3
+  Cache-Control: public, max-age=86400
+/assets/assets/games/*.glb
+  Cache-Control: public, max-age=86400
+
