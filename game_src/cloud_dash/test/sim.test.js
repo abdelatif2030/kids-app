@@ -148,3 +148,7 @@ test('Dash Over Egypt anchor: ten named Egyptian skies, specs unchanged', () => 
   assert.equal(levelSpec(1).length, 520);
   assert.equal(levelSpec(10).length, 520 + 90 * 9);
 });
+
+test('2026-12-18 easy aid: the youngest get a calm start twice as long (nothing in the first 60 m)', () => {
+  for (let n = 1; n <= 10; n++) assert.ok(generateLevel(n, 4, true).items.every((i) => i.z >= 60), `level ${n}`);
+});

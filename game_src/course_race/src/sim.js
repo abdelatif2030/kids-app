@@ -14,6 +14,8 @@ export const ROUNDS = [
   { id: 4, len: 380, rivals: 5, qualify: 1 },
   { id: 5, len: 420, rivals: 5, qualify: 1 },
   { id: 6, len: 460, rivals: 5, qualify: 1 },
+  { id: 7, len: 500, rivals: 5, qualify: 1 },
+  { id: 8, len: 540, rivals: 5, qualify: 1 },
 ];
 const G = 28;
 const JUMP = 11;
@@ -27,7 +29,7 @@ export function buildCourse(theme, round, seed) {
   while (z < L - 24) {
     const k = r();
     const lane = (r() - 0.5) * 5.4;
-    if (k < 0.2) { els.push({ id: id++, kind: 'gap', z, len: 4.8 + round * 0.7, x: 0, w: HALF * 2 + 2 }); z += 24; }
+    if (k < 0.2) { els.push({ id: id++, kind: 'gap', z, len: Math.min(8.3, 4.8 + round * 0.7), x: 0, w: HALF * 2 + 2 }); z += 24; }
     else if (k < 0.36) {
       els.push(theme === 'alien'
         ? { id: id++, kind: 'door', z, x: 0, w: HALF * 2, phase: r() * 3, period: 3.2 }
@@ -47,7 +49,8 @@ export function buildCourse(theme, round, seed) {
       els.push(theme === 'alien' ? { id: id++, kind: 'tube', z, x: lane, rad: 1.3, skip: 26 } : { id: id++, kind: 'pad', z, x: lane, rad: 1.4 });
       z += 20;
     } else {
-      els.push({ id: id++, kind: 'boost', z, x: lane, rad: 1.3 });
+      // about one pickup in three is a bubble shield (absorbs the next knock-back)
+      els.push({ id: id++, kind: r() < 0.34 ? 'shield' : 'boost', z, x: lane, rad: 1.3 });
       z += 14;
     }
   }
@@ -66,7 +69,7 @@ export class Race {
     this.L = c.L;
     this.els = c.els;
     if (this.easy) for (const e of this.els) if (e.kind === 'gap') e.len = Math.max(3.4, e.len - 1.4);
-    this.p = { x: 0, z: 0, y: 0, vy: 0, grounded: true, stun: 0, fall: 0, boost: 0, jets: 3, jet: 0, safeZ: 0, hits: 0, falls: 0, rings: 0, finished: false, place: 0 };
+    this.p = { x: 0, z: 0, y: 0, vy: 0, grounded: true, stun: 0, fall: 0, boost: 0, jets: 3, shield: this.easy ? 2 : 0, jet: 0, safeZ: 0, hits: 0, falls: 0, rings: 0, finished: false, place: 0 };
     this.rivals = Array.from({ length: this.cfg.rivals }, (_, i) => ({ id: i + 1, z: -2 - i * 1.4, x: -3 + i * 1.2, speed: 10.2 + this.rand() * 1.5 + this.round * 0.35, stumble: 0, nextS: 3 + this.rand() * 5, finished: false, t: 0 }));
     this.time = 0;
     this.go = 3; // countdown
@@ -89,6 +92,16 @@ export class Race {
     return true;
   }
 
+  /** A knock-back: a bubble shield takes it instead (nothing is lost, the runner just keeps going). */
+  _hit(ev, kind, apply) {
+    const p = this.p;
+    if (p.safe > 0) return;
+    if (p.shield > 0) { p.shield -= 1; p.safe = 0.9; p.blocked = (p.blocked || 0) + 1; ev.push({ type: 'block', kind }); return; }
+    apply();
+    p.hits += 1;
+    ev.push({ type: 'hit', kind });
+  }
+
   get speed() { return (this.easy ? 10.5 : 12) * (this.p.boost > 0 ? 1.35 : 1); }
 
   _overGap(z) { for (const e of this.els) if (e.kind === 'gap' && z > e.z && z < e.z + e.len) return e; return null; }
@@ -106,6 +119,7 @@ export class Race {
     // player
     p.boost = Math.max(0, p.boost - dt);
     p.stun = Math.max(0, p.stun - dt);
+    p.safe = Math.max(0, (p.safe || 0) - dt);
     p.x += (this.targetX - p.x) * Math.min(1, dt * 10);
     if (p.fall > 0) {
       p.fall -= dt;
@@ -124,20 +138,20 @@ export class Race {
     }
     // obstacles
     for (const e of this.els) {
-      if (e.hit && e.kind !== 'ring' && e.kind !== 'boost') continue;
+      if (e.hit && e.kind !== 'ring' && e.kind !== 'boost' && e.kind !== 'shield') continue;
       const dz = p.z - e.z;
       switch (e.kind) {
         case 'door': {
           const open = ((this.time + e.phase) % e.period) > e.period * 0.45;
           e.open = open;
-          if (!open && dz > -0.4 && dz < 0.5 && p.y < 2.4 && p.stun <= 0 && !p.finished) { p.z = e.z - 1.2; p.stun = 0.5; p.hits += 1; ev.push({ type: 'hit', kind: 'door' }); }
+          if (!open && dz > -0.4 && dz < 0.5 && p.y < 2.4 && p.stun <= 0 && !p.finished) { this._hit(ev, 'door', () => { p.z = e.z - 1.2; p.stun = 0.5; }); }
           break;
         }
         case 'gate': if (!e.hit && dz > -0.4 && dz < 0.6 && !p.finished) { e.hit = true; p.boost = Math.max(p.boost, p.y > 0.8 ? 0 : 1.2); ev.push({ type: 'smash', kind: 'gate', diving: p.y <= 0.8 }); } break;
         case 'meteor': {
           const ph = (this.time + e.phase) % e.period;
           e.fall = ph / e.period; // 0..1 falling, impact at ~0.85-1
-          if (ph > e.period * 0.85 && Math.abs(dz) < e.rad && Math.abs(p.x - e.x) < e.rad && p.y < 1.6 && p.stun <= 0 && !p.finished) { p.z -= 5; p.stun = 0.8; p.hits += 1; ev.push({ type: 'hit', kind: 'meteor' }); }
+          if (ph > e.period * 0.85 && Math.abs(dz) < e.rad && Math.abs(p.x - e.x) < e.rad && p.y < 1.6 && p.stun <= 0 && !p.finished) { this._hit(ev, 'meteor', () => { p.z -= 5; p.stun = 0.8; }); }
           break;
         }
         case 'sweeper': {
@@ -149,16 +163,17 @@ export class Race {
           const rz = dz;
           const tt = clamp(rx * bx + rz * bz, -e.radius, e.radius);
           const d = Math.hypot(rx - bx * tt, rz - bz * tt);
-          if (d < 0.7 && p.y < 0.9 && p.stun <= 0 && !p.finished) { p.z = Math.max(0, p.z - 5); p.stun = 0.8; p.hits += 1; ev.push({ type: 'hit', kind: 'sweeper' }); }
+          if (d < 0.7 && p.y < 0.9 && p.stun <= 0 && !p.finished) { this._hit(ev, 'sweeper', () => { p.z = Math.max(0, p.z - 5); p.stun = 0.8; }); }
           break;
         }
         case 'hammer': {
           const hx = e.x + Math.sin(this.time * e.speed + e.phase) * 2.4;
           e.hx = hx;
-          if (Math.abs(dz) < 0.8 && Math.abs(p.x - hx) < 1.0 && p.y < 1.4 && p.stun <= 0 && !p.finished) { p.z = Math.max(0, p.z - 5); p.stun = 0.8; p.hits += 1; ev.push({ type: 'hit', kind: 'hammer' }); }
+          if (Math.abs(dz) < 0.8 && Math.abs(p.x - hx) < 1.0 && p.y < 1.4 && p.stun <= 0 && !p.finished) { this._hit(ev, 'hammer', () => { p.z = Math.max(0, p.z - 5); p.stun = 0.8; }); }
           break;
         }
         case 'ring': if (!e.hit && Math.abs(dz) < 1 && Math.abs(p.x - e.x) < e.rad && p.y < 3.4 && !p.finished) { e.hit = true; p.boost = 1.4; p.rings += 1; ev.push({ type: 'ring' }); } break;
+        case 'shield': if (!e.hit && Math.abs(dz) < 1 && Math.abs(p.x - e.x) < e.rad && !p.finished) { e.hit = true; p.shield = Math.min(2, p.shield + 1); ev.push({ type: 'shield' }); } break;
         case 'boost': if (!e.hit && Math.abs(dz) < 1 && Math.abs(p.x - e.x) < e.rad && !p.finished) { e.hit = true; p.boost = 2; ev.push({ type: 'power' }); } break;
         case 'pad': if (!e.hit && Math.abs(dz) < 1 && Math.abs(p.x - e.x) < e.rad && !p.finished && p.grounded) { e.hit = true; p.vy = 16; p.grounded = false; ev.push({ type: 'bounce' }); setTimeout(() => {}, 0); } else if (e.hit && Math.abs(dz) > 3) e.hit = false; break;
         case 'tube': if (!e.hit && Math.abs(dz) < 1 && Math.abs(p.x - e.x) < e.rad && p.y < 1.2 && !p.finished) { e.hit = true; p.z += e.skip; p.stun = 0; ev.push({ type: 'tube' }); } break;
@@ -184,7 +199,7 @@ export class Race {
       for (const rv of this.rivals) if (rv.finished) ahead += 1;
       p.place = ahead + 1;
       this.qualified = p.place <= this.cfg.qualify;
-      this.won = this.round === 2 && p.place === 1;
+      this.won = this.round === ROUNDS.length - 1 && p.place === 1;
       ev.push({ type: 'finish', place: p.place, qualified: this.qualified });
     }
     return ev;
@@ -201,6 +216,6 @@ export class Race {
 export function normalizeSave(s) {
   const o = s && typeof s === 'object' ? s : {};
   const stars = {};
-  for (let i = 1; i <= 3; i++) { const v = o.stars && Number(o.stars[i]); if (v >= 1 && v <= 3) stars[i] = Math.floor(v); }
+  for (let i = 1; i <= ROUNDS.length; i++) { const v = o.stars && Number(o.stars[i]); if (v >= 1 && v <= 3) stars[i] = Math.floor(v); }
   return { unlocked: Math.max(1, Math.min(ROUNDS.length, Math.max(Math.floor(Number(o.unlocked)) || 1, ...Object.keys(stars).map((k) => Number(k) + 1)))), stars, wins: Math.max(0, Math.floor(Number(o.wins)) || 0), muted: !!o.muted };
 }

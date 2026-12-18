@@ -496,6 +496,7 @@ class Game {
         case 'candy': if (this._throttle('candy', 50)) { S_.play('candy'); this.voice.say('pickup'); } break;
         case 'mintDrop': this.hint(I.t('mintHint'), 3500); S_.play('warn'); break;
         case 'revive': S_.play('revive'); this.addSparks(e.x, 1, e.y, 0x8affd8, 30, 5); this.decal(e.x, e.y, 2.4, 0x8affd8, 0.7, 0.6, true); break;
+        case 'shield': S_.play('mint'); this.voice.say('pickup'); this.addSparks(this.squad().x, 1, this.squad().y, 0x6ab4ff, 24, 4); break;
         case 'heal': S_.play('mint'); this.addSparks(this.squad().x, 1, this.squad().y, 0x8affd8, 20, 4); break;
         case 'bearHit': S_.play('bearHit'); this.voice.say('bump'); this.shake = Math.max(this.shake, 0.25); this.addSparks(e.x, 1.2, e.y, 0xff5a6a, 6, 3); break;
         case 'bearDown': S_.play('bearDown'); this.voice.say('bump'); this.addBits(e.x, 0.8, e.y, BEARS[e.idx].color, 14, 3, 4); this.shake = 0.5; break;

@@ -84,6 +84,8 @@ const BIOME = {
   night: { pic: 'bg_night', bg: 0x0a1a48, fog: 0x0c2058, near: 7, far: 56, sand: ['#4a5a7a', '#3a4a6a'], hemi: [0x7a9aff, 0x1a2a4a, 1.2], sun: 0.5, rock: 0x3a4a7a },
   wreck: { pic: 'bg_wreck', bg: 0x2a6a5a, fog: 0x2a6a5a, near: 7, far: 52, sand: ['#8a8060', '#7a7050'], hemi: [0xa8d8c8, 0x2a3a2a, 1.4], sun: 0.8, rock: 0x6a5a3a },
   abyss: { pic: 'bg_abyss', bg: 0x120830, fog: 0x1a0a40, near: 5, far: 48, sand: ['#3a2a5a', '#2a1a4a'], hemi: [0x8a5ae8, 0x0a0a2a, 0.8], sun: 0.25, rock: 0x3a2a5a },
+  coral: { pic: 'bg_reef', bg: 0x2aa8b8, fog: 0x4ab8c0, near: 8, far: 72, sand: ['#f4d4c0', '#e8b8a8'], hemi: [0xfff0e8, 0x6a8a8a, 2.0], sun: 1.4, rock: 0xd07a8a },
+  moon: { pic: 'bg_trench', bg: 0x0a2040, fog: 0x14305a, near: 6, far: 58, sand: ['#5a6a8a', '#4a5a7a'], hemi: [0x9abaff, 0x14243a, 1.1], sun: 0.55, rock: 0x4a5a7a },
   trench: { pic: 'bg_trench', bg: 0x061a30, fog: 0x08203a, near: 6, far: 55, sand: ['#3a4a5a', '#2a3a4a'], hemi: [0x5a7ab8, 0x0a1a2a, 0.9], sun: 0.3, rock: 0x2a3a4a },
 };
 

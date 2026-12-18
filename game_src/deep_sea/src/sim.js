@@ -36,6 +36,11 @@ export const LEVELS = [
     mix: [['mackerel', 3], ['squid', 4], ['tuna', 3], ['barracuda', 2]], bait: 'mackerel', task: { kind: 'squid', n: 5 } },
   { id: 6, ar: 'قلعة الأعماق', en: 'Abyss Fortress', biome: 'trench', look: 'abyss', start: 130, goal: 450, time: 150, star3: 95, star2: 125, half: 130, halfY: 22,
     mix: [['lantern', 3], ['tuna', 3], ['squid', 3], ['angler', 2], ['barracuda', 2]], bait: 'tuna', boss: 'shark' },
+  // 2026-12-18: two more dives (a bright coral garden, a moonlit trench)
+  { id: 7, ar: 'حديقة المرجان', en: 'Coral Garden', biome: 'reef', look: 'coral', start: 100, goal: 340, time: 135, star3: 85, star2: 112, half: 90, halfY: 12,
+    mix: [['butterfly', 3], ['puffer', 3], ['jelly', 3], ['mackerel', 3], ['squid', 2], ['barracuda', 1], ['grouper', 1]], bait: 'mackerel', task: { kind: 'squid', n: 4 } },
+  { id: 8, ar: 'أخدود القمر', en: 'Moonlit Trench', biome: 'trench', look: 'moon', start: 150, goal: 520, time: 150, star3: 100, star2: 130, half: 140, halfY: 22,
+    mix: [['lantern', 3], ['tuna', 4], ['squid', 3], ['angler', 2], ['barracuda', 2]], bait: 'tuna', boss: 'shark' },
 ];
 
 export const EAT = 0.9; // you can eat anything up to 90% of your size

@@ -55,6 +55,11 @@ export class Voice {
       sc.onerror = () => { window.__learnVoice = window.__learnVoice || { ar: [], en: [], de: [], fr: [], it: [] }; };
       document.head.append(sc);
     }
+  }
+
+  /** Only the letters game («اتعلّم» sections and the Example button) needs the 386 extra words, their picture sizes and the example sentences (about 1 MB):
+   *  the other learning games never read them, so they are loaded on demand here instead of by every game (2026-12-18, speed audit). */
+  wantWords() {
     // the 386 new words (a script too: the game bundle stays small); the learn screens re-read their sections when it arrives
     if (typeof document !== 'undefined' && !window.__learnExtraWords && !document.getElementById('learn-extra-words')) {
       const xw = document.createElement('script');

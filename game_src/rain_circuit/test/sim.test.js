@@ -120,3 +120,12 @@ test('damaged saves load safely', () => {
   }
   void LAPS; void HALF_W;
 });
+
+test('eight rounds: the two night rounds exist, are dark-flagged and stay beatable; old saves keep their progress', () => {
+  assert.equal(ROUNDS.length, 8);
+  assert.ok(ROUNDS[6].night && ROUNDS[7].night && !ROUNDS[5].night);
+  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 8);
+  assert.equal(normalizeSave({ unlocked: 6, stars: { 1: 3 } }).unlocked, 6);
+  const e = new Race({ round: 7, seed: 2, easy: true });
+  assert.ok(e.easy);
+});

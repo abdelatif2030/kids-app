@@ -80,6 +80,7 @@ class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_WORLD });
     const sh = this.sh;
+    if (sh.voice && sh.voice.wantWords) sh.voice.wantWords(); // the 386 extra words + examples: only this game needs them
     setArtBase(`${sh.base}../art/`);
     this.girl = sh.T.girl;
     this.st = new Stage(sh, { bg: 0xcfeeff, ground: 0x9ad0a0, fov: 40, box: [7.2, 3.9], dir: [0, 0.5, 1], target: [0, 1.0, 0.8], wide: { box: [9.0, 5.1], target: [0, 2.5, 0.3], minAspect: 0 } });

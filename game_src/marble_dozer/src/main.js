@@ -322,6 +322,7 @@ class Game2 {
     let click = 0;
     for (const e of ev) {
       if (e.type === 'score') { this.sound.play('score', (this.burst.n = this.burst.t > 0 ? this.burst.n + 1 : 1)); this.burst.t = 1.2; this._confetti(e.x, e.y, e.c); if (this.burst.n === 8) { this._say(t('awesome'), '', 1.2); this.sound.play('awesome'); } }
+      else if (e.type === 'refill') { this.sound.play('awesome'); this._say(t('refill'), '', 1.6); }
       else if (e.type === 'done') { this._say(`${t(COLORS[e.c])} ${t('done')}`, '', 1.5, true); this.sound.play('done'); }
       else if (e.type === 'gate') { this.sound.play('gate'); const [sx, sy] = this.P(e.x, e.y); this.texts.push({ x: sx, y: sy, text: `+${e.mul - 1}`, k: 0 }); }
       else if (e.type === 'bump') { if (!this._bumpGate || performance.now() - this._bumpGate > 120) { this._bumpGate = performance.now(); this.sound.play('bump'); this.fx.push({ k: 0, kind: 'bump', x: e.x, y: e.y }); } }

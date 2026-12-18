@@ -159,3 +159,13 @@ test('Nile Felucca anchor: title, Nile crocodile and Nile island strings', () =>
   assert.ok(i18n.includes('جزيرة النيل'));
   assert.ok(!i18n.includes('Hungry shark'));
 });
+
+test('starfish: appears on a fixed count and gives coins when hooked', async () => {
+  const { Voyage, STAR_EVERY, STAR_COINS } = await import('../src/sim.js');
+  const v = new Voyage({ level: 0, seed: 5 });
+  for (let i = 0; i < STAR_EVERY * 3; i++) v._spawn();
+  assert.equal(v.items.filter((i) => i.kind === 'starfish').length, 3);
+  const c0 = v.coins; const it = v.items.find((i) => i.kind === 'starfish');
+  v._grab(it);
+  assert.equal(v.coins, c0 + STAR_COINS);
+});

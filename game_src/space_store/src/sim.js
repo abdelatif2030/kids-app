@@ -52,8 +52,11 @@ function rng(seed) {
 
 export class Store {
   /** `save` is a normalized save; it is changed in place. */
-  constructor(save, seed = 3) {
+  /** opts.easy (age 3): longer reach and every coin collected is worth half again as much. Nothing else changes; nothing is ever lost. */
+  constructor(save, seed = 3, opts = {}) {
     this.save = save;
+    this.easy = !!opts.easy;
+    this.reach = this.easy ? 1.35 : 1;
     this.rand = rng(seed);
     this.p = { x: -4, z: 4, heading: Math.PI, moving: 0, stack: 0, tick: 0 };
     this.dispenser = 6;
@@ -122,7 +125,7 @@ export class Store {
     p.tick -= dt;
     if (p.tick > 0) return;
     // pick hover-baskets at the dispenser
-    if (dist(p, DISPENSER) < DISPENSER.r && this.dispenser > 0 && p.stack < this.capacity) {
+    if (dist(p, DISPENSER) < DISPENSER.r * this.reach && this.dispenser > 0 && p.stack < this.capacity) {
       this.dispenser--;
       p.stack++;
       p.tick = TICK;
@@ -132,7 +135,7 @@ export class Store {
     }
     // stack them on a rack
     for (const r of this.racks) {
-      if (this.open(r) && p.stack > 0 && r.n < r.cap && dist(p, r) < r.r + 0.4) {
+      if (this.open(r) && p.stack > 0 && r.n < r.cap && dist(p, r) < (r.r + 0.4) * this.reach) {
         p.stack--;
         r.n++;
         p.tick = TICK;
@@ -142,10 +145,10 @@ export class Store {
     }
     // gather star coins
     for (const c of this.checkouts) {
-      if (c.cash > 0 && dist(p, c.coins) < 1.2) {
+      if (c.cash > 0 && dist(p, c.coins) < 1.2 * this.reach) {
         const n = Math.min(c.cash, Math.max(1, Math.ceil(c.cash / 6)));
         c.cash -= n;
-        this.save.coins += n;
+        this.save.coins += this.easy ? n + Math.ceil(n / 2) : n;
         p.tick = TICK * 0.7;
         this.events.push({ type: 'collect', n, at: c.id });
         return;
@@ -153,7 +156,7 @@ export class Store {
     }
     // pay into a pad
     for (const pad of this.pads) {
-      if (dist(p, pad) < 1.0 && this.save.coins > 0) {
+      if (dist(p, pad) < 1.0 * this.reach && this.save.coins > 0) {
         const paid = this.save.paid[pad.id] ?? 0;
         const n = Math.min(this.save.coins, pad.cost - paid, Math.max(1, Math.ceil(pad.cost / 18)));
         this.save.coins -= n;

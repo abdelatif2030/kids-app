@@ -1,7 +1,7 @@
 // «فيزمان» — Fizz Man. Entry: window.FizzRunner.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A 3D endless runner in the spirit of the classic soda-hero arcade game, with an ORIGINAL blue-and-silver hero (no real brands).
-// Run down 6 different streets: switch lanes, jump, slide, dodge cars and trucks, collect cans, grab magnets, shields and stars, do ramp
+// Run down 7 different streets: switch lanes, jump, slide, dodge cars and trucks, collect cans, grab magnets, shields and stars, do ramp
 // stunts. Menu, level select with stars, high scores, missions and achievements, pause, sound switch, game over and restart.
 // Keyboard (arrows/WASD/space) and touch (swipes). three.js, art and sound made in code. No network, no ads, no tracking.
 import * as THREE from 'three';
@@ -25,6 +25,7 @@ const LOOKS = {
   shops: { sky: 0xffd0a0, fog: 0xffe4c8, ground: 0x4a4650, side: [0xff9ab8, 0xffd23a, 0x8ae8c8], accent: 0xff4a8a },
   industry: { sky: 0xb8a898, fog: 0xc8b8a8, ground: 0x3a3a3e, side: [0x7a7a82, 0x9a6a4a, 0x6a7a8a], accent: 0xe86a2a },
   highway: { sky: 0xffa868, fog: 0xffc898, ground: 0x34363c, side: [0x7a8a6a, 0x9aa8b8, 0x8a7a6a], accent: 0xffd23a },
+  seaside: { sky: 0x7ad8ff, fog: 0xd8f4ff, ground: 0x8a8478, side: [0xf4e4b8, 0x5ad0e8, 0xffb86a], accent: 0x1ab8d8 },
   bonus: { sky: 0x6a3ad8, fog: 0x9a6af0, ground: 0x2a6ae8, side: [0xff6aa8, 0x5ae8ff, 0xffe04a], accent: 0xffffff },
 };
 
@@ -216,7 +217,7 @@ class Game {
 
   showLevels() {
     this._clear(); const ar = I.getLang() !== 'en';
-    const cards = ENVS.map((e, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i] || 0; const L = LOOKS[e.id]; return h('button', { class: `fz-env${lock ? ' lock' : ''}`, style: `background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.85)),url(${this.base}art/env_${e.id}.webp) center/cover,linear-gradient(180deg,#${L.sky.toString(16).padStart(6, '0')},#${L.side[0].toString(16).padStart(6, '0')});text-shadow:0 2px 4px #000a`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('span', {}, `${i + 1}`), h('span', {}, ar ? e.ar : e.en), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) || '☆')); });
+    const cards = ENVS.map((e, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i] || 0; const L = LOOKS[e.id]; return h('button', { class: `fz-env${lock ? ' lock' : ''}`, style: `background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.85)),${e.id === 'seaside' ? '' : `url(${this.base}art/env_${e.id}.webp) center/cover,`}linear-gradient(180deg,#${L.sky.toString(16).padStart(6, '0')},#${L.side[0].toString(16).padStart(6, '0')});text-shadow:0 2px 4px #000a`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('span', {}, `${i + 1}`), h('span', {}, ar ? e.ar : e.en), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) || '☆')); });
     this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-title' }, I.t('select')), h('div', { class: 'fz-grid' }, cards), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
     this.hintEl = h('div', { class: 'fz-hint' }); this.layer.append(this.hintEl); this._soundPill();
   }
@@ -258,14 +259,14 @@ class Game {
     const r = this.run; const sc = r.finalScore ?? Math.round(r.score);
     const best = this.save.best[this.envIdx] || 0; if (sc > best) this.save.best[this.envIdx] = sc;
     this.save.totalCans += r.cans; this.save.totalDist += Math.round(r.z);
-    if (won) { this.save.stars[this.envIdx] = Math.max(this.save.stars[this.envIdx] || 0, r.cans > 80 ? 3 : r.cans > 40 ? 2 : 1); this.save.unlocked = Math.max(this.save.unlocked, Math.min(6, this.envIdx + 2)); }
+    if (won) { this.save.stars[this.envIdx] = Math.max(this.save.stars[this.envIdx] || 0, r.cans > 80 ? 3 : r.cans > 40 ? 2 : 1); this.save.unlocked = Math.max(this.save.unlocked, Math.min(ENVS.length, this.envIdx + 2)); }
     const have = { cans: r.cans, dist: r.z, stunts: r.stuntsDone, dodged: r.dodged, magnets: r.magnets };
     for (const m of MISSIONS) if (!this.save.done[m.id] && have[m.kind] >= m.goal) this.save.done[m.id] = true;
     if (!this.save.done.cans50 && this.save.totalCans >= 50) this.save.done.cans50 = true;
     this.post({ type: 'save', save: this.save });
     this.sound.play(won ? 'win' : 'over');
     this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo', style: 'color:#ff4a4a' }, won ? I.t('won') : I.t('over')), h('div', { class: 'fz-row' }, h('span', {}, I.t('score')), h('span', {}, I.num(sc))), h('div', { class: 'fz-row' }, h('span', {}, I.t('best')), h('span', {}, I.num(this.save.best[this.envIdx] || sc))), h('div', { class: 'fz-row' }, h('span', {}, '🥤'), h('span', {}, I.num(r.cans))),
-      h('button', { class: 'fz-btn alt', onclick: () => this.start(this.envIdx) }, '🔄 ', I.t('restart')), won && this.envIdx < 5 ? h('button', { class: 'fz-btn', onclick: () => this.start(this.envIdx + 1) }, '▶ ', I.t('play')) : null, h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, '🏠 ', I.t('home')))));
+      h('button', { class: 'fz-btn alt', onclick: () => this.start(this.envIdx) }, '🔄 ', I.t('restart')), won && this.envIdx < ENVS.length - 1 ? h('button', { class: 'fz-btn', onclick: () => this.start(this.envIdx + 1) }, '▶ ', I.t('play')) : null, h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, '🏠 ', I.t('home')))));
   }
 
   _frame() { const now = performance.now(); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.clock += dt; if (this.mode === 'play' && !this.paused && this.run) this._update(dt); this._render(dt); this._followPano(); }

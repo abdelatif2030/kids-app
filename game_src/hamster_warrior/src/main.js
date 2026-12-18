@@ -15,6 +15,7 @@ const S = {
   title: ['هامي الشجاع', 'Hammy the Brave'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], paused: ['استراحة', 'Paused'], resume: ['كمّل', 'Continue'], again: ['تاني', 'Again'],
   next: ['المرحلة الجاية', 'Next level'], level: ['المرحلة', 'LEVEL'], how: ['اسحب لتحريك البطل', 'Drag to steer'],
   won: ['خلصت المرحلة! 🏆', 'Level complete! 🏆'], lost: ['البطل محتاج راحة 😴', 'The hero needs a rest 😴'], lost2: ['خد قلوبك تاني وجرّب من جديد', 'Take your hearts back and try again'],
+  tut: ['اسحب يمين وشمال، خد الأضعف والكروت الزرقا', 'Drag left and right: take weaker foes and blue cards'], heartGot: ['قلب زيادة! ❤️', 'Extra heart! ❤️'], shieldGot: ['درع! بيحميك مرة 🛡️', 'Shield! It saves you once 🛡️'], shieldPop: ['الدرع حماك!', 'The shield saved you!'],
   locked: ['خلّص المرحلة اللي قبلها', 'Finish the level before'], stronger: ['أقوى منك! لف حواليه', 'STRONGER. GO AROUND'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], power: ['القوة', 'Power'], coins: ['عملات', 'coins'],
 };
@@ -293,6 +294,8 @@ class Game {
       } else if (t.kind === 'card') {
         g.add(pedestal());
         const c = new THREE.Mesh(cardPlane, cardMat(t.v)); c.position.y = 1.7; g.add(c); g.userData.card = c;
+      } else if (t.kind === 'heart' || t.kind === 'shield') {
+        const sp = sprite(cached('ic_' + t.kind, () => canvasTex(96, 96, (g) => { g.font = '70px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(t.kind === 'heart' ? '❤️' : '🛡️', 48, 52); })), 1.8, 1.8); sp.position.y = 1.7; g.add(sp); g.userData.bob = sp;
       } else if (t.kind === 'coin') {
         coins.push(t); continue; // perf: all coins are drawn by one InstancedMesh (below)
       }
@@ -387,6 +390,9 @@ class Game {
         case 'hurt': this.sound.play('hurt'); this.shake = 0.5; this._burst(-r.x, 1.4, r.z, ['#ff5a5a', '#ffd23a'], 10); this._updateHearts(); this.hint(I.t('stronger'), 1600); break;
         case 'warn': this.sound.play('warn'); this.hint(I.t('stronger'), 1800); break;
         case 'coin': this.sound.play('coin'); break;
+        case 'heart': this.sound.play('card'); this._updateHearts(); this.hint(I.t('heartGot'), 1400); break;
+        case 'shield': this.sound.play('card'); this.hint(I.t('shieldGot'), 1600); break;
+        case 'shieldPop': this.sound.play('bad'); this._burst(-r.x, 1.4, r.z, ['#6ab4ff', '#ffffff'], 12); this.hint(I.t('shieldPop'), 1400); break;
         case 'won': this._won(); break;
         case 'lost': this._lost(); break;
         default: break;
@@ -437,7 +443,8 @@ class Game {
       for (const t of r.things) {
         const o = this.objs.get(t.id); if (!o) continue; if (t.done) { o.visible = false; continue; }
         const dz = t.z - zr; if (dz > 160 || dz < -15) { o.visible = false; continue; } o.visible = true; // perf: beyond the fog / behind the camera
-        if (o.userData.card) { o.userData.card.position.y = 1.7 + Math.sin(this.clock * 2.4 + t.id) * 0.1; o.userData.card.rotation.y = Math.sin(this.clock * 1.4 + t.id) * 0.25; }
+        if (o.userData.bob) { o.userData.bob.position.y = 1.7 + Math.sin(this.clock * 3 + t.id) * 0.2; }
+        else if (o.userData.card) { o.userData.card.position.y = 1.7 + Math.sin(this.clock * 2.4 + t.id) * 0.1; o.userData.card.rotation.y = Math.sin(this.clock * 1.4 + t.id) * 0.25; }
         else if (t.kind === 'enemy' || t.kind === 'boss') { const b = o.children[0]; if (b && b.userData.body) { b.userData.body.position.y = Math.abs(Math.sin(this.clock * 3 + t.id)) * 0.12; b.userData.body.rotation.z = Math.sin(this.clock * 2.4 + t.id) * 0.06; } }
       }
       this._coinMatrices(zr);

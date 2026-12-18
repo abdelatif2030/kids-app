@@ -145,6 +145,7 @@ class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
+    this.age = Number(config.age) || 5;
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
@@ -470,7 +471,7 @@ class Game {
 
   startLevel(n) {
     this.voice.say('count');
-    this.level = n; this.sim = createState(n, { seed: (Date.now() & 0xffff) + n, up: this.save.up });
+    this.level = n; this.sim = createState(n, { seed: (Date.now() & 0xffff) + n, up: this.save.up, easy: this.age <= 3 });
     this.mode = 'play'; this.parts = []; this.texts = []; this.trails = []; this.glow = {}; this.hop = {}; this.ff = false; this.aim = null; this.armed = {}; this.galaOff = false; this.acc = 0; this.endTimer = 0; this.ended = false;
     this.sel = 'penguin'; this._buildBg(); this._levelBg = null;
     this.layer.replaceChildren(); this.sound.setMode(LEVELS[n - 1].boss ? 'boss' : 'player');

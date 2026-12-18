@@ -253,3 +253,8 @@ test('Certification Sweep B: every level has a distinct theme+variant backdrop k
   }
   assert.equal(keys.size, LEVELS.length);
 });
+
+test('2026-12-18 easy aid: in easy mode a coin within 3 m drifts to the explorer without a magnet; normal mode does not', () => {
+  const drift = (easy) => { const s = new Sim(LEVELS[0], { easy }); const c = s.items.find((i) => i.kind === 'coin'); c.x = s.p.x + 2.5; c.y = s.p.y - P.H / 2 + 0.2; const x0 = c.x; for (let i = 0; i < 5; i++) s.step(1 / 60, {}); return x0 - c.x; };
+  assert.ok(drift(true) > 0.1); assert.equal(drift(false), 0);
+});

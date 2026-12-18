@@ -32,7 +32,10 @@ export const LEVELS = [
   { id: 12, ar: 'جزيرة فيلة', en: 'Philae Island', len: 96, spawn: 1.6, shark: true, bottles: 4, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'gold', fact: { ar: 'معبد فيلة اتفك حجر حجر واتنقل لجزيرة تانية عشان المية ما تغرّقهوش.', en: 'The temple of Philae was taken apart stone by stone and moved to another island so the water would not cover it.' } },
 ];
 
-export const KINDS = ['plank', 'barrel', 'crate', 'bottle'];
+export const KINDS = ['plank', 'barrel', 'crate', 'bottle', 'starfish'];
+/** A friendly starfish floats by every 9th spawn (fixed count, no randomness used): hooking it gives +3 coins. */
+export const STAR_EVERY = 9;
+export const STAR_COINS = 3;
 
 export class Voyage {
   /** opts: { level (0..7), easy, seed } */
@@ -110,6 +113,8 @@ export class Voyage {
     const wantBottle = this.bottlesSpawned < this.level.bottles && this.progress > 0.12 + this.bottlesSpawned * 0.22 && r < 0.2;
     let kind = r < 0.5 ? 'plank' : r < 0.78 ? 'barrel' : 'crate';
     if (wantBottle) { kind = 'bottle'; this.bottlesSpawned += 1; }
+    this.spawned = (this.spawned || 0) + 1;
+    if (this.spawned % STAR_EVERY === 0) this.items.push({ id: this.nextId++, kind: 'starfish', x: 0.18 + ((this.spawned * 0.37) % 0.64), y: -0.06, vy: 0.06 * (this.level.storm ? 1.3 : 1), ph: this.spawned, grabbed: false });
     this.items.push({ id: this.nextId++, kind, x: 0.12 + this.rand() * 0.76, y: -0.06, vy: (kind === 'bottle' ? 0.05 : 0.065) * (this.level.storm ? 1.3 : 1), ph: this.rand() * 6.28, grabbed: false });
   }
 
@@ -118,6 +123,7 @@ export class Voyage {
       case 'plank': this.res.wood += 1; this.events.push({ type: 'got', what: 'wood', n: 1 }); break;
       case 'barrel': this.res.wood += 1; this.res.barrel += 1; this.events.push({ type: 'got', what: 'wood', n: 1 }); break;
       case 'crate': this.res.crate += 1; this.events.push({ type: 'got', what: 'crate', n: 1 }); break;
+      case 'starfish': this.coins += STAR_COINS; this.events.push({ type: 'got', what: 'starfish', n: STAR_COINS }); break;
       case 'bottle': this.bottles += 1; this.events.push({ type: 'got', what: 'bottle', n: 1 }); break;
       default: break;
     }

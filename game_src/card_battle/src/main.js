@@ -27,7 +27,7 @@ const S = {
   how5: ['٥) مفيش وقت بيخلص — العب على مهلك وفكّر في كل كارت', '5) There is no clock — play at your own pace and think about every card'], how6: ['دمّر الطبق الطائر عشان تكسب', 'Destroy the UFO to win'],
   back: ['رجوع', 'Back'], low: ['طاقة ناقصة', 'Not enough energy'],
   spark: ['شرارة', 'Spark'], blaster: ['رامي', 'Blaster'], smash: ['مدرّع', 'Smasher'], swarm: ['سرب', 'Swarm'], turret: ['برج', 'Turret'],
-  plasma: ['موجة بلازما', 'Plasma Wave'], blackhole: ['ثقب أسود', 'Black Hole'], repair: ['مجال إصلاح', 'Repair Field'],
+  plasma: ['موجة بلازما', 'Plasma Wave'], blackhole: ['ثقب أسود', 'Black Hole'], repair: ['مجال إصلاح', 'Repair Field'], freeze: ['نبضة تجميد', 'Frost Pulse'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
   campBtn: ['🗺️ رحلة النيل', '🗺️ Nile Tour'], albumBtn: ['🏺 ألبوم المعالم', '🏺 Landmark Album'],
   campTitle: ['رحلة النيل — ٨ مبارزات', 'The Nile Tour — 8 Duels'], campSub: ['سافر على النيل من أسوان للمتحف الكبير، واكسب كل معلم!', 'Sail the Nile from Aswan to the Grand Museum and win every landmark!'],
@@ -495,7 +495,7 @@ class Game {
       case 'beam': this.beams.push({ x: e.x, y: e.y, tx: e.tx, ty: e.ty, t: 0, side: e.side }); snd.play('beam'); break;
       case 'spell': {
         this.fxs.push({ kind: e.kind, x: e.x, y: e.y, r: e.r, delay: e.delay, dur: e.dur, t: 0, n: 0 });
-        snd.play(e.kind === 'blackhole' ? 'hole' : e.kind); break;
+        snd.play(e.kind === 'blackhole' ? 'hole' : e.kind === 'freeze' ? 'repair' : e.kind); break;
       }
       case 'plasma': this._burst(e.x, e.y, 36, ['#35f0ff', '#fff', '#a0f0ff'], 6); this.shake = Math.max(this.shake, 7); break;
       case 'heal': this.parts.push({ x: e.x + (Math.random() - 0.5) * 0.6, y: e.y, z: 0.3, vx: 0, vy: 0, vz: 1.4, life: 0.8, max: 0.8, col: '#7affa0', size: 0.2, kind: 'plus' }); break;
@@ -664,6 +664,11 @@ class Game {
       g.strokeStyle = 'rgba(210,150,255,.9)'; g.lineWidth = 2.5;
       for (let arm = 0; arm < 4; arm++) { g.beginPath(); for (let i = 0; i <= 26; i++) { const k = i / 26; const an = arm * 1.57 + k * 5 - Math.max(0, act) * 4; const rr = (0.08 + 0.92 * k); const x = px + Math.cos(an) * rx * rr; const y = py + Math.sin(an) * ry * rr; if (i) g.lineTo(x, y); else g.moveTo(x, y); } g.stroke(); }
       glow(g, px, py, rx * 0.5, '#b070ff', a * 0.7);
+    } else if (f.kind === 'freeze') {
+      const a = Math.max(0, Math.min(1, f.t / 0.2, (f.delay + f.dur - f.t) / 0.5));
+      g.globalAlpha = a; const gr = g.createRadialGradient(px, py, 0, px, py, rx); gr.addColorStop(0, 'rgba(200,245,255,.5)'); gr.addColorStop(1, 'rgba(120,200,255,.12)');
+      g.fillStyle = gr; g.beginPath(); g.ellipse(px, py, rx, ry, 0, 0, TAU); g.fill();
+      g.strokeStyle = '#d8f8ff'; g.lineWidth = 3; for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3; g.beginPath(); g.moveTo(px, py); g.lineTo(px + Math.cos(an) * rx * 0.9, py + Math.sin(an) * ry * 0.9); g.stroke(); }
     } else if (f.kind === 'repair') {
       const a = Math.max(0, Math.min(1, f.t / 0.3, (f.delay + f.dur - f.t) / 0.4));
       g.globalAlpha = a; const gr = g.createRadialGradient(px, py, 0, px, py, rx); gr.addColorStop(0, 'rgba(90,255,150,.35)'); gr.addColorStop(1, 'rgba(60,255,120,.08)');

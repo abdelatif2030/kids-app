@@ -397,3 +397,8 @@ test('tournament ladder: a win unlocks exactly the next level, 1→6, and old sa
   const mid = { unlocked: 3, stars: { 1: 3, 2: 1 } };
   assert.deepEqual(normalizeSave(mid), { unlocked: 3, stars: { 1: 3, 2: 1 }, muted: false });
 });
+
+test('2026-12-18 easy aid: a wider grab for the youngest (1.3x), normal radius unchanged', () => {
+  const near = (easy) => { const c = new Chase({ level: 0, easy, seed: 3 }); c.state = 'play'; const h = c.holder; const p = c.player; h.immune = 0; p.x = h.x + 1.9; p.z = h.z; p.y = h.y; p.grabCd = 0; return c.grab(); };
+  assert.equal(near(true), true); assert.equal(near(false), false);
+});

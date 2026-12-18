@@ -102,7 +102,7 @@ export class Chase {
     const p = this.player;
     if (this.state !== 'play' || p.grabCd > 0 || p.stun > 0 || this.holder === p) return false;
     p.grabCd = 0.35;
-    if (this._canGrab(p, this.holder, GRAB_R)) { this._steal(p); return true; }
+    if (this._canGrab(p, this.holder, this.easy ? GRAB_R * 1.3 : GRAB_R)) { this._steal(p); return true; } // easy: a wider grab for little hands
     this.events.push({ type: 'whiff' });
     return false;
   }

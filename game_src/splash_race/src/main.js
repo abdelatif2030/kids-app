@@ -232,6 +232,7 @@ class Game {
     // obstacles
     const c = this.sw.course;
     c.bumpers.forEach((b, k) => { const m = makeBumper(BUMPER_COLORS[k % 3]); m.position.set(b.x, -0.4, -b.s); s.add(m); });
+    this.ringMeshes = (c.rings || []).map((r) => { const g = new THREE.Group(); g.add(new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.22, 10, 22), new THREE.MeshStandardMaterial({ color: 0xff6a3a, roughness: 0.5 })), new THREE.Mesh(new THREE.TorusGeometry(0.7, 0.225, 10, 22, Math.PI / 3), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.5 }))); g.rotation.x = Math.PI / 2; g.position.set(r.x, 0.1, -r.s); s.add(g); return g; });
     this.noodles = c.noodles.map((n) => { const m = makeNoodle(n.len); m.userData.arm.userData.dynamic = true; m.position.set(n.x, 0, -n.s); s.add(m); return m; });
     c.walls.forEach((w) => { const m = makeFloatWall(w.x0, w.x1); m.position.z = -w.s; s.add(m); });
     this.waves = c.waves.map((w) => {
@@ -679,6 +680,8 @@ class Game {
         }
         case 'leap': if (e.id === 0) { this.sound.play('leap'); this.voice.say('trick'); } break;
         case 'bonk': if (e.id === 0) { this.sound.play('bonk'); this.voice.say('bump'); this.shake = 0.35; } break;
+        case 'ring': this.sound.play('leap'); this.toast(t('ringGot'), 1.4); if (this.ringMeshes && this.ringMeshes[e.k]) this.ringMeshes[e.k].visible = false; break;
+        case 'ringSave': this.sound.play('splash'); this.toast(t('ringSave'), 1.4); break;
         case 'breath': this.sound.play('breath'); this.toast(t('breath'), 1.2); this.sound.setUnder(false); break;
         case 'slide': if (e.id === 0) { this.sound.play('slide'); this.voice.say('nitro'); this.toast(t('slide'), 1.2); } break;
         case 'splash': this.drops.splash(e.x, -e.s, e.id === 0 ? 24 : 10, 4); if (e.id === 0) this.sound.play('splash'); break;

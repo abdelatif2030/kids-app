@@ -27,10 +27,10 @@ function run(theme, round, seed = 4, easy = false) {
 }
 
 test('three rounds, longer each, with the course elements of the theme', () => {
-  assert.equal(ROUNDS.length, 6);
-  const alien = buildCourse('alien', 2, 4).els.map((e) => e.kind);
+  assert.equal(ROUNDS.length, 8);
+  const alien = [1, 2, 3, 4].flatMap((sd) => buildCourse('alien', 2, sd).els.map((e) => e.kind));
   for (const k of ['gap', 'door', 'meteor']) assert.ok(alien.includes(k), k);
-  const rhino = buildCourse('rhino', 2, 4).els.map((e) => e.kind);
+  const rhino = [1, 2, 3, 4].flatMap((sd) => buildCourse('rhino', 2, sd).els.map((e) => e.kind));
   for (const k of ['gap', 'sweeper', 'hammer', 'pad']) assert.ok(rhino.includes(k), k);
   assert.ok(buildCourse('alien', 2, 1).L > buildCourse('alien', 0, 1).L);
 });
@@ -42,6 +42,7 @@ test('a robot runner finishes every round of both games', () => {
       assert.equal(r.state, 'done');
       console.log(`${theme} round ${i + 1}: place ${r.p.place} in ${t.toFixed(0)}s, hits ${r.p.hits}, falls ${r.p.falls}, qualified ${r.qualified}`);
       assert.ok(r.p.place >= 1 && r.p.place <= 6);
+      assert.ok(r.p.falls <= 12);
     }
   }
 });
@@ -65,5 +66,41 @@ test('the countdown first, then go; the jetpack has three bursts; a fall puts th
 
 test('damaged saves load safely', () => {
   assert.equal(normalizeSave(null).unlocked, 1);
-  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 6);
+  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 8);
+});
+
+test('bubble shield: collecting one absorbs the next knock-back, easy mode starts with two', () => {
+  const kinds = new Set();
+  for (let i = 0; i < 8; i++) for (const e of buildCourse('alien', i, 9).els) kinds.add(e.kind);
+  assert.ok(kinds.has('shield'));
+  const r = new Race({ theme: 'rhino', round: 1, seed: 2, easy: true });
+  assert.equal(r.p.shield, 2);
+  while (r.state === 'count') r.step(1 / 30);
+  const h = [1, 2, 3, 4, 5, 6].flatMap((sd) => new Race({ theme: 'rhino', round: 1, seed: sd, easy: true }).els).find((e) => e.kind === 'hammer');
+  const r2 = [1, 2, 3, 4, 5, 6].map((sd) => new Race({ theme: 'rhino', round: 1, seed: sd, easy: true })).find((q) => q.els.some((e) => e.kind === 'hammer'));
+  const hh = r2.els.find((e) => e.kind === 'hammer');
+  void h;
+  while (r2.state === 'count') r2.step(1 / 30);
+  r2.p.z = hh.z; r2.p.x = hh.x; r2.p.y = 0;
+  r2.time = (2 * Math.PI - hh.phase) / hh.speed; // hammer straight above its lane
+  r2.p.z = hh.z;
+  const ev = r2.step(1 / 30);
+  assert.ok(ev.some((e) => e.type === 'block'));
+  assert.equal(r2.p.hits, 0);
+  assert.equal(r2.p.shield, 1);
+  const zb = r2.p.z; r2.step(1 / 30);
+  assert.ok(r2.p.z >= zb);
+  const n = new Race({ theme: 'rhino', round: 1, seed: 2 });
+  assert.equal(n.p.shield, 0);
+  const s = [1, 2, 3, 4, 5].map((sd) => new Race({ theme: 'rhino', round: 3, seed: sd })).find((q) => q.els.some((e) => e.kind === 'shield'));
+  const se = s.els.find((e) => e.kind === 'shield');
+  while (s.state === 'count') s.step(1 / 30);
+  s.p.z = se.z; s.p.x = se.x; s.step(1 / 30);
+  assert.equal(s.p.shield, 1);
+});
+
+test('the last round is the final: only a first place there is a win', () => {
+  const r = new Race({ theme: 'alien', round: ROUNDS.length - 1, seed: 3 });
+  assert.equal(r.cfg.qualify, 1);
+  for (let i = 0; i < ROUNDS.length - 1; i++) assert.ok(ROUNDS[i + 1].len > ROUNDS[i].len);
 });

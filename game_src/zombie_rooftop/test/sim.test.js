@@ -118,7 +118,7 @@ test('endless keeps sending bigger waves', () => {
 
 test('saves are cleaned', () => {
   const s = normalizeSave({ unlocked: 99, coins: -4, weapons: ['bomb', 'nuke'], weapon: 'nuke', stars: { 1: 3, 2: 7 }, up: { power: 9 } });
-  assert.equal(s.unlocked, 9);
+  assert.equal(s.unlocked, 10);
   assert.equal(s.coins, 0);
   assert.deepEqual(s.weapons, ['blaster', 'bomb']);
   assert.equal(s.weapon, 'blaster');
@@ -128,7 +128,7 @@ test('saves are cleaned', () => {
 });
 
 test('Cairo Rooftops anchor: Cairo roof names, light-tool ids unchanged for saves', () => {
-  assert.equal(ROOFS.length, 8);
+  assert.equal(ROOFS.length, 9);
   assert.match(ROOFS[0].en, /Downtown/);
   assert.match(ROOFS[1].ar, /الإسلامية/);
   assert.match(ROOFS[7].en, /Qaitbey/);

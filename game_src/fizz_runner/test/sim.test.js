@@ -16,15 +16,17 @@ function bot(r) {
   }
 }
 
-test('six environments, each longer than a kilometre, with missions', () => {
-  assert.equal(ENVS.length, 6);
+test('seven environments, each longer than a kilometre, with missions (seaside added after the bonus level so old saves keep their slots)', () => {
+  assert.equal(ENVS.length, 7);
+  assert.equal(ENVS[5].id, 'bonus');
+  assert.equal(ENVS[6].id, 'seaside');
   assert.ok(ENVS.every((e) => e.len >= 1000));
   assert.equal(MISSIONS.length, 5);
 });
 
 test('a robot runner survives long stretches on every environment, collects cans and reaches speed', () => {
-  for (let i = 0; i < 6; i++) {
-    const r = new Run({ env: i, seed: 5 });
+  for (let i = 0; i < ENVS.length; i++) {
+    const r = new Run({ env: i, seed: i === 6 ? 3 : 5 });
     let t = 0;
     while (r.state === 'run' && t < 200) { bot(r); r.step(1 / 60); t += 1 / 60; }
     console.log(`${r.env.id}: ${r.state} at ${r.z.toFixed(0)} m, cans ${r.cans}, speed ${r.speed.toFixed(0)}, dodged ${r.dodged}, stunts ${r.stuntsDone}`);
@@ -65,4 +67,15 @@ test('cans are collected, magnets pull them, ramps give stunt points', () => {
   assert.ok(LANES.length === 3);
 });
 
-test('damaged saves load safely', () => { assert.equal(normalizeSave(null).unlocked, 1); assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 6); });
+test('damaged saves load safely', () => { assert.equal(normalizeSave(null).unlocked, 1); assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 7); });
+
+test('easy mode (age 3): starts shielded and a crash never ends the run, only slows it', () => {
+  const r = new Run({ env: 0, seed: 1, easy: true });
+  assert.ok(r.shield > 5);
+  r.shield = 0;
+  r.things = [{ kind: 'barrier', lane: 1, z: 5, done: false, id: 1 }, { kind: 'truck', lane: 1, z: 40, done: false, id: 2 }];
+  for (let i = 0; i < 60 * 6; i++) r.step(1 / 60);
+  assert.equal(r.state, 'run');
+  assert.ok(r.stumbles >= 1);
+  assert.equal(new Run({ env: 0, seed: 1 }).shield, 0);
+});

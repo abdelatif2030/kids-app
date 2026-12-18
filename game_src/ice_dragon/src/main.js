@@ -252,7 +252,7 @@ class Game {
     });
     for (const sh of r.shrines) {
       const g = new THREE.Group();
-      g.add(mesh(geo.box, M(0x9aa8c8), 0, 0.5, 0, 1.6, 1.0, 1.6), mesh(geo.box, M(0xc8d4f0), 0, 1.5, 0, 1.1, 1.4, 1.1), mesh(geo.sphere, M(sh.kind === 'ally' ? 0x5af08a : 0xffd23a, sh.kind === 'ally' ? 0x1a8a3a : 0x8a6a00), 0, 2.5, 0, 0.7, 0.7, 0.7));
+      g.add(mesh(geo.box, M(0x9aa8c8), 0, 0.5, 0, 1.6, 1.0, 1.6), mesh(geo.box, M(0xc8d4f0), 0, 1.5, 0, 1.1, 1.4, 1.1), mesh(geo.sphere, M(sh.kind === 'ally' ? 0x5af08a : sh.kind === 'frost' ? 0x8fe0ff : 0xffd23a, sh.kind === 'ally' ? 0x1a8a3a : 0x8a6a00), 0, 2.5, 0, 0.7, 0.7, 0.7));
       g.userData.label = sprite(String(Math.ceil(sh.hp)), '#3a3a98', 0.9); g.userData.label.position.y = 3.6; g.add(g.userData.label); g.userData.hp = Math.ceil(sh.hp);
       g.position.set(sh.x, 0.3, sh.z); this.dynamic.add(g); this.shrineM.set(sh.id, g);
     }
@@ -303,6 +303,7 @@ class Game {
         case 'break': this.sound.play('break'); this.voice.say('trick'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 0.6, text: '💥' }); break;
         case 'blast': this.sound.play('blast'); if (e.n > 0) this.voice.say('nitro'); this.blastM.push({ x: e.x, z: e.z, t: 0 }); if (e.n > 0) this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: `×${e.n}` }); break;
         case 'ally': this.sound.play('ally'); this.voice.say('charge'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: '+2 🧙' }); break;
+        case 'frost': this.sound.play('triple'); this.voice.say('trick'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: '❄️' }); break;
         case 'triple': this.sound.play('triple'); this.voice.say('trick'); this.fx.push({ x: e.x, z: e.z, t: 0, life: 1, text: '🔱' }); break;
         case 'won': this._won(); break;
         default: break;

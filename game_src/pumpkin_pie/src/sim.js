@@ -6,6 +6,9 @@ import {
   COUNTER_CAP, PADS, CUSTOMER_KINDS, capacityOf,
 } from './data.js';
 
+/** Every 10th customer is a happy regular who leaves an extra tip (fixed count, nothing to lose). */
+export const VIP_EVERY = 10;
+export const VIP_TIP = 6;
 const TICK = 0.13; // seconds between two items moving
 const SPEED = 4.8;
 const RADIUS = 0.35;
@@ -261,12 +264,14 @@ export class Bakery {
           this.events.push({ type: 'buy', id: c.id });
         }
         if (c.got >= c.want) {
-          const coins = c.want * PRICE + (this.has('tables') ? TIP : 0);
+          let coins = c.want * PRICE + (this.has('tables') ? TIP : 0);
+          const vip = (this.save.served + 1) % VIP_EVERY === 0;
+          if (vip) coins += VIP_TIP;
           this.cash += coins;
           this.save.served++;
           c.state = 'leave';
           c.happy = 1.5;
-          this.events.push({ type: 'sold', id: c.id, coins, kind: c.kind });
+          this.events.push({ type: 'sold', id: c.id, coins, kind: c.kind, vip });
         }
       } else if (c.state === 'come' && there) c.state = 'wait';
     });

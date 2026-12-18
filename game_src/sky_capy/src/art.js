@@ -231,13 +231,14 @@ export function drawPickup(g, kind, x, y, s, time, cap = '') {
   if (kind === 'pearl') { ell(g, 0, 0, s * 0.32, s * 0.32, '#fff', lw); ell(g, -s * 0.08, -s * 0.08, s * 0.1, s * 0.1, '#ffd8f0'); ell(g, s * 0.05, s * 0.05, s * 0.2, s * 0.2, 'rgba(255,200,235,0.55)'); }
   else if (kind === 'feather') { g.rotate(Math.sin(time * 3 + x) * 0.5 + 0.6); poly(g, [[0, -s * 0.5], [s * 0.2, -s * 0.1], [s * 0.12, s * 0.4], [-s * 0.12, s * 0.4], [-s * 0.2, -s * 0.1]], '#5ad0a8', lw); g.strokeStyle = '#1a8a68'; g.lineWidth = lw * 0.7; g.beginPath(); g.moveTo(0, -s * 0.45); g.lineTo(0, s * 0.5); g.stroke(); }
   else if (kind === 'capsule') {
-    const col = cap === 'spread' ? '#ff9a3a' : cap === 'pierce' ? '#9a5aff' : '#3ad0ff';
+    const col = cap === 'spread' ? '#ff9a3a' : cap === 'pierce' ? '#9a5aff' : cap === 'shield' ? '#5aff9a' : '#3ad0ff';
     const pulse = 1 + Math.sin(time * 6) * 0.06; g.scale(pulse, pulse);
     ell(g, 0, 0, s * 0.62, s * 0.62, 'rgba(255,255,255,0.5)', lw); ell(g, 0, 0, s * 0.5, s * 0.5, col, lw);
     ell(g, -s * 0.15, -s * 0.18, s * 0.12, s * 0.08, 'rgba(255,255,255,0.7)');
     g.fillStyle = '#fff'; g.strokeStyle = INK; g.lineWidth = lw * 0.6;
     if (cap === 'spread') { for (const a of [-0.6, 0, 0.6]) { ell(g, Math.sin(a) * s * 0.26, -Math.cos(a) * s * 0.2 + s * 0.1, s * 0.07, s * 0.07, '#fff'); } }
     else if (cap === 'pierce') { poly(g, [[0, -s * 0.28], [s * 0.1, s * 0.1], [-s * 0.1, s * 0.1]], '#fff'); }
+    else if (cap === 'shield') { g.strokeStyle = '#fff'; g.lineWidth = lw; g.beginPath(); g.arc(0, 0, s * 0.26, 0, 6.3); g.stroke(); }
     else { for (const k of [-0.15, 0.15]) ell(g, s * k, 0, s * 0.07, s * 0.2, '#fff'); }
   }
   g.restore();

@@ -113,7 +113,7 @@ test('boss has three phases, a curtain with a wide gap, and dies', () => {
   g.step(3, {}); assert.equal(g.state, 'clear'); assert.ok(g.result.won);
 });
 
-test('a robot dodges and clears all 8 stages including bosses', () => {
+test('a robot dodges and clears all 10 stages including bosses', () => {
   let save = normalizeSave(null);
   for (let st = 1; st <= STAGES; st++) {
     const g = new Game({ stage: st, save });

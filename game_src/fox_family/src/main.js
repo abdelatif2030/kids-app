@@ -294,7 +294,7 @@ class Game {
     this.sound.setMode('menu');
     this._build(Math.min(this.save.unlocked, LEVELS.length) - 1);
     this._clear();
-    const icons = ['☀️', '🍂', '❄️', '🌾', '🍁', '🏔️'];
+    const icons = ['☀️', '🍂', '❄️', '🌾', '🍁', '🏔️', '🚂', '🧊'];
     const nodes = LEVELS.map((lv, i) => {
       const locked = i + 1 > this.save.unlocked;
       const stars = this.save.stars[lv.id] ?? 0;
@@ -309,7 +309,7 @@ class Game {
         h('div', { class: 'fx-card' },
           h('div', { style: 'font-size:calc(var(--u)*12)' }, '🦊🦊🦊'),
           h('h2', {}, t('title')),
-          h('div', { class: 'fx-map', style: 'grid-template-columns:repeat(3,calc(var(--u)*17));margin-bottom:calc(var(--u)*4)' }, nodes),
+          h('div', { class: 'fx-map', style: 'grid-template-columns:repeat(4,calc(var(--u)*17));margin-bottom:calc(var(--u)*4)' }, nodes),
           h('button', { class: 'fx-cbtn', onclick: () => this.startLevel(Math.min(this.save.unlocked, LEVELS.length) - 1) }, '▶ ', t('play')))),
       this._toastEl(),
     );

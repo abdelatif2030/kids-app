@@ -240,6 +240,12 @@ export function drawCardIcon(g, id, size) {
     g.strokeStyle = '#d8a8ff'; g.lineWidth = size * 0.04; for (let a = 0; a < 3; a++) { g.beginPath(); for (let i = 0; i < 24; i++) { const k = i / 24; const an = a * 2.09 + k * 4.4; const rr = size * (0.06 + 0.34 * k); const px = cx + Math.cos(an) * rr; const py = size * 0.52 + Math.sin(an) * rr; if (i) g.lineTo(px, py); else g.moveTo(px, py); } g.stroke(); }
     return;
   }
+  if (id === 'freeze') {
+    glow(g, cx, size * 0.5, size * 0.5, '#8fe0ff', 0.7);
+    g.strokeStyle = '#e8fbff'; g.lineWidth = size * 0.06; g.lineCap = 'round';
+    for (let k = 0; k < 3; k++) { const an = k * Math.PI / 3; g.beginPath(); g.moveTo(cx - Math.cos(an) * size * 0.34, size * 0.5 - Math.sin(an) * size * 0.34); g.lineTo(cx + Math.cos(an) * size * 0.34, size * 0.5 + Math.sin(an) * size * 0.34); g.stroke(); }
+    return;
+  }
   if (id === 'repair') {
     glow(g, cx, size * 0.5, size * 0.5, '#4aff8a', 0.6);
     g.strokeStyle = '#8affb0'; g.lineWidth = size * 0.05; g.beginPath(); g.ellipse(cx, size * 0.62, size * 0.38, size * 0.2, 0, 0, TAU); g.stroke();

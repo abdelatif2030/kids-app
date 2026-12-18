@@ -271,3 +271,13 @@ test('Certification Sweep B: every journey stop has a distinct sky/island backdr
   }
   assert.equal(seen.size, STOPS.length);
 });
+
+test('shield capsule: 8 s of no damage, keeps the current weapon, then ends', () => {
+  const run = new Run({}, 3, false);
+  run._collect({ kind: 'capsule', cap: 'spread' }, []);
+  run._collect({ kind: 'capsule', cap: 'shield' }, []);
+  assert.equal(run.weapon, 'spread'); assert.ok(run.shieldT > 7);
+  const hp = run.hp; run._hurt(10, [], 0, 0); assert.equal(run.hp, hp);
+  for (let i = 0; i < 9 * 30; i++) run.step(1 / 30, 0);
+  assert.equal(run.shieldT, 0);
+});

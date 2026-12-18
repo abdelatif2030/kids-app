@@ -35,7 +35,7 @@ class Sound extends SynthBase {
   setMode(on) { if (!on) { this.setBed(null); this.setTune(null); return; } this.setTune({ tempo: 132, beats: 16, wave: 'square', vol: 0.03, notes: [[0, 57, 1], [1, 60, 1], [2, 64, 1], [3, 60, 1], [4, 55, 1], [5, 59, 1], [6, 62, 1], [7, 59, 1], [8, 57, 1], [9, 60, 1], [10, 64, 1], [11, 69, 1], [12, 67, 1], [13, 64, 1], [14, 60, 2], [0, 33, 2], [4, 31, 2], [8, 33, 2], [12, 36, 2]] }); }
 }
 
-const WALL_COLORS = ['#3a6ae8', '#e8564a', '#7a4ad8', '#2aa88a'];
+const WALL_COLORS = ['#3a6ae8', '#e8564a', '#7a4ad8', '#2aa88a', '#e88a2a', '#d84a9a', '#2a9ae8', '#7aa82a'];
 
 class Game {
   constructor(el, config, post) {
@@ -138,7 +138,7 @@ class Game {
     const top = this.u * 18;
     const cell = Math.min(W / (g.w + 0.6), (H - top - this.u * 4) / g.h);
     const ox = (W - cell * g.w) / 2; const oy = top + ((H - top - this.u * 4) - cell * g.h) / 2;
-    const col = WALL_COLORS[this.levelIdx % 4];
+    const col = WALL_COLORS[this.levelIdx % 8];
     // walls
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
       const ch = g.map[y][x];

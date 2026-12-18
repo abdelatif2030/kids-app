@@ -3,7 +3,7 @@
 // nothing is locked, nothing costs, no timer, no failing. After three DIFFERENT tools a big "Mirror!" button appears: she twirls and
 // claps, and the child earns ONE star for finishing the makeover (never for time).
 import { h } from '../../../cozy_kit/ui.js';
-import { loadAll, makeStage, isEasy } from '../kit/kit.js';
+import { loadAll, liveArt, makeStage, isEasy } from '../kit/kit.js';
 
 export const GIRLS = ['doll_light', 'doll_dark', 'doll_straight', 'doll_red'];
 export const TOOLS = [
@@ -44,7 +44,7 @@ export class Makeover {
 export const EASY_CLIENTS = 2; // ages 2-3: two girls make the star, and two tools open the mirror
 export const EASY_NEED = 2;
 export const WISH_TOOLS = ['dress', 'bow', 'polish', 'style']; // what a client can hope for
-const POLISH = ['#ff6ab0', '#6ab8ff', '#b06aff', '#ffd23a', '#ff4a4a', '#4ae8a0', '#ff9a3a', '#ffffff'];
+const POLISH = ['#ff6ab0', '#6ab8ff', '#b06aff', '#ffd23a', '#ff4a4a', '#4ae8a0', '#ff9a3a', '#ffffff', '#40d8f0', '#c8f040', '#8a4a2a', '#2a2a5a'];
 const CSS = `
 .sl-girl{position:absolute;left:32%;bottom:calc(var(--u)*2);height:calc(var(--u)*50);width:calc(var(--u)*50*var(--ar,.6));transform:translateX(-50%);z-index:2;cursor:pointer}
 .sl-girl .base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
@@ -81,8 +81,8 @@ class Game {
 
   _build() {
     const A = this.art;
-    const bgs = [1, 2, 3, 4, 5, 6].map((i) => A[`bgp_${i}`] || null);
-    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: Object.fromEntries([1,2,3,4,5,6,7,8,9,10,11,12].map((n) => [n, this.art[`fairy_${String(n).padStart(2, '0')}`]])), title: this.en ? 'Hair salon' : 'صالون الشعر', places: PLACES, bgs, onPlace: () => {} });
+    const { bgs, fairy: fairyArt } = liveArt(A);
+    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: fairyArt, title: this.en ? 'Hair salon' : 'صالون الشعر', places: PLACES, bgs, onPlace: () => {} });
     this.girlEl = h('div', { class: 'sl-girl gk-idle', onclick: () => { this.girl = (this.girl + 1) % GIRLS.length; this._girl(); this.stage.say(this.en ? 'A new friend!' : 'صاحبة جديدة!'); } });
     this.tools = h('div', { class: 'sl-tools' }, TOOLS.map((t) => h('button', { class: 'sl-tool', 'data-tool': t.id, 'aria-label': this.en ? t.en : t.ar, onclick: () => this._pickTool(t) }, this._icon(t))));
     this.opts = h('div', { class: 'sl-opts' });

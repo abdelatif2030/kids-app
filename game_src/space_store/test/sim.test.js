@@ -153,3 +153,10 @@ test('damaged saves load safely', () => {
   }
   assert.deepEqual(normalizeSave({ unlocked: ['nope', 'rack2', 'rack2'], paid: { hyper: 9999, robot1: 3 } }).paid, { robot1: 3 });
 });
+
+test('easy mode (age 3): longer reach, coins worth half again as much', async () => {
+  const { Store, normalizeSave } = await import('../src/sim.js');
+  const mk = (easy) => { const sv = normalizeSave(null); const st = new Store(sv, 3, { easy }); st.checkouts[0].cash = 10; st.p.x = st.checkouts[0].coins.x + 1.5; st.p.z = st.checkouts[0].coins.z; for (let i = 0; i < 40; i++) st.step(0.14); return sv.coins; };
+  assert.equal(mk(false), 0, 'normal reach: 1.5 away is too far');
+  assert.ok(mk(true) >= 10, 'easy reach picks it up, with the bonus');
+});

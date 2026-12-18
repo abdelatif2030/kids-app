@@ -31,6 +31,7 @@ const ORDERS = [null, { kind: 'video', n: 3 }, { kind: 'game', n: 2 }, { kind: '
 export class Studio {
   constructor(opts = {}) {
     this.rand = rng((opts.seed ?? 3) + 5);
+    this.easy = !!opts.easy; // age 3: a much wider green zone and a slower needle
     this.cash = 0; this.stars = 0; this.rank = 0; this.total = 0; this.slop = 0; this.masterpieces = 0; this.streak = 0;
     this.up = { gpu: 0, zone: 0, needle: 0, cash: 0 };
     this.needle = { pos: 0.1, dir: 1 };
@@ -46,8 +47,8 @@ export class Studio {
 
   get hot() { return this.rank >= 2 && this.streak >= 3; }
   get mult() { return this.hot ? 2 : 1; }
-  get zoneW() { return 0.2 + this.up.zone * 0.035; }
-  get needleSpeed() { return Math.max(0.5, (0.9 + this.rank * 0.18) * (1 - this.up.needle * 0.08) * (this.event && this.event.id === 'lag' ? 0.6 : 1)); }
+  get zoneW() { return 0.2 + this.up.zone * 0.035 + (this.easy ? 0.16 : 0); }
+  get needleSpeed() { return Math.max(0.5, (0.9 + this.rank * 0.18) * (1 - this.up.needle * 0.08) * (this.event && this.event.id === 'lag' ? 0.6 : 1) * (this.easy ? 0.6 : 1)); }
   get goal() { return RANKS[this.rank].goal; }
   unlocked(kind) { return this.rank >= KINDS[kind].unlock; }
   upgradeCost(id) { const s = SHOP.find((x) => x.id === id); return this.up[id] >= s.max ? null : Math.round(s.base * s.grow ** this.up[id]); }

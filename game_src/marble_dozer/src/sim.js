@@ -47,11 +47,12 @@ export function levelDef(n, easy = false) {
   // every hole sits at the point of a V-shaped funnel (the blue guide walls of the picture) that catches the marbles pushed up toward it
   for (const h of D.holes) {
     const gap = Math.min(...D.holes.filter((o) => o !== h).map((o) => Math.abs(o.x - h.x)), 40);
-    const spread = Math.max(6, Math.min(12, gap / 2 - 1.2));
+    const spread = Math.max(2.5, Math.min(12, gap / 2 - (h.r + 0.6) - 0.6)); // neighbouring funnels must never cross (marbles got trapped in the X between them)
     const edge = (v) => Math.max(3, Math.min(AW - 3, v));
     D.walls.push({ x1: h.x - (h.r + 0.6), y1: h.y + 0.5, x2: edge(h.x - (h.r + 0.6) - spread), y2: h.y + spread + 3, move: null, funnel: true });
     D.walls.push({ x1: h.x + (h.r + 0.6), y1: h.y + 0.5, x2: edge(h.x + (h.r + 0.6) + spread), y2: h.y + spread + 3, move: null, funnel: true });
   }
+  if ([4, 6, 7, 9].includes(n)) D.time = Math.round(D.time * 1.4); // moving walls, belts and ramps take longer to master
   D.time = Math.round(D.time * 1.25); // generous: the owner's video shows quick deliveries by a person; a robot is slower
   if (easy) { D.time = Math.round(D.time * 1.3); for (const h of D.holes) h.target = Math.max(8, Math.round(h.target * 0.75)); }
   return D;
@@ -90,6 +91,35 @@ export class Game {
     for (const m of this.marbles) m.py = m.y;
   }
 
+  /** If too few marbles of a colour are left to ever fill its hole (some went round a multiplier gate), a fresh little heap rolls in from the bottom: a level can never become impossible. */
+  _refillIfShort(ev) {
+    if (this.t - (this._refillT || 0) < 3) return;
+    this.holes.forEach((h, i) => {
+      const need = h.target - this.counts[i];
+      if (need <= 0) return;
+      const alive = this.marbles.filter((m) => m.c === h.c && !m.dead).length;
+      if (alive >= Math.min(need, 5)) return;
+      const add = Math.min(need - alive, 12);
+      if (add <= 0 || this.marbles.length + add > MAX_MARBLES) return;
+      this._refillT = this.t;
+      const side = Math.ceil(Math.sqrt(add)); let k = 0;
+      const cx = clamp(h.x, 10, AW - 10), cy = AH - 26;
+      for (let a = 0; a < side && k < add; a++) for (let b = 0; b < side && k < add; b++, k++) {
+        this.marbles.push({ id: ++this.id, c: h.c, x: cx + (b - (side - 1) / 2) * MR * 2.02, y: cy + (a - (side - 1) / 2) * MR * 1.8, vx: 0, vy: 0, gates: null, py: 0, px: 0 });
+      }
+      ev.push({ type: 'refill', c: h.c, n: add });
+    });
+  }
+
+  /** True when a colour is nearly done (only the last few marbles are still needed): then stranded marbles roll home by themselves. Never earlier, so doing nothing cannot win a level. */
+  _lastFew(c) {
+    for (let i = 0; i < this.holes.length; i++) {
+      const h = this.holes[i];
+      if (h.c === c && this.counts[i] < h.target) return h.target - this.counts[i] <= Math.max(6, Math.round(h.target * 0.5));
+    }
+    return false;
+  }
+
   /** The current segment of a (possibly moving) wall. */
   _seg(w) {
     if (!w.move) return w;
@@ -112,6 +142,7 @@ export class Game {
     for (let i = 0; i < n; i++) this._sub(h, input, ev);
     this.t += dt;
     this.timeLeft -= dt;
+    if (this.state === 'play') this._refillIfShort(ev);
     if (this.state === 'play') {
       if (this.counts.every((c, i) => c >= this.holes[i].target)) { this.state = 'won'; ev.push({ type: 'won', stars: this.stars }); }
       else if (this.timeLeft <= 0) { this.timeLeft = 0; this.state = 'lost'; ev.push({ type: 'lost' }); }
@@ -153,10 +184,29 @@ export class Game {
       // belts and ramps
       for (const b of this.def.belts) if (m.x > b.x && m.x < b.x + b.w && m.y > b.y && m.y < b.y + b.h) { m.vx += b.dx * b.speed * dt * 4; m.vy += b.dy * b.speed * dt * 4; const sp = Math.hypot(m.vx, m.vy); const cap = b.speed * 1.4; if (sp > cap) { m.vx *= cap / sp; m.vy *= cap / sp; } }
       for (const r of this.def.ramps) if (m.x > r.x && m.x < r.x + r.w && m.y > r.y && m.y < r.y + r.h) { m.vx += r.dx * r.boost * dt * 3; m.vy += r.dy * r.boost * dt * 3; }
+      // a stranded marble (resting for a while) is nudged toward its own hole: a tilt of the table so a level can never be lost to one lonely marble
+      if (Math.hypot(m.vx, m.vy) < 1.2) m.idle = (m.idle || 0) + dt; else m.idle = Math.max(0, (m.idle || 0) - dt * 2);
+      if (m.idle > 4 && this._lastFew(m.c)) {
+        let hl = null; for (let i = 0; i < this.holes.length; i++) if (this.holes[i].c === m.c && this.counts[i] < this.holes[i].target) { hl = this.holes[i]; break; }
+        if (hl) {
+          // a wall between the marble and its hole: drift down and around the wall's end first
+          const free = (x, y) => !this.walls.some((wl) => { const sg = this._seg(wl); return segCross(m.x, m.y, x, y, sg.x1, sg.y1, sg.x2, sg.y2); });
+          let tx = hl.x, ty = hl.y + 7;
+          if (!free(tx, ty)) {
+            // the straight way is blocked: try sliding sideways under the funnel's lane, then going down and around
+            const lane = [[hl.x, m.y], [hl.x, Math.min(AH - 8, m.y + 12)], [m.x + (hl.x - m.x) * 0.3, Math.min(AH - 8, m.y + 25)]].find(([x, y]) => free(x, y));
+            if (lane) { tx = lane[0]; ty = lane[1]; } else { tx = m.x + (hl.x - m.x) * 0.3; ty = Math.min(AH - 8, m.y + 25); }
+          }
+          const dx = tx - m.x, dy = ty - m.y, d = Math.hypot(dx, dy) || 1; const k = Math.min(1, (m.idle - 4) / 3) * (this.easy ? 26 : 20) * (m.idle > 14 ? 1.8 : 1); m.vx += (dx / d) * k * dt; m.vy += (dy / d) * k * dt; }
+      }
       const f = Math.exp(-2.6 * dt);
       m.vx *= f; m.vy *= f;
       const sp = Math.hypot(m.vx, m.vy);
       if (sp > 34) { m.vx *= 34 / sp; m.vy *= 34 / sp; }
+      // a gentle drift away from the arena walls (a tilt of the table): a marble can never stay stuck hugging a wall or a corner where the blade cannot get behind it
+      const gap = 2.4;
+      if (m.x < MR + gap) m.vx += 16 * (1 - (m.x - MR) / gap) * dt; else if (m.x > AW - MR - gap) m.vx -= 16 * (1 - (AW - MR - m.x) / gap) * dt;
+      if (m.y > AH - MR - gap) m.vy -= 16 * (1 - (AH - MR - m.y) / gap) * dt; else if (m.y < MR + gap) m.vy += 16 * (1 - (m.y - MR) / gap) * dt;
       m.x += m.vx * dt; m.y += m.vy * dt;
     }
     this._bulldozerPush(ms, D, ev);
@@ -183,6 +233,7 @@ export class Game {
         const hl = this.holes[i];
         const dx = m.x - hl.x, dy = m.y - hl.y, dist = Math.hypot(dx, dy);
         if (m.c === hl.c) {
+          if (dist < hl.r * 7 && dist > hl.r * 2.8) { const k = 32 * (1 - (dist - hl.r * 2.8) / (hl.r * 4.2)); m.vx -= (dx / dist) * k * dt; m.vy -= (dy / dist) * k * dt; } // a soft draw over the funnel mouth
           if (dist < hl.r * 2.8 && dist > 1e-6) { const pull = 55 * (1 - dist / (hl.r * 2.8)); m.vx -= (dx / dist) * pull * dt; m.vy -= (dy / dist) * pull * dt; } // a gentle funnel toward the hole
           if (dist < hl.r * 0.85) { m.dead = true; this.counts[i]++; ev.push({ type: 'score', c: m.c, i, x: hl.x, y: hl.y }); if (this.counts[i] >= hl.target && !this.done[i]) { this.done[i] = true; ev.push({ type: 'done', c: m.c, i }); } break; }
         } else if (dist < hl.r + MR * 0.5 && dist > 1e-6) {

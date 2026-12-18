@@ -569,6 +569,7 @@ class Game {
     if (i !== this.stageIndex) this._buildScene(i);
     this.levelIndex = i;
     const shield = hasShield(this.save);
+    if (this.lotusModel) { this.scene.remove(this.lotusModel); this.lotusModel = null; }
     this.fight = new Fight({ stage: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1, shield });
     this.voice.say('count');
     this.mode = 'play';
@@ -771,6 +772,7 @@ class Game {
         this._slice(t('shieldBlock'), e.x, e.z);
         this.voice.say('shield');
         break;
+      case 'heal': this.sound.play('deflect'); this.voice.say('trick'); this._spark(e.x, 1, e.z, 14, 6); this._hearts(e.hp, f.maxHp); break;
       case 'hurt':
         this.sound.play('hurt');
         this.voice.say('bump');
@@ -902,6 +904,14 @@ class Game {
       s.visible = !!st;
       if (st) { s.position.set(st.x, 1, st.z); s.rotation.y = time * 18; }
     });
+    // the healing lotus
+    if (f.lotus && !this.lotusModel) {
+      const g = new THREE.Group();
+      for (let k = 0; k < 6; k++) { const pe = new THREE.Mesh(new THREE.SphereGeometry(0.34, 10, 8), new THREE.MeshStandardMaterial({ color: 0xff8ac8, emissive: 0x7a2050, roughness: 0.6 })); pe.scale.set(0.5, 1.2, 0.25); pe.position.set(Math.cos(k * 1.047) * 0.35, 0.5, Math.sin(k * 1.047) * 0.35); pe.rotation.set(Math.sin(k * 1.047) * 0.6, 0, -Math.cos(k * 1.047) * 0.6); g.add(pe); }
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.06, 6, 24), new THREE.MeshBasicMaterial({ color: 0xffd0ec })); ring.rotation.x = Math.PI / 2; ring.position.y = 0.08; g.add(ring);
+      this.scene.add(g); this.lotusModel = g;
+    }
+    if (this.lotusModel) { this.lotusModel.visible = !!f.lotus; if (f.lotus) { this.lotusModel.position.set(f.lotus.x, 0.05 + Math.sin(time * 3) * 0.05, f.lotus.z); this.lotusModel.rotation.y = time; } }
     // the golem
     const b = f.boss;
     if (b && this.oni) {

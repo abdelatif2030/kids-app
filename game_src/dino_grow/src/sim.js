@@ -95,6 +95,10 @@ export const LEVELS = [
   { id: 'redsea', ar: 'تلال البحر الأحمر', en: 'Red Sea Hills', sub: ['تلال البحر الأحمر فيها حفريات بحر قديم!', 'These hills hold fossils of an ancient sea!'], half: 44, start: 100, goal: 195, par: 350, obst: { kinds: ['rock', 'rock', 'tree'], n: 16 },
     boss: { power: 200, hp: 5, r: 4.6 },
     species: [['emberbug', 8], ['lavaEgg', 5], ['lizard', 6], ['swampEgg', 5], ['ankyloRed', 4], ['trikeRed', 5], ['spino', 4], ['rex', 3]] },
+  // 2026-12-18: a tenth site, Lake Qarun in Fayoum (the whale valley's neighbour): a sky-blue lake shore, a boss to finish
+  { id: 'qarun', ar: 'بحيرة قارون', en: 'Lake Qarun', sub: ['هنا قريب من الفيوم لقوا حفريات حيتان قديمة!', 'Fossils of old whales were found near Fayoum!'], half: 46, start: 110, goal: 215, par: 380, obst: { kinds: ['tree', 'rock', 'tree'], n: 16 },
+    boss: { power: 215, hp: 5, r: 4.8 },
+    species: [['mudbug', 8], ['frog', 7], ['swampEgg', 5], ['compy', 5], ['gator', 5], ['ankylo', 4], ['calf', 4], ['swampRex', 3], ['spino', 4], ['rex', 3]] },
 ];
 
 export function normalizeSave(s) {

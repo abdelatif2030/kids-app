@@ -14,7 +14,7 @@ export const ROAD = 5; // half width
 export const LANES = [-3.2, 0, 3.2];
 export const THEMES = {
   squad: { id: 'squad', levels: 16 },
-  archers: { id: 'archers', levels: 11 },
+  archers: { id: 'archers', levels: 12 },
 };
 
 export const MAX_N = 80;
@@ -308,6 +308,7 @@ export const ARCHER_SCENES = [
   { dress: 'truss', sky: 0xf8cf9a, fog: 0xecc48e, water: 0x2a6a9c, ground: 0x7d7466, bank: 0x4c4c50 }, // 9 Imbaba — railway steel truss
   { dress: 'highway', sky: 0xffdaa6, fog: 0xf4ce98, water: 0x2a6e9e, ground: 0x8a8474, bank: 0x5c5c58 }, // 10 6th of October — elevated highway over the city
   { dress: 'cablestay', sky: 0xffe2b4, fog: 0xf8d8a8, water: 0x2270aa, ground: 0x94a086, bank: 0x686864 }, // 11 Tahya Misr — cable-stayed pylons
+  { dress: 'pyramids', sky: 0xffc8a0, fog: 0xf0bc90, water: 0x2468a0, ground: 0xc4a86c, bank: 0x6a5a4a }, // 12 Giza corniche — the pyramids at golden hour (2026-12-18)
 ];
 
 /** The scene for a level (clamped). Every level of a game has its own. */

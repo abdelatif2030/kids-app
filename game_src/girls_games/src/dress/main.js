@@ -3,7 +3,7 @@
 // No locks, coins, timers or failing. When she has a dress, shoes and a crown a big "Party!" button appears: she twirls, confetti,
 // and ONE star for finishing the outfit (never for time). Pictures from the owner's sheets with a code-drawn fallback.
 import { h } from '../../../cozy_kit/ui.js';
-import { loadAll, makeStage, isEasy } from '../kit/kit.js';
+import { loadAll, liveArt, makeStage, isEasy } from '../kit/kit.js';
 
 export const PLACES = [
   { ar: 'غرفة القلعة', en: 'Castle room', emoji: '🏰' },
@@ -19,12 +19,13 @@ export const CATS = [
   { id: 'crown', ar: 'التاج', en: 'Crown', emoji: '👑', pre: 'crown_', count: 12 },
   { id: 'bow', ar: 'فيونكة', en: 'Bow', emoji: '🎀', pre: 'bow_', count: 12 },
   // «سحر»: 12 sparkly extras drawn in code (no pictures). The tab opens after the FIRST finished look (nothing is ever lost or locked again).
-  { id: 'magic', ar: 'سحر', en: 'Magic', emoji: '✨', pre: 'magic_', count: 12, code: true },
+  { id: 'magic', ar: 'سحر', en: 'Magic', emoji: '✨', pre: 'magic_', count: 20, code: true },
 ];
 /** The magic extras: emoji + where they sit on the doll (back = behind her, hand, neck, face, head, aura = around her). */
 export const MAGIC = [
   { e: '🦋', at: 'back' }, { e: '🪽', at: 'back' }, { e: '🪄', at: 'hand' }, { e: '🌟', at: 'hand' }, { e: '🎈', at: 'hand' }, { e: '🧸', at: 'hand' },
   { e: '👜', at: 'hand' }, { e: '📿', at: 'neck' }, { e: '🕶️', at: 'face' }, { e: '🌸', at: 'head' }, { e: '💫', at: 'aura' }, { e: '🌈', at: 'aura' },
+  { e: '🦄', at: 'back' }, { e: '🧚', at: 'back' }, { e: '🔮', at: 'hand' }, { e: '🌷', at: 'hand' }, { e: '💎', at: 'neck' }, { e: '👓', at: 'face' }, { e: '🎀', at: 'head' }, { e: '✨', at: 'aura' },
 ];
 export const SHOW = 3; // a fashion show: THREE finished looks make ONE star (ages 2-3: EASY_SHOW)
 export const EASY_SHOW = 2;
@@ -105,8 +106,8 @@ class Game {
 
   _build() {
     const A = this.art;
-    const bgs = [1, 2, 3, 4, 5, 6].map((i) => A[`bgp_${i}`] || null);
-    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: Object.fromEntries([1,2,3,4,5,6,7,8,9,10,11,12].map((n) => [n, this.art[`fairy_${String(n).padStart(2, '0')}`]])), title: this.en ? 'Dress up Nour' : 'ألبسي نور', places: PLACES, bgs, onPlace: () => { this._tray(); } });
+    const { bgs, fairy: fairyArt } = liveArt(A);
+    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: fairyArt, title: this.en ? 'Dress up Nour' : 'ألبسي نور', places: PLACES, bgs, onPlace: () => { this._tray(); } });
     this.layer = this.stage.layer;
     this.dollEl = h('div', { class: 'dr-doll gk-idle', onclick: () => { this.doll = (this.doll + 1) % DOLLS.length; this._doll(); this.stage.say(this.en ? 'A new princess!' : 'أميرة جديدة!'); } });
     this.layer.append(this.dollEl);

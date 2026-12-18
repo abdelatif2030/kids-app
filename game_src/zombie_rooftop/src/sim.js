@@ -34,6 +34,8 @@ export const ROOFS = [
   { id: 6, ar: 'أسطح إسكندرية الشتوية', en: 'Alexandria Winter Roofs', look: 'snow', W: 8, D: 10.5, waves: [[18, 8, 2], [20, 8, 2], [20, 10, 3], [22, 12, 3]], tanks: 4, vents: 3, crate: { wave: 1, weapon: 'fireworks' }, tip: 'crowd', face: 'brute' },
   { id: 7, ar: 'برج المنتزه', en: 'Montazah Tower', look: 'helipad', W: 8.5, D: 11, waves: [[20, 10, 2], [22, 10, 3], [24, 12, 3], [26, 14, 4]], tanks: 4, vents: 2, crate: { wave: 0, weapon: 'fireworks' }, tip: 'pad', face: 'sprinter' },
   { id: 8, ar: 'سطح قلعة قايتباي', en: 'Qaitbey Citadel Roof', look: 'clock', W: 8.5, D: 11, waves: [[20, 10, 2], [22, 12, 3], [24, 12, 4], [18, 10, 2, 1]], tanks: 4, vents: 2, crate: { wave: 0, weapon: 'fireworks' }, tip: 'king', face: 'king' },
+  // 2026-12-18: a ninth roof (same look as Montazah tower, a longer fight with a second king)
+  { id: 9, ar: 'سطح برج القاهرة', en: 'Cairo Tower Roof', look: 'helipad', W: 9, D: 11.5, waves: [[22, 10, 3], [24, 12, 4], [26, 14, 4], [20, 12, 3, 1]], tanks: 5, vents: 3, tip: 'king', face: 'king' },
 ];
 
 /** Perks offered at a level up; they last for this roof only (like the video: "Pick one for this roof"). */

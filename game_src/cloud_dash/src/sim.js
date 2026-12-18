@@ -122,7 +122,7 @@ export function generateLevel(n, seed, easy = false) {
   if (spec.bar) kinds.push('bar');
   if (spec.gap) kinds.push('gap', 'crumble');
   if (spec.spike) kinds.push('spike');
-  let z = 34; // a calm start
+  let z = easy ? 64 : 34; // a calm start (twice as long for the youngest)
   let wallEnd = 0;
   let lastPower = 0;
   while (z < finishZ - 30) {

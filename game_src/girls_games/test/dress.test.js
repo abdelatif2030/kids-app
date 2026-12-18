@@ -50,6 +50,6 @@ test('easy mode (ages 2-3): two looks make the star; surprise outfit is always c
   for (let look = 1; look <= EASY_SHOW; look++) { o.surprise(() => 0.5); assert.equal(o.complete, true); assert.equal(o.party(), look < EASY_SHOW ? 'look' : 'star'); o.reset(); }
   assert.equal(o.stars, 1);
   o.surprise(() => 0.999999); assert.ok(o.worn.dress >= 1 && o.worn.dress <= 24);
-  assert.equal(MAGIC.length, 12); assert.equal(CATS.find((c) => c.id === 'magic').count, 12);
+  assert.equal(MAGIC.length, 20); assert.equal(CATS.find((c) => c.id === 'magic').count, 20); assert.ok(MAGIC.every((m) => ['back', 'hand', 'neck', 'face', 'head', 'aura'].includes(m.at)));
   o.wear('magic', 3); assert.equal(o.worn.magic, 3); o.reset(); assert.equal(o.worn.magic, 0);
 });

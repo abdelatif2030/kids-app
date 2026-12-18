@@ -64,11 +64,12 @@ function rnd(s) {
 const dmgScale = (vn) => clamp(vn / 30, 0.3, 1.8);
 const hyp = Math.hypot;
 
-export function createState(level = 1, { seed = 1, up = {} } = {}) {
+/** easy (age 3): the heroes take half the damage; everything else is the same. */
+export function createState(level = 1, { seed = 1, up = {}, easy = false } = {}) {
   const lv = LEVELS[level - 1];
   const s = {
     level, seed: (seed * 2654435761) >>> 0 || 1, t: 0, pt: 0, phase: 'aim', turn: 1, bodies: [], proj: [], pools: [], blocks: [],
-    nextId: 1, cd: {}, ev: [], shot: null, eq: [], eTimer: 0, kills: 0, dealt: 0, taken: 0, coins: 0, boss: lv.boss, show: !!lv.show, stars: 0, gala: 20,
+    nextId: 1, cd: {}, ev: [], shot: null, eq: [], eTimer: 0, kills: 0, dealt: 0, taken: 0, coins: 0, boss: lv.boss, show: !!lv.show, stars: 0, gala: 20, easy: !!easy,
   };
   for (const id of HERO_ORDER) {
     const d = HEROES[id]; const u = up[id] || {};
@@ -141,7 +142,7 @@ function hurtFoe(s, f, dmg, src) {
 }
 function hurtHero(s, h, dmg) {
   if (!h.alive) return;
-  dmg = Math.max(1, Math.round(dmg * h.def));
+  dmg = Math.max(1, Math.round(dmg * h.def * (s.easy ? 0.5 : 1)));
   h.hp -= dmg; s.taken += dmg;
   s.gala = Math.min(100, s.gala + dmg * 0.25);
   s.ev.push({ t: 'dmg', x: h.x, y: h.y - h.r, v: dmg, side: 'hero', id: h.id });

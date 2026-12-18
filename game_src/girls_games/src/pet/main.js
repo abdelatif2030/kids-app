@@ -3,7 +3,7 @@
 // The character shows how it feels (hungry, muddy, towel, sleepy) and gets happy; nothing can go wrong, no timers, locks or coins.
 // When all four steps are done it gives a big hug and the child earns ONE star for finishing the round (never for time).
 import { h } from '../../../cozy_kit/ui.js';
-import { loadAll, makeStage, isEasy, NUM_AR, NUM_EN } from '../kit/kit.js';
+import { loadAll, liveArt, makeStage, isEasy, NUM_AR, NUM_EN } from '../kit/kit.js';
 
 export const CHARS = [
   { id: 'baby', ar: 'بيبي', en: 'Baby', emoji: '👶' },
@@ -84,8 +84,8 @@ class Game {
   _t(pair) { return this.en ? pair[1] : pair[0]; }
 
   _build() {
-    const A = this.art; const bgs = [1, 2, 3, 4, 5, 6].map((i) => A[`bgp_${i}`] || null);
-    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: Object.fromEntries([1,2,3,4,5,6,7,8,9,10,11,12].map((n) => [n, this.art[`fairy_${String(n).padStart(2, '0')}`]])), title: this.en ? 'Baby & pet' : 'بيبي وصاحبها', places: PLACES, bgs, onPlace: () => {} });
+    const A = this.art; const { bgs, fairy: fairyArt } = liveArt(A);
+    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: fairyArt, title: this.en ? 'Baby & pet' : 'بيبي وصاحبها', places: PLACES, bgs, onPlace: () => {} });
     this._pick();
   }
 

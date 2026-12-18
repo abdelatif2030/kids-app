@@ -206,3 +206,8 @@ test('old-save migration: a full old (10-level) save keeps every star and coin',
   const fresh = normalizeSave(null);
   assert.equal(fresh.unlocked, 1); assert.deepEqual(fresh.stars, {});
 });
+
+test('easy mode (age <= 4) gives two spare vikings; normal queue is untouched', () => {
+  const a = new Battle(0, {}); const e = new Battle(0, { easy: true });
+  assert.equal(e.queue.length, a.queue.length + 2);
+});

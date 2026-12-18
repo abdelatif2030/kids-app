@@ -91,3 +91,23 @@ test('Siwa Honey anchor: title and win line placed in Siwa Oasis', () => {
   assert.ok(main.includes("title: ['عسل سيوة', 'Siwa Honey']"));
   assert.ok(main.includes('واحة سيوة'));
 });
+
+test('easy mode (age 3): shorter goal, patient customers, longer reach', () => {
+  const e = new Farm({ seed: 2, easy: true }); const n = new Farm({ seed: 2 });
+  assert.ok(e.goal < n.goal);
+  assert.ok(e.reach > n.reach);
+  for (let i = 0; i < 200; i++) { e.step(0.1); n.step(0.1); }
+  assert.ok(e.customers.every((c) => c.max > 38), 'easy customers wait longer');
+  assert.equal(e.left, 0, 'nobody leaves in the first 20 s');
+  e.earned = e.goal - 1; e.applySnapshot({ cash: 0, earned: 1400, served: 0, left: 0, bag: 4, hives: [true, true, false, false, false, false], machine2: false, conveyor: false, cashPile: 0 });
+  assert.ok(e.earned < e.goal, 'a hard-mode save never instantly wins in easy mode');
+});
+
+test('honey festival: the 10th customer pays double', async () => {
+  const { FESTIVAL_EVERY } = await import('../src/sim.js');
+  const f = new Farm({ seed: 2 });
+  f.served = FESTIVAL_EVERY - 1; f.customers = [{ id: 1, patience: 38, max: 38, hue: 0 }]; f.me.x = SPOTS.counter.x; f.me.y = SPOTS.counter.y; f.me.crates = 1;
+  const ev = f.step(0.05);
+  const sale = ev.find((e) => e.type === 'sale');
+  assert.ok(sale && sale.festival && sale.pay >= 48);
+});

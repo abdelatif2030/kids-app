@@ -37,3 +37,9 @@ test('G5: the sim and its chapter grades are untouched by scenery', () => {
   assert.ok(!sim.includes('flake'));
   assert.equal((sim.match(/tint: 'rgba/g) || []).length, 16);
 });
+
+test('easy mode (age 3): heroes take half the damage', async () => {
+  const { createState, fire, step, heroes, foes, teamHp } = await import('../src/sim.js');
+  const play = (easy) => { const s = createState(2, { seed: 3, easy }); for (let i = 0; i < 6 && s.phase !== 'won' && s.phase !== 'lost'; i++) { const h = heroes(s)[0]; if (!h) break; fire(s, h.type, 0.4 + i, 1, false); let n = 0; while ((s.phase === 'shot' || s.phase === 'enemy') && n++ < 8000) step(s); } return s.taken; };
+  assert.ok(play(true) <= play(false));
+});

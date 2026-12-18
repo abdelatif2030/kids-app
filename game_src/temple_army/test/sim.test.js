@@ -187,7 +187,7 @@ const fp = (d) => fnv(JSON.stringify({ id: d.id, name: d.name, map: d.map, start
 
 test('Phase 2G freeze: the original six levels are byte-identical (ids, order, data)', () => {
   assert.deepEqual(LEVELS.slice(0, 6).map(fp), ['5bc4b171', '9b608079', '7eaf13e0', '93eadbb2', '7e412af7', 'cdd2b4fa']);
-  assert.deepEqual(LEVELS.map((d) => d.id), [1, 2, 3, 4, 5, 6, 7, 8], 'append-only: two new levels at the end');
+  assert.deepEqual(LEVELS.map((d) => d.id), [1, 2, 3, 4, 5, 6, 7, 8, 9], "append-only: new levels at the end");
 });
 
 test('Phase 2G: Karnak level 7 really has two floors joined by one staircase each', () => {
@@ -243,7 +243,7 @@ test('Phase 2G: an old 6-level save migrates — progress kept, new levels appen
   const old = { unlocked: 4, stars: [3, 2, 1, 0, 0, 0], best: [50, 40, 30, 0, 0, 0], coins: 77, skin: 'sand', skins: ['sand'], up: { start: 1, power: 0, speed: 0 } };
   const s = normalizeSave(old);
   assert.equal(s.stars.length, LEVELS.length); assert.equal(s.best.length, LEVELS.length);
-  assert.deepEqual(s.stars.slice(0, 6), [3, 2, 1, 0, 0, 0]); assert.deepEqual(s.stars.slice(6), [0, 0]);
+  assert.deepEqual(s.stars.slice(0, 6), [3, 2, 1, 0, 0, 0]); assert.deepEqual(s.stars.slice(6), [0, 0, 0]);
   assert.equal(s.unlocked, 4); assert.equal(s.coins, 77); assert.equal(s.up.start, 1);
   const done = normalizeSave({ unlocked: 7, stars: [3, 3, 3, 3, 3, 3] }); // finished the old campaign
   assert.equal(done.unlocked, 7, 'a finished old campaign unlocks the new Karnak 2-floor level, not the finale');

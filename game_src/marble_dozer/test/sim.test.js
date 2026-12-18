@@ -2,38 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Game, levelDef, LEVELS, AW, AH, MR, normalizeSave } from '../src/sim.js';
 
-/** A robot: picks the nearest marble of a colour still needed, gets behind it and pushes it to its hole. */
-export function bot(g, dt = 1 / 60) {
-  const D = g.dz;
-  // the colour with the most still to deliver whose marbles are not already near the hole
-  let best = null;
-  g.holes.forEach((h, i) => {
-    const need = h.target - g.counts[i];
-    if (need <= 0) return;
-    for (const m of g.marbles) {
-      if (m.c !== h.c) continue;
-      const dh = Math.hypot(m.x - h.x, m.y - h.y);
-      const dd = Math.hypot(m.x - D.x, m.y - D.y);
-      const score = dd + dh * 0.3 - (g.holes[i].target - g.counts[i]) * 0.05;
-      if (!best || score < best.score) best = { m, h, score };
-    }
-  });
-  if (!best) return { sx: 0, sy: 0 };
-  const { m, h } = best;
-  let ux = h.x - m.x, uy = h.y - m.y;
-  const ul = Math.hypot(ux, uy) || 1; ux /= ul; uy /= ul;
-  // am I behind the marble (on the far side from the hole) and roughly on the line?
-  const rx = D.x - m.x, ry = D.y - m.y;
-  const along = rx * ux + ry * uy; // negative = behind
-  const across = -rx * uy + ry * ux;
-  let tx, ty;
-  if (along < -2.2 && along > -9 && Math.abs(across) < 2.6) { tx = h.x; ty = h.y; } // push toward the hole
-  else { tx = m.x - ux * 5.5 - 0; ty = m.y - uy * 5.5; if (along > -3 || Math.abs(across) > 5) { /* swing around */ tx += -uy * (across > 0 ? 3 : -3); ty += ux * (across > 0 ? 3 : -3); } }
-  const dx = tx - D.x, dy = ty - D.y, dl = Math.hypot(dx, dy) || 1;
-  return { sx: dx / dl, sy: dy / dl };
-}
+import { makeBot } from './bot.js';
 
 function play(g, maxSec) {
+  const bot = makeBot();
   let t = 0;
   while (g.state === 'play' && t < maxSec) { g.step(1 / 60, bot(g)); t += 1 / 60; }
   return t;
@@ -149,4 +121,47 @@ test('a won level gives 1-3 stars by the time left, and a "done" event fires onc
 test('save normalising is safe', () => {
   assert.deepEqual(normalizeSave(null), { unlocked: 1, stars: {}, muted: false });
   assert.equal(normalizeSave({ unlocked: 99 }).unlocked, LEVELS);
+});
+
+test('WINNABLE: a herding robot (test/bot.js, far clumsier than a child) wins every level, normal and easy, within 3x the time budget on at least one of three seeds; doing nothing never wins', () => {
+  for (const easy of [false, true]) for (let n = 1; n <= LEVELS; n++) {
+    let won = false, last = '';
+    for (const seed of [1, 3, 4]) {
+      const g = new Game(n, seed, easy);
+      const bot = makeBot();
+      let t = 0;
+      while (g.state !== 'won' && t < g.def.time * 3) { g.step(1 / 60, bot(g)); if (g.state === 'lost') { g.state = 'play'; g.timeLeft = 999; } t += 1 / 60; }
+      last = `${JSON.stringify(g.counts)} of ${JSON.stringify(g.holes.map((h) => h.target))} after ${t.toFixed(0)}s (budget ${g.def.time}s)`;
+      if (g.state === 'won') { won = true; break; }
+    }
+    assert.ok(won, `level ${n}${easy ? ' easy' : ''}: ${last}`);
+    const idle = new Game(n, 1, easy);
+    for (let i = 0; i < (idle.def.time + 5) * 60 && idle.state === 'play'; i++) idle.step(1 / 60, {});
+    assert.equal(idle.state, 'lost', `level ${n}${easy ? ' easy' : ''} must not be won by doing nothing`);
+  }
+});
+
+test('neighbouring funnels never cross, so no marble can be trapped between two funnels', () => {
+  const inter = (a, b) => {
+    const d1x = a.x2 - a.x1, d1y = a.y2 - a.y1, d2x = b.x2 - b.x1, d2y = b.y2 - b.y1, den = d1x * d2y - d1y * d2x;
+    if (Math.abs(den) < 1e-9) return false;
+    const t = ((b.x1 - a.x1) * d2y - (b.y1 - a.y1) * d2x) / den, u = ((b.x1 - a.x1) * d1y - (b.y1 - a.y1) * d1x) / den;
+    return t >= 0 && t <= 1 && u >= 0 && u <= 1;
+  };
+  for (let n = 1; n <= LEVELS; n++) {
+    const f = levelDef(n).walls.filter((w) => w.funnel);
+    for (let i = 0; i < f.length; i++) for (let j = i + 1; j < f.length; j++) assert.ok(!inter(f[i], f[j]), `level ${n}: funnels ${i} and ${j} cross`);
+  }
+});
+
+test('a colour that ran short (marbles went round a multiplier gate) is refilled; the last few resting marbles are nudged home, earlier ones are not', () => {
+  const g = new Game(1, 9);
+  g.marbles.length = 0;
+  let refilled = false;
+  for (let i = 0; i < 400; i++) for (const e of g.step(1 / 60, {})) if (e.type === 'refill') refilled = true;
+  assert.ok(refilled && g.marbles.length >= 5, 'a new heap arrived');
+  const g2 = new Game(1, 3);
+  assert.equal(g2._lastFew(0), false, 'at the start nothing is nudged: doing nothing cannot win');
+  g2.counts[0] = g2.holes[0].target - 3;
+  assert.equal(g2._lastFew(0), true);
 });

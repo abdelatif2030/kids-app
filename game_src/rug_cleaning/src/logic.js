@@ -87,13 +87,18 @@ export function normalizeSave(raw) {
 
 export const starsFor = (clean) => (clean >= 0.9 ? 3 : clean >= 0.75 ? 2 : clean >= 0.4 ? 1 : 0);
 
-export function payout(def, clean, time, water) {
+/** Every 5th rug (jobsBefore counts rugs finished earlier) is for a regular client who adds a 30% thank-you tip, if the rug got at least a star. */
+export const TIP_EVERY = 5;
+export const TIP_PCT = 0.3;
+export function payout(def, clean, time, water, jobsBefore = null) {
   const base = Math.round(def.reward * (0.3 + 0.7 * clean));
   const sf = clamp(1 - (time - def.parTime * 0.7) / def.parTime, 0, 1);
   const wf = clamp(1 - (water - def.parWater * 0.8) / def.parWater, 0, 1);
   const speed = Math.round(def.reward * 0.25 * sf * clean);
   const wat = Math.round(def.reward * 0.2 * wf * clean);
-  return { base, speed, water: wat, total: base + speed + wat, stars: starsFor(clean) };
+  const stars = starsFor(clean);
+  const tip = jobsBefore !== null && stars >= 1 && (jobsBefore + 1) % TIP_EVERY === 0 ? Math.round(def.reward * TIP_PCT) : 0;
+  return { base, speed, water: wat, tip, total: base + speed + wat + tip, stars };
 }
 
 // ---------- gestures (pure so they can be tested) ----------

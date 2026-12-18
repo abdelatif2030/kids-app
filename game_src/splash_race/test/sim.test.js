@@ -203,3 +203,30 @@ test('P2H voices: stamp album listen buttons play each earned round fact (main.j
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(main.includes("playClip(stampClipName(e), en ? e.fact.en : e.fact.ar)"), 'stamp card has a tap-to-listen button');
 });
+
+test('life rings: every course has them, picking one up saves the next bump, easy mode starts with one', () => {
+  for (const [k] of ROUNDS.entries()) {
+    const w = new Swim({ round: k, seed: 3 });
+    assert.ok(w.course.rings.length >= 3);
+    assert.ok(w.course.rings.every((r) => r.s > 20 && r.s < w.round.len && Math.abs(r.x) < HALF));
+  }
+  const w = new Swim({ round: 0, seed: 3 });
+  assert.equal(w.player.ring, 0);
+  w.state = 'race';
+  const r0 = w.course.rings[0];
+  w.player.s = r0.s; w.player.x = r0.x;
+  w._obstacles(w.player);
+  assert.equal(w.player.ring, 1);
+  assert.ok(r0.got);
+  const bonks = w.bonks;
+  w._bonk(w.player, 'bumper', 1);
+  assert.equal(w.bonks, bonks);
+  assert.equal(w.player.ring, 0);
+  assert.equal(w.player.stun, 0);
+  w._bonk(w.player, 'bumper', 1); // the grace second: nothing happens
+  assert.equal(w.bonks, bonks);
+  w.player.grace = 0;
+  w._bonk(w.player, 'bumper', 1);
+  assert.equal(w.bonks, bonks + 1);
+  assert.equal(new Swim({ round: 0, seed: 3, easy: true }).player.ring, 1);
+});

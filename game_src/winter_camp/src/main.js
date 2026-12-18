@@ -162,7 +162,8 @@ class Game {
     this.hintEl = h('div', { class: 'wc-hint', style: 'top:calc(var(--u)*31)' });
     this.hireBtn = h('button', { class: 'wc-bld', onclick: () => { if (this.c.hireHelper()) this.sound.play('hire'); else this.hint(t('need'), 1500); } }, h('i', {}, '🧑‍🚒'), h('span', {}, t('hire')), h('small', {}, ''));
     this.bagBtn = h('button', { class: 'wc-bld', onclick: () => { if (this.c.upgradeBag()) this.sound.play('hire'); else this.hint(t('need'), 1500); } }, h('i', {}, '🎒'), h('span', {}, t('bag')), h('small', {}, ''));
-    this.layer.append(top, top2, top3, this.hintEl, h('div', { class: 'wc-bot' }, this.hireBtn, this.bagBtn));
+    this.bootsBtn = h('button', { class: 'wc-bld', onclick: () => { if (this.c.upgradeBoots()) this.sound.play('hire'); else this.hint(t('need'), 1500); } }, h('i', {}, '🥾'), h('span', {}, t('boots')), h('small', {}, ''));
+    this.layer.append(top, top2, top3, this.hintEl, h('div', { class: 'wc-bot' }, this.hireBtn, this.bagBtn, this.bootsBtn));
     this._soundPill();
     this.hint(t('chopHint'), 4000);
     this.said = {};
@@ -240,6 +241,10 @@ class Game {
     const bc = c.nextBagCost;
     this.hireBtn.querySelector('small').textContent = hc === null ? '✓' : `🪙 ${num(hc)}`;
     this.bagBtn.querySelector('small').textContent = bc === null ? '✓' : `🪙 ${num(bc)}`;
+    const kc = c.nextBootsCost;
+    this.bootsBtn.querySelector('small').textContent = kc === null ? '✓' : `🪙 ${num(kc)}`;
+    this.bootsBtn.classList.toggle('can', kc !== null && c.coins >= kc);
+    this.bootsBtn.classList.toggle('done', kc === null);
     this.hireBtn.classList.toggle('can', hc !== null && c.coins >= hc);
     this.bagBtn.classList.toggle('can', bc !== null && c.coins >= bc);
     this.hireBtn.classList.toggle('done', hc === null);

@@ -8,8 +8,8 @@ import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 
 const THEME = {
-  alien: { id: 'alien', glob: 'AlienSky', prefix: 'as', title: ['زومي في الفضا', 'Zoomi in Space'], icon: '👽', sky: 0x2a1060, fog: 0x4a2a90, panel: ['#7a3ad8', '#3a1a88'], accent: '#7affc8', end: ['الصاروخ', 'Rocket'], names: ['جزر الإقلاع', 'حقل النيازك', 'سباق الصاروخ', 'مدار الأقمار', 'عاصفة الشهب', 'قلب المجرة'] },
-  rhino: { id: 'rhino', glob: 'RhinoSummit', prefix: 'rs', title: ['كركوز والغيوم', 'Karkoz in the Clouds'], icon: '🦏', sky: 0x7ac8ff, fog: 0xbfe8ff, panel: ['#4a9ad8', '#1a5aa8'], accent: '#ffd23a', end: ['البوابة الدهبية', 'Golden gate'], names: ['سحب الصباح', 'ممر المطارق', 'قمة البوابة الدهبية', 'جسر الغيوم', 'ريح الجبال', 'قمة العمالقة'] },
+  alien: { id: 'alien', glob: 'AlienSky', prefix: 'as', title: ['زومي في الفضا', 'Zoomi in Space'], icon: '👽', sky: 0x2a1060, fog: 0x4a2a90, panel: ['#7a3ad8', '#3a1a88'], accent: '#7affc8', end: ['الصاروخ', 'Rocket'], names: ['جزر الإقلاع', 'حقل النيازك', 'سباق الصاروخ', 'مدار الأقمار', 'عاصفة الشهب', 'قلب المجرة', 'محطة النجوم', 'سباق الكواكب'] },
+  rhino: { id: 'rhino', glob: 'RhinoSummit', prefix: 'rs', title: ['كركوز والغيوم', 'Karkoz in the Clouds'], icon: '🦏', sky: 0x7ac8ff, fog: 0xbfe8ff, panel: ['#4a9ad8', '#1a5aa8'], accent: '#ffd23a', end: ['البوابة الدهبية', 'Golden gate'], names: ['سحب الصباح', 'ممر المطارق', 'قمة البوابة الدهبية', 'جسر الغيوم', 'ريح الجبال', 'قمة العمالقة', 'سلالم السحاب', 'قمة العالم'] },
 };
 
 const S = {
@@ -18,6 +18,7 @@ const S = {
   jump: ['قفز', 'JUMP'], jet: ['جيت', 'JET'], place: ['المركز', 'Place'], qualified: ['عدّيت للجولة الجاية!', 'You qualified!'],
   notq: ['قرّبت! لازم تبقى في أول ', 'So close! You need the top '], win: ['كسبت السباق! 🏆', 'You won the race! 🏆'], go: ['انطلق!', 'GO!'],
   locked: ['خلّص الجولة اللي قبلها', 'Finish the round before'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  shieldHint: ['فقاعة حماية! بتحميك من خبطة', 'Bubble shield! It saves you from one bump'],
   jetHint: ['لو وقعت قريب من الحافة دوس جيت!', 'Missed a jump? Tap JET!'], win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
 };
 const I = makeI18n(S);
@@ -258,6 +259,8 @@ class Game {
     this.rivalMeshes = race.rivals.map((rv, i) => { const m = makeRunner(th.id, [0xff7a3a, 0x3ac8e8, 0xe8e83a, 0xe83ae8, 0x7ae83a][i % 5]); this.actors.add(m); return m; });
     this.me = makeRunner(th.id, al ? 0x5af0a0 : 0x9aa0b0);
     this.actors.add(this.me);
+    this.bubble = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.3 }), 0, 1.1, 0, 2.4, 2.4, 2.4);
+    this.bubble.visible = false; this.me.add(this.bubble);
   }
 
   _make(e, al) {
@@ -291,6 +294,8 @@ class Game {
       g.add(t);
     } else if (e.kind === 'boost') {
       g.add(mesh(geo.sphere, B(0xffe04a), e.x, 1.3, 0, 0.9, 0.9, 0.9), mesh(geo.torus, B(0xffffff), e.x, 1.3, 0, 1.5, 1.5, 1.5));
+    } else if (e.kind === 'shield') {
+      g.add(mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.55 }), e.x, 1.4, 0, 1.7, 1.7, 1.7), mesh(geo.torus, B(0xffffff), e.x, 1.4, 0, 1.9, 1.9, 1.9));
     } else if (e.kind === 'pad') {
       g.add(mesh(geo.cyl, M(0x3ac8ff, 0x1a88c0), e.x, 0.1, 0, e.rad * 2.2, 0.2, e.rad * 2.2), mesh(geo.cyl, M(0xffffff), e.x, 0.22, 0, e.rad * 1.2, 0.1, e.rad * 1.2));
     } else if (e.kind === 'tube') {
@@ -383,11 +388,11 @@ class Game {
   _finish() {
     const p = this.p; const r = this.race; const ar = I.getLang() !== 'en';
     const q = r.qualified;
-    const final = this.round === 2;
+    const final = this.round === ROUNDS.length - 1;
     if (q) {
       const st = r.p.place === 1 ? 3 : r.p.place <= 2 ? 2 : 1;
       this.save.stars[this.round + 1] = Math.max(this.save.stars[this.round + 1] || 0, st);
-      this.save.unlocked = Math.max(this.save.unlocked, Math.min(3, this.round + 2));
+      this.save.unlocked = Math.max(this.save.unlocked, Math.min(ROUNDS.length, this.round + 2));
       if (final && r.won) this.save.wins += 1;
     }
     this.post({ type: 'save', save: this.save });
@@ -422,6 +427,8 @@ class Game {
         case 'jump': this.sound.play('jump'); break;
         case 'land': this.sound.play('land'); break;
         case 'ring': this.sound.play('ring'); this.fx.push({ t: 0, life: 0.8, text: '⚡' }); break;
+        case 'shield': this.sound.play('power'); this.fx.push({ t: 0, life: 0.8, text: '🛡️' }); this.hint(I.t('shieldHint'), 2500); break;
+        case 'block': this.sound.play('bounce'); this.fx.push({ t: 0, life: 0.9, text: '🛡️' }); break;
         case 'power': this.sound.play('power'); this.fx.push({ t: 0, life: 0.8, text: '⭐' }); break;
         case 'hit': this.sound.play('hit'); this.fx.push({ t: 0, life: 0.9, text: '💥' }); break;
         case 'jet': this.sound.play('jet'); break;
@@ -461,10 +468,11 @@ class Game {
         else if (e.kind === 'meteor') { o.userData.rock.position.x = -e.x; o.userData.shadow.position.x = -e.x; }
         if (e.kind === 'sweeper') o.userData.bar.rotation.y = -(e.phase + r.time * e.speed);
         if (e.kind === 'hammer') { o.userData.arm.position.x = -(e.hx ?? e.x); o.userData.arm.rotation.z = Math.cos(r.time * e.speed + e.phase) * 0.6; }
-        if (e.kind === 'ring' || e.kind === 'boost' || e.kind === 'pad' || e.kind === 'tube') { for (const c of o.children) c.position.x = -e.x; if (e.hit && e.kind !== 'pad') o.visible = false; if (e.kind === 'ring') o.children[0].rotation.y = this.clock * 2; }
+        if (e.kind === 'ring' || e.kind === 'boost' || e.kind === 'shield' || e.kind === 'pad' || e.kind === 'tube') { for (const c of o.children) c.position.x = -e.x; if (e.hit && e.kind !== 'pad') o.visible = false; if (e.kind === 'ring') o.children[0].rotation.y = this.clock * 2; }
         if (e.kind === 'door' || e.kind === 'gate') o.children.forEach((c) => { void c; });
       }
       const p = r.p;
+      this.bubble.visible = p.shield > 0;
       this._pose(this.me, -p.x, p.y, p.z, p.grounded, true, p);
       r.rivals.forEach((rv, i) => this._pose(this.rivalMeshes[i], -rv.x, 0, rv.z, true, false, null));
     }

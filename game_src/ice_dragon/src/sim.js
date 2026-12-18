@@ -18,6 +18,9 @@ export const LEVELS = [
   { id: 4, ar: 'جسر الواحة', en: 'Oasis Bridge', seg: 23, hp: 15, speed: 2.8, shrines: 5, barrels: 4, layout: 1 },
   { id: 5, ar: 'بحيرة الواحة الهادية', en: 'Calm Oasis Lake', seg: 26, hp: 17, speed: 2.9, shrines: 5, barrels: 5, layout: 2 },
   { id: 6, ar: 'قلب جبل سانت كاترين', en: 'Heart of Mount Catherine', seg: 29, hp: 20, speed: 3.1, shrines: 6, barrels: 5, layout: 2 },
+  // 2026-12-18: two more hunts, each with a Frost shrine (shoot it to slow the dragon for a while)
+  { id: 7, ar: 'كهف الواحة الجليدي', en: 'Oasis Ice Cave', seg: 32, hp: 22, speed: 3.2, shrines: 6, barrels: 5, layout: 1, frost: true },
+  { id: 8, ar: 'تاج الواحة الأخير', en: 'Oasis Last Crown', seg: 34, hp: 23, speed: 3.2, shrines: 6, barrels: 5, layout: 2, frost: true },
 ];
 
 /** Point on the square ring for arc length s (clockwise from the top-left corner). */
@@ -92,7 +95,7 @@ export class Hunt {
     this.trail = [];
     this.allies = 0;
     this.weapon = 1; // 1 single, 2 triple, 3 wide triple
-    this.dmg = 1.6;
+    this.dmg = opts.easy ? 2.0 : 1.6; // easy mode (young children): the hero's shots hit a little harder
     this.fireT = 0.2;
     this.bullets = [];
     this.s = 0; // dragon head arc length
@@ -100,7 +103,7 @@ export class Hunt {
     this.shrines = [];
     const spots = [[-6.2, -6], [6.2, -6], [-6.2, 6.2], [6.2, 6.2], [0, -6.4], [0, 6.6]];
     const kinds = ['ally', 'triple', 'ally', 'ally'];
-    for (let i = 0; i < this.cfg.shrines; i++) this.shrines.push({ id: i + 1, x: spots[i][0], z: spots[i][1], hp: 8 + i * 5 + this.level * 4, kind: kinds[i % 4], dead: false });
+    for (let i = 0; i < this.cfg.shrines; i++) this.shrines.push({ id: i + 1, x: spots[i][0], z: spots[i][1], hp: 8 + i * 5 + this.level * 4, kind: this.cfg.frost && i === 5 ? 'frost' : kinds[i % 4], dead: false });
     this.barrels = [];
     const bs = [[-2, 2], [2, -2], [-5, 5.5], [5.2, 1.6], [-5.4, -2.2]];
     for (let i = 0; i < this.cfg.barrels; i++) this.barrels.push({ id: i + 1, x: bs[i][0], z: bs[i][1], dead: false });
@@ -109,6 +112,7 @@ export class Hunt {
     this.state = 'play';
     this.events = [];
     this.kills = 0;
+    this.frostT = 0; // seconds of slowed dragon left (Frost shrine)
     this._place();
   }
 
@@ -151,7 +155,8 @@ export class Hunt {
     this.trail.unshift({ x: h.x, z: h.z });
     if (this.trail.length > 400) this.trail.pop();
     // the dragon winds along the channel
-    this.s += this.speed * (this.easy ? 0.8 : 1) * dt;
+    this.frostT = Math.max(0, this.frostT - dt);
+    this.s += this.speed * (this.easy ? 0.8 : 1) * (this.frostT > 0 ? 0.45 : 1) * dt;
     this._place();
     // the dragon's body triggers barrels it touches
     for (const b of this.barrels) {
@@ -241,7 +246,7 @@ export class Hunt {
   _kill(sg, ev) { sg.alive = false; this.kills += 1; ev.push({ type: 'break', x: sg.x, z: sg.z }); }
 
   _reward(s, ev) {
-    if (s.kind === 'ally') { this.allies = Math.min(8, this.allies + 2); ev.push({ type: 'ally', x: s.x, z: s.z }); } else { this.weapon = Math.min(3, this.weapon + 1); ev.push({ type: 'triple', x: s.x, z: s.z }); }
+    if (s.kind === 'frost') { this.frostT = 8; ev.push({ type: 'frost', x: s.x, z: s.z }); } else if (s.kind === 'ally') { this.allies = Math.min(8, this.allies + 2); ev.push({ type: 'ally', x: s.x, z: s.z }); } else { this.weapon = Math.min(3, this.weapon + 1); ev.push({ type: 'triple', x: s.x, z: s.z }); }
     this.dmg += 0.2;
   }
 

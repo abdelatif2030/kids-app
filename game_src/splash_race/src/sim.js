@@ -67,7 +67,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 /** Lays the obstacles out along the course (s = metres from the start). */
 export function buildCourse(round, rand) {
   const L = round.len;
-  const items = { bumpers: [], noodles: [], walls: [], waves: [], slides: [] };
+  const items = { bumpers: [], noodles: [], walls: [], waves: [], slides: [], rings: [] };
   const used = [];
   const free = (s, gap = 9) => used.every((u) => Math.abs(u - s) > gap);
   const place = (fn, n, from = 18, to = L - 15) => {
@@ -87,6 +87,8 @@ export function buildCourse(round, rand) {
     const s = 14 + rand() * (L - 30);
     items.bumpers.push({ s, x: (rand() * 2 - 1) * (HALF - 1.5), r: 0.9 });
   }
+  // life rings: a floating ring in the water takes the next bump instead of the swimmer (3 on the course, more in the late rounds)
+  for (let k = 0; k < 3 + (round.id >= 4 ? 1 : 0); k++) items.rings.push({ s: 30 + ((k + 0.5) / (3 + (round.id >= 4 ? 1 : 0))) * (L - 60) + (rand() - 0.5) * 12, x: (rand() * 2 - 1) * (HALF - 2.5), got: false });
   return items;
 }
 
@@ -106,10 +108,11 @@ export class Swim {
     const n = this.round.swimmers;
     this.swimmers = SWIMMERS.slice(0, n).map((sw, k) => ({
       id: k, ...sw, x: (k - (n - 1) / 2) * ((HALF * 2 - 2) / n), s: 0, y: 0, v: 0, air: 0, dive: false, breath: 1,
-      stun: 0, slide: null, done: false, place: 0, isPlayer: k === 0,
+      stun: 0, grace: 0, ring: 0, slide: null, done: false, place: 0, isPlayer: k === 0,
       skill: 0.45 + this.rand() * 0.38 + this.round.id * 0.015, next: 0, lane: 0, lastStroke: -9,
     }));
     this.player = this.swimmers[0];
+    if (this.easy) this.player.ring = 1; // age 3: the first bump is always saved
     this.perfects = 0;
     this.bonks = 0;
   }
@@ -173,6 +176,7 @@ export class Swim {
 
   _swim(sw, steer, dt) {
     sw.stun = Math.max(0, sw.stun - dt);
+    sw.grace = Math.max(0, sw.grace - dt);
     // breath: under water it runs out, at the surface it comes back
     if (sw.dive) {
       sw.breath = Math.max(0, sw.breath - dt * 0.28);
@@ -203,7 +207,8 @@ export class Swim {
   }
 
   _bonk(sw, why, dir) {
-    if (sw.stun > 0) return;
+    if (sw.stun > 0 || sw.grace > 0) return;
+    if (sw.isPlayer && sw.ring > 0) { sw.ring -= 1; sw.grace = 1; this.saved = (this.saved || 0) + 1; this.events.push({ type: 'ringSave', id: sw.id, why }); return; }
     sw.stun = 0.7;
     sw.v = 0.6;
     sw.x = clamp(sw.x + dir * 0.8, -HALF + 0.5, HALF - 0.5);
@@ -213,6 +218,7 @@ export class Swim {
 
   _obstacles(sw) {
     const c = this.course;
+    if (sw.isPlayer && c.rings) c.rings.forEach((r, k) => { if (!r.got && Math.hypot(sw.x - r.x, sw.s - r.s) < 1.3) { r.got = true; sw.ring = 1; this.events.push({ type: 'ring', k }); } });
     for (const b of c.bumpers) {
       const d = Math.hypot(sw.x - b.x, sw.s - b.s);
       if (d < b.r + 0.45 && sw.air <= 0) this._bonk(sw, 'bumper', Math.sign(sw.x - b.x) || 1);

@@ -125,7 +125,7 @@ class Game {
     this.frames = [];
     this.goodWin = 0;
     this.clock = new THREE.Clock();
-    this.store = new Store(this.save, (Date.now() & 0xffff) + 1);
+    this.store = new Store(this.save, (Date.now() & 0xffff) + 1, { easy: this.age <= 3 });
     this._buildWorld();
     Promise.all([this._fonts(), loadRealRobot(this.base)]).then(() => {
       this.loading.remove();

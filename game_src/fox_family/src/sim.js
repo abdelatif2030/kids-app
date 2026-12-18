@@ -17,6 +17,9 @@ export const LEVELS = [
   { id: 4, ar: 'سباق الحقول', en: 'Field Dash', season: 'summer', lanes: 'ggrrgwwgtgrrrgwlgttgrrgwgtgrrgd', speed: 1.35 },
   { id: 5, ar: 'غابة الأوراق الحمرا', en: 'Red Leaf Forest', season: 'autumn', lanes: 'ggrrrgwwgttgrrgtlwwgrrrgtgwgrrgtgrrgd', speed: 1.45 },
   { id: 6, ar: 'قمة الثلج', en: 'Snow Summit', season: 'winter', lanes: 'ggrrgwwgttgrrrgwwlgtgrrwgttgrrrgwgtgrrwwgd', speed: 1.5 },
+  // 2026-12-18: two longer journeys (a sunny hill with a train-heavy middle, a frozen river crossing)
+  { id: 7, ar: 'تلة القطارات', en: 'Train Hill', season: 'summer', lanes: 'ggrrgttgwwlgrrrgttgwwgrrgtgrrwwgtgrrgd', speed: 1.55 },
+  { id: 8, ar: 'نهر الجليد', en: 'Frozen River', season: 'winter', lanes: 'ggrrgwwlgtgrrrgwwlgttgrrgwwlgtgrrrgwwgtgrrwwgd', speed: 1.6 },
 ];
 
 function rng(seed) {

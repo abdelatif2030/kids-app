@@ -78,6 +78,7 @@ class Game {
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.base = config.base || './';
+    this.easy = Number(config.age) > 0 && Number(config.age) <= 4; // age 3-4: the hint shows itself sooner and stays longer, and a dead room undoes itself
     this.save = normalizeSave(config.save);
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
     this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: TOMB_CLIPS });
@@ -340,9 +341,9 @@ class Game {
     if (this.P.s.won) return;
     this._deadT = setTimeout(() => {
       if (this.mode !== 'play' || this.paused || this.P.s.won) return;
-      if (!hintMove(this.L, this.P.s)) { this.sound.play('hint'); this.banner(I.t('deadRoom'), 6000); }
+      if (!hintMove(this.L, this.P.s)) { this.sound.play('hint'); this.banner(I.t('deadRoom'), 6000); if (this.easy) setTimeout(() => { if (this.mode === 'play' && !this.paused && !this.P.s.won && !hintMove(this.L, this.P.s)) this.undo(); }, 1800); }
     }, 450);
-    this._idleT = setTimeout(() => { if (this.mode === 'play' && !this.paused && !this.P.s.won) this.showHint(); }, 22000);
+    this._idleT = setTimeout(() => { if (this.mode === 'play' && !this.paused && !this.P.s.won) this.showHint(); }, this.easy ? 7000 : 22000);
   }
 
   _events(ev, before, r) {
@@ -413,7 +414,7 @@ class Game {
     const d = hintMove(this.L, this.P.s);
     this.sound.play('hint');
     if (!d) { this.banner(I.t('stuck'), 2600); return; }
-    this.hintDir = d; this.hintT = 3.2; this.hintArrow.visible = true; this.banner(I.t('thatWay'), 1800);
+    this.hintDir = d; this.hintT = this.easy ? 6 : 3.2; this.hintArrow.visible = true; this.banner(I.t('thatWay'), 1800);
   }
 
   banner(text, ms = 2600) { if (!this.bannerEl) return; this.bannerEl.textContent = text; this.bannerEl.classList.add('show'); clearTimeout(this._bt); this._bt = setTimeout(() => this.bannerEl && this.bannerEl.classList.remove('show'), ms); }

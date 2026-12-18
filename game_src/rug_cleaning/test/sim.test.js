@@ -203,3 +203,14 @@ test('tools can be picked in any order and a baseline never shrinks (rings do no
   j.beginStage(2); j.beginStage(3);
   assert.ok(j.progress(3) <= p0 + 1e-9 && j.progress(3) >= 0 && j.progress(3) <= 1);
 });
+
+test('regular client tip: every 5th rug with a star adds 30% of its reward', async () => {
+  const { payout, LEVELS, TIP_EVERY } = await import('../src/logic.js');
+  const def = LEVELS[0];
+  const plain = payout(def, 0.95, def.parTime, def.parWater);
+  assert.equal(plain.tip, 0);
+  assert.equal(payout(def, 0.95, def.parTime, def.parWater, 0).tip, 0);
+  const tipped = payout(def, 0.95, def.parTime, def.parWater, TIP_EVERY - 1);
+  assert.ok(tipped.tip > 0 && tipped.total === plain.total + tipped.tip);
+  assert.equal(payout(def, 0.1, def.parTime, def.parWater, TIP_EVERY - 1).tip, 0, 'no star, no tip');
+});

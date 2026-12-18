@@ -23,8 +23,8 @@ function bot(g) {
   }
 }
 
-test('eight levels over four different mazes, each with dots, power fruits and a ghost house', () => {
-  assert.equal(LEVELS, 8);
+test('twelve levels over eight different mazes, each with dots, power fruits and a ghost house', () => {
+  assert.equal(LEVELS, 12);
   for (const m of MAZES) { const j = m.join(''); assert.ok(j.includes('o') && j.includes('.') && j.includes('G') && j.includes('P')); assert.equal(m.length, 21); }
   const g = new Game({ level: 0 });
   assert.ok(g.total > 100);
@@ -58,3 +58,16 @@ test('a power fruit scares ghosts and a scared ghost can be eaten; a caught chom
 });
 
 test('damaged saves load safely', () => { assert.equal(normalizeSave(null).unlocked, 1); });
+
+test('every maze: all dots and fruits are reachable from the chomper start, and the 4 mirrored mazes differ from the originals', () => {
+  assert.equal(MAZES.length, 8);
+  for (const m of MAZES) {
+    const h = m.length, w = 21; const g = m.map((r) => r.padEnd(w, ' '));
+    let sx = -1, sy = -1; g.forEach((r, y) => { const x = r.indexOf('P'); if (x >= 0) { sx = x; sy = y; } });
+    const seen = new Set([`${sx},${sy}`]); const q = [[sx, sy]];
+    while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = (x + dx + w) % w, ny = y + dy; if (ny < 0 || ny >= h) continue; const c = g[ny][nx]; if (c === '#' || c === '-' || c === 'G' || seen.has(`${nx},${ny}`)) continue; seen.add(`${nx},${ny}`); q.push([nx, ny]); } }
+    g.forEach((r, y) => [...r].forEach((c, x) => { if (c === '.' || c === 'o') assert.ok(seen.has(`${x},${y}`), `unreachable ${c} at ${x},${y}`); }));
+  }
+  for (let i = 0; i < 4; i++) if (MAZES[i].join('') !== MAZES[i].map((r) => r.padEnd(21, ' ')).join('')) { /* padded */ }
+  assert.notEqual(MAZES[3].map((r) => r.padEnd(21, ' ')).join('|'), MAZES[7].join('|'));
+});

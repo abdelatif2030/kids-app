@@ -149,3 +149,16 @@ test('old saves migrate: a pre-summit save keeps best/finished and gains summits
   assert.equal(normalizeSave({ summits: 'x' }).summits, 0);
   assert.equal(normalizeSave(undefined).summits, 0);
 });
+
+test('warm boots: three paid levels, each walks 10% faster, then done', async () => {
+  const { Camp, BOOTS_COST } = await import('../src/sim.js');
+  const c = new Camp({ seed: 1 });
+  assert.equal(c.upgradeBoots(), false, 'needs coins');
+  c.coins = 1000;
+  for (let i = 0; i < BOOTS_COST.length; i++) assert.ok(c.upgradeBoots());
+  assert.equal(c.upgradeBoots(), false);
+  assert.equal(c.nextBootsCost, null);
+  const d0 = c.me.x; c.step(1, { dx: 1, dy: 0 });
+  const fresh = new Camp({ seed: 1 }); const f0 = fresh.me.x; fresh.step(1, { dx: 1, dy: 0 });
+  assert.ok(c.me.x - d0 > fresh.me.x - f0);
+});

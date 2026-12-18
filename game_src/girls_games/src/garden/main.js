@@ -3,7 +3,7 @@
 // butterfly flies out; watering again makes the flower big. When all six pots have bloomed the butterflies make a heart and the child
 // earns ONE star (never for time). No timers, scores, locks, coins or failing; a wrong tap only wiggles a leaf.
 import { h } from '../../../cozy_kit/ui.js';
-import { loadAll, makeStage, isEasy } from '../kit/kit.js';
+import { loadAll, liveArt, makeStage, isEasy } from '../kit/kit.js';
 
 export const COLORS = [
   { id: 'red', ar: 'أحمر', en: 'red', css: '#ff4a4a', sprout: 'fl1_02', small: 'fl1_02', big: 'fl2_01' },
@@ -78,8 +78,8 @@ class Game {
 
   _build() {
     const A = this.art;
-    const bgs = [1, 2, 3, 4, 5, 6].map((i) => A[`bgp_${i}`] || null);
-    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: Object.fromEntries([1,2,3,4,5,6,7,8,9,10,11,12].map((n) => [n, this.art[`fairy_${String(n).padStart(2, '0')}`]])), title: this.en ? 'Butterfly garden' : 'حديقة الفراشات', places: PLACES, bgs, onPlace: () => this._reset() });
+    const { bgs, fairy: fairyArt } = liveArt(A);
+    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: fairyArt, title: this.en ? 'Butterfly garden' : 'حديقة الفراشات', places: PLACES, bgs, onPlace: () => this._reset() });
     this.potsEl = h('div', { class: 'ga-pots' }, Array.from({ length: this.pots }, (_, i) => h('button', { class: 'ga-pot', 'data-pot': String(i), 'aria-label': `pot ${i + 1}`, onclick: (e) => this._tapPot(i, e) }, this._potPic())));
     const PACK = { 0: 'gi_02', 1: 'gi_03', 2: 'gi_04', 3: 'gi_06', 4: 'gi_05' }; // the painted seed packets (orange has none: a coloured square)
     this.seedsEl = COLORS.map((c, i) => { const pk = this.art[PACK[i]]; return h('button', { class: `ga-seed${i === 0 ? ' on' : ''}`, 'data-seed': String(i), 'aria-label': `seed ${c.en}`, style: pk ? `background:rgba(255,255,255,.85) url(${pk.src}) center/contain no-repeat` : `background:${c.css}`, onclick: () => this._pickSeed(i) }, pk ? '' : '🌱'); });

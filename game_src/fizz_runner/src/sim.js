@@ -13,6 +13,7 @@ export const ENVS = [
   { id: 'industry', ar: 'المنطقة الصناعية', en: 'Industrial Area', len: 1500 },
   { id: 'highway', ar: 'الطريق السريع', en: 'Highway', len: 1600 },
   { id: 'bonus', ar: 'مرحلة الفيز السحرية', en: 'Fizzy Bonus', len: 1000 },
+  { id: 'seaside', ar: 'كورنيش البحر', en: 'Seaside Boardwalk', len: 1100 },
 ];
 const G = 32;
 const JUMP = 12.6;
@@ -37,7 +38,7 @@ export function chunk(env, idx, r, speedK) {
   else if (k < 0.72 && env !== 'highway') { const l = lane(); out.push({ kind: 'ramp', lane: l, z: z0 }); for (let i = 0; i < 4; i++) out.push({ kind: 'can', lane: l, z: z0 + 4 + i * 1.5, y: 4.2 }); }
   else if (k < 0.9) { const l = lane(); for (let i = 0; i < 6; i++) out.push({ kind: 'can', lane: l, z: z0 + i * 1.6, y: 0.9 }); }
   else { out.push({ kind: ['magnet', 'shield', 'star'][Math.floor(r() * 3)], lane: lane(), z: z0, y: 1.0 }); }
-  if (env === 'highway' && r() < 0.5) out.push({ kind: 'movecar', lane: lane(), z: z0 + 8, v: 6 });
+  if ((env === 'highway' || env === 'seaside') && r() < 0.5) out.push({ kind: 'movecar', lane: lane(), z: z0 + 8, v: 6 });
   return out;
 }
 
@@ -51,7 +52,7 @@ export class Run {
     this.z = 0; this.lane = 1; this.x = 0; this.y = 0; this.vy = 0; this.slide = 0; this.stunt = 0;
     this.speed = this.easy ? 12 : 15;
     this.cans = 0; this.stars = 0; this.score = 0; this.stuntsDone = 0; this.dodged = 0; this.magnets = 0;
-    this.magnet = 0; this.shield = 0; this.starT = 0; this.inv = 0; this.hit = 0;
+    this.magnet = 0; this.shield = this.easy ? 10 : 0; this.starT = 0; this.inv = 0; this.hit = 0;
     this.things = []; this.next = 0; this.state = 'run'; this.time = 0; this.events = [];
     this.fill();
   }
@@ -92,6 +93,7 @@ export class Run {
       if (hits && this.inv <= 0) {
         if (this.starT > 0) { t.done = true; this.score += 100; ev.push({ type: 'smash' }); }
         else if (this.shield > 0) { this.shield = 0; this.inv = 1.2; t.done = true; ev.push({ type: 'shieldHit' }); }
+        else if (this.easy) { this.inv = 1.6; t.done = true; this.speed = Math.max(10, this.speed * 0.8); this.z = Math.max(0, this.z - 2); this.stumbles = (this.stumbles || 0) + 1; ev.push({ type: 'shieldHit' }); }
         else { this.state = 'over'; this.finalScore = Math.round(this.score); ev.push({ type: 'over' }); }
       }
     }

@@ -291,3 +291,17 @@ test('Certification Sweep B: 10 stages, 10 distinct sky palettes', () => {
   assert.equal(stageSky(0), STAGE_SKIES[0]);
   assert.equal(stageSky(99), STAGE_SKIES[STAGES - 1]);
 });
+
+test('Sugar Shield: a new wave drops one blue pickup; taking it makes every bear untouchable for 5 s', () => {
+  const run = new Run({ seed: 4 });
+  assert.equal(run.pickups.filter((p) => p.type === 'shield').length, 0);
+  run._dropShield();
+  run._dropShield(); // never two at once
+  assert.equal(run.pickups.filter((p) => p.type === 'shield').length, 1);
+  const sh = run.pickups.find((p) => p.type === 'shield');
+  run.squad.x = sh.x; run.squad.y = sh.y; for (const b of run.bears) { b.x = sh.x; b.y = sh.y; }
+  run.step(1 / 30);
+  run.step(1 / 30);
+  assert.ok(run.bears.every((b) => b.inv > 4));
+  assert.equal(run.pickups.some((p) => p.type === 'shield'), false);
+});

@@ -5,7 +5,7 @@
 // coins fly to your cash. Per ledge: HIRE (a diver who works alone) and an up-arrow x3 button; below the last ledge NEW LEDGE.
 // A bar at the top races your wealth to the rival's fortune on the pink yacht. 2D canvas, art and sound made in code.
 // No network, nothing lost for good.
-import { Lagoon, LEDGES, RIVAL_GOAL, MAX_HIRE, MAX_UP, BELL_TIME, UP_MULT, recordBest, normalizeSave, recordZone, pearlAlbum, albumClipName, depthOf, ZONE_THEMES } from './sim.js';
+import { Lagoon, GOLD_VALUE, LEDGES, RIVAL_GOAL, MAX_HIRE, MAX_UP, BELL_TIME, UP_MULT, recordBest, normalizeSave, recordZone, pearlAlbum, albumClipName, depthOf, ZONE_THEMES } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
@@ -22,7 +22,7 @@ const S = {
   album: ['ألبوم اللؤلؤ', 'Pearl album'], albumSub: ['كل عمق جديد ليه كنز وحكاية — افتح الأعماق عشان تجمعهم!', 'Every new depth hides a treasure and a tale — open the depths to collect them!'],
   lockedFact: ['لسه مقفول — اغوص أعمق عشان تفتحه!', 'Still locked — dive deeper to open it!'], back: ['رجوع', 'Back'],
   listen: ['اسمع', 'Listen'],
-  depth: ['متر', 'm deep'],
+  depth: ['متر', 'm deep'], golden: ['لؤلؤة ذهبية!', 'Golden pearl!'],
 };
 const I = makeI18n(S);
 
@@ -268,6 +268,7 @@ class Game {
       if (e.type === 'clam') this.voice.say('pickup');
       if (e.type === 'clam' && Math.random() < 0.4) this.sound.play('clam');
       if (e.type === 'buy' && e.kind !== 'area') this.voice.say('charge');
+      if (e.type === 'gold') { this.sound.play('buy'); const b = this._boatPos(); this.fx.push({ x: b.x, y: Math.max(b.y, this.u * 16) - this.u * 4, t: 0, text: `🌟 ${I.t('golden')} x${GOLD_VALUE}`, big: true }); }
       if (e.type === 'sold') {
         this.sound.play('sold');
         this.voice.say('charge');

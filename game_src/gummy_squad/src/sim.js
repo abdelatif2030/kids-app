@@ -247,7 +247,7 @@ export class Run {
     } else if (this.state === 'gap') {
       this.gapT -= dt;
       if (this.gapT <= 0) {
-        if (this.wave + 1 < this.waves.length) { this.wave++; this.state = 'wave'; this.waveT = 0; this.spawnIdx = 0; this.ev({ type: 'wave', n: this.wave + 1 }); }
+        if (this.wave + 1 < this.waves.length) { this.wave++; this.state = 'wave'; this.waveT = 0; this.spawnIdx = 0; this.ev({ type: 'wave', n: this.wave + 1 }); this._dropShield(); }
         else { this.state = 'boss'; this._spawnBoss(); }
       }
     }
@@ -472,6 +472,12 @@ export class Run {
   _drop(x, y, n, v) {
     for (let i = 0; i < n; i++) { const a = this.rng() * TAU; const s = 1.5 + this.rng() * 2.5; this.pickups.push({ type: 'candy', x, y, v, vx: Math.cos(a) * s, vy: Math.sin(a) * s, t: 0, hue: Math.floor(this.rng() * 6) }); }
   }
+  /** A Sugar Shield: a blue sweet that makes the whole squad untouchable for 5 s. One per new wave, at a fixed spot (no random draws). */
+  _dropShield() {
+    if (this.pickups.some((p) => p.type === 'shield')) return;
+    this.pickups.push({ type: 'shield', x: this.wave % 2 ? -5 : 5, y: clamp(this.squad.y - 3, -ARENA.hy + 1, ARENA.hy - 1), v: 0, vx: 0, vy: 0, t: 0, life: 20, hue: 4 });
+    this.ev({ type: 'shieldDrop' });
+  }
   _mint(x, y) { this.pickups.push({ type: 'mint', x, y, v: 0, vx: 0, vy: 0, t: 0, life: 28 }); this.mintT = this.t; this.ev({ type: 'mintDrop', x, y }); }
 
   hurtBear(b, d, src = {}) {
@@ -572,6 +578,11 @@ export class Run {
           if (n && n.d < 4.2) { const dx = n.e.x - p.x; const dy = n.e.y - p.y; const d = Math.hypot(dx, dy) || 1; p.x += (dx / d) * 9 * dt; p.y += (dy / d) * 9 * dt; }
           if (n && n.d < 0.95) { this.candies += p.v; this.ev({ type: 'candy', x: p.x, y: p.y, v: p.v }); continue; }
         }
+      } else if (p.type === 'shield') {
+        p.life -= dt;
+        if (p.life <= 0) continue;
+        const n = this.nearest(p.x, p.y, bears);
+        if (n && n.d < 1.1) { for (const b of bears) b.inv = Math.max(b.inv, 5); this.ev({ type: 'shield', x: p.x, y: p.y }); continue; }
       } else {
         p.life -= dt;
         if (p.life <= 0) continue;

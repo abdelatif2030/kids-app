@@ -14,6 +14,9 @@ export const SPOTS = {
   cash: { x: 34, y: 19 },
 };
 export const GOAL = 1500;
+/** Age 3 (easy): a shorter climb, customers wait much longer, longer reach. Nothing is ever lost either way. */
+export const EASY_GOAL = 900;
+export const FESTIVAL_EVERY = 10;
 export const HIVE_COST = [0, 0, 40, 90, 180, 320];
 export const BAG_COST = [30, 80, 180];
 export const CONVEYOR_COST = 120;
@@ -22,6 +25,9 @@ export const MACHINE2_COST = 220;
 export class Farm {
   constructor(opts = {}) {
     this.rand = rng((opts.seed ?? 3) + 13);
+    this.easy = !!opts.easy;
+    this.goal = this.easy ? EASY_GOAL : GOAL;
+    this.reach = this.easy ? 1.3 : 1;
     this.me = { x: 20, y: 14, jars: 0, crates: 0, vx: 0, vy: 0, face: 1 };
     this.bag = 4;
     this.hives = SPOTS.hives.map((p, i) => ({ ...p, open: i < 2, jars: 0, t: 0 }));
@@ -70,7 +76,7 @@ export class Farm {
       if (!hv.open) continue;
       hv.t += dt;
       if (hv.t >= 2.2 && hv.jars < 6) { hv.t = 0; hv.jars += 1; }
-      if (this._near(me, hv, 2.4) && hv.jars > 0 && me.jars < this.bag) { const n = Math.min(hv.jars, this.bag - me.jars); hv.jars -= n; me.jars += n; ev.push({ type: 'pick', n }); }
+      if (this._near(me, hv, 2.4 * this.reach) && hv.jars > 0 && me.jars < this.bag) { const n = Math.min(hv.jars, this.bag - me.jars); hv.jars -= n; me.jars += n; ev.push({ type: 'pick', n }); }
       // the conveyor belt carries jars to the machine by itself
       if (this.conveyor && hv.jars > 0 && this.time % 1.5 < dt) { hv.jars -= 1; this.machine.jars += 1; ev.push({ type: 'belt' }); }
     }
@@ -78,26 +84,28 @@ export class Farm {
     for (const m of [this.machine, this.machine2]) {
       if (m === this.machine2 && !m.open) continue;
       const pos = m === this.machine ? SPOTS.machine : SPOTS.machine2;
-      if (this._near(me, pos, 2.6) && me.jars > 0) { m.jars += me.jars; ev.push({ type: 'drop', n: me.jars }); me.jars = 0; }
+      if (this._near(me, pos, 2.6 * this.reach) && me.jars > 0) { m.jars += me.jars; ev.push({ type: 'drop', n: me.jars }); me.jars = 0; }
       if (m.jars >= 4) { m.t += dt; if (m.t >= 2.5) { m.t = 0; m.jars -= 4; m.crates += 1; ev.push({ type: 'crate' }); } }
-      if (this._near(me, pos, 2.6) && m.crates > 0 && me.crates < 3) { const n = Math.min(m.crates, 3 - me.crates); m.crates -= n; me.crates += n; ev.push({ type: 'takeCrate', n }); }
+      if (this._near(me, pos, 2.6 * this.reach) && m.crates > 0 && me.crates < 3) { const n = Math.min(m.crates, 3 - me.crates); m.crates -= n; me.crates += n; ev.push({ type: 'takeCrate', n }); }
     }
     // customers
     this.nextC -= dt;
-    if (this.nextC <= 0 && this.customers.length < 4) { this.customers.push({ id: this.time, patience: 38, max: 38, hue: Math.floor(this.rand() * 5) }); this.nextC = 5 + this.rand() * 4; ev.push({ type: 'customer' }); }
+    if (this.nextC <= 0 && this.customers.length < 4) { this.customers.push({ id: this.time, patience: this.easy ? 95 : 38, max: this.easy ? 95 : 38, hue: Math.floor(this.rand() * 5) }); this.nextC = (this.easy ? 8 : 5) + this.rand() * 4; ev.push({ type: 'customer' }); }
     for (const c of this.customers) c.patience -= dt;
     const gone = this.customers.filter((c) => c.patience <= 0);
     if (gone.length) { this.left += gone.length; this.customers = this.customers.filter((c) => c.patience > 0); ev.push({ type: 'left' }); }
-    if (this._near(me, SPOTS.counter, 2.8) && me.crates > 0 && this.customers.length > 0) {
+    if (this._near(me, SPOTS.counter, 2.8 * this.reach) && me.crates > 0 && this.customers.length > 0) {
       const c = this.customers.shift();
       me.crates -= 1;
-      const pay = 24 + Math.round((c.patience / c.max) * 14);
+      let pay = 24 + Math.round((c.patience / c.max) * 14);
+      const festival = (this.served + 1) % FESTIVAL_EVERY === 0; // every 10th customer is a honey-festival guest who pays double
+      if (festival) pay *= 2;
       this.cashPile += pay;
       this.served += 1;
-      ev.push({ type: 'sale', pay });
+      ev.push({ type: 'sale', pay, festival });
     }
-    if (this._near(me, SPOTS.cash, 2.4) && this.cashPile > 0) { this.cash += this.cashPile; this.earned += this.cashPile; ev.push({ type: 'cash', n: this.cashPile }); this.cashPile = 0; }
-    if (this.earned >= GOAL) { this.state = 'won'; ev.push({ type: 'won' }); }
+    if (this._near(me, SPOTS.cash, 2.4 * this.reach) && this.cashPile > 0) { this.cash += this.cashPile; this.earned += this.cashPile; ev.push({ type: 'cash', n: this.cashPile }); this.cashPile = 0; }
+    if (this.earned >= this.goal) { this.state = 'won'; ev.push({ type: 'won' }); }
     return ev;
   }
 
@@ -116,7 +124,7 @@ export class Farm {
   /** Restore a farm snapshot (already validated by normalizeSave). */
   applySnapshot(s) {
     if (!s) return;
-    this.cash = s.cash; this.earned = s.earned; this.served = s.served; this.left = s.left;
+    this.cash = s.cash; this.earned = Math.min(s.earned, this.goal - 1); this.served = s.served; this.left = s.left;
     this.bag = s.bag; this.cashPile = s.cashPile;
     this.hives.forEach((h, i) => { h.open = !!s.hives[i]; });
     this.machine2.open = !!s.machine2; this.conveyor = !!s.conveyor;

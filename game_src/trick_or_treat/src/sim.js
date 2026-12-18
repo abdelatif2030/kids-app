@@ -12,7 +12,8 @@ export const HIGH_BONUS = 2;
 export const MAX_KIDS = 40;
 export const TRIG = 12.5;
 export const ARENA = 6; // hero stops this far before the end x
-export const NUM_LEVELS = 7;
+export const NUM_LEVELS = 10;
+export const NUM_THEMES = 7; // levels 8-10 revisit the seven street backgrounds (3rd, 5th, 7th) with the busiest mixes
 
 export const COSTUMES = [
   { id: 'ghost', price: 0 }, { id: 'pumpkin', price: 25 }, { id: 'witch', price: 40 }, { id: 'robot', price: 60 },
@@ -32,6 +33,9 @@ export const LEVELS = [
   { len: 600, speed: 7.2, boss: 8, hedges: [0.3, 0.55, 0.8], gap: [5, 8], combo: 0.35, mix: { friendly: 6, grumpy: 4, pit: 3, sprinkler: 3, dog: 3, jack: 3, rest: 1 } },
   { len: 680, speed: 7.5, boss: 9, hedges: [0.25, 0.5, 0.72, 0.88], gap: [5, 7.5], combo: 0.4, mix: { friendly: 6, grumpy: 4, pit: 3, sprinkler: 4, dog: 3, jack: 3, rest: 1 } },
   { len: 760, speed: 7.8, boss: 10, hedges: [0.2, 0.42, 0.62, 0.8, 0.9], gap: [5, 7], combo: 0.45, mix: { friendly: 6, grumpy: 5, pit: 3, sprinkler: 4, dog: 3, jack: 4, rest: 1 } },
+  { len: 820, speed: 8.0, boss: 11, hedges: [0.2, 0.4, 0.6, 0.78, 0.9], gap: [5, 7], combo: 0.5, mix: { friendly: 7, grumpy: 5, pit: 4, sprinkler: 4, dog: 3, jack: 4, rest: 1 } },
+  { len: 880, speed: 8.2, boss: 12, hedges: [0.18, 0.36, 0.55, 0.72, 0.86], gap: [4.8, 6.8], combo: 0.5, mix: { friendly: 7, grumpy: 5, pit: 4, sprinkler: 5, dog: 4, jack: 4, rest: 1 } },
+  { len: 960, speed: 8.4, boss: 14, hedges: [0.15, 0.32, 0.5, 0.66, 0.8, 0.92], gap: [4.6, 6.6], combo: 0.55, mix: { friendly: 8, grumpy: 6, pit: 4, sprinkler: 5, dog: 4, jack: 5, rest: 1 } },
 ];
 
 export const easyFor = (age) => age > 0 && age <= 3;
@@ -55,7 +59,7 @@ export function buildLevel(n, easy = false) {
   n = Math.max(1, Math.min(NUM_LEVELS, n | 0));
   const cfg = LEVELS[n - 1];
   const r = rng(n * 7919 + 13);
-  const L = { n, len: cfg.len, speed: cfg.speed * (easy ? 0.88 : 1), boss: cfg.boss, theme: n - 1, porches: [], hazards: [], hedges: [], candies: [], floats: [], potential: START_KIDS, par: { two: 0, three: 0 } };
+  const L = { n, len: cfg.len, speed: cfg.speed * (easy ? 0.88 : 1), boss: cfg.boss, theme: (n - 1) % NUM_THEMES, porches: [], hazards: [], hedges: [], candies: [], floats: [], potential: START_KIDS, par: { two: 0, three: 0 } };
   let id = 0;
   const ri = (a, b) => a + Math.floor(r() * (b - a + 1));
   const rf = (a, b) => a + r() * (b - a);

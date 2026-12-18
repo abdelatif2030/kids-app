@@ -29,6 +29,12 @@ export const LEVELS = [
   { id: 10, rows: 5, cols: 5, slack: 9, seed: 101, frozen: 2, cross: 2 },
   { id: 11, rows: 5, cols: 5, slack: 8, seed: 113, frozen: 3, cross: 2 },
   { id: 12, rows: 5, cols: 5, slack: 8, seed: 127, frozen: 3, cross: 2 },
+  { id: 13, rows: 6, cols: 5, slack: 9, seed: 131, frozen: 3, cross: 2 },
+  { id: 14, rows: 6, cols: 5, slack: 8, seed: 139, frozen: 3, cross: 3 },
+  { id: 15, rows: 6, cols: 5, slack: 8, seed: 149, frozen: 4, cross: 3 },
+  { id: 16, rows: 6, cols: 6, slack: 9, seed: 151, frozen: 4, cross: 3 },
+  { id: 17, rows: 6, cols: 6, slack: 8, seed: 157, frozen: 4, cross: 4 },
+  { id: 18, rows: 6, cols: 6, slack: 8, seed: 163, frozen: 5, cross: 4 },
 ];
 
 function rng(seed) {

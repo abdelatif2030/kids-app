@@ -93,7 +93,7 @@ class Game {
     this.ro = new ResizeObserver(() => this._resize()); this.ro.observe(el);
     this._bind();
     this.last = performance.now();
-    Promise.all([this._fonts(), loadArt(this.base, ['rug_1', 'rug_2', 'rug_3', 'rug_4', 'floor', 'pot', 'tool_beat', 'tool_foam', 'tool_brush', 'tool_jet', 'tool_squeegee', 'client_1', 'client_2', 'client_3', 'client_4']).then((a) => { setArt(a); this._buildBg(); })]).then(() => { this.thumbs = {}; this.showMenu(); this._loop(); });
+    Promise.all([this._fonts(), loadArt(this.base, ['rug_1', 'rug_2', 'rug_3', 'rug_4', 'tool_beat', 'tool_foam', 'tool_brush', 'tool_jet', 'tool_squeegee', 'client_1', 'client_2', 'client_3', 'client_4']).then((a) => { setArt(a); this._buildBg(); })]).then(() => { this.thumbs = {}; this.showMenu(); this._loop(); });
   }
 
   async _fonts() { try { const ff = new FontFace('Tajawal', `url(${this.base}../../fonts/Tajawal-ExtraBold.ttf)`, { weight: '900' }); await Promise.race([ff.load().then((x) => document.fonts.add(x)), new Promise((r) => setTimeout(r, 900))]); } catch (_) { /* system font */ } }
@@ -392,7 +392,7 @@ class Game {
 
   _finish() {
     const j = this.job; this.mode = 'result'; this.sound.silence();
-    const clean = j.cleanliness(); const pay = payout(this.curDef, clean, j.time, j.water);
+    const clean = j.cleanliness(); const pay = payout(this.curDef, clean, j.time, j.water, this.save.jobs);
     this.save.coins += pay.total; this.save.jobs++;
     if (pay.stars > (this.save.stars[this.curDef.id] || 0)) this.save.stars[this.curDef.id] = pay.stars;
     if (pay.stars >= 1 && this.curDef.id < LEVELS.length) this.save.unlocked = Math.max(this.save.unlocked, this.curDef.id + 1);
@@ -421,6 +421,7 @@ class Game {
         h('div', { class: 'rc-res' }, stars,
           h('div', { class: 'rc-pay' }, line(`✨ ${I.t('clean')}`, `${I.num(Math.round(clean * 100))}%`), line(`⏱ ${I.t('time')}`, mmss(j.time)), line(`💧 ${I.t('water')}`, `${I.num(Math.round(j.water))} ${I.t('litres')}`)),
           h('div', { class: 'rc-pay' }, line(I.t('clean_pay'), `💰${I.num(pay.base)}`), line(I.t('speed_pay'), `💰${I.num(pay.speed)}`), line(I.t('water_pay'), `💰${I.num(pay.water)}`)),
+          pay.tip ? h('div', { class: 'rc-pill', style: 'font-size:calc(var(--u)*3.2)' }, `${I.t('tip')} 💰${I.num(pay.tip)}`) : null,
           h('div', { class: 'rc-pill', style: 'font-size:calc(var(--u)*4.4)' }, `${I.t('total')}: 💰 ${I.num(pay.total)}`),
           h('div', { class: 'rc-btns' }, nextOk ? this._btn('', I.t('nextRug'), () => this.start(this.curDef.id + 1)) : null, this._btn(nextOk ? 'dark' : '', I.t('again'), () => this.start(this.curDef.id)), this._btn('dark', I.t('menu'), () => this.showLevels())))))));
     this._soundPill();

@@ -71,7 +71,7 @@ export class Battle {
     this.world = new World(opts.seed || 7 + index);
     if (opts.noSleep) this.world.sleeping = false;
     this.queue = this.level.vikings.slice();
-    for (let i = 0; i < this.opts.extra; i++) this.queue.push('axe');
+    for (let i = 0; i < this.opts.extra + (this.opts.easy ? 2 : 0); i++) this.queue.push('axe'); // easy mode (age <= 4): two spare vikings
     this.cur = 0;
     this.state = 'aim'; // aim | fly | settle | won | lost
     this.flight = null;

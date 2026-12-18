@@ -110,7 +110,7 @@ class Game {
   btn(label, fn, cls = '') { return h('button', { class: `tt-btn ${cls}`, onclick: () => { this.sound.play('tap'); fn(); } }, label); }
   card(...kids) { return h('div', { class: 'tt-dim' }, h('div', { class: 'tt-card' }, ...kids)); }
   _attract(n) {
-    this.menuLevel = n; this.themeIdx = n - 1;
+    this.menuLevel = n; this.themeIdx = (n - 1) % THEMES.length;
     const d = buildLevel(n); d.hazards = []; d.hedges = [];
     this.sim = new Sim({ level: n, data: d, startKids: 7 }); this.sim.hero.x = 6;
   }
@@ -165,7 +165,7 @@ class Game {
   // ---- play ----------------------------------------------------------------------------------------------------------------
   startLevel(n) {
     this.voice.say('go');
-    this.level = n; this.themeIdx = n - 1; this.sim = new Sim({ level: n, easy: this.easy, seed: (Date.now() & 0xfff) + 1 });
+    this.level = n; this.themeIdx = (n - 1) % THEMES.length; this.sim = new Sim({ level: n, easy: this.easy, seed: (Date.now() & 0xfff) + 1 });
     this.mode = 'play'; this.fx = []; this.parts = []; this.held = false; this.sound.setMode('play'); this.won = false;
     this.layer.replaceChildren();
     this.crowdEl = h('span', {}, ''); this.candyEl = h('span', {}, ''); this.barEl = h('b', { style: 'width:0%' }); this.hintEl = h('div', { class: 'tt-hint' }, '');

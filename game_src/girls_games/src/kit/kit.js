@@ -14,10 +14,26 @@ export const loadImg = (base, name) => new Promise((resolve) => {
   img.src = `${base.replace(/\/?$/, '/')}art/${name}.webp`;
 });
 
+// Priority loading (2026-12-18): the game starts as soon as the pictures it needs for its first screen are here; the guide fairies and the
+// backgrounds of places 2-6 keep loading in the background (art.__late resolves when they are in; liveArt() fills them into the stage).
+const LATE = /^(bgp_[2-6]|fairy_\d+)$/;
 export async function loadAll(base, names) {
   const out = {};
-  await Promise.all(names.map(async (n) => { out[n] = await loadImg(base, n); }));
+  const now = names.filter((n) => !LATE.test(n)), late = names.filter((n) => LATE.test(n));
+  const lateP = Promise.all(late.map(async (n) => { out[n] = await loadImg(base, n); }));
+  await Promise.all(now.map(async (n) => { out[n] = await loadImg(base, n); }));
+  Object.defineProperty(out, '__late', { value: lateP, enumerable: false });
   return out;
+}
+
+/** The place backgrounds and the guide fairies as live containers: what is not loaded yet is null, and is filled in when the late pictures arrive. */
+export function liveArt(A) {
+  const bgs = [null, null, null, null, null, null];
+  const fairy = {};
+  const fill = () => { for (let i = 0; i < 6; i++) bgs[i] = A[`bgp_${i + 1}`] || null; for (let n = 1; n <= 12; n++) fairy[n] = A[`fairy_${String(n).padStart(2, '0')}`] || null; };
+  fill();
+  if (A.__late) A.__late.then(fill);
+  return { bgs, fairy };
 }
 
 export const CSS = `

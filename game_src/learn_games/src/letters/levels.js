@@ -292,7 +292,7 @@ export class LevelPlay {
       return { item, tier: t };
     };
     // three tiers (easy, middle, hard): the age picks how many questions come from each
-    const TRI = this.age <= 3 ? [7, 1, 0] : this.age === 4 ? [5, 3, 0] : this.age === 5 ? [3, 3, 2] : [2, 2, 4];
+    const TRI = this.age <= 3 ? [7, 1, 0] : this.age === 4 ? [5, 3, 0] : this.age === 5 ? [3, 3, 2] : this.age === 6 ? [2, 2, 4] : [1, 2, 5]; // ages 7-8 (owner 2026-11-28: the app now serves 1-8) get the hardest questions most
     const tiered = (pools, keyOf) => {
       const plan = [];
       TRI.forEach((n, t) => { for (let k = 0; k < n; k++) plan.push(t); });
@@ -765,7 +765,7 @@ export class LevelPlay {
 
   get finished() { return this.round >= this.rounds.length; }
   get cur() { return this.finished ? null : this.rounds[this.round]; }
-  get hint() { return this.misses >= 2 ? this.cur.answer : null; }
+  get hint() { return this.misses >= (this.age <= 3 ? 1 : 2) ? this.cur.answer : null; } // the youngest (1-3) are helped after ONE wrong tap: the right card glows
   tap(id) {
     if (this.finished) return null;
     if (id !== this.cur.answer) { this.misses++; return { ok: false, firstMiss: this.misses === 1 }; }

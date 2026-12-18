@@ -16,6 +16,8 @@ export const THEMES = [
   { top: '#8ac8f0', bot: '#f0fbff', cloud: '#ffffff', isle: '#e8f4ff', rock: '#9ab0c8' },
   { top: '#f0a838', bot: '#fff0b8', cloud: '#fff8e0', isle: '#d8c060', rock: '#b08850' },
   { top: '#3a2a8a', bot: '#e86ab0', cloud: '#ffd0f0', isle: '#8a6ad0', rock: '#5a4a88' },
+  { top: '#0f1f4a', bot: '#5ac8c0', cloud: '#c8f4ee', isle: '#7ae8c8', rock: '#4a7a88' },
+  { top: '#ffd86a', bot: '#c8f0ff', cloud: '#ffffff', isle: '#ff9ac8', rock: '#a8a0d8' },
 ];
 
 function grad(g, x0, y0, x1, y1, a, b) { const q = g.createLinearGradient(x0, y0, x1, y1); q.addColorStop(0, a); q.addColorStop(1, b); return q; }
@@ -34,7 +36,7 @@ export function makeScenery(seed) {
 export function drawBackground(g, sc, theme, scroll, x0, x1, H) {
   const T = THEMES[theme % THEMES.length];
   g.fillStyle = grad(g, 0, 0, 0, H, T.top, T.bot); g.fillRect(x0, 0, x1 - x0, H);
-  if (theme % 8 === 3 || theme % 8 === 7) { g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 30; i++) { g.fillRect(x0 + ((i * 53.7) % (x1 - x0)), (i * 37.3 + scroll * 0.5 * (0.3 + (i % 3) * 0.2)) % H, 0.5, 0.5); } }
+  if (theme % THEMES.length === 3 || theme % THEMES.length === 7 || theme % THEMES.length === 8) { g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 30; i++) { g.fillRect(x0 + ((i * 53.7) % (x1 - x0)), (i * 37.3 + scroll * 0.5 * (0.3 + (i % 3) * 0.2)) % H, 0.5, 0.5); } }
   const span = H + 60;
   // islands (mid layer)
   for (const f of sc.isles) {

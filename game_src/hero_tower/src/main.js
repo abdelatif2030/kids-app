@@ -661,6 +661,11 @@ class Game {
         else if (th.type === 'sword' || th.type === 'potion' || th.type === 'chest' || th.type === 'crystal') drawBubble(g, `+${fmt(th.add)}`, x, ly, bs, 'gold', false);
         else if (th.type === 'mult') drawBubble(g, `×${th.mul}`, x, ly, bs, 'purple', false);
         else if (th.type === 'key') drawBubble(g, '🔑', x, ly, bs, 'blue', false);
+        // easy mode (age <= 4): a bobbing finger over the next thing in the winning plan
+        if (live && this.easy && this.mode === 'play' && !this.busy && tw.nextStep() === th.id) {
+          g.font = `${Math.round(sp.s * 0.42)}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+          g.fillText('👇', x, ly - bs * 0.55 + Math.sin(time * 6) * sp.s * 0.06);
+        }
         // a green glow around beatable foes
         if (live && (th.type === 'enemy' || th.type === 'boss') && tw.isGreen(th) && this.mode === 'play') {
           g.strokeStyle = `rgba(90,255,110,${0.35 + 0.25 * Math.sin(time * 5)})`; g.lineWidth = sp.s * 0.05;

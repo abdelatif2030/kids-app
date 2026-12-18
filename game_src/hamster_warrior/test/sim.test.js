@@ -69,3 +69,30 @@ test('damaged saves load safely', () => {
   assert.equal(normalizeSave({ unlocked: 99 }).unlocked, LEVELS);
   assert.deepEqual(normalizeSave({ stars: { 1: 9 } }).stars, {});
 });
+
+test('every level from 2 has a heart pickup and from 4 a shield, both reachable in a lane', () => {
+  for (let i = 0; i < LEVELS; i++) {
+    const kinds = buildPath(i, 5).things.map((t) => t.kind);
+    if (i >= 1) assert.ok(kinds.includes('heart'), `level ${i + 1} heart`);
+    if (i >= 3) assert.ok(kinds.includes('shield'), `level ${i + 1} shield`);
+  }
+});
+
+test('heart restores one lost heart (never above max); shield absorbs one bump; easy mode starts with a shield and an extra heart', () => {
+  const r = new Run({ level: 0, seed: 1 });
+  r.hearts = 1;
+  r.things = [{ id: 1, kind: 'heart', x: 0, z: 3 }, { id: 2, kind: 'heart', x: 0, z: 6 }];
+  for (let i = 0; i < 90; i++) r.step(1 / 30);
+  assert.equal(r.hearts, 3);
+  const s = new Run({ level: 0, seed: 1 });
+  s.things = [{ id: 1, kind: 'shield', x: 0, z: 3 }, { id: 2, kind: 'enemy', x: 0, z: 8, power: 99, type: 0 }];
+  let pop = 0;
+  for (let i = 0; i < 120; i++) for (const e of s.step(1 / 30)) if (e.type === 'shieldPop') pop++;
+  assert.equal(pop, 1); assert.equal(s.hearts, HEARTS); assert.equal(s.shield, false);
+  const e = new Run({ level: 0, seed: 1, easy: true });
+  assert.equal(e.hearts, HEARTS + 1); assert.equal(e.shield, true);
+});
+
+test('easy-mode robot also wins every level', () => {
+  for (let i = 0; i < LEVELS; i++) { const r = new Run({ level: i, seed: 5, easy: true }); let t = 0; while (r.state === 'run' && t < 200) { robotSteer(r); r.step(1 / 30); t += 1 / 30; } assert.equal(r.state, 'won'); }
+});

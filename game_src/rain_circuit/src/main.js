@@ -168,6 +168,7 @@ class Game {
   /** The level's painted backdrop (art/pano<N>.webp, the owner's picture): a mirrored ring around the circuit. Null when the picture is missing. */
   _panorama(roundIndex, cx, cz) {
     this._panoTex = this._panoTex || {};
+    if (ROUNDS[roundIndex] && ROUNDS[roundIndex].night) return null; // the night rounds have no painted backdrop: a dark sky and fog instead
     let tex = this._panoTex[roundIndex];
     if (tex === undefined) {
       tex = this._panoTex[roundIndex] = new THREE.TextureLoader().load(`${this.base}art/pano${roundIndex + 1}.webp`, undefined, undefined, () => { this._panoTex[roundIndex] = null; });
@@ -190,11 +191,11 @@ class Game {
     this.voice.say('count');
     const tr = this.race.track;
     const s = (this.scene = new THREE.Scene());
-    const sky = rd.sunset ? 0x8a98a8 : 0x9aa8b8;
+    const sky = rd.night ? 0x161d30 : rd.sunset ? 0x8a98a8 : 0x9aa8b8;
     s.background = new THREE.Color(sky);
-    s.fog = new THREE.Fog(rd.sunset ? 0xa8b4c0 : 0xb4bec8, 90, 430 - 180 * (rd.rain ?? 0.5));
-    s.add(new THREE.HemisphereLight(rd.sunset ? 0xffe0c0 : 0xf4fbff, 0x4a6a4a, rd.sunset ? 1.1 : 1.3));
-    const sun = new THREE.DirectionalLight(rd.sunset ? 0xffb070 : 0xfff4dc, rd.sunset ? 1.6 : 1.5);
+    s.fog = new THREE.Fog(rd.night ? 0x222c44 : rd.sunset ? 0xa8b4c0 : 0xb4bec8, 90, 430 - 180 * (rd.rain ?? 0.5));
+    s.add(new THREE.HemisphereLight(rd.night ? 0x8aa0d0 : rd.sunset ? 0xffe0c0 : 0xf4fbff, rd.night ? 0x22304a : 0x4a6a4a, rd.night ? 0.95 : rd.sunset ? 1.1 : 1.3));
+    const sun = new THREE.DirectionalLight(rd.night ? 0x9ab4ff : rd.sunset ? 0xffb070 : 0xfff4dc, rd.night ? 0.9 : rd.sunset ? 1.6 : 1.5);
     sun.position.set(-120, 200, 80);
     s.add(sun);
     // centre of the circuit, the land, the beach and the sea around it
@@ -212,7 +213,7 @@ class Game {
     beach.rotation.x = -Math.PI / 2;
     beach.position.set(cx, -0.2, cz);
     s.add(beach);
-    const grass = new THREE.Mesh(new THREE.CircleGeometry(350, 64), mat(rd.sunset ? 0x3f7a3a : 0x4a8a44));
+    const grass = new THREE.Mesh(new THREE.CircleGeometry(350, 64), mat(rd.night ? 0x25402a : rd.sunset ? 0x3f7a3a : 0x4a8a44));
     grass.rotation.x = -Math.PI / 2;
     grass.position.set(cx, -0.1, cz);
     s.add(grass);

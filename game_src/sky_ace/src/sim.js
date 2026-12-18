@@ -1,6 +1,6 @@
 // Sky Ace simulation: pure and deterministic (no DOM, no Date, no Math.random). World is 100 wide, `H` tall (units).
 export const W = 100;
-export const STAGES = 8;
+export const STAGES = 10;
 export const TELE = 0.65; // every enemy shot is announced at least this long (seconds) before it leaves the gun
 export const LOCK = 0.25; // the aim freezes this long before firing so the child can dodge
 
@@ -27,7 +27,7 @@ export const UPGRADES = {
 export const SKINS = [
   { id: 'sunny', cost: 0 }, { id: 'berry', cost: 120 }, { id: 'mint', cost: 160 }, { id: 'sky', cost: 200 }, { id: 'gold', cost: 400 },
 ];
-export const BOSS_KINDS = ['blimp', 'ufo', 'fortress', 'blimp', 'ufo', 'fortress', 'blimp', 'fortress'];
+export const BOSS_KINDS = ['blimp', 'ufo', 'fortress', 'blimp', 'ufo', 'fortress', 'blimp', 'fortress', 'ufo', 'fortress'];
 
 export function stageParams(n) {
   const k = clamp(n, 1, STAGES) - 1;

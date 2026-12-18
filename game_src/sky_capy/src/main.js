@@ -631,7 +631,7 @@ class Game {
     for (const w of r.wings) drawBird(g, w.type, this.X(w.x), this.Y(w.y), S * 5.2, time);
     // the plane
     drawPlane(g, this.X(r.px), this.Y(r.py), S * 9, time, r.stats.paint, this.tilt, r.inv > 0 && r.state === 'play');
-    if (r.inv > 0.3 && r.state === 'play') { g.strokeStyle = 'rgba(120,210,255,0.8)'; g.lineWidth = S * 0.6; g.beginPath(); g.arc(this.X(r.px), this.Y(r.py), S * 11 + Math.sin(time * 12) * S * 0.6, 0, Math.PI * 2); g.stroke(); }
+    if ((r.inv > 0.3 || r.shieldT > 0) && r.state === 'play') { g.strokeStyle = 'rgba(120,210,255,0.8)'; g.lineWidth = S * 0.6; g.beginPath(); g.arc(this.X(r.px), this.Y(r.py), S * 11 + Math.sin(time * 12) * S * 0.6, 0, Math.PI * 2); g.stroke(); }
     // bullets
     for (const b of r.bullets) drawBubble(g, this.X(b.x), this.Y(b.y), S * b.r * 1.4, b.kind);
     // effects

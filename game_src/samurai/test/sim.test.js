@@ -256,3 +256,16 @@ test('standing still is not enough: the raiders win in the end', () => {
   for (let i = 0; i < 30 * 200 && f.state !== 'down'; i++) { f.p.slashCd = 9; f.step(1 / 30); }
   assert.equal(f.state, 'down');
 });
+
+test('healing lotus: blooms from the 2nd wave, heals one lost heart when walked on, wilts after 25 s', () => {
+  const f = new Fight({ stage: 0, seed: 2 });
+  f.wave = 0; f.enemies = []; f.queue = []; f.waveGap = 0;
+  f.step(1 / 60); // wave 2 starts
+  assert.ok(f.lotus, 'lotus bloomed');
+  f.p.hp = f.maxHp - 2; f.p.x = f.lotus.x; f.p.z = f.lotus.z;
+  const ev = f.step(1 / 60);
+  assert.equal(f.p.hp, f.maxHp - 1); assert.ok(ev.some((e) => e.type === 'heal')); assert.equal(f.lotus, null);
+  const g = new Fight({ stage: 0, seed: 2 }); g.lotus = { x: 6, z: 5, life: 0.01 }; g.p.x = -9; g.p.z = -9;
+  for (let i = 0; i < 5; i++) g.step(1 / 60);
+  assert.equal(g.lotus, null);
+});

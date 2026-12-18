@@ -75,6 +75,7 @@ class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
+    this.age = Number(config.age) || 5;
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.art = {}; this.artKey = '';
@@ -193,7 +194,7 @@ class Game {
 
   start() {
     this.voice.say('go');
-    this.s = new Studio({ seed: (Date.now() & 0xffff) + 1 });
+    this.s = new Studio({ seed: (Date.now() & 0xffff) + 1, easy: this.age <= 3 });
     if (this.save.career) this.s.applyCareer(this.save.career); // the career survives between sessions
     this.mode = 'play'; this.modal = null; this.lastKind = 'photo'; this.cardT = 0; this.bossT = 0;
     this.layer.replaceChildren();

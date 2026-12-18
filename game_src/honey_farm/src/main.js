@@ -48,6 +48,7 @@ class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
+    this.age = Number(config.age) || 5;
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound();
@@ -125,7 +126,7 @@ class Game {
 
   start() {
     this.voice.say('go');
-    this.f = new Farm({ seed: (Date.now() & 0xffff) + 1 });
+    this.f = new Farm({ seed: (Date.now() & 0xffff) + 1, easy: this.age <= 3 });
     if (this.save.farm) this.f.applySnapshot(this.save.farm); // the farm you built is still there
     this.mode = 'play'; this.fx = [];
     this.layer.replaceChildren(); this.sound.setMode(true);
@@ -159,7 +160,7 @@ class Game {
         case 'pick': this.sound.play('pick'); this.voice.say('pickup'); break;
         case 'drop': this.sound.play('drop'); break;
         case 'crate': this.sound.play('crate'); this.voice.say('trick'); break;
-        case 'sale': this.sound.play('sale'); this.voice.say('charge'); this.fx.push({ x: SPOTS.counter.x, y: SPOTS.counter.y - 2, t: 0, text: `+${e.pay} ${CUR()}` }); this._persistFarm(); break;
+        case 'sale': this.sound.play('sale'); this.voice.say('charge'); this.fx.push({ x: SPOTS.counter.x, y: SPOTS.counter.y - 2, t: 0, text: `${e.festival ? '🎉 ' : ''}+${e.pay} ${CUR()}` }); this._persistFarm(); break;
         case 'cash': this.sound.play('cash'); this.voice.say('pickup'); break;
         case 'left': this.sound.play('left'); this.voice.say('bump'); break;
         case 'won': this._won(); break;
@@ -167,8 +168,8 @@ class Game {
       }
     }
     this.cashEl.textContent = `💵 ${I.num(f.cash)}`;
-    this.goalEl.textContent = `🍯 ${I.num(f.earned)}/${I.num(GOAL)}`;
-    this.barEl.style.width = `${Math.min(100, (f.earned / GOAL) * 100)}%`;
+    this.goalEl.textContent = `🍯 ${I.num(f.earned)}/${I.num(f.goal)}`;
+    this.barEl.style.width = `${Math.min(100, (f.earned / f.goal) * 100)}%`;
     const info = { hive: [f.hiveCost()], bag: [f.bagCost()], conveyor: [f.conveyor ? null : CONVEYOR_COST], machine2: [f.machine2.open ? null : MACHINE2_COST] };
     for (const k of Object.keys(this.items)) { const c = info[k][0]; const it = this.items[k]; it.cost.textContent = c === null ? '✓' : `💵 ${I.num(c)}`; it.b.classList.toggle('can', c !== null && f.cash >= c); it.b.classList.toggle('done', c === null); }
     this.cam.x += (f.me.x - this.cam.x) * Math.min(1, dt * 5); this.cam.y += (f.me.y - this.cam.y) * Math.min(1, dt * 5);

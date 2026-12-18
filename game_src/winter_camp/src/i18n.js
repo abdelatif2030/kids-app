@@ -16,6 +16,7 @@ const S = {
   stormEnd: ['العاصفة خلصت ☀️', 'The blizzard has passed ☀️'],
   hire: ['مساعد', 'Helper'],
   bag: ['شنطة أكبر', 'Bigger bag'],
+  boots: ['جزمة دافية', 'Warm boots'],
   built: ['اتبنى', 'Built'],
   gate: ['البوابة المتجمدة اتفتحت!', 'The frozen gate opens!'],
   done: ['أراضي جديدة!', 'New lands!'],

@@ -1,7 +1,7 @@
 // «طيار السحاب» — Sky Ace. Entry: window.SkyAce.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // Casual vertical sky shooter: drag to move the little propeller plane, it fires by itself. Enemy shots are announced first.
-// Collect coins and power-ups, drop the bomb, beat 8 stages and their bosses, buy plane upgrades. 2D canvas, art and sound in code.
+// Collect coins and power-ups, drop the bomb, beat 10 stages and their bosses, buy plane upgrades. 2D canvas, art and sound in code.
 import { Game, autoInput, STAGES, UPGRADES, SKINS, normalizeSave, buyUpgrade, buySkin, finishStage, upgradeCost, statsFor, W } from './sim.js';
 import { Sound } from './audio.js';
 import { drawBackground, drawPlane, drawUfo, drawBoss, makeScenery, star4, SKIN_COLORS, THEMES } from './art.js';
@@ -18,7 +18,7 @@ const S = {
   up_dmg: ['قوة النار', 'Fire power'], up_rate: ['سرعة النار', 'Fire rate'], up_hp: ['صحة الطيارة', 'Health'], up_magnet: ['مغناطيس العملات', 'Coin magnet'], up_bomb: ['القنبلة أسرع', 'Faster bomb'],
   skin: ['الألوان', 'Skins'], sk_sunny: ['شمس', 'Sunny'], sk_berry: ['توت', 'Berry'], sk_mint: ['نعناع', 'Mint'], sk_sky: ['سماء', 'Sky'], sk_gold: ['ذهب', 'Gold'],
   p_double: ['نار مزدوجة!', 'Double shot!'], p_shield: ['درع!', 'Shield!'], p_magnet: ['مغناطيس!', 'Magnet!'], p_bomb: ['القنبلة جاهزة!', 'Bomb ready!'], p_x2: ['نقاط ×٢!', 'Score X2!'], p_heal: ['صحة +٣٠', 'Health +30'],
-  n1: ['المرج الأزرق', 'Blue Meadow'], n2: ['جزر الغيوم', 'Cloud Isles'], n3: ['غروب الشمس', 'Sunset Run'], n4: ['ليل النجوم', 'Starry Night'], n5: ['عاصفة وردية', 'Candy Storm'], n6: ['قمم الثلج', 'Snowy Peaks'], n7: ['بحر الذهب', 'Golden Sea'], n8: ['قلعة السماء', 'Sky Castle'],
+  n1: ['المرج الأزرق', 'Blue Meadow'], n2: ['جزر الغيوم', 'Cloud Isles'], n3: ['غروب الشمس', 'Sunset Run'], n4: ['ليل النجوم', 'Starry Night'], n5: ['عاصفة وردية', 'Candy Storm'], n6: ['قمم الثلج', 'Snowy Peaks'], n7: ['بحر الذهب', 'Golden Sea'], n8: ['قلعة السماء', 'Sky Castle'], n9: ['حديقة القمر', 'Moon Garden'], n10: ['بوابة قوس قزح', 'Rainbow Gate'],
 };
 const I = makeI18n(S);
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);

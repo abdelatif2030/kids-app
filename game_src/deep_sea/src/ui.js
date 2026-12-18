@@ -36,7 +36,7 @@ export const CSS = `
 .ds-dash::after{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(rgba(10,20,40,.6) calc(var(--cd)*1%),transparent 0)}
 .ds-dash:active{transform:scale(.94)}
 .ds-dim{position:absolute;inset:0;background:rgba(6,20,36,.5);display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*4);box-sizing:border-box;pointer-events:auto}
-.ds-card{width:calc(var(--u)*84);max-width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:calc(var(--u)*5) calc(var(--u)*5) calc(var(--u)*4);display:flex;flex-direction:column;gap:calc(var(--u)*2.6);align-items:stretch}
+.ds-card{width:calc(var(--u)*84);max-width:100%;max-height:100%;overflow:auto;box-sizing:border-box;padding:calc(var(--u)*5) calc(var(--u)*5) calc(var(--u)*8);display:flex;flex-direction:column;gap:calc(var(--u)*2.6);align-items:stretch}
 .ds-card h2{margin:0;font-size:calc(var(--u)*7.4);font-weight:900;line-height:1.1}
 .ds-card h3{margin:0;font-size:calc(var(--u)*4.2);font-weight:700;opacity:.8}
 .ds-row{display:flex;align-items:center;gap:calc(var(--u)*3)}

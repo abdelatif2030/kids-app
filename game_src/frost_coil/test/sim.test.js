@@ -67,7 +67,7 @@ test('easy mode gives more moves', () => {
 
 test('saves are cleaned', () => {
   const s = normalizeSave({ unlocked: 40, coins: -2, stars: { 1: 3, 2: 8 } });
-  assert.equal(s.unlocked, 12);
+  assert.equal(s.unlocked, LEVELS.length);
   assert.equal(s.coins, 0);
   assert.deepEqual(s.stars, { 1: 3 });
 });

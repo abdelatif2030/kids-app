@@ -192,7 +192,7 @@ test('phase 2H freeze: the eight original bridges are byte-identical to before t
 });
 
 test('phase 2H: three new bridges appended (Imbaba, 6th of October, Tahya Misr) on existing mechanics only', () => {
-  assert.equal(THEMES.archers.levels, 11);
+  assert.equal(THEMES.archers.levels, 12);
   const kinds = new Set(['gate', 'cage', 'crate', 'enemy']);
   const traits = new Set([undefined, 'target', 'grand']);
   for (let i = 8; i < 11; i++) {
@@ -213,7 +213,7 @@ test('phase 2H: old archer saves migrate — a finished 8-bridge save keeps ever
   assert.equal(n.unlocked, 8);
   assert.deepEqual(n.stars, old.stars);
   assert.equal(new Run({ level: 10, seed: 1, theme: 'archers' }).level, 10, 'bridge 11 is playable, not clamped to the old 8');
-  assert.equal(new Run({ level: 99, seed: 1, theme: 'archers' }).level, 10, 'clamp follows the new count');
+  assert.equal(new Run({ level: 99, seed: 1, theme: 'archers' }).level, 11, 'clamp follows the new count');
 });
 
 test('phase 2H: scripted campaign — the robot archer crosses all eleven bridges in order', () => {
@@ -224,9 +224,9 @@ test('phase 2H: scripted campaign — the robot archer crosses all eleven bridge
     return r;
   }
   let wins = 0;
-  for (let i = 0; i < 11; i++) { const r = playT(i, { bow: Math.min(3, i >> 1), rank: Math.min(4, i >> 1) }); if (r.state === 'done') wins += 1; }
-  assert.ok(wins >= 10, `campaign ${wins}/11 crossed`);
-  for (let i = 8; i < 11; i++) assert.equal(playT(i, { bow: 3, rank: 4 }).state, 'done', `new bridge ${i + 1} is crossable with full shop upgrades`);
+  for (let i = 0; i < 12; i++) { const r = playT(i, { bow: Math.min(3, i >> 1), rank: Math.min(4, i >> 1) }); if (r.state === 'done') wins += 1; }
+  assert.ok(wins >= 11, `campaign ${wins}/12 crossed`);
+  for (let i = 8; i < 12; i++) assert.equal(playT(i, { bow: 3, rank: 4 }).state, 'done', `new bridge ${i + 1} is crossable with full shop upgrades`);
 });
 
 test('director protocol: every level has a DIFFERENT scene — dressing and palette unique per level', () => {

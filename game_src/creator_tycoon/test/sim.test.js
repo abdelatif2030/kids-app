@@ -127,3 +127,9 @@ test('Nile Studio anchor: studio ladder tops out at Studio Owner, goals unchange
   const main = fs.readFileSync(new URL('../src/main.js', import.meta.url), 'utf8');
   assert.ok(main.includes("title: ['استوديو النيل', 'Nile Studio']"));
 });
+
+test('easy mode (age 3): wider green zone and slower needle', () => {
+  const e = new Studio({ seed: 2, easy: true }); const n = new Studio({ seed: 2 });
+  assert.ok(e.zoneW > n.zoneW + 0.1);
+  assert.ok(e.needleSpeed < n.needleSpeed);
+});

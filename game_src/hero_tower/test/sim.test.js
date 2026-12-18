@@ -162,3 +162,12 @@ test('Certification Sweep B: every chapter has a distinct theme+place backdrop k
   const places = new Set(CHAPTERS.map((c) => c.place));
   assert.equal(places.size, CHAPTERS.length);
 });
+
+test('2026-12-18 easy aid: nextStep walks the winning plan and ends at null', () => {
+  const t = new Tower(CHAPTERS[0], 9, true);
+  const first = t.floor.plan[0];
+  assert.equal(t.nextStep(), first);
+  t.tap(first);
+  assert.ok(t.nextStep() === null || t.nextStep() === t.floor.plan[1] || t.floor.plan.includes(t.nextStep()));
+  assert.equal(t.floor.plan.length > 0, true);
+});

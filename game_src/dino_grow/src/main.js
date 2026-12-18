@@ -46,6 +46,8 @@ const LOOK = {
   dakhla: { sky: 0xaee8ff, fog: 0xe8d8a8, ground: 0x7fb84a, patch: 0xd9c078, sun: 0xfff2c8, hemi: [0xffffff, 0x7a9a50] },
   // Red Sea Hills (Phase 2H): warm rocky hills at golden hour, no lava.
   redsea: { sky: 0xffd8a8, fog: 0xd8a878, ground: 0x9a6a4a, patch: 0x7a4a34, sun: 0xffe0b0, hemi: [0xffe8c8, 0x7a5a3a] },
+  // Lake Qarun (2026-12-18): pale blue sky, lake-green shore, pink-gold dusk light.
+  qarun: { sky: 0xb8e8ff, fog: 0xcfe8e0, ground: 0x7cb890, patch: 0x3a9ac0, sun: 0xffe6c0, hemi: [0xffffff, 0x6a9a88] },
   // Director Protocol: the three RETURN visits get their own looks so no two levels share a background.
   // Deep Bahariya = the same oasis at golden hour: amber sky, deeper green, golden sand patches.
   jungle2: { sky: 0xffc98a, fog: 0xe8c890, ground: 0x4a8a34, patch: 0xe8b85a, sun: 0xffd090, hemi: [0xffe8c0, 0x7a8a48] },

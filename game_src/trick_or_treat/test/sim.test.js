@@ -127,7 +127,7 @@ test('level generator: deterministic, growing, fair', () => {
     assert.ok(a.porches.filter((p) => p.kind === 'friendly').length >= 4, 'has friendly porches');
     for (const h of a.hedges) assert.ok(h.need <= a.potential, 'hedge reachable');
     assert.ok(a.par.three >= a.par.two);
-    assert.equal(a.theme, n - 1);
+    assert.equal(a.theme, (n - 1) % 7);
     // events never closer than ~7 units centre to centre
     const xs = [...a.porches.map((p) => p.x), ...a.hedges.map((h) => h.x)].sort((p, q) => p - q);
     for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= 6, `spacing ${xs[i] - xs[i - 1]} level ${n}`);

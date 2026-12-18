@@ -191,6 +191,7 @@ export class Defense {
     this.events = [];
     if (this.state !== 'play' || this.choosing) return this.events;
     this.time += dt;
+    if (this.easy && this.wall < this.wallMax) this.wall = Math.min(this.wallMax, this.wall + 1.5 * dt); // easy: the fortress slowly mends itself
     this._fire(dt);
     this._spawn(dt);
     this._shots(dt);

@@ -47,6 +47,7 @@ export const CARDS = {
   plasma: { type: 'spell', cost: 3, spell: 'plasma' },
   blackhole: { type: 'spell', cost: 4, spell: 'blackhole' },
   repair: { type: 'spell', cost: 3, spell: 'repair' },
+  freeze: { type: 'spell', cost: 3, spell: 'freeze' },
 };
 export const ALIEN_CARDS = {
   slime: { type: 'unit', cost: 2, unit: 'slime', count: 1 },
@@ -58,6 +59,8 @@ export const SPELLS = {
   plasma: { r: 2.3, delay: 0.45, dur: 0.05, dmg: 135, baseDmg: 60, push: 0.9 },
   blackhole: { r: 2.7, delay: 0.3, dur: 3.6, dps: 40, pull: 2.4 },
   repair: { r: 2.6, delay: 0.2, dur: 4.0, hps: 56, baseHps: 10 },
+  // Frost Pulse: freezes every enemy robot in the circle for a few seconds (no damage; a friendly 'pause' for a hard fight)
+  freeze: { r: 2.4, delay: 0.3, dur: 2.6, freeze: 2.6 },
 };
 
 export const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
@@ -191,7 +194,7 @@ export class Battle {
     const [cx, cy] = clampToArena(x, y, d.r);
     const u = {
       id: this.nextId++, side, kind, x: cx, y: cy, px: cx, py: cy, hp: d.hp, max: d.hp, r: d.r,
-      cd: 0.35, spawn: 0.45, age: 0, tgt: null, retarget: 0, slow: 0, flash: 0, atk: 0, ang: side === 0 ? -Math.PI / 2 : Math.PI / 2,
+      cd: 0.35, spawn: 0.45, age: 0, tgt: null, retarget: 0, slow: 0, freeze: 0, flash: 0, atk: 0, ang: side === 0 ? -Math.PI / 2 : Math.PI / 2,
       dead: false, life: d.life || 0, moving: false,
     };
     this.units.push(u);
@@ -266,6 +269,7 @@ export class Battle {
       if (u.spawn > 0) { u.spawn -= dt; continue; }
       u.cd -= dt;
       if (u.slow > 0) u.slow -= dt;
+      if (u.freeze > 0) { u.freeze -= dt; continue; }
       if (d.building) {
         u.life -= dt;
         if (u.life <= 0) { this._kill(u, true); continue; }
@@ -377,6 +381,14 @@ export class Battle {
         const b = this.base[1 - f.side];
         if (b.hp > 0 && Math.hypot(b.x - f.x, b.y - f.y) < f.r + BASE_R) this._damage(b, sp.baseDmg);
         this._ev({ type: 'plasma', x: f.x, y: f.y, r: f.r, side: f.side });
+      } else if (f.kind === 'freeze') {
+        if (f.done) continue;
+        f.done = true;
+        for (const u of this.units) {
+          if (u.side === f.side || u.dead) continue;
+          if (Math.hypot(u.x - f.x, u.y - f.y) <= f.r + u.r) u.freeze = Math.max(u.freeze, sp.freeze);
+        }
+        this._ev({ type: 'freeze', x: f.x, y: f.y, r: f.r, side: f.side });
       } else if (f.kind === 'blackhole') {
         f.acc += dt;
         for (const u of this.units) {

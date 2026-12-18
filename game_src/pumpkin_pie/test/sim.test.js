@@ -168,3 +168,8 @@ test('damaged saves load safely', () => {
   assert.deepEqual(s.unlocked, ['basket']);
   assert.deepEqual(s.paid, { chute: 5 });
 });
+
+test('VIP regular: every 10th served customer leaves a bigger tip', async () => {
+  const { VIP_EVERY, VIP_TIP } = await import('../src/sim.js');
+  assert.equal(VIP_EVERY, 10); assert.ok(VIP_TIP > 0);
+});

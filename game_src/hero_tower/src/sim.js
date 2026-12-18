@@ -149,6 +149,9 @@ export class Tower {
 
   get floor() { return this.floors[this.index]; }
   get total() { return this.floors.length; }
+  /** Easy-mode aid: the id of the next thing in the floor's winning plan that is still there (null when the floor is clear). */
+  nextStep() { return this.floor.plan.find((id) => !this.gone.has(id)) ?? null; }
+
   get left() { return this.floor.things.filter((t) => (t.type === 'enemy' || t.type === 'boss') && !this.gone.has(t.id)).length; }
   isGreen(th) { return (th.type === 'enemy' || th.type === 'boss') && this.p > th.power; }
   /** can the hero still clear this floor? (an earlier floor may have been skipped through) */

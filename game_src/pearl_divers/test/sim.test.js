@@ -208,3 +208,13 @@ test('P2H voices: album listen buttons play each unlocked zone fact (main.js wir
   assert.ok(main.includes("this.voice.say('zone_giftun')"), 'Giftun speaks when its ledge opens');
   assert.ok(main.includes("this.voice.say('zone_ras_temple')"), 'Ras Mohammed speaks when its ledge opens');
 });
+
+test('golden pearl: every 8th delivered pearl is worth 5, on a fixed count', async () => {
+  const { Lagoon, GOLD_EVERY, GOLD_VALUE } = await import('../src/sim.js');
+  const l = new Lagoon({ seed: 1 });
+  let golds = 0;
+  for (let i = 0; i < 6000 && l.pearls < GOLD_EVERY * 2; i++) { l.tap(); l.step(0.1); golds += l.drain().filter((e) => e.type === 'gold').length; }
+  assert.equal(l.golds, golds);
+  assert.equal(l.golds, Math.floor(l.pearls / GOLD_EVERY));
+  assert.ok(GOLD_VALUE > 1);
+});

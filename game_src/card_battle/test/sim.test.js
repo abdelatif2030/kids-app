@@ -86,7 +86,7 @@ test('units only on your half, spells anywhere; deck cycles with a next card', (
   if (sSlot >= 0) assert.equal(b.play(sSlot, 5, 3), true);
   const d = new Deck(mulberry32(2), Object.keys(CARDS));
   assert.equal(d.hand.length, 4);
-  assert.equal(new Set([...d.hand, ...d.queue]).size, 8);
+  assert.equal(new Set([...d.hand, ...d.queue]).size, 9);
 });
 
 test('plasma wave damages enemies in its area only', () => {
@@ -289,4 +289,19 @@ test('Certification Sweep B: 8 campaign duels, 8 distinct arena palettes', () =>
   for (let i = 0; i < 8; i++) assert.equal(arenaTheme(i), ARENA_THEMES[i]);
   assert.equal(arenaTheme(null), null, 'free play keeps the classic arena');
   assert.equal(arenaTheme(8), null);
+});
+
+test('Frost Pulse freezes enemy robots in the circle (no moving, no attacking) and they thaw afterwards', () => {
+  const b = new Battle({ seed: 3, difficulty: 'normal' });
+  b._cast(0, CARDS.freeze, 'freeze', 5, 6);
+  b._spawn(1, 'slime', 5, 6);
+  const slime = b.units.find((u) => u.kind === 'slime');
+  adv(b, 0.4);
+  assert.ok(slime.freeze > 0, 'frozen');
+  const y0 = slime.y; const hp0 = b.base[0].hp;
+  adv(b, 1.5);
+  assert.equal(slime.y, y0); assert.equal(b.base[0].hp, hp0);
+  adv(b, 3);
+  assert.ok(slime.freeze <= 0);
+  assert.ok(Object.keys(CARDS).includes('freeze'));
 });

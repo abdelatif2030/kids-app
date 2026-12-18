@@ -21,6 +21,8 @@ export const ROUNDS = [
   { id: 4, ar: 'جسر ستانلي', en: 'Stanley Bridge', reverse: true, rival: 56, sunset: false, skill: 1.08, rain: 0.75 },
   { id: 5, ar: 'المنتزه', en: 'Montazah', reverse: false, rival: 56.5, sunset: true, skill: 1.07, rain: 0.9 },
   { id: 6, ar: 'نهائي قلعة قايتباي', en: 'Qaitbey Citadel Final', reverse: true, rival: 57.5, sunset: true, skill: 1.08, rain: 1 },
+  { id: 7, ar: 'كورنيش بحري بالليل', en: 'Bahary Corniche by Night', reverse: false, rival: 58, sunset: false, night: true, skill: 1.08, rain: 0.8 },
+  { id: 8, ar: 'نهائي ليلة العاصفة', en: 'Storm Night Final', reverse: true, rival: 58.5, sunset: false, night: true, skill: 1.08, rain: 1 },
 ];
 
 export const RIDERS = [

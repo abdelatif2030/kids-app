@@ -3,7 +3,7 @@
 // (1 to 6 depending on the bakery) each take a cupcake and say thank you. No money, timers, locks or failing; a wrong tap does nothing bad.
 // ONE star when the order is served (never for time).
 import { h } from '../../../cozy_kit/ui.js';
-import { loadAll, makeStage, isEasy, NUM_AR, NUM_EN } from '../kit/kit.js';
+import { loadAll, liveArt, makeStage, isEasy, NUM_AR, NUM_EN } from '../kit/kit.js';
 
 export const STEPS = [
   { id: 'liner', ar: 'اختاري كوب', en: 'Pick a cup', emoji: '🧁' },
@@ -98,8 +98,8 @@ class Game {
 
   _build() {
     const A = this.art;
-    const bgs = [1, 2, 3, 4, 5, 6].map((i) => A[`bgp_${i}`] || null);
-    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: Object.fromEntries([1,2,3,4,5,6,7,8,9,10,11,12].map((n) => [n, this.art[`fairy_${String(n).padStart(2, '0')}`]])), title: this.en ? 'Cupcake shop' : 'محل الكب كيك', places: PLACES, bgs, onPlace: (i) => { this._newOrder(i); } });
+    const { bgs, fairy: fairyArt } = liveArt(A);
+    this.stage = makeStage(this.el, { post: this.post, lang: this.en ? 'en' : 'ar', base: this.base, fairy: fairyArt, title: this.en ? 'Cupcake shop' : 'محل الكب كيك', places: PLACES, bgs, onPlace: (i) => { this._newOrder(i); } });
     this.bakerEl = h('div', { class: 'cu-baker' });
     const b = A.baker_01; if (b) { this.bakerEl.style.setProperty('--ar', String(b.naturalWidth / b.naturalHeight)); this.bakerEl.append(h('img', { src: b.src, alt: '', draggable: 'false' })); } else this.bakerEl.append(h('div', { style: 'font-size:calc(var(--u)*24)' }, '👩‍🍳'));
     this.tableEl = h('div', { class: 'cu-table' });

@@ -81,6 +81,7 @@ export class Fight {
     this.p = { x: 0, z: 2, face: Math.PI, hp: this.maxHp, inv: 0, dash: 0, dx: 0, dz: 0, dashCd: 0, slashCd: 0, slash: 0, moving: 0, hitIds: new Set() };
     this.enemies = [];
     this.stars = [];
+    this.lotus = null; // a healing lotus that blooms between waves (one at a time) while a heart is missing
     this.queue = [];
     this.wave = -1;
     this.boss = null;
@@ -110,6 +111,7 @@ export class Fight {
     this._spawn(dt);
     this._enemies(dt);
     this._stars(dt);
+    this._lotus();
     if (this.boss) this._boss(dt);
     this.comboT -= dt;
     if (this.comboT <= 0) this.combo = 0;
@@ -258,6 +260,17 @@ export class Fight {
     this.spawnT = 0.3;
     this.waveGap = 1.6;
     this.events.push({ type: 'wave', n: this.wave + 1, of: this.stage.waves.length });
+    if (this.wave >= 1 && !this.lotus) this.lotus = { x: this.wave % 2 ? -6 : 6, z: 5, life: 25 };
+  }
+
+  /** The lotus heals one heart when the guardian walks onto it; it wilts after 25 s. */
+  _lotus() {
+    const l = this.lotus;
+    if (!l) return;
+    l.life -= 1 / 60;
+    if (l.life <= 0) { this.lotus = null; return; }
+    const p = this.p;
+    if (p.hp < this.maxHp && Math.hypot(l.x - p.x, l.z - p.z) < 1.6) { p.hp = Math.min(this.maxHp, p.hp + 1); this.lotus = null; this.events.push({ type: 'heal', hp: p.hp, x: l.x, z: l.z }); }
   }
 
   _enemies(dt) {

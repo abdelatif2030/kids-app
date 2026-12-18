@@ -53,6 +53,7 @@ class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
+    this.age = Number(config.age) || 6;
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound();
@@ -94,7 +95,7 @@ class Game {
     this.ro.observe(el);
     this._bind();
     this.last = performance.now();
-    Promise.all([this._fonts(), loadArt(this.base, ['vik_axe', 'vik_bomb', 'vik_shield', 'vik_giant', 'gob', 'gob_helm', 'gob_boss', 'tex_wood', 'tex_stone', 'tex_ice', 'sky_meadow', 'tree_pine']).then((a) => { ART = a; })]).then(() => { this.showMenu(); this._loop(); });
+    Promise.all([this._fonts(), loadArt(this.base, ['vik_axe', 'vik_bomb', 'vik_shield', 'vik_giant', 'gob', 'gob_helm', 'gob_boss', 'tex_wood', 'tex_stone', 'tex_ice']).then((a) => { ART = a; })]).then(() => { this.showMenu(); this._loop(); });
   }
 
   async _fonts() { try { const ff = new FontFace('Tajawal', `url(${this.base}../../fonts/Tajawal-ExtraBold.ttf)`, { weight: '900' }); await Promise.race([ff.load().then((x) => document.fonts.add(x)), new Promise((r) => setTimeout(r, 900))]); } catch (_) { /* system font */ } }
@@ -252,7 +253,7 @@ class Game {
   startLevel(i) {
     this.li = i;
     this.voice.say('count');
-    this.b = new Battle(i, { power: this.save.up.power, extra: this.save.up.extra, seed: (Date.now() & 0xffff) + 1 });
+    this.b = new Battle(i, { easy: (this.age || 9) <= 4, power: this.save.up.power, extra: this.save.up.extra, seed: (Date.now() & 0xffff) + 1 });
     this.mode = 'play'; this.parts = []; this.floats = []; this.shown = false; this.drag = null; this.pan = null; this.manualCam = false;
     this.camX = this._maxCam(); this.holdT = 0.9; this.paused = false;
     this.layer.replaceChildren(); this.sound.setMode(true);
@@ -468,7 +469,7 @@ class Game {
   _aim(g) {
     if (!this.drag || !this.b || this.b.state !== 'aim') return;
     const p = this._clampPull(this.drag);
-    const pts = this.b.trajectory(ANCHOR.x - p.x, ANCHOR.y - p.y, 16, 0.11);
+    const pts = this.b.trajectory(ANCHOR.x - p.x, ANCHOR.y - p.y, this.b.opts.easy ? 28 : 16, 0.11);
     for (let i = 0; i < pts.length; i++) { if (pts[i].y < 0) break; g.fillStyle = `rgba(255,255,255,${0.9 - i * 0.045})`; g.beginPath(); g.arc(this._sx(pts[i].x), this._sy(pts[i].y), Math.max(2.5, this.s * 0.13 * (1 - i * 0.03)), 0, 6.3); g.fill(); }
   }
 

@@ -2,6 +2,8 @@ const S = {
   title: ['جولة مياه مصر', 'Egypt Waters Tour'],
   stamp: ['🏅 ختم الإنهاء! الجولة الجاية مفتوحة', "🏅 Finisher's stamp! The next round is open"],
   round: ['الجولة', 'Round'],
+  ringGot: ['🛟 طوق نجاة! بيحميك من خبطة', '🛟 Life ring! It saves you from one bump'],
+  ringSave: ['🛟 الطوق حماك!', '🛟 The ring saved you!'],
   locked: ['اتأهل من الجولة اللي قبلها', 'Qualify in the round before'],
   swim: ['يلا نعوم!', 'Swim!'],
   exit: ['خروج', 'Exit'],

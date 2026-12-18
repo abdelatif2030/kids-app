@@ -144,3 +144,31 @@ test('Phase 2G campaign: scripted platform chain climbs first zone → top zone,
   assert.deepEqual(seen, ['kites', 'clouds', 'balloons', 'rainbow', 'sunset', 'stars', 'moon', 'galaxy'], 'zone events fire once each, in order, to the top zone');
   assert.ok(passportEntries({ best: c.score }).every((e) => e.unlocked), 'a full climb fills the whole passport');
 });
+
+test('easy mode: a fall is caught by a rescue bubble (max 3), normal mode is not', () => {
+  const c = new Climb({ seed: 9, easy: true });
+  assert.equal(c.rescues, 3);
+  c.targetX = 0;
+  let rescued = 0;
+  for (let i = 0; i < 20000 && c.state === 'play'; i++) {
+    if (c.p.y > 8 && c.p.vy > 0 && c.p.fly <= 0 && c.rescues === 3 && rescued === 0) { c.p.vy = -40; c.p.y -= 0.01; } // force a fall
+    for (const e of c.step(1 / 60)) if (e.type === 'rescue') rescued++;
+    if (rescued > 0 && i > 3000) break;
+  }
+  assert.ok(rescued >= 1, 'rescued at least once');
+  assert.equal(new Climb({ seed: 9, easy: false }).rescues, 0);
+});
+
+test('safety bubble: every 3rd pickup is a bubble; picking one shields the creature from monster bonks', () => {
+  const c = new Climb({ seed: 3, easy: false });
+  c.rand = (() => { let i = 0; return () => ((i++ * 0.37) % 1) * 0.03; })(); // force many pickups
+  c._gen(400);
+  const kinds = c.items.map((i) => i.kind);
+  assert.ok(kinds.includes('bubble') && kinds.includes('jetpack') || kinds.includes('propeller'), kinds.join());
+  const d = new Climb({ seed: 1, easy: false });
+  d.items = [{ id: 99, kind: 'bubble', x: d.p.x, y: d.p.y }];
+  d.mons = [{ id: 98, x: d.p.x, y: d.p.y + 1.4, hp: 1, dx: 0 }];
+  let bonk = 0, got = 0;
+  for (let i = 0; i < 40; i++) for (const e of d.step(1 / 60)) { if (e.type === 'bonk') bonk++; if (e.type === 'power' && e.kind === 'bubble') got++; }
+  assert.equal(got, 1); assert.ok(d.p.shield > 3); assert.equal(bonk, 0);
+});

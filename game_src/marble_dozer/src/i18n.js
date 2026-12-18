@@ -5,6 +5,7 @@ const S = {
   firstPush: ['أول دفعة', 'First Push'], twoColors: ['لونين', 'Two Colors'], doubleUp: ['ضعف الضعف', 'Double Up'], movingWalls: ['حيطان بتتحرك', 'Moving Walls'],
   bumpIt: ['اصطدام!', 'Bump It'], beltUp: ['سيور متحركة', 'Belt Up'], rampUp: ['منحدرات', 'Ramp Up'], tripleTrouble: ['تلات أضعاف', 'Triple Trouble'],
   mixMaster: ['خليط الألوان', 'Mix Master'], marbleMaster: ['سيد الكرات', 'Marble Master'],
+  refill: ['كرات جديدة وصلت!', 'More marbles!'],
   awesome: ['رائع!', 'AWESOME!'],
   blue: ['الأزرق', 'BLUE'], red: ['الأحمر', 'RED'], yellow: ['الأصفر', 'YELLOW'], green: ['الأخضر', 'GREEN'], purple: ['البنفسجي', 'PURPLE'],
   done: ['خلّص!', 'DONE!'],

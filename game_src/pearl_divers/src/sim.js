@@ -47,6 +47,9 @@ export const RIVAL_GOAL = 1500000; // the rival's fortune: the bar target ($1.50
 export const MAX_HIRE = 4;
 export const MAX_UP = 4;
 export const BELL_TIME = 2.4;
+/** Every 8th pearl brought up is a golden pearl worth 5 pearls. Fixed count, not chance: a calm reward for diving. */
+export const GOLD_EVERY = 8;
+export const GOLD_VALUE = 5;
 
 export class Lagoon {
   constructor(opts = {}) {
@@ -59,6 +62,8 @@ export class Lagoon {
     this.events = [];
     this.state = 'play';
     this.taps = 0;
+    this.pearls = 0; // delivered pearls this session; every GOLD_EVERY-th one is golden (a fixed pattern, never a gamble)
+    this.golds = 0;
   }
 
   _fixDivers(a) {
@@ -111,7 +116,7 @@ export class Lagoon {
         if (!d.auto && d.phase === 'down' && a.boost <= 0) continue; // your diver waits for a tap
         const speed = d.auto ? 1 : (a.boost > 0 ? 2.2 : 1);
         d.t += dt * speed;
-        if (d.phase === 'down' && d.t >= a.clam) { d.phase = 'up'; d.t = 0; d.has = true; this.events.push({ type: 'clam', id: a.id }); } else if (d.phase === 'up' && d.t >= 1.1) { a.basket += 1; d.phase = 'down'; d.t = 0; d.has = false; }
+        if (d.phase === 'down' && d.t >= a.clam) { d.phase = 'up'; d.t = 0; d.has = true; this.events.push({ type: 'clam', id: a.id }); } else if (d.phase === 'up' && d.t >= 1.1) { this.pearls += 1; const gold = this.pearls % GOLD_EVERY === 0; a.basket += gold ? GOLD_VALUE : 1; if (gold) { this.golds += 1; this.events.push({ type: 'gold', id: a.id }); } d.phase = 'down'; d.t = 0; d.has = false; }
       }
       // the diving bell carries the basket up, the boat sells it
       if (a.bellPhase === 'down') { if (a.basket > 0) { a.bellLoad = a.basket; a.basket = 0; a.bellPhase = 'up'; a.bellT = 0; } } else if (a.bellPhase === 'up') {

@@ -1,7 +1,7 @@
 // Chomp Maze with no drawing (a classic maze-chase in the spirit of the arcade games kids remember, with ORIGINAL characters):
 // a round yellow chomper eats every dot in a maze while four coloured ghosts wander and chase; power fruits make the ghosts
 // scared for a few seconds so they can be eaten. 3 lives; touching a ghost costs a life (the chomper restarts at home).
-// 8 levels over 4 different mazes, faster and busier each time. Easy mode for the youngest (slower, scared ghosts last longer).
+// 12 levels over 8 mazes (4 and their mirrors), faster and busier each time. Easy mode for the youngest (slower, scared ghosts last longer).
 // Deterministic with a seed.
 import { rng } from '../../cozy_kit/ui.js';
 
@@ -9,10 +9,13 @@ import { rng } from '../../cozy_kit/ui.js';
 export const MAZES = [
   ['#####################', '#o........#........o#', '#.###.###.#.###.###.#', '#...................#', '#.###.#.#####.#.###.#', '#.....#...#...#.....#', '#####.### # ###.#####', '    #.#       #.#    ', '#####.# ##-## #.#####', '     .  #GGG#  .     ', '#####.# ##### #.#####', '    #.#       #.#    ', '#####.# ##### #.#####', '#........#........ .#', '#.###.###.#.###.###.#', '#o..#.....P.....#..o#', '###.#.#.#####.#.#.###', '#.....#...#...#.....#', '#.#######.#.#######.#', '#...................#', '#####################'],
   ['#####################', '#.........#.........#', '#o###.###.#.###.###o#', '#...................#', '#.###.#.#####.#.###.#', '#.....#...#...#.....#', '#####.### # ###.#####', '    #.#       #.#    ', '#####.# ##-## #.#####', '     .  #GGG#  .     ', '#####.# ##### #.#####', '    #.#       #.#    ', '#####.# ##### #.#####', '#........#..........#', '#.##.###.#.###.##...#', '#o...#...P...#....o.#', '#.##.#.#####.#.##.#.#', '#....#...#...#....#.#', '#.########.########.#', '#...................#', '#####################'],
-  ['#####################', '#o.......#.#.......o.#', '#.#####.#.#.#.#####.#', '#...................#', '#.#.###.#####.###.#.#', '#.#.....#...#.....#.#', '#.#####.# # #.#####.#', '    #.......#.#    ', '#####.# ##-## #.#####', '     .  #GGG#  .     ', '#####.# ##### #.#####', '    #.#       #.#    ', '#####.# ##### #.#####', '#........#..........#', '#.###.##.#.##.###...#', '#o....#..P..#.....o.#', '#.###.#.#####.#.###.#', '#.....#...#...#.....#', '#.#######.#.#######.#', '#...................#', '#####################'],
+  ['#####################', '#o.......# #.......o.#', '#.#####.#.#.#.#####.#', '#...................#', '#.#.###.#####.###.#.#', '#.#.....#...#.....#.#', '#.#####.# # #.#####.#', '    #.......#.#    ', '#####.# ##-## #.#####', '     .  #GGG#  .     ', '#####.# ##### #.#####', '    #.#       #.#    ', '#####.# ##### #.#####', '#........#..........#', '#.###.##.#.##.###...#', '#o....#..P..#.....o.#', '#.###.#.#####.#.###.#', '#.....#...#...#.....#', '#.#######.#.#######.#', '#...................#', '#####################'],
   ['#####################', '#o.................o#', '#.##.####.#.####.##.#', '#...................#', '#.##.#.#######.#.##.#', '#....#....#....#....#', '####.#### # ####.####', '   #.#         #.#   ', '####.# ###-### #.####', '    .  #GGG#G #.    ', '####.# ####### #.####', '   #.#         #.#   ', '####.# ####### #.####', '#........#.........#', '#.##.###.#.###.##.#.#', '#o...#...P...#...o..#', '#.####.#####.#.####.#', '#......#...#...#....#', '#.######.#.########.#', '#...................#', '#####################'],
 ];
-export const LEVELS = 8;
+// levels 9-12: the same four mazes turned left-to-right (a new route to learn), with a new wall colour each
+const mirror = (m) => m.map((row) => row.padEnd(21, ' ').slice(0, 21).split('').reverse().join('').replace(/^(.)(.*)$/, '$1$2'));
+MAZES.push(...MAZES.slice(0, 4).map(mirror));
+export const LEVELS = 12;
 export const GHOSTS = [
   { id: 'rosa', color: '#ff6aa8', scatter: [1, 1] },
   { id: 'bolt', color: '#4ab8ff', scatter: [19, 1] },
@@ -132,7 +135,7 @@ export class Game {
         const opts = ['l', 'r', 'u', 'd'].filter((d) => d !== OPP[g.dir] && this.open(g.tx + DIRS[d][0], g.ty + DIRS[d][1], g.mode === 'eyes'));
         const choices = opts.length ? opts : [OPP[g.dir]];
         let tgx; let tgy;
-        if (g.mode === 'eyes') { tgx = 10; tgy = 9; } else if (frightened) { tgx = null; } else if (Math.floor(this.time / 9) % 2 === 0 && this.level < 7) { [tgx, tgy] = g.scatter; } else { tgx = this.pm.x; tgy = this.pm.y; if (g.id === 'bolt') { tgx += DIRS[this.pm.dir][0] * 3; tgy += DIRS[this.pm.dir][1] * 3; } if (g.id === 'sprout') { tgx = (tgx + 10) / 2; tgy = (tgy + 10) / 2; } }
+        if (g.mode === 'eyes') { tgx = 10; tgy = 9; } else if (frightened) { tgx = null; } else if (Math.floor(this.time / 9) % 2 === 0 && this.level < 11) { [tgx, tgy] = g.scatter; } else { tgx = this.pm.x; tgy = this.pm.y; if (g.id === 'bolt') { tgx += DIRS[this.pm.dir][0] * 3; tgy += DIRS[this.pm.dir][1] * 3; } if (g.id === 'sprout') { tgx = (tgx + 10) / 2; tgy = (tgy + 10) / 2; } }
         let best = choices[0];
         if (tgx === null) best = choices[Math.floor(this.rand() * choices.length)];
         else { let bd = 1e9; for (const d of choices) { const dd = (g.tx + DIRS[d][0] - tgx) ** 2 + (g.ty + DIRS[d][1] - tgy) ** 2 + (this.rand() < 0.15 ? 6 : 0); if (dd < bd) { bd = dd; best = d; } } }

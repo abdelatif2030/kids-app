@@ -17,7 +17,7 @@ export const S = {
   clean: ['النظافة', 'Cleanliness'], time: ['الوقت', 'Time'], water: ['المية', 'Water'], litres: ['لتر', 'L'], sec: ['ث', 's'],
   before: ['قبل', 'Before'], after: ['بعد', 'After'], slide: ['حرّك الشريط', 'Drag the slider'],
   paid: ['الأجرة', 'Payment'], clean_pay: ['النظافة', 'Cleanliness'], speed_pay: ['سرعة', 'Speed'], water_pay: ['توفير المية', 'Water saving'],
-  total: ['المجموع', 'Total'], nextRug: ['السجادة اللي بعدها', 'Next rug'], again: ['نظّفها تاني', 'Clean again'],
+  total: ['المجموع', 'Total'], tip: ['بقشيش العميل الدايم 🎁', 'Regular client tip 🎁'], nextRug: ['السجادة اللي بعدها', 'Next rug'], again: ['نظّفها تاني', 'Clean again'],
   great_m: ['شطوووووور!', 'Well done!'], great_f: ['شطووووورة!', 'Well done!'], tryAgain: ['حاول تاني، تقدر تنضّف أحسن', 'Try again, you can get it cleaner'],
   u_beat: ['منفضة أكبر', 'Bigger beater'], u_foam: ['رشاش أوسع', 'Wider sprayer'], u_brush: ['فرشاة أكبر', 'Bigger brush'], u_jet: ['خرطوم أوسع', 'Wider jet'], u_squeegee: ['مسّاحة أعرض', 'Wider squeegee'], u_nozzle: ['فوهة توفّر المية', 'Water-saving nozzle'],
   ticket: ['تذكرة', 'Ticket'], newJob: ['سجادة جديدة', 'NEW DROP-OFF'], whatsOn: ['اللي عليها', "WHAT'S ON IT"], goals: ['أهداف الشغلة', 'JOB GOALS'], pay: ['الأجرة', 'PAY'], tipsUp: ['وبقشيش لحد', 'tips up to'],

@@ -58,6 +58,7 @@ export class Climb {
     this.shots = [];
     this.top = 0; // highest generated y
     this.height = 0; this.best = 0; this.time = 0; this.state = 'play'; this.events = []; this.targetX = W / 2; this.id = 1;
+    this.rescues = this.easy ? 3 : 0; // easy mode (young children): a soft bubble catches a fall up to 3 times per climb
     this.zoneIdx = 0; // current height zone (ZONES index); a 'zone' event fires once per new zone entered
     this.plats.push({ id: this.id++, x: W / 2, y: 0, w: 2.2, kind: 'normal', vx: 0, dead: false });
     this._gen(16);
@@ -81,7 +82,7 @@ export class Climb {
       const pl = { id: this.id++, x: 1 + this.rand() * (W - 2), y: this.top, w: kind === 'spring' ? 1.6 : 2.0 - Math.min(0.5, level * 0.1), kind, vx: kind === 'move' ? (this.rand() < 0.5 ? -1.6 : 1.6) : 0, dead: false };
       this.plats.push(pl);
       if (this.rand() < 0.05 && level >= 1 && !this.easy) this.mons.push({ id: this.id++, x: 1 + this.rand() * (W - 2), y: this.top + 1.5, hp: 1, dx: 1 });
-      if (this.rand() < 0.04) this.items.push({ id: this.id++, kind: this.rand() < 0.6 ? 'propeller' : 'jetpack', x: pl.x, y: this.top + 0.8 });
+      if (this.rand() < 0.04) { const k2 = this.rand() < 0.6 ? 'propeller' : 'jetpack'; this.itemNo = (this.itemNo || 0) + 1; this.items.push({ id: this.id++, kind: this.itemNo % 3 === 0 ? 'bubble' : k2, x: pl.x, y: this.top + 0.8 }); } // every 3rd pickup is a safety bubble (no extra random draws: old seeds keep their layout)
     }
   }
 
@@ -113,7 +114,7 @@ export class Climb {
     }
     for (const pl of this.plats) if (pl.kind === 'move' && !pl.dead) { pl.x += pl.vx * dt; if (pl.x < 1 || pl.x > W - 1) pl.vx = -pl.vx; }
     // items, monsters, shots
-    for (const it of this.items) { if (it.taken) continue; if (Math.hypot(it.x - p.x, it.y - p.y) < 0.8) { it.taken = true; p.fly = it.kind === 'jetpack' ? 2.6 : 3.2; p.flyKind = it.kind; ev.push({ type: 'power', kind: it.kind }); } }
+    for (const it of this.items) { if (it.taken) continue; if (Math.hypot(it.x - p.x, it.y - p.y) < 0.8) { it.taken = true; if (it.kind === 'bubble') { p.shield = 6; ev.push({ type: 'power', kind: 'bubble' }); } else { p.fly = it.kind === 'jetpack' ? 2.6 : 3.2; p.flyKind = it.kind; ev.push({ type: 'power', kind: it.kind }); } } }
     for (const m of this.mons) {
       if (m.dead) continue;
       m.x += m.dx * 1.2 * dt; if (m.x < 1 || m.x > W - 1) m.dx = -m.dx;
@@ -131,6 +132,11 @@ export class Climb {
     this.plats = this.plats.filter((pl) => pl.y > this.height - 14);
     this.mons = this.mons.filter((m) => m.y > this.height - 14);
     this.items = this.items.filter((i) => i.y > this.height - 14 && !i.taken);
+    if (p.y < this.height - 12 && this.rescues > 0) {
+      // Young children are never dropped: a bubble lifts the creature onto the nearest platform above and bounces it on.
+      const cand = this.plats.filter((pl) => !pl.dead && pl.y > p.y + 2 && pl.y <= this.height + 1).sort((a, b) => a.y - b.y)[0];
+      if (cand) { this.rescues--; p.y = cand.y + 0.4; p.x = cand.x; p.vy = JUMP; p.shield = 1.2; ev.push({ type: 'rescue', left: this.rescues }); return ev; }
+    }
     if (p.y < this.height - 12) { this.state = 'over'; ev.push({ type: 'over', height: Math.round(this.height * 10) }); }
     return ev;
   }

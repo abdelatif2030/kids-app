@@ -49,7 +49,7 @@ const S = {
   hintStorm: ['دوس عاصفة الفقاعات لو اتحاصرت', 'Hit STORM when you are swamped'],
   hintDrag: ['حرّك صباعك عشان تحرّك الطيارة', 'Drag your finger to fly'],
   ach: ['إنجاز', 'ACHIEVEMENT'], firstPop: ['أول فرقعة', 'FIRST POP'],
-  spread: ['ثلاث فقاعات', 'Triple bubbles'], pierce: ['فقاعة كبيرة', 'Big bubble'], rapid: ['نار سريعة', 'Rapid fire'],
+  spread: ['ثلاث فقاعات', 'Triple bubbles'], pierce: ['فقاعة كبيرة', 'Big bubble'], rapid: ['نار سريعة', 'Rapid fire'], shield: ['درع فقاعة', 'Bubble shield'],
   robin: ['أبو الحناء', 'Robin'], jay: ['القيق', 'Jay'], canary: ['الكناري', 'Canary'],
   pause: ['وقفة', 'Paused'], resume: ['كمّل', 'Resume'],
   win_m: ['شطوووووور! ✈️', 'Well done! ✈️'], win_f: ['شطووووورة! ✈️', 'Well done! ✈️'],

@@ -270,11 +270,11 @@ export class Sim {
     const cy = p.y - P.H / 2;
     for (const it of this.items) {
       if (!it.live) continue;
-      if (it.kind === 'coin' && p.magnet > 0) {
+      if (it.kind === 'coin' && (p.magnet > 0 || this.easy)) { // easy: coins always drift to small hands (radius 3 instead of 4.5)
         const dx = cx - it.x;
         const dy = cy - it.y;
         const d = Math.hypot(dx, dy);
-        if (d < 4.5) {
+        if (d < (p.magnet > 0 ? 4.5 : 3)) {
           it.x += (dx / d) * Math.min(d, 14 * dt);
           it.y += (dy / d) * Math.min(d, 14 * dt);
         }

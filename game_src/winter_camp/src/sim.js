@@ -27,6 +27,8 @@ export const BUILDS = [
 export const SUMMIT_START = 6; // index of the first summit-camp build (the sled unlocks the climb)
 export const HELPER_COST = [10, 25, 45, 70];
 export const BAG_UPGRADE = [15, 35];
+/** Warm boots: three levels, each walks 10% faster (coins only; nothing is ever lost). */
+export const BOOTS_COST = [12, 28, 50];
 const BAG0 = 4;
 
 export class Camp {
@@ -36,6 +38,7 @@ export class Camp {
     this.easy = !!opts.easy;
     this.me = { x: FIRE.x, y: FIRE.y + 3, vx: 0, vy: 0, face: 1, swing: 0, bag: 0, chop: null, cold: 1 };
     this.bagMax = BAG0;
+    this.boots = 0;
     this.coins = 0;
     this.logsTotal = 0;
     this.stage = 0; // index into BUILDS, BUILDS.length = finished
@@ -77,6 +80,16 @@ export class Camp {
     return true;
   }
 
+  get nextBootsCost() { return this.boots < BOOTS_COST.length ? BOOTS_COST[this.boots] : null; }
+  upgradeBoots() {
+    const c = this.nextBootsCost;
+    if (c === null || this.coins < c) return false;
+    this.coins -= c;
+    this.boots += 1;
+    this.events.push({ type: 'bag' });
+    return true;
+  }
+
   upgradeBag() {
     const c = this.nextBagCost;
     if (c === null || this.coins < c) return false;
@@ -106,7 +119,7 @@ export class Camp {
     const slow = me.cold < 0.25 ? 0.6 : 1;
     // walking
     const len = Math.hypot(input.dx, input.dy);
-    const sp = (me.bag > 0 ? 6.4 - me.bag * 0.15 : 6.4) * slow * (me.swing > 0 ? 0.3 : 1);
+    const sp = (me.bag > 0 ? 6.4 - me.bag * 0.15 : 6.4) * slow * (1 + 0.1 * this.boots) * (me.swing > 0 ? 0.3 : 1);
     if (len > 0.05) { me.vx = (input.dx / Math.max(1, len)) * sp; me.vy = (input.dy / Math.max(1, len)) * sp; if (Math.abs(input.dx) > 0.1) me.face = Math.sign(input.dx); } else { me.vx = 0; me.vy = 0; }
     me.x = clamp(me.x + me.vx * dt, 1, SIZE - 1);
     me.y = clamp(me.y + me.vy * dt, 1, SIZE - 1);

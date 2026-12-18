@@ -112,7 +112,7 @@ test('stars', () => {
 test('deterministic and save normalisation', () => {
   const a = play(0, 7).g; const b = play(0, 7).g; assert.equal(a.time, b.time); assert.equal(a.player.P, b.player.P);
   const s = normalizeSave({ unlocked: 99, stars: [5, -1, 'x'], best: [10.4, null], muted: 1 });
-  assert.deepEqual(s.stars, [3, 0, 0, 0, 0, 0, 0, 0, 0]); assert.equal(s.unlocked, 9); assert.equal(s.best[0], 10); assert.equal(normalizeSave(null).unlocked, 1);
+  assert.deepEqual(s.stars, [3, 0, 0, 0, 0, 0, 0, 0, 0, 0]); assert.equal(s.unlocked, 10); assert.equal(s.best[0], 10); assert.equal(normalizeSave(null).unlocked, 1);
 });
 
 test('levels 1 and 2 end only when you eat the alpha (BEAT THE ALPHA 36), not by reaching a power', () => {
@@ -148,7 +148,7 @@ test('Phase 2H freeze: the original six levels are byte-identical in structure',
     { id: 'swamp2', start: 50, goal: 105, par: 170, half: 36, alpha: ['alphaGator', 70], boss: null, species: [['mudbug', 9], ['frog', 8], ['swampEgg', 6], ['gator', 5], ['ankylo', 5], ['calf', 4], ['swampRex', 3]] },
     { id: 'volcano2', start: 70, goal: 130, par: 260, half: 40, alpha: null, boss: [140, 4, 4.4], species: [['emberbug', 8], ['lavaEgg', 6], ['lizard', 6], ['ankyloRed', 4], ['trikeRed', 5], ['spino', 4], ['rex', 3]] },
   ];
-  assert.equal(LEVELS.length, 9);
+  assert.equal(LEVELS.length, 10);
   frozen.forEach((f, i) => {
     const l = LEVELS[i];
     assert.equal(l.id, f.id); assert.equal(l.start, f.start); assert.equal(l.goal, f.goal); assert.equal(l.par, f.par); assert.equal(l.half, f.half);
@@ -161,7 +161,7 @@ test('Phase 2H freeze: the original six levels are byte-identical in structure',
 });
 
 test('Phase 2H: three new fossil sites appended — Siwa, Dakhla, Red Sea Hills (six distinct places)', () => {
-  const news = LEVELS.slice(6);
+  const news = LEVELS.slice(6, 9);
   assert.deepEqual(news.map((l) => l.id), ['siwa', 'dakhla', 'redsea']);
   assert.deepEqual(news.map((l) => l.en), ['Siwa Oasis', 'Dakhla Oasis', 'Red Sea Hills']);
   assert.deepEqual(news.map((l) => l.ar), ['واحة سيوة', 'واحة الداخلة', 'تلال البحر الأحمر']);
@@ -196,16 +196,16 @@ test('Phase 2H: scripted campaign walks the unlock chain from the first site to 
     save = normalizeSave(save);
     assert.equal(save.unlocked, Math.min(LEVELS.length, lv + 2), `finishing level ${lv} opens the next`);
   }
-  assert.equal(save.unlocked, 9); assert.ok(save.stars.every((s) => s > 0), 'all nine sites finished');
+  assert.equal(save.unlocked, 10); assert.ok(save.stars.every((s) => s > 0), 'all ten sites finished');
 });
 
 test('Phase 2H: an old six-level save migrates — stars intact, Siwa opens, new sites locked', () => {
   const old = normalizeSave({ unlocked: 6, stars: [3, 2, 3, 1, 2, 3], best: [90, 120, 200, 110, 150, 240], eaten: 321, muted: true });
-  assert.equal(old.stars.length, 9); assert.deepEqual(old.stars.slice(0, 6), [3, 2, 3, 1, 2, 3]); assert.deepEqual(old.stars.slice(6), [0, 0, 0]);
+  assert.equal(old.stars.length, 10); assert.deepEqual(old.stars.slice(0, 6), [3, 2, 3, 1, 2, 3]); assert.deepEqual(old.stars.slice(6), [0, 0, 0, 0]);
   assert.deepEqual(old.best.slice(0, 6), [90, 120, 200, 110, 150, 240]);
   assert.equal(old.unlocked, 7, 'a finished Black Desert Peak opens Siwa');
   assert.equal(old.eaten, 321); assert.equal(old.muted, true);
-  const fresh = normalizeSave(null); assert.equal(fresh.unlocked, 1); assert.deepEqual(fresh.stars, Array(9).fill(0));
+  const fresh = normalizeSave(null); assert.equal(fresh.unlocked, 1); assert.deepEqual(fresh.stars, Array(10).fill(0));
 });
 
 test('Director Protocol: every level has a distinct presentation look — return visits never reuse the first visit look', () => {
@@ -232,4 +232,9 @@ test('P2H voices: fossil-site facts speak at level start (main.js wiring)', () =
     const lv = LEVELS.find((l) => l.id === id);
     assert.ok(lv && lv.sub && lv.sub.length === 2, `${id} has an ar/en banner sub`);
   }
+});
+
+test('2026-12-18: the tenth site (Lake Qarun) has its own look, a boss, and is winnable by the robot on normal and easy', () => {
+  assert.equal(LEVELS[9].id, 'qarun'); assert.ok(LEVELS[9].boss && LEVELS[9].goal > LEVELS[8].goal);
+  const { g } = play(9, 5); assert.ok(g.won, 'normal'); const e = play(9, 5, true); assert.ok(e.g.won, 'easy');
 });

@@ -319,7 +319,8 @@ class Game {
         case 'buy': this.sound.play('buy'); break;
         case 'sold': {
           this.sound.play('sold');
-          this._float(`+${num(e.coins)}`, CASH_ZONE.x, 1.4, CASH_ZONE.z);
+          this._float(`${e.vip ? '\u2B50 ' : ''}+${num(e.coins)}`, CASH_ZONE.x, 1.4, CASH_ZONE.z);
+          if (e.vip) this.world.sparkles.burst(CASH_ZONE.x, 1.5, CASH_ZONE.z, 18, [0xff8fb0, 0xffd23a, 0xffffff]);
           this.world.sparkles.burst(CASH_ZONE.x, 1, CASH_ZONE.z, 8, [0xffd23a, 0xffe58a]);
           break;
         }

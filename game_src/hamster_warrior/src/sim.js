@@ -15,6 +15,8 @@ export const CHAPTERS = [
 ];
 export const LEVELS = 12;
 export const HEARTS = 3;
+/** Bonus pickups that are never dangerous: a heart (+1 heart) and a shield (absorbs the next bump). */
+export const BONUS = new Set(['coin', 'heart', 'shield']);
 export const UPG = [
   { id: 'power', ar: 'قوة البداية', en: 'Start power', base: 30, grow: 1.6, max: 8 },
   { id: 'magnet', ar: 'مغناطيس العملات', en: 'Coin magnet', base: 40, grow: 1.7, max: 5 },
@@ -31,9 +33,11 @@ export function buildPath(level, seed) {
   let z = 18;
   let est = 5; // a careful guess of the hero's power at this point (he starts at 5 and takes ONE choice per row), so that the numbers stay fair and every level can be won
   let rowNo = 0;
+  let gotHeart = false, gotShield = false;
+  const rowZs = [];
   const pick = (n) => Math.floor(r() * n);
   while (z < L - (isBossLevel(level) ? 40 : 26)) {
-    rowNo++;
+    rowNo++; rowZs.push(z);
     const k = rowNo === 2 ? 0.6 : r(); // row 2 is always a card row, so every level offers cards
     if (k < 0.5 || rowNo === 1) {
       // an enemy row: two or three sprout creatures, at least one weaker than the hero, the others sometimes stronger
@@ -63,9 +67,16 @@ export function buildPath(level, seed) {
       // an arc of coins down one lane
       const ln = pick(3);
       for (let k2 = 0; k2 < 7; k2++) things.push({ id: id++, kind: 'coin', x: LANES[ln] + Math.sin((k2 / 6) * Math.PI) * (ln === 1 ? 0.9 : -Math.sign(LANES[ln]) * 0.9), z: z + k2 * 1.6, v: 1 });
+      // one heart per level (from level 2) and one shield per level (from level 4), floating at the top of a coin arc
+      const mx = LANES[ln] + (ln === 1 ? 0.9 : -Math.sign(LANES[ln]) * 0.9);
+      if (!gotHeart && level >= 1 && rowNo >= 4) { gotHeart = true; things.push({ id: id++, kind: 'heart', x: mx, z: z + 4.8 }); }
+      else if (!gotShield && level >= 3 && gotHeart) { gotShield = true; things.push({ id: id++, kind: 'shield', x: mx, z: z + 4.8 }); }
       z += 14;
     }
   }
+  // guarantee: a level that had no coin arc to carry them still gets its heart / shield, in the gap after a middle row
+  if (level >= 1 && !gotHeart && rowZs.length > 2) { things.push({ id: id++, kind: 'heart', x: LANES[pick(3)], z: rowZs[Math.floor(rowZs.length / 2)] + 6 }); gotHeart = true; }
+  if (level >= 3 && !gotShield && rowZs.length > 3) things.push({ id: id++, kind: 'shield', x: LANES[pick(3)], z: rowZs[Math.floor(rowZs.length * 0.75)] + 6 });
   if (!things.some((t) => t.kind === 'coin')) for (let k2 = 0; k2 < 7; k2++) things.push({ id: id++, kind: 'coin', x: Math.sin((k2 / 6) * Math.PI) * 0.9, z: 40 + k2 * 1.6, v: 1 });
   if (isBossLevel(level)) {
     const bp = Math.max(8, Math.round(est * 0.5));
@@ -86,7 +97,8 @@ export class Run {
     this.L = p.L; this.things = p.things; this.goals = p.goals;
     this.power = 5 + this.up.power * 4 + (opts.easy ? 6 : 0);
     this.peak = this.power;
-    this.maxHearts = HEARTS + this.up.armor;
+    this.maxHearts = HEARTS + this.up.armor + (opts.easy ? 1 : 0); // easy mode (age <= 4): one extra heart and a starting shield
+    this.shield = !!opts.easy;
     this.hearts = this.maxHearts;
     this.x = 0; this.targetX = 0; this.z = 0;
     this.coins = 0; this.state = 'run'; this.time = 0; this.events = []; this.hit = 0; this.stars = 0;
@@ -114,6 +126,8 @@ export class Run {
       if (t.z > this.z + 0.7 || t.z < this.z - 0.7) continue;
       if (t.kind === 'coin') { if (Math.abs(t.x - this.x) < 0.6 + this.reach * 0.5) { t.done = true; this.coins += t.v; ev.push({ type: 'coin' }); } continue; }
       if (Math.abs(t.x - this.x) >= (t.kind === 'boss' ? 1.8 : 1.05)) continue;
+      if (t.kind === 'heart') { t.done = true; if (this.hearts < this.maxHearts) this.hearts++; ev.push({ type: 'heart', hearts: this.hearts }); continue; }
+      if (t.kind === 'shield') { t.done = true; this.shield = true; ev.push({ type: 'shield' }); continue; }
       if (t.kind === 'card') {
         t.done = true; const before = this.power;
         this.power = Math.max(1, this.power + t.v);
@@ -125,6 +139,8 @@ export class Run {
           this.power += gain;
           ev.push({ type: 'absorb', gain, boss: t.kind === 'boss', id: t.id });
           if (t.kind === 'boss') this._win(ev);
+        } else if (this.hit <= 0 && this.shield) {
+          this.shield = false; this.hit = 1.1; ev.push({ type: 'shieldPop', id: t.id });
         } else if (this.hit <= 0) {
           this.hearts -= 1; this.hit = 1.1;
           ev.push({ type: 'hurt', hearts: this.hearts, id: t.id });
@@ -155,11 +171,11 @@ export function normalizeSave(s) {
 export function robotSteer(run) {
   let rowZ = null;
   // a row he already took something from is finished (a child does not swerve back for the other cards of that row)
-  const taken = new Set(run.things.filter((t) => t.done && t.kind !== 'coin').map((t) => t.z));
+  const taken = new Set(run.things.filter((t) => t.done && !BONUS.has(t.kind)).map((t) => t.z));
   if ([...taken].some((z) => Math.abs(z - run.z) < 1.2)) return; // still passing the row he took from: hold the lane
-  for (const t of run.things) if (!t.done && t.kind !== 'coin' && !taken.has(t.z) && t.z >= run.z - 0.7 && (rowZ === null || t.z < rowZ)) rowZ = t.z;
+  for (const t of run.things) if (!t.done && !BONUS.has(t.kind) && !taken.has(t.z) && t.z >= run.z - 0.7 && (rowZ === null || t.z < rowZ)) rowZ = t.z;
   if (rowZ === null) { run.targetX = 0; return; }
-  const row = run.things.filter((t) => !t.done && t.kind !== 'coin' && !taken.has(t.z) && Math.abs(t.z - rowZ) < 0.1);
+  const row = run.things.filter((t) => !t.done && !BONUS.has(t.kind) && !taken.has(t.z) && Math.abs(t.z - rowZ) < 0.1);
   let best = null, bestScore = 0;
   const bad = (t) => ((t.kind === 'enemy' || t.kind === 'boss') && run.power <= t.power) || (t.kind === 'card' && t.v < 0);
   for (const t of row) { const s = t.kind === 'card' ? 40 + t.v : bad(t) ? -1 : 50 + t.power; if (s > bestScore) { bestScore = s; best = t; } }

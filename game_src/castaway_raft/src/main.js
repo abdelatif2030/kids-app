@@ -288,7 +288,7 @@ class Game {
         case 'got': {
           this.sound.play(e.what === 'bottle' ? 'bottle' : 'got');
           this.voice.say(e.what === 'bottle' ? 'charge' : 'pickup');
-          this.fx.push({ x: RAFT.x, y: RAFT.y - 0.1, text: e.what === 'bottle' ? '+🍾' : `+${e.n} ${t(e.what)}`, t: 0, life: 1.1 });
+          this.fx.push({ x: RAFT.x, y: RAFT.y - 0.1, text: e.what === 'bottle' ? '+🍾' : e.what === 'starfish' ? `+${e.n} ⭐` : `+${e.n} ${t(e.what)}`, t: 0, life: 1.1 });
           break;
         }
         case 'needBuild': this.hint(t('needBuild'), 5000); break;
@@ -462,6 +462,11 @@ class Game {
       g.fillStyle = '#b8803a'; g.strokeStyle = '#5a3a0a'; g.lineWidth = s * 0.5;
       g.fillRect(-s * 3, -s * 3, s * 6, s * 6); g.strokeRect(-s * 3, -s * 3, s * 6, s * 6);
       g.beginPath(); g.moveTo(-s * 3, -s * 3); g.lineTo(s * 3, s * 3); g.moveTo(s * 3, -s * 3); g.lineTo(-s * 3, s * 3); g.stroke();
+    } else if (it.kind === 'starfish') {
+      g.fillStyle = '#ff8fb0'; g.strokeStyle = '#c04a78'; g.lineWidth = s * 0.4; g.beginPath();
+      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5; const r = k % 2 ? s * 1.4 : s * 3.3; g.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+      g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = '#fff'; g.beginPath(); g.arc(-s * 0.6, -s * 0.4, s * 0.3, 0, 6.3); g.arc(s * 0.6, -s * 0.4, s * 0.3, 0, 6.3); g.fill();
     } else {
       g.shadowColor = '#ffe04a'; g.shadowBlur = s * 3 + Math.sin(tm * 4) * s;
       g.fillStyle = '#ffd23a'; g.strokeStyle = '#a87a0a'; g.lineWidth = s * 0.4;

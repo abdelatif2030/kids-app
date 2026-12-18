@@ -140,6 +140,16 @@ const L8 = build(15, 22, ({ f, s, gateH }) => {
   s(7, 1, 'E');
 });
 
+const L9 = build(13, 22, ({ f, s, gateH }) => {
+  f(4, 18, 8, 20); s(6, 19, 'S');
+  f(6, 1, 6, 17); s(6, 16, '^');
+  gateH(5, 13, '123');
+  f(2, 15, 6, 15); s(2, 15, 'K'); s(3, 15, '$'); s(4, 15, '$');
+  f(6, 10, 10, 10); f(10, 7, 10, 10); s(10, 7, 'j'); s(8, 10, '^'); s(9, 10, '$');
+  gateH(5, 7, '456');
+  s(6, 4, 'f'); s(6, 1, 'E'); s(6, 11, '$'); s(6, 12, '$'); s(6, 18, '$');
+});
+
 export const LEVELS = [
   { id: 1, name: ['معبد الكرنك', 'Karnak Temple'], theme: { sky: 0x87b8d8, fog: 0xe8d8a8, wall: 0xd9b672, floor: 0xe8cf94, accent: 0xffd23a }, map: L1,
     start: 5, gates: { 1: ['x', 2], 2: ['+', 4], 3: ['-', 3], 4: ['/', 2], 5: ['x', 2], 6: ['+', 12] }, hordes: { f: 40 }, par: [30, 60] },
@@ -157,5 +167,6 @@ export const LEVELS = [
     start: 5, gates: { 1: ['x', 2], 2: ['+', 8], 3: ['/', 2], 4: ['x', 3], 5: ['+', 15], 6: ['-', 6] }, hordes: { f: 25, g: 40 }, par: [15, 45] },
   { id: 8, name: ['موكب الحرّاس', 'Guardians Procession'], theme: { sky: 0x9fd0e8, fog: 0xf0dfae, wall: 0xd9b672, floor: 0xecd69c, accent: 0xffb03a }, map: L8, procession: true,
     start: 6, gates: { 1: ['+', 6], 2: ['x', 2], 3: ['+', 10], 4: ['x', 2], 5: ['+', 15], 6: ['x', 3] }, hordes: {}, par: [20, 50] },
+  { id: 9, name: ['معبد كوم أمبو', 'Kom Ombo Temple'], theme: { sky: 0x8ac0d0, fog: 0xe6d6a6, wall: 0xc9a468, floor: 0xe6cc90, accent: 0x6ae0c0 }, map: L9,
+    start: 7, gates: { 1: ['x', 2], 2: ['+', 6], 3: ['-', 4], 4: ['x', 3], 5: ['/', 2], 6: ['+', 14] }, hordes: { f: 80 }, par: [35, 80] },
 ];
-

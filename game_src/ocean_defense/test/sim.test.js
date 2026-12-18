@@ -233,3 +233,8 @@ test('Certification Sweep B: every reef has a distinct visible water mood (fog +
   for (let i = 0; i < LEVELS.length; i++) { const b = reefBackdrop(i); fogs.add(b.fog); sands.add(b.sand); }
   assert.equal(fogs.size, LEVELS.length, 'fog colours must all differ — the fog is what the player actually sees');
 });
+
+test('2026-12-18 easy aid: the fortress mends itself slowly in easy mode only', () => {
+  const mk = (easy) => { const d = new Defense({ level: 0, easy, seed: 5 }); d.wall = d.wallMax - 30; const w0 = d.wall; for (let i = 0; i < 120; i++) d.step(1 / 30); return d.wall - w0; };
+  assert.ok(mk(true) > 4); assert.ok(mk(false) <= 0.01);
+});

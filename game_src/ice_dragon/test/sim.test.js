@@ -21,8 +21,8 @@ function play(level, seed = 3) {
   return { h, t };
 }
 
-test('six levels, longer dragons, a ring of channel around an ice maze', () => {
-  assert.equal(LEVELS.length, 6);
+test('eight levels, longer dragons, a ring of channel around an ice maze', () => {
+  assert.equal(LEVELS.length, 8);
   assert.ok(LEVELS[5].seg > LEVELS[0].seg);
   const p = ringPoint(0);
   assert.equal(Math.abs(p.x), LOOP);
@@ -62,7 +62,7 @@ test('shrines give allies or the triple shot; a blast hits several segments; bar
 
 test('damaged saves load safely', () => {
   assert.equal(normalizeSave(null).unlocked, 1);
-  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 6);
+  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 8);
 });
 
 test('Phase 2F: three maze layouts, pairwise distinct, layout 1 is the original maze', () => {
@@ -77,7 +77,7 @@ test('Phase 2F: three maze layouts, pairwise distinct, layout 1 is the original 
   ]);
   assert.equal(WALLS, LAYOUTS[0].walls);
   // journey pattern: Fayoum oasis (L1-2) → Nile bend (L3-4) → Red Sea lagoon (L5-6)
-  assert.deepEqual(LEVELS.map((l) => l.layout), [0, 0, 1, 1, 2, 2]);
+  assert.deepEqual(LEVELS.map((l) => l.layout), [0, 0, 1, 1, 2, 2, 1, 2]);
   assert.deepEqual(LAYOUTS.map((l) => l.place), ['Fayoum oasis', 'Nile bend', 'Red Sea lagoon']);
 });
 
@@ -132,7 +132,7 @@ test('Phase 2F: unlock chain intact and old saves migrate', () => {
   assert.equal(old.muted, true);
   // chain: finishing level n (stars recorded) unlocks n+1, capped at LEVELS.length
   const done = normalizeSave({ unlocked: 1, stars: { 1: 2, 2: 3, 3: 1, 4: 1, 5: 1, 6: 3 } });
-  assert.equal(done.unlocked, LEVELS.length);
+  assert.equal(done.unlocked, 7);
   assert.equal(normalizeSave({ unlocked: 2 }).unlocked, 2);
   assert.equal(normalizeSave({}).unlocked, 1);
 });
@@ -146,7 +146,7 @@ test('Phase 2F fix: winning level 3 unlocks level 4 (no stale cap at 3)', () => 
   assert.equal(normalizeSave({ unlocked: 1, stars: { 3: 2 } }).unlocked, 4);
   assert.equal(normalizeSave({ unlocked: 4, stars: { 4: 1 } }).unlocked, 5);
   assert.equal(normalizeSave({ unlocked: 5, stars: { 5: 1 } }).unlocked, 6);
-  assert.equal(normalizeSave({ unlocked: 6, stars: { 6: 3 } }).unlocked, 6);
+  assert.equal(normalizeSave({ unlocked: 6, stars: { 6: 3 } }).unlocked, 7);
   // the _won cap expression itself, evaluated for the reported case
   assert.equal(Math.min(LEVELS.length, 3 + 1), 4, 'level 3 win -> unlock 4');
   assert.notEqual(Math.min(LEVELS.length, 3 + 1), 3);
@@ -184,19 +184,31 @@ test('Certification Sweep A regression: pre-2F-shaped save keeps stars for hunts
   // the exact shape the old normalizeSave mishandled: stars recorded on hunts 4-6 with a low unlocked value
   const s = normalizeSave({ unlocked: 3, stars: { 4: 3, 5: 2, 6: 1 } });
   assert.deepEqual(s.stars, { 4: 3, 5: 2, 6: 1 }, 'stars for levels 4-6 must survive a reload');
-  assert.equal(s.unlocked, 6, 'star-derived unlock reaches the end, capped at LEVELS.length');
+  assert.equal(s.unlocked, 7, 'star-derived unlock reaches the end, capped at LEVELS.length');
   const mid = normalizeSave({ unlocked: 3, stars: { 1: 3, 2: 3, 3: 2, 4: 1 } });
   assert.deepEqual(mid.stars, { 1: 3, 2: 3, 3: 2, 4: 1 });
   assert.equal(mid.unlocked, 5);
   // a full pre-fix-era finished save round-trips intact
   const full = normalizeSave({ unlocked: 6, stars: { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 }, muted: true });
   assert.deepEqual(full.stars, { 1: 3, 2: 3, 3: 3, 4: 3, 5: 3, 6: 3 });
-  assert.equal(full.unlocked, 6); assert.equal(full.muted, true);
+  assert.equal(full.unlocked, 7); assert.equal(full.muted, true);
 });
 
-test('Oasis Dragon anchor: six oasis hunts, ids and dragon sizes unchanged', () => {
-  assert.equal(LEVELS.length, 6);
-  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6]);
-  assert.deepEqual(LEVELS.map((l) => l.seg), [11, 15, 20, 23, 26, 29]);
+test('Oasis Dragon anchor: eight oasis hunts, first six unchanged', () => {
+  assert.equal(LEVELS.length, 8);
+  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepEqual(LEVELS.map((l) => l.seg), [11, 15, 20, 23, 26, 29, 32, 34]);
   assert.ok(LEVELS.every((l) => /Oasis|واحة|Catherine|كاترين|Turquoise|فيروز/.test(l.en + l.ar)));
+});
+
+test('Frost shrine (hunts 7-8) slows the dragon for a while; easy hero hits harder', () => {
+  const h = new Hunt({ level: 6, seed: 3 });
+  const f = h.shrines.find((s) => s.kind === 'frost');
+  assert.ok(f, 'frost shrine exists');
+  assert.equal(new Hunt({ level: 5 }).shrines.some((s) => s.kind === 'frost'), false);
+  const a = new Hunt({ level: 6, seed: 3 }); const b = new Hunt({ level: 6, seed: 3 });
+  b._reward(f, []); assert.ok(b.frostT > 0);
+  for (let i = 0; i < 60; i++) { a.step(1 / 30); b.step(1 / 30); }
+  assert.ok(b.s < a.s * 0.6, 'slowed');
+  assert.ok(new Hunt({ easy: true }).dmg > new Hunt({}).dmg);
 });

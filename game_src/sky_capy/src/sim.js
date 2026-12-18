@@ -80,7 +80,7 @@ export function checkBadges(save, stats) {
   save.badges = save.badges.slice(0, 20);
   return got;
 }
-export const CAPSULES = ['spread', 'pierce', 'rapid'];
+export const CAPSULES = ['spread', 'pierce', 'rapid', 'shield']; // 'shield' = a bubble shield for 8 s (weapon unchanged)
 
 export const UPGRADES = [
   { id: 'engine', cost: [60, 120, 200] },
@@ -201,7 +201,7 @@ export class Run {
     this.feathers = 0;
     this.pearls = 0;
     this.combo = 0; this.comboT = 0; this.mult = 1;
-    this.weapon = null; this.weaponT = 0;
+    this.weapon = null; this.weaponT = 0; this.shieldT = 0;
     this.wings = [];
     this.bullets = []; this.eb = []; this.enemies = []; this.pickups = [];
     this.tank = 1; // the bubble tank ring (hold FIRE drains it)
@@ -296,6 +296,7 @@ export class Run {
       if (this.weapon === 'spread') { mk(0); mk(0.22); mk(-0.22); } else { mk(0, -1.6); mk(0, 1.6); }
       ev.push({ type: 'shoot' });
     }
+    if (this.shieldT > 0) this.shieldT = Math.max(0, this.shieldT - dt);
     if (this.weaponT > 0) { this.weaponT -= dt; if (this.weaponT <= 0) { this.weapon = null; } }
     // wings
     this.wings.forEach((w, i) => {
@@ -414,7 +415,7 @@ export class Run {
     p.got = true;
     if (p.kind === 'pearl') { this.pearls++; this.score += 10 * this.mult; ev.push({ type: 'pearl', x: p.x, y: p.y }); }
     else if (p.kind === 'feather') { this.feathers++; ev.push({ type: 'feather', x: p.x, y: p.y }); }
-    else if (p.kind === 'capsule') { this.weapon = p.cap; this.weaponT = 12; ev.push({ type: 'capsule', cap: p.cap }); }
+    else if (p.kind === 'capsule') { if (p.cap === 'shield') this.shieldT = 8; else { this.weapon = p.cap; this.weaponT = 12; } ev.push({ type: 'capsule', cap: p.cap }); }
     else if (p.kind === 'cage') {
       this.c.rescues++;
       if (this.wings.length < 2) this.wings.push({ type: p.bird, t: 1, x: this.px, y: this.py });
@@ -426,7 +427,7 @@ export class Run {
   }
 
   _hurt(dmg, ev, x, y) {
-    if (this.inv > 0) return;
+    if (this.inv > 0 || this.shieldT > 0) return;
     this.hp -= dmg; this.inv = 1.0; this.sd.lost += dmg;
     this.combo = 0; this.mult = 1; this.comboT = 0;
     ev.push({ type: 'hurt', dmg, x: x ?? this.px, y: y ?? this.py });
