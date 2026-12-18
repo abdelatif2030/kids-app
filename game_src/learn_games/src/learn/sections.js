@@ -141,6 +141,15 @@ export function formatNumber(n, lang) {
   return s;
 }
 
+/** The sections that fit a child's age: a section with an `ages` range [lo, hi] is hidden outside it; a section without one is always shown.
+ *  Safe fallback: when the filter leaves fewer than [floor] sections (or the age is unknown), every section is returned. */
+export function sectionsForAge(secs, age, floor = 8) {
+  const a = Number(age);
+  if (!(a >= 1)) return secs;
+  const fit = secs.filter((s) => !s.ages || (a >= s.ages[0] && a <= s.ages[1]));
+  return fit.length >= floor ? fit : secs;
+}
+
 /** All the sections of a language with at least [min] items. `numbers` has no list: it is a walk (see numberSequence). */
 export function learnSections(lang, min = 4) {
   const out = [];
@@ -155,7 +164,7 @@ export function learnSections(lang, min = 4) {
     else if (def.kind === 'numbers') items = numberSequence(100000).map((n) => numberItem(n, lang));
     else if (def.kind === 'letters') items = letterItems(lang);
     else items = wordItems(def, lang);
-    if (items.length >= min) out.push({ id: def.id, emoji: def.emoji, name: sectionName(def, lang), nameAr: def.name[0], kind: def.kind || 'words', items });
+    if (items.length >= min) out.push({ id: def.id, ages: def.ages, emoji: def.emoji, name: sectionName(def, lang), nameAr: def.name[0], kind: def.kind || 'words', items });
   }
   return out;
 }
