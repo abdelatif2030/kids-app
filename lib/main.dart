@@ -1,3 +1,4 @@
+import 'error_guard.dart';
 import 'memory_guard.dart';
 import 'lessons/lesson_store.dart';
 import 'video_controls.dart';
@@ -45,14 +46,15 @@ Future<void> main() async {
   // only, not for the sum of all of them).
   // Firebase (its scripts come from Google) starts in the background: the first screen is drawn without waiting for it.
   startFirebaseInBackground();
-  await Future.wait<void>([
-    JourneyStore.instance.load(),
-    DisplayPrefs.instance.load(),
-    AppLocale.instance.load(),
-    AudioPrefs.instance.load(),
-    EnginePrefs.instance.load(),
-    AppAudio.reloadManifest(),
-  ]);
+  installErrorGuards(); // a crash never shows a grey/red error page to a child; nothing is sent anywhere
+  await guardedAll([
+    JourneyStore.instance.load,
+    DisplayPrefs.instance.load,
+    AppLocale.instance.load,
+    AudioPrefs.instance.load,
+    EnginePrefs.instance.load,
+    AppAudio.reloadManifest,
+  ]); // one failing loader keeps its defaults instead of leaving a blank screen
   RehlatyAudioEngine.instance.attachGameCues();
   WidgetsBinding.instance.addObserver(_AudioLifecycle());
   ConnectivityMonitor.instance.start();

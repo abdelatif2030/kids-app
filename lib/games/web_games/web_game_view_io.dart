@@ -43,6 +43,10 @@ class _WebGameViewState extends State<WebGameView> with WidgetsBindingObserver {
       ..addJavaScriptChannel('RehlatyRace', onMessageReceived: (m) => _onPage(m.message))
       ..setNavigationDelegate(
         NavigationDelegate(
+          // the bundled page or its script could not load: the screen's "try again / back" page instead of a blank view
+          onWebResourceError: (e) {
+            if (e.isForMainFrame ?? true) widget.onMessage('{"type":"load_failed"}');
+          },
           // only the bundled page and its own files; never the internet
           onNavigationRequest: (req) => _isLocal(req.url) ? NavigationDecision.navigate : NavigationDecision.prevent,
         ),
