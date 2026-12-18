@@ -268,19 +268,28 @@ Widget _demoBanner(BuildContext context) => DemoBanner(onReset: () => confirmAnd
 
 /// Picking a child starts child mode: it checks the daily limit and quiet hours first.
 /// With [untilLeft] the future completes only when the child's pages are closed again (the parent left child mode).
+bool _enteringChildMode = false;
+
 Future<void> enterChildMode(BuildContext context, ChildProfile child, {bool untilLeft = false}) async {
-  final session = SessionManager.instance;
-  final blocked = await session.check();
-  if (!context.mounted) return;
-  await JourneyStore.instance.setActive(child.id);
-  if (!context.mounted) return;
-  if (blocked != null) {
-    session.currentAge = child.age;
-    goToRest(context, blocked);
-    return;
+  if (_enteringChildMode) return; // a second quick tap must not stack a second child shell
+  _enteringChildMode = true;
+  Future<Object?>? left;
+  try {
+    final session = SessionManager.instance;
+    final blocked = await session.check();
+    if (!context.mounted) return;
+    await JourneyStore.instance.setActive(child.id);
+    if (!context.mounted) return;
+    if (blocked != null) {
+      session.currentAge = child.age;
+      goToRest(context, blocked);
+      return;
+    }
+    await session.start(child.age);
+    if (!context.mounted) return;
+    left = Navigator.push<Object?>(context, MaterialPageRoute(builder: (_) => ChildShell(child: child)));
+  } finally {
+    _enteringChildMode = false;
   }
-  await session.start(child.age);
-  if (!context.mounted) return;
-  final left = Navigator.push(context, MaterialPageRoute(builder: (_) => ChildShell(child: child)));
-  if (untilLeft) await left;
+  if (untilLeft && left != null) await left;
 }

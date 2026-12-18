@@ -67,7 +67,7 @@ class PictureHome extends StatelessWidget {
         PictureSpot('stories', const Offset(0.388, 0.61), 0.22, 0.35, tr2('الكرتون والقصص', 'Cartoons & stories'), () => _push(context, CartoonsPictureScreen(child: child)), key: const ValueKey('island_stories')),
         PictureSpot('learn', const Offset(0.622, 0.625), 0.22, 0.35, tr2('التعلم والاكتشاف', 'Learn & discover'), () => _push(context, LessonsPictureScreen(child: child)), key: const ValueKey('island_learn')),
         PictureSpot('create', const Offset(0.857, 0.63), 0.22, 0.35, tr2('الرسم والإبداع', 'Draw & create'), () => onTab?.call(2), key: const ValueKey('island_create')),
-        PictureSpot('gear', gear, 0.075, 0.13, tr2('منطقة الأهل', 'Parents'), () => openParentArea(context), radius: 40, key: const ValueKey('home_gear'), tooltip: context.tr('home.parent')),
+        PictureSpot('gear', gear, 0.085, 0.15, tr2('منطقة الأهل', 'Parents'), () => openParentArea(context), radius: 40, key: const ValueKey('home_gear'), tooltip: context.tr('home.parent')),
         PictureSpot('rewards', const Offset(0.108, 0.865), 0.19, 0.13, tr2('مكافآتي', 'My rewards'), () => onTab?.call(3), key: const ValueKey('island_rewards')),
       ],
       overlays: (w, h) {
@@ -81,7 +81,7 @@ class PictureHome extends StatelessWidget {
           // The way out of child mode stays on the home: a small lock under the gear (asks for the PIN when one is set).
           disk(
             const Offset(0.054, 0.2),
-            w * 0.05,
+            w * 0.05 < 48 ? 48.0 : w * 0.05, // never under 48 dp on a small landscape phone
             Tooltip(
               message: context.tr('home.exit'),
               child: FocusableTap(
