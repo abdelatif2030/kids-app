@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'family/family_repository.dart';
 import 'firebase_config.dart' show familyRepository;
 import 'journey/models.dart';
+import 'l10n/strings.dart';
 import 'teachers_models.dart';
 
 // These parts of the app are downloaded only when they are first opened (Dart "deferred" libraries), so the first screen of
@@ -45,16 +46,7 @@ class LazyTeachersEntry extends StatelessWidget {
   const LazyTeachersEntry({super.key});
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<void>(
-    future: teachers_lib.loadLibrary(),
-    builder: (context, snap) {
-      if (snap.connectionState == ConnectionState.done && !snap.hasError) return teachers_lib.TeachersEntryScreen();
-      return Scaffold(
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
-        body: Center(child: snap.hasError ? const Icon(Icons.wifi_off_rounded, size: 48) : const CircularProgressIndicator()),
-      );
-    },
-  );
+  Widget build(BuildContext context) => LazyLoader(load: teachers_lib.loadLibrary, route: true, builder: (_) => teachers_lib.TeachersEntryScreen());
 }
 
 /// The round family bubble of the child's home (only built when the parent switched family chat on).
@@ -78,19 +70,69 @@ class LazySettings extends StatelessWidget {
   const LazySettings({super.key});
 
   @override
+  Widget build(BuildContext context) => LazyLoader(load: settings_lib.loadLibrary, route: true, builder: (_) => settings_lib.SettingsScreen());
+}
+
+/// Loads a deferred part of the app and shows it. While it loads: a spinner. If the download fails (offline, flaky network):
+/// a friendly message with «Try again» and a way back, never a spinner that spins forever. The load is started once
+/// (not on every rebuild) and again only when the child or parent taps «Try again».
+class LazyLoader extends StatefulWidget {
+  final Future<void> Function() load;
+  final WidgetBuilder builder;
+
+  /// A whole page (adds an app bar with a back arrow) rather than content inside a tab.
+  final bool route;
+  final VoidCallback? onBack;
+  const LazyLoader({super.key, required this.load, required this.builder, this.route = false, this.onBack});
+
+  @override
+  State<LazyLoader> createState() => _LazyLoaderState();
+}
+
+class _LazyLoaderState extends State<LazyLoader> {
+  late Future<void> _f = widget.load();
+
+  void _retry() => setState(() => _f = widget.load());
+
+  @override
   Widget build(BuildContext context) => FutureBuilder<void>(
-    future: settings_lib.loadLibrary(),
+    future: _f,
     builder: (context, snap) {
-      if (snap.connectionState == ConnectionState.done && !snap.hasError) return settings_lib.SettingsScreen();
-      return Scaffold(
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
-        body: Center(child: snap.hasError ? const Icon(Icons.wifi_off_rounded, size: 48) : const CircularProgressIndicator()),
+      if (snap.connectionState == ConnectionState.done && !snap.hasError) return widget.builder(context);
+      final failed = snap.hasError;
+      final body = Center(
+        child: failed
+            ? SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.wifi_off_rounded, size: 48),
+                    const SizedBox(height: 8),
+                    Text(tr2('ما قدرناش نفتح الصفحة', 'This page could not open'), style: const TextStyle(fontSize: 18)),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 12,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        FilledButton(key: const ValueKey('lazy_retry'), onPressed: _retry, child: Text(tr2('جرّب تاني', 'Try again'))),
+                        if (!widget.route)
+                          OutlinedButton(
+                            key: const ValueKey('lazy_back'),
+                            onPressed: widget.onBack ?? () => Navigator.maybePop(context),
+                            child: Text(tr2('رجوع', 'Back')),
+                          ),
+                      ],
+                    ),
+                  ],
+                ),
+              )
+            : const CircularProgressIndicator(),
       );
+      if (!widget.route) return body;
+      return Scaffold(appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0), body: body);
     },
   );
 }
-
-Widget _loading() => const Center(child: CircularProgressIndicator());
 
 /// The Games tab's two-card page (learning / fun games). The games are downloaded when the tab is first opened.
 class LazyGamesChoice extends StatelessWidget {
@@ -100,11 +142,10 @@ class LazyGamesChoice extends StatelessWidget {
   const LazyGamesChoice({super.key, this.onBack, required this.onEducational, required this.onFun});
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<void>(
-    future: games_choice_lib.loadLibrary(),
-    builder: (context, snap) => snap.connectionState == ConnectionState.done && !snap.hasError
-        ? games_choice_lib.GamesChoiceScreen(key: const ValueKey('games_choice_page'), onBack: onBack, onEducational: onEducational, onFun: onFun)
-        : _loading(),
+  Widget build(BuildContext context) => LazyLoader(
+    load: games_choice_lib.loadLibrary,
+    onBack: onBack,
+    builder: (_) => games_choice_lib.GamesChoiceScreen(key: const ValueKey('games_choice_page'), onBack: onBack, onEducational: onEducational, onFun: onFun),
   );
 }
 
@@ -114,11 +155,7 @@ class LazyFunGames extends StatelessWidget {
   const LazyFunGames({super.key, this.child});
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<void>(
-    future: fun_sections_lib.loadLibrary(),
-    builder: (context, snap) =>
-        snap.connectionState == ConnectionState.done && !snap.hasError ? fun_sections_lib.FunSectionsScreen(child: child) : Scaffold(body: _loading()),
-  );
+  Widget build(BuildContext context) => LazyLoader(load: fun_sections_lib.loadLibrary, route: true, builder: (_) => fun_sections_lib.FunSectionsScreen(child: child));
 }
 
 /// The ten-island learning games hub.
@@ -128,10 +165,9 @@ class LazyGamesHub extends StatelessWidget {
   const LazyGamesHub({super.key, required this.child, this.onBack});
 
   @override
-  Widget build(BuildContext context) => FutureBuilder<void>(
-    future: games_hub_lib.loadLibrary(),
-    builder: (context, snap) => snap.connectionState == ConnectionState.done && !snap.hasError
-        ? games_hub_lib.LearnLanguageGate(child: child, onBack: onBack) // every learning game on one page (owner request 2026-11-11)
-        : _loading(),
+  Widget build(BuildContext context) => LazyLoader(
+    load: games_hub_lib.loadLibrary,
+    onBack: onBack,
+    builder: (_) => games_hub_lib.LearnLanguageGate(child: child, onBack: onBack), // every learning game on one page (owner request 2026-11-11)
   );
 }

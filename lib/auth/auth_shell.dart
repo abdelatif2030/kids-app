@@ -128,7 +128,7 @@ class AuthShell extends StatelessWidget {
                       SizedBox(
                         width: cardW + 32,
                         child: SingleChildScrollView(
-                          padding: const EdgeInsets.fromLTRB(0, 16, 16, 16),
+                          padding: const EdgeInsetsDirectional.fromSTEB(0, 16, 16, 16),
                           child: ConstrainedBox(
                             constraints: BoxConstraints(
                               minHeight: box.maxHeight - 32,
@@ -187,7 +187,7 @@ class AuthShell extends StatelessWidget {
                         border: Border.all(color: authInk, width: 2.5),
                       ),
                       child: const Icon(
-                        Icons.arrow_forward_rounded,
+                        Icons.arrow_back_rounded,
                         color: authInk,
                         size: 28,
                       ),

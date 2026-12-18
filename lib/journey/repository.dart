@@ -169,11 +169,15 @@ class JourneyStore extends ChangeNotifier {
   JourneySettings settings = const JourneySettings();
 
   Future<void> load() async {
-    profiles = await repo.loadProfiles();
-    activeId = await repo.loadActiveChild();
-    _attempts = await repo.loadAttempts();
-    custom = await repo.loadCustomQuestions();
-    settings = await repo.loadSettings();
+    try {
+      profiles = await repo.loadProfiles();
+      activeId = await repo.loadActiveChild();
+      _attempts = await repo.loadAttempts();
+      custom = await repo.loadCustomQuestions();
+      settings = await repo.loadSettings();
+    } catch (_) {
+      // storage unreadable: keep what was read so far (defaults otherwise); the app still opens and never stays blank
+    }
     if (activeId != null && !profiles.any((p) => p.id == activeId)) {
       activeId = null;
     }

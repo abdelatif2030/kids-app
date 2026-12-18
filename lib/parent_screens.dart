@@ -84,7 +84,7 @@ class _ParentQuestionDialogState extends State<_ParentQuestionDialog> {
             controller: _c,
             autofocus: true,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            inputFormatters: kPinFormatters,
             decoration: InputDecoration(
               errorText: _wrong
                   ? tr2('إجابة غير صحيحة', 'That is not right')
@@ -105,6 +105,27 @@ class _ParentQuestionDialogState extends State<_ParentQuestionDialog> {
   }
 }
 
+/// Maps Arabic-Indic and Persian digits to 0-9, so number pads that type them are not silently ignored.
+class WesternDigits extends TextInputFormatter {
+  const WesternDigits();
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) => newValue.copyWith(
+        text: newValue.text.replaceAllMapped(RegExp('[٠-٩۰-۹]'), (m) {
+          final c = m[0]!.codeUnitAt(0);
+          return '${c >= 0x06F0 ? c - 0x06F0 : c - 0x0660}';
+        }),
+      );
+}
+
+const List<TextInputFormatter> kPinFormatters = [WesternDigits(), _DigitsOnly()];
+
+class _DigitsOnly extends TextInputFormatter {
+  const _DigitsOnly();
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue o, TextEditingValue n) =>
+      FilteringTextInputFormatter.digitsOnly.formatEditUpdate(o, n);
+}
+
 Widget _pinField(
   TextEditingController controller,
   String label, {
@@ -118,7 +139,7 @@ Widget _pinField(
     maxLength: 4,
     textAlign: TextAlign.center,
     style: const TextStyle(fontSize: 32, letterSpacing: 12),
-    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+    inputFormatters: kPinFormatters,
     decoration: InputDecoration(labelText: label, errorText: error),
   );
 }
@@ -168,12 +189,14 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return PopScope(
+      canPop: !widget.popWhenDone, // the first PIN cannot be skipped with the system back button
+      child: Scaffold(
       appBar: AppBar(
         title: Text(loc('إنشاء رمز سري للوالدين')),
         automaticallyImplyLeading: !widget.popWhenDone,
       ),
-      body: Padding(
+      body: SafeArea(child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
@@ -195,7 +218,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
               maxLength: 4,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 32, letterSpacing: 12),
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              inputFormatters: kPinFormatters,
               decoration: InputDecoration(
                 labelText: loc('أعد إدخال الرمز'),
                 errorText: _error,
@@ -205,8 +228,8 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
             FilledButton(onPressed: _save, child: Text(loc('حفظ الرمز'))),
           ],
         ),
-      ),
-    );
+      )),
+    ));
   }
 }
 
@@ -276,7 +299,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(loc('رمز الوالدين'))),
-      body: Padding(
+      body: SafeArea(child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
@@ -285,7 +308,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
             FilledButton(onPressed: _submit, child: Text(loc('فتح'))),
           ],
         ),
-      ),
+      )),
     );
   }
 }

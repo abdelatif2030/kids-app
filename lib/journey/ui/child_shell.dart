@@ -5,6 +5,7 @@ import '../../lazy_features.dart';
 import '../../offline/offline_ui.dart';
 import '../../parent_screens.dart';
 import '../../parent_settings.dart';
+import '../../rest_screen.dart';
 import '../../session_manager.dart';
 import '../models.dart';
 import '../repository.dart';
@@ -32,10 +33,37 @@ class ChildShell extends StatefulWidget {
 
 class _ChildShellState extends State<ChildShell> {
   int _tab = 0;
+  Animation<double>? _secondary;
+
+  /// The session timer ran out (daily limit or quiet hours): the child's home goes to the gentle rest screen.
+  /// Only when this page is the visible one; pages above it (a playing lesson video, a game) are never cut off,
+  /// and the check runs again as soon as they close ([_onCovered]).
+  void _checkRest() {
+    final r = SessionManager.instance.reason.value;
+    if (r == null || !mounted) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    restIfTimeUp(context);
+  }
+
+  void _onCovered(AnimationStatus s) {
+    if (s == AnimationStatus.dismissed) WidgetsBinding.instance.addPostFrameCallback((_) => _checkRest());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final a = ModalRoute.of(context)?.secondaryAnimation;
+    if (a != _secondary) {
+      _secondary?.removeStatusListener(_onCovered);
+      _secondary = a;
+      _secondary?.addStatusListener(_onCovered);
+    }
+  }
 
   @override
   void initState() {
     super.initState();
+    SessionManager.instance.reason.addListener(_checkRest);
     CompanionStore.currentChildId = widget.child.id;
     // Today's plan and the weekly summary become notifications once, from real data.
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -54,6 +82,8 @@ class _ChildShellState extends State<ChildShell> {
 
   @override
   void dispose() {
+    SessionManager.instance.reason.removeListener(_checkRest);
+    _secondary?.removeStatusListener(_onCovered);
     if (CompanionStore.currentChildId == widget.child.id) CompanionStore.currentChildId = null;
     // Deferred so listeners are not notified in the middle of tearing down.
     WidgetsBinding.instance.addPostFrameCallback((_) => SessionManager.instance.stop());
@@ -93,7 +123,12 @@ class _ChildShellState extends State<ChildShell> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _exit();
+        if (didPop) return;
+        if (_tab != 0) {
+          setState(() => _tab = 0); // system Back on games / create / me / more goes home first; the PIN only from the home tab
+          return;
+        }
+        _exit();
       },
       child: ListenableBuilder(
         listenable: JourneyStore.instance,
