@@ -113,12 +113,12 @@ class RestScreen extends StatelessWidget {
         backgroundColor: const Color(0xFFE8EAF6),
         body: SafeArea(
           child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Mascot(size: 140),
+                  const Mascot(size: 96),
                   const SizedBox(height: 8),
                   Icon(quiet ? Icons.nightlight_round : Icons.bedtime,
                       size: 56, color: Colors.indigo),
@@ -161,7 +161,7 @@ class RestScreen extends StatelessWidget {
                       label: Text(loc('قصة هادئة قبل النوم'), style: TextStyle(fontSize: 18)),
                     ),
                   ],
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 24),
                   TextButton(
                     onPressed: () => _parent(context),
                     child: Text(loc('للوالدين'), style: TextStyle(fontSize: 18)),

@@ -16,6 +16,8 @@ import '../../media/audio.dart';
 import '../../progress_store.dart';
 import '../game_common.dart';
 import '../../l10n/strings.dart';
+import '../../rest_screen.dart';
+import '../../session_manager.dart';
 import 'web_game.dart';
 import 'web_game_store.dart';
 import 'web_game_view.dart';
@@ -77,7 +79,15 @@ class _WebGameScreenState extends State<WebGameScreen> {
       _poster = true;
       _posterTimer = Timer(const Duration(seconds: 6), _hidePoster); // safety only: the game's own "ready" hides it as soon as its menu exists
     }
+    SessionManager.instance.reason.addListener(_timeUp);
     _start();
+  }
+
+  /// Time is up (daily limit / quiet hours): a game has no "finish playing" moment, so the gentle rest screen opens.
+  void _timeUp() {
+    if (!mounted || SessionManager.instance.reason.value == null) return;
+    if (ModalRoute.of(context)?.isCurrent != true) return;
+    restIfTimeUp(context);
   }
 
   Future<void> _start() async {
@@ -96,6 +106,7 @@ class _WebGameScreenState extends State<WebGameScreen> {
 
   @override
   void dispose() {
+    SessionManager.instance.reason.removeListener(_timeUp);
     _posterTimer?.cancel();
     AppAudio.stopSaying();
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
