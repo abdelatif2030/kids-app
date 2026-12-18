@@ -138,7 +138,7 @@ void main() {
       expect(texts, contains('أكثر ما أخطأ فيه: أحمر'));
       expect(texts, contains('لعبة الألوان'));
       expect(texts, contains('ينقص 2 من الدروس في «رياضيات»'));
-      expect(texts, contains('أتقن العدّ'));
+      expect(texts, contains('تم إتقان العدّ'));
       expect(texts, contains('الجمع')); // the next skill after counting
       expect(r.recommendations.length, lessThanOrEqualTo(5));
     });
@@ -170,6 +170,27 @@ void main() {
       expect(r.recommendations.where((e) => e.kind == RecKind.plan), isEmpty);
     });
 
+    test('wording follows the child\'s gender when known, neutral otherwise', () {
+      WeekReport make(String? g) => buildReport(
+            end: end,
+            events: [..._events('counting', today, 9, 1), ..._events('colors', today, 3, 3)],
+            watch: const [],
+            usedSeconds: {today: 60},
+            videos: videos,
+            targets: const {},
+            age: 5,
+            gender: g,
+          );
+      String all(String? g) => make(g).recommendations.map((e) => e.text).join('\n');
+      expect(all('girl'), allOf(contains('تحتاج إلى تدريب في الألوان'), contains('أتقنت العدّ، ويمكنها')));
+      expect(all('boy'), allOf(contains('يحتاج إلى تدريب في الألوان'), contains('أتقن العدّ، ويمكنه')));
+      final n = all(null);
+      expect(n, allOf(contains('تحتاج مهارة الألوان إلى تدريب'), contains('تم إتقان العدّ، ويمكن الآن')));
+      expect(n, isNot(contains('ويمكنه')));
+      expect(reportAsText(make('girl')), allOf(contains('أتقنت: العدّ'), contains('تحتاج تدريباً: الألوان')));
+      expect(reportAsText(make(null)), contains('المهارات المتقنة: العدّ'));
+    });
+
     test('text report and durations', () {
       final r = buildReport(
         end: end,
@@ -182,8 +203,8 @@ void main() {
       );
       final text = reportAsText(r);
       expect(text, contains('الوقت في التعلم: 1 س 5 د'));
-      expect(text, contains('أتقن: الحروف العربية'));
-      expect(text, contains('يحتاج تدريباً: الألوان'));
+      expect(text, contains('المهارات المتقنة: الحروف العربية'));
+      expect(text, contains('مهارات تحتاج تدريباً: الألوان'));
       expect(formatDuration(0), '0 د');
       expect(formatDuration(20), 'أقل من دقيقة');
       expect(formatDuration(300), '5 د');

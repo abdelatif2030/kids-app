@@ -17,7 +17,13 @@ class NewBookStory {
   final String id;
   final String title;
   final bool ready;
-  const NewBookStory(this.id, this.title, this.ready);
+
+  /// Optional age range from library.json (`ageMin` / `ageMax`). A story without a tag is shown to every age.
+  final int? ageMin;
+  final int? ageMax;
+  const NewBookStory(this.id, this.title, this.ready, {this.ageMin, this.ageMax});
+
+  bool fitsAge(int? age) => age == null || ((ageMin == null || age >= ageMin!) && (ageMax == null || age <= ageMax!));
 }
 
 class NewBookSection {
@@ -47,7 +53,7 @@ class NewBookLibrary {
           (sec as Map<String, dynamic>)['n'] as int,
           sec['name'] as String,
           sec['emoji'] as String,
-          [for (final s in sec['stories'] as List) NewBookStory((s as Map<String, dynamic>)['id'] as String, s['title'] as String, s['status'] == 'ready')],
+          [for (final s in sec['stories'] as List) NewBookStory((s as Map<String, dynamic>)['id'] as String, s['title'] as String, s['status'] == 'ready', ageMin: s['ageMin'] as int?, ageMax: s['ageMax'] as int?)],
         ),
     ];
   }
@@ -92,21 +98,27 @@ class NewBookLibrary {
 
   /// What a child may see: only `ready` stories (a story that is not approved is never shown), or all of them while the parent's preview switch is on.
   /// A section with nothing to show is left out; with nothing at all the choice screen is skipped.
-  static Future<List<NewBookSection>> visible() async {
+  static Future<List<NewBookSection>> visible({int? age}) async {
     final preview = await previewOn();
     final sections = await all();
-    return _filter(sections, preview);
+    return _filter(sections, preview, age);
   }
 
   /// The same, at once, when the library and the switch were already read (null before that).
-  static List<NewBookSection>? visibleNow() => (_loaded == null || _preview == null) ? null : _filter(_loaded!, _preview!);
+  static List<NewBookSection>? visibleNow({int? age}) => (_loaded == null || _preview == null) ? null : _filter(_loaded!, _preview!, age);
 
-  static List<NewBookSection> _filter(List<NewBookSection> sections, bool preview) {
+  /// [age] (when the profile has one) also hides the stories tagged for other ages; untagged stories stay visible to everyone.
+  static List<NewBookSection> _filter(List<NewBookSection> sections, bool preview, [int? age]) {
+    bool show(NewBookStory x) => (preview || x.ready) && x.fitsAge(age);
     return [
       for (final s in sections)
-        if (s.stories.any((x) => preview || x.ready)) NewBookSection(s.n, s.name, s.emoji, [for (final x in s.stories) if (preview || x.ready) x], all: s.all),
+        if (s.stories.any(show)) NewBookSection(s.n, s.name, s.emoji, [for (final x in s.stories) if (show(x)) x], all: s.all),
     ];
   }
+
+  /// What a child of [age] sees from [sections] when every ready story is on (tests).
+  @visibleForTesting
+  static List<NewBookSection> visibleNowForTest(List<NewBookSection> sections, {int? age}) => _filter(sections, false, age);
 
   static void resetForTests() {
     _all = null;
@@ -123,10 +135,10 @@ class BookEntry extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget pick(List<NewBookSection> sections) => sections.isEmpty ? BookHubScreen(child: child) : BookChooseScreen(child: child, sections: sections);
-    final now = NewBookLibrary.visibleNow();
+    final now = NewBookLibrary.visibleNow(age: child.age);
     if (now != null) return pick(now);
     return FutureBuilder<List<NewBookSection>>(
-      future: NewBookLibrary.visible(),
+      future: NewBookLibrary.visible(age: child.age),
       builder: (context, snap) => snap.connectionState != ConnectionState.done ? const Scaffold(body: SizedBox.expand()) : pick(snap.data ?? const <NewBookSection>[]),
     );
   }

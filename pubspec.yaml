@@ -88,7 +88,6 @@ flutter:
     - assets/audio/en/letters/
     - assets/audio/en/words/
     - assets/audio/comparison/
-    - assets/content/
     - assets/branding/logo.webp
     - assets/coloring/b15/
     - assets/coloring/b15/masks/

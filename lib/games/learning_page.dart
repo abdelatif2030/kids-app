@@ -65,7 +65,7 @@ class _LearningGamesScreenState extends State<LearningGamesScreen> {
   /// Opens the learning world: [level] starts straight in that level (a sign of the picture), null shows the level list.
   Future<void> _open(BuildContext context, {String? level}) async {
     if (gamesForAge(child.age).isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr2('هذه اللعبة لأعمار ٣ إلى ٦ سنوات', 'This game is for ages 3 to 6'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr2('هذه اللعبة لأعمار ${learningWorldAgesAr()} سنوات', 'This game is for ages ${learningWorldAgesEn()}'))));
       return;
     }
     await ResumeStore.mark(child.id, 'game', kLearningGameId);

@@ -50,6 +50,15 @@ export const LRN_SECTIONS = [
   L('face', '👄', ['وشي وجسمي', 'Face and body parts', 'Gesicht und Körper', 'Visage et corps', 'Viso e corpo']),
   L('school', '🎒', ['المدرسة', 'School things', 'Schulsachen', 'L’école', 'La scuola']),
 ];
+// The ages of each new section = the union of the ages of its CSV rows (docs/LEARN_NEW_ITEMS.csv `ages`). Sections not listed (the older ones and the
+// LRN word sections) carry no age and stay visible to every age.
+export const NEW_SECTION_AGES = {
+  n_sounds: [1, 3], n_verbs: [3, 6], n_opposites: [3, 6], n_where: [3, 6], n_describe: [4, 7], n_polite: [2, 6], n_questions: [5, 8],
+  n_health: [2, 8], n_safety: [4, 8], n_money: [4, 8], n_time: [4, 8], n_math: [5, 8], n_planet: [5, 8], n_countries: [5, 8], n_egypt: [3, 8],
+  n_landmarks: [5, 8], n_deen: [4, 8], n_science: [4, 8], n_body: [4, 8], n_materials: [5, 8], n_treats: [2, 8], n_playground: [2, 6],
+  n_helpers: [3, 8], n_fun: [2, 8],
+};
+for (const s of NEW_SECTIONS) if (NEW_SECTION_AGES[s.id]) s.ages = NEW_SECTION_AGES[s.id];
 // csv section -> new section (the kind of sentence can differ per section; senses are verbs, the body-inside words are nouns)
 export const NEW_SECTION_OF = {};
 for (const s of NEW_SECTIONS) for (const c of s.csv) NEW_SECTION_OF[c] = { id: s.id, kind: s.kind };

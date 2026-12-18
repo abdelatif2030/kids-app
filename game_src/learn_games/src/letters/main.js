@@ -20,8 +20,8 @@ import { shapeGeo } from '../kit/shapes3d.js';
 import { colorOf } from './colors.js';
 import { NUMBERS } from '../kit/words.js';
 import { LEVELS, ALL_LEVELS, EVERY_LEVEL, ARABIC_LEVELS, TOPIC_LEVELS, LevelPlay, levelsFor, cheer } from './levels.js';
-import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS } from '../english/levels.js';
-import { learnSections, numberItem } from '../learn/sections.js';
+import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS, skillOfLevel } from '../english/levels.js';
+import { learnSections, numberItem, sectionsForAge } from '../learn/sections.js';
 import { situationsTile, openSituations } from '../situations/screen.js';
 import { EXTRA_DEFS } from '../learn/extra.js';
 import { nextNumber, prevNumber } from '../learn/numbers.js';
@@ -560,7 +560,9 @@ class Game {
 
   _lang() { const l = this.sh.cfg && this.sh.cfg.learnLang; return l === 'en' || l === 'de' || l === 'fr' || l === 'it' ? l : 'ar'; }
   _lt(ar, en, de, fr, it) { const l = this._lang(); return l === 'it' ? (it || en) : { ar, en, de, fr }[l]; }
-  _learnData() { const ex = !!window.__learnExtraWords; if (!this._secs || this._secsEx !== ex) { this._secs = learnSections(this._lang()); this._secsEx = ex; } return this._secs; }
+  _learnData() { const ex = !!window.__learnExtraWords; if (!this._secs || this._secsEx !== ex) { this._secs = learnSections(this._lang()); this._secsEx = ex; } return sectionsForAge(this._secs, this._learnAge()); }
+  /** The real age 1-8 for the «اتعلّم» filter: the app's age first, else the one chosen in the game, else unknown (no filter). */
+  _learnAge() { const a = Number(this.sh.cfg && this.sh.cfg.age); if (a >= 1 && a <= 8) return a; const c = Number(this.save.lw.age); return c >= 1 ? c : null; }
 
   /** The sections (letters, numbers, animals, birds ...): the child picks what to learn. */
   _learnHome() {
@@ -1165,11 +1167,11 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       if (this.hero) this.hero.act('think');
       this._pet((p) => { p.shake = 0.7; });
       this.sh.say(this.sh.t('no'), false, 1.6);
-      if (ev.firstMiss) this.sh.round(this.level.skill, false, r.answer);
+      if (ev.firstMiss) this.sh.round(skillOfLevel(this.level), false, r.answer);
       setTimeout(() => this.st.mode === 'wait' && this._say(false), 900);
       return;
     }
-    if (ev.first) { this.sh.round(this.level.skill, true, r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
+    if (ev.first) { this.sh.round(skillOfLevel(this.level), true, r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
     this.mem.note(r.key);
     this.save.lw.fresh = this.mem.toJSON();
     this.st.mode = 'found';
