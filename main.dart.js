@@ -139584,13 +139584,11 @@ o=t.p
 p=A.bc(B.a2N,A.a([new A.a8i(r,q,new A.bpO(n),B.bU_,B.bU0,m),A.fs(new A.X(B.al1,A.d(f?l:k,m,m,m,m,m,B.C8,m,m,m),m),B.bTW,n.gaEF(),14,!1,p)],o),B.ex,m,B.K,0,0)
 f=g.a==="ar"?"\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644":"Sign in"
 f=A.a([e,B.aY,d,B.b7,c,B.ab,s,B.b8,p,B.aY,new A.is(new A.Ql(f,B.anp,n.gaRT(),m),B.bU1),B.cU],o)
-e=g.a==="ar"
-d=e?"\u0623\u0648":"or"
-e=e?"\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062c\u0648\u062c\u0644":"Sign in with Google"
-e=A.a([new A.a8g(d,m),B.cU,new A.is(new A.AU(e,B.HX,n.gVN(),m),B.bTX)],o)
-d=g.a==="ar"?"\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u062d\u0633\u0627\u0628 \u0623\u0628\u0644":"Sign in with Apple"
-B.f.M(e,A.a([B.bZ,new A.is(new A.AU(d,B.IY,n.gVK(),m),B.bTS)],o))
-B.f.M(f,e)
+B.f.M(f,A.a([new A.a8g(g.a==="ar"?"\u0623\u0648":"or",m),B.cU],o))
+e=g.a==="ar"?"\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062c\u0648\u062c\u0644":"Sign in with Google"
+B.f.M(f,A.a([new A.is(new A.AU(e,B.HX,n.gVN(),m),B.bTX)],o))
+e=g.a==="ar"?"\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062f\u062e\u0648\u0644 \u0628\u062d\u0633\u0627\u0628 \u0623\u0628\u0644":"Sign in with Apple"
+B.f.M(f,A.a([B.bZ,new A.is(new A.AU(e,B.IY,n.gVK(),m),B.bTS)],o))
 f.push(B.b8)
 f.push(B.Js)
 f.push(B.aY)
@@ -139819,10 +139817,9 @@ l=A.Qn(B.jF,l,B.bV_,k,B.anm,i,!1,40,!1,i,new A.a95(l,40,i))
 n=n?"\u0625\u0646\u0634\u0627\u0621 \u0627\u0644\u062d\u0633\u0627\u0628 \u0628\u0627\u0644\u0628\u0631\u064a\u062f":"Create with e-mail"
 n=A.a([d,B.cU,c,B.bZ,s,B.bZ,r,B.b7,q,B.a6,p,B.ab,o,B.aY,m,B.ab,l,B.b7,new A.is(new A.Ql(n,B.e7,j.gaFB(),i),B.bV2)],g)
 d=h.a==="ar"?"\u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0628\u0627\u0633\u062a\u062e\u062f\u0627\u0645 \u062c\u064a\u0645\u064a\u0644":"Register with Gmail"
-d=A.a([B.ab,new A.is(new A.AU(d,B.HX,j.gVN(),i),B.bV3)],g)
+B.f.M(n,A.a([B.ab,new A.is(new A.AU(d,B.HX,j.gVN(),i),B.bV3)],g))
 h=h.a==="ar"?"\u0627\u0644\u062a\u0633\u062c\u064a\u0644 \u0628\u062d\u0633\u0627\u0628 \u0623\u0628\u0644":"Register with Apple"
-B.f.M(d,A.a([B.bZ,new A.is(new A.AU(h,B.IY,j.gVK(),i),B.bUY)],g))
-B.f.M(n,d)
+B.f.M(n,A.a([B.bZ,new A.is(new A.AU(h,B.IY,j.gVK(),i),B.bUY)],g))
 n.push(B.b8)
 n.push(B.Js)
 return new A.Qr("assets/auth/register.webp",A.a4(n,B.cX,i,B.r,B.am,0,B.B),new A.bz_(a),f,e,B.bV6)}}
