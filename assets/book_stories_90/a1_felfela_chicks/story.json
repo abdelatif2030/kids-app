@@ -1,0 +1,745 @@
+{
+ "format": "rehlaty-book-story/1",
+ "id": "a1_felfela_chicks",
+ "title": "فلفلة",
+ "lang": "ar",
+ "dir": "rtl",
+ "narrator": "Leda",
+ "audioDir": "ar",
+ "endText": "وتوتة توتة خلصت الحدوتة",
+ "endArt": "img:p12",
+ "pages": [
+  {
+   "id": "title",
+   "art": "img:p01",
+   "ambience": "calm",
+   "text": "فلفلة",
+   "durationMs": 2500,
+   "timingsSource": "none",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 0,
+     "end": 500
+    }
+   ]
+  },
+  {
+   "id": "p01",
+   "audio": "a1_felfela_chicks_p01.mp3",
+   "art": "img:p01",
+   "ambience": "calm",
+   "text": "فلفلة الفرخة عندها خمس كتاكيت، وكل صبح بتعدّهم: واحد، اتنين، تلاتة، أربعة، خمسة.",
+   "durationMs": 11240,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 256,
+     "end": 1171
+    },
+    {
+     "w": "الفرخة",
+     "start": 1171,
+     "end": 2270
+    },
+    {
+     "w": "عندها",
+     "start": 2270,
+     "end": 3185
+    },
+    {
+     "w": "خمس",
+     "start": 3185,
+     "end": 3734
+    },
+    {
+     "w": "كتاكيت،",
+     "start": 3734,
+     "end": 4833
+    },
+    {
+     "w": "وكل",
+     "start": 4833,
+     "end": 5382
+    },
+    {
+     "w": "صبح",
+     "start": 5382,
+     "end": 5931
+    },
+    {
+     "w": "بتعدّهم:",
+     "start": 5931,
+     "end": 7030
+    },
+    {
+     "w": "واحد،",
+     "start": 7030,
+     "end": 7762
+    },
+    {
+     "w": "اتنين،",
+     "start": 7762,
+     "end": 8677
+    },
+    {
+     "w": "تلاتة،",
+     "start": 8677,
+     "end": 9592
+    },
+    {
+     "w": "أربعة،",
+     "start": 9592,
+     "end": 10508
+    },
+    {
+     "w": "خمسة.",
+     "start": 10508,
+     "end": 11240
+    }
+   ]
+  },
+  {
+   "id": "p02",
+   "audio": "a1_felfela_chicks_p02.mp3",
+   "art": "img:p02",
+   "ambience": "calm",
+   "text": "فلفلة قالت للكتاكيت: ما تبعّدوش عن البيت، وأنا هعدّكم كل شوية.",
+   "durationMs": 8080,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 214,
+     "end": 1051
+    },
+    {
+     "w": "قالت",
+     "start": 1051,
+     "end": 1721
+    },
+    {
+     "w": "للكتاكيت:",
+     "start": 1721,
+     "end": 3059
+    },
+    {
+     "w": "ما",
+     "start": 3059,
+     "end": 3394
+    },
+    {
+     "w": "تبعّدوش",
+     "start": 3394,
+     "end": 4398
+    },
+    {
+     "w": "عن",
+     "start": 4398,
+     "end": 4733
+    },
+    {
+     "w": "البيت،",
+     "start": 4733,
+     "end": 5570
+    },
+    {
+     "w": "وأنا",
+     "start": 5570,
+     "end": 6239
+    },
+    {
+     "w": "هعدّكم",
+     "start": 6239,
+     "end": 7076
+    },
+    {
+     "w": "كل",
+     "start": 7076,
+     "end": 7411
+    },
+    {
+     "w": "شوية.",
+     "start": 7411,
+     "end": 8080
+    }
+   ]
+  },
+  {
+   "id": "p03",
+   "audio": "a1_felfela_chicks_p03.mp3",
+   "art": "img:p03",
+   "ambience": "calm",
+   "text": "خمس كتاكيت جروا واتنططوا في الحوش، والدنيا لعب وفرح.",
+   "durationMs": 7160,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "خمس",
+     "start": 337,
+     "end": 825
+    },
+    {
+     "w": "كتاكيت",
+     "start": 825,
+     "end": 1799
+    },
+    {
+     "w": "جروا",
+     "start": 1799,
+     "end": 2449
+    },
+    {
+     "w": "واتنططوا",
+     "start": 2449,
+     "end": 3749
+    },
+    {
+     "w": "في",
+     "start": 3749,
+     "end": 4074
+    },
+    {
+     "w": "الحوش،",
+     "start": 4074,
+     "end": 4886
+    },
+    {
+     "w": "والدنيا",
+     "start": 4886,
+     "end": 6023
+    },
+    {
+     "w": "لعب",
+     "start": 6023,
+     "end": 6510
+    },
+    {
+     "w": "وفرح.",
+     "start": 6510,
+     "end": 7160
+    }
+   ]
+  },
+  {
+   "id": "p04",
+   "audio": "a1_felfela_chicks_p04.mp3",
+   "art": "img:p04",
+   "ambience": "calm",
+   "text": "فلفلة عدّتهم: واحد، اتنين، تلاتة، أربعة… وقالت: فين الخامس؟",
+   "durationMs": 9320,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 195,
+     "end": 1256
+    },
+    {
+     "w": "عدّتهم:",
+     "start": 1256,
+     "end": 2317
+    },
+    {
+     "w": "واحد،",
+     "start": 2317,
+     "end": 3166
+    },
+    {
+     "w": "اتنين،",
+     "start": 3166,
+     "end": 4227
+    },
+    {
+     "w": "تلاتة،",
+     "start": 4227,
+     "end": 5288
+    },
+    {
+     "w": "أربعة…",
+     "start": 5288,
+     "end": 6349
+    },
+    {
+     "w": "وقالت:",
+     "start": 6349,
+     "end": 7410
+    },
+    {
+     "w": "فين",
+     "start": 7410,
+     "end": 8047
+    },
+    {
+     "w": "الخامس؟",
+     "start": 8047,
+     "end": 9320
+    }
+   ]
+  },
+  {
+   "id": "p05",
+   "audio": "a1_felfela_chicks_p05.mp3",
+   "art": "img:p05",
+   "ambience": "calm",
+   "text": "فلفلة خرجت من البوابة تجري، وبتدوّر على الكتكوت في كل حتة.",
+   "durationMs": 6120,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 285,
+     "end": 934
+    },
+    {
+     "w": "خرجت",
+     "start": 934,
+     "end": 1452
+    },
+    {
+     "w": "من",
+     "start": 1452,
+     "end": 1712
+    },
+    {
+     "w": "البوابة",
+     "start": 1712,
+     "end": 2619
+    },
+    {
+     "w": "تجري،",
+     "start": 2619,
+     "end": 3138
+    },
+    {
+     "w": "وبتدوّر",
+     "start": 3138,
+     "end": 3916
+    },
+    {
+     "w": "على",
+     "start": 3916,
+     "end": 4305
+    },
+    {
+     "w": "الكتكوت",
+     "start": 4305,
+     "end": 5212
+    },
+    {
+     "w": "في",
+     "start": 5212,
+     "end": 5472
+    },
+    {
+     "w": "كل",
+     "start": 5472,
+     "end": 5731
+    },
+    {
+     "w": "حتة.",
+     "start": 5731,
+     "end": 6120
+    }
+   ]
+  },
+  {
+   "id": "p06",
+   "audio": "a1_felfela_chicks_p06.mp3",
+   "art": "img:p06",
+   "ambience": "calm",
+   "text": "وقفت على حرف الترعة وصوّتت بأعلى صوتها: كتكوتي… كتكوتي!",
+   "durationMs": 7320,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "وقفت",
+     "start": 287,
+     "end": 941
+    },
+    {
+     "w": "على",
+     "start": 941,
+     "end": 1432
+    },
+    {
+     "w": "حرف",
+     "start": 1432,
+     "end": 1922
+    },
+    {
+     "w": "الترعة",
+     "start": 1922,
+     "end": 2904
+    },
+    {
+     "w": "وصوّتت",
+     "start": 2904,
+     "end": 3722
+    },
+    {
+     "w": "بأعلى",
+     "start": 3722,
+     "end": 4539
+    },
+    {
+     "w": "صوتها:",
+     "start": 4539,
+     "end": 5357
+    },
+    {
+     "w": "كتكوتي…",
+     "start": 5357,
+     "end": 6339
+    },
+    {
+     "w": "كتكوتي!",
+     "start": 6339,
+     "end": 7320
+    }
+   ]
+  },
+  {
+   "id": "p07",
+   "audio": "a1_felfela_chicks_p07.mp3",
+   "art": "img:p07",
+   "ambience": "calm",
+   "text": "وهي بتلف حوالين السلة، وقعت جوّاها ورجليها في الهوا.",
+   "durationMs": 5720,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "وهي",
+     "start": 371,
+     "end": 762
+    },
+    {
+     "w": "بتلف",
+     "start": 762,
+     "end": 1284
+    },
+    {
+     "w": "حوالين",
+     "start": 1284,
+     "end": 2067
+    },
+    {
+     "w": "السلة،",
+     "start": 2067,
+     "end": 2719
+    },
+    {
+     "w": "وقعت",
+     "start": 2719,
+     "end": 3241
+    },
+    {
+     "w": "جوّاها",
+     "start": 3241,
+     "end": 3893
+    },
+    {
+     "w": "ورجليها",
+     "start": 3893,
+     "end": 4807
+    },
+    {
+     "w": "في",
+     "start": 4807,
+     "end": 5068
+    },
+    {
+     "w": "الهوا.",
+     "start": 5068,
+     "end": 5720
+    }
+   ]
+  },
+  {
+   "id": "p08",
+   "audio": "a1_felfela_chicks_p08.mp3",
+   "art": "img:p08",
+   "ambience": "calm",
+   "text": "فلفلة طلعت من السلة، والكتاكيت واقفين بيتفرجوا عليها.",
+   "durationMs": 5200,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 284,
+     "end": 843
+    },
+    {
+     "w": "طلعت",
+     "start": 843,
+     "end": 1290
+    },
+    {
+     "w": "من",
+     "start": 1290,
+     "end": 1513
+    },
+    {
+     "w": "السلة،",
+     "start": 1513,
+     "end": 2072
+    },
+    {
+     "w": "والكتاكيت",
+     "start": 2072,
+     "end": 3077
+    },
+    {
+     "w": "واقفين",
+     "start": 3077,
+     "end": 3748
+    },
+    {
+     "w": "بيتفرجوا",
+     "start": 3748,
+     "end": 4641
+    },
+    {
+     "w": "عليها.",
+     "start": 4641,
+     "end": 5200
+    }
+   ]
+  },
+  {
+   "id": "p09",
+   "audio": "a1_felfela_chicks_p09.mp3",
+   "art": "img:p09",
+   "ambience": "calm",
+   "text": "فلفلة بصّت في السلة ولقت الكتكوت الخامس نايم جوّاها.",
+   "durationMs": 5920,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 232,
+     "end": 926
+    },
+    {
+     "w": "بصّت",
+     "start": 926,
+     "end": 1342
+    },
+    {
+     "w": "في",
+     "start": 1342,
+     "end": 1619
+    },
+    {
+     "w": "السلة",
+     "start": 1619,
+     "end": 2313
+    },
+    {
+     "w": "ولقت",
+     "start": 2313,
+     "end": 2868
+    },
+    {
+     "w": "الكتكوت",
+     "start": 2868,
+     "end": 3839
+    },
+    {
+     "w": "الخامس",
+     "start": 3839,
+     "end": 4671
+    },
+    {
+     "w": "نايم",
+     "start": 4671,
+     "end": 5226
+    },
+    {
+     "w": "جوّاها.",
+     "start": 5226,
+     "end": 5920
+    }
+   ]
+  },
+  {
+   "id": "p10",
+   "audio": "a1_felfela_chicks_p10.mp3",
+   "art": "img:p10",
+   "ambience": "calm",
+   "text": "فلفلة جابت قش وحطّته عليه عشان ينام دافي.",
+   "durationMs": 4840,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 253,
+     "end": 970
+    },
+    {
+     "w": "جابت",
+     "start": 970,
+     "end": 1543
+    },
+    {
+     "w": "قش",
+     "start": 1543,
+     "end": 1830
+    },
+    {
+     "w": "وحطّته",
+     "start": 1830,
+     "end": 2546
+    },
+    {
+     "w": "عليه",
+     "start": 2546,
+     "end": 3120
+    },
+    {
+     "w": "عشان",
+     "start": 3120,
+     "end": 3693
+    },
+    {
+     "w": "ينام",
+     "start": 3693,
+     "end": 4267
+    },
+    {
+     "w": "دافي.",
+     "start": 4267,
+     "end": 4840
+    }
+   ]
+  },
+  {
+   "id": "p11",
+   "audio": "a1_felfela_chicks_p11.mp3",
+   "art": "img:p11",
+   "ambience": "calm",
+   "text": "فلفلة مشيت والكتاكيت كلهم وراها، والكتكوت اللي كان نايم ماشي جنبها.",
+   "durationMs": 7360,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "فلفلة",
+     "start": 303,
+     "end": 945
+    },
+    {
+     "w": "مشيت",
+     "start": 945,
+     "end": 1458
+    },
+    {
+     "w": "والكتاكيت",
+     "start": 1458,
+     "end": 2613
+    },
+    {
+     "w": "كلهم",
+     "start": 2613,
+     "end": 3126
+    },
+    {
+     "w": "وراها،",
+     "start": 3126,
+     "end": 3768
+    },
+    {
+     "w": "والكتكوت",
+     "start": 3768,
+     "end": 4794
+    },
+    {
+     "w": "اللي",
+     "start": 4794,
+     "end": 5307
+    },
+    {
+     "w": "كان",
+     "start": 5307,
+     "end": 5692
+    },
+    {
+     "w": "نايم",
+     "start": 5692,
+     "end": 6205
+    },
+    {
+     "w": "ماشي",
+     "start": 6205,
+     "end": 6718
+    },
+    {
+     "w": "جنبها.",
+     "start": 6718,
+     "end": 7360
+    }
+   ]
+  },
+  {
+   "id": "p12",
+   "audio": "a1_felfela_chicks_p12.mp3",
+   "art": "img:p12",
+   "ambience": "calm",
+   "text": "وفلفلة عدّتهم تاني: واحد، اتنين، تلاتة، أربعة، خمسة… كلهم موجودين.",
+   "durationMs": 9720,
+   "timingsSource": "page-measured-words-estimated",
+   "words": [
+    {
+     "w": "وفلفلة",
+     "start": 394,
+     "end": 1536
+    },
+    {
+     "w": "عدّتهم",
+     "start": 1536,
+     "end": 2487
+    },
+    {
+     "w": "تاني:",
+     "start": 2487,
+     "end": 3249
+    },
+    {
+     "w": "واحد،",
+     "start": 3249,
+     "end": 4010
+    },
+    {
+     "w": "اتنين،",
+     "start": 4010,
+     "end": 4962
+    },
+    {
+     "w": "تلاتة،",
+     "start": 4962,
+     "end": 5913
+    },
+    {
+     "w": "أربعة،",
+     "start": 5913,
+     "end": 6865
+    },
+    {
+     "w": "خمسة…",
+     "start": 6865,
+     "end": 7626
+    },
+    {
+     "w": "كلهم",
+     "start": 7626,
+     "end": 8388
+    },
+    {
+     "w": "موجودين.",
+     "start": 8388,
+     "end": 9720
+    }
+   ]
+  }
+ ]
+}
