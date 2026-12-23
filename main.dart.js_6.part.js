@@ -4,7 +4,7 @@ this.b=e},
 cnn(d){var x,w,v,u,t,s,r=B.ap(d.h(0,"i")),q=B.ap(d.h(0,"f")),p=B.ap(d.h(0,"c")),o=B.ah(d.h(0,"n"))
 if(o==null)o=""
 x=B.ap(d.h(0,"r"))
-w=J.n(d.h(0,"s"),"c")?C.a06:C.bFa
+w=J.n(d.h(0,"s"),"c")?C.a06:C.bF8
 v=B.ap(d.h(0,"k"))
 u=B.ap(d.h(0,"b"))
 t=B.b0(d.h(0,"t"))
@@ -220,7 +220,7 @@ x(B.O,[A.rN,A.a8T])
 w(A.ab9,B.ke)
 w(A.aJr,B.kf)
 x(B.nU,[A.bOS,A.bOT,A.bOU,A.bP3,A.bP4,A.bP5,A.bP6,A.bP7,A.bP8,A.bP9,A.bPa,A.bOV,A.bOW,A.bOX,A.bOY,A.bOZ,A.bP_,A.bP0,A.bP1,A.bP2])})()
-B.qE(b.typeUniverse,JSON.parse('{"ab9":{"as":[]}}'))
+B.qF(b.typeUniverse,JSON.parse('{"ab9":{"as":[]}}'))
 var y={k:B.a_("w<aB<o,@>>"),g:B.a_("J<rN>"),y:B.a_("aB<o,@>"),r:B.a_("rN"),w:B.a_("o"),q:B.a_("tE"),b:B.a_("@"),v:B.a_("~")};(function constants(){var x=a.makeConstList
 C.vV=new A.Ho(0,"offline")
 C.Dz=new A.Ho(1,"partial")
@@ -230,8 +230,8 @@ C.akC=new B.a8(16,12,16,12)
 C.anJ=new B.af(983339,"MaterialIcons",!1)
 C.bic=x([],B.a_("w<rN>"))
 C.a06=new A.ai4(0,"child")
-C.bFa=new A.ai4(1,"relative")
+C.bF8=new A.ai4(1,"relative")
 C.lD=new B.C(!0,null,null,null,null,null,null,D.bL,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cCY","ccX",()=>new A.ab9($.ad()))
 x($,"cIP","cga",()=>B.a([A.u5("games",new A.bOS(),C.vV,new A.bOT(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.u5("letters",new A.bOU(),C.Dz,new A.bP3(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.u5("stories",new A.bP4(),C.Dz,new A.bP5(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.u5("studio",new A.bP6(),C.vV,new A.bP7(),"lib/studio: FamilyGallery in shared_preferences"),A.u5("parent",new A.bP8(),C.vV,new A.bP9(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.u5("videos",new A.bPa(),C.oH,new A.bOV(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.u5("chat",new A.bOW(),C.oH,new A.bOX(),"lib/family/firebase_family_repository.dart (Firestore)"),A.u5("calls",new A.bOY(),C.oH,new A.bOZ(),"lib/family/call_*: WebRTC + Firestore signalling"),A.u5("teachers",new A.bP_(),C.oH,new A.bP0(),"lib/teachers_*, firebase_repository.dart"),A.u5("web",new A.bP1(),C.a5F,new A.bP2(),"No service worker offline test performed")],B.a_("w<a8T>")))})()};
-(a=>{a["Bqwe7fnARa4EF33BGXp+39ZYxPY="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["EOzKpB2Q5EoT7F2Q0fExXgwpiBY="]=a.current})($__dart_deferred_initializers__);
