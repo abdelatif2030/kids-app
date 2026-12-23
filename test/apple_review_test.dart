@@ -51,6 +51,15 @@ void main() {
     expect(src.contains("ValueKey('login_apple')") && src.contains("ValueKey('register_apple')"), isTrue);
   });
 
+  test('iPhone offers Sign in with Apple (without Google); Android offers neither button', () {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    expect([kAppleSignInAllowed, kGoogleSignInAllowed], [true, false]);
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    expect([kAppleSignInAllowed, kGoogleSignInAllowed], [false, false]);
+    debugDefaultTargetPlatformOverride = null;
+    expect(File('ios/Runner/Runner.entitlements').readAsStringSync(), contains('com.apple.developer.applesignin'));
+  });
+
   test('the hosted privacy page exists for the store listing', () {
     expect(File('web/privacy/index.html').existsSync(), isTrue);
   });

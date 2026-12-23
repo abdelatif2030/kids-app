@@ -44,12 +44,14 @@ void main() {
       expect(File('android/app/src/main/res/xml/network_security_config.xml').existsSync(), isFalse); // defaults: HTTPS only for this target SDK
     });
 
-    test('iOS has no URL schemes, associated domains, background modes or push entitlements', () {
+    test('iOS has no URL schemes, associated domains, background modes or push; the only entitlement is Sign in with Apple', () {
       expect(plist.contains('CFBundleURLTypes'), isFalse);
       expect(plist.contains('UIBackgroundModes'), isFalse);
       expect(plist.contains('NSAppTransportSecurity'), isFalse); // default App Transport Security: HTTPS only
       expect(plist.contains('LSApplicationQueriesSchemes'), isFalse);
-      expect(Directory('ios/Runner').listSync().any((e) => e.path.endsWith('.entitlements')), isFalse); // no push, associated domains or sign-in capability
+      // The only capability is Sign in with Apple (owner decision 2026-12-23: accounts in the first release): no push, no associated domains.
+      final entitlements = read('ios/Runner/Runner.entitlements');
+      expect(RegExp(r'<key>([^<]+)</key>').allMatches(entitlements).map((m) => m[1]).toList(), ['com.apple.developer.applesignin']);
     });
 
     test('release signing comes only from a key file that is git-ignored; no key material is in the repo', () {

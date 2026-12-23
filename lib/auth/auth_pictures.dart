@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -321,9 +321,11 @@ class _LoginPictureScreenState extends State<LoginPictureScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          if (kGoogleSignInAllowed) ...[
+          if (kGoogleSignInAllowed || kAppleSignInAllowed) ...[
           AuthOr(tr2('أو', 'or')),
           const SizedBox(height: 14),
+          ],
+          if (kGoogleSignInAllowed) ...[
           KeyedSubtree(
             key: const ValueKey('login_google'),
             child: AuthOutlineButton(
@@ -332,6 +334,7 @@ class _LoginPictureScreenState extends State<LoginPictureScreen> {
               onTap: _google,
             ),
           ),
+          ],
           if (kAppleSignInAllowed) ...[
             const SizedBox(height: 10),
             KeyedSubtree(
@@ -342,7 +345,6 @@ class _LoginPictureScreenState extends State<LoginPictureScreen> {
                 onTap: _apple,
               ),
             ),
-          ],
           ],
           const SizedBox(height: 6),
           const LegalLinks(color: authInk),
@@ -834,6 +836,7 @@ class _RegisterPictureScreenState extends State<RegisterPictureScreen> {
               onTap: _google,
             ),
           ),
+          ],
           if (kAppleSignInAllowed) ...[
             const SizedBox(height: 10),
             KeyedSubtree(
@@ -844,7 +847,6 @@ class _RegisterPictureScreenState extends State<RegisterPictureScreen> {
                 onTap: _apple,
               ),
             ),
-          ],
           ],
           const SizedBox(height: 6),
           const LegalLinks(color: authInk),
@@ -888,7 +890,8 @@ class _RegisterPictureScreenState extends State<RegisterPictureScreen> {
 @visibleForTesting
 bool? debugGoogleSignInOverride;
 bool get kGoogleSignInAllowed => debugGoogleSignInOverride ?? kIsWeb;
-bool get kAppleSignInAllowed => kGoogleSignInAllowed;
+// iPhone gets Sign in with Apple on its own (the system sheet, no extra SDK); wherever Google is shown, Apple is too.
+bool get kAppleSignInAllowed => kGoogleSignInAllowed || (!kIsWeb && defaultTargetPlatform == TargetPlatform.iOS);
 
 class AuthGate extends StatefulWidget {
   /// Tests: decide without the global gate.
