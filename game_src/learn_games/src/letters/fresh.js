@@ -11,6 +11,8 @@
 
 const MAX_SEEN = 1500; // keys remembered (the whole bank of things plus a cycle or two)
 const SPOT = 12;      // one thing in twelve is "this week's spotlight"
+const MAX_DUE = 30;   // missed keys waiting for another try
+const DUE_FIRST = 2;  // at most this many of them jump the queue, so a game is never all review
 
 /** The calendar week number (7-day blocks since 1970); the spotlight changes when it changes. */
 export const weekOf = (ms = Date.now()) => Math.floor(ms / (7 * 86400000));
@@ -28,6 +30,7 @@ export class FreshMemory {
     this.tick = Number.isFinite(d.tick) ? d.tick : 0;
     this.cur = { level: d.cur && d.cur.level || null, keys: Array.isArray(d.cur && d.cur.keys) ? [...d.cur.keys] : [] };
     this.prev = Array.isArray(d.prev) ? [...d.prev] : [];
+    this.due = Array.isArray(d.due) ? d.due.slice(0, MAX_DUE) : [];
   }
 
   /** A level starts. Playing a different level than last time makes the last level's things the "avoid" set. */
@@ -38,9 +41,17 @@ export class FreshMemory {
     }
   }
 
-  /** A question about `key` was answered right. */
-  note(key) {
+  /** The first pick for `key` was wrong: it comes back in a later game (spaced review). Nothing is lost or scored. */
+  miss(key) {
+    if (!key || this.due.includes(key)) return;
+    this.due.push(key);
+    if (this.due.length > MAX_DUE) this.due.shift();
+  }
+
+  /** A question about `key` was answered right; `firstTry` means no wrong pick, so its review is done. */
+  note(key, firstTry = false) {
     if (!key) return;
+    if (firstTry) this.due = this.due.filter((k) => k !== key);
     this.seen[key] = ++this.tick;
     if (!this.cur.keys.includes(key)) this.cur.keys.push(key);
     this._prune();
@@ -55,6 +66,7 @@ export class FreshMemory {
 
   /** The preference score of a key: lower is shown first. */
   score(key) {
+    if (this.due.slice(0, DUE_FIRST).includes(key) && !this.cur.keys.includes(key)) return -2;
     if (this.prev.includes(key)) return 1e12;
     const s = this.seen[key];
     if (s) return s;
@@ -68,5 +80,5 @@ export class FreshMemory {
     return a.map((x) => [this.score(keyOf(x)), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
   }
 
-  toJSON() { return { seen: this.seen, tick: this.tick, cur: this.cur, prev: this.prev }; }
+  toJSON() { return { seen: this.seen, tick: this.tick, cur: this.cur, prev: this.prev, due: this.due }; }
 }

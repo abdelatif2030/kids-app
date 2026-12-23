@@ -1172,12 +1172,12 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       if (this.hero) this.hero.act('think');
       this._pet((p) => { p.shake = 0.7; });
       this.sh.say(this.sh.t('no'), false, 1.6);
-      if (ev.firstMiss) this.sh.round(skillOfLevel(this.level), false, r.answer);
+      if (ev.firstMiss) { this.sh.round(skillOfLevel(this.level), false, r.answer); this.mem.miss(r.key); this.save.lw.fresh = this.mem.toJSON(); }
       setTimeout(() => this.st.mode === 'wait' && this._say(false), 900);
       return;
     }
     if (ev.first) { this.sh.round(skillOfLevel(this.level), true, r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
-    this.mem.note(r.key);
+    this.mem.note(r.key, !!ev.first);
     this.save.lw.fresh = this.mem.toJSON();
     this.st.mode = 'found';
     this.sh.sound.setSuspense(false);

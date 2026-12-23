@@ -10,8 +10,8 @@ enum Domain { letters, vocabulary, numbers, listening, story, problemSolving, cr
 /// Which recorded skills (lib/skills.dart) belong to which area. Creativity has no skill: it is counted from the
 /// creative-studio records.
 const kDomainSkills = <Domain, List<String>>{
-  Domain.letters: ['letters_ar', 'letters_en', 'phonics', 'letter_position', 'syllables', 'word_building', 'reading'],
-  Domain.vocabulary: ['vocab', 'english_vocab'],
+  Domain.letters: ['letters_ar', 'letters_en', 'letters_de', 'letters_fr', 'letters_it', 'phonics', 'letter_position', 'syllables', 'word_building', 'reading'],
+  Domain.vocabulary: ['vocab', 'english_vocab', 'vocab_de', 'vocab_fr', 'vocab_it'],
   Domain.numbers: ['counting', 'addition', 'subtraction', 'multiplication'],
   Domain.listening: ['listening'],
   Domain.story: ['story'],

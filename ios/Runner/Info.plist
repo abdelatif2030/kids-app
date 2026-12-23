@@ -70,7 +70,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSCameraUsageDescription</key>
-	<string>The camera is used only if a parent chooses to take a profile photo. Nothing is recorded or sent.</string>
+	<string>Rehlaty does not use the camera in this version. Video calls, which would use it, are turned off.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>A parent can choose a picture from the photo library for a child's profile. The picture stays on this device.</string>
 	<key>NSMicrophoneUsageDescription</key>

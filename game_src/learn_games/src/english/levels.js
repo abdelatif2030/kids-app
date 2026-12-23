@@ -166,13 +166,13 @@ export function englishRounds(level, age, r, mem, nOpt, rounds) {
 }
 
 /** The skill id the parent dashboard gets for a level (lib/skills.dart). The foreign-language levels are copies of the English ones and carry skill
- *  `vocab`, which would mix them with the Arabic words: English words become `english_vocab`, the ABC levels `letters_en|de|fr`. German, French and
- *  Italian words keep `vocab` (the dashboard has no skill of their own for them), and Italian has no letters skill. */
+ *  `vocab`, which would mix them with the Arabic words: English words become `english_vocab`, German, French and Italian words
+ *  `vocab_de|fr|it`, and the ABC levels `letters_en|de|fr|it`, so the parent sees each language on its own. */
 export function skillOfLevel(level) {
   const skill = level && level.skill;
   const id = level && typeof level.id === 'string' ? level.id : '';
   const lang = id.slice(0, 3) === 'en_' ? 'en' : id.slice(0, 3) === 'de_' ? 'de' : id.slice(0, 3) === 'fr_' ? 'fr' : id.slice(0, 3) === 'it_' ? 'it' : null;
   if (!lang || skill !== 'vocab') return skill;
-  if (id.endsWith('_letters') && lang !== 'it') return `letters_${lang}`;
-  return lang === 'en' ? 'english_vocab' : skill;
+  if (id.endsWith('_letters')) return `letters_${lang}`;
+  return lang === 'en' ? 'english_vocab' : `vocab_${lang}`;
 }

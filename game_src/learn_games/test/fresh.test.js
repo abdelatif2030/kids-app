@@ -92,3 +92,25 @@ test('the habits level never asks the same habit twice in one game', () => {
     assert.equal(new Set(p.rounds.map((r) => r.answer)).size, ROUNDS);
   }
 });
+
+test('a missed thing comes back first in a later game, and leaves once it is right on the first try', () => {
+  const mem = new FreshMemory(null, 2900);
+  const keys = ['t:a', 't:b', 't:c', 't:d', 't:e', 't:f'];
+  mem.begin('words');
+  mem.miss('t:d');
+  mem.note('t:d'); // found after the wrong pick
+  mem.begin('fruits');
+  mem.begin('words');
+  const again = new FreshMemory(JSON.parse(JSON.stringify(mem.toJSON())), 2900);
+  assert.equal(again.order(keys, (k) => k, () => 0.3)[0], 't:d');
+  again.note('t:d', true);
+  assert.notEqual(again.order(keys, (k) => k, () => 0.3)[0], 't:d');
+});
+
+test('only two missed things jump the queue', () => {
+  const mem = new FreshMemory(null, 2900);
+  for (const k of ['t:a', 't:b', 't:c']) mem.miss(k);
+  assert.equal(mem.score('t:a'), -2);
+  assert.equal(mem.score('t:b'), -2);
+  assert.notEqual(mem.score('t:c'), -2);
+});

@@ -21,6 +21,7 @@ workflows:
       vars:
         BUNDLE_ID: com.rehlaty.app
         LEARN_VOICE_R2_URL: https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev
+        LESSONS_BASE_URL: https://pub-9f36e80d6d2349feb9be77f9ef1dc3ad.r2.dev
     scripts:
       - name: Set up code signing
         script: xcode-project use-profiles
@@ -36,6 +37,7 @@ workflows:
         script: |
           flutter build ipa --release --no-pub \
             --build-number=$BUILD_NUMBER \
+            --dart-define=LESSONS_BASE_URL=$LESSONS_BASE_URL \
             --export-options-plist=/Users/builder/export_options.plist
       - name: Put the repo files back
         script: bash tool/ios_remote_voices.sh restore

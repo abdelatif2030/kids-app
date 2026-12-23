@@ -5,7 +5,7 @@
 #   bash tool/store_asset_pack.sh prepare
 #   flutter build appbundle --release
 #   bash tool/store_asset_pack.sh restore
-# What goes in the pack: every folder under assets/games/ and assets/book_stories, assets/book_stories_90. The English, German, French and
+# What goes in the pack: every folder under assets/games/, assets/book_stories, assets/book_stories_90 and assets/coloring. The English, German, French and
 # Italian voice clips are NOT bundled: they load from the R2 bucket on demand (needs the internet the first time; Arabic stays offline).
 # Loose pictures, audio, branding and the story UI stay in the base module.
 # Why a copy and not a plugin: Play's install-time packs are merged into the app's AssetManager, so the same paths keep working
@@ -16,7 +16,7 @@ PACK=android/rehlaty_content/src/main/assets/flutter_assets
 BACKUP=build/store_pack_pubspec.orig
 R2="${LEARN_VOICE_R2_URL-https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev}"
 REMOTE_LANGS="en de fr it"
-dirs=$(for d in assets/games/*/ assets/book_stories/ assets/book_stories_90/; do [ -d "$d" ] && echo "${d%/}"; done)
+dirs=$(for d in assets/games/*/ assets/book_stories/ assets/book_stories_90/ assets/coloring/; do [ -d "$d" ] && echo "${d%/}"; done)
 case "${1:-}" in
   prepare)
     [ -n "$R2" ] || { echo "LEARN_VOICE_R2_URL is empty: the foreign voices would have nowhere to load from"; exit 1; }

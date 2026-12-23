@@ -9,11 +9,11 @@ test('English levels report english_vocab / letters_en, others keep their skill'
   assert.equal(skillOfLevel(byId(EN_LEVELS, 'en_colorful')), 'colors');
   assert.equal(skillOfLevel(byId(EN_LEVELS, 'en_numbers')), 'counting');
 });
-test('German and French ABC get their letters skill; their words keep vocab; Arabic is untouched', () => {
+test('German and French ABC get their letters skill; their words are kept per language; Arabic is untouched', () => {
   assert.equal(skillOfLevel(byId(DE_LEVELS, 'de_letters')), 'letters_de');
   assert.equal(skillOfLevel(byId(FR_LEVELS, 'fr_letters')), 'letters_fr');
-  assert.equal(skillOfLevel(byId(DE_LEVELS, 'de_animals')), 'vocab');
+  assert.equal(skillOfLevel(byId(DE_LEVELS, 'de_animals')), 'vocab_de');
   assert.equal(skillOfLevel({ id: 'words', skill: 'vocab' }), 'vocab');
-  assert.equal(skillOfLevel({ id: 'it_letters', skill: 'vocab' }), 'vocab');
+  assert.equal(skillOfLevel({ id: 'it_letters', skill: 'vocab' }), 'letters_it');
   assert.ok(!skillOfLevel(null));
 });

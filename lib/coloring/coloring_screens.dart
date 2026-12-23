@@ -351,7 +351,15 @@ class _ColoringThumbnailState extends State<ColoringThumbnail> {
   @override
   Widget build(BuildContext context) {
     if (_art != null) {
-      return ExcludeSemantics(child: RepaintBoundary(child: CustomPaint(painter: ColoringPainter(_art!, _fills), size: Size.infinite)));
+      // the page keeps its own shape (like the plain picture below); b09's half page is tall and narrow
+      return ExcludeSemantics(
+        child: Center(
+          child: AspectRatio(
+            aspectRatio: _art!.width / _art!.height,
+            child: RepaintBoundary(child: CustomPaint(painter: ColoringPainter(_art!, _fills), size: Size.infinite)),
+          ),
+        ),
+      );
     }
     final asset = widget.book.pageAsset(widget.page);
     return ExcludeSemantics(

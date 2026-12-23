@@ -221,6 +221,10 @@ void main() {
       await _until(t, () => t.widgetList<CustomPaint>(thumb).any((w) => w.painter is ColoringPainter));
       expect(thumb, findsWidgets);
       expect(t.widgetList<CustomPaint>(thumb).any((w) => w.painter is ColoringPainter && (w.painter! as ColoringPainter).fills != null), isTrue, reason: 'thumbnail shows the child\'s colours');
+      final painted = find.descendant(of: find.byKey(const ValueKey('page_p01')), matching: find.byWidgetPredicate((w) => w is CustomPaint && w.painter is ColoringPainter));
+      final art = (t.widget<CustomPaint>(painted).painter! as ColoringPainter).art;
+      final box = t.getSize(painted);
+      expect(box.width / box.height, closeTo(art.width / art.height, 0.02), reason: 'the coloured thumbnail is not stretched');
       await t.tap(find.byType(BackButton));
       await _settle(t);
       expect(t.widget<Text>(find.byKey(const ValueKey('book_progress_t1'))).data, '1/2');
