@@ -1162,8 +1162,10 @@ ead) also reads every choice aloud, one after the other, and the choice being re
 
   _tap(id) {
     if (this.st.mode !== 'wait') return;
-    const r = this.play.cur;
+    let r = this.play.cur;
     const ev = this.play.tap(id);
+    if (!ev) return;
+    r = ev.round || r; // a «touch and hear» round takes the word of the picture that was touched
     const o = this.opts.get(id);
     if (!ev.ok) {
       o.wig = 0.6;
@@ -1176,7 +1178,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       setTimeout(() => this.st.mode === 'wait' && this._say(false), 900);
       return;
     }
-    if (ev.first) { this.sh.round(skillOfLevel(this.level), true, r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
+    if (ev.first && !r.any) { this.sh.round(skillOfLevel(this.level), true, r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
     this.mem.note(r.key, !!ev.first);
     this.save.lw.fresh = this.mem.toJSON();
     this.st.mode = 'found';

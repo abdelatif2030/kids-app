@@ -31,6 +31,7 @@ import { NEW_LEVELS, NEW_ITEMS, allNewLevelSentences } from './new_levels.js';
 import { harakatItems } from './harakat_level.js';
 import { CLOCK_ITEMS } from './clock_level.js';
 import { readItems } from './read_level.js';
+import { exploreItems } from './explore_level.js';
 const VOICED_SET = new Set(VOICED);
 /** True when the sentence has a recorded clip. Tools may set globalThis.__LEARN_ASSUME_VOICED to count what the levels could offer once every new sentence is recorded. */
 const isVoiced = (q) => !!globalThis.__LEARN_ASSUME_VOICED || VOICED_SET.has(q);
@@ -124,8 +125,10 @@ TOPIC_LEVELS.push(...NEW_LEVELS); // 2026-11-20: opposites, patterns, senses and
 NEW_ITEMS.t_harakat = harakatItems({ letters: LETTERS, harakat: HARAKAT, harakaQ });
 NEW_ITEMS.t_clock = CLOCK_ITEMS;
 NEW_ITEMS.t_read = readItems(MORE_WORDS, isVoiced);
+NEW_ITEMS.t_touch = exploreItems(MORE_WORDS, isVoiced);
 TOPIC_LEVELS.unshift({ id: 't_clock', mode: 'items', ar: 'الساعة كام؟', emoji: '🕒', skill: 'counting', topic: true, world: 'home' });
 TOPIC_LEVELS.unshift({ id: 't_read', mode: 'items', ar: 'اقرا واختار', emoji: '📖', skill: 'letters_ar', topic: true, world: 'home' });
+TOPIC_LEVELS.push({ id: 't_touch', mode: 'items', ar: 'المس واسمع', emoji: '👆', skill: 'vocab', topic: true, world: 'meadow' });
 TOPIC_LEVELS.unshift({ id: 't_harakat', mode: 'items', ar: 'الحركات', emoji: '🗣️', skill: 'letters_ar', topic: true, world: 'meadow' });
 /** The Arabic world's levels, and the English ones: every level can be found by id in ALL_LEVELS; a menu shows only the list of its language. */
 export const ALL_LEVELS = [...LEVELS, ...TOPIC_LEVELS]; // the Arabic world (what the Arabic tests and menus iterate)
@@ -778,6 +781,11 @@ export class LevelPlay {
   get hint() { return this.misses >= (this.age <= 3 ? 1 : 2) ? this.cur.answer : null; } // the youngest (1-3) are helped after ONE wrong tap: the right card glows
   tap(id) {
     if (this.finished) return null;
+    if (this.cur.any) { // every picture is right: the answer becomes the one touched
+      const words = this.cur.words;
+      if (!words[id]) return null;
+      this.rounds[this.round] = { ...this.cur, answer: id, reward: words[id] };
+    }
     if (id !== this.cur.answer) { this.misses++; return { ok: false, firstMiss: this.misses === 1 }; }
     const ev = { ok: true, first: this.misses === 0, round: this.cur };
     this.round++;
