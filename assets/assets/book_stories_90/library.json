@@ -210,6 +210,13 @@
      "id": "a1_big_carrot",
      "status": "ready",
      "title": "الجزرة العملاقة"
+    },
+    {
+     "catalog": "s01",
+     "cover": "a1_mishmisha_hat/art/p12.webp",
+     "id": "a1_mishmisha_hat",
+     "status": "ready",
+     "title": "مشمشة والطاقية الحمرا"
     }
    ]
   },
@@ -367,6 +374,7 @@
     {
      "catalog": "g070",
      "id": "a8_choose_forest",
+     "ageMin": 4,
      "status": "ready",
      "title": "اختار نهايتك: الغابة السحرية"
     },
@@ -403,6 +411,7 @@
     {
      "catalog": "g071",
      "id": "a8_choose_space",
+     "ageMin": 4,
      "status": "ready",
      "title": "اختار نهايتك: سفينة الفضاء"
     },
@@ -569,12 +578,14 @@
     {
      "catalog": "g080",
      "id": "a8_drop_water",
+     "ageMin": 4,
      "status": "ready",
      "title": "الماء بتروح فين؟ مع القطرة"
     },
     {
      "catalog": "g081",
      "id": "a9_why_sunset",
+     "ageMin": 4,
      "status": "ready",
      "title": "ليه الشمس بتغيب؟"
     },
@@ -587,12 +598,14 @@
     {
      "catalog": "g083",
      "id": "a9_dinosaurs",
+     "ageMin": 4,
      "status": "ready",
      "title": "الديناصورات القدام"
     },
     {
      "catalog": "g084",
      "id": "a9_egypt_inventions",
+     "ageMin": 4,
      "status": "ready",
      "title": "اختراعات المصريين القدماء"
     }
