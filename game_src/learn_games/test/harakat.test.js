@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { LevelPlay, TOPIC_LEVELS } from '../src/letters/levels.js';
@@ -20,4 +21,16 @@ test('the vowel-mark level: listed first, every question recorded, one right car
     }
   }
   assert.ok(seen.size >= 100, `${seen.size}`);
+});
+
+const VOICED = JSON.parse(readFileSync(new URL('../src/letters/voiced.json', import.meta.url), 'utf8'));
+test('the clock level: recorded hours, one right clock, no hour twice in a game', () => {
+  for (const age of [3, 5, 7]) for (let s = 1; s < 20; s++) {
+    const p = new LevelPlay('t_clock', age, s);
+    assert.equal(new Set(p.rounds.map((r) => r.key)).size, p.rounds.length);
+    for (const r of p.rounds) {
+      assert.ok(VOICED.includes(r.prompt), r.prompt);
+      assert.equal(r.options.filter((o) => o.id === r.answer).length, 1);
+    }
+  }
 });

@@ -61,6 +61,7 @@ test('every level can offer at least 100 different things once its extra sentenc
   const WORLDS = ['meadow', 'farm', 'beach', 'space', 'rainbow', 'city', 'snow', 'castle', 'underwater', 'jungle', 'desert', 'home'];
   const low = [];
   for (const lv of ALL_LEVELS) {
+    if (lv.id === 't_clock') continue; // a clock has twelve whole hours, no more
     const mem = new FreshMemory(null, 99999);
     const seen = new Set();
     let stale = 0;

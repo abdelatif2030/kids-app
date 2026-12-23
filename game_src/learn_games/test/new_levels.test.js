@@ -17,7 +17,7 @@ const ids = NEW_LEVELS.map((l) => l.id);
 test('five new levels are listed after the old ones, each with its own place and a skill the dashboard knows', () => {
   assert.equal(NEW_LEVELS.length, 5);
   for (const lv of NEW_LEVELS) { assert.ok(ALL_LEVELS.includes(lv) && TOPIC_LEVELS.includes(lv)); assert.ok(lv.world && lv.emoji && lv.ar); }
-  assert.equal(ALL_LEVELS.length, 30);
+  assert.equal(ALL_LEVELS.length, 31);
 });
 test('every sentence of the new levels has a recording id, a diacritized reading and a voice clip file', () => {
   for (const q of allNewLevelSentences()) {

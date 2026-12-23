@@ -103,6 +103,8 @@ for (const q of lv.allFormSentences()) add(q, 'ar'); // the forms of a letter
 for (const q of ['كام موزة؟', 'كام برتقالة؟', 'كام فراولة؟', 'كام كمثرى؟']) add(q, 'ar'); // counting with other fruits
 const timeMod = await imp('letters/time_level.js');
 for (const q of timeMod.allTimeSentences()) add(q, 'ar'); // days and seasons level
+const clockMod = await imp('letters/clock_level.js');
+for (let h = 1; h <= 12; h++) add(clockMod.clockQ(h), 'ar'); // the clock level
 await imp('letters/topic_use_more.js');
 const topicUseMod = await imp('letters/topic_use.js');
 for (const q of topicUseMod.allTopicUseSentences()) add(q, 'ar'); // topic levels: what a thing is for
