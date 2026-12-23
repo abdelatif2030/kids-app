@@ -4,15 +4,15 @@
 import 'coloring_models.dart';
 
 const List<ColoringBook> kColoringBooks = [
-  ColoringBook(id: 'b01', title: 'آدم وحروف الحديقة', ageMin: 4, ageMax: 6, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10']),
-  ColoringBook(id: 'b02', title: 'نور تعدّ معانا', ageMin: 3, ageMax: 5, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act']),
+  ColoringBook(id: 'b01', title: 'آدم وحروف الحديقة', ageMin: 4, ageMax: 6, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'half']),
+  ColoringBook(id: 'b02', title: 'نور تعدّ معانا', ageMin: 3, ageMax: 5, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
   ColoringBook(id: 'b03', title: 'آدم يلوّن قوس قزح', ageMin: 3, ageMax: 5, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'half']),
   ColoringBook(id: 'b04', title: 'يوم في المزرعة', ageMin: 3, ageMax: 6, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
   ColoringBook(id: 'b05', title: 'نور وآدم والأدب الحلو', ageMin: 4, ageMax: 7, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
   ColoringBook(id: 'b06', title: 'نور وأصحاب البحر', ageMin: 5, ageMax: 8, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
   ColoringBook(id: 'b07', title: 'الفصول الأربعة مع قمرة', ageMin: 4, ageMax: 7, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
   ColoringBook(id: 'b08', title: 'آدم ونور في بلد الأهرامات', ageMin: 6, ageMax: 8, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
-  ColoringBook(id: 'b09', title: 'مدينة الأشكال', ageMin: 3, ageMax: 5, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act']),
+  ColoringBook(id: 'b09', title: 'مدينة الأشكال', ageMin: 3, ageMax: 5, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
   ColoringBook(id: 'b10', title: 'قمرة وأيام الأسبوع', ageMin: 4, ageMax: 7, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
   ColoringBook(id: 'b11', title: 'حروفي: حرف الألف', ageMin: 4, ageMax: 6, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
   ColoringBook(id: 'b12', title: 'حروفي: حرف الباء', ageMin: 4, ageMax: 6, pages: ['s1', 's2', 's3', 'c01', 'c02', 'c03', 'c04', 'c05', 'c06', 'c07', 'c08', 'c09', 'c10', 'act', 'half']),
