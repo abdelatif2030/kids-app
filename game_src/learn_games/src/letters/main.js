@@ -1130,6 +1130,9 @@ class Game {
     this.st.setPicks([...this.opts.values()], (id) => this._tap(id));
     this.st.focus = null;
     this.signText.textContent = r.prompt;
+    // a reading round says nothing before the answer, so it has no listen button
+    const again = this.sign.querySelector('.lw-again');
+    if (again && !this._learnEn()) again.style.display = r.mute ? 'none' : '';
     this.signText.style.direction = r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' ? 'ltr' : '';
     this.sign.classList.remove('pop');
     void this.sign.offsetWidth;
@@ -1149,6 +1152,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     this.sh.sound.play('sparkle');
     this.owl.act('point');
     if (this.hero) { this.hero.look(0); this.hero.act('point'); }
+    if (r.mute) return;
     if (full && r.read && r.read.length) {
       const ids = r.options.map((o) => o.id);
       this.sh.speak([r.prompt, ...r.read], (i) => { const o = i > 0 ? this.opts.get(ids[i - 1]) : null; if (o) o.wig = 0.6; });
