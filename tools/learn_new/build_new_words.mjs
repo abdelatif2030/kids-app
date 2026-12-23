@@ -137,7 +137,7 @@ body.forEach((r, i) => {
 {
   const tsv = (f) => { const [h, ...b] = fs.readFileSync(new URL(f, import.meta.url), 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean).map((l) => l.split('\t')); return b.map((r) => Object.fromEntries(h.map((k, i) => [k.trim(), (r[i] || '').trim()]))); };
   const SEC = { Clothes: 'clothes', 'Home and school': 'home', Jobs: 'jobs', 'Verbs and gestures': 'verbs', 'Tools, kitchen, food': 'tools', 'Animal parts': 'parts', 'Animal babies': 'babies', 'Animal homes': 'babies', Sports: 'sports', Feelings: 'people', 'Body and family': 'people' };
-  const said = new Map(tsv('../../docs/WORDS_ADD_SENTENCES_2026-12-18.tsv').filter((r) => r.kind === 'sentence').map((r) => [`${r.lang}/${r.id}`, r.text]));
+  const said = new Map(tsv('../../docs/WORDS_ADD_SENTENCES_2026-12-18.tsv').filter((r) => r.kind === 'sentence' && !r.text.startsWith('(')).map((r) => [`${r.lang}/${r.id}`, r.text]));
   let n4 = 0;
   for (const r of tsv('../../docs/WORDS_ADD_2026-12-17.tsv')) {
     if (!fs.existsSync(new URL(`../../assets/games/art/wa_${r.id}.webp`, import.meta.url))) continue;

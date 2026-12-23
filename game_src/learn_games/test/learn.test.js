@@ -251,8 +251,8 @@ test('the 386 new words (extra_words.js) add 24 sections in the five languages, 
   globalThis.window = {}; new Function('window', src)(globalThis.window);
   try {
     const X = globalThis.window.__learnExtraWords;
-    for (const l of ['en', 'it']) assert.equal(X[l].length, 386 + 202 + 112, l); // plus the 202 LRN words (Muse's pictures) and the 112 of 2026-12-17
-    for (const l of ['de', 'fr']) assert.equal(X[l].length, 386 + 297 + 202 + 112, l); // plus the catch-up words that join the existing sections
+    for (const l of ['en', 'it']) assert.equal(X[l].length, 386 + 202 + 141, l); // plus the 202 LRN words (Muse's pictures) and the 141 of 2026-12-17
+    for (const l of ['de', 'fr']) assert.equal(X[l].length, 386 + 297 + 202 + 141, l); // plus the catch-up words that join the existing sections
     const base = learnSections('en').length;
     for (const lang of ['ar', 'en', 'de', 'fr', 'it']) {
       const secs = learnSections(lang).filter((s) => s.id.startsWith('n_'));
