@@ -16,6 +16,8 @@ git fetch -q origin demo-site
 git worktree remove --force "$WORK/demo_wt" 2>/dev/null || true
 git worktree add -q "$WORK/demo_wt" origin/demo-site
 ( cd "$WORK/demo_wt" && cp _headers "$WORK/headers_old" && find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} + \
-  && cp -r "$OLDPWD/build/demo_login/." . && git add -A >/dev/null 2>&1 && git commit -qm "Demo: $MSG" && git push -q origin HEAD:demo-site )
+  && cp -r "$OLDPWD/build/demo_login/." . && git add -A >/dev/null 2>&1 && git commit -qm "Demo: $MSG" \
+  && for f in index.html flutter_bootstrap.js $(cd "$OLDPWD/build/demo_login" && ls main.dart.js*); do git cat-file -e "HEAD:$f" || { echo "NOT PUSHED: $f is missing from the publish"; exit 1; }; done \
+  && git push -q origin HEAD:demo-site )
 git worktree remove --force "$WORK/demo_wt"
 echo "PUSHED - live in 1-3 minutes: https://demo-site-e3g.pages.dev"
