@@ -2,6 +2,7 @@
 // Six empty pots. Tap a seed colour, tap a pot to plant it, tap the watering can, tap the pot: it sprouts, then blooms and a baby
 // butterfly flies out; watering again makes the flower big. When all six pots have bloomed the butterflies make a heart and the child
 // earns ONE star (never for time). No timers, scores, locks, coins or failing; a wrong tap only wiggles a leaf.
+import { music } from '../kit/music.js';
 import { h } from '../../../cozy_kit/ui.js';
 import { loadAll, liveArt, makeStage, isEasy } from '../kit/kit.js';
 
@@ -68,6 +69,7 @@ const CSS = `
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = config.base || './'; this.disposed = false;
+    music.setBase(this.base);
     if (!document.getElementById('ga-style')) document.head.append(h('style', { id: 'ga-style' }, CSS));
     this.easy = isEasy(config); this.pots = this.easy ? EASY_POTS : POTS; this.starsDone = 0; this.g = new Garden(this.pots); this.seed = 0; this.can = false; this.busy = false; this.bfEls = [];
     const names = [...Array.from({ length: 12 }, (_, i) => `fl1_${String(i + 1).padStart(2, '0')}`), ...Array.from({ length: 6 }, (_, i) => `fl2_${String(i + 1).padStart(2, '0')}`), ...Array.from({ length: 12 }, (_, i) => `bf_${String(i + 1).padStart(2, '0')}`), 'bg_garden1', 'bg_garden2', 'bg_garden3', 'gi_01', 'gi_02', 'gi_03', 'gi_04', 'gi_05', 'gi_06', 'gi_09', 'gi_12'];
@@ -144,6 +146,8 @@ class Game {
     const pot = this.potsEl.children[i];
     const st = this.g.water(i);
     if (!st) return false;
+    music.sfx('rain_patter', 0.5);
+    if (st >= 3) music.sfx('flower_bloom_pop');
     const rr = this.stage.root.getBoundingClientRect();
     for (let k = 0; k < 4; k++) { const d = h('div', { class: 'ga-rain', style: `left:${x - rr.left + (k - 2) * 12}px;top:${y - rr.top - 30}px` }, '💧'); this.stage.root.append(d); setTimeout(() => d.remove(), 900); }
     this._paint();
@@ -170,7 +174,7 @@ class Game {
     const r = pot.getBoundingClientRect(); const rr = this.stage.root.getBoundingClientRect();
     const n = 1 + (this.g.butterflies % 4) * 3; const im = this.art[`bf_${String(n).padStart(2, '0')}`];
     const b = h('div', { class: 'ga-bf', style: `left:${r.left - rr.left}px;top:${r.top - rr.top - 40}px;animation-delay:${-this.g.butterflies}s` }, im ? h('img', { src: im.src, alt: '', draggable: 'false' }) : '🦋');
-    b.addEventListener('pointerdown', (e) => { if (b.dataset.caught) return; b.dataset.caught = '1'; if (!this.g.catchOne()) return; this.stage.sparkle(e.clientX, e.clientY, 8); b.remove(); this.stage.count(e.clientX, e.clientY, this.g.caught); this.stage.say(this.en ? 'Caught a butterfly!' : 'مسكتي فراشة!'); this.stage.progress(this.g.caught, this.pots); this._checkDone(); });
+    b.addEventListener('pointerdown', (e) => { if (b.dataset.caught) return; b.dataset.caught = '1'; if (!this.g.catchOne()) return; music.sfx('butterfly_flutter'); this.stage.sparkle(e.clientX, e.clientY, 8); b.remove(); this.stage.count(e.clientX, e.clientY, this.g.caught); this.stage.say(this.en ? 'Caught a butterfly!' : 'مسكتي فراشة!'); this.stage.progress(this.g.caught, this.pots); this._checkDone(); });
     this.stage.layer.append(b); this.bfEls.push(b);
   }
 

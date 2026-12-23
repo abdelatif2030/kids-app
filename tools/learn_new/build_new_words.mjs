@@ -133,6 +133,26 @@ body.forEach((r, i) => {
   console.log('LRN words', b3.length);
 }
 
+// The 2026-12-17 words: only those with a picture; the sentence is the one that was recorded (docs/WORDS_ADD_SENTENCES_2026-12-18.tsv)
+{
+  const tsv = (f) => { const [h, ...b] = fs.readFileSync(new URL(f, import.meta.url), 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean).map((l) => l.split('\t')); return b.map((r) => Object.fromEntries(h.map((k, i) => [k.trim(), (r[i] || '').trim()]))); };
+  const SEC = { Clothes: 'clothes', 'Home and school': 'home', Jobs: 'jobs', 'Verbs and gestures': 'verbs', 'Tools, kitchen, food': 'tools', 'Animal parts': 'parts', 'Animal babies': 'babies', 'Animal homes': 'babies', Sports: 'sports', Feelings: 'people', 'Body and family': 'people' };
+  const said = new Map(tsv('../../docs/WORDS_ADD_SENTENCES_2026-12-18.tsv').filter((r) => r.kind === 'sentence').map((r) => [`${r.lang}/${r.id}`, r.text]));
+  let n4 = 0;
+  for (const r of tsv('../../docs/WORDS_ADD_2026-12-17.tsv')) {
+    if (!fs.existsSync(new URL(`../../assets/games/art/wa_${r.id}.webp`, import.meta.url))) continue;
+    for (const lang of ['en', 'de', 'fr', 'it']) {
+      const w = r[lang];
+      const row = { cat: `new:wa_${SEC[r.category] || 'more'}`, en: w, w, s: said.get(`${lang}/${r.id}`) || '', thing: `wa_${r.id}` };
+      if (lang === 'en') row.ar = r.ar_eg;
+      else { row.eng = r.en; row.lang = lang; row.ar = r.ar_eg; }
+      rows[lang].push(row);
+    }
+    n4++;
+  }
+  console.log('2026-12-17 words with a picture', n4);
+}
+
 fs.writeFileSync(new URL('../../assets/games/learn_voice/extra_words.js', import.meta.url), `// made by tools/learn_new/build_new_words.mjs (386 new words, five languages)\nwindow.__learnExtraWords = ${JSON.stringify(rows)};\n`);
 
 const q = (v) => `"${String(v).replace(/"/g, '""')}"`;

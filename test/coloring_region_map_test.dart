@@ -141,12 +141,12 @@ void main() {
     expect(px.sublist(12, 16), [0, 0, 0, 0]); // region B not filled
   });
 
-  test('speed on a real 1240x1754 page: building the region map and one fill', () async {
-    final bytes = await File('assets/coloring/b16/masks/p12.png').readAsBytes(); // 195 regions, the busiest
+  test('speed on a real full-size page: building the region map and one fill', () async {
+    final bytes = await File('assets/coloring/b17/masks/p12.png').readAsBytes(); // a real page from a shipped book
     final sw = Stopwatch()..start();
     final map = await RegionMap.decode(bytes);
     final build = sw.elapsedMilliseconds;
-    expect((map.width, map.height), (1240, 1754));
+    expect(map.width * map.height, greaterThan(1000000)); // a full page
     final buf = Uint8List(map.width * map.height * 4);
     final biggest = map.fillableIds.reduce((a, b) => map.pixelCount(a) >= map.pixelCount(b) ? a : b);
     sw

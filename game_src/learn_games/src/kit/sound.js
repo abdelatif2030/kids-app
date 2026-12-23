@@ -7,6 +7,12 @@ import { iosKeepAlive, iosPause, iosWatch } from './ios_audio.js';
 // Phone safeguards (unlock on tap, silent media kick, iPhone keep-alive) are the same as in the fun games.
 export const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
 
+// Loudness of the generated sound. Measured 2026-12-22: the music sat near -46 LUFS, about 30 dB under the spoken clips
+// (-16 LUFS), so a child could not hear it. +18 dB brings the music to about -28 (a bed under speech); the effects get
+// +10 dB so they stay above the music. The compressor on the master keeps the peaks safe.
+export const MUSIC_GAIN = 8;
+export const SFX_GAIN = 3.2;
+
 /** A bouncy marimba tune in F major (default theme). */
 export const THEME_GARDEN = {
   tempo: 112,
@@ -40,10 +46,10 @@ export class Sound {
       comp.ratio.value = 6;
       this.master.connect(comp).connect(c.destination);
       this.musicBus = c.createGain();
-      this.musicBus.gain.value = 0.34;
+      this.musicBus.gain.value = 0.34 * MUSIC_GAIN;
       this.musicBus.connect(this.master);
       this.sfx = c.createGain();
-      this.sfx.gain.value = 0.85;
+      this.sfx.gain.value = 0.85 * SFX_GAIN;
       this.sfx.connect(this.master);
       const delay = c.createDelay(0.8);
       delay.delayTime.value = 0.3;
@@ -105,7 +111,7 @@ export class Sound {
     this.step = 0;
     this.nextTime = this.ctx.currentTime + 0.12;
     const base = this.musicOnly ? 1.6 : 1; // the music is the only sound: a little louder and clearer
-    const v = (mode === 'calm' ? 0.18 : mode === 'menu' ? 0.28 : 0.34) * base;
+    const v = (mode === 'calm' ? 0.18 : mode === 'menu' ? 0.28 : 0.34) * base * MUSIC_GAIN;
     this.musicBus.gain.setTargetAtTime(v, this.ctx.currentTime, 0.3);
   }
 
@@ -113,14 +119,14 @@ export class Sound {
   duck(secs = 2) {
     if (!this.ctx) return;
     const t = this.ctx.currentTime;
-    const v = this.mode === 'calm' ? 0.18 : 0.34;
+    const v = (this.mode === 'calm' ? 0.18 : 0.34) * MUSIC_GAIN;
     this.musicBus.gain.cancelScheduledValues(t);
-    this.musicBus.gain.setTargetAtTime(0.035, t, 0.06);
+    this.musicBus.gain.setTargetAtTime(0.035 * MUSIC_GAIN, t, 0.06);
     this.musicBus.gain.setTargetAtTime(v, t + secs, 0.4);
     // effects step back too while the word is said
     this.sfx.gain.cancelScheduledValues(t);
-    this.sfx.gain.setTargetAtTime(0.45, t + 0.15, 0.08);
-    this.sfx.gain.setTargetAtTime(0.85, t + secs, 0.3);
+    this.sfx.gain.setTargetAtTime(0.45 * SFX_GAIN, t + 0.15, 0.08);
+    this.sfx.gain.setTargetAtTime(0.85 * SFX_GAIN, t + secs, 0.3);
   }
 
   dispose() {

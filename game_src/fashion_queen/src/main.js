@@ -36,6 +36,7 @@ class Game {
     L.catchUpPets(this.save, Date.now());
     L.ensureDaily(this.save);
     this.sound = new Sound();
+    this.sound.base = this.base;
     this.sound.muted = !!this.save.muted;
     this.voice = new VoiceCoach({ base: this.base, lang: this.lang, girl: true, clips: FASHION_CLIPS });
     this.voice.setMuted(this.sound.muted);

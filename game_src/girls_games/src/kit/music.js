@@ -59,6 +59,15 @@ class GirlsMusic {
 
   setBase(url) { this.lullBase = url; }
 
+  /** A recorded effect from the game's snd/ folder. Silent when muted or when the file cannot play (never throws). */
+  sfx(name, volume = 0.8) {
+    if (this.muted || !this.lullBase) return;
+    try {
+      const a = new Audio(`${this.lullBase}snd/${name}.mp3`); a.volume = Math.max(0, Math.min(1, volume));
+      const pr = a.play(); if (pr && pr.catch) pr.catch(() => { /* before the first tap: stay quiet */ });
+    } catch (_) { /* no sound is fine */ }
+  }
+
   setMuted(m) { this.muted = !!m; if (this.master) this.master.gain.value = m ? 0 : 0.9; if (this.lull) this.lull.volume = m ? 0 : (this.mode === 'hub' ? 0.5 : 0.3); }
 
   _note(midi, t, dur, gain, type = 'sine') {

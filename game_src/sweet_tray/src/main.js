@@ -39,6 +39,7 @@ class UI {
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound();
+    this.sound.base = this.base;
     this.sound.muted = !!this.save.muted;
     this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: SWEET_CLIPS });
     this.voice.setMuted(this.sound.muted);

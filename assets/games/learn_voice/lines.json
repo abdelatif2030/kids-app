@@ -490,6 +490,11 @@
   "text": "أكلنا آيس كريم، بنحس بإيه؟"
  },
  {
+  "id": "39872b58",
+  "lang": "ar",
+  "text": "ألعاب"
+ },
+ {
   "id": "a871afe5",
   "lang": "ar",
   "text": "ألعب"
@@ -6205,6 +6210,11 @@
   "text": "الحساب والعدّ"
  },
  {
+  "id": "d2a5baa5",
+  "lang": "ar",
+  "text": "الحشرات"
+ },
+ {
   "id": "d373db74",
   "lang": "ar",
   "text": "الحصان"
@@ -6355,6 +6365,11 @@
   "text": "الحوت جعان! هياكل إيه؟"
  },
  {
+  "id": "eb86ed29",
+  "lang": "ar",
+  "text": "الحيوانات البرية"
+ },
+ {
   "id": "ffb990b3",
   "lang": "ar",
   "text": "الخاء زي خروف"
@@ -6433,6 +6448,11 @@
   "id": "c4e9c8de",
   "lang": "ar",
   "text": "الخريف"
+ },
+ {
+  "id": "1022da1c",
+  "lang": "ar",
+  "text": "الخضار"
  },
  {
   "id": "2e054bdf",
@@ -7250,6 +7270,11 @@
   "text": "الطيارة عربيات!"
  },
  {
+  "id": "f12c2a56",
+  "lang": "ar",
+  "text": "الطيور"
+ },
+ {
   "id": "71d38fae",
   "lang": "ar",
   "text": "الظاء زي ظرف"
@@ -7518,6 +7543,11 @@
   "id": "a02c2bc6",
   "lang": "ar",
   "text": "الفار جعان! هياكل إيه؟"
+ },
+ {
+  "id": "aba19d3a",
+  "lang": "ar",
+  "text": "الفاكهة"
  },
  {
   "id": "c0f6552c",
@@ -8230,9 +8260,19 @@
   "text": "المكواة سخنة، أعمل إيه؟"
  },
  {
+  "id": "73f5ae0d",
+  "lang": "ar",
+  "text": "المواصلات"
+ },
+ {
   "id": "1b837d33",
   "lang": "ar",
   "text": "الموزة فاكهة!"
+ },
+ {
+  "id": "99a580d2",
+  "lang": "ar",
+  "text": "الموسيقى"
  },
  {
   "id": "d8ac7918",
@@ -10200,6 +10240,16 @@
   "text": "حوض طيور"
  },
  {
+  "id": "0ad551ae",
+  "lang": "ar",
+  "text": "حيوانات البحر"
+ },
+ {
+  "id": "7ade4f35",
+  "lang": "ar",
+  "text": "حيوانات المزرعة"
+ },
+ {
   "id": "a83160a0",
   "lang": "ar",
   "text": "خايف"
@@ -10430,14 +10480,119 @@
   "text": "ده شكل بيضاوي"
  },
  {
+  "id": "4ed43d05",
+  "lang": "ar",
+  "text": "ده شكل بيضاوي أحمر"
+ },
+ {
+  "id": "d1a54c2c",
+  "lang": "ar",
+  "text": "ده شكل بيضاوي أخضر"
+ },
+ {
+  "id": "8a3db6f1",
+  "lang": "ar",
+  "text": "ده شكل بيضاوي أزرق"
+ },
+ {
+  "id": "212a0381",
+  "lang": "ar",
+  "text": "ده شكل بيضاوي أصفر"
+ },
+ {
+  "id": "803455bb",
+  "lang": "ar",
+  "text": "ده شكل بيضاوي برتقالي"
+ },
+ {
+  "id": "acd42c25",
+  "lang": "ar",
+  "text": "ده شكل بيضاوي بنفسجي"
+ },
+ {
+  "id": "4db76082",
+  "lang": "ar",
+  "text": "ده شكل بيضاوي وردي"
+ },
+ {
   "id": "e6b23bb3",
   "lang": "ar",
   "text": "ده شكل خماسي"
  },
  {
+  "id": "52ec6152",
+  "lang": "ar",
+  "text": "ده شكل خماسي أحمر"
+ },
+ {
+  "id": "2c03e963",
+  "lang": "ar",
+  "text": "ده شكل خماسي أخضر"
+ },
+ {
+  "id": "9d9fc256",
+  "lang": "ar",
+  "text": "ده شكل خماسي أزرق"
+ },
+ {
+  "id": "7d20a0fe",
+  "lang": "ar",
+  "text": "ده شكل خماسي أصفر"
+ },
+ {
+  "id": "b8ca9f58",
+  "lang": "ar",
+  "text": "ده شكل خماسي برتقالي"
+ },
+ {
+  "id": "16473202",
+  "lang": "ar",
+  "text": "ده شكل خماسي بنفسجي"
+ },
+ {
+  "id": "427aad09",
+  "lang": "ar",
+  "text": "ده شكل خماسي وردي"
+ },
+ {
   "id": "eee3f553",
   "lang": "ar",
   "text": "ده شكل سداسي"
+ },
+ {
+  "id": "52061132",
+  "lang": "ar",
+  "text": "ده شكل سداسي أحمر"
+ },
+ {
+  "id": "a26bd283",
+  "lang": "ar",
+  "text": "ده شكل سداسي أخضر"
+ },
+ {
+  "id": "b03f62b6",
+  "lang": "ar",
+  "text": "ده شكل سداسي أزرق"
+ },
+ {
+  "id": "14d50bde",
+  "lang": "ar",
+  "text": "ده شكل سداسي أصفر"
+ },
+ {
+  "id": "d86324f8",
+  "lang": "ar",
+  "text": "ده شكل سداسي برتقالي"
+ },
+ {
+  "id": "866df662",
+  "lang": "ar",
+  "text": "ده شكل سداسي بنفسجي"
+ },
+ {
+  "id": "d7d7ada9",
+  "lang": "ar",
+  "text": "ده شكل سداسي وردي"
  },
  {
   "id": "e0ddd58b",
@@ -10650,9 +10805,79 @@
   "text": "ده مستطيل"
  },
  {
+  "id": "d6b362d2",
+  "lang": "ar",
+  "text": "ده مستطيل أحمر"
+ },
+ {
+  "id": "89e632e3",
+  "lang": "ar",
+  "text": "ده مستطيل أخضر"
+ },
+ {
+  "id": "265ebbd6",
+  "lang": "ar",
+  "text": "ده مستطيل أزرق"
+ },
+ {
+  "id": "05dc747e",
+  "lang": "ar",
+  "text": "ده مستطيل أصفر"
+ },
+ {
+  "id": "82770ad8",
+  "lang": "ar",
+  "text": "ده مستطيل برتقالي"
+ },
+ {
+  "id": "f6f11182",
+  "lang": "ar",
+  "text": "ده مستطيل بنفسجي"
+ },
+ {
+  "id": "9cb3ce89",
+  "lang": "ar",
+  "text": "ده مستطيل وردي"
+ },
+ {
   "id": "3878d00c",
   "lang": "ar",
   "text": "ده معين"
+ },
+ {
+  "id": "95ea282b",
+  "lang": "ar",
+  "text": "ده معين أحمر"
+ },
+ {
+  "id": "ad1d346a",
+  "lang": "ar",
+  "text": "ده معين أخضر"
+ },
+ {
+  "id": "46442a67",
+  "lang": "ar",
+  "text": "ده معين أزرق"
+ },
+ {
+  "id": "fa93067f",
+  "lang": "ar",
+  "text": "ده معين أصفر"
+ },
+ {
+  "id": "82dd094d",
+  "lang": "ar",
+  "text": "ده معين برتقالي"
+ },
+ {
+  "id": "ab4236ab",
+  "lang": "ar",
+  "text": "ده معين بنفسجي"
+ },
+ {
+  "id": "5f0e9a24",
+  "lang": "ar",
+  "text": "ده معين وردي"
  },
  {
   "id": "746c98ad",
@@ -12195,14 +12420,29 @@
   "text": "عندك تلات سنين"
  },
  {
+  "id": "a6bd416f",
+  "lang": "ar",
+  "text": "عندك تمان سنين"
+ },
+ {
   "id": "9e533cae",
   "lang": "ar",
   "text": "عندك خمس سنين"
  },
  {
+  "id": "322f09d7",
+  "lang": "ar",
+  "text": "عندك سبع سنين"
+ },
+ {
   "id": "e5a055a4",
   "lang": "ar",
   "text": "عندك ست سنين"
+ },
+ {
+  "id": "1cd7720c",
+  "lang": "ar",
+  "text": "عندك سنة"
  },
  {
   "id": "b3b4088d",
@@ -12770,6 +13010,41 @@
   "text": "فين البيجامة؟"
  },
  {
+  "id": "ebae895c",
+  "lang": "ar",
+  "text": "فين البيضاوي الأحمر؟"
+ },
+ {
+  "id": "bdd1149d",
+  "lang": "ar",
+  "text": "فين البيضاوي الأخضر؟"
+ },
+ {
+  "id": "2b17fd90",
+  "lang": "ar",
+  "text": "فين البيضاوي الأزرق؟"
+ },
+ {
+  "id": "3b26d638",
+  "lang": "ar",
+  "text": "فين البيضاوي الأصفر؟"
+ },
+ {
+  "id": "ee605cd6",
+  "lang": "ar",
+  "text": "فين البيضاوي البرتقالي؟"
+ },
+ {
+  "id": "cd38466c",
+  "lang": "ar",
+  "text": "فين البيضاوي البنفسجي؟"
+ },
+ {
+  "id": "9433f19f",
+  "lang": "ar",
+  "text": "فين البيضاوي الوردي؟"
+ },
+ {
   "id": "d1e273c7",
   "lang": "ar",
   "text": "فين البيضاوي؟"
@@ -13178,6 +13453,41 @@
   "id": "fa13c9bc",
   "lang": "ar",
   "text": "فين الخفاش؟"
+ },
+ {
+  "id": "d015a013",
+  "lang": "ar",
+  "text": "فين الخماسي الأحمر؟"
+ },
+ {
+  "id": "2616d2ba",
+  "lang": "ar",
+  "text": "فين الخماسي الأخضر؟"
+ },
+ {
+  "id": "ec86842f",
+  "lang": "ar",
+  "text": "فين الخماسي الأزرق؟"
+ },
+ {
+  "id": "e4ee2a57",
+  "lang": "ar",
+  "text": "فين الخماسي الأصفر؟"
+ },
+ {
+  "id": "9e46802d",
+  "lang": "ar",
+  "text": "فين الخماسي البرتقالي؟"
+ },
+ {
+  "id": "5cfa58c3",
+  "lang": "ar",
+  "text": "فين الخماسي البنفسجي؟"
+ },
+ {
+  "id": "f1e94274",
+  "lang": "ar",
+  "text": "فين الخماسي الوردي؟"
  },
  {
   "id": "9b95d312",
@@ -13628,6 +13938,41 @@
   "id": "56d37cc2",
   "lang": "ar",
   "text": "فين السحلية؟"
+ },
+ {
+  "id": "d7e6c7b3",
+  "lang": "ar",
+  "text": "فين السداسي الأحمر؟"
+ },
+ {
+  "id": "74961b1a",
+  "lang": "ar",
+  "text": "فين السداسي الأخضر؟"
+ },
+ {
+  "id": "d23d6e4f",
+  "lang": "ar",
+  "text": "فين السداسي الأزرق؟"
+ },
+ {
+  "id": "3c67e577",
+  "lang": "ar",
+  "text": "فين السداسي الأصفر؟"
+ },
+ {
+  "id": "96124d8d",
+  "lang": "ar",
+  "text": "فين السداسي البرتقالي؟"
+ },
+ {
+  "id": "0ce229e3",
+  "lang": "ar",
+  "text": "فين السداسي البنفسجي؟"
+ },
+ {
+  "id": "43d948d4",
+  "lang": "ar",
+  "text": "فين السداسي الوردي؟"
  },
  {
   "id": "cad8db32",
@@ -15015,6 +15360,41 @@
   "text": "فين المستشفى؟"
  },
  {
+  "id": "59dfbd94",
+  "lang": "ar",
+  "text": "فين المستطيل الأحمر؟"
+ },
+ {
+  "id": "2fe87e95",
+  "lang": "ar",
+  "text": "فين المستطيل الأخضر؟"
+ },
+ {
+  "id": "b291fab8",
+  "lang": "ar",
+  "text": "فين المستطيل الأزرق؟"
+ },
+ {
+  "id": "8a6c3080",
+  "lang": "ar",
+  "text": "فين المستطيل الأصفر؟"
+ },
+ {
+  "id": "fe169a3e",
+  "lang": "ar",
+  "text": "فين المستطيل البرتقالي؟"
+ },
+ {
+  "id": "a4588244",
+  "lang": "ar",
+  "text": "فين المستطيل البنفسجي؟"
+ },
+ {
+  "id": "c8bdf217",
+  "lang": "ar",
+  "text": "فين المستطيل الوردي؟"
+ },
+ {
   "id": "fbee725f",
   "lang": "ar",
   "text": "فين المستطيل؟"
@@ -15063,6 +15443,41 @@
   "id": "6a349b6f",
   "lang": "ar",
   "text": "فين المعلف؟"
+ },
+ {
+  "id": "27e9b43d",
+  "lang": "ar",
+  "text": "فين المعين الأحمر؟"
+ },
+ {
+  "id": "982323dc",
+  "lang": "ar",
+  "text": "فين المعين الأخضر؟"
+ },
+ {
+  "id": "af427749",
+  "lang": "ar",
+  "text": "فين المعين الأزرق؟"
+ },
+ {
+  "id": "3d0ca889",
+  "lang": "ar",
+  "text": "فين المعين الأصفر؟"
+ },
+ {
+  "id": "7d1d7deb",
+  "lang": "ar",
+  "text": "فين المعين البرتقالي؟"
+ },
+ {
+  "id": "a47e93ed",
+  "lang": "ar",
+  "text": "فين المعين البنفسجي؟"
+ },
+ {
+  "id": "8c55c812",
+  "lang": "ar",
+  "text": "فين المعين الوردي؟"
  },
  {
   "id": "97470318",
@@ -20655,9 +21070,29 @@
   "text": "A slide! Wheee"
  },
  {
+  "id": "98f2532c",
+  "lang": "en",
+  "text": "ambulance"
+ },
+ {
+  "id": "3f167dae",
+  "lang": "en",
+  "text": "ambulance: Vehicles!"
+ },
+ {
   "id": "c58a4087",
   "lang": "en",
   "text": "And then?"
+ },
+ {
+  "id": "5b1939f3",
+  "lang": "en",
+  "text": "ant"
+ },
+ {
+  "id": "f0720479",
+  "lang": "en",
+  "text": "ant: Insects!"
  },
  {
   "id": "81118cd6",
@@ -20670,6 +21105,16 @@
   "text": "apple: Fruit!"
  },
  {
+  "id": "c2f7dfdc",
+  "lang": "en",
+  "text": "apricot"
+ },
+ {
+  "id": "a30594a7",
+  "lang": "en",
+  "text": "apricot: Fruit!"
+ },
+ {
   "id": "9c313966",
   "lang": "en",
   "text": "Arrange My Day"
@@ -20678,6 +21123,16 @@
   "id": "eafbd3fc",
   "lang": "en",
   "text": "Arrange your day! What happens first?"
+ },
+ {
+  "id": "3bcc77df",
+  "lang": "en",
+  "text": "avocado"
+ },
+ {
+  "id": "1057fca8",
+  "lang": "en",
+  "text": "avocado: Fruit!"
  },
  {
   "id": "506af593",
@@ -20690,6 +21145,16 @@
   "text": "ball: Toys!"
  },
  {
+  "id": "1a1dce7d",
+  "lang": "en",
+  "text": "balloon"
+ },
+ {
+  "id": "b98927f9",
+  "lang": "en",
+  "text": "balloon: Vehicles!"
+ },
+ {
   "id": "dc13b58f",
   "lang": "en",
   "text": "banana"
@@ -20698,6 +21163,36 @@
   "id": "a438abd8",
   "lang": "en",
   "text": "banana: Fruit!"
+ },
+ {
+  "id": "16a97bb8",
+  "lang": "en",
+  "text": "bear"
+ },
+ {
+  "id": "517be4de",
+  "lang": "en",
+  "text": "bear: Wild animals!"
+ },
+ {
+  "id": "359ac1ce",
+  "lang": "en",
+  "text": "bee"
+ },
+ {
+  "id": "897af5b0",
+  "lang": "en",
+  "text": "bee: Insects!"
+ },
+ {
+  "id": "adc975bf",
+  "lang": "en",
+  "text": "bike"
+ },
+ {
+  "id": "33d64537",
+  "lang": "en",
+  "text": "bike: Vehicles!"
  },
  {
   "id": "6bf4657c",
@@ -20730,9 +21225,29 @@
   "text": "Bobby hid the ball! Listen and find it"
  },
  {
+  "id": "7b917851",
+  "lang": "en",
+  "text": "broccoli"
+ },
+ {
+  "id": "b67ca012",
+  "lang": "en",
+  "text": "broccoli: Vegetables!"
+ },
+ {
   "id": "4613e5ce",
   "lang": "en",
   "text": "Brush my teeth"
+ },
+ {
+  "id": "1f12c517",
+  "lang": "en",
+  "text": "bulldozer"
+ },
+ {
+  "id": "e369dbbf",
+  "lang": "en",
+  "text": "bulldozer: Vehicles!"
  },
  {
   "id": "07da94ba",
@@ -20745,6 +21260,11 @@
   "text": "bunny: Animals!"
  },
  {
+  "id": "a6968c9c",
+  "lang": "en",
+  "text": "bunny: Farm animals!"
+ },
+ {
   "id": "27c34e34",
   "lang": "en",
   "text": "bus"
@@ -20753,6 +21273,26 @@
   "id": "eebf4946",
   "lang": "en",
   "text": "bus: Vehicles!"
+ },
+ {
+  "id": "c28efb25",
+  "lang": "en",
+  "text": "butterfly"
+ },
+ {
+  "id": "139713df",
+  "lang": "en",
+  "text": "butterfly: Insects!"
+ },
+ {
+  "id": "b42bba60",
+  "lang": "en",
+  "text": "camel"
+ },
+ {
+  "id": "04b63066",
+  "lang": "en",
+  "text": "camel: Wild animals!"
  },
  {
   "id": "8372822c",
@@ -20765,6 +21305,16 @@
   "text": "car: Vehicles!"
  },
  {
+  "id": "e52e4a21",
+  "lang": "en",
+  "text": "carrot"
+ },
+ {
+  "id": "2240ac02",
+  "lang": "en",
+  "text": "carrot: Vegetables!"
+ },
+ {
   "id": "81727f06",
   "lang": "en",
   "text": "cat"
@@ -20773,6 +21323,41 @@
   "id": "f501c14c",
   "lang": "en",
   "text": "cat: Animals!"
+ },
+ {
+  "id": "13ba7608",
+  "lang": "en",
+  "text": "cat: Farm animals!"
+ },
+ {
+  "id": "42749f8d",
+  "lang": "en",
+  "text": "caterpillar"
+ },
+ {
+  "id": "70ea6b17",
+  "lang": "en",
+  "text": "caterpillar: Insects!"
+ },
+ {
+  "id": "4f420d84",
+  "lang": "en",
+  "text": "cheetah"
+ },
+ {
+  "id": "b403eb82",
+  "lang": "en",
+  "text": "cheetah: Wild animals!"
+ },
+ {
+  "id": "0792dbf3",
+  "lang": "en",
+  "text": "cherry"
+ },
+ {
+  "id": "d1924634",
+  "lang": "en",
+  "text": "cherry: Fruit!"
  },
  {
   "id": "8d1e539e",
@@ -20785,6 +21370,11 @@
   "text": "chick: Animals!"
  },
  {
+  "id": "bc111497",
+  "lang": "en",
+  "text": "chick: Birds!"
+ },
+ {
   "id": "6d4864be",
   "lang": "en",
   "text": "Choose a level"
@@ -20795,9 +21385,39 @@
   "text": "Choose your hero!"
  },
  {
+  "id": "d334c0ed",
+  "lang": "en",
+  "text": "clownfish"
+ },
+ {
+  "id": "766a4f5a",
+  "lang": "en",
+  "text": "clownfish: Sea animals!"
+ },
+ {
+  "id": "8a13dc21",
+  "lang": "en",
+  "text": "coconut"
+ },
+ {
+  "id": "16fb210e",
+  "lang": "en",
+  "text": "coconut: Fruit!"
+ },
+ {
   "id": "21726bb0",
   "lang": "en",
   "text": "Complete the Pattern"
+ },
+ {
+  "id": "918db134",
+  "lang": "en",
+  "text": "corn"
+ },
+ {
+  "id": "88afe085",
+  "lang": "en",
+  "text": "corn: Vegetables!"
  },
  {
   "id": "ccf7696d",
@@ -20805,9 +21425,89 @@
   "text": "Counting at the Market"
  },
  {
+  "id": "808c1559",
+  "lang": "en",
+  "text": "cow"
+ },
+ {
+  "id": "da2a5221",
+  "lang": "en",
+  "text": "cow: Farm animals!"
+ },
+ {
+  "id": "1157be7c",
+  "lang": "en",
+  "text": "crab"
+ },
+ {
+  "id": "16af3513",
+  "lang": "en",
+  "text": "crab: Sea animals!"
+ },
+ {
+  "id": "fe713879",
+  "lang": "en",
+  "text": "crow"
+ },
+ {
+  "id": "71a8b5d0",
+  "lang": "en",
+  "text": "crow: Birds!"
+ },
+ {
+  "id": "891c1dfe",
+  "lang": "en",
+  "text": "cucumber"
+ },
+ {
+  "id": "5b3b1a37",
+  "lang": "en",
+  "text": "cucumber: Vegetables!"
+ },
+ {
+  "id": "91b134a0",
+  "lang": "en",
+  "text": "dog"
+ },
+ {
+  "id": "4c8e70d2",
+  "lang": "en",
+  "text": "dog: Farm animals!"
+ },
+ {
+  "id": "8025a382",
+  "lang": "en",
+  "text": "dolphin"
+ },
+ {
+  "id": "f7850d71",
+  "lang": "en",
+  "text": "dolphin: Sea animals!"
+ },
+ {
+  "id": "236287d2",
+  "lang": "en",
+  "text": "donkey"
+ },
+ {
+  "id": "e9b7c264",
+  "lang": "en",
+  "text": "donkey: Farm animals!"
+ },
+ {
   "id": "0aa27a3c",
   "lang": "en",
   "text": "Drag it to a basket, or tap the basket"
+ },
+ {
+  "id": "739d4942",
+  "lang": "en",
+  "text": "dragonfly"
+ },
+ {
+  "id": "9c123c9c",
+  "lang": "en",
+  "text": "dragonfly: Insects!"
  },
  {
   "id": "d33d9fc6",
@@ -20818,6 +21518,26 @@
   "id": "8f68463c",
   "lang": "en",
   "text": "drum: Toys!"
+ },
+ {
+  "id": "e759e7db",
+  "lang": "en",
+  "text": "duck"
+ },
+ {
+  "id": "0c05eb42",
+  "lang": "en",
+  "text": "duck: Birds!"
+ },
+ {
+  "id": "01025da6",
+  "lang": "en",
+  "text": "eagle"
+ },
+ {
+  "id": "10df43df",
+  "lang": "en",
+  "text": "eagle: Birds!"
  },
  {
   "id": "3c3f6ac1",
@@ -20835,6 +21555,16 @@
   "text": "Eat lunch"
  },
  {
+  "id": "389b7788",
+  "lang": "en",
+  "text": "eggplant"
+ },
+ {
+  "id": "f0945a19",
+  "lang": "en",
+  "text": "eggplant: Vegetables!"
+ },
+ {
   "id": "a98748d5",
   "lang": "en",
   "text": "eight"
@@ -20843,6 +21573,16 @@
   "id": "418fc353",
   "lang": "en",
   "text": "eighteen"
+ },
+ {
+  "id": "e3e2e9c3",
+  "lang": "en",
+  "text": "elephant"
+ },
+ {
+  "id": "b8e1cb9f",
+  "lang": "en",
+  "text": "elephant: Wild animals!"
  },
  {
   "id": "df7ec6d7",
@@ -20860,9 +21600,29 @@
   "text": "fifteen"
  },
  {
+  "id": "e855cce8",
+  "lang": "en",
+  "text": "fig"
+ },
+ {
+  "id": "62c9723b",
+  "lang": "en",
+  "text": "fig: Fruit!"
+ },
+ {
   "id": "c2b68c4b",
   "lang": "en",
   "text": "Find the Shape"
+ },
+ {
+  "id": "73bb13cd",
+  "lang": "en",
+  "text": "fire truck"
+ },
+ {
+  "id": "c9d8d209",
+  "lang": "en",
+  "text": "fire truck: Vehicles!"
  },
  {
   "id": "46f47804",
@@ -20875,9 +21635,44 @@
   "text": "fish: Animals!"
  },
  {
+  "id": "638d320b",
+  "lang": "en",
+  "text": "fish: Sea animals!"
+ },
+ {
   "id": "4fec376a",
   "lang": "en",
   "text": "five"
+ },
+ {
+  "id": "810a964b",
+  "lang": "en",
+  "text": "flamingo"
+ },
+ {
+  "id": "d4edbfd2",
+  "lang": "en",
+  "text": "flamingo: Birds!"
+ },
+ {
+  "id": "ffdcc7ec",
+  "lang": "en",
+  "text": "flute"
+ },
+ {
+  "id": "b39b7354",
+  "lang": "en",
+  "text": "flute: Music!"
+ },
+ {
+  "id": "ca48d1bb",
+  "lang": "en",
+  "text": "fly"
+ },
+ {
+  "id": "45d54b91",
+  "lang": "en",
+  "text": "fly: Insects!"
  },
  {
   "id": "755902a2",
@@ -20890,6 +21685,16 @@
   "text": "fourteen"
  },
  {
+  "id": "cb4f8f13",
+  "lang": "en",
+  "text": "fox"
+ },
+ {
+  "id": "0daa0caf",
+  "lang": "en",
+  "text": "fox: Wild animals!"
+ },
+ {
   "id": "eec2c5b8",
   "lang": "en",
   "text": "frog"
@@ -20900,9 +21705,59 @@
   "text": "frog: Animals!"
  },
  {
+  "id": "57ca0f24",
+  "lang": "en",
+  "text": "garlic"
+ },
+ {
+  "id": "c4456cd5",
+  "lang": "en",
+  "text": "garlic: Vegetables!"
+ },
+ {
+  "id": "74f4019a",
+  "lang": "en",
+  "text": "giraffe"
+ },
+ {
+  "id": "4585635c",
+  "lang": "en",
+  "text": "giraffe: Wild animals!"
+ },
+ {
   "id": "5dcb698f",
   "lang": "en",
   "text": "Go to school"
+ },
+ {
+  "id": "a2402795",
+  "lang": "en",
+  "text": "goat"
+ },
+ {
+  "id": "efab2b2d",
+  "lang": "en",
+  "text": "goat: Farm animals!"
+ },
+ {
+  "id": "63954d6d",
+  "lang": "en",
+  "text": "goose"
+ },
+ {
+  "id": "6f0da9ac",
+  "lang": "en",
+  "text": "goose: Birds!"
+ },
+ {
+  "id": "1778a6f4",
+  "lang": "en",
+  "text": "gorilla"
+ },
+ {
+  "id": "26c82d32",
+  "lang": "en",
+  "text": "gorilla: Wild animals!"
  },
  {
   "id": "3789fd4e",
@@ -20920,6 +21775,16 @@
   "text": "green heart"
  },
  {
+  "id": "7058b48c",
+  "lang": "en",
+  "text": "guitar"
+ },
+ {
+  "id": "949dcd34",
+  "lang": "en",
+  "text": "guitar: Music!"
+ },
+ {
   "id": "e90ba2d8",
   "lang": "en",
   "text": "Have a bath"
@@ -20928,6 +21793,36 @@
   "id": "06e1c6c2",
   "lang": "en",
   "text": "Hear again"
+ },
+ {
+  "id": "1eca4b67",
+  "lang": "en",
+  "text": "helicopter"
+ },
+ {
+  "id": "24b3e04f",
+  "lang": "en",
+  "text": "helicopter: Vehicles!"
+ },
+ {
+  "id": "4f6640dd",
+  "lang": "en",
+  "text": "hen"
+ },
+ {
+  "id": "82446e3c",
+  "lang": "en",
+  "text": "hen: Birds!"
+ },
+ {
+  "id": "995159af",
+  "lang": "en",
+  "text": "horse"
+ },
+ {
+  "id": "2db15157",
+  "lang": "en",
+  "text": "horse: Farm animals!"
  },
  {
   "id": "0bfa4ab5",
@@ -20940,9 +21835,59 @@
   "text": "Island Treasure"
  },
  {
+  "id": "e29f2c22",
+  "lang": "en",
+  "text": "jeep"
+ },
+ {
+  "id": "1922cdc0",
+  "lang": "en",
+  "text": "jeep: Vehicles!"
+ },
+ {
+  "id": "8dff6d7c",
+  "lang": "en",
+  "text": "jellyfish"
+ },
+ {
+  "id": "72514c13",
+  "lang": "en",
+  "text": "jellyfish: Sea animals!"
+ },
+ {
+  "id": "61c047a9",
+  "lang": "en",
+  "text": "kite"
+ },
+ {
+  "id": "ea0f26e1",
+  "lang": "en",
+  "text": "kite: Toys!"
+ },
+ {
+  "id": "45bddcfe",
+  "lang": "en",
+  "text": "kiwi"
+ },
+ {
+  "id": "6a47af95",
+  "lang": "en",
+  "text": "kiwi: Fruit!"
+ },
+ {
   "id": "328df3a9",
   "lang": "en",
   "text": "Ladders & Slides"
+ },
+ {
+  "id": "32207d98",
+  "lang": "en",
+  "text": "ladybug"
+ },
+ {
+  "id": "476b456e",
+  "lang": "en",
+  "text": "ladybug: Insects!"
  },
  {
   "id": "548ac1dc",
@@ -20955,14 +21900,84 @@
   "text": "Let's start the adventure!"
  },
  {
+  "id": "8584407c",
+  "lang": "en",
+  "text": "lettuce"
+ },
+ {
+  "id": "417c187d",
+  "lang": "en",
+  "text": "lettuce: Vegetables!"
+ },
+ {
   "id": "c42ffe19",
   "lang": "en",
   "text": "Levels"
  },
  {
+  "id": "16dd2a64",
+  "lang": "en",
+  "text": "lion"
+ },
+ {
+  "id": "b25b7c22",
+  "lang": "en",
+  "text": "lion: Wild animals!"
+ },
+ {
   "id": "67a34862",
   "lang": "en",
   "text": "Listen to the parrot and find the treasure!"
+ },
+ {
+  "id": "9a5a032c",
+  "lang": "en",
+  "text": "mango"
+ },
+ {
+  "id": "47bc5db7",
+  "lang": "en",
+  "text": "mango: Fruit!"
+ },
+ {
+  "id": "874267e2",
+  "lang": "en",
+  "text": "mantis"
+ },
+ {
+  "id": "f39f40fc",
+  "lang": "en",
+  "text": "mantis: Insects!"
+ },
+ {
+  "id": "1da37fb5",
+  "lang": "en",
+  "text": "melon"
+ },
+ {
+  "id": "44f3c70a",
+  "lang": "en",
+  "text": "melon: Fruit!"
+ },
+ {
+  "id": "a9279317",
+  "lang": "en",
+  "text": "monkey"
+ },
+ {
+  "id": "54cee6cb",
+  "lang": "en",
+  "text": "monkey: Wild animals!"
+ },
+ {
+  "id": "62646e3c",
+  "lang": "en",
+  "text": "mushroom"
+ },
+ {
+  "id": "f57ab4bd",
+  "lang": "en",
+  "text": "mushroom: Vegetables!"
  },
  {
   "id": "23c419f5",
@@ -21020,6 +22035,16 @@
   "text": "Not yet!"
  },
  {
+  "id": "8b183257",
+  "lang": "en",
+  "text": "octopus"
+ },
+ {
+  "id": "c8a61224",
+  "lang": "en",
+  "text": "octopus: Sea animals!"
+ },
+ {
   "id": "bde978fa",
   "lang": "en",
   "text": "one"
@@ -21050,6 +22075,16 @@
   "text": "one, two, three, four, five, six"
  },
  {
+  "id": "9082110f",
+  "lang": "en",
+  "text": "onion"
+ },
+ {
+  "id": "2f3d99d8",
+  "lang": "en",
+  "text": "onion: Vegetables!"
+ },
+ {
   "id": "45fb71ec",
   "lang": "en",
   "text": "orange"
@@ -21065,6 +22100,66 @@
   "text": "orange: Fruit!"
  },
  {
+  "id": "654d2e2e",
+  "lang": "en",
+  "text": "ostrich"
+ },
+ {
+  "id": "32ec1707",
+  "lang": "en",
+  "text": "ostrich: Birds!"
+ },
+ {
+  "id": "8cb0d346",
+  "lang": "en",
+  "text": "oud"
+ },
+ {
+  "id": "421e7492",
+  "lang": "en",
+  "text": "oud: Music!"
+ },
+ {
+  "id": "90aac964",
+  "lang": "en",
+  "text": "owl"
+ },
+ {
+  "id": "8993ba75",
+  "lang": "en",
+  "text": "owl: Birds!"
+ },
+ {
+  "id": "13d75b3a",
+  "lang": "en",
+  "text": "panda"
+ },
+ {
+  "id": "ca1d643c",
+  "lang": "en",
+  "text": "panda: Wild animals!"
+ },
+ {
+  "id": "f3dad64e",
+  "lang": "en",
+  "text": "parrot"
+ },
+ {
+  "id": "66d4ed67",
+  "lang": "en",
+  "text": "parrot: Birds!"
+ },
+ {
+  "id": "853849e0",
+  "lang": "en",
+  "text": "peacock"
+ },
+ {
+  "id": "2d7886f9",
+  "lang": "en",
+  "text": "peacock: Birds!"
+ },
+ {
   "id": "3a87cd1e",
   "lang": "en",
   "text": "pear"
@@ -21073,6 +22168,56 @@
   "id": "76b8ca75",
   "lang": "en",
   "text": "pear: Fruit!"
+ },
+ {
+  "id": "3b87ceb1",
+  "lang": "en",
+  "text": "peas"
+ },
+ {
+  "id": "6803f332",
+  "lang": "en",
+  "text": "peas: Vegetables!"
+ },
+ {
+  "id": "d344b70a",
+  "lang": "en",
+  "text": "pepper"
+ },
+ {
+  "id": "c3024423",
+  "lang": "en",
+  "text": "pepper: Vegetables!"
+ },
+ {
+  "id": "89f62ba3",
+  "lang": "en",
+  "text": "piano"
+ },
+ {
+  "id": "8e77c4eb",
+  "lang": "en",
+  "text": "piano: Music!"
+ },
+ {
+  "id": "3d5aa26c",
+  "lang": "en",
+  "text": "pigeon"
+ },
+ {
+  "id": "897f2dfd",
+  "lang": "en",
+  "text": "pigeon: Birds!"
+ },
+ {
+  "id": "910d381c",
+  "lang": "en",
+  "text": "pineapple"
+ },
+ {
+  "id": "6db73767",
+  "lang": "en",
+  "text": "pineapple: Fruit!"
  },
  {
   "id": "6bd4c244",
@@ -21095,6 +22240,66 @@
   "text": "Play with us again"
  },
  {
+  "id": "1ff98d44",
+  "lang": "en",
+  "text": "plum"
+ },
+ {
+  "id": "797e9d4f",
+  "lang": "en",
+  "text": "plum: Fruit!"
+ },
+ {
+  "id": "beffdc5e",
+  "lang": "en",
+  "text": "police car"
+ },
+ {
+  "id": "1f9a19a4",
+  "lang": "en",
+  "text": "police car: Vehicles!"
+ },
+ {
+  "id": "79d9c1c1",
+  "lang": "en",
+  "text": "pomegranate"
+ },
+ {
+  "id": "c7ca12ee",
+  "lang": "en",
+  "text": "pomegranate: Fruit!"
+ },
+ {
+  "id": "eaa6bb1d",
+  "lang": "en",
+  "text": "potato"
+ },
+ {
+  "id": "4fcd48ee",
+  "lang": "en",
+  "text": "potato: Vegetables!"
+ },
+ {
+  "id": "8e9b9518",
+  "lang": "en",
+  "text": "puffer fish"
+ },
+ {
+  "id": "8e8b221f",
+  "lang": "en",
+  "text": "puffer fish: Sea animals!"
+ },
+ {
+  "id": "265ee876",
+  "lang": "en",
+  "text": "pumpkin"
+ },
+ {
+  "id": "361e27df",
+  "lang": "en",
+  "text": "pumpkin: Vegetables!"
+ },
+ {
   "id": "ed70db42",
   "lang": "en",
   "text": "purple ring"
@@ -21115,6 +22320,76 @@
   "text": "Rehlaty Learning World"
  },
  {
+  "id": "6ec56864",
+  "lang": "en",
+  "text": "reindeer"
+ },
+ {
+  "id": "e7e78622",
+  "lang": "en",
+  "text": "reindeer: Wild animals!"
+ },
+ {
+  "id": "8f02da22",
+  "lang": "en",
+  "text": "rocket"
+ },
+ {
+  "id": "b68607c0",
+  "lang": "en",
+  "text": "rocket: Vehicles!"
+ },
+ {
+  "id": "55016f9a",
+  "lang": "en",
+  "text": "rooster"
+ },
+ {
+  "id": "e6f8a21b",
+  "lang": "en",
+  "text": "rooster: Birds!"
+ },
+ {
+  "id": "0375d844",
+  "lang": "en",
+  "text": "school bus"
+ },
+ {
+  "id": "3ac1bc96",
+  "lang": "en",
+  "text": "school bus: Vehicles!"
+ },
+ {
+  "id": "18c6432d",
+  "lang": "en",
+  "text": "seagull"
+ },
+ {
+  "id": "b066c6ec",
+  "lang": "en",
+  "text": "seagull: Birds!"
+ },
+ {
+  "id": "777d3dc2",
+  "lang": "en",
+  "text": "seahorse"
+ },
+ {
+  "id": "4a71d8b1",
+  "lang": "en",
+  "text": "seahorse: Sea animals!"
+ },
+ {
+  "id": "f9c92b1f",
+  "lang": "en",
+  "text": "seal"
+ },
+ {
+  "id": "1fff173c",
+  "lang": "en",
+  "text": "seal: Sea animals!"
+ },
+ {
   "id": "27cb393f",
   "lang": "en",
   "text": "seven"
@@ -21123,6 +22398,26 @@
   "id": "ac99708f",
   "lang": "en",
   "text": "seventeen"
+ },
+ {
+  "id": "8db4c917",
+  "lang": "en",
+  "text": "shark"
+ },
+ {
+  "id": "65007fe4",
+  "lang": "en",
+  "text": "shark: Sea animals!"
+ },
+ {
+  "id": "55a6bad1",
+  "lang": "en",
+  "text": "sheep"
+ },
+ {
+  "id": "f5351529",
+  "lang": "en",
+  "text": "sheep: Farm animals!"
  },
  {
   "id": "97fd2629",
@@ -21150,6 +22445,26 @@
   "text": "Sort into Groups"
  },
  {
+  "id": "377e54f2",
+  "lang": "en",
+  "text": "sparrow"
+ },
+ {
+  "id": "2435ec13",
+  "lang": "en",
+  "text": "sparrow: Birds!"
+ },
+ {
+  "id": "f570eb4c",
+  "lang": "en",
+  "text": "starfish"
+ },
+ {
+  "id": "a4ca9483",
+  "lang": "en",
+  "text": "starfish: Sea animals!"
+ },
+ {
   "id": "45f0ebfb",
   "lang": "en",
   "text": "strawberry"
@@ -21160,9 +22475,39 @@
   "text": "strawberry: Fruit!"
  },
  {
+  "id": "f066392b",
+  "lang": "en",
+  "text": "swan"
+ },
+ {
+  "id": "7d289172",
+  "lang": "en",
+  "text": "swan: Birds!"
+ },
+ {
+  "id": "0ab354ea",
+  "lang": "en",
+  "text": "tambourine"
+ },
+ {
+  "id": "dbf6c2d6",
+  "lang": "en",
+  "text": "tambourine: Music!"
+ },
+ {
   "id": "5810765c",
   "lang": "en",
   "text": "Tap where the treasure is"
+ },
+ {
+  "id": "1aa88bee",
+  "lang": "en",
+  "text": "taxi"
+ },
+ {
+  "id": "9bddda74",
+  "lang": "en",
+  "text": "taxi: Vehicles!"
  },
  {
   "id": "7121f392",
@@ -21405,6 +22750,36 @@
   "text": "three"
  },
  {
+  "id": "7463e695",
+  "lang": "en",
+  "text": "tiger"
+ },
+ {
+  "id": "01fa54dd",
+  "lang": "en",
+  "text": "tiger: Wild animals!"
+ },
+ {
+  "id": "0fbb2ccc",
+  "lang": "en",
+  "text": "tomato"
+ },
+ {
+  "id": "1cc4032d",
+  "lang": "en",
+  "text": "tomato: Vegetables!"
+ },
+ {
+  "id": "6d9d4e7c",
+  "lang": "en",
+  "text": "toucan"
+ },
+ {
+  "id": "541075ed",
+  "lang": "en",
+  "text": "toucan: Birds!"
+ },
+ {
   "id": "af578530",
   "lang": "en",
   "text": "train"
@@ -21413,6 +22788,36 @@
   "id": "b6f2725a",
   "lang": "en",
   "text": "train: Vehicles!"
+ },
+ {
+  "id": "869e6aca",
+  "lang": "en",
+  "text": "tram"
+ },
+ {
+  "id": "3a371e78",
+  "lang": "en",
+  "text": "tram: Vehicles!"
+ },
+ {
+  "id": "b1a54173",
+  "lang": "en",
+  "text": "trumpet"
+ },
+ {
+  "id": "41c9841b",
+  "lang": "en",
+  "text": "trumpet: Music!"
+ },
+ {
+  "id": "31c833c8",
+  "lang": "en",
+  "text": "turtle"
+ },
+ {
+  "id": "5dcd9b2f",
+  "lang": "en",
+  "text": "turtle: Sea animals!"
  },
  {
   "id": "99229edf",
@@ -21475,6 +22880,16 @@
   "text": "two"
  },
  {
+  "id": "532dfc7b",
+  "lang": "en",
+  "text": "violin"
+ },
+ {
+  "id": "0b3ed4f3",
+  "lang": "en",
+  "text": "violin: Music!"
+ },
+ {
   "id": "6142a1fb",
   "lang": "en",
   "text": "Wake up"
@@ -21503,6 +22918,16 @@
   "id": "422cf2de",
   "lang": "en",
   "text": "Well done! You got a new star!"
+ },
+ {
+  "id": "58d4c5ff",
+  "lang": "en",
+  "text": "whale"
+ },
+ {
+  "id": "00b908dc",
+  "lang": "en",
+  "text": "whale: Sea animals!"
  },
  {
   "id": "1b778f40",
@@ -21545,6 +22970,11 @@
   "text": "yo-yo: Toys!"
  },
  {
+  "id": "8e4fcb78",
+  "lang": "en",
+  "text": "You are eight"
+ },
+ {
   "id": "cb6762dd",
   "lang": "en",
   "text": "You are five"
@@ -21553,6 +22983,16 @@
   "id": "6c1bb44d",
   "lang": "en",
   "text": "You are four"
+ },
+ {
+  "id": "b99c2a17",
+  "lang": "en",
+  "text": "You are one"
+ },
+ {
+  "id": "2b711456",
+  "lang": "en",
+  "text": "You are seven"
  },
  {
   "id": "09ad4853",
@@ -21588,5 +23028,15 @@
   "id": "b2b2de17",
   "lang": "en",
   "text": "Your turn! Tap the die"
+ },
+ {
+  "id": "b374d312",
+  "lang": "en",
+  "text": "zebra"
+ },
+ {
+  "id": "5d14c3d4",
+  "lang": "en",
+  "text": "zebra: Wild animals!"
  }
 ]

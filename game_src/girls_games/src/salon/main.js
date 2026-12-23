@@ -2,6 +2,7 @@
 // A girl sits in the salon chair. Five big tools: brush, colour wand, bows, hair style, mirror. Every tap is rewarded (sparkle + voice),
 // nothing is locked, nothing costs, no timer, no failing. After three DIFFERENT tools a big "Mirror!" button appears: she twirls and
 // claps, and the child earns ONE star for finishing the makeover (never for time).
+import { music } from '../kit/music.js';
 import { h } from '../../../cozy_kit/ui.js';
 import { loadAll, liveArt, makeStage, isEasy } from '../kit/kit.js';
 
@@ -73,6 +74,7 @@ const CSS = `
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = config.base || './'; this.disposed = false;
+    music.setBase(this.base);
     if (!document.getElementById('sl-style')) document.head.append(h('style', { id: 'sl-style' }, CSS));
     this.easy = isEasy(config); this.m = this.easy ? new Makeover(EASY_NEED, EASY_CLIENTS) : new Makeover(); this.girl = 0; this.tool = 'style'; this.busy = false;
     const names = [...GIRLS, ...DRESSES.map((n) => `dress_${String(n).padStart(2, '0')}`), 'tool_brush', 'tool_dryer', 'tool_polish', 'tool_mirror', 'tool_wand_pink', 'tool_comb', 'dress_01', 'bow_02', ...Array.from({ length: BOWS }, (_, i) => `bow_${String(i + 1).padStart(2, '0')}`), 'bg_salon1', 'bg_salon2', 'bg_salon3'];
@@ -146,6 +148,8 @@ class Game {
     if (kind === 'brush') this.m.brushed++; else this.m[kind] = v;
     const hadWishes = this.m.wishesDone;
     this.m.use(kind);
+    const snd = { brush: 'brush_swish', polish: 'polish_pop', style: 'hairdryer_loop' }[kind];
+    if (snd) music.sfx(snd, kind === 'style' ? 0.5 : 0.9);
     this._wishUi();
     if (kind === 'brush') this.stage.count(e.clientX, e.clientY, this.m.brushed);
     if (!hadWishes && this.m.wishesDone) { this.stage.say(this.en ? 'Just what she hoped for!' : 'زي ما كانت عاوزة!'); this.stage.sparkle(innerWidth * 0.3, innerHeight * 0.3, 14); }

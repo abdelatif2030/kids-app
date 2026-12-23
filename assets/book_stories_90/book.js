@@ -406,7 +406,12 @@ function beatArtAt(page,wordIdx){
 }
 function artHTML(page,artKey){
   const art=artKey||beatArtAt(page,0);
-  return `<div class="artBox">${ART[art]?ART[art]():ART.cover()}</div>`;
+  return `<div class="artBox">${artInner(art,ART.cover)}</div>`;
+}
+/* "img:p01" is a painted picture of the story's own folder (<story>/art/p01.webp); any other key is a drawn scene. */
+function artInner(key,fallback){
+  if(typeof key==='string'&&key.startsWith('img:'))return `<img src="${STORY_ID}/art/${key.slice(4)}.webp" alt="" style="width:100%;height:100%;object-fit:contain">`;
+  return (ART[key]||fallback)();
 }
 function setArt(page,wordIdx){
   const art=beatArtAt(page,wordIdx);
@@ -655,8 +660,8 @@ if(LIB_MODE){
     S.story=story;
     document.title=`كتاب الحكايات — ${story.title}`;
     $('coverTitle').textContent=story.title;
-    $('coverArt').innerHTML=(ART[story.pages[0].art]||ART.cover)();
-    $('endArt').innerHTML=(ART[story.endArt]||ART.sky)();
+    $('coverArt').innerHTML=artInner(story.pages[0].art,ART.cover);
+    $('endArt').innerHTML=artInner(story.endArt,ART.sky);
     if(story.endText)$('endText').textContent=story.endText;
     renderSpread(story.pages[0]);
   }).catch(()=>{ $('coverTitle').textContent='تعذر تحميل القصة'; });

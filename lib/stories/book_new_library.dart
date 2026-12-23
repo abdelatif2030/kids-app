@@ -21,7 +21,9 @@ class NewBookStory {
   /// Optional age range from library.json (`ageMin` / `ageMax`). A story without a tag is shown to every age.
   final int? ageMin;
   final int? ageMax;
-  const NewBookStory(this.id, this.title, this.ready, {this.ageMin, this.ageMax});
+  /// A story that is not on the section's card pictures brings its own cover (a path under `assets/book_stories_90/`).
+  final String? cover;
+  const NewBookStory(this.id, this.title, this.ready, {this.ageMin, this.ageMax, this.cover});
 
   bool fitsAge(int? age) => age == null || ((ageMin == null || age >= ageMin!) && (ageMax == null || age <= ageMax!));
 }
@@ -53,7 +55,7 @@ class NewBookLibrary {
           (sec as Map<String, dynamic>)['n'] as int,
           sec['name'] as String,
           sec['emoji'] as String,
-          [for (final s in sec['stories'] as List) NewBookStory((s as Map<String, dynamic>)['id'] as String, s['title'] as String, s['status'] == 'ready', ageMin: s['ageMin'] as int?, ageMax: s['ageMax'] as int?)],
+          [for (final s in sec['stories'] as List) NewBookStory((s as Map<String, dynamic>)['id'] as String, s['title'] as String, s['status'] == 'ready', ageMin: s['ageMin'] as int?, ageMax: s['ageMax'] as int?, cover: s['cover'] as String?)],
         ),
     ];
   }
@@ -232,6 +234,39 @@ class _NewBookSectionScreenState extends State<NewBookSectionScreen> {
     );
   }
 
+  Widget _covers(List<NewBookStory> stories) => ColoredBox(
+        color: const Color(0xFFFFF3DC),
+        child: Stack(children: [
+          Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(16, 72, 16, 40),
+              child: Wrap(spacing: 16, runSpacing: 16, alignment: WrapAlignment.center, children: [
+                for (final s in stories)
+                  Semantics(
+                    button: true,
+                    label: s.title,
+                    child: GestureDetector(
+                      key: ValueKey('book90_story_${s.id}'),
+                      onTap: () => _open(s),
+                      child: SizedBox(
+                        width: 180,
+                        child: Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: Column(mainAxisSize: MainAxisSize.min, children: [
+                            Image.asset('assets/${NewBookLibrary.folder}/${s.cover}', height: 190, width: 180, fit: BoxFit.cover, alignment: Alignment.topCenter),
+                            Padding(padding: const EdgeInsets.all(8), child: Text(s.title, textAlign: TextAlign.center, maxLines: 2, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+                          ]),
+                        ),
+                      ),
+                    ),
+                  ),
+              ]),
+            ),
+          ),
+          PositionedDirectional(top: 8, start: 8, child: IconButton.filled(tooltip: tr2('رجوع', 'Back'), iconSize: 32, onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back))),
+        ]),
+      );
+
   @override
   Widget build(BuildContext context) {
     final screens = kNewScreens[widget.section.n] ?? const <NewScreen>[];
@@ -241,6 +276,9 @@ class _NewBookSectionScreenState extends State<NewBookSectionScreen> {
       pages.add(_picture(s, offset));
       offset += s.count;
     }
+    // Stories that are not on the pictures get one more page with their own covers.
+    final covered = [for (final s in widget.section.stories) if (s.cover != null) s];
+    if (covered.isNotEmpty) pages.add(_covers(covered));
     return Scaffold(
       body: SafeArea(
         key: ValueKey('book90_section_screen_${widget.section.n}'),

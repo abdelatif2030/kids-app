@@ -2,6 +2,7 @@
 // Choose a baby, a kitten, a bunny or a puppy, then take care of it in four steps shown as four big buttons (feed, bath, brush, sleep).
 // The character shows how it feels (hungry, muddy, towel, sleepy) and gets happy; nothing can go wrong, no timers, locks or coins.
 // When all four steps are done it gives a big hug and the child earns ONE star for finishing the round (never for time).
+import { music } from '../kit/music.js';
 import { h } from '../../../cozy_kit/ui.js';
 import { loadAll, liveArt, makeStage, isEasy, NUM_AR, NUM_EN } from '../kit/kit.js';
 
@@ -74,6 +75,7 @@ const CSS = `
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = config.base || './'; this.disposed = false;
+    music.setBase(this.base);
     if (!document.getElementById('pt-style')) document.head.append(h('style', { id: 'pt-style' }, CSS));
     this.easy = isEasy(config); this.round = new Round(); this.char = null; this.pose = 'happy'; this.busy = false; this.journey = null;
     const poses = ['happy', 'hungry', 'eating', 'bottle', 'muddy', 'bath', 'towel', 'brush', 'dressed', 'yawn', 'sleep', 'hug'];
@@ -147,6 +149,8 @@ class Game {
       const x = e.clientX, y = e.clientY;
       this.stage.sparkle(x, y, 6);
       left -= 1;
+      if (step.id === 'feed') music.sfx(`eat_${1 + Object.keys(FOODS).indexOf(this.char)}`);
+      else if (step.id === 'bath') music.sfx(`bubble_${1 + (left % 3)}`);
       if (step.id !== 'feed') { const done_ = n - left; this.stage.count(x, y, done_); this.stage.say(this.en ? NUM_EN[done_] : NUM_AR[done_]); }
       e.currentTarget.remove();
       if (step.id === 'feed' || left <= 0) { clear(); done(x, y); }

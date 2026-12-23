@@ -91,8 +91,9 @@ void main() {
     // The "My Day" station may offer the same game on some days, so check inside the resume card only.
     final resumeCard = find.ancestor(of: find.text('كمّل من حيث توقفت'), matching: find.byType(RCard));
     expect(find.descendant(of: resumeCard, matching: find.text(kEducationalGames.firstWhere((g) => g.id == 'letter_fishing').title())), findsOneWidget);
-    // a game outside the child's age is not offered
-    await tester.runAsync(() => ResumeStore.mark('k1', 'game', 'letter_fishing'));
+    // a game outside the child's age is not offered (the learning world itself opens for every age)
+    final older = kEducationalGames.firstWhere((g) => g.minAge > 2);
+    await tester.runAsync(() => ResumeStore.mark('k1', 'game', older.id));
     const young = ChildProfile(id: 'k1', nickname: 'Lina', age: 2);
     await tester.pumpWidget(MaterialApp(key: UniqueKey(), home: Scaffold(body: HomeTab(more: true, child: young, onExit: () {}))));
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 80)));

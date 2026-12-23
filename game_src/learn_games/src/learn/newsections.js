@@ -50,6 +50,20 @@ export const LRN_SECTIONS = [
   L('face', '👄', ['وشي وجسمي', 'Face and body parts', 'Gesicht und Körper', 'Visage et corps', 'Viso e corpo']),
   L('school', '🎒', ['المدرسة', 'School things', 'Schulsachen', 'L’école', 'La scuola']),
 ];
+// The 2026-12-17 words (docs/WORDS_ADD_2026-12-17.tsv, the ones with a picture: assets/games/art/wa_<id>.webp).
+const W = (id, emoji, name) => D(id, emoji, name, [], 'noun');
+export const WORD_SECTIONS = [
+  W('wa_clothes', '👔', ['هدوم أكتر', 'More clothes', 'Mehr Kleidung', 'Plus de vêtements', 'Altri vestiti']),
+  W('wa_home', '🏠', ['البيت والمدرسة', 'Home and school', 'Zu Hause und Schule', 'Maison et école', 'Casa e scuola']),
+  W('wa_jobs', '🧑‍🔧', ['مهن أكتر', 'More jobs', 'Mehr Berufe', 'Plus de métiers', 'Altri mestieri']),
+  W('wa_verbs', '👏', ['حركات', 'Actions', 'Bewegungen', 'Les gestes', 'I gesti']),
+  W('wa_tools', '🪚', ['عِدّة ومطبخ', 'Tools and kitchen', 'Werkzeug und Küche', 'Outils et cuisine', 'Attrezzi e cucina']),
+  W('wa_parts', '🪶', ['أعضاء الحيوانات', 'Animal parts', 'Tierkörper', 'Le corps des animaux', 'Le parti degli animali']),
+  W('wa_babies', '🐣', ['صغار الحيوانات وبيوتها', 'Baby animals and their homes', 'Tierkinder und ihr Zuhause', 'Les petits et leurs maisons', 'I cuccioli e le loro case']),
+  W('wa_sports', '🤸', ['رياضة أكتر', 'More sports', 'Mehr Sport', 'Plus de sports', 'Altri sport']),
+  W('wa_people', '😊', ['مشاعر وعيلة', 'Feelings and family', 'Gefühle und Familie', 'Sentiments et famille', 'Emozioni e famiglia']),
+  W('wa_more', '🧩', ['كلمات تانية', 'More words', 'Noch mehr Wörter', 'Encore des mots', 'Altre parole']),
+];
 // The ages of each new section = the union of the ages of its CSV rows (docs/LEARN_NEW_ITEMS.csv `ages`). Sections not listed (the older ones and the
 // LRN word sections) carry no age and stay visible to every age.
 export const NEW_SECTION_AGES = {

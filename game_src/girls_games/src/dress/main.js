@@ -2,6 +2,7 @@
 // One doll, three big categories (dress, shoes, crown), four big items at a time, tap to put on. Six places with their own dresses.
 // No locks, coins, timers or failing. When she has a dress, shoes and a crown a big "Party!" button appears: she twirls, confetti,
 // and ONE star for finishing the outfit (never for time). Pictures from the owner's sheets with a code-drawn fallback.
+import { music } from '../kit/music.js';
 import { h } from '../../../cozy_kit/ui.js';
 import { loadAll, liveArt, makeStage, isEasy } from '../kit/kit.js';
 
@@ -98,6 +99,7 @@ const CSS = `
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = config.base || './';
+    music.setBase(this.base);
     if (!document.getElementById('dr-style')) document.head.append(h('style', { id: 'dr-style' }, CSS));
     this.easy = isEasy(config); this.show = this.easy ? EASY_SHOW : SHOW; this.outfit = new Outfit(this.show); this.magicOpen = false; this.cat = 'dress'; this.doll = 0; this.party = false; this.disposed = false;
     const names = [...DOLLS, ...POSES, ...CATS.filter((c) => !c.code).flatMap((c) => Array.from({ length: c.count }, (_, i) => nameOf(c.id, i + 1)))];
@@ -161,6 +163,7 @@ class Game {
   _surprise(e) {
     if (this.party) return;
     this.outfit.surprise();
+    music.sfx('dice_roll_short');
     this.cat = 'dress'; this._doll(); this._tray();
     this.stage.sparkle(e.clientX, e.clientY, 10);
     this.stage.say(this.en ? 'A surprise outfit!' : 'لبس مفاجأة!');
@@ -169,6 +172,7 @@ class Game {
 
   _openMagic() {
     if (this.magicOpen) return; this.magicOpen = true;
+    music.sfx('magic_sparkle');
     const b = this.cats.querySelector('[data-cat="magic"]'); if (b) { b.style.display = ''; b.classList.add('gk-bounce'); }
     this.stage.say(this.en ? 'A new magic tab opened!' : 'اتفتحت حاجات سحرية جديدة!');
   }
@@ -189,6 +193,7 @@ class Game {
     if (this.partyBtn) { this.partyBtn.remove(); this.partyBtn = null; }
     this._doll('pose_twirl');
     this.dollEl.classList.add('dr-twirl');
+    music.sfx('spin_whoosh');
     const r = this.dollEl.getBoundingClientRect();
     for (let i = 0; i < 6; i++) setTimeout(() => this.stage.sparkle(r.left + Math.random() * r.width, r.top + Math.random() * r.height * 0.6, 8), i * 350);
     this.stage.say(this.en ? 'The princess is dancing!' : 'الأميرة بترقص!');

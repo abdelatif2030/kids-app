@@ -2,6 +2,7 @@
 // Five big steps in a ribbon: pick a cup, fill it, frost it, sprinkle, cherry on top. Then she carries it to the tea party: the guests
 // (1 to 6 depending on the bakery) each take a cupcake and say thank you. No money, timers, locks or failing; a wrong tap does nothing bad.
 // ONE star when the order is served (never for time).
+import { music } from '../kit/music.js';
 import { h } from '../../../cozy_kit/ui.js';
 import { loadAll, liveArt, makeStage, isEasy, NUM_AR, NUM_EN } from '../kit/kit.js';
 
@@ -87,6 +88,7 @@ const CSS = `
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {}); this.en = config.lang === 'en'; this.base = config.base || './'; this.disposed = false;
+    music.setBase(this.base);
     if (!document.getElementById('cu-style')) document.head.append(h('style', { id: 'cu-style' }, CSS));
     this.easy = isEasy(config); this.orders = this.easy ? EASY_ORDERS : ORDERS; this.order = new Order(1); this.busy = false; this.starsDone = 0; this.batter = 0;
     const names = ['baker_01', 'baker_08', 'baker_12', ...Array.from({ length: 12 }, (_, i) => `cup_${String(i + 1).padStart(2, '0')}`), ...Array.from({ length: 12 }, (_, i) => `top_${String(i + 1).padStart(2, '0')}`), ...Array.from({ length: 12 }, (_, i) => `guest_${String(i + 1).padStart(2, '0')}`), 'bg_bakery1', 'bg_bakery2', 'bg_bakery3'];
@@ -184,6 +186,8 @@ class Game {
     if (this.busy || !this.order.do(id, v)) return;
     if (id === 'liner') this.cup = v; else if (id === 'frost') this.top = v; else if (id === 'sprinkle') this.order.sprinkle = v;
     this.stage.sparkle(e.clientX, e.clientY, 7);
+    const snd = { batter: 'whisk', frost: 'cream_squirt', cherry: 'oven_ding' }[id];
+    if (snd) music.sfx(snd);
     const say = { liner: ['كوب جميل!', 'A pretty cup!'], batter: ['املينا الكوب!', 'Filled!'], frost: ['كريمة لذيذة!', 'Yummy cream!'], sprinkle: ['رشّ حلو!', 'Sprinkles!'], cherry: ['كرزة فوقها! الكب كيك جاهز!', 'A cherry on top! Ready!'] }[id];
     this.stage.say(this._t(say));
     if (id === 'batter') this.stage.say(this.en ? BATTERS[v].en : BATTERS[v].ar);
@@ -199,6 +203,7 @@ class Game {
     const btn = this.guestsEl.querySelector(`[data-g="${i}"]`);
     if (!this.order.cupcakeDone || !btn || btn.dataset.done) return;
     if (!this.order.serve()) return;
+    music.sfx(`yum_${1 + (i % 6)}`);
     this.post({ type: 'item', kind: 'cupcake', cup: this.cup || 1 });
     btn.dataset.done = '1'; { const bb = btn.getBoundingClientRect(); this.stage.count(bb.left + bb.width / 2, bb.top, this.order.served); } btn.replaceChildren(this._guestImg(i, 'eat'));
     const r = btn.getBoundingClientRect(); this.stage.sparkle(r.left + r.width / 2, r.top + r.height / 3, 8);

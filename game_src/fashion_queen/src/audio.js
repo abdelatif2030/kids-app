@@ -23,12 +23,20 @@ export class Sound extends SynthBase {
     this.music.gain.setTargetAtTime(this.mv * 0.55, t, 0.04);
     this.sfx.gain.setTargetAtTime(this.sv, t, 0.04);
   }
+  /** A recorded effect from the game's snd/ folder; false when there is no base (the synthesised sound is used). */
+  recorded(name, volume = 0.8) {
+    if (!this.base) return false;
+    try { const a = new Audio(`${this.base}snd/${name}.mp3`); a.volume = volume; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (_) { return false; }
+    return true;
+  }
+
   setMode(name) { if (this.mode === name) return; this.mode = name; this.setTune(name ? TUNES[name] : null); }
 
   play(n) {
     const c = this.ctx;
     if (!c || c.state !== 'running' || this.muted || this.sv <= 0) return;
     const t = c.currentTime;
+    if (n === 'applause' && this.recorded('crowd_clap_loop', Math.min(1, this.sv))) return;
     const arp = (notes, step, vol, wave = 'triangle', len = 0.25) => notes.forEach((m, i) => this.tone(wave, hz(m), t + i * step, len, vol));
     switch (n) {
       case 'tap': this.tone('sine', 700, t, 0.06, 0.1); break;

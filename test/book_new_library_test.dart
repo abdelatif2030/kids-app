@@ -32,10 +32,10 @@ void main() {
   group('the 90 new stories (Muse): files', () {
     test('eight sections with 34/12/10/9/8/6/6/5 stories, 90 in all, unique ids', () {
       final secs = (_lib()['sections'] as List).cast<Map<String, dynamic>>();
-      expect(secs.map((s) => (s['stories'] as List).length).toList(), [34, 12, 10, 9, 8, 6, 6, 5]);
+      expect(secs.map((s) => (s['stories'] as List).length).toList(), [35, 12, 10, 9, 8, 6, 6, 5]);
       final ids = [for (final s in secs) for (final x in s['stories'] as List) (x as Map<String, dynamic>)['id'] as String];
-      expect(ids.length, 90);
-      expect(ids.toSet().length, 90);
+      expect(ids.length, 91);
+      expect(ids.toSet().length, 91);
     });
 
     test('all 90 are approved (the owner, 2026-11-29): every story is ready, so every story is shown', () {
@@ -56,7 +56,7 @@ void main() {
           }
         }
       }
-      expect(clips, 832);
+      expect(clips, 839);
     });
 
     test('the player has no inline script (the page rules allow scripts only from the app itself) and loads book.js', () {
@@ -106,7 +106,13 @@ void main() {
       for (var i = 0; i < secs.length; i++) {
         final n = secs[i]['n'] as int;
         final cards = kNewScreens[n]!.fold<int>(0, (a, s) => a + s.count);
-        expect(cards, (secs[i]['stories'] as List).length, reason: 'section $n');
+        // a story with its own `cover` is not on the pictures (it has a page of its own after them), and it comes after the pictured ones
+        final stories = (secs[i]['stories'] as List).cast<Map<String, dynamic>>();
+        expect(cards, stories.where((s) => s['cover'] == null).length, reason: 'section $n');
+        expect(stories.take(cards).every((s) => s['cover'] == null), isTrue, reason: 'section $n');
+        for (final s in stories.where((s) => s['cover'] != null)) {
+          expect(File('$_dir/${s['cover']}').existsSync(), isTrue, reason: '${s['cover']}');
+        }
         total += cards;
       }
       expect(total, 90);

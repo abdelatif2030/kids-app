@@ -7,10 +7,19 @@ import { SynthBase, hz } from '../../cozy_kit/audio.js';
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24];
 
 export class Sound extends SynthBase {
+  /** A recorded effect from the game's snd/ folder; false when there is no base (the synthesised sound is used). */
+  recorded(name, volume = 0.8) {
+    if (!this.base) return false;
+    try { const a = new Audio(`${this.base}snd/${name}.mp3`); a.volume = volume; const p = a.play(); if (p && p.catch) p.catch(() => {}); } catch (_) { return false; }
+    return true;
+  }
+
   play(n, arg = 0) {
     const c = this.ctx;
     if (!c || c.state !== 'running' || this.muted) return;
     const t = c.currentTime;
+    const file = { match: 'match_pop', combo: 'combo_sparkle', lose: 'oops_soft' }[n];
+    if (file && this.recorded(file)) return;
     switch (n) {
       case 'tap': this.slide('sine', 520, 880, t, 0.09, 0.12); this.noise(t, 0.03, 0.03, 'highpass', 3000); break;
       case 'blocked': this.tone('triangle', hz(52), t, 0.12, 0.09); this.tone('triangle', hz(50), t + 0.07, 0.14, 0.08); break;

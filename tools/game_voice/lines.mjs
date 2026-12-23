@@ -48,13 +48,14 @@ for (const dir of readdirSync(SRC)) {
 }
 
 // 2. sentences built by the rules
-const { ITEM_WORDS } = await imp('kit/words.js');
 const sort = await imp('sort/sim.js');
 for (const g of sort.GROUP_IDS) {
+  // the game says the thing, then the group (sort/main.js); the English game says both in one sentence
+  add(sort.GROUPS[g].say, 'ar');
   for (const it of sort.GROUPS[g].items) {
-    const w = ITEM_WORDS[it];
+    const w = sort.WORDS[it];
     both(w[0], w[1]);
-    both(`${w[2]} ${sort.GROUPS[g].ar}!`, `${w[1]}: ${sort.GROUPS[g].en}!`);
+    add(`${w[1]}: ${sort.GROUPS[g].en}!`, 'en');
   }
 }
 const tr = await imp('treasure/sim.js');
@@ -121,6 +122,10 @@ for (const c of [...lv.CHEERS_M, ...lv.CHEERS_F]) add(c, 'ar');
   for (const w of words) { if (w.ar) add(w.ar, 'ar'); else if (w.n != null) add(numMod.numberWord(w.n), 'ar'); }
 }
 
+// Never drop a saved sentence: it may have a recording, and other builders add to this list too (the English, German,
+// French and Italian worlds, the new word sections).
+const SAVED = join(ROOT, 'assets', 'games', 'learn_voice', 'lines.json');
+if (existsSync(SAVED)) for (const l of JSON.parse(readFileSync(SAVED, 'utf8'))) if (!lines.has(`${l.lang}/${l.id}`)) lines.set(`${l.lang}/${l.id}`, l);
 const all0 = [...lines.values()];
 const all = all0.sort((a, b) => a.lang.localeCompare(b.lang) || a.text.localeCompare(b.text));
 const out = join(ROOT, 'assets', 'games', 'learn_voice');

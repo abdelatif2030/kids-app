@@ -28,6 +28,7 @@ import { buildBanks, allBankSentences as bankSentences, COUNT_OBJECTS } from './
 import { HABITS_MORE, familyOf } from './habits_more.js';
 import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS, englishRounds } from '../english/levels.js';
 import { NEW_LEVELS, NEW_ITEMS, allNewLevelSentences } from './new_levels.js';
+import { harakatItems } from './harakat_level.js';
 const VOICED_SET = new Set(VOICED);
 /** True when the sentence has a recorded clip. Tools may set globalThis.__LEARN_ASSUME_VOICED to count what the levels could offer once every new sentence is recorded. */
 const isVoiced = (q) => !!globalThis.__LEARN_ASSUME_VOICED || VOICED_SET.has(q);
@@ -117,6 +118,9 @@ export const TOPIC_LEVELS = TOPICS.map((t) => ({ id: t.id, mode: 'pick', table: 
 /** The twelve map levels, then the topic levels (reached from «مستويات أكتر»). */
 TOPIC_LEVELS.push({ id: 't_time', mode: 'time', ar: 'الأيام والفصول', emoji: '📅', skill: 'vocab', topic: true });
 TOPIC_LEVELS.push(...NEW_LEVELS); // 2026-11-20: opposites, patterns, senses and feelings, manners, safety (new_levels.js)
+// 2026-12-23: the vowel marks as their own level, first in «مستويات أكتر» (harakat_level.js)
+NEW_ITEMS.t_harakat = harakatItems({ letters: LETTERS, harakat: HARAKAT, harakaQ });
+TOPIC_LEVELS.unshift({ id: 't_harakat', mode: 'items', ar: 'الحركات', emoji: '🗣️', skill: 'letters_ar', topic: true, world: 'meadow' });
 /** The Arabic world's levels, and the English ones: every level can be found by id in ALL_LEVELS; a menu shows only the list of its language. */
 export const ALL_LEVELS = [...LEVELS, ...TOPIC_LEVELS]; // the Arabic world (what the Arabic tests and menus iterate)
 export const ARABIC_LEVELS = ALL_LEVELS;

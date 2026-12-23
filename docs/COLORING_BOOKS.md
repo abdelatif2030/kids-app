@@ -48,11 +48,13 @@ region (never the background).
 3. It skips a book (and says why) when: there is no `pages` folder, a page has no mask, a mask has another size, there is
    no banner, or a page's mask has no fillable region besides the background.
 
-## Books in the app now (2026-12-17)
-b15 «حروفي: حرف الجيم» and b16 «حروفي: حرف الحاء» (15 pages each, ages 4-6). Skipped by the script:
-- b01-b11: the folders have masks and PDFs but NO page PNGs (art only inside the PDFs). They need the factory to export `pages/`.
-- b12-b14 (letters ب ت ث): the masks have only the background colour (no fillable region: the line art leaks), so
-  tapping would colour nothing. They need regenerated masks.
+## Books in the app now (2026-12-23)
+65 books (b01-b72; b16 was archived by the factory and b39 replaces it), installed from the factory's READY list with
+`python -X utf8 tools/coloring_import.py "<APP_READY csv>" <staging dir> <finished_books dir> <delivery dir>`.
+It pairs page and mask by file name, checks the mask size and that it has fillable regions, then compresses the page
+drawings to 16 greys (`tools/coloring_compress.py`; masks are never re-encoded). None was skipped.
+The half-finished pages of b01, b02 and b09 are free-drawing pages with no mask: they are NOT in the app (free-draw
+mode inside a book is not built).
 
 ## Limits and not verified
 - Not run on a real phone or tablet; speed was measured in the VM test only (see the test output of

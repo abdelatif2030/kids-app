@@ -210,6 +210,13 @@
      "id": "a1_big_carrot",
      "status": "ready",
      "title": "الجزرة العملاقة"
+    },
+    {
+     "catalog": "s01",
+     "cover": "a1_mishmisha_hat/art/p12.webp",
+     "id": "a1_mishmisha_hat",
+     "status": "ready",
+     "title": "مشمشة والطاقية الحمرا"
     }
    ]
   },
