@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_app/games/fun_sections.dart';
 import 'package:kids_app/games/games_choice.dart';
@@ -11,6 +12,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   setUp(() async {
+    // the pages may create a sound player; there is no audio plugin in a test
+    TestWidgetsFlutterBinding.ensureInitialized().defaultBinaryMessenger.setMockMethodCallHandler(
+          const MethodChannel('com.ryanheise.just_audio.methods'),
+          (call) async => <String, dynamic>{},
+        );
     SharedPreferences.setMockInitialValues({});
     await AppLocale.instance.set('en');
     SessionManager.instance.reason.value = null;
