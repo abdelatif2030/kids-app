@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- No unencrypted traffic anywhere, except to this device itself: the app hands the games' own files to the
-     built-in browser view over 127.0.0.1 (lib/games/web_games/game_server.dart). -->
-<network-security-config>
-    <base-config cleartextTrafficPermitted="false" />
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">127.0.0.1</domain>
-    </domain-config>
-</network-security-config>

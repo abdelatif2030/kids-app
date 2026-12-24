@@ -4,7 +4,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
-import 'game_server.dart';
 import 'web_game.dart';
 
 /// Android and iOS have a built-in browser view; desktop builds show a "phones, tablets and web" note instead.
@@ -26,9 +25,6 @@ class _WebGameViewState extends State<WebGameView> with WidgetsBindingObserver {
   late final WebViewController _c;
   bool _started = false;
 
-  /// The local server's address while the page comes from it (see [GameServer]); null when the page is opened as a file.
-  String? _origin;
-
   @override
   void initState() {
     super.initState();
@@ -49,39 +45,16 @@ class _WebGameViewState extends State<WebGameView> with WidgetsBindingObserver {
         NavigationDelegate(
           // the bundled page or its script could not load: the screen's "try again / back" page instead of a blank view
           onWebResourceError: (e) {
-            if (!(e.isForMainFrame ?? true)) return;
-            // a device that will not open the local address: open the bundled file instead, as before
-            if (_origin != null && !_started) {
-              _origin = null;
-              _c.loadFlutterAsset(widget.game.page);
-              return;
-            }
-            widget.onMessage('{"type":"load_failed"}');
+            if (e.isForMainFrame ?? true) widget.onMessage('{"type":"load_failed"}');
           },
           // only the bundled page and its own files; never the internet
           onNavigationRequest: (req) => _isLocal(req.url) ? NavigationDecision.navigate : NavigationDecision.prevent,
         ),
-      );
-    _load();
+      )
+      ..loadFlutterAsset(widget.game.page);
   }
 
-  Future<void> _load() async {
-    final base = await GameServer.ensure();
-    if (!mounted) return;
-    if (base != null) {
-      try {
-        _origin = base.toString();
-        await _c.loadRequest(GameServer.urlFor(base, widget.game.page));
-        return;
-      } catch (_) {
-        _origin = null;
-      }
-    }
-    await _c.loadFlutterAsset(widget.game.page);
-  }
-
-  bool _isLocal(String url) =>
-      url.startsWith('file:') || url.startsWith('about:blank') || url.startsWith('data:') || (_origin != null && url.startsWith(_origin!));
+  static bool _isLocal(String url) => url.startsWith('file:') || url.startsWith('about:blank') || url.startsWith('data:');
 
   void _onPage(String raw) {
     if (raw.contains('"loaded"') && !_started) {
@@ -96,8 +69,6 @@ class _WebGameViewState extends State<WebGameView> with WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     // the app went to the background: pause the game and its sound
     if (state != AppLifecycleState.resumed) _c.runJavaScript('window.crPause && window.crPause();');
-    // back again: make sure the game can still fetch its later files (sounds, pictures)
-    if (state == AppLifecycleState.resumed && _origin != null) GameServer.ensure();
   }
 
   @override
