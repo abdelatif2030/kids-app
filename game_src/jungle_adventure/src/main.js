@@ -237,7 +237,7 @@ class Game {
         total,
         h('div', { class: 'ja-sub ja-shadow', style: 'opacity:1' }, t('pick')),
         h('div', { class: 'ja-cards', style: 'max-height:calc(var(--u)*66);overflow-y:auto;padding:calc(var(--u)*.6);pointer-events:auto' }, cards),
-        h('div', { class: 'ja-sub ja-shadow', style: 'opacity:1' }, t('chooseHero')),
+        h('div', { class: 'ja-sub ja-who ja-shadow', style: 'opacity:1' }, t('chooseHero')),
         h('div', { class: 'ja-heroes' }, Object.keys(HEROES).map((hero) => h('button', {
           class: `ja-hero${hero === this.save.hero ? ' sel' : ''}`,
           'aria-label': name(HEROES[hero]),

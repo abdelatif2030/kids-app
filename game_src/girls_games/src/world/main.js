@@ -110,13 +110,13 @@ const CSS = `
 .gw-hub{position:absolute;inset:0;background:linear-gradient(180deg,#ffd8ec,#e8d8ff) center/cover no-repeat;font-family:Tajawal,system-ui,sans-serif;overflow:hidden}
 .gw-title{position:absolute;top:calc(var(--u)*2);left:0;right:0;text-align:center;font-weight:900;font-size:calc(var(--u)*7);color:#fff;text-shadow:0 3px 0 #b83a90,0 0 18px rgba(255,255,255,.7);pointer-events:none}
 .gw-path{position:absolute;left:calc(var(--u)*3);right:calc(var(--u)*3);top:calc(var(--u)*15);bottom:calc(var(--u)*14);display:flex;align-items:center;justify-content:space-around;gap:calc(var(--u)*1.5);direction:ltr}
-.gw-door{position:relative;flex:1 1 0;max-width:calc(var(--u)*24);aspect-ratio:3/4;border-radius:calc(var(--u)*5);border:calc(var(--u)*.9) solid #fff;background:#ffd8ec center/cover no-repeat;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 calc(var(--u)*1);box-shadow:0 calc(var(--u)*1.2) 0 rgba(160,40,120,.55);font-family:inherit;overflow:hidden;color:#fff}
+.gw-door{position:relative;flex:1 1 0;min-width:0;max-width:calc(var(--u)*24);max-height:100%;aspect-ratio:3/5;border-radius:calc(var(--u)*5);border:calc(var(--u)*.9) solid #fff;background:#ffd8ec center/cover no-repeat;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 0 calc(var(--u)*1);box-shadow:0 calc(var(--u)*1.2) 0 rgba(160,40,120,.55);font-family:inherit;overflow:hidden;color:#fff}
 .gw-door:nth-child(odd){transform:translateY(calc(var(--u)*-2))}
 .gw-door:nth-child(even){transform:translateY(calc(var(--u)*3))}
 .gw-door:active{filter:brightness(1.1)}
-.gw-door .num{position:absolute;top:calc(var(--u)*1);right:calc(var(--u)*1);width:calc(var(--u)*7);height:calc(var(--u)*7);min-width:30px;min-height:30px;border-radius:50%;background:linear-gradient(180deg,#ffe88a,#ffb030);border:calc(var(--u)*.5) solid #fff;color:#a85a00;font-weight:900;font-size:calc(var(--u)*4.4);display:flex;align-items:center;justify-content:center}
-.gw-door .nm{background:rgba(120,20,100,.7);width:100%;text-align:center;font-weight:900;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*.8) 0}
-.gw-door .st{background:rgba(120,20,100,.7);width:100%;text-align:center;font-size:calc(var(--u)*4);padding-bottom:calc(var(--u)*.6);letter-spacing:calc(var(--u)*.4)}
+.gw-door .num{position:absolute;top:calc(var(--u)*1);right:calc(var(--u)*1);width:calc(var(--u)*4.6);height:calc(var(--u)*4.6);min-width:28px;min-height:28px;border-radius:50%;background:linear-gradient(180deg,#ffe88a,#ffb030);border:calc(var(--u)*.4) solid #fff;color:#a85a00;font-weight:900;font-size:max(15px,calc(var(--u)*2.8));display:flex;align-items:center;justify-content:center}
+.gw-door .nm{background:rgba(120,20,100,.7);width:100%;text-align:center;font-weight:900;font-size:max(14px,calc(var(--u)*2.6));line-height:1.2;padding:calc(var(--u)*.6) 2px;box-sizing:border-box}
+.gw-door .st{background:rgba(120,20,100,.7);width:100%;text-align:center;white-space:nowrap;font-size:max(14px,calc(var(--u)*2.8));padding-bottom:calc(var(--u)*.6);letter-spacing:calc(var(--u)*.4)}
 .gw-fairy{position:absolute;left:50%;margin-left:calc(var(--u)*-8);bottom:calc(var(--u)*0);height:calc(var(--u)*17);pointer-events:none;animation:gwf 3s ease-in-out infinite alternate}
 @keyframes gwf{0%{transform:translateY(0)}100%{transform:translateY(calc(var(--u)*-2))}}
 .gw-snd{position:absolute;top:calc(var(--u)*2);left:calc(var(--u)*2);z-index:6}
@@ -260,7 +260,7 @@ class World {
         const pw = this.deepBtn.offsetWidth, ph = this.deepBtn.offsetHeight;
         if (!pw || !ph || !rr.width) return;
         const btns = [];
-        box.querySelectorAll('button').forEach((b) => {
+        box.querySelectorAll('button, .gk-title, .dr-doll, .sl-girl, .pt-pet, .pt-hint').forEach((b) => { // never over a button, the room's title or its girl
           if (!b.offsetParent) return;
           const r = b.getBoundingClientRect();
           if (r.width && r.height) btns.push([r.left - rr.left, r.top - rr.top, r.right - rr.left, r.bottom - rr.top]);
