@@ -41,13 +41,17 @@ void main() {
       expect(manifest.contains('<service'), isFalse);
       expect(manifest.contains('<receiver'), isFalse);
       expect(manifest.contains('<provider'), isFalse);
-      expect(File('android/app/src/main/res/xml/network_security_config.xml').existsSync(), isFalse); // defaults: HTTPS only for this target SDK
+      // HTTPS only, with one exception: this device itself (the app hands the games their own files over 127.0.0.1)
+      final net = read('android/app/src/main/res/xml/network_security_config.xml');
+      expect(net, contains('<base-config cleartextTrafficPermitted="false" />'));
+      expect(RegExp('<domain [^>]*>([^<]+)</domain>').allMatches(net).map((m) => m[1]).toList(), ['127.0.0.1']);
     });
 
     test('iOS has no URL schemes, associated domains, background modes or push; the only entitlement is Sign in with Apple', () {
       expect(plist.contains('CFBundleURLTypes'), isFalse);
       expect(plist.contains('UIBackgroundModes'), isFalse);
-      expect(plist.contains('NSAppTransportSecurity'), isFalse); // default App Transport Security: HTTPS only
+      // App Transport Security stays on: the only relaxation is local addresses (the games' files from this device itself)
+      expect(plist, contains(RegExp(r'<key>NSAppTransportSecurity</key>\s*<dict>\s*<key>NSAllowsLocalNetworking</key>\s*<true/>\s*</dict>')));
       expect(plist.contains('LSApplicationQueriesSchemes'), isFalse);
       // The only capability is Sign in with Apple (owner decision 2026-12-23: accounts in the first release): no push, no associated domains.
       final entitlements = read('ios/Runner/Runner.entitlements');

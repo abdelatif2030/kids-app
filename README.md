@@ -47,6 +47,13 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - **Colouring books:** all 65 finished books are already in the app; the English books for sale (en01, en02, en08, en09) are a separate product and en02 is still being made.
 - **Competitors:** `docs/COMPETITORS_EGYPT_2026-12-24.md` (Egypt prices: about 50–260 EGP a month). Suggested price 99.99 monthly / 599.99 yearly is a suggestion, not decided. Main gaps: real-phone test, store accounts and legal pages, empty Quran/Anasheed tiles, download size, KG1/KG2 curriculum map.
 
+**Updates, evening of 2026-12-24**
+- **Live:** the dictionary translates whole sentences (checked on the demo: no errors).
+- **Chinese voices:** all 2080 clips (703 words, their slow versions, 674 sentences) checked and uploaded to the media storage; list in `tools/chinese/recorded.json`. The Chinese world (18 levels, «اتعلّم», dictionary, card) is on branch `work/chinese-level`; its Flutter tests still have to pass before merging. No Chinese sound offline; praise lines are Arabic.
+- **Drawing lessons and «زين وسلمى وميمو»:** 37 drawing lessons and 10 episodes uploaded to the lessons storage; the app code publishes first, `lessons.json` last (`tools/drawing/`). Episodes are landscape only. Before any public release: the Wikimedia sound-effect credits list (not found yet, asked for) and the owner's look at episodes 5 and 7 (no life jackets in a boat, leaning out of a moving train).
+- **Phones:** games are now served to the built-in view from the phone itself (127.0.0.1), owner approved; not tried on a real phone.
+- **Word bank:** batches 2–5 (539 words each) and 685 feminine phrase forms sent for review; Instinct adds tashkeel before recording (file names stay as listed).
+
 ### App size rule (owner 2026-12-24: keep it fit for Google Play and the App Store)
 The 2026-12-24 AAB is 80 MB base + an 806 MB install-time pack (the limit this project has worked with is 200 MB + 1 GB). So **nothing big is added to the bundle**: new voices stream from R2, lesson and drawing videos stream, translation models (if adopted) download on first use.
 
