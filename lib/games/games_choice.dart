@@ -9,6 +9,7 @@ import '../design/picture_stage.dart';
 import '../journey/models.dart';
 import '../media/page_voice.dart';
 import '../l10n/strings.dart';
+import '../rest_screen.dart';
 import 'web_games/web_game_screen.dart';
 
 /// The first page of the Games tab (owner's picture, 2026-11-06): two big cards, «ألعاب تعليمية» (the ten-island hub) and
@@ -99,6 +100,7 @@ const String kFunGamesMorePicture = 'assets/games/fun_games_more.webp';
 Future<void> openFunGame(BuildContext context, ChildProfile? child, WebGame game) => _openGame(context, child, game);
 
 Future<void> _openGame(BuildContext context, ChildProfile? child, WebGame game) async {
+  if (await restIfTimeUp(context) || !context.mounted) return;
   final age = child?.age ?? 6;
   if (age < game.minAge) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr2('اللعبة دي لما تكبر شوية!', 'This game is for a little later!'))));

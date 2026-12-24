@@ -80,6 +80,8 @@ class _WebGameScreenState extends State<WebGameScreen> {
       _posterTimer = Timer(const Duration(seconds: 6), _hidePoster); // safety only: the game's own "ready" hides it as soon as its menu exists
     }
     SessionManager.instance.reason.addListener(_timeUp);
+    // the notifier only reports changes: time may already be up when the game is opened
+    WidgetsBinding.instance.addPostFrameCallback((_) => _timeUp());
     _start();
   }
 
