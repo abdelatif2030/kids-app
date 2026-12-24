@@ -164,14 +164,16 @@ void main() {
       expect(find.text('2:05'), findsOneWidget);
     });
 
-    test('categories: letters, words, animals, shapes, general and math; the old ids still land in the right one', () {
-      expect(kLessonCategories, ['letters', 'words', 'animals', 'shapes', 'general', 'math']);
+    test('categories: letters, words, animals, shapes, general, math, drawing and series; the old ids still land in the right one', () {
+      expect(kLessonCategories, ['letters', 'words', 'animals', 'shapes', 'general', 'math', 'drawing', 'series']);
       expect(normalizeLessonCategory('letters_numbers'), 'letters');
       expect(normalizeLessonCategory('numbers'), 'math');
       expect(normalizeLessonCategory('math'), 'math');
       expect(normalizeLessonCategory('songs'), 'general');
       expect(normalizeLessonCategory('body'), 'general');
       expect(normalizeLessonCategory('words'), 'words');
+      expect(normalizeLessonCategory('drawing'), 'drawing');
+      expect(normalizeLessonCategory('series'), 'series');
       expect(normalizeLessonCategory('nonsense'), 'general');
       expect(normalizeLessonCategory(null), 'general');
     });
