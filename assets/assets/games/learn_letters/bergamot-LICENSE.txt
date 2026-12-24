@@ -1,0 +1,3 @@
+bergamot-translator.js (unmodified) and the translation models: Mozilla, Mozilla Public License 2.0, https://mozilla.org/MPL/2.0/
+Source: https://github.com/mozilla-firefox/firefox/tree/main/toolkit/components/translations/bergamot-translator
+Includes Marian (MIT), SentencePiece (Apache-2.0), intgemm (MIT), ssplit-cpp, Emscripten runtime (MIT).
