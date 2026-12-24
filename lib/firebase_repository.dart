@@ -210,7 +210,7 @@ class FirebaseTeacherRepository implements TeacherRepository {
           },
           // Apple asks apps to revoke the Sign in with Apple token when the account is deleted. It needs the Apple key in
           // the Firebase console (docs/APPLE_SIGN_IN_SETUP.md); the account is deleted either way.
-          revokeProvider: appleCode == null && !providers.contains('apple.com')
+          revokeProvider: !providers.contains('apple.com')
               ? null
               : () async {
                   final code = appleCode;
