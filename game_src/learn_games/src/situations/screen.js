@@ -31,6 +31,8 @@ const STYLE = `
 .sit-opt{font-family:inherit;font-weight:900;font-size:calc(var(--u)*5);color:#fff;border:none;border-radius:calc(var(--u)*4);padding:calc(var(--u)*2.4) calc(var(--u)*4.5);min-height:max(56px,calc(var(--u)*13));cursor:pointer;background:linear-gradient(180deg,#9a6af0,#6a3ad0);box-shadow:0 calc(var(--u)*.9) 0 #4a2a9a;max-width:46vw}
 .sit-opt.tag{background:linear-gradient(180deg,#ffb84a,#f08a1a);box-shadow:0 calc(var(--u)*.9) 0 #a85a0a;min-width:calc(var(--u)*22);font-size:calc(var(--u)*8)}
 .sit-opt.fade{opacity:.35;transform:scale(.94)}
+.sit-choice{display:flex;align-items:center;gap:calc(var(--u)*1)}
+.sit-ear{flex:none;width:max(44px,calc(var(--u)*9));height:max(44px,calc(var(--u)*9));border-radius:50%;border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#ffd45a,#f5a01a);box-shadow:0 calc(var(--u)*.6) 0 #b8700a;font-size:calc(var(--u)*4);cursor:pointer;padding:0}
 .sit-opt.ok{background:linear-gradient(180deg,#6ae08a,#2fa85a);box-shadow:0 calc(var(--u)*.9) 0 #1a6a3a}
 .sit-ar{display:block;direction:rtl;font-weight:900;font-size:.8em;color:#6a3ad0;margin-top:calc(var(--u)*.8);line-height:1.3}
 .sit-opt .sit-ar{color:#ffe9a8;font-size:.7em}
@@ -124,17 +126,21 @@ export function playDialogue(game, lang, data, dialogueId) {
     if (isPrice) { fill(bubble, line.text, line.ar); place(line); say(line); } // the shop says the price; the child picks the tag
     else { bubble.textContent = ''; place({ who: 'kid', text: '' }, thoughtOf(ch.picture)); }
     ctl.append(h('div', { class: 'sit-hint' }, t(isPrice ? 'tag' : 'pick', lang)));
+    const btns_ = []; // the reply buttons themselves (without their listen buttons)
     const btns = ch.options.map((id) => {
       const ph = P[id], tag = isPrice ? priceOf(ph.text) : null;
       const b = h('button', { class: `sit-opt${isPrice ? ' tag' : ''}`, dir: 'ltr', onclick: () => {
-        if (id !== ch.answer) { wrongBefore = true; b.classList.add('fade'); b.disabled = true; sh.round('vocab', false, `${data.id}:${line.id}`); return; }
+        if (id !== ch.answer) { wrongBefore = true; b.classList.add('fade'); b.disabled = true; sh.round('vocab', false, `${data.id}:${line.id}`); const asked = isPrice ? line : run.lines[i - 1]; if (asked && asked.text) say(asked); return; } // hear the question again
         if (!isPrice) { fill(bubble, line.text, line.ar); place(line); say(line); }
         sh.round('vocab', !wrongBefore, `${data.id}:${line.id}`);
         sh.sound.play('tap');
-        btns.forEach((x) => { x.disabled = true; }); b.classList.add('ok');
+        (isPrice ? btns : btns_).forEach((x) => { x.disabled = true; }); b.classList.add('ok');
         ctl.replaceChildren(nextBtn(step));
       } }, ...(isPrice ? [`${tag}`] : [ph.text, ...(ph.ar && lang !== 'ar' ? [h('span', { class: 'sit-ar' }, ph.ar)] : [])]));
-      return b;
+      if (isPrice) return b;
+      btns_.push(b);
+      // a child who cannot read yet listens to a reply before choosing it
+      return h('span', { class: 'sit-choice' }, h('button', { class: 'sit-ear', 'aria-label': 'listen', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(ph); } }, '🔊'), b);
     });
     ctl.append(...btns);
   }

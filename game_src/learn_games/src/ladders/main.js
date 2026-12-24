@@ -11,6 +11,7 @@ import { makeItem } from '../kit/toys3d.js';
 import { NUMBERS } from '../kit/words.js';
 import { bakeScene, mergeRigid } from '../kit/bake.js';
 import { Race, BOARDS, LAST, cellXY } from './sim.js';
+import { idleHint, screenPoints } from '../kit/idlehint.js';
 
 const TEXT = {
   title: ['السلالم والزلاجات', 'Ladders & Slides'],
@@ -266,6 +267,7 @@ class Game {
     });
     this._onKey = (e) => { if ((e.key === 'Enter' || e.key === ' ') && this.mode === 'wait') { e.preventDefault(); this._roll(); } };
     window.addEventListener('keydown', this._onKey);
+    idleHint(this.sh.root, () => (this.mode === 'wait' ? screenPoints(this.camera, [this.die], THREE.Vector3) : []));
   }
 
   // ---- flow ---------------------------------------------------------------------------------------------------------

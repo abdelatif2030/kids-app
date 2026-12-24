@@ -34,7 +34,7 @@ const MOUTH = new THREE.Vector3(0, 1.9, -0.2);
 
 class Game {
   constructor(el, cfg, post) {
-    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_FARM });
+    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_FARM, adapt: true });
     if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.st = new Stage(sh, { bg: 0xbfe8ff, ground: 0x8ad070, fov: 40, box: [6.6, 4.1], dir: [0, 0.5, 1], target: [0, 1.5, 0.3] });
@@ -117,7 +117,7 @@ class Game {
   }
 
   _start() {
-    this.play = new AnimalsPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
+    this.play = new AnimalsPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9), this.sh.due());
     const sh = this.sh;
     sh.clear();
     this.lightDots = sh.topBar(this.play.targets.length, '🥕');

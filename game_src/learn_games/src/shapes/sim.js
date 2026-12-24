@@ -8,6 +8,7 @@
 import { rng } from '../maze/sim.js';
 
 import { SHAPES_ALL, SHAPE_COLORS } from '../letters/shapes_all.js';
+import { bringDue } from '../kit/learner.js';
 
 // 2026-12-17: thirteen shapes and seven colours (was five and five). Every question and every «ده/دي ...» sentence of these
 // shapes and colours already has a recording (the letters game asks them too). The shapes sit on a board of five outlines;
@@ -75,6 +76,22 @@ export function makeRounds(age, seed, board = boardFor(age, seed)) {
   return out;
 }
 
+/**
+ * [targets] with up to two missed ones brought back. [due] holds what the game reports for a question: "shape" or
+ * "shape-colour". Only what this board and age can ask comes back.
+ */
+export function reviewTargets(targets, due, age, board) {
+  const shapes = age <= 4 ? board.slice(0, 3) : board;
+  const colors = colorsFor(age).map((c) => c.id);
+  const ids = targets.map((t) => `${t.shape}-${t.color}`);
+  // a shape missed without its colour keeps the colour of the round it replaces
+  const allowed = shapes.flatMap((s) => [s, ...colors.map((c) => `${s}-${c}`)]);
+  return bringDue(ids, due, allowed).map((id, i) => {
+    const [shape, color] = id.split('-');
+    return { shape, color: color || targets[i].color };
+  });
+}
+
 /** The tiles of one round: [{id, shape, color}], exactly one of them is the answer. */
 export function tilesOf(age, target, seed, board = BOARDS.basic, colorless = false) {
   const r = rng(seed);
@@ -111,12 +128,12 @@ export function tilesOf(age, target, seed, board = BOARDS.basic, colorless = fal
 }
 
 export class ShapesPlay {
-  constructor(age, seed = Date.now()) {
+  constructor(age, seed = Date.now(), due = []) {
     this.age = age;
     this.seed = seed;
     this.board = boardFor(age, seed);
     this.colorless = boardIsColorless(this.board);
-    this.targets = makeRounds(age, seed, this.board);
+    this.targets = reviewTargets(makeRounds(age, seed, this.board), due, age, this.board);
     this.round = 0;
     this.misses = 0;
   }

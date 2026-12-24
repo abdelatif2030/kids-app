@@ -10,6 +10,7 @@ import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { bakeScene, mergeRigid } from '../kit/bake.js';
 import { Hunt, clueText } from './sim.js';
+import { idleHint, screenPoints } from '../kit/idlehint.js';
 
 const TEXT = {
   title: ['كنز الجزيرة', 'Island Treasure'],
@@ -36,7 +37,7 @@ const CELL = 1.5;
 
 class Game {
   constructor(el, cfg, post) {
-    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_ISLAND });
+    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_ISLAND, adapt: true });
     if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.en = sh.T.lang === 'en';
@@ -234,6 +235,7 @@ class Game {
       } else if ((e.key === 'Enter' || e.key === ' ') && this.cursor != null) { e.preventDefault(); this._dig(this.cursor); }
     };
     window.addEventListener('keydown', this._onKey);
+    idleHint(this.sh.root, () => (this.mode === 'wait' ? screenPoints(this.camera, this.tiles.filter((_, i) => i % 6 === 0), THREE.Vector3) : []));
   }
 
   // ---- flow ---------------------------------------------------------------------------------------------------------
