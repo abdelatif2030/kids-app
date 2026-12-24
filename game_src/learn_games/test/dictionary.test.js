@@ -1,7 +1,7 @@
 // «القاموس» (owner 2026-12-24): the search works in both directions (Arabic ↔ the language), with the ways a child writes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normAr, normLatin, indexEntry, search, findSentences, wordByWord } from '../src/dict/search.js';
+import { normAr, normLatin, indexEntry, search, findSentences } from '../src/dict/search.js';
 
 const E = [
   { text: 'cat', ar: 'القطة' }, { text: 'catfish', ar: 'سمكة القرموط' }, { text: 'die Katze', ar: 'القطة' },
@@ -32,14 +32,4 @@ test('the best match comes first and nothing typed finds nothing', () => {
   assert.deepEqual(texts('cat').slice(0, 2), ['cat', 'catfish']);
   assert.deepEqual(texts('  '), []);
   assert.deepEqual(texts('zzz'), []);
-});
-
-test('a typed sentence: the ready translation when there is one, else the words one by one', () => {
-  const pairs = [{ ar: 'أنا عاوز أطير.', text: 'I want to fly.' }, { ar: 'القطة نايمة.', text: 'The cat is sleeping.' }];
-  assert.deepEqual(findSentences(pairs, 'انا عاوز اطير').map((p) => [p.text, p.exact]), [['I want to fly.', true]]);
-  assert.equal(findSentences(pairs, 'I want to fly')[0].ar, 'أنا عاوز أطير.');
-  assert.deepEqual(findSentences(pairs, 'قطة'), []);
-  const parts = wordByWord(E, 'والقطة في شارع');
-  assert.deepEqual(parts.map((p) => [p.typed, p.entry && p.entry.text]), [['والقطة', 'cat'], ['في', null], ['شارع', 'Straße']]);
-  assert.equal(wordByWord(E, 'ice cream cat')[0].entry.text, 'ice cream');
 });

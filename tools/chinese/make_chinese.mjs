@@ -18,12 +18,15 @@ const ZH = new Map();
 for (const ln of fs.readFileSync(here('./zh_words.txt'), 'utf8').split('\n')) { if (!ln.trim()) continue; const [i, w, py, g] = ln.split('|'); ZH.set(Number(i), { w: w.trim(), py: py.trim(), g: g.trim() }); }
 
 const sentence = (w, g) => ({ F: `这是我${w}。`, U: `这是${w}。`, C: `这是${w}。`, D: `今天是${w}。`, M: `现在是${w}。`, R: `我${w}。`, P: `球${w}。`, A: `我很${w}。`, A2: `今天很${w}。`, '-': '' })[g] ?? `这是一${g}${w}。`; // numbers need no sentence (review of 2026-12-24)
+// Arabic names that must be fuller than in the English list (needs its own Arabic clip)
+const AR_FIX = { 'ringed planet': 'كوكب بحلقة' };
 const rows = [];
 EN.forEach((e, i) => {
   if (e.cat.startsWith('letters')) return;
   const z = ZH.get(i);
   if (!z) throw new Error(`no Chinese for row ${i} ${e.en}`);
   const row = { ...e, eng: e.eng !== undefined ? e.eng : e.en, en: z.w, w: z.w, py: z.py, s: sentence(z.w, z.g), lang: 'zh' };
+  if (AR_FIX[e.en]) row.ar = AR_FIX[e.en];
   if (z.g === 'D' || e.cat === 'months') row.ch = z.w;
   else if (row.ch !== undefined) row.ch = z.w;
   rows.push(row);

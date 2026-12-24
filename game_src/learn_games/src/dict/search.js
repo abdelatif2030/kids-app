@@ -54,8 +54,7 @@ export function search(entries, query, limit = 60) {
 }
 
 // ---- translating what was typed (owner 2026-12-24: «أنا عاوز أطير» shows its translation) --------------------------------------------------
-// Offline and honest: a whole sentence is shown only when the app has it (ready, human-shaped sentences); otherwise the words it knows are
-// shown one by one, labelled as word by word, never passed off as a translation.
+// A sentence the app already has is shown with its translation; any other sentence goes to the on-device translator (machine.js).
 
 /** The words of a normalised side, without punctuation. */
 const tokens = (s) => s.replace(/[.,!?؟،؛:"«»()…¡¿。！？，]/g, ' ').split(/\s+/).filter(Boolean);
@@ -77,33 +76,4 @@ export function findSentences(pairs, query, limit = 6) {
   }
   hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return hits.slice(0, limit).map((h) => ({ ...h[2], exact: h[0] === 0 }));
-}
-
-/** The words of a typed sentence one by one: [{ typed, entry|null }] (longest phrase first; Arabic may carry و / ب / ل in front). */
-export function wordByWord(entries, query) {
-  const raw = String(query || '').trim();
-  const arabic = AR.test(raw);
-  const typed = tokens(raw);
-  if (typed.length < 2) return [];
-  const key = (e) => (arabic ? e._ar : e._lat);
-  const map = new Map();
-  for (const e of entries) if (key(e) && !map.has(key(e))) map.set(key(e), e);
-  const look = (words) => {
-    const s = (arabic ? normAr : normLatin)(words.join(' '));
-    if (map.has(s)) return map.get(s);
-    // «تفاح» finds «التفاحة»
-    if (arabic && words.length === 1 && map.has(`${s}ه`)) return map.get(`${s}ه`);
-    if (arabic && words.length === 1) for (const cut of [s.replace(/^[وفبل](?=.{2})/, ''), s.replace(/^(?:وال|بال|فال|لل)(?=.{2})/, '')]) if (map.has(cut)) return map.get(cut);
-    return null;
-  };
-  const out = [];
-  for (let i = 0; i < typed.length;) {
-    let n = Math.min(3, typed.length - i);
-    let hit = null;
-    for (; n > 0; n--) { hit = look(typed.slice(i, i + n)); if (hit) break; }
-    if (!hit) n = 1;
-    out.push({ typed: typed.slice(i, i + n).join(' '), entry: hit });
-    i += n;
-  }
-  return out;
 }

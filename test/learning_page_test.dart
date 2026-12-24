@@ -124,6 +124,16 @@ void main() {
     expect({for (final g in all.values) g.storeKey}.length, 5);
   });
 
+  test('«القاموس» is registered for every language (its own bundled page, dictionary mode)', () {
+    for (final lang in ['ar', 'en', 'de', 'fr', 'it']) {
+      final g = kDictionaries[lang]!;
+      expect(g.learnLang, lang);
+      expect(g.learnMode, 'dict');
+      expect(kLearnWebGames.values, contains(g));
+      expect(File('${g.base}index.html').existsSync(), isTrue);
+    }
+  });
+
   testWidgets('a language leads to two options: levels and «اتعلّم»; both are tappable', (t) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     for (final lang in ['en', 'de', 'fr', 'it']) {

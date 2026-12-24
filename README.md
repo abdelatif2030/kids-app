@@ -35,6 +35,14 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 | Competitors in Egypt, prices, payments, gaps | Research running (earlier general one: `docs/COMPETITIVE_GAP_2026-12-18.md`) | `D:\dev-work\research\` |
 | Remaining educational videos, colouring books, the series «لفة ولفة» | Asked Instinct (REQUEST_24). Videos on R2 now: 32, all with portrait and landscape | |
 | New drawing videos «Approved Batch 2» | Added to the drawing-section work | |
+| Cartoon series «زين وسلمى وميمو» (10 episodes on Drive) | Being checked, then added to the Cartoons section | drawing-section work |
+
+**Updates, later the same afternoon**
+- **Published 13:35:** story text fits small phones, stories S02/S03, quarter hours, long vowels and tanween. Live demo checked: opens with no console errors (7 s first load), letters game opens in 5 s.
+- **Dictionary data:** 3012 new words and 1523 ready sentences (`tools/dictionary/`, built into `assets/games/learn_voice/dict_words.js`, 826 KB, loaded only by the dictionary). Words without a recording say «الصوت لسه بيتسجل». Machine-written; only the first 868 words had a second review; feelings are in the masculine form.
+- **Voices:** batch 1 v2 and the rest of the word bank sent to Instinct (about 17,900 word clips, 10,300 example sentences, 8,700 phrase clips). Instinct records only after reviewing the text.
+- **Translator for any sentence:** Mozilla Bergamot works offline after a one-time download (Arabic↔English about 53 MB). Models uploaded to the media storage (`translator/v1/`). To be offered behind the grown-up gate only: machine translation can turn harmless words into vulgar ones.
+- **Competitors:** `docs/COMPETITORS_EGYPT_2026-12-24.md` (Egypt prices: about 50–260 EGP a month). Suggested price 99.99 monthly / 599.99 yearly is a suggestion, not decided. Main gaps: real-phone test, store accounts and legal pages, empty Quran/Anasheed tiles, download size, KG1/KG2 curriculum map.
 
 ### App size rule (owner 2026-12-24: keep it fit for Google Play and the App Store)
 The 2026-12-24 AAB is 80 MB base + an 806 MB install-time pack (the limit this project has worked with is 200 MB + 1 GB). So **nothing big is added to the bundle**: new voices stream from R2, lesson and drawing videos stream, translation models (if adopted) download on first use.

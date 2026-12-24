@@ -851,7 +851,22 @@ final WebGame kLearnAnimals = WebGame(
 );
 
 /// Rebuilt learning games, by their old game id.
-final Map<String, WebGame> kLearnWebGames = {for (final g in [kLearnMaze, kLearnSort, kLearnTreasure, kLearnDay, kLearnLadders, kLearnBall, kLearnPattern, kLearnLetters, kLearnCounting, kLearnShapes, kLearnAnimals, kLearnEnglish, kLearnGerman, kLearnFrench, kLearnItalian, kLearnBasicsAr, kLearnBasicsEn, kLearnBasicsDe, kLearnBasicsFr, kLearnBasicsIt]) g.learnId!: g};
+/// «القاموس — مرجع كل الكلمات» (owner 2026-12-24): search and translate, Arabic ↔ the language of the world it was opened from. Nothing is
+/// scored: it never completes, so it gives no star.
+WebGame _dictionary(String lang) => WebGame(
+  id: 'dictionary_$lang',
+  folder: 'learn_letters',
+  global: 'LearnLetters',
+  storeKey: 'dictionary_$lang',
+  minAge: 1,
+  title: () => tr2('القاموس', 'Dictionary'),
+  learnId: 'dictionary_$lang',
+  learnLang: lang,
+  learnMode: 'dict',
+);
+final Map<String, WebGame> kDictionaries = {for (final l in ['ar', 'en', 'de', 'fr', 'it']) l: _dictionary(l)};
+
+final Map<String, WebGame> kLearnWebGames = {for (final g in [kLearnMaze, kLearnSort, kLearnTreasure, kLearnDay, kLearnLadders, kLearnBall, kLearnPattern, kLearnLetters, kLearnCounting, kLearnShapes, kLearnAnimals, kLearnEnglish, kLearnGerman, kLearnFrench, kLearnItalian, kLearnBasicsAr, kLearnBasicsEn, kLearnBasicsDe, kLearnBasicsFr, kLearnBasicsIt, ...kDictionaries.values]) g.learnId!: g};
 
 /// Lets the screen ask the running game page to step back INSIDE the game first (owner 2026-11-22): the view sets [tryBack] while it is alive.
 /// It answers true when the page handled it (paused, returned to the game's menu or level list) and false when the game is at its main menu.

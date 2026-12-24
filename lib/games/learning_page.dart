@@ -401,6 +401,35 @@ class _LearnModeScreenState extends State<LearnModeScreen> {
     Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => learnWebGameScreen(_basics, child.id, child.age)));
   }
 
+  void _openDictionary() {
+    LearnPickVoice.stop();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => learnWebGameScreen(kDictionaries[lang]!, child.id, child.age)));
+  }
+
+  /// The search pill above the two options.
+  Widget _searchPill(bool short) => Semantics(
+    button: true,
+    label: 'القاموس، مرجع كل الكلمات والترجمة',
+    child: InkWell(
+      key: const ValueKey('learn_mode_search'),
+      borderRadius: BorderRadius.circular(40),
+      onTap: _openDictionary,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48),
+        padding: EdgeInsets.symmetric(horizontal: 20, vertical: short ? 6 : 10),
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(40), border: Border.all(color: const Color(0xFF7C5CFF), width: 3), boxShadow: const [BoxShadow(color: Color(0x44000000), blurRadius: 8, offset: Offset(0, 4))]),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.search_rounded, size: 28, color: Color(0xFF7C5CFF)),
+            const SizedBox(width: 8),
+            Text('القاموس — مرجع كل الكلمات والترجمة', style: TextStyle(fontSize: short ? 17 : 21, fontWeight: FontWeight.w900, color: const Color(0xFF3B2A7A))),
+          ]),
+        ),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final own = _own[lang]!;
@@ -416,7 +445,7 @@ class _LearnModeScreenState extends State<LearnModeScreen> {
             final w = ((box.maxWidth - 56 - gapW) / 2).clamp(110.0, 300.0);
             final ribbonH = short ? 44.0 : 96.0;
             final bottomRoom = short ? 34.0 : 20.0;
-            final gapsH = (short ? 28.0 : 64.0) + bottomRoom;
+            final gapsH = (short ? 28.0 : 64.0) + bottomRoom + (short ? 54.0 : 72.0); // + the search pill
             final optionsH = short ? 200.0 : 360.0;
             final logoH = (box.maxHeight - ribbonH - gapsH - optionsH).clamp(short ? 54.0 : 100.0, 380.0);
             final logoW = (logoH / 0.78) < box.maxWidth * 0.62 ? logoH / 0.78 : box.maxWidth * 0.62;
@@ -430,7 +459,9 @@ class _LearnModeScreenState extends State<LearnModeScreen> {
                       AppLogo(width: logoW),
                       const SizedBox(height: 4),
                       _titleRibbon(_ar.$5, short || lang == 'ar' ? '' : own.$1, bigSize: short ? 20 : wide ? 32 : 22),
-                      SizedBox(height: short ? 10 : wide ? 22 : 14),
+                      SizedBox(height: short ? 6 : 12),
+                      _searchPill(short),
+                      SizedBox(height: short ? 8 : wide ? 16 : 10),
                       Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                         _option(key: const ValueKey('learn_mode_levels'), width: w, short: short, art: _levelsArt(short ? 56 : 92), emoji: '🎮', title: _ar.$1, title2: own.$2, sub: _ar.$2, color: const Color(0xFF3D8BFF), onTap: _openLevels),
                         SizedBox(width: gapW),
