@@ -27,7 +27,24 @@ class ParentSettings {
   /// Tests: replace the secure storage (for example with one that always fails).
   void useStorageForTest(FlutterSecureStorage storage) => _secure = _PinStore(storage);
 
-  Future<bool> hasPin() async => await _secure.read(key: 'pin_hash') != null;
+  /// True also when a PIN is known to exist but cannot be read right now: never offer to create a new one then.
+  Future<bool> hasPin() async {
+    try {
+      return await _secure.read(key: 'pin_hash') != null;
+    } on PinStoreUnavailable {
+      return true;
+    }
+  }
+
+  /// The stored PIN cannot be read at the moment (locked, try again).
+  Future<bool> pinUnavailable() async {
+    try {
+      await _secure.read(key: 'pin_hash');
+      return false;
+    } on PinStoreUnavailable {
+      return true;
+    }
+  }
 
   Future<void> setPin(String pin) async {
     final salt = base64Encode(List.generate(16, (_) => Random.secure().nextInt(256)));
@@ -44,6 +61,14 @@ class ParentSettings {
   /// Seconds left on a lockout after too many wrong tries, or 0. Setting the phone's clock BACK does not shorten it: if the
   /// clock is earlier than the moment the lock began, the whole lock counts again.
   Future<int> lockedSecondsLeft() async {
+    try {
+      return await _lockedSecondsLeft();
+    } on PinStoreUnavailable {
+      return 0;
+    }
+  }
+
+  Future<int> _lockedSecondsLeft() async {
     final until = int.tryParse(await _secure.read(key: 'pin_locked_until') ?? '');
     if (until == null) return 0;
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -54,6 +79,14 @@ class ParentSettings {
   }
 
   Future<bool> verifyPin(String pin) async {
+    try {
+      return await _verifyPin(pin);
+    } on PinStoreUnavailable {
+      return false;
+    }
+  }
+
+  Future<bool> _verifyPin(String pin) async {
     if (await lockedSecondsLeft() > 0) return false;
     final salt = await _secure.read(key: 'pin_salt');
     final hash = await _secure.read(key: 'pin_hash');
@@ -63,8 +96,12 @@ class ParentSettings {
       await _secure.delete(key: 'pin_lockouts');
       if (!v2) {
         // An older PIN (single SHA-256) is upgraded to the stretched hash the first time it is entered correctly.
-        await _secure.write(key: 'pin_hash', value: pinHashV2(salt, pin));
-        await _secure.write(key: 'pin_v', value: '2');
+        try {
+          await _secure.write(key: 'pin_hash', value: pinHashV2(salt, pin));
+          await _secure.write(key: 'pin_v', value: '2');
+        } on PinStoreUnavailable {
+          // the PIN was right; upgrade it another time
+        }
       }
       return true;
     }
@@ -146,44 +183,52 @@ bool constantTimeEquals(String a, String b) {
   return d == 0;
 }
 
+/// The secure storage failed and a PIN is known to live there.
+class PinStoreUnavailable implements Exception {
+  const PinStoreUnavailable();
+}
+
+/// Secure storage, with ordinary preferences only for a device where no PIN was ever kept securely (a web page without
+/// HTTPS). One storage error never switches stores: every call tries the secure storage again.
 class _PinStore {
   final FlutterSecureStorage _storage;
   _PinStore(this._storage);
-  bool _broken = false;
+
+  /// Set once a PIN has been seen in secure storage here. From then on a storage error means «locked, try again».
+  static const _marker = 'pin_in_secure_storage';
 
   static String _k(String key) => 'sec_$key';
 
   Future<String?> read({required String key}) async {
-    if (!_broken) {
-      try {
-        return await _storage.read(key: key);
-      } catch (_) {
-        _broken = true;
-      }
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      final v = await _storage.read(key: key);
+      if (v != null && key == 'pin_hash') await prefs.setBool(_marker, true);
+      return v ?? prefs.getString(_k(key));
+    } catch (_) {
+      if (prefs.getBool(_marker) ?? false) throw const PinStoreUnavailable();
+      return prefs.getString(_k(key));
     }
-    return (await SharedPreferences.getInstance()).getString(_k(key));
   }
 
   Future<void> write({required String key, required String value}) async {
-    if (!_broken) {
-      try {
-        await _storage.write(key: key, value: value);
-        return;
-      } catch (_) {
-        _broken = true;
-      }
+    final prefs = await SharedPreferences.getInstance();
+    try {
+      await _storage.write(key: key, value: value);
+      if (key == 'pin_hash') await prefs.setBool(_marker, true);
+      await prefs.remove(_k(key));
+    } catch (_) {
+      final isPin = key == 'pin_hash' || key == 'pin_salt' || key == 'pin_v';
+      if (isPin && (prefs.getBool(_marker) ?? false)) throw const PinStoreUnavailable();
+      await prefs.setString(_k(key), value);
     }
-    await (await SharedPreferences.getInstance()).setString(_k(key), value);
   }
 
   Future<void> delete({required String key}) async {
-    if (!_broken) {
-      try {
-        await _storage.delete(key: key);
-        return;
-      } catch (_) {
-        _broken = true;
-      }
+    try {
+      await _storage.delete(key: key);
+    } catch (_) {
+      // nothing secure to delete
     }
     await (await SharedPreferences.getInstance()).remove(_k(key));
   }

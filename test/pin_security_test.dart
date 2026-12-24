@@ -4,6 +4,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_app/parent_settings.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 String hex(String b64) => base64Decode(b64).map((x) => x.toRadixString(16).padLeft(2, '0')).join();
 
@@ -20,7 +21,10 @@ void main() {
   });
 
   group('parent PIN', () {
-    setUp(() => FlutterSecureStorage.setMockInitialValues({}));
+    setUp(() {
+      SharedPreferences.setMockInitialValues({});
+      FlutterSecureStorage.setMockInitialValues({});
+    });
 
     test('a new PIN verifies, a wrong one does not, and it is stored stretched', () async {
       final s = ParentSettings.instance;
