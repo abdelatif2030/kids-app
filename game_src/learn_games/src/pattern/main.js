@@ -9,6 +9,7 @@ import { polish } from '../kit/realism.js';
 import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { PatternPlay, BEADS } from './sim.js';
+import { idleHint, screenPoints } from '../kit/idlehint.js';
 
 const TEXT = {
   title: ['كمّل النمط', 'Complete the Pattern'],
@@ -29,7 +30,7 @@ const NOTES = [72, 76, 79, 84, 88, 91];
 
 class Game {
   constructor(el, cfg, post) {
-    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_BEADS });
+    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_BEADS, adapt: true });
     if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -141,6 +142,7 @@ class Game {
       else if (/^[1-3]$/.test(e.key)) this._pick(this.options[Number(e.key) - 1].id);
     };
     window.addEventListener('keydown', this._onKey);
+    idleHint(this.sh.root, () => (this.mode === 'wait' ? screenPoints(this.camera, this.options.map((o) => o.hit), THREE.Vector3) : []));
   }
 
   // ---- flow ---------------------------------------------------------------------------------------------------------

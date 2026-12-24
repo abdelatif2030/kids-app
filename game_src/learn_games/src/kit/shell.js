@@ -4,6 +4,8 @@
 // English when the app is in English and boy/girl wording. Nothing is downloaded except the app's own fonts.
 import { Sound } from './sound.js';
 import { Voice } from './voice.js';
+import { levelAge, nextOffset, noteAnswer } from './learner.js';
+import { celebrate } from './celebrate.js';
 
 export function h(tag, attrs = {}, ...kids) {
   const e = document.createElement(tag);
@@ -88,7 +90,8 @@ const CSS = `
 export class Shell {
   /**
    * @param el the container. @param cfg the app's config ({lang, age, gender, save, done, base}).
-   * @param post the app channel. @param opts {id, text, theme, mark (emoji for a round), rounds}
+   * @param post the app channel. @param opts {id, text, theme, mark (emoji for a round), rounds,
+   * adapt (true: the difficulty follows the child, see learner.js)}
    */
   constructor(el, cfg, post, opts) {
     this.el = el;
@@ -103,6 +106,10 @@ export class Shell {
     this.base = this.cfg.base || './';
     this.done = !!this.cfg.done;
     this.save = this.cfg.save && typeof this.cfg.save === 'object' ? { ...this.cfg.save } : {};
+    // the answers of the set being played (first try right or not), for the difficulty of the next one
+    this._set = { n: 0, ok: 0 };
+    this._ownAge = { age: this.age, ageFull: this.ageFull };
+    if (opts.adapt) this._applyOffset();
     this.sound = new Sound(opts.theme);
     if (opts.musicOnly) { this.sound.musicOnly = true; this.opts.voice = false; }
     // the recorded voice: its list of clips loads now, while the title card shows
@@ -130,6 +137,25 @@ export class Shell {
   }
 
   t(k) { return this.T.t(k); }
+
+  /** The difficulty that follows the child: the age the game's levels are picked with. */
+  _applyOffset() {
+    this.ageFull = levelAge(this._ownAge.ageFull, this.save.adj);
+    this.age = Math.min(6, Math.max(2, levelAge(this._ownAge.age, this.save.adj)));
+  }
+
+  /** What was missed lately and should come back (ids as the game passes them to round()). */
+  due() { return Array.isArray(this.save.due) ? this.save.due : []; }
+
+  /** A set is over: the next one is a step harder, easier or the same. Nothing is shown and nothing is taken away. */
+  endSet() {
+    const { n, ok } = this._set;
+    this._set = { n: 0, ok: 0 };
+    if (!n) return;
+    this.save.adj = nextOffset(this.save.adj, ok, n);
+    if (this.opts.adapt) this._applyOffset();
+    this.saveNow();
+  }
 
   /** The child's chosen hero decides the wording (boy / girl), whatever the profile says. */
   setGender(g) {
@@ -163,8 +189,17 @@ export class Shell {
     this.voice.say(text, onEach, onDone);
   }
   /** One answer, for the parent dashboard (skill null = nothing recorded). */
-  round(skill, correct, detail) { if (skill) this.post({ type: 'round', skill, correct: !!correct, detail: detail == null ? null : String(detail) }); }
-  complete() { this.post({ type: 'complete' }); }
+  round(skill, correct, detail) {
+    if (!skill) return;
+    // a game calls this once per question: right only when it was right at the first try, else once at the first miss
+    this._set.n++;
+    if (correct) this._set.ok++;
+    this.save.due = noteAnswer(this.save.due, detail, !!correct);
+    this.post({ type: 'round', skill, correct: !!correct, detail: detail == null ? null : String(detail) });
+  }
+  complete() { this.post({ type: 'complete' }); this.endSet(); }
+  /** Confetti over the whole game (the end of a set). */
+  celebrate() { celebrate(this.root); }
   saveNow() { this.post({ type: 'save', save: JSON.parse(JSON.stringify(this.save)) }); }
   exit() { this.saveNow(); this.post({ type: 'exit' }); }
 
@@ -220,6 +255,7 @@ export class Shell {
     const first = !this.done;
     this.done = true;
     this.sound.play('win');
+    this.celebrate();
     setTimeout(() => this.sound.play('star'), 900);
     this.speak(first ? `${this.t('greatSay')} ${this.t('newStarSay')}` : this.t('doneAgain'));
     const again = h('button', { class: 'lk-btn', onclick: () => { this.sound.play('tap'); onAgain(); } }, '↻ ', this.t('again'));

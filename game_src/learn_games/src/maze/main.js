@@ -12,6 +12,7 @@ import { THEME_GARDEN } from '../kit/sound.js';
 // a clear, calm music-box tune for the maze (no shaker, a bell lead, a little slower)
 const THEME_MAZE = { ...THEME_GARDEN, tempo: 100, lead: 'bell', shaker: false };
 import { MazeSet, N, E, S, W, DX, DY } from './sim.js';
+import { idleHint, screenPoints } from '../kit/idlehint.js';
 
 const TEXT = {
   title: ['الفأر والجبنة', 'Mouse and Cheese'],
@@ -270,6 +271,8 @@ class Game {
 
   _bind() {
     const root = this.sh.root;
+    // every open way from where the mouse stands (never only the right one)
+    idleHint(root, () => (this.mode === 'play' && this.set ? screenPoints(this.camera, this.set.maze.exits(this.set.x, this.set.y).map((d) => this.cell(this.set.x + DX[d], this.set.y + DY[d])), THREE.Vector3) : []));
     let start = null;
     root.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button') || e.target.closest('.lk-dim')) return;

@@ -29,7 +29,7 @@ const THEME_SHAPES = {
 
 class Game {
   constructor(el, cfg, post) {
-    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_SHAPES });
+    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_SHAPES, adapt: true });
     if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.st = new Stage(sh, { bg: 0xffe9f4, ground: 0xf0c8d8, fov: 40, box: [6.4, 3.9], dir: [0, 0.3, 1], target: [0, 2.0, 0] });
@@ -120,7 +120,7 @@ class Game {
   }
 
   _start() {
-    this.play = new ShapesPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
+    this.play = new ShapesPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9), this.sh.due());
     this._setBoard(this.play.board);
     const sh = this.sh;
     sh.clear();

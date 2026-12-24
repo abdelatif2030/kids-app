@@ -3,6 +3,7 @@
 // confetti, and the draw loop. A game adds its own models and calls `onFrame`.
 import * as THREE from 'three';
 import { polish } from './realism.js';
+import { idleHint, screenPoints } from './idlehint.js';
 
 export function canvasTex(w, hh, draw, repeat) {
   const c = document.createElement('canvas');
@@ -67,6 +68,7 @@ export class Stage {
     this.resize(sh.w, sh.h);
     this._bind();
     this._loop();
+    this._stopHint = idleHint(sh.root, () => (this.mode === 'wait' ? screenPoints(this.camera, this.picks.map((p) => p.hit), THREE.Vector3) : []));
   }
 
   add(...o) { this.scene.add(...o); return o[0]; }
@@ -165,6 +167,7 @@ export class Stage {
 
   dispose() {
     cancelAnimationFrame(this._raf);
+    this._stopHint();
     window.removeEventListener('keydown', this._key);
     this.sh.root.removeEventListener('pointerup', this._up);
     this.renderer.dispose();

@@ -19,7 +19,7 @@ const SEAM_X = 14.5;
 import { shapeGeo } from '../kit/shapes3d.js';
 import { colorOf } from './colors.js';
 import { NUMBERS } from '../kit/words.js';
-import { LEVELS, ALL_LEVELS, EVERY_LEVEL, ARABIC_LEVELS, TOPIC_LEVELS, LevelPlay, levelsFor, cheer } from './levels.js';
+import { LEVELS, ALL_LEVELS, EVERY_LEVEL, ARABIC_LEVELS, TOPIC_LEVELS, LevelPlay, levelsFor, cheer, WORD_THE, isVoiced } from './levels.js';
 import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS, ZH_LEVELS, skillOfLevel } from '../english/levels.js';
 import { learnSections, numberItem, sectionsForAge } from '../learn/sections.js';
 import { situationsTile, openSituations } from '../situations/screen.js';
@@ -29,7 +29,9 @@ import { gen as learnLine } from '../learn/lines.js';
 import { openDictionary } from '../dict/screen.js'; // «القاموس» (owner 2026-12-24)
 import { FreshMemory } from './fresh.js';
 import { themeForWorld } from '../kit/themes.js';
-import { ROUNDS } from './sim.js';
+import { ROUNDS, LETTERS, letterById } from './sim.js';
+import { numberWord } from './numbers.js';
+import { levelAge, nextOffset } from '../kit/learner.js';
 
 const TEXT = {
   title: ['عالم رحلتي التعليمي', 'Rehlaty Learning World'],
@@ -644,8 +646,10 @@ class Game {
         t.style.removeProperty('--k');
         let k = 1;
         // measure the text itself (a Range), because the label's box can be squeezed while its text still runs out of the card
-        const textBottom = () => { let m = 0; for (const e of t.querySelectorAll('.lw-bi em,.lw-bi small,span')) { const r = document.createRange(); r.selectNodeContents(e); m = Math.max(m, r.getBoundingClientRect().bottom); } return m; };
-        while (textBottom() > t.getBoundingClientRect().bottom - Math.max(8, t.clientHeight * 0.1) && k > 0.45) { k -= 0.05; t.style.setProperty('--k', k.toFixed(2)); }
+        const textBox = () => { let bottom = 0, wide = 0; for (const e of t.querySelectorAll('.lw-bi em,.lw-bi small,span')) { const r = document.createRange(); r.selectNodeContents(e); const b = r.getBoundingClientRect(); bottom = Math.max(bottom, b.bottom); wide = Math.max(wide, b.width); } return { bottom, wide }; };
+        // too tall, or one long word sticking out of the sides (a word is never broken in the middle)
+        const tooBig = () => { const b = textBox(); return b.bottom > t.getBoundingClientRect().bottom - Math.max(8, t.clientHeight * 0.1) || b.wide > t.clientWidth * 0.96; };
+        while (tooBig() && k > 0.45) { k -= 0.05; t.style.setProperty('--k', k.toFixed(2)); }
       }
       return true;
     };
@@ -1068,6 +1072,41 @@ class Game {
     this.rackItems = [];
     this._showStand(null);
     this.st.setPicks([], null);
+    this._strip(null);
+  }
+
+  /** The empty boxes of a word to build or numbers to put in order (under the top bar; the question sign is at the bottom). */
+  _strip(r) {
+    if (this.strip) { this.strip.remove(); this.strip = null; }
+    if (!r || !r.seq) return;
+    this.strip = h('div', { class: `lw-strip${r.stairs ? ' stairs' : ''}` }, ...r.seq.map((v, i) => h('i', { style: `--h:${r.stairs ? i : 0}` }, h('b', {}, r.ghost ? String(v) : ''))));
+    this.strip.style.direction = r.ltr || this.sh.T.lang === 'en' ? 'ltr' : 'rtl';
+    this.sh.layer.append(this.strip);
+  }
+
+  /** One good tap inside an exercise that is not finished yet (a letter placed, a pair matched, a first tile chosen). */
+  _exerciseStep(id, ev) {
+    const o = this.opts.get(id);
+    const x = o.o;
+    const name = x.kind === 'number' ? numberWord(x.n)
+      : x.kind === 'letter' ? (LETTERS.find((l) => l.ch === x.ch) || {}).the
+        : x.kind === 'thing' && /^T_/.test(x.id) ? [letterById(x.id.slice(2)).word, WORD_THE[x.id.slice(2)]].find(isVoiced) : null;
+    this.sh.sound.play('pop');
+    if (name) this.sh.speak(name);
+    if (ev.type === 'select') { o.wig = 0.5; return; }
+    this.sh.sound.play('right');
+    this.sh.sound.play('note', PENTA[(ev.done * 2) % PENTA.length]);
+    if (ev.round.seq) this._fill(ev.round, ev.done);
+    for (const k of ev.take) { const t = this.opts.get(k); if (t) { t.gone = true; this.st.sparkle(t.g.position.clone().setY(1), 8); } }
+    this.st.setPicks([...this.opts.values()].filter((f) => !f.gone), (i) => this._tap(i));
+  }
+
+  _fill(r, done) {
+    const box = this.strip && this.strip.children[done - 1];
+    if (!box) return;
+    const v = r.seq[done - 1];
+    box.classList.add('on');
+    box.firstChild.textContent = typeof v === 'number' ? this.sh.T.num(v) : v;
   }
 
   /** Entering a level from the map: the places turn by five each visit, so the same level is somewhere else next time. */
@@ -1092,7 +1131,8 @@ class Game {
     this.firstTry = 0; // answers right at the first try in this game (the rating)
     this.learnedNow = []; // what was answered right at the first try (kept in the history)
     clearTimeout(this._endT);
-    this.play = new LevelPlay(levelId, sh.age, Math.floor(Math.random() * 1e9), this.mem, WORLD_IDS[worldIdx % WORLD_IDS.length]);
+    // the difficulty follows the child (learner.js); some rounds are exercises: match, build the word, put in order
+    this.play = new LevelPlay(levelId, levelAge(sh.age, this.save.lw.adj), Math.floor(Math.random() * 1e9), this.mem, WORLD_IDS[worldIdx % WORLD_IDS.length], { exercises: true });
     sh.clear();
     this.lightDots = sh.topBar(ROUNDS, '⭐');
     this.lightDots(0);
@@ -1139,6 +1179,7 @@ class Game {
     for (const o of this.opts.values()) this.st.scene.remove(o.g);
     this.opts.clear();
     this._showStand(r.show);
+    this._strip(r);
     const n = r.options.length;
     this.owl.act('toss');
     r.options.forEach((o, i) => this.opts.set(o.id, this._option(o, i, n)));
@@ -1182,7 +1223,10 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     const ev = this.play.tap(id);
     if (!ev) return;
     r = ev.round || r; // a «touch and hear» round takes the word of the picture that was touched
-    const o = this.opts.get(id);
+    if (ev.partial) { this._exerciseStep(id, ev); return; }
+    // in a matching exercise the picture (not the letter sign) goes to the rack
+    const kept = (r.pairs && ev.take && ev.take.find((k) => this.opts.get(k).o.kind === 'thing')) || id;
+    const o = this.opts.get(kept);
     if (!ev.ok) {
       o.wig = 0.6;
       this.sh.sound.play('bump');
@@ -1190,11 +1234,11 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       if (this.hero) this.hero.act('think');
       this._pet((p) => { p.shake = 0.7; });
       this.sh.say(this.sh.t('no'), false, 1.6);
-      if (ev.firstMiss) { this.sh.round(skillOfLevel(this.level), false, r.answer); this.mem.miss(r.key); this.save.lw.fresh = this.mem.toJSON(); }
+      if (ev.firstMiss) { this.sh.round(skillOfLevel(this.level), false, r.detail || r.answer); this.mem.miss(r.key); this.save.lw.fresh = this.mem.toJSON(); }
       setTimeout(() => this.st.mode === 'wait' && this._say(false), 900);
       return;
     }
-    if (ev.first && !r.any) { this.sh.round(skillOfLevel(this.level), true, r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
+    if (ev.first && !r.any) { this.sh.round(skillOfLevel(this.level), true, r.detail || r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
     this.mem.note(r.key, !!ev.first);
     this.save.lw.fresh = this.mem.toJSON();
     this.st.mode = 'found';
@@ -1212,7 +1256,12 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     this.owl.act(done % 2 ? 'cheer' : 'clap');
     if (this.hero) this.hero.act(done % 3 === 0 ? 'celebrate' : done % 3 === 1 ? 'giggle' : 'clap');
     this.owl.look(o.g.position.x);
-    for (const [k, x] of this.opts) if (k !== id) x.gone = true;
+    for (const [k, x] of this.opts) if (k !== kept) x.gone = true;
+    if (r.seq) {
+      this._fill(r, r.seq.length);
+      // a built word is then shown joined, as it is written
+      if (r.word) { this.strip.classList.add('word'); this.strip.replaceChildren(h('i', { class: 'on' }, h('b', {}, r.word))); }
+    }
     // the owl arranges the picture on his rack
     this._pet((p) => { p.hop = p.hopDur = 1.3; p.hungry = false; });
     this.leap = { o, t: 0, from: o.g.position.clone(), slot: this.slots[done - 1], via: this.level.mode === 'animal' && this.standItem ? STAND.clone().add(new THREE.Vector3(0, 1.1, 0.4)) : null };
@@ -1259,6 +1308,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     this.st.mode = 'end';
     sh.sound.setSuspense(false);
     this.sign.remove();
+    this._strip(null);
     const list = this._list(); // the twelve map levels, then the topic levels
     const idx = list.findIndex((l) => l.id === this.levelId);
     this.save.lw.done[this.levelId] = true;
@@ -1269,6 +1319,8 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     const stars = ft >= 7 ? 3 : ft >= 4 ? 2 : 1;
     const pts = stars * 10 + ft;
     const lw = this.save.lw;
+    lw.adj = nextOffset(lw.adj, ft, ROUNDS); // the next game is a step harder, easier or the same
+    sh.celebrate();
     lw.points = (lw.points || 0) + pts;
     lw.plays = (lw.plays || 0) + 1;
     lw.best = lw.best || {};
@@ -1518,8 +1570,9 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       if (f.o.kind === 'color') f.item.position.y = 0.95 + Math.abs(Math.sin(time * 2.2 + f.ph)) * 0.12;
       const wg = f.item && f.item.userData && f.item.userData.inner && f.item.userData.inner.userData.wings;
       if (wg) wg.scale.x = 0.55 + Math.abs(Math.sin(time * 14 + f.ph)) * 0.45;
-      f.glow.material.opacity = id === hint ? 0.55 + Math.sin(time * 6) * 0.2 : id === fid ? 0.4 : 0;
-      f.glow.material.color.setHex(id === fid ? 0x7ad0ff : 0xfff27a);
+      const chosen = !!(this.play && this.play.ex && this.play.ex.sel === id); // the first half of a pair
+      f.glow.material.opacity = chosen ? 0.8 : id === hint ? 0.55 + Math.sin(time * 6) * 0.2 : id === fid ? 0.4 : 0;
+      f.glow.material.color.setHex(chosen ? 0x60e060 : id === fid ? 0x7ad0ff : 0xfff27a);
       if (id === hint) this.owl.look(f.g.position.x);
       if (f.wig > 0) { f.wig -= dt; f.g.rotation.z = Math.sin(f.wig * 40) * 0.35 * f.wig; } else f.g.rotation.z = 0;
     }
@@ -1617,7 +1670,7 @@ const CSS = `
 .lw-pic-blur{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(18px) brightness(.9);transform:scale(1.05)}
 .lw-pic-box{position:relative}
 .lw-pic-img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
-.lw-more{position:absolute;border:calc(var(--u)*.5) solid #fff;border-radius:999px;background:linear-gradient(180deg,#ffb84a,#f08a1a);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #b8600a}
+.lw-more{position:absolute;min-height:calc(var(--u)*9);border:calc(var(--u)*.5) solid #fff;border-radius:999px;background:linear-gradient(180deg,#ffb84a,#f08a1a);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #b8600a}
 .lw-moreclose{margin-top:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*4);border:none;border-radius:999px;background:#fff;color:#5a3a9a;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3);cursor:pointer}
 .lw-card .lw-grid{max-height:70vh;overflow:auto}
 .lw-sub{font-weight:800;color:#5a3a9a;text-align:center;font-size:calc(var(--u)*2.6);margin:calc(var(--u)*.6) 0}
@@ -1634,7 +1687,7 @@ const CSS = `
 .lw-ptile.c0{--bg:#ffe0e0;--bd:#ff9a9a;--sh:#c85a5a}.lw-ptile.c1{--bg:#ffefc9;--bd:#ffc04a;--sh:#c88a10}.lw-ptile.c2{--bg:#dcf5d0;--bd:#7ad060;--sh:#4a9a3a}
 .lw-ptile.c3{--bg:#d6ecff;--bd:#6ab8ff;--sh:#3a7ac0}.lw-ptile.c4{--bg:#ebdcff;--bd:#b48aff;--sh:#7a52c0}.lw-ptile.c5{--bg:#ffdff1;--bd:#ff8ac8;--sh:#c04a90}
 .lw-ptile.off{filter:grayscale(.8);opacity:.6;pointer-events:none}
-.lw-ptile i{font-style:normal;display:flex;align-items:center;justify-content:center;width:46%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(255,255,255,.55));box-shadow:0 calc(var(--u)*.3) 0 rgba(0,0,0,.08)}
+.lw-ptile i{font-style:normal;display:flex;align-items:center;justify-content:center;height:44%;aspect-ratio:1;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,rgba(255,255,255,.55));box-shadow:0 calc(var(--u)*.3) 0 rgba(0,0,0,.08)}
 .lw-ptile i em{font-style:normal;font-size:calc(var(--u)*5.2);line-height:1}
 .lw-ptile b{position:absolute;top:4%;right:7%;min-width:24%;border-radius:999px;background:#7a3fd0;color:#fff;font-size:calc(var(--u)*2.5);line-height:1.4;text-align:center;box-shadow:0 calc(var(--u)*.25) 0 #4a2a9a}
 .lw-ptile span{font-size:calc(var(--u)*2.7);font-weight:900;color:#3f2480;line-height:1.1;text-align:center;padding:0 5%;max-width:98%}
@@ -1673,7 +1726,14 @@ const CSS = `
 .lw-delta.go{animation:lw-delta-in 4.5s ease-out both}
 @keyframes lw-delta-in{0%{opacity:0;transform:translateY(calc(var(--u)*3)) scale(.4)}12%{opacity:1;transform:translateY(0) scale(1.15)}20%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(calc(var(--u)*-1))}}
 .lw-replay{position:absolute;left:50%;top:calc(var(--u)*13);transform:translateX(-50%);font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.4);color:#fff;background:linear-gradient(180deg,#8a6aff,#5a3ad0);border:calc(var(--u)*.7) solid #fff;border-radius:999px;padding:calc(var(--u)*1.2) calc(var(--u)*4);cursor:pointer;box-shadow:0 calc(var(--u)*.9) 0 #3a2290,0 calc(var(--u)*1.4) calc(var(--u)*2.6) rgba(40,30,90,.35);animation:lw-replay-bob 1.6s ease-in-out infinite;z-index:5;white-space:nowrap}
-.lw-ptstag{font-weight:900;font-size:calc(var(--u)*3.8);color:#5a2fb0;background:#fff7d6;border:calc(var(--u)*.5) solid #ffd45a;border-radius:999px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.lw-strip{position:absolute;left:50%;top:calc(max(calc(var(--u)*2.4),env(safe-area-inset-top)) + var(--u)*13.6);transform:translateX(-50%);display:flex;align-items:flex-end;gap:calc(var(--u)*1.2);pointer-events:none;z-index:5}
+.lw-strip i{font-style:normal;display:flex;align-items:center;justify-content:center;min-width:calc(var(--u)*10.5);height:calc(var(--u)*(10.5 + var(--h,0)*2.6));border:calc(var(--u)*.6) dashed #7a3fd0;border-radius:calc(var(--u)*2.4);background:rgba(255,255,255,.86);box-sizing:border-box;padding:0 calc(var(--u)*1)}
+.lw-strip i b{font-size:calc(var(--u)*6.4);line-height:1;color:rgba(63,36,128,.25);font-weight:900}
+.lw-strip i.on{border-style:solid;border-color:#3aa83a;background:#eaffe0;animation:lw-fill .35s}
+.lw-strip i.on b{color:#3f2480}
+.lw-strip.word i{min-width:calc(var(--u)*30);height:calc(var(--u)*13)}.lw-strip.word i b{font-size:calc(var(--u)*8.6)}
+@keyframes lw-fill{50%{transform:scale(1.18)}}
+.lw-ptstag{position:absolute;font-weight:900;font-size:calc(var(--u)*3.8);color:#5a2fb0;background:#fff7d6;border:calc(var(--u)*.5) solid #ffd45a;border-radius:999px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .lw-best{font-style:normal;color:#ffb81a;font-size:calc(var(--u)*3);text-shadow:0 1px 0 #a06a00;display:flex;align-items:center;justify-content:center;pointer-events:none}
 @keyframes lw-reward-pop{from{transform:translateX(-50%) scale(.4);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
 @keyframes lw-star-in{from{transform:scale(0) rotate(-120deg)}to{transform:scale(1) rotate(0)}}
@@ -1687,7 +1747,7 @@ const CSS = `
 .lw-agebtn2 i{font-style:normal;font-size:calc(var(--u)*3.2);line-height:1.1;max-width:calc(var(--u)*13);word-break:break-all;text-align:center}
 .lw-agebtn2:active{transform:translateY(calc(var(--u)*.5))}
 @keyframes lw-agebob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u)*-1))}}
-.lw-agetag{font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#5a2fb0;background:#fff;border:calc(var(--u)*.5) solid #ffd45a;border-radius:999px;padding:0 calc(var(--u)*1);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.5) 0 #c88a10;white-space:nowrap}
+.lw-agetag{position:absolute;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#5a2fb0;background:#fff;border:calc(var(--u)*.5) solid #ffd45a;border-radius:999px;padding:0 calc(var(--u)*1);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.5) 0 #c88a10;white-space:nowrap}
 .lw-who button{font-family:inherit;font-weight:900;font-size:calc(var(--u)*5.6);color:#fff;border:calc(var(--u)*.7) solid #fff;border-radius:999px;padding:calc(var(--u)*1.4) calc(var(--u)*5);cursor:pointer;min-height:max(52px,calc(var(--u)*12));box-shadow:0 calc(var(--u)*.8) 0 rgba(0,0,0,.25)}
 .lw-boy{background:linear-gradient(180deg,#ffd84a,#f5a01a)}
 .lw-girl{background:linear-gradient(180deg,#ff8ac8,#e8409a)}
@@ -1747,7 +1807,7 @@ const CSS = `
 .lw-fit .lw-tile{width:var(--tw) !important;height:var(--th) !important;min-width:0 !important;min-height:0 !important;padding:calc(var(--th)*.04) calc(var(--tw)*.03) !important;gap:calc(var(--th)*.02);border-radius:calc(var(--th)*.16) !important}
 .lw-fit .lw-tile i:not(.lw-ic){width:calc(var(--th)*.4);height:calc(var(--th)*.4);font-size:calc(var(--th)*.24) !important}
 .lw-fit .lw-tile i.lw-ic{width:calc(var(--th)*.42) !important;height:calc(var(--th)*.42) !important}
-.lw-fit .lw-tile span{font-size:calc(var(--th)*.15*var(--k,1)) !important}
+.lw-fit .lw-tile span{font-size:calc(var(--th)*.15*var(--k,1)) !important;overflow-wrap:normal;word-break:normal;hyphens:manual}
 .lw-fit .lw-bi em{font-size:calc(var(--th)*.16*var(--k,1)) !important}.lw-fit .lw-bi small{font-size:calc(var(--th)*.095*var(--k,1)) !important}
 .lw-fit .lw-tile b{width:calc(var(--th)*.2) !important;height:calc(var(--th)*.2) !important;font-size:calc(var(--th)*.12) !important}
 .lw-fit .lw-tile u{font-size:calc(var(--th)*.2) !important}

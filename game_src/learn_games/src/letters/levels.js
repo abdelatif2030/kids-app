@@ -37,9 +37,10 @@ import { sentenceItems } from './sentence_level.js';
 import { syllableItems } from './syllable_level.js';
 import { TENS_ITEMS } from './tens_level.js';
 import { TIMES_ITEMS, CHANGE_ITEMS } from './sums_level.js';
+import { isExercise, buildLetters, bareWord, sequenceRound, matchRound, startState, exerciseTap, exerciseHint } from './exercises.js';
 const VOICED_SET = new Set(VOICED);
 /** True when the sentence has a recorded clip. Tools may set globalThis.__LEARN_ASSUME_VOICED to count what the levels could offer once every new sentence is recorded. */
-const isVoiced = (q) => !!globalThis.__LEARN_ASSUME_VOICED || VOICED_SET.has(q);
+export const isVoiced = (q) => !!globalThis.__LEARN_ASSUME_VOICED || VOICED_SET.has(q);
 // (FreshMemory, in fresh.js, is passed in by the game: it remembers what each child already met)
 
 export const LEVELS = [
@@ -261,9 +262,16 @@ export const allBankSentences = () => [...bankSentences(BANKS), ...allNewLevelSe
 export { COUNT_OBJECTS };
 
 /** One game of a level: rounds of { prompt, answer, reward, show, options: [{id, kind, ...}] }. */
+// written on the question bar of an exercise (no recording yet: docs/VOICE_NEEDED_1224.md)
+export const MATCH_Q = 'وصّل كل صورة بحرفها';
+export const ORDER_NUMBERS_Q = 'رتّب من الصغير للكبير';
+export const ORDER_LETTERS_Q = 'رتّب الحروف';
+export const BUILD_Q = 'ركّب الكلمة';
+
 export class LevelPlay {
-  /** @param mem optional FreshMemory: new things first, and nothing the previous level just showed */
-  constructor(levelId, age, seed = Date.now(), mem = null, world = null) {
+  /** @param mem optional FreshMemory: new things first, and nothing the previous level just showed
+   *  @param opts {exercises: true} = some rounds become match / build-the-word / put-in-order (exercises.js) */
+  constructor(levelId, age, seed = Date.now(), mem = null, world = null, opts = null) {
     this.mem = mem;
     this.world = world; // the place the level is in: «أطعم الحيوان» then shows that place's own animals
     this.level = levelOf(levelId);
@@ -272,6 +280,112 @@ export class LevelPlay {
     this.round = 0;
     this.misses = 0;
     this.rounds = this._make();
+    if (opts && opts.exercises) this.rounds = this._withExercises(this.rounds);
+    this.ex = null; // what is already built or matched in the exercise on screen
+  }
+
+  /**
+   * Some rounds in another form, so a level is not only «listen and pick». The round keeps the key of the one it replaces,
+   * and the letter, word or number asked there is in it. The first two rounds stay as they are (the child settles in first).
+   */
+  _withExercises(rounds) {
+    const r = rng(this.seed ^ 0x5eed);
+    const out = [...rounds];
+    const mode = this.level.mode;
+    const age = this.age;
+    const swap = (at, make) => {
+      // the wanted place first, then any later one that can carry this exercise
+      for (let d = 0; d < out.length - 2; d++) {
+        const i = 2 + ((at - 2 + d) % (out.length - 2));
+        if (isExercise(out[i])) continue;
+        const next = make(out[i]);
+        if (next) { out[i] = next; return true; }
+      }
+      return false;
+    };
+    const letterTile = (ch, id) => ({ id, kind: 'letter', ch });
+    const match = (round) => {
+      // two pictures of this round, each to the letter it starts with
+      const withLetter = round.options.map((o) => {
+        if (o.kind !== 'thing') return null;
+        if (o.plaque) return { o, letter: o.id };
+        const w = WORD_ITEMS.find((x) => x.id === o.id);
+        return w ? { o, letter: w.letter } : null;
+      }).filter(Boolean);
+      const first = withLetter.find((x) => x.o.id === round.answer);
+      const second = first && withLetter.find((x) => x.letter !== first.letter && x.o.thing !== first.o.thing);
+      if (!second) return null;
+      const pairs = [first, second].map((x) => [letterTile(letterById(x.letter).ch, `L_${x.letter}`), { id: `T_${x.letter}`, kind: 'thing', thing: x.o.thing }]);
+      return matchRound(pairs, r, { prompt: MATCH_Q, key: round.key, detail: first.letter, mute: !isVoiced(MATCH_Q), show: null });
+    };
+    const buildArabic = (round, word, thing, detail) => {
+      const chars = buildLetters(word.word);
+      if (!chars) return null;
+      // «ركّب الكلمة» is said before the word once it has been recorded
+      const spoken = [isVoiced(BUILD_Q) ? BUILD_Q : null, [word.word, wordThe(word)].find((t) => isVoiced(t))].filter(Boolean);
+      return sequenceRound(chars, (ch, i) => letterTile(ch, `B${i}`), r, {
+        prompt: `ركّب كلمة ${word.word}`, key: round.key, detail, word: word.word, ghost: age <= 5,
+        show: { type: 'thing', thing }, reward: wordReward(word), ...(spoken.length ? { say: spoken } : { mute: true }),
+      });
+    };
+    const orderNumbers = (round) => {
+      if (round.n === undefined || round.show) return null;
+      const size = age >= 6 ? 4 : 3;
+      const top = age <= 4 ? 10 : age === 5 ? 20 : 100;
+      if (round.n > top) return null;
+      const set = new Set([round.n]);
+      const reach = age <= 4 ? 4 : age === 5 ? 6 : 15;
+      for (let tries = 0; set.size < size && tries < 200; tries++) {
+        const n = round.n + Math.floor(r() * (reach * 2 + 1)) - reach;
+        if (n >= (age <= 4 ? 1 : 0) && n <= top) set.add(n);
+      }
+      if (set.size < size) return null;
+      const values = [...set].sort((a, b) => a - b);
+      return sequenceRound(values, (n) => ({ id: `n${n}`, kind: 'number', n }), r, {
+        prompt: ORDER_NUMBERS_Q, key: round.key, detail: `n${round.n}`, n: round.n, mute: !isVoiced(ORDER_NUMBERS_Q), show: null, stairs: true,
+      });
+    };
+    const orderLetters = (round) => {
+      const at = ALPHABET.indexOf(round.answer);
+      if (at < 0) return null;
+      const size = age >= 7 ? 4 : 3;
+      const from = Math.max(0, Math.min(ALPHABET.length - size, at - 1));
+      const values = ALPHABET.slice(from, from + size).map((id) => letterById(id).ch);
+      return sequenceRound(values, (ch, i) => letterTile(ch, `O${i}`), r, {
+        prompt: ORDER_LETTERS_Q, key: round.key, detail: round.answer, mute: !isVoiced(ORDER_LETTERS_Q), show: null, stairs: true,
+      });
+    };
+    if (mode === 'number') {
+      if (age >= 4) swap(4, orderNumbers);
+    } else if (mode === 'next') {
+      if (age >= 5) swap(5, orderLetters);
+    } else if (mode === 'word') {
+      if (age >= 4) swap(2, match);
+      if (age >= 5) swap(5, (round) => {
+        const w = WORD_ITEMS.find((x) => x.id === round.answer);
+        return w ? buildArabic(round, w, w.thing, w.letter) : null;
+      });
+    } else if (mode === 'en') {
+      if (age >= 5) swap(5, (round) => {
+        const right = round.options.find((o) => o.id === round.answer);
+        const noun = bareWord(round.spell);
+        const chars = right && right.kind === 'thing' && !round.py ? buildLetters(noun) : null;
+        if (!chars) return null;
+        return sequenceRound(chars, (ch, i) => letterTile(ch, `B${i}`), r, {
+          prompt: round.spell, key: round.key, detail: round.answer, word: noun, ghost: age <= 6, ltr: true, lang: round.lang,
+          show: { type: 'thing', thing: right.thing }, say: round.sayOnly, sayAll: round.sayAll, sayOnly: round.sayOnly, retry: round.retry,
+          reward: round.reward, rewardSay: round.rewardSay, arWord: round.arWord,
+        });
+      });
+    } else if (mode === 'letter') {
+      // «اصطاد الحرف»
+      if (age >= 4) swap(3, match);
+      if (age >= 5) swap(6, (round) => {
+        const w = WORD_ITEMS.find((x) => x.letter === round.answer && x.age <= age && buildLetters(x.word) && round.options.some((o) => o.id === x.letter));
+        return w ? buildArabic(round, w, w.thing, round.answer) : null;
+      });
+    }
+    return out;
   }
 
   _make() {
@@ -797,9 +911,25 @@ export class LevelPlay {
 
   get finished() { return this.round >= this.rounds.length; }
   get cur() { return this.finished ? null : this.rounds[this.round]; }
-  get hint() { return this.misses >= (this.age <= 3 ? 1 : 2) ? this.cur.answer : null; } // the youngest (1-3) are helped after ONE wrong tap: the right card glows
+  get hint() {
+    if (this.misses < (this.age <= 3 ? 1 : 2)) return null;
+    return isExercise(this.cur) ? exerciseHint(this.cur, this.ex || startState()) : this.cur.answer;
+  } // the youngest (1-3) are helped after ONE wrong tap: the right card glows
   tap(id) {
     if (this.finished) return null;
+    if (isExercise(this.cur)) {
+      if (!this.ex) this.ex = startState();
+      const res = exerciseTap(this.cur, this.ex, id);
+      if (!res) return null;
+      if (res.type === 'wrong') { this.misses++; return { ok: false, firstMiss: this.misses === 1 }; }
+      if (res.type !== 'done') return { ok: true, partial: true, type: res.type, take: res.take, done: this.ex.done, sel: this.ex.sel, round: this.cur };
+      const done = { ok: true, first: this.misses === 0, round: this.cur, take: res.take };
+      this.ex = null;
+      this.round++;
+      this.misses = 0;
+      done.finished = this.finished;
+      return done;
+    }
     if (this.cur.any) { // every picture is right: the answer becomes the one touched
       const words = this.cur.words;
       if (!words[id]) return null;
