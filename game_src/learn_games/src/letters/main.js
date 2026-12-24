@@ -34,7 +34,7 @@ const TEXT = {
   title: ['عالم رحلتي التعليمي', 'Rehlaty Learning World'],
   pick: ['اختار المستوى', 'Choose a level'],
   no: ['مش هنا... اسمع تاني', 'Not here... listen again'],
-  again: ['اسمع تاني', 'Hear again'],
+  hear: ['اسمع تاني', 'Hear again'],
   nextLevel: ['المستوى التالي ▶', 'Next level ▶'],
   levelsBtn: ['المستويات', 'Levels'],
   chooseHero: ['اختار شخصيتك!', 'Choose your hero!'],
@@ -1102,7 +1102,7 @@ class Game {
       this.sign.style.direction = 'ltr';
       this.sign.append(this.signText, h('button', { class: 'lw-again lw-hear', 'aria-label': 'Listen again', onclick: hear(false) }, h('b', {}, '🔊'), h('small', {}, this._learnIt() ? 'Ascolta' : this._learnFr() ? 'Écouter' : this._learnDe() ? 'Hören' : 'Listen')),
         h('button', { class: 'lw-again lw-hear lw-slow', 'aria-label': 'Listen slowly', onclick: hear(true) }, h('b', {}, '🐢'), h('small', {}, this._learnIt() ? 'Piano' : this._learnFr() ? 'Lentement' : this._learnDe() ? 'Langsam' : 'Slowly')));
-    } else this.sign.append(this.signIcon, this.signText, h('button', { class: 'lw-again', 'aria-label': sh.t('again'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
+    } else this.sign.append(this.signIcon, this.signText, h('button', { class: 'lw-again', 'aria-label': sh.t('hear'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
     sh.layer.append(this.sign);
     sh.sound.setMode('play');
     sh.sound.energy = 0;

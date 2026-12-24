@@ -1,6 +1,6 @@
 # رحلتي (Rehlaty) — Arabic-first kids learning app
 
-> الملخص بالعربي: «رحلتي» مدرسة صغيرة في البيت للأطفال من ١ إلى ٨ سنوات، بالعربية أولاً، بدون إعلانات ولا تتبع ولا روابط خارجية. الأب/الأم يدخل عمر الطفل والتطبيق يعرض محتوى مناسبًا تمت مراجعته يدويًا: دروس، ألعاب تعليمية، ألعاب تسلية، حروف، قصص، تلوين، رسم، ومنطقة للأهل بكلمة سر. هذا الملف يحفظ كل ما عملناه من البداية حتى **2026-12-18**، وما هو شغّال، وما لم يُتحقق منه، وما ينقص.
+> الملخص بالعربي: «رحلتي» مدرسة صغيرة في البيت للأطفال من ١ إلى ٨ سنوات، بالعربية أولاً، بدون إعلانات ولا تتبع ولا روابط خارجية. الأب/الأم يدخل عمر الطفل والتطبيق يعرض محتوى مناسبًا تمت مراجعته يدويًا: دروس، ألعاب تعليمية، ألعاب تسلية، حروف، قصص، تلوين، رسم، ومنطقة للأهل بكلمة سر. هذا الملف يحفظ كل ما عملناه من البداية حتى **2026-12-24**، وما هو شغّال، وما لم يُتحقق منه، وما ينقص.
 
 Flutter (Android first, web demo on Cloudflare Pages, iOS prepared but never built). **Ages 1–8** (owner decision 2026-11-28; ages 9–12 content from earlier versions is kept but not offered).
 Child data stays on the device and is erased with the child. No ads, no analytics SDK, no external links in the child area, no YouTube (owner decision 2026-11-06: the only videos are the owner's own lesson videos streamed from his own storage).
@@ -11,18 +11,28 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 
 ---
 
-## 0. WHERE WE STOPPED (live checkpoint — update this first when resuming; last update 2026-12-18 ~12:10 Cairo-US clock of the machine)
+## 0. WHERE WE ARE (live log, update after every finished item; last update 2026-12-24)
 
-**In flight right now (2026-12-18 afternoon)**
-1. **Web demo build** running in background (`bash "$TEMP/build_demo.sh"` → `build/demo_login`, log `%TEMP%\build_demo.log`, ~25 min). Contains: merged UX fixes, content fixes, safety fixes, learn games rebuilt (age filter, ages 1/7/8 in letters). When it finishes: robocopy into `build/_demo_wt` (owner must grant the exact command), commit, `git push origin HEAD:demo-site`, verify live md5 of `main.dart.js` + `assets/assets/games/learn_letters/game.js`.
-2. **Everything is merged and committed on `feature/rehlaty`** (commit 2dfcbf267 and earlier; pushed). Targeted tests pass: ux_audit_fixes, progress, everyday, family_time, pin_gate, data_reset_games (+ story/learning-page tests ran in the same batch). Learn games `npm test` 246/246. `flutter analyze lib test`: 0 errors (18 infos/warnings, old `_round` warning and `start_screen.dart:294` null-comparison warning).
-3. **Test APK: NOT built.** The first attempt died because C: ran out of disk; the en/de/fr/it voice clips were restored by hand (counts verified 8915/8835/8940/8456, pubspec unchanged). To retry: ≥8 GB free on C:, then `bash %TEMP%\build_apk.sh` (prepare → build apk → restore) and ALWAYS verify with `git status` that no `assets/games/learn_voice` file shows as deleted. Gradle cache `~/.gradle/caches/9.3.1` was deleted to free disk (it re-downloads).
-4. **Still to do from the audits:** UX skipped items (12 s native WebView no-load timeout, back-button side consistency), audit S9/S10 + nice items; content backlog (reading ladder, 7–8 tier, harakat/tanween/shadda/hamza lessons with Instinct clips, register/alef policy); owner decisions: violent-sounding titles for 4+, «فرقة الجنود» rename, «وحشتنا!», 6 stories tagged ageMin 4, Quran/Songs tiles.
-5. **Disk C: is tight (~3–5 GB free).** Never start two heavy jobs together.
+### Done on 2026-12-24
+- **Letters game:** new levels «المس واسمع», money and doubles, half past and quarter hours, «اقرا الجملة», tens and ones, times table, change from a purchase, long vowels («المدود») and tanween. 40 Arabic levels.
+- **Stories:** S02 «توتة» and S03 «فلفلة» listed (their title pages are silent until the two title clips arrive). Long pages were cut off on a phone held sideways in 41 of the 62 religious stories: the words now shrink to fit (`assets/book_stories/book.js`, same rule as the 90 collection).
+- **Every story page checked in a real browser** (155 stories): words shown, picture or scene drawn, narration loads.
+- **Disk:** big caches moved off drive C (see below). C went from 1.7 GB to about 14 GB free.
 
-**Instinct/Drive**: replies already written (`ردود من كلود كود\FROM_CLAUDE_REPLY_TO_INSTINCT_6_NOTES_2026-12-18.md` + OUTBOX line). When the APK exists, put its path + a real-phone checklist (speed, sound, rotation, touch, after screen lock, games read from the pack) in that folder and add an OUTBOX line. Never delete on Drive. Still waiting from Instinct: b18, 198 game images, 210 word pictures, en01–en10 masks.
+### In progress
+- Automated play-through of every learning level and every fun game, then fixes, demo publish, Android rebuild, store-readiness review.
 
-**Owner-only**: publisher e-mail/privacy URL, Play/Apple accounts, keystore backup, real-device test, alef-as-hamza and Arabic register decisions, Quran/Songs tiles (kept for now), violent-title taste decisions.
+### Where things live on this computer
+| What | Where | Note |
+|---|---|---|
+| Flutter build output | `D:\rehlaty_build` | `C:\dev\rehlaty\build` is a junction to it |
+| Gradle cache | `D:\dev-cache\gradle` | junction at `%USERPROFILE%\.gradle` |
+| `node_modules` of every web game | `D:\dev-cache\node_modules\<game>` | junction inside each `game_src/<game>` |
+| Older working copies (`rehlaty_games`, `rehlaty_moss_*`) | `D:\dev-archive\` | junctions left at `C:\dev\` |
+| Test-browser profiles | `D:\dev-cache\chrome\` | safe to delete |
+
+### Waiting for the owner
+Listen to the new clips, read the five short stories, farm-game cheer sounds (not in `pubspec.yaml`), account sign-in decision (no Firebase mobile config, no server account deletion), publisher name/e-mail/country, Play and Apple accounts, a real-phone test.
 
 ## 1. Current state (2026-12-18)
 
@@ -69,6 +79,8 @@ Play and Apple developer accounts, keystore backup, `kPublisherContact` and priv
 - **Games development pass (6 parallel agents, plan in `docs/GAMES_DEVELOPMENT_PLAN_2026-12-18.md`, logs `docs/GAMES_DEV_LOG_A..F.md`):** about 14 MB of art re-encoded, 5 more games moved to the shared three.js (`fizz_runner`, `alien_sky`, `rhino_summit`, `hamster_warrior`, `space_store`; the web loader list `_sharedThree` in `lib/games/web_games/web_game_view_web.dart` must include every game whose `game.js` needs `window.__THREE__`), 404s removed, `marble_dozer` made winnable (proved by a bot), and new content: new levels/rounds/stages (chomp_maze 12, frost_coil 18, trick_or_treat 10, deep_sea 8, fox_family 8, dino_grow 10 sites, sky_ace 10, alien_sky/rhino_summit/rain_circuit 8, ice_dragon 8, zombie_rooftop 9 roofs, lane_shooter 12 bridges, temple_army 9 …), new pickups/systems (shields, hearts, golden pearl, starfish, tips, festival, boots…), easy-mode aids for age 3 in most games. Girls games: faster first screen, more dress magic extras (12 → 20), more nail colours (8 → 12), rain cloud, care mini-games.
 - Speed fixes: `web/_headers` and `tool/headers_login` had a broad `no-cache` rule that cancelled the day-long cache rules for pictures/sounds; now only scripts revalidate. Web game screen: a load-failure screen with Try again, the loading poster waits for the game's own "ready" (6 s safety), card pictures decoded at 512 px.
 - Instinct (the content/asset factory) delivered: 69 phonics letter clips, 16 CC0 animal sounds, 80 word pictures (staged, **not approved, not wired**), colouring masks and mapping v10. Their approved 224-clip phonics manifest starts with 20 pilot clips; decisions: bare plosives are carrier-sukoon (بْ تْ كْ, ءْ), the «ألف كهمزة» question belongs to the owner.
+
+**Phase 7 — 2026-12-23/24.** Instinct voice batches (German, French, Italian, category clips), new levels (vowel marks, clock, reading), colouring fixes, Sign in with Apple on iPhone, store audit (`docs/STORE_AUDIT_2026-12-23.md`), learning-games development plan with per-item status (`docs/LEARNING_GAMES_DEVELOPMENT_PLAN_2026-12-23.md`), demo publish guard against missing code files.
 
 ---
 

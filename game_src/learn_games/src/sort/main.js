@@ -41,6 +41,7 @@ const fit = (obj, toy, art) => { obj.scale.setScalar(obj.userData.art ? art : to
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_SHOP });
+    if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.en = sh.T.lang === 'en';
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });

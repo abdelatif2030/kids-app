@@ -26,7 +26,7 @@ void main() {
         }
       }
     }
-    expect(total, 91);
+    expect(total, 93);
     expect(tagged, lessThan(total ~/ 2)); // a minority is tagged: the mechanism, not a re-sorting of the library
   });
 

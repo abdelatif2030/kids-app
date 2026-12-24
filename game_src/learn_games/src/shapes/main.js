@@ -16,7 +16,7 @@ const TEXT = {
   no: ['مش دي... دوّر تاني', 'Not that one... look again'],
   yes_m: ['أحسنت!', 'Well done!'],
   yes_f: ['أحسنتي!', 'Well done!'],
-  again: ['اسمع تاني', 'Hear again'],
+  hear: ['اسمع تاني', 'Hear again'],
 };
 
 const THEME_SHAPES = {
@@ -30,6 +30,7 @@ const THEME_SHAPES = {
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_SHAPES });
+    if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.st = new Stage(sh, { bg: 0xffe9f4, ground: 0xf0c8d8, fov: 40, box: [6.4, 3.9], dir: [0, 0.3, 1], target: [0, 2.0, 0] });
     this.geo = Object.fromEntries(SHAPES.map((s) => [s.id, shapeGeo(s.id)]));
@@ -127,7 +128,7 @@ class Game {
     this.lightDots(0);
     this.sign = h('div', { class: 'ls-sign' });
     this.signText = h('span');
-    this.sign.append(h('i', {}, '🔷'), this.signText, h('button', { class: 'ls-again', 'aria-label': sh.t('again'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
+    this.sign.append(h('i', {}, '🔷'), this.signText, h('button', { class: 'ls-again', 'aria-label': sh.t('hear'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
     sh.layer.append(this.sign);
     sh.sound.setMode('play');
     for (const f of this.filled.values()) this.st.scene.remove(f);

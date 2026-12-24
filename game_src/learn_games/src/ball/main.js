@@ -16,7 +16,7 @@ const TEXT = {
   no: ['مش هنا... اسمع تاني', 'Not here... listen again'],
   yes_m: ['أحسنت! لقيت الكورة', 'Yes! You found the ball'],
   yes_f: ['أحسنتي! لقيتي الكورة', 'Yes! You found the ball'],
-  again: ['اسمع تاني', 'Hear again'],
+  hear: ['اسمع تاني', 'Hear again'],
 };
 
 const THEME_PUP = {
@@ -38,6 +38,7 @@ const POS = {
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_PUP });
+    if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.en = sh.T.lang === 'en';
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -209,7 +210,7 @@ class Game {
     this.lightDots(0);
     this.sign = h('div', { class: 'lbl-sign' });
     this.signText = h('span');
-    this.sign.append(h('i', {}, '🐶'), this.signText, h('button', { class: 'lbl-again', 'aria-label': this.sh.t('again'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
+    this.sign.append(h('i', {}, '🐶'), this.signText, h('button', { class: 'lbl-again', 'aria-label': this.sh.t('hear'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
     this.sh.layer.append(this.sign);
     this.sh.sound.setMode('play');
     this._makeMarks();

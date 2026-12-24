@@ -135,7 +135,28 @@ function ar(n) {
   return p;
 }
 
-const TABLE = { en, de, fr, it, ar };
+// ---- Chinese (Mandarin) ----
+const ZH_U = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+function zh9999(n) { // 1..9999
+  const units = ['千', '百', '十', ''];
+  const d = String(n).padStart(4, '0').split('').map(Number);
+  let out = '', gap = false;
+  d.forEach((x, i) => {
+    if (!x) { if (out) gap = true; return; }
+    if (gap) { out += '零'; gap = false; }
+    out += (x === 2 && units[i] === '千' ? '两' : ZH_U[x]) + units[i];
+  });
+  return out;
+}
+function zh(n) {
+  if (n === 0) return ['零'];
+  const w = Math.floor(n / 10000), r = n % 10000;
+  let out = w ? `${w === 2 ? '两' : zh9999(w)}万` : '';
+  if (r) out += (w && r < 1000 ? '零' : '') + zh9999(r);
+  return [out.replace(/^一十/, '十')];
+}
+
+const TABLE = { en, de, fr, it, ar, zh };
 export function numberWords(n, lang) {
   n = clamp(n);
   const fn = TABLE[lang] || en;

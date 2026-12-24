@@ -1,6 +1,6 @@
 {
  "format": "rehlaty-book-library/1",
- "note": "The 90 new stories, eight sections. status=ready means the story folder and its recorded narration exist and the story may be shown to the child. All 90 approved by the owner on 2026-11-29 (non-religious; the timing of 289 pages is to be checked by ear, FPS not measured on a real phone).",
+ "note": "The 90 new stories, eight sections. status=ready means the story folder and its recorded narration exist and the story may be shown to the child. All 90 approved by the owner on 2026-11-29 (non-religious; the timing of 289 pages is to be checked by ear, FPS not measured on a real phone). S02 and S03 were listed on 2026-12-24 by the decision of the managing agent under the owner's delegation (confirmed by the owner in chat); the owner has not said he listened to them.",
  "sections": [
   {
    "emoji": "📖",
@@ -217,6 +217,20 @@
      "id": "a1_mishmisha_hat",
      "status": "ready",
      "title": "مشمشة والطاقية الحمرا"
+    },
+    {
+     "catalog": "s02",
+     "cover": "a1_toota_hamama/art/p01.webp",
+     "id": "a1_toota_hamama",
+     "status": "ready",
+     "title": "توتة"
+    },
+    {
+     "catalog": "s03",
+     "cover": "a1_felfela_chicks/art/p01.webp",
+     "id": "a1_felfela_chicks",
+     "status": "ready",
+     "title": "فلفلة"
     }
    ]
   },

@@ -34,6 +34,7 @@ import { MONEY_ITEMS } from './money_level.js';
 import { readItems } from './read_level.js';
 import { exploreItems } from './explore_level.js';
 import { sentenceItems } from './sentence_level.js';
+import { syllableItems } from './syllable_level.js';
 import { TENS_ITEMS } from './tens_level.js';
 import { TIMES_ITEMS, CHANGE_ITEMS } from './sums_level.js';
 const VOICED_SET = new Set(VOICED);
@@ -129,6 +130,8 @@ TOPIC_LEVELS.push(...NEW_LEVELS); // 2026-11-20: opposites, patterns, senses and
 NEW_ITEMS.t_harakat = harakatItems({ letters: LETTERS, harakat: HARAKAT, harakaQ });
 NEW_ITEMS.t_clock = [...CLOCK_ITEMS, ...HALF_ITEMS, ...QUARTER_ITEMS.filter((it) => it.say.every(isVoiced))];
 NEW_ITEMS.t_money = MONEY_ITEMS;
+NEW_ITEMS.t_madd = syllableItems('madd', isVoiced);
+NEW_ITEMS.t_tanween = syllableItems('tanween', isVoiced);
 NEW_ITEMS.t_read = readItems(MORE_WORDS, isVoiced);
 NEW_ITEMS.t_touch = exploreItems(MORE_WORDS, isVoiced);
 NEW_ITEMS.t_sentence = sentenceItems(FACTS, PICKS, isVoiced);
@@ -143,6 +146,8 @@ TOPIC_LEVELS.unshift({ id: 't_sentence', mode: 'items', ar: 'اقرا الجمل
 TOPIC_LEVELS.unshift({ id: 't_clock', mode: 'items', ar: 'الساعة كام؟', emoji: '🕒', skill: 'counting', topic: true, world: 'home' });
 TOPIC_LEVELS.unshift({ id: 't_read', mode: 'items', ar: 'اقرا واختار', emoji: '📖', skill: 'letters_ar', topic: true, world: 'home' });
 TOPIC_LEVELS.push({ id: 't_touch', mode: 'items', ar: 'المس واسمع', emoji: '👆', skill: 'vocab', topic: true, world: 'meadow' });
+TOPIC_LEVELS.unshift({ id: 't_tanween', mode: 'items', ar: 'التنوين', emoji: '〰️', skill: 'letters_ar', topic: true, world: 'meadow' });
+TOPIC_LEVELS.unshift({ id: 't_madd', mode: 'items', ar: 'المدود', emoji: '🎵', skill: 'letters_ar', topic: true, world: 'meadow' });
 TOPIC_LEVELS.unshift({ id: 't_harakat', mode: 'items', ar: 'الحركات', emoji: '🗣️', skill: 'letters_ar', topic: true, world: 'meadow' });
 /** The Arabic world's levels, and the English ones: every level can be found by id in ALL_LEVELS; a menu shows only the list of its language. */
 export const ALL_LEVELS = [...LEVELS, ...TOPIC_LEVELS]; // the Arabic world (what the Arabic tests and menus iterate)

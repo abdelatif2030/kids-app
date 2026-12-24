@@ -373,7 +373,34 @@ function renderSpread(page){
   $('textHalf').innerHTML=halfHTML('text',page);
   S.artKey=null; setArt(page,0);
   S.curWord=-2; S.lastT=0;
+  fitWords();
 }
+/* ---------- text auto-fit ----------
+   Long pages: on a phone held sideways (and at desktop sizes) the
+   CSS font overflows the text half and the last
+   lines get clipped by .half{overflow:hidden} (measured 2026-12-24: 41 of the 62).
+   Shrink THIS page's font just enough that every line fits — per page, so
+   short pages keep the big friendly type. Runs on every page render, on
+   resize, and once webfonts land (metrics change with the real font). */
+function fitWords(){
+  const el=$('words'), half=$('textHalf');
+  if(!el||!half)return;
+  el.style.fontSize='';
+  el.style.lineHeight='';
+  const avail=half.clientHeight-36-24; /* half padding 18+18, pageno zone */
+  if(avail<=0)return;
+  if(el.offsetHeight>avail) el.style.lineHeight='1.6'; /* closer lines first: the letters stay big */
+  let guard=0;
+  while(el.offsetHeight>avail&&guard<60){
+    const fs=parseFloat(getComputedStyle(el).fontSize);
+    if(!(fs>16))break;
+    el.style.fontSize=(fs-1.5)+'px';
+    guard++;
+  }
+}
+let __fitT=null;
+window.addEventListener('resize',()=>{ clearTimeout(__fitT); __fitT=setTimeout(()=>{ if(S.screen==='book')fitWords(); },120); });
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{ if(S.screen==='book')fitWords(); });
 /* ---------- clocks ---------- */
 function pageTime(){
   if(S.audioOk) return narr.currentTime*1000;
@@ -399,6 +426,7 @@ function updateWords(t,force){
 /* ---------- page loading / playback ---------- */
 function loadAudio(page){
   return new Promise(res=>{
+    if(!page.audio){ narr.removeAttribute('src'); narr.dataset.src=''; S.audioOk=false; res(false); return } // a page without a clip (some title pages) is timed by the silent clock
     const src=`${STORY_ID}/${S.story.audioDir}/${page.audio}`;
     if(narr.dataset.src===src){res(S.audioOk);return}
     narr.dataset.src=src;

@@ -19,7 +19,7 @@ const TEXT = {
   mark: ['ده مكان مش للحفر', "You can't dig here"],
   found_m: ['لقيت الكنز! شاطر', 'You found the treasure!'],
   found_f: ['لقيتي الكنز! ممتازة', 'You found the treasure!'],
-  again: ['اسمع تاني', 'Hear again'],
+  hear: ['اسمع تاني', 'Hear again'],
 };
 
 // a sunny island tune: steel-drum-like plucks, calm calypso feel
@@ -37,6 +37,7 @@ const CELL = 1.5;
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_ISLAND });
+    if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.en = sh.T.lang === 'en';
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -245,7 +246,7 @@ class Game {
     this.lightDots(0);
     this.sign = h('div', { class: 'ltr-sign' });
     this.signText = h('span');
-    this.sign.append(h('i', {}, '🦜'), this.signText, h('button', { class: 'ltr-again', 'aria-label': this.sh.t('again'), onclick: (e) => { e.stopPropagation(); this._sayClue(); } }, '🔊'));
+    this.sign.append(h('i', {}, '🦜'), this.signText, h('button', { class: 'ltr-again', 'aria-label': this.sh.t('hear'), onclick: (e) => { e.stopPropagation(); this._sayClue(); } }, '🔊'));
     this.sh.layer.append(this.sign);
     this.sh.sound.setMode('play');
     this.sh.say(this.sh.t('intro'), true, 2.6);

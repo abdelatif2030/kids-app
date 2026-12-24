@@ -30,12 +30,12 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('the 90 new stories (Muse): files', () {
-    test('eight sections with 34/12/10/9/8/6/6/5 stories, 90 in all, unique ids', () {
+    test('eight sections with 37/12/10/9/8/6/6/5 stories, 93 in all, unique ids', () {
       final secs = (_lib()['sections'] as List).cast<Map<String, dynamic>>();
-      expect(secs.map((s) => (s['stories'] as List).length).toList(), [35, 12, 10, 9, 8, 6, 6, 5]);
+      expect(secs.map((s) => (s['stories'] as List).length).toList(), [37, 12, 10, 9, 8, 6, 6, 5]);
       final ids = [for (final s in secs) for (final x in s['stories'] as List) (x as Map<String, dynamic>)['id'] as String];
-      expect(ids.length, 91);
-      expect(ids.toSet().length, 91);
+      expect(ids.length, 93);
+      expect(ids.toSet().length, 93);
     });
 
     test('all 90 are approved (the owner, 2026-11-29): every story is ready, so every story is shown', () {
@@ -50,13 +50,15 @@ void main() {
           final dir = '$_dir/${s['id']}';
           final story = jsonDecode(File('$dir/story.json').readAsStringSync()) as Map<String, dynamic>;
           for (final p in story['pages'] as List) {
+            // S02 and S03 came without a clip for their title page (the player shows the title in silence)
+            if (p['audio'] == null && p['id'] == 'title') continue;
             final f = File('$dir/${story['audioDir']}/${p['audio']}');
             expect(f.existsSync() && f.lengthSync() > 3000, isTrue, reason: '${s['id']} ${p['audio']}');
             clips++;
           }
         }
       }
-      expect(clips, 839);
+      expect(clips, 865);
     });
 
     test('the player has no inline script (the page rules allow scripts only from the app itself) and loads book.js', () {

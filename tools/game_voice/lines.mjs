@@ -106,6 +106,9 @@ for (const q of timeMod.allTimeSentences()) add(q, 'ar'); // days and seasons le
 const clockMod = await imp('letters/clock_level.js');
 for (let h = 1; h <= 12; h++) add(clockMod.clockQ(h), 'ar'); // the clock level
 for (let h = 1; h <= 12; h++) add(clockMod.halfQ(h), 'ar'); // half past
+for (let h = 1; h <= 12; h++) { add(clockMod.quarterQ(h), 'ar'); add(clockMod.toQuarterQ(h), 'ar'); } // quarter past and quarter to
+const sylMod = await imp('letters/syllable_level.js');
+for (const s of sylMod.allSyllables()) add(s, 'ar'); // long vowels and tanween (Instinct's phonics recordings)
 const moneyMod = await imp('letters/money_level.js');
 for (const n of moneyMod.NOTES) add(n.q, 'ar'); // money
 for (let k = 1; k <= 10; k++) add(moneyMod.doubleQ(k), 'ar'); // twice a number

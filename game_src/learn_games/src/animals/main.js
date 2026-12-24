@@ -17,7 +17,7 @@ const TEXT = {
   no: ['مش ده... جرّب حاجة تانية', 'Not that... try something else'],
   yes_m: ['أحسنت!', 'Well done!'],
   yes_f: ['أحسنتي!', 'Well done!'],
-  again: ['اسمع تاني', 'Hear again'],
+  hear: ['اسمع تاني', 'Hear again'],
 };
 
 const THEME_FARM = {
@@ -35,6 +35,7 @@ const MOUTH = new THREE.Vector3(0, 1.9, -0.2);
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_FARM });
+    if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.st = new Stage(sh, { bg: 0xbfe8ff, ground: 0x8ad070, fov: 40, box: [6.6, 4.1], dir: [0, 0.5, 1], target: [0, 1.5, 0.3] });
     this._meadow();
@@ -123,7 +124,7 @@ class Game {
     this.lightDots(0);
     this.sign = h('div', { class: 'la-sign' });
     this.signText = h('span');
-    this.sign.append(h('i', {}, '🍽️'), this.signText, h('button', { class: 'la-again', 'aria-label': sh.t('again'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
+    this.sign.append(h('i', {}, '🍽️'), this.signText, h('button', { class: 'la-again', 'aria-label': sh.t('hear'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
     sh.layer.append(this.sign);
     sh.sound.setMode('play');
     this._ask();

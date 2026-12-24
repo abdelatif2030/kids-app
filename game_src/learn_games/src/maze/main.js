@@ -34,6 +34,7 @@ class Game {
   constructor(el, cfg, post) {
     // music only (owner request 2026-11-12: the voice and effects sounded bad here): a clear, gentle tune
     this.shell = new Shell(el, cfg, post, { text: TEXT, theme: THEME_MAZE, musicOnly: true });
+    if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     this.sh = this.shell;
     const sh = this.sh;
     // three.js

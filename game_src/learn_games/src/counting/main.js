@@ -47,6 +47,7 @@ const SUM_SKILL = { count: 'counting', add: 'addition', sub: 'subtraction' };
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_MARKET });
+    if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.st = new Stage(sh, { bg: 0xcdeeff, ground: 0xe8c898, fov: 40, box: [7.4, 3.9], dir: [0, 0.62, 1], target: [0, 1.6, 0] });
     this._market();

@@ -30,6 +30,11 @@ js = js.replace(old, """function goLibrary(){
   try { if (window.RehlatyRace && window.RehlatyRace.postMessage) { window.RehlatyRace.postMessage(JSON.stringify({ type: 'book-close' })); return; } } catch (_) {}
   location.href = location.pathname;
 }""")
+# long pages are clipped on a phone held sideways: shrink that page's words until they fit (the 90 collection has this already)
+if 'function fitWords' not in js:
+    a = open('assets/book_stories_90/book.js', encoding='utf-8').read()
+    fit = a[a.index('/* ---------- text auto-fit ----------'):a.index('/* ---------- clocks ---------- */')]
+    js = js.replace('  S.curWord=-2; S.lastT=0;\n}\n', '  S.curWord=-2; S.lastT=0;\n  fitWords();\n}\n').replace('/* ---------- clocks ---------- */', fit + '/* ---------- clocks ---------- */')
 open(out + '/book.js', 'w', encoding='utf-8').write('// made by tools/book_integrate.py from the inline scripts of Muse\'s player\n' + js + '\n')
 open(out + '/index.html', 'w', encoding='utf-8').write(src[:first] + '<script src="book.js"></script>' + src[last:])
 print(which, 'book.js', len(js), 'bytes; index.html', len(src) - len(between) + 30)

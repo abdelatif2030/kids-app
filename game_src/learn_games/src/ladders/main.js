@@ -40,6 +40,7 @@ const TILE_COLORS = ['#ff8a8a', '#ffd25a', '#7ad0ff', '#8ae07a', '#c8a0ff', '#ff
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_PLAY });
+    if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.en = sh.T.lang === 'en';
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });

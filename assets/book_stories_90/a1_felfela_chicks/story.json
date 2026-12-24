@@ -11,16 +11,17 @@
  "pages": [
   {
    "id": "title",
+   "audio": "a1_felfela_chicks_title.mp3",
    "art": "img:p01",
    "ambience": "calm",
    "text": "فلفلة",
-   "durationMs": 2500,
-   "timingsSource": "none",
+   "durationMs": 1320,
+   "timingsSource": "audio-analyzed",
    "words": [
     {
      "w": "فلفلة",
-     "start": 0,
-     "end": 500
+     "start": 60,
+     "end": 1170
     }
    ]
   },

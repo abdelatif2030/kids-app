@@ -11,16 +11,17 @@
  "pages": [
   {
    "id": "title",
+   "audio": "a1_toota_hamama_title.mp3",
    "art": "img:p01",
    "ambience": "calm",
    "text": "توتة",
-   "durationMs": 2500,
-   "timingsSource": "none",
+   "durationMs": 1080,
+   "timingsSource": "audio-analyzed",
    "words": [
     {
      "w": "توتة",
-     "start": 0,
-     "end": 500
+     "start": 60,
+     "end": 930
     }
    ]
   },

@@ -244,6 +244,8 @@ flutter:
     - assets/games/jungle_adventure/skin/
     - assets/games/jungle_adventure/art/
     - assets/games/happy_farm/
+    - assets/games/happy_farm/voice/ar/
+    - assets/games/happy_farm/voice/en/
     - assets/games/happy_farm/skin/
     - assets/games/happy_farm/art/
     - assets/games/happy_farm/models/
@@ -341,6 +343,12 @@ flutter:
     - assets/book_stories_90/a1_mishmisha_hat/
     - assets/book_stories_90/a1_mishmisha_hat/ar/
     - assets/book_stories_90/a1_mishmisha_hat/art/
+    - assets/book_stories_90/a1_toota_hamama/
+    - assets/book_stories_90/a1_toota_hamama/ar/
+    - assets/book_stories_90/a1_toota_hamama/art/
+    - assets/book_stories_90/a1_felfela_chicks/
+    - assets/book_stories_90/a1_felfela_chicks/ar/
+    - assets/book_stories_90/a1_felfela_chicks/art/
     - assets/book_stories_90/a1_big_carrot/
     - assets/book_stories_90/a1_big_carrot/ar/
     - assets/book_stories_90/a1_chicks_chant/
@@ -813,6 +821,8 @@ flutter:
     - assets/games/ice_dragon/voice/en/
     - assets/games/ice_dragon/voice/ar/
     - assets/games/honey_farm/
+    - assets/games/honey_farm/voice/ar/
+    - assets/games/honey_farm/voice/en/
     - assets/games/pearl_divers/
     - assets/games/pearl_divers/voice/en/
     - assets/games/pearl_divers/voice/ar/
