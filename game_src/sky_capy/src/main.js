@@ -106,7 +106,7 @@ const CSS = `
 .sc-icon:focus-visible i{outline:calc(var(--u)*.7) solid #ffd23a}
 .sc-dots{display:flex;gap:calc(var(--u)*1.4);justify-content:center}
 .sc-dots i{width:calc(var(--u)*2);height:calc(var(--u)*2);border-radius:50%;background:#d8c8a0}.sc-dots i.on{background:#e8503a}
-.sc-row{display:flex;gap:calc(var(--u)*2);width:100%}.sc-row .sc-btn{flex:1;padding-left:calc(var(--u)*1);padding-right:calc(var(--u)*1);font-size:calc(var(--u)*4)}
+.sc-row{display:flex;gap:calc(var(--u)*2);width:100%}.sc-row .sc-btn{flex:1;padding-left:calc(var(--u)*1);padding-right:calc(var(--u)*1);font-size:calc(var(--u)*4)}.sc-btn{min-height:max(44px,calc(var(--u)*11))}.sc-icon{min-width:48px;min-height:48px}
 .sc-bigscore{font-size:calc(var(--u)*14);font-weight:900;color:#e8503a;-webkit-text-stroke:calc(var(--u)*.7) #1d2a4a;paint-order:stroke fill;line-height:1}
 .sc-pill{background:#1d2a4a;color:#ffd23a;font-weight:900;font-size:calc(var(--u)*3.4);border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*3)}
 .sc-table td:nth-child(3){text-align:right;color:#6a5a3a;font-size:calc(var(--u)*3)}

@@ -110,7 +110,7 @@
 /* Director Protocol fix: short landscape phones (e.g. 844x390) clipped the menu's third node row \u2014
    shrink the menu furniture when the viewport is short so all nine nodes fit without scrolling. */
 @media (max-height:820px){
-.sa-root .sa-node{width:calc(var(--u)*9);height:calc(var(--u)*9);font-size:calc(var(--u)*4.2)}
+.sa-root .sa-node{width:calc(var(--u)*9);height:calc(var(--u)*9);font-size:calc(var(--u)*4.2)}.sa-node{min-width:44px;min-height:44px}
 .sa-root .sa-map{grid-template-columns:repeat(3,calc(var(--u)*9));gap:calc(var(--u)*2.2) calc(var(--u)*2)}
 .sa-root .sa-logo{font-size:calc(var(--u)*6)}
 .sa-root .sa-chef .f{font-size:calc(var(--u)*5.5)}

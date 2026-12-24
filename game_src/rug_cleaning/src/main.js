@@ -68,7 +68,7 @@ const STYLE = css('rc', '#d99a3a', '#9a5a1a', '#ffe29a') + `
 .rc-react .bub{background:#fff;border-radius:99px;padding:calc(var(--u)*.6) calc(var(--u)*2.2);font-size:calc(var(--u)*4.6);box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.2) rgba(40,20,0,.3)}
 .rc-react.pop .bub{animation:rcpop .45s ease}
 @keyframes rcpop{40%{transform:scale(1.4) rotate(-6deg)}}
-@media (orientation:landscape){.rc-resbody .rc-card,.rc-card{padding:calc(var(--u)*1.8) calc(var(--u)*4);gap:calc(var(--u)*1)}.rc-title{font-size:calc(var(--u)*5.4)}.rc-stars{font-size:calc(var(--u)*7)}.rc-resbody .rc-pill{font-size:calc(var(--u)*2.5)!important;padding:calc(var(--u)*.4) calc(var(--u)*1.8);border-width:calc(var(--u)*.35)}.rc-res{gap:calc(var(--u)*.8)}.rc-btns{flex-direction:row}.rc-btns .rc-btn{min-height:calc(var(--u)*8);font-size:calc(var(--u)*3)!important;padding:calc(var(--u)*.6) calc(var(--u)*2)}.rc-cmp{max-height:calc(var(--u)*46)}.rc-lvs .rc-lv{padding:calc(var(--u)*.6)}}
+@media (orientation:landscape){.rc-resbody .rc-card,.rc-card{padding:calc(var(--u)*1.8) calc(var(--u)*4);gap:calc(var(--u)*1)}.rc-title{font-size:calc(var(--u)*5.4)}.rc-stars{font-size:calc(var(--u)*7)}.rc-resbody .rc-pill{font-size:calc(var(--u)*2.5)!important;padding:calc(var(--u)*.4) calc(var(--u)*1.8);border-width:calc(var(--u)*.35)}.rc-res{gap:calc(var(--u)*.8)}.rc-btns{flex-direction:row}.rc-btns .rc-btn{min-height:max(44px,calc(var(--u)*8));font-size:calc(var(--u)*3)!important;padding:calc(var(--u)*.6) calc(var(--u)*2)}.rc-cmp{max-height:calc(var(--u)*46)}.rc-lvs .rc-lv{padding:calc(var(--u)*.6)}}
 `;
 
 class Game {

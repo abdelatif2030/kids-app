@@ -128,5 +128,6 @@ export const CSS = `
 .land .sr-card-end>.sr-logo{grid-row:1/3}
 .land .sr-card-end>.sr-medal{grid-row:3/6;font-size:calc(var(--u)*12)}
 .land .sr-exit{bottom:calc(var(--u)*4)}
+.sr-chips{left:calc(var(--u)*3 + 56px)}
 .land .sr-drag{left:70%;top:38%}
 `;
