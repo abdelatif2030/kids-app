@@ -22,6 +22,7 @@ import 'journey/feelings.dart';
 import 'journey/repository.dart';
 import 'journey/resume.dart';
 import 'video_controls.dart' show VideoControls;
+import 'watch_history.dart';
 import 'l10n/strings.dart';
 
 /// Deletes what the app learned about the children from this device: profiles,
@@ -171,6 +172,7 @@ Future<void> deleteOneChild(String childId) async {
   await filterList('learning_records', (e) => e['c'] != childId);
   await filterList('home_tasks', (e) => e['c'] != childId);
   await filterList('family_gallery', (e) => e['c'] != childId);
+  await filterList('watch_history', (e) => e['k'] != childId); // ('c' there means "completed")
   await dropKey('story_state');
   await dropKey('literacy_state');
   await dropKey('video_completions');
@@ -228,6 +230,10 @@ Future<Map<String, dynamic>> exportChildData(String childId) async {
     'learningRecords': mine('learning_records'),
     'homeTasks': mine('home_tasks'),
     'gallery': mine('family_gallery'),
+    'watched': [
+      for (final e in await WatchHistory.load())
+        if (e.childId == childId) e.toJson(),
+    ],
     'stories': byChild('story_state'),
     'letters': byChild('literacy_state'),
     'world': byChild('world_seen'),

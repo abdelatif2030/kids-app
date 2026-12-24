@@ -11,6 +11,7 @@ import '../journey/models.dart';
 import '../l10n/strings.dart';
 import '../rest_screen.dart';
 import '../session_manager.dart';
+import '../watch_history.dart';
 import 'own_lessons.dart';
 import 'video_rewards.dart';
 
@@ -312,6 +313,10 @@ class OwnLessonPlayer extends StatefulWidget {
   final String? childId;
   const OwnLessonPlayer({super.key, required this.playlist, required this.index, this.childId});
 
+  /// Tests: a stopwatch that does not need real seconds to pass.
+  @visibleForTesting
+  static Stopwatch Function() newStopwatch = Stopwatch.new;
+
   @override
   State<OwnLessonPlayer> createState() => _OwnLessonPlayerState();
 }
@@ -325,7 +330,8 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
   int _flash = 0; // +10 / -10 shown for a moment after a skip (0 = nothing)
   Timer? _flashT;
   bool _openedWide = false; // which cut (landscape or portrait) is loaded now
-  bool _rewarded = false;
+  bool _finished = false; // watched through: the star and the history's check mark
+  OwnLesson? _logged; // the lesson the stopwatch is timing
   Timer? _next; // the next lesson starts by itself a moment after one ends
   Timer? _hide; // landscape: the controls fade away a moment after the video plays
   bool _ctl = true;
@@ -340,7 +346,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
         final fill = !_fillNow(v);
         _lesson.hasOwnSection ? _fillSectionPref = fill : _fillPref = fill;
       });
-  final _played = Stopwatch(); // time the video was really playing (not dragged)
+  final _played = OwnLessonPlayer.newStopwatch(); // time the video was really playing (not dragged)
   final _session = SessionManager.instance;
 
   OwnLesson get _lesson => widget.playlist[_i];
@@ -414,7 +420,9 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
     _next?.cancel();
     _next = null;
     if (resume == null) {
-      _rewarded = false;
+      _record(); // the lesson watched until now
+      _logged = _lesson;
+      _finished = false;
       _played
         ..stop()
         ..reset();
@@ -460,9 +468,9 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
     } else if (_played.isRunning) {
       _played.stop();
     }
-    if (v != null && !_rewarded && widget.childId != null && v.isInitialized && v.duration > Duration.zero && v.position >= v.duration && videoWatchedEnough(played: _played.elapsed, length: v.duration)) {
-      _rewarded = true;
-      _earn();
+    if (v != null && !_finished && v.isInitialized && v.duration > Duration.zero && v.position >= v.duration && videoWatchedEnough(played: _played.elapsed, length: v.duration)) {
+      _finished = true;
+      if (widget.childId != null) _earn();
     }
     final ended = v != null && v.isInitialized && v.duration > Duration.zero && v.position >= v.duration && !v.isPlaying;
     if (ended && _next == null && !_lesson.isDrawing && _i < widget.playlist.length - 1 && _session.reason.value == null) {
@@ -475,6 +483,13 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
     }
     if (v != null && v.hasError) setState(() => _failed = true);
     if (_session.reason.value != null && v != null && !v.isPlaying) _timeUp();
+  }
+
+  /// Writes what was watched to the parent's history (this device only; views of a few seconds are ignored there).
+  void _record() {
+    final l = _logged;
+    if (l == null) return;
+    unawaited(WatchHistory.record(videoId: 'own:${l.id}', title: l.title, seconds: _played.elapsed.inSeconds, completed: _finished, subject: l.subject, childId: widget.childId).catchError((Object _) {}));
   }
 
   Future<void> _earn() async {
@@ -497,6 +512,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
 
   @override
   void dispose() {
+    _record();
     _flashT?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     _next?.cancel();

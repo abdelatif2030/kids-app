@@ -119,7 +119,7 @@ WeekReport buildReport({
   final subjectOf = {for (final v in videos) v.youtubeId: v.subject};
   final finished = <String, Set<String>>{};
   for (final e in weekWatch) {
-    final subject = subjectOf[e.videoId];
+    final subject = e.subject ?? subjectOf[e.videoId];
     if (e.completed && subject != null) finished.putIfAbsent(subject, () => {}).add(e.videoId);
   }
   final lessons = {for (final e in finished.entries) e.key: e.value.length};

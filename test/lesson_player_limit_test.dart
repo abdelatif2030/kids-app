@@ -63,6 +63,7 @@ void main() {
     await t.pageBack();
     await t.pump();
     await t.pump(const Duration(seconds: 4));
+    await t.pump(const Duration(milliseconds: 100));
   });
 
   testWidgets('time up during a video: it plays on, but no rewind and next closes the player', (t) async {
@@ -78,6 +79,7 @@ void main() {
     await t.tap(find.byKey(const ValueKey('player_next')));
     await t.pump();
     await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(milliseconds: 100));
     expect(video.opened.length, 1, reason: 'no new video');
     expect(find.byType(OwnLessonPlayer), findsNothing);
   });

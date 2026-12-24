@@ -132,7 +132,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final report = buildReport(
       end: _end,
       events: events,
-      watch: d.watch,
+      watch: [
+        for (final e in d.watch)
+          if (child == null || e.childId == null || e.childId == child.id) e,
+      ],
       usedSeconds: d.used,
       videos: d.videos,
       targets: d.targets,

@@ -73,6 +73,15 @@ class OwnLesson {
   bool get isDrawing => category == kDrawingCategory;
   bool get isSeries => category == kSeriesCategory;
 
+  /// The school subject a finished lesson counts for in the parent's plan and dashboard; cartoon episodes are not lessons.
+  String? get subject => switch (category) {
+        'letters' || 'words' => 'arabic',
+        'math' || 'shapes' => 'math',
+        kDrawingCategory => 'drawing',
+        kSeriesCategory => null,
+        _ => 'discover',
+      };
+
   /// Shown only in its own section, never among the other lessons.
   bool get hasOwnSection => isDrawing || isSeries;
 
