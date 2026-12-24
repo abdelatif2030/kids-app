@@ -115,6 +115,7 @@ class _SectionPageState extends State<_SectionPage> {
   Future<void> _play(List<OwnLesson> list, int index) async {
     if (!await ensureUnlocked(context, TasteKind.video, 'lessons', list[index].id)) return;
     if (!mounted) return;
+    if (_session.reason.value != null) return _checkRest(); // already up: the notifier only reports changes
     await Navigator.push<void>(context, MaterialPageRoute<void>(builder: (_) => OwnLessonPlayer(playlist: list, index: index, childId: widget.starsFor)));
     if (mounted) _checkRest();
   }

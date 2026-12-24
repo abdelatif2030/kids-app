@@ -69,6 +69,7 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
   Future<void> _play(List<OwnLesson> list, int index) async {
     if (!await ensureUnlocked(context, TasteKind.video, 'lessons', list[index].id)) return;
     if (!mounted) return;
+    if (_session.reason.value != null) return _checkRest(); // already up: the notifier only reports changes
     await Navigator.push<void>(context, MaterialPageRoute<void>(builder: (_) => OwnLessonPlayer(playlist: list, index: index, childId: widget.child.id)));
     if (mounted) _checkRest();
   }
@@ -363,6 +364,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
   void _skip(int secs) {
     final c = _c;
     if (c == null || !c.value.isInitialized) return;
+    if (secs < 0 && _session.reason.value != null) return; // time is up: the video only runs to its end
     final end = c.value.duration;
     var to = c.value.position + Duration(seconds: secs);
     if (to < Duration.zero) to = Duration.zero;
@@ -508,6 +510,13 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
   void _go(int delta) {
     final n = _i + delta;
     if (n < 0 || n >= widget.playlist.length) return;
+    if (_session.reason.value != null) {
+      // time is up: previous / next never start another video, the player closes (to the rest screen)
+      if (_closing) return;
+      _closing = true;
+      Navigator.of(context).maybePop();
+      return;
+    }
     setState(() => _i = n);
     _open();
   }
@@ -546,7 +555,10 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
                           max: (v.duration.inMilliseconds == 0 ? 1 : v.duration.inMilliseconds).toDouble(),
                           activeColor: const Color(0xFFB98CFF),
                           inactiveColor: Colors.white24,
-                          onChanged: (x) => c!.seekTo(Duration(milliseconds: x.round())),
+                          onChanged: (x) {
+                            if (_session.reason.value != null && x < v.position.inMilliseconds) return; // no rewinding past the limit
+                            c!.seekTo(Duration(milliseconds: x.round()));
+                          },
                         ),
                       ),
                       Text(_t(v.duration), style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
