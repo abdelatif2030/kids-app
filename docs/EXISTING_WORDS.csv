@@ -1,0 +1,1415 @@
+﻿english,arabic,section
+zero,,numbers 0-20
+one,,numbers 0-20
+two,,numbers 0-20
+three,,numbers 0-20
+four,,numbers 0-20
+five,,numbers 0-20
+six,,numbers 0-20
+seven,,numbers 0-20
+eight,,numbers 0-20
+nine,,numbers 0-20
+ten,,numbers 0-20
+eleven,,numbers 0-20
+twelve,,numbers 0-20
+thirteen,,numbers 0-20
+fourteen,,numbers 0-20
+fifteen,,numbers 0-20
+sixteen,,numbers 0-20
+seventeen,,numbers 0-20
+eighteen,,numbers 0-20
+nineteen,,numbers 0-20
+twenty,,numbers 0-20
+thirty,,tens to 100
+forty,,tens to 100
+fifty,,tens to 100
+sixty,,tens to 100
+seventy,,tens to 100
+eighty,,tens to 100
+ninety,,tens to 100
+one hundred,,tens to 100
+red,أحمر,colours
+blue,أزرق,colours
+yellow,أصفر,colours
+green,أخضر,colours
+orange,برتقالي,colours
+purple,بنفسجي,colours
+pink,وردي,colours
+black,أسود,colours
+white,أبيض,colours
+brown,بني,colours
+gray,رمادي,colours
+sky blue,سماوي,colours
+navy,كحلي,colours
+light green,أخضر فاتح,colours
+dark green,أخضر غامق,colours
+turquoise,تركواز,colours
+gold,ذهبي,colours
+silver,فضي,colours
+beige,بيج,colours
+maroon,عنابي,colours
+lemon,ليموني,colours
+peach,خوخي,colours
+lilac,ليلكي,colours
+olive,زيتي,colours
+mustard,خردلي,colours
+magenta,فوشيا,colours
+indigo,نيلي,colours
+crimson,قرمزي,colours
+bronze,برونزي,colours
+caramel,كراميل,colours
+charcoal,رصاصي,colours
+mint,نعناعي,colours
+coral,مرجاني,colours
+sand,رملي,colours
+circle,دايرة,shapes
+square,مربع,shapes
+triangle,مثلث,shapes
+star,نجمة,shapes
+heart,قلب,shapes
+rectangle,مستطيل,shapes
+oval,شكل بيضاوي,shapes
+diamond,معين,shapes
+pentagon,شكل خماسي,shapes
+hexagon,شكل سداسي,shapes
+octagon,مثمن,shapes
+crescent,هلال,shapes
+plus,علامة جمع,shapes
+semicircle,نص دايرة,shapes
+trapezoid,شبه منحرف,shapes
+parallelogram,متوازي أضلاع,shapes
+hexagram,نجمة سداسية,shapes
+drop,قطرة,shapes
+arrow,سهم,shapes
+ring,حلقة,shapes
+cube,مكعب,shapes
+ball,كورة,shapes
+cone,مخروط,shapes
+cylinder,أسطوانة,shapes
+pyramid,هرم,shapes
+saturday,السبت,days
+sunday,الأحد,days
+monday,الاثنين,days
+tuesday,التلات,days
+wednesday,الأربع,days
+thursday,الخميس,days
+friday,الجمعة,days
+january,يناير,months
+february,فبراير,months
+march,مارس,months
+april,أبريل,months
+may,مايو,months
+june,يونيو,months
+july,يوليو,months
+august,أغسطس,months
+september,سبتمبر,months
+october,أكتوبر,months
+november,نوفمبر,months
+december,ديسمبر,months
+summer,الصيف,seasons
+winter,الشتا,seasons
+spring,الربيع,seasons
+autumn,الخريف,seasons
+morning,الصبح,parts of the day
+noon,الضهر,parts of the day
+evening,المسا,parts of the day
+night,الليل,parts of the day
+wake up,أصحى من النوم,daily routine
+wash my face,أغسل وشّي,daily routine
+eat breakfast,أفطر,daily routine
+go to school,أروح الحضانة,daily routine
+eat lunch,أتغدّى,daily routine
+play,ألعب,daily routine
+eat dinner,أتعشّى,daily routine
+have a bath,آخد دُش,daily routine
+brush my teeth,أغسل سناني,daily routine
+sleep,أنام,daily routine
+on the table,فوق الترابيزة,places (where is the ball)
+under the table,تحت الترابيزة,places (where is the ball)
+inside the box,جوه الصندوق,places (where is the ball)
+next to the box,جنب الصندوق,places (where is the ball)
+next to the table,جنب الترابيزة,places (where is the ball)
+red ball,كورة حمرا,pattern beads
+blue cube,مكعب أزرق,pattern beads
+yellow star,نجمة صفرا,pattern beads
+green heart,قلب أخضر,pattern beads
+purple ring,حلقة بنفسجي,pattern beads
+orange drop,نقطة برتقالي,pattern beads
+bunny,الأرنب,animals
+cat,القطة,animals
+dog,الكلب,animals
+monkey,القرد,animals
+cow,البقرة,animals
+bear,الدب,animals
+mouse,الفار,animals
+chick,الكتكوت,animals
+horse,الحصان,animals
+hen,الفرخة,animals
+donkey,الحمار,animals
+goat,الماعز,animals
+parrot,الببغاء,animals
+sheep,الخروف,animals
+rooster,الديك,animals
+lion,الأسد,animals
+tiger,النمر,animals
+elephant,الفيل,animals
+giraffe,الزرافة,animals
+zebra,الحمار الوحشي,animals
+gorilla,الغوريلا,animals
+chameleon,الحرباية,animals
+frog,الضفدع,animals
+toucan,التوكان,animals
+penguin,البطريق,animals
+seal,الفقمة,animals
+reindeer,الرنة,animals
+fox,الثعلب,animals
+camel,الجمل,animals
+hawk,الصقر,animals
+dolphin,الدلفين,animals
+turtle,السلحفاة,animals
+bee,النحلة,animals
+butterfly,الفراشة,animals
+goose,الوزة,animals
+duck,البطة,animals
+pigeon,الحمامة,animals
+peacock,الطاووس,animals
+shark,القرش,animals
+cheetah,الفهد,animals
+crocodile,التمساح,animals
+iguana,السحلية الكبيرة,animals
+mantis,فرس النبي,animals
+caterpillar,اليرقة,animals
+T. rex,الديناصور المفترس,animals
+triceratops,الديناصور أبو قرون,animals
+stegosaurus,الديناصور أبو شوك,animals
+brachiosaurus,الديناصور الطويل,animals
+owl,البومة,animals
+panda,الباندا,animals
+octopus,الأخطبوط,animals
+crab,السرطان,animals
+whale,الحوت,animals
+bat,الخفاش,animals
+eagle,النسر,animals
+ostrich,النعامة,animals
+swan,البجعة,animals
+sparrow,العصفورة,animals
+snail,الحلزونة,animals
+spider,العنكبوت,animals
+crow,الغراب,animals
+ladybug,الدعسوقة,animals
+dragonfly,اليعسوب,animals
+flamingo,فلامنجو,animals
+eye,عين,picture pack: body
+ear,ودن,picture pack: body
+nose,أنف,picture pack: body
+mouth,فم,picture pack: body
+hand,إيد,picture pack: body
+foot,رجل,picture pack: body
+hair,شعر,picture pack: body
+tooth,سنة,picture pack: body
+head,راس,picture pack: body
+finger,صباع,picture pack: body
+knee,ركبة,picture pack: body
+belly,بطن,picture pack: body
+shirt,قميص,picture pack: clothes
+trousers,بنطلون,picture pack: clothes
+dress,فستان,picture pack: clothes
+hat,قبعة,picture pack: clothes
+socks,شراب,picture pack: clothes
+jacket,جاكت,picture pack: clothes
+scarf,وشاح,picture pack: clothes
+gloves,قفاز,picture pack: clothes
+glasses,نضارة,picture pack: clothes
+cap,كاب,picture pack: clothes
+pajamas,بيجامة,picture pack: clothes
+raincoat,معطف,picture pack: clothes
+mom,ماما,picture pack: family
+dad,بابا,picture pack: family
+grandma,تيتة,picture pack: family
+grandpa,جدو,picture pack: family
+baby,طفل,picture pack: family
+brother,أخ,picture pack: family
+sister,أخت,picture pack: family
+boy,ولد,picture pack: family
+girl,بنت,picture pack: family
+friends,صحاب,picture pack: family
+family,عيلة,picture pack: family
+uncle,عمو,picture pack: family
+bread,عيش,picture pack: food
+cheese,جبنة,picture pack: food
+egg,بيضة,picture pack: food
+milk,لبن,picture pack: food
+rice,رز,picture pack: food
+chicken,فراخ,picture pack: food
+juice,عصير,picture pack: food
+water,مية,picture pack: food
+cookie,بسكوت,picture pack: food
+honey,عسل,picture pack: food
+soup,شوربة,picture pack: food
+pizza,بيتزا,picture pack: food
+kiwi,كيوي,picture pack: fruit2
+melon,شمام,picture pack: fruit2
+dates,بلح,picture pack: fruit2
+fig,تين,picture pack: fruit2
+apricot,مشمش,picture pack: fruit2
+berries,توت,picture pack: fruit2
+plum,برقوق,picture pack: fruit2
+avocado,أفوكادو,picture pack: fruit2
+cherry,كرز,picture pack: fruit2
+olives,زيتون,picture pack: fruit2
+coconut,نارجيل,picture pack: fruit2
+ant,نملة,picture pack: insects
+fly,ذبابة,picture pack: insects
+worm,دودة,picture pack: insects
+doctor,دكتور,picture pack: jobs
+teacher,مدرس,picture pack: jobs
+police,شرطي,picture pack: jobs
+firefighter,إطفائي,picture pack: jobs
+farmer,فلاح,picture pack: jobs
+cook,طباخ,picture pack: jobs
+driver,سواق,picture pack: jobs
+pilot,طيار,picture pack: jobs
+nurse,ممرضة,picture pack: jobs
+builder,بناء,picture pack: jobs
+singer,مطرب,picture pack: jobs
+painter,رسام,picture pack: jobs
+drum,طبلة,picture pack: music
+guitar,جيتار,picture pack: music
+piano,بيانو,picture pack: music
+violin,كمان,picture pack: music
+flute,ناي,picture pack: music
+trumpet,بوق,picture pack: music
+tambourine,دف,picture pack: music
+oud,عود,picture pack: music
+microphone,ميكروفون,picture pack: music
+headphones,سماعة,picture pack: music
+music note,نوتة,picture pack: music
+bell,جرس,picture pack: music
+pencil,قلم,picture pack: school
+book,كتاب,picture pack: school
+notebook,كراسة,picture pack: school
+scissors,مقص,picture pack: school
+ruler,مسطرة,picture pack: school
+eraser,أستيكة,picture pack: school
+crayons,ألوان,picture pack: school
+board,سبورة,picture pack: school
+map,خريطة,picture pack: school
+glue,صمغ,picture pack: school
+desk,مكتب,picture pack: school
+paper,ورقة,picture pack: school
+sphere,كرة,picture pack: shapes
+tomato,طماطم,picture pack: veg
+cucumber,خيار,picture pack: veg
+potato,بطاطس,picture pack: veg
+onion,بصل,picture pack: veg
+eggplant,باذنجان,picture pack: veg
+pepper,فلفل,picture pack: veg
+lettuce,خس,picture pack: veg
+broccoli,بروكلي,picture pack: veg
+peas,بسلة,picture pack: veg
+pumpkin,قرع,picture pack: veg
+garlic,ثوم,picture pack: veg
+mushroom,فطر,picture pack: veg
+rain,مطر,picture pack: weather
+snow,ثلج,picture pack: weather
+wind,هوا,picture pack: weather
+thunder,رعد,picture pack: weather
+lightning,برق,picture pack: weather
+umbrella,شمسية,picture pack: weather
+snowflake,ندفة,picture pack: weather
+flower,زهرة,picture pack: weather
+leaves,أوراق,picture pack: weather
+hot,حر,picture pack: weather
+cold,برد,picture pack: weather
+mountain,جبل,picture pack: weather
+banana,موزة,picture words
+apple,تفاحة,picture words
+fish,سمكة,picture words
+sun,شمس,picture words
+rose,وردة,picture words
+pomegranate,رمانة,picture words
+corn,ذرة,picture words
+rocket,صاروخ,picture words
+plane,طيارة,picture words
+envelope,ظرف,picture words
+grapes,عنب,picture words
+dove,يمامة,picture words
+snake,ثعبان,picture words
+pig,خنزير,picture words
+jellyfish,قنديل بحر,picture words
+seahorse,حصان بحر,picture words
+snowman,رجل ثلج,picture words
+tent,خيمة,picture words
+palm,نخلة,picture words
+cactus,صبار,picture words
+scorpion,عقرب,picture words
+lizard,سحلية,picture words
+balloon,منطاد,picture words
+jeep,جيب,picture words
+castle,قلعة,picture words
+shell,صدفة,picture words
+lighthouse,فنار,picture words
+bed,سرير,picture words
+toothbrush,فرشاة,picture words
+sink,حوض,picture words
+towel,منشفة,picture words
+backpack,شنطة,picture words
+shoes,جزمة,picture words
+wardrobe,دولاب,picture words
+table,ترابيزة,picture words
+broom,مكنسة,picture words
+clock,ساعة,picture words
+swing,أرجوحة,picture words
+bike,عجلة,picture words
+tree,شجرة,picture words
+school,مدرسة,picture words
+hospital,مستشفى,picture words
+light,إشارة,picture words
+fountain,نافورة,picture words
+skyscraper,عمارة,picture words
+king,ملك,picture words
+queen,ملكة,picture words
+dragon,تنين,picture words
+knight,فارس,picture words
+wizard,ساحر,picture words
+chest,كنز,picture words
+alien,فضائي,picture words
+robot,روبوت,picture words
+moon,قمر,picture words
+ringed planet,كوكب,picture words
+balloons,بالون,picture words
+cloud,سحابة,picture words
+candy,حلوى,picture words
+cupcake,كعكة,picture words
+carrot,جزرة,animal foods
+grass,حشيش,animal foods
+bone,عضمة,animal foods
+meat,لحمة,animal foods
+hay,تبن,animal foods
+seeds,حَب,animal foods
+insect,,animal foods
+strawberry,فراولة,things of a colour
+fire truck,عربية مطافي,things of a colour
+sunflower,عباد الشمس,things of a colour
+leaf,ورقة شجر,things of a colour
+tang fish,سمكة زرقا,things of a colour
+bluebird,عصفور أزرق,things of a colour
+blue planet,كوكب أزرق,things of a colour
+cotton candy,غزل البنات,things of a colour
+pink planet,كوكب وردي,things of a colour
+pear,كمثرى,toys and fruit (sorting)
+watermelon,بطيخ,toys and fruit (sorting)
+teddy bear,دبدوب,toys and fruit (sorting)
+blocks,مكعبات,toys and fruit (sorting)
+yo-yo,يويو,toys and fruit (sorting)
+car,عربية,toys and fruit (sorting)
+bus,أتوبيس,toys and fruit (sorting)
+boat,مركب,toys and fruit (sorting)
+train,قطر,toys and fruit (sorting)
+starfish,نجمة بحر,x:around
+pineapple,أناناس,x:around
+mango,مانجا,x:around
+ambulance,عربية الإسعاف,x:around
+police car,عربية الشرطة,x:around
+helicopter,هليكوبتر,x:around
+school bus,أتوبيس مدرسي,x:around
+city bus,أتوبيس المدينة,x:around
+taxi,تاكسي,x:around
+tram,ترام,x:around
+bulldozer,جرافة,x:around
+felucca,فلوكة,x:around
+donkey cart,عربة حمار,x:around
+tractor,جرار,x:around
+sled,زحافة,x:around
+space rover,مركبة الفضاء,x:around
+flying saucer,طبق طائر,x:around
+fence,سور,x:around
+tulips,زهور التوليب,x:around
+bird bath,حوض طيور,x:around
+garden gnome,قزم الحديقة,x:around
+plant,زرعة,x:around
+ice cream,آيس كريم,x:around
+lollipop,مصاصة,x:around
+gingerbread house,بيت الزنجبيل,x:around
+yellow bird,عصفور أصفر,x:around
+rainbow,قوس قزح,x:around
+kite,طيارة ورق,x:around
+pinwheel,مروحة ملونة,x:around
+clownfish,سمكة المهرج,x:around
+yellow fish,سمكة صفرا,x:around
+seagull,نورس,x:around
+beach ball,كورة الشاطئ,x:around
+life ring,عوامة,x:around
+beach palm,نخلة,x:around
+small boat,مركب صغير,x:around
+dock,رصيف,x:around
+beach chair,كرسي الشاطئ,x:around
+rocks,صخور,x:around
+seaweed,أعشاب البحر,x:around
+surfboard,لوح التزلج,x:around
+bucket,جردل,x:around
+shipwreck,سفينة غارقة,x:around
+anchor,مرساة,x:around
+clam,محارة,x:around
+sea anemone,شقائق البحر,x:around
+puffer fish,سمكة منتفخة,x:around
+small rocket,صاروخ صغير,x:around
+space helmet,خوذة الفضاء,x:around
+comet,مذنب,x:around
+space station,محطة فضاء,x:around
+tower,برج,x:around
+princess,أميرة,x:around
+shield,درع,x:around
+torch,مشعل,x:around
+knight horse,حصان الفارس,x:around
+jester,مهرج الملك,x:around
+cottage,كوخ,x:around
+well,بئر,x:around
+banner,راية,x:around
+hut,كوخ خشب,x:around
+bridge,جسر,x:around
+totem,تمثال خشب,x:around
+silo,صومعة,x:around
+scarecrow,فزاعة,x:around
+haystack,كومة قش,x:around
+trough,معلف,x:around
+farm gate,بوابة المزرعة,x:around
+water pump,طلمبة مية,x:around
+chicken coop,بيت الفراخ,x:around
+wheelbarrow,عربة يد,x:around
+watering can,مرش,x:around
+snow cabin,كوخ في الثلج,x:around
+skis,زلاجات,x:around
+snowballs,كور ثلج,x:around
+ice block,قطعة ثلج,x:around
+fire station,محطة مطافي,x:around
+bus stop,موقف أتوبيس,x:around
+street lamp,عمود نور,x:around
+bench,دكة,x:around
+mailbox,صندوق بريد,x:around
+sand dune,كثبان رملية,x:around
+oasis,واحة,x:around
+jar,جرة,x:around
+wooden cart,عربة خشب,x:around
+lantern,فانوس,x:around
+baby camel,جمل صغير,x:around
+squirrel,سنجاب,x:animals
+hedgehog,قنفذ,x:animals
+deer,غزال,x:animals
+wolf,ذئب,x:animals
+hippo,فرس النهر,x:animals
+rhino,وحيد القرن,x:animals
+kangaroo,كنغر,x:animals
+koala,كوالا,x:animals
+polar bear,دب قطبي,x:animals
+puppy,جرو,x:animals
+kitten,قطة صغيرة,x:animals
+lamb,خروف صغير,x:animals
+calf,عجل,x:animals
+hamster,هامستر,x:animals
+walrus,فظ,x:animals
+otter,قضاعة,x:animals
+beaver,سمور,x:animals
+raccoon,راكون,x:animals
+pelican,بجعة,x:animals
+stork,لقلق,x:animals
+hummingbird,طائر طنان,x:animals
+woodpecker,نقار الخشب,x:animals
+lobster,استاكوزا,x:animals
+shrimp,جمبري,x:animals
+beetle,خنفساء,x:animals
+grasshopper,جندب,x:animals
+wasp,دبور,x:animals
+mosquito,بعوضة,x:animals
+llama,لاما,x:animals
+leopard,نمر مرقط,x:animals
+chimpanzee,شمبانزي,x:animals
+sloth,كسلان,x:animals
+squid,حبار,x:animals
+meerkat,ميركات,x:animals
+happy,سعيد,x:family
+sad,حزين,x:family
+angry,غضبان,x:family
+tired,تعبان,x:family
+hungry,جعان,x:family
+thirsty,عطشان,x:family
+scared,خايف,x:family
+surprised,متفاجئ,x:family
+sleepy,نعسان,x:family
+shy,خجول,x:family
+proud,فخور,x:family
+excited,متحمس,x:family
+shoulder,كتف,x:family
+neck,رقبة,x:family
+arm,دراع,x:family
+leg,رجل,x:family
+elbow,كوع,x:family
+back,ضهر,x:family
+chin,دقن,x:family
+cheek,خد,x:family
+eyebrow,حاجب,x:family
+tongue,لسان,x:family
+shorts,شورت,x:school
+skirt,جيب,x:school
+sweater,سويتر,x:school
+boots,بوت,x:school
+sandals,صندل,x:school
+t-shirt,تي شيرت,x:school
+coat,معطف,x:school
+belt,حزام,x:school
+aunt,عمة,x:family
+cousin,ابن العم,x:family
+twins,توأم,x:family
+neighbour,جار,x:family
+baker,خباز,x:world
+dentist,دكتور أسنان,x:world
+mechanic,ميكانيكي,x:world
+waiter,جرسون,x:world
+captain,قبطان,x:world
+scientist,عالم,x:world
+astronaut,رائد فضاء,x:world
+gardener,جنايني,x:world
+fisherman,صياد سمك,x:world
+shopkeeper,بقال,x:world
+tailor,خياط,x:world
+vet,دكتور بيطري,x:world
+koshari,كشري,x:food
+falafel,طعمية,x:food
+fava beans,فول,x:food
+molokhia,ملوخية,x:food
+feteer,فطير,x:food
+basbousa,بسبوسة,x:food
+kunafa,كنافة,x:food
+om ali,أم علي,x:food
+stuffed vine leaves,محشي,x:food
+hummus,حمص,x:food
+tahini,طحينة,x:food
+rice pudding,رز بلبن,x:food
+burger,برجر,x:food
+sandwich,ساندوتش,x:food
+spaghetti,مكرونة,x:food
+french fries,بطاطس مقلية,x:food
+salad,سلطة,x:food
+butter,زبدة,x:food
+yogurt,زبادي,x:food
+cake,تورتة,x:food
+chocolate,شوكولاتة,x:food
+jam,مربى,x:food
+sugar,سكر,x:food
+salt,ملح,x:food
+tea,شاي,x:food
+lemonade,ليمونادة,x:food
+cereal,كورن فليكس,x:food
+nuts,مكسرات,x:food
+peanuts,فول سوداني,x:food
+spinach,سبانخ,x:food
+zucchini,كوسة,x:food
+cabbage,كرنب,x:food
+cauliflower,قرنبيط,x:food
+okra,بامية,x:food
+green beans,فاصوليا,x:food
+radish,فجل,x:food
+grapefruit,جريب فروت,x:food
+tangerine,يوسفي,x:food
+guava,جوافة,x:food
+lime,ليمون أخضر,x:food
+pancake,فطيرة حلوة,x:food
+popcorn,فشار,x:food
+sausage,سجق,x:food
+tuna,تونة,x:food
+lentil soup,شوربة عدس,x:food
+mango juice,عصير مانجا,x:food
+door,باب,x:home
+window,شباك,x:home
+sofa,كنبة,x:home
+kitchen,مطبخ,x:home
+bathroom,حمام,x:home
+bedroom,أوضة النوم,x:home
+stairs,سلم,x:home
+roof,سطح,x:home
+fridge,تلاجة,x:home
+oven,فرن,x:home
+lamp,أباجورة,x:home
+carpet,سجادة,x:home
+mirror,مراية,x:home
+curtain,ستارة,x:home
+key,مفتاح,x:home
+cup,كوباية,x:home
+plate,طبق,x:home
+spoon,معلقة,x:home
+fork,شوكة,x:home
+knife,سكينة,x:home
+bowl,زبدية,x:home
+bottle,زجاجة,x:home
+pot,حلة,x:home
+soap,صابونة,x:home
+comb,مشط,x:home
+bin,سلة زبالة,x:home
+television,تلفزيون,x:home
+phone,تليفون,x:home
+computer,كمبيوتر,x:home
+pillow,مخدة,x:home
+blanket,بطانية,x:home
+chair,كرسي,x:home
+garden,حديقة,x:city
+park,جنينة,x:city
+zoo,حديقة الحيوان,x:city
+farm,مزرعة,x:city
+beach,شاطئ,x:city
+market,سوق,x:city
+mosque,جامع,x:city
+church,كنيسة,x:city
+library,مكتبة,x:city
+bakery,مخبز,x:city
+shop,محل,x:city
+bank,بنك,x:city
+airport,مطار,x:city
+train station,محطة قطر,x:city
+street,شارع,x:city
+traffic light,إشارة مرور,x:city
+river,نهر,x:city
+sea,بحر,x:city
+lake,بحيرة,x:city
+island,جزيرة,x:city
+forest,غابة,x:city
+desert,صحرا,x:city
+hill,تل,x:city
+sky,سما,x:city
+volcano,بركان,x:city
+cave,كهف,x:city
+waterfall,شلال,x:city
+balcony,بلكونة,x:home
+garage,جراج,x:home
+lift,أسانسير,x:home
+hall,صالة,x:home
+toilet,تواليت,x:home
+shower,دش,x:home
+bathtub,بانيو,x:home
+washing machine,غسالة,x:home
+vacuum cleaner,مكنسة كهربا,x:home
+iron,مكواة,x:home
+hanger,شماعة,x:home
+shelf,رف,x:home
+drawer,درج,x:home
+cupboard,دولاب مطبخ,x:home
+school gate,بوابة المدرسة,x:city
+playground,ملعب,x:city
+swimming pool,حمام سباحة,x:city
+cinema,سينما,x:city
+restaurant,مطعم,x:city
+pharmacy,صيدلية,x:city
+supermarket,سوبر ماركت,x:city
+police station,قسم الشرطة,x:city
+post office,مكتب البريد,x:city
+museum,متحف,x:city
+stadium,استاد,x:city
+woof woof (dog),هو هو,new:n_sounds
+meow (cat),مياو,new:n_sounds
+moo (cow),مووو,new:n_sounds
+baa (sheep),مأمأ,new:n_sounds
+quack (duck),كواك كواك,new:n_sounds
+cluck (hen),قاق قاق,new:n_sounds
+cock-a-doodle-doo (rooster),كوكو كوكو,new:n_sounds
+neigh (horse),هيييه,new:n_sounds
+roar (lion),زئير,new:n_sounds
+oink (pig),أنك أنك,new:n_sounds
+hee-haw (donkey),هيييه هوووه,new:n_sounds
+tweet (bird),تويت تويت,new:n_sounds
+to eat,يأكل,new:n_verbs
+to drink,يشرب,new:n_verbs
+to sleep,ينام,new:n_verbs
+to run,يجري,new:n_verbs
+to walk,يمشي,new:n_verbs
+to jump,يقفز,new:n_verbs
+to sit,يقعد,new:n_verbs
+to stand,يقف,new:n_verbs
+to open,يفتح,new:n_verbs
+to close,يقفل,new:n_verbs
+to wash,يغسل,new:n_verbs
+to brush teeth,ينضف سنانه,new:n_verbs
+to play,يلعب,new:n_verbs
+to read,يقرأ,new:n_verbs
+to write,يكتب,new:n_verbs
+to draw,يرسم,new:n_verbs
+to sing,يغني,new:n_verbs
+to dance,يرقص,new:n_verbs
+to swim,يسبح,new:n_verbs
+to throw,يرمي,new:n_verbs
+to catch,يمسك,new:n_verbs
+to give,يدّي,new:n_verbs
+to hug,يحضن,new:n_verbs
+to laugh,يضحك,new:n_verbs
+to cry,يعيّط,new:n_verbs
+to look,ينظر,new:n_verbs
+to listen,يسمع,new:n_verbs
+to climb,يتسلق,new:n_verbs
+to build,يبني,new:n_verbs
+to help,يساعد,new:n_verbs
+to wait,يستنى,new:n_verbs
+to push,يزق,new:n_verbs
+to pull,يشد,new:n_verbs
+big - small,كبير - صغير,new:n_opposites
+tall - short,طويل - قصير,new:n_opposites
+long - short,طويل - قصير (حبل),new:n_opposites
+hot - cold,سخن - ساقع,new:n_opposites
+fast - slow,سريع - بطيء,new:n_opposites
+heavy - light,تقيل - خفيف,new:n_opposites
+full - empty,مليان - فاضي,new:n_opposites
+open - closed,مفتوح - مقفول,new:n_opposites
+up - down,فوق - تحت,new:n_opposites
+day - night,نهار - ليل,new:n_opposites
+clean - dirty,نضيف - وسخ,new:n_opposites
+wet - dry,مبلول - ناشف,new:n_opposites
+happy - sad,فرحان - زعلان,new:n_opposites
+new - old,جديد - قديم,new:n_opposites
+hard - soft,صلب - ناعم,new:n_opposites
+loud - quiet,عالي - هادي,new:n_opposites
+near - far,قريب - بعيد,new:n_opposites
+many - few,كتير - قليل,new:n_opposites
+thick - thin,تخين - رفيع,new:n_opposites
+inside - outside,جوه - بره,new:n_opposites
+in front - behind,قدام - ورا,new:n_opposites
+in,في,new:n_where
+on,على,new:n_where
+under,تحت,new:n_where
+behind,ورا,new:n_where
+in front of,قدّام,new:n_where
+next to,جنب,new:n_where
+between,بين,new:n_where
+above,فوق,new:n_where
+left,شمال,new:n_where
+right,يمين,new:n_where
+beautiful,جميل,new:n_describe
+funny,مضحك,new:n_describe
+brave,شجاع,new:n_describe
+kind,طيب,new:n_describe
+sweet,حلو,new:n_describe
+sour,حامض,new:n_describe
+salty,مالح,new:n_describe
+tasty,لذيذ,new:n_describe
+round,مدوّر,new:n_describe
+rough,خشن,new:n_describe
+smooth,أملس,new:n_describe
+bright,منوّر,new:n_describe
+dark,مضلّم,new:n_describe
+strong,قوي,new:n_describe
+clever,شاطر,new:n_describe
+hello,مرحبا,new:n_polite
+goodbye,مع السلامة,new:n_polite
+please,لو سمحت,new:n_polite
+thank you,شكرا,new:n_polite
+sorry,آسف,new:n_polite
+good morning,صباح الخير,new:n_polite
+good night,تصبح على خير,new:n_polite
+welcome,أهلا وسهلا,new:n_polite
+excuse me,عن إذنك,new:n_polite
+yes,أيوه,new:n_polite
+no,لأ,new:n_polite
+I love you,بحبك,new:n_polite
+who?,مين؟,new:n_questions
+what?,إيه؟,new:n_questions
+where?,فين؟,new:n_questions
+when?,إمتى؟,new:n_questions
+why?,ليه؟,new:n_questions
+how?,إزاي؟,new:n_questions
+how many?,كام؟,new:n_questions
+which?,أنهي؟,new:n_questions
+I,أنا,new:n_questions
+you,إنت,new:n_questions
+he,هو,new:n_questions
+she,هي,new:n_questions
+we,إحنا,new:n_questions
+they,هم,new:n_questions
+my,بتاعي,new:n_questions
+your,بتاعك,new:n_questions
+toothpaste,معجون أسنان,new:n_health
+shampoo,شامبو,new:n_health
+tissues,مناديل,new:n_health
+potty,القصرية,new:n_health
+doctor's visit,زيارة الدكتور,new:n_health
+fever,حرارة,new:n_health
+thermometer,ترمومتر,new:n_health
+medicine,دواء,new:n_health
+bandage,شاش,new:n_health
+cough,كحة,new:n_health
+sneeze,عطس,new:n_health
+headache,صداع,new:n_health
+stomach ache,وجع بطن,new:n_health
+vitamins,فيتامينات,new:n_health
+wash your hands,اغسل إيديك,new:n_health
+healthy food,أكل صحي,new:n_health
+exercise,رياضة,new:n_health
+sleep well,نوم كفاية,new:n_health
+zebra crossing,عبور المشاة,new:n_safety
+seat belt,حزام الأمان,new:n_safety
+fire extinguisher,طفاية حريق,new:n_safety
+first aid kit,شنطة إسعاف,new:n_safety
+hold hands,امسك إيد ماما,new:n_safety
+look both ways,بص يمين وشمال,new:n_safety
+exit sign,علامة الخروج,new:n_safety
+lifeguard,منقذ,new:n_safety
+ask a grown-up,اسأل حد كبير,new:n_safety
+money,فلوس,new:n_money
+coin,عملة معدنية,new:n_money
+banknote,ورقة فلوس,new:n_money
+wallet,محفظة,new:n_money
+piggy bank,حصّالة,new:n_money
+price,السعر,new:n_money
+cashier,كاشير,new:n_money
+shopping basket,سلة,new:n_money
+receipt,إيصال,new:n_money
+cheap - expensive,رخيص - غالي,new:n_money
+watch,ساعة إيد,new:n_time
+alarm clock,منبه,new:n_time
+calendar,تقويم,new:n_time
+hour,ساعة,new:n_time
+minute,دقيقة,new:n_time
+second,ثانية,new:n_time
+today,النهارده,new:n_time
+tomorrow,بكرة,new:n_time
+yesterday,إمبارح,new:n_time
+week,أسبوع,new:n_time
+weekend,الأجازة,new:n_time
+birthday,عيد ميلاد,new:n_time
+first,الأول,new:n_time
+third,التالت,new:n_time
+fourth,الرابع,new:n_time
+fifth,الخامس,new:n_time
+last,الأخير,new:n_time
+half,نص,new:n_time
+quarter,ربع,new:n_time
+whole,كامل,new:n_time
+all,كل,new:n_time
+none,ولا واحد,new:n_time
+a pair,زوج,new:n_time
+more,أكتر,new:n_time
+less,أقل,new:n_time
+equal,متساوي,new:n_time
+minus,ناقص,new:n_math
+times,ضرب,new:n_math
+divided by,قسمة,new:n_math
+equals,يساوي,new:n_math
+even number,عدد زوجي,new:n_math
+odd number,عدد فردي,new:n_math
+metre,متر,new:n_math
+centimetre,سنتيمتر,new:n_math
+kilogram,كيلو,new:n_math
+litre,لتر,new:n_math
+scale,ميزان,new:n_math
+measuring tape,متر خياطة,new:n_math
+graph,رسم بياني,new:n_math
+Asia,آسيا,new:n_planet
+Africa,أفريقيا,new:n_planet
+Europe,أوروبا,new:n_planet
+North America,أمريكا الشمالية,new:n_planet
+South America,أمريكا الجنوبية,new:n_planet
+Australia (continent),أستراليا,new:n_planet
+Antarctica,القارة القطبية الجنوبية,new:n_planet
+ocean,محيط,new:n_planet
+valley,وادي,new:n_planet
+compass,بوصلة,new:n_planet
+north,شمال,new:n_planet
+south,جنوب,new:n_planet
+east,شرق,new:n_planet
+west,غرب,new:n_planet
+Egypt,مصر,new:n_countries
+Saudi Arabia,السعودية,new:n_countries
+United Arab Emirates,الإمارات,new:n_countries
+Kuwait,الكويت,new:n_countries
+Qatar,قطر,new:n_countries
+Jordan,الأردن,new:n_countries
+Lebanon,لبنان,new:n_countries
+Palestine,فلسطين,new:n_countries
+Syria,سوريا,new:n_countries
+Iraq,العراق,new:n_countries
+Morocco,المغرب,new:n_countries
+Algeria,الجزائر,new:n_countries
+Tunisia,تونس,new:n_countries
+Libya,ليبيا,new:n_countries
+Sudan,السودان,new:n_countries
+Yemen,اليمن,new:n_countries
+Oman,عُمان,new:n_countries
+Bahrain,البحرين,new:n_countries
+Turkey,تركيا,new:n_countries
+Germany,ألمانيا,new:n_countries
+France,فرنسا,new:n_countries
+United Kingdom,بريطانيا,new:n_countries
+Italy,إيطاليا,new:n_countries
+Spain,إسبانيا,new:n_countries
+Switzerland,سويسرا,new:n_countries
+United States,أمريكا,new:n_countries
+Canada,كندا,new:n_countries
+Brazil,البرازيل,new:n_countries
+China,الصين,new:n_countries
+Japan,اليابان,new:n_countries
+India,الهند,new:n_countries
+Russia,روسيا,new:n_countries
+Australia,أستراليا (دولة),new:n_countries
+the pyramids,الأهرامات,new:n_egypt
+the Sphinx,أبو الهول,new:n_egypt
+the Nile,نهر النيل,new:n_egypt
+Cairo Tower,برج القاهرة,new:n_egypt
+Karnak Temple,معبد الكرنك,new:n_egypt
+Abu Simbel,أبو سمبل,new:n_egypt
+Citadel of Saladin,قلعة صلاح الدين,new:n_egypt
+Khan el-Khalili,خان الخليلي,new:n_egypt
+Bibliotheca Alexandrina,مكتبة الإسكندرية,new:n_egypt
+Red Sea,البحر الأحمر,new:n_egypt
+Sinai,سيناء,new:n_egypt
+Aswan High Dam,السد العالي,new:n_egypt
+pharaoh,فرعون,new:n_egypt
+mummy,مومياء,new:n_egypt
+hieroglyphs,هيروغليفية,new:n_egypt
+papyrus,بردي,new:n_egypt
+camel ride,ركوب الجمل,new:n_egypt
+Egyptian Museum,المتحف المصري,new:n_egypt
+Siwa Oasis,واحة سيوة,new:n_egypt
+Egyptian flag,علم مصر,new:n_egypt
+Eiffel Tower,برج إيفل,new:n_landmarks
+Big Ben,بيج بن,new:n_landmarks
+Brandenburg Gate,بوابة براندنبورغ,new:n_landmarks
+Statue of Liberty,تمثال الحرية,new:n_landmarks
+Great Wall of China,سور الصين العظيم,new:n_landmarks
+Colosseum,الكولوسيوم,new:n_landmarks
+Leaning Tower of Pisa,برج بيزا المائل,new:n_landmarks
+Taj Mahal,تاج محل,new:n_landmarks
+Neuschwanstein Castle,قلعة نويشفانشتاين,new:n_landmarks
+Mount Fuji,جبل فوجي,new:n_landmarks
+minaret,مئذنة,new:n_deen
+Quran,القرآن,new:n_deen
+prayer,صلاة,new:n_deen
+prayer mat,سجادة,new:n_deen
+wudu,وضوء,new:n_deen
+call to prayer,الأذان,new:n_deen
+Ramadan,رمضان,new:n_deen
+fasting,صيام,new:n_deen
+iftar,إفطار,new:n_deen
+Ramadan lantern,فانوس رمضان,new:n_deen
+Eid,عيد,new:n_deen
+charity,صدقة,new:n_deen
+Kaaba,الكعبة,new:n_deen
+Hajj,الحج,new:n_deen
+root,جذر,new:n_science
+stem,ساق,new:n_science
+seed,بذرة,new:n_science
+trunk,جذع,new:n_science
+branch,فرع,new:n_science
+chrysalis,شرنقة,new:n_science
+tadpole,شرغوف,new:n_science
+ice,ثلج,new:n_science
+steam,بخار,new:n_science
+magnet,مغناطيس,new:n_science
+battery,بطارية,new:n_science
+light bulb,لمبة,new:n_science
+electricity,كهرباء,new:n_science
+recycling bin,صندوق إعادة التدوير,new:n_science
+trash can,صندوق زبالة,new:n_science
+save water,وفّر المياه,new:n_science
+plant a tree,ازرع شجرة,new:n_science
+see,يشوف,new:n_body
+hear,يسمع (حاسة),new:n_body
+smell,يشم,new:n_body
+taste,يدوق,new:n_body
+touch,يلمس,new:n_body
+brain,مخ,new:n_body
+lungs,رئتين,new:n_body
+stomach,معدة,new:n_body
+bones,عظام,new:n_body
+skeleton,هيكل عظمي,new:n_body
+muscle,عضلة,new:n_body
+skin,جلد,new:n_body
+blood,دم,new:n_body
+teeth,أسنان,new:n_body
+wood,خشب,new:n_materials
+metal,معدن,new:n_materials
+plastic,بلاستيك,new:n_materials
+glass,زجاج,new:n_materials
+cloth,قماش,new:n_materials
+stone,حجر,new:n_materials
+rubber,مطاط,new:n_materials
+wool,صوف,new:n_materials
+leather,جلد (خامة),new:n_materials
+sugarcane juice,عصير قصب,new:n_treats
+hibiscus tea,كركديه,new:n_treats
+smoothie,سموذي,new:n_treats
+hot chocolate,شوكولاتة ساخنة,new:n_treats
+baklava,بقلاوة,new:n_treats
+ful medames,فول,new:n_treats
+stuffed vegetables,محشي,new:n_treats
+fiteer,فطير,new:n_treats
+lentils,عدس,new:n_treats
+slide,زحليقة,new:n_playground
+seesaw,ميزان (ملاهي),new:n_playground
+sandpit,حفرة الرمل,new:n_playground
+spade,مجرفة صغيرة,new:n_playground
+sandcastle,قلعة رمل,new:n_playground
+picnic,نزهة,new:n_playground
+police officer,ضابط شرطة,new:n_helpers
+chef,طباخ,new:n_helpers
+engineer,مهندس,new:n_helpers
+artist,فنان,new:n_helpers
+carpenter,نجار,new:n_helpers
+qanun,قانون,new:n_helpers
+darbuka,دربكة,new:n_helpers
+ney (reed flute),ناي,new:n_helpers
+xylophone,إكسيليفون,new:n_helpers
+harp,قيثارة,new:n_helpers
+accordion,أكورديون,new:n_helpers
+mobile phone,موبايل,new:n_fun
+tablet,تابلت,new:n_fun
+keyboard,كيبورد,new:n_fun
+remote control,ريموت,new:n_fun
+camera,كاميرا,new:n_fun
+printer,طابعة,new:n_fun
+wifi,واي فاي,new:n_fun
+sunglasses,نضارة شمس,new:n_fun
+necklace,عقد,new:n_fun
+crown,تاج,new:n_fun
+hair clip,توكة,new:n_fun
+handbag,شنطة إيد,new:n_fun
+party,حفلة,new:n_fun
+present,هدية,new:n_fun
+candle,شمعة,new:n_fun
+party hat,طاقية حفلة,new:n_fun
+fireworks,ألعاب نارية,new:n_fun
+confetti,ورق ملون,new:n_fun
+greeting card,كارت تهنئة,new:n_fun
+wedding,فرح,new:n_fun
+robin,أبو الحناء,new:l_birds
+heron,مالك الحزين,new:l_birds
+budgie,ببغاء صغير,new:l_birds
+canary,كناري,new:l_birds
+vulture,نسر,new:l_birds
+hoopoe,هدهد,new:l_birds
+swallow,سنونو,new:l_birds
+cuckoo,وقواق,new:l_birds
+cockatoo,كاكاتو,new:l_birds
+puffin,بفن,new:l_birds
+ibis,أبو منجل,new:l_birds
+crane,كركي,new:l_birds
+nightingale,بلبل,new:l_birds
+magpie,عقعق,new:l_birds
+kingfisher,رفراف,new:l_birds
+buffalo,جاموس,new:l_wild
+antelope,ظبي,new:l_wild
+gazelle,غزالة,new:l_wild
+jaguar,جاكوار,new:l_wild
+lynx,وشق,new:l_wild
+hyena,ضبع,new:l_wild
+moose,موظ,new:l_wild
+bison,بيسون,new:l_wild
+orangutan,إنسان الغاب,new:l_wild
+lemur,ليمور,new:l_wild
+armadillo,المدرّع,new:l_wild
+anteater,آكل النمل,new:l_wild
+porcupine,نيص,new:l_wild
+skunk,ظربان,new:l_wild
+jackal,ابن آوى,new:l_wild
+mole,خلد,new:l_wild
+buffalo calf,عجل جاموس,new:l_farm
+pony,مهر,new:l_farm
+guinea pig,خنزير غينيا,new:l_farm
+goldfish,سمكة ذهبية,new:l_farm
+ferret,نمس,new:l_farm
+sea turtle,سلحفاة بحرية,new:l_sea
+stingray,ورنك,new:l_sea
+swordfish,أبو سيف,new:l_sea
+eel,ثعبان البحر,new:l_sea
+sea lion,أسد البحر,new:l_sea
+orca,حوت قاتل,new:l_sea
+manta ray,مانتا,new:l_sea
+sea urchin,قنفذ البحر,new:l_sea
+hermit crab,سرطان الناسك,new:l_sea
+oyster,محار,new:l_sea
+narwhal,حوت ناروال,new:l_sea
+piranha,بيرانا,new:l_sea
+bumblebee,نحلة كبيرة,new:l_insects
+firefly,يراعة,new:l_insects
+cricket,صرصور الليل,new:l_insects
+cockroach,صرصور,new:l_insects
+flea,برغوث,new:l_insects
+termite,نمل أبيض,new:l_insects
+centipede,أم أربعة وأربعين,new:l_insects
+moth,عثة,new:l_insects
+gecko,وزغة,new:l_reptiles
+cobra,كوبرا,new:l_reptiles
+python,ثعبان ضخم,new:l_reptiles
+komodo dragon,تنين كومودو,new:l_reptiles
+velociraptor,فيلوسيرابتور,new:l_reptiles
+pterodactyl,تيروصور,new:l_reptiles
+spinosaurus,سبينوصور,new:l_reptiles
+ankylosaurus,أنكيلوصور,new:l_reptiles
+blueberry,توت أزرق,new:l_fruit
+raspberry,توت العليق,new:l_fruit
+blackberry,توت أسود,new:l_fruit
+papaya,بابايا,new:l_fruit
+passion fruit,فاكهة العاطفة,new:l_fruit
+lychee,ليتشي,new:l_fruit
+star fruit,فاكهة النجمة,new:l_fruit
+dragon fruit,فاكهة التنين,new:l_fruit
+nectarine,نكتارين,new:l_fruit
+mulberry,توت,new:l_fruit
+prickly pear,تين شوكي,new:l_fruit
+banana bunch,عنقود موز,new:l_fruit
+raisins,زبيب,new:l_fruit
+cantaloupe,شمام,new:l_fruit
+beetroot,بنجر,new:l_veg
+turnip,لفت,new:l_veg
+sweet potato,بطاطا حلوة,new:l_veg
+leek,كرات,new:l_veg
+celery,كرفس,new:l_veg
+parsley,بقدونس,new:l_veg
+artichoke,خرشوف,new:l_veg
+asparagus,هليون,new:l_veg
+chili pepper,فلفل حار,new:l_veg
+pea pod,قرن بازلاء,new:l_veg
+taro,قلقاس,new:l_veg
+spaghetti bolognese,مكرونة بولونيز,new:l_food
+omelette,أومليت,new:l_food
+toast,توست,new:l_food
+croissant,كرواسون,new:l_food
+donut,دونات,new:l_food
+ice lolly,آيس كريم عصاية,new:l_food
+waffle,وافل,new:l_food
+yoghurt cup,علبة زبادي,new:l_food
+sandwich bread,عيش توست,new:l_food
+baladi bread,عيش بلدي,new:l_food
+fried egg,بيضة مقلية,new:l_food
+boiled egg,بيضة مسلوقة,new:l_food
+biscuit,بسكويت,new:l_food
+jelly,جيلي,new:l_food
+motorbike,موتوسيكل,new:l_vehicles
+scooter,سكوتر,new:l_vehicles
+tricycle,دراجة بثلاث عجلات,new:l_vehicles
+submarine,غواصة,new:l_vehicles
+cable car,تلفريك,new:l_vehicles
+metro,مترو,new:l_vehicles
+tuk-tuk,توك توك,new:l_vehicles
+dump truck,قلاب,new:l_vehicles
+crane truck,ونش,new:l_vehicles
+cement mixer,خلاطة أسمنت,new:l_vehicles
+hot air balloon,منطاد,new:l_vehicles
+ship,سفينة,new:l_vehicles
+sailing boat,مركب شراع,new:l_vehicles
+rickshaw,ريكشا,new:l_vehicles
+daisy,أقحوان,new:l_nature
+lily,زنبق,new:l_nature
+lotus,لوتس,new:l_nature
+cactus flower,زهرة الصبار,new:l_nature
+palm tree,نخلة,new:l_nature
+pine tree,شجرة صنوبر,new:l_nature
+oak tree,شجرة بلوط,new:l_nature
+olive tree,شجرة زيتون,new:l_nature
+mushroom house,فطر,new:l_nature
+volcano eruption,انفجار بركان,new:l_nature
+desert dune,كثيب,new:l_nature
+coral reef,شعاب مرجانية,new:l_nature
+river bank,ضفة النهر,new:l_nature
+pond,بركة,new:l_nature
+meadow,مرج,new:l_nature
+Earth,الأرض,new:l_space
+Mars,المريخ,new:l_space
+Jupiter,المشتري,new:l_space
+Saturn,زحل,new:l_space
+Venus,الزهرة,new:l_space
+Mercury,عطارد,new:l_space
+galaxy,مجرة,new:l_space
+telescope,تلسكوب,new:l_space
+satellite,قمر صناعي,new:l_space
+shooting star,شهاب,new:l_space
+football,كرة القدم,new:l_sports
+basketball,كرة السلة,new:l_sports
+tennis racket,مضرب تنس,new:l_sports
+swimming,سباحة,new:l_sports
+bicycle race,سباق دراجات,new:l_sports
+skipping rope,حبل القفز,new:l_sports
+trophy,كأس,new:l_sports
+medal,ميدالية,new:l_sports
+goal,مرمى,new:l_sports
+helmet,خوذة,new:l_sports
+skateboard,لوح تزلج,new:l_sports
+running shoes,حذاء رياضي,new:l_sports
+doll,عروسة,new:l_toys
+toy train,قطر لعبة,new:l_toys
+jigsaw puzzle,بازل,new:l_toys
+kite toy,طيارة ورق,new:l_toys
+rocking horse,حصان هزاز,new:l_toys
+spinning top,نحلة لعبة,new:l_toys
+toy car,عربية لعبة,new:l_toys
+drum toy,طبلة لعبة,new:l_toys
+building blocks tower,برج مكعبات,new:l_toys
+music box,علبة موسيقى,new:l_toys
+kettle,غلاية,new:l_kitchen
+frying pan,طاسة,new:l_kitchen
+toaster,محمصة,new:l_kitchen
+blender,خلاط,new:l_kitchen
+rolling pin,شوبك,new:l_kitchen
+cutting board,لوح تقطيع,new:l_kitchen
+teapot,براد شاي,new:l_kitchen
+mug,مج,new:l_kitchen
+ladle,مغرفة,new:l_kitchen
+apron,مريلة,new:l_kitchen
+hammer,شاكوش,new:l_tools
+screwdriver,مفك,new:l_tools
+saw,منشار,new:l_tools
+wrench,مفتاح ربط,new:l_tools
+ladder,سلم,new:l_tools
+paint brush,فرشاة دهان,new:l_tools
+toolbox,صندوق عدة,new:l_tools
+shovel,جاروف,new:l_tools
+rake,أشة,new:l_tools
+magnifying glass,عدسة مكبرة,new:l_tools
+eyelash,رمش,new:l_face
+forehead,جبهة,new:l_face
+lips,شفايف,new:l_face
+thumb,إبهام,new:l_face
+toe,صباع الرجل,new:l_face
+heel,كعب,new:l_face
+wrist,معصم,new:l_face
+blackboard,سبورة,new:l_school
+school bag,شنطة مدرسة,new:l_school
+pencil case,مقلمة,new:l_school
+sharpener,براية,new:l_school
+stapler,دباسة,new:l_school
+globe,كرة أرضية,new:l_school
+calculator,آلة حاسبة,new:l_school
+paint set,علبة ألوان,new:l_school
+slippers,شبشب,new:wa_clothes
+tie,كرافتة,new:wa_clothes
+school uniform,يونيفورم المدرسة,new:wa_clothes
+suit,بدلة,new:wa_clothes
+swimsuit,مايوه,new:wa_clothes
+pocket,جيب (هدوم),new:wa_clothes
+button,زرار,new:wa_clothes
+fan,مروحة,new:wa_home
+heater,دفاية,new:wa_home
+tap,حنفية,new:wa_home
+pen,قلم حبر,new:wa_home
+chalk,طباشير,new:wa_home
+lunch box,علبة الأكل,new:wa_home
+student,تلميذ,new:wa_home
+van,ميكروباص,new:wa_more
+sailboat,مركب شراعي,new:wa_more
+storm,عاصفة,new:wa_more
+fog,ضباب,new:wa_more
+sunny,مشمس,new:wa_more
+rainy,ممطر,new:wa_more
+windy,عاصف,new:wa_more
+month,شهر,new:wa_more
+year,عام,new:wa_more
+now,دلوقتي,new:wa_more
+later,بعدين,new:wa_more
+early,بدري,new:wa_more
+late,متأخر,new:wa_more
+always,دايمًا,new:wa_more
+never,أبدًا,new:wa_more
+sometimes,أحيانًا,new:wa_more
+before,قبل,new:wa_more
+bored,زهقان,new:wa_people
+lonely,وحيد,new:wa_people
+worried,قلقان,new:wa_people
+jealous,غيران,new:wa_people
+calm,هادي,new:wa_people
+nervous,متوتر,new:wa_people
+young,صغير في السن,new:wa_more
+bad,وحش,new:wa_more
+wrong,غلط,new:wa_more
+easy,سهل,new:wa_more
+difficult,صعب,new:wa_more
+middle,في النص,new:wa_more
+bottom,تحت خالص,new:wa_more
+forward,لقدام,new:wa_more
+backward,لورا,new:wa_more
+straight,على طول,new:wa_more
+judge,قاضي,new:wa_jobs
+soldier,جندي,new:wa_jobs
+postman,ساعي البريد,new:wa_jobs
+electrician,كهربائي,new:wa_jobs
+plumber,سباك,new:wa_jobs
+librarian,أمين مكتبة,new:wa_jobs
+hairdresser,كوافير,new:wa_jobs
+actor,ممثل,new:wa_jobs
+footballer,لاعب كورة,new:wa_jobs
+lawyer,محامي,new:wa_jobs
+cut,يقصّ,new:wa_verbs
+kick,يشوط,new:wa_verbs
+wear,يلبس,new:wa_verbs
+carry,يشيل,new:wa_verbs
+sweep,يكنس,new:wa_verbs
+clap,يصقّف,new:wa_verbs
+point,يشاور,new:wa_verbs
+wave (hand),يلوّح,new:wa_verbs
+nod,يهز راسه,new:wa_verbs
+smile,يبتسم,new:wa_verbs
+sharp,حاد,new:wa_more
+lazy,كسلان,new:wa_more
+noisy,عالي الصوت,new:wa_more
+rich,غني,new:wa_more
+poor,فقير,new:wa_more
+gymnastics,جمباز,new:wa_sports
+volleyball,كورة طايرة,new:wa_sports
+cycling,ركوب العجل,new:wa_sports
+skating,تزلج,new:wa_sports
+karate,كاراتيه,new:wa_sports
+yoga,يوجا,new:wa_sports
+bowling,بولينج,new:wa_sports
+drill,مثقاب,new:wa_tools
+nail,مسمار,new:wa_tools
+axe,فأس,new:wa_tools
+pliers,زرادية,new:wa_tools
+whisk,مضرب بيض,new:wa_tools
+tray,صينية,new:wa_tools
+jug,إبريق,new:wa_tools
+pasta,مكرونة,new:wa_tools
+oil,زيت,new:wa_tools
+flour,دقيق,new:wa_tools
+fingernail,ضفر,new:wa_people
+ankle,كعب الرجل,new:wa_people
+hip,وسط,new:wa_people
+son,ابن,new:wa_people
+daughter,ابنة,new:wa_people
+husband,جوز,new:wa_people
+foal,مهر,new:wa_babies
+cub,شبل,new:wa_babies
+kid (goat),جدي,new:wa_babies
+piglet,خنزير صغير,new:wa_babies
+duckling,كتكوت البط,new:wa_babies
+nest,عش,new:wa_babies
+den,عرين,new:wa_babies
+hive,خلية النحل,new:wa_babies
+burrow,جحر,new:wa_babies
+stable,إسطبل,new:wa_babies
+kennel,بيت الكلب,new:wa_babies
+barn,حظيرة,new:wa_babies
+cage,قفص,new:wa_babies
+wing,جناح,new:wa_parts
+tail,ديل,new:wa_parts
+fur,فرو,new:wa_parts
+beak,منقار,new:wa_parts
+paw,كف الحيوان,new:wa_parts
+horn,قرن,new:wa_parts
+fin,زعنفة,new:wa_parts
+feather,ريشة,new:wa_parts
+claw,مخلب,new:wa_parts
+hoof,حافر,new:wa_parts
+mane,عُرف,new:wa_parts
+tusk,ناب,new:wa_parts
+silk,حرير,new:wa_more
+bush,شجيرة,new:wa_more
+sandbox,صندوق الرمل,new:wa_more
+menu,قايمة الأكل,new:wa_more
+bill,الحساب,new:wa_more
+order,الطلب,new:wa_more
+cash,فلوس كاش,new:wa_more
+mop,موب,new:wa_more
+sponge,ليفة,new:wa_more
+radio,راديو,new:wa_more
+thousand,ألف,new:wa_more
+million,مليون,new:wa_more
+spiral,لولب,new:wa_more
+wave,موجة,new:wa_more
+sailor,بحّار,new:wa_more
+Alexandria,الإسكندرية,new:wa_more
+Egyptian pound,جنيه مصري,new:wa_more
+hotel,فندق,new:wa_more
+petrol station,محطة بنزين,new:wa_more
