@@ -436,8 +436,10 @@ function fitWords(){
   const el=$('words'), half=$('textHalf');
   if(!el||!half)return;
   el.style.fontSize='';
+  el.style.lineHeight='';
   const avail=half.clientHeight-36-24; /* half padding 18+18, pageno zone */
   if(avail<=0)return;
+  if(el.offsetHeight>avail) el.style.lineHeight='1.6'; /* closer lines first: the letters stay big */
   let guard=0;
   while(el.offsetHeight>avail&&guard<60){
     const fs=parseFloat(getComputedStyle(el).fontSize);
@@ -475,6 +477,7 @@ function updateWords(t,force){
 /* ---------- page loading / playback ---------- */
 function loadAudio(page){
   return new Promise(res=>{
+    if(!page.audio){ narr.removeAttribute('src'); narr.dataset.src=''; S.audioOk=false; res(false); return } // a page without a clip (some title pages) is timed by the silent clock
     const src=`${STORY_ID}/${S.story.audioDir}/${page.audio}`;
     if(narr.dataset.src===src){res(S.audioOk);return}
     narr.dataset.src=src;
