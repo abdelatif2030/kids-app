@@ -3671,7 +3671,7 @@
 "s": "Das sind Körner."
 },
 {
-"thing": "x_caterpillar",
+"thing": "x_caterpillar", "ar": "حشرة",
 "cat": "animal foods",
 "en": "das Insekt",
 "eng": "insect",

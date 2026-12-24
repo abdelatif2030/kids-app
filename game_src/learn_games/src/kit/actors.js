@@ -159,6 +159,8 @@ for (const n of EXTRA_ART) BIG.add(n);
 // pictures of the new words are registered by a script (assets/games/learn_voice/extra_art_dims.js), not in the bundle
 const extraDims = () => (typeof window !== 'undefined' && window.__learnArtDims) || {};
 export const hasArt = (id) => { const f = ART_FILE[id] || (extraDims()[id] ? id : null); return !!f && !!(DIMS[f] || extraDims()[f]); };
+/** The picture file (assets/games/art/<name>.webp) of a thing, for places that show it as a plain <img> (the dictionary); null when there is none. */
+export const artFileOf = (id) => (hasArt(id) ? ART_FILE[id] || id : null);
 export function artThing(id) {
   if (!hasArt(id)) return null;
   const g = new THREE.Group();

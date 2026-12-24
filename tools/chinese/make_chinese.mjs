@@ -10,13 +10,14 @@
 import fs from 'node:fs';
 import { clipId } from '../../game_src/learn_games/src/kit/voice.js';
 import { numberWords, numberSequence } from '../../game_src/learn_games/src/learn/numbers.js';
+import { numberWord } from '../../game_src/learn_games/src/letters/numbers.js';
 
 const here = (p) => new URL(p, import.meta.url);
 const EN = JSON.parse(fs.readFileSync(here('../../game_src/learn_games/src/english/words.json'), 'utf8'));
 const ZH = new Map();
 for (const ln of fs.readFileSync(here('./zh_words.txt'), 'utf8').split('\n')) { if (!ln.trim()) continue; const [i, w, py, g] = ln.split('|'); ZH.set(Number(i), { w: w.trim(), py: py.trim(), g: g.trim() }); }
 
-const sentence = (w, g) => ({ F: `这是我${w}。`, U: `这是${w}。`, C: `这是${w}。`, D: `今天是${w}。`, M: `现在是${w}。`, R: `我${w}。`, P: `球${w}。`, A: `我很${w}。`, A2: `今天很${w}。`, '-': `${w}！` })[g] || `这是一${g}${w}。`;
+const sentence = (w, g) => ({ F: `这是我${w}。`, U: `这是${w}。`, C: `这是${w}。`, D: `今天是${w}。`, M: `现在是${w}。`, R: `我${w}。`, P: `球${w}。`, A: `我很${w}。`, A2: `今天很${w}。`, '-': '' })[g] ?? `这是一${g}${w}。`; // numbers need no sentence (review of 2026-12-24)
 const rows = [];
 EN.forEach((e, i) => {
   if (e.cat.startsWith('letters')) return;
@@ -36,8 +37,8 @@ const csv = [['category', 'english_word', 'arabic', 'chinese_word', 'pinyin', 'c
 const req = [['language', 'kind', 'text', 'pinyin', 'file_name']]; const seen = new Set();
 const add = (kind, text, py, slow) => { const id = clipId(text, 'zh') + (slow ? '_slow' : ''); if (seen.has(id)) return; seen.add(id); req.push(['zh', kind, text, py, `${id}.mp3`]); };
 for (const r of rows) {
-  csv.push([r.cat, r.eng, r.ar || '', r.w, r.py, r.s, `${clipId(r.w, 'zh')}.mp3`, `${clipId(r.w, 'zh')}_slow.mp3`, `${clipId(r.s, 'zh')}.mp3`]);
-  add('word', r.w, r.py, false); add('word slowly', r.w, r.py, true); add('sentence', r.s, '', false);
+  csv.push([r.cat, r.eng, r.ar || (r.n != null ? numberWord(r.n) : ''), r.w, r.py, r.s, `${clipId(r.w, 'zh')}.mp3`, `${clipId(r.w, 'zh')}_slow.mp3`, r.s ? `${clipId(r.s, 'zh')}.mp3` : '']);
+  add('word', r.w, r.py, false); add('word slowly', r.w, r.py, true); if (r.s) add('sentence', r.s, '', false);
 }
 write('CHINESE_WORDLIST.csv', csv);
 write('CHINESE_VOICE_REQUEST.csv', req);

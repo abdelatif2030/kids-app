@@ -3261,7 +3261,7 @@
 "en": "insect",
 "w": "insect",
 "s": "This is an insect.",
-"thing": "x_caterpillar"
+"thing": "x_caterpillar", "ar": "حشرة"
 },
 {
 "cat": "things of a colour",

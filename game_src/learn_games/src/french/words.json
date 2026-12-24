@@ -4085,7 +4085,7 @@
 "s": "Ce sont des graines."
 },
 {
-"thing": "x_caterpillar",
+"thing": "x_caterpillar", "ar": "حشرة",
 "cat": "animal foods",
 "en": "l'insecte",
 "eng": "insect",

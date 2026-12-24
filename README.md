@@ -20,7 +20,24 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - **Disk:** big caches moved off drive C (see below). C went from 1.7 GB to about 14 GB free.
 
 ### In progress
-- Automated play-through of every learning level and every fun game, then fixes, demo publish, Android rebuild, store-readiness review.
+- **Dictionary and translator («القاموس», owner request 2026-12-24):** search and translate in every language world, Arabic ↔ the language, direction detected from what is typed. Words and ready sentences are built (`game_src/learn_games/src/dict/`, tests in `test/dictionary.test.js`); a much bigger word list and phrase book are being written (`D:\dev-work\wordbank\`), and a free on-device engine for any sentence is being tried (`D:\dev-work\translator\`).
+- **Drawing lessons** section from Instinct's videos (`D:\dev-work\wt_drawing`, branch `work/drawing-section`) and a fix pass over every fun game (`D:\dev-work\wt_fun`, branch `work/fun-games`).
+- **Chinese level:** word list and voice request sent to Instinct; the level stays hidden until the recordings are installed.
+- Android rebuild and store-readiness review.
+
+### 2026-12-24 afternoon: owner requests and where each one stands
+| Request | State | Where |
+|---|---|---|
+| Much bigger word list, every letter and example | Batch 1 (868 new words) sent to Instinct; independent second review running; 3000+ words, 1500+ phrases still being written | `D:\dev-work\wordbank\` (`review\` inside), Drive `ردود من كلود كود\BIG_WORDS_*` |
+| Chinese | Lists corrected after Instinct's review: v3, 2080 clips + 254 lines; the 729 extra words translated and sent for review | `docs/CHINESE_*.csv`, `tools/chinese/` |
+| Voices | Every clip (slow ones too) is recorded by Instinct; no audio is made or processed here (owner, via Instinct) | |
+| Translator for any sentence | Free on-device engine being tried | `D:\dev-work\translator\` |
+| Competitors in Egypt, prices, payments, gaps | Research running (earlier general one: `docs/COMPETITIVE_GAP_2026-12-18.md`) | `D:\dev-work\research\` |
+| Remaining educational videos, colouring books, the series «لفة ولفة» | Asked Instinct (REQUEST_24). Videos on R2 now: 32, all with portrait and landscape | |
+| New drawing videos «Approved Batch 2» | Added to the drawing-section work | |
+
+### App size rule (owner 2026-12-24: keep it fit for Google Play and the App Store)
+The 2026-12-24 AAB is 80 MB base + an 806 MB install-time pack (the limit this project has worked with is 200 MB + 1 GB). So **nothing big is added to the bundle**: new voices stream from R2, lesson and drawing videos stream, translation models (if adopted) download on first use.
 
 ### Where things live on this computer
 | What | Where | Note |

@@ -26,6 +26,7 @@ import { situationsTile, openSituations } from '../situations/screen.js';
 import { EXTRA_DEFS } from '../learn/extra.js';
 import { nextNumber, prevNumber } from '../learn/numbers.js';
 import { gen as learnLine } from '../learn/lines.js';
+import { openDictionary } from '../dict/screen.js'; // «القاموس» (owner 2026-12-24)
 import { FreshMemory } from './fresh.js';
 import { themeForWorld } from '../kit/themes.js';
 import { ROUNDS } from './sim.js';
@@ -443,6 +444,8 @@ class Game {
   // ---- the hero (boy or girl, chosen once and kept) ---------------------------------------------------------------------
 
   _start() {
+    // the dictionary needs no hero and no age question
+    if (this.sh.cfg && this.sh.cfg.learnMode === 'dict') { openDictionary(this, this._lang()); return; }
     // the hero is chosen once; when the child's profile already says boy or girl, that is the hero (no chooser)
     const given = this.sh.cfg && (this.sh.cfg.gender === 'girl' || this.sh.cfg.gender === 'boy') ? this.sh.cfg.gender : null;
     if (!this.save.lw.hero && given) { this.save.lw.hero = given; this.save.lw.look = {}; this.sh.saveNow(); }
@@ -540,6 +543,7 @@ class Game {
   }
 
   _startPage() {
+    if (this.sh.cfg && this.sh.cfg.learnMode === 'dict') { openDictionary(this, this._lang()); return; } // «القاموس»: no age question
     if (!this._ageKnown()) { this._chooseAge(() => this._startPage()); return; }
     if (this.sh.cfg && this.sh.cfg.learnMode === 'learn') { this._learnHome(); return; } // «اتعلّم» (owner 2026-11-26)
     const want = this.sh.cfg && this.sh.cfg.level;
