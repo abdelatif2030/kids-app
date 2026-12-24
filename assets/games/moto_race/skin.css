@@ -1,5 +1,5 @@
 /* Star Riders skin: pictures made for this game (skin/*.webp) drawn over the menu pieces. Shapes keep their size; only the look changes. */
-.mr-panel{overflow:visible !important;max-height:none !important;background:url(skin/panel.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;padding:calc(var(--u)*8) calc(var(--u)*10) calc(var(--u)*12) !important;color:#fff}
+.mr-panel{overflow-x:hidden !important;overflow-y:auto !important;max-height:100% !important;background:url(skin/panel.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;padding:calc(var(--u)*8) calc(var(--u)*10) calc(var(--u)*12) !important;color:#fff}
 .mr-logo,.mr-title{color:#fff !important;font-size:calc(var(--u)*8.2) !important;line-height:1.15 !important;background:url(skin/ribbon.webp) center/100% 100% no-repeat;padding:calc(var(--u)*2.4) calc(var(--u)*11) calc(var(--u)*3.2) !important;margin:calc(var(--u)*-3) 0 calc(var(--u)*.5) !important;-webkit-text-stroke:calc(var(--u)*.9) #0a2a6a;paint-order:stroke fill;text-shadow:0 calc(var(--u)*.6) 0 #0a2a6a;white-space:nowrap}
 .mr-node{background:url(skin/lv_open.webp) center/contain no-repeat !important;border:none !important;box-shadow:none !important;color:#fff !important;font-weight:900;text-shadow:0 calc(var(--u)*.4) 0 #0a2a6a}
 .mr-node.next{background-image:url(skin/lv_sel.webp) !important}
@@ -28,3 +28,6 @@
 .mr-lights i{width:calc(var(--u)*6.4) !important;height:calc(var(--u)*6.4) !important}
 .mr-tag{top:38% !important}
 .mr-titlecard span{display:none !important}
+/* six rounds, the bike colours and the rematch chips are taller than a phone: the panel scrolls, «يلا نسابق» stays at the bottom */
+.mr-panel>*{flex-shrink:0}
+.mr-chip{min-width:max(44px,calc(var(--u)*11));min-height:max(40px,calc(var(--u)*10))}

@@ -1,5 +1,6 @@
 /* Sunset Race skin: sunset magenta, orange and gold (pictures in skin/*.webp) */
-.sh-card{background:url(skin/panel.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;padding:calc(var(--u)*7) calc(var(--u)*9) !important;overflow:visible !important}
+.sh-card{background:url(skin/panel.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;padding:calc(var(--u)*7) calc(var(--u)*9) !important;overflow-x:hidden !important;overflow-y:auto !important}
+.sh-card>*{flex-shrink:0}
 .sh-btn{background:url(skin/pill_orange.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;color:#fff !important;text-shadow:0 2px 0 #6a1030;border-radius:0 !important;padding:calc(var(--u)*2.6) calc(var(--u)*8) calc(var(--u)*3) !important}
 .sh-btn.alt{background-image:url(skin/pill_blue.webp) !important}
 .sh-btn.dark{background-image:url(skin/pill_purple.webp) !important}

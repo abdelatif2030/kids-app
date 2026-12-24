@@ -16,6 +16,9 @@ export function menuView(g) {
     mb('', '👗', g.t('m_studio'), () => g.go('studio')), mb('p2', '💄', g.t('m_salon'), () => g.go('salon')), mb('p4', '🐶', g.t('m_pets'), () => g.go('pets')),
     mb('p3', '🏠', g.t('m_house'), () => g.go('house')), mb('', '🌟', g.t('m_runway'), () => g.go('runway')), mb('p4', '🎯', g.t('m_missions'), () => g.go('missions'), L.claimableCount(g.save)),
     mb('p2', '🛂', g.t('m_passport'), () => g.go('passport'), L.passportCount(g.save)));
+  // the only way out on the web and on iPhones, which have no system back button
+  const exit = h('button', { class: 'fq-mb p3', onclick: () => { g.sound.play('tap'); g.post({ type: 'exit' }); } }, h('i', {}, '🚪'), g.t('m_exit'));
+  grid.append(exit);
   const panel = h('div', { class: 'fq-wrap', style: 'justify-content:center' }, play, grid);
   const overlay = h('div', { class: 'fq-title-big', style: 'top:calc(var(--u)*13.5)' }, h('div', { class: 'a' }, '👑 ', g.t('title')), h('div', { class: 'b' }, g.t('subtitle')));
   return {

@@ -255,6 +255,8 @@ class Game {
         h('div', { class: 'fc-wood fc-coins' }, h('i', { class: 'fc-coin' }), this.hud.coins)),
       h('div', { class: 'fc-banner' }, t('build')),
       h('button', { class: 'fc-round fc-wood', style: 'left:calc(var(--u)*4)', 'aria-label': t('again'), onclick: () => this.startLevel(this.levelIndex) }, '↻'),
+      // the way back to the levels while playing (the web demo and iPhones have no system back button)
+      h('button', { class: 'fc-round fc-wood', style: 'left:calc(var(--u)*18)', 'aria-label': t('levels'), onclick: () => this.showMenu() }, '☰'),
       this._soundBtn(),
       this.hintEl,
     );

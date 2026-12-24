@@ -12,3 +12,7 @@
 .ar-courses{gap:calc(var(--u)*.6) !important;width:calc(var(--u)*62) !important}
 .ar-course{min-height:0 !important;padding-block:calc(var(--u)*.9) !important}
 .ar-course .no{font-size:calc(var(--u)*3.4) !important}
+/* nine courses do not fit a phone: the list scrolls, the title and the two buttons under it stay on screen */
+.ar-card{max-height:96% !important}
+.ar-courses{overflow-y:auto !important;min-height:0;flex:0 1 auto;overscroll-behavior:contain;touch-action:pan-y}
+.ar-course{flex:0 0 auto}
