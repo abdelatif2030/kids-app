@@ -105,6 +105,10 @@ const timeMod = await imp('letters/time_level.js');
 for (const q of timeMod.allTimeSentences()) add(q, 'ar'); // days and seasons level
 const clockMod = await imp('letters/clock_level.js');
 for (let h = 1; h <= 12; h++) add(clockMod.clockQ(h), 'ar'); // the clock level
+for (let h = 1; h <= 12; h++) add(clockMod.halfQ(h), 'ar'); // half past
+const moneyMod = await imp('letters/money_level.js');
+for (const n of moneyMod.NOTES) add(n.q, 'ar'); // money
+for (let k = 1; k <= 10; k++) add(moneyMod.doubleQ(k), 'ar'); // twice a number
 await imp('letters/topic_use_more.js');
 const topicUseMod = await imp('letters/topic_use.js');
 for (const q of topicUseMod.allTopicUseSentences()) add(q, 'ar'); // topic levels: what a thing is for

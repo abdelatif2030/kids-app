@@ -90,8 +90,8 @@ for (const [name, hex] of Object.entries(CONCEPT_COLORS)) {
   for (const d of ['up', 'down', 'right', 'left']) CONCEPTS[`arrow_${d}_${name}`] = (g) => arrow(g, hex, d);
 }
 for (let n = 1; n <= 9; n++) CONCEPTS[`plate_${n}`] = (g) => plate(g, n);
-// a wall clock showing a whole hour (the level «الساعة كام؟»): numbers and two hands painted on a canvas
-function clockFace(h) {
+// a wall clock showing a whole or a half hour (the level «الساعة كام؟»): numbers and two hands painted on a canvas
+function clockFace(h, minutes = 0) {
   if (typeof document === 'undefined') return null; // the node tests have no canvas
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -101,17 +101,41 @@ function clockFace(h) {
   x.fillStyle = '#fffdf6'; x.fillRect(0, 0, 256, 256);
   x.fillStyle = '#2a2350'; x.font = 'bold 30px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   for (let n = 1; n <= 12; n++) x.fillText(n.toLocaleString('ar-EG'), ...at(n / 12, 100));
-  line(h / 12, 58, 16, '#e8302a'); // the hour hand: short, thick, red
-  line(0, 84, 8, '#2a2350'); // the minute hand on twelve
+  line((h + minutes / 60) / 12, 58, 16, '#e8302a'); // the hour hand: short, thick, red
+  line(minutes / 60, 84, 8, '#2a2350'); // the minute hand: on twelve, or on six for half past
   x.fillStyle = '#2a2350'; x.beginPath(); x.arc(128, 128, 11, 0, Math.PI * 2); x.fill();
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-function wallClock(g, h) {
-  const face = clockFace(h);
+function wallClock(g, h, minutes) {
+  const face = clockFace(h, minutes);
   add(g, new THREE.CircleGeometry(0.62, 48), face ? new THREE.MeshBasicMaterial({ map: face }) : m(0xffffff), 0, 0.72, 0.05);
   add(g, new THREE.TorusGeometry(0.64, 0.07, 12, 48), m(0x2a8ae8, 0.3), 0, 0.72, 0.04);
 }
-for (let h = 1; h <= 12; h++) CONCEPTS[`clk_${h}`] = (g) => wallClock(g, h);
+for (let h = 1; h <= 12; h++) {
+  CONCEPTS[`clk_${h}`] = (g) => wallClock(g, h);
+  CONCEPTS[`clk_${h}_30`] = (g) => wallClock(g, h, 30);
+}
+// a toy banknote (our own design: a colour, the number and the word) for the level «الفلوس والضِّعف»
+function noteFace(v, col) {
+  if (typeof document === 'undefined') return null;
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 144;
+  const x = c.getContext('2d');
+  x.fillStyle = col; x.fillRect(0, 0, 256, 144);
+  x.strokeStyle = '#fffdf6'; x.lineWidth = 8; x.strokeRect(10, 10, 236, 124);
+  x.fillStyle = '#fffdf6'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  x.font = 'bold 76px sans-serif'; x.fillText(v.toLocaleString('ar-EG'), 128, 60);
+  x.font = 'bold 30px sans-serif'; x.fillText('جنيه', 128, 112);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+for (const [v, col] of [[1, '#8a7a4a'], [5, '#2a8a9a'], [10, '#d0603a'], [20, '#3a8a4a']]) {
+  CONCEPTS[`note_${v}`] = (g) => {
+    const face = noteFace(v, col);
+    add(g, new THREE.PlaneGeometry(1.25, 0.7), face ? new THREE.MeshBasicMaterial({ map: face }) : m(col), 0, 0.6, 0.02);
+  };
+}
 export const CONCEPT_IDS = Object.keys(CONCEPTS);
