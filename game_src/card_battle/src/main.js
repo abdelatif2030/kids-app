@@ -750,7 +750,7 @@ const CSS = `
 .cb-banner{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:calc(var(--u)*14);font-weight:900;font-style:italic;color:#fff;-webkit-text-stroke:calc(var(--u)*.7) #1a2a8a;paint-order:stroke fill;opacity:0;pointer-events:none;text-shadow:0 0 20px #ff3fd0}
 .cb-banner.go{animation:cbbanner 1.3s}
 .cb-diffs{display:flex;gap:calc(var(--u)*1.6);width:100%}
-.cb-diff{flex:1;font-family:inherit;color:#fff;border:calc(var(--u)*.5) solid #5a6ac8;border-radius:calc(var(--u)*3);background:linear-gradient(180deg,#2a2080,#140a48);padding:calc(var(--u)*1.2) 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);font-size:calc(var(--u)*4.4)}
+.cb-diff{flex:1;min-height:46px;justify-content:center;font-family:inherit;color:#fff;border:calc(var(--u)*.5) solid #5a6ac8;border-radius:calc(var(--u)*3);background:linear-gradient(180deg,#2a2080,#140a48);padding:calc(var(--u)*1.2) 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);font-size:calc(var(--u)*4.4)}
 .cb-diff.on{border-color:#35f0ff;box-shadow:0 0 calc(var(--u)*2.5) #35f0ff;background:linear-gradient(180deg,#3a38b0,#1a1068)}
 .cb-diff .cb-stars{font-size:calc(var(--u)*4)}
 .cb-stars{display:flex;justify-content:center;gap:.1em}

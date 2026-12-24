@@ -5,6 +5,7 @@
 // world shows its own animals (farm animals on the farm, jungle animals in the jungle...). Eight rounds; skill 'nature';
 // one dashboard event per round.
 import { rng } from '../maze/sim.js';
+import { bringDue } from '../kit/learner.js';
 
 // Every animal: its picture (`thing`), the food it is asked about (`food`), foods it ALSO eats (`also`: never offered as a
 // wrong plate, so a right answer is never marked wrong), the youngest age that gets it (`age`) and the worlds it lives in
@@ -195,10 +196,11 @@ export function platesOf(age, animalId, seed, world = null, used = null, count =
 }
 
 export class AnimalsPlay {
-  constructor(age, seed = Date.now()) {
+  /** @param due animals missed lately: up to two of them come back in this set */
+  constructor(age, seed = Date.now(), due = []) {
     this.age = age;
     this.seed = seed;
-    this.targets = makeRounds(age, seed, null, roundsFor(age));
+    this.targets = bringDue(makeRounds(age, seed, null, roundsFor(age)), due, poolFor(age).map((a) => a.id));
     this.round = 0;
     this.misses = 0;
   }

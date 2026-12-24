@@ -11,11 +11,14 @@ import { ROUNDS } from '../src/letters/sim.js';
 //   (3) after the level runs out, it starts a new cycle with the oldest first.
 const WORLDS = ['meadow', 'farm', 'beach', 'space', 'rainbow', 'city', 'snow', 'castle', 'underwater', 'jungle', 'desert', 'home'];
 
-/** Everything a level can ask at an age (the distinct keys over many seeds, no memory). */
+/** Everything a level can ask at an age (the distinct keys over many seeds, no memory). It does not depend on the age being tested: worked out once per level. */
+const POOLS = new Map();
 function poolOf(levelId) {
+  if (POOLS.has(levelId)) return POOLS.get(levelId);
   // the whole bank of the level: what ANY age can be asked (a young child reaches the harder tiers once the easy ones are used up)
   const keys = new Set();
   for (const age of [2, 3, 4, 5, 6]) for (let s = 1; s <= 500; s++) for (const r of new LevelPlay(levelId, age, s * 104729, null, WORLDS[s % 12]).rounds) keys.add(r.key || r.answer);
+  POOLS.set(levelId, keys);
   return keys;
 }
 const keysOf = (p) => p.rounds.map((r) => r.key || r.answer);

@@ -87,7 +87,7 @@ export const CSS2 = `
 .fx-row3 div{display:flex;flex-direction:column;align-items:center;font-weight:700;font-size:calc(var(--u)*2.8);width:calc(var(--u)*17);text-align:center}
 .fx-row3 b{font-size:calc(var(--u)*9)}
 .fx-row3 .off b{filter:grayscale(1);opacity:.35}
-.fx-cbtn{font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.2);border:none;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*5);cursor:pointer;background:#5ae0a0;color:#0a4a2a;box-shadow:0 calc(var(--u)*.8) 0 #2aa86a}
+.fx-cbtn{min-height:46px;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.2);border:none;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*5);cursor:pointer;background:#5ae0a0;color:#0a4a2a;box-shadow:0 calc(var(--u)*.8) 0 #2aa86a}
 .fx-cbtn.alt{background:#eef2f6;color:#2a2a3a;box-shadow:0 calc(var(--u)*.8) 0 #b8c0cc}
 
 .fx-root{background:#bfe8ff;color:#2a2a3a}

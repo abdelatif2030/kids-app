@@ -12,6 +12,7 @@ import { makeItem } from '../kit/toys3d.js';
 import { makeThing } from '../kit/things3d.js';
 import { bakeScene, mergeRigid } from '../kit/bake.js';
 import { SortPlay, GROUPS, WORDS } from './sim.js';
+import { idleHint, screenPoints } from '../kit/idlehint.js';
 
 const TEXT = {
   title: ['رتّب في مجموعات', 'Sort into Groups'],
@@ -40,7 +41,7 @@ const fit = (obj, toy, art) => { obj.scale.setScalar(obj.userData.art ? art : to
 
 class Game {
   constructor(el, cfg, post) {
-    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_SHOP });
+    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_SHOP, adapt: true });
     if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.en = sh.T.lang === 'en';
@@ -299,12 +300,13 @@ class Game {
       if ((e.key === 'Enter' || e.key === ' ') && this.focus != null) { e.preventDefault(); this._fly(this.focus); }
     };
     window.addEventListener('keydown', this._onKey);
+    idleHint(this.sh.root, () => (this.mode === 'wait' && !this.drag ? screenPoints(this.camera, [this.itemHit, ...this.baskets.map((b) => b.g)], THREE.Vector3) : []));
   }
 
   // ---- flow ---------------------------------------------------------------------------------------------------------
 
   _start() {
-    this.play = new SortPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9));
+    this.play = new SortPlay(this.sh.ageFull, Math.floor(Math.random() * 1e9), this.sh.due());
     this.sh.clear();
     this.lightDots = this.sh.topBar(5, '🧺');
     this.lightDots(0);

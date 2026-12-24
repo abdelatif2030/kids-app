@@ -9,6 +9,7 @@ import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { makeItem } from '../kit/toys3d.js';
 import { BallPlay, sentence, spotById } from './sim.js';
+import { idleHint, screenPoints } from '../kit/idlehint.js';
 
 const TEXT = {
   title: ['فين الكورة؟', 'Where Is the Ball?'],
@@ -37,7 +38,7 @@ const POS = {
 
 class Game {
   constructor(el, cfg, post) {
-    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_PUP });
+    this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_PUP, adapt: true });
     if (/[?&]debug/.test(location.search)) window.__game = this; // test hook (?debug): lets the play-through test drive the game
     const sh = this.sh;
     this.en = sh.T.lang === 'en';
@@ -199,6 +200,7 @@ class Game {
       else if ((e.key === 'Enter' || e.key === ' ') && this.focus != null) { e.preventDefault(); this._tap(ids[this.focus]); }
     };
     window.addEventListener('keydown', this._onKey);
+    idleHint(this.sh.root, () => (this.mode === 'wait' ? screenPoints(this.camera, [...this.marks.values()].map((m) => m.hit), THREE.Vector3) : []));
   }
 
   // ---- flow ---------------------------------------------------------------------------------------------------------

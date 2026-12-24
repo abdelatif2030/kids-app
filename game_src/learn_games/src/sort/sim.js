@@ -57,7 +57,10 @@ export function basketsFor(age, i) {
 export function perRound(age, i) { return age <= 2 ? 3 : age >= 7 ? basketsFor(age, i) + 2 : 4; }
 export const PER_ROUND = 4;
 
-export function makeSet(age, seed) {
+/** [due]: words missed lately (as the game reports them); up to two of their things are preferred when their basket is on. */
+export function makeSet(age, seed, due = []) {
+  const missed = new Set(due);
+  let back = 0;
   const r = rng(seed);
   const pick = (arr) => arr[Math.floor(r() * arr.length)];
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -75,7 +78,9 @@ export function makeSet(age, seed) {
     const slots = shuffle([...groups, ...Array.from({ length: per - groups.length }, () => pick(groups))]);
     for (const g of slots) {
       const fresh = listOf(g).filter((it) => !used.has(it) && !items.includes(it));
-      const it = fresh.length ? pick(fresh) : pick(listOf(g).filter((x) => !items.includes(x)));
+      const again = back < 2 ? fresh.filter((x) => missed.has(WORDS[x] && WORDS[x][0])) : [];
+      if (again.length) back++;
+      const it = again.length ? pick(again) : fresh.length ? pick(fresh) : pick(listOf(g).filter((x) => !items.includes(x)));
       used.add(it);
       items.push(it);
     }
@@ -87,8 +92,8 @@ export function makeSet(age, seed) {
 }
 
 export class SortPlay {
-  constructor(age, seed = Date.now()) {
-    this.rounds = makeSet(age, seed);
+  constructor(age, seed = Date.now(), due = []) {
+    this.rounds = makeSet(age, seed, due);
     this.round = 0;
     this.index = 0;
     this.misses = 0;

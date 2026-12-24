@@ -108,11 +108,42 @@ export function optionsMath(n, cap, seed) {
   return [n, pool[0], pool[1]].sort((a, b) => a - b);
 }
 
+/**
+ * [rounds] with up to two missed questions brought back, each in place of a later round of the same kind. [due] holds
+ * what the game reports: "3+4" / "7-2" for a sum, "5" for a number of apples. Never harder than this age's limits.
+ */
+export function reviewRounds(rounds, due, age) {
+  const out = rounds.map((x) => ({ ...x }));
+  const done = new Set();
+  for (const key of Array.isArray(due) ? due : []) {
+    if (done.size >= 2) break;
+    const sum = /^(\d+)([+-])(\d+)$/.exec(key);
+    if (sum) {
+      const a = Number(sum[1]), b = Number(sum[3]), mode = sum[2] === '+' ? 'add' : 'sub';
+      const n = mode === 'add' ? a + b : a - b;
+      const fits = hasSums(age) && a >= 1 && b >= 1 && n >= 1 && (mode === 'add' ? a <= 10 && b <= 10 && n <= maxSumFor(age) : a <= maxSumFor(age));
+      if (!fits || out.some((x) => x.mode === mode && x.a === a && x.b === b)) continue;
+      const i = out.findIndex((x, k) => k > 0 && x.mode === mode && !done.has(k));
+      if (i < 0) continue;
+      out[i] = { mode, a, b, n };
+      done.add(i);
+    } else if (/^\d+$/.test(key)) {
+      const n = Number(key);
+      if (out.some((x) => (x.mode === 'give' || x.mode === 'count') && x.n === n)) continue;
+      const i = out.findIndex((x, k) => k > 0 && !done.has(k) && (x.mode === 'give' || x.mode === 'count') && n >= 1 && n <= (x.mode === 'count' ? maxCountFor(age) : maxFor(age)));
+      if (i < 0) continue;
+      out[i] = { ...out[i], n };
+      done.add(i);
+    }
+  }
+  return out;
+}
+
 export class CountPlay {
-  constructor(age, seed = Date.now()) {
+  constructor(age, seed = Date.now(), due = []) {
     this.age = age;
     this.seed = seed;
-    this.rounds = makeRounds(age, seed);
+    this.rounds = reviewRounds(makeRounds(age, seed), due, age);
     this.round = 0;
     this.misses = 0;
     this.picked = 0;

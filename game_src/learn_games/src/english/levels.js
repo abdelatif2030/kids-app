@@ -160,6 +160,7 @@ export function englishRounds(level, age, r, mem, nOpt, rounds) {
       // what he answered, in Arabic, said with the praise («شاطر! قطة») (letters have no Arabic word)
       arWord: e.ar || (e.n != null ? numberWord(e.n) : null),
       lang: langOf(e),
+      spell: e.en, // for «build the word» (exercises.js)
       // Chinese only: the pinyin written under the hanzi
       ...(e.py ? { py: e.py, word: e.en } : {}),
       // heard: the word (a new word also slowly); retry after a wrong tap: slowly; right: the sentence of the pack

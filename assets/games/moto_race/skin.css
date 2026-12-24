@@ -31,3 +31,6 @@
 /* six rounds, the bike colours and the rematch chips are taller than a phone: the panel scrolls, «يلا نسابق» stays at the bottom */
 .mr-panel>*{flex-shrink:0}
 .mr-chip{min-width:max(44px,calc(var(--u)*11));min-height:max(40px,calc(var(--u)*10))}
+
+/* short landscape: six rounds in one row, so the colours and the rematch row are not hidden under «يلا نسابق» */
+@media (orientation:landscape) and (max-height:500px){.mr-root .mr-map{grid-template-columns:repeat(6,calc(var(--u)*12.6)) !important;gap:calc(var(--u)*1.2) !important}.mr-root .mr-node{width:calc(var(--u)*12.6) !important;height:calc(var(--u)*12.6) !important}.mr-dim[style*="background: none"] .mr-panel{width:calc(var(--u)*124) !important;gap:calc(var(--u)*.6) !important}.mr-root .mr-colors{max-width:none !important;gap:calc(var(--u)*1.2) !important}.mr-root .mr-chip{min-height:46px !important}}
