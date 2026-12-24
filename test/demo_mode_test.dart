@@ -317,7 +317,9 @@ void main() {
     expect(evaluateOnlineGate(firebaseConfigured: false, demoLogin: true).open, isFalse, reason: 'needs real config');
     expect(evaluateOnlineGate(firebaseConfigured: true).open, isFalse);
     final src = File('lib/firebase_config.dart').readAsStringSync();
-    expect(src, contains('if (!kDemoLogin) {'));
+    // the family service is loaded only when the gate is not accounts-only, and the demo login is accounts-only
+    expect(src, contains('if (!lastOnlineGate.accountsOnly) {'));
+    expect(evaluateOnlineGate(firebaseConfigured: true, demoLogin: true, devOverride: false).accountsOnly, isTrue);
     expect(src, contains('familyRepository = family_firebase.FirebaseFamilyRepository();'));
     expect(demoNoticeText(login: true), isNot(contains('لا حسابات')));
     expect(demoNoticeText(login: true), contains('اختياري'));
