@@ -72,7 +72,7 @@ export const CSS = `
 .sr-chip.on{background:linear-gradient(180deg,#ff9a4a,#e8582a);color:#fff;border-color:#ffd0a0}
 .sr-chip.lock{opacity:.6}
 .sr-peaks{position:absolute;top:calc(var(--u)*43);left:calc(var(--u)*4);display:flex;gap:calc(var(--u)*1.2);flex-wrap:nowrap;pointer-events:auto;max-width:96%}
-.sr-chip.peak{font-size:calc(var(--u)*2.9);padding:calc(var(--u)*.7) calc(var(--u)*1.8);min-height:38px;white-space:nowrap}
+.sr-chip.peak{font-size:calc(var(--u)*2.9);padding:calc(var(--u)*.7) calc(var(--u)*1.8);min-height:44px;white-space:nowrap}
 .sr-camp{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6) calc(var(--u)*2.2);background:rgba(40,46,80,.78);border:calc(var(--u)*.4) solid rgba(255,255,255,.4);border-radius:calc(var(--u)*3);padding:calc(var(--u)*1) calc(var(--u)*2.4);font-weight:900;font-size:calc(var(--u)*3.1);color:#fff;max-width:calc(var(--u)*80)}
 .sr-easy{position:absolute;top:calc(var(--u)*40.5);left:calc(var(--u)*4);font-weight:900;font-size:calc(var(--u)*3.4);color:#2a3a6a}
 .sr-drag{position:absolute;left:50%;top:64%;transform:translateX(-50%);background:rgba(40,46,80,.78);border:calc(var(--u)*.4) solid rgba(255,255,255,.4);color:#fff;font-weight:900;font-size:min(calc(var(--u)*3.6),20px);border-radius:999px;padding:calc(var(--u)*1.2) calc(var(--u)*4);white-space:nowrap;display:flex;align-items:center;gap:calc(var(--u)*1.6);letter-spacing:.03em}
@@ -104,7 +104,7 @@ export const CSS = `
 
 .land .sr-chips{display:grid;grid-template-columns:1fr 1fr;align-items:start}
 .land .sr-chips{gap:calc(var(--u)*.8);max-width:calc(var(--u)*80);max-height:calc(100% - var(--u)*53 - 6px);overflow-y:auto;overflow-x:hidden}
-.land .sr-chip{min-height:36px;padding:calc(var(--u)*.5) calc(var(--u)*2);font-size:calc(var(--u)*3.2)}
+.land .sr-chip{min-height:44px;padding:calc(var(--u)*.5) calc(var(--u)*2);font-size:calc(var(--u)*3.2)}
 .land .sr-camp{grid-column:1/3;font-size:calc(var(--u)*2.6);padding:calc(var(--u)*.5) calc(var(--u)*1.6);gap:calc(var(--u)*.2) calc(var(--u)*1.6)}
 .land .sr-cards{left:auto;right:calc(var(--u)*2.4);bottom:auto;top:calc(var(--u)*17);transform:none;flex-direction:column;gap:calc(var(--u)*1.2)}
 .land .sr-card{width:calc(var(--u)*13);height:calc(var(--u)*17.5);border-radius:calc(var(--u)*4)}
