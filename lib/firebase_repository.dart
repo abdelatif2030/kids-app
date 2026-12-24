@@ -173,15 +173,20 @@ class FirebaseTeacherRepository implements TeacherRepository {
         final u = _auth.currentUser;
         if (u == null) return;
         // what the client may delete first (the rules decide); the rest is the backend function's job
+        var leftBehind = false;
         try {
           final fam = await _db.collection('users').doc(u.uid).collection('families').get();
           for (final d in fam.docs) {
             await d.reference.delete();
           }
-        } catch (_) {}
+        } catch (_) {
+          leftBehind = true;
+        }
         try {
           await _db.collection('users').doc(u.uid).delete();
-        } catch (_) {}
+        } catch (_) {
+          leftBehind = true;
+        }
         try {
           await u.delete();
         } on FirebaseAuthException catch (e) {
@@ -189,6 +194,11 @@ class FirebaseTeacherRepository implements TeacherRepository {
             throw AccountException(tr2('لأمانك، سجّل الدخول من جديد ثم كرّر حذف الحساب', 'For your safety, sign in again and then repeat the account deletion'));
           }
           rethrow;
+        }
+        if (leftBehind) {
+          throw AccountPartlyDeletedException(tr2(
+              'حُذف تسجيل دخولك وبيانات هذا الجهاز، لكن بقيت بعض بيانات الحساب على الخادم. تواصل معنا لحذفها.',
+              'Your sign-in and the data on this device were deleted, but some account data is still on the server. Contact us to have it removed.'));
         }
       });
 

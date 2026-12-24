@@ -92,10 +92,13 @@ class FakeTeacherRepository implements TeacherRepository {
   Future<void> signOut() async => _current = null;
 
   bool accountDeleted = false;
+  /// The server refused to delete some of the account's records.
+  bool deleteLeavesData = false;
   @override
   Future<void> deleteAccount() async {
     accountDeleted = true;
     _current = null;
+    if (deleteLeavesData) throw const AccountPartlyDeletedException('بقيت بعض البيانات على الخادم');
   }
 
   /// The app owner hiding a teacher in the Firebase console.

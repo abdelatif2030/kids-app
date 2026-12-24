@@ -29,6 +29,11 @@ class AccountException implements Exception {
   String toString() => message;
 }
 
+/// The sign-in was removed, but some account data could not be deleted on the server: never report success then.
+class AccountPartlyDeletedException extends AccountException {
+  const AccountPartlyDeletedException(super.message);
+}
+
 /// S2 (applied 2026-10-31, matches `firestore.rules` in the working tree): a new profile is created `pending`, stays hidden from parents
 /// until the OWNER sets `approved` in the console, and the app never changes the status (no self-approval, no lifting a suspension).
 /// Setting this to `false` would make the app disagree with these rules; it exists so the old behaviour stays testable.
