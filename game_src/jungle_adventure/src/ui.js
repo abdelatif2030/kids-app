@@ -67,7 +67,16 @@ export const CSS = `
 .ja-shopbtn .ic{font-size:calc(var(--u)*8);line-height:1.3}
 .ja-land .ja-center{gap:calc(var(--u)*2)}
 .ja-land .ja-card{min-height:calc(var(--u)*24)}
-.ja-land .ja-card .ic{font-size:calc(var(--u)*7)}
+.ja-card.locked .ic{visibility:hidden}
+.ja-card .lock{align-items:flex-start;padding-top:calc(var(--u)*2)}
+.ja-land .ja-logo{font-size:calc(var(--u)*7.5)}
+.ja-land .ja-card{width:calc(var(--u)*23);min-height:calc(var(--u)*22);padding:calc(var(--u)*1.2) calc(var(--u)*1)}
+.ja-land .ja-card .ic{font-size:calc(var(--u)*6)}
+.ja-land .ja-card .nm{font-size:calc(var(--u)*3.2);line-height:1.15}
+.ja-land .ja-card .lock{font-size:calc(var(--u)*6);padding-top:calc(var(--u)*1.4)}
+.ja-land .ja-who{display:none}
+.ja-land .ja-hero-pic{width:calc(var(--u)*9)!important;height:calc(var(--u)*9)!important}
+.ja-land .ja-shopbtn .ic{font-size:calc(var(--u)*5.6)}
 .ja-shop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*2);padding:calc(var(--u)*3) calc(var(--u)*3);padding-top:max(calc(var(--u)*3),env(safe-area-inset-top));box-sizing:border-box;pointer-events:none}
 .ja-shop *{pointer-events:auto}
 .ja-shop-top{display:flex;align-items:center;gap:calc(var(--u)*4)}

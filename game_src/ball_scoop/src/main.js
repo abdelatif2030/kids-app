@@ -455,7 +455,8 @@ class Game {
       h('div', { class: 'bs-top', style: 'top:calc(var(--u)*15)' }, h('span', {}, '🏁'), h('div', { class: 'bs-bar' }, this.barEl, this.carEl), h('span', {}, '🏦')), this.cntEl, this.coinEl);
     this.banner = h('div', { class: 'bs-banner' }, h('div', {}, `${I.t('level')} ${I.num(i + 1)}`), h('small', {}, `${I.t('goal')} ${I.num(goal)}`));
     this.layer.append(this.banner); this.bannerT = 2.6;
-    this.hintEl = h('div', { class: 'bs-hint', style: 'top:calc(var(--u)*24)' }); this.layer.append(this.hintEl); this._soundPill(); this.hint(I.t('how'), 3500);
+    this.hintEl = h('div', { class: 'bs-hint', style: 'top:calc(var(--u)*24)' }); this.layer.append(this.hintEl); this._soundPill();
+    this.howPending = true; // shown once the level banner has faded, so the two never cover each other
   }
 
   togglePause() { if (this.mode !== 'play') return; this.paused = !this.paused; if (this.paused) { this.pauseEl = h('div', { class: 'bs-dim' }, h('div', { class: 'bs-card' }, h('div', { class: 'bs-title' }, I.t('paused')), h('button', { class: 'bs-btn', onclick: () => this.togglePause() }, I.t('resume')), h('button', { class: 'bs-btn dark', onclick: () => this.start(this.levelIdx) }, I.t('again')), h('button', { class: 'bs-btn dark', onclick: () => { this._needDemo = true; this.showMenu(); } }, I.t('menu')))); this.layer.append(this.pauseEl); } else if (this.pauseEl) this.pauseEl.remove(); }
@@ -510,6 +511,7 @@ class Game {
     for (const f of this.fx) f.t += dt;
     this.fx = this.fx.filter((f) => f.t < f.life);
     if (this.bannerT > 0) { this.bannerT -= dt; this.banner.style.opacity = String(Math.min(1, this.bannerT)); if (this.bannerT <= 0) this.banner.style.display = 'none'; }
+    else if (this.howPending) { this.howPending = false; this.hint(I.t('how'), 3500); }
     this.carEl.style.left = `${Math.round(Math.min(1, r.z / r.L) * 100)}%`;
     this.barEl.style.width = `${Math.round(Math.min(1, r.z / r.L) * 100)}%`;
     if (r.state !== 'run') {

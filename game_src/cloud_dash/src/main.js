@@ -59,7 +59,7 @@ const CSS = `
 .cd-lv{aspect-ratio:1;border-radius:calc(var(--u)*2.6);border:none;font-family:inherit;font-weight:900;font-size:calc(var(--u)*6);color:#fff;background:linear-gradient(180deg,#ff8ab8,#e83a78);box-shadow:0 calc(var(--u)*.7) 0 #a81a58;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
 .cd-lv small{font-size:calc(var(--u)*2.4)}
 .cd-lv.lock{background:linear-gradient(180deg,#c8c8d8,#9a9aaa);box-shadow:0 calc(var(--u)*.7) 0 #6a6a7a}
-@media (orientation:landscape){.cd-card{width:calc(var(--u)*110);max-width:94vw}.cd-logo{font-size:calc(var(--u)*9)}.cd-grid{grid-template-columns:repeat(5,1fr)}.cd-lv{aspect-ratio:auto;min-height:calc(var(--u)*9)}}
+@media (orientation:landscape){.cd-card{width:calc(var(--u)*110);max-width:94vw}.cd-logo{font-size:calc(var(--u)*9)}.cd-grid{grid-template-columns:repeat(5,1fr)}.cd-lv{aspect-ratio:auto;min-height:max(46px,calc(var(--u)*9))}}
 .cd-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*22);transform:translateX(-50%);z-index:30;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
 `;
 
@@ -674,7 +674,7 @@ class Game {
       h('div', { class: 'cd-top' },
         h('button', { class: 'cd-round', 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
         h('div', { style: 'flex:1' }), this._soundBtn()),
-      h('div', { class: 'cd-dim', style: 'background:none' }, h('div', { class: 'cd-card' },
+      h('div', { class: 'cd-dim', style: 'background:none;pointer-events:none' }, h('div', { class: 'cd-card', style: 'pointer-events:auto' },
         h('div', { class: 'cd-logo' }, t('title')),
         h('div', { class: 'cd-small' }, '☁️ 🏃 🪙'),
         h('div', { class: 'cd-grid' }, Array.from({ length: LEVELS }, (_, i) => {

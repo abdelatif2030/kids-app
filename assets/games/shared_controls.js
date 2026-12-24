@@ -37,7 +37,22 @@
     }
     var menu = document.querySelector('[class*="-panel"],[class*="-tracks"]'); document.documentElement.classList.toggle('rk-menu', !!(menu && menu.offsetParent));
     exitCorner();
+    uncover();
     busy = false;
+  }
+  // A menu's dim layer or card is often drawn after the corner buttons and then swallows their taps (the child cannot leave):
+  // lift a back / sound button that such a layer covers.
+  function uncover() {
+    var bs = document.querySelectorAll('button[data-sk]');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i], k = b.getAttribute('data-sk'), r = b.getBoundingClientRect();
+      if (k === 'pause' || !r.width) continue;
+      var top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+      if (!top || top === b || b.contains(top) || !top.closest('[class*="-dim"],[class*="-panel"],[class*="-card"],[class*="-menu"]')) continue;
+      if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
+      b.style.zIndex = '60';
+      b.style.pointerEvents = 'auto';
+    }
   }
   // Some menus only offer «خروج» as the last button of a card that scrolls, so on a phone a child cannot see a way out.
   // Those menus get the same round back button in the top corner as every other game; it presses the game's own exit.

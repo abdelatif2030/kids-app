@@ -82,7 +82,7 @@
 .mr-root .mr-btn2{background:linear-gradient(180deg,#ff5a3a,#d0281a);box-shadow:0 calc(var(--u)*.8) 0 #7a1008}
 .mr-root .mr-btn2.wood{background:linear-gradient(180deg,#4a4e5a,#2a2e3a);box-shadow:0 calc(var(--u)*.8) 0 #10121a}
 .mr-colors{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center;max-width:calc(var(--u)*92)}
-.mr-col{width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;border:calc(var(--u)*.6) solid rgba(255,255,255,.3);cursor:pointer;padding:0}
+.mr-col{width:calc(var(--u)*10);height:calc(var(--u)*10);min-width:44px;min-height:44px;border-radius:50%;border:calc(var(--u)*.6) solid rgba(255,255,255,.3);cursor:pointer;padding:0}
 .mr-col.on{border-color:#ffd23a;box-shadow:0 0 0 calc(var(--u)*.5) #ffd23a}
 .mr-col.lock{filter:grayscale(.85);opacity:.55;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4.4)}
 .mr-chips{display:flex;gap:calc(var(--u)*1.6);flex-wrap:wrap;justify-content:center}
