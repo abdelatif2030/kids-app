@@ -1130,6 +1130,7 @@ class Game {
     this.st.setPicks([...this.opts.values()], (id) => this._tap(id));
     this.st.focus = null;
     this.signText.textContent = r.prompt;
+    this.sign.classList.toggle('lw-wrap', r.prompt.length > 18); // a long written sentence takes two lines instead of being cut
     // a reading round says nothing before the answer, so it has no listen button
     const again = this.sign.querySelector('.lw-again');
     if (again && !this._learnEn()) again.style.display = r.mute ? 'none' : '';
@@ -1579,7 +1580,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
 const CSS = `
 .lw-sign{position:absolute;left:50%;bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*2);background:#fff;border:calc(var(--u)*.7) solid #2a9ae0;border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.2) calc(var(--u)*2) calc(var(--u)*1.2) calc(var(--u)*3);color:#3a2a5a;font-weight:900;font-size:max(20px,calc(var(--u)*5.4));box-shadow:0 calc(var(--u)*1) calc(var(--u)*2.4) rgba(10,40,70,.3);pointer-events:auto;max-width:94%}
 .lw-sign i{font-style:normal;font-size:1.5em}
-.lw-sign span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw-sign span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lw-sign.lw-wrap span{white-space:normal;line-height:1.35;text-align:center}
 .lw-sign.pop{animation:lw-pop .5s cubic-bezier(.2,1.6,.4,1)}
 @keyframes lw-pop{from{transform:translateX(-50%) scale(.6)}to{transform:translateX(-50%) scale(1)}}
 .lw-hear{width:auto!important;min-width:calc(var(--u)*13);height:calc(var(--u)*13)!important;border-radius:calc(var(--u)*4)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;padding:0 calc(var(--u)*1.5)!important;direction:ltr}.lw-hear b{font-size:calc(var(--u)*6);line-height:1}.lw-hear small{font-size:calc(var(--u)*2.6);font-weight:900;color:#5a3a00}.lw-slow{background:linear-gradient(180deg,#9be88a,#3fb84a)!important;box-shadow:0 calc(var(--u)*.5) 0 #1f7a2a!important}.lw-slow small{color:#0f4a18}
