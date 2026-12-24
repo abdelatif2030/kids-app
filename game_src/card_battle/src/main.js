@@ -757,6 +757,8 @@ const CSS = `
 .cb-stars span.off{filter:grayscale(1);opacity:.3}
 .cb-dim{background:rgba(5,2,20,.62)}
 .cb-card{background:linear-gradient(180deg,#2a1c78,#0e0630)}
+.cb-card .cb-btn{min-height:max(44px,calc(var(--u)*11.5));font-size:max(16px,calc(var(--u)*5));flex-shrink:0}
+.cb-card{gap:max(6px,calc(var(--u)*2))}
 @keyframes cbpop{0%{transform:scale(.7);opacity:.3}60%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
 @keyframes cbshake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 @keyframes cbfull{to{filter:brightness(1.5)}}

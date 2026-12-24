@@ -20,6 +20,8 @@
     var w = b.offsetWidth, h = b.offsetHeight; if (!w || w > 110 || h > 110) return null; // wide menu pills keep their own look
     if (SND.test(t) || /^(sound|mute|صوت)$/i.test(a)) return 'snd';
     if (PAU.test(t) || /^(pause|paused|إيقاف)$/i.test(a)) return 'pause';
+    // an arrow low on the screen moves the player (fox family, dressing-up): only one near the top means "back"
+    if (/^(←|→|⬅|➡|⬅️|➡️|◀|▶️?|‹|›)$/.test(t) && !/^(exit|back|رجوع|خروج)$/i.test(a) && b.getBoundingClientRect().top > window.innerHeight * 0.4) return null;
     if (BACK.test(t) || /^(exit|back|رجوع|خروج)$/i.test(a)) return 'back';
     return null;
   }
