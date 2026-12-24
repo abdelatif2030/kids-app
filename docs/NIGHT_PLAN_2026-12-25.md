@@ -12,6 +12,12 @@ No passwords, accounts or payments; no paid generation or credits (Higgsfield, E
 - Low memory: at most one flutter/dart build or test, one headless browser per agent. Never build while another heavy job runs if free RAM < 2 GB.
 - Publish only after tests pass. Roll back point: demo-site `d4055ab96`, feature branch `ba9a432b1`.
 
+## Using the limit (owner, 23:27: use it up fully before 16:00, at maximum output)
+- Run as many agents as the machine allows (heavy: one flutter user, browsers one per agent; extra agents must be text or code only).
+- **Reserve the end of the budget:** when the weekly limit is at 85% or more, tell agents to commit and stop, then only merge, test, publish and report. Unmerged work is worth nothing to the owner.
+- Agents commit after every small step.
+- At 23:27: 5-hour 50% (about 0.5% a minute with 4 agents), weekly 60% (about 6% an hour).
+
 ## Waves
 - [ ] Wave 1 (running): `wt_store` store readiness; `wt_games` fun-games QA; `wt_learn` learning games; read-only code review (report in `D:\dev-work\audit\`).
 - [ ] Checkpoint A: review each diff, run tests, merge into feature/rehlaty, publish demo, check live files.
