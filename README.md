@@ -54,6 +54,11 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - **Phones:** games are now served to the built-in view from the phone itself (127.0.0.1), owner approved; not tried on a real phone.
 - **Word bank:** batches 2–5 (539 words each) and 685 feminine phrase forms sent for review; Instinct adds tashkeel before recording (file names stay as listed).
 
+**Updates, night of 2026-12-24**
+- **Live on the demo:** the Chinese world, the drawing lessons and the phone file-server change are published (demo-site `d4055ab96`). All lesson videos (148 files) passed decode, sound and freeze checks.
+- **«زين وسلمى وميمو» is hidden:** taken out of `lessons.json` (files kept on storage). One sound effect is GFDL and three have an unknown source; Instinct must rebuild the episodes with licensed sounds. To show them again, upload `D:\dev-work\lessons_with_series_1224.json` as `lessons.json` only after the videos are replaced.
+- **Running:** three agents in `D:\dev-work\wt_store`, `wt_games`, `wt_learn` (branches `work/store-1224`, `work/games-1224`, `work/learn-1224`): store readiness, fun-games QA, learning games. Review before merging. Hermes (owner tool) reviews the word lists in `D:\dev-work\hermes\review`; check its suggestions before applying.
+
 ### App size rule (owner 2026-12-24: keep it fit for Google Play and the App Store)
 The 2026-12-24 AAB is 80 MB base + an 806 MB install-time pack (the limit this project has worked with is 200 MB + 1 GB). So **nothing big is added to the bundle**: new voices stream from R2, lesson and drawing videos stream, translation models (if adopted) download on first use.
 
