@@ -1,13 +1,13 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var J,B,D,A={aig:function aig(d,e){this.a=d
+$__dart_deferred_initializers__.current=function(a,b,c,$){var J,B,D,A={aih:function aih(d,e){this.a=d
 this.b=e},
-co3(d){var x,w,v,u,t,s,r=B.ap(d.h(0,"i")),q=B.ap(d.h(0,"f")),p=B.ap(d.h(0,"c")),o=B.ah(d.h(0,"n"))
+co6(d){var x,w,v,u,t,s,r=B.ap(d.h(0,"i")),q=B.ap(d.h(0,"f")),p=B.ap(d.h(0,"c")),o=B.ah(d.h(0,"n"))
 if(o==null)o=""
 x=B.ap(d.h(0,"r"))
-w=J.n(d.h(0,"s"),"c")?C.a0j:C.bFn
+w=J.n(d.h(0,"s"),"c")?C.a0l:C.bFu
 v=B.ap(d.h(0,"k"))
 u=B.ap(d.h(0,"b"))
-t=B.b1(d.h(0,"t"))
+t=B.b2(d.h(0,"t"))
 s=B.bV(d.h(0,"a"))
 if(s==null)s=0
 return new A.rR(r,q,p,o,x,w,v,u,t,s,B.ah(d.h(0,"x")))},
@@ -23,7 +23,7 @@ _.w=k
 _.x=l
 _.y=m
 _.z=n},
-abl:function abl(d){var _=this
+abm:function abm(d){var _=this
 _.a=null
 _.b=!1
 _.c=0
@@ -32,10 +32,10 @@ _.U$=0
 _.V$=d
 _.b5$=_.aO$=0},
 aJK:function aJK(d){this.a=d},
-uc(d,e,f,g,h){return new A.a94(d,e,f,g)},
+uc(d,e,f,g,h){return new A.a95(d,e,f,g)},
 Hs:function Hs(d,e){this.a=d
 this.b=e},
-a94:function a94(d,e,f,g){var _=this
+a95:function a95(d,e,f,g){var _=this
 _.a=d
 _.b=e
 _.c=f
@@ -88,7 +88,7 @@ B=c[0]
 D=c[2]
 A=a.updateHolder(c[11],A)
 C=c[18]
-A.aig.prototype={
+A.aih.prototype={
 G(){return"Side."+this.b}}
 A.rR.prototype={
 cK(){var x,w=this,v=B.A(y.w,y.b)
@@ -97,7 +97,7 @@ v.l(0,"f",w.b)
 v.l(0,"c",w.c)
 v.l(0,"n",w.d)
 v.l(0,"r",w.e)
-v.l(0,"s",w.f===C.a0j?"c":"r")
+v.l(0,"s",w.f===C.a0l?"c":"r")
 v.l(0,"k",w.r)
 v.l(0,"b",w.w)
 v.l(0,"t",w.x)
@@ -105,7 +105,7 @@ v.l(0,"a",w.y)
 x=w.z
 if(x!=null)v.l(0,"x",x)
 return v}}
-A.abl.prototype={
+A.abm.prototype={
 O4(){var x=0,w=B.l(y.g),v,u=this,t,s
 var $async$O4=B.h(function(d,e){if(d===1)return B.i(e,w)
 for(;;)switch(x){case 0:x=3
@@ -115,7 +115,7 @@ s=u.a
 if(s!=null&&t===u.d){v=s
 x=1
 break}u.d=t
-v=u.a=B.tP(t,"family_outbox",A.cAC(),y.r)
+v=u.a=B.tP(t,"family_outbox",A.cAF(),y.r)
 x=1
 break
 case 1:return B.j(v,w)}})
@@ -127,7 +127,7 @@ return B.c(B.aK(),$async$Ge)
 case 2:s=e
 r=B.a([],y.k)
 q=v.a
-if(q==null)q=C.bis
+if(q==null)q=C.bix
 u=q.length
 t=0
 for(;t<q.length;q.length===u||(0,B.y)(q),++t)r.push(q[t].cK())
@@ -142,14 +142,14 @@ var $async$JX=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:u=J
 x=2
 return B.c(v.O4(),$async$JX)
-case 2:u.c24(f,new A.aJK(d))
+case 2:u.c27(f,new A.aJK(d))
 x=3
 return B.c(v.Ge(),$async$JX)
 case 3:return B.j(null,w)}})
 return B.k($async$JX,w)}}
 A.Hs.prototype={
 G(){return"Availability."+this.b}}
-A.a94.prototype={}
+A.a95.prototype={}
 var z=a.updateTypes(["G(rR)","rR(aB<o,@>)"])
 A.aJK.prototype={
 $1(d){return d.c===this.a},
@@ -214,24 +214,24 @@ $S:1}
 A.bPG.prototype={
 $0(){return $.m().a==="ar"?"\u0644\u0645 \u0646\u062a\u062d\u0642\u0642 \u0645\u0646 \u0639\u0645\u0644 \u0635\u0641\u062d\u0629 \u0627\u0644\u0648\u064a\u0628 \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u0628\u0639\u062f \u062a\u062d\u0645\u064a\u0644\u0647\u0627.":"We have not verified that the web page works offline after loading."},
 $S:1};(function installTearOffs(){var x=a._static_1
-x(A,"cAC","co3",1)})();(function inheritance(){var x=a.inheritMany,w=a.inherit
-x(B.wm,[A.aig,A.Hs])
-x(B.O,[A.rR,A.a94])
-w(A.abl,B.kf)
+x(A,"cAF","co6",1)})();(function inheritance(){var x=a.inheritMany,w=a.inherit
+x(B.wn,[A.aih,A.Hs])
+x(B.O,[A.rR,A.a95])
+w(A.abm,B.kf)
 w(A.aJK,B.kg)
 x(B.nZ,[A.bPv,A.bPw,A.bPx,A.bPH,A.bPI,A.bPJ,A.bPK,A.bPL,A.bPM,A.bPN,A.bPO,A.bPy,A.bPz,A.bPA,A.bPB,A.bPC,A.bPD,A.bPE,A.bPF,A.bPG])})()
-B.qK(b.typeUniverse,JSON.parse('{"abl":{"as":[]}}'))
+B.qK(b.typeUniverse,JSON.parse('{"abm":{"at":[]}}'))
 var y={k:B.a_("w<aB<o,@>>"),g:B.a_("I<rR>"),y:B.a_("aB<o,@>"),r:B.a_("rR"),w:B.a_("o"),q:B.a_("tJ"),b:B.a_("@"),v:B.a_("~")};(function constants(){var x=a.makeConstList
 C.w0=new A.Hs(0,"offline")
 C.DF=new A.Hs(1,"partial")
 C.oL=new A.Hs(2,"online")
-C.a5Y=new A.Hs(3,"unverified")
-C.akT=new B.a7(16,12,16,12)
-C.ao_=new B.af(983339,"MaterialIcons",!1)
-C.bis=x([],B.a_("w<rR>"))
-C.a0j=new A.aig(0,"child")
-C.bFn=new A.aig(1,"relative")
+C.a6_=new A.Hs(3,"unverified")
+C.akW=new B.a7(16,12,16,12)
+C.ao2=new B.af(983339,"MaterialIcons",!1)
+C.bix=x([],B.a_("w<rR>"))
+C.a0l=new A.aih(0,"child")
+C.bFu=new A.aih(1,"relative")
 C.lE=new B.C(!0,null,null,null,null,null,null,D.bL,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
-x($,"cDH","cdD",()=>new A.abl($.ad()))
-x($,"cJy","cgR",()=>B.a([A.uc("games",new A.bPv(),C.w0,new A.bPw(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.uc("letters",new A.bPx(),C.DF,new A.bPH(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.uc("stories",new A.bPI(),C.DF,new A.bPJ(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.uc("studio",new A.bPK(),C.w0,new A.bPL(),"lib/studio: FamilyGallery in shared_preferences"),A.uc("parent",new A.bPM(),C.w0,new A.bPN(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.uc("videos",new A.bPO(),C.oL,new A.bPy(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.uc("chat",new A.bPz(),C.oL,new A.bPA(),"lib/family/firebase_family_repository.dart (Firestore)"),A.uc("calls",new A.bPB(),C.oL,new A.bPC(),"lib/family/call_*: WebRTC + Firestore signalling"),A.uc("teachers",new A.bPD(),C.oL,new A.bPE(),"lib/teachers_*, firebase_repository.dart"),A.uc("web",new A.bPF(),C.a5Y,new A.bPG(),"No service worker offline test performed")],B.a_("w<a94>")))})()};
-(a=>{a["K4N07cnFTbd9ePOsbDKlVzy2xvI="]=a.current})($__dart_deferred_initializers__);
+x($,"cDK","cdG",()=>new A.abm($.ad()))
+x($,"cJB","cgU",()=>B.a([A.uc("games",new A.bPv(),C.w0,new A.bPw(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.uc("letters",new A.bPx(),C.DF,new A.bPH(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.uc("stories",new A.bPI(),C.DF,new A.bPJ(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.uc("studio",new A.bPK(),C.w0,new A.bPL(),"lib/studio: FamilyGallery in shared_preferences"),A.uc("parent",new A.bPM(),C.w0,new A.bPN(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.uc("videos",new A.bPO(),C.oL,new A.bPy(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.uc("chat",new A.bPz(),C.oL,new A.bPA(),"lib/family/firebase_family_repository.dart (Firestore)"),A.uc("calls",new A.bPB(),C.oL,new A.bPC(),"lib/family/call_*: WebRTC + Firestore signalling"),A.uc("teachers",new A.bPD(),C.oL,new A.bPE(),"lib/teachers_*, firebase_repository.dart"),A.uc("web",new A.bPF(),C.a6_,new A.bPG(),"No service worker offline test performed")],B.a_("w<a95>")))})()};
+(a=>{a["kO7A3kOnpE7Zqj5y/blWVt+lPBM="]=a.current})($__dart_deferred_initializers__);
