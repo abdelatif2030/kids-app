@@ -233,7 +233,13 @@ Repeat the block for `NSPrivacyCollectedDataTypeName` and `NSPrivacyCollectedDat
 ## 9. Packages
 None needed for this release. Possibly later, each only with your approval: `cloud_functions` (server-side clean-up once family or teacher accounts open); a plugin or native code for Apple's Declared Age Range and Google's Play Age Signals, if you distribute where state age laws apply (Texas, Utah and others; not checked for this app).
 
-## 10. Not verified
+## 10. Tests and what is not verified
+Run on 2026-12-24/25, one file at a time: `store_readiness`, `apple_review`, `release_config`, `online_release_gate`, `online_entry_points`, `permissions_screen`, `assistant`, `auth_intro`, `journey_flow`, `teachers`, `teachers_marketplace`, `marketplace_flow`, `portfolio`, `family_screens`, `parent_settings_release`, `own_lessons`, `drawing_lessons`, `security_hardening`, `demo_mode`, `demo_videos`, `localization`, `ux_pass`, `accessibility`, `responsive_matrix`, `notifications`, `boot_wait`, and the asset checks of `picture_screens`. Not the whole suite.
+
+One failure remains that this branch did not cause: `english_coverage_test` "stories home" (Arabic accessibility labels hard-coded in `lib/stories/book_library.dart`).
+
+The widget tests were run with the voice clips, game folders, story pictures and colouring pages left out of `pubspec.yaml` (copying all 58,000 files for a test run took too long on this computer); the file was restored afterwards.
+
 No phone, tablet, emulator or Mac was used; nothing was built today. The Firebase sign-in and deletion code has only run against a test stand-in. The merged Android manifest of a new bundle, the iOS build, Firebase's suitability for a child-directed app, and the store forms themselves still need checking.
 
 ## Sources read
