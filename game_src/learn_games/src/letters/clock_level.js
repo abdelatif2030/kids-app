@@ -20,3 +20,16 @@ export const HALF_ITEMS = HOUR_WORDS.map((_, i) => {
     return { prompt: halfQ(h), answer: `clk_${h}_30`, options: shuffle([clock(`clk_${h}_30`), ...wrong], r) };
   } };
 });
+// quarter past and quarter to. Their questions are asked only once their recordings are installed (levels.js filters on that).
+export const quarterQ = (h) => `${clockQ(h)} وربع`;
+export const toQuarterQ = (h) => `${clockQ(h)} إلا ربع`;
+const quarter = (h, past) => {
+  const prev = past ? h : h === 1 ? 12 : h - 1; // «إلا ربع» is shown after the hour before it
+  const m = past ? 15 : 45;
+  const q = past ? quarterQ(h) : toQuarterQ(h);
+  return { key: `clock:${h}:${m}`, tier: 2, say: [q], make: ({ r, nOpt, pickLow }) => {
+    const wrong = [clock(`clk_${h}`), clock(`clk_${h}_30`), ...others(pickLow, prev, nOpt).map((x) => clock(`clk_${x}_${m}`))].slice(0, nOpt - 1);
+    return { prompt: q, answer: `clk_${prev}_${m}`, options: shuffle([clock(`clk_${prev}_${m}`), ...wrong], r) };
+  } };
+};
+export const QUARTER_ITEMS = HOUR_WORDS.flatMap((_, i) => [quarter(i + 1, true), quarter(i + 1, false)]);

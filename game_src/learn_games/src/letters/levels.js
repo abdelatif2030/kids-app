@@ -29,7 +29,7 @@ import { HABITS_MORE, familyOf } from './habits_more.js';
 import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS, englishRounds } from '../english/levels.js';
 import { NEW_LEVELS, NEW_ITEMS, allNewLevelSentences } from './new_levels.js';
 import { harakatItems } from './harakat_level.js';
-import { CLOCK_ITEMS, HALF_ITEMS } from './clock_level.js';
+import { CLOCK_ITEMS, HALF_ITEMS, QUARTER_ITEMS } from './clock_level.js';
 import { MONEY_ITEMS } from './money_level.js';
 import { readItems } from './read_level.js';
 import { exploreItems } from './explore_level.js';
@@ -127,7 +127,7 @@ TOPIC_LEVELS.push({ id: 't_time', mode: 'time', ar: 'الأيام والفصول
 TOPIC_LEVELS.push(...NEW_LEVELS); // 2026-11-20: opposites, patterns, senses and feelings, manners, safety (new_levels.js)
 // 2026-12-23: the vowel marks as their own level, first in «مستويات أكتر» (harakat_level.js)
 NEW_ITEMS.t_harakat = harakatItems({ letters: LETTERS, harakat: HARAKAT, harakaQ });
-NEW_ITEMS.t_clock = [...CLOCK_ITEMS, ...HALF_ITEMS];
+NEW_ITEMS.t_clock = [...CLOCK_ITEMS, ...HALF_ITEMS, ...QUARTER_ITEMS.filter((it) => it.say.every(isVoiced))];
 NEW_ITEMS.t_money = MONEY_ITEMS;
 NEW_ITEMS.t_read = readItems(MORE_WORDS, isVoiced);
 NEW_ITEMS.t_touch = exploreItems(MORE_WORDS, isVoiced);

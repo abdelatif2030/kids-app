@@ -115,7 +115,9 @@ function wallClock(g, h, minutes) {
 }
 for (let h = 1; h <= 12; h++) {
   CONCEPTS[`clk_${h}`] = (g) => wallClock(g, h);
+  CONCEPTS[`clk_${h}_15`] = (g) => wallClock(g, h, 15);
   CONCEPTS[`clk_${h}_30`] = (g) => wallClock(g, h, 30);
+  CONCEPTS[`clk_${h}_45`] = (g) => wallClock(g, h, 45);
 }
 // a toy banknote (our own design: a colour, the number and the word) for the level «الفلوس والضِّعف»
 function noteFace(v, col) {
