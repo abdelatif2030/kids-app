@@ -138,6 +138,7 @@ void main() {
       expect(g, contains('const bool kOnlineFeaturesIntended = false;'));
       expect(g, contains('const bool kAccountDeletionReady = false;'));
       expect(g, contains('const bool kBackendVerified = false;'));
+      expect(g, contains('const bool kAccountsReleaseIntended = false;'));
       final cfg = read('lib/firebase_config.dart');
       expect(cfg, contains('if (!lastOnlineGate.open) return;'));
       expect(cfg.indexOf('lastOnlineGate.open'), lessThan(cfg.indexOf('Firebase.initializeApp')));

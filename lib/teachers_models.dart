@@ -29,6 +29,11 @@ class AccountException implements Exception {
   String toString() => message;
 }
 
+/// Deleting an e-mail account needs the password again; nothing was changed. The screen asks for it and retries.
+class AccountPasswordNeeded extends AccountException {
+  const AccountPasswordNeeded() : super('اكتب كلمة المرور لحذف الحساب');
+}
+
 /// S2 (applied 2026-10-31, matches `firestore.rules` in the working tree): a new profile is created `pending`, stays hidden from parents
 /// until the OWNER sets `approved` in the console, and the app never changes the status (no self-approval, no lifting a suspension).
 /// Setting this to `false` would make the app disagree with these rules; it exists so the old behaviour stays testable.
@@ -600,9 +605,11 @@ abstract class TeacherRepository {
   Future<void> sendPasswordReset(String email);
   Future<void> signOut();
 
-  /// Deletes the signed-in account from inside the app (store rule): the records the client may delete, then the sign-in identity.
-  /// Throws [AccountException] when a fresh sign-in is needed. The rest is cleaned by the backend function (docs/ACCOUNT_DELETION_DESIGN.md).
-  Future<void> deleteAccount();
+  /// Deletes the signed-in account from inside the app (store rule): the parent's own record, then the sign-in identity.
+  /// The person is asked to prove who they are first, so nothing is half-deleted: an e-mail account needs [password]
+  /// (without it [AccountPasswordNeeded] is thrown and nothing changes), an Apple account is shown Apple's sheet and its
+  /// token is revoked. Teacher and family records need the backend function (docs/ACCOUNT_DELETION_DESIGN.md).
+  Future<void> deleteAccount({String? password});
 
   /// Teachers that are visible (not suspended by the app owner).
   Future<List<TeacherProfile>> approvedTeachers();

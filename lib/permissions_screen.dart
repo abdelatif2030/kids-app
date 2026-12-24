@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'assistant/dictation.dart' show dictationOffered;
 import 'design/layout.dart';
 import 'l10n/strings.dart';
 
@@ -31,31 +32,42 @@ class PermissionInfo {
   });
 }
 
-/// The permissions listed in the Android manifest that a parent can see or refuse. Release 1 (offline) asks for no microphone and no camera;
-/// only files/photos (which the app reaches through the phone's own picker, so there is no storage permission).
-final List<PermissionInfo> appPermissions = [
-  PermissionInfo(
-    id: 'storage',
-    icon: Icons.folder_rounded,
-    name: () => tr2('الملفات والصور', 'Files and photos'),
-    usedFor: () => tr2(
-      'اختيار صورة للطفل (بموافقتك) أو صورة وسيرة ذاتية للمعلّم، وحفظ ورقة للطباعة أو مشاركتها.',
-      'Choosing a photo for a child (with your consent) or a photo and CV for a teacher, and saving or sharing a printable sheet.',
-    ),
-    whenAsked: () => tr2(
-      'لا يطلب التطبيق إذن تخزين. تظهر شاشة اختيار الملفات الخاصة بالهاتف، وتختار أنت ملفاً واحداً فقط.',
-      'The app asks for no storage permission. The phone\'s own file picker opens and you choose one file only.',
-    ),
-    ifRefused: () => tr2(
-      'إن أغلقت شاشة الاختيار بلا اختيار فلا يحدث شيء. يبقى الطفل بصورة الرسوم المرسومة في التطبيق.',
-      'If you close the picker without choosing, nothing happens. The child keeps the cartoon avatar drawn in the app.',
-    ),
-    never: () => tr2(
-      'لا يقرأ التطبيق معرض الصور ولا ملفات الهاتف. بيانات الأطفال تُحفظ في مساحة التطبيق الخاصة على هذا الجهاز.',
-      'The app never reads your photo gallery or phone files. Children\'s data is kept in the app\'s private space on this device.',
-    ),
+/// The permissions a parent can see or refuse. No camera anywhere and no microphone on Android in this release; files and
+/// photos are reached through the phone's own picker, so there is no storage permission.
+/// The microphone is listed only where the app can really ask for it (iPhone and iPad: the dictation button).
+List<PermissionInfo> get appPermissions => [_files, if (dictationOffered) _microphone];
+
+final PermissionInfo _microphone = PermissionInfo(
+  id: 'microphone',
+  icon: Icons.mic_rounded,
+  name: () => tr2('الميكروفون والتعرّف على الكلام', 'Microphone and speech recognition'),
+  usedFor: () => tr2('أن يقول ولي الأمر ملاحظة عن طفله بدل كتابتها.', 'A parent can say a note about the child instead of typing it.'),
+  whenAsked: () => tr2('عند ضغط زر الميكروفون في مساعد رحلتي فقط.', 'Only when the microphone button of the Rehlaty assistant is pressed.'),
+  ifRefused: () => tr2('تكتب الملاحظة بيدك. كل ما عدا ذلك يعمل.', 'Type the note instead. Everything else works.'),
+  never: () => tr2('لا يُحفظ صوت ولا يُرسل، ولا يستمع التطبيق في الخلفية.', 'No audio is stored or sent, and the app never listens in the background.'),
+);
+
+final PermissionInfo _files = PermissionInfo(
+  id: 'storage',
+  icon: Icons.folder_rounded,
+  name: () => tr2('الملفات والصور', 'Files and photos'),
+  usedFor: () => tr2(
+    'اختيار صورة للطفل (بموافقتك) أو صورة وسيرة ذاتية للمعلّم، وحفظ ورقة للطباعة أو مشاركتها.',
+    'Choosing a photo for a child (with your consent) or a photo and CV for a teacher, and saving or sharing a printable sheet.',
   ),
-];
+  whenAsked: () => tr2(
+    'لا يطلب التطبيق إذن تخزين. تظهر شاشة اختيار الملفات الخاصة بالهاتف، وتختار أنت ملفاً واحداً فقط.',
+    'The app asks for no storage permission. The phone\'s own file picker opens and you choose one file only.',
+  ),
+  ifRefused: () => tr2(
+    'إن أغلقت شاشة الاختيار بلا اختيار فلا يحدث شيء. يبقى الطفل بصورة الرسوم المرسومة في التطبيق.',
+    'If you close the picker without choosing, nothing happens. The child keeps the cartoon avatar drawn in the app.',
+  ),
+  never: () => tr2(
+    'لا يقرأ التطبيق معرض الصور ولا ملفات الهاتف. بيانات الأطفال تُحفظ في مساحة التطبيق الخاصة على هذا الجهاز.',
+    'The app never reads your photo gallery or phone files. Children\'s data is kept in the app\'s private space on this device.',
+  ),
+);
 
 /// Parent settings -> «الأذونات»: what the app can ask the phone for, why, and what happens if the parent refuses.
 /// This screen only explains; it never asks the phone for anything.

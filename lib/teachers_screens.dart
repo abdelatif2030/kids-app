@@ -1,4 +1,5 @@
 import 'online_unavailable.dart';
+import 'auth/auth_pictures.dart' show kAppleSignInAllowed, kGoogleSignInAllowed;
 import 'design/app_logo.dart';
 import 'design/brand.dart';
 import 'design/layout.dart';
@@ -195,15 +196,18 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
-  /// Google sign-in: the new account gets the role chosen above; an existing account keeps its own.
-  Future<void> _google() async {
+  /// Google or Apple sign-in: the new account gets the role chosen above; an existing account keeps its own.
+  Future<void> _google() => _withProvider(() => widget.repo.signInWithGoogle(role: _role));
+  Future<void> _apple() => _withProvider(() => widget.repo.signInWithApple(role: _role));
+
+  Future<void> _withProvider(Future<void> Function() signIn) async {
     setState(() {
       _busy = true;
       _error = null;
       _info = null;
     });
     try {
-      await widget.repo.signInWithGoogle(role: _role);
+      await signIn();
       if (mounted) widget.onSignedIn();
     } on AccountException catch (e) {
       if (mounted) setState(() => _error = e.message);
@@ -326,8 +330,8 @@ class _AuthScreenState extends State<AuthScreen> {
     );
   }
 
-  /// Google sign-in works (it needs the Google provider switched on in the Firebase console). Apple sign-in is not
-  /// built: it is shown switched off with the reason, never as a working button.
+  /// Google only on the web (no Google sign-in SDK in the phone app); Apple on iPhone and the web. A button that cannot
+  /// work is not drawn at all.
   Widget _providerButtons() => Column(
     children: [
       Text(
@@ -337,87 +341,54 @@ class _AuthScreenState extends State<AuthScreen> {
       const SizedBox(height: 8),
       Row(
         children: [
-          Expanded(
-            child: Semantics(
-              button: true,
-              label: '${tr2('المتابعة باستخدام', 'Continue with')} Google',
-              excludeSemantics: true,
-              child: InkWell(
-                key: const ValueKey('provider_google'),
-                borderRadius: BorderRadius.circular(16),
-                onTap: _busy ? null : _google,
-                child: Container(
-                  height: 52,
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16)),
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(Icons.g_mobiledata_rounded, color: Color(0xFF2D3A5C), size: 28),
-                      SizedBox(width: 6),
-                      Text('Google', style: TextStyle(color: Color(0xFF2D3A5C), fontWeight: FontWeight.w800)),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: _provider(
-              key: 'apple',
-              label: tr2('Apple', 'Apple'),
-              icon: Icons.apple_rounded,
-              bg: Colors.black,
-              fg: Colors.white,
-            ),
-          ),
+          if (kGoogleSignInAllowed)
+            _provider(key: 'google', name: 'Google', icon: Icons.g_mobiledata_rounded, bg: Colors.white, fg: const Color(0xFF2D3A5C), onTap: _google),
+          if (kGoogleSignInAllowed && kAppleSignInAllowed) const SizedBox(width: 10),
+          if (kAppleSignInAllowed)
+            _provider(key: 'apple', name: 'Apple', icon: Icons.apple_rounded, bg: Colors.black, fg: Colors.white, onTap: _apple),
         ],
       ),
-      const SizedBox(height: 6),
-      Text(
-        widget.roles.length > 1
-            ? tr2(
-                'أول مرة؟ اختر ولي الأمر أو المدرس من «حساب جديد» ثم اضغط Google. الدخول عبر Apple غير مفعّل بعد.',
-                'First time? Pick Parent or Teacher in the sign-up form, then press Google. Apple sign-in is not available yet.',
-              )
-            : tr2('الدخول عبر Apple غير مفعّل بعد.', 'Apple sign-in is not available yet.'),
-        textAlign: TextAlign.center,
-        style: const TextStyle(color: Colors.white54, fontSize: 12),
-      ),
+      if (kGoogleSignInAllowed && widget.roles.length > 1) ...[
+        const SizedBox(height: 6),
+        Text(
+          tr2(
+            'أول مرة؟ اختر ولي الأمر أو المدرس من «حساب جديد» ثم اضغط Google.',
+            'First time? Pick Parent or Teacher in the sign-up form, then press Google.',
+          ),
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white54, fontSize: 12),
+        ),
+      ],
     ],
   );
 
   Widget _provider({
     required String key,
-    required String label,
+    required String name,
     required IconData icon,
     required Color bg,
     required Color fg,
-  }) => Opacity(
-    opacity: 0.45,
+    required VoidCallback onTap,
+  }) => Expanded(
     child: Semantics(
       button: true,
-      enabled: false,
-      label:
-          '${tr2('المتابعة باستخدام', 'Continue with')} $label (${tr2('غير مفعّل', 'not available yet')})',
+      label: '${tr2('المتابعة باستخدام', 'Continue with')} $name',
       excludeSemantics: true,
-      child: Container(
+      child: InkWell(
         key: ValueKey('provider_$key'),
-        height: 52,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, color: fg, size: 28),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(color: fg, fontWeight: FontWeight.w800),
-            ),
-          ],
+        borderRadius: BorderRadius.circular(16),
+        onTap: _busy ? null : onTap,
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, color: fg, size: 28),
+              const SizedBox(width: 6),
+              Text(name, style: TextStyle(color: fg, fontWeight: FontWeight.w800)),
+            ],
+          ),
         ),
       ),
     ),
@@ -642,7 +613,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                _providerButtons(),
+                if (kGoogleSignInAllowed || kAppleSignInAllowed) _providerButtons(),
                 const SizedBox(height: 16),
                 Text(
                   tr2(

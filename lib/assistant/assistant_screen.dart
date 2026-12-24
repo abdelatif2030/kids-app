@@ -259,26 +259,28 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
               border: const OutlineInputBorder(),
             ),
           ),
-          Row(children: [
-            IconButton.filled(
-              key: const ValueKey('dictate'),
-              tooltip: _listening ? tr2('إيقاف الإملاء', 'Stop dictating') : tr2('قل ملاحظتك', 'Say your note'),
-              style: IconButton.styleFrom(backgroundColor: _listening ? const Color(0xFFE5484D) : null, minimumSize: const Size(52, 52)),
-              onPressed: _toggleDictation,
-              icon: Icon(_listening ? Icons.stop_rounded : Icons.mic_rounded),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                _dictationMessage ??
-                    (_listening
-                        ? tr2('أستمع الآن… التعرّف على الكلام يتم على هاتفك فقط ولا يُحفظ صوت.', 'Listening… recognition happens on your phone only and no audio is kept.')
-                        : tr2('أو اضغط الميكروفون وتكلّم. يعمل على الهاتف فقط ودون إنترنت.', 'Or press the microphone and speak. Phone only, and works without internet.')),
-                key: const ValueKey('dictation_status'),
-                style: const TextStyle(fontSize: 13),
+          // No microphone button where the app cannot use the microphone (see dictation.dart).
+          if (_dictation is! UnavailableDictation)
+            Row(children: [
+              IconButton.filled(
+                key: const ValueKey('dictate'),
+                tooltip: _listening ? tr2('إيقاف الإملاء', 'Stop dictating') : tr2('قل ملاحظتك', 'Say your note'),
+                style: IconButton.styleFrom(backgroundColor: _listening ? const Color(0xFFE5484D) : null, minimumSize: const Size(52, 52)),
+                onPressed: _toggleDictation,
+                icon: Icon(_listening ? Icons.stop_rounded : Icons.mic_rounded),
               ),
-            ),
-          ]),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  _dictationMessage ??
+                      (_listening
+                          ? tr2('أستمع الآن… التعرّف على الكلام يتم على هاتفك فقط ولا يُحفظ صوت.', 'Listening… recognition happens on your phone only and no audio is kept.')
+                          : tr2('أو اضغط الميكروفون وتكلّم. يعمل على الهاتف فقط ودون إنترنت.', 'Or press the microphone and speak. Phone only, and works without internet.')),
+                  key: const ValueKey('dictation_status'),
+                  style: const TextStyle(fontSize: 13),
+                ),
+              ),
+            ]),
           const SizedBox(height: 12),
           FilledButton.icon(
             key: const ValueKey('prepare'),

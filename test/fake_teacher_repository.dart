@@ -92,8 +92,16 @@ class FakeTeacherRepository implements TeacherRepository {
   Future<void> signOut() async => _current = null;
 
   bool accountDeleted = false;
+  String? lastDeletePassword;
   @override
-  Future<void> deleteAccount() async {
+  Future<void> deleteAccount({String? password}) async {
+    lastDeletePassword = password;
+    final account = _users[_current?.uid];
+    if (account != null && account.password.isNotEmpty) {
+      if (password == null) throw const AccountPasswordNeeded(); // like the real service: e-mail accounts prove it again
+      if (password != account.password) throw const AccountException('البريد أو كلمة المرور غير صحيحة');
+    }
+    _users.remove(_current?.uid);
     accountDeleted = true;
     _current = null;
   }

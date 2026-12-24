@@ -165,11 +165,12 @@ void main() {
     });
 
     test('categories: letters, words, animals, shapes, general, math, drawing and series; the old ids still land in the right one', () {
-      expect(kLessonCategories, ['letters', 'words', 'animals', 'shapes', 'general', 'math', 'drawing', 'series']);
+      expect(kLessonCategories, ['letters', 'words', 'animals', 'shapes', 'general', 'math', 'quran', 'songs', 'drawing', 'series']);
       expect(normalizeLessonCategory('letters_numbers'), 'letters');
       expect(normalizeLessonCategory('numbers'), 'math');
       expect(normalizeLessonCategory('math'), 'math');
-      expect(normalizeLessonCategory('songs'), 'general');
+      expect(normalizeLessonCategory('songs'), 'songs'); // so the Songs tile can be filled
+      expect(normalizeLessonCategory('quran'), 'quran');
       expect(normalizeLessonCategory('body'), 'general');
       expect(normalizeLessonCategory('words'), 'words');
       expect(normalizeLessonCategory('drawing'), 'drawing');
@@ -184,8 +185,8 @@ void main() {
       await t.pump(const Duration(milliseconds: 300));
       expect(find.byKey(const ValueKey('chip_all')), findsOneWidget);
       expect(find.byKey(const ValueKey('chip_letters')), findsOneWidget);
-      expect(find.byKey(const ValueKey('chip_general')), findsOneWidget);
-      await t.tap(find.byKey(const ValueKey('chip_general')));
+      expect(find.byKey(const ValueKey('chip_songs')), findsOneWidget);
+      await t.tap(find.byKey(const ValueKey('chip_songs')));
       await t.pump();
       expect(find.byKey(const ValueKey('lesson_lesson_03')), findsOneWidget);
       expect(find.byKey(const ValueKey('lesson_lesson_01')), findsNothing);

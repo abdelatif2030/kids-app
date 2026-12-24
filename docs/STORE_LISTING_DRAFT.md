@@ -1,12 +1,14 @@
 # Store listing drafts (Google Play and App Store): DRAFT, not submitted
 
+> **Newer drafts are in `docs/STORE_SUBMISSION.md` section 5.** On Apple, "Kids" in the name and any wording that says the app is for children are allowed only in the Kids Category (guidelines 2.3.8 and 5.1.4). Another app already uses «رحلتي Rehlaty» on the App Store.
+
 Rules for this text: describe only what the app really does today; no claim of review, safety certification, recorded voices, or online features that are not switched on; no medical or learning-outcome promises. Keep these edits true if the build changes (see "What not to write").
 
 ## Facts to keep consistent (updated 2026-12-06)
 App name **Rehlaty (رحلتي)** · Publisher: individual (your legal name) · Ages **1-8** (owner decision 2026-11-28) · Interface **Arabic and English**; learning words in Arabic, English, German, French and Italian · Landscape · Arabic voices and games work offline; the English/German/French/Italian voices and the owner's lesson videos need the internet · No ads, no tracking, no in-app purchases in Release 1 (the paid plans are switched off) · No YouTube · Parent area behind a PIN · Voices are synthetic (generated), not recorded by actors.
 
 ## English (draft)
-**Title (<= 30):** Rehlaty - Kids Learning 1-8
+**Title (<= 30):** Rehlaty: Learn and Play
 **Short description (<= 80):** Learning games, stories and activities in Arabic and more languages, ages 1-8.
 **Full description:**
 Rehlaty is a learning journey for children aged 1 to 8, made for parents and children to use together. The app is in Arabic and English, and children can also meet first words in English, German, French and Italian.
@@ -19,7 +21,7 @@ Rehlaty is a learning journey for children aged 1 to 8, made for parents and chi
 Arabic voices are inside the app. Voices for other languages and the lesson videos are loaded from the internet when a child plays them. All voices are synthetic.
 
 ## Arabic (draft)
-**العنوان:** رحلتي - تعلّم للأطفال ١-٨
+**العنوان:** رحلتي: تعلّم والعب
 **وصف قصير:** ألعاب وقصص وأنشطة تعليمية بالعربية ولغات أخرى للأطفال من سنة إلى ٨ سنوات.
 **الوصف الكامل:**
 رحلتي رحلة تعلّم للأطفال من سنة إلى ٨ سنوات، مصمَّمة ليستخدمها الأهل مع أطفالهم. التطبيق بالعربية والإنجليزية، ويتعرّف الطفل أيضاً على أولى الكلمات بالإنجليزية والألمانية والفرنسية والإيطالية.
@@ -42,7 +44,7 @@ Arabic voices are inside the app. Voices for other languages and the lesson vide
 - Exact learning outcomes ("your child will read in a month").
 
 ## Category and ratings (decisions, see the Kids Category evaluation below)
-Google Play: Education; target audience 5 and under and 6-8 (declare honestly; Families policy applies). Apple: Education category (primary), age rating by the questionnaire (expect 4+); Kids Category is a separate decision.
+Google Play: Education; target audience 5 and under and 6-8 (declare honestly; Families policy applies). Apple: Education category (primary), age rating by the questionnaire (expect 9+ or higher because of the shooting and sword games); Kids Category is a separate decision.
 
 ## Apple Kids Category: evaluation against the actual app (no category was chosen)
 | Requirement or risk | The app today | Assessment |

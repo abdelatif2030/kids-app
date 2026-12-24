@@ -15,16 +15,17 @@ const String kLessonsBaseUrl = String.fromEnvironment('LESSONS_BASE_URL');
 /// The categories a lesson can be in, in the order the filter shows them. «math» is the counting and numbers videos (the
 /// Maths tile of «تعلم واكتشف»); all the others are shown on the «Learning to speak» tile (owner decision, 2026-11-07).
 /// «drawing» and «series» are the exceptions: they live only in their own sections, «ارسم معايا» and the cartoon series
-/// (section_lessons_screens.dart).
-const List<String> kLessonCategories = ['letters', 'words', 'animals', 'shapes', 'general', 'math', kDrawingCategory, kSeriesCategory];
+/// (section_lessons_screens.dart). «quran» and «songs» also fill their own tiles (without them as categories those two
+/// tiles could never show anything).
+const List<String> kLessonCategories = ['letters', 'words', 'animals', 'shapes', 'general', 'math', 'quran', 'songs', kDrawingCategory, kSeriesCategory];
 const String kDrawingCategory = 'drawing';
 const String kSeriesCategory = 'series';
 
-/// Old ids still work: «letters_numbers» is letters, «numbers» is maths, «body» and «songs» are «general».
+/// Old ids still work: «letters_numbers» is letters, «numbers» is maths, «body» is «general».
 String normalizeLessonCategory(Object? c) {
   if (c == 'letters_numbers') return 'letters';
   if (c == 'numbers') return 'math';
-  if (c == 'body' || c == 'songs') return 'general';
+  if (c == 'body') return 'general';
   return c is String && kLessonCategories.contains(c) ? c : 'general';
 }
 
@@ -34,9 +35,11 @@ String lessonCategoryLabel(String id) => switch (id) {
       'animals' => tr2('الحيوانات', 'Animals'),
       'shapes' => tr2('الأشكال والألوان', 'Shapes & colours'),
       'math' => tr2('الحساب والأرقام', 'Counting & numbers'),
+      'quran' => tr2('القرآن الكريم', 'The Holy Quran'),
+      'songs' => tr2('أناشيد', 'Songs'),
       kDrawingCategory => tr2('ارسم معايا', 'Draw with me'),
       kSeriesCategory => tr2('مسلسل كرتوني', 'Cartoon series'),
-      _ => tr2('الجسم والأغاني وغيرها', 'Body, songs & more'),
+      _ => tr2('الجسم وغيرها', 'Body & more'),
     };
 
 String lessonCategoryEmoji(String id) => switch (id) {
@@ -45,6 +48,8 @@ String lessonCategoryEmoji(String id) => switch (id) {
       'animals' => '🦁',
       'shapes' => '🔷',
       'math' => '🔢',
+      'quran' => '📖',
+      'songs' => '🎵',
       kDrawingCategory => '✏️',
       kSeriesCategory => '📺',
       _ => '⭐',

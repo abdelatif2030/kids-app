@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import '../../online_gate.dart';
 import '../../lazy_features.dart';
+import '../../auth/auth_pictures.dart' show LoginPictureScreen, kAppleSignInAllowed, kGoogleSignInAllowed;
 import '../../firebase_config.dart';
 import '../avatars.dart';
 import 'package:flutter/material.dart';
@@ -229,8 +230,8 @@ class _Picker extends StatelessWidget {
   }
 }
 
-/// Sign in or create an account (Google or e-mail) for a parent or teacher. Release 1 is offline: the door appears only
-/// once the online release gate is open. In a development run with ONLINE_DEV a missing Firebase config is explained.
+/// Sign in or create an account (e-mail, and Apple on iPhone; Google on the web only). Offline builds have no door: it
+/// appears only once the online release gate is open. In a development run with ONLINE_DEV a missing Firebase config is explained.
 Widget _accountsDoor(BuildContext context) {
   if (!lastOnlineGate.open) {
     if (kOnlineDevOverride && !kReleaseMode) {
@@ -249,12 +250,26 @@ Widget _accountsDoor(BuildContext context) {
     }
     return const SizedBox.shrink();
   }
+  // Accounts only (first release): a parent signs in on the sign-in page. Nothing to offer once signed in (the account
+  // is deleted in "Privacy and data"). The full online release opens the teachers and accounts section instead.
+  final accountsOnly = lastOnlineGate.accountsOnly;
+  if (accountsOnly && teacherRepository?.currentUser != null) return const SizedBox.shrink();
+  final how = [
+    if (kGoogleSignInAllowed) 'Google',
+    if (kAppleSignInAllowed) 'Apple',
+    tr2('بريد', 'e-mail'),
+  ].join(tr2(' أو ', ' or '));
   return FilledButton.icon(
     key: const ValueKey('accounts_door'),
     style: FilledButton.styleFrom(minimumSize: const Size(260, 52), backgroundColor: Colors.white, foregroundColor: const Color(0xFF2D3A5C)),
-    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const LazyTeachersEntry())),
-    icon: const Icon(Icons.g_mobiledata_rounded, size: 30),
-    label: Text(tr2('تسجيل الدخول / حساب جديد (Google أو بريد)', 'Sign in / New account (Google or e-mail)'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+    onPressed: () => Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (page) => accountsOnly ? LoginPictureScreen(onDone: () => Navigator.of(page).pop()) : const LazyTeachersEntry(),
+      ),
+    ),
+    icon: const Icon(Icons.account_circle_rounded, size: 30),
+    label: Text(tr2('تسجيل الدخول / حساب جديد ($how)', 'Sign in / New account ($how)'), style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
   );
 }
 

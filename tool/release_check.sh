@@ -29,6 +29,8 @@ step "known open blockers (informational)"
 grep -q "PRODUCT_BUNDLE_IDENTIFIER = com.example" ios/Runner.xcodeproj/project.pbxproj && { echo "FAIL: iOS bundle id is still the template placeholder"; fail=1; }
 echo "OPEN: iOS bundle id is set to com.rehlaty.app in the project but has never been built in Xcode (needs a Mac, your Apple team and signing)"
 if [ -n "$(grep -rn "FAMILY_DEMO" .github 2>/dev/null)" ]; then echo "FAIL: a pipeline defines FAMILY_DEMO"; fail=1; fi
+grep -q "kPublisherContact = ''" lib/legal/terms_screen.dart && echo "OPEN: publisher name and e-mail are empty (lib/legal/terms_screen.dart kPublisherContact); the terms screen shows a draft note"
+grep -l 'class="box draft"' web/privacy/index.html web/terms/index.html web/support/index.html web/delete-account/index.html 2>/dev/null | sed 's/^/OPEN: draft placeholder (publisher or e-mail) still in /'
 [ -f android/key.properties ] || echo "OPEN: android/key.properties absent (release builds would be signed with the debug key)"
 echo; [ $fail -eq 0 ] && echo "ALL AUTOMATIC CHECKS PASSED" || echo "SOME CHECKS FAILED"
 exit $fail

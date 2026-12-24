@@ -4,12 +4,14 @@ import 'package:flutter/material.dart';
 import '../../account_deletion.dart';
 import '../../data_reset.dart';
 import '../../legal/terms_screen.dart';
-import '../../teachers_models.dart' show AccountException;
+import '../../teachers_models.dart' show AccountException, AccountPasswordNeeded, TeacherRepository;
 import '../../l10n/strings.dart';
 
 /// What the app keeps, what it never does, and the parent's data reset.
 class PrivacyScreen extends StatelessWidget {
-  const PrivacyScreen({super.key});
+  /// Tests inject the account service; the app uses the Firebase one (null while accounts are off).
+  final TeacherRepository? repo;
+  const PrivacyScreen({super.key, this.repo});
 
   static const _kept = [
     'لقب الطفل وعمره وأهدافه (لا نطلب الاسم الكامل ولا الصورة).',
@@ -72,7 +74,14 @@ class PrivacyScreen extends StatelessWidget {
     if (ok != true || !context.mounted) return;
     String message;
     try {
-      await deleteAccountAndData();
+      try {
+        await deleteAccountAndData(repo: repo);
+      } on AccountPasswordNeeded {
+        if (!context.mounted) return;
+        final password = await showDialog<String>(context: context, builder: (_) => const _PasswordDialog());
+        if (password == null || password.isEmpty) return; // cancelled: nothing was erased
+        await deleteAccountAndData(repo: repo, password: password);
+      }
       message = tr2('تم حذف الحساب والبيانات.', 'Your account and data were deleted.');
     } on AccountException catch (e) {
       message = e.message;
@@ -167,4 +176,46 @@ class PrivacyScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The password again before an e-mail account is deleted. It owns its controller, so it lives as long as the dialog.
+class _PasswordDialog extends StatefulWidget {
+  const _PasswordDialog();
+
+  @override
+  State<_PasswordDialog> createState() => _PasswordDialogState();
+}
+
+class _PasswordDialogState extends State<_PasswordDialog> {
+  final _c = TextEditingController();
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        scrollable: true,
+        title: Text(tr2('اكتب كلمة المرور لحذف الحساب', 'Type your password to delete the account')),
+        content: TextField(
+          key: const ValueKey('delete_password'),
+          controller: _c,
+          obscureText: true,
+          autocorrect: false,
+          enableSuggestions: false,
+          onSubmitted: (v) => Navigator.pop(context, v),
+          decoration: InputDecoration(labelText: tr2('كلمة المرور', 'Password')),
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: Text(tr2('إلغاء', 'Cancel'))),
+          FilledButton(
+            key: const ValueKey('delete_password_ok'),
+            style: FilledButton.styleFrom(backgroundColor: Colors.red),
+            onPressed: () => Navigator.pop(context, _c.text),
+            child: Text(tr2('احذف نهائياً', 'Delete for good')),
+          ),
+        ],
+      );
 }

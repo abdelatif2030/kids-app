@@ -17,6 +17,7 @@ import '../journey/ui/start_screen.dart';
 import '../l10n/strings.dart';
 import '../legal/terms_screen.dart';
 import '../online_gate.dart';
+import '../parent_screens.dart' show askParentQuestion;
 import '../teachers_models.dart';
 import 'account_extras.dart';
 import 'city_picker.dart';
@@ -56,6 +57,13 @@ Widget _busyVeil() => Positioned.fill(
     ),
   ),
 );
+
+/// Children's-app rule (Apple Kids Category, Google Families): a child must not create an account. On a phone with the
+/// real accounts switched on, a grown-up answers a small multiplication before the sign-up page or Apple's sheet.
+Future<bool> askGrownUpForAccount(BuildContext context) async {
+  if (kIsWeb || !lastOnlineGate.open) return true;
+  return askParentQuestion(context, purposeAr: 'لإنشاء حساب', purposeEn: 'To create an account');
+}
 
 /// The sign-in page (the owner's first picture): e-mail and password, remember me, forgot password, Google, and a way to
 /// create an account. «متابعة بدون حساب» (added, small) keeps the app usable without an account.
@@ -163,10 +171,13 @@ class _LoginPictureScreenState extends State<LoginPictureScreen> {
     if (mounted) widget.onDone();
   });
 
-  Future<void> _apple() => _guard((repo) async {
-    await repo.signInWithApple(role: UserRole.parent);
-    if (mounted) widget.onDone();
-  });
+  Future<void> _apple() async {
+    if (!await askGrownUpForAccount(context) || !mounted) return;
+    await _guard((repo) async {
+      await repo.signInWithApple(role: UserRole.parent);
+      if (mounted) widget.onDone();
+    });
+  }
 
   Future<void> _forgot() async {
     final email = await showDialog<String>(
@@ -194,6 +205,7 @@ class _LoginPictureScreenState extends State<LoginPictureScreen> {
   }
 
   Future<void> _register() async {
+    if (!await askGrownUpForAccount(context) || !mounted) return;
     final done = await Navigator.push<bool>(
       context,
       MaterialPageRoute<bool>(

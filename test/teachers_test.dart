@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kids_app/auth/auth_pictures.dart' show debugGoogleSignInOverride;
 import 'package:kids_app/media_picker.dart';
 import 'package:kids_app/teachers_models.dart';
 import 'package:kids_app/teachers_screens.dart';
@@ -73,6 +74,8 @@ void main() {
   });
 
   testWidgets('Google sign-in: a new account gets the chosen role, a cancel shows a message and signs nobody in', (tester) async {
+    debugGoogleSignInOverride = true; // the button exists on the web only
+    addTearDown(() => debugGoogleSignInOverride = null);
     final repo = FakeTeacherRepository();
     await _open(tester, repo);
     await tester.tap(find.text('حساب جديد'));

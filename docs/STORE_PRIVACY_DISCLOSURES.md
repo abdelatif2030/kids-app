@@ -19,14 +19,14 @@ Draft answers. Latest owner decision: **Release 1 is offline; every online featu
 - Encrypted in transit: yes (HTTPS). Deletion: the parent can delete a child or all data inside the app.
 - Permissions declared (Release 1, offline): INTERNET, ACCESS_NETWORK_STATE, BILLING (paid plans are switched off in Release 1). RECORD_AUDIO, CAMERA and MODIFY_AUDIO_SETTINGS are removed from the merged manifest. **CAMERA and CHANGE_NETWORK_STATE were removed** (owner decision after the offline audit; nothing offline uses them). Re-add CAMERA when video calls are enabled in the online phase.
 - **Families / target audience:** declare ages 5 and under and 6-8 as applicable (the product is 1-8; Play may offer "5 and under" and "6-8"). No ads; no SDK that is not approved for children. Google Sign-In is NOT in the phone app (Families policy).
-- Content rating questionnaire: no violence, no purchases, no user-to-user content in the default build.
+- Content rating questionnaire: **violence is not "no"**. The fun games include shooting, archery and sword play (cartoon, no blood): answer cartoon/fantasy violence and weapons = yes. No purchases, no user-to-user content in the default build. See `docs/STORE_SUBMISSION.md` section 8.
 - Privacy policy URL: required; text in `docs/PRIVACY_POLICY_DRAFT.md` (needs publisher name, contact, legal review, and a hosted page).
 - Account deletion section: not applicable while no account can be created. **Becomes mandatory if the online features are enabled** (see `docs/FIREBASE_AND_ACCOUNTS.md`).
 
 ## 3. Apple App Privacy ("nutrition label") and review (default build)
 - Data collection: **Data Not Collected** is the honest answer for the default build; tracking: **No**. Add `PrivacyInfo.xcprivacy` to the Xcode project (`docs/IOS_RELEASE.md`).
 - Usage strings present: camera, photo library, microphone, speech recognition (required because the plugins are linked). Explain them in the review notes ("optional, off in this release").
-- Age rating: the questionnaire will give 4+; choosing the **Kids Category** (5 and under / 6-8) adds rules: no third-party analytics/ads, no links out without a parental gate, no external purchase. The YouTube web player is third-party web content; this is the main risk for Kids Category review. Decision for the owner (A8).
+- Age rating: with the shooting and sword games expect **at least 9+**, not 4+ (13+ if weapons are judged frequent); choosing the **Kids Category** (5 and under / 6-8) adds rules: no third-party analytics/ads, no links out without a parental gate, no external purchase. The YouTube web player is third-party web content; this is the main risk for Kids Category review. Decision for the owner (A8).
 - Parental gate: the parent area uses a PIN (and a multiplication question before the PIN is set). Apple's parental-gate expectation applies to links out and purchases; the app has neither.
 - Export compliance (encryption): owner's decision (A9); not set in `Info.plist`.
 - Sign in with Apple: not required (no third-party login).

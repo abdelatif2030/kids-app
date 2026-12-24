@@ -193,20 +193,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                           onTap: () => _go(const ChildrenScreen()),
                         ),
                       ),
-                      if (lastOnlineGate.open && familyRepository != null) ...[
+                      if (lastOnlineGate.fullOnline && familyRepository != null) ...[
                         const SizedBox(width: 10),
                         Expanded(
                           child: ParentQuickTile(
                             keyName: 'family',
                             icon: Icons.forum_rounded,
-                            label:
-                                (lastOnlineGate.open &&
-                                    familyRepository != null)
-                                ? tr2('عائلتي: المحادثات', 'Family chat')
-                                : tr2(
-                                    'المحادثات: إصدار لاحق',
-                                    'Chat: later version',
-                                  ),
+                            label: tr2('عائلتي: المحادثات', 'Family chat'),
                             colors: const [Color(0xFFFF8FB6), pink],
                             onTap: () => openFamily(
                               context,
@@ -609,44 +602,36 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               ),
                               onTap: () => _go(const DaySettingsScreen()),
                             ),
-                            ParentRow(
-                              key: const ValueKey('family_chat_tile'),
-                              icon: Icons.forum_rounded,
-                              color: pink,
-                              title: tr2('عائلتي: المحادثات', 'Family chat'),
-                              subtitle:
-                                  (lastOnlineGate.open &&
-                                      familyRepository != null)
-                                  ? tr2(
-                                      'أقارب موافَق عليهم يراسلون طفلك، وتقرأ أنت كل شيء',
-                                      'Approved relatives message your child; you can read everything',
-                                    )
-                                  : tr2(
-                                      'ليس جزءاً من هذا الإصدار — يأتي لاحقاً',
-                                      'Not part of this version — planned for later',
-                                    ),
-                              onTap: () => openFamily(
-                                context,
-                                asRelative: false,
-                                auth: teacherRepository,
-                                family: familyRepository,
+                            // Only what really works is listed: a row announcing a feature still to come is a placeholder the stores refuse.
+                            if (lastOnlineGate.fullOnline && familyRepository != null)
+                              ParentRow(
+                                key: const ValueKey('family_chat_tile'),
+                                icon: Icons.forum_rounded,
+                                color: pink,
+                                title: tr2('عائلتي: المحادثات', 'Family chat'),
+                                subtitle: tr2(
+                                  'أقارب موافَق عليهم يراسلون طفلك، وتقرأ أنت كل شيء',
+                                  'Approved relatives message your child; you can read everything',
+                                ),
+                                onTap: () => openFamily(
+                                  context,
+                                  asRelative: false,
+                                  auth: teacherRepository,
+                                  family: familyRepository,
+                                ),
                               ),
-                            ),
-                            ParentRow(
-                              icon: Icons.school_rounded,
-                              color: pink,
-                              title: loc('المدرسون وحسابي'),
-                              subtitle: lastOnlineGate.open
-                                  ? tr2(
-                                      'مدرسون يسجّلون بأنفسهم (لم يراجعهم التطبيق) وحجز حصص أونلاين',
-                                      'Teachers register themselves (the app has not vetted them); book online lessons',
-                                    )
-                                  : tr2(
-                                      'ليس جزءاً من هذا الإصدار — يأتي لاحقاً',
-                                      'Not part of this version — planned for later',
-                                    ),
-                              onTap: () => _go(const LazyTeachersEntry()),
-                            ),
+                            if (lastOnlineGate.fullOnline)
+                              ParentRow(
+                                key: const ValueKey('teachers_tile'),
+                                icon: Icons.school_rounded,
+                                color: pink,
+                                title: loc('المدرسون وحسابي'),
+                                subtitle: tr2(
+                                  'مدرسون يسجّلون بأنفسهم (لم يراجعهم التطبيق) وحجز حصص أونلاين',
+                                  'Teachers register themselves (the app has not vetted them); book online lessons',
+                                ),
+                                onTap: () => _go(const LazyTeachersEntry()),
+                              ),
                             ParentRow(
                               icon: Icons.privacy_tip_outlined,
                               color: pink,

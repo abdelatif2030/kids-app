@@ -3,7 +3,7 @@
 ## Store listing
 - [ ] Name: رحلتي | Rehlaty. Short and full description in Arabic and English (do not promise results or "mastery").
 - [ ] Icon 512x512, feature graphic 1024x500, at least 2 phone screenshots (take real ones from the device).
-- [ ] Category: Education. Content rating questionnaire (IARC): answer honestly (no violence, no chat, no purchases).
+- [ ] Category: Education. Content rating questionnaire (IARC): answer honestly: cartoon violence and weapons **yes** (the shooting and sword games), no chat, no purchases. See `docs/STORE_SUBMISSION.md`, which replaces the older points of this list.
 - [ ] Contact email and a privacy policy URL.
 
 ## Target audience and Families

@@ -24,10 +24,14 @@ abstract class Dictation {
 /// Where the screen gets its dictation from. Tests replace it with a fake.
 Dictation Function() newDictation = _platformDictation;
 
+/// The app's own microphone button works only where the app may ask for the microphone. The Android release removes
+/// RECORD_AUDIO (AndroidManifest.xml), so there the button is not shown at all (a button that cannot work is refused by the
+/// stores); the parent types, or uses the keyboard's own dictation.
+bool get dictationOffered => !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
 Dictation _platformDictation() {
-  // The browser's recognizer sends audio to a server, so it is not used. Phones and tablets only.
-  final phone = !kIsWeb && (defaultTargetPlatform == TargetPlatform.android || defaultTargetPlatform == TargetPlatform.iOS);
-  return phone ? DeviceDictation() : UnavailableDictation(tr2('الإملاء داخل التطبيق متاح على الهاتف فقط. اكتب، أو استخدم إملاء لوحة المفاتيح.', 'In-app dictation is only on phones. Type, or use your keyboard\'s dictation.'));
+  // The browser's recognizer sends audio to a server, so it is not used.
+  return dictationOffered ? DeviceDictation() : UnavailableDictation(tr2('اكتب، أو استخدم إملاء لوحة المفاتيح.', 'Type, or use your keyboard\'s dictation.'));
 }
 
 class UnavailableDictation implements Dictation {

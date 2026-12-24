@@ -8,7 +8,6 @@ import 'package:kids_app/journey/models.dart';
 import 'package:kids_app/journey/ui/start_screen.dart';
 import 'package:kids_app/l10n/app_locale.dart';
 import 'package:kids_app/online_unavailable.dart';
-import 'package:kids_app/parent/parent_widgets.dart' show ParentRow;
 import 'package:kids_app/parent_settings_screen.dart';
 import 'package:kids_app/teachers_screens.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -83,7 +82,7 @@ void main() {
       await t.pump();
     }
 
-    testWidgets('teachers service and family chat, opened directly, say not available and offer no form', (t) async {
+    testWidgets('teachers service: opened directly it says not available; Parent settings does not list it or the family chat', (t) async {
       for (final lang in ['ar', 'en']) {
         await show(t, const TeachersEntryScreen(), lang: lang);
         expect(find.byType(OnlineUnavailableView), findsOneWidget);
@@ -98,13 +97,12 @@ void main() {
         await t.pumpAndSettle();
         await t.tap(moreTitle);
         await t.pumpAndSettle();
-        final row = find.ancestor(of: find.byIcon(Icons.school_rounded), matching: find.byType(ParentRow));
-        await t.scrollUntilVisible(row.first, 200, scrollable: find.byType(Scrollable).first);
-        expect(find.text(lang == 'ar' ? 'ليس جزءاً من هذا الإصدار — يأتي لاحقاً' : 'Not part of this version — planned for later'), findsWidgets); // the tile itself already says so
-        t.widget<ParentRow>(row.first).onTap(); // the same call a tap makes (a tap near the screen edge can miss in a test)
-        await t.pumpAndSettle();
-        expect(find.byType(OnlineUnavailableView), findsOneWidget, reason: 'Parent settings -> teachers ($lang)');
-        expect(find.byType(TextField), findsNothing);
+        // the list is built lazily: walk to the row after the hidden ones, so their place is really on screen
+        await t.scrollUntilVisible(find.byKey(const ValueKey('permissions_tile')), 200, scrollable: find.byType(Scrollable).first);
+        // nothing that is not part of this version is listed at all (a "later version" row is refused by the stores)
+        expect(find.byKey(const ValueKey('teachers_tile')), findsNothing, reason: 'Parent settings -> teachers ($lang)');
+        expect(find.byKey(const ValueKey('family_chat_tile')), findsNothing);
+        expect(find.textContaining(lang == 'ar' ? 'يأتي لاحقاً' : 'planned for later'), findsNothing);
       }
     });
 

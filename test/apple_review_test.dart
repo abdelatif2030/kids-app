@@ -37,6 +37,16 @@ void main() {
     expect(hits, isEmpty);
   });
 
+  test('nothing on screen is announced as arriving in a later version', () {
+    // lib/online_unavailable.dart is the fallback of screens nothing links to while the online gate is closed.
+    final later = RegExp(r'planned for later|later version|إصدار لاحق|يأتي لاحقاً', caseSensitive: false);
+    final hits = [
+      for (final f in dartFiles())
+        if (!f.path.contains('en_dictionary') && !f.path.contains('online_unavailable') && !f.path.contains('online_gate') && later.hasMatch(f.readAsStringSync())) f.path
+    ];
+    expect(hits, isEmpty);
+  });
+
   test('iPad: the app declares full-screen use (no half-working multitasking layouts)', () {
     expect(RegExp(r'UIRequiresFullScreen</key>\s*<true/>').hasMatch(File('ios/Runner/Info.plist').readAsStringSync()), isTrue);
   });

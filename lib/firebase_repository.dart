@@ -9,6 +9,7 @@ import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'dart:math' show Random;
 
 import 'teachers_market.dart';
+import 'account_deletion.dart' show removeUserRecord, runAccountDeletion;
 import 'teachers_models.dart';
 import 'teachers_portfolio.dart';
 import 'l10n/strings.dart';
@@ -169,28 +170,69 @@ class FirebaseTeacherRepository implements TeacherRepository {
   }
 
   @override
-  Future<void> deleteAccount() => _guard(() async {
+  Future<void> deleteAccount({String? password}) => _guard(() async {
         final u = _auth.currentUser;
         if (u == null) return;
-        // what the client may delete first (the rules decide); the rest is the backend function's job
-        try {
-          final fam = await _db.collection('users').doc(u.uid).collection('families').get();
-          for (final d in fam.docs) {
-            await d.reference.delete();
-          }
-        } catch (_) {}
-        try {
-          await _db.collection('users').doc(u.uid).delete();
-        } catch (_) {}
-        try {
-          await u.delete();
-        } on FirebaseAuthException catch (e) {
-          if (e.code == 'requires-recent-login') {
-            throw AccountException(tr2('لأمانك، سجّل الدخول من جديد ثم كرّر حذف الحساب', 'For your safety, sign in again and then repeat the account deletion'));
-          }
-          rethrow;
-        }
+        final providers = {for (final p in u.providerData) p.providerId};
+        String? appleCode;
+        const wait = Duration(seconds: 15);
+        final userDoc = _db.collection('users').doc(u.uid);
+        await runAccountDeletion(
+          confirmIdentity: () async {
+            if (providers.contains('apple.com')) {
+              if (kIsWeb) {
+                await u.reauthenticateWithPopup(OAuthProvider('apple.com'));
+              } else {
+                appleCode = await _reauthenticateApple(u);
+              }
+            } else if (providers.contains('google.com')) {
+              await u.reauthenticateWithPopup(GoogleAuthProvider()); // Google accounts exist on the web only
+            } else {
+              if (password == null || password.isEmpty) throw const AccountPasswordNeeded();
+              await u.reauthenticateWithCredential(EmailAuthProvider.credential(email: u.email ?? '', password: password));
+            }
+          },
+          removeRecords: () async {
+            try {
+              final fam = await userDoc.collection('families').get().timeout(wait);
+              for (final d in fam.docs) {
+                await d.reference.delete().timeout(wait);
+              }
+            } on FirebaseException catch (e) {
+              if (e.code != 'permission-denied') rethrow; // only relatives have these records
+            }
+            await removeUserRecord(
+              exists: () async => (await userDoc.get().timeout(wait)).exists,
+              delete: () => userDoc.delete().timeout(wait),
+              blankName: () => userDoc.set({'name': ''}, SetOptions(merge: true)).timeout(wait),
+              isPermissionDenied: (e) => e is FirebaseException && e.code == 'permission-denied',
+            );
+          },
+          // Apple asks apps to revoke the Sign in with Apple token when the account is deleted. It needs the Apple key in
+          // the Firebase console (docs/APPLE_SIGN_IN_SETUP.md); the account is deleted either way.
+          revokeProvider: appleCode == null && !providers.contains('apple.com')
+              ? null
+              : () async {
+                  final code = appleCode;
+                  if (code != null) await _auth.revokeTokenWithAuthorizationCode(code);
+                },
+          deleteSignIn: () => u.delete(),
+        );
       });
+
+  /// Apple's sheet again: proves who is deleting and gives the code used to revoke the token.
+  Future<String> _reauthenticateApple(User u) async {
+    final raw = _nonce();
+    try {
+      final apple = await SignInWithApple.getAppleIDCredential(scopes: const [], nonce: sha256.convert(utf8.encode(raw)).toString());
+      await u.reauthenticateWithCredential(OAuthProvider('apple.com').credential(idToken: apple.identityToken, rawNonce: raw));
+      return apple.authorizationCode;
+    } on SignInWithAppleAuthorizationException catch (e) {
+      throw AccountException(e.code == AuthorizationErrorCode.canceled
+          ? tr2('تم إلغاء حذف الحساب', 'Account deletion was cancelled')
+          : tr2('تعذر التأكد من حساب أبل، حاول مرة أخرى', 'Could not confirm your Apple account, please try again'));
+    }
+  }
 
   @override
   Future<void> signOut() async {

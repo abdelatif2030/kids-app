@@ -18,6 +18,12 @@ const bool kAccountDeletionReady = false;
 /// were tested against that real backend with real devices. The rules pass the LOCAL emulator tests only so far.
 const bool kBackendVerified = false;
 
+/// Owner decision 2026-12-23: the first published release has parent ACCOUNTS (e-mail, and Sign in with Apple on iPhone).
+/// This opens the accounts and nothing else: family chat, calls, voice/video messages and the teacher service stay off.
+/// FALSE until the owner has a real Firebase project and in-app account deletion was tested against it
+/// ([kAccountDeletionReady]). See docs/STORE_SUBMISSION.md for the store forms that change with it.
+const bool kAccountsReleaseIntended = false;
+
 /// DEVELOPMENT ONLY. `flutter run --dart-define=ONLINE_DEV=true` opens the gate in debug and profile builds so the
 /// owner can try sign-up, login, the teacher service and family chat against their own Firebase project. It does
 /// nothing in a release build (`kReleaseMode`), never changes the shipped constants above, and the real Firebase
@@ -38,28 +44,44 @@ enum OnlineGateReason {
 
 class OnlineGateStatus {
   final List<OnlineGateReason> reasons;
-  const OnlineGateStatus(this.reasons);
+
+  /// Only sign in / sign up / delete the account: no family chat, calls or teacher service.
+  final bool accountsOnly;
+  const OnlineGateStatus(this.reasons, {this.accountsOnly = false});
+
+  /// Firebase may start (at least the accounts work).
   bool get open => reasons.isEmpty;
+
+  /// Every online feature, not only the accounts.
+  bool get fullOnline => open && !accountsOnly;
 }
 
 /// [firebaseConfigured] is true when `lib/firebase_options.dart` holds a real project's values (not `REPLACE_ME`).
 OnlineGateStatus evaluateOnlineGate({
   required bool firebaseConfigured,
   bool intended = kOnlineFeaturesIntended,
+  bool accounts = kAccountsReleaseIntended,
   bool accountDeletion = kAccountDeletionReady,
   bool backendVerified = kBackendVerified,
   bool devOverride = kOnlineDevOverride && !kReleaseMode,
   bool demoLogin = kDemoLogin,
-}) => (devOverride || demoLogin)
-    ? OnlineGateStatus([
-        if (!firebaseConfigured) OnlineGateReason.firebaseNotConfigured,
-      ])
-    : OnlineGateStatus([
-        if (!intended) OnlineGateReason.notIntended,
-        if (!firebaseConfigured) OnlineGateReason.firebaseNotConfigured,
-        if (!accountDeletion) OnlineGateReason.accountDeletionMissing,
-        if (!backendVerified) OnlineGateReason.backendUnverified,
-      ]);
+}) {
+  if (devOverride || demoLogin) {
+    return OnlineGateStatus([if (!firebaseConfigured) OnlineGateReason.firebaseNotConfigured], accountsOnly: demoLogin && !devOverride);
+  }
+  if (!intended && accounts) {
+    return OnlineGateStatus([
+      if (!firebaseConfigured) OnlineGateReason.firebaseNotConfigured,
+      if (!accountDeletion) OnlineGateReason.accountDeletionMissing,
+    ], accountsOnly: true);
+  }
+  return OnlineGateStatus([
+    if (!intended) OnlineGateReason.notIntended,
+    if (!firebaseConfigured) OnlineGateReason.firebaseNotConfigured,
+    if (!accountDeletion) OnlineGateReason.accountDeletionMissing,
+    if (!backendVerified) OnlineGateReason.backendUnverified,
+  ]);
+}
 
 /// What the last start-up decided (read by the "not available" screens).
 OnlineGateStatus lastOnlineGate = const OnlineGateStatus([

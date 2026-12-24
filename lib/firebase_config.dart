@@ -54,8 +54,8 @@ Future<void> initFirebase() async {
       await FirebaseAuth.instance.authStateChanges().first.timeout(const Duration(seconds: 4));
     } catch (_) {/* no saved sign-in or slow storage: carry on */}
     _repository = FirebaseTeacherRepository();
-    // The hosted demo login opens accounts only: family chat, calls and voice messages stay off.
-    if (!kDemoLogin) {
+    // Accounts only (the first release, and the hosted demo login): family chat, calls and voice messages stay off.
+    if (!lastOnlineGate.accountsOnly) {
       await family_firebase.loadLibrary();
       familyRepository = family_firebase.FirebaseFamilyRepository();
     }
