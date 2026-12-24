@@ -445,6 +445,9 @@ class Game {
           h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(Math.min(this.save.unlocked, COURSES.length) - 1) }, '▶ ', t('play')))),
       this._toastEl(),
     );
+    // nine courses scroll on a phone: start the list where the child is
+    const box = this.layer.querySelector('.ar-courses'), next = box && box.querySelector('.ar-course.next');
+    if (next) box.scrollTop += Math.max(0, next.getBoundingClientRect().bottom - box.getBoundingClientRect().bottom);
   }
 
   /** Postcard album: one card per stop on the tour, derived from the save (postcards()). An earned card shows
