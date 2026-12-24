@@ -11,12 +11,19 @@ class WatchEntry {
   final String title;
   final int seconds;
   final bool completed;
+  /// The subject of an own lesson video (a `kSubjects` id); null for older entries and cartoons.
+  final String? subject;
+
+  /// Who watched, so deleting that child removes it; null when unknown.
+  final String? childId;
   const WatchEntry({
     required this.day,
     required this.videoId,
     required this.title,
     required this.seconds,
     required this.completed,
+    this.subject,
+    this.childId,
   });
 
   factory WatchEntry.fromJson(Map<String, dynamic> j) => WatchEntry(
@@ -25,10 +32,19 @@ class WatchEntry {
         title: j['t'] as String,
         seconds: j['s'] as int,
         completed: j['c'] as bool,
+        subject: j['j'] as String?,
+        childId: j['k'] as String?,
       );
 
-  Map<String, dynamic> toJson() =>
-      {'d': day, 'id': videoId, 't': title, 's': seconds, 'c': completed};
+  Map<String, dynamic> toJson() => {
+        'd': day,
+        'id': videoId,
+        't': title,
+        's': seconds,
+        'c': completed,
+        if (subject != null) 'j': subject,
+        if (childId != null) 'k': childId,
+      };
 }
 
 class WatchHistory {
@@ -48,6 +64,8 @@ class WatchHistory {
     required String title,
     required int seconds,
     required bool completed,
+    String? subject,
+    String? childId,
   }) async {
     if (seconds < 5) return;
     final oldest = dayKey(DateTime.now().subtract(const Duration(days: _keepDays)));
@@ -58,6 +76,8 @@ class WatchHistory {
         title: title,
         seconds: seconds,
         completed: completed,
+        subject: subject,
+        childId: childId,
       ));
     await (await SharedPreferences.getInstance())
         .setString(_key, jsonEncode([for (final e in entries) e.toJson()]));

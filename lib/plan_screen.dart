@@ -42,7 +42,7 @@ class _PlanScreenState extends State<PlanScreen> {
     };
     final finished = <String, Set<String>>{};
     for (final e in entries) {
-      final subject = subjectOf[e.videoId];
+      final subject = e.subject ?? subjectOf[e.videoId];
       if (e.completed && subject != null && week.contains(e.day)) {
         finished.putIfAbsent(subject, () => {}).add(e.videoId);
       }
@@ -126,10 +126,11 @@ class _PlanScreenState extends State<PlanScreen> {
                         ? tr2('أكمل $done من $target هذا الأسبوع', 'Finished $done of $target this week')
                         : tr2('أكمل $done هذا الأسبوع (بدون هدف)', 'Finished $done this week (no goal)'),
                   ),
-                  Text(
-                    available == 0 ? loc('لا توجد دروس بعد') : tr2('الدروس المتاحة: $available', 'Available lessons: $available'),
-                    style: const TextStyle(fontSize: 12),
-                  ),
+                  if (available > 0)
+                    Text(
+                      tr2('الدروس المتاحة: $available', 'Available lessons: $available'),
+                      style: const TextStyle(fontSize: 12),
+                    ),
                 ],
               ),
             ),

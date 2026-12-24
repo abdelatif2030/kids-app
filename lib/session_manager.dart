@@ -111,8 +111,11 @@ class SessionManager with WidgetsBindingObserver {
     await _save();
   }
 
-  /// Parent extension (call only after the PIN was verified).
+  /// Parent extension (call only after the PIN was verified). Gives [extendMinutes] from NOW, also when the time
+  /// used is already past the limit (a video that was allowed to finish, or a limit the parent lowered).
   Future<void> extend() async {
+    final over = _used - _limitSeconds;
+    if (over > _bonus) _bonus = over;
     _bonus += extendMinutes * 60;
     _overrideUntilMs = DateTime.now()
         .add(const Duration(minutes: extendMinutes))

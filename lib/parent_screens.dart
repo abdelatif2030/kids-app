@@ -196,7 +196,12 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
       setState(() => _error = loc('الرمزان غير متطابقين'));
       return;
     }
-    await ParentSettings.instance.setPin(_pin.text);
+    try {
+      await ParentSettings.instance.setPin(_pin.text);
+    } on PinStoreUnavailable {
+      if (mounted) setState(() => _error = tr2('تعذر حفظ الرمز الآن، حاول مرة أخرى.', 'The PIN could not be saved now, please try again.'));
+      return;
+    }
     if (!mounted) return;
     if (widget.popWhenDone) {
       Navigator.pop(context);
@@ -312,7 +317,13 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     } else {
       _pin.clear();
       await _refreshLock();
-      if (mounted && _error == null) setState(() => _error = loc('رمز خاطئ'));
+      final unreadable = await ParentSettings.instance.pinUnavailable();
+      if (!mounted) return;
+      if (unreadable) {
+        setState(() => _error = tr2('تعذرت قراءة الرمز الآن، حاول مرة أخرى.', 'The PIN could not be read now, please try again.'));
+      } else if (_error == null) {
+        setState(() => _error = loc('رمز خاطئ'));
+      }
     }
   }
 

@@ -67,6 +67,7 @@ class _ChildShellState extends State<ChildShell> {
     CompanionStore.currentChildId = widget.child.id;
     // Today's plan and the weekly summary become notifications once, from real data.
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkRest(); // the time may already be up (the notifier only reports changes)
       NotificationEvents.refresh(widget.child);
       // The companion greets by voice only when the parent switched automatic narration on (and never twice in a row).
       WelcomeVoice.playOnce(); // «أهلاً بيكم يا أبطال», once per app run

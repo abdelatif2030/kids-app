@@ -22,6 +22,7 @@ import 'journey/feelings.dart';
 import 'journey/repository.dart';
 import 'journey/resume.dart';
 import 'video_controls.dart' show VideoControls;
+import 'watch_history.dart';
 import 'l10n/strings.dart';
 
 /// Deletes what the app learned about the children from this device: profiles,
@@ -39,7 +40,8 @@ Future<void> deleteChildData() async {
     for (final g in kLearnWebGames.values) g.storeKey,
   };
   for (final key in prefs.getKeys().toList()) {
-    if (gameKeys.contains(key) ||
+    if (key.endsWith(_damaged) ||
+        gameKeys.contains(key) ||
         key == 'onboarding_draft' ||
         key == 'watch_history' ||
         key == 'skill_events' ||
@@ -139,6 +141,9 @@ Future<void> deleteChildData() async {
   }
 }
 
+/// Suffix of the recovery copy `safe_json` keeps of unreadable data. It can hold child data, so deleting removes it.
+const _damaged = '__damaged';
+
 /// Deletes one child and everything this device stored about them: their
 /// profile and progress, skill results, learning records, home tasks, story
 /// place and favourites, letter review state, and their gallery. Other
@@ -150,12 +155,18 @@ Future<void> deleteOneChild(String childId) async {
   Future<void> filterList(String key, bool Function(Map<String, dynamic>) keep) async {
     final raw = prefs.getString(key);
     if (raw == null) return;
-    final list = [for (final e in jsonDecode(raw) as List<dynamic>) e as Map<String, dynamic>];
+    final List<dynamic> list;
+    try {
+      list = jsonDecode(raw) as List<dynamic>;
+    } catch (_) {
+      await prefs.remove(key); // unreadable: no part of it can be kept, and deletion must not stop half way
+      return;
+    }
     await prefs.setString(
       key,
       jsonEncode([
         for (final e in list)
-          if (keep(e)) e,
+          if (e is Map<String, dynamic> && keep(e)) e,
       ]),
     );
   }
@@ -163,14 +174,21 @@ Future<void> deleteOneChild(String childId) async {
   Future<void> dropKey(String key) async {
     final raw = prefs.getString(key);
     if (raw == null) return;
-    final map = jsonDecode(raw) as Map<String, dynamic>..remove(childId);
-    await prefs.setString(key, jsonEncode(map));
+    final Map<String, dynamic> map;
+    try {
+      map = jsonDecode(raw) as Map<String, dynamic>;
+    } catch (_) {
+      await prefs.remove(key);
+      return;
+    }
+    await prefs.setString(key, jsonEncode(map..remove(childId)));
   }
 
   await filterList('skill_events', (e) => e['c'] != childId);
   await filterList('learning_records', (e) => e['c'] != childId);
   await filterList('home_tasks', (e) => e['c'] != childId);
   await filterList('family_gallery', (e) => e['c'] != childId);
+  await filterList('watch_history', (e) => e['k'] != childId); // ('c' there means "completed")
   await dropKey('story_state');
   await dropKey('literacy_state');
   await dropKey('video_completions');
@@ -195,6 +213,10 @@ Future<void> deleteOneChild(String childId) async {
   await FamilyOutbox.instance.removeForChild(childId);
   await NotificationStore.instance.removeChild(childId);
   await JourneyStore.instance.deleteProfile(childId);
+  // Recovery copies cannot be filtered by child (made before now or by the steps above).
+  for (final key in prefs.getKeys().toList()) {
+    if (key.endsWith(_damaged)) await prefs.remove(key);
+  }
 }
 
 /// Everything this device holds about one child, as plain data a parent can
@@ -206,16 +228,24 @@ Future<Map<String, dynamic>> exportChildData(String childId) async {
   List<dynamic> mine(String key) {
     final raw = prefs.getString(key);
     if (raw == null) return [];
-    return [
-      for (final e in jsonDecode(raw) as List<dynamic>)
-        if ((e as Map<String, dynamic>)['c'] == childId) e,
-    ];
+    try {
+      return [
+        for (final e in jsonDecode(raw) as List<dynamic>)
+          if (e is Map<String, dynamic> && e['c'] == childId) e,
+      ];
+    } catch (_) {
+      return [];
+    }
   }
 
   dynamic byChild(String key) {
     final raw = prefs.getString(key);
     if (raw == null) return null;
-    return (jsonDecode(raw) as Map<String, dynamic>)[childId];
+    try {
+      return (jsonDecode(raw) as Map<String, dynamic>)[childId];
+    } catch (_) {
+      return null;
+    }
   }
 
   return {
@@ -228,6 +258,10 @@ Future<Map<String, dynamic>> exportChildData(String childId) async {
     'learningRecords': mine('learning_records'),
     'homeTasks': mine('home_tasks'),
     'gallery': mine('family_gallery'),
+    'watched': [
+      for (final e in await WatchHistory.load())
+        if (e.childId == childId) e.toJson(),
+    ],
     'stories': byChild('story_state'),
     'letters': byChild('literacy_state'),
     'world': byChild('world_seen'),

@@ -80,6 +80,8 @@ class _WebGameScreenState extends State<WebGameScreen> {
       _posterTimer = Timer(const Duration(seconds: 6), _hidePoster); // safety only: the game's own "ready" hides it as soon as its menu exists
     }
     SessionManager.instance.reason.addListener(_timeUp);
+    // the notifier only reports changes: time may already be up when the game is opened
+    WidgetsBinding.instance.addPostFrameCallback((_) => _timeUp());
     _start();
   }
 
@@ -150,12 +152,17 @@ class _WebGameScreenState extends State<WebGameScreen> {
           AppAudio.say(text, lang: msg['lang'] == 'en' ? 'en' : msg['lang'] == 'de' ? 'de' : msg['lang'] == 'fr' ? 'fr' : msg['lang'] == 'it' ? 'it' : 'ar-EG', slow: msg['slow'] == true, childVoice: true);
         }
       case 'round':
+      case 'points': // a finished level of the learning world (LearnBridge checks the values)
       case 'complete':
         _learn.handle(msg);
     }
   }
 
   late final LearnBridge _learn = LearnBridge(widget.game, widget.childId);
+
+  /// Tests: a message as the game page would post it (there is no web view under the test binding).
+  @visibleForTesting
+  void receive(String raw) => _onMessage(raw);
 
   @override
   Widget build(BuildContext context) => HubMusicScope(
