@@ -52,6 +52,8 @@ function manifest() {
     // English clips come from the owner's voice pack (word, <id>_slow, sentence): every file counts, whatever lines.json says
     m[lang] = [...have]; // every clip on disk counts for every language (the Arabic names of the new words are heard first in the English/German/French/Italian sections)
   }
+  // Chinese clips live only in the media storage (tools/chinese/recorded.json lists what was uploaded)
+  m.zh = JSON.parse(readFileSync(new URL('../chinese/recorded.json', import.meta.url), 'utf8'));
   writeFileSync(join(DIR, 'manifest.js'), `// made by tools/game_voice/generate.mjs: the recorded clips that exist\nwindow.__learnVoice = ${JSON.stringify(m)};\n`);
   console.log(`manifest: ${m.ar.length}/${lines.filter((l) => l.lang === 'ar').length} Arabic, ${m.en.length}/${lines.filter((l) => l.lang === 'en').length} English, ${m.de.length} German, ${m.fr.length} French, ${m.it.length} Italian clips`);
 }
