@@ -54,6 +54,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool _loaded = false;
   int _limit = 60;
   bool _quietOn = false;
+  bool _hideAction = false;
   TimeOfDay _quietStart = const TimeOfDay(hour: 19, minute: 0);
   TimeOfDay _quietEnd = const TimeOfDay(hour: 7, minute: 0);
 
@@ -68,12 +69,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _load() async {
     final limit = await _settings.dailyLimitMinutes();
     final on = await _settings.quietEnabled();
+    final hideAction = await _settings.hideActionGames();
     final start = await _settings.quietStart();
     final end = await _settings.quietEnd();
     if (!mounted) return;
     setState(() {
       _limit = _limits.contains(limit) ? limit : 60;
       _quietOn = on;
+      _hideAction = hideAction;
       _quietStart = start;
       _quietEnd = end;
       _loaded = true;
@@ -359,6 +362,29 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             title: Text(loc('إلى')),
                             trailing: Text(_quietEnd.format(context)),
                             onTap: () => _pickTime(_quietEnd, false),
+                          ),
+                          SwitchListTile(
+                            key: const ValueKey('hide_action_games'),
+                            title: Text(
+                              tr2('إخفاء ألعاب الأكشن', 'Hide action games'),
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            subtitle: Text(
+                              tr2(
+                                'قسم «أكشن ومعارك» في ألعاب التسلية: الزومبي وإطلاق النار والساموراي والرماة وغيرها',
+                                'The Action & Battles fun games: zombie, shooting, samurai, archer and others',
+                              ),
+                            ),
+                            value: _hideAction,
+                            onChanged: (v) async {
+                              await _settings.setHideActionGames(v);
+                              setState(() => _hideAction = v);
+                              if (context.mounted) {
+                                showToast(context, tr2('تم الحفظ', 'Saved'));
+                              }
+                            },
                           ),
                           if (YoutubeContent.enabled)
                             ParentRow(

@@ -127,6 +127,13 @@ class ParentSettings {
 
   // --- Non-secret settings ---
 
+  /// «Hide action games» on this device. Off by default: everything is shown.
+  Future<bool> hideActionGames() async =>
+      (await SharedPreferences.getInstance()).getBool('hide_action_games') ?? false;
+
+  Future<void> setHideActionGames(bool v) async =>
+      (await SharedPreferences.getInstance()).setBool('hide_action_games', v);
+
   Future<int> dailyLimitMinutes() async =>
       (await SharedPreferences.getInstance()).getInt('daily_limit_min') ?? 60;
 

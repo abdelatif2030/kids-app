@@ -5,6 +5,7 @@ import '../design/focusable_tap.dart';
 import '../journey/models.dart';
 import '../l10n/strings.dart';
 import '../media/hub_music.dart';
+import '../parent_settings.dart';
 import 'games_choice.dart' show openFunGame;
 import 'web_games/web_game.dart';
 
@@ -29,6 +30,11 @@ final List<FunSection> kFunSections = [
   FunSection('puzzle', '🧩', () => tr2('ألغاز وتفكير', 'Puzzles & Brain'), const Color(0xFF3A6AE8), const Color(0xFFB8A8FF), ['marble_dozer', 'frost_coil', 'chomp_maze', 'gum_ball', 'hungry_frog', 'deep_sea', 'pin_puzzle', 'tomb_puzzle', 'sweet_tray']),
   FunSection('girls', '🎀', () => tr2('عالم البنات', 'Girls World'), const Color(0xFFFF6AA8), const Color(0xFFFFD8EC), ['fashion_queen', 'girls_world']),
 ];
+
+/// The games the parent's «hide action games» switch takes away: the whole «أكشن ومعارك» section (zombie, shooting,
+/// samurai, archer and battle games).
+const String kActionSectionId = 'action';
+bool isActionGame(String id) => kFunSections.any((s) => s.id == kActionSectionId && s.games.contains(id));
 
 /// One emoji per fun game: the fallback picture of a card until the game's own picture exists.
 const Map<String, String> kFunGameEmoji = {
@@ -159,9 +165,25 @@ class _TitleRibbon extends StatelessWidget {
   }
 }
 
-class FunSectionsScreen extends StatelessWidget {
+class FunSectionsScreen extends StatefulWidget {
   final ChildProfile? child;
   const FunSectionsScreen({super.key, this.child});
+
+  @override
+  State<FunSectionsScreen> createState() => _FunSectionsScreenState();
+}
+
+class _FunSectionsScreenState extends State<FunSectionsScreen> {
+  /// Hidden until the parent's choice is read, so a hidden section never flashes up.
+  bool _hideAction = true;
+
+  @override
+  void initState() {
+    super.initState();
+    ParentSettings.instance.hideActionGames().then((hide) {
+      if (mounted) setState(() => _hideAction = hide);
+    });
+  }
 
   @override
   Widget build(BuildContext context) => SectionVoiceOnEnter('fun', child: _buildPage(context));
@@ -184,7 +206,7 @@ class FunSectionsScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 84, 20, 20),
                 mainAxisSpacing: 16,
                 crossAxisSpacing: 16,
-                children: [for (final s in kFunSections) _SectionTile(section: s, child: child)],
+                children: [for (final s in kFunSections) if (!_hideAction || s.id != kActionSectionId) _SectionTile(section: s, child: widget.child)],
               );
             }),
             Positioned(top: 12, left: 70, right: 70, child: Center(child: _TitleRibbon(text: '🎡 ${tr2('ألعاب للتسلية', 'Fun games')}', a: const Color(0xFFFF8A3A), b: const Color(0xFFE8452A)))),
