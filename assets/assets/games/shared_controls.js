@@ -20,6 +20,8 @@
     var w = b.offsetWidth, h = b.offsetHeight; if (!w || w > 110 || h > 110) return null; // wide menu pills keep their own look
     if (SND.test(t) || /^(sound|mute|صوت)$/i.test(a)) return 'snd';
     if (PAU.test(t) || /^(pause|paused|إيقاف)$/i.test(a)) return 'pause';
+    // an arrow low on the screen moves the player (fox family, dressing-up): only one near the top means "back"
+    if (/^(←|→|⬅|➡|⬅️|➡️|◀|▶️?|‹|›)$/.test(t) && !/^(exit|back|رجوع|خروج)$/i.test(a) && b.getBoundingClientRect().top > window.innerHeight * 0.4) return null;
     if (BACK.test(t) || /^(exit|back|رجوع|خروج)$/i.test(a)) return 'back';
     return null;
   }
@@ -34,7 +36,30 @@
       else if (b.getAttribute('data-sk-k') === 'snd') { var t = (b.textContent || '').trim(); if (SND.test(t)) b.setAttribute('data-sk', snd(t)); }
     }
     var menu = document.querySelector('[class*="-panel"],[class*="-tracks"]'); document.documentElement.classList.toggle('rk-menu', !!(menu && menu.offsetParent));
+    exitCorner();
     busy = false;
+  }
+  // Some menus only offer «خروج» as the last button of a card that scrolls, so on a phone a child cannot see a way out.
+  // Those menus get the same round back button in the top corner as every other game; it presses the game's own exit.
+  function exitCorner() {
+    var own = document.getElementById('rk-exit'), bs = document.querySelectorAll('button'), exit = null, top = false;
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i];
+      if (b === own || !b.getClientRects().length) continue;
+      if (b.getAttribute('data-sk') === 'back') top = true;
+      else if (/^(خروج|exit)$/i.test((b.textContent || '').trim())) exit = b;
+    }
+    if (!exit || top) { if (own) own.remove(); return; }
+    if (!own) {
+      own = document.createElement('button');
+      own.id = 'rk-exit'; own.type = 'button';
+      own.setAttribute('data-sk', 'back'); own.setAttribute('data-sk-k', 'back');
+      own.setAttribute('aria-label', (exit.textContent || '').trim());
+      own.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;cursor:pointer';
+      own.onclick = function () { if (own.rkExit && own.rkExit.isConnected) own.rkExit.click(); };
+      document.body.appendChild(own);
+    }
+    own.rkExit = exit;
   }
   new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   scan();
