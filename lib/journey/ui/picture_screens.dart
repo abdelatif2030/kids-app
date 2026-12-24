@@ -12,6 +12,7 @@ import '../../parent_screens.dart';
 import '../avatars.dart';
 import '../models.dart';
 import '../../lessons_own/own_lessons_screens.dart';
+import '../../lessons_own/section_lessons_screens.dart';
 import '../../stories/story_screens.dart' show StoriesHomeScreen;
 import '../../studio/studio_screens.dart' show StudioScreen;
 
@@ -187,8 +188,8 @@ class _RealAvatar extends StatelessWidget {
       });
 }
 
-/// «الكرتون والحكايات»: the owner's picture with two islands. There are no cartoon episodes yet (a friendly message), and
-/// the stories island opens an empty page on purpose: audio stories will be added there.
+/// «الكرتون والحكايات»: the owner's picture with two islands. «الكرتون» opens the cartoon series when lessons.json has
+/// episodes for the child, else the video lessons (no empty or «soon» page); «القصص» opens the stories.
 class CartoonsPictureScreen extends StatelessWidget {
   final ChildProfile child;
   const CartoonsPictureScreen({super.key, required this.child});
@@ -196,9 +197,17 @@ class CartoonsPictureScreen extends StatelessWidget {
   static const asset = 'assets/home/cartoons_stories.webp';
 
   @override
-  Widget build(BuildContext context) => SectionVoiceOnEnter('stories', child: _buildPage(context));
+  Widget build(BuildContext context) => SectionVoiceOnEnter(
+        'stories',
+        child: LessonsDoor(
+          wanted: (l) => l.isSeries && l.fitsAge(child.age),
+          section: (_) => CartoonSeriesScreen(child: child),
+          otherwise: (_) => LessonsPictureScreen(child: child),
+          builder: (openCartoons) => _buildPage(context, openCartoons),
+        ),
+      );
 
-  Widget _buildPage(BuildContext context) {
+  Widget _buildPage(BuildContext context, VoidCallback openCartoons) {
     final ar = AppLocale.instance.isArabic;
     void push(Widget w) => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => w));
     return Scaffold(
@@ -214,7 +223,7 @@ class CartoonsPictureScreen extends StatelessWidget {
           ],
           spots: [
             _back(context),
-            PictureSpot('cartoons', const Offset(0.299, 0.66), 0.40, 0.62, tr2('الكرتون', 'Cartoons'), () => push(LessonsPictureScreen(child: child)), key: const ValueKey('hub_cartoons')),
+            PictureSpot('cartoons', const Offset(0.299, 0.66), 0.40, 0.62, tr2('الكرتون', 'Cartoons'), openCartoons, key: const ValueKey('hub_cartoons')),
             PictureSpot('stories', const Offset(0.718, 0.66), 0.40, 0.62, tr2('القصص', 'Stories'), () => push(StoriesHomeScreen(child: child)), key: const ValueKey('hub_stories')),
           ],
         ),
@@ -229,17 +238,19 @@ class _LessonTile {
   final Offset center;
   final Offset name;
   final String Function() title;
-  final Widget Function(BuildContext context, ChildProfile child) open;
+  /// The page behind the tile; null for «drawing», which opens through [LessonsDoor].
+  final Widget Function(BuildContext context, ChildProfile child)? open;
   const _LessonTile(this.id, this.center, this.name, this.title, this.open);
 }
 
 final List<_LessonTile> _lessonTiles = [
-  // The five tiles of the owner's picture (2026-11-07). Quran, songs and drawing are empty pages for now. «Learning to speak»
-  // shows ALL the owner's lesson videos except the counting and numbers ones; «Maths» shows only those.
+  // The five tiles of the owner's picture (2026-11-07). Quran and songs are empty pages for now. «Learning to speak»
+  // shows the owner's lesson videos except drawing and cartoons; «Maths» shows only the counting and numbers ones; «Drawing»
+  // opens the drawing lessons («ارسم معايا») when there are some, else the studio.
   _LessonTile('quran', const Offset(0.114, 0.65), const Offset(0.114, 0.707), () => tr2('القرآن الكريم', 'The Holy Quran'), (_, c) => OwnLessonsScreen(child: c, only: const {'quran'})),
   _LessonTile('speech', const Offset(0.311, 0.65), const Offset(0.311, 0.707), () => tr2('تعليم النطق', 'Learning to speak'), (_, c) => OwnLessonsScreen(child: c)),
   _LessonTile('songs', const Offset(0.502, 0.65), const Offset(0.502, 0.707), () => tr2('أناشيد', 'Songs'), (_, c) => OwnLessonsScreen(child: c, only: const {'songs'})),
-  _LessonTile('drawing', const Offset(0.697, 0.65), const Offset(0.697, 0.707), () => tr2('الرسم', 'Drawing'), (_, c) => StudioScreen(child: c)),
+  _LessonTile('drawing', const Offset(0.697, 0.65), const Offset(0.697, 0.707), () => tr2('الرسم', 'Drawing'), null),
   _LessonTile('math', const Offset(0.891, 0.65), const Offset(0.891, 0.707), () => tr2('الرياضيات', 'Maths'), (_, c) => OwnLessonsScreen(child: c, only: const {'math'})),
 ];
 
@@ -251,9 +262,17 @@ class LessonsPictureScreen extends StatelessWidget {
   static const asset = 'assets/home/lessons_scene.webp';
 
   @override
-  Widget build(BuildContext context) => SectionVoiceOnEnter('videos', child: _buildPage(context));
+  Widget build(BuildContext context) => SectionVoiceOnEnter(
+        'videos',
+        child: LessonsDoor(
+          wanted: (l) => l.isDrawing,
+          section: (_) => DrawingLessonsScreen(child: child),
+          otherwise: (_) => StudioScreen(child: child),
+          builder: (openDrawing) => _buildPage(context, openDrawing),
+        ),
+      );
 
-  Widget _buildPage(BuildContext context) {
+  Widget _buildPage(BuildContext context, VoidCallback openDrawing) {
     final ar = AppLocale.instance.isArabic;
     return Scaffold(
       body: SafeArea(
@@ -267,7 +286,7 @@ class LessonsPictureScreen extends StatelessWidget {
             // the round arrow painted in the picture
             PictureSpot('back', const Offset(0.057, 0.09), 0.085, 0.15, tr2('رجوع', 'Back'), () => Navigator.maybePop(context), radius: 44, key: const ValueKey('picture_back')),
             for (final t in _lessonTiles)
-              PictureSpot(t.id, t.center, 0.19, 0.40, t.title(), () => Navigator.push(context, MaterialPageRoute<void>(builder: (c) => t.open(c, child))), radius: 36, key: ValueKey('lesson_${t.id}')),
+              PictureSpot(t.id, t.center, 0.19, 0.40, t.title(), t.open == null ? openDrawing : () => Navigator.push(context, MaterialPageRoute<void>(builder: (c) => t.open!(c, child))), radius: 36, key: ValueKey('lesson_${t.id}')),
           ],
         ),
       ),

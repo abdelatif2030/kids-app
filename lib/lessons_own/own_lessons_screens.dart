@@ -95,20 +95,21 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
               final r = snap.data ?? const LessonsResult(LessonsState.failed, []);
               switch (r.state) {
                 case LessonsState.notConnected:
-                  return _Message(keyName: 'lessons_not_connected', icon: Icons.cloud_off_rounded, title: tr2('الفيديوهات غير متاحة الآن', 'Videos are not available right now'), text: tr2('تعذّر الوصول لدروس الفيديو. جرّب مرة أخرى لاحقاً.', 'The video lessons could not be reached. Please try again later.'));
+                  return LessonsMessage(keyName: 'lessons_not_connected', icon: Icons.cloud_off_rounded, title: tr2('الفيديوهات غير متاحة الآن', 'Videos are not available right now'), text: tr2('تعذّر الوصول لدروس الفيديو. جرّب مرة أخرى لاحقاً.', 'The video lessons could not be reached. Please try again later.'));
                 case LessonsState.failed:
-                  return _Message(keyName: 'lessons_failed', icon: Icons.wifi_off_rounded, title: tr2('لا يوجد اتصال', 'No connection'), text: tr2('تحتاج الدروس إلى الإنترنت. تحقق من الاتصال وحاول مرة أخرى.', 'The lessons need the internet. Check your connection and try again.'), onRetry: _retry);
+                  return LessonsMessage(keyName: 'lessons_failed', icon: Icons.wifi_off_rounded, title: tr2('لا يوجد اتصال', 'No connection'), text: tr2('تحتاج الدروس إلى الإنترنت. تحقق من الاتصال وحاول مرة أخرى.', 'The lessons need the internet. Check your connection and try again.'), onRetry: _retry);
                 case LessonsState.empty:
-                  return _Message(keyName: 'lessons_empty', icon: Icons.video_library_outlined, title: tr2('لا توجد دروس بعد', 'No lessons yet'), text: tr2('لا توجد دروس مناسبة لهذا القسم الآن.', 'There are no lessons for this section right now.'));
+                  return LessonsMessage(keyName: 'lessons_empty', icon: Icons.video_library_outlined, title: tr2('لا توجد دروس بعد', 'No lessons yet'), text: tr2('لا توجد دروس مناسبة لهذا القسم الآن.', 'There are no lessons for this section right now.'));
                 case LessonsState.ready:
                   break;
               }
               final forAge = [
                 for (final l in r.lessons)
-                  if (l.fitsAge(widget.child.age) && (widget.only == null || widget.only!.contains(l.category)) && !widget.exclude.contains(l.category)) l,
+                  // Drawing lessons and cartoon episodes have their own sections; they show here only when asked for by name.
+                  if (l.fitsAge(widget.child.age) && (widget.only?.contains(l.category) ?? !l.hasOwnSection) && !widget.exclude.contains(l.category)) l,
               ];
               if (forAge.isEmpty) {
-                return _Message(keyName: 'lessons_empty', icon: Icons.video_library_outlined, title: tr2('لا توجد دروس لعمرك بعد', 'No lessons for this age yet'), text: tr2('لا توجد دروس مناسبة لهذا القسم الآن.', 'There are no lessons for this section right now.'));
+                return LessonsMessage(keyName: 'lessons_empty', icon: Icons.video_library_outlined, title: tr2('لا توجد دروس لعمرك بعد', 'No lessons for this age yet'), text: tr2('لا توجد دروس مناسبة لهذا القسم الآن.', 'There are no lessons for this section right now.'));
               }
               final cats = [for (final c in kLessonCategories) if (forAge.any((l) => l.category == c)) c];
               final selected = _category != null && cats.contains(_category) ? _category : null;
@@ -123,8 +124,8 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         children: [
-                          _Chip(keyName: 'chip_all', label: tr2('الكل', 'All'), count: forAge.length, on: selected == null, onTap: () => setState(() => _category = null)),
-                          for (final c in cats) _Chip(keyName: 'chip_$c', label: '${lessonCategoryEmoji(c)} ${lessonCategoryLabel(c)}', count: forAge.where((l) => l.category == c).length, on: selected == c, onTap: () => setState(() => _category = c)),
+                          LessonChip(keyName: 'chip_all', label: tr2('الكل', 'All'), count: forAge.length, on: selected == null, onTap: () => setState(() => _category = null)),
+                          for (final c in cats) LessonChip(keyName: 'chip_$c', label: '${lessonCategoryEmoji(c)} ${lessonCategoryLabel(c)}', count: forAge.where((l) => l.category == c).length, on: selected == c, onTap: () => setState(() => _category = c)),
                         ],
                       ),
                     ),
@@ -142,7 +143,7 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
                       gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 300, mainAxisSpacing: 16, crossAxisSpacing: 16, childAspectRatio: 1.12),
                       itemCount: shown.length,
-                      itemBuilder: (context, i) => _LessonCard(lesson: shown[i], onTap: () => _play(shown, i)),
+                      itemBuilder: (context, i) => LessonCard(lesson: shown[i], onTap: () => _play(shown, i)),
                     ),
                   ),
                 ],
@@ -155,13 +156,14 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
   }
 }
 
-class _Chip extends StatelessWidget {
+/// One choice in the row above the cards (also used by the drawing lessons).
+class LessonChip extends StatelessWidget {
   final String keyName;
   final String label;
   final int count;
   final bool on;
   final VoidCallback onTap;
-  const _Chip({required this.keyName, required this.label, required this.count, required this.on, required this.onTap});
+  const LessonChip({super.key, required this.keyName, required this.label, required this.count, required this.on, required this.onTap});
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -187,10 +189,11 @@ class _Chip extends StatelessWidget {
       );
 }
 
-class _LessonCard extends StatelessWidget {
+/// The picture card of one lesson.
+class LessonCard extends StatelessWidget {
   final OwnLesson lesson;
   final VoidCallback onTap;
-  const _LessonCard({required this.lesson, required this.onTap});
+  const LessonCard({super.key, required this.lesson, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -265,13 +268,14 @@ class _LessonCard extends StatelessWidget {
   }
 }
 
-class _Message extends StatelessWidget {
+/// A calm full-page message (nothing to show, or no connection).
+class LessonsMessage extends StatelessWidget {
   final String keyName;
   final IconData icon;
   final String title;
   final String text;
   final VoidCallback? onRetry;
-  const _Message({required this.keyName, required this.icon, required this.title, required this.text, this.onRetry});
+  const LessonsMessage({super.key, required this.keyName, required this.icon, required this.title, required this.text, this.onRetry});
 
   @override
   Widget build(BuildContext context) => Center(
@@ -325,9 +329,16 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
   Timer? _hide; // landscape: the controls fade away a moment after the video plays
   bool _ctl = true;
   // On a wide screen: null = automatic (a landscape cut fills the screen edge to edge, a tall one is shown whole); the corner
-  // button sets it by hand (true = fill the screen and crop, false = the whole picture).
+  // button sets it by hand (true = fill the screen and crop, false = the whole picture). Drawing lessons and cartoon
+  // episodes are shown whole unless asked otherwise (cropping would cut the paper the child copies, or the film), and
+  // remember their own choice.
   static bool? _fillPref;
-  bool _fillNow(VideoPlayerValue v) => _fillPref ?? (v.aspectRatio > 1);
+  static bool? _fillSectionPref;
+  bool _fillNow(VideoPlayerValue v) => _lesson.hasOwnSection ? (_fillSectionPref ?? false) : (_fillPref ?? (v.aspectRatio > 1));
+  void _toggleFill(VideoPlayerValue v) => setState(() {
+        final fill = !_fillNow(v);
+        _lesson.hasOwnSection ? _fillSectionPref = fill : _fillPref = fill;
+      });
   final _played = Stopwatch(); // time the video was really playing (not dragged)
   final _session = SessionManager.instance;
 
@@ -415,7 +426,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
     old?.removeListener(_tick);
     unawaited(old?.dispose());
     try {
-      final c = VideoPlayerController.networkUrl(_openedWide && _lesson.videoLandscape != null ? _lesson.videoLandscape! : _lesson.video, videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
+      final c = VideoPlayerController.networkUrl(_lesson.fileFor(wide: _openedWide), videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true));
       _c = c;
       await c.initialize().timeout(const Duration(seconds: 20));
       if (!mounted || _c != c) return;
@@ -452,8 +463,9 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
       _earn();
     }
     final ended = v != null && v.isInitialized && v.duration > Duration.zero && v.position >= v.duration && !v.isPlaying;
-    if (ended && _next == null && _i < widget.playlist.length - 1 && _session.reason.value == null) {
-      // the lesson reached its end: the next one plays by itself (never when the daily time is up)
+    if (ended && _next == null && !_lesson.isDrawing && _i < widget.playlist.length - 1 && _session.reason.value == null) {
+      // the lesson reached its end: the next one plays by itself (never when the daily time is up, and never after a
+      // drawing lesson: the finished drawing stays on screen while the child is still drawing)
       _next = Timer(const Duration(milliseconds: 1500), () {
         _next = null;
         if (mounted && _session.reason.value == null && !_closing) _go(1);
@@ -579,7 +591,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
               IconButton(
                 key: const ValueKey('player_fit'),
                 tooltip: _fillNow(v) ? tr2('الصورة كاملة', 'Show the whole picture') : tr2('املأ الشاشة', 'Fill the screen'),
-                onPressed: () => setState(() => _fillPref = !_fillNow(v)),
+                onPressed: () => _toggleFill(v),
                 icon: Icon(_fillNow(v) ? Icons.fit_screen_rounded : Icons.zoom_out_map_rounded),
               ),
           ],

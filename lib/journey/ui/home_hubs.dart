@@ -6,6 +6,7 @@ import '../../assistant/planner.dart' show landsForAge;
 import '../../content_flags.dart';
 import '../../design/layout.dart';
 import '../../l10n/strings.dart';
+import '../../lessons_own/section_lessons_screens.dart';
 import '../../library/vocab_screens.dart';
 import '../../literacy/screens.dart';
 import '../../stories/story_screens.dart';
@@ -127,6 +128,16 @@ class LearnHubScreen extends StatelessWidget {
               hint: tr2('صور وكلمات جديدة', 'Pictures and new words'),
               color: RC.yellow,
               onTap: () => _open(context, VocabLibraryScreen(child: child)),
+            ),
+            WhenDrawingLessons(
+              child: _HubTile(
+                keyName: 'drawing',
+                emoji: '✏️',
+                title: tr2('ارسم معايا', 'Draw with me'),
+                hint: tr2('شاهد وارسم خطوة خطوة', 'Watch and draw step by step'),
+                color: RC.pink,
+                onTap: () => _open(context, DrawingLessonsScreen(child: child)),
+              ),
             ),
             if (YoutubeContent.enabled)
               _HubTile(

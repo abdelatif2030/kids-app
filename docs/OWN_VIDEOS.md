@@ -54,3 +54,25 @@ Until the address is set the page says "Videos are coming soon" and the app cont
 
 ## Landscape cut (optional)
 `lessons.json` entries may add `"videoLandscape": "videos/lesson_NN_land.mp4"` (same safe relative path rules as `video`). `video` is the upright cut. A wide screen plays `videoLandscape` when present, otherwise `video` filled with BoxFit.cover. Empty or unsafe values are ignored. The play disc on the cards sits in the bottom-start corner so the banner art stays clear.
+
+## Drawing lessons («ارسم معايا») and the cartoon series
+Entries with "category": "drawing" or "series" have their own sections and never appear in the other lesson pages.
+
+Drawing (تعلّم واكتشف → الرسم): the level comes from minAge: 2-3, 4-5 or 6-8 (maxAge up to 8 is accepted here). The child's
+own level is shown first; inside a level the order of lessons.json is kept. With no drawing entries the tile opens the studio
+as before. The next lesson does not start by itself.
+
+Cartoon series (الكرتون والحكايات → الكرتون): entries add "series" (the series name) and "episode" (its number); episodes
+are shown in number order, the next one plays by itself, and watching earns no star. They are landscape only: give the file
+as "video" and no "videoLandscape". With no episodes the island opens the video lessons as before.
+
+On a wide screen drawing lessons and episodes are shown whole (never cropped); an upright screen letterboxes an episode.
+
+To build the upload folder from the approved videos on the Drive (nothing is uploaded):
+```powershell
+python tools/drawing/make_drawing_lessons.py                # everything
+python tools/drawing/make_drawing_lessons.py --only-new     # videos and posters only for what is not public yet
+```
+Upload videos/ and posters/ from D:\dev-work\drawing_upload first and lessons.json last.
+Note: app versions built before these sections read an unknown category as "general", so they list the drawing videos and
+episodes under «الجسم والأغاني وغيرها» as soon as the new lessons.json is public.
