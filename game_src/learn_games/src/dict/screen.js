@@ -9,10 +9,11 @@ import EN from '../english/words.json' with { type: 'json' };
 import DE from '../german/words.json' with { type: 'json' };
 import FR from '../french/words.json' with { type: 'json' };
 import IT from '../italian/words.json' with { type: 'json' };
+import ZH from '../chinese/words.json' with { type: 'json' };
 import { indexEntry, search, normAr, findSentences } from './search.js';
 import { machineBlock } from './machine.js';
 
-const WORDS = { en: EN, de: DE, fr: FR, it: IT };
+const WORDS = { en: EN, de: DE, fr: FR, it: IT, zh: ZH };
 const T = {
   ar: { title: 'القاموس', hint: 'اكتب كلمة', ph: 'اكتب كلمة…' },
   en: { title: 'Dictionary', hint: 'اكتب بالعربي أو بالإنجليزي', ph: 'اكتب كلمة / type a word' },

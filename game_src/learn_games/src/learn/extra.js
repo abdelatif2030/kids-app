@@ -5,13 +5,14 @@ import EN from '../english/words.json' with { type: 'json' };
 import DE from '../german/words.json' with { type: 'json' };
 import FR from '../french/words.json' with { type: 'json' };
 import IT from '../italian/words.json' with { type: 'json' };
+import ZH from '../chinese/words.json' with { type: 'json' };
 import { LETTERS } from '../letters/sim.js';
 import { numberWord } from '../letters/numbers.js';
 import { numberWords } from './numbers.js';
 
 const IDX = { ar: 0, en: 1, de: 2, fr: 3, it: 4 };
 const pick = (a, lang) => a[IDX[lang]];
-const WORDS = { en: EN, de: DE, fr: FR, it: IT };
+const WORDS = { en: EN, de: DE, fr: FR, it: IT, zh: ZH };
 const engOf = (e) => (e.eng !== undefined ? e.eng : e.en);
 const BYKEY = new Map(EN.map((e) => [engOf(e).toLowerCase(), e]));
 const thingOf = (key) => { const e = BYKEY.get(key); return e && e.thing ? e.thing : null; };
@@ -60,13 +61,14 @@ function sentenceItems(lang) {
   for (const key of Object.keys(SENT_AR)) {
     const en = BYKEY.get(key);
     if (!en || !en.thing) continue;
-    let text, word;
+    let text, word, py;
     if (lang === 'ar') { text = SENT_AR[key]; word = en.ar; } else {
       const row = WORDS[lang].find((e) => engOf(e).toLowerCase() === key);
       if (!row || !row.s) continue;
       text = row.s; word = row.en;
+      if (row.py) py = row.py; // Chinese: the pinyin of the word on the sign
     }
-    out.push(item({ key: `sent:${key}`, show: { type: 'thing', thing: en.thing }, caption: text, label: word, lang, say: [{ t: text, lang }] }));
+    out.push(item({ key: `sent:${key}`, show: { type: 'thing', thing: en.thing }, caption: text, label: word, ...(py ? { py } : {}), lang, say: [{ t: text, lang }] }));
   }
   return out;
 }

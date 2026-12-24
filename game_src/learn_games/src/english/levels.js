@@ -9,6 +9,7 @@ import WORDS from './words.json' with { type: 'json' };
 import DE_WORDS from '../german/words.json' with { type: 'json' };
 import FR_WORDS from '../french/words.json' with { type: 'json' };
 import IT_WORDS from '../italian/words.json' with { type: 'json' };
+import ZH_WORDS from '../chinese/words.json' with { type: 'json' };
 import { colorOf } from '../letters/colors.js';
 import { numberWord } from '../letters/numbers.js';
 
@@ -76,6 +77,15 @@ export const IT_LEVELS = EN_LEVELS.filter((l) => IT_WORDS.some(l.pick)).map((l) 
   const art = worldArt(l, k, 'it');
   return { ...l, id: `it_${k}`, mode: 'en', lang: 'it', ar: IT_NAMES[k] || l.ar, words: IT_WORDS, art };
 });
+// Chinese (Mandarin, simplified) with Rehlaty: the same levels and the English world's pictures; every word has pinyin (`py`). Chinese has no
+// alphabet, so there is no ABC level (tools/chinese/make_chinese.mjs leaves the letter rows out). Ids zh_*. Names: [hanzi, pinyin].
+const ZH_NAMES = { animals: ['动物', 'dòngwù'], first: ['我的第一批词', 'wǒ de dì-yī pī cí'], family: ['我和家人', 'wǒ hé jiārén'], food: ['好吃的', 'hǎochī de'], school: ['衣服和学校', 'yīfu hé xuéxiào'], world: ['职业、音乐和天气', 'zhíyè, yīnyuè hé tiānqì'],
+  colorful: ['彩色的东西', 'cǎisè de dōngxi'], routine: ['我的一天', 'wǒ de yì tiān'], numbers: ['数字', 'shùzì'], colors: ['颜色', 'yánsè'], shapes: ['形状', 'xíngzhuàng'], time: ['星期和月份', 'xīngqī hé yuèfèn'], tens: ['大数字', 'dà shùzì'], around: ['我的周围', 'wǒ de zhōuwéi'], home: ['在家里', 'zài jiā lǐ'], city: ['城市和地方', 'chéngshì hé dìfang'], where: ['球在哪里？', 'qiú zài nǎlǐ?'], beads: ['珠子', 'zhūzi'] };
+export const ZH_LEVELS = EN_LEVELS.filter((l) => ZH_WORDS.some(l.pick)).map((l) => {
+  const k = l.id.slice(3);
+  return { ...l, id: `zh_${k}`, mode: 'en', lang: 'zh', ar: ZH_NAMES[k][0], py: ZH_NAMES[k][1], words: ZH_WORDS, art: l.art };
+});
+export const isChineseLevel = (id) => typeof id === 'string' && id.startsWith('zh_');
 export const isItalianLevel = (id) => typeof id === 'string' && id.startsWith('it_');
 export const isEnglishLevel = (id) => typeof id === 'string' && id.startsWith('en_');
 export const isFrenchLevel = (id) => typeof id === 'string' && id.startsWith('fr_');
@@ -150,6 +160,8 @@ export function englishRounds(level, age, r, mem, nOpt, rounds) {
       // what he answered, in Arabic, said with the praise («شاطر! قطة») (letters have no Arabic word)
       arWord: e.ar || (e.n != null ? numberWord(e.n) : null),
       lang: langOf(e),
+      // Chinese only: the pinyin written under the hanzi
+      ...(e.py ? { py: e.py, word: e.en } : {}),
       // heard: the word (a new word also slowly); retry after a wrong tap: slowly; right: the sentence of the pack
       // a NEW word is first said in Arabic (once), then in the language being learned, then slowly (owner 2026-11-27); a missing Arabic clip is skipped
       say: fresh ? [...arSay(e), sayWord(e), saySlow(e)] : [sayWord(e)],
@@ -167,11 +179,11 @@ export function englishRounds(level, age, r, mem, nOpt, rounds) {
 
 /** The skill id the parent dashboard gets for a level (lib/skills.dart). The foreign-language levels are copies of the English ones and carry skill
  *  `vocab`, which would mix them with the Arabic words: English words become `english_vocab`, German, French and Italian words
- *  `vocab_de|fr|it`, and the ABC levels `letters_en|de|fr|it`, so the parent sees each language on its own. */
+ *  `vocab_de|fr|it|zh`, and the ABC levels `letters_en|de|fr|it`, so the parent sees each language on its own. */
 export function skillOfLevel(level) {
   const skill = level && level.skill;
   const id = level && typeof level.id === 'string' ? level.id : '';
-  const lang = id.slice(0, 3) === 'en_' ? 'en' : id.slice(0, 3) === 'de_' ? 'de' : id.slice(0, 3) === 'fr_' ? 'fr' : id.slice(0, 3) === 'it_' ? 'it' : null;
+  const lang = id.slice(0, 3) === 'en_' ? 'en' : id.slice(0, 3) === 'de_' ? 'de' : id.slice(0, 3) === 'fr_' ? 'fr' : id.slice(0, 3) === 'it_' ? 'it' : id.slice(0, 3) === 'zh_' ? 'zh' : null;
   if (!lang || skill !== 'vocab') return skill;
   if (id.endsWith('_letters')) return `letters_${lang}`;
   return lang === 'en' ? 'english_vocab' : `vocab_${lang}`;

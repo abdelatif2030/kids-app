@@ -130,6 +130,7 @@ const List<LearnLanguage> kLearnLanguages = [
   LearnLanguage('de', 'Deutsch', 'Hören, finden, sagen', 'Ä', Color(0xFF2FA85A)),
   LearnLanguage('fr', 'Français', 'Écouter, trouver, dire', 'É', Color(0xFFE0457B)),
   LearnLanguage('it', 'Italiano', 'Ascoltare, trovare, dire', 'I', Color(0xFFE8892B)),
+  LearnLanguage('zh', '中文', 'Tīng, zhǎo, shuō', '中', Color(0xFFC9302C)),
 ];
 
 /// The voices of the two choice screens (the owner records them: docs/LEARN_PICK_VOICE_LINES.csv). A missing file is silent.
@@ -177,7 +178,7 @@ Widget _titleRibbon(String big, String small, {double bigSize = 34}) => Containe
   ]),
 );
 
-/// «تحب تتعلم إيه النهارده؟»: the four languages side by side, all the same size, with the app's logo on top and a voice that asks
+/// «تحب تتعلم إيه النهارده؟»: the languages side by side, all the same size, with the app's logo on top and a voice that asks
 /// the question (owner request 2026-11-26).
 class LearnLanguageGate extends StatefulWidget {
   final ChildProfile child;
@@ -219,7 +220,9 @@ class _LearnLanguageGateState extends State<LearnLanguageGate> {
             final short = box.maxHeight < 460; // a phone held sideways: everything must fit without scrolling
             final gap = wide ? 18.0 : 12.0;
             final usable = (box.maxWidth - 32).clamp(280.0, 1000.0);
-            final cols = wide ? kLearnLanguages.length : 2;
+            // all in one row when each card can stay wide enough, else two rows of three (narrow landscape) or pairs (portrait)
+            final oneRow = (usable - gap * (kLearnLanguages.length - 1)) / kLearnLanguages.length >= 110;
+            final cols = oneRow ? kLearnLanguages.length : wide ? 3 : 2;
             final bigSize = short ? 22.0 : wide ? 34.0 : 24.0;
             final ribbonH = short ? 52.0 : 100.0;
             final bottomRoom = short ? 34.0 : 20.0; // the phone's home bar / browser bar covers the bottom edge: leave room
@@ -273,7 +276,7 @@ class _LanguageCard extends StatelessWidget {
   final VoidCallback onTap;
   const _LanguageCard({required this.lang, required this.width, required this.onTap});
 
-  static const _ribbon = {'ar': Color(0xFFD83A3A), 'en': Color(0xFF2F7BE0), 'de': Color(0xFF2FA85A), 'fr': Color(0xFFE0457B), 'it': Color(0xFFE8892B)};
+  static const _ribbon = {'ar': Color(0xFFD83A3A), 'en': Color(0xFF2F7BE0), 'de': Color(0xFF2FA85A), 'fr': Color(0xFFE0457B), 'it': Color(0xFFE8892B), 'zh': Color(0xFFC9302C)};
 
   Widget _art() {
     if (lang.id == 'it') {
@@ -285,6 +288,13 @@ class _LanguageCard extends StatelessWidget {
           decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFE2B8), Color(0xFFFFF6D8)])),
           child: Center(child: Padding(padding: EdgeInsets.only(bottom: width * 0.18), child: Text('🍕🏛️', style: TextStyle(fontSize: width * 0.34)))),
         ),
+      );
+    }
+    if (lang.id == 'zh') {
+      // no picture of the owner's for Chinese yet: a painted card (no new art)
+      return DecoratedBox(
+        decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFFFFD2C2), Color(0xFFFFF4D6)])),
+        child: Center(child: Padding(padding: EdgeInsets.only(bottom: width * 0.18), child: Text('🐼🏮', style: TextStyle(fontSize: width * 0.34)))),
       );
     }
     if (lang.id == 'fr') {
@@ -351,7 +361,7 @@ class _LanguageCard extends StatelessWidget {
 /// written in the language chosen and explained by a voice.
 class LearnModeScreen extends StatefulWidget {
   final ChildProfile child;
-  final String lang; // ar, en, de, fr, it
+  final String lang; // ar, en, de, fr, it, zh
   const LearnModeScreen({super.key, required this.child, required this.lang});
 
   @override
@@ -370,10 +380,11 @@ class _LearnModeScreenState extends State<LearnModeScreen> {
     'de': ('Deutsch', "Los geht's", 'Lernen'),
     'fr': ('Français', 'On joue', 'Apprendre'),
     'it': ('Italiano', 'Giochiamo', 'Imparare'),
+    'zh': ('中文', '玩游戏', '学习'),
   };
 
-  WebGame get _levels => switch (lang) { 'en' => kLearnEnglish, 'de' => kLearnGerman, 'fr' => kLearnFrench, 'it' => kLearnItalian, _ => kLearnLetters };
-  WebGame get _basics => switch (lang) { 'en' => kLearnBasicsEn, 'de' => kLearnBasicsDe, 'fr' => kLearnBasicsFr, 'it' => kLearnBasicsIt, _ => kLearnBasicsAr };
+  WebGame get _levels => switch (lang) { 'en' => kLearnEnglish, 'de' => kLearnGerman, 'fr' => kLearnFrench, 'it' => kLearnItalian, 'zh' => kLearnChinese, _ => kLearnLetters };
+  WebGame get _basics => switch (lang) { 'en' => kLearnBasicsEn, 'de' => kLearnBasicsDe, 'fr' => kLearnBasicsFr, 'it' => kLearnBasicsIt, 'zh' => kLearnBasicsZh, _ => kLearnBasicsAr };
 
   @override
   void initState() {

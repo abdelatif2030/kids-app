@@ -799,6 +799,18 @@ final WebGame kLearnItalian = WebGame(
   learnLang: 'it',
 );
 
+/// «تعلّم الصيني» (Mandarin, simplified, with Rehlaty): same world and method; hanzi with pinyin, recorded clips streamed from the media storage.
+final WebGame kLearnChinese = WebGame(
+  id: 'learn_chinese',
+  folder: 'learn_letters',
+  global: 'LearnLetters',
+  storeKey: 'learn_chinese',
+  minAge: 2,
+  title: () => tr2('تعلّم الصيني', 'Learn Chinese'),
+  learnId: 'chinese_world',
+  learnLang: 'zh',
+);
+
 /// «اتعلّم»: the basics (letters, numbers up to 100 000, animals, birds ...) one item at a time, in Arabic, English, German or French.
 WebGame _basics(String lang, String ar, String en) => WebGame(
   id: 'learn_basics_$lang',
@@ -816,6 +828,7 @@ final WebGame kLearnBasicsEn = _basics('en', 'اتعلّم إنجليزي', 'Lea
 final WebGame kLearnBasicsDe = _basics('de', 'اتعلّم ألماني', 'Learn German');
 final WebGame kLearnBasicsFr = _basics('fr', 'اتعلّم فرنساوي', 'Learn French');
 final WebGame kLearnBasicsIt = _basics('it', 'اتعلّم إيطالي', 'Learn Italian');
+final WebGame kLearnBasicsZh = _basics('zh', 'اتعلّم صيني', 'Learn Chinese');
 
 /// «الحساب والعدّ» (Counting at the Market): get N apples counted aloud, and count what is in the basket.
 final WebGame kLearnCounting = WebGame(
@@ -864,9 +877,9 @@ WebGame _dictionary(String lang) => WebGame(
   learnLang: lang,
   learnMode: 'dict',
 );
-final Map<String, WebGame> kDictionaries = {for (final l in ['ar', 'en', 'de', 'fr', 'it']) l: _dictionary(l)};
+final Map<String, WebGame> kDictionaries = {for (final l in ['ar', 'en', 'de', 'fr', 'it', 'zh']) l: _dictionary(l)};
 
-final Map<String, WebGame> kLearnWebGames = {for (final g in [kLearnMaze, kLearnSort, kLearnTreasure, kLearnDay, kLearnLadders, kLearnBall, kLearnPattern, kLearnLetters, kLearnCounting, kLearnShapes, kLearnAnimals, kLearnEnglish, kLearnGerman, kLearnFrench, kLearnItalian, kLearnBasicsAr, kLearnBasicsEn, kLearnBasicsDe, kLearnBasicsFr, kLearnBasicsIt, ...kDictionaries.values]) g.learnId!: g};
+final Map<String, WebGame> kLearnWebGames = {for (final g in [kLearnMaze, kLearnSort, kLearnTreasure, kLearnDay, kLearnLadders, kLearnBall, kLearnPattern, kLearnLetters, kLearnCounting, kLearnShapes, kLearnAnimals, kLearnEnglish, kLearnGerman, kLearnFrench, kLearnItalian, kLearnChinese, kLearnBasicsAr, kLearnBasicsEn, kLearnBasicsDe, kLearnBasicsFr, kLearnBasicsIt, kLearnBasicsZh, ...kDictionaries.values]) g.learnId!: g};
 
 /// Lets the screen ask the running game page to step back INSIDE the game first (owner 2026-11-22): the view sets [tryBack] while it is alive.
 /// It answers true when the page handled it (paused, returned to the game's menu or level list) and false when the game is at its main menu.

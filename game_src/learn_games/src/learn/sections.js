@@ -5,6 +5,7 @@ import EN from '../english/words.json' with { type: 'json' };
 import DE from '../german/words.json' with { type: 'json' };
 import FR from '../french/words.json' with { type: 'json' };
 import IT from '../italian/words.json' with { type: 'json' };
+import ZH from '../chinese/words.json' with { type: 'json' };
 import { LETTERS } from '../letters/sim.js';
 import { numberWord } from '../letters/numbers.js';
 import { numberWords, numberSequence } from './numbers.js';
@@ -13,7 +14,7 @@ import { EXTRA_DEFS } from './extra.js';
 import { NEW_SECTIONS, LRN_SECTIONS, WORD_SECTIONS } from './newsections.js';
 
 export const LANGS = ['ar', 'en', 'de', 'fr', 'it'];
-const WORDS = { en: EN, de: DE, fr: FR, it: IT };
+const WORDS = { en: EN, de: DE, fr: FR, it: IT, zh: ZH };
 const engOf = (e) => (e.eng !== undefined ? e.eng : e.en); // the English word of a row (all languages share the pictures)
 const S = (s) => new Set(s.split(',').map((x) => x.trim().toLowerCase()));
 
@@ -112,7 +113,7 @@ function wordItems(def, lang) {
     if (seen.has(key)) continue;
     seen.add(key);
     if (lang === 'ar') out.push({ key, show, label, lang: 'ar', say: [{ t: label, lang: 'ar' }], slow: [{ t: label, lang: 'ar' }], sentence: [] });
-    else out.push({ key, arSay: arOfRow(e), show, label: e.cat.startsWith('letters') || e.cat === 'days' || e.cat === 'months' || e.n != null ? (e.ch || e.en) : e.en, lang, say: [{ t: e.w, lang }], slow: [{ t: e.w, lang, slow: true }], sentence: e.s ? [{ t: e.s, lang }] : [] });
+    else out.push({ key, arSay: arOfRow(e), show, label: e.cat.startsWith('letters') || e.cat === 'days' || e.cat === 'months' || e.n != null ? (e.ch || e.en) : e.en, lang, say: [{ t: e.w, lang }], slow: [{ t: e.w, lang, slow: true }], sentence: e.s ? [{ t: e.s, lang }] : [], ...(e.py ? { py: e.py } : {}) });
   }
   return out;
 }
@@ -141,6 +142,39 @@ export function formatNumber(n, lang) {
   return s;
 }
 
+// Chinese: only what the owner has recordings of (no recording = silent, so nothing silent is offered): the word sections of
+// words.json, counting and the short sentences. Left out: letters (Chinese has no alphabet), ordinals, stories, words to read, letter sounds,
+// the number walk to 100 000 (only 0-20 and the tens are recorded: a words section of them instead) and the extra words (not translated).
+export const ZH_SECTION_NAMES = {
+  numbers: ['数字', 'shùzì'], count: ['跟我一起数', 'gēn wǒ yìqǐ shǔ'], animals: ['所有的动物', 'suǒyǒu de dòngwù'], farm: ['农场动物', 'nóngchǎng dòngwù'], wild: ['野生动物', 'yěshēng dòngwù'],
+  birds: ['鸟类', 'niǎolèi'], sea: ['海洋动物', 'hǎiyáng dòngwù'], insects: ['昆虫', 'kūnchóng'], reptiles: ['爬行动物和恐龙', 'páxíng dòngwù hé kǒnglóng'], colours: ['颜色', 'yánsè'],
+  shapes: ['形状', 'xíngzhuàng'], days: ['星期', 'xīngqī'], months: ['月份', 'yuèfèn'], seasons: ['季节和时间', 'jìjié hé shíjiān'], body: ['我的身体', 'wǒ de shēntǐ'], feelings: ['心情', 'xīnqíng'],
+  clothes: ['衣服', 'yīfu'], family: ['家人', 'jiārén'], food: ['食物', 'shíwù'], fruit: ['水果', 'shuǐguǒ'], veg: ['蔬菜', 'shūcài'], jobs: ['职业', 'zhíyè'], school: ['学校', 'xuéxiào'],
+  music: ['音乐', 'yīnyuè'], weather: ['天气', 'tiānqì'], vehicles: ['交通工具', 'jiāotōng gōngjù'], home: ['在家里', 'zài jiā lǐ'], city: ['城市和地方', 'chéngshì hé dìfang'],
+  routine: ['我的一天', 'wǒ de yì tiān'], around: ['我的周围', 'wǒ de zhōuwéi'], things: ['很多东西', 'hěn duō dōngxi'], sentences: ['短句子', 'duǎn jùzi'],
+};
+const zhNumbers = () => wordItems({ id: 'numbers', pick: inCats('numbers 0-20', 'tens to 100') }, 'zh').map((it) => {
+  const n = Number(it.show.ch);
+  return { ...it, arSay: [{ t: numberWord(n), lang: 'ar', optional: true }] };
+});
+function zhSections(min) {
+  const defs = [];
+  for (const d of SECTION_DEFS) {
+    if (d.id === 'letters') continue;
+    defs.push(d);
+    if (d.id === 'numbers') defs.push(EXTRA_DEFS.find((x) => x.id === 'count'));
+  }
+  defs.push(EXTRA_DEFS.find((x) => x.id === 'sentences'));
+  const out = [];
+  for (const def of defs) {
+    const items = def.id === 'numbers' ? zhNumbers() : def.build ? def.build('zh') : wordItems(def, 'zh');
+    if (items.length < min) continue;
+    const [name, py] = ZH_SECTION_NAMES[def.id];
+    out.push({ id: def.id, ages: def.ages, emoji: def.emoji, name, py, nameAr: def.name[0], kind: 'words', items });
+  }
+  return out;
+}
+
 /** The sections that fit a child's age: a section with an `ages` range [lo, hi] is hidden outside it; a section without one is always shown.
  *  Safe fallback: when the filter leaves fewer than [floor] sections (or the age is unknown), every section is returned. */
 export function sectionsForAge(secs, age, floor = 8) {
@@ -152,6 +186,7 @@ export function sectionsForAge(secs, age, floor = 8) {
 
 /** All the sections of a language with at least [min] items. `numbers` has no list: it is a walk (see numberSequence). */
 export function learnSections(lang, min = 4) {
+  if (lang === 'zh') return zhSections(min);
   const out = [];
   // the order: the basics, then counting right after the numbers, and the newer kinds (sentences, stories, reading, sounds, marks) at the end
   const defs = [];

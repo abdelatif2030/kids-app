@@ -20,7 +20,7 @@ import { shapeGeo } from '../kit/shapes3d.js';
 import { colorOf } from './colors.js';
 import { NUMBERS } from '../kit/words.js';
 import { LEVELS, ALL_LEVELS, EVERY_LEVEL, ARABIC_LEVELS, TOPIC_LEVELS, LevelPlay, levelsFor, cheer } from './levels.js';
-import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS, skillOfLevel } from '../english/levels.js';
+import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS, ZH_LEVELS, skillOfLevel } from '../english/levels.js';
 import { learnSections, numberItem, sectionsForAge } from '../learn/sections.js';
 import { situationsTile, openSituations } from '../situations/screen.js';
 import { EXTRA_DEFS } from '../learn/extra.js';
@@ -78,10 +78,15 @@ const RACK_S = 0.6;
 
 const EXTRA_IDS = new Set(EXTRA_DEFS.map((d) => d.id));
 
+/** The pinyin line written under hanzi (Chinese only; nothing for the other languages). */
+const pinyin = (py) => (py ? h('bdi', { class: 'lw-py', dir: 'ltr' }, py) : null);
+
 class Game {
   constructor(el, cfg, post) {
     this.sh = new Shell(el, cfg, post, { text: TEXT, theme: THEME_WORLD });
     const sh = this.sh;
+    // Chinese: simplified glyphs from the device's own fonts (nothing is bundled)
+    if (this._learnZh()) { sh.root.setAttribute('lang', 'zh-CN'); sh.root.classList.add('lw-zh'); }
     if (sh.voice && sh.voice.wantWords) sh.voice.wantWords(); // the 386 extra words + examples: only this game needs them
     setArtBase(`${sh.base}../art/`);
     this.girl = sh.T.girl;
@@ -553,18 +558,23 @@ class Game {
   }
 
   /** True while the child learns English (the chooser in the app passes learnLang 'en'); the Arabic world is untouched. */
-  _learnEn() { const l = this.sh.cfg && this.sh.cfg.learnLang; return l === 'en' || l === 'de' || l === 'fr' || l === 'it'; }
+  _learnEn() { const l = this.sh.cfg && this.sh.cfg.learnLang; return l === 'en' || l === 'de' || l === 'fr' || l === 'it' || l === 'zh'; }
+  _learnZh() { return !!(this.sh.cfg && this.sh.cfg.learnLang === 'zh'); }
   _learnFr() { return !!(this.sh.cfg && this.sh.cfg.learnLang === 'fr'); }
   _learnIt() { return !!(this.sh.cfg && this.sh.cfg.learnLang === 'it'); }
   _learnDe() { return !!(this.sh.cfg && this.sh.cfg.learnLang === 'de'); }
   /** The levels of the language being learned. */
-  _list() { return this._learnIt() ? IT_LEVELS : this._learnFr() ? FR_LEVELS : this._learnDe() ? DE_LEVELS : this._learnEn() ? EN_LEVELS : ARABIC_LEVELS; }
+  _list() { return this._learnZh() ? ZH_LEVELS : this._learnIt() ? IT_LEVELS : this._learnFr() ? FR_LEVELS : this._learnDe() ? DE_LEVELS : this._learnEn() ? EN_LEVELS : ARABIC_LEVELS; }
 
 
   // ---- «اتعلّم»: the basics, one item at a time (owner 2026-11-26) -------------------------------------------------------
 
-  _lang() { const l = this.sh.cfg && this.sh.cfg.learnLang; return l === 'en' || l === 'de' || l === 'fr' || l === 'it' ? l : 'ar'; }
-  _lt(ar, en, de, fr, it) { const l = this._lang(); return l === 'it' ? (it || en) : { ar, en, de, fr }[l]; }
+  _lang() { const l = this.sh.cfg && this.sh.cfg.learnLang; return l === 'en' || l === 'de' || l === 'fr' || l === 'it' || l === 'zh' ? l : 'ar'; }
+  _lt(ar, en, de, fr, it, zh) { const l = this._lang(); return l === 'it' ? (it || en) : l === 'zh' ? (zh || ar) : { ar, en, de, fr }[l]; }
+  /** A line of «اتعلّم» to say. Chinese has no recordings of these general lines, so the Arabic one is heard (skipped when it has none). */
+  _line(key) { const l = this._lang(); return l === 'zh' ? { t: learnLine(key, 'ar'), lang: 'ar', optional: true } : { t: learnLine(key, l), lang: l }; }
+  /** The text of such a line on the screen: Arabic in the Chinese world. */
+  _lineText(key) { const l = this._lang(); return learnLine(key, l === 'zh' ? 'ar' : l); }
   _learnData() { const ex = !!window.__learnExtraWords; if (!this._secs || this._secsEx !== ex) { this._secs = learnSections(this._lang()); this._secsEx = ex; } return sectionsForAge(this._secs, this._learnAge()); }
   /** The real age 1-8 for the «اتعلّم» filter: the app's age first, else the one chosen in the game, else unknown (no filter). */
   _learnAge() { const a = Number(this.sh.cfg && this.sh.cfg.age); if (a >= 1 && a <= 8) return a; const c = Number(this.save.lw.age); return c >= 1 ? c : null; }
@@ -584,15 +594,15 @@ class Game {
     sh.layer.append(h('div', { class: 'lk-top' }, sh.backBtn(), h('span'), sh.soundBtn()));
     const lang = this._lang();
     const tiles = this._learnData().map((s) => h('button', { class: 'lw-tile lw-lsec', 'aria-label': s.name, onclick: () => { sh.sound.play('tap'); this._learnOpen(s.id, 0, true); } },
-      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name)) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
+      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name, pinyin(s.py))) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
     const sit = situationsTile(lang); // «مواقف» (owner 2026-12-02): everyday dialogues; only for a language that has situations
     // «مواقف» is shown FIRST and highlighted (owner 2026-12-03): a gold glowing tile with a tag, not the last tile on the page
     if (sit) tiles.unshift(h('button', { class: 'lw-tile lw-lsec lw-feat', 'aria-label': sit.name, onclick: () => { sh.sound.play('tap'); openSituations(this, lang); } },
       h('i', {}, sit.emoji), h('span', { class: 'lw-bi' }, h('em', {}, 'مواقف'), h('small', { dir: 'ltr' }, sit.name)), h('small', { dir: 'ltr' }, String(sit.count)),
-      h('span', { class: 'lw-newtag' }, this._lt('جديد ⭐', 'New ⭐', 'Neu ⭐', 'Nouveau ⭐', 'Nuovo ⭐'))));
+      h('span', { class: 'lw-newtag' }, this._lt('جديد ⭐', 'New ⭐', 'Neu ⭐', 'Nouveau ⭐', 'Nuovo ⭐', '新 ⭐'))));
     const grid = h('div', { class: 'lw-grid lw-lgrid' }, tiles);
     const card = h('div', { class: `lw-card lw-learn${lang === 'ar' ? '' : ' lw-en'}` },
-      h('div', { class: 'lw-title' }, this._lt('اختار رحلتك 📚', 'Choose your journey 📚', 'Wähle deine Reise 📚', 'Choisis ton voyage 📚', 'Scegli il tuo viaggio 📚')),
+      h('div', { class: 'lw-title' }, this._lt('اختار رحلتك 📚', 'Choose your journey 📚', 'Wähle deine Reise 📚', 'Choisis ton voyage 📚', 'Scegli il tuo viaggio 📚', '选一段旅程 📚')),
       lang !== 'ar' ? h('div', { class: 'lw-arsub' }, 'اختار رحلتك') : null,
       grid);
     sh.layer.append(h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.18)' }, card));
@@ -747,7 +757,7 @@ class Game {
     }
     const ar = it.arSay || []; // in English / German / French the Arabic word is heard first, once
     const q = it.once ? [...ar, ...say, ...it.sentence] : [...ar, ...say, ...slow, ...say, ...it.sentence];
-    if (withIntro) { const L = this._L; q.unshift({ t: L.sec.name, lang: this._lang() }, { t: learnLine('start', this._lang()), lang: this._lang() }); }
+    if (withIntro) { const L = this._L; q.unshift({ t: L.sec.name, lang: this._lang(), optional: this._learnZh() }, this._line('start')); }
     return q;
   }
 
@@ -787,7 +797,7 @@ class Game {
       h('button', { class: 'lw-lhit', 'aria-label': 'next', onclick: () => go(1) }),
       h('div', { class: `lw-lbar${lang === 'ar' ? '' : ' ltr'}` },
         h('button', { class: 'lw-lnav', 'aria-label': 'previous', disabled: first || null, onclick: () => go(-1) }, lang === 'ar' ? '▶' : '◀'),
-        h('div', { class: 'lw-lsign' }, h('b', {}, it.label), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
+        h('div', { class: 'lw-lsign' }, h('b', {}, it.label, pinyin(it.py)), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
         h('button', { class: 'lw-lnav go', 'aria-label': 'next', onclick: () => go(1) }, lang === 'ar' ? '◀' : '▶')));
     this.owl.act('cheer');
     this.owl.look(0);
@@ -798,13 +808,13 @@ class Game {
   _learnDone() {
     const sh = this.sh, lang = this._lang(), L = this._L;
     this._showStand(null);
-    sh.speak([{ t: learnLine('done', lang), lang }]);
+    sh.speak([this._line('done')]);
     sh.layer.append(h('div', { class: 'lk-dim lw-ldone' }, h('div', { class: `lk-card${lang === 'ar' ? '' : ' ltr'}` },
       h('div', { class: 'lk-title', style: 'font-size:calc(var(--u)*7)' }, `${L.sec.emoji} ${L.sec.name}`),
       h('div', { class: 'lk-starburst' }, '🌟'),
-      h('div', { class: 'lk-msg' }, learnLine('done', lang)),
-      h('button', { class: 'lk-btn', onclick: () => { sh.sound.play('tap'); this._learnOpen(L.sec.id, 0, false); } }, '↻ ', learnLine('again', lang)),
-      h('button', { class: 'lk-btn p', onclick: () => { sh.sound.play('tap'); this._learnHome(); } }, this._lt('← الأقسام', '← Sections', '← Bereiche', '← Les rubriques', '← Sezioni')))));
+      h('div', { class: 'lk-msg' }, this._lineText('done')),
+      h('button', { class: 'lk-btn', onclick: () => { sh.sound.play('tap'); this._learnOpen(L.sec.id, 0, false); } }, '↻ ', this._lineText('again')),
+      h('button', { class: 'lk-btn p', onclick: () => { sh.sound.play('tap'); this._learnHome(); } }, this._lt('← الأقسام', '← Sections', '← Bereiche', '← Les rubriques', '← Sezioni', '← 返回')))));
   }
 
   /** Jump to one item: a keypad for numbers (up to 100 000), a list of the words for everything else. */
@@ -821,10 +831,10 @@ class Game {
         h('div', { class: 'lw-lpad' }, ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key), h('button', { class: 'lw-lkey', onclick: () => { v = v.slice(0, -1); upd(); } }, '⌫'), key(0),
           h('button', { class: 'lw-lkey ok', onclick: () => { sh.sound.play('tap'); L.num = Math.min(100000, Number(v || 0)); L.intro = false; close(); this._learnShow(); } }, 'OK')));
     } else {
-      body = h('div', { class: 'lw-lpicklist' }, ...L.sec.items.map((x, k) => h('button', { class: `lw-lpickitem${k === L.i ? ' on' : ''}`, onclick: () => { sh.sound.play('tap'); L.i = k; L.intro = false; close(); this._learnShow(); } }, x.label)));
+      body = h('div', { class: 'lw-lpicklist' }, ...L.sec.items.map((x, k) => h('button', { class: `lw-lpickitem${k === L.i ? ' on' : ''}`, onclick: () => { sh.sound.play('tap'); L.i = k; L.intro = false; close(); this._learnShow(); } }, x.label, pinyin(x.py))));
     }
     sh.layer.append(h('div', { class: 'lk-dim lw-lpick', onclick: (e) => { if (e.target === e.currentTarget) close(); } }, h('div', { class: `lw-card lw-lcard${lang === 'ar' ? '' : ' ltr'}` },
-      h('div', { class: 'lw-title' }, L.sec.kind === 'numbers' ? this._lt('اكتب رقم', 'Type a number', 'Tippe eine Zahl', 'Tape un nombre', 'Scrivi un numero') : this._lt('اختار واحد', 'Pick one', 'Wähle eins', 'Choisis-en un', 'Scegline uno')), body,
+      h('div', { class: 'lw-title' }, L.sec.kind === 'numbers' ? this._lt('اكتب رقم', 'Type a number', 'Tippe eine Zahl', 'Tape un nombre', 'Scrivi un numero', 'اكتب رقم') : this._lt('اختار واحد', 'Pick one', 'Wähle eins', 'Choisis-en un', 'Scegline uno', '找一个词')), body,
       h('button', { class: 'lk-btn p', onclick: () => { sh.sound.play('tap'); close(); } }, '✕'))));
   }
 
@@ -846,11 +856,11 @@ class Game {
       return h('button', {
         class: `lw-tile${locked ? ' lock' : ''}${done ? ' done' : ''}`, 'aria-label': lv.ar, disabled: locked || null,
         onclick: () => { sh.sound.play('tap'); this._enter(lv.id); },
-      }, lv.art ? h('i', { class: 'lw-ic' }, h('img', { src: `${sh.base}art/${lv.art.icon}.webp`, alt: '' })) : h('i', {}, locked ? '🔒' : lv.emoji), h('b', {}, this._learnEn() ? String(i + 1) : sh.T.num(i + 1)), lv.arName ? h('span', { class: 'lw-bi' }, h('em', {}, lv.arName), h('small', { dir: 'ltr' }, lv.ar)) : h('span', {}, lv.ar), done ? h('u', {}, '⭐') : null);
+      }, lv.art ? h('i', { class: 'lw-ic' }, h('img', { src: `${sh.base}art/${lv.art.icon}.webp`, alt: '' })) : h('i', {}, locked ? '🔒' : lv.emoji), h('b', {}, this._learnEn() ? String(i + 1) : sh.T.num(i + 1)), lv.arName ? h('span', { class: 'lw-bi' }, h('em', {}, lv.arName), h('small', { dir: 'ltr' }, lv.ar, pinyin(lv.py))) : h('span', {}, lv.ar), done ? h('u', {}, '⭐') : null);
     });
     const mapArt = this._learnEn() && list[0].art ? `background:linear-gradient(rgba(40,30,90,.10),rgba(40,30,90,.10)),url(${sh.base}art/${list[0].art.map}.webp) center/cover no-repeat;` : '';
     const lvGrid = h('div', { class: 'lw-grid' }, tiles);
-    const lvCard = h('div', { class: `lw-card${this._learnEn() ? ' lw-en' : ''}` }, h('div', { class: 'lw-title' }, this._learnIt() ? 'Scegli un gioco 🎧' : this._learnFr() ? 'Choisis un jeu 🎧' : this._learnDe() ? 'Such ein Spiel aus 🎧' : this._learnEn() ? 'Pick a game 🎧' : sh.t('pick')), this._learnEn() ? h('div', { class: 'lw-arsub' }, 'اختار لعبة') : null, lvGrid);
+    const lvCard = h('div', { class: `lw-card${this._learnEn() ? ' lw-en' : ''}` }, h('div', { class: 'lw-title' }, this._learnZh() ? '选一个关卡 🎧' : this._learnIt() ? 'Scegli un gioco 🎧' : this._learnFr() ? 'Choisis un jeu 🎧' : this._learnDe() ? 'Such ein Spiel aus 🎧' : this._learnEn() ? 'Pick a game 🎧' : sh.t('pick')), this._learnEn() ? h('div', { class: 'lw-arsub' }, 'اختار لعبة') : null, lvGrid);
     const oldCard = h('div', { class: 'lk-dim', style: mapArt + 'background-color:rgba(40,30,90,.18)' }, lvCard);
     const mountOld = () => { sh.layer.append(oldCard); this._fitGrid(lvCard, lvGrid, tiles.length); };
     if (this._learnEn()) {
@@ -950,6 +960,7 @@ class Game {
       en: ['Welcome back!', 'How about continuing where you stopped, or starting from the beginning?', `Last time: ${last.ar}`, `▶ Continue: ${next.ar}`, '↺ Start from the beginning', 'Choose a level'],
       de: ['Willkommen zurück!', 'Möchtest du dort weitermachen, wo du aufgehört hast, oder von vorne anfangen?', `Letztes Mal: ${last.ar}`, `▶ Weiter: ${next.ar}`, '↺ Von vorne anfangen', 'Level auswählen'],
       fr: ['Bon retour !', "Tu veux continuer là où tu t'es arrêté, ou recommencer depuis le début ?", `La dernière fois : ${last.ar}`, `▶ Continuer : ${next.ar}`, '↺ Recommencer depuis le début', 'Choisir un niveau'],
+      zh: ['欢迎回来！', '从上次的地方继续，还是重新开始？', `上次：${last.ar}`, `▶ 继续：${next.ar}`, '↺ 重新开始', '选一个关卡'],
     }[lang];
     const box = h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.45);z-index:30' },
       h('div', { class: `lw-card lw-resume${lang === 'ar' ? '' : ' ltr'}` },
@@ -1104,8 +1115,8 @@ class Game {
         else this.sh.speak(slow ? r.retry : (r.sayOnly || [r.say[0]]));
       };
       this.sign.style.direction = 'ltr';
-      this.sign.append(this.signText, h('button', { class: 'lw-again lw-hear', 'aria-label': 'Listen again', onclick: hear(false) }, h('b', {}, '🔊'), h('small', {}, this._learnIt() ? 'Ascolta' : this._learnFr() ? 'Écouter' : this._learnDe() ? 'Hören' : 'Listen')),
-        h('button', { class: 'lw-again lw-hear lw-slow', 'aria-label': 'Listen slowly', onclick: hear(true) }, h('b', {}, '🐢'), h('small', {}, this._learnIt() ? 'Piano' : this._learnFr() ? 'Lentement' : this._learnDe() ? 'Langsam' : 'Slowly')));
+      this.sign.append(this.signText, h('button', { class: 'lw-again lw-hear', 'aria-label': 'Listen again', onclick: hear(false) }, h('b', {}, '🔊'), h('small', {}, this._learnZh() ? '听' : this._learnIt() ? 'Ascolta' : this._learnFr() ? 'Écouter' : this._learnDe() ? 'Hören' : 'Listen')),
+        h('button', { class: 'lw-again lw-hear lw-slow', 'aria-label': 'Listen slowly', onclick: hear(true) }, h('b', {}, '🐢'), h('small', {}, this._learnZh() ? '慢' : this._learnIt() ? 'Piano' : this._learnFr() ? 'Lentement' : this._learnDe() ? 'Langsam' : 'Slowly')));
     } else this.sign.append(this.signIcon, this.signText, h('button', { class: 'lw-again', 'aria-label': sh.t('hear'), onclick: (e) => { e.stopPropagation(); this._say(); } }, '🔊'));
     sh.layer.append(this.sign);
     sh.sound.setMode('play');
@@ -1133,12 +1144,12 @@ class Game {
     r.options.forEach((o, i) => this.opts.set(o.id, this._option(o, i, n)));
     this.st.setPicks([...this.opts.values()], (id) => this._tap(id));
     this.st.focus = null;
-    this.signText.textContent = r.prompt;
+    this.signText.replaceChildren(...[r.prompt, pinyin(r.py)].filter(Boolean));
     this.sign.classList.toggle('lw-wrap', r.prompt.length > 18); // a long written sentence takes two lines instead of being cut
     // a reading round says nothing before the answer, so it has no listen button
     const again = this.sign.querySelector('.lw-again');
     if (again && !this._learnEn()) again.style.display = r.mute ? 'none' : '';
-    this.signText.style.direction = r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' ? 'ltr' : '';
+    this.signText.style.direction = r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' || r.lang === 'zh' ? 'ltr' : '';
     this.sign.classList.remove('pop');
     void this.sign.offsetWidth;
     this.sign.classList.add('pop');
@@ -1209,7 +1220,9 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     const seq = [phrase];
     if (r.reward) seq.push(r.reward);
     this.signText.textContent = r.reward ? (r.arWord ? `${r.reward}  ·  ${r.arWord}` : r.reward) : phrase;
-    this.signText.style.direction = (r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it') && r.reward ? 'ltr' : '';
+    // Chinese: the pinyin of the word under the line, with its hanzi so it is clear what it spells
+    if (r.py) this.signText.append(pinyin(r.reward ? `${r.word} ${r.py}` : r.py));
+    this.signText.style.direction = (r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' || r.lang === 'zh') && r.reward ? 'ltr' : '';
     this.signIcon.textContent = '⭐';
     this._advDone = false;
     const next = () => {
@@ -1725,6 +1738,8 @@ const CSS = `
 .lw-resume{width:min(92%,calc(var(--u)*60)) !important;max-width:none !important}.lw-resume .lw-title{font-size:calc(var(--u)*4.6) !important;white-space:nowrap;padding-inline:calc(var(--u)*5)}.lw-ask{font-size:calc(var(--u)*3.8);font-weight:900;color:#4a2a9a;text-align:center;line-height:1.35;margin-top:calc(var(--u)*1)}
 .lw-choice{font-size:calc(var(--u)*3.6) !important;padding:calc(var(--u)*1.8) calc(var(--u)*3) !important;border:calc(var(--u)*.5) solid #fff !important;box-shadow:0 calc(var(--u)*.8) 0 #1a7a3a,0 calc(var(--u)*1.2) calc(var(--u)*2) rgba(0,0,0,.25) !important}.lw-choice.alt{box-shadow:0 calc(var(--u)*.8) 0 #1a6ab8,0 calc(var(--u)*1.2) calc(var(--u)*2) rgba(0,0,0,.25) !important}
 .lw-bi{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.2);width:100%}.lw-bi em{font-style:normal;font-size:calc(var(--u)*3.3);line-height:1.1;font-weight:900;direction:rtl}.lw-bi small{font-size:calc(var(--u)*1.9);font-weight:800;opacity:.95;line-height:1.05;-webkit-text-stroke:0;text-shadow:0 calc(var(--u)*.25) 0 rgba(0,0,0,.3)}
+.lw-py{display:block;direction:ltr;font-size:max(.55em,11px);font-weight:800;opacity:.75;line-height:1.2;white-space:nowrap}
+.lk-root.lw-zh{font-family:Tajawal,"PingFang SC","Hiragino Sans GB","Noto Sans SC","Noto Sans CJK SC","Microsoft YaHei",system-ui,sans-serif}
 .lw-arsub{font-weight:900;color:#5a3a9a;font-size:calc(var(--u)*3.6);margin-top:calc(var(--u)*-.6);direction:rtl}
 .lw-en .lw-tile span.lw-bi{font-size:0}.lw-en .lw-lsec span.lw-bi{font-size:0}
 /* tiles that fit the screen without scrolling (owner 2026-11-26): everything in a tile is in proportion to its height */
@@ -1743,6 +1758,11 @@ const CSS = `
 .lw-en .lw-lgrid{grid-template-columns:repeat(7,minmax(0,1fr)) !important}.lw-en .lw-lsec span{font-size:calc(var(--u)*1.95)}.lw-en .lw-grid:not(.lw-lgrid) .lw-tile{height:calc(var(--u)*18);min-height:84px}
 .lw-en{direction:ltr}.lw-en .lw-grid{grid-template-columns:repeat(8,minmax(0,1fr))}.lw-en .lw-tile{min-width:0;padding-inline:0}.lw-en .lw-tile span{font-size:calc(var(--u)*2.7)}
 @media (max-aspect-ratio:1/1){.lw-en .lw-grid{grid-template-columns:repeat(3,1fr)}}
+/* Chinese menu tiles carry three lines (Arabic, hanzi, pinyin): a smaller icon, hanzi larger than pinyin, and the pinyin wraps inside the tile */
+.lw-zh .lw-fit .lw-tile i:not(.lw-ic),.lw-zh .lw-fit .lw-tile i.lw-ic{width:calc(var(--th)*.3) !important;height:calc(var(--th)*.3) !important;font-size:calc(var(--th)*.2) !important;flex:none}
+.lw-zh .lw-fit .lw-bi{gap:0}.lw-zh .lw-fit .lw-bi em{font-size:calc(var(--th)*.13*var(--k,1)) !important}
+.lw-zh .lw-fit .lw-bi small{font-size:calc(var(--th)*.125*var(--k,1)) !important;background:none;color:inherit;padding:0;border-radius:0;line-height:1.05;text-align:center;max-width:100%}
+.lw-zh .lw-fit .lw-bi .lw-py{font-size:.68em;white-space:normal;line-height:1.05;opacity:.95}
 `;
 
 const api = {

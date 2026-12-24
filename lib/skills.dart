@@ -22,6 +22,7 @@ const kSkills = [
   Skill('vocab_de', 'الكلمات الألمانية', 'حروف وكلمات', 'german'),
   Skill('vocab_fr', 'الكلمات الفرنسية', 'حروف وكلمات', 'french'),
   Skill('vocab_it', 'الكلمات الإيطالية', 'حروف وكلمات', 'discover'),
+  Skill('vocab_zh', 'الكلمات الصينية', 'حروف وكلمات', 'discover'),
   Skill('colors', 'الألوان', 'لعبة الألوان', 'discover'),
   Skill('counting', 'العدّ', 'رياضيات', 'math'),
   Skill('addition', 'الجمع', 'رياضيات', 'math'),

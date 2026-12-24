@@ -39,4 +39,10 @@ if [ -n "$vr" ]; then
     echo "learn voices: served from $vr (local clips removed from the build)"
   fi
 fi
+# The Chinese clips are never bundled: the game streams them from the media storage (src/kit/voice.js REMOTE), so that host must stay allowed
+# even when the other voices are kept inside the demo (LEARN_VOICE_R2_URL="").
+if [ -z "$vr" ]; then
+  zh=https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev
+  sed -i -E "s#media-src 'self'#media-src 'self' $zh#; s#connect-src 'self'#connect-src 'self' $zh#" "$out/_headers"
+fi
 echo "built $out (login headers installed)"

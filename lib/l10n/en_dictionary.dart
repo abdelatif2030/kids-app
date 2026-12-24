@@ -784,6 +784,7 @@ const Map<String, String> kEnglish = {
   'الكلمات الألمانية': 'German words',
   'الكلمات الفرنسية': 'French words',
   'الكلمات الإيطالية': 'Italian words',
+  'الكلمات الصينية': 'Chinese words',
   'الألوان': 'Colors',
   'العدّ': 'Counting',
   'الجمع': 'Addition',

@@ -13,6 +13,7 @@ test('German and French ABC get their letters skill; their words are kept per la
   assert.equal(skillOfLevel(byId(DE_LEVELS, 'de_letters')), 'letters_de');
   assert.equal(skillOfLevel(byId(FR_LEVELS, 'fr_letters')), 'letters_fr');
   assert.equal(skillOfLevel(byId(DE_LEVELS, 'de_animals')), 'vocab_de');
+  assert.equal(skillOfLevel({ id: 'zh_animals', skill: 'vocab' }), 'vocab_zh');
   assert.equal(skillOfLevel({ id: 'words', skill: 'vocab' }), 'vocab');
   assert.equal(skillOfLevel({ id: 'it_letters', skill: 'vocab' }), 'letters_it');
   assert.ok(!skillOfLevel(null));
