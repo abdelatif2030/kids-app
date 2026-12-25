@@ -157,14 +157,21 @@ export function englishRounds(level, age, r, mem, nOpt, rounds) {
   const out = [];
   plan.forEach((e, i) => {
     const review = i >= nNew;
+    out.push(englishRound(e, all, r, nOpt, { review, fresh: !review && (!mem || mem.score(keyOf(e)) <= 0) }));
+  });
+  return out;
+}
+
+/** One question about the word [e], its neighbours taken from [all]. A [fresh] word is introduced (Arabic, word, slowly). */
+export function englishRound(e, all, r, nOpt, { review = false, fresh = false } = {}) {
+    const keyOf = wordKey;
     const sameKind = all.filter((x) => keyOf(x) !== keyOf(e) && kindOf(x) === kindOf(e) && x.w.toLowerCase() !== e.w.toLowerCase() && !(x.thing && e.thing && (x.thing === e.thing || lookAlike(x.thing, e.thing))));
     // neighbours that look alike in a picture level (animals with animals): the same pack first, anything of the level otherwise
     const samePack = sameKind.filter((x) => x.cat === e.cat);
     const pool = (samePack.length >= nOpt - 1 ? samePack : sameKind).sort(() => r() - 0.5);
     const others = pool.slice(0, nOpt - 1);
     const opts = [e, ...others].sort(() => r() - 0.5).map((x, k) => optionOf(x, k, r));
-    const fresh = !review && (!mem || mem.score(keyOf(e)) <= 0);
-    out.push({
+    return {
       prompt: e.en.charAt(0).toUpperCase() + e.en.slice(1), // (German nouns already start with a capital)
       answer: `${e.cat}|${e.en}`,
       key: keyOf(e),
@@ -185,9 +192,7 @@ export function englishRounds(level, age, r, mem, nOpt, rounds) {
       rewardSay: [saySentence(e)],
       review,
       options: opts,
-    });
-  });
-  return out;
+    };
 }
 
 /** The skill id the parent dashboard gets for a level (lib/skills.dart). The foreign-language levels are copies of the English ones and carry skill

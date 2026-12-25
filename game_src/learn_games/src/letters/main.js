@@ -19,7 +19,7 @@ const SEAM_X = 14.5;
 import { shapeGeo } from '../kit/shapes3d.js';
 import { colorOf } from './colors.js';
 import { NUMBERS } from '../kit/words.js';
-import { LEVELS, ALL_LEVELS, EVERY_LEVEL, ARABIC_LEVELS, TOPIC_LEVELS, LevelPlay, levelsFor, cheer, WORD_THE, isVoiced } from './levels.js';
+import { LEVELS, ALL_LEVELS, EVERY_LEVEL, ARABIC_LEVELS, TOPIC_LEVELS, LevelPlay, levelsFor, cheer, WORD_THE, isVoiced, EAR_Q } from './levels.js';
 import { EN_LEVELS, DE_LEVELS, FR_LEVELS, IT_LEVELS, ZH_LEVELS, skillOfLevel } from '../english/levels.js';
 import { learnSections, numberItem, sectionsForAge } from '../learn/sections.js';
 import { situationsTile, openSituations } from '../situations/screen.js';
@@ -28,6 +28,7 @@ import { nextNumber, prevNumber } from '../learn/numbers.js';
 import { gen as learnLine } from '../learn/lines.js';
 import { openDictionary } from '../dict/screen.js'; // «القاموس» (owner 2026-12-24)
 import { FreshMemory } from './fresh.js';
+import { reviewPlay, reviewLevel, reviewRounds, REVIEW_MIN } from './review.js';
 import { themeForWorld } from '../kit/themes.js';
 import { ROUNDS, LETTERS, letterById } from './sim.js';
 import { numberWord } from './numbers.js';
@@ -214,7 +215,60 @@ class Game {
     this._placeStand();
     if (this.hero) { this.hero.position.set(L.hero[0], 0.16, L.hero[1]); this.hero.scale.setScalar(L.hero[2]); }
     if (this.owl) { this.owl.position.set(L.owl[0], 0.16, L.owl[1]); this.owl.scale.setScalar(L.owl[2]); }
-    for (const o of this.opts.values()) { if (o.home) { const i = [...this.opts.values()].indexOf(o), n = this.opts.size; o.home.set(((i + 0.5) / n - 0.5) * L.span + L.off, 0.1, i % 2 ? L.zs[1] : L.zs[0]); } }
+    [...this.opts.values()].forEach((o, i) => { if (o.home) this._home(o.home, i, this.opts.size, !!o.cover); });
+  }
+
+  /** Where choice [i] of [n] stands: two staggered rows; the cards of a memory board (grid) stand in two tidy rows. */
+  _home(v, i, n, grid) {
+    const L = this.layout;
+    if (!grid) return v.set(((i + 0.5) / n - 0.5) * L.span + L.off, 0.1, i % 2 ? L.zs[1] : L.zs[0]);
+    const cols = Math.ceil(n / 2);
+    // the back row floats higher so the front row never hides it
+    return v.set((((i % cols) + 0.5) / cols - 0.5) * L.span + L.off, i < cols ? 2.0 : 0.1, i < cols ? L.zs[0] : L.zs[1] + 0.5);
+  }
+
+  /** A card of the memory board, face down: its picture is hidden behind a «؟». */
+  _cover(f) {
+    const c = this._plaque('؟', true);
+    c.position.set(0, 1.15, 0.1);
+    c.scale.setScalar(this.layout.portrait ? 1.05 : 1.4);
+    f.g.add(c);
+    f.cover = c;
+    f.item.visible = false;
+  }
+
+  _flip(f, up) {
+    f.item.visible = up;
+    if (f.cover) f.cover.visible = !up;
+  }
+
+  /** One card turned on the memory board: its word is heard; two different ones turn back (nothing is lost). */
+  _memStep(id, ev) {
+    const f = this.opts.get(id);
+    const r = ev.round || this.play.cur;
+    this._flip(f, true);
+    f.wig = 0.4;
+    this.sh.sound.play('pop');
+    if (f.o.say) this.sh.speak(f.o.say);
+    if (f.o.word) { this.signText.textContent = f.o.word; this.signText.style.direction = f.o.ltr ? 'ltr' : 'rtl'; }
+    if (!ev.partial || ev.type === 'select') return;
+    if (ev.type === 'miss') {
+      this.st.mode = 'busy';
+      setTimeout(() => {
+        if (this.play.cur !== r) return;
+        for (const k of ev.take) { const c = this.opts.get(k); if (c) this._flip(c, false); }
+        this.sh.sound.play('whoosh');
+        this.st.mode = 'wait';
+      }, 1300);
+      return;
+    }
+    this.sh.sound.play('right');
+    this.sh.sound.play('note', PENTA[(ev.done * 2) % PENTA.length]);
+    setTimeout(() => {
+      if (this.play.cur !== r) return;
+      for (const k of ev.take) { const c = this.opts.get(k); if (c) { c.gone = true; this.st.sparkle(c.g.position.clone().setY(1), 8); } }
+      this.st.setPicks([...this.opts.values()].filter((c) => !c.gone), (i) => this._tap(i));
+    }, 800);
   }
 
   /** The stand (the round table) and what stands on it: at STAND, moved by the item's own offset (the apples stand further back). */
@@ -346,7 +400,7 @@ class Game {
     hit.userData.id = o.id;
     hit.position.set(0.2, 0.9, 0);
     g.add(glow, hit);
-    const home = new THREE.Vector3(((i + 0.5) / n - 0.5) * this.layout.span + this.layout.off, 0.1, i % 2 ? this.layout.zs[1] : this.layout.zs[0]); // two rows, kept behind the question picture
+    const home = this._home(new THREE.Vector3(), i, n, !!(this.play && this.play.cur && this.play.cur.memory)); // two rows, kept behind the question picture
     g.position.copy(HAND);
     g.scale.setScalar(0.01);
     this.st.add(g);
@@ -862,6 +916,10 @@ class Game {
         onclick: () => { sh.sound.play('tap'); this._enter(lv.id); },
       }, lv.art ? h('i', { class: 'lw-ic' }, h('img', { src: `${sh.base}art/${lv.art.icon}.webp`, alt: '' })) : h('i', {}, locked ? '🔒' : lv.emoji), h('b', {}, this._learnEn() ? String(i + 1) : sh.T.num(i + 1)), lv.arName ? h('span', { class: 'lw-bi' }, h('em', {}, lv.arName), h('small', { dir: 'ltr' }, lv.ar, pinyin(lv.py))) : h('span', {}, lv.ar), done ? h('u', {}, '⭐') : null);
     });
+    if (this._canReview()) {
+      const rv = reviewLevel(this._lang());
+      tiles.unshift(h('button', { class: 'lw-tile', 'aria-label': rv.ar, onclick: () => this._reviewStart() }, h('i', {}, rv.emoji), this._lang() === 'ar' ? h('span', {}, rv.ar) : h('span', { class: 'lw-bi' }, h('em', {}, 'راجع اللي فاتك'), h('small', { dir: 'ltr' }, rv.ar))));
+    }
     const mapArt = this._learnEn() && list[0].art ? `background:linear-gradient(rgba(40,30,90,.10),rgba(40,30,90,.10)),url(${sh.base}art/${list[0].art.map}.webp) center/cover no-repeat;` : '';
     const lvGrid = h('div', { class: 'lw-grid' }, tiles);
     const lvCard = h('div', { class: `lw-card${this._learnEn() ? ' lw-en' : ''}` }, h('div', { class: 'lw-title' }, this._learnZh() ? '选一个关卡 🎧' : this._learnIt() ? 'Scegli un gioco 🎧' : this._learnFr() ? 'Choisis un jeu 🎧' : this._learnDe() ? 'Such ein Spiel aus 🎧' : this._learnEn() ? 'Pick a game 🎧' : sh.t('pick')), this._learnEn() ? h('div', { class: 'lw-arsub' }, 'اختار لعبة') : null, lvGrid);
@@ -931,6 +989,7 @@ class Game {
     // «تقريري»: what was played and learned (the history), and the choice to continue after the last level played
     place(h('button', { class: 'lw-more lw-rep', onclick: () => { sh.sound.play('tap'); this._report(); } }, sh.T.lang === 'en' ? '📒 My report' : '📒 تقريري'), 0.86, 0.945, 0.22, 0.06);
     if (!this._askedResume && (this.save.lw.history || []).length && this.save.lw.last) { this._askedResume = true; setTimeout(() => this._resumeChoice(), 600); }
+    if (this._canReview()) place(h('button', { class: 'lw-more lw-rep', onclick: () => this._reviewStart() }, sh.T.lang === 'en' ? '🔁 Review' : '🔁 راجع'), 0.14, 0.945, 0.22, 0.06);
     // «مستويات أكتر»: the topic levels (body, clothes, jobs...), drawn in code under the picture's tiles
     place(h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._moreLevels(); } }, sh.T.lang === 'en' ? '➕ More levels' : '➕ مستويات أكتر'), 0.5, 0.945, 0.3, 0.06);
     // "next level": the first level not done yet (the first one when all are done)
@@ -1078,8 +1137,10 @@ class Game {
   /** The empty boxes of a word to build or numbers to put in order (under the top bar; the question sign is at the bottom). */
   _strip(r) {
     if (this.strip) { this.strip.remove(); this.strip = null; }
-    if (!r || !r.seq) return;
-    this.strip = h('div', { class: `lw-strip${r.stairs ? ' stairs' : ''}` }, ...r.seq.map((v, i) => h('i', { style: `--h:${r.stairs ? i : 0}` }, h('b', {}, r.ghost ? String(v) : ''))));
+    if (!r || !(r.seq || r.boxes)) return;
+    this.strip = h('div', { class: `lw-strip${r.stairs ? ' stairs' : ''}` }, ...(r.boxes
+      ? r.boxes.map((ch, i) => h('i', { class: i === r.blank ? '' : 'on' }, h('b', {}, i === r.blank ? '؟' : ch))) // the word with one letter hidden
+      : r.seq.map((v, i) => h('i', { style: `--h:${r.stairs ? i : 0}` }, h('b', {}, r.ghost ? String(v) : '')))));
     this.strip.style.direction = r.ltr || this.sh.T.lang === 'en' ? 'ltr' : 'rtl';
     this.sh.layer.append(this.strip);
   }
@@ -1120,7 +1181,8 @@ class Game {
     const sh = this.sh;
     this._clearRound();
     this.levelId = levelId;
-    this.level = EVERY_LEVEL.find((l) => l.id === levelId);
+    const review = levelId.startsWith('review_') ? levelId.slice(7) : null;
+    this.level = review ? reviewLevel(review) : EVERY_LEVEL.find((l) => l.id === levelId);
     if (!keepSpin) this._spin = this.save.lw.spin || 0;
     // a level may name the place that fits it (the new levels: a farm for opposites, a home for manners, a city for safety...); the others turn through the places
     const fixedWorld = this.level.world ? WORLD_IDS.indexOf(this.level.world) : -1;
@@ -1132,9 +1194,11 @@ class Game {
     this.learnedNow = []; // what was answered right at the first try (kept in the history)
     clearTimeout(this._endT);
     // the difficulty follows the child (learner.js); some rounds are exercises: match, build the word, put in order
-    this.play = new LevelPlay(levelId, levelAge(sh.age, this.save.lw.adj), Math.floor(Math.random() * 1e9), this.mem, WORLD_IDS[worldIdx % WORLD_IDS.length], { exercises: true });
+    const age = levelAge(sh.age, this.save.lw.adj), seed = Math.floor(Math.random() * 1e9);
+    this.play = review ? reviewPlay(review, age, seed, this.mem) : new LevelPlay(levelId, age, seed, this.mem, WORLD_IDS[worldIdx % WORLD_IDS.length], { exercises: true });
+    if (!this.play) { this._levels(); return; } // nothing left to review
     sh.clear();
-    this.lightDots = sh.topBar(ROUNDS, '⭐');
+    this.lightDots = sh.topBar(this.play.rounds.length, '⭐');
     this.lightDots(0);
     this._scoreBadge();
     this._jumpBtn();
@@ -1183,14 +1247,20 @@ class Game {
     const n = r.options.length;
     this.owl.act('toss');
     r.options.forEach((o, i) => this.opts.set(o.id, this._option(o, i, n)));
+    if (r.memory) for (const f of this.opts.values()) this._cover(f);
     this.st.setPicks([...this.opts.values()], (id) => this._tap(id));
     this.st.focus = null;
-    this.signText.replaceChildren(...[r.prompt, pinyin(r.py)].filter(Boolean));
+    // a listening round hides the written word, but only when the word can really be heard
+    const ear = !!(r.ear && !this.sh.sound.muted && this.sh.voice && r.sayOnly && this.sh.voice.has(this.sh.voice._item(r.sayOnly[0])));
+    if (ear) this.signText.replaceChildren(`👂 ${EAR_Q}`);
+    else this.signText.replaceChildren(...[r.prompt, pinyin(r.py)].filter(Boolean));
     this.sign.classList.toggle('lw-wrap', r.prompt.length > 18); // a long written sentence takes two lines instead of being cut
     // a reading round says nothing before the answer, so it has no listen button
     const again = this.sign.querySelector('.lw-again');
     if (again && !this._learnEn()) again.style.display = r.mute ? 'none' : '';
-    this.signText.style.direction = r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' || r.lang === 'zh' ? 'ltr' : '';
+    for (const b of this.sign.querySelectorAll('.lw-hear')) b.style.display = r.memory ? 'none' : ''; // nothing to hear again on a memory board
+    const arabicAsk = ear || r.boxes || r.memory; // these ask in Arabic, also in a language world
+    this.signText.style.direction = arabicAsk ? 'rtl' : r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' || r.lang === 'zh' ? 'ltr' : '';
     this.sign.classList.remove('pop');
     void this.sign.offsetWidth;
     this.sign.classList.add('pop');
@@ -1223,6 +1293,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     const ev = this.play.tap(id);
     if (!ev) return;
     r = ev.round || r; // a «touch and hear» round takes the word of the picture that was touched
+    if (r.memory) { this._memStep(id, ev); if (ev.partial) return; }
     if (ev.partial) { this._exerciseStep(id, ev); return; }
     // in a matching exercise the picture (not the letter sign) goes to the rack
     const kept = (r.pairs && ev.take && ev.take.find((k) => this.opts.get(k).o.kind === 'thing')) || id;
@@ -1234,12 +1305,12 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       if (this.hero) this.hero.act('think');
       this._pet((p) => { p.shake = 0.7; });
       this.sh.say(this.sh.t('no'), false, 1.6);
-      if (ev.firstMiss) { this.sh.round(skillOfLevel(this.level), false, r.detail || r.answer); this.mem.miss(r.key); this.save.lw.fresh = this.mem.toJSON(); }
+      if (ev.firstMiss) { this.sh.round(r.skill || skillOfLevel(this.level), false, r.detail || r.answer); this.mem.miss(r.key); this.save.lw.fresh = this.mem.toJSON(); }
       setTimeout(() => this.st.mode === 'wait' && this._say(false), 900);
       return;
     }
-    if (ev.first && !r.any) { this.sh.round(skillOfLevel(this.level), true, r.detail || r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
-    this.mem.note(r.key, !!ev.first);
+    if (ev.first && !r.any) { if (!r.memory) this.sh.round(r.skill || skillOfLevel(this.level), true, r.detail || r.answer); this.firstTry = (this.firstTry || 0) + 1; if (!r.memory) (this.learnedNow = this.learnedNow || []).push(r.boxes ? r.word : r.prompt); }
+    this.mem.note(r.key, !!ev.first && !r.memory); // matching two pictures does not show the word is known: it stays for review
     this.save.lw.fresh = this.mem.toJSON();
     this.st.mode = 'found';
     this.sh.sound.setSuspense(false);
@@ -1262,6 +1333,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       // a built word is then shown joined, as it is written
       if (r.word) { this.strip.classList.add('word'); this.strip.replaceChildren(h('i', { class: 'on' }, h('b', {}, r.word))); }
     }
+    if (r.boxes && this.strip) { this.strip.classList.add('word'); this.strip.replaceChildren(h('i', { class: 'on' }, h('b', {}, r.word))); } // the whole word, joined
     // the owl arranges the picture on his rack
     this._pet((p) => { p.hop = p.hopDur = 1.3; p.hungry = false; });
     this.leap = { o, t: 0, from: o.g.position.clone(), slot: this.slots[done - 1], via: this.level.mode === 'animal' && this.standItem ? STAND.clone().add(new THREE.Vector3(0, 1.1, 0.4)) : null };
@@ -1309,6 +1381,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     sh.sound.setSuspense(false);
     this.sign.remove();
     this._strip(null);
+    if (this.level.mode === 'review') { this._reviewDone(); return; }
     const list = this._list(); // the twelve map levels, then the topic levels
     const idx = list.findIndex((l) => l.id === this.levelId);
     this.save.lw.done[this.levelId] = true;
@@ -1358,6 +1431,31 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     const nextId = list[idx + 1].id;
     // a few seconds to see the stars, and the child can tap «العب معانا تاني» to play the same level again (new things come first)
     this._endT = setTimeout(() => this._walkOn(nextId, idx + 1 + (this._spin || 0)), 6500);
+  }
+
+  /** The end of a review game: the same stars rule, then back to the levels (no walk to a next level). */
+  _reviewDone() {
+    const sh = this.sh;
+    const n = this.play.rounds.length, ft = this.firstTry || 0;
+    this.save.lw.adj = nextOffset(this.save.lw.adj, ft, n);
+    sh.saveNow();
+    this._rewardPanel(ft >= n - 1 ? 3 : ft * 2 >= n ? 2 : 1);
+    this.owl.act('cheer');
+    if (this.hero) this.hero.act('celebrate');
+    this._endT = setTimeout(() => {
+      sh.sound.setMode('calm');
+      sh.finishCard(this.level.ar, this.level.emoji, () => this._begin(this.levelId, true), null, () => this._levels());
+    }, 1800);
+  }
+
+  /** The missed words or letters can be reviewed now (enough of them). */
+  _canReview() {
+    return this.mem.missed().length >= REVIEW_MIN && reviewRounds(this._lang(), this.mem.missed(), this.sh.age, 1).length >= REVIEW_MIN;
+  }
+
+  _reviewStart() {
+    this.sh.sound.play('tap');
+    this._enter(`review_${this._lang()}`);
   }
 
   /** «🗺️»: a SMALL round button in the top bar, next to the row of stars (it covers nothing of the scene); it opens a small list of ALL the levels. */
@@ -1559,10 +1657,10 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       const a = time * 0.55 + f.ph;
       // numbers, letters and anything carrying a sign must stay READABLE: they face the child, hardly drift and never turn (owner 2026-11-18:
       // the numbers were spinning while the child chose and could not be read); pictures keep their gentle swing
-      const still = f.o.kind === 'number' || f.o.kind === 'letter';
+      const still = f.o.kind === 'number' || f.o.kind === 'letter' || !!f.cover;
       const sway = still ? 0 : f.o.plaque ? 0.06 : 0.35;
       const drift = still ? 0.1 : f.o.plaque ? 0.3 : 0.55;
-      f.g.position.set(f.home.x + Math.cos(a) * drift, 0.1 + Math.sin(time * 2 + f.ph) * 0.04, f.home.z + Math.sin(a * 1.3) * (still ? 0.06 : 0.4));
+      f.g.position.set(f.home.x + Math.cos(a) * drift, f.home.y + Math.sin(time * 2 + f.ph) * 0.04, f.home.z + Math.sin(a * 1.3) * (still ? 0.06 : 0.4));
       f.g.rotation.y = Math.sin(time * 0.8 + f.ph) * sway;
       f.ring.rotation.z = Math.sin(time * 2 + f.ph) * 0.06;
       if (f.o.kind === 'thing' && f.item) f.item.position.y = f.baseY + Math.abs(Math.sin(time * 2.4 + f.ph)) * 0.06;

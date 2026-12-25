@@ -4,7 +4,8 @@
 // English when the app is in English and boy/girl wording. Nothing is downloaded except the app's own fonts.
 import { Sound } from './sound.js';
 import { Voice } from './voice.js';
-import { levelAge, nextOffset, noteAnswer } from './learner.js';
+import { nextOffset, noteAnswer } from './learner.js';
+import { STAGES, stageAge, stageOf, afterSet, goalFor } from './stages.js';
 import { celebrate } from './celebrate.js';
 
 export function h(tag, attrs = {}, ...kids) {
@@ -33,6 +34,13 @@ const KIT = {
   doneAgain_f: ['ممتازة!', 'Well done!'],
   great_m: ['شطوووووور!', 'Well done!'],
   great_f: ['شطووووورة!', 'Well done!'],
+  stage: ['المرحلة', 'Stage'],
+  stageNext: ['المرحلة اللي بعدها ▶', 'Next stage ▶'],
+  stageOpen_m: ['فتحت مرحلة جديدة! 🎉', 'You opened a new stage! 🎉'],
+  stageOpen_f: ['فتحتي مرحلة جديدة! 🎉', 'You opened a new stage! 🎉'],
+  stageChamp_m: ['إنت بطل كل المراحل! 🏆', 'You are the champion of every stage! 🏆'],
+  stageChamp_f: ['إنتي بطلة كل المراحل! 🏆', 'You are the champion of every stage! 🏆'],
+  stageGoal: ['الهدف: إجابات صح من أول مرة', 'Goal: right at the first try'],
   // what the voice says (stretched letters on screen are read badly by a speech voice)
   greatSay_m: ['شاطر أوي!', 'Well done!'],
   greatSay_f: ['ممتازة!', 'Well done!'],
@@ -69,6 +77,14 @@ const CSS = `
 .lk-dots{display:flex;gap:calc(var(--u)*1.4);background:rgba(255,255,255,.82);border:calc(var(--u)*.5) solid #fff;border-radius:999px;padding:calc(var(--u)*1.2) calc(var(--u)*2.6);box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.6) rgba(30,20,70,.25)}
 .lk-dots span{font-size:calc(var(--u)*5);filter:grayscale(1);opacity:.35;transition:all .3s;line-height:1}
 .lk-dots span.on{filter:none;opacity:1;transform:scale(1.15)}
+.lk-stage{font-weight:900;font-size:calc(var(--u)*4.4);color:#5a2fb0;background:#fff7d6;border:calc(var(--u)*.5) solid #ffd45a;border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*2);white-space:nowrap;box-shadow:0 calc(var(--u)*.5) 0 #c88a10}
+.lk-ladder{display:flex;gap:calc(var(--u)*2.4);direction:inherit}
+.lk-ladder i{font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:#e8e2f4;color:#8a7aaa;font-size:calc(var(--u)*4.6);border:calc(var(--u)*.6) solid #fff}
+.lk-ladder i.done{background:#8aeaa0}.lk-ladder i.on{background:#ffd45a;color:#5a3a00;transform:scale(1.15)}
+.lk-card.st{gap:var(--u);padding:calc(var(--u)*2) calc(var(--u)*5)}.lk-card.st>*{flex:none}
+.lk-card.st .lk-title{font-size:calc(var(--u)*6.4)!important}.lk-card.st .lk-starburst{font-size:calc(var(--u)*7)}.lk-card.st .lk-msg{font-size:calc(var(--u)*4)}.lk-card.st .lk-small{font-size:calc(var(--u)*3.2)!important}
+.lk-card.st .lk-ladder i{width:calc(var(--u)*7);height:calc(var(--u)*7);font-size:calc(var(--u)*3.8)}
+.lk-card.st .lk-btn{min-height:max(44px,calc(var(--u)*9));font-size:calc(var(--u)*4.4);padding:calc(var(--u)*.8) calc(var(--u)*4)}
 .lk-bubble{position:absolute;top:calc(max(calc(var(--u)*2.4),env(safe-area-inset-top)) + var(--u)*15);left:50%;transform:translateX(-50%) scale(.9);max-width:86%;background:#fff;border:calc(var(--u)*.6) solid #ffd45a;border-radius:calc(var(--u)*5);padding:calc(var(--u)*1.6) calc(var(--u)*4.4);font-weight:900;font-size:calc(var(--u)*4.6);text-align:center;box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(30,20,70,.25);opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lk-bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
 .lk-dim{position:absolute;inset:0;background:rgba(40,30,90,.35);display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*4);box-sizing:border-box;pointer-events:auto}
@@ -138,10 +154,10 @@ export class Shell {
 
   t(k) { return this.T.t(k); }
 
-  /** The difficulty that follows the child: the age the game's levels are picked with. */
+  /** The age the game's questions are picked with: the stage the child is on (stages.js), easier when they struggle. */
   _applyOffset() {
-    this.ageFull = levelAge(this._ownAge.ageFull, this.save.adj);
-    this.age = Math.min(6, Math.max(2, levelAge(this._ownAge.age, this.save.adj)));
+    this.ageFull = stageAge(this._ownAge.ageFull, this.save.stage, this.save.adj);
+    this.age = Math.min(6, Math.max(2, stageAge(this._ownAge.age, this.save.stage, this.save.adj)));
   }
 
   /** What was missed lately and should come back (ids as the game passes them to round()). */
@@ -153,7 +169,12 @@ export class Shell {
     this._set = { n: 0, ok: 0 };
     if (!n) return;
     this.save.adj = nextOffset(this.save.adj, ok, n);
-    if (this.opts.adapt) this._applyOffset();
+    if (this.opts.adapt) {
+      const next = afterSet(this.save.stage, ok, n);
+      this.stageResult = { ...next, ok, n };
+      this.save.stage = next.stage;
+      this._applyOffset();
+    }
     this.saveNow();
   }
 
@@ -221,7 +242,8 @@ export class Shell {
   /** The top bar with [n] round marks; returns a function that lights the first k marks. */
   topBar(n, mark) {
     const dots = h('div', { class: 'lk-dots', 'aria-hidden': 'true' }, Array.from({ length: n }, () => h('span', {}, mark)));
-    this.layer.append(h('div', { class: 'lk-top' }, this.backBtn(), dots, this.soundBtn()));
+    const stage = this.opts.adapt ? h('div', { class: 'lk-stage', 'aria-label': `${this.t('stage')} ${stageOf(this.save.stage) + 1}` }, `🚩 ${this.T.num(stageOf(this.save.stage) + 1)}`) : null;
+    this.layer.append(h('div', { class: 'lk-top' }, this.backBtn(), stage, dots, this.soundBtn()));
     this.bubble = h('div', { class: 'lk-bubble', role: 'status' });
     this.layer.append(this.bubble);
     return (k) => [...dots.children].forEach((s, i) => s.classList.toggle('on', i < k));
@@ -251,18 +273,25 @@ export class Shell {
 
   /** The end card: tells the app the set is finished (the learning star the first time). */
   finishCard(title, art, onAgain, onNext, onLevels) {
+    this.stageResult = null;
     this.complete();
+    const st = this.stageResult; // games with stages: what this set did (null for the others)
     const first = !this.done;
     this.done = true;
     this.sound.play('win');
     this.celebrate();
     setTimeout(() => this.sound.play('star'), 900);
-    this.speak(first ? `${this.t('greatSay')} ${this.t('newStarSay')}` : this.t('doneAgain'));
-    const again = h('button', { class: 'lk-btn', onclick: () => { this.sound.play('tap'); onAgain(); } }, '↻ ', this.t('again'));
-    this.layer.append(h('div', { class: 'lk-dim' }, h('div', { class: 'lk-card' },
+    // the stage lines are said only once they are recorded (the voice is silent without a clip)
+    this.speak([first ? `${this.t('greatSay')} ${this.t('newStarSay')}` : this.t('doneAgain'), st && st.opened ? this.t('stageOpen') : st && st.champion ? this.t('stageChamp') : null]);
+    const again = h('button', { class: 'lk-btn', onclick: () => { this.sound.play('tap'); onAgain(); } }, st && st.opened ? this.t('stageNext') : `↻ ${this.t('again')}`);
+    // the ladder of stages: the passed ones carry a flag, the one to play next is lit; below it what happened or the goal
+    const ladder = st ? h('div', { class: 'lk-ladder' }, Array.from({ length: STAGES }, (_, i) => h('i', { class: i < st.stage || (st.champion && i === st.stage) ? 'done' : i === st.stage ? 'on' : '' }, i < st.stage || (st.champion && i === st.stage) ? '🚩' : this.T.num(i + 1)))) : null;
+    const stageLine = st ? h('div', { class: 'lk-small' }, st.opened ? this.t('stageOpen') : st.champion ? this.t('stageChamp') : `${this.t('stageGoal')}: ${this.T.num(goalFor(st.n))} / ${this.T.num(st.n)}`) : null;
+    this.layer.append(h('div', { class: 'lk-dim' }, h('div', { class: st ? 'lk-card st' : 'lk-card' },
       h('div', { class: 'lk-title', style: 'font-size:calc(var(--u)*8)' }, title),
       h('div', { class: 'lk-starburst' }, first ? '⭐' : art),
       h('div', { class: 'lk-msg' }, this.t('great')),
+      ladder, stageLine,
       h('div', { class: 'lk-small', style: 'font-size:calc(var(--u)*4.6);color:#6a3ad0' }, first ? this.t('newStar') : this.t('doneAgain')),
       onNext ? h('button', { class: 'lk-btn', onclick: () => { this.sound.play('tap'); onNext(); } }, this.t('nextLevel')) : null,
       again,

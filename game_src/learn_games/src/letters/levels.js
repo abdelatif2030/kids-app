@@ -40,7 +40,7 @@ import { sentenceItems } from './sentence_level.js';
 import { syllableItems } from './syllable_level.js';
 import { TENS_ITEMS } from './tens_level.js';
 import { TIMES_ITEMS, CHANGE_ITEMS } from './sums_level.js';
-import { isExercise, buildLetters, bareWord, sequenceRound, matchRound, startState, exerciseTap, exerciseHint } from './exercises.js';
+import { isExercise, buildLetters, bareWord, sequenceRound, matchRound, startState, exerciseTap, exerciseHint, missingLetters, missingRound, memoryRound, scramble } from './exercises.js';
 const VOICED_SET = new Set(VOICED);
 /** True when the sentence has a recorded clip. Tools may set globalThis.__LEARN_ASSUME_VOICED to count what the levels could offer once every new sentence is recorded. */
 export const isVoiced = (q) => !!globalThis.__LEARN_ASSUME_VOICED || VOICED_SET.has(q);
@@ -281,6 +281,10 @@ export const MATCH_Q = 'وصّل كل صورة بحرفها';
 export const ORDER_NUMBERS_Q = 'رتّب من الصغير للكبير';
 export const ORDER_LETTERS_Q = 'رتّب الحروف';
 export const BUILD_Q = 'ركّب الكلمة';
+export const MISSING_Q = 'فين الحرف الناقص؟';
+export const MEMORY_Q = 'فين الاتنين اللي زي بعض؟';
+export const EAR_Q = 'اسمع واختار';
+const LATIN = 'abcdefghijklmnopqrstuvwxyz';
 
 export class LevelPlay {
   /** @param mem optional FreshMemory: new things first, and nothing the previous level just showed
@@ -288,12 +292,12 @@ export class LevelPlay {
   constructor(levelId, age, seed = Date.now(), mem = null, world = null, opts = null) {
     this.mem = mem;
     this.world = world; // the place the level is in: «أطعم الحيوان» then shows that place's own animals
-    this.level = levelOf(levelId);
+    this.level = (opts && opts.level) || levelOf(levelId); // a review game brings its own level and rounds (review.js)
     this.age = age;
     this.seed = seed;
     this.round = 0;
     this.misses = 0;
-    this.rounds = this._make();
+    this.rounds = (opts && opts.rounds) || this._make();
     if (opts && opts.exercises) this.rounds = this._withExercises(this.rounds);
     this.ex = null; // what is already built or matched in the exercise on screen
   }
@@ -311,7 +315,7 @@ export class LevelPlay {
       // the wanted place first, then any later one that can carry this exercise
       for (let d = 0; d < out.length - 2; d++) {
         const i = 2 + ((at - 2 + d) % (out.length - 2));
-        if (isExercise(out[i])) continue;
+        if (isExercise(out[i]) || out[i].boxes || out[i].ear) continue;
         const next = make(out[i]);
         if (next) { out[i] = next; return true; }
       }
@@ -399,7 +403,60 @@ export class LevelPlay {
         return w ? buildArabic(round, w, w.thing, round.answer) : null;
       });
     }
+    this._moreExercises(out, r, swap, letterTile);
     return out;
+  }
+
+  /** The second family: the missing letter, a round heard without the written word, and a memory board of the words just asked. */
+  _moreExercises(out, r, swap, letterTile) {
+    const mode = this.level.mode;
+    const age = this.age;
+    const nOpt = fishCount(age);
+    const thingOf = (round) => { const o = round.options && round.options.find((x) => x.id === round.answer); return o && o.kind === 'thing' ? o.thing : null; };
+    if (age >= 5 && (mode === 'word' || mode === 'en')) {
+      swap(mode === 'en' ? 3 : 6, (round) => {
+        const thing = thingOf(round);
+        if (!thing || round.py) return null;
+        const w = mode === 'word' ? WORD_ITEMS.find((x) => x.id === round.answer) : null;
+        const noun = mode === 'en' ? bareWord(round.spell) : w && w.word;
+        const chars = missingLetters(noun);
+        if (!chars) return null;
+        // the youngest find the first letter (they know it from the sound), older children any letter
+        const at = age <= 5 ? 0 : Math.floor(r() * chars.length);
+        const alphabet = mode === 'en' ? LATIN : LETTERS.map((l) => l.ch);
+        const spoken = w ? [w.word, wordThe(w)].find((t) => isVoiced(t)) : null;
+        const ask = isVoiced(MISSING_Q) ? [{ t: MISSING_Q, lang: 'ar' }] : []; // said before the word once it is recorded
+        const heard = mode === 'en'
+          ? { say: [...ask, ...round.sayOnly], sayAll: round.sayAll, sayOnly: round.sayOnly, retry: round.retry, rewardSay: round.rewardSay, arWord: round.arWord, lang: round.lang, ltr: true }
+          : { ...(spoken ? { say: [...ask.map((a) => a.t), spoken] } : { mute: true }), ...sayInstead(wordReward(w), w, 'rewardSay') };
+        return missingRound(chars, at, nOpt, alphabet, letterTile, r, { prompt: MISSING_Q, key: round.key, detail: round.detail || round.answer, word: noun, show: { type: 'thing', thing }, reward: mode === 'en' ? round.reward : wordReward(w), ...heard });
+      });
+    }
+    // one round without the written word: only the ear (language worlds, from age six)
+    if (age >= 6 && mode === 'en') swap(4, (round) => (round.options.some((o) => o.kind === 'letter') ? null : { ...round, ear: true, say: round.sayOnly })); // only the word of the language: no Arabic first
+    // near the end: a memory board of words asked a moment ago
+    if (age >= 4 && (mode === 'en' || mode === 'word' || mode === 'pick')) {
+      swap(6, (round) => {
+        const mine = thingOf(round);
+        if (!mine) return null;
+        const size = 3;
+        const seen = new Map(); // thing -> the round that asked it (its recorded word is heard when a card turns)
+        for (const x of out) { const t = thingOf(x); if (t && !seen.has(t)) seen.set(t, x); }
+        const others = scramble([...seen.keys()].filter((t) => t !== mine && !lookAlike(t, mine)), r).slice(0, size - 1);
+        if (others.length < size - 1) return null;
+        const heard = (t) => {
+          const x = seen.get(t);
+          if (mode === 'en') return { say: x.sayOnly, word: x.prompt, ltr: true };
+          if (mode === 'word') { const w = WORD_ITEMS.find((i) => i.id === x.answer); const v = w && [w.word, wordThe(w)].find((q) => isVoiced(q)); return { say: v ? [v] : null, word: w && w.word }; }
+          const item = PICKS[this.level.table].items.find((i) => i.id === x.answer);
+          return { say: item && item.word && isVoiced(item.word) ? [item.word] : null, word: item && item.word };
+        };
+        return memoryRound([mine, ...others], (t, id) => ({ id, kind: 'thing', thing: t, ...heard(t) }), r, {
+          prompt: MEMORY_Q, key: round.key, detail: round.detail || round.answer, show: null, lang: round.lang,
+          ...(isVoiced(MEMORY_Q) ? { say: [MEMORY_Q] } : { mute: true }),
+        });
+      });
+    }
   }
 
   _make() {
