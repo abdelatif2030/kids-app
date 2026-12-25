@@ -312,6 +312,7 @@ class Game {
           h('div', { class: 'fx-map', style: 'grid-template-columns:repeat(4,calc(var(--u)*17));margin-bottom:calc(var(--u)*4)' }, nodes),
           h('button', { class: 'fx-cbtn', onclick: () => this.startLevel(Math.min(this.save.unlocked, LEVELS.length) - 1) }, '▶ ', t('play')))),
       this._toastEl(),
+      h('div', { style: 'position:absolute;top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3);z-index:5' }, this._mute()),
     );
   }
 

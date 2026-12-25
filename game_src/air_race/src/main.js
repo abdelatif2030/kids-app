@@ -444,6 +444,7 @@ class Game {
           h('button', { class: 'ar-cbtn alt', onclick: () => this.showPostcards() }, '✉️ ', t('postcards'), ' ', num(cardsGot), '/', num(COURSES.length)),
           h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(Math.min(this.save.unlocked, COURSES.length) - 1) }, '▶ ', t('play')))),
       this._toastEl(),
+      this._mute('top:max(calc(var(--u)*2),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3)'),
     );
     // nine courses scroll on a phone: start the list where the child is
     const box = this.layer.querySelector('.ar-courses'), next = box && box.querySelector('.ar-course.next');
