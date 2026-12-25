@@ -154,3 +154,13 @@ test('P2H voices: deep layers speak on open and on finish (world/main.js wiring)
   assert.ok(world.includes('this.voice.setMuted(this.save.muted)'), 'voice follows the sound toggle');
   assert.ok(world.includes('this.voice.dispose()'), 'voice is disposed with the world');
 });
+
+test('pillSpot never prefers the back button when every spot is taken', () => {
+  // a crowded dressing room: a panel on the right, the doll on the left, the top bar on both corners
+  const u = 7.68;
+  const room = [[20, 20, 120, 120, 50], [904, 20, 1004, 120, 50], [360, 20, 640, 90, 50], [480, 130, 1010, 760], [20, 660, 110, 750], [20, 125, 470, 655]];
+  const s = pillSpot(330, 80, 1024, 768, u, room);
+  const ox = Math.max(0, Math.min(s.x + 330, 120) - Math.max(s.x, 20));
+  const oy = Math.max(0, Math.min(s.y + 80, 120) - Math.max(s.y, 20));
+  assert.ok(ox <= 2 || oy <= 2, `pill at ${s.x},${s.y} covers the back button`);
+});
