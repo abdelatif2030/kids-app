@@ -43,6 +43,7 @@ const GROUPS = [
   ['z_cook', 'x_baker', 'x_waiter'], ['z_builder', 'z_carpenter', 'z_engineer', 'x_mechanic', 'wa_electrician', 'wa_plumber'], ['z_painter', 'z_artist'], ['x_gardener', 'z_farmer'], ['x_shopkeeper', 'z_cashier'],
   ['x_sad', 'x_angry', 'x_tired', 'x_scared', 'x_hungry', 'x_thirsty', 'x_sleepy', 'x_shy'], ['x_happy', 'x_proud', 'x_excited', 'x_surprised'],
   ['z_above', 'x_where_on'], ['z_between', 'x_where_next_to_box', 'x_where_next_to_table'], ['z_behind', 'x_where_under'],
+  ['k_well', 'd_well'], ['f_water_can', 'h_wateringcan'], ['h_fence', 'gate_f'], ['b_ring', 'g_ring'], ['d_jar', 'wa_jug', 'y_teapot'], ['b_dock', 'j_bridge'], ['d_oasis', 'y_pond', 'x_lake'],
   ['z_greeting_card', 'envelope', 'c_mailbox'], ['z_eid', 'z_fireworks', 'z_present'],
 ];
 const OF = new Map();
