@@ -78,6 +78,8 @@ flutter:
 
   assets:
     - assets/videos.json
+    - assets/credits/sounds.json
+    - assets/fonts/Tajawal-OFL.txt
     - assets/promo/promo_hashes.json
     - assets/audio/
     - assets/audio/music/

@@ -169,12 +169,14 @@ for await (const line of rl) {
     if (bankAr !== undefined && (s === primary || normAr(bankAr) === normAr(t.ar || t.arz) || normAr(bankAr) === normAr(t.arz))) { stats.bankCovered++; continue; }
     const forms = { en, ar: t.ar, arz: t.arz, de: t.de, fr: t.fr, it: t.it, zh: t.zh };
     if (safety.gloss(s.sense) || Object.entries(forms).some(([k, v]) => safety.blocked(v, k === 'arz' ? 'ar' : k))) { stats.unsafe++; continue; }
+    // the short English meaning is shown to the child as written, so it passes the word filter too (the word itself stays)
+    const shownSense = safety.blocked(s.sense, 'en') ? '' : (s.sense || '').replace(/\s+/g, ' ').slice(0, 48);
     const key = `${en}|${normAr(t.ar || t.arz)}|${t.zh || ''}`;
     if (seen.has(key)) continue;
     seen.add(key);
     // only the English forms the search cannot work out by itself (mouse → mice)
     const irregular = e.forms.filter((f) => /^[a-z]+$/i.test(f) && normLatin(f) !== normLatin(en) && !latinStems(normLatin(f)).includes(normLatin(en))).slice(0, 3);
-    rows.push({ rank: rank + (s === primary ? 0 : 0.5), row: [en, t.ar || '', t.arz || '', t.de || '', t.fr || '', t.it || '', t.zh || '', t.zh ? t.py || '' : '', (s.sense || '').replace(/\s+/g, ' ').slice(0, 48), irregular.join('|'), t.trad || ''] });
+    rows.push({ rank: rank + (s === primary ? 0 : 0.5), row: [en, t.ar || '', t.arz || '', t.de || '', t.fr || '', t.it || '', t.zh || '', t.zh ? t.py || '' : '', shownSense, irregular.join('|'), t.trad || ''] });
   }
 }
 const fromWiktionary = rows.length;
@@ -205,7 +207,7 @@ for (const c of cedict) {
 }
 for (const { c, def, hit } of byEnglish.values()) {
   haveZh.add(c.simp);
-  rows.push({ rank: 30000 + freqZh.get(c.simp), row: [def.replace(/^to /, ''), hit.ar, hit.arz, '', '', '', c.simp, toneMarks(c.num), 'CC-CEDICT', '', c.trad === c.simp ? '' : c.trad] });
+  rows.push({ rank: 30000 + freqZh.get(c.simp), row: [def.replace(/^to /, ''), hit.ar, hit.arz, '', '', '', c.simp, toneMarks(c.num), '', '', c.trad === c.simp ? '' : c.trad] });
 }
 const fromCedict = byEnglish.size;
 
