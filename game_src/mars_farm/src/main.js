@@ -83,7 +83,7 @@ class Game {
   _resize() {
     const r = this.el.getBoundingClientRect();
     this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);

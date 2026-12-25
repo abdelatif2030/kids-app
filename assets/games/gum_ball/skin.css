@@ -7,3 +7,6 @@
 .gb-lv{background:url(skin/lv_open.webp) center/contain no-repeat !important;border:none !important;box-shadow:none !important;color:#7a1a5a !important;text-shadow:none !important}
 .gb-lv.lock{background-image:url(skin/lv_lock.webp) !important;font-size:0 !important;color:transparent !important}
 .gb-lv.lock i,.gb-lv.lock span{display:none !important}
+
+/* short landscape screens: less frame padding, buttons side by side, so the whole menu fits */
+@media (max-height:480px) and (orientation:landscape){.gb-card{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*6) !important;gap:calc(var(--u)*.9) calc(var(--u)*2.5) !important}.gb-card>.gb-btn{min-width:calc(var(--u)*38)}.gb-logo{margin-top:calc(var(--u)*-3) !important}}

@@ -49,7 +49,7 @@ class Game {
     this.loading = h('div', { class: 'ja-loading' }, t('loading'));
     this.root.append(this.loading);
 
-    this.maxDpr = Math.min(window.devicePixelRatio || 1, lowEnd() ? 1.5 : 2);
+    this.maxDpr = Math.min(window.devicePixelRatio || 1, lowEnd() ? 1.25 : 1.5);
     this.dpr = this.maxDpr;
     this.input = { down: false, pressed: false, pointer: null };
     this.mode = 'menu';

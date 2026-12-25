@@ -7,3 +7,6 @@
 .fx-lv{background:url(skin/lv_open.webp) center/contain no-repeat !important;border:none !important;box-shadow:none !important;color:#5a3a1a !important;text-shadow:none !important}
 .fx-lv.lock{background-image:url(skin/lv_lock.webp) !important;font-size:0 !important;color:transparent !important}
 .fx-lv.lock i,.fx-lv.lock span{display:none !important}
+
+/* short landscape screens: less frame padding, buttons side by side, so the whole menu fits */
+@media (max-height:480px) and (orientation:landscape){.fx-card{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*6) !important;gap:calc(var(--u)*.9) calc(var(--u)*2.5) !important}.fx-card>.fx-btn{min-width:calc(var(--u)*38)}.fx-logo{margin-top:calc(var(--u)*-3) !important}}

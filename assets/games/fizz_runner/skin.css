@@ -10,3 +10,6 @@
 .fz-lv{background:url(skin/lv_open.webp) center/contain no-repeat !important;border:none !important;box-shadow:none !important;color:#3a2a6a !important;text-shadow:none !important}
 .fz-lv.lock{background-image:url(skin/lv_lock.webp) !important;font-size:0 !important;color:transparent !important}
 .fz-lv.lock i,.fz-lv.lock span{display:none !important}
+
+/* short landscape screens: less frame padding, buttons side by side, so the whole menu fits */
+@media (max-height:480px) and (orientation:landscape){.fz-card{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*6) !important;gap:calc(var(--u)*.9) calc(var(--u)*2.5) !important}.fz-card>.fz-btn{min-width:calc(var(--u)*38)}.fz-logo{margin-top:calc(var(--u)*-3) !important}}

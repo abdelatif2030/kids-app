@@ -223,7 +223,7 @@ class World {
   _save() { this.post({ type: 'save', save: this.save }); }
 
   _open(level) {
-    music.unlock(); music.tap(); music.sfx('door_open_chime', 0.7); music.ambient('play'); music.mode = 'play';
+    music.unlock(); music.tap(); music.sfx('magic_sparkle', 0.7, `${this.base}../little_princess_dress/`); music.ambient('play'); music.mode = 'play';
     const box = h('div', { class: 'gw-game' });
     this.root.append(box);
     const cfg = { ...this.config, base: `${this.base}../${level.folder}/`, bag: this.save.bag };
