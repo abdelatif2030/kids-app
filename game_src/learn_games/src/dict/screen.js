@@ -5,7 +5,8 @@
 import { h } from '../kit/shell.js';
 import { artFileOf } from '../kit/actors.js';
 import { colorOf } from '../letters/colors.js';
-import { searchHits, mergeHits, normAr, findSentences, fixTaMarbuta } from './search.js';
+import { searchHits, mergeHits, normAr, findSentences, fixTaMarbuta, sentenceKey } from './search.js';
+import { createTatoeba } from './tatoeba.js';
 import { machineBlock, listenRow, clipsOf, warmUp } from './machine.js';
 import { createBigDict } from './big.js';
 import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
@@ -188,6 +189,9 @@ export function openDictionary(game, lang) {
   let words = null; // every Arabic word the app knows, for the ه/ة fix before translating
   const known = () => words || (words = new Set(entries.flatMap((e) => String(e.ar || '').replace(/[\u064B-\u0652]/g, '').split(/\s+/))));
   let typing = 0;
+  const tatoeba = createTatoeba();
+  const human = new Map(); // «from|sentence» → the row translated by a person (null: not there); asked after a pause in typing
+  let wait1 = 0;
   /** What was typed as a sentence: the ready translation when the app has that very sentence, else the on-device translator (the whole
    *  sentence, never word by word: owner 2026-12-24), then the ready sentences close to it. */
   const sentenceBlocks = (q, found) => {
@@ -197,7 +201,25 @@ export function openDictionary(game, lang) {
     const from = detect(q, lang === 'ar' ? undefined : lang);
     if (lang === 'ar' && from === 'ar') return [];
     if (!pairs.get(from) || !pairs.get(from).length) pairs.set(from, sentencePairs(from, lang));
-    const ready = findSentences(pairs.get(from), q, 6, !sentence).filter((x) => sentence || x.exact);
+    let ready = findSentences(pairs.get(from), q, 6, !sentence).filter((x) => sentence || x.exact);
+    // no ready sentence of ours: the same sentence translated by a person, when the big files have it
+    if (sentence && !(ready.length && ready[0].exact)) {
+      const want = from === 'ar' ? (lang === 'ar' ? 'en' : lang) : from;
+      const key = `${from}|${sentenceKey(q)}`;
+      if (!human.has(key)) {
+        clearTimeout(wait1);
+        wait1 = setTimeout(async () => {
+          const row = await tatoeba.find(q, from);
+          human.set(key, row);
+          if (row && input.isConnected && input.value.trim() === q) run();
+        }, 350);
+      }
+      const r = human.get(key);
+      const out = r && r[lang === 'ar' ? want : lang];
+      // the big line is the translation: the Arabic when the section's language (or Arabic) was asked back, else [out]
+      const shown = r && (from === 'ar' || !(from === lang || lang === 'ar') ? out : r.ar);
+      if (shown && out) ready = [{ ar: r.ar, text: r[want], out, exact: true }, ...ready];
+    }
     // a single word the app knows gets its word card; only a whole ready sentence («بحبك») or an unknown word goes further
     if (!sentence && found && !ready.length) return [];
     // the translation (the other side from what was typed) is the big line
@@ -206,7 +228,7 @@ export function openDictionary(game, lang) {
     const sides = (x) => {
       const other = lang === 'ar' ? from : lang;
       return [{ t: x.ar, lang: 'ar' }, { t: x.out, lang: other }, ...(from !== 'ar' && from !== other ? [{ t: x.text, lang: from }] : [])]
-        .filter((p) => clipsOf(sh, p.t, p.lang));
+        .filter((p) => p.t && clipsOf(sh, p.t, p.lang));
     };
     const row = (x) => h('button', { class: 'dc-row', onclick: () => speak(sides(x).flatMap((p) => clipsOf(sh, p.t, p.lang).parts.map((t) => ({ t, lang: p.lang })))) },
       h('span', { dir: 'auto' }, from === 'ar' || !same ? x.out : x.ar), h('small', { dir: 'auto' }, from === 'ar' || !same ? x.ar : x.text), sides(x).length ? h('i', {}, '🔊') : null);
