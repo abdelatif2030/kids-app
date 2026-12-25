@@ -21,5 +21,12 @@
     hero.style.opacity = up && heroOk && window.innerWidth / window.innerHeight > 1.5 ? '1' : '0';
     busy = false;
   }
-  new MutationObserver(function () { sync(); }).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+  // games move bars and sticks by style every frame: after a quiet moment at once, otherwise at most ten times a second
+  var last = -1e9, due = 0;
+  function run() { due = 0; last = performance.now(); sync(); }
+  new MutationObserver(function () {
+    if (due) return;
+    var wait = 100 - (performance.now() - last);
+    if (wait <= 0) run(); else due = setTimeout(run, wait);
+  }).observe(host, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
 })();
