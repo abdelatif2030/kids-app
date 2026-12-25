@@ -425,9 +425,10 @@ export class LevelPlay {
         const at = age <= 5 ? 0 : Math.floor(r() * chars.length);
         const alphabet = mode === 'en' ? LATIN : LETTERS.map((l) => l.ch);
         const spoken = w ? [w.word, wordThe(w)].find((t) => isVoiced(t)) : null;
+        const ask = isVoiced(MISSING_Q) ? [{ t: MISSING_Q, lang: 'ar' }] : []; // said before the word once it is recorded
         const heard = mode === 'en'
-          ? { say: round.sayOnly, sayAll: round.sayAll, sayOnly: round.sayOnly, retry: round.retry, rewardSay: round.rewardSay, arWord: round.arWord, lang: round.lang, ltr: true }
-          : { ...(spoken ? { say: [spoken] } : { mute: true }), ...sayInstead(wordReward(w), w, 'rewardSay') };
+          ? { say: [...ask, ...round.sayOnly], sayAll: round.sayAll, sayOnly: round.sayOnly, retry: round.retry, rewardSay: round.rewardSay, arWord: round.arWord, lang: round.lang, ltr: true }
+          : { ...(spoken ? { say: [...ask.map((a) => a.t), spoken] } : { mute: true }), ...sayInstead(wordReward(w), w, 'rewardSay') };
         return missingRound(chars, at, nOpt, alphabet, letterTile, r, { prompt: MISSING_Q, key: round.key, detail: round.detail || round.answer, word: noun, show: { type: 'thing', thing }, reward: mode === 'en' ? round.reward : wordReward(w), ...heard });
       });
     }
