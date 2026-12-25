@@ -458,8 +458,6 @@ y_dump_truck|7|vehicles|قَلَّاب
 y_crane_truck|6|vehicles|وِنْش
 y_cement_mixer|7|vehicles|خَلَّاطِة أَسْمَنْت|خلاطة الأسمنت|خَلَّاطِة الأَسْمَنْت
 y_ship|4|vehicles|سَفِينَة
-y_scooter|5|vehicles|سْكُوتَر
-y_tricycle|6|vehicles|دَرَّاجَة بِثَلَاث عَجَلَات
 wa_van|5|vehicles|مِيكْرُوبَاص
 car|3|vehicles|عَرَبِيَّة
 bus|3|vehicles|أُتُوبِيس

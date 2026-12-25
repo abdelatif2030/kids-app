@@ -10,7 +10,7 @@ The same lists as CSV (file_name,lang,type,text): `D:/dev-work/instinct_req_1225
 
 | language | clips | what |
 |---|---|---|
-| Arabic (Egyptian, child-friendly voice) | 1495 | 527 first letter question, 527 right answer, 1 word, 440 where question |
+| Arabic (Egyptian, child-friendly voice) | 1489 | 525 first letter question, 525 right answer, 1 word, 438 where question |
 | Chinese | 29 | 29 number sentence |
 
 Record first: Arabic `where question` (the question the child hears), then `right answer`, then `first letter question`.
@@ -172,7 +172,6 @@ Record first: Arabic `where question` (the question the child hears), then `righ
 | f80ea9ad.mp3 | first letter question | إيه الحرف الأول في كلمة دب قطبي؟ |
 | 3482b9a9.mp3 | first letter question | إيه الحرف الأول في كلمة دباسة؟ |
 | 9c4daae0.mp3 | first letter question | إيه الحرف الأول في كلمة دبور؟ |
-| 27e5cdd2.mp3 | first letter question | إيه الحرف الأول في كلمة دراجة بثلاث عجلات؟ |
 | a2c7639b.mp3 | first letter question | إيه الحرف الأول في كلمة دراع؟ |
 | ba47efba.mp3 | first letter question | إيه الحرف الأول في كلمة دربكة؟ |
 | 013fc2b1.mp3 | first letter question | إيه الحرف الأول في كلمة درج؟ |
@@ -236,7 +235,6 @@ Record first: Arabic `where question` (the question the child hears), then `righ
 | cc2036a3.mp3 | first letter question | إيه الحرف الأول في كلمة سفينة غارقة؟ |
 | 65571eb7.mp3 | first letter question | إيه الحرف الأول في كلمة سفينة؟ |
 | f6976305.mp3 | first letter question | إيه الحرف الأول في كلمة سكر؟ |
-| 40b390f6.mp3 | first letter question | إيه الحرف الأول في كلمة سكوتر؟ |
 | 1b456e35.mp3 | first letter question | إيه الحرف الأول في كلمة سكينة؟ |
 | f7e94f45.mp3 | first letter question | إيه الحرف الأول في كلمة سلطة؟ |
 | 46a85a79.mp3 | first letter question | إيه الحرف الأول في كلمة سلم؟ |
@@ -699,7 +697,6 @@ Record first: Arabic `where question` (the question the child hears), then `righ
 | 9df46db6.mp3 | right answer | الدال زي دب قطبي |
 | b2747c1a.mp3 | right answer | الدال زي دباسة |
 | 2875e25b.mp3 | right answer | الدال زي دبور |
-| 761ddc29.mp3 | right answer | الدال زي دراجة بثلاث عجلات |
 | 59b957fc.mp3 | right answer | الدال زي دراع |
 | 8d515e7d.mp3 | right answer | الدال زي دربكة |
 | 7b491be2.mp3 | right answer | الدال زي درج |
@@ -763,7 +760,6 @@ Record first: Arabic `where question` (the question the child hears), then `righ
 | 54be21c4.mp3 | right answer | السين زي سفينة |
 | 9aa4b3f8.mp3 | right answer | السين زي سفينة غارقة |
 | b5921442.mp3 | right answer | السين زي سكر |
-| 210a0bc5.mp3 | right answer | السين زي سكوتر |
 | f8a64a32.mp3 | right answer | السين زي سكينة |
 | a2fc2412.mp3 | right answer | السين زي سلطة |
 | f743cf5a.mp3 | right answer | السين زي سلم |
@@ -1194,7 +1190,6 @@ Record first: Arabic `where question` (the question the child hears), then `righ
 | b431acbf.mp3 | where question | فين الدب القطبي؟ |
 | b87254d7.mp3 | where question | فين الدباسة؟ |
 | 07e931f6.mp3 | where question | فين الدبور؟ |
-| 7967e780.mp3 | where question | فين الدراجة بثلاث عجلات؟ |
 | 990e7db5.mp3 | where question | فين الدراع؟ |
 | 6820ecb4.mp3 | where question | فين الدربكة؟ |
 | 8d0bf18f.mp3 | where question | فين الدرج؟ |
@@ -1241,7 +1236,6 @@ Record first: Arabic `where question` (the question the child hears), then `righ
 | 26af375d.mp3 | where question | فين السعيد؟ |
 | 0971dd7d.mp3 | where question | فين السفينة؟ |
 | e99000d7.mp3 | where question | فين السكر؟ |
-| 689bd71c.mp3 | where question | فين السكوتر؟ |
 | dfffc57f.mp3 | where question | فين السكينة؟ |
 | 0351e2f7.mp3 | where question | فين السلطة؟ |
 | bb719d6f.mp3 | where question | فين السلم؟ |

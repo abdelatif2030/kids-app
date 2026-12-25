@@ -38,7 +38,7 @@ const SEEN = ['y_football', 'z_the_pyramids', 'x_astronaut',
   'z_felucca', 'z_camel_ride', 'z_siwa_oasis'];
 for (const t of SEEN) AROUND.add(t);
 // pictures that do not match their word, or are too badly cut
-const BAD = new Set(['y_jelly', 'y_omelette', 'y_boiled_egg', 'y_motorbike']);
+const BAD = new Set(['y_jelly', 'y_omelette', 'y_boiled_egg', 'y_motorbike', 'y_scooter', 'y_tricycle']);
 
 const LANGS = ['en', 'de', 'fr', 'it'];
 const BASE = { en: json('english/words.json'), de: json('german/words.json'), fr: json('french/words.json'), it: json('italian/words.json') };

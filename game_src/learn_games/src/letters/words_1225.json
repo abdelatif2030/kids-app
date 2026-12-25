@@ -427,8 +427,6 @@
 {"id":"y_crane_truck","thing":"y_crane_truck","letter":"waaw","word":"ونش","wd":"وِنْش","the":"الونش","thed":"الوِنْش","say":"ونش","age":6,"topic":"vehicles"},
 {"id":"y_cement_mixer","thing":"y_cement_mixer","letter":"khaa","word":"خلاطة أسمنت","wd":"خَلَّاطِة أَسْمَنْت","the":"خلاطة الأسمنت","thed":"خَلَّاطِة الأَسْمَنْت","say":"خلاطة أسمنت","age":7,"topic":"vehicles"},
 {"id":"y_ship","thing":"y_ship","letter":"seen","word":"سفينة","wd":"سَفِينَة","the":"السفينة","thed":"السَّفِينَة","say":"سفينة","age":4,"topic":"vehicles"},
-{"id":"y_scooter","thing":"y_scooter","letter":"seen","word":"سكوتر","wd":"سْكُوتَر","the":"السكوتر","thed":"السْكُوتَر","say":"سكوتر","age":5,"topic":"vehicles"},
-{"id":"y_tricycle","thing":"y_tricycle","letter":"dal","word":"دراجة بثلاث عجلات","wd":"دَرَّاجَة بِثَلَاث عَجَلَات","the":"الدراجة بثلاث عجلات","thed":"الدَّرَّاجَة بِثَلَاث عَجَلَات","say":"دراجة بثلاث عجلات","age":6,"topic":"vehicles"},
 {"id":"wa_van","thing":"wa_van","letter":"meem","word":"ميكروباص","wd":"مِيكْرُوبَاص","the":"الميكروباص","thed":"المِيكْرُوبَاص","say":"ميكروباص","age":5,"topic":"vehicles"},
 {"id":"car","thing":"car","letter":"ayn","word":"عربية","wd":"عَرَبِيَّة","the":"العربية","thed":"العَرَبِيَّة","say":"عربية","age":3,"topic":"vehicles"},
 {"id":"bus","thing":"bus","letter":"alef","word":"أتوبيس","wd":"أُتُوبِيس","the":"الأتوبيس","thed":"الأُتُوبِيس","say":"أتوبيس","age":3,"topic":"vehicles"},
