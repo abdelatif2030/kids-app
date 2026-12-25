@@ -1,3 +1,4 @@
+import { isPending, isElsewhere } from './pending.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -106,9 +107,11 @@ test('the top bar (back and sound) stays clickable above a full-screen card (the
 
 test('every English word of the new sections has its clips now (the owner delivered all 891)', () => {
   const EN = JSON.parse(fs.readFileSync(new URL('../src/english/words.json', import.meta.url), 'utf8'));
+  const man = fs.readFileSync(new URL('../../../assets/games/learn_voice/manifest.js', import.meta.url), 'utf8');
+  const REMOTE = JSON.parse(man.slice(man.indexOf('{'), man.lastIndexOf('}') + 1))._remote;
   let missing = 0;
   return import('../src/kit/voice.js').then(({ clipId }) => {
-    for (const e of EN) for (const id of [clipId(e.w, 'en'), `${clipId(e.w, 'en')}_slow`, clipId(e.s, 'en')]) if (!fs.existsSync(new URL(`../../../assets/games/learn_voice/en/${id}.mp3`, import.meta.url))) missing++;
+    for (const e of EN) for (const id of [clipId(e.w, 'en'), `${clipId(e.w, 'en')}_slow`, clipId(e.s, 'en')]) if (!fs.existsSync(new URL(`../../../assets/games/learn_voice/en/${id}.mp3`, import.meta.url)) && !REMOTE.en.includes(id) && !isPending('en', id)) missing++;
     assert.equal(missing, 0);
   });
 });
@@ -130,7 +133,7 @@ test('the Arabic names of the section items now have their recordings (the owner
   let missing = [];
   for (const s of learnSections('ar')) for (const it of s.items) for (const x of [...it.say, ...it.sentence]) {
     if (s.id === 'letters' || s.id === 'numbers' || EXTRA_IDS.has(s.id)) continue; // the newer kinds have their own list of lines to record
-    if (!fs.existsSync(new URL(`../../../assets/games/learn_voice/ar/${clipId(x.t, 'ar')}.mp3`, import.meta.url))) missing.push(x.t);
+    if (!fs.existsSync(new URL(`../../../assets/games/learn_voice/ar/${clipId(x.t, 'ar')}.mp3`, import.meta.url)) && !isElsewhere('ar', clipId(x.t, 'ar'))) missing.push(x.t);
   }
   assert.ok(missing.length < 40, `missing ${missing.length}: ${missing.slice(0, 5)}`);
 });

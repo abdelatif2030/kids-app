@@ -145,12 +145,8 @@ class _WebGameScreenState extends State<WebGameScreen> {
           }
         }
       case 'speak':
-        final text = msg['text'];
-        if (text is String && text.isNotEmpty && text.length <= 200) {
-          // the games' words are Egyptian Arabic: an Egyptian voice when the device has one (docs/LEARNING_GAMES_REBUILD.md)
-          // and the games' brighter, child-like voice (owner request), kept clear
-          AppAudio.say(text, lang: msg['lang'] == 'en' ? 'en' : msg['lang'] == 'de' ? 'de' : msg['lang'] == 'fr' ? 'fr' : msg['lang'] == 'it' ? 'it' : 'ar-EG', slow: msg['slow'] == true, childVoice: true);
-        }
+        // Owner rule (2026-12-25): a line without a recording stays silent, the phone's own voice never stands in.
+        break;
       case 'round':
       case 'points': // a finished level of the learning world (LearnBridge checks the values)
       case 'complete':

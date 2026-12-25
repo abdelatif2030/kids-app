@@ -1,3 +1,4 @@
+import { isElsewhere } from './pending.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -25,7 +26,7 @@ test('every question and every sentence said after a right answer has a clip and
         for (const t of [r.mute || (r.say && !r.read?.length) ? null : r.prompt, ...(r.mute ? [] : r.say || []), ...(r.rewardSay || [r.reward]), ...(r.read || [])]) { // only what is SPOKEN needs a clip: a mute prompt, or a prompt replaced by say, is only written
           if (!t) continue;
           if (!byText.has(t)) { missing.add(t); continue; }
-          if (!existsSync(new URL(`${byText.get(t)}.mp3`, CLIPS))) noClip.add(t);
+          if (!existsSync(new URL(`${byText.get(t)}.mp3`, CLIPS)) && !isElsewhere('ar', byText.get(t))) noClip.add(t);
           if (!tashkeel[t]) noMarks.add(t);
           else if (!/[ً-ْ]/.test(tashkeel[t])) noMarks.add(t);
         }

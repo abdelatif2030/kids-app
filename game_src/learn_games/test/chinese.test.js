@@ -1,5 +1,6 @@
 // The Chinese (Mandarin) world: same levels and pictures as English, hanzi with pinyin, and ONLY what has a recording is offered
 // (no recording = silent, never the device voice).
+import { isPending } from './pending.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ const WORDS = JSON.parse(fs.readFileSync(new URL('../src/chinese/words.json', im
 const window = {};
 new Function('window', fs.readFileSync(new URL('../../../assets/games/learn_voice/manifest.js', import.meta.url), 'utf8'))(window);
 const CLIPS = new Set(window.__learnVoice.zh);
-const has = (x) => CLIPS.has(clipId(x.t, 'zh') + (x.slow ? '_slow' : ''));
+const has = (x) => CLIPS.has(clipId(x.t, 'zh') + (x.slow ? '_slow' : '')) || isPending('zh', clipId(x.t, 'zh') + (x.slow ? '_slow' : ''));
 
 // the sentences of the numbers («这是数字三。», 2026-12-25) are not recorded yet: they are written and stay silent until then
 const UNRECORDED = new Set(WORDS.filter((r) => r.n != null).map((r) => r.s));

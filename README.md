@@ -11,7 +11,19 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 
 ---
 
-## 0. WHERE WE ARE (live log, update after every finished item; last update 2026-12-24)
+## 0. WHERE WE ARE (live log, update after every finished item; last update 2026-12-25 07:45)
+
+### Done on 2026-12-25 (night and morning)
+- **Voices:** two batches from Instinct installed (4965 + 145 clips). New clips are **streamed** from the media storage, not bundled (size rule): their ids are in `tools/game_voice/remote.json` and `_remote` in the manifest. Texts still waiting for a recording are in `tools/game_voice/pending.json`; they stay **silent** (the learning games' device-voice fallback is now ignored by the app). Priority list for Instinct: `ranked/batch_000b.csv` in Drive.
+- **Learning games:** new play types (missing letter, picture memory, listen and pick), a review game for what the child missed, three stages in eight games.
+- **Dictionary:** search fixed and checked with 316 everyday words in all languages (11 750 queries), 97 text corrections, rebuilt imported dictionary (16 835 entries) on the storage.
+- **Proofreading:** 150 broken sentences fixed in five languages.
+- **Fun games:** no device voice, audio starts after the first tap, layout fixes.
+- **Content credits** screen in Parent settings.
+- **Cartoon series:** two episodes «زعتر وصحابه» are live. Open question to Instinct: whether this is the series it also calls «نطة نطة والأصحاب» (no series cover made until the name is settled).
+- **Waiting for the owner:** Amr's English series «Sniggleboo» is **not** added: no written consent from Amr, the files are view-only on Amr's Drive, no full portrait versions, no episode 10, no logo.
+- Educational videos: the 32 planned lessons are all made and already in the app.
+- Night log: `docs/NIGHT_PLAN_2026-12-25.md`.
 
 ### Done on 2026-12-24
 - **Letters game:** new levels «المس واسمع», money and doubles, half past and quarter hours, «اقرا الجملة», tens and ones, times table, change from a purchase, long vowels («المدود») and tanween. 40 Arabic levels.

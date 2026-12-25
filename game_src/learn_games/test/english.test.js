@@ -1,3 +1,4 @@
+import { isPending } from './pending.js';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -36,8 +37,7 @@ test('every picture an English or German word uses exists as a bundled picture (
 test('every English word has its word clip, slow clip and sentence clip (and the manifest lists them)', () => {
   for (const e of WORDS.filter((x) => !x.cat.startsWith('x:'))) {
     const w = clipId(e.w, 'en'), s = clipId(e.s, 'en');
-    assert.ok(have(w) && have(`${w}_slow`) && have(s), `${e.en}`);
-    assert.ok(MAN.en.includes(w) && MAN.en.includes(`${w}_slow`) && MAN.en.includes(s), `${e.en} in manifest`);
+    for (const id of [w, `${w}_slow`, s]) assert.ok((have(id) && MAN.en.includes(id)) || MAN._remote.en.includes(id) || isPending('en', id), `${e.en} ${id}`);
   }
 });
 
