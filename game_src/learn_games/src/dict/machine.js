@@ -69,8 +69,9 @@ export function machineBlock(sh, text, from, to, live) {
     if (!live()) return;
     try {
       const tr = await translator(dir);
-      // one question per language: both directions come together
-      const pairs = [[from, to], [to, from]];
+      // one question per language: both directions come together with Arabic; between two other languages only the way asked (four models
+      // would be about 100 MB)
+      const pairs = from === 'ar' || to === 'ar' ? [[from, to], [to, from]] : [[from, to]];
       if (!(await tr.pendingBytes(from, to))) { if (live()) await show(tr); return; }
       const mb = Math.ceil((await total(tr, pairs)) / 1e6);
       if (!live()) return;
