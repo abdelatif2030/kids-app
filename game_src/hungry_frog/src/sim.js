@@ -28,6 +28,10 @@ export const LEVELS = [
   { id: 4, ar: 'بركة القمر', en: 'Moonlit Pond', start: 20, evolve: 80, boss: 130, kinds: ['mosquito', 'dragonfly', 'dragonfly', 'fish', 'fish', 'frog', 'snake', 'frog'], heron: true, bossKind: 'bigbo2', bossPower: 190, bossHp: 110 },
   { id: 5, ar: 'مستنقع الزمرد', en: 'Emerald Fen', start: 30, evolve: 110, boss: 180, kinds: ['dragonfly', 'fish', 'fish', 'fish', 'frog', 'snake', 'snake', 'snake'], heron: true, bossKind: 'snake2', bossPower: 260, bossHp: 130 },
   { id: 6, ar: 'بحيرة الأساطير', en: 'Legend Lake', start: 40, evolve: 150, boss: 250, kinds: ['dragonfly', 'fish', 'fish', 'frog', 'frog', 'snake', 'snake', 'beetle'], heron: true, bossKind: 'heron2', bossPower: 360, bossHp: 160 },
+  // 2026-12-25: three further ponds. The bosses return stronger; `bite` makes every meal count for more so a pond is not a long chore.
+  { id: 7, ar: 'بركة اللوتس', en: 'Lotus Pond', start: 45, evolve: 180, boss: 320, bite: 1.15, kinds: ['mosquito', 'dragonfly', 'fish', 'fish', 'frog', 'frog', 'snake', 'beetle'], heron: true, bossKind: 'bigbo2', bossPower: 460, bossHp: 180 },
+  { id: 8, ar: 'مستنقع الفجر الذهبي', en: 'Golden Dawn Marsh', start: 55, evolve: 230, boss: 400, bite: 1.3, kinds: ['dragonfly', 'dragonfly', 'fish', 'fish', 'frog', 'snake', 'snake', 'mosquito'], heron: true, bossKind: 'snake2', bossPower: 570, bossHp: 200 },
+  { id: 9, ar: 'عرش الضفادع', en: 'The Frog Throne', start: 65, evolve: 280, boss: 490, bite: 1.45, kinds: ['dragonfly', 'fish', 'fish', 'frog', 'frog', 'snake', 'snake', 'beetle'], heron: true, bossKind: 'heron2', bossPower: 690, bossHp: 220 },
 ];
 
 export const BOSS = {
@@ -309,7 +313,7 @@ export class Pond {
     this.combo = this.comboT > 0 ? this.combo + 1 : 1;
     this.comboT = 2.2;
     const bonus = (air ? 1 : 0) + (this.combo >= 3 ? 1 : 0);
-    f.power += gainOf(c.v) + bonus;
+    f.power += Math.round(gainOf(c.v) * (this.level.bite || 1)) + bonus;
     this.eaten++;
     this.drops += 1 + Math.floor(c.v / 5);
     this.events.push({ type: 'eat', kind: c.kind, v: c.v, bonus, air, combo: this.combo, power: f.power });

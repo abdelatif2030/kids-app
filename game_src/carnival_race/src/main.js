@@ -17,6 +17,10 @@ import { setLang, getLang, t, num, name, ordinal } from './i18n.js';
 import { CSS, h, ANIMAL_EMOJI, ITEM_EMOJI, TRACK_EMOJI, TRACK_BG } from './ui.js';
 import { Sound } from './audio.js';
 
+/** Each racer's 3D kart and the painted bumper car that stands in when the kart does not load. */
+const KART_OF = { raccoon: 'kart-oobi', bunny: 'kart-oodi', cat: 'kart-ooli', bear: 'kart-oopi', fox: 'kart-oozi', panda: 'kart-oobi' };
+const BUMPER_OF = { raccoon: 'bumper_mouse', bunny: 'bumper_bunny', cat: 'bumper_cat', bear: 'bumper_bear', fox: 'bumper_fox', panda: 'bumper_panda' };
+
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const damp = (k, dt) => 1 - Math.exp(-k * dt);
 
@@ -110,7 +114,13 @@ class Game {
     this.goodWindows = 0;
     this.clock = new THREE.Clock();
     this.pics = null; this.glbs = null;
-    Promise.all([this._loadFonts(), loadGLBs(GLTFLoader, this.base, ['kart-oobi', 'kart-oodi', 'kart-ooli', 'kart-oopi', 'kart-oozi']).then((g) => { this.glbs = g; }), loadSprites(THREE, this.base, ['bumper_mouse', 'bumper_bunny', 'bumper_cat', 'bumper_bear', 'bumper_fox', 'bumper_panda']).then((sp) => { this.pics = sp; })]).then(() => {
+    // the painted bumper cars are only the stand-in for a 3D kart that did not load, so only those are downloaded
+    const karts = loadGLBs(GLTFLoader, this.base, ['kart-oobi', 'kart-oodi', 'kart-ooli', 'kart-oopi', 'kart-oozi']).then((g) => {
+      this.glbs = g;
+      const missing = Object.entries(KART_OF).filter(([, k]) => !g[k]).map(([id]) => BUMPER_OF[id]);
+      return missing.length ? loadSprites(THREE, this.base, missing).then((sp) => { this.pics = sp; }) : null;
+    });
+    Promise.all([this._loadFonts(), karts]).then(() => {
       this._buildShowcase();
       this.loading.remove();
       this.showMenu();
@@ -193,9 +203,9 @@ class Game {
   _carModel(racerId) {
     const r = RACERS.find((x) => x.id === racerId) ?? RACERS[0];
     // the painted bumper car (animal driver seen from behind) when its picture is there; it always faces the camera
-    const KART = { raccoon: 'kart-oobi', bunny: 'kart-oodi', cat: 'kart-ooli', bear: 'kart-oopi', fox: 'kart-oozi', panda: 'kart-oobi' }[r.id];
+    const KART = KART_OF[r.id];
     if (this.glbs && this.glbs[KART]) return makeGlbKart(THREE, this.glbs[KART], r, 2.7); // real 3D kart with the animal's head (Kenney, CC0)
-    const key = { raccoon: 'bumper_mouse', bunny: 'bumper_bunny', cat: 'bumper_cat', bear: 'bumper_bear', fox: 'bumper_fox', panda: 'bumper_panda' }[r.id];
+    const key = BUMPER_OF[r.id];
     const pic = this.pics && this.pics[key];
     if (pic) { const v = makeBillboardVehicle(THREE, { c: pic }, 2.5); return v.root; }
     return mergeByMaterial(makeBumperCar(r));

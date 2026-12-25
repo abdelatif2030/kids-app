@@ -79,7 +79,7 @@ const CSS = `
 .sc-init div{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6)}
 .sc-init button{font-family:inherit;font-weight:900;border:calc(var(--u)*.5) solid #1d2a4a;background:#fff;border-radius:calc(var(--u)*1.6);width:calc(var(--u)*10);height:calc(var(--u)*7);font-size:calc(var(--u)*3.4);cursor:pointer}
 .sc-init span{font-weight:900;font-size:calc(var(--u)*10);color:#e8503a;-webkit-text-stroke:calc(var(--u)*.5) #1d2a4a;paint-order:stroke fill}
-.sc-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*26);transform:translateX(-50%);z-index:30;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
+.sc-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*26);transform:translateX(-50%);z-index:30;min-height:44px;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
 .sc-toast{display:flex;align-items:center;gap:calc(var(--u)*2)}
 .sc-toast .pip{flex:none;width:calc(var(--u)*8.5);height:calc(var(--u)*8.5);border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#c8222a);border:calc(var(--u)*.5) solid #1d2a4a;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4.6)}
 .sc-ach{position:absolute;left:50%;top:calc(max(calc(var(--u)*1.5),env(safe-area-inset-top)) + var(--u)*13);transform:translateX(-50%) translateY(calc(var(--u)*-2));background:linear-gradient(180deg,#3a4a7a,#1d2a4a);border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*.8) calc(var(--u)*3.4);color:#ffd23a;font-weight:900;font-size:calc(var(--u)*3);text-align:center;opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-shadow:0 calc(var(--u)*.6) 0 rgba(0,0,0,.35)}
@@ -180,7 +180,7 @@ class Game {
     const r = this.el.getBoundingClientRect();
     this.cw = r.width || window.innerWidth;
     this.ch = r.height || window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr);
     this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch * 0.62) / 100;

@@ -100,7 +100,7 @@ export const CSS = `
 .sr-btn{font-family:inherit;font-weight:900;font-size:calc(var(--u)*5.2);color:#fff;border:none;border-radius:999px;padding:calc(var(--u)*1.6) calc(var(--u)*6);min-height:max(50px,calc(var(--u)*11.5));cursor:pointer;background:linear-gradient(180deg,#ff9a4a,#e8582a);box-shadow:0 calc(var(--u)*.9) 0 #a83a14,inset 0 calc(var(--u)*.5) 0 rgba(255,255,255,.35);width:100%}
 .sr-btn.alt{background:linear-gradient(180deg,#5a8ae8,#2a5ac8);box-shadow:0 calc(var(--u)*.9) 0 #1a3a8a;font-size:calc(var(--u)*4.4)}
 .sr-btn:active{transform:translateY(calc(var(--u)*.5))}
-.sr-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*32);transform:translateX(-50%);z-index:30;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
+.sr-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*32);transform:translateX(-50%);z-index:30;min-height:44px;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
 
 .land .sr-chips{display:grid;grid-template-columns:1fr 1fr;align-items:start}
 .land .sr-chips{gap:calc(var(--u)*.8);max-width:calc(var(--u)*80);max-height:calc(100% - var(--u)*53 - 6px);overflow-y:auto;overflow-x:hidden}

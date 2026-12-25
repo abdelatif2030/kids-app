@@ -55,11 +55,13 @@ export const deepFor = (id) => DEEP_LAYERS.find((d) => d.id === id) || null;
  * Pure placement rule: try anchor spots in order (bottom-left first, so rooms
  * where it is free keep the familiar spot) and take the first with zero overlap
  * against the room's visible button rects; if every anchor is covered, take the
- * least-covered one. btns = [left, top, right, bottom] in root coordinates. */
+ * least-covered one. btns = [left, top, right, bottom, weight] in root coordinates;
+ * the room's top bar (back, places) weighs heavily so it is the last thing covered. */
 export function pillSpot(pw, ph, W, H, u, btns) {
   const cands = [
     [3 * u, H - 2 * u - ph], [(W - pw) / 2, 2 * u], [(W - pw) / 2, 10.5 * u], [3 * u, 10.5 * u], [W - 3 * u - pw, 10.5 * u],
     [2 * u, H * 0.44], [W - 2 * u - pw, H * 0.44], [(W - pw) / 2, H - 2 * u - ph], [W - 3 * u - pw, H - 2 * u - ph],
+    [3 * u, 18 * u], [3 * u, H * 0.62], [3 * u, H - 16 * u - ph],
   ];
   let best = null;
   for (const [x, y] of cands) {
@@ -67,7 +69,7 @@ export function pillSpot(pw, ph, W, H, u, btns) {
     for (const b of btns) {
       const ox = Math.max(0, Math.min(x + pw, b[2]) - Math.max(x, b[0]));
       const oy = Math.max(0, Math.min(y + ph, b[3]) - Math.max(y, b[1]));
-      if (ox > 2 && oy > 2) area += ox * oy;
+      if (ox > 2 && oy > 2) area += ox * oy * (b[4] || 1);
     }
     if (!best || area < best.area) best = { x, y, area };
     if (area === 0) break;
@@ -223,7 +225,9 @@ class World {
   _save() { this.post({ type: 'save', save: this.save }); }
 
   _open(level) {
-    music.unlock(); music.tap(); music.sfx('door_open_chime', 0.7); music.ambient('play'); music.mode = 'play';
+    music.unlock(); music.tap(); music.sfx('magic_sparkle', 0.7, `${this.base}../little_princess_dress/`); music.ambient('play'); music.mode = 'play';
+    // the hub goes out of sight under the room: its own back and sound buttons could otherwise sit on the room's ones
+    if (this.hub) this.hub.style.visibility = 'hidden';
     const box = h('div', { class: 'gw-game' });
     this.root.append(box);
     const cfg = { ...this.config, base: `${this.base}../${level.folder}/`, bag: this.save.bag };
@@ -263,7 +267,7 @@ class World {
         box.querySelectorAll('button, .gk-title, .dr-doll, .sl-girl, .pt-pet, .pt-hint').forEach((b) => { // never over a button, the room's title or its girl
           if (!b.offsetParent) return;
           const r = b.getBoundingClientRect();
-          if (r.width && r.height) btns.push([r.left - rr.left, r.top - rr.top, r.right - rr.left, r.bottom - rr.top]);
+          if (r.width && r.height) btns.push([r.left - rr.left, r.top - rr.top, r.right - rr.left, r.bottom - rr.top, b.closest('.gk-top') ? 50 : 1]);
         });
         const spot = pillSpot(pw, ph, rr.width, rr.height, Math.min(rr.width, rr.height) / 100, btns);
         this.deepBtn.style.left = `${Math.round(spot.x)}px`;

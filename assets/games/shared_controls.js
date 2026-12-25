@@ -1,3 +1,14 @@
+// Many games write their score and bar labels on every frame. Writing the text that is already there still rebuilds the
+// text node and re-lays out the page, so those writes are skipped.
+(function () {
+  var d = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+  if (!d || !d.configurable) return;
+  Object.defineProperty(Node.prototype, 'textContent', { configurable: true, enumerable: d.enumerable, get: d.get, set: function (v) {
+    var c = this.firstChild;
+    if (c && c === this.lastChild && c.nodeType === 3 && (typeof v === 'string' || typeof v === 'number') && c.data === String(v)) return;
+    d.set.call(this, v);
+  } });
+})();
 // One look for the back / sound / pause buttons in EVERY fun game: the same glossy violet round buttons (pictures in ../ui/kit).
 // It only changes how those buttons look (picture instead of an arrow/emoji); position, size class and behaviour stay the game's own.
 (function () {
@@ -47,6 +58,7 @@
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i], k = b.getAttribute('data-sk'), r = b.getBoundingClientRect();
       if (k === 'pause' || !r.width) continue;
+      if (b.closest('.gw-hub')) continue; // the girls world hub lies under the open game on purpose: its back would leave the whole world
       var top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       if (!top || top === b || b.contains(top) || !top.closest('[class*="-dim"],[class*="-panel"],[class*="-card"],[class*="-menu"]')) continue;
       if (getComputedStyle(b).position === 'static') b.style.position = 'relative';
@@ -76,6 +88,15 @@
     }
     own.rkExit = exit;
   }
-  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  // Games rewrite their score and bars all the time and a scan measures every button, so it runs at once after a quiet
+  // moment (a new screen gets its buttons straight away) and otherwise at most five times a second.
+  var last = -1e9, due = 0;
+  function run() { due = 0; last = performance.now(); scan(); }
+  function ask() {
+    if (due) return;
+    var wait = 200 - (performance.now() - last);
+    if (wait <= 0) run(); else due = setTimeout(run, wait);
+  }
+  new MutationObserver(ask).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   scan();
 })();

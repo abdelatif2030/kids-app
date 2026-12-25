@@ -59,7 +59,7 @@ class Game {
   }
 
   async _fonts() { try { const f = new FontFace('Tajawal', `url(${this.base}../../fonts/Tajawal-ExtraBold.ttf)`, { weight: '900' }); await Promise.race([f.load().then((ff) => document.fonts.add(ff)), new Promise((r) => setTimeout(r, 900))]); } catch (_) { /* system font */ } }
-  _resize() { const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight; this.dpr = Math.min(window.devicePixelRatio || 1, 2); this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr); this.u = Math.min(this.cw, this.ch) / 100; this.root.style.setProperty('--u', `${this.u}px`); }
+  _resize() { const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight; this.dpr = Math.min(window.devicePixelRatio || 1, 1.5); this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr); this.u = Math.min(this.cw, this.ch) / 100; this.root.style.setProperty('--u', `${this.u}px`); }
 
   _bind() {
     const unlock = () => this.sound.unlock();
@@ -127,7 +127,9 @@ class Game {
         default: break;
       }
     }
-    this.scoreEl.textContent = `⭐ ${I.num(g.score)}`; this.livesEl.textContent = '🟡'.repeat(Math.max(0, g.lives));
+    const score = `⭐ ${I.num(g.score)}`; const lives = '🟡'.repeat(Math.max(0, g.lives));
+    if (this.scoreEl.textContent !== score) this.scoreEl.textContent = score;
+    if (this.livesEl.textContent !== lives) this.livesEl.textContent = lives;
   }
 
   _draw() {
@@ -138,14 +140,12 @@ class Game {
     const top = this.u * 18;
     const cell = Math.min(W / (g.w + 0.6), (H - top - this.u * 4) / g.h);
     const ox = (W - cell * g.w) / 2; const oy = top + ((H - top - this.u * 4) - cell * g.h) / 2;
-    const col = WALL_COLORS[this.levelIdx % 8];
-    // walls
+    // the walls never change: painted once into their own picture (their glow is far too costly to repeat every frame)
+    c.drawImage(this._walls(g, cell, ox, oy), 0, 0, W, H);
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
       const ch = g.map[y][x];
-      if (ch === '#') { c.fillStyle = col; c.shadowColor = col; c.shadowBlur = cell * 0.25; c.beginPath(); c.roundRect(ox + x * cell + cell * 0.08, oy + y * cell + cell * 0.08, cell * 0.84, cell * 0.84, cell * 0.28); c.fill(); c.shadowBlur = 0; c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.roundRect(ox + x * cell + cell * 0.18, oy + y * cell + cell * 0.14, cell * 0.64, cell * 0.2, cell * 0.1); c.fill(); }
-      else if (ch === '-') { c.fillStyle = '#ff9ad0'; c.fillRect(ox + x * cell, oy + y * cell + cell * 0.4, cell, cell * 0.2); }
-      else if (ch === '.') { c.fillStyle = '#fff4c8'; c.beginPath(); c.arc(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, cell * 0.1, 0, 6.3); c.fill(); }
-      else if (ch === 'o') { const k = 0.28 + Math.sin(this.clock * 6) * 0.04; c.font = `${cell * 0.9}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍒', ox + (x + 0.5) * cell, oy + (y + 0.55) * cell); void k; }
+      if (ch === '.') { c.fillStyle = '#fff4c8'; c.beginPath(); c.arc(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, cell * 0.1, 0, 6.3); c.fill(); }
+      else if (ch === 'o') { c.font = `${cell * 0.9}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍒', ox + (x + 0.5) * cell, oy + (y + 0.55) * cell); }
     }
     // ghosts
     for (const gh of g.ghosts) this._ghost(c, gh, ox, oy, cell, g);
@@ -159,6 +159,21 @@ class Game {
       c.fillStyle = '#1a1a1a'; const ex = px + Math.cos(ang - 1.2) * cell * 0.2; const ey = py + Math.sin(ang - 1.2) * cell * 0.2 - cell * 0.05; c.beginPath(); c.arc(ex, ey, cell * 0.06, 0, 6.3); c.fill();
     }
     if (this.ready > 0) { c.fillStyle = '#ffe04a'; c.font = `900 ${cell * 1.2}px Tajawal, system-ui`; c.textAlign = 'center'; c.fillText(I.t('ready'), W / 2, oy + g.h * cell * 0.55); }
+  }
+
+  _walls(g, cell, ox, oy) {
+    const key = `${g.level}|${this.cv.width}x${this.cv.height}|${cell}`;
+    if (key === this._wallKey) return this._wallCv;
+    const cv = this._wallCv || (this._wallCv = document.createElement('canvas'));
+    cv.width = this.cv.width; cv.height = this.cv.height; this._wallKey = key;
+    const c = cv.getContext('2d'); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const col = WALL_COLORS[g.level % 8];
+    for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+      const ch = g.map[y][x];
+      if (ch === '#') { c.fillStyle = col; c.shadowColor = col; c.shadowBlur = cell * 0.25; c.beginPath(); c.roundRect(ox + x * cell + cell * 0.08, oy + y * cell + cell * 0.08, cell * 0.84, cell * 0.84, cell * 0.28); c.fill(); c.shadowBlur = 0; c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.roundRect(ox + x * cell + cell * 0.18, oy + y * cell + cell * 0.14, cell * 0.64, cell * 0.2, cell * 0.1); c.fill(); }
+      else if (ch === '-') { c.fillStyle = '#ff9ad0'; c.fillRect(ox + x * cell, oy + y * cell + cell * 0.4, cell, cell * 0.2); }
+    }
+    return cv;
   }
 
   _ghost(c, gh, ox, oy, cell, g) {

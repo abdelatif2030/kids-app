@@ -64,7 +64,8 @@ export class Outfit {
 }
 
 const CSS = `
-.dr-doll{position:absolute;left:30%;bottom:calc(var(--u)*2);height:calc(var(--u)*50);transform:translateX(-50%);aspect-ratio:var(--ar,.55);cursor:pointer;z-index:2}
+/* the doll stands in the free space left of the dress panel (57.6u wide plus its margin) and never slides under it */
+.dr-doll{position:absolute;left:0;right:calc(var(--u)*59.6);margin:0 auto;bottom:calc(var(--u)*2);width:min(calc(var(--u)*50*var(--ar,.55)),calc(100% - var(--u)*61));aspect-ratio:var(--ar,.55);cursor:pointer;z-index:2}
 .dr-doll img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .dr-doll .ov{position:absolute;left:50%;transform:translateX(-50%);object-fit:contain;pointer-events:none}
 .dr-dress{top:40%;width:72%;height:45%}
@@ -90,10 +91,10 @@ const CSS = `
 .dr-m.big{font-size:calc(var(--u)*13)}
 .dr-lucky{position:absolute;left:calc(var(--u)*3);bottom:calc(var(--u)*3);z-index:7;width:calc(var(--u)*11);min-width:56px;height:calc(var(--u)*11);min-height:56px;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#c8f0ff,#7ac8f0);font-size:calc(var(--u)*6.2);cursor:pointer;box-shadow:0 calc(var(--u)*.7) 0 rgba(40,100,160,.5);padding:0}
 .dr-item .em{font-size:calc(var(--u)*7);pointer-events:none}
-.dr-party{position:absolute;left:calc(var(--u)*17);bottom:calc(var(--u)*3);z-index:7;animation:gkb 1.2s infinite}
+.dr-party{position:absolute;padding:0 calc(var(--u)*3);left:calc(var(--u)*15);bottom:calc(var(--u)*3);z-index:7;animation:gkb 1.2s infinite}
 .dr-twirl{animation:drtw 1.1s ease-in-out 2}
-@keyframes drtw{0%{transform:translateX(-50%) rotate(0)}50%{transform:translateX(-50%) rotate(8deg) scale(1.06)}100%{transform:translateX(-50%) rotate(0)}}
-@media (max-aspect-ratio:1/1){.dr-doll{left:50%;height:calc(var(--u)*55);bottom:calc(var(--u)*50)}.dr-panel{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);width:calc(var(--u)*94);height:calc(var(--u)*44)}.dr-tray{grid-template-columns:repeat(4,1fr)}}
+@keyframes drtw{0%{transform:rotate(0)}50%{transform:rotate(8deg) scale(1.06)}100%{transform:rotate(0)}}
+@media (max-aspect-ratio:1/1){.dr-doll{right:0;width:min(calc(var(--u)*55*var(--ar,.55)),calc(var(--u)*94));bottom:calc(var(--u)*50)}.dr-panel{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);width:calc(var(--u)*94);height:calc(var(--u)*44)}.dr-tray{grid-template-columns:repeat(4,1fr)}}
 `;
 
 class Game {

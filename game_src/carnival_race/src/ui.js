@@ -72,6 +72,9 @@ export const CSS = `
 .cr-stars span{filter:drop-shadow(0 calc(var(--u)*.6) 0 #c2255c)}
 .cr-stars span.off{filter:grayscale(1) brightness(.5)}
 .cr-row{display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center;align-items:center}
+/* in the menu the shared sound button sits in the top left corner: keep the tickets and the exit button clear of it */
+.rk-menu .cr-top .cr-row{margin-left:74px}
+.rk-menu .cr-root[dir=ltr] .cr-top>.cr-round{margin-left:74px}
 .cr-col{display:flex;flex-direction:column;gap:calc(var(--u)*2);align-items:center}
 .cr-garage{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:calc(var(--u)*2.4);padding-bottom:calc(var(--u)*3);box-sizing:border-box;pointer-events:none}
 .cr-garage>*{pointer-events:auto}

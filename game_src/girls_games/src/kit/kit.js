@@ -49,7 +49,7 @@ export const CSS = `
 /* the panel every level puts its choices in: glossy, rounded, a gold rim, a soft glow */
 .gk-panel{background:linear-gradient(180deg,rgba(255,246,252,.94),rgba(255,224,242,.92));border:calc(var(--u)*.8) solid #fff;border-radius:calc(var(--u)*5);box-shadow:0 0 0 calc(var(--u)*.5) #ffd86a,0 calc(var(--u)*1.4) calc(var(--u)*4) rgba(140,30,110,.4),inset 0 0 calc(var(--u)*3) rgba(255,160,210,.35)}
 .gk-shadow{position:absolute;left:50%;bottom:calc(var(--u)*-.8);width:80%;height:calc(var(--u)*4);transform:translateX(-50%);background:radial-gradient(ellipse at center,rgba(120,30,100,.38),rgba(120,30,100,0) 70%);pointer-events:none}
-@keyframes gkidle{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u)*-.7))}}
+@keyframes gkidle{0%,100%{translate:0 0}50%{translate:0 calc(var(--u)*-.7)}}
 .gk-idle{animation:gkidle 3.2s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.gk-idle{animation:none}}
 .gk-btn{min-height:max(56px,calc(var(--u)*10.5));padding:0 calc(var(--u)*6);border-radius:999px;border:calc(var(--u)*.7) solid #fff;background:linear-gradient(180deg,#ff8ac8,#d84aa0);color:#fff;font-weight:900;font-size:calc(var(--u)*5.4);box-shadow:0 calc(var(--u)*.9) 0 #a82a78;cursor:pointer;font-family:inherit}

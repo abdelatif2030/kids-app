@@ -66,6 +66,8 @@ class Game {
 .vs-root{background:#79c6ee}
 .vs-queue{position:absolute;left:calc(var(--u)*2);bottom:max(calc(var(--u)*2),env(safe-area-inset-bottom));display:flex;gap:calc(var(--u)*1);direction:ltr;pointer-events:none}
 .vs-gob{background:linear-gradient(180deg,#9a52e0,#5a2aa0)!important;border:calc(var(--u)*.5) solid #fff!important;font-size:calc(var(--u)*7)!important;padding:calc(var(--u)*.4) calc(var(--u)*4)!important;border-radius:999px!important;color:#fff;font-weight:900}
+.vs-intro{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);white-space:nowrap;max-width:92%;font-size:calc(var(--u)*7);font-weight:900;color:#fff;background:rgba(20,70,110,.88);border:calc(var(--u)*.5) solid #ffd23a;border-radius:999px;padding:calc(var(--u)*1.2) calc(var(--u)*5);pointer-events:none;animation:vsintro 2.2s ease forwards}
+@keyframes vsintro{0%{opacity:0;scale:.6}14%{opacity:1;scale:1}80%{opacity:1}100%{opacity:0;scale:1.05}}
 .vs-lvl{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*14);background:rgba(20,100,120,.85);color:#fff;font-weight:900;font-size:calc(var(--u)*2.8);padding:calc(var(--u)*.5) calc(var(--u)*2.4);border-radius:999px;border:calc(var(--u)*.3) solid #fff;pointer-events:none}
 .vs-queue{left:50%!important;transform:translateX(-50%);gap:calc(var(--u)*1.4)!important;align-items:flex-end}
 .vs-qw{position:relative;display:flex;flex-direction:column;align-items:center}
@@ -103,7 +105,7 @@ class Game {
   _resize() {
     const r = this.el.getBoundingClientRect();
     this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
@@ -182,13 +184,20 @@ class Game {
       this.cv.setPointerCapture(e.pointerId);
       const x = wx(e.clientX); const y = wy(e.clientY);
       if (b.state === 'fly') { if (b.tap()) this.drag = null; return; }
-      if (b.state === 'aim' && Math.hypot(x - ANCHOR.x, y - ANCHOR.y) < Math.max(3.2, 70 / this.s)) {
-        this.drag = { id: e.pointerId, x, y }; this.stretchT = 0; return;
+      // pull from anywhere on the sling's side of the screen (or near the sling); the pull follows how far the finger moves
+      const onSlingSide = e.clientX - this.cv.getBoundingClientRect().left < this.cw * 0.45;
+      if (b.state === 'aim' && (onSlingSide || Math.hypot(x - ANCHOR.x, y - ANCHOR.y) < Math.max(3.2, 70 / this.s))) {
+        this.drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, x: ANCHOR.x, y: ANCHOR.y }; this.stretchT = 0; return;
       }
       this.pan = { id: e.pointerId, x0: e.clientX, cam0: this.camX };
     });
     this.cv.addEventListener('pointermove', (e) => {
-      if (this.drag && this.drag.id === e.pointerId) { this.drag.x = wx(e.clientX); this.drag.y = wy(e.clientY); }
+      if (this.drag && this.drag.id === e.pointerId) {
+        // a full pull needs a long, comfortable swipe (it used to take only 80 px on a phone, far too touchy for a child)
+        const travel = Math.max(MAX_PULL * this.s, Math.min(190, this.ch * 0.4));
+        const k = MAX_PULL / travel;
+        this.drag.x = ANCHOR.x + (e.clientX - this.drag.sx) * k; this.drag.y = ANCHOR.y - (e.clientY - this.drag.sy) * k;
+      }
       else if (this.pan && this.pan.id === e.pointerId) { this.camX = clamp(this.pan.cam0 - (e.clientX - this.pan.x0) / this.s, -2, this._maxCam()); this.manualCam = true; }
     });
     const up = (e) => {
@@ -263,6 +272,10 @@ class Game {
     const back = h('button', { class: 'vs-round', 'aria-label': I.t('menu'), onclick: () => this.showPause() }, '☰');
     this.layer.append(h('div', { class: 'vs-top' }, back, this.goalEl, this.goldEl), h('div', { class: 'vs-lvl' }, `${LEVELS[i].goblins.some((g) => g.k === 'boss') ? '\u{1F451} ' : ''}${I.t('lvlName')} ${I.num(i + 1)}`), this.hintEl, this.queueEl);
     this.firstRaid = !this.save.stars[i + 1];
+    // the fort's name, large, while the camera still shows it
+    const intro = h('div', { class: 'vs-intro' }, I.getLang() === 'en' ? LEVELS[i].en : LEVELS[i].ar);
+    this.layer.append(intro);
+    intro.addEventListener('animationend', () => intro.remove());
     this._soundPill();
     this.lastQ = '';
   }
@@ -426,6 +439,7 @@ class Game {
       for (const o of b.world.bodies) if (o.kind === 'viking') this._viking(g, o.x, o.y, o.r, b.flight ? b.flight.type : 'axe', o.a, 1);
       this._aim(g);
       this._sling(g, false);
+      this._showHow(g);
       for (const p of this.parts) this._part(g, p);
       if (this.booms) for (const o of this.booms) { g.strokeStyle = `rgba(255,200,80,${1 - o.t * 2})`; g.lineWidth = s * 0.3; g.beginPath(); g.arc(this._sx(o.x), this._sy(o.y), o.r * s * Math.min(1, o.t * 4), 0, 6.3); g.stroke(); }
       g.textAlign = 'center'; g.font = `900 ${Math.max(14, s * 0.9)}px Tajawal, system-ui`;
@@ -471,6 +485,21 @@ class Game {
     const p = this._clampPull(this.drag);
     const pts = this.b.trajectory(ANCHOR.x - p.x, ANCHOR.y - p.y, this.b.opts.easy ? 28 : 16, 0.11);
     for (let i = 0; i < pts.length; i++) { if (pts[i].y < 0) break; g.fillStyle = `rgba(255,255,255,${0.9 - i * 0.045})`; g.beginPath(); g.arc(this._sx(pts[i].x), this._sy(pts[i].y), Math.max(2.5, this.s * 0.13 * (1 - i * 0.03)), 0, 6.3); g.fill(); }
+  }
+
+  /** First fort, before the first shot: a finger shows the pull back and let go. */
+  _showHow(g) {
+    const b = this.b;
+    if (this.li !== 0 || this.drag || b.state !== 'aim' || b.cur !== 0 || this.holdT > 0) return;
+    const t = (performance.now() % 1800) / 1800; const k = Math.min(1, t / 0.7);
+    const x0 = this._sx(ANCHOR.x); const y0 = this._sy(ANCHOR.y); const x1 = this._sx(ANCHOR.x - 2.2); const y1 = this._sy(ANCHOR.y - 1.1);
+    g.save();
+    g.setLineDash([8, 8]); g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.9)';
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.globalAlpha = t > 0.85 ? (1 - t) / 0.15 : 1;
+    g.font = '40px system-ui'; g.textAlign = 'center'; g.fillStyle = '#fff';
+    g.fillText('👆', x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + 34);
+    g.restore();
   }
 
   _block(g, o) {

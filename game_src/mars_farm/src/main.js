@@ -13,7 +13,7 @@ const MARS_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 3, win: 2 };
 const EXTRA = `
 .mf-root{background:#3a1d3f}
 .mf-pill{font-size:calc(var(--u)*3.6);padding:calc(var(--u)*.8) calc(var(--u)*2.2)}
-.mf-pill.btn{cursor:pointer;pointer-events:auto;font-family:inherit}
+.mf-pill.btn{cursor:pointer;pointer-events:auto;font-family:inherit;min-width:52px;min-height:44px}
 .mf-hint{top:calc(var(--u)*25)}
 .mf-inv{position:absolute;top:calc(var(--u)*15.5);left:calc(var(--u)*2);right:calc(var(--u)*2);display:flex;flex-wrap:wrap;gap:calc(var(--u)*1);justify-content:center;direction:ltr;pointer-events:none}
 .mf-chip{background:rgba(40,16,40,.62);border:calc(var(--u)*.3) solid rgba(255,255,255,.7);border-radius:999px;padding:calc(var(--u)*.3) calc(var(--u)*1.6);font-weight:900;font-size:calc(var(--u)*3.3);display:flex;gap:calc(var(--u)*.6);align-items:center}
@@ -43,7 +43,7 @@ const EXTRA = `
 .mf-land .mf-rowb{position:absolute;flex-direction:column;top:calc(var(--u)*17);bottom:calc(var(--u)*2);justify-content:center;gap:calc(var(--u)*1);width:calc(var(--u)*21)}
 .mf-land .mf-rowb:first-child{right:calc(var(--u)*2)}
 .mf-land .mf-rowb:last-child{left:calc(var(--u)*2)}
-.mf-land .mf-rowb .mf-bld,.mf-land .mf-rowb.big .mf-bld{flex:none;max-width:none;width:100%;flex-direction:row;justify-content:center;gap:calc(var(--u)*1);min-height:calc(var(--u)*9.5);padding:calc(var(--u)*.4) calc(var(--u)*1)}
+.mf-land .mf-rowb .mf-bld,.mf-land .mf-rowb.big .mf-bld{flex:none;max-width:none;width:100%;flex-direction:row;justify-content:center;gap:calc(var(--u)*1);min-height:max(44px,calc(var(--u)*9.5));padding:calc(var(--u)*.4) calc(var(--u)*1)}
 .mf-land .mf-bld i{font-size:calc(var(--u)*5)}
 .mf-land .mf-fab{top:calc(var(--u)*17);left:calc(var(--u)*25)}
 `;
@@ -83,7 +83,7 @@ class Game {
   _resize() {
     const r = this.el.getBoundingClientRect();
     this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);

@@ -165,3 +165,19 @@ test('Citadel Knights anchor: nine Citadel festival cups, ids unchanged', () => 
   assert.ok(ROUNDS.every((r) => /Citadel|قلعة|Secret|Lantern|الفوانيس|الأبواب/.test(r.en + r.ar)));
   assert.equal(ROUNDS[8].final, true);
 });
+
+test('every round can be won on every difficulty: the bot team wins each at least once', () => {
+  const lost = [];
+  for (let round = 0; round < ROUNDS.length; round++) {
+    for (const diff of ['easy', 'normal', 'hard']) {
+      let seed = 1; let won = false;
+      for (; seed <= 40 && !won; seed++) {
+        const m = new Match({ round, diff, seed, autoPlayer: true });
+        run(m, 400);
+        won = !!m.result().win;
+      }
+      if (!won) lost.push(`${round + 1}:${diff}`);
+    }
+  }
+  assert.deepEqual(lost, []);
+});
