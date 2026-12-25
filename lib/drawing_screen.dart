@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
+import 'design/focusable_tap.dart';
 import 'design/picture_stage.dart';
 import 'content_flags.dart';
 
 import 'journey/models.dart' show ChildProfile;
+import 'journey/ui/kit.dart' show motion;
 import 'main.dart' show VideoListScreen;
 import 'rest_screen.dart';
 import 'session_manager.dart';
 import 'studio/autosave.dart';
+import 'studio/cheer.dart';
 import 'studio/creations.dart';
 import 'studio/drawing_model.dart';
 import 'ui.dart';
@@ -28,12 +31,16 @@ class DrawingScreen extends StatefulWidget {
 class _DrawingScreenState extends State<DrawingScreen> {
   static const _palette = [
     Color(0xFFE53935),
+    Color(0xFFFF5FA2),
     Color(0xFFFB8C00),
     Color(0xFFFDD835),
+    Color(0xFF8BD346),
     Color(0xFF43A047),
+    Color(0xFF39C5F0),
     Color(0xFF1E88E5),
     Color(0xFF8E24AA),
     Color(0xFF6D4C41),
+    Color(0xFFF2B48C),
     Color(0xFF212121),
   ];
   static const _sizes = [6.0, 14.0, 28.0];
@@ -103,22 +110,33 @@ class _DrawingScreenState extends State<DrawingScreen> {
   void _pickTemplate() async {
     final id = await showModalBottomSheet<String>(
       context: context,
+      isScrollControlled: true,
       builder: (c) => SafeArea(
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            for (final e in [('', '🚫'), ...kTemplates.entries.map((e) => (e.key, e.value))])
-              Semantics(
-                button: true,
-                label: e.$1.isEmpty ? tr2('بدون شكل', 'No outline') : e.$1,
-                child: InkWell(
-                  onTap: () => Navigator.pop(c, e.$1),
-                  child: SizedBox(width: 72, height: 72, child: Center(child: Text(e.$2, style: const TextStyle(fontSize: 40)))),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 12,
+            runSpacing: 12,
+            children: [
+              for (final id in ['', ...kTemplates.keys])
+                FocusableTap(
+                  key: ValueKey('template_${id.isEmpty ? 'none' : id}'),
+                  radius: 20,
+                  semanticLabel: id.isEmpty ? tr2('بدون شكل', 'No outline') : id,
+                  onTap: () => Navigator.pop(c, id),
+                  child: Container(
+                    width: 92,
+                    height: 92,
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFF9B83F2), width: 3)),
+                    child: id.isEmpty
+                        ? const Icon(Icons.block_rounded, size: 48, color: Colors.black38)
+                        : CustomPaint(painter: TemplatePainter(id), child: const SizedBox.expand()),
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -136,22 +154,31 @@ class _DrawingScreenState extends State<DrawingScreen> {
     });
   }
 
-  Widget _swatch(Color c) {
+  Widget _swatch(Color c, double d) {
     final selected = !_eraser && _color == c;
-    return GestureDetector(
-      onTap: () => setState(() {
-        _color = c;
-        _eraser = false;
-      }),
-      child: Container(
-        width: 44,
-        height: 44,
-        decoration: BoxDecoration(
-          color: c,
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: selected ? Colors.black : Colors.brown.shade200,
-            width: selected ? 4 : 2,
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${tr2('لون', 'Colour')} ${_palette.indexOf(c) + 1}',
+      child: GestureDetector(
+        key: ValueKey('swatch_${_palette.indexOf(c)}'),
+        onTap: () => setState(() {
+          _color = c;
+          _eraser = false;
+        }),
+        child: AnimatedScale(
+          scale: selected ? 1.12 : 0.94,
+          duration: motion(context, 160),
+          child: Container(
+            width: d,
+            height: d,
+            decoration: BoxDecoration(
+              color: c,
+              shape: BoxShape.circle,
+              border: Border.all(color: selected ? Colors.white : Colors.black12, width: selected ? 4 : 2),
+              boxShadow: [BoxShadow(color: selected ? const Color(0xAA000000) : const Color(0x33000000), blurRadius: selected ? 7 : 3, offset: const Offset(0, 2))],
+            ),
+            child: selected ? Icon(Icons.brush_rounded, color: Colors.white, size: d * 0.5, shadows: const [Shadow(color: Colors.black54, blurRadius: 3)]) : null,
           ),
         ),
       ),
@@ -161,23 +188,120 @@ class _DrawingScreenState extends State<DrawingScreen> {
   Widget _sizeDot(double s) {
     final selected = _size == s;
     return GestureDetector(
+      key: ValueKey('size_${s.round()}'),
       onTap: () => setState(() => _size = s),
       child: Container(
-        width: 48,
-        height: 48,
+        width: 52,
+        height: 52,
         alignment: Alignment.center,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: selected ? Colors.brown.shade100 : Colors.transparent,
+          color: selected ? const Color(0xFFE7DBFF) : Colors.transparent,
+          border: Border.all(color: selected ? const Color(0xFF7B58D8) : Colors.transparent, width: 3),
         ),
         child: Container(
           width: s + 6,
           height: s + 6,
-          decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.black87),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: _eraser ? Colors.black45 : _color),
         ),
       ),
     );
   }
+
+  /// Colours, brush sizes and tools. [width] is what the panel may use.
+  Widget _tools(double width) {
+    // six colours to a row, so all twelve are in sight without scrolling
+    final d = ((width - 6 * 10) / 6).clamp(36.0, 52.0).toDouble();
+    Widget tool(IconData icon, String tip, Color color, VoidCallback? onTap, {bool on = false}) => IconButton(
+          iconSize: 30,
+          tooltip: tip,
+          style: IconButton.styleFrom(
+            minimumSize: const Size(52, 52),
+            backgroundColor: on ? const Color(0xFFFFC83D) : color.withValues(alpha: 0.16),
+            foregroundColor: color,
+            disabledForegroundColor: Colors.black26,
+          ),
+          onPressed: onTap,
+          icon: Icon(icon),
+        );
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        ConstrainedBox(
+          constraints: BoxConstraints(maxWidth: 6 * (d + 10)),
+          child: Wrap(spacing: 10, runSpacing: 8, alignment: WrapAlignment.center, children: [for (final c in _palette) _swatch(c, d)]),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 6,
+          alignment: WrapAlignment.center,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            for (final s in _sizes) _sizeDot(s),
+            tool(Icons.cleaning_services_rounded, loc('ممحاة'), const Color(0xFF8A5A00), () => setState(() => _eraser = !_eraser), on: _eraser),
+            tool(Icons.undo_rounded, tr2('تراجع', 'Undo'), const Color(0xFF1565C0), _model.canUndo ? () {
+              setState(_model.undo);
+              _changed();
+            } : null),
+            tool(Icons.redo_rounded, tr2('إعادة', 'Redo'), const Color(0xFF1565C0), _model.canRedo ? () {
+              setState(_model.redo);
+              _changed();
+            } : null),
+            tool(Icons.category_rounded, tr2('أشكال للتلوين', 'Shapes to color'), const Color(0xFF6D3FD1), _pickTemplate),
+            tool(Icons.delete_outline_rounded, loc('مسح الكل'), const Color(0xFFC62828), _model.isEmpty ? null : _confirmClear),
+            FilledButton.icon(
+              style: FilledButton.styleFrom(backgroundColor: const Color(0xFF2E9E5B), minimumSize: const Size(120, 56)),
+              onPressed: _model.isEmpty ? null : () => setState(() => _finished = true),
+              icon: const Icon(Icons.check_rounded, size: 28),
+              label: Text(loc('خلصت'), style: TextStyle(fontSize: 22)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  /// The finished moment: the child's own picture in a golden frame, a star, and a burst of confetti.
+  Widget _finishedView() => Cheer(
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: 420, maxHeight: MediaQuery.sizeOf(context).height * 0.4),
+                  child: AspectRatio(
+                    aspectRatio: _canvas.isEmpty ? 1 : _canvas.width / _canvas.height,
+                    child: Container(
+                      key: const ValueKey('drawing_framed'),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFFFC83D), width: 10),
+                        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 5))],
+                      ),
+                      clipBehavior: Clip.antiAlias,
+                      child: CustomPaint(painter: _CanvasPainter(_model), child: const SizedBox.expand()),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                StarDone(onAgain: _again),
+                const SizedBox(height: 8),
+                OutlinedButton.icon(
+                  key: const ValueKey('drawing_continue'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(160, 56), backgroundColor: Colors.white),
+                  onPressed: () => setState(() => _finished = false),
+                  icon: const Icon(Icons.brush_rounded),
+                  label: Text(tr2('أكمّل رسمتي', 'Keep drawing')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -212,17 +336,17 @@ class _DrawingScreenState extends State<DrawingScreen> {
       ),
       body: StudioBackdrop(
         child: _finished
-          ? Center(child: StarDone(onAgain: _again))
-          : Column(
-              children: [
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+            ? _finishedView()
+            : SafeArea(
+                child: LayoutBuilder(builder: (context, box) {
+                  final wide = box.maxWidth > box.maxHeight * 1.1;
+                  final canvas = Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
                     child: Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: Colors.brown.shade200, width: 3),
+                        border: Border.all(color: const Color(0xFF9B83F2), width: 4),
                       ),
                       clipBehavior: Clip.antiAlias,
                       child: GestureDetector(
@@ -246,77 +370,26 @@ class _DrawingScreenState extends State<DrawingScreen> {
                         ),
                       ),
                     ),
-                  ),
-                ),
-                SafeArea(
-                  top: false,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                    child: Wrap(
-                      spacing: 10,
-                      runSpacing: 8,
-                      alignment: WrapAlignment.center,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        for (final c in _palette) _swatch(c),
-                        for (final s in _sizes) _sizeDot(s),
-                        IconButton.filledTonal(
-                          iconSize: 32,
-                          tooltip: loc('ممحاة'),
-                          style: IconButton.styleFrom(
-                            backgroundColor: _eraser ? Colors.amber : null,
-                          ),
-                          onPressed: () => setState(() => _eraser = !_eraser),
-                          icon: const Icon(Icons.cleaning_services_rounded),
-                        ),
-                        IconButton.filledTonal(
-                          iconSize: 32,
-                          tooltip: tr2('تراجع', 'Undo'),
-                          onPressed: _model.canUndo
-                              ? () {
-                                  setState(_model.undo);
-                                  _changed();
-                                }
-                              : null,
-                          icon: const Icon(Icons.undo_rounded),
-                        ),
-                        IconButton.filledTonal(
-                          iconSize: 32,
-                          tooltip: tr2('إعادة', 'Redo'),
-                          onPressed: _model.canRedo
-                              ? () {
-                                  setState(_model.redo);
-                                  _changed();
-                                }
-                              : null,
-                          icon: const Icon(Icons.redo_rounded),
-                        ),
-                        IconButton.filledTonal(
-                          iconSize: 32,
-                          tooltip: tr2('أشكال للتلوين', 'Shapes to color'),
-                          onPressed: _pickTemplate,
-                          icon: const Icon(Icons.category_rounded),
-                        ),
-                        IconButton.filledTonal(
-                          iconSize: 32,
-                          tooltip: loc('مسح الكل'),
-                          onPressed: _model.isEmpty ? null : _confirmClear,
-                          icon: const Icon(Icons.delete_outline_rounded),
-                        ),
-                        FilledButton.icon(
-                          style: FilledButton.styleFrom(backgroundColor: kBright[2]),
-                          onPressed: _model.isEmpty
-                              ? null
-                              : () => setState(() => _finished = true),
-                          icon: const Icon(Icons.check_rounded),
-                          label: Text(loc('خلصت'), style: TextStyle(fontSize: 22)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
+                  );
+                  Widget panel(double width, double maxHeight) => Container(
+                        margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+                        constraints: BoxConstraints(maxHeight: maxHeight),
+                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(24)),
+                        child: SingleChildScrollView(padding: const EdgeInsets.all(8), child: _tools(width - 32)),
+                      );
+                  if (wide) {
+                    final side = (box.maxWidth * 0.34).clamp(230.0, 360.0).toDouble();
+                    return Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      Expanded(child: canvas),
+                      SizedBox(width: side, child: Center(child: panel(side, box.maxHeight - 8))),
+                    ]);
+                  }
+                  return Column(children: [
+                    Expanded(child: canvas),
+                    SizedBox(width: double.infinity, child: panel(box.maxWidth, box.maxHeight * 0.55)),
+                  ]);
+                }),
+              ),
       ),
     );
   }
