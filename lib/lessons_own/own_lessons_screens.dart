@@ -333,6 +333,8 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
   bool _finished = false; // watched through: the star and the history's check mark
   OwnLesson? _logged; // the lesson the stopwatch is timing
   Timer? _next; // the next lesson starts by itself a moment after one ends
+  int _count = 0; // drawing lessons: the seconds left of the countdown to the next one (0 = no countdown)
+  bool _stayed = false; // the child chose to stay on the finished drawing
   Timer? _hide; // landscape: the controls fade away a moment after the video plays
   bool _ctl = true;
   // On a wide screen: null = automatic (a landscape cut fills the screen edge to edge, a tall one is shown whole); the corner
@@ -419,6 +421,8 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
     _openedWide = _wide;
     _next?.cancel();
     _next = null;
+    _count = 0;
+    _stayed = false;
     if (resume == null) {
       _record(); // the lesson watched until now
       _logged = _lesson;
@@ -473,17 +477,79 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
       if (widget.childId != null) _earn();
     }
     final ended = v != null && v.isInitialized && v.duration > Duration.zero && v.position >= v.duration && !v.isPlaying;
-    if (ended && _next == null && !_lesson.isDrawing && _i < widget.playlist.length - 1 && _session.reason.value == null) {
-      // the lesson reached its end: the next one plays by itself (never when the daily time is up, and never after a
-      // drawing lesson: the finished drawing stays on screen while the child is still drawing)
+    final more = _i < widget.playlist.length - 1 && _session.reason.value == null;
+    if (_count > 0 && (!ended || _session.reason.value != null)) _stopCountdown(); // replayed, sought back or time is up
+    if (!ended) _stayed = false;
+    if (ended && more && _next == null && !_lesson.isDrawing) {
+      // the lesson reached its end: the next one plays by itself (never when the daily time is up)
       _next = Timer(const Duration(milliseconds: 1500), () {
         _next = null;
         if (mounted && _session.reason.value == null && !_closing) _go(1);
+      });
+    } else if (ended && more && _next == null && _lesson.isDrawing && !_stayed) {
+      // a drawing lesson counts ten seconds first (owner 2026-12-25): a child who is still drawing can press «stay»
+      _count = _countFrom;
+      _next = Timer.periodic(const Duration(seconds: 1), (_) {
+        if (!mounted || _closing || _session.reason.value != null) return _stopCountdown();
+        setState(() => _count--);
+        if (_count <= 0) {
+          _stopCountdown();
+          _go(1);
+        }
       });
     }
     if (v != null && v.hasError) setState(() => _failed = true);
     if (_session.reason.value != null && v != null && !v.isPlaying) _timeUp();
   }
+
+  static const _countFrom = 10;
+
+  void _stopCountdown() {
+    _next?.cancel();
+    _next = null;
+    _count = 0;
+  }
+
+  /// The app left the screen: nothing starts by itself behind the child's back.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed || _count == 0) return;
+    setState(() {
+      _stopCountdown();
+      _stayed = true;
+    });
+  }
+
+  Widget _countdownCard() => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        child: Center(
+          child: Container(
+            key: const ValueKey('next_countdown'),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(color: _purple.withAlpha(235), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white, width: 3)),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [
+                CircleAvatar(radius: 26, backgroundColor: Colors.white, child: Text('$_count', key: const ValueKey('next_count'), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: _purple))),
+                Text('${tr2('الدرس اللي بعده', 'Next lesson')}: ${widget.playlist[_i + 1].title}', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
+                FilledButton(key: const ValueKey('next_now'), style: FilledButton.styleFrom(minimumSize: const Size(96, 56)), onPressed: () => _go(1), child: Text(tr2('شغّل دلوقتي', 'Play now'))),
+                OutlinedButton(
+                  key: const ValueKey('next_wait'),
+                  style: OutlinedButton.styleFrom(minimumSize: const Size(96, 56), foregroundColor: Colors.white, side: const BorderSide(color: Colors.white, width: 2)),
+                  onPressed: () => setState(() {
+                    _stopCountdown();
+                    _stayed = true;
+                  }),
+                  child: Text(tr2('استنى', 'Wait')),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
 
   /// Writes what was watched to the parent's history (this device only; views of a few seconds are ignored there).
   void _record() {
@@ -666,6 +732,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
               // layer (alpha 1/255) makes taps, double taps and the controls reach Flutter.
               const Positioned.fill(child: ColoredBox(color: Color(0x01000000))),
               _flashBadge(),
+              if (_count > 0) Positioned(left: 0, right: 0, top: 64, child: _countdownCard()),
               if (show)
                 Positioned(
                   left: 0,
@@ -739,6 +806,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
                           ),
               ),
             ),
+            if (_count > 0) _countdownCard(),
             if (ready) controlsW,
           ],
         ),
