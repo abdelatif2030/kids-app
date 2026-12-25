@@ -27,6 +27,8 @@ import { Sound } from './audio.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const SPLASH_CLIPS = { go: 2, nitro: 2, trick: 3, bump: 3, win: 2, lose: 2, count: 1 };
+// The fact narration is not recorded yet, so its «listen» button is left out (no device voice). Set to true when the clips are in voice/<lang>/.
+const HAS_FACT_CLIPS = false;
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, CSS3, h } from './ui.js';
 
@@ -521,7 +523,7 @@ class Game {
         h('div', { class: 'ic' }, e.icon),
         h('div', { class: 'nm' }, name(e.round)),
         h('div', { class: 'fact' }, en ? e.fact.en : e.fact.ar),
-        h('button', { class: 'sp-listen', 'aria-label': t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(stampClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', t('listen')),
+        HAS_FACT_CLIPS && h('button', { class: 'sp-listen', 'aria-label': t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(stampClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', t('listen')),
         h('div', { class: 'got' }, '🏅 ', t('stampGot')))
       : h('div', { class: 'sp-card lock' },
         h('div', { class: 'ic' }, '🔒'),
