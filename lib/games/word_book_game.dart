@@ -265,9 +265,15 @@ class WordCardScreen extends StatelessWidget {
   final String? childId;
   const WordCardScreen({super.key, required this.word, this.childId});
 
+  /// Says where the sound comes from; a clip found by the words counts as a recording.
+  static String _heard(String text, String lang, HeardKind kind) =>
+      !AppAudio.phoneVoice && kind == HeardKind.none && AppAudio.hasRecording(text, lang)
+          ? tr2('صوت مسجّل', 'Recorded voice')
+          : heardLabel(kind);
+
   @override
   Widget build(BuildContext context) {
-    final on = AudioPrefs.instance.allowDeviceVoice;
+    final on = AppAudio.phoneVoice && AudioPrefs.instance.allowDeviceVoice;
     final ar = audioStatusForText(
       AppAudio.manifest,
       'ar',
@@ -334,12 +340,12 @@ class WordCardScreen extends StatelessWidget {
             const AudioNotice(),
             const SizedBox(height: 8),
             Text(
-              '${tr2('العربية', 'Arabic')}: ${heardLabel(ar.heard)}',
+              '${tr2('العربية', 'Arabic')}: ${_heard(word.ar, 'ar', ar.heard)}',
               style: const TextStyle(fontSize: 13, color: RC.ink),
             ),
             if (en != null)
               Text(
-                'English: ${heardLabel(en.heard)}',
+                'English: ${_heard(word.en!, 'en', en.heard)}',
                 style: const TextStyle(fontSize: 13, color: RC.ink),
               ),
           ],

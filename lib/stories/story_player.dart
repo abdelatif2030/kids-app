@@ -6,6 +6,7 @@ import '../companion/companion_logic.dart';
 import '../companion/companion_service.dart';
 import '../library/learning_records.dart';
 import '../media/audio.dart';
+import '../media/recorded_speech.dart';
 import '../media/audio_gate.dart';
 import '../media/rehlaty_audio_engine.dart';
 import 'story_models.dart';
@@ -135,8 +136,13 @@ class StoryPlayerController extends ChangeNotifier {
       }
       state = PlayState.ready;
     } else if (story.media is DeviceVoice) {
-      if (!await _speech.isAvailable('ar')) {
-        _unavailable(loc('لا يوجد صوت عربي مثبّت على هذا الجهاز. يمكنك قراءة النص، أو تثبيت صوت عربي من إعدادات الجهاز.'));
+      final voice = _speech;
+      if (voice is RecordedSpeech) await voice.load();
+      // every line must have its own recording: a story is not read with holes in it
+      if (!await _speech.isAvailable('ar') || (voice is RecordedSpeech && !_segments.every((s) => voice.has(s.text, 'ar')))) {
+        _unavailable(_speech is RecordedSpeech
+            ? tr2('لسه مفيش تسجيل صوتي للحكاية دي. اقرأها على الشاشة.', 'This story has no recording yet. Read it on the screen.')
+            : loc('لا يوجد صوت عربي مثبّت على هذا الجهاز. يمكنك قراءة النص، أو تثبيت صوت عربي من إعدادات الجهاز.'));
         return;
       }
       if (story.branching) {

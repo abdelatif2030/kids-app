@@ -61,7 +61,7 @@ class _ParentAudioStatusScreenState extends State<ParentAudioStatusScreen> {
     return ListenableBuilder(
       listenable: AudioPrefs.instance,
       builder: (context, _) {
-        final all = statusesOf(AppAudio.manifest, deviceVoiceEnabled: AudioPrefs.instance.allowDeviceVoice);
+        final all = statusesOf(AppAudio.manifest, deviceVoiceEnabled: AudioPrefs.instance.allowDeviceVoice && AppAudio.phoneVoice);
         final inLang = [for (final s in all) if (_lang == null || s.asset.lang == _lang) s];
         final sum = summarize(inLang);
         final list = [

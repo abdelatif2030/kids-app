@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import 'audio.dart';
+import 'recorded_speech.dart';
 import 'audio_gate.dart';
 import 'audio_manifest.dart';
 import 'voice_choice.dart';
@@ -212,6 +213,12 @@ class AudioService {
     }
     _set(AudioState(assetId: asset.id, text: asset.text, slow: slow, status: AudioStatus.loading));
 
+    final voice = _speech();
+    if (voice is RecordedSpeech) {
+      await voice.load(); // the list of recordings
+      if (my != _token) return;
+    }
+
     if (asset.approved || (preview && asset.hasFile)) {
       if (await _playRecording(asset, slow, my)) return;
       if (my != _token) return;
@@ -230,7 +237,13 @@ class AudioService {
     await _playDeviceVoice(asset, base, slow, my);
   }
 
-  bool _deviceVoiceMayStandIn(AudioAsset a) => a.deviceVoiceAllowed && _prefs.allowDeviceVoice;
+  /// A spoken line may stand in for a missing file: in the app only a recording of the same words; with a real device
+  /// voice (tests) when the parent allows it. Isolated sounds are never read.
+  bool _deviceVoiceMayStandIn(AudioAsset a) {
+    if (!a.deviceVoiceAllowed) return false;
+    final speech = _speech();
+    return speech is RecordedSpeech ? speech.has(a.text, a.lang) : _prefs.allowDeviceVoice;
+  }
 
   Future<bool> _playRecording(AudioAsset asset, bool slow, int my) async {
     try {
@@ -274,7 +287,9 @@ class AudioService {
       _set(AudioState(assetId: asset.id, text: asset.text, slow: slow, status: AudioStatus.error, problem: AudioProblem.noVoice));
       return;
     }
-    _set(AudioState(assetId: asset.id, text: asset.text, slow: slow, status: AudioStatus.playing, heard: AudioSource.deviceVoice));
+    // a recording found by its words is not a phone voice, so no "demo voice" notice
+    final heard = speech is RecordedSpeech ? AudioSource.none : AudioSource.deviceVoice;
+    _set(AudioState(assetId: asset.id, text: asset.text, slow: slow, status: AudioStatus.playing, heard: heard));
     try {
       try {
         await speech.speak(asset.text, lang: asset.lang, rate: _prefs.speechRate * (slow ? 0.7 : 1.0));
@@ -282,7 +297,7 @@ class AudioService {
         if (tuned) (speech as VoiceTunable).tune(); // back to the normal voice for everything else
       }
       if (my == _token) {
-        _set(AudioState(assetId: asset.id, text: asset.text, slow: slow, status: AudioStatus.completed, heard: AudioSource.deviceVoice));
+        _set(AudioState(assetId: asset.id, text: asset.text, slow: slow, status: AudioStatus.completed, heard: heard));
       }
     } catch (_) {
       if (my == _token) {

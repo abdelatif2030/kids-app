@@ -736,14 +736,14 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen> {
                       padding: const EdgeInsets.only(top: 6),
                       child: Text(
                         tr2(
-                          'الراوي: ${s.narrator}\n${s.themes.join(' · ')}',
-                          'Narrator: ${loc(s.narrator)}\n${s.themes.map(loc).join(' · ')}',
+                          '${s.isDeviceVoice && !AppAudio.phoneVoice ? '' : 'الراوي: ${s.narrator}\n'}${s.themes.join(' · ')}',
+                          '${s.isDeviceVoice && !AppAudio.phoneVoice ? '' : 'Narrator: ${loc(s.narrator)}\n'}${s.themes.map(loc).join(' · ')}',
                         ),
                         textAlign: TextAlign.center,
                         style: const TextStyle(fontSize: 13, color: RC.ink),
                       ),
                     ),
-                    if (s.isDeviceVoice)
+                    if (s.isDeviceVoice && AppAudio.phoneVoice)
                       Padding(
                         padding: EdgeInsets.only(top: 8),
                         child: RCard(
