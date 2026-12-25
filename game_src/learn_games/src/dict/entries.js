@@ -20,7 +20,7 @@ export const bankRows = (lang, words = (window.__learnDict && window.__learnDict
   // the everyday words come last: they join the entry of the same word when there is one, and mark it
   return [
     ...words.filter((r) => r[w]).map((r) => ({ ...row(r), s: r[s] || '' })),
-    ...core.filter((r) => r[w]).map((r) => ({ ...row(r), core: true, also: String(r[8] || '').split('|').filter(Boolean) })),
+    ...core.filter((r) => r[w]).map((r) => ({ ...row(r), core: r[9] || 1, also: String(r[8] || '').split('|').filter(Boolean) })),
   ];
 };
 const enKey = (s) => String(s || '').toLowerCase().replace(/^(to|the|a|an) /, '').trim();
@@ -76,20 +76,21 @@ export function dictEntries(lang, extra, bank = []) {
     const means = (e) => !row.core || lang !== 'ar' || meaning(e) === enKey(row.eng);
     const first = [ar, ...(row.also || [])].flatMap((a) => [seen.get(keyOf(a)), seen.get(`${keyOf(a)}|${enKey(row.eng)}`)]).find((e) => e && means(e));
     if (first) {
-      if (row.core) { first.core = true; first.arAlt = [...(first.arAlt || []), row.ar, ...row.also]; }
+      if (row.core) { first.core = Math.min(first.core || row.core, row.core); first.arAlt = [...(first.arAlt || []), row.ar, ...row.also]; }
       for (const [l, w] of Object.entries(alt)) {
         if (!w) continue;
         if (!first.alt[l]) first.alt[l] = w;
         else if (normLatin(first.alt[l]) !== normLatin(w)) {
           // both words find it; the everyday one is the one shown
-          first.altMore.push([l, row.core ? first.alt[l] : w]);
-          if (row.core) first.alt[l] = w;
+          const shows = row.core && row.core === first.core;
+          first.altMore.push([l, shows ? first.alt[l] : w]);
+          if (shows) first.alt[l] = w;
         }
       }
       if (row.py && !first.py) first.py = row.py;
       continue;
     }
-    seen.set(seen.has(key) ? `${key}|${enKey(row.eng)}` : key, { text, ar, py: row.py || '', s: lang === 'ar' ? '' : row.s || '', row, alt, altMore: [], forms: row.n != null ? [String(row.n)] : [], core: !!row.core, arAlt: row.also || [] });
+    seen.set(seen.has(key) ? `${key}|${enKey(row.eng)}` : key, { text, ar, py: row.py || '', s: lang === 'ar' ? '' : row.s || '', row, alt, altMore: [], forms: row.n != null ? [String(row.n)] : [], core: row.core || 0, arAlt: row.also || [] });
   }
   const links = linkTable(extra, bank);
   for (const e of seen.values()) {

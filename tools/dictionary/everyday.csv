@@ -1,4 +1,4 @@
-ar,also,en,de,fr,it,zh,pinyin,emoji
+ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 أخ,,brother,der Bruder,le frère,il fratello,兄弟,xiōngdì,👦
 جدة,تيتة|ستي,grandmother,die Oma,la grand-mère,la nonna,奶奶,nǎinai,👵
 ابن,,son,der Sohn,le fils,il figlio,儿子,érzi,👦
@@ -216,3 +216,306 @@ ar,also,en,de,fr,it,zh,pinyin,emoji
 ترابيزة,طاولة,table,der Tisch,la table,il tavolo,桌子,zhuōzi,
 سكينة,سكين,knife,das Messer,le couteau,il coltello,刀,dāo,🔪
 صخرة,,rock,der Felsen,le rocher,la roccia,岩石,yánshí,🪨
+دراع,ذراع,arm,der Arm,le bras,il braccio,胳膊,gē bo,,2
+كوع,مرفق,elbow,der Ellbogen,le coude,il gomito,胳膊肘,gē bo zhǒu,,2
+شفة,شفايف,lip,die Lippe,la lèvre,il labbro,嘴唇,zuǐ chún,,2
+دقن,ذقن,chin,das Kinn,le menton,il mento,下巴,xià ba,,2
+خد,,cheek,die Wange,la joue,la guancia,脸颊,liǎn jiá,,2
+جبهة,قورة,forehead,die Stirn,le front,la fronte,额头,é tóu,,2
+ضفر,ظفر,nail,der Fingernagel,l'ongle,l'unghia,指甲,zhǐ jia,,2
+صباع رجل,,toe,der Zeh,l'orteil,il dito del piede,脚趾,jiǎo zhǐ,,2
+عضمة,عظم,bone,der Knochen,l'os,l'osso,骨头,gǔ tou,,2
+دم,,blood,das Blut,le sang,il sangue,血,xuè,,2
+جلد,,skin,die Haut,la peau,la pelle,皮肤,pí fū,,2
+مخ,,brain,das Gehirn,le cerveau,il cervello,大脑,dà nǎo,,2
+صوت,,voice,die Stimme,la voix,la voce,声音,shēng yīn,,2
+دمعة,دموع,tear,die Träne,la larme,la lacrima,眼泪,yǎn lèi,,2
+ابن عم,ابن خال,cousin,der Cousin,le cousin,il cugino,堂兄弟,táng xiōng dì,,2
+جوز,زوج,husband,der Ehemann,le mari,il marito,丈夫,zhàng fu,,2
+زوجة,مرات,wife,die Ehefrau,la femme,la moglie,妻子,qī zǐ,,2
+ناس,,people,die Leute,les gens,la gente,人们,rén men,,2
+كمثرى,كمترى,pear,die Birne,la poire,la pera,梨,lí,,2
+خوخ,,peach,der Pfirsich,la pêche,la pesca,桃子,táo zi,,2
+رمان,,pomegranate,der Granatapfel,la grenade,il melograno,石榴,shí liu,,2
+شمام,كنتالوب,melon,die Melone,le melon,il melone,甜瓜,tián guā,,2
+كريز,,cherry,die Kirsche,la cerise,la ciliegia,樱桃,yīng táo,,2
+جوز هند,,coconut,die Kokosnuss,la noix de coco,la noce di cocco,椰子,yē zi,,2
+زيتون,,olive,die Olive,l'olive,l'oliva,橄榄,gǎn lǎn,,2
+توم,ثوم,garlic,der Knoblauch,l'ail,l'aglio,大蒜,dà suàn,,2
+فلفل,,pepper,der Pfeffer,le poivre,il pepe,胡椒,hú jiāo,,2
+بتنجان,باذنجان,eggplant,die Aubergine,l'aubergine,la melanzana,茄子,qié zi,,2
+بتنجان,باذنجان,aubergine,die Aubergine,l'aubergine,la melanzana,茄子,qié zi,,2
+قرع عسلي,يقطين,pumpkin,der Kürbis,la citrouille,la zucca,南瓜,nán guā,,2
+كرنب,,cabbage,der Kohl,le chou,il cavolo,卷心菜,juǎn xīn cài,,2
+خس,,lettuce,der Kopfsalat,la laitue,la lattuga,生菜,shēng cài,,2
+فاصوليا,,beans,die Bohnen,les haricots,i fagioli,豆子,dòu zi,,2
+عدس,,lentils,die Linsen,les lentilles,le lenticchie,扁豆,biǎn dòu,,2
+درة,ذرة,corn,der Mais,le maïs,il mais,玉米,yù mǐ,,2
+مشروم,عيش الغراب,mushroom,der Pilz,le champignon,il fungo,蘑菇,mó gu,,2
+دقيق,,flour,das Mehl,la farine,la farina,面粉,miàn fěn,,2
+زيت,,oil,das Öl,l'huile,l'olio,油,yóu,,2
+ساندوتش,سندوتش,sandwich,das Sandwich,le sandwich,il panino,三明治,sān míng zhì,,2
+بونبوني,حلويات,candy,die Süßigkeiten,le bonbon,la caramella,糖果,táng guǒ,,2
+بونبوني,حلويات,sweets,die Süßigkeiten,le bonbon,la caramella,糖果,táng guǒ,,2
+شيبسي,بطاطس محمرة,chips,die Pommes,les frites,le patatine,薯条,shǔ tiáo,,2
+شيبسي,بطاطس محمرة,fries,die Pommes,les frites,le patatine,薯条,shǔ tiáo,,2
+ليمونادة,عصير ليمون,lemonade,die Limonade,la limonade,la limonata,柠檬水,níng méng shuǐ,,2
+سوداني,فول سوداني,peanut,die Erdnuss,la cacahuète,l'arachide,花生,huā shēng,,2
+فطيرة,,pie,die Pastete,la tarte,la crostata,馅饼,xiàn bǐng,,2
+أكل,طعام,food,das Essen,la nourriture,il cibo,食物,shí wù,,2
+غزالة,غزال,deer,das Reh,le cerf,il cervo,鹿,lù,,2
+فرس النهر,سيد قشطة,hippo,das Nilpferd,l'hippopotame,l'ippopotamo,河马,hé mǎ,,2
+فرس النهر,سيد قشطة,hippopotamus,das Nilpferd,l'hippopotame,l'ippopotamo,河马,hé mǎ,,2
+وحيد القرن,خرتيت,rhino,das Nashorn,le rhinocéros,il rinoceronte,犀牛,xī niú,,2
+وحيد القرن,خرتيت,rhinoceros,das Nashorn,le rhinocéros,il rinoceronte,犀牛,xī niú,,2
+كنغر,كانجرو,kangaroo,das Känguru,le kangourou,il canguro,袋鼠,dài shǔ,,2
+نسر,صقر,eagle,der Adler,l'aigle,l'aquila,鹰,yīng,,2
+ببغاء,بغبغان,parrot,der Papagei,le perroquet,il pappagallo,鹦鹉,yīng wǔ,,2
+سمكة القرش,,shark,der Hai,le requin,lo squalo,鲨鱼,shā yú,,2
+أخطبوط,,octopus,die Krake,la pieuvre,il polpo,章鱼,zhāng yú,,2
+كابوريا,سلطعون,crab,die Krabbe,le crabe,il granchio,螃蟹,páng xiè,,2
+نجم البحر,,starfish,der Seestern,l'étoile de mer,la stella marina,海星,hǎi xīng,,2
+قوقع,حلزون,snail,die Schnecke,l'escargot,la lumaca,蜗牛,wō niú,,2
+دبانة,ذبابة,fly,die Fliege,la mouche,la mosca,苍蝇,cāng ying,,2
+خنفسة,دعسوقة,ladybug,der Marienkäfer,la coccinelle,la coccinella,瓢虫,piáo chóng,,2
+خنفسة,دعسوقة,ladybird,der Marienkäfer,la coccinelle,la coccinella,瓢虫,piáo chóng,,2
+قنفد,قنفذ,hedgehog,der Igel,le hérisson,il riccio,刺猬,cì wei,,2
+قطة صغيرة,قطقوطة,kitten,das Kätzchen,le chaton,il gattino,小猫,xiǎo māo,,2
+جرو,كلب صغير,puppy,der Welpe,le chiot,il cucciolo,小狗,xiǎo gǒu,,2
+خنزير,,pig,das Schwein,le cochon,il maiale,猪,zhū,,2
+جاموسة,,buffalo,der Büffel,le buffle,il bufalo,水牛,shuǐ niú,,2
+ديك رومي,,turkey,der Truthahn,la dinde,il tacchino,火鸡,huǒ jī,,2
+وزة,إوزة,goose,die Gans,l'oie,l'oca,鹅,é,,2
+ديل,ذيل,tail,der Schwanz,la queue,la coda,尾巴,wěi ba,,2
+جناح,,wing,der Flügel,l'aile,l'ala,翅膀,chì bǎng,,2
+ريشة,,feather,die Feder,la plume,la piuma,羽毛,yǔ máo,,2
+عش,,nest,das Nest,le nid,il nido,鸟巢,niǎo cháo,,2
+سطح,سطوح,roof,das Dach,le toit,il tetto,屋顶,wū dǐng,,2
+سلم,,stairs,die Treppe,l'escalier,le scale,楼梯,lóu tī,,2
+بلكونة,شرفة,balcony,der Balkon,le balcon,il balcone,阳台,yáng tái,,2
+فرن,,oven,der Ofen,le four,il forno,烤箱,kǎo xiāng,,2
+بوتاجاز,,stove,der Herd,la cuisinière,i fornelli,炉子,lú zi,,2
+حلة,,pot,der Topf,la casserole,la pentola,锅,guō,,2
+طاسة,,pan,die Pfanne,la poêle,la padella,平底锅,píng dǐ guō,,2
+غلاية,براد,kettle,der Wasserkocher,la bouilloire,il bollitore,水壶,shuǐ hú,,2
+ازازة,زجاجة,bottle,die Flasche,la bouteille,la bottiglia,瓶子,píng zi,,2
+سلطانية,طبق عميق,bowl,die Schüssel,le bol,la ciotola,碗,wǎn,,2
+سبت,سلة,basket,der Korb,le panier,il cestino,篮子,lán zi,,2
+مقشة,مكنسة,broom,der Besen,le balai,la scopa,扫帚,sào zhou,,2
+جردل,دلو,bucket,der Eimer,le seau,il secchio,水桶,shuǐ tǒng,,2
+فرشة,,brush,die Bürste,la brosse,la spazzola,刷子,shuā zi,,2
+معجون سنان,,toothpaste,die Zahnpasta,le dentifrice,il dentifricio,牙膏,yá gāo,,2
+شامبو,,shampoo,das Shampoo,le shampooing,lo shampoo,洗发水,xǐ fà shuǐ,,2
+مروحة,,fan,der Ventilator,le ventilateur,il ventilatore,电扇,diàn shàn,,2
+تكييف,,air conditioner,die Klimaanlage,la climatisation,il condizionatore,空调,kōng tiáo,,2
+أسانسير,مصعد,elevator,der Aufzug,l'ascenseur,l'ascensore,电梯,diàn tī,,2
+أسانسير,مصعد,lift,der Aufzug,l'ascenseur,l'ascensore,电梯,diàn tī,,2
+سور,,fence,der Zaun,la clôture,il recinto,篱笆,lí ba,,2
+صندوق,,box,die Kiste,la boîte,la scatola,盒子,hé zi,,2
+شمعة,,candle,die Kerze,la bougie,la candela,蜡烛,là zhú,,2
+كشكول,كراسة,notebook,das Heft,le cahier,il quaderno,笔记本,bǐ jì běn,,2
+أستيكة,ممحاة,eraser,der Radiergummi,la gomme,la gomma,橡皮,xiàng pí,,2
+أستيكة,ممحاة,rubber,der Radiergummi,la gomme,la gomma,橡皮,xiàng pí,,2
+براية,,sharpener,der Spitzer,le taille-crayon,il temperino,卷笔刀,juǎn bǐ dāo,,2
+ألوان شمع,,crayon,der Wachsmalstift,le crayon de cire,il pastello a cera,蜡笔,là bǐ,,2
+سبورة,,board,die Tafel,le tableau,la lavagna,黑板,hēi bǎn,,2
+صمغ,,glue,der Klebstoff,la colle,la colla,胶水,jiāo shuǐ,,2
+خريطة,,map,die Landkarte,la carte,la mappa,地图,dì tú,,2
+سؤال,,question,die Frage,la question,la domanda,问题,wèn tí,,2
+قصة,حكاية|حدوتة,story,die Geschichte,l'histoire,la storia,故事,gù shì,,2
+كلمة,,word,das Wort,le mot,la parola,词,cí,,2
+حرف,,letter,der Buchstabe,la lettre,la lettera,字母,zì mǔ,,2
+صورة,,picture,das Bild,l'image,l'immagine,图片,tú piàn,,2
+أغنية,,song,das Lied,la chanson,la canzone,歌,gē,,2
+عربية نقل,لوري,truck,der Lastwagen,le camion,il camion,卡车,kǎ chē,,2
+عربية نقل,لوري,lorry,der Lastwagen,le camion,il camion,卡车,kǎ chē,,2
+موتوسيكل,موتسكل,motorcycle,das Motorrad,la moto,la moto,摩托车,mó tuō chē,,2
+موتوسيكل,موتسكل,motorbike,das Motorrad,la moto,la moto,摩托车,mó tuō chē,,2
+عربية إسعاف,إسعاف,ambulance,der Krankenwagen,l'ambulance,l'ambulanza,救护车,jiù hù chē,,2
+عربية المطافي,,fire engine,das Feuerwehrauto,le camion de pompiers,il camion dei pompieri,消防车,xiāo fáng chē,,2
+عربية البوليس,عربية الشرطة,police car,das Polizeiauto,la voiture de police,l'auto della polizia,警车,jǐng chē,,2
+غواصة,,submarine,das U-Boot,le sous-marin,il sottomarino,潜水艇,qián shuǐ tǐng,,2
+مترو,,metro,die U-Bahn,le métro,la metropolitana,地铁,dì tiě,,2
+كوبري,جسر,bridge,die Brücke,le pont,il ponte,桥,qiáo,,2
+نفق,,tunnel,der Tunnel,le tunnel,la galleria,隧道,suì dào,,2
+عجلة العربية,كاوتش,wheel,das Rad,la roue,la ruota,轮子,lún zi,,2
+جنينة الحيوان,حديقة الحيوان,zoo,der Zoo,le zoo,lo zoo,动物园,dòng wù yuán,,2
+شط,شاطئ|بلاج,beach,der Strand,la plage,la spiaggia,海滩,hǎi tān,,2
+بحيرة,,lake,der See,le lac,il lago,湖,hú,,2
+جزيرة,,island,die Insel,l'île,l'isola,岛,dǎo,,2
+فندق,,hotel,das Hotel,l'hôtel,l'albergo,旅馆,lǚ guǎn,,2
+بنك,,bank,die Bank,la banque,la banca,银行,yín háng,,2
+مخبز,فرن العيش,bakery,die Bäckerei,la boulangerie,la panetteria,面包店,miàn bāo diàn,,2
+قلعة,,castle,die Burg,le château,il castello,城堡,chéng bǎo,,2
+قصر,,palace,der Palast,le palais,il palazzo,宫殿,gōng diàn,,2
+ملعب,,playground,der Spielplatz,l'aire de jeux,il parco giochi,游乐场,yóu lè chǎng,,2
+رعد,,thunder,der Donner,le tonnerre,il tuono,雷,léi,,2
+عاصفة,,storm,der Sturm,la tempête,la tempesta,暴风雨,bào fēng yǔ,,2
+شبورة,ضباب,fog,der Nebel,le brouillard,la nebbia,雾,wù,,2
+غصن,فرع,branch,der Ast,la branche,il ramo,树枝,shù zhī,,2
+بذرة,,seed,der Samen,la graine,il seme,种子,zhǒng zi,,2
+نجيلة,عشب,grass,das Gras,l'herbe,l'erba,草,cǎo,,2
+موجة,,wave,die Welle,la vague,l'onda,波浪,bō làng,,2
+كهف,مغارة,cave,die Höhle,la grotte,la grotta,山洞,shān dòng,,2
+العالم,الدنيا,world,die Welt,le monde,il mondo,世界,shì jiè,,2
+الفضاء,,space,der Weltraum,l'espace,lo spazio,太空,tài kōng,,2
+الجو,الطقس,weather,das Wetter,le temps,il tempo,天气,tiān qì,,2
+الشتا,الشتاء,winter,der Winter,l'hiver,l'inverno,冬天,dōng tiān,,2
+الربيع,,spring,der Frühling,le printemps,la primavera,春天,chūn tiān,,2
+ضل,ظل,shadow,der Schatten,l'ombre,l'ombra,影子,yǐng zi,,2
+نور,ضوء,light,das Licht,la lumière,la luce,光,guāng,,2
+دخان,,smoke,der Rauch,la fumée,il fumo,烟,yān,,2
+تراب,,dust,der Staub,la poussière,la polvere,土,tǔ,,2
+بلوفر,,sweater,der Pullover,le pull,il maglione,毛衣,máo yī,,2
+بلوفر,,jumper,der Pullover,le pull,il maglione,毛衣,máo yī,,2
+بالطو,معطف,coat,der Mantel,le manteau,il cappotto,外套,wài tào,,2
+جوانتي,قفاز,gloves,die Handschuhe,les gants,i guanti,手套,shǒu tào,,2
+كوفية,إيشارب,scarf,der Schal,l'écharpe,la sciarpa,围巾,wéi jīn,,2
+شبشب,,slippers,die Hausschuhe,les pantoufles,le ciabatte,拖鞋,tuō xié,,2
+مايوه,,swimsuit,der Badeanzug,le maillot de bain,il costume da bagno,游泳衣,yóu yǒng yī,,2
+تاج,,crown,die Krone,la couronne,la corona,王冠,wáng guān,,2
+خاتم,,ring,der Ring,la bague,l'anello,戒指,jiè zhi,,2
+عقد,,necklace,die Halskette,le collier,la collana,项链,xiàng liàn,,2
+شمسية,مظلة,umbrella,der Regenschirm,le parapluie,l'ombrello,雨伞,yǔ sǎn,,2
+جيب,,pocket,die Tasche,la poche,la tasca,口袋,kǒu dài,,2
+زرار,,button,der Knopf,le bouton,il bottone,扣子,kòu zi,,2
+دهبي,ذهبي,golden,golden,doré,dorato,金色,jīn sè,,2
+فضي,,silver,silbern,argenté,argentato,银色,yín sè,,2
+خط,,line,die Linie,la ligne,la linea,线,xiàn,,2
+حداشر,أحد عشر,eleven,elf,onze,undici,十一,shí yī,,2
+اتناشر,اثنا عشر,twelve,zwölf,douze,dodici,十二,shí èr,,2
+عشرين,عشرون,twenty,zwanzig,vingt,venti,二十,èr shí,,2
+نص,نصف,half,die Hälfte,la moitié,la metà,一半,yī bàn,,2
+أول,,first,erster,premier,primo,第一,dì yī,,2
+يوم الاتنين,,Monday,der Montag,lundi,lunedì,星期一,xīng qī yī,,2
+يوم التلات,,Tuesday,der Dienstag,mardi,martedì,星期二,xīng qī èr,,2
+يوم الأربع,,Wednesday,der Mittwoch,mercredi,mercoledì,星期三,xīng qī sān,,2
+دقيقة,,minute,die Minute,la minute,il minuto,分钟,fēn zhōng,,2
+دلوقتي,الآن,now,jetzt,maintenant,adesso,现在,xiàn zài,,2
+بعدين,,later,später,plus tard,più tardi,后来,hòu lái,,2
+دايما,دائما,always,immer,toujours,sempre,总是,zǒng shì,,2
+أبدا,,never,nie,jamais,mai,从不,cóng bù,,2
+بدري,,early,früh,tôt,presto,早,zǎo,,2
+متأخر,,late,spät,tard,tardi,晚,wǎn,,2
+عيد ميلاد,,birthday,der Geburtstag,l'anniversaire,il compleanno,生日,shēng rì,,2
+أجازة,إجازة,holiday,die Ferien,les vacances,le vacanze,假期,jià qī,,2
+ظابط,شرطي|عسكري,policeman,der Polizist,le policier,il poliziotto,警察,jǐng chá,,2
+ظابط,شرطي|عسكري,police officer,der Polizist,le policier,il poliziotto,警察,jǐng chá,,2
+رجل المطافي,إطفائي,firefighter,der Feuerwehrmann,le pompier,il pompiere,消防员,xiāo fáng yuán,,2
+رجل المطافي,إطفائي,fireman,der Feuerwehrmann,le pompier,il pompiere,消防员,xiāo fáng yuán,,2
+فلاح,مزارع,farmer,der Bauer,le fermier,il contadino,农民,nóng mín,,2
+خباز,فران,baker,der Bäcker,le boulanger,il fornaio,面包师,miàn bāo shī,,2
+سواق,سائق,driver,der Fahrer,le chauffeur,l'autista,司机,sī jī,,2
+مهندس,,engineer,der Ingenieur,l'ingénieur,l'ingegnere,工程师,gōng chéng shī,,2
+مغني,مطرب,singer,der Sänger,le chanteur,il cantante,歌手,gē shǒu,,2
+دكتور سنان,طبيب أسنان,dentist,der Zahnarzt,le dentiste,il dentista,牙医,yá yī,,2
+حلاق,,barber,der Friseur,le coiffeur,il barbiere,理发师,lǐ fà shī,,2
+ملك,,king,der König,le roi,il re,国王,guó wáng,,2
+ملكة,,queen,die Königin,la reine,la regina,女王,nǚ wáng,,2
+صياد,,fisherman,der Fischer,le pêcheur,il pescatore,渔夫,yú fū,,2
+يتسلق,يطلع,to climb,klettern,grimper,arrampicarsi,爬,pá,,2
+يرمي,يحدف,to throw,werfen,lancer,lanciare,扔,rēng,,2
+يمسك,,to catch,fangen,attraper,afferrare,抓,zhuā,,2
+يشوط,يركل,to kick,treten,donner un coup de pied,calciare,踢,tī,,2
+يزق,يدفع,to push,schieben,pousser,spingere,推,tuī,,2
+يشد,يسحب,to pull,ziehen,tirer,tirare,拉,lā,,2
+يشيل,يحمل,to carry,tragen,porter,portare,拿,ná,,2
+يبني,,to build,bauen,construire,costruire,建,jiàn,,2
+يكسر,,to break,brechen,casser,rompere,打破,dǎ pò,,2
+يقطع,يقص,to cut,schneiden,couper,tagliare,切,qiē,,2
+يلون,,to color,malen,colorier,colorare,涂色,tú sè,,2
+يعد,,to count,zählen,compter,contare,数,shǔ,,2
+يتعلم,,to learn,lernen,apprendre,imparare,学,xué,,2
+يذاكر,يدرس,to study,lernen,étudier,studiare,学习,xué xí,,2
+يفتكر,يتذكر,to remember,sich erinnern,se souvenir,ricordare,记得,jì de,,2
+يجاوب,يرد,to answer,antworten,répondre,rispondere,回答,huí dá,,2
+يبتسم,,to smile,lächeln,sourire,sorridere,微笑,wēi xiào,,2
+يحضن,,to hug,umarmen,faire un câlin,abbracciare,拥抱,yōng bào,,2
+يبوس,,to kiss,küssen,embrasser,baciare,亲,qīn,,2
+يستنى,ينتظر,to wait,warten,attendre,aspettare,等,děng,,2
+يلاقي,يجد,to find,finden,trouver,trovare,找到,zhǎo dào,,2
+يدور على,يبحث,to search,suchen,chercher,cercare,找,zhǎo,,2
+يلبس,,to wear,anziehen,porter,indossare,穿,chuān,,2
+ينضف,ينظف,to clean,putzen,nettoyer,pulire,打扫,dǎ sǎo,,2
+يشارك,,to share,teilen,partager,condividere,分享,fēn xiǎng,,2
+يكسب,يفوز,to win,gewinnen,gagner,vincere,赢,yíng,,2
+يخسر,,to lose,verlieren,perdre,perdere,输,shū,,2
+يقع,,to fall,fallen,tomber,cadere,摔倒,shuāi dǎo,,2
+يأكّل,يطعم,to feed,füttern,nourrir,nutrire,喂,wèi,,2
+يصلح,,to fix,reparieren,réparer,riparare,修,xiū,,2
+يخلص,ينهي,to finish,beenden,finir,finire,结束,jié shù,,2
+يعمل,,to make,machen,faire,fare,做,zuò,,2
+عايز,يعوز,to want,wollen,vouloir,volere,要,yāo,,2
+يبص,يتفرج,to look,schauen,regarder,guardare,看,kàn,,2
+يزعق,يصرخ,to shout,schreien,crier,gridare,喊,hǎn,,2
+زعلان,غضبان,angry,wütend,fâché,arrabbiato,生气,shēng qì,,2
+متفاجئ,مندهش,surprised,überrascht,surpris,sorpreso,惊讶,jīng yà,,2
+زهقان,,bored,gelangweilt,ennuyé,annoiato,无聊,wú liáo,,2
+مكسوف,خجول,shy,schüchtern,timide,timido,害羞,hài xiū,,2
+شجاع,,brave,mutig,courageux,coraggioso,勇敢,yǒng gǎn,,2
+طيب,حنين,kind,nett,gentil,gentile,善良,shàn liáng,,2
+شقي,,naughty,frech,coquin,birichino,调皮,tiáo pí,,2
+قوي,,strong,stark,fort,forte,强壮,qiáng zhuàng,,2
+ضعيف,,weak,schwach,faible,debole,弱,ruò,,2
+تقيل,ثقيل,heavy,schwer,lourd,pesante,重,zhòng,,2
+خفيف,,light,leicht,léger,leggero,轻,qīng,,2
+فاضي,فارغ,empty,leer,vide,vuoto,空,kōng,,2
+ناشف,جاف,dry,trocken,sec,secco,干,gān,,2
+ناعم,طري,soft,weich,doux,morbido,软,ruǎn,,2
+ناشف أوي,جامد,hard,hart,dur,duro,硬,yìng,,2
+عالي,,high,hoch,haut,alto,高,gāo,,2
+قريب,,near,nah,près,vicino,近,jìn,,2
+يمين,,right,rechts,droite,destra,右,yòu,,2
+شمال,يسار,left,links,gauche,sinistra,左,zuǒ,,2
+سهل,,easy,leicht,facile,facile,容易,róng yì,,2
+صعب,,difficult,schwierig,difficile,difficile,难,nán,,2
+رفيع,,thin,dünn,mince,magro,瘦,shòu,,2
+تخين,سمين,fat,dick,gros,grasso,胖,pàng,,2
+دوشة,عالي الصوت,loud,laut,bruyant,rumoroso,吵,chǎo,,2
+مضحك,يضحك,funny,lustig,drôle,divertente,好笑,hǎo xiào,,2
+لذيذ,طعمه حلو,delicious,lecker,délicieux,delizioso,好吃,hǎo chī,,2
+حادق,,salty,salzig,salé,salato,咸,xián,,2
+مزز,حامض,sour,sauer,acide,aspro,酸,suān,,2
+ضلمة,مظلم,dark,dunkel,sombre,buio,黑暗,hēi àn,,2
+غلط,,wrong,falsch,faux,sbagliato,错,cuò,,2
+صح,,correct,richtig,correct,giusto,对,duì,,2
+فوق,,up,oben,en haut,sopra,上面,shàng miàn,,2
+تحت,,down,unten,en bas,sotto,下面,xià miàn,,2
+جوه,داخل,inside,drinnen,dedans,dentro,里面,lǐ miàn,,2
+بره,خارج,outside,draußen,dehors,fuori,外面,wài miàn,,2
+قدام,أمام,in front,vorne,devant,davanti,前面,qián miàn,,2
+ورا,خلف,behind,hinten,derrière,dietro,后面,hòu miàn,,2
+جنب,,next to,neben,à côté,accanto,旁边,páng biān,,2
+هنا,,here,hier,ici,qui,这里,zhè lǐ,,2
+هناك,,there,dort,là,lì,那里,nà lǐ,,2
+إيه,ماذا,what,was,quoi,che cosa,什么,shén me,,2
+مين,,who,wer,qui,chi,谁,shéi,,2
+فين,أين,where,wo,où,dove,哪里,nǎ lǐ,,2
+امتى,متى,when,wann,quand,quando,什么时候,shén me shí hou,,2
+ليه,لماذا,why,warum,pourquoi,perché,为什么,wèi shén me,,2
+إزاي,كيف,how,wie,comment,come,怎么,zěn me,,2
+كام,بكام,how much,wie viel,combien,quanto,多少,duō shǎo,,2
+كله,كل,all,alle,tout,tutto,所有,suǒ yǒu,,2
+كتير,كثير,many,viel,beaucoup,molto,很多,hěn duō,,2
+شوية,قليل,few,wenig,peu,poco,一点,yī diǎn,,2
+تاني,كمان,again,wieder,encore,ancora,再,zài,,2
+هدية,,gift,das Geschenk,le cadeau,il regalo,礼物,lǐ wù,,2
+هدية,,present,das Geschenk,le cadeau,il regalo,礼物,lǐ wù,,2
+حفلة,,party,die Party,la fête,la festa,聚会,jù huì,,2
+موسيقى,مزيكا,music,die Musik,la musique,la musica,音乐,yīn yuè,,2
+طيارة ورق,,kite,der Drachen,le cerf-volant,l'aquilone,风筝,fēng zheng,,2
+مرجيحة,أرجوحة,swing,die Schaukel,la balançoire,l'altalena,秋千,qiū qiān,,2
+زحليقة,زحلوقة,slide,die Rutsche,le toboggan,lo scivolo,滑梯,huá tī,,2
+بازل,,puzzle,das Puzzle,le puzzle,il puzzle,拼图,pīn tú,,2
+فلوس,,money,das Geld,l'argent,i soldi,钱,qián,,2
+اسم,,name,der Name,le nom,il nome,名字,míng zi,,2
+سن,عمر,age,das Alter,l'âge,l'età,年龄,nián líng,,2
+صلاة,,prayer,das Gebet,la prière,la preghiera,祷告,dǎo gào,,2
+العيد,,Eid,das Fest,la fête,la festa,节日,jié rì,,2
+رمضان,,Ramadan,der Ramadan,le ramadan,il Ramadan,斋月,zhāi yuè,,2
+النيل,,the Nile,der Nil,le Nil,il Nilo,尼罗河,ní luó hé,,2
+هرم,الأهرامات,pyramid,die Pyramide,la pyramide,la piramide,金字塔,jīn zì tǎ,,2
+علم,,flag,die Fahne,le drapeau,la bandiera,旗,qí,,2
+أمل,,hope,die Hoffnung,l'espoir,la speranza,希望,xī wàng,,2
+حب,,love,die Liebe,l'amour,l'amore,爱,ài,,2
+حاجة,شيء,thing,die Sache,la chose,la cosa,东西,dōng xī,,2
