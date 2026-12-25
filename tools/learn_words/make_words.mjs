@@ -45,9 +45,13 @@ for (const line of fs.readFileSync(path.join(ROOT, 'tools/learn_words/words_1225
   if (!line.trim() || line.startsWith('#')) continue;
   const [thing, age, topic, wd, theGiven, thedGiven] = line.trim().split('|');
   const all = [...new Set(names.get(thing) || [])];
-  const say = all.find((t) => recorded(t) && strip(bare(t)) === strip(wd)) || all.find((t) => recorded(t) && strip(t) === strip(wd));
+  // a noun and its adjective («ديناصور مفترس») may be recorded only in the definite form («الديناصور المفترس»): that clip is said,
+  // and the indefinite form is written («إيه الحرف الأول في كلمة ديناصور مفترس؟», never «ديناصور المفترس»)
+  const own = all.find((t) => recorded(t) && strip(bare(t)) === strip(wd)) || all.find((t) => recorded(t) && strip(t) === strip(wd));
+  const definite = !own && theGiven && recorded(theGiven) && strip(theGiven.split(' ').map(bare).join(' ')) === strip(wd);
+  const say = own || (definite ? theGiven : undefined);
   if (!say) { errors.push(`${thing}: no recorded word «${strip(wd)}» (has: ${all.join(' / ')})`); continue; }
-  const word = strip(say) === strip(wd) ? say : bare(say);
+  const word = definite ? wd.replace(/[ً-ْٰ]/g, '') : strip(say) === strip(wd) ? say : bare(say);
   const the = theGiven || `ال${word}`;
   const thed = thedGiven || withAl(wd);
   if (!fs.existsSync(path.join(ROOT, 'assets/games/art', `${thing}.webp`))) errors.push(`${thing}: no picture`);

@@ -4,6 +4,8 @@ import { readFileSync, existsSync } from 'node:fs';
 import { BANKS, ALL_LEVELS, LevelPlay, PICKS, allBankSentences } from '../src/letters/levels.js';
 import { FreshMemory } from '../src/letters/fresh.js';
 import { rng } from '../src/maze/sim.js';
+import { clipId } from '../src/kit/voice.js';
+import { isPending } from './pending.js';
 import { allTimeSentences } from '../src/letters/time_level.js';
 import { HABITS_MORE } from '../src/letters/habits_more.js';
 
@@ -15,7 +17,7 @@ const tashkeel = JSON.parse(readFileSync(new URL('../../../tools/game_voice/tash
 
 test('every sentence an extra question can say is in the voice list and has a diacritized reading', () => {
   const need = [...allBankSentences(), ...allTimeSentences(), ...HABITS_MORE.map((h) => h.text)];
-  const missing = need.filter((q) => !byText.has(q));
+  const missing = need.filter((q) => !byText.has(q) && !isPending('ar', clipId(q, 'ar'))); // new words wait for their recording
   assert.deepEqual(missing, []);
   const bare = need.filter((q) => !/[ً-ْ]/.test(tashkeel[q] || ''));
   assert.deepEqual(bare, []);

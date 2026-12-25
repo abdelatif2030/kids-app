@@ -29,6 +29,7 @@ import { gen as learnLine } from '../learn/lines.js';
 import { openDictionary } from '../dict/screen.js'; // «القاموس» (owner 2026-12-24)
 import { FreshMemory } from './fresh.js';
 import { reviewPlay, reviewLevel, reviewRounds, REVIEW_MIN } from './review.js';
+import { resumeLines } from './resume_lines.js';
 import { themeForWorld } from '../kit/themes.js';
 import { ROUNDS, LETTERS, letterById } from './sim.js';
 import { numberWord } from './numbers.js';
@@ -41,6 +42,7 @@ const TEXT = {
   hear: ['اسمع تاني', 'Hear again'],
   nextLevel: ['المستوى التالي ▶', 'Next level ▶'],
   levelsBtn: ['المستويات', 'Levels'],
+  upNext: ['بعد كده', 'Up next'],
   chooseHero: ['اختار شخصيتك!', 'Choose your hero!'],
   letsGo: ['يلا نبدأ المغامرة!', "Let's start the adventure!"],
   ageQ: ['عندك كام سنة؟', 'How old are you?'],
@@ -1018,13 +1020,7 @@ class Game {
     const last = list[idx];
     if (!last) return;
     const next = list[(idx + 1) % list.length];
-    const T = {
-      ar: ['أهلاً بيك تاني!', 'إيه رأيك تكمّل من مكان ما كنت واقف، ولا تبدأ من الأول؟', `آخر مرة لعبت: ${last.ar}`, `▶ كمّل: ${next.ar}`, '↺ ابدأ من الأول', 'هاختار مستوى'],
-      en: ['Welcome back!', 'How about continuing where you stopped, or starting from the beginning?', `Last time: ${last.ar}`, `▶ Continue: ${next.ar}`, '↺ Start from the beginning', 'Choose a level'],
-      de: ['Willkommen zurück!', 'Möchtest du dort weitermachen, wo du aufgehört hast, oder von vorne anfangen?', `Letztes Mal: ${last.ar}`, `▶ Weiter: ${next.ar}`, '↺ Von vorne anfangen', 'Level auswählen'],
-      fr: ['Bon retour !', "Tu veux continuer là où tu t'es arrêté, ou recommencer depuis le début ?", `La dernière fois : ${last.ar}`, `▶ Continuer : ${next.ar}`, '↺ Recommencer depuis le début', 'Choisir un niveau'],
-      zh: ['欢迎回来！', '从上次的地方继续，还是重新开始？', `上次：${last.ar}`, `▶ 继续：${next.ar}`, '↺ 重新开始', '选一个关卡'],
-    }[lang];
+    const T = resumeLines(lang, last.ar, next.ar);
     const box = h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.45);z-index:30' },
       h('div', { class: `lw-card lw-resume${lang === 'ar' ? '' : ' ltr'}` },
         h('div', { class: 'lw-title' }, T[0]),
@@ -1345,6 +1341,8 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     if (r.py) this.signText.append(pinyin(r.reward ? `${r.word} ${r.py}` : r.py));
     this.signText.style.direction = (r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' || r.lang === 'zh') && r.reward ? 'ltr' : '';
     this.signIcon.textContent = '⭐';
+    // the sentence after a right answer is often longer than the question: it takes two lines instead of ending in «…»
+    this.sign.classList.toggle('lw-wrap', this.signText.textContent.length > 18);
     this._advDone = false;
     const next = () => {
       clearTimeout(this._advT);
@@ -1405,7 +1403,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     lw.last = this.levelId;
     sh.post({ type: 'points', points: pts, total: lw.points, stars, level: this.levelId, plays: lw.plays });
     sh.saveNow();
-    this._rewardPanel(stars);
+    this._rewardPanel(stars, list[idx + 1]);
     this._showScore(pts, lw.points - pts, lw.points);
     this.owl.act('cheer');
     if (this.hero) this.hero.act('celebrate');
@@ -1526,10 +1524,12 @@ ead) also reads every choice aloud, one after the other, and the choice being re
   }
 
   /** The stars of the game just finished, and the button to play it again. */
-  _rewardPanel(stars) {
+  _rewardPanel(stars, next) {
     const sh = this.sh;
     const panel = h('div', { class: 'lw-reward' },
-      h('div', { class: 'lw-stars' }, [1, 2, 3].map((k) => h('i', { class: k <= stars ? 'on' : '' }, '⭐'))));
+      h('div', { class: 'lw-stars' }, [1, 2, 3].map((k) => h('i', { class: k <= stars ? 'on' : '' }, '⭐'))),
+      // a glimpse of where the hero walks to next (something to look forward to; nothing is asked of the child)
+      next ? h('div', { class: 'lw-upnext' }, `${sh.t('upNext')}: ${next.emoji} `, h('bdi', {}, sh.T.lang === 'en' ? next.ar : next.arName || next.ar)) : null);
     const again = h('button', { class: 'lw-replay', onclick: () => {
       clearTimeout(this._endT);
       sh.sound.play('tap');
@@ -1769,7 +1769,12 @@ const CSS = `
 .lw-pic-box{position:relative}
 .lw-pic-img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .lw-more{position:absolute;min-height:calc(var(--u)*9);border:calc(var(--u)*.5) solid #fff;border-radius:999px;background:linear-gradient(180deg,#ffb84a,#f08a1a);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #b8600a}
-.lw-moreclose{margin-top:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*4);border:none;border-radius:999px;background:#fff;color:#5a3a9a;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3);cursor:pointer}
+.lw-moreclose{margin-top:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*4);min-height:max(44px,calc(var(--u)*8));flex:none;border:none;border-radius:999px;background:#fff;color:#5a3a9a;font-family:inherit;font-weight:900;font-size:max(15px,calc(var(--u)*3));cursor:pointer}
+/* bigger targets for small fingers: the two answers on the «welcome back» card, and the age cake on the map (its hit area only) */
+.lw-resume .lw-choice{min-height:44px;flex:none}.lk-root .lw-agetag::after{content:'';position:absolute;inset:-13px -8px}
+/* eight stars, the score, the levels button and two round buttons share one row: on a 4:3 tablet the stars give way (the sound button was squeezed off the screen) */
+.lk-root .lk-top .lk-dots{gap:min(calc(var(--u)*1.4),.7vw);padding-inline:min(calc(var(--u)*2.6),1.4vw)}.lk-root .lk-top .lk-dots span{font-size:min(calc(var(--u)*5),2.6vw)}
+@media (orientation:portrait){.lk-root .lk-top .lw-jumpbtn span{display:none}.lk-root .lk-top .lk-dots{gap:.5vw;padding-inline:1.2vw}.lk-root .lk-top .lk-dots span{font-size:2.4vw}.lk-root .lk-top .lw-sum{font-size:calc(var(--u)*3.6);padding-inline:1.5vw}}
 .lw-card .lw-grid{max-height:70vh;overflow:auto}
 .lw-sub{font-weight:800;color:#5a3a9a;text-align:center;font-size:calc(var(--u)*2.6);margin:calc(var(--u)*.6) 0}
 .lw-choice{display:block;width:100%;margin-top:calc(var(--u)*1.2);padding:calc(var(--u)*1.4);border:none;border-radius:999px;background:linear-gradient(180deg,#7ad86a,#2fb85a);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #1a7a3a}
@@ -1812,7 +1817,8 @@ const CSS = `
 .lw-jt u{position:absolute;bottom:0;right:1px;text-decoration:none;font-size:calc(var(--u)*1.8);color:#ffe36a;line-height:1}
 .lw-jt.done{background:linear-gradient(180deg,#8aeaa0,#2fb85a);box-shadow:0 calc(var(--u)*.4) 0 #1a7a3a}
 .lw-jt.here{outline:calc(var(--u)*.5) solid #ff8a1a}
-.lw-reward{position:absolute;left:50%;top:17%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6);pointer-events:none;animation:lw-reward-pop .7s cubic-bezier(.2,1.6,.4,1)}
+.lw-reward{position:absolute;left:50%;top:max(17%,calc(var(--u)*24));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6);pointer-events:none;animation:lw-reward-pop .7s cubic-bezier(.2,1.6,.4,1)}
+.lw-upnext{margin-top:calc(var(--u)*5);font-weight:900;font-size:max(15px,calc(var(--u)*4.2));color:#4a2a9a;background:#fff;border:calc(var(--u)*.5) solid #ffd45a;border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*3);white-space:nowrap;box-shadow:0 calc(var(--u)*.7) calc(var(--u)*2) rgba(30,20,70,.3)}
 .lw-stars{display:flex;gap:calc(var(--u)*1.2);font-size:calc(var(--u)*11)}
 .lw-stars i{font-style:normal;filter:grayscale(1) brightness(1.6);opacity:.45;transform:scale(.8)}
 .lw-stars i.on{filter:none;opacity:1;transform:scale(1);animation:lw-star-in .6s cubic-bezier(.2,1.8,.4,1) both}
