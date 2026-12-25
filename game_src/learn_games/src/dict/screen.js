@@ -5,7 +5,7 @@
 import { h } from '../kit/shell.js';
 import { artFileOf } from '../kit/actors.js';
 import { colorOf } from '../letters/colors.js';
-import { searchHits, mergeHits, normAr, findSentences } from './search.js';
+import { searchHits, mergeHits, normAr, findSentences, fixTaMarbuta } from './search.js';
 import { machineBlock } from './machine.js';
 import { createBigDict } from './big.js';
 import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
@@ -170,6 +170,8 @@ export function openDictionary(game, lang) {
       e.big ? h('em', {}, `لسه متراجعتش${e.big.egyptian ? '' : ' · فصحى'}`) : null));
 
   const pairs = new Map(); // source language → ready sentences, built on the first sentence typed
+  let words = null; // every Arabic word the app knows, for the ه/ة fix before translating
+  const known = () => words || (words = new Set(entries.flatMap((e) => String(e.ar || '').replace(/[\u064B-\u0652]/g, '').split(/\s+/))));
   let typing = 0;
   /** What was typed as a sentence: the ready translation when the app has that very sentence, else the on-device translator (the whole
    *  sentence, never word by word: owner 2026-12-24), then the ready sentences close to it. */
@@ -189,7 +191,7 @@ export function openDictionary(game, lang) {
     const mine = typing;
     // any language typed is translated into the section's language; the section's language goes back to Arabic
     const to = from === 'ar' ? lang : same ? 'ar' : lang;
-    return [machineBlock(sh, q, from, to, () => mine === typing && input.isConnected), ...(ready.length ? [group('جمل قريبة', ready)] : [])];
+    return [machineBlock(sh, from === 'ar' ? fixTaMarbuta(q, known()) : q, from, to, () => mine === typing && input.isConnected), ...(ready.length ? [group('جمل قريبة', ready)] : [])];
   };
 
   /** Draws the results: the app's own words first, then the big dictionary's when they have arrived. */
@@ -231,7 +233,7 @@ export function openDictionary(game, lang) {
   let tries = 0;
   const wait = () => {
     if (!input.isConnected) return;
-    if (loaded() !== have) { entries = build(); pairs.clear(); run(); }
+    if (loaded() !== have) { entries = build(); words = null; pairs.clear(); run(); }
     if (have !== 'truetruetrue' && ++tries < 120) setTimeout(wait, 250);
   };
   wait();

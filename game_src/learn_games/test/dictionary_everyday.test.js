@@ -35,3 +35,12 @@ test('accents, hamza and pinyin only decide between equal words', () => {
   const py = [indexEntry({ text: 'slow', ar: 'بطيء', py: 'màn' }), indexEntry({ text: 'der Mann', ar: 'راجل', alt: { en: 'man' } })];
   assert.equal(searchHits(py, 'man')[0].e.text, 'der Mann');
 });
+
+test('ه typed for ة is put back before translating, only when certain', async () => {
+  const { fixTaMarbuta } = await import('../src/dict/search.js');
+  const known = new Set(['مكرونة', 'كتاب', 'كتابة', 'معلقة', 'مياه']);
+  assert.equal(fixTaMarbuta('عاوز آكل مكرونه', known), 'عاوز آكل مكرونة');
+  assert.equal(fixTaMarbuta('فين المعلقه', known), 'فين المعلقة');
+  assert.equal(fixTaMarbuta('ده كتابه', known), 'ده كتابه');
+  assert.equal(fixTaMarbuta('مياه', known), 'مياه');
+});
