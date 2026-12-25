@@ -32,3 +32,22 @@ Real-phone test; publisher name/email/country; Play and Apple accounts and signi
 
 ## Log
 - 23:07 plan written; Chinese world live; Zein/Salma series hidden; Hermes reviewing word lists.
+
+01:52 status: wave 1 merged; first publish verified live (learn_letters/game.js equals build 91869ee18). Second publish (feature aa33aa762) building; verify it when it finishes (compare live main.dart.js size/content with origin/demo-site).
+Wave 2 (launch right after the 02:10 reset, agents commit after every step). OWNER PRIORITIES given 01:55 - they replace the old wave 2; do NOT spend effort on the parent weekly report or curriculum map:
+1. DICTIONARY AND LEARNING WORDS (most important): every possible word in the learning games; translation search really works in every direction (ar<->en/de/fr/it/zh and between them) and covers all the words. Audit what exists (search + sentence translator), find missing words and missing/wrong translations, add them, and send Instinct concrete lists for what only they can do (recordings; anything else needed).
+2. FUN GAMES: fast (load and run), no problems, every level works and can be finished, then improve them.
+3. Instinct folder check and reply at each checkpoint.
+
+01:57 owner, on item 1: "all the words anyone could think of; the learning game should be a treasure for every language. Do a full search of what dictionaries collect, gather them all, request and implement them."
+How (first agent to launch at the reset):
+- Research open dictionary and frequency sources whose licence allows a commercial app (e.g. Wiktionary extracts, FreeDict, Open Multilingual WordNet, CC-CEDICT, frequency lists): record licence and attribution for each; reject non-commercial ones.
+- Build a large offline dictionary (ar, en, de, fr, it, zh, every direction), most frequent words first, downloaded on demand from the R2 media bucket (not inside the app), with a child-safety filter for adult words.
+- Keep the hand-made wordbank as the first, trusted layer; mark imported entries as unreviewed.
+- Recordings cannot cover everything: give Instinct a ranked list (most frequent and child words first); entries without a recording stay silent.
+
+01:57 owner: keep a full inventory of how many words and examples the learning games have (to show it as a feature later). Start: docs/CONTENT_INVENTORY.md. The dictionary agent adds tools/content_inventory.mjs that regenerates it (also letters, levels, situations, stories, drawing lessons, fun games).
+
+01:57 owner: EVERY word must end up with a recorded voice, not only the important ones. So: every word, phrase and example added goes on the recording list for Instinct (batches, most important first, with file names); the goal is 100% coverage, and the inventory reports words still without a clip per language. Claude makes no audio and uses no paid generation. The owner was asked whether the phone's voice may be used until a recording arrives: until the owner says yes, unrecorded stays silent.
+
+01:59 sent Instinct the lists of 35,500 missing clips (Drive, «طلبات جديدة»/CLAUDE_WORD_AUDIO_2026-12-25; made by tools/dictionary/missing_clips.mjs). Check at every checkpoint for their reply and batches in «جاهز لكلود كود»; install batches into assets/games/learn_voice/<lang> + manifest and R2 as before. Owner: unrecorded stays silent (decided).

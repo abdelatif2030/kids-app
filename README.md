@@ -59,6 +59,13 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - **«زين وسلمى وميمو» is hidden:** taken out of `lessons.json` (files kept on storage). One sound effect is GFDL and three have an unknown source; Instinct must rebuild the episodes with licensed sounds. To show them again, upload `D:\dev-work\lessons_with_series_1224.json` as `lessons.json` only after the videos are replaced.
 - **Running:** three agents in `D:\dev-work\wt_store`, `wt_games`, `wt_learn` (branches `work/store-1224`, `work/games-1224`, `work/learn-1224`): store readiness, fun-games QA, learning games. Review before merging. Hermes (owner tool) reviews the word lists in `D:\dev-work\hermes\review`; check its suggestions before applying.
 
+**Updates, early 2026-12-25 (up to 02:10)**
+- **Published and checked live:** new exercises in the learning games (match, build the word, order), difficulty that follows the child, first-time hint hand, celebration; fun-game fixes for hidden or small buttons (smoke check only, no level playthroughs).
+- **Publishing now (not yet checked):** session time limit enforced on the fun-games pages, web games and lesson next/previous; letters-world points saved; a parent switch that hides the action games; store-readiness work (`docs/STORE_SUBMISSION.md`). Related tests passed (356), not the whole suite.
+- **Owner priorities:** every possible word and every translation direction first, each word with a recorded voice (silent until then); fun games fast and bug-free. Plan: `docs/NIGHT_PLAN_2026-12-25.md`; counts: `docs/CONTENT_INVENTORY.md`.
+- **Instinct:** sent the lists of about 35,500 missing clips (Drive, «طلبات جديدة»/`CLAUDE_WORD_AUDIO_2026-12-25`, made by `tools/dictionary/missing_clips.mjs`); batches are installed, tested and published as they arrive. No reply yet.
+- **Owner decisions waiting:** app name (another «رحلتي Rehlaty» is on the App Store); Google sign-in on phones (left out, child-app policy) ; action games raise the store age rating; publisher name and support e-mail; the delete-account page needs a promised period.
+
 ### App size rule (owner 2026-12-24: keep it fit for Google Play and the App Store)
 The 2026-12-24 AAB is 80 MB base + an 806 MB install-time pack (the limit this project has worked with is 200 MB + 1 GB). So **nothing big is added to the bundle**: new voices stream from R2, lesson and drawing videos stream, translation models (if adopted) download on first use.
 
