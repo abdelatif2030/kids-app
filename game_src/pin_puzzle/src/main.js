@@ -141,7 +141,7 @@ class Game {
 
   _pull(pin) {
     if (!this.p || !this.p.pull(pin.id)) { pin.drag = 0; return; }
-    pin.drag = 0; this.hintId = 0;
+    pin.drag = 0; this.hintId = 0; this.hintT = this.clock;
     this.sound.play('pull'); this._buttons();
   }
 
@@ -177,7 +177,7 @@ class Game {
   startLevel(i) {
     this.puzzleLevel = Math.max(0, Math.min(LEVELS - 1, i));
     this.p = new Puzzle({ level: this.puzzleLevel });
-    this.mode = 'play'; this.fx = []; this.hintId = 0; this.acc = 0; this.bg = null; this.idle = 0; this.drag = null;
+    this.mode = 'play'; this.fx = []; this.hintId = 0; this.hintT = this.clock; this.acc = 0; this.bg = null; this.idle = 0; this.drag = null;
     this.layer.replaceChildren(); this.sound.setMode(true);
     this.cntEl = h('span', {}, ''); this.barEl = h('b', { style: 'width:0%' });
     const btn = (cls, label, txt, fn) => h('button', { class: `pp-round ${cls}`, 'aria-label': label, onclick: () => { fn(); } }, txt);
@@ -267,7 +267,8 @@ class Game {
     if (this.acc > 0.1) this.acc = 0;
     this.cntEl.textContent = `🍬 ${I.num(Math.min(p.inJar, p.target))}/${I.num(p.target)}`;
     this.barEl.style.width = `${Math.min(100, (p.inJar / p.target) * 100)}%`;
-    if (!this.hintId && this.puzzleLevel < 2 && p.moves === 0 && this.clock - (this.hintT || 0) > 8) { this.hintId = p.hint(); this.hintT = this.clock; }
+    // a stuck child is shown the next pin: soon at the very start of the first two levels, later anywhere (it costs nothing)
+    if (!this.hintId && this.clock - (this.hintT || 0) > (this.puzzleLevel < 2 && p.moves === 0 ? 8 : 25)) { this.hintId = p.hint(); this.hintT = this.clock; }
     for (const f of this.fx) f.t += dt;
     this.fx = this.fx.filter((f) => f.t < f.life);
   }

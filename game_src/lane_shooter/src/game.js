@@ -13,6 +13,8 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 
 const LANE_CLIPS = { trick: 3, charge: 3, bump: 2, win: 2, lose: 2, count: 1 };
+// The fact narration is not recorded yet, so its «listen» button is left out (no device voice). Set to true when the clips are in voice/<lang>/.
+const HAS_FACT_CLIPS = false;
 
 const THEME = {
   squad: {
@@ -648,7 +650,7 @@ class Game {
         h('div', { style: 'font-weight:900' }, en ? e.name.en : e.name.ar),
         h('div', { style: 'opacity:.75;font-size:calc(var(--u)*3)' }, en ? e.name.ar : e.name.en),
         h('div', { style: 'font-size:calc(var(--u)*3.4);line-height:1.5' }, en ? e.fact.en : e.fact.ar),
-        h('button', { style: 'font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.2);color:#fff;background:rgba(255,255,255,.25);border:calc(var(--u)*.4) solid rgba(255,255,255,.7);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*2.4);cursor:pointer', 'aria-label': I.t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(crewClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', I.t('listen')),
+        HAS_FACT_CLIPS && h('button', { style: 'font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.2);color:#fff;background:rgba(255,255,255,.25);border:calc(var(--u)*.4) solid rgba(255,255,255,.7);border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*2.4);cursor:pointer', 'aria-label': I.t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(crewClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', I.t('listen')),
         h('div', {}, '⭐'.repeat(this.save.stars[e.id] || 0)))
       : h('div', { style: 'background:rgba(0,0,0,.25);border-radius:calc(var(--u)*3);padding:calc(var(--u)*2);text-align:center' },
         h('div', { style: 'font-size:calc(var(--u)*8);filter:brightness(0);opacity:.55' }, '🦆'),

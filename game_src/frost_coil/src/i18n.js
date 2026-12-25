@@ -5,6 +5,7 @@ const S = {
   levels: ['المراحل', 'Levels'],
   build: ['ابني طريق للبوابة!', 'Build a path to the portal!'],
   tapHint: ['دوس على المربعات عشان تلفّها', 'Tap tiles to turn them'],
+  nudge: ['جرّب المربع اللي بيتهز', 'Try the wiggling tile'],
   frozen: ['المربع ده متجمّد، مش بيتلف', 'This tile is frozen'],
   outTitle: ['خلصت الحركات', 'Out of moves'],
   outText: ['التلج لسه ماسك. جرّب تاني!', 'The ice held. Try again!'],

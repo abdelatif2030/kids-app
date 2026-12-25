@@ -12,6 +12,8 @@ import { loadArt } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const PEARL_CLIPS = { go: 2, pickup: 2, charge: 2, win: 2, zone_giftun: 1, zone_ras_temple: 1 };
+// The fact narration is not recorded yet, so its «listen» button is left out (no device voice). Set to true when the clips are in voice/<lang>/.
+const HAS_FACT_CLIPS = false;
 
 const S = {
   title: ['غوّاصو لؤلؤ البحر الأحمر', 'Red Sea Pearl Divers'], play: ['يلا نغوص', 'Dive in'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],
@@ -182,7 +184,7 @@ class Game {
         h('div', { class: 'nm' }, en ? e.en : e.ar),
         h('div', { class: 'alt' }, en ? e.ar : e.en),
         h('div', { class: 'fact' }, en ? e.fact.en : e.fact.ar),
-        h('button', { class: 'pd-listen', 'aria-label': I.t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(albumClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', I.t('listen')),
+        HAS_FACT_CLIPS && h('button', { class: 'pd-listen', 'aria-label': I.t('listen'), onclick: () => { this.voice.unlock(); this.voice.playClip(albumClipName(e), en ? e.fact.en : e.fact.ar); } }, '🔊 ', I.t('listen')),
         h('div', { class: 'dep' }, `${e.depth} ${I.t('depth')}`))
       : h('div', { class: 'pd-acard' },
         h('div', { class: 'ic shadow' }, '🦪'),

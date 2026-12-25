@@ -131,6 +131,12 @@ export function turnsTo(t) {
   return 0;
 }
 
+/** The first tile along the answer path that still needs turning (the one to point a stuck child at), or null. */
+export function nextFix(level) {
+  for (const [r, c] of level.path) if (turnsTo(level.tiles[r][c]) > 0) return { r, c };
+  return null;
+}
+
 /** Follows the ice from the dragon. Returns the cells it reaches in order and whether it gets to the portal. */
 export function trace(level) {
   const { rows, cols, tiles } = level;

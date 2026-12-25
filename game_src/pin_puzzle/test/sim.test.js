@@ -34,7 +34,7 @@ test('levels are stable at rest: nothing moves in 5 seconds, every candy is in i
   }
 });
 
-test('a robot pulling the right pins wins at least 11 of 12 levels, in either order', () => {
+test('a robot pulling the right pins wins every one of the 12 levels, in either order', () => {
   for (const order of ['fwd', 'rev']) {
     let wins = 0;
     for (let i = 0; i < LEVELS; i++) {
@@ -43,7 +43,7 @@ test('a robot pulling the right pins wins at least 11 of 12 levels, in either or
       console.log(`${order} level ${i + 1}: ${p.state} jar ${p.inJar}/${p.target} lost ${p.lost} stars ${p.stars} moves ${p.moves}`);
       if (p.state === 'won') wins += 1;
     }
-    assert.ok(wins >= 11, `${order}: ${wins}/12`);
+    assert.equal(wins, LEVELS, `${order}: ${wins}/${LEVELS}`);
   }
 });
 

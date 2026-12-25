@@ -100,3 +100,18 @@
   new MutationObserver(ask).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   scan();
 })();
+// A «tap here for sound» pill can appear UNDER the finger in the middle of a tap (the first touch starts the audio, which
+// is still waking on a slow phone): the click then lands on the pill and the button the child pressed does nothing.
+// While a tap that started elsewhere is in progress, the pill lets it through.
+(function () {
+  var st = document.createElement('style'), off = null, root = document.documentElement;
+  st.textContent = '.rk-tapping [class*="soundpill"]{pointer-events:none !important}';
+  document.head.appendChild(st);
+  window.addEventListener('pointerdown', function (e) {
+    if (e.target && e.target.closest && e.target.closest('[class*="soundpill"]')) return;
+    clearTimeout(off); root.classList.add('rk-tapping');
+  }, true);
+  function end() { clearTimeout(off); off = setTimeout(function () { root.classList.remove('rk-tapping'); }, 700); }
+  window.addEventListener('pointerup', end, true);
+  window.addEventListener('pointercancel', end, true);
+})();

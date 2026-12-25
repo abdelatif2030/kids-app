@@ -3,7 +3,7 @@
 // A snowy-night puzzle (like the owner's video): tap wooden tiles to turn their ice tubes and build a path from the
 // little ice dragon to the portal before the moves run out. The ice glows as far as it reaches; then the dragon slides
 // along the path into the portal. Twelve levels. 2D canvas, all art and sound made in code. No network, no links.
-import { Puzzle, LEVELS, trace, N, E, S, W, normalizeSave } from './sim.js';
+import { Puzzle, LEVELS, nextFix, trace, N, E, S, W, normalizeSave } from './sim.js';
 import { paintBackground, drawBoard, drawTile, drawStar, drawPortal, drawDragon } from './art.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
@@ -158,6 +158,7 @@ class Game {
     const before = p.flow.cells.length;
     const ev = p.tap(r, c);
     if (!ev) return;
+    this.idleSince = performance.now();
     if (ev.type === 'stuck') { this.sound.play('stuck'); this.anim.set(`${r},${c}`, { shake: 0.3 }); this._hint(t('frozen'), 1.6); return; }
     this.sound.play('turn');
     this.anim.set(`${r},${c}`, { a: -Math.PI / 2 }); // turns from the old angle to the new one
@@ -238,6 +239,7 @@ class Game {
     this.anim.clear();
     this.travel = null;
     this.taps = 0;
+    this.idleSince = performance.now();
     this.sound.setMode('play');
     this._clear();
     this.hud = {
@@ -321,6 +323,7 @@ class Game {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(this.bg, 0, 0);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (this.mode === 'play' && this.p?.state === 'play') this._nudge(now);
     if (this.p) this._drawPuzzle(g, dt, time);
     else this._drawMenuScene(g, time);
     // falling snow
@@ -331,6 +334,16 @@ class Game {
       if (f.y > 1.02) { f.y = -0.02; f.x = Math.random(); }
       g.beginPath(); g.arc(f.x * this.cw, f.y * this.ch, f.s * this.u * 0.35, 0, Math.PI * 2); g.fill();
     }
+  }
+
+  /** No tap for a while: wiggle the next tile to turn (again every few seconds). Costs nothing: no moves, no stars. */
+  _nudge(now) {
+    if (now - this.idleSince < 15000) return;
+    this.idleSince = now - 9000;
+    const fix = nextFix(this.p.level);
+    if (!fix) return;
+    this.anim.set(`${fix.r},${fix.c}`, { shake: 0.9 });
+    this._hint(t('nudge'), 3);
   }
 
   _drawMenuScene(g, time) {
