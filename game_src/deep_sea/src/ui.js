@@ -69,7 +69,7 @@ export const CSS = `
 .ds-boxes small{display:block;font-size:calc(var(--u)*3.2);font-weight:700;opacity:.8}
 .ds-boxes b{display:block;font-size:calc(var(--u)*6.4);font-weight:900;margin-top:calc(var(--u)*.6)}
 .ds-stats{display:flex;justify-content:space-around;font-weight:900;font-size:calc(var(--u)*4.2)}
-.ds-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*34);transform:translateX(-50%);z-index:30;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
+.ds-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*34);transform:translateX(-50%);z-index:30;min-height:44px;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
 .ds-land .ds-card{width:calc(var(--u)*110)}
 .ds-land .ds-logo{top:calc(var(--u)*10)}
 .ds-land .ds-goal{min-width:calc(var(--u)*56)}
