@@ -32,8 +32,9 @@ const sentences = JSON.parse(fs.readFileSync(here('./sentences.json'), 'utf8'));
 if (sentences.en.length !== bank.length) throw new Error(`sentences ${sentences.en.length} != words ${bank.length}`);
 const LANGS = ['en', 'de', 'fr', 'it', 'zh'];
 const words = bank.map((r, i) => [r.ar, r.en, r.de, r.fr, r.it, r.zh, r.pinyin, r.emoji, ...LANGS.map((l) => sentences[l][i])]);
-// the everyday words (family, body, food…): checked by test/dictionary_everyday.test.js and ranked first; «also» = other Arabic ways to type it
-const core = csv('./everyday.csv').map((r) => [r.ar, r.en, r.de, r.fr, r.it, r.zh, r.pinyin, r.emoji, r.also]);
+// the everyday words (family, body, food…): checked by test/dictionary_everyday.test.js and ranked first; «also» = other Arabic ways to type it.
+// «tier» 2 = a later batch: ahead of the other words, but behind the first batch when both match as well («Kind» is a child, not «kind»)
+const core = csv('./everyday.csv').map((r) => [r.ar, r.en, r.de, r.fr, r.it, r.zh, r.pinyin, r.emoji, r.also, ...(r.tier ? [Number(r.tier)] : [])]);
 const phrases = csv('./phrases.csv').map((r) => [r.ar, r.en, r.de, r.fr, r.it, r.zh, r.pinyin]);
 
 const out = '// made by tools/dictionary/build_dict_data.mjs\n'

@@ -231,7 +231,7 @@ export function searchHits(entries, query, limit = 60) {
   const hits = [];
   for (const e of entries) { const [r, via] = score(e); if (r < NONE) hits.push({ e, score: r, via }); }
   // equal matches: the everyday word first (tools/dictionary/everyday.csv), then the shorter one
-  hits.sort((a, b) => a.score - b.score || (a.e.core ? 0 : 1) - (b.e.core ? 0 : 1) || a.e.text.length - b.e.text.length);
+  hits.sort((a, b) => a.score - b.score || (a.e.core || 3) - (b.e.core || 3) || a.e.text.length - b.e.text.length);
   return hits.slice(0, limit);
 }
 
