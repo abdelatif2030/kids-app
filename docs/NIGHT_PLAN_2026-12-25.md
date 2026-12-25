@@ -54,3 +54,5 @@ How (first agent to launch at the reset):
 
 02:15 Instinct had fixed «زين وسلمى» ep1 (GFDL meow -> CC0) and sent the sources CSV. NOT restored yet: the CSV still marks CC BY-SA sounds «needs decision», and eps 8-10 still carry 3 unknown ones. Asked Instinct to replace them (FROM_CLAUDE_TO_INSTINCT_ZS_SOUNDS_2026-12-25.md); owner asked whether to restore before that. When restoring: ep1 = zs_ep01.mp4 (not _OLD), add the CC BY credits screen in the app first, then lessons.json from D:\dev-work\lessons_with_series_1224.json.
 02:15 wave 2 running: dictionary (wt_store, work/dict-1225), fun games (wt_games), learning content (wt_learn).
+
+02:35 second publish verified live (demo-site 28b986ddc).
