@@ -22,12 +22,14 @@
     + '[data-sk]:active{transform:scale(.92)}[data-sk]>*{display:none !important}'
     + '[data-sk="back"]{background-image:url(' + kit + 'back.webp) !important}[data-sk="on"]{background-image:url(' + kit + 'sound_on.webp) !important}'
     + '[data-sk="off"]{background-image:url(' + kit + 'sound_off.webp) !important}[data-sk="pause"]{background-image:url(' + kit + 'pause.webp) !important}';
-  st.textContent += '.rk-menu [data-sk="on"],.rk-menu [data-sk="off"]{position:fixed !important;top:10px !important;left:10px !important;bottom:auto !important;right:auto !important;transform:none !important;z-index:50}';
+  st.textContent += '.rk-menu [data-sk="on"]:not([data-rk-own]),.rk-menu [data-sk="off"]:not([data-rk-own]){position:fixed !important;top:10px !important;left:10px !important;bottom:auto !important;right:auto !important;transform:none !important;z-index:50}';
   document.head.appendChild(st);
   var BACK = /^(←|→|⬅|➡|⬅️|➡️|◀|▶️?|‹|›|خروج|رجوع|exit|back|✕|✖|✖️|❌)$/i, SND = /^(🔊|🔇|🔈|🔉|🔔|🔕)$/, PAU = /^(⏸|⏸️|II|❚❚|‖)$/;
   function kind(b) {
     var t = (b.getAttribute('data-sk-t') || b.textContent || '').trim(), a = (b.getAttribute('aria-label') || '').trim();
     if (b.hasAttribute('data-sk')) return null;
+    // the words first: measuring a button makes the browser lay the page out, so only the few candidates are measured
+    if (!(SND.test(t) || PAU.test(t) || BACK.test(t) || /^(sound|mute|صوت|pause|paused|إيقاف|exit|back|رجوع|خروج)$/i.test(a))) return null;
     var w = b.offsetWidth, h = b.offsetHeight; if (!w || w > 110 || h > 110) return null; // wide menu pills keep their own look
     if (SND.test(t) || /^(sound|mute|صوت)$/i.test(a)) return 'snd';
     if (PAU.test(t) || /^(pause|paused|إيقاف)$/i.test(a)) return 'pause';
@@ -114,4 +116,78 @@
   function end() { clearTimeout(off); off = setTimeout(function () { root.classList.remove('rk-tapping'); }, 700); }
   window.addEventListener('pointerup', end, true);
   window.addEventListener('pointercancel', end, true);
+})();
+// Some games never had a sound button of their own. For exactly those (listed here) this adds the same round button and
+// turns everything the page plays on or off: Web Audio passes one extra volume knob, <audio> elements are muted.
+(function () {
+  var NO_BUTTON = ['alien_sky', 'archer_bridge', 'ball_scoop', 'castaway_raft', 'chomp_maze', 'creator_tycoon', 'gem_quarry',
+    'hamster_warrior', 'honey_farm', 'hot_spring', 'ice_dragon', 'mars_farm', 'pearl_divers', 'rhino_summit', 'sky_jumper',
+    'squad_shooter', 'viking_sling', 'winter_camp'];
+  var game = location.pathname.split('/').slice(-2, -1)[0];
+  if (NO_BUTTON.indexOf(game) < 0) return;
+  var KEY = 'rk_muted_' + game, muted = false, contexts = [], loops = [];
+  try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* private mode: sound on */ }
+  if (window.AudioNode && window.AudioDestinationNode) {
+    var connect = AudioNode.prototype.connect;
+    AudioNode.prototype.connect = function (to) {
+      if (!(to instanceof AudioDestinationNode)) return connect.apply(this, arguments);
+      var c = to.context;
+      if (!c.rkGain) { c.rkGain = c.createGain(); c.rkGain.gain.value = muted ? 0 : 1; connect.call(c.rkGain, to); contexts.push(c); }
+      connect.call(this, c.rkGain);
+      return to;
+    };
+  }
+  var play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    this.muted = muted;
+    if (this.loop && loops.indexOf(this) < 0) loops.push(this);
+    return play.apply(this, arguments);
+  };
+  var b = document.createElement('button');
+  b.type = 'button';
+  b.setAttribute('aria-label', 'sound');
+  b.setAttribute('data-rk-own', ''); // places itself: the menu rule above must not pull it over the game's own corner buttons
+  var spot = 0, taken = 0;
+  var SPOTS = ['bottom:10px;left:10px', 'bottom:10px;right:10px', 'top:45%;left:10px', 'top:45%;right:10px', 'top:22%;left:10px', 'top:22%;right:10px'];
+  function show() {
+    b.textContent = muted ? '🔇' : '🔊';
+    if (b.hasAttribute('data-sk')) b.setAttribute('data-sk', muted ? 'off' : 'on');
+  }
+  function move() { b.style.cssText = 'position:fixed;z-index:55;cursor:pointer;width:52px;height:52px;border-radius:50%;' + SPOTS[spot]; }
+  // is something small (a button, a pill, a stick) already where the button is? Full-screen layers do not count.
+  function busyHere() {
+    var r = b.getBoundingClientRect();
+    if (!r.width) return false;
+    var pts = [[r.left + r.width / 2, r.top + r.height / 2], [r.left + 6, r.top + 6], [r.right - 6, r.top + 6], [r.left + 6, r.bottom - 6], [r.right - 6, r.bottom - 6]];
+    var small = window.innerWidth * window.innerHeight * 0.25;
+    for (var i = 0; i < pts.length; i++) {
+      var stack = document.elementsFromPoint(pts[i][0], pts[i][1]);
+      for (var j = 0; j < stack.length; j++) {
+        var el = stack[j];
+        if (el === b || el.tagName === 'CANVAS' || el === document.body || el === document.documentElement) continue;
+        var q = el.getBoundingClientRect();
+        if (q.width * q.height < small) return true;
+      }
+    }
+    return false;
+  }
+  b.addEventListener('pointerdown', function (e) { e.stopPropagation(); });
+  b.addEventListener('click', function (e) {
+    e.stopPropagation();
+    muted = !muted;
+    try { localStorage.setItem(KEY, muted ? '1' : '0'); } catch (x) { /* fine */ }
+    contexts.forEach(function (c) { c.rkGain.gain.value = muted ? 0 : 1; });
+    loops.forEach(function (a) { a.muted = muted; });
+    show();
+  });
+  function add() {
+    move(); show(); document.body.appendChild(b);
+    setInterval(function () {
+      // twice in a row, so a passing toast does not make the button jump
+      if (!busyHere()) { taken = 0; return; }
+      if (++taken < 2) return;
+      taken = 0; spot = (spot + 1) % SPOTS.length; move();
+    }, 500);
+  }
+  if (document.body) add(); else document.addEventListener('DOMContentLoaded', add);
 })();
