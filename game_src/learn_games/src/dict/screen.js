@@ -6,7 +6,7 @@ import { h } from '../kit/shell.js';
 import { artFileOf } from '../kit/actors.js';
 import { colorOf } from '../letters/colors.js';
 import { searchHits, mergeHits, normAr, findSentences, fixTaMarbuta } from './search.js';
-import { machineBlock, listenRow } from './machine.js';
+import { machineBlock, listenRow, clipsOf, warmUp } from './machine.js';
 import { createBigDict } from './big.js';
 import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
 import { detect } from './translate/translator.js';
@@ -126,6 +126,8 @@ export function openDictionary(game, lang) {
   sh.clear();
   sh.sound.setMode('menu');
   loadBank(sh);
+  // ready before the first sentence is typed: the sentence bank, and a translation model that is already on the device
+  setTimeout(() => { loadSentences(sh, () => {}); warmUp(sh, lang); }, 200);
   let have = '';
   const loaded = () => `${!!window.__learnExtraWords}${!!window.__learnDict}${!!window.__learnExamples}`;
   const build = () => { have = loaded(); return dictEntries(lang, window.__learnExtraWords, bankRows(lang)); };
@@ -204,9 +206,9 @@ export function openDictionary(game, lang) {
     const sides = (x) => {
       const other = lang === 'ar' ? from : lang;
       return [{ t: x.ar, lang: 'ar' }, { t: x.out, lang: other }, ...(from !== 'ar' && from !== other ? [{ t: x.text, lang: from }] : [])]
-        .filter((p) => recorded(p.t, p.lang));
+        .filter((p) => clipsOf(sh, p.t, p.lang));
     };
-    const row = (x) => h('button', { class: 'dc-row', onclick: () => speak(sides(x)) },
+    const row = (x) => h('button', { class: 'dc-row', onclick: () => speak(sides(x).flatMap((p) => clipsOf(sh, p.t, p.lang).parts.map((t) => ({ t, lang: p.lang })))) },
       h('span', { dir: 'auto' }, from === 'ar' || !same ? x.out : x.ar), h('small', { dir: 'auto' }, from === 'ar' || !same ? x.ar : x.text), sides(x).length ? h('i', {}, '🔊') : null);
     const group = (title, list, extra) => h('div', { class: 'dc-group' }, h('b', {}, title), list.map(row), extra || null);
     if (ready.length && ready[0].exact) {

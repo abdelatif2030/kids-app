@@ -6,6 +6,7 @@ import vm from 'node:vm';
 import { findSentences } from '../src/dict/search.js';
 import { rewriteEgyptian } from '../src/dict/translate/egyptian.js';
 import { isUnsuitable } from '../src/dict/translate/translator.js';
+import { clipsFor } from '../src/dict/listen.js';
 
 const window = {};
 vm.runInNewContext(fs.readFileSync(new URL('../../../assets/games/learn_voice/dict_sentences.js', import.meta.url), 'utf8'), { window });
@@ -47,4 +48,17 @@ test('Egyptian is rewritten before the translator, only where certain', () => {
   assert.equal(rewriteEgyptian('ده أسد متوحش'), 'هذا أسد متوحش');
   assert.match(rewriteEgyptian('المس قالت ايه'), /^المعلمة قالت ماذا$/);
   assert.equal(rewriteEgyptian('ممكن المطر'), 'ممكن المطر');
+});
+
+test('listening: the sentence\'s own clip, else every word\'s clip, else nothing', () => {
+  const clips = { en: ['I love you.', 'i', 'want', 'milk'], de: ['Ich', 'Milch'], zh: ['我', '喜欢', '牛奶'] };
+  const has = (t, lang) => (clips[lang] || []).includes(t);
+  assert.deepEqual(clipsFor('I love you.', 'en', has), { parts: ['I love you.'], byWords: false });
+  assert.deepEqual(clipsFor('I want milk.', 'en', has), { parts: ['i', 'want', 'milk'], byWords: true });
+  assert.equal(clipsFor('I want juice.', 'en', has), null);
+  assert.deepEqual(clipsFor('ich milch', 'de', has).parts, ['Ich', 'Milch']);
+  const zh = new Set(['我', '喜欢', '牛奶']);
+  assert.deepEqual(clipsFor('我喜欢牛奶。', 'zh', has, zh).parts, ['我', '喜欢', '牛奶']);
+  assert.equal(clipsFor('我喜欢茶。', 'zh', has, zh), null);
+  assert.equal(clipsFor('我喜欢牛奶。', 'zh', has, new Set()), null);
 });
