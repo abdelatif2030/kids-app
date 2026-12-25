@@ -12,6 +12,7 @@ import '../l10n/strings.dart';
 import '../parent_screens.dart';
 import '../parent_settings.dart';
 import '../rest_screen.dart';
+import '../studio/cheer.dart';
 import 'coloring_books.dart';
 import 'coloring_canvas.dart';
 import 'coloring_controller.dart';
@@ -99,7 +100,21 @@ class ColoringBooksScreen extends StatefulWidget {
   State<ColoringBooksScreen> createState() => _ColoringBooksScreenState();
 }
 
+/// The kinds of colouring book, so a child can find one among many without reading a long list.
+enum BookGroup { all, stories, letters, numbers, colors, shapes }
+
+BookGroup bookGroupOf(ColoringBook b) => b.title.startsWith('حروفي') || b.id == 'b01'
+    ? BookGroup.letters
+    : b.title.startsWith('أرقامي')
+        ? BookGroup.numbers
+        : b.title.startsWith('ألواني')
+            ? BookGroup.colors
+            : b.title.startsWith('أشكالي')
+                ? BookGroup.shapes
+                : BookGroup.stories;
+
 class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
+  BookGroup _group = BookGroup.all;
   final Map<String, int> _filled = {}; // book id -> pages with any fill
   final Map<String, int> _finished = {}; // book id -> pages coloured completely
 
@@ -130,18 +145,65 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
     _reload();
   }
 
+  Widget _groups(Set<BookGroup> present) {
+    (IconData, String, Color) look(BookGroup g) => switch (g) {
+          BookGroup.all => (Icons.apps_rounded, tr2('الكل', 'All'), const Color(0xFF6D3FD1)),
+          BookGroup.stories => (Icons.auto_stories_rounded, tr2('حكايات', 'Stories'), const Color(0xFFE5397B)),
+          BookGroup.letters => (Icons.abc_rounded, tr2('حروف', 'Letters'), const Color(0xFF1E88E5)),
+          BookGroup.numbers => (Icons.pin_rounded, tr2('أرقام', 'Numbers'), const Color(0xFF2E9E5B)),
+          BookGroup.colors => (Icons.color_lens_rounded, tr2('ألوان', 'Colours'), const Color(0xFFE8730C)),
+          BookGroup.shapes => (Icons.category_rounded, tr2('أشكال', 'Shapes'), const Color(0xFF00897B)),
+        };
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.fromLTRB(DS.s12, DS.s8, DS.s12, 0),
+      child: Row(children: [
+        for (final g in BookGroup.values)
+          if (g == BookGroup.all || present.contains(g))
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: DS.s4),
+              child: FocusableTap(
+                key: ValueKey('group_${g.name}'),
+                radius: DS.rLarge,
+                semanticLabel: look(g).$2,
+                onTap: () => setState(() => _group = g),
+                child: ExcludeSemantics(
+                  child: Container(
+                    constraints: const BoxConstraints(minWidth: 76, minHeight: 68),
+                    padding: const EdgeInsets.symmetric(horizontal: DS.s8, vertical: DS.s4),
+                    decoration: BoxDecoration(
+                      color: _group == g ? look(g).$3 : Colors.white,
+                      borderRadius: BorderRadius.circular(DS.rLarge),
+                      border: Border.all(color: look(g).$3, width: 3),
+                    ),
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
+                      Icon(look(g).$1, size: 32, color: _group == g ? Colors.white : look(g).$3),
+                      Text(look(g).$2, style: DS.label.copyWith(color: _group == g ? Colors.white : DS.ink)),
+                    ]),
+                  ),
+                ),
+              ),
+            ),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final books = widget.env.books;
+    final present = {for (final b in widget.env.books) bookGroupOf(b)};
+    final books = [for (final b in widget.env.books) if (_group == BookGroup.all || bookGroupOf(b) == _group) b];
     return Scaffold(
       backgroundColor: DS.cream,
       appBar: AppBar(title: Text(tr2('كتب التلوين', 'Colouring books')), centerTitle: true),
-      body: LayoutBuilder(builder: (context, box) {
+      body: Column(children: [
+        if (present.length > 1) _groups(present),
+        Expanded(child: LayoutBuilder(builder: (context, box) {
         final cols = columnsFor(box.maxWidth - DS.s16 * 2, minTileWidth: 180, maxColumns: 5);
         if (books.isEmpty) {
           return Center(child: Text(tr2('لا توجد كتب بعد', 'No books yet'), style: DS.heading));
         }
         return GridView.builder(
+          key: ValueKey('books_${_group.name}'),
           padding: const EdgeInsets.all(DS.s16),
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: DS.s16, mainAxisSpacing: DS.s16, childAspectRatio: 0.46),
           itemCount: books.length,
@@ -197,7 +259,8 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
             );
           },
         );
-      }),
+        })),
+      ]),
     );
   }
 }
@@ -386,11 +449,24 @@ class _ColoringPageScreenState extends State<ColoringPageScreen> {
   late final ColoringPageController _c = ColoringPageController(childId: widget.child.id, book: widget.book, page: widget.page, loader: widget.env.loader);
   final TransformationController _zoom = TransformationController();
   int _selected = 0;
+  int _cheers = 0;
 
   @override
   void initState() {
     super.initState();
     _c.load();
+  }
+
+  /// The page after this one, or null on the last page.
+  String? get _nextPage {
+    final i = widget.book.pages.indexOf(widget.page);
+    return i < 0 || i + 1 >= widget.book.pages.length ? null : widget.book.pages[i + 1];
+  }
+
+  Future<void> _openNext(String page) async {
+    if (await restIfTimeUp(context)) return;
+    if (!mounted) return;
+    await Navigator.pushReplacement(context, MaterialPageRoute<void>(builder: (_) => ColoringPageScreen(child: widget.child, book: widget.book, page: page, env: widget.env)));
   }
 
   @override
@@ -404,6 +480,7 @@ class _ColoringPageScreenState extends State<ColoringPageScreen> {
   void _cheer() {
     if (!_c.justFinished || !mounted) return;
     _c.justFinished = false;
+    setState(() => _cheers++);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
@@ -449,6 +526,7 @@ class _ColoringPageScreenState extends State<ColoringPageScreen> {
       builder: (_, _) => Wrap(alignment: WrapAlignment.center, spacing: DS.s8, runSpacing: DS.s8, children: [
         btn(const ValueKey('undo'), Icons.undo_rounded, tr2('تراجع', 'Undo'), _c.state.canUndo ? _c.undo : null),
         btn(const ValueKey('reset'), Icons.layers_clear_rounded, tr2('ابدأ من جديد', 'Start over'), _c.state.isEmpty ? null : _confirmReset),
+        if (_c.state.done && _nextPage != null) btn(const ValueKey('next_page'), Icons.arrow_forward_rounded, tr2('الصفحة التالية', 'Next page'), () => _openNext(_nextPage!)),
       ]),
     );
   }
@@ -456,7 +534,11 @@ class _ColoringPageScreenState extends State<ColoringPageScreen> {
   @override
   Widget build(BuildContext context) {
     final index = widget.book.pages.indexOf(widget.page) + 1;
-    final canvas = ColoringCanvas(controller: _c, color: Color(kColoringSwatches[_selected].$1), transform: _zoom, onFilled: _cheer);
+    final canvas = Stack(fit: StackFit.expand, children: [
+      ColoringCanvas(controller: _c, color: Color(kColoringSwatches[_selected].$1), transform: _zoom, onFilled: _cheer),
+      // a burst of confetti over the page the moment it is finished; it takes no touches
+      if (_cheers > 0) IgnorePointer(child: Cheer(key: ValueKey('page_cheer_$_cheers'), child: const SizedBox.expand())),
+    ]);
     return Scaffold(
       backgroundColor: DS.cream,
       appBar: AppBar(

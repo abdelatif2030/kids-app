@@ -1,12 +1,17 @@
+import 'dart:math';
+
 import 'package:flutter/material.dart';
 import '../design/picture_stage.dart';
 
 import '../journey/models.dart';
 import '../journey/ui/kit.dart';
-import '../library/vocab.dart';
+import '../design/motion.dart';
 import '../media/audio.dart';
+import 'art.dart';
 import 'autosave.dart';
+import 'cheer.dart';
 import 'creations.dart';
+import 'picker.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/strings.dart';
 
@@ -38,6 +43,9 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
   ];
   String _category = 'animals';
   int _step = 0;
+  bool _finished = false;
+
+  static const _stepColors = [Color(0xFF2E9E5B), Color(0xFF1E88E5), Color(0xFFE5397B)];
 
   void _changed() => _save.changed(() => {'pics': List<String>.from(_pics)});
 
@@ -48,137 +56,170 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
     super.dispose();
   }
 
+  void _add(String emoji) {
+    if (_pics.length >= 3) return;
+    setState(() => _pics.add(emoji));
+    _changed();
+  }
+
+  /// Three different pictures from the group being looked at.
+  void _surprise() {
+    final pool = picturesOf(_category, arabic: AppLocale.instance.isArabic).map((p) => p.$1).toList()..shuffle(Random());
+    setState(() {
+      _pics
+        ..clear()
+        ..addAll(pool.take(3));
+      _step = 0;
+    });
+    _changed();
+  }
+
+  void _new() => setState(() {
+        _pics.clear();
+        _step = 0;
+        _finished = false;
+      });
+
+  /// Place [i]: the picture, or its number while empty.
+  Widget _slot(int i, double size) {
+    final ready = _pics.length == 3;
+    final filled = i < _pics.length;
+    final active = ready && i == _step;
+    return RCard(
+      color: active ? RC.yellow : RC.card,
+      outline: _stepColors[i],
+      padding: const EdgeInsets.all(6),
+      semanticLabel: filled ? tr2('الصورة ${i + 1}', 'Picture ${i + 1}') : tr2('مكان فارغ ${i + 1}', 'Empty place ${i + 1}'),
+      onTap: filled
+          ? () {
+              setState(() {
+                if (ready) {
+                  _step = i;
+                } else {
+                  _pics.removeAt(i);
+                }
+              });
+              if (!ready) _changed();
+            }
+          : null,
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: Center(
+          child: filled
+              ? Appear(key: ValueKey('$i${_pics[i]}'), child: WordPicture(_pics[i], size: size))
+              : Text('${i + 1}', style: TextStyle(fontSize: size * 0.4, fontWeight: FontWeight.w900, color: _stepColors[i])),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final pool = searchVocab(category: _category);
+    final pool = picturesOf(_category, arabic: AppLocale.instance.isArabic);
     final ready = _pics.length == 3;
+    Widget panel(Widget child) => Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(24)),
+          child: child,
+        );
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        foregroundColor: RC.ink,
-        title: Text(loc('احكِ قصة بالصور'),
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: RC.ink)),
-      ),
+      appBar: studioBar(loc('احكِ قصة بالصور')),
       body: StudioBackdrop(
         child: SafeArea(
-          child: ListView(
-            padding: const EdgeInsets.all(16),
-            children: [
-              Text(ready ? loc('احكِ قصتك لماما أو بابا بالترتيب') : tr2('اختر 3 صور لقصتك (${_pics.length} من 3)', 'Pick 3 pictures for your story (${_pics.length} of 3)'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RC.ink)),
-              const SizedBox(height: 10),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < 3; i++)
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: RCard(
-                        color: i == _step && ready ? RC.yellow : RC.card,
-                        semanticLabel: i < _pics.length ? tr2('الصورة ${i + 1}', 'Picture ${i + 1}') : tr2('مكان فارغ ${i + 1}', 'Empty place ${i + 1}'),
-                        onTap: i < _pics.length
-                            ? () {
-                                setState(() {
-                                  if (ready) {
-                                    _step = i;
-                                  } else {
-                                    _pics.removeAt(i);
-                                  }
-                                });
-                                if (!ready) _changed();
-                              }
-                            : null,
-                        child: SizedBox(
-                          width: 76,
-                          height: 76,
-                          child: Center(
-                            child: Text(i < _pics.length ? _pics[i] : '${i + 1}',
-                                style: TextStyle(fontSize: i < _pics.length ? 46 : 28, color: RC.ink)),
-                          ),
-                        ),
+          child: _finished
+              ? StudioFinished(
+                  aspect: 2.6,
+                  picture: ColoredBox(
+                    color: const Color(0xFFFFF6D6),
+                    child: Padding(
+                      padding: const EdgeInsets.all(8),
+                      child: FittedBox(
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          for (final p in _pics) Padding(padding: const EdgeInsets.all(4), child: WordPicture(p, size: 100)),
+                        ]),
                       ),
                     ),
-                ],
-              ),
-              if (_pics.isNotEmpty && !ready)
-                Padding(
-                  padding: EdgeInsets.only(top: 6),
-                  child: Text(loc('اضغط على صورة لتزيلها'), textAlign: TextAlign.center, style: TextStyle(color: RC.ink)),
-                ),
-              if (ready) ...[
-                const SizedBox(height: 12),
-                RCard(
-                  color: RC.yellow.withAlpha(120),
-                  child: Column(
-                    children: [
-                      Text(loc(_prompts[_step].$1),
-                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: RC.ink)),
-                      Text(loc(_prompts[_step].$2), style: const TextStyle(fontSize: 17, color: RC.ink)),
-                      TextButton.icon(
-                        onPressed: () => AppAudio.say('${loc(_prompts[_step].$1)}. ${loc(_prompts[_step].$2)}', lang: AppLocale.instance.code),
-                        icon: const Icon(Icons.volume_up_rounded),
-                        label: Text(loc('استمع')),
-                      ),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          TextButton(
-                            onPressed: _step == 0 ? null : () => setState(() => _step--),
-                            child: Text(loc('السابق')),
-                          ),
-                          TextButton(
-                            onPressed: _step == 2 ? null : () => setState(() => _step++),
-                            child: Text(loc('التالي')),
-                          ),
-                        ],
-                      ),
-                    ],
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(_save.saved ? loc('حُفظت قصتك في معرض العائلة ✓') : '',
-                    textAlign: TextAlign.center, style: const TextStyle(color: RC.ink)),
-                TextButton(
-                  onPressed: () => setState(() {
-                    _pics.clear();
-                    _step = 0;
-                  }),
-                  child: Text(loc('قصة جديدة')),
-                ),
-              ] else ...[
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 6,
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final c in kVocabCategories.where((c) => c.id != kEnglishCategory))
-                      ChoiceChip(
-                        label: Text(c.emoji),
-                        tooltip: c.title,
-                        selected: _category == c.id,
-                        onSelected: (_) => setState(() => _category = c.id),
-                      ),
+                  title: tr2('يا لها من حكاية!', 'What a story!'),
+                  actions: [
+                    StudioButton(icon: Icons.replay_rounded, label: tr2('احكِها ثانية', 'Tell it again'), onPressed: () => setState(() {
+                          _finished = false;
+                          _step = 0;
+                        })),
+                    StudioButton(icon: Icons.add_rounded, label: loc('قصة جديدة'), color: const Color(0xFFE5397B), onPressed: _new),
                   ],
-                ),
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  children: [
-                    for (final v in pool)
-                      IconButton(
-                        tooltip: v.ar,
-                        iconSize: 52,
-                        onPressed: () {
-                          setState(() => _pics.add(v.emoji));
-                          _changed();
-                        },
-                        icon: Text(v.emoji, style: const TextStyle(fontSize: 42)),
-                      ),
-                  ],
-                ),
-              ],
-            ],
-          ),
+                )
+              : LayoutBuilder(builder: (context, box) {
+                  // three places in one row, as large as the screen allows
+                  final slot = ((box.maxWidth - 32 - 20 - 3 * 34) / 3).clamp(56.0, 110.0).toDouble();
+                  return ListView(
+                    padding: const EdgeInsets.all(16),
+                    children: [
+                      panel(Column(children: [
+                        Text(ready ? loc('احكِ قصتك لماما أو بابا بالترتيب') : tr2('اختر 3 صور لقصتك (${_pics.length} من 3)', 'Pick 3 pictures for your story (${_pics.length} of 3)'),
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RC.ink)),
+                        const SizedBox(height: 10),
+                        Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [for (var i = 0; i < 3; i++) _slot(i, slot)]),
+                        if (_pics.isNotEmpty && !ready)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Text(loc('اضغط على صورة لتزيلها'), textAlign: TextAlign.center, style: const TextStyle(color: RC.ink)),
+                          ),
+                      ])),
+                      const SizedBox(height: 10),
+                      if (ready) ...[
+                        RCard(
+                          color: const Color(0xFFFFF3C4),
+                          outline: _stepColors[_step],
+                          child: Column(
+                            children: [
+                              WordPicture(_pics[_step], size: 140),
+                              const SizedBox(height: 6),
+                              Text(loc(_prompts[_step].$1),
+                                  textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: _stepColors[_step])),
+                              Text(loc(_prompts[_step].$2), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, color: RC.ink)),
+                              TextButton.icon(
+                                onPressed: () => AppAudio.say('${loc(_prompts[_step].$1)}. ${loc(_prompts[_step].$2)}', lang: AppLocale.instance.code),
+                                icon: const Icon(Icons.volume_up_rounded),
+                                label: Text(loc('استمع')),
+                              ),
+                              Wrap(
+                                spacing: 10,
+                                runSpacing: 8,
+                                alignment: WrapAlignment.center,
+                                children: [
+                                  StudioButton(icon: Icons.arrow_back_rounded, label: loc('السابق'), onPressed: _step == 0 ? null : () => setState(() => _step--)),
+                                  StudioButton(icon: Icons.arrow_forward_rounded, label: loc('التالي'), onPressed: _step == 2 ? null : () => setState(() => _step++)),
+                                  if (_step == 2)
+                                    StudioButton(icon: Icons.check_rounded, label: tr2('خلصت الحكاية', 'I told it'), color: const Color(0xFF2E9E5B), onPressed: () => setState(() => _finished = true)),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        if (_save.saved)
+                          panel(Text(loc('حُفظت قصتك في معرض العائلة ✓'), textAlign: TextAlign.center, style: const TextStyle(color: RC.ink))),
+                        const SizedBox(height: 8),
+                        Center(child: StudioButton(icon: Icons.add_rounded, label: loc('قصة جديدة'), color: const Color(0xFFE5397B), onPressed: _new)),
+                      ] else
+                        panel(Column(children: [
+                          CategoryRow(selected: _category, onSelected: (c) => setState(() => _category = c)),
+                          const SizedBox(height: 6),
+                          StudioButton(icon: Icons.casino_rounded, label: tr2('فاجئني', 'Surprise me'), color: const Color(0xFFE5397B), onPressed: _surprise),
+                          const SizedBox(height: 8),
+                          Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
+                            alignment: WrapAlignment.center,
+                            children: [for (final p in pool) PictureButton(emoji: p.$1, name: p.$2, size: 80, onTap: () => _add(p.$1))],
+                          ),
+                        ])),
+                    ],
+                  );
+                }),
         ),
       ),
     );

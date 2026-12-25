@@ -199,7 +199,11 @@ void main() {
       await tester.pump();
       await tester.tap(find.text('طويل'));
       await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('tab_eyes')));
+      await tester.pump();
       await tester.tap(find.text('كبيرة'));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('tab_skin')));
       await tester.pump();
       await tester.tap(find.byWidgetPredicate((w) => w is Semantics && w.properties.label == 'لون بشرة 4').first);
       await tester.pump();

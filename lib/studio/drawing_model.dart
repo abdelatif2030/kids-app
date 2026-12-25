@@ -121,6 +121,12 @@ const kTemplates = <String, String>{
   'star': '⭐',
   'house': '🏠',
   'flower': '🌼',
+  'heart': '❤️',
+  'sun': '☀️',
+  'fish': '🐟',
+  'balloon': '🎈',
+  'tree': '🌳',
+  'moon': '🌙',
 };
 
 Path templatePath(String id) {
@@ -161,6 +167,49 @@ Path templatePath(String id) {
         ..addOval(Rect.fromCenter(center: const Offset(500, 480), width: 160, height: 160))
         ..moveTo(500, 680)
         ..lineTo(500, 900);
+    case 'heart':
+      p
+        ..moveTo(500, 820)
+        ..cubicTo(100, 560, 150, 190, 360, 200)
+        ..cubicTo(440, 200, 490, 260, 500, 320)
+        ..cubicTo(510, 260, 560, 200, 640, 200)
+        ..cubicTo(850, 190, 900, 560, 500, 820)
+        ..close();
+    case 'sun':
+      p.addOval(Rect.fromCircle(center: const Offset(500, 500), radius: 200));
+      for (var i = 0; i < 8; i++) {
+        final a = i * pi / 4;
+        p
+          ..moveTo(500 + 260 * cos(a), 500 + 260 * sin(a))
+          ..lineTo(500 + 380 * cos(a), 500 + 380 * sin(a));
+      }
+    case 'fish':
+      p
+        ..addOval(const Rect.fromLTWH(180, 300, 520, 400))
+        ..moveTo(690, 500)
+        ..lineTo(880, 340)
+        ..lineTo(880, 660)
+        ..close()
+        ..addOval(Rect.fromCircle(center: const Offset(320, 450), radius: 35));
+    case 'balloon':
+      p
+        ..addOval(const Rect.fromLTWH(270, 130, 460, 540))
+        ..moveTo(500, 670)
+        ..lineTo(460, 730)
+        ..lineTo(540, 730)
+        ..close()
+        ..moveTo(500, 730)
+        ..cubicTo(420, 800, 580, 840, 500, 930);
+    case 'tree':
+      p
+        ..addOval(Rect.fromCircle(center: const Offset(500, 340), radius: 220))
+        ..addRect(const Rect.fromLTWH(440, 555, 120, 300));
+    case 'moon':
+      p
+        ..moveTo(600, 180)
+        ..cubicTo(100, 180, 100, 820, 600, 820)
+        ..cubicTo(360, 660, 360, 340, 600, 180)
+        ..close();
   }
   return p;
 }

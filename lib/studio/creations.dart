@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../library/learning_records.dart' show dayOf;
 import '../safe_json.dart';
 import '../l10n/strings.dart';
+import 'art.dart';
 import 'drawing_model.dart';
 
 /// What a child made. Everything is plain data (no photos, no recordings, no
@@ -215,7 +216,37 @@ const kSceneBackgrounds = <String, (String, List<Color>)>{
   'sea': ('بحر', [Color(0xFFCFEFFF), Color(0xFF7FC8F0)]),
   'night': ('ليل', [Color(0xFF2B2D5E), Color(0xFF4B4F8F)]),
   'room': ('غرفة', [Color(0xFFFFF1D6), Color(0xFFF2D7B6)]),
+  'jungle': ('غابة', [Color(0xFFBFE6A8), Color(0xFF6FB36A)]),
+  'under': ('تحت الماء', [Color(0xFF6EC9E8), Color(0xFF2A6FA8)]),
+  'city': ('مدينة', [Color(0xFFCFE8FF), Color(0xFFC9C9D8)]),
+  'desert': ('صحراء', [Color(0xFFCDEBFF), Color(0xFFF2D08A)]),
+  'snow': ('ثلج', [Color(0xFFD8EEFF), Color(0xFFF5FAFF)]),
+  'castle': ('قلعة', [Color(0xFFCBD9FF), Color(0xFFB8E6A8)]),
 };
+
+/// The owner's wide picture behind each scene; the colours above show only if it cannot be read.
+const kScenePictures = <String, String>{
+  'meadow': 'farm_pano',
+  'sea': 'beach_pano',
+  'night': 'space_pano',
+  'room': 'home_pano',
+  'jungle': 'jungle_pano',
+  'under': 'under_pano',
+  'city': 'city_pano',
+  'desert': 'desert_pano',
+  'snow': 'snow_pano',
+  'castle': 'castle_pano',
+};
+
+String sceneName(String key) => switch (key) {
+      'jungle' => tr2('غابة', 'Jungle'),
+      'under' => tr2('تحت الماء', 'Under water'),
+      'city' => tr2('مدينة', 'City'),
+      'desert' => tr2('صحراء', 'Desert'),
+      'snow' => tr2('ثلج', 'Snow'),
+      'castle' => tr2('قلعة', 'Castle'),
+      _ => loc((kSceneBackgrounds[key] ?? kSceneBackgrounds['meadow']!).$1),
+    };
 
 class SceneItem {
   final String emoji;
@@ -253,13 +284,15 @@ class SceneView extends StatelessWidget {
           gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors),
         ),
         child: Stack(
+          fit: StackFit.expand,
           clipBehavior: Clip.hardEdge,
           children: [
+            Image.asset(studioArt(kScenePictures[bg] ?? 'farm_pano'), fit: BoxFit.cover, alignment: Alignment.bottomCenter, excludeFromSemantics: true, errorBuilder: (_, _, _) => const SizedBox()),
             for (final i in items)
               Positioned(
                 left: i.x * box.maxWidth - baseSize * i.scale / 2,
                 top: i.y * box.maxHeight - baseSize * i.scale / 2,
-                child: Text(i.emoji, style: TextStyle(fontSize: baseSize * i.scale, height: 1)),
+                child: WordPicture(i.emoji, size: baseSize * i.scale),
               ),
           ],
         ),
@@ -451,7 +484,7 @@ class CreationThumb extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(10),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${d['e'] ?? '🔤'}', style: const TextStyle(fontSize: 44)),
+                  WordPicture('${d['e'] ?? '🔤'}', size: 56),
                   Text('${d['w'] ?? ''}', style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF2D3A5C))),
                 ]),
               ),
@@ -465,7 +498,9 @@ class CreationThumb extends StatelessWidget {
             child: FittedBox(
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: Text((d['pics'] as List<dynamic>? ?? []).join(' '), style: const TextStyle(fontSize: 30)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  for (final p in (d['pics'] as List<dynamic>? ?? [])) Padding(padding: const EdgeInsets.all(2), child: WordPicture('$p', size: 48)),
+                ]),
               ),
             ),
           ),
