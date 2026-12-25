@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_app/games/fun_sections.dart';
 import 'package:kids_app/games/web_games/web_game.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   test('every section lists only real games, and no game is in two sections', () {
@@ -25,6 +26,7 @@ void main() {
   });
 
   testWidgets('the sections page shows the tiles and a tile opens its games', (t) async {
+    SharedPreferences.setMockInitialValues({}); // the page reads the parent's «hide action games» choice
     await t.pumpWidget(const MaterialApp(home: FunSectionsScreen()));
     await t.pump(const Duration(milliseconds: 300));
     for (final s in kFunSections) {
