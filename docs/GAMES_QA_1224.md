@@ -32,3 +32,32 @@ Before the fixes all game test suites that finished passed. Three did not finish
 ## Not done
 - No level-by-level playthrough or winnability check in the browser.
 - No work on making weak games better beyond the small items above.
+
+## Second pass (2026-12-25): speed, levels, weak games
+
+### Speed (headless Chrome, software rendering, 4x CPU throttle: compare, do not read as phone speed)
+- 2D canvas games draw at most 1.5x instead of 2x: 44% fewer pixels (1688x780 -> 1266x585 on a 844x390 screen).
+- Chomp Maze: 619 -> 178 canvas calls per frame (walls painted once).
+- Ice Rink: 22 DOM layouts per second -> 0 (HUD rebuilt only on change).
+- Gum Ball: its own bundle 613 KB -> 118 KB (shared 3D engine).
+- Shared back/sound button and menu observers run at most 5-10 times a second.
+- Web demo: seven 3D games did not load the shared engine when opened first; fixed and guarded by `game_src/cozy_kit/test/pages.test.js` (not run through a Flutter web build).
+
+### Levels
+- `ice_rink`, `marble_dozer`, `trick_or_treat` suites finish and pass when run alone.
+- New all-level proofs: Chomp Maze (12 mazes, easy and normal), Barrel Knights (9 rounds x 3 difficulties), Viking Sling (all 16 forts, recorded shots).
+
+### Fixed from the open list
+- Menus that did not fit: course races (alien sky, rhino summit), kit menus on phones and tablets, hot spring, chomp maze, ice dragon list (two columns).
+- Girls world: doll, salon girl and pet stood half a body to the right (the idle animation replaced the centring transform); the dress panel covered the doll on tablets; the hub's sound button covered a room's back button; the «more inside» pill could cover it too.
+- Mars Farm small buttons; carnival menu sound button over the ticket count; carnival hint is on screen at 1024x768.
+
+### Development
+- Viking Sling: pull needs about twice the finger travel and can start anywhere on the left side; a finger shows the first shot; each fort announces its name.
+- Ice Rink: a red arrow shows who each goblin is looking at.
+- Hungry Frog: three new ponds (7-9), each cleared by the bot.
+
+### Still open
+- No level was played by hand to the end in a browser; no real phone; sound not listened to.
+- barrel_knights and zombie_rooftop ask for a few voice clips that do not exist (device voice is used); no audio was created.
+- little_salon / cupcake_shop audio after one tap not confirmed.
