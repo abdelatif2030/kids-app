@@ -59,6 +59,7 @@ class _WebGameViewState extends State<WebGameView> {
     'learn_animals', 'learn_ball', 'learn_counting', 'learn_day', 'learn_ladders', 'learn_letters', 'learn_maze', 'learn_pattern',
     'learn_shapes', 'learn_sort', 'learn_treasure',
     'alien_sky', 'rhino_summit', 'fizz_runner', 'hamster_warrior', 'space_store',
+    'barrel_knights', 'deep_sea', 'fox_family', 'happy_farm', 'hungry_frog', 'pumpkin_pie', 'zombie_rooftop',
   };
 
   void _whenLoaded(void Function() then) {
