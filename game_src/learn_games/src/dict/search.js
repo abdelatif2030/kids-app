@@ -279,3 +279,18 @@ export function findSentences(pairs, query, limit = 6) {
   hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return hits.slice(0, limit).map((h) => ({ ...h[2], exact: h[0] === 0 }));
 }
+
+/**
+ * Egyptians often type ه where the word ends in ة («مكرونه»), and the translator then makes up a word («pastar»). Put the ة back only when
+ * it is certain: the ة word is one the app knows ([known]) and neither the typed word nor its stem is («كتابه» stays «his book»).
+ */
+export function fixTaMarbuta(text, known) {
+  return String(text).replace(/[\u0621-\u064A]{3,}/g, (w) => {
+    if (!w.endsWith('ه')) return w;
+    // the article and «and / with» in front do not count («فين المعلقه»)
+    const bare = w.replace(/^(وال|بال|ال)/, '');
+    const core = bare.slice(0, -1);
+    const sure = bare.length >= 3 && (known.has(`${core}ة`) || known.has(`${w.slice(0, -1)}ة`));
+    return sure && ![w, bare, core].some((x) => known.has(x)) ? `${w.slice(0, -1)}ة` : w;
+  });
+}

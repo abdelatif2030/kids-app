@@ -1,7 +1,7 @@
 // «القاموس» full-sentence translation (owner 2026-12-24: «يا ماما أنا عايز آكل تفاح» must come out as one translated sentence, not word by
 // word). Mozilla's Bergamot engine runs on the device (translate/translator.js): the models are downloaded once from the owner's storage
-// after a grown-up agrees, then it works offline. Nothing typed leaves the device. Machine translation can be wrong, and can turn a harmless
-// word into a rude one, so the result is filtered and shown with a note.
+// on the first tap of «ترجم الجملة» (the size is written under it, no question in between: owner 2026-12-25), then it works offline. Nothing typed leaves the device. Machine translation can be wrong, and can turn a harmless
+// word into a rude one, so the result is filtered. No «machine translation» note under it (owner 2026-12-25).
 import { h } from '../kit/shell.js';
 import { createTranslator } from './translate/translator.js';
 
@@ -28,23 +28,6 @@ async function translator(dir) {
   return shared;
 }
 
-/** The first download of a language asks a grown-up (it uses mobile data): a small multiplication, as the app does elsewhere. */
-function grownUp(sh, mb) {
-  return new Promise((resolve) => {
-    const a = 6 + Math.floor(Math.random() * 4);
-    const b = 6 + Math.floor(Math.random() * 4);
-    const answers = [a * b, a * b + a, a * b - b, a * b + 2].sort(() => Math.random() - 0.5);
-    const done = (ok) => { box.remove(); resolve(ok); };
-    const box = h('div', { class: 'dc-detail', style: 'display:flex' }, h('div', { class: 'dc-one dc-ask' },
-      h('strong', {}, 'للكبار بس'),
-      h('p', {}, `الترجمة محتاجة تحميل حوالي ${mb} ميجا مرة واحدة (الأفضل على واي فاي)، وبعدها تشتغل من غير نت.`),
-      h('p', { dir: 'ltr', class: 'dc-sum' }, `${a} × ${b} = ؟`),
-      h('div', { class: 'dc-btns' }, answers.map((n) => h('button', { class: 'dc-say', dir: 'ltr', onclick: () => done(n === a * b) }, String(n)))),
-      h('button', { class: 'dc-later', onclick: () => done(false) }, 'مش دلوقتي')));
-    sh.layer.append(box);
-  });
-}
-
 const total = async (tr, pairs) => { let n = 0; for (const [f, t] of pairs) n += await tr.pendingBytes(f, t); return n; };
 
 /**
@@ -62,7 +45,7 @@ export function machineBlock(sh, text, from, to, live) {
     report = (p) => { if (p.phase === 'download') wait(`بيحمّل الترجمة… ${Math.round((p.loaded / Math.max(1, p.total)) * 100)}٪`); };
     const r = await tr.translate(text, from, to);
     if (!r.text || r.flagged || r.suspect) { wait('مقدرتش أترجم الجملة دي، جرّب تكتبها بشكل تاني'); return; }
-    say(h('strong', { dir: 'auto' }, r.text), h('small', { dir: 'auto' }, text), h('em', {}, 'ترجمة آلية، ممكن يكون فيها غلط'));
+    say(h('strong', { dir: 'auto' }, r.text), h('small', { dir: 'auto' }, text));
   };
   const failed = () => say(h('span', { class: 'dc-note' }, 'الترجمة محتاجة إنترنت أول مرة. جرّب تاني بعدين.'));
   const start = async () => {
@@ -76,7 +59,6 @@ export function machineBlock(sh, text, from, to, live) {
       const mb = Math.ceil((await total(tr, pairs)) / 1e6);
       if (!live()) return;
       say(h('button', { class: 'dc-say', onclick: async () => {
-        if (!(await grownUp(sh, mb))) return;
         try {
           report = (p) => { if (p.phase === 'download') wait(`بيحمّل الترجمة… ${Math.round((p.loaded / Math.max(1, p.total)) * 100)}٪`); };
           wait('بيحمّل الترجمة…');

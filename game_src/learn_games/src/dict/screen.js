@@ -5,7 +5,7 @@
 import { h } from '../kit/shell.js';
 import { artFileOf } from '../kit/actors.js';
 import { colorOf } from '../letters/colors.js';
-import { searchHits, mergeHits, normAr, findSentences } from './search.js';
+import { searchHits, mergeHits, normAr, findSentences, fixTaMarbuta } from './search.js';
 import { machineBlock } from './machine.js';
 import { createBigDict } from './big.js';
 import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
@@ -170,6 +170,8 @@ export function openDictionary(game, lang) {
       e.big ? h('em', {}, `لسه متراجعتش${e.big.egyptian ? '' : ' · فصحى'}`) : null));
 
   const pairs = new Map(); // source language → ready sentences, built on the first sentence typed
+  let words = null; // every Arabic word the app knows, for the ه/ة fix before translating
+  const known = () => words || (words = new Set(entries.flatMap((e) => String(e.ar || '').replace(/[\u064B-\u0652]/g, '').split(/\s+/))));
   let typing = 0;
   /** What was typed as a sentence: the ready translation when the app has that very sentence, else the on-device translator (the whole
    *  sentence, never word by word: owner 2026-12-24), then the ready sentences close to it. */
@@ -189,7 +191,7 @@ export function openDictionary(game, lang) {
     const mine = typing;
     // any language typed is translated into the section's language; the section's language goes back to Arabic
     const to = from === 'ar' ? lang : same ? 'ar' : lang;
-    return [machineBlock(sh, q, from, to, () => mine === typing && input.isConnected), ...(ready.length ? [group('جمل قريبة', ready)] : [])];
+    return [machineBlock(sh, from === 'ar' ? fixTaMarbuta(q, known()) : q, from, to, () => mine === typing && input.isConnected), ...(ready.length ? [group('جمل قريبة', ready)] : [])];
   };
 
   /** Draws the results: the app's own words first, then the big dictionary's when they have arrived. */
@@ -231,7 +233,7 @@ export function openDictionary(game, lang) {
   let tries = 0;
   const wait = () => {
     if (!input.isConnected) return;
-    if (loaded() !== have) { entries = build(); pairs.clear(); run(); }
+    if (loaded() !== have) { entries = build(); words = null; pairs.clear(); run(); }
     if (have !== 'truetruetrue' && ++tries < 120) setTimeout(wait, 250);
   };
   wait();
@@ -254,7 +256,6 @@ const CSS = `
 .dc-group{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;background:#fff4d9;border-radius:18px;padding:8px}.dc-group>b{text-align:center;color:#3b2a7a}
 .dc-mtbody{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#241a52}.dc-mtbody strong{font-size:clamp(18px,3.4vmin,28px);user-select:text;-webkit-user-select:text}
 .dc-mtbody small{color:#5b4d94}.dc-mtbody em,.dc-note{color:#8a7ac0;font-size:13px;font-style:normal}
-.dc-ask{align-items:center;text-align:center;color:#241a52}.dc-ask strong{font-size:22px}.dc-sum{font-size:30px;font-weight:900;margin:0}.dc-later{min-height:48px;border:0;background:none;color:#7a6aa8;font:700 16px Tajawal,system-ui,sans-serif;cursor:pointer}
 .dc-tile{display:flex;align-items:center;gap:8px;min-height:64px;padding:6px 8px;border:0;border-radius:16px;background:#f1ecff;cursor:pointer;font-family:inherit;text-align:right;color:#241a52}
 .dc-tile:active{transform:scale(.97)}
 .dc-pic{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-style:normal;background:#fff;border-radius:12px;overflow:hidden;font-size:24px}

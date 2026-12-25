@@ -338,6 +338,8 @@ flutter:
     - assets/games/learn_voice/de/
     - assets/games/learn_voice/fr/
     - assets/games/learn_voice/it/
+    # picture stories: only the list of titles and captions; the pages stream from the media storage
+    - assets/picture_stories/index.json
     - assets/book_stories/
     - assets/book_stories_ui/
     - assets/book_stories_ui/nav/

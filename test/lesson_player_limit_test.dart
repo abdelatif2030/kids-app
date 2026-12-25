@@ -83,4 +83,37 @@ void main() {
     expect(video.opened.length, 1, reason: 'no new video');
     expect(find.byType(OwnLessonPlayer), findsNothing);
   });
+
+  testWidgets('a finished drawing lesson counts ten seconds, then the next starts; «wait» keeps the drawing', (t) async {
+    OwnLesson draw(String id) => OwnLesson(id: id, title: id, category: 'drawing', minAge: 1, maxAge: 6, durationSec: 120, video: Uri.parse('https://videos.example.org/$id.mp4'), poster: Uri.parse('https://videos.example.org/$id.jpg'));
+    t.view.physicalSize = const Size(600, 900);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    await t.pumpWidget(MaterialApp(home: OwnLessonPlayer(playlist: [draw('a'), draw('b'), draw('c')], index: 0)));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 400));
+    Future<void> finish() async {
+      await t.tap(find.byKey(const ValueKey('player_play'))); // pause
+      await t.pump(const Duration(milliseconds: 100));
+      t.widget<Slider>(find.byKey(const ValueKey('player_seek'))).onChanged!(120000);
+      await t.pump(const Duration(milliseconds: 100));
+    }
+
+    await finish();
+    expect(find.byKey(const ValueKey('next_countdown')), findsOneWidget);
+    expect(find.text('10'), findsOneWidget);
+    await t.pump(const Duration(seconds: 9));
+    expect(video.opened.length, 1);
+    await t.pump(const Duration(seconds: 1));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(video.opened.length, 2);
+
+    await finish();
+    await t.tap(find.byKey(const ValueKey('next_wait')));
+    await t.pump(const Duration(seconds: 12));
+    expect(video.opened.length, 2);
+    expect(find.byKey(const ValueKey('next_countdown')), findsNothing);
+    await t.pumpWidget(const SizedBox());
+    await t.pump(const Duration(seconds: 4));
+  });
 }
