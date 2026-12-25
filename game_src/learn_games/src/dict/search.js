@@ -255,13 +255,16 @@ export function search(entries, query, limit = 60) {
 /** The words of a normalised side, without punctuation. */
 const tokens = (s) => s.split(/\s+/).filter(Boolean);
 
+/** Egyptian ways of saying the same sentence: «عايز» = «عاوز», «متزعلش» = «ماتزعلش», and a leading «أنا» before two words or more. */
+const spoken = (s) => s.replace(/(^| )عايز/g, '$1عاوز').replace(/(^| )ما(?=ت\S+ش(?: |$))/g, '$1م').replace(/^انا (?=\S+ \S)/, '');
+
 /** Ready sentences ({ ar, text }) that match what was typed: the same sentence first, then ones holding every word typed. */
 export function findSentences(pairs, query, limit = 6) {
   const raw = String(query || '').trim();
   const arabic = AR.test(raw);
   const chinese = HAN.test(raw);
   // Chinese has no spaces: each character is a word
-  const norm = (s) => (chinese ? [...String(s || '').replace(PUNCT, '').replace(/\s+/g, '')] : tokens(arabic ? normAr(s) : normLatin(s)));
+  const norm = (s) => (chinese ? [...String(s || '').replace(PUNCT, '').replace(/\s+/g, '')] : tokens(arabic ? spoken(normAr(s)) : normLatin(s)));
   const q = norm(raw);
   if (q.length < 2) return [];
   const sep = chinese ? '' : ' ';
