@@ -76,6 +76,15 @@
     }
     own.rkExit = exit;
   }
-  new MutationObserver(scan).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  // Games rewrite their score and bars all the time and a scan measures every button, so it runs at once after a quiet
+  // moment (a new screen gets its buttons straight away) and otherwise at most five times a second.
+  var last = -1e9, due = 0;
+  function run() { due = 0; last = performance.now(); scan(); }
+  function ask() {
+    if (due) return;
+    var wait = 200 - (performance.now() - last);
+    if (wait <= 0) run(); else due = setTimeout(run, wait);
+  }
+  new MutationObserver(ask).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   scan();
 })();
