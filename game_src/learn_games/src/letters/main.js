@@ -28,6 +28,7 @@ import { nextNumber, prevNumber } from '../learn/numbers.js';
 import { gen as learnLine } from '../learn/lines.js';
 import { openDictionary } from '../dict/screen.js'; // «القاموس» (owner 2026-12-24)
 import { FreshMemory } from './fresh.js';
+import { reviewPlay, reviewLevel, reviewRounds, REVIEW_MIN } from './review.js';
 import { themeForWorld } from '../kit/themes.js';
 import { ROUNDS, LETTERS, letterById } from './sim.js';
 import { numberWord } from './numbers.js';
@@ -914,6 +915,10 @@ class Game {
         onclick: () => { sh.sound.play('tap'); this._enter(lv.id); },
       }, lv.art ? h('i', { class: 'lw-ic' }, h('img', { src: `${sh.base}art/${lv.art.icon}.webp`, alt: '' })) : h('i', {}, locked ? '🔒' : lv.emoji), h('b', {}, this._learnEn() ? String(i + 1) : sh.T.num(i + 1)), lv.arName ? h('span', { class: 'lw-bi' }, h('em', {}, lv.arName), h('small', { dir: 'ltr' }, lv.ar, pinyin(lv.py))) : h('span', {}, lv.ar), done ? h('u', {}, '⭐') : null);
     });
+    if (this._canReview()) {
+      const rv = reviewLevel(this._lang());
+      tiles.unshift(h('button', { class: 'lw-tile', 'aria-label': rv.ar, onclick: () => this._reviewStart() }, h('i', {}, rv.emoji), this._lang() === 'ar' ? h('span', {}, rv.ar) : h('span', { class: 'lw-bi' }, h('em', {}, 'راجع اللي فاتك'), h('small', { dir: 'ltr' }, rv.ar))));
+    }
     const mapArt = this._learnEn() && list[0].art ? `background:linear-gradient(rgba(40,30,90,.10),rgba(40,30,90,.10)),url(${sh.base}art/${list[0].art.map}.webp) center/cover no-repeat;` : '';
     const lvGrid = h('div', { class: 'lw-grid' }, tiles);
     const lvCard = h('div', { class: `lw-card${this._learnEn() ? ' lw-en' : ''}` }, h('div', { class: 'lw-title' }, this._learnZh() ? '选一个关卡 🎧' : this._learnIt() ? 'Scegli un gioco 🎧' : this._learnFr() ? 'Choisis un jeu 🎧' : this._learnDe() ? 'Such ein Spiel aus 🎧' : this._learnEn() ? 'Pick a game 🎧' : sh.t('pick')), this._learnEn() ? h('div', { class: 'lw-arsub' }, 'اختار لعبة') : null, lvGrid);
@@ -983,6 +988,7 @@ class Game {
     // «تقريري»: what was played and learned (the history), and the choice to continue after the last level played
     place(h('button', { class: 'lw-more lw-rep', onclick: () => { sh.sound.play('tap'); this._report(); } }, sh.T.lang === 'en' ? '📒 My report' : '📒 تقريري'), 0.86, 0.945, 0.22, 0.06);
     if (!this._askedResume && (this.save.lw.history || []).length && this.save.lw.last) { this._askedResume = true; setTimeout(() => this._resumeChoice(), 600); }
+    if (this._canReview()) place(h('button', { class: 'lw-more lw-rep', onclick: () => this._reviewStart() }, sh.T.lang === 'en' ? '🔁 Review' : '🔁 راجع اللي فاتك'), 0.14, 0.945, 0.24, 0.06);
     // «مستويات أكتر»: the topic levels (body, clothes, jobs...), drawn in code under the picture's tiles
     place(h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._moreLevels(); } }, sh.T.lang === 'en' ? '➕ More levels' : '➕ مستويات أكتر'), 0.5, 0.945, 0.3, 0.06);
     // "next level": the first level not done yet (the first one when all are done)
@@ -1174,7 +1180,8 @@ class Game {
     const sh = this.sh;
     this._clearRound();
     this.levelId = levelId;
-    this.level = EVERY_LEVEL.find((l) => l.id === levelId);
+    const review = levelId.startsWith('review_') ? levelId.slice(7) : null;
+    this.level = review ? reviewLevel(review) : EVERY_LEVEL.find((l) => l.id === levelId);
     if (!keepSpin) this._spin = this.save.lw.spin || 0;
     // a level may name the place that fits it (the new levels: a farm for opposites, a home for manners, a city for safety...); the others turn through the places
     const fixedWorld = this.level.world ? WORLD_IDS.indexOf(this.level.world) : -1;
@@ -1186,9 +1193,11 @@ class Game {
     this.learnedNow = []; // what was answered right at the first try (kept in the history)
     clearTimeout(this._endT);
     // the difficulty follows the child (learner.js); some rounds are exercises: match, build the word, put in order
-    this.play = new LevelPlay(levelId, levelAge(sh.age, this.save.lw.adj), Math.floor(Math.random() * 1e9), this.mem, WORLD_IDS[worldIdx % WORLD_IDS.length], { exercises: true });
+    const age = levelAge(sh.age, this.save.lw.adj), seed = Math.floor(Math.random() * 1e9);
+    this.play = review ? reviewPlay(review, age, seed, this.mem) : new LevelPlay(levelId, age, seed, this.mem, WORLD_IDS[worldIdx % WORLD_IDS.length], { exercises: true });
+    if (!this.play) { this._levels(); return; } // nothing left to review
     sh.clear();
-    this.lightDots = sh.topBar(ROUNDS, '⭐');
+    this.lightDots = sh.topBar(this.play.rounds.length, '⭐');
     this.lightDots(0);
     this._scoreBadge();
     this._jumpBtn();
@@ -1294,11 +1303,11 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       if (this.hero) this.hero.act('think');
       this._pet((p) => { p.shake = 0.7; });
       this.sh.say(this.sh.t('no'), false, 1.6);
-      if (ev.firstMiss) { this.sh.round(skillOfLevel(this.level), false, r.detail || r.answer); this.mem.miss(r.key); this.save.lw.fresh = this.mem.toJSON(); }
+      if (ev.firstMiss) { this.sh.round(r.skill || skillOfLevel(this.level), false, r.detail || r.answer); this.mem.miss(r.key); this.save.lw.fresh = this.mem.toJSON(); }
       setTimeout(() => this.st.mode === 'wait' && this._say(false), 900);
       return;
     }
-    if (ev.first && !r.any) { if (!r.memory) this.sh.round(skillOfLevel(this.level), true, r.detail || r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
+    if (ev.first && !r.any) { if (!r.memory) this.sh.round(r.skill || skillOfLevel(this.level), true, r.detail || r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
     this.mem.note(r.key, !!ev.first);
     this.save.lw.fresh = this.mem.toJSON();
     this.st.mode = 'found';
@@ -1370,6 +1379,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     sh.sound.setSuspense(false);
     this.sign.remove();
     this._strip(null);
+    if (this.level.mode === 'review') { this._reviewDone(); return; }
     const list = this._list(); // the twelve map levels, then the topic levels
     const idx = list.findIndex((l) => l.id === this.levelId);
     this.save.lw.done[this.levelId] = true;
@@ -1419,6 +1429,31 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     const nextId = list[idx + 1].id;
     // a few seconds to see the stars, and the child can tap «العب معانا تاني» to play the same level again (new things come first)
     this._endT = setTimeout(() => this._walkOn(nextId, idx + 1 + (this._spin || 0)), 6500);
+  }
+
+  /** The end of a review game: the same stars rule, then back to the levels (no walk to a next level). */
+  _reviewDone() {
+    const sh = this.sh;
+    const n = this.play.rounds.length, ft = this.firstTry || 0;
+    this.save.lw.adj = nextOffset(this.save.lw.adj, ft, n);
+    sh.saveNow();
+    this._rewardPanel(ft >= n - 1 ? 3 : ft * 2 >= n ? 2 : 1);
+    this.owl.act('cheer');
+    if (this.hero) this.hero.act('celebrate');
+    this._endT = setTimeout(() => {
+      sh.sound.setMode('calm');
+      sh.finishCard(this.level.ar, this.level.emoji, () => this._begin(this.levelId, true), null, () => this._levels());
+    }, 1800);
+  }
+
+  /** The missed words or letters can be reviewed now (enough of them). */
+  _canReview() {
+    return this.mem.missed().length >= REVIEW_MIN && reviewRounds(this._lang(), this.mem.missed(), this.sh.age, 1).length >= REVIEW_MIN;
+  }
+
+  _reviewStart() {
+    this.sh.sound.play('tap');
+    this._enter(`review_${this._lang()}`);
   }
 
   /** «🗺️»: a SMALL round button in the top bar, next to the row of stars (it covers nothing of the scene); it opens a small list of ALL the levels. */

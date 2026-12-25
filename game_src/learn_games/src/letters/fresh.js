@@ -13,6 +13,7 @@ const MAX_SEEN = 1500; // keys remembered (the whole bank of things plus a cycle
 const SPOT = 12;      // one thing in twelve is "this week's spotlight"
 const MAX_DUE = 30;   // missed keys waiting for another try
 const DUE_FIRST = 2;  // at most this many of them jump the queue, so a game is never all review
+const AGAIN_AFTER = 3; // a missed thing found again is asked once more this many games later
 
 /** The calendar week number (7-day blocks since 1970); the spotlight changes when it changes. */
 export const weekOf = (ms = Date.now()) => Math.floor(ms / (7 * 86400000));
@@ -31,10 +32,16 @@ export class FreshMemory {
     this.cur = { level: d.cur && d.cur.level || null, keys: Array.isArray(d.cur && d.cur.keys) ? [...d.cur.keys] : [] };
     this.prev = Array.isArray(d.prev) ? [...d.prev] : [];
     this.due = Array.isArray(d.due) ? d.due.slice(0, MAX_DUE) : [];
+    this.games = Number.isFinite(d.games) ? d.games : 0; // games started, the clock of the spaced review
+    this.later = d.later && typeof d.later === 'object' ? { ...d.later } : {}; // key -> the game at which to ask it once more
   }
+
+  /** What should be reviewed now: the missed things, then the ones whose second look has come. */
+  missed() { return [...this.due, ...Object.keys(this.later).filter((k) => this.later[k] <= this.games && !this.due.includes(k))]; }
 
   /** A level starts. Playing a different level than last time makes the last level's things the "avoid" set. */
   begin(levelId) {
+    this.games++;
     if (this.cur.level !== levelId) {
       if (this.cur.level) this.prev = this.cur.keys;
       this.cur = { level: levelId, keys: [] };
@@ -43,15 +50,24 @@ export class FreshMemory {
 
   /** The first pick for `key` was wrong: it comes back in a later game (spaced review). Nothing is lost or scored. */
   miss(key) {
-    if (!key || this.due.includes(key)) return;
+    if (!key) return;
+    delete this.later[key];
+    if (this.due.includes(key)) return;
     this.due.push(key);
     if (this.due.length > MAX_DUE) this.due.shift();
   }
 
-  /** A question about `key` was answered right; `firstTry` means no wrong pick, so its review is done. */
+  /** A question about `key` was answered right; `firstTry` means no wrong pick: a missed thing is then asked once more a few games later. */
   note(key, firstTry = false) {
     if (!key) return;
-    if (firstTry) this.due = this.due.filter((k) => k !== key);
+    if (firstTry) {
+      if (this.due.includes(key)) {
+        this.due = this.due.filter((k) => k !== key);
+        this.later[key] = this.games + AGAIN_AFTER;
+        const waiting = Object.keys(this.later);
+        if (waiting.length > MAX_DUE) delete this.later[waiting[0]];
+      } else if (this.later[key] <= this.games) delete this.later[key]; // remembered after a pause: learned
+    }
     this.seen[key] = ++this.tick;
     if (!this.cur.keys.includes(key)) this.cur.keys.push(key);
     this._prune();
@@ -66,7 +82,7 @@ export class FreshMemory {
 
   /** The preference score of a key: lower is shown first. */
   score(key) {
-    if (this.due.slice(0, DUE_FIRST).includes(key) && !this.cur.keys.includes(key)) return -2;
+    if (this.missed().slice(0, DUE_FIRST).includes(key) && !this.cur.keys.includes(key)) return -2;
     if (this.prev.includes(key)) return 1e12;
     const s = this.seen[key];
     if (s) return s;
@@ -80,5 +96,5 @@ export class FreshMemory {
     return a.map((x) => [this.score(keyOf(x)), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
   }
 
-  toJSON() { return { seen: this.seen, tick: this.tick, cur: this.cur, prev: this.prev, due: this.due }; }
+  toJSON() { return { seen: this.seen, tick: this.tick, cur: this.cur, prev: this.prev, due: this.due, games: this.games, later: this.later }; }
 }

@@ -292,12 +292,12 @@ export class LevelPlay {
   constructor(levelId, age, seed = Date.now(), mem = null, world = null, opts = null) {
     this.mem = mem;
     this.world = world; // the place the level is in: «أطعم الحيوان» then shows that place's own animals
-    this.level = levelOf(levelId);
+    this.level = (opts && opts.level) || levelOf(levelId); // a review game brings its own level and rounds (review.js)
     this.age = age;
     this.seed = seed;
     this.round = 0;
     this.misses = 0;
-    this.rounds = this._make();
+    this.rounds = (opts && opts.rounds) || this._make();
     if (opts && opts.exercises) this.rounds = this._withExercises(this.rounds);
     this.ex = null; // what is already built or matched in the exercise on screen
   }
