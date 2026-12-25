@@ -59,7 +59,7 @@ for (const c of cedict) {
 }
 
 // ---- the hand-made bank (always shown first: what it says is not repeated) -------------------------------------------------------------------
-const bank = readCsv(new URL('./wordbank.csv', import.meta.url));
+const bank = ['./wordbank.csv', './everyday.csv'].flatMap((f) => readCsv(new URL(f, import.meta.url)));
 const bare = (en) => normLatin(en).replace(/^to /, '');
 const bankEn = new Map(bank.map((r) => [bare(r.en), r.ar]));
 const bankZh = new Set(bank.map((r) => r.zh));
@@ -101,6 +101,25 @@ function withArticle(lang, word, tags, pos) {
 /** A translation table sometimes holds a note instead of a word. */
 const NOT_A_WORD = /\bno (native |direct |exact )?(term|equivalent|translation|word)\b|\bnot (used|translatable)\b|translation needed/i;
 
+/** A note or a description rather than a word: brackets, dots, alternatives, digits, or a long phrase. */
+const NOTE = /[()[\]{}<>:;,.!?=+*"«»“”…/|\\0-9]|\b(see|etc|use|used)\b/i;
+/**
+ * Does the translation fit the English word's part of speech? A table that says a noun is an uncapitalised German word, or a verb is not an
+ * infinitive, is about another sense.
+ */
+function fits(lang, word, pos) {
+  const tokens = word.split(/[ '’-]+/);
+  if (lang === 'de') {
+    const head = word.replace(/^(der|die|das|ein|eine) /i, '');
+    if (pos === 'noun') return /\p{Lu}/u.test(head);
+    if (pos === 'verb') return /n$/.test(word);
+    if (pos === 'adj') return head.includes(' ') || !/^\p{Lu}/u.test(head);
+  }
+  if (lang === 'fr' && pos === 'verb') return tokens.some((t) => /(er|ir|ïr|re)$/i.test(t));
+  if (lang === 'it' && pos === 'verb') return tokens.some((t) => /(are|ere|ire|rre|rsi)$/i.test(t));
+  return true;
+}
+
 /** The translations of one sense, one word per language (null when none fits). */
 function pick(list, pos) {
   const t = {};
@@ -108,15 +127,21 @@ function pick(list, pos) {
     const word = word0.replace(/\u200f|\u200e/g, '').trim();
     if (!word || word.length > 40 || BAD_TAG.test(tags) || NOT_A_WORD.test(word)) continue;
     if (code === 'ar' || code === 'arz') {
-      if (!arabicWord.test(word)) continue;
+      if (!arabicWord.test(word) || word.split(' ').length > 3) continue;
       if (code === 'arz' || /Egyptian/i.test(tags)) t.arz ||= word;
-      else if (!OTHER_ARABIC.test(tags)) t.ar ||= word;
+      else if (!OTHER_ARABIC.test(tags)) {
+        // the first word is shown; the others are only other ways to find it («برلمان» beside «مجلس»)
+        if (!t.ar) t.ar = word;
+        else if ((t.more ||= []).length < 2 && ![t.ar, ...t.more].some((x) => normAr(x) === normAr(word))) t.more.push(word);
+      }
     } else if (code === 'cmn') {
       const zh = word.split(/[\/／、,]/).map((x) => x.trim()).filter((x) => hanWord.test(x))[0];
       if (!zh) continue;
       const simp = tradToSimp.get(zh) || zh;
       if (!t.zh) { t.zh = simp; t.trad = simp === zh ? '' : zh; t.py = pinyinOf.get(simp) || roman.split(/[,;\/]/)[0].trim(); }
-    } else if (!t[code] && latinWord.test(word)) t[code] = withArticle(code, word, tags, pos);
+    } else if (!t[code] && latinWord.test(word) && !NOTE.test(word.replace(/\.$/, '')) && word.split(' ').length <= 4 && fits(code, word, pos)) {
+      t[code] = withArticle(code, word, tags, pos);
+    }
   }
   return t;
 }
@@ -128,6 +153,7 @@ const rows = [];
 const seen = new Set();
 const meanings = new Map(); // English word → every Arabic word any of its senses has (more than one = ambiguous)
 const stats = { entries: 0, unsafe: 0, bankCovered: 0 };
+const seenWords = new Set(); // «word|part of speech»: a later one is a different word spelled the same
 
 const rl = readline.createInterface({ input: fs.createReadStream(path.join(RAW, 'en_extract.jsonl')), crlfDelay: Infinity });
 for await (const line of rl) {
@@ -135,6 +161,9 @@ for await (const line of rl) {
   const en = e.w;
   if (SKIP_POS.test(e.pos) || en.length > 30 || /\d|^-|-$|[^\p{Script=Latin} '\-]/u.test(en) || /^[A-Z]{2,}/.test(en) || en.split(' ').length > 3) continue;
   stats.entries++;
+  const sameSpelling = `${bare(en)}|${e.pos}`;
+  const mainWord = !seenWords.has(sameSpelling);
+  seenWords.add(sameSpelling);
   const rank = rankOf(en);
   // a blocked headword, a meaning about a blocked topic, or labels that say so: the whole word goes
   if (safety.blocked(en, 'en') || safety.gloss(e.gloss) || safety.topics(e.tags)) { stats.unsafe++; continue; }
@@ -149,13 +178,14 @@ for await (const line of rl) {
       if (!meanings.has(bare(en))) meanings.set(bare(en), new Set());
       meanings.get(bare(en)).add(normAr(t.ar || t.arz));
     }
-    if (!(t.ar || t.arz) || others(t) < (rank < 20000 ? 1 : 2)) continue;
+    // a common word is worth a card even with the Arabic alone; a rare one needs a second language to agree it is a real word
+    if (!(t.ar || t.arz) || others(t) < (rank < 20000 ? 0 : 1)) continue;
     senses.push({ sense, t, first });
   }
   if (!senses.length) continue;
   // the first well-covered sense is usually the everyday one; common words get one more
   const best = Math.max(...senses.map((s) => others(s.t)));
-  const primary = senses.find((s) => others(s.t) >= Math.max(1, best - 1));
+  const primary = senses.find((s) => others(s.t) >= Math.max(Math.min(1, best), best - 1));
   const chosen = [primary];
   if (rank <= 5000) {
     // a second meaning that is slang for a person or money («bird» = woman) is not for children
@@ -164,11 +194,14 @@ for await (const line of rl) {
   }
   for (const s of chosen) {
     const t = s.t;
-    if (!t.arz && s === primary) t.arz = arzByGloss.get(`${bare(en)}|${e.pos}`) || '';
+    // the Egyptian word found by its English meaning belongs to the main word's first sense only («diet» the food, not the parliament)
+    if (!t.arz && s === primary && s.first && mainWord) t.arz = arzByGloss.get(`${bare(en)}|${e.pos}`) || '';
     const bankAr = bankEn.get(bare(en));
     if (bankAr !== undefined && (s === primary || normAr(bankAr) === normAr(t.ar || t.arz) || normAr(bankAr) === normAr(t.arz))) { stats.bankCovered++; continue; }
     const forms = { en, ar: t.ar, arz: t.arz, de: t.de, fr: t.fr, it: t.it, zh: t.zh };
     if (safety.gloss(s.sense) || Object.entries(forms).some(([k, v]) => safety.blocked(v, k === 'arz' ? 'ar' : k))) { stats.unsafe++; continue; }
+    // the other Arabic words pass the same filter
+    const more = (t.more || []).filter((w) => !safety.blocked(w, 'ar'));
     // the short English meaning is shown to the child as written, so it passes the word filter too (the word itself stays)
     const shownSense = safety.blocked(s.sense, 'en') ? '' : (s.sense || '').replace(/\s+/g, ' ').slice(0, 48);
     const key = `${en}|${normAr(t.ar || t.arz)}|${t.zh || ''}`;
@@ -176,7 +209,7 @@ for await (const line of rl) {
     seen.add(key);
     // only the English forms the search cannot work out by itself (mouse → mice)
     const irregular = e.forms.filter((f) => /^[a-z]+$/i.test(f) && normLatin(f) !== normLatin(en) && !latinStems(normLatin(f)).includes(normLatin(en))).slice(0, 3);
-    rows.push({ rank: rank + (s === primary ? 0 : 0.5), row: [en, t.ar || '', t.arz || '', t.de || '', t.fr || '', t.it || '', t.zh || '', t.zh ? t.py || '' : '', shownSense, irregular.join('|'), t.trad || ''] });
+    rows.push({ rank: rank + (s === primary ? 0 : 0.5), row: [en, t.ar || '', t.arz || '', t.de || '', t.fr || '', t.it || '', t.zh || '', t.zh ? t.py || '' : '', shownSense, irregular.join('|'), t.trad || '', more.join('|')] });
   }
 }
 const fromWiktionary = rows.length;
@@ -218,8 +251,8 @@ const LIMIT = 150 * 1024; // a two-letter file bigger than this is cut into thre
 const TOP = 200;
 const buckets = { lat: new Map(), ar: new Map(), zh: new Map() }; // two letters (or Chinese block) → [{ row, keys }]
 for (const { row } of rows) {
-  const [en, ar, arz, de, fr, it, zh, py, , forms, trad] = row;
-  const written = [...[en, de, fr, it, ...(forms ? forms.split('|') : [])].flatMap((w) => latinKeys(w)), py, ar, arz, zh, trad];
+  const [en, ar, arz, de, fr, it, zh, py, , forms, trad, more] = row;
+  const written = [...[en, de, fr, it, ...(forms ? forms.split('|') : [])].flatMap((w) => latinKeys(w)), py, ar, arz, zh, trad, ...(more ? more.split('|') : [])];
   const mine = new Map(); // bucket → keys of this row that file there
   for (const w of written) {
     const k = shardKey(w);

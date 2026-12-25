@@ -1,33 +1,33 @@
 {
-  "version": "5b7157fa2515",
+  "version": "9840c9204ef4",
   "built": "2026-12-25",
   "license": "CC BY-SA 4.0",
   "attribution": "Wiktionary contributors (via Wiktextract / kaikki.org); CC-CEDICT (MDBG). Filtered, shortened and re-arranged by Rehlaty. See LICENSE.txt.",
   "reviewed": false,
-  "entries": 16185,
-  "fromWiktionary": 15922,
-  "fromCedict": 263,
+  "entries": 16835,
+  "fromWiktionary": 16580,
+  "fromCedict": 255,
   "entriesPerLang": {
-    "en": 16185,
-    "ar": 16073,
-    "arz": 2192,
-    "de": 15253,
-    "fr": 15184,
-    "it": 13203,
-    "zh": 12883,
-    "pinyin": 12690
+    "en": 16835,
+    "ar": 16711,
+    "arz": 1988,
+    "de": 15212,
+    "fr": 15129,
+    "it": 13012,
+    "zh": 12932,
+    "pinyin": 12733
   },
   "uniquePerLang": {
-    "en": 14624,
-    "ar": 12498,
-    "arz": 1790,
-    "de": 13730,
-    "fr": 13385,
-    "it": 11838,
-    "zh": 11377,
-    "pinyin": 10982
+    "en": 15310,
+    "ar": 13019,
+    "arz": 1666,
+    "de": 13720,
+    "fr": 13383,
+    "it": 11714,
+    "zh": 11440,
+    "pinyin": 11042
   },
-  "fileCount": 1262,
-  "bytes": 11882054,
-  "biggestFile": 150343
+  "fileCount": 1287,
+  "bytes": 13497627,
+  "biggestFile": 137531
 }
