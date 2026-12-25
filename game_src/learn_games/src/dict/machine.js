@@ -28,24 +28,36 @@ async function translator(dir) {
   return shared;
 }
 
+const LANG_NAME = { ar: 'بالعربي', en: 'بالإنجليزي', de: 'بالألماني', fr: 'بالفرنساوي', it: 'بالإيطالي', zh: 'بالصيني' };
+
+/** Listen buttons, one for each of [parts] ({ t, lang }) that has a recording; nothing at all when none has: the device voice is never used. */
+export function listenRow(sh, parts) {
+  const has = parts.filter((p) => p.t && sh.voice && sh.voice.has(sh.voice._item(p)));
+  if (!has.length) return null;
+  return h('div', { class: 'dc-listen' }, has.map((p) => h('button', { class: 'dc-say', onclick: () => sh.speak([{ t: p.t, lang: p.lang }]) }, `🔊 ${LANG_NAME[p.lang] || 'اسمع'}`)));
+}
+
 const total = async (tr, pairs) => { let n = 0; for (const [f, t] of pairs) n += await tr.pendingBytes(f, t); return n; };
 
 /**
  * The «الترجمة» block for one typed sentence. [live]() says whether this block is still on the screen (the child typed on): a stale one does
  * no work. Returns the element at once and fills it in.
  */
-export function machineBlock(sh, text, from, to, live) {
+export function machineBlock(sh, text, from, to, live, typed = text) {
   const body = h('div', { class: 'dc-mtbody' });
   const box = h('div', { class: 'dc-group dc-mt' }, h('b', {}, 'الترجمة'), body);
   const say = (...children) => body.replaceChildren(...children);
   const wait = (msg) => say(h('span', { class: 'dc-note' }, msg));
   const dir = `${sh.base}`;
+  const recordedAs = (t, lang) => (sh.voice && sh.voice.has(sh.voice._item({ t, lang })) ? t : '');
   const show = async (tr) => {
     wait('بترجم…');
     report = (p) => { if (p.phase === 'download') wait(`بيحمّل الترجمة… ${Math.round((p.loaded / Math.max(1, p.total)) * 100)}٪`); };
     const r = await tr.translate(text, from, to);
     if (!r.text || r.flagged || r.suspect) { wait('مقدرتش أترجم الجملة دي، جرّب تكتبها بشكل تاني'); return; }
-    say(h('strong', { dir: 'auto' }, r.text), h('small', { dir: 'auto' }, text));
+    // listen to the translation, and to what was typed, when there is a recording of that very sentence
+    const listen = listenRow(sh, [{ t: r.text, lang: to }, { t: recordedAs(typed, from) || text, lang: from }]);
+    say(h('strong', { dir: 'auto' }, r.text), h('small', { dir: 'auto' }, text), ...(listen ? [listen] : []));
   };
   const failed = () => say(h('span', { class: 'dc-note' }, 'الترجمة محتاجة إنترنت أول مرة. جرّب تاني بعدين.'));
   const start = async () => {

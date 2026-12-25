@@ -6,7 +6,7 @@ import { h } from '../kit/shell.js';
 import { artFileOf } from '../kit/actors.js';
 import { colorOf } from '../letters/colors.js';
 import { searchHits, mergeHits, normAr, findSentences, fixTaMarbuta } from './search.js';
-import { machineBlock } from './machine.js';
+import { machineBlock, listenRow } from './machine.js';
 import { createBigDict } from './big.js';
 import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
 import { detect } from './translate/translator.js';
@@ -44,17 +44,38 @@ export const direction = (lang, via) => {
 /** The examples table is keyed by the English word. */
 const exKey = (row) => String(row.eng || row.en || '').toLowerCase();
 
-/** Every ready sentence with its Arabic: [text] is the side typed ([from]), [out] the section's language ([lang]). The examples of the words,
- *  and the phrase book when it is there. */
+/** The sentence bank's rows ([ar,en,de,fr,it,zh,other Arabic ways], tools/dictionary/build_sentences.mjs). */
+const bankSentences = () => (window.__learnSentences || []).map((r) => ({ ar: r[0], en: r[1], de: r[2], fr: r[3], it: r[4], zh: r[5], also: r[6] ? r[6].split('|') : undefined }));
+
+/** The sentence bank is a data file of its own: fetched the first time a sentence is typed, then [done] draws again. */
+function loadSentences(sh, done) {
+  if (window.__learnSentences) return;
+  let sc = document.getElementById('learn-sentences');
+  if (!sc) {
+    sc = document.createElement('script');
+    sc.id = 'learn-sentences';
+    sc.src = `${(sh.voice && sh.voice.dir) || `${sh.base}../learn_voice/`}dict_sentences.js`;
+    sc.onerror = () => sc.remove();
+    document.head.append(sc);
+  }
+  sc.addEventListener('load', done, { once: true });
+}
+
+/** Every ready sentence with its Arabic: [text] is the side typed ([from]), [out] the section's language ([lang]). The sentence bank first,
+ *  then the examples of the words and the phrase book. */
 export function sentencePairs(from, lang) {
-  const lists = [...Object.values(window.__learnExamples || {}), window.__learnPhrases || []];
+  const lists = [bankSentences(), ...Object.values(window.__learnExamples || {}), window.__learnPhrases || []];
   const book = (window.__learnDict && window.__learnDict.phrases) || [];
   lists.push(book.map((r) => ({ ar: r[0], ...Object.fromEntries(Object.entries(BANK).map(([l, [w]]) => [l, r[w]])) })));
   const want = from === 'ar' ? (lang === 'ar' ? 'en' : lang) : from;
   const out = lang === 'ar' ? want : lang;
   const seen = new Set();
   const pairs = [];
-  for (const list of lists) for (const x of list) if (x.ar && x[want] && x[out] && !seen.has(x[want])) { seen.add(x[want]); pairs.push({ ar: x.ar, text: x[want], out: x[out] }); }
+  // typed in Arabic, each Arabic way of saying it is kept; typed in another language, each sentence once
+  for (const list of lists) for (const x of list) {
+    const key = from === 'ar' ? x.ar : x[want];
+    if (x.ar && x[want] && x[out] && !seen.has(key)) { seen.add(key); pairs.push({ ar: x.ar, text: x[want], out: x[out], also: x.also }); }
+  }
   return pairs;
 }
 
@@ -177,21 +198,34 @@ export function openDictionary(game, lang) {
    *  sentence, never word by word: owner 2026-12-24), then the ready sentences close to it. */
   const sentenceBlocks = (q, found) => {
     const sentence = /\s/.test(q) || /[\u3400-\u9FFF]{4,}/.test(q);
-    if (!sentence && (found || q.length < 3)) return [];
+    if (q.length < 3 && !/[\u3400-\u9FFF]/.test(q)) return [];
+    loadSentences(sh, () => { pairs.clear(); if (input.isConnected) run(); });
     const from = detect(q, lang === 'ar' ? undefined : lang);
     if (lang === 'ar' && from === 'ar') return [];
     if (!pairs.get(from) || !pairs.get(from).length) pairs.set(from, sentencePairs(from, lang));
-    const ready = sentence ? findSentences(pairs.get(from), q) : [];
+    const ready = findSentences(pairs.get(from), q, 6, !sentence).filter((x) => sentence || x.exact);
+    // a single word the app knows gets its word card; only a whole ready sentence («بحبك») or an unknown word goes further
+    if (!sentence && found && !ready.length) return [];
     // the translation (the other side from what was typed) is the big line
     const same = from === lang || lang === 'ar';
-    const row = (x) => h('button', { class: 'dc-row', onclick: () => speak([{ t: x.ar, lang: 'ar', optional: lang !== 'ar' }, ...(lang === 'ar' ? [] : [{ t: x.out, lang }])]) },
-      h('span', { dir: 'auto' }, from === 'ar' || !same ? x.out : x.ar), h('small', { dir: 'auto' }, from === 'ar' || !same ? x.ar : x.text), recorded(x.out, lang === 'ar' ? from : lang) ? h('i', {}, '🔊') : null);
-    const group = (title, list) => h('div', { class: 'dc-group' }, h('b', {}, title), list.map(row));
-    if (ready.length && ready[0].exact) return [group('الترجمة', ready.filter((x) => x.exact)), ...(ready.some((x) => !x.exact) ? [group('جمل قريبة', ready.filter((x) => !x.exact))] : [])];
+    // every side of a ready sentence that has a recording: the Arabic, the other language, and what was typed when it is a third one
+    const sides = (x) => {
+      const other = lang === 'ar' ? from : lang;
+      return [{ t: x.ar, lang: 'ar' }, { t: x.out, lang: other }, ...(from !== 'ar' && from !== other ? [{ t: x.text, lang: from }] : [])]
+        .filter((p) => recorded(p.t, p.lang));
+    };
+    const row = (x) => h('button', { class: 'dc-row', onclick: () => speak(sides(x)) },
+      h('span', { dir: 'auto' }, from === 'ar' || !same ? x.out : x.ar), h('small', { dir: 'auto' }, from === 'ar' || !same ? x.ar : x.text), sides(x).length ? h('i', {}, '🔊') : null);
+    const group = (title, list, extra) => h('div', { class: 'dc-group' }, h('b', {}, title), list.map(row), extra || null);
+    if (ready.length && ready[0].exact) {
+      const exact = ready.filter((x) => x.exact);
+      return [group('الترجمة', exact.slice(0, 2), listenRow(sh, sides(exact[0]))), ...(ready.some((x) => !x.exact) ? [group('جمل قريبة', ready.filter((x) => !x.exact))] : [])];
+    }
+    if (!sentence && q.length < 3 && !/[\u3400-\u9FFF]/.test(q)) return [];
     const mine = typing;
     // any language typed is translated into the section's language; the section's language goes back to Arabic
     const to = from === 'ar' ? lang : same ? 'ar' : lang;
-    return [machineBlock(sh, from === 'ar' ? fixTaMarbuta(q, known()) : q, from, to, () => mine === typing && input.isConnected), ...(ready.length ? [group('جمل قريبة', ready)] : [])];
+    return [machineBlock(sh, from === 'ar' ? fixTaMarbuta(q, known()) : q, from, to, () => mine === typing && input.isConnected, q), ...(ready.length ? [group('جمل قريبة', ready)] : [])];
   };
 
   /** Draws the results: the app's own words first, then the big dictionary's when they have arrived. */
@@ -267,6 +301,7 @@ const CSS = `
 .dc-top{display:flex;align-items:center;gap:14px;justify-content:center}.dc-top .dc-pic{width:clamp(70px,18vmin,130px);height:clamp(70px,18vmin,130px);font-size:44px}
 .dc-words{display:flex;flex-direction:column;text-align:center;color:#241a52;min-width:0;overflow-wrap:normal;word-break:keep-all}.dc-words strong{font-size:clamp(28px,6vmin,46px)}.dc-words em{color:#8a7ac0;font-size:18px}.dc-words span{font-size:clamp(20px,4vmin,30px);color:#5b4d94}
 .dc-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dc-wait{color:#8a7ac0;font-size:15px;align-self:center}.dc-say{min-height:52px;padding:8px 20px;border:0;border-radius:999px;background:#2fa85a;color:#fff;font:800 clamp(15px,2.6vmin,20px) Tajawal,system-ui,sans-serif;cursor:pointer}
+.dc-listen{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .dc-ex{display:flex;flex-direction:column;gap:6px}.dc-row{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:14px;background:#f1ecff;padding:8px 40px;position:relative;cursor:pointer;font-family:inherit;color:#241a52}
 .dc-row span{font-size:clamp(15px,2.6vmin,20px);font-weight:700}.dc-row small{color:#5b4d94}.dc-row i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal}
 `;

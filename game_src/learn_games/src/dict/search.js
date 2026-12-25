@@ -255,26 +255,49 @@ export function search(entries, query, limit = 60) {
 /** The words of a normalised side, without punctuation. */
 const tokens = (s) => s.split(/\s+/).filter(Boolean);
 
-/** Egyptian ways of saying the same sentence: «عايز» = «عاوز», «متزعلش» = «ماتزعلش», and a leading «أنا» before two words or more. */
-const spoken = (s) => s.replace(/(^| )عايز/g, '$1عاوز').replace(/(^| )ما(?=ت\S+ش(?: |$))/g, '$1م').replace(/^انا (?=\S+ \S)/, '');
+/**
+ * Egyptian ways of typing the same sentence, applied to both sides before they are compared ([s] is already [normAr]): «عايز» = «عاوز» =
+ * «عاوزة», «متزعلش» = «ماتزعلش», «مية» = «مياه», «قوي» at the end = «أوي», «دلوقت» = «دلوقتي», «دا» = «ده», a stretched letter
+ * («أوييي») once, and a leading «أنا» before two words or more.
+ */
+export const spoken = (s) => s.replace(/([\u0621-\u064A])\1{2,}/g, '$1')
+  .replace(/(^| )عا[يو]ز(ه)?(?= |$)/g, '$1عاوز').replace(/(^| )عايز/g, '$1عاوز')
+  .replace(/(^| )ما(?=ت\S+ش(?: |$))/g, '$1م')
+  .replace(/(^| )مياه(?= |$)/g, '$1ميه').replace(/(^| )تقوللي(?= |$)/g, '$1تقولي').replace(/ قوي$/, ' اوي')
+  .replace(/(^| )دلوقت(?= |$)/g, '$1دلوقتي').replace(/(^| )دا(?= |$)/g, '$1ده')
+  .replace(/^انا (?=\S+ \S)/, '');
 
-/** Ready sentences ({ ar, text }) that match what was typed: the same sentence first, then ones holding every word typed. */
-export function findSentences(pairs, query, limit = 6) {
+/** The normalised words of a ready sentence, kept: the bank is a few thousand sentences and every key press searches it. */
+const hayCache = new WeakMap();
+
+/** Ready sentences ({ ar, text, also? }) that match what was typed: the same sentence first, then ones holding every word typed. [also] are
+ *  other Arabic ways to type the same sentence. With [one] a single word may match a whole sentence («بحبك»), and only exactly. */
+export function findSentences(pairs, query, limit = 6, one = false) {
   const raw = String(query || '').trim();
   const arabic = AR.test(raw);
   const chinese = HAN.test(raw);
   // Chinese has no spaces: each character is a word
   const norm = (s) => (chinese ? [...String(s || '').replace(PUNCT, '').replace(/\s+/g, '')] : tokens(arabic ? spoken(normAr(s)) : normLatin(s)));
   const q = norm(raw);
-  if (q.length < 2) return [];
+  if (q.length < 2 && !(one && q.length === 1)) return [];
   const sep = chinese ? '' : ' ';
   const want = q.join(sep);
   const hits = [];
+  const kind = arabic ? 'ar' : chinese ? 'zh' : 'latin';
   for (const p of pairs) {
-    const hay = norm(arabic ? p.ar : p.text);
-    const line = hay.join(sep);
-    const score = line === want ? 0 : `${sep}${line}${sep}`.includes(`${sep}${want}${sep}`) ? 1 : !chinese && q.every((w) => hay.includes(w)) ? 2 : -1;
-    if (score >= 0) hits.push([score, hay.length, p]);
+    let cached = hayCache.get(p);
+    if (!cached || cached.kind !== kind) {
+      const ways = arabic ? [p.ar, ...(p.also || [])] : [p.text];
+      cached = { kind, hays: ways.map(norm) };
+      hayCache.set(p, cached);
+    }
+    let best = null;
+    for (const hay of cached.hays) {
+      const line = hay.join(sep);
+      const score = line === want ? 0 : q.length < 2 ? -1 : `${sep}${line}${sep}`.includes(`${sep}${want}${sep}`) ? 1 : !chinese && q.every((w) => hay.includes(w)) ? 2 : -1;
+      if (score >= 0 && (!best || score < best[0])) best = [score, hay.length];
+    }
+    if (best) hits.push([best[0], best[1], p]);
   }
   hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   return hits.slice(0, limit).map((h) => ({ ...h[2], exact: h[0] === 0 }));

@@ -353,3 +353,14 @@
 بتحب تاكل ايه؟|اكلتك المفضله ايه|What do you like to eat?|Was isst du gern?|Qu'est-ce que tu aimes manger ?|Che cosa ti piace mangiare?|你喜欢吃什么？
 عايز تبقى ايه لما تكبر؟|نفسك تطلع ايه|What do you want to be when you grow up?|Was willst du werden, wenn du groß bist?|Tu veux faire quoi quand tu seras grand ?|Che cosa vuoi fare da grande?|你长大了想做什么？
 نفسي أبقى دكتور.|عايز ابقى دكتور|I want to be a doctor.|Ich möchte Arzt werden.|Je veux devenir docteur.|Voglio fare il dottore.|我想当医生。
+# --- added after the test
+بتحبني قد ايه؟|بتحبيني قد ايه|How much do you love me?|Wie sehr hast du mich lieb?|Tu m'aimes grand comment ?|Quanto mi vuoi bene?|你有多爱我？
+أنا بحبك قد الدنيا.|بحبك قد الدنيا|I love you more than the whole world.|Ich hab dich lieber als alles auf der Welt.|Je t'aime plus que tout au monde.|Ti voglio un mondo di bene.|我爱你胜过一切。
+مين اللي كسر الكوباية؟|مين كسر الكوبايه|Who broke the cup?|Wer hat den Becher kaputt gemacht?|Qui a cassé le verre ?|Chi ha rotto il bicchiere?|谁把杯子打破了？
+مش لاقي الشراب بتاعي.|انا مش لاقي فرده الشراب|I can't find my sock.|Ich finde meine Socke nicht.|Je ne trouve pas ma chaussette.|Non trovo il mio calzino.|我找不到我的袜子了。
+الشنطة تقيلة عليا.|الشنطه تقيله اوي|The bag is too heavy for me.|Die Tasche ist mir zu schwer.|Le sac est trop lourd pour moi.|Lo zaino è troppo pesante per me.|这个书包对我来说太重了。
+متجريش في الشارع.|متجريش ف الشارع|Don't run in the street.|Renn nicht auf der Straße.|Ne cours pas dans la rue.|Non correre per strada.|别在街上跑。
+صاحبي مش راضي يلعب معايا.|صاحبتي مش راضيه تلعب معايا|My friend won't play with me.|Mein Freund will nicht mit mir spielen.|Mon ami ne veut pas jouer avec moi.|Il mio amico non vuole giocare con me.|我的朋友不愿意跟我玩。
+عايز أقص ضوافري.|عايز اقص ضوافري|I want to cut my nails.|Ich möchte mir die Nägel schneiden.|Je veux me couper les ongles.|Voglio tagliarmi le unghie.|我想剪指甲。
+اربطلي الرباط.|اربطلي الكوتشي~يا بابا اربطلي الرباط|Tie my laces for me.|Bind mir die Schuhe zu.|Fais-moi mes lacets.|Allacciami le scarpe.|帮我系鞋带。
+هتيجي إمتى؟|هييجي امتى~هتيجي امتي يا ماما|When are you coming?|Wann kommst du?|Tu viens quand ?|Quando vieni?|你什么时候来？

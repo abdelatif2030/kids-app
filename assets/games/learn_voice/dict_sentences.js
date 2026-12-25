@@ -335,6 +335,16 @@ window.__learnSentences=[
 ["بتحب تاكل ايه؟","What do you like to eat?","Was isst du gern?","Qu'est-ce que tu aimes manger ?","Che cosa ti piace mangiare?","你喜欢吃什么？","اكلتك المفضله ايه"],
 ["عايز تبقى ايه لما تكبر؟","What do you want to be when you grow up?","Was willst du werden, wenn du groß bist?","Tu veux faire quoi quand tu seras grand ?","Che cosa vuoi fare da grande?","你长大了想做什么？","نفسك تطلع ايه"],
 ["نفسي أبقى دكتور.","I want to be a doctor.","Ich möchte Arzt werden.","Je veux devenir docteur.","Voglio fare il dottore.","我想当医生。","عايز ابقى دكتور"],
+["بتحبني قد ايه؟","How much do you love me?","Wie sehr hast du mich lieb?","Tu m'aimes grand comment ?","Quanto mi vuoi bene?","你有多爱我？","بتحبيني قد ايه"],
+["أنا بحبك قد الدنيا.","I love you more than the whole world.","Ich hab dich lieber als alles auf der Welt.","Je t'aime plus que tout au monde.","Ti voglio un mondo di bene.","我爱你胜过一切。","بحبك قد الدنيا"],
+["مين اللي كسر الكوباية؟","Who broke the cup?","Wer hat den Becher kaputt gemacht?","Qui a cassé le verre ?","Chi ha rotto il bicchiere?","谁把杯子打破了？","مين كسر الكوبايه"],
+["مش لاقي الشراب بتاعي.","I can't find my sock.","Ich finde meine Socke nicht.","Je ne trouve pas ma chaussette.","Non trovo il mio calzino.","我找不到我的袜子了。","انا مش لاقي فرده الشراب"],
+["الشنطة تقيلة عليا.","The bag is too heavy for me.","Die Tasche ist mir zu schwer.","Le sac est trop lourd pour moi.","Lo zaino è troppo pesante per me.","这个书包对我来说太重了。","الشنطه تقيله اوي"],
+["متجريش في الشارع.","Don't run in the street.","Renn nicht auf der Straße.","Ne cours pas dans la rue.","Non correre per strada.","别在街上跑。","متجريش ف الشارع"],
+["صاحبي مش راضي يلعب معايا.","My friend won't play with me.","Mein Freund will nicht mit mir spielen.","Mon ami ne veut pas jouer avec moi.","Il mio amico non vuole giocare con me.","我的朋友不愿意跟我玩。","صاحبتي مش راضيه تلعب معايا"],
+["عايز أقص ضوافري.","I want to cut my nails.","Ich möchte mir die Nägel schneiden.","Je veux me couper les ongles.","Voglio tagliarmi le unghie.","我想剪指甲。","عايز اقص ضوافري"],
+["اربطلي الرباط.","Tie my laces for me.","Bind mir die Schuhe zu.","Fais-moi mes lacets.","Allacciami le scarpe.","帮我系鞋带。","اربطلي الكوتشي|يا بابا اربطلي الرباط"],
+["هتيجي إمتى؟","When are you coming?","Wann kommst du?","Tu viens quand ?","Quando vieni?","你什么时候来？","هييجي امتى|هتيجي امتي يا ماما"],
 ["أنا عاوز آكل تفاحة","I want to eat an apple.","Ich möchte einen Apfel essen.","Je veux manger une pomme.","Voglio mangiare una mela.","我想吃一个苹果。"],
 ["أنا عاوز أشرب مية","I want to drink water.","Ich möchte Wasser trinken.","Je veux boire de l'eau.","Voglio bere dell'acqua.","我想喝水。"],
 ["فين الكورة؟","Where is the ball?","Wo ist der Ball?","Où est le ballon ?","Dov'è la palla?","球在哪儿？"],
@@ -2619,4 +2629,4 @@ window.__learnSentences=[
 ["شفت عشر أرانب","I saw ten rabbits.","Ich habe zehn Hasen gesehen.","J'ai vu dix lapins.","Ho visto dieci conigli.","我看到了十只兔子。"],
 ["شفت عشر وردات","I saw ten flowers.","Ich habe zehn Blumen gesehen.","J'ai vu dix fleurs.","Ho visto dieci fiori.","我看到了十朵花。"],
 ["شفت عشر نجوم","I saw ten stars.","Ich habe zehn Sterne gesehen.","J'ai vu dix étoiles.","Ho visto dieci stelle.","我看到了十颗星星。"]];
-window.__learnSentencesHand=335;
+window.__learnSentencesHand=345;
