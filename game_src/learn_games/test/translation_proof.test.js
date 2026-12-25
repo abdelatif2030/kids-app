@@ -37,11 +37,11 @@ test('German, French and English grammar slips', () => {
 });
 
 test('Arabic idafa names take «ال» once, and no word a child could mistake', () => {
-  const odd = new Set(['سحلية الكبيرة', 'ديناصور المفترس', 'ديناصور الطويل']); // adjective phrases written without the first «ال»
   for (const w of json('../src/letters/words_1225.json')) {
     const second = w.word.split(' ')[1];
-    // «حديقة الحيوان» is already definite: adding «ال» to the first word gives «الحديقة الحيوان»
-    if (second && second.startsWith('ال') && !odd.has(w.word)) assert.notEqual(w.the, `ال${w.word}`, `«${w.the}» for «${w.word}»`);
+    // «حديقة الحيوان» is already definite: adding «ال» to the first word gives «الحديقة الحيوان». An adjective takes «ال» only with
+    // its noun («الديناصور المفترس»), so on its own the pair is written «ديناصور مفترس», never «ديناصور المفترس»
+    if (second && second.startsWith('ال')) assert.notEqual(w.the, `ال${w.word}`, `«${w.the}» for «${w.word}»`);
   }
   assert.ok(!read('../src/animals/sim.js').includes('حشيش'));
   assert.ok(!examples.some((e) => e.ar.includes('حشيش')));
