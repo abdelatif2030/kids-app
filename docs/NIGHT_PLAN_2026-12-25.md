@@ -74,3 +74,5 @@ After merging: rebuild bundles (npm run build), regenerate dict_words.js, add ne
 07:02 usage limit hit again; resume at 07:14. Publish job finished OK (PUSHED; verify live). NEW from Instinct, unread: voices_batch_000.zip (+BATCH_000_READY), SERIES_DEFECT_REGISTER, ROW_764_856_CORRECTION, OWNER_ATTRIBUTION_CORRECTION, OWNER_VIDEOS_AND_BOOKS_MEASURED, STOP_ITEM1_AMR (read this first). Then merge the three finished branches (note above).
 
 07:56 merged all three branches, batch_000 installed, tests green, pushed. Do NOT add the 2 memory/missing-letter question lines to letters/voiced.json until their clips arrive (instinct_req_1225/learn2). Then import b16 and publish.
+
+09:12 batch_001 (500 ar) uploaded to R2 (ids D:\dev-work\voice_in\batch001\ids.json). After publish bnscd4lki ends: add them to remote.json + manifest + pending; REMOVE colouring book b16 (archived per the 22-12 ready list; b39 is the live Haa book), README says 65; publish.
