@@ -27,7 +27,7 @@ The built files (`dict/v1/`) are an adaptation of CC BY-SA 4.0 data. So:
 1. Those files are themselves CC BY-SA 4.0. Anyone may copy them; the manifest and a `LICENSE.txt` next to them say so.
 2. We must not put technical or legal restrictions on reusing them (keep them as plain JSON on a public address).
 3. The obligation covers the dictionary data, not the app's code or our hand-made word bank, which stay separate files that are only *shown* side by side. Do **not** merge Wiktionary or CC-CEDICT text into `tools/dictionary/wordbank.csv`, `phrases.csv` or the game word lists: that would pull those into ShareAlike.
-4. Attribution is shown in the app: dictionary screen → «المصادر».
+4. Attribution is shown in the app: parent area → credits (lib/parent/credits_screen.dart, kDictionaryCredits).
 
 Open question for the owner before a store release: Apple's and Google's store terms add restrictions to the app download. The data files are downloaded from a public address, not wrapped in the store package, which is the safer arrangement. Keep it that way.
 
@@ -85,3 +85,5 @@ Two problems found that stop it working on a phone (not fixed here, they are out
 - Order of results: a whole word in the section's language, then a whole word of the app through another language, then imported whole words, then forms (plurals, verbs) and beginnings. Pinyin outside the Chinese section comes after real words.
 - The build now also: skips what `everyday.csv` already says, keeps up to two extra Standard Arabic words as search keys (column 12 of a row), drops translations that do not fit the part of speech or are notes, attaches an Egyptian word found by English meaning to the first sense only, and keeps common words that have Arabic alone.
 - The latest build is in `D:\dev-work\dict_dist2` (`node tools/dictionary/build_big_dict.mjs D:/dev-cache/dict_raw D:/dev-work/dict_dist2`). It is **not uploaded**; the live files under `dict/v1` are the older build.
+
+| Tatoeba (tatoeba.org) sentences and translations | Sentence pairs, filtered by tools/dictionary/build_tatoeba.mjs (no sex, slurs, profanity, self-harm); shown only for an exactly typed sentence; not reviewed | CC BY 2.0 FR | Allowed | Credit (Parent settings -> content rights) |

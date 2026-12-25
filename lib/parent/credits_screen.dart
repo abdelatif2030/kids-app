@@ -17,6 +17,7 @@ import '../l10n/strings.dart';
 const List<String> kDictionaryCredits = [
   'Wiktionary contributors (en.wiktionary.org), extracted by Wiktextract / kaikki.org. CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Changed: filtered, shortened and re-arranged.',
   'CC-CEDICT, published by MDBG (mdbg.net). CC BY-SA 4.0 (creativecommons.org/licenses/by-sa/4.0). Changed: filtered, shortened and re-arranged.',
+  'Example sentences and translations: Tatoeba (tatoeba.org) contributors. CC BY 2.0 FR (creativecommons.org/licenses/by/2.0/fr). Changed: filtered and re-arranged.',
   'Word frequencies: FrequencyWords by Hermit Dave, from OpenSubtitles 2018 (OPUS). CC BY-SA 4.0.',
   'Word filter: List of Dirty, Naughty, Obscene, and Otherwise Bad Words, Shutterstock and contributors. CC BY 4.0.',
   'Sentence translation: Bergamot engine and Mozilla translation models. MPL 2.0 (mozilla.org/MPL/2.0). Includes Marian (MIT), SentencePiece (Apache-2.0), intgemm (MIT), ssplit-cpp, Emscripten runtime (MIT).',

@@ -359,6 +359,16 @@ export function createTranslator(options = {}) {
     translate: (text, from, to, opts = {}) => serial(() => translateNow(text, from, to, opts)),
     pendingBytes: async (from, to) => (await missing(route(from, to))).reduce((n, f) => n + f.bytes, 0),
     prepare: (from, to) => serial(async () => { await fetchMissing(route(from, to)); }),
+    /** Loads a direction that is ALREADY on the device, so that the first sentence does not wait; false (and no network) when it is not. */
+    warm: (from, to) => serial(async () => {
+      if (!(await store.get('manifest.json'))) return false;
+      const names = route(from, to);
+      if ((await missing(names)).length) return false;
+      // both directions only where the device keeps both: a second model would otherwise push the first one out
+      if (loaded.length && !names.every((n) => loaded.includes(n)) && loaded.length + names.length > maxModels) return false;
+      await loadModels(names);
+      return true;
+    }),
     /** Frees the space of a direction (the engine stays). */
     remove: (from, to) => serial(async () => {
       stopWorker('removed');
