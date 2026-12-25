@@ -206,6 +206,11 @@ Read `CLAUDE.md` → this README → `docs/OVERNIGHT_REPORT_2026-12-18.md` → `
 - **Picture stories have narration:** 676 recordings (title and every page of the 52 stories) on R2 `stories_s04/narration/`, played page by page with a listen button; the parent's voice switch turns it off.
 - **Drawing lessons:** batches 15 and 26 added (150 lessons, 116 drawing). Batches 8, 10–14 and 16–25 are still missing: their Drive folders hold only the index (the Drive is full, about 20 MB of 15 GB free). Instinct was asked to upload them again.
 
+**Updates, night of 2026-12-25**
+- **No phone voice anywhere** (owner rule): lessons and stories play the games' recorded clips, found by the words themselves (`lib/media/recorded_speech.dart`); a line with no recording stays written only. 232 app lines had none (193 Arabic, 39 English) and were sent to Instinct.
+- **Everyday sentences:** recordings arriving from Instinct per language; install a delivery with `D:/dev-work/voice_in/convert_manifest_batch.py`, then `tools/game_voice/install_batch.py`, then regenerate the manifest.
+- **Drawing lessons:** batches 10–14 and 16–27 installed as Instinct uploaded them again (batch 8 still needs its recordings on their side). Install with `bash D:/dev-work/install_and_confirm.sh <n>...`, which also confirms each batch to Instinct so it can free Drive space.
+
 ## 8. Where things are written down
 `CLAUDE.md` (rules and status log) · `docs/OVERNIGHT_REPORT_2026-12-18.md` · `docs/GAMES_DEV_LOG_A..F.md` · `docs/STORE_READINESS_AUDIT_2026-12-18.md` · `docs/APP_PERFORMANCE_AUDIT_2026-12-18.md` · `docs/COMPETITIVE_GAP_2026-12-18.md` · `docs/COLORING_BOOKS.md` · `docs/FACTORY_DELIVERY_INTEGRATION_2026-12-18.md` · `docs/ORIGINAL_BRIEFS.md` · `docs/STATUS_2026-11-29_FULL.md` (voices) · `docs/FAMILY_CHAT_DESIGN.md` · `docs/APPLE_REVIEW_RULES.md` · `docs/OWN_VIDEOS.md` · `docs/teachers-setup.md` · `docs/MANUAL_TESTS.md`.
 
