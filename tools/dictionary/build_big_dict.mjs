@@ -98,12 +98,15 @@ function withArticle(lang, word, tags, pos) {
   return /^(z|s[^aeiouàèéìòù]|gn|ps|x|y)/i.test(word) ? `lo ${word}` : `il ${word}`;
 }
 
+/** A translation table sometimes holds a note instead of a word. */
+const NOT_A_WORD = /\bno (native |direct |exact )?(term|equivalent|translation|word)\b|\bnot (used|translatable)\b|translation needed/i;
+
 /** The translations of one sense, one word per language (null when none fits). */
 function pick(list, pos) {
   const t = {};
   for (const [code, word0, , roman, tags] of list) {
     const word = word0.replace(/\u200f|\u200e/g, '').trim();
-    if (!word || word.length > 40 || BAD_TAG.test(tags)) continue;
+    if (!word || word.length > 40 || BAD_TAG.test(tags) || NOT_A_WORD.test(word)) continue;
     if (code === 'ar' || code === 'arz') {
       if (!arabicWord.test(word)) continue;
       if (code === 'arz' || /Egyptian/i.test(tags)) t.arz ||= word;
