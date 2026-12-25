@@ -21,7 +21,7 @@ test('plates: the right food plus other foods, all different', () => {
 test('Egyptian Arabic with the right gender', () => {
   assert.equal(question(animalById('rabbit')), 'الأرنب جعان! هياكل إيه؟');
   assert.equal(question(animalById('cat')), 'القطة جعانة! هتاكل إيه؟');
-  assert.equal(reward(animalById('cow')), 'البقرة بتحب الحشيش');
+  assert.equal(reward(animalById('cow')), 'البقرة بتحب العشب');
   assert.equal(reward(animalById('dog')), 'الكلب بيحب العضمة');
   assert.ok(ANIMALS.length >= 34);
 });

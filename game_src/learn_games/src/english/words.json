@@ -1084,7 +1084,7 @@
 "cat": "daily routine",
 "en": "wash my face",
 "w": "wash my face",
-"s": "Let's wash my face!",
+"s": "Let's wash our faces!",
 "thing": "x_routine_wash_face",
 "ar": "أغسل وشّي"
 },
@@ -1140,7 +1140,7 @@
 "cat": "daily routine",
 "en": "brush my teeth",
 "w": "brush my teeth",
-"s": "Let's brush my teeth!",
+"s": "Let's brush our teeth!",
 "thing": "x_routine_teeth",
 "ar": "أغسل سناني"
 },
@@ -2268,7 +2268,7 @@
 "cat": "picture pack: jobs",
 "en": "police",
 "w": "police",
-"s": "This is a police.",
+"s": "This is a police officer.",
 "thing": "z_police",
 "ar": "شرطي"
 },
@@ -2420,7 +2420,7 @@
 "cat": "picture pack: music",
 "en": "headphones",
 "w": "headphones",
-"s": "This is a headphones.",
+"s": "These are headphones.",
 "thing": "m_headphones",
 "ar": "سماعة"
 },
@@ -2468,7 +2468,7 @@
 "cat": "picture pack: school",
 "en": "scissors",
 "w": "scissors",
-"s": "This is a scissors.",
+"s": "These are scissors.",
 "thing": "e_scissors",
 "ar": "مقص"
 },
@@ -2492,7 +2492,7 @@
 "cat": "picture pack: school",
 "en": "crayons",
 "w": "crayons",
-"s": "This is a crayons.",
+"s": "These are crayons.",
 "thing": "e_crayons",
 "ar": "ألوان"
 },
@@ -2516,7 +2516,7 @@
 "cat": "picture pack: school",
 "en": "glue",
 "w": "glue",
-"s": "This is a glue.",
+"s": "This is glue.",
 "thing": "e_glue",
 "ar": "صمغ"
 },
@@ -2532,7 +2532,7 @@
 "cat": "picture pack: school",
 "en": "paper",
 "w": "paper",
-"s": "This is a paper.",
+"s": "This is paper.",
 "thing": "e_paper",
 "ar": "ورقة"
 },
@@ -2596,7 +2596,7 @@
 "cat": "picture pack: veg",
 "en": "lettuce",
 "w": "lettuce",
-"s": "This is a lettuce.",
+"s": "This is lettuce.",
 "thing": "v_lettuce",
 "ar": "خس"
 },
@@ -2604,7 +2604,7 @@
 "cat": "picture pack: veg",
 "en": "broccoli",
 "w": "broccoli",
-"s": "This is a broccoli.",
+"s": "This is broccoli.",
 "thing": "v_broccoli",
 "ar": "بروكلي"
 },
@@ -2628,7 +2628,7 @@
 "cat": "picture pack: veg",
 "en": "garlic",
 "w": "garlic",
-"s": "This is a garlic.",
+"s": "This is garlic.",
 "thing": "v_garlic",
 "ar": "ثوم"
 },
@@ -2644,7 +2644,7 @@
 "cat": "picture pack: weather",
 "en": "rain",
 "w": "rain",
-"s": "This is a rain.",
+"s": "This is rain.",
 "thing": "t_rain",
 "ar": "مطر"
 },
@@ -2652,7 +2652,7 @@
 "cat": "picture pack: weather",
 "en": "snow",
 "w": "snow",
-"s": "This is a snow.",
+"s": "This is snow.",
 "thing": "t_snow",
 "ar": "ثلج"
 },
@@ -2660,7 +2660,7 @@
 "cat": "picture pack: weather",
 "en": "wind",
 "w": "wind",
-"s": "This is a wind.",
+"s": "This is wind.",
 "thing": "t_wind",
 "ar": "هوا"
 },
@@ -2668,7 +2668,7 @@
 "cat": "picture pack: weather",
 "en": "thunder",
 "w": "thunder",
-"s": "This is a thunder.",
+"s": "This is thunder.",
 "thing": "t_thunder",
 "ar": "رعد"
 },
@@ -2676,7 +2676,7 @@
 "cat": "picture pack: weather",
 "en": "lightning",
 "w": "lightning",
-"s": "This is a lightning.",
+"s": "This is lightning.",
 "thing": "t_lightning",
 "ar": "برق"
 },
@@ -2708,7 +2708,7 @@
 "cat": "picture pack: weather",
 "en": "leaves",
 "w": "leaves",
-"s": "This is a leaves.",
+"s": "These are leaves.",
 "thing": "t_leaves",
 "ar": "أوراق"
 },
@@ -3222,7 +3222,7 @@
 "w": "grass",
 "s": "This is grass.",
 "thing": "grass",
-"ar": "حشيش"
+"ar": "عشب"
 },
 {
 "cat": "animal foods",
@@ -3252,7 +3252,7 @@
 "cat": "animal foods",
 "en": "seeds",
 "w": "seeds",
-"s": "This is a seeds.",
+"s": "These are seeds.",
 "thing": "seeds",
 "ar": "حَب"
 },
@@ -5075,7 +5075,7 @@
 "cat": "x:food",
 "en": "popcorn",
 "w": "popcorn",
-"s": "This is a popcorn.",
+"s": "This is popcorn.",
 "thing": "x_popcorn",
 "ar": "فشار"
 },
@@ -5091,7 +5091,7 @@
 "cat": "x:food",
 "en": "tuna",
 "w": "tuna",
-"s": "This is a tuna.",
+"s": "This is tuna.",
 "thing": "x_tuna",
 "ar": "تونة"
 },
@@ -5299,7 +5299,7 @@
 "cat": "x:home",
 "en": "soap",
 "w": "soap",
-"s": "This is a soap.",
+"s": "This is soap.",
 "thing": "x_soap",
 "ar": "صابونة"
 },
@@ -5507,7 +5507,7 @@
 "cat": "x:city",
 "en": "sea",
 "w": "sea",
-"s": "This is sea.",
+"s": "This is the sea.",
 "thing": "x_sea",
 "ar": "بحر"
 },
@@ -5555,7 +5555,7 @@
 "cat": "x:city",
 "en": "sky",
 "w": "sky",
-"s": "This is sky.",
+"s": "This is the sky.",
 "thing": "x_sky",
 "ar": "سما"
 },
