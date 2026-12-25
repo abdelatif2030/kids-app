@@ -91,7 +91,7 @@ const CSS = `
 .dr-m.big{font-size:calc(var(--u)*13)}
 .dr-lucky{position:absolute;left:calc(var(--u)*3);bottom:calc(var(--u)*3);z-index:7;width:calc(var(--u)*11);min-width:56px;height:calc(var(--u)*11);min-height:56px;border-radius:calc(var(--u)*3);border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#c8f0ff,#7ac8f0);font-size:calc(var(--u)*6.2);cursor:pointer;box-shadow:0 calc(var(--u)*.7) 0 rgba(40,100,160,.5);padding:0}
 .dr-item .em{font-size:calc(var(--u)*7);pointer-events:none}
-.dr-party{position:absolute;padding:0 calc(var(--u)*3);left:calc(var(--u)*15);bottom:calc(var(--u)*3);z-index:7;animation:gkb 1.2s infinite}
+.gk-btn.dr-party{position:absolute;padding:0 calc(var(--u)*1.4);font-size:calc(var(--u)*4.2);white-space:nowrap;left:calc(var(--u)*15.6);bottom:calc(var(--u)*3);z-index:7;animation:gkb 1.2s infinite}
 .dr-twirl{animation:drtw 1.1s ease-in-out 2}
 @keyframes drtw{0%{transform:rotate(0)}50%{transform:rotate(8deg) scale(1.06)}100%{transform:rotate(0)}}
 @media (max-aspect-ratio:1/1){.dr-doll{right:0;width:min(calc(var(--u)*55*var(--ar,.55)),calc(var(--u)*94));bottom:calc(var(--u)*50)}.dr-panel{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);width:calc(var(--u)*94);height:calc(var(--u)*44)}.dr-tray{grid-template-columns:repeat(4,1fr)}}
