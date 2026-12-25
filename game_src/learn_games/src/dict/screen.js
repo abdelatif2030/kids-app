@@ -10,7 +10,6 @@ import { machineBlock, listenRow } from './machine.js';
 import { createBigDict } from './big.js';
 import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
 import { detect } from './translate/translator.js';
-import { sourcesPanel } from './sources.js';
 
 const T = {
   ar: { title: 'القاموس', hint: 'اكتب كلمة', ph: 'اكتب كلمة…' },
@@ -138,19 +137,12 @@ export function openDictionary(game, lang) {
   const detail = h('div', { class: 'dc-detail', style: 'display:none' });
   const status = h('div', { class: 'dc-status' });
   const card = h('div', { class: 'dc-card' },
-    h('div', { class: 'dc-head' }, h('b', {}, '🔍 القاموس'), lang === 'ar' ? null : h('small', { dir: 'ltr' }, L.title), h('span', {}, 'مرجع كل الكلمات'),
-      h('button', { class: 'dc-src', onclick: () => showSources() }, 'المصادر')),
+    h('div', { class: 'dc-head' }, h('b', {}, '🔍 القاموس'), lang === 'ar' ? null : h('small', { dir: 'ltr' }, L.title), h('span', {}, 'مرجع كل الكلمات')),
     input, status, list);
   sh.layer.append(h('div', { class: 'lk-top' }, sh.backBtn(), h('span'), sh.soundBtn()), card, detail);
   if (/[?&]debug/.test(location.search)) window.__dict = { get entries() { return entries; }, input }; // test hook (?debug)
 
   const speak = (parts) => sh.speak(parts);
-  const showSources = () => {
-    sh.sound.play('tap');
-    input.blur();
-    detail.replaceChildren(sourcesPanel(() => { detail.style.display = 'none'; detail.replaceChildren(); }));
-    detail.style.display = 'flex';
-  };
   // a word without a recording is silent (the device voice is not used): say so instead of a button that does nothing
   const recorded = (t, l, slow) => !!(t && sh.voice && sh.voice.has(sh.voice._item({ t, lang: l, slow })));
   const open = (e) => {
@@ -171,7 +163,7 @@ export function openDictionary(game, lang) {
           lang === 'zh' && e.py ? h('em', { dir: 'ltr' }, e.py) : null,
           lang === 'ar' ? null : h('span', { dir: 'rtl' }, e.ar || ''))),
       e.big ? h('div', { class: 'dc-new' }, e.big.gloss ? h('span', { dir: 'ltr' }, e.big.gloss) : null,
-        h('small', {}, `من قاموس مفتوح، لسه محدش راجعها. العربي ${e.big.egyptian ? 'مصري' : 'فصحى'}.`)) : null,
+        e.big.egyptian ? null : h('small', {}, 'فصحى')) : null,
       h('div', { class: 'dc-btns' },
         recorded(e.text, lang) ? btn('🔊 اسمع', sayEntry(lang, e)) : h('small', { class: 'dc-wait' }, 'الصوت لسه بيتسجل'),
         lang === 'ar' || !recorded(e.text, lang, true) ? null : btn('🐢 بالراحة', [{ t: e.text, lang, slow: true }]),
@@ -188,7 +180,7 @@ export function openDictionary(game, lang) {
       lang === 'zh' && e.py ? h('em', { dir: 'ltr' }, e.py) : null,
       // found through another language: show the word that matched
       via && e.alt && e.alt[via] ? h('em', { dir: 'auto' }, e.alt[via]) : null,
-      e.big ? h('em', {}, `لسه متراجعتش${e.big.egyptian ? '' : ' · فصحى'}`) : null));
+      e.big && !e.big.egyptian ? h('em', {}, 'فصحى') : null));
 
   const pairs = new Map(); // source language → ready sentences, built on the first sentence typed
   let words = null; // every Arabic word the app knows, for the ه/ة fix before translating
@@ -278,10 +270,8 @@ const CSS = `
 .dc-card{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);width:min(940px,calc(100% - 150px));height:calc(100% - 16px);
   display:flex;flex-direction:column;gap:8px;padding:12px 14px;background:#fffdf6;border-radius:26px;box-shadow:0 12px 34px rgba(30,20,80,.28);box-sizing:border-box;pointer-events:auto;direction:rtl}
 .dc-head{display:flex;align-items:baseline;gap:10px;justify-content:center;flex-wrap:wrap;color:#3b2a7a}
-.dc-src{min-height:36px;padding:4px 14px;border:0;border-radius:999px;background:#f1ecff;color:#3b2a7a;font:700 14px Tajawal,system-ui,sans-serif;cursor:pointer;align-self:center}
 .dc-tile.dc-big{background:#fff;box-shadow:inset 0 0 0 2px #e4ddff}
 .dc-new{display:flex;flex-direction:column;align-items:center;gap:2px;color:#5b4d94;text-align:center}.dc-new small{color:#8a7ac0}
-.dc-srcbox{align-items:stretch;color:#241a52;direction:ltr;text-align:left}.dc-srcbox strong,.dc-srcbox>p{text-align:center;direction:rtl}.dc-srcbox li{margin:4px 0;font-size:14px;overflow-wrap:anywhere}
 .dc-head b{font-size:clamp(20px,3.4vmin,30px)}.dc-head small{font-size:clamp(13px,2.2vmin,18px);opacity:.8}.dc-head span{font-size:clamp(12px,2vmin,16px);color:#8a7ac0}
 .dc-input{font:700 clamp(18px,3vmin,26px) Tajawal,system-ui,sans-serif;padding:10px 18px;border-radius:999px;border:3px solid #7c5cff;background:#fff;color:#241a52;outline:none;width:100%;box-sizing:border-box;
   -webkit-user-select:text;user-select:text;touch-action:auto}

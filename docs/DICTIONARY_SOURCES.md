@@ -27,7 +27,7 @@ The built files (`dict/v1/`) are an adaptation of CC BY-SA 4.0 data. So:
 1. Those files are themselves CC BY-SA 4.0. Anyone may copy them; the manifest and a `LICENSE.txt` next to them say so.
 2. We must not put technical or legal restrictions on reusing them (keep them as plain JSON on a public address).
 3. The obligation covers the dictionary data, not the app's code or our hand-made word bank, which stay separate files that are only *shown* side by side. Do **not** merge Wiktionary or CC-CEDICT text into `tools/dictionary/wordbank.csv`, `phrases.csv` or the game word lists: that would pull those into ShareAlike.
-4. Attribution is shown in the app: dictionary screen → «المصادر».
+4. Attribution is shown in the app: parent area → credits (lib/parent/credits_screen.dart, kDictionaryCredits).
 
 Open question for the owner before a store release: Apple's and Google's store terms add restrictions to the app download. The data files are downloaded from a public address, not wrapped in the store package, which is the safer arrangement. Keep it that way.
 
