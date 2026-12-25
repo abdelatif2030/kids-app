@@ -72,3 +72,5 @@ How (first agent to launch at the reset):
 After merging: rebuild bundles (npm run build), regenerate dict_words.js, add new silent ids to tools/game_voice/pending.json, make coverage tests accept it, send Instinct batch_000b with the new CSVs, test, publish, verify, README.
 
 07:02 usage limit hit again; resume at 07:14. Publish job finished OK (PUSHED; verify live). NEW from Instinct, unread: voices_batch_000.zip (+BATCH_000_READY), SERIES_DEFECT_REGISTER, ROW_764_856_CORRECTION, OWNER_ATTRIBUTION_CORRECTION, OWNER_VIDEOS_AND_BOOKS_MEASURED, STOP_ITEM1_AMR (read this first). Then merge the three finished branches (note above).
+
+07:56 merged all three branches, batch_000 installed, tests green, pushed. Do NOT add the 2 memory/missing-letter question lines to letters/voiced.json until their clips arrive (instinct_req_1225/learn2). Then import b16 and publish.
