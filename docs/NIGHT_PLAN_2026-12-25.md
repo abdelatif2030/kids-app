@@ -76,3 +76,7 @@ After merging: rebuild bundles (npm run build), regenerate dict_words.js, add ne
 07:56 merged all three branches, batch_000 installed, tests green, pushed. Do NOT add the 2 memory/missing-letter question lines to letters/voiced.json until their clips arrive (instinct_req_1225/learn2). Then import b16 and publish.
 
 09:12 batch_001 (500 ar) uploaded to R2 (ids D:\dev-work\voice_in\batch001\ids.json). After publish bnscd4lki ends: add them to remote.json + manifest + pending; REMOVE colouring book b16 (archived per the 22-12 ready list; b39 is the live Haa book), README says 65; publish.
+
+11:05 Owner delegated the Natta cover: 45s frame + title (D:\dev-work\natta_cover\cover_natta.png); add to the app with the first real episode. Three agents running: Instinct audit (D:\dev-work\audit\INSTINCT_PENDING_1225.md), learning games (wt_learn, work/learn3-1225), fun games speed (wt_games, work/games3-1225). After they finish: merge, rebuild bundles, test, publish.
+11:10 Two more agents: dictionary (D:\dev-work\wt_dict3, work/dict3-1225; upload shards after review) and file/link check (D:\dev-work\audit\LINKS_1225.md). Weekly usage 82% at start, resets 15:00.
+11:45 Extra agent (haiku): owner review page D:\dev-work\owner_review\owner_review.html (send to owner). Weekly 87% (resets 15:00), RAM ~1.2 GB free: replace an agent only when one finishes. Next in queue: Flutter lib bug hunt, «ringed planet» Arabic fix in the English world.
