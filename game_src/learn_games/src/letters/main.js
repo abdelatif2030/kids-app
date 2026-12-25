@@ -223,7 +223,8 @@ class Game {
     const L = this.layout;
     if (!grid) return v.set(((i + 0.5) / n - 0.5) * L.span + L.off, 0.1, i % 2 ? L.zs[1] : L.zs[0]);
     const cols = Math.ceil(n / 2);
-    return v.set((((i % cols) + 0.5) / cols - 0.5) * L.span + L.off, 0.1, i < cols ? L.zs[0] - 0.7 : L.zs[1] + 0.5);
+    // the back row floats higher so the front row never hides it
+    return v.set((((i % cols) + 0.5) / cols - 0.5) * L.span + L.off, i < cols ? 2.0 : 0.1, i < cols ? L.zs[0] : L.zs[1] + 0.5);
   }
 
   /** A card of the memory board, face down: its picture is hidden behind a «؟». */
@@ -988,7 +989,7 @@ class Game {
     // «تقريري»: what was played and learned (the history), and the choice to continue after the last level played
     place(h('button', { class: 'lw-more lw-rep', onclick: () => { sh.sound.play('tap'); this._report(); } }, sh.T.lang === 'en' ? '📒 My report' : '📒 تقريري'), 0.86, 0.945, 0.22, 0.06);
     if (!this._askedResume && (this.save.lw.history || []).length && this.save.lw.last) { this._askedResume = true; setTimeout(() => this._resumeChoice(), 600); }
-    if (this._canReview()) place(h('button', { class: 'lw-more lw-rep', onclick: () => this._reviewStart() }, sh.T.lang === 'en' ? '🔁 Review' : '🔁 راجع اللي فاتك'), 0.14, 0.945, 0.24, 0.06);
+    if (this._canReview()) place(h('button', { class: 'lw-more lw-rep', onclick: () => this._reviewStart() }, sh.T.lang === 'en' ? '🔁 Review' : '🔁 راجع'), 0.14, 0.945, 0.22, 0.06);
     // «مستويات أكتر»: the topic levels (body, clothes, jobs...), drawn in code under the picture's tiles
     place(h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._moreLevels(); } }, sh.T.lang === 'en' ? '➕ More levels' : '➕ مستويات أكتر'), 0.5, 0.945, 0.3, 0.06);
     // "next level": the first level not done yet (the first one when all are done)
@@ -1257,6 +1258,7 @@ class Game {
     // a reading round says nothing before the answer, so it has no listen button
     const again = this.sign.querySelector('.lw-again');
     if (again && !this._learnEn()) again.style.display = r.mute ? 'none' : '';
+    for (const b of this.sign.querySelectorAll('.lw-hear')) b.style.display = r.memory ? 'none' : ''; // nothing to hear again on a memory board
     const arabicAsk = ear || r.boxes || r.memory; // these ask in Arabic, also in a language world
     this.signText.style.direction = arabicAsk ? 'rtl' : r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' || r.lang === 'zh' ? 'ltr' : '';
     this.sign.classList.remove('pop');
@@ -1307,8 +1309,8 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       setTimeout(() => this.st.mode === 'wait' && this._say(false), 900);
       return;
     }
-    if (ev.first && !r.any) { if (!r.memory) this.sh.round(r.skill || skillOfLevel(this.level), true, r.detail || r.answer); this.firstTry = (this.firstTry || 0) + 1; (this.learnedNow = this.learnedNow || []).push(r.prompt); }
-    this.mem.note(r.key, !!ev.first);
+    if (ev.first && !r.any) { if (!r.memory) this.sh.round(r.skill || skillOfLevel(this.level), true, r.detail || r.answer); this.firstTry = (this.firstTry || 0) + 1; if (!r.memory) (this.learnedNow = this.learnedNow || []).push(r.boxes ? r.word : r.prompt); }
+    this.mem.note(r.key, !!ev.first && !r.memory); // matching two pictures does not show the word is known: it stays for review
     this.save.lw.fresh = this.mem.toJSON();
     this.st.mode = 'found';
     this.sh.sound.setSuspense(false);
@@ -1658,7 +1660,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
       const still = f.o.kind === 'number' || f.o.kind === 'letter' || !!f.cover;
       const sway = still ? 0 : f.o.plaque ? 0.06 : 0.35;
       const drift = still ? 0.1 : f.o.plaque ? 0.3 : 0.55;
-      f.g.position.set(f.home.x + Math.cos(a) * drift, 0.1 + Math.sin(time * 2 + f.ph) * 0.04, f.home.z + Math.sin(a * 1.3) * (still ? 0.06 : 0.4));
+      f.g.position.set(f.home.x + Math.cos(a) * drift, f.home.y + Math.sin(time * 2 + f.ph) * 0.04, f.home.z + Math.sin(a * 1.3) * (still ? 0.06 : 0.4));
       f.g.rotation.y = Math.sin(time * 0.8 + f.ph) * sway;
       f.ring.rotation.z = Math.sin(time * 2 + f.ph) * 0.06;
       if (f.o.kind === 'thing' && f.item) f.item.position.y = f.baseY + Math.abs(Math.sin(time * 2.4 + f.ph)) * 0.06;

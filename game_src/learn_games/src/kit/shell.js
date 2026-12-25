@@ -81,6 +81,10 @@ const CSS = `
 .lk-ladder{display:flex;gap:calc(var(--u)*2.4);direction:inherit}
 .lk-ladder i{font-style:normal;font-weight:900;display:flex;align-items:center;justify-content:center;width:calc(var(--u)*9);height:calc(var(--u)*9);border-radius:50%;background:#e8e2f4;color:#8a7aaa;font-size:calc(var(--u)*4.6);border:calc(var(--u)*.6) solid #fff}
 .lk-ladder i.done{background:#8aeaa0}.lk-ladder i.on{background:#ffd45a;color:#5a3a00;transform:scale(1.15)}
+.lk-card.st{gap:var(--u);padding:calc(var(--u)*2) calc(var(--u)*5)}.lk-card.st>*{flex:none}
+.lk-card.st .lk-title{font-size:calc(var(--u)*6.4)!important}.lk-card.st .lk-starburst{font-size:calc(var(--u)*7)}.lk-card.st .lk-msg{font-size:calc(var(--u)*4)}.lk-card.st .lk-small{font-size:calc(var(--u)*3.2)!important}
+.lk-card.st .lk-ladder i{width:calc(var(--u)*7);height:calc(var(--u)*7);font-size:calc(var(--u)*3.8)}
+.lk-card.st .lk-btn{min-height:max(44px,calc(var(--u)*9));font-size:calc(var(--u)*4.4);padding:calc(var(--u)*.8) calc(var(--u)*4)}
 .lk-bubble{position:absolute;top:calc(max(calc(var(--u)*2.4),env(safe-area-inset-top)) + var(--u)*15);left:50%;transform:translateX(-50%) scale(.9);max-width:86%;background:#fff;border:calc(var(--u)*.6) solid #ffd45a;border-radius:calc(var(--u)*5);padding:calc(var(--u)*1.6) calc(var(--u)*4.4);font-weight:900;font-size:calc(var(--u)*4.6);text-align:center;box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2.4) rgba(30,20,70,.25);opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lk-bubble.show{opacity:1;transform:translateX(-50%) scale(1)}
 .lk-dim{position:absolute;inset:0;background:rgba(40,30,90,.35);display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*4);box-sizing:border-box;pointer-events:auto}
@@ -283,7 +287,7 @@ export class Shell {
     // the ladder of stages: the passed ones carry a flag, the one to play next is lit; below it what happened or the goal
     const ladder = st ? h('div', { class: 'lk-ladder' }, Array.from({ length: STAGES }, (_, i) => h('i', { class: i < st.stage || (st.champion && i === st.stage) ? 'done' : i === st.stage ? 'on' : '' }, i < st.stage || (st.champion && i === st.stage) ? '🚩' : this.T.num(i + 1)))) : null;
     const stageLine = st ? h('div', { class: 'lk-small' }, st.opened ? this.t('stageOpen') : st.champion ? this.t('stageChamp') : `${this.t('stageGoal')}: ${this.T.num(goalFor(st.n))} / ${this.T.num(st.n)}`) : null;
-    this.layer.append(h('div', { class: 'lk-dim' }, h('div', { class: 'lk-card' },
+    this.layer.append(h('div', { class: 'lk-dim' }, h('div', { class: st ? 'lk-card st' : 'lk-card' },
       h('div', { class: 'lk-title', style: 'font-size:calc(var(--u)*8)' }, title),
       h('div', { class: 'lk-starburst' }, first ? '⭐' : art),
       h('div', { class: 'lk-msg' }, this.t('great')),

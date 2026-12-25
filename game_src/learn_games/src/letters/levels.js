@@ -433,7 +433,7 @@ export class LevelPlay {
       });
     }
     // one round without the written word: only the ear (language worlds, from age six)
-    if (age >= 6 && mode === 'en') swap(4, (round) => (round.options.some((o) => o.kind === 'letter') ? null : { ...round, ear: true }));
+    if (age >= 6 && mode === 'en') swap(4, (round) => (round.options.some((o) => o.kind === 'letter') ? null : { ...round, ear: true, say: round.sayOnly })); // only the word of the language: no Arabic first
     // near the end: a memory board of words asked a moment ago
     if (age >= 4 && (mode === 'en' || mode === 'word' || mode === 'pick')) {
       swap(6, (round) => {
