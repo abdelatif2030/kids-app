@@ -109,8 +109,11 @@ export function makeStage(el, opts) {
   // 2026-11-22 melody-only note): the fairy's lines are now also spoken aloud by VoiceCoach,
   // with pre-generated clips in each game's own voice/ folder; the melody and fairy stay.
   const voice = new VoiceCoach({ base: opts.base || './', lang, girl: true, clips: TODDLER_CLIPS });
-  const voiceArm = () => voice.unlock();
-  document.addEventListener('pointerdown', voiceArm, true);
+  // Every tap also wakes the sound: a touch counts as a tap for the browser when the finger LIFTS, and the first
+  // praise line is said while the game is still loading (before any tap), which leaves the audio context asleep.
+  const voiceArm = () => { voice.unlock(); music.unlock(); };
+  const ARM = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'];
+  for (const ev of ARM) document.addEventListener(ev, voiceArm, true);
   if (!document.getElementById('gk-style')) document.head.append(h('style', { id: 'gk-style' }, CSS));
   const en = lang === 'en';
   const root = h('div', { class: 'gk-root', dir: en ? 'ltr' : 'rtl' });
@@ -202,5 +205,5 @@ export function makeStage(el, opts) {
     h('button', { class: 'gk-rb', 'aria-label': en ? 'Back' : 'رجوع', onclick: () => post({ type: 'exit' }) }, en ? '←' : '→'),
     h('div', { class: 'gk-title' }, title),
     h('button', { class: 'gk-rb p', 'aria-label': en ? 'Places' : 'الأماكن', onclick: openPlaces }, '🗺️')));
-  return { root, layer, setBg, say, sparkle, confetti, count, progress, finish, openPlaces, get place() { return place; }, dispose() { ro.disconnect(); voice.dispose(); document.removeEventListener('pointerdown', voiceArm, true); root.remove(); } };
+  return { root, layer, setBg, say, sparkle, confetti, count, progress, finish, openPlaces, get place() { return place; }, dispose() { for (const ev of ARM) document.removeEventListener(ev, voiceArm, true); ro.disconnect(); voice.dispose(); root.remove(); } };
 }
