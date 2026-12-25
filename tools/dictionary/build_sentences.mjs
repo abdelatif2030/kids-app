@@ -181,6 +181,9 @@ const hand = fs.readFileSync(here('./daily_sentences.txt'), 'utf8').split(/\r?\n
 // the generated ones: one from each family in turn, so the first thousand covers every subject
 for (let i = 0; groups.some((g) => i < g.length); i++) for (const g of groups) if (i < g.length) out.push(g[i]);
 
+// Chinese «go home» is 回家, never 去家
+for (const r of out) r[5] = r[5].replace('去家', '回家').replace('去了家', '回了家');
+
 const seen = new Set();
 const key = (ar) => ar.replace(/[\u064B-\u0652؟?!.،,]/g, '').replace(/[أإآ]/g, 'ا').replace(/ة/g, 'ه').trim();
 const bank = [...hand, ...out].filter((r) => { const k = key(r[0]); if (seen.has(k)) return false; seen.add(k); return true; });

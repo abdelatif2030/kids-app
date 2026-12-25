@@ -71,7 +71,7 @@ export const THINGS = rows(`
 ألوان|الألوان|p|||m||m||m|||
 عروسة|العروسة|f|doll|Puppe|f|poupée|f|bambola|f|娃娃|个|brk
 عربية|العربية|f|toy car|Spielzeugauto|n|petite voiture|f|macchinina|f|玩具车|辆|brk
-دبدوب|الدبدوب|m|teddy bear|Teddybär|m|nounours|m|orsacchiotto|m|泰迪熊|只|
+دبدوب|الدبدوب|m|teddy bear|Teddy|m|nounours|m|orsacchiotto|m|泰迪熊|只|
 مكعب|المكعب|m|block|Bauklotz|m|cube|m|cubo|m|积木|块|
 بازل|البازل|m|puzzle|Puzzle|n|puzzle|m|puzzle|m|拼图|个|
 طيارة ورق|الطيارة الورق|f|kite|Drachen|m|cerf-volant|m|aquilone|m|风筝|只|brk
@@ -121,10 +121,10 @@ export const ANIMALS = rows(`
 معزة|المعزة|المعيز|f|goat|goats|Ziege|f|Ziege|Ziegen|chèvre|f|chèvres|capra|f|capre|山羊|只
 حمار|الحمار|الحمير|m|donkey|donkeys|Esel|m|Esel|Esel|âne|m|ânes|asino|m|asini|驴|头
 جمل|الجمل|الجمال|m|camel|camels|Kamel|n|Kamel|Kamele|chameau|m|chameaux|cammello|m|cammelli|骆驼|头
-فرخة|الفرخة|الفراخ|f|hen|hens|Henne|f|Henne|Hennen|poule|f|poules|gallina|f|galline|母鸡|只
+فرخة|الفرخة|الفرخات|f|hen|hens|Henne|f|Henne|Hennen|poule|f|poules|gallina|f|galline|母鸡|只
 ديك|الديك|الديوك|m|rooster|roosters|Hahn|m|Hahn|Hähne|coq|m|coqs|gallo|m|galli|公鸡|只
 بطة|البطة|البط|f|duck|ducks|Ente|f|Ente|Enten|canard|m|canards|anatra|f|anatre|鸭子|只
-سمكة|السمكة|السمك|f|fish|fish|Fisch|m|Fisch|Fische|poisson|m|poissons|pesce|m|pesci|鱼|条
+سمكة|السمكة|السمكات|f|fish|fish|Fisch|m|Fisch|Fische|poisson|m|poissons|pesce|m|pesci|鱼|条
 عصفورة|العصفورة|العصافير|f|bird|birds|Vogel|m|Vogel|Vögel|oiseau|m|oiseaux|uccellino|m|uccellini|小鸟|只
 فراشة|الفراشة|الفراشات|f|butterfly|butterflies|Schmetterling|m|Schmetterling|Schmetterlinge|papillon|m|papillons|farfalla|f|farfalle|蝴蝶|只
 نحلة|النحلة|النحل|f|bee|bees|Biene|f|Biene|Bienen|abeille|f|abeilles|ape|f|api|蜜蜂|只
@@ -242,7 +242,7 @@ export const COUNTED = rows(`
 موزة|موزتين|موزات|bananas|Bananen|bananes|banane|根香蕉|
 كتاب|كتابين|كتب|books|Bücher|livres|libri|本书|
 قلم|قلمين|أقلام|pencils|Stifte|crayons|matite|支铅笔|
-كورة|كورتين|كور|balls|Bälle|ballons|palle|个球|
+كورة|كورتين|كور|balls|Bälle|ballons|palloni|个球|
 عربية|عربيتين|عربيات|toy cars|Spielzeugautos|petites voitures|macchinine|辆玩具车|
 بالونة|بالونتين|بالونات|balloons|Luftballons|ballons de baudruche|palloncini|个气球|
 عروسة|عروستين|عرايس|dolls|Puppen|poupées|bambole|个娃娃|
@@ -299,9 +299,8 @@ export const FEELINGS = rows(`
 مكسوف|مكسوفة|shy|schüchtern|intimidé|intimidée|timido|timida|害羞|n
 نعسان|نعسانة|sleepy|schläfrig|somnolent|somnolente|assonnato|assonnata|困|
 غضبان|غضبانة|angry|wütend|fâché|fâchée|arrabbiato|arrabbiata|生气|n
-مستعد|مستعدة|ready|bereit|prêt|prête|pronto|pronta|准备好了|
 مشغول|مشغولة|busy|beschäftigt|occupé|occupée|occupato|occupata|忙|
-عيان|عيانة|ill|krank|malade|malade|malato|malata|病了|
+عيان|عيانة|ill|krank|malade|malade|malato|malata|不舒服|
 `, ['m', 'f', 'en', 'de', 'frm', 'frf', 'itm', 'itf', 'zh', 'neg']);
 
 export const DAYS = rows(`
