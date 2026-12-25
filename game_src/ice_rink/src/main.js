@@ -657,6 +657,8 @@ class Game {
     this._drawLevelStatic(g);
     for (const t of this.trails) { const k = 1 - (this.clock - t.c) / 1.4; g.fillStyle = `rgba(255,255,255,${0.55 * k})`; g.beginPath(); g.arc(this.X(t.x), this.Y(t.y) + t.r * sc * 0.6, t.r * sc * 0.45, 0, TAU); g.fill(); g.fillStyle = `rgba(120,170,215,${0.25 * k})`; g.beginPath(); g.arc(this.X(t.x), this.Y(t.y) + t.r * sc * 0.6, t.r * sc * 0.7, 0, TAU); g.fill(); }
     g.restore();
+    // on the child's turn each goblin shows who it is looking at, so there is time to skate away
+    if (s.phase === 'aim' && !s.show) this._drawIntent(g, s);
     // aim line
     if (this.aim && s.phase === 'aim') this._drawAim(g, s);
     // bodies sorted by y
@@ -731,6 +733,29 @@ class Game {
     g.strokeStyle = '#e8fcff'; g.lineWidth = 2; g.stroke();
     g.fillStyle = 'rgba(255,255,255,.45)'; g.beginPath(); g.moveTo(x, y - R * 1.0); g.lineTo(pts[1][0], pts[1][1]); g.lineTo(x, y - R * 0.1); g.closePath(); g.fill();
     g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 1.2; g.beginPath(); for (const p of pts) { g.moveTo(x, y - R * 0.1); g.lineTo(p[0], p[1]); } g.stroke();
+  }
+
+  /** A short red arrow from every attacking goblin toward the hero it is most likely to go for. */
+  _drawIntent(g, s) {
+    const hs = s.bodies.filter((b) => b.alive && b.kind === 'hero'); if (!hs.length) return;
+    const sc = this.sc;
+    g.save();
+    g.strokeStyle = 'rgba(235,70,80,.8)'; g.fillStyle = 'rgba(235,70,80,.85)'; g.lineWidth = Math.max(2, sc * 0.55); g.lineCap = 'round';
+    g.setLineDash([sc * 1.1, sc * 0.9]); g.lineDashOffset = -this.clock * sc * 3;
+    for (const f of s.bodies) {
+      if (!f.alive || f.kind !== 'foe' || f.type === 'shaman') continue;
+      let best = null; let bd = 1e9;
+      for (const h of hs) { const d = Math.hypot(h.x - f.x, h.y - f.y) / (h.aggro || 1); if (d < bd) { bd = d; best = h; } }
+      const dist = Math.hypot(best.x - f.x, best.y - f.y); const len = Math.min(9, dist - f.r - best.r - 1.5);
+      if (len < 2) continue;
+      const ux = (best.x - f.x) / dist; const uy = (best.y - f.y) / dist;
+      const x0 = this.X(f.x + ux * (f.r + 0.8)); const y0 = this.Y(f.y + uy * (f.r + 0.8));
+      const x1 = this.X(f.x + ux * (f.r + 0.8 + len)); const y1 = this.Y(f.y + uy * (f.r + 0.8 + len));
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+      const a = Math.atan2(y1 - y0, x1 - x0); const k = sc * 1.7;
+      g.beginPath(); g.moveTo(x1 + Math.cos(a) * k * 0.6, y1 + Math.sin(a) * k * 0.6); g.lineTo(x1 + Math.cos(a + 2.4) * k, y1 + Math.sin(a + 2.4) * k); g.lineTo(x1 + Math.cos(a - 2.4) * k, y1 + Math.sin(a - 2.4) * k); g.closePath(); g.fill();
+    }
+    g.restore();
   }
 
   _drawAim(g, s) {
