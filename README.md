@@ -207,8 +207,9 @@ Read `CLAUDE.md` → this README → `docs/OVERNIGHT_REPORT_2026-12-18.md` → `
 - **Drawing lessons:** batches 15 and 26 added (150 lessons, 116 drawing). Batches 8, 10–14 and 16–25 are still missing: their Drive folders hold only the index (the Drive is full, about 20 MB of 15 GB free). Instinct was asked to upload them again.
 
 **Updates, night of 2026-12-25**
-- **No phone voice anywhere** (owner rule): lessons and stories play the games' recorded clips, found by the words themselves (`lib/media/recorded_speech.dart`); a line with no recording stays written only. 232 app lines had none (193 Arabic, 39 English) and were sent to Instinct.
-- **Everyday sentences:** recordings arriving from Instinct per language; install a delivery with `D:/dev-work/voice_in/convert_manifest_batch.py`, then `tools/game_voice/install_batch.py`, then regenerate the manifest.
+- **No phone voice anywhere** (owner rule): lessons and stories play the games' recorded clips, found by the words themselves (`lib/media/recorded_speech.dart`); a line with no recording stays written only. 232 app lines had none (193 Arabic, 39 English); Instinct recorded them the same evening and they are installed.
+- **Everyday sentences:** installed in ar, en, de, fr and it (Chinese still to come). Install a delivery with `D:/dev-work/voice_in/convert_manifest_batch.py`, then `tools/game_voice/install_batch.py`, then regenerate the manifest.
+- **Fixed the same night:** the first German and English everyday clips had French audio (every language numbers its wav files from 1, and the converter matched them by bare name). The converter now matches by language folder and checks the size in the manifest; the 603 files were replaced on R2 and compared byte for byte.
 - **Drawing lessons:** batches 10–14 and 16–27 installed as Instinct uploaded them again (batch 8 still needs its recordings on their side). Install with `bash D:/dev-work/install_and_confirm.sh <n>...`, which also confirms each batch to Instinct so it can free Drive space.
 
 ## 8. Where things are written down
