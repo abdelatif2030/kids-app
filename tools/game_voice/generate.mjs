@@ -61,7 +61,8 @@ function manifest() {
     m[lang] = [...local, ...remote[lang]];
   }
   // Chinese clips live only in the media storage (tools/chinese/recorded.json lists what was uploaded)
-  m.zh = JSON.parse(readFileSync(new URL('../chinese/recorded.json', import.meta.url), 'utf8'));
+  // Chinese: the older clips are listed in chinese/recorded.json; keep the ones from remote.json too, or new recordings stay silent
+  m.zh = [...new Set([...JSON.parse(readFileSync(new URL('../chinese/recorded.json', import.meta.url), 'utf8')), ...(m.zh || [])])];
   m._remote = remote; // inside the same object: several tools read the file as one JSON object
   writeFileSync(join(DIR, 'manifest.js'), `// made by tools/game_voice/generate.mjs: the recorded clips that exist\nwindow.__learnVoice = ${JSON.stringify(m)};\n`);
   console.log(`manifest: ${m.ar.length}/${lines.filter((l) => l.lang === 'ar').length} Arabic, ${m.en.length}/${lines.filter((l) => l.lang === 'en').length} English, ${m.de.length} German, ${m.fr.length} French, ${m.it.length} Italian clips`);
