@@ -56,3 +56,5 @@ How (first agent to launch at the reset):
 02:15 wave 2 running: dictionary (wt_store, work/dict-1225), fun games (wt_games), learning content (wt_learn).
 
 02:35 second publish verified live (demo-site 28b986ddc).
+
+05:15 owner: R2 CORS approved and applied; keep working through the whole plan and follow Instinct, do not stop.
