@@ -201,6 +201,11 @@ Read `CLAUDE.md` → this README → `docs/OVERNIGHT_REPORT_2026-12-18.md` → `
 - **Recordings asked from Instinct** (about 3,000 a day, one delivery daily at 14:00): about 480,000 words and lines first (~5 months), then about 2 million whole sentences. Install a delivery with `tools/game_voice/install_batch.py`.
 - **Also:** 52 illustrated stories streamed from R2, drawing lessons up to batch 9 (126 lessons), a ten-second countdown between drawing videos, a reworked creative studio, price 100 EGP monthly / 500 yearly (the store price is set in Play Console / App Store Connect).
 
+**Updates, evening of 2026-12-25**
+- **Recordings installed:** 611 words and sentences (six languages) and 487 letter-game lines; 6227 of the 6229 game sentences now have a clip.
+- **Picture stories have narration:** 676 recordings (title and every page of the 52 stories) on R2 `stories_s04/narration/`, played page by page with a listen button; the parent's voice switch turns it off.
+- **Drawing lessons:** batches 15 and 26 added (150 lessons, 116 drawing). Batches 8, 10–14 and 16–25 are still missing: their Drive folders hold only the index (the Drive is full, about 20 MB of 15 GB free). Instinct was asked to upload them again.
+
 ## 8. Where things are written down
 `CLAUDE.md` (rules and status log) · `docs/OVERNIGHT_REPORT_2026-12-18.md` · `docs/GAMES_DEV_LOG_A..F.md` · `docs/STORE_READINESS_AUDIT_2026-12-18.md` · `docs/APP_PERFORMANCE_AUDIT_2026-12-18.md` · `docs/COMPETITIVE_GAP_2026-12-18.md` · `docs/COLORING_BOOKS.md` · `docs/FACTORY_DELIVERY_INTEGRATION_2026-12-18.md` · `docs/ORIGINAL_BRIEFS.md` · `docs/STATUS_2026-11-29_FULL.md` (voices) · `docs/FAMILY_CHAT_DESIGN.md` · `docs/APPLE_REVIEW_RULES.md` · `docs/OWN_VIDEOS.md` · `docs/teachers-setup.md` · `docs/MANUAL_TESTS.md`.
 
