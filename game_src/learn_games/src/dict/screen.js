@@ -14,11 +14,11 @@ import { detect } from './translate/translator.js';
 
 const T = {
   ar: { title: 'القاموس', hint: 'اكتب كلمة', ph: 'اكتب كلمة…' },
-  en: { title: 'Dictionary', hint: 'اكتب بالعربي أو بالإنجليزي', ph: 'اكتب كلمة / type a word' },
-  de: { title: 'Wörterbuch', hint: 'اكتب بالعربي أو بالألماني', ph: 'اكتب كلمة / ein Wort' },
-  fr: { title: 'Dictionnaire', hint: 'اكتب بالعربي أو بالفرنساوي', ph: 'اكتب كلمة / un mot' },
-  it: { title: 'Dizionario', hint: 'اكتب بالعربي أو بالإيطالي', ph: 'اكتب كلمة / una parola' },
-  zh: { title: '词典', hint: 'اكتب بالعربي أو بالصيني', ph: 'اكتب كلمة / 词' },
+  en: { title: 'Dictionary', hint: 'اكتب بالعربي أو بالإنجليزي', ph: 'اكتب كلمة…' },
+  de: { title: 'Wörterbuch', hint: 'اكتب بالعربي أو بالألماني', ph: 'اكتب كلمة…' },
+  fr: { title: 'Dictionnaire', hint: 'اكتب بالعربي أو بالفرنساوي', ph: 'اكتب كلمة…' },
+  it: { title: 'Dizionario', hint: 'اكتب بالعربي أو بالإيطالي', ph: 'اكتب كلمة…' },
+  zh: { title: '词典', hint: 'اكتب بالعربي أو بالصيني', ph: 'اكتب كلمة…' },
 };
 /** The big list is a script of its own (under 1 MB): loaded when the dictionary opens, so the games never carry it. */
 function loadBank(sh) {
