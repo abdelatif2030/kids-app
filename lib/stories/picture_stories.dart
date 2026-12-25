@@ -79,11 +79,15 @@ class PictureStories {
     return out;
   }
 
-  static Future<List<PictureStory>> all() => _all ??= rootBundle
-      .loadString(indexAsset)
-      .then(parse)
-      .catchError((Object _) => <PictureStory>[])
-      .then((v) => _loaded = v);
+  static Future<List<PictureStory>> all() {
+    final loaded = _loaded;
+    if (loaded != null) return Future.value(loaded);
+    return _all ??= rootBundle
+        .loadString(indexAsset)
+        .then(parse)
+        .catchError((Object _) => <PictureStory>[])
+        .then((v) => _loaded = v);
+  }
 
   /// The list at once when it was already read (null before that).
   static List<PictureStory>? get loaded => _loaded;
@@ -92,10 +96,7 @@ class PictureStories {
       [for (final s in stories) if (s.fitsAge(age)) s];
 
   @visibleForTesting
-  static void useTestStories(List<PictureStory> stories) {
-    _loaded = stories;
-    _all = Future.value(stories);
-  }
+  static void useTestStories(List<PictureStory> stories) => _loaded = stories;
 
   @visibleForTesting
   static void resetForTests() {
