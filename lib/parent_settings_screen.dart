@@ -4,6 +4,7 @@ import 'design/tokens.dart';
 import 'journey/avatars.dart';
 import 'journey/models.dart';
 import 'media/engine_settings_screen.dart';
+import 'parent/credits_screen.dart';
 import 'parent/parent_widgets.dart';
 import 'video_controls.dart';
 import 'design/components.dart' show showToast;
@@ -546,6 +547,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               'القراءة بالصوت، صوت الطبيعة، ترتيب الحروف، وتصدير بيانات الطفل',
                             ),
                             onTap: () => _go(const AudioSettingsScreen()),
+                          ),
+                          ParentRow(
+                            key: const ValueKey('credits_tile'),
+                            icon: Icons.copyright_rounded,
+                            color: amber,
+                            title: tr2('حقوق المحتوى', 'Credits'),
+                            subtitle: tr2(
+                              'المصادر والتراخيص التي يستخدمها التطبيق',
+                              'The sources and licences the app uses',
+                            ),
+                            onTap: () => _go(const CreditsScreen()),
                           ),
                           ParentRow(
                             key: const ValueKey('app_version_row'),
