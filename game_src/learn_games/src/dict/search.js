@@ -317,3 +317,11 @@ export function fixTaMarbuta(text, known) {
     return sure && ![w, bare, core].some((x) => known.has(x)) ? `${w.slice(0, -1)}ة` : w;
   });
 }
+
+/** The key a whole sentence is filed and looked up under in the big sentence files: the same words however they were typed. */
+export function sentenceKey(text) {
+  const raw = String(text || '').trim();
+  if (HAN.test(raw)) return [...raw.replace(PUNCT, '').replace(/\s+/g, '')].join('');
+  const words = AR.test(raw) ? spoken(normAr(raw)) : normLatin(raw);
+  return words.split(/\s+/).filter(Boolean).join(' ');
+}
