@@ -1040,7 +1040,7 @@
 "en": "der Januar",
 "eng": "january",
 "w": "der Januar",
-"s": "Das ist ein Januar."
+"s": "Es ist Januar."
 },
 {
 "ch": "Der februar",
@@ -1049,7 +1049,7 @@
 "en": "der Februar",
 "eng": "february",
 "w": "der Februar",
-"s": "Das ist ein Februar."
+"s": "Es ist Februar."
 },
 {
 "ch": "Der märz",
@@ -1058,7 +1058,7 @@
 "en": "der März",
 "eng": "march",
 "w": "der März",
-"s": "Das ist ein März."
+"s": "Es ist März."
 },
 {
 "ch": "Der april",
@@ -1067,7 +1067,7 @@
 "en": "der April",
 "eng": "april",
 "w": "der April",
-"s": "Das ist ein April."
+"s": "Es ist April."
 },
 {
 "ch": "Der mai",
@@ -1076,7 +1076,7 @@
 "en": "der Mai",
 "eng": "may",
 "w": "der Mai",
-"s": "Das ist ein Mai."
+"s": "Es ist Mai."
 },
 {
 "ch": "Der juni",
@@ -1085,7 +1085,7 @@
 "en": "der Juni",
 "eng": "june",
 "w": "der Juni",
-"s": "Das ist ein Juni."
+"s": "Es ist Juni."
 },
 {
 "ch": "Der juli",
@@ -1094,7 +1094,7 @@
 "en": "der Juli",
 "eng": "july",
 "w": "der Juli",
-"s": "Das ist ein Juli."
+"s": "Es ist Juli."
 },
 {
 "ch": "Der august",
@@ -1103,7 +1103,7 @@
 "en": "der August",
 "eng": "august",
 "w": "der August",
-"s": "Das ist ein August."
+"s": "Es ist August."
 },
 {
 "ch": "Der september",
@@ -1112,7 +1112,7 @@
 "en": "der September",
 "eng": "september",
 "w": "der September",
-"s": "Das ist ein September."
+"s": "Es ist September."
 },
 {
 "ch": "Der oktober",
@@ -1121,7 +1121,7 @@
 "en": "der Oktober",
 "eng": "october",
 "w": "der Oktober",
-"s": "Das ist ein Oktober."
+"s": "Es ist Oktober."
 },
 {
 "ch": "Der november",
@@ -1130,7 +1130,7 @@
 "en": "der November",
 "eng": "november",
 "w": "der November",
-"s": "Das ist ein November."
+"s": "Es ist November."
 },
 {
 "ch": "Der dezember",
@@ -1139,7 +1139,7 @@
 "en": "der Dezember",
 "eng": "december",
 "w": "der Dezember",
-"s": "Das ist ein Dezember."
+"s": "Es ist Dezember."
 },
 {
 "ch": "Der sommer",
@@ -1148,7 +1148,7 @@
 "en": "der Sommer",
 "eng": "summer",
 "w": "der Sommer",
-"s": "Das ist ein Sommer."
+"s": "Es ist Sommer."
 },
 {
 "ch": "Der winter",
@@ -1157,7 +1157,7 @@
 "en": "der Winter",
 "eng": "winter",
 "w": "der Winter",
-"s": "Das ist ein Winter."
+"s": "Es ist Winter."
 },
 {
 "ch": "Der frühling",
@@ -1166,7 +1166,7 @@
 "en": "der Frühling",
 "eng": "spring",
 "w": "der Frühling",
-"s": "Das ist ein Frühling."
+"s": "Es ist Frühling."
 },
 {
 "ch": "Der herbst",
@@ -1175,7 +1175,7 @@
 "en": "der Herbst",
 "eng": "autumn",
 "w": "der Herbst",
-"s": "Das ist ein Herbst."
+"s": "Es ist Herbst."
 },
 {
 "ch": "Der morgen",
@@ -3551,7 +3551,7 @@
 "en": "der Außerirdische",
 "eng": "alien",
 "w": "der Außerirdische",
-"s": "Das ist ein Außerirdische."
+"s": "Das ist ein Außerirdischer."
 },
 {
 "thing": "s_robot",
@@ -3628,7 +3628,7 @@
 {
 "thing": "grass",
 "cat": "animal foods",
-"ar": "حشيش",
+"ar": "عشب",
 "en": "das Gras",
 "eng": "grass",
 "w": "das Gras",
@@ -3721,7 +3721,7 @@
 "en": "der blaue Doktorfisch",
 "eng": "tang fish",
 "w": "der blaue Doktorfisch",
-"s": "Das ist ein blaue Doktorfisch."
+"s": "Das ist ein blauer Doktorfisch."
 },
 {
 "thing": "bird_blue",
@@ -3730,7 +3730,7 @@
 "en": "der blaue Vogel",
 "eng": "bluebird",
 "w": "der blaue Vogel",
-"s": "Das ist ein blaue Vogel."
+"s": "Das ist ein blauer Vogel."
 },
 {
 "thing": "s_blueplanet",
@@ -3739,7 +3739,7 @@
 "en": "der blaue Planet",
 "eng": "blue planet",
 "w": "der blaue Planet",
-"s": "Das ist ein blaue Planet."
+"s": "Das ist ein blauer Planet."
 },
 {
 "thing": "r_cotton",

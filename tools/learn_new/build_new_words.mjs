@@ -153,6 +153,10 @@ body.forEach((r, i) => {
   console.log('2026-12-17 words with a picture', n4);
 }
 
+// hand-checked corrections of whole sentences (also used by make_italian.mjs and make_examples.mjs)
+const FIXES = JSON.parse(fs.readFileSync(new URL('../learn_words/sentence_fixes.json', import.meta.url), 'utf8'));
+for (const [lang, list] of Object.entries(rows)) for (const r of list) if (FIXES[lang]?.[r.s]) r.s = FIXES[lang][r.s];
+
 fs.writeFileSync(new URL('../../assets/games/learn_voice/extra_words.js', import.meta.url), `// made by tools/learn_new/build_new_words.mjs (386 new words, five languages)\nwindow.__learnExtraWords = ${JSON.stringify(rows)};\n`);
 
 const q = (v) => `"${String(v).replace(/"/g, '""')}"`;

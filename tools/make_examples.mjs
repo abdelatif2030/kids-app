@@ -149,6 +149,9 @@ for (const [k, sec] of secOf) {
   table[k] = sets.map((s) => ({ ar: s[0] || '', en: s[1] || '', de: s[2] || '', fr: s[3] || '', it: s[4] || '', ic: s[5] || '💡' }));
   sets.forEach((s, i) => rows.push([k, sec, i + 1, s[0] || '', s[1] || '', s[2] || '', s[3] || '', s[4] || '']));
 }
+// hand-checked corrections of whole sentences (tools/learn_words/sentence_fixes.json)
+const FIXES = JSON.parse(fs.readFileSync(new URL('./learn_words/sentence_fixes.json', import.meta.url), 'utf8'));
+for (const list of Object.values(table)) for (const e of list) for (const l of ['ar', 'de', 'fr', 'it']) if (FIXES[l]?.[e[l]]) e[l] = FIXES[l][e[l]];
 fs.writeFileSync(new URL('../assets/games/learn_voice/examples.js', import.meta.url), `// made by tools/make_examples.mjs: up to 4 example sentences per word (Arabic, English, German, French)
 window.__learnExamples = ${JSON.stringify(table)};
 `);

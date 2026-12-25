@@ -84,7 +84,7 @@ export const FOODS = {
   fish: { the: 'السمك', thing: 'fish' },
   bone: { the: 'العضمة', thing: 'bone' },
   banana: { the: 'الموز', thing: 'banana' },
-  grass: { the: 'الحشيش', thing: 'grass' },
+  grass: { the: 'العشب', thing: 'grass' },
   honey: { the: 'العسل', thing: 'honey' },
   cheese: { the: 'الجبنة', thing: 'cheese' },
   seeds: { the: 'الحَب', thing: 'seeds' },
