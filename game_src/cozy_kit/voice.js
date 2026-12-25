@@ -14,6 +14,12 @@
 //   this.voice.unlock();                // call from a user gesture (autoplay policy)
 //   this.voice.dispose();
 
+// Recordings that arrived after 2026-12-25 stream from the media storage instead of growing the app (owner size
+// rule): voice_remote.json lists them per game as «lang/name». Offline they are simply silent.
+import REMOTE from './voice_remote.json' with { type: 'json' };
+
+const REMOTE_ROOT = 'https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev/game_voice/';
+
 const BANKS = {
   ar: {
     go: ['يالا بينا يا وحش!', 'دوس بنزين يا بطل!'],
@@ -79,6 +85,9 @@ export class VoiceCoach {
     this.lang = opts.lang === 'en' ? 'en' : 'ar';
     this.girl = !!opts.girl;
     this.clips = opts.clips || {};
+    const here = new URL(this.base, globalThis.location?.href || 'http://local/').pathname;
+    this.game = opts.game || (/games\/([^/]+)\/$/.exec(here) || [])[1] || '';
+    this.remote = new Set(REMOTE[this.game] || []);
     this.cooldown = opts.cooldown ?? 9.0;
     this.gap = opts.gap ?? 4.0;
     this.muted = false;
@@ -106,7 +115,9 @@ export class VoiceCoach {
   }
 
   /** URL of a clip file stem (e.g. 'refill_1', 'reef3_1') for the current language. */
-  voiceUrl(name) { return `${this.base}voice/${this.lang}/${name}.mp3`; }
+  voiceUrl(name) {
+    return this.remote.has(`${this.lang}/${name}`) ? `${REMOTE_ROOT}${this.game}/voice/${this.lang}/${name}.mp3` : `${this.base}voice/${this.lang}/${name}.mp3`;
+  }
 
   /** Play one specific clip right now — for user-requested narration (album
    * cards, story pages) where say()'s event cooldown/gap would swallow rapid
@@ -149,7 +160,8 @@ export class VoiceCoach {
     const p = this._phrase(event);
     if (!p) return false;
     // the variant whose turn it is has no recording: silent (never another line, never the device voice)
-    if ((this.clips[event] || 0) < p.n || !this._play(`${event}_${p.n}`)) return false;
+    const recorded = (this.clips[event] || 0) >= p.n || this.remote.has(`${this.lang}/${event}_${p.n}`);
+    if (!recorded || !this._play(`${event}_${p.n}`)) return false;
     this.lastSay = now;
     this.lastEvent[event] = now;
     return true;

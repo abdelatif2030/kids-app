@@ -118,6 +118,7 @@ await imp('letters/topic_use_more.js');
 const topicUseMod = await imp('letters/topic_use.js');
 for (const q of topicUseMod.allTopicUseSentences()) add(q, 'ar'); // topic levels: what a thing is for
 for (const q of topicUseMod.allTopicExtraWords()) add(q, 'ar'); // topic levels: «فين ...؟» of the extra pictures (their facts need them)
+for (const q of [lv.MISSING_Q, lv.MEMORY_Q]) add(q, 'ar'); // the missing letter and the memory pairs (2026-12-25)
 for (const q of lv.allBankSentences()) add(q, 'ar'); // extra questions of every level (counting, colours, letters with marks, the rainbow...)
 const habitsMore = await imp('letters/habits_more.js');
 for (const h of habitsMore.HABITS_MORE) add(h.text, 'ar'); // more habits

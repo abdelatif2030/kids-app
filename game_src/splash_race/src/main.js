@@ -28,7 +28,7 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const SPLASH_CLIPS = { go: 2, nitro: 2, trick: 3, bump: 3, win: 2, lose: 2, count: 1 };
 // The fact narration is not recorded yet, so its «listen» button is left out (no device voice). Set to true when the clips are in voice/<lang>/.
-const HAS_FACT_CLIPS = false;
+const HAS_FACT_CLIPS = true;
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, CSS3, h } from './ui.js';
 

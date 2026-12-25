@@ -13,7 +13,7 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const PEARL_CLIPS = { go: 2, pickup: 2, charge: 2, win: 2, zone_giftun: 1, zone_ras_temple: 1 };
 // The fact narration is not recorded yet, so its «listen» button is left out (no device voice). Set to true when the clips are in voice/<lang>/.
-const HAS_FACT_CLIPS = false;
+const HAS_FACT_CLIPS = true;
 
 const S = {
   title: ['غوّاصو لؤلؤ البحر الأحمر', 'Red Sea Pearl Divers'], play: ['يلا نغوص', 'Dive in'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],

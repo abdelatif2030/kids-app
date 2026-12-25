@@ -14,7 +14,7 @@ import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 
 const LANE_CLIPS = { trick: 3, charge: 3, bump: 2, win: 2, lose: 2, count: 1 };
 // The fact narration is not recorded yet, so its «listen» button is left out (no device voice). Set to true when the clips are in voice/<lang>/.
-const HAS_FACT_CLIPS = false;
+const HAS_FACT_CLIPS = true;
 
 const THEME = {
   squad: {
