@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'audio_manifest.dart';
 import 'audio_review.dart';
 import 'audio_service.dart';
+import 'recorded_speech.dart';
 
 /// Where a piece of audio comes from. Content metadata only names a source;
 /// the player decides how to play it, so a local file, an authorized remote
@@ -73,7 +74,7 @@ abstract interface class VoiceTunable {
   void tune({double pitchScale = 1.0, double rateScale = 1.0, double volume = 1.0});
 }
 
-class TtsSpeech implements SpeechBackend, VoiceTunable {
+class TtsSpeech extends SpeechBackend implements VoiceTunable {
   final FlutterTts _tts = FlutterTts();
   double _pitchScale = 1.0, _rateScale = 1.0, _volume = 1.0;
 
@@ -263,8 +264,17 @@ class JustAudioFilePlayer implements FilePlayer {
 
 /// The app's audio entry points. Screens call these; tests replace them.
 class AppAudio {
-  static SpeechBackend _speech = TtsSpeech();
+  static SpeechBackend _speech = RecordedSpeech();
   static SpeechBackend get speech => _speech;
+
+  /// False in the app: only recordings are heard (owner rule: never the phone's own voice). Tests put a fake voice here.
+  static bool get phoneVoice => _speech is! RecordedSpeech;
+
+  /// Can these words be heard? A fake voice in tests can say anything.
+  static bool hasRecording(String text, String lang) {
+    final s = _speech;
+    return s is! RecordedSpeech || s.has(text, lang);
+  }
   static set speech(SpeechBackend s) {
     _speech = s;
     service.recheckVoices();
@@ -280,6 +290,8 @@ class AppAudio {
 
   /// Re-reads the bundled manifest and the review decisions made on this device.
   static Future<void> reloadManifest() async {
+    final s = _speech;
+    if (s is RecordedSpeech) await s.load();
     manifest = await AudioManifest.load(bundle: manifestBundle, reviews: await AudioReviewStore.all());
   }
 

@@ -17,6 +17,7 @@ import 'package:kids_app/literacy/letters_data.dart';
 import 'package:kids_app/media/audio.dart';
 import 'package:kids_app/media/audio_manifest.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'fake_audio.dart';
 
 Widget _app(Widget w) => MaterialApp(key: UniqueKey(), home: w);
 
@@ -315,6 +316,9 @@ void main() {
     testWidgets('word book: opening the last unseen word completes the book; the audio status is honest', (tester) async {
       _bigScreen(tester);
       await AudioPrefs.instance.update(voiceOn: true, allowDeviceVoice: true);
+      final voice = AppAudio.speech;
+      AppAudio.speech = FakeSpeech(); // a phone voice, which the app itself no longer uses
+      addTearDown(() => AppAudio.speech = voice);
       final ids = kPictureBookIds.toList();
       final last = ids.removeLast();
       await tester.runAsync(() => WordBookProgress.save('c6', ids.toSet()));

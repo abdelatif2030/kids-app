@@ -60,7 +60,9 @@ class _AudioSettingsScreenState extends State<AudioSettingsScreen> {
                     Padding(
                       padding: EdgeInsets.all(16),
                       child: Text(
-                        loc('قراءة الحروف والكلمات والقصص بصوت الجهاز الآلي تتم على الجهاز نفسه، ولا يُرسل أي صوت ولا نص إلى أي مكان. '
+                        !AppAudio.phoneVoice
+                            ? tr2('الأصوات تسجيلات. لا يحتاج هذا الإعداد إلى الميكروفون ولا الكاميرا.', 'Sounds are recordings. This setting needs no microphone or camera.')
+                            : loc('قراءة الحروف والكلمات والقصص بصوت الجهاز الآلي تتم على الجهاز نفسه، ولا يُرسل أي صوت ولا نص إلى أي مكان. '
                         'لا يحتاج هذا الإعداد إلى الميكروفون ولا الكاميرا.'),
                         style: TextStyle(fontSize: 14),
                       ),
@@ -68,11 +70,11 @@ class _AudioSettingsScreenState extends State<AudioSettingsScreen> {
                     SwitchListTile(
                       secondary: const Icon(Icons.record_voice_over_rounded),
                       title: Text(loc('القراءة بالصوت')),
-                      subtitle: Text(loc('قراءة الحروف والكلمات والأسئلة بصوت الجهاز')),
+                      subtitle: Text(AppAudio.phoneVoice ? loc('قراءة الحروف والكلمات والأسئلة بصوت الجهاز') : tr2('تشغيل الأصوات المسجّلة', 'Play the recorded sounds')),
                       value: p.voiceOn,
                       onChanged: (v) => p.update(voiceOn: v),
                     ),
-                    SwitchListTile(
+                    if (AppAudio.phoneVoice) SwitchListTile(
                       secondary: const Icon(Icons.smart_toy_outlined),
                       title: Text(context.tr('audio.deviceVoice')),
                       subtitle: Text(context.tr('audio.deviceVoiceHelp')),
@@ -100,8 +102,8 @@ class _AudioSettingsScreenState extends State<AudioSettingsScreen> {
                         ),
                       ),
                     ),
-                    const VoicePickerTile(lang: 'ar'),
-                    const VoicePickerTile(lang: 'en'),
+                    if (AppAudio.phoneVoice) const VoicePickerTile(lang: 'ar'),
+                    if (AppAudio.phoneVoice) const VoicePickerTile(lang: 'en'),
                     ListTile(
                       leading: const Icon(Icons.fact_check_outlined),
                       title: Text(tr2('حالة صوت الدروس', 'Lesson audio status')),

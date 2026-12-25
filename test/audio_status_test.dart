@@ -107,6 +107,9 @@ void main() {
   testWidgets('the parent screen shows real counts and filters', (tester) async {
     SharedPreferences.setMockInitialValues({});
     await AudioPrefs.instance.update(allowDeviceVoice: true);
+    final voice = AppAudio.speech;
+    AppAudio.speech = FakeSpeech(); // a phone voice, which the app itself no longer uses
+    addTearDown(() => AppAudio.speech = voice);
     final saved = AppAudio.manifest;
     AppAudio.manifest = _m({_ba: _file()});
     addTearDown(() => AppAudio.manifest = saved);
