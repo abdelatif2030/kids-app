@@ -5,19 +5,13 @@
 import { h } from '../kit/shell.js';
 import { artFileOf } from '../kit/actors.js';
 import { colorOf } from '../letters/colors.js';
-import { numberWord } from '../letters/numbers.js';
-import EN from '../english/words.json' with { type: 'json' };
-import DE from '../german/words.json' with { type: 'json' };
-import FR from '../french/words.json' with { type: 'json' };
-import IT from '../italian/words.json' with { type: 'json' };
-import ZH from '../chinese/words.json' with { type: 'json' };
-import { indexEntry, search, searchHits, normAr, findSentences } from './search.js';
+import { searchHits, mergeHits, normAr, findSentences } from './search.js';
 import { machineBlock } from './machine.js';
-import { createBigDict, bigEntry } from './big.js';
+import { createBigDict } from './big.js';
+import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
 import { detect } from './translate/translator.js';
 import { sourcesPanel } from './sources.js';
 
-const WORDS = { en: EN, de: DE, fr: FR, it: IT, zh: ZH };
 const T = {
   ar: { title: 'القاموس', hint: 'اكتب كلمة', ph: 'اكتب كلمة…' },
   en: { title: 'Dictionary', hint: 'اكتب بالعربي أو بالإنجليزي', ph: 'اكتب كلمة / type a word' },
@@ -25,14 +19,6 @@ const T = {
   fr: { title: 'Dictionnaire', hint: 'اكتب بالعربي أو بالفرنساوي', ph: 'اكتب كلمة / un mot' },
   it: { title: 'Dizionario', hint: 'اكتب بالعربي أو بالإيطالي', ph: 'اكتب كلمة / una parola' },
   zh: { title: '词典', hint: 'اكتب بالعربي أو بالصيني', ph: 'اكتب كلمة / 词' },
-};
-/** Where each language sits in the rows of the big word bank and phrase book (dict_words.js): [word, example sentence]. */
-const BANK = { en: [1, 8], de: [2, 9], fr: [3, 10], it: [4, 11], zh: [5, 12] };
-/** The same row in the other languages, so that a word typed in any of them finds it. */
-const others = (r, lang) => Object.fromEntries(Object.entries(BANK).filter(([l]) => l !== lang).map(([l, [w]]) => [l, r[w]]));
-const bankRows = (lang) => {
-  const [w, s] = BANK[lang === 'ar' ? 'en' : lang] || BANK.en;
-  return ((window.__learnDict && window.__learnDict.words) || []).filter((r) => r[w]).map((r) => ({ ar: r[0], w: r[w], s: r[s] || '', py: r[6], emoji: r[7], eng: r[1], alt: others(r, lang) }));
 };
 /** The big list is a script of its own (under 1 MB): loaded when the dictionary opens, so the games never carry it. */
 function loadBank(sh) {
@@ -57,47 +43,6 @@ export const direction = (lang, via) => {
 };
 /** The examples table is keyed by the English word. */
 const exKey = (row) => String(row.eng || row.en || '').toLowerCase();
-
-/** Every word of [lang] as dictionary entries (each once). The Arabic section lists the Arabic words themselves. */
-export function dictEntries(lang, extra, bank = []) {
-  const base = WORDS[lang === 'ar' ? 'en' : lang] || (lang === 'ar' ? EN : []);
-  const rows = [...base, ...((extra && extra[lang === 'ar' ? 'en' : lang]) || []), ...bank];
-  const seen = new Map();
-  for (const row of rows) {
-    const ar = row.ar || (row.n != null ? numberWord(row.n) : '');
-    const text = lang === 'ar' ? ar : row.w;
-    if (!text) continue;
-    const key = lang === 'ar' ? normAr(ar) : `${row.w.toLowerCase()}|${normAr(ar)}`;
-    // the other languages of this word: from the bank, or the English the word list carries
-    const alt = { ...(row.alt || {}) };
-    if (lang === 'ar' && row.w && !alt.en) alt.en = row.w;
-    if (lang !== 'en' && lang !== 'ar' && row.eng && !alt.en) alt.en = row.eng;
-    const first = seen.get(key);
-    if (first) {
-      for (const [l, w] of Object.entries(alt)) if (w && !first.alt[l]) first.alt[l] = w;
-      if (row.py && !first.py) first.py = row.py;
-      continue;
-    }
-    seen.set(key, { text, ar, py: row.py || '', s: lang === 'ar' ? '' : row.s || '', row, alt, forms: row.n != null ? [String(row.n)] : [] });
-  }
-  return [...seen.values()].map(indexEntry);
-}
-
-/** The big dictionary's rows as entries, without the words the app already has (those are shown first, from [own]). */
-export function bigEntries(lang, rows, own) {
-  const have = new Set(own.map((e) => `${e._own[0]}|${normAr(e.ar)}`));
-  const haveEn = new Set(own.map((e) => String((e.row && e.row.eng) || (lang === 'en' ? e.text : (e.alt && e.alt.en) || '')).toLowerCase().replace(/^(to|the|a) /, '')));
-  const out = [];
-  for (const r of rows) {
-    const x = bigEntry(r, lang);
-    if (!x) continue;
-    const e = indexEntry(x);
-    // the same word with the same Arabic, or the same English word with the same Egyptian word
-    if (have.has(`${e._own[0]}|${normAr(e.ar)}`) || (x.big.egyptian && haveEn.has(String(x.row.eng).toLowerCase()) && own.some((o) => normAr(o.ar) === normAr(x.ar)))) continue;
-    out.push(e);
-  }
-  return out;
-}
 
 /** Every ready sentence with its Arabic: [text] is the side typed ([from]), [out] the section's language ([lang]). The examples of the words,
  *  and the phrase book when it is there. */
@@ -125,6 +70,27 @@ function picture(sh, row) {
   const box = h('i', { class: 'dc-pic' }, img);
   img.onerror = () => { box.textContent = '📖'; };
   return box;
+}
+
+/** A word is never cut in the middle: shrink [el] until its longest word fits on one line. */
+function shrinkToFit(el, smallest = 10) {
+  el.style.fontSize = '';
+  if (el.scrollWidth <= el.clientWidth + 1) return;
+  for (let size = parseFloat(getComputedStyle(el).fontSize) - 1; size >= smallest && el.scrollWidth > el.clientWidth + 1; size--) el.style.fontSize = `${size}px`;
+}
+/** A card with a long word takes two places (or the whole row) before its letters get smaller. */
+export function fitTiles(list) {
+  const columns = getComputedStyle(list).gridTemplateColumns.split(' ').length;
+  for (const tile of list.querySelectorAll('.dc-tile')) {
+    tile.classList.remove('dc-wide', 'dc-full');
+    const words = [...tile.querySelectorAll('.dc-t > *')];
+    for (const w of words) w.style.fontSize = '';
+    const over = () => words.some((w) => w.scrollWidth > w.clientWidth + 1);
+    if (!over()) continue;
+    if (columns > 1) tile.classList.add('dc-wide');
+    if (columns > 2 && over()) { tile.classList.remove('dc-wide'); tile.classList.add('dc-full'); }
+    for (const w of words) shrinkToFit(w);
+  }
 }
 
 /** What the voice says for an entry: Arabic, the word, the word slowly. */
@@ -192,6 +158,7 @@ export function openDictionary(game, lang) {
       sentences.length ? h('div', { class: 'dc-ex' }, sentences.map((x) => h('button', { class: 'dc-row', onclick: () => speak([...(x.sub ? [{ t: x.sub, lang: 'ar', optional: true }] : []), { t: x.main, lang }]) },
         h('span', { dir: 'auto' }, x.main), x.sub ? h('small', { dir: 'rtl' }, x.sub) : null, recorded(x.main, lang) ? h('i', {}, '🔊') : null))) : null));
     detail.style.display = 'flex';
+    for (const w of detail.querySelectorAll('.dc-words > *')) shrinkToFit(w, 14);
     speak(sayEntry(lang, e));
   };
 
@@ -227,13 +194,14 @@ export function openDictionary(game, lang) {
 
   /** Draws the results: the app's own words first, then the big dictionary's when they have arrived. */
   const draw = (q, own, extra) => {
-    const hits = q ? [...own, ...extra] : [];
+    const hits = q ? mergeHits(own, extra) : [];
     const blocks = q ? sentenceBlocks(q, hits.length) : [];
     // with nothing typed: some words to start with, so the page is never empty
     const shown = q ? hits.map((x) => tile(x.e, x.via === 'own' || x.via === 'ar' || x.via === 'py' ? '' : x.via)) : entries.filter((e) => e.row.thing && artFileOf(e.row.thing)).slice(0, 24).map((e) => tile(e));
-    const best = own[0] || extra[0];
+    const best = hits[0];
     status.textContent = q ? (hits.length || blocks.length ? (best ? direction(lang, best.via) : '') : 'مفيش كلمة كده… جرّب تكتبها بشكل تاني') : `${L.hint} — ${entries.length} كلمة`;
     list.replaceChildren(...blocks, ...shown);
+    fitTiles(list);
     list.scrollTop = 0;
   };
 
@@ -255,6 +223,10 @@ export function openDictionary(game, lang) {
   };
   input.addEventListener('input', run);
   run();
+  // the app's font arrives after the first draw, and a turned or resized window changes how much fits
+  const refit = () => { if (input.isConnected) fitTiles(list); else window.removeEventListener('resize', refit); };
+  window.addEventListener('resize', refit);
+  if (document.fonts) document.fonts.ready.then(refit);
   // the extra words, the examples and the big list arrive by their own scripts: add them as they come
   let tries = 0;
   const wait = () => {
@@ -287,12 +259,12 @@ const CSS = `
 .dc-tile:active{transform:scale(.97)}
 .dc-pic{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-style:normal;background:#fff;border-radius:12px;overflow:hidden;font-size:24px}
 .dc-pic img{max-width:100%;max-height:100%;object-fit:contain}.dc-num{font-weight:900;color:#e8612c}.dc-blot{width:34px;height:34px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.14)}
-.dc-t{display:flex;flex-direction:column;min-width:0;flex:1}.dc-t strong{font-size:clamp(15px,2.5vmin,19px);overflow-wrap:break-word;hyphens:auto}.dc-t small{color:#5b4d94;font-size:14px}.dc-t em{color:#8a7ac0;font-size:12px}
+.dc-t{display:flex;flex-direction:column;min-width:0;flex:1}.dc-t strong{font-size:clamp(15px,2.5vmin,19px)}.dc-t>*{overflow-wrap:normal;word-break:keep-all;hyphens:manual}.dc-tile.dc-wide{grid-column:span 2}.dc-tile.dc-full{grid-column:1/-1}.dc-t small{color:#5b4d94;font-size:14px}.dc-t em{color:#8a7ac0;font-size:12px}
 .dc-detail{position:absolute;inset:0;z-index:30;background:rgba(40,30,90,.5);align-items:center;justify-content:center;pointer-events:auto;direction:rtl}
 .dc-one{position:relative;box-sizing:border-box;width:min(620px,92%);max-height:92%;overflow-y:auto;touch-action:pan-y;background:#fffdf6;border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
 .dc-close{position:absolute;top:8px;left:8px;width:48px;height:48px;border:0;border-radius:50%;background:#e8612c;color:#fff;font-size:22px;cursor:pointer}
 .dc-top{display:flex;align-items:center;gap:14px;justify-content:center}.dc-top .dc-pic{width:clamp(70px,18vmin,130px);height:clamp(70px,18vmin,130px);font-size:44px}
-.dc-words{display:flex;flex-direction:column;text-align:center;color:#241a52}.dc-words strong{font-size:clamp(28px,6vmin,46px)}.dc-words em{color:#8a7ac0;font-size:18px}.dc-words span{font-size:clamp(20px,4vmin,30px);color:#5b4d94}
+.dc-words{display:flex;flex-direction:column;text-align:center;color:#241a52;min-width:0;overflow-wrap:normal;word-break:keep-all}.dc-words strong{font-size:clamp(28px,6vmin,46px)}.dc-words em{color:#8a7ac0;font-size:18px}.dc-words span{font-size:clamp(20px,4vmin,30px);color:#5b4d94}
 .dc-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dc-wait{color:#8a7ac0;font-size:15px;align-self:center}.dc-say{min-height:52px;padding:8px 20px;border:0;border-radius:999px;background:#2fa85a;color:#fff;font:800 clamp(15px,2.6vmin,20px) Tajawal,system-ui,sans-serif;cursor:pointer}
 .dc-ex{display:flex;flex-direction:column;gap:6px}.dc-row{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:14px;background:#f1ecff;padding:8px 40px;position:relative;cursor:pointer;font-family:inherit;color:#241a52}
 .dc-row span{font-size:clamp(15px,2.6vmin,20px);font-weight:700}.dc-row small{color:#5b4d94}.dc-row i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal}

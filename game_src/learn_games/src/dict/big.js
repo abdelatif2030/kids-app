@@ -5,9 +5,12 @@ import { filesFor } from './shards.js';
 
 export const BIG_BASE = 'https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev/dict/v1/';
 
-/** One stored row: [en, standard Arabic, Egyptian Arabic, de, fr, it, zh, pinyin, short English sense, other English forms, traditional zh]. */
+/**
+ * One stored row: [en, standard Arabic, Egyptian Arabic, de, fr, it, zh, pinyin, short English sense, other English forms, traditional zh,
+ * other standard Arabic words].
+ */
 export function bigEntry(row, lang) {
-  const [en = '', ar = '', arz = '', de = '', fr = '', it = '', zh = '', py = '', gloss = '', forms = '', trad = ''] = row;
+  const [en = '', ar = '', arz = '', de = '', fr = '', it = '', zh = '', py = '', gloss = '', forms = '', trad = '', more = ''] = row;
   const all = { en, de, fr, it, zh };
   const arabic = arz || ar;
   const text = lang === 'ar' ? arabic : all[lang];
@@ -16,7 +19,7 @@ export function bigEntry(row, lang) {
   if (lang !== 'ar') delete alt[lang];
   const formList = forms ? forms.split('|') : [];
   return {
-    text, ar: arabic, arAlt: arz && ar ? [ar] : [], py, alt, trad,
+    text, ar: arabic, arAlt: [...(arz && ar ? [ar] : []), ...(more ? more.split('|') : [])], py, alt, trad,
     forms: lang === 'en' ? formList : [],
     big: { egyptian: !!arz, gloss },
     row: { emoji: '', eng: en },
