@@ -90,3 +90,7 @@ After merging: rebuild bundles (npm run build), regenerate dict_words.js, add ne
 13:15 Owner: no multiplication question before translation download: asked agent a67460b9e6345bd59.
 13:18 Owner: no phone voice for sentences: record them via Instinct. Agent a67460b9e6345bd59 builds 500+ sentence phrasebook -> D:\dev-work\audit\DICT_WORDS_TO_RECORD_1225.csv; when it reports, copy CSV to Drive «طلبات جديدة/CLAUDE_SENTENCE_BANK_AUDIO_2026-12-25» with REQUEST.md and a reply note; install clips when delivered.
 13:38 Owner: dictionary «المصادر» panel and «لسه متراجعتش» labels removed (agent a67460b9); attribution stays in Parent settings -> حقوق المحتوى. Voice batches: tools/game_voice/install_batch.py (on work/stories-1225).
+13:45 Owner: Instinct delivers once a day (told, reply 55; rate 3000/day, ~30 days for ~90k). Install each with tools/game_voice/install_batch.py. Batch 7 drawing install running; then batch 8.
+13:50 Owner: series_za_01/02 voices mispronounced, music/speed: sent Instinct (reply 57); replace videos when delivered. Publish-2 tests passed (node 326, flutter in bmyplp1jn).
+14:00 Owner: cover every word/sentence every direction, any count. Sent Instinct: 20,671 sentence-bank lines + 76,182 common en/zh forms (tools/dictionary/word_forms.py). ar/de/fr/it frequency lists need owner download OK.
+14:02 Owner: dictionary is for everyone, full coverage like a translator. Tatoeba: all sentences except sex/slurs/profanity/self-harm (tools/dictionary/build_tatoeba.mjs on work/dict4-1225); voices for all of them to be asked from Instinct.
