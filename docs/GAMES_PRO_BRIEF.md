@@ -9,7 +9,7 @@ Written 2026-12-08 by the first Claude Code session (the manager) for the owner'
 - Two kinds of games: **learning games** (rebuilt as 3D web games, `game_src/learn_games`) and **fun games** (about 75
   registered in `lib/games/web_games/web_game.dart`, each its own folder `game_src/<game>`, built to
   `assets/games/<game>/game.js`). The Flutter app shows them in a WebView (mobile) or inline (web).
-- Release 1 is **paid** (monthly 150 EGP, yearly 600 EGP, store in-app purchase) with a Free Taste (3 fun games per
+- Release 1 is **paid** (monthly 100 EGP, yearly 500 EGP, store in-app purchase) with a Free Taste (3 fun games per
   section). The demo is https://demo-site-e3g.pages.dev (branch `demo-site`, built by the manager only).
 - Read: `CLAUDE.md` (project rules and history), `docs/ORIGINAL_BRIEFS.md` (the owner's original request for each game),
   `docs/REVIEW_<game>.md` and `docs/CERT_<game>.md` (how games were reviewed), `docs/AUDIT_2026-12-08.md`.

@@ -35,8 +35,8 @@ class FakeService implements SubscriptionService {
   void dispose() => _c.close();
 }
 
-const _monthly = PlanOffer(id: kProductMonthly, title: 'Monthly', price: 'EGP 150.00', period: PlanPeriod.month);
-const _yearly = PlanOffer(id: kProductYearly, title: 'Yearly', price: 'EGP 600.00', period: PlanPeriod.year);
+const _monthly = PlanOffer(id: kProductMonthly, title: 'Monthly', price: 'EGP 100.00', period: PlanPeriod.month);
+const _yearly = PlanOffer(id: kProductYearly, title: 'Yearly', price: 'EGP 500.00', period: PlanPeriod.year);
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -71,8 +71,8 @@ void main() {
     addTearDown(t.view.reset);
     await t.pumpWidget(MaterialApp(home: SubscriptionScreen(service: FakeService([_monthly, _yearly]))));
     await t.pumpAndSettle();
-    expect(find.textContaining('EGP 150.00'), findsOneWidget);
-    expect(find.textContaining('EGP 600.00'), findsOneWidget);
+    expect(find.textContaining('EGP 100.00'), findsOneWidget);
+    expect(find.textContaining('EGP 500.00'), findsOneWidget);
     expect(find.byKey(const ValueKey('restore_purchases')), findsOneWidget);
     expect(find.byKey(const ValueKey('subscription_terms_text')), findsOneWidget);
     expect(find.byKey(const ValueKey('legal_privacy')), findsOneWidget);

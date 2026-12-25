@@ -180,11 +180,6 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
                               Text(loc(_prompts[_step].$1),
                                   textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: _stepColors[_step])),
                               Text(loc(_prompts[_step].$2), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, color: RC.ink)),
-                              TextButton.icon(
-                                onPressed: () => AppAudio.say('${loc(_prompts[_step].$1)}. ${loc(_prompts[_step].$2)}', lang: AppLocale.instance.code),
-                                icon: const Icon(Icons.volume_up_rounded),
-                                label: Text(loc('استمع')),
-                              ),
                               Wrap(
                                 spacing: 10,
                                 runSpacing: 8,

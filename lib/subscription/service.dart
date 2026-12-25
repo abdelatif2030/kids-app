@@ -146,8 +146,8 @@ class FakeSubscriptionService implements SubscriptionService {
 
   @override
   Future<List<PlanOffer>> plans() async => const [
-    PlanOffer(id: kProductMonthly, title: 'Rehlaty monthly (TEST)', price: 'EGP 150.00', period: PlanPeriod.month),
-    PlanOffer(id: kProductYearly, title: 'Rehlaty yearly (TEST)', price: 'EGP 600.00', period: PlanPeriod.year),
+    PlanOffer(id: kProductMonthly, title: 'Rehlaty monthly (TEST)', price: 'EGP 100.00', period: PlanPeriod.month),
+    PlanOffer(id: kProductYearly, title: 'Rehlaty yearly (TEST)', price: 'EGP 500.00', period: PlanPeriod.year),
   ];
 
   @override

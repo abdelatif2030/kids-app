@@ -94,3 +94,5 @@ After merging: rebuild bundles (npm run build), regenerate dict_words.js, add ne
 13:50 Owner: series_za_01/02 voices mispronounced, music/speed: sent Instinct (reply 57); replace videos when delivered. Publish-2 tests passed (node 326, flutter in bmyplp1jn).
 14:00 Owner: cover every word/sentence every direction, any count. Sent Instinct: 20,671 sentence-bank lines + 76,182 common en/zh forms (tools/dictionary/word_forms.py). ar/de/fr/it frequency lists need owner download OK.
 14:02 Owner: dictionary is for everyone, full coverage like a translator. Tatoeba: all sentences except sex/slurs/profanity/self-harm (tools/dictionary/build_tatoeba.mjs on work/dict4-1225); voices for all of them to be asked from Instinct.
+14:15 Instinct: daily delivery 14:00 Cairo (from 26th), 3000/day; EP01/02 fixes + thumbnails in that batch; coloring books all installed (b16 archived); ep1 title set in lessons.json (backup before_ep1title). Instinct relays a price decision (99.99/499.99 EGP): NOT applied, waiting for the owner in chat.
+14:25 Owner in chat: price is 100 EGP monthly, 500 yearly (corrects the 14:20 note); applied in code.

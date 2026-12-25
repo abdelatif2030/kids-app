@@ -196,6 +196,11 @@ Read `CLAUDE.md` → this README → `docs/OVERNIGHT_REPORT_2026-12-18.md` → `
 4. App performance audit items still open: asset count (55k files, 44,769 are non-Arabic voice mp3 → serve from R2), deferred loading of coloring/studio/stories libraries, start-up reads.
 5. Full app audit and development (in progress 2026-12-18).
 
+**Updates, afternoon of 2026-12-25**
+- **Dictionary:** a sentence bank (six languages), 837,409 human-translated sentences from Tatoeba served from R2 `dict/tatoeba/v1/` (only sex, slurs, profanity and self-harm kept out; not reviewed; Arabic has 43k), listen buttons only where recordings exist, no multiplication question, no «المصادر» panel on the child screen (credits in Parent settings).
+- **Recordings asked from Instinct** (about 3,000 a day, one delivery daily at 14:00): about 480,000 words and lines first (~5 months), then about 2 million whole sentences. Install a delivery with `tools/game_voice/install_batch.py`.
+- **Also:** 52 illustrated stories streamed from R2, drawing lessons up to batch 9 (126 lessons), a ten-second countdown between drawing videos, a reworked creative studio, price 100 EGP monthly / 500 yearly (the store price is set in Play Console / App Store Connect).
+
 ## 8. Where things are written down
 `CLAUDE.md` (rules and status log) · `docs/OVERNIGHT_REPORT_2026-12-18.md` · `docs/GAMES_DEV_LOG_A..F.md` · `docs/STORE_READINESS_AUDIT_2026-12-18.md` · `docs/APP_PERFORMANCE_AUDIT_2026-12-18.md` · `docs/COMPETITIVE_GAP_2026-12-18.md` · `docs/COLORING_BOOKS.md` · `docs/FACTORY_DELIVERY_INTEGRATION_2026-12-18.md` · `docs/ORIGINAL_BRIEFS.md` · `docs/STATUS_2026-11-29_FULL.md` (voices) · `docs/FAMILY_CHAT_DESIGN.md` · `docs/APPLE_REVIEW_RULES.md` · `docs/OWN_VIDEOS.md` · `docs/teachers-setup.md` · `docs/MANUAL_TESTS.md`.
 

@@ -35,7 +35,7 @@ class _Fake implements SubscriptionService {
   @override
   Future<bool> available() async => true;
   @override
-  Future<List<PlanOffer>> plans() async => const [PlanOffer(id: kProductMonthly, title: 'M', price: 'EGP 150.00', period: PlanPeriod.month)];
+  Future<List<PlanOffer>> plans() async => const [PlanOffer(id: kProductMonthly, title: 'M', price: 'EGP 100.00', period: PlanPeriod.month)];
   @override
   Future<void> buy(PlanOffer plan) async {}
   @override
