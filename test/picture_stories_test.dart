@@ -11,6 +11,9 @@ import 'package:kids_app/stories/picture_stories.dart';
 import 'package:kids_app/stories/picture_story_screens.dart';
 import 'package:kids_app/stories/story_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:kids_app/media/audio.dart';
+import 'package:kids_app/stories/picture_narrator.dart';
+import 'fake_audio.dart';
 
 const _kid = ChildProfile(id: 'k', nickname: 'ليلى', age: 4);
 
@@ -47,6 +50,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   late ui.Image picture;
   var online = true;
+  var said = <FakePlayer>[];
 
   setUpAll(() async => picture = await createTestImage(width: 30, height: 40));
 
@@ -56,6 +60,13 @@ void main() {
     PaintingBinding.instance.imageCache.clearLiveImages();
     PictureStories.resetForTests();
     PictureStories.useTestStories([_story('S04'), _story('S31', min: 5)]);
+    final players = <FakePlayer>[];
+    said = players;
+    AppAudio.newPlayer = () {
+      final p = FakePlayer();
+      players.add(p);
+      return p;
+    };
     online = true;
     PictureStories.image = (url) => _FakeImage(url, online ? picture : null);
   });
@@ -154,6 +165,27 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('picture_back_to_shelf')));
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('picture_done_S04')), findsOneWidget);
+  });
+
+  test('every story has a narration address for its title and each page', () {
+    final s = _story('S04');
+    expect(s.titleAudioUrl, endsWith('/stories_s04/narration/S04_title.mp3'));
+    expect(s.pageAudioUrl(7), endsWith('/stories_s04/narration/S04_p07.mp3'));
+  });
+
+  testWidgets('the narrator says the open page, and nothing when the voice is off', (tester) async {
+    final narrator = PictureNarrator();
+    final s = _story('S04');
+    await narrator.say([s.titleAudioUrl, s.pageAudioUrl(1)]);
+    expect((said.single.loaded! as RemoteAudio).url, s.pageAudioUrl(1));
+    narrator.dispose();
+
+    AudioPrefs.instance.voiceOn = false;
+    addTearDown(() => AudioPrefs.instance.voiceOn = true);
+    final quiet = PictureNarrator();
+    await quiet.say([s.pageAudioUrl(2)]);
+    expect(said.length, 1);
+    quiet.dispose();
   });
 
   testWidgets('offline: a gentle message and retry; the caption stays readable', (tester) async {

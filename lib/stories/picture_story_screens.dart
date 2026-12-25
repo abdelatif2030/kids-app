@@ -9,6 +9,7 @@ import '../journey/ui/kit.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/strings.dart';
 import '../library/learning_records.dart';
+import 'picture_narrator.dart';
 import 'picture_stories.dart';
 import 'story_store.dart';
 
@@ -171,8 +172,17 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
   bool _finished = false;
   bool _saving = false;
   String? _praise;
+  final PictureNarrator _narrator = PictureNarrator();
 
   PictureStory get _story => widget.story;
+
+  @override
+  void initState() {
+    super.initState();
+    _narrator.say([_story.titleAudioUrl, _story.pageAudioUrl(1)]);
+  }
+
+  void _sayPage() => _narrator.say([_story.pageAudioUrl(_page + 1)]);
 
   @override
   void didChangeDependencies() {
@@ -182,6 +192,7 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
 
   @override
   void dispose() {
+    _narrator.dispose();
     _pages.dispose();
     super.dispose();
   }
@@ -202,6 +213,7 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
   Future<void> _finish() async {
     if (_saving || _finished) return;
     _saving = true;
+    _narrator.stop();
     final id = widget.child.id;
     await StoryStore.addListening(id, _story.historyId, 0, completed: true);
     // Reading is exposure only: it is never counted as understanding.
@@ -220,6 +232,7 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
       _saving = false;
       _page = 0;
     });
+    _sayPage();
   }
 
   @override
@@ -253,6 +266,7 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
             onPageChanged: (i) {
               setState(() => _page = i);
               _fetchNext();
+              _sayPage();
             },
             itemBuilder: (context, i) => _pageBody(i, wide),
           );
@@ -263,6 +277,8 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
                 child: Row(
                   children: [
                     IconButton.filled(key: const ValueKey('picture_close'), tooltip: tr2('رجوع', 'Back'), iconSize: 28, onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.close_rounded)),
+                    const SizedBox(width: 8),
+                    IconButton.filled(key: const ValueKey('picture_listen'), tooltip: tr2('استمع', 'Listen'), iconSize: 28, onPressed: _sayPage, icon: const Icon(Icons.volume_up_rounded)),
                     const SizedBox(width: 8),
                     Expanded(child: Text(_story.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RC.ink))),
                     Text('${_page + 1} / ${_story.pages}', key: const ValueKey('picture_page_number'), textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: RC.ink)),

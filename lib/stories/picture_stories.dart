@@ -4,8 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
 
-/// Silent picture stories («حكايات مصوّرة»): twelve drawn pages with a caption under each. There is no narration and the app
-/// never reads them with the device voice. The pictures are not bundled: they stream from the owner's media storage
+/// Picture stories («حكايات مصوّرة»): twelve drawn pages with a caption under each and a recorded narration. The app never
+/// reads them with the device voice. Pictures and recordings are not bundled: they stream from the owner's media storage
 /// (folder `stories_s04`, made by tools/picture_stories/build.py). The list of titles and captions is bundled.
 const String kPictureStoriesBaseUrl = String.fromEnvironment(
   'STORIES_BASE_URL',
@@ -39,6 +39,10 @@ class PictureStory {
 
   /// [page] counts from 1.
   String pageUrl(int page) => PictureStories.url('$id/p${page.toString().padLeft(2, '0')}.webp');
+
+  String get titleAudioUrl => PictureStories.url('narration/${id}_title.mp3');
+
+  String pageAudioUrl(int page) => PictureStories.url('narration/${id}_p${page.toString().padLeft(2, '0')}.mp3');
 }
 
 class PictureStories {
