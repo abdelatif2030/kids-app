@@ -84,6 +84,9 @@ const LOOKS = [
   { bg: 0x1c2450, fog: 0x2a3670, near: 16, far: 66, water: ['#1c2a58', '#5a6ab0'], hemi: [0xa8b4ff, 0x1a2040, 1.35], sun: [0xd0dcff, 0.95], pad: [0x3a9a5a, 0x2a8a4a, 0x4aaa6a], sound: 'dawn' },
   { bg: 0xa8d8b0, fog: 0xb8e0c0, near: 14, far: 58, water: ['#3a7a5a', '#9ad8b0'], hemi: [0xf0fff0, 0x4a6a4a, 1.6], sun: [0xf8ffe0, 1.2], pad: [0x3ab84a, 0x2aa83a, 0x6ad86a], sound: 'day' },
   { bg: 0xf8d878, fog: 0xf8e0a0, near: 22, far: 80, water: ['#c89a4a', '#fff0a8'], hemi: [0xfff4d0, 0x8a6a2a, 1.6], sun: [0xffe890, 1.5], pad: [0x9ac83a, 0x8ab82a, 0xc0e060], sound: 'sunset' },
+  { bg: 0xf4b8d8, fog: 0xf4c8e0, near: 22, far: 80, water: ['#8a6aa8', '#f8c8e0'], hemi: [0xfff0f8, 0x6a4a6a, 1.6], sun: [0xffd0e8, 1.25], pad: [0x5ac86a, 0x4ab85a, 0x8ae08a], sound: 'day' },
+  { bg: 0xffcf8a, fog: 0xffdca8, near: 20, far: 78, water: ['#b87a3a', '#ffe0a0'], hemi: [0xfff0d0, 0x7a5a2a, 1.6], sun: [0xffc870, 1.5], pad: [0x7ac83a, 0x6ab82a, 0xa8e05a], sound: 'dawn' },
+  { bg: 0x2c1c50, fog: 0x452e70, near: 16, far: 68, water: ['#2a1c58', '#8a6ac0'], hemi: [0xd0b8ff, 0x241a40, 1.45], sun: [0xffd8a0, 1.05], pad: [0x3aa86a, 0x2a985a, 0x5ac87a], sound: 'sunset' },
 ];
 
 class Game {
@@ -386,6 +389,8 @@ class Game {
       h('div', { class: 'hf-dim' }, h('div', { class: 'hf-card' }, h('div', { class: 'hf-ribbon green' }, t('map')), h('div', { class: 'hf-map' }, nodes))),
       this._hintEl(),
     );
+    // nine ponds scroll: open the map at the newest one
+    nodes[Math.min(this.save.unlocked, LEVELS.length) - 1].scrollIntoView({ block: 'center' });
   }
 
   startLevel(i) {
