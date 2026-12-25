@@ -1,0 +1,333 @@
+# Words a child or a family looks up, written independently of the word bank: Arabic (Egyptian first, then other accepted ways) ; en ; de ; fr ; it ; zh
+# «|» separates accepted answers. Every Arabic alternative is also typed as a query, and the first one of each language too.
+# A leading «~» on an alternative: accepted as an answer but not typed (it has another everyday meaning).
+# ---- family and people
+ماما|أم ; mother|mum|mom|mommy|mama ; Mutter|Mama ; mère|maman ; madre|mamma ; 妈妈|母亲
+بابا|أب ; father|dad|daddy|papa ; Vater|Papa ; père|papa ; padre|papà ; 爸爸|父亲
+أخ ; brother ; Bruder ; frère ; fratello ; ~哥哥|~弟弟|兄弟
+أخت ; sister ; Schwester ; sœur ; sorella ; 姐姐|妹妹|姐妹
+جد|جدو ; grandfather|grandpa ; Großvater|Opa ; grand-père|papi ; nonno ; 爷爷|外公|祖父
+جدة|تيتة|ستي ; grandmother|grandma ; Großmutter|Oma ; grand-mère|mamie ; nonna ; 奶奶|外婆|祖母
+ابن ; son ; Sohn ; fils ; figlio ; 儿子
+بنت ; girl|daughter ; Mädchen|Tochter ; fille ; ragazza|bambina|figlia ; 女孩|女儿
+ولد ; boy ; Junge ; garçon ; ragazzo|bambino ; 男孩
+بيبي|رضيع ; baby ; Baby ; bébé ; neonato|bebè|bambino ; 婴儿|宝宝
+طفل|عيل ; child|kid ; Kind ; enfant ; bambino ; 孩子|儿童
+عيلة|أسرة|عائلة ; family ; Familie ; famille ; famiglia ; 家庭|家人|一家人
+راجل|رجل ~ ; man ; Mann ; homme ; uomo ; 男人
+ست|امرأة|مرأة ; woman ; Frau ; femme ; donna ; 女人
+صاحب|صديق ; friend ; Freund ; ami ; amico ; 朋友
+عم ; uncle ; Onkel ; oncle ; zio ; 叔叔|伯伯|舅舅
+عمة ; aunt ; Tante ; tante ; zia ; 阿姨|姑姑|姑妈
+مدرس|معلم ; teacher ; Lehrer ; professeur|enseignant|maître ; insegnante|maestro ; 老师|教师
+دكتور|طبيب ; doctor ; Arzt|Doktor ; docteur|médecin ; dottore|medico ; 医生
+ممرضة ; nurse ; Krankenschwester|Krankenpflegerin ; infirmière ; infermiera ; 护士
+جار ; neighbor|neighbour ; Nachbar ; voisin ; vicino ; 邻居
+# ---- body
+راس|رأس ; head ; Kopf ; tête ; testa ; 头
+عين ; eye ; Auge ; œil ; occhio ; 眼睛
+ودن|أذن ; ear ; Ohr ; oreille ; orecchio ; 耳朵
+مناخير|أنف ; nose ; Nase ; nez ; naso ; 鼻子
+بق|فم ; mouth ; Mund ; bouche ; bocca ; 嘴|嘴巴|口
+سنة|سن ; tooth ; Zahn ; dent ; dente ; 牙齿|牙
+لسان ; tongue ; Zunge ; langue ; lingua ; 舌头
+شعر ; hair ; Haar|Haare ; cheveux|cheveu ; capelli|capello ; 头发
+إيد|يد ; hand ; Hand ; main ; mano ; 手
+صباع|إصبع ; finger ; Finger ; doigt ; dito ; 手指
+رجل ; leg|foot ; Bein|Fuß ; jambe|pied ; gamba|piede ; 腿|脚
+قدم ; foot ; Fuß ; pied ; piede ; 脚
+بطن ; belly|stomach|tummy ; Bauch ; ventre ; pancia ; 肚子
+ضهر|ظهر ; back ; Rücken ; dos ; schiena ; 背|后背
+قلب ; heart ; Herz ; cœur ; cuore ; 心|心脏|爱心
+وش|وجه ; face ; Gesicht ; visage ; faccia|viso ; 脸
+رقبة ; neck ; Hals ; cou ; collo ; 脖子
+كتف ; shoulder ; Schulter ; épaule ; spalla ; 肩膀
+ركبة ; knee ; Knie ; genou ; ginocchio ; 膝盖
+# ---- food and drink
+عيش|خبز ; bread ; Brot ; pain ; pane ; 面包
+مية|ماء|مياه ; water ; Wasser ; eau ; acqua ; 水
+لبن|حليب ; milk ; Milch ; lait ; latte ; 牛奶|奶
+بيضة ; egg ; Ei ; œuf ; uovo ; 鸡蛋|蛋
+جبنة|جبن ; cheese ; Käse ; fromage ; formaggio ; 奶酪|芝士
+رز|أرز ; rice ; Reis ; riz ; riso ; 米饭|大米|米
+مكرونة|معكرونة ; pasta|macaroni ; Nudeln|Pasta ; pâtes ; pasta ; 意大利面|面条|通心粉
+فراخ|دجاج ; chicken ; Hähnchen|Hühnchen|Huhn ; poulet ; pollo ; 鸡肉|鸡
+لحمة|لحم ; meat ; Fleisch ; viande ; carne ; 肉
+سمكة|سمك ; fish ; Fisch ; poisson ; pesce ; 鱼
+شوربة|حساء ; soup ; Suppe ; soupe ; zuppa|minestra ; 汤
+سلطة ; salad ; Salat ; salade ; insalata ; 沙拉
+سكر ; sugar ; Zucker ; sucre ; zucchero ; 糖
+ملح ; salt ; Salz ; sel ; sale ; 盐
+عسل ; honey ; Honig ; miel ; miele ; 蜂蜜
+زبدة ; butter ; Butter ; beurre ; burro ; 黄油
+زبادي ; yogurt|yoghurt ; Joghurt ; yaourt ; yogurt ; 酸奶
+فاكهة ; fruit ; Obst|Frucht ; fruit|fruits ; frutta|frutto ; 水果
+خضار|خضروات ; vegetables|vegetable ; Gemüse ; légumes|légume ; verdura|verdure ; 蔬菜
+تفاحة|تفاح ; apple ; Apfel ; pomme ; mela ; 苹果
+موز|موزة ; banana ; Banane ; banane ; banana ; 香蕉
+برتقال|برتقالة ; orange ; Orange|Apfelsine ; orange ; arancia ; 橙子|橘子
+عنب ; grapes|grape ; Trauben|Traube|Weintraube ; raisin ; uva ; 葡萄
+فراولة ; strawberry ; Erdbeere ; fraise ; fragola ; 草莓
+بطيخ ; watermelon ; Wassermelone ; pastèque ; anguria|cocomero ; 西瓜
+مانجا|مانجو ; mango ; Mango ; mangue ; mango ; 芒果
+ليمون|ليمونة ; lemon ; Zitrone ; citron ; limone ; 柠檬
+طماطم ; tomato ; Tomate ; tomate ; pomodoro ; 西红柿|番茄
+بطاطس ; potato|potatoes ; Kartoffel ; pomme de terre ; patata ; 土豆|马铃薯
+خيار ; cucumber ; Gurke ; concombre ; cetriolo ; 黄瓜
+بصل ; onion ; Zwiebel ; oignon ; cipolla ; 洋葱
+جزر ; carrot ; Karotte|Möhre ; carotte ; carota ; 胡萝卜
+تمر|بلح ; dates|date ; Datteln|Dattel ; dattes|datte ; datteri|dattero ; 椰枣|枣
+عصير ; juice ; Saft ; jus ; succo ; 果汁
+شاي ; tea ; Tee ; thé ; tè ; 茶
+قهوة ; coffee ; Kaffee ; café ; caffè ; 咖啡
+شوكولاتة ; chocolate ; Schokolade ; chocolat ; cioccolato ; 巧克力
+آيس كريم|جيلاتي ; ice cream ; Eis|Eiscreme ; glace ; gelato ; 冰淇淋|冰激凌
+كيكة|تورتة|كعكة ; cake ; Kuchen|Torte ; gâteau ; torta ; 蛋糕
+بسكوت|بسكويت ; biscuit|cookie ; Keks ; biscuit ; biscotto ; 饼干
+فطار|فطور ; breakfast ; Frühstück ; petit-déjeuner|petit déjeuner ; colazione ; 早餐|早饭
+غدا|غداء ; lunch ; Mittagessen ; déjeuner ; pranzo ; 午餐|午饭
+عشا|عشاء ; dinner|supper ; Abendessen ; dîner ; cena ; 晚餐|晚饭
+# ---- animals
+قطة|قط ; cat ; Katze ; chat ; gatto ; 猫
+كلب ; dog ; Hund ; chien ; cane ; 狗
+حصان ; horse ; Pferd ; cheval ; cavallo ; 马
+بقرة ; cow ; Kuh ; vache ; mucca ; 奶牛|~牛
+خروف ; sheep ; Schaf ; mouton ; pecora ; 绵羊|~羊
+معزة|ماعز ; goat ; Ziege ; chèvre ; capra ; 山羊
+حمار ; donkey ; Esel ; âne ; asino ; 驴
+جمل ; camel ; Kamel ; chameau ; cammello ; 骆驼
+أسد ; lion ; Löwe ; lion ; leone ; 狮子
+نمر ; tiger ; Tiger ; tigre ; tigre ; 老虎
+فيل ; elephant ; Elefant ; éléphant ; elefante ; 大象
+زرافة ; giraffe ; Giraffe ; girafe ; giraffa ; 长颈鹿
+قرد ; monkey ; Affe ; singe ; scimmia ; 猴子
+دب ; bear ; Bär ; ours ; orso ; 熊
+ديب|ذئب ; wolf ; Wolf ; loup ; lupo ; 狼
+تعلب|ثعلب ; fox ; Fuchs ; renard ; volpe ; 狐狸
+أرنب ; rabbit|bunny ; Hase|Kaninchen ; lapin ; coniglio ; 兔子
+فار|فأر ; mouse ; Maus ; souris ; topo ; 老鼠
+تعبان|ثعبان ; snake ; Schlange ; serpent ; serpente ; 蛇
+تمساح ; crocodile ; Krokodil ; crocodile ; coccodrillo ; 鳄鱼
+سلحفة|سلحفاة ; turtle|tortoise ; Schildkröte ; tortue ; tartaruga ; 乌龟|海龟
+ضفدع|ضفدعة ; frog ; Frosch ; grenouille ; rana ; 青蛙
+عصفورة|طائر ; bird ; Vogel ; oiseau ; uccello ; 鸟|小鸟
+بطة ; duck ; Ente ; canard ; anatra ; 鸭子
+ديك ; rooster|cock ; Hahn ; coq ; gallo ; 公鸡
+فرخة|دجاجة ; hen|chicken ; Henne|Huhn ; poule ; gallina ; 母鸡|鸡
+فراشة ; butterfly ; Schmetterling ; papillon ; farfalla ; 蝴蝶
+نحلة ; bee ; Biene ; abeille ; ape ; 蜜蜂
+نملة ; ant ; Ameise ; fourmi ; formica ; 蚂蚁
+ناموسة|بعوضة ; mosquito ; Mücke|Moskito ; moustique ; zanzara ; 蚊子
+حوت ; whale ; Wal ; baleine ; balena ; 鲸鱼
+دولفين ; dolphin ; Delfin|Delphin ; dauphin ; delfino ; 海豚
+حيوان ; animal ; Tier ; animal ; animale ; 动物
+# ---- home
+بيت|منزل ; house|home ; Haus|Zuhause ; maison ; casa ; 房子|家
+أوضة|غرفة ; room ; Zimmer|Raum ; pièce|~chambre|~salle ; stanza|camera ; 房间
+مطبخ ; kitchen ; Küche ; cuisine ; cucina ; 厨房
+حمام ~ ; bathroom ; Badezimmer|Bad ; salle de bain|salle de bains ; bagno ; 浴室|卫生间|洗手间
+باب ; door ; Tür ; porte ; porta ; 门
+شباك|نافذة ; window ; Fenster ; fenêtre ; finestra ; 窗户|窗
+حيطة|حائط ; wall ; Wand|Mauer ; mur ; muro|parete ; 墙
+سرير ; bed ; Bett ; lit ; letto ; 床
+كرسي ; chair ; Stuhl ; chaise ; sedia ; 椅子
+ترابيزة|طاولة ; table ; Tisch ; table ; tavolo|tavola ; 桌子
+دولاب ; wardrobe|cupboard|closet ; Kleiderschrank|~Schrank ; armoire|placard ; armadio ; 衣柜|柜子
+مخدة|وسادة ; pillow ; Kissen|Kopfkissen ; oreiller ; cuscino ; 枕头
+بطانية ; blanket ; Decke ; couverture ; coperta ; 毯子|被子
+لمبة|مصباح ; lamp|light bulb|bulb ; Lampe|Glühbirne ; lampe|ampoule ; lampada|lampadina ; 灯|灯泡
+مراية|مرآة ; mirror ; Spiegel ; miroir ; specchio ; 镜子
+ساعة ; clock|watch|hour ; Uhr|Stunde ; horloge|montre|heure ; orologio|ora ; 钟|手表|小时
+مفتاح ; key ; Schlüssel ; clé|clef ; chiave ; 钥匙
+تلفزيون|تليفزيون ; television|TV ; Fernseher|Fernsehen ; télévision|télé ; televisione ; 电视
+تليفون|موبايل|هاتف ; phone|telephone|mobile phone|mobile ; Telefon|Handy ; téléphone|portable ; telefono|cellulare ; 电话|手机
+تلاجة|ثلاجة ; refrigerator|fridge ; Kühlschrank ; réfrigérateur|frigo ; frigorifero|frigo ; 冰箱
+طبق ; plate|dish ; Teller ; assiette ; piatto ; 盘子
+كوباية|كوب ; cup|glass ; Tasse|~Glas|Becher ; tasse|~verre ; tazza|bicchiere ; 杯子|杯
+معلقة|ملعقة ; spoon ; Löffel ; cuillère ; cucchiaio ; 勺子
+شوكة ; fork ; Gabel ; fourchette ; forchetta ; 叉子
+سكينة|سكين ; knife ; Messer ; couteau ; coltello ; 刀
+صابون ; soap ; Seife ; savon ; sapone ; 肥皂
+فوطة|منشفة ; towel ; Handtuch ; serviette ; asciugamano ; 毛巾
+فرشة سنان|فرشاة أسنان ; toothbrush ; Zahnbürste ; brosse à dents ; spazzolino ; 牙刷
+# ---- school and play
+مدرسة ; school ; Schule ; école ; scuola ; 学校
+كتاب ; book ; Buch ; livre ; libro ; 书
+قلم ; pen|pencil ; Stift|Kugelschreiber|Bleistift ; stylo|crayon ; penna|matita ; 笔|钢笔|铅笔
+ورقة ; paper|leaf|sheet of paper ; Papier|Blatt ; papier|feuille ; carta|foglio|foglia ; 纸|叶子
+شنطة|حقيبة ; bag ; Tasche ; sac ; borsa|zaino ; 包|书包
+مسطرة ; ruler ; Lineal ; règle ; righello ; 尺子
+مقص ; scissors ; Schere ; ciseaux ; forbici ; 剪刀
+درس ; lesson ; Lektion|Unterricht|Unterrichtsstunde|Stunde ; leçon|cours ; lezione ; 课
+امتحان ; exam|test ; Prüfung|Test ; examen ; esame ; 考试
+لعبة ; toy|game ; Spielzeug|Spiel ; jouet|jeu ; giocattolo|gioco ; 玩具|游戏
+كورة|كرة ; ball ; Ball ; ballon|balle ; palla|pallone ; 球
+عروسة ; doll ; Puppe ; poupée ; bambola ; 娃娃|洋娃娃
+بالونة ; balloon ; Luftballon ; ballon ; palloncino ; 气球
+عجلة|دراجة ; bicycle|bike ; Fahrrad ; vélo|bicyclette ; bicicletta ; 自行车
+مكتبة ; library|bookshop ; Bibliothek|Buchhandlung ; bibliothèque|librairie ; biblioteca|libreria ; 图书馆|书店
+فصل ~ ; classroom|class ; Klassenzimmer|Klasse ; salle de classe|classe ; aula|~classe ; 教室|班级
+كمبيوتر|حاسوب ; computer ; Computer ; ordinateur ; computer ; 电脑|计算机
+# ---- transport and places
+عربية|سيارة ; car ; Auto|Wagen ; voiture ; macchina|auto|automobile ; 汽车|车
+أتوبيس|حافلة ; bus ; Bus ; bus|autobus ; autobus ; 公共汽车|公交车
+قطر|قطار ; train ; Zug ; train ; treno ; 火车
+طيارة|طائرة ; airplane|plane|aeroplane ; Flugzeug ; avion ; aereo ; 飞机
+مركب|قارب ; boat ; Boot ; bateau|barque ; barca ; 小船|~船
+سفينة ; ship ; Schiff ; bateau|navire ; nave ; 轮船|~船
+تاكسي ; taxi ; Taxi ; taxi ; taxi ; 出租车
+شارع ; street ; Straße ; rue ; strada|via ; 街|街道
+مدينة ; city|town ; Stadt ; ville ; città ; 城市
+قرية ; village ; Dorf ; village ; villaggio|paese ; 村庄|村子
+بلد ; country|town ; Land ; pays ; paese ; 国家
+مصر ; Egypt ; Ägypten ; Égypte ; Egitto ; 埃及
+جنينة|حديقة ; garden|park ; Garten|Park ; jardin|parc ; giardino|parco ; 花园|公园
+محل|دكان ; shop|store ; Laden|Geschäft ; magasin|boutique ; negozio ; 商店
+سوق ; market|souk ; Markt ; marché ; mercato ; 市场
+مستشفى ; hospital ; Krankenhaus ; hôpital ; ospedale ; 医院
+صيدلية ; pharmacy|chemist ; Apotheke ; pharmacie ; farmacia ; 药店|药房
+مطعم ; restaurant ; Restaurant ; restaurant ; ristorante ; 餐厅|饭馆|饭店
+مسجد|جامع ; mosque ; Moschee ; mosquée ; moschea ; 清真寺
+كنيسة ; church ; Kirche ; église ; chiesa ; 教堂
+مطار ; airport ; Flughafen ; aéroport ; aeroporto ; 机场
+محطة ; station ; Bahnhof|Station|Haltestelle ; gare|station ; stazione ; 车站|站
+برلمان|البرلمان ; parliament ; Parlament ; parlement ; parlamento ; 议会|国会
+حكومة ; government ; Regierung ; gouvernement ; governo ; 政府
+رئيس ; president ; Präsident ; président ; presidente ; 总统|主席
+# ---- nature and weather
+شمس ; sun ; Sonne ; soleil ; sole ; 太阳
+قمر ; moon ; Mond ; lune ; luna ; 月亮
+نجمة ; star ; Stern ; étoile ; stella ; 星星
+سما|سماء ; sky ; Himmel ; ciel ; cielo ; 天空
+سحابة ; cloud ; Wolke ; nuage ; nuvola ; 云
+مطر ; rain ; Regen ; pluie ; pioggia ; 雨
+تلج|ثلج ; snow|ice ; Schnee|Eis ; neige|glace ; neve|ghiaccio ; 雪|冰
+هوا|ريح ; wind|air ; Wind|Luft ; vent|air ; vento|aria ; 风|空气
+نار ; fire ; Feuer ; feu ; fuoco ; 火
+بحر ; sea ; Meer ; mer ; mare ; 大海|~海
+نهر ; river ; Fluss ; rivière|fleuve ; fiume ; 河|河流
+جبل ; mountain ; Berg ; montagne ; montagna ; 山
+رمل ; sand ; Sand ; sable ; sabbia ; 沙子|沙
+شجرة ; tree ; Baum ; arbre ; albero ; 树
+وردة|زهرة ; rose|flower ; Rose|Blume ; rose|fleur ; rosa|fiore ; 玫瑰|花
+أرض ~ ; earth|ground|floor ; Erde|Boden ; terre|sol ; terra ; 地球|土地|地
+حجر ; stone|rock ; Stein ; pierre ; pietra|sasso ; 石头
+صحرا|صحراء ; desert ; Wüste ; désert ; deserto ; 沙漠
+# ---- clothes
+هدوم|ملابس ; clothes|clothing ; Kleidung|Klamotten ; vêtements|habits ; vestiti|abbigliamento ; 衣服
+قميص ; shirt ; Hemd ; chemise ; camicia ; 衬衫
+بنطلون ; trousers|pants ; Hose ; pantalon ; pantaloni ; 裤子
+فستان ; dress ; Kleid ; robe ; vestito|abito ; 连衣裙|裙子
+جيبة|تنورة ; skirt ; Rock ; jupe ; gonna ; 短裙|裙子
+جزمة|حذاء ; shoes|shoe ; Schuhe|Schuh ; chaussures|chaussure ; scarpe|scarpa ; 鞋|鞋子
+شراب|جورب ; sock|socks ; Socke|Socken|Strumpf ; chaussette|chaussettes ; calzino|calzini|calza ; 袜子
+جاكيت|سترة|~جاكت ; jacket ; Jacke ; veste|blouson ; giacca ; 夹克|外套
+طاقية|قبعة ; hat|cap ; Mütze|Hut|Kappe ; chapeau|bonnet|casquette ; cappello|berretto ; 帽子
+نضارة|نظارة ; glasses ; Brille ; lunettes ; occhiali ; 眼镜
+# ---- colours, shapes, numbers
+أحمر ; red ; rot ; rouge ; rosso ; 红色|红
+أزرق ; blue ; blau ; bleu ; blu|azzurro ; 蓝色|蓝
+أخضر ; green ; grün ; vert ; verde ; 绿色|绿
+أصفر ; yellow ; gelb ; jaune ; giallo ; 黄色|黄
+أسود ; black ; schwarz ; noir ; nero ; 黑色|黑
+أبيض ; white ; weiß ; blanc ; bianco ; 白色|白
+برتقالي ; orange ; orange ; orange ; arancione ; 橙色|橘色
+بني ; brown ; braun ; marron|brun ; marrone ; 棕色|褐色|咖啡色
+بمبي|وردي ; pink ; rosa|pink ; rose ; rosa ; 粉色|粉红色
+بنفسجي ; purple|violet ; lila|violett ; violet ; viola ; 紫色
+رمادي ; gray|grey ; grau ; gris ; grigio ; 灰色
+لون ; colour|color ; Farbe ; couleur ; colore ; 颜色
+دايرة|دائرة ; circle ; Kreis ; cercle|rond ; cerchio ; 圆形|圆|圆圈
+مربع ; square ; Quadrat ; carré ; quadrato ; 正方形|方形
+مثلث ; triangle ; Dreieck ; triangle ; triangolo ; 三角形
+واحد ; one ; eins ; un ; uno ; 一
+اتنين|اثنين ~ ; two ; zwei ; deux ; due ; 二|两
+تلاتة|ثلاثة ; three ; drei ; trois ; tre ; 三
+أربعة ; four ; vier ; quatre ; quattro ; 四
+خمسة ; five ; fünf ; cinq ; cinque ; 五
+ستة ; six ; sechs ; six ; sei ; 六
+سبعة ; seven ; sieben ; sept ; sette ; 七
+تمانية|ثمانية ; eight ; acht ; huit ; otto ; 八
+تسعة ; nine ; neun ; neuf ; nove ; 九
+عشرة ; ten ; zehn ; dix ; dieci ; 十
+مية|مائة ~ ; hundred|one hundred ; hundert|einhundert ; cent ; cento ; 一百|百
+# ---- days and time
+النهارده|اليوم ; today ; heute ; aujourd'hui ; oggi ; 今天
+بكرة|غدا ~ ; tomorrow ; morgen ; demain ; domani ; 明天
+امبارح|أمس ; yesterday ; gestern ; hier ; ieri ; 昨天
+يوم ; day ; Tag ; jour|journée ; giorno|giornata ; 天|日
+أسبوع ; week ; Woche ; semaine ; settimana ; 星期|周|礼拜
+شهر ; month ; Monat ; mois ; mese ; 月|月份
+سنة ~|عام ; year ; Jahr ; an|année ; anno ; 年
+الصبح|صباح ; morning ; Morgen ; matin ; mattina|mattino ; 早上|早晨|上午
+الليل|ليل ; night ; Nacht ; nuit ; notte ; 晚上|夜|夜晚
+الجمعة|يوم الجمعة ; Friday ; Freitag ; vendredi ; venerdì ; 星期五|周五
+السبت ; Saturday ; Samstag|Sonnabend ; samedi ; sabato ; 星期六|周六
+الحد|الأحد ; Sunday ; Sonntag ; dimanche ; domenica ; 星期日|星期天|周日
+# ---- verbs
+ياكل|يأكل ; to eat|eat ; essen ; manger ; mangiare ; 吃
+يشرب ; to drink|drink ; trinken ; boire ; bere ; 喝
+ينام ; to sleep|sleep ; schlafen ; dormir ; dormire ; 睡|睡觉
+يصحى|يستيقظ ; to wake up|wake up ; aufwachen|aufstehen ; se réveiller ; svegliarsi ; 起床|醒来|~醒
+يلعب ; to play|play ; spielen ; jouer ; giocare ; 玩|玩耍
+يجري|يركض ; to run|run ; rennen|~laufen ; courir ; correre ; 跑|跑步
+يمشي ; to walk|walk ; gehen|laufen|spazieren ; marcher ; camminare ; 走路|~走
+ينط|يقفز ; to jump|jump ; springen|hüpfen ; sauter ; saltare ; 跳
+يطير ; to fly|fly ; fliegen ; voler ; volare ; 飞
+يعوم|يسبح ; to swim|swim ; schwimmen ; nager ; nuotare ; 游泳
+يقرا|يقرأ ; to read|read ; lesen ; lire ; leggere ; 看书|~读|阅读
+يكتب ; to write|write ; schreiben ; écrire ; scrivere ; 写
+يرسم ; to draw|draw ; zeichnen|malen ; dessiner ; disegnare ; 画|画画
+يغني ; to sing|sing ; singen ; chanter ; cantare ; 唱|唱歌
+يرقص ; to dance|dance ; tanzen ; danser ; ballare ; 跳舞
+يضحك ; to laugh|laugh ; lachen ; rire ; ridere ; 笑
+يعيط|يبكي ; to cry|cry ; weinen ; pleurer ; piangere ; 哭
+يتكلم ; to speak|to talk|speak|talk ; sprechen|reden ; parler ; parlare ; 说话|~说|讲
+يسمع ; to hear|hear|to listen|listen ; hören ; entendre|écouter ; sentire|ascoltare ; 听|听见
+يشوف|يرى ; to see|see ; sehen ; voir ; vedere ; 看见|~看
+يفتح ; to open|open ; öffnen|aufmachen ; ouvrir ; aprire ; 打开|开
+يقفل|يغلق ; to close|close|to shut|shut ; schließen|zumachen ; fermer ; chiudere ; 关上|~关|关闭
+يقعد|يجلس ; to sit|sit|to sit down|sit down ; sitzen|sich setzen ; s'asseoir|être assis ; sedersi|sedere ; 坐|坐下
+يقف ; to stand|stand|to stop|stop|to stand up|stand up ; stehen|aufstehen|anhalten ; se lever|être debout|s'arrêter|se tenir debout ; alzarsi|stare in piedi|fermarsi ; 站|站立|停
+يحب ; to love|love|to like|like ; lieben|mögen ; aimer ; amare|piacere|volere bene ; 爱|喜欢
+يساعد ; to help|help ; helfen ; aider ; aiutare ; 帮助|帮忙
+يغسل ; to wash|wash ; waschen ; laver ; lavare ; 洗
+يطبخ ; to cook|cook ; kochen ; cuisiner|cuire|faire la cuisine ; cucinare ; 做饭|烹饪|煮
+يشتري ; to buy|buy ; kaufen ; acheter ; comprare ; 买
+يدي|يعطي ; to give|give ; geben ; donner ; dare ; 给
+ياخد|يأخذ ; to take|take ; nehmen ; prendre ; prendere ; 拿|取
+يروح|يذهب ; to go|go ; gehen|fahren ; aller ; andare ; 去
+ييجي|يأتي ; to come|come ; kommen ; venir ; venire ; 来
+# ---- adjectives and feelings
+كبير ; big|large ; groß ; grand|gros ; grande ; 大
+صغير ; small|little ; klein ; petit ; piccolo ; 小
+طويل ; long|tall ; lang|groß ; long|grand ; lungo|alto ; 长|高
+قصير ; short ; kurz|klein ; court|petit ; corto|basso ; 短|矮
+سخن|حار ; hot ; heiß ; chaud ; caldo ; 热|烫
+ساقع|بارد ; cold ; kalt ; froid ; freddo ; 冷|凉
+سريع ; fast|quick ; schnell ; rapide|vite ; veloce|rapido ; 快
+بطيء|بطئ ; slow ; langsam ; lent ; lento ; 慢
+جديد ; new ; neu ; nouveau|neuf ; nuovo ; 新
+قديم ; old ; alt ; vieux|ancien ; vecchio|antico ; 旧|老
+حلو ~ ; sweet|nice|beautiful|pretty|good ; süß|schön|gut ; doux|sucré|beau|joli|bon ; dolce|bello|buono ; 甜|好看|漂亮|好
+جميل ; beautiful|pretty ; schön|hübsch ; beau|joli ; bello ; 美丽|~漂亮|好看
+نضيف|نظيف ; clean ; sauber ; propre ; pulito ; 干净
+وسخ|متسخ ; dirty ; schmutzig|dreckig ; sale ; sporco ; 脏
+فرحان|مبسوط|سعيد ; happy|glad ; glücklich|froh ; heureux|content|joyeux ; felice|contento ; 高兴|开心|快乐
+زعلان|حزين ; sad|upset ; traurig ; triste ; triste ; 伤心|难过|悲伤
+خايف ; afraid|scared|frightened ; ängstlich|verängstigt ; effrayé|peureux|qui a peur ; spaventato|impaurito ; 害怕
+تعبان ~|متعب ; tired ; müde ; fatigué ; stanco ; 累
+جعان|جائع ; hungry ; hungrig ; affamé|qui a faim ; affamato|che ha fame ; 饿
+عطشان ; thirsty ; durstig ; assoiffé|qui a soif ; assetato|che ha sete ; 口渴|~渴
+عيان|مريض ; sick|ill ; krank ; malade ; malato|ammalato ; 生病|病了|病
+شاطر ; clever|smart|good ; klug|schlau|gut ; intelligent|malin|doué ; intelligente|~bravo|furbo|~bravo ; 聪明|棒
+# ---- greetings and little words
+أهلا|مرحبا ; hello|hi|welcome ; hallo|willkommen ; bonjour|salut|bienvenue ; ciao|salve|benvenuto ; 你好|欢迎
+شكرا ; thank you|thanks ; danke ; merci ; grazie ; 谢谢
+من فضلك|لو سمحت ; please ; bitte ; s'il vous plaît|s'il te plaît ; per favore|per piacere ; 请
+آسف|متأسف ; sorry ; Entschuldigung|es tut mir leid|sorry ; désolé|pardon ; scusa|mi dispiace|scusi ; 对不起|抱歉
+أيوه|نعم ; yes ; ja ; oui ; sì ; 是的|~是|对
+لأ|لا ; no ; nein ; non ; no ; 不|不是
+مع السلامة|باي ; goodbye|bye ; auf Wiedersehen|tschüss ; au revoir ; arrivederci|ciao ; 再见
+صباح الخير ; good morning ; guten Morgen ; bonjour ; buongiorno|buon giorno ; 早上好|早安
+تصبح على خير|تصبحي على خير ; good night ; gute Nacht ; bonne nuit ; buonanotte|buona notte ; 晚安

@@ -32,9 +32,11 @@ const sentences = JSON.parse(fs.readFileSync(here('./sentences.json'), 'utf8'));
 if (sentences.en.length !== bank.length) throw new Error(`sentences ${sentences.en.length} != words ${bank.length}`);
 const LANGS = ['en', 'de', 'fr', 'it', 'zh'];
 const words = bank.map((r, i) => [r.ar, r.en, r.de, r.fr, r.it, r.zh, r.pinyin, r.emoji, ...LANGS.map((l) => sentences[l][i])]);
+// the everyday words (family, body, food…): checked by test/dictionary_everyday.test.js and ranked first; «also» = other Arabic ways to type it
+const core = csv('./everyday.csv').map((r) => [r.ar, r.en, r.de, r.fr, r.it, r.zh, r.pinyin, r.emoji, r.also]);
 const phrases = csv('./phrases.csv').map((r) => [r.ar, r.en, r.de, r.fr, r.it, r.zh, r.pinyin]);
 
 const out = '// made by tools/dictionary/build_dict_data.mjs\n'
-  + `window.__learnDict=${JSON.stringify({ words, phrases })};\n`;
+  + `window.__learnDict=${JSON.stringify({ words, core, phrases })};\n`;
 fs.writeFileSync(here('../../assets/games/learn_voice/dict_words.js'), out);
-console.log('words', words.length, 'phrases', phrases.length, 'KB', Math.round(Buffer.byteLength(out) / 1024));
+console.log('words', words.length, 'everyday', core.length, 'phrases', phrases.length, 'KB', Math.round(Buffer.byteLength(out) / 1024));

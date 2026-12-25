@@ -29,8 +29,15 @@ export function normLatin(s) {
     .replace(ARTICLE, '');
 }
 
+/** [normAr] that keeps the hamza and ة: «ماما» is not «مأمأ» when both exist. */
+const exactAr = (s) => String(s || '').normalize('NFC').replace(/[\u064B-\u0652\u0670\u0640\u200C-\u200F]/g, '').replace(PUNCT, ' ').trim().replace(/\s+/g, ' ')
+  .replace(/(^| )ال(?=.{2})/g, '$1');
+
+/** Small letters and no article, accents kept: «salé» is not «sale» when both exist. */
+const exactLatin = (s) => String(s || '').normalize('NFC').toLowerCase().replace(/[’‘`´ʼ]/g, "'").replace(PUNCT, ' ').trim().replace(/\s+/g, ' ').replace(ARTICLE, '');
+
 /** Letters only: «ice cream» = «icecream», «aujourd'hui» = «aujourdhui», «arc-en-ciel» = «arc en ciel». */
-const squash = (s) => s.replace(/[\s'/]+/g, '');
+const squash = (s) => (s.includes(' ') || s.includes("'") || s.includes('/') ? s.replace(/[\s'/]+/g, '') : s);
 
 /** Pinyin as typed: no tones (marks or numbers), no spaces or apostrophes, ü = u = v. */
 export function normPinyin(s) {
@@ -122,21 +129,30 @@ export function arabicStems(q) {
  * pinyin for Chinese, the same word in other languages ({ en, de, … }), other written forms of [text], traditional Chinese.
  */
 export function indexEntry(e) {
+  const parts = (s) => [s, String(s || '').replace(/\([^)]*\)/g, ' '), ...String(s || '').split(/[/;,،]/)];
   const own = latinKeys(e.text);
   for (const f of e.forms || []) own.push(...latinKeys(f));
   const alt = [];
-  for (const [lang, word] of Object.entries(e.alt || {})) {
+  for (const [lang, word] of [...Object.entries(e.alt || {}), ...(e.altMore || [])]) {
     if (!word) continue;
-    alt.push([lang, lang === 'zh' ? [word] : latinKeys(word)]);
+    alt.push([lang, lang === 'zh' ? [word] : latinKeys(word), lang === 'zh' ? [] : uniq(parts(word).map(exactLatin))]);
   }
   const ar = [e.ar, ...(e.arAlt || [])].flatMap(arabicKeys);
-  return { ...e, _ar: uniq(ar), _own: uniq(own), _py: e.py ? normPinyin(e.py) : '', _alt: alt };
+  const arExact = uniq([e.ar, ...(e.arAlt || [])].flatMap(parts).map(exactAr));
+  const ownExact = uniq([e.text, ...(e.forms || [])].flatMap(parts).map(exactLatin));
+  return { ...e, _ar: uniq(ar), _own: uniq(own), _py: e.py ? normPinyin(e.py) : '', _alt: alt, _arx: arExact, _ownx: ownExact };
 }
 
 // scores (lower is better): whole word, another form of it, start of the word, start of a later word, inside it
 const EXACT = 0, FORM = 1, START = 2, WORD = 3, INSIDE = 4, NONE = 99;
 /** A match through another language ranks just behind the same kind of match in the section's own language. */
 const OTHER = 0.5;
+/** Arabic: a whole word that only matches once hamza is ignored ranks just behind one spelled the same way. */
+const LOOSE = 0.1;
+/** Latin: «sucre» typed is not «sucré», «water» is not «to water»: behind a whole word spelled like that in another language. */
+const LOOSE_OWN = 0.6, LOOSE_OTHER = 0.15;
+/** Outside the Chinese section a word that happens to be pinyin («man», «lang», «si») comes after real words. */
+const PINYIN_ELSEWHERE = 0.75;
 
 function rankKeys(keys, q, joined, stems, inside) {
   let best = NONE;
@@ -184,22 +200,29 @@ export function searchHits(entries, query, limit = 60) {
   } else if (AR.test(raw)) {
     const q = normAr(raw), full = foldAr(raw);
     if (!q) return [];
-    const stems = arabicStems(q);
-    score = (e) => [Math.min(rankKeys(e._ar, q, squash(q), stems, true), rankKeys(e._ar, full, squash(full), [], false)), 'ar'];
+    const stems = arabicStems(q), exact = exactAr(raw), joined = squash(q);
+    score = (e) => {
+      const r = Math.min(rankKeys(e._ar, q, joined, stems, true), full === q ? NONE : rankKeys(e._ar, full, squash(full), [], false));
+      return [r === EXACT && !e._arx.includes(exact) ? LOOSE : r, 'ar'];
+    };
   } else {
     const q = normLatin(raw);
     if (!q) return [];
-    const joined = squash(q), stems = latinStems(q), py = normPinyin(raw);
+    const joined = squash(q), stems = latinStems(q), py = normPinyin(raw), exact = exactLatin(raw);
+    const same = (keys) => keys.includes(exact) || (exact.startsWith('to ') && keys.includes(exact.slice(3)));
     score = (e) => {
       let r = rankKeys(e._own, q, joined, stems, true), via = 'own';
+      if (r === EXACT && !same(e._ownx)) r = LOOSE_OWN;
       if (e._py && py) {
-        const p = e._py === py ? EXACT : e._py.startsWith(py) ? START : py.length >= 3 && e._py.includes(py) ? INSIDE : NONE;
+        let p = e._py === py ? EXACT : e._py.startsWith(py) ? START : py.length >= 3 && e._py.includes(py) ? INSIDE : NONE;
+        if (!HAN.test(e.text)) p += PINYIN_ELSEWHERE;
         if (p < r) { r = p; via = 'py'; }
       }
-      for (const [lang, keys] of e._alt) {
+      for (const [lang, keys, spelled] of e._alt) {
         if (lang === 'zh' || r <= EXACT) continue;
         let a = rankKeys(keys, q, joined, stems, false);
         if (a === START && q.length < 3) a = NONE;
+        if (a === EXACT && !same(spelled)) a = LOOSE_OTHER;
         if (a + OTHER < r) { r = a + OTHER; via = lang; }
       }
       return [r, via];
@@ -207,8 +230,18 @@ export function searchHits(entries, query, limit = 60) {
   }
   const hits = [];
   for (const e of entries) { const [r, via] = score(e); if (r < NONE) hits.push({ e, score: r, via }); }
-  hits.sort((a, b) => a.score - b.score || a.e.text.length - b.e.text.length);
+  // equal matches: the everyday word first (tools/dictionary/everyday.csv), then the shorter one
+  hits.sort((a, b) => a.score - b.score || (a.e.core ? 0 : 1) - (b.e.core ? 0 : 1) || a.e.text.length - b.e.text.length);
   return hits.slice(0, limit);
+}
+
+/** An imported word goes behind every whole-word match of the app (also one through another language), ahead of anything weaker. */
+const BIG_BEHIND = 0.55;
+/** The app's hits and the imported dictionary's in one list: the better match first, the app's own word first when they are as good. */
+export function mergeHits(own, big) {
+  const at = (h, extra) => h.score + extra;
+  return [...own.map((h, i) => [at(h, 0), i, h]), ...big.map((h, i) => [at(h, BIG_BEHIND), own.length + i, h])]
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]).map((x) => x[2]);
 }
 
 /** The matching entries only. */

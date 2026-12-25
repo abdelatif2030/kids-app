@@ -38,7 +38,7 @@ function parseCsv(text) {
 }
 
 const items = []; // [type, lang, text], most important first: words, then phrases, then sentences
-w.__learnDict.words.forEach((r) => LANGS.forEach((l, i) => items.push(['word', l, r[i]])));
+[...(w.__learnDict.core || []), ...w.__learnDict.words].forEach((r) => LANGS.forEach((l, i) => items.push(['word', l, r[i]])));
 w.__learnDict.phrases.forEach((r) => LANGS.forEach((l, i) => items.push(['phrase', l, r[i]])));
 const [, , out, sentences] = process.argv;
 if (sentences) {

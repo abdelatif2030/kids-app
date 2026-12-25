@@ -77,3 +77,11 @@ Engine: Bergamot (on the device) with 10 Mozilla models: ar, de, fr, it, zh each
 Two problems found that stop it working on a phone (not fixed here, they are outside the dictionary files):
 1. The R2 bucket's CORS rule allows only the demo site, so the app's pages (`http://127.0.0.1:<port>`) cannot fetch the models. Same for the big dictionary files.
 2. `lib/games/web_games/game_server.dart` takes a random port at every app start, so the page's origin changes and IndexedDB is empty again: the models would be downloaded again each time, and the old copies would stay on the phone. A fixed first-choice port would fix it.
+
+## Everyday words and ranking (2026-12-25)
+
+- `tools/dictionary/everyday.csv`: hand-made (machine-written, not reviewed by a person) rows for family, body, food, animals, home, school, verbs, adjectives and greetings. `ar` is Egyptian; `also` holds other accepted ways to type it. These words rank first.
+- `game_src/learn_games/test/dict_everyday.txt` + `test/dictionary_everyday.test.js`: 316 words typed in every language, in every section; the right word must come first. Words added there need a row in the bank or in `everyday.csv`.
+- Order of results: a whole word in the section's language, then a whole word of the app through another language, then imported whole words, then forms (plurals, verbs) and beginnings. Pinyin outside the Chinese section comes after real words.
+- The build now also: skips what `everyday.csv` already says, keeps up to two extra Standard Arabic words as search keys (column 12 of a row), drops translations that do not fit the part of speech or are notes, attaches an Egyptian word found by English meaning to the first sense only, and keeps common words that have Arabic alone.
+- The latest build is in `D:\dev-work\dict_dist2` (`node tools/dictionary/build_big_dict.mjs D:/dev-cache/dict_raw D:/dev-work/dict_dist2`). It is **not uploaded**; the live files under `dict/v1` are the older build.
