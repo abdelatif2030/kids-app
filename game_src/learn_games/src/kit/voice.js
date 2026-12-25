@@ -24,7 +24,19 @@ export function clipId(text, lang) {
 }
 
 // The Chinese clips are never bundled (app size): they are streamed from the owner's storage on every platform.
-const REMOTE = { zh: 'https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev/learn_voice/' };
+const REMOTE_ROOT = 'https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev/learn_voice/';
+const REMOTE = { zh: REMOTE_ROOT };
+
+// Newer recordings of the other languages are not bundled either (app size rule 2026-12-24): manifest.js lists their ids in
+// window.__learnVoice._remote and only those are streamed; the older clips stay inside the app and work offline.
+let remoteSets = null, remoteFrom = null;
+function isRemote(lang, name) {
+  const list = typeof window !== 'undefined' && window.__learnVoice && window.__learnVoice._remote;
+  if (!list) return false;
+  if (list !== remoteFrom) { remoteFrom = list; remoteSets = {}; }
+  remoteSets[lang] ||= new Set(list[lang] || []);
+  return remoteSets[lang].has(name);
+}
 
 // A tiny silent clip: played once inside a tap so that phones let this page start sounds later without a tap.
 const SILENT = 'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
@@ -173,7 +185,7 @@ export class Voice {
     a.onended = () => { if (this.tok === token && this.audio === a) { this.audio = null; this._next(); } };
     a.onerror = () => { if (this.tok === token && this.audio === a) { this.audio = null; this._next(); } }; // a clip that cannot load: silent, never the device voice
     this.onTalk(2.5);
-    try { a.src = `${(window.__learnVoiceBases && window.__learnVoiceBases[text.lang]) || window.__learnVoiceBase || REMOTE[text.lang] || this.dir}${text.lang}/${this._clipName(text)}.mp3`; } catch (_) { /* fine */ } // the hosted demo sets window.__learnVoiceBase (in manifest.js) to the R2 bucket; a store build sets window.__learnVoiceBases = {lang: url} for the languages it does not bundle (Arabic stays inside the app)
+    try { const name = this._clipName(text); a.src = `${(window.__learnVoiceBases && window.__learnVoiceBases[text.lang]) || window.__learnVoiceBase || (isRemote(text.lang, name) ? REMOTE_ROOT : REMOTE[text.lang] || this.dir)}${text.lang}/${name}.mp3`; } catch (_) { /* fine */ } // the hosted demo sets window.__learnVoiceBase (in manifest.js) to the R2 bucket; a store build sets window.__learnVoiceBases = {lang: url} for the languages it does not bundle (Arabic stays inside the app)
     const run = this.run;
     const p = a.play();
     if (p && p.catch) {
