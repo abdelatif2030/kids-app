@@ -1,7 +1,7 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var C,A={abp:function abp(d,e){this.a=d
+$__dart_deferred_initializers__.current=function(a,b,c,$){var C,A={abP:function abP(d,e){this.a=d
 this.b=e},
-c9G(d){var y
+cbM(d){var y
 A:{if("p_hello"===d){y=$.l().a==="ar"?"\u0645\u0631\u062d\u0628\u0627\u064b! \ud83d\udc4b":"Hello! \ud83d\udc4b"
 break A}if("p_miss"===d){y=$.l().a==="ar"?"\u0648\u062d\u0634\u062a\u0646\u064a!":"I miss you!"
 break A}if("p_love"===d){y=$.l().a==="ar"?"\u0628\u062d\u0628\u0643 \u2764":"I love you \u2764"
@@ -18,11 +18,11 @@ break A}if("p_hug"===d){y=$.l().a==="ar"?"\u0623\u0631\u0633\u0644 \u0644\u0643 
 break A}y=""
 break A}return y}},B
 C=c[0]
-A=a.updateHolder(c[17],A)
-B=c[23]
-A.abp.prototype={
+A=a.updateHolder(c[18],A)
+B=c[24]
+A.abP.prototype={
 G(){return"CallFrom."+this.b}}
 var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
-y(A.abp,C.pC)})();(function constants(){B.eH=new A.abp(0,"parent")
-B.kx=new A.abp(1,"relative")})()};
-(a=>{a["8nksp4KRKAei4Lw4Bogo/gENHv0="]=a.current})($__dart_deferred_initializers__);
+y(A.abP,C.pM)})();(function constants(){B.eN=new A.abP(0,"parent")
+B.kI=new A.abP(1,"relative")})()};
+(a=>{a["mAcUzB2niSagm0VTiEvWlvQhWYo="]=a.current})($__dart_deferred_initializers__);
