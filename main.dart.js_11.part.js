@@ -148,7 +148,7 @@ return B.c(B.aK(),$async$nZ)
 case 2:s=e
 r=B.a([],y.k)
 q=v.a
-if(q==null)q=C.Rg
+if(q==null)q=C.Rf
 u=q.length
 t=0
 for(;t<q.length;q.length===u||(0,B.y)(q),++t)r.push(q[t].cz())
@@ -178,14 +178,14 @@ return B.j($async$US,w)},
 JL(d,e,f,g,h,i,j){return this.beu(d,e,f,g,h,i,j)},
 beu(d,e,f,g,h,i,j){var x=0,w=B.k(y.r),v,u=this,t,s,r,q,p,o,n,m,l
 var $async$JL=B.f(function(k,a0){if(k===1)return B.h(a0,w)
-for(;;)switch(x){case 0:if(i==="voice")throw B.p(C.anS)
+for(;;)switch(x){case 0:if(i==="voice")throw B.p(C.anR)
 t=E.ca1(i,d)
 if(t!=null)throw B.p(E.oF(t,!1))
 x=3
 return B.c(u.tx(),$async$JL)
 case 3:s=a0
 r=J.aD(s)
-if(r.gA(s)>=50)throw B.p(C.anT)
+if(r.gA(s)>=50)throw B.p(C.anS)
 q=Date.now()
 p=D.h.hT(q,36)
 o=D.h.hT(u.c++,36)
@@ -421,11 +421,11 @@ C.p7=new A.IF(2,"online")
 C.a7H=new A.IF(3,"unverified")
 C.Hs=new B.Cr(2,"active")
 C.Ij=new B.a7(16,12,16,12)
-C.anS=new E.jd("voice messages are not queued",!1)
-C.anT=new E.jd("too many messages are waiting",!1)
+C.anR=new E.jd("voice messages are not queued",!1)
+C.anS=new E.jd("too many messages are waiting",!1)
 C.JM=new B.ae(983339,"MaterialIcons",!1)
-C.Rg=x([],y.g)
+C.Rf=x([],y.g)
 C.iL=new B.C(!0,null,null,null,null,null,null,D.bO,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cO5","BD",()=>new A.adJ($.a9()))
 x($,"cU1","cbc",()=>B.a([A.uY("games",new A.bYU(),C.wq,new A.bYV(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.uY("letters",new A.bYW(),C.ED,new A.bZ5(),"lib/literacy, lib/library/vocab.dart; audio via flutter_tts (offline availability depends on installed voices: not verified on a device)"),A.uY("stories",new A.bZ6(),C.ED,new A.bZ7(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.uY("studio",new A.bZ8(),C.wq,new A.bZ9(),"lib/studio: FamilyGallery in shared_preferences"),A.uY("parent",new A.bZa(),C.wq,new A.bZb(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.uY("videos",new A.bZc(),C.p7,new A.bYX(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.uY("chat",new A.bYY(),C.p7,new A.bYZ(),"lib/family/firebase_family_repository.dart (Firestore)"),A.uY("calls",new A.bZ_(),C.p7,new A.bZ0(),"lib/family/call_*: WebRTC + Firestore signalling"),A.uY("teachers",new A.bZ1(),C.p7,new A.bZ2(),"lib/teachers_*, firebase_repository.dart"),A.uY("web",new A.bZ3(),C.a7H,new A.bZ4(),"No service worker offline test performed")],B.a2("v<abr>")))})()};
-(a=>{a["qsM52RQIzm3FD41e0qRgssl48kU="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["he+RvdG4lm4VP3hc2HIvSa7dJtI="]=a.current})($__dart_deferred_initializers__);
