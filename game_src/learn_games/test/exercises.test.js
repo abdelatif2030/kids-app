@@ -81,7 +81,9 @@ test('every level with exercises keeps eight rounds, can be finished at every ag
       assert.equal(new Set(round.options.map((o) => o.id)).size, round.options.length, `${lv.id} ${age} ${s}: ids`);
       if (!isExercise(round)) continue;
       assert.ok(i >= 2 && age >= 4, `${lv.id} ${age}: exercise at round ${i}`);
-      if (round.pairs) {
+      if (round.memory) {
+        assert.equal(round.options.length, round.memory.length * 2); // the memory board has its own tests (more_exercises.test.js)
+      } else if (round.pairs) {
         made.match++;
         assert.equal(round.options.length, 4);
         assert.equal(new Set(round.options.filter((o) => o.kind === 'thing').map((o) => o.thing)).size, 2);
