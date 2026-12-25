@@ -9,6 +9,7 @@ import '../journey/models.dart';
 import '../l10n/strings.dart';
 import 'book_library.dart';
 import 'book_new_layout.dart';
+import 'picture_story_screens.dart';
 
 /// The 90 new stories (Muse, `assets/book_stories_90/library.json`): eight sections. Owner decision 2026-11-29: they live inside the stories island
 /// behind a small choice screen («حكاياتنا الدينية» = the 62 stories, «حواديت جديدة» = these). These screens are drawn in code until Muse's pictures
@@ -159,16 +160,23 @@ class BookChooseScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         body: SafeArea(
-          child: PictureStage(
-            key: const ValueKey('book_choose'),
-            asset: kChooseAsset,
-            aspect: kNewPictureAspect,
-            spots: [
-              _backSpot(context),
-              _spotOf('religious', kChooseReligious, tr2('حكاياتنا الدينية', 'Our religious stories'), () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => BookHubScreen(child: child))), const ValueKey('book_choose_religious')),
-              _spotOf('new', kChooseNew, tr2('حواديت جديدة', 'New tales'), () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => NewBookHubScreen(child: child, sections: sections))), const ValueKey('book_choose_new')),
-            ],
-          ),
+          child: Stack(children: [
+            Positioned.fill(
+              child: PictureStage(
+                key: const ValueKey('book_choose'),
+                asset: kChooseAsset,
+                aspect: kNewPictureAspect,
+                spots: [
+                  _backSpot(context),
+                  _spotOf('religious', kChooseReligious, tr2('حكاياتنا الدينية', 'Our religious stories'), () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => BookHubScreen(child: child))), const ValueKey('book_choose_religious')),
+                  _spotOf('new', kChooseNew, tr2('حواديت جديدة', 'New tales'), () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => NewBookHubScreen(child: child, sections: sections))), const ValueKey('book_choose_new')),
+                ],
+              ),
+            ),
+            // The picture has two islands; the picture stories get their own button in the free corner beside the title sign
+            // (the painted back arrow is in the other one).
+            Positioned(top: 8, right: 8, child: PictureStoriesButton(child: child)),
+          ]),
         ),
       );
 }

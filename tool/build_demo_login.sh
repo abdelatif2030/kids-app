@@ -13,7 +13,7 @@ flutter build web --release --no-wasm-dry-run --no-web-resources-cdn -o "$out" \
   --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
   --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID" \
   --dart-define=FIREBASE_AUTH_DOMAIN="$FIREBASE_AUTH_DOMAIN" \
-  --dart-define=LESSONS_BASE_URL="${LESSONS_BASE_URL:-}" ${EXTRA_DART_DEFINES:-}
+  --dart-define=LESSONS_BASE_URL="${LESSONS_BASE_URL:-}" ${STORIES_BASE_URL:+--dart-define=STORIES_BASE_URL="$STORIES_BASE_URL"} ${EXTRA_DART_DEFINES:-}
 cp tool/headers_login "$out/_headers"
 # Start downloading the Firebase scripts at once, while the big app files download (the app would otherwise fetch them one
 # after another only after it has started, and the first screen waits for them). Same files and version the plugin loads
@@ -25,6 +25,10 @@ if [ -n "${LESSONS_BASE_URL:-}" ]; then
   host="$(printf '%s' "$LESSONS_BASE_URL" | sed -E 's#^(https?://[^/]+).*#\1#')"
   sed -i -E "s#media-src 'self'#media-src 'self' $host#; s#img-src 'self'#img-src 'self' $host#; s#connect-src 'self'#connect-src 'self' $host#" "$out/_headers"
 fi
+# The picture stories' pages stream from the media storage (lib/stories/picture_stories.dart): allow it for pictures.
+ps="${STORIES_BASE_URL:-https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev}"
+ps="$(printf '%s' "$ps" | sed -E 's#^(https?://[^/]+).*#\1#')"
+sed -i -E "s#img-src 'self'#img-src 'self' $ps#; s#connect-src 'self'#connect-src 'self' $ps#" "$out/_headers"
 # Learn-world voice clips come from the R2 bucket (docs/LEARNING_MASTER_PLAN_V2.md, D4): Cloudflare Pages allows 20,000 files per deploy.
 # The clips are NOT shipped in the demo: window.__learnVoiceBase (appended to manifest.js) points the game at the bucket, the CSP allows that host
 # for media, and the local clip files are removed from the output. Set LEARN_VOICE_R2_URL="" to keep the clips inside the demo.
