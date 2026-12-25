@@ -125,7 +125,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
 
   Future<void> _load() async {
     try {
-      final raw = await (widget.bundle ?? rootBundle).loadString('assets/credits/sounds.json');
+      final raw = await (widget.bundle ?? rootBundle).loadString('assets/credits/sounds.json', cache: false);
       if (!mounted) return;
       setState(() => _sounds = SoundCredit.parse(raw));
     } catch (_) {
