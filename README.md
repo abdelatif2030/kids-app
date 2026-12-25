@@ -24,6 +24,7 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - **Waiting for the owner:** Amr's English series «Sniggleboo» is **not** added: no written consent from Amr, the files are view-only on Amr's Drive, no full portrait versions, no episode 10, no logo.
 - Educational videos: the 32 planned lessons are all made and already in the app.
 - **Third and fourth voice batches** (540 + 500 clips): fun games speak from recordings streamed from storage.
+- **Fifth batch** (500 game questions and answers), published and checked live 10:49: 5733 of 6222 Arabic game sentences now have a clip.
 - **Published and checked live 08:40:** dictionary search, new learning play types, both voice batches, colouring books unchanged at 65 (b16 was added and removed the same morning: it is an archived duplicate of b39).
 - «نطة نطة والأصحاب» has no finished episode (only an intro that failed Instinct's quality check); three cover frames were shown to the owner to choose from.
 - Night log: `docs/NIGHT_PLAN_2026-12-25.md`.
