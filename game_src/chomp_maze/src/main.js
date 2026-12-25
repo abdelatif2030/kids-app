@@ -1,7 +1,7 @@
 // «الأكول» — Chomp Maze. Entry: window.ChompMaze.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// A classic maze chase with ORIGINAL characters: Sunny the round chomper eats every dot while four ghost blobs wander and chase;
-// power fruits make them scared so Sunny can eat them. Swipe (or arrows/WASD) to turn. 8 levels over 4 mazes, easy mode for the
+// Our own look: Sunny, a round furry creature with ears and feet, collects cookies in a maze while four bouncy one-eyed balls
+// chase; a cupcake makes them dizzy so Sunny can bump them home. Swipe (or arrows/WASD) to turn. 12 levels, easy mode for the
 // youngest. 2D canvas, art and sound made in code. No network, no ads, no tracking.
 import { Game as Maze, LEVELS, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
@@ -9,8 +9,8 @@ import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 
 const S = {
   title: ['الأكول', 'Chomp Maze'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], paused: ['استراحة', 'Paused'], resume: ['كمّل', 'Continue'], again: ['تاني', 'Again'],
-  next: ['المرحلة الجاية', 'Next level'], level: ['المرحلة', 'Level'], how: ['اسحب إصبعك عشان تغيّر الاتجاه — كُل كل النقط! الفاكهة بتخوّف الأشباح', 'Swipe to turn: eat every dot! Fruits scare the ghosts'],
-  won: ['خلّصت كل النقط! 🎉', 'All dots eaten! 🎉'], lost: ['خلصت المحاولات.. جرّب تاني!', 'Out of tries.. try again!'], locked: ['خلّص المرحلة اللي قبلها', 'Finish the level before'],
+  next: ['المرحلة الجاية', 'Next level'], level: ['المرحلة', 'Level'], how: ['اسحب إصبعك عشان تغيّر الاتجاه — لِمّ كل البسكوت! الكب كيك بيدوّخ أبو عين', 'Swipe to turn: collect every cookie! A cupcake makes the one-eyed balls dizzy'],
+  won: ['لمّيت كل البسكوت! 🎉', 'All cookies collected! 🎉'], lost: ['خلصت المحاولات.. جرّب تاني!', 'Out of tries.. try again!'], locked: ['خلّص المرحلة اللي قبلها', 'Finish the level before'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], score: ['النقاط', 'Score'], ready: ['استعد!', 'Ready!'],
 };
 const I = makeI18n(S);
@@ -35,7 +35,7 @@ class Sound extends SynthBase {
   setMode(on) { if (!on) { this.setBed(null); this.setTune(null); return; } this.setTune({ tempo: 132, beats: 16, wave: 'square', vol: 0.03, notes: [[0, 57, 1], [1, 60, 1], [2, 64, 1], [3, 60, 1], [4, 55, 1], [5, 59, 1], [6, 62, 1], [7, 59, 1], [8, 57, 1], [9, 60, 1], [10, 64, 1], [11, 69, 1], [12, 67, 1], [13, 64, 1], [14, 60, 2], [0, 33, 2], [4, 31, 2], [8, 33, 2], [12, 36, 2]] }); }
 }
 
-const WALL_COLORS = ['#3a6ae8', '#e8564a', '#7a4ad8', '#2aa88a', '#e88a2a', '#d84a9a', '#2a9ae8', '#7aa82a'];
+const WALL_COLORS = ['#2aa88a', '#e8564a', '#7a4ad8', '#3a6ae8', '#e88a2a', '#d84a9a', '#2a9ae8', '#7aa82a'];
 
 class Game {
   constructor(el, config, post) {
@@ -83,8 +83,8 @@ class Game {
 
   showMenu() {
     this.mode = 'menu'; this.game = new Maze({ level: 0 }); this._clear(); this.sound.setMode(false);
-    const lvs = h('div', { class: 'cm-lvs' }, Array.from({ length: LEVELS }, (_, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i + 1] || 0; return h('button', { class: `cm-lv${lock ? ' lock' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('i', {}, lock ? '🔒' : '🟡'), h('span', {}, I.num(i + 1)), h('span', {}, '⭐'.repeat(st) || '·')); }));
-    this.layer.append(h('div', { class: 'cm-dim' }, h('div', { class: 'cm-card' }, h('div', { class: 'cm-logo' }, '🟡 ', I.t('title')), h('div', { class: 'cm-small' }, I.t('how')), h('div', { class: 'cm-small' }, `🏆 ${I.t('score')}: ${I.num(this.save.best)}`), lvs, h('button', { class: 'cm-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
+    const lvs = h('div', { class: 'cm-lvs' }, Array.from({ length: LEVELS }, (_, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i + 1] || 0; return h('button', { class: `cm-lv${lock ? ' lock' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('i', {}, lock ? '🔒' : '🍪'), h('span', {}, I.num(i + 1)), h('span', {}, '⭐'.repeat(st) || '·')); }));
+    this.layer.append(h('div', { class: 'cm-dim' }, h('div', { class: 'cm-card' }, h('div', { class: 'cm-logo' }, '🍪 ', I.t('title')), h('div', { class: 'cm-small' }, I.t('how')), h('div', { class: 'cm-small' }, `🏆 ${I.t('score')}: ${I.num(this.save.best)}`), lvs, h('button', { class: 'cm-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
     this.hintEl = h('div', { class: 'cm-hint' }); this.layer.append(this.hintEl); this._soundPill();
   }
 
@@ -127,7 +127,7 @@ class Game {
         default: break;
       }
     }
-    const score = `⭐ ${I.num(g.score)}`; const lives = '🟡'.repeat(Math.max(0, g.lives));
+    const score = `⭐ ${I.num(g.score)}`; const lives = '🧡'.repeat(Math.max(0, g.lives));
     if (this.scoreEl.textContent !== score) this.scoreEl.textContent = score;
     if (this.livesEl.textContent !== lives) this.livesEl.textContent = lives;
   }
@@ -135,7 +135,7 @@ class Game {
   _draw() {
     const c = this.g; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const W = this.cw; const H = this.ch;
-    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0a1038'); bg.addColorStop(1, '#241060'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d3a48'); bg.addColorStop(1, '#3a1a5a'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
     const g = this.game; if (!g) return;
     const top = this.u * 18;
     const cell = Math.min(W / (g.w + 0.6), (H - top - this.u * 4) / g.h);
@@ -144,20 +144,17 @@ class Game {
     c.drawImage(this._walls(g, cell, ox, oy), 0, 0, W, H);
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
       const ch = g.map[y][x];
-      if (ch === '.') { c.fillStyle = '#fff4c8'; c.beginPath(); c.arc(ox + (x + 0.5) * cell, oy + (y + 0.5) * cell, cell * 0.1, 0, 6.3); c.fill(); }
-      else if (ch === 'o') { c.font = `${cell * 0.9}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🍒', ox + (x + 0.5) * cell, oy + (y + 0.55) * cell); }
+      if (ch === '.') {
+        const x0 = ox + (x + 0.5) * cell; const y0 = oy + (y + 0.5) * cell;
+        c.fillStyle = '#e8b064'; c.beginPath(); c.arc(x0, y0, cell * 0.14, 0, 6.3); c.fill();
+        c.fillStyle = '#6a3a1a'; c.beginPath(); c.arc(x0 - cell * 0.04, y0 - cell * 0.03, cell * 0.03, 0, 6.3); c.arc(x0 + cell * 0.05, y0 + cell * 0.04, cell * 0.03, 0, 6.3); c.fill();
+      } else if (ch === 'o') { c.font = `${cell * 0.9}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🧁', ox + (x + 0.5) * cell, oy + (y + 0.55) * cell); }
     }
     // ghosts
     for (const gh of g.ghosts) this._ghost(c, gh, ox, oy, cell, g);
-    // the chomper
+    // Sunny: a round furry creature with ears, feet and two big eyes, looking where it walks
     const p = g.pm; const px = ox + (p.x + 0.5) * cell; const py = oy + (p.y + 0.5) * cell;
-    const mouth = (Math.abs(Math.sin(this.clock * 12)) * 0.35 + 0.05) * (p.moving ? 1 : 0.4);
-    const ang = { r: 0, l: Math.PI, u: -Math.PI / 2, d: Math.PI / 2 }[p.dir];
-    const blink = g.invuln > 0 && Math.floor(this.clock * 10) % 2;
-    if (!blink) {
-      c.fillStyle = '#ffe04a'; c.shadowColor = '#ffe04a'; c.shadowBlur = cell * 0.4; c.beginPath(); c.moveTo(px, py); c.arc(px, py, cell * 0.46, ang + mouth * Math.PI, ang + (2 - mouth) * Math.PI); c.closePath(); c.fill(); c.shadowBlur = 0;
-      c.fillStyle = '#1a1a1a'; const ex = px + Math.cos(ang - 1.2) * cell * 0.2; const ey = py + Math.sin(ang - 1.2) * cell * 0.2 - cell * 0.05; c.beginPath(); c.arc(ex, ey, cell * 0.06, 0, 6.3); c.fill();
-    }
+    if (!(g.invuln > 0 && Math.floor(this.clock * 10) % 2)) this._sunny(c, px, py, cell * 0.44, p);
     if (this.ready > 0) { c.fillStyle = '#ffe04a'; c.font = `900 ${cell * 1.2}px Tajawal, system-ui`; c.textAlign = 'center'; c.fillText(I.t('ready'), W / 2, oy + g.h * cell * 0.55); }
   }
 
@@ -176,20 +173,33 @@ class Game {
     return cv;
   }
 
+  _sunny(c, x, y, r, p) {
+    const dot = (dx, dy, rad, col) => { c.fillStyle = col; c.beginPath(); c.arc(x + dx * r, y + dy * r, rad * r, 0, 6.3); c.fill(); };
+    const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[p.dir] || [0, 0];
+    const step = p.moving ? Math.sin(this.clock * 14) * 0.16 : 0;
+    dot(-0.45, 0.82 + step, 0.28, '#c8561a'); dot(0.45, 0.82 - step, 0.28, '#c8561a');
+    dot(-0.68, -0.72, 0.36, '#ff8a2a'); dot(0.68, -0.72, 0.36, '#ff8a2a'); dot(-0.68, -0.72, 0.17, '#ffd0a0'); dot(0.68, -0.72, 0.17, '#ffd0a0');
+    dot(0, 0, 1, '#ff8a2a'); dot(d[0] * 0.15, 0.35 + d[1] * 0.1, 0.55, '#ffd9a8');
+    for (const side of [-0.36, 0.36]) { dot(side + d[0] * 0.14, -0.22 + d[1] * 0.14, 0.26, '#ffffff'); dot(side + d[0] * 0.24, -0.22 + d[1] * 0.24, 0.13, '#241408'); }
+    const open = p.moving ? Math.abs(Math.sin(this.clock * 12)) : 0.25;
+    c.fillStyle = '#7a2410'; c.beginPath(); c.ellipse(x + d[0] * r * 0.2, y + r * (0.34 + d[1] * 0.1), r * 0.2, r * (0.06 + open * 0.16), 0, 0, 6.3); c.fill();
+  }
+
   _ghost(c, gh, ox, oy, cell, g) {
-    if (gh.mode === 'house' && false) return;
-    const x = ox + (gh.x + 0.5) * cell; const y = oy + (gh.y + 0.5) * cell; const r = cell * 0.44;
+    // the chasers: bouncy one-eyed balls with a little antenna; a ball that was bumped floats home as its eye only
+    const x = ox + (gh.x + 0.5) * cell; const r = cell * 0.4;
+    const y = oy + (gh.y + 0.5) * cell - Math.abs(Math.sin(this.clock * 7 + gh.scatter[0] + gh.scatter[1])) * cell * 0.08;
     const scared = g.scared > 0 && !gh.eaten && gh.mode !== 'house';
     const flash = scared && g.scared < 2 && Math.floor(this.clock * 8) % 2;
+    const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[gh.dir] || [0, 0];
     if (gh.mode !== 'eyes') {
-      c.fillStyle = scared ? (flash ? '#ffffff' : '#2a4aff') : gh.color;
-      c.beginPath(); c.arc(x, y - r * 0.1, r, Math.PI, 0); c.lineTo(x + r, y + r * 0.8);
-      for (let k = 0; k < 4; k++) c.lineTo(x + r - (k + 0.5) * (r / 2), y + r * 0.8 + (k % 2 ? 0 : -r * 0.25));
-      c.lineTo(x - r, y + r * 0.8); c.closePath(); c.fill();
+      const col = scared ? (flash ? '#ffffff' : '#9aa0b8') : gh.color;
+      c.strokeStyle = col; c.lineWidth = r * 0.14; c.beginPath(); c.moveTo(x, y - r * 0.8); c.lineTo(x + r * 0.2, y - r * 1.3); c.stroke();
+      c.fillStyle = col; c.beginPath(); c.arc(x + r * 0.2, y - r * 1.3, r * 0.18, 0, 6.3); c.arc(x, y, r, 0, 6.3); c.fill();
     }
-    c.fillStyle = '#fff'; c.beginPath(); c.arc(x - r * 0.35, y - r * 0.15, r * 0.26, 0, 6.3); c.arc(x + r * 0.35, y - r * 0.15, r * 0.26, 0, 6.3); c.fill();
-    c.fillStyle = scared ? '#ff4a4a' : '#1a1aaa'; const d = { l: [-1, 0], r: [1, 0], u: [0, -1], d: [0, 1] }[gh.dir] || [0, 0];
-    c.beginPath(); c.arc(x - r * 0.35 + d[0] * r * 0.1, y - r * 0.15 + d[1] * r * 0.1, r * 0.12, 0, 6.3); c.arc(x + r * 0.35 + d[0] * r * 0.1, y - r * 0.15 + d[1] * r * 0.1, r * 0.12, 0, 6.3); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y - r * 0.1, r * 0.52, 0, 6.3); c.fill();
+    if (scared) { c.strokeStyle = '#4a3a8a'; c.lineWidth = r * 0.12; c.beginPath(); for (let a = 0; a < 12; a += 0.4) c.lineTo(x + Math.cos(a) * a * r * 0.032, y - r * 0.1 + Math.sin(a) * a * r * 0.032); c.stroke(); return; }
+    c.fillStyle = '#1a1a3a'; c.beginPath(); c.arc(x + d[0] * r * 0.2, y - r * 0.1 + d[1] * r * 0.2, r * 0.24, 0, 6.3); c.fill();
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
