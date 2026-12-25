@@ -51,3 +51,8 @@ How (first agent to launch at the reset):
 01:57 owner: EVERY word must end up with a recorded voice, not only the important ones. So: every word, phrase and example added goes on the recording list for Instinct (batches, most important first, with file names); the goal is 100% coverage, and the inventory reports words still without a clip per language. Claude makes no audio and uses no paid generation. The owner was asked whether the phone's voice may be used until a recording arrives: until the owner says yes, unrecorded stays silent.
 
 01:59 sent Instinct the lists of 35,500 missing clips (Drive, «طلبات جديدة»/CLAUDE_WORD_AUDIO_2026-12-25; made by tools/dictionary/missing_clips.mjs). Check at every checkpoint for their reply and batches in «جاهز لكلود كود»; install batches into assets/games/learn_voice/<lang> + manifest and R2 as before. Owner: unrecorded stays silent (decided).
+
+02:15 Instinct had fixed «زين وسلمى» ep1 (GFDL meow -> CC0) and sent the sources CSV. NOT restored yet: the CSV still marks CC BY-SA sounds «needs decision», and eps 8-10 still carry 3 unknown ones. Asked Instinct to replace them (FROM_CLAUDE_TO_INSTINCT_ZS_SOUNDS_2026-12-25.md); owner asked whether to restore before that. When restoring: ep1 = zs_ep01.mp4 (not _OLD), add the CC BY credits screen in the app first, then lessons.json from D:\dev-work\lessons_with_series_1224.json.
+02:15 wave 2 running: dictionary (wt_store, work/dict-1225), fun games (wt_games), learning content (wt_learn).
+
+02:35 second publish verified live (demo-site 28b986ddc).

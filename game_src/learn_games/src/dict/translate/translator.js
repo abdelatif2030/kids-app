@@ -22,10 +22,10 @@ export function route(from, to) {
 }
 
 const HINTS = {
-  en: /\b(the|is|are|i|you|my|want|where|what|this|can|to|and|it|have|do|how)\b/g,
-  de: /\b(der|die|das|ich|du|ist|und|nicht|wo|was|ein|eine|mein|meine|möchte|will|wie|bin|es)\b|[äöüß]/g,
-  fr: /\b(le|la|les|je|tu|est|et|où|que|un|une|mon|ma|veux|c'est|j'ai|des|ne|pas|il|elle)\b|[éèêàçù]/g,
-  it: /\b(il|lo|la|gli|io|sono|è|dove|che|un|una|mio|mia|voglio|non|ho|sto|questo|questa|posso)\b|[òìà]/g,
+  en: /\b(the|is|are|am|i|you|my|we|they|want|where|what|this|can|to|and|it|have|do|how|good|morning|night|hello|thank|thanks|please|like|cat|dog)\b/g,
+  de: /\b(der|die|das|ich|du|wir|ist|bin|und|nicht|wo|was|wie|ein|eine|einen|mein|meine|dein|möchte|will|es|habe|hast|guten|morgen|hallo|danke|bitte|nein|gut|mag|hund|katze)\b|[äöüß]/g,
+  fr: /\b(le|la|les|je|j|tu|nous|est|suis|et|où|que|un|une|mon|ma|veux|voudrais|c'est|j'ai|ai|des|ne|pas|il|elle|bonjour|merci|salut|avec|chat|chien|eau|bien)\b|[éèêâçùœ]/g,
+  it: /\b(il|lo|la|gli|io|sono|sei|sto|è|dove|che|un|una|mio|mia|voglio|vorrei|non|ho|mi|questo|questa|posso|ciao|grazie|buongiorno|buonanotte|tutti|gatto|cane|mamma|mangio|bevo|dorme|gelato|acqua|bene)\b|[òìà]/g,
 };
 
 /** The language typed: Arabic and Chinese by their script; Latin text by common words, `hint` (the chosen language) winning ties. */

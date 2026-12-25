@@ -13,6 +13,8 @@ class GameServer {
   /// Only the games, their shared button pictures and fonts are ever served.
   static const List<String> _roots = ['assets/games/', 'assets/ui/', 'assets/fonts/'];
 
+  static const int kPreferredPort = 47821;
+
   static HttpServer? _server;
   static Future<HttpServer?>? _starting;
   static int _port = 0;
@@ -48,8 +50,10 @@ class GameServer {
   }
 
   static Future<HttpServer?> _bind() async {
-    // the same port as before when possible, so a page that is already open keeps finding its files
-    for (final port in {_port, 0}) {
+    // The same port as before when possible, so a page that is already open keeps finding its files. A fixed first choice
+    // keeps the page's address the same between app runs, so what the web view has downloaded and cached (the offline
+    // translator, up to 100 MB a language) is not downloaded again. Any free port when that one is taken.
+    for (final port in {if (_port != 0) _port, kPreferredPort, 0}) {
       try {
         final server = await HttpServer.bind(InternetAddress.loopbackIPv4, port);
         server.listen(_handle, onError: (_) {});
