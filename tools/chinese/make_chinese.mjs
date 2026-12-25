@@ -17,7 +17,7 @@ const EN = JSON.parse(fs.readFileSync(here('../../game_src/learn_games/src/engli
 const ZH = new Map();
 for (const ln of fs.readFileSync(here('./zh_words.txt'), 'utf8').split('\n')) { if (!ln.trim()) continue; const [i, w, py, g] = ln.split('|'); ZH.set(Number(i), { w: w.trim(), py: py.trim(), g: g.trim() }); }
 
-const sentence = (w, g) => ({ F: `这是我${w}。`, U: `这是${w}。`, C: `这是${w}。`, D: `今天是${w}。`, M: `现在是${w}。`, R: `我${w}。`, P: `球${w}。`, A: `我很${w}。`, A2: `今天很${w}。`, '-': '' })[g] ?? `这是一${g}${w}。`; // numbers need no sentence (review of 2026-12-24)
+const sentence = (w, g) => ({ F: `这是我${w}。`, U: `这是${w}。`, C: `这是${w}。`, D: `今天是${w}。`, M: `现在是${w}。`, R: `我${w}。`, P: `球${w}。`, A: `我很${w}。`, A2: `今天很${w}。`, '-': `这是数字${w}。` })[g] ?? `这是一${g}${w}。`; // numbers: «this is the number ...» (2026-12-25; silent until recorded)
 // Arabic names that must be fuller than in the English list (needs its own Arabic clip)
 const AR_FIX = { 'ringed planet': 'كوكب بحلقة' };
 const rows = [];

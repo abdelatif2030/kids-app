@@ -6,8 +6,8 @@ import { clipId } from '../src/kit/voice.js';
 
 const rnd = () => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; };
 
-test('16 French levels with enough words', () => {
-  assert.equal(FR_LEVELS.length, 16);
+test('22 French levels with enough words', () => {
+  assert.equal(FR_LEVELS.length, 22);
   for (const lv of FR_LEVELS) { assert.ok(poolOfLevel(lv).length >= 5, lv.id); assert.ok(lv.id.startsWith('fr_')); }
 });
 

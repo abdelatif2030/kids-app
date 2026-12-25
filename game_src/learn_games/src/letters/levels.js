@@ -20,6 +20,9 @@ import { COLORS, COLOR_TIERS, COLOR_THINGS, colorPlan, colorChoices, findColorQ,
 import { TIERS, COUNT_TIERS, numberPlan, countPlan, numberWord, findQ, afterQ, beforeQ, BIGGER_Q, SMALLER_Q } from './numbers.js';
 const range0 = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 import MORE_WORDS from './more_words.json' with { type: 'json' };
+// 2026-12-25: hundreds more picture-words (tools/learn_words/make_words.mjs); each has a recorded clip of the word itself
+import WORDS_1225 from './words_1225.json' with { type: 'json' };
+import { lookAlike } from './lookalikes.js';
 import { TOPIC_USE, TOPIC_EXTRA_ITEMS } from './topic_use.js';
 import './topic_use_more.js';
 import { timeQuestions } from './time_level.js';
@@ -109,7 +112,7 @@ export const TOPICS = [
   { id: 't_house', ar: 'ملابسي وبيتي', emoji: '👕', prefixes: ['l', 'h'] },
   { id: 't_jobs', ar: 'مهن حولي', emoji: '👩‍⚕️', prefixes: ['z'] },
   { id: 't_food', ar: 'أكل وحلويات', emoji: '🍞', prefixes: ['o', 'r'] },
-  { id: 't_school', ar: 'مدرستي وموسيقاي', emoji: '✏️', prefixes: ['e', 'm'] },
+  { id: 't_school', ar: 'مدرستي ولعبي', emoji: '✏️', prefixes: ['e', 'm'] },
   { id: 't_bugs', ar: 'حشرات وطيور', emoji: '🐜', prefixes: ['i'] },
   { id: 't_weather', ar: 'الجو والفصول', emoji: '🌦️', prefixes: ['t'] },
   { id: 't_sea', ar: 'عالم البحر', emoji: '🐚', prefixes: ['u', 'b'] },
@@ -119,6 +122,13 @@ export const TOPICS = [
 ];
 for (const t of TOPICS) {
   PICKS[t.id] = { prompt: (it) => `فين ${it.the}؟`, items: [...MORE_WORDS.filter((w) => t.prefixes.some((p) => w.thing.startsWith(`${p}_`))).map((w) => ({ id: w.thing, the: w.the, thing: w.thing })), ...(TOPIC_EXTRA_ITEMS[t.id] || []).filter(([, the]) => isVoiced(`فين ${the}؟`)).map(([th, the]) => ({ id: th, the, thing: th }))] };
+}
+// The words_1225 pictures join their topic (and the two «find it» levels); a picture or a word already there stays once.
+const TOPIC_OF = { kitchen: 't_house', health: 't_house', tools: 't_jobs', sport: 't_school', deen: 't_places', feel: 't_me', fruits: 'fruits', vehicles: 'vehicles' };
+for (const w of WORDS_1225) {
+  const tab = PICKS[TOPIC_OF[w.topic] || `t_${w.topic}`];
+  if (!tab || tab.items.some((x) => x.thing === w.thing || x.the === w.the)) continue;
+  tab.items.push({ id: w.thing, the: w.the, thing: w.thing, word: w.say, age: w.age });
 }
 // a fact whose sentence has no recording yet is not asked (never silent)
 const FACTS = {};
@@ -133,8 +143,8 @@ NEW_ITEMS.t_clock = [...CLOCK_ITEMS, ...HALF_ITEMS, ...QUARTER_ITEMS.filter((it)
 NEW_ITEMS.t_money = MONEY_ITEMS;
 NEW_ITEMS.t_madd = syllableItems('madd', isVoiced);
 NEW_ITEMS.t_tanween = syllableItems('tanween', isVoiced);
-NEW_ITEMS.t_read = readItems(MORE_WORDS, isVoiced);
-NEW_ITEMS.t_touch = exploreItems(MORE_WORDS, isVoiced);
+NEW_ITEMS.t_read = readItems([...MORE_WORDS, ...WORDS_1225], isVoiced);
+NEW_ITEMS.t_touch = exploreItems([...MORE_WORDS, ...WORDS_1225.filter((w) => w.topic !== 'feel')], isVoiced);
 NEW_ITEMS.t_sentence = sentenceItems(FACTS, PICKS, isVoiced);
 NEW_ITEMS.t_tens = TENS_ITEMS;
 NEW_ITEMS.t_times = TIMES_ITEMS;
@@ -166,7 +176,11 @@ export const ALPHABET = ['alef', 'baa', 'taa', 'thaa', 'jeem', 'haa', 'khaa', 'd
 export const WORD_ITEMS = [
   ...LETTERS.map((l, i) => ({ id: l.id, letter: l.id, thing: l.thing, word: l.word, the: null, age: i < 8 ? 3 : i < 16 ? 5 : 6 })),
   ...MORE_WORDS.map((w) => ({ id: `w_${w.id}`, letter: w.letter, thing: w.thing, word: w.word, the: w.the, age: w.age })),
+  // `say` = the recorded word itself, said when the whole sentence has no clip yet
+  ...WORDS_1225.map((w) => ({ id: `w_n_${w.thing}`, letter: w.letter, thing: w.thing, word: w.word, the: w.the, say: w.say, age: w.age })),
 ];
+/** What to say instead of a sentence that has no clip yet: the recorded word (a new word), otherwise nothing changes. */
+export const sayInstead = (q, w, key = 'say') => (w && w.say && !isVoiced(q) ? { [key]: [w.say] } : {});
 export const wordItems = (age) => WORD_ITEMS.filter((w) => w.age <= age);
 export const wordThe = (w) => w.the || WORD_THE[w.id];
 export const wordQ = (w) => `فين ${wordThe(w)}؟`;
@@ -325,7 +339,7 @@ export class LevelPlay {
       const spoken = [isVoiced(BUILD_Q) ? BUILD_Q : null, [word.word, wordThe(word)].find((t) => isVoiced(t))].filter(Boolean);
       return sequenceRound(chars, (ch, i) => letterTile(ch, `B${i}`), r, {
         prompt: `ركّب كلمة ${word.word}`, key: round.key, detail, word: word.word, ghost: age <= 5,
-        show: { type: 'thing', thing }, reward: wordReward(word), ...(spoken.length ? { say: spoken } : { mute: true }),
+        show: { type: 'thing', thing }, reward: wordReward(word), ...sayInstead(wordReward(word), word, 'rewardSay'), ...(spoken.length ? { say: spoken } : { mute: true }),
       });
     };
     const orderNumbers = (round) => {
@@ -701,7 +715,23 @@ export class LevelPlay {
     } else if (mode === 'pick') {
       const tab = PICKS[this.level.table];
       const keyOfItem = (it) => (FACTS[this.level.table] ? `tp:${this.level.table}:${it.id}` : it.thing ? `t:${it.thing}` : `c:${it.id}`); // a topic level remembers its own pictures
-      const next = bag(tab.items.map((x) => x.id), (id) => keyOfItem(tab.items.find((x) => x.id === id)));
+      // the harder new words wait for the older children (an item without an age is for everyone); they still come before a repeat
+      const far = (x) => !!x.age && x.age > Math.max(4, this.age + 1);
+      const near = tab.items.filter((x) => !far(x));
+      const pool0 = near.length >= ROUNDS * 2 ? near : tab.items;
+      const byId = new Map(tab.items.map((x) => [x.id, x]));
+      const rank = (id) => (!mem || mem.score(keyOfItem(byId.get(id))) <= 0 ? (far(byId.get(id)) ? 1 : 0) : 2);
+      let queued = [];
+      const next = () => {
+        if (!queued.length) {
+          const ids = tab.items.map((x) => x.id);
+          const order = mem ? mem.order(ids, (id) => keyOfItem(byId.get(id)), r) : ids.sort(() => r() - 0.5);
+          queued = order.map((id, i) => [rank(id), i, id]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map((x) => x[2]);
+        }
+        return queued.shift();
+      };
+      const apart = (right) => (x) => x.id !== right.id && !lookAlike(x.thing, right.thing);
+      const saying = (q, it) => (it.word && !isVoiced(q) ? { say: [it.word] } : {});
       // one round asks for a GROUP: «فين الفاكهة؟» / «فين الخضار؟» (from age 4) or «فين اللي بيطير؟» (from age 3)
       const tbl = this.level.table;
       let grpSlot = (tbl === 'fruits' && this.age >= 4) || (tbl === 'vehicles' && this.age >= 3) ? 1 + Math.floor(r() * (ROUNDS - 1)) : -1;
@@ -732,7 +762,7 @@ export class LevelPlay {
             drawn.add(`u:${uq}`);
             usedIds.add(ans.id);
             mark(ans.id);
-            const others = pickLow(tab.items.filter((x) => x.thing !== uth), nOpt - 1);
+            const others = pickLow(pool0.filter((x) => x.thing !== uth && !lookAlike(x.thing, uth)), nOpt - 1);
             out.push({ prompt: uq, answer: ans.id, key: `u:${uq}`, options: [ans, ...others].sort(() => r() - 0.5).map((x) => ({ id: x.id, kind: 'thing', thing: x.thing })) });
             continue;
           }
@@ -762,11 +792,11 @@ export class LevelPlay {
             outside = tab.items.filter((x) => !VEHICLE_GROUPS[key].ids.includes(x.id));
           }
           const cands = inGroup.filter((x) => !usedIds.has(x.id));
-          const ans = cands.find(isNew); // only a picture the child has not met yet
+          const ans = cands.find((x) => isNew(x) && !far(x)) || cands.find(isNew); // only a picture the child has not met yet
           if (!ans) { grpSlot = -1; i--; continue; } // nothing left in that group: this round is a plain one
           usedIds.add(ans.id);
           mark(ans.id);
-          const others = pickLow(outside.filter((x) => x.id !== ans.id), nOpt - 1);
+          const others = pickLow(outside.filter((x) => apart(ans)(x) && (!x.age || pool0.includes(x))), nOpt - 1);
           out.push({ prompt: q, answer: ans.id, key: keyOfItem(ans), options: [ans, ...others].sort(() => r() - 0.5).map((x) => ({ id: x.id, kind: 'thing', thing: x.thing })) });
           continue;
         }
@@ -775,8 +805,8 @@ export class LevelPlay {
         usedIds.add(id);
         const it = tab.items.find((x) => x.id === id);
         mark(id);
-        const others = pickLow(tab.items.filter((x) => x.id !== id), nOpt - 1);
-        out.push({ prompt: tab.prompt(it), answer: id, key: keyOfItem(it), options: [it, ...others].sort(() => r() - 0.5).map((x) => (x.hex != null ? { id: x.id, kind: 'color', hex: x.hex } : { id: x.id, kind: 'thing', thing: x.thing })) });
+        const others = pickLow(pool0.filter(apart(it)), nOpt - 1);
+        out.push({ prompt: tab.prompt(it), ...saying(tab.prompt(it), it), answer: id, key: keyOfItem(it), options: [it, ...others].sort(() => r() - 0.5).map((x) => (x.hex != null ? { id: x.id, kind: 'color', hex: x.hex } : { id: x.id, kind: 'thing', thing: x.thing })) });
       }
     } else if (mode === 'time') {
       const qs = timeQuestions().filter((q) => isVoiced(q.prompt)); // a question is asked only once its sentence is recorded
@@ -829,12 +859,12 @@ export class LevelPlay {
         const near = items.filter((x) => tierW(x) <= t); // wrong choices are never harder than the right one
         mark(mode === 'word' ? id : w.letter);
         if (mode === 'word') {
-          const others = pickLow(near.filter((x) => x.id !== id && x.thing !== w.thing), nOpt - 1);
-          out.push({ prompt: wordQ(w), answer: id, key: `t:${w.thing}`, reward: wordReward(w), options: [w, ...others].sort(() => r() - 0.5).map((x) => ({ id: x.id, kind: 'thing', thing: x.thing })) });
+          const others = pickLow(near.filter((x) => x.id !== id && x.thing !== w.thing && !lookAlike(x.thing, w.thing)), nOpt - 1);
+          out.push({ prompt: wordQ(w), ...sayInstead(wordQ(w), w), answer: id, key: `t:${w.thing}`, reward: wordReward(w), ...sayInstead(wordReward(w), w, 'rewardSay'), options: [w, ...others].sort(() => r() - 0.5).map((x) => ({ id: x.id, kind: 'thing', thing: x.thing })) });
         } else {
           const letters = [...new Set(near.map((x) => x.letter))].filter((x) => x !== w.letter);
           const others = pickLow(letters, nOpt - 1);
-          out.push({ prompt: firstQ(w), answer: w.letter, key: `t:${w.thing}`, reward: wordReward(w), show: { type: 'thing', thing: w.thing }, options: [w.letter, ...others].sort(() => r() - 0.5).map((x) => ({ id: x, kind: 'letter', ch: letterById(x).ch })) });
+          out.push({ prompt: firstQ(w), ...sayInstead(firstQ(w), w), answer: w.letter, key: `t:${w.thing}`, reward: wordReward(w), ...sayInstead(wordReward(w), w, 'rewardSay'), show: { type: 'thing', thing: w.thing }, options: [w.letter, ...others].sort(() => r() - 0.5).map((x) => ({ id: x, kind: 'letter', ch: letterById(x).ch })) });
         }
       }
     } else if (mode === 'en') {

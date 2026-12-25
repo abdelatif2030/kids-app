@@ -149,7 +149,8 @@ const ART_FILE = {
 };
 // pictures the owner gave for the other worlds, now also used as words, vehicles and habits (the thing id is the art name)
 import MORE_WORDS from '../letters/more_words.json' with { type: 'json' };
-const EXTRA_ART = [...MORE_WORDS.map((w) => w.thing), 'c_schoolbus', 'c_citybus', 'c_taxi', 'c_tram', 'c_bulldozer', 'h_bike', 'd_jeep', 'd_balloon', 'd_boat', 'd_donkeycart', 'h_towel', 'h_shoes', 'h_toybox', 'h_broom', 'h_bin', 'h_wardrobe', 'h_clock', 'h_wateringcan', 'h_ball', 'h_table', 'h_sink', 'h_bed', 'h_backpack', 'h_toothbrush', 'f_haypile', 'f_eggs'];
+import WORDS_1225 from '../letters/words_1225.json' with { type: 'json' };
+const EXTRA_ART = [...MORE_WORDS.map((w) => w.thing), ...WORDS_1225.map((w) => w.thing), 'c_schoolbus', 'c_citybus', 'c_taxi', 'c_tram', 'c_bulldozer', 'h_bike', 'd_jeep', 'd_balloon', 'd_boat', 'd_donkeycart', 'h_towel', 'h_shoes', 'h_toybox', 'h_broom', 'h_bin', 'h_wardrobe', 'h_clock', 'h_wateringcan', 'h_ball', 'h_table', 'h_sink', 'h_bed', 'h_backpack', 'h_toothbrush', 'f_haypile', 'f_eggs'];
 for (const n of EXTRA_ART) ART_FILE[n] = n;
 // every other picture the app has (animals, foods, places, habits...) can be shown by its own name too; without this a thing that was not listed
 // above fell back to a beach ball (owner 2026-11-18: the crocodile's home and the dinosaur were beach balls)

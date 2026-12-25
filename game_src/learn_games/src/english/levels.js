@@ -5,15 +5,23 @@
 //   * after the answer the short sentence of the pack is heard («This is a cat.») and shown;
 //   * the last rounds of a level ask three of the same words again with different neighbours (the repeat), so a word is met three times.
 // Every word needs a picture / sign the app already has (tools/make_english_data.py): nothing is invented.
-import WORDS from './words.json' with { type: 'json' };
-import DE_WORDS from '../german/words.json' with { type: 'json' };
-import FR_WORDS from '../french/words.json' with { type: 'json' };
-import IT_WORDS from '../italian/words.json' with { type: 'json' };
+import EN_BASE from './words.json' with { type: 'json' };
+import DE_BASE from '../german/words.json' with { type: 'json' };
+import FR_BASE from '../french/words.json' with { type: 'json' };
+import IT_BASE from '../italian/words.json' with { type: 'json' };
 import ZH_WORDS from '../chinese/words.json' with { type: 'json' };
 import { colorOf } from '../letters/colors.js';
 import { numberWord } from '../letters/numbers.js';
+import { lookAlike } from '../letters/lookalikes.js';
+// 2026-12-25: more picture-words for the levels, from words that already have recordings (tools/learn_words/make_lang_rows.mjs)
+import MORE_ROWS from './more_rows.json' with { type: 'json' };
+const WORDS = [...EN_BASE, ...MORE_ROWS.en];
+const DE_WORDS = [...DE_BASE, ...MORE_ROWS.de];
+const FR_WORDS = [...FR_BASE, ...MORE_ROWS.fr];
+const IT_WORDS = [...IT_BASE, ...MORE_ROWS.it];
 
 const pack = (...cats) => (e) => cats.includes(e.cat);
+const BEAD_COLOURS = new Set(['red', 'blue', 'yellow', 'green', 'orange', 'purple', 'pink', 'black', 'white', 'brown']);
 export const EN_LEVELS = [
   { id: 'en_animals', mode: 'en', ar: 'Animals', emoji: '🐶', skill: 'vocab', pick: pack('animals', 'x:animals'), kinds: ['thing'] },
   { id: 'en_first', mode: 'en', ar: 'My first words', emoji: '🍌', skill: 'vocab', pick: pack('picture words', 'toys and fruit (sorting)'), kinds: ['thing'] },
@@ -32,21 +40,25 @@ export const EN_LEVELS = [
   { id: 'en_home', mode: 'en', ar: 'My home', emoji: '🏠', skill: 'vocab', pick: pack('x:home'), kinds: ['thing'] },
   { id: 'en_city', mode: 'en', ar: 'My city and places', emoji: '🏙️', skill: 'vocab', pick: pack('x:city'), kinds: ['thing'] },
   { id: 'en_where', mode: 'en', ar: 'Where is the ball?', emoji: '⚽', skill: 'vocab', pick: pack('places (where is the ball)'), kinds: ['thing'] },
-  { id: 'en_beads', mode: 'en', ar: 'Beads', emoji: '🔴', skill: 'shapes', pick: pack('pattern beads'), kinds: ['thing'] },
+  // a plain colour is a bead too (a red bead, a blue one...), so the level has more than six words
+  { id: 'en_beads', mode: 'en', ar: 'Beads', emoji: '🔴', skill: 'shapes', pick: (e) => e.cat === 'pattern beads' || (e.cat === 'colours' && BEAD_COLOURS.has(e.color)), kinds: ['thing', 'color'] },
   { id: 'en_tens', mode: 'en', ar: 'Big numbers', emoji: '🔟', skill: 'counting', pick: pack('tens to 100'), kinds: ['number'] },
+  { id: 'en_actions', mode: 'en', ar: 'What I do', emoji: '🏃', skill: 'vocab', pick: pack('x:actions'), kinds: ['thing'] },
+  { id: 'en_play', mode: 'en', ar: 'Sport and toys', emoji: '🪁', skill: 'vocab', pick: pack('x:play'), kinds: ['thing'] },
+  { id: 'en_space', mode: 'en', ar: 'Space', emoji: '🪐', skill: 'vocab', pick: pack('x:space'), kinds: ['thing'] },
 ];
 // Arabic names (the child must always see what he enters: the Arabic is the main line of a tile, the language's own name the small one)
 const AR_NAMES = { animals: 'الحيوانات', first: 'أول كلماتي', family: 'أنا وعيلتي', food: 'الأكل الحلو', school: 'الهدوم والمدرسة', world: 'الوظايف والموسيقى والجو', colorful: 'حاجات ملونة', routine: 'يومي',
-  numbers: 'الأرقام', letters: 'الحروف', colors: 'الألوان', shapes: 'الأشكال', time: 'الأيام والشهور', tens: 'الأرقام الكبيرة', around: 'حواليّا', home: 'البيت', city: 'المدينة والأماكن', where: 'الكورة فين؟', beads: 'الخرز' };
+  numbers: 'الأرقام', letters: 'الحروف', colors: 'الألوان', shapes: 'الأشكال', time: 'الأيام والشهور', tens: 'الأرقام الكبيرة', around: 'حواليّا', home: 'البيت', city: 'المدينة والأماكن', where: 'الكورة فين؟', beads: 'الخرز', actions: 'بعمل إيه؟', play: 'رياضة ولعب', space: 'الفضا' };
 for (const l of EN_LEVELS) l.arName = AR_NAMES[l.id.slice(3)];
 // The owner's pictures of the English / German worlds (assets/games/learn_letters/art): a painted backdrop for each level (en_l01.. / de_l01..)
 // and a round badge (en_i0.. / de_i0..). Several levels of the same topic share one.
-const EN_ART = { animals: [1, 0], first: [9, 7], family: [7, 6], food: [5, 4], school: [6, 5], world: [8, 7], colorful: [2, 1], routine: [7, 7], numbers: [3, 2], letters: [9, 8], colors: [2, 1], shapes: [4, 3], time: [8, 7], tens: [3, 2], around: [9, 7], home: [7, 6], city: [8, 7], where: [4, 3], beads: [2, 1] };
-const DE_ART = { animals: [1, 0], first: [9, 8], family: [7, 6], food: [5, 4], school: [6, 5], world: [8, 7], colorful: [2, 1], routine: [7, 6], numbers: [3, 2], letters: [9, 8], colors: [2, 1], shapes: [4, 3], time: [10, 9], tens: [3, 2], around: [9, 8], home: [7, 6], city: [8, 7], where: [4, 3], beads: [2, 1] };
+const EN_ART = { animals: [1, 0], first: [9, 7], family: [7, 6], food: [5, 4], school: [6, 5], world: [8, 7], colorful: [2, 1], routine: [7, 7], numbers: [3, 2], letters: [9, 8], colors: [2, 1], shapes: [4, 3], time: [8, 7], tens: [3, 2], around: [9, 7], home: [7, 6], city: [8, 7], where: [4, 3], beads: [2, 1], actions: [7, 7], play: [9, 7], space: [8, 7] };
+const DE_ART = { animals: [1, 0], first: [9, 8], family: [7, 6], food: [5, 4], school: [6, 5], world: [8, 7], colorful: [2, 1], routine: [7, 6], numbers: [3, 2], letters: [9, 8], colors: [2, 1], shapes: [4, 3], time: [10, 9], tens: [3, 2], around: [9, 8], home: [7, 6], city: [8, 7], where: [4, 3], beads: [2, 1], actions: [7, 6], play: [9, 8], space: [10, 9] };
 for (const l of EN_LEVELS) { const [b, i] = EN_ART[l.id.slice(3)]; l.art = { lang: 'en', bg: `en_l${String(b).padStart(2, '0')}`, icon: `en_i${i}`, map: 'en_map', win: 'en_win' }; }
 // German with Rehlaty: the same levels (same pictures), the German words of docs/GERMAN_WORDLIST.csv. Ids de_*; level names in German.
 const DE_NAMES = { animals: 'Tiere', first: 'Meine ersten Wörter', family: 'Ich und meine Familie', food: 'Lecker essen', school: 'Kleidung und Schule', world: 'Berufe, Musik und Wetter',
-  colorful: 'Bunte Dinge', routine: 'Mein Tag', numbers: 'Zahlen', letters: 'ABC', colors: 'Farben', shapes: 'Formen', time: 'Tage und Monate', tens: 'Große Zahlen', around: 'Um mich herum', home: 'Mein Zuhause', city: 'Meine Stadt', where: 'Wo ist der Ball?', beads: 'Perlen' };
+  colorful: 'Bunte Dinge', routine: 'Mein Tag', numbers: 'Zahlen', letters: 'ABC', colors: 'Farben', shapes: 'Formen', time: 'Tage und Monate', tens: 'Große Zahlen', around: 'Um mich herum', home: 'Mein Zuhause', city: 'Meine Stadt', where: 'Wo ist der Ball?', beads: 'Perlen', actions: 'Was ich mache', play: 'Sport und Spielzeug', space: 'Der Weltraum' };
 export const DE_LEVELS = EN_LEVELS.filter((l) => DE_WORDS.some(l.pick)).map((l) => {
   const k = l.id.slice(3);
   const [b, i] = DE_ART[k];
@@ -55,12 +67,12 @@ export const DE_LEVELS = EN_LEVELS.filter((l) => DE_WORDS.some(l.pick)).map((l) 
   return d;
 });
 // The owner's world pictures of French and Italian: 16 badges in the same order (animals, first words, family, food, school, world, colorful, routine, numbers, letters, colors, shapes, time, where, beads, tens)
-const BADGE = { animals: 0, first: 1, family: 2, food: 3, school: 4, world: 5, colorful: 6, routine: 7, numbers: 8, letters: 9, colors: 10, shapes: 11, time: 12, where: 13, beads: 14, tens: 15, around: 1, home: 2, city: 5 };
+const BADGE = { animals: 0, first: 1, family: 2, food: 3, school: 4, world: 5, colorful: 6, routine: 7, numbers: 8, letters: 9, colors: 10, shapes: 11, time: 12, where: 13, beads: 14, tens: 15, around: 1, home: 2, city: 5, actions: 7, play: 6, space: 12 };
 const worldArt = (l, k, lang) => (BADGE[k] !== undefined ? { ...l.art, lang, icon: `${lang}_i${BADGE[k]}`, map: `${lang}_map`, win: `${lang}_win` } : { ...l.art, lang });
 // French with Rehlaty: the same levels and pictures, the French words of docs/FRENCH_WORDLIST.csv. Ids fr_*. The map / badges / win picture are the English
 // world's until the owner's French pictures arrive (docs/FRENCH_IMAGE_PROMPTS.md).
 const FR_NAMES = { animals: 'Les animaux', first: 'Mes premiers mots', family: 'Moi et ma famille', food: 'Miam miam', school: 'Vêtements et école', world: 'Métiers, musique et météo',
-  colorful: 'Choses de couleur', routine: 'Ma journée', numbers: 'Les chiffres', letters: "L'alphabet", colors: 'Les couleurs', shapes: 'Les formes', time: 'Jours et mois', tens: 'Grands nombres', where: 'Où est la balle ?', beads: 'Les perles', around: 'Autour de moi', home: 'Ma maison', city: 'Ma ville et les lieux' };
+  colorful: 'Choses de couleur', routine: 'Ma journée', numbers: 'Les chiffres', letters: "L'alphabet", colors: 'Les couleurs', shapes: 'Les formes', time: 'Jours et mois', tens: 'Grands nombres', where: 'Où est la balle ?', beads: 'Les perles', around: 'Autour de moi', home: 'Ma maison', city: 'Ma ville et les lieux', actions: 'Les actions', play: 'Sports et jouets', space: "L'espace" };
 export const FR_LEVELS = EN_LEVELS.filter((l) => FR_WORDS.some(l.pick)).map((l) => {
   const k = l.id.slice(3);
   const f = { ...l, id: `fr_${k}`, mode: 'en', lang: 'fr', ar: FR_NAMES[k], words: FR_WORDS, art: worldArt(l, k, 'fr') };
@@ -70,7 +82,7 @@ export const FR_LEVELS = EN_LEVELS.filter((l) => FR_WORDS.some(l.pick)).map((l) 
 // Italian with Rehlaty: the same levels and pictures, the Italian words of docs/ITALIAN_WORDLIST.csv. Ids it_*. The map / badges / win picture are the English
 // world's until the owner's Italian pictures arrive (docs/ITALIAN_IMAGE_PROMPTS.md).
 const IT_NAMES = { animals: 'Gli animali', first: 'Le mie prime parole', family: 'Io e la mia famiglia', food: 'Gnam gnam', school: 'Vestiti e scuola', world: 'Mestieri, musica e tempo',
-  colorful: 'Cose colorate', routine: 'La mia giornata', numbers: 'I numeri', letters: "L'alfabeto", colors: 'I colori', shapes: 'Le forme', time: 'Giorni e mesi', tens: 'Numeri grandi', where: "Dov'è la palla?", beads: 'Le perle', around: 'Intorno a me', home: 'La mia casa', city: 'La mia città e i luoghi' };
+  colorful: 'Cose colorate', routine: 'La mia giornata', numbers: 'I numeri', letters: "L'alfabeto", colors: 'I colori', shapes: 'Le forme', time: 'Giorni e mesi', tens: 'Numeri grandi', where: "Dov'è la palla?", beads: 'Le perle', around: 'Intorno a me', home: 'La mia casa', city: 'La mia città e i luoghi', actions: 'Le azioni', play: 'Sport e giochi', space: 'Lo spazio' };
 export const IT_LEVELS = EN_LEVELS.filter((l) => IT_WORDS.some(l.pick)).map((l) => {
   const k = l.id.slice(3);
   // the owner's Italian-world pictures (2026-11-27): 16 badges in the order of docs/ITALIAN_IMAGE_PROMPTS.md, the sea map and the win picture
@@ -145,7 +157,7 @@ export function englishRounds(level, age, r, mem, nOpt, rounds) {
   const out = [];
   plan.forEach((e, i) => {
     const review = i >= nNew;
-    const sameKind = all.filter((x) => keyOf(x) !== keyOf(e) && kindOf(x) === kindOf(e) && x.w.toLowerCase() !== e.w.toLowerCase());
+    const sameKind = all.filter((x) => keyOf(x) !== keyOf(e) && kindOf(x) === kindOf(e) && x.w.toLowerCase() !== e.w.toLowerCase() && !(x.thing && e.thing && (x.thing === e.thing || lookAlike(x.thing, e.thing))));
     // neighbours that look alike in a picture level (animals with animals): the same pack first, anything of the level otherwise
     const samePack = sameKind.filter((x) => x.cat === e.cat);
     const pool = (samePack.length >= nOpt - 1 ? samePack : sameKind).sort(() => r() - 0.5);

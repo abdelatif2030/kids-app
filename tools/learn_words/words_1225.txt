@@ -1,0 +1,565 @@
+# Extra picture-words for the Arabic learning world (2026-12-25). Every picture was looked at; every word already has a recorded
+# clip of its own. Built by tools/learn_words/make_words.mjs into game_src/learn_games/src/letters/words_1225.json.
+# thing | age | topic | word with vowel marks | «the» (only when it is not ال+word) | «the» with vowel marks
+# topic "-" = the picture is already in a topic level (topic_use.js).
+# --- birds and insects
+y_budgie|5|bugs|بَبَّغَاء صُغَيَّر|الببغاء الصغير|البَبَّغَاء الصُّغَيَّر
+y_canary|5|bugs|كَنَارِي
+y_turkey|4|wild|دِيك رُومِي|الديك الرومي|الدِّيك الرُّومِي
+y_vulture|6|bugs|نِسْر
+y_hoopoe|6|bugs|هُدْهُد
+y_swallow|7|bugs|سُنُونُو
+y_nightingale|6|bugs|بُلْبُل
+y_heron|8|bugs|مَالِك الحَزِين|مالك الحزين|مَالِك الحَزِين
+y_crane|8|bugs|كُرْكِي
+y_cuckoo|8|bugs|وَقْوَاق
+y_cockatoo|8|bugs|كَاكَاتُو
+y_puffin|8|bugs|بَفِن
+y_firefly|5|bugs|يَرَاعَة
+y_cricket|7|bugs|صَرْصُور اللِّيل|صرصور الليل|صَرْصُور اللِّيل
+y_centipede|8|bugs|أُمّ أَرْبَعَة وَأَرْبَعِين|أم أربعة وأربعين|أُمّ أَرْبَعَة وَأَرْبَعِين
+x_pelican|6|bugs|بَجْعَة
+x_stork|7|bugs|لَقْلَق
+x_hummingbird|7|bugs|طَائِر طَنَّان|الطائر الطنان|الطَّائِر الطَّنَّان
+x_woodpecker|6|bugs|نَقَّار الخَشَب|نقار الخشب|نَقَّار الخَشَب
+x_grasshopper|6|bugs|جُنْدُب
+x_wasp|5|bugs|دَبُّور
+x_mosquito|4|bugs|بَعُوضَة
+dragonfly|6|bugs|يَعْسُوب
+caterpillar|4|bugs|يَرَقَة
+mantis|7|bugs|فَرَس النَّبِي|فرس النبي|فَرَس النَّبِي
+ladybug|4|bugs|دَعْسُوقَة
+peacock|5|bugs|طَاوُوس
+owl|3|bugs|بُومَة
+chick|3|bugs|كَتْكُوت
+goose|4|wild|وَزَّة
+# --- wild and farm animals
+y_buffalo|4|wild|جَامُوس
+y_antelope|6|wild|ظَبْي
+y_hyena|5|wild|ضَبُع
+y_skunk|7|wild|ظَرِبَان
+y_lynx|8|wild|وَشَق
+y_orangutan|7|wild|إِنْسَان الغَاب|إنسان الغاب|إِنْسَان الغَاب
+y_lemur|7|wild|لِيمُور
+y_anteater|7|wild|آكِل النَّمْل|آكل النمل|آكِل النَّمْل
+y_mole|7|wild|خُلْد
+y_pony|5|wild|مُهْر
+y_ferret|8|wild|نِمْس
+y_buffalo_calf|7|wild|عِجْل جَامُوس|عجل الجاموس|عِجْل الجَامُوس
+x_squirrel|4|wild|سِنْجَاب
+x_hedgehog|4|wild|قُنْفُذ
+x_deer|4|wild|غَزَال
+x_wolf|4|wild|ذِئْب
+x_hippo|4|wild|فَرَس النَّهْر|فرس النهر|فَرَس النَّهْر
+x_rhino|5|wild|وَحِيد القَرْن|وحيد القرن|وَحِيد القَرْن
+x_kangaroo|4|wild|كَنْغَر
+x_koala|5|wild|كُوَالَا
+x_polar_bear|4|wild|دِبّ قُطْبِي|الدب القطبي|الدِّبّ القُطْبِي
+x_hamster|5|wild|هَامْسْتَر
+x_beaver|6|wild|سَمُّور
+x_raccoon|6|wild|رَاكُون
+x_llama|6|wild|لَامَا
+x_sloth|7|wild|كَسْلَان
+x_meerkat|7|wild|مِيرْكَات
+monkey|3|wild|قِرْد
+panda|4|wild|بَانْدَا
+cheetah|5|wild|فَهْد
+dog|3|wild|كَلْب
+croc|4|wild|تِمْسَاح
+iguana|7|wild|سَحْلِيَّة الكَبِيرَة|السحلية الكبيرة|السَّحْلِيَّة الكِبِيرَة
+trex|5|wild|دِينَاصُور المُفْتَرِس|الديناصور المفترس|الدِّينَاصُور المُفْتَرِس
+triceratops|6|wild|دِينَاصُور أَبُو قُرُون|الديناصور أبو قرون|الدِّينَاصُور أَبُو قُرُون
+stego|7|wild|دِينَاصُور أَبُو شُوك|الديناصور أبو شوك|الدِّينَاصُور أَبُو شُوك
+brachio|7|wild|دِينَاصُور الطَّوِيل|الديناصور الطويل|الدِّينَاصُور الطَّوِيل
+y_pterodactyl|8|wild|تِيرُوصُور
+# --- sea
+y_goldfish|4|sea|سَمَكَة ذَهَبِيَّة|السمكة الذهبية|السَّمَكَة الذَّهَبِيَّة
+y_swordfish|7|sea|أَبُو سِيف|أبو سيف|أَبُو سِيف
+y_sea_lion|7|sea|أَسَد البَحْر|أسد البحر|أَسَد البَحْر
+y_sea_urchin|7|sea|قُنْفُذ البَحْر|قنفذ البحر|قُنْفُذ البَحْر
+y_hermit_crab|8|sea|سَرَطَان النَّاسِك|سرطان الناسك|سَرَطَان النَّاسِك
+y_narwhal|8|sea|حُوت نَارْوَال|حوت الناروال|حُوت النَّارْوَال
+y_piranha|8|sea|بِيرَانَا
+y_coral_reef|8|sea|شُعَاب مَرْجَانِيَّة|الشعاب المرجانية|الشُّعَاب المَرْجَانِيَّة
+x_walrus|7|sea|فَظّ
+x_otter|7|sea|قُضَاعَة
+x_lobster|6|sea|اِسْتَاكُوزَا
+x_shrimp|5|sea|جَمْبَرِي
+x_squid|7|sea|حَبَّار
+shark|4|sea|قِرْش
+# --- fruit and vegetables
+y_mulberry|4|fruits|تُوت
+y_papaya|7|fruits|بَابَايَا
+y_lychee|8|fruits|لِيتْشِي
+y_dragon_fruit|7|fruits|فَاكْهِة التِّنِّين|فاكهة التنين|فَاكْهِة التِّنِّين
+y_prickly_pear|6|fruits|تِين شُوكِي|التين الشوكي|التِّين الشُّوكِي
+y_raisins|5|fruits|زِبِيب
+y_cantaloupe|5|fruits|شَمَّام
+x_grapefruit|7|fruits|جْرِيب فْرُوت|الجريب فروت|الجْرِيب فْرُوت
+x_tangerine|4|fruits|يُوسْفِي
+x_guava|4|fruits|جَوَافَة
+x_lime|6|fruits|لَيْمُون أَخْضَر|الليمون الأخضر|اللَّيْمُون الأَخْضَر
+pineapple|4|fruits|أَنَانَاس
+mango|3|fruits|مَانْجَا
+orange|3|fruits|بُرْتُقَانَة
+strawberry|3|fruits|فَرَاوْلَة
+watermelon|3|fruits|بَطِّيخ
+carrot|3|fruits|جَزَرَة
+y_beetroot|7|fruits|بَنْجَر
+y_turnip|7|fruits|لِفْت
+y_sweet_potato|5|fruits|بَطَاطَا حِلْوَة|البطاطا الحلوة|البَطَاطَا الحِلْوَة
+y_leek|8|fruits|كُرَّات
+y_celery|8|fruits|كَرَفْس
+y_mint|6|fruits|نَعْنَاع
+y_artichoke|7|fruits|خَرْشُوف
+y_taro|7|fruits|قُلْقَاس
+x_spinach|6|fruits|سَبَانِخ
+x_zucchini|5|fruits|كُوسَة
+x_cabbage|5|fruits|كُرُنْب
+x_cauliflower|6|fruits|قَرْنَبِيط
+x_okra|6|fruits|بَامْيَة
+x_green_beans|6|fruits|فَاصُولْيَا
+x_radish|6|fruits|فِجْل
+# --- food and drink
+x_koshari|4|food|كُشَرِي
+x_falafel|4|food|طَعْمِيَّة
+x_fava_beans|4|food|فُول
+x_molokhia|4|food|مُلُوخِيَّة
+x_feteer|5|food|فِطِير
+x_basbousa|5|food|بَسْبُوسَة
+x_kunafa|5|food|كُنَافَة
+x_om_ali|6|food|أُمّ عَلِي|أم علي|أُمّ عَلِي
+x_stuffed_vine_leaves|6|food|مَحْشِي
+x_hummus|6|food|حُمُّص
+x_tahini|6|food|طَحِينَة
+x_rice_pudding|5|food|رُزّ بْلَبَن|الرز باللبن|الرُّزّ بِاللَّبَن
+x_burger|4|food|بُرْجَر
+x_sandwich|4|food|سَانْدْوِتْش
+x_spaghetti|4|food|مَكَرُونَة
+x_french_fries|3|food|بَطَاطِس مَقْلِيَّة|البطاطس المقلية|البَطَاطِس المَقْلِيَّة
+x_salad|4|food|سَلَطَة
+x_butter|5|food|زِبْدَة
+x_yogurt|3|food|زَبَادِي
+x_cake|3|food|تُورْتَة
+x_chocolate|3|food|شُوكُولَاتَة
+x_jam|5|food|مْرَبَّى
+x_sugar|4|food|سُكَّر
+x_salt|4|food|مَلْح
+x_tea|4|food|شَاي
+x_lemonade|4|food|لِيمُونَادَة
+x_cereal|6|food|كُورْن فْلِيكْس|الكورن فليكس|الكُورْن فْلِيكْس
+x_nuts|6|food|مْكَسَّرَات
+x_peanuts|5|food|فُول سُودَانِي|الفول السوداني|الفُول السُّودَانِي
+x_pancake|5|food|فِطِيرَة حِلْوَة|الفطيرة الحلوة|الفِطِيرَة الحِلْوَة
+x_popcorn|4|food|فِشَار
+x_sausage|5|food|سُجُق
+x_tuna|6|food|تُونَة
+x_lentil_soup|6|food|شُورْبِة عَدْس|شوربة العدس|شُورْبِة العَدْس
+x_mango_juice|4|food|عَصِير مَانْجَا|عصير المانجا|عَصِير المَانْجَا
+y_toast|6|food|تُوسْت
+y_croissant|6|food|كْرَوَاسُون
+y_donut|4|food|دُونَات
+y_waffle|7|food|وَافِل
+y_baladi_bread|4|food|عِيش بَلَدِي|العيش البلدي|العِيش البَلَدِي
+y_fried_egg|4|food|بِيضَة مَقْلِيَّة|البيضة المقلية|البِيضَة المَقْلِيَّة
+z_sugarcane_juice|6|food|عَصِير قَصَب|عصير القصب|عَصِير القَصَب
+z_hibiscus_tea|6|food|كَرْكَدِيه
+z_smoothie|8|food|سْمُوذِي
+z_baklava|6|food|بَقْلَاوَة
+z_lentils|7|food|عَدْس
+# --- kitchen
+y_kettle|6|kitchen|غَلَّايَة
+y_frying_pan|4|kitchen|طَاسَة
+y_toaster|7|kitchen|مَحْمَصَة
+y_blender|5|kitchen|خَلَّاط
+y_rolling_pin|7|kitchen|شُوبَك
+y_cutting_board|8|kitchen|لُوح تَقْطِيع|لوح التقطيع|لُوح التَّقْطِيع
+y_teapot|6|kitchen|بَرَّاد شَاي|براد الشاي|بَرَّاد الشَّاي
+y_mug|5|kitchen|مَجّ
+y_ladle|7|kitchen|مَغْرَفَة
+y_apron|7|kitchen|مَرْيَلَة
+x_cup|3|kitchen|كُوبَّايَة
+x_plate|3|kitchen|طَبَق
+x_spoon|3|kitchen|مَعْلَقَة
+x_fork|3|kitchen|شُوكَة
+x_knife|5|kitchen|سِكِّينَة
+x_bottle|5|kitchen|زُجَاجَة
+x_pot|5|kitchen|حَلَّة
+x_fridge|3|kitchen|تَلَّاجَة
+x_oven|5|kitchen|فُرْن
+x_kitchen|4|kitchen|مَطْبَخ
+wa_whisk|7|kitchen|مَضْرَب بِيض|مضرب البيض|مَضْرَب البِيض
+wa_tray|6|kitchen|صِينِيَّة
+wa_jug|6|kitchen|إِبْرِيق
+wa_oil|5|kitchen|زِيت
+wa_flour|6|kitchen|دَقِيق
+wa_lunch_box|6|school|عِلْبِة الأَكْل|علبة الأكل|عِلْبِة الأَكْل
+# --- house
+x_door|3|house|بَاب
+x_window|3|house|شِبَّاك
+x_sofa|3|house|كَنَبَة
+x_bathroom|4|house|حَمَّام
+x_bedroom|5|house|أُوضِة النُّوم|أوضة النوم|أُوضِة النُّوم
+x_roof|6|house|سَطْح
+x_lamp|5|house|أَبَاجُورَة
+x_carpet|4|house|سِجَّادَة
+x_mirror|4|house|مْرَايَة
+x_curtain|6|house|سِتَارَة
+x_key|3|house|مُفْتَاح
+x_soap|3|house|صَابُونَة
+x_comb|4|house|مِشْط
+x_television|3|house|تِلِفِزْيُون
+x_phone|3|house|تِلِيفُون
+x_computer|4|house|كُمْبْيُوتَر
+x_pillow|3|house|مَخَدَّة
+x_blanket|4|house|بَطَّانِيَّة
+x_chair|3|house|كُرْسِي
+x_balcony|5|house|بَلَكُونَة
+x_garage|7|house|جَرَاج
+x_lift|6|house|أَسَانْسِير
+x_hall|6|house|صَالَة
+x_toilet|4|house|تَوَالِيت
+x_shower|5|house|دُشّ
+x_bathtub|5|house|بَانْيُو
+x_washing_machine|5|house|غَسَّالَة
+x_vacuum_cleaner|6|house|مَكْنَسَة كَهْرَبَا|مكنسة الكهربا|مَكْنَسِة الكَهْرَبَا
+x_iron|6|house|مِكْوَاة
+x_hanger|7|house|شَمَّاعَة
+x_shelf|6|house|رَفّ
+x_drawer|6|house|دُرْج
+x_cupboard|6|house|دُولَاب مَطْبَخ|دولاب المطبخ|دُولَاب المَطْبَخ
+wa_fan|4|house|مَرْوَحَة
+wa_heater|6|house|دَفَّايَة
+wa_tap|4|house|حَنَفِيَّة
+wa_mop|7|house|مُوب
+wa_sponge|6|house|لِيفَة
+wa_radio|6|house|رَادْيُو
+z_money|4|house|فْلُوس
+z_piggy_bank|5|house|حَصَّالَة
+z_wallet|6|house|مَحْفَظَة
+z_coin|7|house|عُمْلَة مَعْدِنِيَّة|العملة المعدنية|العُمْلَة المَعْدِنِيَّة
+z_alarm_clock|6|house|مُنَبِّه
+z_calendar|8|house|تَقْوِيم
+z_light_bulb|5|house|لَمْبَة
+z_magnet|6|house|مَغْنَاطِيس
+z_battery|7|house|بَطَّارِيَّة
+z_trash_can|5|house|صَنْدُوق زِبَالَة|صندوق الزبالة|صَنْدُوق الزِّبَالَة
+z_recycling_bin|8|house|صَنْدُوق إِعَادَة التَّدْوِير|صندوق إعادة التدوير|صَنْدُوق إِعَادِة التَّدْوِير
+z_camera|5|house|كَامِيرَا
+z_keyboard|7|house|كِيبُورْد
+z_remote_control|6|house|رِيمُوت
+z_printer|7|house|طَابِعَة
+# --- clothes and accessories
+x_shorts|4|house|شُورْت
+x_sweater|5|house|سْوِيتَر
+x_boots|4|house|بُوت
+x_sandals|5|house|صَنْدَل
+x_t_shirt|4|house|تِي شِيرْت|التي شيرت|التِّي شِيرْت
+x_coat|6|house|مِعْطَف
+x_belt|6|house|حِزَام
+wa_slippers|3|house|شِبْشِب
+wa_tie|6|house|كَرَافَتَّة
+wa_suit|7|house|بَدْلَة
+wa_swimsuit|6|house|مَايُوه
+wa_button|6|house|زُرَار
+z_sunglasses|5|house|نَضَّارِة شَمْس|نضارة الشمس|نَضَّارِة الشَّمْس
+z_crown|4|house|تَاج
+z_necklace|6|house|عُقْد
+z_hair_clip|6|house|تُوكَة
+z_handbag|6|house|شَنْطِة إِيد|شنطة الإيد|شَنْطِة الإِيد
+# --- me: body, family, health
+x_shoulder|5|me|كِتْف
+x_neck|5|me|رَقَبَة
+x_arm|4|me|دْرَاع
+x_leg|4|me|رِجْل
+x_elbow|6|me|كُوع
+x_back|5|me|ضَهْر
+x_chin|6|me|دَقْن
+x_cheek|5|me|خَدّ
+x_eyebrow|7|me|حَاجِب
+x_tongue|4|me|لِسَان
+y_lips|5|me|شَفَايِف
+y_thumb|6|me|إِبْهَام
+y_eyelash|8|me|رِمْش
+wa_fingernail|6|me|ضُفْر
+z_brain|7|me|مُخّ
+z_lungs|8|me|رِئَتَيْن
+z_stomach|8|me|مَعِدَة
+x_aunt|5|me|عَمَّة
+x_cousin|7|me|ابْن العَمّ|ابن العم|ابْن العَمّ
+x_twins|6|me|تَوْأَم
+x_neighbour|6|me|جَار
+z_toothpaste|5|health|مَعْجُون أَسْنَان|معجون الأسنان|مَعْجُون الأَسْنَان
+z_shampoo|4|health|شَامْبُو
+z_tissues|4|health|مَنَادِيل
+z_potty|3|health|قَصْرِيَّة
+z_thermometer|7|health|تِرْمُومِتْر
+z_medicine|5|health|دَوَاء
+z_first_aid_kit|7|health|شَنْطِة إِسْعَاف|شنطة الإسعاف|شَنْطِة الإِسْعَاف
+z_fire_extinguisher|7|health|طَفَّايِة حَرِيق|طفاية الحريق|طَفَّايِة الحَرِيق
+# --- school and music
+wa_chalk|6|school|طَبَاشِير
+wa_student|5|school|تِلْمِيذ
+y_blackboard|5|school|سَبُّورَة
+y_school_bag|4|school|شَنْطِة مَدْرَسَة|شنطة المدرسة|شَنْطِة المَدْرَسَة
+y_pencil_case|6|school|مَقْلَمَة
+y_sharpener|6|school|بَرَّايَة
+y_stapler|8|school|دَبَّاسَة
+y_globe|7|school|كُرَة أَرْضِيَّة|الكرة الأرضية|الكُرَة الأَرْضِيَّة
+y_calculator|7|school|آلَة حَاسِبَة|الآلة الحاسبة|الآلَة الحَاسْبَة
+y_paint_set|6|school|عِلْبِة أَلْوَان|علبة الألوان|عِلْبِة الأَلْوَان
+z_darbuka|6|school|دَرَبُكَّة
+z_xylophone|6|school|إِكْسِيلِيفُون
+z_accordion|8|school|أَكُورْدِيُون
+z_harp|8|school|قِيثَارَة
+z_qanun|8|school|قَانُون
+y_music_box|8|school|عِلْبِة مُوسِيقَى|علبة الموسيقى|عِلْبِة المُوسِيقَى
+# --- tools
+y_hammer|5|tools|شَاكُوش
+y_screwdriver|6|tools|مَفَكّ
+y_saw|6|tools|مُنْشَار
+y_wrench|7|tools|مُفْتَاح رَبْط|مفتاح الربط|مُفْتَاح الرَّبْط
+y_ladder|4|tools|سِلِّم
+y_paint_brush|6|tools|فُرْشَاة دِهَان|فرشاة الدهان|فُرْشَاة الدِّهَان
+y_toolbox|7|tools|صَنْدُوق عِدَّة|صندوق العدة|صَنْدُوق العِدَّة
+y_shovel|6|tools|جَارُوف
+y_rake|7|tools|أَشَّة
+y_magnifying_glass|7|tools|عَدَسَة مُكَبِّرَة|العدسة المكبرة|العَدَسَة المُكَبِّرَة
+wa_drill|8|tools|مِثْقَاب
+wa_axe|7|tools|فَأْس
+wa_pliers|8|tools|زَرَّادِيَّة
+# --- sport and toys
+y_basketball|5|sport|كُرَة السَّلَّة|كرة السلة|كُرِة السَّلَّة
+y_tennis_racket|6|sport|مَضْرَب تِنْس|مضرب التنس|مَضْرَب التِّنْس
+y_swimming|4|sport|سِبَاحَة
+y_skipping_rope|6|sport|حَبْل القَفْز|حبل القفز|حَبْل القَفْز
+y_trophy|5|sport|كَأْس
+y_medal|6|sport|مِيدَالْيَة
+y_goal|5|sport|مَرْمَى
+y_helmet|6|sport|خُوذَة
+y_skateboard|6|sport|لُوح تَزَلُّج|لوح التزلج|لُوح التَّزَلُّج
+y_running_shoes|6|sport|حِذَاء رِيَاضِي|الحذاء الرياضي|الحِذَاء الرِّيَاضِي
+y_doll|3|sport|عَرُوسَة
+y_jigsaw_puzzle|5|sport|بَازِل
+y_rocking_horse|5|sport|حُصَان هَزَّاز|الحصان الهزاز|الحُصَان الهَزَّاز
+y_spinning_top|7|sport|نَحْلَة لِعْبَة|النحلة اللعبة|النَّحْلَة اللِّعْبَة
+y_kite_toy|4|sport|طَيَّارِة وَرَق|الطيارة الورق|الطَّيَّارَة الوَرَق
+y_drum_toy|5|sport|طَبْلَة لِعْبَة|الطبلة اللعبة|الطَّبْلَة اللِّعْبَة
+wa_gymnastics|8|sport|جُمْبَاز
+wa_volleyball|7|sport|كُورَة طَايْرَة|الكورة الطايرة|الكُورَة الطَّايْرَة
+wa_cycling|6|sport|رُكُوب العَجَل|ركوب العجل|رُكُوب العَجَل
+wa_skating|7|sport|تَزَلُّج
+wa_karate|6|sport|كَارَاتِيه
+wa_yoga|7|sport|يُوجَا
+wa_bowling|7|sport|بُولِينْج
+x_yo_yo|4|sport|يُويُو
+x_toy_blocks|3|sport|مُكَعَّبَات
+z_slide|3|sport|زِحْلِيقَة
+z_sandcastle|5|sport|قَلْعِة رَمْل|قلعة الرمل|قَلْعِة الرَّمْل
+# --- jobs
+wa_judge|7|jobs|قَاضِي
+wa_soldier|6|jobs|جُنْدِي
+wa_postman|7|jobs|سَاعِي البَرِيد|ساعي البريد|سَاعِي البَرِيد
+wa_electrician|8|jobs|كَهْرَبَائِي
+wa_plumber|7|jobs|سَبَّاك
+wa_hairdresser|7|jobs|كُوَافِير
+wa_footballer|5|jobs|لَاعِب كُورَة|لاعب الكورة|لَاعِب الكُورَة
+wa_lawyer|8|jobs|مُحَامِي
+wa_sailor|7|jobs|بَحَّار
+x_baker|5|jobs|خَبَّاز
+x_dentist|5|jobs|دُكْتُور أَسْنَان|دكتور الأسنان|دُكْتُور الأَسْنَان
+x_mechanic|7|jobs|مِيكَانِيكِي
+x_waiter|7|jobs|جَرْسُون
+x_captain|6|jobs|قُبْطَان
+x_scientist|7|jobs|عَالِم
+x_astronaut|5|jobs|رَائِد فَضَاء|رائد الفضاء|رَائِد الفَضَاء
+x_gardener|6|jobs|جْنَايْنِي
+x_fisherman|6|jobs|صَيَّاد سَمَك|صياد السمك|صَيَّاد السَّمَك
+x_shopkeeper|6|jobs|بَقَّال
+x_tailor|7|jobs|خَيَّاط
+x_vet|7|jobs|دُكْتُور بِيطَرِي|الدكتور البيطري|الدُّكْتُور البِيطَرِي
+z_police_officer|4|jobs|ضَابِط شُرْطَة|ضابط الشرطة|ضَابِط الشُّرْطَة
+z_engineer|6|jobs|مُهَنْدِس
+z_artist|6|jobs|فَنَّان
+z_carpenter|6|jobs|نَجَّار
+z_cashier|7|jobs|كَاشِير
+# --- places and Egypt
+x_park|4|places|جْنِينَة
+x_zoo|4|places|حَدِيقَة الحَيَوَان
+x_farm|4|places|مَزْرَعَة
+x_beach|4|places|شَاطِئ
+x_market|4|places|سُوق
+x_mosque|4|places|جَامِع
+x_church|5|places|كِنِيسَة
+x_library|6|places|مَكْتَبَة
+x_bakery|5|places|مَخْبَز
+x_shop|4|places|مَحَلّ
+x_bank|7|places|بَنْك
+x_airport|5|places|مَطَار
+x_train_station|6|places|مَحَطِّة قَطْر|محطة القطر|مَحَطِّة القَطْر
+x_street|4|places|شَارِع
+x_traffic_light|4|places|إِشَارِة مُرُور|إشارة المرور|إِشَارِة المُرُور
+x_river|5|places|نَهْر
+x_sea|3|places|بَحْر
+x_lake|6|places|بُحَيْرَة
+x_island|6|places|جِزِيرَة
+x_forest|5|places|غَابَة
+x_desert|5|places|صَحْرَا
+x_hill|7|places|تَلّ
+x_sky|4|places|سَمَا
+x_volcano|6|places|بُرْكَان
+x_cave|6|places|كَهْف
+x_waterfall|6|places|شَلَّال
+x_school_gate|7|places|بَوَّابَة المَدْرَسَة|بوابة المدرسة|بَوَّابِة المَدْرَسَة
+x_playground|4|places|مَلْعَب
+x_swimming_pool|5|places|حَمَّام سِبَاحَة|حمام السباحة|حَمَّام السِّبَاحَة
+x_cinema|5|places|سِينِمَا
+x_restaurant|5|places|مَطْعَم
+x_pharmacy|6|places|صَيْدَلِيَّة
+x_supermarket|5|places|سُوبَر مَارْكْت|السوبر ماركت|السُّوبَر مَارْكْت
+x_police_station|7|places|قِسْم الشُّرْطَة|قسم الشرطة|قِسْم الشُّرْطَة
+x_post_office|8|places|مَكْتَب البَرِيد|مكتب البريد|مَكْتَب البَرِيد
+x_museum|7|places|مَتْحَف
+x_stadium|6|places|إِسْتَاد
+wa_hotel|7|places|فُنْدُق
+wa_petrol_station|7|places|مَحَطِّة بَنْزِين|محطة البنزين|مَحَطِّة البَنْزِين
+wa_alexandria|7|places|إِسْكَنْدَرِيَّة|الإسكندرية|الإِسْكَنْدَرِيَّة
+wa_egyptian_pound|6|places|جِنِيه مَصْرِي|الجنيه المصري|الجِنِيه المَصْرِي
+z_the_pyramids|5|places|أَهْرَامَات
+z_the_sphinx|6|places|أَبُو الهُول|أبو الهول|أَبُو الهُول
+z_the_nile|6|places|نَهْر النِّيل|نهر النيل|نَهْر النِّيل
+z_cairo_tower|7|places|بُرْج القَاهِرَة|برج القاهرة|بُرْج القَاهِرَة
+z_pharaoh|6|places|فَرْعُون
+z_mummy|7|places|مُومْيَاء
+z_papyrus|8|places|بَرْدِي
+z_egyptian_flag|5|places|عَلَم مَصْر|علم مصر|عَلَم مَصْر
+z_map|5|places|خَرِيطَة
+z_compass|7|places|بُوصَلَة
+z_mountain|5|places|جَبَل
+# --- farm buildings and animal things
+wa_nest|5|wild|عِشّ
+wa_den|8|wild|عَرِين
+wa_hive|6|wild|خَلِيِّة النَّحْل|خلية النحل|خَلِيِّة النَّحْل
+wa_burrow|7|wild|جُحْر
+wa_stable|8|wild|إِسْطَبْل
+wa_cage|5|wild|قَفَص
+wa_paw|7|wild|كَفّ الحَيَوَان|كف الحيوان|كَفّ الحَيَوَان
+wa_horn|7|wild|قَرْن
+wa_fin|8|sea|زَعْنَفَة
+wa_feather|5|bugs|رِيشَة
+wa_claw|8|wild|مَخْلَب
+wa_tail|5|wild|دِيل
+# --- vehicles
+y_tuk_tuk|3|vehicles|تُوك تُوك|التوك توك|التُّوك تُوك
+y_submarine|6|vehicles|غَوَّاصَة
+y_cable_car|8|vehicles|تِلِفْرِيك
+y_metro|4|vehicles|مَتْرُو
+y_dump_truck|7|vehicles|قَلَّاب
+y_crane_truck|6|vehicles|وِنْش
+y_cement_mixer|7|vehicles|خَلَّاطِة أَسْمَنْت|خلاطة الأسمنت|خَلَّاطِة الأَسْمَنْت
+y_ship|4|vehicles|سَفِينَة
+y_scooter|5|vehicles|سْكُوتَر
+y_tricycle|6|vehicles|دَرَّاجَة بِثَلَاث عَجَلَات
+wa_van|5|vehicles|مِيكْرُوبَاص
+car|3|vehicles|عَرَبِيَّة
+bus|3|vehicles|أُتُوبِيس
+boat|3|vehicles|مَرْكَب
+train|3|vehicles|قَطْر
+helicopter|4|vehicles|هِلِيكُوبْتَر
+tractor_f|4|vehicles|جَرَّار
+# --- nature and weather
+y_daisy|8|weather|أُقْحُوَان
+y_lily|8|weather|زَنْبَق
+y_lotus|8|weather|لُوتَس
+y_palm_tree|5|weather|نَخْلَة
+y_pine_tree|7|weather|شَجَرَة صَنَوْبَر|شجرة الصنوبر|شَجَرِة الصَّنَوْبَر
+y_oak_tree|8|weather|شَجَرَة بَلُّوط|شجرة البلوط|شَجَرِة البَلُّوط
+y_olive_tree|6|weather|شَجَرَة زَيْتُون|شجرة الزيتون|شَجَرِة الزِّيتُون
+y_desert_dune|8|places|كَثِيب
+y_pond|7|weather|بِرْكَة
+wa_storm|6|weather|عَاصِفَة
+wa_fog|6|weather|ضَبَاب
+wa_bush|7|weather|شُجَيْرَة
+z_root|7|weather|جِذْر
+z_seed|6|weather|بِذْرَة
+z_trunk|7|weather|جِذْع
+z_branch|6|weather|فَرْع
+z_chrysalis|8|bugs|شَرْنَقَة
+# --- space
+y_earth|5|space|أَرْض
+y_mars|7|space|مِرِّيخ
+y_jupiter|8|space|مُشْتَرِي
+y_saturn|7|space|زُحَل
+y_galaxy|8|space|مَجَرَّة
+y_telescope|7|space|تِلِسْكُوب
+y_satellite|8|space|قَمَر صِنَاعِي|القمر الصناعي|القَمَر الصِّنَاعِي
+y_shooting_star|7|space|شِهَاب
+# --- Ramadan, Eid and parties
+z_ramadan_lantern|4|deen|فَانُوس رَمَضَان|فانوس رمضان|فَانُوس رَمَضَان
+z_minaret|7|deen|مَئْذَنَة
+z_quran|5|deen|قُرْآن
+z_kaaba|6|deen|كَعْبَة
+z_eid|4|deen|عِيد
+z_present|3|deen|هِدِيَّة
+z_candle|4|deen|شَمْعَة
+z_party_hat|5|deen|طَاقِيِّة حَفْلَة|طاقية الحفلة|طَاقِيِّة الحَفْلَة
+z_greeting_card|7|deen|كَارْت تَهْنِئَة|كارت التهنئة|كَارْت التَّهْنِئَة
+z_fireworks|7|deen|أَلْعَاب نَارِيَّة|الألعاب النارية|الأَلْعَاب النَّارِيَّة
+# --- pictures that are already in a topic level (their «فين ...؟» is recorded), now picture-words too
+b_clown|5|-|سَمَكَة المُهَرِّج|سمكة المهرج|سَمَكِة المُهَرِّج
+b_gull|7|-|نَوْرَس
+b_ball|4|-|كُورَة الشَّاطِئ|كورة الشاطئ|كُورِة الشَّاطِئ
+b_ring|5|-|عَوَّامَة
+b_dock|8|-|رَصِيف
+b_rocks|6|-|صُخُور
+b_weed|8|-|أَعْشَاب البَحْر|الأعشاب البحرية|الأَعْشَاب البَحْرِيَّة
+b_bucket|5|-|جَرْدَل
+u_wreck|7|-|سَفِينَة غَارْقَة|السفينة الغارقة|السَّفِينَة الغَارْقَة
+u_anchor|8|-|مِرْسَاة
+u_clam|7|-|مَحَارَة
+u_anemone|8|-|شَقَائِق البَحْر|شقائق البحر|شَقَائِق البَحْر
+u_puffer|7|-|سَمَكَة مُنْتَفِخَة|السمكة المنتفخة|السَّمَكَة المُنْتَفِخَة
+s_comet|8|-|مُذَنَّب
+s_station|7|-|مَحَطِّة فَضَاء|محطة الفضاء|مَحَطِّة الفَضَاء
+s_helmet|6|-|خُوذِة الفَضَاء|خوذة الفضاء|خُوذِة الفَضَاء
+k_tower|5|-|بُرْج
+k_princess|3|-|أَمِيرَة
+k_shield|6|-|دِرْع
+k_torch|8|-|مَشْعَل
+k_cottage|6|-|كُوخ
+k_well|7|-|بِئْر
+k_banner|7|-|رَايَة
+j_bridge|6|-|جِسْر
+silo_f|8|-|صُومْعَة
+scarecrow_f|6|-|فَزَّاعَة
+gate_f|7|-|بَوَّابِة المَزْرَعَة|بوابة المزرعة|بَوَّابِة المَزْرَعَة
+f_coop|6|-|بِيت الفِرَاخ|بيت الفراخ|بِيت الفِرَاخ
+f_water_can|6|-|مَرَشّ
+w_skis|7|-|زَلَّاجَات
+h_fence|5|-|سُور
+h_gnome|7|-|قَزَم الحَدِيقَة
+h_plant|4|-|زَرْعَة
+c_firestation|6|-|مَحَطِّة مَطَافِي|محطة المطافي|مَحَطِّة المَطَافِي
+c_busstop|6|-|مَوْقَف أُتُوبِيس|موقف الأتوبيس|مَوْقَف الأُتُوبِيس
+c_lamp|5|-|عَمُود نُور|عمود النور|عَمُود النُّور
+c_bench|6|-|دِكَّة
+c_mailbox|7|-|صَنْدُوق بَرِيد|صندوق البريد|صَنْدُوق البَرِيد
+d_jar|7|-|جَرَّة
+d_lantern|5|-|فَانُوس
+d_oasis|8|-|وَاحَة
+r_icecream|3|-|آيْس كْرِيم|الآيس كريم|الآيْس كْرِيم
+r_lolli|4|-|مَصَّاصَة
+r_rainbow|4|-|قُوس قُزَح|قوس قزح|قُوس قُزَح
+# --- feelings (their own level)
+x_happy|3|feel|سَعِيد
+x_sad|3|feel|حَزِين
+x_angry|4|feel|غَضْبَان
+x_tired|4|feel|تَعْبَان
+x_hungry|4|feel|جَعَان
+x_thirsty|5|feel|عَطْشَان
+x_scared|4|feel|خَايِف
+x_surprised|5|feel|مُتَفَاجِئ
+x_sleepy|4|feel|نَعْسَان
+x_shy|6|feel|خَجُول
+x_proud|7|feel|فَخُور
+x_excited|7|feel|مِتْحَمِّس

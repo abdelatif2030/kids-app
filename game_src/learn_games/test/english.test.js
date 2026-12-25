@@ -13,9 +13,9 @@ const have = (name) => fs.existsSync(new URL(`${name}.mp3`, VOICE));
 const manifest = fs.readFileSync(new URL('../../../assets/games/learn_voice/manifest.js', import.meta.url), 'utf8');
 const MAN = JSON.parse(manifest.slice(manifest.indexOf('{'), manifest.lastIndexOf('}') + 1));
 
-test('19 English levels, each with enough words (the two small phrase levels have 5-6)', () => {
-  assert.equal(EN_LEVELS.length, 19);
-  for (const lv of EN_LEVELS) assert.ok(poolOfLevel(lv).length >= (['en_where', 'en_beads'].includes(lv.id) ? 5 : 8), lv.id);
+test('22 English levels, each with enough words', () => {
+  assert.equal(EN_LEVELS.length, 22);
+  for (const lv of EN_LEVELS) assert.ok(poolOfLevel(lv).length >= (lv.id === 'en_where' ? 10 : 8), lv.id);
 });
 
 test('the bigger levels reach about a hundred items (animals, food)', () => {

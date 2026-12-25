@@ -22,7 +22,7 @@ test('every question and every sentence said after a right answer has a clip and
       mem.begin(lv.id);
       const p = new LevelPlay(lv.id, age, 4099 * v + age * 31 + lv.id.length, mem, WORLDS[(v * 5) % 12]);
       for (const r of p.rounds) {
-        for (const t of [r.mute || (r.say && !r.read?.length) ? null : r.prompt, ...(r.mute ? [] : r.say || []), r.reward, ...(r.read || [])]) { // only what is SPOKEN needs a clip: a mute prompt, or a prompt replaced by say, is only written
+        for (const t of [r.mute || (r.say && !r.read?.length) ? null : r.prompt, ...(r.mute ? [] : r.say || []), ...(r.rewardSay || [r.reward]), ...(r.read || [])]) { // only what is SPOKEN needs a clip: a mute prompt, or a prompt replaced by say, is only written
           if (!t) continue;
           if (!byText.has(t)) { missing.add(t); continue; }
           if (!existsSync(new URL(`${byText.get(t)}.mp3`, CLIPS))) noClip.add(t);
