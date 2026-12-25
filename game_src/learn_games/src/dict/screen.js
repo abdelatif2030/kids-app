@@ -256,7 +256,6 @@ const CSS = `
 .dc-group{grid-column:1/-1;display:flex;flex-direction:column;gap:6px;background:#fff4d9;border-radius:18px;padding:8px}.dc-group>b{text-align:center;color:#3b2a7a}
 .dc-mtbody{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center;color:#241a52}.dc-mtbody strong{font-size:clamp(18px,3.4vmin,28px);user-select:text;-webkit-user-select:text}
 .dc-mtbody small{color:#5b4d94}.dc-mtbody em,.dc-note{color:#8a7ac0;font-size:13px;font-style:normal}
-.dc-ask{align-items:center;text-align:center;color:#241a52}.dc-ask strong{font-size:22px}.dc-sum{font-size:30px;font-weight:900;margin:0}.dc-later{min-height:48px;border:0;background:none;color:#7a6aa8;font:700 16px Tajawal,system-ui,sans-serif;cursor:pointer}
 .dc-tile{display:flex;align-items:center;gap:8px;min-height:64px;padding:6px 8px;border:0;border-radius:16px;background:#f1ecff;cursor:pointer;font-family:inherit;text-align:right;color:#241a52}
 .dc-tile:active{transform:scale(.97)}
 .dc-pic{flex:none;width:52px;height:52px;display:flex;align-items:center;justify-content:center;font-style:normal;background:#fff;border-radius:12px;overflow:hidden;font-size:24px}
