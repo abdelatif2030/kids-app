@@ -1,0 +1,355 @@
+# Everyday child / parent sentences (2026-12-25), hand-written, Egyptian Arabic first. Machine-checked for shape only, not reviewed by a native
+# speaker of every language. Columns: ar|also (other ways to type it, "~" between them)|en|de|fr|it|zh
+# Built into assets/games/learn_voice/dict_sentences.js by tools/dictionary/build_sentences.mjs.
+# --- names, greetings, meeting people
+ممكن تقولي اسمك ايه؟|ممكن تقوليلي اسمك ايه~ممكن تقول لي اسمك ايه~ممكن تقولي لي اسمك ايه|Can you tell me your name?|Kannst du mir sagen, wie du heißt?|Tu peux me dire comment tu t'appelles ?|Mi puoi dire come ti chiami?|你能告诉我你叫什么名字吗？
+اسمك ايه؟|انت اسمك ايه~انتي اسمك ايه~ايه اسمك|What's your name?|Wie heißt du?|Comment tu t'appelles ?|Come ti chiami?|你叫什么名字？
+اسمي آدم.|انا اسمي ادم|My name is Adam.|Ich heiße Adam.|Je m'appelle Adam.|Mi chiamo Adam.|我叫亚当。
+اسمي نور.|انا اسمي نور|My name is Nour.|Ich heiße Nour.|Je m'appelle Nour.|Mi chiamo Nour.|我叫努尔。
+انت عندك كام سنة؟|عندك كام سنه~انتي عندك كام سنه|How old are you?|Wie alt bist du?|Tu as quel âge ?|Quanti anni hai?|你几岁了？
+عندي تلات سنين.|انا عندي تلات سنين~عندي ٣ سنين|I am three years old.|Ich bin drei Jahre alt.|J'ai trois ans.|Ho tre anni.|我三岁。
+عندي أربع سنين.|انا عندي اربع سنين|I am four years old.|Ich bin vier Jahre alt.|J'ai quatre ans.|Ho quattro anni.|我四岁。
+عندي خمس سنين.|انا عندي خمس سنين|I am five years old.|Ich bin fünf Jahre alt.|J'ai cinq ans.|Ho cinque anni.|我五岁。
+عندي ست سنين.|انا عندي ست سنين|I am six years old.|Ich bin sechs Jahre alt.|J'ai six ans.|Ho sei anni.|我六岁。
+عندي سبع سنين.|انا عندي سبع سنين|I am seven years old.|Ich bin sieben Jahre alt.|J'ai sept ans.|Ho sette anni.|我七岁。
+عندي تمن سنين.|انا عندي تمن سنين|I am eight years old.|Ich bin acht Jahre alt.|J'ai huit ans.|Ho otto anni.|我八岁。
+انت ساكن فين؟|انتي ساكنه فين~بيتكم فين|Where do you live?|Wo wohnst du?|Tu habites où ?|Dove abiti?|你住在哪里？
+أنا ساكن في مصر.|انا ساكنه في مصر|I live in Egypt.|Ich wohne in Ägypten.|J'habite en Égypte.|Abito in Egitto.|我住在埃及。
+أنا من مصر.||I am from Egypt.|Ich komme aus Ägypten.|Je viens d'Égypte.|Vengo dall'Egitto.|我来自埃及。
+ازيك؟|إزيك~ازيكم|How are you?|Wie geht's dir?|Comment ça va ?|Come stai?|你好吗？
+عامل ايه؟|عامله ايه~انت عامل ايه|How are you doing?|Wie geht es dir?|Tu vas bien ?|Come va?|你最近怎么样？
+أنا كويس الحمد لله.|انا كويسه الحمد لله~كويس الحمد لله|I'm fine, thank God.|Mir geht's gut, Gott sei Dank.|Je vais bien, Dieu merci.|Sto bene, grazie a Dio.|我很好，谢天谢地。
+أنا كويس.|انا كويسه~انا تمام|I'm fine.|Mir geht's gut.|Je vais bien.|Sto bene.|我很好。
+وانت؟|وانتي~انت عامل ايه انت|And you?|Und du?|Et toi ?|E tu?|你呢？
+أهلا.|اهلا وسهلا~هاي|Hello.|Hallo.|Salut.|Ciao.|你好。
+صباح الخير.|صباح الفل~صباح النور|Good morning.|Guten Morgen.|Bonjour.|Buongiorno.|早上好。
+صباح الخير يا ماما.||Good morning, Mum.|Guten Morgen, Mama.|Bonjour, maman.|Buongiorno, mamma.|妈妈，早上好。
+صباح الخير يا بابا.||Good morning, Dad.|Guten Morgen, Papa.|Bonjour, papa.|Buongiorno, papà.|爸爸，早上好。
+مساء الخير.|مساء الفل~مساء النور|Good evening.|Guten Abend.|Bonsoir.|Buonasera.|晚上好。
+تصبح على خير.|تصبحي على خير~تصبحوا على خير|Good night.|Gute Nacht.|Bonne nuit.|Buonanotte.|晚安。
+تصبح على خير يا ماما.|تصبحي على خير يا ماما|Good night, Mum.|Gute Nacht, Mama.|Bonne nuit, maman.|Buonanotte, mamma.|妈妈，晚安。
+مع السلامة.|باي~باي باي|Goodbye.|Auf Wiedersehen.|Au revoir.|Arrivederci.|再见。
+أشوفك بكرة.|اشوفك بكره|See you tomorrow.|Bis morgen.|À demain.|A domani.|明天见。
+أشوفك بعدين.|نتقابل بعدين|See you later.|Bis später.|À plus tard.|A dopo.|一会儿见。
+اتشرفت بيك.|فرصه سعيده|Nice to meet you.|Schön, dich kennenzulernen.|Enchanté.|Piacere di conoscerti.|很高兴认识你。
+تعالى ألعب معايا.|تعالي العب معايا|Come and play with me.|Komm und spiel mit mir.|Viens jouer avec moi.|Vieni a giocare con me.|过来和我一起玩吧。
+ممكن نكون صحاب؟|ممكن نبقى صحاب|Can we be friends?|Können wir Freunde sein?|On peut être amis ?|Possiamo essere amici?|我们可以做朋友吗？
+ده صاحبي.|دا صاحبي|This is my friend.|Das ist mein Freund.|C'est mon ami.|Questo è il mio amico.|这是我的朋友。
+دي صاحبتي.|دى صاحبتي|This is my friend. (girl)|Das ist meine Freundin.|C'est mon amie.|Questa è la mia amica.|这是我的女性朋友。
+# --- love and feelings
+أنا بحبك.|بحبك|I love you.|Ich hab dich lieb.|Je t'aime.|Ti voglio bene.|我爱你。
+أنا بحبك جدا.|بحبك جدا~بحبك اوي~انا بحبك اوي~انا بحبك قوي~بحبك كتير|I love you very much.|Ich hab dich sehr lieb.|Je t'aime très fort.|Ti voglio tanto bene.|我很爱你。
+أنا بحبك يا ماما.|بحبك يا ماما|I love you, Mum.|Ich hab dich lieb, Mama.|Je t'aime, maman.|Ti voglio bene, mamma.|妈妈，我爱你。
+أنا بحبك يا بابا.|بحبك يا بابا|I love you, Dad.|Ich hab dich lieb, Papa.|Je t'aime, papa.|Ti voglio bene, papà.|爸爸，我爱你。
+وأنا كمان بحبك.|وانا كمان بحبك|I love you too.|Ich hab dich auch lieb.|Moi aussi, je t'aime.|Anch'io ti voglio bene.|我也爱你。
+وحشتني.|وحشتيني~وحشتوني|I missed you.|Ich habe dich vermisst.|Tu m'as manqué.|Mi sei mancato.|我想你了。
+وحشتني يا ماما.|وحشتيني يا ماما|I missed you, Mum.|Ich habe dich vermisst, Mama.|Tu m'as manqué, maman.|Mi sei mancata, mamma.|妈妈，我想你了。
+احضني.|ممكن تحضنيني~احضنيني~عايز حضن|Give me a hug.|Umarme mich.|Fais-moi un câlin.|Abbracciami.|抱抱我。
+ممكن بوسة؟|عايز بوسه|Can I have a kiss?|Bekomme ich einen Kuss?|Je peux avoir un bisou ?|Mi dai un bacio?|亲我一下好吗？
+أنا مبسوط.|انا مبسوطه~انا فرحان~انا فرحانه|I am happy.|Ich bin glücklich.|Je suis content.|Sono contento.|我很开心。
+أنا مبسوط أوي.|انا مبسوطه اوي~انا فرحان اوي~انا مبسوط جدا|I am very happy.|Ich bin sehr glücklich.|Je suis très content.|Sono molto contento.|我非常开心。
+أنا زعلان.|انا زعلانه~انا حزين|I am sad.|Ich bin traurig.|Je suis triste.|Sono triste.|我很难过。
+أنا زعلان منك.|انا زعلانه منك|I am upset with you.|Ich bin sauer auf dich.|Je suis fâché contre toi.|Sono arrabbiato con te.|我生你的气了。
+متزعلش مني.|متزعليش مني~ماتزعلش مني|Don't be upset with me.|Sei mir nicht böse.|Ne sois pas fâché contre moi.|Non arrabbiarti con me.|别生我的气。
+أنا آسف.|انا اسفه~انا اسف~اسف|I am sorry.|Es tut mir leid.|Je suis désolé.|Mi dispiace.|对不起。
+مش هعمل كده تاني.|مش هعمل كدا تاني|I won't do that again.|Ich mache das nicht mehr.|Je ne le referai plus.|Non lo farò più.|我再也不这样做了。
+ولا يهمك.|مفيش مشكله~عادي|That's okay.|Schon gut.|Ce n'est pas grave.|Non fa niente.|没关系。
+أنا خايف.|انا خايفه|I am scared.|Ich habe Angst.|J'ai peur.|Ho paura.|我害怕。
+أنا خايف من الضلمة.|انا خايفه من الضلمه|I am scared of the dark.|Ich habe Angst im Dunkeln.|J'ai peur du noir.|Ho paura del buio.|我怕黑。
+أنا خايف من الكلب.|انا خايفه من الكلب|I am scared of the dog.|Ich habe Angst vor dem Hund.|J'ai peur du chien.|Ho paura del cane.|我怕狗。
+متخافش.|متخافيش~ما تخافش|Don't be scared.|Hab keine Angst.|N'aie pas peur.|Non avere paura.|别害怕。
+أنا جنبك.|انا معاك~انا معاكي|I am right here with you.|Ich bin bei dir.|Je suis là, avec toi.|Sono qui con te.|我就在你身边。
+خليكي جنبي.|خليك جنبي|Stay next to me.|Bleib bei mir.|Reste près de moi.|Resta vicino a me.|待在我身边。
+أنا متضايق.|انا متضايقه|I feel upset.|Ich ärgere mich.|Je suis contrarié.|Sono infastidito.|我心里不舒服。
+أنا مكسوف.|انا مكسوفه|I feel shy.|Ich bin schüchtern.|Je suis timide.|Mi vergogno un po'.|我害羞。
+أنا زهقان.|انا زهقانه|I am bored.|Mir ist langweilig.|Je m'ennuie.|Mi annoio.|我很无聊。
+أنا متحمس.|انا متحمسه|I am excited.|Ich bin aufgeregt.|Je suis tout excité.|Sono emozionato.|我很兴奋。
+ليه بتعيط؟|ليه بتعيطي|Why are you crying?|Warum weinst du?|Pourquoi tu pleures ?|Perché piangi?|你为什么哭？
+متعيطش.|متعيطيش~ماتعيطش|Don't cry.|Nicht weinen.|Ne pleure pas.|Non piangere.|别哭。
+مالك؟|مالك ايه~في ايه مالك~مالكم|What's wrong?|Was ist los?|Qu'est-ce que tu as ?|Che cos'hai?|你怎么了？
+انت كويس؟|انتي كويسه~انت تمام|Are you okay?|Alles in Ordnung?|Ça va ?|Stai bene?|你没事吧？
+أنا فخور بيك.|انا فخوره بيك~انا فخوره بيكي~انا فخور بيكي|I am proud of you.|Ich bin stolz auf dich.|Je suis fier de toi.|Sono orgoglioso di te.|我为你骄傲。
+انت شاطر أوي.|انتي شاطره اوي~شاطر~انت شاطر|You are very clever.|Du bist sehr klug.|Tu es très intelligent.|Sei molto bravo.|你真棒。
+برافو عليك.|برافو عليكي~برافو~شطور|Well done!|Gut gemacht!|Bravo !|Bravissimo!|做得好！
+أنا بحب عيلتي.|انا بحب عايلتي~انا بحب اسرتي|I love my family.|Ich habe meine Familie lieb.|J'aime ma famille.|Voglio bene alla mia famiglia.|我爱我的家人。
+# --- family
+ماما فين؟|فين ماما|Where is Mum?|Wo ist Mama?|Où est maman ?|Dov'è la mamma?|妈妈在哪儿？
+بابا فين؟|فين بابا|Where is Dad?|Wo ist Papa?|Où est papa ?|Dov'è il papà?|爸爸在哪儿？
+بابا في الشغل.||Dad is at work.|Papa ist bei der Arbeit.|Papa est au travail.|Papà è al lavoro.|爸爸在上班。
+ماما في المطبخ.||Mum is in the kitchen.|Mama ist in der Küche.|Maman est dans la cuisine.|La mamma è in cucina.|妈妈在厨房。
+إمتى بابا هييجي؟|امتى بابا جاي~بابا هييجي امتى|When will Dad come home?|Wann kommt Papa nach Hause?|Quand est-ce que papa rentre ?|Quando torna papà?|爸爸什么时候回来？
+ماما هترجعي إمتى؟|هترجعي امتى يا ماما|Mum, when will you be back?|Mama, wann kommst du zurück?|Maman, tu reviens quand ?|Mamma, quando torni?|妈妈，你什么时候回来？
+متسيبنيش.|متسيبينيش~ما تسبنيش|Don't leave me.|Lass mich nicht allein.|Ne me laisse pas.|Non lasciarmi.|别丢下我。
+أختي بتعيط.|اختى بتعيط|My sister is crying.|Meine Schwester weint.|Ma sœur pleure.|Mia sorella piange.|我妹妹在哭。
+أخويا الصغير نايم.|اخويا الصغير نايم|My little brother is sleeping.|Mein kleiner Bruder schläft.|Mon petit frère dort.|Il mio fratellino dorme.|我弟弟在睡觉。
+عندي أخ.|انا عندي اخ|I have a brother.|Ich habe einen Bruder.|J'ai un frère.|Ho un fratello.|我有一个兄弟。
+عندي أخت.|انا عندي اخت|I have a sister.|Ich habe eine Schwester.|J'ai une sœur.|Ho una sorella.|我有一个姐妹。
+معنديش أخوات.|ما عنديش اخوات|I don't have any brothers or sisters.|Ich habe keine Geschwister.|Je n'ai pas de frères et sœurs.|Non ho fratelli né sorelle.|我没有兄弟姐妹。
+تيتة بتحكيلي حدوتة.|تيته بتحكيلي حدوته|Grandma is telling me a story.|Oma erzählt mir eine Geschichte.|Mamie me raconte une histoire.|La nonna mi racconta una favola.|奶奶在给我讲故事。
+جدو بيلعب معايا.||Grandpa is playing with me.|Opa spielt mit mir.|Papi joue avec moi.|Il nonno gioca con me.|爷爷在和我玩。
+احنا رايحين عند تيتة.|احنا رايحين لتيته~هنروح لتيته~هنروح عند تيته|We are going to Grandma's.|Wir gehen zu Oma.|Nous allons chez mamie.|Andiamo dalla nonna.|我们要去奶奶家。
+أنا بساعد ماما.||I am helping Mum.|Ich helfe Mama.|J'aide maman.|Aiuto la mamma.|我在帮妈妈。
+ممكن أساعدك؟|اساعدك|Can I help you?|Kann ich dir helfen?|Je peux t'aider ?|Posso aiutarti?|我可以帮你吗？
+# --- food and drink
+أنا عاوز آكل مكرونة.|عاوز اكل مكرونه~انا عايز اكل مكرونه~عايز اكل مكرونه|I want to eat pasta.|Ich möchte Nudeln essen.|Je veux manger des pâtes.|Voglio mangiare la pasta.|我想吃意大利面。
+أنا عاوز آكل رز.|عايز اكل رز|I want to eat rice.|Ich möchte Reis essen.|Je veux manger du riz.|Voglio mangiare il riso.|我想吃米饭。
+أنا عاوز آكل فراخ.|عايز اكل فراخ|I want to eat chicken.|Ich möchte Hähnchen essen.|Je veux manger du poulet.|Voglio mangiare il pollo.|我想吃鸡肉。
+أنا عاوز آكل تفاح.|عايز اكل تفاح~عايز تفاحه|I want to eat an apple.|Ich möchte einen Apfel essen.|Je veux manger une pomme.|Voglio mangiare una mela.|我想吃苹果。
+يا ماما أنا عايز آكل تفاح.|يا ماما عايز اكل تفاح|Mum, I want to eat an apple.|Mama, ich möchte einen Apfel essen.|Maman, je veux manger une pomme.|Mamma, voglio mangiare una mela.|妈妈，我想吃苹果。
+أنا عاوز آكل موز.|عايز موزه|I want to eat a banana.|Ich möchte eine Banane essen.|Je veux manger une banane.|Voglio mangiare una banana.|我想吃香蕉。
+أنا عاوز آكل بيتزا.|عايز بيتزا|I want to eat pizza.|Ich möchte Pizza essen.|Je veux manger de la pizza.|Voglio mangiare la pizza.|我想吃披萨。
+أنا عاوز آكل.|عايز اكل~عايز اكل بقى|I want to eat.|Ich möchte essen.|Je veux manger.|Voglio mangiare.|我想吃东西。
+مش عايز آكل.|مش عاوز اكل~مش عايزه اكل|I don't want to eat.|Ich will nicht essen.|Je ne veux pas manger.|Non voglio mangiare.|我不想吃。
+أنا جعان.|انا جعانه~جعان|I am hungry.|Ich habe Hunger.|J'ai faim.|Ho fame.|我饿了。
+أنا جعان أوي.|انا جعانه اوي~انا جعان جدا|I am very hungry.|Ich habe großen Hunger.|J'ai très faim.|Ho tanta fame.|我很饿。
+أنا عطشان.|انا عطشانه~عطشان|I am thirsty.|Ich habe Durst.|J'ai soif.|Ho sete.|我渴了。
+أنا شبعت.|انا شبعان~انا شبعانه~شبعت|I am full.|Ich bin satt.|Je n'ai plus faim.|Sono sazio.|我吃饱了。
+عايز أشرب مية.|عايز اشرب ميه~عاوزه اشرب مياه~عايز ميه|I want to drink water.|Ich möchte Wasser trinken.|Je veux boire de l'eau.|Voglio bere dell'acqua.|我想喝水。
+ممكن كوباية مية؟|ممكن ميه~ممكن كبايه ميه~ممكن اشرب ميه|Can I have a glass of water, please?|Kann ich bitte ein Glas Wasser haben?|Je peux avoir un verre d'eau, s'il te plaît ?|Posso avere un bicchiere d'acqua, per favore?|请给我一杯水好吗？
+ممكن أشرب؟||May I have a drink?|Darf ich etwas trinken?|Je peux boire ?|Posso bere?|我可以喝点东西吗？
+عايز لبن.|عاوزه لبن~عايز حليب|I want some milk.|Ich möchte Milch.|Je veux du lait.|Voglio il latte.|我想喝牛奶。
+عايز عصير.|عاوزه عصير~ممكن عصير|I want some juice.|Ich möchte Saft.|Je veux du jus.|Voglio del succo.|我想喝果汁。
+العصير ساقع.||The juice is cold.|Der Saft ist kalt.|Le jus est frais.|Il succo è freddo.|果汁是凉的。
+الأكل سخن.|الاكل سخن اوي|The food is hot.|Das Essen ist heiß.|C'est chaud, le repas.|Il cibo scotta.|饭很烫。
+الأكل حلو أوي.|الاكل لذيذ~الاكل طعمه حلو|The food is delicious.|Das Essen ist lecker.|Le repas est délicieux.|Il cibo è buonissimo.|饭很好吃。
+التفاحة دي لذيذة.||This apple is tasty.|Dieser Apfel ist lecker.|Cette pomme est délicieuse.|Questa mela è buona.|这个苹果很好吃。
+مش بحب الخضار.|انا مش بحب الخضار|I don't like vegetables.|Ich mag kein Gemüse.|Je n'aime pas les légumes.|Non mi piacciono le verdure.|我不喜欢吃蔬菜。
+بحب الفراولة.|انا بحب الفراوله|I like strawberries.|Ich mag Erdbeeren.|J'aime les fraises.|Mi piacciono le fragole.|我喜欢草莓。
+بحب المانجا.|انا بحب المانجه|I like mangoes.|Ich mag Mangos.|J'aime les mangues.|Mi piace il mango.|我喜欢芒果。
+عايز آيس كريم.|عاوزه ايس كريم~عايز جيلاتي|I want ice cream.|Ich möchte ein Eis.|Je veux une glace.|Voglio un gelato.|我想吃冰淇淋。
+ممكن حتة شوكولاتة؟|ممكن حته شيكولاته~عايز شوكولاته|Can I have a piece of chocolate?|Bekomme ich ein Stück Schokolade?|Je peux avoir un morceau de chocolat ?|Posso avere un pezzo di cioccolato?|我可以吃一块巧克力吗？
+فين العيش؟|فين الخبز|Where is the bread?|Wo ist das Brot?|Où est le pain ?|Dov'è il pane?|面包在哪儿？
+عايز بيضة مسلوقة.|عاوز بيضه مسلوقه|I want a boiled egg.|Ich möchte ein gekochtes Ei.|Je veux un œuf dur.|Voglio un uovo sodo.|我想吃一个煮鸡蛋。
+ممكن كمان؟|عايز كمان~ممكن تاني|Can I have some more?|Kann ich noch etwas haben?|Je peux en avoir encore ?|Posso averne ancora?|我可以再要一点吗？
+كفاية كده.|كفايه~خلاص كفايه|That's enough, thank you.|Das reicht, danke.|Ça suffit, merci.|Basta così, grazie.|够了，谢谢。
+أنا فطرت.|انا افطرت~فطرت|I have had breakfast.|Ich habe gefrühstückt.|J'ai pris mon petit-déjeuner.|Ho fatto colazione.|我吃过早饭了。
+هنتغدى إمتى؟|الغدا امتى|When are we having lunch?|Wann essen wir zu Mittag?|On mange quand, ce midi ?|Quando pranziamo?|我们什么时候吃午饭？
+العشا جاهز.|العشا جهز|Dinner is ready.|Das Abendessen ist fertig.|Le dîner est prêt.|La cena è pronta.|晚饭做好了。
+الأكل جاهز.||The food is ready.|Das Essen ist fertig.|Le repas est prêt.|È pronto in tavola.|饭做好了。
+تعالى كل.|تعالي كلي~يلا ناكل|Come and eat.|Komm essen.|Viens manger.|Vieni a mangiare.|过来吃饭。
+كل أكلك كله.|خلص اكلك|Finish your food.|Iss deinen Teller leer.|Finis ton assiette.|Finisci il tuo piatto.|把饭吃完。
+اشرب اللبن بتاعك.|اشربي اللبن بتاعك~اشرب لبنك|Drink your milk.|Trink deine Milch.|Bois ton lait.|Bevi il tuo latte.|把你的牛奶喝了。
+بالهنا والشفا.|بالهنا|Enjoy your meal.|Guten Appetit.|Bon appétit.|Buon appetito.|请慢用。
+تسلم إيدك يا ماما.|تسلم ايدك|Thank you for the lovely food, Mum.|Danke für das leckere Essen, Mama.|Merci pour ce bon repas, maman.|Grazie per il buon pranzo, mamma.|妈妈，谢谢你做的好吃的饭。
+# --- home
+احنا في البيت.||We are at home.|Wir sind zu Hause.|Nous sommes à la maison.|Siamo a casa.|我们在家。
+أنا في أوضتي.|انا فى اوضتي|I am in my room.|Ich bin in meinem Zimmer.|Je suis dans ma chambre.|Sono nella mia camera.|我在我的房间里。
+افتح الباب.|افتحي الباب|Open the door.|Mach die Tür auf.|Ouvre la porte.|Apri la porta.|开门。
+اقفل الباب.|اقفلي الباب|Close the door.|Mach die Tür zu.|Ferme la porte.|Chiudi la porta.|关门。
+اقفل الشباك.|اقفلي الشباك|Close the window.|Mach das Fenster zu.|Ferme la fenêtre.|Chiudi la finestra.|关窗户。
+ولع النور.|ولعي النور~افتح النور|Turn on the light.|Mach das Licht an.|Allume la lumière.|Accendi la luce.|开灯。
+اطفي النور.|اقفل النور|Turn off the light.|Mach das Licht aus.|Éteins la lumière.|Spegni la luce.|关灯。
+النور مطفي.||The light is off.|Das Licht ist aus.|La lumière est éteinte.|La luce è spenta.|灯关着。
+المفتاح فين؟|فين المفتاح|Where is the key?|Wo ist der Schlüssel?|Où est la clé ?|Dov'è la chiave?|钥匙在哪儿？
+القطة تحت الترابيزة.|القطه تحت التربيزه|The cat is under the table.|Die Katze ist unter dem Tisch.|Le chat est sous la table.|Il gatto è sotto il tavolo.|猫在桌子下面。
+القطة تحت السرير.|القطه تحت السرير|The cat is under the bed.|Die Katze ist unter dem Bett.|Le chat est sous le lit.|Il gatto è sotto il letto.|猫在床底下。
+عايز أتفرج على التلفزيون.|عايز اتفرج علي التليفزيون~ممكن اتفرج على الكرتون|I want to watch television.|Ich möchte fernsehen.|Je veux regarder la télé.|Voglio guardare la televisione.|我想看电视。
+الموبايل فاصل شحن.|التليفون فصل|The phone has run out of battery.|Der Akku vom Handy ist leer.|Le téléphone n'a plus de batterie.|Il telefono è scarico.|手机没电了。
+لم لعبك.|لمي لعبك~لم اللعب|Tidy up your toys.|Räum deine Spielsachen auf.|Range tes jouets.|Metti a posto i giocattoli.|把玩具收拾好。
+رتب أوضتك.|رتبي اوضتك~نضف اوضتك|Clean your room.|Räum dein Zimmer auf.|Range ta chambre.|Metti in ordine la tua camera.|整理你的房间。
+# --- bathroom and cleaning
+عايز أدخل الحمام.|عاوز ادخل الحمام~ممكن ادخل الحمام~عايزه اروح الحمام|I need to go to the toilet.|Ich muss auf die Toilette.|J'ai besoin d'aller aux toilettes.|Devo andare in bagno.|我要上厕所。
+عايز أعمل بيبي.|عايز اعمل بي بي|I need to pee.|Ich muss Pipi machen.|J'ai envie de faire pipi.|Devo fare la pipì.|我要尿尿。
+غسلت إيدي.|انا غسلت ايدي|I washed my hands.|Ich habe mir die Hände gewaschen.|Je me suis lavé les mains.|Mi sono lavato le mani.|我洗过手了。
+اغسل إيدك.|اغسلي ايدك~روح اغسل ايدك~روحي اغسلي ايدك|Wash your hands.|Wasch dir die Hände.|Lave-toi les mains.|Lavati le mani.|洗洗手。
+اغسل سنانك.|اغسلي سنانك|Brush your teeth.|Putz dir die Zähne.|Brosse-toi les dents.|Lavati i denti.|刷牙。
+غسلت سناني.|انا غسلت سناني|I brushed my teeth.|Ich habe mir die Zähne geputzt.|Je me suis brossé les dents.|Mi sono lavato i denti.|我刷过牙了。
+هستحمى.|انا هستحمى~هاخد دش|I am going to have a bath.|Ich gehe baden.|Je vais prendre mon bain.|Vado a fare il bagno.|我要洗澡了。
+يلا عشان تستحمى.|يلا الحمام|Come on, it's bath time.|Komm, Badezeit!|Allez, c'est l'heure du bain.|Dai, è ora del bagnetto.|快来，该洗澡了。
+الصابون دخل في عيني.||I got soap in my eye.|Ich habe Seife ins Auge bekommen.|J'ai du savon dans l'œil.|Mi è andato il sapone nell'occhio.|肥皂进我眼睛里了。
+المية سخنة.|المياه سخنه اوي|The water is hot.|Das Wasser ist heiß.|L'eau est chaude.|L'acqua è calda.|水很烫。
+المية ساقعة.|المياه ساقعه|The water is cold.|Das Wasser ist kalt.|L'eau est froide.|L'acqua è fredda.|水很凉。
+# --- clothes and weather
+البس الجزمة.|البسي الجزمه~البس جزمتك|Put on your shoes.|Zieh deine Schuhe an.|Mets tes chaussures.|Mettiti le scarpe.|穿上鞋子。
+اقلع الجزمة.|اقلعي الجزمه|Take off your shoes.|Zieh deine Schuhe aus.|Enlève tes chaussures.|Togliti le scarpe.|把鞋脱了。
+البس الجاكيت.|البسي الجاكيت~الجو برد البس الجاكيت|Put on your jacket.|Zieh deine Jacke an.|Mets ta veste.|Mettiti la giacca.|穿上外套。
+فين الشراب بتاعي؟|فين شرابي|Where are my socks?|Wo sind meine Socken?|Où sont mes chaussettes ?|Dove sono i miei calzini?|我的袜子在哪儿？
+فين جزمتي؟|فين الجزمه بتاعتي|Where are my shoes?|Wo sind meine Schuhe?|Où sont mes chaussures ?|Dove sono le mie scarpe?|我的鞋在哪儿？
+عايز ألبس التيشيرت الأحمر.|عايز البس التي شيرت الاحمر|I want to wear the red T-shirt.|Ich möchte das rote T-Shirt anziehen.|Je veux mettre le t-shirt rouge.|Voglio mettere la maglietta rossa.|我想穿红色的T恤。
+هدومي اتبلت.|هدومى اتبلت|My clothes got wet.|Meine Sachen sind nass geworden.|Mes vêtements sont mouillés.|I miei vestiti si sono bagnati.|我的衣服湿了。
+الفستان ده حلو.|الفستان دا حلو|This dress is pretty.|Dieses Kleid ist schön.|Cette robe est jolie.|Questo vestito è bello.|这条裙子很漂亮。
+أنا بردان.|انا بردانه~انا سقعان~انا سقعانه|I am cold.|Mir ist kalt.|J'ai froid.|Ho freddo.|我冷。
+أنا حران.|انا حرانه|I am hot.|Mir ist heiß.|J'ai chaud.|Ho caldo.|我热。
+الجو حر.|الدنيا حر|It is hot today.|Heute ist es heiß.|Il fait chaud.|Fa caldo.|天气很热。
+الجو برد.|الدنيا برد|It is cold today.|Heute ist es kalt.|Il fait froid.|Fa freddo.|天气很冷。
+الدنيا بتمطر.|المطر بينزل|It is raining.|Es regnet.|Il pleut.|Piove.|下雨了。
+الشمس طالعة.|الشمس طالعه النهارده|The sun is shining.|Die Sonne scheint.|Le soleil brille.|C'è il sole.|太阳出来了。
+الجو حلو النهارده.|الجو جميل|The weather is nice today.|Das Wetter ist heute schön.|Il fait beau aujourd'hui.|Oggi c'è bel tempo.|今天天气很好。
+# --- body and health
+راسي بتوجعني.|دماغي بتوجعني~عندي صداع|I have a headache.|Ich habe Kopfschmerzen.|J'ai mal à la tête.|Ho mal di testa.|我头疼。
+بطني بتوجعني.|بطني وجعاني~عندي مغص|My tummy hurts.|Ich habe Bauchweh.|J'ai mal au ventre.|Mi fa male la pancia.|我肚子疼。
+سناني بتوجعني.|سنتي بتوجعني|My tooth hurts.|Ich habe Zahnschmerzen.|J'ai mal aux dents.|Mi fa male un dente.|我牙疼。
+ودني بتوجعني.||My ear hurts.|Mein Ohr tut weh.|J'ai mal à l'oreille.|Mi fa male l'orecchio.|我耳朵疼。
+زوري بيوجعني.||My throat hurts.|Mein Hals tut weh.|J'ai mal à la gorge.|Mi fa male la gola.|我嗓子疼。
+رجلي بتوجعني.||My leg hurts.|Mein Bein tut weh.|J'ai mal à la jambe.|Mi fa male la gamba.|我腿疼。
+إيدي بتوجعني.|ايدي بتوجعني|My hand hurts.|Meine Hand tut weh.|J'ai mal à la main.|Mi fa male la mano.|我手疼。
+هنا بيوجعني.|بيوجعني هنا|It hurts here.|Hier tut es weh.|J'ai mal ici.|Mi fa male qui.|我这里疼。
+أنا اتعورت.|انا اتعورت في ايدي|I hurt myself.|Ich habe mir wehgetan.|Je me suis fait mal.|Mi sono fatto male.|我受伤了。
+أنا وقعت.|وقعت~انا وقعت على الارض|I fell down.|Ich bin hingefallen.|Je suis tombé.|Sono caduto.|我摔倒了。
+إيدي فيها دم.||My hand is bleeding.|Meine Hand blutet.|Ma main saigne.|Mi sanguina la mano.|我的手流血了。
+عندي سخونية.|انا سخن~عندي حراره|I have a fever.|Ich habe Fieber.|J'ai de la fièvre.|Ho la febbre.|我发烧了。
+أنا عيان.|انا عيانه~انا تعبان~انا تعبانه|I feel ill.|Ich fühle mich krank.|Je me sens malade.|Mi sento male.|我不舒服。
+عندي كحة.|انا بكح|I have a cough.|Ich habe Husten.|J'ai la toux.|Ho la tosse.|我咳嗽。
+عندي برد.|انا عندي برد~مناخيري مزكومه|I have a cold.|Ich habe Schnupfen.|Je suis enrhumé.|Ho il raffreddore.|我感冒了。
+عايز أروح للدكتور.|عايزه اروح للدكتوره|I want to go to the doctor.|Ich möchte zum Arzt gehen.|Je veux aller chez le médecin.|Voglio andare dal dottore.|我想去看医生。
+هنروح للدكتور.|يلا نروح للدكتور|We are going to the doctor.|Wir gehen zum Arzt.|Nous allons chez le médecin.|Andiamo dal dottore.|我们要去看医生。
+افتح بقك.|افتحي بقك|Open your mouth.|Mach den Mund auf.|Ouvre la bouche.|Apri la bocca.|张开嘴。
+خد الدوا.|خدي الدوا~اشرب الدوا|Take your medicine.|Nimm deine Medizin.|Prends ton médicament.|Prendi la medicina.|把药吃了。
+الدوا طعمه وحش.|الدوا مر|The medicine tastes bad.|Die Medizin schmeckt nicht gut.|Le médicament n'a pas bon goût.|La medicina è cattiva.|药很难吃。
+ألف سلامة عليك.|سلامتك~الف سلامه|Get well soon.|Gute Besserung.|Bon rétablissement.|Guarisci presto.|祝你早日康复。
+مش قادر أقوم.|مش قادره اقوم|I can't get up.|Ich kann nicht aufstehen.|Je n'arrive pas à me lever.|Non riesco ad alzarmi.|我起不来。
+# --- sleep and morning
+عايز أنام.|عاوزه انام~عايز انام بقى|I want to sleep.|Ich möchte schlafen.|Je veux dormir.|Voglio dormire.|我想睡觉。
+أنا نعسان.|انا نعسانه~عايز انعس|I am sleepy.|Ich bin müde.|J'ai sommeil.|Ho sonno.|我困了。
+مش جايلي نوم.|مش عايز انام|I can't fall asleep.|Ich kann nicht einschlafen.|Je n'arrive pas à dormir.|Non riesco a dormire.|我睡不着。
+يلا ننام.|يلا عشان تنام~ميعاد النوم|It's time for bed.|Es ist Schlafenszeit.|C'est l'heure d'aller au lit.|È ora di andare a letto.|该睡觉了。
+احكيلي حدوتة.|احكيلي قصه~عايز حدوته|Tell me a story.|Erzähl mir eine Geschichte.|Raconte-moi une histoire.|Raccontami una storia.|给我讲个故事。
+غطيني.|غطيني يا ماما|Tuck me in, please.|Deck mich bitte zu.|Borde-moi, s'il te plaît.|Rimboccami le coperte.|帮我盖好被子。
+حلمت حلم وحش.|شفت كابوس|I had a bad dream.|Ich habe schlecht geträumt.|J'ai fait un cauchemar.|Ho fatto un brutto sogno.|我做了个噩梦。
+أحلام سعيدة.|احلام سعيده|Sweet dreams.|Träum schön.|Fais de beaux rêves.|Sogni d'oro.|做个好梦。
+صحي النوم.|اصحى~اصحي~يلا اصحى|Wake up!|Aufwachen!|Réveille-toi !|Svegliati!|起床啦！
+قوم البس.|قومي البسي|Get up and get dressed.|Steh auf und zieh dich an.|Lève-toi et habille-toi.|Alzati e vestiti.|起来穿衣服。
+أنا صحيت.|صحيت~انا صاحي~انا صاحيه|I am awake.|Ich bin wach.|Je suis réveillé.|Sono sveglio.|我醒了。
+# --- school
+أنا رايح المدرسة.|انا رايحه المدرسه|I am going to school.|Ich gehe zur Schule.|Je vais à l'école.|Vado a scuola.|我去上学。
+أنا رايح الحضانة.|انا رايحه الحضانه|I am going to nursery.|Ich gehe in den Kindergarten.|Je vais à la maternelle.|Vado all'asilo.|我去幼儿园。
+المدرسة بتاعتي جميلة.|مدرستي جميله|My school is nice.|Meine Schule ist schön.|Mon école est jolie.|La mia scuola è bella.|我的学校很漂亮。
+المس قالت ايه؟|المدرسه قالت ايه|What did the teacher say?|Was hat die Lehrerin gesagt?|Qu'a dit la maîtresse ?|Che cosa ha detto la maestra?|老师说了什么？
+عندي واجب.|انا عندي واجب|I have homework.|Ich habe Hausaufgaben.|J'ai des devoirs.|Ho i compiti.|我有作业。
+خلصت الواجب.|انا خلصت الواجب|I have finished my homework.|Ich habe die Hausaufgaben fertig.|J'ai fini mes devoirs.|Ho finito i compiti.|我作业做完了。
+ذاكر دروسك.|ذاكري دروسك~ذاكر|Do your lessons.|Lern deine Aufgaben.|Apprends tes leçons.|Studia le tue lezioni.|去复习功课。
+مش فاهم الدرس.|انا مش فاهم الدرس~مش فاهمه الدرس|I don't understand the lesson.|Ich verstehe die Lektion nicht.|Je ne comprends pas la leçon.|Non capisco la lezione.|我听不懂这节课。
+مش فاهم.|انا مش فاهم~مش فاهمه|I don't understand.|Ich verstehe nicht.|Je ne comprends pas.|Non capisco.|我不明白。
+مش عارف.|انا مش عارف~مش عارفه~معرفش|I don't know.|Ich weiß nicht.|Je ne sais pas.|Non lo so.|我不知道。
+ممكن تقول تاني؟|قول تاني~ممكن تعيد|Can you say that again?|Kannst du das noch einmal sagen?|Tu peux répéter ?|Puoi ripetere?|你能再说一遍吗？
+بالراحة شوية.|ممكن تتكلم بالراحه|Please speak more slowly.|Sprich bitte langsamer.|Parle plus lentement, s'il te plaît.|Parla più piano, per favore.|请说慢一点。
+يعني ايه؟|الكلمه دي معناها ايه|What does it mean?|Was bedeutet das?|Qu'est-ce que ça veut dire ?|Che cosa significa?|这是什么意思？
+بيتقال ازاي بالإنجليزي؟|بتتقال ازاي بالانجليزي|How do you say it in English?|Wie sagt man das auf Englisch?|Comment on dit ça en anglais ?|Come si dice in inglese?|这个用英语怎么说？
+القلم اتكسر.|قلمي اتكسر|My pencil broke.|Mein Stift ist kaputt.|Mon crayon est cassé.|Mi si è rotta la matita.|我的铅笔断了。
+ممكن أستيكة؟|ممكن استيكه|Can I borrow a rubber?|Kann ich einen Radiergummi haben?|Je peux avoir une gomme ?|Posso avere una gomma?|可以借我一块橡皮吗？
+ممكن قلم؟|عايز قلم|Can I have a pencil?|Kann ich einen Stift haben?|Je peux avoir un crayon ?|Posso avere una matita?|可以给我一支笔吗？
+عايز أرسم.|عايزه ارسم|I want to draw.|Ich möchte malen.|Je veux dessiner.|Voglio disegnare.|我想画画。
+عايز ألون.|عايزه الون|I want to colour.|Ich möchte ausmalen.|Je veux colorier.|Voglio colorare.|我想涂色。
+أنا شاطر في الحساب.|انا شاطره في الحساب|I am good at maths.|Ich bin gut in Mathe.|Je suis fort en calcul.|Sono bravo in matematica.|我数学很好。
+ممكن أقرا القصة؟|عايز اقرا قصه|Can I read the story?|Darf ich die Geschichte lesen?|Je peux lire l'histoire ?|Posso leggere la storia?|我可以读这个故事吗？
+اسمع وقول ورايا.|اسمعي وقولي ورايا|Listen and say it after me.|Hör zu und sprich mir nach.|Écoute et répète après moi.|Ascolta e ripeti dopo di me.|听我说，跟我读。
+خلي بالك معايا.|ركز|Pay attention, please.|Pass bitte auf.|Fais bien attention.|Stai attento, per favore.|请注意听。
+# --- play and toys
+ممكن ألعب؟|عايز العب|Can I play?|Darf ich spielen?|Je peux jouer ?|Posso giocare?|我可以玩吗？
+ممكن ألعب معاك؟|ممكن العب معاكم~ممكن العب معاكي|Can I play with you?|Darf ich mit dir spielen?|Je peux jouer avec toi ?|Posso giocare con te?|我可以和你一起玩吗？
+ممكن ألعب شوية كمان؟|ممكن العب كمان شويه~خمس دقايق بس|Can I play a little longer?|Darf ich noch ein bisschen spielen?|Je peux jouer encore un peu ?|Posso giocare ancora un po'?|我可以再玩一会儿吗？
+تعالى نلعب سوا.|يلا نلعب~يلا نلعب سوا~تعالي نلعب|Let's play together.|Lass uns zusammen spielen.|Jouons ensemble.|Giochiamo insieme.|我们一起玩吧。
+يلا نلعب استغماية.|يلا نلعب استغمايه|Let's play hide and seek.|Lass uns Verstecken spielen.|On joue à cache-cache !|Giochiamo a nascondino.|我们玩捉迷藏吧。
+ممكن ألعب بالكورة؟|عايز العب بالكوره|Can I play with the ball?|Darf ich mit dem Ball spielen?|Je peux jouer au ballon ?|Posso giocare con la palla?|我可以玩球吗？
+عايز ألعب بالمكعبات.|عاوزه العب بالمكعبات|I want to play with the blocks.|Ich möchte mit den Bausteinen spielen.|Je veux jouer avec les cubes.|Voglio giocare con le costruzioni.|我想玩积木。
+دوري أنا.|ده دوري~دوري بقى|It's my turn.|Ich bin dran.|C'est mon tour.|Tocca a me.|轮到我了。
+دورك.|دورك انت~دورك انتي|It's your turn.|Du bist dran.|C'est à toi.|Tocca a te.|轮到你了。
+انت كسبت.|انتي كسبتي|You won!|Du hast gewonnen!|Tu as gagné !|Hai vinto!|你赢了！
+أنا كسبت.|كسبت|I won!|Ich habe gewonnen!|J'ai gagné !|Ho vinto!|我赢了！
+متاخدش لعبتي.|متاخديش لعبتي|Don't take my toy.|Nimm mein Spielzeug nicht weg.|Ne prends pas mon jouet.|Non prendere il mio giocattolo.|别拿我的玩具。
+دي لعبتي.|دى لعبتي~ده بتاعي|This is my toy.|Das ist mein Spielzeug.|C'est mon jouet.|Questo è il mio giocattolo.|这是我的玩具。
+ممكن تديني العربية؟|هات العربيه|Can you give me the car?|Gibst du mir das Auto?|Tu me donnes la petite voiture ?|Mi dai la macchinina?|把小汽车给我好吗？
+العروسة بتاعتي ضاعت.|عروستي ضاعت|I have lost my doll.|Meine Puppe ist weg.|J'ai perdu ma poupée.|Ho perso la mia bambola.|我的娃娃丢了。
+اللعبة اتكسرت.|لعبتي اتكسرت|The toy is broken.|Das Spielzeug ist kaputt.|Le jouet est cassé.|Il giocattolo si è rotto.|玩具坏了。
+ممكن تصلحها؟|صلحها لي|Can you fix it?|Kannst du das reparieren?|Tu peux le réparer ?|Puoi aggiustarlo?|你能修好它吗？
+شوف أنا عملت ايه.|بص انا عملت ايه|Look what I made!|Schau, was ich gemacht habe!|Regarde ce que j'ai fait !|Guarda cosa ho fatto!|看看我做了什么！
+بص عليا.|بصي عليا~شوفني|Watch me!|Schau mir zu!|Regarde-moi !|Guardami!|看我！
+# --- asking permission and help
+ممكن تساعدني؟|ممكن تساعديني~ساعدني~لو سمحت ساعدني|Can you help me?|Kannst du mir helfen?|Tu peux m'aider ?|Mi puoi aiutare?|你能帮我吗？
+مش عارف أعملها.|مش عارفه اعملها~مش قادر اعملها|I can't do it.|Ich kann das nicht.|Je n'y arrive pas.|Non ci riesco.|我不会做。
+أنا عملتها!|عملتها|I did it!|Ich hab's geschafft!|J'ai réussi !|Ce l'ho fatta!|我做到了！
+ممكن أخرج؟|ممكن اطلع بره|Can I go outside?|Darf ich rausgehen?|Je peux aller dehors ?|Posso uscire?|我可以出去吗？
+ممكن أشوف؟||Can I see?|Darf ich mal sehen?|Je peux voir ?|Posso vedere?|我可以看看吗？
+ممكن آخد ده؟|ممكن اخد دي|Can I have this one?|Kann ich das haben?|Je peux avoir ça ?|Posso prendere questo?|我可以要这个吗？
+ممكن أعرف ليه؟||Can you tell me why?|Kannst du mir sagen, warum?|Tu peux me dire pourquoi ?|Mi puoi dire perché?|能告诉我为什么吗？
+لو سمحت.|من فضلك~بعد اذنك|Excuse me, please.|Entschuldigung, bitte.|S'il vous plaît.|Scusi, per favore.|请问一下。
+ممكن أعدي؟|عديني|May I get past?|Darf ich mal durch?|Je peux passer ?|Permesso, posso passare?|我可以过去吗？
+شكرا.|مرسي~متشكر~متشكره|Thank you.|Danke.|Merci.|Grazie.|谢谢。
+شكرا جدا.|شكرا اوي~متشكر جدا|Thank you very much.|Vielen Dank.|Merci beaucoup.|Grazie mille.|非常感谢。
+شكرا يا ماما.||Thank you, Mum.|Danke, Mama.|Merci, maman.|Grazie, mamma.|谢谢妈妈。
+شكرا يا بابا.||Thank you, Dad.|Danke, Papa.|Merci, papa.|Grazie, papà.|谢谢爸爸。
+العفو.|على ايه|You're welcome.|Gern geschehen.|De rien.|Prego.|不客气。
+أيوه.|ايوا~اه|Yes.|Ja.|Oui.|Sì.|是的。
+لا.|لأ|No.|Nein.|Non.|No.|不。
+لا، شكرا.|لا شكرا|No, thank you.|Nein, danke.|Non, merci.|No, grazie.|不用了，谢谢。
+أيوه، لو سمحت.|اه لو سمحت|Yes, please.|Ja, bitte.|Oui, s'il te plaît.|Sì, per favore.|好的，谢谢。
+ماشي.|حاضر~اوكي~تمام|Okay.|Okay.|D'accord.|Va bene.|好的。
+مش عايز.|مش عاوز~مش عايزه|I don't want to.|Ich will nicht.|Je ne veux pas.|Non voglio.|我不想。
+استنى شوية.|استني شويه~استنى~لحظه واحده|Wait a moment.|Warte kurz.|Attends un peu.|Aspetta un attimo.|等一下。
+خلاص خلصت.|انا خلصت~خلصت|I have finished.|Ich bin fertig.|J'ai fini.|Ho finito.|我做完了。
+# --- parents: instructions and safety
+تعالى هنا.|تعالي هنا~تعالى|Come here.|Komm her.|Viens ici.|Vieni qui.|过来。
+اقعد كويس.|اقعدي كويس~اقعد عدل|Sit up properly.|Setz dich ordentlich hin.|Tiens-toi bien.|Siediti bene.|坐好。
+اقعد.|اقعدي|Sit down.|Setz dich.|Assieds-toi.|Siediti.|坐下。
+قوم.|قومي~اقف|Stand up.|Steh auf.|Lève-toi.|Alzati.|站起来。
+متجريش على السلم.|متجريش على السلالم|Don't run on the stairs.|Renn nicht auf der Treppe.|Ne cours pas dans l'escalier.|Non correre sulle scale.|别在楼梯上跑。
+متلمسش البوتاجاز.|متلمسيش البوتاجاز|Don't touch the cooker.|Fass den Herd nicht an.|Ne touche pas la cuisinière.|Non toccare i fornelli.|别碰炉灶。
+متلمسش ده.|متلمسيش دي~متمسكش ده|Don't touch that.|Fass das nicht an.|Ne touche pas à ça.|Non toccarlo.|别碰那个。
+ده سخن.|دا سخن~دي سخنه|That is hot.|Das ist heiß.|C'est chaud.|Scotta.|这个很烫。
+خلي بالك.|خلي بالك من نفسك~حاسب|Be careful.|Pass auf.|Fais attention.|Stai attento.|小心点。
+خد بالك من العربيات.|خلي بالك من العربيات|Watch out for cars.|Pass auf die Autos auf.|Fais attention aux voitures.|Attento alle macchine.|注意汽车。
+امسك إيدي.|امسكي ايدي~امسك ايدي واحنا بنعدي الشارع|Hold my hand.|Nimm meine Hand.|Donne-moi la main.|Dammi la mano.|拉着我的手。
+متكلمش حد متعرفوش.|متتكلمش مع حد غريب|Don't talk to strangers.|Sprich nicht mit Fremden.|Ne parle pas aux inconnus.|Non parlare con gli sconosciuti.|不要和陌生人说话。
+وطي صوتك.|وطي صوتك شويه|Lower your voice.|Sprich leiser.|Parle moins fort.|Abbassa la voce.|小点声。
+اسمع الكلام.|اسمعي الكلام|Do as you are told.|Hör auf das, was man dir sagt.|Écoute ce qu'on te dit.|Ascolta quello che ti dico.|要听话。
+متزعقش.|متزعقيش|Don't shout.|Schrei nicht.|Ne crie pas.|Non gridare.|别喊。
+متضربش أختك.|متضربيش اختك~متضربش اخوك|Don't hit your sister.|Hau deine Schwester nicht.|Ne tape pas ta sœur.|Non picchiare tua sorella.|不要打妹妹。
+صالح أخوك.|صالحي اختك|Make up with your brother.|Vertrag dich mit deinem Bruder.|Fais la paix avec ton frère.|Fai pace con tuo fratello.|跟你弟弟和好吧。
+قول آسف.|قولي اسفه|Say sorry.|Sag Entschuldigung.|Demande pardon.|Chiedi scusa.|说对不起。
+قول شكرا.|قولي شكرا|Say thank you.|Sag Danke.|Dis merci.|Di' grazie.|说谢谢。
+يلا عشان هنتأخر.|يلا هنتاخر~يلا بسرعه|Hurry up, or we will be late.|Beeil dich, sonst kommen wir zu spät.|Dépêche-toi, on va être en retard.|Sbrigati, altrimenti facciamo tardi.|快点，不然要迟到了。
+يلا بينا.|يلا|Let's go.|Los geht's.|On y va.|Andiamo.|我们走吧。
+# --- questions
+ده ايه؟|ايه ده~دا ايه|What is this?|Was ist das?|Qu'est-ce que c'est ?|Che cos'è questo?|这是什么？
+ده مين؟|مين ده~دي مين|Who is this?|Wer ist das?|Qui est-ce ?|Chi è?|这是谁？
+دي بتاعت مين؟|ده بتاع مين|Whose is this?|Wem gehört das?|C'est à qui ?|Di chi è questo?|这是谁的？
+مين اللي جه؟|مين جه|Who came?|Wer ist gekommen?|Qui est venu ?|Chi è venuto?|谁来了？
+انت بتعمل ايه؟|بتعمل ايه~انتي بتعملي ايه|What are you doing?|Was machst du?|Qu'est-ce que tu fais ?|Che cosa stai facendo?|你在做什么？
+انت رايح فين؟|رايح فين~انتي رايحه فين|Where are you going?|Wohin gehst du?|Où vas-tu ?|Dove vai?|你去哪儿？
+احنا رايحين فين؟|هنروح فين|Where are we going?|Wohin gehen wir?|Où allons-nous ?|Dove andiamo?|我们要去哪里？
+ليه السما زرقا؟|ليه السما زرقه~السما ليه زرقا|Why is the sky blue?|Warum ist der Himmel blau?|Pourquoi le ciel est bleu ?|Perché il cielo è blu?|天空为什么是蓝色的？
+القمر فين؟|فين القمر|Where is the moon?|Wo ist der Mond?|Où est la lune ?|Dov'è la luna?|月亮在哪儿？
+الساعة كام؟|الساعه كام دلوقتي|What time is it?|Wie spät ist es?|Quelle heure est-il ?|Che ore sono?|现在几点了？
+النهارده ايه؟|النهارده يوم ايه|What day is it today?|Welcher Tag ist heute?|Quel jour sommes-nous ?|Che giorno è oggi?|今天星期几？
+فين شنطتي؟|مش لاقي شنطتي~مش لاقيه شنطتي|Where is my bag?|Wo ist meine Tasche?|Où est mon sac ?|Dov'è il mio zaino?|我的书包在哪儿？
+مش لاقي لعبتي.|مش لاقيه لعبتي|I can't find my toy.|Ich kann mein Spielzeug nicht finden.|Je ne trouve pas mon jouet.|Non trovo il mio giocattolo.|我找不到我的玩具了。
+# --- animals and nature
+أنا بحب القطط.|بحب القطط|I love cats.|Ich liebe Katzen.|J'adore les chats.|Mi piacciono tanto i gatti.|我喜欢猫。
+أنا بحب الكلاب.|بحب الكلاب|I love dogs.|Ich liebe Hunde.|J'adore les chiens.|Mi piacciono tanto i cani.|我喜欢狗。
+الكلب بيهوهو.||The dog is barking.|Der Hund bellt.|Le chien aboie.|Il cane abbaia.|狗在叫。
+القطة بتنونو.|القطه بتنونو|The cat is meowing.|Die Katze miaut.|Le chat miaule.|Il gatto miagola.|猫在喵喵叫。
+الفيل كبير أوي.|الفيل كبير|The elephant is very big.|Der Elefant ist sehr groß.|L'éléphant est très grand.|L'elefante è molto grande.|大象很大。
+السمكة بتعوم.|السمكه بتعوم|The fish is swimming.|Der Fisch schwimmt.|Le poisson nage.|Il pesce nuota.|鱼在游泳。
+العصفورة طارت.|العصفوره طارت|The bird flew away.|Der Vogel ist weggeflogen.|L'oiseau s'est envolé.|L'uccellino è volato via.|小鸟飞走了。
+شفت أسد في جنينة الحيوانات.|شفت اسد فى جنينه الحيوانات|I saw a lion at the zoo.|Ich habe im Zoo einen Löwen gesehen.|J'ai vu un lion au zoo.|Ho visto un leone allo zoo.|我在动物园看到了一只狮子。
+# --- outings, shopping, travel
+يلا نخرج.||Let's go out.|Lass uns rausgehen.|Sortons !|Usciamo.|我们出去吧。
+عايز أروح النادي.|عايزه اروح النادي|I want to go to the club.|Ich möchte in den Sportverein.|Je veux aller au club.|Voglio andare al circolo.|我想去俱乐部。
+عايز أروح البحر.|عايزه اروح البحر|I want to go to the sea.|Ich möchte ans Meer.|Je veux aller à la mer.|Voglio andare al mare.|我想去海边。
+هنروح البحر.|هنروح المصيف|We are going to the seaside.|Wir fahren ans Meer.|Nous allons à la mer.|Andiamo al mare.|我们要去海边。
+عايز أتمرجح.|عايز اتمرجح~عايز المرجيحه|I want to go on the swing.|Ich möchte schaukeln.|Je veux faire de la balançoire.|Voglio andare sull'altalena.|我想荡秋千。
+العربية زحمة.|الدنيا زحمه|It is very crowded.|Es ist sehr voll.|Il y a beaucoup de monde.|C'è tanta gente.|人很多很挤。
+احنا في السوبر ماركت.|احنا فى السوبر ماركت|We are at the supermarket.|Wir sind im Supermarkt.|Nous sommes au supermarché.|Siamo al supermercato.|我们在超市。
+بكام ده؟|بكام دي~ده بكام|How much is this?|Was kostet das?|C'est combien ?|Quanto costa?|这个多少钱？
+عايز أشتري لعبة.|عايزه اشتري لعبه|I want to buy a toy.|Ich möchte ein Spielzeug kaufen.|Je veux acheter un jouet.|Voglio comprare un giocattolo.|我想买一个玩具。
+ممكن تشتريلي ده؟|اشتريلي ده~ممكن تجيبلي ده|Can you buy me this?|Kaufst du mir das?|Tu me l'achètes ?|Me lo compri?|可以给我买这个吗？
+أنا توهت.|انا تايه~انا تايهه|I am lost.|Ich habe mich verlaufen.|Je suis perdu.|Mi sono perso.|我迷路了。
+أنا مش لاقي ماما.|مش لاقي ماما~مش لاقيه ماما|I can't find my mum.|Ich kann meine Mama nicht finden.|Je ne trouve pas ma maman.|Non trovo la mia mamma.|我找不到妈妈了。
+هنوصل إمتى؟|امتى هنوصل~لسه كتير|Are we there yet?|Sind wir bald da?|On arrive bientôt ?|Siamo arrivati?|我们快到了吗？
+اربط الحزام.|اربطي الحزام|Fasten your seat belt.|Schnall dich an.|Attache ta ceinture.|Allaccia la cintura.|系好安全带。
+# --- birthdays, holidays, numbers, colours
+عيد ميلادي بكرة.|عيد ميلادي بكره|My birthday is tomorrow.|Morgen habe ich Geburtstag.|Demain, c'est mon anniversaire.|Domani è il mio compleanno.|明天是我的生日。
+كل سنة وانت طيب.|كل سنه وانتي طيبه~كل سنه وانت طيب|Many happy returns!|Alles Gute!|Meilleurs vœux !|Tanti auguri!|节日快乐！
+عيد ميلاد سعيد.|عيد ميلاد سعيد يا حبيبي|Happy birthday!|Alles Gute zum Geburtstag!|Joyeux anniversaire !|Buon compleanno!|生日快乐！
+عيد سعيد.|عيد مبارك|Happy Eid!|Frohes Fest!|Bonne fête !|Buona festa!|节日快乐！
+رمضان كريم.||Ramadan Kareem!|Einen gesegneten Ramadan!|Bon ramadan !|Buon Ramadan!|斋月快乐！
+عدي معايا لحد عشرة.|عد معايا لحد عشره|Count to ten with me.|Zähl mit mir bis zehn.|Compte avec moi jusqu'à dix.|Conta con me fino a dieci.|跟我一起数到十。
+عندي تلات عربيات.||I have three toy cars.|Ich habe drei Spielzeugautos.|J'ai trois petites voitures.|Ho tre macchinine.|我有三辆小汽车。
+عايز البالونة الزرقا.|عايز البلونه الزرقه~انا عايز البالونه الزرقا|I want the blue balloon.|Ich möchte den blauen Luftballon.|Je veux le ballon bleu.|Voglio il palloncino blu.|我想要蓝色的气球。
+لون السما أزرق.|السما لونها ازرق|The sky is blue.|Der Himmel ist blau.|Le ciel est bleu.|Il cielo è blu.|天空是蓝色的。
+لون الموز أصفر.|الموز لونه اصفر|Bananas are yellow.|Bananen sind gelb.|Les bananes sont jaunes.|Le banane sono gialle.|香蕉是黄色的。
+أنا بحب اللون البمبي.|انا بحب اللون الروز|I like pink.|Ich mag Pink.|J'aime le rose.|Mi piace il rosa.|我喜欢粉色。
+لونك المفضل ايه؟|بتحب لون ايه|What is your favourite colour?|Was ist deine Lieblingsfarbe?|Quelle est ta couleur préférée ?|Qual è il tuo colore preferito?|你最喜欢什么颜色？
+بتحب تاكل ايه؟|اكلتك المفضله ايه|What do you like to eat?|Was isst du gern?|Qu'est-ce que tu aimes manger ?|Che cosa ti piace mangiare?|你喜欢吃什么？
+عايز تبقى ايه لما تكبر؟|نفسك تطلع ايه|What do you want to be when you grow up?|Was willst du werden, wenn du groß bist?|Tu veux faire quoi quand tu seras grand ?|Che cosa vuoi fare da grande?|你长大了想做什么？
+نفسي أبقى دكتور.|عايز ابقى دكتور|I want to be a doctor.|Ich möchte Arzt werden.|Je veux devenir docteur.|Voglio fare il dottore.|我想当医生。
