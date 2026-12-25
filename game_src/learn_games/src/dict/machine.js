@@ -1,7 +1,7 @@
 // «القاموس» full-sentence translation (owner 2026-12-24: «يا ماما أنا عايز آكل تفاح» must come out as one translated sentence, not word by
 // word). Mozilla's Bergamot engine runs on the device (translate/translator.js): the models are downloaded once from the owner's storage
 // after a grown-up agrees, then it works offline. Nothing typed leaves the device. Machine translation can be wrong, and can turn a harmless
-// word into a rude one, so the result is filtered and shown with a note.
+// word into a rude one, so the result is filtered. No «machine translation» note under it (owner 2026-12-25).
 import { h } from '../kit/shell.js';
 import { createTranslator } from './translate/translator.js';
 
@@ -62,7 +62,7 @@ export function machineBlock(sh, text, from, to, live) {
     report = (p) => { if (p.phase === 'download') wait(`بيحمّل الترجمة… ${Math.round((p.loaded / Math.max(1, p.total)) * 100)}٪`); };
     const r = await tr.translate(text, from, to);
     if (!r.text || r.flagged || r.suspect) { wait('مقدرتش أترجم الجملة دي، جرّب تكتبها بشكل تاني'); return; }
-    say(h('strong', { dir: 'auto' }, r.text), h('small', { dir: 'auto' }, text), h('em', {}, 'ترجمة آلية، ممكن يكون فيها غلط'));
+    say(h('strong', { dir: 'auto' }, r.text), h('small', { dir: 'auto' }, text));
   };
   const failed = () => say(h('span', { class: 'dc-note' }, 'الترجمة محتاجة إنترنت أول مرة. جرّب تاني بعدين.'));
   const start = async () => {
