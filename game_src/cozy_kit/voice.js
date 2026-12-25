@@ -2,8 +2,9 @@
 // Plays pre-generated voice clips (mp3) for game events — nitro, overtakes, near misses, bumps, wins —
 // with per-event phrase variants and cooldowns so the child hears a lively companion, not a loop.
 // Clips live under <base>voice/<lang>/<event>_<n>.mp3 (n = 1..count). The game passes a manifest of
-// which events/clips exist; anything missing falls back to speechSynthesis with the same phrase bank,
-// and to silence when neither is available. No network, no tracking — clips are local game assets.
+// which events/clips exist. Anything without a recorded clip stays SILENT: the device voice is never
+// used (owner decision 2026-12-25). The phrase bank below is the text to be recorded.
+// No network, no tracking — clips are local game assets.
 //
 // Usage:
 //   import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -98,16 +99,10 @@ export class VoiceCoach {
 
   unlock() {
     this.unlocked = true;
-    // Warm the synthesiser inside the gesture so the first line is not swallowed.
-    try {
-      const ss = window.speechSynthesis;
-      if (ss && ss.getVoices().length === 0) ss.getVoices();
-    } catch (_) { /* no speech here */ }
   }
 
   _stop() {
     if (this.audio) { try { this.audio.pause(); } catch (_) { /* fine */ } this.audio = null; }
-    try { window.speechSynthesis && window.speechSynthesis.cancel(); } catch (_) { /* fine */ }
   }
 
   /** URL of a clip file stem (e.g. 'refill_1', 'reef3_1') for the current language. */
@@ -115,20 +110,23 @@ export class VoiceCoach {
 
   /** Play one specific clip right now — for user-requested narration (album
    * cards, story pages) where say()'s event cooldown/gap would swallow rapid
-   * browsing. Stops whatever is playing first. A missing/unplayable file
-   * falls back to speaking fallbackText when given, else to silence.
-   * Returns true when something was spoken. */
-  playClip(name, fallbackText) {
+   * browsing. Stops whatever is playing first. A missing/unplayable file stays
+   * silent. Returns true when a clip was started. */
+  playClip(name) {
     if (this.muted || !this.unlocked) return false;
     this._stop();
     this.lastSay = performance.now() / 1000;
-    if (this.failed.has(name)) return fallbackText ? this._speak(fallbackText) : false;
+    return this._play(name);
+  }
+
+  _play(name) {
+    if (this.failed.has(name)) return false;
     const a = new Audio(this.voiceUrl(name));
     a.volume = 0.95;
-    const fail = () => { this.failed.add(name); if (fallbackText) this._speak(fallbackText); };
-    a.onerror = fail;
+    a.onerror = () => { this.failed.add(name); };
     const pr = a.play();
-    if (pr && pr.catch) pr.catch(fail);
+    // a play() refused by the autoplay rule or cut off by the next line says nothing about the file
+    if (pr && pr.catch) pr.catch((e) => { if (e && e.name === 'NotSupportedError') this.failed.add(name); });
     this.audio = a;
     return true;
   }
@@ -143,44 +141,18 @@ export class VoiceCoach {
     return { text, n: i + 1 };
   }
 
-  /** Speak for an event. Returns true when something was spoken. */
+  /** Play the recorded clip for an event. Returns true when a clip was started; an event with no recording stays silent. */
   say(event, now = performance.now() / 1000) {
     if (this.muted || !this.unlocked) return false;
     if (now - this.lastSay < this.gap) return false;
     if (now - (this.lastEvent[event] ?? -Infinity) < this.cooldown) return false;
     const p = this._phrase(event);
     if (!p) return false;
+    // the variant whose turn it is has no recording: silent (never another line, never the device voice)
+    if ((this.clips[event] || 0) < p.n || !this._play(`${event}_${p.n}`)) return false;
     this.lastSay = now;
     this.lastEvent[event] = now;
-    const count = this.clips[event] || 0;
-    const clipKey = `${event}_${p.n}`;
-    if (count >= p.n && !this.failed.has(clipKey)) {
-      const a = new Audio(this.voiceUrl(clipKey));
-      a.volume = 0.95;
-      a.onerror = () => { this.failed.add(clipKey); this._speak(p.text); };
-      const pr = a.play();
-      if (pr && pr.catch) pr.catch(() => { this.failed.add(clipKey); this._speak(p.text); });
-      this.audio = a;
-      return true;
-    }
-    return this._speak(p.text);
-  }
-
-  _speak(text) {
-    try {
-      const ss = window.speechSynthesis;
-      if (!ss) return false;
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = this.lang === 'ar' ? 'ar-EG' : 'en-US';
-      u.rate = 1.05;
-      u.pitch = 1.15;
-      const voices = ss.getVoices();
-      const v = voices.find((x) => x.lang && x.lang.toLowerCase().startsWith(this.lang));
-      if (v) u.voice = v;
-      ss.cancel();
-      ss.speak(u);
-      return true;
-    } catch (_) { return false; }
+    return true;
   }
 
   dispose() { this._stop(); }
