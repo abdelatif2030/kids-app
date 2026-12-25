@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Puzzle, LEVELS, makeLevel, trace, solve, turn, turnN, turnsTo, normalizeSave, N, E, S, W } from '../src/sim.js';
+import { Puzzle, LEVELS, makeLevel, trace, solve, turn, turnN, turnsTo, nextFix, normalizeSave, N, E, S, W } from '../src/sim.js';
 
 test('a quarter turn goes N->E->S->W', () => {
   assert.equal(turn(N), E);
@@ -70,4 +70,18 @@ test('saves are cleaned', () => {
   assert.equal(s.unlocked, LEVELS.length);
   assert.equal(s.coins, 0);
   assert.deepEqual(s.stars, { 1: 3 });
+});
+
+test('following the wiggle hint tile by tile wins every level, normal and easy', () => {
+  for (const easy of [false, true]) {
+    for (let i = 0; i < LEVELS.length; i++) {
+      const p = new Puzzle(i, easy);
+      for (let guard = 0; guard < 200 && p.state === 'play'; guard++) {
+        const fix = nextFix(p.level);
+        assert.ok(fix, `level ${i + 1}: nothing left to turn but not won`);
+        p.tap(fix.r, fix.c);
+      }
+      assert.equal(p.state, 'won', `level ${i + 1} (${easy ? 'easy' : 'normal'})`);
+    }
+  }
 });
