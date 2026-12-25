@@ -29,6 +29,7 @@ import { gen as learnLine } from '../learn/lines.js';
 import { openDictionary } from '../dict/screen.js'; // «القاموس» (owner 2026-12-24)
 import { FreshMemory } from './fresh.js';
 import { reviewPlay, reviewLevel, reviewRounds, REVIEW_MIN } from './review.js';
+import { resumeLines } from './resume_lines.js';
 import { themeForWorld } from '../kit/themes.js';
 import { ROUNDS, LETTERS, letterById } from './sim.js';
 import { numberWord } from './numbers.js';
@@ -1018,13 +1019,7 @@ class Game {
     const last = list[idx];
     if (!last) return;
     const next = list[(idx + 1) % list.length];
-    const T = {
-      ar: ['أهلاً بيك تاني!', 'إيه رأيك تكمّل من مكان ما كنت واقف، ولا تبدأ من الأول؟', `آخر مرة لعبت: ${last.ar}`, `▶ كمّل: ${next.ar}`, '↺ ابدأ من الأول', 'هاختار مستوى'],
-      en: ['Welcome back!', 'How about continuing where you stopped, or starting from the beginning?', `Last time: ${last.ar}`, `▶ Continue: ${next.ar}`, '↺ Start from the beginning', 'Choose a level'],
-      de: ['Willkommen zurück!', 'Möchtest du dort weitermachen, wo du aufgehört hast, oder von vorne anfangen?', `Letztes Mal: ${last.ar}`, `▶ Weiter: ${next.ar}`, '↺ Von vorne anfangen', 'Level auswählen'],
-      fr: ['Bon retour !', "Tu veux continuer là où tu t'es arrêté, ou recommencer depuis le début ?", `La dernière fois : ${last.ar}`, `▶ Continuer : ${next.ar}`, '↺ Recommencer depuis le début', 'Choisir un niveau'],
-      zh: ['欢迎回来！', '从上次的地方继续，还是重新开始？', `上次：${last.ar}`, `▶ 继续：${next.ar}`, '↺ 重新开始', '选一个关卡'],
-    }[lang];
+    const T = resumeLines(lang, last.ar, next.ar);
     const box = h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.45);z-index:30' },
       h('div', { class: `lw-card lw-resume${lang === 'ar' ? '' : ' ltr'}` },
         h('div', { class: 'lw-title' }, T[0]),
@@ -1769,7 +1764,10 @@ const CSS = `
 .lw-pic-box{position:relative}
 .lw-pic-img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .lw-more{position:absolute;min-height:calc(var(--u)*9);border:calc(var(--u)*.5) solid #fff;border-radius:999px;background:linear-gradient(180deg,#ffb84a,#f08a1a);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #b8600a}
-.lw-moreclose{margin-top:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*4);border:none;border-radius:999px;background:#fff;color:#5a3a9a;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3);cursor:pointer}
+.lw-moreclose{margin-top:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*4);min-height:max(44px,calc(var(--u)*8));flex:none;border:none;border-radius:999px;background:#fff;color:#5a3a9a;font-family:inherit;font-weight:900;font-size:max(15px,calc(var(--u)*3));cursor:pointer}
+/* eight stars, the score, the levels button and two round buttons share one row: on a 4:3 tablet the stars give way (the sound button was squeezed off the screen) */
+.lk-root .lk-top .lk-dots{gap:min(calc(var(--u)*1.4),.7vw);padding-inline:min(calc(var(--u)*2.6),1.4vw)}.lk-root .lk-top .lk-dots span{font-size:min(calc(var(--u)*5),2.6vw)}
+@media (orientation:portrait){.lk-root .lk-top .lw-jumpbtn span{display:none}.lk-root .lk-top .lk-dots{gap:.5vw;padding-inline:1.2vw}.lk-root .lk-top .lk-dots span{font-size:2.4vw}.lk-root .lk-top .lw-sum{font-size:calc(var(--u)*3.6);padding-inline:1.5vw}}
 .lw-card .lw-grid{max-height:70vh;overflow:auto}
 .lw-sub{font-weight:800;color:#5a3a9a;text-align:center;font-size:calc(var(--u)*2.6);margin:calc(var(--u)*.6) 0}
 .lw-choice{display:block;width:100%;margin-top:calc(var(--u)*1.2);padding:calc(var(--u)*1.4);border:none;border-radius:999px;background:linear-gradient(180deg,#7ad86a,#2fb85a);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #1a7a3a}
