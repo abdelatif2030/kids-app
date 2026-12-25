@@ -69,3 +69,13 @@ test('Chinese ready sentences are matched without spaces', () => {
   const pairs = [{ ar: 'أنا عايز مية.', text: '我要水。' }];
   assert.equal(findSentences(pairs, '我要水')[0].exact, true);
 });
+
+test('the language of a typed sentence is told apart', async () => {
+  const { detect, route } = await import('../src/dict/translate/translator.js');
+  for (const [text, hint, want] of [['Ich habe eine Katze', 'en', 'de'], ['Where is the cat', 'de', 'en'], ["J'ai un petit chat", 'en', 'fr'], ['Ho un gatto', 'fr', 'it'],
+    ['Il gatto dorme', 'en', 'it'], ['Vorrei un gelato', 'en', 'it'], ['buongiorno a tutti', 'en', 'it'], ['guten morgen', 'en', 'de'], ['أنا عاوز أطير', 'de', 'ar'], ['我有一只小猫', 'en', 'zh']]) {
+    assert.equal(detect(text, hint), want, text);
+  }
+  const all = ['ar', 'en', 'de', 'fr', 'it', 'zh'];
+  for (const a of all) for (const b of all) if (a !== b) assert.ok(route(a, b).length >= 1 && route(a, b).length <= 2, `${a}-${b}`);
+});

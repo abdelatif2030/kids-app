@@ -64,3 +64,16 @@ python tools/r2_put.py --dir D:\dev-work\dict_dist dict/v1
 ```
 
 (check the script's arguments first). The bucket's CORS rule today allows only the demo site. The app's pages come from `http://127.0.0.1:<port>`, so for phones the rule must allow `GET`/`HEAD` from any origin (`AllowedOrigins: ["*"]`). The files are public anyway. The same change is needed for the sentence translator.
+
+## Sentence translator (audit 2026-12-25)
+
+Engine: Bergamot (on the device) with 10 Mozilla models: ar, de, fr, it, zh each to and from English. All 30 directions between the six languages work; any pair without English goes through English (two models, more mistakes). Tried in node with the app's own module and model files: ar↔en, ar↔de, ar↔fr, ar↔it, ar↔zh and each language ↔ English.
+
+- Arabic output is Standard Arabic, never Egyptian.
+- Egyptian input is rewritten by a small word table (`translate/egyptian.js`); words it does not know go to the model as they are.
+- Going through English loses detail: «我有一只小猫» came out as "I have a cat" (the "small" was lost).
+- Download per language with Arabic: about 100 MB (four models: both directions through English); between two other languages about 50 MB.
+
+Two problems found that stop it working on a phone (not fixed here, they are outside the dictionary files):
+1. The R2 bucket's CORS rule allows only the demo site, so the app's pages (`http://127.0.0.1:<port>`) cannot fetch the models. Same for the big dictionary files.
+2. `lib/games/web_games/game_server.dart` takes a random port at every app start, so the page's origin changes and IndexedDB is empty again: the models would be downloaded again each time, and the old copies would stay on the phone. A fixed first-choice port would fix it.
