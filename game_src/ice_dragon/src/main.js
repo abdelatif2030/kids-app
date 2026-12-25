@@ -193,9 +193,11 @@ class Game {
     this.layer.replaceChildren(); this.sound.setMode(false);
     this._clearDyn();
     const ar = I.getLang() !== 'en';
-    const cards = h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%' }, LEVELS.map((l, i) => {
+    // held sideways, the levels sit two to a row so the list needs far less scrolling
+    const wide = this.root.clientWidth > this.root.clientHeight;
+    const cards = h('div', { style: `display:grid;grid-template-columns:repeat(${wide ? 2 : 1},1fr);gap:calc(var(--u)*1.6);width:100%` }, LEVELS.map((l, i) => {
       const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i + 1] || 0;
-      return h('button', { class: `id-btn${lock ? ' dark' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, `${lock ? '🔒' : '🐉'} ${I.t('level')} ${I.num(i + 1)} · ${ar ? l.ar : l.en} ${'⭐'.repeat(st)}`);
+      return h('button', { class: `id-btn${lock ? ' dark' : ''}`, style: wide ? 'min-width:0;padding-left:calc(var(--u)*1.5);padding-right:calc(var(--u)*1.5);font-size:calc(var(--u)*3.8);line-height:1.2' : '', onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, `${lock ? '🔒' : '🐉'} ${I.t('level')} ${I.num(i + 1)} · ${ar ? l.ar : l.en} ${'⭐'.repeat(st)}`);
     }));
     this.layer.append(h('div', { class: 'id-dim' }, h('div', { class: 'id-card' }, h('div', { class: 'id-logo' }, '🐉 ', I.t('title')), h('div', { class: 'id-small' }, I.t('how')), cards, h('button', { class: 'id-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
     this.hintEl = h('div', { class: 'id-hint' }); this.layer.append(this.hintEl);

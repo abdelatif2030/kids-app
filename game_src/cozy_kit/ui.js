@@ -66,7 +66,7 @@ export function css(p, a, b, accent = '#ffd23a') {
 .${p}-bld.done{opacity:.55;filter:grayscale(.5)}
 .${p}-bld small{font-size:calc(var(--u)*2.5);opacity:.95;font-weight:700}
 @keyframes ${p}pulse{50%{transform:scale(1.07)}}
-@media (orientation:landscape){.${p}-card{width:calc(var(--u)*115);max-width:94vw}.${p}-logo{font-size:calc(var(--u)*8)}.${p}-lvs{grid-template-columns:repeat(8,1fr)}.${p}-lv{min-height:calc(var(--u)*24);font-size:calc(var(--u)*3.2)}}
+@media (orientation:landscape){.${p}-card{width:calc(var(--u)*115);max-width:94vw}.${p}-logo{font-size:calc(var(--u)*8)}.${p}-lvs{grid-template-columns:repeat(8,1fr)}.${p}-lv{min-height:calc(var(--u)*14);font-size:calc(var(--u)*3.2)}.${p}-card>.${p}-btn{min-height:max(45px,calc(var(--u)*8.6))}}
 @media (max-height:480px) and (orientation:landscape){.${p}-card{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:flex-start;gap:calc(var(--u)*1.8) calc(var(--u)*3);padding:calc(var(--u)*2.6) calc(var(--u)*4)}.${p}-card>*{flex-basis:100%}.${p}-card>.${p}-pill{flex-basis:auto}.${p}-card>.${p}-btn{flex:0 1 auto;width:auto;min-width:calc(var(--u)*46)}.${p}-logo{font-size:calc(var(--u)*7)}.${p}-lv{min-height:calc(var(--u)*15);padding:calc(var(--u)*.8) calc(var(--u)*.4)}.${p}-lv i{font-size:calc(var(--u)*5)}}
 .${p}-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*22);transform:translateX(-50%);z-index:30;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
 `;
