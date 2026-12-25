@@ -1,6 +1,6 @@
 # Learning content inventory
 
-Made by `node tools/content_inventory.mjs` on 2026-12-25 (branch work/dict-1225). Do not edit by hand.
+Made by `node tools/content_inventory.mjs` on 2026-12-25 (branch feature/rehlaty). Do not edit by hand.
 
 ## Dictionary
 
@@ -68,10 +68,10 @@ The big open dictionary has no clips of its own and is not counted above.
 | Game | Levels |
 |---|---|
 | Arabic world (Rehlaty learning world) | 40 levels (12 basic, 28 topic) |
-| English world | 19 levels |
-| German world | 16 levels |
-| French world | 16 levels |
-| Italian world | 19 levels |
+| English world | 22 levels |
+| German world | 22 levels |
+| French world | 22 levels |
+| Italian world | 22 levels |
 | Chinese world | 18 levels |
 | Snakes and ladders | 4 boards |
 | Where is the ball? | 5 places, endless rounds |
