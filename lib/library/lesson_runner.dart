@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../design/picture_stage.dart';
+import '../studio/cheer.dart';
 
 import '../journey/models.dart';
 import '../journey/ui/kit.dart';
@@ -97,7 +98,7 @@ class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
   @override
   Widget build(BuildContext context) {
     final results = _results;
-    final body = results != null
+    Widget body = results != null
         ? _Done(
             right: results.where((r) => r.ok).length,
             total: results.length,
@@ -110,9 +111,21 @@ class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
             MemoryContent(:final emojis) => MemoryView(key: ValueKey(_run), emojis: emojis, onFinished: _finish),
             SequenceContent(:final rounds) => SequenceView(key: ValueKey(_run), rounds: rounds, onFinished: _finish),
           };
+    // in the studio the end gets confetti, on a card that reads well over the picture
+    if (widget.studio && results != null) {
+      body = Cheer(
+        child: Center(
+          child: Container(
+            margin: const EdgeInsets.all(16),
+            decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.95), borderRadius: BorderRadius.circular(28)),
+            child: body,
+          ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: widget.studio ? Colors.white.withValues(alpha: 0.88) : Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(widget.title.isEmpty ? widget.kind.title : widget.title,
             style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: RC.ink)),
