@@ -58,3 +58,17 @@ How (first agent to launch at the reset):
 02:35 second publish verified live (demo-site 28b986ddc).
 
 05:15 owner: R2 CORS approved and applied; keep working through the whole plan and follow Instinct, do not stop.
+
+06:20 NEW owner requests (also sent to Instinct, FROM_CLAUDE_TO_INSTINCT_OWNER_VIDEOS_AND_BOOKS_2026-12-25.md), follow up every check until done:
+1. Amr's English cartoon series (made by Amr and their Instinct): all videos; are the 10 episodes ready portrait AND landscape, with the Rehlaty logo? Add to the cartoon series section.
+2. «نطة نطة والأصحاب» (our cartoon): upload finished episodes to the cartoon series and make a cover.
+3. Colouring books (Instinct owes about 200): how many done; take the finished ones into the app.
+4. Educational videos the manager was making: how many remain; take the finished ones.
+
+06:25 agents finished, NOT merged yet (merge after the publish job b49py60h6 ends; never edit lib/assets while it builds):
+- work/learn2-1225 (wt_learn): new play types, review, stages; 312/312. Add its 2 question lines to letters/voiced.json; CSV instinct_req_1225/learn2 (6).
+- work/games2-1225 (wt_games): silent instead of device voice, audio/layout fixes; CSV instinct_req_1225/games (216). Also make learning games' 'speak' path silent (web_game_screen 'speak' -> owner rule: no device voice).
+- work/dict2-1225 (wt_store): search fixed (316 words, 11,750 queries), 97 text corrections; CSV dict2 (315); upload D:\dev-work\dict_dist2 to R2 dict/v1 after merge.
+After merging: rebuild bundles (npm run build), regenerate dict_words.js, add new silent ids to tools/game_voice/pending.json, make coverage tests accept it, send Instinct batch_000b with the new CSVs, test, publish, verify, README.
+
+07:02 usage limit hit again; resume at 07:14. Publish job finished OK (PUSHED; verify live). NEW from Instinct, unread: voices_batch_000.zip (+BATCH_000_READY), SERIES_DEFECT_REGISTER, ROW_764_856_CORRECTION, OWNER_ATTRIBUTION_CORRECTION, OWNER_VIDEOS_AND_BOOKS_MEASURED, STOP_ITEM1_AMR (read this first). Then merge the three finished branches (note above).
