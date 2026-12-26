@@ -8,7 +8,7 @@ import 'voice_choice.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'audio_manifest.dart';
+import 'audio_manifest.dart' hide AudioSource;
 import 'audio_review.dart';
 import 'audio_service.dart';
 import 'recorded_speech.dart';
@@ -225,11 +225,21 @@ class JustAudioFilePlayer implements FilePlayer {
   @override
   Future<Duration?> load(MediaRef ref) async {
     try {
-      return switch (ref) {
-        AssetAudio(:final path) => await _p.setAsset(path),
-        RemoteAudio(:final url) => await _p.setUrl(url),
+      final source = switch (ref) {
+        AssetAudio(:final path) => AudioSource.asset(path),
+        RemoteAudio(:final url) => AudioSource.uri(Uri.parse(url)),
         _ => null,
       };
+      if (source == null) return null;
+      // On the web a reused player keeps its first source when a new one is "set" (just_audio_web caches the playlist
+      // by its id), so every later clip replayed the first. Editing the playlist does reach the browser, and keeps the
+      // same audio element, which iOS has already allowed to play.
+      if (kIsWeb && _p.audioSources.isNotEmpty) {
+        await _p.clearAudioSources();
+        await _p.addAudioSource(source);
+        return _p.duration ?? Duration.zero;
+      }
+      return await _p.setAudioSource(source);
     } catch (_) {
       return null;
     }
