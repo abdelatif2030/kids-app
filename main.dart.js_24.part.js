@@ -1,83 +1,83 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
 $__dart_deferred_initializers__.current=function(a,b,c,$){var J,A,B,D={
-Vv(d,e,f,g,h,i){return new D.KD(d,e,f,g,h,i)},
-cMd(d){return B.e.cH($.c6x(),new D.c_p(d))},
-cau(d){var x,w,v
-for(x=$.aDr(),w=0;w<62;++w){v=x[w]
+Vw(d,e,f,g,h,i){return new D.KE(d,e,f,g,h,i)},
+cMi(d){return B.e.cH($.c6B(),new D.c_t(d))},
+cay(d){var x,w,v
+for(x=$.aDt(),w=0;w<62;++w){v=x[w]
 if(v.a===d)return v}return null},
-clE(d,e){var x=null,w=$.l().a==="ar"?"\u0631\u062c\u0648\u0639":"Back"
-return A.f0(A.az(x,B.L7,B.C,x,x,new A.aq(C.ae2,x,A.bX(B.t,3),x,x,x,B.bv),x,56,x,x,x,x,x,56),new A.C(e,y.W),new D.bVy(d),60,!1,w)},
-cyf(d){return new D.yZ(d,null)},
-KD:function KD(d,e,f,g,h,i){var _=this
+clJ(d,e){var x=null,w=$.l().a==="ar"?"\u0631\u062c\u0648\u0639":"Back"
+return A.f0(A.az(x,B.L7,B.C,x,x,new A.aq(C.ae2,x,A.bX(B.t,3),x,x,x,B.bv),x,56,x,x,x,x,x,56),new A.C(e,y.W),new D.bVC(d),60,!1,w)},
+cyk(d){return new D.yZ(d,null)},
+KE:function KE(d,e,f,g,h,i){var _=this
 _.a=d
 _.b=e
 _.c=f
 _.d=g
 _.e=h
 _.f=i},
-c2b:function c2b(){},
-c2c:function c2c(){},
-c2d:function c2d(){},
-c2e:function c2e(){},
 c2f:function c2f(){},
 c2g:function c2g(){},
-c_p:function c_p(d){this.a=d},
-bVy:function bVy(d){this.a=d},
-a5i:function a5i(d,e,f,g){var _=this
+c2h:function c2h(){},
+c2i:function c2i(){},
+c2j:function c2j(){},
+c2k:function c2k(){},
+c_t:function c_t(d){this.a=d},
+bVC:function bVC(d){this.a=d},
+a5j:function a5j(d,e,f,g){var _=this
 _.c=d
 _.d=e
 _.e=f
 _.a=g},
-bCT:function bCT(){},
-a7X:function a7X(d,e,f,g){var _=this
+bCX:function bCX(){},
+a7Y:function a7Y(d,e,f,g){var _=this
 _.c=d
 _.d=e
 _.e=f
 _.a=g},
 yZ:function yZ(d,e){this.c=d
 this.a=e},
-as5:function as5(){this.d=!0
+as7:function as7(){this.d=!0
 this.c=this.a=null},
-buG:function buG(d){this.a=d},
-buF:function buF(d,e){this.a=d
+buK:function buK(d){this.a=d},
+buJ:function buJ(d,e){this.a=d
 this.b=e},
-buE:function buE(d){this.a=d},
-axK:function axK(d,e,f){this.c=d
+buI:function buI(d){this.a=d},
+axM:function axM(d,e,f){this.c=d
 this.d=e
 this.a=f},
-bN3:function bN3(){},
-bN5:function bN5(d,e){this.a=d
+bN7:function bN7(){},
+bN9:function bN9(d,e){this.a=d
 this.b=e},
-bN2:function bN2(d){this.a=d},
-bN4:function bN4(d){this.a=d},
-KE:function KE(d,e,f){this.c=d
+bN6:function bN6(d){this.a=d},
+bN8:function bN8(d){this.a=d},
+KF:function KF(d,e,f){this.c=d
 this.d=e
 this.a=f},
-aRy:function aRy(d,e){this.a=d
+aRC:function aRC(d,e){this.a=d
 this.b=e},
-as7:function as7(d,e,f,g){var _=this
+as9:function as9(d,e,f,g){var _=this
 _.c=d
 _.d=e
 _.e=f
 _.a=g},
-bv3:function bv3(d,e){this.a=d
+bv7:function bv7(d,e){this.a=d
 this.b=e},
-bv2:function bv2(d){this.a=d},
-P9:function P9(d,e){this.c=d
+bv6:function bv6(d){this.a=d},
+Pa:function Pa(d,e){this.c=d
 this.a=e},
-a9J(d,e,f){var x=0,w=A.k(y.H),v,u,t,s,r,q,p,o,n,m
-var $async$a9J=A.f(function(g,h){if(g===1)return A.h(h,w)
+a9K(d,e,f){var x=0,w=A.k(y.H),v,u,t,s,r,q,p,o,n,m
+var $async$a9K=A.f(function(g,h){if(g===1)return A.h(h,w)
 for(;;)switch(x){case 0:x=3
-return A.c(A.oo(d),$async$a9J)
+return A.c(A.oo(d),$async$a9K)
 case 3:if(h||d.e==null){x=1
 break}u=f.a
-m=D.cMd(u)
+m=D.cMi(u)
 if(m){x=4
 break}else h=m
 x=5
 break
 case 4:x=6
-return A.c($.or().DU(),$async$a9J)
+return A.c($.or().DW(),$async$a9K)
 case 6:case 5:if(h){x=1
 break}if(d.e==null){x=1
 break}t=e.c
@@ -85,26 +85,26 @@ if(t<f.e){u=d.ai(y.q).f
 u.ff(A.fE(null,null,null,null,null,B.M,null,A.d($.l().a==="ar"?"\u0627\u0644\u0644\u0639\u0628\u0629 \u062f\u064a \u0644\u0645\u0627 \u062a\u0643\u0628\u0631 \u0634\u0648\u064a\u0629!":"This game is for a little later!",null,null,null,null,null,null,null,null,null),null,B.bS,null,null,null,null,null,null,null,null,null,null))
 x=1
 break}s=A.a([],y.D)
-for(r=$.c6x(),q=y.b,p=0;p<6;++p){o=r[p]
-s.push(new A.bs(o.a,o.f,q))}n=D.cOb(u,s)
+for(r=$.c6B(),q=y.b,p=0;p<6;++p){o=r[p]
+s.push(new A.bs(o.a,o.f,q))}n=D.cOg(u,s)
 m=n!=null
 if(m){x=7
 break}else h=m
 x=8
 break
 case 7:x=9
-return A.c(A.aCA(d,B.bOD,n,u),$async$a9J)
+return A.c(A.aCC(d,B.bOD,n,u),$async$a9K)
 case 9:h=!h
 case 8:if(h){x=1
 break}if(d.e==null){x=1
-break}u=A.b9(new D.bXq(f,e,t),null,y.H)
+break}u=A.b9(new D.bXu(f,e,t),null,y.H)
 A.ae(d,!1).aT(u)
 case 1:return A.i(v,w)}})
-return A.j($async$a9J,w)},
-bXq:function bXq(d,e,f){this.a=d
+return A.j($async$a9K,w)},
+bXu:function bXu(d,e,f){this.a=d
 this.b=e
 this.c=f},
-cOb(d,e){var x,w,v
+cOg(d,e){var x,w,v
 for(x=e.length,w=0;w<e.length;e.length===x||(0,A.x)(e),++w){v=e[w]
 if(J.y_(v.b,d))return v.a}return null}},C
 J=c[1]
@@ -112,23 +112,23 @@ A=c[0]
 B=c[2]
 D=a.updateHolder(c[7],D)
 C=c[32]
-D.KD.prototype={}
-D.a5i.prototype={
+D.KE.prototype={}
+D.a5j.prototype={
 u(d){var x=null
-return A.cL(B.aP,A.a([A.jm(x,new A.aq(x,x,x,x,x,new A.ds(B.bM,B.bF,B.aX,A.a([this.d,this.e],y.O),x,x),B.Q),B.cu),A.ha(this.c,B.R,x,x,new D.bCT(),!1,B.bn,B.bW,x,x,x),C.alI],y.p),B.M,B.cx,x)}}
-D.a7X.prototype={
+return A.cM(B.aP,A.a([A.jm(x,new A.aq(x,x,x,x,x,new A.ds(B.bM,B.bF,B.aX,A.a([this.d,this.e],y.O),x,x),B.Q),B.cu),A.ha(this.c,B.R,x,x,new D.bCX(),!1,B.bn,B.bW,x,x,x),C.alI],y.p),B.M,B.cx,x)}}
+D.a7Y.prototype={
 u(d){var x=null,w=A.a([this.d,this.e],y.O),v=A.aI(40),u=A.bX(B.t,4)
 return A.az(x,A.eY(B.R,A.d(this.c,x,x,x,x,x,C.bSm,x,x,x),B.C,B.ck),B.C,x,x,new A.aq(x,x,u,v,C.bo1,new A.ds(B.bM,B.bF,B.aX,w,x,x),B.Q),x,x,x,x,C.aoN,x,x,x)}}
 D.yZ.prototype={
-P(){return new D.as5()}}
-D.as5.prototype={
+P(){return new D.as7()}}
+D.as7.prototype={
 a9(){this.am()
-$.or().DU().bq(new D.buG(this),y.P)},
-u(d){return new A.qZ("fun",this.aOF(d),null)},
-aOF(d){var x=null,w=y.p
-return new A.vL("fun",A.bc(x,C.mE,A.cL(B.aP,A.a([C.c6n,A.ci(!0,A.cL(B.aP,A.a([new A.d5(new D.buE(this),x),A.iA(x,A.aV(new D.a7X("\ud83c\udfa1 "+($.l().a==="ar"?"\u0623\u0644\u0639\u0627\u0628 \u0644\u0644\u062a\u0633\u0644\u064a\u0629":"Fun games"),C.ahC,C.aje,x),x,x,x),x,x,70,70,12,x),A.iA(x,D.clE(d,"fun_sections_back"),x,x,8,x,8,x)],w),B.M,B.bo,x),x,B.Y,!0)],w),B.M,B.cx,x),x,!1,x,x,C.bZv),x)}}
-D.axK.prototype={
-u(d){var x,w,v,u,t,s,r,q,p,o,n,m,l,k=null,j=this.c,i=j.f,h=new A.aA(i,new D.bN3(),A.a1(i).i("aA<1>")).gA(0)
+$.or().DW().bq(new D.buK(this),y.P)},
+u(d){return new A.qZ("fun",this.aOG(d),null)},
+aOG(d){var x=null,w=y.p
+return new A.vL("fun",A.bc(x,C.mE,A.cM(B.aP,A.a([C.c6n,A.ci(!0,A.cM(B.aP,A.a([new A.d5(new D.buI(this),x),A.iA(x,A.aV(new D.a7Y("\ud83c\udfa1 "+($.l().a==="ar"?"\u0623\u0644\u0639\u0627\u0628 \u0644\u0644\u062a\u0633\u0644\u064a\u0629":"Fun games"),C.ahC,C.aje,x),x,x,x),x,x,70,70,12,x),A.iA(x,D.clJ(d,"fun_sections_back"),x,x,8,x,8,x)],w),B.M,B.bo,x),x,B.Y,!0)],w),B.M,B.cx,x),x,!1,x,x,C.bZv),x)}}
+D.axM.prototype={
+u(d){var x,w,v,u,t,s,r,q,p,o,n,m,l,k=null,j=this.c,i=j.f,h=new A.aA(i,new D.bN7(),A.a1(i).i("aA<1>")).gA(0)
 i=j.a
 x=j.c
 w=x.$0()
@@ -139,7 +139,7 @@ s=y.O
 r=A.a([u,t],s)
 q=A.bX(C.mL,5)
 p=A.aI(27)
-o=A.ha("assets/games/sections/"+i+".webp",B.R,k,k,new D.bN4(this),!1,B.bn,B.bW,k,k,k)
+o=A.ha("assets/games/sections/"+i+".webp",B.R,k,k,new D.bN8(this),!1,B.bn,B.bW,k,k,k)
 s=A.a([u.ej(0.96),t.ej(0.96)],s)
 t=A.aI(28)
 u=A.bX(B.t,3)
@@ -148,11 +148,11 @@ x=A.aL(A.eY(B.b3,A.d(x.$0(),k,k,k,k,k,C.bT_,k,k,k),B.C,B.ck),1)
 n=A.aI(18)
 m=A.bX(C.mL,2)
 l=y.p
-return A.f0(A.az(k,A.iq(p,A.cL(B.aP,A.a([o,C.alK,A.iA(12,A.az(k,A.av(A.a([j,B.cp,x,A.az(k,A.d("\ud83c\udfae "+h,k,k,k,k,k,C.bRp,k,k,k),B.C,k,k,new A.aq(C.mE,k,m,n,k,k,B.Q),k,k,k,k,C.ao5,k,k,k)],l),B.y,k,B.r,B.u,0,k),B.C,k,k,new A.aq(k,k,u,t,B.S0,new A.ds(B.j8,B.kr,B.aX,s,k,k),B.Q),k,k,k,k,B.qx,k,k,k),k,k,12,12,k,k)],l),B.M,B.cx,k),B.aY),B.C,k,k,new A.aq(k,k,q,v,C.aJH,new A.ds(B.e9,B.j7,B.aX,r,k,k),B.Q),k,k,k,k,k,k,k,k),new A.C("fun_section_"+i,y.W),new D.bN5(this,d),32,!1,w)}}
-D.KE.prototype={
+return A.f0(A.az(k,A.iq(p,A.cM(B.aP,A.a([o,C.alK,A.iA(12,A.az(k,A.av(A.a([j,B.cp,x,A.az(k,A.d("\ud83c\udfae "+h,k,k,k,k,k,C.bRp,k,k,k),B.C,k,k,new A.aq(C.mE,k,m,n,k,k,B.Q),k,k,k,k,C.ao5,k,k,k)],l),B.y,k,B.r,B.u,0,k),B.C,k,k,new A.aq(k,k,u,t,B.S0,new A.ds(B.j8,B.kr,B.aX,s,k,k),B.Q),k,k,k,k,B.qx,k,k,k),k,k,12,12,k,k)],l),B.M,B.cx,k),B.aY),B.C,k,k,new A.aq(k,k,q,v,C.aJH,new A.ds(B.e9,B.j7,B.aX,r,k,k),B.Q),k,k,k,k,k,k,k,k),new A.C("fun_section_"+i,y.W),new D.bN9(this,d),32,!1,w)}}
+D.KF.prototype={
 u(d){var x,w,v,u,t,s,r,q,p,o=null,n=A.a([],y.t)
 for(x=this.c,w=x.f,v=w.length,u=0;u<w.length;w.length===v||(0,A.x)(w),++u){t=w[u]
-if(D.cau(t)!=null){s=D.cau(t)
+if(D.cay(t)!=null){s=D.cay(t)
 s.toString
 n.push(s)}}w=x.a
 v=x.d
@@ -161,106 +161,106 @@ r=A.z(x.c.$0())
 q=A.X(v,s,0.55)
 q.toString
 p=y.p
-return new A.qZ("fun_"+w,new A.vL("fun",A.bc(o,v,A.cL(B.aP,A.a([new D.a5i("assets/games/sections/bg_"+w+".webp",v,s,o),A.ci(!0,A.cL(B.aP,A.a([new A.d5(new D.aRy(this,n),o),A.iA(o,A.aV(new D.a7X(x.b+" "+r,v,q,o),o,o,o),o,o,70,70,12,o),A.iA(o,D.clE(d,"fun_section_back"),o,o,8,o,8,o)],p),B.M,B.bo,o),o,B.Y,!0)],p),B.M,B.cx,o),o,!1,o,o,new A.C("fun_section_page_"+w,y.W)),o),o)}}
-D.as7.prototype={
+return new A.qZ("fun_"+w,new A.vL("fun",A.bc(o,v,A.cM(B.aP,A.a([new D.a5j("assets/games/sections/bg_"+w+".webp",v,s,o),A.ci(!0,A.cM(B.aP,A.a([new A.d5(new D.aRC(this,n),o),A.iA(o,A.aV(new D.a7Y(x.b+" "+r,v,q,o),o,o,o),o,o,70,70,12,o),A.iA(o,D.clJ(d,"fun_section_back"),o,o,8,o,8,o)],p),B.M,B.bo,o),o,B.Y,!0)],p),B.M,B.cx,o),o,!1,o,o,new A.C("fun_section_page_"+w,y.W)),o),o)}}
+D.as9.prototype={
 u(d){var x,w,v,u,t,s,r=this,q=null,p=r.c,o=p.f,n=o.$0(),m=A.aI(28),l=r.d
 l=A.a([l.d,l.e],y.O)
 x=A.bX(C.mL,4)
 w=A.aI(24)
-v=A.ha("assets/games/"+p.b+"/card.webp",B.R,q,512,new D.bv2(r),!1,B.bn,B.bW,q,q,q)
+v=A.ha("assets/games/"+p.b+"/card.webp",B.R,q,512,new D.bv6(r),!1,B.bn,B.bW,q,q,q)
 u=A.jR(q,A.az(q,C.aud,B.C,q,q,new A.aq(C.ago,q,A.bX(B.t,2.5),q,C.biO,q,B.bv),q,34,q,q,q,q,q,34),q,q,8,8,q)
 t=A.aI(20)
 s=A.bX(B.t,2)
-return A.f0(A.az(q,A.iq(w,A.cL(B.aP,A.a([v,C.alG,u,A.iA(8,A.az(q,A.eY(B.R,A.d(o.$0(),q,q,q,q,q,B.a3Z,q,q,q),B.C,B.ck),B.C,q,q,new A.aq(C.ah0,q,s,t,q,q,B.Q),q,q,q,q,B.ao7,q,q,q),q,q,8,8,q,q)],y.p),B.M,B.cx,q),B.aY),B.C,q,q,new A.aq(q,q,x,m,C.bif,new A.ds(B.bM,B.bF,B.aX,l,q,q),B.Q),q,q,q,q,q,q,q,q),new A.C("fun_game_"+p.a,y.W),new D.bv3(r,d),28,!1,n)}}
-D.P9.prototype={
+return A.f0(A.az(q,A.iq(w,A.cM(B.aP,A.a([v,C.alG,u,A.iA(8,A.az(q,A.eY(B.R,A.d(o.$0(),q,q,q,q,q,B.a3Z,q,q,q),B.C,B.ck),B.C,q,q,new A.aq(C.ah0,q,s,t,q,q,B.Q),q,q,q,q,B.ao7,q,q,q),q,q,8,8,q,q)],y.p),B.M,B.cx,q),B.aY),B.C,q,q,new A.aq(q,q,x,m,C.bif,new A.ds(B.bM,B.bF,B.aX,l,q,q),B.Q),q,q,q,q,q,q,q,q),new A.C("fun_game_"+p.a,y.W),new D.bv7(r,d),28,!1,n)}}
+D.Pa.prototype={
 u(d){var x=null
 return A.jm(A.aV(new A.R(C.anR,A.eY(B.R,A.d(this.c,x,x,x,x,x,C.bUK,x,x,x),B.C,B.ck),x),x,x,x),C.aaj,B.cu)}}
-var z=a.updateTypes(["F(KD)","KE(v)","P9(v,O,cA?)"])
-D.c2b.prototype={
+var z=a.updateTypes(["F(KE)","KF(v)","Pa(v,P,cA?)"])
+D.c2f.prototype={
 $0(){return $.l().a==="ar"?"\u0633\u0628\u0627\u0642\u0627\u062a":"Racing"},
 $S:1}
-D.c2c.prototype={
+D.c2g.prototype={
 $0(){return $.l().a==="ar"?"\u0623\u0643\u0634\u0646 \u0648\u0645\u0639\u0627\u0631\u0643":"Action & Battles"},
 $S:1}
-D.c2d.prototype={
+D.c2h.prototype={
 $0(){return $.l().a==="ar"?"\u062c\u0631\u064a \u0648\u0642\u0641\u0632":"Runners & Jumpers"},
 $S:1}
-D.c2e.prototype={
+D.c2i.prototype={
 $0(){return $.l().a==="ar"?"\u0645\u0632\u0627\u0631\u0639 \u0648\u0645\u0634\u0627\u0631\u064a\u0639":"Farms & Businesses"},
 $S:1}
-D.c2f.prototype={
+D.c2j.prototype={
 $0(){return $.l().a==="ar"?"\u0623\u0644\u063a\u0627\u0632 \u0648\u062a\u0641\u0643\u064a\u0631":"Puzzles & Brain"},
 $S:1}
-D.c2g.prototype={
+D.c2k.prototype={
 $0(){return $.l().a==="ar"?"\u0639\u0627\u0644\u0645 \u0627\u0644\u0628\u0646\u0627\u062a":"Girls World"},
 $S:1}
-D.c_p.prototype={
+D.c_t.prototype={
 $1(d){return d.a==="action"&&B.e.p(d.f,this.a)},
 $S:z+0}
-D.bVy.prototype={
+D.bVC.prototype={
 $0(){return A.iU(this.a)},
 $S:0}
-D.bCT.prototype={
+D.bCX.prototype={
 $3(d,e,f){return B.aM},
 $S:51}
-D.buG.prototype={
+D.buK.prototype={
 $1(d){var x=this.a
-if(x.c!=null)x.v(new D.buF(x,d))},
+if(x.c!=null)x.v(new D.buJ(x,d))},
 $S:84}
-D.buF.prototype={
+D.buJ.prototype={
 $0(){return this.a.d=this.b},
 $S:0}
-D.buE.prototype={
+D.buI.prototype={
 $2(d,e){var x,w,v,u,t,s=e.b
 if(s>900)x=3
 else x=s>560?2:1
 s=A.a([],y.p)
-for(w=$.c6x(),v=this.a,u=0;u<6;++u){t=w[u]
-if(!v.d||t.a!=="action")s.push(new D.axK(t,v.a.c,null))}return A.c7P(1.7,s,x,16,16,C.aoG,null,!1)},
+for(w=$.c6B(),v=this.a,u=0;u<6;++u){t=w[u]
+if(!v.d||t.a!=="action")s.push(new D.axM(t,v.a.c,null))}return A.c7T(1.7,s,x,16,16,C.aoG,null,!1)},
 $S:230}
-D.bN3.prototype={
-$1(d){return D.cau(d)!=null},
+D.bN7.prototype={
+$1(d){return D.cay(d)!=null},
 $S:18}
-D.bN5.prototype={
-$0(){var x=A.b9(new D.bN2(this.a),null,y.H)
+D.bN9.prototype={
+$0(){var x=A.b9(new D.bN6(this.a),null,y.H)
 return A.ae(this.b,!1).aT(x)},
 $S:0}
-D.bN2.prototype={
+D.bN6.prototype={
 $1(d){var x=this.a
-return new D.KE(x.c,x.d,null)},
+return new D.KF(x.c,x.d,null)},
 $S:z+1}
-D.bN4.prototype={
+D.bN8.prototype={
 $3(d,e,f){var x=null
 return A.aV(new A.R(C.anS,A.d(this.a.c.b,x,x,x,x,x,B.vl,x,x,x),x),x,x,x)},
 $S:145}
-D.aRy.prototype={
+D.aRC.prototype={
 $2(d,e){var x,w,v,u,t,s,r=e.b
 if(r>1000)x=4
 else x=r>700?3:2
 r=A.a([],y.p)
-for(w=this.b,v=w.length,u=this.a,t=u.c,u=u.d,s=0;s<w.length;w.length===v||(0,A.x)(w),++s)r.push(new D.as7(w[s],t,u,null))
-return A.c7P(1.25,r,x,14,14,C.aow,null,!1)},
+for(w=this.b,v=w.length,u=this.a,t=u.c,u=u.d,s=0;s<w.length;w.length===v||(0,A.x)(w),++s)r.push(new D.as9(w[s],t,u,null))
+return A.c7T(1.25,r,x,14,14,C.aow,null,!1)},
 $S:230}
-D.bv3.prototype={
+D.bv7.prototype={
 $0(){var x=this.a
-return D.a9J(this.b,x.e,x.c)},
+return D.a9K(this.b,x.e,x.c)},
 $S:0}
-D.bv2.prototype={
+D.bv6.prototype={
 $3(d,e,f){var x=this.a,w=C.btE.h(0,x.c.a)
-return new D.P9(w==null?x.d.b:w,null)},
+return new D.Pa(w==null?x.d.b:w,null)},
 $S:z+2}
-D.bXq.prototype={
+D.bXu.prototype={
 $1(d){var x=this.b
 return new A.xi(this.a,x.a,this.c,x.Q,null,null)},
 $S:314};(function inheritance(){var x=a.inherit,w=a.inheritMany
-x(D.KD,A.O)
-w(A.lb,[D.c2b,D.c2c,D.c2d,D.c2e,D.c2f,D.c2g,D.bVy,D.buF,D.bN5,D.bv3])
-w(A.jl,[D.c_p,D.bCT,D.buG,D.bN3,D.bN2,D.bN4,D.bv2,D.bXq])
-w(A.Q,[D.a5i,D.a7X,D.axK,D.KE,D.as7,D.P9])
-x(D.yZ,A.N)
-x(D.as5,A.V)
-w(A.lc,[D.buE,D.aRy])})()
-A.nc(b.typeUniverse,JSON.parse('{"KE":{"Q":[],"e":[]},"P9":{"Q":[],"e":[]},"a5i":{"Q":[],"e":[]},"a7X":{"Q":[],"e":[]},"yZ":{"N":[],"e":[]},"as5":{"V":["yZ"]},"axK":{"Q":[],"e":[]},"as7":{"Q":[],"e":[]}}'))
+x(D.KE,A.P)
+w(A.lb,[D.c2f,D.c2g,D.c2h,D.c2i,D.c2j,D.c2k,D.bVC,D.buJ,D.bN9,D.bv7])
+w(A.jl,[D.c_t,D.bCX,D.buK,D.bN7,D.bN6,D.bN8,D.bv6,D.bXu])
+w(A.Q,[D.a5j,D.a7Y,D.axM,D.KF,D.as9,D.Pa])
+x(D.yZ,A.O)
+x(D.as7,A.V)
+w(A.lc,[D.buI,D.aRC])})()
+A.nc(b.typeUniverse,JSON.parse('{"KF":{"Q":[],"e":[]},"Pa":{"Q":[],"e":[]},"a5j":{"Q":[],"e":[]},"a7Y":{"Q":[],"e":[]},"yZ":{"O":[],"e":[]},"as7":{"V":["yZ"]},"axM":{"Q":[],"e":[]},"as9":{"Q":[],"e":[]}}'))
 var y=(function rtii(){var x=A.a0
 return{V:x("w<bO>"),O:x("w<p>"),D:x("w<bs<n,D<n>>>"),S:x("w<j2>"),t:x("w<ri>"),p:x("w<e>"),b:x("bs<n,D<n>>"),P:x("bd"),W:x("C<n>"),q:x("rq"),H:x("~")}})();(function constants(){var x=a.makeConstList
 C.aiz=new A.p(0.3333333333333333,1,1,1,B.q)
@@ -330,7 +330,7 @@ C.bpg=x([C.bL2],y.S)
 C.bT_=new A.E(!0,B.t,null,null,null,null,24,B.a8,null,null,null,null,null,null,null,null,null,null,null,null,null,null,C.bpg,null,null,null)
 C.bUK=new A.E(!0,null,null,null,null,null,84,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
 C.bZv=new A.C("fun_sections_page",y.W)
-C.c6n=new D.a5i("assets/games/sections/bg_hub.webp",C.GB,C.mE,null)})();(function lazyInitializers(){var x=a.lazyFinal
-x($,"cWw","c6x",()=>{var w=A.a0("w<n>")
-return A.a([D.Vv("racing","\ud83c\udfce\ufe0f",new D.c2b(),C.ahA,C.mL,A.a(["moto_race","carnival_race","dune_titans","rain_circuit","sunset_highway","coastal_drive","air_race","splash_race","summit_rush"],w)),D.Vv("action","\u2694\ufe0f",new D.c2c(),C.GB,C.ai5,A.a(["samurai","squad_shooter","archer_bridge","zombie_rooftop","ice_dragon","hero_tower","hamster_warrior","ocean_defense","nutmeg_rush","viking_sling","card_battle","dino_grow","ice_rink","barrel_knights","gummy_squad","temple_army"],w)),D.Vv("runners","\ud83c\udfc3",new D.c2d(),C.agL,C.aj5,A.a(["jungle_adventure","cloud_dash","alien_sky","rhino_summit","fizz_runner","ball_scoop","sky_capy","golden_tail","rhythm","fox_family","hop_world","trick_or_treat","sky_jumper"],w)),D.Vv("build","\ud83c\udfe1",new D.c2e(),C.ahq,C.ae6,A.a(["happy_farm","pumpkin_pie","space_store","honey_farm","pearl_divers","winter_camp","castaway_raft","creator_tycoon","hot_spring","mars_farm","gem_quarry","rug_cleaning"],w)),D.Vv("puzzle","\ud83e\udde9",new D.c2f(),C.aht,C.ahi,A.a(["marble_dozer","frost_coil","chomp_maze","gum_ball","hungry_frog","deep_sea","pin_puzzle","tomb_puzzle","sweet_tray"],w)),D.Vv("girls","\ud83c\udf80",new D.c2g(),C.ah8,C.afo,A.a(["fashion_queen","girls_world"],w))],A.a0("w<KD>"))})})()};
-(a=>{a["cG5LEIwMPMYQT7T6wuTjJ3/JhDE="]=a.current})($__dart_deferred_initializers__);
+C.c6n=new D.a5j("assets/games/sections/bg_hub.webp",C.GB,C.mE,null)})();(function lazyInitializers(){var x=a.lazyFinal
+x($,"cWB","c6B",()=>{var w=A.a0("w<n>")
+return A.a([D.Vw("racing","\ud83c\udfce\ufe0f",new D.c2f(),C.ahA,C.mL,A.a(["moto_race","carnival_race","dune_titans","rain_circuit","sunset_highway","coastal_drive","air_race","splash_race","summit_rush"],w)),D.Vw("action","\u2694\ufe0f",new D.c2g(),C.GB,C.ai5,A.a(["samurai","squad_shooter","archer_bridge","zombie_rooftop","ice_dragon","hero_tower","hamster_warrior","ocean_defense","nutmeg_rush","viking_sling","card_battle","dino_grow","ice_rink","barrel_knights","gummy_squad","temple_army"],w)),D.Vw("runners","\ud83c\udfc3",new D.c2h(),C.agL,C.aj5,A.a(["jungle_adventure","cloud_dash","alien_sky","rhino_summit","fizz_runner","ball_scoop","sky_capy","golden_tail","rhythm","fox_family","hop_world","trick_or_treat","sky_jumper"],w)),D.Vw("build","\ud83c\udfe1",new D.c2i(),C.ahq,C.ae6,A.a(["happy_farm","pumpkin_pie","space_store","honey_farm","pearl_divers","winter_camp","castaway_raft","creator_tycoon","hot_spring","mars_farm","gem_quarry","rug_cleaning"],w)),D.Vw("puzzle","\ud83e\udde9",new D.c2j(),C.aht,C.ahi,A.a(["marble_dozer","frost_coil","chomp_maze","gum_ball","hungry_frog","deep_sea","pin_puzzle","tomb_puzzle","sweet_tray"],w)),D.Vw("girls","\ud83c\udf80",new D.c2k(),C.ah8,C.afo,A.a(["fashion_queen","girls_world"],w))],A.a0("w<KE>"))})})()};
+(a=>{a["3fVWbjwimopgxD6SDYSE8BL81lo="]=a.current})($__dart_deferred_initializers__);
