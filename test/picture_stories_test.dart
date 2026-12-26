@@ -81,7 +81,7 @@ void main() {
     final stories = PictureStories.parse(File(PictureStories.indexAsset).readAsStringSync());
 
     test('S04 to S55 with twelve pages, then the longer books with twenty-four', () {
-      const books = ['S61', 'S62', 'S63', 'S64', 'S70', 'S72']; // S71 waits for the owner
+      const books = ['S61', 'S62', 'S63', 'S64', 'S70', 'S71', 'S72'];
       expect(stories.map((s) => s.id).toList(), [for (var n = 4; n <= 55; n++) 'S${n.toString().padLeft(2, '0')}', ...books]);
       for (final s in stories) {
         expect(s.pages, books.contains(s.id) ? 24 : 12, reason: s.id);

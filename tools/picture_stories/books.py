@@ -3,7 +3,7 @@
 
 Run: python tools/picture_stories/books.py <folder with pg/<id>/NN.png> <out folder for the media host>
 The captions were copied from the pages; the caption box is cropped off the picture (the app shows the line itself).
-Keeps the stories already in assets/picture_stories/index.json. S71 is left out until the owner approves it.
+Keeps the stories already in assets/picture_stories/index.json.
 """
 import json
 import os
@@ -13,7 +13,7 @@ from PIL import Image
 
 ASSET = os.path.join(os.path.dirname(__file__), '..', '..', 'assets', 'picture_stories', 'index.json')
 # Pages whose caption takes two lines (the box starts higher).
-TALL = {('S61', 1), ('S63', 20), ('S63', 24), ('S64', 24)}
+TALL = {('S61', 1), ('S63', 20), ('S63', 24), ('S64', 24), ('S71', 24)}
 
 BOOKS = {
     'S61': ('أمل ومحل العطارة', [
@@ -145,6 +145,32 @@ BOOKS = {
         'صابرين علّقت الفوط على الحبل.',
         'الشمس نشّفتهم.',
         'صابرين شالت الفوط، وقالت: «كله أبيض زي الأول.»',
+    ]),
+    'S71': ('فؤاد وخزان المية', [
+        'فؤاد سمع صوت مية بيجري بالليل.',
+        'فؤاد قعد في السرير، والصوت لسه شغال.',
+        'فؤاد خاف ينزل من السرير.',
+        'فؤاد حطّ رجله على الأرض.',
+        'فؤاد وقف جنب الباب.',
+        'فؤاد فتح الباب شبر.',
+        'اللي في الصالة ضلمة.',
+        'فؤاد مشي لحد أول درجة.',
+        'فؤاد طلع درجة واحدة.',
+        'فؤاد وقف وسمع.',
+        'الصوت جاي من فوق.',
+        'فؤاد طلع درجة تانية.',
+        'فؤاد وصل نص السلم، وقعد على الدرجة.',
+        'فؤاد قال في سرّه: «أنا قريب.»',
+        'فؤاد كمّل لحد باب السطوح.',
+        'فؤاد فتح باب السطوح بشويش.',
+        'نور الشارع داخل من فوق.',
+        'فؤاد شاف الخزان، والمية بتقع من فوقه.',
+        'فؤاد وقف مكانه، وقال: «لازم بابا.»',
+        'فؤاد نزل السلم بسرعة، ونادى: «بابا!»',
+        'بابا طلع معاه، وقفل الحنفية الرئيسية.',
+        'بابا فكّ العوّامة القديمة، وركّب واحدة تانية.',
+        'فؤاد مسح المية بالممسحة لحد البلاع.',
+        'بابا قال: «إنت طلعت السطوح لوحدك في الضلمة.» وفؤاد قال: «أنا خفت، بس طلعت.»',
     ]),
     'S72': ('عصام والفطير', [
         'عصام دخل مخبز الفطير مع عمّه.',

@@ -24,7 +24,7 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - **Waiting for the owner:** Amr's English series «Sniggleboo» is **not** added: no written consent from Amr, the files are view-only on Amr's Drive, no full portrait versions, no episode 10, no logo.
 - Educational videos: the 32 planned lessons are all made and already in the app.
 - **Third and fourth voice batches** (540 + 500 clips): fun games speak from recordings streamed from storage.
-- **2026-12-26:** six more picture stories (S61-S64, S70, S72; 24 pages each), 58 in total, silent until Instinct records them. S71 is held for the owner (a small child goes up to the roof alone at night). Built by `tools/picture_stories/books.py`.
+- **2026-12-26:** seven more picture stories (S61-S64, S70-S72; 24 pages each), 59 in total, silent until Instinct records them. The owner approved S71 too. Built by `tools/picture_stories/books.py`.
 - **2026-12-26:** four colouring books of the owner's children (b73-b76, 100 pages) added; masks generated from the book PDFs; the photo back pages are not included.
 - **2026-12-26:** Arabic common word forms installed (Instinct parts 1-41, 3,637 clips).
 - **2026-12-26:** the old squad game is named «فرقة الإنقاذ» everywhere (title, card and loading picture show the river rescue). All combat games stay; the store age rating is answered truthfully at submission.
