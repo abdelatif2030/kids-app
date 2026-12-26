@@ -11,6 +11,7 @@ import '../journey/ui/kit.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/strings.dart';
 import '../library/learning_records.dart';
+import '../media/audio.dart';
 import '../media/audio_gate.dart';
 import 'picture_narrator.dart';
 import 'picture_stories.dart';
@@ -163,6 +164,10 @@ class PictureStoryReader extends StatefulWidget {
   final PictureStory story;
   const PictureStoryReader({super.key, required this.child, required this.story});
 
+  /// A moment to look at the picture after its words. Tests set it longer than their screen transitions.
+  @visibleForTesting
+  static Duration afterVoice = const Duration(milliseconds: 300);
+
   @override
   State<PictureStoryReader> createState() => _PictureStoryReaderState();
 }
@@ -179,11 +184,13 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
 
   /// The pages turn by themselves; the middle button stops that and the child turns them.
   bool _auto = true;
+
+  /// The speaker button: this story goes quiet, the pages keep turning.
+  bool _muted = false;
   Timer? _turnTimer;
   int _reading = 0;
 
   /// A moment to look at the picture after its words, and the time a page without a recording stays open.
-  static const Duration _afterVoice = Duration(milliseconds: 300);
   static const Duration _quietPage = Duration(seconds: 5);
 
   PictureStory get _story => widget.story;
@@ -204,9 +211,10 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
   Future<void> _read(List<String> urls) async {
     _turnTimer?.cancel();
     final reading = ++_reading;
-    final heard = await _narrator.say(urls);
+    if (_muted) _narrator.stop();
+    final heard = !_muted && await _narrator.say(urls);
     if (!mounted || reading != _reading || !_auto || _finished || _page + 1 >= _story.pages) return;
-    _turnTimer = Timer(heard ? _afterVoice : _quietPage, () {
+    _turnTimer = Timer(heard ? PictureStoryReader.afterVoice : _quietPage, () {
       if (!mounted || !_auto || _finished || AudioGate.instance.silenced) return;
       if (ModalRoute.of(context)?.isCurrent == false) return; // something else is on top of the story
       _go(_page + 1);
@@ -214,6 +222,11 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
   }
 
   void _sayPage() => _read([_story.pageAudioUrl(_page + 1)]);
+
+  void _toggleMute() {
+    setState(() => _muted = !_muted);
+    _sayPage(); // quiet: only the wait for the next page starts again; loud: this page is said from its start
+  }
 
   void _hush() {
     _turnTimer?.cancel();
@@ -338,7 +351,14 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
                   children: [
                     IconButton.filled(key: const ValueKey('picture_close'), tooltip: tr2('رجوع', 'Back'), iconSize: 28, onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.close_rounded)),
                     const SizedBox(width: 8),
-                    IconButton.filled(key: const ValueKey('picture_listen'), tooltip: tr2('استمع', 'Listen'), iconSize: 28, onPressed: _sayPage, icon: const Icon(Icons.volume_up_rounded)),
+                    IconButton.filled(
+                      key: const ValueKey('picture_mute'),
+                      tooltip: _muted ? tr2('شغّل الصوت', 'Sound on') : tr2('اقفل الصوت', 'Mute'),
+                      iconSize: 28,
+                      style: _muted ? IconButton.styleFrom(backgroundColor: const Color(0xFFC0392B), foregroundColor: Colors.white) : null,
+                      onPressed: _toggleMute,
+                      icon: Icon(_muted || !AudioPrefs.instance.voiceOn ? Icons.volume_off_rounded : Icons.volume_up_rounded),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(child: Text(_story.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RC.ink))),
                     Text('${_page + 1} / ${_story.pages}', key: const ValueKey('picture_page_number'), textDirection: TextDirection.ltr, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: RC.ink)),

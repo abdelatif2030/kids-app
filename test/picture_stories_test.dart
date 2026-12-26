@@ -55,6 +55,8 @@ void main() {
   setUpAll(() async => picture = await createTestImage(width: 30, height: 40));
 
   setUp(() {
+    // the fake player finishes at once: a real clip takes seconds, so a page must not turn while a screen is opening
+    PictureStoryReader.afterVoice = const Duration(seconds: 3);
     SharedPreferences.setMockInitialValues({});
     PaintingBinding.instance.imageCache.clear();
     PaintingBinding.instance.imageCache.clearLiveImages();
@@ -223,6 +225,27 @@ void main() {
     expect(find.text('12 / 12'), findsOneWidget); // the last page waits for the child
     expect(find.byKey(const ValueKey('picture_auto')), findsNothing);
     expect(find.byKey(const ValueKey('picture_done')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the speaker button mutes the story, the pages keep turning, and it brings the voice back', (tester) async {
+    screen(tester, const Size(780, 360));
+    await tester.pumpWidget(MaterialApp(home: PictureStoryReader(child: _kid, story: _story('S04'))));
+    await tester.pumpAndSettle();
+    String heard() => (said.single.loaded! as RemoteAudio).url.split('/').last;
+
+    await tester.tap(find.byKey(const ValueKey('picture_mute')));
+    await tester.pumpAndSettle();
+    final before = heard();
+    await tester.pump(const Duration(seconds: 8));
+    await tester.pumpAndSettle();
+    expect(find.text('2 / 12'), findsOneWidget);
+    expect(heard(), before); // nothing new was said
+    expect(find.byTooltip('شغّل الصوت'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('picture_mute')));
+    await tester.pumpAndSettle();
+    expect(heard(), 'S04_p02.mp3');
     expect(tester.takeException(), isNull);
   });
 
