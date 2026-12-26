@@ -69,4 +69,8 @@ const List<ColoringBook> kColoringBooks = [
   ColoringBook(id: 'b70', title: 'آدم والبالونة الطايرة', ageMin: 3, ageMax: 8, pages: ['p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09']),
   ColoringBook(id: 'b71', title: 'نور وأول يوم حضانة', ageMin: 3, ageMax: 8, pages: ['p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09']),
   ColoringBook(id: 'b72', title: 'آدم يزرع فاصوليا', ageMin: 3, ageMax: 8, pages: ['p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09']),
+  ColoringBook(id: 'b73', title: 'كتاب تلوين سجى', ageMin: 3, ageMax: 8, pages: ['p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'p20', 'p21', 'p22', 'p23', 'p24', 'p25']),
+  ColoringBook(id: 'b74', title: 'كتاب تلوين بيري', ageMin: 3, ageMax: 8, pages: ['p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'p20', 'p21', 'p22', 'p23', 'p24', 'p25']),
+  ColoringBook(id: 'b75', title: 'كتاب تلوين زين', ageMin: 3, ageMax: 8, pages: ['p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'p20', 'p21', 'p22', 'p23', 'p24', 'p25', 'p26', 'p27', 'p28', 'p29']),
+  ColoringBook(id: 'b76', title: 'كتاب تلوين فريد', ageMin: 3, ageMax: 8, pages: ['p02', 'p03', 'p04', 'p05', 'p06', 'p07', 'p08', 'p09', 'p10', 'p11', 'p12', 'p13', 'p14', 'p15', 'p16', 'p17', 'p18', 'p19', 'p20', 'p21', 'p22', 'p23', 'p24', 'p25']),
 ];

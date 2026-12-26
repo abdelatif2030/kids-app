@@ -24,6 +24,7 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - **Waiting for the owner:** Amr's English series «Sniggleboo» is **not** added: no written consent from Amr, the files are view-only on Amr's Drive, no full portrait versions, no episode 10, no logo.
 - Educational videos: the 32 planned lessons are all made and already in the app.
 - **Third and fourth voice batches** (540 + 500 clips): fun games speak from recordings streamed from storage.
+- **2026-12-26:** four colouring books of the owner's children (b73-b76, 100 pages) added; masks generated from the book PDFs; the photo back pages are not included.
 - **2026-12-26:** Arabic common word forms installed (Instinct parts 1-41, 3,637 clips).
 - **2026-12-26:** the old squad game is named «فرقة الإنقاذ» everywhere (title, card and loading picture show the river rescue). All combat games stay; the store age rating is answered truthfully at submission.
 - **Picture stories (2026-12-25):** 52 illustrated stories (S04-S55, 12 pages each) on a new shelf in the stories area, narrated (676 recordings, added later the same day). Pages stream from the media storage (`stories_s04/`). The owner approved the pictures, including the two stories first held back (cooking alone, climbing a palm).
