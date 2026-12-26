@@ -24,7 +24,9 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - **Waiting for the owner:** Amr's English series «Sniggleboo» is **not** added: no written consent from Amr, the files are view-only on Amr's Drive, no full portrait versions, no episode 10, no logo.
 - Educational videos: the 32 planned lessons are all made and already in the app.
 - **Third and fourth voice batches** (540 + 500 clips): fun games speak from recordings streamed from storage.
-- **Picture stories (2026-12-25):** 52 illustrated stories (S04-S55, 12 pages each) on a new shelf in the stories area, silent (no narration yet, asked from Instinct). Pages stream from the media storage (`stories_s04/`). The owner approved the pictures, including the two stories first held back (cooking alone, climbing a palm).
+- **2026-12-26:** Arabic common word forms installed (Instinct parts 1-41, 3,637 clips).
+- **2026-12-26:** the old squad game is named «فرقة الإنقاذ» everywhere (title, card and loading picture show the river rescue). All combat games stay; the store age rating is answered truthfully at submission.
+- **Picture stories (2026-12-25):** 52 illustrated stories (S04-S55, 12 pages each) on a new shelf in the stories area, narrated (676 recordings, added later the same day). Pages stream from the media storage (`stories_s04/`). The owner approved the pictures, including the two stories first held back (cooking alone, climbing a palm).
 - **Voices (2026-12-25):** a batch of 3,508 recorded Arabic words and sentences installed (3,473 new), streamed.
 - **Drawing covers and lessons (2026-12-25):** new covers with the app logo for 53 drawing lessons and 12 more ages 2-3 lessons are live (65 drawing lessons, all files checked).
 - **Drawing lessons:** 16 new ages 2-3 lessons (portrait and landscape) added to the streamed list 11:53; 53 drawing lessons in total, no app release needed. New lesson covers with the app logo are requested from Instinct (samples first, for the owner to approve).
