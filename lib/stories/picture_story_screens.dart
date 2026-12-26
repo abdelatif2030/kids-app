@@ -183,8 +183,8 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
   int _reading = 0;
 
   /// A moment to look at the picture after its words, and the time a page without a recording stays open.
-  static const Duration _afterVoice = Duration(milliseconds: 1500);
-  static const Duration _quietPage = Duration(seconds: 7);
+  static const Duration _afterVoice = Duration(milliseconds: 300);
+  static const Duration _quietPage = Duration(seconds: 5);
 
   PictureStory get _story => widget.story;
 
