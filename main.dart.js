@@ -145928,7 +145928,7 @@ A.c2Z.prototype={
 $0(){return $.l().a==="ar"?"\u0633\u0628\u0627\u0642 \u0627\u0644\u0645\u0637\u0631":"Rain Race"},
 $S:1}
 A.c38.prototype={
-$0(){return $.l().a==="ar"?"\u0641\u0631\u0642\u0629 \u0627\u0644\u062c\u0646\u0648\u062f":"Squad Shooter"},
+$0(){return $.l().a==="ar"?"\u0641\u0631\u0642\u0629 \u0627\u0644\u0625\u0646\u0642\u0627\u0630":"Rescue Squad"},
 $S:1}
 A.c_B.prototype={
 $0(){return $.l().a==="ar"?"\u0631\u0645\u0627\u0629 \u0627\u0644\u062c\u0633\u0631":"Archer Bridge"},
@@ -168624,7 +168624,7 @@ if(s==null){throw"DeferredLoading state error: code with hash '"+a+"' was not lo
 v.deferredInitialized[a]=true},
 deferredLibraryParts:{family_firebase:[0,1,2,3],bubble_lib:[0,4,1,5,6,7,8],family_lib:[0,4,1,9,5,6,2,10,11,7,12],teachers_lib:[4,9,5,13,10,14],settings_lib:[0,4,9,6,13,11,15],fun_sections_lib:[16],games_choice_lib:[17],games_hub_lib:[18]},
 deferredPartUris:["main.dart.js_3.part.js","main.dart.js_4.part.js","main.dart.js_2.part.js","main.dart.js_1.part.js","main.dart.js_8.part.js","main.dart.js_9.part.js","main.dart.js_11.part.js","main.dart.js_12.part.js","main.dart.js_21.part.js","main.dart.js_10.part.js","main.dart.js_7.part.js","main.dart.js_14.part.js","main.dart.js_6.part.js","main.dart.js_16.part.js","main.dart.js_15.part.js","main.dart.js_19.part.js","main.dart.js_24.part.js","main.dart.js_22.part.js","main.dart.js_25.part.js"],
-deferredPartHashes:["BELaZ6oQ9FH7e1+nLsaoX8fDRbk=","MF5jRst2JcJ3pyjLTi4eWpjW6is=","aPlsZwkJtB14bnwD+KDZFVr2Qfc=","VzoBRwNw0MS4bmblTOlCt35Z80w=","nYdSr/TZzGR+e8yJ1E0MaFvdp40=","DG7+ZNRXnOE8cZwVQAYFm7X0c1Y=","lWxPxnRTgYFmy0+RYqyYlgWk99M=","70YLQp6cd8aMEuOLIu0khKhiQaE=","W51NiX5bZ5X62WVffICRAg2uNNI=","jf2wr+GcEQxFEYi7kdPKOASGqqs=","Lu8UUOsXovCUuNC2nrxgkB2kn+0=","qVXZRa6QDWF+iO6iKsgFDc05DTc=","Yqh63C+8FkgDEikLzQsma1mvjEY=","0QqrfuVbe1SmVgU9AUG3c6xeqCk=","46W49Db58EKVeqeYrtF9OS1Fny0=","5hB47gl3qxEGI7nxibO9dMdHKho=","qvgixBT5TZ8JSKJUFUS7d2pGAfo=","no1Ry3S7wt+sHBg6F/qZ6QJ/jRk=","JDsAJwRa2MQQbnAyx5RASiU8C+U="],
+deferredPartHashes:["BELaZ6oQ9FH7e1+nLsaoX8fDRbk=","MF5jRst2JcJ3pyjLTi4eWpjW6is=","aPlsZwkJtB14bnwD+KDZFVr2Qfc=","VzoBRwNw0MS4bmblTOlCt35Z80w=","nYdSr/TZzGR+e8yJ1E0MaFvdp40=","DG7+ZNRXnOE8cZwVQAYFm7X0c1Y=","lWxPxnRTgYFmy0+RYqyYlgWk99M=","70YLQp6cd8aMEuOLIu0khKhiQaE=","W51NiX5bZ5X62WVffICRAg2uNNI=","jf2wr+GcEQxFEYi7kdPKOASGqqs=","Lu8UUOsXovCUuNC2nrxgkB2kn+0=","qVXZRa6QDWF+iO6iKsgFDc05DTc=","Yqh63C+8FkgDEikLzQsma1mvjEY=","0QqrfuVbe1SmVgU9AUG3c6xeqCk=","46W49Db58EKVeqeYrtF9OS1Fny0=","5hB47gl3qxEGI7nxibO9dMdHKho=","ChPJ2Hw8vYLwFmOZxCeBGTgOq38=","no1Ry3S7wt+sHBg6F/qZ6QJ/jRk=","JDsAJwRa2MQQbnAyx5RASiU8C+U="],
 typeUniverse:{eC:new Map(),tR:{},eT:{},tPV:{},sEA:[]},
 mangledGlobalNames:{u:"int",S:"double",bf:"num",n:"String",F:"bool",bd:"Null",D:"List",O:"Object",an:"Map",b7:"JSObject"},
 mangledNames:{},
