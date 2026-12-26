@@ -2,7 +2,7 @@
 $__dart_deferred_initializers__.current=function(a,b,c,$){var J,B,D,A={
 l4(d,e){var x=null,w=d.ai(y.q).f
 w.iy()
-w.ff(B.fE(x,x,x,x,D.De,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bS,x,x,x,x,x,x,x,x,x,x))},
+w.ff(B.fE(x,x,x,x,D.Df,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bS,x,x,x,x,x,x,x,x,x,x))},
 D1:function D1(d,e,f){this.c=d
 this.d=e
 this.a=f},
@@ -148,7 +148,7 @@ return B.c(B.aP(),$async$nY)
 case 2:s=e
 r=B.a([],y.k)
 q=v.a
-if(q==null)q=C.S5
+if(q==null)q=C.S6
 u=q.length
 t=0
 for(;t<q.length;q.length===u||(0,B.x)(q),++t)r.push(q[t].ct())
@@ -178,14 +178,14 @@ return B.j($async$UM,w)},
 JL(d,e,f,g,h,i,j){return this.beY(d,e,f,g,h,i,j)},
 beY(d,e,f,g,h,i,j){var x=0,w=B.k(y.r),v,u=this,t,s,r,q,p,o,n,m,l
 var $async$JL=B.f(function(k,a0){if(k===1)return B.h(a0,w)
-for(;;)switch(x){case 0:if(i==="voice")throw B.q(C.apj)
+for(;;)switch(x){case 0:if(i==="voice")throw B.q(C.apo)
 t=E.cbW(i,d)
 if(t!=null)throw B.q(E.oR(t,!1))
 x=3
 return B.c(u.tz(),$async$JL)
 case 3:s=a0
 r=J.aD(s)
-if(r.gA(s)>=50)throw B.q(C.apk)
+if(r.gA(s)>=50)throw B.q(C.app)
 q=Date.now()
 p=D.h.hx(q,36)
 o=D.h.hx(u.c++,36)
@@ -416,17 +416,17 @@ B.nc(b.typeUniverse,JSON.parse('{"D1":{"Q":[],"e":[]},"ae3":{"aw":[]}}'))
 var y=(function rtii(){var x=B.a0
 return{k:x("w<an<n,@>>"),g:x("w<p9>"),f:x("D<p9>"),y:x("an<n,@>"),r:x("p9"),w:x("n"),q:x("rq"),b:x("@"),e:x("u"),v:x("~")}})();(function constants(){var x=a.makeConstList
 C.wI=new A.J_(0,"offline")
-C.Fg=new A.J_(1,"partial")
+C.Fh=new A.J_(1,"partial")
 C.po=new A.J_(2,"online")
-C.a8D=new A.J_(3,"unverified")
-C.Ic=new B.CC(2,"active")
-C.J4=new B.a7(16,12,16,12)
-C.apj=new E.jp("voice messages are not queued",!1)
-C.apk=new E.jp("too many messages are waiting",!1)
-C.Kz=new B.a8(983339,"MaterialIcons",!1)
-C.S5=x([],y.g)
+C.a8E=new A.J_(3,"unverified")
+C.Id=new B.CC(2,"active")
+C.J5=new B.a7(16,12,16,12)
+C.apo=new E.jp("voice messages are not queued",!1)
+C.app=new E.jp("too many messages are waiting",!1)
+C.KA=new B.a8(983339,"MaterialIcons",!1)
+C.S6=x([],y.g)
 C.iT=new B.E(!0,null,null,null,null,null,null,D.bz,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)
-C.a4u=new B.E(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
+C.a4v=new B.E(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cQ9","BO",()=>new A.ae3($.aa()))
-x($,"cW8","cd6",()=>B.a([A.v6("games",new A.c_N(),C.wI,new A.c_O(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.v6("letters",new A.c_P(),C.Fg,new A.c_Z(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.v6("stories",new A.c0_(),C.Fg,new A.c00(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.v6("studio",new A.c01(),C.wI,new A.c02(),"lib/studio: FamilyGallery in shared_preferences"),A.v6("parent",new A.c03(),C.wI,new A.c04(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.v6("videos",new A.c05(),C.po,new A.c_Q(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.v6("chat",new A.c_R(),C.po,new A.c_S(),"lib/family/firebase_family_repository.dart (Firestore)"),A.v6("calls",new A.c_T(),C.po,new A.c_U(),"lib/family/call_*: WebRTC + Firestore signalling"),A.v6("teachers",new A.c_V(),C.po,new A.c_W(),"lib/teachers_*, firebase_repository.dart"),A.v6("web",new A.c_X(),C.a8D,new A.c_Y(),"No service worker offline test performed")],B.a0("w<abM>")))})()};
-(a=>{a["lWxPxnRTgYFmy0+RYqyYlgWk99M="]=a.current})($__dart_deferred_initializers__);
+x($,"cW8","cd6",()=>B.a([A.v6("games",new A.c_N(),C.wI,new A.c_O(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.v6("letters",new A.c_P(),C.Fh,new A.c_Z(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.v6("stories",new A.c0_(),C.Fh,new A.c00(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.v6("studio",new A.c01(),C.wI,new A.c02(),"lib/studio: FamilyGallery in shared_preferences"),A.v6("parent",new A.c03(),C.wI,new A.c04(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.v6("videos",new A.c05(),C.po,new A.c_Q(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.v6("chat",new A.c_R(),C.po,new A.c_S(),"lib/family/firebase_family_repository.dart (Firestore)"),A.v6("calls",new A.c_T(),C.po,new A.c_U(),"lib/family/call_*: WebRTC + Firestore signalling"),A.v6("teachers",new A.c_V(),C.po,new A.c_W(),"lib/teachers_*, firebase_repository.dart"),A.v6("web",new A.c_X(),C.a8E,new A.c_Y(),"No service worker offline test performed")],B.a0("w<abM>")))})()};
+(a=>{a["wcCBE2IGLTNzjon4f/MoYtNPT9g="]=a.current})($__dart_deferred_initializers__);
