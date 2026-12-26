@@ -49,7 +49,7 @@ const Map<String, String> kFunGameEmoji = {
   'rhino_summit': '🦏',
   'alien_sky': '👽',
   'samurai': '🥷',
-  'squad_shooter': '🔫',
+  'squad_shooter': '🛟',
   'archer_bridge': '🏹',
   'zombie_rooftop': '🧟',
   'ice_dragon': '🐲',

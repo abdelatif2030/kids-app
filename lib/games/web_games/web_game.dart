@@ -318,14 +318,14 @@ final WebGame kRainCircuit = WebGame(
   title: () => tr2('سباق المطر', 'Rain Race'),
 );
 
-/// «فرقة الجنود» (Squad Shooter): 3D night-road lane shooter (docs/LANE_SHOOTERS.md).
+/// «فرقة الإنقاذ» (Rescue Squad, id squad_shooter): a lifeboat crew on the Nile (docs/LANE_SHOOTERS.md).
 final WebGame kSquadShooter = WebGame(
   id: 'squad_shooter',
   folder: 'squad_shooter',
   global: 'SquadShooter',
   storeKey: 'squad_shooter',
   minAge: 4,
-  title: () => tr2('فرقة الجنود', 'Squad Shooter'),
+  title: () => tr2('فرقة الإنقاذ', 'Rescue Squad'),
 );
 
 /// «رماة الجسر» (Archer Bridge): 3D lane shooter over lava, same engine as the squad shooter.
