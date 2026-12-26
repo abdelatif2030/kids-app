@@ -627,6 +627,7 @@ class Game {
 
   // ---- «اتعلّم»: the basics, one item at a time (owner 2026-11-26) -------------------------------------------------------
 
+  _nmStyle() { return this._learnEn() ? 'direction:ltr;unicode-bidi:isolate' : 'direction:rtl;unicode-bidi:isolate'; } // a Latin or Chinese name is isolated from the RTL page or its punctuation jumps
   _lang() { const l = this.sh.cfg && this.sh.cfg.learnLang; return l === 'en' || l === 'de' || l === 'fr' || l === 'it' || l === 'zh' ? l : 'ar'; }
   _lt(ar, en, de, fr, it, zh) { const l = this._lang(); return l === 'it' ? (it || en) : l === 'zh' ? (zh || ar) : { ar, en, de, fr }[l]; }
   /** A line of «اتعلّم» to say. Chinese has no recordings of these general lines, so the Arabic one is heard (skipped when it has none). */
@@ -977,7 +978,7 @@ class Game {
       const cx = cols[k % 3], cy = rows[Math.floor(k / 3)];
       const stars = best[lv.id];
       const b = h('button', { class: `lw-ptile c${(k + Math.floor(k / 3)) % 6}${done[lv.id] ? ' done' : ''}${can === false ? ' off' : ''}`, 'aria-label': lv.ar, disabled: can === false || null, onclick: () => { sh.sound.play('tap'); this._enter(lv.id); } },
-        h('i', {}, h('em', {}, lv.emoji)), h('b', {}, sh.T.num(n)), h('span', {}, lv.ar), stars ? h('small', {}, '★'.repeat(stars)) : null, done[lv.id] ? h('u', {}, '⭐') : null);
+        h('i', {}, h('em', {}, lv.emoji)), h('b', {}, sh.T.num(n)), h('span', { style: this._nmStyle() }, lv.ar), stars ? h('small', {}, '★'.repeat(stars)) : null, done[lv.id] ? h('u', {}, '⭐') : null);
       place(b, cx, cy, 0.178, 0.157);
     });
   }
@@ -989,11 +990,11 @@ class Game {
     const open = new Set(list.map((l) => l.id));
     this._drawBoard(place, LEVELS.map((lv, i) => ({ lv, n: i + 1, can: open.has(lv.id) })), this.save.lw.done || {}, this.save.lw.best || {});
     // «تقريري»: what was played and learned (the history), and the choice to continue after the last level played
-    place(h('button', { class: 'lw-more lw-rep', onclick: () => { sh.sound.play('tap'); this._report(); } }, sh.T.lang === 'en' ? '📒 My report' : '📒 تقريري'), 0.86, 0.945, 0.22, 0.06);
+    place(h('button', { class: 'lw-more lw-rep', onclick: () => { sh.sound.play('tap'); this._report(); } }, this._lt('📒 تقريري', '📒 My report', '📒 Mein Bericht', '📒 Mon rapport', '📒 Il mio rapporto', '📒 我的报告')), 0.86, 0.945, 0.22, 0.06);
     if (!this._askedResume && (this.save.lw.history || []).length && this.save.lw.last) { this._askedResume = true; setTimeout(() => this._resumeChoice(), 600); }
     if (this._canReview()) place(h('button', { class: 'lw-more lw-rep', onclick: () => this._reviewStart() }, sh.T.lang === 'en' ? '🔁 Review' : '🔁 راجع'), 0.14, 0.945, 0.22, 0.06);
     // «مستويات أكتر»: the topic levels (body, clothes, jobs...), drawn in code under the picture's tiles
-    place(h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._moreLevels(); } }, sh.T.lang === 'en' ? '➕ More levels' : '➕ مستويات أكتر'), 0.5, 0.945, 0.3, 0.06);
+    place(h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._moreLevels(); } }, this._lt('➕ مستويات أكتر', '➕ More levels', '➕ Mehr Level', '➕ Plus de niveaux', '➕ Altri livelli', '➕ 更多关卡')), 0.5, 0.945, 0.3, 0.06);
     // "next level": the first level not done yet (the first one when all are done)
     const next = list.find((l) => !this.save.lw.done[l.id]) || list[0];
     place(h('button', { class: 'lw-hit', 'aria-label': 'next', onclick: () => { sh.sound.play('tap'); this._enter(next.id); } }), 0.114, 0.46, 0.22, 0.12);
@@ -1036,7 +1037,6 @@ class Game {
   /** «تقريري»: games played, stars, and what was learned in each game (kept on the device). */
   _report() {
     const sh = this.sh;
-    const en = sh.T.lang === 'en';
     const lw = this.save.lw;
     const hist = lw.history || [];
     const done = this._list().filter((l) => lw.done[l.id]).length;
@@ -1045,18 +1045,22 @@ class Game {
       const lv = EVERY_LEVEL.find((l) => l.id === x.l);
       const d = new Date(x.t);
       return h('div', { class: 'lw-hrow' },
-        h('b', {}, `${lv ? lv.emoji : ''} ${lv ? lv.ar : x.l}  ${'⭐'.repeat(x.s || 1)}`),
+        h('b', { style: this._nmStyle() }, `${lv ? lv.emoji : ''} ${lv ? lv.ar : x.l}  ${'⭐'.repeat(x.s || 1)}`),
         h('small', {}, `${d.getDate()}/${d.getMonth() + 1}`),
         h('span', {}, (x.q || []).join('  •  ')));
     });
     const box = h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.5);z-index:40' },
       h('div', { class: 'lw-card lw-report' },
-        h('div', { class: 'lw-title' }, en ? 'My report' : 'تقريري'),
-        h('div', { class: 'lw-sub' }, en
-          ? `${hist.length} games • ${done} of ${this._list().length} levels • ${stars} stars`
-          : `لعبت ${sh.T.num(hist.length)} لعبة • خلصت ${sh.T.num(done)} من ${sh.T.num(this._list().length)} مستوى • ${sh.T.num(stars)} نجمة`),
-        rows.length ? h('div', { class: 'lw-hlist' }, rows) : h('div', { class: 'lw-sub' }, en ? 'Play a level and it will show here.' : 'العب مستوى وهيظهر هنا.'),
-        h('button', { class: 'lw-moreclose', onclick: () => box.remove() }, en ? 'Close' : 'اقفل')));
+        h('div', { class: 'lw-title' }, this._lt('تقريري', 'My report', 'Mein Bericht', 'Mon rapport', 'Il mio rapporto', '我的报告')),
+        h('div', { class: 'lw-sub' }, this._lt(
+          `لعبت ${sh.T.num(hist.length)} لعبة • خلصت ${sh.T.num(done)} من ${sh.T.num(this._list().length)} مستوى • ${sh.T.num(stars)} نجمة`,
+          `${hist.length} games • ${done} of ${this._list().length} levels • ${stars} stars`,
+          `${hist.length} Spiele • ${done} von ${this._list().length} Leveln • ${stars} Sterne`,
+          `${hist.length} parties • ${done} sur ${this._list().length} niveaux • ${stars} étoiles`,
+          `${hist.length} partite • ${done} di ${this._list().length} livelli • ${stars} stelle`,
+          `玩了 ${hist.length} 局 • 完成 ${done}/${this._list().length} 关 • ${stars} 颗星`)),
+        rows.length ? h('div', { class: 'lw-hlist' }, rows) : h('div', { class: 'lw-sub' }, this._lt('العب مستوى وهيظهر هنا.', 'Play a level and it will show here.', 'Spiel ein Level, dann steht es hier.', 'Joue un niveau et il apparaîtra ici.', 'Gioca un livello e comparirà qui.', '玩一关，就会显示在这里。')),
+        h('button', { class: 'lw-moreclose', onclick: () => box.remove() }, this._lt('اقفل', 'Close', 'Schließen', 'Fermer', 'Chiudi', '关闭'))));
     sh.layer.append(box);
   }
 
@@ -1080,17 +1084,16 @@ class Game {
 
   _moreLevelsPicture(img, page) {
     const sh = this.sh;
-    const en = sh.T.lang === 'en';
     const done = this.save.lw.done || {};
     const { wrap, place } = this._pictureFrame(img, 1226 / 1283);
     const PER = 12, pages = Math.ceil(TOPIC_LEVELS.length / PER);
     const slice = TOPIC_LEVELS.slice(page * PER, page * PER + PER);
     this._drawBoard(place, slice.map((lv, k) => ({ lv, n: LEVELS.length + page * PER + k + 1 })), done, this.save.lw.best || {});
     const go = (p) => { sh.sound.play('tap'); this._moreLevels(p); };
-    const first = h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._clearPicPages(); this._levels(); } }, en ? `↩ First levels (${page + 1}/${pages})` : `↩ المستويات الأولى (${sh.T.num(page + 1)}/${sh.T.num(pages)})`);
+    const first = h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._clearPicPages(); this._levels(); } }, this._lt(`↩ المستويات الأولى (${sh.T.num(page + 1)}/${sh.T.num(pages)})`, `↩ First levels (${page + 1}/${pages})`, `↩ Erste Level (${page + 1}/${pages})`, `↩ Premiers niveaux (${page + 1}/${pages})`, `↩ Primi livelli (${page + 1}/${pages})`, `↩ 前面的关卡 (${page + 1}/${pages})`));
     place(first, 0.5, 0.945, 0.34, 0.06);
-    if (page + 1 < pages) place(h('button', { class: 'lw-more lw-navb', onclick: () => go(page + 1) }, en ? 'Next ▶' : '◀ التالي'), 0.2, 0.945, 0.2, 0.06);
-    if (page > 0) place(h('button', { class: 'lw-more lw-navb', onclick: () => go(page - 1) }, en ? '◀ Back' : 'السابق ▶'), 0.8, 0.945, 0.2, 0.06);
+    if (page + 1 < pages) place(h('button', { class: 'lw-more lw-navb', onclick: () => go(page + 1) }, this._lt('◀ التالي', 'Next ▶', 'Weiter ▶', 'Suivant ▶', 'Avanti ▶', '下一页 ▶')), 0.2, 0.945, 0.2, 0.06);
+    if (page > 0) place(h('button', { class: 'lw-more lw-navb', onclick: () => go(page - 1) }, this._lt('السابق ▶', '◀ Back', '◀ Zurück', '◀ Retour', '◀ Indietro', '◀ 上一页')), 0.8, 0.945, 0.2, 0.06);
     const next = TOPIC_LEVELS.find((l) => !done[l.id]) || TOPIC_LEVELS[0];
     place(h('button', { class: 'lw-hit', 'aria-label': 'next', onclick: () => { sh.sound.play('tap'); this._enter(next.id); } }), 0.114, 0.46, 0.22, 0.12);
     const back = sh.backBtn();
@@ -1105,16 +1108,15 @@ class Game {
   _moreLevelsCard() {
     const sh = this.sh;
     const done = this.save.lw.done || {};
-    const en = sh.T.lang === 'en';
     const tiles = TOPIC_LEVELS.map((lv, i) => h('button', {
       class: `lw-tile${done[lv.id] ? ' done' : ''}`, 'aria-label': lv.ar,
       onclick: () => { sh.sound.play('tap'); box.remove(); this._enter(lv.id); },
-    }, h('i', {}, lv.emoji), h('b', {}, sh.T.num(LEVELS.length + i + 1)), h('span', {}, lv.ar), done[lv.id] ? h('u', {}, '⭐') : null));
+    }, h('i', {}, lv.emoji), h('b', {}, sh.T.num(LEVELS.length + i + 1)), h('span', { style: this._nmStyle() }, lv.ar), done[lv.id] ? h('u', {}, '⭐') : null));
     const box = h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.45);z-index:30' },
       h('div', { class: 'lw-card' },
-        h('div', { class: 'lw-title' }, en ? 'More levels' : 'مستويات أكتر'),
+        h('div', { class: 'lw-title' }, this._lt('مستويات أكتر', 'More levels', 'Mehr Level', 'Plus de niveaux', 'Altri livelli', '更多关卡')),
         h('div', { class: 'lw-grid' }, tiles),
-        h('button', { class: 'lw-moreclose', onclick: () => box.remove() }, en ? 'Close' : 'اقفل')));
+        h('button', { class: 'lw-moreclose', onclick: () => box.remove() }, this._lt('اقفل', 'Close', 'Schließen', 'Fermer', 'Chiudi', '关闭'))));
     sh.layer.append(box);
   }
 
@@ -1459,8 +1461,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
   /** «🗺️»: a SMALL round button in the top bar, next to the row of stars (it covers nothing of the scene); it opens a small list of ALL the levels. */
   _jumpBtn() {
     const sh = this.sh;
-    const en = sh.T.lang === 'en';
-    const btn = h('button', { class: 'lw-jumpbtn', title: en ? 'Other levels' : 'مستويات تانية', 'aria-label': en ? 'Other levels' : 'مستويات تانية', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); this._jumpMenu(); } }, '🗺️', h('span', {}, en ? 'Levels' : 'المستويات'));
+    const btn = h('button', { class: 'lw-jumpbtn', title: this._lt('مستويات تانية', 'Other levels', 'Andere Level', 'Autres niveaux', 'Altri livelli', '其他关卡'), 'aria-label': this._lt('مستويات تانية', 'Other levels', 'Andere Level', 'Autres niveaux', 'Altri livelli', '其他关卡'), onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); this._jumpMenu(); } }, '🗺️', h('span', {}, this._lt('المستويات', 'Levels', 'Level', 'Niveaux', 'Livelli', '关卡')));
     const top = sh.layer.querySelector('.lk-top');
     const dots = top && top.querySelector('.lk-dots');
     if (top && dots) top.insertBefore(btn, dots); else sh.layer.append(btn);
@@ -1469,14 +1470,13 @@ ead) also reads every choice aloud, one after the other, and the choice being re
   _jumpMenu() {
     const sh = this.sh;
     if (this._jump && this._jump.isConnected) { this._closeJump(); return; }
-    const en = sh.T.lang === 'en';
     const done = this.save.lw.done || {};
     const best = this.save.lw.best || {};
     const tiles = this._list().map((lv, i) => h('button', {
       class: `lw-jt${lv.id === this.levelId ? ' here' : ''}${done[lv.id] ? ' done' : ''}`, title: lv.ar, 'aria-label': lv.ar,
       onclick: () => { sh.sound.play('tap'); this._closeJump(); clearTimeout(this._endT); if (sh.voice && sh.voice.stop) sh.voice.stop(); this._enter(lv.id); },
     }, h('i', {}, lv.emoji), h('b', {}, sh.T.num(i + 1)), best[lv.id] ? h('u', {}, '★'.repeat(best[lv.id])) : null));
-    this._jump = h('div', { class: 'lw-jump' }, h('div', { class: 'lw-jtitle' }, en ? 'Go to a level' : 'روح مستوى تاني'), h('div', { class: 'lw-jgrid' }, tiles));
+    this._jump = h('div', { class: 'lw-jump' }, h('div', { class: 'lw-jtitle' }, this._lt('روح مستوى تاني', 'Go to a level', 'Zu einem Level', 'Aller à un niveau', 'Vai a un livello', '去别的关卡')), h('div', { class: 'lw-jgrid' }, tiles));
     sh.layer.append(this._jump);
     // a tap anywhere else closes the little list
     this._jumpOff = (e) => { if (!this._jump) { document.removeEventListener('pointerdown', this._jumpOff, true); return; } if (!this._jump.contains(e.target) && !(e.target.closest && e.target.closest('.lw-jumpbtn'))) this._closeJump(); };
