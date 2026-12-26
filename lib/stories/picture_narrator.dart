@@ -20,23 +20,28 @@ class PictureNarrator {
 
   bool _allowed(int turn) => turn == _turn && AudioPrefs.instance.voiceOn && !AudioGate.instance.silenced;
 
-  /// Says [urls] one after the other, stopping whatever was being said.
-  Future<void> say(List<String> urls) async {
+  /// Says [urls] one after the other, stopping whatever was being said. True when the last of them was heard to its
+  /// end: false when it has no recording, the voice is off, or it was stopped.
+  Future<bool> say(List<String> urls) async {
     stop();
     final turn = _turn;
+    var heard = false;
     for (final url in urls) {
-      if (!_allowed(turn)) return;
+      heard = false;
+      if (!_allowed(turn)) return false;
       try {
         final player = _player ??= AppAudio.newPlayer();
         if (await player.load(RemoteAudio(url, 'owner')) == null) continue;
-        if (!_allowed(turn)) return;
+        if (!_allowed(turn)) return false;
         await player.play(); // ends when the clip finishes or is stopped
-        if (turn != _turn) return;
+        if (turn != _turn) return false;
+        heard = true;
         await player.pause(); // so that the next load waits for its own play()
       } catch (_) {
-        return;
+        return false;
       }
     }
+    return heard;
   }
 
   void stop() {

@@ -189,6 +189,43 @@ void main() {
     quiet.dispose();
   });
 
+  testWidgets('the pages turn by themselves; the middle button stops that and starts it again', (tester) async {
+    screen(tester, const Size(780, 360));
+    await tester.pumpWidget(MaterialApp(home: PictureStoryReader(child: _kid, story: _story('S04'))));
+    await tester.pumpAndSettle();
+    Future<void> wait() async {
+      await tester.pump(const Duration(seconds: 8));
+      await tester.pumpAndSettle();
+    }
+
+    await wait();
+    expect(find.text('2 / 12'), findsOneWidget);
+    await wait();
+    expect(find.text('3 / 12'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('picture_auto')));
+    await tester.pumpAndSettle();
+    await wait();
+    expect(find.text('3 / 12'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('picture_next')));
+    await tester.pumpAndSettle();
+    await wait();
+    expect(find.text('4 / 12'), findsOneWidget);
+
+    await tester.tap(find.byKey(const ValueKey('picture_auto')));
+    await tester.pumpAndSettle();
+    await wait();
+    expect(find.text('5 / 12'), findsOneWidget);
+
+    for (var i = 0; i < 10; i++) {
+      await wait();
+    }
+    expect(find.text('12 / 12'), findsOneWidget); // the last page waits for the child
+    expect(find.byKey(const ValueKey('picture_auto')), findsNothing);
+    expect(find.byKey(const ValueKey('picture_done')), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('offline: a gentle message and retry; the caption stays readable', (tester) async {
     screen(tester, const Size(780, 360));
     online = false;

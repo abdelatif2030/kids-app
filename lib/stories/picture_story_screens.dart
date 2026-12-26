@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../companion/companion_logic.dart';
@@ -9,6 +11,7 @@ import '../journey/ui/kit.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/strings.dart';
 import '../library/learning_records.dart';
+import '../media/audio_gate.dart';
 import 'picture_narrator.dart';
 import 'picture_stories.dart';
 import 'story_store.dart';
@@ -174,15 +177,59 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
   String? _praise;
   final PictureNarrator _narrator = PictureNarrator();
 
+  /// The pages turn by themselves; the middle button stops that and the child turns them.
+  bool _auto = true;
+  Timer? _turnTimer;
+  int _reading = 0;
+
+  /// A moment to look at the picture after its words, and the time a page without a recording stays open.
+  static const Duration _afterVoice = Duration(milliseconds: 1500);
+  static const Duration _quietPage = Duration(seconds: 7);
+
   PictureStory get _story => widget.story;
 
   @override
   void initState() {
     super.initState();
-    _narrator.say([_story.titleAudioUrl, _story.pageAudioUrl(1)]);
+    AudioGate.instance.addListener(_onGate);
+    _read([_story.titleAudioUrl, _story.pageAudioUrl(1)]);
   }
 
-  void _sayPage() => _narrator.say([_story.pageAudioUrl(_page + 1)]);
+  /// A family call or leaving the app stops the story, and it does not start again by itself.
+  void _onGate() {
+    if (AudioGate.instance.silenced && _auto && mounted) _pause();
+  }
+
+  /// Says [urls] and, when the pages turn by themselves, turns to the next one. The last page waits for the child.
+  Future<void> _read(List<String> urls) async {
+    _turnTimer?.cancel();
+    final reading = ++_reading;
+    final heard = await _narrator.say(urls);
+    if (!mounted || reading != _reading || !_auto || _finished || _page + 1 >= _story.pages) return;
+    _turnTimer = Timer(heard ? _afterVoice : _quietPage, () {
+      if (!mounted || !_auto || _finished || AudioGate.instance.silenced) return;
+      if (ModalRoute.of(context)?.isCurrent == false) return; // something else is on top of the story
+      _go(_page + 1);
+    });
+  }
+
+  void _sayPage() => _read([_story.pageAudioUrl(_page + 1)]);
+
+  void _hush() {
+    _turnTimer?.cancel();
+    _reading++;
+    _narrator.stop();
+  }
+
+  void _pause() {
+    _hush();
+    setState(() => _auto = false);
+  }
+
+  void _resume() {
+    setState(() => _auto = true);
+    _sayPage();
+  }
 
   @override
   void didChangeDependencies() {
@@ -192,6 +239,8 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
 
   @override
   void dispose() {
+    AudioGate.instance.removeListener(_onGate);
+    _turnTimer?.cancel();
     _narrator.dispose();
     _pages.dispose();
     super.dispose();
@@ -213,7 +262,7 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
   Future<void> _finish() async {
     if (_saving || _finished) return;
     _saving = true;
-    _narrator.stop();
+    _hush();
     final id = widget.child.id;
     await StoryStore.addListening(id, _story.historyId, 0, completed: true);
     // Reading is exposure only: it is never counted as understanding.
@@ -259,6 +308,17 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
           final next = last
               ? _NavButton(key: const ValueKey('picture_finish'), icon: Icons.check_rounded, label: tr2('خلصت الحكاية', 'I finished'), color: const Color(0xFF2E9E5B), onPressed: _finish)
               : _NavButton(key: const ValueKey('picture_next'), icon: Icons.arrow_forward_rounded, label: tr2('التالي', 'Next'), onPressed: () => _go(_page + 1));
+          // On the last page there is nothing to turn to.
+          final auto = last
+              ? const SizedBox(width: 56)
+              : IconButton.filled(
+                  key: const ValueKey('picture_auto'),
+                  tooltip: _auto ? tr2('إيقاف التقليب', 'Stop turning') : tr2('تقليب تلقائي', 'Turn by itself'),
+                  iconSize: 36,
+                  style: IconButton.styleFrom(backgroundColor: const Color(0xFFF29B1D), foregroundColor: Colors.white, minimumSize: const Size(64, 64)),
+                  onPressed: _auto ? _pause : _resume,
+                  icon: Icon(_auto ? Icons.pause_rounded : Icons.play_arrow_rounded),
+                );
           final pages = PageView.builder(
             key: _pageViewKey,
             controller: _pages,
@@ -290,7 +350,7 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
                   child: Row(
                     children: [
                       Padding(padding: const EdgeInsets.all(8), child: previous),
-                      Expanded(child: pages),
+                      Expanded(child: Stack(children: [Positioned.fill(child: pages), Positioned(left: 0, right: 0, bottom: 8, child: Center(child: auto))])),
                       Padding(padding: const EdgeInsets.all(8), child: next),
                     ],
                   ),
@@ -299,7 +359,7 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
                 Expanded(child: pages),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [previous, next]),
+                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [previous, auto, next]),
                 ),
               ],
             ],
