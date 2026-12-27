@@ -14,10 +14,7 @@ Future<void> openParentArea(BuildContext context) async {
   final settings = ParentSettings.instance;
   final hasPin = await settings.hasPin();
   if (!context.mounted) return;
-  // With no PIN yet, a young child could create one and lock the parent out. A small grown-up question
-  // first is only a speed bump for small children, not security: the PIN is the real protection.
-  if (!hasPin && !await askParentQuestion(context)) return;
-  if (!context.mounted) return;
+  // OWNER DECISION 2026-12-27: no sum before the first PIN (parents found it annoying); it goes straight to the PIN page.
   Navigator.push(
     context,
     MaterialPageRoute(

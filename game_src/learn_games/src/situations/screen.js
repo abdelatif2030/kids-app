@@ -6,6 +6,7 @@ import { h } from '../kit/shell.js';
 import { sayLine } from '../dict/sayline.js';
 import { situationsFor, buildRun, priceOf, loadSituations } from './logic.js';
 import { META } from './meta.js';
+import { titleAr } from './titles_ar.js';
 
 const T = {
   title: { ar: 'مواقف', en: 'Situations', de: 'Situationen', fr: 'Situations', it: 'Situazioni' },
@@ -14,6 +15,8 @@ const T = {
   tag: { ar: 'اختار السعر اللي سمعته', en: 'Pick the price you heard', de: 'Wähle den Preis', fr: 'Choisis le prix', it: 'Scegli il prezzo' },
 };
 const t = (k, lang) => (T[k][lang] || T[k].en);
+// the Arabic meaning under a foreign title
+const mean = (text) => (text ? h('span', { class: 'sit-ar' }, text) : null);
 
 const STYLE = `
 .sit{position:absolute;inset:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;background-size:cover;background-position:center;pointer-events:auto}
@@ -35,8 +38,9 @@ const STYLE = `
 .sit-choice{display:flex;align-items:center;gap:calc(var(--u)*1)}
 .sit-ear{flex:none;width:max(44px,calc(var(--u)*9));height:max(44px,calc(var(--u)*9));border-radius:50%;border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#ffd45a,#f5a01a);box-shadow:0 calc(var(--u)*.6) 0 #b8700a;font-size:calc(var(--u)*4);cursor:pointer;padding:0}
 .sit-opt.ok{background:linear-gradient(180deg,#6ae08a,#2fa85a);box-shadow:0 calc(var(--u)*.9) 0 #1a6a3a}
-.sit-ar{display:block;direction:rtl;font-weight:900;font-size:.8em;color:#6a3ad0;margin-top:calc(var(--u)*.8);line-height:1.3}
-.sit-opt .sit-ar{color:#ffe9a8;font-size:.7em}
+.sit-ar{display:block;direction:rtl;font-weight:900;font-size:max(17px,.9em);color:#6a3ad0;margin-top:calc(var(--u)*.8);line-height:1.3}
+.sit-opt .sit-ar{color:#ffe9a8;font-size:max(15px,.8em)}
+.lk-btn .sit-ar{color:#ffe9a8}
 .sit-hint{width:100%;text-align:center;font-weight:800;color:#6a3ad0;font-size:calc(var(--u)*4)}
 .sit-grid{background:rgba(40,30,90,.18);display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*34),1fr));gap:calc(var(--u)*3);grid-auto-rows:max-content;align-content:start;overflow-y:auto;padding:calc(var(--u)*14) calc(var(--u)*4) calc(var(--u)*4)}
 .sit-tile{font-family:inherit;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:calc(var(--u)*2.5);min-height:calc(var(--u)*28);border-radius:calc(var(--u)*4);background:#fff;box-shadow:0 calc(var(--u)*.9) 0 #c9b8ff;color:#3a2a6a;font-weight:900}
@@ -64,7 +68,7 @@ export function openSituations(game, lang) {
   sh.clear();
   sh.layer.append(h('div', { class: 'lk-top' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); game._learnHome(); } }, '→'), h('span'), sh.soundBtn()));
   const tiles = situationsFor(lang).map((s) => h('button', { class: 'sit-tile', dir: 'ltr', onclick: () => { sh.sound.play('tap'); openSituation(game, lang, s); } },
-    h('span', { class: 'sit-tile-e' }, s.emoji || '🛒'), h('span', { class: 'sit-tile-n' }, s.title, sayLine(s.title, lang))));
+    h('span', { class: 'sit-tile-e' }, s.emoji || '🛒'), h('span', { class: 'sit-tile-n' }, s.title, sayLine(s.title, lang), mean(titleAr(s.id)))));
   sh.layer.append(h('div', { class: 'lk-dim sit-grid' }, ...tiles));
 }
 
@@ -74,9 +78,9 @@ export function openSituation(game, lang, s) {
   const sh = game.sh;
   sh.clear();
   sh.layer.append(h('div', { class: 'lk-top' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); openSituations(game, lang); } }, '→'), h('span'), sh.soundBtn()));
-  const btns = s.dialogues.map((d) => h('button', { class: 'lk-btn', dir: 'ltr', onclick: () => { sh.sound.play('tap'); playDialogue(game, lang, s, d.id); } }, d.title, sayLine(d.title, lang)));
+  const btns = s.dialogues.map((d) => h('button', { class: 'lk-btn', dir: 'ltr', onclick: () => { sh.sound.play('tap'); playDialogue(game, lang, s, d.id); } }, d.title, sayLine(d.title, lang), mean(titleAr(s.id, d.id))));
   sh.layer.append(h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.18)' },
-    h('div', { class: 'lk-card', style: 'width:min(92vw,calc(var(--u)*90))' }, h('div', { class: 'lk-title', dir: 'ltr' }, `${s.emoji || '🛒'} ${s.title}`), h('div', { class: 'sit-list' }, btns))));
+    h('div', { class: 'lk-card', style: 'width:min(92vw,calc(var(--u)*90))' }, h('div', { class: 'lk-title', dir: 'ltr' }, `${s.emoji || '🛒'} ${s.title}`, mean(titleAr(s.id))), h('div', { class: 'sit-list' }, btns))));
 }
 
 /** Plays one dialogue: line by line, with the choice steps. */

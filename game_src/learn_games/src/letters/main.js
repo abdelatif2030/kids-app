@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { Stage, M, canvasTex, labelTex } from '../kit/stage3d.js';
-import { sayLine } from '../dict/sayline.js';
+import { sayLine, meanLine } from '../dict/sayline.js';
 import { hubPages } from '../learn/hubpages.js';
 import { makeThing } from '../kit/things3d.js';
 import { addSky, addClouds, scatter } from '../kit/realism.js';
@@ -859,7 +859,7 @@ class Game {
       h('button', { class: 'lw-lhit', 'aria-label': 'next', onclick: () => go(1) }),
       h('div', { class: `lw-lbar${lang === 'ar' ? '' : ' ltr'}` },
         h('button', { class: 'lw-lnav', 'aria-label': 'previous', disabled: first || null, onclick: () => go(-1) }, lang === 'ar' ? '▶' : '◀'),
-        h('div', { class: 'lw-lsign' }, h('b', {}, it.label, pinyin(it.py), it.caption ? null : sayLine((it.say && it.say[0] && it.say[0].t) || it.label, lang, it.py)), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
+        h('div', { class: 'lw-lsign' }, h('b', {}, it.label, pinyin(it.py), lang === 'ar' ? null : h('span', { class: 'lw-under' }, it.caption ? null : sayLine((it.say && it.say[0] && it.say[0].t) || it.label, lang, it.py), meanLine(it.arSay && it.arSay[0] && it.arSay[0].t, lang))), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
         h('button', { class: 'lw-lnav go', 'aria-label': 'next', onclick: () => go(1) }, lang === 'ar' ? '◀' : '▶')));
     this.owl.act('cheer');
     this.owl.look(0);
@@ -893,7 +893,7 @@ class Game {
         h('div', { class: 'lw-lpad' }, ...[1, 2, 3, 4, 5, 6, 7, 8, 9].map(key), h('button', { class: 'lw-lkey', onclick: () => { v = v.slice(0, -1); upd(); } }, '⌫'), key(0),
           h('button', { class: 'lw-lkey ok', onclick: () => { sh.sound.play('tap'); L.num = Math.min(100000, Number(v || 0)); L.intro = false; close(); this._learnShow(); } }, 'OK')));
     } else {
-      body = h('div', { class: 'lw-lpicklist' }, ...L.sec.items.map((x, k) => h('button', { class: `lw-lpickitem${k === L.i ? ' on' : ''}`, onclick: () => { sh.sound.play('tap'); L.i = k; L.intro = false; close(); this._learnShow(); } }, x.label, pinyin(x.py))));
+      body = h('div', { class: 'lw-lpicklist' }, ...L.sec.items.map((x, k) => h('button', { class: `lw-lpickitem${k === L.i ? ' on' : ''}`, onclick: () => { sh.sound.play('tap'); L.i = k; L.intro = false; close(); this._learnShow(); } }, x.label, pinyin(x.py), meanLine(x.arSay && x.arSay[0] && x.arSay[0].t, lang))));
     }
     sh.layer.append(h('div', { class: 'lk-dim lw-lpick', onclick: (e) => { if (e.target === e.currentTarget) close(); } }, h('div', { class: `lw-card lw-lcard${lang === 'ar' ? '' : ' ltr'}` },
       h('div', { class: 'lw-title' }, L.sec.kind === 'numbers' ? this._lt('اكتب رقم', 'Type a number', 'Tippe eine Zahl', 'Tape un nombre', 'Scrivi un numero', 'اكتب رقم') : this._lt('اختار واحد', 'Pick one', 'Wähle eins', 'Choisis-en un', 'Scegline uno', '找一个词')), body,
@@ -1252,7 +1252,7 @@ class Game {
     // a listening round hides the written word, but only when the word can really be heard
     const ear = !!(r.ear && !this.sh.sound.muted && this.sh.voice && r.sayOnly && this.sh.voice.has(this.sh.voice._item(r.sayOnly[0])));
     if (ear) this.signText.replaceChildren(`👂 ${EAR_Q}`);
-    else this.signText.replaceChildren(...[r.prompt, pinyin(r.py), r.mute ? null : sayLine(r.prompt, this._lang(), r.py)].filter(Boolean));
+    else this.signText.replaceChildren(...[r.prompt, pinyin(r.py), r.mute ? null : sayLine(r.prompt, this._lang(), r.py), r.mute || r.memory || r.arWord === r.prompt ? null : meanLine(r.arWord, this._lang())].filter(Boolean));
     this.sign.classList.toggle('lw-wrap', r.prompt.length > 18); // a long written sentence takes two lines instead of being cut
     // a reading round says nothing before the answer, so it has no listen button
     const again = this.sign.querySelector('.lw-again');
@@ -1869,7 +1869,7 @@ const CSS = `
 .lw-lbignum{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-weight:900;color:#3a2a6a;background:radial-gradient(circle at 50% 35%,#fff,#fff7d6);border:calc(var(--u)*1) solid #f5b21a;border-radius:calc(var(--u)*8);padding:calc(var(--u)*1.5) calc(var(--u)*7);box-shadow:0 calc(var(--u)*1.2) 0 #c98a1a,0 calc(var(--u)*2) calc(var(--u)*5) rgba(0,0,0,.3);pointer-events:none;white-space:nowrap;line-height:1.1}/* the pick pad and the end card must sit ABOVE the full-screen next button (z-index 2), else a tap on a key advances the number and closes the pad (owner 2026-11-26) */
 .lw-lpick,.lw-ldone{z-index:5}
 .lw-lcap{position:absolute;left:50%;top:15%;transform:translateX(-50%);width:max-content;max-width:90%;text-align:center;font-weight:900;color:#3a2a6a;background:#fff;border:calc(var(--u)*.7) solid #6a3ad0;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1) calc(var(--u)*2.4);font-size:calc(var(--u)*4.4);box-shadow:0 calc(var(--u)*.7) 0 #4a2a9a;z-index:1;pointer-events:none;line-height:1.25}
-.lw-exw{position:absolute;left:50%;bottom:calc(var(--u)*15);transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:calc(var(--u)*1);z-index:4;pointer-events:none;max-width:92%}
+.lw-exw{position:absolute;left:50%;bottom:calc(var(--u)*24);transform:translateX(-50%);display:flex;flex-direction:column-reverse;align-items:center;gap:calc(var(--u)*1);z-index:4;pointer-events:none;max-width:92%}
 .lw-exw>*{pointer-events:auto}
 .lw-ex{display:flex;align-items:center;gap:calc(var(--u)*1.2);font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.2);color:#fff;background:linear-gradient(180deg,#ffb84a,#f08a1a);border:calc(var(--u)*.5) solid #fff;border-radius:999px;padding:calc(var(--u)*.7) calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #b8600a;text-shadow:0 calc(var(--u)*.2) 0 rgba(0,0,0,.25)}
 .lw-ex i{font-style:normal;font-size:calc(var(--u)*3.8)}.lw-ex em{font-style:normal;background:#fff;color:#c86a0a;border-radius:999px;min-width:calc(var(--u)*3.4);text-align:center;font-size:calc(var(--u)*2.6);line-height:1.35;text-shadow:none}
@@ -1884,7 +1884,7 @@ const CSS = `
 .lw-exrow.on{background:#fff0b8;border-color:#f5b21a}
 .lw-lhit{position:absolute;left:18%;right:18%;top:14%;bottom:30%;background:transparent;border:none;cursor:pointer;pointer-events:auto;z-index:2}
 .lw-lbar{position:absolute;left:0;right:0;bottom:calc(var(--u)*2.5);display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2.5);pointer-events:auto;z-index:3}.lw-lbar.ltr{direction:ltr}
-.lw-lsign{display:flex;align-items:center;gap:calc(var(--u)*2.5);background:#fff;border:calc(var(--u)*.7) solid #6a3ad0;border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.2) calc(var(--u)*3);box-shadow:0 calc(var(--u)*.8) 0 #4a2a9a;max-width:60vw}.lw-lsign b{font-size:calc(var(--u)*6);color:#3a2a6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lw-under{display:flex;direction:rtl;justify-content:center;align-items:baseline;gap:calc(var(--u)*3)}.lw-under>bdi{font-size:max(17px,.78em)}.lw-lsign{display:flex;align-items:center;gap:calc(var(--u)*2.5);background:#fff;border:calc(var(--u)*.7) solid #6a3ad0;border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.2) calc(var(--u)*3);box-shadow:0 calc(var(--u)*.8) 0 #4a2a9a;max-width:60vw}.lw-lsign b{font-size:calc(var(--u)*6);color:#3a2a6a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lw-lnav{font-family:inherit;font-weight:900;font-size:calc(var(--u)*6);width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;border:calc(var(--u)*.7) solid #fff;color:#fff;background:linear-gradient(180deg,#9a6af0,#6a3ad0);box-shadow:0 calc(var(--u)*.8) 0 #4a2a9a;cursor:pointer}.lw-lnav.go{background:linear-gradient(180deg,#6ae08a,#2fa85a);box-shadow:0 calc(var(--u)*.8) 0 #1a6a3a;width:calc(var(--u)*17);height:calc(var(--u)*17);font-size:calc(var(--u)*8)}.lw-lnav[disabled]{opacity:.35}
 .lw-lcard{max-height:92%;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5)}.lw-lpicklist{display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2);justify-content:center;max-height:52vh;overflow:auto}.lw-lpickitem{font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);background:#eaf4ff;border:calc(var(--u)*.4) solid #7ab8ff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*1) calc(var(--u)*2.4);cursor:pointer}.lw-lpickitem.on{background:#ffd23a;border-color:#e0a010}
 .lw-lcard .lw-title{font-size:calc(var(--u)*5.4)}.lw-lcard .lk-btn{min-height:calc(var(--u)*8);font-size:calc(var(--u)*4);padding:calc(var(--u)*.6) calc(var(--u)*4)}.lw-lnum{font-weight:900;font-size:calc(var(--u)*7);color:#3a2a6a;background:#fff;border:calc(var(--u)*.6) solid #7ab8ff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1) calc(var(--u)*4);min-width:calc(var(--u)*40);text-align:center;direction:ltr}.lw-lkeys{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.5)}.lw-lpad{display:grid;grid-template-columns:repeat(3,calc(var(--u)*13));gap:calc(var(--u)*.8);direction:ltr}.lw-lkey{font-family:inherit;font-weight:900;font-size:calc(var(--u)*5);height:calc(var(--u)*8);border-radius:calc(var(--u)*2.4);border:calc(var(--u)*.5) solid #7ab8ff;background:#eaf4ff;color:#3a2a6a;cursor:pointer}.lw-lkey.ok{background:linear-gradient(180deg,#6ae08a,#2fa85a);color:#fff;border-color:#fff}
