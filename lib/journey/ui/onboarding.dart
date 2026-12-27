@@ -522,7 +522,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
                     _body(),
                     const SizedBox(height: DS.s16),
                     if (showNav)
-                      Row(
+                      Row(textDirection: TextDirection.ltr, 
                         children: [
                           if (_step > 0)
                             TextButton(

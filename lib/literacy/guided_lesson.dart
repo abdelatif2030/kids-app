@@ -357,7 +357,7 @@ class _GuidedLetterLessonState extends State<GuidedLetterLesson> {
                   done ? _summary() : _stepBody(),
                   const SizedBox(height: DS.s24),
                   if (!done)
-                    Row(children: [
+                    Row(textDirection: TextDirection.ltr, children: [
                       if (_step > 0)
                         TextButton(
                           onPressed: () => setState(() {

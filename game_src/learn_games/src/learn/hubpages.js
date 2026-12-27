@@ -36,7 +36,7 @@ const STYLE = `
 .lw-hub-card.feat{background:linear-gradient(180deg,#fff3b0,#ffc83a) !important;border-color:#ff8a1a}
 .lw-hub-zh .lw-hub-card i{font-size:calc(var(--u)*7*var(--k,1))}
 .lw-hub-card>*{flex:none}
-.lw-hub-nav{display:flex;align-items:center;gap:calc(var(--u)*3);min-height:max(46px,calc(var(--u)*11))}
+.lw-hub-nav{direction:ltr;display:flex;align-items:center;gap:calc(var(--u)*3);min-height:max(46px,calc(var(--u)*11))}
 .lw-hub-arrow{width:max(46px,calc(var(--u)*11));height:max(46px,calc(var(--u)*11));border-radius:50%;border:calc(var(--u)*.6) solid #fff;background:linear-gradient(180deg,#6ae08a,#2fa85a);color:#fff;font-size:calc(var(--u)*5);cursor:pointer;font-family:inherit}
 .lw-hub-arrow:disabled{opacity:.3}
 .lw-hub-dots{display:flex;gap:calc(var(--u)*1.2)}
@@ -68,11 +68,11 @@ export function hubPages(items, memory, { sound, zh } = {}) {
       class: `lw-hub-card${it.feature ? ' feat' : ''}`, style: `background:${COLOURS[k % COLOURS.length]}`, 'aria-label': it.label,
       onclick: (e) => { e.stopPropagation(); tap(); it.open(); },
     }, ...[h('i', {}, it.emoji), ...it.lines.filter(Boolean), h('u', { dir: 'auto' }, it.badge)])));
-    // right to left: «next» is the arrow on the left
+    // «next» is the arrow on the right (owner 2026-12-27)
     nav.replaceChildren(...(pages() < 2 ? [] : [
-      h('button', { class: 'lw-hub-arrow', 'aria-label': 'previous page', disabled: page === 0 || null, onclick: (e) => { e.stopPropagation(); go(g, page - 1); } }, '▶'),
+      h('button', { class: 'lw-hub-arrow', 'aria-label': 'previous page', disabled: page === 0 || null, onclick: (e) => { e.stopPropagation(); go(g, page - 1); } }, '◀'),
       h('div', { class: 'lw-hub-dots' }, Array.from({ length: pages() }, (_, i) => h('span', { class: i === page ? 'on' : '' }))),
-      h('button', { class: 'lw-hub-arrow', 'aria-label': 'next page', disabled: page === pages() - 1 || null, onclick: (e) => { e.stopPropagation(); go(g, page + 1); } }, '◀'),
+      h('button', { class: 'lw-hub-arrow', 'aria-label': 'next page', disabled: page === pages() - 1 || null, onclick: (e) => { e.stopPropagation(); go(g, page + 1); } }, '▶'),
     ]));
     if (typeof requestAnimationFrame !== 'undefined') requestAnimationFrame(fit);
   }
@@ -95,7 +95,7 @@ export function hubPages(items, memory, { sound, zh } = {}) {
     const dx = e.clientX - x0;
     x0 = null;
     if (Math.abs(dx) < 50) return;
-    const next = page + (dx > 0 ? 1 : -1); // dragging to the right brings the next page (right to left)
+    const next = page + (dx < 0 ? 1 : -1); // dragging to the left brings the next page (it comes from the right)
     if (next >= 0 && next < pages()) go(g, next);
   });
   draw();

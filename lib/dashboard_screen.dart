@@ -317,12 +317,14 @@ class _WeekBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Directionality(
+      textDirection: TextDirection.ltr, // next on the right (owner 2026-12-27)
+      child: Row(
       children: [
         IconButton(
           tooltip: loc('الأسبوع السابق'),
           onPressed: onPrev,
-          icon: const Icon(Icons.chevron_right_rounded, size: 32),
+          icon: const Icon(Icons.chevron_left_rounded, size: 32),
         ),
         Expanded(
           child: Text(
@@ -334,9 +336,10 @@ class _WeekBar extends StatelessWidget {
         IconButton(
           tooltip: loc('الأسبوع التالي'),
           onPressed: onNext,
-          icon: const Icon(Icons.chevron_left_rounded, size: 32),
+          icon: const Icon(Icons.chevron_right_rounded, size: 32),
         ),
       ],
+    ),
     );
   }
 }

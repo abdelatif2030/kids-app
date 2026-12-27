@@ -332,7 +332,10 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
                   onPressed: _auto ? _pause : _resume,
                   icon: Icon(_auto ? Icons.pause_rounded : Icons.play_arrow_rounded),
                 );
+          // «next» is on the right in every language (owner 2026-12-27), so the pages also move left to right.
+          final rtl = Directionality.of(context) == TextDirection.rtl;
           final pages = PageView.builder(
+            reverse: rtl,
             key: _pageViewKey,
             controller: _pages,
             itemCount: _story.pages,
@@ -368,10 +371,11 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
               if (wide)
                 Expanded(
                   child: Row(
+                    textDirection: TextDirection.ltr,
                     children: [
-                      Padding(padding: const EdgeInsets.all(8), child: previous),
+                      Padding(padding: const EdgeInsets.all(8), child: Directionality(textDirection: TextDirection.ltr, child: previous)),
                       Expanded(child: Stack(children: [Positioned.fill(child: pages), Positioned(left: 0, right: 0, bottom: 8, child: Center(child: auto))])),
-                      Padding(padding: const EdgeInsets.all(8), child: next),
+                      Padding(padding: const EdgeInsets.all(8), child: Directionality(textDirection: TextDirection.ltr, child: next)),
                     ],
                   ),
                 )
@@ -379,7 +383,11 @@ class _PictureStoryReaderState extends State<PictureStoryReader> {
                 Expanded(child: pages),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [previous, auto, next]),
+                  child: Row(textDirection: TextDirection.ltr, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    Directionality(textDirection: TextDirection.ltr, child: previous),
+                    auto,
+                    Directionality(textDirection: TextDirection.ltr, child: next),
+                  ]),
                 ),
               ],
             ],

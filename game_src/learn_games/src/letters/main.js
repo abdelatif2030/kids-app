@@ -95,6 +95,7 @@ class Game {
     // Chinese: simplified glyphs from the device's own fonts (nothing is bundled)
     if (this._learnZh()) { sh.root.setAttribute('lang', 'zh-CN'); sh.root.classList.add('lw-zh'); }
     if (sh.voice && sh.voice.wantWords) sh.voice.wantWords(); // the 386 extra words + examples: only this game needs them
+    if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('learn-words', () => { if (sh.root.querySelector('.lw-hub')) this._learnHome(); });
     setArtBase(`${sh.base}../art/`);
     this.girl = sh.T.girl;
     this.st = new Stage(sh, { bg: 0xcfeeff, ground: 0x9ad0a0, fov: 40, box: [7.2, 3.9], dir: [0, 0.5, 1], target: [0, 1.0, 0.8], wide: { box: [9.0, 5.1], target: [0, 2.5, 0.3], minAspect: 0 } });
@@ -857,10 +858,10 @@ class Game {
       it.caption ? h('div', { class: 'lw-lcap', dir: lang === 'ar' ? 'rtl' : 'ltr' }, it.caption, sayLine(it.caption, lang)) : null,
       this._exampleButton(it, lang),
       h('button', { class: 'lw-lhit', 'aria-label': 'next', onclick: () => go(1) }),
-      h('div', { class: `lw-lbar${lang === 'ar' ? '' : ' ltr'}` },
-        h('button', { class: 'lw-lnav', 'aria-label': 'previous', disabled: first || null, onclick: () => go(-1) }, lang === 'ar' ? '▶' : '◀'),
-        h('div', { class: 'lw-lsign' }, h('b', {}, it.label, pinyin(it.py), lang === 'ar' ? null : h('span', { class: 'lw-under' }, it.caption ? null : sayLine((it.say && it.say[0] && it.say[0].t) || it.label, lang, it.py), meanLine(it.arSay && it.arSay[0] && it.arSay[0].t, lang))), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
-        h('button', { class: 'lw-lnav go', 'aria-label': 'next', onclick: () => go(1) }, lang === 'ar' ? '◀' : '▶')));
+      h('div', { class: 'lw-lbar ltr' }, // next on the right in every language (owner 2026-12-27)
+        h('button', { class: 'lw-lnav', 'aria-label': 'previous', disabled: first || null, onclick: () => go(-1) }, '◀'),
+        h('div', { class: 'lw-lsign', dir: lang === 'ar' ? 'rtl' : 'ltr' }, h('b', {}, it.label, pinyin(it.py), lang === 'ar' ? null : h('span', { class: 'lw-under' }, it.caption ? null : sayLine((it.say && it.say[0] && it.say[0].t) || it.label, lang, it.py), meanLine(it.arSay && it.arSay[0] && it.arSay[0].t, lang))), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
+        h('button', { class: 'lw-lnav go', 'aria-label': 'next', onclick: () => go(1) }, '▶')));
     this.owl.act('cheer');
     this.owl.look(0);
     sh.speak(this._learnSpeech(it, L.intro));
@@ -1093,8 +1094,8 @@ class Game {
     const go = (p) => { sh.sound.play('tap'); this._moreLevels(p); };
     const first = h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._clearPicPages(); this._levels(); } }, this._lt(`↩ المستويات الأولى (${sh.T.num(page + 1)}/${sh.T.num(pages)})`, `↩ First levels (${page + 1}/${pages})`, `↩ Erste Level (${page + 1}/${pages})`, `↩ Premiers niveaux (${page + 1}/${pages})`, `↩ Primi livelli (${page + 1}/${pages})`, `↩ 前面的关卡 (${page + 1}/${pages})`));
     place(first, 0.5, 0.945, 0.34, 0.06);
-    if (page + 1 < pages) place(h('button', { class: 'lw-more lw-navb', onclick: () => go(page + 1) }, this._lt('◀ التالي', 'Next ▶', 'Weiter ▶', 'Suivant ▶', 'Avanti ▶', '下一页 ▶')), 0.2, 0.945, 0.2, 0.06);
-    if (page > 0) place(h('button', { class: 'lw-more lw-navb', onclick: () => go(page - 1) }, this._lt('السابق ▶', '◀ Back', '◀ Zurück', '◀ Retour', '◀ Indietro', '◀ 上一页')), 0.8, 0.945, 0.2, 0.06);
+    if (page + 1 < pages) place(h('button', { class: 'lw-more lw-navb', onclick: () => go(page + 1) }, this._lt('التالي ▶', 'Next ▶', 'Weiter ▶', 'Suivant ▶', 'Avanti ▶', '下一页 ▶')), 0.8, 0.945, 0.2, 0.06);
+    if (page > 0) place(h('button', { class: 'lw-more lw-navb', onclick: () => go(page - 1) }, this._lt('◀ السابق', '◀ Back', '◀ Zurück', '◀ Retour', '◀ Indietro', '◀ 上一页')), 0.2, 0.945, 0.2, 0.06);
     const next = TOPIC_LEVELS.find((l) => !done[l.id]) || TOPIC_LEVELS[0];
     place(h('button', { class: 'lw-hit', 'aria-label': 'next', onclick: () => { sh.sound.play('tap'); this._enter(next.id); } }), 0.114, 0.46, 0.22, 0.12);
     const back = sh.backBtn();

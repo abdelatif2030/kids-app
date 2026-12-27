@@ -181,12 +181,13 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
                                   textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: _stepColors[_step])),
                               Text(loc(_prompts[_step].$2), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, color: RC.ink)),
                               Wrap(
+                                textDirection: TextDirection.ltr, // next on the right
                                 spacing: 10,
                                 runSpacing: 8,
                                 alignment: WrapAlignment.center,
                                 children: [
-                                  StudioButton(icon: Icons.arrow_back_rounded, label: loc('السابق'), onPressed: _step == 0 ? null : () => setState(() => _step--)),
-                                  StudioButton(icon: Icons.arrow_forward_rounded, label: loc('التالي'), onPressed: _step == 2 ? null : () => setState(() => _step++)),
+                                  Directionality(textDirection: TextDirection.ltr, child: StudioButton(icon: Icons.arrow_back_rounded, label: loc('السابق'), onPressed: _step == 0 ? null : () => setState(() => _step--))),
+                                  Directionality(textDirection: TextDirection.ltr, child: StudioButton(icon: Icons.arrow_forward_rounded, label: loc('التالي'), onPressed: _step == 2 ? null : () => setState(() => _step++))),
                                   if (_step == 2)
                                     StudioButton(icon: Icons.check_rounded, label: tr2('خلصت الحكاية', 'I told it'), color: const Color(0xFF2E9E5B), onPressed: () => setState(() => _finished = true)),
                                 ],

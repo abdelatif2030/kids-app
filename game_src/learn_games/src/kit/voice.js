@@ -80,6 +80,7 @@ export class Voice {
       const xw = document.createElement('script');
       xw.id = 'learn-extra-words';
       xw.src = `${this.dir}extra_words.js`;
+      xw.onload = () => window.dispatchEvent(new Event('learn-words')); // an open sections page redraws with all the words
       xw.onerror = () => { window.__learnExtraWords = window.__learnExtraWords || null; };
       document.head.append(xw);
       const xd = document.createElement('script'); // the pictures' sizes of those words
