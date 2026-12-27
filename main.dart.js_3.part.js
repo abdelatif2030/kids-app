@@ -20,8 +20,8 @@ if(x.b.test(w))return $.l().a==="ar"?"\u0644\u0627 \u064a\u0645\u0643\u0646 \u06
 return v}return $.l().a==="ar"?u:t},
 alr:function alr(d,e){this.a=d
 this.b=e},
-oU(d,e){return new A.jr(d,e)},
-jr:function jr(d,e){this.a=d
+oU(d,e){return new A.js(d,e)},
+js:function js(d,e){this.a=d
 this.b=e}},B
 C=c[0]
 D=c[2]
@@ -29,17 +29,17 @@ A=a.updateHolder(c[20],A)
 B=c[23]
 A.alr.prototype={
 G(){return"Side."+this.b}}
-A.jr.prototype={
+A.js.prototype={
 k(d){return this.a},
 $ich:1}
 var z=a.updateTypes([]);(function inheritance(){var x=a.inherit
 x(A.alr,C.pQ)
-x(A.jr,C.N)})()
-C.nf(b.typeUniverse,JSON.parse('{"jr":{"ch":[]}}'))
+x(A.js,C.N)})()
+C.nf(b.typeUniverse,JSON.parse('{"js":{"ch":[]}}'))
 var y={d:C.a0("w<n>")};(function constants(){var x=a.makeConstList
 B.Q9=x(["\ud83d\ude00","\ud83d\ude0d","\ud83e\udd70","\ud83d\udc4d","\ud83c\udf89","\u2b50","\ud83c\udf08","\ud83d\udc31","\ud83d\udc36","\ud83c\udf38","\ud83c\udf4e","\ud83d\ude97"],y.d)
 B.RD=x(["p_hello","p_goodmorning","p_howareyou","p_miss","p_love","p_thanks","p_play","p_story","p_goodnight","p_call","p_win","p_sorry","p_hug"],y.d)
 B.f9=new A.alr(0,"child")
 B.oE=new A.alr(1,"relative")})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cVI","cdx",()=>C.bW("(https?:|www\\.|://|\\.com\\b|\\.net\\b|\\.org\\b|@)",!1,!1))})()};
-(a=>{a["arXFWSu2oGSbjy9D3RPaTEf7mR0="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["Unig4qfGa/DthGVFq8nawlADVrU="]=a.current})($__dart_deferred_initializers__);
