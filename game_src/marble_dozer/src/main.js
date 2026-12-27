@@ -246,7 +246,7 @@ class Game2 {
       this.hud.counts[i].pill = pill;
       return pill;
     });
-    this.layer.append(this._exitBtn(), h('button', { class: 'md-round', style: 'left:calc(var(--u)*2 + 58px)', 'aria-label': t('pause'), onclick: () => this._pause() }, '⏸'), this._soundBtn(),
+    this.layer.append(this._exitBtn(), h('button', { class: 'md-round', style: 'left:calc(var(--u)*2 + max(58px, var(--u)*8.6 + 12px))', 'aria-label': t('pause'), onclick: () => this._pause() }, '⏸'), this._soundBtn(),
       h('div', { class: 'md-top' },
         h('div', { class: 'md-ribbon' }, `${t('level').toUpperCase()} ${num(this.n)}`),
         h('div', { class: 'md-timer' }, '⏱ ', this.hud.time, h('div', { class: 'bar' }, this.hud.bar), this.hud.stars),

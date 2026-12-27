@@ -4,7 +4,7 @@ const S = {
   wave: ['الموجة', 'Wave'],
   play: ['العب', 'Play'],
   endless: ['بلا نهاية', 'Endless'],
-  endlessLock: ['يفتح بعد السطح ٨', 'Unlocks after roof 8'],
+  endlessLock: ['يفتح بعد السطح ٩', 'Unlocks after roof 9'],
   map: ['الخريطة', 'Map'],
   shop: ['المحل', 'Shop'],
   start: ['ابدأ', 'Start'],

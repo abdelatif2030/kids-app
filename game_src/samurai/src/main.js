@@ -7,6 +7,7 @@
 // Flutter shell and boot.js call it by that name; the Batch E reskin changed the game's identity, not its API.)
 // NOTE: the old painted cut-outs in art/ (hero/slash/dash/win/ninja_*/oni.webp) depict the previous samurai /
 // ninja / oni identity, so they are no longer loaded; the files stay on disk untouched for the owner to decide.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { Fight, STAGES, ARENA, normalizeSave, hasShield, campaignComplete } from './sim.js';
@@ -757,7 +758,7 @@ class Game {
         if (e.combo >= 3 && e.combo % 3 === 0) this.sound.play('combo', Math.min(9, e.combo / 3));
         if (e.how === 'dash' || Math.random() < 0.3) this._slice(t('slice'), e.x, e.z);
         const m = this.ninjaModels.get(e.id);
-        if (m) { this.scene.remove(m.root); this.ninjaModels.delete(e.id); }
+        if (m) { this.scene.remove(m.root); freeTree(m.root, { materials: false }); this.ninjaModels.delete(e.id); }
         if (e.last) this._slowmo(0.7);
         break;
       }
@@ -895,7 +896,7 @@ class Game {
     }
     if (this.ninjaModels.size > f.enemies.length) {
       const alive = new Set(f.enemies.map((e) => e.id));
-      for (const [id, m] of this.ninjaModels) if (!alive.has(id)) { this.scene.remove(m.root); this.ninjaModels.delete(id); }
+      for (const [id, m] of this.ninjaModels) if (!alive.has(id)) { this.scene.remove(m.root); freeTree(m.root, { materials: false }); this.ninjaModels.delete(id); }
     }
     // thrown scarabs
     while (this.starModels.length < f.stars.length) { const s = makeScarab(); this.scene.add(s); this.starModels.push(s); }

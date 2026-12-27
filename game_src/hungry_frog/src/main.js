@@ -4,6 +4,7 @@
 // critters whose number is not bigger; eating makes the frog grow. Red numbers are bigger: big frogs and snakes aim
 // (a red dotted line) and herons swoop (a shadow) — hop away. Six levels from misty dawn to the legend lake, each
 // with a boss. No network, no links, no ads.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { Pond, LEVELS, BOSS, KINDS, W, D, sizeOf, baseKind, normalizeSave } from './sim.js';
@@ -690,7 +691,7 @@ class Game {
       if (m.eyes) { m.eyes.forEach((e) => { e.lid.scale.y = (time + c.id) % 3 < 0.12 ? 1 : 0.05; }); m.throat.scale.setScalar(1 + Math.sin(time * 3 + c.id) * 0.08); }
       if (c.kind === 'fish' && c.air <= 0) m.root.visible = Math.sin(c.t * 2) > -0.2; else m.root.visible = true;
     }
-    for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); this.models.delete(id); }
+    for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); freeTree(m.root, { materials: false }); this.models.delete(id); }
     // warning lines: red dots from the attacker to where it aims
     let di = 0;
     const attackers = p.critters.filter((c) => c.aim > 0);

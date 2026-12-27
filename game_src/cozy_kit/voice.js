@@ -4,7 +4,7 @@
 // Clips live under <base>voice/<lang>/<event>_<n>.mp3 (n = 1..count). The game passes a manifest of
 // which events/clips exist. Anything without a recorded clip stays SILENT: the device voice is never
 // used (owner decision 2026-12-25). The phrase bank below is the text to be recorded.
-// No network, no tracking — clips are local game assets.
+// No network, no tracking: every clip is a local game asset.
 //
 // Usage:
 //   import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -14,11 +14,9 @@
 //   this.voice.unlock();                // call from a user gesture (autoplay policy)
 //   this.voice.dispose();
 
-// Recordings that arrived after 2026-12-25 stream from the media storage instead of growing the app (owner size
-// rule): voice_remote.json lists them per game as «lang/name». Offline they are simply silent.
+// Recordings that arrived after 2026-12-25 are listed per game in voice_remote.json as «lang/name». They ship inside the
+// app next to the game like the older ones (2026-12-27), so no game asks a server for its sounds.
 import REMOTE from './voice_remote.json' with { type: 'json' };
-
-const REMOTE_ROOT = 'https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev/game_voice/';
 
 const BANKS = {
   ar: {
@@ -97,6 +95,9 @@ export class VoiceCoach {
     this.pick = {};
     this.audio = null;
     this.failed = new Set();
+    // a line must not keep talking after the child leaves the game or the app
+    this._onHide = () => { if (globalThis.document?.hidden) this._stop(); };
+    globalThis.document?.addEventListener?.('visibilitychange', this._onHide);
   }
 
   setMuted(m) {
@@ -116,7 +117,7 @@ export class VoiceCoach {
 
   /** URL of a clip file stem (e.g. 'refill_1', 'reef3_1') for the current language. */
   voiceUrl(name) {
-    return this.remote.has(`${this.lang}/${name}`) ? `${REMOTE_ROOT}${this.game}/voice/${this.lang}/${name}.mp3` : `${this.base}voice/${this.lang}/${name}.mp3`;
+    return `${this.base}voice/${this.lang}/${name}.mp3`;
   }
 
   /** Play one specific clip right now — for user-requested narration (album
@@ -167,5 +168,5 @@ export class VoiceCoach {
     return true;
   }
 
-  dispose() { this._stop(); }
+  dispose() { this._stop(); globalThis.document?.removeEventListener?.('visibilitychange', this._onHide); }
 }

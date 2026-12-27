@@ -3,6 +3,7 @@
 // Two laps of an aerial course above tropical islands, lagoons and green cliffs (and a mountain pass), through
 // floating rings, under bridges and around rock pillars, against three rival planes. Drag to steer, rings charge the
 // boost. No network, no links, no ads, no tracking. Everything drawn and played from code.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave, postcards } from './sim.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
@@ -139,7 +140,7 @@ class Game {
   }
 
   _build(i) {
-    if (this.scene) this.scene.traverse((o) => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); });
+    freeTree(this.scene);
     this.courseIndex = i;
     const c = COURSES[i];
     const race = (this.race = new Race({ course: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 3 }));

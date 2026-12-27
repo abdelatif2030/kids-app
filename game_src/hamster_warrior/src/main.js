@@ -4,6 +4,7 @@
 // from behind (golden ring under his feet, a yellow power pill above him), three lanes, sprout creatures with green sword / red skull
 // power pills, blue +N and red -N cards on stone pedestals, coin arcs, three hearts, a bottom power pill with three stars, a wooden
 // arch with flags at the end and a big boss at the end of each chapter. three.js, everything drawn in code (pictures optional).
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Run, LEVELS, UPG, HALF, LANES, upgradeCost, normalizeSave, isBossLevel } from './sim.js';
@@ -244,7 +245,7 @@ class Game {
 
   // ------------------------------------------------------------------------------------------------------------------- world
   _buildWorld(run) {
-    for (const c of [...this.world.children]) { this.world.remove(c); c.traverse((o) => { if (o.userData.baked && o.geometry) o.geometry.dispose(); }); } // baked geometry is rebuilt each level
+    for (const c of [...this.world.children]) { this.world.remove(c); c.traverse((o) => { if (o.userData.baked) freeTree(o); }); c.traverse((o) => { if (o.userData.baked && o.geometry) o.geometry.dispose(); }); } // baked geometry is rebuilt each level
     this.objs = new Map(); this.pills = [];
     const L = run.L; const ch = Math.floor(run.level / 4); const r = rng(run.level * 7 + 3);
     const grass = grassTex().clone(); grass.repeat.set(30, (L + 200) / 8); grass.needsUpdate = true;

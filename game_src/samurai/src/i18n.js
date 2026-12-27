@@ -24,7 +24,7 @@ const S = {
   resume: ['كمّل', 'Continue'],
   menu: ['القائمة', 'Menu'],
   restart: ['من الأول', 'Restart'],
-  how: ['اسحب عشان تمشي — الخوبيش بيضرب لوحده — اسحب بسرعة واسيب عشان تندفع ⚡', 'Drag to move — the khopesh swings by itself — flick to dash ⚡'],
+  how: ['اسحب عشان تمشي — الخوبيش بيضرب لوحده — اسحب بسرعة واسيب عشان تندفع ⚡', 'Drag to move — the khopesh swings by itself — flick to dash ⚡'], how_f: ['اسحبي عشان تمشي — الخوبيش بيضرب لوحده — اسحبي بسرعة وسيبي عشان تندفعي ⚡', 'Drag to move — the khopesh swings by itself — flick to dash ⚡'],
   wave: ['الموجة', 'Wave'],
   boss: ['التمثال العملاق صحي!', 'The giant statue woke up!'],
   oni: ['التمثال العملاق', 'The giant statue'],

@@ -11,7 +11,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 ست,امرأة|مرأة,woman,die Frau,la femme,la donna,女人,nǚrén,👩
 صاحب,صديق,friend,der Freund,l'ami,l'amico,朋友,péngyou,🤝
 عم,,uncle,der Onkel,l'oncle,lo zio,叔叔,shūshu,👨
-عمة,,aunt,die Tante,la tante,la zia,阿姨,āyí,👩
+عمة,,aunt,die Tante,la tante,la zia,姑姑,gūgu,👩
 مدرس,معلم,teacher,der Lehrer,le professeur,l'insegnante,老师,lǎoshī,🧑‍🏫
 دكتور,طبيب,doctor,der Arzt,le docteur,il dottore,医生,yīshēng,🧑‍⚕️
 جار,,neighbor,der Nachbar,le voisin,il vicino,邻居,línjū,🏘️
@@ -90,7 +90,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 درس,,lesson,die Lektion,la leçon,la lezione,课,kè,📖
 كورة,كرة,ball,der Ball,le ballon,la palla,球,qiú,⚽
 عروسة,,doll,die Puppe,la poupée,la bambola,娃娃,wáwa,🪆
-بالونة,,balloon,der Luftballon,le ballon,il palloncino,气球,qìqiú,🎈
+بالونة,,balloon,der Luftballon,le ballon de baudruche,il palloncino,气球,qìqiú,🎈
 عجلة,دراجة,bicycle,das Fahrrad,le vélo,la bicicletta,自行车,zìxíngchē,🚲
 فصل,,classroom,das Klassenzimmer,la salle de classe,l'aula,教室,jiàoshì,🏫
 كمبيوتر,حاسوب,computer,der Computer,l'ordinateur,il computer,电脑,diànnǎo,💻
@@ -168,7 +168,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 يفتح,,to open,öffnen,ouvrir,aprire,打开,dǎkāi,
 يقفل,يغلق,to close,schließen,fermer,chiudere,关上,guānshàng,
 يقعد,يجلس,to sit,sitzen,s'asseoir,sedersi,坐下,zuòxià,🪑
-يقف,,to stand,stehen,se lever,alzarsi,站,zhàn,🧍
+يقف,,to stand,stehen,se mettre debout,stare in piedi,站,zhàn,🧍
 يحب,,to love,lieben,aimer,amare,爱,ài,❤️
 يساعد,,to help,helfen,aider,aiutare,帮助,bāngzhù,🤝
 يغسل,,to wash,waschen,laver,lavare,洗,xǐ,🧼
@@ -185,7 +185,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 سريع,,fast,schnell,rapide,veloce,快,kuài,🐇
 بطيء,بطئ,slow,langsam,lent,lento,慢,màn,🐢
 جديد,,new,neu,nouveau,nuovo,新,xīn,✨
-حلو,,sweet,süß,doux,dolce,甜,tián,🍬
+حلو,,sweet,süß,sucré,dolce,甜,tián,🍬
 جميل,,beautiful,schön,beau,bello,美丽,měilì,
 نضيف,نظيف,clean,sauber,propre,pulito,干净,gānjìng,
 وسخ,متسخ,dirty,schmutzig,sale,sporco,脏,zāng,
@@ -232,7 +232,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 دمعة,دموع,tear,die Träne,la larme,la lacrima,眼泪,yǎn lèi,,2
 ابن عم,ابن خال,cousin,der Cousin,le cousin,il cugino,堂兄弟,táng xiōng dì,,2
 جوز,زوج,husband,der Ehemann,le mari,il marito,丈夫,zhàng fu,,2
-زوجة,مرات,wife,die Ehefrau,la femme,la moglie,妻子,qī zǐ,,2
+زوجة,مرات,wife,die Ehefrau,la femme,la moglie,妻子,qīzi,,2
 ناس,,people,die Leute,les gens,la gente,人们,rén men,,2
 كمثرى,كمترى,pear,die Birne,la poire,la pera,梨,lí,,2
 خوخ,,peach,der Pfirsich,la pêche,la pesca,桃子,táo zi,,2
@@ -257,13 +257,13 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 ساندوتش,سندوتش,sandwich,das Sandwich,le sandwich,il panino,三明治,sān míng zhì,,2
 بونبوني,حلويات,candy,die Süßigkeiten,le bonbon,la caramella,糖果,táng guǒ,,2
 بونبوني,حلويات,sweets,die Süßigkeiten,le bonbon,la caramella,糖果,táng guǒ,,2
-شيبسي,بطاطس محمرة,chips,die Pommes,les frites,le patatine,薯条,shǔ tiáo,,2
-شيبسي,بطاطس محمرة,fries,die Pommes,les frites,le patatine,薯条,shǔ tiáo,,2
+شيبسي,بطاطس محمرة,chips,die Chips,les chips,le patatine,薯片,shǔ piàn,,2
+شيبسي,بطاطس محمرة,fries,die Chips,les chips,le patatine,薯片,shǔ piàn,,2
 ليمونادة,عصير ليمون,lemonade,die Limonade,la limonade,la limonata,柠檬水,níng méng shuǐ,,2
 سوداني,فول سوداني,peanut,die Erdnuss,la cacahuète,l'arachide,花生,huā shēng,,2
 فطيرة,,pie,die Pastete,la tarte,la crostata,馅饼,xiàn bǐng,,2
 أكل,طعام,food,das Essen,la nourriture,il cibo,食物,shí wù,,2
-غزالة,غزال,deer,das Reh,le cerf,il cervo,鹿,lù,,2
+غزالة,غزال,gazelle,die Gazelle,la gazelle,la gazzella,瞪羚,dèng líng,,2
 فرس النهر,سيد قشطة,hippo,das Nilpferd,l'hippopotame,l'ippopotamo,河马,hé mǎ,,2
 فرس النهر,سيد قشطة,hippopotamus,das Nilpferd,l'hippopotame,l'ippopotamo,河马,hé mǎ,,2
 وحيد القرن,خرتيت,rhino,das Nashorn,le rhinocéros,il rinoceronte,犀牛,xī niú,,2
@@ -277,8 +277,8 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 نجم البحر,,starfish,der Seestern,l'étoile de mer,la stella marina,海星,hǎi xīng,,2
 قوقع,حلزون,snail,die Schnecke,l'escargot,la lumaca,蜗牛,wō niú,,2
 دبانة,ذبابة,fly,die Fliege,la mouche,la mosca,苍蝇,cāng ying,,2
-خنفسة,دعسوقة,ladybug,der Marienkäfer,la coccinelle,la coccinella,瓢虫,piáo chóng,,2
-خنفسة,دعسوقة,ladybird,der Marienkäfer,la coccinelle,la coccinella,瓢虫,piáo chóng,,2
+دعسوقة,خنفسة,ladybug,der Marienkäfer,la coccinelle,la coccinella,瓢虫,piáo chóng,,2
+دعسوقة,خنفسة,ladybird,der Marienkäfer,la coccinelle,la coccinella,瓢虫,piáo chóng,,2
 قنفد,قنفذ,hedgehog,der Igel,le hérisson,il riccio,刺猬,cì wei,,2
 قطة صغيرة,قطقوطة,kitten,das Kätzchen,le chaton,il gattino,小猫,xiǎo māo,,2
 جرو,كلب صغير,puppy,der Welpe,le chiot,il cucciolo,小狗,xiǎo gǒu,,2
@@ -365,7 +365,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 ضل,ظل,shadow,der Schatten,l'ombre,l'ombra,影子,yǐng zi,,2
 نور,ضوء,light,das Licht,la lumière,la luce,光,guāng,,2
 دخان,,smoke,der Rauch,la fumée,il fumo,烟,yān,,2
-تراب,,dust,der Staub,la poussière,la polvere,土,tǔ,,2
+تراب,,dust,der Staub,la poussière,la polvere,灰尘,huī chén,,2
 بلوفر,,sweater,der Pullover,le pull,il maglione,毛衣,máo yī,,2
 بلوفر,,jumper,der Pullover,le pull,il maglione,毛衣,máo yī,,2
 بالطو,معطف,coat,der Mantel,le manteau,il cappotto,外套,wài tào,,2
@@ -392,7 +392,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 يوم الأربع,,Wednesday,der Mittwoch,mercredi,mercoledì,星期三,xīng qī sān,,2
 دقيقة,,minute,die Minute,la minute,il minuto,分钟,fēn zhōng,,2
 دلوقتي,الآن,now,jetzt,maintenant,adesso,现在,xiàn zài,,2
-بعدين,,later,später,plus tard,più tardi,后来,hòu lái,,2
+بعدين,,later,später,plus tard,più tardi,待会儿,dāi huìr,,2
 دايما,دائما,always,immer,toujours,sempre,总是,zǒng shì,,2
 أبدا,,never,nie,jamais,mai,从不,cóng bù,,2
 بدري,,early,früh,tôt,presto,早,zǎo,,2
@@ -445,7 +445,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 يصلح,,to fix,reparieren,réparer,riparare,修,xiū,,2
 يخلص,ينهي,to finish,beenden,finir,finire,结束,jié shù,,2
 يعمل,,to make,machen,faire,fare,做,zuò,,2
-عايز,يعوز,to want,wollen,vouloir,volere,要,yāo,,2
+عايز,يعوز,to want,wollen,vouloir,volere,要,yào,,2
 يبص,يتفرج,to look,schauen,regarder,guardare,看,kàn,,2
 يزعق,يصرخ,to shout,schreien,crier,gridare,喊,hǎn,,2
 زعلان,غضبان,angry,wütend,fâché,arrabbiato,生气,shēng qì,,2
@@ -471,7 +471,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 صعب,,difficult,schwierig,difficile,difficile,难,nán,,2
 رفيع,,thin,dünn,mince,magro,瘦,shòu,,2
 تخين,سمين,fat,dick,gros,grasso,胖,pàng,,2
-دوشة,عالي الصوت,loud,laut,bruyant,rumoroso,吵,chǎo,,2
+عالي,دوشة,loud,laut,bruyant,rumoroso,吵,chǎo,,2
 مضحك,يضحك,funny,lustig,drôle,divertente,好笑,hǎo xiào,,2
 لذيذ,طعمه حلو,delicious,lecker,délicieux,delizioso,好吃,hǎo chī,,2
 حادق,,salty,salzig,salé,salato,咸,xián,,2
@@ -510,7 +510,7 @@ ar,also,en,de,fr,it,zh,pinyin,emoji,tier
 فلوس,,money,das Geld,l'argent,i soldi,钱,qián,,2
 اسم,,name,der Name,le nom,il nome,名字,míng zi,,2
 سن,عمر,age,das Alter,l'âge,l'età,年龄,nián líng,,2
-صلاة,,prayer,das Gebet,la prière,la preghiera,祷告,dǎo gào,,2
+صلاة,,prayer,das Gebet,la prière,la preghiera,礼拜,lǐ bài,,2
 العيد,,Eid,das Fest,la fête,la festa,节日,jié rì,,2
 رمضان,,Ramadan,der Ramadan,le ramadan,il Ramadan,斋月,zhāi yuè,,2
 النيل,,the Nile,der Nil,le Nil,il Nilo,尼罗河,ní luó hé,,2

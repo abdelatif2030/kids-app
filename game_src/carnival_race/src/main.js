@@ -1,3 +1,4 @@
+import { freeTree } from '../../cozy_kit/free3d.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // «سباق الملاهي» — the Carnival race. Entry point: window.CarnivalRace.start(container, config, post).
 //   config: { lang: 'ar'|'en', age: 1..6, save: {...} | null, base: url of this folder }
@@ -409,7 +410,7 @@ class Game {
   _endRace() {
     if (!this.r) return;
     this.r.world.dispose();
-    this.r.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    freeTree(this.r.scene);
     this.r = null;
   }
 

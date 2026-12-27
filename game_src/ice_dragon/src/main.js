@@ -4,6 +4,7 @@
 // Drag to walk; the hero fires by itself at nearby targets. Break numbered shrines for allies or the triple shot, push explosive
 // barrels into the dragon's path to blast many segments at once, and break every armored segment to win. three.js, art and sound
 // made in code. The hero is never hurt. No network, no ads, no tracking.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Hunt, LEVELS, AREA, LOOP, normalizeSave } from './sim.js';
@@ -28,7 +29,7 @@ const LEVEL_LOOKS = [
 
 const S = {
   title: ['تنين الواحة', 'Oasis Dragon'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], paused: ['استراحة', 'Paused'], resume: ['كمّل', 'Continue'],
-  again: ['تاني', 'Again'], next: ['المرحلة الجاية', 'Next level'], level: ['المرحلة', 'Level'], how: ['اسحب عشان تمشي — النار أوتوماتيك. درع التنين الجليدي حابس مية الواحة: كسّر الدرع عشان تحرّر العين وتصاحب التنين! ادفع البراميل ناحية التنين!', 'Drag to walk: it fires by itself. The dragon\'s ice armour traps the oasis spring — crack the armour to free the water and befriend the dragon! Push barrels toward the dragon!'],
+  again: ['تاني', 'Again'], next: ['المرحلة الجاية', 'Next level'], level: ['المرحلة', 'Level'], how: ['اسحب عشان تمشي — النار أوتوماتيك. درع التنين الجليدي حابس مية الواحة: كسّر الدرع عشان تحرّر العين وتصاحب التنين! ادفع البراميل ناحية التنين!', 'Drag to walk: it fires by itself. The dragon\'s ice armour traps the oasis spring — crack the armour to free the water and befriend the dragon! Push barrels toward the dragon!'], how_f: ['اسحبي عشان تمشي — النار أوتوماتيك. درع التنين الجليدي حابس مية الواحة: كسّري الدرع عشان تحرّري العين وتصاحبي التنين! ادفعي البراميل ناحية التنين!', 'Drag to walk: it fires by itself. The dragon\'s ice armour traps the oasis spring — crack the armour to free the water and befriend the dragon! Push barrels toward the dragon!'],
   won: ['حرّرت الواحة! 🐉', 'You freed the oasis! 🐉'], left: ['أجزاء باقية', 'Segments left'], allies: ['حلفاء', 'Allies'], locked: ['خلّص المرحلة اللي قبلها', 'Finish the level before'],
   shrine: ['اكسر المعبد المرقّم عشان حليف أو ثلاثية!', 'Break a numbered shrine for an ally or triple shot!'], barrel: ['ادفع البرميل في طريق التنين!', 'Push the barrel into the dragon\'s path!'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], time: ['الوقت', 'Time'],
@@ -190,7 +191,7 @@ class Game {
 
   showMenu() {
     this.mode = 'menu'; this.run = null;
-    this.layer.replaceChildren(); this.sound.setMode(false);
+    this.layer.replaceChildren(); this.fxEls = []; this.sound.setMode(false);
     this._clearDyn();
     const ar = I.getLang() !== 'en';
     // held sideways, the levels sit two to a row so the list needs far less scrolling
@@ -204,14 +205,14 @@ class Game {
     this._soundPill();
   }
 
-  _clearDyn() { for (const c of [...this.dynamic.children]) this.dynamic.remove(c); this.segM = []; this.shrineM = new Map(); this.barrelM = new Map(); this.blastM = []; this.heroM = null; this.allyM = []; }
+  _clearDyn() { for (const c of [...this.dynamic.children]) { this.dynamic.remove(c); freeTree(c, { materials: false }); } this.segM = []; this.shrineM = new Map(); this.barrelM = new Map(); this.blastM = []; this.heroM = null; this.allyM = []; }
 
   start(i) {
     this.levelIdx = i;
     this.voice.say('count');
     this.run = new Hunt({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
     this.mode = 'play'; this.paused = false;
-    this.layer.replaceChildren(); this.sound.setMode(true);
+    this.layer.replaceChildren(); this.fxEls = []; this.sound.setMode(true);
     this._clearDyn();
     const r = this.run;
     // per-hunt look (Certification Sweep A): recolour sky/fog/water/island/peaks/walls for THIS hunt
@@ -276,6 +277,7 @@ class Game {
   }
 
   _won() {
+    this.mode = 'result';
     const r = this.run; const lv = this.levelIdx + 1;
     this.save.stars[lv] = Math.max(this.save.stars[lv] || 0, r.stars);
     this.save.unlocked = Math.max(this.save.unlocked, Math.min(LEVELS.length, lv + 1));
@@ -342,7 +344,7 @@ class Game {
       this.lastB = n; this.bulletMesh.instanceMatrix.needsUpdate = true; this.bulletMesh.count = Math.max(1, n);
       // blasts as growing orange spheres
       for (const bl of this.blastM) { if (!bl.m) { bl.m = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0xffa02a, transparent: true, opacity: 0.8 }), bl.x, 1, bl.z, 1, 1, 1); this.dynamic.add(bl.m); } bl.t += dt; const k = bl.t / 0.5; bl.m.scale.setScalar(1 + k * 9); bl.m.material.opacity = Math.max(0, 0.8 - k); }
-      this.blastM = this.blastM.filter((bl) => { if (bl.t > 0.5) { this.dynamic.remove(bl.m); return false; } return true; });
+      this.blastM = this.blastM.filter((bl) => { if (bl.t > 0.5) { this.dynamic.remove(bl.m); bl.m.material.dispose(); return false; } return true; });
     }
     // camera looks down at the island at a slant
     const k = this.cw < this.ch ? 1.35 : 1;

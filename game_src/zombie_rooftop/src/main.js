@@ -4,6 +4,7 @@
 // parapet in waves; blue gas tanks blow up a crowd; crates give the bomb, rocket and fireworks launchers; each level up
 // offers a perk for this roof; when every wave is cleared the pink launch pad lights up and the hero leaps across the
 // gap to the next building. Eight roofs with their own look, then Endless. No network, no links, no ads, no blood.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Rooftop, ROOFS, PERKS, UPGRADES, WEAPONS, MAX_UP, upCost, weaponOf, normalizeSave } from './sim.js';
@@ -337,7 +338,7 @@ class Game {
   _buildWorld(index, endless = false) {
     if (this.world) {
       this.scene.remove(this.world);
-      this.world.traverse((o) => { if (o.geometry && !o.userData.keep) o.geometry.dispose(); });
+      freeTree(this.world);
     }
     const roof = endless ? { ...ROOFS[0], W: 8, D: 10.5, look: 'sunset', tanks: 4, vents: 3 } : ROOFS[index];
     const look = LOOKS[roof.look];

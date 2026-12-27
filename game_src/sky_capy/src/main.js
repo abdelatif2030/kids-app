@@ -30,7 +30,7 @@ const CSS = `
 .sc-mult.show{opacity:1}
 .sc-prog{position:absolute;left:calc(var(--u)*2);right:calc(var(--u)*2);top:calc(max(calc(var(--u)*1.5),env(safe-area-inset-top)) + var(--u)*10.4);height:calc(var(--u)*.9);border-radius:9px;background:rgba(255,255,255,.4)}
 .sc-prog b{display:block;height:100%;border-radius:9px;background:#ffd23a;width:0}
-.sc-round{width:calc(var(--u)*9);height:calc(var(--u)*9);flex:none;border-radius:50%;font-size:calc(var(--u)*4.2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit;background:linear-gradient(180deg,#fff,#cfe0f8);border:calc(var(--u)*.5) solid #1d2a4a;color:#1d2a4a;box-shadow:0 calc(var(--u)*.5) 0 #1d2a4a;pointer-events:auto}
+.sc-round{min-width:46px;min-height:46px;width:calc(var(--u)*9);height:calc(var(--u)*9);flex:none;border-radius:50%;font-size:calc(var(--u)*4.2);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit;background:linear-gradient(180deg,#fff,#cfe0f8);border:calc(var(--u)*.5) solid #1d2a4a;color:#1d2a4a;box-shadow:0 calc(var(--u)*.5) 0 #1d2a4a;pointer-events:auto}
 .sc-round:active{transform:translateY(calc(var(--u)*.4))}
 .sc-fire,.sc-storm{position:absolute;bottom:max(calc(var(--u)*5),env(safe-area-inset-bottom));width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:50%;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#fff;cursor:pointer;padding:0;border:calc(var(--u)*.7) solid #fff;box-shadow:0 calc(var(--u)*.7) 0 rgba(29,42,74,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;pointer-events:auto}
 .sc-fire{right:calc(var(--u)*4);background:radial-gradient(circle at 35% 30%,#ff8a7a,#e8323a)}

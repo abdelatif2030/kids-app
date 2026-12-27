@@ -1,5 +1,6 @@
 // The carnival at sunset: sky, water, the glowing road, barriers with bulbs, arches, tunnels, rides and fireworks.
 // Static things are merged into a few meshes per material so phones draw them quickly.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { mat, glow, glowSprite, glowTexture, ticketTexture, makeHammer, makeSwingBoat, makeTeacup } from './models.js';
@@ -867,8 +868,6 @@ export class World {
 
   dispose() {
     this.scene.remove(this.root);
-    this.root.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
-    });
+    freeTree(this.root);
   }
 }

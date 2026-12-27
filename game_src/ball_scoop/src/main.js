@@ -5,6 +5,7 @@
 // out when a wall is hit; the ball COUNT stays authoritative in sim.js and follows the pile (pile.js). 30 levels, 5 themes,
 // a GOAL per level (stars), a bank finale where the shovel tips everything into the giant bank, and a coin shop.
 // three.js, art and sound made in code. No network, no ads.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { Run, LEVELS, UPG, HALF, FIN, THEMES, themeOf, panoOf, dressOf, upgradeCost, normalizeSave, goalFor, robotSteer, shovelW, STOPS, tourCards } from './sim.js';
 import { Pile, heapPoints, DECOR_MAX } from './pile.js';
@@ -211,7 +212,7 @@ class Game {
 
   _buildWorld(run) {
     this._setPano(panoOf(run.level));
-    for (const c of [...this.world.children]) { this.world.remove(c); c.traverse?.((o) => { if (o.isInstancedMesh) o.dispose(); }); }
+    for (const c of [...this.world.children]) { this.world.remove(c); freeTree(c); }
     if (this.truck) this.scene.remove(this.truck);
     const th = THEME[run.theme];
     this.th = th;

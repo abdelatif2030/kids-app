@@ -312,7 +312,7 @@ class Game {
       e.preventDefault();
     };
     window.addEventListener('keydown', this._onKey);
-    this._onVis = () => { if (document.hidden) this.sound.suspend(); else this.sound.resume(); };
+    this._onVis = () => { if (document.hidden) { this.sound.suspend(); this._pauseRace(); } else this.sound.resume(); };
     document.addEventListener('visibilitychange', this._onVis);
     this.soundPill = h('button', { class: 'sr-soundpill', onclick: (e) => { e.stopPropagation(); this.sound.unlock(); } }, t('sound'));
     root.append(this.soundPill);
@@ -339,6 +339,7 @@ class Game {
     this._buildWorld(this.race.course);
     this._clearHaz();
     this.sound.setMode('menu');
+    this.paused = false;
     this.layer.replaceChildren();
     this._hud();
     // Base-camp hub: three peak tabs, the selected peak's courses, and a camp strip whose
@@ -603,7 +604,7 @@ class Game {
     const time = this.clock.elapsedTime;
     const race = this.race;
     if (!race) { this.renderer.render(this.scene, this.camera); return; }
-    if (this.mode === 'race' || this.mode === 'end') this._events(race.step(dt));
+    if (!this.paused && (this.mode === 'race' || this.mode === 'end')) this._events(race.step(dt));
     const rumble = this._syncHazards(time);
     // runners
     const sledding = race.state === 'sled';
@@ -709,7 +710,16 @@ class Game {
     this.renderer.render(this.scene, this.camera);
   }
 
-  pause() { this.sound.suspend(); }
+  pause() { this.sound.suspend(); this._pauseRace(); }
+  _pauseRace() {
+    if (this.mode !== 'race' || this.paused) return;
+    this.paused = true;
+    const go = (e) => { e.stopPropagation(); this.paused = false; this.pauseEl.remove(); this.sound.unlock(); this.sound.resume(); };
+    this.pauseEl = h('div', { class: 'sr-dim', style: 'flex-direction:column;gap:calc(var(--u)*3);pointer-events:auto;z-index:20' },
+      h('button', { class: 'sr-btn', onclick: go }, '▶ ', t('resume')),
+      h('button', { class: 'sr-btn alt', onclick: (e) => { e.stopPropagation(); this.paused = false; this.sound.resume(); this.showMenu(this.ci); } }, t('exit')));
+    this.layer.append(this.pauseEl);
+  }
 
   dispose() {
     cancelAnimationFrame(this._raf);

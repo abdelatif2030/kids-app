@@ -56,7 +56,7 @@ class App {
 @keyframes sahand{0%{transform:translate(-50%,0)}50%{transform:translate(-20%,-30%)}100%{transform:translate(-50%,0)}}
 .sa-row{display:flex;align-items:center;gap:calc(var(--u)*2);width:100%;background:rgba(255,255,255,.14);border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*2);box-sizing:border-box;font-weight:900;font-size:calc(var(--u)*3.6)}
 .sa-row .nm{flex:1}.sa-row .pips{letter-spacing:calc(var(--u)*.3);font-size:calc(var(--u)*3)}
-.sa-row .sa-btn{width:auto;min-height:calc(var(--u)*8);font-size:calc(var(--u)*3.4);padding:calc(var(--u)*.6) calc(var(--u)*3)}
+.sa-row .sa-btn{width:auto;min-width:46px;min-height:max(46px,calc(var(--u)*8));font-size:calc(var(--u)*3.4);padding:calc(var(--u)*.6) calc(var(--u)*3)}
 .sa-sk{display:flex;gap:calc(var(--u)*1.6);flex-wrap:wrap;justify-content:center}
 .sa-sk button{font-family:inherit;font-weight:900;font-size:calc(var(--u)*3);color:#fff;border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*.8) calc(var(--u)*2);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.3)}
 .sa-sk button.on{outline:calc(var(--u)*.7) solid #ffe14a}

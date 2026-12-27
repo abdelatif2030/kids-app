@@ -4,6 +4,7 @@
 // through the other team's gate. Dash to shove the barrel and knock rivals aside (they tumble with stars, nobody is hurt).
 // Telegraphed hazards: trapdoors, mud, rolling boulders. Nine tournament rounds, stars, coins for armour colours and helmets.
 // Original characters, art and sound made in code. No network, no ads, no tracking; the save stays on the device.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { Match, ROUNDS, PITCH, BARREL_R, KNIGHT_R, COLORS, HELMETS, RIVAL_COLOR, normalizeSave, applyResult, buy, equip } from './sim.js';
 import { Sound } from './audio.js';
@@ -410,7 +411,7 @@ class Game {
   }
 
   // ---- entities for a match
-  _clearDyn() { for (const c of [...this.dyn.children]) this.dyn.remove(c); this.kMesh = []; this.barrelMesh = null; this.doorMesh = []; this.mudMesh = []; this.bouldMesh = new Map(); this.lastEvt = null; }
+  _clearDyn() { for (const c of [...this.dyn.children]) { this.dyn.remove(c); freeTree(c, { materials: false }); } this.kMesh = []; this.barrelMesh = null; this.doorMesh = []; this.mudMesh = []; this.bouldMesh = new Map(); this.lastEvt = null; }
 
   _setupEntities() {
     this._clearDyn(); const m = this.m; const pc = (COLORS.find((c) => c.id === this.save.color) || COLORS[0]).hex;
@@ -788,7 +789,7 @@ class Game {
         if (bo.state === 'warn') { o.lane.material.opacity = 0.18 + (Math.sin(this.clock * 14) * 0.5 + 0.5) * 0.3; o.arrows.visible = true; o.ch.offset.x = -this.clock * 0.8 * bo.dir; o.rock.position.set(-bo.dir * (PITCH.hw + 1.4), 1.1, 0); o.rock.rotation.z += dt; }
         else { o.lane.material.opacity = 0.1; o.arrows.visible = false; o.rock.position.set(bo.x, 1.1, 0); o.rock.rotation.z -= bo.dir * dt * 10; o.rock.rotation.x += dt * 2; if (Math.random() < dt * 20) this.puff(bo.x, 0.3, bo.z, 1, 0xb8a888, 1.5, -2); }
       }
-      for (const [id, o] of this.bouldMesh) if (!seen.has(id)) { this.dyn.remove(o.wrap); this.bouldMesh.delete(id); }
+      for (const [id, o] of this.bouldMesh) if (!seen.has(id)) { this.dyn.remove(o.wrap); freeTree(o.wrap, { materials: false }); o.ch.dispose(); this.bouldMesh.delete(id); }
     }
     this._tickParticles(dt);
     this._camera(dt, play);

@@ -243,6 +243,10 @@ flutter:
     - assets/games/game_bg.webp
     - assets/games/carnival_race/
     - assets/games/carnival_race/voice/en/
+    - assets/games/barrel_knights/voice/ar/
+    - assets/games/barrel_knights/voice/en/
+    - assets/games/zombie_rooftop/voice/ar/
+    - assets/games/zombie_rooftop/voice/en/
     - assets/games/carnival_race/voice/ar/
     - assets/games/carnival_race/models/
     - assets/games/carnival_race/models/Textures/

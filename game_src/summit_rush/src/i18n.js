@@ -54,7 +54,7 @@ const S = {
   winN_m: ['برافو! وصلت للقمة! 🏔️', 'Bravo! You reached the summit! 🏔️'],
   winN_f: ['برافو! وصلتي للقمة! 🏔️', 'Bravo! You reached the summit! 🏔️'],
   easy: ['سهل', 'Easy'],
-  exit: ['خروج', 'Exit'],
+  exit: ['خروج', 'Exit'], resume: ['كمّل', 'Resume'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
   loading: ['بنجهّز الجبل...', 'Getting the mountain ready...'],
 };

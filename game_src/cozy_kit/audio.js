@@ -1,4 +1,4 @@
-import { iosKeepAlive, iosWatch } from './ios_audio.js';
+import { iosKeepAlive, iosPause, iosWatch } from './ios_audio.js';
 // Generic live synth for the cozy games (Web Audio, no files): tones, noise, slides, an ambient bed (waves or wind)
 // and a gentle looping tune given as [beat, midi, beats] notes. The game adds its own named effects on top.
 export const hz = (m) => 440 * Math.pow(2, (m - 69) / 12);
@@ -42,9 +42,9 @@ export class SynthBase {
 
   get on() { return !!this.ctx && this.ctx.state === 'running'; }
   setMuted(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.9, this.ctx.currentTime, 0.05); }
-  suspend() { if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); }
-  resume() { if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
-  dispose() { clearInterval(this._timer); this.setBed(null); if (this.ctx) { try { this.ctx.close(); } catch (_) { /* fine */ } } this.ctx = null; }
+  suspend() { iosPause(); if (this.ctx && this.ctx.state === 'running') this.ctx.suspend(); }
+  resume() { if (this.ctx) iosKeepAlive(); if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); }
+  dispose() { iosPause(); clearInterval(this._timer); this.setBed(null); if (this.ctx) { try { this.ctx.close(); } catch (_) { /* fine */ } } this.ctx = null; }
 
   tone(type, f, t, len, vol, dest = this.sfx, a = 0.005) {
     const c = this.ctx;

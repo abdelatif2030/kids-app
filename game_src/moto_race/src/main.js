@@ -3,6 +3,7 @@
 // A sunny coastal circuit with palms, mountains and grandstands: two laps against five animal riders. The bike
 // accelerates by itself; drag (or hold a side) to lean, brake before tight corners, ride in a slipstream and fire
 // nitro to overtake. No crashes: barriers are soft. No network, no links, no ads, no tracking.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Race, ROUNDS, RIDERS, LAPS, normalizeSave, LIVERIES, liveryById, liveryUnlocked, rematchUnlocked, recordResult } from './sim.js';
@@ -295,7 +296,7 @@ class Game {
   }
 
   _buildWorld(roundIndex) {
-    if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    freeTree(this.scene);
     const rd = ROUNDS[roundIndex];
     this._worldRematch = !!this.rematchMode;
     this.race = new Race({ round: roundIndex, rematch: this._worldRematch, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
@@ -1073,7 +1074,7 @@ class Game {
     document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
-      if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+      freeTree(this.scene);
       this.renderer.dispose();
       try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ }
     }

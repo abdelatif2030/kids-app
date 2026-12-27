@@ -3,6 +3,7 @@
 // A little crowned clownfish guards a coral fortress: drag to aim a stream of glowing bubbles up the reef corridor,
 // stop grumpy fish, jellyfish and pufferfish before they reach the wall, choose a power at each level up (repair,
 // spinning shell, whirlpool, more bubbles, faster), and beat the giant octopus. No network, no links, no ads.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Defense, LEVELS, POWERS, UPGRADES, MAX_UP, upCost, HALF_W, TOP, HERO, normalizeSave, guideEntries, reefClipName, reefBackdrop } from './sim.js';
@@ -937,7 +938,7 @@ class Game {
       m.fins.forEach((f, i) => { f.rotation.z = Math.sin(e.t * 9 + i) * 0.4; });
       m.root.scale.setScalar(e.flash > 0 ? 1.18 : 1);
     }
-    for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); this.models.delete(id); }
+    for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); freeTree(m.root, { materials: false }); this.models.delete(id); }
     // shells
     while (this.shellModels.length < d.shells.length) { const s = makeShell(); this.scene.add(s); this.shellModels.push(s); }
     d.shells.forEach((s, i) => { const m = this.shellModels[i]; m.position.set(s.x, 1, s.z); m.rotation.y = time * 12; this.sparks.emit(s.x, 1, s.z, 0, 0.5, 0, 0.25); });

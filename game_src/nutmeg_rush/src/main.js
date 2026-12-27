@@ -4,6 +4,7 @@
 // first), roll between their legs for a nutmeg, run into a light-blue friend for a one-two. Tricks heat the ball until it is a flaming
 // comet. In the box a target slides over the goal: tap when it is outside the keeper's (shown) reach. All characters are original
 // cartoon figures built from shapes in code; no clubs, brands or real players. Nothing leaves the device.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Match, LEVELS, PITCH, SKINS, LEG_OFF, LANE_LEN, LANE_W, LIVES, DUMMY_R, normalizeSave, buySkin, selectSkin, venueLook } from './sim.js';
@@ -486,7 +487,7 @@ class Game {
   }
 
   // ---------- actors ----------
-  _clearActors() { for (const g of [...this.defMeshes, ...this.mateMeshes]) { this.scene.remove(g.g); if (g.lane) this.scene.remove(g.lane); if (g.lane2) this.scene.remove(g.lane2); } for (const g of this.dummyMeshes || []) this.scene.remove(g); if (this.dummyGroup) { this.scene.remove(this.dummyGroup); this.dummyGroup = null; } if (this.coinDisc) { this.scene.remove(this.coinDisc); this.coinDisc = null; } if (this.coinStar) { this.scene.remove(this.coinStar); this.coinStar = null; } this.defMeshes = []; this.mateMeshes = []; this.dummyMeshes = []; this.coinMeshes = []; }
+  _clearActors() { for (const o of [...this.defMeshes.flatMap((g) => [g.g, g.lane, g.lane2]), ...this.mateMeshes.map((g) => g.g), ...(this.dummyMeshes || []), this.dummyGroup, this.coinDisc, this.coinStar]) freeTree(o, { materials: false }); for (const g of [...this.defMeshes, ...this.mateMeshes]) { this.scene.remove(g.g); if (g.lane) this.scene.remove(g.lane); if (g.lane2) this.scene.remove(g.lane2); } for (const g of this.dummyMeshes || []) this.scene.remove(g); if (this.dummyGroup) { this.scene.remove(this.dummyGroup); this.dummyGroup = null; } if (this.coinDisc) { this.scene.remove(this.coinDisc); this.coinDisc = null; } if (this.coinStar) { this.scene.remove(this.coinStar); this.coinStar = null; } this.defMeshes = []; this.mateMeshes = []; this.dummyMeshes = []; this.coinMeshes = []; }
   _buildActors() {
     const kits = [[0xe0242a, 0x7a0a10, 0xf0b890, 0x2a1a10], [0xd01a3a, 0x5a0a20, 0xc88a60, 0x111111], [0xe8481a, 0x6a1a0a, 0xe8a880, 0x6a3a1a], [0xc81a5a, 0x4a0a2a, 0x8a5a3a, 0x1a1a1a]];
     for (const d of this.m.defenders) {

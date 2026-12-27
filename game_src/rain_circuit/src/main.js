@@ -4,6 +4,7 @@
 // puddles shine (and really do steal grip — see wetAt in track.js), the rain thickens and the fog closes in.
 // The car accelerates by itself; drag (or hold a side) to steer, brake early on the wet road, ride in a
 // slipstream and fire nitro to overtake. No crashes: barriers are soft. No network, no links, no ads, no tracking.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Race, ROUNDS, RIDERS, LAPS, normalizeSave } from './sim.js';
@@ -185,7 +186,7 @@ class Game {
   }
 
   _buildWorld(roundIndex) {
-    if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    freeTree(this.scene);
     const rd = ROUNDS[roundIndex];
     this.race = new Race({ round: roundIndex, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
     this.voice.say('count');
@@ -967,7 +968,7 @@ class Game {
     document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.renderer) {
       this.renderer.setAnimationLoop(null);
-      if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+      freeTree(this.scene);
       this.renderer.dispose();
       try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ }
     }

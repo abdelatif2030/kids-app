@@ -1,6 +1,7 @@
 // The 3D bakery yard. Built once; every frame it copies the simulation's state onto the models: pumpkins growing,
 // stacks on backs, pumpkins in crates, pies on shelves and the counter, coins in the cash pile, customers walking,
 // helpers, new parts popping in when they are bought, falling autumn leaves and little sparkles.
+import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 import { COUNTER, OVENS, COUNTER_ZONE, CASH_ZONE, CHUTE, FIELDS, PLOT, REGROW, PADS, BOUNDS } from './data.js';
@@ -514,7 +515,7 @@ export class BakeryWorld {
       if (c.happy > 0) m.body.position.y = Math.abs(Math.sin(time * 10)) * 0.25 * Math.min(1, c.happy);
     }
     for (const [id, m] of this.customerModels) {
-      if (!seen.has(id)) { this.scene.remove(m.root); this.customerModels.delete(id); }
+      if (!seen.has(id)) { this.scene.remove(m.root); freeTree(m.root, { materials: false }); this.customerModels.delete(id); }
     }
     // pads
     const shown = new Set(b.pads.map((p) => p.id));
