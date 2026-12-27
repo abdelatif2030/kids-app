@@ -6,7 +6,7 @@ export function sayLine(text, lang, py) {
   const said = !lang || lang === 'ar' ? '' : sayInArabic(text, lang, py);
   if (!said) return null;
   if (!document.getElementById('say-style')) {
-    document.head.append(h('style', { id: 'say-style' }, '.say-ar{display:block;direction:rtl;font-style:normal;font-weight:800;font-size:max(12px,.56em);line-height:1.25;color:#b0421f;white-space:normal;text-align:center}.sit-opt .say-ar{color:#fff}.lw-lcap .say-ar{font-size:.62em}'));
+    document.head.append(h('style', { id: 'say-style' }, '.say-ar{display:block;direction:rtl;font-style:normal;font-weight:800;font-size:max(12px,.56em);line-height:1.25;color:#b0421f;white-space:normal;text-align:center}.sit-opt .say-ar,.lk-btn .say-ar{color:#fff8c0}.lw-lcap .say-ar{font-size:.62em}'));
   }
   return h('bdi', { class: 'say-ar' }, said);
 }

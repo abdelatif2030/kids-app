@@ -654,7 +654,7 @@ class Game {
     sh.layer.append(h('div', { class: 'lk-top' }, sh.backBtn(), h('span'), sh.soundBtn()));
     const lang = this._lang();
     const tiles = this._learnData().map((s) => h('button', { class: 'lw-tile lw-lsec', 'aria-label': s.name, onclick: () => { sh.sound.play('tap'); this._learnOpen(s.id, 0, true); } },
-      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name, pinyin(s.py), sayLine(s.name, lang, s.py))) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
+      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name, pinyin(s.py))) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
     const sit = situationsTile(lang); // «مواقف» (owner 2026-12-02): everyday dialogues; only for a language that has situations
     // «مواقف» is shown FIRST and highlighted (owner 2026-12-03): a gold glowing tile with a tag, not the last tile on the page
     if (sit) tiles.unshift(h('button', { class: 'lw-tile lw-lsec lw-feat', 'aria-label': sit.name, onclick: () => { sh.sound.play('tap'); openSituations(this, lang); } },

@@ -38,7 +38,7 @@ const STYLE = `
 .sit-ar{display:block;direction:rtl;font-weight:900;font-size:.8em;color:#6a3ad0;margin-top:calc(var(--u)*.8);line-height:1.3}
 .sit-opt .sit-ar{color:#ffe9a8;font-size:.7em}
 .sit-hint{width:100%;text-align:center;font-weight:800;color:#6a3ad0;font-size:calc(var(--u)*4)}
-.sit-grid{background:rgba(40,30,90,.18);display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*34),1fr));gap:calc(var(--u)*3);align-content:start;overflow-y:auto;padding:calc(var(--u)*14) calc(var(--u)*4) calc(var(--u)*4)}
+.sit-grid{background:rgba(40,30,90,.18);display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*34),1fr));gap:calc(var(--u)*3);grid-auto-rows:max-content;align-content:start;overflow-y:auto;padding:calc(var(--u)*14) calc(var(--u)*4) calc(var(--u)*4)}
 .sit-tile{font-family:inherit;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1);padding:calc(var(--u)*2.5);min-height:calc(var(--u)*28);border-radius:calc(var(--u)*4);background:#fff;box-shadow:0 calc(var(--u)*.9) 0 #c9b8ff;color:#3a2a6a;font-weight:900}
 .sit-tile-e{font-size:calc(var(--u)*12)}
 .sit-tile-n{font-size:calc(var(--u)*4.2);text-align:center}
