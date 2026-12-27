@@ -1,37 +1,37 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
 $__dart_deferred_initializers__.current=function(a,b,c,$){var A,C,D={
-cyZ(d,e,f,g){return new D.Dy(f,g,e,d)},
-Dy:function Dy(d,e,f,g){var _=this
+czk(d,e,f,g){return new D.DA(f,g,e,d)},
+DA:function DA(d,e,f,g){var _=this
 _.c=d
 _.d=e
 _.e=f
 _.a=g},
-aS5:function aS5(d){this.a=d}},B
+aS9:function aS9(d){this.a=d}},B
 A=c[0]
 C=c[2]
 D=a.updateHolder(c[6],D)
 B=c[33]
-D.Dy.prototype={
-u(d){return new A.r_("games",this.aP1(d),null)},
-aP1(d){var x=$.l().a==="ar",w=x?"\u0623\u0644\u0639\u0627\u0628 \u062a\u0639\u0644\u064a\u0645\u064a\u0629":"Learning games"
+D.DA.prototype={
+u(d){return new A.r0("games",this.aP9(d),null)},
+aP9(d){var x=$.m().a==="ar",w=x?"\u0623\u0644\u0639\u0627\u0628 \u062a\u0639\u0644\u064a\u0645\u064a\u0629":"Learning games"
 x=x?"\u0623\u0644\u0639\u0627\u0628 \u0644\u0644\u062a\u0633\u0644\u064a\u0629":"Fun games"
-x=A.a([new A.dH("choice_educational",B.bxT,0.325,0.46,w,this.c,36,B.bZ0,null),new A.dH("choice_fun",B.bxL,0.335,0.46,x,this.d,36,B.bZ1,null)],y.d)
-return A.pg(1.7768331562167907,"assets/games/choice_scene.webp",B.bZV,C.iz,new D.aS5(this),!1,x)}}
+x=A.a([new A.dH("choice_educational",B.byK,0.325,0.46,w,this.c,36,B.cf9,null),new A.dH("choice_fun",B.byC,0.335,0.46,x,this.d,36,B.cfa,null)],y.d)
+return A.pj(1.7768331562167907,"assets/games/choice_scene.webp",B.cg3,C.iz,new D.aS9(this),!1,x)}}
 var z=a.updateTypes([])
-D.aS5.prototype={
+D.aS9.prototype={
 $2(d,e){var x,w=null,v=0.075*d,u=C.m.X(v,44,90)
 v=C.m.X(v,44,90)
-x=$.l().a==="ar"?"\u0631\u062c\u0648\u0639":"Back"
-return A.a([A.ih(w,A.f3(A.az(w,B.at7,C.C,w,w,new A.aq(C.dI,w,A.bY(C.t,3),w,C.RR,w,C.bv),w,w,w,w,w,w,w,w),B.bZ_,this.a.e,40,!1,x),v,w,0.02*d,w,0.03*e,u)],y.e)},
-$S:107};(function inheritance(){var x=a.inherit
-x(D.Dy,A.Q)
-x(D.aS5,A.lg)})()
-A.nf(b.typeUniverse,JSON.parse('{"Dy":{"Q":[],"e":[]}}'))
-var y={d:A.a0("w<dH>"),e:A.a0("w<e>"),a:A.a0("C<n>")};(function constants(){B.at7=new A.au(C.jz,30,C.t,null,null,null)
-B.bxL=new A.r(0.695,0.655)
-B.bxT=new A.r(0.312,0.655)
-B.bZ_=new A.C("choice_back",y.a)
-B.bZ0=new A.C("choice_educational",y.a)
-B.bZ1=new A.C("choice_fun",y.a)
-B.bZV=new A.C("games_choice",y.a)})()};
-(a=>{a["MkggTHiRlN1jIFv+gMidUuxRz1A="]=a.current})($__dart_deferred_initializers__);
+x=$.m().a==="ar"?"\u0631\u062c\u0648\u0639":"Back"
+return A.a([A.ii(w,A.f4(A.aA(w,B.atx,C.C,w,w,new A.as(C.dJ,w,A.bY(C.t,3),w,C.S9,w,C.bv),w,w,w,w,w,w,w,w),B.cf8,this.a.e,40,!1,x),v,w,0.02*d,w,0.03*e,u)],y.e)},
+$S:122};(function inheritance(){var x=a.inherit
+x(D.DA,A.R)
+x(D.aS9,A.li)})()
+A.nh(b.typeUniverse,JSON.parse('{"DA":{"R":[],"e":[]}}'))
+var y={d:A.a1("x<dH>"),e:A.a1("x<e>"),a:A.a1("D<o>")};(function constants(){B.atx=new A.au(C.jz,30,C.t,null,null,null)
+B.byC=new A.t(0.695,0.655)
+B.byK=new A.t(0.312,0.655)
+B.cf8=new A.D("choice_back",y.a)
+B.cf9=new A.D("choice_educational",y.a)
+B.cfa=new A.D("choice_fun",y.a)
+B.cg3=new A.D("games_choice",y.a)})()};
+(a=>{a["sjZA1FPprDry9EN4Zu8KoV9A2cQ="]=a.current})($__dart_deferred_initializers__);
