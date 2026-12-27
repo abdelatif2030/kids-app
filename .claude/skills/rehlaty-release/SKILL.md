@@ -32,6 +32,7 @@ description: Use when installing voice or content deliveries, changing the learn
 - After «PUSHED» the site takes a few minutes to serve the new files: look for the change in the live file before testing.
 - A clip can be present and broken: HEAD every clip on the live site and flag any answer under 1000 bytes (then re-upload with `tools/r2_put.py`).
 - A model looked up by the wrong name is drawn as a beach ball: pass the thing id (`FOODS[f].thing`), and look at the screen.
+- Dart on the web keeps whole numbers exact only to 2^53: a hash that multiplies 32-bit values must do it in halves (`RecordedSpeech.fnvStep`). VM tests pass anyway, so listen in the browser after publishing.
 
 ## Not to do
 No new package without the owner's approval; no secrets in the repository (it is public); no paid generation.

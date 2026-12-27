@@ -1,7 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../design/focusable_tap.dart';
 import '../journey/ui/kit.dart';
+import '../l10n/app_locale.dart';
+import '../media/audio.dart';
 import '../l10n/strings.dart';
 import '../library/vocab.dart';
 import 'art.dart';
@@ -71,6 +75,9 @@ class CategoryRow extends StatelessWidget {
   }
 }
 
+/// Says a word of the studio in the screen's language (silent where there is no recording of it).
+void sayInStudio(String text) => unawaited(AppAudio.say(text, lang: AppLocale.instance.isArabic ? 'ar' : 'en'));
+
 /// A large picture to tap. [name] is its tooltip and spoken label.
 class PictureButton extends StatelessWidget {
   final String emoji;
@@ -85,7 +92,10 @@ class PictureButton extends StatelessWidget {
         child: FocusableTap(
           radius: 18,
           semanticLabel: name,
-          onTap: onTap,
+          onTap: () {
+            sayInStudio(name);
+            onTap();
+          },
           child: Container(
             width: size,
             height: size,

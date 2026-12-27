@@ -127,8 +127,8 @@ void main() {
 
   testWidgets('order the pictures: three rounds by pictures only give three results', (t) async {
     List<ItemResult>? results;
-    await _show(t, Scaffold(body: PictureOrderView(random: Random(3), onFinished: (r) => results = r)));
-    final rounds = ([...kPictureSteps]..shuffle(Random(3))).take(3).toList();
+    final rounds = kPictureSteps.take(3).toList();
+    await _show(t, Scaffold(body: PictureOrderView(random: Random(3), rounds: rounds, onFinished: (r) => results = r)));
     for (var i = 0; i < 3; i++) {
       // a wrong picture first in the first round
       if (i == 0) {
@@ -139,6 +139,7 @@ void main() {
         await t.tap(find.byKey(ValueKey('order_card_${s.$1}')));
         await t.pump(const Duration(milliseconds: 400));
       }
+      await t.pump(const Duration(seconds: 2));
       await t.pump(const Duration(seconds: 2));
     }
     expect(results!.map((r) => r.skill), everyElement('sequence'));

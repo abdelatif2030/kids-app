@@ -5,6 +5,7 @@ import '../design/picture_stage.dart';
 
 import '../journey/models.dart';
 import '../journey/ui/kit.dart';
+import '../library/vocab.dart';
 import '../design/motion.dart';
 import '../media/audio.dart';
 import 'art.dart';
@@ -62,6 +63,22 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
     _changed();
   }
 
+  String _nameOf(String emoji) {
+    final arabic = AppLocale.instance.isArabic;
+    for (final g in [_category, kFriendsCategory, for (final c in kVocabCategories) c.id]) {
+      for (final p in picturesOf(g, arabic: arabic)) {
+        if (p.$1 == emoji) return p.$2;
+      }
+    }
+    return '';
+  }
+
+  /// Moves to part [i] of the story and names its picture.
+  void _go(int i) {
+    setState(() => _step = i);
+    sayInStudio(_nameOf(_pics[i]));
+  }
+
   /// Three different pictures from the group being looked at.
   void _surprise() {
     final pool = picturesOf(_category, arabic: AppLocale.instance.isArabic).map((p) => p.$1).toList()..shuffle(Random());
@@ -92,14 +109,12 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
       semanticLabel: filled ? tr2('الصورة ${i + 1}', 'Picture ${i + 1}') : tr2('مكان فارغ ${i + 1}', 'Empty place ${i + 1}'),
       onTap: filled
           ? () {
-              setState(() {
-                if (ready) {
-                  _step = i;
-                } else {
-                  _pics.removeAt(i);
-                }
-              });
-              if (!ready) _changed();
+              if (ready) {
+                _go(i);
+                return;
+              }
+              setState(() => _pics.removeAt(i));
+              _changed();
             }
           : null,
       child: SizedBox(
@@ -186,8 +201,8 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
                                 runSpacing: 8,
                                 alignment: WrapAlignment.center,
                                 children: [
-                                  Directionality(textDirection: TextDirection.ltr, child: StudioButton(icon: Icons.arrow_back_rounded, label: loc('السابق'), onPressed: _step == 0 ? null : () => setState(() => _step--))),
-                                  Directionality(textDirection: TextDirection.ltr, child: StudioButton(icon: Icons.arrow_forward_rounded, label: loc('التالي'), onPressed: _step == 2 ? null : () => setState(() => _step++))),
+                                  Directionality(textDirection: TextDirection.ltr, child: StudioButton(icon: Icons.arrow_back_rounded, label: loc('السابق'), onPressed: _step == 0 ? null : () => _go(_step - 1))),
+                                  Directionality(textDirection: TextDirection.ltr, child: StudioButton(icon: Icons.arrow_forward_rounded, label: loc('التالي'), onPressed: _step == 2 ? null : () => _go(_step + 1))),
                                   if (_step == 2)
                                     StudioButton(icon: Icons.check_rounded, label: tr2('خلصت الحكاية', 'I told it'), color: const Color(0xFF2E9E5B), onPressed: () => setState(() => _finished = true)),
                                 ],
@@ -202,7 +217,7 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
                         Center(child: StudioButton(icon: Icons.add_rounded, label: loc('قصة جديدة'), color: const Color(0xFFE5397B), onPressed: _new)),
                       ] else
                         panel(Column(children: [
-                          CategoryRow(selected: _category, onSelected: (c) => setState(() => _category = c)),
+                          CategoryRow(selected: _category, friends: true, onSelected: (c) => setState(() => _category = c)),
                           const SizedBox(height: 6),
                           StudioButton(icon: Icons.casino_rounded, label: tr2('فاجئني', 'Surprise me'), color: const Color(0xFFE5397B), onPressed: _surprise),
                           const SizedBox(height: 8),

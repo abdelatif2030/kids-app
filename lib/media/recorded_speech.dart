@@ -36,9 +36,19 @@ class RecordedSpeech extends SpeechBackend {
     final spoken = text.replaceAll(_symbols, '').replaceAll(RegExp(r'\s+'), ' ').trim();
     var h = 0x811c9dc5;
     for (final b in utf8.encode('${langOf(lang)}|$spoken')) {
-      h = ((h ^ b) * 0x01000193) & 0xffffffff; // exact on the web too: the product stays below 2^53
+      h = fnvStep(h, b);
     }
     return h.toRadixString(16).padLeft(8, '0');
+  }
+
+  /// One FNV-1a step in 32 bits. The product is made in two halves: on the web a number is exact only up to 2^53, and
+  /// `hash * prime` goes far past that, so the plain form gave other ids in the browser and every clip was "missing".
+  static int fnvStep(int h, int byte) {
+    const prime = 0x01000193;
+    final x = (h ^ byte) & 0xffffffff;
+    final low = (x & 0xffff) * prime;
+    final high = (((x >> 16) * prime) & 0xffff) * 0x10000;
+    return (low + high) & 0xffffffff;
   }
 
   Future<void> load() => _loading ??= _read();

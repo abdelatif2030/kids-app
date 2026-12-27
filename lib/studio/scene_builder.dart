@@ -178,6 +178,7 @@ class _SceneBuilderScreenState extends State<SceneBuilderScreen> {
                   onTap: () {
                     _keep();
                     setState(() => _bg = key);
+                    sayInStudio(sceneName(key));
                     _changed();
                   },
                   child: ExcludeSemantics(

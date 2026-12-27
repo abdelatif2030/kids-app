@@ -74,7 +74,7 @@ final Map<String, String> _byEmoji = () {
 }();
 
 /// The picture for a saved emoji, or null (then the emoji itself is shown).
-String? emojiArt(String emoji) => _byEmoji[emoji];
+String? emojiArt(String emoji) => emoji.startsWith('art:') ? studioArt(emoji.substring(4)) : _byEmoji[emoji];
 
 /// One word picture in a [size] x [size] square; the emoji when there is no picture or the file cannot be read.
 class WordPicture extends StatelessWidget {

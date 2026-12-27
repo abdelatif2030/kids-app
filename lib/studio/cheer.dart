@@ -1,8 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../journey/ui/kit.dart';
+import '../l10n/app_locale.dart';
+import '../media/audio.dart';
 
 /// Confetti that bursts once over [child], for the "finished" moment. It catches no touches, is not read out, and with
 /// reduced motion the child is shown with no confetti at all.
@@ -62,12 +65,28 @@ class _Confetti extends CustomPainter {
 
 /// The shared "I finished!" page of the studio: confetti, what the child made in a golden frame, a kind word and big
 /// buttons. No score and no time reward.
-class StudioFinished extends StatelessWidget {
+class StudioFinished extends StatefulWidget {
   final Widget picture;
   final double aspect;
   final String title;
   final List<Widget> actions;
   const StudioFinished({super.key, required this.picture, required this.title, required this.actions, this.aspect = 1});
+
+  @override
+  State<StudioFinished> createState() => _StudioFinishedState();
+}
+
+class _StudioFinishedState extends State<StudioFinished> {
+  static int _turn = 0;
+  static const _praise = [('أحسنت', 'Well done'), ('برافو عليك', 'Great job'), ('ممتاز', 'Excellent')];
+
+  @override
+  void initState() {
+    super.initState();
+    final (ar, en) = _praise[_turn++ % _praise.length];
+    final arabic = AppLocale.instance.isArabic;
+    unawaited(AppAudio.say(arabic ? ar : en, lang: arabic ? 'ar' : 'en'));
+  }
 
   @override
   Widget build(BuildContext context) => Cheer(
@@ -80,7 +99,7 @@ class StudioFinished extends StatelessWidget {
                 ConstrainedBox(
                   constraints: BoxConstraints(maxWidth: 420, maxHeight: box.maxHeight * 0.55),
                   child: AspectRatio(
-                    aspectRatio: aspect,
+                    aspectRatio: widget.aspect,
                     child: Container(
                       decoration: BoxDecoration(
                         color: Colors.white,
@@ -89,7 +108,7 @@ class StudioFinished extends StatelessWidget {
                         boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 5))],
                       ),
                       clipBehavior: Clip.antiAlias,
-                      child: picture,
+                      child: widget.picture,
                     ),
                   ),
                 ),
@@ -97,10 +116,10 @@ class StudioFinished extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 8),
                   decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(30)),
-                  child: Text(title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: RC.ink)),
+                  child: Text(widget.title, textAlign: TextAlign.center, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900, color: RC.ink)),
                 ),
                 const SizedBox(height: 14),
-                Wrap(spacing: 12, runSpacing: 10, alignment: WrapAlignment.center, children: actions),
+                Wrap(spacing: 12, runSpacing: 10, alignment: WrapAlignment.center, children: widget.actions),
               ]),
             ),
           ),

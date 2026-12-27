@@ -116,6 +116,14 @@ Listen to the new clips, read the five short stories, farm-game cheer sounds (no
 - **Checked on the live demo:** all 11,956 files download with the right size; all 354 lesson videos, posters and landscape copies exist; every listed voice clip exists.
 - **Waiting:** Chinese voice; the Chinese option in the «تحب تتعلم إيه» question voice (`gate.mp3`, `mode_zh.mp3`, asked in REPLY_97); L3 lesson videos (being re-rendered); a test on a real phone.
 
+**2026-12-27 late: the creative studio (next publish)**
+
+- Found and fixed: on the web every clip played by the app itself (not the games) was silent. The clip id hash went past the browser's exact-number limit (2^53), so no recording was ever found.
+- «ركّب الكلمة»: about 550 Arabic and 460 English words with their pictures (`tools/gen_word_bank.mjs`), three levels, pick a letter, hint, another word, letter names, rounds of five; everything fits a sideways phone.
+- «ركّب الصور»: 25 stories of 3 or 4 pictures, no repeat until the others were played, each step is said aloud.
+- Story, scene and character: picture names and praise are said where a recording exists.
+- Missing clips (63) were requested from Instinct: `STUDIO_AUDIO_REQUEST_2026-12-27.csv`.
+
 **2026-12-27 night (v39 live, v40 building): live test**
 - Every clip of the learning sections was requested from the live site in ar, en, fr, de, it, zh: one broken clip (English «papyrus», slow) replaced in the media storage.
 - The ten learning games open without errors and start; the dictionary opens a word with translation, pronunciation and voice in all six languages; a drawing lesson plays (341 listed).
