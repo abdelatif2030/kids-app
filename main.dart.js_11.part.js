@@ -217,7 +217,7 @@ var $async$LJ=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:x=3
 return B.c(u.tE(),$async$LJ)
 case 3:t=f
-s=J.db(t)
+s=J.dc(t)
 r=s.lJ(t,new A.aOo(d))
 if(r<0){x=1
 break}s.j(t,r,s.h(t,r).bcl(!0))
@@ -326,7 +326,7 @@ return B.k($async$oJ,w)}}
 A.J9.prototype={
 G(){return"Availability."+this.b}}
 A.abZ.prototype={}
-var z=a.updateTypes(["G(pg)","pg(am<o,@>)"])
+var z=a.updateTypes(["G(pg)","pg(an<o,@>)"])
 A.aOj.prototype={
 $1(d){return d.a===this.a},
 $S:z+0}
@@ -414,7 +414,7 @@ x(A.J9,B.pT)
 w(B.lh,[A.c0G,A.c0H,A.c0I,A.c0S,A.c0T,A.c0U,A.c0V,A.c0W,A.c0X,A.c0Y,A.c0Z,A.c0J,A.c0K,A.c0L,A.c0M,A.c0N,A.c0O,A.c0P,A.c0Q,A.c0R])})()
 B.nh(b.typeUniverse,JSON.parse('{"D9":{"S":[],"e":[]},"aeh":{"ax":[]}}'))
 var y=(function rtii(){var x=B.a1
-return{k:x("x<am<o,@>>"),g:x("x<pg>"),f:x("E<pg>"),y:x("am<o,@>"),r:x("pg"),w:x("o"),q:x("uI"),b:x("@"),e:x("v"),v:x("~")}})();(function constants(){var x=a.makeConstList
+return{k:x("x<an<o,@>>"),g:x("x<pg>"),f:x("E<pg>"),y:x("an<o,@>"),r:x("pg"),w:x("o"),q:x("uI"),b:x("@"),e:x("v"),v:x("~")}})();(function constants(){var x=a.makeConstList
 C.wY=new A.J9(0,"offline")
 C.FH=new A.J9(1,"partial")
 C.px=new A.J9(2,"online")
@@ -428,4 +428,4 @@ C.Sv=x([],y.g)
 C.a51=new B.F(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cRd","BX",()=>new A.aeh($.ad()))
 x($,"cXc","ce5",()=>B.a([A.vc("games",new A.c0G(),C.wY,new A.c0H(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.vc("letters",new A.c0I(),C.FH,new A.c0S(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.vc("stories",new A.c0T(),C.FH,new A.c0U(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.vc("studio",new A.c0V(),C.wY,new A.c0W(),"lib/studio: FamilyGallery in shared_preferences"),A.vc("parent",new A.c0X(),C.wY,new A.c0Y(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.vc("videos",new A.c0Z(),C.px,new A.c0J(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.vc("chat",new A.c0K(),C.px,new A.c0L(),"lib/family/firebase_family_repository.dart (Firestore)"),A.vc("calls",new A.c0M(),C.px,new A.c0N(),"lib/family/call_*: WebRTC + Firestore signalling"),A.vc("teachers",new A.c0O(),C.px,new A.c0P(),"lib/teachers_*, firebase_repository.dart"),A.vc("web",new A.c0Q(),C.a9a,new A.c0R(),"No service worker offline test performed")],B.a1("x<abZ>")))})()};
-(a=>{a["AQzi+C3lYJtB4p3PmaZo4PdthPI="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["+ibqMytlNzLLr+LiraM2fAlI9DA="]=a.current})($__dart_deferred_initializers__);

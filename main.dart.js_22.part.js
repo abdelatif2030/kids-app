@@ -22,7 +22,7 @@ D.aS9.prototype={
 $2(d,e){var x,w=null,v=0.075*d,u=C.m.X(v,44,90)
 v=C.m.X(v,44,90)
 x=$.m().a==="ar"?"\u0631\u062c\u0648\u0639":"Back"
-return A.a([A.ii(w,A.f6(A.aB(w,B.aty,C.C,w,w,new A.as(C.dJ,w,A.bY(C.t,3),w,C.Sb,w,C.bx),w,w,w,w,w,w,w,w),B.cf9,this.a.e,40,!1,x),v,w,0.02*d,w,0.03*e,u)],y.e)},
+return A.a([A.ii(w,A.f5(A.aB(w,B.aty,C.C,w,w,new A.as(C.dJ,w,A.bY(C.t,3),w,C.Sb,w,C.bx),w,w,w,w,w,w,w,w),B.cf9,this.a.e,40,!1,x),v,w,0.02*d,w,0.03*e,u)],y.e)},
 $S:117};(function inheritance(){var x=a.inherit
 x(D.DA,A.S)
 x(D.aS9,A.li)})()
@@ -34,4 +34,4 @@ B.cf9=new A.D("choice_back",y.a)
 B.cfa=new A.D("choice_educational",y.a)
 B.cfb=new A.D("choice_fun",y.a)
 B.cg4=new A.D("games_choice",y.a)})()};
-(a=>{a["xwknF7IFgP3HNuJbaXyhmS/9T6o="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["HhDAsyg10/4CEtIrEVs4CGVO3lM="]=a.current})($__dart_deferred_initializers__);
