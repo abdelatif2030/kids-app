@@ -55,6 +55,17 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // users/{uid}/backup/p0..p9: the parent's own copy of the children's progress (nickname, age, activities, game saves;
+    // never photos or drawings). Only that account can read or change it.
+    match /users/{uid}/backup/{part} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && part.matches('^p[0-9]$')
+        && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+        && request.resource.data.data is string
+        && request.resource.data.data.size() <= 300000;
+    }
+
     // teachers/{uid}: parents see profiles whose status is "approved". A teacher
     // sees and edits their own, but can never lift a suspension.
     match /teachers/{uid} {

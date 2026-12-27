@@ -1,4 +1,5 @@
 import '../design/layout.dart';
+import '../content_flags.dart';
 import 'package:flutter/material.dart';
 
 import '../journey/home_tasks.dart';
@@ -20,7 +21,7 @@ class ActivityLibraryScreen extends StatefulWidget {
 
 class _ActivityLibraryScreenState extends State<ActivityLibraryScreen> {
   String? _skill;
-  bool _allAges = false;
+  bool _allAges = AllAges.on;
   Set<String> _done = {};
 
   @override

@@ -45,9 +45,9 @@ void main() {
 
     test('Firebase is initialised in exactly one place, after the gate check, and the in-memory family demo cannot run in a release build', () {
       expect(users('Firebase.initializeApp'), ['lib/firebase_config.dart']);
-      expect(users('FirebaseFirestore.instance'), ['lib/family/firebase_family_repository.dart', 'lib/firebase_repository.dart']);
+      expect(users('FirebaseFirestore.instance'), ['lib/family/firebase_family_repository.dart', 'lib/firebase_repository.dart', 'lib/sync/cloud_backup.dart']);
       // lib/firebase_config.dart only waits (max 4 s) for the saved session to be restored right after initialising Firebase
-      expect(users('FirebaseAuth.instance'), ['lib/family/firebase_family_repository.dart', 'lib/firebase_config.dart', 'lib/firebase_repository.dart']);
+      expect(users('FirebaseAuth.instance'), ['lib/family/firebase_family_repository.dart', 'lib/firebase_config.dart', 'lib/firebase_repository.dart', 'lib/sync/cloud_backup.dart']);
       expect(users('FirebaseTeacherRepository('), ['lib/firebase_config.dart']);
       expect(users('FirebaseFamilyRepository('), ['lib/firebase_config.dart']);
       expect(File('lib/family/memory_family_repository.dart').readAsStringSync(), contains("!bool.fromEnvironment('dart.vm.product')"));
@@ -66,8 +66,8 @@ void main() {
       expect(users("package:http/http.dart"), ['lib/assistant/ai_advisor.dart', 'lib/lessons_own/own_lessons.dart']);
       // The video player package is used only for the owner's lesson videos (the intro video was taken out on 2026-11-07).
       expect(users('package:video_player'), ['lib/lessons_own/own_lessons_screens.dart']);
-      expect(users('package:cloud_firestore'), ['lib/family/firebase_family_repository.dart', 'lib/firebase_repository.dart']);
-      expect(users('package:firebase_auth'), ['lib/family/firebase_family_repository.dart', 'lib/firebase_config.dart', 'lib/firebase_repository.dart']); // firebase_config: session restore only
+      expect(users('package:cloud_firestore'), ['lib/family/firebase_family_repository.dart', 'lib/firebase_repository.dart', 'lib/sync/cloud_backup.dart']);
+      expect(users('package:firebase_auth'), ['lib/family/firebase_family_repository.dart', 'lib/firebase_config.dart', 'lib/firebase_repository.dart', 'lib/sync/cloud_backup.dart']); // firebase_config: session restore only
       expect(users('package:flutter_webrtc'), ['lib/family/call_engine.dart']);
     });
   });

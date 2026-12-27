@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../content_flags.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter/services.dart';
@@ -97,7 +98,7 @@ class PictureStories {
   static List<PictureStory>? get loaded => _loaded;
 
   static List<PictureStory> forAge(List<PictureStory> stories, int age) =>
-      [for (final s in stories) if (s.fitsAge(age)) s];
+      [for (final s in stories) if (AllAges.on || s.fitsAge(age)) s];
 
   @visibleForTesting
   static void useTestStories(List<PictureStory> stories) => _loaded = stories;

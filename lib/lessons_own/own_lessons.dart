@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../content_flags.dart';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -130,7 +131,7 @@ Map<DrawingLevel, List<OwnLesson>> drawingByLevel(List<OwnLesson> lessons, int a
 Map<String, List<OwnLesson>> episodesBySeries(List<OwnLesson> lessons, int age) {
   final bySeries = <String, List<OwnLesson>>{};
   for (final l in lessons) {
-    if (l.isSeries && l.fitsAge(age)) (bySeries[l.series] ??= []).add(l);
+    if (l.isSeries && (AllAges.on || l.fitsAge(age))) (bySeries[l.series] ??= []).add(l);
   }
   for (final list in bySeries.values) {
     list.sort((a, b) => a.episode.compareTo(b.episode));

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../content_flags.dart';
 import '../design/focusable_tap.dart';
 import '../journey/models.dart';
 import '../journey/ui/kit.dart';
@@ -43,7 +44,7 @@ class _EverydayScreenState extends State<EverydayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final tasks = [for (final t in kEverydayTasks) if (t.fitsAge(widget.child.age)) t];
+    final tasks = [for (final t in kEverydayTasks) if (AllAges.on || t.fitsAge(widget.child.age)) t];
     final today = taskOfDay(widget.child.age, widget.today ?? DateTime.now());
     return Scaffold(
       appBar: AppBar(title: Text(tr2('تعلّم من حياتنا', 'Learning from our day'))),

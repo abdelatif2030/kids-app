@@ -1,4 +1,5 @@
 import 'error_guard.dart';
+import 'sync/sync_service.dart';
 import 'memory_guard.dart';
 import 'lessons/lesson_store.dart';
 import 'video_controls.dart';
@@ -545,6 +546,10 @@ class AppScrollBehavior extends MaterialScrollBehavior {
 class _AudioLifecycle with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    // The parent-approved copy of the progress (lib/sync): saved on leaving, fetched on coming back.
+    if (state == AppLifecycleState.paused || state == AppLifecycleState.hidden || state == AppLifecycleState.resumed) {
+      SyncService.instance?.syncNow();
+    }
     AudioGate.instance.setBackground(
       state == AppLifecycleState.paused ||
           state == AppLifecycleState.hidden ||

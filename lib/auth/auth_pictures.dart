@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../sync/sync_service.dart';
 import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform, kIsWeb, visibleForTesting;
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -359,6 +360,11 @@ class _LoginPictureScreenState extends State<LoginPictureScreen> {
             ),
           ],
           const SizedBox(height: 6),
+          Text(
+            tr2('بحسابك، تقدّم طفلك بيتحفظ لوحده وتلاقيه على أي موبايل.', 'With your account, your child\'s progress is saved by itself and follows you to any phone.'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: authInk, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
           const LegalLinks(color: authInk),
           const SizedBox(height: 4),
           Wrap(
@@ -861,6 +867,11 @@ class _RegisterPictureScreenState extends State<RegisterPictureScreen> {
             ),
           ],
           const SizedBox(height: 6),
+          Text(
+            tr2('بحسابك، تقدّم طفلك بيتحفظ لوحده وتلاقيه على أي موبايل.', 'With your account, your child\'s progress is saved by itself and follows you to any phone.'),
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: authInk, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
           const LegalLinks(color: authInk),
           // «Register later» is not offered in the demo: there the account is needed (owner decision).
           if (!DemoMode.enabled) ...[
@@ -954,7 +965,13 @@ class _AuthGateState extends State<AuthGate> {
     if (login)
       return LoginPictureScreen(
         repo: widget.repo,
-        onDone: () => setState(() => _login = false),
+        // A parent on a new phone should find the children already there: wait a moment for the saved copy.
+        onDone: () async {
+          try {
+            await SyncService.instance?.syncNow().timeout(const Duration(seconds: 8));
+          } catch (_) {/* slow or no network: it is tried again later */}
+          if (mounted) setState(() => _login = false);
+        },
       );
     return HomeEntry(autoEnter: widget.autoEnter);
   }

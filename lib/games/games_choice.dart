@@ -1,4 +1,5 @@
 import '../media/section_voice.dart';
+import '../content_flags.dart';
 import '../subscription/free_taste.dart';
 import '../subscription/gate.dart';
 import 'fun_sections.dart' show kFunSections, isActionGame;
@@ -106,7 +107,7 @@ Future<void> _openGame(BuildContext context, ChildProfile? child, WebGame game) 
   if (isActionGame(game.id) && await ParentSettings.instance.hideActionGames()) return;
   if (!context.mounted) return;
   final age = child?.age ?? 6;
-  if (age < game.minAge) {
+  if (!AllAges.on && age < game.minAge) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr2('اللعبة دي لما تكبر شوية!', 'This game is for a little later!'))));
     return;
   }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../content_flags.dart';
 import '../companion/companion_logic.dart';
 import '../companion/companion_service.dart';
 import '../companion/companion_ui.dart';
@@ -116,7 +117,7 @@ class BranchingStoriesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final list = [for (final s in kBranchingStories) if (s.fitsAge(child.age)) s];
+    final list = [for (final s in kBranchingStories) if (AllAges.on || s.fitsAge(child.age)) s];
     if (list.isEmpty) return const SizedBox.shrink();
     return RCard(
       key: const ValueKey('branching_card'),

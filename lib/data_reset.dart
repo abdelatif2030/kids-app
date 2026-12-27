@@ -11,6 +11,7 @@ import 'notifications/notification_store.dart';
 import 'family/family_prefs.dart';
 import 'family/family_seen.dart';
 import 'family/outbox.dart';
+import 'sync/sync_service.dart';
 
 import 'dart:convert';
 
@@ -29,6 +30,9 @@ import 'l10n/strings.dart';
 /// finished activities, skill results, watch history, daily time, the weekly
 /// plan and the parent's notes. The parent PIN and the time limits stay.
 Future<void> deleteChildData() async {
+  // The saved copy goes first, or it would bring everything back at the next sync.
+  final sync = SyncService.instance;
+  final copyErased = await sync?.eraseForDeleteAll() ?? true;
   await JourneyStore.instance.resetAll();
   await NotificationStore.instance.clearAll();
   ChildPhotoStore.clearCache();
@@ -43,6 +47,7 @@ Future<void> deleteChildData() async {
     if (key.endsWith(_damaged) ||
         gameKeys.contains(key) ||
         key == 'onboarding_draft' ||
+        key.startsWith('sync_') ||
         key == 'watch_history' ||
         key == 'skill_events' ||
         key == 'parent_notes' ||
@@ -139,6 +144,7 @@ Future<void> deleteChildData() async {
       await prefs.remove(key);
     }
   }
+  if (!copyErased) await sync!.setOn(false); // could not reach it (offline): stays off so nothing returns
 }
 
 /// Suffix of the recovery copy `safe_json` keeps of unreadable data. It can hold child data, so deleting removes it.

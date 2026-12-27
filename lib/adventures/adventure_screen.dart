@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../content_flags.dart';
 import '../companion/companion_ui.dart';
 import '../design/focusable_tap.dart';
 import '../games/game_catalog.dart';
@@ -157,7 +158,7 @@ class LearningPathCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fit = {for (final g in kEducationalGames) if (g.fitsAge(age)) g.id};
+    final fit = {for (final g in kEducationalGames) if (AllAges.on || g.fitsAge(age)) g.id};
     final p = learningPathFor(theme, age, gamesFittingAge: fit);
     if (p == null) return const SizedBox.shrink();
     Widget row(PhaseKind k, String? text, IconData icon) => text == null

@@ -1,4 +1,5 @@
 import '../../design/rehlaty_heart.dart';
+import '../../content_flags.dart';
 import '../../design/layout.dart';
 
 import 'package:flutter/material.dart';
@@ -83,7 +84,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
               ];
               final favGames = [
                 for (final g in kEducationalGames)
-                  if (games.contains(g.id) && g.fitsAge(c.age)) g,
+                  if (games.contains(g.id) && (AllAges.on || g.fitsAge(c.age))) g,
               ];
               final empty =
                   favStories.isEmpty && favWords.isEmpty && favGames.isEmpty;

@@ -1,11 +1,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { learnSections, sectionsForAge } from '../src/learn/sections.js';
+import { learnSections, sectionsForAge, ALL_AGES } from '../src/learn/sections.js';
 
 // the new sections are only built when their words are loaded (window.__learnExtraWords); fake sections cover the filter itself
 const mk = (id, ages) => ({ id, ages });
 const many = Array.from({ length: 10 }, (_, i) => mk('old' + i));
 const secs = [...many, mk('n_math', [5, 8]), mk('n_countries', [5, 8]), mk('n_sounds', [1, 3])];
+
+test('owner 2026-12-27: by default every age sees every section', () => {
+  ALL_AGES.on = true;
+  const secs = [{ id: 'x', ages: [5, 6] }, { id: 'y' }];
+  assert.equal(sectionsForAge(secs, 1, 1).length, 2);
+  ALL_AGES.on = false; // the tests below check the age ranges themselves
+});
+ALL_AGES.on = false;
 
 test('age 1 never gets maths or countries, age 7 never gets baby sounds', () => {
   const one = sectionsForAge(secs, 1).map((s) => s.id);

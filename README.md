@@ -116,6 +116,11 @@ Listen to the new clips, read the five short stories, farm-game cheer sounds (no
 - **Checked on the live demo:** all 11,956 files download with the right size; all 354 lesson videos, posters and landscape copies exist; every listed voice clip exists.
 - **Waiting:** Chinese voice; the Chinese option in the «تحب تتعلم إيه» question voice (`gate.mp3`, `mode_zh.mp3`, asked in REPLY_97); L3 lesson videos (being re-rendered); a test on a real phone.
 
+**2026-12-27 (next demo, v37)**
+- **No age limit** (owner decision): every child can open everything; age only sets difficulty and what is suggested first (`AllAges`, `ALL_AGES`).
+- **Saved progress across devices** (`lib/sync/`): on by itself after a parent signs in; nickname, age, progress and game saves only (never photos, drawings, notes or the PIN). Stored at `users/{uid}/backup/p0..p9`; the Firestore rules for it were published on 2026-12-27 4:39 PM at the owner's request (before that the published rules equalled the repo file). The new rule was not emulator-tested (no Java here). Privacy page updated.
+- **Drawing lessons:** 21 animated L3 lessons added to `lessons.json`.
+
 ## 1. Current state (2026-12-18)
 
 | Area | State |

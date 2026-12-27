@@ -1,4 +1,5 @@
 import 'teachers_time.dart' show looksLikeContactDetails;
+import 'sync/cloud_backup.dart';
 import 'dart:convert';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -193,6 +194,11 @@ class FirebaseTeacherRepository implements TeacherRepository {
             }
           },
           removeRecords: () async {
+            try {
+              await FirestoreBackup().delete().timeout(wait);
+            } on FirebaseException catch (e) {
+              if (e.code != 'permission-denied') rethrow; // rules not published: nothing was ever written
+            }
             try {
               final fam = await userDoc.collection('families').get().timeout(wait);
               for (final d in fam.docs) {

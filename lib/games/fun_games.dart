@@ -1,4 +1,5 @@
 import 'dart:async';
+import '../content_flags.dart';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -27,7 +28,7 @@ final List<FunGame> kFunGames = [
   FunGame('snake', () => tr2('الثعبان', 'Snake'), '🐍', 5, () => const SnakeGame()),
 ];
 
-List<FunGame> funGamesForAge(int age) => [for (final g in kFunGames) if (age >= g.minAge) g];
+List<FunGame> funGamesForAge(int age) => [for (final g in kFunGames) if (AllAges.on || age >= g.minAge) g];
 
 class _FunScaffold extends StatelessWidget {
   final String title;

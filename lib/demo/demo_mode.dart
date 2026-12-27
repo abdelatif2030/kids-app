@@ -51,8 +51,8 @@ class DemoMode {
 /// What a visitor is told, in plain words. Kept in one place so the wording is tested.
 String demoNoticeText({bool login = kDemoLogin}) => login
     ? tr2(
-        'هذه نسخة تجريبية. يُحفظ تقدّم الطفل في هذا المتصفح فقط. الحساب (Google أو بريد) اختياري للكبار ويُحفظ عند Firebase، ولا تُرفع بيانات الأطفال ولا مزامنة بين الأجهزة.',
-        'This is a demo. A child\'s progress is saved in this browser only. An account (Google or e-mail) is optional, for grown-ups, and is kept by Firebase; children\'s data is not uploaded and nothing syncs between devices.',
+        'هذه نسخة تجريبية. يُحفظ تقدّم الطفل في هذا المتصفح فقط. الحساب (Google أو بريد) اختياري للكبار ويُحفظ عند Firebase. تقدّم الطفل لا يُرفع إلا لو وافق ولي الأمر على «احفظ تقدّم طفلك».',
+        'This is a demo. A child\'s progress is saved in this browser only. An account (Google or e-mail) is optional, for grown-ups, and is kept by Firebase; a child\'s progress is uploaded only if a parent turns on "Keep your child\'s progress".',
       )
     : tr2(
       'هذه نسخة تجريبية. يُحفظ التقدّم في هذا المتصفح فقط، على هذا الجهاز. مسح بيانات المتصفح أو استعمال نافذة خاصة قد يمحو التجربة. لا حسابات ولا نسخ احتياطي ولا مزامنة بين الأجهزة.',

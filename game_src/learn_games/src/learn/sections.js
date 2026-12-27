@@ -177,9 +177,11 @@ function zhSections(min) {
 
 /** The sections that fit a child's age: a section with an `ages` range [lo, hi] is hidden outside it; a section without one is always shown.
  *  Safe fallback: when the filter leaves fewer than [floor] sections (or the age is unknown), every section is returned. */
+export const ALL_AGES = { on: true }; // tests switch it off to check the dormant age ranges
+
 export function sectionsForAge(secs, age, floor = 8) {
   const a = Number(age);
-  if (!(a >= 1)) return secs;
+  if (ALL_AGES.on || !(a >= 1)) return secs; // owner 2026-12-27: every age sees every section
   const fit = secs.filter((s) => !s.ages || (a >= s.ages[0] && a <= s.ages[1]));
   return fit.length >= floor ? fit : secs;
 }

@@ -1,4 +1,5 @@
 import '../../media/hub_music.dart';
+import '../../content_flags.dart';
 import '../../media/section_voice.dart';
 import 'package:flutter/material.dart';
 
@@ -200,7 +201,7 @@ class CartoonsPictureScreen extends StatelessWidget {
   Widget build(BuildContext context) => SectionVoiceOnEnter(
         'stories',
         child: LessonsDoor(
-          wanted: (l) => l.isSeries && l.fitsAge(child.age),
+          wanted: (l) => l.isSeries && (AllAges.on || l.fitsAge(child.age)),
           section: (_) => CartoonSeriesScreen(child: child),
           otherwise: (_) => LessonsPictureScreen(child: child),
           builder: (openCartoons) => _buildPage(context, openCartoons),

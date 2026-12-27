@@ -1,4 +1,5 @@
 import '../design/worlds.dart';
+import '../content_flags.dart';
 import '../design/layout.dart';
 import 'package:flutter/material.dart';
 
@@ -23,7 +24,7 @@ class VocabLibraryScreen extends StatefulWidget {
 class _VocabLibraryScreenState extends State<VocabLibraryScreen> {
   String _query = '';
   String? _category;
-  bool _allAges = false;
+  bool _allAges = AllAges.on;
 
   @override
   Widget build(BuildContext context) {

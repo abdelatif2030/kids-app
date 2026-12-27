@@ -954,7 +954,7 @@ class _ResumeCard extends StatelessWidget {
         IconData icon = Icons.play_circle_fill_rounded;
         if (e.kind == 'game') {
           for (final g in kEducationalGames) {
-            if (g.id == e.ref && g.fitsAge(child.age)) {
+            if (g.id == e.ref && (AllAges.on || g.fitsAge(child.age))) {
               title = g.title();
               icon = g.icon;
               build = () => g.build(child.id, child.age, learnLangOf(child));

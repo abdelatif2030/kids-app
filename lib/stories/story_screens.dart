@@ -1,4 +1,5 @@
 import 'branching_screen.dart';
+import '../content_flags.dart';
 import '../design/rehlaty_heart.dart';
 import 'story_extras.dart';
 import '../design/worlds.dart';
@@ -45,7 +46,7 @@ class _StoriesHomeScreenState extends State<StoriesHomeScreen> {
   bool _withQuestions = false;
   String _query = '';
   bool _onlyFavorites = false;
-  bool _allAges = false;
+  bool _allAges = AllAges.on;
   Set<String> _favorites = {};
   Map<String, ResumePoint> _resume = {};
   List<ListenEntry> _history = [];

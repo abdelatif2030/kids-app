@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../content_flags.dart';
 import 'package:flutter/material.dart';
 import '../subscription/free_taste.dart';
 import '../subscription/gate.dart';
@@ -108,7 +109,7 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
               final forAge = [
                 for (final l in r.lessons)
                   // Drawing lessons and cartoon episodes have their own sections; they show here only when asked for by name.
-                  if (l.fitsAge(widget.child.age) && (widget.only?.contains(l.category) ?? !l.hasOwnSection) && !widget.exclude.contains(l.category)) l,
+                  if ((AllAges.on || l.fitsAge(widget.child.age)) && (widget.only?.contains(l.category) ?? !l.hasOwnSection) && !widget.exclude.contains(l.category)) l,
               ];
               if (forAge.isEmpty) {
                 return LessonsMessage(keyName: 'lessons_empty', icon: Icons.video_library_outlined, title: tr2('لا توجد دروس لعمرك بعد', 'No lessons for this age yet'), text: tr2('لا توجد دروس مناسبة لهذا القسم الآن.', 'There are no lessons for this section right now.'));

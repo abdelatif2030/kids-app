@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import '../content_flags.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -112,7 +113,7 @@ class NewBookLibrary {
 
   /// [age] (when the profile has one) also hides the stories tagged for other ages; untagged stories stay visible to everyone.
   static List<NewBookSection> _filter(List<NewBookSection> sections, bool preview, [int? age]) {
-    bool show(NewBookStory x) => (preview || x.ready) && x.fitsAge(age);
+    bool show(NewBookStory x) => (preview || x.ready) && (AllAges.on || x.fitsAge(age));
     return [
       for (final s in sections)
         if (s.stories.any(show)) NewBookSection(s.n, s.name, s.emoji, [for (final x in s.stories) if (show(x)) x], all: s.all),

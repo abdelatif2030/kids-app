@@ -15,3 +15,16 @@ class YoutubeContent {
   /// Tests only.
   static void overrideForTest(bool? value) => _override = value;
 }
+
+/// Owner decision 2026-12-27: no limit by age. Every child can open everything in the app; the age still sets how hard a
+/// game plays and what is suggested first. (The parent's own switches and the daily time limit are unchanged.)
+class AllAges {
+  AllAges._();
+
+  static bool? _override;
+
+  static bool get on => _override ?? true;
+
+  /// Tests only.
+  static void overrideForTest(bool? value) => _override = value;
+}

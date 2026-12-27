@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuth;
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart' show ValueNotifier, kReleaseMode;
@@ -9,6 +11,8 @@ import 'firebase_repository.dart';
 import 'family/family_repository.dart';
 import 'family/memory_family_repository.dart';
 import 'family/firebase_family_repository.dart' deferred as family_firebase;
+import 'sync/cloud_backup.dart';
+import 'sync/sync_service.dart';
 import 'teachers_models.dart';
 
 /// The online features are INTENDED ON for release 1 (owner decision), but they start only when the release gate in
@@ -54,6 +58,11 @@ Future<void> initFirebase() async {
       await FirebaseAuth.instance.authStateChanges().first.timeout(const Duration(seconds: 4));
     } catch (_) {/* no saved sign-in or slow storage: carry on */}
     _repository = FirebaseTeacherRepository();
+    SyncService.instance = SyncService(FirestoreBackup());
+    // At start and after every sign-in; does nothing while nobody is signed in.
+    FirebaseAuth.instance.authStateChanges().listen((u) {
+      if (u != null) unawaited(SyncService.instance?.syncNow());
+    });
     // Accounts only (the first release, and the hosted demo login): family chat, calls and voice messages stay off.
     if (!lastOnlineGate.accountsOnly) {
       await family_firebase.loadLibrary();

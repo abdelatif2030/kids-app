@@ -1,4 +1,6 @@
 import 'online_gate.dart';
+import 'sync/sync_screen.dart';
+import 'sync/sync_service.dart';
 import 'app_info.dart';
 import 'design/tokens.dart';
 import 'journey/avatars.dart';
@@ -442,6 +444,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         icon: Icons.tune_rounded,
                         color: amber,
                         children: [
+                          if (SyncService.instance case final sync?)
+                            ListTile(
+                              key: const ValueKey('parent_sync'),
+                              leading: const Icon(Icons.cloud_done_rounded, color: amber),
+                              title: Text(tr2('احفظ تقدّم طفلك', 'Keep your child\'s progress')),
+                              subtitle: Text(tr2('عشان تلاقيه لو غيّرت الموبايل', 'So it is there on a new phone')),
+                              onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => SyncScreen(service: sync))),
+                            ),
                           ListenableBuilder(
                             listenable: Listenable.merge([
                               DisplayPrefs.instance,
