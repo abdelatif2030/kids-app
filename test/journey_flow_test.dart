@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kids_app/parent_screens.dart';
 import 'package:kids_app/demo/demo_mode.dart';
 import 'video_fixture.dart';
 import 'package:kids_app/online_gate.dart';
@@ -478,7 +479,7 @@ void main() {
   });
 
   group('exit button in the demo', () {
-    testWidgets('with no PIN, the demo opens the parent area (grown-up question) instead of leaving to a page that reopens the home', (tester) async {
+    testWidgets('with no PIN, the demo opens the parent area (PIN creation) instead of leaving to a page that reopens the home', (tester) async {
       DemoMode.overrideForTest(true);
       addTearDown(() => DemoMode.overrideForTest(null));
       _tall(tester);
@@ -498,7 +499,7 @@ void main() {
       await tester.runAsync(() => Future.delayed(const Duration(milliseconds: 300)));
       await tester.pumpAndSettle();
       expect(find.text('go'), findsNothing, reason: 'still inside child mode');
-      expect(find.textContaining('كم ناتج'), findsOneWidget, reason: 'the grown-up question for creating a PIN');
+      expect(find.byType(PinSetupScreen), findsOneWidget, reason: 'straight to creating a PIN (owner 2026-12-27: no sum)');
     });
   });
 
