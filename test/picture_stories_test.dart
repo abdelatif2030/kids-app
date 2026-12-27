@@ -138,8 +138,8 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('picture_next')));
     await tester.pumpAndSettle();
     expect(find.text('سطر 2 من S04'), findsOneWidget);
-    // Arabic book: dragging to the right brings the next page.
-    await tester.fling(find.byType(PageView), const Offset(300, 0), 1200);
+    // Next is on the right (owner 2026-12-27): dragging to the left brings the next page.
+    await tester.fling(find.byType(PageView), const Offset(-300, 0), 1200);
     await tester.pumpAndSettle();
     expect(find.text('3 / 12'), findsOneWidget);
     await tester.tap(find.byKey(const ValueKey('picture_prev')));
