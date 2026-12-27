@@ -715,7 +715,7 @@ class Game {
     if (this.mode !== 'race' || this.paused) return;
     this.paused = true;
     const go = (e) => { e.stopPropagation(); this.paused = false; this.pauseEl.remove(); this.sound.unlock(); this.sound.resume(); };
-    this.pauseEl = h('div', { class: 'sr-dim', style: 'flex-direction:column;gap:calc(var(--u)*3);pointer-events:auto;z-index:20' },
+    this.pauseEl = h('div', { class: 'sr-dim', style: 'flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*3);pointer-events:auto;z-index:20' },
       h('button', { class: 'sr-btn', onclick: go }, '▶ ', t('resume')),
       h('button', { class: 'sr-btn alt', onclick: (e) => { e.stopPropagation(); this.paused = false; this.sound.resume(); this.showMenu(this.ci); } }, t('exit')));
     this.layer.append(this.pauseEl);
