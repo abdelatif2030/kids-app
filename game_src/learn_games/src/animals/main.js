@@ -10,7 +10,7 @@ import { Stage, M, canvasTex } from '../kit/stage3d.js';
 import { makeThing } from '../kit/things3d.js';
 import { addSky, addClouds, scatter } from '../kit/realism.js';
 import { bakeScene } from '../kit/bake.js';
-import { AnimalsPlay, question, reward } from './sim.js';
+import { AnimalsPlay, question, reward , FOODS } from './sim.js';
 
 const TEXT = {
   title: ['أطعم الحيوان', 'Feed the Animal'],
@@ -161,7 +161,7 @@ class Game {
       plate.position.y = 0.06;
       const rim = new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.07, 8, 28), M(0xffd23a));
       rim.rotation.x = Math.PI / 2; rim.position.y = 0.12;
-      const food = makeThing(f);
+      const food = makeThing(FOODS[f].thing);
       food.scale.setScalar(FOOD_SCALE[f] || 1.2);
       food.position.y = 0.1;
       const glow = new THREE.Mesh(new THREE.CylinderGeometry(1.25, 1.25, 0.05, 28), new THREE.MeshBasicMaterial({ color: 0xfff27a, transparent: true, opacity: 0, depthWrite: false }));
