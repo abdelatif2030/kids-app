@@ -177,13 +177,15 @@ class _SectionPageState extends State<_SectionPage> {
                       child: Text(tr2('لا يوجد اتصال الآن: هذه القائمة المحفوظة.', 'No connection right now: this is the saved list.'), style: const TextStyle(fontSize: 13, color: Color(0xFF3A2A6E), fontWeight: FontWeight.w700)),
                     ),
                   Expanded(
-                    child: GridView.builder(
+                    child: LayoutBuilder(
+                      builder: (context, box) => GridView.builder(
                       // a key per tab: another one starts at its top
                       key: ValueKey('${widget.keyName}_grid_${selected.id}'),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 300, mainAxisSpacing: 16, crossAxisSpacing: 16, childAspectRatio: 1.12),
+                      gridDelegate: lessonGridDelegate(context, box.maxWidth - 32),
                       itemCount: shown.length,
                       itemBuilder: (context, i) => LessonCard(lesson: shown[i], onTap: () => _play(shown, i)),
+                    ),
                     ),
                   ),
                 ],

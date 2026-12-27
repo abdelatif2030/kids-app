@@ -141,12 +141,14 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
                       child: Text(tr2('لا يوجد اتصال الآن: هذه القائمة المحفوظة.', 'No connection right now: this is the saved list.'), style: const TextStyle(fontSize: 13, color: _ink, fontWeight: FontWeight.w700)),
                     ),
                   Expanded(
-                    child: GridView.builder(
+                    child: LayoutBuilder(
+                      builder: (context, box) => GridView.builder(
                       key: const ValueKey('lesson_grid'),
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(maxCrossAxisExtent: 300, mainAxisSpacing: 16, crossAxisSpacing: 16, childAspectRatio: 1.12),
+                      gridDelegate: lessonGridDelegate(context, box.maxWidth - 32),
                       itemCount: shown.length,
                       itemBuilder: (context, i) => LessonCard(lesson: shown[i], onTap: () => _play(shown, i)),
+                    ),
                     ),
                   ),
                 ],
@@ -190,6 +192,20 @@ class LessonChip extends StatelessWidget {
           ),
         ),
       );
+}
+
+/// Cards whose height follows their width: the whole 16:9 cover and a short strip for the name, no empty space.
+SliverGridDelegate lessonGridDelegate(BuildContext context, double width) {
+  const gap = 16.0;
+  final columns = (width / (300 + gap)).ceil().clamp(1, 8);
+  final cardWidth = (width - gap * (columns - 1)) / columns;
+  final nameHeight = MediaQuery.textScalerOf(context).scale(15) * 2.5 + 10; // two lines of the name
+  return SliverGridDelegateWithFixedCrossAxisCount(
+    crossAxisCount: columns,
+    mainAxisSpacing: gap,
+    crossAxisSpacing: gap,
+    mainAxisExtent: cardWidth * 9 / 16 + nameHeight,
+  );
 }
 
 /// The picture card of one lesson.
@@ -257,10 +273,9 @@ class LessonCard extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                child: Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: Text(lesson.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w900, color: _ink)),
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                child: Center(
+                  child: Text(lesson.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, height: 1.25, fontWeight: FontWeight.w900, color: _ink)),
                 ),
               ),
             ),
