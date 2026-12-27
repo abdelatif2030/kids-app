@@ -10,6 +10,7 @@ import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { Stage, M, canvasTex, labelTex } from '../kit/stage3d.js';
 import { sayLine } from '../dict/sayline.js';
+import { hubPages } from '../learn/hubpages.js';
 import { makeThing } from '../kit/things3d.js';
 import { addSky, addClouds, scatter } from '../kit/realism.js';
 import { buildWorld, WORLD_IDS, WORLD_NAMES, PADS } from '../kit/worlds3d.js';
@@ -653,20 +654,19 @@ class Game {
     if (/[?&]debug/.test(location.search)) window.__lw = this; // test hook (see _begin)
     sh.layer.append(h('div', { class: 'lk-top' }, sh.backBtn(), h('span'), sh.soundBtn()));
     const lang = this._lang();
-    const tiles = this._learnData().map((s) => h('button', { class: 'lw-tile lw-lsec', 'aria-label': s.name, onclick: () => { sh.sound.play('tap'); this._learnOpen(s.id, 0, true); } },
-      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name, pinyin(s.py))) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
+    const other = lang !== 'ar';
+    const items = this._learnData().map((s) => ({
+      id: s.id, emoji: s.emoji, label: s.name, badge: s.kind === 'numbers' ? '\u200e0 → 100 000' : String(s.items.length),
+      lines: other ? [h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name), pinyin(s.py), sayLine(s.name, lang, s.py)] : [h('em', {}, s.name)],
+      open: () => this._learnOpen(s.id, 0, true),
+    }));
     const sit = situationsTile(lang); // «مواقف» (owner 2026-12-02): everyday dialogues; only for a language that has situations
-    // «مواقف» is shown FIRST and highlighted (owner 2026-12-03): a gold glowing tile with a tag, not the last tile on the page
-    if (sit) tiles.unshift(h('button', { class: 'lw-tile lw-lsec lw-feat', 'aria-label': sit.name, onclick: () => { sh.sound.play('tap'); openSituations(this, lang); } },
-      h('i', {}, sit.emoji), h('span', { class: 'lw-bi' }, h('em', {}, 'مواقف'), h('small', { dir: 'ltr' }, sit.name)), h('small', { dir: 'ltr' }, String(sit.count)),
-      h('span', { class: 'lw-newtag' }, this._lt('جديد ⭐', 'New ⭐', 'Neu ⭐', 'Nouveau ⭐', 'Nuovo ⭐', '新 ⭐'))));
-    const grid = h('div', { class: 'lw-grid lw-lgrid' }, tiles);
-    const card = h('div', { class: `lw-card lw-learn${lang === 'ar' ? '' : ' lw-en'}` },
-      h('div', { class: 'lw-title' }, this._lt('اختار رحلتك 📚', 'Choose your journey 📚', 'Wähle deine Reise 📚', 'Choisis ton voyage 📚', 'Scegli il tuo viaggio 📚', '选一段旅程 📚')),
-      lang !== 'ar' ? h('div', { class: 'lw-arsub' }, 'اختار رحلتك') : null,
-      grid);
-    sh.layer.append(h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.18)' }, card));
-    this._fitGrid(card, grid, tiles.length);
+    // «مواقف» is shown FIRST and highlighted (owner 2026-12-03)
+    if (sit) items.unshift({ id: 'situations', emoji: sit.emoji, label: sit.name, badge: `${this._lt('جديد ⭐', 'New ⭐', 'Neu ⭐', 'Nouveau ⭐', 'Nuovo ⭐', '新 ⭐')} ${sit.count}`, feature: true,
+      lines: [h('em', {}, 'مواقف'), h('small', { dir: 'ltr' }, sit.name), sayLine(sit.name, lang)], open: () => openSituations(this, lang) });
+    // groups and pages of big cards (owner 2026-12-27); the open tab and page are kept while the child is in the game
+    this._hubAt = this._hubAt || {};
+    sh.layer.prepend(hubPages(items, this._hubAt, { sound: sh.sound, zh: this._learnZh() }));
     this.owl.act('cheer');
     this.owl.look(0);
   }

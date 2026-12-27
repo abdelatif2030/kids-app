@@ -125,7 +125,8 @@ test('every English / German / French level and every section shows an Arabic na
 test('the lists fit the screen without scrolling: the card is fitted by _fitGrid and the tiles size themselves (.lw-fit)', () => {
   const src = fs.readFileSync(new URL('../src/letters/main.js', import.meta.url), 'utf8');
   assert.ok(src.includes('_fitGrid(card, grid, n)') && src.includes('.lw-fit .lw-tile{width:var(--tw)'));
-  assert.ok(src.includes("this._fitGrid(card, grid, tiles.length)") && src.includes('this._fitGrid(lvCard, lvGrid, tiles.length)'));
+  assert.ok(src.includes('this._fitGrid(lvCard, lvGrid, tiles.length)'));
+  assert.ok(src.includes('hubPages(items, this._hubAt'), 'the sections are shown as groups and pages of big cards');
 });
 
 test('the Arabic names of the section items now have their recordings (the owner delivered all 628)', async () => {
