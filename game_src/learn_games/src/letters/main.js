@@ -977,7 +977,7 @@ class Game {
     items.forEach(({ lv, n, can }, k) => {
       const cx = cols[k % 3], cy = rows[Math.floor(k / 3)];
       const stars = best[lv.id];
-      const b = h('button', { class: `lw-ptile c${(k + Math.floor(k / 3)) % 6}${done[lv.id] ? ' done' : ''}${can === false ? ' off' : ''}`, 'aria-label': lv.ar, disabled: can === false || null, onclick: () => { sh.sound.play('tap'); this._enter(lv.id); } },
+      const b = h('button', { class: `lw-ptile c${(k + Math.floor(k / 3)) % 6}${done[lv.id] ? ' done' : ''}${can === false ? ' off' : ''}${lv.ar.length >= 16 ? ' long' : ''}`, 'aria-label': lv.ar, disabled: can === false || null, onclick: () => { sh.sound.play('tap'); this._enter(lv.id); } },
         h('i', {}, h('em', {}, lv.emoji)), h('b', {}, sh.T.num(n)), h('span', { style: this._nmStyle() }, lv.ar), stars ? h('small', {}, '★'.repeat(stars)) : null, done[lv.id] ? h('u', {}, '⭐') : null);
       place(b, cx, cy, 0.178, 0.157);
     });
@@ -1794,6 +1794,7 @@ const CSS = `
 .lw-ptile i em{font-style:normal;font-size:calc(var(--u)*5.2);line-height:1}
 .lw-ptile b{position:absolute;top:4%;right:7%;min-width:24%;border-radius:999px;background:#7a3fd0;color:#fff;font-size:calc(var(--u)*2.5);line-height:1.4;text-align:center;box-shadow:0 calc(var(--u)*.25) 0 #4a2a9a}
 .lw-ptile span{font-size:calc(var(--u)*2.7);font-weight:900;color:#3f2480;line-height:1.1;text-align:center;padding:0 5%;max-width:98%}
+.lw-ptile.long i{height:34%}.lw-ptile.long i em{font-size:calc(var(--u)*4)}.lw-ptile.long span{font-size:calc(var(--u)*2.35);line-height:1.05}
 .lw-ptile small{font-size:calc(var(--u)*2);color:#e8a10a;line-height:1;letter-spacing:.1em}
 .lw-ptile u{position:absolute;top:3%;left:6%;text-decoration:none;font-size:calc(var(--u)*3.2)}
 .lw-ptile.done{border-color:#58c040}
