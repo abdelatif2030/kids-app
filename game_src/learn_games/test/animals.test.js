@@ -87,3 +87,16 @@ test('the standalone game: two plates up to three, ten rounds from seven, a wron
     assert.ok(p.finished);
   }
 });
+
+test('real foods are never offered as a wrong plate', async () => {
+  const { animalById, edibleBy, platesOf } = await import('../src/animals/sim.js');
+  const real = { cat: ['meat', 'mouse'], hen: ['worm', 'insect', 'grass'], dog: ['fish'], chick: ['worm'], rooster: ['worm'] };
+  for (const [id, foods] of Object.entries(real)) {
+    for (const f of foods) assert.ok(edibleBy(animalById(id)).includes(f), `${id} eats ${f}`);
+    for (let seed = 1; seed <= 200; seed++) {
+      const wrong = platesOf(6, id, seed).filter((f) => f !== animalById(id).food);
+      assert.equal(wrong.length, 3);
+      for (const f of wrong) assert.ok(!edibleBy(animalById(id)).includes(f), `${id}: ${f}`);
+    }
+  }
+});

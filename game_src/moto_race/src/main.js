@@ -289,7 +289,7 @@ class Game {
     this._introDone = true;
     const a = new Audio(`${this.base}intro.mp3`);
     a.volume = 1;
-    const arm = () => { const go = () => { document.removeEventListener('pointerdown', go, true); a.play().catch(() => {}); }; document.addEventListener('pointerdown', go, true); };
+    const arm = () => { const go = this._introArm = () => { document.removeEventListener('pointerdown', go, true); a.play().catch(() => {}); }; document.addEventListener('pointerdown', go, true); };
     a.play().catch(arm);
     this._introAudio = a;
   }
@@ -1065,6 +1065,7 @@ class Game {
   }
 
   dispose() {
+    if (this._introArm) document.removeEventListener('pointerdown', this._introArm, true);
     if (this._introAudio) { try { this._introAudio.pause(); } catch (_) { /* fine */ } }
     clearInterval(this._pill);
     this.sound.dispose();

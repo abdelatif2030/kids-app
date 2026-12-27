@@ -207,7 +207,7 @@ class Game {
     this._look('city'); this._clearThings(); this.demoZ = 0;
     this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo' }, '🥤 ', I.t('title')),
       h('div', { class: 'fz-menu' },
-        h('button', { class: 'fz-btn', onclick: () => { this.sound.play('tap'); this.start(Math.min(this.save.unlocked - 1, 5)); } }, '▶ ', I.t('play')),
+        h('button', { class: 'fz-btn', onclick: () => { this.sound.play('tap'); this.start(Math.min(this.save.unlocked - 1, ENVS.length - 1)); } }, '▶ ', I.t('play')),
         h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showLevels(); } }, '👑 ', I.t('levels')),
         h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showScores(); } }, '🏆 ', I.t('high')),
         h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showSettings(); } }, '⚙️ ', I.t('settings')),

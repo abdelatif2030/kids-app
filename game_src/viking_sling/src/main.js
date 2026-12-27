@@ -16,7 +16,7 @@ const S = {
   menu: ['القائمة', 'Menu'], resume: ['كمّل', 'Resume'], again: ['من الأول', 'Try again'], next: ['المرحلة الجاية', 'Next level'], back: ['رجوع', 'Back'],
   how: ['اسحب الفايكنج لورا وسيب! اضغط في الهوا يشغّل القدرة الخاصة', 'Drag the viking back and let go! Tap in the air for his special move'],
   win: ['كسبت! 🎉', 'You won! 🎉'], lose: ['الغيلان نجوا! جرّب تاني', 'The goblins survived! Try again'], gold: ['ذهب', 'Gold'],
-  win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], tapHint: ['اضغط للقدرة!', 'Tap for the special move!'], aimHint: ['اسحب الفايكنج لورا', 'Drag the viking back'],
+  praise_m: ['شطوووووور!', 'Well done!'], praise_f: ['شطووووورة!', 'Well done!'], tapHint: ['اضغط للقدرة!', 'Tap for the special move!'], aimHint: ['اسحب الفايكنج لورا', 'Drag the viking back'],
   power: ['قوة أكبر', 'More power'], extra: ['فايكنج زيادة', 'Extra viking'], max: ['أقصى حد', 'Maxed'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
   boss: ['حصن الزعيم', 'Boss fortress'], bonus: ['مكافأة الفايكنج الباقيين', 'Bonus for spare vikings'], lvl: ['مرحلة', 'Level'], restart: ['إعادة', 'Restart'],
   kb_axe: ['', ''], kb_bomb: ['قنبلة', 'BOMB'], kb_shield: ['ارتداد', 'BOUNCE'], kb_giant: ['عملاق', 'GIANT'], goblins: ['الغيلان', 'Goblins'], plunder: ['الغنيمة', 'Plunder'], unused: ['فايكنج باقي', 'Unused vikings'], first: ['أول غارة', 'First raid'], lvlName: ['المرحلة', 'LEVEL'],
@@ -301,7 +301,7 @@ class Game {
     this.voice.say(won ? 'win' : 'lose');
     const hasNext = won && this.li + 1 < LEVELS.length;
     const kids = [h('div', { class: 'vs-title' }, won ? I.t('win') : I.t('lose'))];
-    if (won) kids.push(h('div', { class: 'vs-small' }, I.t('win_m')), h('div', { class: 'vs-stars' }, ...[1, 2, 3].map((n) => h('span', { class: n <= b.stars ? '' : 'off' }, '⭐'))),
+    if (won) kids.push(h('div', { class: 'vs-small' }, I.t('praise')), h('div', { class: 'vs-stars' }, ...[1, 2, 3].map((n) => h('span', { class: n <= b.stars ? '' : 'off' }, '⭐'))),
       h('div', { class: 'vs-rows' },
         h('div', { class: 'vs-rw' }, h('span', {}, `\u{1F47A} ${I.t('goblins')}`), h('span', {}, `${I.num(b.goblinsTotal)}/${I.num(b.goblinsTotal)}`)),
         h('div', { class: 'vs-rw' }, h('span', {}, `\u{1FA99} ${I.t('plunder')}`), h('span', {}, `+${I.num(b.gold - (b.bonus || 0))}`)),

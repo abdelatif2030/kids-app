@@ -16,8 +16,8 @@ import { loadArt } from '../../cozy_kit/art.js';
 const S = {
   title: ['استوديو النيل', 'Nile Studio'], play: ['يلا نبدأ', 'Start'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],
   tapGreen: ['دوس على الزرار لما المؤشر يبقى في الأخضر!', 'Tap a button when the needle is in the GREEN!'],
-  master: ['تحفة!', 'MASTERPIECE!'], perfect: ['ممتاز!', 'PERFECT!'], ok: ['كويس', 'OK'], slop: ['زبالة!', 'SLOP'], bad: ['توقيت غلط', 'BAD TIMING'],
-  slopMsg: ['أوه.. زبالة ذكاء اصطناعي!', 'Oops... slop!'],
+  master: ['تحفة!', 'MASTERPIECE!'], perfect: ['ممتاز!', 'PERFECT!'], ok: ['كويس', 'OK'], slop: ['حاول تاني!', 'TRY AGAIN!'], bad: ['توقيت غلط', 'BAD TIMING'],
+  slopMsg: ['أوه.. طلعت حاجة مضحكة!', 'Oops... that came out silly!'],
   generating: ['بيصنع...', 'GENERATING...'], promoted: ['ترقية!', 'PROMOTED!'], youAre: ['بقيت', 'You are now'], level: ['مستوى', 'LEVEL'],
   shop: ['المتجر', 'SHOP'], goal: ['الهدف', 'GOAL'], career: ['مسيرتي', 'CAREER.EXE'], generator: ['المولّد', 'GENERATOR.EXE'], quality: ['الجودة', 'QUALITY'],
   ordersFrom: ['الطلبات من المستوى ٢', 'ORDERS FROM LEVEL 2'], waiting: ['بنستنى عميل...', 'WAITING FOR A CLIENT...'],
@@ -28,7 +28,7 @@ const S = {
   newOrders: ['جديد: طلبات العملاء', 'NEW: CLIENT ORDERS'], newHot: ['جديد: سلسلة ×٢', 'NEW: HOT STREAKS'], newEvents: ['جديد: ترند وسيرفر بطيء', 'NEW: TRENDS AND SERVER LAG'],
   levelDone: ['المستوى اتمّ', 'LEVEL COMPLETE'], more: ['نجوم كمان للترقية', 'more stars to level up'],
   won: ['بقيت صاحب الاستوديو! 🎉', 'You own the studio now! 🎉'], wonText: ['بقيت أنجح صانع محتوى في استوديو النيل.', 'You are the top creator at Nile Studio.'],
-  masters: ['تحف', 'Masterpieces'], trash: ['زبالة', 'Slop'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], max: ['أقصى', 'Max'],
+  masters: ['تحف', 'Masterpieces'], trash: ['حاجات مضحكة', 'Silly ones'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], max: ['أقصى', 'Max'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], stars: ['نجوم', 'STARS'], gpuHint: ['المولّد اشتغل لوحده', 'The GPU made one by itself'],
 };
 const I = makeI18n(S);

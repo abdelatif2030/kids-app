@@ -432,7 +432,7 @@ class Game {
     this._loadLevel(0, true);
     this.layer.append(h('div', { class: 'dg-dim', style: 'background:rgba(5,25,10,.25)' }, h('div', { class: 'dg-card' }, h('div', { class: 'dg-logo' }, '🦖 ', I.t('title')),
       h('div', { class: 'dg-menu' },
-        h('button', { class: 'dg-btn', onclick: () => { this.sound.play('tap'); this.start(Math.min(this.save.unlocked - 1, 2)); } }, '▶ ', I.t('play')),
+        h('button', { class: 'dg-btn', onclick: () => { this.sound.play('tap'); this.start(Math.min(this.save.unlocked - 1, LEVELS.length - 1)); } }, '▶ ', I.t('play')),
         h('button', { class: 'dg-btn dark', onclick: () => { this.sound.play('tap'); this.showLevels(); } }, '🗺️ ', I.t('levels')),
         h('button', { class: 'dg-btn dark', onclick: () => { this.sound.play('tap'); this.showSettings(); } }, '⚙️ ', I.t('settings')),
         h('button', { class: 'dg-btn alt', onclick: () => this.post({ type: 'exit' }) }, I.t('quit'))))));

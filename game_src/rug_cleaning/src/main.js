@@ -415,7 +415,7 @@ class Game {
     const line = (a, b) => h('div', { class: 'rc-pill', style: 'font-size:calc(var(--u)*3.2)' }, a, ' ', b);
     const nextOk = pay.stars >= 1 && this.curDef.id < LEVELS.length;
     this.layer.replaceChildren(h('div', { class: 'rc-dim', style: 'background:rgba(40,25,5,.55)' }, h('div', { class: 'rc-card' },
-      h('div', { class: 'rc-title' }, pay.stars ? I.t('great_m') : I.t('tryAgain')),
+      h('div', { class: 'rc-title' }, pay.stars ? I.t('great') : I.t('tryAgain')),
       h('div', { class: 'rc-resbody' },
         h('div', { class: 'rc-res' }, wrap, h('div', { class: 'rc-small' }, I.t('slide'))),
         h('div', { class: 'rc-res' }, stars,
