@@ -48,7 +48,7 @@ function ordinalSign(n, lang) {
   return digits(n, 'ar');
 }
 function ordinalItems(lang) {
-  return ORD[lang].map((w, k) => item({ key: `ord:${k + 1}`, display: 'text', text: ordinalSign(k + 1, lang), show: null, label: w, lang, say: [{ t: w, lang }] }));
+  return ORD[lang].map((w, k) => item({ key: `ord:${k + 1}`, display: 'text', text: ordinalSign(k + 1, lang), show: null, label: w, lang, say: [{ t: w, lang }], ...(lang === 'ar' ? {} : { arMean: ORD.ar[k] }) }));
 }
 
 // ---------------------------------------------------------------- short sentences (a picture and one line)
@@ -68,7 +68,7 @@ function sentenceItems(lang) {
       text = row.s; word = row.en;
       if (row.py) py = row.py; // Chinese: the pinyin of the word on the sign
     }
-    out.push(item({ key: `sent:${key}`, show: { type: 'thing', thing: en.thing }, caption: text, label: word, ...(py ? { py } : {}), lang, say: [{ t: text, lang }] }));
+    out.push(item({ key: `sent:${key}`, show: { type: 'thing', thing: en.thing }, caption: text, label: word, ...(py ? { py } : {}), ...(lang === 'ar' ? {} : { arCap: SENT_AR[key], arMean: en.ar }), lang, say: [{ t: text, lang }] }));
   }
   return out;
 }
@@ -109,7 +109,7 @@ const STORIES = [
 export const STORY_DEFS = STORIES.map((s) => ({ id: s.id, emoji: s.emoji, name: s.name }));
 function storyItems(story, lang) {
   const pages = story.pages[IDX[lang]];
-  return pages.map((text, k) => item({ key: `${story.id}:${k + 1}`, show: { type: 'thing', thing: story.pics[k] }, caption: text, label: `${digits(k + 1, lang)} / ${digits(pages.length, lang)}`, lang, say: [{ t: text, lang }] }));
+  return pages.map((text, k) => item({ key: `${story.id}:${k + 1}`, show: { type: 'thing', thing: story.pics[k] }, caption: text, ...(lang === 'ar' ? {} : { arCap: story.pages[0][k] }), label: `${digits(k + 1, lang)} / ${digits(pages.length, lang)}`, lang, say: [{ t: text, lang }] }));
 }
 
 // ---------------------------------------------------------------- words to read (sight words)
@@ -120,8 +120,9 @@ const SIGHT = {
   it: 'il lo la un una e è sono io tu lui lei noi di a in su con per non sì no mio tuo qui là che chi dove come grande piccolo buono bello mamma papà'.split(' '),
   fr: 'le la les un une et est je tu il elle nous vous dans sur avec de du à pas oui non mon ma ton ici là que qui où comment grand petit bon papa maman'.split(' '),
 };
+const SIGHT_AR = {"en":{"the":"الـ","a":"أداة نكرة","and":"و","is":"يكون","it":"هو (لغير العاقل)","in":"في","on":"على","at":"عند","to":"إلى","of":"من","you":"أنت","I":"أنا","we":"نحن","he":"هو","she":"هي","my":"لي","me":"لي أنا","can":"يقدر","see":"يشوف","go":"يروح","like":"يحب","look":"يبص","this":"هذا","that":"ذلك","have":"عنده","are":"تكون","was":"كان","for":"لأجل","with":"مع","up":"فوق","down":"تحت","big":"كبير","said":"قال","play":"يلعب","come":"تعالى","here":"هنا"},"de":{"der":"الـ (مذكر)","die":"الـ (مؤنث)","das":"الـ (محايد)","und":"و","ist":"يكون","ich":"أنا","du":"أنت","er":"هو","sie":"هي","wir":"نحن","es":"هو (لغير العاقل)","in":"في","auf":"على","mit":"مع","von":"من","zu":"إلى","ein":"أداة نكرة","nicht":"لا، ليس","ja":"نعم","nein":"لا","mein":"لي","dein":"لك","da":"هناك","hier":"هنا","was":"ماذا","wer":"مَن","wo":"أين","wie":"كيف","groß":"كبير","klein":"صغير","gut":"جيد","Mama":"ماما","Papa":"بابا","kann":"يقدر","sehen":"يرى","gehen":"يذهب"},"it":{"il":"الـ (مذكر)","lo":"الـ (مذكر)","la":"الـ (مؤنث)","un":"أداة نكرة","una":"أداة نكرة (مؤنث)","e":"و","è":"يكون","sono":"أنا أكون","io":"أنا","tu":"أنت","lui":"هو","lei":"هي","noi":"نحن","di":"مِن","a":"إلى","in":"في","su":"على","con":"مع","per":"لأجل","non":"ليس","sì":"نعم","no":"لا","mio":"لي","tuo":"لك","qui":"هنا","là":"هناك","che":"ماذا","chi":"مَن","dove":"أين","come":"كيف","grande":"كبير","piccolo":"صغير","buono":"طيب","bello":"جميل","mamma":"ماما","papà":"بابا"},"fr":{"le":"الـ (مذكر)","la":"الـ (مؤنث)","les":"الـ (جمع)","un":"أداة نكرة","une":"أداة نكرة (مؤنث)","et":"و","est":"يكون","je":"أنا","tu":"أنت","il":"هو","elle":"هي","nous":"نحن","vous":"أنتم","dans":"في","sur":"على","avec":"مع","de":"من","du":"من الـ","à":"إلى","pas":"ليس","oui":"نعم","non":"لا","mon":"لي","ma":"لي (مؤنث)","ton":"لك","ici":"هنا","là":"هناك","que":"ماذا","qui":"مَن","où":"أين","comment":"كيف","grand":"كبير","petit":"صغير","bon":"طيب","papa":"بابا","maman":"ماما"}};
 function sightItems(lang) {
-  return SIGHT[lang].map((w) => item({ key: `sight:${w}`, display: 'text', text: w, show: null, label: w, lang, say: [{ t: w, lang }] }));
+  return SIGHT[lang].map((w) => item({ key: `sight:${w}`, display: 'text', text: w, show: null, label: w, lang, say: [{ t: w, lang }], ...(SIGHT_AR[lang]?.[w] ? { arMean: SIGHT_AR[lang][w] } : {}) }));
 }
 
 // ---------------------------------------------------------------- letter sounds (en, de, fr): the sound, then a word that starts with it
@@ -144,7 +145,7 @@ function phonicsItems(lang) {
     if (sound) say.push({ t: sound, lang });
     if (ex) say.push({ t: ex.w, lang });
     if (!say.length) continue;
-    out.push(item({ key: `sound:${L}`, show: ex ? { type: 'thing', thing: ex.thing } : { type: 'letter', ch: L.toUpperCase() + L, scale: 1.5 }, label: `${L.toUpperCase()}${L}${ex ? '  ' + ex.en : ''}`, lang, say, once: true }));
+    out.push(item({ key: `sound:${L}`, show: ex ? { type: 'thing', thing: ex.thing } : { type: 'letter', ch: L.toUpperCase() + L, scale: 1.5 }, label: `${L.toUpperCase()}${L}${ex ? '  ' + ex.en : ''}`, lang, say, once: true, ...(ex && (ex.ar || BYKEY.get(String(ex.en).toLowerCase())?.ar) ? { arMean: ex.ar || BYKEY.get(String(ex.en).toLowerCase()).ar } : {}) }));
   }
   return out;
 }

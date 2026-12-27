@@ -855,12 +855,12 @@ class Game {
         sh.soundBtn()),
       isNum ? h('div', { class: 'lw-lbignum', dir: 'ltr', style: `font-size:calc(var(--u)*${it.label.length <= 3 ? 24 : it.label.length <= 5 ? 19 : 14})` }, it.label) : null,
       !isNum && it.display === 'text' ? h('div', { class: 'lw-lbignum', dir: lang === 'ar' ? 'rtl' : 'ltr', style: `font-size:calc(var(--u)*${it.fs || Math.max(7, Math.min(22, 70 / Math.max(3, it.text.length)))})` }, it.text) : null,
-      it.caption ? h('div', { class: 'lw-lcap', dir: lang === 'ar' ? 'rtl' : 'ltr' }, it.caption, sayLine(it.caption, lang)) : null,
+      it.caption ? h('div', { class: 'lw-lcap', dir: lang === 'ar' ? 'rtl' : 'ltr' }, it.caption, sayLine(it.caption, lang), meanLine(it.arCap, lang)) : null,
       this._exampleButton(it, lang),
       h('button', { class: 'lw-lhit', 'aria-label': 'next', onclick: () => go(1) }),
       h('div', { class: 'lw-lbar ltr' }, // next on the right in every language (owner 2026-12-27)
         h('button', { class: 'lw-lnav', 'aria-label': 'previous', disabled: first || null, onclick: () => go(-1) }, '◀'),
-        h('div', { class: 'lw-lsign', dir: lang === 'ar' ? 'rtl' : 'ltr' }, h('b', {}, it.label, pinyin(it.py), lang === 'ar' ? null : h('span', { class: 'lw-under' }, it.caption ? null : sayLine((it.say && it.say[0] && it.say[0].t) || it.label, lang, it.py), meanLine(it.arSay && it.arSay[0] && it.arSay[0].t, lang))), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
+        h('div', { class: 'lw-lsign', dir: lang === 'ar' ? 'rtl' : 'ltr' }, h('b', {}, it.label, pinyin(it.py), lang === 'ar' ? null : h('span', { class: 'lw-under' }, it.caption ? null : sayLine((it.say && it.say[0] && it.say[0].t) || it.label, lang, it.py), meanLine(it.arMean || (it.arSay && it.arSay[0] && it.arSay[0].t), lang))), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
         h('button', { class: 'lw-lnav go', 'aria-label': 'next', onclick: () => go(1) }, '▶')));
     this.owl.act('cheer');
     this.owl.look(0);
