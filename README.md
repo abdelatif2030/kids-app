@@ -116,6 +116,15 @@ Listen to the new clips, read the five short stories, farm-game cheer sounds (no
 - **Checked on the live demo:** all 11,956 files download with the right size; all 354 lesson videos, posters and landscape copies exist; every listed voice clip exists.
 - **Waiting:** Chinese voice; the Chinese option in the «تحب تتعلم إيه» question voice (`gate.mp3`, `mode_zh.mp3`, asked in REPLY_97); L3 lesson videos (being re-rendered); a test on a real phone.
 
+**2026-12-27 evening (v37 live, v38 next)**
+- v37 published: no age limit, progress saved to the parent account. Firestore rules published by Claude at the owner's request (4:39 PM).
+- v38: no sum before the first PIN; Arabic meaning with every foreign word and situation title; larger pronunciation text; «next» on the right and «back» on the left everywhere (lessons, section pages, picture stories, onboarding, letter lesson, parent week arrows, Gummy Squad stage bar); open section pages redraw when the extra words arrive; 10 Chinese dictionary clips installed.
+- Checked: every item shown in the learning sections has a recording in ar, en, fr, de, it, zh. Chinese sections are still missing the extra words: Chinese voices requested from Instinct (REPLY_102, 565 words).
+- Size: Arabic voices 287 MB inside the app, other languages stream. Android asset pack about 900 MB (was 711); within Google Play limits but a large download.
+- Promo codes already exist (`docs/PROMO_CODES.md`); subscriptions dashboard plan: `docs/SUBSCRIPTIONS_DASHBOARD_PLAN.md`.
+- Routine for install/test/publish: `.claude/skills/rehlaty-release/SKILL.md`.
+- Tests on this computer: run in small batches when memory is low (the Dart compiler runs out of memory).
+
 **2026-12-27 (next demo, v37)**
 - **No age limit** (owner decision): every child can open everything; age only sets difficulty and what is suggested first (`AllAges`, `ALL_AGES`).
 - **Saved progress across devices** (`lib/sync/`): on by itself after a parent signs in; nickname, age, progress and game saves only (never photos, drawings, notes or the PIN). Stored at `users/{uid}/backup/p0..p9`; the Firestore rules for it were published on 2026-12-27 4:39 PM at the owner's request (before that the published rules equalled the repo file). The new rule was not emulator-tested (no Java here). Privacy page updated.
