@@ -307,7 +307,11 @@ class _DrawingScreenState extends State<DrawingScreen> {
                       children: [
                         Flexible(child: picture),
                         const SizedBox(width: 16),
-                        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: actions)),
+                        // inside a scroll view the height is unbounded: the limit makes the buttons shrink to fit
+                        ConstrainedBox(
+                          constraints: BoxConstraints(maxHeight: box.maxHeight - 24),
+                          child: FittedBox(fit: BoxFit.scaleDown, child: actions),
+                        ),
                       ],
                     )
                   : Column(mainAxisSize: MainAxisSize.min, children: [picture, const SizedBox(height: 12), actions]),
