@@ -36,3 +36,8 @@ description: Use when installing voice or content deliveries, changing the learn
 
 ## Not to do
 No new package without the owner's approval; no secrets in the repository (it is public); no paid generation.
+
+## Sideways phone check (2026-12-28)
+- Test every screen, its finished screen too, in an 844x390 iframe on the live demo; widget tests passed while buttons were off screen.
+- A FittedBox inside a scroll view gets unbounded height and never shrinks: give it a maxHeight first.
+- A dictionary/game sentence in a foreign language needs its Arabic too (dict/sentence_ar.js); measure coverage with a script over all word rows, not one word.
