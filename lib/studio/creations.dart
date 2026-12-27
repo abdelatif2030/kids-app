@@ -215,7 +215,7 @@ const kSceneBackgrounds = <String, (String, List<Color>)>{
   'meadow': ('مرج', [Color(0xFFBFE6FF), Color(0xFFB8E6A8)]),
   'sea': ('بحر', [Color(0xFFCFEFFF), Color(0xFF7FC8F0)]),
   'night': ('ليل', [Color(0xFF2B2D5E), Color(0xFF4B4F8F)]),
-  'room': ('غرفة', [Color(0xFFFFF1D6), Color(0xFFF2D7B6)]),
+  'room': ('البيت', [Color(0xFFFFF1D6), Color(0xFFF2D7B6)]),
   'jungle': ('غابة', [Color(0xFFBFE6A8), Color(0xFF6FB36A)]),
   'under': ('تحت الماء', [Color(0xFF6EC9E8), Color(0xFF2A6FA8)]),
   'city': ('مدينة', [Color(0xFFCFE8FF), Color(0xFFC9C9D8)]),
@@ -397,10 +397,12 @@ class CharacterPainter extends CustomPainter {
         canvas.drawOval(Rect.fromCenter(center: Offset(cx + r * 1.18 * side, cy + r * 0.45), width: r * 0.55, height: r * 1.15), hair);
       }
     } else if (spec.hairStyle == 6) {
-      canvas.drawCircle(Offset(cx, cy - r * 0.05), r * 1.24, hair);
+      // a headscarf takes the shirt's colour, so that it does not read as long hair
+      final scarf = Paint()..color = Color(kShirtColors[spec.shirt]);
+      canvas.drawCircle(Offset(cx, cy - r * 0.05), r * 1.28, scarf);
       canvas.drawRRect(
-        RRect.fromRectAndRadius(Rect.fromLTWH(cx - r * 1.22, cy, r * 2.44, r * 1.75), Radius.circular(r * 0.6)),
-        hair,
+        RRect.fromRectAndRadius(Rect.fromLTWH(cx - r * 1.24, cy, r * 2.48, r * 1.85), Radius.circular(r * 0.6)),
+        scarf,
       );
     }
     canvas.drawCircle(Offset(cx, cy), r, skin);
@@ -424,11 +426,14 @@ class CharacterPainter extends CustomPainter {
         canvas.drawCircle(Offset(cx + r * 0.95 * cos(a), cy + r * 0.95 * sin(a)), r * 0.28, hair);
       }
     } else if (spec.hairStyle == 6) {
-      canvas.drawArc(Rect.fromCircle(center: Offset(cx, cy), radius: r * 1.03), 3.35, 2.72, false,
+      // the white band under the scarf, all around the face
+      canvas.drawCircle(
+          Offset(cx, cy),
+          r * 1.01,
           Paint()
-            ..color = hair.color
+            ..color = Colors.white
             ..style = PaintingStyle.stroke
-            ..strokeWidth = r * 0.22);
+            ..strokeWidth = r * 0.13);
     }
     // Eyes.
     final ey = cy - r * 0.1;

@@ -865,6 +865,7 @@ const Map<String, String> kEnglish = {
   'بحر': 'Sea',
   'ليل': 'Night',
   'غرفة': 'Room',
+  'البيت': 'Home',
   'قصير': 'Short',
   'طويل': 'Long',
   'كرات': 'Buns',

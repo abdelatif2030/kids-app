@@ -216,7 +216,7 @@ class _CharacterCreatorScreenState extends State<CharacterCreatorScreen> {
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(24)),
                     child: LayoutBuilder(builder: (context, room) {
                       // the three buttons stay on screen while the choices scroll, unless there is no height for that
-                      final fixed = room.maxHeight >= 320;
+                      final fixed = room.maxHeight >= 260;
                       return Column(children: [
                         Expanded(
                           child: ListView(
