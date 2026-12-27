@@ -29,6 +29,9 @@ description: Use when installing voice or content deliveries, changing the learn
 - A new feature that writes to the cloud needs «delete all data» and account deletion to remove it too.
 - On Windows never pass Arabic text as a command-line argument; read it from a UTF-8 file. Run Python with `-X utf8 -I`.
 - Publishing Firestore rules only when the owner asks.
+- After «PUSHED» the site takes a few minutes to serve the new files: look for the change in the live file before testing.
+- A clip can be present and broken: HEAD every clip on the live site and flag any answer under 1000 bytes (then re-upload with `tools/r2_put.py`).
+- A model looked up by the wrong name is drawn as a beach ball: pass the thing id (`FOODS[f].thing`), and look at the screen.
 
 ## Not to do
 No new package without the owner's approval; no secrets in the repository (it is public); no paid generation.
