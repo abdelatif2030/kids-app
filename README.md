@@ -124,6 +124,8 @@ Listen to the new clips, read the five short stories, farm-game cheer sounds (no
 - Story, scene and character: picture names and praise are said where a recording exists.
 - Sideways phone: the story keeps its three places beside the pictures; the scene shows more pictures; the character screen keeps Undo / Surprise / Done on screen.
 - Character creator: 7 hair styles (pigtails, curly, headscarf), wink and glasses, tongue and teeth smiles, more colours and hats (saved characters keep their look).
+- Sideways phone: the finished drawing sits beside the star, nothing to scroll.
+- Dictionary card: the word's own sentence («This is an apple.») now has its Arabic (دي تفاحة) in every language.
 - Missing clips (63) were requested from Instinct: `STUDIO_AUDIO_REQUEST_2026-12-27.csv`.
 
 **2026-12-27 night (v39 live, v40 building): live test**

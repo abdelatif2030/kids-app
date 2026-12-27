@@ -264,43 +264,56 @@ class _DrawingScreenState extends State<DrawingScreen> {
 
   /// The finished moment: the child's own picture in a golden frame, a star, and a burst of confetti.
   Widget _finishedView() => Cheer(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ConstrainedBox(
-                  constraints: BoxConstraints(maxWidth: 420, maxHeight: MediaQuery.sizeOf(context).height * 0.4),
-                  child: AspectRatio(
-                    aspectRatio: _canvas.isEmpty ? 1 : _canvas.width / _canvas.height,
-                    child: Container(
-                      key: const ValueKey('drawing_framed'),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: const Color(0xFFFFC83D), width: 10),
-                        boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 5))],
-                      ),
-                      clipBehavior: Clip.antiAlias,
-                      child: CustomPaint(painter: _CanvasPainter(_model), child: const SizedBox.expand()),
-                    ),
-                  ),
+        child: LayoutBuilder(builder: (context, box) {
+          // a phone held sideways is short: the picture goes beside the star so that nothing needs scrolling
+          final wide = box.maxWidth > box.maxHeight * 1.4;
+          final picture = ConstrainedBox(
+            constraints: BoxConstraints(maxWidth: 420, maxHeight: box.maxHeight * (wide ? 0.85 : 0.4)),
+            child: AspectRatio(
+              aspectRatio: _canvas.isEmpty ? 1 : _canvas.width / _canvas.height,
+              child: Container(
+                key: const ValueKey('drawing_framed'),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: const Color(0xFFFFC83D), width: 10),
+                  boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 5))],
                 ),
-                const SizedBox(height: 12),
-                StarDone(onAgain: _again),
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  key: const ValueKey('drawing_continue'),
-                  style: OutlinedButton.styleFrom(minimumSize: const Size(160, 56), backgroundColor: Colors.white),
-                  onPressed: () => setState(() => _finished = false),
-                  icon: const Icon(Icons.brush_rounded),
-                  label: Text(tr2('أكمّل رسمتي', 'Keep drawing')),
-                ),
-              ],
+                clipBehavior: Clip.antiAlias,
+                child: CustomPaint(painter: _CanvasPainter(_model), child: const SizedBox.expand()),
+              ),
             ),
-          ),
-        ),
+          );
+          final actions = Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              StarDone(onAgain: _again),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: const ValueKey('drawing_continue'),
+                style: OutlinedButton.styleFrom(minimumSize: const Size(160, 56), backgroundColor: Colors.white),
+                onPressed: () => setState(() => _finished = false),
+                icon: const Icon(Icons.brush_rounded),
+                label: Text(tr2('أكمّل رسمتي', 'Keep drawing')),
+              ),
+            ],
+          );
+          return Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(12),
+              child: wide
+                  ? Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(child: picture),
+                        const SizedBox(width: 16),
+                        Flexible(child: FittedBox(fit: BoxFit.scaleDown, child: actions)),
+                      ],
+                    )
+                  : Column(mainAxisSize: MainAxisSize.min, children: [picture, const SizedBox(height: 12), actions]),
+            ),
+          );
+        }),
       );
 
   @override

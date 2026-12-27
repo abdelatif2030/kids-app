@@ -11,6 +11,7 @@ import { machineBlock, listenRow, clipsOf, warmUp, pronLine } from './machine.js
 import { createBigDict } from './big.js';
 import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
 import { detect } from './translate/translator.js';
+import { sentenceAr } from './sentence_ar.js';
 
 const T = {
   ar: { title: 'القاموس', hint: 'اكتب كلمة', ph: 'اكتب كلمة…' },
@@ -153,7 +154,7 @@ export function openDictionary(game, lang) {
     input.blur();
     const examples = ((window.__learnExamples || {})[exKey(e.row)] || []).filter((x) => x[lang]);
     const sentences = [
-      ...(e.s ? [{ main: e.s, sub: '' }] : []),
+      ...(e.s ? [{ main: e.s, sub: sentenceAr(lang, e.s, exKey(e.row), e.text, e.ar) }] : []),
       ...examples.map((x) => ({ main: x[lang], sub: lang === 'ar' ? '' : x.ar || '' })),
     ];
     const close = () => { detail.style.display = 'none'; detail.replaceChildren(); };
