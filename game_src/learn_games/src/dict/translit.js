@@ -1,6 +1,8 @@
 // How a foreign word or sentence is said, written in Arabic letters (owner 2026-12-27: «لو مش هعرف أقوله يبقى مكتوب بالعربي»).
 // Rules, not recordings: an approximate help for reading, the recording stays the reference. Chinese (from its pinyin), Italian,
-// German and French. English spelling does not follow rules well enough, so it gets no line. Returns '' when it cannot be said safely.
+// German and French; English from a word-by-word list (translit_en.js) because its spelling does not follow rules. Returns '' when it
+// cannot be said safely.
+import { EN_WORDS } from './translit_en.js';
 
 const VOWEL_START = { a: 'أ', e: 'إ', i: 'إي', o: 'أو', u: 'أو' };
 
@@ -129,6 +131,16 @@ export function pinyinToArabic(pinyin) {
   return words.map((w) => (w.match(SYLLABLE) || []).map(syllable).join('')).filter(Boolean).join(' ');
 }
 
+function english(text) {
+  const out = [];
+  for (const w of String(text).toLowerCase().replace(/’/g, "'").match(/[a-z]+(?:'[a-z]+)?/g) || []) {
+    const said = EN_WORDS.get(w);
+    if (!said) return ''; // half a sentence would mislead
+    out.push(said);
+  }
+  return out.join(' ');
+}
+
 const HAN = /[\u3400-\u9fff]/;
 // characters of the app's sentences that no dictionary word teaches
 const EXTRA = { 恤: 'xù', 性: 'xìng', 超: 'chāo', 烦: 'fán', 肩: 'jiān', 就: 'jiù', 功: 'gōng', 断: 'duàn', 胜: 'shèng', 匹: 'pǐ' };
@@ -167,5 +179,6 @@ export function sayInArabic(text, lang, pinyin, dict = typeof window !== 'undefi
     }
     return out.join(' ');
   }
+  if (lang === 'en') return english(text);
   return RULES[lang] ? latin(text, lang) : '';
 }

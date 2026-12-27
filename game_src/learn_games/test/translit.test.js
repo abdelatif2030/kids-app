@@ -17,7 +17,20 @@ test('Chinese uses the pinyin of the entry, or of the characters the dictionary 
   assert.equal(sayInArabic('我龘', 'zh', '', dict), '', 'an unknown character: no half sentence');
 });
 
-test('nothing is written for Arabic, English or empty text', () => {
-  for (const lang of ['ar', 'en']) assert.equal(sayInArabic('hello', lang), '');
+test('nothing is written for Arabic, an unknown English word or empty text', () => {
+  assert.equal(sayInArabic('hello', 'ar'), '');
+  assert.equal(sayInArabic('hello qwxz', 'en'), '');
   assert.equal(sayInArabic('', 'it'), '');
+});
+
+test('English comes from the word list, which covers every word of the dictionary and the ready sentences', async () => {
+  assert.equal(sayInArabic('I am hungry.', 'en'), 'آي آم هَنجري');
+  const { createRequire } = await import('node:module');
+  const require = createRequire(import.meta.url);
+  global.window = {};
+  for (const f of ['dict_words', 'dict_sentences']) require(`../../../assets/games/learn_voice/${f}.js`);
+  const d = window.__learnDict;
+  const texts = [...d.words, ...d.core, ...d.phrases].flatMap((r) => [r[1], r[8]]).concat(window.__learnSentences.map((r) => r[1]));
+  const missing = texts.filter((t) => t && /[a-z]/i.test(t) && !sayInArabic(t, 'en'));
+  assert.deepEqual(missing.slice(0, 10), [], `${missing.length} without a line`);
 });
