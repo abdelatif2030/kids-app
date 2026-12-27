@@ -151,7 +151,7 @@ class _SceneBuilderScreenState extends State<SceneBuilderScreen> {
                         margin: const EdgeInsets.all(16),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                         decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.9), borderRadius: BorderRadius.circular(20)),
-                        child: Text(loc('اختر صورة من الأسفل لتضعها في مشهدك'),
+                        child: Text(loc('اختر صورة لتضعها في مشهدك'),
                             textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: RC.ink)),
                       ),
                     ),
@@ -162,8 +162,8 @@ class _SceneBuilderScreenState extends State<SceneBuilderScreen> {
         ),
       );
 
-  Widget _places() => SizedBox(
-        height: 76,
+  Widget _places({double height = 76}) => SizedBox(
+        height: height,
         child: ListView(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: 6),
@@ -183,7 +183,7 @@ class _SceneBuilderScreenState extends State<SceneBuilderScreen> {
                   },
                   child: ExcludeSemantics(
                     child: Container(
-                      width: 84,
+                      width: height + 8,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: _bg == key ? RC.pinkDeep : Colors.white, width: _bg == key ? 4 : 2),
@@ -212,11 +212,11 @@ class _SceneBuilderScreenState extends State<SceneBuilderScreen> {
         ),
       );
 
-  Widget _toolbar() {
+  Widget _toolbar({bool compact = false}) {
     Widget tool(IconData icon, String tip, Color color, VoidCallback? onTap) => IconButton(
-          iconSize: 30,
+          iconSize: compact ? 24 : 30,
           tooltip: tip,
-          style: IconButton.styleFrom(minimumSize: const Size(52, 52), backgroundColor: color.withValues(alpha: 0.16), foregroundColor: color, disabledForegroundColor: Colors.black26),
+          style: IconButton.styleFrom(minimumSize: Size.square(compact ? 44 : 52), backgroundColor: color.withValues(alpha: 0.16), foregroundColor: color, disabledForegroundColor: Colors.black26),
           onPressed: onTap,
           icon: Icon(icon),
         );
@@ -292,11 +292,11 @@ class _SceneBuilderScreenState extends State<SceneBuilderScreen> {
                         child: SingleChildScrollView(
                           padding: const EdgeInsets.only(top: 8),
                           child: _panel([
-                            _toolbar(),
-                            _places(),
+                            _toolbar(compact: box.maxHeight < 420),
+                            _places(height: box.maxHeight < 420 ? 54 : 76),
                             categories(),
                             Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
-                              for (final p in pool) PictureButton(emoji: p.$1, name: p.$2, size: 68, onTap: () => _add(p.$1)),
+                              for (final p in pool) PictureButton(emoji: p.$1, name: p.$2, size: box.maxHeight < 420 ? 58 : 68, onTap: () => _add(p.$1)),
                             ]),
                           ]),
                         ),

@@ -305,12 +305,12 @@ class SceneView extends StatelessWidget {
 // Characters.
 
 const kSkinTones = [0xFFFFDDB8, 0xFFF1C27D, 0xFFD9A066, 0xFFB57A4A, 0xFF8D5A32, 0xFF6B4226];
-const kHairColors = [0xFF2B1B10, 0xFF6B3F1D, 0xFFE0B25A, 0xFFC0392B, 0xFF5B5B5B];
-const kShirtColors = [0xFFE53935, 0xFF1E88E5, 0xFF43A047, 0xFFFDD835, 0xFF8E24AA, 0xFFFB8C00];
-const kHats = ['', '🎩', '👒', '🧢', '👑'];
-const kHairStyles = ['قصير', 'طويل', 'كرات', 'بدون'];
-const kEyeStyles = ['دائرية', 'مبتسمة', 'كبيرة'];
-const kMouthStyles = ['ابتسامة', 'ضحكة', 'مندهش'];
+const kHairColors = [0xFF2B1B10, 0xFF6B3F1D, 0xFFE0B25A, 0xFFC0392B, 0xFF5B5B5B, 0xFFE5397B, 0xFF2F6FD0, 0xFF7B4BD8];
+const kShirtColors = [0xFFE53935, 0xFF1E88E5, 0xFF43A047, 0xFFFDD835, 0xFF8E24AA, 0xFFFB8C00, 0xFFEC407A, 0xFF00ACC1, 0xFF6D4C41, 0xFF37474F];
+const kHats = ['', '🎩', '👒', '🧢', '👑', '🎀', '🌸', '🎓', '⭐'];
+const kHairStyles = ['قصير', 'طويل', 'كرات', 'بدون', 'ضفيرتين', 'مجعد', 'حجاب'];
+const kEyeStyles = ['دائرية', 'مبتسمة', 'كبيرة', 'غمزة', 'بنظارة'];
+const kMouthStyles = ['ابتسامة', 'ضحكة', 'مندهش', 'بلسان', 'بأسنان'];
 
 class CharacterSpec {
   final int skin;
@@ -392,6 +392,16 @@ class CharacterPainter extends CustomPainter {
         RRect.fromRectAndRadius(Rect.fromLTWH(cx - r * 1.1, cy - r * 0.2, r * 2.2, r * 1.9), Radius.circular(r * 0.7)),
         hair,
       );
+    } else if (spec.hairStyle == 4) {
+      for (final side in [-1.0, 1.0]) {
+        canvas.drawOval(Rect.fromCenter(center: Offset(cx + r * 1.18 * side, cy + r * 0.45), width: r * 0.55, height: r * 1.15), hair);
+      }
+    } else if (spec.hairStyle == 6) {
+      canvas.drawCircle(Offset(cx, cy - r * 0.05), r * 1.24, hair);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(cx - r * 1.22, cy, r * 2.44, r * 1.75), Radius.circular(r * 0.6)),
+        hair,
+      );
     }
     canvas.drawCircle(Offset(cx, cy), r, skin);
     // Hair on top.
@@ -403,6 +413,22 @@ class CharacterPainter extends CustomPainter {
       for (final dx in [-0.8, -0.3, 0.3, 0.8]) {
         canvas.drawCircle(Offset(cx + r * dx, cy - r * 0.85), r * 0.3, hair);
       }
+    } else if (spec.hairStyle == 4) {
+      canvas.drawArc(Rect.fromCircle(center: Offset(cx, cy), radius: r * 1.02), 3.3, 2.82, true, hair);
+      for (final side in [-1.0, 1.0]) {
+        canvas.drawCircle(Offset(cx + r * 1.08 * side, cy - r * 0.05), r * 0.16, Paint()..color = const Color(0xFFFF5E8A));
+      }
+    } else if (spec.hairStyle == 5) {
+      for (var i = 0; i <= 8; i++) {
+        final a = pi * (1.0 + i / 8);
+        canvas.drawCircle(Offset(cx + r * 0.95 * cos(a), cy + r * 0.95 * sin(a)), r * 0.28, hair);
+      }
+    } else if (spec.hairStyle == 6) {
+      canvas.drawArc(Rect.fromCircle(center: Offset(cx, cy), radius: r * 1.03), 3.35, 2.72, false,
+          Paint()
+            ..color = hair.color
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = r * 0.22);
     }
     // Eyes.
     final ey = cy - r * 0.1;
@@ -413,6 +439,16 @@ class CharacterPainter extends CustomPainter {
           canvas.drawCircle(Offset(ex, ey), r * 0.1, Paint()..color = const Color(0xFF2A2A2A));
         case 1:
           canvas.drawArc(Rect.fromCenter(center: Offset(ex, ey), width: r * 0.34, height: r * 0.34), 3.3, 2.6, false, ink);
+        case 3: // a wink
+          if (dx < 0) {
+            canvas.drawArc(Rect.fromCenter(center: Offset(ex, ey), width: r * 0.34, height: r * 0.34), 3.3, 2.6, false, ink);
+          } else {
+            canvas.drawCircle(Offset(ex, ey), r * 0.11, Paint()..color = const Color(0xFF2A2A2A));
+          }
+        case 4: // glasses
+          canvas.drawCircle(Offset(ex, ey), r * 0.09, Paint()..color = const Color(0xFF2A2A2A));
+          canvas.drawCircle(Offset(ex, ey), r * 0.25, ink);
+          if (dx < 0) canvas.drawLine(Offset(ex + r * 0.25, ey), Offset(cx + r * 0.38 - r * 0.25, ey), ink);
         default:
           canvas.drawCircle(Offset(ex, ey), r * 0.16, Paint()..color = Colors.white);
           canvas.drawCircle(Offset(ex, ey), r * 0.16, ink);
@@ -427,6 +463,14 @@ class CharacterPainter extends CustomPainter {
       case 1:
         canvas.drawArc(Rect.fromCenter(center: Offset(cx, my - r * 0.15), width: r * 0.8, height: r * 0.7), 0, 3.14, true,
             Paint()..color = const Color(0xFFB03A48));
+      case 3 || 4:
+        final open = Rect.fromCenter(center: Offset(cx, my - r * 0.15), width: r * 0.8, height: r * 0.7);
+        canvas.drawArc(open, 0, 3.14, true, Paint()..color = const Color(0xFFB03A48));
+        if (spec.mouth == 3) {
+          canvas.drawOval(Rect.fromCenter(center: Offset(cx, my + r * 0.13), width: r * 0.34, height: r * 0.26), Paint()..color = const Color(0xFFFF8FA3));
+        } else {
+          canvas.drawRect(Rect.fromLTWH(cx - r * 0.28, my - r * 0.14, r * 0.56, r * 0.13), Paint()..color = Colors.white);
+        }
       default:
         canvas.drawOval(Rect.fromCenter(center: Offset(cx, my), width: r * 0.22, height: r * 0.3),
             Paint()..color = const Color(0xFFB03A48));

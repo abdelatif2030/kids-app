@@ -206,12 +206,22 @@ class _CharacterCreatorScreenState extends State<CharacterCreatorScreen> {
                       ),
                     ),
                   );
+                  final buttons = Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
+                          StudioButton(icon: Icons.undo_rounded, label: tr2('تراجع', 'Undo'), color: const Color(0xFF1565C0), onPressed: _before.isEmpty ? null : _undo),
+                          StudioButton(icon: Icons.casino_rounded, label: tr2('فاجئني', 'Surprise me'), color: const Color(0xFFE5397B), onPressed: _surprise),
+                          StudioButton(icon: Icons.check_rounded, label: loc('خلصت'), color: const Color(0xFF2E9E5B), onPressed: () => setState(() => _finished = true)),
+                        ]);
                   final panel = Container(
                     margin: const EdgeInsets.fromLTRB(8, 0, 8, 8),
                     decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(24)),
-                    child: ListView(
-                      padding: const EdgeInsets.all(10),
-                      children: [
+                    child: LayoutBuilder(builder: (context, room) {
+                      // the three buttons stay on screen while the choices scroll, unless there is no height for that
+                      final fixed = room.maxHeight >= 320;
+                      return Column(children: [
+                        Expanded(
+                          child: ListView(
+                            padding: const EdgeInsets.all(10),
+                            children: [
                         Wrap(spacing: 6, runSpacing: 6, alignment: WrapAlignment.center, children: [
                           for (final t in _tabs)
                             IconButton(
@@ -230,14 +240,13 @@ class _CharacterCreatorScreenState extends State<CharacterCreatorScreen> {
                         ]),
                         const SizedBox(height: 12),
                         _options(),
-                        const SizedBox(height: 14),
-                        Wrap(spacing: 8, runSpacing: 8, alignment: WrapAlignment.center, children: [
-                          StudioButton(icon: Icons.undo_rounded, label: tr2('تراجع', 'Undo'), color: const Color(0xFF1565C0), onPressed: _before.isEmpty ? null : _undo),
-                          StudioButton(icon: Icons.casino_rounded, label: tr2('فاجئني', 'Surprise me'), color: const Color(0xFFE5397B), onPressed: _surprise),
-                          StudioButton(icon: Icons.check_rounded, label: loc('خلصت'), color: const Color(0xFF2E9E5B), onPressed: () => setState(() => _finished = true)),
-                        ]),
-                      ],
-                    ),
+                              if (!fixed) ...[const SizedBox(height: 14), buttons],
+                            ],
+                          ),
+                        ),
+                        if (fixed) Padding(padding: const EdgeInsets.fromLTRB(8, 4, 8, 10), child: buttons),
+                      ]);
+                    }),
                   );
                   if (wide) {
                     return Row(children: [

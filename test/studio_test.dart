@@ -170,7 +170,7 @@ void main() {
       tall(tester);
       await tester.pumpWidget(_app(const SceneBuilderScreen(child: _kid)));
       await tester.pump();
-      expect(find.textContaining('اختر صورة من الأسفل'), findsOneWidget);
+      expect(find.textContaining('اختر صورة لتضعها'), findsOneWidget);
       await tester.tap(find.byTooltip('قطة'));
       await tester.pump();
       await tester.tap(find.byTooltip('كلب'));

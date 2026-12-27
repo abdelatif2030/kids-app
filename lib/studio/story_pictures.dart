@@ -166,12 +166,12 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
                   ],
                 )
               : LayoutBuilder(builder: (context, box) {
-                  // three places in one row, as large as the screen allows
-                  final slot = ((box.maxWidth - 32 - 20 - 3 * 34) / 3).clamp(56.0, 110.0).toDouble();
-                  return ListView(
-                    padding: const EdgeInsets.all(16),
-                    children: [
-                      panel(Column(children: [
+                  // sideways: the three places stay on screen beside the pictures (or the story)
+                  final wide = box.maxWidth > box.maxHeight * 1.15;
+                  final column = wide ? box.maxWidth * 0.42 : box.maxWidth;
+                  final slot = ((column - 32 - 20 - 3 * 34) / 3).clamp(56.0, 110.0).toDouble();
+                  final picture = (box.maxHeight * 0.3).clamp(80.0, 140.0).toDouble();
+                  final places = panel(Column(children: [
                         Text(ready ? loc('احكِ قصتك لماما أو بابا بالترتيب') : tr2('اختر 3 صور لقصتك (${_pics.length} من 3)', 'Pick 3 pictures for your story (${_pics.length} of 3)'),
                             textAlign: TextAlign.center,
                             style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: RC.ink)),
@@ -182,15 +182,16 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
                             padding: const EdgeInsets.only(top: 8),
                             child: Text(loc('اضغط على صورة لتزيلها'), textAlign: TextAlign.center, style: const TextStyle(color: RC.ink)),
                           ),
-                      ])),
-                      const SizedBox(height: 10),
-                      if (ready) ...[
+                      ]));
+                  final rest = <Widget>[
+                    if (ready) ...[
+
                         RCard(
                           color: const Color(0xFFFFF3C4),
                           outline: _stepColors[_step],
                           child: Column(
                             children: [
-                              WordPicture(_pics[_step], size: 140),
+                              WordPicture(_pics[_step], size: picture),
                               const SizedBox(height: 6),
                               Text(loc(_prompts[_step].$1),
                                   textAlign: TextAlign.center, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: _stepColors[_step])),
@@ -215,8 +216,8 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
                           panel(Text(loc('حُفظت قصتك في معرض العائلة ✓'), textAlign: TextAlign.center, style: const TextStyle(color: RC.ink))),
                         const SizedBox(height: 8),
                         Center(child: StudioButton(icon: Icons.add_rounded, label: loc('قصة جديدة'), color: const Color(0xFFE5397B), onPressed: _new)),
-                      ] else
-                        panel(Column(children: [
+                    ] else
+                      panel(Column(children: [
                           CategoryRow(selected: _category, friends: true, onSelected: (c) => setState(() => _category = c)),
                           const SizedBox(height: 6),
                           StudioButton(icon: Icons.casino_rounded, label: tr2('فاجئني', 'Surprise me'), color: const Color(0xFFE5397B), onPressed: _surprise),
@@ -228,8 +229,14 @@ class _PictureStoryScreenState extends State<PictureStoryScreen> {
                             children: [for (final p in pool) PictureButton(emoji: p.$1, name: p.$2, size: 80, onTap: () => _add(p.$1))],
                           ),
                         ])),
-                    ],
-                  );
+                  ];
+                  if (!wide) {
+                    return ListView(padding: const EdgeInsets.all(16), children: [places, const SizedBox(height: 10), ...rest]);
+                  }
+                  return Row(textDirection: TextDirection.rtl, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    SizedBox(width: column, child: SingleChildScrollView(padding: const EdgeInsets.all(10), child: places)),
+                    Expanded(child: ListView(padding: const EdgeInsets.all(10), children: rest)),
+                  ]);
                 }),
         ),
       ),
