@@ -5,6 +5,7 @@
 import { h } from '../kit/shell.js';
 import { createTranslator } from './translate/translator.js';
 import { clipsFor } from './listen.js';
+import { sayInArabic } from './translit.js';
 
 const BASE = 'https://pub-0be2a52cbdc9457abd633a86141df8da.r2.dev/translator/v1/';
 let shared = null; // one translator for the page: the models stay in memory between searches
@@ -37,6 +38,12 @@ const chineseWords = () => {
   const d = (typeof window !== 'undefined' && window.__learnDict) || {};
   zhWords = new Set([...(d.words || []), ...(d.core || [])].map((r) => r[5]).filter(Boolean));
   return zhWords;
+};
+
+/** «النطق: …», how the foreign text is said in Arabic letters; null when nothing can be said safely. */
+export const pronLine = (t, lang, py) => {
+  const said = sayInArabic(t, lang, py);
+  return said ? h('em', { class: 'dc-pron', dir: 'rtl' }, `النطق: ${said}`) : null;
 };
 
 /** What can be heard of [t] in [lang]: its recording, or all its words' recordings; null when something is missing. */
@@ -82,7 +89,8 @@ export function machineBlock(sh, text, from, to, live, typed = text) {
     if (!r.text || r.flagged || r.suspect) { wait('مقدرتش أترجم الجملة دي، جرّب تكتبها بشكل تاني'); return; }
     // listen to the translation, and to what was typed, when the sentence or every word of it has a recording
     const listen = listenRow(sh, [{ t: r.text, lang: to }, { t: clipsOf(sh, typed, from) ? typed : text, lang: from }]);
-    say(h('strong', { dir: 'auto' }, r.text), h('small', { dir: 'auto' }, text), ...(listen ? [listen] : []));
+    const pron = to === 'ar' ? pronLine(text, from) : pronLine(r.text, to);
+    say(...[h('strong', { dir: 'auto' }, r.text), to === 'ar' ? null : pron, h('small', { dir: 'auto' }, text), to === 'ar' ? pron : null, listen].filter(Boolean));
   };
   const show = async (tr) => {
     wait('بترجم…');

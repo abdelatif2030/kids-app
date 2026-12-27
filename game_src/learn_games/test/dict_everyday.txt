@@ -18,7 +18,7 @@
 ست|امرأة|مرأة ; woman ; Frau ; femme ; donna ; 女人
 صاحب|صديق ; friend ; Freund ; ami ; amico ; 朋友
 عم ; uncle ; Onkel ; oncle ; zio ; 叔叔|伯伯|舅舅
-عمة ; aunt ; Tante ; tante ; zia ; 阿姨|姑姑|姑妈
+عمة ; aunt ; Tante ; tante ; zia ; 姑姑|姑妈|~阿姨
 مدرس|معلم ; teacher ; Lehrer ; professeur|enseignant|maître ; insegnante|maestro ; 老师|教师
 دكتور|طبيب ; doctor ; Arzt|Doktor ; docteur|médecin ; dottore|medico ; 医生
 ممرضة ; nurse ; Krankenschwester|Krankenpflegerin ; infirmière ; infermiera ; 护士
@@ -163,7 +163,7 @@
 لعبة ; toy|game ; Spielzeug|Spiel ; jouet|jeu ; giocattolo|gioco ; 玩具|游戏
 كورة|كرة ; ball ; Ball ; ballon|balle ; palla|pallone ; 球
 عروسة ; doll ; Puppe ; poupée ; bambola ; 娃娃|洋娃娃
-بالونة ; balloon ; Luftballon ; ballon ; palloncino ; 气球
+بالونة ; balloon ; Luftballon ; ballon de baudruche|ballon ; palloncino ; 气球
 عجلة|دراجة ; bicycle|bike ; Fahrrad ; vélo|bicyclette ; bicicletta ; 自行车
 مكتبة ; library|bookshop ; Bibliothek|Buchhandlung ; bibliothèque|librairie ; biblioteca|libreria ; 图书馆|书店
 فصل ~ ; classroom|class ; Klassenzimmer|Klasse ; salle de classe|classe ; aula|~classe ; 教室|班级
@@ -288,7 +288,7 @@
 يفتح ; to open|open ; öffnen|aufmachen ; ouvrir ; aprire ; 打开|开
 يقفل|يغلق ; to close|close|to shut|shut ; schließen|zumachen ; fermer ; chiudere ; 关上|~关|关闭
 يقعد|يجلس ; to sit|sit|to sit down|sit down ; sitzen|sich setzen ; s'asseoir|être assis ; sedersi|sedere ; 坐|坐下
-يقف ; to stand|stand|to stop|stop|to stand up|stand up ; stehen|aufstehen|anhalten ; se lever|être debout|s'arrêter|se tenir debout ; alzarsi|stare in piedi|fermarsi ; 站|站立|停
+يقف ; to stand|stand|to stop|stop|to stand up|stand up ; stehen|aufstehen|anhalten ; se mettre debout|être debout|s'arrêter|se tenir debout|~se lever ; stare in piedi|fermarsi|~alzarsi ; 站|站立|停
 يحب ; to love|love|to like|like ; lieben|mögen ; aimer ; amare|piacere|volere bene ; 爱|喜欢
 يساعد ; to help|help ; helfen ; aider ; aiutare ; 帮助|帮忙
 يغسل ; to wash|wash ; waschen ; laver ; lavare ; 洗
@@ -309,7 +309,7 @@
 بطيء|بطئ ; slow ; langsam ; lent ; lento ; 慢
 جديد ; new ; neu ; nouveau|neuf ; nuovo ; 新
 قديم ; old ; alt ; vieux|ancien ; vecchio|antico ; 旧|老
-حلو ~ ; sweet|nice|beautiful|pretty|good ; süß|schön|gut ; doux|sucré|beau|joli|bon ; dolce|bello|buono ; 甜|好看|漂亮|好
+حلو ~ ; sweet|nice|beautiful|pretty|good ; süß|schön|gut ; sucré|~doux|beau|joli|bon ; dolce|bello|buono ; 甜|好看|漂亮|好
 جميل ; beautiful|pretty ; schön|hübsch ; beau|joli ; bello ; 美丽|~漂亮|好看
 نضيف|نظيف ; clean ; sauber ; propre ; pulito ; 干净
 وسخ|متسخ ; dirty ; schmutzig|dreckig ; sale ; sporco ; 脏

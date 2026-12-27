@@ -7,7 +7,7 @@ import { artFileOf } from '../kit/actors.js';
 import { colorOf } from '../letters/colors.js';
 import { searchHits, mergeHits, normAr, findSentences, fixTaMarbuta, sentenceKey } from './search.js';
 import { createTatoeba } from './tatoeba.js';
-import { machineBlock, listenRow, clipsOf, warmUp } from './machine.js';
+import { machineBlock, listenRow, clipsOf, warmUp, pronLine } from './machine.js';
 import { createBigDict } from './big.js';
 import { BANK, bankRows, dictEntries, bigEntries } from './entries.js';
 import { detect } from './translate/translator.js';
@@ -164,6 +164,7 @@ export function openDictionary(game, lang) {
         h('div', { class: 'dc-words' },
           h('strong', { dir: 'auto' }, e.text),
           lang === 'zh' && e.py ? h('em', { dir: 'ltr' }, e.py) : null,
+          lang === 'ar' ? null : pronLine(e.text, lang, e.py),
           lang === 'ar' ? null : h('span', { dir: 'rtl' }, e.ar || ''))),
       e.big ? h('div', { class: 'dc-new' }, e.big.gloss ? h('span', { dir: 'ltr' }, e.big.gloss) : null,
         e.big.egyptian ? null : h('small', {}, 'فصحى')) : null,
@@ -172,7 +173,7 @@ export function openDictionary(game, lang) {
         lang === 'ar' || !recorded(e.text, lang, true) ? null : btn('🐢 بالراحة', [{ t: e.text, lang, slow: true }]),
         lang === 'ar' || !recorded(e.ar, 'ar') ? null : btn('🗣 بالعربي', [{ t: e.ar, lang: 'ar' }])),
       sentences.length ? h('div', { class: 'dc-ex' }, sentences.map((x) => h('button', { class: 'dc-row', onclick: () => speak([...(x.sub ? [{ t: x.sub, lang: 'ar', optional: true }] : []), { t: x.main, lang }]) },
-        h('span', { dir: 'auto' }, x.main), x.sub ? h('small', { dir: 'rtl' }, x.sub) : null, recorded(x.main, lang) ? h('i', {}, '🔊') : null))) : null));
+        h('span', { dir: 'auto' }, x.main), lang === 'ar' ? null : pronLine(x.main, lang), x.sub ? h('small', { dir: 'rtl' }, x.sub) : null, recorded(x.main, lang) ? h('i', {}, '🔊') : null))) : null));
     detail.style.display = 'flex';
     for (const w of detail.querySelectorAll('.dc-words > *')) shrinkToFit(w, 14);
     speak(sayEntry(lang, e));
@@ -231,7 +232,7 @@ export function openDictionary(game, lang) {
         .filter((p) => p.t && clipsOf(sh, p.t, p.lang));
     };
     const row = (x) => h('button', { class: 'dc-row', onclick: () => speak(sides(x).flatMap((p) => clipsOf(sh, p.t, p.lang).parts.map((t) => ({ t, lang: p.lang })))) },
-      h('span', { dir: 'auto' }, from === 'ar' || !same ? x.out : x.ar), h('small', { dir: 'auto' }, from === 'ar' || !same ? x.ar : x.text), sides(x).length ? h('i', {}, '🔊') : null);
+      h('span', { dir: 'auto' }, from === 'ar' || !same ? x.out : x.ar), pronLine(x.out, lang === 'ar' ? from : lang), h('small', { dir: 'auto' }, from === 'ar' || !same ? x.ar : x.text), sides(x).length ? h('i', {}, '🔊') : null);
     const group = (title, list, extra) => h('div', { class: 'dc-group' }, h('b', {}, title), list.map(row), extra || null);
     if (ready.length && ready[0].exact) {
       const exact = ready.filter((x) => x.exact);
@@ -317,5 +318,6 @@ const CSS = `
 .dc-btns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.dc-wait{color:#8a7ac0;font-size:15px;align-self:center}.dc-say{min-height:52px;padding:8px 20px;border:0;border-radius:999px;background:#2fa85a;color:#fff;font:800 clamp(15px,2.6vmin,20px) Tajawal,system-ui,sans-serif;cursor:pointer}
 .dc-listen{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .dc-ex{display:flex;flex-direction:column;gap:6px}.dc-row{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;border-radius:14px;background:#f1ecff;padding:8px 40px;position:relative;cursor:pointer;font-family:inherit;color:#241a52}
+.dc-pron{display:block;color:#b0421f;font-size:clamp(14px,2.4vmin,19px);font-weight:800;font-style:normal;unicode-bidi:plaintext}
 .dc-row span{font-size:clamp(15px,2.6vmin,20px);font-weight:700}.dc-row small{color:#5b4d94}.dc-row i{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-style:normal}
 `;

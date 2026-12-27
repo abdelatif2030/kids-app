@@ -109,6 +109,13 @@ The 2026-12-24 AAB is 80 MB base + an 806 MB install-time pack (the limit this p
 ### Waiting for the owner
 Listen to the new clips, read the five short stories, farm-game cheer sounds (not in `pubspec.yaml`), account sign-in decision (no Firebase mobile config, no server account deletion), publisher name/e-mail/country, Play and Apple accounts, a real-phone test.
 
+**Done and working, 2026-12-27 (demo v35)**
+- **Pronunciation in Arabic letters** under dictionary translations, word cards and ready sentences for Chinese, Italian, French and German («النطق: …», `game_src/learn_games/src/dict/translit.js`, rules only, no new package; approximate, the recording is the reference). No line for English.
+- **Games:** sounds stop on leaving, graphics memory is freed, Summit Rush has a pause screen and a clean start menu, bigger buttons, girl wording; the 216 encouragement clips ship inside the app (13.5 MB). 78 game pages loaded and started on the live demo without errors.
+- **Dictionary:** translation fixes, 10 corrected words recorded and installed; one broken empty slow clip removed (asked for again).
+- **Checked on the live demo:** all 11,956 files download with the right size; all 354 lesson videos, posters and landscape copies exist; every listed voice clip exists.
+- **Waiting:** Chinese voice; the Chinese option in the «تحب تتعلم إيه» question voice (`gate.mp3`, `mode_zh.mp3`, asked in REPLY_97); L3 lesson videos (being re-rendered); a test on a real phone.
+
 ## 1. Current state (2026-12-18)
 
 | Area | State |
