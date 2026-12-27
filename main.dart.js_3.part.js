@@ -4,7 +4,7 @@ ccU(d,e){var x,w,v=null,u="\u0631\u0633\u0627\u0644\u0629 \u063a\u064a\u0631 \u0
 switch(d){case"phrase":if(D.e.p(B.RX,e))x=v
 else x=$.m().a==="ar"?u:t
 return x
-case"sticker":if(D.e.p(B.Qr,e))x=v
+case"sticker":if(D.e.p(B.Qs,e))x=v
 else x=$.m().a==="ar"?"\u0645\u0644\u0635\u0642 \u063a\u064a\u0631 \u0645\u0639\u0631\u0648\u0641":"Unknown sticker"
 return x
 case"voice":x=e.length
@@ -37,9 +37,9 @@ x(A.alu,C.pT)
 x(A.jt,C.P)})()
 C.nh(b.typeUniverse,JSON.parse('{"jt":{"ci":[]}}'))
 var y={d:C.a1("x<o>")};(function constants(){var x=a.makeConstList
-B.Qr=x(["\ud83d\ude00","\ud83d\ude0d","\ud83e\udd70","\ud83d\udc4d","\ud83c\udf89","\u2b50","\ud83c\udf08","\ud83d\udc31","\ud83d\udc36","\ud83c\udf38","\ud83c\udf4e","\ud83d\ude97"],y.d)
+B.Qs=x(["\ud83d\ude00","\ud83d\ude0d","\ud83e\udd70","\ud83d\udc4d","\ud83c\udf89","\u2b50","\ud83c\udf08","\ud83d\udc31","\ud83d\udc36","\ud83c\udf38","\ud83c\udf4e","\ud83d\ude97"],y.d)
 B.RX=x(["p_hello","p_goodmorning","p_howareyou","p_miss","p_love","p_thanks","p_play","p_story","p_goodnight","p_call","p_win","p_sorry","p_hug"],y.d)
 B.f9=new A.alu(0,"child")
 B.oK=new A.alu(1,"relative")})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cW4","cdU",()=>C.bW("(https?:|www\\.|://|\\.com\\b|\\.net\\b|\\.org\\b|@)",!1,!1))})()};
-(a=>{a["hQJmY009qbHOwqqFDYXCW+JyYC4="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["X0sSBZxijk0BmHfOQ0nuO/isfGo="]=a.current})($__dart_deferred_initializers__);

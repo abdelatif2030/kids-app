@@ -2,7 +2,7 @@
 $__dart_deferred_initializers__.current=function(a,b,c,$){var J,B,D,A={
 la(d,e){var x=null,w=d.ah(y.q).f
 w.iB()
-w.fz(B.fU(x,x,x,x,D.DB,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bY,x,x,x,x,x,x,x,x,x,x))},
+w.fz(B.fU(x,x,x,x,D.DC,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bY,x,x,x,x,x,x,x,x,x,x))},
 D9:function D9(d,e,f){this.c=d
 this.d=e
 this.a=f},
@@ -416,16 +416,16 @@ B.nh(b.typeUniverse,JSON.parse('{"D9":{"S":[],"e":[]},"aeh":{"ax":[]}}'))
 var y=(function rtii(){var x=B.a1
 return{k:x("x<am<o,@>>"),g:x("x<pg>"),f:x("E<pg>"),y:x("am<o,@>"),r:x("pg"),w:x("o"),q:x("uI"),b:x("@"),e:x("v"),v:x("~")}})();(function constants(){var x=a.makeConstList
 C.wX=new A.J9(0,"offline")
-C.FG=new A.J9(1,"partial")
+C.FH=new A.J9(1,"partial")
 C.px=new A.J9(2,"online")
 C.a9a=new A.J9(3,"unverified")
-C.IA=new B.CK(2,"active")
-C.Js=new B.a8(16,12,16,12)
+C.IB=new B.CK(2,"active")
+C.Jt=new B.a8(16,12,16,12)
 C.apZ=new E.jt("voice messages are not queued",!1)
 C.aq_=new E.jt("too many messages are waiting",!1)
-C.KW=new B.a9(983339,"MaterialIcons",!1)
+C.KX=new B.a9(983339,"MaterialIcons",!1)
 C.Sv=x([],y.g)
 C.a51=new B.F(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cRc","BX",()=>new A.aeh($.ad()))
-x($,"cXb","ce4",()=>B.a([A.vc("games",new A.c0F(),C.wX,new A.c0G(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.vc("letters",new A.c0H(),C.FG,new A.c0R(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.vc("stories",new A.c0S(),C.FG,new A.c0T(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.vc("studio",new A.c0U(),C.wX,new A.c0V(),"lib/studio: FamilyGallery in shared_preferences"),A.vc("parent",new A.c0W(),C.wX,new A.c0X(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.vc("videos",new A.c0Y(),C.px,new A.c0I(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.vc("chat",new A.c0J(),C.px,new A.c0K(),"lib/family/firebase_family_repository.dart (Firestore)"),A.vc("calls",new A.c0L(),C.px,new A.c0M(),"lib/family/call_*: WebRTC + Firestore signalling"),A.vc("teachers",new A.c0N(),C.px,new A.c0O(),"lib/teachers_*, firebase_repository.dart"),A.vc("web",new A.c0P(),C.a9a,new A.c0Q(),"No service worker offline test performed")],B.a1("x<abZ>")))})()};
-(a=>{a["NChPHffS8m0v+Qga1qU266AC6K0="]=a.current})($__dart_deferred_initializers__);
+x($,"cXb","ce4",()=>B.a([A.vc("games",new A.c0F(),C.wX,new A.c0G(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.vc("letters",new A.c0H(),C.FH,new A.c0R(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.vc("stories",new A.c0S(),C.FH,new A.c0T(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.vc("studio",new A.c0U(),C.wX,new A.c0V(),"lib/studio: FamilyGallery in shared_preferences"),A.vc("parent",new A.c0W(),C.wX,new A.c0X(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.vc("videos",new A.c0Y(),C.px,new A.c0I(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.vc("chat",new A.c0J(),C.px,new A.c0K(),"lib/family/firebase_family_repository.dart (Firestore)"),A.vc("calls",new A.c0L(),C.px,new A.c0M(),"lib/family/call_*: WebRTC + Firestore signalling"),A.vc("teachers",new A.c0N(),C.px,new A.c0O(),"lib/teachers_*, firebase_repository.dart"),A.vc("web",new A.c0P(),C.a9a,new A.c0Q(),"No service worker offline test performed")],B.a1("x<abZ>")))})()};
+(a=>{a["mhAy29vvXHUqP6fIQJ03rOUsebg="]=a.current})($__dart_deferred_initializers__);

@@ -285,11 +285,11 @@ u(d){var x,w,v,u,t=null,s=this.c
 A:{if("accepted"===s){x=new A.f($.m().a==="ar"?"\u0645\u0642\u0628\u0648\u0644":"Accepted",C.cC,C.dN)
 break A}if("declined"===s){x=new A.f($.m().a==="ar"?"\u0645\u0631\u0641\u0648\u0636":"Declined",C.yb,D.ari)
 break A}if("cancelled"===s){x=new A.f($.m().a==="ar"?"\u0623\u064f\u0644\u063a\u064a":"Cancelled",D.ahC,C.nr)
-break A}x=new A.f($.m().a==="ar"?"\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0631\u062f":"Pending",C.yj,H.KL)
+break A}x=new A.f($.m().a==="ar"?"\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0631\u062f":"Pending",C.yj,H.KM)
 break A}w=x.b
 v=A.ai(30,w.t()>>>16&255,w.t()>>>8&255,w.t()&255)
 u=A.aK(14)
-return A.aB(t,A.aw(A.a([A.bB(x.c,w,t,t,16),C.iN,A.d(x.a,t,t,t,t,t,A.az(t,t,w,t,t,t,t,t,t,t,t,13,t,t,C.bE,t,t,!0,t,t,t,t,t,t,t,t),t,t,t)],y.p),C.y,t,C.r,C.a5,0,t),C.C,t,t,new A.as(v,t,t,u,t,t,C.Q),t,t,new A.D("status_"+s,y.O),t,O.Jp,t,t,t)}}
+return A.aB(t,A.aw(A.a([A.bB(x.c,w,t,t,16),C.iN,A.d(x.a,t,t,t,t,t,A.az(t,t,w,t,t,t,t,t,t,t,t,13,t,t,C.bE,t,t,!0,t,t,t,t,t,t,t,t),t,t,t)],y.p),C.y,t,C.r,C.a5,0,t),C.C,t,t,new A.as(v,t,t,u,t,t,C.Q),t,t,new A.D("status_"+s,y.O),t,O.Jq,t,t,t)}}
 B.UR.prototype={
 P(){return new B.a3N()}}
 B.a3N.prototype={
@@ -375,7 +375,7 @@ F.la(t,$.m().a==="ar"?"\u0623\u064f\u0631\u0633\u0644 \u0627\u0644\u0637\u0644\u
 u.o5()
 case 1:return A.j(v,w)}})
 return A.k($async$BY,w)},
-u(d){var x,w,v=this,u=null,t=$.m(),s=A.bx(u,u,u,!0,!0,u,u,1,u,u,u,!1,u,!1,u,u,u,u,!0,u,u,u,u,u,A.d(t.a==="ar"?"\u0639\u0627\u0626\u0644\u062a\u064a: \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a":"Family chat",u,u,u,u,u,u,u,u,u),u,u,u,1,u,!0),r=t.a==="ar",q=P.KK(I.Lo,D.cgl,A.d(r?"\u0625\u0636\u0627\u0641\u0629 \u0642\u0631\u064a\u0628":"Add a relative",u,u,u,u,u,u,u,u,u),v.gaVm()),p=A.a([A.d(r?"\u0627\u0644\u0637\u0641\u0644 \u0644\u0627 \u064a\u0645\u0644\u0643 \u062d\u0633\u0627\u0628\u0627\u064b. \u064a\u0643\u062a\u0628 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0628\u0639\u0628\u0627\u0631\u0627\u062a \u062c\u0627\u0647\u0632\u0629 \u0648\u0645\u0644\u0635\u0642\u0627\u062a\u060c \u0648\u0627\u0644\u0643\u062a\u0627\u0628\u0629 \u0627\u0644\u062d\u0631\u0629 \u0645\u063a\u0644\u0642\u0629 \u062d\u062a\u0649 \u062a\u0641\u062a\u062d\u0647\u0627 \u0623\u0646\u062a. \u0643\u0644 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u062a\u0638\u0647\u0631 \u0644\u0643\u060c \u0648\u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u0625\u064a\u0642\u0627\u0641 \u0623\u0648 \u0627\u0644\u062d\u0630\u0641 \u0641\u064a \u0623\u064a \u0648\u0642\u062a.":"Your child has no account. They write on your device with ready phrases and stickers; typing stays off until you turn it on. You can read every conversation, and pause or remove a relative at any time.",u,u,u,u,u,C.b2,u,u,u)],y.p)
+u(d){var x,w,v=this,u=null,t=$.m(),s=A.bx(u,u,u,!0,!0,u,u,1,u,u,u,!1,u,!1,u,u,u,u,!0,u,u,u,u,u,A.d(t.a==="ar"?"\u0639\u0627\u0626\u0644\u062a\u064a: \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a":"Family chat",u,u,u,u,u,u,u,u,u),u,u,u,1,u,!0),r=t.a==="ar",q=P.KK(I.Lp,D.cgl,A.d(r?"\u0625\u0636\u0627\u0641\u0629 \u0642\u0631\u064a\u0628":"Add a relative",u,u,u,u,u,u,u,u,u),v.gaVm()),p=A.a([A.d(r?"\u0627\u0644\u0637\u0641\u0644 \u0644\u0627 \u064a\u0645\u0644\u0643 \u062d\u0633\u0627\u0628\u0627\u064b. \u064a\u0643\u062a\u0628 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0628\u0639\u0628\u0627\u0631\u0627\u062a \u062c\u0627\u0647\u0632\u0629 \u0648\u0645\u0644\u0635\u0642\u0627\u062a\u060c \u0648\u0627\u0644\u0643\u062a\u0627\u0628\u0629 \u0627\u0644\u062d\u0631\u0629 \u0645\u063a\u0644\u0642\u0629 \u062d\u062a\u0649 \u062a\u0641\u062a\u062d\u0647\u0627 \u0623\u0646\u062a. \u0643\u0644 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u062a\u0638\u0647\u0631 \u0644\u0643\u060c \u0648\u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u0625\u064a\u0642\u0627\u0641 \u0623\u0648 \u0627\u0644\u062d\u0630\u0641 \u0641\u064a \u0623\u064a \u0648\u0642\u062a.":"Your child has no account. They write on your device with ready phrases and stickers; typing stays off until you turn it on. You can read every conversation, and pause or remove a relative at any time.",u,u,u,u,u,C.b2,u,u,u)],y.p)
 r=v.a.c
 x=r.gel()
 x.toString
@@ -394,7 +394,7 @@ p.push(D.cmG)
 p.push(C.ac)
 t=t.a==="ar"?"\u0642\u0631\u0627\u0621\u0629 \u0643\u0644 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a":"Read all conversations"
 p.push(new A.mw(t,new B.btF(v,d),I.A2,!0,!1,!0,D.cii))
-return A.bc(s,u,new A.cU(Q.Jt,p,720,u,u),u,!1,q,u,u)}}
+return A.bc(s,u,new A.cU(Q.Ju,p,720,u,u),u,!1,q,u,u)}}
 B.auz.prototype={
 u(d){var x=null,w=this.c,v=$.m().a==="ar",u=A.d(v?"\u0645\u0643\u0627\u0644\u0645\u0629 \u0642\u0627\u062f\u0645\u0629":"Next call",x,x,x,x,x,x,x,x,x),t=w.x
 if(t.length===0)v=v?"\u0644\u0627 \u064a\u0648\u062c\u062f \u0645\u0648\u0639\u062f. \u0627\u0636\u063a\u0637 \u0644\u0644\u0625\u0636\u0627\u0641\u0629.":"No time set. Tap to add one."
@@ -524,7 +524,7 @@ u=r.a
 t=r.b
 s="\u0641\u064a\u062f\u064a\u0648 ("+t+")"
 t="Video ("+t+")"
-w.push(A.eL(D.Lw,new A.D(k+u,j),A.d(x.a==="ar"?s:t,m,m,m,m,m,m,m,m,m),new B.bJN(n,r),m))}v.push(A.b2(C.H,w,C.a_,m,C.H,0,8,m))}C.e.K(h,v)}h.push(C.a3)
+w.push(A.eL(D.Lx,new A.D(k+u,j),A.d(x.a==="ar"?s:t,m,m,m,m,m,m,m,m,m),new B.bJN(n,r),m))}v.push(A.b2(C.H,w,C.a_,m,C.H,0,8,m))}C.e.K(h,v)}h.push(C.a3)
 k=A.a([],i)
 l=l.d
 if(l==="pending")k.push(A.cm(A.d($.m().a==="ar"?"\u0645\u0648\u0627\u0641\u0642\u0629":"Approve",m,m,m,m,m,m,m,m,m),D.ceH,new B.bJO(n),m))
@@ -746,7 +746,7 @@ r=s.a==="ar"?"\u0647\u0630\u0627 \u0627\u0644\u062d\u0633\u0627\u0628 \u0644\u06
 q=r
 r=s
 s=q}r=r.a==="ar"?"\u062a\u0633\u062c\u064a\u0644 \u0627\u0644\u062e\u0631\u0648\u062c":"Sign out"
-return A.bc(u,o,new M.oS(C.KR,s,o,new A.mw(r,new B.bti(v,p.c),o,!1,!1,!1,o),o),o,!1,o,o,o)}v=p.d
+return A.bc(u,o,new M.oS(C.KS,s,o,new A.mw(r,new B.bti(v,p.c),o,!1,!1,!1,o),o),o,!1,o,o,o)}v=p.d
 return u?new B.Zx(v,w,o):new B.UV(v,w,o)},
 $S:1244}
 B.bti.prototype={
@@ -953,7 +953,7 @@ x=e.c
 if(x!=null){if(x instanceof G.jt)x=x.a
 else x=$.m().a==="ar"?"\u062a\u0639\u0630\u0651\u0631 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u0639\u0645\u0644\u064a\u0629\u060c \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649":"Something went wrong, please try again"
 return new F.D9(x,this.a.gyL(),k)}w=e.b
-if(w==null)w=R.Br
+if(w==null)w=R.Bs
 x=J.aE(w)
 if(x.ga0(w))return C.aM
 v=$.m().a==="ar"?"\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u062a\u0648\u0627\u0635\u0644":"Chat requests"
@@ -962,7 +962,7 @@ v=A.a([new B.Ny(v,k)],u)
 for(x=x.gO(w),t=y.O,s=this.a;x.q();){r=x.gE()
 q=r.a
 p=r.f
-o=A.d(E.cpR(p),k,k,k,k,k,C.E5,k,k,k)
+o=A.d(E.cpR(p),k,k,k,k,k,C.E6,k,k,k)
 n=A.d("@"+r.d,k,k,k,k,k,k,k,k,k)
 m=r.w
 p=E.rE(p)
@@ -1135,7 +1135,7 @@ $0(){return this.a.f=null},
 $S:0}
 B.bK3.prototype={
 $2(d,e){var x,w,v,u,t,s,r,q,p,o,n,m,l,k=null,j=e.b
-if(j==null)j=R.Br
+if(j==null)j=R.Bs
 x=J.aE(j)
 w=this.a
 if(x.gA(j)>w.e)$.at.ae$.push(new B.bK0(w,d))
@@ -1208,7 +1208,7 @@ r=o.a
 q=o.b
 n="\u0641\u064a\u062f\u064a\u0648 ("+q+")"
 q="Video ("+q+")"
-t.push(A.eL(D.Lw,new A.D("videocall_"+r,p),A.d(v.a==="ar"?n:q,k,k,k,k,k,k,k,k,k),new B.bJV(j,d,o),k))}w.push(A.b2(C.H,t,C.a_,k,C.H,0,8,k))}v=A.a([],u)
+t.push(A.eL(D.Lx,new A.D("videocall_"+r,p),A.d(v.a==="ar"?n:q,k,k,k,k,k,k,k,k,k),new B.bJV(j,d,o),k))}w.push(A.b2(C.H,t,C.a_,k,C.H,0,8,k))}v=A.a([],u)
 for(u=i.e,u=new A.cQ(u,A.B(u).i("cQ<1,2>")).gO(0),t=y.O;u.q();){o=u.d
 v.push(A.rL(k,new A.D("write_"+o.a,t),A.d(o.b,k,k,k,k,k,k,k,k,k),new B.bJW(j,d,o,i),k))}w.push(A.b2(C.H,v,C.a_,k,C.H,0,8,k))
 C.e.K(x,w)}return A.e7(new A.R(C.bc,A.a_(x,C.V,k,C.r,C.u,0,C.z),k),k,k,k,k,k,k,k)},
@@ -1324,8 +1324,8 @@ D.asi=new A.a9(983310,"MaterialIcons",!1)
 D.atH=new A.au(D.asi,36,C.bh,null,null,null)
 D.arH=new A.a9(63260,"MaterialIcons",!1)
 D.atO=new A.au(D.arH,null,null,null,null,null)
-D.Lw=new A.au(H.rd,null,null,null,null,null)
-D.auU=new A.au(H.Kw,null,null,null,null,null)
+D.Lx=new A.au(H.rd,null,null,null,null,null)
+D.auU=new A.au(H.Kx,null,null,null,null,null)
 D.bgn=x(["grandma","grandpa","aunt","uncle","father","mother","other"],A.a1("x<o>"))
 D.bns=x([],y.a)
 D.bnr=x([],y.D)
@@ -1354,4 +1354,4 @@ D.cje=new A.D("username_error",y.O)
 D.cjf=new A.D("username_field",y.O)
 D.cjj=new A.D("waiting",y.O)
 D.cmG=new B.a2O(null)})()};
-(a=>{a["73vK2qHPwULgfkf3Y8vDwKoXXo8="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["DBYaT81Ml10IcaL6CbV6Nf0L7UM="]=a.current})($__dart_deferred_initializers__);
