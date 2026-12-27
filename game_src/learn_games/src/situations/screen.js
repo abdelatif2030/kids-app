@@ -3,6 +3,7 @@
 // (`optional: true`), so before the clips arrive the dialogue is text and pictures only. Every line is also WRITTEN and SAID in Arabic first
 // (owner 2026-12-03: the Arabic under the line, then the language being learned), when the Arabic text/clip exists.
 import { h } from '../kit/shell.js';
+import { sayLine } from '../dict/sayline.js';
 import { situationsFor, buildRun, priceOf, loadSituations } from './logic.js';
 import { META } from './meta.js';
 
@@ -63,7 +64,7 @@ export function openSituations(game, lang) {
   sh.clear();
   sh.layer.append(h('div', { class: 'lk-top' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); game._learnHome(); } }, '→'), h('span'), sh.soundBtn()));
   const tiles = situationsFor(lang).map((s) => h('button', { class: 'sit-tile', dir: 'ltr', onclick: () => { sh.sound.play('tap'); openSituation(game, lang, s); } },
-    h('span', { class: 'sit-tile-e' }, s.emoji || '🛒'), h('span', { class: 'sit-tile-n' }, s.title)));
+    h('span', { class: 'sit-tile-e' }, s.emoji || '🛒'), h('span', { class: 'sit-tile-n' }, s.title, sayLine(s.title, lang))));
   sh.layer.append(h('div', { class: 'lk-dim sit-grid' }, ...tiles));
 }
 
@@ -73,7 +74,7 @@ export function openSituation(game, lang, s) {
   const sh = game.sh;
   sh.clear();
   sh.layer.append(h('div', { class: 'lk-top' }, h('button', { class: 'lk-rbtn', 'aria-label': 'back', onclick: (e) => { e.stopPropagation(); openSituations(game, lang); } }, '→'), h('span'), sh.soundBtn()));
-  const btns = s.dialogues.map((d) => h('button', { class: 'lk-btn', dir: 'ltr', onclick: () => { sh.sound.play('tap'); playDialogue(game, lang, s, d.id); } }, d.title));
+  const btns = s.dialogues.map((d) => h('button', { class: 'lk-btn', dir: 'ltr', onclick: () => { sh.sound.play('tap'); playDialogue(game, lang, s, d.id); } }, d.title, sayLine(d.title, lang)));
   sh.layer.append(h('div', { class: 'lk-dim', style: 'background:rgba(40,30,90,.18)' },
     h('div', { class: 'lk-card', style: 'width:min(92vw,calc(var(--u)*90))' }, h('div', { class: 'lk-title', dir: 'ltr' }, `${s.emoji || '🛒'} ${s.title}`), h('div', { class: 'sit-list' }, btns))));
 }
@@ -96,7 +97,7 @@ export function playDialogue(game, lang, data, dialogueId) {
 
   // Arabic first (the child's own language), then the language being learned; each is skipped when its recording does not exist yet
   const say = (line) => sh.speak([...(line.ar && lang !== 'ar' ? [{ t: line.ar, lang: 'ar', optional: true }] : []), { t: line.text, lang, optional: true }]);
-  const fill = (el, text, ar) => { el.replaceChildren(document.createTextNode(text)); if (ar && lang !== 'ar') el.append(h('span', { class: 'sit-ar' }, ar)); };
+  const fill = (el, text, ar) => { el.replaceChildren(...[document.createTextNode(text), sayLine(text, lang)].filter(Boolean)); if (ar && lang !== 'ar') el.append(h('span', { class: 'sit-ar' }, ar)); };
   const place = (line, thought) => { // the bubble sits over whoever speaks; the other one is dimmed
     const who = line.who === 'shop' ? shop : kid, other = who === shop ? kid : shop;
     who.classList.remove('dim'); other.classList.add('dim');
@@ -136,7 +137,7 @@ export function playDialogue(game, lang, data, dialogueId) {
         sh.sound.play('tap');
         (isPrice ? btns : btns_).forEach((x) => { x.disabled = true; }); b.classList.add('ok');
         ctl.replaceChildren(nextBtn(step));
-      } }, ...(isPrice ? [`${tag}`] : [ph.text, ...(ph.ar && lang !== 'ar' ? [h('span', { class: 'sit-ar' }, ph.ar)] : [])]));
+      } }, ...(isPrice ? [`${tag}`] : [ph.text, sayLine(ph.text, lang), ...(ph.ar && lang !== 'ar' ? [h('span', { class: 'sit-ar' }, ph.ar)] : [])]));
       if (isPrice) return b;
       btns_.push(b);
       // a child who cannot read yet listens to a reply before choosing it

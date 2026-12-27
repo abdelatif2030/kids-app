@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { Shell, h } from '../kit/shell.js';
 import { THEME_GARDEN } from '../kit/sound.js';
 import { Stage, M, canvasTex, labelTex } from '../kit/stage3d.js';
+import { sayLine } from '../dict/sayline.js';
 import { makeThing } from '../kit/things3d.js';
 import { addSky, addClouds, scatter } from '../kit/realism.js';
 import { buildWorld, WORLD_IDS, WORLD_NAMES, PADS } from '../kit/worlds3d.js';
@@ -653,7 +654,7 @@ class Game {
     sh.layer.append(h('div', { class: 'lk-top' }, sh.backBtn(), h('span'), sh.soundBtn()));
     const lang = this._lang();
     const tiles = this._learnData().map((s) => h('button', { class: 'lw-tile lw-lsec', 'aria-label': s.name, onclick: () => { sh.sound.play('tap'); this._learnOpen(s.id, 0, true); } },
-      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name, pinyin(s.py))) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
+      h('i', {}, s.emoji), lang !== 'ar' ? h('span', { class: 'lw-bi' }, h('em', {}, s.nameAr), h('small', { dir: 'ltr' }, s.name, pinyin(s.py), sayLine(s.name, lang, s.py))) : h('span', {}, s.name), h('small', { dir: 'ltr' }, s.kind === 'numbers' ? '0 → 100 000' : String(s.items.length))));
     const sit = situationsTile(lang); // «مواقف» (owner 2026-12-02): everyday dialogues; only for a language that has situations
     // «مواقف» is shown FIRST and highlighted (owner 2026-12-03): a gold glowing tile with a tag, not the last tile on the page
     if (sit) tiles.unshift(h('button', { class: 'lw-tile lw-lsec lw-feat', 'aria-label': sit.name, onclick: () => { sh.sound.play('tap'); openSituations(this, lang); } },
@@ -748,7 +749,7 @@ class Game {
     // sign of the kind of sentence (look, find, where...). Never a picture that does not belong to the word.
     const box = (n, ic) => { const b = h('div', { class: 'lw-exbox' }, h('i', {}, ic || '💡')); const img = new Image(); img.alt = ''; let second = false; img.onload = () => { b.replaceChildren(img); }; img.onerror = () => { if (!second) { second = true; img.src = `${sh.base}../art/ex_${slug}.webp`; } }; img.src = `${sh.base}../art/ex_${slug}_${n}.webp`; return b; };
     const rows = list.map((e, i) => {
-      const main = h('span', { class: 'lw-exmain', dir: lang === 'ar' ? 'rtl' : 'ltr' }, ...hl(e[lang], it.label));
+      const main = h('span', { class: 'lw-exmain', dir: lang === 'ar' ? 'rtl' : 'ltr' }, ...hl(e[lang], it.label), sayLine(e[lang], lang));
       const sub = lang !== 'ar' && e.ar ? h('small', { class: 'lw-exar', dir: 'rtl' }, ...hl(e.ar, it.arSay && it.arSay[0] ? it.arSay[0].t : '')) : null;
       return h('button', { class: 'lw-exrow', 'aria-label': `${label} ${i + 1}`, onclick: (ev) => {
         ev.stopPropagation(); sh.sound.play('tap'); rows.forEach((r, j) => r.classList.toggle('on', j === i));
@@ -853,12 +854,12 @@ class Game {
         sh.soundBtn()),
       isNum ? h('div', { class: 'lw-lbignum', dir: 'ltr', style: `font-size:calc(var(--u)*${it.label.length <= 3 ? 24 : it.label.length <= 5 ? 19 : 14})` }, it.label) : null,
       !isNum && it.display === 'text' ? h('div', { class: 'lw-lbignum', dir: lang === 'ar' ? 'rtl' : 'ltr', style: `font-size:calc(var(--u)*${it.fs || Math.max(7, Math.min(22, 70 / Math.max(3, it.text.length)))})` }, it.text) : null,
-      it.caption ? h('div', { class: 'lw-lcap', dir: lang === 'ar' ? 'rtl' : 'ltr' }, it.caption) : null,
+      it.caption ? h('div', { class: 'lw-lcap', dir: lang === 'ar' ? 'rtl' : 'ltr' }, it.caption, sayLine(it.caption, lang)) : null,
       this._exampleButton(it, lang),
       h('button', { class: 'lw-lhit', 'aria-label': 'next', onclick: () => go(1) }),
       h('div', { class: `lw-lbar${lang === 'ar' ? '' : ' ltr'}` },
         h('button', { class: 'lw-lnav', 'aria-label': 'previous', disabled: first || null, onclick: () => go(-1) }, lang === 'ar' ? '▶' : '◀'),
-        h('div', { class: 'lw-lsign' }, h('b', {}, it.label, pinyin(it.py)), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
+        h('div', { class: 'lw-lsign' }, h('b', {}, it.label, pinyin(it.py), it.caption ? null : sayLine((it.say && it.say[0] && it.say[0].t) || it.label, lang, it.py)), h('button', { class: 'lw-again', 'aria-label': 'again', onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); say(); } }, '🔊')),
         h('button', { class: 'lw-lnav go', 'aria-label': 'next', onclick: () => go(1) }, lang === 'ar' ? '◀' : '▶')));
     this.owl.act('cheer');
     this.owl.look(0);
@@ -1251,7 +1252,7 @@ class Game {
     // a listening round hides the written word, but only when the word can really be heard
     const ear = !!(r.ear && !this.sh.sound.muted && this.sh.voice && r.sayOnly && this.sh.voice.has(this.sh.voice._item(r.sayOnly[0])));
     if (ear) this.signText.replaceChildren(`👂 ${EAR_Q}`);
-    else this.signText.replaceChildren(...[r.prompt, pinyin(r.py)].filter(Boolean));
+    else this.signText.replaceChildren(...[r.prompt, pinyin(r.py), r.mute ? null : sayLine(r.prompt, this._lang(), r.py)].filter(Boolean));
     this.sign.classList.toggle('lw-wrap', r.prompt.length > 18); // a long written sentence takes two lines instead of being cut
     // a reading round says nothing before the answer, so it has no listen button
     const again = this.sign.querySelector('.lw-again');
@@ -1341,6 +1342,7 @@ ead) also reads every choice aloud, one after the other, and the choice being re
     this.signText.textContent = r.reward ? (r.arWord ? `${r.reward}  ·  ${r.arWord}` : r.reward) : phrase;
     // Chinese: the pinyin of the word under the line, with its hanzi so it is clear what it spells
     if (r.py) this.signText.append(pinyin(r.reward ? `${r.word} ${r.py}` : r.py));
+    if (r.reward) { const said = sayLine(r.reward, r.lang, r.py ? r.py : undefined); if (said) this.signText.append(said); }
     this.signText.style.direction = (r.lang === 'en' || r.lang === 'de' || r.lang === 'fr' || r.lang === 'it' || r.lang === 'zh') && r.reward ? 'ltr' : '';
     this.signIcon.textContent = '⭐';
     // the sentence after a right answer is often longer than the question: it takes two lines instead of ending in «…»

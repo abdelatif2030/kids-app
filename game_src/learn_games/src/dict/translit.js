@@ -70,7 +70,7 @@ const DE = [
 const FR_WORDS = {
   est: 'إيه', et: 'إيه', es: 'إيه', les: 'ليه', des: 'ديه', mes: 'ميه', tes: 'تيه', ses: 'سيه', ces: 'سيه', je: 'چو', le: 'لو', de: 'دو', me: 'مو', te: 'تو',
   se: 'سو', ne: 'نو', ce: 'سو', que: 'كو', un: 'أن', une: 'أون', tu: 'تيو', très: 'تريه', monsieur: 'مسيو', femme: 'فام', suis: 'سوي', oui: 'وي',
-  au: 'أو', aux: 'أو', eau: 'أو', yeux: 'يو', fils: 'فيس', plus: 'بليو', tout: 'تو', nous: 'نو', vous: 'ڤو', ils: 'إيل', elles: 'إيل', j: 'چ',
+  au: 'أو', aux: 'أو', eau: 'أو', yeux: 'يو', e: 'أو', é: 'إيه', fils: 'فيس', plus: 'بليو', tout: 'تو', nous: 'نو', vous: 'ڤو', ils: 'إيل', elles: 'إيل', j: 'چ',
 };
 
 const nasalEnd = (w, i, m) => !/^[aeiouyéèêâîôûnm]/.test(w.slice(i + m.length));
@@ -131,7 +131,12 @@ export function pinyinToArabic(pinyin) {
   return words.map((w) => (w.match(SYLLABLE) || []).map(syllable).join('')).filter(Boolean).join(' ');
 }
 
+// the names of the English letters («letter a» must not be read as the article «a»)
+const EN_LETTERS = 'إيه بي سي دي إي إف چي إيتش آي چيه كيه إل إم إن أو بي كيو آر إس تي يو ڤي دَبليو إكس واي زد'.split(' ');
+
 function english(text) {
+  const letter = /^letter ([a-z])[.!]?$/i.exec(String(text).trim());
+  if (letter) return `ليتر ${EN_LETTERS[letter[1].toLowerCase().charCodeAt(0) - 97]}`;
   const out = [];
   for (const w of String(text).toLowerCase().replace(/’/g, "'").match(/[a-z]+(?:'[a-z]+)?/g) || []) {
     const said = EN_WORDS.get(w);
@@ -142,8 +147,8 @@ function english(text) {
 }
 
 const HAN = /[\u3400-\u9fff]/;
-// characters of the app's sentences that no dictionary word teaches
-const EXTRA = { 恤: 'xù', 性: 'xìng', 超: 'chāo', 烦: 'fán', 肩: 'jiān', 就: 'jiù', 功: 'gōng', 断: 'duàn', 胜: 'shèng', 匹: 'pǐ' };
+// characters of the app's sentences and learning worlds that no dictionary word teaches
+const EXTRA = { 恤: 'xù', 性: 'xìng', 超: 'chāo', 烦: 'fán', 肩: 'jiān', 就: 'jiù', 功: 'gōng', 断: 'duàn', 胜: 'shèng', 匹: 'pǐ', 靛: 'diàn', 菱: 'líng', 猩: 'xīng', 鬣: 'liè', 蜥: 'xī', 霸: 'bà', 腕: 'wàn', 蜻: 'qīng', 蜓: 'tíng', 烈: 'liè', 舌: 'shé', 铛: 'dāng', 棵: 'kē', 蝎: 'xiē', 蜴: 'yì', 鸲: 'qú', 橇: 'qiāo', 郁: 'yù', 栽: 'zāi', 锚: 'máo', 蛤: 'gé', 蜊: 'lí', 彗: 'huì', 盾: 'dùn', 腾: 'téng', 盏: 'zhǎn', 浣: 'huàn', 鹈: 'tí', 鹕: 'hú', 鹳: 'guàn', 蚱: 'zhà', 蜢: 'měng', 鱿: 'yóu', 眉: 'méi', 靴: 'xuē', 务: 'wù', 莎: 'shā', 锦: 'jǐn', 汉: 'hàn', 卧: 'wò', 瀑: 'pù' };
 let charMap = null;
 let charMapFor = null;
 
