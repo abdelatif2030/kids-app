@@ -340,7 +340,7 @@ class Game {
     this._clearHaz();
     this.sound.setMode('menu');
     this.paused = false;
-    this.layer.replaceChildren();
+    this.layer.replaceChildren(); this.layer.classList.add('menu');
     this._hud();
     // Base-camp hub: three peak tabs, the selected peak's courses, and a camp strip whose
     // stamps are all derived from the existing save (best places + crystal total) — no new fields.
@@ -382,7 +382,7 @@ class Game {
     this.sound.setMode('race');
     this.streak = 0;
     this.lastCrystalT = -9;
-    for (const n of [...this.layer.querySelectorAll('.sr-logo-wrap,.sr-chips,.sr-peaks,.sr-easy,.sr-exit')]) n.remove();
+    this.layer.classList.remove('menu'); for (const n of [...this.layer.querySelectorAll('.sr-logo-wrap,.sr-chips,.sr-peaks,.sr-easy,.sr-exit')]) n.remove();
     this._big(num(3), 'count');
     this.sound.play('count');
   }

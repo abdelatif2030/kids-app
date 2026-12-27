@@ -74,6 +74,7 @@ export const CSS = `
 .sr-peaks{position:absolute;top:calc(var(--u)*43);left:calc(var(--u)*4);display:flex;gap:calc(var(--u)*1.2);flex-wrap:nowrap;pointer-events:auto;max-width:96%}
 .sr-chip.peak{font-size:calc(var(--u)*2.9);padding:calc(var(--u)*.7) calc(var(--u)*1.8);min-height:44px;white-space:nowrap}
 .sr-camp{display:flex;flex-wrap:wrap;gap:calc(var(--u)*.6) calc(var(--u)*2.2);background:rgba(40,46,80,.78);border:calc(var(--u)*.4) solid rgba(255,255,255,.4);border-radius:calc(var(--u)*3);padding:calc(var(--u)*1) calc(var(--u)*2.4);font-weight:900;font-size:calc(var(--u)*3.1);color:#fff;max-width:calc(var(--u)*80)}
+.sr-layer.menu .sr-cards,.sr-layer.menu .sr-track,.sr-layer.menu .sr-clock,.sr-layer.menu .sr-hearts{visibility:hidden}
 .sr-easy{position:absolute;top:calc(var(--u)*40.5);left:calc(var(--u)*4);font-weight:900;font-size:calc(var(--u)*3.4);color:#2a3a6a}
 .sr-drag{position:absolute;left:50%;top:64%;transform:translateX(-50%);background:rgba(40,46,80,.78);border:calc(var(--u)*.4) solid rgba(255,255,255,.4);color:#fff;font-weight:900;font-size:min(calc(var(--u)*3.6),20px);border-radius:999px;padding:calc(var(--u)*1.2) calc(var(--u)*4);white-space:nowrap;display:flex;align-items:center;gap:calc(var(--u)*1.6);letter-spacing:.03em}
 .sr-hand{font-size:calc(var(--u)*6);animation:sr-hand 1.4s ease-in-out infinite}
