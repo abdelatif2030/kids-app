@@ -83,20 +83,23 @@ class Game {
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch * 0.62) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
+    // sideways phone: the hand moves to a column on the right, so the arena gets the whole height
+    this.land = this.cw > this.ch * 1.35; this.root.classList.toggle('cb-land', this.land);
     this._proj();
   }
 
   _proj() {
     const cw = this.cw; const ch = this.ch;
     const topH = this.topEl ? this.topEl.offsetTop + this.topEl.offsetHeight : ch * 0.14;
-    const botH = this.botEl ? this.botEl.offsetHeight : ch * 0.27;
+    const botH = this.botEl ? (this.land ? 4 : this.botEl.offsetHeight) : ch * (this.land ? 0.06 : 0.27);
+    const sideW = this.land ? (this.botEl ? this.botEl.offsetWidth : cw * 0.26) : 0;
     const rt = topH + 4; const rb = ch - botH - 2;
     const farY = rt + Math.max(36, (rb - rt) * 0.1);
     const nearY = rb - Math.max(10, (rb - rt) * 0.035);
-    this.Zf = 1.85; this.cx = cw / 2;
+    this.Zf = 1.85; this.cx = (cw - sideW) / 2;
     this.k = (nearY - farY) / (1 - 1 / this.Zf);
     this.hor = nearY - this.k;
-    this.sNear = Math.min((cw / 2 - 4) / 5, ((nearY - farY) / 16) * 1.45);
+    this.sNear = Math.min(((cw - sideW) / 2 - 4) / 5, ((nearY - farY) / 16) * 1.45);
     this.nearY = nearY; this.farY = farY;
     this._bakeBg(this.duel ?? null); // Sweep B fix: _proj runs on every resize — rebake the CURRENT duel's arena, not the classic one
   }
@@ -189,6 +192,9 @@ class Game {
     document.addEventListener('visibilitychange', this._onVis);
   }
 
+  /** True when a screen point is off the card hand (so a card can be dropped there). */
+  _outsideHand(x, y) { const b = this.botEl.getBoundingClientRect(); return this.land ? x < b.left : y < b.top; }
+
   _world(cx, cy, lift) { const r = this.cv.getBoundingClientRect(); return this.inv(cx - r.left, cy - r.top - lift); }
 
   _cardDown(e, slot) {
@@ -205,7 +211,7 @@ class Game {
     if (!id) { this.infoEl.classList.remove('show'); return; }
     const c = CARDS[id]; const ty = c.type === 'spell' ? 'tSpell' : id === 'turret' ? 'tBuild' : 'tUnit';
     this.infoEl.replaceChildren(h('b', {}, I.t(id)), h('i', {}, I.t(ty)), h('span', {}, I.t('d_' + id)));
-    this.infoEl.style.bottom = `${this.botEl.offsetHeight + 8}px`;
+    this.infoEl.style.bottom = `${this.land ? 8 : this.botEl.offsetHeight + 8}px`;
     this.infoEl.classList.add('show');
   }
   _cardMove(e) {
@@ -220,14 +226,14 @@ class Game {
     if (cancel || this.mode !== 'play') return;
     if (!d.moved) { this.sel = this.sel === d.slot ? -1 : d.slot; return; }
     const r = this.cv.getBoundingClientRect();
-    const over = e.clientY < this.botEl.getBoundingClientRect().top && e.clientY > r.top;
+    const over = this._outsideHand(e.clientX, e.clientY) && e.clientY > r.top;
     if (!over) return;
     const [x, y] = this._world(e.clientX, e.clientY, d.touch ? 40 : 0);
     this._tryPlay(d.slot, x, y);
   }
   _ghost() {
     const d = this.drag; const gh = this.ghostEl;
-    const over = d.moved && d.y < this.botEl.getBoundingClientRect().top;
+    const over = d.moved && this._outsideHand(d.x, d.y);
     gh.style.display = d.moved && !over ? 'block' : 'none';
     const r = this.root.getBoundingClientRect();
     gh.style.left = `${d.x - r.left}px`; gh.style.top = `${d.y - r.top - 30}px`;
@@ -471,7 +477,7 @@ class Game {
       const show = this.hintOn || this.sel >= 0;
       this.hintEl.classList.toggle('show', show);
       this.hintEl.lastChild.textContent = this.sel >= 0 ? I.t('hintTap') : I.t('hint');
-      this.hintEl.style.bottom = `${this.botEl.offsetHeight + 8}px`;
+      this.hintEl.style.bottom = `${this.land ? 8 : this.botEl.offsetHeight + 8}px`;
     }
   }
 
@@ -588,7 +594,7 @@ class Game {
     const id = dr ? dr.id : null;
     if (!id) return;
     const rect = this.cv.getBoundingClientRect();
-    if (dr.y >= this.botEl.getBoundingClientRect().top || dr.y < rect.top) return;
+    if (!this._outsideHand(dr.x, dr.y) || dr.y < rect.top) return;
     const [x, y] = this._world(dr.x, dr.y, dr.touch ? 40 : 0);
     const b = this.battle; const c = CARDS[id];
     const ok = b.zoneOk(id, x, y) && b.energy >= c.cost;
@@ -734,6 +740,9 @@ const CSS = `
 .cb-energy.full b{animation:cbfull .6s infinite alternate}
 .cb-energy.flash{animation:cbflash .4s}
 .cb-energy .seg{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(10% - 2px),rgba(0,0,0,.65) calc(10% - 2px),rgba(0,0,0,.65) 10%)}
+.cb-land .cb-bot{left:auto;top:0;width:27%;justify-content:center;border-top:0;border-left:calc(var(--u)*.3) solid rgba(120,150,255,.45);background:rgba(10,4,40,.92);padding:calc(var(--u)*2)}
+.cb-land .cb-hand{flex-wrap:wrap}.cb-land .cb-c{flex:0 1 46%;max-height:38vh}
+.cb-land .cb-topw{right:27%}.cb-land .cb-pausebtn{right:auto;left:calc(var(--u)*3)}.cb-land .cb-banner{right:27%}.cb-land .cb-hint,.cb-land .cb-duelpill{left:36.5%}
 .cb-hand{display:flex;justify-content:center;gap:calc(var(--u)*1.6)}
 .cb-c{flex:0 1 min(24%,calc(var(--u)*30));position:relative;aspect-ratio:.82;min-width:0;border-radius:calc(var(--u)*2.6);background:linear-gradient(180deg,#3d2c92,#170c4c);border:calc(var(--u)*.55) solid #6a8aff;box-shadow:0 0 calc(var(--u)*2) rgba(80,120,255,.45);touch-action:none;cursor:grab;overflow:hidden;-webkit-user-select:none;user-select:none}
 .cb-c canvas{position:absolute;left:6%;top:4%;width:88%;height:auto;pointer-events:none}
