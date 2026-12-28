@@ -47,6 +47,15 @@ export const DEEP_LAYERS = [
 ];
 export const deepFor = (id) => DEEP_LAYERS.find((d) => d.id === id) || null;
 
+/** The hidden room's own painted place (art the five games already ship); the felucca keeps its sunset colours. */
+const DEEP_ART = { dress: 'little_princess_dress/art/bgp_6.webp', salon: 'little_salon/art/bgp_4.webp', pet: 'baby_and_pet/art/bgp_6.webp', cupcake: 'little_princess_dress/art/bg_garden_tea.webp', garden: 'butterfly_garden/art/bg_garden2.webp' };
+export const deepBackdrop = (base, def) => {
+  const art = DEEP_ART[def.id];
+  if (!art) return `background:linear-gradient(180deg,${def.sky[0]},${def.sky[1]})`;
+  // a veil of the room's colour on top keeps the white title readable
+  return `background:linear-gradient(180deg,${def.sky[0]} 0,${def.sky[0]}b0 24%,${def.sky[1]}22 60%),url(${base}../${art}) center bottom/cover no-repeat,${def.sky[1]}`;
+};
+
 /** Where the «More inside» pill may sit inside a room (Certification Sweep D).
  * The pill is the world's own overlay, but every room lays out its own buttons
  * differently (garden seed tray along the bottom, party guest slots bottom-left,
@@ -293,7 +302,7 @@ class World {
     const openText = DEEP_VOICE[openStem];
     if (openText) { this.voice.unlock(); this.voice.playClip(openStem, this.en ? openText[1] : openText[0]); }
     const room = new DeepRoom(def);
-    const el = h('div', { class: 'gw-deep', 'data-deep-layer': level.id, style: `background:linear-gradient(180deg,${def.sky[0]},${def.sky[1]})` });
+    const el = h('div', { class: 'gw-deep', 'data-deep-layer': level.id, style: deepBackdrop(this.base, def) });
     const done = h('div', { class: 'gw-deep-done' });
     const sub = h('div', { class: 'gw-deep-sub' }, '');
     const paint = () => { sub.textContent = this.en ? `Found ${room.foundCount} of ${def.spots.length}` : `لقيتي ${room.foundCount} من ${def.spots.length}`; };
