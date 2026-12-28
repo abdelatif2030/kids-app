@@ -287,7 +287,7 @@ class Game {
     this.bossBar = h('div', { class: 'ta-boss' }, h('span', {}, '👹 ', I.t('boss')), h('div', { class: 'ta-hp' }, this.bossFill = h('b')), this.bossNum = h('span', {}, ''));
     this.mini = null; // the original video has no minimap
     this.layer.append(h('div', { class: 'ta-top' }, pause, h('div', { class: 'ta-pill small' }, this.goalEl = h('span', {}, I.t('g_gate'))), h('div', { style: 'display:flex;gap:calc(var(--u)*1.2)' }, h('div', { class: 'ta-pill' }, this.coinEl), h('span', { style: 'display:none' }, this.armyEl))), this.bossBar);
-    this.hintEl = h('div', { class: 'ta-hint', style: 'top:calc(var(--u)*24)' }); this.layer.append(this.hintEl); this._soundPill();
+    this.hintEl = h('div', { class: 'ta-hint', style: 'top:auto;bottom:calc(var(--u)*5)' }); this.layer.append(this.hintEl); this._soundPill();
     this.hideBoss(); const lvName = I.getLang() === 'en' ? LEVELS[i].name[1] : LEVELS[i].name[0]; this.hint(`${lvName} · ${I.t(`h${Math.min(8, i + 1)}`)}`, 5000);
     for (const e of this.labels.values()) this.layer.append(e);
     this.capLab = h('div', { class: 'ta-lab me plain' }); this.layer.append(this.capLab);
