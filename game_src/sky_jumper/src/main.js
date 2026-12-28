@@ -175,6 +175,7 @@ class Game {
     const Y = (y) => H - (y - cam) * sy - H * 0.1;
     const zi = zoneIndexAt(midH);
     this._dress(g, ZONES[zi].dress, Wd, H, cam, sy);
+    this._land(g, Wd, H, cam, sy, zi);
     // soft clouds drifting down slowly (parallax) — faint in the night/space zones
     g.fillStyle = zi >= 6 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.85)';
     for (let i = 0; i < 7; i++) {
@@ -220,6 +221,38 @@ class Game {
 
   /** Code-drawn dressing per height zone — fixed-count loops, deterministic positions from
    *  the camera (parallax like the clouds), no allocations and no per-frame rebuilds. */
+  /** The neighbourhood below the climb: a far Nile with palms, then houses with lit windows. It sinks away as the
+   *  hero goes up (two parallax layers) and dims in the night zones. Pure drawing, no gameplay. */
+  _land(g, Wd, H, cam, sy, zi) {
+    const R = Math.min(Wd, H); const night = zi >= 6;
+    const far = H * 0.86 + cam * sy * 0.05; const near = H * 0.95 + cam * sy * 0.14;
+    if (far - R * 0.3 < H) {
+      g.fillStyle = night ? 'rgba(70,80,140,.55)' : 'rgba(120,165,215,.45)';
+      g.beginPath(); g.moveTo(0, H); g.lineTo(0, far);
+      for (let x = 0; x <= Wd; x += Wd / 24) g.lineTo(x, far - R * 0.05 - Math.sin(x * 0.013) * R * 0.04);
+      g.lineTo(Wd, H); g.fill();
+      for (let i = 0; i < 9; i++) { // palms on the far bank
+        const x = ((i * 137 + 40) % 1000) / 1000 * Wd; const y = far - R * 0.05; const s = R * (0.05 + (i % 3) * 0.012);
+        g.strokeStyle = night ? '#2a3060' : '#5a86b4'; g.lineWidth = s * 0.14; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + s * 0.2, y - s * 0.7, x + s * 0.1, y - s * 1.3); g.stroke();
+        for (let k = 0; k < 5; k++) { const a = Math.PI * (1.05 + k * 0.22); g.beginPath(); g.moveTo(x + s * 0.1, y - s * 1.3); g.quadraticCurveTo(x + s * 0.1 + Math.cos(a) * s * 0.5, y - s * 1.6 + Math.sin(a) * s * 0.2, x + s * 0.1 + Math.cos(a) * s * 0.85, y - s * 1.2 + Math.sin(a) * s * 0.25); g.stroke(); }
+      }
+    }
+    if (near - R * 0.34 > H) return;
+    const walls = night ? ['#4a4478', '#57427a', '#3e4a7e'] : ['#ffd9a0', '#ffc0a8', '#bfe0c8', '#f6e3b4', '#c9d4f4'];
+    let x = -R * 0.04; let i = 0;
+    while (x < Wd) {
+      const w = R * (0.14 + ((i * 7) % 5) * 0.022); const hh = R * (0.09 + ((i * 11) % 4) * 0.034); const top = near - hh;
+      g.fillStyle = walls[i % walls.length]; g.fillRect(x, top, w, H - top + 2);
+      g.fillStyle = 'rgba(0,0,0,.14)'; g.fillRect(x, top, w, R * 0.012); g.fillRect(x + w - R * 0.012, top, R * 0.012, H - top);
+      for (let wx = x + w * 0.16; wx < x + w * 0.8; wx += w * 0.3) for (let wy = top + R * 0.028; wy < Math.min(H, top + hh + R * 0.05); wy += R * 0.045) {
+        g.fillStyle = night ? ((Math.floor(wx + wy) % 3) ? '#ffd86a' : '#2a2a50') : '#6fa6d8'; g.fillRect(wx, wy, w * 0.14, R * 0.026);
+      }
+      if (i % 3 === 0) { g.strokeStyle = night ? '#8a86c0' : '#7a5a40'; g.lineWidth = R * 0.006; g.beginPath(); g.moveTo(x + w * 0.5, top); g.lineTo(x + w * 0.5, top - R * 0.05); g.moveTo(x + w * 0.35, top - R * 0.04); g.lineTo(x + w * 0.65, top - R * 0.04); g.stroke(); }
+      else if (i % 3 === 1) { g.fillStyle = night ? '#6a66a0' : '#e8a860'; g.beginPath(); g.arc(x + w * 0.5, top, w * 0.2, Math.PI, 0); g.fill(); }
+      x += w + R * 0.008; i++;
+    }
+  }
+
   _dress(g, dress, Wd, H, cam, sy) {
     const t = this.clock; const R = Math.min(Wd, H);
     const star = (n, seed) => { g.fillStyle = '#fff'; for (let i = 0; i < n; i++) { const x = ((i * 173 + seed * 97) % 997) / 997 * Wd; const y = ((i * 149 + seed * 61) % 613) / 613 * H; const tw = 0.45 + 0.55 * Math.abs(Math.sin(t * 1.7 + i * 1.3)); g.globalAlpha = tw; g.beginPath(); g.arc(x, y, 1.6 + (i % 3), 0, 6.3); g.fill(); } g.globalAlpha = 1; };
