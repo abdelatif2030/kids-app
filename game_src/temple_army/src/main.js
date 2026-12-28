@@ -31,6 +31,34 @@ const S = {
 const I = makeI18n(S);
 const NOSND = { play() {} };
 
+/** Carved sandstone: courses of blocks and a band of temple signs. Near white, so each theme's wall colour tints it. */
+let wallTex = null;
+function wallTexture() {
+  if (wallTex) return wallTex;
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f4efe6'; g.fillRect(0, 0, 256, 256);
+  for (let row = 0; row < 4; row++) {
+    const y = row * 64;
+    g.fillStyle = 'rgba(120,80,40,.34)'; g.fillRect(0, y, 256, 4);
+    g.fillStyle = 'rgba(255,255,255,.7)'; g.fillRect(0, y + 4, 256, 3);
+    for (let x = row % 2 ? 40 : 0; x < 256; x += 96) if (row !== 1) { g.fillStyle = 'rgba(120,80,40,.3)'; g.fillRect(x, y, 4, 64); }
+  }
+  g.strokeStyle = 'rgba(110,66,28,.55)'; g.lineWidth = 5; g.lineCap = 'round';
+  for (let i = 0; i < 4; i++) {
+    const x = 32 + i * 64; const y = 96; g.beginPath();
+    if (i === 0) { g.ellipse(x, y - 12, 9, 12, 0, 0, 6.3); g.moveTo(x, y); g.lineTo(x, y + 22); g.moveTo(x - 14, y + 4); g.lineTo(x + 14, y + 4); } // ankh
+    else if (i === 1) { g.ellipse(x, y + 4, 20, 9, 0, 0, 6.3); g.moveTo(x + 4, y + 4); g.arc(x, y + 4, 4, 0, 6.3); g.moveTo(x, y + 14); g.lineTo(x - 8, y + 24); } // eye
+    else if (i === 2) { g.arc(x, y + 6, 12, 0, 6.3); for (let k = 0; k < 8; k++) { g.moveTo(x + Math.cos(k * 0.785) * 17, y + 6 + Math.sin(k * 0.785) * 17); g.lineTo(x + Math.cos(k * 0.785) * 23, y + 6 + Math.sin(k * 0.785) * 23); } } // sun
+    else { for (let k = 0; k < 3; k++) { g.moveTo(x - 18, y - 8 + k * 14); g.lineTo(x - 6, y - 15 + k * 14); g.lineTo(x + 6, y - 8 + k * 14); g.lineTo(x + 18, y - 15 + k * 14); } } // water
+    g.stroke();
+  }
+  wallTex = new THREE.CanvasTexture(c);
+  wallTex.colorSpace = THREE.SRGBColorSpace;
+  wallTex.anisotropy = 4;
+  return wallTex;
+}
+
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
@@ -111,7 +139,7 @@ class Game {
       let edge = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!at(x + dx, y + dy)) edge = true;
       if (edge) tiles.push([x, y]);
     }
-    const wm = new THREE.InstancedMesh(Art.geo.box, new THREE.MeshLambertMaterial({ color: 0xffffff }), tiles.length);
+    const wm = new THREE.InstancedMesh(Art.geo.box, new THREE.MeshLambertMaterial({ color: 0xffffff, map: wallTexture() }), tiles.length);
     const cm = new THREE.InstancedMesh(Art.geo.box, new THREE.MeshLambertMaterial({ color: 0xffffff }), tiles.length);
     const o = new THREE.Object3D(); const col = new THREE.Color();
     tiles.forEach(([x, y], i) => {
@@ -599,6 +627,7 @@ const TA_CSS = `
 .ta-pill.small{font-size:calc(var(--u)*3.2)}.ta-pill.army{background:linear-gradient(180deg,#2a7ae8,#12409a)}
 .ta-coinpill{position:absolute;top:calc(var(--u)*2.5);right:calc(var(--u)*3);pointer-events:none}
 .ta-boss{position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*6);top:calc(var(--u)*15);display:none;align-items:center;gap:calc(var(--u)*1.5);direction:ltr;font-weight:900;font-size:calc(var(--u)*3.6);text-shadow:0 0 4px #000}
+@media (orientation:landscape){.ta-hint{top:auto!important;bottom:calc(var(--u)*5)}}
 .ta-hp{flex:1;height:calc(var(--u)*3);background:rgba(0,0,0,.5);border:calc(var(--u)*.4) solid #fff;border-radius:99px;overflow:hidden}.ta-hp b{display:block;height:100%;background:linear-gradient(180deg,#ff6a5a,#c8302a)}
 .ta-lab{position:absolute;left:0;top:0;pointer-events:none;font-weight:900;font-size:calc(var(--u)*4.2);padding:calc(var(--u)*.2) calc(var(--u)*2.2);border-radius:99px;border:calc(var(--u)*.4) solid #fff;color:#fff;white-space:nowrap;display:none;text-shadow:0 1px 2px #000}
 .ta-lab.me{background:linear-gradient(180deg,#3a8af0,#12409a)}.ta-lab.me.plain{background:none;border:0;font-size:calc(var(--u)*6.4);-webkit-text-stroke:calc(var(--u)*.5) #0d2a55;paint-order:stroke fill;text-shadow:0 2px 3px rgba(0,0,0,.5)}.ta-lab.foe{background:linear-gradient(180deg,#e8483a,#8a1a12)}
