@@ -288,16 +288,27 @@ export function makeGolem() {
 }
 
 // ---------- scenery ----------
-export function makeTrees(W, H, rand) {
-  const g = new THREE.Group(); const trunk = new THREE.InstancedMesh(geo.cyl, M(0x5a3a1a), 70); const crown = new THREE.InstancedMesh(geo.low, M(0x3f9a4a), 70); const o = new THREE.Object3D(); let n = 0;
+export function makeTrees(W, H, rand) { // date palms around the temple
+  const g = new THREE.Group(); const N = 80; const LEAVES = 7;
+  const trunk = new THREE.InstancedMesh(geo.cyl, M(0x8a6a34), N);
+  const leaf = new THREE.InstancedMesh(new THREE.ConeGeometry(0.5, 1, 5), M(0xffffff), N * LEAVES);
+  const dates = new THREE.InstancedMesh(geo.low, M(0xc8641e), N);
+  const o = new THREE.Object3D(); const col = new THREE.Color(); let n = 0; let l = 0;
   const w = W * TILE; const h = H * TILE;
-  while (n < 70) {
-    const x = -14 + rand() * (w + 28); const z = -14 + rand() * (h + 28);
-    if (x > -9 && x < w + 9 && z > -9 && z < h + 9) continue;
-    const s = 0.6 + rand() * 0.6;
-    o.position.set(x, 2 * s, z); o.scale.set(0.8 * s, 4 * s, 0.8 * s); o.rotation.set(0, 0, 0); o.updateMatrix(); trunk.setMatrixAt(n, o.matrix);
-    o.position.set(x, 5 * s, z); o.scale.set(5 * s, 4 * s, 5 * s); o.updateMatrix(); crown.setMatrixAt(n, o.matrix);
-    crown.setColorAt(n, new THREE.Color(0x3f9a4a).offsetHSL((rand() - 0.5) * 0.06, 0, (rand() - 0.5) * 0.1)); n++;
+  while (n < N) {
+    const x = -16 + rand() * (w + 32); const z = -16 + rand() * (h + 32);
+    if (x > -3.5 && x < w + 3.5 && z > -3.5 && z < h + 3.5) continue;
+    const s = 0.75 + rand() * 0.55; const top = 6.4 * s; const turn = rand() * 6.28;
+    o.rotation.order = 'YXZ';
+    o.position.set(x, top / 2, z); o.scale.set(0.55 * s, top, 0.55 * s); o.rotation.set(0, 0, 0); o.updateMatrix(); trunk.setMatrixAt(n, o.matrix);
+    for (let f = 0; f < LEAVES; f++) {
+      const a = turn + (f / LEAVES) * Math.PI * 2; const droop = 0.3 + (f % 2) * 0.3; const len = 3.8 * s;
+      o.position.set(x + Math.sin(a) * Math.cos(droop) * len * 0.46, top - Math.sin(droop) * len * 0.46, z + Math.cos(a) * Math.cos(droop) * len * 0.46);
+      o.scale.set(1.3 * s, len, 0.25 * s); o.rotation.set(Math.PI / 2 + droop, a, 0); o.updateMatrix(); leaf.setMatrixAt(l, o.matrix);
+      leaf.setColorAt(l, col.set(f % 2 ? 0x2f8f34 : 0x52b440).offsetHSL((rand() - 0.5) * 0.04, 0, (rand() - 0.5) * 0.06)); l++;
+    }
+    o.position.set(x, top - 0.5 * s, z); o.scale.set(0.9 * s, 0.9 * s, 0.9 * s); o.rotation.set(0, 0, 0); o.updateMatrix(); dates.setMatrixAt(n, o.matrix);
+    n++;
   }
-  g.add(trunk, crown); return g;
+  g.add(trunk, leaf, dates); return g;
 }
