@@ -175,6 +175,34 @@ export class BakeryWorld {
     path.rotation.x = -Math.PI / 2;
     path.position.set(0, 0.015, 1.4);
     s.add(path);
+    this._meadow(grass.material);
+  }
+
+  /** Ground dressing: soft grass patches, tufts, flowers, pebbles and floor planks, so the yard is not one flat colour. */
+  _meadow() {
+    const s = this.scene;
+    const rnd = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
+    const free = (x, z, r) => z > -0.2 && !(Math.abs(x) < 1.4 && z < 4.6)
+      && !FIELDS.some((f) => Math.abs(x - f.x) < (f.cols * PLOT) / 2 + 0.5 + r && Math.abs(z - f.z) < (f.rows * PLOT) / 2 + 0.5 + r)
+      && !PADS.some((p) => Math.hypot(x - p.x, z - p.z) < 1.3 + r);
+    const flat = (r, color, x, z, y, sx = 1) => { const m = new THREE.Mesh(new THREE.CircleGeometry(r, 10), mat(color)); m.rotation.x = -Math.PI / 2; m.scale.x = sx; m.position.set(x, y, z); s.add(m); };
+    for (let i = 0; i < 70; i++) flat(0.6 + rnd(i) * 1.3, i % 2 ? 0x9dbf50 : 0xb7d46a, -15 + rnd(i + 1) * 30, -1 + rnd(i + 2) * 17, 0.002 + (i % 7) * 0.0006, 1.4);
+    const tuft = new THREE.ConeGeometry(0.07, 0.34, 4);
+    const petals = [0xff7a9a, 0xffd23a, 0xffffff, 0xc88aff];
+    let placed = 0;
+    for (let i = 0; i < 500 && placed < 130; i++) {
+      const x = -14 + rnd(i + 10) * 28; const z = -0.2 + rnd(i + 20) * 14;
+      if (!free(x, z, 0)) continue;
+      placed += 1;
+      if (i % 5 === 0) { // a little flower
+        for (let k = 0; k < 4; k++) flat(0.09, petals[i % petals.length], x + Math.cos((k * Math.PI) / 2) * 0.11, z + Math.sin((k * Math.PI) / 2) * 0.11, 0.03);
+        flat(0.07, 0xf2a51e, x, z, 0.034);
+      } else if (i % 11 === 0) flat(0.14 + rnd(i) * 0.12, 0xc9bfa6, x, z, 0.03, 1.3);
+      else for (let k = -1; k <= 1; k++) { const c = new THREE.Mesh(tuft, mat(k ? 0x7ea83a : 0x8fbd42)); c.position.set(x + k * 0.11, 0.15 - Math.abs(k) * 0.03, z + Math.abs(k) * 0.03); c.rotation.z = -k * 0.35; s.add(c); }
+    }
+    // plank lines on the shop floor and kerb stones along the street
+    for (let x = BOUNDS.x0 + 1.5; x < BOUNDS.x1; x += 1.5) s.add(box(0.05, 0.004, 6.4, mat(0xd9bb8c), x, 0.014, -3.6));
+    for (let x = -19; x < 20; x += 1.1) for (const z of [-11.35, -7.85]) s.add(box(0.95, 0.14, 0.28, mat(0xbda283), x, 0.07, z));
   }
 
   _shop() {
