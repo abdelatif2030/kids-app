@@ -1034,7 +1034,7 @@
 "s": "Heute ist Freitag."
 },
 {
-"ch": "Der januar",
+"ch": "Der Januar",
 "cat": "months",
 "ar": "يناير",
 "en": "der Januar",
@@ -1043,7 +1043,7 @@
 "s": "Es ist Januar."
 },
 {
-"ch": "Der februar",
+"ch": "Der Februar",
 "cat": "months",
 "ar": "فبراير",
 "en": "der Februar",
@@ -1052,7 +1052,7 @@
 "s": "Es ist Februar."
 },
 {
-"ch": "Der märz",
+"ch": "Der März",
 "cat": "months",
 "ar": "مارس",
 "en": "der März",
@@ -1061,7 +1061,7 @@
 "s": "Es ist März."
 },
 {
-"ch": "Der april",
+"ch": "Der April",
 "cat": "months",
 "ar": "أبريل",
 "en": "der April",
@@ -1070,7 +1070,7 @@
 "s": "Es ist April."
 },
 {
-"ch": "Der mai",
+"ch": "Der Mai",
 "cat": "months",
 "ar": "مايو",
 "en": "der Mai",
@@ -1079,7 +1079,7 @@
 "s": "Es ist Mai."
 },
 {
-"ch": "Der juni",
+"ch": "Der Juni",
 "cat": "months",
 "ar": "يونيو",
 "en": "der Juni",
@@ -1088,7 +1088,7 @@
 "s": "Es ist Juni."
 },
 {
-"ch": "Der juli",
+"ch": "Der Juli",
 "cat": "months",
 "ar": "يوليو",
 "en": "der Juli",
@@ -1097,7 +1097,7 @@
 "s": "Es ist Juli."
 },
 {
-"ch": "Der august",
+"ch": "Der August",
 "cat": "months",
 "ar": "أغسطس",
 "en": "der August",
@@ -1106,7 +1106,7 @@
 "s": "Es ist August."
 },
 {
-"ch": "Der september",
+"ch": "Der September",
 "cat": "months",
 "ar": "سبتمبر",
 "en": "der September",
@@ -1115,7 +1115,7 @@
 "s": "Es ist September."
 },
 {
-"ch": "Der oktober",
+"ch": "Der Oktober",
 "cat": "months",
 "ar": "أكتوبر",
 "en": "der Oktober",
@@ -1124,7 +1124,7 @@
 "s": "Es ist Oktober."
 },
 {
-"ch": "Der november",
+"ch": "Der November",
 "cat": "months",
 "ar": "نوفمبر",
 "en": "der November",
@@ -1133,7 +1133,7 @@
 "s": "Es ist November."
 },
 {
-"ch": "Der dezember",
+"ch": "Der Dezember",
 "cat": "months",
 "ar": "ديسمبر",
 "en": "der Dezember",
@@ -1142,7 +1142,7 @@
 "s": "Es ist Dezember."
 },
 {
-"ch": "Der sommer",
+"ch": "Der Sommer",
 "cat": "seasons",
 "ar": "الصيف",
 "en": "der Sommer",
@@ -1151,7 +1151,7 @@
 "s": "Es ist Sommer."
 },
 {
-"ch": "Der winter",
+"ch": "Der Winter",
 "cat": "seasons",
 "ar": "الشتا",
 "en": "der Winter",
@@ -1160,7 +1160,7 @@
 "s": "Es ist Winter."
 },
 {
-"ch": "Der frühling",
+"ch": "Der Frühling",
 "cat": "seasons",
 "ar": "الربيع",
 "en": "der Frühling",
@@ -1169,7 +1169,7 @@
 "s": "Es ist Frühling."
 },
 {
-"ch": "Der herbst",
+"ch": "Der Herbst",
 "cat": "seasons",
 "ar": "الخريف",
 "en": "der Herbst",
@@ -1178,7 +1178,7 @@
 "s": "Es ist Herbst."
 },
 {
-"ch": "Der morgen",
+"ch": "Der Morgen",
 "cat": "parts of the day",
 "ar": "الصبح",
 "en": "der Morgen",
@@ -1187,7 +1187,7 @@
 "s": "Guten Morgen!"
 },
 {
-"ch": "Der mittag",
+"ch": "Der Mittag",
 "cat": "parts of the day",
 "ar": "الضهر",
 "en": "der Mittag",
@@ -1196,7 +1196,7 @@
 "s": "Es ist Mittag."
 },
 {
-"ch": "Der abend",
+"ch": "Der Abend",
 "cat": "parts of the day",
 "ar": "المسا",
 "en": "der Abend",
@@ -1205,7 +1205,7 @@
 "s": "Guten Abend!"
 },
 {
-"ch": "Die nacht",
+"ch": "Die Nacht",
 "cat": "parts of the day",
 "ar": "الليل",
 "en": "die Nacht",
@@ -3671,7 +3671,8 @@
 "s": "Das sind Körner."
 },
 {
-"thing": "x_caterpillar", "ar": "حشرة",
+"thing": "x_caterpillar",
+"ar": "حشرة",
 "cat": "animal foods",
 "en": "das Insekt",
 "eng": "insect",

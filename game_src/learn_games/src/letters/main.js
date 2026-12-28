@@ -406,6 +406,7 @@ class Game {
     hit.position.set(0.2, 0.9, 0);
     g.add(glow, hit);
     const home = this._home(new THREE.Vector3(), i, n, !!(this.play && this.play.cur && this.play.cur.memory)); // two rows, kept behind the question picture
+    if (o.kind === 'letter' && String(o.ch).length > 2 && n >= 3 && i % 2 === 0 && !this.play?.cur?.memory) home.y += 1.15; // words on cards: the back row floats higher, so no word hides behind another
     g.position.copy(HAND);
     g.scale.setScalar(0.01);
     this.st.add(g);

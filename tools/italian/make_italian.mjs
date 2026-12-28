@@ -42,6 +42,7 @@ EN.forEach((e, i) => {
   else if (g === 'A') row.s = `Sono ${w}.`;
   else if (e.n !== undefined || g === '-') row.s = `${cap(w)}!`;
   if (e.cat.startsWith('numbers') || e.cat.startsWith('tens')) row.s = `${cap(w)}!`;
+  if (e.ch && g !== 'L') row.ch = cap(row.w); // a word written on a card shows the Italian word, never the English one it was copied from
   rows.push({ ...row, _g: g });
 });
 const clean = rows.map(({ _g, ...r }) => r);
