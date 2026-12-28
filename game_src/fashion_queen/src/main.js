@@ -283,8 +283,8 @@ class Game {
 
   /** Doll metrics for a rectangle: scale, centre x, y of the head top. */
   dollFit(rect, tall = 228) {
-    const s = Math.min((rect.h * 0.93) / tall, (rect.w * 0.47) / 72);
-    return { s, cx: rect.x + rect.w / 2, y0: rect.y + rect.h * 0.035 + 12 * s };
+    const s = Math.min((rect.h * 0.83) / tall, (rect.w * 0.47) / 72);
+    return { s, cx: rect.x + rect.w / 2, y0: rect.y + rect.h * 0.02 + 18 * s };
   }
   /** Draw the doll with a free rotation angle (radians; the other half of the turn shows it mirrored). */
   paintDoll(c, cx, y0, s, look, t0, o = {}) {
