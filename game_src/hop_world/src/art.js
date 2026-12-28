@@ -109,7 +109,8 @@ export function drawBackground(g, world, W, H, camX, ts, gy, t, variant = 0) {
   const view = VIEWS[world];
   if (view) {
     // a slow strip, its lower edge a little under the ground line
-    const h = Math.ceil(Math.max(gy * 1.12, W * 0.5)); const w = h * (view.width / view.height); const off = camX * ts * 0.12;
+    const aspect = view.width / view.height;
+    const h = Math.ceil(Math.max(gy * 1.12, Math.min(gy * 1.65, (W * 1.05) / aspect))); const w = h * (view.width / view.height); const off = camX * ts * 0.12;
     const y = Math.round(gy + ts * 0.9 - h);
     for (let x = -(off % w); x < W; x += w) { const a = Math.round(x); g.drawImage(view, a, y, Math.round(x + w) - a, h); }
     if (variant === 1) { g.fillStyle = 'rgba(255,140,40,.18)'; g.fillRect(0, 0, W, H); }
@@ -204,6 +205,36 @@ export function drawBackground(g, world, W, H, camX, ts, gy, t, variant = 0) {
 }
 
 // ---------- things ----------
+const WATER = { cave: ['#3a2a7a', '#140c34'], temple: ['#4a3a2a', '#1c140c'], desert: ['#d8a04a', '#8a5a1a'], snow: ['#9ad4f4', '#3a78b0'] };
+/** The water (sand, darkness) under the ground line: seen wherever the level has a pit. */
+export function drawWater(g, world, W, H, off, ts, top, t) {
+  if (top >= H) return;
+  const c = WATER[world] || ['#4ab8e8', '#1a5a9a'];
+  const gr = g.createLinearGradient(0, top, 0, H); gr.addColorStop(0, c[0]); gr.addColorStop(1, c[1]);
+  g.fillStyle = gr; g.fillRect(0, top, W, H - top);
+  g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = Math.max(1.5, ts * 0.06); g.lineCap = 'round';
+  for (let row = 0; row < 3; row++) {
+    const per = ts * 1.8; const y = top + ts * (0.22 + row * 0.62);
+    for (let x = -(((off + t * ts * (row % 2 ? -0.5 : 0.6)) % per + per) % per); x < W + per; x += per) { g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + ts * 0.3, y - ts * 0.13, x + ts * 0.6, y); g.stroke(); }
+  }
+}
+
+/** A grass tuft, sometimes with a flower, standing on top of a ground tile. */
+export function drawTuft(g, P, world, x, y, ts, n) {
+  const k = hash(n);
+  if (world === 'cave' || world === 'temple' || world === 'snow' || k < 0.45) return;
+  const bx = x + ts * (0.2 + hash(n + 5) * 0.6);
+  g.strokeStyle = world === 'desert' || world === 'shore' ? '#8a9a3a' : P.topD; g.lineWidth = Math.max(1.5, ts * 0.07); g.lineCap = 'round';
+  g.beginPath();
+  for (const d of [-0.14, 0, 0.14]) { g.moveTo(bx, y + 1); g.quadraticCurveTo(bx + ts * d * 0.6, y - ts * 0.14, bx + ts * d * 1.4, y - ts * (d ? 0.22 : 0.3)); }
+  g.stroke();
+  if (k > 0.82) {
+    g.fillStyle = k > 0.91 ? '#ff7aa8' : '#fff'; g.beginPath();
+    for (let i = 0; i < 5; i++) g.arc(bx + Math.cos((i / 5) * TAU) * ts * 0.07, y - ts * 0.34 + Math.sin((i / 5) * TAU) * ts * 0.07, ts * 0.055, 0, TAU);
+    g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(bx, y - ts * 0.34, ts * 0.05, 0, TAU); g.fill();
+  }
+}
+
 function ell(g, x, y, rx, ry, fill, stroke, rot = 0) { g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, TAU); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) g.stroke(); }
 
 /** The hero, a round fox kid. o: { x, y (screen px, bottom centre), s, face, vx, vy, ground, t, h, girl, inv } */
