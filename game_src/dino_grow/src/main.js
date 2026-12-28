@@ -710,7 +710,7 @@ class Game {
     this._parts(dt);
     // camera
     this.shake = Math.max(0, this.shake - dt * 3); const sh = Math.min(1.5, this.shake) * 0.25 * zf * (0.4 + Math.min(1, p.r / 3) * 0.6);
-    const portrait = this.cw < this.ch; const d = this.camDist * (portrait ? 1.05 : 1);
+    const portrait = this.cw < this.ch; const d = this.camDist * (portrait ? 1.05 : 0.8); // sideways phones have little height: come closer
     if (this.mode === 'menu') { const a = clock * 0.25; this.camera.position.set(p.x + Math.sin(a) * 10, 6.5, p.z + Math.cos(a) * 10); this.camera.lookAt(p.x, 1.5, p.z); }
     else { this.camera.position.set(p.x + (Math.random() - 0.5) * sh, d * 0.88, p.z + d * 0.46 + (Math.random() - 0.5) * sh); this.camera.lookAt(p.x, 0, p.z - d * 0.03); }
     this.sun.position.set(p.x - 12, 30, p.z + 10); this.sun.target.position.set(p.x, 0, p.z); this.sun.target.updateMatrixWorld();

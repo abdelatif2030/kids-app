@@ -457,7 +457,7 @@ class Game2 {
 
   _drawDozer(g, D, time) {
     const [cx, cy] = this.P(D.x, D.y);
-    const s = this.S(D.y) * 0.46; // big enough for a small child to follow
+    const s = this.S(D.y) * 0.58; // the drawn blade is exactly as wide as the one that pushes the marbles
     g.save(); g.translate(cx, cy); g.rotate(D.a + Math.PI / 2 + (this.rot ? Math.PI / 2 : 0)); g.scale(1, 0.94);
     const u = s * 10;
     g.fillStyle = 'rgba(40,20,80,0.3)'; g.beginPath(); g.ellipse(u * 0.06, u * 0.12, u * 0.62, u * 0.78, 0, 0, TAU); g.fill();
