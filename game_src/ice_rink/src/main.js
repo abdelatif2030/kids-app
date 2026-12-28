@@ -220,13 +220,19 @@ class Game {
     // wide screen (landscape phone): the three hero cards stand in a column on the right and the rink uses the full height
     this.land = this.cw > this.ch * 1.35; this.root.classList.toggle('ir-land', this.land);
     const uu = Math.min(this.u, 6.2);
-    const topR = uu * 15; const botR = this.land ? uu * 9 : uu * 26; const colW = this.land ? uu * 36 : 0;
-    this.sc = Math.max(2, Math.min((this.cw - colW) / (W + 9), (this.ch - topR - botR) / (H + 9)));
-    this.ox = (this.cw - colW - W * this.sc) / 2; this.oy = topR + (this.ch - topR - botR - H * this.sc) / 2;
+    // sideways phone: the rink also turns a quarter (heroes left, goblins right), about 1.6 times bigger
+    this.rot = this.land;
+    this.RW = this.rot ? H : W; this.RH = this.rot ? W : H; // rink size as seen on screen
+    const topR = uu * (this.rot ? 11 : 15); const botR = this.land ? uu * 9 : uu * 26; const colW = this.land ? uu * 36 : 0;
+    this.sc = Math.max(2, Math.min((this.cw - colW) / (this.RW + 9), (this.ch - topR - botR) / (this.RH + 9)));
+    this.ox = (this.cw - colW - this.RW * this.sc) / 2; this.oy = topR + (this.ch - topR - botR - this.RH * this.sc) / 2;
     this._buildBg();
   }
-  X(x) { return this.ox + x * this.sc; }
-  Y(y) { return this.oy + y * this.sc; }
+  /** Rink point -> screen point. */
+  X(x, y) { return this.ox + (this.rot ? H - y : x) * this.sc; }
+  Y(x, y) { return this.oy + (this.rot ? x : y) * this.sc; }
+  /** Rink direction -> screen direction. */
+  dir(x, y) { return this.rot ? [-y, x] : [x, y]; }
 
   // ---- static background: night festival, crowd, wooden rink, ice with scratches and reflections, walls, pools
   _buildBg() {
@@ -244,7 +250,7 @@ class Game {
     // snowy hills + trees in the margins
     g.fillStyle = '#e8f1fb'; g.beginPath(); g.moveTo(0, ch); for (let x = 0; x <= cw; x += 12) g.lineTo(x, ch - 12 - Math.sin(x * 0.02) * 8 - 8); g.lineTo(cw, ch); g.fill();
     for (const side of [-1, 1]) for (let k = 0; k < 3; k++) {
-      const tx = side < 0 ? ox - sc * (3 + k * 0.6) : ox + W * sc + sc * (3 + k * 0.6); const ty = oy + sc * (20 + k * 30);
+      const tx = side < 0 ? ox - sc * (3 + k * 0.6) : ox + this.RW * sc + sc * (3 + k * 0.6); const ty = oy + sc * (20 + k * 30) * (this.RH / H);
       if (tx < 6 || tx > cw - 6) continue;
       const th = sc * 8;
       g.fillStyle = '#1d5a44'; for (let l = 0; l < 3; l++) { g.beginPath(); g.moveTo(tx, ty - th + l * th * 0.3); g.lineTo(tx - th * (0.35 + l * 0.15), ty - th * 0.1 + l * th * 0.3 - th * 0.1); g.lineTo(tx + th * (0.35 + l * 0.15), ty - th * 0.1 + l * th * 0.3 - th * 0.1); g.fill(); }
@@ -261,8 +267,8 @@ class Game {
       g.fillStyle = '#222'; g.beginPath(); g.arc(x - sc * 0.45, y + sc * 0.05, sc * 0.13, 0, TAU); g.fill(); g.beginPath(); g.arc(x + sc * 0.45, y + sc * 0.05, sc * 0.13, 0, TAU); g.fill();
       g.fillStyle = c; g.fillRect(x - sc * 1.0, y + sc * 1.0, sc * 2.0, sc * 1.4);
     };
-    for (let x = ox - sc * 2; x < ox + W * sc + sc * 3; x += sc * 3.4) { crowd(x + R() * sc, oy - sc * 4.1 + R() * sc * 0.6); }
-    for (let y = oy; y < oy + H * sc; y += sc * 5) { if (ox > sc * 5) { crowd(ox - sc * 3.4, y); crowd(ox + W * sc + sc * 3.4, y + sc * 2); } }
+    for (let x = ox - sc * 2; x < ox + this.RW * sc + sc * 3; x += sc * 3.4) { crowd(x + R() * sc, oy - sc * 4.1 + R() * sc * 0.6); }
+    for (let y = oy; y < oy + this.RH * sc; y += sc * 5) { if (ox > sc * 5) { crowd(ox - sc * 3.4, y); crowd(ox + this.RW * sc + sc * 3.4, y + sc * 2); } }
     // Sweep B: a bunting garland in the chapter's colours across the top
     {
       const bw = sc * 3.4, sag = sc * 1.6, top = sc * 0.7;
@@ -279,29 +285,29 @@ class Game {
     }
     // wooden rim
     const rim = sc * 3;
-    const wood = g.createLinearGradient(0, oy - rim, 0, oy + H * sc + rim); wood.addColorStop(0, '#b87a3a'); wood.addColorStop(0.5, '#8a5222'); wood.addColorStop(1, '#6a3a16');
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(ox - rim + 3, oy - rim + 6, W * sc + rim * 2, H * sc + rim * 2, sc * 3.5); g.fill();
-    g.fillStyle = wood; g.beginPath(); g.roundRect(ox - rim, oy - rim, W * sc + rim * 2, H * sc + rim * 2, sc * 3.5); g.fill();
-    g.strokeStyle = 'rgba(40,20,5,.35)'; g.lineWidth = 1; for (let i = 1; i < 3; i++) { g.beginPath(); g.roundRect(ox - rim + i * sc, oy - rim + i * sc, W * sc + rim * 2 - i * sc * 2, H * sc + rim * 2 - i * sc * 2, sc * 3); g.stroke(); }
-    g.fillStyle = '#f4f9ff'; g.beginPath(); g.roundRect(ox - sc * 0.8, oy - sc * 0.8, W * sc + sc * 1.6, H * sc + sc * 1.6, sc * 1.8); g.fill();
+    const wood = g.createLinearGradient(0, oy - rim, 0, oy + this.RH * sc + rim); wood.addColorStop(0, '#b87a3a'); wood.addColorStop(0.5, '#8a5222'); wood.addColorStop(1, '#6a3a16');
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(ox - rim + 3, oy - rim + 6, this.RW * sc + rim * 2, this.RH * sc + rim * 2, sc * 3.5); g.fill();
+    g.fillStyle = wood; g.beginPath(); g.roundRect(ox - rim, oy - rim, this.RW * sc + rim * 2, this.RH * sc + rim * 2, sc * 3.5); g.fill();
+    g.strokeStyle = 'rgba(40,20,5,.35)'; g.lineWidth = 1; for (let i = 1; i < 3; i++) { g.beginPath(); g.roundRect(ox - rim + i * sc, oy - rim + i * sc, this.RW * sc + rim * 2 - i * sc * 2, this.RH * sc + rim * 2 - i * sc * 2, sc * 3); g.stroke(); }
+    g.fillStyle = '#f4f9ff'; g.beginPath(); g.roundRect(ox - sc * 0.8, oy - sc * 0.8, this.RW * sc + sc * 1.6, this.RH * sc + sc * 1.6, sc * 1.8); g.fill();
     // ice
-    g.save(); g.beginPath(); g.roundRect(ox, oy, W * sc, H * sc, sc * 1.2); g.clip();
-    const ice = g.createLinearGradient(ox, oy, ox + W * sc * 0.4, oy + H * sc); ice.addColorStop(0, '#f2fbff'); ice.addColorStop(0.5, '#d2eefc'); ice.addColorStop(1, '#bde2f7');
-    g.fillStyle = ice; g.fillRect(ox, oy, W * sc, H * sc);
+    g.save(); g.beginPath(); g.roundRect(ox, oy, this.RW * sc, this.RH * sc, sc * 1.2); g.clip();
+    const ice = g.createLinearGradient(ox, oy, ox + this.RW * sc * 0.4, oy + this.RH * sc); ice.addColorStop(0, '#f2fbff'); ice.addColorStop(0.5, '#d2eefc'); ice.addColorStop(1, '#bde2f7');
+    g.fillStyle = ice; g.fillRect(ox, oy, this.RW * sc, this.RH * sc);
     // rink markings
-    g.strokeStyle = 'rgba(70,130,200,.35)'; g.lineWidth = sc * 0.5; g.beginPath(); g.moveTo(ox, oy + H * sc * 0.5); g.lineTo(ox + W * sc, oy + H * sc * 0.5); g.stroke();
-    g.strokeStyle = 'rgba(220,70,90,.3)'; g.beginPath(); g.moveTo(ox, oy + H * sc * 0.2); g.lineTo(ox + W * sc, oy + H * sc * 0.2); g.moveTo(ox, oy + H * sc * 0.8); g.lineTo(ox + W * sc, oy + H * sc * 0.8); g.stroke();
-    g.strokeStyle = 'rgba(70,130,200,.35)'; g.beginPath(); g.arc(ox + W * sc / 2, oy + H * sc / 2, sc * 9, 0, TAU); g.stroke();
-    g.fillStyle = 'rgba(70,130,200,.3)'; g.font = `${sc * 7}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('❄', ox + W * sc / 2, oy + H * sc / 2);
+    const across = (f, col) => { g.strokeStyle = col; g.lineWidth = sc * 0.5; g.beginPath(); if (this.rot) { g.moveTo(ox + this.RW * sc * f, oy); g.lineTo(ox + this.RW * sc * f, oy + this.RH * sc); } else { g.moveTo(ox, oy + this.RH * sc * f); g.lineTo(ox + this.RW * sc, oy + this.RH * sc * f); } g.stroke(); };
+    across(0.5, 'rgba(70,130,200,.35)'); across(0.2, 'rgba(220,70,90,.3)'); across(0.8, 'rgba(220,70,90,.3)');
+    g.strokeStyle = 'rgba(70,130,200,.35)'; g.beginPath(); g.arc(ox + this.RW * sc / 2, oy + this.RH * sc / 2, sc * 9, 0, TAU); g.stroke();
+    g.fillStyle = 'rgba(70,130,200,.3)'; g.font = `${sc * 7}px system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('❄', ox + this.RW * sc / 2, oy + this.RH * sc / 2);
     // reflections
-    for (let i = 0; i < 4; i++) { const x = ox + (i * 0.3 + 0.1) * W * sc; g.fillStyle = `rgba(255,255,255,${0.1 + 0.05 * (i % 2)})`; g.beginPath(); g.moveTo(x, oy); g.lineTo(x + sc * 5, oy); g.lineTo(x - sc * 14, oy + H * sc); g.lineTo(x - sc * 19, oy + H * sc); g.fill(); }
+    for (let i = 0; i < 4; i++) { const x = ox + (i * 0.3 + 0.1) * this.RW * sc; g.fillStyle = `rgba(255,255,255,${0.1 + 0.05 * (i % 2)})`; g.beginPath(); g.moveTo(x, oy); g.lineTo(x + sc * 5, oy); g.lineTo(x - sc * 14, oy + this.RH * sc); g.lineTo(x - sc * 19, oy + this.RH * sc); g.fill(); }
     // scratches
     g.lineCap = 'round';
-    for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(255,255,255,${0.35 + R() * 0.4})`; g.lineWidth = 0.6 + R() * 0.8; const x = ox + R() * W * sc; const y = oy + R() * H * sc; const a = R() * TAU; const l = sc * (2 + R() * 7); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.5) * l * 0.5, y + Math.sin(a + 0.5) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
-    for (let i = 0; i < 30; i++) { g.strokeStyle = `rgba(110,170,215,${0.12 + R() * 0.15})`; g.lineWidth = 0.7; const x = ox + R() * W * sc; const y = oy + R() * H * sc; const a = R() * TAU; const l = sc * (3 + R() * 8); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    for (let i = 0; i < 70; i++) { g.strokeStyle = `rgba(255,255,255,${0.35 + R() * 0.4})`; g.lineWidth = 0.6 + R() * 0.8; const x = ox + R() * this.RW * sc; const y = oy + R() * this.RH * sc; const a = R() * TAU; const l = sc * (2 + R() * 7); g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.5) * l * 0.5, y + Math.sin(a + 0.5) * l * 0.5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    for (let i = 0; i < 30; i++) { g.strokeStyle = `rgba(110,170,215,${0.12 + R() * 0.15})`; g.lineWidth = 0.7; const x = ox + R() * this.RW * sc; const y = oy + R() * this.RH * sc; const a = R() * TAU; const l = sc * (3 + R() * 8); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
     // snow drift along the edge
     const edge = g.createLinearGradient(0, oy, 0, oy + sc * 2.2); edge.addColorStop(0, 'rgba(255,255,255,.95)'); edge.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = edge; g.fillRect(ox, oy, W * sc, sc * 2.2);
+    g.fillStyle = edge; g.fillRect(ox, oy, this.RW * sc, sc * 2.2);
     g.restore();
     this.bgLevel = null;
   }
@@ -318,7 +324,7 @@ class Game {
     const INK2 = 'rgba(35,70,105,0.55)';
     const ACC = GR.bunt[0];
     const baseY = oy - sc * 4.4; // just above the crowd line
-    const midX = ox + (W * sc) / 2;
+    const midX = ox + (this.RW * sc) / 2;
     const focalX = ox + sc * 6; // G5: focal landmark sits above the rink's left corner — the centred chapter pill hides midX
     const onX = (x, s) => x > -s && x < cw + s;
     const palm = (x, s) => { if (!onX(x, s * 4)) return; g.strokeStyle = '#7a5a30'; g.lineWidth = sc * 0.5; g.beginPath(); g.moveTo(x, baseY); g.quadraticCurveTo(x + s * 0.4, baseY - s * 0.6, x + s * 0.9, baseY - s); g.stroke(); g.strokeStyle = '#2a8a5a'; g.lineWidth = sc * 0.42; for (let f = 0; f < 5; f++) { const a = Math.PI * (0.08 + f * 0.21); g.beginPath(); g.moveTo(x + s * 0.9, baseY - s); g.quadraticCurveTo(x + s * 0.9 + Math.cos(a) * s * 0.75, baseY - s - Math.sin(a) * s * 0.75 - s * 0.18, x + s * 0.9 + Math.cos(a) * s * 1.25, baseY - s - Math.sin(a) * s * 0.55); g.stroke(); } };
@@ -334,7 +340,7 @@ class Game {
     const trophy = (x, s) => { if (!onX(x, s)) return; g.save(); g.translate(x, baseY); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(-s * 0.34, -s); g.lineTo(s * 0.34, -s); g.lineTo(s * 0.3, -s * 0.55); g.quadraticCurveTo(0, -s * 0.38, -s * 0.3, -s * 0.55); g.closePath(); g.fill(); g.beginPath(); g.arc(-s * 0.4, -s * 0.85, s * 0.16, 0, TAU); g.strokeStyle = '#ffd23a'; g.lineWidth = sc * 0.3; g.stroke(); g.beginPath(); g.arc(s * 0.4, -s * 0.85, s * 0.16, 0, TAU); g.stroke(); g.fillRect(-s * 0.07, -s * 0.42, s * 0.14, s * 0.24); g.fillRect(-s * 0.26, -s * 0.18, s * 0.52, s * 0.18); g.restore(); };
     const fire = (x, s) => { if (!onX(x, s)) return; g.fillStyle = 'rgba(255,150,50,.20)'; g.beginPath(); g.arc(x, baseY - s * 0.3, s * 0.75, 0, TAU); g.fill(); g.fillStyle = '#ff8a3a'; g.beginPath(); g.moveTo(x - s * 0.22, baseY - s * 0.05); g.quadraticCurveTo(x, baseY - s * 0.85, x + s * 0.22, baseY - s * 0.05); g.closePath(); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.moveTo(x - s * 0.11, baseY - s * 0.05); g.quadraticCurveTo(x, baseY - s * 0.5, x + s * 0.11, baseY - s * 0.05); g.closePath(); g.fill(); };
     const umbrella = (x, s) => { if (!onX(x, s)) return; g.strokeStyle = INK; g.lineWidth = sc * 0.35; g.beginPath(); g.moveTo(x, baseY); g.lineTo(x, baseY - s * 0.8); g.stroke(); g.fillStyle = ACC; g.beginPath(); g.arc(x, baseY - s * 0.8, s * 0.55, Math.PI, 0); g.fill(); };
-    const L = ox - sc * 7, Rr = ox + W * sc + sc * 7, S = sc * 7;
+    const L = ox - sc * 7, Rr = ox + this.RW * sc + sc * 7, S = sc * 7;
     switch (lv) {
       case 1: sea('#ffd23a'); palm(L, S); palm(Rr, S); break; // Sharm Start
       case 2: mountains(); pine(L, S); snowman(Rr, S * 0.9); break; // Rink Friends
@@ -360,12 +366,12 @@ class Game {
   _drawLevelStatic(g) {
     const s = this.sim; const sc = this.sc;
     for (const p of s.pools) {
-      g.fillStyle = 'rgba(150,175,195,.75)'; ell(g, this.X(p.x), this.Y(p.y), p.r * sc, p.r * sc * 0.82); g.fill();
-      g.fillStyle = 'rgba(235,245,252,.8)'; for (let i = 0; i < 14; i++) { const a = i * 2.4; const rr = p.r * sc * (0.2 + (i % 5) * 0.14); g.beginPath(); g.arc(this.X(p.x) + Math.cos(a) * rr, this.Y(p.y) + Math.sin(a) * rr * 0.8, sc * 0.5, 0, TAU); g.fill(); }
-      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = sc * 0.3; ell(g, this.X(p.x), this.Y(p.y), p.r * sc, p.r * sc * 0.82); g.stroke();
+      g.fillStyle = 'rgba(150,175,195,.75)'; ell(g, this.X(p.x, p.y), this.Y(p.x, p.y), p.r * sc, p.r * sc * 0.82); g.fill();
+      g.fillStyle = 'rgba(235,245,252,.8)'; for (let i = 0; i < 14; i++) { const a = i * 2.4; const rr = p.r * sc * (0.2 + (i % 5) * 0.14); g.beginPath(); g.arc(this.X(p.x, p.y) + Math.cos(a) * rr, this.Y(p.x, p.y) + Math.sin(a) * rr * 0.8, sc * 0.5, 0, TAU); g.fill(); }
+      g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = sc * 0.3; ell(g, this.X(p.x, p.y), this.Y(p.x, p.y), p.r * sc, p.r * sc * 0.82); g.stroke();
     }
     for (const b of s.blocks) {
-      const x = this.X(b.x - b.hw); const y = this.Y(b.y - b.hh); const w = b.hw * 2 * sc; const hh = b.hh * 2 * sc;
+      const by0 = this.rot ? b.y + b.hh : b.y - b.hh; const x = this.X(b.x - b.hw, by0); const y = this.Y(b.x - b.hw, by0); const w = (this.rot ? b.hh : b.hw) * 2 * sc; const hh = (this.rot ? b.hw : b.hh) * 2 * sc;
       g.fillStyle = 'rgba(30,60,100,.28)'; g.beginPath(); g.roundRect(x + 2, y + sc * 0.7, w, hh, sc * 0.5); g.fill();
       const gr = g.createLinearGradient(0, y, 0, y + hh); gr.addColorStop(0, '#ffffff'); gr.addColorStop(1, '#a8d4ee');
       g.fillStyle = gr; g.beginPath(); g.roundRect(x, y - sc * 0.5, w, hh + sc * 0.5, sc * 0.6); g.fill();
@@ -377,7 +383,7 @@ class Game {
   }
 
   // ---------------------------------------------------------------- input
-  _wp(e) { const r = this.cv.getBoundingClientRect(); return { x: ((e.clientX - r.left) - this.ox) / this.sc, y: ((e.clientY - r.top) - this.oy) / this.sc }; }
+  _wp(e) { const r = this.cv.getBoundingClientRect(); const u = (e.clientX - r.left - this.ox) / this.sc, v = (e.clientY - r.top - this.oy) / this.sc; return this.rot ? { x: v, y: H - u } : { x: u, y: v }; }
   _bind() {
     const unlock = () => this.sound.unlock();
     for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) this.root.addEventListener(ev, unlock, { capture: true, passive: true });
@@ -653,9 +659,9 @@ class Game {
     g.save();
     if (this.shake > 0 && this.mode === 'play') g.translate((Math.random() - 0.5) * this.shake * 6, (Math.random() - 0.5) * this.shake * 6);
     // clip to ice for statics and trails
-    g.save(); g.beginPath(); g.roundRect(this.ox, this.oy, W * sc, H * sc, sc * 1.2); g.clip();
+    g.save(); g.beginPath(); g.roundRect(this.ox, this.oy, this.RW * sc, this.RH * sc, sc * 1.2); g.clip();
     this._drawLevelStatic(g);
-    for (const t of this.trails) { const k = 1 - (this.clock - t.c) / 1.4; g.fillStyle = `rgba(255,255,255,${0.55 * k})`; g.beginPath(); g.arc(this.X(t.x), this.Y(t.y) + t.r * sc * 0.6, t.r * sc * 0.45, 0, TAU); g.fill(); g.fillStyle = `rgba(120,170,215,${0.25 * k})`; g.beginPath(); g.arc(this.X(t.x), this.Y(t.y) + t.r * sc * 0.6, t.r * sc * 0.7, 0, TAU); g.fill(); }
+    for (const t of this.trails) { const k = 1 - (this.clock - t.c) / 1.4; g.fillStyle = `rgba(255,255,255,${0.55 * k})`; g.beginPath(); g.arc(this.X(t.x, t.y), this.Y(t.x, t.y) + t.r * sc * 0.6, t.r * sc * 0.45, 0, TAU); g.fill(); g.fillStyle = `rgba(120,170,215,${0.25 * k})`; g.beginPath(); g.arc(this.X(t.x, t.y), this.Y(t.x, t.y) + t.r * sc * 0.6, t.r * sc * 0.7, 0, TAU); g.fill(); }
     g.restore();
     // on the child's turn each goblin shows who it is looking at, so there is time to skate away
     if (s.phase === 'aim' && !s.show) this._drawIntent(g, s);
@@ -664,7 +670,7 @@ class Game {
     // bodies sorted by y
     const list = s.bodies.filter((b) => b.alive).sort((a, b) => a.y - b.y);
     for (const b of list) {
-      const x = this.X(b.x); const y = this.Y(b.y);
+      const x = this.X(b.x, b.y); const y = this.Y(b.x, b.y);
       if (b.kind === 'crystal') { this._crystal(g, b, x, y); continue; }
       const sp = Math.hypot(b.vx, b.vy);
       const lx = sp > 3 ? b.vx / sp : (b.kind === 'foe' ? 0 : 0); const ly = sp > 3 ? b.vy / sp : (b.kind === 'foe' ? 0.8 : -0.6);
@@ -674,8 +680,9 @@ class Game {
       const R = b.r * sc * 1.15;
       g.rotate(Math.atan2(b.vx, -b.vy) * 0 + Math.sin(this.clock * 9 + b.id) * Math.min(0.15, sp / 400));
       g.scale(1 / stretch, stretch);
-      if (b.kind === 'hero') drawHero(g, b.type, R, { lx, ly, t: this.clock, ko: false });
-      else drawFoe(g, b, R, { lx, ly, t: this.clock });
+      const [sx, sy] = this.dir(lx, ly);
+      if (b.kind === 'hero') drawHero(g, b.type, R, { lx: sx, ly: sy, t: this.clock, ko: false });
+      else drawFoe(g, b, R, { lx: sx, ly: sy, t: this.clock });
       g.restore();
       if (b.kind === 'hero' && this.sel === b.type && s.phase === 'aim') { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -this.clock * 12; ell(g, x, y + R * 0.1, R * 1.25, R * 1.15); g.stroke(); g.setLineDash([]); if (s.gala >= 100 && !this.galaOff) { g.fillStyle = '#ffe27a'; star(g, x, y - R * 1.5 - Math.sin(this.clock * 5) * 2, R * 0.38, this.clock); } }
       if (b.kind === 'foe') {
@@ -692,10 +699,10 @@ class Game {
       }
     }
     // projectiles
-    for (const p of s.proj) { g.fillStyle = '#fff'; g.strokeStyle = '#9fc4e0'; g.lineWidth = 2; g.beginPath(); g.arc(this.X(p.x), this.Y(p.y), sc * 1.0, 0, TAU); g.fill(); g.stroke(); }
+    for (const p of s.proj) { g.fillStyle = '#fff'; g.strokeStyle = '#9fc4e0'; g.lineWidth = 2; g.beginPath(); g.arc(this.X(p.x, p.y), this.Y(p.x, p.y), sc * 1.0, 0, TAU); g.fill(); g.stroke(); }
     // particles
     for (const p of this.parts) {
-      const k = p.life / p.max; const x = this.X(p.x); const y = this.Y(p.y);
+      const k = p.life / p.max; let x = this.X(p.x, p.y); let y = this.Y(p.x, p.y); if (this.rot && p.kind === 'flake') { x = this.ox + (p.x / W) * this.RW * sc; y = this.oy + (p.y / H) * this.RH * sc; } // snow still falls downward
       if (p.kind === 'ring') { g.strokeStyle = p.color; g.globalAlpha = 1 - k; g.lineWidth = sc * 0.7 * (1 - k); g.beginPath(); g.arc(x, y, p.size * sc * (0.2 + 0.8 * k), 0, TAU); g.stroke(); g.globalAlpha = 1; }
       else if (p.kind === 'star') { g.globalAlpha = 1 - k; g.fillStyle = p.color; star(g, x, y, sc * p.size * 1.1, p.rot + p.life * 6); g.globalAlpha = 1; }
       else if (p.kind === 'flake') { g.globalAlpha = 0.85; g.fillStyle = p.color; g.beginPath(); g.arc(x, y, sc * p.size * 0.6, 0, TAU); g.fill(); g.globalAlpha = 1; }
@@ -706,15 +713,15 @@ class Game {
     this._lights(g);
     // floating text
     g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    for (const t of this.texts) { const k = t.t / 1.1; g.globalAlpha = 1 - k * k; g.font = `900 ${sc * 3.2 * t.size}px Tajawal, system-ui`; g.fillStyle = t.color; g.strokeStyle = 'rgba(20,30,70,.9)'; g.lineWidth = sc * 0.7; const x = this.X(t.x); const y = this.Y(t.y) - k * sc * 6; g.strokeText(t.text, x, y); g.fillText(t.text, x, y); }
+    for (const t of this.texts) { const k = t.t / 1.1; g.globalAlpha = 1 - k * k; g.font = `900 ${sc * 3.2 * t.size}px Tajawal, system-ui`; g.fillStyle = t.color; g.strokeStyle = 'rgba(20,30,70,.9)'; g.lineWidth = sc * 0.7; const x = this.X(t.x, t.y); const y = this.Y(t.x, t.y) - k * sc * 6; g.strokeText(t.text, x, y); g.fillText(t.text, x, y); }
     g.globalAlpha = 1;
   }
 
   _lights(g) {
     const sc = this.sc; const rim = sc * 3; const n = 22;
     for (let i = 0; i < n; i++) {
-      const t = i / n; const x = this.ox - rim + t * (W * sc + rim * 2);
-      for (const y of [this.oy - rim * 0.5, this.oy + H * sc + rim * 0.5]) {
+      const t = i / n; const x = this.ox - rim + t * (this.RW * sc + rim * 2);
+      for (const y of [this.oy - rim * 0.5, this.oy + this.RH * sc + rim * 0.5]) {
         const on = Math.sin(this.clock * 3 + i * 1.3) > -0.3;
         g.fillStyle = on ? ['#ff5a6a', '#ffd23a', '#5ae0ff', '#8af08a'][i % 4] : 'rgba(255,255,255,.35)';
         g.beginPath(); g.arc(x, y, sc * 0.55, 0, TAU); g.fill();
@@ -749,8 +756,8 @@ class Game {
       const dist = Math.hypot(best.x - f.x, best.y - f.y); const len = Math.min(9, dist - f.r - best.r - 1.5);
       if (len < 2) continue;
       const ux = (best.x - f.x) / dist; const uy = (best.y - f.y) / dist;
-      const x0 = this.X(f.x + ux * (f.r + 0.8)); const y0 = this.Y(f.y + uy * (f.r + 0.8));
-      const x1 = this.X(f.x + ux * (f.r + 0.8 + len)); const y1 = this.Y(f.y + uy * (f.r + 0.8 + len));
+      const ax0 = f.x + ux * (f.r + 0.8), ay0 = f.y + uy * (f.r + 0.8); const x0 = this.X(ax0, ay0); const y0 = this.Y(ax0, ay0);
+      const ax1 = f.x + ux * (f.r + 0.8 + len), ay1 = f.y + uy * (f.r + 0.8 + len); const x1 = this.X(ax1, ay1); const y1 = this.Y(ax1, ay1);
       g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
       const a = Math.atan2(y1 - y0, x1 - x0); const k = sc * 1.7;
       g.beginPath(); g.moveTo(x1 + Math.cos(a) * k * 0.6, y1 + Math.sin(a) * k * 0.6); g.lineTo(x1 + Math.cos(a + 2.4) * k, y1 + Math.sin(a + 2.4) * k); g.lineTo(x1 + Math.cos(a - 2.4) * k, y1 + Math.sin(a - 2.4) * k); g.closePath(); g.fill();
@@ -761,10 +768,10 @@ class Game {
   _drawAim(g, s) {
     const a = this.aim; const hero = s.bodies.find((b) => b.type === a.hero && b.alive); if (!hero) return;
     const dx = a.x - a.x0; const dy = a.y - a.y0; let len = Math.hypot(dx, dy);
-    const hx = this.X(hero.x); const hy = this.Y(hero.y); const sc = this.sc;
+    const hx = this.X(hero.x, hero.y); const hy = this.Y(hero.x, hero.y); const sc = this.sc;
     if (len < 0.01) return;
     const cl = Math.min(len, MAXPULL); const ux = dx / len; const uy = dy / len;
-    const px = hx + ux * cl * sc; const py = hy + uy * cl * sc; const pw = cl / MAXPULL;
+    const [dirx, diry] = this.dir(ux, uy); const px = hx + dirx * cl * sc; const py = hy + diry * cl * sc; const pw = cl / MAXPULL;
     // elastic band
     g.strokeStyle = `hsl(${120 - pw * 120},90%,55%)`; g.lineWidth = sc * 0.9; g.lineCap = 'round'; g.beginPath(); g.moveTo(hx, hy); g.lineTo(px, py); g.stroke();
     g.fillStyle = '#fff'; g.beginPath(); g.arc(px, py, sc * 1.3, 0, TAU); g.fill();
@@ -775,12 +782,12 @@ class Game {
       let acc = 0; let prev = a.path[0];
       for (let i = 1; i < a.path.length; i++) {
         const p = a.path[i]; const d = Math.hypot(p.x - prev.x, p.y - prev.y); const steps = Math.max(1, Math.round(d / 2.4));
-        for (let k = 1; k <= steps; k++) { const t = k / steps; const x = this.X(prev.x + (p.x - prev.x) * t); const y = this.Y(prev.y + (p.y - prev.y) * t); acc++; g.globalAlpha = Math.max(0.25, 1 - acc / 40); g.beginPath(); g.arc(x, y, sc * 0.5, 0, TAU); g.fill(); }
-        if (p.bounce) { g.globalAlpha = 1; g.strokeStyle = '#ff8a3a'; g.lineWidth = 2; g.beginPath(); g.arc(this.X(p.x), this.Y(p.y), sc * 1.1, 0, TAU); g.stroke(); }
+        for (let k = 1; k <= steps; k++) { const t = k / steps; const qx = prev.x + (p.x - prev.x) * t, qy = prev.y + (p.y - prev.y) * t; const x = this.X(qx, qy); const y = this.Y(qx, qy); acc++; g.globalAlpha = Math.max(0.25, 1 - acc / 40); g.beginPath(); g.arc(x, y, sc * 0.5, 0, TAU); g.fill(); }
+        if (p.bounce) { g.globalAlpha = 1; g.strokeStyle = '#ff8a3a'; g.lineWidth = 2; g.beginPath(); g.arc(this.X(p.x, p.y), this.Y(p.x, p.y), sc * 1.1, 0, TAU); g.stroke(); }
         prev = p;
       }
       g.globalAlpha = 1;
-      g.strokeStyle = '#ff5a6a'; g.lineWidth = 3; g.beginPath(); g.arc(this.X(prev.x), this.Y(prev.y), sc * 1.3, 0, TAU); g.stroke();
+      g.strokeStyle = '#ff5a6a'; g.lineWidth = 3; g.beginPath(); g.arc(this.X(prev.x, prev.y), this.Y(prev.x, prev.y), sc * 1.3, 0, TAU); g.stroke();
     }
   }
 
