@@ -396,6 +396,18 @@ class Game {
       // the deck's stone faces and its piers standing in the water, and a few feluccas sailing by
       for (const side of [-1, 1]) this.world.add(mesh(geo.box, M(0x7a6a52), side * (ROAD + 0.7), -0.7, L / 2, 0.5, 1.4, L + 80));
       for (let z = 8; z < L + 60; z += 16) for (const side of [-1, 1]) this.world.add(mesh(geo.cyl, M(0x8a7a60), side * (ROAD - 0.2), -2.4, z, 1.5, 3.4, 1.5));
+      // the city on both banks: a green corniche, then buildings with lit windows and a tower here and there
+      const walls = [0xd8b48a, 0xc89a7a, 0xe8cca0, 0xb0968a, 0xd0c0b0];
+      for (const side of [-1, 1]) {
+        this.world.add(mesh(geo.box, M(0x5a7a48), side * (ROAD + 44), -3.2, L / 2, 30, 1.2, L + 200));
+        for (let z = 6, i = side > 0 ? 2 : 0; z < L + 190; z += 8, i++) {
+          const x = side * (ROAD + 34 + ((i * 13) % 11)); const hh = 4 + ((i * 7) % 9);
+          this.world.add(mesh(geo.box, M(walls[i % 5]), x, -2.6 + hh / 2, z, 4.4, hh, 5.6));
+          for (let f = 0; f < Math.floor(hh / 2); f++) this.world.add(mesh(geo.box, M(0xffe49a, 0x8a6a20), x - side * 2.22, -1.4 + f * 1.9, z, 0.06, 0.7, 4));
+          if (i % 2) this.world.add(mesh(geo.sphere, M(0x3a8a3a), side * (ROAD + 30), -1.8, z + 3, 2.6, 2.6, 2.6));
+          if (i % 13 === 5) { this.world.add(mesh(geo.cyl, M(0xe8d8b8), x + side * 4, 6, z, 1.6, 18, 1.6), mesh(geo.sphere, M(0x3aa0a0), x + side * 4, 15.4, z, 2.6, 2.2, 2.6)); }
+        }
+      }
       for (let z = 20, k = 0; z < L + 40; z += 34, k++) {
         const x = (k % 2 ? 1 : -1) * (ROAD + 9 + (k % 3) * 4);
         this.world.add(mesh(geo.box, M(0x8a4a2a), x, -3.5, z, 1.4, 0.7, 4), mesh(geo.cyl, M(0x6a4a2a), x, -1.2, z, 0.14, 4.6, 0.14));
