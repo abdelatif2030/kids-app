@@ -203,7 +203,7 @@ class Game {
     this.ro = new ResizeObserver(() => this._resize()); this.ro.observe(el);
     this._bind();
     this.last = performance.now();
-    Promise.all([this._fonts(), loadArt(this.base, ['hero_penguin', 'hero_fox', 'hero_bear', 'goblin_grunt', 'goblin_imp', 'goblin_thrower', 'goblin_brute', 'goblin_shaman', 'goblin_chief', 'goblin_king', 'bg_festival']).then((a) => { ART = a; })]).then(() => {
+    Promise.all([this._fonts(), loadArt(this.base, ['hero_penguin', 'goblin_grunt', 'goblin_imp', 'goblin_thrower', 'goblin_brute', 'goblin_shaman', 'goblin_chief', 'goblin_king', 'bg_festival']).then((a) => { ART = a; })]).then(() => {
       if (ART.bg_festival) this.root.style.background = `#d4e6f4 url(${ART.bg_festival.src}) center/cover no-repeat`; // the painted winter festival behind every screen
       this.showMenu(); this._loop();
     });
