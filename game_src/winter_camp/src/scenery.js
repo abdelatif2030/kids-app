@@ -24,8 +24,18 @@ export function makeGround(p, dpr) {
   c.width = c.height = Math.ceil(total * s);
   const g = c.getContext('2d'); g.setTransform(s, 0, 0, s, MARGIN * s, MARGIN * s);
   g.fillStyle = '#bcd8ee'; g.fillRect(-MARGIN, -MARGIN, total, total);
-  g.beginPath(); g.roundRect(-0.5, -0.5, SIZE + 1, SIZE + 1, 5); g.fillStyle = '#eef6fd'; g.fill();
+  g.beginPath(); g.roundRect(-0.5, -0.5, SIZE + 1, SIZE + 1, 5); g.fillStyle = '#e3eef9'; g.fill();
   for (let i = 0; i < 220; i++) { const x = hash(i) * SIZE; const y = hash(i + 300) * SIZE; const r = 0.8 + hash(i + 7) * 2.6; ell(g, x, y + r * 0.12, r, r * 0.42, 'rgba(130,175,220,.16)'); ell(g, x, y - r * 0.08, r * 0.92, r * 0.34, 'rgba(255,255,255,.75)'); }
+  // wind-shaped drifts, sparkles, little hare tracks and young pines standing in the clearing
+  for (let i = 0; i < 90; i++) { const x = 1 + hash(i + 41) * (SIZE - 2); const y = 1 + hash(i + 97) * (SIZE - 2); const w = 1.2 + hash(i) * 2.2; g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 0.22; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x, y - w * 0.45, x + w, y); g.stroke(); g.strokeStyle = 'rgba(120,165,215,.28)'; g.beginPath(); g.moveTo(x - w * 0.8, y + 0.3); g.quadraticCurveTo(x, y - w * 0.22, x + w * 0.8, y + 0.3); g.stroke(); }
+  for (let i = 0; i < 260; i++) ell(g, hash(i + 511) * SIZE, hash(i + 733) * SIZE, 0.09, 0.09, i % 2 ? '#ffffff' : '#b8d6f4');
+  for (let t = 0; t < 7; t++) for (let k = 0; k < 9; k++) ell(g, 5 + hash(t + 3) * 46 + k * 0.7, 5 + hash(t + 13) * 46 + k * 0.35 + (k % 2) * 0.35, 0.13, 0.09, 'rgba(110,150,200,.45)');
+  for (let i = 0; i < 46; i++) {
+    const x = 3 + hash(i + 201) * (SIZE - 6); const y = 3 + hash(i + 401) * (SIZE - 6);
+    if (Math.hypot(x - FIRE.x, y - FIRE.y) < 7 || Math.hypot(x - SITE.x, y - SITE.y) < 7 || Math.hypot(x - 45, y - 44) < 8.5) continue;
+    ell(g, x + 0.3, y + 0.15, 0.9, 0.32, 'rgba(40,70,110,.2)');
+    for (let k = 0; k < 3; k++) { const w = 0.85 - k * 0.2; const yy = y - k * 0.55; g.fillStyle = ['#2f7454', '#3c8a62', '#4aa074'][k]; g.beginPath(); g.moveTo(x - w, yy); g.lineTo(x, yy - 1); g.lineTo(x + w, yy); g.fill(); ell(g, x, yy - 0.8, 0.24, 0.13, '#fff'); }
+  }
   // trodden trail from the fire to the building site
   g.strokeStyle = 'rgba(160,190,220,.55)'; g.lineWidth = 2.6; g.lineCap = 'round'; g.beginPath(); g.moveTo(FIRE.x, FIRE.y); g.quadraticCurveTo(FIRE.x + 2.5, (FIRE.y + SITE.y) / 2, SITE.x, SITE.y); g.stroke();
   ell(g, FIRE.x, FIRE.y + 0.4, 6, 4.4, 'rgba(255,205,150,.20)'); ell(g, FIRE.x, FIRE.y + 0.3, 3.2, 2.2, '#cbb79c'); ell(g, FIRE.x, FIRE.y + 0.3, 2.6, 1.75, '#dccbb0');

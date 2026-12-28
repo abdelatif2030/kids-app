@@ -284,6 +284,14 @@ function buildScenery(level, sim) {
     else if (o.kind === 'pillar') { sol.add(geo.cyl, 0x3a2a2c, o.x, 2.2, o.z, o.r * 1.8, 4.4, o.r * 1.8); sol.add(geo.cone, 0x2a1e20, o.x, 5, o.z, o.r * 1.8, 1.8, o.r * 1.8); glow.add(geo.cyl, 0xff7a1a, o.x, 1.4, o.z, o.r * 1.9, 0.25, o.r * 1.9); }
     else rockAt(sol, o.x, o.z, o.r, fam === 'volcano' ? 0x4a3a3a : lookId === 'redsea' ? 0x8a5a3a : 0x8a8a84);
   }
+  // small things all over the ground: blades of grass, flowers and pebbles (they all merge into one mesh)
+  for (let i = 0; i < 520; i++) {
+    const x = (R() * 2 - 1) * (half - 0.6); const z = (R() * 2 - 1) * (half - 0.6);
+    if (fam === 'oasis') {
+      if (i % 9 === 0) { sol.add(geo.cyl, 0x2f7a2c, x, 0.14, z, 0.05, 0.28, 0.05); sol.add(geo.sphere, [0xffffff, 0xff8ac0, 0xffd23a, 0xff6a4a][(i / 9) % 4], x, 0.32, z, 0.26, 0.14, 0.26); }
+      else for (let k = -1; k <= 1; k++) sol.add(geo.cone, i % 2 ? 0x3f9430 : 0x6cc04a, x + k * 0.14, 0.16, z + Math.abs(k) * 0.05, 0.1, 0.34 - Math.abs(k) * 0.08, 0.1);
+    } else if (i % 2 === 0) sol.add(geo.sphere, fam === 'volcano' ? (i % 8 === 0 ? 0xc0501a : 0x4a3c3e) : lookId === 'redsea' ? 0xb8825a : 0xe0c890, x, 0.04, z, 0.18 + R() * 0.2, 0.1, 0.16 + R() * 0.18);
+  }
   // decor
   for (let i = 0; i < 110; i++) {
     const x = (R() * 2 - 1) * (half - 1); const z = (R() * 2 - 1) * (half - 1);

@@ -322,7 +322,14 @@ export function makeDeck(b) {
   const x = c.getContext('2d');
   x.fillStyle = '#b4acea';
   x.fillRect(0, 0, 256, 256);
-  x.strokeStyle = '#9c94d8';
+  // checkered plates with a soft bevel and a rivet in each corner
+  for (let i = 0; i < 16; i++) {
+    const px = (i % 4) * 64; const py = Math.floor(i / 4) * 64;
+    x.fillStyle = ((i % 4) + Math.floor(i / 4)) % 2 ? '#a89fe0' : '#bcb5f0'; x.fillRect(px, py, 64, 64);
+    x.fillStyle = 'rgba(255,255,255,.35)'; x.fillRect(px + 4, py + 4, 56, 3);
+    x.fillStyle = '#7d76b8'; for (const [dx, dy] of [[10, 12], [54, 12], [10, 54], [54, 54]]) { x.beginPath(); x.arc(px + dx, py + dy, 2.4, 0, 6.3); x.fill(); }
+  }
+  x.strokeStyle = '#8a82c8';
   x.lineWidth = 4;
   for (let i = 0; i <= 256; i += 64) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, 256); x.stroke(); x.beginPath(); x.moveTo(0, i); x.lineTo(256, i); x.stroke(); }
   const tex = new THREE.CanvasTexture(c);
@@ -347,6 +354,15 @@ export function makeDeck(b) {
     pad.rotation.x = -Math.PI / 2;
     pad.position.set(px, 0.012, pz);
     g.add(pad);
+  }
+  // lamp posts on the corners, potted space plants along the rails and cargo crates out in the corners
+  for (const [cx, cz] of [[b.x0, b.z0], [b.x1, b.z0], [b.x0, b.z1], [b.x1, b.z1]]) {
+    g.add(cyl(0.09, 0.14, 2.1, mat(0xe8eaf4), cx, 1.05, cz, 8));
+    g.add(box(0.5, 0.34, 0.5, mat(0xffe27a, 0xffc83a, 0.9), cx, 2.25, cz));
+  }
+  for (const [cx, cz] of [[b.x0, -2.5], [b.x0, 2.5], [b.x1, -2.5], [b.x1, 1], [-3, b.z0], [3, b.z0]]) {
+    g.add(cyl(0.36, 0.28, 0.5, mat(0xff8a5a), cx, 0.25, cz, 10));
+    for (const [dx, dy, dz, r] of [[0, 0.75, 0, 0.34], [0.2, 0.55, 0.1, 0.22], [-0.2, 0.6, -0.08, 0.24]]) g.add(cyl(r * 0.4, r, r * 1.6, mat(0x4ad88a, 0x1a8a5a, 0.25), cx + dx, dy, cz + dz, 7));
   }
   // the dashed walkway lines
   for (let i = 0; i < 16; i++) g.add(box(0.4, 0.02, 0.1, mat(0xffc83a), -4 + i * 0.6, 0.01, -0.5));
