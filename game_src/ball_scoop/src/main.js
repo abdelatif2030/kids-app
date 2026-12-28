@@ -30,7 +30,7 @@ const S = {
 const I = makeI18n(S);
 const COLORS = [0xff4a6a, 0x4ab8ff, 0xffd23a, 0x5af08a, 0xb86aff, 0xff8a2a];
 const THEME = {
-  meadow: { sky: 0x6fd8c8, ground: 0x4fc8bc, road: 0xe0a05c, stripe: 0xc88a48, ra: 0xff4a4a, rb: 0xfff0f0, icon: '🌊', prop: 'tree', c1: 0xeaf8f6, c2: 0xffffff },
+  meadow: { sky: 0x6fd8c8, ground: 0x4fc8bc, road: 0xe0a05c, stripe: 0xc88a48, ra: 0xff4a4a, rb: 0xfff0f0, icon: '🌊', prop: 'tree', c1: 0x9a6a3a, c2: 0x35a864 },
   desert: { sky: 0xffd9a0, ground: 0xe8c070, road: 0xb8895a, stripe: 0xc89a68, ra: 0xff8a2a, rb: 0xfff0c0, icon: '🌵', prop: 'cactus', c1: 0x3a9a4a, c2: 0x4ab85a },
   snow: { sky: 0xd8ecff, ground: 0xf4faff, road: 0x9ab0c8, stripe: 0xaec2d8, ra: 0x4ab8ff, rb: 0xffffff, icon: '❄️', prop: 'pine', c1: 0x6a4a2a, c2: 0x2a8a5a },
   candy: { sky: 0xffc8e8, ground: 0xff9ad0, road: 0xc890ff, stripe: 0xd8a8ff, ra: 0xff4a9a, rb: 0x7affd0, icon: '🍭', prop: 'lolli', c1: 0xffffff, c2: 0xff4a8a },
@@ -393,9 +393,10 @@ class Game {
       const next = Math.min(LEVELS, this.save.unlocked);
       card = h('div', { class: 'bs-card' }, h('div', { class: 'bs-logo' }, '🚜 ', I.t('title')), coins, h('div', { class: 'bs-small' }, I.t('how')),
         h('button', { class: 'bs-btn', onclick: () => { this.sound.play('tap'); this.start(next - 1); } }, `▶ ${I.t('play')} — ${I.t('level')} ${I.num(next)}`),
+        h('div', { class: 'bs-row' },
         h('button', { class: 'bs-btn dark', onclick: () => { this.sound.play('tap'); this.showMenu('levels'); } }, `🗺️ ${I.t('levels')}`),
         h('button', { class: 'bs-btn dark', onclick: () => { this.sound.play('tap'); this.page = Math.min(4, Math.floor((this.save.unlocked - 1) / 6)); this.showMenu('tour'); } }, `✉️ ${I.t('tour')} ${I.num(tourCards(this.save).filter((c) => c.earned).length)}/${I.num(LEVELS)}`),
-        h('button', { class: 'bs-btn dark', onclick: () => { this.sound.play('tap'); this.showMenu('shop'); } }, `🛒 ${I.t('shop')}`),
+        h('button', { class: 'bs-btn dark', onclick: () => { this.sound.play('tap'); this.showMenu('shop'); } }, `🛒 ${I.t('shop')}`)),
         h('button', { class: 'bs-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')));
     } else if (screen === 'levels') {
       const th = THEMES[this.page];
