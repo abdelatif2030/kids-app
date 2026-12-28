@@ -35,6 +35,8 @@ Later the same day:
 - Cloud dash has an animated child hero (KayKit Adventurers, CC0; shrunk with `tools/prune_glb.py`); better rescuers and archers in the lane shooters; ball scoop and ice dragon layout fixes.
 - Plan for all games (free now, and with a paid tool later): `docs/GAMES_PRO_PLAN_2026-12-28.md`. Cloudflare image quota for the day is used up.
 
+After v55 (v55-v56, weak-games rounds): Ice Dragon got snow mountains, pines and drifting ice; the princess world's hidden rooms got painted backdrops; Mars Farm can no longer be dragged off the screen; Ocean Defense is calmer to look at; Dino Grow, Space Store and Winter Camp have richer ground and scenery. Checked on a computer only, not on a real phone.
+
 After v54:
 - Ice dragon: snow mountains on ice floes with pines and drifting ice. Princess world: each hidden room now has a painted place behind it.
 - A robot played all 67 fun games (taps, swipes, keys): no errors.
