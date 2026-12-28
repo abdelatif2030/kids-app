@@ -136,11 +136,14 @@ class Game2 {
     this.ay = this.ch * 0.2;
     this.ah = AH * kBottom * 0.92;
     this.mat = null;
+    // A phone held sideways: turn the tall arena a quarter turn so it fills the screen (about 1.6 times bigger).
+    this.rot = this.cw > this.ch * 1.3;
+    if (this.rot) { this.k = Math.min((this.cw * 0.84) / AH, (this.ch * 0.76) / AW); this.ay = this.ch * 0.2; }
   }
 
   /** Perspective: world (x, y) -> screen; the far (top) edge is narrower. */
-  P(x, y) { const ny = y / AH; const sc = 0.82 + 0.18 * ny; return [this.ax + (x - AW / 2) * this.k * sc, this.ay + ny * this.ah]; }
-  S(y) { return this.k * (0.82 + 0.18 * (y / AH)); }
+  P(x, y) { if (this.rot) return [this.ax + (AH / 2 - y) * this.k, this.ay + x * this.k]; const ny = y / AH; const sc = 0.82 + 0.18 * ny; return [this.ax + (x - AW / 2) * this.k * sc, this.ay + ny * this.ah]; }
+  S(y) { if (this.rot) return this.k; return this.k * (0.82 + 0.18 * (y / AH)); }
   /** Screen -> world (for the stick the direction is enough). */
 
   // ---- input --------------------------------------------------------------------------------------------------------
@@ -172,12 +175,15 @@ class Game2 {
       let dx = this.stick.x - this.stick.x0, dy = this.stick.y - this.stick.y0;
       const l = Math.hypot(dx, dy);
       if (l > R) { dx *= R / l; dy *= R / l; this.stick.x0 = this.stick.x - dx; this.stick.y0 = this.stick.y - dy; } // the base follows the finger
-      return { sx: dx / R, sy: dy / R };
+      return this._turn(dx / R, dy / R);
     }
     const k = this.keys;
-    if (k.size) return { sx: (k.has('arrowright') || k.has('d') ? 1 : 0) - (k.has('arrowleft') || k.has('a') ? 1 : 0), sy: (k.has('arrowdown') || k.has('s') ? 1 : 0) - (k.has('arrowup') || k.has('w') ? 1 : 0) };
+    if (k.size) return this._turn((k.has('arrowright') || k.has('d') ? 1 : 0) - (k.has('arrowleft') || k.has('a') ? 1 : 0), (k.has('arrowdown') || k.has('s') ? 1 : 0) - (k.has('arrowup') || k.has('w') ? 1 : 0));
     return { sx: 0, sy: 0 };
   }
+
+  /** Screen direction -> arena direction. */
+  _turn(x, y) { return this.rot ? { sx: y, sy: -x } : { sx: x, sy: y }; }
 
   // ---- screens ------------------------------------------------------------------------------------------------------
 
@@ -371,9 +377,9 @@ class Game2 {
     g.drawImage(this._matTexture(), 0, 0);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     // the arena floor (wooden planks) and the coloured border blocks
-    const [tlx, tly] = this.P(0, 0), [trx] = this.P(AW, 0), [blx, bly] = this.P(0, AH), [brx] = this.P(AW, AH);
-    g.fillStyle = 'rgba(80,40,120,0.22)'; g.beginPath(); g.moveTo(tlx + 6, tly + 10); g.lineTo(trx + 6, tly + 10); g.lineTo(brx + 8, bly + 12); g.lineTo(blx + 8, bly + 12); g.closePath(); g.fill();
-    this._quad(g, tlx, tly, trx, tly, brx, bly, blx, bly, '#f2d8a8');
+    const [tlx, tly] = this.P(0, 0), [trx, try_] = this.P(AW, 0), [blx, bly] = this.P(0, AH), [brx, bry] = this.P(AW, AH);
+    g.fillStyle = 'rgba(80,40,120,0.22)'; g.beginPath(); g.moveTo(tlx + 6, tly + 10); g.lineTo(trx + 6, try_ + 10); g.lineTo(brx + 8, bry + 12); g.lineTo(blx + 8, bly + 12); g.closePath(); g.fill();
+    this._quad(g, tlx, tly, trx, try_, brx, bry, blx, bly, '#f2d8a8');
     for (let i = 0; i < 12; i++) { const x0 = (AW / 12) * i; const [ax, ay] = this.P(x0, 0), [bx, by] = this.P(x0, AH); g.strokeStyle = i % 2 ? 'rgba(160,110,60,0.22)' : 'rgba(255,240,210,0.3)'; g.lineWidth = Math.max(1, this.k * 0.4); g.beginPath(); g.moveTo(ax, ay); g.lineTo(bx, by); g.stroke(); }
     const border = (x1, y1, x2, y2, n, thick) => { for (let i = 0; i < n; i++) { const f0 = i / n, f1 = (i + 1) / n; const [a0, b0] = this.P(x1 + (x2 - x1) * f0, y1 + (y2 - y1) * f0), [a1, b1] = this.P(x1 + (x2 - x1) * f1, y1 + (y2 - y1) * f1); g.strokeStyle = BORDER[i % BORDER.length]; g.lineWidth = thick * this.S((y1 + y2) / 2) / this.k * this.k; g.lineCap = 'butt'; g.beginPath(); g.moveTo(a0, b0); g.lineTo(a1, b1); g.stroke(); } };
     border(0, 0, AW, 0, 10, this.k * 1.5); border(0, AH, AW, AH, 12, this.k * 1.6); border(0, 0, 0, AH, 14, this.k * 1.3); border(AW, 0, AW, AH, 14, this.k * 1.3);
@@ -386,14 +392,14 @@ class Game2 {
       this._quad(g, x0, y0, x1, y1, x2, y2, x3, y3, '#5a5a7a');
       g.save(); g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.lineTo(x2, y2); g.lineTo(x3, y3); g.closePath(); g.clip();
       g.fillStyle = '#ffd23a'; const step = 4; const off = (gm.t * b.speed) % step;
-      for (let k = -1; k < b.w / step + 1; k++) { const wx = b.x + (b.dx > 0 ? k * step + off : b.w - k * step - off); const [cx, cy] = this.P(wx, b.y + b.h / 2); const sz = this.S(b.y) * 1.3; g.beginPath(); const dir = b.dx; g.moveTo(cx + dir * sz, cy); g.lineTo(cx - dir * sz * 0.5, cy - sz * 0.8); g.lineTo(cx - dir * sz * 0.5, cy + sz * 0.8); g.closePath(); g.fill(); }
+      for (let k = -1; k < b.w / step + 1; k++) { const wx = b.x + (b.dx > 0 ? k * step + off : b.w - k * step - off); const [cx, cy] = this.P(wx, b.y + b.h / 2); const sz = this.S(b.y) * 1.3; const [nx, ny] = this.P(wx + b.dx, b.y + b.h / 2); g.save(); g.translate(cx, cy); g.rotate(Math.atan2(ny - cy, nx - cx)); g.beginPath(); g.moveTo(sz, 0); g.lineTo(-sz * 0.5, -sz * 0.8); g.lineTo(-sz * 0.5, sz * 0.8); g.closePath(); g.fill(); g.restore(); }
       g.restore();
     }
     for (const r of d.ramps) {
       const [x0, y0] = this.P(r.x, r.y), [x1, y1] = this.P(r.x + r.w, r.y), [x2, y2] = this.P(r.x + r.w, r.y + r.h), [x3, y3] = this.P(r.x, r.y + r.h);
       this._quad(g, x0, y0, x1, y1, x2, y2, x3, y3, '#ffd86a');
       g.strokeStyle = '#e8a010'; g.lineWidth = this.k * 0.6; g.stroke();
-      const [cx, cy] = this.P(r.x + r.w / 2, r.y + r.h / 2); g.fillStyle = '#e8503a'; const sz = this.k * 2.6; for (let q = -1; q <= 1; q++) { g.beginPath(); g.moveTo(cx, cy + q * sz * 1.2 - sz * 0.6); g.lineTo(cx + sz * 0.7, cy + q * sz * 1.2 + sz * 0.5); g.lineTo(cx - sz * 0.7, cy + q * sz * 1.2 + sz * 0.5); g.closePath(); g.fill(); }
+      const [cx, cy] = this.P(r.x + r.w / 2, r.y + r.h / 2); g.fillStyle = '#e8503a'; const sz = this.k * 2.6; g.save(); g.translate(cx, cy); if (this.rot) g.rotate(Math.PI / 2); for (let q = -1; q <= 1; q++) { g.beginPath(); g.moveTo(0, q * sz * 1.2 - sz * 0.6); g.lineTo(sz * 0.7, q * sz * 1.2 + sz * 0.5); g.lineTo(-sz * 0.7, q * sz * 1.2 + sz * 0.5); g.closePath(); g.fill(); } g.restore();
     }
     // tread marks
     for (const tr of this.tracks) { const [sx, sy] = this.P(tr.x, tr.y); g.fillStyle = `rgba(90,60,40,${0.35 * (1 - tr.k)})`; for (const side of [-1, 1]) { const ox = -Math.sin(tr.a) * side * 1.6, oy = Math.cos(tr.a) * side * 1.6; const [px, py] = this.P(tr.x + ox, tr.y + oy); g.beginPath(); g.arc(px, py, this.S(tr.y) * 0.22, 0, TAU); g.fill(); } void sx; void sy; }
@@ -448,8 +454,8 @@ class Game2 {
 
   _drawDozer(g, D, time) {
     const [cx, cy] = this.P(D.x, D.y);
-    const s = this.S(D.y) * 0.34;
-    g.save(); g.translate(cx, cy); g.rotate(D.a + Math.PI / 2); g.scale(1, 0.94);
+    const s = this.S(D.y) * 0.46; // big enough for a small child to follow
+    g.save(); g.translate(cx, cy); g.rotate(D.a + Math.PI / 2 + (this.rot ? Math.PI / 2 : 0)); g.scale(1, 0.94);
     const u = s * 10;
     g.fillStyle = 'rgba(40,20,80,0.3)'; g.beginPath(); g.ellipse(u * 0.06, u * 0.12, u * 0.62, u * 0.78, 0, 0, TAU); g.fill();
     // tracks
