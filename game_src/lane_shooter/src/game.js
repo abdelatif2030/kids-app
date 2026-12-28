@@ -89,6 +89,26 @@ const geo = {
 };
 const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
+const skyCache = new Map();
+/** The sky: deeper blue on top fading into the haze on the horizon (one flat colour looked unfinished). */
+function skyTex(top, low) {
+  const k = `${top}|${low}`;
+  if (!skyCache.has(k)) {
+    const c = document.createElement('canvas'); c.width = 4; c.height = 256;
+    const g = c.getContext('2d');
+    const gr = g.createLinearGradient(0, 0, 0, 256);
+    const hex = (col) => `#${col.getHexString()}`;
+    gr.addColorStop(0, hex(new THREE.Color(top).lerp(new THREE.Color(0x1a5ac8), 0.45)));
+    gr.addColorStop(0.3, hex(new THREE.Color(top)));
+    gr.addColorStop(0.46, hex(new THREE.Color(low).lerp(new THREE.Color(0xffffff), 0.35)));
+    gr.addColorStop(1, hex(new THREE.Color(low)));
+    g.fillStyle = gr; g.fillRect(0, 0, 4, 256);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    skyCache.set(k, t);
+  }
+  return skyCache.get(k);
+}
+const CLOUD = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
 function mesh(g, m, x, y, z, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; }
 
 const texCache = new Map();
@@ -305,21 +325,56 @@ class Game {
     const th = this.th;
     const sq = th.id === 'squad';
     const sc = levelScene(th.id, level);
-    this.scene.background = new THREE.Color(sc.sky);
+    this.scene.background = skyTex(sc.sky, sc.fog);
+    // clouds far to both sides
+    for (let i = 0, z = 30; z < L + 190; z += 17, i++) {
+      const x = (i % 2 ? 1 : -1) * (16 + ((i * 31) % 40)); const y = 13 + ((i * 7) % 12);
+      for (let k = 0; k < 3; k++) this.world.add(mesh(geo.sphere, CLOUD, x + (k - 1) * 3.2, y + (k === 1 ? 0.9 : 0), z, k === 1 ? 6 : 4.4, k === 1 ? 3 : 2, 3));
+    }
     if (this.scene.fog) this.scene.fog.color.set(sc.fog);
     if (sq) this.world.add(mesh(geo.box, M(sc.ground), 0, -0.6, L / 2, 120, 0.2, L + 160)); // a bridge has the river below it, not land
     this.world.add(mesh(geo.box, M(sq ? sc.water : th.road), 0, -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
-    for (let z = 4; z < L + 60; z += 6) { for (const x of [-1.6, 1.6]) this.world.add(mesh(geo.box, M(sq ? 0xe8d84a : 0x6a6458), x, 0.02, z, 0.15, 0.02, 2.6)); }
+    for (let z = 4; z < L + 60; z += 6) {
+      for (const x of [-1.6, 1.6]) {
+        if (!sq) this.world.add(mesh(geo.box, M(0x6a6458), x, 0.02, z, 0.15, 0.02, 2.6));
+        else this.world.add(mesh(geo.sphere, M((z - 4) % 12 ? 0xffffff : 0xe8523a), x, 0.05, z, 0.32, 0.26, 0.32)); // a river has floating lane buoys, not painted road lines
+      }
+    }
+    if (sq) {
+      // the Nile valley: a strip of green fields with white village houses, then the hills of the desert on the horizon
+      const greens = [0x5aa83a, 0x7cc044, 0x3f9438, 0xc8c050];
+      for (const side of [-1, 1]) {
+        for (let z = 0, i = side > 0 ? 1 : 0; z < L + 120; z += 9, i++) {
+          this.world.add(mesh(geo.box, M(greens[i % 4]), side * (ROAD + 6.5), -0.46, z, 10, 0.12, 8.4));
+          this.world.add(mesh(geo.box, M(greens[(i + 2) % 4]), side * (ROAD + 17.5), -0.46, z + 4, 10.5, 0.12, 8.4));
+          if (i % 4 === 1) {
+            const x = side * (ROAD + 15 + (i % 3) * 2);
+            this.world.add(mesh(geo.box, M(0xfff0d8), x, 0.8, z, 2.6, 2.4, 2.6), mesh(geo.cone, M(i % 8 === 1 ? 0xd8603a : 0x3a9ac0), x, 2.6, z, 3.2, 1.3, 3.2));
+            this.world.add(mesh(geo.box, M(0x6a4428), x - side * 1.33, 0.4, z, 0.08, 1.3, 0.7));
+          }
+        }
+        for (let z = 20, i = 0; z < L + 200; z += 26, i++) this.world.add(mesh(geo.sphere, M(i % 2 ? 0xd8b878 : 0xc8a466), side * (ROAD + 38 + (i % 3) * 7), -1.5, z, 30, 8 + (i % 3) * 3, 34));
+      }
+    }
     for (const side of [-1, 1]) {
       this.world.add(mesh(geo.box, M(sc.bank), side * (ROAD + 0.5), 0.45, L / 2, 0.7, 0.9, L + 80));
       for (let z = 10; z < L + 60; z += 14) {
         const k = (z / 14) | 0;
         if (sq) {
           // a palm on the bank; between the palms, this reach's own dressing
-          const trunk = mesh(geo.cyl, M(0x8a6a2a), side * (ROAD + 1.8), 2.2, z, 0.35, 4.4, 0.35);
-          trunk.rotation.z = side * 0.12;
+          const px = side * (ROAD + 1.8);
+          const trunk = mesh(geo.cyl, M(0x8a6a2a), px, 2.2, z, 0.35, 4.4, 0.35);
+          trunk.rotation.z = -side * 0.08;
           this.world.add(trunk);
-          for (let f = 0; f < 3; f++) this.world.add(mesh(geo.sphere, M(0x3a9a3a), side * (ROAD + 1.8) + (f - 1) * 0.9, 4.6, z + (f % 2) * 0.7 - 0.35, 1.5, 0.6, 1.5));
+          const top = px + side * 0.18;
+          for (let f = 0; f < 7; f++) { // drooping fronds around the crown
+            const a = (f / 7) * Math.PI * 2 + k; const droop = 0.38 + (f % 2) * 0.22;
+            const leaf = mesh(geo.cone, M(f % 2 ? 0x2f8f34 : 0x4ab03c), top + Math.sin(a) * Math.cos(droop) * 1.15, 4.6 - Math.sin(droop) * 1.15, z + Math.cos(a) * Math.cos(droop) * 1.15, 0.75, 2.4, 0.16);
+            leaf.rotation.order = 'YXZ';
+            leaf.rotation.set(Math.PI / 2 + droop, a, 0);
+            this.world.add(leaf);
+          }
+          for (let f = 0; f < 3; f++) this.world.add(mesh(geo.sphere, M(0xc8641e), top + (f - 1) * 0.22, 4.25, z + (f % 2) * 0.22, 0.32, 0.42, 0.32)); // dates
           if (k % 2) this._dress(side, z + 3, sc.dress);
         } else {
           // stone blocks and the bridge lamps; between them, this bridge's own dressing
