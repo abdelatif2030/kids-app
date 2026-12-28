@@ -192,15 +192,7 @@ class Game {
       if (y < -30 || y > H + 30) continue;
       const col = { normal: '#5ac850', move: '#4a9ae8', crumble: '#b8844a', spring: '#5ac850' }[pl.kind];
       if (ART.platform_grass && (pl.kind === 'normal' || pl.kind === 'spring')) { g.drawImage(ART.platform_grass, x - w / 2 - 3, y - 11, w + 6, 26); }
-      else {
-        // a cartoon slab: earth body, bright grass top with a lighter rim, dark outline
-        const earth = pl.kind === 'crumble' ? '#a07848' : pl.kind === 'move' ? '#5a78b8' : '#8a5a32';
-        g.strokeStyle = '#3a2a18'; g.lineWidth = 2;
-        g.fillStyle = earth; g.beginPath(); g.roundRect(x - w / 2, y - 3, w, 11, 5); g.fill(); g.stroke();
-        g.fillStyle = col; g.beginPath(); g.roundRect(x - w / 2 - 1, y - 8, w + 2, 8, 5); g.fill(); g.stroke();
-        g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(x - w / 2 + 7, y - 6, w - 14, 2);
-      }
-      if (pl.kind === 'crumble') { g.strokeStyle = '#5a3a1a'; g.beginPath(); g.moveTo(x - 4, y - 5); g.lineTo(x, y + 7); g.moveTo(x + 8, y - 5); g.lineTo(x + 4, y + 7); g.stroke(); }
+      else this._slab(g, pl, x, y, w);
       if (pl.kind === 'spring') { g.strokeStyle = '#888'; g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 5; k++) { g.lineTo(x + (k % 2 ? 6 : -6), y - 6 - k * 3); } g.stroke(); g.fillStyle = '#e8564a'; g.fillRect(x - 9, y - 24, 18, 5); }
     }
     for (const it of c.items) { const x = it.x * sx; const y = Y(it.y); const im = it.kind === 'jetpack' ? ART.jetpack : it.kind === 'propeller' ? ART.propeller : null; if (im) { pic(g, im, x, y - sx * 0.35, sx * 1.0); continue; } this._item(g, it.kind, x, y - sx * 0.35, sx * 1.0); }
@@ -208,6 +200,39 @@ class Game {
     for (const s of c.shots) { g.fillStyle = '#ff8a2a'; g.beginPath(); g.arc(s.x * sx, Y(s.y), 6, 0, 6.3); g.fill(); }
     // the creature (drawn wrapped at both edges)
     for (const dx of [0, -W, W]) this._creature(g, (c.p.x + dx) * sx, Y(c.p.y), sx, c.p);
+  }
+
+  /** A platform with depth: a floating grassy rock, a small cloud that slides, or a cracked plank. */
+  _slab(g, pl, x, y, w) {
+    const th = Math.max(16, Math.min(30, w * 0.16)); const half = w / 2; const id = pl.id;
+    if (pl.kind === 'move') {
+      g.fillStyle = 'rgba(40,70,140,.22)'; g.beginPath(); g.ellipse(x, y + th * 0.55, half * 0.9, th * 0.34, 0, 0, 6.3); g.fill();
+      g.fillStyle = '#cfe4ff'; g.beginPath();
+      for (let k = 0; k < 5; k++) { const cx = x - half * 0.7 + k * half * 0.35; g.moveTo(cx + th * 0.62, y + th * 0.18); g.arc(cx, y + th * 0.18, th * (k % 2 ? 0.62 : 0.5), 0, 6.3); }
+      g.fill();
+      g.fillStyle = '#ffffff'; g.beginPath(); g.roundRect(x - half, y - 8, w, th * 0.72, th * 0.36); g.fill();
+      g.strokeStyle = '#5a8ad8'; g.lineWidth = 2; g.stroke();
+      return;
+    }
+    if (pl.kind === 'crumble') {
+      g.fillStyle = '#b07a42'; g.strokeStyle = '#4a2a10'; g.lineWidth = 2; g.beginPath(); g.roundRect(x - half, y - 8, w, th * 0.8, 5); g.fill(); g.stroke();
+      g.fillStyle = '#d29a5c'; g.fillRect(x - half + 4, y - 6, w - 8, 3);
+      g.strokeStyle = 'rgba(70,40,15,.55)'; g.lineWidth = 1.4; g.beginPath();
+      for (const k of [-0.55, 0.45]) { g.moveTo(x + half * k - 14, y + 1); g.lineTo(x + half * k + 14, y + 1); }
+      g.stroke();
+      g.fillStyle = '#e8e0d0'; for (const k of [-0.86, 0.86]) { g.beginPath(); g.arc(x + half * k, y - 8 + th * 0.4, 2.4, 0, 6.3); g.fill(); }
+      return;
+    }
+    // floating rock: rounded earth underside, a few stones, thick grass with tufts and a flower
+    const soil = g.createLinearGradient(0, y - 4, 0, y + th); soil.addColorStop(0, '#a86c3a'); soil.addColorStop(1, '#6a3c1e');
+    g.fillStyle = soil; g.strokeStyle = '#3a2412'; g.lineWidth = 2;
+    g.beginPath(); g.moveTo(x - half + 3, y - 2); g.lineTo(x + half - 3, y - 2); g.quadraticCurveTo(x + half * 0.8, y + th * 0.75, x + half * 0.3, y + th * 0.8); g.quadraticCurveTo(x, y + th * 1.25, x - half * 0.35, y + th * 0.82); g.quadraticCurveTo(x - half * 0.82, y + th * 0.7, x - half + 3, y - 2); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,225,180,.35)'; for (let k = 0; k < 3; k++) { g.beginPath(); g.ellipse(x - half * 0.45 + k * half * 0.45, y + th * (0.32 + ((id + k) % 3) * 0.1), 4, 2.6, 0, 0, 6.3); g.fill(); }
+    g.fillStyle = '#4fbe3e'; g.beginPath(); g.roundRect(x - half, y - 9, w, 10, 5); g.fill(); g.stroke();
+    g.fillStyle = '#4fbe3e'; const n = Math.max(3, Math.round(w / 20));
+    for (let k = 0; k < n; k++) { const cx = x - half + 8 + (k * (w - 16)) / (n - 1); g.beginPath(); g.arc(cx, y, 4.4 + ((id + k) % 2) * 1.4, 0, Math.PI); g.fill(); }
+    g.fillStyle = '#8fe070'; g.fillRect(x - half + 6, y - 7, w - 12, 2.4);
+    if (id % 3 === 0) { const fx = x + half * (id % 2 ? 0.55 : -0.55); g.strokeStyle = '#2a7a24'; g.lineWidth = 2; g.beginPath(); g.moveTo(fx, y - 9); g.lineTo(fx, y - 17); g.stroke(); g.fillStyle = id % 2 ? '#ff7ab8' : '#ffd23a'; for (let k = 0; k < 5; k++) { g.beginPath(); g.arc(fx + Math.cos(k * 1.256) * 3.6, y - 19 + Math.sin(k * 1.256) * 3.6, 2.8, 0, 6.3); g.fill(); } g.fillStyle = '#fff'; g.beginPath(); g.arc(fx, y - 19, 2, 0, 6.3); g.fill(); }
   }
 
   /** Blended sky colours at a height: the zone's own colours, lerping into the next zone's
