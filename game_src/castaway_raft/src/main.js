@@ -27,7 +27,13 @@ const STOP_LOOK = [
   { sea: ['#2eb4d0', '#1660a4'], wave: 'rgba(255,244,205,.24)', isle: 'rgba(18,96,88,.34)' },
 ];
 
-const CSS = css('cr', '#3aa8d8', '#1a6a98', '#ffd23a');
+const CSS = css('cr', '#3aa8d8', '#1a6a98', '#ffd23a') + `
+/* a sideways phone: the counters and the build buttons sit in the corners, so they never cover the child on the raft */
+@media (orientation:landscape){
+.cr-bot{left:auto;right:calc(var(--u)*2);flex-direction:column;align-items:stretch}
+.cr-bot.cr-res{left:calc(var(--u)*16);right:auto;bottom:max(calc(var(--u)*2),env(safe-area-inset-bottom))!important;flex-direction:row;align-items:center}
+}
+`;
 const ICON = { wood: '🪵', crate: '📦', barrel: '🛢️', bottle: '🍾' };
 const CELLS = [[1, 1], [0, 1], [1, 2], [0, 2], [1, 0], [0, 0], [2, 1], [2, 2], [2, 0]];
 const BUILD_ICON = { tile: '🟫', sail: '⛵', fish: '🎣', hut: '🛖' };
@@ -193,7 +199,7 @@ class Game {
     this.resEl = {
       wood: h('span', {}, '0'), crate: h('span', {}, '0'), bottle: h('span', {}, `0/${L.bottles}`),
     };
-    const res = h('div', { class: 'cr-bot', style: 'bottom:calc(var(--u)*22)' },
+    const res = h('div', { class: 'cr-bot cr-res', style: 'bottom:calc(var(--u)*22)' },
       h('div', { class: 'cr-pill' }, ICON.wood, this.resEl.wood),
       h('div', { class: 'cr-pill' }, ICON.crate, this.resEl.crate),
       h('div', { class: 'cr-pill' }, ICON.bottle, this.resEl.bottle));

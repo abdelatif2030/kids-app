@@ -168,6 +168,9 @@ class Game {
     cv.width = this.cv.width; cv.height = this.cv.height; this._wallKey = key;
     const c = cv.getContext('2d'); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const col = WALL_COLORS[g.level % 8];
+    // a dark tray under the maze: the biscuits and helpers read clearly on top of the wooden table
+    c.fillStyle = 'rgba(28,10,34,.74)'; c.beginPath(); c.roundRect(ox - cell * 0.35, oy - cell * 0.35, g.w * cell + cell * 0.7, g.h * cell + cell * 0.7, cell * 0.6); c.fill();
+    c.strokeStyle = '#ffd98a'; c.lineWidth = Math.max(2, cell * 0.12); c.stroke();
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
       const ch = g.map[y][x];
       if (ch === '#') { c.fillStyle = col; c.shadowColor = col; c.shadowBlur = cell * 0.25; c.beginPath(); c.roundRect(ox + x * cell + cell * 0.08, oy + y * cell + cell * 0.08, cell * 0.84, cell * 0.84, cell * 0.28); c.fill(); c.shadowBlur = 0; c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.roundRect(ox + x * cell + cell * 0.18, oy + y * cell + cell * 0.14, cell * 0.64, cell * 0.2, cell * 0.1); c.fill(); }
