@@ -122,78 +122,88 @@ class _SectionPageState extends State<_SectionPage> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-        title: Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 26, color: Colors.white, shadows: [Shadow(color: Color(0x88000000), blurRadius: 6)])),
-        actions: [if (widget.extra != null) Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: widget.extra)],
-      ),
-      body: PictureBackdrop(
-        child: SafeArea(
-          child: FutureBuilder<LessonsResult>(
-            future: _future,
-            builder: (context, snap) {
-              if (snap.connectionState != ConnectionState.done) {
-                return const Center(child: CircularProgressIndicator(color: Colors.white));
-              }
-              final r = snap.data ?? const LessonsResult(LessonsState.failed, []);
-              final groups = widget.groups(r.lessons);
-              if (groups.isEmpty) {
-                final offline = r.state == LessonsState.failed;
-                return LessonsMessage(
-                  keyName: offline ? 'lessons_failed' : 'lessons_empty',
-                  icon: offline ? Icons.wifi_off_rounded : Icons.video_library_outlined,
-                  title: offline ? tr2('لا يوجد اتصال', 'No connection') : tr2('لا توجد فيديوهات بعد', 'No videos yet'),
-                  text: offline ? tr2('تحتاج الفيديوهات إلى الإنترنت. تحقق من الاتصال وحاول مرة أخرى.', 'The videos need the internet. Check your connection and try again.') : tr2('لا توجد فيديوهات في هذا القسم الآن.', 'There are no videos in this section right now.'),
-                  onRetry: offline ? _retry : null,
-                );
-              }
-              final selected = groups.firstWhere((g) => g.id == _group, orElse: () => groups.first);
-              final shown = selected.lessons;
-              return Column(
-                children: [
-                  if (groups.length > 1)
-                    SizedBox(
-                      height: 64,
-                      child: ListView(
-                        key: ValueKey('${widget.keyName}_chips'),
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        children: [
-                          for (final g in groups) LessonChip(keyName: g.id, label: g.label, count: g.lessons.length, on: g.id == selected.id, onTap: () => setState(() => _group = g.id)),
-                        ],
-                      ),
-                    ),
-                  if (r.fromCache)
-                    Container(
-                      key: const ValueKey('lessons_cached'),
-                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(color: Colors.white.withAlpha(225), borderRadius: BorderRadius.circular(14)),
-                      child: Text(tr2('لا يوجد اتصال الآن: هذه القائمة المحفوظة.', 'No connection right now: this is the saved list.'), style: const TextStyle(fontSize: 13, color: Color(0xFF3A2A6E), fontWeight: FontWeight.w700)),
-                    ),
-                  Expanded(
-                    child: LayoutBuilder(
-                      builder: (context, box) => GridView.builder(
-                      // a key per tab: another one starts at its top
-                      key: ValueKey('${widget.keyName}_grid_${selected.id}'),
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-                      gridDelegate: lessonGridDelegate(context, box.maxWidth - 32),
-                      itemCount: shown.length,
-                      itemBuilder: (context, i) => LessonCard(lesson: shown[i], onTap: () => _play(shown, i)),
-                    ),
-                    ),
-                  ),
-                ],
-              );
-            },
+    // A sideways phone is short: the tabs move up into the top bar and the cards get smaller, so two rows show whole.
+    final short = MediaQuery.sizeOf(context).height < 500;
+    return FutureBuilder<LessonsResult>(
+      future: _future,
+      builder: (context, snap) {
+        final waiting = snap.connectionState != ConnectionState.done;
+        final r = snap.data ?? const LessonsResult(LessonsState.failed, []);
+        final groups = waiting ? const <_Group>[] : widget.groups(r.lessons);
+        final selected = groups.isEmpty ? null : groups.firstWhere((g) => g.id == _group, orElse: () => groups.first);
+        final tabs = groups.length > 1
+            ? SizedBox(
+                height: short ? 56 : 64,
+                child: ListView(
+                  key: ValueKey('${widget.keyName}_chips'),
+                  scrollDirection: Axis.horizontal,
+                  padding: EdgeInsets.symmetric(horizontal: short ? 0 : 16, vertical: short ? 4 : 8),
+                  children: [
+                    for (final g in groups) LessonChip(keyName: g.id, label: g.label, count: g.lessons.length, on: g.id == selected!.id, onTap: () => setState(() => _group = g.id)),
+                  ],
+                ),
+              )
+            : null;
+        return Scaffold(
+          extendBodyBehindAppBar: true,
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            foregroundColor: Colors.white,
+            centerTitle: true,
+            titleSpacing: short && tabs != null ? 0 : null,
+            title: short && tabs != null
+                ? tabs
+                : Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 26, color: Colors.white, shadows: [Shadow(color: Color(0x88000000), blurRadius: 6)])),
+            actions: [if (widget.extra != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 8), child: widget.extra)],
           ),
-        ),
-      ),
+          body: PictureBackdrop(
+            child: SafeArea(
+              child: Builder(
+                builder: (context) {
+                  if (waiting) return const Center(child: CircularProgressIndicator(color: Colors.white));
+                  if (selected == null) {
+                    final offline = r.state == LessonsState.failed;
+                    return LessonsMessage(
+                      keyName: offline ? 'lessons_failed' : 'lessons_empty',
+                      icon: offline ? Icons.wifi_off_rounded : Icons.video_library_outlined,
+                      title: offline ? tr2('لا يوجد اتصال', 'No connection') : tr2('لا توجد فيديوهات بعد', 'No videos yet'),
+                      text: offline ? tr2('تحتاج الفيديوهات إلى الإنترنت. تحقق من الاتصال وحاول مرة أخرى.', 'The videos need the internet. Check your connection and try again.') : tr2('لا توجد فيديوهات في هذا القسم الآن.', 'There are no videos in this section right now.'),
+                      onRetry: offline ? _retry : null,
+                    );
+                  }
+                  final shown = selected.lessons;
+                  return Column(
+                    children: [
+                      if (!short && tabs != null) tabs,
+                      if (r.fromCache)
+                        Container(
+                          key: const ValueKey('lessons_cached'),
+                          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(color: Colors.white.withAlpha(225), borderRadius: BorderRadius.circular(14)),
+                          child: Text(tr2('لا يوجد اتصال الآن: هذه القائمة المحفوظة.', 'No connection right now: this is the saved list.'), style: const TextStyle(fontSize: 13, color: Color(0xFF3A2A6E), fontWeight: FontWeight.w700)),
+                        ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, box) => GridView.builder(
+                            // a key per tab: another one starts at its top
+                            key: ValueKey('${widget.keyName}_grid_${selected.id}'),
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                            gridDelegate: lessonGridDelegate(context, box.maxWidth - 32, compact: short),
+                            itemCount: shown.length,
+                            itemBuilder: (context, i) => LessonCard(lesson: shown[i], onTap: () => _play(shown, i)),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

@@ -195,9 +195,10 @@ class LessonChip extends StatelessWidget {
 }
 
 /// Cards whose height follows their width: the whole 16:9 cover and a short strip for the name, no empty space.
-SliverGridDelegate lessonGridDelegate(BuildContext context, double width) {
-  const gap = 16.0;
-  final columns = (width / (300 + gap)).ceil().clamp(1, 8);
+/// [compact] is for a sideways phone: smaller cards, so two whole rows are on the screen at once.
+SliverGridDelegate lessonGridDelegate(BuildContext context, double width, {bool compact = false}) {
+  final gap = compact ? 12.0 : 16.0;
+  final columns = (width / ((compact ? 230 : 300) + gap)).ceil().clamp(1, 8);
   final cardWidth = (width - gap * (columns - 1)) / columns;
   final nameHeight = MediaQuery.textScalerOf(context).scale(15) * 2.5 + 10; // two lines of the name
   return SliverGridDelegateWithFixedCrossAxisCount(

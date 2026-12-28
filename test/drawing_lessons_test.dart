@@ -222,6 +222,17 @@ void main() {
       expect(t.takeException(), isNull);
     });
 
+    testWidgets('a sideways phone: the tabs sit in the top bar and two whole rows of cards show', (t) async {
+      _serve([..._drawings, for (var i = 0; i < 20; i++) _lesson('d$i')]);
+      await _show(t, const DrawingLessonsScreen(child: _kid), size: const Size(844, 390));
+      expect(find.descendant(of: find.byType(AppBar), matching: find.byKey(const ValueKey('drawing_chips'))), findsOneWidget);
+      final cards = find.byType(LessonCard);
+      final tops = <double>{for (var i = 0; i < 8; i++) t.getRect(cards.at(i)).top};
+      expect(tops.length, 2, reason: 'four cards in a row');
+      expect(t.getRect(cards.at(7)).bottom, lessThanOrEqualTo(390));
+      expect(t.takeException(), isNull);
+    });
+
     testWidgets('hundreds of lessons: only the cards near the screen are built', (t) async {
       _serve([for (var i = 0; i < 600; i++) _lesson('d$i')]);
       await _show(t, const DrawingLessonsScreen(child: _kid), size: const Size(844, 390));
