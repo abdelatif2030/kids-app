@@ -69,7 +69,7 @@ class Game {
     this.cv.width = Math.round(this.cw * this.dpr);
     this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch) / 100;
-    this.pm = Math.min(this.cw, this.ch) / 19; // pixels per metre
+    this.pm = Math.min(this.cw, this.ch) / (this.cw > this.ch ? 17 : 18); // pixels per metre (closer on a sideways phone)
     this.ground = makeGround(this.pm, this.dpr);
     this.root.style.setProperty('--u', `${this.u}px`);
   }
