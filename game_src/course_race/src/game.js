@@ -59,43 +59,61 @@ class Sound extends SynthBase {
 }
 
 const geo = { sphere: new THREE.SphereGeometry(0.5, 14, 10), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 14), box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(0.5, 1, 10), torus: new THREE.TorusGeometry(0.5, 0.08, 8, 20) };
+const ROCK = new THREE.IcosahedronGeometry(1.2, 0);
 const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
 const B = (c) => new THREE.MeshBasicMaterial({ color: c });
 function mesh(g, m, x, y, z, sx = 1, sy = 1, sz = 1) { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); return o; }
 
+// The camera is behind (-z): the back carries the character. Legs and arms are pivots so they swing while running.
 function makeRunner(kind, color) {
   const g = new THREE.Group();
   const al = kind === 'alien';
   const body = new THREE.Group();
+  const main = M(color); const dark = M(new THREE.Color(color).multiplyScalar(0.7).getHex()); const white = M(0xffffff); const black = M(0x14141c);
+  const add = (geom, mat, x, y, z, sx, sy, sz, rx = 0, rz = 0) => { const o = mesh(geom, mat, x, y, z, sx, sy, sz); o.rotation.set(rx, 0, rz); body.add(o); return o; };
+  const limb = (x, y, z, len, w, mat, foot, rz = 0) => {
+    const pivot = new THREE.Group(); pivot.position.set(x, y, z); pivot.rotation.z = rz;
+    pivot.add(mesh(geo.cyl, mat, 0, -len / 2, 0, w, len, w), mesh(geo.sphere, foot, 0, -len, 0.05, w * 1.55, w * 1.15, w * 1.9));
+    body.add(pivot); return pivot;
+  };
+  const swing = [];
   if (al) {
-    body.add(mesh(geo.sphere, M(color), 0, 0.9, 0, 1.1, 1.2, 1.0));
-    body.add(mesh(geo.sphere, M(0xffffff), -0.22, 1.1, 0.42, 0.32, 0.38, 0.2));
-    body.add(mesh(geo.sphere, M(0xffffff), 0.22, 1.1, 0.42, 0.32, 0.38, 0.2));
-    body.add(mesh(geo.sphere, M(0x111111), -0.22, 1.1, 0.52, 0.14, 0.18, 0.1));
-    body.add(mesh(geo.sphere, M(0x111111), 0.22, 1.1, 0.52, 0.14, 0.18, 0.1));
-    for (const s of [-1, 1]) { body.add(mesh(geo.cyl, M(color), s * 0.25, 1.75, 0, 0.06, 0.5, 0.06)); body.add(mesh(geo.sphere, M(0xffe04a, 0xffe04a), s * 0.25, 2.05, 0, 0.16, 0.16, 0.16)); }
-    body.add(mesh(geo.box, M(0x8a8fa0), 0, 0.9, -0.55, 0.6, 0.8, 0.3));
-    const flame = mesh(geo.cone, B(0xffa02a), 0, 0.35, -0.55, 0.3, 0.7, 0.3);
+    add(geo.sphere, main, 0, 0.82, 0, 0.82, 0.86, 0.72); // tummy
+    add(geo.sphere, main, 0, 1.52, 0.02, 1.02, 0.9, 0.94); // big head
+    for (const x of [-0.24, 0.24]) { add(geo.sphere, white, x, 1.56, 0.4, 0.34, 0.4, 0.2); add(geo.sphere, black, x, 1.56, 0.5, 0.17, 0.21, 0.1); add(geo.sphere, white, x + 0.04, 1.62, 0.555, 0.06, 0.06, 0.04); }
+    for (const x of [-0.53, 0.53]) add(geo.sphere, dark, x, 1.52, 0, 0.16, 0.3, 0.16);
+    for (const x of [-1, 1]) { add(geo.cyl, dark, x * 0.27, 2.03, 0, 0.07, 0.42, 0.07, 0, -x * 0.35); add(geo.sphere, M(0xffe04a, 0xffe04a), x * 0.36, 2.25, 0, 0.19, 0.19, 0.19); }
+    add(geo.box, M(0xd8dce8), 0, 0.92, -0.42, 0.5, 0.62, 0.22); // jetpack: a plate, two bright tanks and nozzles
+    for (const x of [-0.2, 0.2]) { add(geo.cyl, M(0xff6a3a), x, 0.94, -0.56, 0.24, 0.6, 0.24); add(geo.sphere, M(0xffe04a), x, 1.24, -0.56, 0.24, 0.2, 0.24); add(geo.cone, M(0x4a4e60), x, 0.58, -0.56, 0.2, 0.2, 0.2); }
+    swing.push(limb(-0.2, 0.55, 0, 0.42, 0.2, dark, M(0x5a3ab8)), limb(0.2, 0.55, 0, 0.42, 0.2, dark, M(0x5a3ab8)));
+    swing.push(limb(0.46, 1.02, 0, 0.42, 0.15, main, main, 0.55), limb(-0.46, 1.02, 0, 0.42, 0.15, main, main, -0.55));
+    const flame = mesh(geo.cone, B(0xffa02a), 0, 0.2, -0.56, 0.5, 0.75, 0.3);
     flame.rotation.x = Math.PI;
     flame.visible = false;
     g.userData.flame = flame;
     body.add(flame);
   } else {
-    body.add(mesh(geo.sphere, M(color), 0, 0.85, 0, 1.0, 0.95, 1.5));
-    body.add(mesh(geo.sphere, M(color), 0, 1.0, 0.75, 0.75, 0.7, 0.7));
-    body.add(mesh(geo.cone, M(0xf4efe0), 0, 1.3, 1.15, 0.2, 0.5, 0.2));
-    body.children[body.children.length - 1].rotation.x = Math.PI / 2.4;
-    body.add(mesh(geo.sphere, M(0xe83a2a), 0, 1.35, 0.75, 0.82, 0.5, 0.78)); // helmet
-    body.add(mesh(geo.sphere, M(0x111111), -0.28, 1.1, 1.05, 0.13, 0.13, 0.1));
-    body.add(mesh(geo.sphere, M(0x111111), 0.28, 1.1, 1.05, 0.13, 0.13, 0.1));
-    for (const [sx, sz] of [[-0.3, 0.45], [0.3, 0.45], [-0.3, -0.45], [0.3, -0.45]]) body.add(mesh(geo.cyl, M(0x6a6a76), sx, 0.25, sz, 0.28, 0.5, 0.28));
+    add(geo.sphere, main, 0, 0.84, -0.1, 1.08, 0.98, 1.36); // round rhino body
+    add(geo.sphere, main, 0, 1.3, 0.62, 0.86, 0.8, 0.78); // head
+    add(geo.sphere, main, 0, 1.14, 0.98, 0.56, 0.44, 0.5); // snout
+    add(geo.cone, M(0xf4efe0), 0, 1.42, 1.16, 0.2, 0.46, 0.2, Math.PI / 5);
+    for (const x of [-0.34, 0.34]) { add(geo.cone, main, x, 1.76, 0.48, 0.22, 0.4, 0.16, 0, -x * 0.9); add(geo.cone, M(0xf4a0b0), x, 1.74, 0.52, 0.11, 0.24, 0.08, 0, -x * 0.9); }
+    for (const x of [-0.25, 0.25]) { add(geo.sphere, white, x, 1.4, 0.96, 0.2, 0.24, 0.12); add(geo.sphere, black, x, 1.4, 1.02, 0.1, 0.13, 0.08); }
+    add(geo.cyl, M(0x2a7ae8), 0, 1.02, 0.46, 0.92, 0.18, 0.82, 0.25); // blue scarf with a flying end
+    add(geo.box, M(0x2a7ae8), 0.3, 1.0, -0.12, 0.18, 0.08, 0.62, -0.18);
+    for (const x of [-0.14, 0.14]) add(geo.cone, M(0xe8362a), x, 1.79, 0.62, 0.2, 0.28, 0.14, 0, x > 0 ? Math.PI / 2 : -Math.PI / 2); // red bow
+    add(geo.sphere, M(0xe8362a), 0, 1.79, 0.62, 0.13, 0.13, 0.13);
+    add(geo.cyl, dark, 0, 1.02, -0.82, 0.08, 0.36, 0.08, -0.9); add(geo.sphere, black, 0, 0.91, -0.97, 0.15, 0.15, 0.15); // tail
+    for (const [x, z] of [[-0.3, 0.3], [0.3, 0.3], [0.3, -0.52], [-0.3, -0.52]]) swing.push(limb(x, 0.55, z, 0.42, 0.3, dark, M(0x55556a)));
   }
   g.add(body);
   g.userData.body = body;
-  g.add(new THREE.Mesh(new THREE.CircleGeometry(0.7, 16), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3 })).rotateX(-Math.PI / 2));
-  g.children[g.children.length - 1].position.y = 0.03;
-  g.userData.shadow = g.children[g.children.length - 1];
+  g.userData.swing = swing;
+  const shadow = new THREE.Mesh(new THREE.CircleGeometry(0.7, 16), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.3 })).rotateX(-Math.PI / 2);
+  shadow.position.y = 0.03;
+  g.add(shadow);
+  g.userData.shadow = shadow;
   return g;
 }
 
@@ -221,17 +239,29 @@ class Game {
     };
     for (const g of gaps) { slab(z0, g.z); z0 = g.z + g.len; }
     slab(z0, L + 40);
-    // far scenery
+    // far scenery: kept well to the sides so it frames the track instead of filling the screen
     const n = 40;
     for (let i = 0; i < n; i++) {
       const z = (i / n) * (L + 120) - 30;
       const side = i % 2 ? 1 : -1;
-      const x = side * (14 + ((i * 7) % 12));
-      if (al) {
-        const planet = mesh(geo.sphere, M([0xe85a5a, 0x5ae8a8, 0xe8c85a, 0x5a8ae8][i % 4]), x, -2 + ((i * 5) % 9), z, 6 + (i % 4) * 2, 6 + (i % 4) * 2, 6 + (i % 4) * 2);
-        this.world.add(planet);
+      const x = side * (20 + ((i * 7) % 16));
+      const y = -2 + ((i * 5) % 9);
+      const c = [0xe85a5a, 0x5ae8a8, 0xe8c85a, 0x5a8ae8][i % 4];
+      if (al && i % 3 !== 2) {
+        const r = 3 + (i % 4) * 1.4;
+        this.world.add(mesh(geo.sphere, M(c, new THREE.Color(c).multiplyScalar(0.2).getHex()), x, y, z, r, r, r));
+        for (const [dx, dy, k] of [[-0.22, 0.2, 0.22], [0.16, -0.08, 0.16], [0.02, 0.3, 0.12]]) this.world.add(mesh(geo.sphere, M(new THREE.Color(c).multiplyScalar(0.72).getHex()), x + dx * r, y + dy * r, z - r * 0.44, k * r, k * r, k * r * 0.5));
+        if (i % 4 === 1) this.world.add(mesh(geo.torus, M(0xfff0c0, 0x605020), x, y, z, r * 1.7, r * 1.7, r * 0.6).rotateX(1.25));
+      } else if (al) {
+        this.world.add(mesh(geo.cone, M(0x6a4ab8), x * 0.8, -5, z, 6, 6, 6).rotateX(Math.PI), mesh(geo.cyl, M(0x8affc8, 0x1a4030), x * 0.8, -1.8, z, 6.2, 0.5, 6.2));
+        for (const [dx, h2, col] of [[-1.3, 3.2, 0x7ae8ff], [0.2, 4.4, 0xff8ae8], [1.4, 2.4, 0xffe36a]]) this.world.add(mesh(geo.cone, M(col, new THREE.Color(col).multiplyScalar(0.35).getHex()), x * 0.8 + dx, -1.6 + h2 / 2, z, 1, h2, 1));
       } else {
-        this.world.add(mesh(geo.sphere, M(0xffffff), x, -6 + ((i * 3) % 5), z, 14 + (i % 3) * 4, 5, 10));
+        for (const [dx, dy, k] of [[0, 0, 1], [-4.2, -0.8, 0.7], [4.4, -0.6, 0.75], [1.4, 1.5, 0.62]]) this.world.add(mesh(geo.sphere, M(0xffffff, 0x303848), x + dx, -5 + ((i * 3) % 5) + dy, z, 8 * k, 4.6 * k, 6 * k));
+        if (i % 5 === 0) {
+          const px = x * 0.75;
+          this.world.add(mesh(geo.cone, M(0x9a7a5a), px, -3.6, z, 7, 6, 7).rotateX(Math.PI), mesh(geo.cyl, M(0xffffff), px, -0.4, z, 7.2, 0.6, 7.2), mesh(geo.cyl, M(0x7a4a2a), px, 0.6, z, 0.7, 1.6, 0.7));
+          for (let k = 0; k < 3; k++) this.world.add(mesh(geo.cone, M(0x2a8a5a), px, 2 + k * 1.3, z, 4 - k, 2.2, 4 - k), mesh(geo.cone, M(0xffffff), px, 2.95 + k * 1.3, z, 1.4 - k * 0.3, 0.75, 1.4 - k * 0.3));
+        }
       }
     }
     // end: rocket or golden gate
@@ -275,7 +305,11 @@ class Game {
       g.add(g.userData.panel);
     } else if (e.kind === 'meteor') {
       g.userData.shadow = mesh(geo.cyl, new THREE.MeshBasicMaterial({ color: 0xff3a3a, transparent: true, opacity: 0.5 }), e.x, 0.05, 0, e.rad * 2, 0.02, e.rad * 2);
-      g.userData.rock = mesh(geo.sphere, M(0x8a6a5a, 0x4a1a00), e.x, 20, 0, 2.2, 2.2, 2.2);
+      const rock = new THREE.Group(); rock.position.set(e.x, 20, 0);
+      rock.add(new THREE.Mesh(ROCK, M(0x8a5a48, 0x3a1400)));
+      for (const [x, y, z, k] of [[-0.5, 0.45, -0.75, 0.55], [0.55, -0.2, -0.85, 0.4], [0.2, 0.8, -0.35, 0.35]]) rock.add(mesh(geo.sphere, M(0x5a3428), x, y, z, k, k, k));
+      rock.add(mesh(geo.cone, new THREE.MeshBasicMaterial({ color: 0xffa02a, transparent: true, opacity: 0.6 }), 0, 1.9, 0, 1.7, 2.6, 1.7), mesh(geo.cone, B(0xffe36a), 0, 1.6, 0, 0.9, 1.8, 0.9));
+      g.userData.rock = rock;
       g.add(g.userData.shadow, g.userData.rock);
     } else if (e.kind === 'sweeper') {
       g.add(mesh(geo.cyl, M(0x6a6a7a), 0, 0.8, 0, 0.8, 1.6, 0.8));
@@ -495,6 +529,8 @@ class Game {
     const run = Math.abs(Math.sin(this.clock * 12 + (me ? 0 : x))) * (grounded ? 0.12 : 0);
     b.position.y = run;
     b.rotation.x = grounded ? 0 : -0.25;
+    const phase = this.clock * 13 + (me ? 0 : x * 2);
+    m.userData.swing.forEach((limb, i) => { limb.rotation.x = grounded ? Math.sin(phase + (i % 2) * Math.PI) * 0.75 : -0.7; });
     if (me && p) {
       m.visible = p.fall <= 0;
       if (m.userData.flame) m.userData.flame.visible = p.jet > 0;
