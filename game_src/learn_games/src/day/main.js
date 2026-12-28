@@ -192,7 +192,7 @@ class Game {
       const sag = Math.sin(((x + 4.9) / 9.8) * Math.PI) * 0.18;
       return new THREE.Vector3(x, 5.85 - sag, -2.5);
     });
-    const cw = Math.min(1.9, 9.4 / n * 0.92);
+    const cw = Math.min(2.45, 9.8 / n * 0.95); // bigger cards: on a sideways phone they were small to read and to tap
     this.cw = cw;
     r.shuffled.forEach((id, i) => {
       const card = this._makeCard(id, cw);
