@@ -19,12 +19,12 @@ const DRAGON_CLIPS = { trick: 3, nitro: 2, charge: 2, win: 2, count: 1 };
 // code-drawn palette (sky/fog, water, island, maze walls, distant peaks), applied in start(). Colours only —
 // no new files, no per-frame work (materials are recoloured once when a hunt starts).
 const LEVEL_LOOKS = [
-  { sky: 0x9ae8f8, water: 0x28c8d0, deep: 0x08484a, island: 0xe8fbff, top: 0xbfeaff, wall: 0xa8e8ff, cone: 0xd8f4ff }, // 1 Snow Oasis — pale dawn (original look)
-  { sky: 0x5fd0f2, water: 0x10a8c8, deep: 0x063a4a, island: 0xd0f4ff, top: 0x8fd8ff, wall: 0x74c4f4, cone: 0xb4e2ff }, // 2 Turquoise Lake — bright noon blue
-  { sky: 0x8fe8c8, water: 0x18b878, deep: 0x064a30, island: 0xe0fff0, top: 0xa2ecc2, wall: 0x84e2ae, cone: 0xc2f6d8 }, // 3 Oasis Dragon Lair — emerald
-  { sky: 0xffc890, water: 0x2a9ab8, deep: 0x0a3a4a, island: 0xfff0d8, top: 0xffd2a0, wall: 0xf4c184, cone: 0xffdfb4 }, // 4 Oasis Bridge — warm sunset
-  { sky: 0xb8a8f0, water: 0x4a6ac8, deep: 0x1a2450, island: 0xe8e0ff, top: 0xbcb0ee, wall: 0xa294e2, cone: 0xd6ccff }, // 5 Calm Oasis Lake — violet dusk
-  { sky: 0x2a4a8a, water: 0x145a8a, deep: 0x081c38, island: 0xc8dcf8, top: 0x86aede, wall: 0x6490cc, cone: 0xa4c2ee }, // 6 Heart of Mount Catherine — deep night blue
+  { sky: 0x9ae8f8, water: 0x28c8d0, deep: 0x08484a, island: 0xe8fbff, top: 0xbfeaff, wall: 0xa8e8ff, cone: 0x8ec4e8 }, // 1 Snow Oasis — pale dawn (original look)
+  { sky: 0x5fd0f2, water: 0x10a8c8, deep: 0x063a4a, island: 0xd0f4ff, top: 0x8fd8ff, wall: 0x74c4f4, cone: 0x5a9ad8 }, // 2 Turquoise Lake — bright noon blue
+  { sky: 0x8fe8c8, water: 0x18b878, deep: 0x064a30, island: 0xe0fff0, top: 0xa2ecc2, wall: 0x84e2ae, cone: 0x5aae8a }, // 3 Oasis Dragon Lair — emerald
+  { sky: 0xffc890, water: 0x2a9ab8, deep: 0x0a3a4a, island: 0xfff0d8, top: 0xffd2a0, wall: 0xf4c184, cone: 0xc8905a }, // 4 Oasis Bridge — warm sunset
+  { sky: 0xb8a8f0, water: 0x4a6ac8, deep: 0x1a2450, island: 0xe8e0ff, top: 0xbcb0ee, wall: 0xa294e2, cone: 0x7a6ac0 }, // 5 Calm Oasis Lake — violet dusk
+  { sky: 0x2a4a8a, water: 0x145a8a, deep: 0x081c38, island: 0xc8dcf8, top: 0x86aede, wall: 0x6490cc, cone: 0x46689e }, // 6 Heart of Mount Catherine — deep night blue
 ];
 
 const S = {
@@ -151,8 +151,22 @@ class Game {
     this.scene.add(mesh(geo.box, this.matTop, 0, 0.31, 0, AREA * 2, 0.04, AREA * 2));
     // maze walls are per-level (3 layouts) — built in start() into the dynamic group
     // G4: the 18 distant peaks share one material — bake them into ONE mesh (matCone recolours it per hunt)
-    const peaks = mergedMesh(geo.cone, this.matCone, Array.from({ length: 18 }, (_, i) => { const a = (i / 18) * 6.28; return { x: Math.cos(a) * 24, y: 1.5, z: Math.sin(a) * 24, sx: 3, sy: 4 + (i % 3), sz: 3 }; }));
-    if (peaks) this.scene.add(peaks);
+    // snow mountains standing on their own ice floes, pines, drifting ice and ripples (every set is one merged mesh)
+    const ring = Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * 6.283 + 0.2; const r = 21 + (i % 3) * 3; return { x: Math.cos(a) * r, z: Math.sin(a) * r, h: 4.5 + (i % 4) * 1.3, w: 5 + (i % 3), i }; });
+    const disc = new THREE.CylinderGeometry(0.5, 0.56, 1, 9);
+    const floes = ring.map((m) => ({ x: m.x, y: -0.3, z: m.z, sx: m.w * 1.5, sy: 0.55, sz: m.w * 1.35 }));
+    for (let i = 0; i < 34; i++) { const a = i * 2.399; const r = 10.5 + ((i * 7) % 17) * 0.8; const k = 0.5 + (i % 4) * 0.45; floes.push({ x: Math.cos(a) * r, y: -0.45, z: Math.sin(a) * r, sx: k * 1.6, sy: 0.25, sz: k }); }
+    const ripples = []; for (let i = 0; i < 120; i++) { const a = i * 2.399; const r = 9 + ((i * 11) % 23); ripples.push({ x: Math.cos(a) * r, y: -0.48, z: Math.sin(a) * r, sx: 0.7 + (i % 3) * 0.5, sy: 0.02, sz: 0.1 }); }
+    const pines = []; const trunks = [];
+    for (const m of ring) for (let k = 0; k < 3; k++) { const x = m.x + (k - 1) * m.w * 0.42; const z = m.z + m.w * (0.44 - Math.abs(k - 1) * 0.08); const h = 1.3 + ((m.i + k) % 3) * 0.35; trunks.push({ x, y: 0.15, z, sx: 0.22, sy: 0.5, sz: 0.22 }); pines.push({ x, y: 0.3 + h * 0.5, z, sx: 0.95, sy: h, sz: 0.95 }, { x, y: 0.3 + h * 0.95, z, sx: 0.66, sy: h * 0.75, sz: 0.66 }); }
+    for (const [g, mat, parts] of [
+      [disc, this.matIsland, floes],
+      [geo.box, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }), ripples],
+      [geo.cone, this.matCone, ring.map((m) => ({ x: m.x, y: m.h / 2, z: m.z, sx: m.w, sy: m.h, sz: m.w }))],
+      [geo.cone, M(0xffffff, 0x303840), ring.map((m) => ({ x: m.x, y: m.h * 0.8, z: m.z, sx: m.w * 0.43, sy: m.h * 0.42, sz: m.w * 0.43 }))],
+      [geo.cone, M(0x2f8a6a), pines],
+      [geo.cyl, M(0x6a4a2a), trunks],
+    ]) { const mm = mergedMesh(g, mat, parts); if (mm) this.scene.add(mm); }
     this.dynamic = new THREE.Group(); this.scene.add(this.dynamic);
     this.bulletMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.18, 6, 4), new THREE.MeshBasicMaterial({ color: 0x7affff }), 200);
     this.bulletMesh.frustumCulled = false;
