@@ -33,10 +33,32 @@ export function makeScenery(seed) {
   return { clouds, isles };
 }
 
+let landTile = null;
+/** Loads the countryside and makes it repeat downward with no seam: its last ninth is faded over its first. */
+export function setLand(base) {
+  const im = new Image();
+  im.onload = () => {
+    const w = im.naturalWidth; const o = Math.round(im.naturalHeight / 9); const h = im.naturalHeight - o;
+    const tile = document.createElement('canvas'); tile.width = w; tile.height = h; const g = tile.getContext('2d');
+    g.drawImage(im, 0, 0, w, h, 0, 0, w, h);
+    const end = document.createElement('canvas'); end.width = w; end.height = o; const e = end.getContext('2d');
+    e.drawImage(im, 0, h, w, o, 0, 0, w, o);
+    const fade = e.createLinearGradient(0, 0, 0, o); fade.addColorStop(0, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+    e.globalCompositeOperation = 'destination-in'; e.fillStyle = fade; e.fillRect(0, 0, w, o);
+    g.drawImage(end, 0, 0); landTile = tile;
+  };
+  im.src = `${base}art/land.webp`;
+}
+
 /** The land far below, seen through haze: the Nile winding between fields, palms and little houses. It moves slowest. */
 function drawGround(g, theme, scroll, x0, x1, H) {
   const night = theme % THEMES.length === 3 || theme % THEMES.length === 7 || theme % THEMES.length === 8;
   const off = scroll * 0.12; const cell = 26; const w = x1 - x0;
+  if (landTile) {
+    const h = w * (landTile.height / landTile.width); g.save(); g.globalAlpha = night ? 0.3 : 0.72;
+    for (let y = (off % h) - h; y < H; y += h) { const a = Math.round(y); g.drawImage(landTile, x0, a, w, Math.round(y + h) - a); } // whole pixels: no overlap, so no dark line under the transparency
+    g.restore(); return;
+  }
   g.save(); g.globalAlpha = night ? 0.22 : 0.34;
   const first = Math.floor(-off / cell) - 1;
   const rnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };

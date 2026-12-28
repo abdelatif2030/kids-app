@@ -114,6 +114,16 @@ class Game {
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${this.u}px`);
     this.bg = paintBackground(this.cv.width, this.cv.height);
+    this._paintVillage();
+  }
+
+  /** The painted snow village over the code-drawn sky; if the picture is missing the drawn one stays. */
+  _paintVillage() {
+    if (!this.village) { this.village = new Image(); this.village.onload = () => this._paintVillage(); this.village.src = `${this.base}art/bg.webp`; }
+    const im = this.village; if (!this.bg || !im.complete || !im.naturalWidth) return;
+    const c = this.bg; const g = c.getContext('2d'); const k = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight);
+    g.drawImage(im, (c.width - im.naturalWidth * k) / 2, (c.height - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
+    g.fillStyle = 'rgba(40,30,80,.18)'; g.fillRect(0, 0, c.width, c.height); // a little calmer, so the ice tubes stand out
   }
 
   /** Board layout: tile size and top-left corner, the portal above the top-right tile, the dragon below-left. */

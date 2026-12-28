@@ -70,7 +70,7 @@ class Game {
     this.ro.observe(el);
     this._bind();
     this.last = performance.now();
-    Promise.all([this._fonts(), loadArt(this.base || config.base, ['unit_spark', 'unit_blaster', 'unit_brute', 'unit_bug', 'unit_slime', 'unit_smash', 'unit_spitter', 'unit_turret', 'base', 'ufo']).then(setArt), loadArt(this.base || config.base, ['avatar_robot', 'avatar_alien', 'bg_menu']).then((p) => { this.pics = p; })]).then(() => { this.showMenu(); this._loop(); });
+    Promise.all([this._fonts(), loadArt(this.base || config.base, ['unit_spark', 'unit_blaster', 'unit_brute', 'unit_bug', 'unit_slime', 'unit_smash', 'unit_spitter', 'unit_turret', 'base', 'ufo']).then(setArt), loadArt(this.base || config.base, ['avatar_robot', 'avatar_alien', 'bg_menu', 'arena']).then((p) => { this.pics = p; this._proj(); })]).then(() => { this.showMenu(); this._loop(); });
   }
 
   async _fonts() { try { const ff = new FontFace('Tajawal', `url(${this.base}../../fonts/Tajawal-ExtraBold.ttf)`, { weight: '900' }); await Promise.race([ff.load().then((x) => document.fonts.add(x)), new Promise((r) => setTimeout(r, 900))]); } catch (_) { /* system font */ } }
@@ -128,6 +128,8 @@ class Game {
     const g = c.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0);
     const sky = g.createLinearGradient(0, 0, 0, ch); sky.addColorStop(0, T ? T.sky[0] : '#0a0430'); sky.addColorStop(0.5, T ? T.sky[1] : '#1a0a4a'); sky.addColorStop(1, T ? T.sky[2] : '#07041a');
     g.fillStyle = sky; g.fillRect(0, 0, cw, ch);
+    const hall = this.pics && this.pics.arena;
+    if (hall) { const k = Math.max(cw / hall.naturalWidth, ch / hall.naturalHeight); g.drawImage(hall, (cw - hall.naturalWidth * k) / 2, (ch - hall.naturalHeight * k) / 2, hall.naturalWidth * k, hall.naturalHeight * k); g.fillStyle = T ? rgba(T.sky[1], 0.55) : 'rgba(10,4,40,.35)'; g.fillRect(0, 0, cw, ch); }
     glow(g, cw * 0.2, ch * 0.2, cw * 0.7, T ? rgba(T.glow1, 0.28) : 'rgba(255,60,200,.28)'); glow(g, cw * 0.85, ch * 0.5, cw * 0.8, T ? rgba(T.glow2, 0.25) : 'rgba(40,120,255,.25)');
     let sd = 7; const rnd = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
     for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.2 + rnd() * 0.7})`; const r = 0.4 + rnd() * 1.4; g.beginPath(); g.arc(rnd() * cw, rnd() * ch, r, 0, TAU); g.fill(); }

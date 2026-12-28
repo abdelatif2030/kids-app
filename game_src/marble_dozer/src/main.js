@@ -357,6 +357,9 @@ class Game2 {
     const c = document.createElement('canvas');
     c.width = this.cv.width; c.height = this.cv.height;
     const g = c.getContext('2d');
+    if (!this.roomImg) { this.roomImg = new Image(); this.roomImg.onload = () => { this.mat = null; }; this.roomImg.src = `${this.base}art/room.webp`; }
+    const im = this.roomImg;
+    if (im.complete && im.naturalWidth) { const k = Math.max(c.width / im.naturalWidth, c.height / im.naturalHeight); g.drawImage(im, (c.width - im.naturalWidth * k) / 2, (c.height - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k); this.mat = c; return c; }
     const T = Math.max(40, this.cw / 7) * this.dpr;
     const cols = ['#ffd8ea', '#d8ecff', '#fff3c4', '#d8ffe4', '#ead8ff', '#ffe0c8'];
     for (let y = 0, j = 0; y < c.height + T; y += T, j++) for (let x = 0, i = 0; x < c.width + T; x += T, i++) {

@@ -330,6 +330,7 @@ flutter:
     - assets/games/hungry_frog/art/
     - assets/games/hungry_frog/skin/
     - assets/games/frost_coil/
+    - assets/games/frost_coil/art/
     - assets/games/learn_maze/
     - assets/games/learn_sort/
     - assets/games/learn_treasure/
@@ -687,6 +688,7 @@ flutter:
     - assets/games/sky_capy/voice/ar/
     - assets/games/sky_capy/art/
     - assets/games/marble_dozer/
+    - assets/games/marble_dozer/art/
     - assets/games/
     - assets/games/dune_titans/
     - assets/games/dune_titans/voice/en/
@@ -784,6 +786,7 @@ flutter:
     - assets/games/sweet_tray/voice/en/
     - assets/games/sweet_tray/voice/ar/
     - assets/games/tomb_puzzle/
+    - assets/games/tomb_puzzle/art/
     - assets/games/tomb_puzzle/voice/en/
     - assets/games/tomb_puzzle/voice/ar/
     - assets/games/ice_rink/
@@ -809,6 +812,7 @@ flutter:
     - assets/games/nutmeg_rush/voice/en/
     - assets/games/nutmeg_rush/voice/ar/
     - assets/games/sky_ace/
+    - assets/games/sky_ace/art/
     - assets/games/gem_quarry/
     - assets/games/gem_quarry/voice/en/
     - assets/games/gem_quarry/voice/ar/

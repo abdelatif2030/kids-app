@@ -4,7 +4,7 @@
 // Collect coins and power-ups, drop the bomb, beat 10 stages and their bosses, buy plane upgrades. 2D canvas, art and sound in code.
 import { Game, autoInput, STAGES, UPGRADES, SKINS, normalizeSave, buyUpgrade, buySkin, finishStage, upgradeCost, statsFor, W } from './sim.js';
 import { Sound } from './audio.js';
-import { drawBackground, drawPlane, drawUfo, drawBoss, makeScenery, star4, SKIN_COLORS, THEMES } from './art.js';
+import { drawBackground, drawPlane, drawUfo, drawBoss, makeScenery, setLand, star4, SKIN_COLORS, THEMES } from './art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 
 const S = {
@@ -67,7 +67,7 @@ class App {
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
     this.layer = h('div', { class: 'sa-layer' }); this.root.append(this.layer);
-    this.sc = makeScenery(11); this.scroll = 0; this.clock = 0; this.fx = []; this.keys = new Set();
+    setLand(this.base); this.sc = makeScenery(11); this.scroll = 0; this.clock = 0; this.fx = []; this.keys = new Set();
     this.mode = 'menu'; this.seed = 5; this.shake = 0; this.tgt = { x: 50, y: 160 };
     this._resize(); this.ro = new ResizeObserver(() => this._resize()); this.ro.observe(el);
     this._bind(); this._newDemo();

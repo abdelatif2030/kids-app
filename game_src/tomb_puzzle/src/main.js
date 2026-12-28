@@ -142,13 +142,20 @@ class Game {
    *  picture fails to load, the tomb's own rendered background stays exactly as it was — no broken screen. In-tomb
    *  screens never use this: _build() always restores the tomb's own colour background when a room starts. */
   _exterior(name) {
-    this.extWanted = name;
+    this.extWanted = name; this.scene.backgroundIntensity = 1;
     const hit = this.extCache[name];
     if (hit) { this.scene.background = hit; return; }
     TX.loadExteriorTex(`${this.base}../art/${name}`, (t) => {
       this.extCache[name] = t;
       if (this.extWanted === name) this.scene.background = t;
     }, () => { /* pool picture missing: keep the existing background */ });
+  }
+
+  /** A painted temple chamber behind the board (the room's own colour stays if the picture is missing). */
+  _chamber() {
+    this.extWanted = 'chamber'; this.scene.backgroundIntensity = 0.5;
+    if (this.chamberTex) { this.scene.background = this.chamberTex; return; }
+    TX.loadExteriorTex(`${this.base}art/chamber.webp`, (t) => { this.chamberTex = t; if (this.extWanted === 'chamber') this.scene.background = t; }, () => {});
   }
 
   _resize() {
@@ -186,6 +193,7 @@ class Game {
     const look = TOMB_LOOK[def.tomb]; const tx = this.tx = this._tex(look, roomVariant(def)); const Pal = tx.P;
     this._clearStage();
     this.scene.background = new THREE.Color(Pal.bg);
+    this._chamber();
     this.hemi.color.set(Pal.amb); this.hemi.groundColor.set(Pal.ambG); this.hemi.intensity = Pal.ambI * 1.35; this.sun.color.set(Pal.sun); this.sun.intensity = Pal.sunI * 1.15;
     this.pl.color.set(Pal.torch);
     const { w, h: hh } = L; const st = this.stage;
