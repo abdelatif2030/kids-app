@@ -29,6 +29,11 @@ Later the same day:
 - Cloud dash has an animated child hero (KayKit Adventurers, CC0; shrunk with `tools/prune_glb.py`); better rescuers and archers in the lane shooters; ball scoop and ice dragon layout fixes.
 - Plan for all games (free now, and with a paid tool later): `docs/GAMES_PRO_PLAN_2026-12-28.md`. Cloudflare image quota for the day is used up.
 
+Evening batch (after v51, not published yet):
+- Course races: full characters with running legs, planets and islands, burning rocks. Lane shooters: the Nile under the bridges. Fizz runner: hero with cape, pavements, whole hero on screen. Viking sling and Capy: painted scenery. Temple guards: carved walls.
+- Sideways-phone layout: Mars farm lists, winter camp view, pearl divers.
+- Pictures that showed as framed squares were cut out, rounded or removed (ice rink, card battle, pearl divers).
+
 ### Done on 2026-12-25 (night and morning)
 - **Voices:** two batches from Instinct installed (4965 + 145 clips). New clips are **streamed** from the media storage, not bundled (size rule): their ids are in `tools/game_voice/remote.json` and `_remote` in the manifest. Texts still waiting for a recording are in `tools/game_voice/pending.json`; they stay **silent** (the learning games' device-voice fallback is now ignored by the app). Priority list for Instinct: `ranked/batch_000b.csv` in Drive.
 - **Learning games:** new play types (missing letter, picture memory, listen and pick), a review game for what the child missed, three stages in eight games.
