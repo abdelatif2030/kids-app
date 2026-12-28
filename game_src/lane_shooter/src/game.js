@@ -108,22 +108,32 @@ function labelTex(text, bg, fg = '#fff', w = 256, hh = 128) {
 }
 function sprite(text, bg, sx, sy, fg) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(text, bg, fg), transparent: true, depthTest: false })); s.scale.set(sx, sy, 1); s.renderOrder = 10; return s; }
 
+// A little rescuer / archer. The camera is behind (-z), so the back carries the character: helmet or hood, pack or
+// quiver, arms, boots. Few materials, because every figure of one material is drawn in a single instanced call.
 function makeUnit(th) {
   const g = new THREE.Group();
   const sq = th.id === 'squad';
-  g.add(mesh(geo.cyl, M(sq ? 0xff7a1a : 0x2a8a8a), 0, 0.75, 0, 0.55, 0.9, 0.4));
-  g.add(mesh(geo.sphere, M(0xf2c9a0), 0, 1.45, 0, 0.5, 0.5, 0.5));
+  const coat = M(sq ? 0xff7a1a : 0x2a8a8a); const trim = M(sq ? 0xfff2c0 : 0xffc23a); const skin = M(0xf2c9a0); const dark = M(0x2a2f3a);
+  const hat = M(sq ? 0xe8362a : 0x1f6a6a); const gear = M(sq ? 0x3a78d8 : 0x8a5a2a);
+  const add = (geom, mat, x, y, z, sx, sy, sz, rz = 0) => { const o = mesh(geom, mat, x, y, z, sx, sy, sz); o.rotation.z = rz; g.add(o); return o; };
+  // boots and legs
+  for (const x of [-0.14, 0.14]) { add(geo.cyl, dark, x, 0.3, 0, 0.19, 0.34, 0.19); add(geo.sphere, dark, x, 0.11, 0.06, 0.26, 0.2, 0.36); }
+  // body, belt, shoulders and swinging arms with hands
+  add(geo.cyl, coat, 0, 0.76, 0, 0.52, 0.66, 0.42); add(geo.sphere, coat, 0, 1.08, 0, 0.62, 0.34, 0.44); add(geo.cyl, trim, 0, 0.55, 0, 0.55, 0.09, 0.45);
+  for (const x of [-1, 1]) { add(geo.cyl, coat, x * 0.36, 0.83, 0, 0.16, 0.48, 0.16, x * 0.35); add(geo.sphere, skin, x * 0.45, 0.56, 0, 0.17, 0.17, 0.17); }
+  // a big friendly head with ears
+  add(geo.sphere, skin, 0, 1.45, 0, 0.56, 0.54, 0.54);
+  for (const x of [-0.28, 0.28]) add(geo.sphere, skin, x, 1.42, 0, 0.11, 0.14, 0.09);
   if (sq) {
-    g.add(mesh(geo.sphere, M(0xff8a2a), 0, 1.58, 0, 0.56, 0.36, 0.56));
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.09, 6, 14), M(0xffffff));
-    ring.position.set(0.4, 1.0, 0.35); g.add(ring);
+    add(geo.sphere, hat, 0, 1.61, -0.01, 0.66, 0.46, 0.66); add(geo.cyl, hat, 0, 1.54, 0, 0.72, 0.06, 0.72); add(geo.cyl, trim, 0, 1.6, -0.01, 0.665, 0.07, 0.665);
+    add(geo.box, gear, 0, 0.84, -0.3, 0.38, 0.42, 0.2); add(geo.box, trim, 0, 0.9, -0.41, 0.3, 0.07, 0.03); // rescue pack with a bright stripe
   } else {
-    g.add(mesh(geo.cone, M(0xc83a2a), 0, 1.75, 0, 0.55, 0.5, 0.55));
-    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 6, 14, Math.PI), M(0x8a5a2a));
-    bow.position.set(0.38, 1.0, 0.3); bow.rotation.set(0, 0, Math.PI / 2); g.add(bow);
+    add(geo.sphere, hat, 0, 1.53, -0.07, 0.64, 0.56, 0.6); add(geo.cone, hat, 0, 1.74, -0.18, 0.4, 0.36, 0.4);
+    add(geo.cyl, gear, 0.08, 0.92, -0.3, 0.2, 0.62, 0.2, -0.45); // quiver across the back
+    for (const [x, y] of [[0.22, 1.28], [0.3, 1.24], [0.26, 1.34]]) add(geo.cone, trim, x, y, -0.3, 0.09, 0.16, 0.09, -0.45);
+    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.045, 6, 14, Math.PI), gear);
+    bow.position.set(0.5, 0.78, 0.12); bow.rotation.set(0, Math.PI / 2, -Math.PI / 2); g.add(bow);
   }
-  g.add(mesh(geo.cyl, M(0x2a2f3a), -0.14, 0.2, 0, 0.18, 0.4, 0.18));
-  g.add(mesh(geo.cyl, M(0x2a2f3a), 0.14, 0.2, 0, 0.18, 0.4, 0.18));
   return g;
 }
 
@@ -816,7 +826,8 @@ class Game {
         const row = Math.floor(i / cols);
         const rowN = Math.min(cols, r.n - row * cols);
         const px = (col - (rowN - 1) / 2) * 0.95;
-        um.makeTranslation(-r.x - px, Math.abs(Math.sin(this.clock * 9 + i)) * 0.12, zs - row * 1.0);
+        um.makeRotationZ(Math.sin(this.clock * 9 + i) * 0.09); // a running waddle
+        um.setPosition(-r.x - px, Math.abs(Math.sin(this.clock * 9 + i)) * 0.14, zs - row * 1.0);
         for (const im of this.unitInst) im.setMatrixAt(i, um);
       }
       for (const im of this.unitInst) { im.count = nU; im.instanceMatrix.needsUpdate = true; }
