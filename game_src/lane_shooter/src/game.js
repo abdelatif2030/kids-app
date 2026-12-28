@@ -307,7 +307,7 @@ class Game {
     const sc = levelScene(th.id, level);
     this.scene.background = new THREE.Color(sc.sky);
     if (this.scene.fog) this.scene.fog.color.set(sc.fog);
-    this.world.add(mesh(geo.box, M(sc.ground), 0, -0.6, L / 2, 120, 0.2, L + 160));
+    if (sq) this.world.add(mesh(geo.box, M(sc.ground), 0, -0.6, L / 2, 120, 0.2, L + 160)); // a bridge has the river below it, not land
     this.world.add(mesh(geo.box, M(sq ? sc.water : th.road), 0, -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
     for (let z = 4; z < L + 60; z += 6) { for (const x of [-1.6, 1.6]) this.world.add(mesh(geo.box, M(sq ? 0xe8d84a : 0x6a6458), x, 0.02, z, 0.15, 0.02, 2.6)); }
     for (const side of [-1, 1]) {
@@ -334,7 +334,23 @@ class Game {
         }
       }
     }
-    if (!sq) { const river = mesh(geo.box, new THREE.MeshBasicMaterial({ color: sc.water }), 0, -4, L / 2, 300, 0.2, L + 200); this.world.add(river); }
+    if (!sq) {
+      this.world.add(mesh(geo.box, new THREE.MeshBasicMaterial({ color: sc.water }), 0, -4, L / 2, 300, 0.2, L + 200));
+      const foam = new THREE.MeshBasicMaterial({ color: new THREE.Color(sc.water).lerp(new THREE.Color(0xffffff), 0.45) });
+      for (let i = 0; i < 260; i++) { const side = i % 2 ? 1 : -1; this.world.add(mesh(geo.box, foam, side * (ROAD + 3 + ((i * 37) % 41)), -3.85, (i * 17) % (L + 60), 1.6 + (i % 3), 0.04, 0.22)); }
+      // the deck's stone faces and its piers standing in the water, and a few feluccas sailing by
+      for (const side of [-1, 1]) this.world.add(mesh(geo.box, M(0x7a6a52), side * (ROAD + 0.7), -0.7, L / 2, 0.5, 1.4, L + 80));
+      for (let z = 8; z < L + 60; z += 16) for (const side of [-1, 1]) this.world.add(mesh(geo.cyl, M(0x8a7a60), side * (ROAD - 0.2), -2.4, z, 1.5, 3.4, 1.5));
+      for (let z = 20, k = 0; z < L + 40; z += 34, k++) {
+        const x = (k % 2 ? 1 : -1) * (ROAD + 9 + (k % 3) * 4);
+        this.world.add(mesh(geo.box, M(0x8a4a2a), x, -3.5, z, 1.4, 0.7, 4), mesh(geo.cyl, M(0x6a4a2a), x, -1.2, z, 0.14, 4.6, 0.14));
+        const sail = mesh(geo.cone, M(0xfff4dc), x, -0.7, z - 0.7, 1.8, 3.8, 0.12); this.world.add(sail);
+      }
+    } else {
+      const ripple = new THREE.MeshBasicMaterial({ color: new THREE.Color(sc.water).lerp(new THREE.Color(0xffffff), 0.4) });
+      for (let i = 0; i < 150; i++) this.world.add(mesh(geo.box, ripple, (((i * 23) % 19) / 19 - 0.5) * ROAD * 1.8, 0.015, (i * 13) % (L + 60), 0.9, 0.01, 0.12));
+      for (let i = 0; i < 220; i++) { const side = i % 2 ? 1 : -1; const k = 0.7 + (i % 4) * 0.3; this.world.add(mesh(geo.sphere, M([0x2f8a3a, 0x5aa84a, 0x8ab84a][i % 3]), side * (ROAD + 3.4 + ((i * 29) % 17)), -0.35, (i * 11) % (L + 60), k * 1.5, k, k * 1.5)); }
+    }
     this._landmark(L * 0.5, sc.dress, 1);
     this._landmark(L * 0.86, sc.dress, -1);
     // finish line
