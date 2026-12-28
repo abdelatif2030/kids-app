@@ -11,7 +11,15 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 
 ---
 
-## 0. WHERE WE ARE (live log, update after every finished item; last update 2026-12-25 07:45)
+## 0. WHERE WE ARE (live log, update after every finished item; last update 2026-12-28)
+
+### Done on 2026-12-28
+
+- Creative studio: all seven activities work with sound; 63 recordings installed (22 Arabic Leda, 41 English Aoede).
+- Lesson cards: the cover fills the card, the name is centred in a small strip.
+- 53 new drawing covers (4 of them fixed afterwards), in `posters3/` and `posters4/` on the lessons storage; `posters2/` kept.
+- «Stop and erase the online copy» no longer deletes children on the other phones; the PIN page has «نسيت الرمز؟».
+- Dictionary cards show Arabic under their own sentence; finished-drawing and studio screens fit a sideways phone.
 
 ### Done on 2026-12-25 (night and morning)
 - **Voices:** two batches from Instinct installed (4965 + 145 clips). New clips are **streamed** from the media storage, not bundled (size rule): their ids are in `tools/game_voice/remote.json` and `_remote` in the manifest. Texts still waiting for a recording are in `tools/game_voice/pending.json`; they stay **silent** (the learning games' device-voice fallback is now ignored by the app). Priority list for Instinct: `ranked/batch_000b.csv` in Drive.
