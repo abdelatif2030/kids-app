@@ -72,9 +72,9 @@ export function h(tag, attrs = {}, ...kids) {
   return e;
 }
 export const CSS2 = `
-.fx-bar{position:absolute;top:max(calc(var(--u)*2.4),env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;gap:calc(var(--u)*1.4);pointer-events:none;width:auto;max-width:none;height:auto;background:none;border:none;border-radius:0;overflow:visible;box-shadow:none}
+.fx-bar{position:absolute;top:max(calc(var(--u)*2.4),env(safe-area-inset-top));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:calc(var(--u)*1.4);pointer-events:none;width:auto;max-width:none;height:auto;background:none;border:none;border-radius:0;overflow:visible;box-shadow:none}
 .fx-chip{background:#fff;border-radius:999px;padding:calc(var(--u)*.6) calc(var(--u)*2.2);font-weight:900;font-size:calc(var(--u)*3.6);color:#2a2a3a;box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.2) rgba(0,0,0,.25);white-space:nowrap}
-.fx-goal{position:absolute;top:calc(max(calc(var(--u)*2.4),env(safe-area-inset-top)) + var(--u)*8.5);left:50%;transform:translateX(-50%);font-weight:900;font-size:calc(var(--u)*3.4);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+.fx-goal{position:absolute;top:calc(max(calc(var(--u)*2.4),env(safe-area-inset-top)) + max(var(--u)*10,54px));left:50%;transform:translateX(-50%);font-weight:900;font-size:calc(var(--u)*3.4);color:#fff;background:rgba(20,50,20,.72);border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*2.6);pointer-events:none;white-space:nowrap}
 .fx-arrows{position:absolute;left:50%;bottom:max(calc(var(--u)*5),env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;gap:calc(var(--u)*2.4);direction:ltr}
 .fx-arrow{width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:calc(var(--u)*3.4);border:none;background:#fff;color:#2a2a3a;font-size:calc(var(--u)*7);font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.9) 0 #b8c0cc,0 calc(var(--u)*1.4) calc(var(--u)*2) rgba(0,0,0,.25);cursor:pointer;padding:0;touch-action:none;user-select:none;-webkit-user-select:none;pointer-events:auto}
 .fx-arrow.up{background:#5ae0a0;color:#0a4a2a;box-shadow:0 calc(var(--u)*.9) 0 #2aa86a,0 calc(var(--u)*1.4) calc(var(--u)*2) rgba(0,0,0,.25)}

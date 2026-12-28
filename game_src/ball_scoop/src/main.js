@@ -281,7 +281,7 @@ class Game {
   _props(run, th) {
     const r = (() => { let s = 12345 + run.level * 77; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; })();
     const items = [];
-    for (let z = 6; z < run.zEdge + 40; z += 7 + r() * 6) for (const sd of [-1, 1]) items.push({ x: sd * (HALF + 3 + r() * 12), z: z + r() * 4, s: 0.8 + r() * 1.2 });
+    for (let z = 6; z < run.zEdge + 40; z += 7 + r() * 6) for (const sd of [-1, 1]) items.push({ x: sd * (HALF + 4 + r() * 12), z: z + r() * 4, s: 0.8 + r() * 1.2 });
     const stem = new THREE.InstancedMesh(geo.cyl, M(th.c1), items.length), top = new THREE.InstancedMesh(th.prop === 'pine' || th.prop === 'crystal' ? geo.cone : geo.sphere, M(th.c2), items.length);
     const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), sc = new THREE.Vector3();
     items.forEach((it, i) => {
@@ -290,7 +290,7 @@ class Game {
       const sh = p === 'cactus' ? 2.6 * s : p === 'crystal' ? 0.3 : p === 'lolli' ? 2.2 * s : 1.6 * s;
       m4.compose(v.set(x, sh / 2 - 0.2, it.z), q.identity(), sc.set(p === 'cactus' ? 0.7 * s : 0.5 * s, sh, p === 'cactus' ? 0.7 * s : 0.5 * s)); stem.setMatrixAt(i, m4);
       const ty = p === 'cactus' ? sh * 0.5 : p === 'pine' ? sh + 1.2 * s : p === 'crystal' ? 1.8 * s : sh + 0.6 * s;
-      const ts = p === 'pine' ? [2.4 * s, 3.4 * s, 2.4 * s] : p === 'crystal' ? [1.4 * s, 3.6 * s, 1.4 * s] : p === 'cactus' ? [0.01, 0.01, 0.01] : [2.2 * s, 2.0 * s, 2.2 * s];
+      const ts = p === 'pine' ? [2.4 * s, 3.4 * s, 2.4 * s] : p === 'crystal' ? [1.4 * s, 3.6 * s, 1.4 * s] : p === 'cactus' ? [0.01, 0.01, 0.01] : [1.2 * s, 1.25 * s, 1.2 * s];
       m4.compose(v.set(x, ty, it.z), q.identity(), sc.set(...ts)); top.setMatrixAt(i, m4);
     });
     stem.frustumCulled = top.frustumCulled = false; this.world.add(stem, top);
