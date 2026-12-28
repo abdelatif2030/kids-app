@@ -50,7 +50,7 @@ const CUR = () => (I.getLang() === 'en' ? 'EGP' : 'ج.م');
 
 const f = (n) => (n >= 1e6 ? `${(n / 1e6).toFixed(2)}M` : n >= 1e4 ? `${(n / 1e3).toFixed(1)}K` : n >= 1e3 ? `${(n / 1e3).toFixed(1)}K` : String(Math.round(n)));
 // Optional generated pictures (assets/games/pearl_divers/art/*.webp). Each one is optional: a missing picture is drawn in code as before.
-const ART_NAMES = ['sky_lagoon', 'island', 'stall_boat', 'yacht', 'rival', 'diver', 'clam_open', 'clam_closed', 'bell', 'basket', 'coral', 'water_a', 'water_b'];
+const ART_NAMES = ['sky_lagoon', 'stall_boat', 'rival', 'diver', 'clam_open', 'clam_closed', 'bell', 'basket', 'coral', 'water_a', 'water_b'];
 const ROCK = ['#e6c9a0', '#d8a0b8', '#a898c8', '#6a5a98', '#4a4a88', '#2e2a68'];
 const WATER = [['#5ae0ee', '#2aa8d0'], ['#3ab8dc', '#1a80b8'], ['#2a88c0', '#14589a'], ['#1a60a0', '#0a3a78'], ['#124a8a', '#082a66'], ['#0c3670', '#051e4e']];
 
@@ -128,10 +128,10 @@ class Game {
 
   /** The play column (like the phone in the video): world positions inside it. */
   _lay() {
-    const Wc = Math.min(this.cw, this.ch * 0.64);
+    const Wc = Math.min(this.cw, this.ch * (this.cw > this.ch ? 1.3 : 0.64)); // sideways: use the width
     const x0 = (this.cw - Wc) / 2;
-    const surf = this.ch * 0.3;
-    const rowH = Math.max(this.ch * 0.27, Wc * 0.46);
+    const surf = this.ch * (this.cw > this.ch ? 0.4 : 0.3);
+    const rowH = Math.max(this.ch * 0.27, Math.min(Wc * 0.46, this.ch * (this.cw > this.ch ? 0.4 : 1)));
     return { Wc, x0, surf, rowH, u: Wc / 56 };
   }
 
