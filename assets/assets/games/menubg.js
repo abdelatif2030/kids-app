@@ -12,7 +12,7 @@
   var gname = location.pathname.split('/').slice(-2, -1)[0];
   if (HERO_GAMES.indexOf(gname) >= 0) hero.src = 'hero.webp';
   function root() { return host.querySelector('[class$="-layer"],[class*="-layer "]'); }
-  function menuUp() { var p = host.querySelectorAll('[class*="-panel"],[class*="-tracks"],.sh-card,.ar-card,.as-card,.rs-card,.fz-menu,.hw-card'); for (var i = 0; i < p.length; i++) { if (p[i].offsetParent !== null) return true; } return false; }
+  function menuUp() { var p = host.querySelectorAll('[class*="-panel"],[class*="-tracks"],.sh-card,.ar-card,.as-card,.rs-card,.fz-menu,.hw-card,.gq-card'); for (var i = 0; i < p.length; i++) { if (p[i].offsetParent !== null && !p[i].classList.contains('gq-panel')) return true; } return false; }
   var busy = false;
   function sync() {
     if (busy) return; busy = true;
