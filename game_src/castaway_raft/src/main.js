@@ -364,6 +364,7 @@ class Game {
       g.quadraticCurveTo(x, y - this.u * 1.2 + Math.sin(tm * 2 + i) * this.u * 0.4, x + w, y);
       g.stroke();
     }
+    this._seaLife(g, W, H, tm, drift);
     if (!v) { this._drawMenuRaft(g, W, H, tm); return; }
     // island rising from the top as the raft gets close
     const approach = Math.max(0, (v.progress - 0.78) / 0.22);
@@ -392,6 +393,36 @@ class Game {
       g.fillText(f.text, x, y);
     }
     g.globalAlpha = 1;
+  }
+
+  /** Scenery only (nothing to hook): fish shadows under the water, sun glints on it, gulls above it. */
+  _seaLife(g, W, H, tm, drift) {
+    const u = this.u;
+    g.fillStyle = 'rgba(5,40,90,.28)';
+    for (let i = 0; i < 9; i++) {
+      const dir = i % 2 ? 1 : -1;
+      const x = ((((i * 0.29 + dir * tm * 0.018) % 1.2) + 1.2) % 1.2 - 0.1) * W;
+      const y = ((i * 0.173 + 0.12 + drift * 0.6) % 1.05) * H + Math.sin(tm * 1.4 + i) * u * 0.8;
+      const s = u * (1.3 + (i % 3) * 0.5);
+      const tail = Math.sin(tm * 8 + i) * s * 0.25;
+      g.beginPath(); g.ellipse(x, y, s * 1.5, s * 0.6, 0, 0, 6.3); g.fill();
+      g.beginPath(); g.moveTo(x - dir * s * 1.3, y); g.lineTo(x - dir * s * 2.4, y - s * 0.6 + tail); g.lineTo(x - dir * s * 2.4, y + s * 0.6 + tail); g.fill();
+    }
+    g.fillStyle = '#fff';
+    for (let i = 0; i < 16; i++) {
+      const k = Math.sin(tm * 1.7 + i * 2.3);
+      if (k < 0.3) continue;
+      const x = ((i * 0.618) % 1) * W; const y = ((i * 0.393 + drift * 0.5) % 1) * H; const r = u * 0.9 * (k - 0.3);
+      g.beginPath(); g.moveTo(x - r * 2, y); g.lineTo(x, y - r * 0.5); g.lineTo(x + r * 2, y); g.lineTo(x, y + r * 0.5); g.fill();
+      g.beginPath(); g.moveTo(x, y - r * 1.6); g.lineTo(x + r * 0.4, y); g.lineTo(x, y + r * 1.6); g.lineTo(x - r * 0.4, y); g.fill();
+    }
+    g.strokeStyle = '#fff'; g.lineWidth = u * 0.55; g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const x = (((i * 0.41 + tm * (0.025 + i * 0.006)) % 1.3) - 0.15) * W;
+      const y = H * (0.17 + i * 0.22) + Math.sin(tm * 0.9 + i * 2) * H * 0.03;
+      const w = u * 2.6; const flap = Math.sin(tm * 5 + i) * u * 0.9;
+      g.beginPath(); g.moveTo(x - w, y - flap); g.quadraticCurveTo(x - w * 0.4, y - u * 1.1, x, y); g.quadraticCurveTo(x + w * 0.4, y - u * 1.1, x + w, y - flap); g.stroke();
+    }
   }
 
   _drawMenuRaft(g, W, H, tm) {

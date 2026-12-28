@@ -524,8 +524,26 @@ class Game {
       [[34, 21], [door.x - 3.5, door.y + 1], [door.x, door.y]],
     ];
     const bir = c.site === 'bir';
+    for (const s of sets) line(s, 3.5, bir ? '#b8945c' : '#8d8577');
     for (const s of sets) line(s, 3.0, bir ? '#d3b57e' : '#d9d3c4');
     for (const s of sets) line(s, 2.4, bir ? '#e9d9ae' : '#ece7da');
+    // flagstones: two offset rows along every stretch, in three warm tones
+    const tones = bir ? ['#dcc391', '#cfb27c', '#f2e4bd'] : ['#cbbfae', '#b9b2a8', '#f8f4ea'];
+    let n = 0;
+    for (const s of sets) {
+      for (let i = 1; i < s.length; i++) {
+        const [ax, ay] = s[i - 1]; const [bx, by] = s[i];
+        const len = Math.hypot(bx - ax, by - ay); if (len < 0.1) continue;
+        const ux = (bx - ax) / len; const uy = (by - ay) / len; const ang = Math.atan2(uy, ux);
+        for (let d = 0.6; d < len; d += 1.15, n++) {
+          const side = n % 2 ? 0.5 : -0.5;
+          g.fillStyle = tones[(n * 7) % 3];
+          g.beginPath();
+          g.ellipse(this._sx(ax + ux * d - uy * side), this._sy(ay + uy * d + ux * side), (0.5 + (n % 3) * 0.06) * pm, 0.4 * pm, ang, 0, 6.3);
+          g.fill();
+        }
+      }
+    }
   }
 
   _spring(g, c) {
