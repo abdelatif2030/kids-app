@@ -35,6 +35,10 @@ Later the same day:
 - Cloud dash has an animated child hero (KayKit Adventurers, CC0; shrunk with `tools/prune_glb.py`); better rescuers and archers in the lane shooters; ball scoop and ice dragon layout fixes.
 - Plan for all games (free now, and with a paid tool later): `docs/GAMES_PRO_PLAN_2026-12-28.md`. Cloudflare image quota for the day is used up.
 
+After v53:
+- Day game: bigger cards on a sideways phone. Hop world: hero clear of the buttons, water in the pits. Temple guards: gate numbers no longer covered, palms. Slingshot: richer ground.
+- Audit: the ten learning games reach the end card at every age 2-8 (report: `docs/AUDIT_2026-12-28.md`).
+
 After v52 (full audit of videos and levels):
 - Italian and German word cards show their own language (they showed English words). Word cards no longer hide behind each other.
 - Hungry frog is clearer. Rescue squad and archers have a sky, clouds, palms, fields and a city on the river banks.
