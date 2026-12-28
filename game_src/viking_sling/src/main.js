@@ -97,7 +97,7 @@ class Game {
     this.ro.observe(el);
     this._bind();
     this.last = performance.now();
-    Promise.all([this._fonts(), loadArt(this.base, ['vik_axe', 'vik_bomb', 'vik_shield', 'vik_giant', 'gob', 'gob_helm', 'gob_boss', 'tex_wood', 'tex_stone', 'tex_ice']).then((a) => { ART = a; })]).then(() => { this.showMenu(); this._loop(); });
+    Promise.all([this._fonts(), loadArt(this.base, ['sky_meadow', 'vik_axe', 'vik_bomb', 'vik_shield', 'vik_giant', 'gob', 'gob_helm', 'gob_boss', 'tex_wood', 'tex_stone', 'tex_ice']).then((a) => { ART = a; })]).then(() => { this.showMenu(); this._loop(); });
   }
 
   async _fonts() { try { const ff = new FontFace('Tajawal', `url(${this.base}../../fonts/Tajawal-ExtraBold.ttf)`, { weight: '900' }); await Promise.race([ff.load().then((x) => document.fonts.add(x)), new Promise((r) => setTimeout(r, 900))]); } catch (_) { /* system font */ } }
@@ -110,7 +110,7 @@ class Game {
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
     const portrait = this.ch > this.cw * 1.1;
-    this.s = portrait ? Math.max(8, this.cw / 17) : Math.max(8, Math.min(this.ch / 15, this.cw / 25));
+    this.s = portrait ? Math.max(8, this.cw / 17) : Math.max(8, Math.min(this.ch / 12, this.cw / 23));
     this.gy = portrait ? this.ch * 0.8 : this.ch - Math.min(this.ch * 0.1, 70);
     this.W = this.cw / this.s;
     this.sky = null;
@@ -418,7 +418,7 @@ class Game {
     for (let i = 0; i < (skyP ? 0 : 6); i++) { const x = ((i * 9.3 - cam * 0.12 + this.clock * 0.15) % 60 + 60) % 60 - 6; const y = 2.8 + (i % 3) * 2.2; this._cloud(g, x * s, this.gy - (6 + y * 1.5) * s, s * (1.4 + (i % 2) * 0.5)); }
     // mountains and hills (parallax)
     if (!skyP) { this._ridge(g, cam * 0.2, '#8aa8c8', 7, 5.5, 0.35, 3.1); this._ridge(g, cam * 0.4, '#6c9a78', 5, 3.2, 0.55, 1.7); }
-    this._ridge(g, cam * 0.7, look.ridge, 3, 1.6, 0.9, 0.9);
+    this._ridge(g, cam * 0.7, look.ridge, skyP ? 1.3 : 3, skyP ? 0.7 : 1.6, 0.9, 0.9);
     const tp = ART.tree_pine;
     if (tp) for (let i = 0; i < 14; i++) { const wx = i * 5.3 + (i % 3) * 0.7; const px = (((wx - cam * 0.7) % 74) + 74) % 74 - 6; const th = (2.6 + (i % 4) * 0.5) * s; const tw = th * tp.naturalWidth / tp.naturalHeight; g.drawImage(tp, px * s - tw / 2, this.gy - th * 0.92, tw, th); }
     const sh = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 10 : 0;
