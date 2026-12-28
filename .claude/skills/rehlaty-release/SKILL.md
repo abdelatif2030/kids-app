@@ -41,3 +41,7 @@ No new package without the owner's approval; no secrets in the repository (it is
 - Test every screen, its finished screen too, in an 844x390 iframe on the live demo; widget tests passed while buttons were off screen.
 - A FittedBox inside a scroll view gets unbounded height and never shrinks: give it a maxHeight first.
 - A dictionary/game sentence in a foreign language needs its Arabic too (dict/sentence_ar.js); measure coverage with a script over all word rows, not one word.
+
+## Sync and PIN traps (2026-12-28)
+- A missing cloud copy after a device had synced means the parent erased it elsewhere, never «children deleted»: switch sync off on this device and keep its data (test/sync_test.dart).
+- Every lock needs a way back: the parent PIN page has «نسيت الرمز؟» (harder sum, then a new PIN), so a child cannot lock the parents out.

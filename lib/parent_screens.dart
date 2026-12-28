@@ -300,6 +300,14 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     }
   }
 
+  /// A PIN nobody knows (a child made it) must not lock the parents out: a harder sum than a child can do, then a new PIN.
+  Future<void> _forgot() async {
+    final now = DateTime.now();
+    final ok = await askParentQuestion(context, a: 13 + now.second % 7, b: 6 + now.millisecond % 4, purposeAr: 'لعمل رمز جديد', purposeEn: 'to make a new PIN');
+    if (!ok || !mounted) return;
+    Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const PinSetupScreen()));
+  }
+
   Future<void> _submit() async {
     if (_pin.text.length != 4) return;
     final ok = await ParentSettings.instance.verifyPin(_pin.text);
@@ -335,6 +343,10 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
             _pinField(_pin, loc('أدخل الرمز'), error: _error),
             const SizedBox(height: 16),
             FilledButton(onPressed: _submit, child: Text(loc('فتح'))),
+            if (!widget.returnResult) ...[
+              const SizedBox(height: 24),
+              TextButton(key: const ValueKey('pin_forgot'), onPressed: _forgot, child: Text(tr2('نسيت الرمز؟', 'Forgot the PIN?'))),
+            ],
           ],
         ),
       )),

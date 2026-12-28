@@ -68,6 +68,22 @@ void main() {
     expect(await sync.syncNow(), SyncResult.signedOut);
   });
 
+  test('stopping on one phone never deletes the children from the other one', () async {
+    SharedPreferences.setMockInitialValues({'rj_profiles': profiles(['a'])});
+    final cloud = MemoryBackup();
+    final otherPhone = SyncService(cloud);
+    expect(await otherPhone.syncNow(), SyncResult.ok);
+    cloud.data = null; // the other parent pressed «stop and erase»
+    expect(await otherPhone.syncNow(), SyncResult.off);
+    final p = await SharedPreferences.getInstance();
+    expect(p.getString('rj_profiles'), profiles(['a']));
+    expect(cloud.data, isNull, reason: 'the erased copy stays erased');
+    await otherPhone.setOn(true);
+    expect(await otherPhone.syncNow(), SyncResult.ok);
+    expect(p.getString('rj_profiles'), profiles(['a']));
+    expect(cloud.data, contains('rj_profiles'));
+  });
+
   test('rules not published yet is reported as not available', () async {
     SharedPreferences.setMockInitialValues({});
     final cloud = MemoryBackup()..failure = Exception('[cloud_firestore/permission-denied]');

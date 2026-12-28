@@ -99,7 +99,14 @@ class SyncService extends ChangeNotifier {
     if (!await isOn()) return SyncResult.off;
     try {
       final p = await SharedPreferences.getInstance();
-      final remote = decodeSnapshot(await cloud.read());
+      final stored = await cloud.read();
+      // No copy at all although this device had synced: the parent erased it from another device. That is «stop
+      // saving», never «the children were deleted»: switch off here too and keep everything on this device.
+      if (stored == null && p.getString(baseKey) != null) {
+        await setOn(false);
+        return SyncResult.off;
+      }
+      final remote = decodeSnapshot(stored);
       final local = _read(p);
       final merged = mergeSnapshots(decodeSnapshot(p.getString(baseKey)), local, remote);
       // Something may have been saved while the cloud was being read: then leave the device as it is and try next time.

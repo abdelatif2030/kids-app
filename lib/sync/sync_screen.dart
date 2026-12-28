@@ -28,8 +28,9 @@ class _SyncScreenState extends State<SyncScreen> {
   }
 
   Future<void> _refresh({bool sync = false}) async {
-    final on = await _s.isOn();
+    var on = await _s.isOn();
     final result = sync && on ? await _s.syncNow() : _result;
+    if (on) on = await _s.isOn(); // syncing may find the copy was erased from another device
     final last = await _s.lastSync();
     if (!mounted) return;
     setState(() {

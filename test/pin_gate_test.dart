@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kids_app/journey/repository.dart';
+import 'package:kids_app/parent_screens.dart';
 import 'package:kids_app/journey/ui/onboarding.dart';
 import 'package:kids_app/parent_settings.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -78,5 +79,18 @@ void main() {
     await _runOnboarding(tester);
     expect(find.text('إنشاء رمز سري للوالدين'), findsNothing);
     expect(JourneyStore.instance.profiles.length, 1);
+  });
+
+  testWidgets('a forgotten PIN: a grown-up sum, then a new PIN; a wrong answer changes nothing', (tester) async {
+    await tester.runAsync(() => ParentSettings.instance.setPin('1111'));
+    await tester.pumpWidget(_app(const PinEntryScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pin_forgot')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byKey(const ValueKey('parent_answer')), '1');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.text('إنشاء رمز سري للوالدين'), findsNothing);
+    expect(await tester.runAsync(() => ParentSettings.instance.verifyPin('1111')), isTrue);
   });
 }
