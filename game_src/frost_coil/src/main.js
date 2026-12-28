@@ -121,11 +121,14 @@ class Game {
     const p = this.p;
     if (!p) return null;
     const { rows, cols } = p.level;
-    const s = Math.min((this.cw * 0.62) / cols, (this.ch * 0.4) / rows, this.u * 26);
+    // A sideways phone is short: use all the height between the counters and the bottom (the portal and dragon included).
+    const wide = this.cw > this.ch * 1.35; const top = this.u * 19;
+    const s = wide ? Math.min((this.cw * 0.62) / cols, (this.ch - top - 4) / (rows + 2.25), this.u * 26)
+      : Math.min((this.cw * 0.62) / cols, (this.ch * 0.4) / rows, this.u * 26);
     const w = s * cols;
     const hh = s * rows;
     const x = (this.cw - w) / 2;
-    const y = this.ch * 0.5 - hh / 2 + s * 0.2;
+    const y = wide ? top + s * 1.25 : this.ch * 0.5 - hh / 2 + s * 0.2;
     return { s, x, y, w, h: hh, portal: [x + w - s / 2, y - s * 0.95], dragon: [x - s * 0.1, y + hh + s * 0.45] };
   }
 
