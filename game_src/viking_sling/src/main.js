@@ -428,8 +428,21 @@ class Game {
     g.fillStyle = look.ground; g.fillRect(-20, gy, W + 40, H - gy + 20);
     g.fillStyle = look.groundTop; g.fillRect(-20, gy, W + 40, s * 0.35);
     if (look.dress !== 'none') this._dress(g, look.dress, W, s, cam); // Sweep C themed silhouette behind the fort
-    g.fillStyle = '#7a5a3a'; g.fillRect(-20, gy + s * 0.9, W + 40, H);
-    g.fillStyle = '#6a4a2a'; for (let i = 0; i < 40; i++) { const x = (((i * 7.7 - cam) % 60) + 60) % 60; g.fillRect(this._sx(x + cam - (cam % 60) * 0) % (W + 40), gy + s * (1.2 + (i % 3) * 0.5), s * 0.5, s * 0.18); }
+    // a wavy grass edge over earth that darkens with depth, with tufts, flowers and pebbles fixed to the field
+    const dirt = g.createLinearGradient(0, gy + s * 0.8, 0, H); dirt.addColorStop(0, '#9a6e44'); dirt.addColorStop(1, '#5a3c22');
+    g.fillStyle = dirt; g.fillRect(-20, gy + s * 0.9, W + 40, H - gy);
+    const step = s * 0.7; const off = ((this._sx(0) % step) + step) % step;
+    g.fillStyle = look.ground; g.beginPath(); for (let x = off - step; x < W + step; x += step) { g.moveTo(x, gy + s * 0.9); g.arc(x + step / 2, gy + s * 0.9, step * 0.52, 0, Math.PI); } g.fill();
+    for (let i = 0; i < 46; i++) {
+      const x = this._sx(i * 1.37 + ((i * 7) % 5) * 0.21 - 6); if (x < -20 || x > W + 20) continue;
+      if (look.dress !== 'snow') {
+        g.strokeStyle = look.groundTop; g.lineWidth = Math.max(1.5, s * 0.07); g.lineCap = 'round'; g.beginPath();
+        for (const d of [-0.16, 0, 0.16]) { g.moveTo(x, gy + 1); g.quadraticCurveTo(x + s * d * 0.5, gy - s * 0.14, x + s * d, gy - s * (d ? 0.22 : 0.3)); }
+        g.stroke();
+        if (i % 5 === 2) { g.fillStyle = i % 2 ? '#fff' : '#ff86b0'; g.beginPath(); g.arc(x + s * 0.3, gy + s * 0.42, s * 0.11, 0, 6.3); g.fill(); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(x + s * 0.3, gy + s * 0.42, s * 0.045, 0, 6.3); g.fill(); }
+      }
+      g.fillStyle = i % 2 ? 'rgba(255,230,190,.35)' : 'rgba(40,20,5,.35)'; g.beginPath(); g.ellipse(x + s * 0.5, gy + s * (1.45 + (i % 3) * 0.42), s * (0.16 + (i % 4) * 0.04), s * 0.1, 0, 0, 6.3); g.fill();
+    }
     const b = this.b;
     if (b && this.mode === 'play') {
       this._sling(g, true);
