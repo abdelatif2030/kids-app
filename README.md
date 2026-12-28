@@ -21,6 +21,8 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - «Stop and erase the online copy» no longer deletes children on the other phones; the PIN page has «نسيت الرمز؟».
 - Dictionary cards show Arabic under their own sentence; finished-drawing and studio screens fit a sideways phone.
 
+Game polish (code only, levels and rules unchanged): honey farm (paths, house, pond, palms, bees, walking farmer, next-step arrow), winter camp (painted forest and frozen lake, footprints, hares, flying logs, next-step arrow), bakery yard (grass, flowers, pebbles, floor planks), marble dozer (arena turned to fill a sideways phone), temple army (closer camera, greenery around the temple).
+
 ### Done on 2026-12-25 (night and morning)
 - **Voices:** two batches from Instinct installed (4965 + 145 clips). New clips are **streamed** from the media storage, not bundled (size rule): their ids are in `tools/game_voice/remote.json` and `_remote` in the manifest. Texts still waiting for a recording are in `tools/game_voice/pending.json`; they stay **silent** (the learning games' device-voice fallback is now ignored by the app). Priority list for Instinct: `ranked/batch_000b.csv` in Drive.
 - **Learning games:** new play types (missing letter, picture memory, listen and pick), a review game for what the child missed, three stages in eight games.
