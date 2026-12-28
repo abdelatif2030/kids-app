@@ -50,7 +50,7 @@ export const CSS = `
 .ar-row3 b{font-size:calc(var(--u)*9)}
 .ar-row3 .off b{filter:grayscale(1);opacity:.35}
 .ar-medal{font-size:calc(var(--u)*14);line-height:1}
-.ar-cbtn{font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.2);border:none;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*5);cursor:pointer;background:#ffc21a;color:#3a2a00;box-shadow:0 calc(var(--u)*.8) 0 #c88a00}
+.ar-cbtn{min-height:44px;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.2);border:none;border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.6) calc(var(--u)*5);cursor:pointer;background:#ffc21a;color:#3a2a00;box-shadow:0 calc(var(--u)*.8) 0 #c88a00}
 .ar-cbtn.alt{background:#e8eef8;color:#1c2a4a;box-shadow:0 calc(var(--u)*.8) 0 #9aa8c0}
 .ar-mute{position:absolute;top:max(calc(var(--u)*2),env(safe-area-inset-top));right:calc(var(--u)*15)}
 .ar-card.wide{width:calc(var(--u)*150);max-width:94%}

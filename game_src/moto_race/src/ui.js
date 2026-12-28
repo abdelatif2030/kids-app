@@ -104,7 +104,7 @@ export const CSS3 = `
 .mr-col.on{border-color:#ffd23a;box-shadow:0 0 0 calc(var(--u)*.5) #ffd23a}
 .mr-col.lock{filter:grayscale(.85);opacity:.55;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*4.4)}
 .mr-chips{display:flex;gap:calc(var(--u)*1.6);flex-wrap:wrap;justify-content:center}
-.mr-chip{font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#fff;background:linear-gradient(180deg,#4a6a8a,#2a4a6a);border:calc(var(--u)*.4) solid rgba(255,255,255,.35);border-radius:999px;padding:calc(var(--u)*.8) calc(var(--u)*2.4);cursor:pointer;display:inline-flex;align-items:center;gap:calc(var(--u)*.8)}
+.mr-chip{min-height:40px;min-width:44px;justify-content:center;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#fff;background:linear-gradient(180deg,#4a6a8a,#2a4a6a);border:calc(var(--u)*.4) solid rgba(255,255,255,.35);border-radius:999px;padding:calc(var(--u)*.8) calc(var(--u)*2.4);cursor:pointer;display:inline-flex;align-items:center;gap:calc(var(--u)*.8)}
 .mr-chip.lock{background:linear-gradient(180deg,#5a5e68,#3a3e48);opacity:.6}
 .mr-chip .st{font-size:calc(var(--u)*2.8);text-shadow:none}
 .mr-pos{position:absolute;top:max(calc(var(--u)*2),env(safe-area-inset-top));inset-inline-start:calc(var(--u)*15);background:rgba(16,18,26,.82);color:#fff;border-radius:calc(var(--u)*2);padding:calc(var(--u)*.4) calc(var(--u)*2.4);font-weight:900;display:flex;align-items:baseline;gap:calc(var(--u)*.6);pointer-events:none}
