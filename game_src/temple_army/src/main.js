@@ -101,7 +101,7 @@ class Game {
     const floorTex = Art.floorTexture(def, W, H, wallSolid);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * TILE, H * TILE), new THREE.MeshLambertMaterial({ map: floorTex }));
     floor.rotation.x = -Math.PI / 2; floor.position.set(W * TILE / 2, 0, H * TILE / 2); floor.userData.ownTex = true; this.stage.add(floor);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: new THREE.Color(T.sky) }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: new THREE.Color(T.fog).lerp(new THREE.Color(0x5f9a3c), 0.6) }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(W * TILE / 2, -0.06, H * TILE / 2); this.stage.add(ground);
     // walls (only those touching a floor)
     const WALLH = 2.1; const tiles = [];
@@ -131,6 +131,7 @@ class Game {
       else if ((x * 3 + y * 5) % 3 === 0) { const v = Art.mesh(Art.geo.box, Art.M(0x2f7a38), (x + 0.5) * TILE + (rand() - 0.5) * 1.6, WALLH - 0.9 - rand() * 0.4, (y + 1) * TILE + 0.06, 0.12 + rand() * 0.1, 1.4 + rand() * 1.0, 0.06); this.stage.add(v); }
     });
     this.stage.add(Art.makeTrees(W, H, rand));
+    this.stage.add(this._undergrowth(W, H, wallSolid, at, rand));
     // entities
     this.ent = { gates: [], traps: [], levers: [], saws: [], cages: [], coins: [], hordes: [], exit: null, boss: null };
     for (const g of lv.gates) {
@@ -517,17 +518,47 @@ class Game {
     const sc = 1 + (bs.flash > 0 ? 0.03 : 0); m.scale.setScalar(sc);
   }
 
+  /** Bushes, boulders and flowers on the empty ground around the temple, so it does not float on a flat colour. */
+  _undergrowth(W, H, solid, at, rand) {
+    const spots = [];
+    for (let y = -9; y < H + 9; y++) for (let x = -12; x < W + 12; x++) {
+      const inside = x >= 0 && y >= 0 && x < W && y < H;
+      if (inside) { if (!solid[y * W + x]) continue; let edge = false; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (!at(x + dx, y + dy)) edge = true; if (edge) continue; }
+      if (rand() < 0.3) spots.push([(x + rand()) * TILE, (y + rand()) * TILE, rand(), rand()]);
+    }
+    const group = new THREE.Group(); const o = new THREE.Object3D(); const col = new THREE.Color();
+    const kinds = [
+      { geo: new THREE.IcosahedronGeometry(0.75, 0), pick: (k) => k < 0.62, color: 0x3f8a34, y: 0.35, sy: 0.75 },
+      { geo: new THREE.DodecahedronGeometry(0.55, 0), pick: (k) => k >= 0.62 && k < 0.82, color: 0xb9a583, y: 0.25, sy: 0.65 },
+      { geo: new THREE.OctahedronGeometry(0.22, 0), pick: (k) => k >= 0.82, color: 0xffd23a, y: 0.25, sy: 1 },
+    ];
+    for (const kind of kinds) {
+      const list = spots.filter((p) => kind.pick(p[2]));
+      const m = new THREE.InstancedMesh(kind.geo, new THREE.MeshLambertMaterial({ color: 0xffffff }), Math.max(1, list.length));
+      m.count = list.length;
+      list.forEach(([x, z, , r], i) => {
+        const sc = 0.6 + r * 0.9; o.position.set(x, kind.y * sc, z); o.scale.set(sc, sc * kind.sy, sc); o.rotation.set(0, r * 6.3, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix);
+        m.setColorAt(i, col.set(kind.color).offsetHSL((r - 0.5) * 0.06, 0, (r - 0.5) * 0.14));
+      });
+      group.add(m);
+    }
+    return group;
+  }
+
+  /** On a sideways phone look a little up the corridor, so the gates are seen before reaching them. */
+  ahead() { return this.portrait ? 0 : 4.8; }
+
   _camera(dt) {
     const run = this.run; const c = run.cap; const b = run.lv.boss; const bs = run.bossState;
     let fx = c.x; let fz = c.y; let zoom = 1 + Math.min(0.85, Math.sqrt(Math.max(1, run.n)) / 26);
     if (b && bs.phase === 'fight') { fx = c.x + (b.x - c.x) * 0.45; fz = c.y + (b.y - c.y) * 0.45; zoom += 0.3; }
     if (run.fight) zoom += 0.1;
-    const base = this.portrait ? 33 : 22; const H = base * zoom; const D = H * 0.62;
+    const base = this.portrait ? 33 : 17.5; /* closer on a sideways phone */ const H = base * zoom; const D = H * 0.62;
     this.cf = this.cf || { x: fx, z: fz, h: H };
     const k = Math.min(1, dt * 4); this.cf.x += (fx - this.cf.x) * k; this.cf.z += (fz - this.cf.z) * k; this.cf.h += (H - this.cf.h) * Math.min(1, dt * 2);
     this.shake = Math.max(0, this.shake - dt * 1.8); const sh = this.shake * 0.5;
-    this.camera.position.set(this.cf.x + (Math.random() - 0.5) * sh, this.cf.h, this.cf.z + this.cf.h * 0.62 + (Math.random() - 0.5) * sh);
-    this.camera.lookAt(this.cf.x, 0, this.cf.z - 1.5); void D;
+    this.camera.position.set(this.cf.x + (Math.random() - 0.5) * sh, this.cf.h, this.cf.z + this.cf.h * 0.62 - this.ahead() + (Math.random() - 0.5) * sh);
+    this.camera.lookAt(this.cf.x, 0, this.cf.z - 1.5 - this.ahead()); void D;
   }
 
   _buildMini(run) {
