@@ -8,7 +8,7 @@ import { h, css, makeI18n, clamp } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const HOP_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 2, bump: 3, lap: 1, win: 2, lose: 2 };
-import { PAL, makeSprites, drawBackground, bgVariant, drawHero, drawBug, drawMushroom, drawCoin, drawPipe, drawFlag, drawCastle, drawLandmark } from './art.js';
+import { PAL, makeSprites, drawBackground, loadViews, bgVariant, drawHero, drawBug, drawMushroom, drawCoin, drawPipe, drawFlag, drawCastle, drawLandmark } from './art.js';
 
 const S = {
   title: ['نطّات النيل', 'Nile Hops'], sub: ['اختار المستوى', 'Pick a level'], exit: ['خروج', 'Exit'], menu: ['المستويات', 'Levels'],
@@ -31,6 +31,7 @@ class Game {
     this.easy = Number(config.age) > 0 && Number(config.age) <= 4;
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
+    loadViews(this.base);
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
     this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: this.girl, clips: HOP_CLIPS });

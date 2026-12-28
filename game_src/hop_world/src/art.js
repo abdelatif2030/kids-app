@@ -82,10 +82,39 @@ function repeat(W, per, off, fn) { const n0 = Math.floor(off / per); const x0 = 
  *  level layouts (grid + enemies) are untouched. */
 export const bgVariant = (level) => (level % 2 === 1 ? 1 : 0);
 
+// painted views for the worlds that have one; a missing picture leaves the drawn scenery
+const VIEWS = {};
+export function loadViews(base) {
+  for (const n of ['hills', 'desert', 'nile']) {
+    const im = new Image();
+    // the right sixth is faded over the left edge, so the view repeats sideways with no seam and no mirror image
+    im.onload = () => {
+      const h = im.naturalHeight; const o = Math.round(im.naturalWidth / 6); const w = im.naturalWidth - o;
+      const tile = document.createElement('canvas'); tile.width = w; tile.height = h; const g = tile.getContext('2d');
+      g.drawImage(im, 0, 0, w, h, 0, 0, w, h);
+      const end = document.createElement('canvas'); end.width = o; end.height = h; const e = end.getContext('2d');
+      e.drawImage(im, w, 0, o, h, 0, 0, o, h);
+      const fade = e.createLinearGradient(0, 0, o, 0); fade.addColorStop(0, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+      e.globalCompositeOperation = 'destination-in'; e.fillStyle = fade; e.fillRect(0, 0, o, h);
+      g.drawImage(end, 0, 0); VIEWS[n] = tile;
+    };
+    im.src = `${base}art/${n}.webp`;
+  }
+}
+
 export function drawBackground(g, world, W, H, camX, ts, gy, t, variant = 0) {
   const P = PAL[world] || PAL.hills;
   const gr = g.createLinearGradient(0, 0, 0, Math.max(gy, H * 0.6)); gr.addColorStop(0, P.sky[0]); gr.addColorStop(1, P.sky[1]);
   g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  const view = VIEWS[world];
+  if (view) {
+    // a slow strip, its lower edge a little under the ground line
+    const h = Math.ceil(Math.max(gy * 1.12, W * 0.5)); const w = h * (view.width / view.height); const off = camX * ts * 0.12;
+    const y = Math.round(gy + ts * 0.9 - h);
+    for (let x = -(off % w); x < W; x += w) { const a = Math.round(x); g.drawImage(view, a, y, Math.round(x + w) - a, h); }
+    if (variant === 1) { g.fillStyle = 'rgba(255,140,40,.18)'; g.fillRect(0, 0, W, H); }
+    return;
+  }
   if (variant === 1) {
     // golden-hour wash over the sky only (above the ground line)
     const wg = g.createLinearGradient(0, 0, 0, Math.max(gy, H * 0.6));

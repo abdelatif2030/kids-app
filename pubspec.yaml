@@ -823,9 +823,11 @@ flutter:
     - assets/games/mars_farm/voice/en/
     - assets/games/mars_farm/voice/ar/
     - assets/games/hop_world/
+    - assets/games/hop_world/art/
     - assets/games/hop_world/voice/en/
     - assets/games/hop_world/voice/ar/
     - assets/games/hot_spring/
+    - assets/games/hot_spring/art/
     - assets/games/hot_spring/voice/en/
     - assets/games/hot_spring/voice/ar/
     - assets/games/fizz_runner/

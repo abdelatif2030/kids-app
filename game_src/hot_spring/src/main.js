@@ -405,12 +405,16 @@ class Game {
     const sky = g.createLinearGradient(0, 0, 0, H);
     if (bir) { sky.addColorStop(0, '#f0bd72'); sky.addColorStop(1, '#fbe8c4'); } else { sky.addColorStop(0, '#8fb2dc'); sky.addColorStop(1, '#cfe4f6'); }
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    this._mountains(g, bir);
+    // the painted valley (snow or desert) over the whole screen; the drawn mountains and ground stay if it is missing
+    if (!this.views) { this.views = {}; for (const n of ['snow', 'sand']) { const im = new Image(); im.src = `${this.base}art/${n}.webp`; this.views[n] = im; } }
+    const view = this.views[bir ? 'sand' : 'snow']; const painted = view.complete && view.naturalWidth > 0;
+    if (painted) { const k = Math.max(W / view.naturalWidth, H / view.naturalHeight); g.drawImage(view, (W - view.naturalWidth * k) / 2, (H - view.naturalHeight * k) / 2, view.naturalWidth * k, view.naturalHeight * k); }
+    else this._mountains(g, bir);
     // ground: snow at Cleopatra's Spring, warm sand at Bir Sigam
     const gy0 = this._sy(0);
     g.fillStyle = bir ? '#e3c184' : '#e0ecf7';
-    g.fillRect(0, Math.max(0, gy0 - pm * 0.5), W, H);
-    g.fillStyle = bir ? '#f6ead0' : '#f4f9fd';
+    if (!painted) g.fillRect(0, Math.max(0, gy0 - pm * 0.5), W, H);
+    g.fillStyle = painted ? (bir ? 'rgba(255,238,200,.2)' : 'rgba(244,249,253,.22)') : bir ? '#f6ead0' : '#f4f9fd'; // the play area stays clear over the picture
     g.beginPath(); g.roundRect(this._sx(0), this._sy(0), SIZE.w * pm, SIZE.h * pm, pm * 1.5); g.fill();
     g.fillStyle = bir ? 'rgba(190,150,90,.35)' : 'rgba(170,200,228,.4)';
     for (const d of DECOR.drifts) { g.beginPath(); g.ellipse(this._sx(d.x), this._sy(d.y), pm * d.w, pm * d.w * 0.34, 0, 0, 6.3); g.fill(); }
