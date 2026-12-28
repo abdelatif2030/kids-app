@@ -166,7 +166,7 @@ class Game {
     this._bind();
     this.t0 = performance.now();
     this.last = this.t0;
-    Promise.all([this._fonts(), loadArt(this.base, ['clouds', 'balloon']).then((a) => Object.assign(ART, a))]).then(() => { this.showMenu(); this._loop(); });
+    Promise.all([this._fonts(), loadArt(this.base, ['land', 'clouds', 'balloon']).then((a) => Object.assign(ART, a))]).then(() => { this.showMenu(); this._loop(); });
   }
 
   async _fonts() {
@@ -585,9 +585,15 @@ class Game {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(this._sky(), 0, 0);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    if (ART.land) { // the Nile and its fields far below: a tile that joins itself, scrolling slowly, hazed by height
+      const im = ART.land; const k = this.cw / im.naturalWidth; const iw = Math.ceil(this.cw); const ih = Math.round(im.naturalHeight * k);
+      const off = Math.round((time * this.sc * 9) % ih); g.globalAlpha = 0.8;
+      for (let y = off - ih; y < this.ch; y += ih) g.drawImage(im, 0, y, iw, ih);
+      g.globalAlpha = 1;
+    }
     if (ART.clouds) { // mirrored tiles scroll down so the seam never shows
       const im = ART.clouds; const cw = this.cw, ch = this.ch; const k = Math.max(cw / im.naturalWidth, ch / im.naturalHeight) * 1.1; const iw = im.naturalWidth * k, ih = im.naturalHeight * k;
-      const off = (time * this.sc * 6) % (2 * ih); g.globalAlpha = 0.5;
+      const off = (time * this.sc * 6) % (2 * ih); g.globalAlpha = 0.3;
       for (let n = -1; n * ih - ih + off < ch; n++) { const y0 = n * ih + off - ih; g.save(); if (((n % 2) + 2) % 2) { g.translate(0, y0 + ih); g.scale(1, -1); g.drawImage(im, (cw - iw) / 2, 0, iw, ih); } else g.drawImage(im, (cw - iw) / 2, y0, iw, ih); g.restore(); }
       g.globalAlpha = 1;
     }
