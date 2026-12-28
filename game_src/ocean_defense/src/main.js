@@ -308,21 +308,30 @@ class Game {
     s.add(floor);
     // moving light patterns on the sand
     this.caustic = causticTexture();
-    this.caustic.repeat.set(11, 11);
+    this.caustic.repeat.set(7, 7);
     const ca = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshBasicMaterial({ map: this.caustic, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
-    ca.material.opacity = 0.2;
+    ca.material.opacity = 0.11;
     ca.rotation.x = -Math.PI / 2;
     ca.position.set(0, 0.02, -10);
     s.add(ca);
     this.caustic2 = this.caustic.clone();
-    this.caustic2.repeat.set(7, 7);
+    this.caustic2.repeat.set(4, 4);
     this.caustic2.needsUpdate = true;
     const ca2 = ca.clone();
     ca2.material = ca.material.clone();
     ca2.material.map = this.caustic2;
-    ca2.material.opacity = 0.14;
+    ca2.material.opacity = 0.07;
     ca2.position.y = 0.03;
     s.add(ca2);
+    // deeper water beyond the two banks, so the lane the child plays in stands out
+    for (const side of [-1, 1]) {
+      for (const [from, opacity] of [[HALF_W + 3.1, 0.3], [HALF_W + 6, 0.3]]) {
+        const deep = new THREE.Mesh(new THREE.PlaneGeometry(30, 70), new THREE.MeshBasicMaterial({ color: 0x0f5f9a, transparent: true, opacity, depthWrite: false }));
+        deep.rotation.x = -Math.PI / 2;
+        deep.position.set(side * (from + 15), 0.06, -10);
+        s.add(deep);
+      }
+    }
     // the coral walls along both sides of the corridor
     // G4: all static dressing is built into one group and merged into a single
     // vertex-coloured mesh below (was ~420 draw calls of corals/bricks/towers).
