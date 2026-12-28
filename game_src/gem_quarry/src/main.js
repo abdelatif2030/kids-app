@@ -452,12 +452,16 @@ class Game {
     const sky = g.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, look.sky[0]); sky.addColorStop(0.5, look.sky[1]); sky.addColorStop(1, look.sky[2]);
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
+    // the painted quarry valley (with each level's own light over it); the drawn sky and hills stay if it is missing
+    if (!this.land3) { this.land3 = new Image(); this.land3.onload = () => { this.bg = null; }; this.land3.src = `${this.base}art/ground.webp`; }
+    const pic = this.land3; const painted = pic.complete && pic.naturalWidth > 0;
+    if (painted) { const k = Math.max(W / pic.naturalWidth, H / pic.naturalHeight); g.drawImage(pic, (W - pic.naturalWidth * k) / 2, (H - pic.naturalHeight * k) / 2, pic.naturalWidth * k, pic.naturalHeight * k); g.save(); g.globalAlpha = tura ? 0.55 : 0.24; g.fillStyle = sky; g.fillRect(0, 0, W, H); g.restore(); }
     // dunes / hills behind the scene
     const hill = (cx, cy, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI, 0); g.fill(); };
     const [tx, ty] = this.P(0, 0, 0);
     const hills = look.hills;
-    hill(tx - s * 9, ty - s * 2, s * 9, s * 5, hills[0]); hill(tx + s * 8, ty - s * 3, s * 10, s * 6.5, hills[1]); hill(tx, ty - s * 6, s * 13, s * 5.5, hills[2]);
-    hill(tx - s * 4, ty - s * 7.5, s * 8, s * 3.5, hills[3]);
+    if (!painted) { hill(tx - s * 9, ty - s * 2, s * 9, s * 5, hills[0]); hill(tx + s * 8, ty - s * 3, s * 10, s * 6.5, hills[1]); hill(tx, ty - s * 6, s * 13, s * 5.5, hills[2]);
+    hill(tx - s * 4, ty - s * 7.5, s * 8, s * 3.5, hills[3]); }
     // sandy ground disc under the whole site
     const [mx, my] = this.P(5, 9, 0);
     const gr = g.createRadialGradient(mx, my, s * 2, mx, my, s * 16); gr.addColorStop(0, look.ground); gr.addColorStop(1, look.groundFade); g.fillStyle = gr; g.beginPath(); g.ellipse(mx, my, s * 17, s * 12, 0, 0, 6.3); g.fill();

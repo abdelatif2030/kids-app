@@ -136,6 +136,9 @@ class Game {
     const c = this.g; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const W = this.cw; const H = this.ch;
     const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d3a48'); bg.addColorStop(1, '#3a1a5a'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // a baker's table around the maze, dimmed so the biscuits and the helpers stand out
+    if (!this.table) { this.table = new Image(); this.table.src = `${this.base}art/table.webp`; }
+    const pic = this.table; if (pic.complete && pic.naturalWidth) { const k = Math.max(W / pic.naturalWidth, H / pic.naturalHeight); c.drawImage(pic, (W - pic.naturalWidth * k) / 2, (H - pic.naturalHeight * k) / 2, pic.naturalWidth * k, pic.naturalHeight * k); c.fillStyle = 'rgba(20,8,30,.28)'; c.fillRect(0, 0, W, H); }
     const g = this.game; if (!g) return;
     const top = this.u * 18;
     const cell = Math.min(W / (g.w + 0.6), (H - top - this.u * 4) / g.h);

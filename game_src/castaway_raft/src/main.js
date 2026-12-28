@@ -338,6 +338,9 @@ class Game {
     grad.addColorStop(1, look.sea[1]);
     g.fillStyle = grad;
     g.fillRect(0, 0, W, H);
+    // painted water under the stop's own sea colour, so every voyage still looks like its own sea
+    if (!this.sea) { this.sea = new Image(); this.sea.src = `${this.base}art/sea.webp`; }
+    const pic = this.sea; if (pic.complete && pic.naturalWidth) { const k = Math.max(W / pic.naturalWidth, H / pic.naturalHeight); g.drawImage(pic, (W - pic.naturalWidth * k) / 2, (H - pic.naturalHeight * k) / 2, pic.naturalWidth * k, pic.naturalHeight * k); g.save(); g.globalAlpha = 0.45; g.fillStyle = grad; g.fillRect(0, 0, W, H); g.restore(); }
     // distant islets on the horizon, tinted per stop
     g.fillStyle = look.isle;
     for (const [fx, fw, fh] of [[0.16, 0.13, 0.035], [0.55, 0.09, 0.026], [0.86, 0.15, 0.042]]) {

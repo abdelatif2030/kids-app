@@ -698,6 +698,7 @@ flutter:
     - assets/games/dune_titans/models/
     - assets/games/dune_titans/models/Textures/
     - assets/games/castaway_raft/
+    - assets/games/castaway_raft/art/
     - assets/games/castaway_raft/voice/en/
     - assets/games/castaway_raft/voice/ar/
     - assets/games/winter_camp/
@@ -814,6 +815,7 @@ flutter:
     - assets/games/sky_ace/
     - assets/games/sky_ace/art/
     - assets/games/gem_quarry/
+    - assets/games/gem_quarry/art/
     - assets/games/gem_quarry/voice/en/
     - assets/games/gem_quarry/voice/ar/
     - assets/games/pin_puzzle/
@@ -830,6 +832,7 @@ flutter:
     - assets/games/fizz_runner/skin/
     - assets/games/fizz_runner/art/
     - assets/games/chomp_maze/
+    - assets/games/chomp_maze/art/
     - assets/games/hamster_warrior/
     - assets/games/hamster_warrior/art/
     - assets/games/ball_scoop/
