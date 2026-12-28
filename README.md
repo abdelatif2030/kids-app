@@ -13,6 +13,12 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 
 ## 0. WHERE WE ARE (live log, update after every finished item; last update 2026-12-28)
 
+### ⏰ Remind the owner (postponed by the owner on 2026-12-28; needed before the stores)
+- [ ] Publisher name, support e-mail and country (empty in `lib/legal/terms_screen.dart`).
+- [ ] The two store accounts: Google Play and Apple.
+- [ ] The empty «القرآن» and «الأغاني» tiles: record videos, or remove the tiles?
+- [ ] A test on a real phone (an APK can be built for it).
+
 ### Done on 2026-12-28
 
 - Creative studio: all seven activities work with sound; 63 recordings installed (22 Arabic Leda, 41 English Aoede).
