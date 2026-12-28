@@ -8,7 +8,7 @@ export const CSS = `
 .ar-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5);font-weight:900;color:#e8322a;background:#8ad0f8}
 .ar-round{position:absolute;width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:calc(var(--u)*2.6);border:none;background:rgba(14,22,40,.78);color:#fff;font-size:calc(var(--u)*4.6);font-weight:900;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit;box-shadow:0 calc(var(--u)*.4) calc(var(--u)*1.2) rgba(0,0,0,.3)}
 .ar-round:focus-visible,.ar-boost:focus-visible,.ar-cbtn:focus-visible,.ar-course:focus-visible{outline:calc(var(--u)*.7) solid #ffd21a;outline-offset:calc(var(--u)*.5)}
-.ar-toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);background:rgba(14,22,40,.8);border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.4) calc(var(--u)*4);font-weight:900;font-size:calc(var(--u)*4.2);text-align:center;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.ar-toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);background:rgba(14,22,40,.8);border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.4) calc(var(--u)*4);font-weight:900;font-size:calc(var(--u)*4.2);text-align:center;width:max-content;max-width:88%;white-space:normal;opacity:0;transition:opacity .25s;pointer-events:none}
 .ar-toast.show{opacity:1}
 .ar-dim{position:absolute;inset:0;background:rgba(8,14,30,.45);display:flex;align-items:center;justify-content:center;padding:calc(var(--u)*3);box-sizing:border-box}
 .ar-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*22);transform:translateX(-50%);z-index:30;min-height:44px;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
@@ -28,7 +28,7 @@ export const CSS = `
 .ar-boost.ready{background:radial-gradient(circle,#ffc21a 0 66%,#fff3b0 67%);color:#3a2a00;animation:arPulse .9s ease-in-out infinite}
 .ar-boost.on{background:radial-gradient(circle,#ff7a1a 0 66%,#ffd21a 67%);color:#fff}
 @keyframes arPulse{50%{transform:scale(1.07)}}
-.ar-hint{position:absolute;left:50%;top:calc(max(calc(var(--u)*2),env(safe-area-inset-top)) + var(--u)*10);transform:translateX(-50%);font-weight:900;font-size:calc(var(--u)*3.6);text-shadow:0 1px 3px rgba(0,0,0,.8);white-space:nowrap;pointer-events:none;transition:opacity .4s}
+.ar-hint{position:absolute;left:50%;top:calc(max(calc(var(--u)*2),env(safe-area-inset-top)) + var(--u)*10);transform:translateX(-50%);font-weight:900;font-size:calc(var(--u)*3.6);text-shadow:0 1px 3px rgba(0,0,0,.8);width:max-content;max-width:88%;white-space:normal;pointer-events:none;transition:opacity .4s}
 .ar-count{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);font-size:calc(var(--u)*24);pointer-events:none}
 .ar-count.pop{animation:arCount .9s ease-out forwards}
 @keyframes arCount{from{transform:translate(-50%,-50%) scale(1.6);opacity:0}25%{opacity:1;transform:translate(-50%,-50%) scale(1)}to{opacity:0;transform:translate(-50%,-50%) scale(.8)}}

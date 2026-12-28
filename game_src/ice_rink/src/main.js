@@ -177,7 +177,7 @@ class Game {
 .ir-rdy{position:absolute;top:calc(var(--u)*-2.2);left:50%;transform:translateX(-50%);background:#ffe27a;color:#3a2a00;font-weight:900;font-size:calc(var(--u)*2.4);border-radius:99px;padding:0 calc(var(--u)*1.6);border:calc(var(--u)*.3) solid #fff;display:none;white-space:nowrap}
 .ir-hc.rdy .ir-rdy{display:block}
 @keyframes irpulse{50%{transform:scale(1.07)}}
-.ir-banner{unicode-bidi:plaintext;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font-weight:900;font-size:calc(var(--u)*10);color:#fff;-webkit-text-stroke:calc(var(--u)*.7) rgba(10,20,50,.9);paint-order:stroke fill;white-space:nowrap;text-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.5)}
+.ir-banner{unicode-bidi:plaintext;position:absolute;left:50%;top:38%;transform:translate(-50%,-50%) scale(.6);opacity:0;pointer-events:none;font-weight:900;font-size:calc(var(--u)*10);color:#fff;-webkit-text-stroke:calc(var(--u)*.7) rgba(10,20,50,.9);paint-order:stroke fill;width:max-content;max-width:88%;white-space:normal;text-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.5)}
 .ir-banner.you{color:#ffe27a}.ir-banner.foe{color:#8af08a}
 .ir-banner.go{animation:irban 1.5s ease-out}
 @keyframes irban{0%{opacity:0;transform:translate(-50%,-50%) scale(.5)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%) scale(1)}}

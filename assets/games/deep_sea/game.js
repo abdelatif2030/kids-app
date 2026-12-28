@@ -29,7 +29,7 @@ metalnessFactor *= vMetal;`)},e.customProgramCacheKey=()=>"unifiedPerVertexPBR",
 .ds-goal .bar{height:calc(var(--u)*1.4);border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}
 .ds-goal .bar i{display:block;height:100%;background:linear-gradient(90deg,#3ae8c0,#9affe8);transition:width .25s}
 .ds-goal b{font-size:calc(var(--u)*5.6);font-weight:900;white-space:nowrap;direction:ltr}
-.ds-toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(var(--u)*1.6);background:#f2f8fc;color:#0e2a40;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*3.4);font-weight:900;font-size:calc(var(--u)*4);white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.3)}
+.ds-toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(var(--u)*1.6);background:#f2f8fc;color:#0e2a40;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*3.4);font-weight:900;font-size:calc(var(--u)*4);width:max-content;max-width:88%;white-space:normal;opacity:0;transition:opacity .3s;pointer-events:none;box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.3)}
 .ds-toast.show{opacity:1}
 .ds-toast.red{background:#ffe0e4;color:#8a1a2a}
 .ds-combo{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:calc(var(--u)*8);font-weight:900;color:#ffd23a;-webkit-text-stroke:calc(var(--u)*.4) #7a4a00;paint-order:stroke fill;pointer-events:none;opacity:0}

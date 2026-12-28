@@ -22,11 +22,11 @@ export const CSS = `
 .ja-bar .end{position:absolute;inset-inline-end:calc(var(--u)*-1);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*3.4)}
 .ja-round{min-width:46px;min-height:46px;position:absolute;width:calc(var(--u)*10);height:calc(var(--u)*10);border-radius:50%;border:none;background:rgba(20,26,24,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;font-size:calc(var(--u)*4.6);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit}
 .ja-round:focus-visible,.ja-btn:focus-visible,.ja-card:focus-visible{outline:calc(var(--u)*.6) solid #ffd166;outline-offset:calc(var(--u)*.5)}
-.ja-toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:calc(var(--u)*8.5);font-weight:900;letter-spacing:.02em;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+.ja-toast{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);font-size:calc(var(--u)*8.5);font-weight:900;letter-spacing:.02em;width:max-content;max-width:88%;white-space:normal;opacity:0;transition:opacity .25s;pointer-events:none}
 .ja-toast.show{opacity:1;animation:jaPop .35s ease-out}
 .ja-toast small{display:block;text-align:center;font-size:.45em;opacity:.9}
 @keyframes jaPop{from{transform:translate(-50%,-50%) scale(.5)}to{transform:translate(-50%,-50%) scale(1)}}
-.ja-hint{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:calc(var(--u)*4.4);font-weight:900;white-space:nowrap;opacity:0;transition:opacity .3s;pointer-events:none}
+.ja-hint{position:absolute;left:50%;top:22%;transform:translateX(-50%);font-size:calc(var(--u)*4.4);font-weight:900;width:max-content;max-width:88%;white-space:normal;opacity:0;transition:opacity .3s;pointer-events:none}
 .ja-hint.show{opacity:1}
 .ja-dim{position:absolute;inset:0;display:flex;background:rgba(10,14,12,.25);overflow:auto;pointer-events:auto}
 .ja-dim>.ja-glass{margin:auto}

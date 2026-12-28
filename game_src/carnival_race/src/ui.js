@@ -47,12 +47,12 @@ export const CSS = `
 .cr-prog .dot{position:absolute;left:50%;width:calc(var(--u)*6.4);height:calc(var(--u)*6.4);margin-left:calc(var(--u)*-3.2);margin-top:calc(var(--u)*-3.2);border-radius:50%;background:#1d1250;border:calc(var(--u)*.45) solid #fff;font-size:calc(var(--u)*3.8);display:flex;align-items:center;justify-content:center;transition:top .2s linear}
 .cr-prog .dot.me{width:calc(var(--u)*8.4);height:calc(var(--u)*8.4);margin-left:calc(var(--u)*-4.2);margin-top:calc(var(--u)*-4.2);border-color:#ffe066;z-index:2;font-size:calc(var(--u)*5)}
 .cr-prog .flag{position:absolute;top:calc(var(--u)*-6);left:50%;transform:translateX(-50%);font-size:calc(var(--u)*5)}
-.cr-toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) skewX(-8deg);font-size:calc(var(--u)*9);font-weight:900;color:#fff;text-shadow:0 calc(var(--u)*.6) 0 #c2255c,0 0 calc(var(--u)*3) rgba(0,0,0,.6);white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .2s}
+.cr-toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%) skewX(-8deg);font-size:calc(var(--u)*9);font-weight:900;color:#fff;text-shadow:0 calc(var(--u)*.6) 0 #c2255c,0 0 calc(var(--u)*3) rgba(0,0,0,.6);width:max-content;max-width:88%;white-space:normal;pointer-events:none;opacity:0;transition:opacity .2s}
 .cr-toast.show{opacity:1;animation:crPop .35s ease-out}
 .cr-count{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);font-size:calc(var(--u)*34);font-weight:900;color:#fff;text-shadow:calc(var(--u)*-1.2) calc(var(--u)*1.2) 0 #e03131,0 0 calc(var(--u)*4) rgba(0,0,0,.5);pointer-events:none}
 .cr-count.word{font-size:calc(var(--u)*17);white-space:nowrap}
 @keyframes crPop{from{transform:translate(-50%,-50%) skewX(-8deg) scale(.4)}to{transform:translate(-50%,-50%) skewX(-8deg) scale(1)}}
-.cr-hint{position:absolute;left:50%;bottom:calc(var(--u)*30);transform:translateX(-50%);background:rgba(29,18,80,.85);border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*3.4);font-size:calc(var(--u)*4.2);font-weight:900;white-space:nowrap;pointer-events:none;display:flex;align-items:center;gap:calc(var(--u)*1.5)}
+.cr-hint{position:absolute;left:50%;bottom:calc(var(--u)*30);transform:translateX(-50%);background:rgba(29,18,80,.85);border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*3.4);font-size:calc(var(--u)*4.2);font-weight:900;width:max-content;max-width:88%;white-space:normal;pointer-events:none;display:flex;align-items:center;gap:calc(var(--u)*1.5)}
 .cr-hint .hand{font-size:calc(var(--u)*7);animation:crSwipe 1.2s ease-in-out infinite alternate}
 @keyframes crSwipe{from{transform:translateX(calc(var(--u)*-5))}to{transform:translateX(calc(var(--u)*5))}}
 .cr-lap{position:absolute;left:50%;top:0;transform:translateX(-50%) skewX(-8deg)}
