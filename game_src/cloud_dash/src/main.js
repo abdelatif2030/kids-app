@@ -6,6 +6,7 @@
 // shield, a coin magnet and slow motion. Reach the finish gate with your hearts. 3D (three.js), all models, textures and sound made
 // in code. Ten levels. No network, no links.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Run, LEVELS, skyOf, skyIndexOf, paletteOf, LANE_W, levelSpec, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
@@ -322,6 +323,7 @@ class Game {
     sc.add(this.itemsGroup);
     this.kid = this._makeKid();
     sc.add(this.kid.root);
+    this._loadHero(this.kid);
     this.finish = this._makeFinish();
     sc.add(this.finish);
     this.shieldMesh = new THREE.Mesh(this.geo.sphere, this.mat.shield);
@@ -349,6 +351,30 @@ class Game {
     shadow.rotation.x = -Math.PI / 2; shadow.position.y = 0.02;
     root.add(shadow);
     return { root, body, armL, armR, legL, legR, shadow, head };
+  }
+
+  /** A real animated child hero (KayKit, CC0) in place of the block figure; if the file is missing the figure stays. */
+  _loadHero(k) {
+    new GLTFLoader().load(`${this.base}models/${isGirl() ? 'girl' : 'boy'}.glb`, (g) => {
+      const model = g.scene;
+      const box = new THREE.Box3().setFromObject(model);
+      model.scale.setScalar(2.35 / Math.max(0.5, box.max.y - box.min.y));
+      model.traverse((o) => { if (o.isMesh) o.frustumCulled = false; }); // a moving skeleton leaves its first bounds
+      for (const part of k.body.children) part.visible = false;
+      k.body.add(model);
+      k.mixer = new THREE.AnimationMixer(model);
+      k.actions = {};
+      for (const clip of g.animations) k.actions[clip.name] = k.mixer.clipAction(clip);
+      this._heroPlay(k, 'Running_A');
+    }, undefined, () => {});
+  }
+
+  _heroPlay(k, name) {
+    const next = k.actions && k.actions[name];
+    if (!next || k.now === name) return;
+    next.reset().fadeIn(0.12).play();
+    if (k.now) k.actions[k.now].fadeOut(0.12);
+    k.now = name;
   }
 
   _makeFinish() {
@@ -956,6 +982,10 @@ class Game {
       const flicker = r.inv > 0 && Math.floor(time * 14) % 2 === 0;
       k.root.visible = !flicker;
       const run = r.state === 'run' || this.mode === 'finishing';
+      if (k.mixer) {
+        this._heroPlay(k, this.mode === 'finishing' || r.state === 'won' || r.state === 'done' ? 'Cheer' : !r.grounded ? 'Jump_Idle' : run ? 'Running_A' : 'Idle');
+        k.mixer.update(dt * (r.slow > 0 ? 0.65 : 1.15));
+      }
       const ph = time * (r.slow > 0 ? 8 : 14);
       const air = !r.grounded;
       const sl = r.slide > 0;
@@ -999,6 +1029,7 @@ class Game {
       this.kid.legL.rotation.x = Math.sin(ph) * 0.9; this.kid.legR.rotation.x = -Math.sin(ph) * 0.9;
       this.kid.armL.rotation.x = -Math.sin(ph) * 0.9; this.kid.armR.rotation.x = Math.sin(ph) * 0.9;
       this.kid.body.rotation.x = 0.12; this.kid.root.rotation.set(0, 0, 0); this.kid.root.visible = true;
+      if (this.kid.mixer) { this._heroPlay(this.kid, 'Running_A'); this.kid.mixer.update(dt); }
       this.shieldMesh.visible = false;
     }
     this.renderer.render(this.scene, this.cam);

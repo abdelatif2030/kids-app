@@ -680,6 +680,7 @@ flutter:
     - assets/games/hero_tower/voice/ar/
     - assets/games/hero_tower/art/
     - assets/games/cloud_dash/
+    - assets/games/cloud_dash/models/
     - assets/games/cloud_dash/voice/en/
     - assets/games/cloud_dash/voice/ar/
     - assets/games/cloud_dash/art/
