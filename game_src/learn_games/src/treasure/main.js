@@ -198,7 +198,7 @@ class Game {
     const a = this.camera.aspect;
     const half = (this.n * CELL) / 2 + 0.9;
     const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const d = Math.max((half * 1.3) / t, (half + 0.8) / (t * a)) * 1.0;
+    const d = Math.max((half * (a > 1.5 ? 1.08 : 1.3)) / t, (half + 0.8) / (t * a)) * 1.0; // a sideways phone moves closer
     const dir = new THREE.Vector3(0, 0.8, 0.6).normalize();
     const target = new THREE.Vector3(0, 0, a < 1 ? 0.9 : 0.75); // a little down so the clue sign never covers the board
     this.camera.position.copy(target).addScaledVector(dir, d);

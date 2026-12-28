@@ -222,7 +222,7 @@ class Game {
     this.camera.updateProjectionMatrix();
     // fit: the baskets and Robi across, the belt and the shelves top to bottom
     const t = Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2));
-    const d = Math.max((port ? 3.05 : 5.2) / (t * this.camera.aspect), 3.4 / t) * 1.04;
+    const d = Math.max((port ? 3.05 : 4.6) / (t * this.camera.aspect), (port ? 3.4 : 2.75) / t) * 1.04; // a sideways phone moves closer
     const dir = new THREE.Vector3(0, 5.4, 8.8).normalize();
     const target = new THREE.Vector3(0, 0.8, port ? 0.5 : -0.1);
     this.camera.position.copy(target).addScaledVector(dir, d);
@@ -323,7 +323,7 @@ class Game {
     if (this.item) this.scene.remove(this.item);
     const id = this.play.item;
     this.item = makeThing(id);
-    fit(this.item, 1.3, 1.0); // big and clear on the belt
+    fit(this.item, 1.85, 1.45); // big and clear on the belt
     this.item.position.set(this.side * 6.4, BELT_Y, BELT_Z);
     this.item.rotation.y = this.side * -0.4;
     this.scene.add(this.item);
