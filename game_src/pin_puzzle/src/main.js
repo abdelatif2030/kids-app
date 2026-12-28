@@ -23,7 +23,7 @@ const CANDY = [['#ff9ab0', '#e0345a'], ['#ffe27a', '#f0a010'], ['#8ef0a0', '#20a
 const VX0 = -0.9; const VX1 = 16.9; const VY0 = -1.5; const VY1 = 10.2;
 const CSS = css('pp', '#ff9a3a', '#e0602a', '#ffd23a') + `
 .pp-root{background:#bfe6ff}
-.pp-tip{position:absolute;left:50%;bottom:calc(var(--u)*2);transform:translateX(-50%);background:rgba(60,30,10,.8);border:calc(var(--u)*.4) solid #fff;border-radius:999px;color:#fff;font-weight:900;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1) calc(var(--u)*4);max-width:92%;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
+.pp-tip{position:absolute;left:50%;top:calc(var(--u)*13);transform:translateX(-50%);z-index:5;background:rgba(60,30,10,.8);border:calc(var(--u)*.4) solid #fff;border-radius:999px;color:#fff;font-weight:900;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1) calc(var(--u)*4);max-width:92%;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
 .pp-tip.show{opacity:1}
 .pp-sbtn{display:flex;gap:calc(var(--u)*1.4)}
 .pp-round[disabled]{opacity:.4}
@@ -286,6 +286,22 @@ class Game {
     g.fillStyle = sky; g.fillRect(0, 0, this.cw, this.ch);
     g.fillStyle = 'rgba(255,255,255,.7)';
     for (const [cx, cy, r] of [[-0.3, -0.4, 0.5], [3, -0.9, 0.6], [12.5, -0.7, 0.7], [16.4, 0.5, 0.45]]) { for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(X(cx + k * r * 0.9), Y(cy), r * s, 0, 6.3); g.fill(); } }
+    // a candy garden on both sides of the cabinet
+    const bw = this.cw; const bh = this.ch;
+    for (const [hx, hr, col] of [[0.04, 0.3, '#a6dd8a'], [0.96, 0.34, '#a6dd8a'], [0.2, 0.2, '#8fd072'], [0.82, 0.22, '#8fd072']]) { g.fillStyle = col; g.beginPath(); g.ellipse(bw * hx, bh * 1.04, bw * hr, bh * 0.2, 0, 0, 6.3); g.fill(); }
+    const pop = (px, top, r, col) => {
+      g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = r * 0.22; g.beginPath(); g.moveTo(px, top); g.lineTo(px, bh * 0.93); g.stroke();
+      g.fillStyle = col; g.beginPath(); g.arc(px, top, r, 0, 6.3); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * 0.2; g.beginPath();
+      for (let a = 0; a < 12.6; a += 0.3) { const d = r * 0.8 * (a / 12.6); g.lineTo(px + Math.cos(a) * d, top + Math.sin(a) * d); }
+      g.stroke();
+    };
+    const side = Math.max(0, this._X(-0.35));
+    if (side > 40) {
+      const r = Math.min(side * 0.2, bh * 0.09);
+      pop(side * 0.3, bh * 0.56, r, '#ff6fa5'); pop(side * 0.68, bh * 0.72, r * 0.75, '#9b7bff');
+      pop(bw - side * 0.34, bh * 0.62, r, '#ffb13d'); pop(bw - side * 0.72, bh * 0.76, r * 0.7, '#38c6b4');
+    }
     // cabinet
     const rr = (x, y, w, hh, r) => { g.beginPath(); g.roundRect(X(x), Y(y), w * s, hh * s, r * s); };
     rr(-0.35, -0.35, W + 0.7, H + 0.7, 0.4); const wood = g.createLinearGradient(0, Y(0), 0, Y(H)); wood.addColorStop(0, '#c8863c'); wood.addColorStop(1, '#a0602a'); g.fillStyle = wood; g.fill();

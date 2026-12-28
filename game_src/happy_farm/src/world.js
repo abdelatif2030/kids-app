@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CELL } from './data.js';
-import { mat, makeBarn, makeGrate, makeArrow, makeRock, makeTree, makeAnimal, makeHouse, makeWindmill, cropGeometry, stubbleGeometry } from './models.js';
+import { mat, makeBarn, makeGrate, makeArrow, makeRock, makeTree, makeAnimal, makeHouse, makeWindmill, makeHayBale, cropGeometry, stubbleGeometry } from './models.js';
 
 function grassTexture() {
   const c = document.createElement('canvas');
@@ -200,6 +200,8 @@ export class FarmWorld {
     this.windmill.rotation.y = -Math.PI / 2;
     this.root.add(this.windmill);
 
+    this._meadow(W, D, quality);
+
     // barn, grate and the arrow over it
     const barn = makeBarn();
     barn.position.set(farm.barn.x, 0, farm.barn.z);
@@ -253,6 +255,51 @@ export class FarmWorld {
       this.root.add(o);
       return o;
     });
+  }
+
+  /** Meadow life: grass tufts and flowers off the fields, hay bales beyond the fence (all scenery, nothing to bump into). */
+  _meadow(W, D, quality) {
+    const farm = this.farm;
+    const onField = (x, z) => farm.level.fields.some(([fx, fz, fw, fd]) => x > fx - 0.8 && x < fx + fw + 0.8 && z > fz - 0.8 && z < fz + fd + 0.8);
+    const busy = (x, z) => onField(x, z) || Math.hypot(x - farm.pad.x + 2, z - farm.pad.z) < 8.2 || Math.hypot((x - W + 5) / 1.4, z + D - 5) < 3.6;
+    let seed = farm.cells.length + 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const spots = (n) => {
+      const out = [];
+      for (let k = 0; k < n * 4 && out.length < n; k++) {
+        const x = (rnd() - 0.5) * (W * 2 + 16);
+        const z = (rnd() - 0.5) * (D * 2 + 16);
+        if (!busy(x, z)) out.push([x, z, 0.7 + rnd() * 0.6]);
+      }
+      return out;
+    };
+    const up = new THREE.Vector3(0, 1, 0);
+    const scatter = (geo, material, list, y, colors) => {
+      const mesh = new THREE.InstancedMesh(geo, material, list.length);
+      const m4 = new THREE.Matrix4();
+      const q = new THREE.Quaternion();
+      const col = new THREE.Color();
+      list.forEach(([x, z, s], i) => {
+        q.setFromAxisAngle(up, x * 3 + z);
+        mesh.setMatrixAt(i, m4.compose(new THREE.Vector3(x, y * s, z), q, new THREE.Vector3(s, s, s)));
+        if (colors) mesh.setColorAt(i, col.setHex(colors[i % colors.length]));
+      });
+      this.root.add(mesh);
+    };
+    const n = quality.low ? 120 : 320;
+    const blades = [-0.09, 0, 0.09].map((dx, i) => new THREE.ConeGeometry(0.06, i === 1 ? 0.34 : 0.24, 4).translate(dx, i === 1 ? 0.17 : 0.12, 0));
+    scatter(mergeGeometries(blades), mat(0x4a9a32), spots(n), 0);
+    // flowers grow in little clumps of three
+    const heads = [];
+    for (const [x, z, s] of spots(n / 3)) heads.push([x, z, s], [x + 0.35, z + 0.15, s * 0.8], [x + 0.08, z + 0.38, s * 0.7]);
+    scatter(new THREE.SphereGeometry(0.13, 7, 5).scale(1, 0.6, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), heads, 0.2, [0xffffff, 0xffd23f, 0xff7eb6, 0xff6b4a, 0xb58cff]);
+    for (let i = 0; i < (quality.low ? 5 : 10); i++) {
+      const bale = makeHayBale();
+      const side = i % 2 ? 1 : -1;
+      bale.position.set(side * (W + 1.6 + (i % 3) * 0.5), 0, -D + 3 + ((i * 7.3) % Math.max(1, D * 2 - 6)));
+      bale.rotation.y = i * 1.1;
+      this.root.add(bale);
+    }
   }
 
   /** Starts the cut animation for these cells. */
