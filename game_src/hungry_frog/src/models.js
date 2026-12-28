@@ -40,13 +40,13 @@ function eyes(g, x, y, z, r, lids) {
     const e = new THREE.Bone();
     e.position.set(s * x, y, z);
     e.add(ball(r, mat(lids), 0, 0, 0, 1, 1, 1, 14));
-    e.add(ball(r * 0.86, mat(0xffffff), 0, r * 0.15, r * 0.25, 1, 1, 1, 14));
-    e.add(ball(r * 0.45, mat(0x111111), s * r * 0.05, r * 0.2, r * 0.75, 1, 1, 0.6, 10));
-    e.add(ball(r * 0.15, mat(0xffffff), s * r * 0.05 + r * 0.15, r * 0.4, r * 0.95, 1, 1, 0.5, 6));
+    e.add(ball(r * 0.86, mat(0xffffff), 0, r * 0.4, r * 0.08, 1, 1, 1, 14)); // big white tops: the camera looks from above and behind
+    e.add(ball(r * 0.46, mat(0x111111), s * r * 0.05, r * 0.98, r * 0.5, 1, 0.8, 0.9, 10));
+    e.add(ball(r * 0.16, mat(0xffffff), s * r * 0.05 + r * 0.16, r * 1.3, r * 0.6, 1, 0.6, 1, 6));
     const lid = new THREE.Bone(); // a Bone whose scale.y the game animates (blinking); the lid ball sits inside it
     lid.scale.y = 0.05;
-    lid.position.y = r * 0.95;
-    lid.add(ball(r * 1.02, mat(lids), 0, 0, 0, 1, 1, 1, 14));
+    lid.position.y = 0; // open: a flat disc hidden inside the eyeball (it used to cover the eyes seen from above)
+    lid.add(ball(r * 0.95, mat(lids), 0, r * 0.42, r * 0.1, 1, 1, 1, 14));
     e.add(lid);
     g.add(e);
     out.push({ e, lid });

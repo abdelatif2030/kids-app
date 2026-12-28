@@ -79,7 +79,7 @@ class Glow {
 
 /** Misty dawn, a bright marsh, the sunset swamp. */
 const LOOKS = [
-  { bg: 0xb8bcd8, fog: 0xc8c8e0, near: 18, far: 70, water: ['#8a96b0', '#c8d0e8'], hemi: [0xf0f0ff, 0x6a7a8a, 1.6], sun: [0xffe8f0, 1.0], pad: [0x6ac84a, 0x5ab83a, 0x7ad85a], sound: 'dawn' },
+  { bg: 0xa8d0f0, fog: 0xc4e4f4, near: 20, far: 74, water: ['#3f86b4', '#b4e6f0'], hemi: [0xf0f0ff, 0x6a7a8a, 1.6], sun: [0xffe8f0, 1.0], pad: [0x6ac84a, 0x5ab83a, 0x7ad85a], sound: 'dawn' },
   { bg: 0x9ad8f0, fog: 0xbfe8e8, near: 26, far: 90, water: ['#5aa8b8', '#a8e0e8'], hemi: [0xffffff, 0x6a8a5a, 1.7], sun: [0xfff8e0, 1.4], pad: [0x5ac83a, 0x4ab82a, 0x8ae05a], sound: 'day' },
   { bg: 0xf0a07a, fog: 0xe8a088, near: 20, far: 75, water: ['#8a6a7a', '#f0b890'], hemi: [0xffe0c8, 0x5a3a4a, 1.5], sun: [0xffb07a, 1.3], pad: [0x7ab83a, 0x6aa82a, 0x9ac84a], sound: 'sunset' },
   { bg: 0x1c2450, fog: 0x2a3670, near: 16, far: 66, water: ['#1c2a58', '#5a6ab0'], hemi: [0xa8b4ff, 0x1a2040, 1.35], sun: [0xd0dcff, 0.95], pad: [0x3a9a5a, 0x2a8a4a, 0x4aaa6a], sound: 'dawn' },
@@ -803,7 +803,7 @@ class Game {
       used.add(key);
     };
     const R = sizeOf(f.power);
-    tag('me', f.x, this.frog.root.position.y + R * 2.4, f.z, `🐸 ${num(f.power)}`, 'me');
+    tag('me', f.x, this.frog.root.position.y + R * 3.6, f.z, `🐸 ${num(f.power)}`, 'me');
     for (const c of p.critters) {
       if (p.tongue && p.tongue.caught === c) continue;
       if (Math.hypot(c.x - f.x, c.z - f.z) > 16) continue;
