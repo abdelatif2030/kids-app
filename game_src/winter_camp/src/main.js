@@ -9,6 +9,7 @@ import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { nextGoal, makeGround, MARGIN, makeHares, stepHares, drawHare, drawArrow } from './scenery.js';
 
 const CAMP_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 2, near: 1, win: 2 };
 
@@ -68,7 +69,8 @@ class Game {
     this.cv.width = Math.round(this.cw * this.dpr);
     this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch) / 100;
-    this.pm = Math.min(this.cw, this.ch) / 20; // pixels per metre
+    this.pm = Math.min(this.cw, this.ch) / 19; // pixels per metre
+    this.ground = makeGround(this.pm, this.dpr);
     this.root.style.setProperty('--u', `${this.u}px`);
   }
 
@@ -147,6 +149,8 @@ class Game {
     this.mode = 'play';
     this.paused = false;
     this.fx = [];
+    this.hares = makeHares(); this.prints = []; this.fly = []; this.stride = 0;
+    this.cam = { x: this.c.me.x, y: this.c.me.y };
     this._clear();
     this.sound.setMode('play');
     this.coinEl = h('span', {}, '🪙 0');
@@ -219,9 +223,9 @@ class Game {
     for (const e of c.step(dt, this._input())) {
       switch (e.type) {
         case 'chop': this.sound.play('chop'); this.puff(e.x, e.y, 3); break;
-        case 'log': this.sound.play('log'); if (e.me) { this.voice.say('pickup'); this.fx.push({ x: e.x, y: e.y - 1, text: '+🪵', t: 0, life: 1 }); } break;
-        case 'drop': this.sound.play('drop'); this.voice.say('trick'); this.fx.push({ x: SITE.x, y: SITE.y - 1.5, text: `+${num(e.n)}`, t: 0, life: 1 }); break;
-        case 'built': this.sound.play('built'); this.voice.say('charge'); this.hint(`${t('built')}: ${t(e.id)}`, 3000); break;
+        case 'log': this.sound.play('log'); this.puff(e.x, e.y, 8); if (e.me) { for (let i = 0; i < 2; i++) this.fly.push({ from: { x: e.x, y: e.y }, to: c.me, t: -i * 0.08 }); this.voice.say('pickup'); this.fx.push({ x: e.x, y: e.y - 1, text: '+🪵', t: 0, life: 1 }); } break;
+        case 'drop': this.sound.play('drop'); if (e.me) for (let i = 0; i < Math.min(e.n, 6); i++) this.fly.push({ from: { x: c.me.x, y: c.me.y - 1 }, to: { x: SITE.x, y: SITE.y - 0.5 }, t: -i * 0.07 }); this.voice.say('trick'); this.fx.push({ x: SITE.x, y: SITE.y - 1.5, text: `+${num(e.n)}`, t: 0, life: 1 }); break;
+        case 'built': this.sound.play('built'); this.voice.say('charge'); this.hint(`${t('built')}: ${t(e.id)}`, 3000); for (let i = 0; i < 36; i++) this.fx.push({ x: SITE.x + (Math.random() - 0.5) * 6, y: SITE.y + (Math.random() - 0.7) * 4, text: ['🎉', '✨', '⭐'][i % 3], t: -Math.random() * 0.4, life: 1.4 }); break;
         case 'summit': this.sound.play('built'); this.voice.say('charge'); this.hint(t('summit'), 5000); break;
         case 'storm': this.sound.play('storm'); this.voice.say('near'); this.hint(t('storm'), 4500); break;
         case 'stormEnd': this.sound.play('stormEnd'); this.voice.say('charge'); this.hint(t('stormEnd'), 2500); break;
@@ -252,6 +256,12 @@ class Game {
     if (c.me.bag >= c.bagMax && !this.said.bring) { this.said.bring = 1; this.hint(t('bring'), 4000); }
     if (c.cold < 0.4 && !this.said.warm) { this.said.warm = 1; this.hint(t('warm'), 3500); setTimeout(() => { this.said.warm = 0; }, 25000); }
     for (const f of this.fx) f.t += dt;
+    for (const o of this.fly) o.t += dt;
+    this.fly = this.fly.filter((o) => o.t < 0.35);
+    stepHares(this.hares, dt, c.me);
+    if (c.me.vx || c.me.vy) { this.stride += Math.hypot(c.me.vx, c.me.vy) * dt; if (this.stride > 0.75) { this.stride = 0; this.side = -(this.side || 1); const a = Math.atan2(c.me.vy, c.me.vx) + Math.PI / 2; this.prints.push({ x: c.me.x + Math.cos(a) * 0.22 * this.side, y: c.me.y + Math.sin(a) * 0.22 * this.side, t: 0 }); } }
+    for (const q of this.prints) q.t += dt;
+    this.prints = this.prints.filter((q) => q.t < 7);
     this.fx = this.fx.filter((f) => f.t < f.life);
     this.cam.x += (c.me.x - this.cam.x) * Math.min(1, dt * 5);
     this.cam.y += (c.me.y - this.cam.y) * Math.min(1, dt * 5);
@@ -274,30 +284,37 @@ class Game {
     if (this.mode === 'menu' || !this.c) { this._menuScene(g, W, H); return; }
     const c = this.c;
     const pm = this.pm;
-    // snow ground with soft drifts and the forest border outside the field
-    g.fillStyle = '#f6fbff';
-    g.fillRect(this._sx(0), this._sy(0), SIZE * pm, SIZE * pm);
-    g.fillStyle = 'rgba(180,210,235,.35)';
-    for (let i = 0; i < 40; i++) { g.beginPath(); g.ellipse(this._sx((i * 17.3) % SIZE), this._sy((i * 29.1) % SIZE), pm * 2.4, pm * 0.9, 0, 0, 6.3); g.fill(); }
-    g.fillStyle = '#9ac2e0';
-    g.fillRect(0, 0, W, Math.max(0, this._sy(0)));
-    g.fillRect(0, this._sy(SIZE), W, H);
-    g.fillRect(0, 0, Math.max(0, this._sx(0)), H);
-    g.fillRect(this._sx(SIZE), 0, W, H);
+    // the painted snow field and forest, then fresh footprints
+    g.fillStyle = '#bcd8ee'; g.fillRect(0, 0, W, H);
+    g.drawImage(this.ground, this._sx(-MARGIN), this._sy(-MARGIN), (SIZE + MARGIN * 2) * pm, (SIZE + MARGIN * 2) * pm);
+    for (const q of this.prints) { g.fillStyle = `rgba(110,155,200,${0.42 * (1 - q.t / 7)})`; g.beginPath(); g.ellipse(this._sx(q.x), this._sy(q.y), pm * 0.17, pm * 0.12, 0, 0, 6.3); g.fill(); }
     this._gate(g, c);
     this._site(g, c);
     this._fire(g);
     // things sorted by y so pines overlap properly
     const things = [];
     for (const tr of c.trees) things.push({ y: tr.y, f: () => this._pine(g, tr) });
-    for (const hp of c.helpers) things.push({ y: hp.y, f: () => this._person(g, hp.x, hp.y, hp, 0.8, '#e8863a') });
-    things.push({ y: c.me.y, f: () => this._person(g, c.me.x, c.me.y, c.me, 1, '#d83a3a') });
+    for (const hp of c.helpers) things.push({ y: hp.y, f: () => this._person(g, hp.x, hp.y, hp, 1.1, '#e8863a') });
+    things.push({ y: c.me.y, f: () => this._person(g, c.me.x, c.me.y, c.me, 1.45, '#d83a3a') });
+    for (const r of this.hares) things.push({ y: r.y, f: () => drawHare(g, this._sx(r.x), this._sy(r.y), pm, r) });
     things.sort((a, b) => a.y - b.y);
     for (const th of things) th.f();
+    for (const o of this.fly) {
+      if (o.t < 0) continue;
+      const k = Math.min(1, o.t / 0.35);
+      const x = this._sx(o.from.x + (o.to.x - o.from.x) * k); const y = this._sy(o.from.y + (o.to.y - o.from.y) * k) - Math.sin(k * Math.PI) * pm * 2.2;
+      g.save(); g.translate(x, y); g.rotate(k * 6); g.fillStyle = '#c8964f'; g.strokeStyle = '#6a4010'; g.lineWidth = pm * 0.07; g.beginPath(); g.roundRect(-pm * 0.5, -pm * 0.17, pm, pm * 0.34, pm * 0.12); g.fill(); g.stroke(); g.restore();
+    }
+    const goal = nextGoal(c);
+    if (goal && c.state === 'play' && Math.hypot(goal.x - c.me.x, goal.y - c.me.y) > 3.5) {
+      const gx = this._sx(goal.x); const gy = this._sy(goal.y - (goal.kind === 'site' ? 1 : 3.2));
+      drawArrow(g, Math.max(pm * 2, Math.min(W - pm * 2, gx)), Math.max(this.u * 37, Math.min(H - this.u * 22, gy)), pm, this.clock);
+    }
     // floating text
     g.textAlign = 'center';
     g.font = `900 ${this.u * 4}px Tajawal, system-ui, sans-serif`;
     for (const f of this.fx) {
+      if (f.t < 0) continue;
       const k = f.t / f.life;
       g.globalAlpha = 1 - k * k;
       g.fillStyle = '#fff'; g.strokeStyle = 'rgba(20,50,90,.9)'; g.lineWidth = this.u * 0.8;
@@ -376,10 +393,14 @@ class Game {
     g.fillStyle = 'rgba(40,70,110,.2)'; g.beginPath(); g.ellipse(0, bob, s * 0.55, s * 0.18, 0, 0, 6.3); g.fill();
     // logs on the back
     for (let i = 0; i < (p.bag || 0); i++) { g.fillStyle = i % 2 ? '#b8863f' : '#c8964f'; g.strokeStyle = '#6a4010'; g.lineWidth = s * 0.05; g.beginPath(); g.roundRect(-s * 0.75, -s * 0.9 - i * s * 0.16, s * 0.45, s * 0.14, s * 0.05); g.fill(); g.stroke(); }
-    g.fillStyle = '#2a3a6a'; g.fillRect(-s * 0.3, -s * 0.3, s * 0.22, s * 0.35); g.fillRect(s * 0.08, -s * 0.3, s * 0.22, s * 0.35);
+    const step = p.vx || p.vy ? Math.sin(this.clock * 13) * s * 0.18 : 0;
+    g.fillStyle = '#2a3a6a'; g.fillRect(-s * 0.3 + step, -s * 0.3, s * 0.22, s * 0.35); g.fillRect(s * 0.08 - step, -s * 0.3, s * 0.22, s * 0.35);
+    g.fillStyle = '#5a3418'; g.fillRect(-s * 0.32 + step, -s * 0.02, s * 0.34, s * 0.14); g.fillRect(s * 0.06 - step, -s * 0.02, s * 0.34, s * 0.14);
     g.fillStyle = coat; g.beginPath(); g.roundRect(-s * 0.45, -s * 1.0, s * 0.9, s * 0.8, s * 0.2); g.fill();
     g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(0, -s * 1.3, s * 0.38, 0, 6.3); g.fill();
-    g.fillStyle = '#2a1a0a'; g.beginPath(); g.arc(s * 0.12, -s * 1.3, s * 0.05, 0, 6.3); g.fill();
+    g.fillStyle = '#2a1a0a'; for (const ex of [0.05, 0.24]) { g.beginPath(); g.arc(s * ex, -s * 1.32, s * 0.055, 0, 6.3); g.fill(); }
+    g.strokeStyle = '#8a3a20'; g.lineWidth = s * 0.045; g.beginPath(); g.arc(s * 0.14, -s * 1.2, s * 0.1, 0.3, 2.8); g.stroke();
+    g.fillStyle = 'rgba(240,100,110,.45)'; g.beginPath(); g.arc(s * 0.27, -s * 1.2, s * 0.07, 0, 6.3); g.fill();
     g.fillStyle = '#ffffff'; g.beginPath(); g.arc(0, -s * 1.5, s * 0.42, Math.PI, 0); g.fill();
     g.fillStyle = coat; g.fillRect(-s * 0.42, -s * 1.52, s * 0.84, s * 0.12);
     g.beginPath(); g.arc(0, -s * 1.95, s * 0.1, 0, 6.3); g.fillStyle = '#fff'; g.fill();
