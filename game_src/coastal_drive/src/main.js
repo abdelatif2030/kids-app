@@ -526,7 +526,7 @@ class Game {
         })));
     });
     this.layer.append(
-      h('div', { class: 'cd-dim', style: 'background:rgba(10,12,16,.75);align-items:stretch' }, h('div', { class: 'cd-panel', style: 'height:100%;background:none;border:none;box-shadow:none;padding:calc(var(--u)*2) 0' },
+      h('div', { class: 'cd-dim', style: 'background:rgba(10,12,16,.75);align-items:stretch' }, h('div', { class: 'cd-panel cd-levels', style: 'height:100%;background:none;border:none;box-shadow:none;padding:calc(var(--u)*2) 0' },
         h('div', { class: 'cd-head', style: 'position:static' }, this._backBtn(() => this.showMenu()), h('h3', {}, t('levels')), this._starPill(), this._coinPill()),
         h('div', { class: 'cd-worlds', style: 'flex:1;overflow:auto' }, worlds),
         h('div', { class: 'cd-detail' },
