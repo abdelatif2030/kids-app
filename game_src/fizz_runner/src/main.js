@@ -68,6 +68,15 @@ function makeHero() {
   const ring = mesh(geo.cyl, M(0xe8242a, 0x601010), -0.2, 1.65, 0.31, 0.26, 0.05, 0.26); ring.rotation.x = Math.PI / 2; body.add(ring);
   body.add(mesh(geo.sphere, silver, 0, 2.3, 0.05, 0.5, 0.62, 0.52)); // helmeted head
   body.add(mesh(geo.sphere, M(0x1a2a3a, 0x203050), 0, 2.28, 0.2, 0.34, 0.2, 0.18)); // visor
+  // the camera sees his back: ears, brown hair, the goggle strap, a red cape, a belt
+  const hair = M(0x6a3a1a); const red = M(0xe8242a, 0x400808);
+  body.add(mesh(geo.sphere, hair, 0, 2.44, -0.05, 0.6, 0.48, 0.58));
+  for (const [x, y, z, k] of [[-0.18, 2.68, 0.02, 0.24], [0.12, 2.72, -0.04, 0.28], [0.27, 2.55, -0.1, 0.2]]) body.add(mesh(geo.sphere, hair, x, y, z, k, k, k));
+  for (const x of [-0.28, 0.28]) body.add(mesh(geo.sphere, M(0xf2c29a), x, 2.24, 0.02, 0.14, 0.18, 0.12));
+  body.add(mesh(geo.cyl, M(0xffc82a), 0, 2.46, -0.04, 0.63, 0.09, 0.61)); // goggle strap
+  const cape = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.6, 1.15, 8, 1, true, Math.PI * 0.6, Math.PI * 0.8), new THREE.MeshLambertMaterial({ color: 0xe8242a, emissive: 0x400808, side: THREE.DoubleSide }));
+  cape.position.set(0, 1.42, -0.04); cape.rotation.x = 0.34; body.add(cape);
+  body.add(mesh(geo.sphere, red, 0, 1.98, -0.12, 0.66, 0.22, 0.46), mesh(geo.cyl, silver, 0, 0.98, 0, 0.66, 0.12, 0.44));
   g.userData.armL = new THREE.Bone(); g.userData.armR = new THREE.Bone(); g.userData.legL = new THREE.Bone(); g.userData.legR = new THREE.Bone();
   for (const [grp, x] of [[g.userData.armL, -0.62], [g.userData.armR, 0.62]]) { grp.position.set(x, 1.8, 0); grp.add(mesh(geo.cyl, blue, 0, -0.45, 0, 0.26, 0.9, 0.26), mesh(geo.sphere, silver, 0, -0.95, 0, 0.3, 0.3, 0.3)); body.add(grp); }
   for (const [grp, x] of [[g.userData.legL, -0.25], [g.userData.legR, 0.25]]) { grp.position.set(x, 0.95, 0); grp.add(mesh(geo.cyl, blue, 0, -0.45, 0, 0.3, 0.9, 0.3), mesh(geo.box, silver, 0, -0.95, 0.12, 0.34, 0.2, 0.5)); body.add(grp); }
@@ -103,7 +112,7 @@ class Game {
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
-    if (!document.getElementById('fz-style')) document.head.append(h('style', { id: 'fz-style' }, css('fz', '#2a6ae8', '#0a2a98', '#ffe04a') + '.fz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6);width:100%}.fz-env{border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);font-family:inherit;color:#fff;font-weight:900;padding:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);font-size:calc(var(--u)*2.6);min-height:calc(var(--u)*22);cursor:pointer;justify-content:flex-end}.fz-env.lock{filter:grayscale(1) brightness(.6)}.fz-menu{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%}.fz-row{display:flex;justify-content:space-between;width:100%;font-weight:900;font-size:calc(var(--u)*3.2)}'));
+    if (!document.getElementById('fz-style')) document.head.append(h('style', { id: 'fz-style' }, css('fz', '#2a6ae8', '#0a2a98', '#ffe04a') + '.fz-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6);width:100%}.fz-env{border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*3);font-family:inherit;color:#fff;font-weight:900;padding:calc(var(--u)*1.2);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.4);font-size:calc(var(--u)*2.6);min-height:calc(var(--u)*22);cursor:pointer;justify-content:flex-end}.fz-env.lock{filter:grayscale(1) brightness(.6)}.fz-menu{display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%}@media (orientation:landscape){.fz-menu{display:grid;grid-template-columns:1fr 1fr}.fz-menu>:first-child{grid-column:1/-1}.fz-menu .fz-btn{min-width:0;padding-left:calc(var(--u)*1.5);padding-right:calc(var(--u)*1.5)}}.fz-row{display:flex;justify-content:space-between;width:100%;font-weight:900;font-size:calc(var(--u)*3.2)}'));
     this.root = h('div', { class: 'fz-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.layer = h('div', { class: 'fz-layer' });
@@ -131,6 +140,8 @@ class Game {
     this.world = new THREE.Group(); this.scene.add(this.world);
     this.hero = makeHero(); this.scene.add(this.hero);
     this.road = mesh(geo.box, M(0x4a4e58), 0, -0.1, 0, 9.6, 0.2, 420); this.scene.add(this.road);
+    // a pavement and kerb on each side, so the street does not float in one flat colour
+    this.walks = [-1, 1].map((d) => { const w = new THREE.Group(); w.add(mesh(geo.box, M(0xd8c8a8), d * 7.2, -0.12, 0, 4.8, 0.2, 420), mesh(geo.box, M(0xf4f4f4), d * 4.95, 0.02, 0, 0.3, 0.24, 420)); const park = mesh(geo.box, M(0x6ab84a), d * 39.6, -0.3, 0, 60, 0.2, 420); w.add(park); w.userData.park = park; this.scene.add(w); return w; });
     // the 60 lane dashes repeat every 6 m, so they are ONE merged mesh whose group slides along the road
     this.laneG = new THREE.Group(); for (let i = 0; i < 60; i++) this.laneG.add(mesh(geo.box, M(0xf4f4f4), i % 2 ? 1.3 : -1.3, 0.02, Math.floor(i / 2) * 6, 0.18, 0.02, 2)); bakeStatic(this.laneG); this.scene.add(this.laneG);
     this.sideL = []; this.sideR = [];
@@ -152,6 +163,8 @@ class Game {
     const L = LOOKS[envId];
     this.scene.background = new THREE.Color(L.sky); this.scene.fog = new THREE.Fog(L.fog, 50, 190);
     this.road.material = M(L.ground);
+    const beyond = M(envId === 'seaside' ? 0x3ab8e0 : envId === 'bonus' ? 0x7a4ad8 : envId === 'industry' || envId === 'downtown' ? 0xa89a8a : 0x6ab84a);
+    for (const w of this.walks) w.userData.park.material = beyond;
     for (const b of [...this.sideL, ...this.sideR]) this.scene.remove(b.m);
     this.sideL = []; this.sideR = [];
     // the big boxes along the road hid the painted backdrop and filled the screen (owner 2026-11-26): only the low highway rails and lamps are kept
@@ -327,12 +340,13 @@ class Game {
     this.sideR.forEach((b, i) => { const z = Math.floor((zr - 20) / (step * 1.8)) * (step * 1.8) + i * step * 1.8 / 1 + 7; b.m.position.set(11 + (i % 3) * 0.6, 0, z); });
     this.laneG.position.z = Math.floor((zr - 6) / 6) * 6;
     this.road.position.set(0, -0.1, zr + 150);
+    for (const w of this.walks) w.position.z = zr + 150;
     // camera follows, with a little shake on crashes and a wider view at speed
     this.shake = Math.max(0, (this.shake || 0) - dt * 2);
     const sh = this.shake * 0.4;
     const cx = play ? -r.x * 0.5 : 0;
     this.camera.position.set(cx + (Math.random() - 0.5) * sh, (this.cw < this.ch ? 7 : 5.6) + (play ? r.y * 0.3 : 0), zr - (this.cw < this.ch ? 10 : 8.5));
-    this.camera.lookAt(cx * 0.6, 1.6, zr + 14);
+    this.camera.lookAt(cx * 0.6, this.cw < this.ch ? 1.6 : 0.2, zr + (this.cw < this.ch ? 14 : 9)); // sideways: look lower so the hero is whole on screen
     this.renderer.render(this.scene, this.camera);
     this._floaters();
   }
