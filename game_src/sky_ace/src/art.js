@@ -33,10 +33,40 @@ export function makeScenery(seed) {
   return { clouds, isles };
 }
 
+/** The land far below, seen through haze: the Nile winding between fields, palms and little houses. It moves slowest. */
+function drawGround(g, theme, scroll, x0, x1, H) {
+  const night = theme % THEMES.length === 3 || theme % THEMES.length === 7 || theme % THEMES.length === 8;
+  const off = scroll * 0.12; const cell = 26; const w = x1 - x0;
+  g.save(); g.globalAlpha = night ? 0.22 : 0.34;
+  const first = Math.floor(-off / cell) - 1;
+  const rnd = (a, b) => { const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return v - Math.floor(v); };
+  const river = (wy) => x0 + w * 0.5 + Math.sin(wy * 0.021) * w * 0.22 + Math.sin(wy * 0.053) * w * 0.07;
+  for (let r = first; r * cell + off < H + cell; r++) {
+    const y = r * cell + off;
+    for (let c = 0; c * cell < w; c++) {
+      const x = x0 + c * cell; const k = rnd(r, c);
+      if (k < 0.25) continue; // gaps of open sky haze
+      g.fillStyle = ['#8fcf6a', '#b7dc6e', '#e8d58a', '#6fbf7a'][Math.floor(k * 997) % 4];
+      const jx = (rnd(c, r) - 0.5) * 16, jy = (rnd(r + 3, c) - 0.5) * 14; // irregular fields, not a grid
+      g.beginPath(); g.ellipse(x + cell / 2 + jx, y + cell / 2 + jy, cell * (0.35 + k * 0.3), cell * (0.22 + rnd(c + 7, r) * 0.22), (rnd(r, c + 5) - 0.5) * 1.2, 0, TAU); g.fill();
+      if (k > 0.82) { g.fillStyle = '#fff1d8'; g.fillRect(x + 8, y + 9, 5, 4); g.fillStyle = '#d8785a'; g.beginPath(); g.moveTo(x + 7, y + 9); g.lineTo(x + 10.5, y + 5.5); g.lineTo(x + 14, y + 9); g.fill(); g.fillStyle = '#fff1d8'; g.fillRect(x + 15, y + 13, 4, 3); }
+      else if (k < 0.4) { g.fillStyle = '#3f8f4a'; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(x + 7 + i * 5, y + 8 + (i % 2) * 6, 2.2, 0, TAU); g.fill(); } }
+    }
+  }
+  g.strokeStyle = '#4aa8e8'; g.lineCap = 'round'; g.lineJoin = 'round';
+  for (const [lw, col] of [[11, '#e8d9a0'], [8, '#4aa8e8']]) {
+    g.lineWidth = lw; g.strokeStyle = col; g.beginPath();
+    for (let y = -10; y <= H + 10; y += 6) { const x = river(y - off); if (y < 0) g.moveTo(x, y); else g.lineTo(x, y); }
+    g.stroke();
+  }
+  g.restore();
+}
+
 export function drawBackground(g, sc, theme, scroll, x0, x1, H) {
   const T = THEMES[theme % THEMES.length];
   g.fillStyle = grad(g, 0, 0, 0, H, T.top, T.bot); g.fillRect(x0, 0, x1 - x0, H);
   if (theme % THEMES.length === 3 || theme % THEMES.length === 7 || theme % THEMES.length === 8) { g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 30; i++) { g.fillRect(x0 + ((i * 53.7) % (x1 - x0)), (i * 37.3 + scroll * 0.5 * (0.3 + (i % 3) * 0.2)) % H, 0.5, 0.5); } }
+  drawGround(g, theme, scroll, x0, x1, H);
   const span = H + 60;
   // islands (mid layer)
   for (const f of sc.isles) {
