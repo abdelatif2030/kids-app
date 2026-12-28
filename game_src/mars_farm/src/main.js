@@ -27,6 +27,7 @@ const EXTRA = `
 .mf-fab{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*25);width:calc(var(--u)*9);height:calc(var(--u)*9);font-size:calc(var(--u)*4.4)}
 .mf-layer.cel .mf-dock,.mf-layer.cel .mf-inv,.mf-layer.cel .mf-fab{display:none}
 .mf-list{display:flex;flex-direction:column;gap:calc(var(--u)*1.4);width:100%}
+@media (orientation:landscape){.mf-card .mf-list{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1)}.mf-card .mf-item{font-size:calc(var(--u)*3);padding:calc(var(--u)*.8) calc(var(--u)*1.6)}.mf-card .mf-item i{font-size:calc(var(--u)*5)}}
 .mf-item{display:flex;align-items:center;gap:calc(var(--u)*2);background:rgba(255,255,255,.15);border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.4) calc(var(--u)*2);font-weight:900;font-size:calc(var(--u)*3.8);width:100%;box-sizing:border-box}
 .mf-item.dim{opacity:.55}
 .mf-item .grow{flex:1;min-width:0}
