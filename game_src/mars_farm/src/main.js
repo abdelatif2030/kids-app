@@ -1,7 +1,7 @@
 // «مزرعة المريخ» — Mars Farm Colony. Entry: window.MarsFarm.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // Isometric farming and colony building. Logic lives in sim.js, drawing in draw.js, sound in audio.js, texts in i18n.js.
-import { Colony, GRID, REGIONS, CROPS, BUILD, LEVELS, ITEMS, MAX_LEVEL, HQ, regionOf, levelBonus, isSave, normalizeSave, RESEARCH } from './sim.js';
+import { Colony, GRID, REGIONS, CROPS, BUILD, LEVELS, ITEMS, MAX_LEVEL, HQ, regionOf, levelBonus, isSave, normalizeSave, RESEARCH, clampCamera } from './sim.js';
 import { drawWorld, sp, isTall } from './draw.js';
 import { Sound } from './audio.js';
 import { I, EMOJI, LEVEL_TITLES, RESEARCH_TEXT, nm, lt, taskText, unlockText, REGION_NAMES } from './i18n.js';
@@ -150,7 +150,7 @@ class Game {
     this._onVis = () => { if (document.hidden) { this.sound.suspend(); this._save(true); } else this.sound.resume(); };
     document.addEventListener('visibilitychange', this._onVis);
   }
-  _clampCam() { this.cam.x = Math.max(-GRID * 32, Math.min(GRID * 32, this.cam.x)); this.cam.y = Math.max(-40, Math.min(GRID * 32 + 40, this.cam.y)); }
+  _clampCam() { Object.assign(this.cam, clampCamera(this.cam.x, this.cam.y)); }
 
   // ----- messages and modals -----
   _say(text, ms = 2300) {

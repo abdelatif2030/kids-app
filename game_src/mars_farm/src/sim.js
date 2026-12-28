@@ -7,6 +7,12 @@
 import { rng, clamp } from '../../cozy_kit/ui.js';
 
 export const GRID = 12;
+// Dragging keeps the middle of the screen over the ground (the field is a diamond on screen, so a plain box lets it slide away).
+export const clampCamera = (x, y) => {
+  const c = (v) => Math.max(1, Math.min(GRID - 1, v));
+  const gx = c((y / 16 + x / 32) / 2); const gy = c((y / 16 - x / 32) / 2);
+  return { x: (gx - gy) * 32, y: (gx + gy) * 16 };
+};
 export const MAX_LEVEL = 16;
 export const CAP = 99;
 export const CROP_YIELD = 2;
