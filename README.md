@@ -23,6 +23,12 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 
 Game polish (code only, levels and rules unchanged): honey farm (paths, house, pond, palms, bees, walking farmer, next-step arrow), winter camp (painted forest and frozen lake, footprints, hares, flying logs, next-step arrow), bakery yard (grass, flowers, pebbles, floor planks), marble dozer (arena turned to fill a sideways phone), temple army (closer camera, greenery around the temple).
 
+Later the same day:
+- Painted backdrops for ten games, hop world views and hot spring valley; the quarry poster bug fixed (v50).
+- Drawing page on a sideways phone: level tabs in the top bar, two whole rows of cards.
+- Cloud dash has an animated child hero (KayKit Adventurers, CC0; shrunk with `tools/prune_glb.py`); better rescuers and archers in the lane shooters; ball scoop and ice dragon layout fixes.
+- Plan for all games (free now, and with a paid tool later): `docs/GAMES_PRO_PLAN_2026-12-28.md`. Cloudflare image quota for the day is used up.
+
 ### Done on 2026-12-25 (night and morning)
 - **Voices:** two batches from Instinct installed (4965 + 145 clips). New clips are **streamed** from the media storage, not bundled (size rule): their ids are in `tools/game_voice/remote.json` and `_remote` in the manifest. Texts still waiting for a recording are in `tools/game_voice/pending.json`; they stay **silent** (the learning games' device-voice fallback is now ignored by the app). Priority list for Instinct: `ranked/batch_000b.csv` in Drive.
 - **Learning games:** new play types (missing letter, picture memory, listen and pick), a review game for what the child missed, three stages in eight games.
