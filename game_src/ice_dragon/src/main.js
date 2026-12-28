@@ -162,7 +162,9 @@ class Game {
   _resize() {
     const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight; this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${this.u}px`);
-    this.renderer.setSize(this.cw, this.ch, false); this.camera.aspect = this.cw / this.ch; this.camera.fov = this.cw < this.ch ? 62 : 46; this.camera.updateProjectionMatrix();
+    this.renderer.setSize(this.cw, this.ch, false); this.camera.aspect = this.cw / this.ch; this.camera.fov = this.cw < this.ch ? 62 : 52; // sideways: shift the picture down so the dragon is not hidden behind the top bar
+    if (this.cw > this.ch) this.camera.setViewOffset(this.cw, this.ch, 0, -this.ch * 0.1, this.cw, this.ch); else this.camera.clearViewOffset();
+    this.camera.updateProjectionMatrix();
   }
 
   _bind() {
