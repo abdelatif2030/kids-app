@@ -133,6 +133,7 @@ class _WebGameViewState extends State<WebGameView> {
     _disposed = true;
     WebGameBridge.tryBack = null;
     _handle?.callMethod<JSAny?>('dispose'.toJS);
+    _handle = null; // the view factory stays registered for good and holds this State: it must not hold the game too
     super.dispose();
   }
 

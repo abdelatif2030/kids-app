@@ -23,7 +23,9 @@ const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareCo
 const webglOk = () => {
   try {
     const c = document.createElement('canvas');
-    return !!(c.getContext('webgl2') || c.getContext('webgl'));
+    const gl = c.getContext('webgl2') || c.getContext('webgl');
+    gl?.getExtension('WEBGL_lose_context')?.loseContext(); // this probe must not stay alive: phones allow only a few
+    return !!gl;
   } catch (_) {
     return false;
   }

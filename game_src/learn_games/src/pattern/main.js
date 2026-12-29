@@ -319,6 +319,7 @@ class Game {
     cancelAnimationFrame(this._raf);
     window.removeEventListener('keydown', this._onKey);
     this.renderer.dispose();
+    try { this.renderer.forceContextLoss(); } catch (_) { /* already gone */ } // phones allow only a few GL contexts
     this.sh.dispose();
   }
 }
