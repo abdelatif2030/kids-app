@@ -49,6 +49,7 @@ v64: titles that were hidden on small phones in five games now show, and the ree
 v65: round names in the two sky race games (Zoomi, Karkoz) show in English when the language is English; Arabic is unchanged.
 v66: letters levels page uses the whole width on a sideways phone; hungry frog bite effects; voices in hungry frog, fox family and pumpkin pie (only the recorded lines that fit, the rest silent; not yet checked by ear); locked track names readable in the carnival race.
 v67: the foreign word on the learning world cards is bigger and easier to read on a small phone.
+v68: the game name on the finished-game card of the learning games is purple and easy to read (it was white on a light card).
 
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).

@@ -91,6 +91,7 @@ const CSS = `
 .lk-card{background:#fffaf0;border:calc(var(--u)*.8) solid #ffd45a;border-radius:calc(var(--u)*6);padding:calc(var(--u)*4) calc(var(--u)*6);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.8);width:calc(var(--u)*80);max-width:100%;max-height:100%;overflow:auto;box-sizing:border-box;box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(30,20,70,.4);animation:lk-in .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes lk-in{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .lk-title{font-size:calc(var(--u)*10);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--u)*.8) #6a3ad0;paint-order:stroke fill;text-shadow:0 calc(var(--u)*1) 0 #4a2a9a;text-align:center;line-height:1.15}
+.lk-card .lk-title{color:#5a2fb0;-webkit-text-stroke:0;text-shadow:0 calc(var(--u)*.5) 0 #e3d6ff}
 .lk-big{font-size:calc(var(--u)*14);line-height:1}
 .lk-msg{font-size:calc(var(--u)*5);font-weight:900;color:#3aa86a;text-align:center}
 .lk-small{font-size:calc(var(--u)*3.8);font-weight:700;color:#7a6a9a;text-align:center}
