@@ -53,6 +53,7 @@ v68: the game name on the finished-game card of the learning games is purple and
 
 v69: 106 new recordings in the learning world (mostly Chinese); 70 missing German, French and Italian dictionary sentences; 30 fun games stop shaking the screen when the device asks for reduced motion; fuller backgrounds in Fox Family and Fizz Runner; Hop World shows one windmill, not two.
 v70: closing a game now frees its memory and graphics context, so a phone browser should not reload the app when going back after several games (not yet checked on a real phone).
+v71: a new look on the first airplane course (mountains, moving sea, golden sunset, 3D jet, suspension bridge); colouring book covers fit the screen; more memory leaks closed (learning games, girls games, one dinosaur timer).
 
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
