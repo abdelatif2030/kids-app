@@ -269,7 +269,7 @@ class Game {
     });
     this.layer.append(
       h('button', { class: 'ja-round', style: 'top:max(calc(var(--u)*2.5),env(safe-area-inset-top));inset-inline-start:calc(var(--u)*3)', 'aria-label': t('menu'), onclick: () => this.showMenu() }, getLang() === 'en' ? '←' : '→'),
-      h('div', { class: 'ja-center', style: 'overflow:auto;justify-content:flex-start;padding-top:max(calc(var(--u)*12),env(safe-area-inset-top))' },
+      h('div', { class: 'ja-center', style: 'overflow:auto;background:rgba(8,26,20,.82);pointer-events:auto;justify-content:flex-start;padding-top:max(calc(var(--u)*12),env(safe-area-inset-top))' },
         h('div', { class: 'ja-logo', style: 'font-size:calc(var(--u)*8)' }, '💎 ', t('album')),
         h('div', { class: 'ja-sub ja-shadow', style: 'opacity:1' }, t('albumSub')),
         h('div', { class: 'ja-sub ja-shadow', style: 'opacity:1' }, `${num(found.size)}/${num(LEVELS.length)}`),

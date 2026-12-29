@@ -1772,6 +1772,7 @@ const CSS = `
 .lw-pic-blur{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(18px) brightness(.9);transform:scale(1.05)}
 .lw-pic-box{position:relative}
 .lw-pic-img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.lw-more::after,.lw-agetag::after{content:"";position:absolute;inset:-7px -4px}
 .lw-more{position:absolute;min-height:calc(var(--u)*9);border:calc(var(--u)*.5) solid #fff;border-radius:999px;background:linear-gradient(180deg,#ffb84a,#f08a1a);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #b8600a}
 .lw-moreclose{margin-top:calc(var(--u)*1.5);padding:calc(var(--u)*1) calc(var(--u)*4);min-height:max(44px,calc(var(--u)*8));flex:none;border:none;border-radius:999px;background:#fff;color:#5a3a9a;font-family:inherit;font-weight:900;font-size:max(15px,calc(var(--u)*3));cursor:pointer}
 /* bigger targets for small fingers: the two answers on the «welcome back» card, and the age cake on the map (its hit area only) */
@@ -1856,7 +1857,7 @@ const CSS = `
 .lw-agebtn2 i{font-style:normal;font-size:calc(var(--u)*3.2);line-height:1.1;max-width:calc(var(--u)*13);word-break:break-all;text-align:center}
 .lw-agebtn2:active{transform:translateY(calc(var(--u)*.5))}
 @keyframes lw-agebob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(var(--u)*-1))}}
-.lw-agetag{position:absolute;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#5a2fb0;background:#fff;border:calc(var(--u)*.5) solid #ffd45a;border-radius:999px;padding:0 calc(var(--u)*1);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.5) 0 #c88a10;white-space:nowrap}
+.lw-agetag{position:absolute;min-height:34px;min-width:48px;font-family:inherit;font-weight:900;font-size:calc(var(--u)*3.6);color:#5a2fb0;background:#fff;border:calc(var(--u)*.5) solid #ffd45a;border-radius:999px;padding:0 calc(var(--u)*1);cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 calc(var(--u)*.5) 0 #c88a10;white-space:nowrap}
 .lw-who button{font-family:inherit;font-weight:900;font-size:calc(var(--u)*5.6);color:#fff;border:calc(var(--u)*.7) solid #fff;border-radius:999px;padding:calc(var(--u)*1.4) calc(var(--u)*5);cursor:pointer;min-height:max(52px,calc(var(--u)*12));box-shadow:0 calc(var(--u)*.8) 0 rgba(0,0,0,.25)}
 .lw-boy{background:linear-gradient(180deg,#ffd84a,#f5a01a)}
 .lw-girl{background:linear-gradient(180deg,#ff8ac8,#e8409a)}
