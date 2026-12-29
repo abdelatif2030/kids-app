@@ -3,6 +3,8 @@
 // Guide a fox mother one hop at a time across roads, rivers and railway tracks to a tree-stump den; lost cubs join a
 // parade that follows her exact path. Three short levels (summer meadow, autumn woods, winter hills). No network,
 // no links, no ads, no tracking. Everything drawn and played from code.
+import { prop } from '../../cozy_kit/props.js';
+import { grade } from '../../cozy_kit/scenery.js';
 import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 import * as THREE from 'three';
 import { Trip, LEVELS, COLS, normalizeSave } from './sim.js';
@@ -143,6 +145,33 @@ class Game {
     }
   }
 
+  /** Along the way home: farms, villages and landmarks, different for every level. */
+  _country(s, i) {
+    const SETS = [
+      [['house', 0xf0b888], ['palm'], ['windmill']],
+      [['tent', 0xe8483a], ['flags'], ['house', 0xc8d8f0]],
+      [['pyramid'], ['palm'], ['obelisk']],
+      [['pool'], ['boat', 0x2a7ab8], ['palm']],
+      [['tower', 0xd8c8a8], ['torch'], ['house', 0xf4e0a8]],
+      [['balloon', 0x3a9ae8], ['windmill'], ['palace']],
+    ];
+    const set = SETS[i % SETS.length];
+    const rows = this.trip.rows;
+    // beside the grass rows only, so nothing sits on a road or in the river
+    let k = 0;
+    rows.forEach((row) => {
+      if (row.type !== 'grass' && row.type !== 'den') return;
+      for (const side of [-1, 1]) {
+        const [name, ...args] = set[(k + (side > 0 ? 1 : 0)) % set.length];
+        const big = name === 'pyramid' || name === 'palace';
+        prop(name, s, side * (big ? 16 : 12.5), -row.r * C, { turn: -side * Math.PI / 2, size: big ? 0.28 : name === 'balloon' ? 0.22 : 0.4, args });
+      }
+      k++;
+    });
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(20,35,5,.34)' });
+  }
+
   _build(i) {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.levelIndex = i;
@@ -156,6 +185,7 @@ class Game {
     const sun = new THREE.DirectionalLight(0xfff2d8, 1.4);
     sun.position.set(-8, 20, 6);
     s.add(sun);
+    this._country(s, i);
     const tex = {};
     this.vehicleModels = [];
     this.platformModels = [];
