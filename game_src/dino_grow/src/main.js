@@ -271,6 +271,21 @@ function ribs(b, x, z, s) {
   }
 }
 
+const ROUND = new THREE.CylinderGeometry(0.5, 0.5, 1, 26);
+/** The ground colour with soft lighter and darker spots painted on a small repeating picture, so it is not one flat sheet. */
+function groundMaterial(color, R) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const base = new THREE.Color(color); x.fillStyle = `#${base.getHexString()}`; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 260; i++) {
+    const px = R() * 256; const py = R() * 256; const r = 4 + R() * 18; const tone = base.clone().offsetHSL((R() - 0.5) * 0.03, 0, (R() - 0.5) * 0.11);
+    x.globalAlpha = 0.5; x.fillStyle = `#${tone.getHexString()}`;
+    // drawn again across the edges so the picture repeats without seams
+    for (const ox of [-256, 0, 256]) for (const oy of [-256, 0, 256]) { x.beginPath(); x.ellipse(px + ox, py + oy, r, r * 0.7, 0, 0, 6.283); x.fill(); }
+  }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(24, 24); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+  return new THREE.MeshLambertMaterial({ map: t });
+}
+
 function buildScenery(level, sim) {
   const id = LEVELS[level].id; const half = LEVELS[level].half; const R = rng(level * 977 + 5); const L = LOOK[LEVELS[level].look || id];
   // Director Protocol: dressing follows the level's own LOOK family, so return visits (jungle2/swamp2/volcano2)
@@ -278,7 +293,16 @@ function buildScenery(level, sim) {
   const lookId = LEVELS[level].look || id;
   const fam = lookId === 'redsea' ? 'redsea' : (lookId === 'swamp' || lookId === 'swamp2') ? 'swamp' : (lookId === 'volcano' || lookId === 'volcano2') ? 'volcano' : 'oasis';
   const g = new THREE.Group(); const sol = new Batch(); const glow = new Batch();
-  for (let i = 0; i < 26; i++) { const x = (R() * 2 - 1) * half; const z = (R() * 2 - 1) * half; const r = (2 + R() * 3.5) * (lookId === 'swamp2' && i % 2 ? 1.3 : 1); sol.add(geo.cyl, fam === 'swamp' && i % 2 ? 0x2f7a78 : L.patch, x, 0.02 + i * 0.0006, z, r * 2, 0.04, r * 2); }
+  // sandy patches / pools: soft round blobs (several overlapping circles with a darker rim), not flat hexagons
+  for (let i = 0; i < 26; i++) {
+    const x = (R() * 2 - 1) * half; const z = (R() * 2 - 1) * half; const r = (1.6 + R() * 2.6) * (lookId === 'swamp2' && i % 2 ? 1.3 : 1);
+    const col = fam === 'swamp' && i % 2 ? 0x2f7a78 : L.patch; const rim = new THREE.Color(col).lerp(new THREE.Color(L.ground), 0.5).getHex(); const y = 0.02 + i * 0.0006;
+    for (let k = 0; k < 4; k++) {
+      const dx = k ? (R() - 0.5) * r * 1.5 : 0; const dz = k ? (R() - 0.5) * r * 1.1 : 0; const rr = k ? r * (0.45 + R() * 0.35) : r;
+      sol.add(ROUND, rim, x + dx, y - 0.008, z + dz, rr * 2.3, 0.03, rr * 2.1);
+      sol.add(ROUND, col, x + dx, y + 0.008, z + dz, rr * 1.95, 0.03, rr * 1.75);
+    }
+  }
   for (const o of sim.obstacles) {
     if (o.kind === 'tree' || (o.kind === 'stump' && fam === 'swamp')) { if (o.kind === 'tree') tree(sol, o.x, o.z, o.r * 0.9, lookId); else { sol.add(geo.cyl, 0x5a4636, o.x, 0.9, o.z, o.r * 2, 1.8, o.r * 2); sol.add(geo.cyl, 0x8a6a46, o.x, 1.82, o.z, o.r * 1.8, 0.1, o.r * 1.8); for (let i = 0; i < 3; i++) sol.add(geo.sphere, [0xe84a4a, 0xffd23a, 0xff8ab8][i], o.x + Math.sin(i * 2.1) * o.r * 0.6, 1.95, o.z + Math.cos(i * 2.1) * o.r * 0.6, 0.5, 0.35, 0.5); } }
     else if (o.kind === 'pillar') { sol.add(geo.cyl, 0x3a2a2c, o.x, 2.2, o.z, o.r * 1.8, 4.4, o.r * 1.8); sol.add(geo.cone, 0x2a1e20, o.x, 5, o.z, o.r * 1.8, 1.8, o.r * 1.8); glow.add(geo.cyl, 0xff7a1a, o.x, 1.4, o.z, o.r * 1.9, 0.25, o.r * 1.9); }
@@ -313,7 +337,7 @@ function buildScenery(level, sim) {
   }
   for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; const d = half + 24 + R() * 10; const hh = 8 + R() * 14; const col = fam === 'oasis' ? 0x5a9a7a : fam === 'swamp' ? 0x5a7a62 : lookId === 'redsea' ? 0x8a5a3a : lookId === 'volcano2' ? 0x241a20 : 0x3a2428; sol.add(geo.cone, col, Math.sin(a) * d, hh / 2 - 1, Math.cos(a) * d, 14 + R() * 8, hh, 14 + R() * 8); if (fam === 'volcano' && i % 3 === 0) glow.add(geo.cone, 0xff7a2a, Math.sin(a) * d, hh - 1.5, Math.cos(a) * d, 5, 3, 5); }
   const a = sol.build(VCOL); if (a) g.add(a); const b = glow.build(VGLOW); if (b) g.add(b);
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), M(L.ground)); ground.rotation.x = -Math.PI / 2; g.add(ground);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), groundMaterial(L.ground, R)); ground.rotation.x = -Math.PI / 2; g.add(ground);
   return g;
 }
 
@@ -509,7 +533,7 @@ class Game {
     for (const r of this.recs.values()) this._rm(r.W, r.spr); this.recs.clear();
     for (const v of this.vanish) this._rm(v.W); this.vanish = [];
     for (const m of this.projMeshes.values()) this._rm(m); this.projMeshes.clear();
-    this.stage.clear(); const id = LEVELS[i].look || LEVELS[i].id; const L = LOOK[id];
+    this.stage.traverse((o) => o.material?.map?.dispose()); this.stage.clear(); const id = LEVELS[i].look || LEVELS[i].id; const L = LOOK[id];
     this.stage.add(buildScenery(i, this.sim));
     this.scene.background = new THREE.Color(L.sky); this.scene.fog = new THREE.Fog(L.fog, 38, id === 'volcano' || id === 'volcano2' ? 120 : 150);
     this.hemi.color.set(L.hemi[0]); this.hemi.groundColor.set(L.hemi[1]); this.sun.color.set(L.sun);

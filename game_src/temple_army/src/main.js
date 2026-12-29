@@ -33,6 +33,19 @@ const NOSND = { play() {} };
 
 /** Carved sandstone: courses of blocks and a band of temple signs. Near white, so each theme's wall colour tints it. */
 let wallTex = null;
+/** The top of a wall: a carved stone slab (rim, groove and grain) instead of a flat square. */
+let capTex = null;
+function capTexture() {
+  if (capTex) return capTex;
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d');
+  g.fillStyle = '#efe8dc'; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(110,70,30,.5)'; g.lineWidth = 8; g.strokeRect(0, 0, 128, 128);
+  g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = 3; g.strokeRect(8, 8, 112, 112);
+  g.strokeStyle = 'rgba(120,80,40,.3)'; g.lineWidth = 3; g.strokeRect(24, 24, 80, 80);
+  for (let i = 0; i < 90; i++) { g.fillStyle = i % 3 ? 'rgba(120,80,40,.16)' : 'rgba(255,255,255,.55)'; g.fillRect((i * 47) % 116 + 6, (i * 71) % 116 + 6, 3 + (i % 3), 2 + (i % 2)); }
+  capTex = new THREE.CanvasTexture(c); capTex.colorSpace = THREE.SRGBColorSpace; capTex.anisotropy = 4;
+  return capTex;
+}
 function wallTexture() {
   if (wallTex) return wallTex;
   const c = document.createElement('canvas'); c.width = c.height = 256;
@@ -140,7 +153,7 @@ class Game {
       if (edge) tiles.push([x, y]);
     }
     const wm = new THREE.InstancedMesh(Art.geo.box, new THREE.MeshLambertMaterial({ color: 0xffffff, map: wallTexture() }), tiles.length);
-    const cm = new THREE.InstancedMesh(Art.geo.box, new THREE.MeshLambertMaterial({ color: 0xffffff }), tiles.length);
+    const cm = new THREE.InstancedMesh(Art.geo.box, new THREE.MeshLambertMaterial({ color: 0xffffff, map: capTexture() }), tiles.length);
     const o = new THREE.Object3D(); const col = new THREE.Color();
     tiles.forEach(([x, y], i) => {
       const hh = WALLH + (rand() - 0.5) * 0.35;
