@@ -4,6 +4,8 @@
 // critters whose number is not bigger; eating makes the frog grow. Red numbers are bigger: big frogs and snakes aim
 // (a red dotted line) and herons swoop (a shadow) — hop away. Six levels from misty dawn to the legend lake, each
 // with a boss. No network, no links, no ads.
+import { grade } from '../../cozy_kit/scenery.js';
+import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { bakeStatic } from '../../cozy_kit/merge_static.js';
@@ -234,6 +236,31 @@ class Game {
     this.tags = new Map();
   }
 
+  /** Around the pond: trees, rocks of old temples, boats or houses, different for every level; flowers float inside. */
+  _shore(g, index) {
+    const SETS = [
+      [['palm'], ['house', 0xf0b888], ['lily', 0xffd23a]],
+      [['palm'], ['boat', 0x8a5a32], ['tent', 0xe8483a]],
+      [['obelisk'], ['columns'], ['palm']],
+      [['tower', 0xd8c8a8, true], ['torch'], ['palm']],
+      [['windmill'], ['house', 0xc8d8f0], ['flags']],
+      [['pyramid'], ['statue'], ['palm']],
+    ];
+    const set = SETS[index % SETS.length];
+    const spots = [];
+    for (let z = -D; z <= D; z += 7) { spots.push([-W - 8, z, Math.PI / 2]); spots.push([W + 8, z, -Math.PI / 2]); }
+    for (let x = -W; x <= W; x += 7.5) { spots.push([x, -D - 9, 0]); spots.push([x, D + 9, Math.PI]); }
+    spots.forEach(([x, z, turn], k) => {
+      const [name, ...args] = set[(k + index) % set.length];
+      prop(name, g, x, z, { turn, size: name === 'pyramid' ? 0.45 : name === 'lily' ? 1.8 : 0.65, args });
+    });
+    const petals = [0xffffff, 0xff9ac8, 0xffd23a, 0xc89aff];
+    for (let i = 0; i < 16; i++) {
+      const x = (((Math.sin(i * 91.7 + index) * 43758.5) % 1) + 1) % 1; const z = (((Math.sin(i * 37.3 + index * 3) * 24634.6) % 1) + 1) % 1;
+      prop('lily', g, (x * 2 - 1) * (W - 2), (z * 2 - 1) * (D - 2), { y: 0, turn: i, size: 0.55, args: [petals[(i + index) % 4]] });
+    }
+  }
+
   _buildPond(index) {
     if (this.pondIndex === index && this.pond) return;
     if (this.pond) { this.scene.remove(this.pond); this.pond.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
@@ -255,6 +282,9 @@ class Game {
     const water = new THREE.Mesh(new THREE.PlaneGeometry(W * 2 + 60, D * 2 + 60), new THREE.MeshLambertMaterial({ map: this.waterTex }));
     water.rotation.x = -Math.PI / 2;
     g.add(water);
+    this._shore(g, index);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(0,25,35,.42)' });
     // muddy banks with reeds and cattails all around
     const bank = mat(index === 2 || index === 5 ? 0x7a5a3a : index === 3 ? 0x3a4a3a : 0x6a7a3a);
     for (const [x, z, w, d] of [[0, -D - 4, W * 2 + 16, 8], [0, D + 4, W * 2 + 16, 8], [-W - 4, 0, 8, D * 2], [W + 4, 0, 8, D * 2]]) {

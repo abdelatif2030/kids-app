@@ -4,6 +4,8 @@
 // through the other team's gate. Dash to shove the barrel and knock rivals aside (they tumble with stars, nobody is hurt).
 // Telegraphed hazards: trapdoors, mud, rolling boulders. Nine tournament rounds, stars, coins for armour colours and helmets.
 // Original characters, art and sound made in code. No network, no ads, no tracking; the save stays on the device.
+import { mottle, grade } from '../../cozy_kit/scenery.js';
+import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { Match, ROUNDS, PITCH, BARREL_R, KNIGHT_R, COLORS, HELMETS, RIVAL_COLOR, normalizeSave, applyResult, buy, equip } from './sim.js';
@@ -252,13 +254,37 @@ class Game {
     this.groundMat.color.set(id === 'night' ? 0x35402a : 0x6aa84a);
   }
 
+  /** Outside the walls: tents, flags and towers, with something of its own for every round. */
+  _fair(round) {
+    if (this.fair) this.scene.remove(this.fair);
+    const g = (this.fair = new THREE.Group()); this.scene.add(g);
+    const SETS = [
+      [['tent', 0xe8483a], ['tent', 0x3a9ae8], ['flags'], ['palm']],
+      [['windmill'], ['tent', 0xffd23a], ['house', 0xf0b888], ['flags']],
+      [['obelisk'], ['palm'], ['pyramid'], ['tent', 0xd8883a]],
+      [['tower', 0xd8c8a8, true], ['torch'], ['citadel', true], ['flags']],
+      [['balloon', 0xe8483a], ['tent', 0x9a5ae8], ['flags'], ['palace']],
+    ];
+    const set = SETS[round % SETS.length];
+    const spots = [];
+    for (let z = -PITCH.hl - 6; z <= PITCH.hl + 4; z += 8.5) { spots.push([-PITCH.hw - 14, z, Math.PI / 2]); spots.push([PITCH.hw + 14, z, -Math.PI / 2]); }
+    for (let x = -18; x <= 18; x += 9) spots.push([x, -PITCH.hl - 15, 0]);
+    spots.forEach(([x, z, turn], k) => {
+      const [name, ...args] = set[(k + round) % set.length];
+      const big = name === 'citadel' || name === 'palace' || name === 'pyramid';
+      prop(name, g, x + (big ? Math.sign(x) * 8 : 0), z, { turn, size: big ? 0.6 : 0.85, args });
+    });
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(30,10,0,.34)', wash: 'linear-gradient(rgba(255,200,120,.08),rgba(90,60,150,.06))' });
+  }
+
   _buildArena() {
     const A = this.arena; const { hw, hl, gate, pocket } = PITCH;
     // Static arena dressing is merged per material (was ~330 meshes, now
     // one mesh per material) — same shapes, colours and positions; only the
     // ground/pitch planes stay separate (their materials change per look).
     const P = partBucket();
-    this.groundMat = new THREE.MeshLambertMaterial({ color: 0x6aa84a });
+    this.groundMat = new THREE.MeshLambertMaterial({ color: 0x6aa84a, map: mottle(44, 44, { base: 220, vary: 110, stripes: 4 }) });
     const ground = mesh(new THREE.PlaneGeometry(300, 300), this.groundMat); ground.rotation.x = -Math.PI / 2; ground.position.y = -0.05; A.add(ground);
     this.pitchMat = new THREE.MeshLambertMaterial({ color: 0xffffff });
     const pitch = mesh(new THREE.PlaneGeometry(hw * 2 + 0.6, hl * 2 + 0.6), this.pitchMat); pitch.rotation.x = -Math.PI / 2; A.add(pitch);
@@ -624,6 +650,7 @@ class Game {
 
   start(i) {
     this.round = i; this.real = true;
+    this._fair(i);
     this.m = new Match({ round: i, diff: this.save.diff, seed: (Date.now() & 0xffff) + 1, age: this.age });
     this._look(this.m.cfg.look); this.dyn.visible = true; if (this.preview) this.preview.visible = false;
     this._setupEntities(); this.mode = 'play'; this.paused = false; this.over = false; this.overT = 0; this.stick = null; this.keys.clear(); this.cheer = 0; this.lastScore = [0, 0];

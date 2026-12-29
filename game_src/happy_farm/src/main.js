@@ -2,6 +2,7 @@
 //   config: { lang, age, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A relaxing 3D farm: drive a combine through wheat, corn and sunflowers, unload at the barn, upgrade in the tool shed.
 // No timer, nothing to lose. No network, no links, no ads, no tracking. Everything drawn and played from code.
+import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { LEVELS, UPGRADES, MAX_LEVEL, CROPS, upgradeCost, statOf, normalizeSave, buyUpgrade, finishLevel } from './data.js';
 import { Farm } from './sim.js';
@@ -271,6 +272,30 @@ class Game {
 
   // ---- showcase (behind the map and the shed) ---------------------------------------------------------------------
 
+  /** Every farm has its own neighbours: a village, windmills, boats on a canal, balloons. */
+  _countryside(scene, index, lv) {
+    const SETS = [
+      [['house', 0xf0b888], ['palm'], ['tower']],
+      [['windmill'], ['house', 0xf4e0a8], ['palm']],
+      [['pool'], ['boat', 0x2a7ab8], ['palm'], ['house', 0xc8d8f0]],
+      [['tent', 0xe8483a], ['flags'], ['house', 0xe8a0a0], ['palm']],
+      [['pyramid'], ['obelisk'], ['palm'], ['tent', 0xd8883a]],
+      [['windmill'], ['balloon', 0xe8483a], ['house', 0xb8e0b8]],
+      [['train'], ['house', 0xc8b090], ['tower'], ['palm']],
+      [['palace'], ['balloon', 0x3a9ae8], ['flags'], ['windmill']],
+    ];
+    const set = SETS[index % SETS.length];
+    const spots = [];
+    const hw = lv.w / 2; const hd = lv.d / 2;
+    for (let x = -hw; x <= hw; x += 11) { spots.push([x, -hd - 11, 0]); spots.push([x, hd + 13, Math.PI]); }
+    for (let z = -hd + 6; z <= hd - 4; z += 11) { spots.push([-hw - 11, z, Math.PI / 2]); spots.push([hw + 11, z, -Math.PI / 2]); }
+    spots.forEach(([x, z, turn], k) => {
+      const [name, ...args] = set[k % set.length];
+      const big = name === 'palace' || name === 'pyramid' || name === 'train';
+      prop(name, scene, x + (big ? Math.sign(x) * 5 : 0), z + (big ? Math.sign(z) * 4 : 0), { turn, size: big ? 0.6 : 0.8, args });
+    });
+  }
+
   _buildShowcase() {
     const s = new THREE.Scene();
     s.background = new THREE.Color(0x9fdcff);
@@ -388,6 +413,7 @@ class Game {
     const farm = new Farm(lv, this.save.up);
     const scene = new THREE.Scene();
     const world = new FarmWorld(scene, farm, this.quality);
+    this._countryside(scene, i, lv);
     const comb = makeCombine(farm.cutter);
     scene.add(comb.root);
     const trailer = makeTrailer();

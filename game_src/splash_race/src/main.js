@@ -3,6 +3,8 @@
 // A goggle-wearing otter races other swimmers down a tropical obstacle course: STROKE on the whistle's beat, DIVE under
 // pool noodles, leap floating walls, dodge bumpers, ride waves, take slide shortcuts, watch your breath, qualify
 // through the rounds and win the final. No network, no links, no ads, no tracking.
+import { grade } from '../../cozy_kit/scenery.js';
+import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { Swim, ROUNDS, HALF, normalizeSave, stampEntries, stampClipName } from './sim.js';
 import {
@@ -183,6 +185,27 @@ class Game {
 
   // ---- the course ----------------------------------------------------------------------------------------------------
 
+  /** Each round has its own shore: what stands beside the pool changes. */
+  _landmarks(s, round, L) {
+    const SETS = [
+      [['boat', 0x2a7ab8], ['palm'], ['tent', 0xe8483a], ['flags']],
+      [['balloon', 0xe8483a], ['boat', 0xc8483a], ['palm'], ['windmill']],
+      [['pyramid'], ['obelisk'], ['boat', 0x8a5a32], ['palm']],
+      [['lighthouse'], ['boat', 0x3a8a6a], ['house', 0xf0d8a0], ['flags']],
+      [['citadel', true], ['tower', 0xd8c8a8, true], ['boat', 0xc8a03a], ['torch']],
+      [['lighthouse'], ['palace'], ['balloon', 0x7a5ae8], ['torch']],
+    ];
+    const set = SETS[round % SETS.length];
+    let k = 0;
+    for (let z = -6; z > -L - 24; z -= 17, k++) {
+      for (const side of [-1, 1]) {
+        const [name, ...args] = set[(k + (side > 0 ? 2 : 0)) % set.length];
+        const far = name === 'citadel' || name === 'palace' || name === 'pyramid' || name === 'lighthouse';
+        prop(name, s, side * (HALF + (far ? 24 : 9) + (k % 3) * 2), z + (side > 0 ? -8 : 0), { y: -0.3, turn: side * -0.9, size: far ? 0.75 : 1, args });
+      }
+    }
+  }
+
   _buildWorld(roundIndex) {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.sw = new Swim({ round: roundIndex, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
@@ -257,6 +280,9 @@ class Game {
     s.add(this.ring);
     // everything that never moves becomes a few big meshes (per material and 150 m chunk)
     bakeStatic(s, { chunk: 150 });
+    this._landmarks(s, roundIndex, L);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(0,30,70,.34)' });
     this.drops = new Drops(s, 260, 0.35, 0xffffff);
     this.bubbles = new Drops(s, 80, 0.22, 0xe0f8ff);
     this.cam = null;

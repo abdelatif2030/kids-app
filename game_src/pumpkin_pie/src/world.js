@@ -1,6 +1,8 @@
 // The 3D bakery yard. Built once; every frame it copies the simulation's state onto the models: pumpkins growing,
 // stacks on backs, pumpkins in crates, pies on shelves and the counter, coins in the cash pile, customers walking,
 // helpers, new parts popping in when they are bought, falling autumn leaves and little sparkles.
+import { mottle } from '../../cozy_kit/scenery.js';
+import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
@@ -176,6 +178,19 @@ export class BakeryWorld {
     path.position.set(0, 0.015, 1.4);
     s.add(path);
     this._meadow(grass.material);
+    // a little village, fields and trees around the bakery
+    grass.material = grass.material.clone(); grass.material.map = mottle(16, 14, { base: 225, vary: 80 });
+    floor.material = floor.material.clone(); floor.material.map = mottle(8, 2, { base: 225, vary: 70, speck: 60 });
+    const walls = [0xf0b888, 0xc8d8f0, 0xf4e0a8, 0xe8a0a0, 0xb8e0b8];
+    for (let i = 0; i < 9; i++) prop('house', s, -22 + i * 5.6, -16 - (i % 3), { size: 0.62 + (i % 2) * 0.12, args: [walls[i % 5]] });
+    prop('windmill', s, -19, -8, { size: 0.75, turn: 0.5 });
+    prop('tower', s, 19, -10, { size: 0.6 });
+    prop('tent', s, 16.5, -5, { size: 0.9, args: [0xe8483a] });
+    prop('tent', s, -15.5, -2, { size: 0.8, args: [0x3a9ae8] });
+    prop('flags', s, 0, -11.8, { size: 1.1 });
+    prop('pool', s, 18, 6, { size: 0.6 });
+    for (let i = 0; i < 9; i++) { prop('palm', s, -16 - (i % 3) * 2.4, 2 + i * 2.3, { size: 0.6 }); prop('palm', s, 15 + (i % 3) * 2.4, 10 + i * 1.5, { size: 0.6 }); }
+    for (let i = 0; i < 12; i++) prop('torch', s, -13 + i * 2.36, 15.5, { size: 0.55 });
   }
 
   /** Ground dressing: soft grass patches, tufts, flowers, pebbles and floor planks, so the yard is not one flat colour. */

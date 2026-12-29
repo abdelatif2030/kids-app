@@ -7,6 +7,8 @@
 // Flutter shell and boot.js call it by that name; the Batch E reskin changed the game's identity, not its API.)
 // NOTE: the old painted cut-outs in art/ (hero/slash/dash/win/ninja_*/oni.webp) depict the previous samurai /
 // ninja / oni identity, so they are no longer loaded; the files stay on disk untouched for the owner to decide.
+import { mottle, grade } from '../../cozy_kit/scenery.js';
+import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { bakeStatic } from '../../cozy_kit/merge_static.js';
@@ -212,6 +214,25 @@ class Game {
 
   // ---- the temple arena ----------------------------------------------------------------------------------------------
 
+  /** Around the arena: every stage has its own monuments. */
+  _grounds(s, stage, night) {
+    const SETS = [
+      [['columns'], ['palm'], ['torch']],
+      [['statue'], ['obelisk'], ['torch'], ['palm']],
+      [['tent', 0xd8483a], ['flags'], ['torch'], ['tower', 0xc8b090, night]],
+      [['pyramid'], ['statue', 0x9a8a72], ['obelisk'], ['torch']],
+      [['boat', 0x6a4a32], ['palm'], ['torch'], ['columns']],
+    ];
+    const set = SETS[stage % SETS.length];
+    for (let i = 0; i < 18; i++) {
+      const a = (i / 18) * Math.PI * 2 + 0.17;
+      const [name, ...args] = set[i % set.length];
+      const big = name === 'pyramid' || name === 'tower';
+      const R = ARENA + (big ? 13 : name === 'torch' ? 2.4 : 6.5);
+      prop(name, s, Math.cos(a) * R, Math.sin(a) * R, { turn: -a - Math.PI / 2, size: big ? 0.45 : name === 'torch' ? 0.8 : 0.55, args });
+    }
+  }
+
   _buildScene(stageIndex) {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     const mood = MOODS[stageIndex % MOODS.length];
@@ -223,13 +244,16 @@ class Game {
     const sun = new THREE.DirectionalLight(mood.sun[0], mood.sun[1]);
     sun.position.set(-8, 20, 10);
     s.add(sun);
-    const sand = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), mat(mood.night ? 0x4a4238 : 0xcfa96f));
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ color: mood.night ? 0x5a5248 : 0xdfb87c, map: mottle(20, 20, { base: 225, vary: 90, speck: 60 }) }));
     sand.rotation.x = -Math.PI / 2;
     sand.position.y = -0.02;
     s.add(sand);
     const floor = new THREE.Mesh(new THREE.CircleGeometry(ARENA + 0.4, 64), new THREE.MeshLambertMaterial({ map: templeFloorTexture(mood.night) }));
     floor.rotation.x = -Math.PI / 2;
     s.add(floor);
+    this._grounds(s, stageIndex, mood.night);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(25,8,0,.44)', wash: mood.night ? 'linear-gradient(rgba(60,80,180,.12),rgba(20,20,60,.10))' : 'linear-gradient(rgba(255,190,100,.09),rgba(120,60,150,.07))' });
     const rim = new THREE.Mesh(new THREE.RingGeometry(ARENA + 0.4, ARENA + 1.1, 64), mat(mood.night ? 0x5a5060 : 0x8a7455));
     rim.rotation.x = -Math.PI / 2;
     rim.position.y = 0.01;
