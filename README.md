@@ -51,6 +51,8 @@ v66: letters levels page uses the whole width on a sideways phone; hungry frog b
 v67: the foreign word on the learning world cards is bigger and easier to read on a small phone.
 v68: the game name on the finished-game card of the learning games is purple and easy to read (it was white on a light card).
 
+v69: 106 new recordings in the learning world (mostly Chinese); 70 missing German, French and Italian dictionary sentences; 30 fun games stop shaking the screen when the device asks for reduced motion; fuller backgrounds in Fox Family and Fizz Runner; Hop World shows one windmill, not two.
+
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
 
