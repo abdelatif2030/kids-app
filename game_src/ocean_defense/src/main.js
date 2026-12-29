@@ -943,9 +943,10 @@ class Game {
         m.body.scale.set(1 + Math.sin(e.t * 4) * 0.08, 1 - Math.sin(e.t * 4) * 0.1, 1 + Math.sin(e.t * 4) * 0.08);
         m.tentacles.forEach((tt, i) => { tt.rotation.x = Math.sin(e.t * 4 + i) * 0.3; });
       } else if (e.kind === 'ink') m.root.rotation.y = e.t * 4;
+      if (e.kind === 'fish' || e.kind === 'fast') m.body.rotation.z = 1.15; // the camera looks down: show the side, not a thin back
       if (m.tail) m.tail.rotation.y = Math.sin(e.t * 12) * 0.5;
       m.fins.forEach((f, i) => { f.rotation.z = Math.sin(e.t * 9 + i) * 0.4; });
-      m.root.scale.setScalar(e.flash > 0 ? 1.18 : 1);
+      m.root.scale.setScalar((e.kind === 'puffer' ? 1.3 : 1.75) * (e.flash > 0 ? 1.15 : 1)); // drawn bigger than the hit circle so small children see them
     }
     for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); freeTree(m.root, { materials: false }); this.models.delete(id); }
     // shells

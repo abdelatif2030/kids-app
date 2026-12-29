@@ -404,5 +404,11 @@ export function makeGlbKart(THREE, glb, racer, length = 2.7) {
       if (kind === 'long') e.rotation.z = -sx * 0.18; root.add(e);
     }
   }
+  // the night road is dark: let each kart glow a little with its own colours so it stands out
+  root.traverse((o) => {
+    if (!o.isMesh || !o.material || !o.material.emissive) return;
+    const m = o.material.clone(); m.emissive.copy(m.color); if (m.map) m.emissiveMap = m.map;
+    m.emissiveIntensity = 0.45; o.material = m;
+  });
   return root;
 }

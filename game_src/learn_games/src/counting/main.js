@@ -211,8 +211,8 @@ class Game {
         const hit = new THREE.Mesh(new THREE.BoxGeometry(2, 1.2, 2), new THREE.MeshBasicMaterial({ visible: false }));
         hit.userData.id = 'v' + v;
         g.add(glow, card, face, hit);
-        g.position.set(-5 + i * 2.3, 1.35, 0.2);
-        g.rotation.x = -0.28;
+        g.position.set(-5 + i * 2.3, 1.55, 0.2);
+        g.rotation.x = 0.55; // same lean as the sum cards: toward the camera, so the number reads
         this.st.add(g);
         this.cards.push({ g, v, hit, glow, wig: 0 });
       });

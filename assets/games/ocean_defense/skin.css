@@ -13,3 +13,6 @@
 .od-coin{background:url(art/icon_coin.webp) center/contain no-repeat !important;border:none !important;border-radius:0 !important}
 
 .od-panel{scrollbar-width:none;-ms-overflow-style:none}.od-panel::-webkit-scrollbar{display:none}
+
+/* level-up panel: the title sits under the shell crest of the frame */
+.od-panel:has(.od-cards)>:first-child{margin-top:calc(var(--u)*9) !important;color:#0e3a66 !important}

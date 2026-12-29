@@ -10,3 +10,6 @@
 
 /* short landscape screens: less frame padding, buttons side by side, so the whole menu fits */
 @media (max-height:480px) and (orientation:landscape){.fx-card{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*6) !important;gap:calc(var(--u)*.9) calc(var(--u)*2.5) !important}.fx-card>.fx-btn{min-width:calc(var(--u)*38)}.fx-logo{margin-top:calc(var(--u)*-3) !important}}
+
+/* finished and pause panels: the title sits under the paw crest of the frame, not behind it */
+.fx-card:not(:has(.fx-lv))>h2:first-child{margin-top:calc(var(--u)*10) !important}
