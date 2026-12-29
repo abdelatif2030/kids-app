@@ -34,6 +34,8 @@ description: Use when installing voice or content deliveries, changing the learn
 - A model looked up by the wrong name is drawn as a beach ball: pass the thing id (`FOODS[f].thing`), and look at the screen.
 - Dart on the web keeps whole numbers exact only to 2^53: a hash that multiplies 32-bit values must do it in halves (`RecordedSpeech.fnvStep`). VM tests pass anyway, so listen in the browser after publishing.
 
+- The publish log and /tmp/deploy_work/build.log stay at «Compiling» long after dart2js is done: copying the tens of thousands of voice files is slow and silent. Do not kill it for that. To check for a real fault, run a second test build with `flutter build web -v -o build/diag` (another folder), read where it is, then delete build/diag.
+
 ## Not to do
 No new package without the owner's approval; no secrets in the repository (it is public); no paid generation.
 
