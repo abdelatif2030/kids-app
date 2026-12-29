@@ -22,7 +22,7 @@ export function ridged(x, y) {
 // ---- mountains --------------------------------------------------------------------------------------------------------
 
 /** A mountain of radius about 1 and height about 1, coloured by height: sand, green, warm rock, pale crest. */
-export function mountainGeometry(seed, segs = 40, rings = 16) {
+export function mountainGeometry(seed, segs = 40, rings = 16, snow = true) {
   const pos = []; const col = []; const uv = []; const idx = [];
   const c = new THREE.Color();
   const sand = new THREE.Color(0xd9c294); const green = new THREE.Color(0x557f3c); const rock = new THREE.Color(0x9a948e); const dark = new THREE.Color(0x5c5a5c); const crest = new THREE.Color(0xffffff);
@@ -40,7 +40,7 @@ export function mountainGeometry(seed, segs = 40, rings = 16) {
       const tint = noise(ca * 5 + seed, h * 9);
       if (h < 0.05) c.copy(sand);
       else if (h < 0.2 + tint * 0.14) c.copy(green).multiplyScalar(0.85 + tint * 0.3);
-      else if (h > 0.6 + noise(ca * 9, sa * 9 + seed) * 0.2) c.copy(crest); // snow, lying unevenly
+      else if (snow && h > 0.6 + noise(ca * 9, sa * 9 + seed) * 0.2) c.copy(crest); // snow, lying unevenly
       else c.copy(rock).lerp(dark, noise(ca * 14 + seed, sa * 14 + h * 3)); // dark gullies running down
       col.push(c.r, c.g, c.b);
     }
@@ -84,6 +84,17 @@ export function mountainSet(low) {
     const k = Math.floor(rand() * geos.length);
     const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * 6.28), new THREE.Vector3(r, h, r));
     I.add(`crag${k}`, geos[k], mat, m);
+  };
+}
+
+/** Small green islets for the sea: the same rock, no snow. */
+export function isletSet() {
+  const geos = [5, 6].map((s) => mountainGeometry(s * 7.3, 20, 8, false));
+  const mat = rockMaterial();
+  return (I, x, z, r, h, rand) => {
+    const k = Math.floor(rand() * geos.length);
+    const m = new THREE.Matrix4().compose(new THREE.Vector3(x, 0, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rand() * 6.28), new THREE.Vector3(r, h, r));
+    I.add(`islet${k}`, geos[k], mat, m);
   };
 }
 
@@ -136,37 +147,165 @@ export function shine(model, env) {
   return model;
 }
 
-/** The player's plane on the rich course: a sleek red and white jet with twin engines. No weapons. */
+/** Grey paint with panel lines, a few rivets and light wear. */
+function panelTexture() {
+  const t = canvas(256, (g, s) => {
+    g.fillStyle = '#8d9aad'; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 260; i++) { g.fillStyle = `rgba(${hash(i, 2) < 0.5 ? '40,48,64' : '220,228,240'},0.08)`; g.fillRect(hash(i, 3) * s, hash(i, 4) * s, 6 + hash(i, 5) * 34, 4 + hash(i, 6) * 18); }
+    g.strokeStyle = 'rgba(30,38,54,0.55)'; g.lineWidth = 1.5;
+    for (let k = 24; k < s; k += 46) { g.beginPath(); g.moveTo(0, k); g.lineTo(s, k + 6); g.stroke(); g.beginPath(); g.moveTo(k, 0); g.lineTo(k - 10, s); g.stroke(); }
+    g.fillStyle = 'rgba(30,38,54,0.6)';
+    for (let i = 0; i < 130; i++) g.fillRect((i * 19) % s, 26 + 46 * (i % 5), 1.6, 1.6);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/** The player's plane on the rich course: a sleek grey jet with red tips and twin engines. No weapons. */
 export function toyJet(env) {
   const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
-  const white = metal(0xe9edf2, env); const red = metal(0xd8262a, env); const darkMetal = metal(0x3a3f4a, env, { roughness: 0.45 });
-  const glass = metal(0x1c4f78, env, { metalness: 0.9, roughness: 0.08 });
+  const paint = panelTexture();
+  const grey = metal(0xffffff, env, { map: paint, metalness: 0.2, roughness: 0.38, emissive: 0x2a3040 }); const wingPaint = metal(0xf4f7ff, env, { map: paint.clone(), metalness: 0.2, roughness: 0.38, emissive: 0x2a3040 });
+  wingPaint.map.repeat.set(0.45, 0.45); wingPaint.map.needsUpdate = true;
+  const dark = metal(0x4a5468, env, { roughness: 0.45 }); const red = metal(0xd8262a, env); const black = metal(0x14161c, env, { roughness: 0.6 });
+  const glass = metal(0xffc46a, env, { metalness: 0.95, roughness: 0.05 });
   const add = (geo, mat, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); body.add(o); return o; };
-  // fuselage: turned from a profile, nose towards -z
-  const profile = [[0.001, -3.1], [0.16, -2.7], [0.34, -1.9], [0.5, -0.7], [0.56, 0.5], [0.5, 1.5], [0.38, 2.0]].map(([r, y]) => new THREE.Vector2(r, y));
-  add(new THREE.LatheGeometry(profile, 20).rotateX(Math.PI / 2), white).scale.set(1, 0.82, 1);
-  add(new THREE.SphereGeometry(0.38, 16, 12), glass, 0, 0.34, -1.15).scale.set(0.85, 0.75, 2.2);
+  const lathe = (pts, n = 24) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n).rotateX(Math.PI / 2);
+  // fuselage (nose towards -z), a spine and the canopy
+  add(lathe([[0.001, -3.5], [0.14, -3.0], [0.3, -2.3], [0.46, -1.3], [0.52, 0], [0.5, 1.0], [0.4, 1.9], [0.001, 2.0]]), grey).scale.set(1.05, 0.78, 1);
+  add(new THREE.SphereGeometry(0.36, 18, 14), glass, 0, 0.36, -1.45).scale.set(0.82, 0.8, 2.5);
+  add(new THREE.SphereGeometry(0.34, 14, 10), dark, 0, 0.27, -0.2).scale.set(0.8, 0.55, 3.4);
   const flat = (points, depth, mat) => {
     const sh = new THREE.Shape(); points.forEach(([x, z], i) => (i ? sh.lineTo(x, z) : sh.moveTo(x, z)));
-    return new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 }).rotateX(Math.PI / 2), mat);
+    const o = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 1 }).rotateX(Math.PI / 2), mat);
+    body.add(o); return o;
   };
   for (const s of [-1, 1]) {
-    const wing = flat([[0, -0.9], [2.8 * s, 0.75], [2.8 * s, 1.25], [0.9 * s, 1.15], [0, 1.35]], 0.08, white); wing.position.y = 0.02; body.add(wing);
-    const stripe = flat([[1.75 * s, 0.15], [2.25 * s, 0.45], [2.25 * s, 1.16], [1.75 * s, 1.13]], 0.02, red); stripe.position.y = 0.08; body.add(stripe);
-    const tail = flat([[0.3 * s, 1.35], [1.45 * s, 2.2], [1.45 * s, 2.5], [0.3 * s, 2.25]], 0.06, red); tail.position.y = 0.02; body.add(tail);
-    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.9, 0); sh.lineTo(1.15, 1.15); sh.lineTo(0.78, 1.15);
-    const fin = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: false }).rotateY(-Math.PI / 2), red);
-    fin.position.set(0.36 * s, 0.25, 1.1); fin.rotation.z = -0.3 * s; body.add(fin);
-    add(new THREE.CylinderGeometry(0.27, 0.32, 0.8, 16, 1, true).rotateX(Math.PI / 2), darkMetal, 0.3 * s, -0.02, 2.2);
-    add(new THREE.CircleGeometry(0.24, 16), new THREE.MeshBasicMaterial({ color: 0xffb45a }), 0.3 * s, -0.02, 2.45);
-    add(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: s < 0 ? 0xff3a3a : 0x3aff7a }), 2.82 * s, 0, 1.0);
+    // strake, wing, wing-tip rail and the red tip
+    flat([[0.35 * s, -2.1], [0.95 * s, -0.55], [0.4 * s, -0.4]], 0.06, dark).position.y = 0.04;
+    flat([[0.35 * s, -0.7], [2.85 * s, 0.85], [2.85 * s, 1.35], [0.9 * s, 1.3], [0.35 * s, 1.45]], 0.07, wingPaint).position.y = 0.02;
+    flat([[2.3 * s, 0.53], [2.83 * s, 0.87], [2.83 * s, 1.32], [2.3 * s, 1.32]], 0.02, red).position.y = 0.075;
+    add(new THREE.CylinderGeometry(0.07, 0.07, 1.25, 10).rotateX(Math.PI / 2), dark, 2.9 * s, 0, 0.95);
+    add(new THREE.ConeGeometry(0.07, 0.28, 10).rotateX(-Math.PI / 2), red, 2.9 * s, 0, 0.2);
+    // air intake under the strake
+    add(new THREE.BoxGeometry(0.34, 0.34, 1.5), dark, 0.55 * s, -0.16, -0.35);
+    add(new THREE.BoxGeometry(0.28, 0.27, 0.06), black, 0.55 * s, -0.16, -1.11);
+    // tailplane
+    flat([[0.55 * s, 1.55], [1.65 * s, 2.45], [1.65 * s, 2.75], [0.55 * s, 2.6]], 0.05, wingPaint).position.y = -0.02;
+    // tall canted fin with a red top
+    const fin = new THREE.Group(); fin.position.set(0.42 * s, 0.22, 1.0); fin.rotation.z = -0.32 * s; body.add(fin);
+    const blade = (pts, mat) => { const sh = new THREE.Shape(); pts.forEach(([x, y], i) => (i ? sh.lineTo(x, y) : sh.moveTo(x, y))); const o = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.06, bevelEnabled: false }).rotateY(-Math.PI / 2), mat); o.position.x = 0.03; fin.add(o); return o; };
+    blade([[0, 0], [1.2, 0], [1.34, 1.0], [0.9, 1.0]], wingPaint);
+    blade([[0.9, 1.0], [1.34, 1.0], [1.4, 1.38], [1.18, 1.38]], red);
+    // engine: housing, ringed nozzle and the hot core
+    add(lathe([[0.3, -0.9], [0.33, 0.2], [0.3, 0.7]], 18), grey, 0.33 * s, -0.03, 1.5);
+    add(new THREE.CylinderGeometry(0.22, 0.3, 0.5, 18, 1, true).rotateX(Math.PI / 2), black, 0.33 * s, -0.03, 2.45);
+    add(new THREE.TorusGeometry(0.29, 0.035, 8, 20), dark, 0.33 * s, -0.03, 2.22);
+    add(new THREE.CircleGeometry(0.21, 18), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }), 0.33 * s, -0.03, 2.55);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvas(64, (g) => { soft(g, 32, 32, 32, '255,140,50', 0.9); soft(g, 32, 32, 11, '255,240,200', 1); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    halo.scale.setScalar(0.85); halo.position.set(0.33 * s, -0.03, 2.75); body.add(halo);
+    add(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: s < 0 ? 0xff3a3a : 0x3aff7a }), 2.9 * s, 0, 1.6);
   }
   // the boost flame behind both engines
   const flame = new THREE.Group();
-  const fire = new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
-  for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.7, 12).rotateX(Math.PI / 2), fire); c.position.set(0.3 * s, -0.02, 0.85); flame.add(c); }
-  flame.position.z = 2.45; flame.visible = false; body.add(flame);
+  const fire = new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending });
+  const blue = fire.clone(); blue.color.set(0x8ac8ff);
+  for (const s of [-1, 1]) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(0.24, 2.4, 14).rotateX(Math.PI / 2), fire); c.position.set(0.33 * s, -0.03, 1.2); flame.add(c);
+    const d = new THREE.Mesh(new THREE.ConeGeometry(0.13, 1.1, 12).rotateX(Math.PI / 2), blue); d.position.set(0.33 * s, -0.03, 0.55); flame.add(d);
+  }
+  flame.position.z = 2.55; flame.visible = false; body.add(flame);
   return { root, body, prop: null, flame, kind: 'jet' };
+}
+
+/** Thin white streams from the wing tips, drawn where the plane has just been. */
+export function wingTrails() {
+  const n = 7; // short: a long one looks like a string tied to the wing
+  const make = () => {
+    const pos = new Float32Array(n * 3); const col = new Float32Array(n * 3);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const line = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    line.frustumCulled = false;
+    return { line, pos, col, pts: [] };
+  };
+  const tips = [make(), make()];
+  const group = new THREE.Group(); tips.forEach((t) => group.add(t.line));
+  const v = new THREE.Vector3();
+  group.userData.step = (model, strength) => {
+    model.root.updateMatrixWorld(true);
+    tips.forEach((t, k) => {
+      v.set((k ? 1 : -1) * 2.9, 0, 1.6).applyMatrix4(model.body.matrixWorld);
+      if (t.pts.length && t.pts[0].distanceTo(v) > 40) t.pts.length = 0; // a restart jumps: no line across the map
+      t.pts.unshift(v.clone()); if (t.pts.length > n) t.pts.pop();
+      for (let i = 0; i < n; i++) {
+        const p = t.pts[Math.min(i, t.pts.length - 1)];
+        t.pos.set([p.x, p.y, p.z], i * 3);
+        const a = strength * (1 - i / (n - 1));
+        t.col.set([a, a * 0.95, a * 0.88], i * 3);
+      }
+      t.line.geometry.attributes.position.needsUpdate = true; t.line.geometry.attributes.color.needsUpdate = true;
+    });
+  };
+  return group;
+}
+
+// ---- golden evening ----------------------------------------------------------------------------------------------------
+
+/** A golden sky: deep violet-blue above, molten gold at the horizon, around the sun. */
+export function goldenSky() {
+  const g = new THREE.SphereGeometry(900, 32, 20);
+  const top = new THREE.Color(0x4a4f9a); const mid = new THREE.Color(0xf08a5a); const low = new THREE.Color(0xffd08a); const glow = new THREE.Color(0xfff0c0);
+  const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const c = new THREE.Color(); const v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++) {
+    v.fromBufferAttribute(pos, i).normalize();
+    if (v.y > 0.2) c.copy(mid).lerp(top, Math.min(1, (v.y - 0.2) / 0.5)); else c.copy(low).lerp(mid, Math.max(0, v.y / 0.2));
+    c.lerp(glow, Math.pow(Math.max(0, v.dot(SUN_DIR)), 8));
+    c.toArray(col, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+}
+
+// ---- obstacles and islands ---------------------------------------------------------------------------------------------
+
+/** A rough rock spire in place of the smooth pillar; the same height and about the same width (it is what the plane bumps). */
+export function rockSpire(height) {
+  const g = new THREE.CylinderGeometry(1.5, 2.9, height, 14, 18);
+  const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const c = new THREE.Color();
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i); const y = pos.getY(i); const z = pos.getZ(i); const a = Math.atan2(z, x);
+    const k = 0.78 + 0.42 * ridged(Math.cos(a) * 2.2 + y * 0.16, Math.sin(a) * 2.2 - y * 0.11);
+    pos.setXYZ(i, x * k, y, z * k);
+    const h = y / height + 0.5;
+    c.set(h > 0.9 ? 0xf6f8ff : h < 0.12 ? 0x557f3c : 0x9a948e).multiplyScalar(0.8 + 0.3 * noise(a * 3, y * 0.5));
+    c.toArray(col, i * 3);
+  }
+  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  g.computeVertexNormals();
+  const o = new THREE.Mesh(g, rockMaterial()); o.position.y = height / 2;
+  const group = new THREE.Group(); group.add(o);
+  return group;
+}
+
+/** A red suspension bridge (deck of the given width at the group's height, legs reaching down \`drop\`). */
+export function suspensionBridge(width, drop, env) {
+  const g = new THREE.Group();
+  const red = metal(0xc0452f, env, { metalness: 0.35, roughness: 0.45 }); const deck = metal(0x4a4a55, env, { roughness: 0.7 });
+  const box = (w, h, d, mat, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); o.position.set(x, y, z); g.add(o); return o; };
+  box(width, 1.0, 4.6, deck, 0, 0.6);
+  for (const z of [-2.35, 2.35]) box(width, 0.5, 0.25, red, 0, 1.25, z);
+  const half = width / 2 - 1.2; const top = 11;
+  for (const s of [-1, 1]) {
+    for (const z of [-2.2, 2.2]) box(0.9, drop + top + 4, 0.9, red, s * half, top / 2 - drop / 2 - 2, z);
+    for (const y of [top, top * 0.62]) box(1.0, 0.7, 5.0, red, s * half, y);
+  }
+  for (const z of [-2.2, 2.2]) {
+    const sag = (x) => 2.2 + (top - 2.2) * (x / half) ** 2;
+    const curve = new THREE.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => { const x = -half + (i / 12) * half * 2; return new THREE.Vector3(x, sag(x), z); }));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 36, 0.16, 6), red));
+    for (let x = -half + 3; x < half - 1; x += 3) box(0.1, sag(x) - 1, 0.1, deck, x, (sag(x) + 1) / 2, z);
+  }
+  return g;
 }
 
 // ---- the sea ----------------------------------------------------------------------------------------------------------
@@ -190,7 +329,7 @@ void main() {
   float dist = length(cameraPosition - vW);
   vec2 s = wave(p, vec2(0.8, 0.6), 0.11, 1.3, 0.55) + wave(p, vec2(-0.5, 0.87), 0.23, 1.9, 0.28)
          + wave(p, vec2(0.98, -0.2), 0.47, 2.6, 0.13) + wave(p, vec2(-0.87, -0.5), 0.93, 3.4, 0.06);
-  s *= 1.35 / (1.0 + dist * 0.006); // calmer far away, so it does not sparkle into noise
+  s *= 1.0 / (1.0 + dist * 0.007); // calmer far away, so it does not sparkle into noise
   vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
   vec3 v = normalize(cameraPosition - vW);
   vec3 r = reflect(-v, n);
@@ -209,7 +348,7 @@ export function makeWater(fog) {
   const mat = new THREE.ShaderMaterial({
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
-    uniforms: { time: { value: 0 }, fogNear: { value: fog.near }, fogFar: { value: fog.far }, fogColor: { value: fog.color.clone() }, deep: c(0x06506e), skyLow: c(0xf2c9a8), skyHigh: c(0x4f7ec4), sunColor: c(0xffd9a0), sunDir: { value: SUN_DIR.clone() } },
+    uniforms: { time: { value: 0 }, fogNear: { value: fog.near }, fogFar: { value: fog.far }, fogColor: { value: fog.color.clone() }, deep: c(0x0b4a66), skyLow: c(0xffbe78), skyHigh: c(0x6a6ab0), sunColor: c(0xffc870), sunDir: { value: SUN_DIR.clone() } },
   });
   return new THREE.Mesh(new THREE.CircleGeometry(1400, 48).rotateX(-Math.PI / 2), mat);
 }
@@ -225,7 +364,7 @@ const soft = (g, x, y, r, rgb, a) => {
 export function sunGlow() {
   const map = canvas(256, (g) => { soft(g, 128, 128, 128, '255,190,120', 0.85); soft(g, 128, 128, 46, '255,244,214', 1); });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
-  s.scale.setScalar(360);
+  s.scale.setScalar(520);
   return s;
 }
 
@@ -235,11 +374,11 @@ export function addClouds(scene, track, length, rand, low) {
     for (let i = 0; i < 26; i++) {
       const x = 50 + hash(i, k) * 156; const y = 108 + hash(k + 3, i) * 52 - (1 - Math.abs(x - 128) / 90) * 26;
       const r = 24 + hash(i, k + 9) * 30;
-      soft(g, x, y + 10, r, '214,150,140', 0.35); soft(g, x, y, r, '255,232,214', 0.5);
+      soft(g, x, y + 10, r, '190,110,110', 0.45); soft(g, x, y, r, '255,214,170', 0.55);
     }
   }));
-  const mats = maps.map((map) => new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0.8 }));
-  const n = low ? 22 : 46;
+  const mats = maps.map((map) => new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0.9 }));
+  const n = low ? 30 : 70;
   for (let k = 0; k < n; k++) {
     const f = track.frame(rand() * length);
     const near = k % 3 === 0;
