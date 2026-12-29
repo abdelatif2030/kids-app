@@ -16,3 +16,6 @@
 .ar-card{max-height:96% !important}
 .ar-courses{overflow-y:auto !important;min-height:0;flex:0 1 auto;overscroll-behavior:contain;touch-action:pan-y}
 .ar-course{flex:0 0 auto}
+
+/* locked courses: dark text on the grey pill (white on grey could not be read) */
+.ar-course.lock{color:#1f2b3a !important;text-shadow:0 1px 0 #fff !important;opacity:1}

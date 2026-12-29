@@ -22,7 +22,7 @@ metalnessFactor *= vMetal;`)},t.customProgramCacheKey=()=>"unifiedPerVertexPBR",
 .sp-bar i{position:absolute;inset-block:0;inset-inline-start:0;background:linear-gradient(180deg,#ffd75e,#f2a51e);transition:width .25s}
 .sp-bar b{position:absolute;inset-inline-end:calc(var(--u)*2);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*3.8);color:#5a3a1a}
 .sp-bar s{position:absolute;inset-inline-start:calc(var(--u)*1.6);top:50%;transform:translateY(-50%);font-size:calc(var(--u)*3.8);text-decoration:none}
-.sp-label{position:absolute;transform:translate(-50%,-100%);background:#fff7e6;border:calc(var(--u)*.35) solid #c98a3a;border-radius:calc(var(--u)*1.2);padding:0 calc(var(--u)*1.4);font-weight:900;font-size:calc(var(--u)*3.2);white-space:nowrap;pointer-events:none}
+.sp-label{position:absolute;transform:translate(-50%,-100%);background:#fff7e6;border:calc(var(--u)*.35) solid #c98a3a;border-radius:calc(var(--u)*1.2);padding:0 calc(var(--u)*1.4);font-weight:900;font-size:calc(var(--u)*3.8);white-space:nowrap;pointer-events:none}
 .sp-label.full{background:#ffd75e;animation:spPulse2 .5s infinite alternate}
 @keyframes spPulse2{to{transform:translate(-50%,-100%) scale(1.12)}}
 .sp-toast{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);background:rgba(255,247,230,.95);border:calc(var(--u)*.5) solid #c98a3a;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.6) calc(var(--u)*4);font-weight:900;font-size:calc(var(--u)*4.6);text-align:center;width:max-content;max-width:88%;white-space:normal;opacity:0;transition:opacity .25s;pointer-events:none;box-shadow:0 calc(var(--u)*.8) 0 #a8692a}
@@ -88,14 +88,14 @@ metalnessFactor *= vMetal;`)},t.customProgramCacheKey=()=>"unifiedPerVertexPBR",
 .sp-root .sp-btn2.wood{background:linear-gradient(180deg,#5ad0e8,#1aa0c8);color:#fff;box-shadow:0 calc(var(--u)*.8) 0 #0a6a8a}
 .sp-map{position:relative;width:calc(var(--u)*92);height:calc(var(--u)*62);margin-top:calc(var(--u)*4)}
 .sp-isle{position:absolute;width:calc(var(--u)*15);height:calc(var(--u)*15);border-radius:50%;border:calc(var(--u)*.8) solid #fff;background:radial-gradient(circle at 40% 35%,#8ae86a,#3aa84a);box-shadow:0 0 0 calc(var(--u)*1.6) #f0d8a0,0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.3);font-family:inherit;font-weight:900;font-size:calc(var(--u)*5.4);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #1a6a2a;transform:translate(-50%,-50%)}
-.sp-isle.lock{filter:grayscale(1);opacity:.6}
+.sp-isle.lock{filter:grayscale(1);opacity:.92}
 .sp-isle .stars{position:absolute;bottom:calc(var(--u)*-5.4);left:50%;transform:translateX(-50%);font-size:calc(var(--u)*2.6);white-space:nowrap}
 .sp-isle small{position:absolute;bottom:calc(var(--u)*.9);left:50%;transform:translateX(-50%);white-space:nowrap;font-size:calc(var(--u)*2.3);background:rgba(255,255,255,.92);color:#0a5a8a;border-radius:999px;padding:0 calc(var(--u)*1.2);text-shadow:none;z-index:2}
-.sp-dots{position:absolute;inset:0;pointer-events:none}
+.sp-dots{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .sp-hudtop{position:absolute;top:max(calc(var(--u)*2),env(safe-area-inset-top));inset-inline:calc(var(--u)*3);display:flex;align-items:center;gap:calc(var(--u)*1.6);pointer-events:none}
 .sp-place{width:calc(var(--u)*13);height:calc(var(--u)*13);border-radius:50%;background:radial-gradient(circle at 40% 35%,#5ad8f0,#1a8ab8);border:calc(var(--u)*.7) solid #fff;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*5);box-shadow:0 calc(var(--u)*.6) 0 #0a5a8a;flex:none}
 .sp-roundbar{flex:1;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6)}
-.sp-roundbar b{background:linear-gradient(180deg,#5ad8f0,#1a8ab8);color:#fff;border:calc(var(--u)*.45) solid #fff;border-radius:calc(var(--u)*1.6);padding:0 calc(var(--u)*3);font-size:calc(var(--u)*3.4)}
+.sp-roundbar b{background:linear-gradient(180deg,#5ad8f0,#1a8ab8);color:#fff;border:calc(var(--u)*.45) solid #fff;border-radius:calc(var(--u)*1.6);padding:0 calc(var(--u)*3);font-size:calc(var(--u)*4.0)}
 .sp-prog{position:relative;width:100%;height:calc(var(--u)*4.4);background:rgba(10,58,90,.55);border:calc(var(--u)*.4) solid #fff;border-radius:999px}
 .sp-prog i{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:calc(var(--u)*3.4);transition:left .2s}
 .sp-prog i.me{font-size:calc(var(--u)*4.6);z-index:2}
@@ -104,7 +104,7 @@ metalnessFactor *= vMetal;`)},t.customProgramCacheKey=()=>"unifiedPerVertexPBR",
 .sp-breath{position:absolute;top:calc(max(calc(var(--u)*2),env(safe-area-inset-top)) + var(--u)*16);left:50%;transform:translateX(-50%);display:flex;gap:calc(var(--u)*.8);pointer-events:none}
 .sp-breath i{width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#9fe8ff 45%,#3ab8e8);display:block;transition:opacity .2s}
 .sp-breath i.off{opacity:.18}
-.sp-cbtn{position:absolute;border-radius:50%;border:calc(var(--u)*.7) solid #fff;color:#fff;font-family:inherit;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;pointer-events:auto;font-size:calc(var(--u)*3.6);box-shadow:0 calc(var(--u)*.9) 0 rgba(0,0,0,.3);touch-action:none;user-select:none;-webkit-user-select:none}
+.sp-cbtn{position:absolute;border-radius:50%;border:calc(var(--u)*.7) solid #fff;color:#fff;font-family:inherit;font-weight:900;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;pointer-events:auto;font-size:calc(var(--u)*4.2);box-shadow:0 calc(var(--u)*.9) 0 rgba(0,0,0,.3);touch-action:none;user-select:none;-webkit-user-select:none}
 .sp-stroke{width:calc(var(--u)*19);height:calc(var(--u)*19);bottom:max(calc(var(--u)*4),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*21);background:radial-gradient(circle at 40% 35%,#ff7a5a,#d82a2a)}
 .sp-dive{width:calc(var(--u)*17);height:calc(var(--u)*17);bottom:max(calc(var(--u)*4),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*3);background:radial-gradient(circle at 40% 35%,#5a9aff,#1a4ad8)}
 .sp-cbtn:active,.sp-cbtn.on{transform:scale(.92)}
