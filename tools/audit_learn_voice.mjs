@@ -8,10 +8,13 @@ new Function('window', fs.readFileSync('assets/games/learn_voice/extra_words.js'
 const { learnSections } = await import('../game_src/learn_games/src/learn/sections.js');
 const have = {};
 for (const l of ['ar', 'en', 'de', 'fr', 'it']) have[l] = new Set(fs.readdirSync(`assets/games/learn_voice/${l}`).filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4)));
+// Chinese clips are not kept in the repository (they stream from the media storage): the manifest lists them.
+new Function('window', fs.readFileSync('assets/games/learn_voice/manifest.js', 'utf8'))(globalThis);
+have.zh = new Set(globalThis.__learnVoice.zh || []);
 const need = new Map();
 const add = (t, lang, slow) => { if (!t || !lang) return; const id = clipId(t, lang) + (slow ? '_slow' : ''); need.set(`${lang}/${id}`, { t, lang, id }); };
 const walk = (arr) => { for (const x of arr || []) add(x.t, x.lang, x.slow); };
-for (const lang of ['ar', 'en', 'de', 'fr', 'it']) {
+for (const lang of ['ar', 'en', 'de', 'fr', 'it', 'zh']) {
   for (const sec of learnSections(lang)) {
     // the section name is said when the child opens the section (in the interface language it is Arabic)
     add(sec.nameAr, 'ar');
