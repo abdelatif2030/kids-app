@@ -13,3 +13,6 @@
 .pp-coin{background:url(art/icon_coin.webp) center/contain no-repeat !important;border:none !important;border-radius:0 !important}
 
 .pp-panel{scrollbar-width:none;-ms-overflow-style:none}.pp-panel::-webkit-scrollbar{display:none}
+
+/* small phones: tighter frame so the start button stays inside it */
+@media (orientation:landscape) and (max-height:430px){.pp-panel{padding-top:calc(var(--u)*11) !important;padding-bottom:calc(var(--u)*11) !important;gap:calc(var(--u)*.6) !important}.pp-logo+div{background:rgba(255,255,255,.94);border-radius:999px;padding:0 calc(var(--u)*3);color:#5a3a12}}

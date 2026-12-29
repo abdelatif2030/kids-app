@@ -112,7 +112,7 @@ aVU(d){var x,w,v,u,t,s=this,r=null,q=$.m(),p=q.a==="ar",o=p?"\u0631\u062c\u0648\
 p=p?"\u0627\u0644\u0635\u0648\u062a":"Sound"
 p=A.a([new A.dH("learning_back",C.byC,0.1,0.15,o,new D.bxY(s,d),60,C.cgG,r),new A.dH("learning_sound",C.byL,0.1,0.15,p,s.gb7b(),60,C.cgJ,r)],y.t)
 for(o=y.q,x=0;x<7;++x){w={}
-v=C.boh[x]
+v=C.boi[x]
 w.a=null
 u=v.a
 w.a=u
@@ -368,8 +368,8 @@ C.bjK=x([C.aiA,C.ah6],y.c)
 C.axw=new A.dv(B.bO,B.bG,B.aX,C.bjK,null,null)
 C.aax=new A.as(null,null,null,null,null,C.axw,B.Q)
 C.aiI=new A.q(1,1,0.8235294117647058,0.7607843137254902,B.q)
-C.bmO=x([C.aiI,B.Hl],y.c)
-C.axM=new A.dv(B.bO,B.bG,B.aX,C.bmO,null,null)
+C.bmP=x([C.aiI,B.Hl],y.c)
+C.axM=new A.dv(B.bO,B.bG,B.aX,C.bmP,null,null)
 C.aaG=new A.as(null,null,null,null,null,C.axM,B.Q)
 C.bko=x([B.xU,B.hk],y.c)
 C.axB=new A.dv(B.bO,B.bG,B.aX,C.bko,null,null)
@@ -413,7 +413,7 @@ C.bWb=new A.f("animals","\u0627\u0644\u062d\u064a\u0648\u0627\u0646\u0627\u062a"
 C.bKp=new A.f("fruits","\u0627\u0644\u0641\u0648\u0627\u0643\u0647 \u0648\u0627\u0644\u062e\u0636\u0627\u0631",0.585)
 C.bMx=new A.f("vehicles","\u0627\u0644\u0645\u0648\u0627\u0635\u0644\u0627\u062a",0.655)
 C.bI3=new A.f("habits","\u0627\u0644\u0639\u0627\u062f\u0627\u062a",0.728)
-C.boh=x([C.bXU,C.bWz,C.bJn,C.bWb,C.bKp,C.bMx,C.bI3],A.a1("x<+(o,o,T)>"))
+C.boi=x([C.bXU,C.bWz,C.bJn,C.bWb,C.bKp,C.bMx,C.bI3],A.a1("x<+(o,o,T)>"))
 C.YT={ar:0,en:1,de:2,fr:3,it:4,zh:5}
 C.aia=new A.q(1,0.8470588235294118,0.22745098039215686,0.22745098039215686,B.q)
 C.aeB=new A.q(1,0.1843137254901961,0.4823529411764706,0.8784313725490196,B.q)
@@ -446,4 +446,4 @@ C.cgG=new A.D("learning_back",y.q)
 C.cgH=new A.D("learning_page",y.q)
 C.cgI=new A.D("learning_play",y.q)
 C.cgJ=new A.D("learning_sound",y.q)})()};
-(a=>{a["NZWxjOAgIOIpJB1Fm+qlGXAUd4s="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["n4NtxgjiVW3U2Qv4INYUTMnHGUc="]=a.current})($__dart_deferred_initializers__);

@@ -10,3 +10,6 @@
 .cd-sq{background:url(skin/lv_open.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;color:#fff !important;font-weight:900;text-shadow:0 2px 0 #0a3a6a}
 .cd-sq.lock,.cd-sq:disabled{background-image:url(skin/lv_lock.webp) !important}
 .cd-panel{background:url(skin/panel.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;padding:calc(var(--u)*7) calc(var(--u)*8) !important;color:#fff}
+
+/* the car name is written over the title painting: a dark pill keeps it readable */
+.cd-menu>.cd-carname{background:rgba(10,30,70,.82);border-radius:calc(var(--u)*3);padding:calc(var(--u)*.6) calc(var(--u)*4);width:fit-content;margin-left:auto;margin-right:auto;color:#fff}

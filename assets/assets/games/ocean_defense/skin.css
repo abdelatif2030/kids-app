@@ -16,3 +16,6 @@
 
 /* level-up panel: the title sits under the shell crest of the frame */
 .od-panel:has(.od-cards)>:first-child{margin-top:calc(var(--u)*9) !important;color:#0e3a66 !important}
+
+/* the line under the title sat on the shell picture: give it its own light pill */
+.od-logo+.od-small{background:rgba(255,255,255,.93) !important;color:#0e3a66 !important;border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*3);align-self:center;width:fit-content;margin-left:auto;margin-right:auto}

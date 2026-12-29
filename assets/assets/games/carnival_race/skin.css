@@ -25,3 +25,6 @@
 .cr-tracks:has(> :nth-child(7)) .cr-track{width:calc(var(--u)*17) !important;min-height:calc(var(--u)*16) !important;padding:calc(var(--u)*2.2) calc(var(--u)*2) calc(var(--u)*2.6) !important}
 .cr-tracks:has(> :nth-child(7)) .cr-track .ic{font-size:calc(var(--u)*5.6) !important}
 .cr-tracks:has(> :nth-child(7)) .cr-track .nm{font-size:calc(var(--u)*2.9) !important}
+
+/* track picker: the «locked» message sits under the cards, not over the title */
+:root:has(.cr-tracks) .cr-toast{top:79% !important;font-size:calc(var(--u)*4.4) !important;white-space:normal;text-align:center;background:rgba(29,18,80,.9);border-radius:999px;padding:calc(var(--u)*1) calc(var(--u)*4);text-shadow:none}
