@@ -102,14 +102,18 @@ family(S.PLACES,
 const frP = (v, p) => v.replace(/^se /, `${p} `);
 const itP = (v, p) => v.replace(/^(\S+?)si(?= |$)/, `$1${p}`);
 const en = (x, p) => x.en.replace('{p}', p);
+// German «I like to …» and Italian «let's … together» need their own verb forms: one per row of S.ACTIONS, same order.
+const DE_LIKE = ['Ich spiele gern.', 'Ich schlafe gern.', 'Ich esse gern.', 'Ich trinke gern etwas.', 'Ich male gern.', 'Ich male gern aus.', 'Ich lese gern.', 'Ich schreibe gern.', 'Ich singe gern.', 'Ich tanze gern.', 'Ich renne gern.', 'Ich springe gern.', 'Ich schwimme gern.', 'Ich schaukle gern.', 'Ich spiele gern Fußball.', 'Ich spiele gern mit dem Ball.', 'Ich spiele gern mit Bausteinen.', 'Ich spiele gern Verstecken.', 'Ich mache gern Puzzles.', 'Ich fahre gern Fahrrad.', 'Ich schaue gern Zeichentrickfilme.', 'Ich sehe gern fern.', 'Ich höre gern eine Geschichte.', 'Ich lerne gern.', 'Ich mache gern meine Hausaufgaben.', 'Ich wasche mir gern die Hände.', 'Ich koche gern.', 'Ich pflanze gern eine Blume.', 'Ich bete gern.', 'Ich bade gern.', 'Ich helfe gern Mama.', 'Ich gehe gern spazieren.'];
+const IT_TOGETHER = ['giochiamo', 'dormiamo', 'mangiamo', 'beviamo qualcosa', 'disegniamo', 'coloriamo', 'leggiamo', 'scriviamo', 'cantiamo', 'balliamo', 'corriamo', 'saltiamo', 'nuotiamo', 'andiamo sull’altalena', 'giochiamo a calcio', 'giochiamo con la palla', 'giochiamo con le costruzioni', 'giochiamo a nascondino', 'facciamo un puzzle', 'andiamo in bicicletta', 'guardiamo i cartoni', 'guardiamo la televisione', 'ascoltiamo una storia', 'studiamo', 'facciamo i compiti', 'laviamoci le mani', 'cuciniamo', 'piantiamo un fiore', 'preghiamo', 'facciamo il bagno', 'aiutiamo la mamma', 'facciamo una passeggiata'];
+if (DE_LIKE.length !== S.ACTIONS.length || IT_TOGETHER.length !== S.ACTIONS.length) throw new Error('ACTIONS changed: add the German and Italian forms');
 family(S.ACTIONS,
   (x) => row(`أنا عاوز ${x.a1}`, `I want to ${en(x, 'my')}.`, `Ich möchte ${x.de}.`, `Je veux ${frP(x.fr, 'me')}.`, `Voglio ${itP(x.it, 'mi')}.`, `我想${x.zh}。`),
   (x) => row(`ممكن ${x.a1}؟`, `Can I ${en(x, 'my')}?`, `Darf ich ${x.de}?`, `Je peux ${frP(x.fr, 'me')} ?`, `Posso ${itP(x.it, 'mi')}?`, `我可以${x.zh}吗？`),
   (x) => row(`يلا ${x.an}`, `Let's ${en(x, 'our')}.`, `Lass uns ${x.de}.`, `Allons ${frP(x.fr, 'nous')} !`, `Andiamo a ${itP(x.it, 'ci')}!`, `我们${x.zh}吧。`),
   (x) => row(`عايز ${x.a2}؟`, `Do you want to ${en(x, 'your')}?`, `Möchtest du ${x.de}?`, `Tu veux ${frP(x.fr, 'te')} ?`, `Vuoi ${itP(x.it, 'ti')}?`, `你想${x.zh}吗？`),
   (x) => row(`مش عايز ${x.a1}`, `I don't want to ${en(x, 'my')}.`, `Ich möchte nicht ${x.de}.`, `Je ne veux pas ${frP(x.fr, 'me')}.`, `Non voglio ${itP(x.it, 'mi')}.`, `我不想${x.zh}。`),
-  (x) => row(`أنا بحب ${x.a1}`, `I like to ${en(x, 'my')}.`, '', `J'aime ${frP(x.fr, 'me')}.`, `Mi piace ${itP(x.it, 'mi')}.`, `我喜欢${x.zh}。`),
-  (x) => row(`تعالى ${x.an} سوا`, `Let's ${en(x, 'our')} together.`, `Lass uns zusammen ${x.de}.`, `Viens, on va ${frP(x.fr, 'se')} ensemble.`, '', `我们一起${x.zh}吧。`),
+  (x) => row(`أنا بحب ${x.a1}`, `I like to ${en(x, 'my')}.`, DE_LIKE[S.ACTIONS.indexOf(x)], `J'aime ${frP(x.fr, 'me')}.`, `Mi piace ${itP(x.it, 'mi')}.`, `我喜欢${x.zh}。`),
+  (x) => row(`تعالى ${x.an} سوا`, `Let's ${en(x, 'our')} together.`, `Lass uns zusammen ${x.de}.`, `Viens, on va ${frP(x.fr, 'se')} ensemble.`, `Dai, ${IT_TOGETHER[S.ACTIONS.indexOf(x)]} insieme!`, `我们一起${x.zh}吧。`),
   (x) => row(`عايز ${x.a1} دلوقتي`, `I want to ${en(x, 'my')} now.`, `Ich möchte jetzt ${x.de}.`, `Je veux ${frP(x.fr, 'me')} maintenant.`, `Voglio ${itP(x.it, 'mi')} adesso.`, `我现在想${x.zh}。`),
   (x) => row(`ممكن ${x.a1} كمان شوية؟`, `Can I ${en(x, 'my')} a bit longer?`, `Darf ich noch ein bisschen ${x.de}?`, `Je peux ${frP(x.fr, 'me')} encore un peu ?`, `Posso ${itP(x.it, 'mi')} ancora un po'?`, `我可以再${x.zh}一会儿吗？`),
   (x) => row(`عايز ${x.a2} معايا؟`, `Do you want to ${en(x, 'your')} with me?`, `Möchtest du mit mir ${x.de}?`, `Tu veux ${frP(x.fr, 'te')} avec moi ?`, `Vuoi ${itP(x.it, 'ti')} con me?`, `你想和我一起${x.zh}吗？`),
@@ -155,11 +159,14 @@ family(S.BODY,
 
 // each feeling for a boy and, where the words differ, for a girl
 const felt = S.FEELINGS.flatMap((x) => [{ ...x, ar: x.m, fr: x.frm, it: x.itm, boy: true }, { ...x, ar: x.f, fr: x.frf, it: x.itf, boy: false }]);
+// «bored» is a verb in French and Italian (je m’ennuie / mi annoio), so it has its own lines
+const BORED = { me: ['Je m\'ennuie.', 'Mi annoio.'], you: ['Tu t\'ennuies ?', 'Ti annoi?'], very: ['Je m\'ennuie beaucoup.', 'Mi annoio molto.'], why: ['Pourquoi tu t\'ennuies ?', 'Perché ti annoi?'] };
+const feel = (x, kind, fr, it) => (x.en === 'bored' ? BORED[kind] : [x.fr ? fr : '', x.it ? it : '']);
 family(felt,
-  (x) => row(`أنا ${x.ar}`, `I am ${x.en}.`, `Ich bin ${x.de}.`, x.fr ? `Je suis ${x.fr}.` : '', x.it ? `Sono ${x.it}.` : '', `我很${x.zh}。`),
-  (x) => row(`${x.boy ? 'إنت' : 'إنتي'} ${x.ar}؟`, `Are you ${x.en}?`, `Bist du ${x.de}?`, x.fr ? `Tu es ${x.fr} ?` : '', x.it ? `Sei ${x.it}?` : '', `你${x.zh}吗？`),
-  (x) => row(`أنا ${x.ar} أوي`, `I am very ${x.en}.`, `Ich bin sehr ${x.de}.`, x.fr ? `Je suis très ${x.fr}.` : '', x.it ? `Sono molto ${x.it}.` : '', `我非常${x.zh}。`),
-  (x) => row(`${x.boy ? 'إنت' : 'إنتي'} ${x.ar} ليه؟`, `Why are you ${x.en}?`, `Warum bist du ${x.de}?`, x.fr ? `Pourquoi tu es ${x.fr} ?` : '', x.it ? `Perché sei ${x.it}?` : '', `你为什么${x.zh}？`, `ليه ${x.boy ? 'إنت' : 'إنتي'} ${x.ar}`),
+  (x) => row(`أنا ${x.ar}`, `I am ${x.en}.`, `Ich bin ${x.de}.`, ...feel(x, 'me', `Je suis ${x.fr}.`, `Sono ${x.it}.`), `我很${x.zh}。`),
+  (x) => row(`${x.boy ? 'إنت' : 'إنتي'} ${x.ar}؟`, `Are you ${x.en}?`, `Bist du ${x.de}?`, ...feel(x, 'you', `Tu es ${x.fr} ?`, `Sei ${x.it}?`), `你${x.zh}吗？`),
+  (x) => row(`أنا ${x.ar} أوي`, `I am very ${x.en}.`, `Ich bin sehr ${x.de}.`, ...feel(x, 'very', `Je suis très ${x.fr}.`, `Sono molto ${x.it}.`), `我非常${x.zh}。`),
+  (x) => row(`${x.boy ? 'إنت' : 'إنتي'} ${x.ar} ليه؟`, `Why are you ${x.en}?`, `Warum bist du ${x.de}?`, ...feel(x, 'why', `Pourquoi tu es ${x.fr} ?`, `Perché sei ${x.it}?`), `你为什么${x.zh}？`, `ليه ${x.boy ? 'إنت' : 'إنتي'} ${x.ar}`),
   (x) => (x.neg ? row(`${x.boy ? 'متبقاش' : 'متبقيش'} ${x.ar}`, `Don't be ${x.en}.`, `Sei nicht ${x.de}.`, x.fr ? `Ne sois pas ${x.fr}.` : '', x.it ? `Non essere ${x.it}.` : '', `别${x.zh}。`) : null),
 );
 
