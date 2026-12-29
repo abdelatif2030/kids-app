@@ -11,3 +11,6 @@
 
 /* short landscape screens: less frame padding, buttons side by side, so the whole menu fits */
 @media (max-height:480px) and (orientation:landscape){.as-card{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*6) !important;gap:calc(var(--u)*.9) calc(var(--u)*2.5) !important}.as-card>.as-btn{min-width:calc(var(--u)*38)}.as-logo{margin-top:calc(var(--u)*-3) !important}}
+
+/* small phones: the line under the title sat on the frame's picture */
+.as-logo+.as-small{background:rgba(255,255,255,.94) !important;border-radius:999px;padding:0 calc(var(--u)*3);width:fit-content;margin-left:auto !important;margin-right:auto !important;color:#2a1a5a !important;position:relative;z-index:1}

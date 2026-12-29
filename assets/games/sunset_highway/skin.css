@@ -10,3 +10,6 @@
 .sh-dim{justify-content:flex-start !important;padding-inline-start:5% !important;background:rgba(40,10,50,.25) !important}
 .sh-lv{background:url(skin/lv_open.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;color:#fff !important}
 .sh-lv.lock{background-image:url(skin/lv_lock.webp) !important}
+
+/* small phones: the title ribbon was pushed above the top edge */
+@media (orientation:landscape) and (max-height:430px){.sh-logo{margin-top:0 !important;flex-shrink:0}}
