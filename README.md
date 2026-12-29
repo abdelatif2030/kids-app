@@ -35,6 +35,8 @@ Later the same day:
 - Cloud dash has an animated child hero (KayKit Adventurers, CC0; shrunk with `tools/prune_glb.py`); better rescuers and archers in the lane shooters; ball scoop and ice dragon layout fixes.
 - Plan for all games (free now, and with a paid tool later): `docs/GAMES_PRO_PLAN_2026-12-28.md`. Cloudflare image quota for the day is used up.
 
+French ranked voices are complete: 5,243 of 5,243 (273 corrected clips from the partner, 2026-12-29).
+
 After v59 (v60): bigger touch targets (air race, moto race, the learning home), a darker backdrop for the jungle relic album, textured ground and round sand patches in the dinosaur game, carved stone wall tops in the temple game. All 67 fun games were played automatically for 35 s each with no script errors.
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
