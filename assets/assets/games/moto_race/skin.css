@@ -37,3 +37,6 @@
 
 /* small phones: narrower frame padding so the eight colours stay on one row and nothing slides under the start button */
 @media (orientation:landscape) and (max-height:430px){.mr-root .mr-dim[style*="background: none"]>.mr-panel{padding-left:calc(var(--u)*5) !important;padding-right:calc(var(--u)*5) !important;padding-bottom:calc(var(--u)*4) !important}.mr-root .mr-col{width:44px !important;height:44px !important}.mr-root .mr-logo{margin-bottom:0 !important;padding-bottom:calc(var(--u)*2.2) !important;padding-top:calc(var(--u)*1.6) !important}}
+
+/* tablets (almost square): the menu was taller than the screen */
+@media (orientation:landscape) and (max-aspect-ratio:3/2){.mr-dim[style*="background: none"]>.mr-panel{zoom:.72}}

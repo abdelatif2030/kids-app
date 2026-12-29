@@ -19,3 +19,6 @@
 
 /* the line under the title sat on the shell picture: give it its own light pill */
 .od-logo+.od-small{background:rgba(255,255,255,.93) !important;color:#0e3a66 !important;border-radius:999px;padding:calc(var(--u)*.5) calc(var(--u)*3);align-self:center;width:fit-content;margin-left:auto;margin-right:auto}
+
+/* tablets (almost square): the menu was taller than the screen */
+@media (orientation:landscape) and (max-aspect-ratio:3/2){.od-dim>.od-panel{zoom:.82}}

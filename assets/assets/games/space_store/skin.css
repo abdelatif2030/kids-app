@@ -10,3 +10,8 @@
 
 .ss-root .ss-panel .ss-title,.ss-root .ss-panel .ss-stat{color:#3a2a6a !important;text-shadow:none !important}
 .ss-root .ss-panel .ss-stat span{color:#3a2a6a !important}
+
+/* small phones: the line under the title sat on the frame's picture */
+.ss-logo+.ss-small{background:rgba(255,255,255,.94) !important;border-radius:999px;padding:0 calc(var(--u)*3);width:fit-content;margin-left:auto !important;margin-right:auto !important;color:#2a1a5a !important;position:relative;z-index:1}
+/* the title crosses the striped awning: a stronger edge keeps it readable */
+.ss-logo{-webkit-text-stroke:calc(var(--u)*.9) #4a1a7a;paint-order:stroke fill;text-shadow:0 calc(var(--u)*.5) 0 #4a1a7a}
