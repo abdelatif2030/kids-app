@@ -367,7 +367,7 @@ ${_m}`,I=URL.createObjectURL(new Blob([y],{type:"text/javascript"}));g=new Worke
 .lw-fit .lw-tile i:not(.lw-ic){width:calc(var(--th)*.4);height:calc(var(--th)*.4);font-size:calc(var(--th)*.24) !important}
 .lw-fit .lw-tile i.lw-ic{width:calc(var(--th)*.42) !important;height:calc(var(--th)*.42) !important}
 .lw-fit .lw-tile span{font-size:calc(var(--th)*.15*var(--k,1)) !important;overflow-wrap:normal;word-break:normal;hyphens:manual}
-.lw-fit .lw-bi em{font-size:calc(var(--th)*.16*var(--k,1)) !important}.lw-fit .lw-bi small{font-size:calc(var(--th)*.095*var(--k,1)) !important}
+.lw-fit .lw-bi em{font-size:calc(var(--th)*.16*var(--k,1)) !important}.lw-fit .lw-bi small{font-size:calc(var(--th)*.13*var(--k,1)) !important}
 .lw-fit .lw-tile b{width:calc(var(--th)*.2) !important;height:calc(var(--th)*.2) !important;font-size:calc(var(--th)*.12) !important}
 .lw-fit .lw-tile u{font-size:calc(var(--th)*.2) !important}
 .lw-fit .lw-lsec small{font-size:calc(var(--th)*.1) !important;padding:0 calc(var(--th)*.06)}
