@@ -2,7 +2,7 @@
 $__dart_deferred_initializers__.current=function(a,b,c,$){var J,B,D,A={
 la(d,e){var x=null,w=d.ah(y.q).f
 w.iB()
-w.fz(B.fU(x,x,x,x,D.DD,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bY,x,x,x,x,x,x,x,x,x,x))},
+w.fz(B.fU(x,x,x,x,D.DD,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bX,x,x,x,x,x,x,x,x,x,x))},
 D9:function D9(d,e,f){this.c=d
 this.d=e
 this.a=f},
@@ -179,7 +179,7 @@ K_(d,e,f,g,h,i,j){return this.bfP(d,e,f,g,h,i,j)},
 bfP(d,e,f,g,h,i,j){var x=0,w=B.l(y.r),v,u=this,t,s,r,q,p,o,n,m,l
 var $async$K_=B.h(function(k,a0){if(k===1)return B.i(a0,w)
 for(;;)switch(x){case 0:if(i==="voice")throw B.t(C.aq_)
-t=E.ccZ(i,d)
+t=E.ccY(i,d)
 if(t!=null)throw B.t(E.oW(t,!1))
 x=3
 return B.c(u.tF(),$async$K_)
@@ -411,7 +411,7 @@ w(B.P,[A.pg,A.ac_])
 x(A.aei,B.k9)
 w(B.jp,[A.aOj,A.aOo,A.aOn,A.aOk,A.aOl,A.aOm])
 x(A.J9,B.pT)
-w(B.lh,[A.c0L,A.c0M,A.c0N,A.c0X,A.c0Y,A.c0Z,A.c1_,A.c10,A.c11,A.c12,A.c13,A.c0O,A.c0P,A.c0Q,A.c0R,A.c0S,A.c0T,A.c0U,A.c0V,A.c0W])})()
+w(B.lg,[A.c0L,A.c0M,A.c0N,A.c0X,A.c0Y,A.c0Z,A.c1_,A.c10,A.c11,A.c12,A.c13,A.c0O,A.c0P,A.c0Q,A.c0R,A.c0S,A.c0T,A.c0U,A.c0V,A.c0W])})()
 B.nh(b.typeUniverse,JSON.parse('{"D9":{"S":[],"e":[]},"aei":{"ax":[]}}'))
 var y=(function rtii(){var x=B.a1
 return{k:x("x<an<o,@>>"),g:x("x<pg>"),f:x("E<pg>"),y:x("an<o,@>"),r:x("pg"),w:x("o"),q:x("uK"),b:x("@"),e:x("v"),v:x("~")}})();(function constants(){var x=a.makeConstList
@@ -427,5 +427,5 @@ C.KY=new B.a9(983339,"MaterialIcons",!1)
 C.Sw=x([],y.g)
 C.a51=new B.F(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
 x($,"cRi","BX",()=>new A.aei($.ad()))
-x($,"cXh","ce9",()=>B.a([A.ve("games",new A.c0L(),C.wX,new A.c0M(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.ve("letters",new A.c0N(),C.FI,new A.c0X(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.ve("stories",new A.c0Y(),C.FI,new A.c0Z(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.ve("studio",new A.c1_(),C.wX,new A.c10(),"lib/studio: FamilyGallery in shared_preferences"),A.ve("parent",new A.c11(),C.wX,new A.c12(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.ve("videos",new A.c13(),C.pw,new A.c0O(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.ve("chat",new A.c0P(),C.pw,new A.c0Q(),"lib/family/firebase_family_repository.dart (Firestore)"),A.ve("calls",new A.c0R(),C.pw,new A.c0S(),"lib/family/call_*: WebRTC + Firestore signalling"),A.ve("teachers",new A.c0T(),C.pw,new A.c0U(),"lib/teachers_*, firebase_repository.dart"),A.ve("web",new A.c0V(),C.a9a,new A.c0W(),"No service worker offline test performed")],B.a1("x<ac_>")))})()};
-(a=>{a["YcF41Ldq/9sKYx0/Fzs+1rEzeik="]=a.current})($__dart_deferred_initializers__);
+x($,"cXh","ce8",()=>B.a([A.ve("games",new A.c0L(),C.wX,new A.c0M(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.ve("letters",new A.c0N(),C.FI,new A.c0X(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.ve("stories",new A.c0Y(),C.FI,new A.c0Z(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.ve("studio",new A.c1_(),C.wX,new A.c10(),"lib/studio: FamilyGallery in shared_preferences"),A.ve("parent",new A.c11(),C.wX,new A.c12(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.ve("videos",new A.c13(),C.pw,new A.c0O(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.ve("chat",new A.c0P(),C.pw,new A.c0Q(),"lib/family/firebase_family_repository.dart (Firestore)"),A.ve("calls",new A.c0R(),C.pw,new A.c0S(),"lib/family/call_*: WebRTC + Firestore signalling"),A.ve("teachers",new A.c0T(),C.pw,new A.c0U(),"lib/teachers_*, firebase_repository.dart"),A.ve("web",new A.c0V(),C.a9a,new A.c0W(),"No service worker offline test performed")],B.a1("x<ac_>")))})()};
+(a=>{a["Q1cYMpoaQogEaw2cs00MLlIPMHI="]=a.current})($__dart_deferred_initializers__);

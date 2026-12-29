@@ -25,7 +25,7 @@ x=$.m().a==="ar"?"\u0631\u062c\u0648\u0639":"Back"
 return A.a([A.ii(w,A.f5(A.aB(w,B.atz,C.C,w,w,new A.as(C.dJ,w,A.bY(C.t,3),w,C.Sc,w,C.bx),w,w,w,w,w,w,w,w),B.cfa,this.a.e,40,!1,x),v,w,0.02*d,w,0.03*e,u)],y.e)},
 $S:122};(function inheritance(){var x=a.inherit
 x(D.DA,A.S)
-x(D.aS9,A.li)})()
+x(D.aS9,A.lh)})()
 A.nh(b.typeUniverse,JSON.parse('{"DA":{"S":[],"e":[]}}'))
 var y={d:A.a1("x<dH>"),e:A.a1("x<e>"),a:A.a1("D<o>")};(function constants(){B.atz=new A.au(C.jz,30,C.t,null,null,null)
 B.byF=new A.r(0.695,0.655)
@@ -34,4 +34,4 @@ B.cfa=new A.D("choice_back",y.a)
 B.cfb=new A.D("choice_educational",y.a)
 B.cfc=new A.D("choice_fun",y.a)
 B.cg5=new A.D("games_choice",y.a)})()};
-(a=>{a["g2FNMrUIF2Ygnrm3EB2LrDewpbY="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["wN6PGOyo65eDTfwKEP0BTFISCnM="]=a.current})($__dart_deferred_initializers__);
