@@ -28,3 +28,6 @@
 
 /* track picker: the «locked» message sits under the cards, not over the title */
 :root:has(.cr-tracks) .cr-toast{top:79% !important;font-size:calc(var(--u)*4.4) !important;white-space:normal;text-align:center;background:rgba(29,18,80,.9);border-radius:999px;padding:calc(var(--u)*1) calc(var(--u)*4);text-shadow:none}
+
+/* long track names ran into the padlock on small phones: smaller, tighter and kept at the bottom */
+@media (orientation:landscape) and (max-height:430px){.cr-track.locked .nm{font-size:calc(var(--u)*2.8) !important;line-height:1.05 !important;margin-top:auto !important}.cr-track.locked .lock{font-size:calc(var(--u)*7) !important}}
