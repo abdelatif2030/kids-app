@@ -13,6 +13,7 @@ import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h } from './ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 // only the recorded lines that fit this game (the shared bank was written for racing): the rest stays silent
 const FROG_CLIPS = { go: 1, bump: 2, near: 2, trick: 3, win: 1, lose: 2 };
@@ -96,6 +97,7 @@ const LOOKS = [
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

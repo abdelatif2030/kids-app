@@ -13,6 +13,7 @@ import { R, TUB, tubBoxes } from './physics.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const SCOOP_CLIPS = { go: 2, pickup: 2, charge: 3, bump: 2, win: 2 };
 
@@ -130,6 +131,7 @@ function buildLandmark(kind) {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5;

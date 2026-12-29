@@ -11,6 +11,7 @@ import { Dino, LEVELS, STAGES, SPECIES, stageOf, zoomFor, toneOf, normalizeSave,
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const DINO_CLIPS = { pickup: 3, charge: 2, bump: 2, near: 1, trick: 3, win: 2, count: 1, fact_siwa: 1, fact_dakhla: 1, fact_redsea: 1 };
 
@@ -344,6 +345,7 @@ function buildScenery(level, sim) {
 // ---- the game ---------------------------------------------------------------------------------------------------------
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5; this.girl = config.gender === 'girl'; this.save = normalizeSave(config.save); this.base = config.base || './';

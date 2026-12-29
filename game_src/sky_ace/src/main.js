@@ -6,6 +6,7 @@ import { Game, autoInput, STAGES, UPGRADES, SKINS, normalizeSave, buyUpgrade, bu
 import { Sound } from './audio.js';
 import { drawBackground, drawPlane, drawUfo, drawBoss, makeScenery, setLand, star4, SKIN_COLORS, THEMES } from './art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const S = {
   title: ['طيار السحاب', 'Sky Ace'], play: ['العب', 'PLAY'], stages: ['المراحل', 'STAGES'], hangar: ['الورشة', 'HANGAR'], settings: ['الإعدادات', 'SETTINGS'],
@@ -29,6 +30,7 @@ const BOSS_TINT = [['#e8403a', '#fff0e0'], ['#a84aff', '#ff6ad0'], ['#7a8aa8', '
 
 class App {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     this.save = normalizeSave(config.save);
     I.setLang(this.save.lang || config.lang); I.setGirl(config.gender === 'girl'); this.girl = config.gender === 'girl';

@@ -19,6 +19,7 @@ import {
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, isGirl, t, num, name } from './i18n.js';
 import { CSS, h } from './ui.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -175,6 +176,7 @@ function zombieModel(kind, variant) {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

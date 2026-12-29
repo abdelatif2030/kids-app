@@ -22,6 +22,7 @@ import {
 import { Sound } from './audio.js';
 import { setLang, setHero, getLang, t, num } from './i18n.js';
 import { CSS, CSS2, CSS3, h } from './ui.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -118,6 +119,7 @@ class SandBurst {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

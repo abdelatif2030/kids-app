@@ -10,6 +10,7 @@ import { Match, ROUNDS, PITCH, BARREL_R, KNIGHT_R, COLORS, HELMETS, RIVAL_COLOR,
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const BARREL_CLIPS = { go: 2, trick: 3, bump: 2, near: 1, win: 2, lose: 2, count: 1 };
 
@@ -193,6 +194,7 @@ function makeKnight(color, helmet, isPlayer) {
 // ---------------- the game ----------------
 class Game {
   constructor(el, config, post) {
+    calmShake(this, 'shakeT');
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5;

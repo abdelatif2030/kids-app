@@ -10,6 +10,7 @@ import { makeBot } from './bot.js';
 import * as Art from './art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const TEMPLE_CLIPS = { charge: 3, trick: 3, pickup: 2, bump: 3, near: 2, win: 2, lose: 2, count: 1 };
 
@@ -74,6 +75,7 @@ function wallTexture() {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5; this.easy = this.age <= 4;

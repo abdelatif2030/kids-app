@@ -11,6 +11,7 @@ import { bakeStatic, skinMerge } from '../../cozy_kit/merge_static.js';
 import { applyBackdrop } from '../../cozy_kit/art.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h } from './ui.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -91,6 +92,7 @@ const BIOME = {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

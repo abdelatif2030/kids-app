@@ -15,6 +15,7 @@ const VOICE_CLIPS = { go: 2, nitro: 3, overtake: 3, overtaken: 2, near: 3, bump:
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadSprites, makeSpriteVehicle, loadGLBs, makeModelVehicle } from '../../cozy_kit/art.js';
 import { makeRealCar } from '../../cozy_kit/real_car.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const CAR_PICS = ['car_blue', 'car_red', 'car_pink', 'car_orange', 'car_black', 'car_taxi', 'car_sedan_blue', 'car_sedan_green', 'car_police'];
 const HEAVY_PICS = ['car_truck', 'car_van', 'car_bus'];
@@ -275,6 +276,7 @@ function makeTruck(color) {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     // Lite mode (?lite=1 in the URL, or config.lite): for modest laptops — pixel ratio locked
     // to 1, shadow maps off, no birds/fireflies, static clouds and fans, throttled mascot

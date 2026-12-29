@@ -12,6 +12,7 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const RHYTHM_CLIPS = { go: 2, trick: 2, bump: 3, charge: 2, win: 2, lose: 2, count: 1 };
 import { CSS, CSS2, CSS3, h } from './ui.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -86,6 +87,7 @@ const JUMP_T = 0.62;
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

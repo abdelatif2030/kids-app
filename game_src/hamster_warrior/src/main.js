@@ -11,6 +11,7 @@ import { Run, LEVELS, UPG, HALF, LANES, upgradeCost, normalizeSave, isBossLevel 
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n, rng } from '../../cozy_kit/ui.js';
 import { loadArt, loadSprites } from '../../cozy_kit/art.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const S = {
   title: ['هامي الشجاع', 'Hammy the Brave'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], paused: ['استراحة', 'Paused'], resume: ['كمّل', 'Continue'], again: ['تاني', 'Again'],
@@ -162,6 +163,7 @@ function makeCreature(type, seed, img) {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5;

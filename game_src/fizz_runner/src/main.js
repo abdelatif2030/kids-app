@@ -9,6 +9,7 @@ import { Run, ENVS, LANES, MISSIONS, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { skinMerge, mergeRigid, bakeStatic } from '../../cozy_kit/merge_static.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const S = {
   title: ['فيزو الشاطر', 'Fizzo the Brave'], play: ['العب', 'PLAY'], levels: ['المراحل', 'LEVELS'], high: ['أعلى النقاط', 'HIGH SCORE'], settings: ['الإعدادات', 'SETTINGS'], quit: ['خروج', 'QUIT'], missions: ['المهمات', 'MISSIONS'],
@@ -106,6 +107,7 @@ function makeObstacle(kind, id) {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5;

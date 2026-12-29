@@ -31,6 +31,7 @@ const SPLASH_CLIPS = { go: 2, nitro: 2, trick: 3, bump: 3, win: 2, lose: 2, coun
 const HAS_FACT_CLIPS = true;
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, CSS3, h } from './ui.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -99,6 +100,7 @@ class Drops {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

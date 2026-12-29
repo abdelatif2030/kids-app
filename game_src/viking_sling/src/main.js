@@ -8,6 +8,7 @@ import { Sound } from './audio.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const VIKING_CLIPS = { trick: 3, nitro: 2, charge: 2, win: 2, lose: 2, count: 1 };
 
@@ -51,6 +52,7 @@ const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 6;

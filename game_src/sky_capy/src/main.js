@@ -12,6 +12,7 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 const CAPY_CLIPS = { go: 2, trick: 3, pickup: 2, charge: 2, bump: 3, near: 2, win: 2, lose: 2 };
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const CSS = `
 .sc-root{position:absolute;inset:0;overflow:hidden;font-family:Tajawal,system-ui,sans-serif;color:#1d2a4a;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;background:#8ac8ff}
@@ -131,6 +132,7 @@ const UP_NAME = { engine: ['engine', 'engineD'], tank: ['tank', 'tankD'], power:
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

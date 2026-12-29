@@ -9,6 +9,7 @@ import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const RINK_CLIPS = { trick: 3, charge: 2, bump: 3, pickup: 2, near: 1, win: 2, lose: 2, count: 1 };
 // Pictures made for the game (assets/games/ice_rink/art/): when one is loaded it replaces the code-drawn hero or goblin.
@@ -143,6 +144,7 @@ function star(g, x, y, r, rot) { g.beginPath(); for (let i = 0; i < 10; i++) { c
 // ------------------------------------------------------------------ game
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5;

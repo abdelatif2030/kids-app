@@ -11,6 +11,7 @@ import { Match, LEVELS, PITCH, SKINS, LEG_OFF, LANE_LEN, LANE_W, LIVES, DUMMY_R,
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const NUTMEG_CLIPS = { trick: 3, near: 2, bump: 2, pickup: 2, nitro: 2, win: 2, lose: 2, count: 1, refill: 1 };
 
@@ -129,6 +130,7 @@ function makePlayer(shirt, shorts, skin, hair, keeper = false) {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5; this.base = config.base || './';

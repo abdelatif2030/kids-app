@@ -12,6 +12,7 @@ import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, h } from './ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 // only the recorded lines that fit this game (the shared bank was written for racing): the rest stays silent
 const FOX_CLIPS = { go: 1, bump: 2, near: 1, win: 1 };
@@ -31,6 +32,7 @@ const SKY = { summer: 0xbfe8ff, autumn: 0xffe0b8, winter: 0xe4eef8 };
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

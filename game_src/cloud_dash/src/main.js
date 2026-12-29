@@ -14,6 +14,7 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const CLOUD_CLIPS = { pickup: 2, charge: 2, trick: 2, bump: 3, win: 2, lose: 2, count: 1 };
 import { setLang, setGirl, getLang, isGirl, t, num } from './i18n.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const CSS = `
 .cd-root{position:absolute;inset:0;overflow:hidden;font-family:Tajawal,system-ui,sans-serif;color:#4a2a6a;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;background:#b8a8f0}
@@ -166,6 +167,7 @@ function iconTex(kind) {
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

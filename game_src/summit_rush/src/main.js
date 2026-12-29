@@ -26,12 +26,14 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 const SUMMIT_CLIPS = { go: 2, nitro: 3, overtake: 3, near: 3, bump: 3, pickup: 2, win: 2, lose: 2, count: 1, gust: 1, sled: 1 };
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { CSS, h, logo } from './ui.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const SLOPE = 0.16; // the run climbs 16 cm per metre
 const Y = (s) => s * SLOPE;
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el;
     this.post = post || (() => {});
     setLang(config.lang);

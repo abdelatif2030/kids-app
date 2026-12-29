@@ -10,6 +10,7 @@ import { G, mesh, basic, clay, makeBear, makeEnemy, makeBoss, makeCandy, makeMin
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { calmShake } from '../../cozy_kit/motion.js';
 
 const GUMMY_CLIPS = { trick: 3, pickup: 2, bump: 3, lap: 2, near: 2, charge: 2, win: 2, lose: 2, count: 1 };
 
@@ -88,6 +89,7 @@ const STYLE = css('gs', '#6a4ad0', '#2a1a78', '#ffd0f0') + `
 
 class Game {
   constructor(el, config, post) {
+    calmShake(this);
     this.el = el; this.post = post || (() => {});
     this.save = normalizeSave(config.save);
     I.setLang(this.save.lang || config.lang);
