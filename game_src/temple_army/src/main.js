@@ -2,6 +2,8 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // Lead a growing army of tiny warriors through jungle temples: pick the best gates, free prisoners, dodge spikes, pull levers,
 // beat enemy crowds and two bosses. 3D (three.js) from primitives, sound synthesised live. No network, no ads, no tracking.
+import { prop } from '../../cozy_kit/props.js';
+import { mottle, grade } from '../../cozy_kit/scenery.js';
 import * as THREE from 'three';
 import { Run, LEVELS, TILE, TRAP, SKINS, UPS, gateLabel, gateGood, normalizeSave, buySkin, buyUp, CAP_R } from './sim.js';
 import { Trail, packCrowd } from './crowd.js';
@@ -131,6 +133,54 @@ class Game {
 
   _material(def) { return def; }
 
+  /** Every temple has its own monuments around it (and torches at its corners). */
+  _landmarks(id, w, d, rand) {
+    const SETS = [
+      [['obelisk'], ['statue'], ['pyramid'], ['palm']], // Karnak
+      [['pool'], ['palm'], ['boat', 0x8a5a32], ['obelisk'], ['pool']], // Philae, on the river
+      [['statue', 0xa87a4a], ['obelisk', 0xb08a5a], ['tent', 0xd8883a]], // Edfu
+      [['statue'], ['statue'], ['pyramid', 0xc89858], ['palm']], // Abu Simbel
+      [['obelisk', 0xffd28a], ['torch'], ['statue', 0x9a7a5a], ['pool']], // Luxor at evening
+      [['columns'], ['statue', 0x8a7a62], ['torch'], ['pyramid', 0x8a8a9a]], // Dendera
+      [['obelisk'], ['columns'], ['pyramid'], ['statue'], ['balloon', 0xe8483a]], // Karnak, two floors
+      [['flags'], ['tent', 0xe8483a], ['tent', 0x3a9ae8], ['statue'], ['palm']], // the procession
+      [['pool'], ['boat', 0x2a7ab8], ['columns'], ['palm']], // Kom Ombo
+    ];
+    const set = SETS[(id - 1) % SETS.length];
+    const spots = [];
+    for (let i = 0; i < 7; i++) { const f = (i + 0.5) / 7; spots.push([-9 - rand() * 7, f * d, 1], [w + 9 + rand() * 7, f * d, -1]); }
+    for (let i = 0; i < 6; i++) spots.push([((i + 0.5) / 6) * w, -10 - rand() * 8, 0]);
+    spots.forEach(([x, z, side], i) => {
+      const [name, colour] = set[i % set.length];
+      const big = name === 'pyramid' ? 0.9 : name === 'balloon' ? 0.6 : 0.8;
+      prop(name, this.stage, name === 'pyramid' ? x - side * 8 : x, z, { turn: side * 0.5, size: big * (0.85 + rand() * 0.35), args: colour === undefined ? [] : [colour] });
+    });
+    for (const [x, z] of [[-1.2, -1.2], [w + 1.2, -1.2], [-1.2, d + 1.2], [w + 1.2, d + 1.2]]) prop('torch', this.stage, x, z, { size: 1.1 });
+  }
+
+  /** Rocks, bushes and palms on the land around the temple, so it does not float on a flat colour. */
+  _surroundings(w, d, rand) {
+    const put = (geo, color, items) => {
+      const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color: 0xffffff, flatShading: true }), items.length);
+      items.forEach(([mat4, tint], i) => { m.setMatrixAt(i, mat4); m.setColorAt(i, new THREE.Color(color).multiplyScalar(tint)); });
+      this.stage.add(m);
+    };
+    const at = (x, y, z, sx, sy, sz, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), new THREE.Vector3(sx, sy, sz));
+    const outside = () => { for (;;) { const x = -26 + rand() * (w + 52); const z = -26 + rand() * (d + 52); if (x < -2 || x > w + 2 || z < -2 || z > d + 2) return [x, z]; } };
+    const rocks = []; const bushes = []; const trunks = []; const leaves = [];
+    for (let i = 0; i < 90; i++) { const [x, z] = outside(); const s = 0.3 + rand() * 1.1; rocks.push([at(x, s * 0.35, z, s, s * 0.7, s, rand() * 6), 0.8 + rand() * 0.35]); }
+    for (let i = 0; i < 110; i++) { const [x, z] = outside(); const s = 0.35 + rand() * 0.8; bushes.push([at(x, s * 0.45, z, s, s * 0.65, s, rand() * 6), 0.75 + rand() * 0.5]); }
+    for (let i = 0; i < 34; i++) {
+      const [x, z] = outside(); const hgt = 3 + rand() * 2.2; const turn = rand() * 6;
+      trunks.push([at(x, hgt / 2, z, 0.22, hgt, 0.22), 0.85 + rand() * 0.3]);
+      for (let k = 0; k < 6; k++) { const a = turn + (k / 6) * 6.283; leaves.push([at(x + Math.cos(a) * 0.9, hgt, z - Math.sin(a) * 0.9, 2.1, 0.09, 0.6, a, -0.4), k % 2 ? 1.12 : 0.9]); }
+    }
+    put(new THREE.IcosahedronGeometry(1, 0), 0xa89c86, rocks);
+    put(new THREE.IcosahedronGeometry(1, 1), 0x3f8a3a, bushes);
+    put(new THREE.CylinderGeometry(1, 1.3, 1, 7), 0x8a5a32, trunks);
+    put(new THREE.BoxGeometry(1, 1, 1), 0x45a344, leaves);
+  }
+
   _buildLevel(run) {
     // remove the old level
     this.stage.traverse((o) => { if (o.material && o.material.map && o.userData.ownTex) o.material.map.dispose(); });
@@ -144,8 +194,12 @@ class Game {
     const floorTex = Art.floorTexture(def, W, H, wallSolid);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * TILE, H * TILE), new THREE.MeshLambertMaterial({ map: floorTex }));
     floor.rotation.x = -Math.PI / 2; floor.position.set(W * TILE / 2, 0, H * TILE / 2); floor.userData.ownTex = true; this.stage.add(floor);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: new THREE.Color(T.fog).lerp(new THREE.Color(0x5f9a3c), 0.6) }));
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: new THREE.Color(T.fog).lerp(new THREE.Color(0x5f9a3c), 0.6).multiplyScalar(1.15), map: mottle(70, 70, { vary: 150 }) }));
     ground.rotation.x = -Math.PI / 2; ground.position.set(W * TILE / 2, -0.06, H * TILE / 2); this.stage.add(ground);
+    this._surroundings(W * TILE, H * TILE, rand);
+    this._landmarks(def.id, W * TILE, H * TILE, rand);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(40,16,4,.46)', wash: 'linear-gradient(rgba(255,190,90,.10),rgba(120,60,160,.08))' });
     // walls (only those touching a floor)
     const WALLH = 2.1; const tiles = [];
     const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 1 : wallSolid[y * W + x]);

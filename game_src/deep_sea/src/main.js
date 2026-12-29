@@ -3,6 +3,8 @@
 // A small fish in a 3D sea: drag to swim, tap the red button to dash. Eat creatures smaller than you to grow, keep
 // away from bigger predators (a red "!" warns before they lunge), finish each timed challenge: the Sunlit Reef, the
 // Kelp Forest (hunt squid) and the Deep Trench (grow big enough to devour the shark). No network, no links, no ads.
+import { prop } from '../../cozy_kit/props.js';
+import { canvasTexture, softDot, grade } from '../../cozy_kit/scenery.js';
 import * as THREE from 'three';
 import { Sea, LEVELS, SPECIES, EAT, DANGER, normalizeSave } from './sim.js';
 import { mat, basic, makeFish, sandTexture, causticTexture, makeRock, makeArch, makeCoral, makeKelp } from './models.js';
@@ -193,6 +195,78 @@ class Game {
     this.warnTags = new Map();
   }
 
+  /** Light falling through the water and shoals far behind: both move gently. */
+  _depthDecor(g, half, hy, dark, B, rand) {
+    const ray = canvasTexture(64, 256, (c, w, h) => {
+      for (let x = 0; x < w; x++) {
+        const a = Math.pow(Math.sin((x / w) * Math.PI), 2);
+        const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, `rgba(215,248,255,${a})`); gr.addColorStop(1, 'rgba(215,248,255,0)');
+        c.fillStyle = gr; c.fillRect(x, 0, 1, h);
+      }
+    });
+    this.rays = [];
+    for (let i = 0; i < (dark ? 4 : 11); i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5 + rand(i) * 5, hy * 3.4 + 14), new THREE.MeshBasicMaterial({ map: ray, transparent: true, opacity: dark ? 0.08 : 0.2, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      m.position.set(-half - 6 + rand(i * 3 + 1) * (half * 2 + 12), hy * 0.35, -5 - rand(i * 7 + 2) * 14);
+      m.rotation.z = -0.32 + rand(i + 9) * 0.1;
+      m.userData = { x: m.position.x, k: rand(i + 4) * 6 };
+      g.add(m); this.rays.push(m);
+    }
+    const fishTex = canvasTexture(128, 64, (c) => {
+      c.fillStyle = '#ffffff'; c.beginPath(); c.ellipse(72, 32, 36, 15, 0, 0, 6.29); c.fill();
+      c.beginPath(); c.moveTo(42, 32); c.lineTo(14, 16); c.lineTo(14, 48); c.fill();
+      softDot(c, 92, 28, 5, '10,30,60', 1);
+    });
+    const tints = dark ? [0x3a6a9a, 0x5a4a8a] : [0xffc46a, 0x7ad8ff, 0xff8a9a, 0xb8f07a];
+    this.shoals = [];
+    for (let s = 0; s < 6; s++) {
+      const group = new THREE.Group();
+      const mat = new THREE.SpriteMaterial({ map: fishTex, color: tints[s % tints.length], transparent: true, opacity: 0.75, depthWrite: false });
+      for (let i = 0; i < 9; i++) { const f = new THREE.Sprite(mat); f.scale.set(1.3, 0.65, 1); f.position.set((rand(s * 20 + i) - 0.5) * 8, (rand(s * 31 + i) - 0.5) * 3.4, rand(i + s) * 2); group.add(f); }
+      group.position.set(-half - 15 + rand(s * 5) * (half * 2 + 30), -hy + rand(s * 11 + 3) * hy * 2, -9 - rand(s * 13) * 10);
+      group.userData = { v: 0.6 + rand(s + 2), y: group.position.y, k: rand(s + 5) * 6 };
+      g.add(group); this.shoals.push(group);
+    }
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(0,10,40,.5)', wash: 'linear-gradient(rgba(120,230,255,.12),rgba(0,20,80,.22))' });
+  }
+
+  /** Each sea has its own things on the floor, so no two levels look alike. */
+  _landmarks(g, index, half, floorY, rand) {
+    const SETS = [
+      [['coral', 0xe85a8a], ['coral', 0xffa040], ['starfish', 0xff7a4a], ['shell']], // sunlit reef
+      [['shell'], ['starfish', 0xffc040], ['anchor'], ['coral', 0x8ac83a]], // kelp forest
+      [['columns'], ['chest'], ['anchor'], ['coral', 0x6a5ac8]], // trench
+      [['coral', 0x7a8aff], ['shell'], ['starfish', 0xb07aff], ['chest']], // night reef
+      [['anchor'], ['chest'], ['columns'], ['anchor'], ['boat', 0x6a4a32]], // sunken ship
+      [['columns'], ['statue', 0x6a7a8a], ['obelisk', 0x7a8a9a], ['chest']], // abyss fortress
+      [['coral', 0xff4a7a], ['coral', 0xffd23a], ['coral', 0x4ad8c8], ['shell'], ['starfish', 0xff5a5a]], // coral garden
+      [['pyramid', 0x4a5a7a], ['statue', 0x8a9ac8], ['columns'], ['shell']], // moonlit trench
+    ];
+    const set = SETS[index % SETS.length];
+    const count = Math.min(26, 10 + Math.round(half / 8));
+    for (let i = 0; i < count; i++) {
+      const [name, colour] = set[i % set.length];
+      const x = -half - 4 + ((i + rand(i * 9 + 1)) / count) * (half * 2 + 8);
+      const big = name === 'pyramid' || name === 'boat' || name === 'statue';
+      const back = big || i % 3 === 0;
+      prop(name, g, x, back ? -8 - rand(i + 3) * 5 : -3.5 - rand(i + 3) * 2, {
+        y: floorY + (back ? 0.6 : 0), turn: (rand(i + 7) - 0.5) * 1.4, size: big ? 0.55 : 0.6 + rand(i + 11) * 0.6, args: colour === undefined ? [] : [colour],
+      });
+    }
+  }
+
+  _swim() {
+    const t = performance.now() / 1000;
+    for (const r of this.rays ?? []) r.position.x = r.userData.x + Math.sin(t * 0.35 + r.userData.k) * 1.6;
+    for (const s of this.shoals ?? []) {
+      // they swim one way (the fish face right) and come round again
+      s.position.x += s.userData.v / 60;
+      if (s.position.x > this.half + 22) s.position.x = -this.half - 22;
+      s.position.y = s.userData.y + Math.sin(t * 0.8 + s.userData.k) * 0.5;
+    }
+  }
+
   _buildSea(index) {
     if (this.seaIndex === index && this.sea) return;
     if (this.sea) { this.scene.remove(this.sea); this.sea.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
@@ -240,6 +314,8 @@ class Game {
       g.add(ca);
     } else this.caustic = null;
     const rand = (k) => ((Math.sin(k * 77.7 + index * 19) * 43758.5453) % 1 + 1) % 1;
+    this._depthDecor(g, half, hy, lv.biome === 'trench', B, rand);
+    this._landmarks(g, index, half, -hy - 1.2, rand);
     // layered rock walls behind (the misty rocky shelves of the video) and rocks on the floor
     for (let row = 0; row < 3; row++) {
       const z = -14 - row * 10;
@@ -691,6 +767,7 @@ class Game {
       this.camera.position.copy(this.camPos);
       this.camera.lookAt(this.camLook);
     }
+    this._swim();
     this.renderer.render(this.scene, this.camera);
   }
 

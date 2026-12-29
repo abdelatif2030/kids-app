@@ -4,6 +4,8 @@
 // puddles shine (and really do steal grip — see wetAt in track.js), the rain thickens and the fog closes in.
 // The car accelerates by itself; drag (or hold a side) to steer, brake early on the wet road, ride in a
 // slipstream and fire nitro to overtake. No crashes: barriers are soft. No network, no links, no ads, no tracking.
+import { prop } from '../../cozy_kit/props.js';
+import { sky as skyDome, mottle, environment, grade } from '../../cozy_kit/scenery.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -189,6 +191,36 @@ class Game {
     return cyl;
   }
 
+  /** Each round is another part of Alexandria: its own landmarks beside the road. */
+  _landmarks(s, tr, round, rd, sideOut) {
+    const lit = !!(rd.night || rd.sunset);
+    const SETS = [
+      [['train'], ['house', 0xe8b878, lit], ['house', 0xc8d8e8, lit], ['palm']], // Sidi Gaber station
+      [['tram'], ['house', 0xf0d0a0, lit], ['tower', 0xd8c8a8, lit], ['palm']], // Raml station
+      [['house', 0xd89a6a, lit], ['tower', 0xe0d0b0, lit], ['flags'], ['house', 0x9ac8c0, lit]], // El Mansheya
+      [['bridge'], ['boat', 0x2a7ab8], ['balloon', 0xe8483a], ['palm']], // Stanley bridge
+      [['palace'], ['palm'], ['palm'], ['pool'], ['tent', 0x3a9ae8]], // Montazah
+      [['citadel', lit], ['boat', 0xc8483a], ['flags'], ['palm']], // Qaitbey
+      [['lighthouse'], ['boat', 0x3a8a6a], ['house', 0xc8b090, true], ['flags']], // Bahary by night
+      [['lighthouse'], ['citadel', true], ['windmill'], ['boat', 0x2a5a8a]], // storm final
+    ];
+    const set = SETS[round % SETS.length];
+    const big = new Set(['bridge', 'palace', 'citadel', 'lighthouse', 'train']);
+    const every = Math.max(22, Math.floor(tr.N / 34));
+    let k = 0;
+    for (let i = 70; i < tr.N - 8; i += every, k++) {
+      const [name, ...args] = set[k % set.length];
+      const side = k % 3 === 2 ? -sideOut : sideOut;
+      const off = WALL + (big.has(name) ? 24 : 9) + (k % 2) * 5;
+      const p = pointAt(tr, i, side * off);
+      // never on top of another stretch of the road
+      let clear = true;
+      for (let j = 0; j < tr.N; j += 4) if (Math.hypot(tr.xs[j] - p.x, tr.zs[j] - p.z) < off - 3) { clear = false; break; }
+      if (!clear) continue;
+      prop(name, s, p.x, p.z, { turn: p.a + (side > 0 ? -Math.PI / 2 : Math.PI / 2), size: 1.35, args });
+    }
+  }
+
   _buildWorld(roundIndex) {
     freeTree(this.scene);
     const rd = ROUNDS[roundIndex];
@@ -203,6 +235,13 @@ class Game {
     const sun = new THREE.DirectionalLight(rd.night ? 0x9ab4ff : rd.sunset ? 0xffb070 : 0xfff4dc, rd.night ? 0.9 : rd.sunset ? 1.6 : 1.5);
     sun.position.set(-120, 200, 80);
     s.add(sun);
+    const look = rd.night ? ['#0b1030', '#3c4a78', '#8c9cc8'] : rd.sunset ? ['#46508a', '#f0a878', '#ffd8c0'] : ['#44689a', '#b4c6da', '#ffffff'];
+    this.skyMesh = skyDome({ top: look[0], horizon: look[1], cloud: look[2], clouds: 0.5 + (rd.rain ?? 0.5) * 0.5, stars: rd.night ? 140 : 0, sunDir: rd.night || rd.sunset ? new THREE.Vector3(-0.5, 0.16, -0.85) : null, sun: rd.night ? '#c8d8ff' : '#ffb060' });
+    s.add(this.skyMesh);
+    this.env?.dispose();
+    this.env = environment(this.renderer, look[0], look[1], '#2a3038');
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { wash: rd.sunset ? 'linear-gradient(rgba(90,70,160,.10),rgba(255,140,60,.10))' : 'linear-gradient(rgba(40,70,140,.14),rgba(40,70,120,.04))' });
     // centre of the circuit, the land, the beach and the sea around it
     let cx = 0;
     let cz = 0;
@@ -210,15 +249,15 @@ class Game {
     cx /= tr.N;
     cz /= tr.N;
     this.center = { x: cx, z: cz };
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mat(0x2a6a5a));
+    const sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), new THREE.MeshStandardMaterial({ color: 0x1f5c74, metalness: 0.6, roughness: 0.22, envMap: this.env }));
     sea.rotation.x = -Math.PI / 2;
     sea.position.set(cx, -0.4, cz);
     s.add(sea);
-    const beach = new THREE.Mesh(new THREE.CircleGeometry(380, 64), mat(0x3a7a4a));
+    const beach = new THREE.Mesh(new THREE.CircleGeometry(380, 64), new THREE.MeshLambertMaterial({ color: 0xc8ac7c, map: mottle(40) }));
     beach.rotation.x = -Math.PI / 2;
     beach.position.set(cx, -0.2, cz);
     s.add(beach);
-    const grass = new THREE.Mesh(new THREE.CircleGeometry(350, 64), mat(rd.night ? 0x25402a : rd.sunset ? 0x3f7a3a : 0x4a8a44));
+    const grass = new THREE.Mesh(new THREE.CircleGeometry(350, 64), new THREE.MeshLambertMaterial({ color: rd.night ? 0x35583a : rd.sunset ? 0x5a9a48 : 0x66ac58, map: mottle(60, 60, { vary: 130, stripes: 4 }) }));
     grass.rotation.x = -Math.PI / 2;
     grass.position.set(cx, -0.1, cz);
     s.add(grass);
@@ -240,10 +279,11 @@ class Game {
     rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     rg.setIndex(idx);
     rg.computeVertexNormals();
-    s.add(new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })));
+    // wet asphalt: it mirrors the sky, more the harder it rains
+    s.add(new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, metalness: 0.25 + 0.35 * (rd.rain ?? 0.5), roughness: 0.42 - 0.2 * (rd.rain ?? 0.5), envMap: this.env, envMapIntensity: 1.1 })));
     // the puddles are VISIBLE: flat shining ellipses on the road wherever the wet profile dips
     {
-      const pudMat = new THREE.MeshBasicMaterial({ color: 0x9fc4e8, transparent: true, opacity: 0.4, depthWrite: false });
+      const pudMat = new THREE.MeshStandardMaterial({ color: 0x9fc4e8, transparent: true, opacity: 0.55, depthWrite: false, metalness: 0.9, roughness: 0.06, envMap: this.env });
       const pudGeo = new THREE.CircleGeometry(1, 20);
       let run = 0;
       for (let i = 0; i < tr.N; i++) {
@@ -291,6 +331,7 @@ class Game {
       this.stands.push(st);
     }
     this.standRange = [5, 60];
+    this._landmarks(s, tr, roundIndex, rd, sideOut);
     // chevrons at the sharp corners, on the outside
     let last = -99;
     for (let i = 0; i < tr.N; i++) {
@@ -944,6 +985,7 @@ class Game {
       this.camera.lookAt(p.x, 1, p.z);
     }
     if (this.merged) this.merged.update(this.camera.position.x, this.camera.position.z, this.fogFar);
+    this.skyMesh?.position.copy(this.camera.position);
     this.renderer.render(this.scene, this.camera);
   }
 

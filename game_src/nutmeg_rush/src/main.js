@@ -4,6 +4,8 @@
 // first), roll between their legs for a nutmeg, run into a light-blue friend for a one-two. Tricks heat the ball until it is a flaming
 // comet. In the box a target slides over the goal: tap when it is outside the keeper's (shown) reach. All characters are original
 // cartoon figures built from shapes in code; no clubs, brands or real players. Nothing leaves the device.
+import { prop } from '../../cozy_kit/props.js';
+import { sky as skyDome, mottle, canvasTexture, softDot, grade } from '../../cozy_kit/scenery.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -201,6 +203,12 @@ class Game {
     const grassG = new THREE.Group(); sc.add(grassG); // G4: stripes merge per material below
     for (let i = 0; i < Math.ceil((L + 8) / 6.4); i++) grassG.add(mesh(geo.box, M(i % 2 ? 0x2c8a3c : 0x35a048), 0, -0.05, -3 + i * 6.4 + 3.2, PITCH.W + 4, 0.1, 6.4));
     mergeParts(grassG);
+    // real turf: a mown, mottled texture over the stripe colours
+    const turf = mottle(9, 3, { base: 215, vary: 110, speck: 70 });
+    grassG.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.map = turf; } });
+    this._floodlights(sc);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(3,6,24,.55)', wash: 'linear-gradient(rgba(90,140,255,.10),rgba(255,220,140,.05))' });
     // white lines (one shared material, merged into a single mesh — G4)
     const lineMat = BM(0xffffff, 0.9);
     const lineG = new THREE.Group(); sc.add(lineG);
@@ -427,11 +435,49 @@ class Game {
     this._clearActors(); this._buildActors(); this.fx = []; this.shake = 0; this.camInit = false; this.celebrate = 0;
   }
 
+  /** Behind the goal: the neighbourhood, the school, the club or the city, and something new for every match. */
+  _matchDecor(level) {
+    if (this.decor) this.scene.remove(this.decor);
+    const g = (this.decor = new THREE.Group()); this.scene.add(g);
+    const venue = LEVELS[level].venue; const z = PITCH.L + 30; const HW = PITCH.W / 2;
+    const walls = [[0xd88a5a, 0xc8684a, 0xe8b878], [0xf0d8a0, 0xf0d8a0, 0xd8e0f0], [0x9ac8a0, 0xf0f0e0, 0x7ab8a8], [0xb8c0d8, 0xd8d0c8, 0x9aa8c8]][venue];
+    for (let i = -5; i <= 5; i++) {
+      const n = (i + 5 + level) % 3;
+      prop('house', g, i * 9, z + 8 + ((i + level) % 2) * 5, { size: venue === 3 ? 1.5 + n * 0.4 : 1 + n * 0.25, args: [walls[n], true] });
+    }
+    // one new thing for each match of the venue
+    const step = level % 3;
+    if (venue === 0) prop(['tram', 'tent', 'flags'][step], g, -HW - 7, z - 6, { turn: 0.5 });
+    if (venue === 1) prop(['flags', 'tower', 'balloon'][step], g, -HW - 9, z - 4, { args: step === 2 ? [0x3a9ae8] : [] });
+    if (venue === 2) prop(['tent', 'windmill', 'balloon'][step], g, -HW - 9, z - 4, { args: step === 0 ? [0x2fa85a] : step === 2 ? [0x2fa85a] : [] });
+    if (venue === 3) { prop('tower', g, -HW - 12, z, { size: 1.4, args: [0xd8d0c0, true] }); prop('tower', g, HW + 12, z, { size: 1.4, args: [0xd8d0c0, true] }); }
+    for (let i = 0; i <= step + (venue === 3 ? 1 : 0); i++) prop('flags', g, -18 + i * 14, z - 8, { size: 0.9 });
+    for (const x of [-HW - 8, HW + 8]) for (let k = 0; k < 3 + step; k++) prop(venue === 2 ? 'palm' : 'torch', g, x, 12 + k * 16, { size: venue === 2 ? 0.9 : 1.2 });
+  }
+
+  /** Four lamp towers with a glow and a soft beam, at the corners of the ground. */
+  _floodlights(sc) {
+    const glow = canvasTexture(128, 128, (g) => { softDot(g, 64, 64, 64, '190,215,255', 0.75); softDot(g, 64, 64, 20, '255,255,255', 1); });
+    const lamp = new THREE.SpriteMaterial({ map: glow, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending });
+    const pole = new THREE.MeshLambertMaterial({ color: 0x8a94a8 });
+    const HW = PITCH.W / 2; const L = PITCH.L;
+    for (const x of [-HW - 17, HW + 17]) for (const z of [PITCH.BOX_Z, L + 8]) {
+      const p = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.55, 22, 8), pole); p.position.set(x, 11, z); sc.add(p);
+      const sp = new THREE.Sprite(lamp); sp.position.set(x, 22.5, z); sp.scale.setScalar(13); sc.add(sp);
+    }
+  }
+
   // Certification Sweep B: repaint the night in the venue's colours.
   _applyVenue(v) {
     const T = venueLook(v);
     this.scene.background.set(T.bg);
     this.scene.fog.color.set(T.bg);
+    // a starry sky in the venue's colour instead of one flat shade
+    if (this.skyMesh) { this.scene.remove(this.skyMesh); this.skyMesh.material.map.dispose(); }
+    const base = new THREE.Color(T.bg);
+    this.skyMesh = skyDome({ top: `#${base.clone().multiplyScalar(0.55).getHexString()}`, horizon: `#${base.clone().lerp(new THREE.Color(0x6a86d8), 0.45).getHexString()}`, cloud: '#8ea4e8', clouds: 0.25, stars: 260, radius: 320 });
+    this.scene.fog.color.copy(base).lerp(new THREE.Color(0x6a86d8), 0.3);
+    this.scene.add(this.skyMesh);
     this._hemi.color.set(T.hemi);
     if (this.crowd && this.people) {
       const col = new THREE.Color();
@@ -442,6 +488,7 @@ class Game {
 
   startLevel() {
     this._applyVenue(LEVELS[this.levelIdx || 0].venue);
+    this._matchDecor(this.levelIdx || 0);
     this._clear(); this.mode = 'play'; this.paused = false; this.sound.crowd(true); this.sound.excite(0.3);
     this.hudCoins = h('span', {}, '0'); this.hudLevel = h('span'); this.livesEl = h('div', { class: 'nm-pill nm-lives' }, ...[0, 1, 2].map(() => h('i'))); this.lastLives = -1; this.lastCoins = -1;
     const pause = h('button', { class: 'nm-round', 'aria-label': tx('paused'), onclick: () => this.togglePause() }, '⏸');
@@ -687,6 +734,7 @@ class Game {
       p.s.scale.setScalar(p.z0 + (p.z1 - p.z0) * k); p.s.material.opacity = (1 - k) * Math.min(1, p.a);
     }
     if (this.celebrate > 0) { this.celebrate -= dt; this._crowdMat(t, 0.9); this._crowdWas = true; } else if (this._crowdWas && this.m) { this._crowdMat(t, 0); this._crowdWas = false; }
+    this.skyMesh?.position.copy(this.camera.position);
     this.renderer.render(sc, this.camera);
   }
 
