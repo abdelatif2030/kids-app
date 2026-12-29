@@ -8,9 +8,9 @@ new Function('window', fs.readFileSync('assets/games/learn_voice/extra_words.js'
 const { learnSections } = await import('../game_src/learn_games/src/learn/sections.js');
 const have = {};
 for (const l of ['ar', 'en', 'de', 'fr', 'it']) have[l] = new Set(fs.readdirSync(`assets/games/learn_voice/${l}`).filter((f) => f.endsWith('.mp3')).map((f) => f.slice(0, -4)));
-// Chinese clips are not kept in the repository (they stream from the media storage): the manifest lists them.
+// Many clips are not kept in the repository (they stream from the media storage): the manifest lists them, so it counts too.
 new Function('window', fs.readFileSync('assets/games/learn_voice/manifest.js', 'utf8'))(globalThis);
-have.zh = new Set(globalThis.__learnVoice.zh || []);
+for (const l of ['ar', 'en', 'de', 'fr', 'it', 'zh']) have[l] = new Set([...(have[l] || []), ...(globalThis.__learnVoice[l] || [])]);
 const need = new Map();
 const add = (t, lang, slow) => { if (!t || !lang) return; const id = clipId(t, lang) + (slow ? '_slow' : ''); need.set(`${lang}/${id}`, { t, lang, id }); };
 const walk = (arr) => { for (const x of arr || []) add(x.t, x.lang, x.slow); };

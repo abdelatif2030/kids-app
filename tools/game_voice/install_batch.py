@@ -35,7 +35,7 @@ def main(argv):
     for r in rows:
         lang = r.get('lang') or lang_default
         name = r['file_name']
-        if not lang or name != clip_id(lang, r['text']) + '.mp3':
+        if not lang or name not in (clip_id(lang, r['text']) + '.mp3', clip_id(lang, r['text']) + '_slow.mp3'):
             wrong.append(name)
             continue
         src = next((got / n for n in ([f"{r.get('index')}.mp3"] if r.get('index') else []) + [name] if (got / n).exists()), None)
