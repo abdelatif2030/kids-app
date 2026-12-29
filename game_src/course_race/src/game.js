@@ -8,8 +8,8 @@ import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 
 const THEME = {
-  alien: { id: 'alien', glob: 'AlienSky', prefix: 'as', title: ['زومي في الفضا', 'Zoomi in Space'], icon: '👽', sky: 0x2a1060, fog: 0x4a2a90, panel: ['#7a3ad8', '#3a1a88'], accent: '#7affc8', end: ['الصاروخ', 'Rocket'], names: ['جزر الإقلاع', 'حقل النيازك', 'سباق الصاروخ', 'مدار الأقمار', 'عاصفة الشهب', 'قلب المجرة', 'محطة النجوم', 'سباق الكواكب'] },
-  rhino: { id: 'rhino', glob: 'RhinoSummit', prefix: 'rs', title: ['كركوز والغيوم', 'Karkoz in the Clouds'], icon: '🦏', sky: 0x7ac8ff, fog: 0xbfe8ff, panel: ['#4a9ad8', '#1a5aa8'], accent: '#ffd23a', end: ['البوابة الدهبية', 'Golden gate'], names: ['سحب الصباح', 'ممر المطارق', 'قمة البوابة الدهبية', 'جسر الغيوم', 'ريح الجبال', 'قمة العمالقة', 'سلالم السحاب', 'قمة العالم'] },
+  alien: { id: 'alien', glob: 'AlienSky', prefix: 'as', title: ['زومي في الفضا', 'Zoomi in Space'], icon: '👽', sky: 0x2a1060, fog: 0x4a2a90, panel: ['#7a3ad8', '#3a1a88'], accent: '#7affc8', end: ['الصاروخ', 'Rocket'], names: ['جزر الإقلاع', 'حقل النيازك', 'سباق الصاروخ', 'مدار الأقمار', 'عاصفة الشهب', 'قلب المجرة', 'محطة النجوم', 'سباق الكواكب'], namesEn: ['Launch Isles', 'Meteor Field', 'Rocket Race', 'Moon Orbit', 'Comet Storm', 'Galaxy Heart', 'Star Station', 'Planet Race'] },
+  rhino: { id: 'rhino', glob: 'RhinoSummit', prefix: 'rs', title: ['كركوز والغيوم', 'Karkoz in the Clouds'], icon: '🦏', sky: 0x7ac8ff, fog: 0xbfe8ff, panel: ['#4a9ad8', '#1a5aa8'], accent: '#ffd23a', end: ['البوابة الدهبية', 'Golden gate'], names: ['سحب الصباح', 'ممر المطارق', 'قمة البوابة الدهبية', 'جسر الغيوم', 'ريح الجبال', 'قمة العمالقة', 'سلالم السحاب', 'قمة العالم'], namesEn: ['Morning Clouds', 'Hammer Pass', 'Golden Gate Peak', 'Cloud Bridge', 'Mountain Wind', 'Giants Summit', 'Sky Ladders', 'Top of the World'] },
 };
 
 const S = {
@@ -370,7 +370,7 @@ class Game {
       const lock = i + 1 > this.save.unlocked;
       const st = this.save.stars[i + 1] || 0;
       return h('button', { class: `${p}-btn${lock ? ' dark' : ''}`, style: wide ? 'min-width:0;padding:calc(var(--u)*.8) calc(var(--u)*1);font-size:calc(var(--u)*3.1);line-height:1.25' : '', onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } },
-        `${lock ? '🔒' : th.icon} ${I.t('level')} ${I.num(i + 1)} · ${th.names[i]} ${'⭐'.repeat(st)}`);
+        `${lock ? '🔒' : th.icon} ${I.t('level')} ${I.num(i + 1)} · ${(I.getLang() === 'en' ? th.namesEn : th.names)[i]} ${'⭐'.repeat(st)}`);
     }));
     this.layer.append(h('div', { class: `${p}-dim` }, h('div', { class: `${p}-card` },
       h('div', { class: `${p}-logo` }, th.icon + ' ', th.title[ar ? 0 : 1]),
