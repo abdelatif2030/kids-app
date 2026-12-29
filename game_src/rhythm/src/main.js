@@ -3,6 +3,7 @@
 // The bear with headphones and eleven plush friends on a giant spinning record in a retro diner: hop the low bars,
 // duck the high ones, keep off the gaps and the tonearm, bump rivals, and still be on the record when the song ends.
 // No network, no links, no ads, no tracking. Everything drawn and played from code.
+import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { Show, TRACKS, ANIMALS, R, normalizeSave, panoOf, tourComplete } from './sim.js';
 import { mat, makeAnimal, addHeadphones, recordTexture, makeBar, makeTonearm, makeDeck, makeDiner } from './models.js';
@@ -452,7 +453,27 @@ class Game {
     );
   }
 
+  /** Around the record: a new party for every song. */
+  _party(i) {
+    if (this.party) this.scene.remove(this.party);
+    const g = (this.party = new THREE.Group()); this.scene.add(g);
+    const SETS = [
+      [['tent', 0xe8483a], ['palm'], ['torch']],
+      [['balloon', 0x3a9ae8], ['flags'], ['torch']],
+      [['house', 0xf0b888, true], ['tower', 0xd8c8a8, true], ['palm']],
+      [['pyramid'], ['obelisk'], ['palm']],
+      [['lily', 0xff9ac8], ['shell'], ['tent', 0x9a5ae8]],
+    ];
+    const set = SETS[i % SETS.length];
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2 + 0.2; const [name, ...args] = set[k % set.length];
+      const small = name === 'torch' || name === 'lily' || name === 'shell';
+      prop(name, g, Math.cos(a) * (R + 5.2), Math.sin(a) * (R + 5.2), { y: -1.6, turn: -a - Math.PI / 2, size: small ? 0.9 : name === 'balloon' ? 0.22 : 0.36, args });
+    }
+  }
+
   startTrack(i) {
+    this._party(i);
     this.trackIndex = i;
     this.show = new Show({ track: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1, encore: !!this.encoreMode });
     this._setup(this.show);

@@ -3,6 +3,7 @@
 // A kid astronaut runs a little grocery store on a space station above an orange planet: grab hover-baskets, stock
 // the entrance rack, serve astronaut and alien shoppers at the checkout, gather star coins, build a second rack,
 // robot cashiers and at last the hyper checkout. No network, no links, no ads, no tracking.
+import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { Store, PADS, DISPENSER, RACKS, SHELVES, CHECKOUTS, SHUTTLES, BOUNDS, normalizeSave } from './sim.js';
 import {
@@ -178,6 +179,15 @@ class Game {
     s.add(planet);
     this.planet = planet;
     s.add(makeDeck(BOUNDS));
+    // the station's neighbours: beacons at the corners, supply pods and balloons drifting around the deck
+    const hues = [0x3ae8ff, 0xff5ac8, 0xffd23a, 0x7aff8a];
+    let k = 0;
+    for (const x of [BOUNDS.x0 - 3, BOUNDS.x1 + 3]) for (let z = BOUNDS.z0; z <= BOUNDS.z1; z += 4.2) {
+      prop('balloon', s, x + Math.sign(x) * (k % 3), z, { y: -12 - (k % 4), size: 0.42 + (k % 3) * 0.08, args: [hues[k % 4]] });
+      prop('torch', s, x - Math.sign(x) * 1.6, z + 2.1, { y: -0.6, size: 0.55 });
+      k++;
+    }
+    for (let x = BOUNDS.x0 + 1; x <= BOUNDS.x1; x += 4.4) prop('chest', s, x, BOUNDS.z0 - 4.5, { y: -2 - (k++ % 3), turn: k, size: 0.55 });
     const disp = makeDispenser();
     disp.position.set(DISPENSER.x, 0, DISPENSER.z);
     s.add(disp);

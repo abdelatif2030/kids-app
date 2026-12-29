@@ -5,6 +5,7 @@
 // out when a wall is hit; the ball COUNT stays authoritative in sim.js and follows the pile (pile.js). 30 levels, 5 themes,
 // a GOAL per level (stars), a bank finale where the shovel tips everything into the giant bank, and a coin shop.
 // three.js, art and sound made in code. No network, no ads.
+import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { Run, LEVELS, UPG, HALF, FIN, THEMES, themeOf, panoOf, dressOf, upgradeCost, normalizeSave, goalFor, robotSteer, shovelW, STOPS, tourCards } from './sim.js';
@@ -212,6 +213,24 @@ class Game {
   }
   _followPano() { if (this.panoMesh) this.panoMesh.position.set(this.camera.position.x, this.camera.position.y + 60, this.camera.position.z); }
 
+  /** Beside the road: a place of its own for every stage. */
+  _wayside(run) {
+    const SETS = [
+      [['house', 0xf0b888], ['palm'], ['tent', 0xe8483a]],
+      [['pyramid'], ['palm'], ['obelisk']],
+      [['windmill'], ['house', 0xc8d8f0], ['balloon', 0x3a9ae8]],
+      [['lighthouse'], ['boat', 0x2a7ab8], ['palm']],
+      [['tower', 0xd8c8a8, true], ['torch'], ['citadel', true]],
+      [['statue'], ['columns'], ['pool']],
+    ];
+    const set = SETS[run.level % SETS.length];
+    for (let z = 8, k = 0; z < run.zEdge; z += 9, k++) {
+      const sd = k % 2 ? 1 : -1; const [name, ...args] = set[k % set.length];
+      const big = name === 'pyramid' || name === 'citadel' || name === 'lighthouse';
+      prop(name, this.world, -run.centerAt(z) + sd * (run.halfAt(z) + (big ? 14 : 6.5)), z, { y: run.groundAt(z) - 0.4, turn: -sd * Math.PI / 2, size: big ? 0.5 : 0.65, args });
+    }
+  }
+
   _buildWorld(run) {
     this._setPano(panoOf(run.level));
     for (const c of [...this.world.children]) { this.world.remove(c); freeTree(c); }
@@ -222,6 +241,7 @@ class Game {
     this.scene.background.setHex(dress.sky); this.scene.fog.color.setHex(dress.sky);
     this.hemi.color.setHex(run.theme === 'space' ? 0x8a8aff : 0xffffff); this.hemi.groundColor.setHex(run.theme === 'space' ? 0x303060 : 0xd8a868); this.hemi.intensity = run.theme === 'space' ? 1.3 : 1.7;
     this.built = new Map(); this.things = run.things;
+    this._wayside(run);
     const L = run.L, ze = run.zEdge, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
     const tiles = Math.ceil(ze / 2) + 2;
     const road = new THREE.InstancedMesh(geo.box, M(th.road), tiles), stripe = new THREE.InstancedMesh(geo.box, M(th.stripe), tiles);

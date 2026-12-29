@@ -3,6 +3,8 @@
 // A plush dinosaur chases the animal wearing the golden tail through a treetop playground (decks, rope bridges,
 // slides, bouncy mushrooms), grabs it and keeps it until the clock reaches zero. No network, no links, no ads, no
 // tracking. Everything drawn and played from code.
+import { grade } from '../../cozy_kit/scenery.js';
+import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { Chase } from './sim.js';
 import { LEVELS, RIVALS, GROUND_R, normalizeSave, getArena } from './data.js';
@@ -435,11 +437,34 @@ class Game {
     );
   }
 
+  /** On the forest floor below the decks: camps, ponds and balloons, different for every level. */
+  _forestLife(i) {
+    if (this.life) this.scene.remove(this.life);
+    const g = (this.life = new THREE.Group()); this.scene.add(g);
+    const SETS = [
+      [['tent', 0xe8483a], ['pool'], ['flags']],
+      [['windmill'], ['house', 0xf0b888], ['balloon', 0x3a9ae8]],
+      [['columns'], ['statue'], ['pool']],
+      [['tent', 0x9a5ae8], ['torch'], ['balloon', 0xffd23a]],
+      [['pyramid'], ['obelisk'], ['pool']],
+      [['citadel', true], ['flags'], ['balloon', 0xe8483a]],
+    ];
+    const set = SETS[i % SETS.length];
+    for (let k = 0; k < 18; k++) {
+      const a = (k / 18) * Math.PI * 2 + i; const [name, ...args] = set[k % set.length];
+      const r = GROUND_R + 5 + (k % 3) * 4;
+      prop(name, g, Math.cos(a) * r, Math.sin(a) * r, { turn: -a - Math.PI / 2, size: name === 'pyramid' || name === 'citadel' ? 0.55 : 0.85, args });
+    }
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(15,30,5,.36)', wash: 'linear-gradient(rgba(255,220,130,.08),rgba(40,90,60,.06))' });
+  }
+
   startLevel(i) {
     this.levelIndex = i;
     this.chase = new Chase({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
     this._buildPlayground(i);
     this._setPano(i + 1);
+    this._forestLife(i);
     this._setRivals(this.chase.rivals.length);
     this.mode = 'play';
     this.paused = false;

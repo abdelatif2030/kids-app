@@ -3,6 +3,8 @@
 // A little crowned clownfish guards a coral fortress: drag to aim a stream of glowing bubbles up the reef corridor,
 // stop grumpy fish, jellyfish and pufferfish before they reach the wall, choose a power at each level up (repair,
 // spinning shell, whirlpool, more bubbles, faster), and beat the giant octopus. No network, no links, no ads.
+import { grade } from '../../cozy_kit/scenery.js';
+import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -706,9 +708,30 @@ class Game {
     } catch (_) { /* keep the previous background */ }
   }
 
+  /** Beside the fortress: each reef has its own treasures on the sand. */
+  _seabed(i) {
+    if (this.seabed) this.scene.remove(this.seabed);
+    const g = (this.seabed = new THREE.Group()); this.scene.add(g);
+    const SETS = [
+      [['coral', 0xe85a8a], ['starfish', 0xff8a4a], ['shell'], ['coral', 0xffa040]],
+      [['anchor'], ['chest'], ['shell'], ['coral', 0x8ac83a]],
+      [['columns'], ['coral', 0x7a8aff], ['starfish', 0xb07aff], ['shell']],
+      [['boat', 0x6a4a32], ['anchor'], ['chest'], ['coral', 0xff5a5a]],
+      [['coral', 0xffd23a], ['coral', 0x4ad8c8], ['lily', 0xff9ac8], ['shell']],
+    ];
+    const set = SETS[i % SETS.length];
+    for (let k = 0; k < 18; k++) {
+      const side = k % 2 ? 1 : -1; const [name, ...args] = set[(k + i) % set.length];
+      prop(name, g, side * (8.2 + ((k * 7) % 5) * 0.55), 1 - Math.floor(k / 2) * 2.9, { turn: k * 1.3, size: name === 'boat' || name === 'columns' ? 0.34 : 0.5 + (k % 3) * 0.12, args });
+    }
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(0,20,60,.36)' });
+  }
+
   startLevel(i) {
     this._endLevel();
     this.levelIndex = i;
+    this._seabed(i);
     this._reefBackdrop(i);
     this.d = new Defense({ level: i, easy: this.age <= 4, up: this.save.up, seed: (Date.now() & 0xffff) + 1 });
     this.voice.say('count');

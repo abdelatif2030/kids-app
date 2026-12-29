@@ -3,6 +3,8 @@
 // A small pink ball of sticky gum rolls through a colourful city: drag anywhere to roll. Things small enough stick to
 // the ball and it grows: street clutter, then carts and umbrellas, cars, buses and buildings. Things still too big
 // bounce the ball. Reach a gigantic size before the time runs out (no losing). No network, no links, no ads.
+import { grade } from '../../cozy_kit/scenery.js';
+import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Roll, buildCity, THINGS, GOALS, STARS, PICK, HALF, normalizeSave } from './sim.js';
@@ -335,9 +337,30 @@ class Game {
     );
   }
 
+  /** Landmarks far around the city, a different skyline on each visit. */
+  _skyline() {
+    if (this.skyline) this.scene.remove(this.skyline);
+    const g = (this.skyline = new THREE.Group()); this.scene.add(g);
+    this.visit = ((this.visit ?? -1) + 1) % 4;
+    const SETS = [
+      [['tower', 0xd8c8a8], ['palace'], ['balloon', 0xe8483a], ['palm']],
+      [['pyramid'], ['obelisk'], ['palm'], ['balloon', 0xffd23a]],
+      [['windmill'], ['lighthouse'], ['balloon', 0x3a9ae8], ['house', 0xf0b888]],
+      [['citadel', true], ['tower', 0xc8b090, true], ['balloon', 0x9a5ae8], ['bridge']],
+    ];
+    const set = SETS[this.visit];
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2; const [name, ...args] = set[k % set.length];
+      prop(name, g, Math.cos(a) * (HALF + 45), Math.sin(a) * (HALF + 45), { turn: -a - Math.PI / 2, size: name === 'balloon' ? 1.6 : 2.4, args });
+    }
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(20,10,50,.3)' });
+  }
+
   start() {
     this._resetCity();
     this.g = new Roll({ things: this.city, easy: this.age <= 4 });
+    this._skyline();
     for (const th of this.city) { if (th.x0 === undefined) { th.x0 = th.x; th.z0 = th.z; } }
     this.mode = 'play';
     this.paused = false;
