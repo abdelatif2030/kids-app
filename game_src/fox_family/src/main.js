@@ -114,6 +114,33 @@ class Game {
 
   // ---- a level -------------------------------------------------------------------------------------------------------
 
+  // behind the start: the same striped grass as the lanes, with bushes and flowers, so the bottom of the screen is a meadow
+  _meadow(s, season, tex) {
+    if (!tex.grass) { tex.grass = laneTexture('grass', season); tex.grass.wrapS = THREE.RepeatWrapping; tex.grass.repeat.set(5, 1); }
+    const strip = new THREE.BoxGeometry(34, 0.3, C), skin = new THREE.MeshLambertMaterial({ map: tex.grass });
+    for (let k = 1; k <= 6; k++) { const m = new THREE.Mesh(strip, skin); m.position.set(0, -0.15, k * C); s.add(m); }
+    const rnd = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
+    for (let n = 0; n < 14; n++) {
+      const bush = makeTree(season, 0.3 + rnd(n) * 0.2);
+      bush.position.set((n % 2 ? 1 : -1) * (2.6 + rnd(n + 40) * 6) * C, 0, (0.8 + rnd(n + 80) * 3.6) * C);
+      s.add(bush);
+    }
+    if (season === 'winter') return;
+    const bloom = new THREE.SphereGeometry(0.1, 8, 6), eye = new THREE.SphereGeometry(0.05, 6, 5);
+    const petals = [0xffffff, 0xff8fb8, 0xb48cff, 0xff8a3a].map((c) => mat(c)), yellow = mat(0xffd23a);
+    for (let n = 0; n < 46; n++) {
+      // flowers grow in small patches of three
+      const x = (rnd(n + 200) - 0.5) * 14 * C, z = (0.7 + rnd(n + 300) * 3.4) * C;
+      for (let k = 0; k < 3; k++) {
+        const f = new THREE.Mesh(bloom, petals[n % petals.length]);
+        f.position.set(x + (k - 1) * 0.24, 0.07, z + (k % 2) * 0.22);
+        f.scale.y = 0.6;
+        const e = new THREE.Mesh(eye, yellow); e.position.y = 0.11; f.add(e);
+        s.add(f);
+      }
+    }
+  }
+
   _build(i) {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.levelIndex = i;
@@ -168,6 +195,7 @@ class Game {
         this.trains.push({ m: tr, row, lights });
       }
     });
+    this._meadow(s, lv.season, tex);
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshLambertMaterial({ color: { summer: 0x7cc85a, autumn: 0x9aa84a, winter: 0xeef3f8 }[lv.season] }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, -0.31, 20 - C / 2);
