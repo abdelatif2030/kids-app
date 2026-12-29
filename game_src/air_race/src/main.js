@@ -4,6 +4,7 @@
 // floating rings, under bridges and around rock pillars, against three rival planes. Drag to steer, rings charge the
 // boost. No network, no links, no ads, no tracking. Everything drawn and played from code.
 import { freeTree } from '../../cozy_kit/free3d.js';
+import { SUN_DIR, mountainSet, rockPillar, houses, makeWater, sunGlow, addClouds, speedLines } from './rich.js';
 import * as THREE from 'three';
 import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave, postcards } from './sim.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
@@ -153,7 +154,20 @@ class Game {
     this.sound.setWorld(world);
     const s = (this.scene = new THREE.Scene());
     const look = COURSE_LOOK[i] || COURSE_LOOK[0]; // Sweep C per-course grade
+    const rich = (this.rich = i === 0); // the richer look, on trial on the first course
     s.fog = new THREE.Fog(look.fog, 160, 760);
+    if (rich) { s.fog.color.set(0xeaa080); s.fog.near = 100; s.fog.far = 660; } // warm haze
+    this.speedLines?.removeFromParent();
+    this.speedLines = null;
+    this.gradeEl?.remove();
+    this.gradeEl = null;
+    if (rich) {
+      this.speedLines = speedLines(this.quality.low);
+      this.camera.add(this.speedLines);
+      s.add(this.camera);
+      this.gradeEl = h('div', { style: 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(255,170,90,0) 45%,rgba(60,16,52,.38) 100%),linear-gradient(rgba(70,60,160,.12),rgba(255,140,70,.08))' });
+      this.renderer.domElement.after(this.gradeEl);
+    }
     const skyMesh = makeSky(world);
     skyMesh.material.color.set(look.skyTint); // multiplies the vertex-colour gradient
     s.add(skyMesh);
@@ -164,7 +178,7 @@ class Game {
       const ring = new THREE.Mesh(new THREE.CylinderGeometry(800, 800, 560, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, color: look.panoTint, side: THREE.BackSide, fog: false }));
       ring.visible = false; ring.renderOrder = -9; this.panoMesh = ring; s.add(ring);
     }
-    this.sun = makeSun(world);
+    this.sun = rich ? sunGlow() : makeSun(world);
     s.add(this.sun);
     s.add(new THREE.HemisphereLight(0xffffff, world === 'glacier' ? 0x4a6a3a : world === 'desert' ? 0x9a8a5a : 0x2a8ab0, 1.6));
     const light = new THREE.DirectionalLight(world === 'sunset' ? 0xffd2a0 : 0xfff6e0, 1.9);
@@ -173,8 +187,13 @@ class Game {
     // the ground: sea for the coastal courses, sand for the desert capital, green valleys for the mountain pass
     const groundCol = new THREE.Color(world === 'glacier' ? 0x4f8f3f : world === 'desert' ? 0xdcbc7f : world === 'sunset' ? 0x2a86b8 : 0x18a6d6).multiply(new THREE.Color(look.groundTint));
     const ground = new THREE.Mesh(new THREE.CircleGeometry(1400, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: groundCol }));
-    s.add(ground);
     this.water = world !== 'glacier' ? ground : null;
+    this.sea = null;
+    if (rich) {
+      ground.geometry.dispose(); ground.material.dispose();
+      this.sea = this.water = makeWater(s.fog);
+      s.add(this.sea);
+    } else s.add(ground);
     // scenery around the course (instanced so phones stay smooth)
     const I = new Instancer();
     const rand = rng(c.id * 97 + 5);
@@ -187,6 +206,7 @@ class Game {
       }
       return true;
     };
+    const crag = rich ? mountainSet(this.quality.low) : null;
     const sides = Math.ceil(race.length / 26);
     for (let k = 0; k < sides; k++) {
       const d = (k / sides) * race.length;
@@ -195,7 +215,13 @@ class Game {
         const off = 30 + rand() * 110;
         const x = f.p[0] + f.r[0] * off * side;
         const z = f.p[2] + f.r[2] * off * side;
-        if (world === 'glacier') {
+        if (rich) {
+          const tall = rand() < 0.5;
+          const r = tall ? 24 + rand() * 30 : 14 + rand() * 20;
+          const hgt = tall ? 45 + rand() * 75 : 8 + rand() * 16;
+          if (clear(x, z, r * 1.15, hgt)) { crag(I, x, z, r, hgt, rand); if (rand() < 0.3) houses(I, x - f.r[0] * side * r * 1.05, z - f.r[2] * side * r * 1.05, rand); }
+          else if (clear(x, z, 8, 10)) { island(I, x, z, 8, 2.5, 'dusk'); for (let n = 0; n < 3; n++) palm(I, x + (rand() - 0.5) * 9, 1.5, z + (rand() - 0.5) * 9, 1.2 + rand(), rand() * 6); }
+        } else if (world === 'glacier') {
           const r = 25 + rand() * 45;
           const hgt = 60 + rand() * 120;
           if (clear(x, z, r * 0.7, hgt)) mountain(I, x, z, r, hgt, rand);
@@ -218,7 +244,7 @@ class Game {
         const x = f.p[0] + (rand() - 0.5) * 30;
         const z = f.p[2] + (rand() - 0.5) * 30;
         if (world === 'glacier') for (let n = 0; n < 3; n++) pine(I, x + (rand() - 0.5) * 16, 0, z + (rand() - 0.5) * 16, 2 + rand(), false);
-        else if (rand() < 0.6) { island(I, x, z, 10 + rand() * 12, 3 + rand() * 4, world); palm(I, x, 3, z, 1.6, rand() * 6); }
+        else if (rand() < 0.6) { island(I, x, z, 10 + rand() * 12, 3 + rand() * 4, rich ? 'dusk' : world); palm(I, x, 3, z, 1.6, rand() * 6); }
       }
     }
     // far ring of mountains / islands on the horizon
@@ -227,10 +253,12 @@ class Game {
       const d = 900 + rand() * 250;
       const x = Math.cos(a) * d;
       const z = Math.sin(a) * d;
-      if (world === 'glacier') mountain(I, x, z, 80 + rand() * 80, 160 + rand() * 180, rand);
+      if (rich) { const r = 90 + rand() * 80; if (clear(x * 0.75, z * 0.75, r, 150)) crag(I, x * 0.75, z * 0.75, r, 110 + rand() * 110, rand); }
+      else if (world === 'glacier') mountain(I, x, z, 80 + rand() * 80, 160 + rand() * 180, rand);
       else cliff(I, x, z, 30 + rand() * 30, 40 + rand() * 60, world, rand);
     }
-    for (let k = 0; k < 60; k++) {
+    if (rich) addClouds(s, tr, race.length, rand, this.quality.low);
+    else for (let k = 0; k < 60; k++) {
       const f = tr.frame(rand() * race.length);
       const side = rand() < 0.5 ? -1 : 1;
       const off = 40 + rand() * 160;
@@ -270,11 +298,13 @@ class Game {
       } else if (o.kind === 'pillar') {
         const p = tr.pos(o.s, o.x, 0);
         const g = makePillar(world, p[1] + 22 + (o.s % 7) * 2);
+        if (rich) rockPillar(g);
         g.position.set(p[0], 0, p[2]);
         s.add(g);
       } else {
         const p = tr.pos(o.s, o.x, o.y);
         const g = makeArch(world, o.inner, p[1]);
+        if (rich) rockPillar(g);
         g.position.set(p[0], p[1], p[2]);
         g.quaternion.setFromRotationMatrix(this._basis(f));
         s.add(g);
@@ -734,7 +764,7 @@ class Game {
     if (Math.abs(this.camera.fov - fov) > 0.05) { this.camera.fov += (fov - this.camera.fov) * Math.min(1, dt * 3); this.camera.updateProjectionMatrix(); }
     // the sun stays far away in the sky behind the course
     if (this.panoMesh) this.panoMesh.position.set(this.camera.position.x, this.camera.position.y + 40, this.camera.position.z);
-    this.sun.position.copy(this.camera.position).add(new THREE.Vector3(-0.5, 0.45, -0.6).normalize().multiplyScalar(820));
+    this.sun.position.copy(this.camera.position).add((this.rich ? SUN_DIR.clone() : new THREE.Vector3(-0.5, 0.45, -0.6).normalize()).multiplyScalar(this.rich ? 760 : 820));
     this.sun.lookAt(this.camera.position);
     // engine sound follows the speed
     this.sound.engine(pl.speed * KMH, pl.boost > 0, true);
@@ -754,6 +784,8 @@ class Game {
       this._sync(dt, time);
       this.sound.engine(120, false, true);
     }
+    if (this.sea) this.sea.material.uniforms.time.value = time;
+    this.speedLines?.userData.step(dt, this.race.player.boost > 0, this.mode === 'play' && !this.paused);
     this.renderer.render(this.scene, this.camera);
   }
 

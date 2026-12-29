@@ -195,6 +195,12 @@ export function pine(I, x, y, z, s, snow) {
 
 export function island(I, x, z, r, h, world) {
   const sunset = world === 'sunset';
+  if (world === 'dusk') { // the richer first course: darker shallows, evening green
+    I.add('disc', G.disc, IM.white, M4(x, 0.15, z, r * 1.7, 1, r * 1.7), 0x2c8a96);
+    I.add('disc', G.disc, IM.white, M4(x, 0.3, z, r * 1.2, 1, r * 1.2), 0xd9b074);
+    I.add('lump', G.lump, IM.flatWhite, M4(x, 0, z, r, h, r, x), 0x55823a);
+    return;
+  }
   I.add('disc', G.disc, IM.white, M4(x, 0.15, z, r * 1.9, 1, r * 1.9), sunset ? 0x4ad0d8 : 0x5fe6e0); // lagoon water
   I.add('disc', G.disc, IM.white, M4(x, 0.3, z, r * 1.2, 1, r * 1.2), 0xf2dc9a); // beach
   I.add('lump', G.lump, IM.flatWhite, M4(x, 0, z, r, h, r, x), sunset ? 0x5aa83a : 0x4cb84a);
