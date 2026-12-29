@@ -264,6 +264,8 @@ flutter:
     - assets/games/happy_farm/art/
     - assets/games/happy_farm/models/
     - assets/games/pumpkin_pie/
+    - assets/games/pumpkin_pie/voice/ar/
+    - assets/games/pumpkin_pie/voice/en/
     - assets/games/pumpkin_pie/art/
     - assets/games/pumpkin_pie/skin/
     - assets/games/samurai/
@@ -302,6 +304,8 @@ flutter:
     - assets/games/space_store/skin/
     - assets/games/space_store/models/
     - assets/games/fox_family/
+    - assets/games/fox_family/voice/ar/
+    - assets/games/fox_family/voice/en/
     - assets/games/fox_family/skin/
     - assets/games/fox_family/art/
     - assets/games/air_race/
@@ -327,6 +331,8 @@ flutter:
     - assets/games/coastal_drive/art/
     - assets/games/coastal_drive/skin/
     - assets/games/hungry_frog/
+    - assets/games/hungry_frog/voice/ar/
+    - assets/games/hungry_frog/voice/en/
     - assets/games/hungry_frog/art/
     - assets/games/hungry_frog/skin/
     - assets/games/frost_coil/

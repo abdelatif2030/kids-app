@@ -11,6 +11,10 @@ import { mat, makeFox, makeVehicle, makeTrain, makeLog, makeTree, makeBerry, mak
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, h } from './ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+// only the recorded lines that fit this game (the shared bank was written for racing): the rest stays silent
+const FOX_CLIPS = { go: 1, bump: 2, near: 1, win: 1 };
 
 const C = 1.2; // one square
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
@@ -36,6 +40,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: FOX_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('fx-style')) document.head.append(h('style', { id: 'fx-style', text: CSS + CSS2 }));
     this.root = h('div', { class: 'fx-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -272,6 +280,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -321,6 +330,7 @@ class Game {
     this.mode = 'play';
     this.paused = false;
     this.sound.setMode('play');
+    this.voice.say('go');
     this._hud();
   }
 
@@ -374,6 +384,7 @@ class Game {
     const got = [true, r.berries >= tr.berries.length, r.bumps === 0];
     got.forEach((g, k) => { if (g) setTimeout(() => this.sound.play('star', k), 300 + k * 250); });
     const last = i + 1 >= LEVELS.length;
+    this.voice.say('win');
     const dim = h('div', { class: 'fx-dim' }, h('div', { class: 'fx-card' },
       h('h2', {}, last ? t('allHome') : t('complete')),
       h('div', { class: 'fx-row3' }, ['s1', 's2', 's3'].map((k, n) => h('div', { class: got[n] ? '' : 'off' }, h('b', {}, '⭐'), t(k)))),
@@ -410,8 +421,9 @@ class Game {
           this._pop(e.why === 'splash' ? t('splash') : t('bump'), e.x, e.r);
           this._burst(e.x * C, -e.r * C, e.why === 'splash' ? 24 : 12);
           this.shake = 0.35;
+          this.voice.say('bump');
           break;
-        case 'trainWarn': if (Math.abs(e.r - tr.fox.r) < 5) this.sound.play('trainWarn'); break;
+        case 'trainWarn': if (Math.abs(e.r - tr.fox.r) < 5) { this.sound.play('trainWarn'); this.voice.say('near'); } break;
         case 'train': if (Math.abs(e.r - tr.fox.r) < 6) this.sound.play('train'); break;
         case 'den':
           this.sound.play('den');
@@ -527,6 +539,8 @@ class Game {
   }
 
   dispose() {
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     clearInterval(this._pill);
     this.sound.dispose();
     if (this.renderer) {

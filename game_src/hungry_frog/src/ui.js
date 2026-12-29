@@ -31,6 +31,11 @@ export const CSS = `
 .hf-tag.red{color:#e8203a}
 .hf-tag.boss{font-size:calc(var(--u)*4.4)}
 .hf-pop{position:absolute;transform:translate(-50%,-50%);font-weight:900;white-space:nowrap;pointer-events:none;animation:hfPop 1s ease-out forwards;font-size:calc(var(--u)*4);color:#2a8a1a;text-shadow:0 0 calc(var(--u)*.6) #fff,0 0 calc(var(--u)*.8) #fff}
+.hf-fly{position:absolute;pointer-events:none;font-size:calc(var(--u)*5);z-index:6;filter:drop-shadow(0 0 calc(var(--u)*.8) #fff)}
+.hf-pill.bump{animation:hfBump .35s ease-out}
+@keyframes hfBump{40%{scale:1.28}}
+.hf-glow{position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 calc(var(--u)*10) calc(var(--u)*2) rgba(255,214,60,.75);animation:hfGlow .5s ease-out forwards}
+@keyframes hfGlow{from{opacity:0}20%{opacity:1}to{opacity:0}}
 .hf-pop.air{color:#3a6ad8;font-size:calc(var(--u)*3.4)}
 .hf-pop.combo{color:#e8327a;font-size:calc(var(--u)*4.6)}
 @keyframes hfPop{from{transform:translate(-50%,-50%) scale(1.5);opacity:0}15%{transform:translate(-50%,-50%) scale(1);opacity:1}75%{opacity:1}to{transform:translate(-50%,-180%);opacity:0}}

@@ -12,6 +12,10 @@ import { mat, basic, makeFrog, makeBully, makeSnake, makeHeron, makeFly, makePad
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h } from './ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+// only the recorded lines that fit this game (the shared bank was written for racing): the rest stays silent
+const FROG_CLIPS = { go: 1, bump: 2, near: 2, trick: 3, win: 1, lose: 2 };
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -101,6 +105,12 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.juice = !/[?&]juice=0/.test(globalThis.location?.search || '');
+    this.calm = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: FROG_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('hf-style')) document.head.append(h('style', { id: 'hf-style', text: CSS }));
     this.root = h('div', { class: 'hf-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -337,6 +347,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -407,6 +418,7 @@ class Game {
     this.frog.spots.visible = false;
     this.frog.crown.visible = false;
     this.sound.setMode('play');
+    this.voice.say('go');
     this._hud();
     this._big(`${t('level')} ${num(i + 1)}`, getLang() === 'en' ? `Grow and gobble ${name(BOSS[LEVELS[i].bossKind])}!` : `كبّر وكُل ${name(BOSS[LEVELS[i].bossKind])}!`, 2.4);
     if (i === 0) setTimeout(() => this.mode === 'play' && !this.moved && this.hint(t('dragHop'), 4), 2400);
@@ -492,8 +504,9 @@ class Game {
       this.save.stars[lv.id] = Math.max(this.save.stars[lv.id] ?? 0, r.stars);
       if (lv.id + 1 > this.save.unlocked && i + 1 < LEVELS.length) this.save.unlocked = lv.id + 1;
       this.sound.play('win');
+      this.voice.say('win');
       [0, 1, 2].forEach((k) => k < r.stars && setTimeout(() => this.sound.play('star', k), 700 + k * 280));
-    } else this.sound.play('gulped');
+    } else { this.sound.play('gulped'); this.voice.say('lose'); }
     this._saveNow();
     const hasNext = r.won && i + 1 < LEVELS.length;
     const card = r.won
@@ -529,7 +542,9 @@ class Game {
     if (mx || mz) this.moved = true;
     p.setMove(mx, mz);
     const before = p.state;
-    for (const e of p.step(dt)) this._event(e, p);
+    let step = dt;
+    if (this.freeze > 0) { this.freeze -= dt; step = dt * 0.15; } // the hit-stop after a bite
+    for (const e of p.step(step)) this._event(e, p);
     if (before === 'play' && p.state !== 'play') setTimeout(() => this.mode === 'play' && this.p === p && this._results(), p.state === 'won' ? 2200 : 1400);
     this._sync(dt, time);
   }
@@ -547,7 +562,9 @@ class Game {
         this.gulpT = 0.35;
         const q = this._proj(f.x, sizeOf(f.power) * 2.2, f.z);
         this._pop(q, `+${num(e.v + e.bonus)}`);
+        this._bite(q, f, e.combo);
         if (e.air) { this._pop({ x: q.x, y: q.y - this.u * 6 }, t('airSnap').toUpperCase(), 'air'); S.play('airsnap'); }
+        if (e.combo >= 3) this.voice.say('trick');
         if (e.combo >= 3) this._pop({ x: q.x, y: q.y - this.u * 11 }, `${t('combo').toUpperCase()} ×${num(e.combo)}`, 'combo');
         this.sparkle.burst(f.x, 0.6, f.z, 8, 2, 0.5);
         if (this.levelIndex === 0 && p.eaten === 3 && !this.hintedLeap) this.hint(t('tapLeap'), 3);
@@ -563,9 +580,9 @@ class Game {
         if (!this.redWarned) { this.redWarned = true; this.hint(t('redBigger'), 3); }
         break;
       case 'lash': S.play('lash'); break;
-      case 'hurt': S.play('hurt'); this.shake = 0.5; break;
-      case 'heron': S.play('heron'); break;
-      case 'strike': S.play('strike'); this.drops.burst(e.x, 0.3, e.z, 24, 4, 0.7); this._ripple(e.x, e.z, 2.5); break;
+      case 'hurt': S.play('hurt'); this.voice.say('bump'); this.shake = 0.5; break;
+      case 'heron': S.play('heron'); this.voice.say('near'); break;
+      case 'strike': S.play('strike'); this.voice.say('bump'); this.drops.burst(e.x, 0.3, e.z, 24, 4, 0.7); this._ripple(e.x, e.z, 2.5); break;
       case 'evolve':
         S.play('evolve');
         this.sparkle.burst(f.x, 1, f.z, 60, 5, 1);
@@ -608,6 +625,52 @@ class Game {
     rp.m.visible = true;
   }
 
+  // ---- the feel of every bite (prototype 2026-12-29; ?juice=0 turns it off to compare) ---------------------------------
+
+  /** A bite: the frog bounces, the camera leans in, water and sparks fly, and the drop flies to the counter.
+   *  `combo` makes it all a little stronger. Calm devices (reduced motion) keep only the flying drop. */
+  _bite(q, f, combo) {
+    if (!this.juice) return;
+    const power = Math.min(1, 0.45 + combo * 0.14);
+    this._flyDrop(q);
+    if (this.calm) return;
+    this.biteT = 0;
+    this.bitePower = power;
+    this.freeze = 0.035 + 0.02 * power; // a tiny hit-stop: the bite "lands"
+    this._ripple(f.x, f.z, sizeOf(f.power) * 2.4);
+    this.sparkle.burst(f.x, 0.9, f.z, Math.round(14 + 26 * power), 3.5 + power * 2, 0.7);
+    this.drops.burst(f.x, 0.2, f.z, Math.round(8 + 14 * power), 3, 0.5);
+    navigator.vibrate?.(combo >= 3 ? 24 : 12);
+    if (combo >= 3) {
+      const glow = h('div', { class: 'hf-glow' });
+      this.layer.append(glow);
+      setTimeout(() => glow.remove(), 500);
+    }
+  }
+
+  _flyDrop(q) {
+    const pill = this.dropEl?.closest('.hf-pill');
+    if (!pill) return;
+    const to = pill.getBoundingClientRect();
+    const from = this.root.getBoundingClientRect();
+    const d = h('div', { class: 'hf-fly', style: `left:${q.x}px;top:${q.y}px` }, '💧');
+    this.layer.append(d);
+    const dx = to.left + to.width / 2 - from.left - q.x;
+    const dy = to.top + to.height / 2 - from.top - q.y;
+    const run = d.animate?.([
+      { transform: 'translate(-50%,-50%) scale(.6)' },
+      { transform: `translate(calc(-50% + ${dx * 0.35}px),calc(-50% + ${dy * 0.35 - 40}px)) scale(1.5)`, offset: 0.45 },
+      { transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(.8)` },
+    ], { duration: 550, easing: 'ease-in' });
+    const land = () => {
+      d.remove();
+      pill.classList.remove('bump');
+      void pill.offsetWidth; // restart the little jump
+      pill.classList.add('bump');
+    };
+    if (run) run.onfinish = land; else land();
+  }
+
   _pop(q, text, cls = '') {
     const e = h('div', { class: `hf-pop ${cls}`, style: `left:${q.x}px;top:${q.y}px` }, text);
     this.layer.append(e);
@@ -641,6 +704,14 @@ class Game {
     fr.root.rotation.y += d * Math.min(1, dt * 14);
     const squash = air > 0 ? 1.15 : 1 - Math.max(0, Math.cos(f.hopT * Math.PI * 2)) * 0.08;
     fr.body.scale.set(1 / Math.sqrt(squash), squash, 1 / Math.sqrt(squash));
+    // the bite bounce: tall, then wide, dying out in half a second, with a short swell of the whole frog
+    this.biteT = (this.biteT ?? 9) + dt;
+    const bk = this.biteT < 0.55 ? this.bitePower * Math.exp(-this.biteT * 7) : 0;
+    if (bk) {
+      const wob = 1 + Math.sin(this.biteT * 26) * 0.42 * bk;
+      fr.body.scale.set(fr.body.scale.x / Math.sqrt(wob), fr.body.scale.y * wob, fr.body.scale.z / Math.sqrt(wob));
+      fr.root.scale.setScalar(s * (1 + 0.22 * bk));
+    }
     fr.legs.forEach((l, i) => { l.rotation.x = (air > 0 || hop > 0.3) && i % 2 === 0 ? -0.9 : 0; });
     this.gulpT = Math.max(0, (this.gulpT ?? 0) - dt);
     fr.throat.scale.setScalar(1 + Math.sin(time * 3) * 0.06 + this.gulpT * 1.4);
@@ -757,6 +828,10 @@ class Game {
     this.shake = Math.max(0, (this.shake ?? 0) - dt * 2);
     if (this.shake > 0) this.camera.position.add(new THREE.Vector3((Math.random() - 0.5) * this.shake, 0, (Math.random() - 0.5) * this.shake));
     this.camera.lookAt(this.camLook);
+    // the camera leans in for a moment on a bite
+    const punch = this.biteT < 0.35 ? this.bitePower * 3.5 * Math.sin((this.biteT / 0.35) * Math.PI) : 0;
+    const fov = (this.land ? 42 : 54) - punch;
+    if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     this._hudSync(p);
   }
 
@@ -860,6 +935,8 @@ class Game {
   }
 
   dispose() {
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     clearInterval(this._pill);
     clearTimeout(this._ht);
     clearTimeout(this._bgT);

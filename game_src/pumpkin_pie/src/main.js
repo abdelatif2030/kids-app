@@ -11,6 +11,10 @@ import { mat } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setChef, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, h } from './ui.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+// only the recorded lines that fit this game (the shared bank was written for racing): the rest stays silent
+const PIE_CLIPS = { go: 1, pickup: 2, win: 1 };
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -35,6 +39,10 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: this.save.chef === 'girl', clips: PIE_CLIPS });
+    this.voice.setMuted(this.sound.muted);
+    this._voiceArm = () => this.voice.unlock();
+    document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
     if (!document.getElementById('pp-style')) document.head.append(h('style', { id: 'pp-style', text: CSS + CSS2 }));
     this.root = h('div', { class: 'pp-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -199,6 +207,7 @@ class Game {
       e.stopPropagation();
       this.sound.unlock();
       this.sound.setMuted(!this.sound.muted);
+      this.voice.setMuted(this.sound.muted);
       this.save.muted = this.sound.muted;
       this._saveNow();
       b.textContent = this.sound.muted ? '🔇' : '🔊';
@@ -249,6 +258,7 @@ class Game {
     this.mode = 'play';
     this.paused = false;
     this.sound.setMode('play');
+    this.voice.say('go');
     this._clear();
     this.hud = { hint: h('div', { class: 'pp-hint', style: 'opacity:0' }), bubble: h('div', { class: 'pp-bubble', style: 'display:none' }), max: h('div', { class: 'pp-bubble', style: 'display:none' }, 'MAX') };
     this.padLbls = new Map();
@@ -288,6 +298,7 @@ class Game {
 
   _complete() {
     this.sound.play('complete');
+    this.voice.say('win');
     this.world.sparkles.burst(this.bakery.p.x, 2, this.bakery.p.z, 80);
     const dim = h('div', { class: 'pp-dim pp-win' }, h('div', { class: 'pp-panel' },
       h('div', { class: 'pp-title' }, t('done')),
@@ -319,6 +330,7 @@ class Game {
         case 'buy': this.sound.play('buy'); break;
         case 'sold': {
           this.sound.play('sold');
+          this.voice.say('pickup');
           this._float(`${e.vip ? '\u2B50 ' : ''}+${num(e.coins)}`, CASH_ZONE.x, 1.4, CASH_ZONE.z);
           if (e.vip) this.world.sparkles.burst(CASH_ZONE.x, 1.5, CASH_ZONE.z, 18, [0xff8fb0, 0xffd23a, 0xffffff]);
           this.world.sparkles.burst(CASH_ZONE.x, 1, CASH_ZONE.z, 8, [0xffd23a, 0xffe58a]);
@@ -486,6 +498,8 @@ class Game {
   }
 
   dispose() {
+    this.voice.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true);
     clearInterval(this._pill);
     if (this.save) this._saveNow();
     this.sound.dispose();

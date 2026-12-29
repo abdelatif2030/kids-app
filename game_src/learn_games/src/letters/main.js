@@ -986,11 +986,47 @@ class Game {
     });
   }
 
+  /** Is the window wide (a phone on its side, a tablet, a computer)? Then the levels page uses the whole width, not the tall picture. */
+  _isWide() { const r = this.sh.root; return (r.clientWidth || 800) / (r.clientHeight || 450) > 1.35; }
+
+  /** The levels page across the whole screen: six big tiles in a row, the owner's picture softly behind, back on the left, next on the right.
+   *  `items` = [{lv, n, can}] (at most 12); `bar` = the buttons of the bottom row, from left to right. */
+  _wideBoard(img, items, bar) {
+    const sh = this.sh;
+    const done = this.save.lw.done || {}, best = this.save.lw.best || {};
+    const back = sh.backBtn(), snd = sh.soundBtn();
+    back.textContent = '←'; // on the left in every language, so it points left
+    const bg = img.cloneNode();
+    bg.className = 'lw-pic-blur';
+    const tiles = items.map(({ lv, n, can }, k) => h('button', { class: `lw-ptile c${(k + Math.floor(k / 6)) % 6}${done[lv.id] ? ' done' : ''}${can === false ? ' off' : ''}${lv.ar.length >= 16 ? ' long' : ''}`, 'aria-label': lv.ar, disabled: can === false || null, onclick: () => { sh.sound.play('tap'); this._enter(lv.id); } },
+      h('i', {}, h('em', {}, lv.emoji)), h('b', {}, sh.T.num(n)), h('span', { style: this._nmStyle() }, lv.ar), best[lv.id] ? h('small', {}, '★'.repeat(best[lv.id])) : null, done[lv.id] ? h('u', {}, '⭐') : null));
+    const ageB = h('button', { class: 'lw-agetag', 'aria-label': sh.t('ageQ'), onclick: (e) => { e.stopPropagation(); sh.sound.play('tap'); this._chooseAge(() => this._levels()); } }, `🎂 ${sh.T.num(sh.age)}`);
+    return h('div', { class: 'lw-pic lw-wide' }, bg,
+      h('div', { class: 'lw-whead' },
+        back, ageB, this.save.lw.points ? h('div', { class: 'lw-ptstag' }, `⭐ ${sh.T.num(this.save.lw.points)}`) : null,
+        h('div', { class: 'lw-wtitle' }, this._lt('اختار المرحلة', 'Pick a level', 'Wähle ein Level', 'Choisis un niveau', 'Scegli un livello', '选择关卡')),
+        snd),
+      h('div', { class: 'lw-wgrid' }, tiles),
+      h('div', { class: 'lw-wbar' }, bar.filter(Boolean)));
+  }
+
+  _wideBtn(label, onclick, extra = '') { return h('button', { class: `lw-more ${extra}`, onclick: () => { this.sh.sound.play('tap'); onclick(); } }, label); }
+
   /** The levels page as the owner's picture, with the drawn board of twelve tiles, home, sound and "next level". */
   _levelsPicture(img, list) {
     const sh = this.sh;
-    const { wrap, place } = this._pictureFrame(img, 1226 / 1283); // the picture's width / height
     const open = new Set(list.map((l) => l.id));
+    if (this._isWide()) {
+      const next = list.find((l) => !this.save.lw.done[l.id]) || list[0];
+      if (!this._askedResume && (this.save.lw.history || []).length && this.save.lw.last) { this._askedResume = true; setTimeout(() => this._resumeChoice(), 600); }
+      return this._wideBoard(img, LEVELS.map((lv, i) => ({ lv, n: i + 1, can: open.has(lv.id) })), [
+        this._canReview() ? this._wideBtn(sh.T.lang === 'en' ? '🔁 Review' : '🔁 راجع', () => this._reviewStart(), 'lw-rep') : null,
+        this._wideBtn(this._lt('📒 تقريري', '📒 My report', '📒 Mein Bericht', '📒 Mon rapport', '📒 Il mio rapporto', '📒 我的报告'), () => this._report(), 'lw-rep'),
+        this._wideBtn(this._lt('➕ مستويات أكتر', '➕ More levels', '➕ Mehr Level', '➕ Plus de niveaux', '➕ Altri livelli', '➕ 更多关卡'), () => this._moreLevels()),
+        this._wideBtn(this._lt('المستوى التالي ▶', 'Next level ▶', 'Nächstes Level ▶', 'Niveau suivant ▶', 'Prossimo livello ▶', '下一关 ▶'), () => this._enter(next.id), 'lw-navb'),
+      ]);
+    }
+    const { wrap, place } = this._pictureFrame(img, 1226 / 1283); // the picture's width / height
     this._drawBoard(place, LEVELS.map((lv, i) => ({ lv, n: i + 1, can: open.has(lv.id) })), this.save.lw.done || {}, this.save.lw.best || {});
     // «تقريري»: what was played and learned (the history), and the choice to continue after the last level played
     place(h('button', { class: 'lw-more lw-rep', onclick: () => { sh.sound.play('tap'); this._report(); } }, this._lt('📒 تقريري', '📒 My report', '📒 Mein Bericht', '📒 Mon rapport', '📒 Il mio rapporto', '📒 我的报告')), 0.86, 0.945, 0.22, 0.06);
@@ -1088,9 +1124,17 @@ class Game {
   _moreLevelsPicture(img, page) {
     const sh = this.sh;
     const done = this.save.lw.done || {};
-    const { wrap, place } = this._pictureFrame(img, 1226 / 1283);
     const PER = 12, pages = Math.ceil(TOPIC_LEVELS.length / PER);
     const slice = TOPIC_LEVELS.slice(page * PER, page * PER + PER);
+    if (this._isWide()) {
+      const turn = (p) => this._moreLevels(p);
+      return this._wideBoard(img, slice.map((lv, k) => ({ lv, n: LEVELS.length + page * PER + k + 1 })), [
+        page > 0 ? this._wideBtn(this._lt('◀ السابق', '◀ Back', '◀ Zurück', '◀ Retour', '◀ Indietro', '◀ 上一页'), () => turn(page - 1), 'lw-navb') : null,
+        this._wideBtn(this._lt(`↩ المستويات الأولى (${sh.T.num(page + 1)}/${sh.T.num(pages)})`, `↩ First levels (${page + 1}/${pages})`, `↩ Erste Level (${page + 1}/${pages})`, `↩ Premiers niveaux (${page + 1}/${pages})`, `↩ Primi livelli (${page + 1}/${pages})`, `↩ 前面的关卡 (${page + 1}/${pages})`), () => { this._clearPicPages(); this._levels(); }),
+        page + 1 < pages ? this._wideBtn(this._lt('التالي ▶', 'Next ▶', 'Weiter ▶', 'Suivant ▶', 'Avanti ▶', '下一页 ▶'), () => turn(page + 1), 'lw-navb') : null,
+      ]);
+    }
+    const { wrap, place } = this._pictureFrame(img, 1226 / 1283);
     this._drawBoard(place, slice.map((lv, k) => ({ lv, n: LEVELS.length + page * PER + k + 1 })), done, this.save.lw.best || {});
     const go = (p) => { sh.sound.play('tap'); this._moreLevels(p); };
     const first = h('button', { class: 'lw-more', onclick: () => { sh.sound.play('tap'); this._clearPicPages(); this._levels(); } }, this._lt(`↩ المستويات الأولى (${sh.T.num(page + 1)}/${sh.T.num(pages)})`, `↩ First levels (${page + 1}/${pages})`, `↩ Erste Level (${page + 1}/${pages})`, `↩ Premiers niveaux (${page + 1}/${pages})`, `↩ Primi livelli (${page + 1}/${pages})`, `↩ 前面的关卡 (${page + 1}/${pages})`));
@@ -1771,6 +1815,21 @@ const CSS = `
 .lw-pic{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#6cc0f0}
 .lw-pic-blur{position:absolute;inset:-5%;width:110%;height:110%;object-fit:cover;filter:blur(18px) brightness(.9);transform:scale(1.05)}
 .lw-pic-box{position:relative}
+.lw-wide{flex-direction:column;align-items:stretch;justify-content:space-between;gap:calc(var(--u)*2);padding:calc(var(--u)*2) calc(var(--u)*3);box-sizing:border-box}
+.lw-wide .lw-pic-blur{filter:blur(3px) brightness(.95)}
+.lw-wide>:not(.lw-pic-blur){position:relative}
+.lw-whead,.lw-wbar{display:flex;direction:ltr;align-items:center;gap:calc(var(--u)*2)}
+.lw-wide .lw-whead .lw-agetag,.lw-wide .lw-whead .lw-ptstag{position:relative;min-height:40px;padding:0 calc(var(--u)*2.4)}
+.lw-wtitle{flex:1;margin:0 auto;text-align:center;font-weight:900;font-size:calc(var(--u)*5.6);color:#fff;-webkit-text-stroke:calc(var(--u)*.9) #4a2a9a;paint-order:stroke fill;white-space:nowrap;direction:rtl}
+.lw-wgrid{flex:1;min-height:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:calc(var(--u)*2.4);padding:calc(var(--u)*3);direction:rtl;border-radius:calc(var(--u)*5);background:rgba(255,247,217,.94);border:calc(var(--u)*.7) solid #f5b21a;box-shadow:0 calc(var(--u)*.7) 0 #c88a10;max-height:calc(var(--u)*72);width:100%;max-width:calc(var(--u)*190);margin:auto;box-sizing:border-box}
+.lw-wide .lw-ptile{position:relative;gap:calc(var(--u)*1)}
+.lw-wide .lw-ptile i{height:46%}.lw-wide .lw-ptile i em{font-size:calc(var(--u)*9)}
+.lw-wide .lw-ptile span{font-size:calc(var(--u)*4);color:#3f2480}
+.lw-wide .lw-ptile b{font-size:calc(var(--u)*3.4);min-width:22%}
+.lw-wide .lw-ptile.long i{height:40%}.lw-wide .lw-ptile.long i em{font-size:calc(var(--u)*7.6)}.lw-wide .lw-ptile.long span{font-size:calc(var(--u)*3.4)}
+.lw-wbar{justify-content:center;direction:ltr}
+.lw-wide .lw-wbar .lw-more{position:relative;min-height:max(44px,calc(var(--u)*10));font-size:calc(var(--u)*3.6);padding:0 calc(var(--u)*4);direction:rtl}
+.lw-wide .lw-wbar .lw-navb{background:linear-gradient(180deg,#7ade8a,#2fae58);box-shadow:0 calc(var(--u)*.5) 0 #1a7a3a}
 .lw-pic-img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
 .lw-more::after,.lw-agetag::after{content:"";position:absolute;inset:-7px -4px}
 .lw-more{position:absolute;min-height:calc(var(--u)*9);border:calc(var(--u)*.5) solid #fff;border-radius:999px;background:linear-gradient(180deg,#ffb84a,#f08a1a);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*2.6);cursor:pointer;box-shadow:0 calc(var(--u)*.5) 0 #b8600a}
