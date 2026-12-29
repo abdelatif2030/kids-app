@@ -25,7 +25,7 @@ export function ridged(x, y) {
 export function mountainGeometry(seed, segs = 40, rings = 16) {
   const pos = []; const col = []; const uv = []; const idx = [];
   const c = new THREE.Color();
-  const sand = new THREE.Color(0xe8c98a); const green = new THREE.Color(0x5f8f3a); const rock = new THREE.Color(0xa86a48); const dark = new THREE.Color(0x7a4a38); const crest = new THREE.Color(0xe9b98c);
+  const sand = new THREE.Color(0xd9c294); const green = new THREE.Color(0x557f3c); const rock = new THREE.Color(0x9a948e); const dark = new THREE.Color(0x5c5a5c); const crest = new THREE.Color(0xffffff);
   for (let j = 0; j <= rings; j++) {
     const t = j / rings; // 0 at the summit, 1 at the foot
     for (let i = 0; i <= segs; i++) {
@@ -39,9 +39,9 @@ export function mountainGeometry(seed, segs = 40, rings = 16) {
       uv.push((i / segs) * 6, h * 3);
       const tint = noise(ca * 5 + seed, h * 9);
       if (h < 0.05) c.copy(sand);
-      else if (h < 0.24 + tint * 0.14) c.copy(green).multiplyScalar(0.85 + tint * 0.3);
-      else if (h > 0.72) c.copy(crest);
-      else c.copy(rock).lerp(dark, noise(h * 22, a * 2 + seed) * 0.9); // bands of rock
+      else if (h < 0.2 + tint * 0.14) c.copy(green).multiplyScalar(0.85 + tint * 0.3);
+      else if (h > 0.6 + noise(ca * 9, sa * 9 + seed) * 0.2) c.copy(crest); // snow, lying unevenly
+      else c.copy(rock).lerp(dark, noise(ca * 14 + seed, sa * 14 + h * 3)); // dark gullies running down
       col.push(c.r, c.g, c.b);
     }
   }
@@ -90,7 +90,7 @@ export function mountainSet(low) {
 /** Gives the code-built pillars and arches the same rock. */
 export function rockPillar(group) {
   const rock = rockMaterial();
-  rock.vertexColors = false; rock.color.set(0xb5785a);
+  rock.vertexColors = false; rock.color.set(0x9a948e);
   group.traverse((o) => { if (o.isMesh && o.material.color?.getHex() !== 0x3aa84a) o.material = rock; });
 }
 
@@ -103,6 +103,70 @@ export function houses(I, x, z, rand) {
     I.add('house', HOUSE.wall, HOUSE.mat, at(s * 0.4, s * 0.8), rand() < 0.5 ? 0xf2e6d0 : 0xe0b890);
     I.add('roof', HOUSE.roof, HOUSE.mat, at(s * 1.1, s), rand() < 0.6 ? 0xb8402e : 0x7a3a30);
   }
+}
+
+// ---- a glossy toy jet --------------------------------------------------------------------------------------------------
+
+/** What the metal mirrors: a small painted sky (blue above, warm horizon, dark sea). */
+export function skyEnvironment(renderer) {
+  const tex = canvas(256, (g, s) => {
+    const gr = g.createLinearGradient(0, 0, 0, s);
+    gr.addColorStop(0, '#4f7ec4'); gr.addColorStop(0.45, '#ffe6c8'); gr.addColorStop(0.52, '#c98d6a'); gr.addColorStop(1, '#14384a');
+    g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    soft(g, s * 0.7, s * 0.32, 30, '255,255,255', 1);
+  });
+  tex.mapping = THREE.EquirectangularReflectionMapping;
+  const pm = new THREE.PMREMGenerator(renderer);
+  const out = pm.fromEquirectangular(tex).texture;
+  pm.dispose(); tex.dispose();
+  return out;
+}
+
+const metal = (color, env, extra) => new THREE.MeshStandardMaterial({ color, metalness: 0.55, roughness: 0.3, envMap: env, envMapIntensity: 1.1, ...extra });
+
+/** Gives an existing code-built plane the same shine. */
+export function shine(model, env) {
+  const made = new Map();
+  model.root.traverse((o) => {
+    const m = o.material;
+    if (!o.isMesh || !m?.isMeshLambertMaterial || m.transparent) return;
+    if (!made.has(m)) made.set(m, metal(m.color.getHex(), env, { emissive: m.emissive.getHex(), emissiveIntensity: m.emissiveIntensity }));
+    o.material = made.get(m);
+  });
+  return model;
+}
+
+/** The player's plane on the rich course: a sleek red and white jet with twin engines. No weapons. */
+export function toyJet(env) {
+  const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
+  const white = metal(0xe9edf2, env); const red = metal(0xd8262a, env); const darkMetal = metal(0x3a3f4a, env, { roughness: 0.45 });
+  const glass = metal(0x1c4f78, env, { metalness: 0.9, roughness: 0.08 });
+  const add = (geo, mat, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); body.add(o); return o; };
+  // fuselage: turned from a profile, nose towards -z
+  const profile = [[0.001, -3.1], [0.16, -2.7], [0.34, -1.9], [0.5, -0.7], [0.56, 0.5], [0.5, 1.5], [0.38, 2.0]].map(([r, y]) => new THREE.Vector2(r, y));
+  add(new THREE.LatheGeometry(profile, 20).rotateX(Math.PI / 2), white).scale.set(1, 0.82, 1);
+  add(new THREE.SphereGeometry(0.38, 16, 12), glass, 0, 0.34, -1.15).scale.set(0.85, 0.75, 2.2);
+  const flat = (points, depth, mat) => {
+    const sh = new THREE.Shape(); points.forEach(([x, z], i) => (i ? sh.lineTo(x, z) : sh.moveTo(x, z)));
+    return new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 1 }).rotateX(Math.PI / 2), mat);
+  };
+  for (const s of [-1, 1]) {
+    const wing = flat([[0, -0.9], [2.8 * s, 0.75], [2.8 * s, 1.25], [0.9 * s, 1.15], [0, 1.35]], 0.08, white); wing.position.y = 0.02; body.add(wing);
+    const stripe = flat([[1.75 * s, 0.15], [2.25 * s, 0.45], [2.25 * s, 1.16], [1.75 * s, 1.13]], 0.02, red); stripe.position.y = 0.08; body.add(stripe);
+    const tail = flat([[0.3 * s, 1.35], [1.45 * s, 2.2], [1.45 * s, 2.5], [0.3 * s, 2.25]], 0.06, red); tail.position.y = 0.02; body.add(tail);
+    const sh = new THREE.Shape(); sh.moveTo(0, 0); sh.lineTo(0.9, 0); sh.lineTo(1.15, 1.15); sh.lineTo(0.78, 1.15);
+    const fin = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.07, bevelEnabled: false }).rotateY(-Math.PI / 2), red);
+    fin.position.set(0.36 * s, 0.25, 1.1); fin.rotation.z = -0.3 * s; body.add(fin);
+    add(new THREE.CylinderGeometry(0.27, 0.32, 0.8, 16, 1, true).rotateX(Math.PI / 2), darkMetal, 0.3 * s, -0.02, 2.2);
+    add(new THREE.CircleGeometry(0.24, 16), new THREE.MeshBasicMaterial({ color: 0xffb45a }), 0.3 * s, -0.02, 2.45);
+    add(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshBasicMaterial({ color: s < 0 ? 0xff3a3a : 0x3aff7a }), 2.82 * s, 0, 1.0);
+  }
+  // the boost flame behind both engines
+  const flame = new THREE.Group();
+  const fire = new THREE.MeshBasicMaterial({ color: 0xffa23a, transparent: true, opacity: 0.85, depthWrite: false, blending: THREE.AdditiveBlending });
+  for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 1.7, 12).rotateX(Math.PI / 2), fire); c.position.set(0.3 * s, -0.02, 0.85); flame.add(c); }
+  flame.position.z = 2.45; flame.visible = false; body.add(flame);
+  return { root, body, prop: null, flame, kind: 'jet' };
 }
 
 // ---- the sea ----------------------------------------------------------------------------------------------------------
@@ -122,11 +186,11 @@ float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
 vec2 wave(vec2 p, vec2 d, float k, float speed, float a) { return d * cos(dot(p, d) * k + time * speed) * a * k; }
 void main() {
   // bend the waves with slow noise, so they do not run in straight stripes
-  vec2 p = vW.xz + 9.0 * vec2(vn(vW.xz * 0.045 + time * 0.08), vn(vW.xz * 0.045 + 7.3 - time * 0.06));
+  vec2 p = vW.xz + 22.0 * vec2(vn(vW.xz * 0.045 + time * 0.08), vn(vW.xz * 0.045 + 7.3 - time * 0.06));
   float dist = length(cameraPosition - vW);
   vec2 s = wave(p, vec2(0.8, 0.6), 0.11, 1.3, 0.55) + wave(p, vec2(-0.5, 0.87), 0.23, 1.9, 0.28)
          + wave(p, vec2(0.98, -0.2), 0.47, 2.6, 0.13) + wave(p, vec2(-0.87, -0.5), 0.93, 3.4, 0.06);
-  s *= 1.0 / (1.0 + dist * 0.004); // calmer far away, so it does not sparkle into noise
+  s *= 1.35 / (1.0 + dist * 0.006); // calmer far away, so it does not sparkle into noise
   vec3 n = normalize(vec3(-s.x, 1.0, -s.y));
   vec3 v = normalize(cameraPosition - vW);
   vec3 r = reflect(-v, n);
@@ -145,7 +209,7 @@ export function makeWater(fog) {
   const mat = new THREE.ShaderMaterial({
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
-    uniforms: { time: { value: 0 }, fogNear: { value: fog.near }, fogFar: { value: fog.far }, fogColor: { value: fog.color.clone() }, deep: c(0x0d5b78), skyLow: c(0xffb987), skyHigh: c(0x6a78c8), sunColor: c(0xffd9a0), sunDir: { value: SUN_DIR.clone() } },
+    uniforms: { time: { value: 0 }, fogNear: { value: fog.near }, fogFar: { value: fog.far }, fogColor: { value: fog.color.clone() }, deep: c(0x06506e), skyLow: c(0xf2c9a8), skyHigh: c(0x4f7ec4), sunColor: c(0xffd9a0), sunDir: { value: SUN_DIR.clone() } },
   });
   return new THREE.Mesh(new THREE.CircleGeometry(1400, 48).rotateX(-Math.PI / 2), mat);
 }

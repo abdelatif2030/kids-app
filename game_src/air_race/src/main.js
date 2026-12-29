@@ -4,7 +4,7 @@
 // floating rings, under bridges and around rock pillars, against three rival planes. Drag to steer, rings charge the
 // boost. No network, no links, no ads, no tracking. Everything drawn and played from code.
 import { freeTree } from '../../cozy_kit/free3d.js';
-import { SUN_DIR, mountainSet, rockPillar, houses, makeWater, sunGlow, addClouds, speedLines } from './rich.js';
+import { SUN_DIR, mountainSet, rockPillar, houses, makeWater, sunGlow, toyJet, shine, skyEnvironment, addClouds, speedLines } from './rich.js';
 import * as THREE from 'three';
 import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave, postcards } from './sim.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
@@ -156,7 +156,7 @@ class Game {
     const look = COURSE_LOOK[i] || COURSE_LOOK[0]; // Sweep C per-course grade
     const rich = (this.rich = i === 0); // the richer look, on trial on the first course
     s.fog = new THREE.Fog(look.fog, 160, 760);
-    if (rich) { s.fog.color.set(0xeaa080); s.fog.near = 100; s.fog.far = 660; } // warm haze
+    if (rich) { s.fog.color.set(0xd6b2a6); s.fog.near = 100; s.fog.far = 660; } // warm haze
     this.speedLines?.removeFromParent();
     this.speedLines = null;
     this.gradeEl?.remove();
@@ -327,15 +327,19 @@ class Game {
     const dashM = new THREE.MeshBasicMaterial({ color: 0xffe07a, transparent: true, opacity: 0.9 });
     for (let k = 0; k < 14; k++) { const d = new THREE.Mesh(dashG, dashM); s.add(d); this.guide.push(d); }
     // planes
+    this.env?.dispose();
+    this.env = this.rich ? skyEnvironment(this.renderer) : null;
     this.planeModels = race.planes.map((p) => {
-      const P = this.planePics;
+      const P = this.rich ? null : this.planePics; // the rich course flies real 3D planes, shining in the evening sun
       const key = { player: 'plane_01', racer: 'plane_02', jet: 'plane_09', biplane: 'plane_03' }[p.id] || 'plane_04';
       let m;
       if (P && P[key]) {
         // the painted plane (seen from behind), always facing the camera
         m = makeBillboardVehicle(THREE, { c: P[key] }, 3.6);
         m.body = { rotation: { set() {} } }; m.prop = null; m.flame = { visible: false, scale: { set() {}, setScalar() {} } };
-      } else m = makePlane(p.id);
+      } else if (this.rich) m = p.id === 'player' ? toyJet(this.env) : shine(makePlane(p.id), this.env);
+      else m = makePlane(p.id);
+      if (this.rich) m.root.scale.setScalar(p.id === 'player' ? 1.45 : 1.2); // drawn larger than the flat pictures needed
       s.add(m.root);
       return m;
     });
