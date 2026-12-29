@@ -24,6 +24,8 @@ export class Sound extends SynthBase {
     this._amb = setInterval(() => this._ambience(id), 650);
   }
 
+  dispose() { clearInterval(this._amb); super.dispose(); } // the ambience timer kept the closed game in memory
+
   _ambience(id) {
     const c = this.ctx; if (!c || c.state !== 'running' || this.muted) return;
     const t = c.currentTime; const r = Math.random();

@@ -249,7 +249,7 @@ class World {
       if (msg.type === 'goto') { const to = LEVELS[Number(msg.level)]; if (to) { this._close(); this._open(to); } return; }
       if (msg.type === 'speak') return; // no voice in this world
     };
-    this.game = { level, box, api: level.start(box, cfg, post) };
+    this.game = { level, box, api: level.start(box, { ...cfg, inWorld: true }, post) }; // the world keeps the music when a room closes
     // Phase 2H: the door into the second layer, shown inside the room itself.
     const def = deepFor(level.id);
     if (def) {
@@ -375,7 +375,7 @@ class World {
     window.__gameBack = null;
     if (this.game) { try { this.game.api.dispose(); } catch (_) { /* fine */ } }
     this.voice.dispose();
-    music.stopAmbient(); this.ro.disconnect(); this.root.remove();
+    music.release(); this.ro.disconnect(); this.root.remove();
   }
 }
 

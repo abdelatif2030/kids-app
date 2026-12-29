@@ -28,7 +28,8 @@ class GirlsMusic {
         const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
         this.ctx = new AC();
         this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.9; this.master.connect(this.ctx.destination);
-        document.addEventListener('visibilitychange', () => { if (document.hidden) this.pauseAmbient(); else if (this.mode !== 'off') this.ambient(this.mode); });
+        this._onVis = () => { if (document.hidden) this.pauseAmbient(); else if (this.mode !== 'off') this.ambient(this.mode); };
+        document.addEventListener('visibilitychange', this._onVis);
       }
       if (this.ctx.state === 'suspended') this.ctx.resume();
       this._load();
@@ -144,6 +145,14 @@ class GirlsMusic {
 
   pauseAmbient() { if (this.timer) { clearInterval(this.timer); this.timer = null; } if (this.lull) { try { this.lull.pause(); } catch (_) { /* fine */ } } }
   stopAmbient() { this.mode = 'off'; this.pauseAmbient(); }
+
+  /** The game is closed: give the audio context back (a phone allows only a few). The next tap makes a new one. */
+  release() {
+    this.stopAmbient(); this.lull = null;
+    if (this._onVis) document.removeEventListener('visibilitychange', this._onVis);
+    if (this.ctx) { try { this.ctx.close(); } catch (_) { /* fine */ } }
+    this.ctx = null; this.master = null; this.bufs = {}; this.loading = false;
+  }
 }
 
 export const music = new GirlsMusic();

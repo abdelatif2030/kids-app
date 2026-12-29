@@ -227,5 +227,5 @@ class Game {
 
 export function start(el, config, post) {
   const g = new Game(el, config || {}, post);
-  return { dispose: () => g.dispose(), pause: () => g.pause() };
+  return { dispose: () => { g.dispose(); if (!config?.inWorld) music.release(); }, pause: () => g.pause() };
 }

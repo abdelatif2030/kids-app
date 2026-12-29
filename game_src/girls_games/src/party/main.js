@@ -1,3 +1,4 @@
+import { music } from '../kit/music.js';
 // «الحفلة الكبيرة» — the sixth level of Princess World (owner 2026-11-22: ONE deep game where the levels feed each other).
 // Everything the child grew, baked, styled and cared for in the other five levels waits here in her BAG. She decorates a ballroom:
 // flowers into the vases, cupcakes onto the plates, her animal friends come as guests, the princess shows her best look and hairdo.
@@ -178,5 +179,5 @@ class Game {
 
 export function start(el, config, post) {
   const g = new Game(el, config || {}, post);
-  return { dispose: () => g.dispose(), pause: () => g.pause() };
+  return { dispose: () => { g.dispose(); if (!config?.inWorld) music.release(); }, pause: () => g.pause() };
 }

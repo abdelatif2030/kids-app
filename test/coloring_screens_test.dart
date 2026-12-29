@@ -1,3 +1,4 @@
+import 'package:kids_app/coloring/coloring_books.dart';
 import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
@@ -339,4 +340,22 @@ Future<Uint8List> _compose(ColoringPainter p) async {
   final img = await recorder.endRecording().toImage(p.art.width, p.art.height);
   final data = await img.toByteData(format: ImageByteFormat.rawRgba);
   return data!.buffer.asUint8List();
+
+  for (final size in const [Size(844, 390), Size(932, 430), Size(1366, 1024), Size(1536, 760), Size(390, 844)]) {
+    testWidgets('books: the whole cover is on screen and nothing is left empty at ${size.width}x${size.height}', (t) async {
+      t.view.physicalSize = size;
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      SharedPreferences.setMockInitialValues({});
+      await t.pumpWidget(const MaterialApp(home: ColoringBooksScreen(child: _kid)));
+      await t.pumpAndSettle();
+      final book = kColoringBooks.first.id;
+      final card = t.getRect(find.byKey(ValueKey('book_$book')));
+      final cover = t.getRect(find.byKey(ValueKey('book_cover_$book')));
+      expect(card.bottom, lessThanOrEqualTo(size.height));
+      expect(cover.height, greaterThanOrEqualTo(150 - 0.5));
+      expect(card.bottom - cover.bottom, lessThanOrEqualTo(68));
+      expect(t.takeException(), isNull);
+    });
+  }
 }

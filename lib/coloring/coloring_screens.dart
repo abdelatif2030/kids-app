@@ -1,5 +1,6 @@
 import '../design/app_logo.dart';
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -198,14 +199,22 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
       body: Column(children: [
         if (present.length > 1) _groups(present),
         Expanded(child: LayoutBuilder(builder: (context, box) {
-        final cols = columnsFor(box.maxWidth - DS.s16 * 2, minTileWidth: 180, maxColumns: 5);
+        // The card is sized from the screen: the whole cover is visible without scrolling and no white space is left
+        // under the title, on a sideways phone and on a big screen alike.
+        const logoBand = 40.0, titleHeight = 64.0, border = 4.0;
+        final width = box.maxWidth - DS.s16 * 2;
+        final coverRoom = (box.maxHeight - DS.s16 * 2 - logoBand - titleHeight - border).clamp(150.0, 420.0);
+        final ideal = math.max(150.0, coverRoom * 0.75);
+        final cols = ((width + DS.s16) / (ideal + DS.s16)).floor().clamp(2, 8);
+        final tile = (width - DS.s16 * (cols - 1)) / cols;
+        final cardHeight = logoBand + math.min(tile * 4 / 3, coverRoom) + titleHeight + border;
         if (books.isEmpty) {
           return Center(child: Text(tr2('لا توجد كتب بعد', 'No books yet'), style: DS.heading));
         }
         return GridView.builder(
           key: ValueKey('books_${_group.name}'),
           padding: const EdgeInsets.all(DS.s16),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: DS.s16, mainAxisSpacing: DS.s16, childAspectRatio: 0.46),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: cols, crossAxisSpacing: DS.s16, mainAxisSpacing: DS.s16, mainAxisExtent: cardHeight),
           itemCount: books.length,
           itemBuilder: (_, i) {
             final b = books[i];
@@ -223,15 +232,16 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
                   // The logo sits on a purple band so it is always clear, then the WHOLE cover (never cropped), then the title.
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: DS.s8),
+                    height: logoBand,
                     decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF8A5CFF), DS.primary])),
-                    child: Center(child: AppLogo(width: 104, key: ValueKey('book_logo_${b.id}'))),
-                  ),
-                  AspectRatio(
-                    aspectRatio: 720 / 960,
-                    child: ExcludeSemantics(child: Image.asset(b.bannerAsset, fit: BoxFit.cover, width: double.infinity, errorBuilder: (_, _, _) => _artFallback())),
+                    child: Center(child: FittedBox(child: AppLogo(width: 80, key: ValueKey('book_logo_${b.id}')))),
                   ),
                   Expanded(
+                    child: ExcludeSemantics(child: Image.asset(b.bannerAsset, key: ValueKey('book_cover_${b.id}'), fit: BoxFit.contain, width: double.infinity, errorBuilder: (_, _, _) => _artFallback())),
+                  ),
+                  SizedBox(
+                    height: titleHeight,
+                    width: double.infinity,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: DS.s8, vertical: DS.s4),
                       child: FittedBox(
