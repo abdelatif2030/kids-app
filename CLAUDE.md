@@ -24,6 +24,9 @@ Mini-school plan (user asked for all of it; built in this order on branch featur
 A. Subjects/curriculum, B. weekly plan + parent notes, C. drawing, D. letters/words + math games, E. UI polish: all built (see Status).
 F. Teachers/accounts: BUILT on branch feature/teachers (user approved the safe design and Firebase, and the packages firebase_core, firebase_auth, cloud_firestore; NO analytics package). Switched off until the user creates a Firebase project (docs/teachers-setup.md, firestore.rules); `kFirebaseEnabled` in lib/firebase_config.dart is false. Safety design: only parents register/book, inside Parent settings behind the PIN; no chat or messaging; teachers are approved by the owner in the Firebase console (status pending -> approved) and a teacher can never approve themselves; lesson links must be https and are shown to the parent to copy (no url_launcher, no external link from child screens); no child data except an optional age on a request. Paid plans (free plan first) are not built.
 
+## Game quality
+- Every game is judged by docs/GAME_QUALITY_STANDARD.md (draft until the owner approves it).
+
 ## Apple review rules (non-negotiable; docs/APPLE_REVIEW_RULES.md, guard test test/apple_review_test.dart)
 - Paid subscriptions inside the app: Apple In-App Purchase ONLY (never Stripe, MyFatoorah, Moyasar, PayPal, Fawry...). A paywall needs Restore purchases, price/period/auto-renew text and links to privacy + terms (`LegalLinks`).
 - Every sign-up/sign-in/paywall screen shows the privacy and terms links; the user can delete the account inside the app (Parent settings -> Privacy and data).

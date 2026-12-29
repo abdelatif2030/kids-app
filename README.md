@@ -38,6 +38,8 @@ Later the same day:
 French ranked voices are complete: 5,243 of 5,243 (273 corrected clips from the partner, 2026-12-29).
 
 After v59 (v60): bigger touch targets (air race, moto race, the learning home), a darker backdrop for the jungle relic album, textured ground and round sand patches in the dinosaur game, carved stone wall tops in the temple game. All 67 fun games were played automatically for 35 s each with no script errors.
+v61: original pictures for Hop World, Sky Jumper, the hockey rink and the street football cover (the old ones looked like other brands, docs/GAME_AUDIT.md); French ranked word clips 0047-0319 re-recorded by Instinct; game quality standard and a 15-game audit in docs.
+
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
 
