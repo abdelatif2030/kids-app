@@ -89,11 +89,16 @@ export function loadViews(base) {
     const im = new Image();
     // the right sixth is faded over the left edge, so the view repeats sideways with no seam and no mirror image
     im.onload = () => {
-      const h = im.naturalHeight; const o = Math.round(im.naturalWidth / 6); const w = im.naturalWidth - o;
+      // the left part of the hills picture has no landmark: mirrored in front of it, the strip is wider than a phone screen,
+      // so one windmill is never seen twice
+      const h = im.naturalHeight; const o = Math.round(im.naturalWidth / 6); const left = n === 'hills' ? Math.round(im.naturalWidth * 0.55) : 0;
+      const long = document.createElement('canvas'); long.width = left + im.naturalWidth; long.height = h; const l = long.getContext('2d');
+      l.drawImage(im, left, 0); if (left) { l.translate(left, 0); l.scale(-1, 1); l.drawImage(im, 0, 0, left, h, 0, 0, left, h); }
+      const w = long.width - o;
       const tile = document.createElement('canvas'); tile.width = w; tile.height = h; const g = tile.getContext('2d');
-      g.drawImage(im, 0, 0, w, h, 0, 0, w, h);
+      g.drawImage(long, 0, 0, w, h, 0, 0, w, h);
       const end = document.createElement('canvas'); end.width = o; end.height = h; const e = end.getContext('2d');
-      e.drawImage(im, w, 0, o, h, 0, 0, o, h);
+      e.drawImage(long, w, 0, o, h, 0, 0, o, h);
       const fade = e.createLinearGradient(0, 0, o, 0); fade.addColorStop(0, '#000'); fade.addColorStop(1, 'rgba(0,0,0,0)');
       e.globalCompositeOperation = 'destination-in'; e.fillStyle = fade; e.fillRect(0, 0, o, h);
       g.drawImage(end, 0, 0); VIEWS[n] = tile;

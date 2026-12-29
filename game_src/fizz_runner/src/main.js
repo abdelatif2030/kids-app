@@ -54,6 +54,7 @@ class Sound extends SynthBase {
   setMode(on) { if (!on) { this.setBed(null); this.setTune(null); return; } this.setBed('wind'); this.setTune({ tempo: 140, beats: 16, wave: 'square', vol: 0.045, notes: [[0, 64, 1], [1, 67, 1], [2, 71, 1], [3, 67, 1], [4, 62, 1], [5, 66, 1], [6, 69, 1], [7, 66, 1], [8, 60, 1], [9, 64, 1], [10, 67, 1], [11, 72, 1], [12, 71, 1], [13, 67, 1], [14, 64, 2], [0, 40, 2], [4, 38, 2], [8, 36, 2], [12, 43, 2]] }); }
 }
 
+const VERGE = 24; // metres after which the verge repeats
 const geo = { sphere: new THREE.SphereGeometry(0.5, 14, 10), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 14), box: new THREE.BoxGeometry(1, 1, 1), cone: new THREE.ConeGeometry(0.5, 1, 10) };
 const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
@@ -181,7 +182,28 @@ class Game {
       else { g.add(mesh(geo.box, M(col), 0, hgt / 2, 0, 8, hgt, 8)); for (let w = 0; w < 4; w++) g.add(mesh(geo.box, M(0x9ad8ff, 0x305070), 0, 2 + w * 3.2, 4.05, 6, 1.6, 0.1)); if (i % 4 === 0) g.add(mesh(geo.cyl, M(0x6a4a2a), 6, 1.5, 6, 0.5, 3, 0.5), mesh(geo.sphere, M(0x3aa84a), 6, 4, 6, 3, 3, 3)); }
       this.scene.add(g); (side ? this.sideR : this.sideL).push({ m: g });
     }
+    this._verge(envId);
     this.hemi.color.set(envId === 'bonus' ? 0xc8a8ff : 0xffffff);
+  }
+
+  /** Low things on both verges (trees, bushes, flowers) so the sides are not one flat colour. Low on purpose: the
+   *  painted backdrop must stay in view. One merged group repeating every VERGE metres, slid along with the hero. */
+  _verge(envId) {
+    if (this.verge) { this.scene.remove(this.verge); this.verge.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+    const g = (this.verge = new THREE.Group());
+    const rnd = (n) => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v); };
+    const sea = envId === 'seaside', bonus = envId === 'bonus';
+    const leaf = [M(bonus ? 0xff6aa8 : 0x3a9a3a), M(bonus ? 0x5ae8ff : 0x57b847), M(bonus ? 0xffe04a : 0x2f8a46)];
+    const trunk = M(0x8a5a32), petals = [M(0xffffff), M(0xffd23a), M(0xff7aa8)], stone = M(0xb8b4aa), red = M(0xe8483a);
+    for (let k = 0; k < 14; k++) for (const d of [-1, 1]) for (let i = 0; i < 11; i++) {
+      const n = i * 2 + (d > 0 ? 1 : 0) + k * 22, x = d * (10.2 + rnd(n) * 11), z = k * VERGE + rnd(n + 30) * VERGE, r = 0.6 + rnd(n + 60) * 0.5;
+      if (sea) { g.add(i % 3 ? mesh(geo.sphere, stone, x, 0, z, r * 1.6, r, r * 1.3) : mesh(geo.sphere, i % 2 ? red : petals[0], x, 0.1, z, 0.9, 0.9, 0.9)); continue; }
+      if (i % 3 === 0) g.add(mesh(geo.cyl, trunk, x, 0.6, z, 0.35, 1.4, 0.35), mesh(geo.sphere, leaf[n % 3], x, 1.9, z, r * 2.6, r * 2.3, r * 2.6));
+      else if (i % 3 === 1) g.add(mesh(geo.sphere, leaf[(n + 1) % 3], x, 0.1, z, r * 2, r * 1.3, r * 2), mesh(geo.sphere, leaf[n % 3], x + r, 0, z + r * 0.6, r * 1.3, r, r * 1.3));
+      else for (let f = 0; f < 5; f++) g.add(mesh(geo.sphere, petals[(n + f) % 3], x + rnd(n + f) * 2 - 1, -0.1, z + rnd(n + f + 9) * 2 - 1, 0.55, 0.36, 0.55));
+    }
+    bakeStatic(g);
+    this.scene.add(g);
   }
 
   _resize() { const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight; this.u = Math.min(this.cw, this.ch) / 100; this.root.style.setProperty('--u', `${this.u}px`); this.renderer.setSize(this.cw, this.ch, false); this.camera.aspect = this.cw / this.ch; this.camera.fov = this.cw < this.ch ? 74 : 58; this.camera.updateProjectionMatrix(); }
@@ -341,6 +363,7 @@ class Game {
     this.sideL.forEach((b, i) => { const z = Math.floor((zr - 20) / (step * 1.8)) * (step * 1.8) + i * step * 1.8 / 1; b.m.position.set(-11 - (i % 3) * 0.6, 0, z); });
     this.sideR.forEach((b, i) => { const z = Math.floor((zr - 20) / (step * 1.8)) * (step * 1.8) + i * step * 1.8 / 1 + 7; b.m.position.set(11 + (i % 3) * 0.6, 0, z); });
     this.laneG.position.z = Math.floor((zr - 6) / 6) * 6;
+    if (this.verge) this.verge.position.z = (Math.floor(zr / VERGE) - 1) * VERGE;
     this.road.position.set(0, -0.1, zr + 150);
     for (const w of this.walks) w.position.z = zr + 150;
     // camera follows, with a little shake on crashes and a wider view at speed
