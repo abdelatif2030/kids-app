@@ -31,6 +31,7 @@ const List<String> _graphicsCredits = [
   '3D engine: three.js. Copyright 2010-2024 Three.js Authors. MIT License.',
   '3D vehicle models: Car Kit by Kenney (kenney.nl). CC0 1.0.',
   '3D animals, fish and robot: Quaternius (quaternius.com). CC0 1.0.',
+  '3D child characters: KayKit Adventurers by Kay Lousberg (kaylousberg.com). CC0 1.0.',
 ];
 
 const List<String> _voiceCredits = [

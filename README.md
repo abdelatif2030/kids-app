@@ -42,6 +42,8 @@ v61: original pictures for Hop World, Sky Jumper, the hockey rink and the street
 
 v62: the painted title pictures now show in the games that were hiding them (assets/games/menubg.js); bigger on-screen text in the race, bakery, golden tail and cloud games; clearer sea enemies, carnival karts, locked courses, swim map, level-complete title and counting cards.
 
+v63: better menus on small phones (motorbike race, reef fort, beach cars, bakery), the locked-track message no longer covers the carnival title, and KayKit is listed in the credits screen.
+
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
 
