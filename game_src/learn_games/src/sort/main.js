@@ -300,7 +300,7 @@ class Game {
       if ((e.key === 'Enter' || e.key === ' ') && this.focus != null) { e.preventDefault(); this._fly(this.focus); }
     };
     window.addEventListener('keydown', this._onKey);
-    idleHint(this.sh.root, () => (this.mode === 'wait' && !this.drag ? screenPoints(this.camera, [this.itemHit, ...this.baskets.map((b) => b.g)], THREE.Vector3) : []));
+    this._stopHint = idleHint(this.sh.root, () => (this.mode === 'wait' && !this.drag ? screenPoints(this.camera, [this.itemHit, ...this.baskets.map((b) => b.g)], THREE.Vector3) : []));
   }
 
   // ---- flow ---------------------------------------------------------------------------------------------------------
@@ -496,6 +496,7 @@ class Game {
   pause() { this.sh.pause(); }
 
   dispose() {
+    this._stopHint?.(); // the hint's timer would keep the whole closed game in memory
     cancelAnimationFrame(this._raf);
     window.removeEventListener('keydown', this._onKey);
     this.renderer.dispose();

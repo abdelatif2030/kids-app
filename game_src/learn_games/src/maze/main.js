@@ -272,7 +272,7 @@ class Game {
   _bind() {
     const root = this.sh.root;
     // every open way from where the mouse stands (never only the right one)
-    idleHint(root, () => (this.mode === 'play' && this.set ? screenPoints(this.camera, this.set.maze.exits(this.set.x, this.set.y).map((d) => this.cell(this.set.x + DX[d], this.set.y + DY[d])), THREE.Vector3) : []));
+    this._stopHint = idleHint(root, () => (this.mode === 'play' && this.set ? screenPoints(this.camera, this.set.maze.exits(this.set.x, this.set.y).map((d) => this.cell(this.set.x + DX[d], this.set.y + DY[d])), THREE.Vector3) : []));
     let start = null;
     root.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button') || e.target.closest('.lk-dim')) return;
@@ -498,6 +498,7 @@ class Game {
   pause() { this.sh.pause(); }
 
   dispose() {
+    this._stopHint?.(); // the hint's timer would keep the whole closed game in memory
     cancelAnimationFrame(this._raf);
     window.removeEventListener('keydown', this._onKey);
     this.renderer.dispose();

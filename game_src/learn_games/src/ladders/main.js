@@ -267,7 +267,7 @@ class Game {
     });
     this._onKey = (e) => { if ((e.key === 'Enter' || e.key === ' ') && this.mode === 'wait') { e.preventDefault(); this._roll(); } };
     window.addEventListener('keydown', this._onKey);
-    idleHint(this.sh.root, () => (this.mode === 'wait' ? screenPoints(this.camera, [this.die], THREE.Vector3) : []));
+    this._stopHint = idleHint(this.sh.root, () => (this.mode === 'wait' ? screenPoints(this.camera, [this.die], THREE.Vector3) : []));
   }
 
   // ---- flow ---------------------------------------------------------------------------------------------------------
@@ -442,6 +442,7 @@ class Game {
   pause() { this.sh.pause(); }
 
   dispose() {
+    this._stopHint?.(); // the hint's timer would keep the whole closed game in memory
     cancelAnimationFrame(this._raf);
     window.removeEventListener('keydown', this._onKey);
     this.renderer.dispose();
