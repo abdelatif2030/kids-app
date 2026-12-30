@@ -1,8 +1,9 @@
 // «مزرعة المريخ» — Mars Farm Colony. Entry: window.MarsFarm.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// Isometric farming and colony building. Logic lives in sim.js, drawing in draw.js, sound in audio.js, texts in i18n.js.
+// Isometric farming and colony building. Logic lives in sim.js, the 3D island in world3d.js, signs and sky in draw.js, sound in audio.js, texts in i18n.js.
 import { Colony, GRID, REGIONS, CROPS, BUILD, LEVELS, ITEMS, MAX_LEVEL, HQ, regionOf, levelBonus, isSave, normalizeSave, RESEARCH, clampCamera } from './sim.js';
 import { drawWorld, sp, isTall } from './draw.js';
+import { MarsView } from './world3d.js';
 import { Sound } from './audio.js';
 import { I, EMOJI, LEVEL_TITLES, RESEARCH_TEXT, nm, lt, taskText, unlockText, REGION_NAMES } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
@@ -66,7 +67,12 @@ class Game {
     if (!document.getElementById('mf-style')) document.head.append(h('style', { id: 'mf-style' }, css('mf', '#ff8a4a', '#a8381a', '#ffe08a') + EXTRA));
     this.root = h('div', { class: 'mf-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
-    this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
+    // three layers: the painted sky, the 3D island, then signs and taps on top
+    const layer = 'position:absolute;inset:0;width:100%;height:100%';
+    this.back = h('canvas', { style: `${layer};pointer-events:none` }); this.bg = this.back.getContext('2d');
+    this.view = new MarsView(); this.view.canvas.style.cssText = `${layer};pointer-events:none`;
+    this.cv = h('canvas', { style: `${layer};touch-action:none` }); this.g = this.cv.getContext('2d');
+    this.root.append(this.back, this.view.canvas, this.cv);
     this.layer = h('div', { class: 'mf-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.fx = []; this.drones = []; this.pods = []; this.parts = []; this.walkers = [];
     this.cam = { x: 0, y: 200, s: 1 }; this.camT = null; this.userCam = false;
@@ -85,7 +91,7 @@ class Game {
     const r = this.el.getBoundingClientRect();
     this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
+    this.cv.width = this.back.width = Math.round(this.cw * this.dpr); this.cv.height = this.back.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
     this.uu = Math.min(this.u, 6.2);
@@ -536,7 +542,7 @@ class Game {
   dispose() {
     this._save(true);
     cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect();
-    document.removeEventListener('visibilitychange', this._onVis); this.root.remove();
+    document.removeEventListener('visibilitychange', this._onVis); this.view.dispose(); this.root.remove();
   }
 }
 
