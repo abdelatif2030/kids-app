@@ -31,3 +31,7 @@ Covered by: fizz_runner streets and runner, mud_trail, nile_boats, nutmeg_rush p
 
 ## Video 0620 (volcano superbike)
 DONE 2026-12-30: moto_race has a seventh road, «وادي البركان»: burning mountain, lava fields, wet black asphalt, rain and sparks; the painted places are back on the horizon of the other six.
+
+## Videos 0624 (snow train) and 0626 (G-wagon), second pass
+DONE 2026-12-30: snow_train line 6 showed a blank screen (the valley floor rose over the line at a bend); all 12 lines checked.
+DONE 2026-12-30: mud_trail grew from 6 to 14 trails with their own skies, English names under the Arabic, and the how-to line no longer covers the star counter.

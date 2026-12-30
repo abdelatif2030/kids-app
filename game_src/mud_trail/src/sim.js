@@ -7,6 +7,14 @@ export const LEVELS = [
   { id: 'misty', ar: 'جبل الضباب', en: 'Misty mountain', len: 820, bends: 1.45, rocks: 24, mud: 14, seed: 41 },
   { id: 'snow', ar: 'ممر التلج', en: 'Snow pass', len: 880, bends: 1.55, rocks: 24, mud: 16, seed: 53 },
   { id: 'peak', ar: 'قمة الغروب', en: 'Sunset peak', len: 960, bends: 1.7, rocks: 28, mud: 18, seed: 67 },
+  { id: 'night', ar: 'غابة الليل', en: 'Night forest', len: 720, bends: 1.2, rocks: 18, mud: 14, seed: 71 },
+  { id: 'blossom', ar: 'وادي الزهور', en: 'Blossom valley', len: 760, bends: 1.35, rocks: 18, mud: 12, seed: 83 },
+  { id: 'canyon', ar: 'الوادي الأحمر', en: 'Red canyon', len: 820, bends: 1.5, rocks: 28, mud: 8, seed: 97 },
+  { id: 'swamp', ar: 'طريق المستنقع', en: 'Swamp road', len: 800, bends: 1.25, rocks: 18, mud: 26, seed: 103 },
+  { id: 'aurora', ar: 'ليلة الشفق', en: 'Aurora night', len: 880, bends: 1.55, rocks: 24, mud: 14, seed: 109 },
+  { id: 'blizzard', ar: 'العاصفة التلجية', en: 'Blizzard', len: 900, bends: 1.6, rocks: 26, mud: 20, seed: 127 },
+  { id: 'meadow', ar: 'مروج الصيف', en: 'Summer meadows', len: 920, bends: 1.75, rocks: 26, mud: 12, seed: 131 },
+  { id: 'festival', ar: 'القمة البنفسجي', en: 'Violet summit', len: 1000, bends: 1.8, rocks: 30, mud: 18, seed: 149 },
 ];
 
 export function random(seed) {

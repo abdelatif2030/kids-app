@@ -25,6 +25,30 @@ export const LOOKS = [
   // sunset on the snowy peak
   { top: 0x2c3a78, mid: 0xc078a0, horizon: 0xffb070, sun: 0xffa860, sunDir: [-0.15, 0.1, 0.98], lightDir: [-0.5, 0.28, 0.82], sunLight: 0xffa878, sunPower: 2.5, hemi: [0xa8a8f0, 0x6a5060, 1.05], clouds: 0.5, cloudColor: 0xff9a90, stars: 0.4,
     mud: [0xd8cce0, 0x8a80a8], bank: [0xece2f2, 0xaca4cc], pine: 0x2a3c50, snowCap: 1, mount: [0xf4d0d8, 0x6a5a88], wet: 0.3, snow: 0.7, fog: [35, 260], grade: { tint: 0xfff0f4, saturation: 1.08, strength: 0.55, exposure: 0.92, rays: 0.9, threshold: 1.25 } },
+  // moonlit forest
+  { top: 0x040a1e, mid: 0x12224a, horizon: 0x2a3c68, sun: 0xe8f0ff, sunDir: [-0.2, 0.3, 0.93], lightDir: [-0.45, 0.55, 0.7], sunLight: 0xa8c0ff, sunPower: 1.9, hemi: [0x6a86c8, 0x182030, 1.15], clouds: 0.2, cloudColor: 0x4a5a90, stars: 1,
+    mud: [0x6a4a38, 0x2c1c14], bank: [0x2c4a44, 0x182c2c], pine: 0x10262a, mount: [0x3a4a78, 0x161e38], wet: 0.8, fog: [40, 240], grade: { tint: 0xffffff, saturation: 1.08, strength: 0.6, exposure: 1.15, rays: 0.4, threshold: 1.2 } },
+  // spring blossom
+  { top: 0x4a90e0, mid: 0xa8d4f8, horizon: 0xfbe4ee, sun: 0xfff0d8, sunDir: [-0.2, 0.3, 0.93], lightDir: [-0.45, 0.55, 0.7], sunLight: 0xfff0e0, sunPower: 2.8, hemi: [0xe0e8ff, 0x6a7a48, 1.05], clouds: 0.5, cloudColor: 0xffffff,
+    mud: [0xa87850, 0x6a4630], bank: [0x88b848, 0x5a8434], pine: 0xe884a8, mount: [0xa8b0c8, 0x667090], wet: 0.4, fog: [55, 300], grade: { tint: 0xffffff, saturation: 1.15, strength: 0.6, exposure: 0.95, rays: 0.4, threshold: 1.2 } },
+  // red rock canyon
+  { top: 0x3a78c8, mid: 0xe8b890, horizon: 0xf6c8a0, sun: 0xffe0b0, sunDir: [-0.2, 0.3, 0.93], lightDir: [-0.45, 0.55, 0.7], sunLight: 0xffd8a8, sunPower: 3.0, hemi: [0xe8d0d0, 0x7a3a24, 0.95], clouds: 0.25, cloudColor: 0xffe8d8,
+    mud: [0xb8603a, 0x7a3420], bank: [0xc86a3c, 0x8e4024], pine: 0x5a6a34, mount: [0xb85a38, 0x6a2818], wet: 0.2, fog: [60, 330], grade: { tint: 0xffffff, saturation: 1.12, strength: 0.6, exposure: 0.92, rays: 0.4, threshold: 1.2 } },
+  // green swamp
+  { top: 0x34463a, mid: 0x7a8c68, horizon: 0xa8b488, sun: 0xe8e8b0, sunDir: [-0.2, 0.3, 0.93], lightDir: [-0.45, 0.55, 0.7], sunLight: 0xd8e0b0, sunPower: 1.6, hemi: [0xb8c8a0, 0x28301c, 1.25], clouds: 0.8, cloudColor: 0xb8c4a0,
+    mud: [0x5a5230, 0x2c2a16], bank: [0x4a6030, 0x2c3c1c], pine: 0x24381c, mount: [0x6a7860, 0x34422c], wet: 1, fog: [22, 160], grade: { tint: 0xffffff, saturation: 1.05, strength: 0.6, exposure: 1.05, rays: 0.4, threshold: 1.2 } },
+  // aurora over the snow
+  { top: 0x020818, mid: 0x0c3048, horizon: 0x2c7468, sun: 0xd0f0ff, sunDir: [-0.2, 0.3, 0.93], lightDir: [-0.45, 0.55, 0.7], sunLight: 0xa0f0d8, sunPower: 1.8, hemi: [0x70e0c0, 0x182438, 1.1], clouds: 0.55, cloudColor: 0x30d898, stars: 1, snow: 0.6, snowCap: 1,
+    mud: [0xc8d8ee, 0x7c8cb4], bank: [0xdce8fa, 0x98accc], pine: 0x14303a, mount: [0xb8e0e8, 0x2c5068], wet: 0.3, fog: [40, 260], grade: { tint: 0xffffff, saturation: 1.15, strength: 0.6, exposure: 1.0, rays: 0.4, threshold: 1.2 } },
+  // blizzard
+  { top: 0x6a7888, mid: 0xa8b4c2, horizon: 0xccd6e0, sun: 0xeef0f8, sunDir: [-0.2, 0.3, 0.93], lightDir: [-0.45, 0.55, 0.7], sunLight: 0xdce4f0, sunPower: 1.4, hemi: [0xd8e0ee, 0x5c6678, 1.25], clouds: 0.9, cloudColor: 0xdce2ea, snow: 1.6, snowCap: 1,
+    mud: [0xd4dee8, 0x8c9cb4], bank: [0xeef2f8, 0xbcc8da], pine: 0x2c3e48, mount: [0xd8e0ea, 0x7c8898], wet: 0.3, fog: [16, 120], grade: { tint: 0xffffff, saturation: 0.92, strength: 0.6, exposure: 0.92, rays: 0.4, threshold: 1.2 } },
+  // summer meadows
+  { top: 0x1a6ad8, mid: 0x6ab8f4, horizon: 0xd0ecff, sun: 0xffffe8, sunDir: [-0.2, 0.3, 0.93], lightDir: [-0.45, 0.55, 0.7], sunLight: 0xfff8e8, sunPower: 3.0, hemi: [0xc8e4ff, 0x4a6a28, 1.0], clouds: 0.55, cloudColor: 0xffffff,
+    mud: [0xc09058, 0x80582c], bank: [0x6cb03c, 0x3c7c28], pine: 0x1c6434, mount: [0x8aa0a8, 0x4a6468], wet: 0.35, fog: [80, 380], grade: { tint: 0xffffff, saturation: 1.18, strength: 0.6, exposure: 0.92, rays: 0.4, threshold: 1.2 } },
+  // violet summit under falling snow
+  { top: 0x14082c, mid: 0x5a2a78, horizon: 0xc870a8, sun: 0xffc8e8, sunDir: [-0.2, 0.3, 0.93], lightDir: [-0.45, 0.55, 0.7], sunLight: 0xe0a0ff, sunPower: 1.9, hemi: [0xb080e0, 0x321a44, 1.1], clouds: 0.4, cloudColor: 0xd070b0, stars: 1, snow: 0.8, snowCap: 1,
+    mud: [0xc0b0d8, 0x74649a], bank: [0xd8c8ec, 0x9884bc], pine: 0x2a1848, mount: [0xe8c0e0, 0x503870], wet: 0.3, fog: [40, 270], grade: { tint: 0xffffff, saturation: 1.18, strength: 0.6, exposure: 0.94, rays: 0.4, threshold: 1.2 } },
 ];
 
 function canvasTex(size, draw, srgb = true) {

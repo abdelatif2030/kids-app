@@ -93,8 +93,11 @@ class Game {
 .mt-dot{width:calc(var(--u)*8);height:calc(var(--u)*8);min-width:34px;min-height:34px;border-radius:50%;border:calc(var(--u)*.5) solid rgba(255,255,255,.4);padding:0;cursor:pointer}
 .mt-dot.on{border-color:#fff;transform:scale(1.18)}
 .mt-root .mt-dim.see{background:linear-gradient(180deg,rgba(5,20,15,0) 30%,rgba(5,20,15,.55));align-items:flex-end}
+/* the how-to line sits under the star counter, not on it */
+.mt-root .mt-hint{top:calc(var(--u)*28)}
+.mt-root .mt-lvs{grid-template-columns:repeat(auto-fit,minmax(calc(var(--u)*17),1fr))}.mt-root .mt-lv{height:auto}
 /* a phone held sideways: the whole menu, start button included, fits without scrolling */
-@media (orientation:landscape) and (max-height:520px){.mt-root{--u:min(.82vmin,6px)}.mt-root .mt-card{width:min(94%,780px);max-width:94%;gap:4px;padding-block:8px}.mt-root .mt-lvs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}.mt-root .mt-car{min-height:34px;padding:2px 0}.mt-root .mt-dot{width:28px;height:28px;min-width:28px;min-height:28px}.mt-root .mt-lv{min-height:0;height:64px}.mt-root .mt-btn{min-height:40px;padding-block:4px}}
+@media (orientation:landscape) and (max-height:520px){.mt-root{--u:min(.82vmin,6px)}.mt-root .mt-card{width:min(94%,780px);max-width:94%;gap:4px;padding-block:8px}.mt-root .mt-lvs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}.mt-root .mt-car{min-height:34px;padding:2px 0}.mt-root .mt-dot{width:28px;height:28px;min-width:28px;min-height:28px}.mt-root .mt-lv{min-height:0;height:auto;padding-block:2px}.mt-root .mt-card{max-height:100%;overflow-y:auto}.mt-root .mt-btn{min-height:40px;padding-block:4px}}
 /* the start button never hides below the fold */
 .mt-root .mt-card>.mt-btn{position:sticky;bottom:0;flex:none;z-index:2}
 `), this.canvas, this.layer);
@@ -194,7 +197,7 @@ class Game {
         h('div', { class: 'mt-lvs' }, LEVELS.map((l, i) => {
           const locked = i >= this.save.unlocked;
           return h('button', { class: `mt-lv${locked ? ' lock' : ''}`, style: i === this.level ? 'outline:3px solid #ffd23a' : '', disabled: locked, onclick: () => { this.level = i; this.showMenu(); } },
-            h('i', {}, locked ? '🔒' : num(i + 1)), name(l), h('span', {}, '★'.repeat(this.save.stars[l.id]) || '·'));
+            h('i', {}, locked ? '🔒' : num(i + 1)), name(l), h('small', { dir: 'ltr', style: 'display:block;font-size:72%;line-height:1.2;opacity:.82;font-weight:700' }, name(l) === l.en ? l.ar : l.en), h('span', {}, '★'.repeat(this.save.stars[l.id]) || '·'));
         })),
         h('button', { class: 'mt-btn', onclick: () => this.start(this.level) }, t('play')))),
     );

@@ -34,9 +34,10 @@ test('a child who never steers still arrives: nothing ends the drive', () => {
 });
 
 test('each trail is its own', () => {
-  assert.equal(new Set(LEVELS.map((l) => l.id)).size, 6);
+  assert.equal(new Set(LEVELS.map((l) => l.id)).size, 14);
+  assert.equal(LEVELS.length, 14);
   const shapes = LEVELS.map((l) => Math.round(centre(l, 300) * 10));
-  assert.equal(new Set(shapes).size, 6);
+  assert.equal(new Set(shapes).size, 14);
 });
 
 test('a damaged save is put right', () => {
