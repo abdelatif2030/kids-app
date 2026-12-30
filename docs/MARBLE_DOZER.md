@@ -8,3 +8,10 @@ A physics puzzle on the third fun page. 2D canvas with a tilted (perspective) lo
 - Tread marks, gold sparks when a marble drops in, "+N" at the gates, banners (LEVEL, AWESOME!, BLUE DONE!), the "DRAG TO DRIVE" hint on level 1.
 - Save per child: unlocked levels and stars (`marble_dozer` key, erased with the child). Code: game_src/marble_dozer (sim.js physics + levels + tests, main.js, audio.js); `npm run build`, `npm test` (9 tests).
 - HONEST LIMITS: the physics is tuned by feel; a simple robot only delivers a few marbles per level, so "every level can be won in time" is NOT proven (the times are generous: +25%). It needs a real touch test. Not tested on a real phone; sound not listened to by a person; landscape phones show the portrait arena in the middle.
+
+## The 3D quarry (2026-12-30)
+The arena is now drawn in 3D (`src/view3d.js`, three.js shared engine); the rules in `sim.js` are unchanged. A gravel quarry with rock banks, a yellow
+bulldozer (rolling tracks, driver with a hard hat, curved blade, exhaust smoke, tread marks and dust), glossy marbles that drop into coloured pits, a tipper
+truck behind each pit that fills up and drives away when its colour is done, tyre bumpers, conveyor belts, and ten Egyptian quarries (one look per level).
+The camera shows the whole quarry, then comes close and follows the bulldozer. References watched first: realistic bulldozer and ball games on YouTube
+(mechanics and staging only, nothing copied). Checked in headless Chrome at 390x844 and 844x390; not tried on a real phone.
