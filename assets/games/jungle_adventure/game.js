@@ -52,6 +52,7 @@
 .ja-card{font-family:inherit;color:#fff;cursor:pointer;width:calc(var(--u)*27);min-height:calc(var(--u)*30);border-radius:calc(var(--u)*4);border:1px solid rgba(255,255,255,.2);background:rgba(22,26,30,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--u)*2.4) calc(var(--u)*1.6);box-sizing:border-box;position:relative}
 .ja-card .ic{font-size:calc(var(--u)*10);line-height:1}
 .ja-card .nm{font-size:calc(var(--u)*4);font-weight:900;text-align:center}
+.ja-card .nm span{font-size:.72em!important}
 .ja-card .gems{display:flex;gap:calc(var(--u)*1)}
 .ja-card.locked{opacity:.55}
 .ja-card .lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*12)}

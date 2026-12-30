@@ -61,7 +61,7 @@ export const CSS = `
 .hf-stars{font-size:calc(var(--u)*10);letter-spacing:calc(var(--u)*1)}
 .hf-stars .off{filter:grayscale(1);opacity:.35}
 .hf-stats{display:flex;gap:calc(var(--u)*3);font-weight:900;font-size:calc(var(--u)*4)}
-.hf-map{display:flex;flex-direction:column;gap:calc(var(--u)*2.4);width:100%}
+.hf-map{display:flex;flex-direction:column;gap:calc(var(--u)*2.4);width:100%;padding-top:calc(var(--u)*7);box-sizing:border-box}
 .hf-node{display:flex;align-items:center;gap:calc(var(--u)*3);background:#eaf8e0;border:calc(var(--u)*.6) solid #6ac84a;border-radius:calc(var(--u)*3);padding:calc(var(--u)*2) calc(var(--u)*3);font-family:inherit;color:#2a3a1a;cursor:pointer;text-align:start}
 .hf-node .n{width:calc(var(--u)*12);height:calc(var(--u)*12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:calc(var(--u)*6);color:#fff;background:linear-gradient(180deg,#8ee06a,#3aa82a);border:calc(var(--u)*.5) solid #fff;flex:none}
 .hf-node .nm{flex:1;font-weight:900;font-size:calc(var(--u)*4.4)}
