@@ -16,6 +16,12 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadSprites, makeSpriteVehicle, loadGLBs, makeModelVehicle } from '../../cozy_kit/art.js';
 import { makeRealCar } from '../../cozy_kit/real_car.js';
 import { calmShake } from '../../cozy_kit/motion.js';
+import { makeDriveWorld } from '../../cozy_kit/drive_world.js';
+import { makeCine } from '../../cozy_kit/cine.js';
+import { makeGtCar } from '../../cozy_kit/gt_car.js';
+
+// stages drawn as a real wet road (the owner's reference films): a misty forest road or a rainy neon city
+const WET = { 0: 'forest', 1: 'forest', 2: 'city', 4: 'city', 6: 'forest', 7: 'forest', 11: 'city' };
 
 const CAR_PICS = ['car_blue', 'car_red', 'car_pink', 'car_orange', 'car_black', 'car_taxi', 'car_sedan_blue', 'car_sedan_green', 'car_police'];
 const HEAVY_PICS = ['car_truck', 'car_van', 'car_bus'];
@@ -877,6 +883,7 @@ class Game {
       { sky: 0x6fc3e8, fog: 0xa8d8e8, sea: 0x1498b8, hemi: 0xffe6bb, hemiI: 1.55, sun: 0xffab60, disc: 0xfff0c0, discY: 44, pano: 2, panoTint: 0xcfeeff, boats: true, lighthouse: true, rocks: true },
     ];
     const t = THEMES[stage] || THEMES[0];
+    if (this._wet(stage)) return;
     this._pano(stage, t.pano || stage + 1, t.panoTint || 0xffffff, (STAGES[stage] && STAGES[stage].motif) || null);
     this.cityOn = !!t.city;
     if (t.city && this.panoMesh) { this.scene.remove(this.panoMesh); this.panoMesh = null; } // a street, not a seaside picture
@@ -900,6 +907,33 @@ class Game {
     if (this.palmsMesh) this.palmsMesh.visible = this.palmsOn;
     if (this.rocksMesh) this.rocksMesh.visible = this.rocksOn;
     if (this.templesMesh) this.templesMesh.visible = this.templesOn;
+  }
+
+  /** Swaps the painted coast for the wet-road world on its stages; returns true when it did. */
+  _wet(stage) {
+    if (this.world) { this.world.dispose(); this.world = null; }
+    const kind = WET[stage];
+    const old = [this.sea, this.sand, this.roadA, this.roadB, this.palmsMesh, this.cloudsMesh, this.rocksMesh, this.templesMesh, this.boatsMesh, this.lighthouse, this.sunDisc, this.sunGlow, this.panoMesh, this.cityGroup, this.stars, this.fanBodyMesh, this.fanHeadMesh, this.boardPostMesh, this.fireflies, ...(this.boards || []), ...(this.birds || [])];
+    if (!this._baseEnv) this._baseEnv = this.scene.environment;
+    if (!kind) {
+      for (const o of [this.sea, this.sand, this.roadA, this.roadB, this.cloudsMesh, this.fanBodyMesh, this.fanHeadMesh, this.boardPostMesh, this.sunGlow, ...(this.boards || []), ...(this.birds || [])]) if (o) o.visible = true;
+      this.scene.environment = this._baseEnv;
+      this.hemi.groundColor.set(0x6a3a2a); this.sun.intensity = 1.4;
+      return false;
+    }
+    if (this.panoMesh) { this.scene.remove(this.panoMesh); this.panoMesh = null; }
+    for (const o of old) if (o) o.visible = false;
+    this.cityOn = false; this.rocksOn = false; this.palmsOn = false; this.boatsOn = false; this.lighthouseOn = false; this.templesOn = false;
+    this.world = makeDriveWorld(this.scene, { kind, half: HALF, bend, bendSlope, lite: this.lite });
+    const L = this.world.look;
+    this.scene.background = new THREE.Color(L.fog);
+    this.scene.fog = new THREE.Fog(L.fog, L.near, L.far);
+    this.scene.environment = this.world.env(this.renderer);
+    this.hemi.color.set(L.hemi); this.hemi.groundColor.set(L.hemiGround); this.hemi.intensity = L.hemiI;
+    this.sun.color.set(L.sun); this.sun.intensity = L.sunI;
+    if (this.cine) this.cine.dispose();
+    this.cine = makeCine(this.renderer, { lite: this.lite, strength: L.bloom, threshold: L.threshold, exposure: L.exposure, saturation: 1.12, rays: 0 });
+    return true;
   }
 
   showMenu() {
@@ -944,8 +978,8 @@ class Game {
     this._clearCars();
     // hero and rival: procedurally modelled REAL-proportioned cars (owner 2026-11-27: not toy models —
     // real car silhouettes, glossy paint, spoked wheels that roll and steer). Pure code, no model files.
-    this.meV = makeRealCar(THREE, { kind: 'sports', color: HERO_COLORS[this.save.color || 0], cartoon: true });
-    this.rivalV = makeRealCar(THREE, { kind: 'sports', color: 0x35a7e8, cartoon: true });
+    this.meV = makeGtCar({ color: HERO_COLORS[this.save.color || 0] });
+    this.rivalV = makeGtCar({ color: 0x1f7ae0 });
     // G3 perf: batch each showcase car's static body parts by material (~25 meshes -> ~7);
     // wheels, brake-light material and lean behaviour are untouched (see mergeLeanByMaterial)
     mergeLeanByMaterial(this.meV.lean);
@@ -961,10 +995,12 @@ class Game {
       this._drawMascot(false);
       const face = new THREE.Mesh(new THREE.CircleGeometry(0.30, 24), new THREE.MeshBasicMaterial({ map: this.mascotTex, transparent: true }));
       face.position.set(0, 1.24, -1.08);
+      face.visible = false;
       face.rotation.y = Math.PI;
       const body = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 8), new THREE.MeshStandardMaterial({ color: 0x35a7e8, roughness: 0.5 }));
       body.position.set(0, 0.97, -1.02);
       body.scale.set(1, 0.75, 0.7);
+      body.visible = false;
       this.meV.lean.add(body); this.meV.lean.add(face);
       this.mascot = face;
     }
@@ -1107,7 +1143,7 @@ class Game {
     this.nitroOrbs = [0, 1, 2].map(() => h('span', { style: 'width:calc(var(--u)*3.4);height:calc(var(--u)*3.4);border-radius:50%;background:#ffe89a;display:inline-block' }));
     this.nitroBtn = h('button', { class: 'sh-big', 'aria-label': I.t('nitro'), onclick: () => this._nitro() }, h('span', { style: 'font-size:calc(var(--u)*8)' }, '⚡'), I.t('nitro'), h('span', { style: 'display:flex;gap:calc(var(--u)*.9);justify-content:center' }, ...this.nitroOrbs));
     this.layer.append(this.countEl, this.hintEl, this.nitroBtn);
-    this.gaugeEl = h('div', { style: 'position:absolute;left:calc(var(--u)*4);bottom:calc(var(--u)*5);width:calc(var(--u)*16);height:calc(var(--u)*16);border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(20,16,40,.55)' }, h('span', { style: 'background:#241f3d;border-radius:50%;width:76%;height:76%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;line-height:1.05' }, this.speedEl, h('span', { style: 'font-size:calc(var(--u)*2.1);opacity:.85' }, I.t('kmh'))));
+    this.gaugeEl = h('div', { style: 'position:absolute;left:calc(var(--u)*4);bottom:calc(var(--u)*5);width:calc(var(--u)*16);height:calc(var(--u)*16);border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(20,16,40,.55)' }, h('span', { style: 'background:#241f3d;border-radius:50%;width:76%;height:76%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center;line-height:1.05' }, this.speedEl, h('span', { style: 'font-size:calc(var(--u)*2.1);opacity:.85' }, I.t('kmh')), (this.gearEl = h('b', { style: 'font-size:calc(var(--u)*2.4);color:#ffb04a' }, ''))));
     this.layer.append(this.gaugeEl);
     this._soundPill();
     if (!document.getElementById('sh-pop-kf')) document.head.append(h('style', { id: 'sh-pop-kf' }, '.sh-pop{position:absolute;top:15%;left:50%;transform:translateX(-50%);font-size:calc(var(--u)*9);font-weight:900;color:#ffd23a;text-shadow:0 2px 0 #b97e10,0 4px 14px rgba(0,0,0,.35);opacity:0;pointer-events:none;z-index:6}.sh-pop.go{animation:sh-pop 1.1s ease-out forwards}@keyframes sh-pop{0%{opacity:0;transform:translateX(-50%) scale(.4)}25%{opacity:1;transform:translateX(-50%) scale(1.25)}70%{opacity:1;transform:translateX(-50%) scale(1)}100%{opacity:0;transform:translateX(-50%) scale(1) translateY(-16px)}}'));
@@ -1214,6 +1250,7 @@ class Game {
       if (hc.pos !== posTxt) { hc.pos = posTxt; this.posEl.textContent = posTxt; }
       const spd = Math.round(r.p.v * 3.6);
       if (hc.spd !== spd) { hc.spd = spd; this.speedEl.textContent = I.num(spd); }
+      if (this.gearEl && hc.gear !== r.p.gear) { hc.gear = r.p.gear; this.gearEl.textContent = `⚙ ${I.num(r.p.gear)}`; }
       const barPct = Math.round(Math.min(1, r.p.z / r.cfg.dist) * 100);
       if (hc.bar !== barPct) { hc.bar = barPct; this.barEl.style.width = `${barPct}%`; }
       const dotPct = Math.round(Math.min(1, r.rival.z / r.cfg.dist) * 96);
@@ -1274,13 +1311,13 @@ class Game {
       const G = this.glbs && this.glbs.sedan ? this.glbs : null;
       { // traffic: the same real-proportioned procedural cars, in street variety
         const carKinds = [
-          { kind: 'sedan', color: 0xffcf3f, cartoon: true, simple: true }, { kind: 'sports', color: 0x4ad08a, cartoon: true, simple: true }, { kind: 'hatch', color: 0xff8ac2, cartoon: true, simple: true },
-          { kind: 'suv', color: 0xf5f0e6, cartoon: true, simple: true }, { kind: 'sedan', color: 0xb197fc, cartoon: true, simple: true }, { kind: 'sedan', color: 0xffb020, taxi: true, cartoon: true, simple: true },
-          { kind: 'sedan', color: 0xf0f0f0, police: true, cartoon: true, simple: true }, { kind: 'suv', color: 0x4dabf7, cartoon: true, simple: true },
+          { kind: 'sedan', color: 0xffcf3f, simple: true }, { kind: 'sports', color: 0x4ad08a, simple: true }, { kind: 'hatch', color: 0xff8ac2, simple: true },
+          { kind: 'suv', color: 0xf5f0e6, simple: true }, { kind: 'sedan', color: 0xb197fc, simple: true }, { kind: 'sedan', color: 0xffb020, taxi: true, simple: true },
+          { kind: 'sedan', color: 0xf0f0f0, police: true, simple: true }, { kind: 'suv', color: 0x4dabf7, simple: true },
         ];
         const truckKinds = [
-          { kind: 'truck', color: 0xe8e8f0, cartoon: true, simple: true }, { kind: 'van', color: 0xff922b, cartoon: true, simple: true }, { kind: 'van', color: 0xdde4ea, cartoon: true, simple: true },
-          { kind: 'truck', color: 0x51cf66, cartoon: true, simple: true }, { kind: 'truck', color: 0xef3e4a, cartoon: true, simple: true }, { kind: 'van', color: 0xffffff, ambulance: true, cartoon: true, simple: true },
+          { kind: 'truck', color: 0xe8e8f0, simple: true }, { kind: 'van', color: 0xff922b, simple: true }, { kind: 'van', color: 0xdde4ea, simple: true },
+          { kind: 'truck', color: 0x51cf66, simple: true }, { kind: 'truck', color: 0xef3e4a, simple: true }, { kind: 'van', color: 0xffffff, ambulance: true, simple: true },
         ];
         const spec = c.truck ? truckKinds[c.id % truckKinds.length] : carKinds[c.id % carKinds.length];
         const veh = makeRealCar(THREE, spec);
@@ -1655,6 +1692,13 @@ class Game {
     const la = r ? -(bend(zp + 22) + r.p.x * 0.4) : -bend(zp + 22);
     this.camera.lookAt(la, 1.2, zp + 18);
     this._stepParticles(dt);
+    if (this.world) {
+      if (r && this.mirrored !== this.me && this.me.parent) { this.world.mirror(this.me); this.world.mirror(this.rival); this.mirrored = this.me; }
+      if (r) { this.world.spray(this.me.position.x, this.me.position.z, r.p.v, dt); this.world.sync(); }
+      this.world.update(zp, this.camera, dt);
+      this.cine.render(this.scene, this.camera, { blur: r ? Math.max(0, (r.p.v - 28) / 30) + (r.p.nitro > 0 ? 0.35 : 0) : 0, time: this.tNow });
+      return;
+    }
     this.renderer.render(this.scene, this.camera);
   }
 
