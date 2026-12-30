@@ -130,22 +130,23 @@ function canvas(size, draw) {
   return t;
 }
 
+let rockTex = null;
 export function rockMaterial() {
-  const tex = canvas(256, (g, s) => {
+  const tex = rockTex || (rockTex = canvas(256, (g, s) => {
     const img = g.createImageData(s, s);
     for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
       const v = 150 + ridged(x / 22, y / 9) * 105 + (hash(x, y) - 0.5) * 30;
       const k = (y * s + x) * 4; img.data[k] = img.data[k + 1] = img.data[k + 2] = Math.max(0, Math.min(255, v)); img.data[k + 3] = 255;
     }
     g.putImageData(img, 0, 0);
-  });
+  }));
   tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
   return new THREE.MeshLambertMaterial({ map: tex, vertexColors: true, flatShading: true });
 }
 
 /** A few different mountains shared by all their copies (instanced, so phones stay smooth). */
 export function mountainSet(low, pal, snow = true) {
-  const geos = [1, 2, 3, 4].map((s) => mountainGeometry(s * 7.3, low ? 26 : 46, low ? 11 : 20, snow, pal));
+  const geos = [1, 2, 3, 4].map((s) => mountainGeometry(s * 7.3, low ? 24 : 40, low ? 10 : 16, snow, pal));
   const mat = rockMaterial();
   return (I, x, z, r, h, rand) => {
     const k = Math.floor(rand() * geos.length);
@@ -156,7 +157,7 @@ export function mountainSet(low, pal, snow = true) {
 
 /** Small green islets for the sea: the same rock, no snow. */
 export function isletSet(pal) {
-  const geos = [5, 6].map((s) => mountainGeometry(s * 7.3, 20, 8, false, pal));
+  const geos = [5, 6].map((s) => mountainGeometry(s * 7.3, 16, 6, false, pal));
   const mat = rockMaterial();
   return (I, x, z, r, h, rand) => {
     const k = Math.floor(rand() * geos.length);

@@ -7,6 +7,7 @@ import { PLANE_CHOICES, planeChoice, choosePlane } from './planes.js';
 import { prop } from '../../cozy_kit/props.js';
 import { mottle } from '../../cozy_kit/scenery.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
+import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { mountainSet, isletSet, rockPillar, houses, makeWater, sunGlow, wingTrails, themedSky, THEMES, rockSpire, suspensionBridge, shine, skyEnvironment, addClouds, speedLines } from './rich.js';
 import * as THREE from 'three';
 import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave, postcards } from './sim.js';
@@ -79,7 +80,9 @@ class Game {
     this.voice.setMuted(this.sound.muted);
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
-    this.quality = { low: lowEnd() };
+    // lite: any touch device (an iPhone reports no memory size, so it used to get the full desktop picture and lag)
+    const low = lowEnd();
+    this.quality = { low, lite: low || !!globalThis.matchMedia?.('(pointer: coarse)').matches };
     if (!document.getElementById('ar-style')) document.head.append(h('style', { id: 'ar-style', text: CSS }));
     this.root = h('div', { class: 'ar-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
@@ -91,7 +94,7 @@ class Game {
     this.loading = h('div', { class: 'ar-loading' }, t('loading'));
     this.root.append(this.loading);
     this.renderer = new THREE.WebGLRenderer({ antialias: !this.quality.low, powerPreference: 'high-performance' });
-    this.maxPR = Math.min(window.devicePixelRatio || 1, this.quality.low ? 1.25 : 1.5);
+    this.maxPR = Math.min(window.devicePixelRatio || 1, this.quality.low ? 1.25 : this.quality.lite ? 1.4 : 1.5);
     this.pr = this.maxPR;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -216,12 +219,12 @@ class Game {
       s.add(this.camera);
       this.gradeEl = h('div', { style: `position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,${th.wash[0]} 100%),linear-gradient(${th.wash[1]},${th.wash[2]})` });
       this.renderer.domElement.after(this.gradeEl);
-      this.renderer.domElement.style.filter = this.quality.low ? '' : 'contrast(1.08) saturate(1.14)';
+      this.renderer.domElement.style.filter = this.quality.lite ? '' : 'contrast(1.08) saturate(1.14)';
       this.blurEl?.remove();
       this.blurEl = null;
-      if (!this.quality.low && !calmMotion()) {
+      if (!calmMotion()) {
         const mask = 'radial-gradient(ellipse at 50% 55%,transparent 42%,#000 92%)';
-        this.blurEl = h('div', { style: `position:absolute;inset:0;pointer-events:none;display:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);mask-image:${mask};-webkit-mask-image:${mask}` });
+        this.blurEl = h('div', { style: `position:absolute;inset:0;pointer-events:none;display:none;${this.quality.lite ? 'background:radial-gradient(ellipse at 50% 55%,rgba(255,255,255,0) 45%,rgba(215,240,255,.45) 100%)' : `backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);mask-image:${mask};-webkit-mask-image:${mask}`}` });
         this.renderer.domElement.after(this.blurEl);
       }
     }
@@ -267,7 +270,7 @@ class Game {
       }
       return true;
     };
-    const crag = rich ? mountainSet(this.quality.low, th.rocks, th.snow) : null;
+    const crag = rich ? mountainSet(this.quality.lite, th.rocks, th.snow) : null;
     const islet = rich ? isletSet(th.rocks) : null;
     const sides = Math.ceil(race.length / 26);
     for (let k = 0; k < sides; k++) {
@@ -319,7 +322,7 @@ class Game {
       else if (world === 'glacier') mountain(I, x, z, 80 + rand() * 80, 160 + rand() * 180, rand);
       else cliff(I, x, z, 30 + rand() * 30, 40 + rand() * 60, world, rand);
     }
-    if (rich) addClouds(s, tr, race.length, rand, this.quality.low, th.clouds);
+    if (rich) addClouds(s, tr, race.length, rand, this.quality.lite, th.clouds);
     if (rich) this._landmarks(s, th, tr, race.length, islet, I, clear, rng(c.id * 31 + 2));
     else for (let k = 0; k < 60; k++) {
       const f = tr.frame(rand() * race.length);
@@ -349,8 +352,9 @@ class Game {
     }
     const before = s.children.length;
     I.build(s);
-    if (rich && th.land === 'sea' && !this.quality.low) this._mirror(s, s.children.slice(before)); // the shore in the water
+    if (rich && th.land === 'sea' && !this.quality.lite) this._mirror(s, s.children.slice(before)); // the shore in the water
     // the course pieces
+    const built = new THREE.Group(); // bridges, spires and arches: merged below into a few draws
     for (const o of race.obstacles) {
       const f = tr.frame(o.s);
       if (o.kind === 'bridge') {
@@ -359,21 +363,23 @@ class Game {
         const g = rich ? suspensionBridge((TUBE_X + 6) * 2, p[1], this.env, th.bridge) : makeBridge(world, (TUBE_X + 6) * 2, p[1]);
         g.position.set(p[0], p[1], p[2]);
         g.quaternion.setFromRotationMatrix(this._basis(f));
-        s.add(g);
+        built.add(g);
       } else if (o.kind === 'pillar') {
         const p = tr.pos(o.s, o.x, 0);
         const g = rich ? rockSpire(p[1] + 22 + (o.s % 7) * 2, th.spire) : makePillar(world, p[1] + 22 + (o.s % 7) * 2);
         g.position.set(p[0], 0, p[2]);
-        s.add(g);
+        built.add(g);
       } else {
         const p = tr.pos(o.s, o.x, o.y);
         const g = makeArch(world, o.inner, p[1]);
         if (rich) rockPillar(g, th.spire[0]);
         g.position.set(p[0], p[1], p[2]);
         g.quaternion.setFromRotationMatrix(this._basis(f));
-        s.add(g);
+        built.add(g);
       }
     }
+    bakeStatic(built, { chunk: 260, axis: 'x' });
+    s.add(built);
     // rings
     const geoN = ringGeometry(world, false, 4.6);
     const geoG = ringGeometry(world, true, 4.6);
@@ -923,7 +929,7 @@ class Game {
 
   _adapt(dt) {
     this.frames.push(dt);
-    if (this.frames.length < 90) return;
+    if (this.frames.length < 45) return; // react within a second or two
     const avg = this.frames.reduce((a, b) => a + b, 0) / this.frames.length;
     this.frames.length = 0;
     if (avg > 1 / 40 && this.pr > 0.75) {
