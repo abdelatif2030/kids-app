@@ -2,12 +2,13 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A little castaway on a raft throws a hook to grab floating planks, barrels, crates and golden bottles, then builds a
 // bigger raft, a sail, a fishing spot and a hut, scares off a hungry shark, and lands on an island with treasure.
-// Twelve levels. 2D canvas; all art and sound made in code. No network, no links, nothing is lost for good.
+// Twelve levels. A 3D sea (view.js) with a flat canvas on top for the words; all art and sound made in code. No network, no links, nothing is lost for good.
 import { Voyage, LEVELS, COST, MAX_TILES, RAFT, normalizeSave, logbookEntries } from './sim.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { makeRaftView } from './view.js';
 
 const RAFT_CLIPS = { go: 2, pickup: 2, charge: 2, trick: 2, near: 2, bump: 2, win: 2 };
 // Certification Sweep C: per-stop sea looks (see _draw). One row per stop, in stop
@@ -31,6 +32,7 @@ const CSS = css('cr', '#3aa8d8', '#1a6a98', '#ffd23a') + `
 /* a sideways phone: the counters and the build buttons sit in the corners, so they never cover the child on the raft */
 @media (orientation:landscape){
 .cr-bot{left:auto;right:calc(var(--u)*2);flex-direction:column;align-items:stretch}
+.cr-bot:not(.cr-res){display:grid;grid-template-columns:auto auto;direction:rtl}
 .cr-bot.cr-res{left:calc(var(--u)*16);right:auto;bottom:max(calc(var(--u)*2),env(safe-area-inset-bottom))!important;flex-direction:row;align-items:center}
 }
 `;
@@ -60,6 +62,8 @@ class Game {
     this.cv = h('canvas');
     this.root.append(this.cv);
     this.g = this.cv.getContext('2d');
+    // the 3D sea sits under the flat canvas; without WebGL the flat drawing below still plays the game
+    try { this.view = makeRaftView(this.root, this.cv, { base: this.base, girl: this.girl, lite: this.age <= 3 }); } catch (_) { this.view = null; }
     this.layer = h('div', { class: 'cr-layer' });
     this.root.append(this.layer);
     this.mode = 'menu';
@@ -339,6 +343,14 @@ class Game {
     // sea colours, wave tint and horizon islets; the two storm stops sail slate-grey
     // water. The island the child lands on still comes from the stop's isl kind.
     const look = STOP_LOOK[(v ? v.level.id : 1) - 1] || STOP_LOOK[0];
+    if (this.view) {
+      g.clearRect(0, 0, W, H);
+      this.view.frame(v, tm, { w: W, h: H, dpr: this.dpr }, look);
+      if (!v) return;
+      if (v.shark.state === 'bite') this._alarm(g, v.shark.x * W, v.shark.y * H);
+      this._floatText(g, W, H);
+      return;
+    }
     const grad = g.createLinearGradient(0, 0, 0, H);
     grad.addColorStop(0, look.sea[0]);
     grad.addColorStop(1, look.sea[1]);
@@ -378,7 +390,10 @@ class Game {
     const ry = RAFT.y * H - lift * H * 0.45;
     this._raft(g, rx, ry, v, tm);
     this._hook(g, rx, ry, v, W, H, tm);
-    // floating text
+    this._floatText(g, W, H);
+  }
+
+  _floatText(g, W, H) {
     g.textAlign = 'center';
     g.font = `900 ${this.u * 4.4}px Tajawal, system-ui, sans-serif`;
     for (const f of this.fx) {
@@ -393,6 +408,14 @@ class Game {
       g.fillText(f.text, x, y);
     }
     g.globalAlpha = 1;
+  }
+
+  /** The red «!» over a biting shark. */
+  _alarm(g, x, y) {
+    const s = this.u;
+    g.fillStyle = '#fff'; g.strokeStyle = '#d83a2a'; g.lineWidth = s * 0.6;
+    g.beginPath(); g.arc(x + s * 4, y - s * 9, s * 2.6, 0, 6.3); g.fill(); g.stroke();
+    g.fillStyle = '#d83a2a'; g.font = `900 ${s * 4}px system-ui`; g.textAlign = 'center'; g.fillText('!', x + s * 4, y - s * 7.6);
   }
 
   /** Scenery only (nothing to hook): fish shadows under the water, sun glints on it, gulls above it. */
@@ -654,6 +677,7 @@ class Game {
     cancelAnimationFrame(this.raf);
     this.sound.dispose();
     this.voice.dispose();
+    this.view?.dispose();
     document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis);
