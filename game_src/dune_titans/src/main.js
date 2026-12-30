@@ -254,6 +254,7 @@ class Game {
     for (const pk of this.pickups || []) pk.m.userData.keep = true;
     this.fogFar = 560;
     this.merged = mergeStatic(s, { cell: 300, keepMaterials: new Set(this.lights.map((l) => l.material)) });
+    this.fords = this._fords(tr);
     // the riders
     const STYLES = ['coupe', 'pickup', 'buggy'];
     const DRIVERS = ['fox', 'bear', 'bunny', 'raccoon', 'cat', 'panda'];
@@ -271,6 +272,7 @@ class Game {
     this.dust = new Puffs(s, this.quality.lite ? 220 : 420, 0.85, this.desert.look.track[0]);
     this.dust.pts.material.opacity = 0.42;
     this.sparks = new Puffs(s, 80, 0.16, 0xffc050);
+    this.spray = new Puffs(s, this.quality.lite ? 160 : 320, 0.55, 0xe8f8ff);
     this.cam = null;
     this._minimapPath();
   }
@@ -322,6 +324,27 @@ class Game {
     const g = c.getContext('2d');
     for (let y = 0; y < 3; y++) for (let x = 0; x < 16; x++) { g.fillStyle = (x + y) % 2 ? '#111' : '#fff'; g.fillRect(x * 16, y * 16, 16, 16); }
     return new THREE.CanvasTexture(c);
+  }
+
+  /** Two stretches of shallow water across the road: they mirror the sky and the trucks throw spray (the reference film). */
+  _fords(tr) {
+    const out = [];
+    for (const at of [0.22, 0.63]) {
+      const i0 = Math.round(tr.N * at), len = Math.round(46 / tr.step);
+      const pos = [], idx = [];
+      for (let k = 0; k <= len; k++) {
+        const inset = 3 * (1 - Math.min(1, Math.min(k, len - k) / 4)); // rounded ends
+        const a = pointAt(tr, i0 + k, -WALL + 1 + inset), b = pointAt(tr, i0 + k, WALL - 1 - inset);
+        pos.push(a.x, 0.09, a.z, b.x, 0.09, b.z);
+        if (k < len) { const j = k * 2; idx.push(j, j + 2, j + 1, j + 1, j + 2, j + 3); }
+      }
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+      g.setIndex(idx);
+      this.scene.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: 0x5fb4d8, transparent: true, opacity: 0.64, depthWrite: false, side: THREE.DoubleSide })));
+      out.push([i0, i0 + len]);
+    }
+    return out;
   }
 
   _palms(tr, sideOut) {
@@ -720,7 +743,13 @@ class Game {
       b.back.rotation.x += spin;
       b.flames.visible = r.boost > 0;
       if (r.boost > 0) b.flames.scale.setScalar(0.8 + Math.random() * 0.5);
-      if (r.v > 6) { // dust off the back wheels, much more in soft sand
+      if (r.v > 6 && this.fords.some(([a, z]) => r.i >= a && r.i <= z)) { // spray through the ford
+        for (let q = 0; q < 4; q++) {
+          const side = q % 2 ? 1.1 : -1.1;
+          this.spray.emit(r.x - Math.sin(r.h) + Math.cos(r.h) * side, 0.3, r.z - Math.cos(r.h) - Math.sin(r.h) * side,
+            Math.cos(r.h) * side * 2.5, 2 + Math.random() * 3, -Math.sin(r.h) * side * 2.5, 0.3 + Math.random() * 0.3);
+        }
+      } else if (r.v > 6) { // dust off the back wheels, much more in soft sand
         const n = r.off ? 3 : Math.random() < 0.55 ? 1 : 0;
         for (let q = 0; q < n; q++) {
           const side = Math.random() < 0.5 ? -0.95 : 0.95;
@@ -737,6 +766,7 @@ class Game {
     }
     this.dust.update(dt);
     this.sparks.update(dt);
+    this.spray.update(dt);
     // the crowd jumps
     for (const st of this.stands) {
       const c = st.userData.crowd;
