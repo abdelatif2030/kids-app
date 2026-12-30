@@ -23,6 +23,21 @@ import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, CSS3, h } from './ui.js';
 import { calmShake } from '../../cozy_kit/motion.js';
+import { makeGtCar } from '../../cozy_kit/gt_car.js';
+
+/** The rounded sports car in the shape the race expects (it replaced the boxy kit cars). */
+function gtRacer(color) {
+  const gt = makeGtCar({ color });
+  const flames = new THREE.Group();
+  const fire = new THREE.MeshBasicMaterial({ color: 0x4ab0ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  for (const x of [-0.52, 0.52]) {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.9, 10), fire);
+    f.rotation.x = -Math.PI / 2; f.position.set(x, 0.4, -2.7); flames.add(f);
+  }
+  flames.visible = false;
+  gt.lean.add(flames);
+  return { root: gt.root, lean: gt.lean, gt, flames, rider: new THREE.Group(), front: new THREE.Group(), back: new THREE.Group() };
+}
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -123,7 +138,7 @@ class Game {
     this.layer = h('div', { class: 'mr-layer' });
     this.speedlines = h('div', { class: 'mr-speedlines' });
     this.root.append(this.speedlines, this.layer);
-    this.camera = new THREE.PerspectiveCamera(62, 1, 0.3, 900);
+    this.camera = new THREE.PerspectiveCamera(62, 1, 0.3, 1500);
     this.input = { pointer: null, ox: 0, x: 0, t0: 0, moved: false, steer: 0, brake: false, nitro: false, keys: new Set() };
     this.mode = 'menu';
     this.paused = false;
@@ -281,7 +296,10 @@ class Game {
     rg.setIndex(idx);
     rg.computeVertexNormals();
     // wet asphalt: it mirrors the sky, more the harder it rains
-    s.add(new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, metalness: 0.25 + 0.35 * (rd.rain ?? 0.5), roughness: 0.42 - 0.2 * (rd.rain ?? 0.5), envMap: this.env, envMapIntensity: 1.1 })));
+    this.ground = [sea, beach, grass];
+    this.roadMesh = new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: tex, side: THREE.DoubleSide, metalness: 0.25 + 0.35 * (rd.rain ?? 0.5), roughness: 0.42 - 0.2 * (rd.rain ?? 0.5), envMap: this.env, envMapIntensity: 1.1 }));
+    this.roadMesh.renderOrder = -1; // its own draw: the merge must leave it alone
+    s.add(this.roadMesh);
     // the puddles are VISIBLE: flat shining ellipses on the road wherever the wet profile dips
     {
       const pudMat = new THREE.MeshStandardMaterial({ color: 0x9fc4e8, transparent: true, opacity: 0.55, depthWrite: false, metalness: 0.9, roughness: 0.06, envMap: this.env });
@@ -359,7 +377,9 @@ class Game {
       m.position.set(cx + Math.cos(a) * (520 + (i % 2) * 90), -0.4, cz + Math.sin(a) * (520 + (i % 2) * 90));
       s.add(m);
     }
-    if (!pano) s.add(makeClouds(14, cx, cz));
+    if (!pano && !rd.night) s.add(makeClouds(14, cx, cz));
+    if (rd.night) this._nightLamps(s, tr);
+    s.environment = this.env; // the paint of the cars mirrors the sky
     // see-through catch fences in front of the crowd and the trees
     const mt = meshTexture();
     for (const side of [-1, 1]) {
@@ -377,7 +397,7 @@ class Game {
       fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       fg.setIndex(idx);
       mt.repeat.set(1, 2.5);
-      s.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: mt, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })));
+      s.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: mt, color: 0x767e8a, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })));
       for (let i = 0; i < tr.N; i += 6) {
         const p = pointAt(tr, i, side * (WALL + 0.5));
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5), mat(0x6a6e78));
@@ -392,22 +412,11 @@ class Game {
     this.merged = mergeStatic(s, { cell: 300, keepMaterials: new Set(this.lights.map((l) => l.material)) });
     // the riders
     this.bikes = this.race.riders.map((r, k) => {
-      const P = this.pics;
-      let b;
-      const G = this.glbs;
-      if (G && G.race && G['race-future']) {
-        // real 3D race cars (Kenney Car Kit, CC0): they turn with the track
-        b = makeModelVehicle(THREE, k === 0 ? G.race : (k % 2 ? G['race-future'] : G.race), { length: 4.4, yaw: 0 });
-      } else if (P && P.car_01) {
-        const names = ['car_01', 'car_02', 'car_03', 'car_04'];
-        const mine = P[names[this.save.color]] || P.car_01;
-        const rivalKey = ['car_05', 'car_06', 'car_07', 'car_08', 'car_09', 'car_10', 'car_11', 'car_12'][(k - 1 + 8) % 8];
-        const set = k === 0 ? { c: mine, crash: mine } : { c: P[rivalKey] || P.car_05, crash: P[rivalKey] || P.car_05 };
-        b = makeBillboardVehicle(THREE, set, 1.9);
-      } else b = makeCar(k === 0 ? COLORS[this.save.color] : r.color, r.suit, r.num);
+      const b = gtRacer(k === 0 ? COLORS[this.save.color] : r.color);
       s.add(b.root);
       return b;
     });
+    this._reflect(s);
     this.dust = new Puffs(s, 140, 0.9, 0xc8b48a);
     this.sparks = new Puffs(s, 80, 0.35, 0xffd060);
     this.cam = null;
@@ -463,6 +472,51 @@ class Game {
     return new THREE.CanvasTexture(c);
   }
 
+  /** The wet road mirrors the cars: an upside-down twin of each under a see-through road. */
+  _reflect(s) {
+    this.twins = [];
+    if (this.quality.low) return;
+    const group = new THREE.Group();
+    group.scale.y = -1;
+    s.add(group);
+    for (const g of this.ground) { g.material.depthWrite = false; g.renderOrder = -5; }
+    this.roadMesh.material.transparent = true;
+    this.roadMesh.material.opacity = 0.74;
+    for (const b of this.bikes) {
+      const twin = b.root.clone(true);
+      group.add(twin);
+      this.twins.push([b.root, twin]);
+    }
+  }
+
+  /** Night rounds: lamps down both sides and their warm light smeared along the wet road. */
+  _nightLamps(s, tr) {
+    const pole = new THREE.CylinderGeometry(0.08, 0.12, 6, 6);
+    const bulb = new THREE.SphereGeometry(0.34, 10, 8);
+    const dark = mat(0x2a2e3a);
+    const light = new THREE.MeshBasicMaterial({ color: 0xffe2a8, toneMapped: false });
+    const halo = new THREE.SpriteMaterial({ map: dotTexture(), color: 0xffc468, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending });
+    const smear = new THREE.MeshBasicMaterial({ map: dotTexture(), color: 0xffb860, transparent: true, opacity: 0.34, depthWrite: false, blending: THREE.AdditiveBlending });
+    const flat = new THREE.PlaneGeometry(2.6, 14).rotateX(-Math.PI / 2);
+    for (let i = 0; i < tr.N; i += 9) {
+      const side = (i / 9) % 2 ? 1 : -1;
+      const p = pointAt(tr, i, side * (WALL + 1.4));
+      const post = new THREE.Mesh(pole, dark);
+      post.position.set(p.x, 3, p.z);
+      const b = new THREE.Mesh(bulb, light);
+      b.position.set(p.x, 6.1, p.z);
+      const glow = new THREE.Sprite(halo);
+      glow.position.copy(b.position);
+      glow.scale.setScalar(4.4);
+      const q = pointAt(tr, i, side * (HALF_W - 1.6));
+      const st = new THREE.Mesh(flat, smear);
+      st.position.set(q.x, 0.05, q.z);
+      st.rotation.y = q.a;
+      st.renderOrder = 1;
+      s.add(post, b, glow, st);
+    }
+  }
+
   _palms(tr, sideOut, rainLvl = 0.5) {
     // palms along the road, soft green hills beyond, glowing blue pickups, rain
     const s = this.scene;
@@ -503,12 +557,16 @@ class Game {
       s.add(m);
       this.pickups.push({ m, x: p.x, z: p.z, on: true });
     }
-    const n = 500;
-    const rp = new Float32Array(n * 3);
-    for (let k = 0; k < n; k++) { rp[k * 3] = (Math.random() - 0.5) * 60; rp[k * 3 + 1] = Math.random() * 30; rp[k * 3 + 2] = (Math.random() - 0.5) * 60; }
+    // falling streaks, thicker in the harder rounds
+    const n = Math.round((this.quality.low ? 350 : 900) * (0.45 + 0.55 * rainLvl));
+    const rp = new Float32Array(n * 6);
+    for (let k = 0; k < n; k++) {
+      const x = (Math.random() - 0.5) * 44, y = Math.random() * 22, z = (Math.random() - 0.5) * 44;
+      rp.set([x, y, z, x, y + 0.75, z], k * 6);
+    }
     this.rainG = new THREE.BufferGeometry();
     this.rainG.setAttribute('position', new THREE.BufferAttribute(rp, 3));
-    this.rain = new THREE.Points(this.rainG, new THREE.PointsMaterial({ color: 0xcfe0f4, size: 3.4, sizeAttenuation: false, map: dotTexture(), transparent: true, opacity: 0.45 + 0.4 * rainLvl, depthWrite: false }) /* round drops of a fixed small size: the old flat squares grew into big blue boxes when a drop passed near the camera (owner report 2026-11-26) */);
+    this.rain = new THREE.LineSegments(this.rainG, new THREE.LineBasicMaterial({ color: 0xe4eefc, transparent: true, opacity: 0.3 + 0.25 * rainLvl, depthWrite: false }));
     this.rain.frustumCulled = false;
     s.add(this.rain);
   }
@@ -852,7 +910,10 @@ class Game {
       const b = this.bikes[k];
       b.root.position.set(r.x, 0, r.z);
       b.root.rotation.y = r.h;
-      const lean = r.crashT > 0 ? (k % 2 ? 1.45 : -1.45) : -r.lean * 0.7;
+      // a car does not fall over like a bike: it rolls a little in the bend and spins round in a bump
+      const lean = -r.lean * 0.12;
+      b.lean.rotation.y = r.crashT > 0 ? b.lean.rotation.y + dt * 9 * (k % 2 ? 1 : -1) : b.lean.rotation.y * Math.max(0, 1 - dt * 10);
+      b.gt.spin(r.v, dt, -r.lean * 0.3);
       b.lean.rotation.z += (lean - b.lean.rotation.z) * Math.min(1, dt * (r.crashT > 0 ? 6 : 8));
       b.rider.position.y = r.crashT > 0 ? 0.55 : 1.08;
       b.rider.rotation.z = r.crashT > 0 ? Math.sin(time * 9) * 0.6 : 0;
@@ -864,12 +925,17 @@ class Game {
       if (b.pic) b.setState(r.crashT > 0 ? 'crash' : 'c');
       if (r.off && r.v > 8 && Math.random() < 0.6) this.dust.emit(r.x - Math.sin(r.h) * 1, 0.4, r.z - Math.cos(r.h) * 1, (Math.random() - 0.5) * 2, 1.5, (Math.random() - 0.5) * 2, 0.6);
     });
+    for (const [src, twin] of this.twins || []) {
+      twin.position.copy(src.position); twin.rotation.copy(src.rotation);
+      twin.children[0].rotation.set(src.children[0].rotation.x, src.children[0].rotation.y, src.children[0].rotation.z);
+    }
     if (this.rain) {
       const rp = this.rainG.attributes.position;
-      for (let k = 0; k < rp.count; k++) {
-        let y = rp.getY(k) - dt * 28;
-        if (y < 0) y += 30;
+      for (let k = 0; k < rp.count; k += 2) {
+        let y = rp.getY(k) - dt * 26;
+        if (y < 0) y += 22;
         rp.setY(k, y);
+        rp.setY(k + 1, y + 0.75);
       }
       rp.needsUpdate = true;
       this.rain.position.set(race.player.x, 0, race.player.z);
