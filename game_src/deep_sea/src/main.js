@@ -3,6 +3,7 @@
 // A small fish in a 3D sea: drag to swim, tap the red button to dash. Eat creatures smaller than you to grow, keep
 // away from bigger predators (a red "!" warns before they lunge), finish each timed challenge: the Sunlit Reef, the
 // Kelp Forest (hunt squid) and the Deep Trench (grow big enough to devour the shark). No network, no links, no ads.
+import { enSub } from '../../cozy_kit/ui.js';
 import { prop } from '../../cozy_kit/props.js';
 import { canvasTexture, softDot, grade, levelMood } from '../../cozy_kit/scenery.js';
 import * as THREE from 'three';
@@ -471,7 +472,7 @@ class Game {
       const st = this.save.stars[lv.id] ?? 0;
       return h('button', { class: `ds-lv ${lv.biome}${locked ? ' lock' : ''}`, onclick: () => { if (locked) { this.sound.play('no'); this.toast(t('locked'), 1.8, '🔒'); return; } this.showIntro(i); } },
         h('span', { class: 'n' }, locked ? '🔒' : num(lv.id)),
-        h('span', { class: 'nm' }, name(lv), h('small', {}, t('growTo', { n: num(lv.goal) }))),
+        h('span', { class: 'nm' }, name(lv), enSub(lv, getLang()), h('small', {}, t('growTo', { n: num(lv.goal) }))),
         h('span', { class: 'st' }, '⭐'.repeat(st) + '☆'.repeat(3 - st)));
     });
     this.layer.append(

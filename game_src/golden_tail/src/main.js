@@ -3,6 +3,7 @@
 // A plush dinosaur chases the animal wearing the golden tail through a treetop playground (decks, rope bridges,
 // slides, bouncy mushrooms), grabs it and keeps it until the clock reaches zero. No network, no links, no ads, no
 // tracking. Everything drawn and played from code.
+import { enSub } from '../../cozy_kit/ui.js';
 import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
@@ -505,7 +506,7 @@ class Game {
       holder: h('div', { class: 'gt-holder' }, h('span', { class: 'f' }, ''), h('span', {}, '')),
       you: h('div', { class: 'gt-you' }, t('you'), h('br'), '▼'),
       pointer: h('div', { class: 'gt-pointer' }, '✨', h('small', {}, '')),
-      count: h('div', { class: 'gt-count' }, h('div', { class: 'n' }, num(3)), h('div', { class: 'r' }, t('ready')), h('div', { class: 's' }, `${t('level')} ${num(lv.id)} · ${name(lv)}`), h('div', { class: 's' }, t('goal'))),
+      count: h('div', { class: 'gt-count' }, h('div', { class: 'n' }, num(3)), h('div', { class: 'r' }, t('ready')), h('div', { class: 's' }, `${t('level')} ${num(lv.id)} · ${name(lv)}`, enSub(lv, getLang())), h('div', { class: 's' }, t('goal'))),
       banner: h('div', { class: 'gt-banner' }),
       grab: h('button', { class: 'gt-btn gt-grab', 'aria-label': t('grab'), style: 'bottom:max(calc(var(--u)*20),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*4)' }, h('b', {}, '✋'), h('span', {}, t('grab'))),
       jump: h('button', { class: 'gt-btn gt-jump', 'aria-label': t('jump'), style: 'bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*6)' }, h('b', {}, '⬆'), h('span', {}, t('jump'))),

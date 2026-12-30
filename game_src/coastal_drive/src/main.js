@@ -3,6 +3,7 @@
 // A sports car on a busy coastal highway (palms, beach and sea on one side, green hills, guard rail and street lamps
 // on the other): drag or tap to change lanes, pass close to traffic for near misses, chain them for a combo, collect
 // coins and fire the nitro. Twelve levels in four worlds, a garage with four cars and upgrades. No network, no links.
+import { enSub } from '../../cozy_kit/ui.js';
 import * as THREE from 'three';
 import { Race, LEVELS, WORLDS, CARS, UPGRADES, MAX_UP, upCost, carOf, LANES, LANE_W, X_MAX, COUNTDOWN, normalizeSave } from './sim.js';
 import {
@@ -521,12 +522,12 @@ class Game {
       const lvs = LEVELS.map((l, i) => [l, i]).filter(([l]) => l.world === w.id);
       const st = lvs.reduce((a, [l]) => a + (this.save.stars[l.id] ?? 0), 0);
       return h('div', {},
-        h('div', { class: `cd-world ${w.id}` }, name(w), h('small', {}, `★ ${num(st)}/${num(lvs.length * 3)}`)),
+        h('div', { class: `cd-world ${w.id}` }, name(w), enSub(w, getLang()), h('small', {}, `★ ${num(st)}/${num(lvs.length * 3)}`)),
         h('div', { class: 'cd-lvrow', style: 'margin-top:calc(var(--u)*1)' }, lvs.map(([l, i]) => {
           const locked = l.id > this.save.unlocked;
           const s = this.save.stars[l.id] ?? 0;
           return h('button', { class: `cd-level${i === pick ? ' on' : ''}${locked ? ' lock' : ''}`, onclick: () => { if (locked) { this.sound.play('no'); this.toast(t('locked')); return; } this.showLevels(i); } },
-            h('b', {}, locked ? '🔒' : num(l.id)), h('span', {}, name(l)), h('small', {}, '★'.repeat(s) + '☆'.repeat(3 - s)));
+            h('b', {}, locked ? '🔒' : num(l.id)), h('span', {}, name(l), enSub(l, getLang())), h('small', {}, '★'.repeat(s) + '☆'.repeat(3 - s)));
         })));
     });
     this.layer.append(

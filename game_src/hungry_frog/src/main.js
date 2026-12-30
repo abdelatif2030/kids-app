@@ -4,6 +4,7 @@
 // critters whose number is not bigger; eating makes the frog grow. Red numbers are bigger: big frogs and snakes aim
 // (a red dotted line) and herons swoop (a shadow) — hop away. Six levels from misty dawn to the legend lake, each
 // with a boss. No network, no links, no ads.
+import { enSub } from '../../cozy_kit/ui.js';
 import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
@@ -427,7 +428,7 @@ class Game {
       const st = this.save.stars[lv.id] ?? 0;
       return h('button', { class: `hf-node ${cls[i]}${locked ? ' lock' : ''}`, onclick: () => { if (locked) { this.sound.play('no'); this.hint(t('locked')); return; } this.startLevel(i); } },
         h('span', { class: 'n' }, locked ? '🔒' : num(lv.id)),
-        h('span', { class: 'nm' }, name(lv), h('small', {}, `👑 ${name(BOSS[lv.bossKind])}`)),
+        h('span', { class: 'nm' }, name(lv), enSub(lv, getLang()), h('small', {}, `👑 ${name(BOSS[lv.bossKind])}`)),
         h('span', { class: 'st' }, '⭐'.repeat(st) + '☆'.repeat(3 - st)));
     });
     this.layer.append(

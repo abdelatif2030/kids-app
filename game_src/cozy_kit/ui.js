@@ -77,3 +77,12 @@ export function rng(seed) {
   let s = seed >>> 0 || 1;
   return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
 }
+
+/** The English name under an Arabic one (the owner wants both on every stage). Nothing in English mode. */
+export function enSub(o, lang) {
+  if (lang === 'en' || !o?.en) return null;
+  const e = document.createElement('span');
+  e.dir = 'ltr'; e.textContent = o.en;
+  e.style.cssText = 'display:block;font-size:.68em;line-height:1.25;opacity:.85;font-weight:700';
+  return e;
+}

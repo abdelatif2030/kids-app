@@ -1,4 +1,5 @@
 import { freeTree } from '../../cozy_kit/free3d.js';
+import { enSub } from '../../cozy_kit/ui.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 // «سباق الملاهي» — the Carnival race. Entry point: window.CarnivalRace.start(container, config, post).
 //   config: { lang: 'ar'|'en', age: 1..6, save: {...} | null, base: url of this folder }
@@ -277,7 +278,7 @@ class Game {
         },
       },
       h('div', { class: 'ic' }, TRACK_EMOJI[tr.id]),
-      h('div', { class: 'nm' }, name(tr)),
+      h('div', { class: 'nm' }, name(tr), enSub(tr, getLang())),
       h('div', { class: 'bs' }, best ? `🏅 ${t('best')}: ${ordinal(best)}` : '★'.repeat(tr.difficulty + 1)),
       locked ? h('div', { class: 'lock' }, '🔒') : null);
     });

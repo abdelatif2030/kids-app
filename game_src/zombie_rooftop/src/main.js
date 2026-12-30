@@ -4,6 +4,7 @@
 // parapet in waves; blue gas tanks blow up a crowd; crates give the bomb, rocket and fireworks launchers; each level up
 // offers a perk for this roof; when every wave is cleared the pink launch pad lights up and the hero leaps across the
 // gap to the next building. Eight roofs with their own look, then Endless. No network, no links, no ads, no blood.
+import { enSub } from '../../cozy_kit/ui.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -586,7 +587,7 @@ class Game {
         class: `zr-node${locked ? ' lock' : ''}${r.id === this.save.unlocked ? ' next' : ''}`,
         'aria-label': `${t('roof')} ${r.id} ${name(r)}`,
         onclick: () => { if (locked) { this.sound.play('no'); this.toast(t('locked'), 2, '🔒'); return; } this.showIntro(i); },
-      }, h('span', { class: 'n' }, locked ? '🔒' : num(r.id)), h('span', { class: 'nm' }, name(r)), h('span', { class: 'st' }, locked ? '' : '★'.repeat(st) + '☆'.repeat(3 - st)));
+      }, h('span', { class: 'n' }, locked ? '🔒' : num(r.id)), h('span', { class: 'nm' }, name(r), enSub(r, getLang())), h('span', { class: 'st' }, locked ? '' : '★'.repeat(st) + '☆'.repeat(3 - st)));
     });
     const endlessOpen = this.save.unlocked > ROOFS.length;
     nodes.push(h('button', { class: `zr-node${endlessOpen ? '' : ' lock'}`, onclick: () => (endlessOpen ? this.showIntro(-1) : (this.sound.play('no'), this.toast(t('endlessLock'), 2, '🔒'))) }, h('span', { class: 'n' }, endlessOpen ? '∞' : '🔒'), h('span', { class: 'nm' }, t('endless')), h('span', { class: 'st' }, endlessOpen && this.save.best ? num(this.save.best) : '')));

@@ -2,6 +2,7 @@
 //   config: { lang: 'ar'|'en', age: 1..6, save, base }
 //   post(msg): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // 2D canvas, art and sound made in code. No network, no links, no ads, no tracking.
+import { enSub } from '../../cozy_kit/ui.js';
 import { LEVELS, ROWS } from './levels.js';
 import { Sim, P } from './sim.js';
 import { setPics, THEMES, drawSolid, drawLedge, drawSpikes, drawHero, drawBeetle, drawBat, drawCoin, drawRelic, drawPower, drawFlag, drawGoal, drawShield } from './art.js';
@@ -226,7 +227,7 @@ class Game {
         onclick: () => (locked ? this.toast(t('locked'), '', 1.6) : this.startLevel(i)),
       },
       h('div', { class: 'ic' }, LEVEL_ICON[lv.id]),
-      h('div', { class: 'nm ja-shadow' }, name(lv)),
+      h('div', { class: 'nm ja-shadow' }, name(lv), enSub(lv, getLang())),
       this._gems(best?.relics ?? 0),
       locked ? h('div', { class: 'lock' }, '🔒') : null);
     });

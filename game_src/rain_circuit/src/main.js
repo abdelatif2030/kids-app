@@ -4,6 +4,7 @@
 // puddles shine (and really do steal grip — see wetAt in track.js), the rain thickens and the fog closes in.
 // The car accelerates by itself; drag (or hold a side) to steer, brake early on the wet road, ride in a
 // slipstream and fire nitro to overtake. No crashes: barriers are soft. No network, no links, no ads, no tracking.
+import { enSub } from '../../cozy_kit/ui.js';
 import { prop } from '../../cozy_kit/props.js';
 import { sky as skyDome, mottle, environment, grade } from '../../cozy_kit/scenery.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
@@ -699,7 +700,7 @@ class Game {
       steer: h('div', { class: 'mr-steer' }, h('i')),
       lights: h('div', { class: 'mr-lights' }, [0, 1, 2, 3, 4].map(() => h('i'))),
       tag: h('div', { class: 'mr-tag' }),
-      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex])), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}`), h('i')),
+      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex]), enSub(ROUNDS[this.roundIndex], getLang())), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}`), h('i')),
     };
     this.mmCtx = mini.getContext('2d');
     const b = this.hud.brake;
