@@ -9,7 +9,8 @@ import { View, PLACES } from './view3d.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 
 const CSS = `
-.md-root.md-land .md-top{transform:scale(1.35);transform-origin:top center}
+.md-root.md-land .md-card{max-height:94%;overflow:auto}
+.md-root.md-land .md-stars{font-size:calc(var(--u)*7)}
 .md-root .md-pill canvas{position:static;inset:auto;flex:none}
 .md-stick{position:absolute;display:none;width:calc(var(--u)*24);height:calc(var(--u)*24);margin:calc(var(--u)*-12) 0 0 calc(var(--u)*-12);border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.16);pointer-events:none;box-sizing:border-box}
 .md-stick i{position:absolute;left:50%;top:50%;width:42%;height:42%;margin:-21% 0 0 -21%;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -133,12 +134,12 @@ class Game2 {
     const r = this.el.getBoundingClientRect();
     this.cw = r.width || window.innerWidth;
     this.ch = r.height || window.innerHeight;
-    this.u = Math.min(this.cw, this.ch * 0.62) / 100;
+    this.u = Math.min(this.cw, this.ch * (this.cw > this.ch ? 0.86 : 0.62)) / 100; // sideways: bigger words and buttons
     this.root.style.setProperty('--u', `${this.u}px`);
     // A phone held sideways: the tall arena is seen from its side so it fills the screen.
     this.rot = this.cw > this.ch * 1.3;
     this.root.classList.toggle('md-land', this.rot);
-    this.view.resize(this.cw, this.ch, Math.min(window.devicePixelRatio || 1, 1.5), this.rot, this.rot ? Math.max(this.ch * 0.25, this.u * 22) : Math.max(this.ch * 0.14, this.u * 30));
+    this.view.resize(this.cw, this.ch, Math.min(window.devicePixelRatio || 1, 1.5), this.rot, this.rot ? Math.max(this.ch * 0.25, this.u * 19) : Math.max(this.ch * 0.14, this.u * 30));
   }
 
   // ---- input --------------------------------------------------------------------------------------------------------
