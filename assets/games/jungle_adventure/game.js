@@ -67,7 +67,8 @@
 .ja-land .ja-center{gap:calc(var(--u)*2)}
 .ja-land .ja-card{min-height:calc(var(--u)*24)}
 .ja-card.locked .ic{visibility:hidden}
-.ja-card .lock{align-items:flex-start;padding-top:calc(var(--u)*2)}
+.ja-card .lock{align-items:flex-start;padding-top:calc(var(--u)*1);font-size:calc(var(--u)*7)}
+.ja-card.locked .gems{visibility:hidden}
 .ja-land .ja-logo{font-size:calc(var(--u)*7.5)}
 .ja-land .ja-card{width:calc(var(--u)*23);min-height:calc(var(--u)*22);padding:calc(var(--u)*1.2) calc(var(--u)*1)}
 .ja-land .ja-card .ic{font-size:calc(var(--u)*6)}
