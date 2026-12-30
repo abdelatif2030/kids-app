@@ -153,11 +153,11 @@ export class FarmWorld {
 
     // field soil and a dirt patch by the barn
     const soilT = soilTexture();
-    for (const [fx, fz, fw, fd] of lv.fields) {
+    for (const [fx, fz, fw, fd, , shape] of lv.fields) {
       const t = soilT.clone();
       t.needsUpdate = true;
       t.repeat.set(fw / 3, fd / 3);
-      const p = new THREE.Mesh(new THREE.PlaneGeometry(fw + 0.6, fd + 0.6), new THREE.MeshLambertMaterial({ map: t }));
+      const p = new THREE.Mesh(shape === 'round' ? new THREE.CircleGeometry(0.5, 56).scale(fw + 0.9, fd + 0.9, 1) : new THREE.PlaneGeometry(fw + 0.6, fd + 0.6), new THREE.MeshLambertMaterial({ map: t }));
       p.rotation.x = -Math.PI / 2;
       p.position.set(fx + fw / 2, 0.02, fz + fd / 2);
       this.root.add(p);

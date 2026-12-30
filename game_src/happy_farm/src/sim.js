@@ -31,11 +31,13 @@ export class Farm {
 
     // crop cells
     this.cells = [];
-    for (const [fx, fz, fw, fd, crop] of level.fields) {
+    for (const [fx, fz, fw, fd, crop, shape] of level.fields) {
       for (let i = 0; i < fw / CELL; i++) {
         for (let j = 0; j < fd / CELL; j++) {
           const x = fx + (i + 0.5) * CELL;
           const z = fz + (j + 0.5) * CELL;
+          // 'round' fields are the circles seen from the air
+          if (shape === 'round' && ((x - fx - fw / 2) / (fw / 2)) ** 2 + ((z - fz - fd / 2) / (fd / 2)) ** 2 > 1) continue;
           // the ground right around a rock is left alone (not needed to finish)
           const nearRock = this.rocks.some((r) => (r.x - x) ** 2 + (r.z - z) ** 2 < ROCK_PATCH * ROCK_PATCH);
           if (nearRock) continue;

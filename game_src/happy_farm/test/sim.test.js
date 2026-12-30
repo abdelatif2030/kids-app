@@ -167,8 +167,8 @@ test('save: damaged data loads safely; upgrades cost coins; farms open one by on
 import fs from 'node:fs';
 
 test('Delta Farm anchor: eight Delta farms unchanged, four more places after them', () => {
-  assert.equal(LEVELS.length, 12);
-  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.equal(LEVELS.length, 16);
+  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
   assert.equal(LEVELS[0].en, 'Golden Delta Valley');
   assert.equal(LEVELS[4].en, 'Faiyum Sakieh Farm');
   assert.equal(LEVELS[7].en, 'Grand Delta Farm');

@@ -58,6 +58,22 @@ export const FARM_LOOKS = [
     grass: '#4f8a62', speck: ['rgba(30,70,50,0.65)', 'rgba(150,190,200,0.55)', 'rgba(230,245,255,0.4)'], blade: 0x2f6a44,
     flowers: [0xffffff, 0x9ad8ff, 0xffd23f], yard: { kind: 'tiles', a: '#8a9aa4', b: '#a8b8c0', c: '#6a7a84' }, barn: 0xe8ecef, door: 0x2a5a8a, roof: 0xb8383a, fence: 0x3a6a8a, leaf: 0x2f7a3a,
   },
+  { // sunrise over the great circle: fresh lime grass, sandstone yard, sky-blue barn
+    grass: '#86b54a', speck: ['rgba(80,110,30,0.6)', 'rgba(220,235,120,0.55)', 'rgba(255,250,200,0.4)'], blade: 0x5f9a2e,
+    flowers: [0xff8a5a, 0xffffff, 0xffd23f], yard: { kind: 'star', a: '#d8b070', b: '#f0cf90', c: '#a86a30' }, barn: 0x4aa8d8, door: 0xf6f0e0, roof: 0x2a5a8a, fence: 0xf6f0e0, leaf: 0x4a9a3a,
+  },
+  { // the New Valley oasis: sandy green, mud-brick yard, turquoise doors
+    grass: '#b8a256', speck: ['rgba(120,100,40,0.6)', 'rgba(230,210,130,0.55)', 'rgba(120,150,60,0.5)'], blade: 0x8a8a34,
+    flowers: [0xe85a8a, 0xffd23f, 0xffffff], yard: { kind: 'herring', a: '#c07a48', b: '#d89a62', c: '#8a5230' }, barn: 0xe8cfa0, door: 0x2ac0b0, roof: 0xc0663a, fence: 0x8a5a30, leaf: 0x3a8a44,
+  },
+  { // high summer stripes: deep grass, red-brick yard, white barn
+    grass: '#4f9e3c', speck: ['rgba(30,90,25,0.65)', 'rgba(150,220,90,0.5)', 'rgba(255,240,160,0.4)'], blade: 0x358a2a,
+    flowers: [0xff4a6a, 0x9ad8ff, 0xffffff], yard: { kind: 'bricks', a: '#b8503a', b: '#d06848', c: '#e8d8c0' }, barn: 0xf4efe4, door: 0xb8383a, roof: 0x2f7a5a, fence: 0xffffff, leaf: 0x2f8a34,
+  },
+  { // festival: golden meadow, plank stage yard, purple barn with a yellow roof
+    grass: '#9aae3e', speck: ['rgba(110,110,20,0.6)', 'rgba(250,220,90,0.6)', 'rgba(255,120,120,0.3)'], blade: 0x7a9026,
+    flowers: [0xff5ab0, 0x7a5aff, 0xffd23f, 0x3ad0ff], yard: { kind: 'planks', a: '#c88a50', b: '#b8763e', c: '#7a4a24' }, barn: 0x7a4ab8, door: 0xffd23f, roof: 0xe8a81e, fence: 0xd84a5a, leaf: 0x5a9a2a,
+  },
 ];
 
 /** Sky, sun and weather of each farm (same order): no two share a time of day and weather. */
@@ -74,6 +90,10 @@ export const SKIES = [
   { top: '#4a2a6a', mid: '#e8603a', low: '#ffc24a', sun: 0xff7a30, power: 2.2, fill: 1.0 },
   { top: '#050a20', mid: '#14285a', low: '#2a4a7a', sun: 0x9ab8ff, power: 0.9, fill: 0.85, night: true },
   { top: '#3a4a5a', mid: '#6a7c8c', low: '#aebcc4', sun: 0xcad8e8, power: 1.1, fill: 1.35, fly: 'rain' },
+  { top: '#5a7ac8', mid: '#f0a890', low: '#ffe6c0', sun: 0xffc89a, power: 2.0, fill: 1.35, fly: 'petals' }, // pink sunrise
+  { top: '#1a78b8', mid: '#58c8d8', low: '#f8e4b0', sun: 0xfff6d8, power: 2.6, fill: 1.25 }, // oasis noon
+  { top: '#2a5ab8', mid: '#6aa8f0', low: '#d8f0ff', sun: 0xfffbe8, power: 2.3, fill: 1.4, fly: 'chaff' }, // high summer
+  { top: '#141048', mid: '#6a2a8a', low: '#ff8a5a', sun: 0xffb080, power: 1.6, fill: 1.3, fly: 'confetti', night: true }, // festival evening
 ];
 export const farmSky = (i) => SKIES[((i % SKIES.length) + SKIES.length) % SKIES.length];
 

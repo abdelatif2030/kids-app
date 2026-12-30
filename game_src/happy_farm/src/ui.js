@@ -41,6 +41,13 @@ export const CSS = `
 .hf-card .pip{width:calc(var(--u)*3);height:calc(var(--u)*1.4);border-radius:9px;background:#e0c9a3}
 .hf-card .pip.on{background:#f2a51e}
 .hf-card .st{font-weight:900;font-size:calc(var(--u)*3.2)}
+.hf-land .hf-top{flex-direction:row;justify-content:center;align-items:center;gap:calc(var(--u)*2);top:max(calc(var(--u)*1.4),env(safe-area-inset-top))}
+.hf-land .hf-top .hf-bar{width:calc(var(--u)*46);height:calc(var(--u)*5.4)}
+.hf-land .hf-top .hf-pill{font-size:calc(var(--u)*3.6)!important;padding:calc(var(--u)*.3) calc(var(--u)*2)}
+.hf-land .hf-top .hf-sign{font-size:calc(var(--u)*3.4);white-space:nowrap}
+.hf-land .hf-round{width:calc(var(--u)*10);height:calc(var(--u)*10)}
+.hf-land .hf-map{grid-template-columns:repeat(8,calc(var(--u)*14))}
+.hf-land .hf-map .hf-node{width:calc(var(--u)*14);height:calc(var(--u)*14);font-size:calc(var(--u)*5.4)}
 .hf-map{display:grid;grid-template-columns:repeat(4,calc(var(--u)*17));gap:calc(var(--u)*2.4) calc(var(--u)*3);justify-content:center}
 .hf-node{width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:50%;border:calc(var(--u)*.8) solid #fff;background:radial-gradient(circle at 40% 35%,#e9b46a,#b8742e);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*6.4);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 #8a4f1d;position:relative;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #8a4f1d}
 .hf-node.lock{background:radial-gradient(circle at 40% 35%,#e2e2e2,#a8a8a8);box-shadow:0 calc(var(--u)*.8) 0 #7a7a7a}

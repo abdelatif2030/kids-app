@@ -511,6 +511,7 @@ class Game {
         h('div', { class: 'hf-bar' }, this.hud.fill, h('s', {}, '🌾'), this.hud.pct),
         f.farm.animals.length ? h('div', { class: 'hf-pill', style: 'font-size:calc(var(--u)*3.6)' }, this.hud.animals) : null),
       this.hud.label,
+      h('button', { class: 'hf-round', style: 'top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3)', 'aria-label': 'camera', onclick: (e) => { e.stopPropagation(); this.view = ((this.view || 0) + 1) % 3; } }, '🎥'),
       this._mute('bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*3)'),
       this._toastEl(),
     );
@@ -596,6 +597,7 @@ class Game {
     f.comb.root.position.set(tt.x, Math.sin(time * 18) * 0.02 * Math.min(1, Math.abs(tt.speed)), tt.z);
     f.comb.root.rotation.y = -tt.heading;
     f.comb.reel.rotation.z -= dt * (2 + Math.abs(tt.speed) * 2);
+    for (const [i, d] of (f.comb.discs || []).entries()) d.rotation.y += (i % 2 ? -1 : 1) * dt * (7 + Math.abs(tt.speed) * 3);
     for (const w of f.comb.wheels || []) w.rotation.z -= (tt.speed * dt) / w.userData.r;
     const hx = tt.x - Math.cos(tt.heading) * 1.6;
     const hz = tt.z - Math.sin(tt.heading) * 1.6;
@@ -637,14 +639,29 @@ class Game {
 
     // camera: above and a little behind, smoothly following
     const portrait = this.cw < this.ch;
-    const camX = tt.x;
-    const camZ = tt.z + (portrait ? 12 : 11); // low behind the harvester: the farm runs to the horizon (the reference film)
-    const camY = portrait ? 11.5 : 9.5;
-    if (!f.cam) f.cam = new THREE.Vector3(camX, camY, camZ);
-    f.cam.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 3));
+    // the three views of the reference film: behind the machine, the driver's seat over the red bonnet, and from the air
+    const cx = Math.cos(tt.heading), cz = Math.sin(tt.heading);
+    let eye, aim;
+    if (this.view === 1) { // cab
+      eye = new THREE.Vector3(tt.x - cx * 2.7, portrait ? 5.4 : 4.7, tt.z - cz * 2.7);
+      aim = new THREE.Vector3(tt.x + cx * 9, 0.6, tt.z + cz * 9);
+    } else if (this.view === 2) { // air
+      eye = new THREE.Vector3(tt.x, portrait ? 40 : 30, tt.z + 9);
+      aim = new THREE.Vector3(tt.x, 0, tt.z - 2);
+    } else {
+      eye = new THREE.Vector3(tt.x, portrait ? 11.5 : 10.5, tt.z + (portrait ? 12 : 12.5)); // low behind: the farm runs to the horizon
+      aim = new THREE.Vector3(tt.x, 0, tt.z - (portrait ? 10 : 11.5));
+    }
+    // from the air the haze is pushed back, so the fields keep their colours
+    const fog = f.scene.fog;
+    if (fog?.far) { f.fog ??= [fog.near, fog.far]; const m = this.view === 2 ? 2.2 : 1; fog.near = f.fog[0] * m; fog.far = f.fog[1] * m; }
+    const k = Math.min(1, dt * (this.view === 1 ? 7 : 3));
+    if (!f.cam) { f.cam = eye.clone(); f.aim = aim.clone(); }
+    f.cam.lerp(eye, k);
+    f.aim.lerp(aim, k);
     this.camera.position.copy(f.cam);
     this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(f.cam.x, 0, f.cam.z - (portrait ? 22 : 20));
+    this.camera.lookAt(f.aim);
 
     // HUD
     const hc = this._hc;

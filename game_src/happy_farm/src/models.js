@@ -166,6 +166,28 @@ function makeTractor(cutter, style) {
 }
 
 /** The cutter in front (width follows the upgrade), shared by the harvester and every tractor. */
+/** The wide front mower of the reference film: a red arm with spinning toothed discs. */
+function makeDiscs(cutter, x) {
+  const header = new THREE.Group();
+  header.name = 'header';
+  header.position.set(x, 0.2, 0);
+  const arm = box(0.16, 0.16, 1, mat(0x8a2a2a), -0.15, 0.22, 0);
+  header.add(arm, box(0.9, 0.12, 0.2, mat(0x3a3c44), -0.6, 0.2, 0));
+  const steel = mat(0xc8ced6, 0x202428, 0.2), hub = mat(0x8a9098), dark = mat(0x4a5058);
+  const discs = [-1.5, -0.5, 0.5, 1.5].map(() => {
+    const d = new THREE.Group();
+    const plate = cyl(0.34, 0.34, 0.06, steel, 0, 0, 0, 18);
+    d.add(plate, cyl(0.12, 0.2, 0.22, hub, 0, 0.12, 0, 10));
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; const tooth = box(0.2, 0.04, 0.08, dark, Math.cos(a) * 0.4, -0.01, Math.sin(a) * 0.4); tooth.rotation.y = -a - 0.5; d.add(tooth); }
+    header.add(d);
+    return d;
+  });
+  const reel = new THREE.Group(); // nothing to roll; the discs spin instead
+  const setWidth = (w) => { arm.scale.z = w; discs.forEach((d, i) => { d.position.set(0.25, 0, (i - 1.5) * (w / 4)); d.scale.setScalar(Math.min(1.25, w / 2.4)); }); };
+  setWidth(cutter);
+  return { header, reel, setWidth, discs };
+}
+
 function makeHeader(cutter, color, x) {
   const paint = mat(color, color, 0.12);
   const header = new THREE.Group();
@@ -190,7 +212,7 @@ function makeHeader(cutter, color, x) {
 export function makeCombine(cutter, style = 'harvester') {
   if (STYLES[style]) {
     const t = makeTractor(cutter, style);
-    const h = makeHeader(cutter, STYLES[style].paint, 2.15);
+    const h = style === 'green' ? makeDiscs(cutter, 2.15) : makeHeader(cutter, STYLES[style].paint, 2.15);
     t.root.add(h.header);
     return { ...t, ...h };
   }
