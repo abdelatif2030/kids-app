@@ -141,9 +141,12 @@ class Game {
 .nm-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:${U(1.6)};width:100%}.nm-lvl{border:${U(.5)} solid #fff;border-radius:${U(3)};font-family:inherit;color:#fff;font-weight:900;padding:${U(1.2)};display:flex;flex-direction:column;align-items:center;gap:${U(.4)};font-size:${U(3)};min-height:${U(22)};cursor:pointer;justify-content:center;background:linear-gradient(180deg,#2fa84a,#12662a)}.nm-lvl.lock{filter:grayscale(1) brightness(.6)}
 .nm-ball{border:${U(.5)} solid #fff;border-radius:${U(3)};font-family:inherit;color:#fff;font-weight:900;padding:${U(1.4)};display:flex;flex-direction:column;align-items:center;gap:${U(.6)};font-size:${U(2.8)};cursor:pointer;background:linear-gradient(180deg,#1f6ae0,#0a2470)}.nm-ball.sel{border-color:#ffe04a;box-shadow:0 0 ${U(3)} #ffe04a}.nm-ball i{width:${U(13)};height:${U(13)};border-radius:50%;display:block;border:${U(.4)} solid #fff}
 .nm-banner{position:absolute;left:0;right:0;top:${U(26)};text-align:center;font-weight:900;font-size:${U(9)};color:#ffe04a;-webkit-text-stroke:${U(.8)} #0a1a40;paint-order:stroke fill;pointer-events:none;opacity:0;transform:scale(.4)}
+.nm-board{position:absolute;left:50%;top:${U(17)};transform:translateX(-50%) skewX(-10deg);display:flex;align-items:center;gap:${U(1.8)};background:rgba(16,22,44,.9);border-bottom:${U(.7)} solid #ffd23a;border-radius:${U(1.4)};padding:${U(1)} ${U(2.6)};color:#fff;font-weight:900;font-size:${U(4.6)};pointer-events:none}
+.nm-board i{width:${U(2.4)};height:${U(4.4)};border-radius:${U(.5)}}.nm-board i.a{background:#ffd23a}.nm-board i.z{background:#e83a3a}.nm-board span{background:#ffd23a;color:#10162c;border-radius:${U(.8)};padding:0 ${U(1.4)}}
 .nm-banner.show{animation:nmpop 1.5s ease-out forwards}@keyframes nmpop{0%{opacity:0;transform:scale(.3)}15%{opacity:1;transform:scale(1.15)}30%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(1) translateY(${U(-4)})}}
 .nm-heat{position:absolute;left:${U(3)};right:${U(3)};top:${U(15.5)};height:${U(3.2)};border-radius:99px;background:rgba(0,0,0,.5);border:${U(.4)} solid #fff;overflow:hidden;direction:ltr}.nm-heat b{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffd23a,#ff5a1a);border-radius:99px}.nm-heat.comet b{background:linear-gradient(90deg,#ff5a1a,#ff2a8a,#ffd23a);animation:nmflick .25s infinite alternate}@keyframes nmflick{to{filter:brightness(1.5)}}
 .nm-shoot{position:absolute;left:50%;transform:translateX(-50%);bottom:max(${U(6)},env(safe-area-inset-bottom));font-family:inherit;font-weight:900;font-size:${U(8)};color:#fff;border:${U(.8)} solid #fff;border-radius:999px;padding:${U(2.4)} ${U(10)};pointer-events:auto;cursor:pointer;box-shadow:0 ${U(1)} 0 rgba(0,0,0,.4)}
+@media (orientation:landscape){.nm-shoot{left:auto;right:${U(5)};transform:none}.nm-tip{bottom:${U(36)};left:auto;right:${U(3)};width:${U(52)}}}
 .nm-shoot.go{background:linear-gradient(180deg,#5ae88a,#17a847)}.nm-shoot.wait{background:linear-gradient(180deg,#ff6a5a,#c8281a)}
 .nm-joy{position:absolute;width:${U(24)};height:${U(24)};margin:${U(-12)} 0 0 ${U(-12)};border-radius:50%;border:${U(.7)} solid rgba(255,255,255,.7);background:rgba(255,255,255,.12);pointer-events:none;display:none}.nm-joy b{position:absolute;left:50%;top:50%;width:${U(10)};height:${U(10)};margin:${U(-5)} 0 0 ${U(-5)};border-radius:50%;background:rgba(255,255,255,.85)}
 .nm-big{font-size:${U(5.5)};font-weight:900;text-align:center}
@@ -272,7 +275,7 @@ class Game {
       }
     };
     steps(HW + 3, -10, L + 20, 1, 0, 5); steps(-HW - 3, -10, L + 20, -1, 0, 5);
-    steps(-HW - 12, L + 7, PITCH.W + 24, 0, 1, 10); steps(-HW - 3, -9, PITCH.W + 6, 0, -1, 3);
+    steps(-HW - 12, L + 7, PITCH.W + 24, 0, 1, this.lite ? 13 : 17); steps(-HW - 3, -9, PITCH.W + 6, 0, -1, 3);
     mergeParts(tierG);
     const cols = [0xff5a5a, 0x5aa8ff, 0xffd23a, 0xffffff, 0x6aeaa0, 0xff8ac8, 0xff9a3a];
     // G4: the crowd is ~1,100 far-away dots — a dedicated low-poly sphere (was the shared 14x10
@@ -646,6 +649,7 @@ class Game {
       }
     }
     if (this.mode === 'play') {
+      this._board(m, dt);
       const ar = I.getLang() !== 'en'; this.hudLevel.textContent = `${tx('lv')} ${I.num(this.levelIdx + 1)}  ${ar ? LEVELS[this.levelIdx].ar : LEVELS[this.levelIdx].en}`.toUpperCase();
       if (this.lastLives !== m.lives) { this.lastLives = m.lives; [...this.livesEl.children].forEach((el, i) => el.classList.toggle('off', i >= m.lives)); }
       if (this.lastCoins !== m.coins + this.save.coins) { this.lastCoins = m.coins + this.save.coins; this.hudCoins.textContent = I.num(this.save.coins + m.coins); }
@@ -654,6 +658,19 @@ class Game {
       if (!this.shownTips.through && this.levelIdx === 0 && m.defenders.some((d) => d.state === 'chase' && Math.hypot(d.x - m.ball.x, d.z - m.ball.z) < 10)) { this.shownTips.through = true; this.tip('through', 3200); }
       if (this.shootBtn) { const ok = m.targetSafe(); if (ok !== this._ok) { this._ok = ok; this.shootBtn.className = `nm-shoot ${ok ? 'go' : 'wait'}`; this.shootBtn.textContent = ok ? tx('shootGo') : tx('shootWait'); } }
     }
+  }
+
+  /** The last-minute score board over the penalty: 1-1, the clock running to 90:00, 2-1 after the goal. */
+  _board(m, dt) {
+    const show = m.mode === 'shoot' || m.mode === 'shot' || m.mode === 'goal' || !!this.replay;
+    if (!show) { this.boardEl?.remove(); this.boardEl = null; return; }
+    if (!this.boardEl?.isConnected) { this.boardSec = 28; this.boardEl = h('div', { class: 'nm-board', dir: 'ltr' }, h('i', { class: 'a' }), h('b'), h('i', { class: 'z' }), h('span')); this.layer.append(this.boardEl); }
+    this.boardSec = Math.min(60, this.boardSec + dt);
+    const scored = m.mode === 'goal' || !!this.replay, sec = Math.floor(this.boardSec);
+    const score = `${I.num(scored ? 2 : 1)} - ${I.num(1)}`, clock = scored || sec >= 60 ? `${I.num(90)}:${I.num(0)}${I.num(0)}` : `${I.num(89)}:${I.num(Math.floor(sec / 10))}${I.num(sec % 10)}`;
+    const b = this.boardEl.children[1], c = this.boardEl.children[3];
+    if (b.textContent !== score) b.textContent = score;
+    if (c.textContent !== clock) c.textContent = clock;
   }
 
   _replayTick(dt) {
@@ -791,7 +808,7 @@ class Game {
     const fz = this.ball.position.z;
     this.sun.target.position.set(this.ball.position.x * 0.5, 0, fz + 6); this.sun.position.set(this.sun.target.position.x + 18, 30, fz - 12);
     if (this.rain.visible) this.rain.userData.fall(dt, this.camera.position.x, this.camera.position.z + 16);
-    this.flashes?.(dt, this.celebrate > 0 || !!this.replay, WX);
+    this.flashes?.(dt, this.celebrate > 0 || !!this.replay || this.m?.mode === 'shoot' || this.m?.mode === 'shot', WX);
     this.cine.render(sc, this.camera, { time: t });
   }
 
@@ -800,7 +817,7 @@ class Game {
     let px, py, pz, lx, ly, lz;
     if (this.replay) { c.position.set(b.x * 0.4 + 3.5, 2.6, L + PITCH.GOAL_D + 6.5); c.lookAt(b.x * 0.8, 1.4, Math.min(b.z, L - 2)); return; } // from behind the net
     if (m.mode === 'goal') { const k = clamp(this.celebrate, 0, 3); px = b.x * 0.3 + Math.sin(this.clock * 0.9) * 8; py = 6 + (3 - k) * 0.8; pz = L - 15; lx = b.x * 0.4; ly = 2; lz = L; }
-    else if (m.mode === 'shoot' || m.mode === 'shot') { px = b.x * 0.3; py = pt ? 10 : 7; pz = L - (pt ? 23 : 17); lx = 0; ly = 1.2; lz = L; }
+    else if (m.mode === 'shoot' || m.mode === 'shot') { px = b.x * 0.3; py = pt ? 6.4 : 5.6; pz = L - (pt ? 25 : 22.5); lx = 0; ly = pt ? 2.8 : 0.6; lz = L; } // low behind the ball: the stand rises behind the goal
     else { px = b.x * 0.75; py = pt ? 13.5 : 11; pz = b.z - (pt ? 11.5 : 11); lx = b.x * 0.8; ly = 0; lz = b.z + (pt ? 9.5 : 8.5); }
     if (!this.camInit) { this.cp = new THREE.Vector3(px, py, pz); this.cl = new THREE.Vector3(lx, ly, lz); this.camInit = true; }
     const k = 1 - Math.exp(-dt * (m.mode === 'play' ? 7 : 3.5));

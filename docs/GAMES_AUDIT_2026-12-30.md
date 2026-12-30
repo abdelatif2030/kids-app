@@ -8,5 +8,6 @@ Missing: smoke that billows and grows (ours is thin); snow lying on the sleepers
 
 ## nutmeg_rush (video 0632, penalty kick)
 Has: real grass, crowd, floodlights, rain nights, woven net, curling shot, slow replay, a proportioned keeper.
-Missing: a close penalty view at the shot (goal fills the width); a tall stadium of crowd behind it (ours is a low band);
+DONE 2026-12-30: low camera behind the ball, taller stand, score and clock board (1-1 89:xx, 2-1 90:00), phone flashes during the penalty; both orientations checked.
+Was: the close view already existed; the stand was a low band;
 a score and clock board; phone flashes sparkling in the crowd; wet-pitch light reflections; a replay from beside the goal.
