@@ -32,10 +32,13 @@ const LOOKS = {
   },
 };
 
-export function makeDriveWorld(scene, { kind = 'forest', half = 6, bend, bendSlope, lite = false }) {
+export function makeDriveWorld(scene, { kind = 'forest', half = 6, bend = () => 0, bendSlope, lite = false, flip = false, lane = half / 2 }) {
   const L = LOOKS[kind] || LOOKS.forest;
-  const root = new THREE.Group(); scene.add(root);
-  const mirrorRoot = new THREE.Group(); mirrorRoot.scale.y = -1; if (!lite) scene.add(mirrorRoot);
+  // `flip` serves the games that drive toward -z: the whole world is turned about, and the signs' writing turned back
+  const dir = flip ? -1 : 1;
+  const root = new THREE.Group(); root.scale.z = dir; scene.add(root);
+  const twinRoot = new THREE.Group(); twinRoot.scale.y = -1; if (!lite) scene.add(twinRoot);
+  const mirrorRoot = new THREE.Group(); mirrorRoot.scale.set(1, -1, dir); if (!lite) scene.add(mirrorRoot);
   const owned = [];
   const own = (x) => { owned.push(x); return x; };
   const std = (o) => own(new THREE.MeshStandardMaterial(o));
@@ -79,7 +82,7 @@ export function makeDriveWorld(scene, { kind = 'forest', half = 6, bend, bendSlo
   row(plane(half * 2, SEG + 0.05), roadMat, 0, 0, SEG, NSEG);
   const paint = basic({ color: 0xe8e8ea }); const yellow = basic({ color: 0xe8b830 });
   for (const x of [-half + 0.25, half - 0.25]) row(plane(0.2, SEG + 0.05), yellow, x, 0.012, SEG, NSEG);
-  for (const x of [-half / 2, 0, half / 2]) row(plane(0.16, 2.6), paint, x, 0.014, SEG, NSEG);
+  for (const x of [-lane, 0, lane]) row(plane(0.16, 2.6), paint, x, 0.014, SEG, NSEG);
   const verge = std({ color: kind === 'city' ? 0x3a3444 : 0x2e3a1e, roughness: kind === 'city' ? 0.45 : 0.95, metalness: kind === 'city' ? 0.2 : 0 });
   for (const s of [-1, 1]) row(plane(46, SEG + 0.05), verge, s * (half + 23), -0.015, SEG, NSEG);
   const kerb = std({ color: kind === 'city' ? 0x8a8494 : 0x8a8a80, roughness: 0.7 });
@@ -124,6 +127,7 @@ export function makeDriveWorld(scene, { kind = 'forest', half = 6, bend, bendSlo
         g.font = "900 68px Tajawal, 'Segoe UI', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
         g.fillText(name, w / 2, h / 2 + 4);
       }));
+      if (flip) { t.repeat.x = -1; t.offset.x = 1; }
       const lit = own(tex(256, 96, (g, w, h) => {
         const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffe2b0'); gr.addColorStop(1, '#8a5a3a'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
         g.fillStyle = 'rgba(30,16,30,.75)'; for (let x = 0; x < w; x += 44) g.fillRect(x, 0, 6, h);
@@ -234,7 +238,7 @@ export function makeDriveWorld(scene, { kind = 'forest', half = 6, bend, bendSlo
     look: L,
     env(renderer) { if (!envRT) envRT = envFromSky(renderer, kind === 'city' ? { ...L.sky, horizon: 0xff7ab8, mid: 0x4a3a9a, sun: 0xffd8a0, sunDir: [0.3, 0.2, 1] } : L.sky, kind === 'city' ? 0x2a2438 : 0x3a4a2a); return envRT.texture; },
     /** A real reflection in the wet road: an upside-down twin of `obj` that follows it (call sync every frame). */
-    mirror(obj) { if (lite) return; const twin = obj.clone(true); mirrorRoot.add(twin); mirrors.push([obj, twin]); },
+    mirror(obj) { if (lite) return; const twin = obj.clone(true); twinRoot.add(twin); mirrors.push([obj, twin]); },
     sync() {
       for (const [src, twin] of mirrors) { twin.position.copy(src.position); twin.rotation.set(-src.rotation.x, src.rotation.y, -src.rotation.z); twin.visible = src.visible; }
     },
@@ -242,12 +246,13 @@ export function makeDriveWorld(scene, { kind = 'forest', half = 6, bend, bendSlo
       if (speed < 8) return;
       for (let k = 0; k < Math.round(dt * speed * 3); k++) {
         const i = sprayNext = (sprayNext + 1) % SPRAY; const v = sprayVel[i]; const side = k % 2 ? 0.85 : -0.85;
-        sprayPos[i * 3] = x + side + (Math.random() - 0.5) * 0.3; sprayPos[i * 3 + 1] = 0.15; sprayPos[i * 3 + 2] = z - 1.9;
+        sprayPos[i * 3] = x + side + (Math.random() - 0.5) * 0.3; sprayPos[i * 3 + 1] = 0.15; sprayPos[i * 3 + 2] = z * dir - 1.9;
         v.x = side * Math.random() * 1.4; v.y = 0.6 + Math.random() * 1.6; v.z = speed * (0.55 + Math.random() * 0.2); v.life = 0.5;
       }
     },
-    update(zp, camera, dt) {
+    update(zp, worldCamera, dt) {
       t += dt;
+      const camera = flip ? { position: new THREE.Vector3(worldCamera.position.x, worldCamera.position.y, -worldCamera.position.z) } : worldCamera;
       sky.follow(camera);
       for (const f of fields) {
         const n = f.items.length;
@@ -280,7 +285,7 @@ export function makeDriveWorld(scene, { kind = 'forest', half = 6, bend, bendSlo
       sprayGeo.attributes.position.needsUpdate = true;
     },
     dispose() {
-      scene.remove(root, mirrorRoot);
+      scene.remove(root, mirrorRoot, twinRoot);
       for (const f of fields) for (const m of f.meshes) m.dispose();
       for (const o of owned) o.dispose?.();
       sky.geometry.dispose(); sky.material.dispose();

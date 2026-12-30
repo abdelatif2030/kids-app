@@ -75,7 +75,7 @@ function plateTexture() {
   const g = c.getContext('2d');
   g.fillStyle = '#f4f4f0'; g.fillRect(0, 0, 248, 80); g.fillStyle = '#2a6ad8'; g.fillRect(0, 0, 248, 24);
   g.fillStyle = '#fff'; g.font = "900 20px Tajawal, sans-serif"; g.textAlign = 'center'; g.fillText('مصر  EGYPT', 124, 19);
-  g.fillStyle = '#14161c'; g.font = "900 46px Tajawal, sans-serif"; g.fillText('ر ح ل ت ي', 124, 70);
+  g.fillStyle = '#14161c'; g.font = "900 46px Tajawal, sans-serif"; g.direction = 'rtl'; g.fillText('رحلتي ١٢٣', 124, 68);
   plateTex = new THREE.CanvasTexture(c); plateTex.colorSpace = THREE.SRGBColorSpace;
   return plateTex;
 }

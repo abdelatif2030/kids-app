@@ -19,6 +19,29 @@ import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h, arc } from './ui.js';
 import { calmShake } from '../../cozy_kit/motion.js';
+import { makeDriveWorld } from '../../cozy_kit/drive_world.js';
+import { makeCine } from '../../cozy_kit/cine.js';
+import { makeGtCar } from '../../cozy_kit/gt_car.js';
+
+// levels driven on a real wet road (the owner's films): Aswan and Alexandria in the trees and rain, Alamein and Port Said by night
+const WET = { 2: 'forest', 5: 'city', 6: 'forest', 10: 'city' };
+const PAINT = { striker: 0xd8241a, arrow: 0x1f7ae0, nightfall: 0x5a2a9a, volt: 0xf2b318 };
+
+/** The rounded sports car, turned to drive toward -z, in the shape the game expects. */
+function sportsCar(id) {
+  const gt = makeGtCar({ color: PAINT[id] ?? PAINT.striker });
+  const root = new THREE.Group();
+  gt.root.rotation.y = Math.PI;
+  root.add(gt.root);
+  const fire = new THREE.MeshBasicMaterial({ color: 0x4ab0ff, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false });
+  const flames = [-0.52, 0.52].map((x) => {
+    const f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.9, 10), fire);
+    f.rotation.x = -Math.PI / 2; f.position.set(x, 0.4, -2.7); f.visible = false;
+    gt.lean.add(f);
+    return f;
+  });
+  return { root, body: gt.lean, gt, wheels: [], flames, tail: {} };
+}
 
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
@@ -231,13 +254,41 @@ class Game {
 
   _setCar(id) {
     if (this.car) this.scene.remove(this.car.root);
-    this.car = makeSportsCar(id);
+    this.car = sportsCar(id);
     this.carId = id;
     this.scene.add(this.car.root);
   }
 
   /** The road and the scenery of one world. Things are recycled as the car drives on. */
   _buildWorld(world, levelIndex = -1) {
+    this._dropWet();
+    this._buildScenery(world, levelIndex);
+    const kind = WET[levelIndex];
+    this.worldGroup.visible = !kind;
+    if (kind) this._wetOn(kind);
+  }
+
+  _wetOn(kind) {
+    this.wet = makeDriveWorld(this.scene, { kind, half: LANE_W * 2 + 0.7, lane: LANE_W, lite: this.quality.low, flip: true });
+    const L = this.wet.look;
+    this.dry = { env: this.scene.environment, ground: this.hemi.groundColor.getHex() };
+    this.scene.background = new THREE.Color(L.fog);
+    this.scene.fog = new THREE.Fog(L.fog, L.near, L.far);
+    this.scene.environment = this.wet.env(this.renderer);
+    this.hemi.color.setHex(L.hemi); this.hemi.groundColor.setHex(L.hemiGround); this.hemi.intensity = L.hemiI;
+    this.sunL.color.setHex(L.sun); this.sunL.intensity = L.sunI;
+    this.cine = makeCine(this.renderer, { lite: this.quality.low, strength: L.bloom, threshold: L.threshold, exposure: L.exposure, saturation: 1.12, rays: 0 });
+    this.wetKey = null;
+  }
+
+  _dropWet() {
+    if (!this.wet) return;
+    this.wet.dispose(); this.cine.dispose(); this.wet = null; this.cine = null;
+    this.scene.environment = this.dry.env; this.hemi.groundColor.setHex(this.dry.ground);
+    this.worldKey = null; // the dry sky and light are set again by the next build
+  }
+
+  _buildScenery(world, levelIndex = -1) {
     // the cache key includes the level: two levels in the same world must still rebuild so the
     // per-level LEVEL_LOOK variation (sky/fog) is applied (Certification Sweep A)
     const key = `${world}:${levelIndex}`;
@@ -595,6 +646,7 @@ class Game {
   /** The level's painted backdrop (art/pano<N>.webp): a mirrored ring that follows the camera (the road scrolls, the scenery stays far away). */
   _setPano(i, levelIndex = -1) {
     if (this.pano) { this.scene.remove(this.pano); this.pano.material.map.dispose(); this.pano.material.dispose(); this.pano = null; }
+    if (WET[levelIndex]) return;
     const tex = new THREE.TextureLoader().load(`${this.base}art/pano${i + 1}.webp`, () => { if (ring) ring.visible = true; if (this.backdrop) this.backdrop.visible = false; /* the painted ring replaces the flat hill wall, which stood IN FRONT of the far cars and hid them (owner 2026-11-26) */ });
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.wrapS = THREE.MirroredRepeatWrapping;
@@ -801,7 +853,7 @@ class Game {
     const blink = r.invul > 0 && Math.floor(time * 14) % 2 === 0;
     car.body.visible = !blink;
     // the painted car stands in for the 3D one while racing (the 3D one is still shown in the garage, where it turns around)
-    const pic = this.sprites && this.sprites.car_player;
+    const pic = null; // the child's car is now the 3D one
     if (this.menuCars) for (const v of Object.values(this.menuCars)) v.root.visible = false;
     if (pic) {
       if (!this.playerSprite) { this.playerSprite = makeSpriteVehicle(THREE, pic, 2.15); this.scene.add(this.playerSprite.root); }
@@ -813,8 +865,7 @@ class Game {
       ps.body.visible = !blink;
       car.root.visible = false;
     }
-    const spin = (p.speed * dt) / 0.36;
-    car.wheels.forEach((w, i) => { w.rotation.x -= spin; if (i < 2) w.rotation.y = -steer * 0.4; });
+    car.gt.spin(p.speed, dt, -steer * 0.4);
     const boost = r.nitroOn > 0;
     car.flames.forEach((f) => { f.visible = boost; f.scale.set(1, 0.8 + Math.random() * 0.6, 1); });
     car.tail.emissiveIntensity = r.state === 'count' ? 1.2 : 0.9;
@@ -953,7 +1004,7 @@ class Game {
       car.root.position.set(0, 0, 0);
       car.root.rotation.set(0, 0, 0);
       car.body.visible = true;
-      const pic0 = this.sprites && this.sprites.car_player;
+      const pic0 = null;
       if (pic0) {
         // the painted car stands on the road, turned toward the camera; the garage gives each car its own colour
         const key = this.carId;
@@ -972,7 +1023,7 @@ class Game {
       car.flames.forEach((f) => { f.visible = false; });
       this._placeRoad(0);
       const garage = this.mode === 'garage';
-      const paint = !!(this.sprites && this.sprites.car_player);
+      const paint = false;
       // a painted car is seen from behind (the way it was drawn) with only a gentle sway; the 3D car circles around
       const a = paint ? Math.PI + Math.sin(time * 0.4) * 0.3 : garage ? time * 0.35 : -0.75 + Math.sin(time * 0.25) * 0.35;
       const d = paint ? (garage ? 12.5 : 8) : garage ? 12 : 9.5;
@@ -984,6 +1035,16 @@ class Game {
       this.sunL.position.set(-30, 50, 20);
       this.sunL.target.position.set(0, 0, 0);
       this._fx(dt);
+    }
+    if (this.wet) {
+      const r = this.mode === 'race' || this.mode === 'results' ? this.r : null;
+      const s = r ? r.p.s : 0;
+      if (this.wetKey !== this.car) { this.wet.mirror(this.car.root); this.wetKey = this.car; }
+      this.wet.sync();
+      if (r) this.wet.spray(this.car.root.position.x, this.car.root.position.z, r.p.speed, dt);
+      this.wet.update(s, this.camera, dt);
+      this.cine.render(this.scene, this.camera, { blur: r ? Math.max(0, (r.p.speed - 32) / 30) + (r.nitroOn > 0 ? 0.35 : 0) : 0, time });
+      return;
     }
     this.renderer.render(this.scene, this.camera);
   }
