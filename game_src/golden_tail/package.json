@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty «مغامرة الذيل الذهبي» treetop golden tail chase (three.js). Built into assets/games/golden_tail/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/golden_tail/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/golden_tail/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js test/merge.test.js"
   },
   "dependencies": {

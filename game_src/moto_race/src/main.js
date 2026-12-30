@@ -715,7 +715,7 @@ class Game {
       steer: h('div', { class: 'mr-steer' }, h('i')),
       lights: h('div', { class: 'mr-lights' }, [0, 1, 2, 3, 4].map(() => h('i'))),
       tag: h('div', { class: 'mr-tag' }),
-      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex]), h('small', { dir: 'ltr', style: 'display:block;text-align:center;font-size:60%;line-height:1.4;opacity:.9;font-weight:700;color:#fff' }, getLang() === 'en' ? ROUNDS[this.roundIndex].ar : ROUNDS[this.roundIndex].en)), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}${this.rematchMode ? ` · ↻ ${t('rematch')}` : ''}`), h('i')),
+      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex]), h('small', { dir: 'ltr', style: 'display:block;font-size:94%;line-height:1.25;font-weight:900;letter-spacing:.01em;text-transform:none;font-style:normal;font-family:Tajawal,sans-serif;text-align:center;color:#fff' }, getLang() === 'en' ? ROUNDS[this.roundIndex].ar : ROUNDS[this.roundIndex].en)), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}${this.rematchMode ? ` · ↻ ${t('rematch')}` : ''}`), h('i')),
     };
     this.hud.speedo.style.borderColor = this.paintHex || '#ff6a3a'; // the livery accent rides along in the HUD
     this.mmCtx = mini.getContext('2d');

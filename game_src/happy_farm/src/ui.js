@@ -51,7 +51,8 @@ export const CSS = `
 .hf-land .hf-next{margin-top:calc(var(--u)*3);flex-direction:row;gap:calc(var(--u)*2)}
 .hf-sign{display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .hf-sign small{font-size:calc(var(--u)*3);font-weight:900;white-space:nowrap}
-.hf-sign small.en{font-size:calc(var(--u)*2.6);color:#fff3d0}
+.hf-sign small.en{font-size:calc(var(--u)*3);font-weight:900;color:#fff}
+.hf-next span[dir=ltr],.hf-banner span[dir=ltr]{font-size:1em!important;font-weight:900!important;opacity:1!important}
 .hf-next{display:flex;flex-direction:column;align-items:center;margin-top:calc(var(--u)*3.6);font-weight:900;line-height:1.25}
 .hf-next b{font-size:calc(var(--u)*4)}
 .hf-next span{font-size:calc(var(--u)*3.2);opacity:.75}

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty ice dragon maze shooter (three.js). Built into assets/games/ice_dragon/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/ice_dragon/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/ice_dragon/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js"
   },
   "dependencies": { "three": "0.170.0" },

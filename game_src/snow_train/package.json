@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty «قطار التلج» steam train (three.js). Built into assets/games/snow_train/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/snow_train/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/snow_train/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js"
   },
   "dependencies": { "three": "0.170.0" },

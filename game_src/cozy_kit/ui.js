@@ -83,6 +83,6 @@ export function enSub(o, lang) {
   if (lang === 'en' || !o?.en) return null;
   const e = document.createElement('span');
   e.dir = 'ltr'; e.textContent = o.en;
-  e.style.cssText = 'display:block;font-size:.68em;line-height:1.25;opacity:.85;font-weight:700';
+  e.style.cssText = 'display:block;font-size:.94em;line-height:1.25;font-weight:900;letter-spacing:.01em;text-transform:none;font-style:normal;font-family:Tajawal,sans-serif';
   return e;
 }

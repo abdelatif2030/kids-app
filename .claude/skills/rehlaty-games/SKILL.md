@@ -44,3 +44,8 @@ Owner asked (2026-12-30): add every new lesson to this file as it is learned.
 
 ## Series videos
 - A series is lessons.json entries: category `series`, `series`, `episode`, `seriesCover`, `seriesCoverLandscape`. The app shows one cover per series, then its episodes.
+
+## Stage names in two languages (owner, 2026-12-30)
+- Every Arabic stage name shows its English name under it, nearly the same size, bold and clear (never small or faded).
+- Nothing to write per screen: keep `{ ar: '…', en: '…' }` together in the game's data and end the package build with `node ../cozy_kit/add_names.mjs` (it appends cozy_kit/bilingual.js with the pairs it finds). A new game package needs that step.
+- After adding it, photograph the stage screen: the taller cards must not be clipped or covered by a lock.

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty «أسماك الأعماق» underwater eat-and-grow fish game (three.js). Built into assets/games/deep_sea/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/deep_sea/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/deep_sea/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js"
   },
   "dependencies": {

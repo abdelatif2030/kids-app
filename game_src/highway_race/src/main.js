@@ -912,7 +912,7 @@ class Game {
     const stageBtn = (s, i) => {
       const lock = i + 1 > this.save.unlocked;
       const st = this.save.stars[i + 1] || 0;
-      return h('button', { class: `sh-btn${lock ? ' dark' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, `${lock ? '🔒' : '🏎️'} ${I.t('stage')} ${I.num(i + 1)} · ${ar ? s.ar : s.en} ${'⭐'.repeat(st)}`, h('small', { dir: 'ltr', style: 'display:block;font-size:66%;font-weight:700;opacity:.85' }, ar ? s.en : s.ar));
+      return h('button', { class: `sh-btn${lock ? ' dark' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, `${lock ? '🔒' : '🏎️'} ${I.t('stage')} ${I.num(i + 1)} · ${ar ? s.ar : s.en} ${'⭐'.repeat(st)}`, h('small', { dir: 'ltr', style: 'display:block;font-size:94%;line-height:1.25;font-weight:900;letter-spacing:.01em;text-transform:none;font-style:normal;font-family:Tajawal,sans-serif' }, ar ? s.en : s.ar));
     };
     const seasonHead = (key) => h('div', { class: 'sh-small', style: 'font-weight:900;margin-top:calc(var(--u)*1.2)' }, I.t(key));
     const cards = h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%' },

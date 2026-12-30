@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty sunset coastal highway race (three.js). Built into assets/games/sunset_highway/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/sunset_highway/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/sunset_highway/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js test/speed.test.js"
   },
   "dependencies": {

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty «حارس المعبد» Guardian of the Temple — Pharaonic temple arena action (three.js). Built into assets/games/samurai/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/samurai/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/samurai/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js"
   },
   "dependencies": {

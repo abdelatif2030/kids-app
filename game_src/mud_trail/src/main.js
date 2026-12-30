@@ -197,7 +197,7 @@ class Game {
         h('div', { class: 'mt-lvs' }, LEVELS.map((l, i) => {
           const locked = i >= this.save.unlocked;
           return h('button', { class: `mt-lv${locked ? ' lock' : ''}`, style: i === this.level ? 'outline:3px solid #ffd23a' : '', disabled: locked, onclick: () => { this.level = i; this.showMenu(); } },
-            h('i', {}, locked ? '🔒' : num(i + 1)), name(l), h('small', { dir: 'ltr', style: 'display:block;font-size:72%;line-height:1.2;opacity:.82;font-weight:700' }, name(l) === l.en ? l.ar : l.en), h('span', {}, '★'.repeat(this.save.stars[l.id]) || '·'));
+            h('i', {}, locked ? '🔒' : num(i + 1)), name(l), h('small', { dir: 'ltr', style: 'display:block;font-size:94%;line-height:1.25;font-weight:900;letter-spacing:.01em;text-transform:none;font-style:normal;font-family:Tajawal,sans-serif' }, name(l) === l.en ? l.ar : l.en), h('span', {}, '★'.repeat(this.save.stars[l.id]) || '·'));
         })),
         h('button', { class: 'mt-btn', onclick: () => this.start(this.level) }, t('play')))),
     );

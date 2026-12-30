@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty «سباق الدراجات النارية» rain circuit car racing (three.js). Built into assets/games/rain_circuit/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/rain_circuit/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/rain_circuit/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js"
   },
   "dependencies": {

@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty Air Race: airplane racing above tropical islands and mountains (three.js). Built into assets/games/air_race/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/air_race/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/air_race/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js test/backdrop.test.js"
   },
   "dependencies": {

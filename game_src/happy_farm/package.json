@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty «مزرعتي السعيدة» relaxing combine-harvester farm (three.js). Built into assets/games/happy_farm/game.js",
   "scripts": {
-    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/happy_farm/game.js",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/happy_farm/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js"
   },
   "dependencies": {

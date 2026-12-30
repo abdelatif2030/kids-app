@@ -107,7 +107,7 @@ class Game {
 @media (orientation:landscape) and (max-height:520px){.nb-root{--u:min(.82vmin,6px)}.nb-root .nb-card{width:min(94%,780px);max-width:94%;gap:4px;padding-block:8px}.nb-root .nb-lvs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}.nb-root .nb-car{min-height:28px;padding:0}.nb-root .nb-cars{gap:3px}.nb-root .nb-dot{width:28px;height:28px;min-width:28px;min-height:28px}.nb-root .nb-lv{min-height:0;height:64px}.nb-root .nb-btn{min-height:40px;padding-block:4px}}
 
 .nb-next{display:flex;flex-direction:column;align-items:center;line-height:1.25;color:#fff;font:900 calc(var(--u)*5) Tajawal,sans-serif}
-.nb-next small{font:700 calc(var(--u)*3.2) Tajawal,sans-serif;opacity:.82}
+.nb-next small{font:900 .94em Tajawal,sans-serif}
 @media (orientation:landscape) and (max-height:520px){.nb-root .nb-next{flex-direction:row;gap:10px;align-items:baseline}}
 /* the start button never hides below the fold */
 .nb-root .nb-card>.nb-btn{position:sticky;bottom:0;flex:none;z-index:2}
