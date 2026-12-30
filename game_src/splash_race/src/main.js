@@ -3,7 +3,7 @@
 // A goggle-wearing otter races other swimmers down a tropical obstacle course: STROKE on the whistle's beat, DIVE under
 // pool noodles, leap floating walls, dodge bumpers, ride waves, take slide shortcuts, watch your breath, qualify
 // through the rounds and win the final. No network, no links, no ads, no tracking.
-import { grade } from '../../cozy_kit/scenery.js';
+import { grade, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { Swim, ROUNDS, HALF, normalizeSave, stampEntries, stampClipName } from './sim.js';
@@ -282,7 +282,7 @@ class Game {
     bakeStatic(s, { chunk: 150 });
     this._landmarks(s, roundIndex, L);
     this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(0,30,70,.34)' });
+    this.gradeEl = grade(this.renderer.domElement, levelMood(roundIndex, { edge: 'rgba(0,30,70,.34)' }));
     this.drops = new Drops(s, 260, 0.35, 0xffffff);
     this.bubbles = new Drops(s, 80, 0.22, 0xe0f8ff);
     this.cam = null;

@@ -5,6 +5,7 @@
 // out when a wall is hit; the ball COUNT stays authoritative in sim.js and follows the pile (pile.js). 30 levels, 5 themes,
 // a GOAL per level (stars), a bank finale where the shovel tips everything into the giant bank, and a coin shop.
 // three.js, art and sound made in code. No network, no ads.
+import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
@@ -223,7 +224,9 @@ class Game {
       [['tower', 0xd8c8a8, true], ['torch'], ['citadel', true]],
       [['statue'], ['columns'], ['pool']],
     ];
-    const set = SETS[run.level % SETS.length];
+    const set = levelSet(SETS, run.level);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, levelMood(run.level));
     for (let z = 8, k = 0; z < run.zEdge; z += 9, k++) {
       const sd = k % 2 ? 1 : -1; const [name, ...args] = set[k % set.length];
       const big = name === 'pyramid' || name === 'citadel' || name === 'lighthouse';

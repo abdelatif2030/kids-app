@@ -4,7 +4,7 @@
 // critters whose number is not bigger; eating makes the frog grow. Red numbers are bigger: big frogs and snakes aim
 // (a red dotted line) and herons swoop (a shadow) — hop away. Six levels from misty dawn to the legend lake, each
 // with a boss. No network, no links, no ads.
-import { grade } from '../../cozy_kit/scenery.js';
+import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
@@ -246,7 +246,7 @@ class Game {
       [['windmill'], ['house', 0xc8d8f0], ['flags']],
       [['pyramid'], ['statue'], ['palm']],
     ];
-    const set = SETS[index % SETS.length];
+    const set = levelSet(SETS, index);
     const spots = [];
     for (let z = -D; z <= D; z += 7) { spots.push([-W - 8, z, Math.PI / 2]); spots.push([W + 8, z, -Math.PI / 2]); }
     for (let x = -W; x <= W; x += 7.5) { spots.push([x, -D - 9, 0]); spots.push([x, D + 9, Math.PI]); }
@@ -284,7 +284,7 @@ class Game {
     g.add(water);
     this._shore(g, index);
     this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(0,25,35,.42)' });
+    this.gradeEl = grade(this.renderer.domElement, levelMood(index, { edge: 'rgba(0,25,35,.42)' }));
     // muddy banks with reeds and cattails all around
     const bank = mat(index === 2 || index === 5 ? 0x7a5a3a : index === 3 ? 0x3a4a3a : 0x6a7a3a);
     for (const [x, z, w, d] of [[0, -D - 4, W * 2 + 16, 8], [0, D + 4, W * 2 + 16, 8], [-W - 4, 0, 8, D * 2], [W + 4, 0, 8, D * 2]]) {

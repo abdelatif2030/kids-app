@@ -90,3 +90,27 @@ export function grade(canvas, { edge = 'rgba(16,10,40,.34)', wash = 'transparent
   canvas.after(el);
   return el;
 }
+
+/** A game often has more levels than landmark sets: later rounds mix two sets, so no two levels look alike. */
+export function levelSet(sets, i) {
+  const n = sets.length; const base = sets[i % n]; const turn = Math.floor(i / n);
+  if (!turn) return base;
+  const other = sets[(i + turn + 1) % n];
+  return [other[0], ...base.slice(1), other[other.length - 1]];
+}
+
+/** The hour of the day changes from level to level: a coloured light over the whole picture. */
+const HOURS = [
+  null, // the game's own light
+  ['rgba(255,170,90,.18)', 'rgba(150,70,160,.10)', 'rgba(60,20,30,.40)'], // evening
+  ['rgba(120,200,255,.14)', 'rgba(255,255,255,.02)', 'rgba(10,40,90,.34)'], // clear morning
+  ['rgba(255,140,170,.17)', 'rgba(130,100,220,.10)', 'rgba(70,20,80,.38)'], // pink dawn
+  ['rgba(30,50,160,.30)', 'rgba(10,10,60,.22)', 'rgba(2,4,24,.55)'], // night
+  ['rgba(255,210,70,.16)', 'rgba(255,120,30,.10)', 'rgba(90,40,0,.40)'], // golden afternoon
+  ['rgba(60,220,200,.14)', 'rgba(40,90,160,.10)', 'rgba(0,50,60,.36)'], // turquoise
+  ['rgba(180,90,255,.18)', 'rgba(255,90,120,.10)', 'rgba(40,0,60,.44)'], // violet sunset
+];
+export function levelMood(i, base = {}) {
+  const hour = HOURS[((i % HOURS.length) + HOURS.length) % HOURS.length];
+  return hour ? { wash: `linear-gradient(${hour[0]},${hour[1]})`, edge: hour[2] } : base;
+}

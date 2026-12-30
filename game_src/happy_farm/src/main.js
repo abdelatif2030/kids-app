@@ -2,6 +2,7 @@
 //   config: { lang, age, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A relaxing 3D farm: drive a combine through wheat, corn and sunflowers, unload at the barn, upgrade in the tool shed.
 // No timer, nothing to lose. No network, no links, no ads, no tracking. Everything drawn and played from code.
+import { levelSet, grade, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { LEVELS, UPGRADES, MAX_LEVEL, CROPS, upgradeCost, statOf, normalizeSave, buyUpgrade, finishLevel } from './data.js';
@@ -284,7 +285,9 @@ class Game {
       [['train'], ['house', 0xc8b090], ['tower'], ['palm']],
       [['palace'], ['balloon', 0x3a9ae8], ['flags'], ['windmill']],
     ];
-    const set = SETS[index % SETS.length];
+    const set = levelSet(SETS, index);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, levelMood(index));
     const spots = [];
     const hw = lv.w / 2; const hd = lv.d / 2;
     for (let x = -hw; x <= hw; x += 11) { spots.push([x, -hd - 11, 0]); spots.push([x, hd + 13, Math.PI]); }

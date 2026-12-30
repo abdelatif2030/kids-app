@@ -19,6 +19,7 @@ const S = {
   under: ['انزل تحت الكوبري!', 'Fly under the bridge!'],
   great: ['ممتاز!', 'Great!'],
   kmh: ['كم/س', 'km/h'],
+  metres: ['متر', 'm'],
   finish: ['وصلت خط النهاية!', 'Finish!'],
   place: ['المركز', 'Place'],
   time: ['الوقت', 'Time'],

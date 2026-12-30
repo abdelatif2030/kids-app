@@ -3,7 +3,7 @@
 // Lead a growing army of tiny warriors through jungle temples: pick the best gates, free prisoners, dodge spikes, pull levers,
 // beat enemy crowds and two bosses. 3D (three.js) from primitives, sound synthesised live. No network, no ads, no tracking.
 import { prop } from '../../cozy_kit/props.js';
-import { mottle, grade } from '../../cozy_kit/scenery.js';
+import { mottle, grade, levelMood } from '../../cozy_kit/scenery.js';
 import * as THREE from 'three';
 import { Run, LEVELS, TILE, TRAP, SKINS, UPS, gateLabel, gateGood, normalizeSave, buySkin, buyUp, CAP_R } from './sim.js';
 import { Trail, packCrowd } from './crowd.js';
@@ -199,7 +199,7 @@ class Game {
     this._surroundings(W * TILE, H * TILE, rand);
     this._landmarks(def.id, W * TILE, H * TILE, rand);
     this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(40,16,4,.46)', wash: 'linear-gradient(rgba(255,190,90,.10),rgba(120,60,160,.08))' });
+    this.gradeEl = grade(this.renderer.domElement, levelMood(def.id - 1, { edge: 'rgba(40,16,4,.46)', wash: 'linear-gradient(rgba(255,190,90,.10),rgba(120,60,160,.08))' }));
     // walls (only those touching a floor)
     const WALLH = 2.1; const tiles = [];
     const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 1 : wallSolid[y * W + x]);

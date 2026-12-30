@@ -9,8 +9,8 @@ test('Certification Sweep C: every course has a distinct background (fog + sky t
   assert.ok(m, 'COURSE_LOOK table exists in main.js');
   const rows = [...m[1].matchAll(/\{\s*fog: (0x[0-9a-f]+), skyTint: (0x[0-9a-f]+), panoTint: (0x[0-9a-f]+), groundTint: (0x[0-9a-f]+) \}/gi)]
     .map((r) => `${r[1]}|${r[2]}|${r[3]}|${r[4]}`);
-  assert.equal(rows.length, 9, 'one COURSE_LOOK row per course');
-  assert.equal(new Set(rows).size, 9, 'all 9 (fog, skyTint, panoTint, groundTint) tuples are distinct');
+  assert.equal(rows.length, 15, 'one COURSE_LOOK row per course');
+  assert.equal(new Set(rows).size, 15, 'all 15 (fog, skyTint, panoTint, groundTint) tuples are distinct');
   // the reused-pano pairs must be graded away from their donors: (course, donor) 1-based
   for (const [lv, donor] of [[6, 2], [7, 4], [8, 5], [9, 3]]) {
     assert.notEqual(rows[lv - 1], rows[donor - 1], `course ${lv} background must differ from its pano donor course ${donor}`);

@@ -3,6 +3,7 @@
 // The bear with headphones and eleven plush friends on a giant spinning record in a retro diner: hop the low bars,
 // duck the high ones, keep off the gaps and the tonearm, bump rivals, and still be on the record when the song ends.
 // No network, no links, no ads, no tracking. Everything drawn and played from code.
+import { levelSet, grade, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { Show, TRACKS, ANIMALS, R, normalizeSave, panoOf, tourComplete } from './sim.js';
@@ -464,7 +465,9 @@ class Game {
       [['pyramid'], ['obelisk'], ['palm']],
       [['lily', 0xff9ac8], ['shell'], ['tent', 0x9a5ae8]],
     ];
-    const set = SETS[i % SETS.length];
+    const set = levelSet(SETS, i);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, levelMood(i));
     for (let k = 0; k < 16; k++) {
       const a = (k / 16) * Math.PI * 2 + 0.2; const [name, ...args] = set[k % set.length];
       const small = name === 'torch' || name === 'lily' || name === 'shell';

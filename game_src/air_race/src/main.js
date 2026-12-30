@@ -3,8 +3,11 @@
 // Two laps of an aerial course above tropical islands, lagoons and green cliffs (and a mountain pass), through
 // floating rings, under bridges and around rock pillars, against three rival planes. Drag to steer, rings charge the
 // boost. No network, no links, no ads, no tracking. Everything drawn and played from code.
+import { PLANE_CHOICES, planeChoice, choosePlane } from './planes.js';
+import { prop } from '../../cozy_kit/props.js';
+import { mottle } from '../../cozy_kit/scenery.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
-import { SUN_DIR, mountainSet, isletSet, rockPillar, houses, makeWater, sunGlow, toyJet, wingTrails, goldenSky, rockSpire, suspensionBridge, shine, skyEnvironment, addClouds, speedLines } from './rich.js';
+import { mountainSet, isletSet, rockPillar, houses, makeWater, sunGlow, wingTrails, themedSky, THEMES, rockSpire, suspensionBridge, shine, skyEnvironment, addClouds, speedLines } from './rich.js';
 import * as THREE from 'three';
 import { Race, COURSES, LAPS, KMH, TUBE_X, normalizeSave, postcards } from './sim.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
@@ -49,6 +52,12 @@ const COURSE_LOOK = [
   { fog: 0xc8e8c0, skyTint: 0xe8ffd8, panoTint: 0xf2ffe8, groundTint: 0xd8f0c8 }, // 7 Aswan — Nile dawn green (pano4 graded away from 4)
   { fog: 0xd8a0c8, skyTint: 0xe0c0ff, panoTint: 0xf0d0ff, groundTint: 0xd8c8e8 }, // 8 Abu Simbel — violet dusk (pano5 graded away from 5)
   { fog: 0x9adcf8, skyTint: 0xc0e8ff, panoTint: 0xd8f4ff, groundTint: 0xa8e0f8 }, // 9 Hurghada — vivid Red Sea azure (pano3 graded away from 3)
+  { fog: 0xd8e8c0, skyTint: 0xfff8e0, panoTint: 0xf0f8d8, groundTint: 0xd0e8b0 }, // 10 Wadi El Rayan
+  { fog: 0xb8c8d8, skyTint: 0xd8e4f0, panoTint: 0xd0dce8, groundTint: 0xc0d0d8 }, // 11 Suez Canal
+  { fog: 0xf0a870, skyTint: 0xffd0a0, panoTint: 0xffc890, groundTint: 0xf0c890 }, // 12 Siwa
+  { fog: 0xc8c0e8, skyTint: 0xd8d0ff, panoTint: 0xe0d8ff, groundTint: 0xe8e8f8 }, // 13 White Desert
+  { fog: 0xe8c0b0, skyTint: 0xffd8c8, panoTint: 0xf8d0c0, groundTint: 0xd8b8a0 }, // 14 Saint Catherine
+  { fog: 0x60c8d0, skyTint: 0xa0f0e8, panoTint: 0xb8f8f0, groundTint: 0x90e0d8 }, // 15 Sharm
 ];
 const RIVAL_COLORS = { jet: '#2a6ad8', racer: '#ffffff', biplane: '#ffc21a' };
 
@@ -144,6 +153,42 @@ class Game {
     return new THREE.Matrix4().makeBasis(V(f.r), V(f.u), V(f.t).negate());
   }
 
+  /** A second, upside-down copy under the see-through sea: cheap reflections of mountains, houses and trees. */
+  _mirror(s, meshes) {
+    for (const src of meshes) {
+      if (!src.isInstancedMesh) continue;
+      const copy = new THREE.InstancedMesh(src.geometry, src.material, src.count);
+      copy.instanceMatrix = src.instanceMatrix;
+      if (src.instanceColor) copy.instanceColor = src.instanceColor;
+      copy.scale.y = -1;
+      copy.frustumCulled = false;
+      s.add(copy);
+    }
+  }
+
+  /** The place's own landmarks, large, beside the course: on an islet at sea, on the ground inland. */
+  _landmarks(s, th, tr, length, islet, I, clear, rand) {
+    const count = this.quality.low ? 16 : 26;
+    const base = new Instancer();
+    for (let k = 0; k < count; k++) {
+      const f = tr.frame(((k + 0.5) / count) * length);
+      const side = k % 2 ? 1 : -1;
+      const [name, ...args] = th.marks[k % th.marks.length];
+      const small = name === 'palm' || name === 'torch' || name === 'coral';
+      const size = name === 'balloon' ? 1.6 : small ? 3 : name === 'palace' || name === 'citadel' || name === 'pyramid' || name === 'skyscraper' ? 2.6 : 3.2;
+      for (let off = 36 + rand() * 18; off < 200; off += 18) {
+        const x = f.p[0] + f.r[0] * off * side; const z = f.p[2] + f.r[2] * off * side;
+        if (!clear(x, z, 12, 55)) continue;
+        const floats = name === 'boat' || name === 'ship' || name === 'balloon';
+        const y = th.land === 'sea' && !floats ? 3.2 : 0;
+        if (th.land === 'sea' && !floats) islet(base, x, z, 26, 4.5, rand);
+        prop(name, s, x, z, { y, turn: Math.atan2(f.r[0], f.r[2]) * 1 + (side > 0 ? Math.PI : 0), size, args });
+        break;
+      }
+    }
+    base.build(s);
+  }
+
   _build(i) {
     freeTree(this.scene);
     this.courseIndex = i;
@@ -154,9 +199,11 @@ class Game {
     this.sound.setWorld(world);
     const s = (this.scene = new THREE.Scene());
     const look = COURSE_LOOK[i] || COURSE_LOOK[0]; // Sweep C per-course grade
-    const rich = (this.rich = i === 0); // the richer look, on trial on the first course
+    const rich = (this.rich = true); // every course has the richer look, each with its own theme
+    const th = THEMES[i] || THEMES[0];
+    this.sunDir = new THREE.Vector3(...th.sun).normalize();
     s.fog = new THREE.Fog(look.fog, 160, 760);
-    if (rich) { s.fog.color.set(0xeaa274); s.fog.near = 100; s.fog.far = 660; } // warm haze
+    if (rich) { s.fog.color.set(th.fog); s.fog.near = 100; s.fog.far = th.far; } // the theme's haze
     this.speedLines?.removeFromParent();
     this.speedLines = null;
     this.gradeEl?.remove();
@@ -165,10 +212,18 @@ class Game {
       this.speedLines = speedLines(this.quality.low);
       this.camera.add(this.speedLines);
       s.add(this.camera);
-      this.gradeEl = h('div', { style: 'position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(255,170,90,0) 45%,rgba(60,16,52,.38) 100%),linear-gradient(rgba(70,60,160,.12),rgba(255,140,70,.08))' });
+      this.gradeEl = h('div', { style: `position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 45%,${th.wash[0]} 100%),linear-gradient(${th.wash[1]},${th.wash[2]})` });
       this.renderer.domElement.after(this.gradeEl);
+      this.renderer.domElement.style.filter = this.quality.low ? '' : 'contrast(1.08) saturate(1.14)';
+      this.blurEl?.remove();
+      this.blurEl = null;
+      if (!this.quality.low && !calmMotion()) {
+        const mask = 'radial-gradient(ellipse at 50% 55%,transparent 42%,#000 92%)';
+        this.blurEl = h('div', { style: `position:absolute;inset:0;pointer-events:none;display:none;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);mask-image:${mask};-webkit-mask-image:${mask}` });
+        this.renderer.domElement.after(this.blurEl);
+      }
     }
-    const skyMesh = rich ? goldenSky() : makeSky(world);
+    const skyMesh = rich ? themedSky(th, this.sunDir) : makeSky(world);
     skyMesh.material.color.set(look.skyTint); // multiplies the vertex-colour gradient
     s.add(skyMesh);
     { // the course's own painted backdrop (art/pano<N>.webp, N = the course's pano field — each painting
@@ -176,14 +231,14 @@ class Game {
       const tex = new THREE.TextureLoader().load(`${this.base}art/pano${c.pano}.webp`, () => { ring.visible = true; });
       tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.MirroredRepeatWrapping; tex.repeat.set(2, 0.66); tex.offset.set(0, 0.34);
       const ring = new THREE.Mesh(new THREE.CylinderGeometry(800, 800, 560, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, color: look.panoTint, side: THREE.BackSide, fog: false }));
-      ring.visible = false; ring.renderOrder = -9; if (rich) ring.material.color.set(0xffb27a); // the painted horizon turns golden too this.panoMesh = ring; s.add(ring);
+      ring.visible = false; ring.renderOrder = -9; if (rich) ring.material.color.set(th.pano); // the painted horizon takes the theme's light this.panoMesh = ring; s.add(ring);
     }
-    this.sun = rich ? sunGlow() : makeSun(world);
+    this.sun = rich ? sunGlow(th.sunColor) : makeSun(world);
     s.add(this.sun);
-    s.add(new THREE.HemisphereLight(0xffffff, world === 'glacier' ? 0x4a6a3a : world === 'desert' ? 0x9a8a5a : 0x2a8ab0, 1.6));
+    s.add(new THREE.HemisphereLight(0xffffff, rich ? th.hemi : world === 'glacier' ? 0x4a6a3a : world === 'desert' ? 0x9a8a5a : 0x2a8ab0, 1.6));
     const light = new THREE.DirectionalLight(world === 'sunset' ? 0xffd2a0 : 0xfff6e0, 1.9);
     light.position.set(-300, 400, 200);
-    if (rich) { light.color.set(0xffa85a); light.intensity = 2.6; light.position.set(-260, 190, -120); } // a low golden sun
+    if (rich) { light.color.set(th.light[0]); light.intensity = th.light[1]; light.position.copy(this.sunDir).multiplyScalar(400).setY(Math.max(150, this.sunDir.y * 500)); }
     s.add(light);
     // the ground: sea for the coastal courses, sand for the desert capital, green valleys for the mountain pass
     const groundCol = new THREE.Color(world === 'glacier' ? 0x4f8f3f : world === 'desert' ? 0xdcbc7f : world === 'sunset' ? 0x2a86b8 : 0x18a6d6).multiply(new THREE.Color(look.groundTint));
@@ -192,8 +247,11 @@ class Game {
     this.sea = null;
     if (rich) {
       ground.geometry.dispose(); ground.material.dispose();
-      this.sea = this.water = makeWater(s.fog);
-      s.add(this.sea);
+      if (th.land === 'sea') { this.sea = this.water = makeWater(s.fog, th.water); s.add(this.sea); }
+      else {
+        const land = new THREE.Mesh(new THREE.CircleGeometry(1400, 48).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: th.ground, map: mottle(90, 90, { base: 220, vary: th.land === 'sand' ? 70 : 120, speck: 40 }) }));
+        this.water = null; s.add(land);
+      }
     } else s.add(ground);
     // scenery around the course (instanced so phones stay smooth)
     const I = new Instancer();
@@ -207,8 +265,8 @@ class Game {
       }
       return true;
     };
-    const crag = rich ? mountainSet(this.quality.low) : null;
-    const islet = rich ? isletSet() : null;
+    const crag = rich ? mountainSet(this.quality.low, th.rocks, th.snow) : null;
+    const islet = rich ? isletSet(th.rocks) : null;
     const sides = Math.ceil(race.length / 26);
     for (let k = 0; k < sides; k++) {
       const d = (k / sides) * race.length;
@@ -220,7 +278,7 @@ class Game {
         if (rich) {
           const tall = rand() < 0.5;
           const r = tall ? 24 + rand() * 30 : 14 + rand() * 20;
-          const hgt = tall ? 45 + rand() * 75 : 8 + rand() * 16;
+          const hgt = (tall ? 45 + rand() * 75 : 8 + rand() * 16) * th.height;
           if (clear(x, z, r * 1.15, hgt)) { crag(I, x, z, r, hgt, rand); if (rand() < 0.3) houses(I, x - f.r[0] * side * r * 1.05, z - f.r[2] * side * r * 1.05, rand); }
           else if (clear(x, z, 8, 10)) { islet(I, x, z, 9, 5, rand); for (let n = 0; n < 3; n++) palm(I, x + (rand() - 0.5) * 9, 1.5, z + (rand() - 0.5) * 9, 1.2 + rand(), rand() * 6); }
         } else if (world === 'glacier') {
@@ -255,11 +313,12 @@ class Game {
       const d = 900 + rand() * 250;
       const x = Math.cos(a) * d;
       const z = Math.sin(a) * d;
-      if (rich) { const r = 90 + rand() * 80; if (clear(x * 0.75, z * 0.75, r, 150)) crag(I, x * 0.75, z * 0.75, r, 110 + rand() * 110, rand); }
+      if (rich) { const r = 90 + rand() * 80; if (clear(x * 0.75, z * 0.75, r, 150)) crag(I, x * 0.75, z * 0.75, r, (110 + rand() * 110) * th.height, rand); }
       else if (world === 'glacier') mountain(I, x, z, 80 + rand() * 80, 160 + rand() * 180, rand);
       else cliff(I, x, z, 30 + rand() * 30, 40 + rand() * 60, world, rand);
     }
-    if (rich) addClouds(s, tr, race.length, rand, this.quality.low);
+    if (rich) addClouds(s, tr, race.length, rand, this.quality.low, th.clouds);
+    if (rich) this._landmarks(s, th, tr, race.length, islet, I, clear, rng(c.id * 31 + 2));
     else for (let k = 0; k < 60; k++) {
       const f = tr.frame(rand() * race.length);
       const side = rand() < 0.5 ? -1 : 1;
@@ -286,26 +345,28 @@ class Game {
         }
       }
     }
+    const before = s.children.length;
     I.build(s);
+    if (rich && th.land === 'sea' && !this.quality.low) this._mirror(s, s.children.slice(before)); // the shore in the water
     // the course pieces
     for (const o of race.obstacles) {
       const f = tr.frame(o.s);
       if (o.kind === 'bridge') {
         const bottom = o.y - o.half;
         const p = tr.pos(o.s, 0, bottom);
-        const g = rich ? suspensionBridge((TUBE_X + 6) * 2, p[1], this.env) : makeBridge(world, (TUBE_X + 6) * 2, p[1]);
+        const g = rich ? suspensionBridge((TUBE_X + 6) * 2, p[1], this.env, th.bridge) : makeBridge(world, (TUBE_X + 6) * 2, p[1]);
         g.position.set(p[0], p[1], p[2]);
         g.quaternion.setFromRotationMatrix(this._basis(f));
         s.add(g);
       } else if (o.kind === 'pillar') {
         const p = tr.pos(o.s, o.x, 0);
-        const g = rich ? rockSpire(p[1] + 22 + (o.s % 7) * 2) : makePillar(world, p[1] + 22 + (o.s % 7) * 2);
+        const g = rich ? rockSpire(p[1] + 22 + (o.s % 7) * 2, th.spire) : makePillar(world, p[1] + 22 + (o.s % 7) * 2);
         g.position.set(p[0], 0, p[2]);
         s.add(g);
       } else {
         const p = tr.pos(o.s, o.x, o.y);
         const g = makeArch(world, o.inner, p[1]);
-        if (rich) rockPillar(g);
+        if (rich) rockPillar(g, th.spire[0]);
         g.position.set(p[0], p[1], p[2]);
         g.quaternion.setFromRotationMatrix(this._basis(f));
         s.add(g);
@@ -338,7 +399,7 @@ class Game {
         // the painted plane (seen from behind), always facing the camera
         m = makeBillboardVehicle(THREE, { c: P[key] }, 3.6);
         m.body = { rotation: { set() {} } }; m.prop = null; m.flame = { visible: false, scale: { set() {}, setScalar() {} } };
-      } else if (this.rich) m = p.id === 'player' ? toyJet(this.env) : shine(makePlane(p.id), this.env);
+      } else if (this.rich) m = p.id === 'player' ? choosePlane(this.save.plane, this.env) : shine(makePlane(p.id), this.env);
       else m = makePlane(p.id);
       if (this.rich) m.root.scale.setScalar(p.id === 'player' ? 1.6 : 1.25); // drawn larger than the flat pictures needed
       s.add(m.root);
@@ -471,7 +532,7 @@ class Game {
         class: `ar-course${locked ? ' lock' : ''}${i + 1 === this.save.unlocked ? ' next' : ''}`, 'aria-label': name(c),
         onclick: () => { if (locked) { this.sound.play('no'); this.toast(t('locked')); return; } this.startCourse(i); },
       },
-      h('span', { class: 'no' }, `0${c.id}`),
+      h('span', { class: 'no' }, String(c.id).padStart(2, '0')),
       h('span', { class: 'nm' }, h('b', {}, name(c)), h('span', {}, locked ? '🔒' : '★'.repeat(stars) + '☆'.repeat(3 - stars))),
       this.save.best[c.id] ? h('span', { class: 'lp' }, `⏱ ${clock(this.save.best[c.id])}`) : null,
       h('span', { class: 'lp' }, t('laps')));
@@ -482,6 +543,7 @@ class Game {
       h('div', { class: 'ar-dim', style: 'background:rgba(8,14,30,.25)' },
         h('div', { class: 'ar-card' },
           h('h2', { class: 'ar-big' }, '✈️ ', t('title')),
+          this._planePicker(),
           h('div', { class: 'ar-courses' }, list),
           h('button', { class: 'ar-cbtn alt', onclick: () => this.showPostcards() }, '✉️ ', t('postcards'), ' ', num(cardsGot), '/', num(COURSES.length)),
           h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(Math.min(this.save.unlocked, COURSES.length) - 1) }, '▶ ', t('play')))),
@@ -521,6 +583,45 @@ class Game {
     );
   }
 
+  /** Seven planes to choose from; a picture of each is drawn once with the game's own renderer. */
+  _planePicker() {
+    const en = getLang() === 'en';
+    const pics = this.planePhotos || (this.planePhotos = this._photographPlanes());
+    const chosen = planeChoice(this.save.plane);
+    const row = h('div', { class: 'ar-planes' }, PLANE_CHOICES.map((p) => h('button', {
+      class: `ar-plane${p.id === chosen ? ' on' : ''}`, 'data-plane': p.id, 'aria-label': en ? p.en : p.ar, 'aria-pressed': p.id === chosen ? 'true' : 'false',
+      onclick: (ev) => {
+        this.save.plane = p.id; this._saveNow(); this.sound.play('tap'); this.voice.say(`plane_${p.id}`);
+        for (const b of row.children) { const on = b === ev.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+      },
+    }, pics[p.id] ? h('img', { src: pics[p.id], alt: '' }) : '✈️', h('span', {}, en ? p.en : p.ar))));
+    return h('div', { class: 'ar-pick' }, h('b', {}, en ? 'Choose your plane' : 'اختار طيارتك'), row);
+  }
+
+  _photographPlanes() {
+    const out = {};
+    if (!this.renderer) return out;
+    try {
+      const env = skyEnvironment(this.renderer);
+      const size = new THREE.Vector2(); this.renderer.getSize(size);
+      this.renderer.setSize(200, 132, false);
+      const cam = new THREE.PerspectiveCamera(36, 200 / 132, 0.1, 100);
+      cam.position.set(5.6, 4.2, -6.4); cam.lookAt(0, 0, 0.1);
+      for (const p of PLANE_CHOICES) {
+        const scene = new THREE.Scene(); scene.background = new THREE.Color(0x8fd0f4);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x4a6a9a, 1.8));
+        const sun = new THREE.DirectionalLight(0xfff2d8, 2); sun.position.set(4, 8, -3); scene.add(sun);
+        const m = choosePlane(p.id, env); scene.add(m.root);
+        this.renderer.render(scene, cam);
+        out[p.id] = this.renderer.domElement.toDataURL('image/png');
+        freeTree(scene);
+      }
+      this.renderer.setSize(size.x, size.y, false);
+      env.dispose();
+    } catch (_) { /* the buttons then show an icon instead */ }
+    return out;
+  }
+
   startCourse(i) {
     this._build(i);
     this.mode = 'play';
@@ -528,6 +629,7 @@ class Game {
     this.drag = null;
     this.sound.setMode('play');
     this._hud();
+    this.voice.say(`place_${COURSES[i].id}`); // silent until its recording arrives
   }
 
   _hud() {
@@ -551,7 +653,7 @@ class Game {
       this.hud.timer,
       this._mute(),
       h('div', { class: 'ar-mapwrap' }, mapCanvas),
-      h('div', { class: 'ar-speed ar-big' }, this.hud.speed, h('span', {}, t('kmh'))),
+      h('div', { class: 'ar-speed ar-big' }, this.hud.speed, h('span', {}, t('kmh')), this.hud.alt = h('span', { class: 'ar-alt' })),
       this.hud.boost,
       this.hud.hint,
       this.hud.count,
@@ -676,6 +778,8 @@ class Game {
     if (hc.lap !== lap) { hc.lap = lap; this.hud.lap.textContent = `${t('lap')} ${num(lap)}/${num(LAPS)}`; }
     if (race.state !== 'done') this.hud.timer.textContent = clock(race.state === 'count' ? 0 : race.time - race.startT);
     const kmh = Math.round(p.speed * KMH);
+    const alt = Math.max(0, Math.round(this.race.track.pos(p.s, p.x, p.y)[1]));
+    if (hc.alt !== alt && this.hud.alt) { hc.alt = alt; this.hud.alt.textContent = `⛰ ${num(alt)} ${t('metres')}`; }
     if (hc.kmh !== kmh) { hc.kmh = kmh; this.hud.speed.textContent = num(kmh); }
     const pct = Math.round(p.charge * 100);
     const cls = p.boost > 0 ? 'ar-boost on' : p.charge >= 0.3 ? 'ar-boost ready' : 'ar-boost';
@@ -746,8 +850,8 @@ class Game {
     });
     // camera: behind and above the player's plane, leaning a little into turns
     const portrait = this.cw < this.ch;
-    const back = (portrait ? 15 : 12.5) - (this.rich ? 1.2 : 0);
-    const lift = (portrait ? 4.6 : 3.8) - (this.rich ? 0.7 : 0);
+    const back = this.rich ? (portrait ? 12.5 : 9.4) : portrait ? 15 : 12.5; // close behind, as in the video
+    const lift = this.rich ? (portrait ? 3.8 : 2.8) : portrait ? 4.6 : 3.8;
     const want = V(tr.pos(pl.s - back, pl.x * 0.8, pl.y * 0.8 + lift));
     const look = V(tr.pos(pl.s + 16, pl.x * 0.9, pl.y * 0.9 + 0.8));
     if (this.mode === 'menu') {
@@ -771,7 +875,7 @@ class Game {
     if (Math.abs(this.camera.fov - fov) > 0.05) { this.camera.fov += (fov - this.camera.fov) * Math.min(1, dt * 3); this.camera.updateProjectionMatrix(); }
     // the sun stays far away in the sky behind the course
     if (this.panoMesh) this.panoMesh.position.set(this.camera.position.x, this.camera.position.y + 40, this.camera.position.z);
-    this.sun.position.copy(this.camera.position).add((this.rich ? SUN_DIR.clone() : new THREE.Vector3(-0.5, 0.45, -0.6).normalize()).multiplyScalar(this.rich ? 760 : 820));
+    this.sun.position.copy(this.camera.position).add((this.rich ? this.sunDir.clone() : new THREE.Vector3(-0.5, 0.45, -0.6).normalize()).multiplyScalar(this.rich ? 760 : 820));
     this.sun.lookAt(this.camera.position);
     // engine sound follows the speed
     this.sound.engine(pl.speed * KMH, pl.boost > 0, true);
@@ -792,6 +896,7 @@ class Game {
       this.sound.engine(120, false, true);
     }
     if (this.sea) this.sea.material.uniforms.time.value = time;
+    if (this.blurEl) { const fast = this.mode === 'play' && !this.paused && this.race.player.boost > 0; this.blurEl.style.display = fast ? 'block' : 'none'; }
     this.trails?.userData.step(this.planeModels[this.race.planes.findIndex((p) => p.id === 'player')], this.race.player.boost > 0 ? 0.6 : 0.2);
     this.speedLines?.userData.step(dt, this.race.player.boost > 0, this.mode === 'play' && !this.paused);
     this.renderer.render(this.scene, this.camera);

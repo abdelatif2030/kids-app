@@ -5,7 +5,7 @@
 // comet. In the box a target slides over the goal: tap when it is outside the keeper's (shown) reach. All characters are original
 // cartoon figures built from shapes in code; no clubs, brands or real players. Nothing leaves the device.
 import { prop } from '../../cozy_kit/props.js';
-import { sky as skyDome, mottle, canvasTexture, softDot, grade } from '../../cozy_kit/scenery.js';
+import { sky as skyDome, mottle, canvasTexture, softDot, grade, levelMood } from '../../cozy_kit/scenery.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -489,6 +489,8 @@ class Game {
   startLevel() {
     this._applyVenue(LEVELS[this.levelIdx || 0].venue);
     this._matchDecor(this.levelIdx || 0);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, levelMood(this.levelIdx || 0, { edge: 'rgba(3,6,24,.55)', wash: 'linear-gradient(rgba(90,140,255,.10),rgba(255,220,140,.05))' }));
     this._clear(); this.mode = 'play'; this.paused = false; this.sound.crowd(true); this.sound.excite(0.3);
     this.hudCoins = h('span', {}, '0'); this.hudLevel = h('span'); this.livesEl = h('div', { class: 'nm-pill nm-lives' }, ...[0, 1, 2].map(() => h('i'))); this.lastLives = -1; this.lastCoins = -1;
     const pause = h('button', { class: 'nm-round', 'aria-label': tx('paused'), onclick: () => this.togglePause() }, '⏸');

@@ -3,7 +3,7 @@
 // A little crowned clownfish guards a coral fortress: drag to aim a stream of glowing bubbles up the reef corridor,
 // stop grumpy fish, jellyfish and pufferfish before they reach the wall, choose a power at each level up (repair,
 // spinning shell, whirlpool, more bubbles, faster), and beat the giant octopus. No network, no links, no ads.
-import { grade } from '../../cozy_kit/scenery.js';
+import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
@@ -719,13 +719,13 @@ class Game {
       [['boat', 0x6a4a32], ['anchor'], ['chest'], ['coral', 0xff5a5a]],
       [['coral', 0xffd23a], ['coral', 0x4ad8c8], ['lily', 0xff9ac8], ['shell']],
     ];
-    const set = SETS[i % SETS.length];
+    const set = levelSet(SETS, i);
     for (let k = 0; k < 18; k++) {
       const side = k % 2 ? 1 : -1; const [name, ...args] = set[(k + i) % set.length];
       prop(name, g, side * (8.2 + ((k * 7) % 5) * 0.55), 1 - Math.floor(k / 2) * 2.9, { turn: k * 1.3, size: name === 'boat' || name === 'columns' ? 0.34 : 0.5 + (k % 3) * 0.12, args });
     }
     this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(0,20,60,.36)' });
+    this.gradeEl = grade(this.renderer.domElement, levelMood(i, { edge: 'rgba(0,20,60,.36)' }));
   }
 
   startLevel(i) {

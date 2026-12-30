@@ -4,7 +4,7 @@
 // through the other team's gate. Dash to shove the barrel and knock rivals aside (they tumble with stars, nobody is hurt).
 // Telegraphed hazards: trapdoors, mud, rolling boulders. Nine tournament rounds, stars, coins for armour colours and helmets.
 // Original characters, art and sound made in code. No network, no ads, no tracking; the save stays on the device.
-import { mottle, grade } from '../../cozy_kit/scenery.js';
+import { mottle, grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
@@ -265,7 +265,7 @@ class Game {
       [['tower', 0xd8c8a8, true], ['torch'], ['citadel', true], ['flags']],
       [['balloon', 0xe8483a], ['tent', 0x9a5ae8], ['flags'], ['palace']],
     ];
-    const set = SETS[round % SETS.length];
+    const set = levelSet(SETS, round);
     const spots = [];
     for (let z = -PITCH.hl - 6; z <= PITCH.hl + 4; z += 8.5) { spots.push([-PITCH.hw - 14, z, Math.PI / 2]); spots.push([PITCH.hw + 14, z, -Math.PI / 2]); }
     for (let x = -18; x <= 18; x += 9) spots.push([x, -PITCH.hl - 15, 0]);
@@ -275,7 +275,7 @@ class Game {
       prop(name, g, x + (big ? Math.sign(x) * 8 : 0), z, { turn, size: big ? 0.6 : 0.85, args });
     });
     this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(30,10,0,.34)', wash: 'linear-gradient(rgba(255,200,120,.08),rgba(90,60,150,.06))' });
+    this.gradeEl = grade(this.renderer.domElement, levelMood(round, { edge: 'rgba(30,10,0,.34)', wash: 'linear-gradient(rgba(255,200,120,.08),rgba(90,60,150,.06))' }));
   }
 
   _buildArena() {

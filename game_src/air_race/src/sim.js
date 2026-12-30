@@ -58,6 +58,25 @@ export const COURSES = [
   { id: 9, ar: 'الغردقة والبحر الأحمر', en: 'Hurghada & the Red Sea', world: 'lagoon', pano: 3, rx: 515, rz: 395, wob: [0.32, 4, 0.6], hy: [42, 13], rings: 36, golden: 6,
     bridges: [3, 10, 17, 24, 31], pillars: [2, 7, 13, 19, 26, 30, 34], arches: [5, 14, 21, 28],
     fact: { ar: 'البحر الأحمر عند الغردقة مليان شعاب مرجانية وسمك ملوّن عايش في ميته الدافية.', en: 'The Red Sea by Hurghada is full of coral reefs and colourful fish in its warm water.' } },
+  // the second tour: six more places
+  { id: 10, ar: 'وادي الريان', en: 'Wadi El Rayan', world: 'lagoon', pano: 4, rx: 505, rz: 385, wob: [0.26, 3, 1.4], hy: [42, 13], rings: 36, golden: 6,
+    bridges: [4, 12, 20, 28], pillars: [2, 8, 16, 24, 32], arches: [6, 14, 26, 34],
+    fact: { ar: 'وادي الريان في الفيوم فيه شلالات بين بحيرتين وسط الصحرا.', en: 'Wadi El Rayan in Fayoum has waterfalls between two lakes in the middle of the desert.' } },
+  { id: 11, ar: 'قناة السويس', en: 'Suez Canal', world: 'lagoon', pano: 3, rx: 510, rz: 390, wob: [0.24, 2, 2.0], hy: [40, 12], rings: 37, golden: 6,
+    bridges: [5, 13, 21, 29, 35], pillars: [3, 9, 17, 25, 32], arches: [7, 19, 27],
+    fact: { ar: 'قناة السويس اتفتحت سنة 1869 وبتوصل البحر المتوسط بالبحر الأحمر.', en: 'The Suez Canal opened in 1869 and links the Mediterranean Sea to the Red Sea.' } },
+  { id: 12, ar: 'واحة سيوة', en: 'Siwa Oasis', world: 'desert', pano: 2, rx: 505, rz: 385, wob: [0.25, 4, 2.7], hy: [46, 14], rings: 37, golden: 6,
+    bridges: [8, 22, 33], pillars: [3, 10, 15, 26, 30, 35], arches: [5, 18, 24, 28], canyon: [0.6, 0.72],
+    fact: { ar: 'واحة سيوة مشهورة بالنخيل والزيتون وبحيرات الملح في قلب الصحرا الغربية.', en: 'Siwa Oasis is famous for its palms, olives and salt lakes deep in the Western Desert.' } },
+  { id: 13, ar: 'الصحرا البيضا', en: 'White Desert', world: 'desert', pano: 2, rx: 510, rz: 385, wob: [0.25, 3, 0.2], hy: [44, 13], rings: 38, golden: 6,
+    bridges: [11, 27], pillars: [2, 7, 13, 19, 24, 31, 36], arches: [5, 16, 22, 29, 34], canyon: [0.4, 0.54],
+    fact: { ar: 'الصحرا البيضا فيها صخور طباشير الريح نحتتها على شكل عيش الغراب.', en: 'The White Desert has chalk rocks that the wind carved into mushroom shapes.' } },
+  { id: 14, ar: 'سانت كاترين', en: 'Saint Catherine', world: 'sunset', pano: 5, rx: 500, rz: 380, wob: [0.26, 4, 1.2], hy: [52, 15], rings: 39, golden: 7,
+    bridges: [9, 20, 31], pillars: [3, 7, 14, 17, 25, 28, 35], arches: [5, 11, 23, 33, 37], canyon: [0.55, 0.7],
+    fact: { ar: 'جبل كاترين في جنوب سينا هو أعلى جبل في مصر.', en: 'Mount Catherine in southern Sinai is the highest mountain in Egypt.' } },
+  { id: 15, ar: 'شرم الشيخ', en: 'Sharm El Sheikh', world: 'lagoon', pano: 3, rx: 515, rz: 395, wob: [0.24, 3, 2.4], hy: [42, 13], rings: 40, golden: 7,
+    bridges: [4, 11, 18, 25, 32, 38], pillars: [2, 8, 14, 21, 29, 35], arches: [6, 16, 23, 30, 36],
+    fact: { ar: 'محمية رأس محمد جنب شرم الشيخ هي أول محمية طبيعية في مصر.', en: 'Ras Mohammed, near Sharm El Sheikh, was the first nature reserve in Egypt.' } },
 ];
 
 // ---- the course as a closed Catmull-Rom spline with an arc-length table --------------------------------------------
@@ -425,7 +444,7 @@ export function normalizeSave(raw) {
     if (Number.isFinite(b) && b > 5 && b < 3600) best[c.id] = Math.round(b * 100) / 100;
   }
   const u = Math.floor(Number(s.unlocked));
-  return { unlocked: Math.min(COURSES.length, Math.max(u >= 1 && u <= COURSES.length ? u : 1, ...Object.keys(stars).map((k) => Number(k) + 1))), stars, best, muted: s.muted === true };
+  return { unlocked: Math.min(COURSES.length, Math.max(u >= 1 && u <= COURSES.length ? u : 1, ...Object.keys(stars).map((k) => Number(k) + 1))), stars, best, muted: s.muted === true, ...(typeof s.plane === 'string' && s.plane ? { plane: s.plane.slice(0, 12) } : {}) };
 }
 
 /** Postcards: one per course, earned by finishing that course (a star in the save — stars are only ever

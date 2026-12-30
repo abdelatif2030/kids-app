@@ -7,7 +7,7 @@
 // Flutter shell and boot.js call it by that name; the Batch E reskin changed the game's identity, not its API.)
 // NOTE: the old painted cut-outs in art/ (hero/slash/dash/win/ninja_*/oni.webp) depict the previous samurai /
 // ninja / oni identity, so they are no longer loaded; the files stay on disk untouched for the owner to decide.
-import { mottle, grade } from '../../cozy_kit/scenery.js';
+import { mottle, grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
@@ -223,7 +223,7 @@ class Game {
       [['pyramid'], ['statue', 0x9a8a72], ['obelisk'], ['torch']],
       [['boat', 0x6a4a32], ['palm'], ['torch'], ['columns']],
     ];
-    const set = SETS[stage % SETS.length];
+    const set = levelSet(SETS, stage);
     for (let i = 0; i < 18; i++) {
       const a = (i / 18) * Math.PI * 2 + 0.17;
       const [name, ...args] = set[i % set.length];
@@ -253,7 +253,7 @@ class Game {
     s.add(floor);
     this._grounds(s, stageIndex, mood.night);
     this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(25,8,0,.44)', wash: mood.night ? 'linear-gradient(rgba(60,80,180,.12),rgba(20,20,60,.10))' : 'linear-gradient(rgba(255,190,100,.09),rgba(120,60,150,.07))' });
+    this.gradeEl = grade(this.renderer.domElement, levelMood(stageIndex, { edge: 'rgba(25,8,0,.44)', wash: mood.night ? 'linear-gradient(rgba(60,80,180,.12),rgba(20,20,60,.10))' : 'linear-gradient(rgba(255,190,100,.09),rgba(120,60,150,.07))' }));
     const rim = new THREE.Mesh(new THREE.RingGeometry(ARENA + 0.4, ARENA + 1.1, 64), mat(mood.night ? 0x5a5060 : 0x8a7455));
     rim.rotation.x = -Math.PI / 2;
     rim.position.y = 0.01;

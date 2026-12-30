@@ -4,7 +4,7 @@
 // away from bigger predators (a red "!" warns before they lunge), finish each timed challenge: the Sunlit Reef, the
 // Kelp Forest (hunt squid) and the Deep Trench (grow big enough to devour the shark). No network, no links, no ads.
 import { prop } from '../../cozy_kit/props.js';
-import { canvasTexture, softDot, grade } from '../../cozy_kit/scenery.js';
+import { canvasTexture, softDot, grade, levelMood } from '../../cozy_kit/scenery.js';
 import * as THREE from 'three';
 import { Sea, LEVELS, SPECIES, EAT, DANGER, normalizeSave } from './sim.js';
 import { mat, basic, makeFish, sandTexture, causticTexture, makeRock, makeArch, makeCoral, makeKelp } from './models.js';
@@ -227,8 +227,6 @@ class Game {
       group.userData = { v: 0.6 + rand(s + 2), y: group.position.y, k: rand(s + 5) * 6 };
       g.add(group); this.shoals.push(group);
     }
-    this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(0,10,40,.5)', wash: 'linear-gradient(rgba(120,230,255,.12),rgba(0,20,80,.22))' });
   }
 
   /** Each sea has its own things on the floor, so no two levels look alike. */
@@ -314,6 +312,8 @@ class Game {
       g.add(ca);
     } else this.caustic = null;
     const rand = (k) => ((Math.sin(k * 77.7 + index * 19) * 43758.5453) % 1 + 1) % 1;
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, levelMood(index, { edge: 'rgba(0,10,40,.5)', wash: 'linear-gradient(rgba(120,230,255,.12),rgba(0,20,80,.22))' }));
     this._depthDecor(g, half, hy, lv.biome === 'trench', B, rand);
     this._landmarks(g, index, half, -hy - 1.2, rand);
     // layered rock walls behind (the misty rocky shelves of the video) and rocks on the floor

@@ -4,6 +4,72 @@ import * as THREE from 'three';
 
 export const SUN_DIR = new THREE.Vector3(-0.42, 0.2, -0.88).normalize();
 
+// ---- one theme per course -----------------------------------------------------------------------------------------------
+// sky: [top, middle, horizon, glow]; land: 'sea' | 'sand' | 'green'; rocks: [shore, green, rock, gullies, crest or null]
+const DEFAULT_ROCKS = [0xd9c294, 0x557f3c, 0x9a948e, 0x5c5a5c, 0xffffff];
+export const THEMES = [
+  { // 1 Cairo airport: golden sunset over the sea
+    sky: [0x4a4f9a, 0xf08a5a, 0xffd08a, 0xfff0c0], sun: [-0.42, 0.2, -0.88], sunColor: '255,190,120', light: [0xffa85a, 2.6], hemi: 0x2a8ab0, fog: 0xeaa274, far: 660, pano: 0xffb27a,
+    land: 'sea', water: [0x0b4a66, 0xffbe78, 0x6a6ab0, 0xffc870], rocks: DEFAULT_ROCKS, height: 1, snow: true, clouds: ['190,110,110', '255,214,170', 70], wash: ['rgba(60,16,52,.38)', 'rgba(70,60,160,.12)', 'rgba(255,140,70,.08)'],
+    spire: [0x9a948e, 0xf6f8ff], bridge: 0xc0452f, marks: [['tower', 0xd8d8e0], ['house', 0xe8e0d0], ['flags'], ['balloon', 0xe8483a]] },
+  { // 2 New capital: clear blue morning over pale sand and white towers
+    sky: [0x2a6ac8, 0x7ab8f0, 0xdcefff, 0xffffff], sun: [0.5, 0.55, -0.67], sunColor: '255,250,220', light: [0xfff4dc, 2.2], hemi: 0x9a8a5a, fog: 0xcfe4f6, far: 760, pano: 0xffffff,
+    land: 'sand', ground: 0xe4c896, rocks: [0xe8d0a0, 0xc8a870, 0xc09a68, 0x8a6a48, null], height: 0.55, snow: false, clouds: ['170,200,235', '255,255,255', 46], wash: ['rgba(20,50,100,.26)', 'rgba(120,180,255,.06)', 'rgba(255,255,255,.02)'],
+    spire: [0xc09a68, 0xf0dcb0], bridge: 0x3a78c8, marks: [['skyscraper', 0xd8e4f0], ['skyscraper', 0x9ab8d8], ['obelisk', 0xe0d8c8], ['flags'], ['skyscraper', 0xe8e0d0]] },
+  { // 3 Alexandria library: bright Mediterranean noon
+    sky: [0x1a5ab8, 0x4aa8e8, 0xbfeaff, 0xffffff], sun: [0.2, 0.7, -0.68], sunColor: '255,255,230', light: [0xffffff, 2.1], hemi: 0x2a8ab0, fog: 0xb8e2f6, far: 780, pano: 0xf4fbff,
+    land: 'sea', water: [0x046a9a, 0xbfeaff, 0x2a7ad0, 0xffffff], rocks: [0xf0dcb0, 0x4a9a44, 0xd8c8a8, 0x9a8a72, null], height: 0.45, snow: false, clouds: ['150,195,235', '255,255,255', 56], wash: ['rgba(0,40,90,.26)', 'rgba(80,190,255,.08)', 'rgba(255,255,255,0)'],
+    spire: [0xd8c8a8, 0xffffff], bridge: 0xf0f0f0, marks: [['lighthouse'], ['boat', 0x2a7ab8], ['house', 0xf8f4ea], ['citadel'], ['boat', 0xc8483a], ['house', 0xd8ecf8]] },
+  { // 4 Montaza: pink dawn over palace gardens
+    sky: [0x6a5ab8, 0xf0a0c0, 0xffe0d0, 0xfff4e8], sun: [-0.75, 0.16, -0.64], sunColor: '255,180,200', light: [0xffc8c0, 2.1], hemi: 0x6aa888, fog: 0xf4c8d0, far: 640, pano: 0xffd4dc,
+    land: 'sea', water: [0x1a6a7a, 0xffd0d0, 0x8a78c8, 0xfff0e0], rocks: [0xf4dcb8, 0x3f9a4a, 0x5a9a58, 0x3a6a42, null], height: 0.6, snow: false, clouds: ['220,150,190', '255,232,236', 80], wash: ['rgba(90,30,90,.3)', 'rgba(180,120,220,.1)', 'rgba(255,190,200,.08)'],
+    spire: [0x8a9a78, 0xffd8e0], bridge: 0xd86a8a, marks: [['palace'], ['palm'], ['palm'], ['balloon', 0xff7ab0], ['pool'], ['boat', 0x9a5ae8]] },
+  { // 5 Baron palace: a moonlit night with lit windows
+    sky: [0x060a24, 0x1a2458, 0x4a4a8a, 0x9ab0ff], sun: [-0.3, 0.42, -0.86], sunColor: '190,210,255', light: [0x9ab4ff, 1.7], hemi: 0x2a4a5a, fog: 0x2c3466, far: 620, pano: 0x7a86c0, stars: 900,
+    land: 'green', ground: 0x2c5a40, rocks: [0x6a6a8a, 0x2a5a48, 0x4a4e70, 0x2a2c48, 0xc8d4ff], height: 0.75, snow: true, clouds: ['60,70,130', '150,165,220', 40], wash: ['rgba(2,4,20,.5)', 'rgba(60,80,200,.12)', 'rgba(20,20,60,.06)'],
+    spire: [0x4a4e70, 0xc8d4ff], bridge: 0x8a6ae8, marks: [['palace', true], ['house', 0xe8c8a0, true], ['tower', 0xd8c8a8, true], ['torch'], ['house', 0xc8b0d8, true]] },
+  { // 6 Luxor: a hot orange afternoon in the desert, balloons over the temples
+    sky: [0x3a78b8, 0xf0b060, 0xffe4a8, 0xfff8d0], sun: [0.7, 0.28, -0.66], sunColor: '255,220,140', light: [0xffd080, 2.5], hemi: 0x9a7a4a, fog: 0xf0cc8a, far: 680, pano: 0xffe0b0,
+    land: 'sand', ground: 0xdcae66, rocks: [0xe8c888, 0xb8924a, 0xc8945a, 0x8a5a34, null], height: 0.7, snow: false, clouds: ['220,170,120', '255,238,205', 30], wash: ['rgba(90,40,0,.34)', 'rgba(255,190,80,.08)', 'rgba(255,160,60,.06)'],
+    spire: [0xc8945a, 0xf4d8a0], bridge: 0x8a5a32, marks: [['pyramid'], ['obelisk'], ['statue'], ['balloon', 0xe8483a], ['columns'], ['palm'], ['balloon', 0x3a9ae8]] },
+  { // 7 Aswan and the Nile: a calm blue evening, pink granite and feluccas
+    sky: [0x24346a, 0x5a8ac8, 0xf8c8a0, 0xffe8c8], sun: [-0.85, 0.22, -0.48], sunColor: '255,200,150', light: [0xffcca0, 2.2], hemi: 0x3a7a6a, fog: 0x9ab4d0, far: 700, pano: 0xd8d0e8,
+    land: 'sea', water: [0x0a3a5a, 0xf0c0a0, 0x3a5aa0, 0xffd8a8], rocks: [0xe0c48c, 0x3a8a44, 0xb8827a, 0x6a4a50, null], height: 0.5, snow: false, clouds: ['90,110,170', '245,215,215', 40], wash: ['rgba(10,20,60,.36)', 'rgba(70,110,200,.1)', 'rgba(255,180,120,.05)'],
+    spire: [0xb8827a, 0xf0d0c0], bridge: 0xe0b060, marks: [['boat', 0xf0e8d8], ['palm'], ['boat', 0x2a8a8a], ['house', 0xe8b878], ['columns'], ['palm']] },
+  { // 8 Abu Simbel: a red and violet sunset, red rock giants
+    sky: [0x2a1a5a, 0xc83a6a, 0xffa050, 0xffe0a0], sun: [0.35, 0.12, -0.93], sunColor: '255,120,90', light: [0xff8a5a, 2.6], hemi: 0x6a4a6a, fog: 0xc8707a, far: 640, pano: 0xff9a80,
+    land: 'sand', ground: 0xc07a4c, rocks: [0xd89a68, 0xa85a38, 0xb0603e, 0x5a2a34, null], height: 1.15, snow: false, clouds: ['90,40,100', '255,160,130', 60], wash: ['rgba(40,0,50,.44)', 'rgba(130,40,160,.12)', 'rgba(255,90,60,.08)'],
+    spire: [0xb0603e, 0xffc890], bridge: 0x5a3a7a, marks: [['statue'], ['statue'], ['pyramid', 0xc07a4c], ['obelisk'], ['torch'], ['tent', 0x9a5ae8]] },
+  { // 9 Hurghada and the Red Sea: turquoise water over coral, white sand islands
+    sky: [0x0a6ac8, 0x38c0e8, 0xd8fff4, 0xffffff], sun: [-0.2, 0.62, -0.76], sunColor: '255,255,220', light: [0xfffaf0, 2.3], hemi: 0x2ab0a8, fog: 0xbff0ee, far: 800, pano: 0xe8fffa,
+    land: 'sea', water: [0x00909a, 0xd8fff4, 0x18a8d8, 0xffffff], rocks: [0xfff0c8, 0x58b858, 0xe8a878, 0xb06a58, null], height: 0.34, snow: false, clouds: ['140,210,230', '255,255,255', 44], wash: ['rgba(0,60,90,.24)', 'rgba(60,240,220,.06)', 'rgba(255,255,255,0)'],
+    spire: [0xe8a878, 0xfff0d8], bridge: 0xff8a2a, marks: [['boat', 0xff8a2a], ['coral', 0xff5a8a], ['tent', 0xffd23a], ['palm'], ['boat', 0x2a6ae8], ['coral', 0xffa040], ['lighthouse']] },
+  { // 10 Wadi El Rayan: a soft green afternoon, two lakes and waterfalls between golden hills
+    sky: [0x2a7aa8, 0x8ac8c0, 0xf8ecb0, 0xfffbe0], sun: [0.6, 0.45, -0.66], sunColor: '255,240,170', light: [0xffe8b0, 2.3], hemi: 0x6a9a4a, fog: 0xdce4b0, far: 720, pano: 0xf4f0c8,
+    land: 'sea', water: [0x1a6a5a, 0xe8f0c0, 0x4a9a8a, 0xfff8d0], rocks: [0xecd49a, 0x6aa83a, 0xd0a860, 0x8a6a3a, null], height: 0.6, snow: false, clouds: ['170,190,150', '255,250,224', 52], wash: ['rgba(40,60,0,.3)', 'rgba(170,220,90,.08)', 'rgba(255,230,140,.05)'],
+    spire: [0xd0a860, 0xf8e8b8], bridge: 0x4a8a3a, marks: [['waterfall'], ['palm'], ['boat', 0xe8c83a], ['waterfall'], ['windmill'], ['tent', 0x3a9a5a], ['palm']] },
+  { // 11 Suez Canal: a silver morning, giant container ships and the great bridge
+    sky: [0x3a5a80, 0x8aa8c4, 0xe0e8ee, 0xffffff], sun: [-0.55, 0.36, -0.75], sunColor: '255,245,225', light: [0xf0f4ff, 2.2], hemi: 0x4a7a8a, fog: 0xc4d0dc, far: 700, pano: 0xe0e8f0,
+    land: 'sea', water: [0x1a4a60, 0xd8e4ec, 0x4a7a9a, 0xffffff], rocks: [0xe4cc98, 0xb8a060, 0xc0a478, 0x7a6448, null], height: 0.22, snow: false, clouds: ['140,160,185', '244,248,252', 76], wash: ['rgba(20,35,60,.32)', 'rgba(140,170,210,.08)', 'rgba(255,255,255,.03)'],
+    spire: [0x8a8e98, 0xe8ecf0], bridge: 0xe8e4d8, marks: [['ship', 0xc8483a], ['ship', 0x2a5a9a], ['lighthouse'], ['ship', 0x3a8a5a], ['bridge'], ['flags'], ['tower', 0xd8d4c8]] },
+  { // 12 Siwa: an amber sunset over palm groves, salt pools and the old mud town
+    sky: [0x5a3a78, 0xe87848, 0xffc070, 0xffe8b0], sun: [0.78, 0.14, -0.61], sunColor: '255,160,90', light: [0xffa860, 2.6], hemi: 0x8a6a3a, fog: 0xe89a68, far: 640, pano: 0xffb888,
+    land: 'sand', ground: 0xd8a064, rocks: [0xf0d8b0, 0x4a8a34, 0xc88a50, 0x7a4a2a, null], height: 0.42, snow: false, clouds: ['150,80,90', '255,200,150', 34], wash: ['rgba(70,20,30,.4)', 'rgba(220,90,70,.1)', 'rgba(255,150,60,.08)'],
+    spire: [0xc08050, 0xf8d8a8], bridge: 0x9a5a30, marks: [['palm'], ['pool'], ['citadel'], ['palm'], ['house', 0xd09860], ['pool'], ['palm'], ['house', 0xc88850]] },
+  { // 13 White Desert: a lilac twilight, white chalk mushrooms on pale sand, early stars
+    sky: [0x1c1c54, 0x6a5aa8, 0xd8b0d0, 0xf8e0e8], sun: [-0.68, 0.2, -0.7], sunColor: '230,200,255', light: [0xd8ccff, 2.1], hemi: 0x7a6a8a, fog: 0xb8a8d0, far: 700, pano: 0xc8b8e8, stars: 420,
+    land: 'sand', ground: 0xe8dcd0, rocks: [0xf8f4ec, 0xe8e0d0, 0xffffff, 0xc8c0d0, null], height: 0.4, snow: false, clouds: ['110,90,160', '232,208,240', 30], wash: ['rgba(30,20,70,.38)', 'rgba(150,120,230,.1)', 'rgba(255,200,220,.06)'],
+    spire: [0xe0d8d0, 0xffffff], bridge: 0x8a7ac0, marks: [['mushroom'], ['mushroom'], ['tent', 0xe8783a], ['mushroom'], ['mushroom'], ['torch'], ['mushroom']] },
+  { // 14 Saint Catherine: sunrise between towering red granite peaks
+    sky: [0x34508a, 0xd89098, 0xffc898, 0xfff0d0], sun: [0.45, 0.2, -0.87], sunColor: '255,200,150', light: [0xffc090, 2.4], hemi: 0x6a5a5a, fog: 0xd8a898, far: 660, pano: 0xffc8b0,
+    land: 'sand', ground: 0xa8805c, rocks: [0xc8a078, 0x8a7a44, 0xa0644c, 0x5a3830, 0xf8ece8], height: 1.6, snow: true, clouds: ['130,100,130', '255,216,200', 84], wash: ['rgba(50,20,40,.34)', 'rgba(200,110,110,.08)', 'rgba(255,180,120,.07)'],
+    spire: [0xa0644c, 0xf0c0a0], bridge: 0x7a4a3a, marks: [['citadel'], ['house', 0xe0c8a0], ['palm'], ['tent', 0x3a7ad8], ['columns'], ['flags']] },
+  { // 15 Sharm El Sheikh: deep turquoise at golden hour, reefs, yachts and a lighthouse
+    sky: [0x123a8a, 0x1a9ab8, 0xffc890, 0xfff0c8], sun: [-0.35, 0.24, -0.9], sunColor: '255,210,140', light: [0xffd8a0, 2.4], hemi: 0x1a8a8a, fog: 0x8ac8c4, far: 720, pano: 0xffe0c0,
+    land: 'sea', water: [0x005a78, 0xffd8a8, 0x0a9ab0, 0xfff0d0], rocks: [0xf8e0b0, 0x2a9a68, 0xc87858, 0x8a4a48, null], height: 0.75, snow: false, clouds: ['60,120,150', '255,224,190', 48], wash: ['rgba(0,35,70,.34)', 'rgba(40,200,200,.08)', 'rgba(255,190,100,.08)'],
+    spire: [0xc87858, 0xffd8b0], bridge: 0x18a0a8, marks: [['coral', 0xff5a8a], ['boat', 0xffffff], ['lighthouse'], ['coral', 0x9a6ae8], ['palm'], ['boat', 0xff5a5a], ['tent', 0x18b8c8], ['palace']] },
+];
+
 // ---- noise ------------------------------------------------------------------------------------------------------------
 
 const hash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -22,25 +88,26 @@ export function ridged(x, y) {
 // ---- mountains --------------------------------------------------------------------------------------------------------
 
 /** A mountain of radius about 1 and height about 1, coloured by height: sand, green, warm rock, pale crest. */
-export function mountainGeometry(seed, segs = 40, rings = 16, snow = true) {
+export function mountainGeometry(seed, segs = 40, rings = 16, snow = true, pal = DEFAULT_ROCKS) {
   const pos = []; const col = []; const uv = []; const idx = [];
   const c = new THREE.Color();
-  const sand = new THREE.Color(0xd9c294); const green = new THREE.Color(0x557f3c); const rock = new THREE.Color(0x9a948e); const dark = new THREE.Color(0x5c5a5c); const crest = new THREE.Color(0xffffff);
+  const [sand, green, rock, dark, crest] = pal.map((v) => new THREE.Color(v ?? 0xffffff));
   for (let j = 0; j <= rings; j++) {
     const t = j / rings; // 0 at the summit, 1 at the foot
     for (let i = 0; i <= segs; i++) {
       const a = (i / segs) * Math.PI * 2;
       const ca = Math.cos(a); const sa = Math.sin(a); // noise on the circle, so the seam closes
       const wide = 0.8 + 0.5 * ridged(ca * 1.7 + seed, sa * 1.7 + t * 1.3);
-      const r = t * wide;
+      const gully = ridged(ca * 5.5 + seed * 1.7 + t * 0.9, sa * 5.5 - seed); // water-worn channels from the summit down
+      const r = t * wide * (1 + (gully - 0.6) * 0.34);
       const n = ridged(ca * t * 4 + seed * 3.1, sa * t * 4 + seed);
-      const h = j === rings ? -0.02 : Math.max(0, Math.pow(1 - t, 1.25) * (0.55 + 0.75 * n));
+      const h = j === rings ? -0.02 : Math.max(0, Math.pow(1 - t, 1.25) * (0.5 + 0.7 * n + (gully - 0.6) * 0.5 * Math.min(1, t * 3)));
       pos.push(ca * r, h, sa * r);
       uv.push((i / segs) * 6, h * 3);
       const tint = noise(ca * 5 + seed, h * 9);
       if (h < 0.05) c.copy(sand);
       else if (h < 0.2 + tint * 0.14) c.copy(green).multiplyScalar(0.85 + tint * 0.3);
-      else if (snow && h > 0.6 + noise(ca * 9, sa * 9 + seed) * 0.2) c.copy(crest); // snow, lying unevenly
+      else if (snow && h > 0.66 - gully * 0.22 + noise(ca * 9, sa * 9 + seed) * 0.2) c.copy(crest); // snow lies in the channels
       else c.copy(rock).lerp(dark, noise(ca * 14 + seed, sa * 14 + h * 3)); // dark gullies running down
       col.push(c.r, c.g, c.b);
     }
@@ -77,8 +144,8 @@ export function rockMaterial() {
 }
 
 /** A few different mountains shared by all their copies (instanced, so phones stay smooth). */
-export function mountainSet(low) {
-  const geos = [1, 2, 3, 4].map((s) => mountainGeometry(s * 7.3, low ? 24 : 40, low ? 10 : 16));
+export function mountainSet(low, pal, snow = true) {
+  const geos = [1, 2, 3, 4].map((s) => mountainGeometry(s * 7.3, low ? 26 : 46, low ? 11 : 20, snow, pal));
   const mat = rockMaterial();
   return (I, x, z, r, h, rand) => {
     const k = Math.floor(rand() * geos.length);
@@ -88,8 +155,8 @@ export function mountainSet(low) {
 }
 
 /** Small green islets for the sea: the same rock, no snow. */
-export function isletSet() {
-  const geos = [5, 6].map((s) => mountainGeometry(s * 7.3, 20, 8, false));
+export function isletSet(pal) {
+  const geos = [5, 6].map((s) => mountainGeometry(s * 7.3, 20, 8, false, pal));
   const mat = rockMaterial();
   return (I, x, z, r, h, rand) => {
     const k = Math.floor(rand() * geos.length);
@@ -99,9 +166,9 @@ export function isletSet() {
 }
 
 /** Gives the code-built pillars and arches the same rock. */
-export function rockPillar(group) {
+export function rockPillar(group, color = 0x9a948e) {
   const rock = rockMaterial();
-  rock.vertexColors = false; rock.color.set(0x9a948e);
+  rock.vertexColors = false; rock.color.set(color);
   group.traverse((o) => { if (o.isMesh && o.material.color?.getHex() !== 0x3aa84a) o.material = rock; });
 }
 
@@ -133,7 +200,7 @@ export function skyEnvironment(renderer) {
   return out;
 }
 
-const metal = (color, env, extra) => new THREE.MeshStandardMaterial({ color, metalness: 0.55, roughness: 0.3, envMap: env, envMapIntensity: 1.1, ...extra });
+export const metal = (color, env, extra) => new THREE.MeshStandardMaterial({ color, metalness: 0.55, roughness: 0.3, envMap: env, envMapIntensity: 1.1, ...extra });
 
 /** Gives an existing code-built plane the same shine. */
 export function shine(model, env) {
@@ -162,12 +229,12 @@ function panelTexture() {
 }
 
 /** The player's plane on the rich course: a sleek grey jet with red tips and twin engines. No weapons. */
-export function toyJet(env) {
+export function toyJet(env, { paint: hull = 0xffffff, wing = 0xf4f7ff, dark: trim = 0x4a5468, tip = 0xd8262a } = {}) {
   const root = new THREE.Group(); const body = new THREE.Group(); root.add(body);
   const paint = panelTexture();
-  const grey = metal(0xffffff, env, { map: paint, metalness: 0.2, roughness: 0.38, emissive: 0x2a3040 }); const wingPaint = metal(0xf4f7ff, env, { map: paint.clone(), metalness: 0.2, roughness: 0.38, emissive: 0x2a3040 });
+  const grey = metal(hull, env, { map: paint, metalness: 0.2, roughness: 0.38, emissive: 0x2a3040 }); const wingPaint = metal(wing, env, { map: paint.clone(), metalness: 0.2, roughness: 0.38, emissive: 0x2a3040 });
   wingPaint.map.repeat.set(0.45, 0.45); wingPaint.map.needsUpdate = true;
-  const dark = metal(0x4a5468, env, { roughness: 0.45 }); const red = metal(0xd8262a, env); const black = metal(0x14161c, env, { roughness: 0.6 });
+  const dark = metal(trim, env, { roughness: 0.45 }); const red = metal(tip, env); const black = metal(0x14161c, env, { roughness: 0.6 });
   const glass = metal(0xffc46a, env, { metalness: 0.95, roughness: 0.05 });
   const add = (geo, mat, x = 0, y = 0, z = 0) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); body.add(o); return o; };
   const lathe = (pts, n = 24) => new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), n).rotateX(Math.PI / 2);
@@ -203,8 +270,14 @@ export function toyJet(env) {
     add(new THREE.TorusGeometry(0.29, 0.035, 8, 20), dark, 0.33 * s, -0.03, 2.22);
     add(new THREE.CircleGeometry(0.21, 18), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }), 0.33 * s, -0.03, 2.55);
     const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: canvas(64, (g) => { soft(g, 32, 32, 32, '255,140,50', 0.9); soft(g, 32, 32, 11, '255,240,200', 1); }), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    halo.scale.setScalar(0.85); halo.position.set(0.33 * s, -0.03, 2.75); body.add(halo);
+    halo.scale.setScalar(1.25); halo.position.set(0.33 * s, -0.03, 2.75); body.add(halo);
     add(new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: s < 0 ? 0xff3a3a : 0x3aff7a }), 2.9 * s, 0, 1.6);
+    // tail badge (our own: a sun and two bands) and a band on each wing
+    const badge = new THREE.Group(); badge.position.set(0.42 * s + 0.36 * s, 0.98, 1.95); badge.rotation.z = -0.32 * s; body.add(badge);
+    const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(0.17, 16), new THREE.MeshBasicMaterial({ color: 0xffd23a, side: THREE.DoubleSide }));
+    sunDisc.rotation.y = Math.PI / 2; sunDisc.position.x = 0.05 * s; badge.add(sunDisc);
+    for (const [dy, colour] of [[-0.26, 0xffffff], [-0.38, 0x1a8a5a]]) { const band = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.08, 0.62), new THREE.MeshBasicMaterial({ color: colour })); band.position.set(0.05 * s, dy, 0); badge.add(band); }
+    add(new THREE.BoxGeometry(0.16, 0.02, 0.62), new THREE.MeshBasicMaterial({ color: 0xffffff }), 1.75 * s, 0.11, 0.9);
   }
   // the boost flame behind both engines
   const flame = new THREE.Group();
@@ -252,24 +325,31 @@ export function wingTrails() {
 // ---- golden evening ----------------------------------------------------------------------------------------------------
 
 /** A golden sky: deep violet-blue above, molten gold at the horizon, around the sun. */
-export function goldenSky() {
+export function themedSky(theme, sunDir) {
   const g = new THREE.SphereGeometry(900, 32, 20);
-  const top = new THREE.Color(0x4a4f9a); const mid = new THREE.Color(0xf08a5a); const low = new THREE.Color(0xffd08a); const glow = new THREE.Color(0xfff0c0);
+  const [top, mid, low, glow] = theme.sky.map((v) => new THREE.Color(v));
   const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const c = new THREE.Color(); const v = new THREE.Vector3();
   for (let i = 0; i < pos.count; i++) {
     v.fromBufferAttribute(pos, i).normalize();
     if (v.y > 0.2) c.copy(mid).lerp(top, Math.min(1, (v.y - 0.2) / 0.5)); else c.copy(low).lerp(mid, Math.max(0, v.y / 0.2));
-    c.lerp(glow, Math.pow(Math.max(0, v.dot(SUN_DIR)), 8));
+    c.lerp(glow, Math.pow(Math.max(0, v.dot(sunDir)), 8));
     c.toArray(col, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  return new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  const sky = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
+  if (theme.stars) {
+    const at = new Float32Array(theme.stars * 3);
+    for (let i = 0; i < theme.stars; i++) { const a = hash(i, 11) * 6.283; const y = 0.08 + hash(i, 12) * 0.9; const r = Math.sqrt(1 - y * y); at.set([Math.cos(a) * r * 850, y * 850, Math.sin(a) * r * 850], i * 3); }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(at, 3));
+    sky.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: 0xffffff, size: 2.2, sizeAttenuation: false, fog: false, depthWrite: false })));
+  }
+  return sky;
 }
 
 // ---- obstacles and islands ---------------------------------------------------------------------------------------------
 
 /** A rough rock spire in place of the smooth pillar; the same height and about the same width (it is what the plane bumps). */
-export function rockSpire(height) {
+export function rockSpire(height, [rockColor, tip] = [0x9a948e, 0xf6f8ff]) {
   const g = new THREE.CylinderGeometry(1.5, 2.9, height, 14, 18);
   const pos = g.attributes.position; const col = new Float32Array(pos.count * 3); const c = new THREE.Color();
   for (let i = 0; i < pos.count; i++) {
@@ -277,7 +357,7 @@ export function rockSpire(height) {
     const k = 0.78 + 0.42 * ridged(Math.cos(a) * 2.2 + y * 0.16, Math.sin(a) * 2.2 - y * 0.11);
     pos.setXYZ(i, x * k, y, z * k);
     const h = y / height + 0.5;
-    c.set(h > 0.9 ? 0xf6f8ff : h < 0.12 ? 0x557f3c : 0x9a948e).multiplyScalar(0.8 + 0.3 * noise(a * 3, y * 0.5));
+    c.set(h > 0.9 ? tip : h < 0.12 ? 0x557f3c : rockColor).multiplyScalar(0.8 + 0.3 * noise(a * 3, y * 0.5));
     c.toArray(col, i * 3);
   }
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
@@ -288,9 +368,9 @@ export function rockSpire(height) {
 }
 
 /** A red suspension bridge (deck of the given width at the group's height, legs reaching down \`drop\`). */
-export function suspensionBridge(width, drop, env) {
+export function suspensionBridge(width, drop, env, color = 0xc0452f) {
   const g = new THREE.Group();
-  const red = metal(0xc0452f, env, { metalness: 0.35, roughness: 0.45 }); const deck = metal(0x4a4a55, env, { roughness: 0.7 });
+  const red = metal(color, env, { metalness: 0.35, roughness: 0.45 }); const deck = metal(0x4a4a55, env, { roughness: 0.7 });
   const box = (w, h, d, mat, x, y, z = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat); o.position.set(x, y, z); g.add(o); return o; };
   box(width, 1.0, 4.6, deck, 0, 0.6);
   for (const z of [-2.35, 2.35]) box(width, 0.5, 0.25, red, 0, 1.25, z);
@@ -323,6 +403,7 @@ varying vec3 vW;
 float hsh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hsh(i), hsh(i + vec2(1, 0)), f.x), mix(hsh(i + vec2(0, 1)), hsh(i + vec2(1, 1)), f.x), f.y); }
 vec2 wave(vec2 p, vec2 d, float k, float speed, float a) { return d * cos(dot(p, d) * k + time * speed) * a * k; }
+uniform float opacity;
 void main() {
   // bend the waves with slow noise, so they do not run in straight stripes
   vec2 p = vW.xz + 22.0 * vec2(vn(vW.xz * 0.045 + time * 0.08), vn(vW.xz * 0.045 + 7.3 - time * 0.06));
@@ -338,17 +419,19 @@ void main() {
   vec3 col = mix(deep, sky, fresnel);
   col += sunColor * pow(max(dot(r, sunDir), 0.0), 120.0) * 2.4;
   col = mix(col, fogColor, smoothstep(fogNear, fogFar, dist));
-  gl_FragColor = vec4(col, 1.0);
+  gl_FragColor = vec4(col, opacity);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
 
-export function makeWater(fog) {
+export function makeWater(fog, [deep, low, high, shine_] = [0x0b4a66, 0xffbe78, 0x6a6ab0, 0xffc870]) {
   const c = (v) => ({ value: new THREE.Color(v) });
   const mat = new THREE.ShaderMaterial({
     vertexShader: WATER_VERT,
     fragmentShader: WATER_FRAG,
-    uniforms: { time: { value: 0 }, fogNear: { value: fog.near }, fogFar: { value: fog.far }, fogColor: { value: fog.color.clone() }, deep: c(0x0b4a66), skyLow: c(0xffbe78), skyHigh: c(0x6a6ab0), sunColor: c(0xffc870), sunDir: { value: SUN_DIR.clone() } },
+    transparent: true,
+    depthWrite: false,
+    uniforms: { opacity: { value: 0.74 }, time: { value: 0 }, fogNear: { value: fog.near }, fogFar: { value: fog.far }, fogColor: { value: fog.color.clone() }, deep: c(deep), skyLow: c(low), skyHigh: c(high), sunColor: c(shine_), sunDir: { value: SUN_DIR.clone() } },
   });
   return new THREE.Mesh(new THREE.CircleGeometry(1400, 48).rotateX(-Math.PI / 2), mat);
 }
@@ -361,24 +444,24 @@ const soft = (g, x, y, r, rgb, a) => {
   g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 6.29); g.fill();
 };
 
-export function sunGlow() {
-  const map = canvas(256, (g) => { soft(g, 128, 128, 128, '255,190,120', 0.85); soft(g, 128, 128, 46, '255,244,214', 1); });
+export function sunGlow(rgb = '255,190,120') {
+  const map = canvas(256, (g) => { soft(g, 128, 128, 128, rgb, 0.85); soft(g, 128, 128, 46, '255,244,214', 1); });
   const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
   s.scale.setScalar(520);
   return s;
 }
 
 /** Soft puffs: some beside the course to fly past and through, the rest far off. */
-export function addClouds(scene, track, length, rand, low) {
+export function addClouds(scene, track, length, rand, low, [under, top, count] = ['190,110,110', '255,214,170', 70]) {
   const maps = [0, 1, 2].map((k) => canvas(256, (g) => {
     for (let i = 0; i < 26; i++) {
       const x = 50 + hash(i, k) * 156; const y = 108 + hash(k + 3, i) * 52 - (1 - Math.abs(x - 128) / 90) * 26;
       const r = 24 + hash(i, k + 9) * 30;
-      soft(g, x, y + 10, r, '190,110,110', 0.45); soft(g, x, y, r, '255,214,170', 0.55);
+      soft(g, x, y + 10, r, under, 0.45); soft(g, x, y, r, top, 0.55);
     }
   }));
   const mats = maps.map((map) => new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0.9 }));
-  const n = low ? 30 : 70;
+  const n = low ? Math.round(count * 0.45) : count;
   for (let k = 0; k < n; k++) {
     const f = track.frame(rand() * length);
     const near = k % 3 === 0;

@@ -141,11 +141,11 @@ const FROZEN_FIVE = [
 const dataOf = (c) => Object.fromEntries(Object.entries(c).filter(([k]) => k !== 'fact'));
 
 test('2G freeze: the first five courses are byte-identical data; the southern leg is appended only', () => {
-  assert.equal(COURSES.length, 9);
-  assert.deepEqual(COURSES.map((c) => c.id), [1, 2, 3, 4, 5, 6, 7, 8, 9], 'ids stay sequential, nothing renumbered');
+  assert.equal(COURSES.length, 15);
+  assert.deepEqual(COURSES.map((c) => c.id), Array.from({ length: 15 }, (_, i) => i + 1), 'ids stay sequential, nothing renumbered');
   for (let i = 0; i < 5; i++) assert.deepEqual(dataOf(COURSES[i]), FROZEN_FIVE[i], `course ${i + 1} data changed`);
-  assert.deepEqual(COURSES.slice(5).map((c) => c.en), ['Luxor Temples', 'Aswan & the Nile', 'Abu Simbel', 'Hurghada & the Red Sea']);
-  assert.deepEqual(COURSES.slice(5).map((c) => c.world), ['desert', 'lagoon', 'sunset', 'lagoon']);
+  assert.deepEqual(COURSES.slice(5, 9).map((c) => c.en), ['Luxor Temples', 'Aswan & the Nile', 'Abu Simbel', 'Hurghada & the Red Sea']);
+  assert.deepEqual(COURSES.slice(5, 9).map((c) => c.world), ['desert', 'lagoon', 'sunset', 'lagoon']);
   // the difficulty curve continues gently: rings and course size never shrink along the tour
   for (let i = 1; i < COURSES.length; i++) assert.ok(COURSES[i].rings >= COURSES[i - 1].rings - 2, `rings dip at course ${COURSES[i].id}`);
   for (const c of COURSES) {
@@ -161,9 +161,9 @@ test('2G unlock chain reaches the end of the southern leg', () => {
     assert.ok(normalizeSave({ stars }).unlocked >= k + 1, `finishing course ${k} must open course ${k + 1}`);
   }
   const all = {};
-  for (let id = 1; id <= 9; id++) all[id] = 3;
-  assert.equal(normalizeSave({ stars: all }).unlocked, 9);
-  assert.equal(normalizeSave({ unlocked: 9 }).unlocked, 9, 'the cap rose with the tour');
+  for (let id = 1; id <= 15; id++) all[id] = 3;
+  assert.equal(normalizeSave({ stars: all }).unlocked, 15);
+  assert.equal(normalizeSave({ unlocked: 15 }).unlocked, 15, 'the cap rose with the tour');
 });
 
 test('2G old-save migration: a finished pre-2G save keeps everything and earns its five postcards', () => {
@@ -171,15 +171,15 @@ test('2G old-save migration: a finished pre-2G save keeps everything and earns i
   assert.deepEqual(normalizeSave(old), { unlocked: 6, stars: { 1: 3, 2: 3, 3: 2, 4: 1, 5: 3 }, best: { 1: 88.5, 5: 120.25 }, muted: true },
     'stars/best/muted survive untouched; unlocked follows the stars into the new leg (course 5 done → 6 open)');
   const cards = postcards(old);
-  assert.deepEqual(cards.map((e) => e.got), [true, true, true, true, true, false, false, false, false]);
+  assert.deepEqual(cards.map((e) => e.got), [...Array(5).fill(true), ...Array(10).fill(false)]);
 });
 
 test('2G postcards: locked cards are secrets, earned cards show name, stars and fact', () => {
   const fresh = postcards(null);
-  assert.equal(fresh.length, 9);
+  assert.equal(fresh.length, 15);
   assert.ok(fresh.every((e) => !e.got && e.fact === null), 'a fresh save leaks no fact');
   const some = postcards({ stars: { 1: 2, 6: 3 } });
-  assert.deepEqual(some.map((e) => e.got), [true, false, false, false, false, true, false, false, false]);
+  assert.deepEqual(some.map((e) => e.got), Array.from({ length: 15 }, (_, i) => i === 0 || i === 5));
   assert.equal(some[0].stars, 2);
   assert.equal(some[0].fact, COURSES[0].fact);
   assert.equal(some[5].fact.en, COURSES[5].fact.en);
@@ -198,6 +198,6 @@ test('2G campaign proof: the pilot flies the whole tour in order, first race to 
     if (i + 2 > save.unlocked && i + 1 < COURSES.length) save.unlocked = i + 2;
     save = normalizeSave(save);
   }
-  assert.equal(save.unlocked, 9);
+  assert.equal(save.unlocked, 15);
   assert.ok(postcards(save).every((e) => e.got), 'every postcard earned by the end of the tour');
 });
