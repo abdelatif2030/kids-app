@@ -56,3 +56,6 @@ Owner asked (2026-12-30): add every new lesson to this file as it is learned.
 - Layers: 2D background canvas, then the 3D canvas, then a transparent 2D canvas for shots, text and marks.
 - A 3D game needs all of: `build_game.mjs` in package.json, `../three_shared.js` in index.html, and its name in `_sharedThree` (web_game_view_web.dart). Without the last it opens blank on the web; test/web_skin_test.dart catches it.
 - Shared kit: `cozy_kit/diorama.js` (shapes), `drive_world.js` (wet road), `gt_car.js` (car). Merged geometries need a uv attribute. Camera far must reach past the backdrop.
+
+## Shared child figures (2026-12-30)
+- The bundled KayKit `boy.glb` has long hair and reads as a girl; `girl.glb` is short, tied dark hair. In Sky Jumper the girl wears `figure: "boy"` with a bow and the boy `figure: "girl"` with a cap (`Child` option `figure` + `dress`). Look at the screenshot before trusting a model name.
