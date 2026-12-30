@@ -401,8 +401,9 @@ class Game {
         color: mine ? this.liv.paint : r.color,
         accent: mine ? this.liv.accent : 0xf4f4f4,
         helmet: mine ? this.liv.accent : r.helmet,
-        jacket: JACKETS[(k + roundIndex) % 6],
-        driverKind: DRIVERS[(k + roundIndex) % 6],
+        // the child rides as a person in racing leathers the colour of the bike (owner's film); rivals keep their animal riders
+        jacket: mine ? this.liv.paint : JACKETS[(k + roundIndex) % 6],
+        driverKind: mine ? 'human' : DRIVERS[(k + roundIndex) % 6],
         lite: this.quality.lite,
       });
       if (!mine) b.root.traverse((o) => { o.castShadow = false; }); // one shadow (the child's) keeps the draws low

@@ -25,7 +25,7 @@ export const LOOKS = [
     ground: 0xb8845c, sand: [0xbc8a64, 0x825a40], wet: 0, lamps: 1, palms: 1, columns: 1, fog: [100, 680], grade: { tint: 0xfaf0ff, saturation: 1.05, strength: 0.75, exposure: 1.0, rays: 0.7, threshold: 1.15 } },
   // 6 the Grand Museum cup: a rainy night, neon, a mirror road
   { top: 0x050a1c, mid: 0x122040, horizon: 0x34486a, sun: 0x8ab0ff, sunDir: [0.2, 0.35, 0.9], lightDir: [0.3, 0.7, 0.65], sunLight: 0x9ab4ff, sunPower: 1.2, hemi: [0x8aa0d8, 0x2a2430, 1.2], clouds: 0.6, cloudColor: 0x3a4a70,
-    ground: 0x2a2e3a, wet: 1, lamps: 1.4, palms: 0.5, city: 1.6, neon: 1, rain: 1, pyramids: 0.4, lit: 3, fog: [60, 480], grade: { tint: 0xeaf0ff, saturation: 1.12, strength: 0.95, exposure: 1.08, rays: 0, threshold: 1.05 } },
+    ground: 0x2a2e3a, wet: 1, lamps: 1.4, palms: 0.5, city: 1.6, neon: 1, rain: 1, pyramids: 0.4, lit: 1.35, fog: [60, 480], grade: { tint: 0xeaf0ff, saturation: 1.12, strength: 0.5, exposure: 1.08, rays: 0, threshold: 1.05 } },
   // 7 the volcano valley: a storm sky, black peaks, rivers of lava, rain and rising sparks
   { top: 0x14161e, mid: 0x39343c, horizon: 0x8a4a38, sun: 0xff8a40, sunDir: [0.1, 0.1, 0.98], lightDir: [-0.35, 0.6, 0.72], sunLight: 0xc8d0e8, sunPower: 2.0, hemi: [0x9aa4c0, 0x6a2a18, 1.35], clouds: 0.9, cloudColor: 0x565058,
     ground: 0x14141a, wet: 1, palms: 0, lava: 1, rain: 1, mountains: [0x34303a, 0x121016], fog: [120, 760], grade: { tint: 0xfff0ec, saturation: 1.1, strength: 1.0, exposure: 1.05, rays: 0.3, threshold: 1.0 } },
@@ -159,7 +159,7 @@ export function buildCoast(renderer, scene, tr, round, { cx, cz, lite, sideOut, 
     }
     return g;
   };
-  keep(new THREE.Mesh(strip(-HALF_W, HALF_W, 0.02, 14), std({ map: rs.map, roughnessMap: rs.rough, roughness: 1, metalness: look.wet ? 0.55 : 0.05, envMapIntensity: look.wet ? 1.8 : 0.6 })));
+  const roadMesh = keep(new THREE.Mesh(strip(-HALF_W, HALF_W, 0.02, 14), std({ map: rs.map, roughnessMap: rs.rough, roughness: 1, metalness: look.wet ? 0.55 : 0.05, envMapIntensity: look.wet ? 1.8 : 0.6 })));
   // kerbs and pavements
   const kerb = canvasTex(32, 64, (g) => { g.fillStyle = '#d8241a'; g.fillRect(0, 0, 32, 32); g.fillStyle = '#f4f2ea'; g.fillRect(0, 32, 32, 32); });
   const pave = canvasTex(128, 128, (g) => { for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { const v = 150 + rnd(x, y) * 50; g.fillStyle = `rgb(${v},${v * 0.92},${v * 0.84})`; g.fillRect(x * 32, y * 32, 31, 31); } });
@@ -269,6 +269,30 @@ export function buildCoast(renderer, scene, tr, round, { cx, cz, lite, sideOut, 
       }
     }
     for (const q of protos) scatter(scene, q.g, q.mats, q.items, cells, false);
+    if (look.neon) { // shop signs in Arabic along the barriers, and their colour smeared on the wet road
+      const SIGNS = [['كشري التحرير', '#ff4a8a'], ['عصير قصب', '#5aff7a'], ['فول وطعمية', '#ffd23a'], ['قهوة البلد', '#4ad8ff'], ['مكتبة النور', '#c88aff'], ['حلواني مصر', '#ff8a3a']];
+      const plane = new THREE.PlaneGeometry(7, 2);
+      const soft = canvasTex(64, 64, (g) => { const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 64, 64); });
+      const signs = SIGNS.map(() => []); const smears = SIGNS.map(() => []);
+      for (let i = 6, k = 0; i < tr.N; i += every(22), k++) {
+        const side = k % 2 ? 1 : -1;
+        const p = pointAt(tr, i, side * (WALL + 3.2));
+        const r = pointAt(tr, i, side * (HALF_W - 1.8));
+        signs[k % SIGNS.length].push([p.x, 3.4, p.z, 1, 1, 1, p.a + Math.PI + side * 0.9, 1]);
+        smears[k % SIGNS.length].push([r.x, 0.05, r.z, 1, 1, 1, r.a, 1]);
+      }
+      SIGNS.forEach(([name, color], n) => {
+        const t = canvasTex(512, 144, (g, w, h) => {
+          g.fillStyle = '#120c22'; g.fillRect(0, 0, w, h);
+          g.strokeStyle = color; g.lineWidth = 9; g.strokeRect(9, 9, w - 18, h - 18);
+          g.fillStyle = color; g.shadowColor = color; g.shadowBlur = 22;
+          g.font = "900 70px Tajawal, 'Segoe UI', sans-serif"; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl';
+          g.fillText(name, w / 2, h / 2 + 4);
+        });
+        scatter(scene, plane, new THREE.MeshBasicMaterial({ map: t, side: THREE.DoubleSide }), signs[n], cells, false);
+        scatter(scene, new THREE.PlaneGeometry(2.4, 10).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ map: soft, color, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.32 }), smears[n], cells, false);
+      });
+    }
   }
 
   if (look.mountains) {
@@ -391,6 +415,24 @@ export function buildCoast(renderer, scene, tr, round, { cx, cz, lite, sideOut, 
     }
     rain.userData.keep = true;
     scene.add(rain);
+  }
+
+  // wet nights: the road really mirrors what stands beside it (an upside-down twin under a see-through road)
+  if (look.wet > 0.4 && !lite) {
+    const twins = new THREE.Group(); twins.scale.y = -1;
+    for (const o of [...scene.children]) {
+      if (o.isMesh && o.rotation.x < -1.5 && o.position.y < 0) { o.material.depthWrite = false; o.renderOrder = -5; continue; }
+      if (!o.isInstancedMesh) continue;
+      o.geometry.computeBoundingBox();
+      if (o.geometry.boundingBox.max.y < 0.2) continue; // flat decals stay where they are
+      const twin = o.clone();
+      twin.frustumCulled = false; twin.castShadow = false; twin.receiveShadow = false;
+      twins.add(twin);
+    }
+    scene.add(twins);
+    roadMesh.material.transparent = true;
+    roadMesh.material.opacity = 0.72;
+    roadMesh.renderOrder = -1;
   }
 
   return {

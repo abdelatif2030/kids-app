@@ -157,7 +157,7 @@ export function makeSportBike({ color = 0xd8241a, accent = 0xf4f4f4, jacket = 0x
   put(head, new THREE.SphereGeometry(0.19, 18, 14), paint(helmet, lite)).scale.set(1, 1, 1.08);
   put(head, new THREE.SphereGeometry(0.16, 14, 10), std(0x101820, 0.05, 0.9), 0, -0.01, 0.07).scale.set(1.05, 0.55, 1);
   put(head, new THREE.BoxGeometry(0.05, 0.05, 0.3), second, 0, 0.175, -0.01);
-  for (const sx of [-1, 1]) { // the ears stick out of the helmet
+  if (driverKind !== 'human') for (const sx of [-1, 1]) { // the ears stick out of the helmet
     if (driverKind === 'bunny') put(head, new THREE.SphereGeometry(0.05, 8, 6), fur, sx * 0.09, 0.3, -0.03).scale.set(1, 2.6, 0.7);
     else if (driverKind === 'fox' || driverKind === 'cat') put(head, new THREE.ConeGeometry(0.065, 0.14, 8), fur, sx * 0.12, 0.2, 0, 0, 0, -sx * 0.35);
     else put(head, new THREE.SphereGeometry(0.062, 10, 8), fur, sx * 0.14, 0.17, 0);
