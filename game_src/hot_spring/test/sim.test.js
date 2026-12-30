@@ -152,6 +152,27 @@ test('damaged saves load safely', () => {
 });
 
 import fs from 'node:fs';
+import { ROAD, isOpen } from '../src/sim.js';
+
+test('the road of springs: twelve stops, open one after the other, each of them can be finished', () => {
+  assert.equal(ROAD.length, 12);
+  let save = normalizeSave(null);
+  assert.deepEqual(ROAD.filter((id) => isOpen(save, id)), ['cleopatra']);
+  save = normalizeSave({ finishedCleopatra: 1, finishedBir: 1 });
+  assert.ok(isOpen(save, ROAD[2]) && !isOpen(save, ROAD[3]));
+  save = normalizeSave({ ...save, won: { [ROAD[2]]: 1, nowhere: 4 }, site: ROAD[3] });
+  assert.equal(save.site, ROAD[3]);
+  assert.equal(save.won.nowhere, undefined);
+  assert.equal(save.finished, 3);
+  assert.deepEqual(normalizeSave(save), save);
+  for (const [i, id] of ROAD.entries()) {
+    const v = new Village({ seed: 3 + i, site: id });
+    let t = 0;
+    while (v.state !== 'done' && t < 2400) { v.step(1 / 30, robot(v)); t += 1 / 30; }
+    assert.equal(v.state, 'done', `${id} not done: lit ${v.lit}, thawed ${v.thawed}, up ${v.up}`);
+    console.log(`${id}: ${t.toFixed(0)}s, ${v.thawed} guests`);
+  }
+});
 
 test('Cleopatra\'s Spring anchor: the village spring is Cleopatra\'s Spring in Siwa', () => {
   const i18n = fs.readFileSync(new URL('../src/i18n.js', import.meta.url), 'utf8');

@@ -56,13 +56,46 @@ export const BIR_UPGRADES = UPGRADES.map((u, i) => ({
   x: SIZE.w - u.x,
   cost: [15, 22, 34, 48, 66, 90, 115, 140][i],
 }));
+// ---- The road of the springs (2026-12-30) ----------------------------------------------------------
+// Ten more real hot and mineral springs of Egypt follow the first two, each with its own look (`theme`),
+// more guests to warm, dearer upgrades and water that cools a little faster. They open one after the other.
+// Layout: the first valley, mirrored on every second stop.
+const PLACES = [
+  { id: 'moussa', ar: 'عيون موسى', en: 'Moses Springs', theme: 'beach', guests: 70 },
+  { id: 'faraoun', ar: 'حمام فرعون', en: "Pharaoh's Bath", theme: 'cliffs', guests: 74 },
+  { id: 'tor', ar: 'حمام موسى في الطور', en: 'El Tor Hot Spring', theme: 'lagoon', guests: 78 },
+  { id: 'sokhna', ar: 'العين السخنة', en: 'Ain Sokhna', theme: 'sunset', guests: 82 },
+  { id: 'helwan', ar: 'عين حلوان', en: 'Helwan Springs', theme: 'garden', guests: 86 },
+  { id: 'dakhla', ar: 'بير الجبل', en: 'Bir El Gabal', theme: 'dunes', guests: 90 },
+  { id: 'mut', ar: 'بير موط', en: 'Mut Spring', theme: 'palmnight', guests: 94 },
+  { id: 'farafra', ar: 'بير ستة', en: 'Farafra White Desert', theme: 'white', guests: 98 },
+  { id: 'dakrour', ar: 'جبل الدكرور', en: 'Dakrour Mountain', theme: 'oasisdusk', guests: 104 },
+  { id: 'catherine', ar: 'سانت كاترين', en: 'Saint Catherine', theme: 'snownight', guests: 112 },
+];
+const CURVE = BIR_LANTERN_AT.map((n) => n / BIR_LANTERN_AT[BIR_LANTERN_AT.length - 1]);
+function place({ id, ar, en, theme, guests }, i) {
+  const flip = i % 2 === 1; // stop 3 looks like the first valley, stop 4 like its mirror...
+  const side = flip ? mirrorX : (p) => ({ x: p.x, y: p.y });
+  const lanternAt = CURVE.map((k, n) => Math.max(n + 2, Math.round(k * guests)));
+  return {
+    id, ar, en, theme, spring: SPRING, gate: GATE,
+    millSpots: MILL_SPOTS.map((m) => ({ ...side(m), pad: side(m.pad) })),
+    teahouse: { ...side(TEAHOUSE), door: side(TEAHOUSE.door) },
+    queue: QUEUE.map(side), lanternAt,
+    upgrades: UPGRADES.map((u, n) => ({ ...u, ...side(u), cost: Math.round(BIR_UPGRADES[n].cost * (1 + i * 0.05)) })),
+    kinds: [['person', 'person', 'monkey', 'person', 'bear', 'monkey'], ['person', 'monkey', 'bear', 'person', 'monkey', 'person']][i % 2],
+    gapBase: 5.8 - i * 0.12, gapSlope: 0.3, cool: 1 + i * 0.025,
+  };
+}
+
 export const SITES = {
   cleopatra: {
+    ar: 'عين كليوباترا', en: "Cleopatra's Spring", theme: 'snow', cool: 1,
     id: 'cleopatra', spring: SPRING, gate: GATE, millSpots: MILL_SPOTS, teahouse: TEAHOUSE,
     queue: QUEUE, lanternAt: LANTERN_AT, upgrades: UPGRADES, kinds: KINDS, gapBase: 6.2, gapSlope: 0.32,
   },
   bir: {
-    id: 'bir', spring: SPRING, gate: GATE,
+    id: 'bir', ar: 'بير سيجم', en: 'Bir Sigam', theme: 'oasis', cool: 1, spring: SPRING, gate: GATE,
     millSpots: MILL_SPOTS.map((m) => ({ ...mirrorX(m), pad: mirrorX(m.pad) })),
     teahouse: { ...mirrorX(TEAHOUSE), door: mirrorX(TEAHOUSE.door) },
     queue: QUEUE.map(mirrorX),
@@ -70,6 +103,17 @@ export const SITES = {
     kinds: ['person', 'bear', 'monkey', 'person', 'bear', 'person'], gapBase: 5.9, gapSlope: 0.3,
   },
 };
+for (const [i, p] of PLACES.entries()) SITES[p.id] = place(p, i);
+/** The stops in the order they are played. */
+export const ROAD = Object.keys(SITES);
+/** A stop is open when the one before it has been warmed (the first is always open). */
+export function isOpen(save, id) {
+  const i = ROAD.indexOf(id);
+  return i === 0 || (i === 1 ? save.birUnlocked : i > 1 && timesWarmed(save, ROAD[i - 1]) > 0);
+}
+export function timesWarmed(save, id) {
+  return id === 'cleopatra' ? save.finishedCleopatra : id === 'bir' ? save.finishedBir : save.won?.[id] || 0;
+}
 export function siteCfg(id) { return SITES[id] || SITES.cleopatra; }
 
 export class Village {
@@ -219,7 +263,7 @@ export class Village {
 
   _heat(dt) {
     const k = this.easy ? 0.6 : 1;
-    this.heat = clamp(this.heat - (0.018 + 0.011 * this.soaking) * k * dt, 0, 1);
+    this.heat = clamp(this.heat - (0.018 + 0.011 * this.soaking) * k * this.cfg.cool * dt, 0, 1);
   }
 
   _guests(dt) {
@@ -354,15 +398,20 @@ export function normalizeSave(s) {
   const finishedBir = count(o.finishedBir);
   const birUnlocked = finishedCleopatra >= 1 || finishedBir >= 1;
   const btB = Number(o.bestTimeBir);
+  // the later stops: how often each was warmed
+  const won = {};
+  for (const id of ROAD.slice(2)) if (count(o.won?.[id])) won[id] = count(o.won[id]);
+  const open = { birUnlocked, finishedCleopatra, finishedBir, won };
   return {
+    won,
     bestTime: Number.isFinite(bt) && bt > 0 ? Math.floor(bt) : 0,
     bestTimeBir: Number.isFinite(btB) && btB > 0 ? Math.floor(btB) : 0,
-    finished: finishedCleopatra + finishedBir,
+    finished: finishedCleopatra + finishedBir + Object.values(won).reduce((a, b) => a + b, 0),
     finishedCleopatra,
     finishedBir,
     birUnlocked,
     // a save claiming Bir Sigam before Cleopatra was ever warmed is forced back to site 1
-    site: o.site === 'bir' && birUnlocked ? 'bir' : 'cleopatra',
+    site: ROAD.includes(o.site) && isOpen(open, o.site) ? o.site : 'cleopatra',
     guests: count(o.guests),
     muted: !!o.muted,
   };

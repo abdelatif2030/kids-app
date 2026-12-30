@@ -5,16 +5,21 @@
 // Grateful guests leave coins; coins buy a tea house, a bigger pack, a faster mill, a second mill, more seats and a helper fox.
 // Every few warmed guests light a lantern; all ten lanterns lit = the valley is warm. 3D valley seen from above (view.js), art and sound made in code.
 // No network, no links, nothing is lost for good.
-import { Village, SPRING, LANTERNS, UPGRADES, TRAY_MAX, normalizeSave, siteCfg } from './sim.js';
+import { Village, SPRING, LANTERNS, UPGRADES, TRAY_MAX, normalizeSave, siteCfg, SITES, ROAD, isOpen, timesWarmed } from './sim.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
-import { View } from './view.js';
+import { View, THEMES } from './view.js';
 
 const SPRING_CLIPS = { go: 2, trick: 2, pickup: 2, charge: 2, win: 2 };
 
 const CSS = css('hs', '#e0803a', '#a8431f', '#ffe08a') + `
+.hs-road{display:grid;grid-auto-rows:max-content;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*24),1fr));gap:calc(var(--u)*1.6);width:100%;max-height:44vh;overflow-y:auto;padding:calc(var(--u)*1);touch-action:pan-y}
+.hs-lv{border:0;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.4) calc(var(--u)*.8);font:900 calc(var(--u)*3.6)/1.25 Tajawal,system-ui,sans-serif;color:#fff;cursor:pointer;min-height:calc(var(--u)*17);box-shadow:0 calc(var(--u)*.7) 0 rgba(0,0,0,.28);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.hs-lv i{display:block;font-style:normal;font-size:calc(var(--u)*4.4)}
+.hs-lv.on{outline:calc(var(--u)*.9) solid #fff}
+.hs-lv.off{filter:grayscale(.85) brightness(.8)}
 .hs-slice{display:inline-block;width:calc(var(--u)*3.6);height:calc(var(--u)*3.6);border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff3b8,#f2c250 65%,#c98a2a);border:calc(var(--u)*.35) solid #fff}
 .hs-heat{justify-content:center!important;display:flex;gap:calc(var(--u)*1.2);align-items:center;font-size:calc(var(--u)*4.6);direction:ltr}
 .hs-heat .hs-bar{max-width:calc(var(--u)*34);flex:0 1 calc(var(--u)*34)}
@@ -178,26 +183,33 @@ class Game {
     this._site(this.selSite);
     this.view.d.follow(SPRING.x + 2, SPRING.y + 3);
     this.sound.setMode('menu');
-    const bt = this.selSite === 'bir' ? this.save.bestTimeBir : this.save.bestTime;
+    const bt = this.selSite === 'bir' ? this.save.bestTimeBir : this.selSite === 'cleopatra' ? this.save.bestTime : 0;
     const best = bt ? `🏆 ${t('best')}: ${fmtTime(bt)}` : '';
-    const birBtn = this.save.birUnlocked
-      ? h('button', { class: this.selSite === 'bir' ? 'hs-btn' : 'hs-btn dark', onclick: () => { this.sound.play('tap'); this.selSite = 'bir'; this.showMenu(); } }, t('birName'))
-      : h('button', { class: 'hs-btn dark', onclick: () => this.sound.play('tap') }, `🔒 ${t('birName')}`);
+    const locked = h('div', { class: 'hs-small' });
+    const road = h('div', { class: 'hs-road' }, ...ROAD.map((id, i) => {
+      const site = SITES[id];
+      const open = isOpen(this.save, id);
+      const done = timesWarmed(this.save, id) > 0;
+      return h('button', { class: `hs-lv${id === this.selSite ? ' on' : ''}${open ? '' : ' off'}`, style: `background:linear-gradient(${THEMES[site.theme].card.join(',')})`, onclick: () => {
+        this.sound.play('tap');
+        if (!open) { locked.textContent = getLang() === 'en' ? `Warm ${SITES[ROAD[i - 1]].en} first` : `دفّي ${SITES[ROAD[i - 1]].ar} الأول`; return; }
+        this.selSite = id; this.showMenu();
+      } }, h('i', {}, `${open ? (done ? '⭐' : THEMES[site.theme].ico) : '🔒'} ${num(i + 1)}`), h('span', {}, getLang() === 'en' ? site.en : site.ar));
+    }));
     this.layer.append(h('div', { class: 'hs-dim' }, h('div', { class: 'hs-card' },
       h('div', { class: 'hs-logo' }, '♨️ ', t('title')),
       h('div', { class: 'hs-small' }, t('goal')),
       h('div', { class: 'hs-small' }, t('how')),
       best ? h('div', { class: 'hs-small' }, best) : null,
-      h('button', { class: this.selSite === 'cleopatra' ? 'hs-btn' : 'hs-btn dark', onclick: () => { this.sound.play('tap'); this.selSite = 'cleopatra'; this.showMenu(); } }, t('cleoName')),
-      birBtn,
-      this.save.birUnlocked ? null : h('div', { class: 'hs-small' }, t('birLocked')),
+      road,
+      locked,
       h('button', { class: 'hs-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, t('play')),
       h('button', { class: 'hs-btn dark', onclick: () => this.post({ type: 'exit' }) }, t('exit')))));
     this._soundPill();
   }
 
   start(site = this.selSite) {
-    if (site === 'bir' && !this.save.birUnlocked) site = 'cleopatra';
+    if (!isOpen(this.save, site)) site = 'cleopatra';
     this.selSite = site;
     this.voice.say('go');
     this.c = new Village({ easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1, site });
@@ -221,7 +233,7 @@ class Game {
     this.hintEl = h('div', { class: 'hs-hint', style: 'top:calc(var(--u)*23)' });
     this.layer.append(top, top2, this.hintEl);
     this._soundPill();
-    this.hint(this.c.site === 'bir' ? t('birHi') : t('mill'), 5000);
+    this.hint(this.c.site === 'cleopatra' ? t('mill') : `${getLang() === 'en' ? 'Welcome to' : 'أهلًا بيك في'} ${getLang() === 'en' ? this.c.cfg.en : this.c.cfg.ar}`, 5000);
     this.said = {};
   }
 
@@ -240,30 +252,28 @@ class Game {
   _result() {
     const c = this.c;
     const secs = Math.round(c.time);
-    const wasUnlocked = this.save.birUnlocked;
     if (c.site === 'bir') {
       this.save.bestTimeBir = this.save.bestTimeBir ? Math.min(this.save.bestTimeBir, secs) : secs;
       this.save.finishedBir += 1;
-    } else {
+    } else if (c.site === 'cleopatra') {
       this.save.bestTime = this.save.bestTime ? Math.min(this.save.bestTime, secs) : secs;
       this.save.finishedCleopatra += 1;
-    }
-    this.save.finished = this.save.finishedCleopatra + this.save.finishedBir;
-    this.save.birUnlocked = this.save.finishedCleopatra >= 1 || this.save.finishedBir >= 1;
+    } else this.save.won[c.site] = (this.save.won[c.site] || 0) + 1;
     this.save.site = c.site;
     this.save.guests += c.thawed;
+    this.save = normalizeSave(this.save);
     this.post({ type: 'save', save: this.save });
     this.sound.play('win');
     this.voice.say('win');
-    const justOpened = c.site !== 'bir' && !wasUnlocked && this.save.birUnlocked;
+    const next = ROAD[ROAD.indexOf(c.site) + 1];
+    const name = getLang() === 'en' ? c.cfg.en : c.cfg.ar;
     this.layer.append(h('div', { class: 'hs-dim' }, h('div', { class: 'hs-card' },
-      h('div', { class: 'hs-title' }, '🏮 ', c.site === 'bir' ? t('doneBir') : t('done')),
+      h('div', { class: 'hs-title' }, '🏮 ', name),
       h('div', { class: 'hs-small' }, c.site === 'bir' ? t('doneTextBir') : t('doneText')),
       h('div', { class: 'hs-pill' }, `😊 ${t('guests')}: ${num(c.thawed)}`),
       h('div', { class: 'hs-pill' }, `⏱️ ${t('time')}: ${fmtTime(secs)}`),
       h('div', { class: 'hs-small' }, t('win')),
-      justOpened ? h('div', { class: 'hs-small' }, t('birOpened')) : null,
-      justOpened ? h('button', { class: 'hs-btn', onclick: () => { this._clear(); this.start('bir'); } }, t('toBir')) : null,
+      next ? h('button', { class: 'hs-btn', onclick: () => { this._clear(); this.start(next); } }, `${getLang() === 'en' ? 'Next:' : 'اللي بعده:'} ${getLang() === 'en' ? SITES[next].en : SITES[next].ar}`) : null,
       h('button', { class: 'hs-btn', onclick: () => { this._clear(); this.start(c.site); } }, t('again')),
       h('button', { class: 'hs-btn dark', onclick: () => this.showMenu() }, t('menu')))));
   }
@@ -365,7 +375,8 @@ class Game {
     this._site(c.site);
     const d = this.view.d;
     const g = d.g;
-    const bir = c.site === 'bir';
+    const look = THEMES[c.cfg.theme];
+    const bir = !look.snow;
     const W = this.cw;
     const H = this.ch;
     const u = this.u;
@@ -377,8 +388,9 @@ class Game {
     // the site is dusky and cold until the lanterns are lit
     const lit = c.lit / c.cfg.lanternAt.length;
     const dusk = 0.2 * (1 - lit);
-    g.fillStyle = bir ? `rgba(120,62,18,${dusk * 0.7})` : `rgba(38,58,130,${dusk})`;
+    g.fillStyle = bir ? `rgba(120,62,18,${dusk * 0.6})` : `rgba(38,58,130,${dusk * 0.6})`;
     g.fillRect(0, 0, W, H);
+    if (look.night) { g.fillStyle = `rgba(20,28,90,${0.3 - lit * 0.14})`; g.fillRect(0, 0, W, H); }
     LANTERNS.forEach((l, i) => {
       if (i >= c.lit) return;
       const [x, y] = d.screen(l.x + 0.66, l.y, 1.9);
