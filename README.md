@@ -60,6 +60,7 @@ v74: air race menu: the plane choice is its own screen behind «طيارتي», 
 v75: air race has Egyptian voice lines for its 15 places and 7 planes (from Instinct). Happy farm (8), samurai (9) and golden tail (6): every level now has its own ground, floor or yard, buildings or wood and trees, not only a different light.
 v76: air race is much lighter on phones (the owner found it slow). Temple army, nutmeg rush, ocean defense, rhythm, splash race, barrel knights and ball scoop: every level now has its own floor, pitch, lane, disc, water or road.
 v77: two new games (Nile boat race, snow train) with twelve levels each; a real keeper and crowd in the football game; more varied dune, mud-trail and fizz streets; «Forgot the PIN?» now waits 24 hours before a new PIN; hot-spring marker moved inside its delivery range; the platform game uses its own star chest, palm trunk, date and temple gate.
+v78: penalty kick like the reference film (low camera, tall stand, score and clock); the desert canyon boat river with clear green water; fixed grandstands lying over the road and the camera going into scenery after a crash; Saint Catherine and air-race level lists readable on a phone.
 
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
