@@ -62,7 +62,27 @@ class _WebGameViewState extends State<WebGameView> {
     'barrel_knights', 'deep_sea', 'fox_family', 'happy_farm', 'hungry_frog', 'pumpkin_pie', 'zombie_rooftop', 'gum_ball',
   };
 
+  /// Games with their own look (assets/games/`<folder>`/skin.css). On phones the game's index.html links it; here the game
+  /// runs inside the app's page, so the app must add it itself, or pictures show at full size and cover the buttons.
+  static const _skinned = {
+    'air_race', 'alien_sky', 'ball_scoop', 'carnival_race', 'coastal_drive', 'deep_sea', 'dune_titans', 'fizz_runner',
+    'fox_family', 'golden_tail', 'gum_ball', 'hamster_warrior', 'happy_farm', 'hungry_frog', 'jungle_adventure',
+    'moto_race', 'ocean_defense', 'pumpkin_pie', 'rain_circuit', 'rhino_summit', 'rhythm', 'samurai', 'space_store',
+    'splash_race', 'summit_rush', 'sunset_highway', 'zombie_rooftop',
+  };
+
+  void _addSkin() {
+    final folder = widget.game.folder;
+    if (!_skinned.contains(folder) || _doc.callMethod<JSObject?>('getElementById'.toJS, '$folder-css'.toJS) != null) return;
+    final link = _doc.callMethod<JSObject>('createElement'.toJS, 'link'.toJS);
+    link.setProperty('id'.toJS, '$folder-css'.toJS);
+    link.setProperty('rel'.toJS, 'stylesheet'.toJS);
+    link.setProperty('href'.toJS, ui_web.assetManager.getAssetUrl('assets/games/$folder/skin.css').toJS);
+    _doc.getProperty<JSObject>('head'.toJS).callMethod<JSAny?>('append'.toJS, link);
+  }
+
   void _whenLoaded(void Function() then) {
+    _addSkin();
     if (_sharedThree.contains(widget.game.folder) && !globalContext.has('__THREE__')) {
       final existing = _doc.callMethod<JSObject?>('getElementById'.toJS, 'three-shared-js'.toJS);
       final s = existing ?? _doc.callMethod<JSObject>('createElement'.toJS, 'script'.toJS);

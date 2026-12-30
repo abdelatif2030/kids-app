@@ -3,6 +3,7 @@
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { MTLLoader } from 'three/examples/jsm/loaders/MTLLoader.js';
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const cache = new Map();
@@ -65,9 +66,134 @@ function isChild(o, parent) {
   return false;
 }
 
+// ---- tractors (the reference film) ------------------------------------------------------------------------------
+const rbox = (w, h, d, m, x, y, z, r = 0.14) => { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m); o.position.set(x, y, z); return o; };
+
+/** A lugged farm wheel, merged into a few meshes so it can turn. */
+function wheel(r, width, rim) {
+  const g = new THREE.Group();
+  const black = mat(0x24242b);
+  const tyre = cyl(r, r, width, black, 0, 0, 0, 22); tyre.rotation.x = Math.PI / 2; g.add(tyre);
+  const lugs = Math.round(r * 22);
+  for (let i = 0; i < lugs; i++) {
+    const a = (i / lugs) * Math.PI * 2;
+    for (const side of [-1, 1]) {
+      const l = box(r * 0.16, r * 0.13, width * 0.56, mat(0x17171c), Math.cos(a) * r, Math.sin(a) * r, side * width * 0.23);
+      l.rotation.set(0, side * 0.5, a + Math.PI / 2); g.add(l);
+    }
+  }
+  const hub = cyl(r * 0.56, r * 0.56, width + 0.04, mat(rim, 0x333300, 0.15), 0, 0, 0, 18); hub.rotation.x = Math.PI / 2; g.add(hub);
+  const cap = cyl(r * 0.2, r * 0.2, width + 0.12, mat(0xdfe3ea), 0, 0, 0, 10); cap.rotation.x = Math.PI / 2; g.add(cap);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; const b = cyl(r * 0.05, r * 0.05, width + 0.1, mat(0x6a6a72), Math.cos(a) * r * 0.38, Math.sin(a) * r * 0.38, 0, 6); b.rotation.x = Math.PI / 2; g.add(b); }
+  return bake(g);
+}
+
+const STYLES = {
+  red: { paint: 0xd8262e, dark: 0x8a1218, rim: 0xd9dde4, cab: true, roof: 0xd8262e, hood: 1.45 },
+  green: { paint: 0x2f9a45, dark: 0x1d5e2a, rim: 0xffd23a, cab: false, roof: 0x2f9a45, hood: 1.3 },
+  yellow: { paint: 0xffc21e, dark: 0xb07a08, rim: 0xd8262e, cab: false, roof: 0xf4f4f4, hood: 1.15, canopy: true },
+  white: { paint: 0xf1f3f6, dark: 0x2a63c4, rim: 0x2a63c4, cab: true, roof: 0x2a63c4, hood: 1.6 },
+};
+
+function makeTractor(cutter, style) {
+  const k = STYLES[style];
+  const g = new THREE.Group();
+  const paint = mat(k.paint, k.paint, 0.12);
+  const dark = mat(k.dark);
+  const steel = mat(0x3a3c44);
+  const glass = mat(0xbfe8ff, 0x4aa6d8, 0.3);
+  const chrome = mat(0xdfe3ea);
+  const lamp = mat(0xfff6c0, 0xffe680, 0.9);
+  // chassis, long rounded hood with a ridge, grille, headlights and front weight
+  g.add(box(2.5, 0.3, 0.8, steel, 0, 0.72, 0));
+  g.add(rbox(k.hood, 0.62, 0.86, paint, 0.35 + k.hood / 2 - 0.2, 1.18, 0, 0.26));
+  g.add(rbox(k.hood * 0.85, 0.14, 0.42, dark, 0.35 + k.hood / 2 - 0.25, 1.52, 0, 0.06));
+  const nose = 0.15 + k.hood;
+  g.add(box(0.06, 0.4, 0.62, steel, nose + 0.01, 1.14, 0));
+  for (let i = 0; i < 4; i++) g.add(box(0.03, 0.035, 0.56, chrome, nose + 0.045, 1.0 + i * 0.095, 0));
+  for (const sz of [-1, 1]) g.add(ball(0.085, lamp, nose - 0.04, 1.38, sz * 0.33, 0.7, 1, 1, 10));
+  g.add(rbox(0.3, 0.3, 0.7, steel, nose + 0.02, 0.72, 0, 0.07));
+  g.add(cyl(0.075, 0.075, 1.15, steel, 0.55, 1.9, -0.5, 10));
+  g.add(cyl(0.11, 0.11, 0.14, chrome, 0.55, 2.5, -0.5, 10));
+  // operator platform, seat, the farmer and the steering wheel
+  g.add(box(1.15, 0.14, 1.25, dark, -0.6, 0.95, 0));
+  g.add(box(0.16, 0.55, 0.5, steel, -1.05, 1.32, 0));
+  g.add(box(0.3, 0.45, 0.44, mat(0x2a7ae8), -0.75, 1.42, 0));
+  g.add(ball(0.21, mat(0xf7cba9), -0.72, 1.86, 0));
+  g.add(cyl(0.34, 0.34, 0.05, mat(0xe8c26a), -0.72, 2.03, 0, 16));
+  g.add(cyl(0.18, 0.2, 0.18, mat(0xe8c26a), -0.72, 2.12, 0));
+  const steer = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 6, 16), steel); steer.position.set(-0.32, 1.55, 0); steer.rotation.set(0, Math.PI / 2, 0); steer.rotateX(-0.5); g.add(steer);
+  // rear mudguards: arched over the big wheels
+  for (const sz of [-1, 1]) {
+    for (let i = 0; i < 5; i++) {
+      const a = 0.35 + (i / 4) * 2.44;
+      const f = box(0.5, 0.09, 0.5, paint, -0.7 + Math.cos(a) * 0.98, 0.85 + Math.sin(a) * 0.98, sz * 0.93);
+      f.rotation.z = a - Math.PI / 2; g.add(f);
+    }
+    g.add(ball(0.06, mat(0xff4a3a, 0xff2a1a, 0.6), -1.6, 1.45, sz * 0.93));
+  }
+  const post = (x, z) => g.add(box(0.07, 1.25, 0.07, steel, x, 1.65, z));
+  if (k.cab) {
+    for (const sz of [-0.6, 0.6]) { post(-1.12, sz); post(0.02, sz); g.add(box(1.02, 0.95, 0.025, mat(0x9fd8ff, 0x3a86b8, 0.2), -0.55, 1.75, sz * 1.0)); }
+    for (const m of g.children.slice(-6)) if (m.geometry.parameters.depth === 0.025) { m.material = m.material.clone(); m.material.transparent = true; m.material.opacity = 0.32; }
+    g.add(rbox(1.45, 0.17, 1.42, mat(k.roof), -0.55, 2.34, 0, 0.08));
+    g.add(ball(0.1, mat(0xffa81e, 0xff8a00, 0.7), -0.55, 2.5, 0));
+  } else if (k.canopy) {
+    for (const sz of [-0.55, 0.55]) { post(-1.12, sz); post(0.0, sz); }
+    g.add(rbox(1.5, 0.12, 1.4, mat(k.roof), -0.55, 2.38, 0, 0.05));
+    g.add(box(1.52, 0.05, 0.3, mat(0xd8262e), -0.55, 2.46, 0));
+  } else {
+    for (const sz of [-0.55, 0.55]) post(-1.12, sz);
+    g.add(box(0.09, 0.09, 1.17, steel, -1.12, 2.3, 0));
+  }
+  // wheels: huge at the back, small in front
+  const spin = [];
+  for (const [x, r, w, z] of [[-0.7, 0.85, 0.46, 0.95], [1.05, 0.46, 0.3, 0.72]]) {
+    for (const sz of [-1, 1]) {
+      const wh = wheel(r, w, k.rim);
+      wh.name = `wheel${spin.length}`; wh.position.set(x, r, sz * z); wh.userData.r = r;
+      spin.push(wh); g.add(wh);
+    }
+  }
+  // grain chute back to the trailer
+  const spout = new THREE.Group();
+  spout.name = 'spout';
+  const pipe = cyl(0.1, 0.1, 1.7, paint, -0.85, 0, 0, 10); pipe.rotation.z = Math.PI / 2; spout.add(pipe);
+  spout.position.set(-0.8, 2.55, 0.62); spout.rotation.y = -0.35;
+  g.add(spout);
+  const root = bake(g, ['spout', ...spin.map((w) => w.name)]);
+  return { root, spout: root.children.find((c) => c.name === 'spout'), wheels: spin };
+}
+
+/** The cutter in front (width follows the upgrade), shared by the harvester and every tractor. */
+function makeHeader(cutter, color, x) {
+  const paint = mat(color, color, 0.12);
+  const header = new THREE.Group();
+  header.name = 'header';
+  header.position.set(x, 0.42, 0);
+  const hb = box(0.6, 0.3, 1, paint, 0, -0.04, 0);
+  const teeth = box(0.14, 0.06, 1, mat(0xcfd4da), 0.34, -0.17, 0);
+  const sides = [-0.5, 0.5].map((sz) => rbox(0.8, 0.5, 0.07, paint, 0.02, 0.1, sz, 0.03));
+  const reel = new THREE.Group();
+  reel.position.set(0.22, 0.34, 0);
+  const red = mat(0xe8483f);
+  const axle = cyl(0.05, 0.05, 1, red, 0, 0, 0, 8); axle.rotation.x = Math.PI / 2; reel.add(axle);
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; reel.add(box(0.05, 0.05, 1, red, Math.cos(a) * 0.27, Math.sin(a) * 0.27, 0)); }
+  header.add(hb, teeth, ...sides, reel);
+  const setWidth = (w) => { hb.scale.z = w; teeth.scale.z = w; sides[0].position.z = -w / 2; sides[1].position.z = w / 2; reel.scale.z = w * 0.95; };
+  setWidth(cutter);
+  return { header, reel, setWidth };
+}
+
 // ---- combine harvester ----------------------------------------------------------------------------------------
 // Faces +x (heading 0). Returns { root, reel, header, spout } — the header width follows the cutter upgrade.
-export function makeCombine(cutter) {
+export function makeCombine(cutter, style = 'harvester') {
+  if (STYLES[style]) {
+    const t = makeTractor(cutter, style);
+    const h = makeHeader(cutter, STYLES[style].paint, 2.15);
+    t.root.add(h.header);
+    return { ...t, ...h };
+  }
   const g = new THREE.Group();
   const blue = mat(0x3d8bfd, 0x10306a, 0.25);
   const blueDark = mat(0x2a63c4);
@@ -346,8 +472,99 @@ function tint(m, leaf) {
   return _tinted.get(k);
 }
 
-export function makeTree(s = 1, leafColor = null) {
+// ---- full, natural vegetation (the reference film) -----------------------------------------------------------------
+function paintGeo(geo, color, lift = 0) {
+  const g = geo.index ? geo.toNonIndexed() : geo;
+  for (const a of Object.keys(g.attributes)) if (!['position', 'normal'].includes(a)) g.deleteAttribute(a);
+  const c = new THREE.Color(color), n = g.attributes.position.count, cols = new Float32Array(n * 3);
+  const p = g.attributes.position;
+  g.computeBoundingBox();
+  const lo = g.boundingBox.min.y, span = Math.max(1e-6, g.boundingBox.max.y - lo);
+  for (let i = 0; i < n; i++) { const k = 1 - lift + lift * 2 * ((p.getY(i) - lo) / span); cols.set([c.r * k, c.g * k, c.b * k], i * 3); }
+  g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+  return g;
+}
+
+/** A leafy clump: a ball whose surface is pushed in and out, so the edge reads as leaves, not as a smooth sphere. */
+function clump(r, color, x, y, z, seed) {
+  const g = new THREE.IcosahedronGeometry(r, 3).toNonIndexed();
+  const p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) {
+    const vx = p.getX(i), vy = p.getY(i), vz = p.getZ(i);
+    const h = Math.sin(vx * 12.9898 + vy * 78.233 + vz * 37.719 + seed) * 43758.5453;
+    const k = 0.78 + (h - Math.floor(h)) * 0.42;
+    p.setXYZ(i, vx * k, vy * k * 0.9, vz * k);
+  }
+  g.computeVertexNormals();
+  g.translate(x, y, z);
+  return paintGeo(g, color, 0.28);
+}
+
+const _veg = new Map();
+/** One merged, vertex-coloured tree (about 4 m): 'oak', 'pine' or 'palm'. */
+export function treeGeometry(kind, leaf = 0x3f7a30) {
+  const key = `${kind}|${leaf}`;
+  if (_veg.has(key)) return _veg.get(key);
+  const parts = [];
+  const bark = 0x6a4a2e;
+  const base = new THREE.Color(leaf);
+  const shade = (k) => base.clone().offsetHSL(0, 0, k).getHex();
+  if (kind === 'pine') {
+    parts.push(paintGeo(new THREE.CylinderGeometry(0.12, 0.2, 1.1, 7).translate(0, 0.55, 0), bark));
+    for (let i = 0; i < 5; i++) {
+      parts.push(paintGeo(new THREE.ConeGeometry(1.35 - i * 0.23, 1.05, 11).translate(0, 1.35 + i * 0.6, 0), shade(i % 2 ? 0.02 : -0.04), 0.3));
+      parts.push(paintGeo(new THREE.ConeGeometry((1.35 - i * 0.23) * 0.55, 0.3, 11).translate(0, 1.8 + i * 0.6, 0), 0xf4f8ff));
+    }
+  } else if (kind === 'palm') {
+    for (let i = 0; i < 7; i++) parts.push(paintGeo(new THREE.CylinderGeometry(0.14, 0.18, 0.55, 8).translate(Math.sin(i * 0.3) * 0.18, 0.27 + i * 0.5, 0), i % 2 ? 0x8a6a40 : 0x76562f));
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2;
+      for (let s = 0; s < 4; s++) {
+        const leafPart = new THREE.ConeGeometry(0.3 - s * 0.055, 0.66, 4).scale(1, 1, 0.14).rotateZ(-Math.PI / 2 - s * 0.3).translate(0.32 + s * 0.55, -s * s * 0.1, 0).rotateY(a);
+        parts.push(paintGeo(leafPart.translate(0.16, 3.65, 0), shade(s * 0.03 - (i % 2) * 0.05)));
+      }
+    }
+  } else {
+    parts.push(paintGeo(new THREE.CylinderGeometry(0.16, 0.3, 1.7, 8).translate(0, 0.85, 0), bark, 0.2));
+    for (const [a, tilt] of [[0.3, 0.7], [2.4, -0.6], [4.3, 0.55]]) parts.push(paintGeo(new THREE.CylinderGeometry(0.06, 0.11, 1.2, 5).rotateZ(tilt).rotateY(a).translate(0, 1.75, 0), bark));
+    const at = [[0, 2.75, 0, 1.05], [0.85, 2.45, 0.2, 0.72], [-0.82, 2.5, -0.15, 0.75], [0.1, 2.35, 0.82, 0.68], [-0.15, 2.45, -0.85, 0.7], [0.45, 3.35, -0.25, 0.66], [-0.45, 3.3, 0.3, 0.62], [0, 3.75, 0, 0.5]];
+    at.forEach(([x, y, z, r], i) => parts.push(clump(r, shade([0, 0.05, -0.05][i % 3] + (y - 2.8) * 0.04), x, y, z, i * 9.1)));
+  }
+  const g = mergeGeometries(parts.map((p) => (p.index ? p.toNonIndexed() : p)), false);
+  _veg.set(key, g);
+  return g;
+}
+export const vegMaterial = new THREE.MeshLambertMaterial({ vertexColors: true });
+
+/** A grass tuft: thin bent blades, dark at the root and light at the tip. */
+export function tuftGeometry(color) {
+  const pos = [], col = [];
+  const c = new THREE.Color(color);
+  for (let i = 0; i < 9; i++) {
+    const a = i * 2.4, r = 0.03 + (i % 4) * 0.045, h = 0.26 + ((i * 7) % 5) * 0.07, lean = 0.1 + (i % 3) * 0.06;
+    const x = Math.cos(a) * r, z = Math.sin(a) * r, w = 0.028;
+    const sx = -Math.sin(a) * w, sz = Math.cos(a) * w;
+    pos.push(x - sx, 0, z - sz, x + sx, 0, z + sz, x + Math.cos(a) * lean, h, z + Math.sin(a) * lean);
+    const low = c.clone().multiplyScalar(0.7), tip = c.clone().offsetHSL(0.01, 0, 0.14);
+    col.push(low.r, low.g, low.b, low.r, low.g, low.b, tip.r, tip.g, tip.b);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const up = new Float32Array(pos.length);
+  for (let i = 1; i < up.length; i += 3) up[i] = 1; // lit like the ground it grows on, from both sides
+  g.setAttribute('normal', new THREE.BufferAttribute(up, 3));
+  return g;
+}
+
+export function makeTree(s = 1, leafColor = null, form = 'oak') {
   const kind = (_treeN++ % 3 === 2) ? 'bush' : 'tree';
+  if (kind === 'tree') {
+    const g = new THREE.Group();
+    const m = new THREE.Mesh(treeGeometry(form, leafColor ?? (form === 'pine' ? 0x2f5a44 : [0x3f7a30, 0x4f8a34, 0x356a2e][_treeN % 3])), vegMaterial);
+    m.scale.setScalar(s); m.rotation.y = _treeN * 1.7; g.add(m);
+    return g;
+  }
   if (REAL[kind]) {
     const b = new THREE.Box3().setFromObject(REAL[kind]); const h = (kind === 'tree' ? 3.4 : 1.3) * s;
     const inner = REAL[kind].clone(true); const k = h / Math.max(1e-6, b.max.y - b.min.y);

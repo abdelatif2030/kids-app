@@ -1,4 +1,4 @@
-// «مزرعتي السعيدة» data: crops, the eight farms, the tool-shed upgrades and the saved progress.
+// «مزرعتي السعيدة» data: crops, the twelve farms, the tool-shed upgrades and the saved progress.
 // World units are metres: x to the right, z towards the bottom of the screen. The barn and its unloading grate sit at
 // the bottom of every farm; fields lie above them.
 
@@ -27,6 +27,10 @@ export const LEVELS = [
   { id: 6, ar: 'سهل الدلتا الكبير', en: 'Great Delta Plain', w: 48, d: 46, fields: [[-16, -20, 30, 20, 'wheat']], rocks: [[-10, -15], [-2, -12], [6, -16], [9, -6], [-6, -5], [2, -3]], animals: [['sheep', -18, 6], ['sheep', -14, 8], ['chicken', -16, 4], ['chicken', -12, 6]], pen: [-20, 10, 8, 6] },
   { id: 7, ar: 'وادي فرع رشيد', en: 'Rosetta Branch Valley', w: 50, d: 48, fields: [[-20, -21, 18, 16, 'corn'], [2, -21, 18, 16, 'sunflower']], rocks: [[-14, -15], [-6, -9], [-17, -7], [8, -16], [14, -10], [5, -7], [18, -14], [-1, -2]], animals: [['cow', 14, 6], ['sheep', 18, 4], ['sheep', 16, 8], ['chicken', 12, 4]], pen: [16, 11, 9, 6] },
   { id: 8, ar: 'مزرعة الدلتا الكبيرة', en: 'Grand Delta Farm', w: 54, d: 52, fields: [[-22, -23, 14, 14, 'wheat'], [-6, -23, 12, 18, 'corn'], [8, -23, 14, 14, 'sunflower'], [8, -7, 14, 8, 'wheat']], rocks: [[-17, -18], [-11, -12], [-2, -17], [2, -9], [12, -18], [18, -13], [-15, -6], [13, -3], [-4, -3], [19, -4]], animals: [['cow', -18, 6], ['cow', -14, 8], ['sheep', -20, 4], ['sheep', -16, 2], ['chicken', -12, 4]], pen: [-22, 11, 10, 6] },
+  { id: 9, ar: 'مزرعة التلج في سانت كاترين', en: 'Snow Farm', w: 46, d: 46, fields: [[-18, -19, 13, 22, 'wheat'], [-1, -19, 19, 10, 'wheat']], rocks: [[-13, -12], [-9, -4], [3, -15], [11, -13], [6, -4], [15, -3]], animals: [['sheep', 10, 2], ['sheep', 14, 4], ['sheep', 8, 6]], pen: [-21, 9, 9, 6] },
+  { id: 10, ar: 'غروب النوبة', en: 'Nubian Sunset', w: 50, d: 48, fields: [[-21, -21, 9, 25, 'corn'], [-7, -21, 9, 25, 'sunflower'], [7, -21, 9, 25, 'wheat']], rocks: [[-17, -10], [-3, -16], [11, -6], [19, -15], [3, 2]], animals: [['chicken', 16, 6], ['chicken', 18, 8], ['chicken', 14, 9], ['cow', 20, 3]], pen: [-23, 10, 10, 6] },
+  { id: 11, ar: 'ليلة الحصاد تحت القمر', en: 'Harvest Moon Night', w: 48, d: 48, fields: [[-20, -21, 40, 9, 'wheat'], [-20, -9, 9, 14, 'corn'], [11, -9, 9, 14, 'sunflower']], rocks: [[6, -15], [-4, -5], [4, -2], [0, -9], [15, 8]], animals: [['cow', 2, 0], ['sheep', -4, 2], ['sheep', 6, -6]], pen: [-22, 11, 10, 6] },
+  { id: 12, ar: 'حصاد المطر في الساحل', en: 'Rainy Coast Harvest', w: 56, d: 54, fields: [[-24, -24, 20, 13, 'sunflower'], [4, -24, 20, 13, 'corn'], [-24, -7, 20, 11, 'wheat'], [4, -7, 20, 11, 'wheat']], rocks: [[-18, -19], [-9, -15], [10, -19], [18, -16], [-15, -2], [9, -1], [0, -12], [1, 3], [22, 10]], animals: [['cow', 16, 9], ['sheep', 20, 7], ['sheep', 12, 10], ['chicken', 0, -18], ['chicken', -2, -4]], pen: [-25, 12, 10, 7] },
 ];
 
 // The barn and unloading grate: bottom centre of every farm.
@@ -42,6 +46,15 @@ export const UPGRADES = [
   { id: 'barn', ar: 'المخزن', en: 'Barn', sub: ['أسعار أحسن', 'Better prices'], icon: 'art:barn', base: 0, step: 10, unit: '%' },
 ];
 export const MAX_LEVEL = 6;
+
+/** The garage: several machines, each with its own shape. Bought once with coins (never real money); all drive the same. */
+export const TRACTORS = [
+  { id: 'red', ar: 'الجرار الأحمر', en: 'Red tractor', cost: 0 },
+  { id: 'harvester', ar: 'الحصّادة الزرقا', en: 'Blue harvester', cost: 0 },
+  { id: 'green', ar: 'الجرار الأخضر', en: 'Green tractor', cost: 60 },
+  { id: 'yellow', ar: 'الجرار الأصفر أبو مظلة', en: 'Yellow canopy tractor', cost: 150 },
+  { id: 'white', ar: 'الجرار السوبر', en: 'Super tractor', cost: 300 },
+];
 export const upgradeCost = (id, lvl) => ({ cutter: 120, engine: 150, trailer: 100, barn: 200 }[id] + lvl * ({ cutter: 100, engine: 90, trailer: 90, barn: 120 }[id]));
 export const statOf = (id, lvl) => {
   const u = UPGRADES.find((x) => x.id === id);
@@ -49,7 +62,7 @@ export const statOf = (id, lvl) => {
 };
 
 export function emptySave() {
-  return { v: 1, coins: 0, unlocked: 1, stars: {}, up: { cutter: 0, engine: 0, trailer: 0, barn: 0 }, store: { flour: 0, hay: 0, corn: 0, seeds: 0 } };
+  return { v: 1, tractor: 'red', owned: ['red', 'harvester'], coins: 0, unlocked: 1, stars: {}, up: { cutter: 0, engine: 0, trailer: 0, barn: 0 }, store: { flour: 0, hay: 0, corn: 0, seeds: 0 } };
 }
 
 export function normalizeSave(raw) {
@@ -62,6 +75,8 @@ export function normalizeSave(raw) {
   if (raw.up && typeof raw.up === 'object') for (const u of UPGRADES) s.up[u.id] = n(raw.up[u.id], 0, MAX_LEVEL, 0);
   if (raw.store && typeof raw.store === 'object') for (const k of Object.keys(s.store)) s.store[k] = n(raw.store[k], 0, 9999999, 0);
   if (raw.muted === true) s.muted = true;
+  if (Array.isArray(raw.owned)) for (const m of TRACTORS) if (m.cost && raw.owned.includes(m.id)) s.owned.push(m.id);
+  if (s.owned.includes(raw.tractor)) s.tractor = raw.tractor;
   return s;
 }
 

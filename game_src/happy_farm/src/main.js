@@ -3,10 +3,10 @@
 // A relaxing 3D farm: drive a combine through wheat, corn and sunflowers, unload at the barn, upgrade in the tool shed.
 // No timer, nothing to lose. No network, no links, no ads, no tracking. Everything drawn and played from code.
 import { levelSet, grade, levelMood } from '../../cozy_kit/scenery.js';
-import { farmLook } from './looks.js';
+import { farmLook, farmSky } from './looks.js';
 import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
-import { LEVELS, UPGRADES, MAX_LEVEL, CROPS, upgradeCost, statOf, normalizeSave, buyUpgrade, finishLevel } from './data.js';
+import { LEVELS, UPGRADES, TRACTORS, MAX_LEVEL, CROPS, upgradeCost, statOf, normalizeSave, buyUpgrade, finishLevel } from './data.js';
 import { Farm } from './sim.js';
 import { FarmWorld } from './world.js';
 import { makeCombine, makeTrailer, makeTree, makeBarn, makeHayBale, makeSack, mat, loadRealAnimals } from './models.js';
@@ -112,6 +112,8 @@ class Game {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
+    this.renderer.shadowMap.enabled = !this.quality.low;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.root.prepend(this.renderer.domElement);
     this.layer = h('div', { class: 'hf-layer' });
     this.root.append(this.layer);
@@ -325,7 +327,7 @@ class Game {
       tr.position.set(Math.cos(a) * (20 + (i % 3) * 4), 0, Math.sin(a) * (16 + (i % 4) * 3) - 6);
       s.add(tr);
     }
-    const c = makeCombine(2.2);
+    const c = makeCombine(2.2, this.save.tractor);
     this.showCombine = new THREE.Group();
     this.showCombine.add(c.root);
     const tr = makeTrailer();
@@ -403,6 +405,58 @@ class Game {
         h('div', { class: 'hf-panel' },
           h('div', { class: 'hf-title' }, '🏚️ ', t('shed')),
           this._coins(),
+          h('button', { class: 'hf-btn', style: 'margin:calc(var(--u)*1.5) 0', onclick: () => this.showGarage() }, '🚜 ', getLang() === 'en' ? 'My tractors' : 'اختار جرارك'),
+          h('div', { class: 'hf-grid' }, cards))),
+      this._toastEl(),
+    );
+  }
+
+  /** Little pictures of the machines, drawn once from their own 3D shapes. */
+  _tractorPics() {
+    if (this.pics) return this.pics;
+    this.pics = {};
+    const r = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    r.setSize(300, 220);
+    const cam = new THREE.PerspectiveCamera(32, 300 / 220, 0.1, 50);
+    cam.position.set(5.6, 3.9, 5.4); cam.lookAt(0.3, 1.05, 0);
+    for (const m of TRACTORS) {
+      const s = new THREE.Scene();
+      s.add(new THREE.HemisphereLight(0xffffff, 0x6a8a4a, 2));
+      const sun = new THREE.DirectionalLight(0xfff0d0, 1.6); sun.position.set(4, 8, 6); s.add(sun);
+      s.add(makeCombine(1.8, m.id).root);
+      r.render(s, cam);
+      this.pics[m.id] = r.domElement.toDataURL();
+    }
+    r.dispose(); r.forceContextLoss();
+    return this.pics;
+  }
+
+  showGarage() {
+    this.mode = 'shed';
+    this._clear();
+    const pics = this._tractorPics();
+    const en = getLang() === 'en';
+    const cards = TRACTORS.map((m) => {
+      const own = this.save.owned.includes(m.id);
+      const on = this.save.tractor === m.id;
+      return h('div', { class: 'hf-card', style: on ? 'border-color:#3aa84a' : '' },
+        h('img', { src: pics[m.id], alt: '', style: 'width:100%;height:auto;max-height:calc(var(--u)*24);object-fit:contain' }),
+        h('div', { class: 'sb', style: 'font-weight:900' }, name(m)),
+        h('button', {
+          class: 'hf-btn',
+          disabled: on || (!own && this.save.coins < m.cost),
+          onclick: () => {
+            if (!own) { this.save.coins -= m.cost; this.save.owned.push(m.id); this.sound.play('buy'); }
+            this.save.tractor = m.id; this._saveNow(); this._buildShowcase(); this.showGarage();
+          },
+        }, on ? '✓' : own ? (en ? 'Drive' : 'اركب') : h('span', { style: 'display:inline-flex;align-items:center;gap:calc(var(--u)*1)' }, h('span', { class: 'hf-coin' }), num(m.cost))));
+    });
+    this.layer.append(
+      h('button', { class: 'hf-round', style: 'top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-start:calc(var(--u)*3)', 'aria-label': t('back'), onclick: () => this.showShed() }, en ? '←' : '→'),
+      h('div', { class: 'hf-dim', style: 'background:none' },
+        h('div', { class: 'hf-panel' },
+          h('div', { class: 'hf-title' }, '🚜 ', en ? 'My tractors' : 'جراراتي'),
+          this._coins(),
           h('div', { class: 'hf-grid' }, cards))),
       this._toastEl(),
     );
@@ -416,16 +470,18 @@ class Game {
     const lv = LEVELS[i];
     const farm = new Farm(lv, this.save.up);
     const scene = new THREE.Scene();
-    const world = new FarmWorld(scene, farm, this.quality, farmLook(i));
+    const world = new FarmWorld(scene, farm, this.quality, farmLook(i), farmSky(i));
     this._countryside(scene, i, lv);
-    const comb = makeCombine(farm.cutter);
+    const comb = makeCombine(farm.cutter, this.save.tractor);
     scene.add(comb.root);
     const trailer = makeTrailer();
     scene.add(trailer.root);
     const chaff = new Particles(scene, 260, 0.22, 0xf6d36a);
     const grain = new Particles(scene, 200, 0.2, 0xffc928);
     const smoke = new Particles(scene, 60, 0.6, 0xe6e6e6);
-    this.f = { farm, scene, world, comb, trailer, chaff, grain, smoke, tr: { x: farm.t.x - 3, z: farm.t.z, heading: farm.t.heading }, cam: null, endT: -1, coinsAtStart: this.save.coins, cutFlash: 0 };
+    const dust = new Particles(scene, this.quality.low ? 50 : 110, 0.55, 0xc9a878);
+    if (!this.quality.low) for (const o of [comb.root, trailer.root]) o.traverse((m) => { if (m.isMesh) m.castShadow = m.receiveShadow = true; });
+    this.f = { farm, scene, world, comb, trailer, chaff, grain, smoke, dust, tr: { x: farm.t.x - 3, z: farm.t.z, heading: farm.t.heading }, cam: null, endT: -1, coinsAtStart: this.save.coins, cutFlash: 0 };
     this.voice.say('go');
     this.mode = 'play';
     this.paused = false;
@@ -540,6 +596,7 @@ class Game {
     f.comb.root.position.set(tt.x, Math.sin(time * 18) * 0.02 * Math.min(1, Math.abs(tt.speed)), tt.z);
     f.comb.root.rotation.y = -tt.heading;
     f.comb.reel.rotation.z -= dt * (2 + Math.abs(tt.speed) * 2);
+    for (const w of f.comb.wheels || []) w.rotation.z -= (tt.speed * dt) / w.userData.r;
     const hx = tt.x - Math.cos(tt.heading) * 1.6;
     const hz = tt.z - Math.sin(tt.heading) * 1.6;
     const want = Math.atan2(hz - f.tr.z, hx - f.tr.x);
@@ -567,13 +624,22 @@ class Game {
     f.chaff.update(dt, 7);
     f.grain.update(dt, 9);
     f.smoke.update(dt, -0.6);
+    if (Math.abs(tt.speed) > 0.8 && Math.random() < dt * 30) {
+      const side = Math.random() < 0.5 ? -1 : 1;
+      f.dust.emit(tt.x - Math.cos(tt.heading) * 1.1 - Math.sin(tt.heading) * side, 0.3, tt.z - Math.sin(tt.heading) * 1.1 + Math.cos(tt.heading) * side, (Math.random() - 0.5) * 1.2, 0.5 + Math.random(), (Math.random() - 0.5) * 1.2, 0.9);
+    }
+    f.dust.update(dt, 0.6);
+    f.world.fall(dt, tt.x, tt.z);
+    // the shadow window travels with the tractor
+    f.world.sun.position.set(tt.x - 14, 20, tt.z + 10);
+    f.world.sun.target.position.set(tt.x, 0, tt.z);
     f.world.update(dt, time);
 
     // camera: above and a little behind, smoothly following
     const portrait = this.cw < this.ch;
     const camX = tt.x;
     const camZ = tt.z + (portrait ? 12 : 11); // low behind the harvester: the farm runs to the horizon (the reference film)
-    const camY = portrait ? 10 : 8.5;
+    const camY = portrait ? 11.5 : 9.5;
     if (!f.cam) f.cam = new THREE.Vector3(camX, camY, camZ);
     f.cam.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 3));
     this.camera.position.copy(f.cam);

@@ -12,3 +12,12 @@
 .hf-stars span{font-size:0 !important;display:inline-block;width:calc(var(--u)*11);height:calc(var(--u)*11);background:url(art/icon_star.webp) center/contain no-repeat}
 .hf-coin{background:url(art/icon_coin.webp) center/contain no-repeat !important;border:none !important;border-radius:0 !important}
 .hf-card .ic img{height:calc(var(--u)*10);width:auto;max-width:100%;object-fit:contain}
+/* screen names on their own ribbon (they sat unreadable on the sunflower), clear of the coin count */
+.hf-title{color:#fff !important;background:url(skin/ribbon.webp) center/100% 100% no-repeat;padding:calc(var(--u)*2.2) calc(var(--u)*9) calc(var(--u)*3) !important;text-shadow:0 calc(var(--u)*.4) 0 #7a3a12;flex:none}
+.hf-logo{flex:none}
+.hf-land .hf-grid:has(> .hf-card:nth-child(5)){grid-template-columns:repeat(5,minmax(0,1fr))}
+/* sideways phones: the shed and the garage fit without scrolling */
+.hf-land .hf-title{font-size:calc(var(--u)*4.4) !important;padding:calc(var(--u)*1) calc(var(--u)*8) calc(var(--u)*1.6) !important}
+.hf-land .hf-card{padding:calc(var(--u)*1) !important;gap:calc(var(--u)*.4) !important}
+.hf-land .hf-card .ic img{height:calc(var(--u)*7)}
+.hf-land .hf-card .nm{font-size:calc(var(--u)*3.6)}

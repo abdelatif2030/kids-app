@@ -166,13 +166,13 @@ test('save: damaged data loads safely; upgrades cost coins; farms open one by on
 
 import fs from 'node:fs';
 
-test('Delta Farm anchor: eight Delta farms, ids and layouts unchanged', () => {
-  assert.equal(LEVELS.length, 8);
-  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6, 7, 8]);
+test('Delta Farm anchor: eight Delta farms unchanged, four more places after them', () => {
+  assert.equal(LEVELS.length, 12);
+  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
   assert.equal(LEVELS[0].en, 'Golden Delta Valley');
   assert.equal(LEVELS[4].en, 'Faiyum Sakieh Farm');
   assert.equal(LEVELS[7].en, 'Grand Delta Farm');
-  assert.ok(LEVELS.every((l) => /Delta|Mansoura|Tanta|Faiyum|Rosetta|الدلتا|المنصورة|طنطا|الفيوم|رشيد/.test(l.en + l.ar)));
+  assert.ok(LEVELS.slice(0, 8).every((l) => /Delta|Mansoura|Tanta|Faiyum|Rosetta|الدلتا|المنصورة|طنطا|الفيوم|رشيد/.test(l.en + l.ar)));
 });
 
 test('kind rules: rock bumps never grade stars — the third star is full completion', () => {

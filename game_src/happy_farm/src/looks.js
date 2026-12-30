@@ -42,7 +42,40 @@ export const FARM_LOOKS = [
     flowers: [0xff3a5a, 0xffd23f, 0x3ab8ff, 0xffffff],
     yard: { kind: 'star', a: '#2a8a9a', b: '#f4e2b0', c: '#e8583a' }, barn: 0x14909a, door: 0x0e6a74, roof: 0xc83a4a, fence: 0xff5a5a, leaf: 0x2f8a2f,
   },
+  { // winter: snow on the ground, pine-dark trees, a red cabin barn
+    grass: '#e6eef4', speck: ['rgba(190,210,230,0.8)', 'rgba(255,255,255,0.9)', 'rgba(150,175,200,0.5)'], blade: 0x9ab4c4,
+    flowers: [0xffffff, 0xd8ecff], yard: { kind: 'cobble', a: '#aeb8c2', b: '#cdd6de', c: '#eef3f7' }, barn: 0xb83030, door: 0x7a2020, roof: 0xf4f8fb, fence: 0x8a5a30, leaf: 0x2f6a52,
+  },
+  { // Nubian sunset: warm sand, painted mud-brick barn
+    grass: '#d99a4e', speck: ['rgba(160,100,40,0.6)', 'rgba(250,200,120,0.65)', 'rgba(110,130,50,0.4)'], blade: 0x8a8a2a,
+    flowers: [0xff6a2a, 0xffd23f], yard: { kind: 'flags', a: '#b8703a', b: '#d08a4a', c: '#7a4424' }, barn: 0x2a9ad8, door: 0xf2c230, roof: 0xf4f0e4, fence: 0x2a7ab8, leaf: 0x4a8a2a,
+  },
+  { // moonlit night: deep green-blue ground, warm lanterns
+    grass: '#3a6a58', speck: ['rgba(20,50,50,0.7)', 'rgba(90,140,110,0.5)', 'rgba(220,240,255,0.35)'], blade: 0x2a5a4a,
+    flowers: [0xfff2a0, 0xbfe0ff], yard: { kind: 'planks', a: '#6a4a3a', b: '#7e5a44', c: '#3e2a20' }, barn: 0x8a3040, door: 0x5a1c2a, roof: 0x2a2a4a, fence: 0xc8b890, leaf: 0x2a5a48,
+  },
+  { // rain by the coast: wet dark green, puddles, white barn with a red roof
+    grass: '#4f8a62', speck: ['rgba(30,70,50,0.65)', 'rgba(150,190,200,0.55)', 'rgba(230,245,255,0.4)'], blade: 0x2f6a44,
+    flowers: [0xffffff, 0x9ad8ff, 0xffd23f], yard: { kind: 'tiles', a: '#8a9aa4', b: '#a8b8c0', c: '#6a7a84' }, barn: 0xe8ecef, door: 0x2a5a8a, roof: 0xb8383a, fence: 0x3a6a8a, leaf: 0x2f7a3a,
+  },
 ];
+
+/** Sky, sun and weather of each farm (same order): no two share a time of day and weather. */
+export const SKIES = [
+  { top: '#3f86d6', mid: '#7ab6ec', low: '#f6e8cf', sun: 0xffe6b4, power: 2.1, fill: 1.35 }, // clear afternoon
+  { top: '#d8842c', mid: '#f2b45a', low: '#ffe8b0', sun: 0xffc060, power: 2.3, fill: 1.2, fly: 'chaff' }, // golden hour
+  { top: '#2a6aa8', mid: '#6ac0c8', low: '#e0f4ea', sun: 0xf0fff4, power: 1.7, fill: 1.5 }, // fresh canal morning
+  { top: '#8a6ac8', mid: '#e8a8d0', low: '#fff0f4', sun: 0xffe0ec, power: 1.8, fill: 1.55, fly: 'petals' }, // blossom spring
+  { top: '#2f8ad8', mid: '#9ad0f0', low: '#ffdc9a', sun: 0xfff0c0, power: 2.7, fill: 1.3 }, // desert noon
+  { top: '#6a5a8a', mid: '#d88a5a', low: '#f8cf98', sun: 0xff9a50, power: 1.9, fill: 1.2, fly: 'leaves' }, // autumn evening
+  { top: '#4a9ae8', mid: '#a8dcf8', low: '#f4fbe8', sun: 0xffffff, power: 2.0, fill: 1.5 }, // bright spring day
+  { top: '#3a2a78', mid: '#d8609a', low: '#ffc890', sun: 0xffa0a0, power: 1.8, fill: 1.3, fly: 'confetti' }, // festival dusk
+  { top: '#8aa4bc', mid: '#c4d4e2', low: '#eef3f8', sun: 0xeaf2ff, power: 1.3, fill: 1.55, fly: 'snow' },
+  { top: '#4a2a6a', mid: '#e8603a', low: '#ffc24a', sun: 0xff7a30, power: 2.2, fill: 1.0 },
+  { top: '#050a20', mid: '#14285a', low: '#2a4a7a', sun: 0x9ab8ff, power: 0.9, fill: 0.85, night: true },
+  { top: '#3a4a5a', mid: '#6a7c8c', low: '#aebcc4', sun: 0xcad8e8, power: 1.1, fill: 1.35, fly: 'rain' },
+];
+export const farmSky = (i) => SKIES[((i % SKIES.length) + SKIES.length) % SKIES.length];
 
 export const farmLook = (i) => FARM_LOOKS[((i % FARM_LOOKS.length) + FARM_LOOKS.length) % FARM_LOOKS.length];
 

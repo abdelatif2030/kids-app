@@ -3,8 +3,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CELL } from './data.js';
-import { farmLook, paintYard } from './looks.js';
-import { mat, makeBarn, makeGrate, makeArrow, makeRock, makeTree, makeAnimal, makeHouse, makeWindmill, makeHayBale, cropGeometry, stubbleGeometry } from './models.js';
+import { farmLook, farmSky, paintYard } from './looks.js';
+import { mat, makeBarn, makeGrate, makeArrow, makeRock, makeTree, makeAnimal, makeHouse, makeWindmill, makeHayBale, cropGeometry, stubbleGeometry, treeGeometry, vegMaterial, tuftGeometry } from './models.js';
 
 function grassTexture(look) {
   const c = document.createElement('canvas');
@@ -12,6 +12,12 @@ function grassTexture(look) {
   const g = c.getContext('2d');
   g.fillStyle = look.grass;
   g.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 46; i++) {
+    const x = 30 + Math.random() * 196, y = 30 + Math.random() * 196, r = 10 + Math.random() * 26;
+    const soft = g.createRadialGradient(x, y, 0, x, y, r);
+    soft.addColorStop(0, i % 2 ? 'rgba(255,240,150,.16)' : 'rgba(30,80,20,.18)'); soft.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = soft; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
   for (let i = 0; i < 1400; i++) {
     const v = Math.random();
     g.fillStyle = v < 0.5 ? look.speck[0] : v < 0.85 ? look.speck[1] : look.speck[2];
@@ -43,6 +49,44 @@ function soilTexture() {
   return t;
 }
 
+/** Blue overhead, warm haze at the horizon, a soft sun. */
+function skyDome(sky) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+  const grad = g.createLinearGradient(0, 0, 0, 512);
+  grad.addColorStop(0, sky.top); grad.addColorStop(0.36, sky.mid); grad.addColorStop(0.5, sky.low); grad.addColorStop(1, sky.low);
+  g.fillStyle = grad; g.fillRect(0, 0, 512, 512);
+  // thin wispy clouds, or stars at night
+  for (let i = 0; sky.night && i < 260; i++) { g.fillStyle = `rgba(255,255,240,${0.4 + Math.random() * 0.6})`; const r = Math.random() < 0.08 ? 2.4 : 1.2; g.fillRect(Math.random() * 512, Math.random() * 240, r, r); }
+  for (let i = 0; !sky.night && i < 90; i++) {
+    const x = Math.random() * 512, y = 120 + Math.random() * 105, r = 8 + Math.random() * 30;
+    const soft = g.createRadialGradient(0, 0, 0, 0, 0, r); soft.addColorStop(0, 'rgba(255,255,255,.5)'); soft.addColorStop(1, 'rgba(255,255,255,0)');
+    g.save(); g.translate(x, y); g.scale(2.2, 0.45); g.fillStyle = soft; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); g.restore();
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const m = new THREE.Mesh(new THREE.SphereGeometry(220, 32, 20), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide, fog: false, depthWrite: false }));
+  m.renderOrder = -10;
+  return m;
+}
+
+/** The countryside around the farm: a patchwork of ploughed, golden and green fields with furrows. */
+function countryTexture(look) {
+  const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d');
+  g.fillStyle = look.grass; g.fillRect(0, 0, 1024, 1024);
+  let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const tones = [['#d9b04a', '#b98f2e'], ['#8fae45', '#73933a'], ['#a9764a', '#8c5f38'], [look.grass, 'rgba(0,0,0,.18)'], ['#c8b85a', '#a89a3e'], ['#6f9a48', '#5a8238']];
+  for (let y = 0; y < 1024; y += 96) for (let x = 0; x < 1024;) {
+    const w = 90 + Math.floor(rnd() * 130), [a, b] = tones[Math.floor(rnd() * tones.length)];
+    g.fillStyle = a; g.fillRect(x, y, w, 96);
+    g.fillStyle = b; const across = rnd() < 0.5;
+    for (let k = 4; k < (across ? 96 : w); k += 8) across ? g.fillRect(x, y + k, w, 3) : g.fillRect(x + k, y, 3, 96);
+    g.strokeStyle = 'rgba(60,90,30,.75)'; g.lineWidth = 5; g.strokeRect(x, y, w, 96);
+    x += w;
+  }
+  for (let i = 0; i < 9000; i++) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,255,220,.12)' : 'rgba(30,50,10,.14)'; g.fillRect(rnd() * 1024, rnd() * 1024, 3, 3); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8;
+  return t;
+}
+
 /** A crop material that sways a little in the wind (bending more at the top). */
 function swayMaterial(uniforms) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -63,19 +107,32 @@ function swayMaterial(uniforms) {
 }
 
 export class FarmWorld {
-  constructor(scene, farm, quality, look = farmLook(0)) {
+  constructor(scene, farm, quality, look = farmLook(0), sky = farmSky(0)) {
     this.look = look;
     this.scene = scene;
     this.farm = farm;
     this.root = new THREE.Group();
     scene.add(this.root);
     const lv = farm.level;
-    scene.background = new THREE.Color(0x9fdcff);
-    scene.fog = new THREE.Fog(0xbfe8ff, 40, 110);
-    this.root.add(new THREE.HemisphereLight(0xfff4d6, 0x5f8f3a, 1.7));
-    const sun = new THREE.DirectionalLight(0xfff0d0, 1.5);
-    sun.position.set(-10, 25, 12);
-    this.root.add(sun);
+    this.sky = sky;
+    const haze = new THREE.Color(sky.low);
+    scene.background = haze;
+    scene.fog = new THREE.Fog(haze, sky.fly === 'rain' || sky.fly === 'snow' ? 34 : 55, sky.fly === 'rain' || sky.fly === 'snow' ? 140 : 190);
+    this.root.add(new THREE.HemisphereLight(sky.night ? 0x8aa8e8 : 0xe8f2ff, 0x6f7f3a, sky.fill));
+    const sun = new THREE.DirectionalLight(sky.sun, sky.power);
+    sun.position.set(-14, 20, 10);
+    this.root.add(sun, sun.target);
+    if (!quality.low) {
+      sun.castShadow = true;
+      sun.shadow.mapSize.set(1024, 1024);
+      const s = sun.shadow.camera; s.left = s.bottom = -22; s.right = s.top = 22; s.near = 1; s.far = 80;
+      sun.shadow.bias = -0.0008; sun.shadow.normalBias = 0.04;
+    }
+    this.sun = sun;
+    this.root.add(skyDome(sky));
+    const country = new THREE.Mesh(new THREE.PlaneGeometry(440, 440), new THREE.MeshLambertMaterial({ map: countryTexture(look) }));
+    country.rotation.x = -Math.PI / 2; country.position.y = -0.08;
+    this.root.add(country);
 
     // grass, a bit larger than the farm so the edges never show
     const grassT = grassTexture(look);
@@ -185,12 +242,14 @@ export class FarmWorld {
     this.root.add(rm);
 
     // trees outside the fence, a pond, the house and a windmill
-    const treeCount = quality.low ? 14 : 26;
+    const treeCount = quality.low ? 16 : 34;
+    const form = sky.fly === 'snow' ? 'pine' : look.grass === '#f6bc55' || look.grass === '#d99a4e' ? 'palm' : 'oak';
+    this.treeForm = form;
     for (let i = 0; i < treeCount; i++) {
       const a = (i / treeCount) * Math.PI * 2;
       const rx = (W + 4 + (i % 3) * 3) * Math.cos(a);
       const rz = (D + 4 + (i % 4) * 2.5) * Math.sin(a);
-      const t = makeTree(0.9 + (i % 3) * 0.25, look.leaf);
+      const t = makeTree(0.9 + (i % 3) * 0.25, look.leaf, form);
       t.position.set(rx, 0, rz);
       this.root.add(t);
     }
@@ -201,27 +260,41 @@ export class FarmWorld {
     this.root.add(pond);
     // far country behind the back fence: soft hills and fair-weather clouds (the low camera sees the horizon)
     const hillMats = [0x7fbf62, 0x93c96c, 0x6fae66].map((c) => new THREE.MeshLambertMaterial({ color: c }));
+    // hedgerow trees between the far fields (two instanced draws)
+    const n = quality.low ? 90 : 220;
+    const far = new THREE.InstancedMesh(treeGeometry(form, look.leaf ?? (form === 'pine' ? 0x2f5a44 : 0x3f7a30)), vegMaterial, n);
+    const tm = new THREE.Matrix4(), tq = new THREE.Quaternion(), tc = new THREE.Color();
+    for (let i = 0; i < n; i++) {
+      const row = i % 5, x = ((i * 37.7) % 180) - 90 + (row % 2) * 2, z = -D - 9 - row * 9 - ((i * 13.3) % 4);
+      const k = 0.8 + ((i * 7) % 5) * 0.18;
+      tq.setFromAxisAngle(up, i * 2.3);
+      far.setMatrixAt(i, tm.compose(new THREE.Vector3(x, 0, z), tq, new THREE.Vector3(k, k, k)));
+      far.setColorAt(i, tc.setHex([0xffffff, 0xd8e8c8, 0xf2ffd8, 0xc8d8b8][i % 4]));
+    }
+    this.root.add(far);
     for (let i = 0; i < 11; i++) {
       const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), hillMats[i % 3]);
       hill.scale.set(11 + (i % 3) * 4, 3.5 + ((i * 7) % 4) * 1.4, 7);
-      hill.position.set((i - 5) * 13, -0.2, -D - 30 - (i % 2) * 9);
+      hill.position.set((i - 5) * 16, -0.2, -D - 70 - (i % 2) * 14);
       this.root.add(hill);
     }
-    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+    const cloudMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(sky.low).lerp(new THREE.Color(0xffffff), sky.night ? 0 : 0.6), fog: false });
     const puff = new THREE.SphereGeometry(1, 10, 8);
     for (let i = 0; i < 6; i++) {
       const cloud = new THREE.Group();
       for (const [x, y, r] of [[-1.6, 0, 1.1], [0, 0.5, 1.6], [1.7, 0, 1.2]]) { const b = new THREE.Mesh(puff, cloudMat); b.position.set(x, y, 0); b.scale.set(r, r * 0.7, r * 0.7); cloud.add(b); }
-      cloud.position.set((i - 2.5) * 17, 9 + (i % 3) * 2.2, -D - 48);
+      cloud.position.set((i - 2.5) * 22, 17 + (i % 3) * 3, -D - 90);
       this.root.add(cloud);
     }
+    if (sky.night) this._night(W, D);
+    if (sky.fly) this._weather(sky.fly, quality);
     const house = makeHouse();
     house.position.set(-W - 5, 0, D - 8);
     house.rotation.y = Math.PI / 2;
     this.root.add(house);
     this.windmill = makeWindmill();
     this.windmill.position.set(W + 6, 0, D - 10);
-    this.windmill.rotation.y = -Math.PI / 2;
+    this.windmill.rotation.y = -0.2;
     this.root.add(this.windmill);
 
     this._meadow(W, D, quality);
@@ -279,6 +352,61 @@ export class FarmWorld {
       this.root.add(o);
       return o;
     });
+    if (!quality.low) this._shadows();
+  }
+
+  /** Moon and glowing lanterns along the fence. */
+  _night(W, D) {
+    const moon = new THREE.Mesh(new THREE.SphereGeometry(4, 20, 14), new THREE.MeshBasicMaterial({ color: 0xfff6d0, fog: false }));
+    moon.position.set(22, 30, -D - 95);
+    const pts = [];
+    for (let x = -W; x <= W; x += 6) pts.push(x, 1.45, -D, x, 1.45, D);
+    for (let z = -D + 6; z < D; z += 6) pts.push(-W, 1.45, z, W, 1.45, z);
+    const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+    const r = g.createRadialGradient(32, 32, 1, 32, 32, 32); r.addColorStop(0, 'rgba(255,250,210,1)'); r.addColorStop(0.25, 'rgba(255,190,80,.75)'); r.addColorStop(1, 'rgba(255,150,40,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+    const lamps = new THREE.Points(geo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(c), size: 2.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    this.root.add(moon, lamps);
+  }
+
+  /** Falling snow, rain, petals, leaves, confetti or chaff: one draw call, recycled around the tractor. */
+  _weather(kind, quality) {
+    const n = (quality.low ? 0.5 : 1) * (kind === 'rain' ? 900 : kind === 'snow' ? 600 : 160) | 0;
+    const rain = kind === 'rain';
+    const pos = new Float32Array(n * (rain ? 6 : 3));
+    const seed = Array.from({ length: n }, () => [(Math.random() - 0.5) * 40, Math.random() * 14, (Math.random() - 0.5) * 40]);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    const colors = { snow: 0xffffff, petals: 0xff9ac8, leaves: 0xe8701e, confetti: 0xffd23a, chaff: 0xffe28a };
+    const obj = rain
+      ? new THREE.LineSegments(geo, new THREE.LineBasicMaterial({ color: 0xcfe4ff, transparent: true, opacity: 0.55 }))
+      : new THREE.Points(geo, new THREE.PointsMaterial({ color: colors[kind], size: kind === 'snow' ? 0.16 : 0.22 }));
+    obj.frustumCulled = false;
+    this.root.add(obj);
+    this.weather = { geo, pos, seed, rain, speed: rain ? 16 : kind === 'snow' ? 1.6 : 1.1, t: 0 };
+  }
+
+  fall(dt, cx, cz) {
+    const w = this.weather;
+    if (!w) return;
+    w.t += dt;
+    w.seed.forEach(([x, y, z], i) => {
+      const h = ((y - w.t * w.speed) % 14 + 14) % 14;
+      const sway = w.rain ? 0 : Math.sin(w.t * 1.3 + i) * 0.5;
+      if (w.rain) w.pos.set([cx + x, h, cz + z, cx + x + 0.08, h + 0.7, cz + z], i * 6);
+      else w.pos.set([cx + x + sway, h, cz + z], i * 3);
+    });
+    w.geo.attributes.position.needsUpdate = true;
+  }
+
+  /** Solid things cast, the ground receives. Crops only receive: casting thousands would be slow on phones. */
+  _shadows() {
+    this.root.traverse((o) => {
+      if (!o.isMesh) return;
+      const geo = o.geometry.type;
+      if (geo === 'PlaneGeometry' || geo === 'CircleGeometry') o.receiveShadow = true;
+      else if (o.material.side !== THREE.BackSide && !o.material.isMeshBasicMaterial && !o.isInstancedMesh) o.castShadow = o.receiveShadow = true;
+    });
   }
 
   /** Meadow life: grass tufts and flowers off the fields, hay bales beyond the fence (all scenery, nothing to bump into). */
@@ -311,8 +439,10 @@ export class FarmWorld {
       this.root.add(mesh);
     };
     const n = quality.low ? 120 : 320;
-    const blades = [-0.09, 0, 0.09].map((dx, i) => new THREE.ConeGeometry(0.06, i === 1 ? 0.34 : 0.24, 4).translate(dx, i === 1 ? 0.17 : 0.12, 0));
-    scatter(mergeGeometries(blades), mat(this.look.blade), spots(n), 0);
+    // a thick, swaying meadow (one draw call)
+    const grassMat = swayMaterial(this.uniforms);
+    grassMat.side = THREE.DoubleSide;
+    scatter(tuftGeometry(this.look.blade), grassMat, spots(quality.low ? 900 : 3200), 0);
     // flowers grow in little clumps of three
     const heads = [];
     for (const [x, z, s] of spots(n / 3)) heads.push([x, z, s], [x + 0.35, z + 0.15, s * 0.8], [x + 0.08, z + 0.38, s * 0.7]);

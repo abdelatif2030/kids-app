@@ -190,6 +190,7 @@ class Game {
   _finish() {
     this.mode = 'done';
     this.sound.win(); this.sound.whistle();
+    this._smash(); this._planks(this.train.cars[0].localToWorld(new THREE.Vector3(0, 1.2, 4)), 24); // the closing burst
     const n = grade(this.journey, this.state), id = LEVELS[this.level].id;
     this.save.stars[id] = Math.max(this.save.stars[id], n);
     this.save.unlocked = Math.max(this.save.unlocked, Math.min(LEVELS.length, this.level + 2));
@@ -260,7 +261,7 @@ class Game {
       this.smoke.spawn(top.x, top.y, top.z, (Math.random() - 0.5) * 1.1 + (this.world.look.wind ? 4 : 0.4), 2.8 + Math.random() * 1.4, (Math.random() - 0.5) * 1.1, 3.4, puffing ? 1.3 : 0.7, puffing ? 6.2 : 3.2, this.world.look.stars ? 0x8a94b0 : 0xe8dcd8, 0.85);
     }
     if (s.v > 1 && Math.random() < 0.4) for (const side of [-1, 1]) { const w = engine.localToWorld(new THREE.Vector3(side * 1.1, 0.6, 1.7)); this.smoke.spawn(w.x, w.y, w.z, side * 1.4, 0.3, 0, 0.8, 0.3, 1.5, 0xffffff, 0.5); }
-    this.smoke.update(dt); this.burst.update(dt);
+    this.smoke.update(dt); this.burst.update(dt); this._flyPlanks(dt);
     // goats hop away, drifts vanish, passengers walk to the coaches
     this.world.goats.forEach((m, i) => {
       const g = j.goats[i];
@@ -301,8 +302,35 @@ class Game {
     for (let i = 0; i < n; i++) this.smoke.spawn(top.x, top.y, top.z, (Math.random() - 0.5) * 3, 2 + Math.random() * 3, (Math.random() - 0.5) * 3, 0.9, 0.4, 2.2, 0xffffff, 0.8);
   }
 
+  /** Broken bridge timbers bursting past the engine (the reference film's closing beat). */
+  _planks(at, n) {
+    if (!this.planks || this.planks[0].parent !== this.scene) {
+      const geo = new THREE.BoxGeometry(0.22, 0.22, 1.5), m = new THREE.MeshLambertMaterial({ color: 0x8a5a30 });
+      this.planks = Array.from({ length: this.lite ? 18 : 36 }, () => { const b = new THREE.Mesh(geo, m); b.visible = false; b.userData = { keep: true, v: new THREE.Vector3(), t: 0 }; this.scene.add(b); return b; });
+      this.plankNext = 0;
+    }
+    for (let i = 0; i < n; i++) {
+      const b = this.planks[this.plankNext++ % this.planks.length];
+      b.visible = true; b.position.copy(at); b.userData.t = 1.8;
+      b.userData.v.set((Math.random() - 0.5) * 14, 4 + Math.random() * 8, (Math.random() - 0.5) * 12);
+      b.rotation.set(Math.random() * 6, Math.random() * 6, Math.random() * 6);
+    }
+  }
+
+  _flyPlanks(dt) {
+    for (const b of this.planks || []) {
+      if (!b.visible) continue;
+      const u = b.userData;
+      u.v.y -= 16 * dt; u.t -= dt;
+      b.position.addScaledVector(u.v, dt);
+      b.rotation.x += dt * 7; b.rotation.z += dt * 5;
+      if (u.t <= 0) b.visible = false;
+    }
+  }
+
   _smash() {
     const p = this.train.cars[0].localToWorld(new THREE.Vector3(0, 0.8, 3.2));
+    this._planks(p, 12);
     for (let i = 0; i < 46; i++) this.burst.spawn(p.x, p.y, p.z, (Math.random() - 0.5) * 12, 2 + Math.random() * 7, (Math.random() - 0.5) * 10, 1.2, 0.5 + Math.random() * 0.6, 1.4 + Math.random() * 1.6, 0xf4f8ff, 0.95, 9);
   }
 
