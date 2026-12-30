@@ -25,3 +25,12 @@ game_src/deep_sea (`npm test`: the robot clears all three levels incl. the squid
 runs out when idle, eating rules, warnings and dash, saves). Progress key `deep_sea`.
 
 Not played on a real phone, tablet or iPhone; the sound has not been listened to by a person.
+
+## Rebuilt after the real fish games (2026-12-30, owner: «محتاجة تطوير جدا»)
+Watched first (reference only, nothing copied): the classic side-view "eat and grow" fish games on YouTube. Added:
+- Drawn creatures (`src/creatures.js`): painted skins, big eyes, smiles, curved fins; turtles, dolphins, mantas and
+  whales gliding far behind; coral towers; eight Egyptian seas by name.
+- A food ladder at the top (what you can eat now, what to flee), a score, a feast meter (×2, ×3, ×4), «هَمّ!», growth stages.
+- A sea surface with sky, shore and feluccas: swim up hard to jump out and catch butterflies.
+- Gifts: pearls in clams that open and shut, starfish points, speed, bubble shield, fish magnet, extra life.
+- Clear blue water per sea; the old backdrop pictures were removed.

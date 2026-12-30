@@ -86,3 +86,27 @@ test('2026-12-18: levels 7 and 8 exist with their own look, rising goals and a r
   assert.ok(LEVELS[7].goal > LEVELS[6].goal);
   for (const i of [6, 7]) assert.equal(swim({ level: i, seed: 11 }).s.state, 'won');
 });
+
+test('the feast: points, a frenzy multiplier, gifts, and a jump over the water', () => {
+  const s = new Sea({ level: 0, seed: 3 });
+  for (let i = 0; i < 6; i++) { s.meter = Math.max(s.meter, 0); s._eat({ kind: 'damsel', cm: 6, x: 0, z: 0 }); }
+  assert.ok(s.score > 0 && s.mult >= 2, 'eating quickly raises the multiplier');
+  s.creatures = [];
+  for (let i = 0; i < 600; i++) s.step(1 / 30);
+  assert.equal(s.mult, 1, 'the frenzy fades when the eating stops');
+  const g = new Sea({ level: 0, seed: 3 });
+  g.creatures = [];
+  const it = g._spawnItem('shield');
+  it.x = g.fish.x; it.z = g.fish.z;
+  g.step(1 / 30);
+  assert.ok(g.power.shield > 0, 'a gift is taken by swimming into it');
+  g.setMove(0, -1);
+  let flew = false;
+  let back = false;
+  for (let i = 0; i < 400; i++) {
+    g.step(1 / 30);
+    if (g.fish.air) flew = true;
+    if (flew && !g.fish.air) { back = true; break; }
+  }
+  assert.ok(flew && back, 'the fish jumps out and splashes back');
+});

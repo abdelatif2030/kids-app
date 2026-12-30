@@ -23,23 +23,23 @@ export const SPECIES = {
 };
 
 export const LEVELS = [
-  { id: 1, ar: 'الشعاب المشمسة', en: 'Sunlit Reef', biome: 'reef', start: 10, goal: 45, time: 150, star3: 90, star2: 120, half: 48, halfY: 9,
+  { id: 1, ar: 'شعاب رأس محمد', en: 'Ras Mohamed Reef', biome: 'reef', start: 10, goal: 45, time: 150, star3: 90, star2: 120, half: 48, halfY: 9,
     mix: [['plankton', 4], ['shrimp', 3], ['damsel', 4], ['jelly', 2], ['butterfly', 3], ['puffer', 2], ['grouper', 1]], bait: 'sardine' },
-  { id: 2, ar: 'غابة الأعشاب البحرية', en: 'Kelp Forest', biome: 'kelp', start: 30, goal: 110, time: 120, star3: 70, star2: 95, half: 75, halfY: 13,
+  { id: 2, ar: 'أعشاب مرسى علم', en: 'Marsa Alam Meadows', biome: 'kelp', start: 30, goal: 110, time: 120, star3: 70, star2: 95, half: 75, halfY: 13,
     mix: [['butterfly', 3], ['puffer', 2], ['mackerel', 4], ['squid', 4], ['barracuda', 1]], bait: 'mackerel', task: { kind: 'squid', n: 3 } },
-  { id: 3, ar: 'أخدود الأعماق', en: 'Deep Trench', biome: 'trench', start: 70, goal: 250, time: 140, star3: 85, star2: 115, half: 120, halfY: 20,
+  { id: 3, ar: 'حفرة دهب الزرقا', en: 'Dahab Blue Hole', biome: 'trench', start: 70, goal: 250, time: 140, star3: 85, star2: 115, half: 120, halfY: 20,
     mix: [['lantern', 4], ['squid', 3], ['tuna', 3], ['angler', 1], ['barracuda', 1]], bait: 'lantern', boss: 'shark' },
   // 2026-11-21: three more dives (a night reef, a sunken ship, the abyss fortress); `look` picks the colours, `biome` the scenery
-  { id: 4, ar: 'شعاب الليل', en: 'Night Reef', biome: 'reef', look: 'night', start: 60, goal: 180, time: 130, star3: 80, star2: 105, half: 60, halfY: 11,
+  { id: 4, ar: 'ليل الغردقة', en: 'Hurghada Night', biome: 'reef', look: 'night', start: 60, goal: 180, time: 130, star3: 80, star2: 105, half: 60, halfY: 11,
     mix: [['butterfly', 3], ['jelly', 3], ['mackerel', 3], ['squid', 3], ['barracuda', 2], ['grouper', 1]], bait: 'mackerel' },
-  { id: 5, ar: 'حطام السفينة', en: 'Sunken Ship', biome: 'kelp', look: 'wreck', start: 90, goal: 300, time: 125, star3: 75, star2: 100, half: 85, halfY: 15,
+  { id: 5, ar: 'سفينة شعب علي الغارقة', en: 'Sha’ab Ali Wreck', biome: 'kelp', look: 'wreck', start: 90, goal: 300, time: 125, star3: 75, star2: 100, half: 85, halfY: 15,
     mix: [['mackerel', 3], ['squid', 4], ['tuna', 3], ['barracuda', 2]], bait: 'mackerel', task: { kind: 'squid', n: 5 } },
-  { id: 6, ar: 'قلعة الأعماق', en: 'Abyss Fortress', biome: 'trench', look: 'abyss', start: 130, goal: 450, time: 150, star3: 95, star2: 125, half: 130, halfY: 22,
+  { id: 6, ar: 'آثار إسكندرية الغارقة', en: 'Sunken Alexandria', biome: 'trench', look: 'abyss', start: 130, goal: 450, time: 150, star3: 95, star2: 125, half: 130, halfY: 22,
     mix: [['lantern', 3], ['tuna', 3], ['squid', 3], ['angler', 2], ['barracuda', 2]], bait: 'tuna', boss: 'shark' },
   // 2026-12-18: two more dives (a bright coral garden, a moonlit trench)
-  { id: 7, ar: 'حديقة المرجان', en: 'Coral Garden', biome: 'reef', look: 'coral', start: 100, goal: 340, time: 135, star3: 85, star2: 112, half: 90, halfY: 12,
+  { id: 7, ar: 'مرجان شرم الشيخ', en: 'Sharm Coral Garden', biome: 'reef', look: 'coral', start: 100, goal: 340, time: 135, star3: 85, star2: 112, half: 90, halfY: 12,
     mix: [['butterfly', 3], ['puffer', 3], ['jelly', 3], ['mackerel', 3], ['squid', 2], ['barracuda', 1], ['grouper', 1]], bait: 'mackerel', task: { kind: 'squid', n: 4 } },
-  { id: 8, ar: 'أخدود القمر', en: 'Moonlit Trench', biome: 'trench', look: 'moon', start: 150, goal: 520, time: 150, star3: 100, star2: 130, half: 140, halfY: 22,
+  { id: 8, ar: 'قمر سفاجا', en: 'Safaga Moonlight', biome: 'trench', look: 'moon', start: 150, goal: 520, time: 150, star3: 100, star2: 130, half: 140, halfY: 22,
     mix: [['lantern', 3], ['tuna', 4], ['squid', 3], ['angler', 2], ['barracuda', 2]], bait: 'tuna', boss: 'shark' },
 ];
 
@@ -85,7 +85,20 @@ export class Sea {
     this.move = { x: 0, z: 0 };
     this.events = [];
     this.pending = [];
+    // the feast: points, a frenzy multiplier, growth stages, gifts in the water and butterflies over it
+    this.score = 0;
+    this.mult = 1;
+    this.meter = 0;
+    this.stage = 0;
+    this.items = [];
+    this.itemT = 3;
+    this.flyT = 1;
+    this.power = { speed: 0, shield: 0, magnet: 0 };
+    this.fish.air = false;
+    this.fish.jumpCd = 0;
+    this.gift = rng((opts.seed ?? 5) * 7 + 3); // its own dice, so gifts never change how the sea behaves
     for (let i = 0; i < 22; i++) this._spawn(true);
+    for (let i = 0; i < 3; i++) this._spawnItem('pearl');
   }
 
   get r() { return U(this.fish.cm) * 0.5; }
@@ -190,6 +203,78 @@ export class Sea {
     c.y = Math.sin(c.t * 0.8 + c.id) * 0.6;
   }
 
+  // ---- gifts ----------------------------------------------------------------------------------------------------------
+
+  /** pearls wait in clams on the floor, butterflies fly above the water, the rest drift in bubbles. */
+  _spawnItem(kind) {
+    const r = this.gift;
+    const f = this.fish;
+    let x = 0;
+    for (let i = 0; i < 8; i++) {
+      x = Math.max(-this.half + 3, Math.min(this.half - 3, f.x + (r() < 0.5 ? -1 : 1) * (6 + r() * 16)));
+      if (Math.abs(x - f.x) > 4) break;
+    }
+    let z = (r() * 1.6 - 0.8) * this.halfY;
+    if (kind === 'pearl') z = this.halfY - 0.4;
+    if (kind === 'fly') z = -this.halfY - 0.8 - r() * 2.2;
+    const it = { id: this.nextId++, kind, x, z, t: r() * 6, life: kind === 'pearl' || kind === 'fly' ? 999 : 16 };
+    this.items.push(it);
+    return it;
+  }
+
+  _gifts(dt) {
+    const f = this.fish;
+    const r = this.gift;
+    for (const k of Object.keys(this.power)) this.power[k] = Math.max(0, this.power[k] - dt);
+    this.itemT -= dt;
+    if (this.itemT <= 0) {
+      this.itemT = 5 + r() * 4;
+      const roll = r();
+      const kind = roll < 0.3 ? 'star' : roll < 0.5 ? 'speed' : roll < 0.68 ? 'magnet' : roll < 0.86 ? 'shield' : this.lives < this.maxLives ? 'life' : 'star';
+      if (this.items.filter((i) => i.kind !== 'pearl' && i.kind !== 'fly').length < 3) this._spawnItem(kind);
+      else if (this.items.filter((i) => i.kind === 'pearl').length < 3) this._spawnItem('pearl');
+    }
+    this.flyT -= dt;
+    if (this.flyT <= 0) { this.flyT = 1.5; if (this.items.filter((i) => i.kind === 'fly' && Math.abs(i.x - f.x) < 24).length < 4) this._spawnItem('fly'); }
+    for (const it of this.items) {
+      it.t += dt;
+      it.life -= dt;
+      if (it.kind === 'fly') { it.x += Math.sin(it.t * 1.1 + it.id) * 1.6 * dt; it.z += Math.cos(it.t * 2.3 + it.id) * 0.9 * dt; }
+      else if (it.kind !== 'pearl') it.z = Math.max(-this.halfY + 0.8, it.z - 0.35 * dt);
+      // the clam opens and shuts: the pearl can only be taken while it is open
+      it.open = it.kind !== 'pearl' || Math.sin(it.t * 1.3 + it.id) > -0.35;
+      if (it.open && Math.hypot(it.x - f.x, it.z - f.z) < this.r + 0.9) this._take(it);
+    }
+    this.items = this.items.filter((i) => !i.gone && i.life > 0 && (i.kind !== 'fly' || Math.abs(i.x - f.x) < 34));
+  }
+
+  _take(it) {
+    it.gone = true;
+    let points = 0;
+    if (it.kind === 'pearl') points = 150;
+    else if (it.kind === 'star') points = 100;
+    else if (it.kind === 'fly') { points = 80; this._grow(0.4); }
+    else if (it.kind === 'life') { if (this.lives < this.maxLives) this.lives++; else points = 100; }
+    else this.power[it.kind] = it.kind === 'shield' ? 8 : 9;
+    points *= this.mult;
+    this.score += points;
+    this.events.push({ type: 'take', kind: it.kind, x: it.x, z: it.z, points });
+  }
+
+  _grow(share) {
+    const f = this.fish;
+    const span = this.level.goal - this.level.start;
+    f.cm = Math.round((f.cm + span * share * 0.02) * 10) / 10;
+  }
+
+  _feast(dt) {
+    this.meter = Math.max(0, this.meter - dt * 0.085);
+    if (this.meter <= 0 && this.mult > 1) this.mult = 1;
+    const done = (this.fish.cm - this.level.start) / (this.level.goal - this.level.start);
+    const stage = Math.min(2, Math.max(0, Math.floor(done * 3)));
+    if (stage > this.stage) { this.stage = stage; this.events.push({ type: 'stage', stage }); }
+  }
+
   // ---- the step ------------------------------------------------------------------------------------------------------
 
   step(dt) {
@@ -206,35 +291,55 @@ export class Sea {
     if (this.comboT <= 0) this.combo = 0;
     // swimming: smooth turns, faster while dashing
     const L = U(f.cm);
-    const top = (2.6 + L * 0.9) * (f.dashT > 0 ? 2.6 : 1);
+    const top = (2.6 + L * 0.9) * (f.dashT > 0 ? 2.6 : 1) * (this.power.speed > 0 ? 1.45 : 1);
     if (f.dashT > 0) f.dashT -= dt;
     const m = Math.hypot(this.move.x, this.move.z);
     const wantX = m > 0.1 ? this.move.x * top : f.dashT > 0 ? Math.sin(f.a) * top : 0;
     const wantZ = m > 0.1 ? this.move.z * top : f.dashT > 0 ? Math.cos(f.a) * top : 0;
     const k = Math.min(1, dt * (f.dashT > 0 ? 10 : 4));
     f.vx += (wantX - f.vx) * k;
-    f.vz += (wantZ - f.vz) * k;
+    if (!f.air) f.vz += (wantZ - f.vz) * k;
+    // a jump out of the water: swim up hard at the surface and fly, then splash back
+    const surf = -(this.halfY - Math.min(this.halfY * 0.6, this.r) - 0.3);
+    f.jumpCd = Math.max(0, f.jumpCd - dt);
+    if (!f.air && f.jumpCd <= 0 && f.z <= surf + 0.4 && this.move.z < -0.55) {
+      f.air = true;
+      f.vz = -(11 + L * 0.35 + (f.dashT > 0 ? 2 : 0));
+      this.events.push({ type: 'splash', x: f.x, z: surf, up: true });
+    }
+    if (f.air) f.vz += 15 * dt;
     f.x += f.vx * dt;
     f.z += f.vz * dt;
     if (Math.hypot(f.vx, f.vz) > 0.3) f.a = turn(f.a, Math.atan2(f.vx, f.vz), 8 * dt);
     const lim = this.half - this.r - 1;
     const limY = this.halfY - Math.min(this.halfY * 0.6, this.r) - 0.3;
     f.x = Math.max(-lim, Math.min(lim, f.x));
-    f.z = Math.max(-limY, Math.min(limY, f.z));
+    if (f.air) {
+      if (f.z >= surf && f.vz > 0) { f.air = false; f.jumpCd = 0.7; f.z = surf; f.vz *= 0.35; this.events.push({ type: 'splash', x: f.x, z: surf, up: false }); }
+    } else f.z = Math.max(-limY, Math.min(limY, f.z));
     for (const c of this.creatures) this._moveCreature(c, dt);
+    // the magnet pulls little fish to the mouth
+    if (this.power.magnet > 0) for (const c of this.creatures) {
+      if (c.cm > f.cm * EAT) continue;
+      const d = Math.hypot(f.x - c.x, f.z - c.z);
+      if (d < 9 + this.r && d > 0.1) { const pull = Math.min(d, 7 * dt); c.x += ((f.x - c.x) / d) * pull; c.z += ((f.z - c.z) / d) * pull; }
+    }
     // eating and being bitten
     const mouthX = f.x + Math.sin(f.a) * this.r * 0.8;
     const mouthZ = f.z + Math.cos(f.a) * this.r * 0.8;
     for (const c of this.creatures) {
       const cr = U(c.cm) * 0.5;
+      if (f.air) break;
       if (c.cm <= f.cm * EAT) {
         if (Math.hypot(c.x - mouthX, c.z - mouthZ) < cr + this.r * 0.75) this._eat(c);
       } else if (c.cm > f.cm * DANGER && SPECIES[c.kind].predator) {
         const bite = Math.hypot(f.x - (c.x + Math.sin(c.a) * cr * 0.8), f.z - (c.z + Math.cos(c.a) * cr * 0.8));
-        if (c.lunge > 0 && bite < this.r + cr * 0.45 && f.invul <= 0 && f.dashT <= 0) this._bitten(c);
+        if (c.lunge > 0 && bite < this.r + cr * 0.45 && f.invul <= 0 && f.dashT <= 0 && this.power.shield <= 0) this._bitten(c);
       }
     }
     if (this.creatures.some((c) => c.gone)) this.creatures = this.creatures.filter((c) => !c.gone);
+    this._gifts(dt);
+    this._feast(dt);
     for (const [k] of this.level.mix) {
       const sp = SPECIES[k];
       if (sp.predator || this.seen.has(k)) continue;
@@ -268,7 +373,14 @@ export class Sea {
     this.comboT = 2;
     const gain = Math.min(c.cm * 0.1 * (1 + Math.min(4, this.combo - 1) * 0.08), this.level.goal * 1.2 - f.cm > 0 ? 999 : 0.2);
     f.cm = Math.round((f.cm + gain) * 10) / 10;
-    this.events.push({ type: 'eat', kind: c.kind, cm: c.cm, gain, combo: this.combo, x: c.x, z: c.z, dash: f.dashT > 0 });
+    // the frenzy meter: eat quickly and the points double, triple, then four times
+    this.meter += 0.2;
+    if (this.meter >= 1) {
+      if (this.mult < 4) { this.mult++; this.meter = 0.4; this.events.push({ type: 'frenzy', mult: this.mult }); } else this.meter = 1;
+    }
+    const points = Math.max(10, Math.round(c.cm / 2) * 5) * this.mult;
+    this.score += points;
+    this.events.push({ type: 'eat', kind: c.kind, cm: c.cm, gain, combo: this.combo, points, x: c.x, z: c.z, dash: f.dashT > 0 });
     if (c.boss) this._end(true);
   }
 
@@ -277,6 +389,8 @@ export class Sea {
     this.lives--;
     f.invul = 2.2;
     this.combo = 0;
+    this.mult = 1;
+    this.meter = 0;
     // pushed away (the fish escapes, a little smaller)
     const dx = f.x - c.x;
     const dz = f.z - c.z;
@@ -295,7 +409,7 @@ export class Sea {
     this.state = won ? 'won' : 'lost';
     const used = this.level.time * (this.easy ? 1.25 : 1) - this.left;
     const stars = won ? 1 + (used <= this.level.star2 * (this.easy ? 1.25 : 1) ? 1 : 0) + (used <= this.level.star3 * (this.easy ? 1.25 : 1) ? 1 : 0) : 0;
-    this.result = { won, stars, cm: this.fish.cm, eaten: this.eaten, squid: this.squid, time: Math.round(used), by };
+    this.result = { won, stars, cm: this.fish.cm, score: this.score, eaten: this.eaten, squid: this.squid, time: Math.round(used), by };
     this.events.push({ type: won ? 'won' : 'lost', by });
   }
 }

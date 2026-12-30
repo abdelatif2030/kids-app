@@ -5,13 +5,14 @@
 // Kelp Forest (hunt squid) and the Deep Trench (grow big enough to devour the shark). No network, no links, no ads.
 import { enSub } from '../../cozy_kit/ui.js';
 import { prop } from '../../cozy_kit/props.js';
-import { canvasTexture, softDot, grade, levelMood } from '../../cozy_kit/scenery.js';
+import { canvasTexture, softDot } from '../../cozy_kit/scenery.js';
 import * as THREE from 'three';
 import { Sea, LEVELS, SPECIES, EAT, DANGER, normalizeSave } from './sim.js';
+import { makeTower, GIANTS } from './creatures.js';
+import { makeSurface, makeItem, drawIcons, GIFTS } from './feast.js';
 import { mat, basic, makeFish, sandTexture, causticTexture, makeRock, makeArch, makeCoral, makeKelp } from './models.js';
 import { Sound } from './audio.js';
 import { bakeStatic, skinMerge } from '../../cozy_kit/merge_static.js';
-import { applyBackdrop } from '../../cozy_kit/art.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h } from './ui.js';
 import { calmShake } from '../../cozy_kit/motion.js';
@@ -85,15 +86,39 @@ class Glow {
 }
 
 const BIOME = {
-  reef: { pic: 'bg_reef', bg: 0x2a9ac8, fog: 0x3aa8c8, near: 8, far: 70, sand: ['#e8dcc0', '#d8ccaa'], hemi: [0xd8f8ff, 0x4a7a8a, 1.9], sun: 1.3, rock: 0x6a9a9a },
-  kelp: { pic: 'bg_kelp', bg: 0x1f8a8a, fog: 0x2a8a8a, near: 8, far: 60, sand: ['#c8c0a0', '#b8b090'], hemi: [0xc8f8e8, 0x3a5a4a, 1.7], sun: 1.0, rock: 0x5a8a7a },
-  night: { pic: 'bg_night', bg: 0x0a1a48, fog: 0x0c2058, near: 7, far: 56, sand: ['#4a5a7a', '#3a4a6a'], hemi: [0x7a9aff, 0x1a2a4a, 1.2], sun: 0.5, rock: 0x3a4a7a },
-  wreck: { pic: 'bg_wreck', bg: 0x2a6a5a, fog: 0x2a6a5a, near: 7, far: 52, sand: ['#8a8060', '#7a7050'], hemi: [0xa8d8c8, 0x2a3a2a, 1.4], sun: 0.8, rock: 0x6a5a3a },
-  abyss: { pic: 'bg_abyss', bg: 0x120830, fog: 0x1a0a40, near: 5, far: 48, sand: ['#3a2a5a', '#2a1a4a'], hemi: [0x8a5ae8, 0x0a0a2a, 0.8], sun: 0.25, rock: 0x3a2a5a },
-  coral: { pic: 'bg_reef', bg: 0x2aa8b8, fog: 0x4ab8c0, near: 8, far: 72, sand: ['#f4d4c0', '#e8b8a8'], hemi: [0xfff0e8, 0x6a8a8a, 2.0], sun: 1.4, rock: 0xd07a8a },
-  moon: { pic: 'bg_trench', bg: 0x0a2040, fog: 0x14305a, near: 6, far: 58, sand: ['#5a6a8a', '#4a5a7a'], hemi: [0x9abaff, 0x14243a, 1.1], sun: 0.55, rock: 0x4a5a7a },
-  trench: { pic: 'bg_trench', bg: 0x061a30, fog: 0x08203a, near: 6, far: 55, sand: ['#3a4a5a', '#2a3a4a'], hemi: [0x5a7ab8, 0x0a1a2a, 0.9], sun: 0.3, rock: 0x2a3a4a },
+  reef: { bg: 0x1a9ae0, fog: 0x2596e0, near: 8, far: 70, sand: ['#e8dcc0', '#d8ccaa'], hemi: [0xd8f8ff, 0x4a7a8a, 1.9], sun: 1.3, rock: 0x1c6ec0 },
+  kelp: { bg: 0x1f8a8a, fog: 0x1f9684, near: 8, far: 60, sand: ['#c8c0a0', '#b8b090'], hemi: [0xc8f8e8, 0x3a5a4a, 1.7], sun: 1.0, rock: 0x1c7a62 },
+  night: { bg: 0x0a1a48, fog: 0x0c2058, near: 7, far: 56, sand: ['#4a5a7a', '#3a4a6a'], hemi: [0x7a9aff, 0x1a2a4a, 1.2], sun: 0.5, rock: 0x3a4a7a },
+  wreck: { bg: 0x2a6a5a, fog: 0x2a7a72, near: 7, far: 52, sand: ['#8a8060', '#7a7050'], hemi: [0xa8d8c8, 0x2a3a2a, 1.4], sun: 0.8, rock: 0x35605a },
+  abyss: { bg: 0x120830, fog: 0x1a0a40, near: 5, far: 48, sand: ['#3a2a5a', '#2a1a4a'], hemi: [0x8a5ae8, 0x0a0a2a, 0.8], sun: 0.25, rock: 0x3a2a5a },
+  coral: { bg: 0x1ab0d8, fog: 0x2ab0dc, near: 8, far: 72, sand: ['#f4d4c0', '#e8b8a8'], hemi: [0xfff0e8, 0x6a8a8a, 2.0], sun: 1.4, rock: 0x6a5ac0 },
+  moon: { bg: 0x0a2040, fog: 0x1a3a70, near: 6, far: 58, sand: ['#5a6a8a', '#4a5a7a'], hemi: [0x9abaff, 0x14243a, 1.1], sun: 0.55, rock: 0x2a4a86 },
+  trench: { bg: 0x061a30, fog: 0x0c2a5c, near: 6, far: 55, sand: ['#3a4a5a', '#2a3a4a'], hemi: [0x5a7ab8, 0x0a1a2a, 0.9], sun: 0.3, rock: 0x16386a },
 };
+
+// rock and coral colours of the towers in each sea, and who glides past behind
+const TOWERS = {
+  reef: [0x7a9aa0, [0xff6a8a, 0xffa83a, 0xb86ae8, 0xffd23a]],
+  kelp: [0x5a8a70, [0x8ac83a, 0x3ad8c8, 0xffd23a, 0xff8a3a]],
+  trench: [0x2c3c58, [0x6a5ac8, 0x3ac8e8, 0x8a4ac0]],
+  night: [0x33447a, [0x7a8aff, 0xff6ad8, 0x5af0d0]],
+  wreck: [0x6a5a40, [0xc88a3a, 0x8ac83a, 0xe86a4a]],
+  abyss: [0x2c2050, [0xb85aff, 0x5ae8ff, 0xff5a9a]],
+  coral: [0xc87a86, [0xff4a7a, 0xffd23a, 0x4ad8c8, 0xff8a3a, 0xc86aff]],
+  moon: [0x42587e, [0x9abaff, 0xc8a8ff, 0x6ae8e8]],
+};
+// top, middle and bottom of the water of each sea
+const WATER = {
+  reef: ['#5ee0ff', '#1a9ae8', '#0a4aa8'],
+  kelp: ['#8af0d0', '#1fa890', '#0a5458'],
+  trench: ['#2a78c8', '#0c3270', '#04102c'],
+  night: ['#3a5ac8', '#14246e', '#080c34'],
+  wreck: ['#7ae0c8', '#2a8a86', '#123c4a'],
+  abyss: ['#6a3ac0', '#2a1466', '#0a0424'],
+  coral: ['#80f0f0', '#22b4dc', '#1a5ab4'],
+  moon: ['#4a86d8', '#1c4488', '#0a1a48'],
+};
+const PARADE = [['turtle'], ['dolphins', 'turtle'], ['manta', 'whale'], ['manta', 'turtle'], ['turtle', 'dolphins'], ['whale', 'manta'], ['turtle', 'manta', 'dolphins'], ['whale', 'dolphins']];
 
 class Game {
   constructor(el, config, post) {
@@ -194,6 +219,10 @@ class Game {
     this.ink = new Glow(s, 120, 3, 0x1a1a2a, true, 0.7);
     this.models = new Map();
     this.warnTags = new Map();
+    this.things = new Map();
+    this.bubbleShield = new THREE.Mesh(new THREE.SphereGeometry(0.72, 24, 16), new THREE.MeshPhongMaterial({ color: 0x9ae0ff, transparent: true, opacity: 0.28, shininess: 140, depthWrite: false }));
+    this.bubbleShield.visible = false;
+    s.add(this.bubbleShield);
   }
 
   /** Light falling through the water and shoals far behind: both move gently. */
@@ -207,7 +236,7 @@ class Game {
     });
     this.rays = [];
     for (let i = 0; i < (dark ? 4 : 11); i++) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5 + rand(i) * 5, hy * 3.4 + 14), new THREE.MeshBasicMaterial({ map: ray, transparent: true, opacity: dark ? 0.08 : 0.2, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(2.5 + rand(i) * 5, hy * 3.4 + 14), new THREE.MeshBasicMaterial({ map: ray, transparent: true, opacity: dark ? 0.07 : 0.13, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
       m.position.set(-half - 6 + rand(i * 3 + 1) * (half * 2 + 12), hy * 0.35, -5 - rand(i * 7 + 2) * 14);
       m.rotation.z = -0.32 + rand(i + 9) * 0.1;
       m.userData = { x: m.position.x, k: rand(i + 4) * 6 };
@@ -257,6 +286,14 @@ class Game {
 
   _swim() {
     const t = performance.now() / 1000;
+    this.surface?.wave(t);
+    for (const m of this.giants ?? []) {
+      const w = m.userData.swim;
+      m.position.x += (w.dir * w.v) / 60;
+      if (m.position.x * w.dir > this.half + 16) m.position.x = -w.dir * (this.half + 16);
+      m.position.y = w.y + Math.sin(t * 0.5 + w.k) * 0.8;
+      m.userData.anim?.(t + w.k);
+    }
     for (const r of this.rays ?? []) r.position.x = r.userData.x + Math.sin(t * 0.35 + r.userData.k) * 1.6;
     for (const s of this.shoals ?? []) {
       // they swim one way (the fish face right) and come round again
@@ -277,7 +314,14 @@ class Game {
     const g = (this.sea = new THREE.Group());
     this.scene.add(g);
     this.scene.background = new THREE.Color(B.bg);
-    applyBackdrop(THREE, this.scene, this.base, B.pic, () => this.seaIndex === index);
+    // clear bright water, lighter towards the surface (as in the real fish games)
+    this.water?.dispose();
+    this.water = canvasTexture(8, 256, (cx, w, hh) => {
+      const gr = cx.createLinearGradient(0, 0, 0, hh);
+      WATER[lv.look || lv.biome].forEach((col, i) => gr.addColorStop(i / 2, col));
+      cx.fillStyle = gr; cx.fillRect(0, 0, w, hh);
+    });
+    this.scene.background = this.water;
     this.scene.fog = new THREE.Fog(B.fog, 14, 70);
     this.hemi.color.setHex(B.hemi[0]);
     this.hemi.groundColor.setHex(B.hemi[1]);
@@ -313,10 +357,30 @@ class Game {
       g.add(ca);
     } else this.caustic = null;
     const rand = (k) => ((Math.sin(k * 77.7 + index * 19) * 43758.5453) % 1 + 1) % 1;
-    this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, levelMood(index, { edge: 'rgba(0,10,40,.5)', wash: 'linear-gradient(rgba(120,230,255,.12),rgba(0,20,80,.22))' }));
     this._depthDecor(g, half, hy, lv.biome === 'trench', B, rand);
+    this.surface = makeSurface(half, hy + 0.2, lv.look || lv.biome);
     this._landmarks(g, index, half, -hy - 1.2, rand);
+    // coral towers climb into the open water behind the fish
+    const [rockColor, corals] = TOWERS[lv.look || lv.biome];
+    for (let i = 0, x = -half - 2; x < half + 6; i++, x += 12 + rand(i + 40) * 6) {
+      const tall = hy * (0.55 + rand(i * 5 + 2) * 0.95);
+      const tower = makeTower(rockColor, corals, tall, i + index * 3);
+      tower.position.set(x, floorY - 0.4, -6.5 - rand(i + 41) * 6);
+      g.add(tower);
+    }
+    // the giants that glide past far behind (alive, so they are added after the merging below)
+    const crowd = [];
+    PARADE[index % PARADE.length].forEach((kind, k) => {
+      const count = Math.max(1, Math.round(half / 45));
+      for (let i = 0; i < count; i++) {
+        const m = GIANTS[kind]();
+        const dir = (i + k) % 2 ? -1 : 1;
+        m.rotation.y = dir * Math.PI / 2 - dir * 0.25;
+        m.position.set(-half + ((i + 0.3 + k * 0.5) / count) * half * 1.7, -hy * 0.55 + ((i * 2 + k) % 4) * hy * 0.36, -12 - k * 3.5 - rand(i + k) * 3);
+        m.userData.swim = { dir, v: 1.2 + rand(i * 3 + k) * 0.8, y: m.position.y, k: rand(i + k * 9) * 6 };
+        crowd.push(m);
+      }
+    });
     // layered rock walls behind (the misty rocky shelves of the video) and rocks on the floor
     for (let row = 0; row < 3; row++) {
       const z = -14 - row * 10;
@@ -330,12 +394,12 @@ class Game {
     for (let i = 0; i < 26; i++) { const r = makeRock(1 + rand(i) * 2.2, B.rock); r.position.set((rand(i + 1) * 2 - 1) * half, floorY, -2 - rand(i + 2) * 8); g.add(r); }
     for (let i = 0; i < 4; i++) { const a = makeArch(B.rock); a.position.set((rand(i + 60) * 2 - 1) * half * 0.8, floorY, -12); g.add(a); }
     this.kelps = [];
-    const kelp = (x, z, h, sc = 1) => { const k = makeKelp(h); k.root.position.set(x, floorY, z); k.root.scale.setScalar(sc); this.kelps.push(k); };
+    const kelp = (x, z, h, sc = 1) => { const k = makeKelp(Math.min(h, (hy * 2) / sc)); k.root.position.set(x, floorY, z); k.root.scale.setScalar(sc); this.kelps.push(k); };
     if (lv.biome === 'reef') {
       const cols = [0xff6a8a, 0xffa83a, 0xb86ae8, 0x3ad8c8, 0xffd23a, 0xff4a4a];
       for (let i = 0; i < 70; i++) { const c = makeCoral(i % 3, cols[i % cols.length]); c.position.set((rand(i + 100) * 2 - 1) * half, floorY, -1 - rand(i + 200) * 10); c.rotation.y = rand(i + 300) * 6; c.scale.setScalar(0.8 + rand(i + 400) * 1.2); g.add(c); }
-      for (let i = 0; i < 22; i++) kelp((rand(i + 600) * 2 - 1) * half, -3 - rand(i + 700) * 9, hy * 1.2 + rand(i + 500) * hy, 1.2);
-      for (let i = 0; i < 6; i++) kelp((rand(i + 650) * 2 - 1) * half, -1.5, hy * 1.5, 1.1); // a few tall kelp just behind the fish, like the video
+      for (let i = 0; i < 9; i++) kelp((rand(i + 600) * 2 - 1) * half, -3 - rand(i + 700) * 9, hy * 1.2 + rand(i + 500) * hy, 1.2);
+      for (let i = 0; i < 2; i++) kelp((rand(i + 650) * 2 - 1) * half, -1.5, hy * 1.5, 1.1); // a few tall kelp just behind the fish, like the video
     } else if (lv.biome === 'kelp') {
       for (let i = 0; i < 70; i++) kelp((rand(i + 600) * 2 - 1) * half, -2 - rand(i + 700) * 18, hy * 1.6 + rand(i + 500) * hy, 1.5);
       for (let i = 0; i < 10; i++) kelp((rand(i + 680) * 2 - 1) * half, -1.5, hy * 1.8, 1.3);
@@ -345,7 +409,7 @@ class Game {
     // light rays slanting down from the surface (not in the trench)
     if (lv.biome !== 'trench') {
       for (let i = 0; i < 14; i++) {
-        const ray = new THREE.Mesh(new THREE.PlaneGeometry(2.5 + rand(i) * 3, hy * 4), new THREE.MeshBasicMaterial({ color: 0xc8f0ff, transparent: true, opacity: 0.07, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+        const ray = new THREE.Mesh(new THREE.PlaneGeometry(2.5 + rand(i) * 3, hy * 4), new THREE.MeshBasicMaterial({ color: 0xc8f0ff, transparent: true, opacity: 0.035, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
         ray.position.set((rand(i + 1200) * 2 - 1) * half, hy, -6 - rand(i + 1300) * 10);
         ray.rotation.set(0, 0, 0.35);
         g.add(ray);
@@ -363,6 +427,9 @@ class Game {
     }
     for (const cg of stretches.values()) skinMerge(cg, cg.userData.bones, [], { cull: true });
     bakeStatic(g, { chunk: 30, axis: 'x' });
+    g.add(this.surface.root);
+    this.giants = crowd;
+    for (const m of crowd) g.add(m);
     // bubble columns rise from the floor (as in the video)
     this.columns = Array.from({ length: Math.round(half / 5) }, (_, i) => ({ x: (rand(i + 1500) * 2 - 1) * half, z: -1 - rand(i + 1600) * 6, t: rand(i) }));
   }
@@ -524,6 +591,9 @@ class Game {
   _endLevel() {
     for (const m of this.models.values()) this.scene.remove(m.root);
     this.models.clear();
+    for (const m of this.things.values()) this.scene.remove(m);
+    this.things.clear();
+    this.bubbleShield.visible = false;
     this.s = null;
   }
 
@@ -536,16 +606,34 @@ class Game {
       bar: h('i', { style: 'width:0%' }),
       cm: h('b'),
       combo: h('div', { class: 'ds-combo' }),
+      ladder: h('div', { class: 'ds-ladder ds-glass' }),
+      score: h('b'),
+      feast: h('span'),
+      meter: h('i'),
+      powers: h('div', { class: 'ds-powers' }),
       dash: h('button', { class: 'ds-dash', 'aria-label': 'dash', onclick: (e) => { e.stopPropagation(); this._dash(); } }, '💨'),
     };
     this.layer.append(
       h('div', { class: 'ds-top' }, this.hud.lives, this.hud.timer, h('button', { class: 'ds-sq ds-glass', 'aria-label': t('paused'), onclick: (e) => { e.stopPropagation(); this.pause(); } }, '❚❚')),
       h('div', { class: 'ds-goal ds-glass' }, h('span', { class: 'fish' }, '🐟'), h('div', { class: 'txt' }, this.hud.goalT, h('div', { class: 'bar' }, this.hud.bar)), this.hud.cm),
+      this.hud.ladder,
+      h('div', { class: 'ds-score ds-glass' }, h('div', {}, '⭐ ', this.hud.score), this.hud.feast, h('div', { class: 'bar' }, this.hud.meter)),
+      this.hud.powers,
       this.hud.combo,
       this.hud.dash,
       this._toastEl(),
     );
     this._hc = {};
+    // the food ladder: every creature of this sea from the smallest to the biggest
+    const lv = this.s.level;
+    const kinds = [...new Set([...lv.mix.map(([k]) => k), lv.bait, ...(lv.boss ? [lv.boss] : [])])].filter((k) => k !== 'plankton');
+    kinds.sort((a, b) => SPECIES[a].cm[0] - SPECIES[b].cm[0]);
+    this.icons = { ...this.icons, ...drawIcons(kinds.filter((k) => !this.icons?.[k])) };
+    this.rungs = kinds.map((k) => {
+      const el = h('span', {}, this.icons[k] ? h('img', { src: this.icons[k], alt: name(SPECIES[k]) }) : '🐟', h('u'));
+      this.hud.ladder.append(el);
+      return { k, el };
+    });
   }
 
   _dash() { if (this.s && !this.s.dash()) this.sound.play('no'); }
@@ -571,6 +659,8 @@ class Game {
     const lv = LEVELS[i];
     this.mode = 'results';
     this.sound.setMode('menu');
+    this.toastEl?.classList.remove('show');
+    clearTimeout(this._tt);
     this.save.best[lv.id] = Math.max(this.save.best[lv.id] ?? 0, Math.round(r.cm));
     if (r.won) {
       this.save.stars[lv.id] = Math.max(this.save.stars[lv.id] ?? 0, r.stars);
@@ -586,6 +676,7 @@ class Game {
       r.won ? h('div', { class: 'ds-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= r.stars ? '' : 'off' }, '⭐'))) : null,
       h('div', { class: 'ds-boxes' },
         h('div', {}, h('small', {}, t('timeLeft')), h('b', {}, `${num(Math.max(0, Math.round(s.left)))} ${getLang() === 'en' ? 's' : 'ث'}`)),
+        h('div', {}, h('small', {}, t('points')), h('b', {}, num(r.score))),
         h('div', {}, h('small', {}, t('fishEaten')), h('b', {}, num(r.eaten))),
         h('div', {}, h('small', {}, t('finalSize')), h('b', {}, `${num(Math.round(r.cm))} ${t('cm')}`))),
       r.won ? h('div', { class: 'ds-info star', style: 'justify-content:center' }, t('win')) : null,
@@ -621,14 +712,24 @@ class Game {
       case 'eat': {
         const big = e.cm > f.cm * 0.4;
         S.play(big ? 'bigGulp' : 'gulp', e.combo);
-        if (e.combo >= 3) { this.hud.combo.textContent = `${t('combo')} ×${num(e.combo)}`; this.hud.combo.classList.remove('pop'); void this.hud.combo.offsetWidth; this.hud.combo.classList.add('pop'); if (e.combo % 3 === 0) S.play('combo'); }
+        if (e.combo >= 3 && e.combo % 3 === 0) { this._banner(`${t('combo')} ×${num(e.combo)}`); S.play('combo'); }
         this.bubbles.burst(e.x, -e.z, 0.4, big ? 18 : 6, 2, 0.8);
         this.bits.burst(e.x, -e.z, 0.4, 6, 2, 0.4);
-        const q = this._proj(f.x, -f.z + U(f.cm) * 0.6, 0);
-        const p = h('div', { class: 'ds-plus', style: `left:${q.x}px;top:${q.y}px` }, `+${num(Math.max(1, Math.round(e.gain)))} ${t('cm')}`);
-        this.layer.append(p);
-        setTimeout(() => p.remove(), 800);
+        this.chomp = 0.25;
+        this._pop(`+${num(e.points)}`, f.x, -f.z + U(f.cm) * 0.55, 'ds-plus');
+        if (big) this._pop(t('yum'), e.x, -e.z, 'ds-yum');
         if (e.kind === 'squid' && s.level.task) this.toast(t('squidLeft', { a: num(Math.min(s.squid, s.level.task.n)), b: num(s.level.task.n) }), 1.4, '🦑');
+        break;
+      }
+      case 'frenzy': S.play('grow'); this._banner(t(['', '', 'feast2', 'feast3', 'feast4'][e.mult])); break;
+      case 'stage': S.play('grow'); this._banner(t('grew')); this.bubbles.burst(f.x, -f.z, 0.4, 40, 4, 1.1); this.bits.burst(f.x, -f.z, 0.6, 30, 4, 0.9); break;
+      case 'splash': S.play('dash'); this.bubbles.burst(e.x, this.hy + 0.2, 0.4, 36, 4.5, 0.7); break;
+      case 'take': {
+        S.play(e.kind === 'pearl' || e.kind === 'fly' || e.kind === 'star' ? 'star' : 'combo', 1);
+        this.bits.burst(e.x, -e.z, 0.6, 22, 3, 0.7);
+        if (e.points) this._pop(`+${num(e.points)}`, e.x, -e.z + 0.6, 'ds-plus gold');
+        const say = { speed: 'gotSpeed', shield: 'gotShield', magnet: 'gotMagnet', life: 'gotLife' }[e.kind];
+        if (say) this.toast(t(say), 1.8, GIFTS[e.kind][0]);
         break;
       }
       case 'dash': S.play('dash'); this.bubbles.burst(f.x, -f.z, 0.4, 14, 3, 0.6); break;
@@ -642,6 +743,20 @@ class Game {
       case 'won': S.play('grow'); this.bubbles.burst(f.x, -f.z, 0.4, 60, 5, 1.4); break;
       default:
     }
+  }
+
+  _pop(text, x, y, cls) {
+    const q = this._proj(x, y, 0);
+    const p = h('div', { class: cls, style: `left:${q.x}px;top:${q.y}px` }, text);
+    this.layer.append(p);
+    setTimeout(() => p.remove(), 900);
+  }
+
+  _banner(text) {
+    const el = this.hud?.combo;
+    if (!el) return;
+    el.textContent = text;
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
   }
 
   _proj(x, y, z) {
@@ -668,7 +783,23 @@ class Game {
     const L = U(f.cm);
     const pl = this.player;
     pl.root.position.set(f.x, -f.z + Math.sin(time * 1.6) * 0.08, 0);
-    pl.root.scale.setScalar(L);
+    this.chomp = Math.max(0, (this.chomp ?? 0) - dt);
+    const bite = Math.sin((this.chomp / 0.25) * Math.PI);
+    pl.root.scale.set(L * (1 + bite * 0.12), L * (1 + bite * 0.2), L * (1 - bite * 0.1));
+    this.bubbleShield.visible = s.power.shield > 0 && (s.power.shield > 2 || Math.floor(time * 8) % 2 === 0);
+    this.bubbleShield.position.copy(pl.root.position);
+    this.bubbleShield.scale.setScalar(L * 1.05);
+    if (s.power.speed > 0) this.bubbles.emit(f.x - Math.sin(f.a) * L * 0.6, -f.z, 0.3, 0, 0.4, 0, 0.6);
+    const there = new Set();
+    for (const it of s.items) {
+      there.add(it.id);
+      let m = this.things.get(it.id);
+      if (!m) { m = makeItem(it.kind); this.scene.add(m); this.things.set(it.id, m); }
+      m.position.set(it.x, -it.z + (it.kind === 'pearl' || it.kind === 'fly' ? 0 : Math.sin(it.t * 2) * 0.2) - (it.kind === 'pearl' ? 0.9 : 0), 0);
+      if (it.kind === 'fly') m.rotation.z = Math.sin(it.t * 2) * 0.3;
+      m.userData.anim(time + it.id, it.open);
+    }
+    for (const [id, m] of this.things) if (!there.has(id)) { this.scene.remove(m); this.things.delete(id); }
     this._orient(pl.root, Math.sin(f.a) * Math.hypot(f.vx, f.vz) + f.vx * 0.001, -f.vz, dt * 8);
     const sp = Math.hypot(f.vx, f.vz);
     pl.tail.rotation.y = Math.sin(time * (8 + sp * 2)) * (0.3 + Math.min(0.4, sp * 0.04));
@@ -697,12 +828,15 @@ class Game {
     for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); m.root.traverse((o) => { if (o.isSkinnedMesh) o.skeleton.dispose(); if (o.geometry) o.geometry.dispose(); }); this.models.delete(id); const tg = this.warnTags.get(id); if (tg) { tg.remove(); this.warnTags.delete(id); } }
     this._ambient(dt, time);
     // camera: straight from the side (like the video), following the fish; it pulls back as the fish grows
-    const dist = (this.land ? 11 : 13) + L * 2.4;
+    const dist = 13 + L * 2.4;
     const halfH = Math.tan((this.camera.fov * Math.PI) / 360) * dist;
-    const cy = Math.max(this.floorY + halfH * 0.75, Math.min(this.hy + 2 - halfH * 0.6, -f.z));
+    // a wide screen has its pills over the top: look a little above the fish so it stays clear of them
+    const lift = this.land ? halfH * 0.24 : 0;
+    const cy = Math.max(this.floorY + halfH * 0.75, Math.min(this.hy + (f.air ? 3.5 : 2) - halfH * 0.35 + lift, -f.z + lift + (f.air ? 1 : 0)));
     const cx = f.x;
-    this.camLook.lerp(new THREE.Vector3(cx, cy, 0), Math.min(1, dt * 4));
-    this.camPos.lerp(new THREE.Vector3(cx, cy + dist * 0.12, dist), Math.min(1, dt * 4));
+    const follow = Math.min(1, dt * (f.air ? 10 : 4)); // a jump is quick: keep up with it
+    this.camLook.lerp(new THREE.Vector3(cx, cy, 0), follow);
+    this.camPos.lerp(new THREE.Vector3(cx, cy + dist * 0.12, dist), follow);
     this.camera.position.copy(this.camPos);
     this.shake = Math.max(0, (this.shake ?? 0) - dt * 2);
     if (this.shake > 0) this.camera.position.add(new THREE.Vector3((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake * 0.5, 0));
@@ -741,6 +875,16 @@ class Game {
     if (hc.w !== w) { hc.w = w; this.hud.bar.style.width = `${w}%`; }
     const cm = `${num(Math.round(f.cm))} ${t('cm')}`;
     if (hc.cm !== cm) { hc.cm = cm; this.hud.cm.textContent = cm; }
+    if (hc.score !== s.score) { hc.score = s.score; this.hud.score.textContent = num(s.score); }
+    if (hc.mult !== s.mult) { hc.mult = s.mult; this.hud.feast.textContent = s.mult > 1 ? `${t('feast')} ×${num(s.mult)}` : t('feast'); this.hud.feast.parentElement.dataset.m = s.mult; }
+    this.hud.meter.style.width = `${Math.round(s.meter * 100)}%`;
+    for (const r of this.rungs ?? []) {
+      const sp = SPECIES[r.k];
+      const state = sp.cm[0] <= f.cm * EAT ? 'eat' : sp.predator && sp.cm[0] > f.cm * DANGER ? 'bad' : 'later';
+      if (r.state !== state) { r.state = state; r.el.className = state; r.el.lastChild.textContent = state === 'eat' ? '✓' : state === 'bad' ? '!' : ''; }
+    }
+    const on = Object.entries(s.power).filter(([, v]) => v > 0).map(([k, v]) => `${GIFTS[k][0]} ${num(Math.ceil(v))}`).join('   ');
+    if (hc.on !== on) { hc.on = on; this.hud.powers.textContent = on; }
     const cd = Math.round((f.dashCd / 2.2) * 100);
     if (hc.cd !== cd) { hc.cd = cd; this.hud.dash.style.setProperty('--cd', cd); }
   }
