@@ -49,3 +49,10 @@ Owner asked (2026-12-30): add every new lesson to this file as it is learned.
 - Every Arabic stage name shows its English name under it, nearly the same size, bold and clear (never small or faded).
 - Nothing to write per screen: keep `{ ar: '…', en: '…' }` together in the game's data and end the package build with `node ../cozy_kit/add_names.mjs` (it appends cozy_kit/bilingual.js with the pairs it finds). A new game package needs that step.
 - After adding it, photograph the stage screen: the taller cards must not be clipped or covered by a lock.
+
+## Turning a flat game into 3D (2026-12-30)
+- Keep the rules (sim.js) untouched; add `src/view3d.js` and keep the flat drawing as the fallback when WebGL fails.
+- Match the old screen exactly so taps and effects still line up: an orthographic camera (gem_quarry: dimetric with the pitch asin(B); sky_jumper: screen pixels; sky_ace: world units straight down).
+- Layers: 2D background canvas, then the 3D canvas, then a transparent 2D canvas for shots, text and marks.
+- A 3D game needs all of: `build_game.mjs` in package.json, `../three_shared.js` in index.html, and its name in `_sharedThree` (web_game_view_web.dart). Without the last it opens blank on the web; test/web_skin_test.dart catches it.
+- Shared kit: `cozy_kit/diorama.js` (shapes), `drive_world.js` (wet road), `gt_car.js` (car). Merged geometries need a uv attribute. Camera far must reach past the backdrop.
