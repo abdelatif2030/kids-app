@@ -45,7 +45,7 @@ class DrawingLessonsScreen extends StatelessWidget {
 }
 
 /// The cartoon series, episode after episode. Watching a cartoon earns no star (stars are for doing, not for watching a
-/// film). With more than one series, each has its own tab.
+/// film). First the shelf: one cover for each series; tapping a cover opens its episodes.
 class CartoonSeriesScreen extends StatelessWidget {
   final ChildProfile child;
 
@@ -58,6 +58,7 @@ class CartoonSeriesScreen extends StatelessWidget {
         title: tr2('مسلسل كرتوني', 'Cartoon series'),
         keyName: 'series',
         loader: loader,
+        shelf: true,
         groups: (lessons) => [
           for (final (i, e) in episodesBySeries(lessons, child.age).entries.indexed) (id: 'series_$i', label: e.key.isEmpty ? tr2('حلقات', 'Episodes') : e.key, lessons: e.value),
         ],
@@ -77,7 +78,10 @@ class _SectionPage extends StatefulWidget {
 
   /// A button in the top bar, always in sight.
   final Widget? extra;
-  const _SectionPage({required this.title, required this.keyName, required this.groups, this.loader, this.starsFor, this.extra});
+
+  /// Show the groups as covers first, instead of tabs.
+  final bool shelf;
+  const _SectionPage({required this.title, required this.keyName, required this.groups, this.loader, this.starsFor, this.extra, this.shelf = false});
 
   @override
   State<_SectionPage> createState() => _SectionPageState();
@@ -131,7 +135,9 @@ class _SectionPageState extends State<_SectionPage> {
         final r = snap.data ?? const LessonsResult(LessonsState.failed, []);
         final groups = waiting ? const <_Group>[] : widget.groups(r.lessons);
         final selected = groups.isEmpty ? null : groups.firstWhere((g) => g.id == _group, orElse: () => groups.first);
-        final tabs = groups.length > 1
+        final onShelf = widget.shelf && selected != null && !groups.any((g) => g.id == _group);
+        final inSeries = widget.shelf && selected != null && !onShelf;
+        final tabs = !widget.shelf && groups.length > 1
             ? SizedBox(
                 height: short ? 56 : 64,
                 child: ListView(
@@ -144,9 +150,15 @@ class _SectionPageState extends State<_SectionPage> {
                 ),
               )
             : null;
-        return Scaffold(
+        return PopScope(
+          canPop: !inSeries,
+          onPopInvokedWithResult: (popped, _) {
+            if (!popped) setState(() => _group = null);
+          },
+          child: Scaffold(
           extendBodyBehindAppBar: true,
           appBar: AppBar(
+            leading: inSeries ? BackButton(key: const ValueKey('series_back'), onPressed: () => setState(() => _group = null)) : null,
             backgroundColor: Colors.transparent,
             elevation: 0,
             foregroundColor: Colors.white,
@@ -154,7 +166,7 @@ class _SectionPageState extends State<_SectionPage> {
             titleSpacing: short && tabs != null ? 0 : null,
             title: short && tabs != null
                 ? tabs
-                : Text(widget.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 26, color: Colors.white, shadows: [Shadow(color: Color(0x88000000), blurRadius: 6)])),
+                : Text(inSeries ? selected.label : widget.title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 26, color: Colors.white, shadows: [Shadow(color: Color(0x88000000), blurRadius: 6)])),
             actions: [if (widget.extra != null) Padding(padding: const EdgeInsetsDirectional.only(start: 8, end: 8), child: widget.extra)],
           ),
           body: PictureBackdrop(
@@ -172,6 +184,7 @@ class _SectionPageState extends State<_SectionPage> {
                       onRetry: offline ? _retry : null,
                     );
                   }
+                  if (onShelf) return _SeriesShelf(groups: groups, onTap: (id) => setState(() => _group = id));
                   final shown = selected.lessons;
                   return Column(
                     children: [
@@ -202,10 +215,59 @@ class _SectionPageState extends State<_SectionPage> {
               ),
             ),
           ),
+          ),
         );
       },
     );
   }
+}
+
+/// The series, one cover each.
+class _SeriesShelf extends StatelessWidget {
+  final List<_Group> groups;
+  final void Function(String id) onTap;
+  const _SeriesShelf({required this.groups, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+        builder: (context, box) {
+          final sideways = box.maxWidth > box.maxHeight;
+          final columns = box.maxWidth > 900 ? 3 : (sideways || box.maxWidth > 560 ? 2 : 1);
+          return GridView.builder(
+            key: const ValueKey('series_shelf'),
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: columns, crossAxisSpacing: 16, mainAxisSpacing: 16, childAspectRatio: 1.45),
+            itemCount: groups.length,
+            itemBuilder: (context, i) {
+              final g = groups[i];
+              final first = g.lessons.first;
+              final cover = (first.seriesCoverWide ?? first.seriesCover ?? first.poster).toString();
+              return Semantics(
+                button: true,
+                label: g.label,
+                child: GestureDetector(
+                  key: ValueKey('series_cover_${g.id}'),
+                  onTap: () => onTap(g.id),
+                  child: Container(
+                    clipBehavior: Clip.antiAlias,
+                    decoration: BoxDecoration(color: const Color(0xFF3A2A6E), borderRadius: BorderRadius.circular(24), border: Border.all(color: Colors.white, width: 4), boxShadow: const [BoxShadow(color: Color(0x55000000), blurRadius: 10, offset: Offset(0, 5))]),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(child: Image.network(cover, fit: BoxFit.cover, errorBuilder: (_, _, _) => const Icon(Icons.movie_rounded, color: Colors.white, size: 60))),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                          child: FittedBox(fit: BoxFit.scaleDown, child: Text('${g.label} · ${tr2('${g.lessons.length} حلقات', '${g.lessons.length} episodes')}', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w900))),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
 }
 
 /// The way to the studio, to draw without a lesson.

@@ -169,12 +169,30 @@ void main() {
       expect(find.text('الحلقة 1'), findsNothing);
 
       await _show(t, CartoonSeriesScreen(key: UniqueKey(), child: _kid), size: const Size(844, 390));
+      // the shelf first: one cover for the series, its episodes behind it
+      expect(find.text('الحلقة 1'), findsNothing);
+      await t.tap(find.byKey(const ValueKey('series_cover_series_0')));
+      await t.pump(const Duration(milliseconds: 400));
+      expect(find.byKey(const ValueKey('series_back')), findsOneWidget);
       final first = t.getCenter(find.text('الحلقة 1')), second = t.getCenter(find.text('الحلقة 2'));
       expect(first.dx, greaterThan(second.dx), reason: 'right to left: episode 1 first');
       await t.tap(find.text('الحلقة 1'));
       await _settle(t);
       expect(t.widget<OwnLessonPlayer>(find.byType(OwnLessonPlayer)).childId, isNull);
       expect(t.takeException(), isNull);
+    });
+
+    testWidgets('one cover for each series, on an upright and a sideways phone', (t) async {
+      _serve([_episode(1), _episode(1, series: 'بيم وبي وبو')..['seriesCover'] = 'posters/c.jpg']);
+      final l = OwnLessons.parse(jsonEncode([_episode(1)..['seriesCover'] = 'posters/c.jpg'..['seriesCoverLandscape'] = '../x.jpg']), _base);
+      expect(l.single.seriesCover.toString(), endsWith('posters/c.jpg'));
+      expect(l.single.seriesCoverWide, isNull);
+      for (final size in const [Size(390, 844), Size(844, 390)]) {
+        await _show(t, CartoonSeriesScreen(key: UniqueKey(), child: _kid), size: size);
+        expect(find.byKey(const ValueKey('series_cover_series_0')), findsOneWidget);
+        expect(find.byKey(const ValueKey('series_cover_series_1')), findsOneWidget);
+        expect(t.takeException(), isNull);
+      }
     });
 
     testWidgets('the cartoons island opens the series when there are episodes, else the video lessons as before', (t) async {

@@ -773,7 +773,13 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
         elevation: 0,
         title: Text(_lesson.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Colors.white)),
       ),
-      body: SafeArea(
+      body: Container(
+        key: const ValueKey('player_upright'),
+        width: double.infinity,
+        decoration: _lesson.seriesCover == null
+            ? null
+            : BoxDecoration(image: DecorationImage(image: NetworkImage(_lesson.seriesCover.toString()), fit: BoxFit.cover, colorFilter: const ColorFilter.mode(Color(0x99150E2E), BlendMode.srcATop), onError: (_, _) {})),
+        child: SafeArea(
         child: Column(
           children: [
             Expanded(
@@ -826,6 +832,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
             if (_count > 0) _countdownCard(),
             if (ready) controlsW,
           ],
+        ),
         ),
       ),
     );

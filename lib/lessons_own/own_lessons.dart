@@ -72,7 +72,11 @@ class OwnLesson {
   /// For a cartoon episode: the name of its series and its number in it (`series` and `episode` in lessons.json).
   final String series;
   final int episode;
-  const OwnLesson({required this.id, required this.title, required this.category, required this.minAge, required this.maxAge, required this.durationSec, required this.video, required this.poster, this.videoLandscape, this.series = '', this.episode = 0});
+
+  /// The series' own cover, upright and sideways (`seriesCover`, `seriesCoverLandscape`), when the list gives them.
+  final Uri? seriesCover;
+  final Uri? seriesCoverWide;
+  const OwnLesson({required this.id, required this.title, required this.category, required this.minAge, required this.maxAge, required this.durationSec, required this.video, required this.poster, this.videoLandscape, this.series = '', this.episode = 0, this.seriesCover, this.seriesCoverWide});
 
   bool fitsAge(int age) => age >= minAge && age <= maxAge;
 
@@ -243,6 +247,8 @@ class OwnLessons {
         videoLandscape: safePath(e['videoLandscape']) ? base.resolve(e['videoLandscape'] as String) : null,
         series: series.runes.length > 60 ? String.fromCharCodes(series.runes.take(60)) : series,
         episode: episode is int && episode > 0 ? episode : 0,
+        seriesCover: safePath(e['seriesCover']) ? base.resolve(e['seriesCover'] as String) : null,
+        seriesCoverWide: safePath(e['seriesCoverLandscape']) ? base.resolve(e['seriesCoverLandscape'] as String) : null,
       ));
     }
     return out;
