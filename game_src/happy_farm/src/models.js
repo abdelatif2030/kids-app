@@ -178,11 +178,11 @@ export function makeTrailer() {
 }
 
 // ---- barn, grate, arrow, products -------------------------------------------------------------------------------
-export function makeBarn() {
+export function makeBarn(look) {
   const g = new THREE.Group();
-  const red = mat(0xd9363e, 0x40080a, 0.25);
+  const red = look ? mat(look.barn, look.barn, 0.12) : mat(0xd9363e, 0x40080a, 0.25);
   const white = mat(0xffffff);
-  const roof = mat(0x5a4a42);
+  const roof = mat(look ? look.roof : 0x5a4a42);
   g.add(box(7, 4, 5, red, 0, 2, 0));
   // gable roof
   const shape = new THREE.Shape([new THREE.Vector2(-3.8, 0), new THREE.Vector2(3.8, 0), new THREE.Vector2(0, 2.4)]);
@@ -193,7 +193,7 @@ export function makeBarn() {
   front.translate(0, 4, 2.5);
   g.add(new THREE.Mesh(front, red));
   // big door with the white X, white trim
-  g.add(box(2.6, 2.8, 0.1, mat(0xb52a31), 0, 1.4, 2.53));
+  g.add(box(2.6, 2.8, 0.1, mat(look ? look.door : 0xb52a31), 0, 1.4, 2.53));
   const x1 = box(0.18, 3.6, 0.06, white, 0, 1.4, 2.6);
   x1.rotation.z = 0.75;
   const x2 = box(0.18, 3.6, 0.06, white, 0, 1.4, 2.6);
@@ -338,19 +338,28 @@ export function makeRock() {
 }
 
 let _treeN = 0;
-export function makeTree(s = 1) {
+const _tinted = new Map(); // one copy of each pack material per leaf colour
+function tint(m, leaf) {
+  if (!/green/i.test(m.name || '')) return m;
+  const k = `${m.uuid}|${leaf}`;
+  if (!_tinted.has(k)) { const c = m.clone(); c.color.set(leaf); _tinted.set(k, c); }
+  return _tinted.get(k);
+}
+
+export function makeTree(s = 1, leafColor = null) {
   const kind = (_treeN++ % 3 === 2) ? 'bush' : 'tree';
   if (REAL[kind]) {
     const b = new THREE.Box3().setFromObject(REAL[kind]); const h = (kind === 'tree' ? 3.4 : 1.3) * s;
     const inner = REAL[kind].clone(true); const k = h / Math.max(1e-6, b.max.y - b.min.y);
     inner.scale.setScalar(k); inner.position.y = -b.min.y * k; inner.rotation.y = _treeN * 1.7;
+    if (leafColor !== null) inner.traverse((o) => { if (o.isMesh) o.material = Array.isArray(o.material) ? o.material.map((m) => tint(m, leafColor)) : tint(o.material, leafColor); });
     const out = new THREE.Group(); out.add(inner); return out;
   }
   const g = new THREE.Group();
   g.add(cyl(0.18 * s, 0.25 * s, 1.6 * s, mat(0x8a5530), 0, 0.8 * s, 0, 7));
-  const leaf = mat(0x4caf50, 0x0a3a10, 0.2);
+  const leaf = leafColor === null ? mat(0x4caf50, 0x0a3a10, 0.2) : mat(leafColor, leafColor, 0.12);
   g.add(ball(1.1 * s, leaf, 0, 2.2 * s, 0, 1, 0.9, 1, 9));
-  g.add(ball(0.8 * s, mat(0x66c25a), 0.5 * s, 2.7 * s, 0.2 * s, 1, 0.9, 1, 8));
+  g.add(ball(0.8 * s, leafColor === null ? mat(0x66c25a) : leaf, 0.5 * s, 2.7 * s, 0.2 * s, 1, 0.9, 1, 8));
   return g;
 }
 

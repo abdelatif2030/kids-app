@@ -3,17 +3,18 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { CELL } from './data.js';
+import { farmLook, paintYard } from './looks.js';
 import { mat, makeBarn, makeGrate, makeArrow, makeRock, makeTree, makeAnimal, makeHouse, makeWindmill, makeHayBale, cropGeometry, stubbleGeometry } from './models.js';
 
-function grassTexture() {
+function grassTexture(look) {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = '#6cc04a';
+  g.fillStyle = look.grass;
   g.fillRect(0, 0, 256, 256);
   for (let i = 0; i < 1400; i++) {
     const v = Math.random();
-    g.fillStyle = v < 0.5 ? 'rgba(80,160,50,0.6)' : v < 0.85 ? 'rgba(140,215,90,0.6)' : 'rgba(255,255,255,0.5)';
+    g.fillStyle = v < 0.5 ? look.speck[0] : v < 0.85 ? look.speck[1] : look.speck[2];
     g.fillRect(Math.random() * 256, Math.random() * 256, 2, v < 0.97 ? 3 : 2);
   }
   const t = new THREE.CanvasTexture(c);
@@ -62,7 +63,8 @@ function swayMaterial(uniforms) {
 }
 
 export class FarmWorld {
-  constructor(scene, farm, quality) {
+  constructor(scene, farm, quality, look = farmLook(0)) {
+    this.look = look;
     this.scene = scene;
     this.farm = farm;
     this.root = new THREE.Group();
@@ -76,7 +78,7 @@ export class FarmWorld {
     this.root.add(sun);
 
     // grass, a bit larger than the farm so the edges never show
-    const grassT = grassTexture();
+    const grassT = grassTexture(look);
     grassT.repeat.set(lv.w / 4 + 10, lv.d / 4 + 10);
     const grass = new THREE.Mesh(new THREE.PlaneGeometry(lv.w + 40, lv.d + 40), new THREE.MeshLambertMaterial({ map: grassT }));
     grass.rotation.x = -Math.PI / 2;
@@ -93,7 +95,13 @@ export class FarmWorld {
       p.position.set(fx + fw / 2, 0.02, fz + fd / 2);
       this.root.add(p);
     }
-    const yard = new THREE.Mesh(new THREE.CircleGeometry(7.5, 28), mat(0xb08a5a));
+    const yardCanvas = document.createElement('canvas');
+    yardCanvas.width = yardCanvas.height = 512;
+    paintYard(yardCanvas.getContext('2d'), 512, look.yard);
+    const yardT = new THREE.CanvasTexture(yardCanvas);
+    yardT.colorSpace = THREE.SRGBColorSpace;
+    yardT.anisotropy = 4;
+    const yard = new THREE.Mesh(new THREE.CircleGeometry(7.5, 40), new THREE.MeshLambertMaterial({ map: yardT }));
     yard.rotation.x = -Math.PI / 2;
     yard.position.set(farm.pad.x - 2, 0.015, farm.pad.z);
     this.root.add(yard);
@@ -164,11 +172,11 @@ export class FarmWorld {
     add(W, -D, W, D);
     const pg = new THREE.BoxGeometry(0.18, 1.1, 0.18);
     pg.translate(0, 0.55, 0);
-    const pm = new THREE.InstancedMesh(pg, mat(0xffffff), posts.length);
+    const pm = new THREE.InstancedMesh(pg, mat(look.fence), posts.length);
     posts.forEach(([x, z], i) => pm.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 0, z)));
     this.root.add(pm);
     const rg = new THREE.BoxGeometry(1, 0.1, 0.08);
-    const rm = new THREE.InstancedMesh(rg, mat(0xffffff), rails.length * 2);
+    const rm = new THREE.InstancedMesh(rg, mat(look.fence), rails.length * 2);
     rails.forEach(([x, z, len, a], i) => {
       for (const [k, y] of [[0, 0.5], [1, 0.9]]) {
         rm.setMatrixAt(i * 2 + k, new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(up, -a), new THREE.Vector3(len, 1, 1)));
@@ -182,7 +190,7 @@ export class FarmWorld {
       const a = (i / treeCount) * Math.PI * 2;
       const rx = (W + 4 + (i % 3) * 3) * Math.cos(a);
       const rz = (D + 4 + (i % 4) * 2.5) * Math.sin(a);
-      const t = makeTree(0.9 + (i % 3) * 0.25);
+      const t = makeTree(0.9 + (i % 3) * 0.25, look.leaf);
       t.position.set(rx, 0, rz);
       this.root.add(t);
     }
@@ -203,7 +211,7 @@ export class FarmWorld {
     this._meadow(W, D, quality);
 
     // barn, grate and the arrow over it
-    const barn = makeBarn();
+    const barn = makeBarn(look);
     barn.position.set(farm.barn.x, 0, farm.barn.z);
     this.root.add(barn);
     this.root.add(Object.assign(makeGrate(farm.pad.w, farm.pad.d), {}).translateX(farm.pad.x).translateZ(farm.pad.z));
@@ -288,11 +296,11 @@ export class FarmWorld {
     };
     const n = quality.low ? 120 : 320;
     const blades = [-0.09, 0, 0.09].map((dx, i) => new THREE.ConeGeometry(0.06, i === 1 ? 0.34 : 0.24, 4).translate(dx, i === 1 ? 0.17 : 0.12, 0));
-    scatter(mergeGeometries(blades), mat(0x4a9a32), spots(n), 0);
+    scatter(mergeGeometries(blades), mat(this.look.blade), spots(n), 0);
     // flowers grow in little clumps of three
     const heads = [];
     for (const [x, z, s] of spots(n / 3)) heads.push([x, z, s], [x + 0.35, z + 0.15, s * 0.8], [x + 0.08, z + 0.38, s * 0.7]);
-    scatter(new THREE.SphereGeometry(0.13, 7, 5).scale(1, 0.6, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), heads, 0.2, [0xffffff, 0xffd23f, 0xff7eb6, 0xff6b4a, 0xb58cff]);
+    scatter(new THREE.SphereGeometry(0.13, 7, 5).scale(1, 0.6, 1), new THREE.MeshLambertMaterial({ color: 0xffffff }), heads, 0.2, this.look.flowers);
     for (let i = 0; i < (quality.low ? 5 : 10); i++) {
       const bale = makeHayBale();
       const side = i % 2 ? 1 : -1;
