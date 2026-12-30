@@ -8,7 +8,8 @@ import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { Chase } from './sim.js';
 import { LEVELS, RIVALS, GROUND_R, normalizeSave, getArena } from './data.js';
-import { mat, cone, bakeMerge, makeDino, makeAnimal, makeGoldenTail, makeDeck, makeStrip, makeMushroom, makeTree, makeBush } from './models.js';
+import { mat, cone, bakeMerge, makeDino, makeAnimal, makeGoldenTail, makeDeck, makeStrip, makeMushroom, makeTree, makeBush, setLook } from './models.js';
+import { levelLook } from './looks.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -193,35 +194,6 @@ class Game {
     const sun = new THREE.DirectionalLight(0xfff2d0, 1.5);
     sun.position.set(-10, 25, 12);
     s.add(sun);
-    // G2 perf: all static scenery (grass, dirt paths, forest, bushes) is baked into
-    // one merged mesh per material instead of ~150 individual meshes.
-    const statics = new THREE.Group();
-    const grass = new THREE.Mesh(new THREE.CircleGeometry(GROUND_R + 30, 48), mat(0x7cc456));
-    grass.rotation.x = -Math.PI / 2;
-    statics.add(grass);
-    // soft dirt paths
-    for (const [x, z, r] of [[0, 6, 3.6], [-6, -9, 3], [8, 1, 3.2], [-12, 1, 2.6], [12, -14, 2.4], [-14, -14, 2.6]]) {
-      const d = new THREE.Mesh(new THREE.CircleGeometry(r, 24), mat(0xc8b078));
-      d.rotation.x = -Math.PI / 2;
-      d.position.set(x, 0.01, z);
-      statics.add(d);
-    }
-    // forest around the playground
-    for (let i = 0; i < 28; i++) {
-      const a = (i / 28) * Math.PI * 2;
-      const r = GROUND_R + 1.5 + (i % 3) * 2.2;
-      const tr = makeTree(1 + (i % 4) * 0.18);
-      tr.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
-      statics.add(tr);
-    }
-    for (let i = 0; i < 16; i++) {
-      const a = (i / 16) * Math.PI * 2 + 0.2;
-      const b = makeBush(0.8 + (i % 3) * 0.3);
-      b.position.set(Math.cos(a) * (GROUND_R - 1.5), 0, Math.sin(a) * (GROUND_R - 1.5));
-      statics.add(b);
-    }
-    bakeMerge(statics);
-    s.add(statics);
     this.playground = new THREE.Group();
     s.add(this.playground);
     this._buildPlayground(0);
@@ -250,10 +222,59 @@ class Game {
     this.animals = [];
   }
 
+  /** The ground, paths, patches and the ring of forest of one level, baked into one mesh per material. */
+  _buildGround(i) {
+    const look = levelLook(i);
+    if (this.ground) {
+      this.ground.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+      this.ground.clear();
+    } else {
+      this.ground = new THREE.Group();
+      this.scene.add(this.ground);
+    }
+    setLook(i);
+    const statics = this.ground;
+    const flat = (r, color, x, y, z, seg = 24, squash = 1) => {
+      const d = new THREE.Mesh(new THREE.CircleGeometry(r, seg), mat(color));
+      d.rotation.x = -Math.PI / 2;
+      d.scale.y = squash;
+      d.position.set(x, y, z);
+      statics.add(d);
+    };
+    flat(GROUND_R + 30, look.ground, 0, 0, 0, 48);
+    // soft paths (sand islands on the water level)
+    for (const [x, z, r] of [[0, 6, 3.6], [-6, -9, 3], [8, 1, 3.2], [-12, 1, 2.6], [12, -14, 2.4], [-14, -14, 2.6]]) flat(r, look.path, x, 0.01, z);
+    const sp = look.spots;
+    if (sp) {
+      const rnd = (k) => { const v = Math.sin(k * 127.1 + i * 31.7) * 43758.5453; return v - Math.floor(v); };
+      for (let k = 0; k < sp.count; k++) {
+        const a = rnd(k) * Math.PI * 2;
+        const r = Math.sqrt(rnd(k + 500)) * GROUND_R;
+        flat(sp.size * (0.6 + rnd(k + 900) * 0.8), sp.colors[k % sp.colors.length], Math.cos(a) * r, 0.014 + (k % 5) * 0.001, Math.sin(a) * r, 9, sp.flat);
+      }
+    }
+    // forest around the playground
+    for (let k = 0; k < 28; k++) {
+      const a = (k / 28) * Math.PI * 2;
+      const r = GROUND_R + 1.5 + (k % 3) * 2.2;
+      const tr = makeTree(1 + (k % 4) * 0.18);
+      tr.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+      statics.add(tr);
+    }
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2 + 0.2;
+      const b = makeBush(0.8 + (k % 3) * 0.3);
+      b.position.set(Math.cos(a) * (GROUND_R - 1.5), 0, Math.sin(a) * (GROUND_R - 1.5));
+      statics.add(b);
+    }
+    bakeMerge(statics);
+  }
+
   /** Rebuild the decks/strips/mushrooms for one level's own arena (build-time only; the old group's
    *  geometries are disposed, the shared cached materials are kept). */
   _buildPlayground(i) {
     this.arena = getArena(i);
+    this._buildGround(i);
     if (this.playground) {
       this.playground.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
       this.playground.clear();

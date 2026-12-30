@@ -2,6 +2,7 @@
 // the owner's card), plush animal rivals (raccoon, bear, fox, bunny, cat), the glowing golden tail, and the treetop
 // playground: round tree-house decks, rope bridges, ramps, slides and bouncy mushrooms. Soft, round, toy-like.
 import * as THREE from 'three';
+import { levelLook } from './looks.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const cache = new Map();
@@ -294,40 +295,41 @@ export function makeGoldenTail() {
 
 // ---- the playground -------------------------------------------------------------------------------------------------
 
-const WOOD = 0xc08a52;
-const WOOD_DARK = 0x9a6a3a;
+let PAL = levelLook(0);
+/** The colours the next decks, strips, trees and bushes are built with. */
+export function setLook(i) { PAL = levelLook(i); }
 
 /** A round tree-house deck around a big trunk, with posts, a railing ring and a leafy crown above. */
 export function makeDeck(p, low) {
   const g = new THREE.Group();
   g.position.set(p.x, 0, p.z);
-  const trunk = cyl(0.55, 0.95, p.y + 1.3, mat(0x7a4e2a), 0, (p.y + 1.3) / 2, 0, 12);
+  const trunk = cyl(0.55, 0.95, p.y + 1.3, mat(PAL.trunk), 0, (p.y + 1.3) / 2, 0, 12);
   g.add(trunk);
   // planks: a ring of wedges in two shades
   const n = 18;
   for (let i = 0; i < n; i++) {
-    const w = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 0.18, 4, 1, false, (i / n) * Math.PI * 2, ((Math.PI * 2) / n) * 0.96), mat(i % 2 ? WOOD : 0xb27c46));
+    const w = new THREE.Mesh(new THREE.CylinderGeometry(p.r, p.r, 0.18, 4, 1, false, (i / n) * Math.PI * 2, ((Math.PI * 2) / n) * 0.96), mat(i % 2 ? PAL.woodA : PAL.woodB));
     w.position.y = p.y - 0.09;
     g.add(w);
   }
-  g.add(cyl(p.r * 0.32, p.r * 0.32, 0.2, mat(0x8a5a30), 0, p.y - 0.08, 0, 16));
-  const rim = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.08, 6, 36), mat(WOOD_DARK));
+  g.add(cyl(p.r * 0.32, p.r * 0.32, 0.2, mat(PAL.hub), 0, p.y - 0.08, 0, 16));
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(p.r, 0.08, 6, 36), mat(PAL.dark));
   rim.rotation.x = Math.PI / 2;
   rim.position.y = p.y - 0.05;
   g.add(rim);
   // support struts
   for (let i = 0; i < 4; i++) {
     const a = (i / 4) * Math.PI * 2 + 0.4;
-    const s = cyl(0.08, 0.08, p.y * 0.75, mat(WOOD_DARK), Math.cos(a) * p.r * 0.45, p.y * 0.62, Math.sin(a) * p.r * 0.45, 6);
+    const s = cyl(0.08, 0.08, p.y * 0.75, mat(PAL.dark), Math.cos(a) * p.r * 0.45, p.y * 0.62, Math.sin(a) * p.r * 0.45, 6);
     s.rotation.z = Math.cos(a) * 0.5;
     s.rotation.x = -Math.sin(a) * 0.5;
     g.add(s);
   }
   // a small leafy tuft on top of the trunk (big crowns would hide the chase from the camera)
   if (!low) {
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), mat(0x4fae4a)).translateY(p.y + 1.5));
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 9, 7), mat(0x6cc44f)).translateY(p.y + 1.2).translateX(0.55));
-    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 9, 7), mat(0x6cc44f)).translateY(p.y + 1.25).translateX(-0.5).translateZ(0.2));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.75, 10, 8), mat(PAL.leaf)).translateY(p.y + 1.5));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 9, 7), mat(PAL.leaf2)).translateY(p.y + 1.2).translateX(0.55));
+    g.add(new THREE.Mesh(new THREE.SphereGeometry(0.5, 9, 7), mat(PAL.leaf2)).translateY(p.y + 1.25).translateX(-0.5).translateZ(0.2));
   }
   bakeMerge(g); // G2 perf: 28 meshes → ~7 (two plank shades, dark wood, trunk, hub, two leaf greens)
   return g;
@@ -355,14 +357,14 @@ export function makeStrip(s) {
     // little rungs of a ladder look at the top
   } else {
     const n = Math.max(3, Math.round(len / 0.32));
-    for (let i = 0; i < n; i++) holder.add(box(s.w, 0.08, (len / n) * 0.82, mat(i % 2 ? WOOD : 0xb27c46), 0, -0.04, -len / 2 + (i + 0.5) * (len / n)));
+    for (let i = 0; i < n; i++) holder.add(box(s.w, 0.08, (len / n) * 0.82, mat(i % 2 ? PAL.woodA : PAL.woodB), 0, -0.04, -len / 2 + (i + 0.5) * (len / n)));
     if (s.rails) {
       for (const side of [-1, 1]) {
-        const rope = cyl(0.035, 0.035, len, mat(0xe8d4a0), (side * s.w) / 2, 0.75, 0, 6);
+        const rope = cyl(0.035, 0.035, len, mat(PAL.rope), (side * s.w) / 2, 0.75, 0, 6);
         rope.rotation.x = Math.PI / 2;
         holder.add(rope);
         const posts = Math.max(2, Math.round(len / 1.4));
-        for (let i = 0; i <= posts; i++) holder.add(cyl(0.05, 0.05, 0.8, mat(WOOD_DARK), (side * s.w) / 2, 0.38, -len / 2 + (i * len) / posts, 6));
+        for (let i = 0; i <= posts; i++) holder.add(cyl(0.05, 0.05, 0.8, mat(PAL.dark), (side * s.w) / 2, 0.38, -len / 2 + (i * len) / posts, 6));
       }
     }
   }
@@ -371,7 +373,7 @@ export function makeStrip(s) {
     for (const t of [0.35, 0.7]) {
       const h = s.ay + (s.by - s.ay) * t;
       if (h < 0.4) continue;
-      g.add(cyl(0.07, 0.07, h, mat(WOOD_DARK), s.ax + dx * t, h / 2, s.az + dz * t, 6));
+      g.add(cyl(0.07, 0.07, h, mat(PAL.dark), s.ax + dx * t, h / 2, s.az + dz * t, 6));
     }
   }
   return g;
@@ -395,9 +397,9 @@ export function makeMushroom() {
 
 export function makeTree(s = 1) {
   const g = new THREE.Group();
-  g.add(cyl(0.3 * s, 0.45 * s, 4 * s, mat(0x6a4426), 0, 2 * s, 0, 8));
-  const l = mat(0x3f9a46);
-  const l2 = mat(0x5cb84c);
+  g.add(cyl(0.3 * s, 0.45 * s, 4 * s, mat(PAL.trunk), 0, 2 * s, 0, 8));
+  const l = mat(PAL.leaf);
+  const l2 = mat(PAL.leaf2);
   g.add(ball(1.8 * s, l, 0, 4.6 * s, 0, 1, 0.85, 1, 10));
   g.add(ball(1.2 * s, l2, 1 * s, 4 * s, 0.5 * s, 1, 0.85, 1, 9));
   g.add(ball(1.3 * s, l2, -1 * s, 4.3 * s, -0.4 * s, 1, 0.85, 1, 9));
@@ -406,8 +408,8 @@ export function makeTree(s = 1) {
 
 export function makeBush(s = 1) {
   const g = new THREE.Group();
-  const m = mat(0x56b04a);
+  const m = mat(PAL.leaf);
   g.add(ball(0.7 * s, m, 0, 0.4 * s, 0, 1, 0.7, 1, 10));
-  g.add(ball(0.5 * s, mat(0x6cc456), 0.5 * s, 0.35 * s, 0.2 * s, 1, 0.7, 1, 9));
+  g.add(ball(0.5 * s, mat(PAL.leaf2), 0.5 * s, 0.35 * s, 0.2 * s, 1, 0.7, 1, 9));
   return g;
 }
