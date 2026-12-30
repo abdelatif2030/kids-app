@@ -59,3 +59,10 @@ Owner asked (2026-12-30): add every new lesson to this file as it is learned.
 
 ## Shared child figures (2026-12-30)
 - The bundled KayKit `boy.glb` has long hair and reads as a girl; `girl.glb` is short, tied dark hair. In Sky Jumper the girl wears `figure: "boy"` with a bow and the boy `figure: "girl"` with a cap (`Child` option `figure` + `dress`). Look at the screenshot before trusting a model name.
+
+## Weak-game pass lessons (2026-12-30)
+- The content must match the game's name and country: «صينية الكنافة» showed cupcakes; «ليلة الوحاوي» showed sheet ghosts. Check what the child actually sees.
+- Upright phones: size the unit from what the screen must show (column width, the whole fort), not from a fixed divisor; screenshot 390x844 and 844x390.
+- Hint banners need a sideways rule (`@media (orientation:landscape)`): the upright size covers the play area.
+- A follow camera that sits close beats a whole-island view: the child must find themself (a bright ring under the hero).
+- Test-screenshot the real entry point (nutmeg needs `showBrief(i)`, not `startLevel()`), or you judge the menu flyover.
