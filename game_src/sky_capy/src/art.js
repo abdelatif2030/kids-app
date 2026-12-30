@@ -58,21 +58,55 @@ export function drawIsland(g, x, y, s, kind, time) {
   const im = ART['island_' + ['village', 'laundry', 'tree'][kind]];
   if (im) { g.fillStyle = 'rgba(60,90,140,0.18)'; g.beginPath(); g.ellipse(x + s * 0.1, y + s * 0.3, s * 1.0, s * 0.5, 0, 0, TAU); g.fill(); pic(g, im, x, y, s * 2.1); return; }
   g.save(); g.translate(x, y);
-  g.fillStyle = 'rgba(60,90,140,0.18)'; g.beginPath(); g.ellipse(s * 0.1, s * 0.22, s * 1.05, s * 0.55, 0, 0, TAU); g.fill(); // shadow on the clouds
-  ell(g, 0, 0, s, s * 0.62, '#7a6a5a', s * 0.04);
-  ell(g, 0, -s * 0.04, s * 0.94, s * 0.54, '#6ad05a', s * 0.04);
-  ell(g, -s * 0.2, -s * 0.12, s * 0.5, s * 0.26, '#8ae070');
+  g.fillStyle = 'rgba(60,90,140,0.2)'; g.beginPath(); g.ellipse(s * 0.18, s * 0.95, s * 0.85, s * 0.3, 0, 0, TAU); g.fill(); // shadow far below
+  // the rock under the island: a jagged cone, lit from the left
+  const rock = g.createLinearGradient(-s, 0, s, 0); rock.addColorStop(0, '#c99a6e'); rock.addColorStop(0.5, '#9a6e50'); rock.addColorStop(1, '#6a4a3c');
+  poly(g, [[-s, 0], [-s * 0.82, s * 0.36], [-s * 0.55, s * 0.5], [-s * 0.4, s * 0.82], [-s * 0.16, s * 0.72], [s * 0.04, s * 1.05], [s * 0.24, s * 0.7], [s * 0.5, s * 0.8], [s * 0.66, s * 0.46], [s * 0.9, s * 0.32], [s, 0]], rock, s * 0.035);
+  g.strokeStyle = 'rgba(70,40,30,0.45)'; g.lineWidth = s * 0.025; g.beginPath();
+  for (const [ax, ay, bx, by] of [[-0.7, 0.25, -0.5, 0.45], [-0.25, 0.45, -0.3, 0.66], [0.18, 0.5, 0.08, 0.82], [0.55, 0.42, 0.5, 0.64]]) { g.moveTo(s * ax, s * ay); g.lineTo(s * bx, s * by); } g.stroke();
+  // grass top with a soft light and a lip hanging over the rock
+  ell(g, 0, s * 0.06, s, s * 0.6, '#3f9a3a', s * 0.035);
+  const top = g.createRadialGradient(-s * 0.35, -s * 0.25, s * 0.1, 0, 0, s); top.addColorStop(0, '#b4ee7a'); top.addColorStop(0.55, '#72d053'); top.addColorStop(1, '#4aae44');
+  ell(g, 0, -s * 0.02, s * 0.97, s * 0.57, top, s * 0.025);
+  for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.25 + ((i * 37) % 17) / 24; const tx = Math.cos(a) * s * r * 0.92, ty = Math.sin(a) * s * r * 0.52; if (i % 5 === 0) { ell(g, tx, ty, s * 0.022, s * 0.022, i % 2 ? '#fff' : '#ffd84a'); } else { g.strokeStyle = 'rgba(30,110,40,0.55)'; g.lineWidth = s * 0.015; g.beginPath(); g.moveTo(tx - s * 0.025, ty); g.lineTo(tx - s * 0.01, ty - s * 0.035); g.moveTo(tx + s * 0.02, ty); g.lineTo(tx + s * 0.012, ty - s * 0.03); g.stroke(); } }
+  // a little stream that falls off the edge
+  g.strokeStyle = '#6ac8f0'; g.lineCap = 'round'; g.lineWidth = s * 0.09; g.beginPath(); g.moveTo(s * 0.15, -s * 0.3); g.quadraticCurveTo(s * 0.6, s * 0.05, s * 0.62, s * 0.42); g.stroke();
+  g.strokeStyle = 'rgba(200,240,255,0.85)'; g.lineWidth = s * 0.06; g.beginPath(); g.moveTo(s * 0.62, s * 0.42); g.lineTo(s * 0.64, s * 0.86); g.stroke();
+  for (let i = 0; i < 4; i++) { const f = (time * 0.9 + i / 4) % 1; ell(g, s * (0.63 + Math.sin(i * 3) * 0.03), s * (0.45 + f * 0.5), s * 0.018, s * 0.035, '#fff'); }
+  const bush = (bx, by, r) => { ell(g, s * bx, s * (by + r * 0.5), s * r, s * r * 0.45, 'rgba(20,80,30,0.3)'); ell(g, s * bx, s * by, s * r, s * r * 0.85, '#2f9a42', s * 0.022); ell(g, s * (bx - r * 0.3), s * (by - r * 0.3), s * r * 0.5, s * r * 0.4, '#62c85a'); };
+  const house = (hx, hy, wall, roof) => {
+    const X = s * hx, Y = s * hy, w = s * 0.24, hh = s * 0.2;
+    ell(g, X + s * 0.05, Y + hh * 0.55, w * 0.8, s * 0.05, 'rgba(20,80,30,0.35)');
+    rr(g, X - w / 2, Y - hh / 2, w, hh, s * 0.015, wall, s * 0.022);
+    poly(g, [[X + w / 2, Y - hh / 2], [X + w * 0.82, Y - hh * 0.75], [X + w * 0.82, Y + hh * 0.22], [X + w / 2, Y + hh / 2]], 'rgba(120,80,60,0.55)', s * 0.02);
+    poly(g, [[X - w * 0.64, Y - hh / 2], [X, Y - hh * 1.35], [X + w * 0.62, Y - hh / 2]], roof, s * 0.025);
+    poly(g, [[X, Y - hh * 1.35], [X + w * 0.34, Y - hh * 1.55], [X + w * 0.94, Y - hh * 0.72], [X + w * 0.62, Y - hh / 2]], roof, s * 0.022);
+    g.fillStyle = 'rgba(0,0,0,0.22)'; g.fill();
+    rr(g, X - w * 0.1, Y, w * 0.22, hh * 0.5, s * 0.02, '#8a5a34', s * 0.016);
+    rr(g, X - w * 0.38, Y - hh * 0.26, w * 0.2, hh * 0.28, s * 0.008, '#9ae0ff', s * 0.014);
+  };
   if (kind === 0) { // a cloud village: little houses and a windmill
-    for (const [hx, hy, hc] of [[-0.35, -0.1, '#ff9a8a'], [0.25, -0.05, '#ffd86a'], [0.05, 0.18, '#8ac8ff']]) { rr(g, s * hx - s * 0.13, s * hy - s * 0.1, s * 0.26, s * 0.2, s * 0.03, '#fff0d8', s * 0.025); poly(g, [[s * hx - s * 0.16, s * hy - s * 0.1], [s * hx, s * hy - s * 0.26], [s * hx + s * 0.16, s * hy - s * 0.1]], hc, s * 0.025); }
-    g.save(); g.translate(s * 0.55, -s * 0.2); rr(g, -s * 0.05, -s * 0.05, s * 0.1, s * 0.26, s * 0.02, '#fff', s * 0.02);
-    g.rotate(time * 0.8); for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); rr(g, -s * 0.02, -s * 0.3, s * 0.04, s * 0.28, s * 0.01, '#ff7a6a', s * 0.015); } g.restore();
+    bush(-0.68, -0.02, 0.13); bush(0.36, -0.36, 0.1);
+    house(-0.36, -0.14, '#fff0d8', '#ee6a5a'); house(0.18, -0.08, '#fbe2c0', '#e8a030'); house(-0.04, 0.2, '#f2ecff', '#4a8ae0');
+    bush(-0.42, 0.28, 0.09); bush(0.3, 0.3, 0.08);
+    g.save(); g.translate(s * 0.58, -s * 0.2);
+    ell(g, s * 0.04, s * 0.2, s * 0.14, s * 0.05, 'rgba(20,80,30,0.35)');
+    poly(g, [[-s * 0.1, s * 0.2], [-s * 0.05, -s * 0.14], [s * 0.05, -s * 0.14], [s * 0.1, s * 0.2]], '#fbf4ea', s * 0.022);
+    poly(g, [[-s * 0.08, -s * 0.14], [0, -s * 0.24], [s * 0.08, -s * 0.14]], '#ee6a5a', s * 0.02);
+    g.translate(0, -s * 0.12); g.rotate(time * 0.8);
+    for (let i = 0; i < 4; i++) { g.rotate(Math.PI / 2); rr(g, -s * 0.045, -s * 0.34, s * 0.09, s * 0.3, s * 0.015, '#fff6e0', s * 0.016); g.strokeStyle = 'rgba(150,100,60,0.6)'; g.lineWidth = s * 0.01; g.beginPath(); for (let k = 1; k < 4; k++) { g.moveTo(-s * 0.045, -s * (0.34 - k * 0.075)); g.lineTo(s * 0.045, -s * (0.34 - k * 0.075)); } g.stroke(); }
+    ell(g, 0, 0, s * 0.035, s * 0.035, '#ee6a5a', s * 0.012); g.restore();
   } else if (kind === 1) { // laundry-line poles and colorful cloths
+    bush(-0.3, 0.26, 0.11); bush(0.45, 0.18, 0.1); house(-0.02, -0.22, '#fff0d8', '#3fae8a');
     for (const px of [-0.6, 0.6]) rr(g, s * px - s * 0.03, -s * 0.5, s * 0.06, s * 0.6, s * 0.02, '#8a5a34', s * 0.02);
     g.strokeStyle = INK; g.lineWidth = s * 0.02; g.beginPath(); g.moveTo(-s * 0.6, -s * 0.45); g.quadraticCurveTo(0, -s * 0.25, s * 0.6, -s * 0.45); g.stroke();
-    ['#ff6a8a', '#ffd23a', '#6ad0ff', '#9a7aff', '#6ae08a'].forEach((c, i) => { const f = (i + 0.7) / 5.4; const cx = -s * 0.6 + f * s * 1.2; const cy = -s * 0.45 + Math.sin(f * Math.PI) * s * 0.2; rr(g, cx - s * 0.06, cy, s * 0.12, s * 0.2 + Math.sin(time * 3 + i) * s * 0.01, s * 0.02, c, s * 0.02); });
+    ['#ff6a8a', '#ffd23a', '#6ad0ff', '#9a7aff', '#6ae08a'].forEach((col, i) => { const f = (i + 0.7) / 5.4; const cx = -s * 0.6 + f * s * 1.2; const cy = -s * 0.45 + Math.sin(f * Math.PI) * s * 0.2; rr(g, cx - s * 0.06, cy, s * 0.12, s * 0.2 + Math.sin(time * 3 + i) * s * 0.02, s * 0.02, col, s * 0.02); });
   } else { // the giant nest tree: a trunk with a round crown and a nest
-    rr(g, -s * 0.1, -s * 0.1, s * 0.2, s * 0.36, s * 0.04, '#9a6a3a', s * 0.03);
-    ell(g, 0, -s * 0.3, s * 0.62, s * 0.4, '#3ab04a', s * 0.04); ell(g, -s * 0.15, -s * 0.4, s * 0.3, s * 0.2, '#5ad06a');
+    bush(-0.6, 0.12, 0.12); bush(0.55, -0.12, 0.11);
+    ell(g, s * 0.12, s * 0.22, s * 0.5, s * 0.14, 'rgba(20,80,30,0.35)');
+    poly(g, [[-s * 0.18, s * 0.22], [-s * 0.09, -s * 0.2], [s * 0.09, -s * 0.2], [s * 0.18, s * 0.22], [s * 0.05, s * 0.18], [0, s * 0.26], [-s * 0.05, s * 0.18]], '#9a6a3a', s * 0.028);
+    for (const [ox, oy, r, col] of [[-0.34, -0.34, 0.3, '#2f9a42'], [0.34, -0.34, 0.3, '#2f9a42'], [0, -0.52, 0.36, '#3ab04a'], [-0.14, -0.3, 0.3, '#43b84e'], [0.18, -0.28, 0.28, '#3ab04a']]) ell(g, s * ox, s * oy, s * r, s * r * 0.82, col, s * 0.025);
+    ell(g, -s * 0.16, -s * 0.62, s * 0.18, s * 0.11, '#7ad866'); ell(g, -s * 0.4, -s * 0.42, s * 0.11, s * 0.07, '#7ad866');
     ell(g, 0, -s * 0.22, s * 0.26, s * 0.12, '#c8905a', s * 0.03); ell(g, 0, -s * 0.24, s * 0.16, s * 0.07, '#e8c890');
     for (const ex of [-0.05, 0.05]) ell(g, s * ex, -s * 0.27, s * 0.04, s * 0.05, '#fff', s * 0.015);
   }
