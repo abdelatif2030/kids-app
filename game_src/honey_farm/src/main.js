@@ -2,13 +2,14 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // Casual farm management: drag the farmer to collect honey jars from the beehives into a stack, drop them at the packing machine,
 // carry the finished crates to the roadside counter before customers lose patience, pick up the cash and buy upgrades (more hives,
-// bigger stack, a conveyor belt, a second machine). Grow the business to the goal. Top-down 2D canvas, art and sound in code.
+// bigger stack, a conveyor belt, a second machine). Grow the business to the goal. 3D oasis seen from above (view.js), art and sound in code.
 import { Farm, SPOTS, SIZE, GOAL, HIVE_COST, BAG_COST, CONVEYOR_COST, MACHINE2_COST, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { nextGoal } from './guide.js';
-import { makeGround, drawHive, drawJar, drawCrate, drawMachine, drawConveyor, drawCounter, drawCashSpot, drawCustomer, drawFarmer, drawArrow } from './art.js';
+import { View } from './view.js';
+import { drawArrow } from './art.js';
 
 const HONEY_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 2, bump: 2, win: 2 };
 
@@ -52,7 +53,7 @@ class Game {
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5;
     this.girl = config.gender === 'girl';
-    this.fly = []; this.bits = []; this.arrive = new Map(); this.dust = 0;
+    this.bits = [];
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound();
@@ -62,16 +63,15 @@ class Game {
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('hf-style')) document.head.append(h('style', { id: 'hf-style' }, css('hf', '#f0b030', '#a85a10', '#fff0a0') + `
-.hf-root{background:#8ad860}.hf-shop{position:absolute;left:0;right:0;bottom:0;display:flex;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.6);box-sizing:border-box;justify-content:center;pointer-events:none}
+.hf-root{background:#f2d9a6}.hf-shop{position:absolute;left:0;right:0;bottom:0;display:flex;gap:calc(var(--u)*1.2);padding:calc(var(--u)*1.6);box-sizing:border-box;justify-content:center;pointer-events:none}
 .hf-item{pointer-events:auto;font-family:inherit;border:calc(var(--u)*.4) solid #fff;border-radius:calc(var(--u)*3);background:linear-gradient(180deg,#e8a830,#a85a10);padding:calc(var(--u)*1.2) calc(var(--u)*1.4);cursor:pointer;font-weight:900;font-size:calc(var(--u)*2.8);color:#fff;display:flex;flex-direction:column;align-items:center;flex:1;max-width:calc(var(--u)*26);gap:calc(var(--u)*.2)}
 .hf-item i{font-style:normal;font-size:calc(var(--u)*4.2);line-height:1.1}.hf-item small{font-size:calc(var(--u)*2.5);opacity:.95}.hf-item.can{background:linear-gradient(180deg,#6ae08a,#2fa85a);animation:hfpulse 1s infinite}.hf-item.done{opacity:.5}
 @keyframes hfpulse{50%{transform:scale(1.06)}}
 ` ));
     this.root = h('div', { class: 'hf-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
-    this.cv = h('canvas');
-    this.root.append(this.cv);
-    this.g = this.cv.getContext('2d');
+    this.view = new View(this.root, { girl: this.girl, sign: I.t('title') });
+    this.cv = this.view.canvas;
     this.layer = h('div', { class: 'hf-layer' });
     this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.fx = []; this.keys = new Set(); this.joy = null;
@@ -85,7 +85,7 @@ class Game {
 
   async _fonts() { try { const ff = new FontFace('Tajawal', `url(${this.base}../../fonts/Tajawal-ExtraBold.ttf)`, { weight: '900' }); await Promise.race([ff.load().then((x) => document.fonts.add(x)), new Promise((r) => setTimeout(r, 900))]); } catch (_) { /* system font */ } }
 
-  _resize() { const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight; this.dpr = Math.min(window.devicePixelRatio || 1, 1.5); this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr); this.u = Math.min(this.cw, this.ch) / 100; this.pm = Math.max(this.cw / 40, Math.min(this.cw / 30, this.ch / 20.5)); this.ground = makeGround(this.pm, this.dpr); this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`); }
+  _resize() { const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight; this.u = Math.min(this.cw, this.ch) / 100; this.view.resize(this.cw, this.ch); this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`); }
 
   _bind() {
     const unlock = () => this.sound.unlock();
@@ -120,7 +120,7 @@ class Game {
   showMenu() {
     this._persistFarm(); // bank the session farm before the menu replaces it with a demo
     this.mode = 'menu'; this.layer.replaceChildren(); this.sound.setMode(false);
-    this.f = new Farm({ seed: 1 }); this.fly = []; this.bits = []; this.cam = this._camFor({ x: this.f.me.x, y: this.f.me.y - 3 });
+    this.f = new Farm({ seed: 1 }); this.bits = []; this.view.d.follow(this.f.me.x - 4, this.f.me.y - 4);
     this.layer.append(h('div', { class: 'hf-dim' }, h('div', { class: 'hf-card' },
       h('div', { class: 'hf-logo' }, '🍯 ', I.t('title')), h('div', { class: 'hf-small' }, I.t('how')),
       h('button', { class: 'hf-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, I.t('play')),
@@ -132,7 +132,7 @@ class Game {
     this.voice.say('go');
     this.f = new Farm({ seed: (Date.now() & 0xffff) + 1, easy: this.age <= 3 });
     if (this.save.farm) this.f.applySnapshot(this.save.farm); // the farm you built is still there
-    this.mode = 'play'; this.fx = []; this.fly = []; this.bits = []; this.arrive.clear(); this.cam = this._camFor({ x: this.f.me.x, y: this.f.me.y - 3 });
+    this.mode = 'play'; this.fx = []; this.bits = []; this.view.d.follow(this.f.me.x, this.f.me.y + 1);
     this.layer.replaceChildren(); this.sound.setMode(true);
     this.cashEl = h('span', {}, ''); this.goalEl = h('span', {}, '');
     this.barEl = h('b', { style: 'width:0%' });
@@ -157,15 +157,8 @@ class Game {
     this.raf = requestAnimationFrame(frame);
   }
 
-  _camFor(t) {
-    const hw = this.cw / 2 / this.pm; const hh = this.ch / 2 / this.pm;
-    const shop = (this.u * 14) / this.pm; // the shop buttons cover the bottom strip: let the farm scroll above them
-    const fit = (v, lo, hi) => (lo > hi ? (lo + hi) / 2 : Math.max(lo, Math.min(hi, v)));
-    return { x: fit(t.x, hw, SIZE.w + 0.5 - hw), y: fit(t.y + shop / 2, hh, SIZE.h - hh + shop) };
-  }
-
   /** Small things arcing from one place to another (jars, crates, coins), in world units. */
-  _throw(kind, from, to, n) { for (let i = 0; i < Math.min(n, 6); i++) this.fly.push({ kind, from: { x: from.x, y: from.y }, to, t: -i * 0.07 }); }
+  _throw(kind, from, to, n) { this.view.throw(kind, from, to, n); }
   _spark(x, y, n, cols) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283; const v = 2 + Math.random() * 4; this.bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, t: 0, col: cols[i % cols.length] }); } }
   _nearestHive() { const me = this.f.me; return this.f.hives.filter((h) => h.open).sort((a, b) => Math.hypot(a.x - me.x, a.y - me.y) - Math.hypot(b.x - me.x, b.y - me.y))[0]; }
 
@@ -184,18 +177,15 @@ class Game {
         default: break;
       }
     }
-    if (me.vx || me.vy) { this.dust -= dt; if (this.dust <= 0) { this.dust = 0.12; this.bits.push({ x: me.x - me.face * 0.4, y: me.y + 1, vx: -me.vx * 0.08, vy: -0.6, t: 0.25, col: 'rgba(255,245,215,.85)', big: true }); } }
     for (const b of this.bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; if (!b.big) b.vy += 9 * dt; }
     this.bits = this.bits.filter((b) => b.t < 0.7);
-    for (const o of this.fly) o.t += dt;
-    this.fly = this.fly.filter((o) => o.t < 0.35);
     this.cashEl.textContent = `💵 ${I.num(f.cash)}`;
     this.goalEl.textContent = `🍯 ${I.num(f.earned)}/${I.num(f.goal)}`;
     this.barEl.style.width = `${Math.min(100, (f.earned / f.goal) * 100)}%`;
     const info = { hive: [f.hiveCost()], bag: [f.bagCost()], conveyor: [f.conveyor ? null : CONVEYOR_COST], machine2: [f.machine2.open ? null : MACHINE2_COST] };
     for (const k of Object.keys(this.items)) { const c = info[k][0]; const it = this.items[k]; it.cost.textContent = c === null ? '✓' : `💵 ${I.num(c)}`; it.b.classList.toggle('can', c !== null && f.cash >= c); it.b.classList.toggle('done', c === null); }
     // lean the view a third of the way toward where the arrow points, so the target is on screen
-    const goal = nextGoal(f) || me; const c = this._camFor({ x: me.x + (goal.x - me.x) * 0.35, y: me.y + (goal.y - me.y) * 0.35 }); this.cam.x += (c.x - this.cam.x) * Math.min(1, dt * 5); this.cam.y += (c.y - this.cam.y) * Math.min(1, dt * 5);
+    const goal = nextGoal(f) || me; this.view.d.follow(me.x + (goal.x - me.x) * 0.3, me.y + (goal.y - me.y) * 0.3 + 1, Math.min(1, dt * 5));
     for (const x of this.fx) x.t += dt;
     this.fx = this.fx.filter((x) => x.t < 1);
   }
@@ -211,64 +201,41 @@ class Game {
       h('button', { class: 'hf-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
   }
 
-  _sx(x) { return this.cw / 2 + (x - this.cam.x) * this.pm; }
-  _sy(y) { return this.ch / 2 + (y - this.cam.y) * this.pm; }
-
   _draw() {
-    const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const W = this.cw; const H = this.ch; const pm = this.pm; const f = this.f; const t = this.clock;
-    g.fillStyle = '#7cc94e'; g.fillRect(0, 0, W, H);
+    const d = this.view.d; const g = d.g; const W = this.cw; const H = this.ch; const u = this.u; const f = this.f; const t = this.clock;
+    const dt = Math.min(0.05, t - (this.drawn ?? t)); this.drawn = t;
     if (!f) return;
-    g.drawImage(this.ground, this._sx(0), this._sy(0), SIZE.w * pm, SIZE.h * pm);
-    const at = (p) => [this._sx(p.x), this._sy(p.y)];
-    if (f.conveyor) drawConveyor(g, this._sx(15.5), this._sy(8.6), pm, t);
-    f.hives.forEach((hv) => {
-      if (hv.open) { drawHive(g, ...at(hv), pm, t, hv.jars, hv.x + hv.y); return; }
-      this._locked(g, ...at(hv), pm);
+    this.view.update(f, t, dt);
+    d.render();
+    g.clearRect(0, 0, W, H);
+    g.textAlign = 'center'; g.lineJoin = 'round';
+    const label = (text, x, y, up, size, fill = '#5a2a00', line = '#fff') => { const [sx, sy] = d.screen(x, y, up); g.font = `900 ${size}px Tajawal, system-ui`; g.lineWidth = size * 0.24; g.strokeStyle = line; g.fillStyle = fill; g.strokeText(text, sx, sy); g.fillText(text, sx, sy); };
+    f.hives.forEach((hv) => { if (!hv.open) label('🔒', hv.x, hv.y, 0.8, u * 6); });
+    if (!f.machine2.open) label('🔒', SPOTS.machine2.x, SPOTS.machine2.y, 0.8, u * 6);
+    if (f.cashPile > 0) label(`${I.num(f.cashPile)} ${CUR()}`, SPOTS.cash.x, SPOTS.cash.y, 1.6, u * 4.4);
+    // a bar over each waiting customer: how long they will still wait
+    f.customers.forEach((c) => {
+      const p = this.view.people.get(c.id); if (!p) return;
+      const [x, y] = d.screen(p.position.x, p.position.z, 3); const w = u * 9; const k = Math.max(0, c.patience / c.max);
+      g.fillStyle = 'rgba(40,20,0,.55)'; g.beginPath(); g.roundRect(x - w / 2, y, w, u * 1.6, u); g.fill();
+      g.fillStyle = k > 0.5 ? '#5ad86a' : k > 0.22 ? '#ffc21a' : '#ff5a4a'; g.beginPath(); g.roundRect(x - w / 2, y, w * k, u * 1.6, u); g.fill();
     });
-    drawMachine(g, ...at(SPOTS.machine), pm, t, f.machine);
-    if (f.machine2.open) drawMachine(g, ...at(SPOTS.machine2), pm, t, f.machine2); else this._locked(g, ...at(SPOTS.machine2), pm);
-    drawCounter(g, ...at(SPOTS.counter), pm);
-    drawCashSpot(g, ...at(SPOTS.cash), pm, t, f.cashPile);
-    if (f.cashPile > 0) { g.font = `900 ${pm * 0.9}px Tajawal, system-ui`; g.textAlign = 'center'; g.fillStyle = '#5a2a00'; g.strokeStyle = '#fff'; g.lineWidth = pm * 0.22; const txt = `${I.num(f.cashPile)} ${CUR()}`; g.strokeText(txt, this._sx(SPOTS.cash.x), this._sy(SPOTS.cash.y + 2.2)); g.fillText(txt, this._sx(SPOTS.cash.x), this._sy(SPOTS.cash.y + 2.2)); }
-    // customers walk up from the road into their place in the queue
-    f.customers.forEach((c, i) => {
-      if (!this.arrive.has(c.id)) this.arrive.set(c.id, { x: SPOTS.counter.x + 5, y: SPOTS.counter.y + 6 });
-      const a = this.arrive.get(c.id);
-      a.x += (SPOTS.counter.x + 3.3 - a.x) * 0.06; a.y += (SPOTS.counter.y - 3.6 + i * 2.6 - a.y) * 0.06;
-      drawCustomer(g, ...at(a), pm, t, c, i);
-    });
-    drawFarmer(g, ...at(f.me), pm, t, f.me, this.girl);
-    for (const o of this.fly) {
-      if (o.t < 0) continue;
-      const k = Math.min(1, o.t / 0.35);
-      const x = this._sx(o.from.x + (o.to.x - o.from.x) * k); const y = this._sy(o.from.y + (o.to.y - o.from.y) * k) - Math.sin(k * Math.PI) * pm * 2;
-      if (o.kind === 'jar') drawJar(g, x, y, pm); else if (o.kind === 'crate') drawCrate(g, x, y, pm); else { g.fillStyle = '#ffcf1a'; g.strokeStyle = '#a87808'; g.lineWidth = pm * 0.08; g.beginPath(); g.arc(x, y, pm * 0.32, 0, 6.3); g.fill(); g.stroke(); }
-    }
-    for (const b of this.bits) { g.globalAlpha = Math.max(0, 1 - b.t / 0.7); g.fillStyle = b.col; g.beginPath(); g.arc(this._sx(b.x), this._sy(b.y), pm * (b.big ? 0.15 + b.t * 0.4 : 0.14), 0, 6.3); g.fill(); }
+    for (const b of this.bits) { const [x, y] = d.screen(b.x, b.y, 1.2); g.globalAlpha = Math.max(0, 1 - b.t / 0.7); g.fillStyle = b.col; g.beginPath(); g.arc(x, y, u * 0.9, 0, 6.3); g.fill(); }
     g.globalAlpha = 1;
     if (this.mode === 'play') {
       const goal = nextGoal(f);
       if (goal && Math.hypot(goal.x - f.me.x, goal.y - f.me.y) > 2.4) {
-        const gx = this._sx(goal.x); const gy = this._sy(goal.y - (goal.kind === 'counter' ? 3.3 : 2));
-        // off screen: hold the arrow at the edge nearest the target
-        drawArrow(g, Math.max(pm * 1.2, Math.min(W - pm * 1.2, gx)), Math.max(pm * 2.4, Math.min(H - this.u * 20, gy)), pm, t);
+        const [gx, gy] = d.screen(goal.x, goal.y, goal.kind === 'counter' ? 4.4 : 3); // off screen: held at the nearest edge
+        drawArrow(g, Math.max(u * 6, Math.min(W - u * 6, gx)), Math.max(u * 24, Math.min(H - u * 22, gy)), u * 4.6, t);
       }
     }
-    g.textAlign = 'center'; g.font = `900 ${this.u * 4.6}px Tajawal, system-ui`;
-    for (const x of this.fx) { g.globalAlpha = 1 - x.t; g.fillStyle = '#fff'; g.strokeStyle = 'rgba(80,40,0,.9)'; g.lineWidth = this.u * 0.9; const tx = this._sx(x.x); const ty = this._sy(x.y) - x.t * pm * 2; g.strokeText(x.text, tx, ty); g.fillText(x.text, tx, ty); }
+    for (const x of this.fx) { g.globalAlpha = 1 - x.t; label(x.text, x.x, x.y, 2 + x.t * 2, u * 4.6, '#fff', 'rgba(80,40,0,.9)'); }
     g.globalAlpha = 1;
-    if (this.joy) { const r = this.cv.getBoundingClientRect(); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = this.u * 0.6; g.beginPath(); g.arc(this.joy.x0 - r.left, this.joy.y0 - r.top, this.u * 9, 0, 6.3); g.stroke(); g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(this.joy.x - r.left, this.joy.y - r.top, this.u * 3.2, 0, 6.3); g.fill(); }
-  }
-
-  _locked(g, x, y, pm) {
-    g.fillStyle = 'rgba(70,45,10,.28)'; g.beginPath(); g.ellipse(x, y + pm * 0.4, pm * 1.5, pm, 0, 0, 6.3); g.fill();
-    g.setLineDash([pm * 0.3, pm * 0.25]); g.strokeStyle = '#fff'; g.lineWidth = pm * 0.1; g.stroke(); g.setLineDash([]);
-    g.font = `900 ${pm}px system-ui`; g.textAlign = 'center'; g.fillStyle = '#fff'; g.fillText('🔒', x, y + pm * 0.75);
+    if (this.joy) { const r = this.cv.getBoundingClientRect(); g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = u * 0.6; g.beginPath(); g.arc(this.joy.x0 - r.left, this.joy.y0 - r.top, u * 9, 0, 6.3); g.stroke(); g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(this.joy.x - r.left, this.joy.y - r.top, u * 3.2, 0, 6.3); g.fill(); }
   }
 
   pause() { this.sound.suspend(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); this.view.dispose(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.root.remove(); }
 }
 
 void HIVE_COST; void BAG_COST;

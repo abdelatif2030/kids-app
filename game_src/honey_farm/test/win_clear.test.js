@@ -12,6 +12,7 @@
 // _won() directly.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
 import { SPOTS, GOAL } from '../src/sim.js';
 
 class FakeStyle {
@@ -78,6 +79,10 @@ globalThis.requestAnimationFrame = () => 0;
 globalThis.cancelAnimationFrame = () => {};
 globalThis.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
 globalThis.FontFace = class { constructor() {} load() { return Promise.resolve(this); } };
+
+// The 3D view needs WebGL: this test is about saving, so the view is swapped for a quiet one.
+const QUIET_VIEW = `export class View { constructor() { this.canvas = globalThis.document.createElement('canvas'); this.d = { follow() {}, screen: () => [0, 0], render() {} }; this.people = new Map(); } resize() {} update() {} throw() {} dispose() {} }`;
+registerHooks({ resolve: (spec, ctx, next) => (spec === './view.js' ? { url: `data:text/javascript,${encodeURIComponent(QUIET_VIEW)}`, shortCircuit: true } : next(spec, ctx)) });
 
 const { default: api } = await import('../src/main.js');
 
