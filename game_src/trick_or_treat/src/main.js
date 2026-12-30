@@ -65,9 +65,10 @@ class Game {
     this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
-    this.u = Math.min(this.ch / 9.6, this.cw / (this.ch > this.cw ? 13.5 : 17.5));
-    this.gy = this.ch > this.cw ? this.ch * 0.77 : this.ch * 0.5 + 9.6 * this.u * 0.3;
-    this.hx = this.cw * (this.ch > this.cw ? 0.21 : 0.26);
+    // the children are the game: close enough to see their faces and costumes on a phone
+    this.u = Math.min(this.ch / (this.ch > this.cw ? 9.6 : 7.8), this.cw / (this.ch > this.cw ? 10.6 : 15));
+    this.gy = this.ch > this.cw ? this.ch * 0.74 : this.ch * 0.82;
+    this.hx = this.cw * (this.ch > this.cw ? 0.2 : 0.24);
     this.root.style.setProperty('--u', `${Math.min(Math.min(this.cw, this.ch) / 100, 6.2)}px`);
     this.tiles = null; this.skyKey = '';
     clearTimeout(this._rt);
@@ -311,6 +312,8 @@ class Game {
     g.fillStyle = '#6a6a7a'; g.fillRect(0, gy + 0.95 * u, W, 0.3 * u);
     const sg = g.createLinearGradient(0, gy + 1.25 * u, 0, H); sg.addColorStop(0, '#2c2640'); sg.addColorStop(1, '#1c1830'); g.fillStyle = sg; g.fillRect(0, gy + 1.25 * u, W, H);
     g.fillStyle = 'rgba(255,230,160,.55)'; const dash = 4 * u; for (let x = -((hxw * u) % (dash * 2)); x < W; x += dash * 2) g.fillRect(x, gy + 2.6 * u, dash, u * 0.18);
+    // the near side of the street: a grass verge with bushes and little lanterns sliding past in front
+    if (H - gy > 3.4 * u) this._verge(g, hxw, u, gy, W, H);
     // lane objects
     for (const c of s.L.candies) { if (c.got) continue; const x = X(c.x); if (x < -u || x > W + u) continue; const y = gy - c.y * u + Math.sin(this.clock * 4 + c.x) * u * 0.05; this._candy(g, x, y, u, c.x); }
     for (const hd of s.L.hedges) { if (hd.broken) continue; const x = X(hd.x); if (x > -3 * u && x < W + 3 * u) drawHedge(g, hd, x, gy, u, s.kids.length, this.clock); }
@@ -319,7 +322,7 @@ class Game {
       if (z.type === 'pit') drawPit(g, x, gy, u, z.w, this.clock, th);
       else if (z.type === 'sprinkler') drawSprinkler(g, x, gy, u, sprinklerPhase(z, s.t), this.clock);
     }
-    for (const st of s.strays) drawKid(g, this._costumeFor({ c: st.c }), st.c, Math.floor(this.clock * 6) % 2, X(st.x), gy, 1.5 * u, true, Math.sin(this.clock * 8) * 0.1);
+    for (const st of s.strays) drawKid(g, this._costumeFor({ c: st.c }), st.c, Math.floor(this.clock * 6) % 2, X(st.x), gy, 1.9 * u, true, Math.sin(this.clock * 8) * 0.1);
     // crowd + hero
     this._crowd(g, s, X, u, gy);
     for (const z of s.L.hazards) { const x = X(z.x); if (x < -4 * u || x > W + 4 * u) continue; if (z.type === 'dog') drawDog(g, x, gy, u, this.clock, z.on); else if (z.type === 'jack') drawJack(g, x, gy, u, this.clock, z.w); }
@@ -335,6 +338,31 @@ class Game {
     for (const l of this.leaves) { const x = (((l.x * W - this.clock * l.v * W * 0.4 - hxw * u * 0.9 * l.s) % W) + W) % W; const y = ((l.y + this.clock * l.v) % 1) * H; drawLeaf(g, x, y, u * 0.22 * l.s * 1.6, l.r + this.clock * l.s, th.leaf[(l.r | 0) % 3]); }
     if (!this.vig || this.vigKey !== `${W}x${H}`) { const c = document.createElement('canvas'); c.width = Math.ceil(W / 2); c.height = Math.ceil(H / 2); const q = c.getContext('2d'); const vg = q.createRadialGradient(c.width / 2, c.height / 2, Math.min(c.width, c.height) * 0.4, c.width / 2, c.height / 2, Math.max(c.width, c.height) * 0.75); vg.addColorStop(0, 'rgba(10,0,30,0)'); vg.addColorStop(1, 'rgba(10,0,30,.5)'); q.fillStyle = vg; q.fillRect(0, 0, c.width, c.height); this.vig = c; this.vigKey = `${W}x${H}`; }
     g.drawImage(this.vig, 0, 0, W, H);
+  }
+
+  _verge(g, hxw, u, gy, W, H) {
+    const y = gy + 3.9 * u;
+    g.fillStyle = '#24503a'; g.fillRect(0, y, W, H - y);
+    g.fillStyle = '#356a48'; g.fillRect(0, y, W, 0.22 * u);
+    const gap = 3.2 * u; const sc = hxw * u * 1.25; const first = Math.floor(sc / gap) - 1;
+    for (let k = first; k * gap - sc < W + gap; k++) {
+      const x = k * gap - sc; const kind = ((k % 3) + 3) % 3;
+      if (kind === 0) {
+        // a lantern on a post, gently glowing
+        const top = y - 0.55 * u + Math.sin(this.clock * 2 + k) * u * 0.04;
+        const glow = g.createRadialGradient(x, top, 0, x, top, 1.5 * u); glow.addColorStop(0, 'rgba(255,200,90,.55)'); glow.addColorStop(1, 'rgba(255,200,90,0)');
+        g.fillStyle = glow; g.fillRect(x - 1.5 * u, top - 1.5 * u, 3 * u, 3 * u);
+        g.fillStyle = '#2a1a3a'; g.fillRect(x - 0.07 * u, top + 0.35 * u, 0.14 * u, 1.3 * u);
+        g.fillStyle = ['#ffb23a', '#ff6a8a', '#4ad8c8'][((k / 3) % 3 + 3) % 3 | 0]; g.strokeStyle = '#2a1a3a'; g.lineWidth = 0.07 * u;
+        g.beginPath(); g.moveTo(x, top - 0.5 * u); g.lineTo(x + 0.34 * u, top - 0.18 * u); g.lineTo(x + 0.24 * u, top + 0.36 * u); g.lineTo(x - 0.24 * u, top + 0.36 * u); g.lineTo(x - 0.34 * u, top - 0.18 * u); g.closePath(); g.fill(); g.stroke();
+        g.fillStyle = '#fff3b0'; g.fillRect(x - 0.1 * u, top - 0.14 * u, 0.2 * u, 0.36 * u);
+      } else {
+        g.fillStyle = kind === 1 ? '#2f6a44' : '#3a7a4a';
+        for (const [dx, dy, r] of [[-0.6, 0.25, 0.55], [0, 0, 0.75], [0.65, 0.28, 0.5]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, r * u, 0, 6.3); g.fill(); }
+        g.fillStyle = kind === 1 ? '#ffd24a' : '#ff8ab0';
+        for (const [dx, dy] of [[-0.45, 0.1], [0.15, -0.3], [0.6, 0.15]]) { g.beginPath(); g.arc(x + dx * u, y + dy * u, 0.1 * u, 0, 6.3); g.fill(); }
+      }
+    }
   }
 
   _floatDoor(g, x, y, u) {
@@ -367,18 +395,18 @@ class Game {
       const age = s.t - k.born;
       if (age < 0.7) { const p = age / 0.7; wx = k.from + (wx - k.from) * p; wy = Math.sin(p * Math.PI) * 1.4; }
       const sc = 1 - slot.lane * 0.06; const ph = wy > 0.05 ? 2 : Math.floor(this.clock * 11 + i) % 2;
-      drawKid(g, this._costumeFor(k), k.c, ph, X(wx) , gy - wy * u - slot.lane * 0.2 * u, 1.55 * u * sc, false, wy > 0.05 ? -0.08 : 0);
+      drawKid(g, this._costumeFor(k), k.c, ph, X(wx) , gy - wy * u - slot.lane * 0.2 * u, 1.95 * u * sc, false, wy > 0.05 ? -0.08 : 0);
     }
     const blink = hero.invuln > 0 && Math.floor(this.clock * 14) % 2 === 0;
     if (!blink) {
       const wy = hero.y; const ph = wy > 0.05 ? 2 : Math.floor(this.clock * 12) % 2;
       const squash = wy > 0.05 ? 1 + Math.min(0.1, Math.abs(hero.vy) * 0.01) : 1;
       g.save(); g.translate(X(hero.x), gy - wy * u); g.scale(1 / squash, squash); g.translate(-X(hero.x), -(gy - wy * u));
-      drawHero(g, X(hero.x), gy - wy * u, u, heroSpr, 0, ph, wy > 0.05 ? -0.05 : 0, true, this.clock);
+      drawHero(g, X(hero.x), gy - wy * u, u * 1.25, heroSpr, 0, ph, wy > 0.05 ? -0.05 : 0, true, this.clock);
       g.restore();
     }
     // the crowd-size tag floating over the leader (as in the video)
-    { const cx = X(hero.x - 0.8); const cy = gy - 2.35 * u; const txt = I.num(n); g.save(); g.font = `900 ${u * 0.85}px Tajawal, system-ui`; g.textAlign = 'left'; const tw = g.measureText(txt).width + u * 1.5;
+    { const cx = X(hero.x - 0.8); const cy = gy - 2.95 * u; const txt = I.num(n); g.save(); g.font = `900 ${u * 0.85}px Tajawal, system-ui`; g.textAlign = 'left'; const tw = g.measureText(txt).width + u * 1.5;
       g.fillStyle = 'rgba(40,16,70,.92)'; g.strokeStyle = '#ffb040'; g.lineWidth = u * 0.1; g.beginPath(); g.roundRect(cx - tw / 2, cy - u * 0.55, tw, u * 1.1, u * 0.55); g.fill(); g.stroke();
       g.fillStyle = '#fff'; g.textBaseline = 'middle'; g.fillText('👤', cx - tw / 2 + u * 0.3, cy); g.fillText(txt, cx - tw / 2 + u * 1.2, cy + u * 0.02); g.restore(); }
     // shadow
@@ -424,7 +452,8 @@ const CSS = `
 .tt-track b{display:block;height:100%;border-radius:99px;background:#ee7a1c!important}
 .tt-mark{position:absolute;top:50%;width:calc(var(--u)*8);height:calc(var(--u)*8);margin:calc(var(--u)*-4) 0 0 calc(var(--u)*-4);border-radius:50%;background:#7a3a98;border:calc(var(--u)*.5) solid #f3ecdc;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:calc(var(--u)*4.4)}
 .tt-hint{top:calc(var(--u)*34)!important;background:#f3ecdc!important;color:#2a1a3a!important;border:0!important;border-radius:calc(var(--u)*1)!important;white-space:normal!important;text-align:center;font-size:calc(var(--u)*5.6)!important;line-height:1.25;width:78%;padding:calc(var(--u)*3) calc(var(--u)*4)!important;clip-path:polygon(0 4%,6% 0,15% 3%,30% 0,45% 3%,60% 0,75% 3%,90% 0,100% 4%,98% 50%,100% 96%,88% 100%,70% 97%,50% 100%,30% 97%,12% 100%,0 96%,2% 50%);box-shadow:none}
-@media (orientation:landscape){.tt-hint{top:calc(var(--u)*27)!important;width:auto;max-width:62%;font-size:calc(var(--u)*4.4)!important;padding:calc(var(--u)*1.6) calc(var(--u)*4)!important}}
+@media (orientation:landscape){.tt-hud{flex-direction:row;align-items:center;gap:calc(var(--u)*2);left:calc(var(--u)*24);right:calc(var(--u)*3)}.tt-hud .tt-prog{flex:1;order:2;padding:calc(var(--u)*1.2) calc(var(--u)*2.4)}.tt-hud .tt-row{display:contents}.tt-hud .tt-pause{order:3;margin:0}.tt-kids,.tt-cand{font-size:calc(var(--u)*5);min-width:calc(var(--u)*18);padding-block:calc(var(--u)*.8)}.tt-kids{min-width:calc(var(--u)*22)}}
+@media (orientation:landscape){.tt-hint{top:calc(var(--u)*19)!important;width:auto;max-width:62%;font-size:calc(var(--u)*4.4)!important;padding:calc(var(--u)*1.6) calc(var(--u)*4)!important}}
 .tt-card .tt-btn{font-size:calc(var(--u)*4.4);min-height:calc(var(--u)*10.4)}
 .tt-shop{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.4);width:100%}
 .tt-item{font-family:inherit;border:calc(var(--u)*.3) dashed rgba(255,255,255,.6);border-radius:calc(var(--u)*2.4);background:rgba(255,255,255,.1);color:#fff;font-weight:900;padding:calc(var(--u)*.8);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.2);font-size:calc(var(--u)*2.6)}
