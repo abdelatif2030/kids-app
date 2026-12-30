@@ -11,6 +11,8 @@ import { Hunt, LEVELS, AREA, LOOP, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { Child } from '../../cozy_kit/people3d.js';
+import { S as ST, dragonHead, dragonSegment, crystalWalls, shrine, barrel, staff, snowfall, snowTexture, waterTexture } from './scene.js';
 
 const DRAGON_CLIPS = { trick: 3, nitro: 2, charge: 2, win: 2, count: 1 };
 
@@ -90,13 +92,14 @@ function labelTex(text, bg) {
 }
 function sprite(text, bg, s) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTex(text, bg), transparent: true, depthTest: false })); sp.scale.set(2 * s, s, 1); sp.renderOrder = 10; return sp; }
 
-function makeHero(color) {
+function makeHero(color, base, girl, figure) {
   const g = new THREE.Group();
-  g.add(mesh(geo.cyl, M(color), 0, 0.7, 0, 0.7, 1.0, 0.5));
-  g.add(mesh(geo.sphere, M(0xf2c9a0), 0, 1.5, 0, 0.6, 0.6, 0.6));
-  g.add(mesh(geo.cone, M(0x3a6ae8), 0, 2.0, 0, 0.7, 0.8, 0.7));
-  g.add(mesh(geo.cyl, M(0x8a5a2a), 0.5, 0.9, 0.2, 0.08, 1.6, 0.08));
-  g.add(mesh(geo.sphere, M(0x7affff, 0x30a0ff), 0.5, 1.8, 0.2, 0.25, 0.25, 0.25));
+  const kid = new Child(g, { base, girl, figure, height: 2.8, coat: color, tint: color === 0x2a8ae8 ? 0xffffff : 0xc8ffd8 });
+  const st = staff(color === 0x2a8ae8 ? 0x6af0ff : 0x7aff9a); st.position.set(0.75, 0, 0.1); g.add(st);
+  g.userData.kid = kid;
+  // a bright ring on the snow, so a small child always finds themself
+  const halo = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.02, 32), new THREE.MeshBasicMaterial({ color: color === 0x2a8ae8 ? 0xffd23a : 0x6aff9a, transparent: true, opacity: 0.9, depthWrite: false }));
+  halo.rotation.x = -Math.PI / 2; halo.position.y = 0.09; g.add(halo);
   return g;
 }
 
@@ -104,7 +107,7 @@ class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
-    this.age = Number(config.age) || 5;
+    this.age = Number(config.age) || 5; this.girl = config.gender === 'girl';
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
     this.sound = new Sound();
@@ -134,21 +137,29 @@ class Game {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.root.prepend(this.renderer.domElement);
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x9ae8f8);
     this.scene.fog = new THREE.Fog(0xbff4ff, 40, 120);
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.3, 300);
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x5ab8c8, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(-10, 30, 10); this.scene.add(sun);
+    const sun = new THREE.DirectionalLight(0xfff2dd, 2.0); sun.position.set(-14, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+    Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 4, far: 70 }); sun.shadow.bias = -0.001; this.scene.add(sun);
+    this.snow = snowfall(); this.scene.add(this.snow.points);
     // turquoise water and the ice island — dedicated materials so start() can recolour them per hunt
-    this.matWater = new THREE.MeshLambertMaterial({ color: 0x28c8d0, emissive: 0x08484a });
+    this.waterTex = waterTexture();
+    this.matWater = new THREE.MeshStandardMaterial({ color: 0x28c8d0, emissive: 0x08484a, map: this.waterTex, roughness: 0.18, metalness: 0.25 });
     this.matIsland = new THREE.MeshLambertMaterial({ color: 0xe8fbff });
-    this.matTop = new THREE.MeshLambertMaterial({ color: 0xbfeaff });
+    this.matTop = new THREE.MeshStandardMaterial({ color: 0xbfeaff, map: snowTexture(), roughness: 0.75 });
     this.matCone = new THREE.MeshLambertMaterial({ color: 0xd8f4ff });
     this.scene.add(mesh(geo.box, this.matWater, 0, -0.6, 0, 120, 0.2, 120));
     this.scene.add(mesh(geo.box, this.matIsland, 0, -0.1, 0, AREA * 2 + 1, 0.8, AREA * 2 + 1));
-    this.scene.add(mesh(geo.box, this.matTop, 0, 0.31, 0, AREA * 2, 0.04, AREA * 2));
+    const floor = mesh(geo.box, this.matTop, 0, 0.31, 0, AREA * 2, 0.04, AREA * 2); floor.receiveShadow = true; this.scene.add(floor);
+    // a lumpy snow rim so the island's edge is not a sharp box
+    const rim = []; for (let k = 0; k < 4; k++) for (let i = 0; i <= 22; i++) { const t = -AREA + (i / 22) * AREA * 2; const [x, z] = k === 0 ? [t, -AREA] : k === 1 ? [t, AREA] : k === 2 ? [-AREA, t] : [AREA, t]; const r = 0.8 + ((i * 7 + k * 3) % 5) * 0.14; rim.push({ x, y: 0.02, z, sx: r * 1.3, sy: r * 0.7, sz: r * 1.3 }); }
+    const rimMesh = mergedMesh(geo.sphere, ST(0xffffff, { rough: 0.9 }), rim); if (rimMesh) this.scene.add(rimMesh);
     // maze walls are per-level (3 layouts) — built in start() into the dynamic group
     // G4: the 18 distant peaks share one material — bake them into ONE mesh (matCone recolours it per hunt)
     // snow mountains standing on their own ice floes, pines, drifting ice and ripples (every set is one merged mesh)
@@ -229,53 +240,28 @@ class Game {
     this.run = new Hunt({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
     this.mode = 'play'; this.paused = false;
     this.layer.replaceChildren(); this.fxEls = []; this.sound.setMode(true);
-    this._clearDyn();
+    this._clearDyn(); this.cam = null;
     const r = this.run;
     // per-hunt look (Certification Sweep A): recolour sky/fog/water/island/peaks/walls for THIS hunt
-    const look = LEVEL_LOOKS[i] || LEVEL_LOOKS[0];
+    const look = LEVEL_LOOKS[i % LEVEL_LOOKS.length];
     this.scene.background.set(look.sky); this.scene.fog.color.set(look.sky);
     this.matWater.color.set(look.water); this.matWater.emissive.set(look.deep);
     this.matIsland.color.set(look.island); this.matTop.color.set(look.top); this.matCone.color.set(look.cone);
-    // G4: every wall body shares one material and every snow cap another — bake each set into ONE mesh
-    const wallBodies = mergedMesh(geo.box, M(look.wall, 0x104858), r.walls.map((w) => ({ x: w.x, y: 0.9, z: w.z, sx: w.hw * 2, sy: 1.6, sz: w.hd * 2 })));
-    if (wallBodies) this.dynamic.add(wallBodies);
-    const wallCaps = mergedMesh(geo.box, M(0xffffff), r.walls.map((w) => ({ x: w.x, y: 1.75, z: w.z, sx: w.hw * 2 + 0.1, sy: 0.15, sz: w.hd * 2 + 0.1 })));
-    if (wallCaps) this.dynamic.add(wallCaps);
-    this.heroM = makeHero(0x2a8ae8); this.dynamic.add(this.heroM);
+    this.dynamic.add(crystalWalls(r.walls, look.wall));
+    this.heroM = makeHero(0x2a8ae8, this.base, this.girl); this.dynamic.add(this.heroM);
     this.segM = r.segs.map((sg, k) => {
       const g = new THREE.Group();
       const sz = (k === 0 ? 2.2 : 1.7) * r.layout.scale;
-      g.add(mesh(geo.sphere, M(k === 0 ? r.layout.head : r.layout.tint, 0x0a3a4a), 0, 0.9, 0, sz, sz * 0.9, sz));
-      if (k === 0) {
-        // G4: the head's paired gold horns and red eyes share materials — one merged mesh per pair
-        const horns = mergedMesh(geo.cone, M(0xffd23a), [{ x: -0.5, y: 2.1, z: 0, sx: 0.4, sy: 1.0, sz: 0.4 }, { x: 0.5, y: 2.1, z: 0, sx: 0.4, sy: 1.0, sz: 0.4 }]);
-        if (horns) g.add(horns);
-        const eyes = mergedMesh(geo.sphere, M(0xff2a2a, 0xff0000), [{ x: -0.5, y: 1.3, z: 1.0, sx: 0.3, sy: 0.3, sz: 0.3 }, { x: 0.5, y: 1.3, z: 1.0, sx: 0.3, sy: 0.3, sz: 0.3 }]);
-        if (eyes) g.add(eyes);
-        g.add(mesh(geo.sphere, M(0xe8fbff), 0, 1.5, 0, sz * 0.7, sz * 0.4, sz * 0.7));
-      } else {
-        // G4: the white crest (cap sphere + spike) shares one material — bake both into one mesh
-        const crestParts = [];
-        for (const [ug, p] of [[geo.sphere, { x: 0, y: 1.5, z: 0, sx: sz * 0.7, sy: sz * 0.4, sz: sz * 0.7 }], [geo.cone, { x: 0, y: 2.0, z: 0, sx: 0.5, sy: 0.9, sz: 0.5 }]]) {
-          let gg = ug.clone();
-          if (gg.index) gg = gg.toNonIndexed();
-          gg.applyMatrix4(new THREE.Matrix4().compose(new THREE.Vector3(p.x, p.y, p.z), new THREE.Quaternion(), new THREE.Vector3(p.sx, p.sy, p.sz)));
-          crestParts.push(gg);
-        }
-        const crest = mergeGeometries(crestParts, false);
-        crestParts.forEach((gg) => gg.dispose());
-        if (crest) g.add(new THREE.Mesh(crest, M(0xe8fbff)));
-      }
-      g.userData.label = sprite(String(Math.ceil(sg.hp)), '#1a5a88', 0.9); g.userData.label.position.y = 3.2; g.add(g.userData.label); g.userData.hp = Math.ceil(sg.hp);
+      g.add(k === 0 ? dragonHead(r.layout.head, sz) : dragonSegment(r.layout.tint, sz, k, k === r.segs.length - 1));
+      g.userData.label = sprite(String(Math.ceil(sg.hp)), '#1a5a88', 0.62); g.userData.label.position.y = 3.2; g.add(g.userData.label); g.userData.hp = Math.ceil(sg.hp);
       this.dynamic.add(g); return g;
     });
     for (const sh of r.shrines) {
-      const g = new THREE.Group();
-      g.add(mesh(geo.box, M(0x9aa8c8), 0, 0.5, 0, 1.6, 1.0, 1.6), mesh(geo.box, M(0xc8d4f0), 0, 1.5, 0, 1.1, 1.4, 1.1), mesh(geo.sphere, M(sh.kind === 'ally' ? 0x5af08a : sh.kind === 'frost' ? 0x8fe0ff : 0xffd23a, sh.kind === 'ally' ? 0x1a8a3a : 0x8a6a00), 0, 2.5, 0, 0.7, 0.7, 0.7));
+      const g = shrine(sh.kind);
       g.userData.label = sprite(String(Math.ceil(sh.hp)), '#3a3a98', 0.9); g.userData.label.position.y = 3.6; g.add(g.userData.label); g.userData.hp = Math.ceil(sh.hp);
       g.position.set(sh.x, 0.3, sh.z); this.dynamic.add(g); this.shrineM.set(sh.id, g);
     }
-    for (const b of r.barrels) { const g = new THREE.Group(); g.add(mesh(geo.cyl, M(0xe8452a, 0x601000), 0, 0.7, 0, 0.9, 1.1, 0.9), mesh(geo.box, M(0xffd23a), 0, 0.7, 0.46, 0.5, 0.5, 0.04)); this.dynamic.add(g); this.barrelM.set(b.id, g); }
+    for (const b of r.barrels) { const g = barrel(); this.dynamic.add(g); this.barrelM.set(b.id, g); }
     this.timeEl = h('span', {}, ''); this.leftEl = h('span', {}, ''); this.allyEl = h('span', {}, '');
     this.barEl = h('b', { style: 'width:100%' });
     const back = h('button', { class: 'id-round', 'aria-label': I.t('menu'), onclick: () => this.showMenu() }, '☰');
@@ -348,11 +334,16 @@ class Game {
         const hp = Math.ceil(sg.hp);
         if (g.userData.hp !== hp) { g.userData.hp = hp; g.userData.label.material.map = labelTex(String(hp), '#1a5a88'); g.userData.label.material.needsUpdate = true; }
         g.position.y = Math.sin(this.clock * 3 + k * 0.7) * 0.15;
+        // numbers only on the head and the pieces near the child, so the dragon itself is seen
+        g.userData.label.visible = k === 0 || Math.hypot(sg.x - r.hero.x, sg.z - r.hero.z) < 7.5;
       });
       for (const sh of r.shrines) { const g = this.shrineM.get(sh.id); g.visible = !sh.dead; if (!sh.dead) { const hp = Math.ceil(sh.hp); if (g.userData.hp !== hp) { g.userData.hp = hp; g.userData.label.material.map = labelTex(String(hp), '#3a3a98'); g.userData.label.material.needsUpdate = true; } } }
       for (const b of r.barrels) { const g = this.barrelM.get(b.id); g.visible = !b.dead; g.position.set(b.x, 0.3, b.z); }
       this.heroM.position.set(r.hero.x, 0.3, r.hero.z); this.heroM.rotation.y = -r.hero.face + Math.PI / 2;
-      while (this.allyM.length < r.allies) { const a = makeHero(0x5af08a); a.scale.setScalar(0.85); this.dynamic.add(a); this.allyM.push(a); }
+      const walking = Math.hypot(r.hero.x - (this.hx ?? r.hero.x), r.hero.z - (this.hz ?? r.hero.z)) > 0.004; this.hx = r.hero.x; this.hz = r.hero.z;
+      for (const a of [this.heroM, ...this.allyM]) { const kid = a.userData.kid; kid.play(this.mode === 'result' ? 'Cheer' : walking ? 'Running_A' : 'Idle'); kid.update(dt, this.clock); }
+      for (const g of this.shrineM.values()) g.userData.gem.rotation.y = this.clock * 1.6;
+      while (this.allyM.length < r.allies) { const a = makeHero(0x5af08a, this.base, !this.girl, this.allyM.length % 2 ? 'boy' : undefined); a.scale.setScalar(0.85); this.dynamic.add(a); this.allyM.push(a); }
       this.allyM.forEach((a, k) => { const t = r.trail[Math.min(r.trail.length - 1, (k + 1) * 14)]; if (t) a.position.set(t.x, 0.3, t.z); });
       const m = _tmpMat; let n = 0;
       for (const b of r.bullets) { if (n >= 200) break; m.makeTranslation(b.x, 1.2, b.z); this.bulletMesh.setMatrixAt(n++, m); }
@@ -362,9 +353,13 @@ class Game {
       for (const bl of this.blastM) { if (!bl.m) { bl.m = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0xffa02a, transparent: true, opacity: 0.8 }), bl.x, 1, bl.z, 1, 1, 1); this.dynamic.add(bl.m); } bl.t += dt; const k = bl.t / 0.5; bl.m.scale.setScalar(1 + k * 9); bl.m.material.opacity = Math.max(0, 0.8 - k); }
       this.blastM = this.blastM.filter((bl) => { if (bl.t > 0.5) { this.dynamic.remove(bl.m); bl.m.material.dispose(); return false; } return true; });
     }
+    this.snow.update(dt, this.clock); this.waterTex.offset.set((this.clock * 0.012) % 1, (this.clock * 0.007) % 1);
     // camera looks down at the island at a slant
-    const k = this.cw < this.ch ? 1.35 : 1;
-    this.camera.position.set(0, 24 * k, 17 * k); this.camera.lookAt(0, 0, 1.5);
+    const k = this.cw < this.ch ? 1.1 : 0.8;
+    // close behind the child, sliding with them, so the child and the dragon are big enough to see
+    const tx = r ? r.hero.x * 0.72 : 0; const tz = r ? r.hero.z * 0.62 : 0; const e = this.cam ? Math.min(1, dt * 3.5) : 1;
+    this.cam = this.cam || { x: tx, z: tz }; this.cam.x += (tx - this.cam.x) * e; this.cam.z += (tz - this.cam.z) * e;
+    this.camera.position.set(this.cam.x, 22 * k, 15.5 * k + this.cam.z); this.camera.lookAt(this.cam.x, 0, this.cam.z + 0.5);
     this.renderer.render(this.scene, this.camera);
     this._floaters();
   }
