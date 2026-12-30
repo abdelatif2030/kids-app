@@ -7,6 +7,12 @@ export const LEVELS = [
   { id: 'canyon', ar: 'ممر الصحرا', en: 'Desert canyon', len: 840, bends: 1.5, rocks: 22, seed: 43, pace: 16.2 },
   { id: 'night', ar: 'ليلة الفوانيس', en: 'Lantern night', len: 880, bends: 1.55, rocks: 24, seed: 59, pace: 16.4 },
   { id: 'cup', ar: 'كأس النيل', en: 'Nile Cup', len: 1000, bends: 1.7, rocks: 28, seed: 71, pace: 16.8 },
+  { id: 'mist', ar: 'فجر الأحراش', en: 'Misty dawn', len: 900, bends: 1.9, rocks: 22, seed: 83, pace: 16.4 },
+  { id: 'delta', ar: 'ترعة الدلتا', en: 'Green delta', len: 940, bends: 2.0, rocks: 24, seed: 97, pace: 16.6 },
+  { id: 'noon', ar: 'ضهرية النيل', en: 'Noon sails', len: 1040, bends: 1.4, rocks: 34, seed: 103, pace: 16.9 },
+  { id: 'storm', ar: 'قبل العاصفة', en: 'Before the storm', len: 1000, bends: 2.1, rocks: 32, seed: 109, pace: 16.8 },
+  { id: 'red', ar: 'الغروب الأحمر', en: 'Red evening', len: 1080, bends: 1.8, rocks: 36, seed: 131, pace: 17.0 },
+  { id: 'moulid', ar: 'ليلة المولد', en: 'Festival night', len: 1150, bends: 2.0, rocks: 34, seed: 149, pace: 17.1 },
 ];
 
 export function random(seed) {

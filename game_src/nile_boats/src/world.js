@@ -9,8 +9,8 @@ import { HALF, centre } from './sim.js';
 
 export const LOOKS = [
   // papyrus marsh, golden afternoon
-  { top: 0x5a86b4, mid: 0xc8c4a8, horizon: 0xf0d8a0, sun: 0xffd890, sunDir: [-0.2, 0.2, 0.96], lightDir: [-0.5, 0.5, 0.7], sunLight: 0xffd49a, sunPower: 2.8, hemi: [0xd8dcf0, 0x5a5a30, 0.95], clouds: 0.4, cloudColor: 0xffecc8,
-    water: 0x3a5a3a, bank: [0x6a7a34, 0x8a7a48], reeds: 1, palms: 0.3, fog: [50, 280], grade: { tint: 0xfff2dc, saturation: 1.1, strength: 0.55, exposure: 0.98, rays: 0.9, threshold: 1.2 } },
+  { reed: 0xd8bc70, glow: 0x4a3408, top: 0x7a98b0, mid: 0xc4bca4, horizon: 0xecd8a8, sun: 0xffd890, sunDir: [-0.2, 0.2, 0.96], lightDir: [-0.5, 0.5, 0.7], sunLight: 0xffd49a, sunPower: 2.8, hemi: [0xd8dcf0, 0x5a5a30, 0.95], clouds: 0.4, cloudColor: 0xffecc8,
+    water: 0x5a6660, bank: [0x8a7c3c, 0x9a8450], reeds: 1, palms: 0.3, fog: [50, 280], grade: { tint: 0xfff2dc, saturation: 1.1, strength: 0.55, exposure: 0.98, rays: 0.9, threshold: 1.2 } },
   // the Nile and its palms, clear morning
   { top: 0x2a78d0, mid: 0x8cc8f0, horizon: 0xdceef4, sun: 0xfff4d8, sunDir: [0.3, 0.45, 0.84], lightDir: [0.5, 0.65, 0.3], sunLight: 0xfff0d8, sunPower: 3.0, hemi: [0xd0e8ff, 0x6a7a40, 1.0], clouds: 0.45, cloudColor: 0xffffff,
     water: 0x1a5a7a, bank: [0x4a8a3a, 0xc8b078], reeds: 0.3, palms: 1, huts: 1, fog: [70, 320], grade: { tint: 0xfffaf0, saturation: 1.12, strength: 0.4, exposure: 0.92, rays: 0.3, threshold: 1.35 } },
@@ -26,13 +26,31 @@ export const LOOKS = [
   // the cup, sunset by the pyramids
   { top: 0x2c3a80, mid: 0xd07888, horizon: 0xffb060, sun: 0xffa050, sunDir: [-0.12, 0.1, 0.98], lightDir: [-0.5, 0.34, 0.8], sunLight: 0xffaa70, sunPower: 2.7, hemi: [0xb8a8e8, 0x6a5040, 1.0], clouds: 0.5, cloudColor: 0xff9a88, stars: 0.3,
     water: 0x1a3a5a, bank: [0x5a7a34, 0xc08a50], reeds: 0.25, palms: 0.8, pyramids: 1, sails: 1, fog: [60, 340], grade: { tint: 0xfff0ea, saturation: 1.12, strength: 0.65, exposure: 0.95, rays: 0.95, threshold: 1.2 } },
+  // a misty dawn in the reeds
+  { reed: 0xc8c4a0, glow: 0x2a2818, top: 0x8a9ab8, mid: 0xc8c8d0, horizon: 0xe8e0dc, sun: 0xfff0d8, sunDir: [0.15, 0.14, 0.97], lightDir: [0.4, 0.45, 0.7], sunLight: 0xffe8d8, sunPower: 1.7, hemi: [0xe0e4f0, 0x6a6a58, 1.2], clouds: 0.7, cloudColor: 0xf4ecec,
+    water: 0x7a8488, bank: [0x7a8458, 0x9a9070], reeds: 1, palms: 0.25, fog: [16, 140], grade: { tint: 0xf6f4ff, saturation: 0.95, strength: 0.7, exposure: 0.92, rays: 0.6, threshold: 1.35 } },
+  // the green delta, fields and villages
+  { reed: 0x88b848, glow: 0x14280a, top: 0x1a70d0, mid: 0x78bcf0, horizon: 0xd0ecfc, sun: 0xfffce8, sunDir: [-0.35, 0.55, 0.75], lightDir: [-0.5, 0.7, 0.3], sunLight: 0xfff6e4, sunPower: 3.0, hemi: [0xc8e4ff, 0x4a7a28, 1.0], clouds: 0.6, cloudColor: 0xffffff,
+    water: 0x2a6a68, bank: [0x3a9a34, 0x7aa848], reeds: 0.5, palms: 0.8, huts: 1, fog: [90, 380], grade: { tint: 0xfcfff6, saturation: 1.18, strength: 0.35, exposure: 0.9, rays: 0.25, threshold: 1.4 } },
+  // noon on the wide Nile, white sails
+  { top: 0x0e5cc8, mid: 0x4aa4ee, horizon: 0xbce4f8, sun: 0xffffff, sunDir: [0.2, 0.75, 0.62], lightDir: [0.35, 0.85, 0.2], sunLight: 0xffffff, sunPower: 3.1, hemi: [0xc0e0ff, 0x9a8a60, 1.0], clouds: 0.35, cloudColor: 0xffffff,
+    water: 0x0c5a9a, bank: [0x5a9a3a, 0xe0c488], reeds: 0.15, palms: 1, sails: 1, granite: 1, fog: [100, 420], grade: { tint: 0xf8fcff, saturation: 1.2, strength: 0.3, exposure: 0.86, rays: 0.2, threshold: 1.45 } },
+  // before the storm
+  { reed: 0x8a9468, glow: 0x14180a, top: 0x3a4454, mid: 0x68747e, horizon: 0x9aa4a4, sun: 0xd8e0e8, sunDir: [-0.3, 0.3, 0.9], lightDir: [-0.45, 0.6, 0.5], sunLight: 0xc8d4e0, sunPower: 1.3, hemi: [0xb8c4d0, 0x3a4438, 1.2], clouds: 0.95, cloudColor: 0x8a94a0,
+    water: 0x2a3a40, bank: [0x3a5030, 0x6a6448], reeds: 0.8, palms: 0.6, fog: [30, 220], grade: { tint: 0xeef4f8, saturation: 0.9, strength: 0.4, exposure: 1.0, rays: 0, threshold: 1.3 } },
+  // a red evening in the granite
+  { top: 0x3a2a6a, mid: 0xc85060, horizon: 0xff8a48, sun: 0xff7a40, sunDir: [0.18, 0.08, 0.98], lightDir: [0.5, 0.3, 0.8], sunLight: 0xff8a58, sunPower: 2.8, hemi: [0xc090c0, 0x6a3a30, 1.0], clouds: 0.55, cloudColor: 0xff7058,
+    water: 0x401a3a, bank: [0xa85a40, 0x8a4434], granite: 1, palms: 0.5, sails: 1, fog: [60, 320], grade: { tint: 0xfff0ea, saturation: 1.18, strength: 0.75, exposure: 0.92, rays: 1.0, threshold: 1.15 } },
+  // the moulid: a festival night on the water
+  { reed: 0x6a78a0, top: 0x12062a, mid: 0x38145a, horizon: 0x8a2a6a, sun: 0xffc0e8, sunDir: [0.25, 0.35, 0.9], lightDir: [0.4, 0.7, 0.4], sunLight: 0xd090ff, sunPower: 1.5, hemi: [0x9a68d8, 0x281438, 1.2], clouds: 0.3, cloudColor: 0x9a3a8a, stars: 1,
+    water: 0x1a0a34, bank: [0x2a2040, 0x3a2440], reeds: 0.3, palms: 0.9, huts: 1, lanterns: 1, sails: 1, pyramids: 1, fog: [50, 300], grade: { tint: 0xfff0ff, saturation: 1.18, strength: 1.0, exposure: 1.05, rays: 0, threshold: 0.95 } },
 ];
 
 /** A papyrus clump: thin stems with feathery heads, one geometry. */
 function papyrus(lite) {
   const parts = [];
   for (let i = 0; i < (lite ? 5 : 8); i++) {
-    const h = 1.8 + rnd(i, 1) * 1.6, x = (rnd(i, 2) - 0.5) * 1.3, z = (rnd(i, 3) - 0.5) * 1.3, lean = (rnd(i, 4) - 0.5) * 0.35;
+    const h = 2.4 + rnd(i, 1) * 2.2, x = (rnd(i, 2) - 0.5) * 1.3, z = (rnd(i, 3) - 0.5) * 1.3, lean = (rnd(i, 4) - 0.5) * 0.35;
     const stem = new THREE.CylinderGeometry(0.018, 0.045, h, 4, 1, true).translate(0, h / 2, 0).rotateZ(lean).translate(x, 0, z);
     parts.push(stem);
     const tx = x - Math.sin(lean) * h, ty = Math.cos(lean) * h;
@@ -91,9 +109,9 @@ export function buildWorld(renderer, scene, river, { lite }) {
 
   if (look.reeds) { // thick walls of papyrus at the water's edge; they glow a little, as if the sun came through
     const geo = papyrus(lite);
-    const mat = std({ color: 0xb8c060, roughness: 0.8, side: THREE.DoubleSide, emissive: look.stars === 1 ? 0x101c10 : 0x3a3408 });
+    const mat = std({ color: look.reed || 0xb8c060, roughness: 0.8, side: THREE.DoubleSide, emissive: look.stars === 1 ? 0x101c10 : look.glow || 0x3a3408 });
     const items = [];
-    for (let z = -30; z < end; z += (lite ? 2.6 : 1.7) / look.reeds) for (const s of [-1, 1]) {
+    for (let z = -30; z < end; z += (lite ? 2.0 : 1.3) / look.reeds) for (const s of [-1, 1]) {
       const off = s * (EDGE - 0.6 + rnd(z, s + 3) * 4.5), k = 0.8 + rnd(z, s + 5) * 0.8;
       items.push([centre(level, z) + off, -0.1, z + rnd(s, z) * 1.5, k, k, k, rnd(z, s + 6) * 6, 0.75 + rnd(z, s + 7) * 0.45]);
     }

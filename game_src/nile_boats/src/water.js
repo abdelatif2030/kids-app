@@ -40,11 +40,11 @@ function foamTexture() {
   const c = document.createElement('canvas'); c.width = 64; c.height = 128;
   const g = c.getContext('2d'), img = g.createImageData(64, 128);
   for (let y = 0; y < 128; y++) for (let x = 0; x < 64; x++) {
-    const u = x / 63, edge = Math.max(0, 1 - Math.abs(Math.abs(u - 0.5) - 0.36) / 0.14), mid = Math.max(0, 1 - Math.abs(u - 0.5) / 0.2) * 0.7;
+    const u = x / 63, edge = Math.max(0, 1 - Math.abs(Math.abs(u - 0.5) - 0.38) / 0.12), mid = Math.max(0, 1 - Math.abs(u - 0.5) / 0.2) * 0.7;
     const n = fbm(x / 64, y / 128, 9, 3);
     const k = (y * 64 + x) * 4;
     img.data[k] = img.data[k + 1] = img.data[k + 2] = 255;
-    img.data[k + 3] = Math.max(0, Math.min(255, (edge + mid) * (n - 0.3) * 620));
+    img.data[k + 3] = Math.max(0, Math.min(255, (edge * 1.3 + mid) * (n - 0.28) * 640));
   }
   g.putImageData(img, 0, 0);
   const t = new THREE.CanvasTexture(c);
@@ -73,7 +73,7 @@ export function makeWake(scene, tint = 0xffffff) {
       const pts = [{ x, z }, ...trail];
       for (let i = 0; i < N; i++) {
         const p = pts[Math.min(i, pts.length - 1)];
-        const half = 0.55 + i * 0.13, fade = Math.max(0, 1 - i / (N - 1)) * Math.min(1, speed / 9) * 0.95;
+        const half = 0.7 + i * 0.27, fade = Math.max(0, 1 - i / (N - 1)) * Math.min(1, speed / 9) * 0.95;
         pos.set([p.x - half, 0.05, p.z, p.x + half, 0.05, p.z], i * 6);
         const v = (p.z - time * 2) / 6;
         uv.set([0, v, 1, v], i * 4);

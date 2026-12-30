@@ -6,7 +6,7 @@ import { calmMotion } from '../../cozy_kit/motion.js';
 import { makeCine } from '../../cozy_kit/cine.js';
 import { iosKeepAlive } from '../../cozy_kit/ios_audio.js';
 import { LEVELS, makeRiver, startState, step, grade, normalizeSave, centre } from './sim.js';
-import { buildWorld } from './world.js';
+import { buildWorld, LOOKS } from './world.js';
 import { makeBoat, BOATS, PAINTS } from './boats.js';
 import { makeWake } from './water.js';
 import { Sound } from './audio.js';
@@ -28,6 +28,8 @@ const S = {
 };
 const { t, num, setLang, setGirl, getLang } = makeI18n(S);
 const name = (o) => (getLang() === 'en' ? o.en : o.ar);
+/** A level's card wears its own sky and water, so the list already looks like the rivers. */
+const card = (k, chosen) => `background:linear-gradient(180deg,${hex(k.top)},${hex(k.horizon)} 46%,${hex(k.water)} 72%);color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;border:2px solid ${hex(k.sun)}${chosen ? ';outline:3px solid #ffd23a' : ''}`;
 const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 
 /** Water thrown up by the motors. */
@@ -87,7 +89,12 @@ class Game {
     this.layer = h('div', { class: 'nb-layer' });
     this.root.append(h('style', {}, css('nb', '#1f7a9a', '#0e3448') + `
 .nb-root{--u:min(1vmin,6px)}
-.nb-stats{position:absolute;top:max(calc(var(--u)*15),env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:calc(var(--u)*2)}
+.nb-stats{position:absolute;top:max(calc(var(--u)*25),env(safe-area-inset-top));left:0;right:0;display:flex;justify-content:center;gap:calc(var(--u)*2)}
+.nb-film{position:absolute;top:max(calc(var(--u)*15.5),env(safe-area-inset-top));left:calc(var(--u)*4);right:calc(var(--u)*4);display:flex;align-items:center;gap:calc(var(--u)*3);direction:ltr;color:#fff;font:900 calc(var(--u)*5.6) Tajawal,sans-serif;text-shadow:0 2px 5px #000a;pointer-events:none}
+.nb-segs{flex:1;display:flex;gap:calc(var(--u)*.9)}
+.nb-segs i{flex:1;height:calc(var(--u)*1.7);border-radius:9px;background:#ffffff45;box-shadow:0 1px 3px #0006}
+.nb-segs i.on{background:#fff}.nb-segs i.y.on{background:#ffc830}.nb-segs i.r.on{background:#ff5a30}
+.nb-kmh small{font-size:60%;margin-left:.25em;opacity:.85}
 .nb-boost{position:absolute;bottom:max(calc(var(--u)*5),env(safe-area-inset-bottom));right:calc(var(--u)*4);width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;border:calc(var(--u)*.7) solid #fff;color:#fff;font:900 calc(var(--u)*6) Tajawal,sans-serif;background:conic-gradient(#ffb020 calc(var(--f,1)*360deg),#5a4a3a 0);touch-action:none}
 .nb-cars{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.4);width:100%}
 .nb-car{font:900 calc(var(--u)*3.3) Tajawal,sans-serif;color:#fff;border:calc(var(--u)*.45) solid transparent;border-radius:calc(var(--u)*3);background:rgba(0,0,0,.3);padding:calc(var(--u)*1.6) 0;min-height:44px;cursor:pointer}
@@ -146,9 +153,9 @@ class Game {
     this.world = buildWorld(this.renderer, this.scene, this.trail, { lite: this.lite });
     this.cine = makeCine(this.renderer, { lite: this.lite, ...this.world.look.grade });
     const lantern = !!this.world.look.lanterns;
-    this.car = makeBoat({ kind: this.save.car, paint: this.save.paint, number: 142, lite: this.lite, lantern });
+    this.car = makeBoat({ kind: this.save.car, paint: this.save.paint, number: 142, lantern });
     this.scene.add(this.car.root);
-    this.rivals = this.state.rivals.map((q, i) => { const b = makeBoat({ kind: (this.save.car + i + 1) % 4, paint: (this.save.paint + i + 1) % 6, number: [27, 58, 93][i], lite: this.lite, lantern }); this.scene.add(b.root); return b; });
+    this.rivals = this.state.rivals.map((q, i) => { const b = makeBoat({ kind: (this.save.car + i + 1) % 4, paint: (this.save.paint + i + 1) % 6, number: [27, 58, 93][i], lantern }); this.scene.add(b.root); return b; });
     this.wakes = [this.car, ...this.rivals].map(() => makeWake(this.scene, this.world.look.stars === 1 ? 0x9ab4e8 : 0xffffff));
     this.spray = new Spray(this.scene, this.lite ? 220 : 420);
     this.spray.mat.color.set(this.world.look.stars === 1 ? 0xa8c0f0 : 0xf4faff);
@@ -195,7 +202,7 @@ class Game {
         h('div', { class: 'nb-dots' }, PAINTS.map((c, i) => h('button', { class: `nb-dot${this.save.paint === i ? ' on' : ''}`, style: `background:${hex(c)}`, 'aria-label': `colour ${i + 1}`, onclick: () => pick({ paint: i }) }))),
         h('div', { class: 'nb-lvs' }, LEVELS.map((l, i) => {
           const locked = i >= this.save.unlocked;
-          return h('button', { class: `nb-lv${locked ? ' lock' : ''}`, style: i === this.level ? 'outline:3px solid #ffd23a' : '', disabled: locked, onclick: () => { this.level = i; this.showMenu(); } },
+          return h('button', { class: `nb-lv${locked ? ' lock' : ''}`, style: card(LOOKS[i], i === this.level), disabled: locked, onclick: () => { this.level = i; this.showMenu(); } },
             h('i', {}, locked ? '🔒' : num(i + 1)), name(l), h('span', {}, '★'.repeat(this.save.stars[l.id]) || '·'));
         })),
         h('button', { class: 'nb-btn', onclick: () => this.start(this.level) }, t('play')))),
@@ -206,18 +213,20 @@ class Game {
     this.sound.unlock();
     if (index !== this.level || !this.scene || this.state.z > 0) this._build(index);
     this.mode = 'play';
-    const stars = h('span', {}), place = h('span', {});
+    const stars = h('span', {}), place = h('span', {}), speed = h('b', {}, '٠');
+    const segs = Array.from({ length: 13 }, (_, i) => h('i', { class: i >= 11 ? 'r' : i >= 8 ? 'y' : '' }));
     const bar = h('div', { class: 'nb-bar' }, h('b', {}));
     const boost = h('button', { class: 'nb-boost' }, t('boost'));
     const hold = (v) => (e) => { e.preventDefault(); this.input.boost = v; };
     boost.addEventListener('pointerdown', hold(true));
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) boost.addEventListener(ev, hold(false));
-    this.hud = { stars, place, bar: bar.firstChild, boost, shown: -1, at: 0 };
+    this.hud = { stars, place, speed, segs, bar: bar.firstChild, boost, shown: -1, at: 0 };
     const hint = h('div', { class: 'nb-hint show' }, t('hint'));
     setTimeout(() => hint.classList.remove('show'), 3500);
     this._screen(
       h('div', { class: 'nb-top' }, h('button', { class: 'nb-round', 'aria-label': 'pause', onclick: () => this.pause() }, '⏸'), bar, this._soundButton()),
-      h('div', { class: 'nb-stats' }, h('div', { class: 'nb-pill' }, t('place'), ' ', place), h('div', { class: 'nb-pill' }, '★ ', stars)),
+      h('div', { class: 'nb-film' }, h('div', { class: 'nb-p' }, 'P', place), h('div', { class: 'nb-segs' }, segs), h('div', { class: 'nb-kmh' }, speed, h('small', {}, getLang() === 'en' ? 'km/h' : 'كم/س'))),
+      h('div', { class: 'nb-stats' }, h('div', { class: 'nb-pill' }, '★ ', stars)),
       hint, boost,
     );
   }
@@ -267,7 +276,6 @@ class Game {
     boat.root.rotation.set(0, ahead * 0.8 + (q.slide ?? 0) * 0.035, 0);
     boat.body.rotation.z = boat.lean + Math.sin(time * 4.3 + phase) * 0.025 * lift;
     boat.body.rotation.x = -Math.min(0.09, q.v * 0.004) + Math.sin(time * 6.1 + phase) * 0.012 * lift; // the bow lifts with speed
-    boat.flag.rotation.x = Math.sin(time * 9 + phase) * 0.15;
   }
 
   _place(dt, time, snap) {
@@ -317,6 +325,8 @@ class Game {
       if (this.mode === 'play') {
         if (this.hud.shown !== s.stars) { this.hud.shown = s.stars; this.hud.stars.textContent = num(s.stars); }
         if (this.hud.at !== s.place) { this.hud.at = s.place; this.hud.place.textContent = num(s.place); }
+        this.hud.speed.textContent = num(Math.round(s.v * 5.3));
+        const lit = Math.round(s.fuel * 13); this.hud.segs.forEach((e, i) => e.classList.toggle('on', i < lit));
         this.hud.bar.style.width = `${clamp((s.z / this.trail.length) * 100, 0, 100)}%`;
         this.hud.boost.style.setProperty('--f', s.fuel.toFixed(2));
       }

@@ -1,24 +1,29 @@
-// Four outboard river boats of our own: planked hull, seats, a driver in a life jacket, canopy, flag and a number.
+// The river boats, drawn after the owner's reference film: a white planked boat with a coloured band, a little
+// wheelhouse with a dark window and a name board on its roof, a lamp on a post, the number twice on the stern and a big
+// black outboard motor. Four shapes of our own.
 import * as THREE from 'three';
+import { mergeRigid } from '../../cozy_kit/merge_static.js';
 
 export const BOATS = [
-  { ar: 'النسر', en: 'Eagle', len: 4.4, w: 1.9, canopy: true },
-  { ar: 'البلطي', en: 'Bolty', len: 3.9, w: 1.8, canopy: false },
-  { ar: 'الفلاح', en: 'Fellah', len: 5.0, w: 2.1, canopy: true },
-  { ar: 'الشهاب', en: 'Comet', len: 4.6, w: 1.6, canopy: false },
+  { ar: 'النسر', en: 'Eagle', len: 4.6, w: 2.15, cabin: [1.35, 1.15, 1.2] },
+  { ar: 'البلطي', en: 'Bolty', len: 4.1, w: 2.0, cabin: [1.2, 0.95, 1.0] },
+  { ar: 'الفلاح', en: 'Fellah', len: 5.2, w: 2.3, cabin: [1.55, 1.2, 1.7] },
+  { ar: 'الشهاب', en: 'Comet', len: 4.8, w: 1.9, cabin: [1.1, 1.0, 1.25] },
 ];
-export const PAINTS = [0xe8582a, 0x1f7ac8, 0x1f9a6a, 0xd82a4a, 0xf0b020, 0x7a4ac0];
+// hull band and cabin roof
+export const PAINTS = [0xe07a20, 0x1f7ac8, 0x1f9a6a, 0xd82a4a, 0xf0b020, 0x7a4ac0];
 const DIGITS = '٠١٢٣٤٥٦٧٨٩';
 
-/** A hull lofted from cross sections: blunt stern, pointed rising bow. Faces +z. */
+/** A hull lofted from cross sections: square stern, pointed rising bow. Faces +z. */
 function hull(len, w, y0, y1, inset = 0) {
   const pos = [], idx = [], N = 14;
   for (let i = 0; i <= N; i++) {
     const t = i / N;
-    const half = (w / 2 - inset) * (t < 0.55 ? 0.86 + t * 0.25 : Math.max(0.02, 1 - ((t - 0.55) / 0.45) ** 2));
-    const rise = t > 0.6 ? (t - 0.6) ** 2 * 2.6 : 0;
+    const half = (w / 2 - inset) * (t < 0.55 ? 0.88 + t * 0.22 : Math.max(0.02, 1 - ((t - 0.55) / 0.45) ** 2));
+    const rise = t > 0.6 ? (t - 0.6) ** 2 * 2.4 : 0;
     const z = -len / 2 + t * len;
-    pos.push(-half, y1 + rise, z, -half * 0.7, y0 + rise * 1.4, z, half * 0.7, y0 + rise * 1.4, z, half, y1 + rise, z);
+    const k = y0 < 0.2 ? 0.74 : 0.92; // the bottom strake leans in, the upper ones stand nearly straight
+    pos.push(-half, y1 + rise, z, -half * k, y0 + rise * 1.4, z, half * k, y0 + rise * 1.4, z, half, y1 + rise, z);
   }
   for (let i = 0; i < N; i++) for (let k = 0; k < 3; k++) { const a = i * 4 + k, b = a + 1, c = a + 4, d = c + 1; idx.push(a, b, c, b, d, c); }
   idx.push(0, 2, 1, 0, 3, 2); // the stern
@@ -27,57 +32,68 @@ function hull(len, w, y0, y1, inset = 0) {
   g.setIndex(idx);
   const flat = g.toNonIndexed();
   flat.computeVertexNormals();
+  flat.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(flat.attributes.position.count * 2), 2));
   return flat;
 }
 
-function numberPlate(n) {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+function board(text, w, h, bg, fg, font) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
   const g = c.getContext('2d');
-  g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 64);
-  g.fillStyle = '#14203a'; g.font = '900 44px Tajawal, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText(String(n).split('').map((d) => DIGITS[+d]).join(''), 64, 34);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  g.fillStyle = bg; g.fillRect(0, 0, w, h);
+  g.fillStyle = fg; g.font = `900 ${font}px Tajawal, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(text, w / 2, h / 2 + 4);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
   return t;
 }
 
-export function makeBoat({ kind = 0, paint = 0, number = 142, lite = false, lantern = false }) {
+export function makeBoat({ kind = 0, paint = 0, number = 142, lantern = false }) {
   const spec = BOATS[kind];
   const root = new THREE.Group(), body = new THREE.Group();
   root.add(body);
   const std = (color, roughness = 0.5, extra) => new THREE.MeshStandardMaterial({ color, roughness, side: THREE.DoubleSide, ...extra });
-  const colour = std(PAINTS[paint], 0.35, { metalness: 0.2 }), white = std(0xf4efe4, 0.45), wood = std(0xa8743c, 0.7), dark = std(0x20242c, 0.4, { metalness: 0.5 });
+  const band = std(PAINTS[paint], 0.4), white = std(0xf2ecdc, 0.45), wood = std(0x9a6838, 0.65), floor = std(0xb88a56, 0.75);
+  const black = std(0x14161c, 0.35, { metalness: 0.45 }), teal = std(0x1c6e78, 0.45), glass = std(0x101a20, 0.08, { metalness: 0.7 }), rope = std(0xd8c498, 0.9);
   const add = (geo, mat, x = 0, y = 0, z = 0, parent = body) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
-  const { len, w } = spec;
-  add(hull(len, w, 0.0, 0.42), white);
-  add(hull(len * 1.005, w * 1.04, 0.42, 0.72), colour);
-  add(hull(len * 0.9, w, 0.3, 0.68, 0.16), wood, 0, 0, -0.04); // the planked inside
-  for (const s of [-1, 1]) add(new THREE.BoxGeometry(0.11, 0.09, len * 0.74), wood, s * (w / 2 - 0.03), 0.75, -len * 0.1);
-  for (const z of [-len * 0.2, len * 0.08]) add(new THREE.BoxGeometry(w * 0.84, 0.08, 0.34), wood, 0, 0.66, z);
-  // the outboard motor
-  const motor = new THREE.Group(); motor.position.set(0, 0.62, -len / 2 - 0.12); body.add(motor);
-  add(new THREE.CapsuleGeometry(0.2, 0.24, 4, 10), dark, 0, 0.3, 0, motor).scale.set(1.1, 1, 1.35);
-  add(new THREE.BoxGeometry(0.46, 0.07, 0.5), std(PAINTS[paint], 0.3), 0, 0.3, 0, motor);
-  add(new THREE.CylinderGeometry(0.07, 0.07, 0.95, 8), dark, 0, -0.3, -0.02, motor);
-  // the driver
-  const skin = std(0xc98a5a, 0.7);
-  add(new THREE.CapsuleGeometry(0.24, 0.34, 4, 10), std(0xff8a1a, 0.8), 0, 1.12, -len * 0.22);
-  add(new THREE.SphereGeometry(0.22, 14, 10), skin, 0, 1.62, -len * 0.22);
-  add(new THREE.SphereGeometry(0.235, 14, 8, 0, 6.3, 0, 1.5), std(0x1a2a4a, 0.8), 0, 1.66, -len * 0.22);
-  for (const s of [-1, 1]) add(new THREE.CapsuleGeometry(0.07, 0.36, 4, 8), skin, s * 0.3, 1.08, -len * 0.27).rotation.x = -0.9;
-  if (spec.canopy) {
-    for (const s of [-1, 1]) for (const z of [-0.05, len * 0.2]) add(new THREE.CylinderGeometry(0.035, 0.035, 1.3, 6), dark, s * w * 0.36, 1.3, z);
-    add(new THREE.BoxGeometry(w * 0.86, 0.08, len * 0.34), colour, 0, 1.97, len * 0.08);
-    add(new THREE.BoxGeometry(w * 0.9, 0.05, len * 0.36), white, 0, 1.92, len * 0.08);
-  } else {
-    add(new THREE.BoxGeometry(w * 0.6, 0.45, 0.06), std(0x9ad8ff, 0.1, { transparent: true, opacity: 0.45, metalness: 0.6 }), 0, 0.98, len * 0.16).rotation.x = -0.4;
-  }
-  add(new THREE.CylinderGeometry(0.02, 0.02, 1.2, 6), dark, -w * 0.38, 1.3, -len * 0.42);
-  const flag = add(new THREE.PlaneGeometry(0.55, 0.34), std(PAINTS[(paint + 2) % PAINTS.length], 0.8), -w * 0.38, 1.72, -len * 0.42 - 0.29);
-  flag.rotation.y = Math.PI / 2;
-  const plate = new THREE.MeshStandardMaterial({ map: numberPlate(number), roughness: 0.6 });
-  for (const s of [-1, 1]) { const p = add(new THREE.PlaneGeometry(0.66, 0.3), plate, s * (w / 2 * 0.9 + 0.035), 0.56, -len * 0.3); p.rotation.y = s * Math.PI / 2; }
-  add(new THREE.PlaneGeometry(0.6, 0.28), plate, w * 0.24, 0.5, -len / 2 - 0.025).rotation.y = Math.PI;
-  if (lantern) add(new THREE.SphereGeometry(0.16, 10, 8), std(0xffd890, 0.4, { emissive: 0xffa840, emissiveIntensity: 4 }), 0, 1.05, len * 0.4);
-  void lite;
-  return { root, body, motor, flag, len, width: w };
+  const box = (mat, x, y, z, sx, sy, sz, parent) => add(new THREE.BoxGeometry(sx, sy, sz), mat, x, y, z, parent);
+  const { len, w } = spec, stern = -len / 2;
+  add(hull(len, w, 0.02, 0.36), white);
+  add(hull(len * 1.004, w * 1.02, 0.36, 0.56), band);
+  add(hull(len * 1.008, w * 1.035, 0.56, 0.76), white);
+  // gunwale, floor and seats
+  for (const s of [-1, 1]) { box(wood, s * (w / 2 - 0.04), 0.79, -len * 0.19, 0.14, 0.1, len * 0.6); box(wood, s * w * 0.29, 0.83, len * 0.25, 0.13, 0.1, len * 0.36).rotation.y = -s * 0.5; }
+  box(wood, 0, 0.8, stern + 0.07, w * 0.94, 0.12, 0.16);
+  box(floor, 0, 0.56, -len * 0.14, w - 0.3, 0.06, len * 0.66);
+  box(wood, 0, 0.68, stern + 0.62, w - 0.3, 0.1, 0.34);
+  const coil = add(new THREE.TorusGeometry(0.19, 0.06, 8, 20), rope, w * 0.27, 0.78, stern + 0.62); coil.rotation.x = Math.PI / 2;
+  add(new THREE.TorusGeometry(0.13, 0.055, 8, 18), rope, w * 0.27, 0.85, stern + 0.62).rotation.x = Math.PI / 2;
+  // the wheelhouse
+  const [cw, ch, cd] = spec.cabin, cz = len * 0.05, base = 0.56;
+  box(white, 0, base + ch * 0.22, cz, cw, ch * 0.44, cd);
+  for (const x of [-cw / 2 + 0.06, cw / 2 - 0.06]) for (const z of [-cd / 2 + 0.06, cd / 2 - 0.06]) box(white, x, base + ch * 0.72, cz + z, 0.12, ch * 0.6, 0.12);
+  box(white, 0, base + ch * 0.72, cz - cd / 2 + 0.06, 0.07, ch * 0.6, 0.07);
+  box(glass, 0, base + ch * 0.72, cz + 0.02, cw - 0.16, ch * 0.56, cd - 0.16);
+  box(wood, 0, base + ch * 0.45, cz - cd / 2 - 0.01, cw * 1.03, 0.07, 0.05);
+  box(white, 0, base + ch + 0.02, cz, cw * 1.06, 0.08, cd * 1.08);
+  box(teal, 0, base + ch + 0.1, cz, cw * 1.16, 0.09, cd * 1.18);
+  const name = board('النيل', 256, 80, '#1c6e78', '#ffffff', 54);
+  const sign = add(new THREE.PlaneGeometry(cw * 0.66, 0.26), std(0xffffff, 0.6, { map: name }), 0, base + ch + 0.29, cz - cd * 0.45);
+  sign.rotation.y = Math.PI; sign.userData.keepMesh = true;
+  box(teal, 0, base + ch + 0.29, cz - cd * 0.45 + 0.03, cw * 0.72, 0.31, 0.04);
+  // the lamp on its post
+  add(new THREE.CylinderGeometry(0.022, 0.022, ch + 0.75, 6), black, -cw / 2 - 0.1, base + (ch + 0.75) / 2, cz - cd / 2);
+  box(black, -cw / 2 - 0.1, base + ch + 0.87, cz - cd / 2, 0.15, 0.04, 0.15);
+  add(new THREE.SphereGeometry(0.085, 10, 8), std(0xfff0c0, 0.3, { emissive: 0xffc860, emissiveIntensity: lantern ? 5 : 1.6 }), -cw / 2 - 0.1, base + ch + 0.78, cz - cd / 2);
+  // the number, twice on the stern
+  const num = std(0xffffff, 0.55, { map: board(String(number).split('').map((d) => DIGITS[+d]).join(''), 160, 80, '#f2ecdc', '#14203a', 60) });
+  for (const s of [-1, 1]) { const p = add(new THREE.PlaneGeometry(0.46, 0.23), num, s * w * 0.23, 0.2, stern - 0.012); p.rotation.y = Math.PI; p.userData.keepMesh = true; }
+  // the outboard: a tall black cowl with a stripe, a leg down into the water, a tiller
+  const motor = new THREE.Group(); motor.position.set(0, 0.8, stern - 0.2); body.add(motor);
+  add(new THREE.CapsuleGeometry(0.25, 0.3, 6, 16), black, 0, 0.42, -0.02, motor).scale.set(1.05, 1, 1.25);
+  add(new THREE.CylinderGeometry(0.262, 0.262, 0.07, 16), band, 0, 0.33, -0.02, motor).scale.set(1.06, 1, 1.27);
+  box(black, 0, 0.02, 0, 0.3, 0.22, 0.34, motor);
+  box(black, 0, -0.46, -0.04, 0.15, 0.95, 0.2, motor);
+  box(black, 0, -0.82, -0.08, 0.34, 0.04, 0.36, motor);
+  box(black, 0.16, 0.2, 0.34, 0.07, 0.07, 0.6, motor);
+  mergeRigid(root); // one mesh per material
+  return { root, body, motor, len, width: w };
 }
