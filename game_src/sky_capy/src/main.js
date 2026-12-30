@@ -185,7 +185,7 @@ class Game {
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr);
     this.cv.height = Math.round(this.ch * this.dpr);
-    this.u = Math.min(this.cw, this.ch * 0.62) / 100;
+    this.u = Math.min(this.cw, this.ch * (this.cw > this.ch ? 0.88 : 0.62)) / 100; // sideways: bigger words and buttons
     this.root.style.setProperty('--u', `${this.u}px`);
     this.sc = Math.min(this.cw / W, this.ch / H);
     this.fx0 = (this.cw - W * this.sc) / 2;
