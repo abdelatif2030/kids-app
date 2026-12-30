@@ -43,6 +43,7 @@ export class Child {
     model.traverse((o) => {
       if (o.isBone && !head && /^head$/i.test(o.name)) head = o;
       if (!o.isMesh) return;
+      if (/_Hat$|Cape/.test(o.name)) { o.visible = false; return; } // the wizard's hat hides the face from above
       o.frustumCulled = false; // a moving skeleton leaves its first bounds
       o.castShadow = true;
       let m = own.get(o.material);

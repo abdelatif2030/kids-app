@@ -319,17 +319,21 @@ export class View {
         cyl(g, 0.3, 0.3, 0.08, 0xd83a3a, 0, 1.52, 0); cyl(g, 0.2, 0.2, 0.3, 0x2a2a3a, 0, 2.08, 0); cyl(g, 0.32, 0.32, 0.05, 0x2a2a3a, 0, 1.95, 0);
       } else if (bir) { // a grass tuft
         for (let k = 0; k < 5; k++) { const b = cone(g, 0.07, 0.5 + hash(i + k) * 0.3, 0x6a9a34, (k - 2) * 0.1, 0.25, (hash(k) - 0.5) * 0.2, 4); b.rotation.z = (k - 2) * -0.22; }
-      } else { // a little drift with a dry twig
+      } else { // a soft drift with a young pine or red winter berries
         ball(g, 0.5 + hash(i + 2) * 0.5, 0xffffff, 0, 0, 0).scale.set(1.6, 0.35, 1);
-        for (let k = 0; k < 3; k++) cyl(g, 0.025, 0.035, 0.55, 0x6a5040, (k - 1) * 0.1, 0.4, 0, undefined, 5).rotation.z = (k - 1) * -0.5;
+        if (i % 2) for (let k = 0; k < 3; k++) { cone(g, 0.42 - k * 0.1, 0.5, [0x2f7a5a, 0x3a8a62, 0x46a06c][k], 0, 0.35 + k * 0.32, 0, 8); cone(g, 0.2 - k * 0.04, 0.22, 0xffffff, 0, 0.5 + k * 0.32, 0, 8); }
+        else for (let k = 0; k < 6; k++) ball(g, 0.09, 0xe0402a, (hash(k + i) - 0.5) * 0.9, 0.22 + hash(k) * 0.14, (hash(k + i + 5) - 0.5) * 0.6);
       }
     }
     // the gate where visitors come in
     const gate = group(s, this.cfg.gate.x, 0, H + 0.4);
-    for (const x of [-2.6, 2.6]) { cyl(gate, 0.22, 0.28, 3, 0x8a3a20, x, 1.5, 0); }
-    box(gate, 6.4, 0.34, 0.5, 0xc8453a, 0, 3.05, 0);
-    box(gate, 5.6, 0.2, 0.34, 0xc8453a, 0, 2.55, 0);
-    if (!bir) box(gate, 6.4, 0.14, 0.54, 0xffffff, 0, 3.3, 0);
+    for (const x of [-2.8, 2.8]) { // stone posts with a lamp on top, a string of little flags between them
+      cyl(gate, 0.4, 0.5, 2.6, bir ? 0xc8955a : 0x8a98aa, x, 1.3, 0, undefined, 10);
+      cyl(gate, 0.55, 0.55, 0.2, 0x7a4a26, x, 2.7, 0);
+      ball(gate, 0.34, 0xffc85a, x, 3.1, 0, { glow: 0.8 });
+      cone(gate, 0.55, 0.45, 0xc8453a, x, 3.6, 0, 8);
+    }
+    for (let i = 0; i < 11; i++) { const x = -2.4 + i * 0.48; const sag = 2.7 - Math.sin((i / 10) * Math.PI) * 0.55; box(gate, 0.5, 0.03, 0.03, 0x4a2a10, x, sag, 0); cone(gate, 0.17, 0.36, [0xe0483a, 0xffc02a, 0x3aa0e0, 0x48b860][i % 4], x, sag - 0.2, 0, 3).rotation.x = Math.PI; }
   }
 
   resize(w, h) { this.d.resize(w, h); }
@@ -349,7 +353,7 @@ export class View {
     if (q.kind === 'person') {
       const girl = q.id % 2 === 1;
       const tint = [0xffffff, 0xffc8c8, 0xc8e0ff, 0xd8ffc8, 0xffe4b0, 0xe8d0ff][q.hue % 6];
-      kid = new Child(g, { girl, height: 2.8, tint, coat: COATS[q.hue % COATS.length], dress: (k, unit) => { if (q.hue % 3) this._hat(k, unit, COATS[(q.hue + 3) % COATS.length]); } });
+      kid = new Child(g, { girl, height: 2.8, tint, coat: COATS[q.hue % COATS.length], dress: (k, unit) => this._hat(k, unit, COATS[(q.hue + 3) % COATS.length]) });
     } else { f = animal(g, q.kind); f.scale.setScalar(q.kind === 'bear' ? 1.2 : 1.05); }
     const head = q.kind === 'person' ? 2.9 : q.kind === 'bear' ? 2.45 : 2.15;
     const frost = group(g);
