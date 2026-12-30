@@ -33,6 +33,9 @@ export const STREETS = {
   // the night market in the rain: purple dusk going to red, lit windows, a wet black road
   market: { top: 0x140c3a, mid: 0x4a1a5a, horizon: 0xc0485a, sun: 0xff9a70, sunDir: [0, 0.05, 1], lightDir: [0.3, 0.8, -0.4], sunLight: 0xb0a0ff, sunPower: 1.3, hemi: [0xffb890, 0x2a1a4a, 1.15], clouds: 0.5, cloudColor: 0x5a2a6a, stars: 1,
     road: ['#3a3450', '#201c34', 'asphalt'], walk: 0x3a2c48, walls: ['#4a2a5a', '#2a3a6a', '#5a2a3a', '#2a4a5a'], trim: 0xc87838, skyline: 0x2a1440, lamps: 1, lit: 1.7, grade: { tint: 0xfff0ea, saturation: 1.18, strength: 0.9, exposure: 1.05, rays: 0.25, threshold: 1.0 } },
+  // the flooded temple: open to a dim green sky, black water underfoot
+  temple: { top: 0x0a1a1c, mid: 0x1e3a38, horizon: 0x4a6a5c, sun: 0xd8f0e0, sunDir: [0.1, 0.4, 0.9], lightDir: [-0.3, 0.8, -0.3], sunLight: 0xb0d8c8, sunPower: 1.7, hemi: [0x9ac0b0, 0x2a2418, 1.0], clouds: 0.6, cloudColor: 0x2a4a48, open: 1,
+    road: ['#16302e', '#0c1c1e', 'asphalt'], walk: 0x122a2a, walls: ['#5a6258', '#4c544c', '#666c5e', '#525a50'], trim: 0x3a6a34, skyline: 0x14302c, lamps: 1, grade: { tint: 0xf2f6e8, saturation: 1.1, strength: 0.95, exposure: 1.08, rays: 0.6, threshold: 0.95 } },
   // the corniche: white houses and the sea
   seaside: { top: 0x1e6fd8, mid: 0x74bcf0, horizon: 0xd8eef4, sun: 0xfff6dc, sunDir: [-0.35, 0.5, 0.8], lightDir: [-0.5, 0.65, -0.2], sunLight: 0xfff2dc, sunPower: 3.0, hemi: [0xd0e8ff, 0xb09060, 0.9], clouds: 0.4, cloudColor: 0xffffff,
     road: ['#c8a878', '#a88a62', 'sand'], walk: 0xe4cc9c, walls: ['#f4f0e4', '#e8e0d0', '#d8e8f0', '#f0dcc0'], trim: 0x2a7ab8, skyline: 0x8ab0c8, sea: 1, grade: { tint: 0xfffcf4, saturation: 1.12, strength: 0.4, exposure: 0.9, rays: 0.3, threshold: 1.4 } },

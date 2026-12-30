@@ -39,3 +39,4 @@ DONE 2026-12-30: mud_trail grew from 6 to 14 trails with their own skies, Englis
 ## Fizz runner, owner requests of the afternoon (2026-12-30)
 DONE: the runner's body rebuilt (one smooth skinned tube per limb bending at elbow and knee, hands, trainers, face); traffic is the kit's true-to-life cars; houses got sills, shutters, awnings, lattice windows, roof timbers, dishes and wires.
 DONE (video 0617): ninth place «توصيل سوق الليل»: teal scooter and helmet, stalls with striped awnings and Arabic signs, red lanterns, wet road, rain, drains, cats, crates, cones, delivery bags +10; never all three lanes blocked (test).
+DONE (video 0622, full ride): tenth place «كنز المعبد»: iron-bound treasure cart on three rails, flooded temple with torches, crystals, moonbeams, arches with a glowing stone face; boulders, broken track, chests, gold coins.

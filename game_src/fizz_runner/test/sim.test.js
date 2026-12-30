@@ -6,7 +6,7 @@ import { Run, ENVS, LANES, MISSIONS, normalizeSave } from '../src/sim.js';
 function bot(r) {
   const z = r.z;
   const near = r.things.filter((t) => !t.done && t.z > z - 0.5 && t.z < z + 16);
-  const danger = (lane) => near.filter((t) => (t.lane === lane || t.lane === -1) && ['car', 'truck', 'movecar', 'crates', 'cat', 'hole'].includes(t.kind) && t.z < z + 14);
+  const danger = (lane) => near.filter((t) => (t.lane === lane || t.lane === -1) && ['car', 'truck', 'movecar', 'crates', 'cat', 'hole', 'rock'].includes(t.kind) && t.z < z + 14);
   let want = r.lane;
   if (danger(r.lane).length) { const opts = [0, 1, 2].filter((l) => !danger(l).length); if (opts.length) want = opts.sort((a, b) => Math.abs(a - r.lane) - Math.abs(b - r.lane))[0]; }
   if (want < r.lane) r.left(); else if (want > r.lane) r.right();
@@ -17,8 +17,9 @@ function bot(r) {
 }
 
 test('seven environments, each longer than a kilometre, with missions (seaside added after the bonus level so old saves keep their slots)', () => {
-  assert.equal(ENVS.length, 9);
+  assert.equal(ENVS.length, 10);
   assert.equal(ENVS[8].id, 'market');
+  assert.equal(ENVS[9].id, 'temple');
   assert.equal(ENVS[7].id, 'oldtown');
   assert.equal(ENVS[5].id, 'bonus');
   assert.equal(ENVS[6].id, 'seaside');
@@ -69,7 +70,7 @@ test('cans are collected, magnets pull them, ramps give stunt points', () => {
   assert.ok(LANES.length === 3);
 });
 
-test('damaged saves load safely', () => { assert.equal(normalizeSave(null).unlocked, 1); assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 9); });
+test('damaged saves load safely', () => { assert.equal(normalizeSave(null).unlocked, 1); assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 10); });
 
 test('easy mode (age 3): starts shielded and a crash never ends the run, only slows it', () => {
   const r = new Run({ env: 0, seed: 1, easy: true });
@@ -94,4 +95,17 @@ test('the night market never blocks all three lanes, and is made of drains, cats
     for (const t of things) assert.ok([0, 1, 2].includes(t.lane));
   }
   for (const k of ['hole', 'cat', 'crates', 'cone', 'can']) assert.ok(kinds.has(k), k);
+});
+
+test('the temple cart never has all three rails blocked, and is made of boulders, broken track, chests and coins', async () => {
+  const { chunk } = await import('../src/sim.js');
+  let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const kinds = new Set();
+  for (let i = 0; i < 600; i++) {
+    const things = chunk('temple', i, r, 3);
+    for (const t of things) kinds.add(t.kind);
+    assert.ok(new Set(things.filter((t) => ['rock', 'hole', 'crates'].includes(t.kind)).map((t) => t.lane)).size < 3);
+  }
+  for (const k of ['rock', 'hole', 'crates', 'can']) assert.ok(kinds.has(k), k);
+  assert.ok(!kinds.has('cat'));
 });

@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { Run, ENVS, LANES, MISSIONS, normalizeSave } from './sim.js';
 import { makeRealCar } from '../../cozy_kit/real_car.js';
 import { makeMarket, makeScooter, makeHelmet, makeMarketThing } from './market.js';
+import { makeTemple, makeCart, makeTempleThing } from './temple.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { skinMerge, mergeRigid, bakeStatic } from '../../cozy_kit/merge_static.js';
@@ -32,6 +33,7 @@ const LOOKS = {
   highway: { sky: 0xffa868, fog: 0xffc898, ground: 0x34363c, side: [0x7a8a6a, 0x9aa8b8, 0x8a7a6a], accent: 0xffd23a },
   seaside: { sky: 0x7ad8ff, fog: 0xd8f4ff, ground: 0x8a8478, side: [0xf4e4b8, 0x5ad0e8, 0xffb86a], accent: 0x1ab8d8 },
   market: { sky: 0x3a1a4a, fog: 0x7a3458, ground: 0x2a2036, side: [0x4a2a5a, 0x2a3a6a, 0x5a2a3a], accent: 0xff3a1a },
+  temple: { sky: 0x2a4a44, fog: 0x35524a, ground: 0x102424, side: [0x5a6258, 0x4c544c, 0x666c5e], accent: 0xffa030 },
   oldtown: { sky: 0xf0b074, fog: 0xf0b888, ground: 0xc07840, side: [0xc47a48, 0xb0683c, 0xd49058], accent: 0xc8242c },
   bonus: { sky: 0x6a3ad8, fog: 0x9a6af0, ground: 0x2a6ae8, side: [0xff6aa8, 0x5ae8ff, 0xffe04a], accent: 0xffffff },
 };
@@ -247,7 +249,8 @@ function traffic(kind, id) {
   return fleet.get(key).clone(true);
 }
 
-function makeObstacle(kind, id) {
+function makeObstacle(kind, id, env) {
+  if (env === 'temple' && (kind === 'rock' || kind === 'hole' || kind === 'crates')) return makeTempleThing(kind, id);
   if (kind === 'hole' || kind === 'cat' || kind === 'crates') return makeMarketThing(kind, id);
   if (kind === 'car' || kind === 'movecar' || kind === 'truck') { const c = traffic(kind, id); c.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; }); return c; }
   const g = new THREE.Group();
@@ -315,21 +318,24 @@ class Game {
     this.market?.dispose(); this.market = null;
     this.street = buildStreet(this.renderer, this.scene, envId, { lite: this.lite });
     if (envId === 'market') this.market = makeMarket(this.scene);
-    this._ride(envId === 'market');
+    if (envId === 'temple') this.market = makeTemple(this.scene);
+    this._ride(envId === 'market' ? 'scooter' : envId === 'temple' ? 'cart' : null);
     this.cine = makeCine(this.renderer, { lite: this.lite, ...this.street.look.grade });
     this.dust.material.color.set(this.street.look.road[0]);
   }
 
-  /** On the delivery level the runner sits on the scooter with a helmet on. */
-  _ride(on) {
-    const u = this.hero.userData;
+  /** On the ride levels the runner sits on the scooter (with a helmet) or stands in the mine cart. */
+  _ride(kind) {
+    const u = this.hero.userData, on = kind === 'scooter';
+    if (kind === 'cart' && !u.cart) { u.cart = makeCart(); this.hero.add(u.cart); }
+    if (u.cart) u.cart.visible = kind === 'cart';
     if (on && !u.scooter) {
       u.scooter = makeScooter(); this.hero.add(u.scooter);
       u.helmet = makeHelmet(); u.helmet.position.set(0, 2.44, 0); u.body.add(u.helmet);
     }
     if (u.scooter) { u.scooter.visible = on; u.helmet.visible = on; }
     u.scarf.visible = !on;
-    u.riding = on;
+    u.riding = kind;
   }
 
   _resize() { const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight; this.u = Math.min(this.cw, this.ch) / 100; this.root.style.setProperty('--u', `${this.u}px`); this.renderer.setSize(this.cw, this.ch, false); this.camera.aspect = this.cw / this.ch; this.camera.fov = this.cw < this.ch ? 74 : 58; this.camera.updateProjectionMatrix(); }
@@ -454,7 +460,7 @@ class Game {
 
   _mesh(t) {
     let m = this.meshes.get(t.id);
-    if (!m) { m = t.kind === 'can' ? (this.market ? makeMarketThing('bag', t.id) : makeCan()) : makeObstacle(t.kind, t.id); this.world.add(m); this.meshes.set(t.id, m); }
+    if (!m) { const env = this.streetId; m = t.kind === 'can' ? (env === 'market' ? makeMarketThing('bag', t.id) : env === 'temple' ? makeTempleThing('coin', t.id) : makeCan()) : makeObstacle(t.kind, t.id, env); this.world.add(m); this.meshes.set(t.id, m); }
     return m;
   }
 
@@ -482,10 +488,18 @@ class Game {
       hr.userData.elbows[0].rotation.x = run ? -1.35 - Math.max(0, Math.sin(k)) * 0.35 : -0.45; hr.userData.elbows[1].rotation.x = run ? -1.35 - Math.max(0, -Math.sin(k)) * 0.35 : -0.45;
       hr.userData.knees[0].rotation.x = run ? Math.max(0, -Math.cos(k)) * 1.7 + 0.18 : 1.5; hr.userData.knees[1].rotation.x = run ? Math.max(0, Math.cos(k)) * 1.7 + 0.18 : 0.55;
       flutter(hr.userData.scarf, this.clock, r.speed);
-      if (run && r.slide <= 0 && Math.random() < 0.8) this._dust(-r.x, zr - 0.3, 1); else if (r.slide > 0) this._dust(-r.x, zr, 3);
+      if (hr.userData.riding !== 'cart' && run && r.slide <= 0 && Math.random() < 0.8) this._dust(-r.x, zr - 0.3, 1); else if (r.slide > 0) this._dust(-r.x, zr, 3);
       b.rotation.x = r.slide > 0 ? -1.1 : 0.12; b.position.y = r.slide > 0 ? -0.5 : run ? Math.abs(Math.sin(k)) * 0.12 : 0;
       b.rotation.z = (LANES[r.lane] - r.x) * -0.06 * -1; b.rotation.y = r.stunt && !run ? this.clock * 14 : run && r.slide <= 0 ? Math.sin(k) * 0.13 : 0;
-      if (hr.userData.riding) { // seated: feet on the board, hands on the bars, leaning into the lane change
+      if (hr.userData.riding === 'cart') { // standing in the cart, holding the rim, knees soft over the joints
+        const u = hr.userData, lean = (LANES[r.lane] - r.x) * 0.06, duck = r.slide > 0;
+        u.legL.rotation.x = u.legR.rotation.x = -0.25; u.knees[0].rotation.x = u.knees[1].rotation.x = 0.4;
+        u.armL.rotation.x = u.armR.rotation.x = r.y > 0.05 ? -2.6 : -0.7; u.elbows[0].rotation.x = u.elbows[1].rotation.x = -0.6;
+        b.position.set(0, (duck ? -0.55 : 0.12) + Math.abs(Math.sin(this.clock * 17)) * 0.03, 0); b.rotation.set(duck ? 0.75 : 0.06, 0, 0);
+        for (const w of u.cart.userData.wheels) w.rotation.x += r.speed * dt / 0.31;
+        hr.rotation.set(r.y > 0.05 ? -Math.min(0.25, r.vy * 0.025) : 0, 0, lean);
+        if (r.y < 0.05 && Math.random() < 0.5) this._dust(-r.x + (Math.random() < 0.5 ? -0.7 : 0.7), zr - 0.6, 1);
+      } else if (hr.userData.riding) { // seated: feet on the board, hands on the bars, leaning into the lane change
         const u = hr.userData, lean = (LANES[r.lane] - r.x) * 0.07;
         u.legL.rotation.x = u.legR.rotation.x = -1.3; u.knees[0].rotation.x = u.knees[1].rotation.x = 1.35;
         u.armL.rotation.x = u.armR.rotation.x = -0.75; u.elbows[0].rotation.x = u.elbows[1].rotation.x = -0.75;

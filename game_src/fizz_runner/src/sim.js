@@ -16,6 +16,7 @@ export const ENVS = [
   { id: 'seaside', ar: 'كورنيش البحر', en: 'Seaside Boardwalk', len: 1100 },
   { id: 'oldtown', ar: 'البلد القديمة', en: 'Old Sand Town', len: 1350 },
   { id: 'market', ar: 'توصيل سوق الليل', en: 'Night Market Delivery', len: 1400 },
+  { id: 'temple', ar: 'كنز المعبد', en: 'Temple Treasure Cart', len: 1500 },
 ];
 const G = 32;
 const JUMP = 12.6;
@@ -31,12 +32,13 @@ export function chunk(env, idx, r, speedK) {
   const out = [];
   const z0 = 30 + idx * 16;
   const lane = () => Math.floor(r() * 3);
-  if (env === 'market') { // the delivery ride: bags to collect, and drains, cats, crates and cones; never all three lanes
+  if (env === 'market' || env === 'temple') { // the rides: things to collect and things to dodge; never all three lanes
+    const bad = env === 'temple' ? ['rock', 'hole', 'crates'] : ['hole', 'cat', 'crates', 'cone'];
     const k = r(), l = lane(), other = (l + 1 + Math.floor(r() * 2)) % 3;
     if (k < 0.26) { for (let i = 0; i < 5; i++) out.push({ kind: 'can', lane: l, z: z0 + i * 1.8, y: 0.9 }); return out; }
     if (k > 0.93) { out.push({ kind: ['magnet', 'shield', 'star'][Math.floor(r() * 3)], lane: l, z: z0, y: 1.0 }); return out; }
-    out.push({ kind: ['hole', 'cat', 'crates', 'cone'][Math.floor(r() * 4)], lane: l, z: z0 });
-    if (r() < 0.3 + Math.min(0.4, speedK * 0.1)) out.push({ kind: ['cat', 'crates', 'cone'][Math.floor(r() * 3)], lane: other, z: z0 });
+    out.push({ kind: bad[Math.floor(r() * bad.length)], lane: l, z: z0 });
+    if (r() < 0.3 + Math.min(0.4, speedK * 0.1)) out.push({ kind: bad[bad.length - 1 - Math.floor(r() * 2)], lane: other, z: z0 });
     for (let i = 0; i < 3; i++) out.push({ kind: 'can', lane: 3 - l - other, z: z0 + i * 1.8, y: 0.9 });
     return out;
   }
@@ -90,7 +92,7 @@ export class Run {
       if (t.done) continue;
       if (t.kind === 'movecar') t.z += t.v * dt * (this.speed > 18 ? 1 : 0.6);
       const dz = t.z - this.z;
-      if (dz < -4) { if (!t.passed) { t.passed = true; if (['barrier', 'cone', 'car', 'truck', 'overhead', 'movecar', 'hole', 'cat', 'crates'].includes(t.kind)) { this.dodged += 1; } } continue; }
+      if (dz < -4) { if (!t.passed) { t.passed = true; if (['barrier', 'cone', 'car', 'truck', 'overhead', 'movecar', 'hole', 'cat', 'crates', 'rock'].includes(t.kind)) { this.dodged += 1; } } continue; }
       const sameLane = t.lane === this.lane || (t.lane === -1) || Math.abs(LANES[t.lane] - this.x) < 1.3;
       if (t.kind === 'can') { if (Math.abs(dz) < 1.1 && (sameLane || (this.magnet > 0 && Math.abs(LANES[t.lane] - this.x) < 6)) && Math.abs(t.y - this.y - 1) < 2.6) { t.done = true; this.cans += 1; this.score += 10; ev.push({ type: 'can' }); } else if (this.magnet > 0 && dz < 14 && dz > 0) t.lane = this.lane; continue; }
       if (['magnet', 'shield', 'star'].includes(t.kind)) { if (Math.abs(dz) < 1.2 && sameLane) { t.done = true; if (t.kind === 'magnet') { this.magnet = 9; this.magnets += 1; } else if (t.kind === 'shield') this.shield = 10; else { this.starT = 6; this.score += 500; } ev.push({ type: 'power', kind: t.kind }); } continue; }
@@ -100,7 +102,7 @@ export class Run {
       let hits = false;
       if (t.kind === 'barrier' || t.kind === 'cone' || t.kind === 'cat') hits = this.y < 1.1;
       else if (t.kind === 'hole') hits = this.y < 0.35;
-      else if (t.kind === 'crates') hits = this.y < 1.35;
+      else if (t.kind === 'crates' || t.kind === 'rock') hits = this.y < 1.35;
       else if (t.kind === 'overhead') hits = this.slide <= 0 && this.y < 2.4;
       else if (t.kind === 'car' || t.kind === 'truck' || t.kind === 'movecar') hits = this.y < (t.kind === 'truck' ? 3.2 : 1.6);
       if (hits && this.inv <= 0) {
