@@ -304,6 +304,27 @@ class Game {
     this._introAudio = a;
   }
 
+  /** Bulb garlands strung across the corniche every few dozen metres (the reference film). */
+  _garlands(tr) {
+    const every = Math.round(34 / tr.step), BULBS = 13, spots = [];
+    for (let i = every; i < tr.N; i += every) for (let k = 0; k < BULBS; k++) {
+      const u = k / (BULBS - 1), p = pointAt(tr, i, (u * 2 - 1) * (WALL + 0.4));
+      spots.push([p.x, 6.4 - Math.sin(u * Math.PI) * 1.1, p.z]);
+    }
+    const bulbs = new THREE.InstancedMesh(new THREE.SphereGeometry(0.19, 6, 5), new THREE.MeshBasicMaterial({ color: 0xffa81e, fog: false }), spots.length);
+    const m = new THREE.Matrix4();
+    spots.forEach(([x, y, z], i) => bulbs.setMatrixAt(i, m.makeTranslation(x, y, z)));
+    bulbs.frustumCulled = false;
+    this.scene.add(bulbs);
+    const wire = [];
+    for (let i = 0; i + 1 < spots.length; i++) if ((i + 1) % BULBS) wire.push(spots[i][0], spots[i][1] + 0.18, spots[i][2], spots[i + 1][0], spots[i + 1][1] + 0.18, spots[i + 1][2]);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(wire, 3));
+    const lines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0x3a2a2a }));
+    lines.frustumCulled = false;
+    this.scene.add(lines);
+  }
+
   _buildWorld(roundIndex) {
     freeTree(this.scene);
     const rd = ROUNDS[roundIndex];
@@ -366,6 +387,7 @@ class Game {
     this.cine?.dispose();
     this.cine = makeCine(this.renderer, { lite: this.quality.lite, ...this.coast.look.grade });
     bakeStatic(deco, { chunk: 90 }); s.add(deco);
+    this._garlands(tr);
     // the riders
     const DRIVERS = ['fox', 'bear', 'bunny', 'raccoon', 'cat', 'panda'];
     const JACKETS = [0x9a9288, 0x2a3a5a, 0x5a2a3a, 0x2a4a3a, 0x4a3a5a, 0x3a3c44];
