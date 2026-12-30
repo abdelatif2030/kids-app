@@ -168,7 +168,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     addTearDown(() => debugDefaultTargetPlatformOverride = null);
-    for (final (key, game) in [('fun_hero_tower', kHeroTower), ('fun_cloud_dash', kCloudDash), ('fun_sky_capy', kSkyCapy), ('fun_marble_dozer', kMarbleDozer), ('fun_mud_trail', kMudTrail), ('fun_nile_boats', kNileBoats), ('fun_snow_train', kSnowTrain)]) {
+    for (final (key, game) in [('fun_hero_tower', kHeroTower), ('fun_cloud_dash', kCloudDash), ('fun_sky_capy', kSkyCapy), ('fun_marble_dozer', kMarbleDozer), ('fun_mud_trail', kMudTrail), ('fun_nile_boats', kNileBoats), ('fun_snow_train', kSnowTrain), ('fun_nile_roll', kNileRoll)]) {
       await t.pumpWidget(MaterialApp(key: UniqueKey(), home: const FunGamesScreen(child: ChildProfile(id: 'k1', nickname: 'L', age: 5))));
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.byKey(const ValueKey('fun_more')));

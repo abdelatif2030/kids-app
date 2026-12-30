@@ -402,6 +402,7 @@ class FunGamesMore2Screen extends StatelessWidget {
               _card(context, 'fun_mud_trail', kMudTrail, 'assets/games/mud_trail/card.webp', 'Mud and Snow Trail', const Color(0xFF5AAA5A), const Color(0xFFC8E0FF)),
               _card(context, 'fun_nile_boats', kNileBoats, 'assets/games/nile_boats/card.webp', 'Nile Boat Race', const Color(0xFF2A9AC8), const Color(0xFFC8F0FF)),
               _card(context, 'fun_snow_train', kSnowTrain, 'assets/games/snow_train/card.webp', 'Snow Train', const Color(0xFF8A3A6A), const Color(0xFFFFD0C0)),
+              _card(context, 'fun_nile_roll', kNileRoll, 'assets/games/nile_roll/card.webp', 'Nile Roll', const Color(0xFF2AA0C8), const Color(0xFFF2C24E)),
             ];
             return Stack(children: [
               Center(

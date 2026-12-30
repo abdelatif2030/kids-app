@@ -1286,3 +1286,19 @@ Warm torch-lit Egyptian tomb 3D-rendered puzzle art, hieroglyph walls, red lotus
 4. `ui_hints.png` — Ankh counter n/8, hint banner, undo, reset, lightbulb hint buttons, level cards with keys and stars. Clean game UI element, glossy, rounded, transparent background, no text unless the label is quoted, 512x512.
 5. `card_tomb_puzzle.png` — Game card picture for a menu: eye-catching key art of the game's hero in action over its main setting, rich colors, 1536x1229 (4:5 ratio), no text. 
 
+
+---
+
+## 64. كورة على النيل — Nile Roll (5 سكريبت)
+
+**سطر الأسلوب (حطه في أول كل برومت):**
+
+```
+Bright 3D-rendered casual game art, a glossy ball rolling on a high golden stone road above Egyptian landscapes, warm sunlight, kid friendly.
+```
+
+1. `ball_skins.png` — Six glossy balls: glowing amber with cracks, watermelon, football, golden pharaoh stripes, planet earth, purple galaxy; transparent. Full objects visible, transparent background, no text, 1024x1024.
+2. `road_pieces.png` — Golden stone road pieces with wooden kerbs: straight, curve, narrow, two copper rails, ramp with blue arrows, checkpoint arch, checkered finish gate; transparent, no text, 1024x1024.
+3. `obstacles.png` — Purple and gold bumper post, a friendly sliding sandstone block with eyes, a swinging red drum hammer in a wooden frame, a gold coin; transparent, no text, 1024x1024.
+4. `places.png` — Aswan Nile with feluccas, Karnak columns, Siwa oasis, Cairo at night, Giza pyramids, White Desert, Abu Simbel; wide scenes seen from high up, no characters, no text, 1920x1080.
+5. `card_nile_roll.png` — Game card picture for a menu: the glossy ball leaping over a gap on the golden road above the Nile with palms and pyramids, rich colors, 1536x1229, no text.

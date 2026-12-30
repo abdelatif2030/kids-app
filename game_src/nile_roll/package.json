@@ -1,0 +1,9 @@
+{
+  "name": "nile_roll",
+  "private": true,
+  "type": "module",
+  "description": "Rehlaty «كورة على النيل»: roll a ball along a high winding road (three.js). Built into assets/games/nile_roll/game.js",
+  "scripts": { "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/nile_roll/game.js && node ../cozy_kit/add_names.mjs", "test": "node --test test/sim.test.js" },
+  "dependencies": { "three": "0.170.0" },
+  "devDependencies": { "esbuild": "0.24.0" }
+}
