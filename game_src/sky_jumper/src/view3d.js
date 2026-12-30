@@ -1,7 +1,8 @@
 // The climb in 3D, over the 2D sky. The camera is orthographic in screen pixels, so every thing is placed exactly
 // where the flat game had it (x * sx, Y(y)) and keeps round shapes on any screen.
 import * as THREE from 'three';
-import { mat, box, cyl, ball, cone, group, palm, hash } from '../../cozy_kit/diorama.js';
+import { mat, box, cyl, ball, cone, group, hash } from '../../cozy_kit/diorama.js';
+import { makeBackdrop } from './backdrop.js';
 import { Child } from '../../cozy_kit/people3d.js';
 
 const TAU = Math.PI * 2;
@@ -13,6 +14,14 @@ function island(kind, id) {
     // a puffy cloud: tall round puffs, so it stays a cloud even when a wide screen flattens the platform
     for (const [x, y, r] of [[-0.36, -0.1, 0.15], [-0.18, -0.07, 0.2], [0.02, -0.09, 0.19], [0.21, -0.08, 0.21], [0.39, -0.11, 0.14]]) ball(g, r, 0xffffff, x, y, 0).scale.set(1, 1.15, 0.8);
     for (let i = 0; i < 4; i++) ball(g, 0.13, 0xdcecff, -0.28 + i * 0.19, -0.2, 0.03).scale.set(1.2, 0.8, 0.8);
+    return g;
+  }
+  if (kind === 'finish') {
+    // the goal: a golden landing right across the sky, with flags
+    const deck = box(g, 1, 0.022, 0.05, 0xffc93a, 0, -0.012, 0);
+    deck.castShadow = false;
+    for (let i = 0; i < 24; i++) box(g, 1 / 24, 0.012, 0.052, i % 2 ? 0x2a2a3a : 0xffffff, -0.5 + (i + 0.5) / 24, -0.03, 0);
+    for (const x of [-0.4, 0.4]) { cyl(g, 0.005, 0.005, 0.16, 0xe8e8f0, x, 0.08, -0.03, 8); box(g, 0.07, 0.05, 0.008, 0xe8564a, x + 0.035, 0.135, -0.03); ball(g, 0.012, 0xffd23a, x, 0.165, -0.03); }
     return g;
   }
   if (kind === 'crumble') {
@@ -77,26 +86,13 @@ function item(kind) {
   return g;
 }
 
-// the neighbourhood under the climb: the Nile, palms and domed houses, in screen pixels (bottom of the screen at 0)
-function town(Wd, R) {
+// a gold star for the stages
+function starMesh() {
+  const sh = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + (i * TAU) / 10; const r = i % 2 ? 0.24 : 0.55; sh[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
   const g = new THREE.Group();
-  const river = box(g, Wd * 1.3, R * 0.1, R * 0.06, 0x3a9ad0, Wd / 2, R * 0.15, -R * 0.7);
-  river.castShadow = false;
-  for (let i = 0; i < 26; i++) { const w = box(g, R * 0.05, R * 0.006, R * 0.01, 0xd8f4ff, hash(i) * Wd, R * (0.12 + hash(i + 9) * 0.07), -R * 0.66); w.castShadow = false; }
-  for (let i = 0; i < 9; i++) { const p = palm(g, 0, 0, R * (0.022 + hash(i + 4) * 0.012), i); p.position.set((i + hash(i)) * Wd / 8.5, R * 0.18, -R * 0.55); }
-  const walls = [0xffd9a0, 0xffc0a8, 0xbfe0c8, 0xf6e3b4, 0xc9d4f4];
-  let x = -R * 0.04; let i = 0;
-  while (x < Wd) {
-    const w = R * (0.13 + ((i * 7) % 5) * 0.02); const h = R * (0.1 + ((i * 11) % 4) * 0.034);
-    const house = group(g, x + w / 2, 0, -R * 0.25 - (i % 2) * R * 0.05);
-    box(house, w, h, w * 0.7, walls[i % 5], 0, h / 2, 0);
-    box(house, w * 1.06, h * 0.07, w * 0.76, 0xfff4e0, 0, h, 0);
-    for (let c = -1; c <= 1; c += 2) for (let r = 0; r < 2; r++) if (h * (0.66 - r * 0.38) > R * 0.02) box(house, w * 0.17, R * 0.028, R * 0.01, 0x5a94c8, c * w * 0.22, h * (0.68 - r * 0.38), w * 0.355);
-    if (i % 3 === 0) { const d = new THREE.Mesh(new THREE.SphereGeometry(w * 0.3, 14, 8, 0, TAU, 0, Math.PI / 2), mat(i % 2 ? 0x3a9ad8 : 0xe8a860)); d.position.y = h; house.add(d); }
-    else if (i % 3 === 1) { cyl(house, w * 0.16, w * 0.14, h * 0.24, 0xb86a3a, w * 0.22, h * 1.14, 0, 10); cyl(house, w * 0.18, w * 0.18, h * 0.04, 0x8a4a2a, w * 0.22, h * 1.27, 0, 10); }
-    else for (let k = 0; k < 6; k++) box(house, w * 0.13, h * 0.16, R * 0.008, [0xe8564a, 0xffd23a, 0x3a8ae8][k % 3], -w * 0.38 + k * w * 0.15, h * 1.13, 0).rotation.z = 0.1;
-    x += w + R * 0.012; i++;
-  }
+  const m = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 0.14, bevelEnabled: true, bevelSize: 0.06, bevelThickness: 0.06, bevelSegments: 2 }), mat(0xffd23a, { metal: 0.35, rough: 0.3, glow: 0.35 }));
+  m.position.z = -0.07; g.add(m);
   return g;
 }
 
@@ -117,14 +113,40 @@ export function makeSkyView(host, after, { assets = './', girl = false } = {}) {
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.0); sun.position.set(-0.6, 0.9, 0.8); scene.add(sun);
   const cam = new THREE.OrthographicCamera(0, 1, 1, 0, -4000, 4000);
 
-  const things = new Map(); let size = ''; let base = null; let town3 = null; const clouds = []; let climb = null; let last = 0;
+  const things = new Map(); let size = ''; let back = null; const clouds = []; let climb = null; let last = 0;
+  // sparks: little bright pieces for bounces, stars and the finish
+  const spark = new THREE.OctahedronGeometry(1, 0); const sparks = [];
   // the jumper is one of the app's animated cartoon children (a girl for a girl's profile)
-  const me = new THREE.Group(); scene.add(me); const kid = new Child(me, { base: assets, girl, height: 1, coat: girl ? 0xe85a8a : 0x2f7fd0 });
+  const me = new THREE.Group(); scene.add(me); let kid = null; let isGirl = null;
+  // the girl wears the long-haired figure with a pink bow; the boy the short-haired one with a cap
+  const wear = (g) => (child) => {
+    const head = child.head; const top = group(head, 0, 0, 0);
+    if (g) {
+      for (const s of [-1, 1]) { const w = cone(top, 0.17, 0.32, 0xff4f9a, s * 0.17, 1.02, 0.2, 10); w.rotation.z = s * Math.PI / 2; }
+      ball(top, 0.09, 0xffd23a, 0, 1.02, 0.2);
+    } else {
+      const c = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 10, 0, TAU, 0, Math.PI / 2), mat(0xe8403a)); c.position.set(0, 0.68, -0.03); c.scale.set(1.04, 0.95, 1.06); top.add(c);
+      const brim = cyl(top, 0.34, 0.34, 0.05, 0xc82a2a, 0, 0.7, 0.45, 18); brim.scale.z = 0.9;
+      ball(top, 0.08, 0xffd23a, 0, 1.22, -0.03);
+    }
+  };
+  const setHero = (g) => { if (g === isGirl) return; isGirl = g; me.clear(); kid = new Child(me, { base: assets, girl: g, figure: g ? 'boy' : 'girl', tint: g ? 0xffc4dc : 0xbfe0ff, height: g ? 1 : 1.22, coat: g ? 0xe85a8a : 0x2f7fd0, dress: wear(g) }); };
+  setHero(girl);
+  const unit = () => Math.min(back.w / 10, (back.h / 16) * 1.4);
   const get = (key, make) => { let m = things.get(key); if (!m) { m = make(); things.set(key, m); scene.add(m); } m.userData.live = true; return m; };
   const drop = (m) => { scene.remove(m); m.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); };
 
   return {
     canvas,
+    setHero,
+    /** A burst of sparks at a place in the climb (world x, y). */
+    burst(x, y, colors, n = 10, power = 1) {
+      for (let i = 0; i < n && sparks.length < 140; i++) {
+        const m = new THREE.Mesh(spark, mat(colors[i % colors.length], { glow: 0.5 })); scene.add(m);
+        const a = (i / n) * TAU + Math.random(); const v = (1.5 + Math.random() * 3) * power;
+        sparks.push({ m, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 1.5 * power, t: 0, life: 0.55 + Math.random() * 0.5 });
+      }
+    },
     /** S: {w,h,dpr,cam,t,night,c} — c is the Climb (or null on the menu). */
     draw(S) {
       const { w: Wd, h: H, c } = S; const R = Math.min(Wd, H);
@@ -133,21 +155,27 @@ export function makeSkyView(host, after, { assets = './', girl = false } = {}) {
       if (sz !== size) {
         size = sz; renderer.setPixelRatio(S.dpr); renderer.setSize(Wd, H, false);
         cam.left = 0; cam.right = Wd; cam.top = H; cam.bottom = 0; cam.updateProjectionMatrix();
-        if (town3) drop(town3);
-        base = town(Wd, R); town3 = new THREE.Group(); town3.add(base); town3.rotation.x = 0.16; scene.add(town3);
+        if (back) { drop(back.root); back = null; }
         for (const k of clouds) drop(k);
         clouds.length = 0;
         for (let i = 0; i < 5; i++) { const k = cloud(); k.scale.setScalar(R * 0.085 * (1 + (i % 3) * 0.4)); scene.add(k); clouds.push(k); }
       }
+      const world = S.world || 0;
+      if (!back || back.world !== world) {
+        if (back) drop(back.root);
+        back = makeBackdrop(world, Wd, H, R); back.world = world; scene.add(back.root);
+      }
+      back.w = Wd; back.h = H;
       if (c !== climb) { climb = c; for (const m of things.values()) drop(m); things.clear(); }
       const sx = Wd / 10; const sy = H / 16;
       const Y = (y) => (y - S.cam) * sy + H * 0.1;                 // height above the bottom of the screen
-      town3.position.set(0, -S.cam * sy * 0.14, -800);
-      town3.visible = S.cam * sy * 0.14 < R * 0.5;
+      // the place under the climb sinks only a little, so every sky keeps its own scenery
+      back.root.position.set(0, -Math.min(R * 0.07, S.cam * sy * 0.05), -800);
+      back.anim(S.t);
       hemi.intensity = S.night ? 0.75 : 1.5; sun.intensity = S.night ? 0.9 : 2.0;
       clouds.forEach((k, i) => {
         const cx = ((i * 211 + 60) % 1000) / 1000 * Wd + Math.sin(S.t * 0.2 + i) * R * 0.03; const cy = (((i * 137) % 600 + S.cam * sy * 0.25) % (H + 160)) - 80;
-        k.position.set(cx, H - cy, -1500); k.visible = !S.night;
+        k.position.set(cx, H - cy, -1800); k.visible = !S.night && world !== 2;
       });
       for (const m of things.values()) m.userData.live = false;
       me.visible = !!c;
@@ -156,8 +184,14 @@ export function makeSkyView(host, after, { assets = './', girl = false } = {}) {
           if (pl.dead) continue;
           const y = Y(pl.y); if (y < -80 || y > H + 80) continue;
           const m = get(`p${pl.id}`, () => island(pl.kind, pl.id));
-          const pw = pl.w * sx; const k = Math.min(pw, sy * 3.2);    // height and depth stay sensible on a wide screen
+          const pw = pl.w * sx; const k = pl.kind === 'finish' ? Math.min(Wd, sy * 7) : Math.min(pw, sy * 3.2);    // height and depth stay sensible on a wide screen
           m.position.set(pl.x * sx, y, 0); m.scale.set(pw, k, k); m.rotation.x = 0.22;
+        }
+        for (const st of c.stars || []) {
+          if (st.taken) continue;
+          const y = Y(st.y); if (y < -80 || y > H + 80) continue;
+          const m = get(st, starMesh); const k = Math.min(sx, sy * 1.4) * 0.95;
+          m.position.set(st.x * sx, y + Math.sin(S.t * 3 + st.x) * k * 0.1, 100); m.scale.setScalar(k); m.rotation.y = S.t * 2.2;
         }
         for (const it of c.items) {
           if (it.taken) continue;
@@ -175,7 +209,7 @@ export function makeSkyView(host, after, { assets = './', girl = false } = {}) {
         const wrap = ((p.x % 10) + 10) % 10;
         me.position.set(wrap * sx, Y(p.y), 140); me.scale.set(k / squash, k * squash, k);
         me.rotation.y += ((p.face >= 0 ? 0.55 : -0.55) - me.rotation.y) * Math.min(1, dt * 10);
-        kid.play(p.fly > 0 ? 'Jump_Idle' : p.vy > 2 ? 'Jump_Idle' : p.vy < -5 ? 'Jump_Idle' : 'Idle');
+        kid.play(c.state === 'won' ? 'Cheer' : p.fly > 0 || p.vy > 2 || p.vy < -5 ? 'Jump_Idle' : 'Idle');
         kid.update(dt, S.t);
         if (p.fly > 0) {
           const f = get(`fly${p.flyKind}`, () => item(p.flyKind === 'jetpack' ? 'jetpack' : 'propeller'));
@@ -187,6 +221,11 @@ export function makeSkyView(host, after, { assets = './', girl = false } = {}) {
         if (p.shield > 0 && (p.shield > 1.5 || Math.floor(S.t * 10) % 2)) { const b = get('shield', () => item('bubble')); b.position.set(wrap * sx, Y(p.y) + k * 0.5, 150); b.scale.setScalar(k * 1.35); }
       }
       for (const [key, m] of things) if (!m.userData.live) { drop(m); things.delete(key); }
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const q = sparks[i]; q.t += dt; q.vy -= 9 * dt; q.x += q.vx * dt; q.y += q.vy * dt;
+        if (q.t >= q.life) { scene.remove(q.m); sparks.splice(i, 1); continue; }
+        q.m.position.set(q.x * sx, Y(q.y), 200); q.m.scale.setScalar(unit() * 0.2 * (1 - q.t / q.life)); q.m.rotation.set(q.t * 6, q.t * 8, 0);
+      }
       renderer.render(scene, cam);
     },
     dispose() { renderer.dispose(); canvas.remove(); },

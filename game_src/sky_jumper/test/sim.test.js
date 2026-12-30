@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Climb, W, ZONES, zoneAt, zoneIndexAt, passportEntries, normalizeSave } from '../src/sim.js';
+import { Climb, W, ZONES, zoneAt, zoneIndexAt, passportEntries, normalizeSave, LEVELS, unlockedLevel } from '../src/sim.js';
 
 /** A robot jumper: aims for the highest reachable platform above it. */
 function robot(c) {
@@ -171,4 +171,35 @@ test('safety bubble: every 3rd pickup is a bubble; picking one shields the creat
   let bonk = 0, got = 0;
   for (let i = 0; i < 40; i++) for (const e of d.step(1 / 60)) { if (e.type === 'bonk') bonk++; if (e.type === 'power' && e.kind === 'bubble') got++; }
   assert.equal(got, 1); assert.ok(d.p.shield > 3); assert.equal(bonk, 0);
+});
+
+/** A stage robot: climbs to the highest platform that one jump can really reach. */
+function climber(c) {
+  const p = c.p; const apex = p.vy > 0 ? p.y + (p.vy * p.vy) / 60 : p.y;
+  let best = null;
+  for (const pl of c.plats) {
+    if (pl.dead || pl.kind === 'crumble' || pl.y > apex - 0.1 || pl.y < p.y - 8) continue;
+    const dx = Math.min(Math.abs(pl.x - p.x), W - Math.abs(pl.x - p.x));
+    const s = pl.y * 4 - dx * 0.3;
+    if (!best || s > best.s) best = { pl, s };
+  }
+  c.targetX = best ? best.pl.x : p.x;
+}
+
+test('every stage can be finished by the robot, with its three stars placed on the way', () => {
+  for (const L of LEVELS) {
+    const c = new Climb({ seed: 100 + L.n, level: L.n });
+    let t = 0;
+    while (c.state === 'play' && t < 240) { climber(c); c.step(1 / 60); t += 1 / 60; }
+    assert.equal(c.state, 'won', `stage ${L.n} stopped at ${c.height.toFixed(1)} of ${L.goal}`);
+    assert.equal(c.stars.length, 3, `stage ${L.n}`);
+  }
+});
+
+test('stars, the chosen friend and the next stage are remembered', () => {
+  const s = normalizeSave({ best: 5, stars: { 1: 3, 2: 9, 99: 2 }, hero: 'girl' });
+  assert.deepEqual(s.stars, { 1: 3, 2: 3 });
+  assert.equal(s.hero, 'girl');
+  assert.equal(unlockedLevel(s), 3);
+  assert.equal(unlockedLevel(normalizeSave(null)), 1);
 });

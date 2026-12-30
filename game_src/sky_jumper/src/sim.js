@@ -47,6 +47,11 @@ export function passportEntries(save) {
   return ZONES.map((zone) => ({ zone, unlocked: best > 0 && best >= zone.at * 10 }));
 }
 
+/** The stages: four in each of the nine skies. Short, kind, and each a little longer than the one before. */
+export const PER_WORLD = 4;
+export const LEVELS = ZONES.flatMap((zone, w) => [0, 1, 2, 3].map((k) => ({ n: w * PER_WORLD + k + 1, world: w, k, goal: 24 + k * 6 + w * 3 })));
+export const levelInfo = (n) => LEVELS[clamp((n | 0) - 1, 0, LEVELS.length - 1)];
+
 export class Climb {
   constructor(opts = {}) {
     this.easy = !!opts.easy;
@@ -60,6 +65,10 @@ export class Climb {
     this.height = 0; this.best = 0; this.time = 0; this.state = 'play'; this.events = []; this.targetX = W / 2; this.id = 1;
     this.rescues = this.easy ? 3 : 0; // easy mode (young children): a soft bubble catches a fall up to 3 times per climb
     this.zoneIdx = 0; // current height zone (ZONES index); a 'zone' event fires once per new zone entered
+    // a stage: a goal to reach, three stars on the way, and the child is never dropped
+    this.level = opts.level ? levelInfo(opts.level) : null;
+    this.stars = [];
+    if (this.level) { this.easy = true; this.rescues = 99; this.zoneIdx = this.level.world; this.starsGot = 0; }
     this.plats.push({ id: this.id++, x: W / 2, y: 0, w: 2.2, kind: 'normal', vx: 0, dead: false });
     this._gen(16);
   }
@@ -67,7 +76,28 @@ export class Climb {
   steer(v) { this.targetX = clamp(v, 0, 1) * W; }
   shoot() { if (this.state !== 'play') return false; this.shots.push({ x: this.p.x, y: this.p.y + 0.6, vy: 18, life: 1.1 }); this.events.push({ type: 'shoot' }); return true; }
 
+  _genLevel(upTo) {
+    const { world, k, goal } = this.level;
+    while (this.top < Math.min(upTo, goal)) {
+      this.top = Math.min(goal, this.top + 1.5 + Math.min(0.5, world * 0.07) + this.rand() * 0.6);
+      if (this.top >= goal) { this.plats.push({ id: this.id++, x: W / 2, y: goal, w: W, kind: 'finish', vx: 0, dead: false }); break; }
+      const r = this.rand();
+      let kind = r < 0.07 ? 'spring' : world >= 1 && r < 0.07 + Math.min(0.22, world * 0.035) ? 'move' : 'normal';
+      const prev = this.plats[this.plats.length - 1];
+      const x = clamp(prev.x + (this.rand() - 0.5) * 7, 1.4, W - 1.4);
+      const pl = { id: this.id++, x, y: this.top, w: kind === 'spring' ? 2 : 2.7 - Math.min(0.6, world * 0.06 + k * 0.05), kind, vx: kind === 'move' ? (this.rand() < 0.5 ? -1.2 : 1.2) : 0, dead: false };
+      this.plats.push(pl);
+      // breaking planks are extras beside the way up, never a needed step
+      if (world >= 2 && r > 0.88) this.plats.push({ id: this.id++, x: (pl.x + 5) % W, y: this.top - 0.7, w: 1.8, kind: 'crumble', vx: 0, dead: false });
+      const at = this.stars.length;
+      if (at < 3 && this.top >= goal * [0.25, 0.55, 0.82][at]) this.stars.push({ id: this.id++, x: pl.x, y: this.top + 1, taken: false });
+      if (world >= 3 && k >= 2 && this.rand() < 0.05) this.mons.push({ id: this.id++, x: 1 + this.rand() * (W - 2), y: this.top + 1.5, hp: 1, dx: 1 });
+      if (this.rand() < 0.07 && this.top < goal - 14) this.items.push({ id: this.id++, kind: this.rand() < 0.6 ? 'propeller' : this.rand() < 0.5 ? 'jetpack' : 'bubble', x: pl.x, y: this.top + 0.8 });
+    }
+  }
+
   _gen(upTo) {
+    if (this.level) { this._genLevel(upTo); return; }
     while (this.top < upTo) {
       const level = Math.floor(this.top / 60);
       let gap = (this.easy ? 1.6 : 1.9) + Math.min(1.8, level * 0.35) + this.rand() * 0.8;
@@ -108,31 +138,36 @@ export class Climb {
         if (pl.dead) continue;
         if (prevY >= pl.y + 0.05 && p.y <= pl.y + 0.05 && Math.abs(p.x - pl.x) < pl.w / 2 + 0.25) {
           if (pl.kind === 'crumble') { pl.dead = true; ev.push({ type: 'crumble' }); continue; }
+          if (pl.kind === 'finish') { p.y = pl.y; p.vy = 0; this.state = 'won'; this.height = pl.y; ev.push({ type: 'win', stars: this.rating }); return ev; }
           p.vy = pl.kind === 'spring' ? SPRING : JUMP; ev.push({ type: pl.kind === 'spring' ? 'spring' : 'bounce' }); break;
         }
       }
     }
     for (const pl of this.plats) if (pl.kind === 'move' && !pl.dead) { pl.x += pl.vx * dt; if (pl.x < 1 || pl.x > W - 1) pl.vx = -pl.vx; }
+    for (const s of this.stars) if (!s.taken && Math.hypot(s.x - p.x, s.y - p.y - 0.4) < 1.1) { s.taken = true; this.starsGot++; ev.push({ type: 'star', x: s.x, y: s.y, got: this.starsGot }); }
+    // flying past the goal still lands on it
+    if (this.level && p.fly > 0 && p.y > this.level.goal - 2) { p.fly = 0; p.flyKind = null; ev.push({ type: 'flyEnd' }); }
     // items, monsters, shots
     for (const it of this.items) { if (it.taken) continue; if (Math.hypot(it.x - p.x, it.y - p.y) < 0.8) { it.taken = true; if (it.kind === 'bubble') { p.shield = 6; ev.push({ type: 'power', kind: 'bubble' }); } else { p.fly = it.kind === 'jetpack' ? 2.6 : 3.2; p.flyKind = it.kind; ev.push({ type: 'power', kind: it.kind }); } } }
     for (const m of this.mons) {
       if (m.dead) continue;
       m.x += m.dx * 1.2 * dt; if (m.x < 1 || m.x > W - 1) m.dx = -m.dx;
       if (Math.hypot(m.x - p.x, m.y - p.y) < 0.9) {
-        if (p.vy < 0 || p.fly > 0) { m.dead = true; p.vy = JUMP; ev.push({ type: 'squash' }); } else if (p.shield <= 0) { p.vy = -4; p.shield = 1.2; ev.push({ type: 'bonk' }); }
+        if (p.vy < 0 || p.fly > 0 || this.level) { m.dead = true; p.vy = JUMP; ev.push({ type: 'squash' }); } else if (p.shield <= 0) { p.vy = -4; p.shield = 1.2; ev.push({ type: 'bonk' }); }
       }
     }
     for (const s of this.shots) { s.y += s.vy * dt; s.life -= dt; for (const m of this.mons) if (!m.dead && Math.hypot(m.x - s.x, m.y - s.y) < 0.9) { m.dead = true; s.life = 0; ev.push({ type: 'squash' }); } }
     this.shots = this.shots.filter((s) => s.life > 0);
     this.height = Math.max(this.height, p.y); this.best = Math.max(this.best, this.height);
     const zi = zoneIndexAt(this.height);
-    if (zi > this.zoneIdx) { this.zoneIdx = zi; ev.push({ type: 'zone', zone: ZONES[zi], index: zi }); }
+    if (!this.level && zi > this.zoneIdx) { this.zoneIdx = zi; ev.push({ type: 'zone', zone: ZONES[zi], index: zi }); }
     this._gen(this.height + 18);
     // clean up far below
     this.plats = this.plats.filter((pl) => pl.y > this.height - 14);
     this.mons = this.mons.filter((m) => m.y > this.height - 14);
     this.items = this.items.filter((i) => i.y > this.height - 14 && !i.taken);
-    if (p.y < this.height - 12 && this.rescues > 0) {
+    const low = this.height - (this.level ? 6.5 : 12);
+    if (p.y < low && this.rescues > 0) {
       // Young children are never dropped: a bubble lifts the creature onto the nearest platform above and bounces it on.
       const cand = this.plats.filter((pl) => !pl.dead && pl.y > p.y + 2 && pl.y <= this.height + 1).sort((a, b) => a.y - b.y)[0];
       if (cand) { this.rescues--; p.y = cand.y + 0.4; p.x = cand.x; p.vy = JUMP; p.shield = 1.2; ev.push({ type: 'rescue', left: this.rescues }); return ev; }
@@ -141,10 +176,26 @@ export class Climb {
     return ev;
   }
 
+  /** One star for arriving, more for the stars picked up on the way. */
+  get rating() { return this.starsGot >= 3 ? 3 : this.starsGot >= 1 ? 2 : 1; }
+
   get score() { return Math.round(this.height * 10); }
+}
+
+/** The furthest stage that may be played: the one after the last finished. */
+export function unlockedLevel(save) {
+  const done = Object.keys((save && save.stars) || {}).filter((n) => save.stars[n] > 0).map(Number);
+  return Math.min(LEVELS.length, done.length ? Math.max(...done) + 1 : 1);
 }
 
 export function normalizeSave(s) {
   const o = s && typeof s === 'object' ? s : {};
-  return { best: Math.max(0, Math.floor(Number(o.best)) || 0), muted: !!o.muted };
+  const out = { best: Math.max(0, Math.floor(Number(o.best)) || 0), muted: !!o.muted };
+  // the stages and the chosen friend are kept only once they exist, so an older save stays as it was
+  if (o.stars && typeof o.stars === 'object') {
+    out.stars = {};
+    for (const [n, v] of Object.entries(o.stars)) if (+n >= 1 && +n <= LEVELS.length) out.stars[+n] = clamp(Math.floor(+v) || 0, 0, 3);
+  }
+  if (o.hero === 'boy' || o.hero === 'girl') out.hero = o.hero;
+  return out;
 }

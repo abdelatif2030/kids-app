@@ -4,9 +4,9 @@
 // screen wraps around), tap to shoot. Normal, moving and crumbling platforms, springs, propeller hat and jetpack, silly monsters.
 // 2D canvas, art and sound made in code. No network, no ads, no tracking. Falling just starts a new climb.
 import { makeSkyView } from './view3d.js';
-import { Climb, W, ZONES, zoneAt, zoneIndexAt, passportEntries, normalizeSave } from './sim.js';
+import { Climb, W, ZONES, LEVELS, PER_WORLD, zoneAt, zoneIndexAt, passportEntries, normalizeSave, unlockedLevel } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
-import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { h, css, makeI18n, enSub } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
@@ -19,6 +19,9 @@ const S = {
   title: ['النطاط', 'Sky Jumper'], play: ['يلا نطّ', 'Jump!'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['تاني', 'Again'], paused: ['استراحة', 'Paused'], resume: ['كمّل', 'Continue'],
   how: ['اسحب يمين وشمال عشان تتحرك — دوس عشان تضرب الوحوش', 'Drag left and right to steer, tap to shoot monsters'], over: ['وقعت! جرّب تاني', 'You fell! Try again'], score: ['الارتفاع', 'Height'], best: ['أعلى ارتفاع', 'Best'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], newBest: ['رقم قياسي جديد! 🏆', 'New record! 🏆'],
+  stages: ['المراحل', 'Levels'], free: ['نطّ على طول', 'Endless jump'], boy: ['ولد', 'Boy'], girlHero: ['بنت', 'Girl'], who: ['مين هينطّ؟', 'Who is jumping?'],
+  stage: ['مرحلة', 'Level'], next: ['اللي بعدها', 'Next'], done_m: ['وصلت! برافو', 'You made it!'], done_f: ['وصلتي! برافو', 'You made it!'], starsGot: ['نجوم', 'stars'],
+  goal: ['اطلع لحد العلم الدهبي ولمّ النجوم', 'Climb to the golden flag and collect the stars'],
   passport: ['جواز سفر السما', 'Sky Passport'], passportSub: ['كل منطقة ليها ختم — اوصل لها عشان تختمه!', 'Every zone has a stamp — reach it to earn it!'],
   stampGot: ['اتختم! ✓', 'Stamped! ✓'], stampNeed: ['اوصل لارتفاع', 'Reach height'], zoneNew: ['منطقة جديدة!', 'New zone!'], stamps: ['أختام', 'stamps'],
 };
@@ -51,6 +54,7 @@ class Game {
     I.setLang(config.lang); I.setGirl(config.gender === 'girl');
     this.age = Number(config.age) || 5;
     this.save = normalizeSave(config.save);
+    this.hero = this.save.hero || (config.gender === 'girl' ? 'girl' : 'boy');
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
     this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: JUMPER_CLIPS });
@@ -63,12 +67,29 @@ class Game {
 .sj-lv.lock .sj-stamp{border-style:solid;border-color:rgba(255,255,255,.45);background:transparent;filter:grayscale(1);opacity:.45}
 .sj-lv .sj-zoneheight{font-size:calc(var(--u)*2.4);opacity:.9;font-weight:700}
 .sj-passgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.6);width:100%}
-.sj-passgrid .sj-lv{min-height:calc(var(--u)*19)}`));
+.sj-passgrid .sj-lv{min-height:calc(var(--u)*19)}
+.sj-heroes{display:flex;gap:calc(var(--u)*3);justify-content:center}
+.sj-hero{font-family:inherit;font-weight:900;color:#fff;font-size:calc(var(--u)*4);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6);cursor:pointer;width:calc(var(--u)*24);padding:calc(var(--u)*1.2);border-radius:calc(var(--u)*4);border:calc(var(--u)*.6) solid rgba(255,255,255,.45);background:rgba(255,255,255,.14)}
+.sj-hero.on{border-color:#ffe04a;background:rgba(255,255,255,.34);transform:scale(1.05)}
+.sj-hero img{width:calc(var(--u)*18);height:calc(var(--u)*18);object-fit:contain}
+.sj-root .sj-card.sj-map{width:calc(var(--u)*94);max-width:96vw}
+.sj-worlds{display:grid;grid-template-columns:1fr;gap:calc(var(--u)*2);width:100%}
+.sj-world{border-radius:calc(var(--u)*3.4);padding:calc(var(--u)*1.6);border:calc(var(--u)*.4) solid rgba(255,255,255,.8);text-align:center;font-weight:900;font-size:calc(var(--u)*3.8);text-shadow:0 1px 3px rgba(0,20,50,.8)}
+.sj-row{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.4);margin-top:calc(var(--u)*1.2);direction:ltr}
+.sj-root .sj-row .sj-lv{min-height:max(48px,calc(var(--u)*13));font-size:calc(var(--u)*4.4);justify-content:center}
+.sj-row .sj-lv small{font-size:calc(var(--u)*2.8);letter-spacing:.05em}
+.sj-row .sj-lv.now{background:linear-gradient(180deg,#ffb03a,#e86a1a);animation:sjpulse 1s infinite}
+.sj-bigstars{font-size:calc(var(--u)*13);line-height:1.1;direction:ltr;text-align:center}.sj-bigstars span{display:inline-block;animation:sjpop .5s backwards}.sj-bigstars span:nth-child(2){animation-delay:.25s}.sj-bigstars span:nth-child(3){animation-delay:.5s}.sj-bigstars .off{filter:grayscale(1);opacity:.3}
+@keyframes sjpop{from{transform:scale(0) rotate(-90deg)}}
+.sj-goalbar{position:absolute;left:18%;right:18%;top:calc(var(--u)*16);height:calc(var(--u)*2.6);border-radius:99px;background:rgba(0,20,50,.45);border:calc(var(--u)*.35) solid #fff;direction:ltr}
+.sj-goalbar b{display:block;height:100%;border-radius:99px;background:linear-gradient(180deg,#ffe97a,#ffb02a)}
+.sj-goalbar i{position:absolute;right:calc(var(--u)*-4);top:calc(var(--u)*-2);font-style:normal;font-size:calc(var(--u)*4.4)}
+@media (orientation:landscape){.sj-root .sj-card.sj-map{width:calc(var(--u)*150)}.sj-worlds{grid-template-columns:repeat(3,1fr)}.sj-goalbar{left:30%;right:30%}}`));
     this.root = h('div', { class: 'sj-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
     // platforms, hero and the town in 3D over the 2D sky; without WebGL the flat drawing stays
-    try { this.view = makeSkyView(this.root, this.cv, { assets: this.base, girl: config.gender === 'girl' }); } catch (e) { this.view = null; }
+    try { this.view = makeSkyView(this.root, this.cv, { assets: this.base, girl: this.hero === 'girl' }); } catch (e) { this.view = null; }
     this.layer = h('div', { class: 'sj-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0;
     this._resize();
@@ -92,9 +113,44 @@ class Game {
   _soundPill() { const pill = h('button', { class: 'sj-soundpill', onclick: () => this.sound.unlock() }, I.t('sound')); this.layer.append(pill); const tick = () => { if (!this.root.isConnected) return; pill.style.display = !this.sound.ctx || this.sound.on || this.sound.muted ? 'none' : 'block'; setTimeout(tick, 600); }; tick(); }
 
   showMenu() {
-    this.mode = 'menu'; this.c = new Climb({ seed: 1, easy: true }); this.layer.replaceChildren(); this.sound.setMode(false);
-    const stamps = passportEntries(this.save).filter((e) => e.unlocked).length;
-    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-logo' }, '🦘 ', I.t('title')), h('div', { class: 'sj-small' }, I.t('how')), h('div', { class: 'sj-small' }, `🏆 ${I.t('best')}: ${I.num(this.save.best)}`), h('button', { class: 'sj-btn', onclick: () => { this.sound.play('tap'); this.start(); } }, I.t('play')), h('button', { class: 'sj-btn dark', onclick: () => { this.sound.play('tap'); this.showPassport(); } }, `🛂 ${I.t('passport')} (${I.num(stamps)}/${I.num(ZONES.length)})`), h('button', { class: 'sj-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
+    this.mode = 'menu'; this.world = zoneIndexAt((ZONES[Math.floor((unlockedLevel(this.save) - 1) / PER_WORLD)] || ZONES[0]).at);
+    this.c = new Climb({ seed: 1, easy: true }); this.camY = 0; this.layer.replaceChildren(); this.sound.setMode(false);
+    const pick = (id, label) => h('button', { class: `sj-hero${this.hero === id ? ' on' : ''}`, onclick: () => { this.sound.play('tap'); this.hero = id; this.save.hero = id; this.post({ type: 'save', save: this.save }); if (this.view) this.view.setHero(id === 'girl'); this.showMenu(); } },
+      h('img', { src: `${this.base}hero_${id}.webp`, alt: '' }), h('span', {}, I.t(label)));
+    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' },
+      h('div', { class: 'sj-logo' }, '🦘 ', I.t('title')),
+      h('div', { class: 'sj-small' }, I.t('who')),
+      h('div', { class: 'sj-heroes' }, pick('boy', 'boy'), pick('girl', 'girlHero')),
+      h('button', { class: 'sj-btn', onclick: () => { this.sound.play('tap'); this.showMap(); } }, `🗺️ ${I.t('stages')}`),
+      h('button', { class: 'sj-btn alt', onclick: () => { this.sound.play('tap'); this.start(); } }, `♾️ ${I.t('free')}`),
+      h('button', { class: 'sj-btn dark', onclick: () => this.showPassport() }, `🛂 ${I.t('passport')}`),
+      h('button', { class: 'sj-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
+    this._soundPill();
+  }
+
+  /** The map of the stages: nine skies, four steps in each. The next one to play glows. */
+  showMap() {
+    this.mode = 'map'; this.layer.replaceChildren(); this.sound.setMode(false);
+    const lang = I.getLang(); const open = unlockedLevel(this.save); const got = this.save.stars || {};
+    const total = Object.values(got).reduce((a, b) => a + b, 0);
+    let current = null;
+    const worlds = ZONES.map((z, w) => {
+      const sky = `linear-gradient(180deg, rgb(${z.top}), rgb(${z.bot}))`;
+      const row = LEVELS.slice(w * PER_WORLD, (w + 1) * PER_WORLD).map((L) => {
+        const lock = L.n > open; const n = got[L.n] || 0;
+        return h('button', { class: `sj-lv${lock ? ' lock' : ''}${L.n === open && !n ? ' now' : ''}`, 'aria-label': `${I.t('stage')} ${L.n}`, onclick: () => { if (lock) return; this.sound.play('tap'); this.startLevel(L.n); } },
+          h('span', {}, lock ? '🔒' : I.num(L.n)), h('small', {}, lock ? '' : '★'.repeat(n) + '☆'.repeat(3 - n)));
+      });
+      const box = h('div', { class: 'sj-world', style: `background:${sky}` }, `${z.icon} ${z.name[lang]}`, enSub(z.name, lang), h('div', { class: 'sj-row' }, row));
+      if (w === Math.floor((open - 1) / PER_WORLD)) current = box;
+      return box;
+    });
+    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card sj-map' },
+      h('div', { class: 'sj-title' }, I.t('stages')),
+      h('div', { class: 'sj-small' }, `⭐ ${I.num(total)}/${I.num(LEVELS.length * 3)}`),
+      h('div', { class: 'sj-worlds' }, worlds),
+      h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
+    if (current) setTimeout(() => current.scrollIntoView({ block: 'center' }), 0);
     this._soundPill();
   }
 
@@ -118,10 +174,16 @@ class Game {
     this._soundPill();
   }
 
-  start() {
+  startLevel(n) {
+    this.stage = n; this.start(n);
+  }
+
+  start(stage) {
     this.voice.say('go');
-    this.c = new Climb({ seed: (Date.now() & 0xffff) + 1, easy: this.age <= 5 });
-    this.mode = 'play'; this.paused = false; this.camY = 0;
+    this.stage = typeof stage === 'number' ? stage : 0;
+    this.c = new Climb(this.stage ? { seed: 100 + this.stage, level: this.stage } : { seed: (Date.now() & 0xffff) + 1, easy: this.age <= 5 });
+    this.world = this.stage ? this.c.level.world : 0;
+    this.mode = 'play'; this.paused = false; this.camY = 0; this.wonT = 0;
     this.layer.replaceChildren(); this.sound.setMode(true);
     this.scoreEl = h('span', {}, '');
     this.zoneEl = h('span', {}, ''); this._shownZone = -1;
@@ -129,6 +191,17 @@ class Game {
     const back = h('button', { class: 'sj-round', 'aria-label': I.t('menu'), onclick: () => this.showMenu() }, '☰');
     const pause = h('button', { class: 'sj-round', 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, '⏸');
     this.layer.append(h('div', { class: 'sj-top' }, back, h('div', { class: 'sj-pill' }, this.scoreEl), h('div', { class: 'sj-pill' }, this.zoneEl), pause), this.hintEl);
+    this.goalEl = null;
+    if (this.stage) {
+      const z = ZONES[this.world];
+      this.zoneEl.textContent = ''; this.zoneEl.style.textAlign = 'center';
+      this.zoneEl.append(`${z.icon} ${I.t('stage')} ${I.num(this.stage)}`); const en = enSub({ en: `Level ${this.stage}` }, I.getLang()); if (en) this.zoneEl.append(en);
+      this._shownZone = this.c.zoneIdx;
+      this.goalEl = h('b', { style: 'width:0%' }); this.layer.append(h('div', { class: 'sj-goalbar' }, this.goalEl, h('i', {}, '🏁')));
+      this.hintEl.style.top = 'calc(var(--u)*21)';
+      this.hintEl.textContent = I.t('goal'); this.hintEl.classList.add('show'); clearTimeout(this._hintTimer);
+      this._hintTimer = setTimeout(() => this.hintEl && this.hintEl.classList.remove('show'), 2600);
+    }
     this._soundPill();
   }
 
@@ -140,7 +213,20 @@ class Game {
     this._hintTimer = setTimeout(() => { if (this.hintEl) this.hintEl.classList.remove('show'); }, 2600);
   }
 
-  togglePause() { if (this.mode !== 'play') return; this.paused = !this.paused; if (this.paused) { this.pauseEl = h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-title' }, I.t('paused')), h('button', { class: 'sj-btn', onclick: () => this.togglePause() }, I.t('resume')), h('button', { class: 'sj-btn dark', onclick: () => this.start() }, I.t('again')), h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))); this.layer.append(this.pauseEl); } else if (this.pauseEl) this.pauseEl.remove(); }
+  togglePause() { if (this.mode !== 'play') return; this.paused = !this.paused; if (this.paused) { this.pauseEl = h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' }, h('div', { class: 'sj-title' }, I.t('paused')), h('button', { class: 'sj-btn', onclick: () => this.togglePause() }, I.t('resume')), h('button', { class: 'sj-btn dark', onclick: () => this.start(this.stage) }, I.t('again')), this.stage ? h('button', { class: 'sj-btn dark', onclick: () => this.showMap() }, `🗺️ ${I.t('stages')}`) : null, h('button', { class: 'sj-btn dark', onclick: () => this.showMenu() }, I.t('menu')))); this.layer.append(this.pauseEl); } else if (this.pauseEl) this.pauseEl.remove(); }
+
+  _win(stars) {
+    const n = this.stage; this.save.stars = { ...(this.save.stars || {}) };
+    this.save.stars[n] = Math.max(stars, this.save.stars[n] || 0);
+    this.save.best = Math.max(this.save.best, this.c.score);
+    this.post({ type: 'save', save: this.save }); this.voice.say('win'); this.sound.play('power');
+    this.layer.append(h('div', { class: 'sj-dim' }, h('div', { class: 'sj-card' },
+      h('div', { class: 'sj-title' }, I.t('done')),
+      h('div', { class: 'sj-bigstars' }, [1, 2, 3].map((i) => h('span', { class: i <= stars ? '' : 'off' }, '⭐'))),
+      n < LEVELS.length ? h('button', { class: 'sj-btn', onclick: () => this.startLevel(n + 1) }, I.t('next')) : null,
+      h('button', { class: 'sj-btn dark', onclick: () => this.startLevel(n) }, I.t('again')),
+      h('button', { class: 'sj-btn dark', onclick: () => this.showMap() }, `🗺️ ${I.t('stages')}`))));
+  }
 
   _over() {
     const sc = this.c.score; const rec = sc > this.save.best;
@@ -152,13 +238,35 @@ class Game {
 
   _loop() { const frame = (now) => { if (!this.root.isConnected) return; const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.clock += dt; if (this.mode === 'play' && !this.paused) this._update(dt); this._draw(); this.raf = requestAnimationFrame(frame); }; this.raf = requestAnimationFrame(frame); }
 
+  _effects(e) {
+    if (!this.view) return; const p = this.c.p;
+    if (e.type === 'bounce') this.view.burst(p.x, p.y, [0xffffff, 0xd8f4c0], 6, 0.45);
+    else if (e.type === 'spring') this.view.burst(p.x, p.y, [0xffd23a, 0xffffff], 14, 0.9);
+    else if (e.type === 'star') this.view.burst(e.x, e.y, [0xffd23a, 0xfff2a8], 18, 1);
+    else if (e.type === 'power' || e.type === 'rescue') this.view.burst(p.x, p.y + 0.6, [0x9adcff, 0xffffff, 0xff8ac0], 16, 0.9);
+    else if (e.type === 'squash') this.view.burst(p.x, p.y, [0x9a5ad8, 0xffffff], 14, 0.8);
+    else if (e.type === 'crumble') this.view.burst(p.x, p.y, [0xc8904e, 0x8a5a30], 10, 0.6);
+    else if (e.type === 'win') this.view.burst(p.x, p.y + 1, [0xffd23a, 0xff5a8a, 0x5ad8ff, 0x7ae05a], 40, 1.6);
+  }
+
   _update(dt) {
     const c = this.c;
-    for (const e of c.step(dt)) {
-      switch (e.type) { case 'bounce': this.sound.play('bounce'); break; case 'spring': this.sound.play('spring'); this.voice.say('nitro'); break; case 'crumble': this.sound.play('crumble'); break; case 'power': this.sound.play('power'); this.voice.say('charge'); break; case 'squash': this.sound.play('squash'); this.voice.say('trick'); break; case 'bonk': this.sound.play('bonk'); this.voice.say('bump'); break; case 'rescue': this.sound.play('power'); this.voice.say('charge'); break; case 'zone': this.sound.play('power'); this.voice.say('win'); this._showZoneBanner(e.zone); break; case 'over': this._over(); break; default: break; }
+    // the stages move a little more gently
+    for (const e of c.step(this.stage && this.age <= 5 ? dt * 0.85 : dt)) {
+      this._effects(e);
+      switch (e.type) { case 'star': this.sound.play('power'); break; case 'win': this.wonT = 1.4; this.wonStars = e.stars; this.voice.say('trick'); break; case 'bounce': this.sound.play('bounce'); break; case 'spring': this.sound.play('spring'); this.voice.say('nitro'); break; case 'crumble': this.sound.play('crumble'); break; case 'power': this.sound.play('power'); this.voice.say('charge'); break; case 'squash': this.sound.play('squash'); this.voice.say('trick'); break; case 'bonk': this.sound.play('bonk'); this.voice.say('bump'); break; case 'rescue': this.sound.play('power'); this.voice.say('charge'); break; case 'zone': this.sound.play('power'); this.voice.say('win'); this._showZoneBanner(e.zone); break; case 'over': this._over(); break; default: break; }
     }
-    this.scoreEl.textContent = `⬆ ${I.num(c.score)}`;
-    if (this.zoneEl && c.zoneIdx !== this._shownZone) { this._shownZone = c.zoneIdx; const z = ZONES[c.zoneIdx]; this.zoneEl.textContent = `${z.icon} ${z.name[I.getLang()]}`; }
+    this.scoreEl.textContent = this.stage ? `⭐ ${I.num(c.starsGot)}/${I.num(3)}` : `⬆ ${I.num(c.score)}`;
+    if (this.goalEl) this.goalEl.style.width = `${Math.min(100, (c.height / c.level.goal) * 100)}%`;
+    if (c.state === 'won') {
+      // a moment of fireworks before the card
+      if (this.wonT > 0) {
+        this.wonT -= dt; c.step(dt);
+        if (this.view && Math.random() < dt * 9) this.view.burst(1 + Math.random() * 8, c.level.goal + 1 + Math.random() * 5, [0xffd23a, 0xff5a8a, 0x5ad8ff, 0x7ae05a], 14, 1.2);
+        if (this.wonT <= 0) this._win(this.wonStars);
+      }
+    }
+    if (!this.stage && this.zoneEl && c.zoneIdx !== this._shownZone) { this._shownZone = c.zoneIdx; const z = ZONES[c.zoneIdx]; this.zoneEl.textContent = `${z.icon} ${z.name[I.getLang()]}`; }
     this.camY = Math.max(this.camY, c.height);
   }
 
@@ -169,7 +277,7 @@ class Game {
     // zone near its top edge. Zones 1–4 reproduce the old bright-blue deepening climb;
     // the new zones above 240 turn rainbow-pink, Nile-sunset orange, then night and space.
     const cam = this.mode === 'play' ? Math.max(this.camY - 4, 0) : 0;
-    const midH = cam + 8;
+    const midH = this.stage && this.mode === 'play' ? ZONES[this.world].at + 6 : this.mode === 'play' ? cam + 8 : ZONES[this.world || 0].at + 6;
     const [topC, botC] = this._skyColors(midH);
     const sky = g.createLinearGradient(0, 0, 0, H);
     sky.addColorStop(0, topC); sky.addColorStop(1, botC);
@@ -177,7 +285,9 @@ class Game {
     const sx = Wd / W; const sy = H / 16;
     const Y = (y) => H - (y - cam) * sy - H * 0.1;
     const zi = zoneIndexAt(midH);
-    this._dress(g, ZONES[zi].dress, Wd, H, cam, sy);
+    // with the 3D view each sky has its own scenery; the flat extras that remain are birds and stars
+    const dress = ZONES[zi].dress;
+    this._dress(g, !this.view || dress === 'birds' || dress === 'stars' ? dress : zi >= 6 ? 'stars' : 'birds', Wd, H, cam, sy);
     if (!this.view) this._land(g, Wd, H, cam, sy, zi);
     // soft clouds drifting down slowly (parallax) — faint in the night/space zones
     g.fillStyle = zi >= 6 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.85)';
@@ -187,7 +297,7 @@ class Game {
       const r = Math.min(Wd, H) * 0.045 * (1 + (i % 3) * 0.4);
       g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.arc(cx + r * 0.9, cy + r * 0.2, r * 0.75, 0, 6.3); g.arc(cx - r * 0.9, cy + r * 0.25, r * 0.7, 0, 6.3); g.arc(cx + r * 0.2, cy - r * 0.45, r * 0.7, 0, 6.3); g.fill();
     }
-    if (this.view) { this.view.draw({ w: Wd, h: H, dpr: this.dpr, cam, t: this.clock, night: zi >= 6, c }); return; }
+    if (this.view) { this.view.draw({ w: Wd, h: H, dpr: this.dpr, cam, t: this.clock, night: zi >= 6, world: zi, c }); return; }
     if (!c) return;
     // platforms
     for (const pl of c.plats) {

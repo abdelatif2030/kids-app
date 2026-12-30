@@ -20,7 +20,7 @@ function load(kind, base) {
 
 /** A child in the world. `play(name)`: Idle, Running_A, Cheer, Jump_Idle, Hit_A. `tint` colours the clothes. */
 export class Child {
-  constructor(parent, { base = './', girl = false, tint = 0xffffff, height = 2.6, coat = 0xe9902a, skin = 0xf0c090, dress } = {}) {
+  constructor(parent, { base = './', girl = false, tint = 0xffffff, height = 2.6, coat = 0xe9902a, skin = 0xf0c090, dress, figure } = {}) {
     this.g = new THREE.Group();
     if (parent) parent.add(this.g);
     this.body = new THREE.Group();
@@ -29,7 +29,7 @@ export class Child {
     this.head = this.stand.userData.head;
     this.name = 'Idle';
     this.opts = { tint, height, dress };
-    const kind = girl ? 'girl' : 'boy';
+    const kind = figure || (girl ? 'girl' : 'boy'); // figure: borrow the other body
     load(kind, base);
     if (loaded[kind]) this._dress(loaded[kind]); else waiting[kind].push(() => this._dress(loaded[kind]));
   }
