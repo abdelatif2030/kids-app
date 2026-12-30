@@ -572,13 +572,13 @@ class Game {
     // camera: above and a little behind, smoothly following
     const portrait = this.cw < this.ch;
     const camX = tt.x;
-    const camZ = tt.z + (portrait ? 13 : 11);
-    const camY = portrait ? 22 : 17;
+    const camZ = tt.z + (portrait ? 12 : 11); // low behind the harvester: the farm runs to the horizon (the reference film)
+    const camY = portrait ? 10 : 8.5;
     if (!f.cam) f.cam = new THREE.Vector3(camX, camY, camZ);
     f.cam.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 3));
     this.camera.position.copy(f.cam);
     this.camera.up.set(0, 1, 0);
-    this.camera.lookAt(f.cam.x, 0, f.cam.z - (portrait ? 13 : 11) - 1);
+    this.camera.lookAt(f.cam.x, 0, f.cam.z - (portrait ? 22 : 20));
 
     // HUD
     const hc = this._hc;

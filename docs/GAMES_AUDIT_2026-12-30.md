@@ -19,3 +19,6 @@ DONE 2026-12-30: the desert canyon river now matches it: clear green water over 
 DONE 2026-12-30: rain_circuit grandstands stood reversed over the road, and a crashing car slid into them with the camera (also dune_titans, moto_race: the barriers now hold while tumbling).
 DONE 2026-12-30: dune_titans has two water crossings with spray (the flag was already there).
 DONE 2026-12-30: sunset_highway stage 3 is now «ليل القاهرة», a wet neon street with lit buildings, Arabic shop signs, mirrored light and rain.
+
+## Videos 0614 (farm) and 0617 (moped on a corniche)
+DONE 2026-12-30: happy_farm camera is low behind the harvester with horizon, hills and clouds; moto_race has bulb garlands over the road.

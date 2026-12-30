@@ -199,6 +199,22 @@ export class FarmWorld {
     pond.position.set(W - 5, 0.03, -D + 5);
     pond.scale.set(1.4, 1, 1);
     this.root.add(pond);
+    // far country behind the back fence: soft hills and fair-weather clouds (the low camera sees the horizon)
+    const hillMats = [0x7fbf62, 0x93c96c, 0x6fae66].map((c) => new THREE.MeshLambertMaterial({ color: c }));
+    for (let i = 0; i < 11; i++) {
+      const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), hillMats[i % 3]);
+      hill.scale.set(11 + (i % 3) * 4, 3.5 + ((i * 7) % 4) * 1.4, 7);
+      hill.position.set((i - 5) * 13, -0.2, -D - 30 - (i % 2) * 9);
+      this.root.add(hill);
+    }
+    const cloudMat = new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false });
+    const puff = new THREE.SphereGeometry(1, 10, 8);
+    for (let i = 0; i < 6; i++) {
+      const cloud = new THREE.Group();
+      for (const [x, y, r] of [[-1.6, 0, 1.1], [0, 0.5, 1.6], [1.7, 0, 1.2]]) { const b = new THREE.Mesh(puff, cloudMat); b.position.set(x, y, 0); b.scale.set(r, r * 0.7, r * 0.7); cloud.add(b); }
+      cloud.position.set((i - 2.5) * 17, 9 + (i % 3) * 2.2, -D - 48);
+      this.root.add(cloud);
+    }
     const house = makeHouse();
     house.position.set(-W - 5, 0, D - 8);
     house.rotation.y = Math.PI / 2;
