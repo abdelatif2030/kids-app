@@ -1,5 +1,5 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
-$__dart_deferred_initializers__.current=function(a,b,c,$){var J,A,C,O,P,F,E,H,I,K,Q,G,N,L,B={Nz:function Nz(d,e){this.c=d
+$__dart_deferred_initializers__.current=function(a,b,c,$){var J,A,C,O,P,F,E,H,I,K,Q,G,N,L,B={NA:function NA(d,e){this.c=d
 this.a=e},Wf:function Wf(d,e,f,g){var _=this
 _.c=d
 _.d=e
@@ -32,7 +32,7 @@ this.b=e
 this.c=f},
 cON(d,e){var x,w=A.w7(new A.aC(d,new B.c6c(e),A.a2(d).i("aC<1>")))
 if(w==null)x=$.m().a==="ar"?"\u0642\u0631\u064a\u0628":"Relative"
-else x=E.rF(w.c)+" "+w.b
+else x=E.rG(w.c)+" "+w.b
 return x},
 UX:function UX(d,e,f){this.c=d
 this.d=e
@@ -275,11 +275,11 @@ R=c[12]
 S=c[29]
 M=c[19]
 T=c[22]
-B.Nz.prototype={
+B.NA.prototype={
 u(d){var x=null,w=A.a([A.d(this.c,x,x,x,x,x,C.c8.bK(C.bi),x,x,x)],y.p)
 return new A.R(D.ap2,A.aR(x,x,x,A.a_(w,C.V,x,C.r,C.u,0,C.z),!1,x,x,x,!1,x,!1,x,x,!0,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,x,C.P,x),x)}}
 B.Wf.prototype={
-u(d){return E.cam(new B.aUV(this),this.c.bpC(this.d),y.E)}}
+u(d){return E.cam(new B.aUV(this),this.c.bpD(this.d),y.E)}}
 B.aks.prototype={
 u(d){var x,w,v,u,t=null,s=this.c
 A:{if("accepted"===s){x=new A.f($.m().a==="ar"?"\u0645\u0642\u0628\u0648\u0644":"Accepted",C.cC,C.dN)
@@ -298,8 +298,8 @@ this.ajK()},
 ajK(){var x=this,w=x.a.d
 if(w==null||w.gcH()==null){x.d=null
 return}x.d=x.GQ(w)},
-GQ(d){return this.aWb(d)},
-aWb(d){var x=0,w=A.l(y.T),v,u,t
+GQ(d){return this.aWc(d)},
+aWc(d){var x=0,w=A.l(y.T),v,u,t
 var $async$GQ=A.h(function(e,f){if(e===1)return A.i(f,w)
 for(;;)switch(x){case 0:u=A
 x=3
@@ -316,7 +316,7 @@ u(d){var x,w,v=this,u=null,t=v.a,s=t.d,r=t.e
 if(t.c){t=$.m()
 x=t.a==="ar"?"\u0623\u0646\u0627 \u0645\u0646 \u0627\u0644\u0639\u0627\u0626\u0644\u0629":"I am family"}else{t=$.m()
 x=t.a==="ar"?"\u0639\u0627\u0626\u0644\u062a\u064a: \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a":"Family chat"}if(s==null||r==null){w=A.bx(u,u,u,!0,!0,u,u,1,u,u,u,!1,u,!1,u,u,u,u,!0,u,u,u,u,u,A.d(x,u,u,u,u,u,u,u,u,u),u,u,u,1,u,!0)
-return A.bc(w,u,new R.Y0(t.a==="ar"?"\u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u0648\u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0627\u062a \u0627\u0644\u0639\u0627\u0626\u0644\u064a\u0629.":"Family chat and calls.",u),u,!1,u,u,u)}if(s.gcH()==null)return new R.J6(s,new B.btl(v),A.a([v.a.c?C.vR:C.fd],y.f),u)
+return A.bc(w,u,new R.Y0(t.a==="ar"?"\u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u0648\u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0627\u062a \u0627\u0644\u0639\u0627\u0626\u0644\u064a\u0629.":"Family chat and calls.",u),u,!1,u,u,u)}if(s.gcH()==null)return new R.J7(s,new B.btl(v),A.a([v.a.c?C.vR:C.fd],y.f),u)
 return new A.bv(v.d,new B.btm(v,x,s,r),u,u,y.U)}}
 B.UX.prototype={
 P(){return new B.a3Q(D.bnu,new A.cc(C.b5,$.ad()))}}
@@ -326,14 +326,14 @@ this.al()
 x=this.a.c
 w=x.gel()
 w.toString
-x.bmS(w).dX(new B.btI())
+x.bmT(w).dX(new B.btI())
 v=this.a.c
 x=v.gel()
 x.toString
-v.bmR(x).dX(new B.btJ())},
+v.bmS(x).dX(new B.btJ())},
 o7(){this.v(new B.bto(this,this.a.c.a7y()))},
-vA(d){return this.aNq(d)},
-aNq(d){var x=0,w=A.l(y.H),v=1,u=[],t=this,s,r,q,p,o
+vA(d){return this.aNr(d)},
+aNr(d){var x=0,w=A.l(y.H),v=1,u=[],t=this,s,r,q,p,o
 var $async$vA=A.h(function(e,f){if(e===1){u.push(f)
 x=v}for(;;)switch(x){case 0:v=3
 x=6
@@ -360,14 +360,14 @@ m(){var x=this.r
 x.X$=$.ad()
 x.V$=0
 this.aa()},
-C_(d){return this.aVu(d)},
-aVt(){return this.C_("")},
-aVu(d){var x=0,w=A.l(y.H),v,u=this,t
+C_(d){return this.aVv(d)},
+aVu(){return this.C_("")},
+aVv(d){var x=0,w=A.l(y.H),v,u=this,t
 var $async$C_=A.h(function(e,f){if(e===1)return A.i(f,w)
 for(;;)switch(x){case 0:t=u.c
 t.toString
 x=3
-return A.c(A.fb(null,null,!0,null,new B.btn(u,d),t,null,!0,y.r),$async$C_)
+return A.c(A.fc(null,null,!0,null,new B.btn(u,d),t,null,!0,y.r),$async$C_)
 case 3:if(f==null||u.c==null){x=1
 break}t=u.c
 t.toString
@@ -375,25 +375,25 @@ F.la(t,$.m().a==="ar"?"\u0623\u064f\u0631\u0633\u0644 \u0627\u0644\u0637\u0644\u
 u.o7()
 case 1:return A.j(v,w)}})
 return A.k($async$C_,w)},
-u(d){var x,w,v=this,u=null,t=$.m(),s=A.bx(u,u,u,!0,!0,u,u,1,u,u,u,!1,u,!1,u,u,u,u,!0,u,u,u,u,u,A.d(t.a==="ar"?"\u0639\u0627\u0626\u0644\u062a\u064a: \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a":"Family chat",u,u,u,u,u,u,u,u,u),u,u,u,1,u,!0),r=t.a==="ar",q=O.KK(I.Lr,D.cgn,A.d(r?"\u0625\u0636\u0627\u0641\u0629 \u0642\u0631\u064a\u0628":"Add a relative",u,u,u,u,u,u,u,u,u),v.gaVs()),p=A.a([A.d(r?"\u0627\u0644\u0637\u0641\u0644 \u0644\u0627 \u064a\u0645\u0644\u0643 \u062d\u0633\u0627\u0628\u0627\u064b. \u064a\u0643\u062a\u0628 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0628\u0639\u0628\u0627\u0631\u0627\u062a \u062c\u0627\u0647\u0632\u0629 \u0648\u0645\u0644\u0635\u0642\u0627\u062a\u060c \u0648\u0627\u0644\u0643\u062a\u0627\u0628\u0629 \u0627\u0644\u062d\u0631\u0629 \u0645\u063a\u0644\u0642\u0629 \u062d\u062a\u0649 \u062a\u0641\u062a\u062d\u0647\u0627 \u0623\u0646\u062a. \u0643\u0644 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u062a\u0638\u0647\u0631 \u0644\u0643\u060c \u0648\u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u0625\u064a\u0642\u0627\u0641 \u0623\u0648 \u0627\u0644\u062d\u0630\u0641 \u0641\u064a \u0623\u064a \u0648\u0642\u062a.":"Your child has no account. They write on your device with ready phrases and stickers; typing stays off until you turn it on. You can read every conversation, and pause or remove a relative at any time.",u,u,u,u,u,C.b2,u,u,u)],y.p)
+u(d){var x,w,v=this,u=null,t=$.m(),s=A.bx(u,u,u,!0,!0,u,u,1,u,u,u,!1,u,!1,u,u,u,u,!0,u,u,u,u,u,A.d(t.a==="ar"?"\u0639\u0627\u0626\u0644\u062a\u064a: \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a":"Family chat",u,u,u,u,u,u,u,u,u),u,u,u,1,u,!0),r=t.a==="ar",q=O.KL(I.Lr,D.cgp,A.d(r?"\u0625\u0636\u0627\u0641\u0629 \u0642\u0631\u064a\u0628":"Add a relative",u,u,u,u,u,u,u,u,u),v.gaVt()),p=A.a([A.d(r?"\u0627\u0644\u0637\u0641\u0644 \u0644\u0627 \u064a\u0645\u0644\u0643 \u062d\u0633\u0627\u0628\u0627\u064b. \u064a\u0643\u062a\u0628 \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643 \u0628\u0639\u0628\u0627\u0631\u0627\u062a \u062c\u0627\u0647\u0632\u0629 \u0648\u0645\u0644\u0635\u0642\u0627\u062a\u060c \u0648\u0627\u0644\u0643\u062a\u0627\u0628\u0629 \u0627\u0644\u062d\u0631\u0629 \u0645\u063a\u0644\u0642\u0629 \u062d\u062a\u0649 \u062a\u0641\u062a\u062d\u0647\u0627 \u0623\u0646\u062a. \u0643\u0644 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a \u062a\u0638\u0647\u0631 \u0644\u0643\u060c \u0648\u064a\u0645\u0643\u0646\u0643 \u0627\u0644\u0625\u064a\u0642\u0627\u0641 \u0623\u0648 \u0627\u0644\u062d\u0630\u0641 \u0641\u064a \u0623\u064a \u0648\u0642\u062a.":"Your child has no account. They write on your device with ready phrases and stickers; typing stays off until you turn it on. You can read every conversation, and pause or remove a relative at any time.",u,u,u,u,u,C.b2,u,u,u)],y.p)
 r=v.a.c
 x=r.gel()
 x.toString
 p.push(new B.Wf(r,x,new B.btE(v),u))
 p.push(C.ac)
 p.push(new B.a7g(v.a.c,v.f,u))
-p.push(new B.Nz(t.a==="ar"?"\u0627\u0644\u0623\u0642\u0627\u0631\u0628":"Relatives",u))
+p.push(new B.NA(t.a==="ar"?"\u0627\u0644\u0623\u0642\u0627\u0631\u0628":"Relatives",u))
 p.push(new E.TG(v.r,new B.btF(v),u))
 p.push(C.a3)
 w=v.d
 if(w===$)w=v.d=v.a.c.a7y()
 p.push(new A.bv(w,new B.btG(v),u,u,y.u))
 p.push(C.ac)
-p.push(new B.Nz(t.a==="ar"?"\u0627\u0644\u0623\u0637\u0641\u0627\u0644":"Children",u))
-p.push(D.cmK)
+p.push(new B.NA(t.a==="ar"?"\u0627\u0644\u0623\u0637\u0641\u0627\u0644":"Children",u))
+p.push(D.cmM)
 p.push(C.ac)
 t=t.a==="ar"?"\u0642\u0631\u0627\u0621\u0629 \u0643\u0644 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0627\u062a":"Read all conversations"
-p.push(new A.mw(t,new B.btH(v,d),I.A3,!0,!1,!0,D.cim))
+p.push(new A.mw(t,new B.btH(v,d),I.A3,!0,!1,!0,D.cio))
 return A.bc(s,u,new A.cU(P.Jw,p,720,u,u),u,!1,q,u,u)}}
 B.auz.prototype={
 u(d){var x=null,w=this.c,v=$.m().a==="ar",u=A.d(v?"\u0645\u0643\u0627\u0644\u0645\u0629 \u0642\u0627\u062f\u0645\u0629":"Next call",x,x,x,x,x,x,x,x,x),t=w.x
@@ -411,10 +411,10 @@ x.X$=$.ad()
 x.V$=0
 this.aa()},
 u(d){var x,w=null,v=$.m(),u=A.d(v.a==="ar"?"\u0645\u0648\u0639\u062f \u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0629 \u0627\u0644\u0642\u0627\u062f\u0645\u0629":"Time of the next call",w,w,w,w,w,w,w,w,w),t=this.gY7()
-t=A.d8(w,C.aB,!1,w,!0,C.M,w,A.dd(),t,w,w,w,w,w,2,A.d1(w,w,w,w,w,w,w,w,!0,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,v.a==="ar"?"\u0645\u062b\u0644\u0627\u064b: \u0627\u0644\u062c\u0645\u0639\u0629 \u0666 \u0645\u0633\u0627\u0621\u064b":"For example: Friday 6 pm",w,w,w,w,w,w,w,w,w,!0,!0,!1,w,w,w,w,w,w,w,w,w,w,w,w,w,w),C.N,!0,w,!0,w,!1,w,C.aO,w,w,w,D.chh,w,w,w,60,w,1,w,w,!1,"\u2022",w,w,w,w,w,!1,w,w,!1,w,!0,w,C.aF,w,w,w,w,w,w,w,w,w,w,w,w,!0,C.ar,w,C.aR,w,w,w,w)
+t=A.d8(w,C.aB,!1,w,!0,C.M,w,A.dd(),t,w,w,w,w,w,2,A.d1(w,w,w,w,w,w,w,w,!0,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,w,v.a==="ar"?"\u0645\u062b\u0644\u0627\u064b: \u0627\u0644\u062c\u0645\u0639\u0629 \u0666 \u0645\u0633\u0627\u0621\u064b":"For example: Friday 6 pm",w,w,w,w,w,w,w,w,w,!0,!0,!1,w,w,w,w,w,w,w,w,w,w,w,w,w,w),C.N,!0,w,!0,w,!1,w,C.aO,w,w,w,D.chj,w,w,w,60,w,1,w,w,!1,"\u2022",w,w,w,w,w,!1,w,w,!1,w,!0,w,C.aF,w,w,w,w,w,w,w,w,w,w,w,w,!0,C.ar,w,C.aR,w,w,w,w)
 v=v.a==="ar"
 x=A.cF(A.d(v?"\u0625\u0644\u063a\u0627\u0621":"Cancel",w,w,w,w,w,w,w,w,w),w,w,w,w,new B.bBf(d),w,w)
-return A.fw(A.a([x,A.cm(A.d(v?"\u062d\u0641\u0638":"Save",w,w,w,w,w,w,w,w,w),D.chi,new B.bBg(this,d),w)],y.p),w,t,w,w,!1,u)}}
+return A.fx(A.a([x,A.cm(A.d(v?"\u062d\u0641\u0638":"Save",w,w,w,w,w,w,w,w,w),D.chk,new B.bBg(this,d),w)],y.p),w,t,w,w,!1,u)}}
 B.I9.prototype={
 P(){return new B.a6J(A.aj(y.N))}}
 B.a6J.prototype={
@@ -435,7 +435,7 @@ if(n.p(0,l))j.j(0,l,m.b)}r=j
 j=s.ga2O()
 o=j.a.a
 n=A.bW("^[a-z0-9_\u0621-\u064a]{3,20}$",!0,!1)
-o=K.IJ(o)
+o=K.IK(o)
 if(!n.b.test(o)){s.v(new B.bLF(s))
 x=1
 break}if(r.a===0){s.v(new B.bLG(s))
@@ -466,23 +466,23 @@ case 6:case 1:return A.j(v,w)
 case 2:return A.i(t.at(-1),w)}})
 return A.k($async$Qx,w)},
 u(d){var x,w,v,u,t,s,r=this,q=null,p=$.cs().c,o=$.m(),n=o.a==="ar",m=A.d(n?"\u0625\u0636\u0627\u0641\u0629 \u0642\u0631\u064a\u0628":"Add a relative",q,q,q,q,q,q,q,q,q),l=A.d(n?"\u0627\u0643\u062a\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0630\u064a \u0627\u062e\u062a\u0627\u0631\u0647 \u0627\u0644\u0642\u0631\u064a\u0628 \u0641\u064a \u0627\u0644\u062a\u0637\u0628\u064a\u0642 (\u064a\u062c\u062f\u0647 \u0641\u064a \u0634\u0627\u0634\u0629 \xab\u0623\u0646\u0627 \u0645\u0646 \u0627\u0644\u0639\u0627\u0626\u0644\u0629\xbb). \u0633\u064a\u0635\u0644\u0647 \u0637\u0644\u0628 \u0644\u064a\u0642\u0628\u0644\u0647 \u0623\u0648 \u064a\u0631\u0641\u0636\u0647.":'Write the user name the person chose in the app (they find it on their "I am family" screen). They get a request to accept or decline.',q,q,q,q,q,C.b2,q,q,q),k=r.ga2O()
-n=A.d8(!1,C.aB,!1,q,!0,C.M,q,A.dd(),k,q,q,q,q,q,2,A.d1(q,q,q,q,q,q,q,q,!0,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,o.a==="ar"?"\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645":"User name",!0,!0,!1,q,q,q,q,q,"@",q,q,q,q,q,q,q,q),C.N,!0,q,!1,q,!1,q,C.aO,q,q,q,D.ciH,q,q,q,q,q,1,q,q,!1,"\u2022",q,q,q,q,q,!1,q,q,!1,q,!0,q,C.aF,q,q,q,q,q,q,q,q,q,q,q,q,!0,C.ar,q,C.aR,q,q,q,q)
+n=A.d8(!1,C.aB,!1,q,!0,C.M,q,A.dd(),k,q,q,q,q,q,2,A.d1(q,q,q,q,q,q,q,q,!0,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,q,o.a==="ar"?"\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645":"User name",!0,!0,!1,q,q,q,q,q,"@",q,q,q,q,q,q,q,q),C.N,!0,q,!1,q,!1,q,C.aO,q,q,q,D.ciJ,q,q,q,q,q,1,q,q,!1,"\u2022",q,q,q,q,q,!1,q,q,!1,q,!0,q,C.aF,q,q,q,q,q,q,q,q,q,q,q,q,!0,C.ar,q,C.aR,q,q,q,q)
 k=r.e
 x=A.a([],y.I)
 for(o=y.P,w=0;w<7;++w){v=D.bgp[w]
-x.push(new A.dk(v,A.d(E.rF(v),q,q,q,q,q,q,q,q,q),C.b4,q,o))}o=A.h0(q,q,q,!0,x,D.cgm,new B.bLL(r),k,y.N)
+x.push(new A.dk(v,A.d(E.rG(v),q,q,q,q,q,q,q,q,q),C.b4,q,o))}o=A.h0(q,q,q,!0,x,D.cgo,new B.bLL(r),k,y.N)
 k=y.p
 o=A.a([l,C.a3,n,C.a3,o,C.a3,A.d($.m().a==="ar"?"\u0645\u0639 \u0623\u064a \u0637\u0641\u0644 \u064a\u062a\u0643\u0644\u0645\u061f":"Who may they talk with?",q,q,q,q,q,C.b2,q,q,q)],k)
 for(n=J.ao(p),l=y.O,x=r.f;n.q();){u=n.gE()
 t=u.a
 s=x.p(0,t)
 o.push(A.c89(q,q,new A.D("invite_child_"+t,l),new B.bLM(r,u),A.d(u.b,q,q,q,q,q,q,q,q,q),s))}n=r.w
-if(n!=null)o.push(A.d(n,D.ciF,q,q,q,q,C.cz.bK(C.du),q,q,q))
+if(n!=null)o.push(A.d(n,D.ciH,q,q,q,q,C.cz.bK(C.du),q,q,q))
 o=A.cB(A.a_(o,C.V,q,C.r,C.a5,0,C.z),q,C.N,q,q,q,q,C.a8)
 n=$.m().a==="ar"
 l=A.cF(A.d(n?"\u0625\u0644\u063a\u0627\u0621":"Cancel",q,q,q,q,q,q,q,q,q),q,q,q,q,new B.bLN(d),q,q)
 x=r.r?q:r.ga1E()
-return A.fw(A.a([l,A.cm(A.d(n?"\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628":"Send request",q,q,q,q,q,q,q,q,q),D.ciQ,x,q)],k),q,o,q,q,!1,m)}}
+return A.fx(A.a([l,A.cm(A.d(n?"\u0625\u0631\u0633\u0627\u0644 \u0627\u0644\u0637\u0644\u0628":"Send request",q,q,q,q,q,q,q,q,q),D.ciS,x,q)],k),q,o,q,q,!1,m)}}
 B.a7g.prototype={
 P(){return new B.a7h()}}
 B.a7h.prototype={
@@ -495,13 +495,13 @@ u(d){var x=this,w=x.d
 if(w===$)w=x.d=x.a.c.a7G()
 return new A.bv(w,new B.bO1(x),null,null,y.M)}}
 B.awN.prototype={
-gb5N(){var x,w=this.c.d
+gb5O(){var x,w=this.c.d
 A:{if("pending"===w){x=$.m().a==="ar"?"\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0645\u0648\u0627\u0641\u0642\u062a\u0643":"Waiting for your approval"
 break A}if("active"===w){x=$.m().a==="ar"?"\u0646\u0634\u0637":"Active"
 break A}if("paused"===w){x=$.m().a==="ar"?"\u0645\u0648\u0642\u0648\u0641":"Paused"
 break A}x=w
 break A}return x},
-u(d){var x,w,v,u,t,s,r,q,p,o,n=this,m=null,l=n.c,k=l.a,j=y.O,i=y.p,h=A.a([A.d(l.b+" \xb7 "+E.rF(l.c),m,m,m,m,m,C.c8,m,m,m),A.d(n.gb5N(),new A.D("status_"+k,j),m,m,m,m,C.b2,m,m,m)],i),g=l.e
+u(d){var x,w,v,u,t,s,r,q,p,o,n=this,m=null,l=n.c,k=l.a,j=y.O,i=y.p,h=A.a([A.d(l.b+" \xb7 "+E.rG(l.c),m,m,m,m,m,C.c8,m,m,m),A.d(n.gb5O(),new A.D("status_"+k,j),m,m,m,m,C.b2,m,m,m)],i),g=l.e
 if(g.a!==0){x=$.m().a==="ar"?"\u064a\u062a\u0643\u0644\u0645 \u0645\u0639: ":"Talks with: "
 h.push(A.d(x+new A.bq(g,A.B(g).i("bq<2>")).aw(0,"\u060c "),m,m,m,m,m,C.b2,m,m,m))}if(l.gof())h.push(new B.auz(l,n.z,m))
 if(l.gof()){x=$.m().a==="ar"
@@ -527,10 +527,10 @@ t="Video ("+t+")"
 w.push(A.eM(D.Lz,new A.D(k+u,j),A.d(x.a==="ar"?s:t,m,m,m,m,m,m,m,m,m),new B.bJT(n,r),m))}v.push(A.b2(C.H,w,C.a_,m,C.H,0,8,m))}C.e.K(h,v)}h.push(C.a3)
 k=A.a([],i)
 l=l.d
-if(l==="pending")k.push(A.cm(A.d($.m().a==="ar"?"\u0645\u0648\u0627\u0641\u0642\u0629":"Approve",m,m,m,m,m,m,m,m,m),D.ceJ,new B.bJU(n),m))
-if(l==="active")k.push(A.ie(A.d($.m().a==="ar"?"\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a":"Pause",m,m,m,m,m,m,m,m,m),D.chu,new B.bJV(n),m))
-if(l==="paused")k.push(A.ie(A.d($.m().a==="ar"?"\u0627\u0633\u062a\u0626\u0646\u0627\u0641":"Resume",m,m,m,m,m,m,m,m,m),D.ciL,new B.bJW(n),m))
-k.push(A.cF(A.d($.m().a==="ar"?"\u0625\u0632\u0627\u0644\u0629":"Remove",m,m,m,m,m,m,m,m,m),m,D.ciE,m,m,new B.bJX(n,d),m,m))
+if(l==="pending")k.push(A.cm(A.d($.m().a==="ar"?"\u0645\u0648\u0627\u0641\u0642\u0629":"Approve",m,m,m,m,m,m,m,m,m),D.ceL,new B.bJU(n),m))
+if(l==="active")k.push(A.ie(A.d($.m().a==="ar"?"\u0625\u064a\u0642\u0627\u0641 \u0645\u0624\u0642\u062a":"Pause",m,m,m,m,m,m,m,m,m),D.chw,new B.bJV(n),m))
+if(l==="paused")k.push(A.ie(A.d($.m().a==="ar"?"\u0627\u0633\u062a\u0626\u0646\u0627\u0641":"Resume",m,m,m,m,m,m,m,m,m),D.ciN,new B.bJW(n),m))
+k.push(A.cF(A.d($.m().a==="ar"?"\u0625\u0632\u0627\u0644\u0629":"Remove",m,m,m,m,m,m,m,m,m),m,D.ciG,m,m,new B.bJX(n,d),m,m))
 h.push(A.b2(C.H,k,C.a_,m,C.H,4,8,m))
 return A.e7(new A.R(C.ba,A.a_(h,C.V,m,C.r,C.u,0,C.z),m),m,m,m,m,m,m,m)}}
 B.a2Q.prototype={
@@ -553,8 +553,8 @@ break
 case 3:if(v.c!=null)v.v(new B.boh())
 return A.j(null,w)}})
 return A.k($async$Pl,w)},
-BP(d,e){return this.b4d(d,e)},
-b4d(d,e){var x=0,w=A.l(y.H),v,u=this,t
+BP(d,e){return this.b4e(d,e)},
+b4e(d,e){var x=0,w=A.l(y.H),v,u=this,t
 var $async$BP=A.h(function(f,g){if(f===1)return A.i(g,w)
 for(;;)switch(x){case 0:x=3
 return A.c(B.V0(d,e),$async$BP)
@@ -606,14 +606,14 @@ s=v.d=x.aoD(w)}return A.bc(t,u,new A.bv(s,new B.bpQ(v),u,u,y._),u,!1,u,u,u)}}
 B.Zz.prototype={
 P(){return new B.awP()}}
 B.awP.prototype={
-Gd(d,e){return this.aIf(d,e)},
-aIf(d,e){var x=0,w=A.l(y.H),v=1,u=[],t=[],s=this,r,q,p,o,n,m
+Gd(d,e){return this.aIg(d,e)},
+aIg(d,e){var x=0,w=A.l(y.H),v=1,u=[],t=[],s=this,r,q,p,o,n,m
 var $async$Gd=A.h(function(f,g){if(f===1){u.push(g)
 x=v}for(;;)switch(x){case 0:s.v(new B.bK3(s,d))
 v=3
 p=s.a
 x=6
-return A.c(p.c.bok(d,e,p.d),$async$Gd)
+return A.c(p.c.bol(d,e,p.d),$async$Gd)
 case 6:r=s.a.c.au7()
 if(s.c!=null){s.v(new B.bK4(s,r))
 p=s.c
@@ -641,11 +641,11 @@ break
 case 5:return A.j(null,w)
 case 1:return A.i(u.at(-1),w)}})
 return A.k($async$Gd,w)},
-u(d){var x=this,w=null,v=$.m(),u=A.bx(w,w,w,!0,!0,w,w,1,w,w,w,!1,w,!1,w,w,w,w,!0,w,w,w,w,w,A.d(v.a==="ar"?"\u0623\u0646\u0627 \u0645\u0646 \u0627\u0644\u0639\u0627\u0626\u0644\u0629":"I am family",w,w,w,w,w,w,w,w,w),w,w,w,1,w,!0),t=x.a.c,s=E.cam(new B.bK9(x),t.bpD(),y.X),r=x.d
+u(d){var x=this,w=null,v=$.m(),u=A.bx(w,w,w,!0,!0,w,w,1,w,w,w,!1,w,!1,w,w,w,w,!0,w,w,w,w,w,A.d(v.a==="ar"?"\u0623\u0646\u0627 \u0645\u0646 \u0627\u0644\u0639\u0627\u0626\u0644\u0629":"I am family",w,w,w,w,w,w,w,w,w),w,w,w,1,w,!0),t=x.a.c,s=E.cam(new B.bK9(x),t.bpE(),y.X),r=x.d
 if(r===$)r=x.d=x.a.c.au7()
 return A.bc(u,w,new A.cU(C.at,A.a([new B.a8p(t,w),s,new A.bv(r,new B.bKa(x),w,w,y.R),C.a3,A.d(v.a==="ar"?"\u0644\u0627 \u0631\u0648\u0627\u0628\u0637 \u0648\u0644\u0627 \u0635\u0648\u0631 \u0647\u0646\u0627. \u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0646\u0635\u064a\u0629 \u0642\u0635\u064a\u0631\u0629 \u0648\u0645\u0644\u0635\u0642\u0627\u062a\u060c \u0648\u064a\u0633\u062a\u0637\u064a\u0639 \u0648\u0644\u064a \u0627\u0644\u0623\u0645\u0631 \u0642\u0631\u0627\u0621\u062a\u0647\u0627 \u0643\u0644\u0647\u0627.":"No links or photos here. Messages are short text and stickers, and the parent can read all of them.",w,w,w,w,w,C.b2,w,w,w)],y.p),720,w,w),w,!1,w,w,w)}}
 B.awO.prototype={
-u(d){return new A.bv(this.c.bkH(this.d),new B.bK2(this),null,null,y.u)}}
+u(d){return new A.bv(this.c.bkI(this.d),new B.bK2(this),null,null,y.u)}}
 B.a8p.prototype={
 P(){return new B.a8q(new A.cc(C.b5,$.ad()))}}
 B.a8q.prototype={
@@ -658,13 +658,13 @@ var $async$Qs=A.h(function(d,e){if(d===1){t.push(e)
 x=u}for(;;)switch(x){case 0:p=s.e
 o=p.a.a
 n=A.bW("^[a-z0-9_\u0621-\u064a]{3,20}$",!0,!1)
-o=K.IJ(o)
+o=K.IK(o)
 if(!n.b.test(o)){s.v(new B.bTW(s))
 x=1
 break}s.v(new B.bTX(s))
 u=4
 x=7
-return A.c(s.a.c.bbr(p.a.a),$async$Qs)
+return A.c(s.a.c.bbs(p.a.a),$async$Qs)
 case 7:if(s.c!=null)s.v(new B.bTY(s))
 u=2
 x=6
@@ -683,12 +683,12 @@ return A.k($async$Qs,w)},
 u(d){var x=this,w=x.d
 if(w===$)w=x.d=x.a.c.a6B()
 return new A.bv(w,new B.bU0(x),null,null,y.A)}}
-var z=a.updateTypes(["~()","o(iS)","a0<~>()","aQ(w,bi<E<iS>>)","rY(w)","a0<~>([o])","I9(w)","e(w,bi<E<ls>>)","CO(w)","HT(w)","G(ls)","e(w,bi<E<ht>>)","e(w,bi<E<f2>>)","E<f2>()","aQ(w,bi<E<ht>>)","fN(w,bi<E<ls>>)","vk(w)"])
+var z=a.updateTypes(["~()","o(iS)","a0<~>()","aQ(w,bi<E<iS>>)","rZ(w)","a0<~>([o])","I9(w)","e(w,bi<E<ls>>)","CO(w)","HT(w)","G(ls)","e(w,bi<E<hu>>)","e(w,bi<E<f2>>)","E<f2>()","aQ(w,bi<E<hu>>)","fN(w,bi<E<ls>>)","vk(w)"])
 B.aUV.prototype={
 $2(d,e){var x,w,v,u,t,s,r,q,p,o,n,m,l,k,j=null,i=A.a([],y.a),h=e.b
 h=J.ao(h==null?D.bnv:h)
 while(h.q()){x=h.gE()
-if(x.gboq())i.push(x)}if(i.length===0)return C.aM
+if(x.gbor())i.push(x)}if(i.length===0)return C.aM
 h=y.p
 x=A.a([],h)
 for(w=i.length,v=this.a,u=y.O,t=v.e,s=0;s<i.length;i.length===w||(0,A.y)(i),++s){r=i[s]
@@ -721,7 +721,7 @@ v=A.b6(new B.aUS(x,w,v),null,y.z)
 A.ab(this.c,!1).aT(v)},
 $S:0}
 B.aUS.prototype={
-$1(d){return new E.rY(this.b,this.a.e.$1(this.c),null)},
+$1(d){return new E.rZ(this.b,this.a.e.$1(this.c),null)},
 $S:z+4}
 B.btl.prototype={
 $0(){var x=this.a
@@ -731,7 +731,7 @@ B.btm.prototype={
 $2(d,e){var x,w,v,u,t,s,r,q,p=this,o=null
 if(e.a!==C.bK)return A.bc(A.bx(o,o,o,!0,!0,o,o,1,o,o,o,!1,o,!1,o,o,o,o,!0,o,o,o,o,o,A.d(p.b,o,o,o,o,o,o,o,o,o),o,o,o,1,o,!0),o,C.bn,o,!1,o,o,o)
 x=e.b
-if(x==null)x=D.bG_
+if(x==null)x=D.bG0
 w=x.b
 v=p.a
 u=v.a.c
@@ -788,7 +788,7 @@ $0(){return this.a.w=this.b},
 $S:0}
 B.btG.prototype={
 $2(d,e){var x,w,v,u,t,s,r,q,p=null
-if(e.a!==C.bK)return D.bzX
+if(e.a!==C.bK)return D.bzY
 x=e.c
 if(x!=null){if(x instanceof G.jt)x=x.a
 else x=$.m().a==="ar"?"\u062a\u0639\u0630\u0651\u0631 \u0625\u0643\u0645\u0627\u0644 \u0627\u0644\u0639\u0645\u0644\u064a\u0629\u060c \u062d\u0627\u0648\u0644 \u0645\u0631\u0629 \u0623\u062e\u0631\u0649":"Something went wrong, please try again"
@@ -802,17 +802,17 @@ if(u.d!=="removed")w.push(u)}v=this.a
 v.e=w
 x=A.a([],x)
 for(u=w.length,t=0;s=w.length,t<s;w.length===u||(0,A.y)(w),++t){r=w[t]
-if(E.cq2(r,v.w))x.push(r)}if(s!==0&&x.length===0){q=K.IJ(v.w)
+if(E.cq2(r,v.w))x.push(r)}if(s!==0&&x.length===0){q=K.IK(v.w)
 x=$.m()
 w=x.a==="ar"
 u=w?"\u0644\u0627 \u064a\u0648\u062c\u062f \u0623\u062d\u062f \u0628\u0647\u0630\u0627 \u0627\u0644\u0627\u0633\u0645 \u0628\u064a\u0646 \u0623\u0642\u0627\u0631\u0628\u0643":"Nobody in your family has this name"
 u=A.a([new M.oS(T.Ad,u,w?"\u0627\u0644\u0628\u062d\u062b \u064a\u0634\u0645\u0644 \u0623\u0642\u0627\u0631\u0628\u0643 \u0627\u0644\u0645\u0639\u062a\u0645\u062f\u064a\u0646 \u0641\u0642\u0637.":"Search covers your approved relatives only.",p,p)],y.p)
 w=A.bW("^[a-z0-9_\u0621-\u064a]{3,20}$",!0,!1)
-s=K.IJ(q)
+s=K.IK(q)
 if(w.b.test(s)){w="\u0625\u0631\u0633\u0627\u0644 \u0637\u0644\u0628 \u062a\u0648\u0627\u0635\u0644 \u0625\u0644\u0649 @"+q
 s="Send chat request to @"+q
 x=x.a==="ar"?w:s
-u.push(new A.mw(x,new B.btv(v,q),C.A9,!0,!1,!1,D.ciG))}return A.a_(u,C.y,p,C.r,C.u,0,C.z)}if(x.length===0){x=$.m().a==="ar"
+u.push(new A.mw(x,new B.btv(v,q),C.A9,!0,!1,!1,D.ciI))}return A.a_(u,C.y,p,C.r,C.u,0,C.z)}if(x.length===0){x=$.m().a==="ar"
 w=x?"\u0644\u0627 \u064a\u0648\u062c\u062f \u0623\u0642\u0627\u0631\u0628 \u0628\u0639\u062f":"No relatives yet"
 return new M.oS(C.nr,w,x?"\u0627\u0636\u063a\u0637 \xab\u0625\u0636\u0627\u0641\u0629 \u0642\u0631\u064a\u0628\xbb \u0648\u0627\u0643\u062a\u0628 \u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u0630\u064a \u0627\u062e\u062a\u0627\u0631\u0647 \u0644\u064a\u0635\u0644\u0647 \u0637\u0644\u0628\u0643.":"Tap \u201cAdd a relative\u201d and write the user name they chose, so your request reaches them.",p,p)}w=A.a([],y.p)
 for(u=x.length,s=y.O,t=0;t<x.length;x.length===u||(0,A.y)(x),++t){r=x[t]
@@ -854,7 +854,7 @@ B.btA.prototype={
 $2(d,e){var x,w=this.a.a.c,v=w.gel()
 v.toString
 x=this.c
-return E.y3(this.b,w,d,e,v,L.eN,x.a,E.rF(x.c)+" \xb7 "+x.b,!0)},
+return E.y3(this.b,w,d,e,v,L.eN,x.a,E.rG(x.c)+" \xb7 "+x.b,!0)},
 $S:133}
 B.btC.prototype={
 $1(d){var x=this.a
@@ -867,7 +867,7 @@ B.btB.prototype={
 $2(d,e){var x,w=this.a.a.c,v=w.gel()
 v.toString
 x=this.c
-return E.y3(this.b,w,d,e,v,L.eN,x.a,E.rF(x.c)+" \xb7 "+x.b,!1)},
+return E.y3(this.b,w,d,e,v,L.eN,x.a,E.rG(x.c)+" \xb7 "+x.b,!1)},
 $S:133}
 B.btH.prototype={
 $0(){var x=A.b6(new B.btu(this.a),null,y.z)
@@ -881,7 +881,7 @@ $0(){var x=0,w=A.l(y.H),v=this,u,t
 var $async$$0=A.h(function(d,e){if(d===1)return A.i(e,w)
 for(;;)switch(x){case 0:u=v.a
 x=2
-return A.c(A.fb(null,null,!0,null,new B.bBh(u),v.b,null,!0,y.N),$async$$0)
+return A.c(A.fc(null,null,!0,null,new B.bBh(u),v.b,null,!0,y.N),$async$$0)
 case 2:t=e
 if(t!=null)u.d.$1(t)
 return A.j(null,w)}})
@@ -958,17 +958,17 @@ x=J.aE(w)
 if(x.ga0(w))return C.aM
 v=$.m().a==="ar"?"\u0637\u0644\u0628\u0627\u062a \u0627\u0644\u062a\u0648\u0627\u0635\u0644":"Chat requests"
 u=y.p
-v=A.a([new B.Nz(v,k)],u)
+v=A.a([new B.NA(v,k)],u)
 for(x=x.gO(w),t=y.O,s=this.a;x.q();){r=x.gE()
 q=r.a
 p=r.f
 o=A.d(E.cq1(p),k,k,k,k,k,C.E7,k,k,k)
 n=A.d("@"+r.d,k,k,k,k,k,k,k,k,k)
 m=r.w
-p=E.rF(p)
+p=E.rG(p)
 l=r.r
 l=A.a([new B.aks(m,k),A.d(p+" \xb7 "+new A.bq(l,A.B(l).i("bq<2>")).aw(0,"\u060c "),k,k,k,k,k,C.b2,k,k,k)],u)
-if(r.gbmf())r=A.cF(A.d($.m().a==="ar"?"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u0637\u0644\u0628":"Cancel",k,k,k,k,k,k,k,k,k),k,new A.D("cancel_"+q,t),k,k,new B.bO0(s,d,r),k,k)
+if(r.gbmg())r=A.cF(A.d($.m().a==="ar"?"\u0625\u0644\u063a\u0627\u0621 \u0627\u0644\u0637\u0644\u0628":"Cancel",k,k,k,k,k,k,k,k,k),k,new A.D("cancel_"+q,t),k,k,new B.bO0(s,d,r),k,k)
 else r=k
 v.push(new A.fN(k,k,k,k,k,k,A.dg(!1,k,k,k,!0,k,k,k,!0,k,k,new A.CA(o,C.eh,k,k,k),k,k,k,k,k,k,!1,k,k,k,k,k,new A.R(C.yW,new A.mf(C.H,8,C.H,4,C.dr,k,l,k),k),k,n,k,r,k),new A.D("sent_"+q,t)))}return A.a_(v,C.V,k,C.r,C.u,0,C.z)},
 $S:z+11}
@@ -978,7 +978,7 @@ var $async$$0=A.h(function(d,e){if(d===1){u.push(e)
 x=v}for(;;)switch(x){case 0:p=t.b.ah(y.q).f
 v=3
 x=6
-return A.c(t.a.a.c.bbd(t.c.a),$async$$0)
+return A.c(t.a.a.c.bbe(t.c.a),$async$$0)
 case 6:v=1
 x=5
 break
@@ -1022,7 +1022,7 @@ var $async$$0=A.h(function(d,e){if(d===1)return A.i(e,w)
 for(;;)switch(x){case 0:u=v.b
 t=v.a
 x=2
-return A.c(A.fb(null,null,!0,null,new B.bJR(t,u),u,null,!0,y.y),$async$$0)
+return A.c(A.fc(null,null,!0,null,new B.bJR(t,u),u,null,!0,y.y),$async$$0)
 case 2:if(e===!0)t.d.$1("removed")
 return A.j(null,w)}})
 return A.k($async$$0,w)},
@@ -1035,7 +1035,7 @@ t=A.d(x?s:t,u,u,u,u,u,u,u,u,u)
 s=A.d(x?"\u0644\u0646 \u064a\u0633\u062a\u0637\u064a\u0639 \u0645\u0631\u0627\u0633\u0644\u0629 \u0623\u0637\u0641\u0627\u0644\u0643 \u0628\u0639\u062f \u0627\u0644\u0622\u0646.":"They will not be able to message your children any more.",u,u,u,u,u,u,u,u,u)
 w=this.b
 v=A.cF(A.d(x?"\u0625\u0644\u063a\u0627\u0621":"Cancel",u,u,u,u,u,u,u,u,u),u,u,u,u,new B.bJP(w),u,u)
-return A.fw(A.a([v,A.cm(A.d(x?"\u0625\u0632\u0627\u0644\u0629":"Remove",u,u,u,u,u,u,u,u,u),I.cfl,new B.bJQ(w),u)],y.p),u,s,u,u,!1,t)},
+return A.fx(A.a([v,A.cm(A.d(x?"\u0625\u0632\u0627\u0644\u0629":"Remove",u,u,u,u,u,u,u,u,u),I.cfn,new B.bJQ(w),u)],y.p),u,s,u,u,!1,t)},
 $S:30}
 B.bJP.prototype={
 $0(){A.ab(this.a,!1).be(!1)
@@ -1087,7 +1087,7 @@ x=e.b
 x.toString
 x=J.ao(x)
 while(x.q()){v=x.gE()
-J.ee(w.bP(v.gboB(),new B.bpO()),v)}if(w.a===0)return new M.oS(D.aro,$.m().a==="ar"?"\u0644\u0627 \u062a\u0648\u062c\u062f \u0631\u0633\u0627\u0626\u0644":"No messages yet",j,j,j)
+J.ee(w.bP(v.gboC(),new B.bpO()),v)}if(w.a===0)return new M.oS(D.aro,$.m().a==="ar"?"\u0644\u0627 \u062a\u0648\u062c\u062f \u0631\u0633\u0627\u0626\u0644":"No messages yet",j,j,j)
 x=y.p
 v=A.a([],x)
 for(u=new A.cQ(w,w.$ti.i("cQ<1,2>")).gO(0),t=this.a,s=y.O;u.q();){r=u.d
@@ -1095,7 +1095,7 @@ q=r.a
 p=r.b
 o=J.dc(p)
 n=A.d(o.ga_(p).c,j,j,j,j,j,C.c8,j,j,j)
-n=A.a([A.aw(A.a([new A.fq(1,C.cb,n,j),A.cF(A.d($.m().a==="ar"?"\u062d\u0630\u0641 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0629":"Delete conversation",j,j,j,j,j,j,j,j,j),j,new A.D("clear_"+q,s),j,j,new B.bpP(t,r),j,j)],x),C.y,j,C.r,C.u,0,j)],x)
+n=A.a([A.aw(A.a([new A.fr(1,C.cb,n,j),A.cF(A.d($.m().a==="ar"?"\u062d\u0630\u0641 \u0627\u0644\u0645\u062d\u0627\u062f\u062b\u0629":"Delete conversation",j,j,j,j,j,j,j,j,j),j,new A.D("clear_"+q,s),j,j,new B.bpP(t,r),j,j)],x),C.y,j,C.r,C.u,0,j)],x)
 for(p=o.gO(p);p.q();){o=p.gE()
 if(o.gatH()){if(o.e===N.f9)m=o.c
 else m=$.m().a==="ar"?"\u0627\u0644\u0642\u0631\u064a\u0628":i
@@ -1103,7 +1103,7 @@ m=A.d(m+": ",j,j,j,j,j,j,j,j,j)
 l=t.a.c
 k=l.gel()
 k.toString
-o=A.aw(A.a([m,new E.OX(l,k,o,j)],x),C.y,j,C.r,C.u,0,j)}else{if(o.e===N.f9)m=o.c
+o=A.aw(A.a([m,new E.OY(l,k,o,j)],x),C.y,j,C.r,C.u,0,j)}else{if(o.e===N.f9)m=o.c
 else m=$.m().a==="ar"?"\u0627\u0644\u0642\u0631\u064a\u0628":i
 o=A.d(m+": "+o.gB3(),j,j,j,j,j,j,j,j,j)}n.push(new A.R(I.qy,o,j))}v.push(new A.fN(j,j,j,j,j,j,new A.R(C.ba,A.a_(n,C.V,j,C.r,C.u,0,C.z),j),new A.D("thread_"+q,s)))}return new A.cU(C.at,v,720,j,j)},
 $S:z+12}
@@ -1113,13 +1113,13 @@ $S:z+13}
 B.bpP.prototype={
 $0(){var x=0,w=A.l(y.H),v=this,u,t,s,r
 var $async$$0=A.h(function(d,e){if(d===1)return A.i(e,w)
-for(;;)switch(x){case 0:u=J.rK(v.b.b)
+for(;;)switch(x){case 0:u=J.rL(v.b.b)
 t=v.a
 s=t.a.c
 r=s.gel()
 r.toString
 x=2
-return A.c(s.bbw(u.b,r,u.d),$async$$0)
+return A.c(s.bbx(u.b,r,u.d),$async$$0)
 case 2:t.o7()
 return A.j(null,w)}})
 return A.k($async$$0,w)},
@@ -1151,11 +1151,11 @@ q="Request from "+q
 o=$.m()
 q=A.d(o.a==="ar"?p:q,k,k,k,k,k,C.c8,k,k,k)
 p=s.f
-n=E.rF(p)
+n=E.rG(p)
 m=s.r
 l=A.B(m).i("bq<2>")
 n="\u064a\u0631\u064a\u062f \u0623\u0646 \u062a\u062a\u0648\u0627\u0635\u0644 ("+n+") \u0645\u0639: "+new A.bq(m,l).aw(0,"\u060c ")
-l="wants you ("+E.rF(p)+") to be able to talk with: "+new A.bq(m,l).aw(0,", ")
+l="wants you ("+E.rG(p)+") to be able to talk with: "+new A.bq(m,l).aw(0,", ")
 p=o.a==="ar"
 o=A.d(p?n:l,k,k,k,k,k,C.cz,k,k,k)
 n=w.f==null
@@ -1192,8 +1192,8 @@ v=$.m()
 u=y.p
 x=A.a([A.d(v.a==="ar"?w:x,k,k,k,k,k,C.c8,k,k,k)],u)
 w=i!=null
-if(w&&i.x.length!==0)x.push(A.d("\ud83d\udcc5 "+i.x,D.ciD,k,k,k,k,C.b2,k,k,k))
-if(!w||!i.gof())x.push(A.d(v.a==="ar"?"\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629":"Waiting for approval",D.cjn,k,k,k,k,C.b2,k,k,k))
+if(w&&i.x.length!==0)x.push(A.d("\ud83d\udcc5 "+i.x,D.ciF,k,k,k,k,C.b2,k,k,k))
+if(!w||!i.gof())x.push(A.d(v.a==="ar"?"\u0628\u0627\u0646\u062a\u0638\u0627\u0631 \u0627\u0644\u0645\u0648\u0627\u0641\u0642\u0629":"Waiting for approval",D.cjp,k,k,k,k,C.b2,k,k,k))
 else{w=A.a([],u)
 w.push(new B.Wf(j.c,j.d,new B.bJZ(j),k))
 t=i.f
@@ -1210,7 +1210,7 @@ n="\u0641\u064a\u062f\u064a\u0648 ("+q+")"
 q="Video ("+q+")"
 t.push(A.eM(D.Lz,new A.D("videocall_"+r,p),A.d(v.a==="ar"?n:q,k,k,k,k,k,k,k,k,k),new B.bK0(j,d,o),k))}w.push(A.b2(C.H,t,C.a_,k,C.H,0,8,k))}v=A.a([],u)
 for(u=i.e,u=new A.cQ(u,A.B(u).i("cQ<1,2>")).gO(0),t=y.O;u.q();){o=u.d
-v.push(A.rM(k,new A.D("write_"+o.a,t),A.d(o.b,k,k,k,k,k,k,k,k,k),new B.bK1(j,d,o,i),k))}w.push(A.b2(C.H,v,C.a_,k,C.H,0,8,k))
+v.push(A.rN(k,new A.D("write_"+o.a,t),A.d(o.b,k,k,k,k,k,k,k,k,k),new B.bK1(j,d,o,i),k))}w.push(A.b2(C.H,v,C.a_,k,C.H,0,8,k))
 C.e.K(x,w)}return A.e7(new A.R(C.ba,A.a_(x,C.V,k,C.r,C.u,0,C.z),k),k,k,k,k,k,k,k)},
 $S:z+15}
 B.bJZ.prototype={
@@ -1274,24 +1274,24 @@ if(e.a!==C.bK)return C.aM
 x=e.b
 if(x!=null){w=$.m()
 v=A.d(w.a==="ar"?"\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645 \u0627\u0644\u062e\u0627\u0635 \u0628\u0643":"Your user name",r,r,r,r,r,C.c8,r,r,r)
-u=A.aM(O.al3("@"+x,D.ch9,C.cz.a4g(20,C.aa),r,r),1)
+u=A.aM(O.al3("@"+x,D.chb,C.cz.a4g(20,C.aa),r,r),1)
 t=w.a==="ar"?"\u0646\u0633\u062e":"Copy"
 s=y.p
-t=A.aw(A.a([u,A.cP(r,r,r,P.nA,r,r,D.cfo,new B.bU_(x,d),r,r,r,t)],s),C.y,r,C.r,C.u,0,r)
+t=A.aw(A.a([u,A.cP(r,r,r,P.nA,r,r,D.cfq,new B.bU_(x,d),r,r,r,t)],s),C.y,r,C.r,C.u,0,r)
 v=A.a_(A.a([v,C.aZ,t,A.d(w.a==="ar"?"\u0623\u0639\u0637\u0647 \u0644\u0648\u0644\u064a \u0623\u0645\u0631 \u0627\u0644\u0637\u0641\u0644 \u0644\u064a\u0636\u064a\u0641\u0643. \u0644\u0627 \u064a\u0638\u0647\u0631 \u0627\u0633\u0645\u0643 \u0641\u064a \u0623\u064a \u0642\u0627\u0626\u0645\u0629.":"Give it to the child\u2019s parent so they can add you. Your name is not in any list.",r,r,r,r,r,C.b2,r,r,r)],s),C.V,r,C.r,C.u,0,C.z)
 w=v}else{w=$.m()
 v=w.a==="ar"
 u=A.d(v?"\u0627\u062e\u062a\u0631 \u0627\u0633\u0645 \u0645\u0633\u062a\u062e\u062f\u0645":"Choose a user name",r,r,r,r,r,C.c8,r,r,r)
 t=A.d(v?"\u064a\u062c\u062f\u0643 \u0628\u0647 \u0648\u0644\u064a \u0623\u0645\u0631 \u0627\u0644\u0637\u0641\u0644. \u0644\u0627 \u064a\u062a\u063a\u064a\u0631 \u0628\u0639\u062f \u0627\u0644\u062d\u0641\u0638.":"The child\u2019s parent finds you with it. It cannot be changed after saving.",r,r,r,r,r,C.b2,r,r,r)
 s=this.a
-u=A.a([u,t,C.a3,A.d8(!1,C.aB,!1,r,!0,C.M,r,A.dd(),s.e,r,r,r,r,r,2,A.d1(r,r,r,r,r,r,r,r,!0,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,v?"\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645":"User name",!0,!0,!1,r,r,r,r,r,"@",r,r,r,r,r,r,r,r),C.N,!0,r,!1,r,!1,r,C.aO,r,r,r,D.cjj,r,r,r,r,r,1,r,r,!1,"\u2022",r,r,r,r,r,!1,r,r,!1,r,!0,r,C.aF,r,r,r,r,r,r,r,r,r,r,r,r,!0,C.ar,r,C.aR,r,r,r,r)],y.p)
+u=A.a([u,t,C.a3,A.d8(!1,C.aB,!1,r,!0,C.M,r,A.dd(),s.e,r,r,r,r,r,2,A.d1(r,r,r,r,r,r,r,r,!0,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,r,v?"\u0627\u0633\u0645 \u0627\u0644\u0645\u0633\u062a\u062e\u062f\u0645":"User name",!0,!0,!1,r,r,r,r,r,"@",r,r,r,r,r,r,r,r),C.N,!0,r,!1,r,!1,r,C.aO,r,r,r,D.cjl,r,r,r,r,r,1,r,r,!1,"\u2022",r,r,r,r,r,!1,r,r,!1,r,!0,r,C.aF,r,r,r,r,r,r,r,r,r,r,r,r,!0,C.ar,r,C.aR,r,r,r,r)],y.p)
 v=s.r
-if(v!=null)u.push(A.d(v,D.cji,r,r,r,r,C.cz.bK(C.du),r,r,r))
+if(v!=null)u.push(A.d(v,D.cjk,r,r,r,r,C.cz.bK(C.du),r,r,r))
 u.push(C.a3)
-v=s.f?r:s.gb36()
-u.push(A.cm(A.d(w.a==="ar"?"\u062d\u0641\u0638 \u0627\u0644\u0627\u0633\u0645":"Save name",r,r,r,r,r,r,r,r,r),D.ciO,v,r))
+v=s.f?r:s.gb37()
+u.push(A.cm(A.d(w.a==="ar"?"\u062d\u0641\u0638 \u0627\u0644\u0627\u0633\u0645":"Save name",r,r,r,r,r,r,r,r,r),D.ciQ,v,r))
 v=A.a_(u,C.V,r,C.r,C.u,0,C.z)
-w=v}return A.e7(new A.R(C.ba,w,r),r,r,r,D.cjh,r,r,r)},
+w=v}return A.e7(new A.R(C.ba,w,r),r,r,r,D.cjj,r,r,r)},
 $S:1248}
 B.bU_.prototype={
 $0(){A.oK(new A.mB(this.a))
@@ -1301,20 +1301,20 @@ $S:0};(function installTearOffs(){var x=a._instance_0u,w=a.installInstanceTearOf
 x(B.a3P.prototype,"gajJ","ajK",0)
 var v
 x(v=B.a3Q.prototype,"gyM","o7",0)
-w(v,"gaVs",0,0,function(){return[""]},["$1","$0"],["C_","aVt"],5,0,0)
+w(v,"gaVt",0,0,function(){return[""]},["$1","$0"],["C_","aVu"],5,0,0)
 x(B.a6J.prototype,"ga1E","Qx",2)
 x(B.a7h.prototype,"gyM","o7",0)
 x(B.a32.prototype,"gyM","o7",0)
-x(B.a8q.prototype,"gb36","Qs",2)})();(function inheritance(){var x=a.inheritMany
-x(A.S,[B.Nz,B.Wf,B.aks,B.auz,B.awN,B.awO])
+x(B.a8q.prototype,"gb37","Qs",2)})();(function inheritance(){var x=a.inheritMany
+x(A.S,[B.NA,B.Wf,B.aks,B.auz,B.awN,B.awO])
 x(A.lh,[B.aUV,B.btm,B.btG,B.btA,B.btB,B.bO1,B.bpQ,B.bK9,B.bKa,B.bK2,B.bU0])
 x(A.lg,[B.aUT,B.aUU,B.btl,B.btk,B.bto,B.btD,B.btv,B.btt,B.bts,B.btr,B.btq,B.btp,B.btH,B.bBi,B.bBf,B.bBg,B.bLF,B.bLG,B.bLH,B.bLI,B.bLK,B.bLJ,B.bLN,B.bO_,B.bO0,B.bJS,B.bJT,B.bJU,B.bJV,B.bJW,B.bJX,B.bJP,B.bJQ,B.boh,B.boi,B.bpN,B.bpO,B.bpP,B.bK3,B.bK4,B.bK5,B.bK7,B.bK8,B.bK_,B.bK0,B.bK1,B.bTW,B.bTX,B.bTY,B.bTZ,B.bU_])
 x(A.jp,[B.aUS,B.c5p,B.btI,B.btJ,B.btn,B.btE,B.btF,B.btw,B.btx,B.bty,B.btz,B.btC,B.btu,B.bBh,B.c6c,B.bLL,B.bLM,B.bJR,B.boj,B.bok,B.bol,B.bK6,B.bJZ,B.bJY])
 x(A.Q,[B.UT,B.UX,B.HT,B.I9,B.a7g,B.a2Q,B.CO,B.Zz,B.a8p])
 x(A.U,[B.a3P,B.a3Q,B.auy,B.a6J,B.a7h,B.apN,B.a32,B.awP,B.a8q])})()
-A.nh(b.typeUniverse,JSON.parse('{"Nz":{"S":[],"e":[]},"Wf":{"S":[],"e":[]},"aks":{"S":[],"e":[]},"UT":{"Q":[],"e":[]},"a3P":{"U":["UT"]},"UX":{"Q":[],"e":[]},"HT":{"Q":[],"e":[]},"I9":{"Q":[],"e":[]},"a7g":{"Q":[],"e":[]},"a2Q":{"Q":[],"e":[]},"CO":{"Q":[],"e":[]},"Zz":{"Q":[],"e":[]},"a8p":{"Q":[],"e":[]},"a3Q":{"U":["UX"]},"auz":{"S":[],"e":[]},"auy":{"U":["HT"]},"a6J":{"U":["I9"]},"a7h":{"U":["a7g"]},"awN":{"S":[],"e":[]},"apN":{"U":["a2Q"]},"a32":{"U":["CO"]},"awP":{"U":["Zz"]},"awO":{"S":[],"e":[]},"a8q":{"U":["a8p"]}}'))
+A.nh(b.typeUniverse,JSON.parse('{"NA":{"S":[],"e":[]},"Wf":{"S":[],"e":[]},"aks":{"S":[],"e":[]},"UT":{"Q":[],"e":[]},"a3P":{"U":["UT"]},"UX":{"Q":[],"e":[]},"HT":{"Q":[],"e":[]},"I9":{"Q":[],"e":[]},"a7g":{"Q":[],"e":[]},"a2Q":{"Q":[],"e":[]},"CO":{"Q":[],"e":[]},"Zz":{"Q":[],"e":[]},"a8p":{"Q":[],"e":[]},"a3Q":{"U":["UX"]},"auz":{"S":[],"e":[]},"auy":{"U":["HT"]},"a6J":{"U":["I9"]},"a7h":{"U":["a7g"]},"awN":{"S":[],"e":[]},"apN":{"U":["a2Q"]},"a32":{"U":["CO"]},"awP":{"U":["Zz"]},"awO":{"S":[],"e":[]},"a8q":{"U":["a8p"]}}'))
 var y=(function rtii(){var x=A.a1
-return{Z:x("qn"),r:x("ht"),P:x("dk<o>"),M:x("bv<E<ht>>"),_:x("bv<E<f2>>"),R:x("bv<E<+(o,o)>>"),u:x("bv<E<ls>>"),U:x("bv<+(i8?,o)>"),A:x("bv<o?>"),a:x("x<iS>"),I:x("x<dk<o>>"),t:x("x<f2>"),D:x("x<ls>"),f:x("x<i8>"),p:x("x<e>"),E:x("E<iS>"),X:x("E<ht>"),S:x("E<f2>"),T:x("+(i8?,o)"),N:x("o"),O:x("D<o>"),q:x("uK"),y:x("G"),z:x("@"),H:x("~")}})();(function constants(){var x=a.makeConstList
+return{Z:x("qn"),r:x("hu"),P:x("dk<o>"),M:x("bv<E<hu>>"),_:x("bv<E<f2>>"),R:x("bv<E<+(o,o)>>"),u:x("bv<E<ls>>"),U:x("bv<+(i8?,o)>"),A:x("bv<o?>"),a:x("x<iS>"),I:x("x<dk<o>>"),t:x("x<f2>"),D:x("x<ls>"),f:x("x<i8>"),p:x("x<e>"),E:x("E<iS>"),X:x("E<hu>"),S:x("E<f2>"),T:x("+(i8?,o)"),N:x("o"),O:x("D<o>"),q:x("uL"),y:x("G"),z:x("@"),H:x("~")}})();(function constants(){var x=a.makeConstList
 D.ahD=new A.q(1,0.47843137254901963,0.47843137254901963,0.5490196078431373,C.q)
 D.ap2=new A.a8(16,24,16,8)
 D.ark=new A.a9(62998,"MaterialIcons",!1)
@@ -1330,28 +1330,28 @@ D.bgp=x(["grandma","grandpa","aunt","uncle","father","mother","other"],A.a1("x<o
 D.bnv=x([],y.a)
 D.bnu=x([],y.D)
 D.bny=x([],A.a1("x<+(o,o)>"))
-D.bzX=new A.R(C.at,S.rt,null)
-D.bG_=new A.Z(null,"")
-D.ceJ=new A.D("approve",y.O)
-D.cfo=new A.D("copy_username",y.O)
-D.cgm=new A.D("invite_relation",y.O)
-D.cgn=new A.D("invite_relative",y.O)
-D.ch9=new A.D("my_username",y.O)
-D.chh=new A.D("nextcall_field",y.O)
-D.chi=new A.D("nextcall_save",y.O)
-D.chu=new A.D("pause",y.O)
-D.cim=new A.D("read_all",y.O)
-D.ciD=new A.D("relative_next_call",y.O)
-D.ciE=new A.D("remove",y.O)
-D.ciF=new A.D("request_error",y.O)
-D.ciG=new A.D("request_from_search",y.O)
-D.ciH=new A.D("request_username",y.O)
-D.ciL=new A.D("resume",y.O)
-D.ciO=new A.D("save_username",y.O)
-D.ciQ=new A.D("send_request",y.O)
-D.cjh=new A.D("username_card",y.O)
-D.cji=new A.D("username_error",y.O)
-D.cjj=new A.D("username_field",y.O)
-D.cjn=new A.D("waiting",y.O)
-D.cmK=new B.a2Q(null)})()};
-(a=>{a["ozcHfOS/QXktX/g4u8qNR/iX26c="]=a.current})($__dart_deferred_initializers__);
+D.bzY=new A.R(C.at,S.rt,null)
+D.bG0=new A.Z(null,"")
+D.ceL=new A.D("approve",y.O)
+D.cfq=new A.D("copy_username",y.O)
+D.cgo=new A.D("invite_relation",y.O)
+D.cgp=new A.D("invite_relative",y.O)
+D.chb=new A.D("my_username",y.O)
+D.chj=new A.D("nextcall_field",y.O)
+D.chk=new A.D("nextcall_save",y.O)
+D.chw=new A.D("pause",y.O)
+D.cio=new A.D("read_all",y.O)
+D.ciF=new A.D("relative_next_call",y.O)
+D.ciG=new A.D("remove",y.O)
+D.ciH=new A.D("request_error",y.O)
+D.ciI=new A.D("request_from_search",y.O)
+D.ciJ=new A.D("request_username",y.O)
+D.ciN=new A.D("resume",y.O)
+D.ciQ=new A.D("save_username",y.O)
+D.ciS=new A.D("send_request",y.O)
+D.cjj=new A.D("username_card",y.O)
+D.cjk=new A.D("username_error",y.O)
+D.cjl=new A.D("username_field",y.O)
+D.cjp=new A.D("waiting",y.O)
+D.cmM=new B.a2Q(null)})()};
+(a=>{a["i53+9CAI2vSlsOsUHeGVLlD1x+M="]=a.current})($__dart_deferred_initializers__);
