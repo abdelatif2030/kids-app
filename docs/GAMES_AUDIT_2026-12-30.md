@@ -11,3 +11,6 @@ Has: real grass, crowd, floodlights, rain nights, woven net, curling shot, slow 
 DONE 2026-12-30: low camera behind the ball, taller stand, score and clock board (1-1 89:xx, 2-1 90:00), phone flashes during the penalty; both orientations checked.
 Was: the close view already existed; the stand was a low band;
 a score and clock board; phone flashes sparkling in the crowd; wet-pitch light reflections; a replay from beside the goal.
+
+## nile_boats (video 0606, canyon boat race)
+DONE 2026-12-30: the desert canyon river now matches it: clear green water over sand, red layered cliffs, shrubs, bright sky.

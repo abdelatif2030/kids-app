@@ -18,10 +18,10 @@ function ripples(size) {
   return t;
 }
 
-export function makeWater(color, { lite }) {
+export function makeWater(color, { lite, clear }) {
   const tex = ripples(lite ? 128 : 256);
   tex.repeat.set(160 / 9, 420 / 9);
-  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.12, metalness: 0.55, normalMap: tex, normalScale: new THREE.Vector2(0.55, 0.55), envMapIntensity: 1.25 });
+  const mat = new THREE.MeshStandardMaterial({ color, roughness: 0.12, metalness: clear ? 0.12 : 0.55, emissive: clear ? color : 0x000000, emissiveIntensity: clear ? 0.22 : 0, normalMap: tex, normalScale: new THREE.Vector2(0.55, 0.55), envMapIntensity: 1.25 });
   const mesh = new THREE.Mesh(new THREE.PlaneGeometry(160, 420).rotateX(-Math.PI / 2), mat);
   mesh.receiveShadow = true;
   mesh.userData.keep = true;

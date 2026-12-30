@@ -17,9 +17,9 @@ export const LOOKS = [
   // Aswan: granite, deep blue water, white sails
   { top: 0x2464b8, mid: 0x86b4dc, horizon: 0xf4d8b0, sun: 0xffe0b0, sunDir: [-0.35, 0.28, 0.9], lightDir: [-0.6, 0.55, 0.5], sunLight: 0xffdcb0, sunPower: 3.0, hemi: [0xc8dcff, 0x8a6a40, 0.9], clouds: 0.25, cloudColor: 0xfff0e0,
     water: 0x123e66, bank: [0xd8a860, 0xb07c48], granite: 1, palms: 0.35, sails: 1, fog: [70, 330], grade: { tint: 0xfff4e8, saturation: 1.12, strength: 0.45, exposure: 0.92, rays: 0.6, threshold: 1.3 } },
-  // the canyon
-  { top: 0x4a6ab0, mid: 0xd8a888, horizon: 0xf4b880, sun: 0xffb870, sunDir: [0.15, 0.22, 0.96], lightDir: [0.55, 0.5, 0.55], sunLight: 0xffc090, sunPower: 2.8, hemi: [0xd8c0d8, 0x8a4a28, 0.95], clouds: 0.3, cloudColor: 0xffd0a8,
-    water: 0x2a5a56, bank: [0xd89050, 0xa85a30], walls: [0xd8844a, 0x8a3c24], palms: 0.1, fog: [50, 260], grade: { tint: 0xfff0e2, saturation: 1.14, strength: 0.5, exposure: 0.95, rays: 0.8, threshold: 1.2 } },
+  // the canyon: red layered cliffs, clear green water over sand, shrubs and a bright sky (the reference film)
+  { top: 0x2f74c8, mid: 0x86bcec, horizon: 0xbcdaf6, sun: 0xfff0d8, sunDir: [-0.3, 0.5, 0.8], lightDir: [-0.5, 0.65, 0.4], sunLight: 0xfff0dc, sunPower: 2.9, hemi: [0xcce0fc, 0x8a5a38, 0.95], clouds: 0.6, cloudColor: 0xffffff,
+    water: 0x12a08c, clear: 1, shrubs: 1, bank: [0xd89a60, 0xf0dca8], walls: [0xc8784a, 0x7a3c26], palms: 0.1, fog: [80, 340], grade: { tint: 0xfffaf2, saturation: 1.18, strength: 0.35, exposure: 0.92, rays: 0.3, threshold: 1.35 } },
   // a lantern night
   { top: 0x060c2a, mid: 0x1a2a5a, horizon: 0x4a4a7a, sun: 0xd8e4ff, sunDir: [-0.2, 0.4, 0.9], lightDir: [-0.4, 0.75, 0.4], sunLight: 0x90a8e8, sunPower: 1.3, hemi: [0x6a80c8, 0x2a2438, 1.2], clouds: 0.3, cloudColor: 0x3a4a7a, stars: 1,
     water: 0x0a1a3a, bank: [0x243a2a, 0x3a3428], reeds: 0.35, palms: 0.7, huts: 1, lanterns: 1, fog: [40, 240], grade: { tint: 0xeef0ff, saturation: 1.1, strength: 0.95, exposure: 1.1, rays: 0, threshold: 0.95 } },
@@ -77,7 +77,7 @@ export function buildWorld(renderer, scene, river, { lite }) {
   const std = (o) => new THREE.MeshStandardMaterial(o);
   const cells = [];
   const end = level.len + 200;
-  const water = makeWater(look.water, { lite });
+  const water = makeWater(look.water, { lite, clear: look.clear });
   scene.add(water.mesh);
   const at = (off, z, y = 0) => new THREE.Vector3(centre(level, z) + off, y, z);
 
@@ -158,6 +158,14 @@ export function buildWorld(renderer, scene, river, { lite }) {
       }
       scatter(scene, mesaGeometry(v + 2, { segs: 14, rings: 7, taper: 0.55, rough: 0.25 }), mat, items, cells, false);
     }
+  }
+  if (look.shrubs) { // green bushes on the sand and at the foot of the cliffs
+    const items = [];
+    for (let z = -30; z < end; z += lite ? 5 : 3) for (const s of [-1, 1]) {
+      const off = EDGE + 0.8 + rnd(z, s + 7) * 8, r = 0.5 + rnd(s + 9, z) * 1.3;
+      items.push([centre(level, z) + s * off, Math.min(2.4, (off - EDGE) * 0.2) + r * 0.3, z + rnd(z, 11) * 3, r, r * 0.8, r, rnd(z, s) * 6, 0.7 + rnd(z, s + 13) * 0.6]);
+    }
+    scatter(scene, new THREE.IcosahedronGeometry(1, 1), std({ color: 0x4f8a34, roughness: 0.9, flatShading: true }), items, cells, false);
   }
   if (look.sails) { // feluccas moored along the banks
     const sail = new THREE.BufferGeometry();
