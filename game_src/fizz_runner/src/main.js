@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { Run, ENVS, LANES, MISSIONS, normalizeSave } from './sim.js';
 import { makeRealCar } from '../../cozy_kit/real_car.js';
+import { makeMarket, makeScooter, makeHelmet, makeMarketThing } from './market.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { skinMerge, mergeRigid, bakeStatic } from '../../cozy_kit/merge_static.js';
@@ -30,6 +31,7 @@ const LOOKS = {
   industry: { sky: 0xb8a898, fog: 0xc8b8a8, ground: 0x3a3a3e, side: [0x7a7a82, 0x9a6a4a, 0x6a7a8a], accent: 0xe86a2a },
   highway: { sky: 0xffa868, fog: 0xffc898, ground: 0x34363c, side: [0x7a8a6a, 0x9aa8b8, 0x8a7a6a], accent: 0xffd23a },
   seaside: { sky: 0x7ad8ff, fog: 0xd8f4ff, ground: 0x8a8478, side: [0xf4e4b8, 0x5ad0e8, 0xffb86a], accent: 0x1ab8d8 },
+  market: { sky: 0x3a1a4a, fog: 0x7a3458, ground: 0x2a2036, side: [0x4a2a5a, 0x2a3a6a, 0x5a2a3a], accent: 0xff3a1a },
   oldtown: { sky: 0xf0b074, fog: 0xf0b888, ground: 0xc07840, side: [0xc47a48, 0xb0683c, 0xd49058], accent: 0xc8242c },
   bonus: { sky: 0x6a3ad8, fog: 0x9a6af0, ground: 0x2a6ae8, side: [0xff6aa8, 0x5ae8ff, 0xffe04a], accent: 0xffffff },
 };
@@ -246,6 +248,7 @@ function traffic(kind, id) {
 }
 
 function makeObstacle(kind, id) {
+  if (kind === 'hole' || kind === 'cat' || kind === 'crates') return makeMarketThing(kind, id);
   if (kind === 'car' || kind === 'movecar' || kind === 'truck') { const c = traffic(kind, id); c.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; }); return c; }
   const g = new THREE.Group();
   if (kind === 'barrier') { g.add(mesh(geo.box, M(0xf4f4f4), 0, 0.7, 0, 2.2, 0.6, 0.3)); for (let i = 0; i < 4; i++) g.add(mesh(geo.box, M(0xe8242a), -0.8 + i * 0.55, 0.7, 0.16, 0.28, 0.62, 0.05)); g.add(mesh(geo.box, M(0x555a66), -1, 0.35, 0, 0.14, 0.7, 0.14), mesh(geo.box, M(0x555a66), 1, 0.35, 0, 0.14, 0.7, 0.14)); }
@@ -309,9 +312,24 @@ class Game {
     if (this.streetId === envId) return;
     this.street?.dispose(); this.cine?.dispose();
     this.streetId = envId;
+    this.market?.dispose(); this.market = null;
     this.street = buildStreet(this.renderer, this.scene, envId, { lite: this.lite });
+    if (envId === 'market') this.market = makeMarket(this.scene);
+    this._ride(envId === 'market');
     this.cine = makeCine(this.renderer, { lite: this.lite, ...this.street.look.grade });
     this.dust.material.color.set(this.street.look.road[0]);
+  }
+
+  /** On the delivery level the runner sits on the scooter with a helmet on. */
+  _ride(on) {
+    const u = this.hero.userData;
+    if (on && !u.scooter) {
+      u.scooter = makeScooter(); this.hero.add(u.scooter);
+      u.helmet = makeHelmet(); u.helmet.position.set(0, 2.44, 0); u.body.add(u.helmet);
+    }
+    if (u.scooter) { u.scooter.visible = on; u.helmet.visible = on; }
+    u.scarf.visible = !on;
+    u.riding = on;
   }
 
   _resize() { const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight; this.u = Math.min(this.cw, this.ch) / 100; this.root.style.setProperty('--u', `${this.u}px`); this.renderer.setSize(this.cw, this.ch, false); this.camera.aspect = this.cw / this.ch; this.camera.fov = this.cw < this.ch ? 74 : 58; this.camera.updateProjectionMatrix(); }
@@ -420,7 +438,7 @@ class Game {
     const r = this.run;
     for (const e of r.step(dt)) {
       switch (e.type) {
-        case 'can': this.sound.play('can'); break; case 'jump': this.sound.play('jump'); break; case 'slide': this.sound.play('slide'); break; case 'land': this.sound.play('land'); break;
+        case 'can': this.sound.play('can'); if (this.market) this.fx.push({ t: 0, life: 0.7, text: `+${I.num(10)}` }); break; case 'jump': this.sound.play('jump'); break; case 'slide': this.sound.play('slide'); break; case 'land': this.sound.play('land'); break;
         case 'stunt': this.sound.play('stunt'); this.fx.push({ t: 0, life: 1.1, text: '⭐ STUNT +300' }); break; case 'ramp': this.sound.play('jump'); break;
         case 'power': this.sound.play('power'); this.fx.push({ t: 0, life: 1, text: { magnet: '🧲', shield: '🛡️', star: '⭐' }[e.kind] }); break;
         case 'shieldHit': this.sound.play('shield'); this.shake = 0.4; break; case 'smash': this.sound.play('crash'); break;
@@ -436,7 +454,7 @@ class Game {
 
   _mesh(t) {
     let m = this.meshes.get(t.id);
-    if (!m) { m = t.kind === 'can' ? makeCan() : makeObstacle(t.kind, t.id); this.world.add(m); this.meshes.set(t.id, m); }
+    if (!m) { m = t.kind === 'can' ? (this.market ? makeMarketThing('bag', t.id) : makeCan()) : makeObstacle(t.kind, t.id); this.world.add(m); this.meshes.set(t.id, m); }
     return m;
   }
 
@@ -467,6 +485,14 @@ class Game {
       if (run && r.slide <= 0 && Math.random() < 0.8) this._dust(-r.x, zr - 0.3, 1); else if (r.slide > 0) this._dust(-r.x, zr, 3);
       b.rotation.x = r.slide > 0 ? -1.1 : 0.12; b.position.y = r.slide > 0 ? -0.5 : run ? Math.abs(Math.sin(k)) * 0.12 : 0;
       b.rotation.z = (LANES[r.lane] - r.x) * -0.06 * -1; b.rotation.y = r.stunt && !run ? this.clock * 14 : run && r.slide <= 0 ? Math.sin(k) * 0.13 : 0;
+      if (hr.userData.riding) { // seated: feet on the board, hands on the bars, leaning into the lane change
+        const u = hr.userData, lean = (LANES[r.lane] - r.x) * 0.07;
+        u.legL.rotation.x = u.legR.rotation.x = -1.3; u.knees[0].rotation.x = u.knees[1].rotation.x = 1.35;
+        u.armL.rotation.x = u.armR.rotation.x = -0.75; u.elbows[0].rotation.x = u.elbows[1].rotation.x = -0.75;
+        b.position.set(0, -0.05 + Math.sin(this.clock * 23) * 0.008, -0.38); b.rotation.set(0.16, 0, 0);
+        for (const w of u.scooter.userData.wheels) w.rotation.x += r.speed * dt / 0.34;
+        hr.rotation.set(r.y > 0.05 ? -Math.min(0.3, r.vy * 0.03) : 0, 0, lean);
+      } else { b.position.z = 0; hr.rotation.set(0, 0, 0); }
       hr.userData.shield.visible = r.shield > 0 || r.starT > 0;
       hr.userData.shadow.position.y = 0.03 - r.y; hr.userData.shadow.scale.setScalar(Math.max(0.4, 1 - r.y * 0.1));
     } else { flutter(this.hero.userData.scarf, this.clock, 14); this.hero.position.set(0, 0, zr + 4); this.hero.userData.legL.rotation.x = Math.sin(this.clock * 12) * 0.9; this.hero.userData.legR.rotation.x = -Math.sin(this.clock * 12) * 0.9; this.hero.userData.armL.rotation.x = Math.sin(this.clock * 12) * 0.9; this.hero.userData.armR.rotation.x = -Math.sin(this.clock * 12) * 0.9; }
@@ -478,6 +504,7 @@ class Game {
     this.camera.lookAt(cx * 0.6, this.cw < this.ch ? 1.2 : 0.8, zr + (this.cw < this.ch ? 12 : 8)); // sideways: look lower so the hero is whole on screen
     this._stepDust(dt);
     this.street.update(this.camera, zr);
+    this.market?.update(zr, play && this.paused ? 0 : dt);
     this.cine.render(this.scene, this.camera, { sunDir: this.street.sky.material.uniforms.sunDir.value, blur: play && !this.paused ? Math.max(0, r.speed - 16) * 0.05 : 0, time: this.clock });
     this._floaters();
   }
@@ -499,7 +526,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
-  dispose() { this.renderer.setAnimationLoop(null); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.street?.dispose(); this.cine?.dispose(); this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove(); }
+  dispose() { this.renderer.setAnimationLoop(null); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.street?.dispose(); this.market?.dispose(); this.cine?.dispose(); this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove(); }
 }
 
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };

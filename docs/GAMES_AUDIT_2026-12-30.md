@@ -35,3 +35,7 @@ DONE 2026-12-30: moto_race has a seventh road, «وادي البركان»: burn
 ## Videos 0624 (snow train) and 0626 (G-wagon), second pass
 DONE 2026-12-30: snow_train line 6 showed a blank screen (the valley floor rose over the line at a bend); all 12 lines checked.
 DONE 2026-12-30: mud_trail grew from 6 to 14 trails with their own skies, English names under the Arabic, and the how-to line no longer covers the star counter.
+
+## Fizz runner, owner requests of the afternoon (2026-12-30)
+DONE: the runner's body rebuilt (one smooth skinned tube per limb bending at elbow and knee, hands, trainers, face); traffic is the kit's true-to-life cars; houses got sills, shutters, awnings, lattice windows, roof timbers, dishes and wires.
+DONE (video 0617): ninth place «توصيل سوق الليل»: teal scooter and helmet, stalls with striped awnings and Arabic signs, red lanterns, wet road, rain, drains, cats, crates, cones, delivery bags +10; never all three lanes blocked (test).

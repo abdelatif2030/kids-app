@@ -30,6 +30,9 @@ export const STREETS = {
   // the old sand town in the late afternoon: mud-brick walls with pointed crests, striped cloth, blowing sand
   oldtown: { top: 0x8aa0b8, mid: 0xe8c4a0, horizon: 0xeec498, sun: 0xfff0c0, sunDir: [-0.08, 0.16, 0.98], lightDir: [-0.7, 0.34, -0.25], sunLight: 0xffb060, sunPower: 2.7, hemi: [0xe8c8b0, 0x8a4a28, 0.8], clouds: 0.55, cloudColor: 0xe8a878, mud: 1,
     road: ['#d4a070', '#b07c50', 'sand'], walk: 0xc49468, walls: ['#c47a48', '#b0683c', '#d49058', '#9c5a34'], trim: 0x6a3418, skyline: 0xb06a48, grade: { tint: 0xffe8d0, saturation: 0.96, strength: 0.7, exposure: 0.9, rays: 1.0, threshold: 1.1 } },
+  // the night market in the rain: purple dusk going to red, lit windows, a wet black road
+  market: { top: 0x140c3a, mid: 0x4a1a5a, horizon: 0xc0485a, sun: 0xff9a70, sunDir: [0, 0.05, 1], lightDir: [0.3, 0.8, -0.4], sunLight: 0xb0a0ff, sunPower: 1.3, hemi: [0xffb890, 0x2a1a4a, 1.15], clouds: 0.5, cloudColor: 0x5a2a6a, stars: 1,
+    road: ['#3a3450', '#201c34', 'asphalt'], walk: 0x3a2c48, walls: ['#4a2a5a', '#2a3a6a', '#5a2a3a', '#2a4a5a'], trim: 0xc87838, skyline: 0x2a1440, lamps: 1, lit: 1.7, grade: { tint: 0xfff0ea, saturation: 1.18, strength: 0.9, exposure: 1.05, rays: 0.25, threshold: 1.0 } },
   // the corniche: white houses and the sea
   seaside: { top: 0x1e6fd8, mid: 0x74bcf0, horizon: 0xd8eef4, sun: 0xfff6dc, sunDir: [-0.35, 0.5, 0.8], lightDir: [-0.5, 0.65, -0.2], sunLight: 0xfff2dc, sunPower: 3.0, hemi: [0xd0e8ff, 0xb09060, 0.9], clouds: 0.4, cloudColor: 0xffffff,
     road: ['#c8a878', '#a88a62', 'sand'], walk: 0xe4cc9c, walls: ['#f4f0e4', '#e8e0d0', '#d8e8f0', '#f0dcc0'], trim: 0x2a7ab8, skyline: 0x8ab0c8, sea: 1, grade: { tint: 0xfffcf4, saturation: 1.12, strength: 0.4, exposure: 0.9, rays: 0.3, threshold: 1.4 } },
@@ -241,7 +244,7 @@ export function buildStreet(renderer, scene, id, { lite }) {
   for (let z = 12; z < SPAN; z += 24) {
     for (const d of [-1, 1]) { put(box, pole, d * 5.6, 2.4, z, 0.14, 4.8, 0.14); put(box, pole, d * 5.2, 4.75, z, 0.9, 0.08, 0.08); put(ball, bulb, d * 4.8, 4.55, z, 0.42, 0.5, 0.42); }
     if (!look.open && z % 48 === 12) for (let k = 0; k <= 20; k++) { // bunting across the street
-      const u = k / 20, y = 6.6 - Math.sin(u * Math.PI) * 0.9;
+      const u = k / 20, y = 8.6 - Math.sin(u * Math.PI) * 0.9;
       put(box, mat([0xe8342a, 0xf4f0e0, 0x1a9a6a, 0xffc82a][k % 4], 0.8), -8.6 + u * 17.2, y - 0.22, z + 12, 0.42, 0.42, 0.04).rotation.z = Math.PI / 4;
     }
     if (look.mud && z % 48 === 36) { // wide striped cloths hung high over the sand
