@@ -3,5 +3,13 @@
 .sr-btn{background:url(skin/pill_orange.webp) center/100% 100% no-repeat !important;border:none !important;box-shadow:none !important;text-shadow:0 calc(var(--u)*.4) 0 #7a3a0a;padding-top:calc(var(--u)*2.4) !important;padding-bottom:calc(var(--u)*1.4) !important}
 .sr-btn:active{transform:scale(.96)}
 
-/* the «drag to run» hint sat on the mountain buttons */
-.sr-drag{top:62% !important;left:82% !important}
+/* menu on a tall phone: the hint sits under the list, the list keeps a margin on the right */
+.sr-root:not(.land) .sr-drag{top:auto !important;bottom:calc(var(--u)*12);left:50% !important}
+.sr-root:not(.land) .sr-chips{right:calc(var(--u)*4)}
+
+/* locked courses stay readable over the picture */
+.sr-chip.lock{opacity:1 !important;background:rgba(226,233,248,.95) !important;color:#56648c !important}
+
+/* tall phone: the list sits under the racers, not on their faces */
+.sr-root:not(.land) .sr-peaks{top:max(calc(var(--u)*43),calc(100% - var(--u)*105)) !important}
+.sr-root:not(.land) .sr-chips{top:max(calc(var(--u)*53),calc(100% - var(--u)*95)) !important}
