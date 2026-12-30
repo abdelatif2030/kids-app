@@ -1,20 +1,20 @@
 // «قطار التلج», the journey with no drawing: the line's curve, its stations, goats on the rails, snow drifts and the
 // train's own speed. Nothing can crash and nothing is lost: the train waits for a goat and a missed station is just missed.
 export const LEVELS = [
-  { id: 'dusk', ar: 'وادي الغروب', en: 'Sunset valley', stations: 3, gap: 170, goats: 2, drifts: 3, curve: 1.0, seed: 3 },
-  { id: 'pines', ar: 'صباح الصنوبر', en: 'Pine morning', stations: 3, gap: 185, goats: 3, drifts: 2, curve: 1.2, seed: 17 },
-  { id: 'aurora', ar: 'ليل الشفق', en: 'Aurora night', stations: 4, gap: 175, goats: 3, drifts: 3, curve: 1.15, seed: 29 },
-  { id: 'blizzard', ar: 'العاصفة', en: 'Blizzard', stations: 4, gap: 180, goats: 3, drifts: 6, curve: 1.3, seed: 41 },
-  { id: 'spring', ar: 'وادي الربيع', en: 'Spring valley', stations: 4, gap: 190, goats: 5, drifts: 0, curve: 1.4, seed: 53 },
-  { id: 'peaks', ar: 'قمم الدهب', en: 'Golden peaks', stations: 5, gap: 185, goats: 4, drifts: 5, curve: 1.5, seed: 67 },
-  { id: 'autumn', ar: 'غابة الخريف', en: 'Autumn woods', stations: 5, gap: 180, goats: 6, drifts: 0, curve: 1.45, seed: 79 },
-  { id: 'dawn', ar: 'فجر وردي', en: 'Pink dawn', stations: 4, gap: 215, goats: 4, drifts: 4, curve: 1.6, seed: 89 },
-  { id: 'moon', ar: 'ليلة القمر', en: 'Moonlight', stations: 5, gap: 190, goats: 4, drifts: 4, curve: 1.55, seed: 101 },
-  { id: 'fog', ar: 'صباح الشبورة', en: 'Foggy morning', stations: 5, gap: 175, goats: 6, drifts: 2, curve: 1.3, seed: 113 },
-  { id: 'summer', ar: 'مروج الصيف', en: 'Summer meadows', stations: 6, gap: 175, goats: 7, drifts: 0, curve: 1.7, seed: 127 },
-  { id: 'festival', ar: 'ليلة المهرجان', en: 'Festival night', stations: 6, gap: 180, goats: 5, drifts: 7, curve: 1.65, seed: 139 },
+  { id: 'dusk', ar: 'وادي الغروب', en: 'Sunset valley', stations: 7, gap: 195, goats: 5, drifts: 6, curve: 1.0, seed: 3 },
+  { id: 'pines', ar: 'صباح الصنوبر', en: 'Pine morning', stations: 7, gap: 210, goats: 7, drifts: 4, curve: 1.2, seed: 17 },
+  { id: 'aurora', ar: 'ليل الشفق', en: 'Aurora night', stations: 8, gap: 200, goats: 7, drifts: 6, curve: 1.15, seed: 29 },
+  { id: 'blizzard', ar: 'العاصفة', en: 'Blizzard', stations: 8, gap: 205, goats: 7, drifts: 12, curve: 1.3, seed: 41 },
+  { id: 'spring', ar: 'وادي الربيع', en: 'Spring valley', stations: 8, gap: 215, goats: 11, drifts: 0, curve: 1.4, seed: 53 },
+  { id: 'peaks', ar: 'قمم الدهب', en: 'Golden peaks', stations: 9, gap: 210, goats: 9, drifts: 10, curve: 1.5, seed: 67 },
+  { id: 'autumn', ar: 'غابة الخريف', en: 'Autumn woods', stations: 9, gap: 205, goats: 13, drifts: 0, curve: 1.45, seed: 79 },
+  { id: 'dawn', ar: 'فجر وردي', en: 'Pink dawn', stations: 8, gap: 240, goats: 9, drifts: 8, curve: 1.6, seed: 89 },
+  { id: 'moon', ar: 'ليلة القمر', en: 'Moonlight', stations: 9, gap: 215, goats: 9, drifts: 8, curve: 1.55, seed: 101 },
+  { id: 'fog', ar: 'صباح الشبورة', en: 'Foggy morning', stations: 9, gap: 200, goats: 13, drifts: 4, curve: 1.3, seed: 113 },
+  { id: 'summer', ar: 'مروج الصيف', en: 'Summer meadows', stations: 10, gap: 200, goats: 15, drifts: 0, curve: 1.7, seed: 127 },
+  { id: 'festival', ar: 'ليلة المهرجان', en: 'Festival night', stations: 10, gap: 205, goats: 11, drifts: 14, curve: 1.65, seed: 139 },
 ];
-export const STATIONS = [['الصنوبر', 'Pine'], ['الغزال', 'Deer'], ['البحيرة', 'Lake'], ['القمة', 'Summit'], ['الشلال', 'Falls']];
+export const STATIONS = [['الصنوبر', 'Pine'], ['الغزال', 'Deer'], ['البحيرة', 'Lake'], ['القمة', 'Summit'], ['الشلال', 'Falls'], ['الوادي', 'Valley'], ['النسر', 'Eagle'], ['الكوخ', 'Cabin'], ['الجسر', 'Bridge'], ['الأرنب', 'Rabbit']];
 export const TOP = 15;
 export const ZONE = 8; // how close to the platform counts as "at the station"
 
@@ -43,7 +43,7 @@ export function makeLine(level, length) {
 export function makeJourney(index) {
   const level = LEVELS[index], r = random(level.seed * 991);
   const length = level.stations * level.gap + 30;
-  const stations = Array.from({ length: level.stations }, (_, i) => ({ s: (i + 1) * level.gap, state: 'ahead', name: STATIONS[i % 5] }));
+  const stations = Array.from({ length: level.stations }, (_, i) => ({ s: (i + 1) * level.gap, state: 'ahead', name: STATIONS[i % STATIONS.length] }));
   const goats = [], drifts = [];
   for (let i = 0; i < level.goats; i++) goats.push({ s: ((i + 0.5) * length) / level.goats + (r() - 0.5) * 30, gone: false, t: 0 });
   for (let i = 0; i < level.drifts; i++) drifts.push({ s: ((i + 0.8) * length) / (level.drifts + 0.6) + (r() - 0.5) * 20, broken: false });

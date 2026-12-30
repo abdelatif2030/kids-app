@@ -95,13 +95,35 @@ export function makePuffs(scene, n, tex) {
   };
 }
 
+/** A woolly sheep: a cloud of curls on four dark legs, with a dark face. */
+function sheepMesh() {
+  const g = new THREE.Group(); const wool = std({ color: 0xf6f2e8, roughness: 1 }), dark = std({ color: 0x3a2e2a, roughness: 0.9 });
+  const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
+  const curl = new THREE.IcosahedronGeometry(0.27, 1);
+  add(new THREE.SphereGeometry(0.46, 14, 10), wool, 0, 0.85, 0).scale.set(1, 0.95, 1.35);
+  for (let i = 0; i < 22; i++) { const a = i * 2.39996, v = 1 - (2 * (i + 0.5)) / 22, r = Math.sqrt(1 - v * v); add(curl, wool, Math.cos(a) * r * 0.42, 0.85 + v * 0.36, Math.sin(a) * r * 0.6); }
+  add(new THREE.SphereGeometry(0.22, 12, 10), dark, 0, 1.12, 0.74).scale.set(0.9, 1, 1.15);
+  add(curl, wool, 0, 1.33, 0.66);
+  const legs = [];
+  for (const s of [-1, 1]) {
+    add(new THREE.SphereGeometry(0.1, 8, 6), dark, s * 0.25, 1.15, 0.68).scale.set(1.6, 0.6, 0.8);
+    add(new THREE.SphereGeometry(0.045, 8, 6), std({ color: 0xffffff }), s * 0.1, 1.19, 0.95);
+    add(new THREE.SphereGeometry(0.024, 6, 5), dark, s * 0.1, 1.19, 0.99);
+    for (const z of [-0.32, 0.32]) legs.push(add(new THREE.CylinderGeometry(0.075, 0.065, 0.55, 8), dark, s * 0.22, 0.28, z));
+  }
+  g.userData.legs = legs;
+  return g;
+}
+
 function goatMesh() {
   const g = new THREE.Group(); const fur = std({ color: 0xd8c8b0, roughness: 0.95 }), dark = std({ color: 0x3a2a20, roughness: 0.9 });
   const add = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
   add(new THREE.CapsuleGeometry(0.34, 0.6, 4, 10), fur, 0, 0.75, 0).rotation.x = Math.PI / 2;
   add(new THREE.SphereGeometry(0.24, 12, 10), fur, 0, 1.2, 0.62);
   add(new THREE.SphereGeometry(0.09, 8, 6), dark, 0, 1.14, 0.84);
-  for (const s of [-1, 1]) { add(new THREE.ConeGeometry(0.05, 0.32, 6), dark, s * 0.12, 1.47, 0.55).rotation.x = -0.5; for (const z of [-0.3, 0.32]) add(new THREE.CylinderGeometry(0.07, 0.05, 0.55, 6), dark, s * 0.2, 0.28, z); }
+  const legs = [];
+  for (const s of [-1, 1]) { add(new THREE.ConeGeometry(0.05, 0.32, 6), dark, s * 0.12, 1.47, 0.55).rotation.x = -0.5; for (const z of [-0.3, 0.32]) legs.push(add(new THREE.CylinderGeometry(0.07, 0.05, 0.55, 6), dark, s * 0.2, 0.28, z)); }
+  g.userData.legs = legs;
   return g;
 }
 
@@ -219,7 +241,21 @@ export function buildWorld(renderer, scene, journey, { lite }) {
     });
     return { people, home: people.map((p) => p.position.clone()) };
   });
-  const goats = journey.goats.map((gt) => { const m = goatMesh(); const q = line.at(gt.s); m.position.set(q.x, 0, q.z); m.rotation.y = q.a + Math.PI + 0.7; m.userData.keep = true; scene.add(m); return m; });
+  // a wooden crossing over the rails where each animal walks, with a yellow lamp post on both sides
+  for (const gt of journey.goats) {
+    const q = line.at(gt.s); const g = new THREE.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.a; g.userData.keep = true; scene.add(g);
+    const piece = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+    const board = std({ color: 0xb07a44, roughness: 0.85 });
+    for (let k = -2; k <= 2; k++) piece(9.4, 0.1, 0.44, board, 0, 0.14, k * 0.48);
+    for (const sx of [-4.6, 4.6]) {
+      piece(0.16, 2.2, 0.16, wood, sx, 1.1, 1.5);
+      piece(0.62, 0.62, 0.08, std({ color: 0xffd21a, emissive: 0xaa7a00, emissiveIntensity: 0.9 }), sx, 2.35, 1.5).rotation.z = Math.PI / 4;
+      piece(0.1, 1.8, 0.1, wood, sx, -0.8, 0);
+    }
+  }
+  const goats = journey.goats.map((gt, i) => { const m = i % 2 ? sheepMesh() : goatMesh(); m.scale.setScalar(1.75);
+    // the little one that follows its mother across
+    const lamb = i % 2 ? sheepMesh() : goatMesh(); lamb.scale.setScalar(0.55); lamb.position.set(0.15, 0, -1.35); m.add(lamb); m.userData.legs.push(...lamb.userData.legs); const q = line.at(gt.s); m.position.set(q.x, 0, q.z); m.rotation.y = q.a + Math.PI + 0.7; m.userData.keep = true; scene.add(m); return m; });
   const white2 = std({ color: 0xf4f8ff, roughness: 0.75, emissive: 0x1a2238 });
   const drifts = journey.drifts.map((d) => {
     const g = new THREE.Group(); const q = line.at(d.s); g.position.set(q.x, 0, q.z); g.rotation.y = q.a; g.userData.keep = true; scene.add(g);

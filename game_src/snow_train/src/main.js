@@ -24,6 +24,7 @@ const S = {
   station: ['المحطة بعد', 'Station in'],
   here: ['اقف هنا! 🚏', 'Stop here! 🚏'],
   goat: ['معزة على القضبان! صفّر 📣', 'A goat! Whistle 📣'],
+  sheep: ['خروف بيعدي! صفّر 📣', 'A sheep is crossing! Whistle 📣'],
   boarding: ['الركاب بيركبوا…', 'Passengers boarding…'],
   missed: ['فاتتنا المحطة، مش مشكلة', 'Missed it, never mind'],
   riders: ['محطات', 'Stations'],
@@ -236,10 +237,21 @@ class Game {
     const p = line.at(head);
     const rel = (ahead, off, y) => { const q = line.at(head + ahead); return new THREE.Vector3(q.x + Math.cos(q.a) * off, y, q.z - Math.sin(q.a) * off); };
     let cam, look;
+    // an animal crossing: the camera swings far out to the left so the engine, the animal and the whole crossing are seen
+    const near = this.mode === 'play' ? journey.goats.find((g) => g.s - s.s > -3 && g.s - s.s < 40 && (!g.gone || g.t < 2.4)) : null;
+    if (near) this.crossAt = near.s;
+    this.cross = clamp((this.cross || 0) + (near ? dt * 0.9 : -dt * 0.7), 0, 1);
     if (this.mode === 'menu') { const a = Math.sin(time * 0.25) * 3; cam = rel(12 + a, 10, 6); look = rel(-5, 0, portrait ? -1 : 1.5); }
     else if (this.view === 0) { cam = rel(portrait ? 10.5 : 9, portrait ? 7.5 : 9, portrait ? 6.6 : 5.2); look = rel(-3, -0.3, 1.4); } // the film view: the engine coming towards us
     else { cam = rel(-13, 6.5, 8.5); look = rel(12, 0, 0.5); } // the driver's view: the line ahead
-    if (snap) this.camera.position.copy(cam); else this.camera.position.lerp(cam, Math.min(1, dt * 6));
+    if (snap) this.cross = 0;
+    else if (this.cross > 0 && this.mode === 'play') {
+      const k = this.cross * this.cross * (3 - 2 * this.cross);
+      const mid = clamp((this.crossAt - head) / 2 - 2, -5, 16);
+      cam.lerp(rel(mid + 3, portrait ? 23 : 16, portrait ? 13 : 8.5), k);
+      look.lerp(rel(mid, 0, 0.6), k);
+    }
+    if (snap) this.camera.position.copy(cam); else this.camera.position.lerp(cam, Math.min(1, dt * (this.cross > 0 ? 3.5 : 6)));
     this.camera.lookAt(look);
     return p;
   }
@@ -282,10 +294,18 @@ class Game {
     if (s.v > 1 && Math.random() < 0.4) for (const side of [-1, 1]) { const w = engine.localToWorld(new THREE.Vector3(side * 1.1, 0.6, 1.7)); this.smoke.spawn(w.x, w.y, w.z, side * 1.4, 0.3, 0, 0.8, 0.3, 1.5, 0xffffff, 0.5); }
     this.smoke.update(dt); this.burst.update(dt); this._flyPlanks(dt);
     // goats hop away, drifts vanish, passengers walk to the coaches
+    // goats and sheep walk in from one side, stand on the rails, and after the whistle trot across to the other side
     this.world.goats.forEach((m, i) => {
       const g = j.goats[i];
-      if (g.gone && g.t < 1.6) { const q = j.line.at(g.s), off = g.t * 3.2; m.position.set(q.x + Math.cos(q.a) * off, Math.abs(Math.sin(g.t * 8)) * 0.7, q.z - Math.sin(q.a) * off); m.rotation.y = q.a + Math.PI / 2; }
-      m.visible = !(g.gone && g.t >= 1.6);
+      const q = j.line.at(g.s);
+      const come = clamp((48 - (g.s - s.s)) / 24, 0, 1); // 0 beside the line, 1 in the middle of it
+      const off = g.gone ? (g.from ?? 0) + g.t * 2.6 : -4.2 * (1 - come);
+      if (!g.gone) g.from = off;
+      const walking = g.gone ? off < 4.2 : come > 0 && come < 1;
+      m.position.set(q.x + Math.cos(q.a) * off, walking ? Math.abs(Math.sin(time * 9 + i)) * 0.14 : 0, q.z - Math.sin(q.a) * off);
+      m.rotation.y = q.a + Math.PI / 2 + (walking ? Math.sin(time * 9 + i) * 0.06 : g.gone ? -0.5 : Math.sin(time * 1.4 + i) * 0.5);
+      m.visible = g.s - s.s > -40;
+      m.userData.legs.forEach((leg, k) => { leg.rotation.x = walking ? Math.sin(time * 11 + (k % 4 < 2 ? 0 : Math.PI) + (k % 2) * Math.PI) * 0.55 : 0; });
     });
     this.world.drifts.forEach((g, i) => { g.visible = !j.drifts[i].broken; });
     this.world.stations.forEach((v, i) => {
@@ -307,7 +327,11 @@ class Game {
     const st = nextStation(j, s.s), gap = st ? st.s - s.s : null;
     let text = '';
     if (s.at) text = t('boarding');
-    else if (s.waiting || j.goats.some((g) => !g.gone && g.s > s.s && g.s - s.s < 45)) text = t('goat'), this.voice.say('st_goat');
+    else if (s.waiting || j.goats.some((g) => !g.gone && g.s > s.s && g.s - s.s < 45)) {
+      const i = j.goats.findIndex((g) => !g.gone && g.s > s.s - 1);
+      text = t(i % 2 ? 'sheep' : 'goat');
+      if (!(i % 2)) this.voice.say('st_goat');
+    }
     else if (hud.flash > 0) text = hud.note;
     else if (st && Math.abs(gap) < ZONE) text = t('here');
     else if (st && gap < 90) { this.voice.say('st_slow'); text = `${t('station')} ${num(Math.max(0, Math.round(gap / 5) * 5))} ${t('m')}`; }

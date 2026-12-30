@@ -4,7 +4,7 @@ import { LEVELS, makeJourney, startState, step, grade, normalizeSave, nextStatio
 
 function drive(i, easy) {
   const j = makeJourney(i), s = startState();
-  for (let n = 0; n < 60 * 600 && !s.done; n++) {
+  for (let n = 0; n < 60 * 900 && !s.done; n++) {
     const st = nextStation(j, s.s), gap = st ? st.s - s.s : Infinity;
     const brake = !easy && gap < (s.v * s.v) / 16 + 1;
     step(j, s, { gas: !brake && !(gap < 3), brake, whistle: s.waiting, easy }, 1 / 60);
@@ -19,7 +19,7 @@ test('a careful driver serves every station on every line', () => {
     assert.ok(s.done, `level ${i} finished`);
     assert.equal(s.boarded, j.stations.length, `level ${i} stations`);
     assert.equal(grade(j, s), 3);
-    assert.ok(s.time > 40 && s.time < 200, `level ${i} lasts ${s.time.toFixed(0)}`);
+    assert.ok(s.time > 100 && s.time < 420, `level ${i} lasts ${s.time.toFixed(0)}`);
   }
 });
 
@@ -27,7 +27,7 @@ test('holding only the throttle still arrives: stations are just missed, goats w
   const j = makeJourney(0), s = startState();
   for (let n = 0; n < 60 * 30; n++) step(j, s, { gas: true }, 1 / 60);
   assert.ok(s.waiting && s.v === 0, 'stopped for a goat');
-  for (let n = 0; n < 60 * 400 && !s.done; n++) step(j, s, { gas: true, whistle: s.waiting }, 1 / 60);
+  for (let n = 0; n < 60 * 700 && !s.done; n++) step(j, s, { gas: true, whistle: s.waiting }, 1 / 60);
   assert.ok(s.done);
   assert.equal(grade(j, s), 1);
 });
