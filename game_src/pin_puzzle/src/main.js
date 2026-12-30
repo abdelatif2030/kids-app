@@ -2,7 +2,7 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A physics puzzle in a wooden cabinet: candies rest on golden pins. Tap or drag a pin out, the candies fall, and the jar at the
 // bottom must be filled to the goal. Some pins let the candies fall into the lava, and some hold a ramp up. Undo, restart, hint,
-// twelve levels with three stars. 2D canvas, all art and sound made in code.
+// twenty-four levels in six painted worlds, three stars. 2D canvas, all art and sound made in code.
 import { Puzzle, LEVELS, W, H, R, JAR, slide, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -19,17 +19,31 @@ const S = {
 };
 const I = makeI18n(S);
 
+// six worlds, four levels each: the painted place behind the cabinet, its wood, what burns below and what floats in the air
+const WORLDS = [
+  { ar: 'معبد الحمم', en: 'Lava temple', art: 'pin_puzzle', wood: ['#b8783a', '#7a4418', '#4a2408'], back: ['#fff1d4', '#ffdcae'], hot: ['#ff6a1a', '#c81e0a', '#ffd23a'], air: ['#ffb040', -1] },
+  { ar: 'أرض الحلوى', en: 'Candy land', art: 'sweet_tray', wood: ['#ff8fc0', '#d8508a', '#9a2a5a'], back: ['#fff8fb', '#ffe0ee'], hot: ['#8a4a24', '#4a2008', '#c8804a'], air: ['#ffffff', 1] },
+  { ar: 'قبر الفرعون', en: 'Pharaoh tomb', art: 'tomb_puzzle', wood: ['#d8a860', '#9a6a2a', '#5a3a10'], back: ['#fbeccb', '#ecd098'], hot: ['#e0a838', '#9a6a10', '#ffe08a'], air: ['#ffe9a0', -1] },
+  { ar: 'كهف التلج', en: 'Ice cave', art: 'frost_coil', wood: ['#8ac8f0', '#4a88c8', '#23548a'], back: ['#f4fcff', '#d4eefc'], hot: ['#38a8e8', '#1458a0', '#d8f6ff'], air: ['#ffffff', 1] },
+  { ar: 'معبد الأدغال', en: 'Jungle temple', art: 'temple_army', wood: ['#8aa850', '#56742c', '#2e4410'], back: ['#f4f8dc', '#e0ecb8'], hot: ['#58c038', '#1e6a18', '#d0ff70'], air: ['#b8ff70', -1] },
+  { ar: 'منجم الكريستال', en: 'Crystal mine', art: 'gem_quarry', wood: ['#9a78c8', '#604090', '#34185a'], back: ['#faf4ff', '#e8d8fa'], hot: ['#c050e0', '#5a1a90', '#ffb0ff'], air: ['#ffd8ff', -1] },
+];
+const worldOf = (level) => WORLDS[Math.floor(level / 4) % WORLDS.length];
+
 const CANDY = [['#ff9ab0', '#e0345a'], ['#ffe27a', '#f0a010'], ['#8ef0a0', '#20a850'], ['#8ad4ff', '#2078e0'], ['#d0a0ff', '#8040d8'], ['#ffb27a', '#f06a1a']];
-const VX0 = -0.9; const VX1 = 16.9; const VY0 = -1.5; const VY1 = 10.2;
+const VX0 = -0.9; const VX1 = 16.9; const VY0 = -1.5; const VY1 = 10.55;
 const CSS = css('pp', '#ff9a3a', '#e0602a', '#ffd23a') + `
 .pp-root{background:#bfe6ff}
 .pp-tip{position:absolute;left:50%;top:calc(var(--u)*13);transform:translateX(-50%);z-index:5;background:rgba(60,30,10,.8);border:calc(var(--u)*.4) solid #fff;border-radius:999px;color:#fff;font-weight:900;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*1) calc(var(--u)*4);max-width:92%;text-align:center;pointer-events:none;opacity:0;transition:opacity .4s}
 .pp-tip.show{opacity:1}
 .pp-sbtn{display:flex;gap:calc(var(--u)*1.4)}
+.pp-mid .pp-bar{flex:none;height:calc(var(--u)*2.2);max-width:calc(var(--u)*46);background:rgba(40,16,6,.55);border:calc(var(--u)*.45) solid #fff;border-radius:999px;overflow:hidden}
+.pp-mid .pp-bar b{display:block;height:100%;background:linear-gradient(#b6ff7a,#35b52c);transition:width .25s}
 .pp-round[disabled]{opacity:.4}
 .pp-acts{display:flex;flex-direction:column;gap:calc(var(--u)*1.8);width:100%}
-@media (orientation:landscape){.pp-lvs{grid-template-columns:repeat(6,1fr)}.pp-acts{flex-direction:row}.pp-acts .pp-btn{flex:1;width:auto;font-size:calc(var(--u)*3.8);padding:calc(var(--u)*1) calc(var(--u)*2);min-height:calc(var(--u)*9)}.pp-stars{font-size:calc(var(--u)*7)}.pp-title{font-size:calc(var(--u)*6)}.pp-card{gap:calc(var(--u)*1.2);padding:calc(var(--u)*2.4) calc(var(--u)*4)}.pp-logo{font-size:calc(var(--u)*7)}}
+@media (orientation:landscape){.pp-lvs{grid-template-columns:repeat(8,1fr);gap:calc(var(--u)*1.2)}.pp-lv{min-height:0;padding:calc(var(--u)*.6) 0}.pp-acts{flex-direction:row}.pp-acts .pp-btn{flex:1;width:auto;font-size:calc(var(--u)*3.8);padding:calc(var(--u)*1) calc(var(--u)*2);min-height:calc(var(--u)*9)}.pp-stars{font-size:calc(var(--u)*7)}.pp-title{font-size:calc(var(--u)*6)}.pp-card{gap:calc(var(--u)*1.2);padding:calc(var(--u)*2.4) calc(var(--u)*4)}.pp-logo{font-size:calc(var(--u)*7)}}
 .pp-mid{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.6);flex:1;min-width:0;padding:0 calc(var(--u)*1.5)}
+@media (orientation:portrait){.pp-top{flex-wrap:wrap;justify-content:space-between}.pp-mid{order:3;flex-basis:100%;margin-top:calc(var(--u)*1.5)}.pp-mid .pp-pill{font-size:calc(var(--u)*4.4);white-space:nowrap}.pp-tip{top:calc(var(--u)*33)}}
 `;
 
 class Game {
@@ -51,6 +65,10 @@ class Game {
     this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.fx = []; this.p = null; this.drag = null; this.hintId = 0; this.acc = 0; this.bg = null; this.sprites = null;
     this.puzzleLevel = 0;
+    this.hop = 0; this.pics = {};
+    const pic = (key, src) => { const i = new Image(); i.onload = () => { this.pics[key] = i; this.bg = null; }; i.src = src; };
+    for (const w of WORLDS) pic(w.art, `${this.base}../${w.art}/poster.webp`);
+    pic('hero', `${this.base}hero.webp`);
     this._resize();
     this.ro = new ResizeObserver(() => this._resize());
     this.ro.observe(el);
@@ -68,9 +86,11 @@ class Game {
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch * 1.1) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
-    this.s = Math.min(this.cw / (VX1 - VX0), this.ch / (VY1 - VY0));
+    // the top bar keeps its own room, so tall towers are never hidden behind it
+    const hud = Math.min(this.u, 6.2) * (this.cw > this.ch ? 11 : 22);
+    this.s = Math.min(this.cw / (VX1 - VX0), (this.ch - hud) / (VY1 - VY0));
     this.ox = (this.cw - (VX1 - VX0) * this.s) / 2 - VX0 * this.s;
-    this.oy = (this.ch - (VY1 - VY0) * this.s) / 2 - VY0 * this.s;
+    this.oy = hud + (this.ch - hud - (VY1 - VY0) * this.s) / 2 - VY0 * this.s;
     this.bg = null; this.sprites = null;
   }
 
@@ -166,8 +186,9 @@ class Game {
     this.layer.replaceChildren();
     const grid = h('div', { class: 'pp-lvs' });
     for (let i = 1; i <= LEVELS; i++) {
+      const w = worldOf(i - 1);
       const open = i <= this.save.unlocked; const st = this.save.stars[i] || 0;
-      grid.append(h('button', { class: `pp-lv${open ? '' : ' lock'}`, disabled: open ? null : true, 'aria-label': `${I.t('level')} ${I.num(i)}`, onclick: () => { this.sound.play('tap'); this.startLevel(i - 1); } },
+      grid.append(h('button', { class: `pp-lv${open ? '' : ' lock'}`, style: `background:linear-gradient(${w.wood[0]},${w.wood[1]});box-shadow:0 calc(var(--u)*.8) 0 ${w.wood[2]}`, title: w[I.getLang() === 'en' ? 'en' : 'ar'], disabled: open ? null : true, 'aria-label': `${I.t('level')} ${I.num(i)}`, onclick: () => { this.sound.play('tap'); this.startLevel(i - 1); } },
         h('i', {}, open ? I.num(i) : '🔒'), h('span', {}, h('b', { style: 'color:#ffd23a;font-weight:900' }, '★'.repeat(st)), h('b', { style: 'opacity:.45;font-weight:900' }, '★'.repeat(open ? 3 - st : 0)))));
     }
     this.layer.append(h('div', { class: 'pp-dim' }, h('div', { class: 'pp-card' }, h('div', { class: 'pp-title' }, I.t('levels')), grid, h('button', { class: 'pp-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
@@ -184,7 +205,7 @@ class Game {
     this.undoBtn = btn('', I.t('undo'), '↶', () => this.undo());
     this.layer.append(h('div', { class: 'pp-top' },
       h('div', { class: 'pp-sbtn' }, btn('', I.t('menu'), '☰', () => this.showPause()), btn('', I.t('restart'), '↻', () => this.restart()), this.undoBtn),
-      h('div', { class: 'pp-mid' }, h('div', { class: 'pp-pill' }, `${I.t('level')} ${I.num(this.puzzleLevel + 1)}`, ' · ', this.cntEl), h('div', { class: 'pp-bar', style: 'width:100%' }, this.barEl)),
+      h('div', { class: 'pp-mid' }, h('div', { class: 'pp-pill' }, `${I.t('level')} ${I.num(this.puzzleLevel + 1)}`, ' · ', this.cntEl, ' · ', worldOf(this.puzzleLevel)[I.getLang() === 'en' ? 'en' : 'ar']), h('div', { class: 'pp-bar', style: 'width:100%' }, this.barEl)),
       h('div', { class: 'pp-sbtn' }, btn('', I.t('hint'), '💡', () => this.showHint()), btn('', 'sound', this.sound.muted ? '🔇' : '🔊', () => { this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this.post({ type: 'save', save: this.save }); this.soundBtn.textContent = this.sound.muted ? '🔇' : '🔊'; }))));
     this.soundBtn = this.layer.querySelectorAll('.pp-sbtn')[1].lastChild;
     this.tipEl = h('div', { class: 'pp-tip' }, '');
@@ -255,7 +276,7 @@ class Game {
     while (this.acc >= 1 / 60 && n < 3) {
       this.acc -= 1 / 60; n += 1;
       for (const e of p.step(1 / 60)) {
-        if (e.type === 'jar') { this.sound.play('plink', e.n % 11); this.fx.push({ k: 'spark', x: e.x, y: e.y, t: 0, life: 0.6 }); }
+        if (e.type === 'jar') { this.hop = Math.max(this.hop, 0.45); this.sound.play('plink', e.n % 11); this.fx.push({ k: 'spark', x: e.x, y: e.y, t: 0, life: 0.6 }); }
         else if (e.type === 'lost') { this.sound.play('lava'); this.fx.push({ k: 'puff', x: e.x, y: 9.3, t: 0, life: 0.8 }); }
         else if (e.type === 'goal') this.sound.play('goal');
         else if (e.type === 'hit') this.sound.play('hit', e.v);
@@ -282,33 +303,27 @@ class Game {
     c.width = Math.round(this.cw * dpr); c.height = Math.round(this.ch * dpr);
     const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
     const s = this.s; const X = (x) => this._X(x); const Y = (y) => this._Y(y);
-    const sky = g.createLinearGradient(0, 0, 0, this.ch); sky.addColorStop(0, '#9fd8ff'); sky.addColorStop(1, '#ffe9c8');
+    const world = worldOf(this.puzzleLevel); const art = this.pics[world.art];
+    const sky = g.createLinearGradient(0, 0, 0, this.ch); sky.addColorStop(0, world.wood[2]); sky.addColorStop(1, world.wood[1]);
     g.fillStyle = sky; g.fillRect(0, 0, this.cw, this.ch);
-    g.fillStyle = 'rgba(255,255,255,.7)';
-    for (const [cx, cy, r] of [[-0.3, -0.4, 0.5], [3, -0.9, 0.6], [12.5, -0.7, 0.7], [16.4, 0.5, 0.45]]) { for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(X(cx + k * r * 0.9), Y(cy), r * s, 0, 6.3); g.fill(); } }
-    // a candy garden on both sides of the cabinet
-    const bw = this.cw; const bh = this.ch;
-    for (const [hx, hr, col] of [[0.04, 0.3, '#a6dd8a'], [0.96, 0.34, '#a6dd8a'], [0.2, 0.2, '#8fd072'], [0.82, 0.22, '#8fd072']]) { g.fillStyle = col; g.beginPath(); g.ellipse(bw * hx, bh * 1.04, bw * hr, bh * 0.2, 0, 0, 6.3); g.fill(); }
-    const pop = (px, top, r, col) => {
-      g.strokeStyle = '#fff'; g.lineCap = 'round'; g.lineWidth = r * 0.22; g.beginPath(); g.moveTo(px, top); g.lineTo(px, bh * 0.93); g.stroke();
-      g.fillStyle = col; g.beginPath(); g.arc(px, top, r, 0, 6.3); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = r * 0.2; g.beginPath();
-      for (let a = 0; a < 12.6; a += 0.3) { const d = r * 0.8 * (a / 12.6); g.lineTo(px + Math.cos(a) * d, top + Math.sin(a) * d); }
-      g.stroke();
-    };
-    const side = Math.max(0, this._X(-0.35));
-    if (side > 40) {
-      const r = Math.min(side * 0.2, bh * 0.09);
-      pop(side * 0.3, bh * 0.56, r, '#ff6fa5'); pop(side * 0.68, bh * 0.72, r * 0.75, '#9b7bff');
-      pop(bw - side * 0.34, bh * 0.62, r, '#ffb13d'); pop(bw - side * 0.72, bh * 0.76, r * 0.7, '#38c6b4');
+    if (art) { // the painted place, covering the screen, a little dimmed so the candies stand out
+      const k = Math.max(this.cw / art.width, this.ch / art.height);
+      g.drawImage(art, (this.cw - art.width * k) / 2, (this.ch - art.height * k) / 2, art.width * k, art.height * k);
     }
+    g.fillStyle = 'rgba(20,8,40,.18)'; g.fillRect(0, 0, this.cw, this.ch);
+    const vg = g.createRadialGradient(this.cw / 2, this.ch / 2, Math.min(this.cw, this.ch) * 0.35, this.cw / 2, this.ch / 2, Math.max(this.cw, this.ch) * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.55)'); g.fillStyle = vg; g.fillRect(0, 0, this.cw, this.ch);
     // cabinet
     const rr = (x, y, w, hh, r) => { g.beginPath(); g.roundRect(X(x), Y(y), w * s, hh * s, r * s); };
-    rr(-0.35, -0.35, W + 0.7, H + 0.7, 0.4); const wood = g.createLinearGradient(0, Y(0), 0, Y(H)); wood.addColorStop(0, '#c8863c'); wood.addColorStop(1, '#a0602a'); g.fillStyle = wood; g.fill();
-    g.strokeStyle = '#6a3a14'; g.lineWidth = s * 0.07; g.stroke();
-    rr(0, 0, W, H, 0.2); const back = g.createLinearGradient(0, Y(0), 0, Y(H)); back.addColorStop(0, '#fff6df'); back.addColorStop(1, '#ffe4b8'); g.fillStyle = back; g.fill();
+    g.save(); g.shadowColor = 'rgba(0,0,0,.55)'; g.shadowBlur = s * 0.9; g.shadowOffsetY = s * 0.45;
+    rr(-0.45, -0.45, W + 0.9, H + 0.9, 0.55); const wood = g.createLinearGradient(0, Y(-0.45), 0, Y(H + 0.45)); wood.addColorStop(0, world.wood[0]); wood.addColorStop(1, world.wood[1]); g.fillStyle = wood; g.fill();
+    g.restore();
+    rr(-0.45, -0.45, W + 0.9, H + 0.9, 0.55); g.strokeStyle = world.wood[2]; g.lineWidth = s * 0.1; g.stroke();
+    rr(-0.3, -0.34, W + 0.6, H + 0.6, 0.42); g.strokeStyle = 'rgba(255,255,255,.4)'; g.lineWidth = s * 0.06; g.stroke();
+    for (const [rx, ry] of [[-0.2, -0.2], [W + 0.2, -0.2], [-0.2, H + 0.2], [W + 0.2, H + 0.2], [W / 2, -0.2]]) { g.fillStyle = world.wood[2]; g.beginPath(); g.arc(X(rx), Y(ry), s * 0.17, 0, 6.3); g.fill(); g.fillStyle = '#ffe28a'; g.beginPath(); g.arc(X(rx) - s * 0.02, Y(ry) - s * 0.03, s * 0.11, 0, 6.3); g.fill(); }
+    rr(0, 0, W, H, 0.2); const back = g.createLinearGradient(0, Y(0), 0, Y(H)); back.addColorStop(0, world.back[0]); back.addColorStop(1, world.back[1]); g.fillStyle = back; g.fill();
     g.save(); g.clip();
-    g.strokeStyle = 'rgba(200,150,90,.18)'; g.lineWidth = s * 0.05;
+    g.strokeStyle = 'rgba(150,100,90,.14)'; g.lineWidth = s * 0.05;
     for (let x = 0.5; x < W; x += 1) { g.beginPath(); g.moveTo(X(x), Y(0)); g.lineTo(X(x), Y(H)); g.stroke(); }
     for (let y = 0.5; y < H; y += 1) { g.beginPath(); g.moveTo(X(0), Y(y)); g.lineTo(X(W), Y(y)); g.stroke(); }
     // tower glass panels
@@ -321,8 +336,38 @@ class Game {
     g.beginPath(); g.moveTo(X(11.4), Y(7.2)); g.lineTo(X(JAR.x2), Y(JAR.top)); g.lineTo(X(JAR.x2), Y(H)); g.lineTo(X(11.4), Y(H)); g.fill();
     // the jar back
     g.fillStyle = 'rgba(190,230,255,.55)'; g.fillRect(X(JAR.x1), Y(JAR.top - 0.4), (JAR.x2 - JAR.x1) * s, (H - JAR.top + 0.4) * s);
+    // the depth of the cabinet: shade under the top and the sides
+    for (const [x1, y1, x2, y2] of [[0, 0, 0, 1], [0, 0, 0.8, 0], [W, 0, W - 0.8, 0]]) {
+      const sh = g.createLinearGradient(X(x1), Y(y1), X(x2), Y(y2)); sh.addColorStop(0, 'rgba(60,20,10,.3)'); sh.addColorStop(1, 'rgba(60,20,10,0)'); g.fillStyle = sh; g.fillRect(X(0), Y(0), W * s, H * s);
+    }
     g.restore();
     return c;
+  }
+
+  /** The explorer watches from below the cabinet (or beside it on a sideways screen) and hops when candies arrive. */
+  _hero(g) {
+    const im = this.pics.hero; if (!im || !this.p) return;
+    const below = this.ch - this._Y(H + 0.6); const beside = this._X(-0.55);
+    let hh; let x;
+    if (below > 110) { hh = Math.min(below - 8, this.cw * 0.62, 300); x = this.cw * 0.06; }
+    else if (beside > 70) { hh = Math.min((beside - 8) * (im.height / im.width), this.ch * 0.5); x = Math.max(4, (beside - hh * (im.width / im.height)) / 2); }
+    else return;
+    const w = hh * (im.width / im.height);
+    const jump = this.hop > 0 ? Math.abs(Math.sin(this.hop * 14)) * hh * 0.07 : Math.sin(this.clock * 2) * hh * 0.008;
+    g.drawImage(im, x, this.ch - hh - 4 - jump, w, hh);
+  }
+
+  /** Embers, sugar, gold dust or snow drifting through the world. */
+  _air(g) {
+    const [color, way] = worldOf(this.puzzleLevel).air; const c = this.clock;
+    g.fillStyle = color;
+    for (let i = 0; i < 26; i++) {
+      const k = (i * 0.618 + c * (0.025 + (i % 5) * 0.006)) % 1;
+      const x = ((i * 0.381 + Math.sin(c * 0.7 + i) * 0.02) % 1) * this.cw;
+      g.globalAlpha = Math.sin(k * Math.PI) * 0.75;
+      g.beginPath(); g.arc(x, (way > 0 ? k : 1 - k) * this.ch, 1.5 + (i % 3), 0, 6.3); g.fill();
+    }
+    g.globalAlpha = 1;
   }
 
   _plank(g, sg) {
@@ -352,6 +397,7 @@ class Game {
     const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     if (!this.bg || (this.p && this.bgLevel !== this.puzzleLevel)) { this.bg = this._makeBg(); this.bgLevel = this.puzzleLevel; }
     g.drawImage(this.bg, 0, 0, this.cw, this.ch);
+    if (this.p) { this.hop = Math.max(0, this.hop - 1 / 60); this._air(g); this._hero(g); }
     const p = this.p || this.demo; if (!p) return;
     const s = this.s;
     this._lava(g);
@@ -375,13 +421,13 @@ class Game {
   _jarLevel(p) { const capacity = 36; const frac = Math.min(1, p.target / capacity); return Math.max(JAR.top - 0.4, H - 0.1 - frac * (H - 0.1 - (JAR.top - 0.4)) * 1.15); }
 
   _lava(g) {
-    const s = this.s; const c = this.clock;
+    const s = this.s; const c = this.clock; const [hot, deep, spark] = worldOf(this.p ? this.puzzleLevel : 0).hot;
     for (const [x0, x1] of [[0, 4.6], [11.4, W]]) {
-      const grad = g.createLinearGradient(0, this._Y(8.7), 0, this._Y(H)); grad.addColorStop(0, 'rgba(255,120,30,0)'); grad.addColorStop(0.5, '#ff6a1a'); grad.addColorStop(1, '#c81e0a');
+      const grad = g.createLinearGradient(0, this._Y(8.7), 0, this._Y(H)); grad.addColorStop(0, `${hot}00`); grad.addColorStop(0.5, hot); grad.addColorStop(1, deep);
       g.fillStyle = grad; g.beginPath(); g.moveTo(this._X(x0), this._Y(H));
       for (let x = x0; x <= x1 + 0.01; x += 0.2) g.lineTo(this._X(x), this._Y(9.35 + Math.sin(x * 2.2 + c * 2.5) * 0.08));
       g.lineTo(this._X(x1), this._Y(H)); g.fill();
-      g.fillStyle = '#ffd23a';
+      g.fillStyle = spark;
       for (let k = 0; k < 5; k++) { const bx = x0 + ((k * 1.13 + 0.4) % (x1 - x0)); const by = 9.8 - ((c * 0.5 + k * 0.37) % 0.5); g.beginPath(); g.arc(this._X(bx), this._Y(by), s * 0.07, 0, 6.3); g.fill(); }
     }
   }

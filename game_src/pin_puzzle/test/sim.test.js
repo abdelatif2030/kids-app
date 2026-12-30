@@ -19,7 +19,7 @@ function solve(p, order) {
 }
 
 test('levels are stable at rest: nothing moves in 5 seconds, every candy is in its tower', () => {
-  assert.equal(LEVELS, 12);
+  assert.equal(LEVELS, 24);
   for (let i = 0; i < LEVELS; i++) {
     const p = new Puzzle({ level: i });
     const before = p.balls.map((b) => [b.x, b.y]);
@@ -34,7 +34,7 @@ test('levels are stable at rest: nothing moves in 5 seconds, every candy is in i
   }
 });
 
-test('a robot pulling the right pins wins every one of the 12 levels, in either order', () => {
+test('a robot pulling the right pins wins every one of the 24 levels, in either order', () => {
   for (const order of ['fwd', 'rev']) {
     let wins = 0;
     for (let i = 0; i < LEVELS; i++) {
@@ -84,6 +84,6 @@ test('hint points to a pin of the solution', () => {
 
 test('damaged saves load safely', () => {
   assert.equal(normalizeSave(null).unlocked, 1);
-  assert.equal(normalizeSave({ unlocked: 99, stars: { 1: 9, 2: 3 } }).unlocked, 12);
+  assert.equal(normalizeSave({ unlocked: 99, stars: { 1: 9, 2: 3 } }).unlocked, 24);
   assert.deepEqual(normalizeSave({ stars: 5 }).stars, {});
 });
