@@ -8,8 +8,7 @@ import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 import * as THREE from 'three';
 import { Trip, LEVELS, COLS, normalizeSave } from './sim.js';
-import { loadSprites, makePaintedFigure } from '../../cozy_kit/art.js';
-import { mat, makeFox, makeVehicle, makeTrain, makeLog, makeTree, makeBerry, makeDen, laneTexture } from './models.js';
+import { mat, makeFox, animateFox, makeVehicle, makeTrain, makeLog, makeTree, makeBerry, makeDen, laneTexture } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, h } from './ui.js';
@@ -81,8 +80,7 @@ class Game {
     this.frames = [];
     this.goodWin = 0;
     this.clock = new THREE.Clock();
-    this.pics = null;
-    Promise.all([this._fonts(), loadSprites(THREE, this.base, ['fox']).then((sp) => { this.pics = sp; })]).then(() => {
+    Promise.all([this._fonts()]).then(() => {
       this.loading.remove();
       this.showMenu();
       this.renderer.setAnimationLoop(() => this._frame());
@@ -239,10 +237,10 @@ class Game {
     den.position.set(0, 0, -this.trip.den * C - 0.4);
     s.add(den);
     this.berryModels = this.trip.berries.map((b) => { const m = makeBerry(); m.position.set(b.x * C, 0, -b.r * C); s.add(m); return m; });
-    this.cubModels = this.trip.cubs.map((c) => { const m = this._fox(true); m.root.position.set(c.x * C, 0, -c.r * C); s.add(m.root); m.call = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mat(0xffd23a, 0xffaa00, 0.6)); m.call.position.y = 1.2; m.root.add(m.call); return m; });
-    this.fox = this._fox(false);
+    this.cubModels = this.trip.cubs.map((c) => { const m = makeFox(true); m.root.position.set(c.x * C, 0, -c.r * C); s.add(m.root); m.call = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mat(0xffd23a, 0xffaa00, 0.6)); m.call.position.y = 1.2; m.root.add(m.call); return m; });
+    this.fox = makeFox(false); this.restT = 1;
     s.add(this.fox.root);
-    this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.4, 16), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
+    this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2;
     s.add(this.shadow);
     this.splash = this._drops(s);
@@ -517,29 +515,31 @@ class Game {
     tr.berries.forEach((b, k) => { const m = this.berryModels[k]; if (b.taken) { m.scale.multiplyScalar(0.85); if (m.scale.x < 0.05) m.visible = false; m.position.y += dt * 2; } else { m.rotation.y = time * 1.5; m.position.y = Math.abs(Math.sin(time * 3 + k)) * 0.1; } });
     tr.cubs.forEach((c, k) => {
       const m = this.cubModels[k];
-      m.root.position.set(c.x * C, 0, -c.r * C);
+      const px = c.x * C; const pz = -c.r * C;
+      const dx = px - (m.px ?? px); const dz = pz - (m.pz ?? pz); m.px = px; m.pz = pz;
+      const moving = c.found && Math.hypot(dx, dz) > 0.004;
+      m.root.position.set(px, 0, pz);
       m.call.visible = !c.found;
-      if (!c.found) { m.root.rotation.y = Math.sin(time * 2 + k) * 0.6; m.body.position.y = Math.abs(Math.sin(time * 4 + k)) * 0.12; } else {
-        m.root.rotation.y = 0;
-        m.body.position.y = Math.abs(Math.sin(time * 10 + k)) * 0.08;
-        if (tr.state !== 'play') m.root.visible = c.r < tr.den - 0.3 || Math.random() < 0.99 ? m.root.visible : m.root.visible;
-      }
+      // a lost cub bounces and calls; a found one trots behind its mother on its own little legs
+      const air = c.found ? 0 : Math.max(0, Math.sin(time * 4 + k * 2));
+      if (!c.found) m.root.position.y = air * 0.18;
+      animateFox(m, dt, time, { moving, air: air * 0.5, yaw: moving ? Math.atan2(-dx, -dz) : Math.PI + (k % 2 ? 0.7 : -0.7), seed: k + 1 });
     });
-    // the fox: a little arc for each hop, a wobble when bumped
+    // the fox: a leap for each hop with her legs stretched, then she turns to look at the child
     const f = tr.fox;
     const k = f.hop > 0 ? 1 - f.hop / 0.16 : 1;
     const x = (f.fx + (f.x - f.fx) * k) * C;
     const z = -(f.fr + (f.r - f.fr) * k) * C;
-    const y = f.hop > 0 ? Math.sin(k * Math.PI) * 0.5 : 0;
+    const y = f.hop > 0 ? Math.sin(k * Math.PI) * 0.6 : 0;
     this.fox.root.position.set(x, y, z);
     const face = { up: 0, down: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }[f.face] ?? 0;
-    this.fox.root.rotation.y = face;
+    this.restT = f.hop > 0 ? 0 : (this.restT ?? 1) + dt;
+    animateFox(this.fox, dt, time, { moving: this.restT < 0.12, air: f.hop > 0 ? k : 0, yaw: this.restT > 0.55 ? 2.6 : face });
     this.fox.root.rotation.z = f.bump > 0 ? Math.sin(time * 30) * 0.4 : 0;
-    this.fox.tail.rotation.y = Math.sin(time * 6) * 0.4;
     this.shadow.position.set(x, 0.02, z);
     this.shadow.scale.setScalar(1 - y * 0.6);
     // when home, the cubs march into the den
-    if (tr.state !== 'play') tr.cubs.forEach((c, i2) => { if (c.found) { const m = this.cubModels[i2]; m.root.position.z -= dt * 0.8 * (i2 + 1); } });
+    if (tr.state !== 'play') { this.homeWalk = (this.homeWalk ?? 0) + dt; tr.cubs.forEach((c, i2) => { if (c.found) { const m = this.cubModels[i2]; m.root.position.z -= this.homeWalk * 0.8 * (i2 + 1); animateFox(m, dt, time, { moving: true, yaw: 0, seed: i2 + 1 }); } }); } else this.homeWalk = 0;
     const s = this.splash;
     for (let k2 = 0; k2 < s.n; k2++) {
       if (s.life[k2] <= 0) continue;
@@ -561,16 +561,6 @@ class Game {
   }
 
   // ---- loop ----------------------------------------------------------------------------------------------------------
-
-  /** The painted fox (or the cubs together... one cub each): a camera-facing picture with the same fields as the 3D one. */
-  _fox(cub) {
-    const P = this.pics;
-    const pic = P && P.fox;
-    if (!pic) return makeFox(cub);
-    const f = makePaintedFigure(THREE, { idle: pic }, cub ? 0.95 : 1.9);
-    f.tail = { rotation: { x: 0, y: 0, z: 0 } };
-    return f;
-  }
 
   _frame() {
     const dt = Math.min(this.clock.getDelta(), 0.1);

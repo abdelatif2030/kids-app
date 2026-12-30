@@ -12,6 +12,7 @@ export function mat(color, emissive = 0, ei = 1) {
 }
 const extra = new Map();
 export function paintMat(color) { const k = `p${color}`; if (!extra.has(k)) extra.set(k, new THREE.MeshStandardMaterial({ color, roughness: 0.28, metalness: 0.2 })); return extra.get(k); }
+export function furMat(color) { const k = `f${color}`; if (!extra.has(k)) extra.set(k, new THREE.MeshStandardMaterial({ color, roughness: 0.75, metalness: 0, emissive: color, emissiveIntensity: 0.14 })); return extra.get(k); }
 export function glassMat() { if (!extra.has('g')) extra.set('g', new THREE.MeshStandardMaterial({ color: 0xaee4ff, roughness: 0.08, metalness: 0.45 })); return extra.get('g'); }
 export function box(w, h, d, m, x = 0, y = 0, z = 0) {
   const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
@@ -35,54 +36,121 @@ export function cone(r, h, m, x = 0, y = 0, z = 0, seg = 10) {
   return o;
 }
 
-/** A fox (facing -z, the way she hops). `cub` makes a small one. */
+/** A fox (facing -z, the way she hops) on four jointed legs; `cub` makes a small one. Move it with animateFox(). */
 export function makeFox(cub = false) {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
-  const orange = mat(0xf07a2a);
-  const white = mat(0xfff4e6);
-  const dark = mat(0x3a2418);
-  body.add(ball(0.32, orange, 0, 0.42, 0.05, 0.85, 0.85, 1.2, 14));
-  body.add(ball(0.2, white, 0, 0.38, -0.2, 0.8, 0.8, 0.6, 12));
-  const legs = [];
-  for (const [x, z] of [[-0.14, -0.2], [0.14, -0.2], [-0.14, 0.25], [0.14, 0.25]]) {
-    const l = cyl(0.06, 0.05, 0.28, dark, x, 0.14, z, 8);
-    body.add(l);
-    legs.push(l);
-  }
+  const fur = furMat(0xf5761f); const furDark = furMat(0xd8590f); const white = furMat(0xfff3e2); const sock = furMat(0x4a2a1a);
+  const black = paintMat(0x1a1010); const shine = mat(0xffffff, 0xffffff, 0.8); const pink = furMat(0xff9aa8);
+  const capsule = (r, len, m, x, y, z) => { const o = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), m); o.position.set(x, y, z); return o; };
+  const torso = capsule(0.23, 0.32, fur, 0, 0.58, 0.04); torso.rotation.x = Math.PI / 2; body.add(torso);
+  body.add(ball(0.2, white, 0, 0.5, -0.19, 0.95, 1, 0.85, 16)); // white chest
+  body.add(ball(0.17, white, 0, 0.45, 0.04, 0.85, 0.7, 1.7, 14)); // belly
+  body.add(ball(0.19, fur, 0, 0.62, 0.22, 1.25, 1.05, 1, 16)); // round hips
+
   const head = new THREE.Group();
-  head.position.set(0, 0.78, -0.32);
-  head.add(ball(0.28, orange, 0, 0, 0, 1.05, 0.95, 1, 16));
-  head.add(ball(0.14, white, 0, -0.08, -0.2, 1.1, 0.75, 1.3, 12)); // muzzle
-  head.add(ball(0.05, dark, 0, -0.04, -0.4, 1, 0.8, 0.8, 8)); // nose
+  head.position.set(0, 0.98, -0.34);
+  head.add(ball(0.29, fur, 0, 0, 0, 1.08, 0.94, 0.98, 20));
   for (const s of [-1, 1]) {
-    head.add(ball(0.07, mat(0x1a1010), s * 0.11, 0.06, -0.22, 1, 1.2, 0.7, 10));
-    head.add(ball(0.025, mat(0xffffff), s * 0.11 + 0.02, 0.09, -0.27, 1, 1, 0.5, 6));
-    const ear = cone(0.1, 0.24, orange, s * 0.17, 0.27, 0.02, 4);
-    ear.rotation.z = -s * 0.25;
-    head.add(ear);
-    head.add(cone(0.05, 0.12, dark, s * 0.19, 0.36, 0.02, 4).rotateZ(-s * 0.25));
-    head.add(ball(0.05, mat(0xff9aa8), s * 0.17, -0.06, -0.18, 1, 0.6, 0.4, 8));
+    const cheek = cone(0.13, 0.26, white, s * 0.24, -0.1, -0.06, 8); cheek.rotation.z = -s * 1.9; head.add(cheek);
+    head.add(ball(0.13, white, s * 0.12, -0.09, -0.17, 1, 0.85, 0.9, 12));
+  }
+  const snout = cone(0.13, 0.3, fur, 0, -0.04, -0.33, 14); snout.rotation.x = -Math.PI / 2; head.add(snout);
+  head.add(ball(0.1, white, 0, -0.11, -0.3, 1, 0.65, 1.45, 14));
+  head.add(ball(0.055, black, 0, -0.035, -0.48, 1.15, 0.9, 0.9, 10));
+  head.add(ball(0.04, black, 0, -0.16, -0.39, 1.7, 0.35, 0.6, 8)); // smile
+  const eyes = [];
+  for (const s of [-1, 1]) {
+    const eye = new THREE.Group(); eye.position.set(s * 0.12, 0.06, -0.255);
+    eye.add(ball(0.082, mat(0xffffff, 0xffffff, 0.35), 0, 0, 0, 1, 1.15, 0.55, 14));
+    eye.add(ball(0.055, black, -s * 0.008, -0.005, -0.035, 1, 1.15, 0.55, 12));
+    eye.add(ball(0.018, shine, 0.018, 0.028, -0.07, 1, 1, 0.5, 6));
+    head.add(eye); eyes.push(eye);
+    const brow = ball(0.05, furDark, s * 0.13, 0.17, -0.235, 1.4, 0.35, 0.5, 8); brow.rotation.z = -s * 0.2; head.add(brow);
+    head.add(ball(0.045, pink, s * 0.22, -0.045, -0.2, 1.1, 0.7, 0.4, 8));
+  }
+  const ears = [];
+  for (const s of [-1, 1]) {
+    const ear = new THREE.Group(); ear.position.set(s * 0.18, 0.2, 0.01); ear.rotation.z = -s * 0.28;
+    ear.add(cone(0.13, 0.3, fur, 0, 0.12, 0, 10));
+    const inner = cone(0.075, 0.2, white, 0, 0.09, -0.065, 8); ear.add(inner);
+    ear.add(cone(0.062, 0.12, sock, 0, 0.23, 0, 10));
+    head.add(ear); ears.push(ear);
   }
   if (!cub) {
-    // the lavender bow
     const bow = new THREE.Group();
-    bow.position.set(0.14, 0.22, 0.02);
-    for (const s of [-1, 1]) bow.add(ball(0.08, mat(0xb08af0), s * 0.08, 0, 0, 1, 0.7, 0.4, 8));
-    bow.add(ball(0.04, mat(0x8a5ad8), 0, 0, 0, 1, 1, 1, 6));
+    bow.position.set(0.17, 0.24, -0.1);
+    for (const s of [-1, 1]) { const b = ball(0.09, paintMat(0xb08af0), s * 0.09, 0, 0, 1.1, 0.75, 0.45, 10); b.rotation.z = s * 0.35; bow.add(b); }
+    bow.add(ball(0.045, paintMat(0x8a5ad8), 0, 0, -0.02, 1, 1, 1, 8));
     head.add(bow);
-    body.add(cyl(0.2, 0.22, 0.08, mat(0xb08af0), 0, 0.6, -0.25, 12)); // little scarf
+    const scarf = new THREE.Mesh(new THREE.TorusGeometry(0.17, 0.05, 10, 20), paintMat(0xb08af0)); scarf.position.set(0, 0.76, -0.27); scarf.rotation.x = 1.15; body.add(scarf);
+    const drop = cone(0.08, 0.18, paintMat(0xb08af0), 0, 0.66, -0.44, 4); drop.rotation.x = Math.PI; body.add(drop);
   }
   body.add(head);
-  const tail = new THREE.Group();
-  tail.position.set(0, 0.5, 0.38);
-  tail.add(ball(0.16, orange, 0, 0.08, 0.18, 1, 1, 1.9, 10));
-  tail.add(ball(0.1, white, 0, 0.12, 0.45, 1, 1, 1.1, 8));
-  tail.rotation.x = 0.5;
+
+  // four legs: a hip, a knee and a paw each, so she really walks and leaps
+  const legs = [];
+  for (const [x, z, front] of [[-0.15, -0.17, true], [0.15, -0.17, true], [-0.17, 0.22, false], [0.17, 0.22, false]]) {
+    const hip = new THREE.Group(); hip.position.set(x, 0.5, z);
+    hip.add(ball(front ? 0.095 : 0.125, fur, 0, -0.02, 0, 0.85, 1.25, 1, 10));
+    hip.add(capsule(0.062, 0.12, fur, 0, -0.13, 0));
+    const knee = new THREE.Group(); knee.position.y = -0.23;
+    knee.add(capsule(0.05, 0.13, sock, 0, -0.1, 0));
+    knee.add(ball(0.075, sock, 0, -0.21, -0.03, 1, 0.75, 1.35, 10));
+    for (const tx of [-0.03, 0.03]) knee.add(ball(0.026, sock, tx, -0.22, -0.12, 1, 0.8, 1, 6));
+    hip.add(knee); body.add(hip);
+    legs.push({ hip, knee, front, side: x < 0 ? -1 : 1 });
+  }
+
+  // a big bushy tail in three swaying parts with a white tip
+  const tail = new THREE.Group(); tail.position.set(0, 0.64, 0.34);
+  tail.add(ball(0.12, fur, 0, 0.04, 0.12, 1, 1, 1.7, 14));
+  const t2 = new THREE.Group(); t2.position.set(0, 0.08, 0.25); tail.add(t2);
+  t2.add(ball(0.17, fur, 0, 0.04, 0.11, 1, 1, 1.5, 14));
+  const t3 = new THREE.Group(); t3.position.set(0, 0.1, 0.29); t2.add(t3);
+  t3.add(ball(0.13, white, 0, 0.03, 0.06, 1, 1, 1.4, 12));
+  t3.add(cone(0.075, 0.2, white, 0, 0.08, 0.27, 10).rotateX(1.2));
   body.add(tail);
-  root.scale.setScalar(cub ? 0.55 : 1);
-  return { root, body, head, legs, tail };
+
+  root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
+  root.scale.setScalar(cub ? 0.85 : 1.45);
+  return { root, body, head, legs, tail, tailParts: [t2, t3], ears, eyes, stride: 0, phase: 0, yaw: 0 };
+}
+
+/** One frame of life. `moving` starts the running legs, `air` is 0..1 inside a leap. */
+export function animateFox(f, dt, time, { moving = false, air = 0, yaw = 0, seed = 0 } = {}) {
+  f.stride = moving ? 1 : Math.max(0, f.stride - dt * 3.2);
+  const run = f.stride;
+  f.phase += dt * (run > 0 ? 17 : 0);
+  const leap = air > 0 && air < 1 ? Math.sin(air * Math.PI) : 0;
+  for (const l of f.legs) {
+    // front and back pairs swing against each other, like a bounding fox; the left paw leads a little
+    const ph = f.phase + (l.front ? 0 : Math.PI) + (l.side < 0 ? 0.6 : 0);
+    let swing = Math.sin(ph) * 0.85 * run;
+    let bend = Math.max(0, Math.cos(ph)) * 1.1 * run;
+    if (leap) { swing = (l.front ? 0.95 : -0.95) * leap; bend = (l.front ? 1.1 : 0.5) * leap; }
+    l.hip.rotation.x = swing;
+    l.knee.rotation.x = l.front ? -bend : bend * 0.8;
+  }
+  const breathe = Math.sin(time * 2.6 + seed);
+  f.body.position.y = run > 0 && !leap ? Math.abs(Math.sin(f.phase)) * 0.07 * run : breathe * 0.012;
+  f.body.rotation.x = leap ? Math.cos(air * Math.PI) * 0.3 : Math.sin(f.phase) * 0.07 * run;
+  f.head.rotation.y = (1 - run) * Math.sin(time * 0.9 + seed * 2) * 0.35;
+  f.head.rotation.x = (1 - run) * (0.3 + Math.sin(time * 1.7 + seed) * 0.07); // looks up at the child
+  f.head.rotation.z = (1 - run) * Math.sin(time * 0.6 + seed) * 0.08;
+  const wag = run > 0 ? 9 : 3.2;
+  f.tail.rotation.set(-0.35 - leap * 0.25, Math.sin(time * wag + seed) * 0.35, 0);
+  f.tailParts[0].rotation.y = Math.sin(time * wag + seed - 0.8) * 0.3; f.tailParts[0].rotation.x = -0.2;
+  f.tailParts[1].rotation.y = Math.sin(time * wag + seed - 1.6) * 0.3; f.tailParts[1].rotation.x = -0.1;
+  const blink = (time + seed * 1.3) % 3.4 < 0.12 ? 0.12 : 1;
+  for (const e of f.eyes) e.scale.y = blink;
+  const flick = (time + seed) % 4.3 < 0.3 ? Math.sin(time * 40) * 0.2 : 0;
+  f.ears[0].rotation.x = flick; f.ears[1].rotation.x = -leap * 0.35;
+  // turn the short way round, smoothly
+  const d = Math.atan2(Math.sin(yaw - f.yaw), Math.cos(yaw - f.yaw));
+  f.yaw += d * Math.min(1, dt * 14);
+  f.root.rotation.y = f.yaw;
 }
 
 export function makeVehicle(kind, color) {
