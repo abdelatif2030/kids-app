@@ -1,0 +1,12 @@
+{
+  "name": "nile_boats",
+  "private": true,
+  "type": "module",
+  "description": "Rehlaty «سباق مراكب النيل» river boat race (three.js). Built into assets/games/nile_boats/game.js",
+  "scripts": {
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/nile_boats/game.js",
+    "test": "node --test test/sim.test.js"
+  },
+  "dependencies": { "three": "0.170.0" },
+  "devDependencies": { "esbuild": "0.24.0" }
+}

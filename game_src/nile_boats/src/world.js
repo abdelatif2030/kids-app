@@ -1,0 +1,200 @@
+// The six rivers, built in code: banks, papyrus that glows against the sun, palms, granite, a sand canyon, lanterns,
+// the pyramids for the cup, floating rocks and logs, stars and the finish arch. Each level its own hour.
+import * as THREE from 'three';
+import { makeSkyDome, envFromSky, makeSun } from '../../cozy_kit/cine.js';
+import { fbm, rockGeometry, mesaGeometry, strata } from '../../cozy_kit/surfaces.js';
+import { rnd, scatter, cullCells, palmGeometry, merge } from '../../cozy_kit/scatter.js';
+import { makeWater } from './water.js';
+import { HALF, centre } from './sim.js';
+
+export const LOOKS = [
+  // papyrus marsh, golden afternoon
+  { top: 0x5a86b4, mid: 0xc8c4a8, horizon: 0xf0d8a0, sun: 0xffd890, sunDir: [-0.2, 0.2, 0.96], lightDir: [-0.5, 0.5, 0.7], sunLight: 0xffd49a, sunPower: 2.8, hemi: [0xd8dcf0, 0x5a5a30, 0.95], clouds: 0.4, cloudColor: 0xffecc8,
+    water: 0x3a5a3a, bank: [0x6a7a34, 0x8a7a48], reeds: 1, palms: 0.3, fog: [50, 280], grade: { tint: 0xfff2dc, saturation: 1.1, strength: 0.55, exposure: 0.98, rays: 0.9, threshold: 1.2 } },
+  // the Nile and its palms, clear morning
+  { top: 0x2a78d0, mid: 0x8cc8f0, horizon: 0xdceef4, sun: 0xfff4d8, sunDir: [0.3, 0.45, 0.84], lightDir: [0.5, 0.65, 0.3], sunLight: 0xfff0d8, sunPower: 3.0, hemi: [0xd0e8ff, 0x6a7a40, 1.0], clouds: 0.45, cloudColor: 0xffffff,
+    water: 0x1a5a7a, bank: [0x4a8a3a, 0xc8b078], reeds: 0.3, palms: 1, huts: 1, fog: [70, 320], grade: { tint: 0xfffaf0, saturation: 1.12, strength: 0.4, exposure: 0.92, rays: 0.3, threshold: 1.35 } },
+  // Aswan: granite, deep blue water, white sails
+  { top: 0x2464b8, mid: 0x86b4dc, horizon: 0xf4d8b0, sun: 0xffe0b0, sunDir: [-0.35, 0.28, 0.9], lightDir: [-0.6, 0.55, 0.5], sunLight: 0xffdcb0, sunPower: 3.0, hemi: [0xc8dcff, 0x8a6a40, 0.9], clouds: 0.25, cloudColor: 0xfff0e0,
+    water: 0x123e66, bank: [0xd8a860, 0xb07c48], granite: 1, palms: 0.35, sails: 1, fog: [70, 330], grade: { tint: 0xfff4e8, saturation: 1.12, strength: 0.45, exposure: 0.92, rays: 0.6, threshold: 1.3 } },
+  // the canyon
+  { top: 0x4a6ab0, mid: 0xd8a888, horizon: 0xf4b880, sun: 0xffb870, sunDir: [0.15, 0.22, 0.96], lightDir: [0.55, 0.5, 0.55], sunLight: 0xffc090, sunPower: 2.8, hemi: [0xd8c0d8, 0x8a4a28, 0.95], clouds: 0.3, cloudColor: 0xffd0a8,
+    water: 0x2a5a56, bank: [0xd89050, 0xa85a30], walls: [0xd8844a, 0x8a3c24], palms: 0.1, fog: [50, 260], grade: { tint: 0xfff0e2, saturation: 1.14, strength: 0.5, exposure: 0.95, rays: 0.8, threshold: 1.2 } },
+  // a lantern night
+  { top: 0x060c2a, mid: 0x1a2a5a, horizon: 0x4a4a7a, sun: 0xd8e4ff, sunDir: [-0.2, 0.4, 0.9], lightDir: [-0.4, 0.75, 0.4], sunLight: 0x90a8e8, sunPower: 1.3, hemi: [0x6a80c8, 0x2a2438, 1.2], clouds: 0.3, cloudColor: 0x3a4a7a, stars: 1,
+    water: 0x0a1a3a, bank: [0x243a2a, 0x3a3428], reeds: 0.35, palms: 0.7, huts: 1, lanterns: 1, fog: [40, 240], grade: { tint: 0xeef0ff, saturation: 1.1, strength: 0.95, exposure: 1.1, rays: 0, threshold: 0.95 } },
+  // the cup, sunset by the pyramids
+  { top: 0x2c3a80, mid: 0xd07888, horizon: 0xffb060, sun: 0xffa050, sunDir: [-0.12, 0.1, 0.98], lightDir: [-0.5, 0.34, 0.8], sunLight: 0xffaa70, sunPower: 2.7, hemi: [0xb8a8e8, 0x6a5040, 1.0], clouds: 0.5, cloudColor: 0xff9a88, stars: 0.3,
+    water: 0x1a3a5a, bank: [0x5a7a34, 0xc08a50], reeds: 0.25, palms: 0.8, pyramids: 1, sails: 1, fog: [60, 340], grade: { tint: 0xfff0ea, saturation: 1.12, strength: 0.65, exposure: 0.95, rays: 0.95, threshold: 1.2 } },
+];
+
+/** A papyrus clump: thin stems with feathery heads, one geometry. */
+function papyrus(lite) {
+  const parts = [];
+  for (let i = 0; i < (lite ? 5 : 8); i++) {
+    const h = 1.8 + rnd(i, 1) * 1.6, x = (rnd(i, 2) - 0.5) * 1.3, z = (rnd(i, 3) - 0.5) * 1.3, lean = (rnd(i, 4) - 0.5) * 0.35;
+    const stem = new THREE.CylinderGeometry(0.018, 0.045, h, 4, 1, true).translate(0, h / 2, 0).rotateZ(lean).translate(x, 0, z);
+    parts.push(stem);
+    const tx = x - Math.sin(lean) * h, ty = Math.cos(lean) * h;
+    for (let f = 0; f < (lite ? 5 : 8); f++) {
+      const blade = new THREE.ConeGeometry(0.035, 0.6, 3, 1, true).translate(0, 0.3, 0).rotateZ(0.5 + rnd(i, f) * 0.7).rotateY((f / (lite ? 5 : 8)) * 6.28).translate(tx, ty, z);
+      parts.push(blade);
+    }
+  }
+  return merge(parts);
+}
+
+export function buildWorld(renderer, scene, river, { lite }) {
+  const level = river.level;
+  const look = LOOKS[river.index];
+  scene.fog = new THREE.Fog(look.horizon, look.fog[0], look.fog[1]);
+  scene.background = new THREE.Color(look.horizon);
+  const sky = makeSkyDome(look);
+  scene.add(sky);
+  const env = envFromSky(renderer, look, look.water);
+  scene.environment = env.texture;
+  scene.environmentIntensity = 0.7;
+  scene.add(new THREE.HemisphereLight(look.hemi[0], look.hemi[1], look.hemi[2]));
+  const sun = makeSun(scene, look, { lite, span: 20 });
+  const std = (o) => new THREE.MeshStandardMaterial(o);
+  const cells = [];
+  const end = level.len + 200;
+  const water = makeWater(look.water, { lite });
+  scene.add(water.mesh);
+  const at = (off, z, y = 0) => new THREE.Vector3(centre(level, z) + off, y, z);
+
+  // the two banks, rising from under the water
+  const EDGE = HALF + 2.2;
+  const low = new THREE.Color(look.bank[1]), high = new THREE.Color(look.bank[0]), c = new THREE.Color();
+  const bankMat = std({ vertexColors: true, roughness: 0.95 });
+  for (const s of [-1, 1]) {
+    const offs = [EDGE - 0.8, EDGE + 0.6, EDGE + 3, EDGE + 8, EDGE + 18, EDGE + 40, EDGE + 75];
+    const pos = [], col = [], idx = [];
+    let rows = 0;
+    for (let z = -40; z <= end; z += lite ? 4 : 2.5, rows++) offs.forEach((off, i) => {
+      const y = i === 0 ? -0.4 : Math.min(5, (off - EDGE) * 0.14) * (0.3 + fbm((s * off) / 40 + 5, z / 80, 3, 3)) + 0.15;
+      pos.push(centre(level, z) + s * off, y, z);
+      c.copy(low).lerp(high, Math.min(1, Math.max(0, (i - 1) / 2 + (fbm(off / 9, z / 17, 5, 3) - 0.5) * 1.6)));
+      col.push(c.r, c.g, c.b);
+    });
+    const n = offs.length;
+    for (let j = 0; j < rows - 1; j++) for (let i = 0; i < n - 1; i++) {
+      const a = j * n + i, b = a + 1, d = a + n, e = d + 1;
+      if (s > 0) idx.push(a, d, b, b, d, e); else idx.push(a, b, d, b, e, d);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, bankMat); m.receiveShadow = true; m.userData.keep = true; scene.add(m);
+  }
+
+  if (look.reeds) { // thick walls of papyrus at the water's edge; they glow a little, as if the sun came through
+    const geo = papyrus(lite);
+    const mat = std({ color: 0xb8c060, roughness: 0.8, side: THREE.DoubleSide, emissive: look.stars === 1 ? 0x101c10 : 0x3a3408 });
+    const items = [];
+    for (let z = -30; z < end; z += (lite ? 2.6 : 1.7) / look.reeds) for (const s of [-1, 1]) {
+      const off = s * (EDGE - 0.6 + rnd(z, s + 3) * 4.5), k = 0.8 + rnd(z, s + 5) * 0.8;
+      items.push([centre(level, z) + off, -0.1, z + rnd(s, z) * 1.5, k, k, k, rnd(z, s + 6) * 6, 0.75 + rnd(z, s + 7) * 0.45]);
+    }
+    scatter(scene, geo, mat, items, cells, !lite);
+  }
+  if (look.palms) {
+    const palm = palmGeometry(lite), crown = merge(palm.fronds), trunks = [];
+    for (let z = -20; z < end; z += 9 / look.palms) for (const s of [-1, 1]) {
+      if (rnd(z, s + 20) > 0.8) continue;
+      const off = s * (EDGE + 3 + rnd(z, s + 21) * 14), k = 0.8 + rnd(z, s + 22) * 0.55;
+      trunks.push([centre(level, z) + off, 0.4, z + rnd(s, z) * 4, k, k, k, rnd(z, s + 23) * 6, 0.85 + rnd(z, s + 24) * 0.3]);
+    }
+    scatter(scene, palm.trunk, std({ color: 0x8a623c, roughness: 0.95 }), trunks, cells, true);
+    scatter(scene, crown, std({ color: 0x3f8a34, roughness: 0.6, side: THREE.DoubleSide, emissive: 0x0c2008 }), trunks, cells, true);
+  }
+  if (look.huts) { // white and ochre village houses
+    const items = [];
+    for (let z = 20; z < end; z += 26) { const s = rnd(z, 40) < 0.5 ? -1 : 1; const off = s * (EDGE + 12 + rnd(z, 41) * 10); items.push([centre(level, z) + off, 2.6, z, 5 + rnd(z, 42) * 3, 4, 5, rnd(z, 43), 0.8 + rnd(z, 44) * 0.4]); }
+    scatter(scene, new THREE.BoxGeometry(1, 1, 1), std({ color: 0xe8d4ac, roughness: 0.9 }), items, cells, false);
+    scatter(scene, new THREE.SphereGeometry(0.4, 14, 8, 0, 6.3, 0, 1.57), std({ color: 0xc8704a, roughness: 0.8 }), items.map(([x, y, z, sx, sy, sz, ry, sh]) => [x, y + sy / 2, z, sx, sx * 0.7, sz, ry, sh]), cells, false);
+  }
+  const stone = rockGeometry(5, 1);
+  const rockMat = std({ color: look.granite ? 0x8a6a5c : look.walls ? 0xa85a34 : 0x6a6a5a, roughness: 0.55, flatShading: true });
+  const stones = [];
+  for (let z = -20; z < end; z += look.granite ? 3 : 7) {
+    const s = rnd(z, 31) < 0.5 ? -1 : 1;
+    const k = look.granite ? 0.7 + rnd(z, 32) ** 2 * 3.2 : 0.3 + rnd(z, 32) ** 3 * 1.2;
+    stones.push([centre(level, z) + s * (EDGE + 0.2 + rnd(z, 33) * 3), 0.1, z, k, k * 0.75, k, rnd(z, 34) * 6, 0.85 + rnd(z, 35) * 0.3]);
+  }
+  for (const k of river.rocks) if (!k.log) stones.push([centre(level, k.z) + k.off, 0.15, k.z, k.r, k.r * 0.85, k.r, k.z, 1]);
+  scatter(scene, stone, rockMat, stones, cells, true);
+  const logGeo = new THREE.CylinderGeometry(0.34, 0.4, 3.4, 12).rotateZ(Math.PI / 2);
+  const bark = std({ color: 0x5a3a22, roughness: 0.8 }), cut = std({ color: 0xc89a64, roughness: 0.7 });
+  scatter(scene, logGeo, [bark, cut, cut], river.rocks.filter((k) => k.log).map((k) => [centre(level, k.z) + k.off, 0.14, k.z, 1, 1, 1, 0.1, 1]), cells, true);
+
+  if (look.walls) { // tall layered cliffs close by
+    const t = strata(look.walls[0], look.walls[1], 256);
+    const mat = std({ map: t.map, roughness: 0.9 });
+    for (let v = 0; v < 3; v++) {
+      const items = [];
+      for (let z = -30 + v * 7; z < end; z += 21) for (const s of [-1, 1]) {
+        const h = 14 + rnd(z, s + v) * 20;
+        items.push([centre(level, z) + s * (EDGE + 14 + rnd(z, s) * 6), -1, z, 16, h, 16, rnd(s, z) * 6, 0.85 + rnd(z, s + 2) * 0.3]);
+      }
+      scatter(scene, mesaGeometry(v + 2, { segs: 14, rings: 7, taper: 0.55, rough: 0.25 }), mat, items, cells, false);
+    }
+  }
+  if (look.sails) { // feluccas moored along the banks
+    const sail = new THREE.BufferGeometry();
+    sail.setAttribute('position', new THREE.Float32BufferAttribute([0, 0.6, -1.6, 0, 7.5, 0.4, 0, 1.1, 2.6], 3));
+    sail.computeVertexNormals();
+    const items = [];
+    for (let z = 60; z < end; z += 90) { const s = rnd(z, 50) < 0.5 ? -1 : 1; items.push([centre(level, z) + s * (EDGE - 0.4), 0, z, 1, 1, 1, s * 0.3, 1]); }
+    scatter(scene, sail, std({ color: 0xfaf4e4, roughness: 0.8, side: THREE.DoubleSide, emissive: 0x302820 }), items, cells, false);
+    scatter(scene, new THREE.SphereGeometry(1, 10, 6).scale(0.9, 0.5, 2.8), std({ color: 0x7a4a2a, roughness: 0.8 }), items.map(([x, , z, , , , ry]) => [x, 0.25, z, 1, 1, 1, ry, 1]), cells, false);
+  }
+  if (look.lanterns) {
+    const items = [], posts = [];
+    for (let z = 0; z < end; z += 9) for (const s of [-1, 1]) { const x = centre(level, z) + s * (HALF + 1.2); items.push([x, 1.5, z, 1, 1.3, 1, 0, 1]); posts.push([x, 0.7, z, 1, 1, 1, 0, 1]); }
+    scatter(scene, new THREE.SphereGeometry(0.28, 10, 8), std({ color: 0xffd890, emissive: 0xffa030, emissiveIntensity: 5 }), items, cells, false);
+    scatter(scene, new THREE.CylinderGeometry(0.05, 0.05, 1.6, 6), std({ color: 0x3a2a1a }), posts, cells, false);
+  }
+  const far = new THREE.Group(); far.userData.keep = true; scene.add(far);
+  if (look.pyramids) {
+    const mat = std({ color: 0xc08a58, roughness: 0.95, fog: false });
+    for (const [x, z, h] of [[-120, 380, 95], [-30, 430, 70], [110, 400, 55]]) { const p = new THREE.Mesh(new THREE.ConeGeometry(h * 0.85, h, 4), mat); p.position.set(x, h / 2 - 4, z); p.rotation.y = Math.PI / 4; far.add(p); }
+  }
+
+  // the finish arch
+  const z = level.len + 3;
+  const wood = std({ color: 0x8a5a30, roughness: 0.9 });
+  for (const s of [-1, 1]) { const post = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 7, 10), wood); post.position.copy(at(s * (HALF + 0.8), z, 3)); post.userData.keep = true; scene.add(post); }
+  const cv = document.createElement('canvas'); cv.width = 1024; cv.height = 96;
+  const g2 = cv.getContext('2d');
+  for (let i = 0; i < 1024 / 24; i++) for (let j = 0; j < 4; j++) { g2.fillStyle = (i + j) % 2 ? '#111' : '#fff'; g2.fillRect(i * 24, j * 24, 24, 24); }
+  g2.fillStyle = '#ffd23a'; g2.fillRect(312, 0, 400, 96); g2.fillStyle = '#1d2a4a'; g2.font = '900 62px Tajawal, sans-serif'; g2.textAlign = 'center'; g2.fillText('خط النهاية', 512, 70);
+  const flag = new THREE.CanvasTexture(cv); flag.colorSpace = THREE.SRGBColorSpace;
+  const banner = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 1.6, 1.4), new THREE.MeshBasicMaterial({ map: flag, side: THREE.DoubleSide }));
+  banner.position.copy(at(0, z, 5.8)); banner.rotation.y = Math.PI; banner.userData.keep = true; scene.add(banner);
+
+  const shape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.34 : 0.75; shape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
+  const starGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.18, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 });
+  const starMat = std({ color: 0xffd23a, emissive: 0xffa800, emissiveIntensity: 1.6, metalness: 0.5, roughness: 0.3 });
+  const stars = river.stars.map((st) => { const m = new THREE.Mesh(starGeo, starMat); m.position.copy(at(st.off, st.z, 1.3)); m.userData.keep = true; scene.add(m); return m; });
+
+  return {
+    look,
+    sky,
+    update(camera, pos, time) {
+      sky.follow(camera);
+      sun.follow(pos.x, pos.z);
+      water.update(pos.x, pos.z, time);
+      far.position.z = pos.z * 0.9;
+      far.position.x = camera.position.x;
+      cullCells(cells, camera, look.fog[1] + 30);
+      for (let i = 0; i < stars.length; i++) {
+        stars[i].visible = !river.stars[i].got && Math.abs(stars[i].position.z - pos.z) < 160;
+        stars[i].rotation.y = time * 2.4 + i;
+      }
+    },
+    dispose() { env.dispose(); water.dispose(); },
+  };
+}

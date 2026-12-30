@@ -101,6 +101,7 @@ Future<void> deleteChildData() async {
         key == 'alien_sky' ||
         key == 'rhino_summit' ||
         key == 'sunset_highway' ||
+        key == 'nile_boats' ||
         key == 'mud_trail' ||
         key == 'sky_jumper' ||
         key == 'temple_army' ||
