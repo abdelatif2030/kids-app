@@ -12,6 +12,7 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const TYCOON_CLIPS = { go: 2, trick: 3, pickup: 2, bump: 2, charge: 2, near: 1, win: 2 };
 import { loadArt } from '../../cozy_kit/art.js';
+import { Office } from './office.js';
 
 const S = {
   title: ['استوديو النيل', 'Nile Studio'], play: ['يلا نبدأ', 'Start'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], again: ['من الأول', 'Play again'],
@@ -34,18 +35,9 @@ const S = {
 const I = makeI18n(S);
 const PIC = { photo: ['🐱', '🏞️', '🌆', '🐶', '🌸', '🦊'], video: ['🐕‍🦺', '🌋', '🚀', '🏄', '🎆', '🐳'], game: ['🏰', '🧙', '🏎️', '🐉', '⚽', '🪐'] };
 const SLOP = ['🤪', '👽', '🐙', '🦄', '🫠', '🧟'];
-const SCENE = [
-  'linear-gradient(180deg,#162a5e 0,#1b2f66 60%,#0e1b40 60%,#0a1430 100%)',
-  'linear-gradient(180deg,#1c3a78 0,#274a8a 60%,#6a4a3a 60%,#3a2418 100%)',
-  'linear-gradient(180deg,#a8d4ff 0,#cfe6ff 55%,#c98a52 55%,#8a5a2e 100%)',
-  'linear-gradient(180deg,#7ab8ff 0,#c8e4ff 55%,#d49a5e 55%,#9a6a36 100%)',
-  'linear-gradient(180deg,#ffb86a 0,#ffe0a8 55%,#b8864e 55%,#7a5028 100%)',
-];
 // Optional generated pictures (assets/games/creator_tycoon/art/*.webp). Each one is optional: a missing picture keeps the emoji/gradient look.
-const ART_NAMES = ['office_sunset', 'creator', 'ceo', 'bin', 'desk_1', 'desk_2', 'desk_3', 'photo_a', 'photo_b', 'video_a', 'video_b', 'game_a', 'game_b', 'slop_a', 'slop_b'];
+const ART_NAMES = ['office_sunset', 'photo_a', 'photo_b', 'video_a', 'video_b', 'game_a', 'game_b', 'slop_a', 'slop_b'];
 const ART_CARDS = { photo: ['photo_a', 'photo_b'], video: ['video_a', 'video_b'], game: ['game_a', 'game_b'], slop: ['slop_a', 'slop_b'] };
-const DESK_ART = ['desk_1', 'desk_1', 'desk_1', 'desk_2', 'desk_3'];
-const DESK = ['🖥️', '🖥️', '💻', '🖥️🖥️', '🖥️🖥️🖥️'];
 
 class Sound extends SynthBase {
   play(n) {
@@ -74,7 +66,7 @@ const setT = (el, v) => { if (el._v !== v) { el._v = v; el.textContent = v; } };
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
-    I.setLang(config.lang); I.setGirl(config.gender === 'girl');
+    I.setLang(config.lang); I.setGirl(config.gender === 'girl'); this.girl = config.gender === 'girl';
     this.age = Number(config.age) || 5;
     this.save = normalizeSave(config.save);
     this.base = config.base || './';
@@ -102,16 +94,9 @@ class Game {
 .ct-st{filter:grayscale(1);opacity:.35;font-size:calc(var(--u)*2.3)}.ct-st.on{filter:none;opacity:1}
 .ct-prog{flex:1;height:calc(var(--u)*2.2);background:#c8ccdc;border-radius:99px;overflow:hidden;border:calc(var(--u)*.25) solid #8a90b8}.ct-prog i{display:block;height:100%;background:#2ad05a}.ct-prog i.late{background:#e83a3a}
 .ct-scene{flex:1 1 0;min-height:0;position:relative;border-radius:calc(var(--u)*1.6);overflow:hidden;border:calc(var(--u)*.4) solid #0a1030}
-.ct-desk{position:absolute;left:12%;bottom:30%;font-size:calc(var(--u)*13);line-height:1;white-space:nowrap}
-.ct-me{position:absolute;right:6%;bottom:6%;font-size:calc(var(--u)*24);line-height:1}
-.ct-bin{position:absolute;left:4%;bottom:5%;font-size:calc(var(--u)*11);line-height:1}
-.ct-desk.art{font-size:0;height:38%;left:9%;bottom:21%}.ct-me.art{font-size:0;height:64%;right:3%;bottom:2%}.ct-bin.art{font-size:0;height:27%;left:3%;bottom:3%}.ct-boss.art{font-size:0;height:62%;left:1%;bottom:2%}
-.ct-desk img,.ct-me img,.ct-bin img,.ct-boss img{height:100%;width:auto;display:block;pointer-events:none;-webkit-user-drag:none}
-.ct-scene.arted .ct-note{display:none}
+.ct-scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .ct-gc.art .pic{position:absolute;inset:0;font-size:0}.ct-gc.art .pic img{width:100%;height:100%;object-fit:cover;display:block}
 .ct-gc.art .tag{background:rgba(255,255,255,.88);border-radius:calc(var(--u)*1);padding:0 calc(var(--u)*1.4)}
-.ct-boss{position:absolute;left:2%;bottom:4%;font-size:calc(var(--u)*22);line-height:1;opacity:0;transition:opacity .4s}.ct-boss.show{opacity:1}
-.ct-note{position:absolute;width:calc(var(--u)*3);height:calc(var(--u)*3);transform:rotate(8deg);opacity:.85}
 .ct-gc{position:absolute;left:50%;top:6%;transform:translateX(-50%);width:42%;aspect-ratio:3/4;background:#f4f4f8;border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*1) calc(var(--u)*2.4) rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a2a50;font-weight:900;overflow:hidden;box-sizing:border-box;padding:0}
 .ct-gc .pic{font-size:calc(var(--u)*17);line-height:1;filter:blur(calc(var(--u)*1.4));transition:filter .3s}.ct-gc.done .pic{filter:none}
 .ct-gc .tag{position:absolute;bottom:calc(var(--u)*1.2);font-size:calc(var(--u)*3.2);letter-spacing:.04em}.ct-gc.master{border-color:#ffe04a}.ct-gc.slop .tag{color:#888}
@@ -211,10 +196,10 @@ class Game {
     this.e.meter = E('ct-meter', ...[0, 1, 2].map(() => { const x = E('ct-seg'); this.e.zone.push(x); return x; }), this.e.needle);
     this.e.meter.style.background = '#e03a3a';
     this.orderSig = null; this.orderBar = null; this.orderPct = -1; this.orderLabel = null; this.zsig = null;
-    const desk = E('ct-desk'); const me = E('ct-me', '🧑‍💻'); const boss = E('ct-boss', '👩‍💼'); const bin = E('ct-bin', '🗑️');
-    this.e.desk = desk; this.e.boss = boss; this.e.me = me; this.e.bin = bin; this.artKey = '';
+    const cv = h('canvas'); this.e.cv = cv; this.artKey = '';
+    this.office?.dispose(); this.office = new Office(cv); this.officeSize = '';
     for (let i = 0; i < 7; i++) { const n = E('ct-note'); n.style.cssText = `left:${8 + i * 13}%;top:${10 + (i * 37) % 30}%;background:${['#ffb0d0', '#ffe88a', '#8ad8ff', '#a8f0a0'][i % 4]}`; this.e.scene.append(n); }
-    this.e.scene.append(desk, me, bin, boss);
+    this.e.scene.append(cv);
     this.btns = Object.keys(KINDS).map((k) => {
       const kk = KINDS[k];
       const small = h('small', {}, '');
@@ -278,8 +263,11 @@ class Game {
     const card = h('div', { class: picName ? 'ct-gc art' : 'ct-gc' }, h('div', { class: 'pic' }, picName ? h('img', { src: this.art[picName].src, alt: '', draggable: 'false' }) : pic), tag);
     this.e.scene.append(card);
     this.sound.play('tap');
+    this.office.type(); this.office.screen('gen');
     setTimeout(() => {
       if (!card.isConnected) return;
+      this.office.screen(slop ? 'slop' : k, picName ? this.art[picName] : null);
+      if (slop) this.office.sad(); else if (res !== 'ok') this.office.cheer();
       card.classList.add('done', slop ? 'slop' : res === 'ok' ? 'ok' : 'master');
       tag.textContent = slop ? I.t('slop') : res === 'ok' ? I.t('ok') : I.t('master');
       if (e0) card.append(h('div', { class: 'pls' }, `+${I.num(e0.stars)} ${I.t('stars')}`));
@@ -354,7 +342,7 @@ class Game {
         case 'event': this.sound.play('event'); if (e.id === 'trend') { this.voice.say('charge'); this._banner2(`${I.t('trend')}!`, I.t('trendTxt')); } break;
         case 'order': this.sound.play('event'); this.voice.say('near'); break;
         case 'promote': this._persist(); break;
-        case 'orderLate': this.voice.say('bump'); this._pop(I.t('clientLeft'), '#ff4a3a', -10); this.e.boss.classList.add('show'); this.bossT = 2.5; break;
+        case 'orderLate': this.voice.say('bump'); this._pop(I.t('clientLeft'), '#ff4a3a', -10); this.office.bossOn = true; this.bossT = 2.5; break;
         case 'auto': this.sound.play('coin'); this.e.hint.textContent = I.t('gpuHint'); break;
         case 'won': this._won(); break;
         default: break;
@@ -403,30 +391,12 @@ class Game {
     }
     const lag = s.event && s.event.id === 'lag';
     if (this.hintT > 0) this.hintT -= dt;
-    if (this.bossT > 0) { this.bossT -= dt; if (this.bossT <= 0) this.e.boss.classList.remove('show'); }
-    const ri = Math.min(s.rank, SCENE.length - 1);
-    const key = `${ri}|${Object.values(this.art).filter(Boolean).length}`;
-    if (key !== this.artKey) { this.artKey = key; this._dressScene(ri); }
+    if (this.bossT > 0) { this.bossT -= dt; if (this.bossT <= 0) this.office.bossOn = false; }
+    this.office.setLook(Math.min(s.rank, 5), this.girl);
+    const size = `${el.scene.clientWidth}x${el.scene.clientHeight}`;
+    if (size !== this.officeSize) { this.officeSize = size; this.office.resize(el.scene.clientWidth, el.scene.clientHeight, Math.min(window.devicePixelRatio || 1, 1.75)); }
+    this.office.draw(this.modal ? 0 : dt);
     if (s.goal) el.hint.textContent = lag ? I.t('lag') : s.stars > 0 ? `${I.num(s.goal - s.stars)} ${I.t('more')}` : I.t('tapGreen');
-  }
-
-  /** Office look for a level: the owner's one office picture serves every rank,
-   *  mood-tinted per rank band (dark office → bright → sunset); without it, the emoji and gradients. */
-  _dressScene(ri) {
-    const A = this.art; const el = this.e;
-    const TINTS = [
-      'linear-gradient(rgba(6,10,44,.66),rgba(6,10,44,.66))',
-      'linear-gradient(rgba(26,16,66,.50),rgba(26,16,66,.50))',
-      'linear-gradient(rgba(8,42,62,.30),rgba(8,42,62,.30))',
-      'linear-gradient(rgba(84,54,10,.18),rgba(84,54,10,.18))',
-      'linear-gradient(rgba(94,30,42,.14),rgba(94,30,42,.14))',
-      '',
-    ];
-    const art = A.office_sunset;
-    el.scene.style.background = art ? `${TINTS[Math.min(ri, TINTS.length - 1)] ? TINTS[Math.min(ri, TINTS.length - 1)] + ',' : ''}#0a1030 url(${art.src}) center/cover no-repeat` : SCENE[ri];
-    el.scene.classList.toggle('arted', !!art);
-    const put = (node, name, emoji) => { if (A[name]) { node.classList.add('art'); node.replaceChildren(h('img', { src: A[name].src, alt: '', draggable: 'false' })); } else { node.classList.remove('art'); node.textContent = emoji; } };
-    put(el.desk, DESK_ART[ri], DESK[ri]); put(el.me, 'creator', '🧑‍💻'); put(el.bin, 'bin', '🗑️'); put(el.boss, 'ceo', '👩‍💼');
   }
 
   _banner2(a, b) { const x = h('div', { class: 'ct-banner' }, a, h('small', {}, b)); this.e.scene.append(x); setTimeout(() => x.remove(), 2300); }
@@ -455,7 +425,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); this.office?.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
 }
 
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };

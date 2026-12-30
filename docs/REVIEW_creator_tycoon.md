@@ -32,7 +32,7 @@ Video: `20261118-2118-34.7699322.mp4` (81 s, portrait phone recording). Frames c
 Menu, start, real mouse click on PHOTO, generating card, result card, promotion window, levels 1 to 6 with a bot, the win window, English at landscape: no console errors. Fixed along the way: class-name clashes with the shared kit CSS (`ct-card`, `ct-hint`, `ct-lv`), the win window opening together with a promotion window.
 
 ## Still different
-- The 3D office, the 3D character and the CEO are emoji and gradients (no art). Picture jobs were not added (no image service called).
+- (2026-12-30) The office, the creator (boy or girl), the CEO and the bin are now real 3D drawn in code (`src/office.js`); the old flat pictures were removed.
 - No INSTALL button (its purpose in the video is not clear), no "slop goes viral -4 stars" (kept out on purpose), no coin shower or confetti.
 - The shop is our own (GPU, wider zone, slower needle, richer clients; the video's shop was not shown).
 - Sound is synthesized, not the video's; not listened to by a person.
