@@ -4,7 +4,7 @@ const TAU = Math.PI * 2;
 const OUT = 'rgba(120,52,78,0.9)';
 export const SP = 160; // sprite canvas size
 const R = 54; // body radius inside it
-export const KIND_NAMES = ['donut', 'cupcake', 'macaron', 'cookie', 'cake', 'candy', 'lollipop', 'icecream', 'choco', 'strawberry', 'pudding', 'heart'];
+export const KIND_NAMES = ['donut', 'kunafa', 'basbousa', 'kahk', 'baklawa', 'candy', 'lollipop', 'icecream', 'choco', 'strawberry', 'pudding', 'heart'];
 
 function seeded(seed) { let s = seed; return () => { s = (s * 16807) % 2147483647; return s / 2147483647; }; }
 
@@ -45,46 +45,45 @@ const DRAW = [
     g.beginPath(); g.arc(0, 0, R * 0.27, 0, TAU); g.lineWidth = 3; g.strokeStyle = OUT; g.stroke();
     gloss(g, -R * 0.42, -R * 0.5, R * 0.22, R * 0.09, -0.7);
   },
-  // 1 cupcake
+  // 1 kunafa: a golden round of fine strands, cream in the middle, pistachio on top
   (g) => {
-    g.beginPath(); g.moveTo(-R * 0.66, -R * 0.02); g.lineTo(R * 0.66, -R * 0.02); g.lineTo(R * 0.46, R * 0.92); g.quadraticCurveTo(0, R * 1.0, -R * 0.46, R * 0.92); g.closePath();
-    fillStroke(g, lin(g, 0, 0, 0, R, '#9fe9d2', '#5fcaae'));
-    g.strokeStyle = 'rgba(255,255,255,.55)'; g.lineWidth = 3; for (let i = -2; i <= 2; i++) { g.beginPath(); g.moveTo(i * R * 0.24, R * 0.1); g.lineTo(i * R * 0.17, R * 0.88); g.stroke(); }
-    for (const [y, w, h] of [[-R * 0.04, 0.8, 0.36], [-R * 0.38, 0.62, 0.32], [-R * 0.66, 0.4, 0.28]]) { ell(g, 0, y, R * w, R * h); fillStroke(g, lin(g, 0, y - R * h, 0, y + R * h, '#ffc0d8', '#ff8fbc')); }
-    g.fillStyle = '#e8304e'; g.beginPath(); g.arc(R * 0.02, -R * 0.98, R * 0.17, 0, TAU); fillStroke(g, '#ff4c68', 2.6);
-    g.strokeStyle = '#3a8a3a'; g.lineWidth = 3; g.beginPath(); g.moveTo(R * 0.02, -R * 1.12); g.quadraticCurveTo(R * 0.12, -R * 1.3, R * 0.28, -R * 1.28); g.stroke();
-    gloss(g, -R * 0.06, -R * 1.02, R * 0.06, R * 0.04, -0.5, 0.8);
-    face(g, 0, -R * 0.04, R * 0.62);
-    gloss(g, -R * 0.4, -R * 0.4, R * 0.14, R * 0.06, -0.7);
+    ell(g, 0, R * 0.12, R * 0.96, R * 0.78); fillStroke(g, lin(g, 0, -R, 0, R, '#ffc456', '#d9801e'));
+    g.save(); ell(g, 0, R * 0.12, R * 0.96, R * 0.78); g.clip(); const r = seeded(5); g.lineCap = 'round';
+    for (let i = 0; i < 150; i++) { const x = (r() - 0.5) * R * 2; const y = (r() - 0.5) * R * 1.7; const a = r() * TAU; g.strokeStyle = r() > 0.5 ? '#ffe08a' : '#b8660f'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * 8, y + Math.sin(a) * 4, x + Math.cos(a) * 15, y + Math.sin(a) * 9); g.stroke(); }
+    g.restore(); ell(g, 0, R * 0.12, R * 0.96, R * 0.78); g.lineWidth = 3.2; g.strokeStyle = OUT; g.stroke();
+    ell(g, 0, -R * 0.34, R * 0.46, R * 0.26); fillStroke(g, '#fff6e0', 2.4);
+    g.fillStyle = '#7ab82e'; for (const [x, y] of [[-0.22, -0.42], [0, -0.5], [0.2, -0.4], [0.02, -0.32]]) { ell(g, R * x, R * y, R * 0.09, R * 0.065, x * 4); g.fill(); }
+    face(g, 0, R * 0.24, R * 0.66);
+    gloss(g, -R * 0.55, -R * 0.2, R * 0.16, R * 0.06, -0.6, 0.6);
   },
-  // 2 macaron
+  // 2 basbousa: a golden syrup diamond with an almond
   (g) => {
-    const shell = (cy, up) => { g.beginPath(); g.ellipse(0, cy, R * 0.92, R * 0.42, 0, up ? Math.PI : 0, up ? 0 : Math.PI); g.closePath(); fillStroke(g, lin(g, 0, cy - R * 0.4, 0, cy + R * 0.4, '#a8f0d8', '#6fd6b4')); };
-    shell(R * 0.28, false);
-    g.beginPath(); g.roundRect(-R * 0.86, -R * 0.1, R * 1.72, R * 0.34, R * 0.17); fillStroke(g, lin(g, 0, -R * 0.1, 0, R * 0.24, '#fff', '#ffd6e6'));
-    shell(-R * 0.12, true);
-    face(g, 0, -R * 0.3, R * 0.62);
-    gloss(g, -R * 0.45, -R * 0.55, R * 0.2, R * 0.07, -0.4);
+    const diamond = (dy) => { g.beginPath(); g.moveTo(0, -R * 0.86 + dy); g.lineTo(R * 1.0, dy); g.lineTo(0, R * 0.86 + dy); g.lineTo(-R * 1.0, dy); g.closePath(); };
+    diamond(R * 0.14); fillStroke(g, '#b8741e');
+    diamond(-R * 0.04); fillStroke(g, lin(g, -R, -R, R, R, '#ffd65e', '#e89a24'));
+    g.fillStyle = 'rgba(160,90,10,.45)'; const r = seeded(9); for (let i = 0; i < 46; i++) { const x = (r() - 0.5) * R * 1.4; const y = (r() - 0.5) * R * 1.2; if (Math.abs(x) / R + Math.abs(y) / (R * 0.86) < 0.85) { g.beginPath(); g.arc(x, y, 1.7, 0, TAU); g.fill(); } }
+    ell(g, 0, -R * 0.46, R * 0.14, R * 0.25, 0.3); fillStroke(g, '#f8e0b0', 2.4);
+    face(g, 0, R * 0.08, R * 0.66);
+    gloss(g, -R * 0.4, -R * 0.3, R * 0.22, R * 0.07, -0.7, 0.75);
   },
-  // 3 cookie
+  // 3 kahk: the Eid cookie under powdered sugar, with its pressed pattern
   (g) => {
-    g.beginPath(); for (let i = 0; i <= 56; i++) { const a = (i / 56) * TAU; const r = R * 0.95 + Math.sin(a * 7) * R * 0.03; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); } g.closePath();
-    fillStroke(g, lin(g, -R, -R, R, R, '#f2bd78', '#d9964e'));
-    for (const [x, y, s] of [[-0.55, -0.45, 1], [0.5, -0.5, 0.9], [0.62, 0.15, 1], [-0.62, 0.1, 0.85], [-0.25, 0.65, 0.9], [0.3, 0.68, 1], [0.05, -0.72, 0.8]]) { g.save(); g.translate(R * x, R * y); g.rotate(x * 3); g.beginPath(); g.roundRect(-R * 0.1 * s, -R * 0.08 * s, R * 0.22 * s, R * 0.17 * s, 4); g.fillStyle = '#6a3a22'; g.fill(); g.restore(); }
-    face(g, 0, R * 0.05, R * 0.78);
-    gloss(g, -R * 0.4, -R * 0.55, R * 0.2, R * 0.08, -0.6, 0.4);
+    ell(g, 0, R * 0.12, R * 0.94, R * 0.82); fillStroke(g, '#d9a860');
+    g.beginPath(); for (let i = 0; i <= 64; i++) { const a = (i / 64) * TAU; const r = R * 0.9 + Math.sin(a * 12) * R * 0.045; g[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r * 0.86 - R * 0.04); } g.closePath();
+    fillStroke(g, lin(g, 0, -R, 0, R, '#fff8ea', '#f0d8b0'), 2.6);
+    g.strokeStyle = '#d0a868'; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; g.beginPath(); g.moveTo(Math.cos(a) * R * 0.56, Math.sin(a) * R * 0.48 - R * 0.04); g.lineTo(Math.cos(a) * R * 0.76, Math.sin(a) * R * 0.65 - R * 0.04); g.stroke(); }
+    const r = seeded(13); g.fillStyle = '#fff'; for (let i = 0; i < 40; i++) { const a = r() * TAU; const d = r() * R * 0.8; g.beginPath(); g.arc(Math.cos(a) * d, Math.sin(a) * d * 0.85, 1.6 + r() * 1.6, 0, TAU); g.fill(); }
+    face(g, 0, 0, R * 0.68);
   },
-  // 4 cake slice
+  // 4 baklawa: thin golden layers with pistachio
   (g) => {
-    g.beginPath(); g.roundRect(-R * 0.8, -R * 0.3, R * 1.5, R * 1.05, 8); fillStroke(g, lin(g, 0, -R * 0.3, 0, R * 0.75, '#ffe2b0', '#f7c680'));
-    g.beginPath(); g.rect(-R * 0.8, R * 0.12, R * 1.5, R * 0.16); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2; g.strokeStyle = OUT; g.stroke();
-    g.beginPath(); g.moveTo(-R * 0.8, -R * 0.3); g.lineTo(-R * 0.4, -R * 0.62); g.lineTo(R * 1.05, -R * 0.62); g.lineTo(R * 0.7, -R * 0.3); g.closePath(); fillStroke(g, '#ffc4dc');
-    g.beginPath(); g.moveTo(R * 0.7, -R * 0.3); g.lineTo(R * 1.05, -R * 0.62); g.lineTo(R * 1.05, R * 0.4); g.lineTo(R * 0.7, R * 0.75); g.closePath(); fillStroke(g, '#e8b070');
-    g.fillStyle = '#ff4c68'; g.beginPath(); g.moveTo(0.1 * R, -R * 0.62); g.bezierCurveTo(-R * 0.3, -R * 0.78, -R * 0.35, -R * 1.2, R * 0.1, -R * 1.05); g.bezierCurveTo(R * 0.5, -R * 1.2, R * 0.45, -R * 0.78, R * 0.1, -R * 0.62); fillStroke(g, '#ff4c68', 2.6);
-    g.fillStyle = '#ffe97a'; for (const [x, y] of [[0, -0.95], [0.18, -0.85], [0.05, -0.8], [0.28, -1.0]]) { g.beginPath(); g.arc(R * x, R * y, 1.8, 0, TAU); g.fill(); }
-    g.fillStyle = '#4ab04a'; g.beginPath(); g.moveTo(R * 0.1, -R * 1.0); g.lineTo(R * -0.05, -R * 1.18); g.lineTo(R * 0.12, -R * 1.1); g.lineTo(R * 0.26, -R * 1.2); g.closePath(); g.fill();
-    face(g, -R * 0.05, R * 0.34, R * 0.55);
-    gloss(g, -R * 0.55, -R * 0.1, R * 0.1, R * 0.05, -0.6, 0.5);
+    const top = (dy) => { g.beginPath(); g.moveTo(-R * 0.3, -R * 0.66 + dy); g.lineTo(R * 1.0, -R * 0.66 + dy); g.lineTo(R * 0.3, R * 0.3 + dy); g.lineTo(-R * 1.0, R * 0.3 + dy); g.closePath(); };
+    for (let k = 4; k >= 1; k--) { top(R * 0.12 * k); fillStroke(g, k % 2 ? '#f6c768' : '#c98228', 2.4); }
+    top(0); fillStroke(g, lin(g, -R, -R, R, R, '#ffdc80', '#eaa53a'));
+    ell(g, 0, -R * 0.5, R * 0.34, R * 0.13); g.fillStyle = '#78b428'; g.fill();
+    g.fillStyle = '#9ed048'; for (const [x, y] of [[-0.14, -0.54], [0.08, -0.46], [0.2, -0.53]]) { g.beginPath(); g.arc(R * x, R * y, 3, 0, TAU); g.fill(); }
+    face(g, -R * 0.02, -R * 0.12, R * 0.62);
+    gloss(g, -R * 0.42, -R * 0.24, R * 0.18, R * 0.06, -0.9, 0.75);
   },
   // 5 wrapped candy
   (g) => {

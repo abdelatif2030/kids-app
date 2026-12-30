@@ -62,7 +62,7 @@ class UI {
 .st-lvs{grid-template-columns:repeat(4,1fr)}@media (orientation:landscape){.st-lvs{grid-template-columns:repeat(9,1fr)}.st-lv{min-height:calc(var(--u)*17)}}
 .st-title{color:#fff6a8}
 .st-chaphead{width:100%;box-sizing:border-box;border-radius:calc(var(--u)*2.6);padding:calc(var(--u)*1.1) calc(var(--u)*3);font-weight:900;font-size:calc(var(--u)*4.2);color:#fff;text-align:center;box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1) rgba(60,10,40,.3)}
-.st-chapbanner{position:absolute;left:50%;top:calc(var(--u)*15.5);transform:translateX(-50%);border:calc(var(--u)*.45) solid #fff;border-radius:999px;color:#fff;font-weight:900;font-size:calc(var(--u)*4.4);padding:calc(var(--u)*1.4) calc(var(--u)*5);white-space:nowrap;opacity:0;transition:opacity .35s;pointer-events:none;box-shadow:0 calc(var(--u)*.7) calc(var(--u)*1.6) rgba(60,10,40,.35);max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:5}
+.st-chapbanner{position:absolute;left:50%;bottom:calc(var(--u)*3);z-index:5;transform:translateX(-50%);border:calc(var(--u)*.45) solid #fff;border-radius:999px;color:#fff;font-weight:900;font-size:calc(var(--u)*4.4);padding:calc(var(--u)*1.4) calc(var(--u)*5);white-space:nowrap;opacity:0;transition:opacity .35s;pointer-events:none;box-shadow:0 calc(var(--u)*.7) calc(var(--u)*1.6) rgba(60,10,40,.35);max-width:94%;overflow:hidden;text-overflow:ellipsis;z-index:5}
 .st-chapbanner.show{opacity:1}
 ` ));
     this.root = h('div', { class: 'st-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
