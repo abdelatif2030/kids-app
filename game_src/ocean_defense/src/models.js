@@ -428,3 +428,41 @@ export function causticTexture() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   return t;
 }
+
+/** The painted corridor of reef i: its own stone, pattern and little treasures. Seen from above. */
+export function laneTexture(i) {
+  const LANES = [
+    ['#f2d89c', '#e2c07a', 'ripple'], ['#c8965a', '#a8763a', 'deck'], ['#9ac8d8', '#6aa8c0', 'stones'], ['#d8b0a0', '#f4e0d0', 'shells'],
+    ['#7888a8', '#98a8c8', 'bricks'], ['#f0b868', '#d8864a', 'stars'], ['#78c0a8', '#4aa088', 'mosaic'], ['#e8a0b0', '#fff0f2', 'pearls'],
+    ['#a888c8', '#c8b0e8', 'stones'], ['#e8c860', '#fff2b0', 'mosaic'],
+  ];
+  const [a, b, kind] = LANES[i % LANES.length];
+  const c = document.createElement('canvas');
+  c.width = 256; c.height = 768;
+  const g = c.getContext('2d');
+  const rnd = (k) => { const s = Math.sin(k * 91.7 + i * 13.1) * 43758.5453; return s - Math.floor(s); };
+  g.fillStyle = a; g.fillRect(0, 0, 256, 768);
+  g.fillStyle = b; g.strokeStyle = b; g.lineWidth = 6;
+  if (kind === 'ripple') for (let y = 20; y < 768; y += 34) { g.beginPath(); for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 22 + y) * 7); g.stroke(); }
+  else if (kind === 'deck') for (let x = 0; x < 256; x += 32) { g.fillRect(x, 0, 5, 768); for (let y = rnd(x) * 120; y < 768; y += 150) g.fillRect(x, y, 32, 5); }
+  else if (kind === 'stones') for (let k = 0; k < 120; k++) { g.beginPath(); g.ellipse(rnd(k) * 256, (k / 120) * 768, 16 + rnd(k + 7) * 18, 11 + rnd(k + 3) * 12, rnd(k) * 3, 0, 6.29); g.fill(); }
+  else if (kind === 'bricks') for (let y = 0; y < 768; y += 34) { g.fillRect(0, y, 256, 4); for (let x = (y / 34) % 2 ? 32 : 0; x < 256; x += 64) g.fillRect(x, y, 4, 34); }
+  else if (kind === 'mosaic') for (let y = 0; y < 768; y += 32) for (let x = 0; x < 256; x += 32) { if (rnd(x * 3 + y) < 0.45) g.fillRect(x + 2, y + 2, 28, 28); }
+  else if (kind === 'pearls') for (let y = 24; y < 768; y += 62) for (let x = (y % 124 > 62 ? 56 : 24); x < 256; x += 66) { g.beginPath(); g.arc(x, y, 13, 0, 6.29); g.fill(); }
+  else for (let k = 0; k < 46; k++) {
+    const x = 22 + rnd(k) * 212; const y = (k / 46) * 768 + 10; const r = 16 + rnd(k + 5) * 9;
+    g.beginPath();
+    if (kind === 'stars') for (let p = 0; p < 10; p++) { const rr = p % 2 ? r * 0.45 : r; const t = (p / 10) * 6.283 + k; g.lineTo(x + Math.cos(t) * rr, y + Math.sin(t) * rr); }
+    else { g.moveTo(x, y + r * 0.6); for (let p = 0; p <= 6; p++) { const t = Math.PI + (p / 6) * Math.PI; g.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r * (p % 2 ? 0.8 : 1)); } }
+    g.fill();
+  }
+  // the edges melt into the sand
+  g.globalCompositeOperation = 'destination-in';
+  const fade = g.createLinearGradient(0, 0, 256, 0);
+  fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(0.1, 'rgba(0,0,0,.9)'); fade.addColorStop(0.9, 'rgba(0,0,0,.9)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = fade; g.fillRect(0, 0, 256, 768);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}

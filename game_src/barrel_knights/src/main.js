@@ -107,6 +107,27 @@ function sandTexture(a, b) {
     for (let i = 0; i < 700; i++) { g.fillStyle = `rgba(${r() > 0.5 ? '255,245,210' : '120,90,50'},${0.08 + r() * 0.12})`; g.fillRect(r() * w, r() * hh, 1 + r() * 3, 1 + r() * 2); }
   }, [1, 1]);
 }
+// [ground, second colour, pattern] for each of the nine matches
+const PITCHES = [
+  ['#e9d09a', '#dfc488', 'halves'], ['#7ab84a', '#68a83c', 'stripes'], ['#c8c4b8', '#a8a498', 'slabs'], ['#d88a5a', '#c47446', 'bricks'],
+  ['#a8c8e8', '#88acd4', 'diamonds'], ['#e8b84a', '#d89a2a', 'rays'], ['#7a8a9a', '#647486', 'slabs'], ['#c890b0', '#b0749a', 'diamonds'],
+  ['#f0d068', '#c83a4a', 'royal'],
+];
+function pitchTexture(i) {
+  const [a, b, kind] = PITCHES[i % PITCHES.length];
+  return canvasTex(512, 1024, (g, w, h) => {
+    g.fillStyle = a; g.fillRect(0, 0, w, h);
+    g.fillStyle = b; g.strokeStyle = b; g.lineWidth = 6;
+    if (kind === 'halves') g.fillRect(0, h / 2, w, h / 2);
+    else if (kind === 'stripes') for (let y = 0; y < h; y += 170) g.fillRect(0, y, w, 85);
+    else if (kind === 'slabs') for (let y = 0; y < h; y += 86) { g.fillRect(0, y, w, 6); for (let x = (y / 86) % 2 ? 64 : 0; x < w; x += 128) g.fillRect(x, y, 6, 86); }
+    else if (kind === 'bricks') for (let y = 0; y < h; y += 34) { g.fillRect(0, y, w, 5); for (let x = (y / 34) % 2 ? 36 : 0; x < w; x += 72) g.fillRect(x, y, 5, 34); }
+    else if (kind === 'diamonds') for (let y = 0; y < h / 128 + 1; y++) for (let x = 0; x < 5; x++) { const cx = x * 128 + (y % 2 ? 64 : 0); const cy = y * 128; g.beginPath(); g.moveTo(cx, cy - 52); g.lineTo(cx + 52, cy); g.lineTo(cx, cy + 52); g.lineTo(cx - 52, cy); g.fill(); }
+    else if (kind === 'rays') for (let k = 0; k < 24; k += 2) { g.beginPath(); g.moveTo(w / 2, h / 2); for (const t of [k, k + 1]) g.lineTo(w / 2 + Math.cos((t / 24) * 6.283) * 900, h / 2 + Math.sin((t / 24) * 6.283) * 900); g.fill(); }
+    else { g.fillRect(w * 0.3, 0, w * 0.4, h); g.fillStyle = a; for (let y = 20; y < h; y += 90) { g.beginPath(); g.moveTo(w / 2, y); g.lineTo(w / 2 + 30, y + 30); g.lineTo(w / 2, y + 60); g.lineTo(w / 2 - 30, y + 30); g.fill(); } }
+    for (let k = 0; k < 2200; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.10)' : 'rgba(60,40,20,.10)'; g.fillRect((k * 97.31) % w, (k * 53.77) % h, 3, 2); }
+  }, [1, 1]);
+}
 function dotTex() { return canvasTex(32, 32, (g) => { const gr = g.createRadialGradient(16, 16, 1, 16, 16, 15); gr.addColorStop(0, '#fff'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 32, 32); }); }
 function chevTex(color) {
   return canvasTex(128, 64, (g, w, hh) => { g.clearRect(0, 0, w, hh); g.fillStyle = color; for (let i = 0; i < 2; i++) { const x = i * 64; g.beginPath(); g.moveTo(x + 8, 8); g.lineTo(x + 36, hh / 2); g.lineTo(x + 8, hh - 8); g.lineTo(x + 24, hh - 8); g.lineTo(x + 52, hh / 2); g.lineTo(x + 24, 8); g.fill(); } }, [8, 1]);
@@ -247,7 +268,8 @@ class Game {
     const L = LOOKS[id] || LOOKS.day; this.lookId = id;
     this.scene.background = new THREE.Color(L.sky); this.scene.fog = new THREE.Fog(L.fog, 70, 190);
     this.hemi.intensity = L.hemi; this.sun.intensity = L.sun; this.sun.color.set(L.sunC);
-    const tex = sandTexture(L.sand[0], L.sand[1]); tex.repeat.set(1, 1);
+    const tex = this.real ? pitchTexture(this.round) : sandTexture(L.sand[0], L.sand[1]); tex.repeat.set(1, 1);
+    this.pitchMat.map?.dispose();
     this.pitchMat.map = tex; this.pitchMat.needsUpdate = true;
     for (const t of this.torches) t.visible = L.torch;
     if (this.torchPoles) this.torchPoles.visible = L.torch;

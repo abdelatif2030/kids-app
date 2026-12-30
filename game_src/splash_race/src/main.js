@@ -17,12 +17,12 @@ import {
  * own air — Nile morning, Faiyum bright, Qarun golden, Sinai springs clear,
  * Aswan sunset, Red Sea dusk final. Presentation only. */
 const ROUND_THEMES = [
-  { sky: 0x8fdcff, fog: 0xbfeaff, floor: 0x7ae0f0, sun: 0xfff8e0, sunI: 1.4 },
-  { sky: 0x9fe0ff, fog: 0xc4ecff, floor: 0x86d8e8, sun: 0xfff8e0, sunI: 1.4 },
-  { sky: 0xaee6ff, fog: 0xd8f0ff, floor: 0x7ad0d8, sun: 0xfff2cc, sunI: 1.5 },
-  { sky: 0x8fd4f8, fog: 0xbfeaff, floor: 0x9adcc0, sun: 0xfff8e0, sunI: 1.4 },
-  { sky: 0xffd9a8, fog: 0xffd9b0, floor: 0x7ac8d8, sun: 0xffc888, sunI: 1.3 },
-  { sky: 0x35477a, fog: 0x4a5f9e, floor: 0x2a7a9a, sun: 0xbfd0ff, sunI: 1.0 },
+  { sky: 0x8fdcff, fog: 0xbfeaff, floor: 0x7ae0f0, water: '#38c8e8', sun: 0xfff8e0, sunI: 1.4 },
+  { sky: 0x9fe0ff, fog: 0xc4ecff, floor: 0x9ad890, water: '#3cc88a', sun: 0xfff8e0, sunI: 1.4 },
+  { sky: 0xaee6ff, fog: 0xd8f0ff, floor: 0xe8d080, water: '#d8b848', sun: 0xfff2cc, sunI: 1.5 },
+  { sky: 0x8fd4f8, fog: 0xbfeaff, floor: 0x6a9ae8, water: '#2a70d8', sun: 0xfff8e0, sunI: 1.4 },
+  { sky: 0xffd9a8, fog: 0xffd9b0, floor: 0xe89a90, water: '#e8788a', sun: 0xffc888, sunI: 1.3 },
+  { sky: 0x35477a, fog: 0x4a5f9e, floor: 0x3a3a9a, water: '#3848b8', sun: 0xbfd0ff, sunI: 1.0 },
 ];
 import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { Sound } from './audio.js';
@@ -224,7 +224,7 @@ class Game {
     const sun = new THREE.DirectionalLight(theme.sun, theme.sunI);
     sun.position.set(-20, 40, 20);
     s.add(sun);
-    this.water = waterTexture();
+    this.water = waterTexture(theme.water);
     this.water.repeat.set(48, 150);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(160, L + 200), new THREE.MeshLambertMaterial({ map: this.water, transparent: true, opacity: 0.88 }));
     water.rotation.x = -Math.PI / 2;

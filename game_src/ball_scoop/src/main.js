@@ -32,6 +32,9 @@ const S = {
 };
 const I = makeI18n(S);
 const COLORS = [0xff4a6a, 0x4ab8ff, 0xffd23a, 0x5af08a, 0xb86aff, 0xff8a2a];
+// [road, stripe] for each of the nine stages
+const ROADS = [[0xe0a05c, 0xc88a48], [0x5a6a8a, 0xf2d23a], [0xd8d0c0, 0xb8b0a0], [0x9a5ac8, 0xb878e0],
+  [0x3a8a9a, 0x5ab0c0], [0xd86a5a, 0xf08a70], [0x7ab04a, 0x98cc60], [0xe8c24a, 0xfff0b0], [0x4a4a5a, 0xe85a9a]];
 const THEME = {
   meadow: { sky: 0x6fd8c8, ground: 0x4fc8bc, road: 0xe0a05c, stripe: 0xc88a48, ra: 0xff4a4a, rb: 0xfff0f0, icon: '🌊', prop: 'tree', c1: 0x9a6a3a, c2: 0x35a864 },
   desert: { sky: 0xffd9a0, ground: 0xe8c070, road: 0xb8895a, stripe: 0xc89a68, ra: 0xff8a2a, rb: 0xfff0c0, icon: '🌵', prop: 'cactus', c1: 0x3a9a4a, c2: 0x4ab85a },
@@ -247,7 +250,8 @@ class Game {
     this._wayside(run);
     const L = run.L, ze = run.zEdge, m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler(), v = new THREE.Vector3(), sc = new THREE.Vector3();
     const tiles = Math.ceil(ze / 2) + 2;
-    const road = new THREE.InstancedMesh(geo.box, M(th.road), tiles), stripe = new THREE.InstancedMesh(geo.box, M(th.stripe), tiles);
+    const [roadC, stripeC] = ROADS[(this.levelIdx || 0) % ROADS.length];
+    const road = new THREE.InstancedMesh(geo.box, M(roadC), tiles), stripe = new THREE.InstancedMesh(geo.box, M(stripeC), tiles);
     const railL = new THREE.InstancedMesh(geo.box, new THREE.MeshLambertMaterial({ color: 0xffffff }), tiles), railR = new THREE.InstancedMesh(geo.box, new THREE.MeshLambertMaterial({ color: 0xffffff }), tiles);
     const cA = new THREE.Color(th.ra), cB = new THREE.Color(th.rb);
     for (let i = 0; i < tiles; i++) {

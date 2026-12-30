@@ -348,11 +348,11 @@ export function makeCoral() {
 }
 
 /** Bright pool water with moving light lines. */
-export function waterTexture() {
+export function waterTexture(base = '#38c8e8') {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
   const g = c.getContext('2d');
-  g.fillStyle = '#38c8e8';
+  g.fillStyle = base;
   g.fillRect(0, 0, 256, 256);
   g.strokeStyle = 'rgba(255,255,255,0.55)';
   g.lineWidth = 3;

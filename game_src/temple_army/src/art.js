@@ -14,13 +14,40 @@ const hex = (c) => `#${c.toString(16).padStart(6, '0')}`;
 const mix = (a, b, k) => { const ca = new THREE.Color(a); ca.lerp(new THREE.Color(b), k); return ca; };
 
 // ---------- textures ----------
+// One floor per temple (by level id): stone colour, what grows between the slabs, and a painted inlay.
+const FLOOR_STYLES = [
+  { floor: 0xe8cf94, moss: '70,150,60', inlay: null },                       // 1 Karnak: plain sandstone
+  { floor: 0xa8d4cc, moss: '30,130,120', inlay: ['wave', '#1f6a9a'] },       // 2 Philae: blue-green with water lines
+  { floor: 0xe0a878, moss: '150,90,40', inlay: ['diamond', '#8a3a22'] },     // 3 Edfu: terracotta diamonds
+  { floor: 0xf0d070, moss: '190,140,40', inlay: ['star', '#2a4a9a'] },       // 4 Abu Simbel: golden with blue stars
+  { floor: 0xb8a0d0, moss: '100,70,150', inlay: ['ring', '#ffd25a'] },       // 5 Luxor evening: violet with gold rings
+  { floor: 0xa8b8c8, moss: '60,90,130', inlay: ['checker', '#4a5a7a'] },     // 6 Dendera: cool checker
+  { floor: 0xf0e4c8, moss: '90,160,70', inlay: ['frame', '#1f8a8a'] },       // 7 two floors: white limestone, teal frames
+  { floor: 0xf2b8a0, moss: '200,80,90', inlay: ['dot', '#b8304a'] },         // 8 procession: rose with petals
+  { floor: 0xbcd890, moss: '40,130,40', inlay: ['cross', '#2a6a3a'] },       // 9 Kom Ombo: green stone
+];
+function drawInlay(g, kind, color, x, y, px) {
+  const cx = x * px + px / 2; const cy = y * px + px / 2;
+  g.save(); g.fillStyle = color; g.strokeStyle = color; g.lineWidth = 3; g.globalAlpha = 0.55;
+  if (kind === 'wave') { if (y % 2 === 0) { g.beginPath(); g.moveTo(x * px, cy); g.quadraticCurveTo(x * px + px / 4, cy - 9, cx, cy); g.quadraticCurveTo(x * px + (px * 3) / 4, cy + 9, x * px + px, cy); g.stroke(); } }
+  else if (kind === 'diamond') { if ((x + y) % 2 === 0) { g.beginPath(); g.moveTo(cx, cy - 13); g.lineTo(cx + 13, cy); g.lineTo(cx, cy + 13); g.lineTo(cx - 13, cy); g.fill(); } }
+  else if (kind === 'star') { if (x % 2 === 0 && y % 2 === 0) { g.beginPath(); for (let i = 0; i < 16; i++) { const r = i % 2 ? 6 : 16; const a = (i / 16) * Math.PI * 2; g.lineTo(cx + Math.sin(a) * r, cy - Math.cos(a) * r); } g.fill(); } }
+  else if (kind === 'ring') { if ((x + y) % 2 === 0) { g.beginPath(); g.arc(cx, cy, 12, 0, Math.PI * 2); g.stroke(); } }
+  else if (kind === 'checker') { if ((x + y) % 2 === 0) { g.globalAlpha = 0.34; g.fillRect(x * px + 3, y * px + 3, px - 6, px - 6); } }
+  else if (kind === 'frame') { g.strokeRect(x * px + 8, y * px + 8, px - 16, px - 16); }
+  else if (kind === 'dot') { g.beginPath(); g.ellipse(cx - 7, cy - 5, 6, 3, 0.7, 0, Math.PI * 2); g.ellipse(cx + 8, cy + 8, 5, 3, -0.6, 0, Math.PI * 2); g.fill(); }
+  else if ((x * 3 + y) % 4 === 0) { g.fillRect(cx - 3, cy - 13, 6, 26); g.fillRect(cx - 13, cy - 3, 26, 6); }
+  g.restore();
+}
+
 export function floorTexture(def, W, H, solid) {
+  const style = FLOOR_STYLES[(def.id - 1) % FLOOR_STYLES.length];
   const px = 40; const cv = document.createElement('canvas'); cv.width = W * px; cv.height = H * px; const g = cv.getContext('2d');
   const r = rngf(def.id * 977);
   g.fillStyle = hex(def.theme.sky); g.fillRect(0, 0, cv.width, cv.height);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     if (solid[y * W + x]) continue;
-    const v = 0.85 + r() * 0.3; const c = new THREE.Color(def.theme.floor).multiplyScalar(v);
+    const v = 0.85 + r() * 0.3; const c = new THREE.Color(style.floor).multiplyScalar(v);
     g.fillStyle = `#${c.getHexString()}`; g.fillRect(x * px, y * px, px, px);
     // stone slabs
     g.strokeStyle = 'rgba(40,40,30,.45)'; g.lineWidth = 2;
@@ -30,12 +57,13 @@ export function floorTexture(def, W, H, solid) {
     if (r() < 0.35) { g.strokeStyle = 'rgba(30,25,20,.5)'; g.lineWidth = 1.5; g.beginPath(); let cx = x * px + r() * px; let cy = y * px + r() * px; g.moveTo(cx, cy); for (let i = 0; i < 4; i++) { cx += (r() - 0.5) * 14; cy += (r() - 0.5) * 14; g.lineTo(cx, cy); } g.stroke(); }
     // faint carved hieroglyph on some slabs (drawn into the floor texture once, at build time)
     if (r() < 0.16) drawGlyph(g, GLYPH_KINDS[Math.floor(r() * GLYPH_KINDS.length)], x * px + px / 2, y * px + px / 2, px * 0.32, 'rgba(122,90,32,.30)');
+    if (style.inlay) drawInlay(g, style.inlay[0], style.inlay[1], x, y, px);
     // moss, thicker near walls
     const wallNear = (solid[y * W + x - 1] ? 1 : 0) + (solid[y * W + x + 1] ? 1 : 0) + (solid[(y - 1) * W + x] ? 1 : 0) + (solid[(y + 1) * W + x] ? 1 : 0);
     const blobs = 1 + wallNear * 2;
     for (let i = 0; i < blobs; i++) {
       const mx = x * px + r() * px; const my = y * px + r() * px; const mr = 5 + r() * 10;
-      const gr = g.createRadialGradient(mx, my, 1, mx, my, mr); gr.addColorStop(0, 'rgba(70,150,60,.55)'); gr.addColorStop(1, 'rgba(70,150,60,0)');
+      const gr = g.createRadialGradient(mx, my, 1, mx, my, mr); gr.addColorStop(0, `rgba(${style.moss},.55)`); gr.addColorStop(1, `rgba(${style.moss},0)`);
       g.fillStyle = gr; g.fillRect(mx - mr, my - mr, mr * 2, mr * 2);
     }
   }

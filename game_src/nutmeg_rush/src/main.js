@@ -42,6 +42,12 @@ const I = makeI18n(S);
 const tx = (k) => I.t(k);
 const U = (n) => `calc(var(--u)*${n})`;
 
+// [ground, second colour, pattern] for each of the twelve stages
+const PITCH_LOOKS = [
+  ['#35a048', '#2c8a3c', 'across'], ['#4aa83a', '#3c9230', 'along'], ['#2f9a6a', '#27855a', 'checker'], ['#d8b068', '#e8c884', 'diagonal'],
+  ['#2a6ac8', '#3a80dc', 'rings'], ['#5aa83a', '#479028', 'diamonds'], ['#c0683a', '#d07a48', 'chevron'], ['#2a8a8a', '#36a0a0', 'checker'],
+  ['#7a4ab0', '#8a5ac4', 'diagonal'], ['#e8d8a8', '#d8c488', 'rings'], ['#1f7a3a', '#2f9a4c', 'diamonds'], ['#c83a4a', '#2c8a3c', 'along'],
+];
 const geo = { sphere: new THREE.SphereGeometry(0.5, 14, 10), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 12), box: new THREE.BoxGeometry(1, 1, 1), plane: new THREE.PlaneGeometry(1, 1), circle: new THREE.CircleGeometry(0.5, 16), ring: new THREE.RingGeometry(0.62, 0.9, 28) };
 const mats = new Map();
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
@@ -203,6 +209,7 @@ class Game {
     const grassG = new THREE.Group(); sc.add(grassG); // G4: stripes merge per material below
     for (let i = 0; i < Math.ceil((L + 8) / 6.4); i++) grassG.add(mesh(geo.box, M(i % 2 ? 0x2c8a3c : 0x35a048), 0, -0.05, -3 + i * 6.4 + 3.2, PITCH.W + 4, 0.1, 6.4));
     mergeParts(grassG);
+    this._turfG = grassG;
     // real turf: a mown, mottled texture over the stripe colours
     const turf = mottle(9, 3, { base: 215, vary: 110, speck: 70 });
     grassG.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.map = turf; } });
@@ -486,7 +493,38 @@ class Game {
     }
   }
 
+  /** A surface of its own for every stage: the colours and the way it was mown (or painted). */
+  _pitchLook(i) {
+    const [a, b, kind] = PITCH_LOOKS[i % PITCH_LOOKS.length];
+    this._turfTex = this._turfTex || [];
+    if (!this._turfTex[i]) {
+      this._turfTex[i] = canvasTexture(256, 1024, (g, w, h) => {
+        g.fillStyle = a; g.fillRect(0, 0, w, h);
+        g.fillStyle = b;
+        if (kind === 'across') for (let y = 0; y < h; y += 128) g.fillRect(0, y, w, 64);
+        else if (kind === 'along') for (let x = 0; x < w; x += 64) g.fillRect(x, 0, 32, h);
+        else if (kind === 'checker') for (let y = 0; y < h / 48; y++) for (let x = 0; x < 6; x++) { if ((x + y) % 2) g.fillRect((x * w) / 6, y * 48, w / 6, 48); }
+        else if (kind === 'diagonal') for (let y = -w; y < h + w; y += 130) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y + w); g.lineTo(w, y + w + 65); g.lineTo(0, y + 65); g.fill(); }
+        else if (kind === 'rings') { g.strokeStyle = b; g.lineWidth = 34; for (let r = 40; r < 760; r += 76) { g.beginPath(); g.arc(w / 2, h / 2, r, 0, 6.29); g.stroke(); } }
+        else if (kind === 'diamonds') for (let y = 0; y < h / 80 + 1; y++) for (let x = 0; x < 4; x++) { const cx = x * 80 + (y % 2 ? 40 : 0); const cy = y * 80; g.beginPath(); g.moveTo(cx, cy - 40); g.lineTo(cx + 40, cy); g.lineTo(cx, cy + 40); g.lineTo(cx - 40, cy); g.fill(); }
+        else for (let y = 90; y < h; y += 180) { g.beginPath(); g.moveTo(0, y); g.lineTo(w / 2, y - 80); g.lineTo(w, y); g.lineTo(w, y + 60); g.lineTo(w / 2, y - 20); g.lineTo(0, y + 60); g.fill(); }
+        for (let k = 0; k < 2600; k++) { g.fillStyle = k % 2 ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.10)'; g.fillRect((k * 97.31) % w, (k * 53.77) % h, 2, 3); }
+      });
+    }
+    if (!this._turfPlane) {
+      const L = PITCH.L;
+      this._turfPlane = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.W + 4, L + 8), new THREE.MeshLambertMaterial());
+      this._turfPlane.rotation.x = -Math.PI / 2;
+      this._turfPlane.position.set(0, 0.008, L / 2 + 1);
+      this.scene.add(this._turfPlane);
+    }
+    this._turfPlane.material.map = this._turfTex[i];
+    this._turfPlane.material.needsUpdate = true;
+    this._turfG.visible = false;
+  }
+
   startLevel() {
+    this._pitchLook(this.levelIdx || 0);
     this._applyVenue(LEVELS[this.levelIdx || 0].venue);
     this._matchDecor(this.levelIdx || 0);
     this.gradeEl?.remove();

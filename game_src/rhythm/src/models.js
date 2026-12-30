@@ -314,11 +314,33 @@ export function addHeadphones(m) {
 }
 
 /** The record: black vinyl with grooves, a shine and a red centre label (a canvas texture). */
-export function recordTexture() {
+// one disc and one floor per song: [vinyl, label, floor tile a, floor tile b]
+export const SONG_LOOKS = [
+  ['#121216', '#e8342a', '#7ad0c8', '#f4ead6'], ['#1c2a5a', '#ffd23a', '#f4a8c0', '#fff0f4'], ['#4a1830', '#2ac0a8', '#e8c060', '#fff4d0'], ['#0f3a30', '#ff8a2a', '#d8a0e8', '#f6eafa'],
+  ['#2a1450', '#ff4a9a', '#88b8f0', '#eef4ff'], ['#4a2a10', '#4ab8ff', '#a8d878', '#f4fae4'], ['#0a3048', '#ffd23a', '#f09060', '#fff0e4'], ['#3a1040', '#58d858', '#68c8e0', '#f0fcff'],
+  ['#38100c', '#fff0c0', '#b0a0e8', '#f2eeff'], ['#102a18', '#e84aa8', '#f4d048', '#fffbe0'], ['#242432', '#3ae0e0', '#e87878', '#ffecec'], ['#3a2a08', '#c83a3a', '#58c0a0', '#eafff6'],
+];
+export const songLook = (i) => SONG_LOOKS[i % SONG_LOOKS.length];
+
+export function floorTileTexture(i) {
+  const [, , a, b] = songLook(i);
+  const c = document.createElement('canvas');
+  c.width = c.height = 256;
+  const x = c.getContext('2d');
+  for (let p = 0; p < 8; p++) for (let q = 0; q < 8; q++) { x.fillStyle = (p + q) % 2 ? a : b; x.fillRect(p * 32, q * 32, 32, 32); }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(10, 10);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+export function recordTexture(song = 0) {
+  const [vinyl, label] = songLook(song);
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
   const g = c.getContext('2d');
-  g.fillStyle = '#121216';
+  g.fillStyle = vinyl;
   g.beginPath();
   g.arc(512, 512, 512, 0, Math.PI * 2);
   g.fill();
@@ -337,7 +359,7 @@ export function recordTexture() {
   g.beginPath();
   g.arc(512, 512, 505, 0, Math.PI * 2);
   g.fill();
-  g.fillStyle = '#e8342a';
+  g.fillStyle = label;
   g.beginPath();
   g.arc(512, 512, 140, 0, Math.PI * 2);
   g.fill();
@@ -426,6 +448,7 @@ export function makeDiner() {
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -1.7;
   g.add(floor);
+  g.userData.floor = floor;
   // G3 perf: each booth is rigid scenery — flattened to one merged mesh (6 booths x 4 parts -> 6 calls)
   for (const [x0, z0, ry] of [[-16, -9, 0.4], [16, -9, -0.4], [-16, 9, 2.7], [16, 9, -2.7], [-18, 0, Math.PI / 2], [18, 0, -Math.PI / 2]]) {
     const booth = new THREE.Group();

@@ -11,7 +11,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Defense, LEVELS, POWERS, UPGRADES, MAX_UP, upCost, HALF_W, TOP, HERO, normalizeSave, guideEntries, reefClipName, reefBackdrop } from './sim.js';
 import {
   mat, makeClownfish, makeEnemyFish, loadRealFish, makeJelly, makePuffer, makeInk, makeOctopus, makeShell, makeTower, makeWall,
-  makeCoral, makeSeaweed, sandTexture, causticTexture,
+  makeCoral, makeSeaweed, sandTexture, causticTexture, laneTexture,
 } from './models.js';
 import { Sound } from './audio.js';
 import { applyBackdrop } from '../../cozy_kit/art.js';
@@ -681,11 +681,26 @@ class Game {
     );
   }
 
+  /** The corridor the child defends: every reef paved its own way (shells, pearls, a ship's deck…). */
+  _lane(i) {
+    this._laneTex = this._laneTex || [];
+    if (!this._laneTex[i]) this._laneTex[i] = laneTexture(i);
+    if (!this._laneMesh) {
+      this._laneMesh = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2 + 0.4, 40), new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false }));
+      this._laneMesh.rotation.x = -Math.PI / 2;
+      this._laneMesh.position.set(0, 0.035, -12);
+      this.scene.add(this._laneMesh);
+    }
+    this._laneMesh.material.map = this._laneTex[i];
+    this._laneMesh.material.needsUpdate = true;
+  }
+
   /** The level's backdrop: plates 1–7 as painted; the southern reefs
    * (levels 8–10) get their code-drawn variant painted over a canvas copy
    * of the plate (cached per level). See paintReefVariant above. */
   _reefBackdrop(i) {
     const { plate, variant, fog, sand } = reefBackdrop(i);
+    this._lane(i);
     if (this.scene.fog) this.scene.fog.color.set(fog);
     if (this._sandFloor) this._sandFloor.material.color.set(sand);
     if (!variant) {

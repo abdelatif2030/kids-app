@@ -7,7 +7,7 @@ import { levelSet, grade, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
 import { Show, TRACKS, ANIMALS, R, normalizeSave, panoOf, tourComplete } from './sim.js';
-import { mat, makeAnimal, addHeadphones, recordTexture, makeBar, makeTonearm, makeDeck, makeDiner } from './models.js';
+import { mat, makeAnimal, addHeadphones, recordTexture, floorTileTexture, makeBar, makeTonearm, makeDeck, makeDiner } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -184,6 +184,7 @@ class Game {
     sun.position.set(-6, 22, 10);
     s.add(sun);
     const diner = makeDiner();
+    this.dinerFloor = diner.userData.floor;
     this.dinerWalls = diner.userData.walls || [];
     s.add(diner);
     const deck = makeDeck(R);
@@ -456,6 +457,11 @@ class Game {
 
   /** Around the record: a new party for every song. */
   _party(i) {
+    const disc = this.record.material[1];
+    disc.map?.dispose();
+    disc.map = recordTexture(i);
+    this.dinerFloor.material.map?.dispose();
+    this.dinerFloor.material.map = floorTileTexture(i);
     if (this.party) this.scene.remove(this.party);
     const g = (this.party = new THREE.Group()); this.scene.add(g);
     const SETS = [
