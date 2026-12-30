@@ -20,7 +20,7 @@ export function menuView(g) {
   const exit = h('button', { class: 'fq-mb p3', onclick: () => { g.sound.play('tap'); g.post({ type: 'exit' }); } }, h('i', {}, '🚪'), g.t('m_exit'));
   grid.append(exit);
   const panel = h('div', { class: 'fq-wrap', style: 'justify-content:center' }, play, grid);
-  const overlay = h('div', { class: 'fq-title-big', style: 'top:calc(var(--u)*13.5)' }, h('div', { class: 'a' }, '👑 ', g.t('title')), h('div', { class: 'b' }, g.t('subtitle')));
+  const overlay = h('div', { class: 'fq-title-big', style: 'top:calc(var(--u)*11)' }, h('div', { class: 'a' }, '👑 ', g.t('title')), h('div', { class: 'b' }, g.t('subtitle')));
   return {
     layout: 'split', music: 'menu', panel, overlay, panelH: 0.5,
     draw(c, dt, t) {
