@@ -34,3 +34,13 @@ Owner asked (2026-12-30): add every new lesson to this file as it is learned.
 
 ## Harness
 - Screenshot scripts live in D:\dev-work\audit (CDP helper ../cdp/cdp.mjs, assets served from the worktree).
+
+## Characters, vehicles, streets (owner, 2026-12-30)
+- A person built from separate capsules reads as a toy and the owner rejects it. Make each limb one tapered tube skinned to two bones (see fizz_runner smoothLimb), give hands, trainers and a face.
+- Vehicles in any road game use cozy_kit/real_car.js (build one per kind and colour, then clone). No box cars.
+- Buildings need parts that stand out of the wall (sills, shutters, awnings with goods, bay windows, drain pipes, dishes, wires); a painted texture alone is not enough.
+- Anything strung across a street (lanterns, bunting) goes above y 7.5, or it fills the screen as the camera passes under it.
+- A new way of playing that shares lanes and controls can be one more level of an existing game (night market delivery in fizz_runner): cheaper than a new game and no app registration.
+
+## Series videos
+- A series is lessons.json entries: category `series`, `series`, `episode`, `seriesCover`, `seriesCoverLandscape`. The app shows one cover per series, then its episodes.
