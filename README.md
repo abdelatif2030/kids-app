@@ -58,6 +58,7 @@ v72: seventeen 3D games look richer (sky, ground and light), and most of them no
 v73: air race has 15 courses (six new Egyptian places), each with its own scenery, eroded mountains, reflections in the water, a closer camera and altitude; the child picks one of seven planes. Levels of the other improved 3D games each have their own time of day. New spoken lines for places and planes are waiting for recordings (silent until then).
 v74: air race menu: the plane choice is its own screen behind «طيارتي», so the list of courses has its room again (the v73 picker squeezed it to one row).
 v75: air race has Egyptian voice lines for its 15 places and 7 planes (from Instinct). Happy farm (8), samurai (9) and golden tail (6): every level now has its own ground, floor or yard, buildings or wood and trees, not only a different light.
+v76: air race is much lighter on phones (the owner found it slow). Temple army, nutmeg rush, ocean defense, rhythm, splash race, barrel knights and ball scoop: every level now has its own floor, pitch, lane, disc, water or road.
 
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
