@@ -15,8 +15,8 @@ float vn(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);
 void main(){
   vec3 d = normalize(vD);
   float h = max(d.y, 0.0);
-  vec3 col = mix(horizon, mid, smoothstep(0.0, 0.16, h));
-  col = mix(col, top, smoothstep(0.14, 0.7, h));
+  vec3 col = mix(horizon, mid, smoothstep(0.0, 0.09, h));
+  col = mix(col, top, smoothstep(0.07, 0.42, h));
   float s = max(dot(d, sunDir), 0.0);
   col += sunColor * (pow(s, 8.0) * 0.28 + pow(s, 90.0) * 0.7 + smoothstep(0.9990, 0.9996, s) * 7.0);
   if (clouds > 0.0 && d.y > 0.01) {

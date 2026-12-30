@@ -17,7 +17,8 @@ test('Certification Sweep C: every rematch runs at a different hour than its cup
 
 test('Certification Sweep C: the world builder applies the rematch look', () => {
   assert.ok(s.includes('const rl = this._worldRematch ? REMATCH_LOOK[roundIndex] : null'), 'look is picked in rematch mode');
-  assert.ok(s.includes('rl ? rl.fog :'), 'fog comes from the rematch look');
-  assert.ok(s.includes('this._panorama(roundIndex, cx, cz, rl ? rl.panoTint : null)'), 'panorama is graded in rematch mode');
-  assert.ok(s.includes('if (tint !== null) mt.color.set(tint);'), 'the panorama material takes the tint (painting file untouched)');
+  assert.ok(s.includes('sideOut, tint: rl }'), 'the place is built with the rematch colours');
+  const w = fs.readFileSync(new URL('../src/coast.js', import.meta.url), 'utf8');
+  assert.ok(w.includes('horizon: tint.fog') && w.includes('sunLight: tint.sun'), 'sky, fog and sun follow the tint');
+  assert.equal((w.match(/grade: \{/g) || []).length, 6, 'one look per round');
 });

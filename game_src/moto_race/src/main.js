@@ -11,6 +11,9 @@ import { pointAt, HALF_W, WALL } from './track.js';
 import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { bakeStatic } from '../../cozy_kit/merge_static.js';
+import { buildCoast } from './coast.js';
+import { makeCine } from '../../cozy_kit/cine.js';
+import { makeSportBike } from '../../cozy_kit/sport_bikes.js';
 
 const MOTO_CLIPS = { go: 2, nitro: 3, overtake: 3, bump: 3, draft: 2, lap: 2, win: 2, lose: 2, count: 1 };
 // Certification Sweep C: per-round rematch looks (see _buildWorld). The cup looks
@@ -158,7 +161,9 @@ class Game {
     this.pr = this.maxPR;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.quality.lite = this.quality.low || !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.root.prepend(this.renderer.domElement);
     this.layer = h('div', { class: 'mr-layer' });
     this.speedlines = h('div', { class: 'mr-speedlines' });
@@ -315,57 +320,13 @@ class Game {
     // panorama per round (morning cups rematch at golden hour / rose dusk; sunset
     // cups rematch into blue-violet night). test/backdrop.test.js pins all six.
     const rl = this._worldRematch ? REMATCH_LOOK[roundIndex] : null;
-    const sky = rl ? rl.sky : rd.sunset ? 0xffb07a : 0x8fd0ff;
-    s.background = new THREE.Color(sky);
-    s.fog = new THREE.Fog(rl ? rl.fog : rd.sunset ? 0xffc89a : 0xbfe4ff, 160, 620);
-    s.add(new THREE.HemisphereLight(rd.sunset ? 0xffe0c0 : 0xf4fbff, 0x6a8a4a, rd.sunset ? 1.6 : 1.9));
-    const sun = new THREE.DirectionalLight(rl ? rl.sun : rd.sunset ? 0xffb070 : 0xfff4dc, rd.sunset ? 1.6 : 1.5);
-    sun.position.set(-120, 200, 80);
-    s.add(sun);
-    // centre of the circuit, the land, the beach and the sea around it
     let cx = 0;
     let cz = 0;
     for (let i = 0; i < tr.N; i++) { cx += tr.xs[i]; cz += tr.zs[i]; }
     cx /= tr.N;
     cz /= tr.N;
     this.center = { x: cx, z: cz };
-    const GP = [[0x7cc456, 0xf0d8a0, 0x2a9ad8], [0xd9b27a, 0xe8c88a, 0x1fb5c9], [0x4f7d5a, 0x8a8aa0, 0x2a4a8a], [0xe0b868, 0xd8a858, 0x5a9ad8], [0xc9a868, 0xd8b878, 0x2a8ac8], [0x8cc460, 0xf4e0b0, 0x2a9ad8]][roundIndex] || [0x7cc456, 0xf0d8a0, 0x2a9ad8];
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mat(GP[2]));
-    sea.rotation.x = -Math.PI / 2;
-    sea.position.set(cx, -0.4, cz);
-    s.add(sea);
-    const beach = new THREE.Mesh(new THREE.CircleGeometry(380, 64), mat(GP[1]));
-    beach.rotation.x = -Math.PI / 2;
-    beach.position.set(cx, -0.2, cz);
-    s.add(beach);
-    const grass = new THREE.Mesh(new THREE.CircleGeometry(350, 64), mat(GP[0]));
-    grass.rotation.x = -Math.PI / 2;
-    grass.position.set(cx, -0.1, cz);
-    s.add(grass);
-    // the road
-    const tex = roadTexture();
-    const pos = [];
-    const uv = [];
-    const idx = [];
-    for (let i = 0; i <= tr.N; i++) {
-      const l = pointAt(tr, i, -HALF_W);
-      const r = pointAt(tr, i, HALF_W);
-      pos.push(l.x, 0.02, l.z, r.x, 0.02, r.z);
-      const v = (i * tr.step) / 11;
-      uv.push(0, v, 1, v);
-      if (i < tr.N) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
-    }
-    const rg = new THREE.BufferGeometry();
-    rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    rg.setIndex(idx);
-    rg.computeVertexNormals();
-    s.add(new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })));
-    // red and white curbs, and soft barriers
-    s.add(this._band(tr, HALF_W, HALF_W + 1.3, 0.04, [0xe8342a, 0xffffff], 2));
-    s.add(this._band(tr, -HALF_W - 1.3, -HALF_W, 0.04, [0xe8342a, 0xffffff], 2));
-    s.add(this._wall(tr, WALL));
-    s.add(this._wall(tr, -WALL));
+    // the road, the sky and the place itself are built after the start line (coast.js)
     // the start line, gantry and the stands along the main straight
     const sl = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, 2.4), new THREE.MeshLambertMaterial({ map: this._checker() }));
     const p0 = pointAt(tr, 0, 0);
@@ -382,15 +343,6 @@ class Game {
     const ps = pointAt(tr, 30, 1);
     const sideOut = Math.hypot(ps.x - cx, ps.z - cz) > Math.hypot(tr.xs[30] - cx, tr.zs[30] - cz) ? 1 : -1;
     this.stands = [];
-    for (const [i0, len] of [[12, 44], [40, 44]]) {
-      const st = makeStand(len);
-      const p = pointAt(tr, i0, sideOut * (WALL + 3));
-      st.position.set(p.x, 0, p.z);
-      st.rotation.y = p.a + (sideOut > 0 ? -Math.PI / 2 : Math.PI / 2);
-      bakeStatic(st); // perf: rows, roof and poles become a few meshes (the animated crowd stays instanced)
-      s.add(st);
-      this.stands.push(st);
-    }
     this.standRange = [5, 60];
     // chevrons at the sharp corners, on the outside
     let last = -99;
@@ -409,75 +361,32 @@ class Game {
         deco.add(ch);
       }
     }
-    // palms (two instanced draws), mountain islands, a lighthouse
-    this._palms(tr, sideOut);
-    const pano = this._panorama(roundIndex, cx, cz, rl ? rl.panoTint : null);
-    if (pano) s.add(pano);
-    for (let i = 0; i < 9 && !pano; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.3;
-      const m = makeMountain(60 + (i % 3) * 25, 80 + (i % 4) * 30, [0x6a8a5a, 0x7a9a6a, 0x8a8a7a][i % 3]);
-      m.position.set(cx + Math.cos(a) * (520 + (i % 2) * 90), -0.4, cz + Math.sin(a) * (520 + (i % 2) * 90));
-      s.add(m);
-    }
-    if (!pano) s.add(makeClouds(14, cx, cz));
-    // see-through catch fences in front of the crowd and the trees
-    const mt = meshTexture();
-    const postGeo = new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5);
-    for (const side of [-1, 1]) {
-      const pos = [];
-      const uv = [];
-      for (let i = 0; i <= tr.N; i++) {
-        const p = pointAt(tr, i, side * (WALL + 0.5));
-        pos.push(p.x, 0.9, p.z, p.x, 3.4, p.z);
-        uv.push((i * tr.step) / 2.5, 0, (i * tr.step) / 2.5, 1);
-      }
-      const idx = [];
-      for (let i = 0; i < tr.N; i++) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
-      const fg = new THREE.BufferGeometry();
-      fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      fg.setIndex(idx);
-      mt.repeat.set(1, 2.5);
-      s.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: mt, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })));
-      for (let i = 0; i < tr.N; i += 6) {
-        const p = pointAt(tr, i, side * (WALL + 0.5));
-        const post = new THREE.Mesh(postGeo, mat(0x6a6e78));
-        post.position.set(p.x, 2.1, p.z);
-        deco.add(post);
-      }
-    }
+    this.coast?.dispose();
+    this.coast = buildCoast(this.renderer, s, tr, roundIndex, { cx, cz, lite: this.quality.lite, sideOut, tint: rl });
+    this.cine?.dispose();
+    this.cine = makeCine(this.renderer, { lite: this.quality.lite, ...this.coast.look.grade });
     bakeStatic(deco, { chunk: 90 }); s.add(deco);
-    if (!pano) {
-      const lh = makeLighthouse();
-      lh.position.set(cx + 300, -0.2, cz - 220);
-      s.add(lh);
-    }
     // the riders
+    const DRIVERS = ['fox', 'bear', 'bunny', 'raccoon', 'cat', 'panda'];
+    const JACKETS = [0x9a9288, 0x2a3a5a, 0x5a2a3a, 0x2a4a3a, 0x4a3a5a, 0x3a3c44];
     this.bikes = this.race.riders.map((r, k) => {
-      const P = this.bikePics;
-      let b;
-      if (P && P.bike_c) {
-        // painted riders (seen from behind): the player is the red one, the rivals take the other colours
-        const rivalKey = ['bike_rival1', 'bike_rival2', 'bike_rival3', 'bike_rival4', 'bike_rival5'][(k - 1 + 5) % 5];
-        let mine = [P.bike_c, P.bike_rival1, P.bike_rival2, P.bike_rival4][this.save.color] || P.bike_c;
-        if (k === 0 && this.save.color === 0 && this.zl) mine = { tex: this.zl.tex, aspect: this.zl.aspect }; // the animated Zizo
-        const set = k === 0 ? { c: mine, l: this.save.color === 0 ? P.bike_l : mine, r: this.save.color === 0 ? P.bike_r : mine, crash: P.bike_crash || mine, nitro: this.save.color === 0 ? P.bike_nitro || mine : mine }
-          : { c: P[rivalKey] || P.bike_c, crash: P.bike_crash || P.bike_c };
-        b = makeBillboardVehicle(THREE, set, 2.1);
-      } else b = makeBike(k === 0 ? this.liv.paint : r.color, k === 0 ? this.liv.paint : r.suit, k === 0 ? this.liv.accent : r.helmet, r.num, k === 0 ? this.liv : {});
-      if (k === 0) {
-        // the livery's pool of light under the child's bike (code-drawn; the painted art itself is never tinted)
-        const glow = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 3.6), new THREE.MeshBasicMaterial({ map: glowTexture(this.liv.paint), transparent: true, depthWrite: false, opacity: 0.5 }));
-        glow.rotation.x = -Math.PI / 2;
-        glow.position.y = 0.06;
-        glow.renderOrder = 1;
-        b.root.add(glow);
-      }
+      const mine = k === 0;
+      const b = makeSportBike({
+        color: mine ? this.liv.paint : r.color,
+        accent: mine ? this.liv.accent : 0xf4f4f4,
+        helmet: mine ? this.liv.accent : r.helmet,
+        jacket: JACKETS[(k + roundIndex) % 6],
+        driverKind: DRIVERS[(k + roundIndex) % 6],
+        lite: this.quality.lite,
+      });
+      if (!mine) b.root.traverse((o) => { o.castShadow = false; }); // one shadow (the child's) keeps the draws low
       s.add(b.root);
       return b;
     });
-    this.dust = new Puffs(s, 140, 0.9, 0xc8b48a);
-    this.sparks = new Puffs(s, 80, 0.35, 0xffd060);
+    const wet = this.coast.look.wet > 0.4;
+    this.dust = new Puffs(s, this.quality.lite ? 180 : 340, wet ? 0.16 : 0.45, wet ? 0xc8d4e8 : 0xc8b48a); // spray on a wet road
+    this.dust.pts.material.opacity = wet ? 0.3 : 0.4;
+    this.sparks = new Puffs(s, 120, 0.11, 0xffb040);
     this.cam = null;
     this._minimapPath();
   }
@@ -936,15 +845,17 @@ class Game {
       b.root.rotation.y = r.h;
       const lean = r.crashT > 0 ? (k % 2 ? 1.45 : -1.45) : -r.lean * 0.7;
       b.lean.rotation.z += (lean - b.lean.rotation.z) * Math.min(1, dt * (r.crashT > 0 ? 6 : 8));
-      b.rider.position.y = r.crashT > 0 ? 0.55 : 1.08;
-      b.rider.rotation.z = r.crashT > 0 ? Math.sin(time * 9) * 0.6 : 0;
+      b.rider.position.set(r.crashT > 0 ? 0 : r.lean * 0.14, r.crashT > 0 ? -0.35 : Math.sin(time * 15 + k) * 0.008, 0);
+      b.rider.rotation.z = r.crashT > 0 ? Math.sin(time * 9) * 0.6 : -r.lean * 0.12;
+      b.knees.forEach((leg, q) => { const inside = q === 0 ? r.lean > 0 : r.lean < 0; leg.rotation.z += ((inside ? (q === 0 ? -1 : 1) * Math.min(0.55, Math.abs(r.lean)) : 0) - leg.rotation.z) * Math.min(1, dt * 8); });
       const spin = r.v * dt / 0.36;
       b.front.rotation.x += spin;
       b.back.rotation.x += spin;
       b.flames.visible = r.boost > 0;
       if (r.boost > 0) b.flames.scale.setScalar(0.8 + Math.random() * 0.5);
-      if (k === 0 && this.zl && this.save.color === 0) { this.zl.phase += r.v * RACE_PACE * dt * 7 * (r.boost > 0 ? 1.4 : 1); this.zl.draw(this.zl.phase, 5 * Math.sin(time * 14) + 2 * Math.sin(time * 23) + (r.boost > 0 ? 4 : 0), r.boost > 0 && r.crashT <= 0 ? 1 : 0); }
-      if (b.pic) b.setState(r.crashT > 0 ? 'crash' : r.boost > 0 && !(k === 0 && this.zl && this.save.color === 0) ? 'nitro' : r.lean > 0.25 ? 'r' : r.lean < -0.25 ? 'l' : 'c');
+      const bx = r.x - Math.sin(r.h) * 0.8, bz = r.z - Math.cos(r.h) * 0.8;
+      if (this.coast.look.wet > 0.4 && r.v > 10) for (let q = 0; q < 2; q++) this.dust.emit(bx + (Math.random() - 0.5) * 0.3, 0.15, bz + (Math.random() - 0.5) * 0.3, (Math.random() - 0.5) * 1.6, 1 + Math.random() * 1.5, (Math.random() - 0.5) * 1.6, 0.3);
+      if (Math.abs(r.lean) > 0.5 && r.v > 20) { const side = r.lean > 0 ? -0.55 : 0.55; for (let q = 0; q < 2; q++) this.sparks.emit(r.x + Math.cos(r.h) * side, 0.12, r.z - Math.sin(r.h) * side, -Math.sin(r.h) * 6 + (Math.random() - 0.5) * 3, Math.random() * 2, -Math.cos(r.h) * 6 + (Math.random() - 0.5) * 3, 0.28); }
       if (r.off && r.v > 8 && Math.random() < 0.6) this.dust.emit(r.x - Math.sin(r.h) * 1, 0.4, r.z - Math.cos(r.h) * 1, (Math.random() - 0.5) * 2, 1.5, (Math.random() - 0.5) * 2, 0.6);
     });
     this.dust.update(dt);
@@ -966,8 +877,8 @@ class Game {
     const fx = Math.sin(p.h);
     const fz = Math.cos(p.h);
     const portrait = this.cw < this.ch;
-    const back = portrait ? 5.2 : 4.0;
-    const up = portrait ? 2.6 : 2.1;
+    const back = portrait ? 5.0 : 4.2;
+    const up = portrait ? 2.7 : 2.3;
     const want = new THREE.Vector3(p.x - fx * back, up, p.z - fz * back);
     if (!this.cam) this.cam = want.clone();
     this.cam.lerp(want, Math.min(1, dt * 18));
@@ -1048,7 +959,9 @@ class Game {
       this.camera.position.set(p.x + Math.sin(a) * 7, 2.6, p.z + Math.cos(a) * 7);
       this.camera.lookAt(p.x, 1, p.z);
     }
-    this.renderer.render(this.scene, this.camera);
+    const pl = this.race.player;
+    this.coast.update(this.camera, pl, time);
+    this.cine.render(this.scene, this.camera, { sunDir: this.coast.sky.material.uniforms.sunDir.value, blur: this.mode !== 'race' || this.calm ? 0 : pl.boost > 0 ? 0.9 : Math.max(0, pl.v - 34) * 0.016, time });
   }
 
   _adapt(dt) {

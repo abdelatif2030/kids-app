@@ -5,7 +5,7 @@ desert truck race, farm harvester, coastal motorbike.
 
 Rule from the owner: do the FIRST level, check it, then the other levels, each one different.
 
-## Order
+## Order (before videos 9 to 11)
 1. Dune Titans (desert race)
 2. Moto Race (coast road)
 3. Rain Circuit, Coastal Drive, Carnival Race (cars)
@@ -32,6 +32,45 @@ Rule from the owner: do the FIRST level, check it, then the other levels, each o
 | Night-market delivery on a scooter (lanterns, wet road, rain, 3 lanes) | the closest lane runner (check fizz_runner) |
 | Superbike by a volcano (real bike, rider leaning, knee sparks, rain) | one more look and these effects in Moto Race |
 | Mine cart in a flooded temple (instanced jungle, mirror floor, torches, moonbeams) | Ball Scoop |
+
+## Videos 9 to 11 (same day): three new games
+| Video | New game |
+|---|---|
+| Steam train on a trestle in a snowy valley (11 steps) | «قطار التلج» (the owner's words «لعبة الجدار» were read as a dictation slip for «القطار»; to confirm) |
+| Off-road luxury SUV, mud forest then snow (12 steps) | «مغامرة الطين والتلج», with a choice of cars |
+| Marsh boat race (12 words) and the canyon boat race (video 1) | «سباق مراكب النيل» |
+
+No real car makes, names or badges (the owner asked for Mercedes): store rejection and legal claims, and the owner's
+own programme rule. Our own shapes and names: a boxy luxury jeep, a sporty SUV, a sedan, a low sports car.
+
+## Build prompts (one effect at a time, per game)
+
+### «قطار التلج»
+1. Model a steam locomotive from shapes: boiler with brass bands, cab with lit windows, funnel, dome, spoked driving
+   wheels joined by rods, cow-catcher, headlamp; tender and wagons with logs and coal.
+2. A wooden trestle bridge: bents with cross braces under a curved track, rails and sleepers.
+3. A valley: displaced ground, mountains, thousands of instanced fir trees.
+4. Physical materials: black iron, red paint, brass, wet wood.
+5. One soft shadow following the engine. 6. Sky-lit reflections.
+7. Snow settles on flat surfaces only (slope mask). 8. Haze in the valley and the headlamp's beam.
+9. Smoke as soft growing puffs, never balls. 10. A snow storm of small flakes.
+11. Set piece: the bridge breaks away behind the train.
+Play: hold to speed up, let go to slow; slow down for curves; stop at stations to load; six valleys.
+
+### «مغامرة الطين والتلج»
+1. Cars with real panels, arches, spare wheel, roof rack, lamps, plates with our own letters.
+2. Mud and snow ground from noise: wet and dry patches, ruts. 3. Normal maps in the grooves.
+4. Wet road shines, tyres stay matte. 5. Contact shadow under every wheel. 6. Real sky light.
+7. Soft branch shadows. 8. Puddles that mirror the sky. 9. Spray from each wheel. 10. Light glowing in the snow.
+11. Sun beams through trees. 12. Motion blur at the edges, warm highlights and cool shadows.
+Play: steer and drive the trail, splash, collect, reach camp; car choice and paint; six trails (mud to snow).
+
+### «سباق مراكب النيل»
+1. Boats with hull, planks, outboard motor, canopy and a number. 2. Water from moving noise waves.
+3. Small ripples (normal map), glints (roughness). 4. Shade among the reeds. 5. Sunset sky.
+6. Palm shadows on the water. 7. The sky mirrored in the water. 8. Papyrus that glows against the sun.
+9. Spray and a foam wake. 10. Sun shafts. 11. Motion blur. 12. Film colour.
+Levels: papyrus marsh, Nile by the palms, Aswan granite islands, desert canyon, night with lanterns, cup.
 
 ## Phones (lesson from the air race)
 Every effect has a light setting. Measure triangles and draw calls on each game before and after.
