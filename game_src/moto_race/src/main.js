@@ -230,14 +230,14 @@ class Game {
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.wrapS = THREE.MirroredRepeatWrapping;
       tex.repeat.set(2, 0.66); // 2 mirrored copies around the ring; keep the top 66% (the road part of the picture is cut off)
-      tex.offset.set(0, 0.34);
+      tex.offset.set(0.6, 0.34); // straight ahead shows the landmark, not a corner of the painting
     }
     if (!tex) return null;
-    const g = new THREE.CylinderGeometry(780, 780, 330, 48, 1, true);
+    const g = new THREE.CylinderGeometry(780, 780, 720, 48, 1, true);
     const mt = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false });
     if (tint !== null) mt.color.set(tint); // Sweep C: rematch grade (the painting file is never touched)
     const cyl = new THREE.Mesh(g, mt);
-    cyl.position.set(cx, 150, cz);
+    cyl.position.set(cx, 154, cz); // the painting's horizon sits just above the road's
     cyl.renderOrder = -10;
     return cyl;
   }
@@ -384,6 +384,9 @@ class Game {
     }
     this.coast?.dispose();
     this.coast = buildCoast(this.renderer, s, tr, roundIndex, { cx, cz, lite: this.quality.lite, sideOut, tint: rl });
+    // the painted place (sea and citadel, red mountains, the bridges...) all along the horizon
+    const far = this._panorama(roundIndex, cx, cz, rl ? rl.panoTint : [0xffd8bc, 0xffffff, 0x8c96d8, 0xffe8cc, 0xffc8b4, 0x7080b8][roundIndex]);
+    if (far) { far.rotation.y = pointAt(tr, 0, 0).a; far.userData.keep = true; far.userData.dynamic = true; s.add(far); }
     this.cine?.dispose();
     this.cine = makeCine(this.renderer, { lite: this.quality.lite, ...this.coast.look.grade });
     bakeStatic(deco, { chunk: 90 }); s.add(deco);
@@ -711,7 +714,7 @@ class Game {
       steer: h('div', { class: 'mr-steer' }, h('i')),
       lights: h('div', { class: 'mr-lights' }, [0, 1, 2, 3, 4].map(() => h('i'))),
       tag: h('div', { class: 'mr-tag' }),
-      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex])), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}${this.rematchMode ? ` · ↻ ${t('rematch')}` : ''}`), h('i')),
+      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex])), h('small', { dir: 'ltr', style: 'display:block;font-size:52%;opacity:.85;font-weight:700' }, getLang() === 'en' ? ROUNDS[this.roundIndex].ar : ROUNDS[this.roundIndex].en), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}${this.rematchMode ? ` · ↻ ${t('rematch')}` : ''}`), h('i')),
     };
     this.hud.speedo.style.borderColor = this.paintHex || '#ff6a3a'; // the livery accent rides along in the HUD
     this.mmCtx = mini.getContext('2d');
