@@ -5,6 +5,7 @@
 // Lambert materials keep phones fast. All sizes, hitbox-relevant proportions and proportions match the
 // original models exactly; only colours, shapes' identity and names changed in the Batch E reskin.
 import * as THREE from 'three';
+import { paintFloor } from './floors.js';
 
 const cache = new Map();
 export function mat(color, emissive = 0, ei = 1) {
@@ -395,53 +396,11 @@ export function makeFelucca() {
   return g;
 }
 
-/** The round arena floor with sandstone tiles and a great sun disc in the middle (painted on a canvas). */
-export function templeFloorTexture(night) {
+/** The round arena floor of one stage, painted on a canvas (see floors.js). */
+export function templeFloorTexture(night, look) {
   const c = document.createElement('canvas');
   c.width = c.height = 1024;
-  const g = c.getContext('2d');
-  g.fillStyle = night ? '#6a6058' : '#8a7458';
-  g.fillRect(0, 0, 1024, 1024);
-  // tiles
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      const off = y % 2 ? 32 : 0;
-      const sh = ((x * 7 + y * 13) % 5) * 5;
-      g.fillStyle = night ? `rgb(${118 + sh},${108 + sh},${96 + sh})` : `rgb(${178 + sh},${152 + sh},${112 + sh})`; // warm sandstone
-      g.fillRect(x * 64 + off + 2, y * 64 + 2, 60, 60);
-    }
-  }
-  // the ring and the sun disc
-  g.strokeStyle = night ? '#14586a' : '#1f8a8a';
-  g.lineWidth = 26;
-  g.beginPath();
-  g.arc(512, 512, 250, 0, Math.PI * 2);
-  g.stroke();
-  // rays
-  g.fillStyle = night ? '#c89838' : '#e8a83a';
-  for (let i = 0; i < 12; i++) {
-    g.save();
-    g.translate(512, 512);
-    g.rotate((i * Math.PI * 2) / 12);
-    g.beginPath();
-    g.moveTo(-26, -120);
-    g.lineTo(26, -120);
-    g.lineTo(0, -215);
-    g.closePath();
-    g.fill();
-    g.restore();
-  }
-  g.fillStyle = '#ffd25a';
-  g.strokeStyle = night ? '#8a6a20' : '#b07818';
-  g.lineWidth = 10;
-  g.beginPath();
-  g.arc(512, 512, 118, 0, Math.PI * 2);
-  g.fill();
-  g.stroke();
-  g.fillStyle = '#fff3c8';
-  g.beginPath();
-  g.arc(512, 512, 62, 0, Math.PI * 2);
-  g.fill();
+  paintFloor(c.getContext('2d'), look, night);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;

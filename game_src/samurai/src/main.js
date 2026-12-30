@@ -8,6 +8,7 @@
 // NOTE: the old painted cut-outs in art/ (hero/slash/dash/win/ninja_*/oni.webp) depict the previous samurai /
 // ninja / oni identity, so they are no longer loaded; the files stay on disk untouched for the owner to decide.
 import { mottle, grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
+import { floorLook } from './floors.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
@@ -244,11 +245,11 @@ class Game {
     const sun = new THREE.DirectionalLight(mood.sun[0], mood.sun[1]);
     sun.position.set(-8, 20, 10);
     s.add(sun);
-    const sand = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ color: mood.night ? 0x5a5248 : 0xdfb87c, map: mottle(20, 20, { base: 225, vary: 90, speck: 60 }) }));
+    const sand = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ color: floorLook(stageIndex).around, map: mottle(20, 20, { base: 225, vary: 90, speck: 60 }) }));
     sand.rotation.x = -Math.PI / 2;
     sand.position.y = -0.02;
     s.add(sand);
-    const floor = new THREE.Mesh(new THREE.CircleGeometry(ARENA + 0.4, 64), new THREE.MeshLambertMaterial({ map: templeFloorTexture(mood.night) }));
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(ARENA + 0.4, 64), new THREE.MeshLambertMaterial({ map: templeFloorTexture(mood.night, floorLook(stageIndex)) }));
     floor.rotation.x = -Math.PI / 2;
     s.add(floor);
     this._grounds(s, stageIndex, mood.night);
