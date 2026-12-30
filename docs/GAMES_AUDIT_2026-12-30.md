@@ -18,4 +18,4 @@ DONE 2026-12-30: the desert canyon river now matches it: clear green water over 
 ## Racing games (videos 0608 city night, 0609 desert rally)
 DONE 2026-12-30: rain_circuit grandstands stood reversed over the road, and a crashing car slid into them with the camera (also dune_titans, moto_race: the barriers now hold while tumbling).
 DONE 2026-12-30: dune_titans has two water crossings with spray (the flag was already there).
-Still missing: a night neon city street for one racer.
+DONE 2026-12-30: sunset_highway stage 3 is now «ليل القاهرة», a wet neon street with lit buildings, Arabic shop signs, mirrored light and rain.

@@ -11,7 +11,7 @@ export const LANES = [-4.5, -1.5, 1.5, 4.5];
 export const STAGES = [
   { id: 1, ar: 'شلالات الريان', en: 'Rayan Waterfalls', dist: 4800, time: 225, traffic: 1.0, rival: 35.7, trucks: 0.28, cones: 0, gentle: 6 },
   { id: 2, ar: 'جبال السخنة', en: 'Sokhna Mountains', dist: 5800, time: 262, traffic: 1.2, rival: 36.3, trucks: 0.32, cones: 0, gentle: 11 },
-  { id: 3, ar: 'ليل العلمين', en: 'Alamein Night', dist: 6800, time: 300, traffic: 1.4, rival: 36.9, trucks: 0.36, cones: 0.5, gentle: 18 },
+  { id: 3, ar: 'ليل القاهرة', en: 'Cairo Night', dist: 6800, time: 300, traffic: 1.4, rival: 36.9, trucks: 0.36, cones: 0.5, gentle: 18 },
   { id: 4, ar: 'الصحرا البيضا', en: 'White Desert', dist: 7800, time: 335, traffic: 1.55, rival: 37.4, trucks: 0.40, cones: 0.8, gentle: 34 },
   { id: 5, ar: 'فنار بورسعيد', en: 'Port Said Light', dist: 8800, time: 372, traffic: 1.6, rival: 37.8, trucks: 0.42, cones: 1, gentle: 52 },
   { id: 6, ar: 'بحيرات الجونة', en: 'Gouna Lagoons', dist: 9800, time: 408, traffic: 1.7, rival: 38.2, trucks: 0.44, cones: 1, gentle: 58 },

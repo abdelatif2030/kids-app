@@ -779,6 +779,54 @@ class Game {
   /** The level's painted backdrop (art/pano<N>.webp): a mirrored ring that follows the camera.
    *  Season 2 adds NO new image files: its stages reuse a Season-1 pano (theme.pano) with a
    *  per-stage colour tint (theme.panoTint) so each place still reads as its own world. */
+  /** The night street of the reference film: lit buildings, neon shop signs, the wet road mirroring them, rain. */
+  _city(zp, dt) {
+    const GAP = 20, N = 14;
+    if (!this.cityGroup) {
+      this.cityGroup = new THREE.Group(); this.scene.add(this.cityGroup);
+      const canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d')); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; };
+      const faces = [0, 1, 2].map((v) => canvas(64, 160, (g) => {
+        g.fillStyle = ['#1a1c2c', '#241a26', '#172230'][v]; g.fillRect(0, 0, 64, 160);
+        for (let y = 6; y < 150; y += 11) for (let x = 5; x < 58; x += 12) if (((x * 7 + y * 13 + v * 29) % 11) < 5) { g.fillStyle = ['#ffd98a', '#ffe9c0', '#9ad8ff'][(x + y + v) % 3]; g.fillRect(x, y, 7, 6); }
+      }));
+      const signs = [['كشري', '#ff4aa8'], ['عصير قصب', '#4affc0'], ['مطعم', '#ffb02a'], ['مكتبة', '#4ac8ff'], ['حلواني', '#ff6a4a'], ['لعب أطفال', '#c88aff']].map(([word, color]) => ({ color, tex: canvas(256, 96, (g) => {
+        g.fillStyle = '#0c0c18'; g.fillRect(0, 0, 256, 96); g.strokeStyle = color; g.lineWidth = 6; g.strokeRect(6, 6, 244, 84);
+        g.shadowColor = color; g.shadowBlur = 18; g.fillStyle = color; g.font = '900 46px Tajawal, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.direction = 'rtl'; g.fillText(word, 128, 50); g.fillText(word, 128, 50);
+      }) }));
+      const streak = canvas(32, 128, (g) => { const k = g.createLinearGradient(0, 0, 0, 128); k.addColorStop(0, 'rgba(255,255,255,0)'); k.addColorStop(0.5, 'rgba(255,255,255,.95)'); k.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = k; for (let x = 4; x < 30; x += 7) g.fillRect(x, 0, 3, 128); });
+      const box = new THREE.BoxGeometry(1, 1, 1), plane = new THREE.PlaneGeometry(1, 1);
+      const walls = faces.map((map) => new THREE.MeshBasicMaterial({ map }));
+      const signMats = signs.map((s) => new THREE.MeshBasicMaterial({ map: s.tex, side: THREE.DoubleSide, fog: false }));
+      const wetMats = signs.map((s) => new THREE.MeshBasicMaterial({ map: streak, color: s.color, transparent: true, opacity: 0.42, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide }));
+      this.blocks = [];
+      for (let i = 0; i < N; i++) for (const side of [-1, 1]) {
+        const k = i * 2 + (side > 0 ? 1 : 0), tall = 16 + ((k * 7) % 5) * 5;
+        const b = new THREE.Mesh(box, walls[k % 3]); b.scale.set(9, tall, GAP - 2);
+        const sign = new THREE.Mesh(plane, signMats[k % 6]); sign.scale.set(6.4, 2.4, 1);
+        const wet = new THREE.Mesh(plane, wetMats[k % 6]); wet.rotation.order = 'YXZ'; wet.rotation.x = -Math.PI / 2; wet.scale.set(3.2, GAP * 0.8, 1);
+        this.cityGroup.add(b, sign, wet);
+        this.blocks.push({ i, side, b, sign, wet, tall, high: 4.6 + (k % 3) * 1.7 });
+      }
+      const n = this.lite ? 220 : 500, pos = new Float32Array(n * 6);
+      for (let i = 0; i < n; i++) { const x = (Math.random() - 0.5) * 40, y = Math.random() * 18, z = Math.random() * 70 - 10; pos.set([x, y, z, x, y - 0.7, z], i * 6); }
+      const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      this.rainFall = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xb8ccff, transparent: true, opacity: 0.38 }));
+      this.rainFall.frustumCulled = false; this.cityGroup.add(this.rainFall);
+    }
+    const first = Math.floor(zp / GAP) - 1;
+    for (const o of this.blocks) {
+      // each building keeps its place in the world: the ones passed move to the far end
+      const slot = first + ((((o.i - first) % N) + N) % N), z = slot * GAP + (o.side > 0 ? GAP / 2 : 0), x = -bend(z), turn = -Math.atan(bendSlope(z));
+      o.b.position.set(x + o.side * (HALF + 9.5), o.tall / 2 - 0.2, z); o.b.rotation.y = turn;
+      o.sign.position.set(x + o.side * (HALF + 4.6), o.high, z); o.sign.rotation.y = Math.PI + turn + o.side * 0.35;
+      o.wet.position.set(x + o.side * (HALF - 1.6), 0.07, z); o.wet.rotation.y = turn;
+    }
+    const a = this.rainFall.geometry.attributes.position;
+    for (let i = 0; i < a.count; i += 2) { let y = a.getY(i) - dt * 26; if (y < 0) y += 18; a.setY(i, y); a.setY(i + 1, y - 0.7); }
+    a.needsUpdate = true;
+    this.rainFall.position.set(this.camera.position.x, 0, this.camera.position.z);
+  }
+
   _pano(stage, panoFile = stage + 1, tint = 0xffffff, motif = null) {
     if (this.panoMesh) { this.scene.remove(this.panoMesh); this.panoMesh.material.map.dispose(); this.panoMesh.material.dispose(); this.panoMesh = null; }
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(560, 560, 300, 48, 1, true), new THREE.MeshBasicMaterial({ color: tint, side: THREE.BackSide, fog: false, depthWrite: false }));
@@ -817,7 +865,7 @@ class Game {
     const THEMES = [
       { sky: 0xff9a5a, fog: 0xffb888, sea: 0x2a7a9a, hemi: 0xffd0a0, hemiI: 1.5, sun: 0xffa060, disc: 0xfff0c0, discY: 45, pano: 1, boats: true, lighthouse: true },
       { sky: 0xe86a4a, fog: 0xe09a7a, sea: 0x2a6a8a, hemi: 0xffc098, hemiI: 1.35, sun: 0xff8a50, disc: 0xffdf9e, discY: 30, pano: 2, boats: true, lighthouse: true },
-      { sky: 0x141a3a, fog: 0x141a3a, sea: 0x1a3a6a, hemi: 0x6a7ad8, hemiI: 1.1, sun: 0x8a9aff, disc: 0xe8f0ff, discY: 90, night: true, pano: 3, boats: true, lighthouse: true },
+      { sky: 0x141a3a, fog: 0x141a3a, sea: 0x1a3a6a, hemi: 0x6a7ad8, hemiI: 1.1, sun: 0x8a9aff, disc: 0xe8f0ff, discY: 90, night: true, city: true },
       { sky: 0xbfd9e8, fog: 0xe8e0cc, sea: 0xe8dcc0, hemi: 0xfff2d8, hemiI: 1.6, sun: 0xffdf9e, disc: 0xfff6da, discY: 62, desert: true, pano: 4 },
       { sky: 0x7a5a9a, fog: 0x9a7ab0, sea: 0x2a5a8a, hemi: 0xd8b0e8, hemiI: 1.3, sun: 0xd88ad8, disc: 0xffc8e8, discY: 26, pano: 5, boats: true, lighthouse: true },
       { sky: 0x6ad0c8, fog: 0xa8e0d0, sea: 0x1fa8b8, hemi: 0xffe0b0, hemiI: 1.55, sun: 0xffa060, disc: 0xfff0c0, discY: 40, pano: 6, boats: true, lighthouse: true },
@@ -830,6 +878,11 @@ class Game {
     ];
     const t = THEMES[stage] || THEMES[0];
     this._pano(stage, t.pano || stage + 1, t.panoTint || 0xffffff, (STAGES[stage] && STAGES[stage].motif) || null);
+    this.cityOn = !!t.city;
+    if (t.city && this.panoMesh) { this.scene.remove(this.panoMesh); this.panoMesh = null; } // a street, not a seaside picture
+    this.sea.visible = !t.city;
+    this.sunDisc.visible = !t.city;
+    if (this.cityGroup) this.cityGroup.visible = this.cityOn;
     this.scene.background = new THREE.Color(t.sky);
     this.scene.fog = new THREE.Fog(t.fog, 80, 380);
     this.hemi.color.set(t.hemi);
@@ -838,9 +891,9 @@ class Game {
     this.sunDisc.material.color.set(t.disc);
     this.sunDisc.position.y = t.discY;
     this.sea.material = M(t.sea);
-    if (this.stars) this.stars.visible = !!t.night;
+    if (this.stars) this.stars.visible = !!t.night && !t.city;
     this.rocksOn = !!t.desert || !!t.rocks;
-    this.palmsOn = !t.desert;
+    this.palmsOn = !t.desert && !t.city;
     this.boatsOn = !!t.boats;
     this.lighthouseOn = !!t.lighthouse;
     this.templesOn = !!t.temples;
@@ -1371,6 +1424,7 @@ class Game {
       u.pl.rotation.z = flap; u.pr.rotation.z = -flap;
     }
     this.sea.position.set(-bend(zp) + 330, -0.6, zp);
+    if (this.cityOn) this._city(zp, dt);
     this.sunDisc.position.set(-bend(zp + 500) * 0.3, this.sunDisc.position.y, zp + 560);
     if (this.archMesh) { // the next checkpoint arch waits at the charge line; a golden twin marks the finish
       const az = r ? r.nextCharge : zp + 400;
