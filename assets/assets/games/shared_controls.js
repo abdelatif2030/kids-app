@@ -23,6 +23,8 @@
     + '[data-sk="back"]{background-image:url(' + kit + 'back.webp) !important}[data-sk="on"]{background-image:url(' + kit + 'sound_on.webp) !important}'
     + '[data-sk="off"]{background-image:url(' + kit + 'sound_off.webp) !important}[data-sk="pause"]{background-image:url(' + kit + 'pause.webp) !important}';
   st.textContent += '.rk-menu [data-sk="on"]:not([data-rk-own]),.rk-menu [data-sk="off"]:not([data-rk-own]){position:fixed !important;top:10px !important;left:10px !important;bottom:auto !important;right:auto !important;transform:none !important;z-index:50}';
+  // long menu lists scroll with a slim see-through bar, never the wide white one
+  st.textContent += '#game *,[class$="-panel"],[class*="-panel "]{scrollbar-width:thin;scrollbar-color:rgba(150,110,70,.55) transparent}';
   document.head.appendChild(st);
   var BACK = /^(←|→|⬅|➡|⬅️|➡️|◀|▶️?|‹|›|خروج|رجوع|exit|back|✕|✖|✖️|❌)$/i, SND = /^(🔊|🔇|🔈|🔉|🔔|🔕)$/, PAU = /^(⏸|⏸️|II|❚❚|‖)$/;
   function kind(b) {
@@ -35,6 +37,8 @@
     if (PAU.test(t) || /^(pause|paused|إيقاف)$/i.test(a)) return 'pause';
     // an arrow low on the screen moves the player (fox family, dressing-up): only one near the top means "back"
     if (/^(←|→|⬅|➡|⬅️|➡️|◀|▶️?|‹|›)$/.test(t) && !/^(exit|back|رجوع|خروج)$/i.test(a) && b.getBoundingClientRect().top > window.innerHeight * 0.4) return null;
+    // a written «خروج / رجوع» inside a menu card stays a written button: turned into an arrow it lands on its neighbours
+    if (/^(خروج|رجوع|exit|back)$/i.test(t) && b.closest('[class*="-menu"],[class*="-panel"],[class*="-card"]')) return null;
     if (BACK.test(t) || /^(exit|back|رجوع|خروج)$/i.test(a)) return 'back';
     return null;
   }
@@ -123,7 +127,7 @@
   var NO_BUTTON = ['alien_sky', 'archer_bridge', 'ball_scoop', 'castaway_raft', 'chomp_maze', 'creator_tycoon', 'gem_quarry',
     'hamster_warrior', 'honey_farm', 'hot_spring', 'ice_dragon', 'mars_farm', 'pearl_divers', 'rhino_summit', 'sky_jumper',
     'squad_shooter', 'viking_sling', 'winter_camp'];
-  var game = location.pathname.split('/').slice(-2, -1)[0];
+  var game = location.pathname.split('/').slice(-2, -1)[0]; // inside the web app there is no game folder in the address
   if (NO_BUTTON.indexOf(game) < 0) return;
   var KEY = 'rk_muted_' + game, muted = false, contexts = [], loops = [];
   try { muted = localStorage.getItem(KEY) === '1'; } catch (e) { /* private mode: sound on */ }

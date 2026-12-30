@@ -24,3 +24,6 @@
 /* the garage is a long list: a plain cream board, so nothing spills over a painted frame */
 .hf-panel.hf-garage{background:#fff7e6 !important;border:calc(var(--u)*.8) solid #c98a3a !important;box-shadow:0 calc(var(--u)*1.2) 0 #a8692a !important;padding:calc(var(--u)*3) calc(var(--u)*3) calc(var(--u)*5) !important;margin:0 auto}
 .hf-garage .hf-grid{align-self:stretch}
+.hf-land .hf-panel:has(.hf-map){padding:calc(var(--u)*7) calc(var(--u)*8) calc(var(--u)*5) !important;gap:calc(var(--u)*.4)}
+.hf-land .hf-panel:has(.hf-map) .hf-map{gap:calc(var(--u)*4) calc(var(--u)*2.4)}
+.hf-land .hf-panel:has(.hf-map) .hf-btn{margin-top:0 !important}

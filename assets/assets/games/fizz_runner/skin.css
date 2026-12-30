@@ -13,3 +13,11 @@
 
 /* short landscape screens: less frame padding, buttons side by side, so the whole menu fits */
 @media (max-height:480px) and (orientation:landscape){.fz-card{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*6) !important;gap:calc(var(--u)*.9) calc(var(--u)*2.5) !important}.fz-card>.fz-btn{min-width:calc(var(--u)*38)}.fz-logo{margin-top:calc(var(--u)*-3) !important}}
+
+/* the place picker: eight cards need the whole width, so this one panel drops the narrow frame */
+.fz-root .fz-card.fz-levels{width:min(94%,760px) !important;max-width:94% !important;max-height:96% !important;overflow-y:auto;background:linear-gradient(180deg,#2a4aa8,#182c6c) !important;border:4px solid #ffd23a !important;border-image:none !important;border-radius:22px !important;padding:12px !important;gap:8px}
+.fz-root .fz-levels .fz-title{margin:0 !important;padding:0 !important}
+.fz-root .fz-levels .fz-grid{width:100%;grid-template-columns:repeat(2,1fr) !important;gap:8px !important}
+.fz-root .fz-levels .fz-env{min-height:96px !important;height:auto !important;justify-content:flex-end;padding:6px 4px !important;line-height:1.25}
+.fz-root .fz-levels .fz-btn{flex:none}
+@media (orientation:landscape){.fz-root .fz-levels .fz-grid{grid-template-columns:repeat(4,1fr) !important}.fz-root .fz-levels .fz-env{min-height:88px !important}}

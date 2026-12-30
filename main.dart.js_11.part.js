@@ -3,7 +3,7 @@ $__dart_deferred_initializers__.current=function(a,b,c,$){var J,B,D,A={
 la(d,e){var x=null,w=d.ah(y.q).f
 w.iB()
 w.fz(B.fU(x,x,x,x,D.DD,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bX,x,x,x,x,x,x,x,x,x,x))},
-D9:function D9(d,e,f){this.c=d
+Da:function Da(d,e,f){this.c=d
 this.d=e
 this.a=f},
 cBq(d){var x,w,v,u,t,s,r=B.ar(d.h(0,"i")),q=B.ar(d.h(0,"f")),p=B.ar(d.h(0,"c")),o=B.aa(d.h(0,"n"))
@@ -98,7 +98,7 @@ C=c[36]
 E=c[20]
 F=c[23]
 G=c[19]
-A.D9.prototype={
+A.Da.prototype={
 u(d){var x,w=B.bo("error.title"),v=this.c
 if(v==null)v=B.bo("error.body")
 x=B.bo("action.retry")
@@ -108,10 +108,10 @@ Sv(d,e,f){var x,w=this,v=d==null?w.y:d
 if(e)x=null
 else x=f==null?w.z:f
 return new A.pg(w.a,w.b,w.c,w.d,w.e,w.f,w.r,w.w,w.x,v,x)},
-bcD(d){return this.Sv(null,!1,d)},
-bcm(d){return this.Sv(d,!1,null)},
-bdu(d,e){return this.Sv(d,!1,e)},
-bct(d){return this.Sv(null,d,null)},
+bcF(d){return this.Sv(null,!1,d)},
+bco(d){return this.Sv(d,!1,null)},
+bdw(d,e){return this.Sv(d,!1,e)},
+bcv(d){return this.Sv(null,d,null)},
 cv(){var x,w=this,v=B.C(y.w,y.b)
 v.j(0,"i",w.a)
 v.j(0,"f",w.b)
@@ -157,8 +157,8 @@ return B.c(s.bk("String","family_outbox",D.a1.bL(r,null)),$async$o4)
 case 3:v.a3()
 return B.j(null,w)}})
 return B.k($async$o4,w)},
-V3(d,e,f){return this.bmh(d,e,f)},
-bmh(d,e,f){var x=0,w=B.l(y.f),v,u=this,t,s,r,q
+V3(d,e,f){return this.bmj(d,e,f)},
+bmj(d,e,f){var x=0,w=B.l(y.f),v,u=this,t,s,r,q
 var $async$V3=B.h(function(g,h){if(g===1)return B.i(h,w)
 for(;;)switch(x){case 0:r=B.a([],y.g)
 q=J
@@ -175,8 +175,8 @@ x=1
 break
 case 1:return B.j(v,w)}})
 return B.k($async$V3,w)},
-K1(d,e,f,g,h,i,j){return this.bfV(d,e,f,g,h,i,j)},
-bfV(d,e,f,g,h,i,j){var x=0,w=B.l(y.r),v,u=this,t,s,r,q,p,o,n,m,l
+K1(d,e,f,g,h,i,j){return this.bfX(d,e,f,g,h,i,j)},
+bfX(d,e,f,g,h,i,j){var x=0,w=B.l(y.r),v,u=this,t,s,r,q,p,o,n,m,l
 var $async$K1=B.h(function(k,a0){if(k===1)return B.i(a0,w)
 for(;;)switch(x){case 0:if(i==="voice")throw B.t(C.aq0)
 t=E.cd2(i,d)
@@ -200,8 +200,8 @@ x=1
 break
 case 1:return B.j(v,w)}})
 return B.k($async$K1,w)},
-JT(d){return this.bfa(d)},
-bfa(d){var x=0,w=B.l(y.v),v=this,u
+JT(d){return this.bfc(d)},
+bfc(d){var x=0,w=B.l(y.v),v=this,u
 var $async$JT=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:u=J
 x=2
@@ -211,8 +211,8 @@ x=3
 return B.c(v.o4(),$async$JT)
 case 3:return B.j(null,w)}})
 return B.k($async$JT,w)},
-LL(d){return this.bon(d)},
-bon(d){var x=0,w=B.l(y.v),v,u=this,t,s,r
+LL(d){return this.bop(d)},
+bop(d){var x=0,w=B.l(y.v),v,u=this,t,s,r
 var $async$LL=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:x=3
 return B.c(u.tF(),$async$LL)
@@ -220,13 +220,13 @@ case 3:t=f
 s=J.dc(t)
 r=s.lK(t,new A.aOo(d))
 if(r<0){x=1
-break}s.j(t,r,s.h(t,r).bct(!0))
+break}s.j(t,r,s.h(t,r).bcv(!0))
 x=4
 return B.c(u.o4(),$async$LL)
 case 4:case 1:return B.j(v,w)}})
 return B.k($async$LL,w)},
-LF(d){return this.bnU(d)},
-bnU(d){var x=0,w=B.l(y.v),v=this,u
+LF(d){return this.bnW(d)},
+bnW(d){var x=0,w=B.l(y.v),v=this,u
 var $async$LF=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:u=J
 x=2
@@ -237,8 +237,8 @@ return B.c(v.o4(),$async$LF)
 case 3:return B.j(null,w)}})
 return B.k($async$LF,w)},
 oL(d){var x=null
-return this.bgH(d)},
-bgH(a5){var x=0,w=B.l(y.e),v,u=2,t=[],s=[],r=this,q,p,o,n,m,l,k,j,i,h,g,f,e,d,a0,a1,a2,a3,a4
+return this.bgJ(d)},
+bgJ(a5){var x=0,w=B.l(y.e),v,u=2,t=[],s=[],r=this,q,p,o,n,m,l,k,j,i,h,g,f,e,d,a0,a1,a2,a3,a4
 var $async$oL=B.h(function(a6,a7){if(a6===1){t.push(a7)
 x=u}for(;;)switch(x){case 0:a3=null
 if(r.b){v=0
@@ -261,7 +261,7 @@ break}m=J.c7M(p,new A.aOk(n))
 if(m<0){x=8
 break}x=o-n.x>6048e5?10:11
 break
-case 10:J.dq(p,m,n.bcD("too old"))
+case 10:J.dr(p,m,n.bcF("too old"))
 x=12
 return B.c(r.o4(),$async$oL)
 case 12:x=8
@@ -291,12 +291,12 @@ k=J.c7M(p,new A.aOm(n))
 if(k<0){x=8
 break}x=l.b?22:23
 break
-case 22:J.dq(p,k,J.L(p,k).bcm(J.L(p,k).y+1))
+case 22:J.dr(p,k,J.L(p,k).bco(J.L(p,k).y+1))
 x=24
 return B.c(r.o4(),$async$oL)
 case 24:x=9
 break
-case 23:J.dq(p,k,J.L(p,k).bdu(J.L(p,k).y+1,l.a))
+case 23:J.dr(p,k,J.L(p,k).bdw(J.L(p,k).y+1,l.a))
 x=25
 return B.c(r.o4(),$async$oL)
 case 25:x=20
@@ -406,26 +406,26 @@ A.c0Y.prototype={
 $0(){return $.m().a==="ar"?"\u0644\u0645 \u0646\u062a\u062d\u0642\u0642 \u0645\u0646 \u0639\u0645\u0644 \u0635\u0641\u062d\u0629 \u0627\u0644\u0648\u064a\u0628 \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u0628\u0639\u062f \u062a\u062d\u0645\u064a\u0644\u0647\u0627.":"We have not verified that the web page works offline after loading."},
 $S:1};(function installTearOffs(){var x=a._static_1
 x(A,"cOe","cBq",1)})();(function inheritance(){var x=a.inherit,w=a.inheritMany
-x(A.D9,B.S)
+x(A.Da,B.S)
 w(B.P,[A.pg,A.ac_])
 x(A.aei,B.k9)
 w(B.jp,[A.aOj,A.aOo,A.aOn,A.aOk,A.aOl,A.aOm])
 x(A.Ja,B.pT)
 w(B.lg,[A.c0N,A.c0O,A.c0P,A.c0Z,A.c1_,A.c10,A.c11,A.c12,A.c13,A.c14,A.c15,A.c0Q,A.c0R,A.c0S,A.c0T,A.c0U,A.c0V,A.c0W,A.c0X,A.c0Y])})()
-B.nh(b.typeUniverse,JSON.parse('{"D9":{"S":[],"e":[]},"aei":{"ax":[]}}'))
+B.nh(b.typeUniverse,JSON.parse('{"Da":{"S":[],"e":[]},"aei":{"ax":[]}}'))
 var y=(function rtii(){var x=B.a1
 return{k:x("x<an<o,@>>"),g:x("x<pg>"),f:x("E<pg>"),y:x("an<o,@>"),r:x("pg"),w:x("o"),q:x("uL"),b:x("@"),e:x("v"),v:x("~")}})();(function constants(){var x=a.makeConstList
 C.wX=new A.Ja(0,"offline")
 C.FI=new A.Ja(1,"partial")
 C.pw=new A.Ja(2,"online")
 C.a9b=new A.Ja(3,"unverified")
-C.IC=new B.CK(2,"active")
+C.IC=new B.CL(2,"active")
 C.Jv=new B.a8(16,12,16,12)
 C.aq0=new E.jt("voice messages are not queued",!1)
 C.aq1=new E.jt("too many messages are waiting",!1)
 C.KZ=new B.a9(983339,"MaterialIcons",!1)
 C.Sx=x([],y.g)
 C.a52=new B.F(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
-x($,"cRq","BX",()=>new A.aei($.ad()))
+x($,"cRq","BY",()=>new A.aei($.ad()))
 x($,"cXp","ced",()=>B.a([A.ve("games",new A.c0N(),C.wX,new A.c0O(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.ve("letters",new A.c0P(),C.FI,new A.c0Z(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.ve("stories",new A.c1_(),C.FI,new A.c10(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.ve("studio",new A.c11(),C.wX,new A.c12(),"lib/studio: FamilyGallery in shared_preferences"),A.ve("parent",new A.c13(),C.wX,new A.c14(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.ve("videos",new A.c15(),C.pw,new A.c0Q(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.ve("chat",new A.c0R(),C.pw,new A.c0S(),"lib/family/firebase_family_repository.dart (Firestore)"),A.ve("calls",new A.c0T(),C.pw,new A.c0U(),"lib/family/call_*: WebRTC + Firestore signalling"),A.ve("teachers",new A.c0V(),C.pw,new A.c0W(),"lib/teachers_*, firebase_repository.dart"),A.ve("web",new A.c0X(),C.a9b,new A.c0Y(),"No service worker offline test performed")],B.a1("x<ac_>")))})()};
-(a=>{a["InwaVhsC38+nqkDyyPKv1ExW1BQ="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["7+uUkbkAuEoPIWp4bhg4mWW0TDg="]=a.current})($__dart_deferred_initializers__);

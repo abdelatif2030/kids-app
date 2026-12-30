@@ -13,3 +13,4 @@
 /* tall phone: the list sits under the racers, not on their faces */
 .sr-root:not(.land) .sr-peaks{top:max(calc(var(--u)*43),calc(100% - var(--u)*105)) !important}
 .sr-root:not(.land) .sr-chips{top:max(calc(var(--u)*53),calc(100% - var(--u)*95)) !important}
+@media (orientation:portrait){.sr-exit{top:max(10px,env(safe-area-inset-top)) !important;bottom:auto !important;left:auto !important;right:10px !important}}
