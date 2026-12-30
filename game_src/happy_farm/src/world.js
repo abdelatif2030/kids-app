@@ -49,6 +49,16 @@ function soilTexture() {
   return t;
 }
 
+/** Where the animal yards stand: two behind the back fence, one on each side. */
+export function paddockSpots(W, D) {
+  return [
+    { kind: 'cows', x: -W * 0.5, z: -D - 6, w: 11, d: 7 },
+    { kind: 'sheep', x: W * 0.45, z: -D - 6, w: 11, d: 7 },
+    { kind: 'hens', x: W + 5.5, z: -D * 0.2, w: 8, d: 8 },
+    { kind: 'sheep', x: -W - 5.5, z: -D * 0.25, w: 8, d: 8 },
+  ];
+}
+
 /** Blue overhead, warm haze at the horizon, a soft sun. */
 function skyDome(sky) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
@@ -251,6 +261,7 @@ export class FarmWorld {
       const rz = (D + 4 + (i % 4) * 2.5) * Math.sin(a);
       const t = makeTree(0.9 + (i % 3) * 0.25, look.leaf, form);
       t.position.set(rx, 0, rz);
+      if (paddockSpots(W, D).some((p) => Math.abs(rx - p.x) < p.w / 2 + 1.5 && Math.abs(rz - p.z) < p.d / 2 + 1.5)) continue;
       this.root.add(t);
     }
     const pond = new THREE.Mesh(new THREE.CircleGeometry(3, 28), new THREE.MeshLambertMaterial({ color: 0x4fb3e8, emissive: 0x1a5a8a, emissiveIntensity: 0.3 }));
@@ -265,7 +276,7 @@ export class FarmWorld {
     const far = new THREE.InstancedMesh(treeGeometry(form, look.leaf ?? (form === 'pine' ? 0x2f5a44 : 0x3f7a30)), vegMaterial, n);
     const tm = new THREE.Matrix4(), tq = new THREE.Quaternion(), tc = new THREE.Color();
     for (let i = 0; i < n; i++) {
-      const row = i % 5, x = ((i * 37.7) % 180) - 90 + (row % 2) * 2, z = -D - 9 - row * 9 - ((i * 13.3) % 4);
+      const row = i % 5, x = ((i * 37.7) % 180) - 90 + (row % 2) * 2, z = -D - 17 - row * 9 - ((i * 13.3) % 4);
       const k = 0.8 + ((i * 7) % 5) * 0.18;
       tq.setFromAxisAngle(up, i * 2.3);
       far.setMatrixAt(i, tm.compose(new THREE.Vector3(x, 0, z), tq, new THREE.Vector3(k, k, k)));
@@ -297,6 +308,7 @@ export class FarmWorld {
     this.windmill.rotation.y = -0.2;
     this.root.add(this.windmill);
 
+    this._paddocks(W, D, look);
     this._meadow(W, D, quality);
 
     // barn, grate and the arrow over it
@@ -353,6 +365,64 @@ export class FarmWorld {
       return o;
     });
     if (!quality.low) this._shadows();
+  }
+
+  /** Animal yards around the farm: cows and calves, sheep and lambs, hens and chicks; ducks on the pond. */
+  _paddocks(W, D, look) {
+    const wood = mat(look.fence), trough = mat(0x7a5030), water = mat(0x5ab8e8, 0x1a5a8a, 0.35), straw = mat(0xd9b860);
+    const boxAt = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); this.root.add(o); return o; };
+    this.roamers = [];
+    let seed = 41; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (const p of paddockSpots(W, D)) {
+      const x0 = p.x - p.w / 2, x1 = p.x + p.w / 2, z0 = p.z - p.d / 2, z1 = p.z + p.d / 2;
+      const ground = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.d), new THREE.MeshLambertMaterial({ color: p.kind === 'hens' ? 0xc8a868 : 0x9a8a52 }));
+      ground.rotation.x = -Math.PI / 2; ground.position.set(p.x, 0.012, p.z); this.root.add(ground);
+      for (const y of [0.45, 0.85]) { for (const z of [z0, z1]) boxAt(p.w, 0.09, 0.08, wood, p.x, y, z); for (const x of [x0, x1]) boxAt(0.08, 0.09, p.d, wood, x, y, p.z); }
+      for (let x = x0; x <= x1 + 0.01; x += p.w / 5) for (const z of [z0, z1]) boxAt(0.15, 1.05, 0.15, wood, x, 0.52, z);
+      for (let z = z0 + p.d / 3; z < z1 - 0.1; z += p.d / 3) for (const x of [x0, x1]) boxAt(0.15, 1.05, 0.15, wood, x, 0.52, z);
+      // water trough, hay and a little shelter with a pitched roof
+      boxAt(1.6, 0.35, 0.6, trough, x0 + 1.3, 0.2, z1 - 0.8); boxAt(1.4, 0.05, 0.42, water, x0 + 1.3, 0.38, z1 - 0.8);
+      const bale = makeHayBale(); bale.position.set(x1 - 0.9, 0, z0 + 0.9); this.root.add(bale);
+      for (const sx of [-1, 1]) for (const sz of [-1, 1]) boxAt(0.14, 1.5, 0.14, trough, x0 + 1.5 + sx * 0.9, 0.75, z0 + 1.2 + sz * 0.6);
+      for (const side of [-1, 1]) { const r = boxAt(2.3, 0.1, 0.95, mat(look.roof), x0 + 1.5, 1.68, z0 + 1.2 + side * 0.42); r.rotation.x = side * 0.42; }
+      const bed = boxAt(1.8, 0.08, 1.2, straw, x0 + 1.5, 0.05, z0 + 1.2); bed.rotation.y = 0.15;
+      const [kind, big, small] = { cows: ['cow', 2, 2], sheep: ['sheep', 3, 3], hens: ['chicken', 4, 6] }[p.kind];
+      for (let i = 0; i < big + small; i++) {
+        const o = makeAnimal(kind);
+        o.scale.setScalar((kind === 'chicken' ? 1.8 : 1.5) * (i >= big ? 0.6 : 1));
+        this.root.add(o);
+        this.roamers.push({ o, cx: p.x + (rnd() - 0.5) * (p.w - 4), cz: p.z + (rnd() - 0.5) * (p.d - 3), r: 0.5 + rnd() * 1.1, w: (0.18 + rnd() * 0.25) * (i >= big ? 1.5 : 1), ph: rnd() * 6.3 });
+      }
+    }
+    // ducks paddling on the pond
+    const white = mat(0xfff8e8, 0x443c20, 0.3), bill = mat(0xff9a20);
+    this.ducks = Array.from({ length: 4 }, (_, i) => {
+      const d = new THREE.Group();
+      const part = (r, m, x, y, sx = 1, sy = 1, sz = 1) => { const b = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), m); b.position.set(x, y, 0); b.scale.set(sx, sy, sz); d.add(b); };
+      part(0.3, white, 0, 0.17, 1.35, 0.8, 1); part(0.16, white, 0.34, 0.45); part(0.08, bill, 0.5, 0.43, 1.5, 0.55, 1.1); part(0.12, white, -0.38, 0.27, 1.3, 0.6, 0.6);
+      for (const sz of [-0.1, 0.1]) { const eye = new THREE.Mesh(new THREE.SphereGeometry(0.028, 6, 5), mat(0x202020)); eye.position.set(0.42, 0.5, sz); d.add(eye); }
+      if (i > 1) d.scale.setScalar(0.62);
+      this.root.add(d);
+      return { o: d, cx: W - 5, cz: -D + 5, r: 0.9 + i * 0.55, ph: i * 1.7, w: 0.25 - i * 0.03 };
+    });
+    this._roam(0);
+  }
+
+  /** Everyone ambles: a slow loop with pauses to graze (head down). */
+  _roam(time) {
+    for (const a of this.roamers || []) {
+      const t = time * a.w + a.ph, step = t + Math.sin(t * 2) * 0.45; // speeds up and nearly stops
+      const x = a.cx + Math.cos(step) * a.r, z = a.cz + Math.sin(step) * a.r * 0.7;
+      const moving = 1 + Math.cos(t * 2) * 0.9;
+      a.o.position.set(x, Math.abs(Math.sin(time * 6 + a.ph)) * 0.05 * moving, z);
+      a.o.rotation.y = -Math.atan2(Math.cos(step) * 0.7, -Math.sin(step));
+      a.o.rotation.z = moving < 0.5 ? -0.16 : 0;
+    }
+    for (const d of this.ducks || []) {
+      const t = time * d.w + d.ph;
+      d.o.position.set(d.cx + Math.cos(t) * d.r * 1.4, 0.02 + Math.sin(time * 2 + d.ph) * 0.02, d.cz + Math.sin(t) * d.r);
+      d.o.rotation.y = -Math.atan2(Math.cos(t), -Math.sin(t) * 1.4);
+    }
   }
 
   /** Moon and glowing lanterns along the fence. */
@@ -463,6 +533,7 @@ export class FarmWorld {
 
   update(dt, time) {
     this.uniforms.uTime.value = time;
+    this._roam(time);
     if (this.windmill) this.windmill.userData.blades.rotation.z = time * 0.6;
     // juicy cut: the crop squashes down and tips over, then becomes stubble
     if (this.falling.length) {
