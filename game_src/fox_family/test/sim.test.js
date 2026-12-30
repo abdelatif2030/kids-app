@@ -142,7 +142,7 @@ test('damaged saves load safely', () => {
   }
 });
 
-test('2026-12-18: eight levels, the new two are longer than level 4 and well formed', () => {
-  assert.equal(LEVELS.length, 8);
+test('2026-12-18: twelve places of Egypt, the later ones are longer than level 4 and well formed', () => {
+  assert.equal(LEVELS.length, 12);
   for (const lv of LEVELS.slice(6)) { assert.ok(lv.lanes.length > LEVELS[3].lanes.length); assert.ok(lv.lanes.startsWith('g') && lv.lanes.endsWith('d')); assert.ok(/^[grwltd]+$/.test(lv.lanes)); }
 });

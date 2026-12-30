@@ -166,7 +166,27 @@ export function makeVehicle(kind, color) {
   };
   const face = (x, y, z) => { for (const s of [-1, 1]) g.add(ball(0.085, lamp, x, y, s * z, 0.6, 1, 1, 10)); g.add(rbox(0.1, 0.11, z * 2 + 0.26, chrome, x - 0.01, y - 0.17, 0, 0.05)); };
   const back = (x, y, z) => { for (const s of [-1, 1]) g.add(ball(0.06, tail, x, y, s * z, 0.6, 1, 1, 8)); };
-  if (kind === 'tractor') {
+  if (kind === 'toktok') {
+    g.add(rbox(1.0, 0.36, 0.68, paint, -0.12, 0.44, 0, 0.16));
+    g.add(rbox(0.34, 0.3, 0.3, paint, 0.56, 0.42, 0, 0.12));
+    g.add(rbox(0.7, 0.42, 0.64, glass, -0.18, 0.82, 0, 0.12));
+    for (const [x, z] of [[-0.55, -0.31], [-0.55, 0.31], [0.18, -0.31], [0.18, 0.31]]) g.add(box(0.05, 0.48, 0.05, dark, x, 0.84, z));
+    g.add(rbox(0.96, 0.13, 0.74, mat(0x20202a), -0.18, 1.12, 0, 0.06));
+    g.add(rbox(0.5, 0.05, 0.76, mat(0xffd23a), -0.18, 1.2, 0, 0.02));
+    face(0.72, 0.5, 0.09); back(-0.63, 0.48, 0.22);
+    wheel(0.58, 0, 0.2); for (const z of [-0.36, 0.36]) wheel(-0.44, z, 0.2);
+  } else if (kind === 'cart') {
+    // a donkey pulling a painted cart full of fruit
+    const hide = mat(0x9a8a82), muzzle = mat(0xeae0d8);
+    g.add(rbox(0.62, 0.34, 0.32, hide, 0.45, 0.62, 0, 0.16));
+    for (const x of [0.24, 0.66]) for (const z of [-0.1, 0.1]) g.add(cyl(0.045, 0.04, 0.46, hide, x, 0.23, z, 7));
+    g.add(rbox(0.22, 0.42, 0.2, hide, 0.74, 0.86, 0, 0.09)); g.add(rbox(0.32, 0.2, 0.22, hide, 0.88, 1.06, 0, 0.1)); g.add(rbox(0.14, 0.15, 0.19, muzzle, 1.04, 1.02, 0, 0.06));
+    for (const z of [-0.08, 0.08]) { g.add(rbox(0.07, 0.3, 0.06, hide, 0.8, 1.3, z, 0.03)); g.add(ball(0.028, dark, 0.95, 1.13, z * 1.4, 1, 1, 1, 6)); }
+    g.add(rbox(0.86, 0.14, 0.72, mat(0x9a6a32), -0.36, 0.5, 0, 0.05));
+    for (const z of [-0.34, 0.34]) g.add(rbox(0.86, 0.2, 0.07, paint, -0.36, 0.66, z, 0.03));
+    for (let i = 0; i < 8; i++) g.add(ball(0.12, paintMat(i % 3 ? 0xf29a1e : 0x6ab83a), -0.64 + (i % 4) * 0.19, 0.68 + (i > 3 ? 0.1 : 0), i % 2 ? 0.12 : -0.12, 1, 1, 1, 8));
+    for (const z of [-0.44, 0.44]) wheel(-0.42, z, 0.27);
+  } else if (kind === 'tractor') {
     g.add(rbox(0.95, 0.45, 0.62, paint, 0.2, 0.58, 0, 0.18));
     g.add(rbox(0.56, 0.6, 0.66, glass, -0.3, 1.02, 0, 0.1));
     for (const [x, z] of [[-0.55, -0.3], [-0.55, 0.3], [-0.05, -0.3], [-0.05, 0.3]]) g.add(box(0.06, 0.62, 0.06, paint, x, 1.02, z));
@@ -222,6 +242,17 @@ export function makeTrain() {
 
 export function makeLog(len, kind) {
   if (kind === 'floe') return box(len, 0.25, 0.9, mat(0xf2f8ff), 0, 0.05, 0);
+  if (kind === 'boat') {
+    // a flat painted river boat, wide enough for a whole family of foxes
+    const g = new THREE.Group();
+    const rb = (w, h, d, m, x, y, z, r) => { const o = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, r), m); o.position.set(x, y, z); g.add(o); };
+    const hull = [0xd8483a, 0x2a8ac8, 0x2a9a6a][Math.floor(len * 10) % 3];
+    rb(len, 0.3, 0.94, paintMat(hull), 0, 0.02, 0, 0.14);
+    rb(len - 0.3, 0.08, 0.74, mat(0xd8a868), 0, 0.17, 0, 0.03);
+    for (const z of [-0.45, 0.45]) rb(len - 0.2, 0.07, 0.07, paintMat(0xfff4e0), 0, 0.21, z, 0.03);
+    for (const x of [-1, 1]) rb(0.2, 0.22, 0.5, paintMat(0xffc830), x * (len / 2 - 0.06), 0.16, 0, 0.07);
+    return g;
+  }
   if (kind === 'lily') {
     const g = new THREE.Group();
     const pad = new THREE.Mesh(new THREE.CircleGeometry(0.48, 18, 0.3, Math.PI * 1.85), mat(0x4ab84a));
@@ -283,13 +314,13 @@ export function makeDen(season) {
 }
 
 /** A lane strip texture: grass (season), road with dashes, water, or a railway. */
-export function laneTexture(type, season) {
+export function laneTexture(type, season, place) {
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 32;
   const g = c.getContext('2d');
   if (type === 'road') {
-    g.fillStyle = season === 'winter' ? '#4a4e58' : '#3a3d46';
+    g.fillStyle = place?.road ?? (season === 'winter' ? '#4a4e58' : '#3a3d46');
     g.fillRect(0, 0, 256, 32);
     g.fillStyle = '#f4f4f4';
     g.fillRect(0, 1, 256, 1.5);
@@ -297,7 +328,7 @@ export function laneTexture(type, season) {
     for (let i = 0; i < 256; i += 32) g.fillRect(i + 4, 15, 16, 3);
     if (season === 'winter') { g.fillStyle = 'rgba(255,255,255,0.6)'; g.fillRect(0, 0, 256, 3); g.fillRect(0, 29, 256, 3); }
   } else if (type === 'river' || type === 'lily') {
-    g.fillStyle = season === 'winter' ? '#5aa8c8' : '#3a9ab0';
+    g.fillStyle = place?.water ?? (season === 'winter' ? '#5aa8c8' : '#3a9ab0');
     g.fillRect(0, 0, 256, 32);
     g.strokeStyle = 'rgba(255,255,255,0.4)';
     for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo((i * 41) % 256, (i * 7) % 32); g.lineTo((i * 41) % 256 + 14, (i * 7) % 32); g.stroke(); }
@@ -310,13 +341,14 @@ export function laneTexture(type, season) {
     g.fillRect(0, 8, 256, 3);
     g.fillRect(0, 21, 256, 3);
   } else {
-    const base = season === 'winter' ? '#f2f6fa' : season === 'autumn' ? '#7aa040' : '#5aaa3a';
-    const alt = season === 'winter' ? '#e4ecf4' : season === 'autumn' ? '#6c9238' : '#4f9c34';
+    const base = place?.ground[0] ?? '#5aaa3a';
+    const alt = place?.ground[1] ?? '#4f9c34';
     g.fillStyle = base;
     g.fillRect(0, 0, 256, 32);
     g.fillStyle = alt;
     for (let i = 0; i < 256; i += 64) g.fillRect(i, 0, 32, 32);
-    if (season === 'autumn') for (let i = 0; i < 30; i++) { g.fillStyle = ['#e8742a', '#d84a2a', '#f2b02a'][i % 3]; g.fillRect((i * 53) % 256, (i * 17) % 32, 3, 2); }
+    if (place?.desert) for (let i = 0; i < 70; i++) { g.fillStyle = i % 2 ? 'rgba(150,100,40,.35)' : 'rgba(255,240,200,.5)'; g.fillRect((i * 37) % 256, (i * 13) % 32, 2, 1.5); }
+    if (season === 'autumn' && !place) for (let i = 0; i < 30; i++) { g.fillStyle = ['#e8742a', '#d84a2a', '#f2b02a'][i % 3]; g.fillRect((i * 53) % 256, (i * 17) % 32, 3, 2); }
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;

@@ -10,16 +10,21 @@ const BUMP_T = 0.9;
 
 // lane codes: g grass, r road, w river (logs), l lily pads, t railway, d den
 export const LEVELS = [
-  { id: 1, ar: 'مرج الصيف', en: 'Summer Meadow', season: 'summer', lanes: 'ggrrgwggrrgtglggrgd', speed: 1 },
-  { id: 2, ar: 'غابة الخريف', en: 'Autumn Woods', season: 'autumn', lanes: 'ggrrrgwwgtgrrgtglwgrrgd', speed: 1.15 },
-  { id: 3, ar: 'تلال الشتا', en: 'Winter Hills', season: 'winter', lanes: 'ggrrgwwgttgrrrglwgtgrrwgd', speed: 1.25 },
+  { id: 1, ar: 'غيطان الدلتا', en: 'Delta Fields', season: 'summer', lanes: 'ggrrgwggrrgtglggrgd', speed: 1 },
+  { id: 2, ar: 'كورنيش النيل', en: 'Nile Corniche', season: 'summer', float: 'boat', lanes: 'ggrrrgwwgtgrrgtglwgrrgd', speed: 1.15 },
+  { id: 3, ar: 'أهرامات الجيزة', en: 'Giza Pyramids', season: 'summer', veh: ['cart', 'truck', 'tractor', 'car'], lanes: 'ggrrgwwgttgrrrglwgtgrrwgd', speed: 1.25 },
   // 2026-11-21: three longer journeys
-  { id: 4, ar: 'سباق الحقول', en: 'Field Dash', season: 'summer', lanes: 'ggrrgwwgtgrrrgwlgttgrrgwgtgrrgd', speed: 1.35 },
-  { id: 5, ar: 'غابة الأوراق الحمرا', en: 'Red Leaf Forest', season: 'autumn', lanes: 'ggrrrgwwgttgrrgtlwwgrrrgtgwgrrgtgrrgd', speed: 1.45 },
-  { id: 6, ar: 'قمة الثلج', en: 'Snow Summit', season: 'winter', lanes: 'ggrrgwwgttgrrrgwwlgtgrrwgttgrrrgwgtgrrwwgd', speed: 1.5 },
+  { id: 4, ar: 'خان الخليلي', en: 'Khan El Khalili', season: 'autumn', veh: ['toktok', 'toktok', 'van', 'cart'], lanes: 'ggrrgwwgtgrrrgwlgttgrrgwgtgrrgd', speed: 1.35 },
+  { id: 5, ar: 'بحر إسكندرية', en: 'Alexandria Sea', season: 'summer', float: 'boat', veh: ['car', 'van', 'toktok', 'truck'], lanes: 'ggrrrgwwgttgrrgtlwwgrrrgtgwgrrgtgrrgd', speed: 1.45 },
+  { id: 6, ar: 'معابد الأقصر', en: 'Luxor Temples', season: 'autumn', veh: ['cart', 'van', 'truck', 'car'], lanes: 'ggrrgwwgttgrrrgwwlgtgrrwgttgrrrgwgtgrrwwgd', speed: 1.5 },
   // 2026-12-18: two longer journeys (a sunny hill with a train-heavy middle, a frozen river crossing)
-  { id: 7, ar: 'تلة القطارات', en: 'Train Hill', season: 'summer', lanes: 'ggrrgttgwwlgrrrgttgwwgrrgtgrrwwgtgrrgd', speed: 1.55 },
-  { id: 8, ar: 'نهر الجليد', en: 'Frozen River', season: 'winter', lanes: 'ggrrgwwlgtgrrrgwwlgttgrrgwwlgtgrrrgwwgtgrrwwgd', speed: 1.6 },
+  { id: 7, ar: 'بيوت النوبة', en: 'Nubian Village', season: 'summer', float: 'boat', veh: ['toktok', 'cart', 'truck', 'car'], lanes: 'ggrrgttgwwlgrrrgttgwwgrrgtgrrwwgtgrrgd', speed: 1.55 },
+  { id: 8, ar: 'سواقي الفيوم', en: 'Fayoum Waterwheels', season: 'autumn', veh: ['tractor', 'truck', 'tractor', 'toktok'], lanes: 'ggrrgwwlgtgrrrgwwlgttgrrgwwlgtgrrrgwwgtgrrwwgd', speed: 1.6 },
+  // 2026-12-30: the walk round Egypt goes on
+  { id: 9, ar: 'واحة سيوة', en: 'Siwa Oasis', season: 'summer', veh: ['cart', 'toktok', 'truck', 'tractor'], lanes: 'ggrrgwwlgtgrrrgttgwwgrrgtgrrwwgd', speed: 1.55 },
+  { id: 10, ar: 'جبال سانت كاترين', en: 'Sinai Mountains', season: 'winter', lanes: 'ggrrgwwgtgrrrgwwlgttgrrgtgrrrwwgtgrrgd', speed: 1.6 },
+  { id: 11, ar: 'شواطئ شرم الشيخ', en: 'Sharm Beaches', season: 'summer', float: 'boat', veh: ['car', 'van', 'car', 'toktok'], lanes: 'ggrrgwwwgtgrrgtlgrrrgwwgttgrrgwwlgrrgd', speed: 1.62 },
+  { id: 12, ar: 'ليالي القاهرة', en: 'Cairo Nights', season: 'autumn', float: 'boat', veh: ['car', 'toktok', 'van', 'truck'], lanes: 'ggrrrgwwgtgrrrgtlwwgttgrrrgtgrrwwlgtgrrrgd', speed: 1.65 },
 ];
 
 function rng(seed) {
@@ -43,7 +48,7 @@ export function buildLevel(level, rand) {
       row.dir = dir;
       row.speed = (1.6 + rand() * 1.4) * level.speed;
       const n = 2 + Math.floor(rand() * 2);
-      const kinds = level.season === 'summer' ? ['tractor', 'truck', 'tractor', 'car'] : level.season === 'autumn' ? ['truck', 'tractor', 'truck', 'car'] : ['truck', 'tractor', 'truck', 'van']; // green tractors and pickups, like the video
+      const kinds = level.veh ? level.veh : level.season === 'summer' ? ['tractor', 'truck', 'tractor', 'car'] : level.season === 'autumn' ? ['truck', 'tractor', 'truck', 'car'] : ['truck', 'tractor', 'truck', 'van']; // green tractors and pickups, like the video
       for (let k = 0; k < n; k++) {
         const kind = kinds[Math.floor(rand() * kinds.length)];
         row.items.push({ x: -8 + (k * 16) / n + rand() * 2, len: kind === 'truck' || kind === 'van' ? 2.2 : 1.5, kind, stop: false, v: row.speed });
@@ -52,7 +57,7 @@ export function buildLevel(level, rand) {
       dir = -dir;
       row.dir = dir;
       row.speed = (0.9 + rand() * 0.6) * level.speed;
-      for (let k = 0; k < 3; k++) row.items.push({ x: -8 + k * 5.4 + rand(), len: 2.6 + rand() * 1.2, kind: level.season === 'winter' ? 'floe' : 'log' });
+      for (let k = 0; k < 3; k++) row.items.push({ x: -8 + k * 5.4 + rand(), len: 2.6 + rand() * 1.2, kind: level.float ?? (level.season === 'winter' ? 'floe' : 'log') });
     } else if (row.type === 'lily') {
       row.dir = 0;
       row.speed = 0;
@@ -79,7 +84,7 @@ export function buildLevel(level, rand) {
   const berries = [];
   for (let k = 0; k < 5; k++) { const c = pickCell(used); if (c) berries.push({ ...c, taken: false }); }
   const cubs = [];
-  const nCubs = 2 + level.id;
+  const nCubs = Math.min(10, 2 + level.id); // a bigger family than ten is too long a parade
   for (let k = 0; k < nCubs; k++) { const c = pickCell(used); if (c) cubs.push({ ...c, id: k, found: false, x0: c.x, r0: c.r }); }
   return { rows, berries, cubs };
 }

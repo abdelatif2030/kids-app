@@ -3,15 +3,15 @@
 // Guide a fox mother one hop at a time across roads, rivers and railway tracks to a tree-stump den; lost cubs join a
 // parade that follows her exact path. Three short levels (summer meadow, autumn woods, winter hills). No network,
 // no links, no ads, no tracking. Everything drawn and played from code.
-import { prop } from '../../cozy_kit/props.js';
-import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
+import { grade, sky } from '../../cozy_kit/scenery.js';
+import { placeOf, makeLandmark, makeSide, makeGarland, makeAir, makeSparks } from './places.js';
 import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 import * as THREE from 'three';
 import { Trip, LEVELS, COLS, normalizeSave } from './sim.js';
-import { mat, makeFox, animateFox, makeVehicle, makeTrain, makeLog, makeTree, makeBerry, makeDen, laneTexture } from './models.js';
+import { mat, makeFox, animateFox, makeVehicle, makeTrain, makeLog, makeBerry, makeDen, laneTexture } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
-import { CSS, CSS2, h } from './ui.js';
+import { CSS, CSS2, CSS3, h } from './ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { calmShake } from '../../cozy_kit/motion.js';
 
@@ -31,7 +31,8 @@ const webglOk = () => {
   }
 };
 const CAR_COLORS = [0xe8342a, 0x2a8ae8, 0xffc21a, 0x7ad0f0, 0xff7ab8, 0x3ab85a];
-const SKY = { summer: 0xbfe8ff, autumn: 0xffe0b8, winter: 0xe4eef8 };
+const INTRO = 3.2; // seconds: look at the landmark, then fly down to the fox
+const ease = (k) => k * k * (3 - 2 * k);
 
 class Game {
   constructor(el, config, post) {
@@ -50,7 +51,7 @@ class Game {
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
-    if (!document.getElementById('fx-style')) document.head.append(h('style', { id: 'fx-style', text: CSS + CSS2 }));
+    if (!document.getElementById('fx-style')) document.head.append(h('style', { id: 'fx-style', text: CSS + CSS2 + CSS3 }));
     this.root = h('div', { class: 'fx-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this._unit();
@@ -116,21 +117,23 @@ class Game {
 
   // ---- a level -------------------------------------------------------------------------------------------------------
 
-  // behind the start: the same striped grass as the lanes, with bushes and flowers, so the bottom of the screen is a meadow
-  _meadow(s, season, tex) {
-    if (!tex.grass) { tex.grass = laneTexture('grass', season); tex.grass.wrapS = THREE.RepeatWrapping; tex.grass.repeat.set(5, 1); }
+  // behind the start: the same ground as the lanes, with the place's own things, so the bottom of the screen is alive
+  _meadow(s, place, tex) {
+    if (!tex.grass) { tex.grass = laneTexture('grass', this.season, place); tex.grass.wrapS = THREE.RepeatWrapping; tex.grass.repeat.set(5, 1); }
     const strip = new THREE.BoxGeometry(34, 0.3, C), skin = new THREE.MeshLambertMaterial({ map: tex.grass });
     for (let k = 1; k <= 6; k++) { const m = new THREE.Mesh(strip, skin); m.position.set(0, -0.15, k * C); s.add(m); }
     const rnd = (n) => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
-    for (let n = 0; n < 14; n++) {
-      const bush = makeTree(season, 0.3 + rnd(n) * 0.2);
-      bush.position.set((n % 2 ? 1 : -1) * (2.6 + rnd(n + 40) * 6) * C, 0, (0.8 + rnd(n + 80) * 3.6) * C);
-      s.add(bush);
+    for (let n = 0; n < 12; n++) {
+      const thing = makeSide(place, n);
+      thing.position.set((n % 2 ? 1 : -1) * (2.6 + rnd(n + 40) * 5) * C, 0, (1.2 + rnd(n + 80) * 3.6) * C);
+      thing.scale.setScalar(0.55 + rnd(n) * 0.2);
+      thing.rotation.y = (rnd(n + 9) - 0.5) * 0.8;
+      s.add(thing);
     }
-    if (season === 'winter') return;
+    if (place.desert || place.key === 'sinai') return;
     const bloom = new THREE.SphereGeometry(0.1, 8, 6), eye = new THREE.SphereGeometry(0.05, 6, 5);
-    const petals = [0xffffff, 0xff8fb8, 0xb48cff, 0xff8a3a].map((c) => mat(c)), yellow = mat(0xffd23a);
-    for (let n = 0; n < 46; n++) {
+    const petals = [0xffffff, 0xff8fb8, 0xb48cff, 0xff8a3a].map((col) => mat(col)), yellow = mat(0xffd23a);
+    for (let n = 0; n < 40; n++) {
       // flowers grow in small patches of three
       const x = (rnd(n + 200) - 0.5) * 14 * C, z = (0.7 + rnd(n + 300) * 3.4) * C;
       for (let k = 0; k < 3; k++) {
@@ -143,66 +146,53 @@ class Game {
     }
   }
 
-  /** Along the way home: farms, villages and landmarks, different for every level. */
-  _country(s, i) {
-    const SETS = [
-      [['house', 0xf0b888], ['palm'], ['windmill']],
-      [['tent', 0xe8483a], ['flags'], ['house', 0xc8d8f0]],
-      [['pyramid'], ['palm'], ['obelisk']],
-      [['pool'], ['boat', 0x2a7ab8], ['palm']],
-      [['tower', 0xd8c8a8], ['torch'], ['house', 0xf4e0a8]],
-      [['balloon', 0x3a9ae8], ['windmill'], ['palace']],
-    ];
-    const set = levelSet(SETS, i);
-    const rows = this.trip.rows;
-    // beside the grass rows only, so nothing sits on a road or in the river
-    let k = 0;
-    rows.forEach((row) => {
-      if (row.type !== 'grass' && row.type !== 'den') return;
-      for (const side of [-1, 1]) {
-        const [name, ...args] = set[(k + (side > 0 ? 1 : 0)) % set.length];
-        const big = name === 'pyramid' || name === 'palace';
-        prop(name, s, side * (big ? 16 : 12.5), -row.r * C, { turn: -side * Math.PI / 2, size: big ? 0.28 : name === 'balloon' ? 0.22 : 0.4, args });
-      }
-      k++;
-    });
-    this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, levelMood(i, { edge: 'rgba(20,35,5,.34)' }));
-  }
-
   _build(i) {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.levelIndex = i;
     const lv = LEVELS[i];
     this.trip = new Trip({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
     this.sound.setSeason(lv.season);
+    this.season = lv.season;
+    const place = (this.place = placeOf(i));
     const s = (this.scene = new THREE.Scene());
-    s.background = new THREE.Color(SKY[lv.season]);
-    s.fog = new THREE.Fog(SKY[lv.season], 26, 60);
-    s.add(new THREE.HemisphereLight(0xfffbf0, 0x6a7a4a, 1.9));
-    const sun = new THREE.DirectionalLight(0xfff2d8, 1.4);
+    s.background = new THREE.Color(place.sky[1]);
+    s.fog = new THREE.Fog(new THREE.Color(place.sky[1]), 32, 78);
+    s.add(sky({ top: place.sky[0], horizon: place.sky[1], clouds: place.night ? 0.12 : 0.55, stars: place.night ? 260 : 0, radius: 150 }));
+    s.add(new THREE.HemisphereLight(place.night ? 0xb8c8ff : 0xfffbf0, place.night ? 0x4a3a58 : 0x7a7a5a, place.night ? 1.55 : 1.9));
+    const sun = new THREE.DirectionalLight(place.night ? 0xc8d0ff : 0xfff2d8, place.night ? 0.8 : 1.4);
     sun.position.set(-8, 20, 6);
     s.add(sun);
-    this._country(s, i);
+    this.gradeEl?.remove();
+    this.gradeEl = grade(this.renderer.domElement, { edge: place.night ? 'rgba(6,6,30,.35)' : 'rgba(40,30,5,.14)' });
     const tex = {};
     this.vehicleModels = [];
     this.platformModels = [];
     this.trains = [];
+    this.lastGarland = -9;
     this.trip.rows.forEach((row) => {
       const key = row.type === 'den' ? 'grass' : row.type;
-      if (!tex[key]) { tex[key] = laneTexture(key, lv.season); tex[key].wrapS = THREE.RepeatWrapping; tex[key].repeat.set(5, 1); }
+      if (!tex[key]) { tex[key] = laneTexture(key, lv.season, place); tex[key].wrapS = THREE.RepeatWrapping; tex[key].repeat.set(5, 1); }
       const strip = new THREE.Mesh(new THREE.BoxGeometry(34, row.type === 'river' || row.type === 'lily' ? 0.1 : 0.3, C), new THREE.MeshLambertMaterial({ map: tex[key] }));
       strip.position.set(0, row.type === 'river' || row.type === 'lily' ? -0.2 : -0.15, -row.r * C);
       s.add(strip);
-      // trees and bushes beside the board on grass rows
+      // the things of this place stand beside the grass rows (never on a road or in the water)
       if (row.type === 'grass' || row.type === 'den') {
         for (const side of [-1, 1]) {
-          if ((row.r * 7 + side) % 3 === 0) continue;
-          const tr = makeTree(lv.season, 0.8 + ((row.r * 13) % 5) * 0.12);
-          tr.position.set(side * (COLS + 2 + ((row.r * 3) % 4)) * C, 0, -row.r * C);
-          s.add(tr);
+          const n = row.r * 2 + (side > 0 ? 1 : 0);
+          const near = makeSide(place, n);
+          near.position.set(side * (COLS + 1.15 + (n % 3) * 0.25) * C, 0, -row.r * C);
+          near.scale.setScalar(0.72);
+          near.rotation.y = -side * 0.45;
+          s.add(near);
+          const back = makeSide(place, n + 1);
+          back.position.set(side * (COLS + 3.6 + (n % 2)) * C, 0, -row.r * C - 0.3);
+          back.rotation.y = -side * 0.7;
+          s.add(back);
         }
-        if (row.r > 1 && row.r < this.trip.den && row.r % 4 === 0) { const tr = makeTree(lv.season, 0.7); tr.position.set(((row.r * 5) % 7 - 3) * C, 0, -row.r * C); tr.userData.deco = true; s.add(tr); }
+        if (row.r > 2 && row.r < this.trip.den - 2 && row.r - (this.lastGarland ?? -9) >= 6) {
+          const garland = makeGarland(place, (COLS + 0.75) * C);
+          if (garland) { this.lastGarland = row.r; garland.position.z = -row.r * C - C * 0.42; s.add(garland); }
+        }
       }
       if (row.type === 'road') row.items.forEach((it, k) => { const m = makeVehicle(it.kind, it.kind === 'tractor' ? 0x2f9a3a : it.kind === 'truck' ? [0xd83a3a, 0x8ac0e8, 0x3a6ad8][(row.r + k) % 3] : CAR_COLORS[(row.r + k) % CAR_COLORS.length]); m.rotation.y = row.dir > 0 ? 0 : Math.PI; s.add(m); this.vehicleModels.push({ m, it, row }); });
       if (row.type === 'river' || row.type === 'lily') row.items.forEach((it) => { const m = makeLog(it.len * C, it.kind); s.add(m); this.platformModels.push({ m, it, row }); });
@@ -225,14 +215,17 @@ class Game {
         this.trains.push({ m: tr, row, lights });
       }
     });
-    this._meadow(s, lv.season, tex);
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshLambertMaterial({ color: { summer: 0x7cc85a, autumn: 0x9aa84a, winter: 0xeef3f8 }[lv.season] }));
+    this._meadow(s, place, tex);
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshLambertMaterial({ color: place.ground[1] }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, -0.31, 20 - C / 2);
     s.add(ground);
     const far = ground.clone();
     far.position.z = -this.trip.den * C - 20 - C / 2;
     s.add(far);
+    const landmark = makeLandmark(place);
+    landmark.position.z = -this.trip.den * C - 6.5;
+    s.add(landmark);
     const den = makeDen(lv.season);
     den.position.set(0, 0, -this.trip.den * C - 0.4);
     s.add(den);
@@ -244,6 +237,10 @@ class Game {
     this.shadow.rotation.x = -Math.PI / 2;
     s.add(this.shadow);
     this.splash = this._drops(s);
+    this.sparks = makeSparks(s);
+    this.air = makeAir(place, s, this.quality.low);
+    this.spinners = [];
+    s.traverse((o) => { if (o.userData.spin) this.spinners.push(o); });
     // draw-call savers: moving things merge inside themselves (one call per material), the static scenery merges per z chunk
     const live = (o) => { o.userData.dynamic = true; };
     this.vehicleModels.forEach((v) => { live(v.m); mergeRigid(v.m); });
@@ -254,6 +251,9 @@ class Game {
     live(this.fox.root); live(this.shadow);
     bakeStatic(s, { chunk: 30 });
     this.cam = null;
+    this.intro = 0;
+    this.homeWalk = 0;
+    this.wasHop = false;
   }
 
   _drops(scene) {
@@ -327,12 +327,13 @@ class Game {
 
   _hop(dir) {
     if (this.mode !== 'play' || this.paused || !this.trip) return;
+    if (this.intro > 0) { this._endIntro(); return; } // the first tap only skips the fly-over
     this.trip.hop(dir);
   }
 
   // ---- screens ------------------------------------------------------------------------------------------------------
 
-  _clear() { this.layer.replaceChildren(); }
+  _clear() { this.layer.replaceChildren(); this.root.classList.remove('intro'); }
   _saveNow() { this.post({ type: 'save', save: JSON.parse(JSON.stringify(this.save)) }); }
   _mute() {
     const b = h('button', { class: 'fx-chip', style: 'pointer-events:auto;border:none;cursor:pointer;font-family:inherit', 'aria-label': 'sound' }, this.sound.muted ? '🔇' : '🔊');
@@ -363,26 +364,33 @@ class Game {
     this.sound.setMode('menu');
     this._build(Math.min(this.save.unlocked, LEVELS.length) - 1);
     this._clear();
-    const icons = ['☀️', '🍂', '❄️', '🌾', '🍁', '🏔️', '🚂', '🧊'];
     const nodes = LEVELS.map((lv, i) => {
       const locked = i + 1 > this.save.unlocked;
       const stars = this.save.stars[lv.id] ?? 0;
+      const place = placeOf(i);
       return h('button', {
-        class: `fx-node${locked ? ' lock' : ''}${i + 1 === this.save.unlocked ? ' next' : ''}`, 'aria-label': name(lv), title: name(lv),
+        class: `fx-place${locked ? ' lock' : ''}${i + 1 === this.save.unlocked ? ' next' : ''}`, 'aria-label': name(lv),
+        style: `background:linear-gradient(160deg,${place.card[0]},${place.card[1]})`,
         onclick: () => { if (locked) { this.sound.play('no'); this.toast(t('locked')); return; } this.startLevel(i); },
-      }, locked ? '🔒' : icons[i], h('span', { class: 'stars' }, locked ? '' : '⭐'.repeat(stars) + '☆'.repeat(3 - stars)));
+      }, h('span', { class: 'ic' }, place.icon), locked ? h('span', { class: 'pad' }, '🔒') : null,
+      this._names(lv), h('span', { class: 'stars' }, locked ? num(i + 1) : '⭐'.repeat(stars) + '☆'.repeat(3 - stars)));
     });
     this.layer.append(
       h('button', { class: 'fx-round', style: this._topLeft(), 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
-      h('div', { class: 'fx-dim', style: 'background:rgba(30,60,40,.25)' },
-        h('div', { class: 'fx-card' },
-          h('div', { style: 'font-size:calc(var(--u)*12)' }, '🦊🦊🦊'),
-          h('h2', {}, t('title')),
-          h('div', { class: 'fx-map', style: 'grid-template-columns:repeat(4,calc(var(--u)*17));margin-bottom:calc(var(--u)*4)' }, nodes),
+      h('div', { class: 'fx-dim', style: 'background:rgba(30,40,50,.3)' },
+        h('div', { class: 'fx-card fx-menu' },
+          h('h2', {}, '🦊 ', t('title')),
+          h('div', { class: 'fx-places' }, nodes),
           h('button', { class: 'fx-cbtn', onclick: () => this.startLevel(Math.min(this.save.unlocked, LEVELS.length) - 1) }, '▶ ', t('play')))),
       this._toastEl(),
       h('div', { style: 'position:absolute;top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3);z-index:5' }, this._mute()),
     );
+    this.layer.querySelector('.fx-place.next')?.scrollIntoView({ block: 'nearest' });
+  }
+
+  /** A level's name: Arabic with English under it (the same size), or English alone. */
+  _names(lv) {
+    return h('span', { class: 'fx-names' }, getLang() === 'en' ? h('span', {}, lv.en) : [h('span', {}, lv.ar), h('span', { dir: 'ltr' }, lv.en)]);
   }
 
   startLevel(i) {
@@ -392,6 +400,17 @@ class Game {
     this.sound.setMode('play');
     this.voice.say('go');
     this._hud();
+    this.intro = INTRO;
+    this.root.classList.add('intro');
+    this.banner = h('div', { class: 'fx-banner' }, h('b', {}, this.place.icon), this._names(LEVELS[i]));
+    this.layer.append(this.banner);
+  }
+
+  _endIntro() {
+    this.intro = 0;
+    this.root.classList.remove('intro');
+    this.banner?.remove();
+    if (this.levelIndex === 0) this.toast(t('how'), 3);
   }
 
   _hud() {
@@ -416,7 +435,6 @@ class Game {
       this._toastEl(),
     );
     this._hc = {};
-    if (tr.level.id === 1) setTimeout(() => this.mode === 'play' && this.toast(t('how'), 3), 400);
   }
 
   pause() {
@@ -447,6 +465,7 @@ class Game {
     this.voice.say('win');
     const dim = h('div', { class: 'fx-dim' }, h('div', { class: 'fx-card' },
       h('h2', {}, last ? t('allHome') : t('complete')),
+      h('div', { class: 'fx-where' }, this.place.icon, this._names(LEVELS[i])),
       h('div', { class: 'fx-row3' }, ['s1', 's2', 's3'].map((k, n) => h('div', { class: got[n] ? '' : 'off' }, h('b', {}, '⭐'), t(k)))),
       h('div', { style: 'font-weight:900' }, `🍓 ${t('berries')}: ${num(r.berries)}/${num(tr.berries.length)}   🦊 ${num(r.cubs)}/${num(r.of)}`),
       last ? h('div', { style: 'font-size:calc(var(--u)*10)' }, '🏡🦊🦊🦊') : null,
@@ -468,13 +487,21 @@ class Game {
 
   _playFrame(dt, time) {
     const tr = this.trip;
+    if (this.intro > 0) {
+      this.intro -= dt;
+      tr._traffic(dt);
+      tr.events = [];
+      if (this.intro <= 0) this._endIntro();
+      this._sync(dt, time);
+      return;
+    }
     const events = tr.step(dt);
     for (const e of events) {
       switch (e.type) {
         case 'hop': this.sound.play('hop'); break;
         case 'plop': this.sound.play('plop'); break;
-        case 'berry': this.sound.play('berry', e.n); break;
-        case 'cub': this.sound.play('cub'); this.toast(t('cub'), 1.6); break;
+        case 'berry': this.sound.play('berry', e.n); this.sparks.burst('star', tr.fox.x * C, 0.8, -tr.fox.r * C, 9, [0xffe04a, 0xffffff, 0xff8a3a]); break;
+        case 'cub': this.sound.play('cub'); this.toast(t('cub'), 1.6); this.sparks.burst('heart', tr.fox.x * C, 1.0, -tr.fox.r * C, 12, [0xff4a7a, 0xff9ac0, 0xffd23a]); break;
         case 'stop': if (Math.abs(e.r - tr.fox.r) < 4) this.sound.play('stop'); break;
         case 'bump':
           this.sound.play(e.why === 'splash' ? 'splash' : 'bump');
@@ -487,6 +514,7 @@ class Game {
         case 'train': if (Math.abs(e.r - tr.fox.r) < 6) this.sound.play('train'); break;
         case 'den':
           this.sound.play('den');
+          for (let k = 0; k < 4; k++) setTimeout(() => this.sparks.burst(k % 2 ? 'heart' : 'star', (k - 1.5) * 1.1, 2.2, -tr.den * C, 12, [0xff4a7a, 0xffd23a, 0x4ae0a0, 0x4ab0ff], 4), k * 180);
           this.hud.goal.textContent = t('welcome');
           for (let k = 0; k < tr.parade.length; k++) setTimeout(() => this.sound.play('march'), 300 + k * 300);
           break;
@@ -534,12 +562,17 @@ class Game {
     this.fox.root.position.set(x, y, z);
     const face = { up: 0, down: Math.PI, left: Math.PI / 2, right: -Math.PI / 2 }[f.face] ?? 0;
     this.restT = f.hop > 0 ? 0 : (this.restT ?? 1) + dt;
+    if (this.wasHop && f.hop <= 0 && this.trip.row(f.r).type !== 'river') this.sparks.burst('dust', x, 0.1, z, 6, [this.place.key === 'sinai' ? 0xffffff : 0xe8d8b0], 1.2);
+    this.wasHop = f.hop > 0;
     animateFox(this.fox, dt, time, { moving: this.restT < 0.12, air: f.hop > 0 ? k : 0, yaw: this.restT > 0.55 ? 2.6 : face });
     this.fox.root.rotation.z = f.bump > 0 ? Math.sin(time * 30) * 0.4 : 0;
     this.shadow.position.set(x, 0.02, z);
     this.shadow.scale.setScalar(1 - y * 0.6);
     // when home, the cubs march into the den
     if (tr.state !== 'play') { this.homeWalk = (this.homeWalk ?? 0) + dt; tr.cubs.forEach((c, i2) => { if (c.found) { const m = this.cubModels[i2]; m.root.position.z -= this.homeWalk * 0.8 * (i2 + 1); animateFox(m, dt, time, { moving: true, yaw: 0, seed: i2 + 1 }); } }); } else this.homeWalk = 0;
+    this.sparks.step(dt);
+    this.air(dt, time, z);
+    for (const o of this.spinners) o.rotation.z += o.userData.spin * dt;
     const s = this.splash;
     for (let k2 = 0; k2 < s.n; k2++) {
       if (s.life[k2] <= 0) continue;
@@ -552,12 +585,20 @@ class Game {
     // camera follows the fox's row, looking up the board
     const portrait = this.cw < this.ch;
     // closer and tilted (like the video): big tractors and trucks near the fox, the lanes ahead shrinking away
-    const want = new THREE.Vector3(x * 0.45, portrait ? 10 : 8.5, z + (portrait ? 6 : 6.5));
+    const want = new THREE.Vector3(x * 0.45, portrait ? 12.6 : 8.5, z + (portrait ? 7.6 : 6.5));
     if (!this.cam) this.cam = want.clone();
     this.cam.lerp(want, Math.min(1, dt * 4));
+    const look = new THREE.Vector3(this.cam.x, 0, this.cam.z - (portrait ? 7.6 : 6.5) - (portrait ? 2.6 : 1.6));
+    let eye = this.cam;
+    if (this.intro > 0) {
+      const lz = -tr.den * C - 8;
+      const k3 = ease(Math.min(1, Math.max(0, (INTRO - this.intro - 1.3) / (INTRO - 1.3))));
+      eye = new THREE.Vector3(0, portrait ? 14 : 8.5, lz + (portrait ? 34 : 20)).lerp(this.cam, k3);
+      look.lerpVectors(new THREE.Vector3(0, portrait ? 2.4 : 3.4, lz), look.clone(), k3);
+    }
     this.shake = Math.max(0, (this.shake ?? 0) - dt * 2);
-    this.camera.position.set(this.cam.x + (Math.random() - 0.5) * this.shake * 0.3, this.cam.y, this.cam.z);
-    this.camera.lookAt(this.cam.x, 0, this.cam.z - (portrait ? 6 : 6.5) - (portrait ? 2.2 : 1.6));
+    this.camera.position.set(eye.x + (Math.random() - 0.5) * this.shake * 0.3, eye.y, eye.z);
+    this.camera.lookAt(look);
   }
 
   // ---- loop ----------------------------------------------------------------------------------------------------------

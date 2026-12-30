@@ -105,3 +105,23 @@ export const CSS2 = `
 .fx-big{font-size:calc(var(--u)*6);padding:calc(var(--u)*2.4) calc(var(--u)*8)}
 .fx-stat{display:flex;gap:calc(var(--u)*3);font-weight:900;font-size:calc(var(--u)*3.6)}
 `;
+export const CSS3 = `
+.fx-menu{width:min(96%,calc(var(--u)*150));max-height:96%;box-sizing:border-box;padding:calc(var(--u)*2.4)}
+.fx-places{display:grid;grid-template-columns:repeat(auto-fill,minmax(max(calc(var(--u)*27),104px),1fr));gap:calc(var(--u)*2);width:100%;overflow-y:auto;min-height:0;flex:1 1 auto;padding:calc(var(--u)*1);box-sizing:border-box;touch-action:pan-y}
+.fx-place{position:relative;font-family:inherit;font-weight:900;color:#fff;border:calc(var(--u)*.7) solid #fff;border-radius:calc(var(--u)*3.6);padding:calc(var(--u)*1.2) calc(var(--u)*.6);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:calc(var(--u)*.6);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 rgba(40,30,20,.3);text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.fx-place .ic{font-size:calc(var(--u)*9);line-height:1.15}
+.fx-place .pad{position:absolute;top:calc(var(--u)*1);inset-inline-start:calc(var(--u)*1.4);font-size:calc(var(--u)*4)}
+.fx-place.lock{filter:grayscale(.65) brightness(.92)}
+.fx-place.next{animation:fxPulse2 .8s infinite alternate}
+.fx-place .stars{font-size:calc(var(--u)*3);margin-top:auto}
+.fx-place:focus-visible{outline:calc(var(--u)*.7) solid #2f6fd8}
+.fx-names{display:flex;flex-direction:column;align-items:center;line-height:1.25;font-size:max(calc(var(--u)*3.3),13px);text-align:center}
+.fx-where{display:flex;align-items:center;gap:calc(var(--u)*2);font-weight:900;font-size:calc(var(--u)*6)}
+.fx-root.intro .fx-arrows,.fx-root.intro .fx-goal{visibility:hidden}
+@media (orientation:portrait){.fx-menu{margin-top:calc(var(--u)*17);max-height:calc(100% - var(--u)*19)}}
+@media (orientation:landscape){.fx-root .fx-banner{top:84%}}
+.fx-banner{z-index:4;position:absolute;left:50%;top:max(calc(var(--u)*24),17%);transform:translate(-50%,-50%);display:flex;align-items:center;gap:calc(var(--u)*2.4);background:rgba(255,250,238,.95);border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.6) calc(var(--u)*4);box-shadow:0 calc(var(--u)*1.2) calc(var(--u)*4) rgba(0,0,0,.3);white-space:nowrap;animation:fxBanner .5s ease-out}
+.fx-banner b{font-size:calc(var(--u)*10)}
+.fx-banner .fx-names{font-size:calc(var(--u)*5)}
+@keyframes fxBanner{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}
+`;
