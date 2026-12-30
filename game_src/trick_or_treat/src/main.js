@@ -12,7 +12,7 @@ import { VoiceCoach } from '../../cozy_kit/voice.js';
 const TT_CLIPS = { go: 2, pickup: 2, charge: 2, trick: 3, bump: 3, near: 2, win: 2 };
 
 const NAMES = [['زقاق الفوانيس', 'Lantern Lane'], ['حديقة النيل', 'Nile Park'], ['بيت الحارة الكبير', 'Big Hara House'], ['مزرعة البرسيم', 'Clover Farm'], ['تلّة الحلويات', 'Sweet Hill'], ['جسر الفوانيس', 'Lantern Bridge'], ['موكب الوحاوي', 'Wahawy Parade']];
-const CNAMES = { ghost: ['شبح الملاية', 'Sheet ghost'], pumpkin: ['بدلة فانوس', 'Lantern suit'], witch: ['ساحرة صغيرة', 'Little witch'], robot: ['روبوت كرتون', 'Cardboard robot'], cat: ['قطة', 'Kitty'], mummy: ['مومياء لطيفة', 'Friendly mummy'], dino: ['ديناصور', 'Dino'], bat: ['خفّاش', 'Bat'] };
+const CNAMES = { gallabiya: ['جلابية العيد', 'Festive gallabiya'], ghost: ['شبح الملاية', 'Sheet ghost'], pumpkin: ['بدلة فانوس', 'Lantern suit'], witch: ['ساحرة صغيرة', 'Little witch'], robot: ['روبوت كرتون', 'Cardboard robot'], cat: ['قطة', 'Kitty'], mummy: ['مومياء لطيفة', 'Friendly mummy'], dino: ['ديناصور', 'Dino'], bat: ['خفّاش', 'Bat'] };
 const S = {
   title: ['ليلة الوحاوي', 'Wahawy Night Run'], sub: ['قُد شلّة الأطفال بفوانيس الوحاوي!', 'Lead the kids with their wahawy lanterns!'],
   play: ['يلا نلعب', 'PLAY'], levels: ['الشوارع', 'STREETS'], costumes: ['الأزياء', 'COSTUMES'], settings: ['الإعدادات', 'SETTINGS'], exit: ['خروج', 'Exit'], back: ['رجوع', 'Back'],
@@ -65,9 +65,9 @@ class Game {
     this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
-    this.u = Math.min(this.ch / 9.6, this.cw / 17.5);
+    this.u = Math.min(this.ch / 9.6, this.cw / (this.ch > this.cw ? 13.5 : 17.5));
     this.gy = this.ch > this.cw ? this.ch * 0.77 : this.ch * 0.5 + 9.6 * this.u * 0.3;
-    this.hx = this.cw * 0.26;
+    this.hx = this.cw * (this.ch > this.cw ? 0.21 : 0.26);
     this.root.style.setProperty('--u', `${Math.min(Math.min(this.cw, this.ch) / 100, 6.2)}px`);
     this.tiles = null; this.skyKey = '';
     clearTimeout(this._rt);
@@ -424,6 +424,7 @@ const CSS = `
 .tt-track b{display:block;height:100%;border-radius:99px;background:#ee7a1c!important}
 .tt-mark{position:absolute;top:50%;width:calc(var(--u)*8);height:calc(var(--u)*8);margin:calc(var(--u)*-4) 0 0 calc(var(--u)*-4);border-radius:50%;background:#7a3a98;border:calc(var(--u)*.5) solid #f3ecdc;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:calc(var(--u)*4.4)}
 .tt-hint{top:calc(var(--u)*34)!important;background:#f3ecdc!important;color:#2a1a3a!important;border:0!important;border-radius:calc(var(--u)*1)!important;white-space:normal!important;text-align:center;font-size:calc(var(--u)*5.6)!important;line-height:1.25;width:78%;padding:calc(var(--u)*3) calc(var(--u)*4)!important;clip-path:polygon(0 4%,6% 0,15% 3%,30% 0,45% 3%,60% 0,75% 3%,90% 0,100% 4%,98% 50%,100% 96%,88% 100%,70% 97%,50% 100%,30% 97%,12% 100%,0 96%,2% 50%);box-shadow:none}
+@media (orientation:landscape){.tt-hint{top:calc(var(--u)*27)!important;width:auto;max-width:62%;font-size:calc(var(--u)*4.4)!important;padding:calc(var(--u)*1.6) calc(var(--u)*4)!important}}
 .tt-card .tt-btn{font-size:calc(var(--u)*4.4);min-height:calc(var(--u)*10.4)}
 .tt-shop{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.4);width:100%}
 .tt-item{font-family:inherit;border:calc(var(--u)*.3) dashed rgba(255,255,255,.6);border-radius:calc(var(--u)*2.4);background:rgba(255,255,255,.1);color:#fff;font-weight:900;padding:calc(var(--u)*.8);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*.2);font-size:calc(var(--u)*2.6)}

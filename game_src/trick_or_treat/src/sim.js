@@ -16,7 +16,7 @@ export const NUM_LEVELS = 10;
 export const NUM_THEMES = 7; // levels 8-10 revisit the seven street backgrounds (3rd, 5th, 7th) with the busiest mixes
 
 export const COSTUMES = [
-  { id: 'ghost', price: 0 }, { id: 'pumpkin', price: 25 }, { id: 'witch', price: 40 }, { id: 'robot', price: 60 },
+  { id: 'gallabiya', price: 0 }, { id: 'ghost', price: 0 }, { id: 'pumpkin', price: 25 }, { id: 'witch', price: 40 }, { id: 'robot', price: 60 },
   { id: 'cat', price: 80 }, { id: 'mummy', price: 100 }, { id: 'dino', price: 130 }, { id: 'bat', price: 160 },
 ];
 
@@ -151,12 +151,13 @@ export function normalizeSave(s) {
   const ids = COSTUMES.map((c) => c.id);
   const owned = Array.isArray(o.owned) ? o.owned.filter((x, i, a) => ids.includes(x) && a.indexOf(x) === i) : [];
   if (!owned.includes('ghost')) owned.unshift('ghost');
+  if (!owned.includes('gallabiya')) owned.unshift('gallabiya'); // the child in a galabeya is the usual hero
   const stars = {};
   const raw = o.stars && typeof o.stars === 'object' ? o.stars : {};
   for (let i = 1; i <= NUM_LEVELS; i++) { const v = int(raw[i], 0, 3, 0); if (v) stars[i] = v; }
   return {
     unlocked: int(o.unlocked, 1, NUM_LEVELS, 1), stars, candy: int(o.candy, 0, 1e7, 0), owned,
-    equipped: owned.includes(o.equipped) ? o.equipped : 'ghost', muted: !!o.muted, plays: int(o.plays, 0, 1e7, 0),
+    equipped: owned.includes(o.equipped) ? o.equipped : 'gallabiya', muted: !!o.muted, plays: int(o.plays, 0, 1e7, 0),
   };
 }
 export function applyResult(save, level, res) {

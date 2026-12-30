@@ -22,6 +22,7 @@ function fs(g, fill, w = 3) { g.fillStyle = fill; g.fill(); g.strokeStyle = OUT;
 // ---- costumes: sprite box 100 x 125, feet at y=118, centre x=50 --------------------------------------------------------
 const SKIN = ['#f4c9a0', '#d79a6a', '#a8704a'];
 const PAL = {
+  gallabiya: [['#2a9ad0', '#f2c230'], ['#e8567a', '#ffe08a'], ['#3aa86a', '#fff4c0']],
   ghost: [['#ffffff', '#d8d8ee'], ['#d8f0ff', '#a8c8e8'], ['#ffe0f0', '#e8b0d0']],
   pumpkin: [['#ff8a20', '#c85a10'], ['#ffa030', '#d86a18'], ['#f07018', '#b04a0c']],
   witch: [['#7a3ab8', '#4a2078'], ['#2a8a7a', '#1a5a50'], ['#c84a8a', '#8a2a5a']],
@@ -44,19 +45,40 @@ function legs(g, ph, shoe = '#3a2a4a') {
   rr(g, 36 - a * 0.4, 106, 14, 12 + (ph === 2 ? -3 : 0), 5); g.fill(); g.stroke();
   rr(g, 52 + a * 0.4, 106, 14, 12 + (ph === 2 ? -3 : 0) , 5); g.fill(); g.stroke();
 }
+// every child carries a Ramadan lantern (فانوس الوحاوي) with coloured glass, glowing as they walk
 function bucket(g, ph) {
-  const y = 84 + (ph === 0 ? 2 : 0);
-  g.strokeStyle = OUT; g.lineWidth = 2.5; g.beginPath(); g.arc(76, y - 2, 8, Math.PI, 0); g.stroke();
-  g.beginPath(); g.moveTo(68, y); g.lineTo(84, y); g.lineTo(81, y + 15); g.lineTo(71, y + 15); g.closePath(); fs(g, '#ff8a20', 2.5);
-  g.fillStyle = '#3a2a1a'; g.fillRect(72, y + 5, 3, 3); g.fillRect(77, y + 5, 3, 3);
-  for (let i = 0; i < 3; i++) ell(g, 71 + i * 5, y, 3.2, 3.2, ['#ff4a6a', '#4ad0ff', '#ffe04a'][i], OUT);
+  const y = 80 + (ph === 0 ? 2 : 0);
+  const glow = g.createRadialGradient(77, y + 14, 2, 77, y + 14, 27); glow.addColorStop(0, 'rgba(255,214,90,.75)'); glow.addColorStop(1, 'rgba(255,190,60,0)');
+  g.fillStyle = glow; g.fillRect(50, y - 13, 54, 54);
+  g.strokeStyle = OUT; g.lineWidth = 2.5; g.beginPath(); g.arc(77, y - 3, 5, 0, 6.3); g.stroke();
+  g.beginPath(); g.moveTo(68, y + 5); g.quadraticCurveTo(77, y - 6, 86, y + 5); g.closePath(); fs(g, '#e8b62a', 2.5);
+  g.beginPath(); g.moveTo(69, y + 5); g.lineTo(85, y + 5); g.lineTo(88, y + 15); g.lineTo(83, y + 25); g.lineTo(71, y + 25); g.lineTo(66, y + 15); g.closePath(); fs(g, '#fff0a0', 2.5);
+  g.fillStyle = '#e8405a'; g.beginPath(); g.moveTo(69, y + 7); g.lineTo(73, y + 7); g.lineTo(73, y + 23); g.lineTo(68, y + 15); g.closePath(); g.fill();
+  g.fillStyle = '#3ab4d8'; g.beginPath(); g.moveTo(85, y + 7); g.lineTo(81, y + 7); g.lineTo(81, y + 23); g.lineTo(86, y + 15); g.closePath(); g.fill();
+  g.beginPath(); g.moveTo(77, y + 9); g.quadraticCurveTo(82, y + 17, 77, y + 20); g.quadraticCurveTo(72, y + 17, 77, y + 9); g.fillStyle = '#ff8a20'; g.fill();
+  g.beginPath(); g.moveTo(70, y + 25); g.lineTo(84, y + 25); g.lineTo(81, y + 30); g.lineTo(73, y + 30); g.closePath(); fs(g, '#e8b62a', 2.5);
 }
 function drawCostume(g, id, v, ph) {
   const [c1, c2] = PAL[id][v % 3];
   g.save();
   const bob = ph === 2 ? 0 : ph === 0 ? 0 : 1.5;
   g.translate(0, bob);
-  if (id === 'ghost') {
+  if (id === 'gallabiya') {
+    // a child in a festive galabeya: boys wear a white-and-gold cap, girls two braids with bows
+    legs(g, ph, '#8a4a2a');
+    const girl = v === 1;
+    if (girl) for (const x of [29, 71]) { ell(g, x, 52, 6, 15, '#4a2a1a', OUT); ell(g, x, 66, 6, 4, '#ffe04a', OUT); }
+    g.beginPath(); g.moveTo(37, 60); g.lineTo(63, 60); g.lineTo(75, 112); g.quadraticCurveTo(50, 119, 25, 112); g.closePath(); fs(g, c1);
+    g.fillStyle = c2; g.fillRect(29, 99, 42, 6); g.fillRect(47, 63, 6, 34);
+    for (let i = 0; i < 4; i++) ell(g, 50, 68 + i * 8, 1.8, 1.8, c1);
+    for (let i = 0; i < 6; i++) ell(g, 34 + i * 6.6, 102, 1.8, 1.8, c1);
+    g.beginPath(); g.moveTo(38, 63); g.lineTo(22, 84); g.lineTo(30, 89); g.lineTo(43, 72); g.closePath(); fs(g, c1);
+    g.beginPath(); g.moveTo(62, 63); g.lineTo(76, 82); g.lineTo(68, 88); g.lineTo(58, 74); g.closePath(); fs(g, c1);
+    ell(g, 25, 87, 5, 5, SKIN[v % 3], OUT); ell(g, 73, 85, 5, 5, SKIN[v % 3], OUT);
+    face(g, v, ph);
+    if (girl) { g.beginPath(); g.moveTo(30, 42); g.quadraticCurveTo(34, 18, 52, 22); g.quadraticCurveTo(70, 22, 70, 42); g.quadraticCurveTo(58, 30, 50, 32); g.quadraticCurveTo(40, 32, 30, 42); g.closePath(); fs(g, '#4a2a1a', 2.5); ell(g, 63, 26, 7, 4.5, '#ff5a8a', OUT); }
+    else { g.beginPath(); g.moveTo(32, 33); g.quadraticCurveTo(50, 2, 68, 33); g.quadraticCurveTo(50, 26, 32, 33); g.closePath(); fs(g, '#fff8e8', 2.5); g.strokeStyle = '#d89a20'; g.lineWidth = 3; g.beginPath(); g.moveTo(34, 30); g.quadraticCurveTo(50, 22, 66, 30); g.stroke(); }
+  } else if (id === 'ghost') {
     legs(g, ph, '#5a4a6a');
     g.beginPath(); g.moveTo(24, 112); g.bezierCurveTo(18, 70, 24, 26, 50, 24); g.bezierCurveTo(76, 26, 82, 70, 76, 112);
     for (let i = 0; i < 5; i++) g.quadraticCurveTo(72 - i * 11 - 5, 120 - (i % 2) * 2, 76 - (i + 1) * 10.4, 112 + (i % 2 ? 0 : 2)); g.closePath(); fs(g, c1);

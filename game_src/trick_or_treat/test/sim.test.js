@@ -147,8 +147,8 @@ test('crowd layout stays compact', () => {
 test('save: normalised, buying costumes', () => {
   const s = normalizeSave({ unlocked: 99, stars: { 1: 9, 2: 'x' }, candy: -5, owned: ['witch', 'zzz'], equipped: 'cat', muted: 1 });
   assert.equal(s.unlocked, NUM_LEVELS); assert.equal(s.stars[1], 3); assert.equal(s.candy, 0);
-  assert.deepEqual(s.owned, ['ghost', 'witch']); assert.equal(s.equipped, 'ghost');
-  assert.deepEqual(normalizeSave(null).owned, ['ghost']);
+  assert.deepEqual(s.owned, ['gallabiya', 'ghost', 'witch']); assert.equal(s.equipped, 'gallabiya');
+  assert.deepEqual(normalizeSave(null).owned, ['gallabiya', 'ghost']);
   assert.equal(buyCostume({ candy: 10 }, 'pumpkin'), null);
   const b = buyCostume({ candy: 30 }, 'pumpkin');
   assert.equal(b.candy, 5); assert.equal(b.equipped, 'pumpkin');
