@@ -1,20 +1,21 @@
 // «مغامرة الطين والتلج», the driving itself with no drawing: the trail's shape, what lies on it and how the car moves.
 export const HALF = 5.2; // half the width of the trail
+export const AIR = 1.1; // seconds a jump lasts
 export const LEVELS = [
-  { id: 'pines', ar: 'غابة الصنوبر', en: 'Pine forest', len: 620, bends: 1.0, rocks: 14, mud: 12, seed: 11 },
-  { id: 'rain', ar: 'وادي المطر', en: 'Rain valley', len: 700, bends: 1.15, rocks: 16, mud: 22, seed: 23 },
-  { id: 'autumn', ar: 'طريق الخريف', en: 'Autumn road', len: 760, bends: 1.3, rocks: 20, mud: 14, seed: 37 },
-  { id: 'misty', ar: 'جبل الضباب', en: 'Misty mountain', len: 820, bends: 1.45, rocks: 24, mud: 14, seed: 41 },
-  { id: 'snow', ar: 'ممر التلج', en: 'Snow pass', len: 880, bends: 1.55, rocks: 24, mud: 16, seed: 53 },
-  { id: 'peak', ar: 'قمة الغروب', en: 'Sunset peak', len: 960, bends: 1.7, rocks: 28, mud: 18, seed: 67 },
-  { id: 'night', ar: 'غابة الليل', en: 'Night forest', len: 720, bends: 1.2, rocks: 18, mud: 14, seed: 71 },
-  { id: 'blossom', ar: 'وادي الزهور', en: 'Blossom valley', len: 760, bends: 1.35, rocks: 18, mud: 12, seed: 83 },
-  { id: 'canyon', ar: 'الوادي الأحمر', en: 'Red canyon', len: 820, bends: 1.5, rocks: 28, mud: 8, seed: 97 },
-  { id: 'swamp', ar: 'طريق المستنقع', en: 'Swamp road', len: 800, bends: 1.25, rocks: 18, mud: 26, seed: 103 },
-  { id: 'aurora', ar: 'ليلة الشفق', en: 'Aurora night', len: 880, bends: 1.55, rocks: 24, mud: 14, seed: 109 },
-  { id: 'blizzard', ar: 'العاصفة التلجية', en: 'Blizzard', len: 900, bends: 1.6, rocks: 26, mud: 20, seed: 127 },
-  { id: 'meadow', ar: 'مروج الصيف', en: 'Summer meadows', len: 920, bends: 1.75, rocks: 26, mud: 12, seed: 131 },
-  { id: 'festival', ar: 'القمة البنفسجي', en: 'Violet summit', len: 1000, bends: 1.8, rocks: 30, mud: 18, seed: 149 },
+  { id: 'pines', ar: 'غابة الصنوبر', en: 'Pine forest', len: 1110, bends: 1.0, rocks: 23, mud: 19, seed: 11 },
+  { id: 'rain', ar: 'وادي المطر', en: 'Rain valley', len: 1260, bends: 1.15, rocks: 27, mud: 35, seed: 23 },
+  { id: 'autumn', ar: 'طريق الخريف', en: 'Autumn road', len: 1360, bends: 1.3, rocks: 34, mud: 22, seed: 37 },
+  { id: 'misty', ar: 'جبل الضباب', en: 'Misty mountain', len: 1470, bends: 1.45, rocks: 40, mud: 22, seed: 41 },
+  { id: 'snow', ar: 'ممر التلج', en: 'Snow pass', len: 1580, bends: 1.55, rocks: 40, mud: 25, seed: 53 },
+  { id: 'peak', ar: 'قمة الغروب', en: 'Sunset peak', len: 1720, bends: 1.7, rocks: 47, mud: 28, seed: 67 },
+  { id: 'night', ar: 'غابة الليل', en: 'Night forest', len: 1290, bends: 1.2, rocks: 30, mud: 22, seed: 71 },
+  { id: 'blossom', ar: 'وادي الزهور', en: 'Blossom valley', len: 1360, bends: 1.35, rocks: 30, mud: 19, seed: 83 },
+  { id: 'canyon', ar: 'الوادي الأحمر', en: 'Red canyon', len: 1470, bends: 1.5, rocks: 47, mud: 12, seed: 97 },
+  { id: 'swamp', ar: 'طريق المستنقع', en: 'Swamp road', len: 1440, bends: 1.25, rocks: 30, mud: 41, seed: 103 },
+  { id: 'aurora', ar: 'ليلة الشفق', en: 'Aurora night', len: 1580, bends: 1.55, rocks: 40, mud: 22, seed: 109 },
+  { id: 'blizzard', ar: 'العاصفة التلجية', en: 'Blizzard', len: 1620, bends: 1.6, rocks: 44, mud: 32, seed: 127 },
+  { id: 'meadow', ar: 'مروج الصيف', en: 'Summer meadows', len: 1650, bends: 1.75, rocks: 44, mud: 19, seed: 131 },
+  { id: 'festival', ar: 'القمة البنفسجي', en: 'Violet summit', len: 1800, bends: 1.8, rocks: 51, mud: 28, seed: 149 },
 ];
 
 export function random(seed) {
@@ -49,11 +50,19 @@ export function makeTrail(index) {
     for (const k of rocks) if (Math.abs(k.z - z) < 7 && Math.abs(k.off - off) < 2) off = -k.off * 0.6;
     stars.push({ z, off, got: false });
   });
-  return { index, level, length: level.len, rocks, mud, stars };
+  // wooden ramps to leap from, and three checkpoint gates that fill the boost up again
+  const ramps = [];
+  for (let z = 190, i = 0; z < level.len - 90; z += 240 + r() * 60, i++) ramps.push({ z, off: (r() - 0.5) * 4, hit: false });
+  const gates = [1, 2, 3].map((n) => ({ z: (level.len * n) / 4, n, passed: false }));
+  const clear = rocks.filter((k) => !ramps.some((p) => k.z - p.z > -14 && k.z - p.z < 34) && !gates.some((g) => Math.abs(k.z - g.z) < 7));
+  // a trail of stars hangs in the air after every ramp
+  for (const p of ramps) for (let k = 1; k <= 3; k++) stars.push({ z: p.z + k * 4.5, off: p.off, got: false, high: Math.sin((k / 4) * Math.PI) });
+  stars.sort((a, b) => a.z - b.z);
+  return { index, level, length: level.len, rocks: clear, mud, stars, ramps, gates };
 }
 
 export function startState() {
-  return { z: 0, off: 0, v: 0, time: 0, stars: 0, bumps: 0, slide: 0, boost: 0, fuel: 1, done: false };
+  return { z: 0, off: 0, v: 0, time: 0, stars: 0, bumps: 0, slide: 0, boost: 0, fuel: 1, air: 0, gate: 0, done: false };
 }
 
 /** input: { steer: -1..1, boost: bool }. Returns the things that happened this step. */
@@ -65,9 +74,10 @@ export function step(trail, s, input, dt) {
   if (s.boost > 0) { s.boost -= dt; s.fuel = Math.max(0, s.fuel - dt * 0.28); } else s.fuel = Math.min(1, s.fuel + dt * 0.07);
   let top = s.boost > 0 ? 26 : 18;
   if (Math.abs(s.off) > HALF - 0.6) top = 10; // in the bushes
+  if (s.air > 0 && (s.air -= dt) <= 0) { s.air = 0; events.push('land'); }
   let inMud = false;
   for (const m of trail.mud) {
-    const inside = Math.abs(m.z - s.z) < m.r && Math.abs(m.off - s.off) < m.r + 0.6;
+    const inside = s.air <= 0 && Math.abs(m.z - s.z) < m.r && Math.abs(m.off - s.off) < m.r + 0.6;
     if (inside) inMud = true;
     if (inside && !m.inside) events.push('splash');
     m.inside = inside;
@@ -83,13 +93,17 @@ export function step(trail, s, input, dt) {
   s.off += s.slide * dt - bend * 0.55;
   const lim = HALF + 0.4;
   if (Math.abs(s.off) > lim) { s.off = Math.sign(s.off) * lim; s.slide = 0; }
+  for (const p of trail.ramps) {
+    if (!p.hit && Math.abs(p.z - s.z) < 1.3 && Math.abs(p.off - s.off) < 2.2) { p.hit = true; s.air = AIR; s.v = Math.max(s.v, 17); events.push('jump'); }
+  }
+  for (const g of trail.gates) if (!g.passed && s.z >= g.z) { g.passed = true; s.gate = g.n; s.fuel = 1; events.push('gate'); }
   for (const k of trail.rocks) {
-    if (!k.hit && Math.abs(k.z - s.z) < 1.4 && Math.abs(k.off - s.off) < k.r + (k.log ? 1.7 : 0.9)) {
+    if (s.air <= 0 && !k.hit && Math.abs(k.z - s.z) < 1.4 && Math.abs(k.off - s.off) < k.r + (k.log ? 1.7 : 0.9)) {
       k.hit = true; s.bumps++; s.v *= 0.45; s.slide = (s.off >= k.off ? 1 : -1) * 5; events.push('bump');
     }
   }
   for (const t of trail.stars) {
-    if (!t.got && Math.abs(t.z - s.z) < 1.6 && Math.abs(t.off - s.off) < 1.6) { t.got = true; s.stars++; events.push('star'); }
+    if (!t.got && Math.abs(t.z - s.z) < 1.6 && Math.abs(t.off - s.off) < 1.6 && (!t.high || s.air > 0)) { t.got = true; s.stars++; events.push('star'); }
   }
   if (s.z >= trail.length) { s.done = true; events.push('finish'); }
   return events;

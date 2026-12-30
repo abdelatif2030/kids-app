@@ -5,7 +5,7 @@ import { h, makeI18n, css, clamp } from '../../cozy_kit/ui.js';
 import { calmMotion } from '../../cozy_kit/motion.js';
 import { makeCine } from '../../cozy_kit/cine.js';
 import { iosKeepAlive } from '../../cozy_kit/ios_audio.js';
-import { LEVELS, makeTrail, startState, step, grade, normalizeSave, centre, height } from './sim.js';
+import { AIR, LEVELS, makeTrail, startState, step, grade, normalizeSave, centre, height } from './sim.js';
 import { buildWorld } from './world.js';
 import { makeTrailCar, CARS, PAINTS } from './cars.js';
 import { Sound } from './audio.js';
@@ -17,6 +17,8 @@ const S = {
   hint: ['اسحب صباعك يمين وشمال', 'Drag left and right'],
   boost: ['دفعة', 'Boost'],
   done: ['وصلت المخيم!', 'You reached the camp!'],
+  jump: ['نطّة!', 'Jump!'],
+  gate: ['نقطة', 'Checkpoint'],
   next: ['المرحلة الجاية', 'Next trail'],
   again: ['العب تاني', 'Again'],
   menu: ['القائمة', 'Menu'],
@@ -151,6 +153,15 @@ class Game {
     this.cine = makeCine(this.renderer, { lite: this.lite, ...this.world.look.grade });
     this.car = makeTrailCar({ kind: this.save.car, paint: this.save.paint, lite: this.lite, snow: !!this.world.look.snowCap });
     this.scene.add(this.car.root);
+    // a little flag on a whip aerial, flapping behind the car
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 2, 6), new THREE.MeshStandardMaterial({ color: 0x20242c }));
+    pole.position.set(this.car.width / 2 - 0.18, 2.3, this.car.rear - 0.35);
+    const cloth = new THREE.PlaneGeometry(0.8, 0.46, 8, 1).translate(-0.4, 0, 0);
+    this.flag = new THREE.Mesh(cloth, new THREE.MeshStandardMaterial({ color: 0xffc21a, emissive: 0x7a5000, side: THREE.DoubleSide }));
+    this.flag.position.set(0, 0.78, 0);
+    this.flag.rotation.y = -Math.PI / 2; // trails behind
+    pole.add(this.flag);
+    this.car.body.add(pole);
     this.spray = new Spray(this.scene, this.lite ? 220 : 420);
     this.spray.mat.color.set(this.world.look.snow ? 0xf4f8ff : 0x6a4426);
     this.sound.setBed(this.world.look.rain ? 'waves' : 'wind');
@@ -213,9 +224,9 @@ class Game {
     const hold = (v) => (e) => { e.preventDefault(); this.input.boost = v; };
     boost.addEventListener('pointerdown', hold(true));
     for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) boost.addEventListener(ev, hold(false));
-    this.hud = { stars, bar: bar.firstChild, boost, shown: -1 };
     const hint = h('div', { class: 'mt-hint show' }, t('hint'));
-    setTimeout(() => hint.classList.remove('show'), 3500);
+    this.hud = { stars, bar: bar.firstChild, boost, hint, shown: -1 };
+    this._hintTimer = setTimeout(() => hint.classList.remove('show'), 3500);
     this._screen(
       h('div', { class: 'mt-top' }, h('button', { class: 'mt-round', 'aria-label': 'pause', onclick: () => this.pause() }, '⏸'), bar, this._soundButton()),
       h('div', { class: 'mt-stats' }, h('div', { class: 'mt-pill' }, '★ ', stars)),
@@ -262,13 +273,17 @@ class Game {
     const x = centre(level, s.z) + s.off, y = height(level, s.z);
     const ahead = Math.atan2(centre(level, s.z + 3) - centre(level, s.z), 3);
     const yaw = ahead * 0.8 + s.slide * 0.035;
-    car.root.position.set(x, y, s.z);
-    car.root.rotation.set(-Math.atan2(height(level, s.z + 2) - height(level, s.z - 2), 4), yaw, 0);
+    const hop = s.air > 0 ? Math.sin(Math.PI * (1 - s.air / AIR)) * 2.6 : 0;
+    car.root.position.set(x, y + hop, s.z);
+    car.root.rotation.set(-Math.atan2(height(level, s.z + 2) - height(level, s.z - 2), 4) - (s.air > 0 ? Math.cos(Math.PI * (1 - s.air / AIR)) * 0.22 : 0), yaw, 0);
     const shaking = this.mode === 'play' && !this.calm ? Math.min(1, s.v / 18) : 0.15;
     this.lean += (s.slide * 0.016 - this.lean) * Math.min(1, dt * 6);
     car.body.rotation.z = this.lean + Math.sin(time * 13) * 0.012 * shaking;
     car.body.rotation.x = Math.sin(time * 9.3) * 0.008 * shaking;
     car.body.position.y = Math.abs(Math.sin(time * 11)) * 0.035 * shaking;
+    const fp = this.flag.geometry.attributes.position;
+    for (let i = 0; i < fp.count; i++) fp.setZ(i, Math.sin(time * 12 + fp.getX(i) * 7) * 0.12 * -fp.getX(i));
+    fp.needsUpdate = true;
     for (const w of car.wheels) w.rotation.x += (s.v * dt) / car.radius;
     for (const hub of car.steer) hub.rotation.y = clamp(this.input.steer, -1, 1) * 0.32;
 
@@ -281,8 +296,8 @@ class Game {
     } else {
       const back = portrait ? 8.6 : 8, up = portrait ? 4.6 : 3.8;
       const cx = centre(level, s.z - back) + s.off * 0.8;
-      cam = new THREE.Vector3(cx, Math.max(y, height(level, s.z - back)) + up, s.z - back);
-      look = new THREE.Vector3(x * 0.6 + (centre(level, s.z + 12) + s.off) * 0.4, y + 1.4, s.z + 9);
+      cam = new THREE.Vector3(cx, Math.max(y, height(level, s.z - back)) + up + hop * 0.55, s.z - back);
+      look = new THREE.Vector3(x * 0.6 + (centre(level, s.z + 12) + s.off) * 0.4, y + 1.4 + hop * 0.6, s.z + 9);
     }
     if (snap) this.camera.position.copy(cam); else this.camera.position.lerp(cam, Math.min(1, dt * 8));
     this.camera.lookAt(look);
@@ -304,7 +319,10 @@ class Game {
       const events = step(this.trail, s, { steer, boost: this.input.boost || this.keys[' '] || this.keys.ArrowUp }, dt);
       for (const e of events) {
         if (e === 'finish') this._finish();
-        else this.sound[e]?.();
+        else this.sound[{ jump: 'boost', land: 'bump', gate: 'win' }[e] || e]?.();
+        if (e === 'jump') this._say(t('jump'));
+        if (e === 'gate') this._say(`${t('gate')} ${num(s.gate)} 🏁`);
+        if (e === 'land') { this._burst(70, 4); this.shake = 0.25; }
         if (e === 'splash') this._burst(60, 5);
         if (e === 'bump') { this._burst(30, 4); this.shake = 0.5; }
       }
@@ -317,7 +335,7 @@ class Game {
     }
     this._place(dt, time);
     const c = this.car.root.position;
-    if (s.v > 2) for (const side of [-1, 1]) { // thrown back from the rear wheels
+    if (s.v > 2 && s.air <= 0) for (const side of [-1, 1]) { // thrown back from the rear wheels
       const k = Math.min(1, s.v / 16);
       for (let i = 0; i < 2; i++) this.spray.emit(c.x + side * (this.car.width / 2) + (Math.random() - 0.5) * 0.3, c.y + 0.2, c.z + this.car.rear - 0.4, side * Math.random() * 1.6, (1.2 + Math.random() * 2.6) * k, -Math.random() * 3 * k, 0.45);
     }
@@ -325,6 +343,13 @@ class Game {
     this.world.update(this.camera, c, time);
     if (this.shake > 0 && !this.calm) { this.shake -= dt; this.camera.position.y += Math.sin(time * 60) * this.shake * 0.25; }
     this.cine.render(this.scene, this.camera, { sunDir: this.world.sky.material.uniforms.sunDir.value, blur: this.mode === 'play' && !this.calm ? (s.boost > 0 ? 0.9 : Math.max(0, s.v - 12) * 0.05) : 0, time });
+  }
+
+  _say(text) {
+    const { hint } = this.hud;
+    clearTimeout(this._hintTimer);
+    hint.textContent = text; hint.classList.add('show');
+    this._hintTimer = setTimeout(() => hint.classList.remove('show'), 1600);
   }
 
   _burst(n, up) {

@@ -5,6 +5,7 @@ import { makeSkyDome, envFromSky, makeSun } from '../../cozy_kit/cine.js';
 import { fbm, rockGeometry, mesaGeometry, strata } from '../../cozy_kit/surfaces.js';
 import { rnd, scatter, cullCells } from '../../cozy_kit/scatter.js';
 import { HALF, centre, height } from './sim.js';
+import { Child } from '../../cozy_kit/people3d.js';
 
 export const LOOKS = [
   // pine forest, golden morning
@@ -329,15 +330,122 @@ export function buildWorld(renderer, scene, trail, { lite }) {
   camp.add(fire);
   scene.add(camp);
 
+  // Adam and Nour: waiting at the camp, and waving from the village on the way
+  const kids = [];
+  const child = (off, z, girl) => {
+    const k = new Child(null, { girl, height: 2.7, coat: girl ? 0xe05a8a : 0xe9902a });
+    k.g.position.copy(at(off, z, 0.05)); k.g.rotation.y = Math.PI - off * 0.06; k.g.userData.keep = true;
+    k.play('Cheer'); scene.add(k.g); kids.push(k);
+  };
+  child(-2.6, level.len + 13, false); child(2.6, level.len + 13, true);
+  for (let i = 0, z = 75; z < level.len - 60; i++, z += 310) child((i % 2 ? -1 : 1) * (HALF + 0.9), z, i % 2 === 1);
+
   // the stars to gather
   const shape = new THREE.Shape();
   for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 + Math.PI / 2, r = i % 2 ? 0.28 : 0.62; shape[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, Math.sin(a) * r); }
   const starGeo = new THREE.ExtrudeGeometry(shape, { depth: 0.16, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 1 });
   const starMat = std({ color: 0xffd23a, emissive: 0xffa800, emissiveIntensity: 1.6, metalness: 0.5, roughness: 0.3 });
-  const stars = trail.stars.map((st) => { const m = new THREE.Mesh(starGeo, starMat); m.position.copy(at(st.off, st.z, 1.3)); m.userData.keep = true; scene.add(m); return m; });
+  const stars = trail.stars.map((st) => { const m = new THREE.Mesh(starGeo, starMat); m.position.copy(at(st.off, st.z, 1.3 + (st.high || 0) * 2.2)); m.userData.keep = true; scene.add(m); return m; });
+
+  // wooden ramps with yellow arrows
+  const plank = std({ color: 0xb07a3e, roughness: 0.85 }), yellow = std({ color: 0xffd21a, emissive: 0xaa7a00, emissiveIntensity: 0.8 });
+  const features = [];
+  const feature = (z, off = 0, dy = 0) => {
+    const g = new THREE.Group(); g.position.copy(at(off, z, dy)); g.userData.keep = true; scene.add(g);
+    g.rotation.y = Math.atan2(centre(level, z + 3) - centre(level, z - 3), 6);
+    features.push(g);
+    const put = (geo, m, x, y, zz) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, zz); o.castShadow = o.receiveShadow = true; g.add(o); return o; };
+    return { g, put, box: (w, h, d, m, x, y, zz) => put(new THREE.BoxGeometry(w, h, d), m, x, y, zz) };
+  };
+  for (const r of trail.ramps) {
+    const f = feature(r.z, r.off);
+    const deck = f.box(3.8, 0.18, 3.4, plank, 0, 0.45, 0); deck.rotation.x = -0.27;
+    for (const x of [-1.8, 1.8]) f.box(0.25, 0.9, 0.25, wood, x, 0.35, 1.45);
+    for (const x of [-2.1, 2.1]) { const e = f.box(0.22, 0.24, 3.5, yellow, x, 0.5, 0); e.rotation.x = -0.27; }
+    for (const k of [-0.8, 0.2]) { const a = f.put(new THREE.ConeGeometry(0.75, 0.9, 3), yellow, 0, 0.62 + k * 0.27, k); a.rotation.x = Math.PI / 2 - 0.27; a.scale.z = 0.08; }
+  }
+  // checkpoint gates: two posts, strings of flags and a numbered board
+  const flags = [0xe0483a, 0xffc02a, 0x3aa0e0, 0x48b860].map((c) => std({ color: c, roughness: 0.7, side: THREE.DoubleSide }));
+  const flagGeo = new THREE.ConeGeometry(0.34, 0.7, 3).rotateX(Math.PI);
+  for (const gate of trail.gates) {
+    const f = feature(gate.z);
+    for (const x of [-(HALF + 0.5), HALF + 0.5]) { f.put(new THREE.CylinderGeometry(0.22, 0.28, 6.4, 10), wood, x, 3.2, 0); f.put(new THREE.SphereGeometry(0.4, 12, 10), yellow, x, 6.6, 0); }
+    for (let i = 0; i <= 16; i++) { const x = -HALF + (i / 16) * HALF * 2; f.put(flagGeo, flags[i % 4], x, 5.45 - Math.sin((i / 16) * Math.PI) * 0.45, 0).scale.z = 0.12; }
+    const tex = canvasTex(256, (c) => {
+      c.fillStyle = '#2a7ad8'; c.fillRect(0, 0, 256, 256); c.fillStyle = '#fff'; c.textAlign = 'center';
+      c.font = '900 150px Tajawal, sans-serif'; c.fillText(['١', '٢', '٣'][gate.n - 1], 128, 180);
+    });
+    const board = f.put(new THREE.PlaneGeometry(1.5, 1.5), std({ map: tex, roughness: 0.6 }), 0, 6.5, -0.05); board.rotation.y = Math.PI;
+  }
+  // sights along the way: a bridge over a stream, a rock arch, a little village, grazing sheep, a windmill
+  const water = std({ color: 0x3aa8e0, roughness: 0.08, metalness: 0.4, transparent: true, opacity: 0.92, side: THREE.DoubleSide, emissive: 0x0a3050 });
+  const stream = (z) => {
+    const offs = [-30, -18, -HALF - 4, -HALF - 0.6, 0, HALF + 0.6, HALF + 4, 18, 30];
+    const pos = [], idx = [];
+    for (const dz of [-3.2, 3.2]) for (const off of offs) { const p = at(off, z + dz + Math.sin(off * 0.23) * 2, Math.abs(off) > HALF + 0.6 ? 0.22 : 0.02); pos.push(p.x, p.y, p.z); }
+    for (let i = 0; i < offs.length - 1; i++) { const n = offs.length; idx.push(i, i + n, i + 1, i + 1, i + n, i + n + 1); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
+    const m = new THREE.Mesh(g, water); m.userData.keep = true; scene.add(m); features.push(m); m.userData.z = z;
+  };
+  const wool = std({ color: 0xf6f2e8, roughness: 1 }), face = std({ color: 0x3a2e2a }), wall = std({ color: 0xe8c89a, roughness: 0.9 }), roof = std({ color: look.snow ? 0xf0f4ff : 0xb84a30, roughness: 0.7, flatShading: true });
+  const glow = std({ color: 0xffd890, emissive: 0xffa030, emissiveIntensity: 2 }), white = std({ color: 0xf4f0e8, roughness: 0.8 });
+  const sails = [];
+  const sights = [
+    (z) => { // bridge
+      stream(z);
+      const f = feature(z, 0, 0.1);
+      for (let k = -7; k <= 7; k++) f.box(HALF * 2 + 0.6, 0.08, 0.5, plank, 0, 0.02, k * 0.56);
+      for (const x of [-(HALF + 0.3), HALF + 0.3]) { for (let k = -4; k <= 4; k += 2) f.box(0.24, 1.5, 0.24, wood, x, 0.75, k); f.box(0.18, 0.2, 8.6, wood, x, 1.45, 0); }
+    },
+    (z) => { // rock arch
+      const f = feature(z);
+      const rock = std({ color: look.mount[0], roughness: 0.9, flatShading: true });
+      for (let i = 0; i <= 14; i++) { const a = (i / 14) * Math.PI; const k = 1.25 + rnd(i, z) * 0.55; f.put(stone, rock, Math.cos(a) * (HALF + 1.7), Math.sin(a) * (HALF + 1.4), (rnd(z, i) - 0.5) * 0.7).scale.setScalar(k); }
+    },
+    (z) => { // village
+      for (let i = 0; i < 3; i++) {
+        const side = i % 2 ? -1 : 1; const f = feature(z + i * 9, side * (HALF + 3.6), 0.1);
+        f.box(3, 2.2, 3, wall, 0, 1.1, 0);
+        f.put(new THREE.ConeGeometry(2.6, 1.7, 4), roof, 0, 3.05, 0).rotation.y = Math.PI / 4;
+        for (const k of [-0.7, 0.7]) f.box(0.06, 0.6, 0.6, glow, -side * 1.52, 1.25, k);
+      }
+    },
+    (z) => { // sheep beside the road
+      for (let i = 0; i < 6; i++) {
+        const side = i % 2 ? -1 : 1; const f = feature(z + i * 3.4, side * (HALF + 1.5 + rnd(i, z) * 1.6), 0.15);
+        f.g.rotation.y += -side * 1.2 + rnd(z, i) - 0.5;
+        f.put(new THREE.SphereGeometry(0.55, 12, 10), wool, 0, 0.75, 0).scale.set(1, 0.9, 1.3);
+        f.put(new THREE.SphereGeometry(0.27, 10, 8), face, 0, 1.0, 0.8);
+        for (const x of [-0.25, 0.25]) for (const k of [-0.35, 0.35]) f.put(new THREE.CylinderGeometry(0.07, 0.07, 0.5, 6), face, x, 0.25, k);
+      }
+    },
+    (z) => { // windmill
+      const f = feature(z, (rnd(z, 2) < 0.5 ? -1 : 1) * (HALF + 5), 0);
+      f.put(new THREE.CylinderGeometry(0.9, 1.5, 6.5, 10), white, 0, 3.25, 0);
+      f.put(new THREE.ConeGeometry(1.2, 1.4, 10), roof, 0, 7.2, 0);
+      const hub = new THREE.Group(); hub.position.set(0, 5.8, -1.4); f.g.add(hub); sails.push(hub);
+      for (let k = 0; k < 4; k++) { const arm = new THREE.Group(); arm.rotation.z = (k * Math.PI) / 2; hub.add(arm); const blade = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3.2, 0.08), plank); blade.position.y = 1.9; arm.add(blade); }
+    },
+  ];
+  for (let z = 120, i = trail.index; z < level.len - 80; z += 130, i++) {
+    let at0 = z;
+    while (trail.ramps.some((r) => Math.abs(r.z - at0) < 40) || trail.gates.some((g) => Math.abs(g.z - at0) < 30)) at0 += 15;
+    sights[i % sights.length](at0);
+  }
+  // hot-air balloons drifting over the valley
+  const balloons = [0, 1, 2, 3, 4].map((i) => {
+    const g = new THREE.Group(); g.userData.keep = true; scene.add(g);
+    const skin = flags[i % 4];
+    const top = new THREE.Mesh(new THREE.SphereGeometry(3, 16, 12), skin); top.scale.y = 1.15; g.add(top);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(2.98, 0.22, 8, 28), white); band.rotation.x = Math.PI / 2; g.add(band);
+    const basket = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 1.1), plank); basket.position.y = -5; g.add(basket);
+    g.position.set((i % 2 ? -1 : 1) * (22 + rnd(i, 5) * 20), height(level, 140 + i * level.len / 5) + 17 + rnd(i, 6) * 8, 140 + (i * level.len) / 5);
+    return g;
+  });
 
   const drops = look.rain ? new Drops(scene, lite ? 400 : 1000, true) : look.snow ? new Drops(scene, Math.round((lite ? 500 : 1400) * look.snow), false) : null;
 
+  let last = 0;
   return {
     look,
     sky,
@@ -356,6 +464,11 @@ export function buildWorld(renderer, scene, trail, { lite }) {
         stars[i].rotation.y = time * 2.4 + i;
       }
       drops?.update(camera, time);
+      const dt = Math.min(0.05, Math.max(0, time - last)); last = time;
+      for (const k of kids) { const d = k.g.position.z - carPos.z; k.g.visible = d > -15 && d < 140; if (k.g.visible) k.update(dt, time); }
+      for (const f of features) { const d = (f.userData.z ?? f.position.z) - carPos.z; f.visible = d > -25 && d < look.fog[1] + 20; }
+      for (const hub of sails) hub.rotation.z = time * 1.3;
+      balloons.forEach((g, i) => { g.visible = Math.abs(g.position.z - carPos.z) < 220; g.position.y += Math.sin(time * 0.7 + i * 2) * 0.008; });
     },
     dispose() { env.dispose(); },
   };
