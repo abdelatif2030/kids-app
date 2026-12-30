@@ -578,7 +578,8 @@ class Game {
     this._clear(); this.sound.unlock();
     this._loadLevel(i, false); this.mode = 'play'; this.paused = false; this.shake = 0; this.shown = new Set(); this.pounceQ = false; this.stick = null;
     this.sound.setMode(i);
-    this._hud(); this.hint('eat', 4200); this.plainHint('☝ ' + I.t('dragMove'), 2600);
+    this._hud(); // after the level's name has faded, so the two never cover each other
+    setTimeout(() => { if (this.mode === 'play' && this.level === i) this.plainHint('☝ ' + I.t('dragMove'), 2600); }, 2700); setTimeout(() => { if (this.mode === 'play' && this.level === i) this.hint('eat', 3600); }, 5400);
     this.t0 = performance.now();
     setTimeout(() => { if (this.mode === 'play' && this.level === i && this.sim.player.P < 6) this.hint('pounce', 3600); }, 9000);
     if (this.sim.boss) setTimeout(() => this.mode === 'play' && this.hint('bossNeed', 4200), 4600);
