@@ -93,12 +93,18 @@ const STYLES = {
   green: { paint: 0x2f9a45, dark: 0x1d5e2a, rim: 0xffd23a, cab: false, roof: 0x2f9a45, hood: 1.3 },
   yellow: { paint: 0xffc21e, dark: 0xb07a08, rim: 0xd8262e, cab: false, roof: 0xf4f4f4, hood: 1.15, canopy: true },
   white: { paint: 0xf1f3f6, dark: 0x2a63c4, rim: 0x2a63c4, cab: true, roof: 0x2a63c4, hood: 1.6 },
+  classic: { paint: 0x2aa6a0, dark: 0x14605c, rim: 0xf4e6c0, cab: false, roof: 0x2aa6a0, hood: 0.95, small: true },
+  orange: { paint: 0xf47a1e, dark: 0x9a4208, rim: 0x3a3c44, cab: true, roof: 0x3a3c44, hood: 1.35, tracks: true },
+  pink: { paint: 0xf2689c, dark: 0xa8305c, rim: 0xffffff, cab: false, roof: 0xfff0f6, hood: 1.2, canopy: true, flowers: true },
+  blue: { paint: 0x1f6fd8, dark: 0x103a78, rim: 0xf4f4f4, cab: true, roof: 0xf4f4f4, hood: 1.7, dual: true },
+  purple: { paint: 0x7a3ac8, dark: 0x40187a, rim: 0xffd23a, cab: false, roof: 0x7a3ac8, hood: 1.75, wing: true },
+  gold: { paint: 0xe8b020, dark: 0x8a6008, rim: 0xfff2b0, cab: true, roof: 0xfff2b0, hood: 1.55, dual: true, wing: true, shine: true },
 };
 
 function makeTractor(cutter, style) {
   const k = STYLES[style];
   const g = new THREE.Group();
-  const paint = mat(k.paint, k.paint, 0.12);
+  const paint = mat(k.paint, k.paint, k.shine ? 0.45 : 0.12);
   const dark = mat(k.dark);
   const steel = mat(0x3a3c44);
   const glass = mat(0xbfe8ff, 0x4aa6d8, 0.3);
@@ -146,9 +152,30 @@ function makeTractor(cutter, style) {
     for (const sz of [-0.55, 0.55]) post(-1.12, sz);
     g.add(box(0.09, 0.09, 1.17, steel, -1.12, 2.3, 0));
   }
-  // wheels: huge at the back, small in front
+  if (k.wing) { // a tail wing and twin exhausts
+    for (const sz of [-0.45, 0.45]) g.add(box(0.09, 0.55, 0.09, steel, -1.45, 1.45, sz));
+    g.add(rbox(0.42, 0.09, 1.55, paint, -1.5, 1.76, 0, 0.04));
+    g.add(cyl(0.075, 0.075, 1.15, steel, 0.55, 1.9, 0.5, 10), cyl(0.11, 0.11, 0.14, chrome, 0.55, 2.5, 0.5, 10));
+  }
+  if (k.flowers) {
+    const petals = [0xffd23f, 0xffffff, 0xff5a7a, 0x7ad0ff];
+    for (let i = 0; i < 9; i++) {
+      const fx = -1.2 + i * 0.17, col = mat(petals[i % 4], petals[i % 4], 0.3);
+      for (const sz of [-0.71, 0.71]) g.add(ball(0.085, col, fx, 2.45, sz, 1, 1, 1, 7));
+    }
+  }
+  // wheels: huge at the back, small in front (tracks, or twin rear wheels, on the big ones)
   const spin = [];
-  for (const [x, r, w, z] of [[-0.7, 0.85, 0.46, 0.95], [1.05, 0.46, 0.3, 0.72]]) {
+  const axles = k.tracks ? [] : [[-0.7, k.small ? 0.68 : 0.85, 0.46, 0.95], [1.05, k.small ? 0.38 : 0.46, 0.3, 0.72], ...(k.dual ? [[-0.7, 0.85, 0.34, 1.4], [1.05, 0.46, 0.22, 1.02]] : [])];
+  if (k.tracks) {
+    const rubber = mat(0x26282e);
+    for (const sz of [-1, 1]) {
+      g.add(rbox(2.7, 0.62, 0.46, rubber, 0.05, 0.36, sz * 0.9, 0.3));
+      for (let i = 0; i < 12; i++) g.add(box(0.09, 0.07, 0.5, steel, -1.1 + i * 0.21, 0.69, sz * 0.9), box(0.09, 0.07, 0.5, steel, -1.1 + i * 0.21, 0.04, sz * 0.9));
+      for (const [x, r] of [[-0.95, 0.28], [-0.3, 0.2], [0.35, 0.2], [1.05, 0.28]]) { const c = cyl(r, r, 0.08, chrome, x, 0.36, sz * 1.15, 14); c.rotation.x = Math.PI / 2; g.add(c); }
+    }
+  }
+  for (const [x, r, w, z] of axles) {
     for (const sz of [-1, 1]) {
       const wh = wheel(r, w, k.rim);
       wh.name = `wheel${spin.length}`; wh.position.set(x, r, sz * z); wh.userData.r = r;
@@ -292,18 +319,34 @@ export function makeCombine(cutter, style = 'harvester') {
 }
 
 // ---- trailer --------------------------------------------------------------------------------------------------
-export function makeTrailer() {
+const TRAILER_STYLES = {
+  wood: { trim: 0xc62a30, a: 0xc08a4a, b: 0x8a5a2a, rim: 0xffc21e },
+  steel: { trim: 0x2a63c4, a: 0x3d8bfd, b: 0x2a6ad0, rim: 0xf4f4f4, solid: true },
+  hay: { trim: 0x2f7a3a, a: 0xd9a45a, b: 0xb8823a, rim: 0x2f9a45, bales: true },
+  round: { trim: 0xe8eaf0, a: 0xf47a1e, b: 0xd8620e, rim: 0x3a3c44, tub: true },
+  party: { trim: 0x7a3ac8, a: 0xf2689c, b: 0x3ad0c0, rim: 0xffd23a, flags: true },
+};
+
+export function makeTrailer(style = 'wood') {
+  const k = TRAILER_STYLES[style] || TRAILER_STYLES.wood;
   const g = new THREE.Group();
-  const red = mat(0xc62a30, 0x300006, 0.2);
-  const wood = mat(0xc08a4a, 0x3a2408, 0.15);
-  const woodDark = mat(0x8a5a2a);
+  const red = mat(k.trim, k.trim, 0.12);
+  const wood = mat(k.a, k.a, 0.1);
+  const woodDark = mat(k.b);
   const steel = mat(0x3a3c44);
-  const gold = mat(0xffc21e, 0x5a3a00, 0.2);
+  const gold = mat(k.rim, k.rim, 0.2);
   // steel chassis and a wooden bed
   for (const sz of [-0.5, 0.5]) g.add(box(2.3, 0.14, 0.12, steel, 0, 0.58, sz));
   g.add(box(2.2, 0.12, 1.5, woodDark, 0, 0.72, 0));
   // plank sides with gaps, red stakes with gold bolts, a red top rail
   const side = (len, x, z, alongX) => {
+    if (k.solid || k.tub) { // one pressed panel, ribbed, leaning out
+      const h = k.tub ? 0.62 : 0.72;
+      g.add(rbox(alongX ? len : 0.09, h, alongX ? 0.09 : len, wood, x, 0.8 + h / 2, z, k.tub ? 0.04 : 0.03));
+      for (let i = 1; i < 5; i++) g.add(box(alongX ? 0.06 : 0.13, h - 0.08, alongX ? 0.13 : 0.06, woodDark, alongX ? x - len / 2 + (i * len) / 5 : x, 0.8 + h / 2, alongX ? z : z - len / 2 + (i * len) / 5));
+      g.add(rbox(alongX ? len + 0.08 : 0.13, 0.09, alongX ? 0.13 : len + 0.08, red, x, 0.84 + h, z, 0.04));
+      return;
+    }
     for (let i = 0; i < 4; i++) g.add(rbox(alongX ? len : 0.07, 0.15, alongX ? 0.07 : len, i % 2 ? wood : woodDark, x, 0.88 + i * 0.18, z, 0.025));
     g.add(rbox(alongX ? len + 0.08 : 0.11, 0.09, alongX ? 0.11 : len + 0.08, red, x, 1.62, z, 0.035));
   };
@@ -324,9 +367,16 @@ export function makeTrailer() {
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 6, 14), steel); ring.position.set(2.08, 0.6, 0); ring.rotation.x = Math.PI / 2; g.add(ring);
   // two axles of lugged wheels under arched mudguards
   for (const sz of [-0.9, 0.9]) {
-    for (const x of [-0.55, 0.28]) { const w = wheel(0.4, 0.26, 0xffc21e); w.position.set(x, 0.4, sz); g.add(w); }
+    for (const x of [-0.55, 0.28]) { const w = wheel(0.4, 0.26, k.rim); w.position.set(x, 0.4, sz); g.add(w); }
     g.add(rbox(1.75, 0.07, 0.34, red, -0.14, 0.87, sz, 0.03));
     for (const x of [-1.05, 0.78]) { const flap = box(0.3, 0.06, 0.34, red, x, 0.75, sz); flap.rotation.z = x < 0 ? 0.75 : -0.75; g.add(flap); }
+  }
+  if (k.tub) for (const sz of [-0.8, 0.8]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 2.1, 18), wood); c.rotation.z = Math.PI / 2; c.position.set(0, 0.95, sz * 0.9); g.add(c); }
+  if (k.bales) for (const [x, y] of [[-1.02, 1.82], [1.02, 1.82]]) for (const sz of [-0.42, 0.42]) { g.add(box(0.14, 0.2, 0.1, red, x, y - 0.14, sz)); g.add(rbox(0.3, 0.3, 0.55, mat(0xe8c24a, 0x5a4208, 0.2), x, y + 0.08, sz, 0.08)); }
+  if (k.flags) {
+    const tints = [0xff4a6a, 0xffd23f, 0x3ad06a, 0x3ab0ff, 0xb45aff];
+    for (const sz of [-0.82, 0.82]) for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 3), mat(tints[i % 5], tints[i % 5], 0.35)); f.rotation.x = Math.PI; f.position.set(-1.0 + i * 0.25, 1.55, sz); g.add(f); }
+    for (const sx of [-1.05, 1.05]) { g.add(box(0.05, 0.9, 0.05, steel, sx, 2.0, 0.7)); g.add(ball(0.16, mat(tints[sx < 0 ? 0 : 3], tints[sx < 0 ? 0 : 3], 0.4), sx, 2.55, 0.7, 1, 1.2, 1, 10)); }
   }
   const root = bake(g);
   // the grain heap inside: grows with the load

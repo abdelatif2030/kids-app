@@ -48,6 +48,18 @@ export const CSS = `
 .hf-land .hf-round{width:calc(var(--u)*10);height:calc(var(--u)*10)}
 .hf-land .hf-map{grid-template-columns:repeat(8,calc(var(--u)*14))}
 .hf-land .hf-map .hf-node{width:calc(var(--u)*14);height:calc(var(--u)*14);font-size:calc(var(--u)*5.4)}
+.hf-sign{display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.hf-sign small{font-size:calc(var(--u)*3);font-weight:900;white-space:nowrap}
+.hf-sign small.en{font-size:calc(var(--u)*2.6);color:#fff3d0}
+.hf-next{display:flex;flex-direction:column;align-items:center;margin-top:calc(var(--u)*3.6);font-weight:900;line-height:1.25}
+.hf-next b{font-size:calc(var(--u)*4)}
+.hf-next span{font-size:calc(var(--u)*3.2);opacity:.75}
+.hf-banner{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;width:max-content;max-width:90%;text-align:center;background:rgba(255,247,230,.94);border:calc(var(--u)*.6) solid #c98a3a;border-radius:calc(var(--u)*4);padding:calc(var(--u)*1.6) calc(var(--u)*5);box-shadow:0 calc(var(--u)*.8) 0 #a8692a;pointer-events:none;animation:hfBanner 2.8s ease forwards}
+.hf-banner b{font-size:calc(var(--u)*6);font-weight:900}
+.hf-banner span{font-size:calc(var(--u)*4);font-weight:800;color:#8a4f1d}
+@keyframes hfBanner{0%{opacity:0;scale:.8}12%{opacity:1;scale:1}80%{opacity:1}100%{opacity:0;visibility:hidden}}
+.hf-panel{overflow-x:hidden}
+.hf-garage{width:min(96%,calc(var(--u)*170));scrollbar-width:thin;scrollbar-color:#c98a3a transparent}
 .hf-map{display:grid;grid-template-columns:repeat(4,calc(var(--u)*17));gap:calc(var(--u)*2.4) calc(var(--u)*3);justify-content:center}
 .hf-node{width:calc(var(--u)*17);height:calc(var(--u)*17);border-radius:50%;border:calc(var(--u)*.8) solid #fff;background:radial-gradient(circle at 40% 35%,#e9b46a,#b8742e);color:#fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*6.4);cursor:pointer;box-shadow:0 calc(var(--u)*.8) 0 #8a4f1d;position:relative;display:flex;align-items:center;justify-content:center;text-shadow:0 2px 0 #8a4f1d}
 .hf-node.lock{background:radial-gradient(circle at 40% 35%,#e2e2e2,#a8a8a8);box-shadow:0 calc(var(--u)*.8) 0 #7a7a7a}

@@ -6,7 +6,7 @@ import { levelSet, grade, levelMood } from '../../cozy_kit/scenery.js';
 import { farmLook, farmSky } from './looks.js';
 import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
-import { LEVELS, UPGRADES, TRACTORS, MAX_LEVEL, CROPS, upgradeCost, statOf, normalizeSave, buyUpgrade, finishLevel } from './data.js';
+import { LEVELS, UPGRADES, TRACTORS, TRAILERS, MAX_LEVEL, CROPS, upgradeCost, statOf, normalizeSave, buyUpgrade, finishLevel } from './data.js';
 import { Farm } from './sim.js';
 import { FarmWorld } from './world.js';
 import { makeCombine, makeTrailer, makeTree, makeBarn, makeHayBale, makeSack, mat, loadRealAnimals } from './models.js';
@@ -330,7 +330,7 @@ class Game {
     const c = makeCombine(2.2, this.save.tractor);
     this.showCombine = new THREE.Group();
     this.showCombine.add(c.root);
-    const tr = makeTrailer();
+    const tr = makeTrailer(this.save.trailer);
     tr.root.position.x = -3.4;
     tr.setFill(0.7);
     this.showCombine.add(tr.root);
@@ -367,6 +367,7 @@ class Game {
           h('div', { class: 'hf-logo' }, '🚜 ', t('title')),
           h('div', { style: 'font-weight:900;font-size:calc(var(--u)*4)' }, t('pick')),
           h('div', { class: 'hf-map' }, nodes),
+          (() => { const lv = LEVELS[Math.min(this.save.unlocked, LEVELS.length) - 1]; return h('div', { class: 'hf-next' }, h('b', { dir: 'rtl' }, `${num(lv.id)} · ${lv.ar}`), h('span', { dir: 'ltr' }, lv.en)); })(),
           h('button', { class: 'hf-btn wood', style: 'margin-top:calc(var(--u)*3)', onclick: () => this.showShed() }, '🏚️ ', t('shed')))),
       this._mute('bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*3)'),
       this._toastEl(),
@@ -427,6 +428,15 @@ class Game {
       r.render(s, cam);
       this.pics[m.id] = r.domElement.toDataURL();
     }
+    cam.position.set(4.6, 3.6, 4.6); cam.lookAt(0.2, 0.9, 0);
+    for (const m of TRAILERS) {
+      const s = new THREE.Scene();
+      s.add(new THREE.HemisphereLight(0xffffff, 0x6a8a4a, 2));
+      const sun = new THREE.DirectionalLight(0xfff0d0, 1.6); sun.position.set(4, 8, 6); s.add(sun);
+      const t2 = makeTrailer(m.id); t2.setFill(0.6); s.add(t2.root);
+      r.render(s, cam);
+      this.pics[`t-${m.id}`] = r.domElement.toDataURL();
+    }
     r.dispose(); r.forceContextLoss();
     return this.pics;
   }
@@ -436,28 +446,32 @@ class Game {
     this._clear();
     const pics = this._tractorPics();
     const en = getLang() === 'en';
-    const cards = TRACTORS.map((m) => {
-      const own = this.save.owned.includes(m.id);
-      const on = this.save.tractor === m.id;
+    const card = (m, key, list, pic) => {
+      const own = this.save[list].includes(m.id);
+      const on = this.save[key] === m.id;
       return h('div', { class: 'hf-card', style: on ? 'border-color:#3aa84a' : '' },
-        h('img', { src: pics[m.id], alt: '', style: 'width:100%;height:auto;max-height:calc(var(--u)*24);object-fit:contain' }),
+        h('img', { src: pics[pic], alt: '', style: 'width:100%;height:auto;max-height:calc(var(--u)*24);object-fit:contain' }),
         h('div', { class: 'sb', style: 'font-weight:900' }, name(m)),
         h('button', {
           class: 'hf-btn',
           disabled: on || (!own && this.save.coins < m.cost),
           onclick: () => {
-            if (!own) { this.save.coins -= m.cost; this.save.owned.push(m.id); this.sound.play('buy'); }
-            this.save.tractor = m.id; this._saveNow(); this._buildShowcase(); this.showGarage();
+            if (!own) { this.save.coins -= m.cost; this.save[list].push(m.id); this.sound.play('buy'); }
+            this.save[key] = m.id; this._saveNow(); this._buildShowcase(); this.showGarage();
           },
         }, on ? '✓' : own ? (en ? 'Drive' : 'اركب') : h('span', { style: 'display:inline-flex;align-items:center;gap:calc(var(--u)*1)' }, h('span', { class: 'hf-coin' }), num(m.cost))));
-    });
+    };
+    const cards = TRACTORS.map((m) => card(m, 'tractor', 'owned', m.id));
+    const trailers = TRAILERS.map((m) => card(m, 'trailer', 'trailers', `t-${m.id}`));
     this.layer.append(
       h('button', { class: 'hf-round', style: 'top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-start:calc(var(--u)*3)', 'aria-label': t('back'), onclick: () => this.showShed() }, en ? '←' : '→'),
       h('div', { class: 'hf-dim', style: 'background:none' },
-        h('div', { class: 'hf-panel' },
+        h('div', { class: 'hf-panel hf-garage' },
           h('div', { class: 'hf-title' }, '🚜 ', en ? 'My tractors' : 'جراراتي'),
           this._coins(),
-          h('div', { class: 'hf-grid' }, cards))),
+          h('div', { class: 'hf-grid' }, cards),
+          h('div', { class: 'hf-title' }, en ? 'My trailers' : 'مقطوراتي'),
+          h('div', { class: 'hf-grid' }, trailers))),
       this._toastEl(),
     );
   }
@@ -474,7 +488,7 @@ class Game {
     this._countryside(scene, i, lv);
     const comb = makeCombine(farm.cutter, this.save.tractor);
     scene.add(comb.root);
-    const trailer = makeTrailer();
+    const trailer = makeTrailer(this.save.trailer);
     scene.add(trailer.root);
     const chaff = new Particles(scene, 260, 0.22, 0xf6d36a);
     const grain = new Particles(scene, 200, 0.2, 0xffc928);
@@ -507,13 +521,16 @@ class Game {
       h('button', { class: 'hf-round', style: 'top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-start:calc(var(--u)*3)', 'aria-label': t('paused'), onclick: (e) => { e.stopPropagation(); this.pause(); } }, '⏸'),
       h('div', { class: 'hf-top' },
         this._coins(),
-        h('div', { class: 'hf-sign' }, `${t('farm')} ${num(f.farm.level.id)}`),
+        h('div', { class: 'hf-sign' }, `${t('farm')} ${num(f.farm.level.id)}`,
+          h('small', { dir: 'rtl' }, f.farm.level.ar), h('small', { dir: 'ltr', class: 'en' }, f.farm.level.en)),
         h('div', { class: 'hf-bar' }, this.hud.fill, h('s', {}, '🌾'), this.hud.pct),
         f.farm.animals.length ? h('div', { class: 'hf-pill', style: 'font-size:calc(var(--u)*3.6)' }, this.hud.animals) : null),
       this.hud.label,
       h('button', { class: 'hf-round', style: 'top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3)', 'aria-label': 'camera', onclick: (e) => { e.stopPropagation(); this.view = ((this.view || 0) + 1) % 3; } }, '🎥'),
       this._mute('bottom:max(calc(var(--u)*3),env(safe-area-inset-bottom));inset-inline-end:calc(var(--u)*3)'),
       this._toastEl(),
+      // the farm's name in both languages, then it gets out of the way
+      h('div', { class: 'hf-banner' }, h('b', { dir: 'rtl' }, f.farm.level.ar), h('span', { dir: 'ltr' }, f.farm.level.en)),
     );
     this._hc = {};
   }

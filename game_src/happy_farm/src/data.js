@@ -58,6 +58,21 @@ export const TRACTORS = [
   { id: 'green', ar: 'الجرار الأخضر', en: 'Green tractor', cost: 60 },
   { id: 'yellow', ar: 'الجرار الأصفر أبو مظلة', en: 'Yellow canopy tractor', cost: 150 },
   { id: 'white', ar: 'الجرار السوبر', en: 'Super tractor', cost: 300 },
+  { id: 'classic', ar: 'جرار جدو القديم', en: 'Grandpa tractor', cost: 90 },
+  { id: 'orange', ar: 'الجرار أبو جنزير', en: 'Crawler tractor', cost: 220 },
+  { id: 'pink', ar: 'جرار الورد', en: 'Flower tractor', cost: 260 },
+  { id: 'blue', ar: 'العملاق أبو ٨ عجلات', en: 'Giant eight wheeler', cost: 400 },
+  { id: 'purple', ar: 'الجرار السريع', en: 'Racing tractor', cost: 500 },
+  { id: 'gold', ar: 'الجرار الدهبي', en: 'Golden tractor', cost: 900 },
+];
+
+/** Trailers: different shapes and colours, the same size (the size is the upgrade). */
+export const TRAILERS = [
+  { id: 'wood', ar: 'مقطورة الخشب', en: 'Wooden trailer', cost: 0 },
+  { id: 'steel', ar: 'المقطورة القلاب', en: 'Tipper trailer', cost: 80 },
+  { id: 'hay', ar: 'عربية القش', en: 'Hay wagon', cost: 140 },
+  { id: 'round', ar: 'المقطورة المدورة', en: 'Grain tub', cost: 240 },
+  { id: 'party', ar: 'عربية المهرجان', en: 'Festival wagon', cost: 450 },
 ];
 export const upgradeCost = (id, lvl) => ({ cutter: 120, engine: 150, trailer: 100, barn: 200 }[id] + lvl * ({ cutter: 100, engine: 90, trailer: 90, barn: 120 }[id]));
 export const statOf = (id, lvl) => {
@@ -66,7 +81,7 @@ export const statOf = (id, lvl) => {
 };
 
 export function emptySave() {
-  return { v: 1, tractor: 'red', owned: ['red', 'harvester'], coins: 0, unlocked: 1, stars: {}, up: { cutter: 0, engine: 0, trailer: 0, barn: 0 }, store: { flour: 0, hay: 0, corn: 0, seeds: 0 } };
+  return { v: 1, tractor: 'red', owned: ['red', 'harvester'], trailer: 'wood', trailers: ['wood'], coins: 0, unlocked: 1, stars: {}, up: { cutter: 0, engine: 0, trailer: 0, barn: 0 }, store: { flour: 0, hay: 0, corn: 0, seeds: 0 } };
 }
 
 export function normalizeSave(raw) {
@@ -81,6 +96,8 @@ export function normalizeSave(raw) {
   if (raw.muted === true) s.muted = true;
   if (Array.isArray(raw.owned)) for (const m of TRACTORS) if (m.cost && raw.owned.includes(m.id)) s.owned.push(m.id);
   if (s.owned.includes(raw.tractor)) s.tractor = raw.tractor;
+  if (Array.isArray(raw.trailers)) for (const m of TRAILERS) if (m.cost && raw.trailers.includes(m.id)) s.trailers.push(m.id);
+  if (s.trailers.includes(raw.trailer)) s.trailer = raw.trailer;
   return s;
 }
 

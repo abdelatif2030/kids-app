@@ -18,4 +18,17 @@ void main() {
       expect(skinned, contains("'$f'"), reason: f);
     }
   });
+
+  // A three.js game missing from the list shows an empty screen on the web (it happened with the three newest games).
+  test('every game whose page loads three_shared.js loads it on the web too', () {
+    final view = File('lib/games/web_games/web_game_view_web.dart').readAsStringSync();
+    final list = view.substring(view.indexOf('_sharedThree = {'));
+    final listed = list.substring(0, list.indexOf('};'));
+    for (final dir in Directory('assets/games').listSync().whereType<Directory>()) {
+      final page = File('${dir.path}/index.html');
+      if (!page.existsSync() || !page.readAsStringSync().contains('three_shared.js')) continue;
+      final folder = dir.uri.pathSegments.lastWhere((p) => p.isNotEmpty);
+      expect(listed, contains("'$folder'"), reason: '$folder needs three_shared.js');
+    }
+  });
 }
