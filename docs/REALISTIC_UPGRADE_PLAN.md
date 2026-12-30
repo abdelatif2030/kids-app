@@ -72,6 +72,20 @@ Play: steer and drive the trail, splash, collect, reach camp; car choice and pai
 9. Spray and a foam wake. 10. Sun shafts. 11. Motion blur. 12. Film colour.
 Levels: papyrus marsh, Nile by the palms, Aswan granite islands, desert canyon, night with lanterns, cup.
 
+## Videos 12 and 13: two games we already have
+### Penalty kick (video 12, a match in the 90th minute)
+1. Grass with real blades and mown stripes. 2. A stitched ball. 3. A full stand (instanced crowd).
+4. Floodlight beams in mist. 5. Shadows from the four floodlights under the ball and keeper.
+6. Dark corners. 7. A net that moves like cloth when the ball hits it. 8. Rain in the light.
+9. Lights mirrored in the wet grass. 10. The ball curls in the air. 11. Camera flashes in the crowd.
+12. Film tone. Plus a slow-motion replay of the goal from behind the net.
+To find first: which of our games is the football one.
+
+### «فيزمان» (video 13: a runner in an old town at golden hour)
+1. Low warm sun. 2. Long soft shadows. 3. Sand raised in dunes. 4. Ripples in the sand.
+5. Mud-brick and stone walls. 6. A scarf that flies like cloth. 7. Sun glowing through cloth.
+8. Sand thrown by the feet. 9. A sandstorm haze. 10. Film tone. Our own Egyptian street, not the video's city.
+
 ## Phones (lesson from the air race)
 Every effect has a light setting. Measure triangles and draw calls on each game before and after.
 Target: under 300k triangles and under 250 draws on the phone setting. Real speed is only known on a real phone.

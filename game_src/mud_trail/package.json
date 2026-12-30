@@ -1,0 +1,12 @@
+{
+  "name": "mud_trail",
+  "private": true,
+  "type": "module",
+  "description": "Rehlaty «مغامرة الطين والتلج» off-road trail drive (three.js). Built into assets/games/mud_trail/game.js",
+  "scripts": {
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/mud_trail/game.js",
+    "test": "node --test test/sim.test.js"
+  },
+  "dependencies": { "three": "0.170.0" },
+  "devDependencies": { "esbuild": "0.24.0" }
+}
