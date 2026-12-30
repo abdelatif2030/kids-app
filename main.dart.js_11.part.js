@@ -6,14 +6,14 @@ w.fz(B.fV(x,x,x,x,D.DD,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bY,x,x,x,x,x,x,x,x,x,x
 Db:function Db(d,e,f){this.c=d
 this.d=e
 this.a=f},
-cBH(d){var x,w,v,u,t,s,r=B.ar(d.h(0,"i")),q=B.ar(d.h(0,"f")),p=B.ar(d.h(0,"c")),o=B.aa(d.h(0,"n"))
+cBJ(d){var x,w,v,u,t,s,r=B.ar(d.h(0,"i")),q=B.ar(d.h(0,"f")),p=B.ar(d.h(0,"c")),o=B.aa(d.h(0,"n"))
 if(o==null)o=""
 x=B.ar(d.h(0,"r"))
 w=J.p(d.h(0,"s"),"c")?F.f9:F.oL
 v=B.ar(d.h(0,"k"))
 u=B.ar(d.h(0,"b"))
 t=B.ba(d.h(0,"t"))
-s=B.bZ(d.h(0,"a"))
+s=B.c_(d.h(0,"a"))
 if(s==null)s=0
 return new A.pg(r,q,p,o,x,w,v,u,t,s,B.aa(d.h(0,"x")))},
 pg:function pg(d,e,f,g,h,i,j,k,l,m,n){var _=this
@@ -136,7 +136,7 @@ s=u.a
 if(s!=null&&t===u.d){v=s
 x=1
 break}u.d=t
-v=u.a=B.uR(t,"family_outbox",A.cOy(),y.r)
+v=u.a=B.uR(t,"family_outbox",A.cOA(),y.r)
 x=1
 break
 case 1:return B.j(v,w)}})
@@ -179,7 +179,7 @@ K1(d,e,f,g,h,i,j){return this.bfX(d,e,f,g,h,i,j)},
 bfX(d,e,f,g,h,i,j){var x=0,w=B.l(y.r),v,u=this,t,s,r,q,p,o,n,m,l
 var $async$K1=B.h(function(k,a0){if(k===1)return B.i(a0,w)
 for(;;)switch(x){case 0:if(i==="voice")throw B.t(C.aq4)
-t=E.cdh(i,d)
+t=E.cdi(i,d)
 if(t!=null)throw B.t(E.oW(t,!1))
 x=3
 return B.c(u.tF(),$async$K1)
@@ -257,7 +257,7 @@ h=0
 case 7:if(!(h<j.length)){x=9
 break}n=j[h]
 if(n.z!=null){x=8
-break}m=J.c81(p,new A.aOo(n))
+break}m=J.c82(p,new A.aOo(n))
 if(m<0){x=8
 break}x=o-n.x>6048e5?10:11
 break
@@ -287,7 +287,7 @@ g=B.ac(a4)
 x=g instanceof E.jt?19:21
 break
 case 19:l=g
-k=J.c81(p,new A.aOq(n))
+k=J.c82(p,new A.aOq(n))
 if(k<0){x=8
 break}x=l.b?22:23
 break
@@ -405,7 +405,7 @@ $S:1}
 A.c1e.prototype={
 $0(){return $.m().a==="ar"?"\u0644\u0645 \u0646\u062a\u062d\u0642\u0642 \u0645\u0646 \u0639\u0645\u0644 \u0635\u0641\u062d\u0629 \u0627\u0644\u0648\u064a\u0628 \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u0628\u0639\u062f \u062a\u062d\u0645\u064a\u0644\u0647\u0627.":"We have not verified that the web page works offline after loading."},
 $S:1};(function installTearOffs(){var x=a._static_1
-x(A,"cOy","cBH",1)})();(function inheritance(){var x=a.inherit,w=a.inheritMany
+x(A,"cOA","cBJ",1)})();(function inheritance(){var x=a.inherit,w=a.inheritMany
 x(A.Db,B.S)
 w(B.O,[A.pg,A.ac0])
 x(A.aek,B.k9)
@@ -426,6 +426,6 @@ C.aq5=new E.jt("too many messages are waiting",!1)
 C.L1=new B.a9(983339,"MaterialIcons",!1)
 C.SA=x([],y.g)
 C.a55=new B.F(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
-x($,"cRK","BZ",()=>new A.aek($.ad()))
-x($,"cXJ","cet",()=>B.a([A.ve("games",new A.c13(),C.wY,new A.c14(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.ve("letters",new A.c15(),C.FJ,new A.c1f(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.ve("stories",new A.c1g(),C.FJ,new A.c1h(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.ve("studio",new A.c1i(),C.wY,new A.c1j(),"lib/studio: FamilyGallery in shared_preferences"),A.ve("parent",new A.c1k(),C.wY,new A.c1l(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.ve("videos",new A.c1m(),C.py,new A.c16(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.ve("chat",new A.c17(),C.py,new A.c18(),"lib/family/firebase_family_repository.dart (Firestore)"),A.ve("calls",new A.c19(),C.py,new A.c1a(),"lib/family/call_*: WebRTC + Firestore signalling"),A.ve("teachers",new A.c1b(),C.py,new A.c1c(),"lib/teachers_*, firebase_repository.dart"),A.ve("web",new A.c1d(),C.a9d,new A.c1e(),"No service worker offline test performed")],B.a1("x<ac0>")))})()};
-(a=>{a["uPd9/ZWGI4Nwn8GmmbNthZtDPnc="]=a.current})($__dart_deferred_initializers__);
+x($,"cRM","BZ",()=>new A.aek($.ad()))
+x($,"cXL","ceu",()=>B.a([A.ve("games",new A.c13(),C.wY,new A.c14(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.ve("letters",new A.c15(),C.FJ,new A.c1f(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.ve("stories",new A.c1g(),C.FJ,new A.c1h(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.ve("studio",new A.c1i(),C.wY,new A.c1j(),"lib/studio: FamilyGallery in shared_preferences"),A.ve("parent",new A.c1k(),C.wY,new A.c1l(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.ve("videos",new A.c1m(),C.py,new A.c16(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.ve("chat",new A.c17(),C.py,new A.c18(),"lib/family/firebase_family_repository.dart (Firestore)"),A.ve("calls",new A.c19(),C.py,new A.c1a(),"lib/family/call_*: WebRTC + Firestore signalling"),A.ve("teachers",new A.c1b(),C.py,new A.c1c(),"lib/teachers_*, firebase_repository.dart"),A.ve("web",new A.c1d(),C.a9d,new A.c1e(),"No service worker offline test performed")],B.a1("x<ac0>")))})()};
+(a=>{a["ZRpbh00fBI2JlDEHUtlYFJLBFM0="]=a.current})($__dart_deferred_initializers__);
