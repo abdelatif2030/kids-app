@@ -124,7 +124,7 @@ final WebGame kRhythmSurvival = WebGame(
   title: () => tr2('البقاء على الإيقاع', 'Rhythm Survival'),
 );
 
-final List<WebGame> kWebGames = [kMotoRace, kCarnivalRace, kJungleAdventure, kHappyFarm, kPumpkinPie, kSamuraiAction, kGoldenTail, kOceanDefense, kRhythmSurvival, kSplashRace, kSpaceStore, kFoxFamily, kAirRace, kZombieRooftop, kGumBall, kDeepSea, kCoastalDrive, kHungryFrog, kFrostCoil, kSummitRush, kHeroTower, kCloudDash, kSkyCapy, kMarbleDozer, kDuneTitans, kCastawayRaft, kWinterCamp, kRainCircuit, kSquadShooter, kArcherBridge, kAlienSky, kRhinoSummit, kSunsetHighway, kCreatorTycoon, kPearlDivers, kHoneyFarm, kIceDragon, kBallScoop, kHamsterWarrior, kChompMaze, kFizzRunner, kHotSpring, kHopWorld, kMarsFarm, kPinPuzzle, kGemQuarry, kSkyAce, kNutmegRush, kTrickOrTreat, kVikingSling, kCardBattle, kDinoGrow, kIceRink, kTombPuzzle, kSweetTray, kBarrelKnights, kGummySquad, kFashionQueen, kRugCleaning, kTempleArmy, kSkyJumper, kGirlsWorld, kMudTrail, kNileBoats];
+final List<WebGame> kWebGames = [kMotoRace, kCarnivalRace, kJungleAdventure, kHappyFarm, kPumpkinPie, kSamuraiAction, kGoldenTail, kOceanDefense, kRhythmSurvival, kSplashRace, kSpaceStore, kFoxFamily, kAirRace, kZombieRooftop, kGumBall, kDeepSea, kCoastalDrive, kHungryFrog, kFrostCoil, kSummitRush, kHeroTower, kCloudDash, kSkyCapy, kMarbleDozer, kDuneTitans, kCastawayRaft, kWinterCamp, kRainCircuit, kSquadShooter, kArcherBridge, kAlienSky, kRhinoSummit, kSunsetHighway, kCreatorTycoon, kPearlDivers, kHoneyFarm, kIceDragon, kBallScoop, kHamsterWarrior, kChompMaze, kFizzRunner, kHotSpring, kHopWorld, kMarsFarm, kPinPuzzle, kGemQuarry, kSkyAce, kNutmegRush, kTrickOrTreat, kVikingSling, kCardBattle, kDinoGrow, kIceRink, kTombPuzzle, kSweetTray, kBarrelKnights, kGummySquad, kFashionQueen, kRugCleaning, kTempleArmy, kSkyJumper, kGirlsWorld, kMudTrail, kNileBoats, kSnowTrain];
 
 /// «متجر الفضاء الذكي» (Space Store Manager): a grocery store on a space station (docs/SPACE_STORE.md).
 final WebGame kSpaceStore = WebGame(
@@ -676,6 +676,16 @@ final WebGame kNileBoats = WebGame(
   storeKey: 'nile_boats',
   minAge: 4,
   title: () => tr2('سباق مراكب النيل', 'Nile Boat Race'),
+);
+
+/// «قطار التلج» (Snow Train).
+final WebGame kSnowTrain = WebGame(
+  id: 'snow_train',
+  folder: 'snow_train',
+  global: 'SnowTrain',
+  storeKey: 'snow_train',
+  minAge: 4,
+  title: () => tr2('قطار التلج', 'Snow Train'),
 );
 
 // ---- rebuilt learning games (docs/LEARNING_GAMES_REBUILD.md) ----------------------------------------------------------

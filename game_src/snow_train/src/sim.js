@@ -1,0 +1,108 @@
+// «قطار التلج», the journey with no drawing: the line's curve, its stations, goats on the rails, snow drifts and the
+// train's own speed. Nothing can crash and nothing is lost: the train waits for a goat and a missed station is just missed.
+export const LEVELS = [
+  { id: 'dusk', ar: 'وادي الغروب', en: 'Sunset valley', stations: 3, gap: 170, goats: 2, drifts: 3, curve: 1.0, seed: 3 },
+  { id: 'pines', ar: 'صباح الصنوبر', en: 'Pine morning', stations: 3, gap: 185, goats: 3, drifts: 2, curve: 1.2, seed: 17 },
+  { id: 'aurora', ar: 'ليل الشفق', en: 'Aurora night', stations: 4, gap: 175, goats: 3, drifts: 3, curve: 1.15, seed: 29 },
+  { id: 'blizzard', ar: 'العاصفة', en: 'Blizzard', stations: 4, gap: 180, goats: 3, drifts: 6, curve: 1.3, seed: 41 },
+  { id: 'spring', ar: 'وادي الربيع', en: 'Spring valley', stations: 4, gap: 190, goats: 5, drifts: 0, curve: 1.4, seed: 53 },
+  { id: 'peaks', ar: 'قمم الدهب', en: 'Golden peaks', stations: 5, gap: 185, goats: 4, drifts: 5, curve: 1.5, seed: 67 },
+  { id: 'autumn', ar: 'غابة الخريف', en: 'Autumn woods', stations: 5, gap: 180, goats: 6, drifts: 0, curve: 1.45, seed: 79 },
+  { id: 'dawn', ar: 'فجر وردي', en: 'Pink dawn', stations: 4, gap: 215, goats: 4, drifts: 4, curve: 1.6, seed: 89 },
+  { id: 'moon', ar: 'ليلة القمر', en: 'Moonlight', stations: 5, gap: 190, goats: 4, drifts: 4, curve: 1.55, seed: 101 },
+  { id: 'fog', ar: 'صباح الشبورة', en: 'Foggy morning', stations: 5, gap: 175, goats: 6, drifts: 2, curve: 1.3, seed: 113 },
+  { id: 'summer', ar: 'مروج الصيف', en: 'Summer meadows', stations: 6, gap: 175, goats: 7, drifts: 0, curve: 1.7, seed: 127 },
+  { id: 'festival', ar: 'ليلة المهرجان', en: 'Festival night', stations: 6, gap: 180, goats: 5, drifts: 7, curve: 1.65, seed: 139 },
+];
+export const STATIONS = [['الصنوبر', 'Pine'], ['الغزال', 'Deer'], ['البحيرة', 'Lake'], ['القمة', 'Summit'], ['الشلال', 'Falls']];
+export const TOP = 15;
+export const ZONE = 8; // how close to the platform counts as "at the station"
+
+export function random(seed) {
+  let s = seed >>> 0 || 1;
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+}
+
+/** The line, one point a metre: position and heading. */
+export function makeLine(level, length) {
+  const o = level.seed, pts = [];
+  let x = 0, z = -80;
+  for (let i = -80; i <= length + 220; i++) {
+    const a = level.curve * (0.75 * Math.sin(i / 70 + o) + 0.3 * Math.sin(i / 37 + o * 2));
+    pts.push({ x, z, a });
+    x += Math.sin(a); z += Math.cos(a);
+  }
+  return {
+    at(s) {
+      const f = Math.min(pts.length - 1.001, Math.max(0, s + 80)), i = Math.floor(f), t = f - i, p = pts[i], q = pts[i + 1];
+      return { x: p.x + (q.x - p.x) * t, z: p.z + (q.z - p.z) * t, a: p.a + (q.a - p.a) * t };
+    },
+  };
+}
+
+export function makeJourney(index) {
+  const level = LEVELS[index], r = random(level.seed * 991);
+  const length = level.stations * level.gap + 30;
+  const stations = Array.from({ length: level.stations }, (_, i) => ({ s: (i + 1) * level.gap, state: 'ahead', name: STATIONS[i % 5] }));
+  const goats = [], drifts = [];
+  for (let i = 0; i < level.goats; i++) goats.push({ s: ((i + 0.5) * length) / level.goats + (r() - 0.5) * 30, gone: false, t: 0 });
+  for (let i = 0; i < level.drifts; i++) drifts.push({ s: ((i + 0.8) * length) / (level.drifts + 0.6) + (r() - 0.5) * 20, broken: false });
+  for (const g of [...goats, ...drifts]) for (const st of stations) if (Math.abs(g.s - st.s) < 30) g.s = st.s + 45;
+  return { index, level, length, stations, goats, drifts, line: makeLine(level, length) };
+}
+
+export const startState = () => ({ s: 0, v: 0, time: 0, boarded: 0, smashed: 0, stop: 0, at: null, done: false, waiting: false });
+
+export const nextStation = (j, s) => j.stations.find((st) => st.state === 'ahead' && st.s > s - ZONE) || null;
+
+/** input: { gas, brake, whistle, easy }. Returns what happened. */
+export function step(j, s, input, dt) {
+  const events = [];
+  for (const g of j.goats) if (g.gone) g.t += dt;
+  if (s.done) { s.v = Math.max(0, s.v - 6 * dt); s.s += s.v * dt; return events; }
+  s.time += dt;
+  if (input.whistle) {
+    events.push('whistle');
+    for (const g of j.goats) if (!g.gone && g.s > s.s - 2 && g.s - s.s < 55) { g.gone = true; events.push('shoo'); }
+  }
+  if (s.at) { // passengers climbing on
+    s.v = 0; s.stop += dt;
+    if (s.stop > 2.6) { s.at.state = 'served'; s.at = null; s.boarded++; events.push('leave'); }
+    return events;
+  }
+  if (input.brake) s.v = Math.max(0, s.v - 9 * dt);
+  else if (input.gas) s.v = Math.min(TOP, s.v + 3.4 * dt);
+  else s.v = Math.max(0, s.v - 0.7 * dt);
+
+  const st = nextStation(j, s.s);
+  // the youngest get the brakes done for them
+  if (st && input.easy && st.s - s.s < 30 && st.s - s.s > -2) s.v = Math.min(s.v, Math.max(st.s - s.s > 1.5 ? 2.5 : 0, (st.s - s.s) * 0.45));
+  const goat = j.goats.find((g) => !g.gone && g.s > s.s - 1 && g.s - s.s < 26);
+  s.waiting = false;
+  if (goat) {
+    const room = goat.s - s.s - 7;
+    const lim = Math.max(0, room * 0.7);
+    if (s.v > lim) s.v = lim;
+    if (room < 0.6) { s.v = 0; s.waiting = true; }
+  }
+  s.s += s.v * dt;
+  for (const d of j.drifts) {
+    if (!d.broken && s.s > d.s - 3) { d.broken = true; s.smashed++; if (s.v > 7) events.push('smash'); else { s.v *= 0.6; events.push('push'); } }
+  }
+  if (st && Math.abs(st.s - s.s) < ZONE && s.v < 0.25 && !input.gas) { s.at = st; s.stop = 0; s.v = 0; events.push('arrive'); }
+  for (const q of j.stations) if (q.state === 'ahead' && s.s > q.s + ZONE) { q.state = 'missed'; events.push('missed'); }
+  if (s.s >= j.length) { s.done = true; events.push('finish'); }
+  return events;
+}
+
+export function grade(j, s) {
+  return s.boarded >= j.stations.length ? 3 : s.boarded * 2 >= j.stations.length ? 2 : 1;
+}
+
+export function normalizeSave(raw) {
+  const o = raw && typeof raw === 'object' ? raw : {};
+  const int = (v, a, b, d) => (Number.isInteger(v) && v >= a && v <= b ? v : d);
+  const stars = {};
+  for (const l of LEVELS) stars[l.id] = int(o.stars?.[l.id], 0, 3, 0);
+  return { unlocked: int(o.unlocked, 1, LEVELS.length, 1), stars, muted: o.muted === true };
+}
