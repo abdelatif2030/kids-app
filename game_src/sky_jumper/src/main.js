@@ -68,7 +68,7 @@ class Game {
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
     // platforms, hero and the town in 3D over the 2D sky; without WebGL the flat drawing stays
-    try { this.view = makeSkyView(this.root, this.cv); } catch (e) { this.view = null; }
+    try { this.view = makeSkyView(this.root, this.cv, { assets: this.base, girl: config.gender === 'girl' }); } catch (e) { this.view = null; }
     this.layer = h('div', { class: 'sj-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0;
     this._resize();

@@ -2,6 +2,7 @@
 // where the flat game had it (x * sx, Y(y)) and keeps round shapes on any screen.
 import * as THREE from 'three';
 import { mat, box, cyl, ball, cone, group, palm, hash } from '../../cozy_kit/diorama.js';
+import { Child } from '../../cozy_kit/people3d.js';
 
 const TAU = Math.PI * 2;
 
@@ -9,13 +10,9 @@ const TAU = Math.PI * 2;
 function island(kind, id) {
   const g = new THREE.Group();
   if (kind === 'move') {
-    for (let i = 0; i < 6; i++) {
-      const x = -0.4 + i * 0.16; const r = 0.13 + (i % 2) * 0.035;
-      ball(g, r, 0xffffff, x, -0.07 + (i % 3) * 0.012, 0).scale.set(1.15, 0.8, 1);
-    }
-    for (let i = 0; i < 4; i++) ball(g, 0.11, 0xcfe4ff, -0.3 + i * 0.2, -0.13, 0.02).scale.set(1.2, 0.6, 1);
-    for (const x of [-0.18, 0.18]) ball(g, 0.035, 0x2a4a7a, x, -0.04, 0.17);
-    box(g, 0.14, 0.02, 0.02, 0x2a4a7a, 0, -0.1, 0.19);
+    // a puffy cloud: tall round puffs, so it stays a cloud even when a wide screen flattens the platform
+    for (const [x, y, r] of [[-0.36, -0.1, 0.15], [-0.18, -0.07, 0.2], [0.02, -0.09, 0.19], [0.21, -0.08, 0.21], [0.39, -0.11, 0.14]]) ball(g, r, 0xffffff, x, y, 0).scale.set(1, 1.15, 0.8);
+    for (let i = 0; i < 4; i++) ball(g, 0.13, 0xdcecff, -0.28 + i * 0.19, -0.2, 0.03).scale.set(1.2, 0.8, 0.8);
     return g;
   }
   if (kind === 'crumble') {
@@ -47,25 +44,7 @@ function island(kind, id) {
   return g;
 }
 
-// a jumper friend and a silly monster, both about 1 unit tall, standing on y = 0 and looking to +x
-function hero() {
-  const g = new THREE.Group();
-  const spin = group(g);
-  ball(spin, 0.4, 0x9ee24a, 0, 0.46, 0).scale.set(1, 1.08, 0.95);
-  ball(spin, 0.27, 0xe8ffb8, 0.14, 0.36, 0.18).scale.set(0.9, 1, 0.8);
-  for (const s of [-1, 1]) {
-    ball(spin, 0.14, 0xffffff, 0.2 + s * 0.04, 0.68, s * 0.14 + 0.2);
-    ball(spin, 0.065, 0x141414, 0.27 + s * 0.04, 0.69, s * 0.14 + 0.31);
-    ball(spin, 0.14, 0x6ab82a, s * 0.2, 0.08, 0.1).scale.set(1.35, 0.6, 1);
-    cyl(spin, 0.02, 0.02, 0.24, 0x3a6a1a, s * 0.13 - 0.06, 0.94, 0).rotation.z = -s * 0.35;
-    ball(spin, 0.065, s > 0 ? 0xff6a9a : 0xffd23a, s * 0.19 - 0.06, 1.07, 0);
-    ball(spin, 0.06, 0xf08a80, 0.24 + s * 0.14, 0.5, 0.34);
-  }
-  cyl(spin, 0.11, 0.15, 0.32, 0x7ac82a, 0.43, 0.5, 0.06, 12).rotation.z = -Math.PI / 2;
-  ball(spin, 0.11, 0x6ab82a, 0.59, 0.5, 0.06);
-  g.userData = { spin };
-  return g;
-}
+// a silly monster, about 1 unit tall, standing on y = 0
 function monster() {
   const g = new THREE.Group();
   ball(g, 0.46, 0x9a5ad8, 0, 0.5, 0).scale.set(1.12, 1, 0.95);
@@ -127,7 +106,7 @@ function cloud() {
   return g;
 }
 
-export function makeSkyView(host, after) {
+export function makeSkyView(host, after, { assets = './', girl = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -138,7 +117,9 @@ export function makeSkyView(host, after) {
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.0); sun.position.set(-0.6, 0.9, 0.8); scene.add(sun);
   const cam = new THREE.OrthographicCamera(0, 1, 1, 0, -4000, 4000);
 
-  const things = new Map(); let size = ''; let base = null; let town3 = null; const clouds = []; const me = hero(); scene.add(me); let climb = null;
+  const things = new Map(); let size = ''; let base = null; let town3 = null; const clouds = []; let climb = null; let last = 0;
+  // the jumper is one of the app's animated cartoon children (a girl for a girl's profile)
+  const me = new THREE.Group(); scene.add(me); const kid = new Child(me, { base: assets, girl, height: 1, coat: girl ? 0xe85a8a : 0x2f7fd0 });
   const get = (key, make) => { let m = things.get(key); if (!m) { m = make(); things.set(key, m); scene.add(m); } m.userData.live = true; return m; };
   const drop = (m) => { scene.remove(m); m.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); };
 
@@ -147,6 +128,7 @@ export function makeSkyView(host, after) {
     /** S: {w,h,dpr,cam,t,night,c} — c is the Climb (or null on the menu). */
     draw(S) {
       const { w: Wd, h: H, c } = S; const R = Math.min(Wd, H);
+      const dt = Math.min(0.05, Math.max(0, S.t - last)); last = S.t;
       const sz = `${Wd}x${H}x${S.dpr}`;
       if (sz !== size) {
         size = sz; renderer.setPixelRatio(S.dpr); renderer.setSize(Wd, H, false);
@@ -189,18 +171,20 @@ export function makeSkyView(host, after) {
           m.position.set(mo.x * sx, Y(mo.y) - k * 0.5 + Math.sin(S.t * 4 + mo.x) * k * 0.05, 80); m.scale.setScalar(k); m.rotation.y = mo.dx * 0.4;
         }
         for (const s of c.shots) { const m = get(s, () => { const g = new THREE.Group(); ball(g, 1, 0xff9a2a, 0, 0, 0); return g; }); m.position.set(s.x * sx, Y(s.y), 90); m.scale.setScalar(Math.max(6, sx * 0.12)); }
-        const p = c.p; const k = Math.min(sx, sy * 1.4) * 1.1; const squash = p.vy > 6 ? 1.1 : p.vy < -6 ? 0.93 : 1;
+        const p = c.p; const k = Math.max(Math.min(sx, sy * 1.4) * 1.55, H * 0.13); const squash = p.vy > 9 ? 1.06 : p.vy < -9 ? 0.96 : 1;
         const wrap = ((p.x % 10) + 10) % 10;
-        me.position.set(wrap * sx, Y(p.y), 140); me.scale.set((p.face >= 0 ? 1 : -1) * k / Math.sqrt(squash), k * squash, k);
-        me.userData.spin.rotation.y = -0.5;
+        me.position.set(wrap * sx, Y(p.y), 140); me.scale.set(k / squash, k * squash, k);
+        me.rotation.y += ((p.face >= 0 ? 0.55 : -0.55) - me.rotation.y) * Math.min(1, dt * 10);
+        kid.play(p.fly > 0 ? 'Jump_Idle' : p.vy > 2 ? 'Jump_Idle' : p.vy < -5 ? 'Jump_Idle' : 'Idle');
+        kid.update(dt, S.t);
         if (p.fly > 0) {
           const f = get(`fly${p.flyKind}`, () => item(p.flyKind === 'jetpack' ? 'jetpack' : 'propeller'));
           const jet = p.flyKind === 'jetpack';
-          f.position.set(wrap * sx - (jet ? (p.face >= 0 ? 1 : -1) * k * 0.45 : 0), Y(p.y) + k * (jet ? 0.5 : 1.05), jet ? 60 : 170); f.scale.setScalar(k * (jet ? 0.8 : 0.75));
+          f.position.set(wrap * sx - (jet ? (p.face >= 0 ? 1 : -1) * k * 0.45 : 0), Y(p.y) + k * (jet ? 0.45 : 1.02), jet ? 60 : 170); f.scale.setScalar(k * (jet ? 0.55 : 0.5));
           const blade = f.getObjectByName('blade'); if (blade) blade.rotation.y = S.t * 30;
           f.traverse((o) => { if (o.name === 'flame') o.scale.y = 0.75 + 0.35 * Math.abs(Math.sin(S.t * 17)); });
         }
-        if (p.shield > 0 && (p.shield > 1.5 || Math.floor(S.t * 10) % 2)) { const b = get('shield', () => item('bubble')); b.position.set(wrap * sx, Y(p.y) + k * 0.5, 150); b.scale.setScalar(k * 1.7); }
+        if (p.shield > 0 && (p.shield > 1.5 || Math.floor(S.t * 10) % 2)) { const b = get('shield', () => item('bubble')); b.position.set(wrap * sx, Y(p.y) + k * 0.5, 150); b.scale.setScalar(k * 1.35); }
       }
       for (const [key, m] of things) if (!m.userData.live) { drop(m); things.delete(key); }
       renderer.render(scene, cam);
