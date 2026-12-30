@@ -4,6 +4,7 @@
 // Collect coins and power-ups, drop the bomb, beat 10 stages and their bosses, buy plane upgrades. 2D canvas, art and sound in code.
 import { Game, autoInput, STAGES, UPGRADES, SKINS, normalizeSave, buyUpgrade, buySkin, finishStage, upgradeCost, statsFor, W } from './sim.js';
 import { Sound } from './audio.js';
+import { makeFlightView } from './view3d.js';
 import { drawBackground, drawPlane, drawUfo, drawBoss, makeScenery, setLand, star4, SKIN_COLORS, THEMES } from './art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { calmShake } from '../../cozy_kit/motion.js';
@@ -68,6 +69,10 @@ class App {
     this.root = h('div', { class: 'sa-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
+    // planes, islands and clouds in 3D between the painted land and the shots; without WebGL all stays flat
+    this.cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    this.bgCv = h('canvas'); this.bgCv.style.cssText = this.cv.style.cssText;
+    try { this.view = makeFlightView(this.root, this.cv); this.root.insertBefore(this.bgCv, this.view.canvas); this.bgG = this.bgCv.getContext('2d'); } catch (e) { this.view = null; }
     this.layer = h('div', { class: 'sa-layer' }); this.root.append(this.layer);
     setLand(this.base); this.sc = makeScenery(11); this.scroll = 0; this.clock = 0; this.fx = []; this.keys = new Set();
     this.mode = 'menu'; this.seed = 5; this.shake = 0; this.tgt = { x: 50, y: 160 };
@@ -82,6 +87,7 @@ class App {
   _resize() {
     const r = this.el.getBoundingClientRect(); this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.5); this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
+    if (this.bgCv) { this.bgCv.width = this.cv.width; this.bgCv.height = this.cv.height; }
     this.s = Math.min(this.cw / W, this.ch / 150); this.H = clamp(this.ch / this.s, 150, 220); this.ox = (this.cw - W * this.s) / 2;
     this.u = Math.min(this.cw, this.ch) / 100; this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
   }
@@ -300,12 +306,19 @@ class App {
     g.setTransform(d * s, 0, 0, d * s, d * this.ox, 0);
     const x0 = -this.ox / s; const x1 = W + this.ox / s;
     const theme = this.mode === 'menu' || this.mode === 'hangar' ? (this.demo ? this.demo.stage - 1 : 0) : (f ? f.stage - 1 : 0);
-    drawBackground(g, this.sc, theme, this.scroll, x0, x1, this.ch / s);
+    const V = this.view; const vs = V ? { planes: [], saucers: [] } : null;
+    if (V) {
+      g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, this.cv.width, this.cv.height); g.restore();
+      this.bgG.setTransform(d * s, 0, 0, d * s, d * this.ox, 0);
+      drawBackground(this.bgG, this.sc, theme, this.scroll, x0, x1, this.ch / s, true);
+    } else drawBackground(g, this.sc, theme, this.scroll, x0, x1, this.ch / s);
+    const k3 = theme % THEMES.length;
+    const show = () => { if (V) V.draw({ w: this.cw, h: this.ch, dpr: this.dpr, s, ox: this.ox, t: this.clock, theme: k3, night: k3 === 3 || k3 === 7 || k3 === 8, T: THEMES[k3], scroll: this.scroll, sc: this.sc, W, H: this.ch / s, ...vs }); };
     const sh = this.shake > 0 ? this.shake * 2.5 : 0;
     if (sh) g.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
     const skin = SKIN_COLORS[this.save.skin] || SKIN_COLORS.sunny;
-    if (this.preview) { drawPlane(g, { x: 50, y: this.H * 0.2, s: 3.2, ...skin, t: this.clock, tilt: Math.sin(this.clock * 1.4) * 0.12, girl: this.girl }); this._fxDraw(g); return; }
-    if (!f) return;
+    if (this.preview) { const me = { x: 50, y: this.H * 0.2, s: 3.2, t: this.clock, tilt: Math.sin(this.clock * 1.4) * 0.12 }; if (V) { vs.planes.push({ ...me, key: `skin-${this.save.skin}`, o: { ...skin, girl: this.girl }, alpha: 1 }); show(); } else drawPlane(g, { ...me, ...skin, girl: this.girl }); this._fxDraw(g); return; }
+    if (!f) { show(); return; }
     const t = this.clock; const isDemo = f === this.demo && this.mode !== 'play';
     // capsules, coins
     for (const c of f.caps) { g.fillStyle = PWR_COL[c.kind]; g.globalAlpha = 0.3; g.beginPath(); g.arc(c.x, c.y, 8 + Math.sin(t * 6) * 0.8, 0, 6.3); g.fill(); g.globalAlpha = 1; g.fillStyle = PWR_COL[c.kind]; g.strokeStyle = '#fff'; g.lineWidth = 0.8; g.beginPath(); g.arc(c.x, c.y, 5.2, 0, 6.3); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = `900 ${c.kind === 'x2' ? 4.4 : 5}px Tajawal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(PWR[c.kind], c.x, c.y + 0.3); }
@@ -318,10 +331,10 @@ class App {
     for (const e of f.enemies) {
       if (e.hp <= 0) continue;
       if (e.charge > 0) { aim(e, e.x, e.y + e.r); const k = 1 - e.charge / 0.67; g.fillStyle = `rgba(255,70,70,${0.25 + k * 0.5})`; g.beginPath(); g.arc(e.x, e.y + e.r, 3 + k * 5, 0, 6.3); g.fill(); g.fillStyle = '#ffdc3a'; g.strokeStyle = '#a01818'; g.lineWidth = 0.5; g.beginPath(); g.moveTo(e.x, e.y - e.r - 9); g.lineTo(e.x + 3.4, e.y - e.r - 3); g.lineTo(e.x - 3.4, e.y - e.r - 3); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#a01818'; g.font = '900 3px Tajawal, system-ui'; g.fillText('!', e.x, e.y - e.r - 5); }
-      if (e.type === 'drone') drawUfo(g, e.x, e.y, 1, t + e.id, e.charge > 0, e.flash);
+      if (e.type === 'drone') { if (V) vs.saucers.push({ key: e, x: e.x, y: e.y, charge: e.charge > 0 }); else drawUfo(g, e.x, e.y, 1, t + e.id, e.charge > 0, e.flash); if (V && e.flash > 0) { g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(e.x, e.y, e.r, 0, 6.3); g.fill(); } }
       else {
         const o = e.type === 'black' ? { body: ['#6a6a78', '#2a2a34'], wing: ['#5a5a68', '#22222c'], acc: '#ffcf3a', stripe: '#ffcf3a' } : { body: ['#ff7a6a', '#c82a2a'], wing: ['#ff6a5a', '#a81a1a'], acc: '#fff', stripe: '#fff' };
-        drawPlane(g, { x: e.x, y: e.y, s: e.type === 'bomber' ? 1.7 : 0.85, rot: Math.PI, tilt: clamp(-e.vx / 120, -0.3, 0.3), enemy: true, t: t + e.id, twin: e.type === 'bomber', bigWing: e.type === 'bomber', ...(e.type === 'bomber' ? { body: ['#9ab07a', '#5a7a4a'], wing: ['#8aa070', '#4a6a3a'], acc: '#ffcf3a', stripe: '#e84a3a' } : o) });
+        (V ? (q) => vs.planes.push({ key: e, x: q.x, y: q.y, s: q.s, rot: q.rot, tilt: q.tilt, alpha: 1, o: q }) : (q) => drawPlane(g, q))({ x: e.x, y: e.y, s: e.type === 'bomber' ? 1.7 : 0.85, rot: Math.PI, tilt: clamp(-e.vx / 120, -0.3, 0.3), enemy: true, t: t + e.id, twin: e.type === 'bomber', bigWing: e.type === 'bomber', ...(e.type === 'bomber' ? { body: ['#9ab07a', '#5a7a4a'], wing: ['#8aa070', '#4a6a3a'], acc: '#ffcf3a', stripe: '#e84a3a' } : o) });
         if (e.flash > 0) { g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.ellipse(e.x, e.y, e.r * 0.9, e.r, 0, 0, 6.3); g.fill(); }
       }
     }
@@ -337,11 +350,14 @@ class App {
     if (!isDemo || true) {
       if (f.state !== 'losing' && f.state !== 'lose') {
         const blink = p.inv > 0 && p.inv < 50 && Math.floor(t * 14) % 2 === 0;
-        drawPlane(g, { x: p.x, y: p.y, s: 1, ...skin, t, tilt: clamp(p.vx / 140, -1, 1) * 0.28, alpha: blink ? 0.4 : 1, girl: this.girl });
+        const tilt = clamp(p.vx / 140, -1, 1) * 0.28;
+        if (V) vs.planes.push({ key: `me-${this.save.skin}`, x: p.x, y: p.y, s: 1, tilt, alpha: blink ? 0.4 : 1, o: { ...skin, girl: this.girl } });
+        else drawPlane(g, { x: p.x, y: p.y, s: 1, ...skin, t, tilt, alpha: blink ? 0.4 : 1, girl: this.girl });
         if (p.shield > 0) { g.strokeStyle = `rgba(120,210,255,${0.6 + Math.sin(t * 8) * 0.2})`; g.fillStyle = 'rgba(120,210,255,.18)'; g.lineWidth = 1; g.beginPath(); g.arc(p.x, p.y, 13, 0, 6.3); g.fill(); g.stroke(); }
         if (p.x2 > 0) { g.fillStyle = '#d88aff'; g.font = '900 4px Tajawal, system-ui'; g.textAlign = 'center'; g.fillText('X2', p.x, p.y + 14); }
       }
     }
+    show();
     this._fxDraw(g);
   }
 
@@ -359,7 +375,7 @@ class App {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play') this.showPause(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); if (this.ro) this.ro.disconnect(); if (this.view) this.view.dispose(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.root.remove(); }
 }
 
 void statsFor; void THEMES;

@@ -84,11 +84,12 @@ function drawGround(g, theme, scroll, x0, x1, H) {
   g.restore();
 }
 
-export function drawBackground(g, sc, theme, scroll, x0, x1, H) {
+export function drawBackground(g, sc, theme, scroll, x0, x1, H, landOnly = false) {
   const T = THEMES[theme % THEMES.length];
   g.fillStyle = grad(g, 0, 0, 0, H, T.top, T.bot); g.fillRect(x0, 0, x1 - x0, H);
   if (theme % THEMES.length === 3 || theme % THEMES.length === 7 || theme % THEMES.length === 8) { g.fillStyle = 'rgba(255,255,255,.8)'; for (let i = 0; i < 30; i++) { g.fillRect(x0 + ((i * 53.7) % (x1 - x0)), (i * 37.3 + scroll * 0.5 * (0.3 + (i % 3) * 0.2)) % H, 0.5, 0.5); } }
   drawGround(g, theme, scroll, x0, x1, H);
+  if (landOnly) return; // islands and clouds are built in 3D
   const span = H + 60;
   // islands (mid layer)
   for (const f of sc.isles) {
