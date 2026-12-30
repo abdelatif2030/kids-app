@@ -272,17 +272,39 @@ export function makeCombine(cutter, style = 'harvester') {
 // ---- trailer --------------------------------------------------------------------------------------------------
 export function makeTrailer() {
   const g = new THREE.Group();
-  const orange = mat(0xff8a2a, 0x5a2a00, 0.2);
-  const dark = mat(0xb5541a);
-  const black = mat(0x2b2b33);
-  g.add(box(2.2, 0.15, 1.5, dark, 0, 0.7, 0));
-  for (const sz of [-0.72, 0.72]) g.add(box(2.2, 0.7, 0.08, orange, 0, 1.1, sz));
-  for (const sx of [-1.08, 1.08]) g.add(box(0.08, 0.7, 1.5, orange, sx, 1.1, 0));
-  g.add(box(1.2, 0.08, 0.1, mat(0x666a73), 1.7, 0.6, 0)); // tow bar
-  for (const sz of [-0.85, 0.85]) {
-    const w = cyl(0.42, 0.42, 0.28, black, -0.2, 0.42, sz, 14);
-    w.rotation.x = Math.PI / 2;
-    g.add(w);
+  const red = mat(0xc62a30, 0x300006, 0.2);
+  const wood = mat(0xc08a4a, 0x3a2408, 0.15);
+  const woodDark = mat(0x8a5a2a);
+  const steel = mat(0x3a3c44);
+  const gold = mat(0xffc21e, 0x5a3a00, 0.2);
+  // steel chassis and a wooden bed
+  for (const sz of [-0.5, 0.5]) g.add(box(2.3, 0.14, 0.12, steel, 0, 0.58, sz));
+  g.add(box(2.2, 0.12, 1.5, woodDark, 0, 0.72, 0));
+  // plank sides with gaps, red stakes with gold bolts, a red top rail
+  const side = (len, x, z, alongX) => {
+    for (let i = 0; i < 4; i++) g.add(rbox(alongX ? len : 0.07, 0.15, alongX ? 0.07 : len, i % 2 ? wood : woodDark, x, 0.88 + i * 0.18, z, 0.025));
+    g.add(rbox(alongX ? len + 0.08 : 0.11, 0.09, alongX ? 0.11 : len + 0.08, red, x, 1.62, z, 0.035));
+  };
+  for (const sz of [-0.73, 0.73]) {
+    side(2.16, 0, sz, true);
+    for (const sx of [-1.02, -0.34, 0.34, 1.02]) {
+      g.add(box(0.11, 0.98, 0.11, red, sx, 1.14, sz * 1.04));
+      for (const y of [0.92, 1.44]) g.add(ball(0.035, gold, sx, y, sz * 1.13, 1, 1, 1, 6));
+    }
+  }
+  for (const sx of [-1.08, 1.08]) side(1.46, sx, 0, false);
+  // tail gate chains, lamps and a number plate
+  for (const sz of [-0.55, 0.55]) g.add(ball(0.075, mat(0xff4a3a, 0xff2a1a, 0.7), -1.17, 0.74, sz));
+  g.add(box(0.03, 0.18, 0.44, mat(0xf6f6f0), -1.16, 0.74, 0));
+  g.add(box(0.04, 0.05, 0.3, steel, -1.175, 0.74, 0));
+  // drawbar (A frame) with a hitch ring
+  for (const sz of [-1, 1]) { const arm = box(1.05, 0.08, 0.08, steel, 1.55, 0.6, sz * 0.23); arm.rotation.y = sz * 0.42; g.add(arm); }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.035, 6, 14), steel); ring.position.set(2.08, 0.6, 0); ring.rotation.x = Math.PI / 2; g.add(ring);
+  // two axles of lugged wheels under arched mudguards
+  for (const sz of [-0.9, 0.9]) {
+    for (const x of [-0.55, 0.28]) { const w = wheel(0.4, 0.26, 0xffc21e); w.position.set(x, 0.4, sz); g.add(w); }
+    g.add(rbox(1.75, 0.07, 0.34, red, -0.14, 0.87, sz, 0.03));
+    for (const x of [-1.05, 0.78]) { const flap = box(0.3, 0.06, 0.34, red, x, 0.75, sz); flap.rotation.z = x < 0 ? 0.75 : -0.75; g.add(flap); }
   }
   const root = bake(g);
   // the grain heap inside: grows with the load
