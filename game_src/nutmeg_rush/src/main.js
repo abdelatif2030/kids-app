@@ -14,6 +14,8 @@ import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { calmShake } from '../../cozy_kit/motion.js';
+import { makeCine, envFromSky } from '../../cozy_kit/cine.js';
+import { stitchTexture, netTexture, makeGrass, makeBeams, makeRain, makeFlashes, shotPoint, REPLAY_TIME } from './film.js';
 
 const NUTMEG_CLIPS = { trick: 3, near: 2, bump: 2, pickup: 2, nitro: 2, win: 2, lose: 2, count: 1, refill: 1 };
 
@@ -36,7 +38,7 @@ const S = {
   lv: ['م', 'LV'], youAre: ['إنت الكورة', 'YOU ARE THE BALL'], blocked: ['صدّ!', 'BLOCKED!'], tapShoot: ['دوس واضرب!', 'TAP TO SHOOT!'], mate: ['مرّر لصاحبك!', 'PASS TO YOUR MATE!'],
   fullTime: ['انتهى الوقت', 'FULL TIME'], fullTimeSub: ['خدوا كل الكور. نجرّب تاني؟', 'They took every ball. Again?'], savedT: ['صدّها!', 'SAVED!'], savedSub: ['الحارس صدّ الكورة. العب المرحلة تاني!', 'The keeper stopped it. Play the level again!'],
   tryAgain: ['حاول تاني', 'TRY AGAIN'], menu: ['القائمة', 'MENU'], dragMove: ['اسحب عشان تحرّك الكورة', 'DRAG TO MOVE'], through: ['مرّرها بين الرجلين!', 'THROUGH THE LEGS!'], levelN: ['المرحلة', 'LEVEL'],
-  nutmegT: ['بين الرجلين!', 'NUTMEG!'],
+  nutmegT: ['بين الرجلين!', 'NUTMEG!'], replayT: ['🎬 الإعادة بالبطيء', '🎬 SLOW REPLAY'],
 };
 const I = makeI18n(S);
 const tx = (k) => I.t(k);
@@ -45,8 +47,8 @@ const U = (n) => `calc(var(--u)*${n})`;
 // [ground, second colour, pattern] for each of the twelve stages
 const PITCH_LOOKS = [
   ['#35a048', '#2c8a3c', 'across'], ['#4aa83a', '#3c9230', 'along'], ['#2f9a6a', '#27855a', 'checker'], ['#d8b068', '#e8c884', 'diagonal'],
-  ['#2a6ac8', '#3a80dc', 'rings'], ['#5aa83a', '#479028', 'diamonds'], ['#c0683a', '#d07a48', 'chevron'], ['#2a8a8a', '#36a0a0', 'checker'],
-  ['#7a4ab0', '#8a5ac4', 'diagonal'], ['#e8d8a8', '#d8c488', 'rings'], ['#1f7a3a', '#2f9a4c', 'diamonds'], ['#c83a4a', '#2c8a3c', 'along'],
+  ['#24783a', '#35954a', 'rings'], ['#5aa83a', '#479028', 'diamonds'], ['#b07048', '#c48458', 'chevron'], ['#2a7a50', '#3a9260', 'checker'],
+  ['#3a8a2c', '#57a63a', 'diagonal'], ['#e8d8a8', '#d8c488', 'rings'], ['#1f7a3a', '#2f9a4c', 'diamonds'], ['#2c8a3c', '#4aac48', 'along'],
 ];
 const geo = { sphere: new THREE.SphereGeometry(0.5, 14, 10), cyl: new THREE.CylinderGeometry(0.5, 0.5, 1, 12), box: new THREE.BoxGeometry(1, 1, 1), plane: new THREE.PlaneGeometry(1, 1), circle: new THREE.CircleGeometry(0.5, 16), ring: new THREE.RingGeometry(0.62, 0.9, 28) };
 const mats = new Map();
@@ -198,11 +200,15 @@ class Game {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.prepend(this.renderer.domElement);
+    this.lite = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+    this.renderer.shadowMap.enabled = !this.lite; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.cine = makeCine(this.renderer, { lite: this.lite, strength: 0.6, saturation: 1.0, exposure: 0.92, vignette: 0.45, rays: 0, threshold: 1.05 });
     const sc = (this.scene = new THREE.Scene());
     sc.background = new THREE.Color(0x070d26); sc.fog = new THREE.Fog(0x070d26, 70, 240);
     this.camera = new THREE.PerspectiveCamera(70, 1, 0.3, 500);
     this._hemi = new THREE.HemisphereLight(0x9ab4ff, 0x1d3a22, 1.45); sc.add(this._hemi);
-    const sun = new THREE.DirectionalLight(0xfff2dc, 1.15); sun.position.set(25, 60, -15); sc.add(sun);
+    const sun = (this.sun = new THREE.DirectionalLight(0xfff2dc, 1.7)); sun.position.set(18, 30, -12); sc.add(sun, sun.target);
+    sun.castShadow = true; sun.shadow.mapSize.set(this.lite ? 1024 : 2048, this.lite ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 26, bottom: -20, near: 1, far: 90 }); sun.shadow.bias = -0.0006; sun.shadow.normalBias = 0.04;
     this.ballLight = new THREE.PointLight(0xffffff, 0, 28, 1.6); sc.add(this.ballLight);
     // grass: dark surround + 17 stripes
     sc.add(mesh(geo.box, M(0x14341c), 0, -0.3, L / 2, 220, 0.2, 260));
@@ -214,8 +220,9 @@ class Game {
     const turf = mottle(9, 3, { base: 215, vary: 110, speck: 70 });
     grassG.traverse((o) => { if (o.isMesh) { o.material = o.material.clone(); o.material.map = turf; } });
     this._floodlights(sc);
-    this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(3,6,24,.55)', wash: 'linear-gradient(rgba(90,140,255,.10),rgba(255,220,140,.05))' });
+    this.grass = makeGrass(PITCH.W + 3, L + 7, this.lite ? 7000 : 14000); sc.add(this.grass);
+    this.beams = makeBeams([-1, 1].flatMap((d) => [PITCH.BOX_Z, L + 8].map((z) => new THREE.Vector3(d * (HW + 17), 22.5, z))), new THREE.Vector3(0, 0, L - 12)); sc.add(this.beams);
+    this.rain = makeRain(this.lite ? 350 : 700); this.rain.visible = false; sc.add(this.rain);
     // white lines (one shared material, merged into a single mesh — G4)
     const lineMat = BM(0xffffff, 0.9);
     const lineG = new THREE.Group(); sc.add(lineG);
@@ -227,7 +234,7 @@ class Game {
     this._goal(); this._stands(); this._lights();
     // the ball
     this.ball = new THREE.Group(); this.ballMesh = new THREE.Group(); this.ball.add(this.ballMesh); sc.add(this.ball);
-    this.ballBase = mesh(geo.sphere, M(0xffffff), 0, 0, 0, 1.1, 1.1, 1.1); this.ballMesh.add(this.ballBase);
+    this.stitch = stitchTexture(); this.ballBase = mesh(new THREE.SphereGeometry(0.5, 28, 20), new THREE.MeshStandardMaterial({ map: this.stitch, roughness: 0.35 }), 0, 0, 0, 1.1, 1.1, 1.1); this.ballBase.castShadow = true; this.ballMesh.add(this.ballBase);
     this.patchMat = M(0x1e2230); this.patches = [];
     const dirs = []; const p = (1 + Math.sqrt(5)) / 2;
     for (const [a, b] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { dirs.push([0, a, b * p], [a, b * p, 0], [b * p, 0, a]); }
@@ -241,7 +248,7 @@ class Game {
     this.parts = []; for (let i = 0; i < 160; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); s.visible = false; sc.add(s); this.parts.push({ s, life: 0, t: 0, v: new THREE.Vector3(), a: 1, z0: 1, z1: 1 }); }
     this.partI = 0;
     // players
-    this.keeperG = makePlayer(0xffd23a, 0x1a1a2a, 0xf0b890, 0x3a2a1a, true); this.keeperG.position.set(0, 0, L - 0.9); this.keeperG.rotation.y = Math.PI; sc.add(this.keeperG); this.keeperG.scale.setScalar(0.8);
+    this.keeperG = makePlayer(0xffd23a, 0x1a1a2a, 0xf0b890, 0x3a2a1a, true); this.keeperG.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.keeperG.position.set(0, 0, L - 0.9); this.keeperG.rotation.y = Math.PI; sc.add(this.keeperG); this.keeperG.scale.setScalar(0.8);
     this.defMeshes = []; this.mateMeshes = []; this.dummyMeshes = []; this.coinMeshes = [];
     this.markTex = markTexture(); this.chevTex = chevronTexture();
     // goal-mouth aiming helpers: keeper's reach (red wall) and the target ring
@@ -257,12 +264,10 @@ class Game {
     const sc = this.scene, L = PITCH.L, gw = PITCH.GOAL_W / 2, gh = PITCH.GOAL_H, gd = PITCH.GOAL_D, white = M(0xffffff, 0x888888);
     for (const s of [-1, 1]) { sc.add(mesh(geo.cyl, white, s * gw, gh / 2, L, 0.4, gh, 0.4)); const back = mesh(geo.cyl, white, s * gw, gh / 2, L + gd, 0.2, gh, 0.2); sc.add(back); }
     sc.add(mesh(geo.cyl, white, 0, gh, L, 0.4, PITCH.GOAL_W + 0.4, 0.4).rotateZ(Math.PI / 2));
-    const net = BM(0xffffff, 0.35);
-    this.netBack = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.GOAL_W, gh, 14, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.55 }));
-    this.netBack.position.set(0, gh / 2, L + gd); sc.add(this.netBack); this.netBase = Float32Array.from(this.netBack.geometry.attributes.position.array);
-    const top = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.GOAL_W, gd, 14, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.4 })); top.rotation.x = Math.PI / 2; top.position.set(0, gh, L + gd / 2); sc.add(top);
-    for (const s of [-1, 1]) { const sd = new THREE.Mesh(new THREE.PlaneGeometry(gd, gh, 4, 8), new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.4 })); sd.rotation.y = Math.PI / 2; sd.position.set(s * gw, gh / 2, L + gd / 2); sc.add(sd); }
-    sc.add(mesh(geo.plane, net, 0, gh / 2, L + gd + 0.05, PITCH.GOAL_W, gh, 1));
+    const weave = (w, h, sx, sy) => new THREE.Mesh(new THREE.PlaneGeometry(w, h, sx, sy), new THREE.MeshBasicMaterial({ map: netTexture(Math.round(w * 2.6), Math.round(h * 2.6)), transparent: true, opacity: 0.65, depthWrite: false, side: THREE.DoubleSide }));
+    this.netBack = weave(PITCH.GOAL_W, gh, 24, 12); this.netBack.position.set(0, gh / 2, L + gd); sc.add(this.netBack); this.netBase = Float32Array.from(this.netBack.geometry.attributes.position.array);
+    const top = weave(PITCH.GOAL_W, gd, 2, 2); top.rotation.x = Math.PI / 2; top.position.set(0, gh, L + gd / 2); sc.add(top);
+    for (const side of [-1, 1]) { const sd = weave(gd, gh, 2, 2); sd.rotation.y = Math.PI / 2; sd.position.set(side * gw, gh / 2, L + gd / 2); sc.add(sd); }
     this.netT = 99;
   }
 
@@ -288,7 +293,9 @@ class Game {
     this.crowd = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 7, 5), new THREE.MeshLambertMaterial({ color: 0xffffff }), people.length);
     const col = new THREE.Color(); this.people = people.map((p, i) => ({ x: p[0], y: p[1], z: p[2], ph: (i * 7.31) % 6.28 }));
     people.forEach((p, i) => { col.setHex(cols[(i * 5 + (i >> 3)) % cols.length]); this.crowd.setColorAt(i, col); });
-    this.crowd.instanceColor.needsUpdate = true; sc.add(this.crowd); this._crowdMat(0);
+    this.crowd.instanceColor.needsUpdate = true; sc.add(this.crowd);
+    this.heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 6, 4), new THREE.MeshLambertMaterial({ color: 0xd8a078 }), people.length); sc.add(this.heads); this._crowdMat(0);
+    this.flashes = makeFlashes(sc, glowTexture('rgba(255,255,255,1)'), this.people);
     // ad boards (plain colour panels, no brands) — G4: merged per panel colour below
     const pan = [0xe83a5a, 0x3a8ae8, 0xffd23a, 0x3ae8a8];
     const boardG = new THREE.Group(); sc.add(boardG);
@@ -298,8 +305,8 @@ class Game {
   }
   _crowdMat(t, amp = 0) {
     const d = this._dummy || (this._dummy = new THREE.Object3D());
-    this.people.forEach((p, i) => { const j = amp ? Math.abs(Math.sin(t * 7 + p.ph)) * amp : 0; d.position.set(WX(p.x), p.y + j, p.z); d.scale.set(0.9, 1.2, 0.9); d.updateMatrix(); this.crowd.setMatrixAt(i, d.matrix); });
-    this.crowd.instanceMatrix.needsUpdate = true;
+    this.people.forEach((p, i) => { const j = amp ? Math.abs(Math.sin(t * 7 + p.ph)) * amp : 0; d.position.set(WX(p.x), p.y + j, p.z); d.scale.set(0.9, 1.2, 0.9); d.updateMatrix(); this.crowd.setMatrixAt(i, d.matrix); d.position.y += 0.82; d.scale.set(0.55, 0.6, 0.55); d.updateMatrix(); this.heads.setMatrixAt(i, d.matrix); });
+    this.crowd.instanceMatrix.needsUpdate = true; this.heads.instanceMatrix.needsUpdate = true;
   }
 
   _lights() {
@@ -321,7 +328,7 @@ class Game {
 
   skinApply() {
     const k = SKINS.find((s) => s.id === this.save.skin) || SKINS[0];
-    this.skinDef = k; this.ballBase.material = M(k.base, k.emissive); this.patchMat.color.setHex(k.patch);
+    this.skinDef = k; this.ballBase.material.color.setHex(k.base); this.ballBase.material.emissive.setHex(k.emissive); this.patchMat.color.setHex(k.patch);
     this.patchMat.emissive.setHex(k.id === 'galaxy' || k.id === 'flame' ? k.patch & 0x555555 : 0);
   }
 
@@ -439,7 +446,7 @@ class Game {
   _newMatch(i) {
     this.voice.say('count');
     this.m = new Match({ level: i, seed: (Date.now() & 0xff) + 1, easy: this.age <= 4 });
-    this._clearActors(); this._buildActors(); this.fx = []; this.shake = 0; this.camInit = false; this.celebrate = 0;
+    this._clearActors(); this._buildActors(); for (const o of [...this.defMeshes, ...this.mateMeshes]) o.g.traverse((x) => { if (x.isMesh && x !== x.parent?.userData.shadow) x.castShadow = true; }); this.replay = null; this.shotPath = null; this.shotFor = null; this.fx = []; this.shake = 0; this.camInit = false; this.celebrate = 0;
   }
 
   /** Behind the goal: the neighbourhood, the school, the club or the city, and something new for every match. */
@@ -486,6 +493,7 @@ class Game {
     this.scene.fog.color.copy(base).lerp(new THREE.Color(0x6a86d8), 0.3);
     this.scene.add(this.skyMesh);
     this._hemi.color.set(T.hemi);
+    this.env?.dispose(); this.env = envFromSky(this.renderer, { top: `#${base.clone().multiplyScalar(0.8).getHexString()}`, mid: T.hemi, horizon: '#c8d8ff', sun: '#ffffff', sunDir: [0.2, 0.5, 0.8], clouds: 0, stars: 0 }, 0x2a5a30); this.scene.environment = this.env.texture; this.scene.environmentIntensity = 0.35;
     if (this.crowd && this.people) {
       const col = new THREE.Color();
       this.people.forEach((p, i) => { col.set(T.crowd[(i * 5 + (i >> 3)) % T.crowd.length]); this.crowd.setColorAt(i, col); });
@@ -513,12 +521,16 @@ class Game {
     }
     if (!this._turfPlane) {
       const L = PITCH.L;
-      this._turfPlane = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.W + 4, L + 8), new THREE.MeshLambertMaterial());
+      this._turfPlane = new THREE.Mesh(new THREE.PlaneGeometry(PITCH.W + 4, L + 8), new THREE.MeshStandardMaterial());
+      this._turfPlane.receiveShadow = true;
       this._turfPlane.rotation.x = -Math.PI / 2;
       this._turfPlane.position.set(0, 0.008, L / 2 + 1);
       this.scene.add(this._turfPlane);
     }
     this._turfPlane.material.map = this._turfTex[i];
+    const wet = i % 4 === 2 || i === 11; // rainy nights: the lights shine on the grass
+    this.rain.visible = wet; this._turfPlane.material.roughness = wet ? 0.32 : 0.95; this._turfPlane.material.metalness = wet ? 0.2 : 0;
+    this.grass.userData.paint(a, b);
     this._turfPlane.material.needsUpdate = true;
     this._turfG.visible = false;
   }
@@ -527,8 +539,6 @@ class Game {
     this._pitchLook(this.levelIdx || 0);
     this._applyVenue(LEVELS[this.levelIdx || 0].venue);
     this._matchDecor(this.levelIdx || 0);
-    this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, levelMood(this.levelIdx || 0, { edge: 'rgba(3,6,24,.55)', wash: 'linear-gradient(rgba(90,140,255,.10),rgba(255,220,140,.05))' }));
     this._clear(); this.mode = 'play'; this.paused = false; this.sound.crowd(true); this.sound.excite(0.3);
     this.hudCoins = h('span', {}, '0'); this.hudLevel = h('span'); this.livesEl = h('div', { class: 'nm-pill nm-lives' }, ...[0, 1, 2].map(() => h('i'))); this.lastLives = -1; this.lastCoins = -1;
     const pause = h('button', { class: 'nm-round', 'aria-label': tx('paused'), onclick: () => this.togglePause() }, '⏸');
@@ -611,7 +621,7 @@ class Game {
   // ---------- loop ----------
   _frame() {
     const now = performance.now(); const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now; this.clock += dt;
-    if (this.mode === 'play' && !this.paused && this.m) { this._input(); this._update(dt); }
+    if (this.mode === 'play' && !this.paused && this.m) { this._input(); this._update(dt); this._replayTick(dt); }
     this._render(dt);
   }
 
@@ -634,10 +644,10 @@ class Game {
         case 'blocked': this.sound.play('tap'); this.voice.say('bump'); this.say('blocked', 'red'); this.shake = 0.3; break;
         case 'mateHint': this.tip('mate', 3600); break;
         case 'lost': this.sound.play('stolen'); break;
-        case 'shoot': this.sound.play('shot'); this.hideTip(); if (this.shootBtn) { this.shootBtn.remove(); this.shootBtn = null; } break;
+        case 'shoot': break; // tap() runs outside step(), so the shot is picked up in _render
         case 'save': this.sound.play('save'); this.voice.say('trick'); this.say('savedT', 'cyan'); this.shake = 0.6; break;
         case 'goal': this.sound.play('goal'); this.voice.say('win'); this.say('goal'); this.celebrate = 3; this.netT = 0; this.netX = e.x; this._confettiBurst(); break;
-        case 'end': if (e.result.goal) this._finish(e.result); else this._fail(e.result); break;
+        case 'end': if (!e.result.goal) this._fail(e.result); else if (this.shotPath) { this.replay = { t: 0, result: e.result }; this.say('replayT', 'cyan'); this.netT = 99; } else this._finish(e.result); break;
         default: break;
       }
     }
@@ -650,6 +660,13 @@ class Game {
       if (!this.shownTips.through && this.levelIdx === 0 && m.defenders.some((d) => d.state === 'chase' && Math.hypot(d.x - m.ball.x, d.z - m.ball.z) < 10)) { this.shownTips.through = true; this.tip('through', 3200); }
       if (this.shootBtn) { const ok = m.targetSafe(); if (ok !== this._ok) { this._ok = ok; this.shootBtn.className = `nm-shoot ${ok ? 'go' : 'wait'}`; this.shootBtn.textContent = ok ? tx('shootGo') : tx('shootWait'); } }
     }
+  }
+
+  _replayTick(dt) {
+    const r = this.replay; if (!r) return;
+    const before = r.t / REPLAY_TIME; r.t += dt;
+    if (before < 0.72 && r.t / REPLAY_TIME >= 0.72) { this.netT = 0; this.netX = this.m.shot?.tx ?? this.netX; this.sound.play('goal'); this._confettiBurst(); }
+    if (r.t >= REPLAY_TIME) { this.replay = null; this._finish(r.result); }
   }
 
   _shootUI() {
@@ -689,8 +706,10 @@ class Game {
       // the ball (a short arc during a pass or a shot)
       let by = 0.55, px = bx, pz = b.z;
       if (m.pass) by += Math.sin(clamp(m.pass.t / m.pass.dur, 0, 1) * Math.PI) * 2.6;
-      if (m.mode === 'shot' && m.shot) { const k = clamp(m.shot.t / m.shot.dur, 0, 1); px = WX(m.shot.x0 + (m.shot.tx - m.shot.x0) * k); pz = m.shot.z0 + (L + (m.shot.saved ? -0.6 : 1.8) - m.shot.z0) * k; by += Math.sin(k * Math.PI) * 1.1 + k * (m.shot.saved ? 0.6 : 0.9); }
+      if (m.mode === 'shot' && m.shot && this.shotFor !== m.shot) { const q = (this.shotFor = m.shot); this.shotPath = { x0: WX(q.x0), z0: q.z0, x1: WX(q.tx), z1: L + (q.saved ? -0.6 : 1.8), rise: q.saved ? 0.5 : 1.1, curve: (WX(q.tx) >= WX(q.x0) ? 1 : -1) * 2.4 }; this.hideTip(); this.shootBtn?.remove(); this.shootBtn = null; }
+      if (m.mode === 'shot' && m.shot && this.shotPath) { const q = shotPoint(this.shotPath, clamp(m.shot.t / m.shot.dur, 0, 1), this._pt || (this._pt = new THREE.Vector3())); px = q.x; by = q.y; pz = q.z; }
       if (m.mode === 'goal') { px = WX(m.ball.x); pz = L + 1.8; by = 0.55; }
+      if (this.replay && this.shotPath) { const q = shotPoint(this.shotPath, clamp(this.replay.t / (REPLAY_TIME * 0.72), 0, 1), this._pt || (this._pt = new THREE.Vector3())); px = q.x; by = q.y; pz = q.z; }
       this.ball.position.set(px, by, pz); this.ballShadow.position.set(px, 0.05, pz); this.ballShadow.scale.setScalar(1.4 - (by - 0.55) * 0.2);
       const spd = Math.hypot(b.vx, b.vz) + (m.mode === 'shot' ? 22 : 0), ax = Math.hypot(b.vx, b.vz) > 0.2 || m.mode === 'shot' ? new THREE.Vector3(b.vz || 1, 0, b.vx).normalize() : null;
       if (ax) this.ballMesh.rotateOnWorldAxis(ax, spd * dt / 0.55);
@@ -775,15 +794,20 @@ class Game {
     }
     if (this.celebrate > 0) { this.celebrate -= dt; this._crowdMat(t, 0.9); this._crowdWas = true; } else if (this._crowdWas && this.m) { this._crowdMat(t, 0); this._crowdWas = false; }
     this.skyMesh?.position.copy(this.camera.position);
-    this.renderer.render(sc, this.camera);
+    const fz = this.ball.position.z;
+    this.sun.target.position.set(this.ball.position.x * 0.5, 0, fz + 6); this.sun.position.set(this.sun.target.position.x + 18, 30, fz - 12);
+    if (this.rain.visible) this.rain.userData.fall(dt, this.camera.position.x, this.camera.position.z + 16);
+    this.flashes?.(dt, this.celebrate > 0 || !!this.replay, WX);
+    this.cine.render(sc, this.camera, { time: t });
   }
 
   _camera(dt, m) {
     const b = this.ball.position, c = this.camera, L = PITCH.L, pt = this.portrait;
     let px, py, pz, lx, ly, lz;
+    if (this.replay) { c.position.set(b.x * 0.4 + 3.5, 2.6, L + PITCH.GOAL_D + 6.5); c.lookAt(b.x * 0.8, 1.4, Math.min(b.z, L - 2)); return; } // from behind the net
     if (m.mode === 'goal') { const k = clamp(this.celebrate, 0, 3); px = b.x * 0.3 + Math.sin(this.clock * 0.9) * 8; py = 6 + (3 - k) * 0.8; pz = L - 15; lx = b.x * 0.4; ly = 2; lz = L; }
     else if (m.mode === 'shoot' || m.mode === 'shot') { px = b.x * 0.3; py = pt ? 10 : 7; pz = L - (pt ? 23 : 17); lx = 0; ly = 1.2; lz = L; }
-    else { px = b.x * 0.75; py = pt ? 17 : 14; pz = b.z - (pt ? 10.5 : 10); lx = b.x * 0.8; ly = 0; lz = b.z + (pt ? 9 : 8); }
+    else { px = b.x * 0.75; py = pt ? 13.5 : 11; pz = b.z - (pt ? 11.5 : 11); lx = b.x * 0.8; ly = 0; lz = b.z + (pt ? 9.5 : 8.5); }
     if (!this.camInit) { this.cp = new THREE.Vector3(px, py, pz); this.cl = new THREE.Vector3(lx, ly, lz); this.camInit = true; }
     const k = 1 - Math.exp(-dt * (m.mode === 'play' ? 7 : 3.5));
     this.cp.x += (px - this.cp.x) * k; this.cp.y += (py - this.cp.y) * k; this.cp.z += (pz - this.cp.z) * k;
@@ -803,7 +827,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
-  dispose() { this.dead = true; this.renderer.setAnimationLoop(null); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove(); }
+  dispose() { this.dead = true; this.renderer.setAnimationLoop(null); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey); this.cine?.dispose(); this.env?.dispose(); this.renderer.dispose(); try { this.renderer.forceContextLoss(); } catch (_) { /* fine */ } this.root.remove(); }
 }
 const WXdir = (d) => -d;
 
