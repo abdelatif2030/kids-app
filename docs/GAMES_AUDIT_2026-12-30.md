@@ -25,3 +25,6 @@ DONE 2026-12-30: happy_farm camera is low behind the harvester with horizon, hil
 
 ## Video 0622 (treasure mine cart)
 DONE 2026-12-30: ball_scoop truck has wooden sides with iron bands and gold studs, a sun emblem and glowing lanterns.
+
+## Videos 0617, 0626, 0629, 0632, 0636 (checked 2026-12-30)
+Covered by: fizz_runner streets and runner, mud_trail, nile_boats, nutmeg_rush penalty.
