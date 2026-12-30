@@ -293,7 +293,7 @@ class Game {
     this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: VOICE_CLIPS });
     this.voice.setMuted(this.sound.muted);
     this.shake = 0;
-    if (!document.getElementById('sh-style')) document.head.append(h('style', { id: 'sh-style' }, css('sh', '#e8742a', '#8a2a3a', '#ffd23a') + '.sh-big{position:absolute;bottom:calc(var(--u)*5);right:calc(var(--u)*4);width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;border:calc(var(--u)*.8) solid #fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#fff;background:linear-gradient(180deg,#5ab8ff,#2a6ae8);box-shadow:0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto}.sh-count{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:calc(var(--u)*30);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--u)*1) rgba(0,0,0,.6);paint-order:stroke fill;pointer-events:none}.sh-time{font-size:calc(var(--u)*6)}.sh-count.pop{animation:sh-cpop .45s ease-out}@keyframes sh-cpop{0%{transform:translate(-50%,-50%) scale(1.7)}60%{transform:translate(-50%,-50%) scale(.92)}100%{transform:translate(-50%,-50%) scale(1)}}.sh-trophy{font-size:calc(var(--u)*13);text-align:center;animation:sh-tbounce 1s ease-in-out infinite}@keyframes sh-tbounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(calc(var(--u)*-1.6)) rotate(4deg)}}.sh-stars span{display:inline-block;animation:sh-starpop .5s cubic-bezier(.2,2.2,.4,1) both}@keyframes sh-starpop{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}.sh-card{max-height:94dvh;overflow-y:auto}.sh-round{width:max(52px,calc(var(--u)*11));height:max(52px,calc(var(--u)*11))}.sh-btn{min-height:max(50px,calc(var(--u)*9))}'));
+    if (!document.getElementById('sh-style')) document.head.append(h('style', { id: 'sh-style' }, css('sh', '#e8742a', '#8a2a3a', '#ffd23a') + '.sh-big{position:absolute;bottom:calc(var(--u)*5);right:calc(var(--u)*4);width:calc(var(--u)*24);height:calc(var(--u)*24);border-radius:50%;border:calc(var(--u)*.8) solid #fff;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#fff;background:linear-gradient(180deg,#5ab8ff,#2a6ae8);box-shadow:0 calc(var(--u)*1) calc(var(--u)*2) rgba(0,0,0,.4);cursor:pointer;display:flex;align-items:center;justify-content:center;flex-direction:column;pointer-events:auto}.sh-count{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-size:calc(var(--u)*30);font-weight:900;color:#fff;-webkit-text-stroke:calc(var(--u)*1) rgba(0,0,0,.6);paint-order:stroke fill;pointer-events:none}.sh-time{font-size:calc(var(--u)*6)}.sh-count.pop{animation:sh-cpop .45s ease-out}@keyframes sh-cpop{0%{transform:translate(-50%,-50%) scale(1.7)}60%{transform:translate(-50%,-50%) scale(.92)}100%{transform:translate(-50%,-50%) scale(1)}}.sh-trophy{font-size:calc(var(--u)*13);text-align:center;animation:sh-tbounce 1s ease-in-out infinite}@keyframes sh-tbounce{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(calc(var(--u)*-1.6)) rotate(4deg)}}.sh-stars span{display:inline-block;animation:sh-starpop .5s cubic-bezier(.2,2.2,.4,1) both}@keyframes sh-starpop{from{transform:scale(0) rotate(-40deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}.sh-card{max-height:94dvh;overflow-y:auto}.sh-round{width:max(52px,calc(var(--u)*11));height:max(52px,calc(var(--u)*11))}.sh-btn{min-height:max(50px,calc(var(--u)*9))}@media (orientation:portrait){.sh-top{gap:calc(var(--u)*1.2)}.sh-top .sh-pill{font-size:calc(var(--u)*3.6);padding-inline:calc(var(--u)*1.8);white-space:nowrap;min-width:0}}'));
     this.root = h('div', { class: 'sh-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.layer = h('div', { class: 'sh-layer' });
@@ -829,7 +829,7 @@ class Game {
 
   _pano(stage, panoFile = stage + 1, tint = 0xffffff, motif = null) {
     if (this.panoMesh) { this.scene.remove(this.panoMesh); this.panoMesh.material.map.dispose(); this.panoMesh.material.dispose(); this.panoMesh = null; }
-    const ring = new THREE.Mesh(new THREE.CylinderGeometry(560, 560, 300, 48, 1, true), new THREE.MeshBasicMaterial({ color: tint, side: THREE.BackSide, fog: false, depthWrite: false }));
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(560, 560, 460, 48, 1, true), new THREE.MeshBasicMaterial({ color: tint, side: THREE.BackSide, fog: false, depthWrite: false }));
     ring.visible = false;
     ring.renderOrder = -10;
     this.panoMesh = ring;
@@ -838,7 +838,7 @@ class Game {
       tex.colorSpace = THREE.SRGBColorSpace;
       tex.wrapS = THREE.MirroredRepeatWrapping;
       tex.repeat.set(2, 0.66);
-      tex.offset.set(0, 0.34);
+      tex.offset.set(0.27, 0.34); // straight ahead shows the sunset, not the mirrored seam of the left palm
       if (this.panoMesh !== ring) { tex.dispose(); return; }
       ring.material.map = tex;
       ring.material.needsUpdate = true;
@@ -912,7 +912,7 @@ class Game {
     const stageBtn = (s, i) => {
       const lock = i + 1 > this.save.unlocked;
       const st = this.save.stars[i + 1] || 0;
-      return h('button', { class: `sh-btn${lock ? ' dark' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, `${lock ? '🔒' : '🏎️'} ${I.t('stage')} ${I.num(i + 1)} · ${ar ? s.ar : s.en} ${'⭐'.repeat(st)}`);
+      return h('button', { class: `sh-btn${lock ? ' dark' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, `${lock ? '🔒' : '🏎️'} ${I.t('stage')} ${I.num(i + 1)} · ${ar ? s.ar : s.en} ${'⭐'.repeat(st)}`, h('small', { dir: 'ltr', style: 'display:block;font-size:66%;font-weight:700;opacity:.85' }, ar ? s.en : s.ar));
     };
     const seasonHead = (key) => h('div', { class: 'sh-small', style: 'font-weight:900;margin-top:calc(var(--u)*1.2)' }, I.t(key));
     const cards = h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%' },
@@ -1299,6 +1299,16 @@ class Game {
         for (const w of veh.wheels) if (w.spin.children[0]) w.spin.children[0].visible = false;
         veh.shadowMesh = veh.root.children.find((ch) => ch.isMesh) || null;
         if (veh.shadowMesh) veh.shadowMesh.visible = false;
+        if (c.truck) { // the back of a lorry or van: two doors, their rods, lamps, a bumper and a number plate
+          const flat = (w, hh, color, x, y, dz = 0) => { const p = new THREE.Mesh(new THREE.PlaneGeometry(w, hh), new THREE.MeshBasicMaterial({ color })); p.position.set(x, y, -3.44 - dz); p.rotation.y = Math.PI; veh.lean.add(p); };
+          const z0 = spec.kind === 'truck' ? 1.55 : 1.25;
+          flat(1.9, z0 * 1.15, 0xf2f0ea, 0, z0 + 0.15);
+          flat(0.04, z0 * 1.15, 0x55585e, 0, z0 + 0.15, 0.01);
+          for (const x of [-0.45, 0.45]) { flat(0.05, z0, 0x8a8e96, x, z0 + 0.15, 0.015); flat(0.2, 0.05, 0x55585e, x, z0, 0.02); }
+          for (const x of [-0.86, 0.86]) flat(0.2, 0.34, 0xff2a20, x, 0.6, 0.02);
+          flat(2.1, 0.14, 0x2a2c32, 0, 0.36, 0.015);
+          flat(0.55, 0.18, 0xffd23a, 0, 0.6, 0.02);
+        }
         m = veh.root;
         if (!this.carSpin) this.carSpin = new Map();
         this.carSpin.set(c.id, veh);
@@ -1641,7 +1651,7 @@ class Game {
       this.camera.position.x += (Math.random() - 0.5) * s;
       this.camera.position.y += (Math.random() - 0.5) * s;
     }
-    if (this.panoMesh) this.panoMesh.position.set(this.camera.position.x, 100, this.camera.position.z);
+    if (this.panoMesh) this.panoMesh.position.set(this.camera.position.x, 128, this.camera.position.z);
     const la = r ? -(bend(zp + 22) + r.p.x * 0.4) : -bend(zp + 22);
     this.camera.lookAt(la, 1.2, zp + 18);
     this._stepParticles(dt);
