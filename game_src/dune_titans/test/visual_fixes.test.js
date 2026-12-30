@@ -4,12 +4,12 @@ import fs from 'node:fs';
 
 const src = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('desert race: the painted backdrop shows the WHOLE picture (no cropped rock arch = no flat blue wedge) and the trucks are smaller', () => {
+test('desert race: every leg has its own look, drawn by the film pass, with no toy trucks or painted ring', () => {
   const s = src('../src/main.js');
-  assert.ok(s.includes('tex.repeat.set(3, 1)') && s.includes('tex.offset.set(0, 0)'));
-  assert.ok(s.includes('CylinderGeometry(780, 780, 305, 48, 1, true)'));
-  assert.ok(s.includes('length: 3.8'));
-  assert.ok(!s.includes('length: 4.6'));
+  assert.ok(s.includes('buildDesert(') && s.includes('this.cine.render('));
+  assert.ok(!s.includes('makeModelVehicle(') && !s.includes('this._panorama(roundIndex, cx, cz)'));
+  const looks = src('../src/desert.js');
+  assert.equal((looks.match(/flag: 0x/g) || []).length, 6);
 });
 
 test('rain race: the raindrops are small round dots of a fixed size, never big squares near the camera', () => {

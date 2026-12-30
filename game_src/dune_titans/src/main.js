@@ -8,6 +8,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Race, ROUNDS, RIDERS, LAPS, normalizeSave } from './sim.js';
 import { mergeStatic } from './merge.js';
+import { buildDesert } from './desert.js';
+import { makeCine } from '../../cozy_kit/cine.js';
+import { makeRallyCar } from '../../cozy_kit/rally_cars.js';
 import { pointAt, HALF_W, WALL } from './track.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadSprites, makeBillboardVehicle, loadGLBs, makeModelVehicle } from '../../cozy_kit/art.js';
@@ -114,7 +117,9 @@ class Game {
     this.pr = this.maxPR;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.quality.lite = this.quality.low || !!globalThis.matchMedia?.('(pointer: coarse)').matches;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.root.prepend(this.renderer.domElement);
     this.layer = h('div', { class: 'mr-layer' });
     this.speedlines = h('div', { class: 'mr-speedlines' });
@@ -194,14 +199,7 @@ class Game {
     this.voice.say('count');
     const tr = this.race.track;
     const s = (this.scene = new THREE.Scene());
-    const sky = rd.sunset ? 0xff9a6a : 0x9fd8ff;
-    s.background = new THREE.Color(sky);
-    s.fog = new THREE.Fog(rd.sunset ? 0xffc08a : 0xf0dcb0, 140, 560);
-    s.add(new THREE.HemisphereLight(rd.sunset ? 0xffe0c0 : 0xf4fbff, 0xb08a5a, rd.sunset ? 1.6 : 1.9));
-    const sun = new THREE.DirectionalLight(rd.sunset ? 0xffb070 : 0xfff4dc, rd.sunset ? 1.6 : 1.5);
-    sun.position.set(-120, 200, 80);
-    s.add(sun);
-    // centre of the circuit, the land, the beach and the sea around it
+    // centre of the circuit
     let cx = 0;
     let cz = 0;
     for (let i = 0; i < tr.N; i++) { cx += tr.xs[i]; cz += tr.zs[i]; }
@@ -213,42 +211,10 @@ class Game {
     let ext = 0;
     for (let i = 0; i < tr.N; i++) ext = Math.max(ext, Math.hypot(tr.xs[i] - cx, tr.zs[i] - cz));
     this.extent = ext;
-    const sea = new THREE.Mesh(new THREE.PlaneGeometry(3000, 3000), mat(rd.sunset ? 0xc8854a : 0xe0b872));
-    sea.rotation.x = -Math.PI / 2;
-    sea.position.set(cx, -0.4, cz);
-    s.add(sea);
-    const beach = new THREE.Mesh(new THREE.CircleGeometry(380, 64), mat(0xe8c888));
-    beach.rotation.x = -Math.PI / 2;
-    beach.position.set(cx, -0.2, cz);
-    s.add(beach);
-    const grass = new THREE.Mesh(new THREE.CircleGeometry(350, 64), mat(rd.sunset ? 0xd9965a : 0xeec47e));
-    grass.rotation.x = -Math.PI / 2;
-    grass.position.set(cx, -0.1, cz);
-    s.add(grass);
-    // the road
-    const tex = roadTexture();
-    const pos = [];
-    const uv = [];
-    const idx = [];
-    for (let i = 0; i <= tr.N; i++) {
-      const l = pointAt(tr, i, -HALF_W);
-      const r = pointAt(tr, i, HALF_W);
-      pos.push(l.x, 0.02, l.z, r.x, 0.02, r.z);
-      const v = (i * tr.step) / 11;
-      uv.push(0, v, 1, v);
-      if (i < tr.N) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
-    }
-    const rg = new THREE.BufferGeometry();
-    rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-    rg.setIndex(idx);
-    rg.computeVertexNormals();
-    s.add(new THREE.Mesh(rg, new THREE.MeshLambertMaterial({ map: tex, side: THREE.DoubleSide })));
-    // red and white curbs, and soft barriers
-    s.add(this._band(tr, HALF_W, HALF_W + 1.3, 0.04, [0xe8342a, 0xffffff], 2));
-    s.add(this._band(tr, -HALF_W - 1.3, -HALF_W, 0.04, [0xe8342a, 0xffffff], 2));
-    s.add(this._wall(tr, WALL));
-    s.add(this._wall(tr, -WALL));
+    this.desert?.dispose();
+    this.desert = buildDesert(this.renderer, s, tr, roundIndex, { cx, cz, lite: this.quality.lite });
+    this.cine?.dispose();
+    this.cine = makeCine(this.renderer, { lite: this.quality.lite, ...this.desert.look.grade });
     // the start line, gantry and the stands along the main straight
     const sl = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2, 2.4), new THREE.MeshLambertMaterial({ map: this._checker() }));
     const p0 = pointAt(tr, 0, 0);
@@ -265,14 +231,6 @@ class Game {
     const ps = pointAt(tr, 30, 1);
     const sideOut = Math.hypot(ps.x - cx, ps.z - cz) > Math.hypot(tr.xs[30] - cx, tr.zs[30] - cz) ? 1 : -1;
     this.stands = [];
-    for (const [i0, len] of [[12, 44], [40, 44]]) {
-      const st = makeStand(len);
-      const p = pointAt(tr, i0, sideOut * (WALL + 3));
-      st.position.set(p.x, 0, p.z);
-      st.rotation.y = p.a + (sideOut > 0 ? -Math.PI / 2 : Math.PI / 2);
-      s.add(st);
-      this.stands.push(st);
-    }
     this.standRange = [5, 60];
     // chevrons at the sharp corners, on the outside
     let last = -99;
@@ -290,69 +248,29 @@ class Game {
         s.add(ch);
       }
     }
-    // palms (two instanced draws), mountain islands, a lighthouse
-    this._palms(tr, sideOut);
-    const pano = this._panorama(roundIndex, cx, cz);
-    if (pano) s.add(pano);
-    for (let i = 0; i < 9 && !pano; i++) {
-      const a = (i / 9) * Math.PI * 2 + 0.3;
-      const m = makeMountain(60 + (i % 3) * 25, 80 + (i % 4) * 30, [0xb07a4a, 0xc08a52, 0x9a6a42][i % 3]);
-      m.position.set(cx + Math.cos(a) * (this.extent + 150 + (i % 2) * 90), -0.4, cz + Math.sin(a) * (this.extent + 150 + (i % 2) * 90));
-      s.add(m);
-    }
-    if (!pano) s.add(makeClouds(14, cx, cz));
-    // see-through catch fences in front of the crowd and the trees
-    const mt = meshTexture();
-    for (const side of [-1, 1]) {
-      const pos = [];
-      const uv = [];
-      for (let i = 0; i <= tr.N; i++) {
-        const p = pointAt(tr, i, side * (WALL + 0.5));
-        pos.push(p.x, 0.9, p.z, p.x, 3.4, p.z);
-        uv.push((i * tr.step) / 2.5, 0, (i * tr.step) / 2.5, 1);
-      }
-      const idx = [];
-      for (let i = 0; i < tr.N; i++) { const k = i * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); }
-      const fg = new THREE.BufferGeometry();
-      fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-      fg.setIndex(idx);
-      mt.repeat.set(1, 2.5);
-      s.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: mt, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })));
-      const postStep = Math.max(6, Math.round(tr.N / 340)); // ≈the old post count, whatever the leg's length
-      for (let i = 0; i < tr.N; i += postStep) {
-        const p = pointAt(tr, i, side * (WALL + 0.5));
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5), mat(0x6a6e78));
-        post.position.set(p.x, 2.1, p.z);
-        s.add(post);
-      }
-    }
+    this.heli = null;
     // bake the static scenery into a few merged meshes (draw-call saver, see merge.js)
     if (this.heli) this.heli.userData.keep = true;
     for (const pk of this.pickups || []) pk.m.userData.keep = true;
     this.fogFar = 560;
     this.merged = mergeStatic(s, { cell: 300, keepMaterials: new Set(this.lights.map((l) => l.material)) });
     // the riders
+    const STYLES = ['coupe', 'pickup', 'buggy'];
+    const DRIVERS = ['fox', 'bear', 'bunny', 'raccoon', 'cat', 'panda'];
     this.bikes = this.race.riders.map((r, k) => {
-      const P = this.pics;
-      let b;
-      const G = this.glbs; const kn = ['vehicle-truck-red', 'vehicle-truck-yellow', 'vehicle-truck-green', 'vehicle-truck-purple'];
-      if (G && G[kn[0]]) {
-        // real 3D trucks (Kenney, CC0): they turn with the track like real cars. The player's colour picks the model, the rivals take the others.
-        const key = k === 0 ? kn[this.save.color % 4] : kn[(k + 1) % 4];
-        b = makeModelVehicle(THREE, G[key] || G[kn[0]], { length: 3.8, yaw: 0, tint: k === 0 ? null : [0xffffff, 0xffe8c8, 0xc8e8ff, 0xf0d0ff, 0xd8ffd8][k % 5] });
-      } else if (P && P.truck_01) {
-        const names = ['truck_01', 'truck_02', 'truck_03', 'truck_04'];
-        const mine = P[names[this.save.color]] || P.truck_01;
-        const rivalKey = ['truck_05', 'truck_06', 'truck_07', 'truck_08', 'truck_09', 'truck_10', 'truck_11', 'truck_12'][(k - 1 + 8) % 8];
-        const set = k === 0 ? { c: mine, crash: mine } : { c: P[rivalKey] || P.truck_05, crash: P[rivalKey] || P.truck_05 };
-        b = makeBillboardVehicle(THREE, set, 2.4);
-      } else b = makeTruck(k === 0 ? COLORS[this.save.color] : r.color, r.suit, r.num);
+      const b = makeRallyCar({
+        color: k === 0 ? COLORS[this.save.color % 4] : r.color,
+        style: STYLES[(k + roundIndex) % 3],
+        driverKind: DRIVERS[(k + roundIndex) % 6],
+        flag: k === 0 ? this.desert.look.flag : 0,
+        lite: this.quality.lite,
+      });
       s.add(b.root);
       return b;
     });
-    this.dust = new Puffs(s, 140, 0.9, 0xc8b48a);
-    this.sparks = new Puffs(s, 80, 0.35, 0xffd060);
+    this.dust = new Puffs(s, this.quality.lite ? 220 : 420, 0.85, this.desert.look.track[0]);
+    this.dust.pts.material.opacity = 0.42;
+    this.sparks = new Puffs(s, 80, 0.16, 0xffc050);
     this.cam = null;
     this._minimapPath();
   }
@@ -794,15 +712,22 @@ class Game {
       b.root.rotation.y = r.h;
       const lean = r.crashT > 0 ? (k % 2 ? 1.45 : -1.45) : -r.lean * 0.7;
       b.lean.rotation.z += (lean - b.lean.rotation.z) * Math.min(1, dt * (r.crashT > 0 ? 6 : 8));
-      b.rider.position.y = r.crashT > 0 ? 0.55 : 1.08;
-      b.rider.rotation.z = r.crashT > 0 ? Math.sin(time * 9) * 0.6 : 0;
+      b.rider.position.y = b.riderY + Math.sin(time * 13 + k) * 0.02 * Math.min(1, r.v / 20);
+      b.rider.rotation.z = r.crashT > 0 ? Math.sin(time * 9) * 0.6 : -r.lean * 0.3;
+      b.flag?.wave(time, r.v);
       const spin = r.v * dt / 0.36;
       b.front.rotation.x += spin;
       b.back.rotation.x += spin;
       b.flames.visible = r.boost > 0;
       if (r.boost > 0) b.flames.scale.setScalar(0.8 + Math.random() * 0.5);
-      if (b.pic) b.setState(r.crashT > 0 ? 'crash' : 'c');
-      if (r.off && r.v > 8 && Math.random() < 0.6) this.dust.emit(r.x - Math.sin(r.h) * 1, 0.4, r.z - Math.cos(r.h) * 1, (Math.random() - 0.5) * 2, 1.5, (Math.random() - 0.5) * 2, 0.6);
+      if (r.v > 6) { // dust off the back wheels, much more in soft sand
+        const n = r.off ? 3 : Math.random() < 0.55 ? 1 : 0;
+        for (let q = 0; q < n; q++) {
+          const side = Math.random() < 0.5 ? -0.95 : 0.95;
+          this.dust.emit(r.x - Math.sin(r.h) * 1.6 + Math.cos(r.h) * side, 0.25, r.z - Math.cos(r.h) * 1.6 - Math.sin(r.h) * side,
+            (Math.random() - 0.5) * 2.5, 0.6 + Math.random() * 1.6, (Math.random() - 0.5) * 2.5, 0.35 + Math.random() * 0.45);
+        }
+      }
     });
     if (this.heli) {
       const a = time * 0.25;
@@ -829,15 +754,15 @@ class Game {
     const fx = Math.sin(p.h);
     const fz = Math.cos(p.h);
     const portrait = this.cw < this.ch;
-    const back = portrait ? 6.6 : 5.6;
-    const up = portrait ? 3.0 : 2.4;
+    const back = portrait ? 7.6 : 6.4;
+    const up = portrait ? 3.6 : 2.8;
     const want = new THREE.Vector3(p.x - fx * back, up, p.z - fz * back);
     if (!this.cam) this.cam = want.clone();
     this.cam.lerp(want, Math.min(1, dt * 6));
     this.shake = Math.max(0, (this.shake ?? 0) - dt * 2);
     const sh = this.shake * 0.25;
     this.camera.position.set(this.cam.x + (Math.random() - 0.5) * sh, this.cam.y + (Math.random() - 0.5) * sh, this.cam.z);
-    this.camera.lookAt(p.x + fx * 6, 1.1, p.z + fz * 6);
+    this.camera.lookAt(p.x + fx * 7, 1.3, p.z + fz * 7);
     this.camera.rotateZ(this.bikes[0].lean.rotation.z * 0.18);
     const fov = this.baseFov + Math.min(10, p.v * 0.12) + (p.boost > 0 ? 6 : 0);
     if (Math.abs(this.camera.fov - fov) > 0.1) { this.camera.fov += (fov - this.camera.fov) * Math.min(1, dt * 3); this.camera.updateProjectionMatrix(); }
@@ -913,7 +838,9 @@ class Game {
       this.camera.lookAt(p.x, 1, p.z);
     }
     if (this.merged) this.merged.update(this.camera.position.x, this.camera.position.z, this.fogFar);
-    this.renderer.render(this.scene, this.camera);
+    const pl = this.race.player;
+    this.desert.update(this.camera, pl);
+    this.cine.render(this.scene, this.camera, { sunDir: this.desert.sky.material.uniforms.sunDir.value, blur: this.mode !== 'race' || this.calm ? 0 : pl.boost > 0 ? 0.85 : Math.max(0, pl.v - 32) * 0.015, time });
   }
 
   _adapt(dt) {
