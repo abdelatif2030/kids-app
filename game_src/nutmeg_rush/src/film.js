@@ -25,8 +25,8 @@ export function stitchTexture() {
 
 export function netTexture(cols, rows) {
   const t = new THREE.CanvasTexture(canvas(64, 64, (g) => {
-    g.strokeStyle = '#fff'; g.lineWidth = 4;
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(64, 64); g.moveTo(64, 0); g.lineTo(0, 64); g.stroke();
+    g.strokeStyle = '#fff'; g.lineWidth = 5;
+    g.strokeRect(0, 0, 64, 64); // square meshes, like a real goal
   }));
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(cols, rows); t.anisotropy = 8;
   return t;

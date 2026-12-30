@@ -14,6 +14,7 @@ import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { calmShake } from '../../cozy_kit/motion.js';
+import { makeAthlete, spectator } from './people.js';
 import { makeCine, envFromSky } from '../../cozy_kit/cine.js';
 import { stitchTexture, netTexture, makeGrass, makeBeams, makeRain, makeFlashes, shotPoint, REPLAY_TIME } from './film.js';
 
@@ -116,25 +117,10 @@ function markTexture() {
 }
 
 function makePlayer(shirt, shorts, skin, hair, keeper = false) {
-  const g = new THREE.Group(), body = new THREE.Group(); g.add(body); const u = g.userData; u.body = body;
-  const white = M(0xffffff, 0x444444);
-  for (const s of [-1, 1]) {
-    const leg = new THREE.Group(); leg.position.set(s * LEG_OFF, 1.75, 0);
-    leg.add(mesh(geo.sphere, M(shorts), 0, 0.05, 0, 1.25, 1.05, 1.25), mesh(geo.cyl, M(white.color.getHex()), 0, -0.6, 0, 0.8, 1.1, 0.8), mesh(geo.sphere, M(0x1c1c24), 0, -1.2, 0.25, 0.95, 0.6, 1.4));
-    body.add(leg); (s < 0 ? (u.legR = leg) : (u.legL = leg));
-    const arm = new THREE.Group(); arm.position.set(s * 1.55, 3.25, 0);
-    arm.add(mesh(geo.cyl, M(shirt), 0, -0.5, 0, 0.62, 1.1, 0.62), mesh(geo.sphere, keeper ? M(0x7aff7a, 0x1a601a) : M(skin), 0, -1.15, 0, keeper ? 0.95 : 0.62, keeper ? 0.95 : 0.62, keeper ? 0.95 : 0.62));
-    body.add(arm); (s < 0 ? (u.armR = arm) : (u.armL = arm));
-  }
-  body.add(mesh(geo.sphere, M(shirt), 0, 2.75, 0, 2.7, 2.3, 1.75), mesh(geo.box, white, 0, 2.75, 0.86, 1.1, 0.28, 0.06));
-  const head = new THREE.Group(); head.position.set(0, 4.35, 0.05); body.add(head); u.head = head;
-  head.add(mesh(geo.sphere, M(skin), 0, 0, 0, 1.55, 1.5, 1.5), mesh(geo.sphere, M(hair), 0, 0.42, -0.12, 1.6, 0.95, 1.55));
-  for (const s of [-1, 1]) head.add(mesh(geo.sphere, white, s * 0.36, 0.05, 0.66, 0.4, 0.46, 0.2), mesh(geo.sphere, M(0x101018), s * 0.36, 0.03, 0.78, 0.2, 0.24, 0.1), mesh(geo.sphere, M(skin), s * 0.78, 0, 0, 0.3, 0.4, 0.2));
-  head.add(mesh(geo.box, M(0x6a2a2a), 0, -0.38, 0.72, 0.5, 0.1, 0.06));
-  mergeParts(head); // G4: face+ears / eye-whites / pupils -> one mesh per material (the head itself never articulates)
-  u.stars = new THREE.Group(); for (let i = 0; i < 3; i++) u.stars.add(mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0xffe04a }), Math.cos(i * 2.1) * 1.0, 0, Math.sin(i * 2.1) * 1.0, 0.4, 0.4, 0.4));
-  u.stars.position.y = 5.7; u.stars.visible = false; g.add(u.stars);
-  u.shadow = mesh(geo.circle, new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.35 }), 0, 0.04, 0, 4, 4, 4); u.shadow.rotation.x = -Math.PI / 2; g.add(u.shadow);
+  const g = makeAthlete({ mat: M, shirt, shorts, skin, hair, keeper, spread: keeper ? 1.05 : LEG_OFF });
+  const u = g.userData;
+  for (const limb of [u.legL, u.legR, u.armL, u.armR, u.head]) mergeParts(limb);
+  mergeParts(u.body, new Set([u.legL, u.legR, u.armL, u.armR, u.head]));
   return g;
 }
 
@@ -248,7 +234,7 @@ class Game {
     this.parts = []; for (let i = 0; i < 160; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })); s.visible = false; sc.add(s); this.parts.push({ s, life: 0, t: 0, v: new THREE.Vector3(), a: 1, z0: 1, z1: 1 }); }
     this.partI = 0;
     // players
-    this.keeperG = makePlayer(0xffd23a, 0x1a1a2a, 0xf0b890, 0x3a2a1a, true); this.keeperG.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.keeperG.position.set(0, 0, L - 0.9); this.keeperG.rotation.y = Math.PI; sc.add(this.keeperG); this.keeperG.scale.setScalar(0.8);
+    this.keeperG = makePlayer(0xd8f222, 0x14141a, 0xc89060, 0x241810, true); this.keeperG.traverse((o) => { if (o.isMesh) o.castShadow = true; }); this.keeperG.position.set(0, 0, L - 0.9); this.keeperG.rotation.y = Math.PI; sc.add(this.keeperG); this.keeperG.scale.setScalar(0.68);
     this.defMeshes = []; this.mateMeshes = []; this.dummyMeshes = []; this.coinMeshes = [];
     this.markTex = markTexture(); this.chevTex = chevronTexture();
     // goal-mouth aiming helpers: keeper's reach (red wall) and the target ring
@@ -273,28 +259,33 @@ class Game {
 
   _stands() {
     const sc = this.scene, L = PITCH.L, HW = PITCH.W / 2, people = [];
+    const gap = this.lite ? 1.1 : 0.85;
     const tierG = new THREE.Group(); sc.add(tierG); // G4: all tiers share one material -> merged below
     const steps = (x0, z0, len, dirX, dirZ, rows) => { // tiered concrete + people; dirX/dirZ point away from the pitch
       for (let r = 0; r < rows; r++) {
         const off = 4 + r * 2.2, y = 1 + r * 1.8, ax = dirX ? x0 + dirX * off : 0, az = dirZ ? z0 + dirZ * off : 0;
         if (dirX) tierG.add(mesh(geo.box, M(0x2a3350), ax, y / 2, z0 + len / 2, 2.2, y, len)); else tierG.add(mesh(geo.box, M(0x2a3350), x0 + len / 2, y / 2, az, len, y, 2.2));
-        for (let i = 0; i < len / 1.4; i++) {
-          const along = 0.7 + i * 1.4;
+        for (let i = 0; i < len / gap; i++) {
+          const along = 0.7 + i * gap;
           if (dirX) people.push([ax, y + 0.5, z0 + along]); else people.push([x0 + along, y + 0.5, az]);
         }
       }
     };
     steps(HW + 3, -10, L + 20, 1, 0, 5); steps(-HW - 3, -10, L + 20, -1, 0, 5);
-    steps(-HW - 3, L + 9, PITCH.W + 6, 0, 1, 4); steps(-HW - 3, -9, PITCH.W + 6, 0, -1, 3);
+    steps(-HW - 12, L + 7, PITCH.W + 24, 0, 1, 10); steps(-HW - 3, -9, PITCH.W + 6, 0, -1, 3);
     mergeParts(tierG);
     const cols = [0xff5a5a, 0x5aa8ff, 0xffd23a, 0xffffff, 0x6aeaa0, 0xff8ac8, 0xff9a3a];
     // G4: the crowd is ~1,100 far-away dots — a dedicated low-poly sphere (was the shared 14x10
     // sphere: ~278k of the level's triangles). Same size, same colours, same bounce.
-    this.crowd = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 7, 5), new THREE.MeshLambertMaterial({ color: 0xffffff }), people.length);
+    const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
+    const calm = spectator(false), up = spectator(true);
+    this.crowd = new THREE.InstancedMesh(calm.shirt, white, people.length);
+    this.crowdKinds = { calm, up };
     const col = new THREE.Color(); this.people = people.map((p, i) => ({ x: p[0], y: p[1], z: p[2], ph: (i * 7.31) % 6.28 }));
     people.forEach((p, i) => { col.setHex(cols[(i * 5 + (i >> 3)) % cols.length]); this.crowd.setColorAt(i, col); });
     this.crowd.instanceColor.needsUpdate = true; sc.add(this.crowd);
-    this.heads = new THREE.InstancedMesh(new THREE.SphereGeometry(0.5, 6, 4), new THREE.MeshLambertMaterial({ color: 0xd8a078 }), people.length); sc.add(this.heads); this._crowdMat(0);
+    this.heads = new THREE.InstancedMesh(calm.skin, new THREE.MeshLambertMaterial({ color: 0xffffff }), people.length); sc.add(this.heads);
+    const tones = [0xf0c8a0, 0xd8a078, 0xb07848, 0x8a5a34, 0xe0b088]; people.forEach((p, i) => this.heads.setColorAt(i, col.setHex(tones[(i * 7 + (i >> 2)) % tones.length]))); this.heads.instanceColor.needsUpdate = true; this._crowdMat(0);
     this.flashes = makeFlashes(sc, glowTexture('rgba(255,255,255,1)'), this.people);
     // ad boards (plain colour panels, no brands) — G4: merged per panel colour below
     const pan = [0xe83a5a, 0x3a8ae8, 0xffd23a, 0x3ae8a8];
@@ -305,7 +296,9 @@ class Game {
   }
   _crowdMat(t, amp = 0) {
     const d = this._dummy || (this._dummy = new THREE.Object3D());
-    this.people.forEach((p, i) => { const j = amp ? Math.abs(Math.sin(t * 7 + p.ph)) * amp : 0; d.position.set(WX(p.x), p.y + j, p.z); d.scale.set(0.9, 1.2, 0.9); d.updateMatrix(); this.crowd.setMatrixAt(i, d.matrix); d.position.y += 0.82; d.scale.set(0.55, 0.6, 0.55); d.updateMatrix(); this.heads.setMatrixAt(i, d.matrix); });
+    // the whole stand throws its arms up for a goal
+    const pose = this.crowdKinds[amp ? 'up' : 'calm']; this.crowd.geometry = pose.shirt; this.heads.geometry = pose.skin;
+    this.people.forEach((p, i) => { const j = amp ? Math.abs(Math.sin(t * 7 + p.ph)) * amp : 0; const k = 0.92 + ((i * 13) % 7) * 0.03; d.position.set(WX(p.x) + Math.sin(i * 12.9) * 0.14, p.y + j + Math.sin(i * 7.7) * 0.08, p.z); d.rotation.y = Math.sin(i * 3.1) * 0.35 + (Math.abs(p.z) > PITCH.L + 8 ? Math.PI : 0); d.scale.set(k, k * 1.05, k); d.updateMatrix(); this.crowd.setMatrixAt(i, d.matrix); this.heads.setMatrixAt(i, d.matrix); });
     this.crowd.instanceMatrix.needsUpdate = true; this.heads.instanceMatrix.needsUpdate = true;
   }
 
@@ -496,7 +489,8 @@ class Game {
     this.env?.dispose(); this.env = envFromSky(this.renderer, { top: `#${base.clone().multiplyScalar(0.8).getHexString()}`, mid: T.hemi, horizon: '#c8d8ff', sun: '#ffffff', sunDir: [0.2, 0.5, 0.8], clouds: 0, stars: 0 }, 0x2a5a30); this.scene.environment = this.env.texture; this.scene.environmentIntensity = 0.35;
     if (this.crowd && this.people) {
       const col = new THREE.Color();
-      this.people.forEach((p, i) => { col.set(T.crowd[(i * 5 + (i >> 3)) % T.crowd.length]); this.crowd.setColorAt(i, col); });
+      const coats = [0x2a3248, 0x4a4a54, 0xd8d4cc, 0x6a5a48, 0x1c2030, 0x8a8a92];
+      this.people.forEach((p, i) => { const k = (i * 5 + (i >> 3)) % 11; if (k < 5) col.set(T.crowd[(i + (i >> 4)) % T.crowd.length]).multiplyScalar(0.8); else col.set(coats[k - 5]); this.crowd.setColorAt(i, col); });
       this.crowd.instanceColor.needsUpdate = true;
     }
   }
@@ -765,7 +759,7 @@ class Game {
       this.keeperG.rotation.z = m.mode === 'shot' ? -WXdir(m.keeper.dir) * 1.15 * clamp(m.shot ? m.shot.t / 0.25 : 0, 0, 1) : 0;
       this.keeperG.position.y = m.mode === 'shot' ? Math.sin(clamp((m.shot ? m.shot.t : 0) / 0.5, 0, 1) * Math.PI) * 1.2 : 0;
       this._anim(this.keeperG, m.mode === 'goal' ? 'wait' : 'watch', t, false, 0);
-      this.keeperG.userData.armL.rotation.x = this.keeperG.userData.armR.rotation.x = -1.2 + Math.sin(t * 6) * 0.2; this.keeperG.userData.armL.rotation.z = -0.8; this.keeperG.userData.armR.rotation.z = 0.8;
+      this.keeperG.userData.armL.rotation.x = this.keeperG.userData.armR.rotation.x = -0.45 + Math.sin(t * 6) * 0.12; this.keeperG.userData.armL.rotation.z = 1.15; this.keeperG.userData.armR.rotation.z = -1.15; // arms wide, ready to dive
       const show = m.mode === 'shoot';
       this.reachWall.visible = this.reachFloor.visible = this.targetRing.visible = this.safeWall.visible = show;
       if (show) {
