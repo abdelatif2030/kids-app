@@ -104,7 +104,13 @@ class Game {
 .nb-dot.on{border-color:#fff;transform:scale(1.18)}
 .nb-root .nb-dim.see{background:linear-gradient(180deg,rgba(5,20,15,0) 30%,rgba(5,20,15,.55));align-items:flex-end}
 /* a phone held sideways: the whole menu, start button included, fits without scrolling */
-@media (orientation:landscape) and (max-height:520px){.nb-root{--u:min(.82vmin,6px)}.nb-root .nb-card{width:min(94%,780px);max-width:94%;gap:4px;padding-block:8px}.nb-root .nb-lvs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}.nb-root .nb-car{min-height:34px;padding:2px 0}.nb-root .nb-dot{width:28px;height:28px;min-width:28px;min-height:28px}.nb-root .nb-lv{min-height:0;height:64px}.nb-root .nb-btn{min-height:40px;padding-block:4px}}
+@media (orientation:landscape) and (max-height:520px){.nb-root{--u:min(.82vmin,6px)}.nb-root .nb-card{width:min(94%,780px);max-width:94%;gap:4px;padding-block:8px}.nb-root .nb-lvs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}.nb-root .nb-car{min-height:28px;padding:0}.nb-root .nb-cars{gap:3px}.nb-root .nb-dot{width:28px;height:28px;min-width:28px;min-height:28px}.nb-root .nb-lv{min-height:0;height:64px}.nb-root .nb-btn{min-height:40px;padding-block:4px}}
+
+.nb-next{display:flex;flex-direction:column;align-items:center;line-height:1.25;color:#fff;font:900 calc(var(--u)*5) Tajawal,sans-serif}
+.nb-next small{font:700 calc(var(--u)*3.2) Tajawal,sans-serif;opacity:.82}
+@media (orientation:landscape) and (max-height:520px){.nb-root .nb-next{flex-direction:row;gap:10px;align-items:baseline}}
+/* the start button never hides below the fold */
+.nb-root .nb-card>.nb-btn{position:sticky;bottom:0;flex:none;z-index:2}
 `), this.canvas, this.layer);
     el.append(this.root);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.lite, powerPreference: 'high-performance' });
@@ -157,7 +163,7 @@ class Game {
     const lantern = !!this.world.look.lanterns;
     this.car = makeBoat({ kind: this.save.car, paint: this.save.paint, number: 142, lantern });
     this.scene.add(this.car.root);
-    this.rivals = this.state.rivals.map((q, i) => { const b = makeBoat({ kind: (this.save.car + i + 1) % 4, paint: (this.save.paint + i + 1) % 6, number: [27, 58, 93][i], lantern }); this.scene.add(b.root); return b; });
+    this.rivals = this.state.rivals.map((q, i) => { const b = makeBoat({ kind: this.save.car - (this.save.car % 4) + ((this.save.car + i + 1) % 4), paint: (this.save.paint + i + 1) % 6, number: [27, 58, 93][i], lantern }); this.scene.add(b.root); return b; });
     this.wakes = [this.car, ...this.rivals].map(() => makeWake(this.scene, this.world.look.stars === 1 ? 0x9ab4e8 : 0xffffff));
     this.spray = new Spray(this.scene, this.lite ? 220 : 420);
     this.spray.mat.color.set(this.world.look.stars === 1 ? 0xa8c0f0 : 0xf4faff);
@@ -207,6 +213,7 @@ class Game {
           return h('button', { class: `nb-lv${locked ? ' lock' : ''}`, style: card(LOOKS[i], i === this.level), disabled: locked, onclick: () => { this.level = i; this.showMenu(); } },
             h('i', {}, locked ? '🔒' : num(i + 1)), name(l), h('span', {}, '★'.repeat(this.save.stars[l.id]) || '·'));
         })),
+        h('div', { class: 'nb-next' }, h('b', {}, name(LEVELS[this.level])), h('small', { dir: 'ltr' }, getLang() === 'en' ? LEVELS[this.level].ar : LEVELS[this.level].en)),
         h('button', { class: 'nb-btn', onclick: () => this.start(this.level) }, t('play')))),
     );
   }
@@ -341,7 +348,7 @@ class Game {
       this.wakes[i].update(p.x, p.z - b.len / 2, v, time);
       if (v < 3 || Math.abs(p.z - this.car.root.position.z) > 40) return;
       const k = Math.min(1, v / 16);
-      for (const side of [-1, 1]) for (let n = 0; n < (i ? 1 : 3); n++) this.spray.emit(p.x + side * b.width * 0.36 + (Math.random() - 0.5) * 0.3, 0.15, p.z - b.len / 2 - Math.random() * 0.8, side * (0.5 + Math.random() * 2), (1 + Math.random() * 2.4) * k, -Math.random() * 3 * k, 0.45);
+      for (const side of [-1, 1]) for (let n = 0; n < (i ? 2 : 6); n++) this.spray.emit(p.x + side * b.width * 0.36 + (Math.random() - 0.5) * 0.3, 0.15, p.z - b.len / 2 - Math.random() * 0.8, side * (0.5 + Math.random() * 2), (1.4 + Math.random() * 3.4) * k, -Math.random() * 3 * k, 0.45);
     });
     this.spray.update(dt);
     this.world.update(this.camera, c, time);

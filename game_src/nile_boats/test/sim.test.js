@@ -35,8 +35,8 @@ test('a child who never steers still arrives', () => {
 });
 
 test('each river is its own', () => {
-  assert.equal(new Set(LEVELS.map((l) => l.id)).size, 12);
-  assert.equal(new Set(LEVELS.map((l) => Math.round(centre(l, 300) * 10))).size, 12);
+  assert.equal(new Set(LEVELS.map((l) => l.id)).size, 16);
+  assert.equal(new Set(LEVELS.map((l) => Math.round(centre(l, 300) * 10))).size, 16);
 });
 
 test('a damaged save is put right', () => {

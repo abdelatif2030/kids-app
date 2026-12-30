@@ -1,10 +1,10 @@
 // «سباق مراكب النيل», the race with no drawing: the river's bends, what floats on it, the child's boat and three rivals.
 export const HALF = 7; // half the width of the river lane
 export const LEVELS = [
-  { id: 'marsh', ar: 'أحراش البردي', en: 'Papyrus marsh', len: 640, bends: 1.0, rocks: 12, seed: 5, pace: 15.2 },
+  { id: 'canyon', ar: 'ممر الصحرا', en: 'Desert canyon', len: 660, bends: 1.0, rocks: 12, seed: 43, pace: 15.2 },
   { id: 'palms', ar: 'النيل والنخيل', en: 'Nile and palms', len: 720, bends: 1.15, rocks: 15, seed: 19, pace: 15.6 },
   { id: 'aswan', ar: 'صخور أسوان', en: 'Aswan rocks', len: 780, bends: 1.35, rocks: 22, seed: 31, pace: 15.8 },
-  { id: 'canyon', ar: 'ممر الصحرا', en: 'Desert canyon', len: 840, bends: 1.5, rocks: 22, seed: 43, pace: 16.2 },
+  { id: 'marsh', ar: 'أحراش البردي', en: 'Papyrus marsh', len: 840, bends: 1.5, rocks: 22, seed: 5, pace: 16.2 },
   { id: 'night', ar: 'ليلة الفوانيس', en: 'Lantern night', len: 880, bends: 1.55, rocks: 24, seed: 59, pace: 16.4 },
   { id: 'cup', ar: 'كأس النيل', en: 'Nile Cup', len: 1000, bends: 1.7, rocks: 28, seed: 71, pace: 16.8 },
   { id: 'mist', ar: 'فجر الأحراش', en: 'Misty dawn', len: 900, bends: 1.9, rocks: 22, seed: 83, pace: 16.4 },
@@ -13,6 +13,11 @@ export const LEVELS = [
   { id: 'storm', ar: 'قبل العاصفة', en: 'Before the storm', len: 1000, bends: 2.1, rocks: 32, seed: 109, pace: 16.8 },
   { id: 'red', ar: 'الغروب الأحمر', en: 'Red evening', len: 1080, bends: 1.8, rocks: 36, seed: 131, pace: 17.0 },
   { id: 'moulid', ar: 'ليلة المولد', en: 'Festival night', len: 1150, bends: 2.0, rocks: 34, seed: 149, pace: 17.1 },
+  // the canyon country of the film
+  { id: 'emerald', ar: 'البحيرة الزمردية', en: 'Emerald lagoon', len: 980, bends: 1.6, rocks: 24, seed: 163, pace: 16.6 },
+  { id: 'arches', ar: 'أقواس الصخر', en: 'Rock arches', len: 1060, bends: 1.9, rocks: 28, seed: 179, pace: 16.9 },
+  { id: 'gold', ar: 'الوادي الدهبي', en: 'Golden gorge', len: 1100, bends: 2.0, rocks: 32, seed: 193, pace: 17.0 },
+  { id: 'fjord', ar: 'خليج المرجان', en: 'Coral narrows', len: 1180, bends: 2.2, rocks: 34, seed: 211, pace: 17.2 },
 ];
 
 export function random(seed) {
@@ -108,5 +113,5 @@ export function normalizeSave(raw) {
   const int = (v, a, b, d) => (Number.isInteger(v) && v >= a && v <= b ? v : d);
   const stars = {};
   for (const l of LEVELS) stars[l.id] = int(o.stars?.[l.id], 0, 3, 0);
-  return { unlocked: int(o.unlocked, 1, LEVELS.length, 1), stars, car: int(o.car, 0, 3, 0), paint: int(o.paint, 0, 5, 0), muted: o.muted === true };
+  return { unlocked: int(o.unlocked, 1, LEVELS.length, 1), stars, car: int(o.car, 0, 7, 0), paint: int(o.paint, 0, 5, 0), muted: o.muted === true };
 }

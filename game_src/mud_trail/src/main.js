@@ -95,6 +95,8 @@ class Game {
 .mt-root .mt-dim.see{background:linear-gradient(180deg,rgba(5,20,15,0) 30%,rgba(5,20,15,.55));align-items:flex-end}
 /* a phone held sideways: the whole menu, start button included, fits without scrolling */
 @media (orientation:landscape) and (max-height:520px){.mt-root{--u:min(.82vmin,6px)}.mt-root .mt-card{width:min(94%,780px);max-width:94%;gap:4px;padding-block:8px}.mt-root .mt-lvs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}.mt-root .mt-car{min-height:34px;padding:2px 0}.mt-root .mt-dot{width:28px;height:28px;min-width:28px;min-height:28px}.mt-root .mt-lv{min-height:0;height:64px}.mt-root .mt-btn{min-height:40px;padding-block:4px}}
+/* the start button never hides below the fold */
+.mt-root .mt-card>.mt-btn{position:sticky;bottom:0;flex:none;z-index:2}
 `), this.canvas, this.layer);
     el.append(this.root);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.lite, powerPreference: 'high-performance' });
