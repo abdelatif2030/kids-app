@@ -68,6 +68,9 @@ v82: honey farm, Cleopatra hot spring, Mars farm and Saint Catherine camp rebuil
 v83: road, motorbike, rain circuit and highway racing with wet mirror roads and 3D cars; castaway raft, gem quarry, sky jumper and sky ace rebuilt in 3D; every 3D game is listed for the web (six would have opened blank; test/web_skin_test.dart caught it)
 v84: sky jumper remade: a cartoon boy or girl instead of the green creature, 36 levels with three stars in nine skies (each with its own 3D place), level map, sparks and fireworks, new card; dino grow hints wait for the level name
 v85: weak games improved: oasis dragon has a real dragon, ice crystal walls, temples, snow and an animated child; wahawy night has children in galabeyas with ramadan lanterns; kunafa tray has egyptian sweets; viking sling shows the whole fort upright and the boss picture is cut out; nile studio fills an upright phone; fashion queen title no longer overlaps.
+v86: fox family rebuilt: a real 3D fox that runs and leaps on four legs with her cubs,
+twelve places of Egypt (Delta fields to Cairo nights) with their own landmarks and a fly-over,
+toktok and donkey cart, painted river boats, butterflies/snow/fireflies, hearts and stars.
 
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
