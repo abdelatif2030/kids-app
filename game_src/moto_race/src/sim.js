@@ -18,6 +18,8 @@ export const ROUNDS = [
   { id: 4, ar: 'هضبة الأهرامات', en: 'Giza Plateau', reverse: true, rival: 59.5, sunset: true, skill: 1.08 },
   { id: 5, ar: 'طريق معبد الأقصر', en: 'Luxor Temple Road', reverse: false, rival: 60.5, sunset: true, skill: 1.1 },
   { id: 6, ar: 'كأس المتحف الكبير', en: 'Grand Museum Cup', reverse: true, rival: 61, sunset: true, skill: 1.12 },
+  // the film's last road: black wet asphalt under a burning mountain (not part of the six-landmark set)
+  { id: 7, ar: 'وادي البركان', en: 'Volcano Valley', reverse: false, rival: 60.6, sunset: true, skill: 1.08 },
 ];
 
 // ---- Phase 2G: cup rematches + liveries ---------------------------------------------------------------------------------
@@ -53,7 +55,7 @@ export function liveryUnlocked(liv, s) {
   const rem = (s && s.rematch) || {};
   switch (u.kind) {
     case 'win': return Object.values(stars).some((v) => v >= 3);
-    case 'allPodium': return ROUNDS.every((r) => (stars[r.id] ?? 0) >= 2);
+    case 'allPodium': return ROUNDS.slice(0, 6).every((r) => (stars[r.id] ?? 0) >= 2);
     case 'cupWin': return (stars[u.round] ?? 0) >= 3;
     case 'rematchWin': return Object.values(rem).some((v) => v >= 3);
     default: return false;

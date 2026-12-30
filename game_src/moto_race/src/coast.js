@@ -26,6 +26,9 @@ export const LOOKS = [
   // 6 the Grand Museum cup: a rainy night, neon, a mirror road
   { top: 0x050a1c, mid: 0x122040, horizon: 0x34486a, sun: 0x8ab0ff, sunDir: [0.2, 0.35, 0.9], lightDir: [0.3, 0.7, 0.65], sunLight: 0x9ab4ff, sunPower: 1.2, hemi: [0x8aa0d8, 0x2a2430, 1.2], clouds: 0.6, cloudColor: 0x3a4a70,
     ground: 0x2a2e3a, wet: 1, lamps: 1.4, palms: 0.5, city: 1.6, neon: 1, rain: 1, pyramids: 0.4, lit: 3, fog: [60, 480], grade: { tint: 0xeaf0ff, saturation: 1.12, strength: 0.95, exposure: 1.08, rays: 0, threshold: 1.05 } },
+  // 7 the volcano valley: a storm sky, black peaks, rivers of lava, rain and rising sparks
+  { top: 0x14161e, mid: 0x39343c, horizon: 0x8a4a38, sun: 0xff8a40, sunDir: [0.1, 0.1, 0.98], lightDir: [-0.35, 0.6, 0.72], sunLight: 0xc8d0e8, sunPower: 2.0, hemi: [0x9aa4c0, 0x6a2a18, 1.35], clouds: 0.9, cloudColor: 0x565058,
+    ground: 0x14141a, wet: 1, palms: 0, lava: 1, rain: 1, mountains: [0x34303a, 0x121016], fog: [120, 760], grade: { tint: 0xfff0ec, saturation: 1.1, strength: 1.0, exposure: 1.05, rays: 0.3, threshold: 1.0 } },
 ];
 
 function canvasTex(w, h, draw, srgb = true) {
@@ -112,8 +115,26 @@ export function buildCoast(renderer, scene, tr, round, { cx, cz, lite, sideOut, 
     for (const tx of [t.map, t.normalMap]) tx.repeat.set(3000 / 16, 3000 / 16);
     flat(new THREE.PlaneGeometry(3000, 3000), std({ map: t.map, normalMap: t.normalMap, roughness: 0.95 }), -0.06);
   } else {
-    flat(new THREE.PlaneGeometry(3000, 3000), std({ color: look.water ?? 0x1a5a80, roughness: 0.06, metalness: 0.85 }), -0.5); // open water
-    if (!look.sea) flat(new THREE.CircleGeometry(390, 72), std({ color: look.ground, roughness: look.wet ? 0.35 : 0.9, metalness: look.wet ? 0.3 : 0 }), -0.08);
+    if (look.lava) {
+      // molten rock: a black crust split by glowing rivers
+      const lavaTex = canvasTex(512, 512, (g) => {
+        g.fillStyle = '#170d0c'; g.fillRect(0, 0, 512, 512);
+        g.lineCap = 'round';
+        for (let k = 0; k < 46; k++) {
+          let x = rnd(k, 61) * 512, y = rnd(k, 62) * 512, a = rnd(k, 63) * 6.3;
+          const pts = [[x, y]];
+          for (let n = 0; n < 8; n++) { a += (rnd(k, n + 64) - 0.5) * 1.6; x += Math.cos(a) * 24; y += Math.sin(a) * 24; pts.push([x, y]); }
+          for (const [w, c] of [[16, 'rgba(150,30,5,.55)'], [7, '#ff5a0a'], [2.5, '#ffd24a']]) {
+            g.strokeStyle = c; g.lineWidth = w * (0.5 + rnd(k, 75)); g.beginPath();
+            pts.forEach(([px, py], n) => g[n ? 'lineTo' : 'moveTo'](px, py)); g.stroke();
+          }
+        }
+      });
+      lavaTex.wrapS = lavaTex.wrapT = THREE.RepeatWrapping;
+      lavaTex.repeat.set(3000 / 90, 3000 / 90);
+      flat(new THREE.PlaneGeometry(3000, 3000), std({ map: lavaTex, emissiveMap: lavaTex, emissive: 0xffffff, emissiveIntensity: 1.5, roughness: 0.9 }), -0.5);
+    } else flat(new THREE.PlaneGeometry(3000, 3000), std({ color: look.water ?? 0x1a5a80, roughness: 0.06, metalness: 0.85 }), -0.5); // open water
+    if (!look.sea && !look.lava) flat(new THREE.CircleGeometry(390, 72), std({ color: look.ground, roughness: look.wet ? 0.35 : 0.9, metalness: look.wet ? 0.3 : 0 }), -0.08);
   }
 
   // the road
@@ -293,6 +314,46 @@ export function buildCoast(renderer, scene, tr, round, { cx, cz, lite, sideOut, 
     }
   }
 
+  let embers = null;
+  if (look.lava) {
+    // the burning mountain straight ahead of the start: a truncated cone, glowing crater, lava running down it
+    const p = pointAt(tr, 0, 0);
+    const x = cx + Math.sin(p.a) * 660, z = cz + Math.cos(p.a) * 660;
+    const rock = new THREE.MeshBasicMaterial({ color: 0x241a1e, fog: false }); // a black shape against the glow
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(46, 260, 190, 18, 5), rock);
+    cone.position.set(x, 92, z); cone.userData.keep = true; scene.add(cone);
+    const fire = new THREE.MeshBasicMaterial({ color: 0xff6a14, fog: false });
+    const crater = new THREE.Mesh(new THREE.CylinderGeometry(44, 46, 6, 18), fire);
+    crater.position.set(x, 189, z); crater.userData.keep = true; scene.add(crater);
+    for (let k = 0; k < 9; k++) { // thin crooked streams, each running down the slope in short turns
+      let a = k * 0.72 + 0.3, from = 0;
+      const to = 0.35 + rnd(k, 81) * 0.6;
+      const at = (t, ang) => new THREE.Vector3(x + Math.sin(ang) * (47 + 214 * t), 187 - 190 * t, z + Math.cos(ang) * (47 + 214 * t));
+      let top = at(0, a);
+      for (let n = 1; n <= 6; n++) {
+        from = (to * n) / 6; a += (rnd(k, n + 82) - 0.5) * 0.22;
+        const end = at(from, a), r = 2.6 - n * 0.3;
+        const run = new THREE.Mesh(new THREE.CylinderGeometry(r, r + 0.3, top.distanceTo(end), 4), fire);
+        run.position.copy(top).lerp(end, 0.5);
+        run.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(end).normalize());
+        run.userData.keep = true; scene.add(run);
+        top = end;
+      }
+    }
+    const glowTex = canvasTex(128, 128, (g) => { const k = g.createRadialGradient(64, 64, 4, 64, 64, 64); k.addColorStop(0, 'rgba(255,170,70,1)'); k.addColorStop(1, 'rgba(255,60,0,0)'); g.fillStyle = k; g.fillRect(0, 0, 128, 128); });
+    for (const [s, y] of [[300, 215], [200, 270], [150, 330]]) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, opacity: 0.75 }));
+      sp.position.set(x, y, z); sp.scale.set(s, s * 0.8, 1); sp.userData.keep = true; scene.add(sp);
+    }
+    const n = lite ? 140 : 340, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) pos.set([(rnd(i, 91) - 0.5) * 44, rnd(i, 92) * 11, (rnd(i, 93) - 0.5) * 60], i * 3);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    embers = new THREE.Group(); embers.userData.keep = true;
+    for (const dy of [0, 11]) { const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xff9a30, size: 0.14, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending })); pts.position.y = dy - 11; pts.frustumCulled = false; embers.add(pts); }
+    scene.add(embers);
+  }
+
   if (look.columns) {
     const t = strata(0xe8c490, 0xb4885a, 256);
     const stone = std({ map: t.map, normalMap: t.normalMap, roughness: 0.9 });
@@ -341,6 +402,7 @@ export function buildCoast(renderer, scene, tr, round, { cx, cz, lite, sideOut, 
       sun.follow(player.x, player.z);
       cullCells(cells, camera, look.fog[1] + 60);
       if (rain) rain.position.set(camera.position.x, -((time * 17) % 16), camera.position.z);
+      if (embers) embers.position.set(camera.position.x, (time * 1.6) % 11, camera.position.z);
     },
     dispose() { env.dispose(); },
   };

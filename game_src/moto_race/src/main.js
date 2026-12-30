@@ -27,6 +27,7 @@ const REMATCH_LOOK = [
   { sky: 0x3a4a96, fog: 0x5a6aa8, sun: 0xbcccf8, panoTint: 0xaebcf8 },
   { sky: 0x7a4a9a, fog: 0x9a6ab0, sun: 0xd8c0ff, panoTint: 0xd8b8ff },
   { sky: 0x2a4a6a, fog: 0x4a6a8a, sun: 0xa8c8e8, panoTint: 0xa8d0e8 },
+  { sky: 0x3a1a2a, fog: 0x5a2830, sun: 0xff8a50, panoTint: 0xffffff },
 ];
 import { mat, makeBike, makePalm, makeStand, makeGantry, makeChevron, makeMountain, makeLighthouse, roadTexture, makeClouds, meshTexture } from './models.js';
 import { Sound } from './audio.js';
@@ -385,7 +386,7 @@ class Game {
     this.coast?.dispose();
     this.coast = buildCoast(this.renderer, s, tr, roundIndex, { cx, cz, lite: this.quality.lite, sideOut, tint: rl });
     // the painted place (sea and citadel, red mountains, the bridges...) all along the horizon
-    const far = this._panorama(roundIndex, cx, cz, rl ? rl.panoTint : [0xffd8bc, 0xffffff, 0x8c96d8, 0xffe8cc, 0xffc8b4, 0x7080b8][roundIndex]);
+    const far = roundIndex > 5 ? null : this._panorama(roundIndex, cx, cz, rl ? rl.panoTint : [0xffd8bc, 0xffffff, 0x8c96d8, 0xffe8cc, 0xffc8b4, 0x7080b8][roundIndex]);
     if (far) { far.rotation.y = pointAt(tr, 0, 0).a; far.userData.keep = true; far.userData.dynamic = true; s.add(far); }
     this.cine?.dispose();
     this.cine = makeCine(this.renderer, { lite: this.quality.lite, ...this.coast.look.grade });

@@ -29,7 +29,7 @@ function run(race) {
 }
 
 test('FREEZE: the six cups are exactly as shipped (ids, order, data)', () => {
-  assert.deepEqual(ROUNDS, [
+  assert.deepEqual(ROUNDS.slice(0, 6), [
     { id: 1, ar: 'كورنيش الإسكندرية', en: 'Alexandria Corniche', reverse: false, rival: 52, sunset: false, skill: 0.9 },
     { id: 2, ar: 'ساحل البحر الأحمر', en: 'Red Sea Coast', reverse: true, rival: 55, sunset: false, skill: 0.97 },
     { id: 3, ar: 'كباري النيل', en: 'Nile Bridges', reverse: false, rival: 57.5, sunset: true, skill: 1.03 },
@@ -158,7 +158,7 @@ test('scripted campaign: first round to the last cup, rematches and the full liv
   for (let k = 0; k < ROUNDS.length; k++) {
     assert.ok(k + 1 <= s.unlocked, `round ${k + 1} is playable when its turn comes`);
     assert.equal(rematchUnlocked(s, ROUNDS[k].id), false, 'rematch still closed before the podium');
-    s = normalizeSave(recordResult(JSON.parse(JSON.stringify(s)), k, { place: k === ROUNDS.length - 1 ? 1 : 2, time: 150 + k * 5 }));
+    s = normalizeSave(recordResult(JSON.parse(JSON.stringify(s)), k, { place: k === 5 ? 1 : 2, time: 150 + k * 5 }));
     assert.equal(rematchUnlocked(s, ROUNDS[k].id), true, `round ${k + 1} podium opened its rematch`);
     if (k + 1 < ROUNDS.length) assert.equal(s.unlocked, k + 2, 'the podium opened the next round');
     // win this round's rematch straight away
