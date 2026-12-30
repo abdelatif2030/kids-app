@@ -118,7 +118,11 @@ export function buildWorld(renderer, scene, journey, { lite }) {
   const side = (s, off) => { const p = line.at(s); return { x: p.x + Math.cos(p.a) * off, z: p.z - Math.sin(p.a) * off, a: p.a }; };
 
   // the valley floor, far below the deck, climbing into hills away from the line
-  const groundY = (off, s) => -13 + fbm(off / 60 + 7, s / 70, 9, 4) * 9 + Math.max(0, Math.abs(off) - 45) * 0.14;
+  // Height follows the real distance to the line, not the offset it was built from: where the line bends, the far edge of
+  // one stretch lands on top of another and must not rise over the rails.
+  const near = []; for (let s = -80; s <= journey.length + 220; s += 6) near.push(line.at(s));
+  const clearOf = (x, z) => { let d = 1e9; for (const p of near) d = Math.min(d, (p.x - x) ** 2 + (p.z - z) ** 2); return Math.sqrt(d); };
+  const groundY = (off, s) => { const q = side(s, off); return -13 + fbm(off / 60 + 7, s / 70, 9, 4) * 9 + Math.max(0, clearOf(q.x, q.z) - 45) * 0.14; };
   {
     const offs = [-170, -110, -70, -44, -26, -12, 0, 12, 26, 44, 70, 110, 170];
     const pos = [], idx = [], col = [];
@@ -167,6 +171,7 @@ export function buildWorld(renderer, scene, journey, { lite }) {
   const many = lite ? 2800 : 5200;
   for (let i = 0; i < many; i++) {
     const s = -70 + rnd(i, 11) * (end + 70), off = (rnd(i, 12) < 0.5 ? -1 : 1) * (4 + rnd(i, 13) ** 1.3 * 90), q = side(s, off), k = 0.8 + rnd(i, 14) * 0.9;
+    if (clearOf(q.x, q.z) < 4) continue; // a bend carried this one onto the line
     trees.push([q.x, groundY(off, s) - 0.4, q.z, k, k * (0.9 + rnd(i, 15) * 0.5), k, rnd(i, 16) * 6, 0.85 + rnd(i, 17) * 0.3]);
   }
   scatter(scene, pine(look.pine, look.caps ? look.pine : look.snow), std({ vertexColors: true, roughness: 0.95, side: THREE.DoubleSide }), trees, cells, false);
