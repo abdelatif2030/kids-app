@@ -18,4 +18,4 @@
 .ar-course{flex:0 0 auto}
 
 /* locked courses: dark text on the grey pill (white on grey could not be read) */
-.ar-course.lock{color:#1f2b3a !important;text-shadow:0 1px 0 #fff !important;opacity:1}
+.ar-course.lock{color:#1f2b3a !important;text-shadow:0 1px 0 #fff !important;opacity:1 !important}
