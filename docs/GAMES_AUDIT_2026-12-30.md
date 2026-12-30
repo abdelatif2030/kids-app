@@ -20,5 +20,8 @@ DONE 2026-12-30: rain_circuit grandstands stood reversed over the road, and a cr
 DONE 2026-12-30: dune_titans has two water crossings with spray (the flag was already there).
 DONE 2026-12-30: sunset_highway stage 3 is now «ليل القاهرة», a wet neon street with lit buildings, Arabic shop signs, mirrored light and rain.
 
-## Videos 0614 (farm) and 0617 (moped on a corniche)
+## Videos 0613 (farm) and 0614 (motorbikes)
 DONE 2026-12-30: happy_farm camera is low behind the harvester with horizon, hills and clouds; moto_race has bulb garlands over the road.
+
+## Video 0622 (treasure mine cart)
+DONE 2026-12-30: ball_scoop truck has wooden sides with iron bands and gold studs, a sun emblem and glowing lanterns.

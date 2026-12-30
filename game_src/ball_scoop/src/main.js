@@ -65,6 +65,14 @@ function chevTex() {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; texCache.set('chev', t); return t;
 }
 
+function glowTex() {
+  if (texCache.has('glow')) return texCache.get('glow');
+  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
+  const r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, '#ffffff'); r.addColorStop(0.35, 'rgba(255,240,200,.6)'); r.addColorStop(1, 'rgba(255,220,150,0)');
+  g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; texCache.set('glow', t); return t;
+}
+
 /** The truck: body, wheels and the shovel built from the SAME boxes the physics uses. */
 function makeTruck(W) {
   const g = new THREE.Group();
@@ -79,8 +87,20 @@ function makeTruck(W) {
   for (const b of tubBoxes(W)) {
     if (!b.grp) continue;
     const glass = b.n === 'back';
-    const m = glass ? new THREE.MeshLambertMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.25, depthWrite: false }) : M(b.n === 'lip' ? 0xffc82a : b.n === 'floor' ? 0x8a8e98 : 0xe8e8ee);
+    const m = glass ? new THREE.MeshLambertMaterial({ color: 0xcfe8ff, transparent: true, opacity: 0.25, depthWrite: false }) : M(b.n === 'lip' ? 0xffc82a : b.n === 'floor' ? 0x6a4a2a : 0xa86a30);
     const o = mesh(geo.box, m, b.c[0], b.c[1], b.c[2], b.h[0] * 2, b.h[1] * 2, b.h[2] * 2); o.rotation.x = b.pitch; inner.add(o);
+    // iron bands with gold studs on the wooden sides (the reference film's treasure cart)
+    if (!glass && b.n !== 'floor' && b.n !== 'lip' && b.h[2] > b.h[0]) for (const k of [-0.62, 0, 0.62]) {
+      const z = b.c[2] + k * b.h[2];
+      inner.add(mesh(geo.box, M(0x3a3a44), b.c[0], b.c[1], z, b.h[0] * 2 + 0.08, b.h[1] * 2 + 0.06, 0.16));
+      inner.add(mesh(geo.sphere, M(0xffd23a, 0x5a3a00), b.c[0], b.c[1] + b.h[1] + 0.06, z, 0.16, 0.16, 0.16));
+    }
+  }
+  // golden sun emblem on the back of the truck
+  body.add(mesh(geo.cyl, M(0xffd23a, 0x5a3a00), 0, 0.95, -1.93, 0.62, 0.08, 0.62).rotateX(Math.PI / 2));
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * Math.PI * 2, ray = mesh(geo.box, M(0xffd23a, 0x5a3a00), Math.cos(a) * 0.45, 0.95 + Math.sin(a) * 0.45, -1.92, 0.22, 0.09, 0.05);
+    ray.rotation.z = a; body.add(ray);
   }
   g.userData = { tilt, body };
   return g;
@@ -358,6 +378,12 @@ class Game {
     }
     pole.frustumCulled = head.frustumCulled = false;
     this.world.add(pole, head);
+    // soft glow around every lantern (one draw call)
+    const glowPos = [];
+    for (const z of zs) for (const sd of [-1, 1]) glowPos.push(-(run.centerAt(z)) + sd * (run.halfAt(z) + 1.7), run.groundAt(z) + 4, z);
+    const glow = new THREE.BufferGeometry(); glow.setAttribute('position', new THREE.Float32BufferAttribute(glowPos, 3));
+    const halo = new THREE.Points(glow, new THREE.PointsMaterial({ map: glowTex(), color: dress.lamp, size: 3.6, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    halo.frustumCulled = false; this.world.add(halo);
   }
 
   /** Build a thing's 3D object when the truck gets near. */
