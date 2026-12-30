@@ -10,3 +10,4 @@
 
 /* short landscape screens: less frame padding, buttons side by side, so the whole menu fits */
 @media (max-height:480px) and (orientation:landscape){.hf-card{padding:calc(var(--u)*9) calc(var(--u)*10) calc(var(--u)*6) !important;gap:calc(var(--u)*.9) calc(var(--u)*2.5) !important}.hf-card>.hf-btn{min-width:calc(var(--u)*38)}.hf-logo{margin-top:calc(var(--u)*-3) !important}}
+.hf-card{padding-left:calc(var(--u)*7) !important;padding-right:calc(var(--u)*7) !important}
