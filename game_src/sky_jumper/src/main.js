@@ -3,6 +3,7 @@
 // An endless climber with an ORIGINAL doodle creature on notebook paper: it bounces up by itself; drag left/right to steer (the
 // screen wraps around), tap to shoot. Normal, moving and crumbling platforms, springs, propeller hat and jetpack, silly monsters.
 // 2D canvas, art and sound made in code. No network, no ads, no tracking. Falling just starts a new climb.
+import { makeSkyView } from './view3d.js';
 import { Climb, W, ZONES, zoneAt, zoneIndexAt, passportEntries, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -66,6 +67,8 @@ class Game {
     this.root = h('div', { class: 'sj-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
+    // platforms, hero and the town in 3D over the 2D sky; without WebGL the flat drawing stays
+    try { this.view = makeSkyView(this.root, this.cv); } catch (e) { this.view = null; }
     this.layer = h('div', { class: 'sj-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0;
     this._resize();
@@ -175,15 +178,16 @@ class Game {
     const Y = (y) => H - (y - cam) * sy - H * 0.1;
     const zi = zoneIndexAt(midH);
     this._dress(g, ZONES[zi].dress, Wd, H, cam, sy);
-    this._land(g, Wd, H, cam, sy, zi);
+    if (!this.view) this._land(g, Wd, H, cam, sy, zi);
     // soft clouds drifting down slowly (parallax) — faint in the night/space zones
     g.fillStyle = zi >= 6 ? 'rgba(255,255,255,.28)' : 'rgba(255,255,255,.85)';
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < (this.view ? 0 : 7); i++) {
       const cx = ((i * 211 + 60) % 1000) / 1000 * Wd, cyBase = (i * 137) % 600;
       const cy = ((cyBase + cam * sy * 0.25) % (H + 160)) - 80;
       const r = Math.min(Wd, H) * 0.045 * (1 + (i % 3) * 0.4);
       g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.arc(cx + r * 0.9, cy + r * 0.2, r * 0.75, 0, 6.3); g.arc(cx - r * 0.9, cy + r * 0.25, r * 0.7, 0, 6.3); g.arc(cx + r * 0.2, cy - r * 0.45, r * 0.7, 0, 6.3); g.fill();
     }
+    if (this.view) { this.view.draw({ w: Wd, h: H, dpr: this.dpr, cam, t: this.clock, night: zi >= 6, c }); return; }
     if (!c) return;
     // platforms
     for (const pl of c.plats) {
@@ -351,7 +355,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play' && !this.paused) this.togglePause(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); if (this.view) this.view.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
 }
 
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };
