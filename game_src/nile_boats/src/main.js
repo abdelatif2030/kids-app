@@ -10,6 +10,10 @@ import { buildWorld, LOOKS } from './world.js';
 import { makeBoat, BOATS, PAINTS } from './boats.js';
 import { makeWake } from './water.js';
 import { Sound } from './audio.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+// recorded Arabic cheer lines; other languages stay silent
+const CLIPS = { nb_go: 1, nb_bravo: 1, nb_pass: 1, nb_rock: 1, nb_bump: 1, nb_boost: 1, nb_star: 1, nb_win: 1, nb_lose: 1 };
 
 const S = {
   title: ['سباق مراكب النيل', 'Nile Boat Race'],
@@ -82,6 +86,8 @@ class Game {
     this.save = normalizeSave(config.save);
     this.sound = new Sound();
     this.sound.muted = this.save.muted;
+    this.voice = new VoiceCoach({ base: config.base || './', lang: 'ar', clips: config.lang === 'en' ? {} : CLIPS, cooldown: 7, gap: 1.6 });
+    this.voice.setMuted(this.save.muted);
     this.calm = calmMotion();
     this.lite = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
     this.root = h('div', { class: 'nb-root', dir: getLang() === 'ar' ? 'rtl' : 'ltr' });
@@ -186,7 +192,7 @@ class Game {
   }
 
   _soundButton() {
-    const b = h('button', { class: 'nb-round', 'aria-label': 'sound', onclick: () => { this.sound.unlock(); this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); b.textContent = this.save.muted ? '🔇' : '🔊'; this._store(); } }, this.save.muted ? '🔇' : '🔊');
+    const b = h('button', { class: 'nb-round', 'aria-label': 'sound', onclick: () => { this.sound.unlock(); this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); b.textContent = this.save.muted ? '🔇' : '🔊'; this._store(); } }, this.save.muted ? '🔇' : '🔊');
     return b;
   }
 
@@ -220,6 +226,10 @@ class Game {
 
   start(index) {
     this.sound.unlock();
+    this.voice.unlock();
+    this.voice.say('nb_go');
+    this._prevRank = 0;
+    this._starCount = 0;
     if (index !== this.level || !this.scene || this.state.z > 0) this._build(index);
     this.mode = 'play';
     const stars = h('span', {}), place = h('span', {}), speed = h('b', {}, '٠');
@@ -256,6 +266,8 @@ class Game {
     this.mode = 'done';
     this.sound.win();
     const n = grade(this.state), place = this.state.place;
+    this.voice.lastSay = -Infinity;
+    this.voice.say(place === 1 ? 'nb_win' : 'nb_lose');
     const id = LEVELS[this.level].id;
     this.save.stars[id] = Math.max(this.save.stars[id], n);
     this.save.unlocked = Math.max(this.save.unlocked, Math.min(LEVELS.length, this.level + 2));
@@ -328,7 +340,14 @@ class Game {
       for (const e of events) {
         if (e === 'finish') this._finish();
         else this.sound[e]?.();
-        if (e === 'bump') { this._burst(60, 5); this.shake = 0.5; }
+        if (e === 'bump') { this._burst(60, 5); this.shake = 0.5; this.voice.say('nb_bump'); }
+        else if (e === 'boost') this.voice.say('nb_boost');
+        else if (e === 'star') this.voice.say(++this._starCount % 6 === 3 ? 'nb_bravo' : 'nb_star');
+      }
+      if (this.mode === 'play') {
+        if (this._prevRank && s.place < this._prevRank) this.voice.say('nb_pass');
+        this._prevRank = s.place;
+        if (this.trail.rocks.some((k) => !k.hit && k.z - s.z > 6 && k.z - s.z < 22 && Math.abs(k.off - s.off) < k.r + 1)) this.voice.say('nb_rock');
       }
       this.sound.engine(this.mode === 'play' ? s.v : -1, s.boost > 0);
       if (this.mode === 'play') {
@@ -363,7 +382,7 @@ class Game {
 
   dispose() {
     cancelAnimationFrame(this._raf);
-    this.sound.dispose();
+    this.sound.dispose(); this.voice.dispose();
     this.ro?.disconnect();
     window.removeEventListener('keydown', this._onKey);
     window.removeEventListener('keyup', this._onKey);

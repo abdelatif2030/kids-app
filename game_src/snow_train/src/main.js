@@ -9,6 +9,10 @@ import { LEVELS, makeJourney, startState, step, grade, normalizeSave, nextStatio
 import { buildWorld, makePuffs, softTexture, LOOKS } from './world.js';
 import { makeTrain } from './train.js';
 import { Sound } from './audio.js';
+import { VoiceCoach } from '../../cozy_kit/voice.js';
+
+// recorded Arabic cheer lines; other languages stay silent
+const CLIPS = { st_go: 1, st_hint: 1, st_slow: 1, st_stopped: 1, st_riders: 1, st_goat: 1, st_drift: 1, st_done: 1, st_again: 1 };
 
 const S = {
   title: ['قطار التلج', 'Snow Train'],
@@ -46,6 +50,8 @@ class Game {
     this.save = normalizeSave(config.save);
     this.sound = new Sound();
     this.sound.muted = this.save.muted;
+    this.voice = new VoiceCoach({ base: config.base || './', lang: 'ar', clips: config.lang === 'en' ? {} : CLIPS, cooldown: 7, gap: 1.6 });
+    this.voice.setMuted(this.save.muted);
     this.calm = calmMotion();
     this.lite = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
     this.root = h('div', { class: 'st-root', dir: getLang() === 'ar' ? 'rtl' : 'ltr' });
@@ -130,7 +136,7 @@ class Game {
   }
 
   _soundButton() {
-    const b = h('button', { class: 'st-round', 'aria-label': 'sound', onclick: () => { this.sound.unlock(); this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); b.textContent = this.save.muted ? '🔇' : '🔊'; this._store(); } }, this.save.muted ? '🔇' : '🔊');
+    const b = h('button', { class: 'st-round', 'aria-label': 'sound', onclick: () => { this.sound.unlock(); this.save.muted = !this.save.muted; this.sound.setMuted(this.save.muted); this.voice.setMuted(this.save.muted); b.textContent = this.save.muted ? '🔇' : '🔊'; this._store(); } }, this.save.muted ? '🔇' : '🔊');
     return b;
   }
 
@@ -153,6 +159,9 @@ class Game {
   }
 
   start(index) {
+    this.voice.unlock();
+    this.voice.say('st_go');
+    this._hintAt = 3.5;
     this.sound.unlock();
     if (index !== this.level || !this.scene || this.state.s > 0) this._build(index);
     this.mode = 'play';
@@ -194,6 +203,8 @@ class Game {
   _finish() {
     this.mode = 'done';
     this.sound.win(); this.sound.whistle();
+    this.voice.lastSay = -Infinity;
+    this.voice.say(this.level + 1 >= LEVELS.length ? 'st_done' : 'st_again');
     this._smash(); this._planks(this.train.cars[0].localToWorld(new THREE.Vector3(0, 1.2, 4)), 24); // the closing burst
     const n = grade(this.journey, this.state), id = LEVELS[this.level].id;
     this.save.stars[id] = Math.max(this.save.stars[id], n);
@@ -243,8 +254,12 @@ class Game {
     if (this.mode === 'play' || this.mode === 'done') {
       const input = { gas: this.input.gas || this.keys.ArrowUp, brake: this.input.brake || this.keys.ArrowDown, whistle: this.input.whistle, easy: this.easy };
       this.input.whistle = false;
+      if (this._hintAt > 0 && (this._hintAt -= dt) <= 0 && s.v < 1) this.voice.say('st_hint');
       for (const e of step(j, s, input, dt)) {
         if (e === 'finish') this._finish();
+        if (e === 'arrive') this.voice.say('st_stopped');
+        else if (e === 'leave') this.voice.say('st_riders');
+        else if (e === 'smash' || e === 'push') this.voice.say('st_drift');
         else if (e === 'whistle') { this.sound.whistle(); this._steam(14); }
         else if (e === 'shoo') this.sound.shoo();
         else if (e === 'arrive') this.sound.bell();
@@ -292,10 +307,10 @@ class Game {
     const st = nextStation(j, s.s), gap = st ? st.s - s.s : null;
     let text = '';
     if (s.at) text = t('boarding');
-    else if (s.waiting || j.goats.some((g) => !g.gone && g.s > s.s && g.s - s.s < 45)) text = t('goat');
+    else if (s.waiting || j.goats.some((g) => !g.gone && g.s > s.s && g.s - s.s < 45)) text = t('goat'), this.voice.say('st_goat');
     else if (hud.flash > 0) text = hud.note;
     else if (st && Math.abs(gap) < ZONE) text = t('here');
-    else if (st && gap < 90) text = `${t('station')} ${num(Math.max(0, Math.round(gap / 5) * 5))} ${t('m')}`;
+    else if (st && gap < 90) { this.voice.say('st_slow'); text = `${t('station')} ${num(Math.max(0, Math.round(gap / 5) * 5))} ${t('m')}`; }
     if (text !== hud.text) { hud.text = text; hud.say.textContent = text; }
     hud.got.textContent = `${num(s.boarded)}/${num(j.stations.length)}`;
     hud.bar.style.width = `${clamp((s.s / j.length) * 100, 0, 100)}%`;
@@ -340,7 +355,7 @@ class Game {
 
   dispose() {
     cancelAnimationFrame(this._raf);
-    this.sound.dispose();
+    this.sound.dispose(); this.voice.dispose();
     this.ro?.disconnect();
     window.removeEventListener('keydown', this._onKey);
     window.removeEventListener('keyup', this._onKey);
