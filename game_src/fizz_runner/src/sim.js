@@ -14,6 +14,7 @@ export const ENVS = [
   { id: 'highway', ar: 'الطريق السريع', en: 'Highway', len: 1600 },
   { id: 'bonus', ar: 'مرحلة الفيز السحرية', en: 'Fizzy Bonus', len: 1000 },
   { id: 'seaside', ar: 'كورنيش البحر', en: 'Seaside Boardwalk', len: 1100 },
+  { id: 'oldtown', ar: 'البلد القديمة', en: 'Old Sand Town', len: 1350 },
 ];
 const G = 32;
 const JUMP = 12.6;

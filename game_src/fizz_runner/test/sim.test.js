@@ -17,7 +17,8 @@ function bot(r) {
 }
 
 test('seven environments, each longer than a kilometre, with missions (seaside added after the bonus level so old saves keep their slots)', () => {
-  assert.equal(ENVS.length, 7);
+  assert.equal(ENVS.length, 8);
+  assert.equal(ENVS[7].id, 'oldtown');
   assert.equal(ENVS[5].id, 'bonus');
   assert.equal(ENVS[6].id, 'seaside');
   assert.ok(ENVS.every((e) => e.len >= 1000));
@@ -67,7 +68,7 @@ test('cans are collected, magnets pull them, ramps give stunt points', () => {
   assert.ok(LANES.length === 3);
 });
 
-test('damaged saves load safely', () => { assert.equal(normalizeSave(null).unlocked, 1); assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 7); });
+test('damaged saves load safely', () => { assert.equal(normalizeSave(null).unlocked, 1); assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 8); });
 
 test('easy mode (age 3): starts shielded and a crash never ends the run, only slows it', () => {
   const r = new Run({ env: 0, seed: 1, easy: true });

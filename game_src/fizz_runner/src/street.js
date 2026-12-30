@@ -27,6 +27,9 @@ export const STREETS = {
   // the magic night
   bonus: { top: 0x12084a, mid: 0x4a22a0, horizon: 0xc05ad8, sun: 0xd8a0ff, sunDir: [0.2, 0.3, 0.93], lightDir: [0.4, 0.7, -0.3], sunLight: 0xc8b0ff, sunPower: 1.6, hemi: [0xb890ff, 0x4a2a7a, 1.3], clouds: 0.5, cloudColor: 0x8a4ac8, stars: 1,
     road: ['#3a2a7a', '#22184e', 'cobble'], walk: 0x5a3a9a, walls: ['#6a3ab8', '#2a6ac8', '#c83a8a', '#2a9aa8'], trim: 0xffd23a, skyline: 0x3a1a6a, lamps: 1, lit: 1.8, grade: { tint: 0xf4ecff, saturation: 1.15, strength: 0.95, exposure: 1.05, rays: 0.3, threshold: 1.05 } },
+  // the old sand town in the late afternoon: mud-brick walls with pointed crests, striped cloth, blowing sand
+  oldtown: { top: 0x8aa0b8, mid: 0xe8c4a0, horizon: 0xeec498, sun: 0xfff0c0, sunDir: [-0.08, 0.16, 0.98], lightDir: [-0.7, 0.34, -0.25], sunLight: 0xffb060, sunPower: 2.7, hemi: [0xe8c8b0, 0x8a4a28, 0.8], clouds: 0.55, cloudColor: 0xe8a878, mud: 1,
+    road: ['#d4a070', '#b07c50', 'sand'], walk: 0xc49468, walls: ['#c47a48', '#b0683c', '#d49058', '#9c5a34'], trim: 0x6a3418, skyline: 0xb06a48, grade: { tint: 0xffe8d0, saturation: 0.96, strength: 0.7, exposure: 0.9, rays: 1.0, threshold: 1.1 } },
   // the corniche: white houses and the sea
   seaside: { top: 0x1e6fd8, mid: 0x74bcf0, horizon: 0xd8eef4, sun: 0xfff6dc, sunDir: [-0.35, 0.5, 0.8], lightDir: [-0.5, 0.65, -0.2], sunLight: 0xfff2dc, sunPower: 3.0, hemi: [0xd0e8ff, 0xb09060, 0.9], clouds: 0.4, cloudColor: 0xffffff,
     road: ['#c8a878', '#a88a62', 'sand'], walk: 0xe4cc9c, walls: ['#f4f0e4', '#e8e0d0', '#d8e8f0', '#f0dcc0'], trim: 0x2a7ab8, skyline: 0x8ab0c8, sea: 1, grade: { tint: 0xfffcf4, saturation: 1.12, strength: 0.4, exposure: 0.9, rays: 0.3, threshold: 1.4 } },
@@ -45,8 +48,23 @@ function canvasTex(w, h, draw) {
 const css = (hex) => `#${hex.toString(16).padStart(6, '0')}`;
 
 /** A house front: stone courses, windows with shutters, a door and sometimes a shop with a striped awning. */
-function facade(wall, trim, lit, variant) {
+function facade(wall, trim, lit, variant, mud) {
   const draw = (glow) => (g, w, h) => {
+    if (mud) { // plastered mud brick: speckled, small deep windows, bands of triangles
+      g.fillStyle = glow ? '#000' : wall; g.fillRect(0, 0, w, h);
+      if (glow) return;
+      for (let i = 0; i < 900; i++) { const v = rnd(i, variant + 3); g.fillStyle = v < 0.55 ? `rgba(70,25,5,${v * 0.25})` : `rgba(255,220,170,${(v - 0.55) * 0.3})`; g.fillRect(rnd(i, 4) * w, rnd(i, 5) * h, 3 + v * 7, 2 + v * 3); }
+      for (const y of [8, 128, 258]) { g.fillStyle = 'rgba(70,28,8,.6)'; for (let x = 4; x < w; x += 22) { g.beginPath(); g.moveTo(x, y + 16); g.lineTo(x + 9, y); g.lineTo(x + 18, y + 16); g.fill(); } g.fillStyle = 'rgba(255,225,180,.35)'; g.fillRect(0, y + 17, w, 4); }
+      for (let row = 0; row < 2; row++) for (let col = 0; col < 3; col++) {
+        const x = 34 + col * 78, y = 52 + row * 128;
+        g.fillStyle = css(trim); g.fillRect(x - 4, y - 4, 40, 50);
+        g.fillStyle = '#2a1408'; g.fillRect(x, y, 32, 42);
+        g.fillStyle = css(trim); g.fillRect(x + 14, y, 4, 42);
+      }
+      g.fillStyle = css(trim); g.beginPath(); g.arc(128, h - 62, 32, Math.PI, 0); g.lineTo(160, h); g.lineTo(96, h); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(126, h - 90, 4, 90);
+      return;
+    }
     g.fillStyle = glow ? '#000' : wall;
     g.fillRect(0, 0, w, h);
     if (!glow) for (let y = 0; y < h; y += 14) for (let x = (y / 14) % 2 ? -18 : 0; x < w; x += 36) {
@@ -128,10 +146,11 @@ export function buildStreet(renderer, scene, id, { lite }) {
 
   if (!look.open) {
     const faces = [0, 1, 2, 3].map((v) => {
-      const f = facade(look.walls[v], look.trim, look.lit || (look.lamps ? 1 : 0), v);
+      const f = facade(look.walls[v], look.trim, look.lit || (look.lamps ? 1 : 0), v, look.mud);
       return std({ map: f.map, roughness: 0.85, ...(f.glow ? { emissiveMap: f.glow, emissive: 0xffffff, emissiveIntensity: look.lit ?? 1.1 } : {}) });
     });
     const front = new THREE.PlaneGeometry(1, 1);
+    const crest = new THREE.ConeGeometry(0.5, 1, 4);
     for (const d of [-1, 1]) {
       if (look.sea && d === 1) continue; // that side is the sea
       let z = 0, i = 0;
@@ -146,7 +165,7 @@ export function buildStreet(renderer, scene, id, { lite }) {
         const face = put(front, faces[v], x - d * 0.02, hgt / 2, z + w / 2, w - 0.12, hgt, 1, -d * Math.PI / 2);
         face.receiveShadow = true;
         put(box, mat(look.trim, 0.8), x + d * 0.1, hgt + 0.15, z + w / 2, 0.5, 0.3, w);
-        for (let k = 0.6; k < w - 0.4; k += 1.3) put(box, body, x + d * 0.15, hgt + 0.6, z + k, 0.45, 0.7, 0.6); // the roof edge
+        for (let k = 0.6; k < w - 0.4; k += 1.3) look.mud ? put(crest, body, x + d * 0.15, hgt + 0.75, z + k, 0.8, 1, 1.1, Math.PI / 4) : put(box, body, x + d * 0.15, hgt + 0.6, z + k, 0.45, 0.7, 0.6); // the roof edge
         if (i % 3 === 1) { // a balcony with washing
           put(box, mat(look.trim, 0.8), x - d * 0.55, hgt * 0.55, z + w / 2, 1.1, 0.16, w * 0.55);
           for (let k = 0; k < 4; k++) put(box, mat([0xe85a4a, 0x4a8ae8, 0xf4f0e0, 0x5ab870][k], 0.9), x - d * 1.05, hgt * 0.55 - 0.45, z + w * 0.3 + k * w * 0.13, 0.04, 0.8, w * 0.1);
@@ -185,6 +204,12 @@ export function buildStreet(renderer, scene, id, { lite }) {
       const u = k / 20, y = 6.6 - Math.sin(u * Math.PI) * 0.9;
       put(box, mat([0xe8342a, 0xf4f0e0, 0x1a9a6a, 0xffc82a][k % 4], 0.8), -8.6 + u * 17.2, y - 0.22, z + 12, 0.42, 0.42, 0.04).rotation.z = Math.PI / 4;
     }
+    if (look.mud && z % 48 === 36) { // wide striped cloths hung high over the sand
+      for (const d of [-1, 1]) {
+        put(box, pole, d * 2.9, 6.5, z, 5.6, 0.07, 0.07);
+        for (let k = 0; k < 6; k++) put(box, mat(k % 2 ? 0xf0e4d0 : 0xa81c24, 0.9), d * 3.2, 6.35 - k * 0.22, z, 3.6, 0.2, 0.05);
+      }
+    }
   }
   for (let k = 0; k < 22; k++) {
     const d = k % 2 ? 1 : -1, x = d * (6 + rnd(k, 3) * 1.8), z = rnd(k, 5) * SPAN, s = 0.5 + rnd(k, 7) * 0.4;
@@ -213,6 +238,16 @@ export function buildStreet(renderer, scene, id, { lite }) {
     walks.add(w, kerb, beyond);
   }
   root.add(walks);
+
+  // sand on the wind
+  let sand = null;
+  if (look.mud) {
+    const n = lite ? 260 : 700, p = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) p.set([(rnd(i, 91) - 0.5) * 22, rnd(i, 92) ** 2 * 6, rnd(i, 93) * 46], i * 3);
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    sand = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffd8a0, size: 0.09, transparent: true, opacity: 0.75, depthWrite: false }));
+    sand.frustumCulled = false; root.add(sand);
+  }
 
   // the far skyline: domes, minarets and towers of no particular city, pyramids by the highway
   const far = new THREE.Group();
@@ -243,6 +278,7 @@ export function buildStreet(renderer, scene, id, { lite }) {
       road.position.z = zr + 150;
       tex.offset.y = ((zr + 150) / 19) % 1;
       walks.position.z = zr + 150;
+      if (sand) { const t = performance.now() / 1000; sand.position.set(((t * 3) % 6) - 3, 0, zr - 4 - ((t * 5) % 8)); }
       sun.target.position.set(0, 0, zr + 10);
       sun.position.set(dir.x * 60, dir.y * 60, zr + 10 + dir.z * 60);
     },

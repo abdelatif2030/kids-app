@@ -29,6 +29,7 @@ const LOOKS = {
   industry: { sky: 0xb8a898, fog: 0xc8b8a8, ground: 0x3a3a3e, side: [0x7a7a82, 0x9a6a4a, 0x6a7a8a], accent: 0xe86a2a },
   highway: { sky: 0xffa868, fog: 0xffc898, ground: 0x34363c, side: [0x7a8a6a, 0x9aa8b8, 0x8a7a6a], accent: 0xffd23a },
   seaside: { sky: 0x7ad8ff, fog: 0xd8f4ff, ground: 0x8a8478, side: [0xf4e4b8, 0x5ad0e8, 0xffb86a], accent: 0x1ab8d8 },
+  oldtown: { sky: 0xf0b074, fog: 0xf0b888, ground: 0xc07840, side: [0xc47a48, 0xb0683c, 0xd49058], accent: 0xc8242c },
   bonus: { sky: 0x6a3ad8, fog: 0x9a6af0, ground: 0x2a6ae8, side: [0xff6aa8, 0x5ae8ff, 0xffe04a], accent: 0xffffff },
 };
 
@@ -93,43 +94,127 @@ function flutter(m, time, speed) {
   m.geometry.computeVertexNormals();
 }
 
+/** One smooth arm or leg: a tapered tube with rounded ends, its skin shared between the two bones so the joint bends
+ *  like cloth over an elbow or knee instead of two sticks meeting. `profile` is [distance down, radius]. */
+function smoothLimb(x, top, upper, profile, mat) {
+  const len = profile[profile.length - 1][0], rings = 30, seg = 16;
+  const radius = (d) => { let i = 0; while (i < profile.length - 2 && d > profile[i + 1][0]) i++; const [d0, r0] = profile[i], [d1, r1] = profile[i + 1]; const t = Math.min(1, Math.max(0, (d - d0) / (d1 - d0))); return r0 + (r1 - r0) * t * t * (3 - 2 * t); };
+  const rows = [];
+  const cap = (d0, r, dir) => { const out = []; for (let k = 4; k >= 1; k--) { const q = (k / 4) * Math.PI / 2; out.push([d0 + dir * Math.sin(q) * r * 0.9, Math.max(0.002, Math.cos(q) * r)]); } return out; };
+  rows.push(...cap(0, radius(0), -1));
+  for (let i = 0; i <= rings; i++) { const d = (i / rings) * len; rows.push([d, radius(d)]); }
+  rows.push(...cap(len, radius(len), 1).reverse());
+  const pos = [], idx = [], si = [], sw = [];
+  for (const [d, r] of rows) {
+    const t = Math.min(1, Math.max(0, (d - upper + 0.13) / 0.26)), w = t * t * (3 - 2 * t);
+    for (let k = 0; k < seg; k++) { const a = (k / seg) * Math.PI * 2; pos.push(x + Math.cos(a) * r, top - d, Math.sin(a) * r); si.push(0, 1, 0, 0); sw.push(1 - w, w, 0, 0); }
+  }
+  for (let j = 0; j < rows.length - 1; j++) for (let k = 0; k < seg; k++) { const a = j * seg + k, b = j * seg + ((k + 1) % seg), c = a + seg, d = b + seg; idx.push(a, b, c, b, d, c); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('skinIndex', new THREE.Uint16BufferAttribute(si, 4));
+  g.setAttribute('skinWeight', new THREE.Float32BufferAttribute(sw, 4));
+  g.setIndex(idx); g.computeVertexNormals();
+  return new THREE.SkinnedMesh(g, mat);
+}
+
+/** A trainer: a rounded side shape for the upper, a sole that turns up at the toe, a heel tab and laces. */
+function sneaker(upperMat, soleMat, trim) {
+  const g = new THREE.Group();
+  const side = (points, width, bevel, mat) => {
+    const sh = new THREE.Shape(); sh.moveTo(points[0][0], points[0][1]);
+    for (let i = 1; i < points.length; i++) sh.quadraticCurveTo(points[i][2], points[i][3], points[i][0], points[i][1]);
+    const e = new THREE.ExtrudeGeometry(sh, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: 4, curveSegments: 10 });
+    e.rotateY(-Math.PI / 2); e.translate(width / 2 - bevel, 0, 0);
+    g.add(new THREE.Mesh(e, mat));
+  };
+  side([[-0.13, -0.07], [0.27, -0.07, 0.07, -0.08], [0.3, -0.01, 0.33, -0.06], [0.1, 0.05, 0.24, 0.05], [0.03, 0.12, 0.06, 0.07], [-0.1, 0.11, -0.04, 0.15], [-0.13, -0.07, -0.17, 0.03]], 0.19, 0.05, upperMat);
+  side([[-0.15, -0.12], [0.26, -0.12, 0.05, -0.12], [0.32, -0.04, 0.33, -0.11], [0.25, -0.07, 0.29, -0.06], [-0.14, -0.06, 0.05, -0.07], [-0.15, -0.12, -0.17, -0.09]], 0.215, 0.035, soleMat);
+  g.add(mesh(geo.box, trim, 0, 0.09, -0.125, 0.09, 0.09, 0.04));
+  for (let i = 0; i < 3; i++) g.add(mesh(geo.box, trim, 0, 0.072 - i * 0.012, 0.06 + i * 0.055, 0.11, 0.018, 0.022));
+  return g;
+}
+
+/** A hand in a loose fist, palm turned in. */
+function hand(skin, x) {
+  const g = new THREE.Group();
+  g.add(mesh(geo.sphere, skin, 0, -0.055, 0.005, 0.085, 0.13, 0.11));
+  for (let i = 0; i < 4; i++) { const f = new THREE.Mesh(new THREE.CapsuleGeometry(0.017, 0.045, 3, 6), skin); f.position.set(-x * 0.012, -0.12, -0.035 + i * 0.026); f.rotation.z = x * 0.5; g.add(f); }
+  const t = new THREE.Mesh(new THREE.CapsuleGeometry(0.019, 0.05, 3, 6), skin); t.position.set(-x * 0.035, -0.065, 0.055); t.rotation.x = -0.6; g.add(t);
+  return g;
+}
+
 function makeHero() {
   const g = new THREE.Group();
   const body = new THREE.Bone(); // joints are Bones so the hero merges into a few SkinnedMeshes (draw-call saver)
-  const blue = M(0x1e4ac8, 0x06123a), jeans = M(0x2a3548), white = M(0xf4f4f0), skin = M(0xd89a6a, 0x2a1408), hair = M(0x2a1a10);
-  const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.34, 0.5, 6, 14), blue); torso.position.y = 1.5; torso.scale.set(1.15, 1, 0.8); body.add(torso);
-  body.add(mesh(geo.sphere, blue, 0, 1.86, -0.14, 0.6, 0.42, 0.42)); // the hood
-  body.add(mesh(geo.cyl, M(0x1a1c24), 0, 1.06, 0, 0.66, 0.14, 0.5)); // belt
-  body.add(mesh(geo.cyl, skin, 0, 2.0, 0.02, 0.2, 0.16, 0.2));
-  body.add(mesh(geo.sphere, skin, 0, 2.26, 0.03, 0.5, 0.56, 0.5));
-  body.add(mesh(geo.sphere, hair, 0, 2.38, -0.03, 0.56, 0.46, 0.56));
-  for (const [x, y, z, k] of [[-0.16, 2.58, 0.02, 0.22], [0.1, 2.62, -0.02, 0.26], [0.22, 2.48, -0.1, 0.18]]) body.add(mesh(geo.sphere, hair, x, y, z, k, k, k));
-  for (const x of [-0.26, 0.26]) body.add(mesh(geo.sphere, skin, x, 2.24, 0.03, 0.11, 0.15, 0.09));
+  const soft = (c, em = 0, rough = 0.78) => new THREE.MeshStandardMaterial({ color: c, emissive: em, roughness: rough, metalness: 0.04 });
+  const blue = soft(0x2456c8, 0x06123a), dark = soft(0x14327c), jeans = soft(0x34506e, 0x060c16, 0.9), white = soft(0xf4f4f0, 0, 0.5), red = soft(0xc8202a, 0x2a0606), skin = soft(0xd99a6c, 0x2a1408, 0.6), hair = soft(0x2a1a10, 0, 0.85), black = soft(0x17181e, 0, 0.5);
+  // the trunk: hips, waist, chest and shoulders in one turned shape, flattened front to back
+  const lathe = (pts, mat) => new THREE.Mesh(new THREE.LatheGeometry(pts.map(([r, y]) => new THREE.Vector2(r, y)), 28), mat);
+  const jacket = lathe([[0.001, 1.28], [0.235, 1.29], [0.245, 1.36], [0.225, 1.5], [0.26, 1.7], [0.31, 1.86], [0.33, 1.95], [0.27, 2.05], [0.12, 2.1], [0.001, 2.11]], blue);
+  jacket.scale.z = 0.68; body.add(jacket);
+  const hips = lathe([[0.001, 1.06], [0.15, 1.08], [0.235, 1.16], [0.24, 1.26], [0.22, 1.33], [0.001, 1.33]], jeans);
+  hips.scale.z = 0.72; body.add(hips);
+  const band = (r, y, h, mat) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, 28), mat); o.position.y = y; o.scale.z = 0.7; return o; };
+  body.add(band(0.252, 1.32, 0.075, dark)); // the ribbed hem of the hoodie
+  const hood = mesh(geo.sphere, dark, 0, 1.9, -0.19, 0.42, 0.34, 0.2); hood.rotation.x = 0.25; body.add(hood);
+  body.add(mesh(geo.box, white, 0, 1.68, 0.21, 0.016, 0.62, 0.02), mesh(geo.box, dark, 0, 1.55, 0.163, 0.25, 0.012, 0.012), mesh(geo.box, dark, -0.14, 1.48, 0.157, 0.012, 0.13, 0.012), mesh(geo.box, dark, 0.14, 1.48, 0.157, 0.012, 0.13, 0.012)); // zip and pocket stitching
+  // neck and head, with a face for the times the camera comes round
+  body.add(mesh(geo.cyl, skin, 0, 2.13, 0.01, 0.13, 0.14, 0.13));
+  body.add(mesh(geo.sphere, skin, 0, 2.37, 0.02, 0.4, 0.46, 0.41), mesh(geo.sphere, skin, 0, 2.27, 0.07, 0.28, 0.22, 0.28));
+  for (const x of [-1, 1]) {
+    body.add(mesh(geo.sphere, skin, x * 0.2, 2.35, 0.0, 0.07, 0.11, 0.07));
+    body.add(mesh(geo.sphere, white, x * 0.072, 2.38, 0.205, 0.075, 0.06, 0.035), mesh(geo.sphere, black, x * 0.07, 2.378, 0.222, 0.038, 0.042, 0.022));
+    const brow = mesh(geo.box, hair, x * 0.078, 2.438, 0.208, 0.085, 0.02, 0.025); brow.rotation.z = x * -0.12; body.add(brow);
+  }
+  body.add(mesh(geo.sphere, skin, 0, 2.32, 0.235, 0.06, 0.08, 0.07));
+  const smile = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.011, 6, 14, Math.PI), soft(0x8a2a22)); smile.position.set(0, 2.265, 0.205); smile.rotation.z = Math.PI; body.add(smile);
+  body.add(mesh(geo.sphere, hair, 0, 2.45, -0.035, 0.45, 0.36, 0.46), mesh(geo.sphere, hair, 0, 2.35, -0.09, 0.4, 0.34, 0.3));
+  for (let i = 0; i < 26; i++) { // short curls
+    const a = i * 2.4, up = 0.25 + (i % 6) * 0.13;
+    body.add(mesh(geo.sphere, hair, Math.cos(a) * 0.19 * Math.cos(up), 2.45 + Math.sin(up) * 0.17, -0.04 + Math.sin(a) * 0.19 * Math.cos(up) * (Math.sin(a) > 0 ? 0.6 : 1), 0.11, 0.1, 0.11));
+  }
+  const strap = new THREE.Mesh(new THREE.TorusGeometry(0.215, 0.022, 8, 28), black); strap.position.set(0, 2.48, -0.01); strap.rotation.x = Math.PI / 2 - 0.12; body.add(strap);
+  for (const x of [-0.075, 0.075]) { const rim = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.018, 8, 18), soft(0xf0b020, 0x3a2400, 0.35)); rim.position.set(x, 2.49, 0.205); body.add(rim, mesh(geo.sphere, soft(0x8adcff, 0x1a4a60, 0.15), x, 2.49, 0.202, 0.09, 0.09, 0.03)); }
   const u = g.userData;
   u.armL = new THREE.Bone(); u.armR = new THREE.Bone(); u.legL = new THREE.Bone(); u.legR = new THREE.Bone();
   u.elbows = []; u.knees = [];
-  for (const [grp, x] of [[u.armL, -0.5], [u.armR, 0.5]]) {
-    grp.position.set(x, 1.82, 0);
-    const elbow = new THREE.Bone(); elbow.position.y = -0.46;
-    elbow.add(limb(0.1, 0.34, blue), mesh(geo.sphere, skin, 0, -0.46, 0, 0.2, 0.22, 0.2));
-    grp.add(limb(0.13, 0.42, blue), elbow);
+  const limbs = [];
+  for (const [grp, x] of [[u.armL, -1], [u.armR, 1]]) {
+    grp.position.set(x * 0.36, 1.94, 0);
+    grp.rotation.z = x * 0.17;
+    const elbow = new THREE.Bone(); elbow.position.y = -0.4;
+    const wrist = hand(skin, x); wrist.position.y = -0.4;
+    elbow.add(wrist);
+    const cuff = band(0.068, -0.37, 0.07, dark); cuff.scale.z = 1; elbow.add(cuff);
+    grp.add(elbow);
     u.elbows.push(elbow);
     body.add(grp);
+    limbs.push([x * 0.36, 1.94, 0.4, [[0, 0.115], [0.18, 0.093], [0.4, 0.076], [0.52, 0.083], [0.76, 0.058]], blue, grp, elbow]);
   }
-  for (const [grp, x] of [[u.legL, -0.2], [u.legR, 0.2]]) {
-    grp.position.set(x, 1.02, 0);
-    const knee = new THREE.Bone(); knee.position.y = -0.5;
-    knee.add(limb(0.13, 0.38, jeans), mesh(geo.box, white, 0, -0.45, 0.1, 0.28, 0.17, 0.5), mesh(geo.box, M(0xc8202a), 0, -0.52, 0.1, 0.3, 0.06, 0.52));
-    grp.add(limb(0.17, 0.44, jeans), knee);
+  for (const [grp, x] of [[u.legL, -1], [u.legR, 1]]) {
+    grp.position.set(x * 0.125, 1.22, 0);
+    const knee = new THREE.Bone(); knee.position.y = -0.55;
+    const shoe = sneaker(white, red, red); shoe.position.set(0, -0.55, 0);
+    knee.add(shoe);
+    const turnUp = band(0.082, -0.47, 0.06, jeans); turnUp.scale.z = 1; knee.add(turnUp);
+    grp.add(knee);
     u.knees.push(knee);
     body.add(grp);
+    limbs.push([x * 0.125, 1.22, 0.55, [[0, 0.145], [0.24, 0.128], [0.55, 0.098], [0.7, 0.11], [1.05, 0.072]], jeans, grp, knee]);
   }
   g.add(body); u.body = body;
-  u.shadow = mesh(new THREE.CircleGeometry(0.8, 16), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28 }), 0, 0.03, 0); u.shadow.rotation.x = -Math.PI / 2; g.add(u.shadow);
-  u.shield = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.11, depthWrite: false }), 0, 1.5, 0, 3, 3, 3); u.shield.visible = false; g.add(u.shield);
-  u.scarf = scarfMesh(); u.scarf.position.set(0, 1.93, -0.28); body.add(u.scarf);
-  body.add(mesh(geo.sphere, M(0xc8202a, 0x300808), 0, 1.96, 0.02, 0.56, 0.2, 0.5)); // the knot round the neck
+  u.shadow = mesh(new THREE.CircleGeometry(0.62, 20), new THREE.MeshBasicMaterial({ color: 0, transparent: true, opacity: 0.28 }), 0, 0.03, 0); u.shadow.rotation.x = -Math.PI / 2; g.add(u.shadow);
+  u.shield = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0x6ad8ff, transparent: true, opacity: 0.07, depthWrite: false }), 0, 1.45, 0, 3, 3, 3); u.shield.visible = false; g.add(u.shield);
+  u.scarf = scarfMesh(); u.scarf.position.set(0, 2.05, -0.23); u.scarf.scale.set(0.85, 0.85, 1); body.add(u.scarf);
+  const knot = new THREE.Mesh(new THREE.TorusGeometry(0.115, 0.055, 10, 24), red); knot.position.set(0, 2.1, 0.01); knot.rotation.x = Math.PI / 2; knot.scale.set(1.1, 1, 1); body.add(knot);
   skinMerge(g, [body, u.armL, u.armR, u.legL, u.legR, ...u.elbows, ...u.knees], [u.shadow, u.shield, u.scarf]);
+  g.updateMatrixWorld(true);
+  for (const [x, top, upper, profile, mat, a, b] of limbs) {
+    const m = smoothLimb(x, top, upper, profile, mat);
+    body.add(m); m.updateMatrixWorld(true);
+    m.bind(new THREE.Skeleton([a, b]));
+  }
   g.traverse((o) => { if (o.isMesh && o !== u.shield && o !== u.shadow) { o.castShadow = true; o.frustumCulled = false; } });
   return g;
 }
@@ -264,8 +349,8 @@ class Game {
 
   showLevels() {
     this._clear(); const ar = I.getLang() !== 'en';
-    const cards = ENVS.map((e, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i] || 0; const L = LOOKS[e.id]; return h('button', { class: `fz-env${lock ? ' lock' : ''}`, style: `background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.85)),${e.id === 'seaside' ? '' : `url(${this.base}art/env_${e.id}.webp) center/cover,`}linear-gradient(180deg,#${L.sky.toString(16).padStart(6, '0')},#${L.side[0].toString(16).padStart(6, '0')});text-shadow:0 2px 4px #000a`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('span', {}, `${i + 1}`), h('span', {}, ar ? e.ar : e.en), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) || '☆')); });
-    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-title' }, I.t('select')), h('div', { class: 'fz-grid' }, cards), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
+    const cards = ENVS.map((e, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i] || 0; const L = LOOKS[e.id]; return h('button', { class: `fz-env${lock ? ' lock' : ''}`, style: `background:linear-gradient(180deg,rgba(0,0,0,0) 20%,rgba(0,0,0,.85)),${e.id === 'seaside' ? '' : `url(${this.base}art/env_${e.id}.webp) center/cover,`}linear-gradient(180deg,#${L.sky.toString(16).padStart(6, '0')},#${L.side[0].toString(16).padStart(6, '0')});text-shadow:0 2px 4px #000a`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('span', {}, `${i + 1}`), h('span', {}, ar ? e.ar : e.en, h('small', { dir: 'ltr', style: 'display:block;font-size:74%;line-height:1.25;opacity:.85;font-weight:700' }, ar ? e.en : e.ar)), h('span', {}, lock ? '🔒' : '⭐'.repeat(st) || '☆')); });
+    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card fz-levels' }, h('div', { class: 'fz-title' }, I.t('select')), h('div', { class: 'fz-grid' }, cards), h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, I.t('back')))));
     this.hintEl = h('div', { class: 'fz-hint' }); this.layer.append(this.hintEl); this._soundPill();
   }
 
@@ -293,7 +378,7 @@ class Game {
     this.scoreEl = h('span', {}, ''); this.canEl = h('span', {}, ''); this.distEl = h('span', {}, ''); this.pwrEl = h('span', {}, '');
     const pause = h('button', { class: 'fz-round', 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, '⏸');
     this.layer.append(h('div', { class: 'fz-top' }, pause, h('div', { class: 'fz-pill' }, this.scoreEl), h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*.8);align-items:flex-end' }, h('div', { class: 'fz-pill' }, this.canEl), h('div', { class: 'fz-pill' }, this.distEl))), h('div', { class: 'fz-pill', style: 'position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*16)' }, this.pwrEl));
-    this.hintEl = h('div', { class: 'fz-hint', style: 'top:calc(var(--u)*26)' }); this.layer.append(this.hintEl); this._soundPill(); this.hint(I.t('how'), 3500);
+    this.hintEl = h('div', { class: 'fz-hint', style: 'top:calc(var(--u)*26);white-space:normal;text-align:center;width:max-content;max-width:90%;line-height:1.5' }); this.layer.append(this.hintEl); this._soundPill(); this.hint(I.t('how'), 3500);
   }
 
   togglePause() {
@@ -361,14 +446,14 @@ class Game {
       const hr = this.hero; const k = this.clock * 14 * (r.speed / 18);
       hr.position.set(-r.x, r.y, zr);
       const b = hr.userData.body; const run = r.y < 0.05;
-      hr.userData.legL.rotation.x = run ? Math.sin(k) * 0.9 : -0.6; hr.userData.legR.rotation.x = run ? -Math.sin(k) * 0.9 : 0.5;
+      hr.userData.legL.rotation.x = run ? Math.sin(k) * 0.85 - 0.12 : -0.9; hr.userData.legR.rotation.x = run ? -Math.sin(k) * 0.85 - 0.12 : 0.45;
       hr.userData.armL.rotation.x = run ? -Math.sin(k) * 0.9 : -2.6 + (r.stunt ? Math.sin(this.clock * 20) * 0.3 : 0); hr.userData.armR.rotation.x = run ? Math.sin(k) * 0.9 : -2.6;
-      hr.userData.elbows[0].rotation.x = run ? -1.1 - Math.max(0, -Math.sin(k)) * 0.5 : -0.3; hr.userData.elbows[1].rotation.x = run ? -1.1 - Math.max(0, Math.sin(k)) * 0.5 : -0.3;
-      hr.userData.knees[0].rotation.x = run ? Math.max(0, -Math.cos(k)) * 1.5 + 0.1 : 1.3; hr.userData.knees[1].rotation.x = run ? Math.max(0, Math.cos(k)) * 1.5 + 0.1 : 0.5;
+      hr.userData.elbows[0].rotation.x = run ? -1.35 - Math.max(0, Math.sin(k)) * 0.35 : -0.45; hr.userData.elbows[1].rotation.x = run ? -1.35 - Math.max(0, -Math.sin(k)) * 0.35 : -0.45;
+      hr.userData.knees[0].rotation.x = run ? Math.max(0, -Math.cos(k)) * 1.7 + 0.18 : 1.5; hr.userData.knees[1].rotation.x = run ? Math.max(0, Math.cos(k)) * 1.7 + 0.18 : 0.55;
       flutter(hr.userData.scarf, this.clock, r.speed);
       if (run && r.slide <= 0 && Math.random() < 0.8) this._dust(-r.x, zr - 0.3, 1); else if (r.slide > 0) this._dust(-r.x, zr, 3);
       b.rotation.x = r.slide > 0 ? -1.1 : 0.12; b.position.y = r.slide > 0 ? -0.5 : run ? Math.abs(Math.sin(k)) * 0.12 : 0;
-      b.rotation.z = (LANES[r.lane] - r.x) * -0.06 * -1; b.rotation.y = r.stunt && !run ? this.clock * 14 : 0;
+      b.rotation.z = (LANES[r.lane] - r.x) * -0.06 * -1; b.rotation.y = r.stunt && !run ? this.clock * 14 : run && r.slide <= 0 ? Math.sin(k) * 0.13 : 0;
       hr.userData.shield.visible = r.shield > 0 || r.starT > 0;
       hr.userData.shadow.position.y = 0.03 - r.y; hr.userData.shadow.scale.setScalar(Math.max(0.4, 1 - r.y * 0.1));
     } else { flutter(this.hero.userData.scarf, this.clock, 14); this.hero.position.set(0, 0, zr + 4); this.hero.userData.legL.rotation.x = Math.sin(this.clock * 12) * 0.9; this.hero.userData.legR.rotation.x = -Math.sin(this.clock * 12) * 0.9; this.hero.userData.armL.rotation.x = Math.sin(this.clock * 12) * 0.9; this.hero.userData.armR.rotation.x = -Math.sin(this.clock * 12) * 0.9; }
@@ -376,8 +461,8 @@ class Game {
     this.shake = Math.max(0, (this.shake || 0) - dt * 2);
     const sh = this.shake * 0.4;
     const cx = play ? -r.x * 0.5 : 0;
-    this.camera.position.set(cx + (Math.random() - 0.5) * sh, (this.cw < this.ch ? 5.8 : 5.0) + (play ? r.y * 0.3 : 0), zr - (this.cw < this.ch ? 8.6 : 8.2));
-    this.camera.lookAt(cx * 0.6, this.cw < this.ch ? 1.3 : 0.8, zr + (this.cw < this.ch ? 14 : 9)); // sideways: look lower so the hero is whole on screen
+    this.camera.position.set(cx + (Math.random() - 0.5) * sh, (this.cw < this.ch ? 4.9 : 4.4) + (play ? r.y * 0.3 : 0), zr - (this.cw < this.ch ? 6.7 : 6.8));
+    this.camera.lookAt(cx * 0.6, this.cw < this.ch ? 1.2 : 0.8, zr + (this.cw < this.ch ? 12 : 8)); // sideways: look lower so the hero is whole on screen
     this._stepDust(dt);
     this.street.update(this.camera, zr);
     this.cine.render(this.scene, this.camera, { sunDir: this.street.sky.material.uniforms.sunDir.value, blur: play && !this.paused ? Math.max(0, r.speed - 16) * 0.05 : 0, time: this.clock });
