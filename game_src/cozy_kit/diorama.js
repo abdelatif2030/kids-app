@@ -145,9 +145,35 @@ export function walk(g, t, moving) {
   body.position.y = moving ? Math.abs(Math.cos(t * 11)) * 0.08 : Math.sin(t * 2.2) * 0.015;
 }
 
+/** A round animal friend: 'bear', 'monkey' or 'fox'. Faces +z. */
+export function critter(p, kind) {
+  const g = group(p);
+  const body = group(g);
+  const fur = kind === 'bear' ? 0xc8935a : kind === 'monkey' ? 0x8a5a3a : 0xe8863a;
+  const pale = kind === 'fox' ? 0xffffff : 0xf0d8b0;
+  ball(body, 0.46, fur, 0, 0.62, 0).scale.set(1, 1.05, 0.95);
+  ball(body, 0.3, pale, 0, 0.54, 0.22).scale.set(1, 1.1, 0.7);
+  for (const s of [-1, 1]) { ball(body, 0.17, fur, s * 0.24, 0.14, 0.12).scale.set(1, 0.8, 1.4); ball(body, 0.13, fur, s * 0.45, 0.66, 0.1); }
+  const head = group(body, 0, 1.3, 0.05);
+  ball(head, 0.4, fur);
+  ball(head, 0.2, pale, 0, -0.1, 0.29).scale.set(1.15, 0.8, 0.9);
+  ball(head, 0.065, 0x2a1608, 0, -0.03, 0.48);
+  for (const s of [-1, 1]) {
+    ball(head, 0.055, 0x1a1008, s * 0.15, 0.09, 0.36);
+    if (kind === 'fox') { cone(head, 0.15, 0.4, fur, s * 0.23, 0.44, 0, 8); cone(head, 0.08, 0.2, 0x3a1c0c, s * 0.23, 0.56, 0.03, 8); }
+    else { const x = kind === 'monkey' ? 0.42 : 0.29; const y = kind === 'monkey' ? 0.02 : 0.33; ball(head, 0.15, fur, s * x, y, 0); ball(head, 0.085, 0xe8908a, s * x, y, 0.09); }
+  }
+  if (kind !== 'bear') {
+    const tail = group(body, 0, 0.45, -0.4);
+    for (let i = 0; i < 6; i++) ball(tail, kind === 'fox' ? 0.2 - Math.abs(i - 3) * 0.028 : 0.085, kind === 'fox' && i > 3 ? 0xffffff : fur, 0, i * (kind === 'fox' ? 0.07 : 0.13), -i * 0.17 + (kind === 'monkey' && i > 3 ? (i - 3) * 0.2 : 0));
+  }
+  g.userData = { body };
+  return g;
+}
+
 /** Renderer, sun, sky colour and a camera that follows a point of the flat world. */
 export class Diorama {
-  constructor(root, { sky = 0x9ad8f0, sun = 0xfff0d0, fill = 0xbfdcff, earth = 0xb08858, fogNear = 45, fogFar = 90 } = {}) {
+  constructor(root, { across = 18, deep = 17.5, sky = 0x9ad8f0, sun = 0xfff0d0, fill = 0xbfdcff, earth = 0xb08858, fogNear = 45, fogFar = 90 } = {}) {
     this.lite = !!globalThis.matchMedia?.('(pointer: coarse)').matches;
     this.canvas = document.createElement('canvas');
     this.over = document.createElement('canvas');
@@ -172,6 +198,7 @@ export class Diorama {
     this.scene.add(this.sun, this.sun.target);
     this.camera = new THREE.PerspectiveCamera(36, 1, 1, 200);
     this.at = { x: 0, y: 0 };
+    this.across = across; this.deep = deep;
     this.v = new THREE.Vector3();
     this.w = 1; this.h = 1;
   }
@@ -187,7 +214,7 @@ export class Diorama {
     this.camera.updateProjectionMatrix();
     // how far back: about 17 tiles across when upright, about 15 tiles of depth when sideways
     const half = Math.tan((this.camera.fov * Math.PI) / 360);
-    this.dist = Math.max(18 / (2 * half * this.camera.aspect), 17.5 / (2 * half));
+    this.dist = Math.max(this.across / (2 * half * this.camera.aspect), this.deep / (2 * half));
     this.dist = Math.min(this.dist, 46);
     this._aim();
   }

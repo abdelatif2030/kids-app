@@ -2,9 +2,9 @@
   "name": "hot_spring",
   "private": true,
   "type": "module",
-  "description": "Rehlaty Hot Spring Village cozy management game (2D canvas). Built into assets/games/hot_spring/game.js",
+  "description": "Rehlaty Hot Spring Village cozy management game (three.js). Built into assets/games/hot_spring/game.js",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=../../assets/games/hot_spring/game.js && node ../cozy_kit/add_names.mjs",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/hot_spring/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js"
   },
   "devDependencies": {
