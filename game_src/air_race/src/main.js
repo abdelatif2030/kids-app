@@ -14,6 +14,8 @@ import { loadSprites, makeBillboardVehicle } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const AIR_CLIPS = { go: 2, nitro: 3, pickup: 2, bump: 3, lap: 2, win: 2, lose: 2, count: 1 };
+// Egyptian lines only (Instinct, 2026-12-30): one for each place and each plane.
+const AIR_CLIPS_AR = { ...AIR_CLIPS, ...Object.fromEntries([...COURSES.map((c) => `place_${c.id}`), ...PLANE_CHOICES.map((p) => `plane_${p.id}`)].map((k) => [k, 1])) };
 import { makePlane, makeRing, ringGeometry, Instancer, palm, pine, island, cliff, mountain, cloud, makeBridge, makePillar, makeArch, makeSky, makeSun } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name, clock } from './i18n.js';
@@ -73,7 +75,7 @@ class Game {
     this.base = config.base || './';
     this.sound = new Sound();
     this.sound.muted = !!this.save.muted;
-    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: AIR_CLIPS });
+    this.voice = new VoiceCoach({ base: this.base, lang: getLang(), girl: config.gender === 'girl', clips: getLang() === 'en' ? AIR_CLIPS : AIR_CLIPS_AR });
     this.voice.setMuted(this.sound.muted);
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
@@ -608,7 +610,7 @@ class Game {
           h('h2', { class: 'ar-big' }, en ? 'Choose your plane' : 'اختار طيارتك'),
           h('div', { class: 'ar-planes' }, PLANE_CHOICES.map((p) => h('button', {
             class: `ar-plane${p.id === chosen ? ' on' : ''}`, 'data-plane': p.id, 'aria-label': en ? p.en : p.ar, 'aria-pressed': p.id === chosen ? 'true' : 'false',
-            onclick: () => { this.save.plane = p.id; this._saveNow(); this.sound.play('tap'); this.voice.say(`plane_${p.id}`); this.showMenu(); },
+            onclick: () => { this.save.plane = p.id; this._saveNow(); this.sound.play('tap'); if (!en) this.voice.playClip(`plane_${p.id}_1`); this.showMenu(); },
           }, pics[p.id] ? h('img', { src: pics[p.id], alt: '' }) : '✈️', h('span', {}, en ? p.en : p.ar)))),
       )),
       this._toastEl(),
@@ -646,7 +648,7 @@ class Game {
     this.drag = null;
     this.sound.setMode('play');
     this._hud();
-    this.voice.say(`place_${COURSES[i].id}`); // silent until its recording arrives
+    this.voice.say(`place_${COURSES[i].id}`);
   }
 
   _hud() {
