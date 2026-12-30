@@ -28,3 +28,6 @@ DONE 2026-12-30: ball_scoop truck has wooden sides with iron bands and gold stud
 
 ## Videos 0617, 0626, 0629, 0632, 0636 (checked 2026-12-30)
 Covered by: fizz_runner streets and runner, mud_trail, nile_boats, nutmeg_rush penalty.
+
+## Video 0620 (volcano superbike)
+DONE 2026-12-30: moto_race has a seventh road, «وادي البركان»: burning mountain, lava fields, wet black asphalt, rain and sparks; the painted places are back on the horizon of the other six.
