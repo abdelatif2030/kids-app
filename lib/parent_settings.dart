@@ -46,7 +46,28 @@ class ParentSettings {
     }
   }
 
+  /// «Forgot the PIN?» does not open anything at once: a new PIN can be made only a day after it was asked for, and the
+  /// request dies the moment somebody enters the right PIN. A child can ask, but cannot get past a parent who uses the app.
+  static const pinResetWait = Duration(hours: 24);
+  static const _resetKey = 'pin_reset_asked_at';
+
+  /// Time still to wait, [Duration.zero] when a new PIN may be made, null when nothing was asked.
+  Future<Duration?> pinResetLeft({DateTime? now}) async {
+    final at = (await SharedPreferences.getInstance()).getInt(_resetKey);
+    if (at == null) return null;
+    final waited = (now ?? DateTime.now()).difference(DateTime.fromMillisecondsSinceEpoch(at));
+    // a clock set back before the request starts the wait again
+    if (waited.isNegative) return pinResetWait;
+    return waited >= pinResetWait ? Duration.zero : pinResetWait - waited;
+  }
+
+  Future<void> askPinReset({DateTime? now}) async =>
+      (await SharedPreferences.getInstance()).setInt(_resetKey, (now ?? DateTime.now()).millisecondsSinceEpoch);
+
+  Future<void> cancelPinReset() async => (await SharedPreferences.getInstance()).remove(_resetKey);
+
   Future<void> setPin(String pin) async {
+    await cancelPinReset();
     final salt = base64Encode(List.generate(16, (_) => Random.secure().nextInt(256)));
     await _secure.write(key: 'pin_salt', value: salt);
     await _secure.write(key: 'pin_hash', value: pinHashV2(salt, pin));
@@ -94,6 +115,7 @@ class ParentSettings {
     if (salt != null && hash != null && constantTimeEquals(hash, v2 ? pinHashV2(salt, pin) : _hash(salt, pin))) {
       await _secure.delete(key: 'pin_failed');
       await _secure.delete(key: 'pin_lockouts');
+      await cancelPinReset();
       if (!v2) {
         // An older PIN (single SHA-256) is upgraded to the stretched hash the first time it is entered correctly.
         try {

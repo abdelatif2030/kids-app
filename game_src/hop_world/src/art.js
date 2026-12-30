@@ -1,6 +1,6 @@
 // Hop World art, all drawn in code: eight worlds (sunny hills, crystal cave, desert, snowy castle, Nile island, Karnak
 // temple, Alexandria shore, Siwa oasis), tile sprites, the hero,
-// the walking bugs, coins, the power-up, the flag and the castle. Nothing here comes from a file or from another game.
+// the walking bugs, coins, the power-up, the flag and the temple gate. Nothing here comes from a file or from another game.
 const TAU = Math.PI * 2;
 const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
@@ -50,12 +50,13 @@ export function makeSprites(px, world) {
     g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(s * 0.06, s * 0.06, s * 0.38, s * 0.05);
   });
   const q = sprite(px, (g, s) => {
-    const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#ffe45a'); gr.addColorStop(1, '#ffa81a');
-    g.fillStyle = gr; g.beginPath(); g.roundRect(s * 0.02, s * 0.02, s * 0.96, s * 0.96, s * 0.1); g.fill();
-    g.strokeStyle = '#a85a08'; g.lineWidth = s * 0.07; g.stroke();
-    g.fillStyle = '#a85a08'; for (const [x, y] of [[0.14, 0.14], [0.86, 0.14], [0.14, 0.86], [0.86, 0.86]]) { g.beginPath(); g.arc(s * x, s * y, s * 0.05, 0, TAU); g.fill(); }
-    g.font = `900 ${s * 0.68}px system-ui, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.lineWidth = s * 0.1; g.strokeStyle = '#a85a08'; g.strokeText('?', s * 0.5, s * 0.55); g.fillStyle = '#fff'; g.fillText('?', s * 0.5, s * 0.55);
+    const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#48d8c8'); gr.addColorStop(1, '#14847c');
+    g.fillStyle = gr; g.beginPath(); g.roundRect(s * 0.02, s * 0.02, s * 0.96, s * 0.96, s * 0.22); g.fill();
+    g.strokeStyle = '#f0c040'; g.lineWidth = s * 0.08; g.stroke();
+    g.fillStyle = '#ffe27a'; g.strokeStyle = '#8a5a08'; g.lineWidth = s * 0.04;
+    g.beginPath();
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU, r = s * (i % 2 ? 0.17 : 0.33); g[i ? 'lineTo' : 'moveTo'](s * 0.5 + Math.cos(a) * r, s * 0.5 + Math.sin(a) * r); }
+    g.closePath(); g.fill(); g.stroke();
   });
   const used = sprite(px, (g, s) => {
     g.fillStyle = '#b09a78'; g.beginPath(); g.roundRect(s * 0.02, s * 0.02, s * 0.96, s * 0.96, s * 0.1); g.fill();
@@ -319,12 +320,14 @@ export function drawBug(g, o) {
 }
 
 export function drawMushroom(g, x, y, s, t) {
-  g.save(); g.translate(x, y); g.scale(s, s); g.lineWidth = 0.05; g.strokeStyle = '#3a1a5a'; g.lineJoin = 'round';
-  const b = 1 + Math.sin(t * 8) * 0.04; g.scale(1, b);
-  g.fillStyle = '#fff0d0'; g.beginPath(); g.roundRect(-0.2, -0.38, 0.4, 0.4, 0.1); g.fill(); g.stroke();
-  g.fillStyle = '#a05ae8'; g.beginPath(); g.ellipse(0, -0.34, 0.5, 0.42, 0, Math.PI, 0); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = '#ffe45a'; for (const [dx, dy, r] of [[-0.25, -0.5, 0.09], [0.2, -0.55, 0.08], [0, -0.7, 0.07], [0.33, -0.4, 0.06]]) { g.beginPath(); g.arc(dx, dy, r, 0, TAU); g.fill(); }
-  ell(g, -0.07, -0.22, 0.04, 0.05, '#2a1a0a', false); ell(g, 0.07, -0.22, 0.04, 0.05, '#2a1a0a', false);
+  // the power-up is a big ripe date (the name is kept for the code that calls it)
+  const bob = Math.sin(t * 5) * s * 0.04;
+  g.save(); g.translate(x, y - s * 0.45 + bob); g.rotate(Math.sin(t * 3) * 0.12);
+  g.fillStyle = 'rgba(255,220,90,.35)'; g.beginPath(); g.arc(0, 0, s * 0.62, 0, TAU); g.fill();
+  const gr = g.createLinearGradient(-s * 0.3, 0, s * 0.3, 0); gr.addColorStop(0, '#6a2408'); gr.addColorStop(0.45, '#c05a18'); gr.addColorStop(1, '#7a2c0a');
+  g.fillStyle = gr; g.strokeStyle = '#4a1804'; g.lineWidth = s * 0.05; g.beginPath(); g.ellipse(0, s * 0.03, s * 0.3, s * 0.42, 0, 0, TAU); g.fill(); g.stroke();
+  g.fillStyle = '#e8b040'; g.beginPath(); g.ellipse(0, -s * 0.37, s * 0.16, s * 0.08, 0, 0, TAU); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(-s * 0.11, -s * 0.08, s * 0.06, s * 0.15, 0.2, 0, TAU); g.fill();
   g.restore();
 }
 
@@ -337,14 +340,22 @@ export function drawCoin(g, x, y, s, t, ph) {
 }
 
 export function drawPipe(g, P, x, y, s, cap, tall) {
-  // x,y: screen top-left of the 2-wide, 1-high piece
-  const w = s * 2; const body = (cx, cw) => { const gr = g.createLinearGradient(cx, 0, cx + cw, 0); gr.addColorStop(0, P.pipeD); gr.addColorStop(0.3, P.pipe); gr.addColorStop(0.55, '#ffffff55'); gr.addColorStop(0.62, P.pipe); gr.addColorStop(1, P.pipeD); return gr; };
-  g.lineWidth = s * 0.06; g.strokeStyle = 'rgba(0,0,0,.55)';
+  // x,y: screen top-left of the 2-wide, 1-high piece. Drawn as a ringed palm trunk, the same solid size as before.
+  const w = s * 2, tx = x + s * 0.18, tw = w - s * 0.36;
+  const gr = g.createLinearGradient(tx, 0, tx + tw, 0); gr.addColorStop(0, '#6a4020'); gr.addColorStop(0.45, '#b07a40'); gr.addColorStop(1, '#5a3418');
+  g.fillStyle = gr; g.fillRect(tx, y, tw, s + 1);
+  g.strokeStyle = 'rgba(50,28,10,.75)'; g.lineWidth = s * 0.06;
+  for (let k = 0; k < 3; k++) { const yy = y + s * (0.18 + k * 0.33); g.beginPath(); g.moveTo(tx, yy); g.quadraticCurveTo(tx + tw / 2, yy + s * 0.16, tx + tw, yy); g.stroke(); }
+  g.beginPath(); g.moveTo(tx, y); g.lineTo(tx, y + s); g.moveTo(tx + tw, y); g.lineTo(tx + tw, y + s); g.stroke();
   if (cap) {
-    g.fillStyle = body(x - s * 0.05, w + s * 0.1); g.beginPath(); g.roundRect(x - s * 0.06, y, w + s * 0.12, s * 0.5, s * 0.1); g.fill(); g.stroke();
-    g.fillStyle = body(x + s * 0.1, w - s * 0.2); g.fillRect(x + s * 0.1, y + s * 0.5, w - s * 0.2, s * 0.5 + 1); g.strokeRect(x + s * 0.1, y + s * 0.5, w - s * 0.2, s * 0.5 + 1);
-  } else { g.fillStyle = body(x + s * 0.1, w - s * 0.2); g.fillRect(x + s * 0.1, y, w - s * 0.2, s + 1); g.strokeRect(x + s * 0.1, y, w - s * 0.2, s + 1); }
-  void tall;
+    const cx = x + s;
+    g.fillStyle = '#2e8a3c'; g.strokeStyle = '#1a5a28'; g.lineWidth = s * 0.04;
+    for (const [dx, dy] of [[-1.25, 0.34], [-0.85, -0.05], [-0.3, -0.2], [0.3, -0.2], [0.85, -0.05], [1.25, 0.34]]) {
+      g.beginPath(); g.moveTo(cx, y + s * 0.3); g.quadraticCurveTo(cx + dx * s * 0.6, y + (dy - 0.3) * s, cx + dx * s, y + (dy + 0.2) * s); g.quadraticCurveTo(cx + dx * s * 0.55, y + (dy + 0.12) * s, cx, y + s * 0.3); g.fill(); g.stroke();
+    }
+    g.fillStyle = '#8a3a14'; g.beginPath(); g.ellipse(cx, y + s * 0.3, s * 0.42, s * 0.24, 0, 0, TAU); g.fill();
+  }
+  void tall; void P; void w;
 }
 
 export function drawFlag(g, s, x, topY, groundY, t, hue) {
@@ -425,16 +436,20 @@ export function drawLandmark(g, kind, x, groundY, s, t) {
   g.restore();
 }
 
+/** The goal: an Egyptian temple gate, two sloping towers round a doorway. */
 export function drawCastle(g, P, s, x, groundY, t) {
-  const c = P.castle; const d = 'rgba(0,0,0,.18)'; const bw = s * 3.6; const bh = s * 2.7;
+  const c = P.castle, bw = s * 3.6, bh = s * 2.7;
   g.save(); g.lineWidth = s * 0.06; g.strokeStyle = 'rgba(60,40,30,.6)';
-  g.fillStyle = c; g.fillRect(x, groundY - bh, bw, bh); g.strokeRect(x, groundY - bh, bw, bh);
-  for (const tx of [x - s * 0.35, x + bw - s * 0.65]) { g.fillStyle = c; g.fillRect(tx, groundY - bh - s * 1.1, s, bh + s * 1.1); g.strokeRect(tx, groundY - bh - s * 1.1, s, bh + s * 1.1); g.fillStyle = '#e8564a'; g.beginPath(); g.moveTo(tx - s * 0.12, groundY - bh - s * 1.1); g.lineTo(tx + s * 0.5, groundY - bh - s * 1.9); g.lineTo(tx + s * 1.12, groundY - bh - s * 1.1); g.closePath(); g.fill(); g.stroke(); }
-  g.fillStyle = c; for (let i = 0; i < 5; i++) g.fillRect(x + i * s * 0.74, groundY - bh - s * 0.3, s * 0.5, s * 0.3);
-  g.fillStyle = '#3a2a4a'; g.beginPath(); g.moveTo(x + bw / 2 - s * 0.55, groundY); g.lineTo(x + bw / 2 - s * 0.55, groundY - s * 1.0); g.arc(x + bw / 2, groundY - s * 1.0, s * 0.55, Math.PI, 0); g.lineTo(x + bw / 2 + s * 0.55, groundY); g.closePath(); g.fill();
-  g.fillStyle = '#ffe9a0'; for (const wx of [x + s * 0.45, x + bw - s * 0.85]) { g.beginPath(); g.arc(wx + s * 0.2, groundY - bh + s * 0.85, s * 0.2, Math.PI, 0); g.fillRect(wx, groundY - bh + s * 0.85, s * 0.4, s * 0.35); g.fill(); }
-  g.fillStyle = d; g.fillRect(x, groundY - s * 0.2, bw, s * 0.2);
-  const fx = x + bw / 2; g.strokeStyle = '#6a5a4a'; g.beginPath(); g.moveTo(fx, groundY - bh - s * 0.3); g.lineTo(fx, groundY - bh - s * 1.5); g.stroke();
-  g.fillStyle = '#ff6a8a'; const w = Math.sin(t * 5) * s * 0.07; g.beginPath(); g.moveTo(fx, groundY - bh - s * 1.5); g.quadraticCurveTo(fx + s * 0.4, groundY - bh - s * 1.5 + w, fx + s * 0.8, groundY - bh - s * 1.3 + w); g.lineTo(fx, groundY - bh - s * 1.0); g.fill();
+  const slab = (pts, fill) => { g.fillStyle = fill; g.beginPath(); pts.forEach(([px, py], i) => g[i ? 'lineTo' : 'moveTo'](px, py)); g.closePath(); g.fill(); g.stroke(); };
+  for (const [a, b] of [[x - s * 0.3, x + s * 1.3], [x + bw - s * 1.3, x + bw + s * 0.3]]) {
+    slab([[a, groundY], [a + s * 0.28, groundY - bh - s * 0.7], [b - s * 0.28, groundY - bh - s * 0.7], [b, groundY]], c);
+    slab([[a + s * 0.12, groundY - bh - s * 0.7], [a + s * 0.12, groundY - bh - s * 0.95], [b - s * 0.12, groundY - bh - s * 0.95], [b - s * 0.12, groundY - bh - s * 0.7]], '#2a9a90');
+    g.fillStyle = 'rgba(120,70,20,.35)';
+    for (let k = 0; k < 4; k++) g.fillRect(a + s * 0.5, groundY - bh + s * (0.2 + k * 0.55), s * 0.6, s * 0.14);
+  }
+  slab([[x + s * 1.15, groundY], [x + s * 1.15, groundY - bh * 0.72], [x + bw - s * 1.15, groundY - bh * 0.72], [x + bw - s * 1.15, groundY]], c);
+  slab([[x + s * 1.0, groundY - bh * 0.72], [x + s * 0.9, groundY - bh * 0.72 - s * 0.3], [x + bw - s * 0.9, groundY - bh * 0.72 - s * 0.3], [x + bw - s * 1.0, groundY - bh * 0.72]], '#f0c040');
+  g.fillStyle = '#3a2a2a'; g.fillRect(x + bw / 2 - s * 0.42, groundY - s * 1.45, s * 0.84, s * 1.45);
+  g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(x + bw / 2, groundY - bh * 0.72 - s * 0.75 + Math.sin(t * 2) * s * 0.06, s * 0.32, 0, TAU); g.fill();
   g.restore();
 }

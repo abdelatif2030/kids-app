@@ -1,0 +1,36 @@
+---
+name: rehlaty-games
+description: Use when building, reworking or reviewing a Rehlaty web game (game_src/*) — matching the owner's reference video, levels, level cards, characters, look-alike risk, screenshot checks. Lessons already paid for; add each new one here.
+---
+
+# Rehlaty games
+
+Owner asked (2026-12-30): add every new lesson to this file as it is learned.
+
+## Matching a reference video
+- Extract full frames with ffmpeg and compare side by side with the game's screenshot: camera angle, vehicle or hero shape, driver, HUD position, crowd, colours, what happens on screen. Do it again after calling a game done.
+- Match literally, with our own art: no real brands, logos, team identities or close look-alikes.
+- People are never pill shapes: give proportions, limbs, clothes (nutmeg_rush/src/people.js). If a figure looks bad small, seat it inside a cabin or vehicle as the film does.
+- Crowds are many low-poly people in rows, not coloured dots; they react to a goal or a win.
+
+## Levels and cards
+- Every level differs from the next: sky, ground or water, scenery, hazards. Where there are about 6, raise to 10 to 12.
+- Level cards, menu card and poster use the level's own colours; regenerate card.webp and poster.webp after a visual upgrade.
+- A new level or game without recorded sounds: ask the voice partner for them; never invent audio.
+
+## Screens and checks
+- Test at 844x390 and a portrait phone; take real screenshots and look at them. `npm test` passing says nothing about the look.
+- A floor marker must sit inside the distance that triggers it (hot_spring drew ♨️ at 7.8 while delivery reached 6.3).
+- Measure draw calls and triangles; merge static meshes (cozy_kit/merge_static.js) and instance scenery.
+- 'three' is a shared bundle: index.html needs `<script src="../three_shared.js"></script>` before game.js.
+
+## Look-alikes
+- A generic platformer drifts into a famous one: question-mark blocks, green pipes, mushroom power-up, castle. Use our own set (star chest, palm trunk, date, temple gate).
+- The owner judged «فيزمان» reworked enough (2026-12-30): leave its look unless he asks.
+
+## App side
+- A new game: lib/games/web_games entry, data_reset key, pubspec assets, a fun page card, fun_sections list and emoji, test/games_choice_test.dart.
+- In a scrolling card grid, `ensureVisible` before tapping in a test.
+
+## Harness
+- Screenshot scripts live in D:\dev-work\audit (CDP helper ../cdp/cdp.mjs, assets served from the worktree).

@@ -300,13 +300,39 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
     }
   }
 
-  /// A PIN nobody knows (a child made it) must not lock the parents out: a harder sum than a child can do, then a new PIN.
+  /// A PIN nobody knows must not lock the parents out, and a child must not be able to replace it: after the grown-up
+  /// question a day has to pass (see [ParentSettings.pinResetWait]) before a new PIN can be made.
   Future<void> _forgot() async {
+    final left = await ParentSettings.instance.pinResetLeft();
+    if (!mounted) return;
+    if (left != null && left > Duration.zero) return _say(_waitText(left));
     final now = DateTime.now();
     final ok = await askParentQuestion(context, a: 13 + now.second % 7, b: 6 + now.millisecond % 4, purposeAr: 'لعمل رمز جديد', purposeEn: 'to make a new PIN');
     if (!ok || !mounted) return;
+    if (left == null) {
+      await ParentSettings.instance.askPinReset();
+      if (mounted) await _say(_waitText(ParentSettings.pinResetWait));
+      return;
+    }
     Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const PinSetupScreen()));
   }
+
+  String _waitText(Duration left) {
+    final hours = (left.inMinutes / 60).ceil().clamp(1, 24);
+    return tr2(
+      'طلب رمز جديد اتسجل. للأمان، افتح «نسيت الرمز؟» تاني بعد $hours ساعة. لو افتكرت الرمز ودخلته قبلها الطلب بيتلغي.',
+      'Your request for a new PIN is saved. For safety, open “Forgot the PIN?” again in $hours hours. Entering the right PIN before then cancels the request.',
+    );
+  }
+
+  Future<void> _say(String text) => showDialog<void>(
+        context: context,
+        builder: (c) => AlertDialog(
+          scrollable: true,
+          content: Text(text, key: const ValueKey('pin_reset_wait')),
+          actions: [TextButton(onPressed: () => Navigator.pop(c), child: Text(tr2('تمام', 'OK')))],
+        ),
+      );
 
   Future<void> _submit() async {
     if (_pin.text.length != 4) return;

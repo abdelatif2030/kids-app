@@ -151,6 +151,11 @@ export function buildWorld(renderer, scene, journey, { lite }) {
       for (let y = -2; y > -depth; y -= 3.2) braces.push([p.x, y, p.z, 3.6 - y * 0.07, 0.18, 0.18, p.a, 1]);
       if (look.falling) caps.push([p.x, -0.17, p.z, 2.95, 0.07, 0.34, p.a, 1]);
     }
+    // snow lying on the sleeper ends and between the rails, uneven like the film
+    if (look.falling) {
+      for (const off of [-1.08, 1.08]) { const q = side(s, off); caps.push([q.x, 0.02, q.z, 0.3 + rnd(s, off + 7) * 0.18, 0.07, 0.46, q.a, 1]); }
+      if (rnd(s, 11) < 0.7) caps.push([p.x, 0.01, p.z, 0.5 + rnd(s, 12) * 0.8, 0.04, 0.3, p.a, 1]);
+    }
   }
   scatter(scene, box, wood, posts, cells, false);
   scatter(scene, box, wood, braces, cells, false);
@@ -223,13 +228,13 @@ export function buildWorld(renderer, scene, journey, { lite }) {
     const b = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.2), new THREE.MeshBasicMaterial({ map: sign('خط النهاية'), side: THREE.DoubleSide })); b.position.y = 5.6; b.rotation.y = Math.PI; g.add(b);
   }
   // falling snow
-  const count = Math.round(look.falling * (lite ? 0.45 : 1));
+  const count = Math.round(look.falling * (lite ? 0.6 : 1.8)); // a driving storm, lighter on phones
   let flakes = null;
   if (count) {
     const P = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) P.set([(rnd(i, 1) - 0.5) * 60, rnd(i, 2) * 26 - 4, (rnd(i, 3) - 0.5) * 60], i * 3);
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(P, 3));
-    flakes = new THREE.Points(g, new THREE.PointsMaterial({ map: softTexture(false), size: look.wind ? 0.24 : 0.18, transparent: true, depthWrite: false, color: 0xffffff }));
+    flakes = new THREE.Points(g, new THREE.PointsMaterial({ map: softTexture(false), size: look.wind ? 0.3 : 0.22, transparent: true, depthWrite: false, color: 0xffffff }));
     flakes.frustumCulled = false; flakes.userData.keep = true; scene.add(flakes);
   }
   let last = 0;
@@ -243,7 +248,8 @@ export function buildWorld(renderer, scene, journey, { lite }) {
       if (flakes) {
         const P = flakes.geometry.attributes.position;
         for (let i = 0; i < P.count; i++) {
-          let y = P.getY(i) - dt * (look.wind ? 3.5 : 1.8), x = P.getX(i) + dt * (look.wind ? 11 : 0.6);
+          const gust = 1 + 0.45 * Math.sin(time * 0.7 + (i % 7));
+          let y = P.getY(i) - dt * (look.wind ? 4 : 2.2), x = P.getX(i) + dt * (look.wind ? 14 : 2.4) * gust;
           if (y < -4) y += 26; if (x > 30) x -= 60;
           P.setY(i, y); P.setX(i, x);
         }

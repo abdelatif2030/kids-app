@@ -93,4 +93,35 @@ void main() {
     expect(find.text('إنشاء رمز سري للوالدين'), findsNothing);
     expect(await tester.runAsync(() => ParentSettings.instance.verifyPin('1111')), isTrue);
   });
+
+  testWidgets('a forgotten PIN: the right sum only starts a day of waiting; nothing opens yet', (tester) async {
+    await tester.runAsync(() => ParentSettings.instance.setPin('1111'));
+    await tester.pumpWidget(_app(const PinEntryScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pin_forgot')));
+    await tester.pumpAndSettle();
+    final sum = tester.widget<Text>(find.textContaining('×')).data!;
+    final n = RegExp(r'(\d+) × (\d+)').firstMatch(sum)!;
+    await tester.enterText(find.byKey(const ValueKey('parent_answer')), '${int.parse(n[1]!) * int.parse(n[2]!)}');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('pin_reset_wait')), findsOneWidget);
+    expect(find.text('إنشاء رمز سري للوالدين'), findsNothing);
+    expect(await tester.runAsync(ParentSettings.instance.pinResetLeft), isNotNull);
+  });
+
+  test('a new PIN can be made only a day after asking, and the right PIN cancels the request', () async {
+    final s = ParentSettings.instance;
+    await s.setPin('1111');
+    expect(await s.pinResetLeft(), isNull);
+    final asked = DateTime(2026, 12, 30, 10);
+    await s.askPinReset(now: asked);
+    expect(await s.pinResetLeft(now: asked.add(const Duration(hours: 23))), const Duration(hours: 1));
+    expect(await s.pinResetLeft(now: asked.add(const Duration(hours: 25))), Duration.zero);
+    expect(await s.pinResetLeft(now: asked.subtract(const Duration(days: 2))), ParentSettings.pinResetWait);
+    expect(await s.verifyPin('2222'), isFalse);
+    expect(await s.pinResetLeft(), isNotNull);
+    expect(await s.verifyPin('1111'), isTrue);
+    expect(await s.pinResetLeft(), isNull);
+  });
 }

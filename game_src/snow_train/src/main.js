@@ -109,7 +109,7 @@ class Game {
     this.train = makeTrain({ cars: 4 });
     for (const c of this.train.cars) this.scene.add(c);
     const soft = softTexture(true);
-    this.smoke = makePuffs(this.scene, this.lite ? 90 : 170, soft);
+    this.smoke = makePuffs(this.scene, this.lite ? 140 : 280, soft);
     this.burst = makePuffs(this.scene, this.lite ? 60 : 120, soft);
     this.lampGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: softTexture(false), color: 0xffd080, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, opacity: 0.75 }));
     this.lampGlow.scale.setScalar(1.3); this.lampGlow.position.set(0, 2.42, 2.8); this.train.cars[0].add(this.lampGlow);
@@ -255,9 +255,9 @@ class Game {
     const puffing = this.sound.chuff(s.v, dt);
     this.puffT = (this.puffT || 0) - dt;
     if (puffing || this.puffT <= 0) {
-      this.puffT = s.v > 0.5 ? 0.09 : 0.35;
+      this.puffT = s.v > 0.5 ? 0.055 : 0.25;
       const top = engine.localToWorld(new THREE.Vector3(0, 3.55, 1.9));
-      this.smoke.spawn(top.x, top.y, top.z, (Math.random() - 0.5) * 0.5 + (this.world.look.wind ? 4 : 0.4), 2.6 + Math.random(), (Math.random() - 0.5) * 0.5, 2.6, puffing ? 1.0 : 0.6, puffing ? 4.2 : 2.4, this.world.look.stars ? 0x8a94b0 : 0xe8dcd8, 0.85);
+      this.smoke.spawn(top.x, top.y, top.z, (Math.random() - 0.5) * 1.1 + (this.world.look.wind ? 4 : 0.4), 2.8 + Math.random() * 1.4, (Math.random() - 0.5) * 1.1, 3.4, puffing ? 1.3 : 0.7, puffing ? 6.2 : 3.2, this.world.look.stars ? 0x8a94b0 : 0xe8dcd8, 0.85);
     }
     if (s.v > 1 && Math.random() < 0.4) for (const side of [-1, 1]) { const w = engine.localToWorld(new THREE.Vector3(side * 1.1, 0.6, 1.7)); this.smoke.spawn(w.x, w.y, w.z, side * 1.4, 0.3, 0, 0.8, 0.3, 1.5, 0xffffff, 0.5); }
     this.smoke.update(dt); this.burst.update(dt);

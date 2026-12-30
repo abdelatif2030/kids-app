@@ -1,23 +1,23 @@
 # Learning content inventory
 
-Made by `node tools/content_inventory.mjs` on 2026-12-25 (branch feature/rehlaty). Do not edit by hand.
+Made by `node tools/content_inventory.mjs` on 2026-12-30 (branch work/stories-1225). Do not edit by hand.
 
 ## Dictionary
 
-Hand-made bank: 3012 words in 96 categories, 1523 phrases.
+Hand-made bank: 3012 words in 96 categories, 1556 phrases.
 
 | Different texts | ar | en | de | fr | it | zh |
 |---|---|---|---|---|---|---|
-| Dictionary words | 2972 | 3012 | 2975 | 2978 | 2978 | 2972 |
-| Dictionary phrases | 1523 | 1523 | 1522 | 1522 | 1523 | 1521 |
-| Dictionary example sentences | - | 1934 | 1921 | 1918 | 1919 | 1918 |
+| Dictionary words | 2971 | 3012 | 2975 | 2977 | 2977 | 2971 |
+| Dictionary phrases | 1556 | 1556 | 1551 | 1551 | 1555 | 1548 |
+| Dictionary example sentences | - | 1934 | 1920 | 1917 | 1918 | 1915 |
 
-Big open dictionary (unreviewed, downloaded on demand, docs/DICTIONARY_SOURCES.md): 16185 entries (15922 Wiktionary, 263 CC-CEDICT), 1262 files, 11.9 MB, built 2026-12-25.
+Big open dictionary (unreviewed, downloaded on demand, docs/DICTIONARY_SOURCES.md): 16835 entries (16580 Wiktionary, 255 CC-CEDICT), 1287 files, 13.5 MB, built 2026-12-25.
 
 | Big dictionary | en | Arabic (standard) | Arabic (Egyptian) | de | fr | it | zh | pinyin |
 |---|---|---|---|---|---|---|---|---|
-| Entries with the language | 16185 | 16073 | 2192 | 15253 | 15184 | 13203 | 12883 | 12690 |
-| Different words | 14624 | 12498 | 1790 | 13730 | 13385 | 11838 | 11377 | 10982 |
+| Entries with the language | 16835 | 16711 | 1988 | 15212 | 15129 | 13012 | 12932 | 12733 |
+| Different words | 15310 | 13019 | 1666 | 13720 | 13383 | 11714 | 11440 | 11042 |
 
 ## Learning worlds, examples and situations
 
@@ -25,7 +25,7 @@ Big open dictionary (unreviewed, downloaded on demand, docs/DICTIONARY_SOURCES.m
 
 | Different texts | ar | en | de | fr | it | zh |
 |---|---|---|---|---|---|---|
-| Learning world words | 1370 | 1441 | 1430 | 1433 | 1434 | 703 |
+| Learning world words | 1369 | 1441 | 1431 | 1433 | 1434 | 703 |
 | Learning world example sentences | 3552 | 3603 | 3559 | 3554 | 3537 | - |
 | Situation phrases | 372 | 377 | 378 | 379 | 376 | - |
 
@@ -42,16 +42,16 @@ Clips listed in assets/games/learn_voice/manifest.js (slow copies not counted):
 
 | ar | en | de | fr | it | zh |
 |---|---|---|---|---|---|
-| 9544 | 7345 | 7169 | 7213 | 6828 | 1377 |
+| 19652 | 8701 | 13695 | 13723 | 8113 | 2866 |
 
 Recorded / needed, by kind of text (a text without its clip is silent; nothing is read by the device voice):
 
 |  | ar | en | de | fr | it | zh |
 |---|---|---|---|---|---|---|
-| Dictionary words | 97 / 2972 | 34 / 3012 | 141 / 2975 | 141 / 2978 | 130 / 2978 | 62 / 2972 |
-| Dictionary phrases | 62 / 1523 | 96 / 1523 | 100 / 1522 | 95 / 1522 | 106 / 1523 | 6 / 1521 |
-| Dictionary example sentences | - | 3 / 1934 | 9 / 1921 | 9 / 1918 | 6 / 1919 | 15 / 1918 |
-| Learning world words | 1368 / 1370 | 1441 / 1441 | 1430 / 1430 | 1433 / 1433 | 1434 / 1434 | 703 / 703 |
+| Dictionary words | 2971 / 2971 | 871 / 3012 | 2975 / 2975 | 2977 / 2977 | 952 / 2977 | 915 / 2971 |
+| Dictionary phrases | 1556 / 1556 | 225 / 1556 | 1551 / 1551 | 1551 / 1551 | 230 / 1555 | 133 / 1548 |
+| Dictionary example sentences | - | 5 / 1934 | 1920 / 1920 | 1917 / 1917 | 14 / 1918 | 42 / 1915 |
+| Learning world words | 1369 / 1369 | 1441 / 1441 | 1431 / 1431 | 1433 / 1433 | 1434 / 1434 | 703 / 703 |
 | Learning world example sentences | 3552 / 3552 | 3603 / 3603 | 3559 / 3559 | 3554 / 3554 | 3537 / 3537 | - |
 | Situation phrases | 372 / 372 | 377 / 377 | 378 / 378 | 379 / 379 | 376 / 376 | - |
 
@@ -59,7 +59,7 @@ Missing clips in total (each text counted once per language):
 
 | ar | en | de | fr | it | zh |
 |---|---|---|---|---|---|
-| 4334 | 6335 | 6164 | 6172 | 6176 | 6325 |
+| 0 | 5399 | 0 | 0 | 5252 | 5343 |
 
 The big open dictionary has no clips of its own and is not counted above.
 
@@ -81,7 +81,7 @@ The big open dictionary has no clips of its own and is not counted above.
 | Letter fishing | 28 letters, endless rounds |
 | Maze, sorting, treasure hunt, pattern, counting | endless rounds made by the game (no level list) |
 
-Fun games (web games in lib/games/web_games): 62.
+Fun games (web games in lib/games/web_games): 65.
 
 ## Stories
 

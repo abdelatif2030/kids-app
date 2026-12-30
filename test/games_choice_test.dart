@@ -176,6 +176,9 @@ void main() {
       await t.tap(find.byKey(const ValueKey('fun_more2')));
       await t.pumpAndSettle();
       expect(find.byType(FunGamesMore2Screen), findsOneWidget);
+      // the middle of the screen: at an edge a card can sit under the page's floating buttons
+      await Scrollable.ensureVisible(t.element(find.byKey(ValueKey(key))), alignment: 0.5);
+      await t.pumpAndSettle();
       await t.tap(find.byKey(ValueKey(key)));
       await t.pumpAndSettle();
       expect(t.widget<WebGameScreen>(find.byType(WebGameScreen)).game.id, game.id);

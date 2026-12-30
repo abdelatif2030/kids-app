@@ -588,7 +588,7 @@ class Game {
     g.strokeStyle = mix('#7fd0ff', '#ff8a3a', k); g.lineWidth = pm * 0.3;
     g.beginPath(); g.arc(x, y, R * 1.2, -Math.PI / 2, -Math.PI / 2 + k * 6.283); g.stroke();
     // little sign with the spring symbol
-    if (this.mode === 'play') this._txt('♨️', x, y + R * 1.55 + pm * 0.4, pm * 1.1, '#fff', 'rgba(30,60,90,.7)');
+    if (this.mode === 'play') this._txt('♨️', x, y + R * 1.15, pm * 1.1, '#fff', 'rgba(30,60,90,.7)');
   }
 
   _pad(g, c) {

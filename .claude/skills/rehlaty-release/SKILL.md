@@ -46,4 +46,9 @@ No new package without the owner's approval; no secrets in the repository (it is
 
 ## Sync and PIN traps (2026-12-28)
 - A missing cloud copy after a device had synced means the parent erased it elsewhere, never «children deleted»: switch sync off on this device and keep its data (test/sync_test.dart).
-- Every lock needs a way back: the parent PIN page has «نسيت الرمز؟» (harder sum, then a new PIN), so a child cannot lock the parents out.
+- Every lock needs a way back, but the way back must not be a quiz: a child solved the sum and replaced the PIN. «نسيت الرمز؟» now starts a 24-hour wait, cancelled by entering the right PIN (test/pin_gate_test.dart).
+
+## Tests (2026-12-30)
+- Run one `flutter test` at a time: a second one waits on the tool lock and both look hung while the log shows only «Got dependencies!».
+- Read the full log with `grep -a` for «[E]» before pushing; a tail can hide failures.
+- Lessons about games go to the rehlaty-games skill.

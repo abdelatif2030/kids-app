@@ -1,6 +1,6 @@
 // «عالم القفز» — Hop World. Entry: window.HopWorld.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// A classic side-scrolling platformer with an original hero: run, jump over pits and pipes, bump question blocks, grab the
+// A classic side-scrolling platformer with an original hero: run, jump over pits and palm trunks, bump star chests, grab the
 // power-up, stomp bugs, reach the flag. 16 levels in 8 worlds. Canvas 2D, all art and sound made in code.
 import { World, LEVELS, WORLDS, worldName, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
@@ -14,8 +14,8 @@ const S = {
   title: ['نطّات النيل', 'Nile Hops'], sub: ['اختار المستوى', 'Pick a level'], exit: ['خروج', 'Exit'], menu: ['المستويات', 'Levels'],
   again: ['من الأول', 'Try again'], next: ['المستوى الجاي', 'Next level'], resume: ['كمّل', 'Resume'], pausedT: ['استراحة', 'Paused'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], hint1: ['اجري يمين وانط فوق الحفر!', 'Run right and jump over the pits!'],
-  hintMush: ['خد الفطرة! 💜', 'Grab the mushroom! 💜'], hintCp: ['علامة حفظ ✔', 'Checkpoint ✔'], hintBig: ['كبرت! 💪', 'You grew! 💪'],
-  win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], wonText: ['وصلت للقلعة!', 'You reached the castle!'],
+  hintMush: ['خد البلحة! 🌴', 'Grab the date! 🌴'], hintCp: ['علامة حفظ ✔', 'Checkpoint ✔'], hintBig: ['كبرت! 💪', 'You grew! 💪'],
+  win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], wonText: ['وصلت للمعبد!', 'You reached the temple!'],
   lostT: ['حاول تاني!', 'Try again!'], lostText: ['خلصت المحاولات، بس مفيش مشكلة', 'Out of tries, but that is fine'],
   w0: ['التلال', 'Hills'], w1: ['الكهف', 'Cave'], w2: ['الصحراء', 'Desert'], w3: ['الثلج', 'Snow'],
   jump: ['قفز', 'Jump'], left: ['شمال', 'Left'], right: ['يمين', 'Right'], mute: ['الصوت', 'Sound'], coins: ['عملات', 'Coins'],

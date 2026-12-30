@@ -1,6 +1,6 @@
 // «فيزمان» — Fizz Man. Entry: window.FizzRunner.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// A 3D endless runner in the spirit of the classic soda-hero arcade game, with an ORIGINAL blue-and-silver hero (no real brands).
+// A 3D endless runner with our own original hero (no real brands).
 // Run down 7 different streets: switch lanes, jump, slide, dodge cars and trucks, collect cans, grab magnets, shields and stars, do ramp
 // stunts. Menu, level select with stars, high scores, missions and achievements, pause, sound switch, game over and restart.
 // Keyboard (arrows/WASD/space) and touch (swipes). three.js, art and sound made in code. No network, no ads, no tracking.
