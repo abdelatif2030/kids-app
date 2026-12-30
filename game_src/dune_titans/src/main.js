@@ -581,7 +581,7 @@ class Game {
       steer: h('div', { class: 'mr-steer' }, h('i')),
       lights: h('div', { class: 'mr-lights' }, [0, 1, 2, 3, 4].map(() => h('i'))),
       tag: h('div', { class: 'mr-tag' }),
-      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex]), h('small', { dir: 'ltr', style: 'display:block;font-size:60%;line-height:1.4;opacity:.9;font-weight:700;color:#fff' }, getLang() === 'en' ? ROUNDS[this.roundIndex].ar : ROUNDS[this.roundIndex].en)), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}`), h('i')),
+      title: h('div', { class: 'mr-titlecard' }, h('b', {}, name(ROUNDS[this.roundIndex]), h('small', { dir: 'ltr', style: 'display:block;text-align:center;font-size:60%;line-height:1.4;opacity:.9;font-weight:700;color:#fff' }, getLang() === 'en' ? ROUNDS[this.roundIndex].ar : ROUNDS[this.roundIndex].en)), h('span', {}, `${t('round')} ${num(ROUNDS[this.roundIndex].id)} · ${ROUNDS[this.roundIndex].sunset ? t('evening') : t('morning')}`), h('i')),
     };
     this.mmCtx = mini.getContext('2d');
     const b = this.hud.brake;
