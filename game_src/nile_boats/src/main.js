@@ -103,6 +103,8 @@ class Game {
 .nb-dot{width:calc(var(--u)*8);height:calc(var(--u)*8);min-width:34px;min-height:34px;border-radius:50%;border:calc(var(--u)*.5) solid rgba(255,255,255,.4);padding:0;cursor:pointer}
 .nb-dot.on{border-color:#fff;transform:scale(1.18)}
 .nb-root .nb-dim.see{background:linear-gradient(180deg,rgba(5,20,15,0) 30%,rgba(5,20,15,.55));align-items:flex-end}
+/* a phone held sideways: the whole menu, start button included, fits without scrolling */
+@media (orientation:landscape) and (max-height:520px){.nb-root{--u:min(.82vmin,6px)}.nb-root .nb-card{width:min(94%,780px);max-width:94%;gap:4px;padding-block:8px}.nb-root .nb-lvs{grid-template-columns:repeat(auto-fit,minmax(56px,1fr));width:100%}.nb-root .nb-car{min-height:34px;padding:2px 0}.nb-root .nb-dot{width:28px;height:28px;min-width:28px;min-height:28px}.nb-root .nb-lv{min-height:0;height:64px}.nb-root .nb-btn{min-height:40px;padding-block:4px}}
 `), this.canvas, this.layer);
     el.append(this.root);
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !this.lite, powerPreference: 'high-performance' });

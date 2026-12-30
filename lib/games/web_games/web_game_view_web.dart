@@ -72,6 +72,35 @@ class _WebGameViewState extends State<WebGameView> {
     'splash_race', 'summit_rush', 'sunset_highway', 'zombie_rooftop',
   };
 
+  /// Games whose menus stand in front of their painted picture (their index.html loads menubg.js).
+  static const _postered = {
+    'air_race', 'alien_sky', 'ball_scoop', 'barrel_knights', 'card_battle', 'carnival_race', 'castaway_raft', 'cloud_dash',
+    'coastal_drive', 'deep_sea', 'dino_grow', 'dune_titans', 'fizz_runner', 'fox_family', 'frost_coil', 'gem_quarry', 'golden_tail',
+    'gum_ball', 'gummy_squad', 'hamster_warrior', 'happy_farm', 'hero_tower', 'hop_world', 'hot_spring', 'hungry_frog', 'ice_rink',
+    'jungle_adventure', 'marble_dozer', 'mars_farm', 'moto_race', 'mud_trail', 'nile_boats', 'nutmeg_rush', 'ocean_defense', 'pin_puzzle',
+    'pumpkin_pie', 'rain_circuit', 'rhino_summit', 'rhythm', 'rug_cleaning', 'sky_ace', 'sky_capy', 'snow_train', 'space_store',
+    'splash_race', 'summit_rush', 'sunset_highway', 'sweet_tray', 'temple_army', 'tomb_puzzle', 'trick_or_treat', 'viking_sling',
+    'winter_camp', 'zombie_rooftop',
+  };
+
+  /// The same shared scripts a game's own page loads: one look for the corner buttons, and the menu pictures.
+  /// Nothing waits for them: a game plays without them.
+  void _addShared() {
+    for (final name in ['shared_controls', 'menubg']) {
+      if (_doc.callMethod<JSObject?>('getElementById'.toJS, '$name-js'.toJS) != null) continue;
+      final s = _doc.callMethod<JSObject>('createElement'.toJS, 'script'.toJS);
+      s.setProperty('id'.toJS, '$name-js'.toJS);
+      s.setProperty('src'.toJS, ui_web.assetManager.getAssetUrl('assets/games/$name.js').toJS);
+      _doc.getProperty<JSObject>('head'.toJS).callMethod<JSAny?>('append'.toJS, s);
+    }
+  }
+
+  void _addMenuPicture(JSObject div, String base) {
+    final folder = widget.game.folder;
+    if (!_postered.contains(folder) || !globalContext.has('rkMenuBg')) return;
+    globalContext.callMethod<JSAny?>('rkMenuBg'.toJS, div, base.toJS, folder.toJS);
+  }
+
   void _addSkin() {
     final folder = widget.game.folder;
     if (!_skinned.contains(folder) || _doc.callMethod<JSObject?>('getElementById'.toJS, '$folder-css'.toJS) != null) return;
@@ -84,6 +113,7 @@ class _WebGameViewState extends State<WebGameView> {
 
   void _whenLoaded(void Function() then) {
     _addSkin();
+    _addShared();
     if (_sharedThree.contains(widget.game.folder) && !globalContext.has('__THREE__')) {
       final existing = _doc.callMethod<JSObject?>('getElementById'.toJS, 'three-shared-js'.toJS);
       final s = existing ?? _doc.callMethod<JSObject>('createElement'.toJS, 'script'.toJS);
@@ -134,6 +164,7 @@ class _WebGameViewState extends State<WebGameView> {
       if (!_disposed) widget.onMessage(jsonEncode(dart));
     }).toJS;
     _handle = api.callMethod<JSObject>('start'.toJS, div, config, post);
+    _addMenuPicture(div, base);
     // tell the screen as soon as the game has put its first button (its menu) on the page, so the loading poster goes away at once
     var ticks = 0;
     Timer.periodic(const Duration(milliseconds: 60), (t) {

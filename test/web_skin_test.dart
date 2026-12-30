@@ -31,4 +31,16 @@ void main() {
       expect(listed, contains("'$folder'"), reason: '$folder needs three_shared.js');
     }
   });
+
+  test('every game whose page loads menubg.js shows its menu picture on the web too', () {
+    final view = File('lib/games/web_games/web_game_view_web.dart').readAsStringSync();
+    final list = view.substring(view.indexOf('_postered = {'));
+    final listed = list.substring(0, list.indexOf('};'));
+    for (final dir in Directory('assets/games').listSync().whereType<Directory>()) {
+      final page = File('${dir.path}/index.html');
+      final folder = dir.uri.pathSegments.lastWhere((p) => p.isNotEmpty);
+      final wanted = page.existsSync() && page.readAsStringSync().contains('menubg.js');
+      expect(listed.contains("'$folder'"), wanted, reason: folder);
+    }
+  });
 }

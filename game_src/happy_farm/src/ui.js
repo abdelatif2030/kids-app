@@ -47,7 +47,8 @@ export const CSS = `
 .hf-land .hf-top .hf-sign{font-size:calc(var(--u)*3.4);white-space:nowrap}
 .hf-land .hf-round{width:calc(var(--u)*10);height:calc(var(--u)*10)}
 .hf-land .hf-map{grid-template-columns:repeat(8,calc(var(--u)*14))}
-.hf-land .hf-map .hf-node{width:calc(var(--u)*14);height:calc(var(--u)*14);font-size:calc(var(--u)*5.4)}
+.hf-land .hf-map .hf-node{width:calc(var(--u)*13);height:calc(var(--u)*13);font-size:calc(var(--u)*5)}
+.hf-land .hf-next{margin-top:calc(var(--u)*3);flex-direction:row;gap:calc(var(--u)*2)}
 .hf-sign{display:flex;flex-direction:column;align-items:center;line-height:1.2}
 .hf-sign small{font-size:calc(var(--u)*3);font-weight:900;white-space:nowrap}
 .hf-sign small.en{font-size:calc(var(--u)*2.6);color:#fff3d0}
