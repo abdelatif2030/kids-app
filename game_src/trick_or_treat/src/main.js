@@ -132,7 +132,7 @@ class Game {
       const open = i <= this.save.unlocked; const st = this.save.stars[i] || 0;
       grid.append(h('button', { class: `tt-lv ${open ? '' : 'lock'}`, onclick: () => { if (open) { this.sound.play('tap'); this.startLevel(i); } } }, h('i', {}, open ? ['🎃', '🌫️', '🏰', '🌾', '🍬', '🏮', '🎆'][i - 1] : '🔒'), h('span', {}, I.num(i)), h('b', {}, '★'.repeat(st) + '☆'.repeat(open ? 3 - st : 0))));
     }
-    this.layer.append(this.card(h('div', { class: 'tt-title' }, I.t('levels')), grid, h('div', { class: 'tt-small' }, NAMES.map((n, i) => `${I.num(i + 1)} ${n[I.getLang() === 'en' ? 1 : 0]}`).join(' · ')), this.btn(I.t('back'), () => this.showMenu(), 'dark')));
+    this.layer.append(this.card(h('div', { class: 'tt-title' }, I.t('levels')), grid, h('div', { class: 'tt-small' }, ...NAMES.map((n, i) => h('span', { style: 'display:inline-block;margin:0 8px 4px;vertical-align:top' }, h('b', {}, I.num(i + 1)), ' ', h('span', {}, n[I.getLang() === 'en' ? 1 : 0])))), this.btn(I.t('back'), () => this.showMenu(), 'dark')));
     this._soundPill();
   }
   showShop() {

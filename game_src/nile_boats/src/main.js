@@ -214,12 +214,12 @@ class Game {
         h('div', { class: 'nb-small' }, t('car')),
         h('div', { class: 'nb-cars' }, BOATS.map((c, i) => h('button', { class: `nb-car${this.save.car === i ? ' on' : ''}`, onclick: () => pick({ car: i }) }, name(c)))),
         h('div', { class: 'nb-dots' }, PAINTS.map((c, i) => h('button', { class: `nb-dot${this.save.paint === i ? ' on' : ''}`, style: `background:${hex(c)}`, 'aria-label': `colour ${i + 1}`, onclick: () => pick({ paint: i }) }))),
+        h('div', { class: 'nb-next' }, h('b', {}, name(LEVELS[this.level])), h('small', { dir: 'ltr' }, getLang() === 'en' ? LEVELS[this.level].ar : LEVELS[this.level].en)),
         h('div', { class: 'nb-lvs' }, LEVELS.map((l, i) => {
           const locked = i >= this.save.unlocked;
           return h('button', { class: `nb-lv${locked ? ' lock' : ''}`, style: card(LOOKS[i], i === this.level), disabled: locked, onclick: () => { this.level = i; this.showMenu(); } },
             h('i', {}, locked ? '🔒' : num(i + 1)), name(l), h('span', {}, '★'.repeat(this.save.stars[l.id]) || '·'));
         })),
-        h('div', { class: 'nb-next' }, h('b', {}, name(LEVELS[this.level])), h('small', { dir: 'ltr' }, getLang() === 'en' ? LEVELS[this.level].ar : LEVELS[this.level].en)),
         h('button', { class: 'nb-btn', onclick: () => this.start(this.level) }, t('play')))),
     );
   }
