@@ -150,7 +150,7 @@ export function buildStreet(renderer, scene, id, { lite }) {
       return std({ map: f.map, roughness: 0.85, ...(f.glow ? { emissiveMap: f.glow, emissive: 0xffffff, emissiveIntensity: look.lit ?? 1.1 } : {}) });
     });
     const front = new THREE.PlaneGeometry(1, 1);
-    const crest = new THREE.ConeGeometry(0.5, 1, 4);
+    const crest = { tip: new THREE.ConeGeometry(0.5, 1, 4), beam: new THREE.CylinderGeometry(0.5, 0.5, 1, 8), dish: new THREE.SphereGeometry(0.5, 16, 8, 0, Math.PI * 2, 0, Math.PI * 0.42), fruit: new THREE.SphereGeometry(0.5, 8, 6) };
     for (const d of [-1, 1]) {
       if (look.sea && d === 1) continue; // that side is the sea
       let z = 0, i = 0;
@@ -165,12 +165,52 @@ export function buildStreet(renderer, scene, id, { lite }) {
         const face = put(front, faces[v], x - d * 0.02, hgt / 2, z + w / 2, w - 0.12, hgt, 1, -d * Math.PI / 2);
         face.receiveShadow = true;
         put(box, mat(look.trim, 0.8), x + d * 0.1, hgt + 0.15, z + w / 2, 0.5, 0.3, w);
-        for (let k = 0.6; k < w - 0.4; k += 1.3) look.mud ? put(crest, body, x + d * 0.15, hgt + 0.75, z + k, 0.8, 1, 1.1, Math.PI / 4) : put(box, body, x + d * 0.15, hgt + 0.6, z + k, 0.45, 0.7, 0.6); // the roof edge
+        for (let k = 0.6; k < w - 0.4; k += 1.3) look.mud ? put(crest.tip, body, x + d * 0.15, hgt + 0.75, z + k, 0.8, 1, 1.1, Math.PI / 4) : put(box, body, x + d * 0.15, hgt + 0.6, z + k, 0.45, 0.7, 0.6); // the roof edge
         if (i % 3 === 1) { // a balcony with washing
           put(box, mat(look.trim, 0.8), x - d * 0.55, hgt * 0.55, z + w / 2, 1.1, 0.16, w * 0.55);
           for (let k = 0; k < 4; k++) put(box, mat([0xe85a4a, 0x4a8ae8, 0xf4f0e0, 0x5ab870][k], 0.9), x - d * 1.05, hgt * 0.55 - 0.45, z + w * 0.3 + k * w * 0.13, 0.04, 0.8, w * 0.1);
         }
         if (i % 2 === 0) put(box, mat(0x9aa0a8, 0.4, { metalness: 0.6 }), x + d * 1.5, hgt + 1.0, z + w * 0.7, 1.2, 1.6, 1.2); // a water tank
+        // things that stand out of the wall, so it is a house and not a picture of one
+        const zc = z + w / 2, wide = w - 0.12, wall = x - d * 0.1;
+        const stone = mat(look.mud ? 0xe0b080 : 0xe8e0d0, 0.85), wood = mat(look.trim, 0.8);
+        const cols = [-0.33, 0, 0.33], rows = look.mud ? [73, 201] : (v % 2 ? [54, 146] : [54, 146, 238]);
+        for (const px of rows) for (const c of cols) {
+          const wy = hgt * (1 - px / 384), wz = zc + c * wide, hh = hgt * (look.mud ? 46 : 62) / 768, hw = wide * (look.mud ? 0.085 : 0.105);
+          put(box, stone, wall, wy - hh - 0.06, wz, 0.32, 0.1, hw * 2 + 0.18); // sill
+          put(box, wood, wall, wy + hh + 0.07, wz, 0.24, 0.13, hw * 2 + 0.14); // lintel
+          for (const e of [-1, 1]) put(box, wood, wall, wy, wz + e * (hw + 0.04), 0.16, hh * 2, 0.08);
+          if (rnd(i * 7 + px, c * 9 + d) < 0.16) { put(box, mat(0xd8dce0, 0.5), x - d * 0.3, wy - hh - 0.4, wz, 0.45, 0.45, 0.8); put(box, mat(0x3a3e46, 0.6), x - d * 0.54, wy - hh - 0.4, wz, 0.02, 0.3, 0.55); }
+        }
+        if (v % 2 && !look.mud) { // a striped awning over the shop, with goods under it
+          const ay = hgt * 0.215, cloth = [0xd8342a, 0x1a8a7a, 0xe8a018, 0x2a5ab8][v % 4];
+          for (let k = 0; k < 9; k++) {
+            const az = zc + (k - 4) * wide * 0.098;
+            put(box, mat(k % 2 ? 0xf4ece0 : cloth, 0.9), x - d * 0.75, ay, az, 1.6, 0.07, wide * 0.098).rotation.z = d * 0.36;
+            put(box, mat(k % 2 ? 0xf4ece0 : cloth, 0.9), x - d * 1.5, ay - 0.42, az, 0.05, 0.26, wide * 0.09);
+          }
+          for (let k = 0; k < 3; k++) {
+            const sz = zc + (k - 1) * wide * 0.26;
+            put(box, mat(0x8a5a30, 0.9), x - d * 0.75, 0.35, sz, 0.8, 0.5, wide * 0.2);
+            for (let n = 0; n < 6; n++) put(crest.fruit, mat([0xf08020, 0xd8d030, 0x58a838, 0xc83050][(k + i) % 4], 0.6), x - d * 0.75 + d * ((n % 2) - 0.5) * 0.34, 0.72, sz + ((n >> 1) - 1) * wide * 0.055, 0.26, 0.26, 0.26);
+          }
+        }
+        if (look.mud) {
+          for (let k = 0.7; k < w - 0.5; k += 1.15) put(crest.beam, mat(0x5a3418, 0.95), x - d * 0.25, hgt - 0.75, z + k, 0.2, 0.75, 0.2).rotation.z = Math.PI / 2; // roof timbers
+          if (i % 3 === 0) { // a wooden lattice bay window
+            const by = hgt * 0.66;
+            put(box, wood, x - d * 0.4, by, zc, 0.6, 1.7, 1.9);
+            for (let k = -3; k <= 3; k++) put(box, mat(0x9a5a2c, 0.8), x - d * 0.72, by, zc + k * 0.27, 0.04, 1.55, 0.06);
+            for (let k = -2; k <= 2; k++) put(box, mat(0x9a5a2c, 0.8), x - d * 0.73, by + k * 0.33, zc, 0.04, 0.06, 1.75);
+            put(box, mat(0x5a2c12, 0.8), x - d * 0.45, by + 0.95, zc, 0.85, 0.18, 2.1);
+          }
+        }
+        if (i % 3 === 2) { // a satellite dish on the roof
+          put(box, mat(0x6a6e78, 0.5), x + d * 0.6, hgt + 0.55, z + w * 0.35, 0.08, 1.1, 0.08);
+          put(crest.dish, mat(0xe4e6ea, 0.4, { side: THREE.DoubleSide }), x + d * 0.5, hgt + 1.15, z + w * 0.35, 1.2, 0.5, 1.2).rotation.z = d * 1.1;
+        }
+        put(crest.beam, mat(0x6a6e78, 0.5), x - d * 0.16, hgt / 2, z + 0.2, 0.14, hgt, 0.14); // drain pipe
+        put(box, stone, x - d * 0.3, 0.1, zc, 0.7, 0.2, wide * 0.4); // the doorstep
         z += w; i++;
       }
     }
@@ -210,6 +250,11 @@ export function buildStreet(renderer, scene, id, { lite }) {
         for (let k = 0; k < 6; k++) put(box, mat(k % 2 ? 0xf0e4d0 : 0xa81c24, 0.9), d * 3.2, 6.35 - k * 0.22, z, 3.6, 0.2, 0.05);
       }
     }
+  }
+  if (!look.open) for (let z = 4; z < SPAN; z += 16) { // wires strung across the street
+    const y = 7.4 + rnd(z, 33) * 2.2, tilt = (rnd(z, 34) - 0.5) * 0.12;
+    put(box, mat(0x1a1a1e, 0.7), 0, y, z, 20.6, 0.025, 0.025).rotation.z = tilt;
+    put(box, mat(0x1a1a1e, 0.7), 0, y - 0.5, z + 2.5, 20.6, 0.02, 0.02, 0.18).rotation.z = -tilt;
   }
   for (let k = 0; k < 22; k++) {
     const d = k % 2 ? 1 : -1, x = d * (6 + rnd(k, 3) * 1.8), z = rnd(k, 5) * SPAN, s = 0.5 + rnd(k, 7) * 0.4;

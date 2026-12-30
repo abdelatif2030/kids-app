@@ -6,6 +6,7 @@
 // Keyboard (arrows/WASD/space) and touch (swipes). three.js, art and sound made in code. No network, no ads, no tracking.
 import * as THREE from 'three';
 import { Run, ENVS, LANES, MISSIONS, normalizeSave } from './sim.js';
+import { makeRealCar } from '../../cozy_kit/real_car.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { skinMerge, mergeRigid, bakeStatic } from '../../cozy_kit/merge_static.js';
@@ -220,23 +221,35 @@ function makeHero() {
 }
 
 function makeCan() { const g = new THREE.Group(); g.add(mesh(geo.cyl, M(0x1a5ae8, 0x0a2a8a), 0, 0, 0, 0.55, 0.9, 0.55), mesh(geo.cyl, M(0xd8dce8), 0, 0.47, 0, 0.5, 0.06, 0.5), mesh(geo.cyl, M(0xffffff), 0, 0, 0.0, 0.57, 0.3, 0.57)); mergeRigid(g); return g; }
-let _car = null;
-function carShape(points, width) {
-  const sh = new THREE.Shape();
-  points.forEach(([z, y], i) => (i ? sh.lineTo(z, y) : sh.moveTo(z, y)));
-  const gm = new THREE.ExtrudeGeometry(sh, { depth: width - 0.3, bevelEnabled: true, bevelThickness: 0.15, bevelSize: 0.15, bevelOffset: -0.15, bevelSegments: 3 });
-  gm.rotateY(-Math.PI / 2); gm.translate((width - 0.3) / 2, 0, 0);
-  return gm;
-}
-const carBody = () => (_car ??= [carShape([[-1.85, 0.3], [1.85, 0.3], [1.85, 0.85], [1.2, 1.0], [-1.85, 1.05]], 1.9), carShape([[-1.25, 0.95], [0.85, 0.95], [0.3, 1.55], [-0.85, 1.55]], 1.66)])[0].clone();
-const carTop = () => (carBody(), _car[1].clone());
 const COLORS = [0xe8d83a, 0xe8452a, 0xf4f4f4, 0x3ae8a8, 0x8a5ae8, 0x3a8ae8];
+// Traffic uses the kit's true-to-life cars (arches, glass, mirrors, spoked wheels). One of each kind and colour is built,
+// the rest are copies that share its shapes.
+const fleet = new Map();
+function traffic(kind, id) {
+  const truck = kind === 'truck';
+  const type = truck ? 'truck' : ['sedan', 'hatch', 'suv', 'sedan', 'van', 'sports'][id % 6];
+  const color = truck ? [0x2a6ac8, 0xd8702a, 0x2a9a6a][id % 3] : COLORS[id % COLORS.length];
+  const taxi = !truck && type === 'sedan' && id % 4 === 0;
+  const key = `${type}|${taxi ? 'taxi' : color}`;
+  if (!fleet.has(key)) {
+    const car = makeRealCar(THREE, { kind: type, color: taxi ? 0xf4c020 : color, taxi, simple: true });
+    if (truck) { // ribs, doors and reflectors on the back of the box
+      const trim = M(0x2a2e36), bright = M(0xd8dce4);
+      for (const x of [-0.72, 0, 0.72]) car.lean.add(mesh(geo.box, trim, x, 1.62, -3.42, 0.04, 2.3, 0.04));
+      for (const x of [-0.12, 0.12]) car.lean.add(mesh(geo.box, bright, x, 1.5, -3.45, 0.05, 0.3, 0.05));
+      for (const x of [-0.8, 0.8]) car.lean.add(mesh(geo.box, M(0xff2a2a, 0xaa0000), x, 0.5, -3.44, 0.36, 0.16, 0.05), mesh(geo.box, M(0x15161a), x, 0.3, -3.3, 0.5, 0.6, 0.06));
+    }
+    car.lean.add(mesh(geo.box, M(0xf4f4f0), 0, truck ? 0.72 : 0.5, truck ? -3.46 : -2.34, 0.52, 0.14, 0.03)); // the number plate
+    fleet.set(key, car.root);
+  }
+  return fleet.get(key).clone(true);
+}
+
 function makeObstacle(kind, id) {
+  if (kind === 'car' || kind === 'movecar' || kind === 'truck') { const c = traffic(kind, id); c.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; }); return c; }
   const g = new THREE.Group();
   if (kind === 'barrier') { g.add(mesh(geo.box, M(0xf4f4f4), 0, 0.7, 0, 2.2, 0.6, 0.3)); for (let i = 0; i < 4; i++) g.add(mesh(geo.box, M(0xe8242a), -0.8 + i * 0.55, 0.7, 0.16, 0.28, 0.62, 0.05)); g.add(mesh(geo.box, M(0x555a66), -1, 0.35, 0, 0.14, 0.7, 0.14), mesh(geo.box, M(0x555a66), 1, 0.35, 0, 0.14, 0.7, 0.14)); }
   else if (kind === 'cone') { g.add(mesh(geo.cone, M(0xff7a1a), 0, 0.55, 0, 0.8, 1.1, 0.8), mesh(geo.box, M(0x3a3a3e), 0, 0.05, 0, 1, 0.1, 1), mesh(geo.cyl, M(0xffffff), 0, 0.55, 0, 0.5, 0.18, 0.5)); }
-  else if (kind === 'car' || kind === 'movecar') { const c = COLORS[id % COLORS.length]; const hull = mesh(carBody(), M(c), 0, 0, 0); g.add(hull, mesh(carTop(), M(0x1a2a3a, 0x0a1422), 0, 0, 0), mesh(geo.box, M(c), 0, 1.52, -0.3, 1.5, 0.08, 1.3)); for (const x of [-0.95, 0.95]) for (const z of [-1.1, 1.1]) g.add(mesh(geo.cyl, M(0x111111), x, 0.35, z, 0.7, 0.3, 0.7).rotateZ(Math.PI / 2)); g.add(mesh(geo.box, M(0xff2a2a, 0xff0000), -0.6, 0.65, 1.82, 0.4, 0.15, 0.05), mesh(geo.box, M(0xff2a2a, 0xff0000), 0.6, 0.65, 1.82, 0.4, 0.15, 0.05)); }
-  else if (kind === 'truck') { g.add(mesh(geo.box, M(0x2a5ac8), 0, 1.8, 1.0, 2.3, 3.4, 5.6), mesh(geo.box, M(0x3a3f4a), 0, 1.2, -2.6, 2.2, 2.4, 1.8)); for (const x of [-1.2, 1.2]) for (const z of [-2.4, 0.5, 2.4]) g.add(mesh(geo.cyl, M(0x111111), x, 0.5, z, 1.0, 0.45, 1.0).rotateZ(Math.PI / 2)); g.add(mesh(geo.box, M(0xffffff), 0, 2.6, 3.8, 1.8, 0.8, 0.05)); }
   else if (kind === 'overhead') { g.add(mesh(geo.box, M(0x555a66), -4.2, 2, 0, 0.3, 4, 0.3), mesh(geo.box, M(0x555a66), 4.2, 2, 0, 0.3, 4, 0.3), mesh(geo.box, M(0xffd23a), 0, 2.3, 0, 8.6, 0.9, 0.4)); for (let i = 0; i < 8; i++) g.add(mesh(geo.box, M(0x222222), -3.6 + i, 2.3, 0.22, 0.45, 0.9, 0.05)); }
   else if (kind === 'ramp') { const r = mesh(geo.box, M(0xffb82a), 0, 0.35, 0, 2.2, 0.15, 3.2); r.rotation.x = -0.28; g.add(r, mesh(geo.box, M(0x555a66), 0, 0.15, -1.2, 2.2, 0.3, 0.2)); }
   else if (kind === 'magnet') { const m = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.18, 8, 16, Math.PI), M(0xe8242a, 0x601010)); m.rotation.z = Math.PI; m.position.y = 0.6; g.add(m, mesh(geo.box, M(0xd8dce8), -0.5, 0.2, 0, 0.36, 0.3, 0.36), mesh(geo.box, M(0xd8dce8), 0.5, 0.2, 0, 0.36, 0.3, 0.36)); }
