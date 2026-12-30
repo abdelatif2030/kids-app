@@ -171,6 +171,9 @@ export class Race {
       r.v = Math.max(0, r.v - 30 * dt);
       r.x += Math.sin(r.h) * r.v * dt;
       r.z += Math.cos(r.h) * r.v * dt;
+      // the barriers hold while tumbling too: without this it slid into the buildings, the camera with it
+      const at = nearest(tr, r.x, r.z, r.i), side = lateral(tr, at, r.x, r.z);
+      if (Math.abs(side) > WALL - 0.6) { const q = pointAt(tr, at, Math.sign(side) * (WALL - 0.6)); r.x = q.x; r.z = q.z; r.v = 0; }
       if (r.crashT <= 0) {
         // back in the truck, on the road, pointing the right way
         const side = Math.max(-HALF_W + 1.5, Math.min(HALF_W - 1.5, r.lat));

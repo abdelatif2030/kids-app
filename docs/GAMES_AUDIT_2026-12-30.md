@@ -14,3 +14,7 @@ a score and clock board; phone flashes sparkling in the crowd; wet-pitch light r
 
 ## nile_boats (video 0606, canyon boat race)
 DONE 2026-12-30: the desert canyon river now matches it: clear green water over sand, red layered cliffs, shrubs, bright sky.
+
+## Racing games (videos 0608 city night, 0609 desert rally)
+DONE 2026-12-30: rain_circuit grandstands stood reversed over the road, and a crashing car slid into them with the camera (also dune_titans, moto_race: the barriers now hold while tumbling).
+Still missing: dune_titans flag on the car and a flooded stretch that mirrors; a night neon city street for one racer.

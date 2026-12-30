@@ -326,7 +326,7 @@ class Game {
       const st = makeStand(len);
       const p = pointAt(tr, i0, sideOut * (WALL + 3));
       st.position.set(p.x, 0, p.z);
-      st.rotation.y = p.a + (sideOut > 0 ? -Math.PI / 2 : Math.PI / 2);
+      st.rotation.y = p.a + (sideOut > 0 ? Math.PI / 2 : -Math.PI / 2); // the rows climb away from the road
       s.add(st);
       this.stands.push(st);
     }
