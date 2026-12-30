@@ -3,6 +3,7 @@
 // An idle logistics game: diggers fill a pile of purple-gem crates, you tap the pile to load the waiting truck, trucks drive the
 // winding road to the depot and pay coins, coins buy upgrade pads. A full pile only pauses the diggers (red "!"), nothing is lost.
 // 2.5D isometric canvas, all art and sound made in code. Rules live in sim.js.
+import { makeQuarryView } from './view3d.js';
 import { Quarry, LEVELS, KINDS, MAXLV, normalizeSave, recordWin, museumEntries, chapterOf } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -87,6 +88,9 @@ class Game {
     this.root = h('div', { class: 'gq-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv);
+    this.cv.style.position = 'relative';
+    // the quarry in 3D under the 2D layer; a phone without WebGL keeps the flat drawing
+    try { this.view = makeQuarryView(this.root, this.cv); } catch (e) { this.view = null; }
     this.g = this.cv.getContext('2d');
     this.layer = h('div', { class: 'gq-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.fx = []; this.vis = new Map(); this.digSnd = 0; this.warnT = 0; this.hintT = 0;
@@ -500,6 +504,7 @@ class Game {
     const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     if (!this.q || !this.s) return;
     const q = this.q;
+    if (this.view) { this._draw3d(g, q); return; }
     const bgKey = `${this.cw}x${this.ch}|${q.up.road}|${q.up.mine2}|${chapterOf(q.cfg)}|L${q.cfg.id}`; // Sweep C: the look is per level, so the cache key is too
     if (!this.bg || this.bgKey !== bgKey) { this.bg = this._bgRender(); this.bgKey = bgKey; }
     g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.bg, 0, 0); g.restore();
@@ -548,6 +553,31 @@ class Game {
     }
     items.sort((a, b) => a.d - b.d);
     for (const it of items) it.fn();
+    this._fxDraw(g);
+  }
+
+  _draw3d(g, q) {
+    g.clearRect(0, 0, this.cw, this.ch);
+    const tura = chapterOf(q.cfg) === 'tura';
+    const trucks = [];
+    for (const t of q.trucks) {
+      const v = this.vis.get(t.id); if (!v) continue;
+      let p = { x: v.x, y: v.y, ax: 'x', sign: -1 };
+      if (t.st === 'go') { p = routePos(t.prog * ROUTE_LEN); if (p.ax === 'x') p.y += 0.5; else p.x += 0.5; }
+      else if (t.st === 'back') { p = routePos(t.prog * ROUTE_LEN); p.sign = -p.sign; if (p.ax === 'x') p.y -= 0.5; else p.x -= 0.5; }
+      if (t.st !== 'wait') { v.x = p.x; v.y = p.y; }
+      trucks.push({ id: t.id, x: p.x, y: p.y, ax: p.ax, sign: p.sign, load: t.load, cap: q.truckCap(), moving: t.st !== 'wait' });
+    }
+    const u = q.up;
+    this.view.draw({
+      key: `${q.cfg.id}|${u.road}|${u.mine2}|${u.polish}|${u.diggers}|${u.loader > 0}`,
+      w: this.cw, h: this.ch, dpr: this.dpr, s: this.s, ox: this.ox, oy: this.oy, t: this.clock, cfg: q.cfg, up: u, tura,
+      look: LEVEL_LOOK[q.cfg.id - 1] || LEVEL_LOOK[0], route: NODES, pad: PAD, pileAt: PILE_AT, digPos: DIG_POS,
+      crystals: CRYSTALS, crystals2: CRYSTALS2, trucks, pile: q.pile, pileMax: q.pileCap(), pop: this.pilePop || 0,
+      frac: Math.min(1, q.shipped / Math.max(1, q.goal)),
+    });
+    this._birds(g);
+    this._pileMarks(g, q);
     this._fxDraw(g);
   }
 
@@ -610,6 +640,11 @@ class Game {
       // G5: the newest crate lands with a little pop (pilePop is set when the sim pile grows)
       this._crate(g, cx, cy, 0.18 + layer * 0.5, i === shown - 1 ? 1 + 0.3 * (this.pilePop || 0) : 1);
     }
+    this._pileMarks(g, q);
+  }
+
+  _pileMarks(g, q) {
+    const [x0, y0] = PILE_AT; const full = q.isFull(); const shown = Math.ceil(24 * (q.pile / q.pileCap()));
     if (full) {
       const [sx, sy] = this.P(x0 + 1, y0 + 0.8, 0.18 + Math.ceil(shown / 6) * 0.5 + 1.1 + Math.abs(Math.sin(this.clock * 6)) * 0.3);
       g.fillStyle = '#e8261a'; g.strokeStyle = '#fff'; g.lineWidth = this.s * 0.14; g.beginPath(); g.arc(sx, sy, this.s * 0.95, 0, 6.3); g.fill(); g.stroke();
@@ -645,7 +680,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play') this.pauseGame(); }
-  dispose() { cancelAnimationFrame(this.raf); clearTimeout(this._ht); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); clearTimeout(this._ht); this.sound.dispose(); this.voice.dispose(); if (this.view) this.view.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
 }
 
 const STYLE = `
