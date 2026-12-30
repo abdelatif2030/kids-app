@@ -56,6 +56,7 @@ v70: closing a game now frees its memory and graphics context, so a phone browse
 v71: a new look on the first airplane course (mountains, moving sea, golden sunset, 3D jet, suspension bridge); colouring book covers fit the screen; more memory leaks closed (learning games, girls games, one dinosaur timer).
 v72: seventeen 3D games look richer (sky, ground and light), and most of them now have different landmarks on every level.
 v73: air race has 15 courses (six new Egyptian places), each with its own scenery, eroded mountains, reflections in the water, a closer camera and altitude; the child picks one of seven planes. Levels of the other improved 3D games each have their own time of day. New spoken lines for places and planes are waiting for recordings (silent until then).
+v74: air race menu: the plane choice is its own screen behind «طيارتي», so the list of courses has its room again (the v73 picker squeezed it to one row).
 
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).

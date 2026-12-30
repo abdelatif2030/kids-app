@@ -543,9 +543,9 @@ class Game {
       h('div', { class: 'ar-dim', style: 'background:rgba(8,14,30,.25)' },
         h('div', { class: 'ar-card' },
           h('h2', { class: 'ar-big' }, '✈️ ', t('title')),
-          this._planePicker(),
           h('div', { class: 'ar-courses' }, list),
-          h('button', { class: 'ar-cbtn alt', onclick: () => this.showPostcards() }, '✉️ ', t('postcards'), ' ', num(cardsGot), '/', num(COURSES.length)),
+          h('div', { class: 'ar-duo' }, this._planeButton(),
+            h('button', { class: 'ar-cbtn alt', onclick: () => this.showPostcards() }, '✉️ ', t('postcards'), ' ', num(cardsGot), '/', num(COURSES.length))),
           h('button', { class: 'ar-cbtn', onclick: () => this.startCourse(Math.min(this.save.unlocked, COURSES.length) - 1) }, '▶ ', t('play')))),
       this._toastEl(),
       this._mute('top:max(calc(var(--u)*2),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3)'),
@@ -583,19 +583,36 @@ class Game {
     );
   }
 
-  /** Seven planes to choose from; a picture of each is drawn once with the game's own renderer. */
-  _planePicker() {
+  /** The child's plane: its picture on the menu button. A picture of each plane is drawn once with the game's own renderer. */
+  _planePics() { return this.planePhotos || (this.planePhotos = this._photographPlanes()); }
+
+  _planeButton() {
     const en = getLang() === 'en';
-    const pics = this.planePhotos || (this.planePhotos = this._photographPlanes());
     const chosen = planeChoice(this.save.plane);
-    const row = h('div', { class: 'ar-planes' }, PLANE_CHOICES.map((p) => h('button', {
-      class: `ar-plane${p.id === chosen ? ' on' : ''}`, 'data-plane': p.id, 'aria-label': en ? p.en : p.ar, 'aria-pressed': p.id === chosen ? 'true' : 'false',
-      onclick: (ev) => {
-        this.save.plane = p.id; this._saveNow(); this.sound.play('tap'); this.voice.say(`plane_${p.id}`);
-        for (const b of row.children) { const on = b === ev.currentTarget; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
-      },
-    }, pics[p.id] ? h('img', { src: pics[p.id], alt: '' }) : '✈️', h('span', {}, en ? p.en : p.ar))));
-    return h('div', { class: 'ar-pick' }, h('b', {}, en ? 'Choose your plane' : 'اختار طيارتك'), row);
+    const p = PLANE_CHOICES.find((x) => x.id === chosen);
+    const pic = this._planePics()[chosen];
+    return h('button', { class: 'ar-cbtn alt ar-myplane', 'aria-label': en ? `Choose your plane: ${p.en}` : `اختار طيارتك: ${p.ar}`, onclick: () => this.showPlanes() },
+      pic ? h('img', { src: pic, alt: '' }) : '✈️', en ? 'My plane' : 'طيارتي');
+  }
+
+  /** Its own screen, so the list of courses keeps its room. */
+  showPlanes() {
+    this.mode = 'postcards';
+    this._clear();
+    const en = getLang() === 'en';
+    const pics = this._planePics();
+    const chosen = planeChoice(this.save.plane);
+    this.layer.append(
+      h('div', { class: 'ar-dim', style: 'background:rgba(8,14,30,.4)' },
+        h('div', { class: 'ar-card' },
+          h('h2', { class: 'ar-big' }, en ? 'Choose your plane' : 'اختار طيارتك'),
+          h('div', { class: 'ar-planes' }, PLANE_CHOICES.map((p) => h('button', {
+            class: `ar-plane${p.id === chosen ? ' on' : ''}`, 'data-plane': p.id, 'aria-label': en ? p.en : p.ar, 'aria-pressed': p.id === chosen ? 'true' : 'false',
+            onclick: () => { this.save.plane = p.id; this._saveNow(); this.sound.play('tap'); this.voice.say(`plane_${p.id}`); this.showMenu(); },
+          }, pics[p.id] ? h('img', { src: pics[p.id], alt: '' }) : '✈️', h('span', {}, en ? p.en : p.ar)))),
+      )),
+      this._toastEl(),
+    );
   }
 
   _photographPlanes() {

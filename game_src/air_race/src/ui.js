@@ -41,11 +41,14 @@ export const CSS = `
 .ar-course.next{border-color:#ffd21a;background:rgba(255,210,26,.15)}
 .ar-course.lock{opacity:.45}
 .ar-speed .ar-alt{display:block;opacity:.85}
-.ar-pick{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1);width:calc(var(--u)*70);max-width:100%;color:#fff;font-size:calc(var(--u)*3.6);flex-shrink:0}
-.ar-planes{scrollbar-width:thin;scrollbar-color:#ffd21a transparent;display:flex;gap:calc(var(--u)*1.4);overflow-x:auto;width:100%;padding:calc(var(--u)*.6)}
-.ar-plane{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;width:max(76px,calc(var(--u)*19));min-height:56px;background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.18);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*.8);color:#fff;font:inherit;font-size:max(11px,calc(var(--u)*2.6))}
-.ar-plane img{width:100%;border-radius:calc(var(--u)*1.6);display:block}
-.ar-plane.on{border-color:#ffd21a;background:rgba(255,210,26,.25)}
+.ar-duo{display:flex;gap:calc(var(--u)*1.4);justify-content:center;align-items:center;max-width:100%}
+.ar-duo .ar-cbtn{min-height:48px;white-space:nowrap}
+.ar-myplane{display:flex;align-items:center;gap:calc(var(--u)*1)}
+.ar-myplane img{height:max(30px,calc(var(--u)*7));border-radius:calc(var(--u)*1.4)}
+.ar-planes{position:relative;z-index:3;display:flex;flex-wrap:wrap;justify-content:center;gap:calc(var(--u)*1.2);width:calc(var(--u)*92);max-width:80vw;overflow-y:auto;min-height:0}
+.ar-plane{display:flex;flex-direction:column;align-items:center;gap:2px;width:max(78px,calc(var(--u)*20));min-height:56px;background:rgba(255,255,255,.14);border:3px solid rgba(255,255,255,.28);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*.8);color:#fff;font:inherit;font-size:max(11px,calc(var(--u)*2.8));text-shadow:0 1px 2px #0a2a5a}
+.ar-plane img{width:100%;height:calc(var(--u)*9);object-fit:contain;background:#8fd0f4;border-radius:calc(var(--u)*1.6);display:block}
+.ar-plane.on{border-color:#ffd21a;background:rgba(255,210,26,.35)}
 .ar-course .no{font-size:calc(var(--u)*6);font-weight:900;font-style:italic;direction:ltr;min-width:calc(var(--u)*9)}
 .ar-course .nm{flex:1;display:flex;flex-direction:column}
 .ar-course .nm b{font-size:calc(var(--u)*4);font-weight:900}
