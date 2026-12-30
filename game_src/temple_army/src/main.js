@@ -253,7 +253,10 @@ class Game {
     for (const e of this.labels.values()) e.remove(); this.labels.clear();
     this.ent.hordes.forEach((hz, i) => { const e = h('div', { class: 'ta-lab foe' }); this.layer.append(e); this.labels.set(`h${i}`, e); });
     // the army and the captain
-    this._skin(); this.fol = []; this.trail = new Trail(); this.trail.push(run.cap.x, run.cap.y); this.prevN = run.n;
+    this._skin(); this.fol = []; this.trail = new Trail();
+    // the little army starts lined up behind the captain (the trail begins a few steps back), not hidden under him
+    for (let q = 16; q > 0; q--) if (run.free(run.cap.x, run.cap.y + q * 0.3, 0.2)) this.trail.push(run.cap.x, run.cap.y + q * 0.3);
+    this.trail.push(run.cap.x, run.cap.y); this.prevN = run.n;
     this.hit = 0; this.lastFightN = 0;
     this._buildMini(run);
   }
@@ -643,14 +646,14 @@ class Game {
   }
 
   /** On a sideways phone look a little up the corridor, so the gates are seen before reaching them. */
-  ahead() { return this.portrait ? 0 : 4.8; }
+  ahead() { return this.portrait ? 0 : 4.4; }
 
   _camera(dt) {
     const run = this.run; const c = run.cap; const b = run.lv.boss; const bs = run.bossState;
     let fx = c.x; let fz = c.y; let zoom = 1 + Math.min(0.85, Math.sqrt(Math.max(1, run.n)) / 26);
     if (b && bs.phase === 'fight') { fx = c.x + (b.x - c.x) * 0.45; fz = c.y + (b.y - c.y) * 0.45; zoom += 0.3; }
     if (run.fight) zoom += 0.1;
-    const base = this.portrait ? 33 : 17.5; /* closer on a sideways phone */ const H = base * zoom; const D = H * 0.62;
+    const base = this.portrait ? 26 : 17; /* closer on a sideways phone */ const H = base * zoom; const D = H * 0.62;
     this.cf = this.cf || { x: fx, z: fz, h: H };
     const k = Math.min(1, dt * 4); this.cf.x += (fx - this.cf.x) * k; this.cf.z += (fz - this.cf.z) * k; this.cf.h += (H - this.cf.h) * Math.min(1, dt * 2);
     this.shake = Math.max(0, this.shake - dt * 1.8); const sh = this.shake * 0.5;
@@ -696,7 +699,8 @@ const TA_CSS = `
 .ta-pill.small{font-size:calc(var(--u)*3.2)}.ta-pill.army{background:linear-gradient(180deg,#2a7ae8,#12409a)}
 .ta-coinpill{position:absolute;top:calc(var(--u)*2.5);right:calc(var(--u)*3);pointer-events:none}
 .ta-boss{position:absolute;left:calc(var(--u)*6);right:calc(var(--u)*6);top:calc(var(--u)*15);display:none;align-items:center;gap:calc(var(--u)*1.5);direction:ltr;font-weight:900;font-size:calc(var(--u)*3.6);text-shadow:0 0 4px #000}
-@media (orientation:landscape){.ta-hint{top:auto!important;bottom:calc(var(--u)*5)}}
+div.ta-hint{white-space:normal;text-align:center;width:max-content;max-width:88%;line-height:1.4;border-radius:calc(var(--u)*4)}
+@media (orientation:landscape){div.ta-hint{top:auto!important;bottom:calc(var(--u)*5);left:14px;transform:none;max-width:32%}}
 @media (orientation:landscape){.ta-top>.ta-pill.small{position:absolute;left:calc(var(--u)*21);top:calc(var(--u)*4)}}
 .ta-hp{flex:1;height:calc(var(--u)*3);background:rgba(0,0,0,.5);border:calc(var(--u)*.4) solid #fff;border-radius:99px;overflow:hidden}.ta-hp b{display:block;height:100%;background:linear-gradient(180deg,#ff6a5a,#c8302a)}
 .ta-lab{position:absolute;left:0;top:0;pointer-events:none;font-weight:900;font-size:calc(var(--u)*4.2);padding:calc(var(--u)*.2) calc(var(--u)*2.2);border-radius:99px;border:calc(var(--u)*.4) solid #fff;color:#fff;white-space:nowrap;display:none;text-shadow:0 1px 2px #000}

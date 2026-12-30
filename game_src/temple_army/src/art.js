@@ -140,7 +140,7 @@ export class Horde {
   /** team: 'me' | 'foe' ; capacity: most visible bodies */
   constructor(capacity, team, skin) {
     this.cap = capacity; this.team = team; this.group = new THREE.Group();
-    const bodyG = new THREE.CylinderGeometry(0.15, 0.22, 0.55, 7); bodyG.translate(0, 0.3, 0);
+    const bodyG = new THREE.CylinderGeometry(0.16, 0.22, 0.42, 9); bodyG.translate(0, 0.42, 0);
     const headG = new THREE.SphereGeometry(0.19, 8, 6); headG.translate(0, 0.76, 0);
     const hatG = team === 'me' ? new THREE.SphereGeometry(0.215, 8, 4, 0, Math.PI * 2, 0, Math.PI / 2) : new THREE.ConeGeometry(0.2, 0.34, 6);
     hatG.translate(0, team === 'me' ? 0.8 : 0.98, 0);
@@ -149,6 +149,16 @@ export class Horde {
     const mk = (g, m) => { const i = new THREE.InstancedMesh(g, m, capacity); i.count = 0; i.frustumCulled = false; this.group.add(i); return i; };
     const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
     this.body = mk(bodyG, white); this.head = mk(headG, white); this.hat = mk(hatG, white); this.spear = mk(spearG, new THREE.MeshLambertMaterial({ color: 0x8a6a40 }));
+    // legs, eyes, a belt and a round shield, so each little warrior reads as a person
+    const limb = (x) => { const g = new THREE.CylinderGeometry(0.065, 0.075, 0.26, 6); g.translate(x, 0.13, 0); return g; };
+    const eye = (x) => { const g = new THREE.SphereGeometry(0.038, 6, 5); g.translate(x, 0.76, 0.175); return g; };
+    const beltG = new THREE.CylinderGeometry(0.205, 0.215, 0.07, 9); beltG.translate(0, 0.33, 0);
+    const rimG = new THREE.CylinderGeometry(0.17, 0.17, 0.05, 14); rimG.rotateX(Math.PI / 2); rimG.translate(-0.2, 0.46, 0.17);
+    const bossG = new THREE.SphereGeometry(0.06, 8, 6); bossG.translate(-0.2, 0.46, 0.2);
+    const flat = (hex) => new THREE.MeshLambertMaterial({ color: hex });
+    const dark = flat(0x3a2a20);
+    this.extra = [mk(limb(-0.09), dark), mk(limb(0.09), dark), mk(eye(-0.07), flat(0x141414)), mk(eye(0.07), flat(0x141414)),
+      mk(beltG, flat(0x6a4520)), mk(rimG, flat(team === 'me' ? 0xc87a2a : 0x2a2020)), mk(bossG, flat(0xffd23a))];
     this.shadow = mk(shG, new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.28, depthWrite: false }));
     this.tmp = new THREE.Object3D(); this.col = new THREE.Color();
     this.setSkin(skin || SKINS[0]);
@@ -168,11 +178,12 @@ export class Horde {
     const n = Math.min(count, this.cap); const o = this.tmp;
     for (let i = 0; i < n; i++) {
       const p = pts[i]; const bob = moving ? Math.abs(Math.sin(time * 11 + p.ph)) * 0.14 : Math.sin(time * 3 + p.ph) * 0.02;
-      o.position.set(p.x, bob, p.y); o.rotation.set(moving ? 0.18 : 0, -(p.face !== undefined ? p.face : heading) + Math.PI / 2, 0); o.scale.setScalar(1.5); o.updateMatrix();
+      o.position.set(p.x, bob, p.y); o.rotation.set(moving ? 0.18 : 0, -(p.face !== undefined ? p.face : heading) + Math.PI / 2, 0); o.scale.setScalar(2); o.updateMatrix();
       this.body.setMatrixAt(i, o.matrix); this.head.setMatrixAt(i, o.matrix); this.hat.setMatrixAt(i, o.matrix); this.spear.setMatrixAt(i, o.matrix);
+      for (const m of this.extra) m.setMatrixAt(i, o.matrix);
       o.position.set(p.x, 0.02, p.y); o.rotation.set(0, 0, 0); o.updateMatrix(); this.shadow.setMatrixAt(i, o.matrix);
     }
-    for (const m of [this.body, this.head, this.hat, this.spear, this.shadow]) { m.count = n; m.instanceMatrix.needsUpdate = true; }
+    for (const m of [this.body, this.head, this.hat, this.spear, this.shadow, ...this.extra]) { m.count = n; m.instanceMatrix.needsUpdate = true; }
     this.group.visible = n > 0;
   }
 }
@@ -187,7 +198,7 @@ export function makeCaptain(skin) {
   body.add(mesh(geo.hemi, helm, 0, 1.72, 0, 0.78, 0.7, 0.78)); // helmet
   body.add(mesh(geo.cone, M(skin.plume, skin.plume), 0, 2.28, -0.05, 0.28, 0.7, 0.28)); // plume
   body.add(mesh(geo.sphere, M(0x1a1a1a), -0.13, 1.68, 0.27, 0.1, 0.12, 0.08), mesh(geo.sphere, M(0x1a1a1a), 0.13, 1.68, 0.27, 0.1, 0.12, 0.08));
-  const cp = mesh(geo.box, cape, 0, 1.0, -0.36, 0.78, 1.25, 0.08); cp.rotation.x = 0.18; body.add(cp); g.userData.cape = cp;
+  const cp = mesh(geo.box, cape, 0, 1.08, -0.36, 0.56, 0.9, 0.07); cp.rotation.x = 0.18; body.add(cp); g.userData.cape = cp;
   g.userData.armL = new THREE.Group(); g.userData.armR = new THREE.Group(); g.userData.legL = new THREE.Group(); g.userData.legR = new THREE.Group();
   for (const [grp, x] of [[g.userData.armL, -0.52], [g.userData.armR, 0.52]]) { grp.position.set(x, 1.3, 0); grp.add(mesh(geo.cyl, tun, 0, -0.32, 0, 0.2, 0.7, 0.2), mesh(geo.sphere, skinM, 0, -0.7, 0, 0.24, 0.24, 0.24)); body.add(grp); }
   g.userData.armR.add(mesh(geo.box, M(0xd8dce8, 0x333340), 0.0, -0.7, 0.55, 0.08, 0.07, 1.2)); // sword
