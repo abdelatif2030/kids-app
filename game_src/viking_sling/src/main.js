@@ -112,7 +112,10 @@ class Game {
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
     const portrait = this.ch > this.cw * 1.1;
-    this.s = portrait ? Math.max(8, this.cw / 17) : Math.max(8, Math.min(this.ch / 12, this.cw / 23));
+    // upright phone: zoom out until the sling and the whole fort are on screen together (the targets used to be cut off)
+    const L = LEVELS[this.li || 0];
+    const far = Math.max(...L.goblins.map((o) => o.x), ...L.blocks.map((o) => o.x + (o.w || 0) / 2));
+    this.s = portrait ? Math.max(8, this.cw / clamp(far + 4, 17, 40)) : Math.max(8, Math.min(this.ch / 12, this.cw / 23));
     this.gy = portrait ? this.ch * 0.8 : this.ch - Math.min(this.ch * 0.1, 70);
     this.W = this.cw / this.s;
     this.sky = null;
@@ -263,6 +266,7 @@ class Game {
 
   startLevel(i) {
     this.li = i;
+    this._resize();
     this.voice.say('count');
     this.b = new Battle(i, { easy: (this.age || 9) <= 4, power: this.save.up.power, extra: this.save.up.extra, seed: (Date.now() & 0xffff) + 1 });
     this.mode = 'play'; this.parts = []; this.floats = []; this.shown = false; this.drag = null; this.pan = null; this.manualCam = false;
