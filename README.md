@@ -62,6 +62,7 @@ v76: air race is much lighter on phones (the owner found it slow). Temple army, 
 v77: two new games (Nile boat race, snow train) with twelve levels each; a real keeper and crowd in the football game; more varied dune, mud-trail and fizz streets; «Forgot the PIN?» now waits 24 hours before a new PIN; hot-spring marker moved inside its delivery range; the platform game uses its own star chest, palm trunk, date and temple gate.
 v78: penalty kick like the reference film (low camera, tall stand, score and clock); the desert canyon boat river with clear green water; fixed grandstands lying over the road and the camera going into scenery after a crash; Saint Catherine and air-race level lists readable on a phone.
 v79: dune water crossings, neon night street, farm camera behind the harvester, corniche lights in the moto race, wooden treasure cart in ball scoop.
+v80: fizz runner hero rebuilt like the film (bending arms and legs) and the old sand town; volcano road in the motorbike race; 14 mud trails; four race boats and 16 rivers; snow train blank line fixed.
 
 
 After v57 (v58-v59): stone paths in the hot spring and sea life around the castaway raft; phone-screen fixes found by a scan of all games: goal line in fox family, locks over track names in carnival race, the level screen of coastal drive, big trees in ball scoop, and messages that now wrap instead of being cut off (24 games).
