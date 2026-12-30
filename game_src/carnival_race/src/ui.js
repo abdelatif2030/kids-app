@@ -33,7 +33,7 @@ export const CSS = `
 .cr-track .nm{font-size:calc(var(--u)*4.4);font-weight:900;text-align:center}
 .cr-track .bs{font-size:calc(var(--u)*3);font-weight:700;opacity:.95}
 .cr-track.locked{filter:grayscale(.7) brightness(.75)}
-.cr-track .lock{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:calc(var(--u)*1.4);font-size:calc(var(--u)*10)}
+.cr-track .lock{position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;padding-top:0;font-size:calc(var(--u)*5.5)}
 .cr-bottom{position:absolute;bottom:0;inset-inline:0;display:flex;justify-content:space-between;align-items:flex-end;gap:calc(var(--u)*2)}
 .cr-place{margin-inline:calc(var(--u)*2.4);font-weight:900;color:#fff;background:linear-gradient(160deg,#364fc7,#1d1250);border:calc(var(--u)*.7) solid #fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*.6) calc(var(--u)*3);transform:skewX(-10deg);box-shadow:calc(var(--u)*-1) calc(var(--u)*.8) 0 #e03131;display:flex;align-items:baseline;gap:calc(var(--u)*.8)}
 .cr-place b{font-size:calc(var(--u)*12);line-height:1}
