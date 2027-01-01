@@ -40,7 +40,7 @@ fizz_runner.
 - [x] hot_spring
 - [x] honey_farm
 - [x] mars_farm
-- [ ] gummy_squad
+- [x] gummy_squad
 - [ ] hop_world
 - [ ] sky_ace
 - [ ] zombie_rooftop

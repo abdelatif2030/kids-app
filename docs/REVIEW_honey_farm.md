@@ -9,3 +9,5 @@ Not done yet: wave-shader water for the springs and ponds.
 Checked: game tests, headless screenshots. Not checked: a real phone, sound by ear.
 
 Also 2027-01-02: ten farms (Siwa to the great honey feast), each with a bigger goal and its own ground.
+
+Skimmed after the change (2027-01-02): six prompts films -qae-9sP4Zw (ambient shade, warm grade), oIGy2croA4c (emissive bloom), ysHmuJXw6cc (materials).

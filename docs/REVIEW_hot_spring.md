@@ -7,3 +7,5 @@ Added: ground bumps, soft shadows and reflections, warm low sun with blue shade,
 Not done yet: wave-shader water for the springs and ponds.
 
 Checked: game tests, headless screenshots. Not checked: a real phone, sound by ear.
+
+Skimmed after the change (2027-01-02): six prompts films -qae-9sP4Zw (ambient shade, warm grade), oIGy2croA4c (emissive bloom), ysHmuJXw6cc (materials).

@@ -3,6 +3,7 @@
 // A casual 3D squad battle in a cosy night-time candy land. Drag anywhere to move three gummy bears (they fight the nearest sweet
 // by themselves), dodge the telegraphed glaze rain and King Donut's rolling charge, tap SUPER for a giant jawbreaker. Candies buy
 // upgrades between runs. Portrait and landscape. three.js, art and sound made in code. No network, no ads, no tracking.
+import { polish } from '../../cozy_kit/polish.js';
 import * as THREE from 'three';
 import { Run, ARENA, BEARS, KINDS, UPGRADES, normalizeSave, buyUpgrade, upgradeCost, applyResult, STAGES, placeOf, bossOf, RECIPES, recipeOf, stageSky } from './sim.js';
 import { Sound } from './audio.js';
@@ -124,6 +125,7 @@ class Game {
     const r = (this.renderer = new THREE.WebGLRenderer({ antialias: true }));
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     r.outputColorSpace = THREE.SRGBColorSpace; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.25;
+    polish(r, { exposure: 1.0, saturation: 1.22, glow: 0.22, span: 17, env: 0.4 });
     this.root.prepend(r.domElement);
     const sc = (this.scene = new THREE.Scene());
     const sky = document.createElement('canvas'); sky.width = 8; sky.height = 256; const sx = sky.getContext('2d');
@@ -135,7 +137,7 @@ class Game {
     sc.add(new THREE.HemisphereLight(0xb8b0ff, 0x5a3a78, 1.5));
     const moon = new THREE.DirectionalLight(0xd8e4ff, 2.2); moon.position.set(-10, 24, 12); sc.add(moon);
     const rim = new THREE.DirectionalLight(0xff9ad8, 0.8); rim.position.set(12, 10, -14); sc.add(rim); this._rimLight = rim;
-    this.glow = new THREE.PointLight(0xffc0f0, 55, 22, 1.6); this.glow.position.set(0, 5, 0); sc.add(this.glow);
+    this.glow = new THREE.PointLight(0xffc0f0, 28, 20, 1.6); this.glow.position.set(0, 5, 0); sc.add(this.glow);
     this._buildWorld();
     // bears (the same three models for the menu and the battle)
     this.bearVis = BEARS.map((d) => { const m = makeBear(d); sc.add(m); return m; });
@@ -172,7 +174,7 @@ class Game {
   _buildWorld() {
     const sc = this.scene;
     const gT = this._floorTexture('#7a62c8', '#6c54ba');
-    this._floorMat = new THREE.MeshStandardMaterial({ map: gT, roughness: 0.75, bumpMap: clay(0).bumpMap, bumpScale: 0.4, emissive: 0x5a3aa0, emissiveIntensity: 0.18 });
+    this._floorMat = new THREE.MeshStandardMaterial({ map: gT, roughness: 0.42, bumpMap: clay(0).bumpMap, bumpScale: 0.4, emissive: 0x5a3aa0, emissiveIntensity: 0.18 });
     const floor = mesh(G.box, this._floorMat, 0, -0.4, 0, ARENA.hx * 2 + 1, 0.8, ARENA.hy * 2 + 1);
     sc.add(floor);
     this._outerMat = new THREE.MeshStandardMaterial({ color: 0x3a2a80, roughness: 0.9, emissive: 0x2a1a60, emissiveIntensity: 0.3 });
@@ -183,6 +185,21 @@ class Game {
     let k = 0;
     for (let i = -hx; i <= hx; i += 1.5) for (const [x, z] of [[i, -hy], [i, hy]]) sc.add(mesh(G.half, clay(rimCols[k++ % 5], { em: 0.25 }), x, 0, z, 0.8, 0.75, 0.8));
     for (let i = -hy + 1.5; i < hy; i += 1.5) for (const [x, z] of [[-hx, i], [hx, i]]) sc.add(mesh(G.half, clay(rimCols[k++ % 5], { em: 0.25 }), x, 0, z, 0.8, 0.75, 0.8));
+    // big sweets right beside the arena: donuts and cupcakes a child can see while playing
+    const ring = new THREE.TorusGeometry(1, 0.48, 14, 28);
+    for (let i = 0; i < 24; i++) {
+      const side = i % 4; const t = -hx + 2 + Math.floor(i / 4) * ((hx * 2 - 4) / 5);
+      const x = side === 0 ? t : side === 1 ? t : side === 2 ? -hx - 2.6 : hx + 2.6;
+      const z = side === 0 ? -hy - 2.6 : side === 1 ? hy + 2.6 : t;
+      const col = rimCols[(i * 3) % 5];
+      if (i % 2) {
+        const d = mesh(ring, clay(0xd9944a, { em: 0.12 }), x, 0.5, z, 1.1, 1.1, 1.1); d.rotation.x = Math.PI / 2;
+        const ic = mesh(ring, clay(col, { em: 0.22 }), x, 0.72, z, 1.08, 1.08, 0.8); ic.rotation.x = Math.PI / 2;
+        sc.add(d, ic);
+      } else {
+        sc.add(mesh(G.cyl, clay(0xffd08a, { em: 0.15 }), x, 0.5, z, 0.85, 1, 0.85), mesh(G.half, clay(col, { em: 0.25 }), x, 1, z, 1.15, 1.05, 1.15), mesh(G.sph, clay(0xe8243a, { em: 0.3 }), x, 2.1, z, 0.28));
+      }
+    }
     // lollipop trees, candy-cane posts and gumdrop hills outside
     let s = 21; const rn = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
     const tcols = [['#ff7ab8', '#fff0a8'], ['#7affc8', '#ffffff'], ['#8ab8ff', '#ffd0f0'], ['#ffd23a', '#ff8ad0']];
@@ -280,8 +297,8 @@ class Game {
   _camFit() {
     const a = this.camera.aspect; const portrait = a < 1;
     const vf = (this.camera.fov * Math.PI) / 360;
-    const e = ((portrait ? 66 : 58) * Math.PI) / 180;
-    const H = portrait ? 8.4 : 11.5 * Math.min(a, 1.9); // half-width (portrait) or ground half-height x aspect (landscape) shown around the squad
+    const e = ((portrait ? 58 : 52) * Math.PI) / 180;
+    const H = portrait ? 7 : 10 * Math.min(a, 1.9); // half-width (portrait) or ground half-height x aspect (landscape) shown around the squad
     const Vd = portrait ? 14 : 11.5;
     const dW = H / (Math.tan(vf) * a) + 12 * Math.cos(e) * 0.6;
     const dH = (2 * Vd * Math.sin(e) * 1.08) / (2 * Math.tan(vf));
@@ -552,10 +569,10 @@ class Game {
         if (u.weapon.userData.orb) u.weapon.userData.orb.scale.setScalar(0.2 + Math.sin(t * 6) * 0.03 + u.kick * 0.1);
         u.mat.emissiveIntensity = 0.2 + (b.flash > 0 ? 0.9 : 0) + (b.inv > 0 && b.inv < 1.4 && Math.floor(t * 14) % 2 ? 0.4 : 0);
         u.pale.emissiveIntensity = u.mat.emissiveIntensity; u.ring.visible = false; u.weapon.visible = true;
-        v.scale.setScalar(1.15);
+        v.scale.setScalar(1.6);
       } else { // melted into a puddle until a mint wakes it up
         u.body.scale.set(1.25, 0.22, 1.25); u.body.position.y = 0; u.body.rotation.z = 0; u.weapon.visible = false; u.arms.forEach((a) => (a.rotation.x = 0));
-        u.mat.emissiveIntensity = 0.05; u.ring.visible = true; u.ring.scale.setScalar(1.1 + Math.sin(t * 4) * 0.25); v.scale.setScalar(1.15);
+        u.mat.emissiveIntensity = 0.05; u.ring.visible = true; u.ring.scale.setScalar(1.1 + Math.sin(t * 4) * 0.25); v.scale.setScalar(1.6);
       }
     });
     this.glow.position.set(sq.x, 5, sq.y);
