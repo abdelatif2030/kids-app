@@ -1,6 +1,7 @@
 // «جرّافة الكرات» drawn in 3D: a long toy yard in one of twelve worlds, the bulldozer and its child driver, glossy marbles,
 // colour pits, marble bridges, giant balls, and the hoopoe foreman cheering. It only draws: the rules stay in sim.js.
 // World: x = sim.x - 30, z = sim.y - AH/2 (y is up).
+import { disposeScene } from '../../cozy_kit/dispose.js';
 import * as THREE from 'three';
 import { AW, AH, MR, ZH, ZW, zoneTop } from './sim.js';
 import { THEMES } from './themes.js';
@@ -124,7 +125,7 @@ export class View {
   }
 
   _clearWorld() {
-    this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    disposeScene(this.world);
     this.world.clear();
     for (const d of this.dust) { d.k = 1; d.s.visible = false; }
     for (const d of this.bits) { d.k = 1; d.s.visible = false; }

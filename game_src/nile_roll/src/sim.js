@@ -168,6 +168,7 @@ export class Game {
     const drift = -seg.curve * this.vs * this.vs * 0.5;
     const grip = this.air ? 2.5 : seg.kind === 'ice' ? 2.2 : 11;
     this.vx += (steer * 9 + drift - this.vx) * Math.min(1, dt * grip);
+    if (this.air) this.vs = this.airV; // braking in the air must not drop the ball into the hole
     this.s = Math.max(0, this.s + this.vs * dt);
     this.x += this.vx * dt;
 
@@ -177,6 +178,7 @@ export class Game {
       this.vs = Math.max(this.vs, L.base);
       this.vy = (G * ((now.s + now.len - this.s + 2.5) / this.vs)) / 2;
       this.air = true;
+      this.airV = this.vs;
       ev.push({ type: 'jump' });
     }
     if (now.kind === 'boost' && !this.air && this.boostT <= 0) { this.boostT = 1.4; this.vs += 7; ev.push({ type: 'boost' }); }

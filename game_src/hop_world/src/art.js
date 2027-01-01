@@ -379,9 +379,15 @@ export function drawFlag(g, s, x, topY, groundY, t, hue) {
   g.save(); g.strokeStyle = '#e8e8f0'; g.lineWidth = s * 0.12; g.beginPath(); g.moveTo(x, topY); g.lineTo(x, groundY); g.stroke();
   g.strokeStyle = '#8a8aa0'; g.lineWidth = s * 0.03; g.beginPath(); g.moveTo(x + s * 0.04, topY); g.lineTo(x + s * 0.04, groundY); g.stroke();
   g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(x, topY - s * 0.12, s * 0.2, 0, TAU); g.fill(); g.strokeStyle = '#a87808'; g.lineWidth = s * 0.04; g.stroke();
-  const w = Math.sin(t * 5) * s * 0.08;
-  g.fillStyle = hue; g.beginPath(); g.moveTo(x + s * 0.06, topY + s * 0.1); g.quadraticCurveTo(x + s * 0.8, topY + s * 0.1 + w, x + s * 1.5, topY + s * 0.55 + w); g.quadraticCurveTo(x + s * 0.8, topY + s * 0.7 - w, x + s * 0.06, topY + s * 1.0); g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.stroke();
-  g.fillStyle = '#fff'; g.beginPath(); g.arc(x + s * 0.55, topY + s * 0.55, s * 0.17, 0, TAU); g.fill();
+  // a lantern (فانوس) hanging from the post: it glows in the flag's colour
+  const lx = x + s * 0.85, ly = topY + s * 0.75 + Math.sin(t * 2.4) * s * 0.07;
+  g.strokeStyle = '#8a5a14'; g.lineWidth = s * 0.07; g.beginPath(); g.moveTo(x, topY + s * 0.08); g.lineTo(lx, topY + s * 0.08); g.lineTo(lx, ly - s * 0.5); g.stroke();
+  const glow = g.createRadialGradient(lx, ly, 0, lx, ly, s * 1.1); glow.addColorStop(0, 'rgba(255,220,120,.75)'); glow.addColorStop(1, 'rgba(255,220,120,0)');
+  g.fillStyle = glow; g.beginPath(); g.arc(lx, ly, s * 1.1, 0, TAU); g.fill();
+  g.fillStyle = hue; g.strokeStyle = '#8a5a14'; g.lineWidth = s * 0.06;
+  g.beginPath(); g.moveTo(lx - s * 0.2, ly - s * 0.34); g.lineTo(lx + s * 0.2, ly - s * 0.34); g.lineTo(lx + s * 0.38, ly); g.lineTo(lx + s * 0.2, ly + s * 0.36); g.lineTo(lx - s * 0.2, ly + s * 0.36); g.lineTo(lx - s * 0.38, ly); g.closePath(); g.fill(); g.stroke();
+  g.beginPath(); g.moveTo(lx - s * 0.24, ly - s * 0.36); g.quadraticCurveTo(lx, ly - s * 0.75, lx + s * 0.24, ly - s * 0.36); g.fillStyle = '#d8a028'; g.fill(); g.stroke();
+  g.fillStyle = '#fff3c0'; g.beginPath(); g.ellipse(lx, ly, s * 0.13, s * 0.22, 0, 0, TAU); g.fill();
   g.restore();
 }
 

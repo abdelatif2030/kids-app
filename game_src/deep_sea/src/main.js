@@ -3,6 +3,7 @@
 // A small fish in a 3D sea: drag to swim, tap the red button to dash. Eat creatures smaller than you to grow, keep
 // away from bigger predators (a red "!" warns before they lunge). Twelve seas, each with its own look and its own
 // mechanic, four stages each (see levels.js). No network, no links, no ads.
+import { disposeScene } from '../../cozy_kit/dispose.js';
 import { polish } from '../../cozy_kit/polish.js';
 import { enSub } from '../../cozy_kit/ui.js';
 import { prop } from '../../cozy_kit/props.js';
@@ -331,7 +332,7 @@ class Game {
 
   _buildSea(index) {
     if (this.seaIndex === index && this.sea) return;
-    if (this.sea) { this.scene.remove(this.sea); this.sea.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
+    if (this.sea) { this.scene.remove(this.sea); disposeScene(this.sea); }
     this.seaIndex = index;
     const lv = LEVELS[index];
     const B = BIOME[lv.look || lv.biome];
@@ -853,7 +854,7 @@ class Game {
       case 'eat': {
         const big = e.cm > f.cm * 0.5;
         S.play(big ? 'bigGulp' : 'gulp', e.combo);
-        if (e.combo >= 3 && e.combo % 3 === 0) { this._banner(`${t('combo')} ×${num(e.combo)}`); S.play('combo'); }
+        if (e.combo >= 3 && e.combo % 3 === 0) { this._banner(`${t('combo')} 🐚 ${num(e.combo)}`); S.play('combo'); }
         this.bubbles.burst(e.x, -e.z, 0.4, big ? 18 : 6, 2, 0.8);
         this.bits.burst(e.x, -e.z, 0.4, 6, 2, 0.4);
         this.chomp = 0.25;
@@ -1132,7 +1133,7 @@ class Game {
     const key = board.map((r) => `${r.who}${r.n}`).join();
     if (hc.board !== key) { hc.board = key; this.hud.board.style.display = race ? '' : 'none'; this.hud.board.replaceChildren(...board.map((r, i) => h('div', { class: r.me ? 'me' : '' }, h('rb-name', {}, `${num(i + 1)}. ${r.who}`), h('b', {}, num(r.n))))); }
     if (hc.score !== s.score) { hc.score = s.score; this.hud.score.textContent = num(s.score); }
-    if (hc.mult !== s.mult) { hc.mult = s.mult; this.hud.feast.textContent = s.mult > 1 ? `${t('feast')} ×${num(s.mult)}` : t('feast'); this.hud.feast.parentElement.dataset.m = s.mult; }
+    if (hc.mult !== s.mult) { hc.mult = s.mult; this.hud.feast.textContent = s.mult > 1 ? `${t('feast')} ${'🫧'.repeat(s.mult - 1)}` : t('feast'); this.hud.feast.parentElement.dataset.m = s.mult; }
     this.hud.meter.style.width = `${Math.round(s.meter * 100)}%`;
     const on = Object.entries(s.power).filter(([, v]) => v > 0).map(([k, v]) => `${GIFTS[k][0]} ${num(Math.ceil(v))}`).join('   ');
     if (hc.on !== on) { hc.on = on; this.hud.powers.textContent = on; }

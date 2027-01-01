@@ -1,5 +1,6 @@
 // «كورة على النيل» in 3D: a high stone road with kerbs, copper rails, ramps over gaps, palms, temples, pyramids and the river below.
 // Drawing only; the rules live in sim.js. The road spine is built from the level: heading follows each piece's curve, height its slope.
+import { disposeScene } from '../../cozy_kit/dispose.js';
 import * as THREE from 'three';
 import { R } from './sim.js';
 
@@ -203,7 +204,7 @@ export class View {
   }
 
   build(level) {
-    this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    disposeScene(this.world);
     this.world.clear();
     const P = PLACES[(level.n - 1) % PLACES.length];
     this.place_ = P;
