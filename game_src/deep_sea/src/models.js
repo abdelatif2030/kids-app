@@ -44,14 +44,16 @@ function buildFish(kind) {
   if (kind === 'shrimp') return makeShrimp();
   if (kind === 'plankton') return makePlankton();
   if (kind === 'jelly') return makeJelly();
+  if (kind === 'sting') return makeJelly(0xe84ad8, 0x7a1070, 0.85);
   return fishOf(kind);
 }
 
 /** A pink see-through jellyfish with a pulsing bell and trailing tentacles (like the video). */
-function makeJelly() {
+function makeJelly(color = 0xff9ac8, emissive = 0x6a1a3a, opacity = 0.6) {
   const root = new THREE.Group();
-  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhongMaterial({ color: 0xff9ac8, emissive: 0x6a1a3a, transparent: true, opacity: 0.6, shininess: 80, side: THREE.DoubleSide, depthWrite: false }));
+  const bell = new THREE.Mesh(new THREE.SphereGeometry(0.5, 18, 10, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhongMaterial({ color, emissive, transparent: true, opacity, shininess: 80, side: THREE.DoubleSide, depthWrite: false }));
   root.add(bell);
+  for (const s of [-1, 1]) root.add(ball(0.07, basic(0xffffff), s * 0.14, 0.14, 0.46), ball(0.04, basic(0x10182a), s * 0.14, 0.135, 0.52));
   for (let i = 0; i < 8; i++) {
     const a = (i / 8) * Math.PI * 2;
     const tt = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.008, 0.9 + (i % 3) * 0.3, 4), new THREE.MeshBasicMaterial({ color: 0xffc8e0, transparent: true, opacity: 0.55, depthWrite: false }));

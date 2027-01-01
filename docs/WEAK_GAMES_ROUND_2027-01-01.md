@@ -12,7 +12,7 @@ fizz_runner.
 ## Queue (weakest first)
 - [x] gum_ball
 - [ ] winter_camp
-- [ ] deep_sea
+- [x] deep_sea
 - [ ] pumpkin_pie
 - [ ] marble_dozer
 - [ ] ocean_defense

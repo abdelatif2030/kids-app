@@ -2,16 +2,17 @@
 // the butterflies over it, and the little pictures of the food ladder at the top of the screen.
 import * as THREE from 'three';
 import { canvasTexture } from '../../cozy_kit/scenery.js';
-import { makeFish } from './models.js';
 
 const rnd = (k) => ((Math.sin(k * 91.7) * 43758.5453) % 1 + 1) % 1;
 
+const DARK = new Set(['night', 'abyss', 'moon', 'trench', 'heart']);
+
 /** One stretch of the shore seen from the water: sky, sun or moon, clouds, land and boats of that sea. */
 function skyPicture(look) {
-  const dark = look === 'night' || look === 'abyss' || look === 'moon' || look === 'trench';
+  const dark = DARK.has(look);
   return canvasTexture(1024, 512, (c, w, h) => {
     const gr = c.createLinearGradient(0, 0, 0, h);
-    const cols = dark ? ['#0a1640', '#2a3a7a', '#5a5a9a'] : look === 'wreck' || look === 'coral' ? ['#3a8ae0', '#ffc890', '#ffe0b0'] : ['#1a86e8', '#7ad0ff', '#d8f6ff'];
+    const cols = dark ? ['#0a1640', '#2a3a7a', '#5a5a9a'] : look === 'wreck' || look === 'coral' || look === 'vents' ? ['#3a8ae0', '#ffc890', '#ffe0b0'] : ['#1a86e8', '#7ad0ff', '#d8f6ff'];
     cols.forEach((col, i) => gr.addColorStop(i / 2, col));
     c.fillStyle = gr; c.fillRect(0, 0, w, h);
     const disc = (x, y, r, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); };
@@ -28,7 +29,8 @@ function skyPicture(look) {
     peaks.forEach((y, i) => c.lineTo((i / (peaks.length - 1)) * w, y));
     c.lineTo(w, h); c.fill();
     const palm = (x) => { c.strokeStyle = dark ? '#0c1228' : '#8a5a2a'; c.lineWidth = 9; c.beginPath(); c.moveTo(x, 500); c.quadraticCurveTo(x + 14, 450, x + 6, 408); c.stroke(); c.fillStyle = dark ? '#0c2028' : '#2a9a4a'; for (let k = 0; k < 6; k++) { c.save(); c.translate(x + 6, 408); c.rotate((k / 6) * 6.28); c.beginPath(); c.ellipse(22, 0, 26, 7, 0.25, 0, 7); c.fill(); c.restore(); } };
-    for (const x of [90, 150, 610, 940]) palm(x);
+    for (const x of look === 'nile' ? [60, 110, 170, 250, 520, 610, 680, 760, 940, 990] : look === 'vents' ? [940] : [90, 150, 610, 940]) palm(x);
+    if (look === 'nile') { c.fillStyle = '#3a9a3a'; c.fillRect(0, 488, w, 24); }
     // a felucca with its tall sail
     const boat = (x, s) => { c.fillStyle = dark ? '#30406a' : '#fff'; c.beginPath(); c.moveTo(x, 492); c.lineTo(x, 492 - 150 * s); c.quadraticCurveTo(x + 70 * s, 492 - 60 * s, x + 64 * s, 484); c.fill(); c.fillStyle = dark ? '#201830' : '#b0502a'; c.beginPath(); c.moveTo(x - 46 * s, 490); c.quadraticCurveTo(x, 522, x + 80 * s, 490); c.fill(); };
     boat(360, 1); boat(850, 0.66);
@@ -47,7 +49,7 @@ export function makeSurface(half, y, look) {
   const sky = new THREE.Mesh(new THREE.PlaneGeometry(width, 22), new THREE.MeshBasicMaterial({ map: tex, fog: false }));
   sky.position.set(0, y + 11, -13);
   root.add(sky);
-  const above = new THREE.Mesh(new THREE.PlaneGeometry(width, 40), new THREE.MeshBasicMaterial({ color: look === 'night' || look === 'abyss' || look === 'moon' || look === 'trench' ? 0x0a1640 : 0x1a86e8, fog: false }));
+  const above = new THREE.Mesh(new THREE.PlaneGeometry(width, 40), new THREE.MeshBasicMaterial({ color: DARK.has(look) ? 0x0a1640 : look === 'wreck' || look === 'coral' || look === 'vents' ? 0x3a8ae0 : 0x1a86e8, fog: false }));
   above.position.set(0, y + 42, -13);
   root.add(above);
   const ribbon = (z, thick, color, opacity) => {
@@ -71,7 +73,7 @@ export function makeSurface(half, y, look) {
 }
 
 const faces = new Map();
-function emojiTexture(icon, ring) {
+export function emojiTexture(icon, ring) {
   const k = `${icon}${ring}`;
   if (!faces.has(k)) faces.set(k, canvasTexture(128, 128, (c) => {
     const gr = c.createRadialGradient(64, 64, 20, 64, 64, 62);
@@ -122,31 +124,4 @@ export function makeItem(kind) {
   g.add(bodyMesh);
   g.userData.anim = (t) => wings.forEach((w, i) => { w.rotation.y = (i ? -1 : 1) * Math.abs(Math.sin(t * 11)) * 1.1; });
   return g;
-}
-
-/** A small picture of each creature, made once from its own model, for the food ladder. */
-export function drawIcons(kinds) {
-  const out = {};
-  let r;
-  try {
-    r = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-    r.setSize(120, 90, false);
-    const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x88aacc, 2.4));
-    const cam = new THREE.PerspectiveCamera(30, 4 / 3, 0.1, 50);
-    for (const kind of kinds) {
-      const m = makeFish(kind);
-      m.root.rotation.y = Math.PI / 2 - 0.25;
-      scene.add(m.root);
-      m.root.updateMatrixWorld(true);
-      const far = kind === 'barracuda' || kind === 'shark' ? 3.6 : kind === 'jelly' ? 4.2 : 2.6;
-      cam.position.set(0, kind === 'jelly' ? -0.3 : 0, far);
-      cam.lookAt(0, kind === 'jelly' ? -0.3 : 0, 0);
-      r.render(scene, cam);
-      out[kind] = r.domElement.toDataURL();
-      scene.remove(m.root);
-    }
-  } catch (_) { /* the ladder shows without pictures */ }
-  if (r) { r.dispose(); try { r.forceContextLoss(); } catch (_) { /* fine */ } }
-  return out;
 }

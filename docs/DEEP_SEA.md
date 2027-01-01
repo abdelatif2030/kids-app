@@ -34,3 +34,6 @@ Watched first (reference only, nothing copied): the classic side-view "eat and g
 - A sea surface with sky, shore and feluccas: swim up hard to jump out and catch butterflies.
 - Gifts: pearls in clams that open and shut, starfish points, speed, bubble shield, fish magnet, extra life.
 - Clear blue water per sea; the old backdrop pictures were removed.
+
+## Since 2027-01-01
+The game now has 12 longer levels with four stages each. The current description is in `docs/REVIEW_deep_sea.md`; the text above describes the earlier version.

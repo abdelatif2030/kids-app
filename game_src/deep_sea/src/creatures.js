@@ -141,6 +141,15 @@ export const LOOKS = {
   shark: { shape: 'torpedo', sx: 0.46, sy: 0.5, len: 1.25, body: 0x6f8fae, back: 0x45617e, belly: 0xffffff, gills: true, fin: 0x5a7896, eye: 0.06, brow: 0x34485c, teeth: 6, cheek: false, fork: 0.6 },
   lantern: { shape: 'chunky', sx: 0.45, sy: 0.58, body: 0x4a3c8c, back: 0x241a5a, belly: 0x8a7ad0, fin: 0x6a54c0, eye: 0.14, cheek: false, glow: 0x6af4ff },
   angler: { shape: 'chunky', sx: 0.7, sy: 0.72, body: 0x6a3a5a, back: 0x3a1a34, belly: 0xa87090, spots: 0x2a1024, fin: 0x52264a, eye: 0.08, brow: 0x200c1a, teeth: 7, cheek: false },
+  tilapia: { shape: 'chunky', sx: 0.42, sy: 0.64, body: 0x8ab06a, back: 0x4a7048, belly: 0xfff4d8, bands: [[0.35, 10], [0.48, 10], [0.6, 10]], bandColor: 0x4a6a48, fin: 0xff7a5a, eye: 0.1 },
+  catfish: { shape: 'plain', sx: 0.52, sy: 0.5, body: 0x8a7a6a, back: 0x4a3e34, belly: 0xf0e4d0, fin: 0x6a5a4a, eye: 0.08, whiskers: true },
+  catfishbig: { shape: 'chunky', sx: 0.58, sy: 0.56, body: 0x6a5a6a, back: 0x342a3a, belly: 0xd8c8c8, fin: 0x54405a, eye: 0.075, brow: 0x201420, teeth: 4, whiskers: true, cheek: false },
+  rival1: { shape: 'chunky', sx: 0.45, sy: 0.65, body: 0xff8a2a, back: 0xd85a10, belly: 0xfff0d0, fin: 0xffd23a, eye: 0.13 },
+  rival2: { shape: 'chunky', sx: 0.45, sy: 0.65, body: 0x6ac83a, back: 0x3a8a20, belly: 0xf0ffd8, fin: 0xb8e83a, eye: 0.13 },
+  rival3: { shape: 'chunky', sx: 0.45, sy: 0.65, body: 0x9a5ae8, back: 0x6a30b8, belly: 0xf0e0ff, fin: 0xd88aff, eye: 0.13 },
+  rival4: { shape: 'chunky', sx: 0.45, sy: 0.65, body: 0xff4a6a, back: 0xc81a4a, belly: 0xffe0e8, fin: 0xff9ab0, eye: 0.13 },
+  baby: { shape: 'chunky', sx: 0.5, sy: 0.68, body: 0xff9a3a, back: 0xe86a10, belly: 0xfff4e0, bands: [[0.72, 16], [0.4, 16]], bandColor: 0xffffff, fin: 0xffb040, eye: 0.17 },
+  dragon: { shape: 'plain', sx: 0.5, sy: 0.6, body: 0xffc830, back: 0xe89010, side: 0xffd850, belly: 0xfff4c0, stripe: 0xff5a4a, fin: 0xff5a4a, eye: 0.12 },
   butterfly: { shape: 'disc', sx: 0.24, sy: 0.82, body: 0xffdc1e, back: 0xffb810, belly: 0xfffbe0, bands: [[0.79, 20], [0.45, 9], [0.33, 9]], bandColor: 0x1a2030, fin: 0xff9a10, eye: 0.085 },
 };
 
@@ -170,6 +179,17 @@ export function fishOf(kind) {
   eyes(root, b, kind === 'butterfly' ? 0.79 : 0.83, kind === 'barracuda' || kind === 'shark' ? 0.16 : 0.24, L.eye, L.brow);
   mouth(root, b, kind === 'butterfly' ? 0.95 : 0.91, kind === 'shark' ? 0.55 : 0.34, L.teeth ?? 0);
   if (L.glow) for (let i = 0; i < 6; i++) { const p = b.at(0.28 + i * 0.1); for (const s of [-1, 1]) ball(root, flat(L.glow), s * p.rx * 0.82, -p.ry * 0.52, p.z, 0.022); }
+  if (kind === 'player' || kind === 'dragon') {
+    // our own little hero: a curl of golden hair on top, and two horns once it is a dragon
+    const curl = new THREE.Mesh(new THREE.TorusGeometry(0.085, 0.028, 8, 16, Math.PI * 1.6), lam(kind === 'dragon' ? 0xff5a4a : 0xffd23a));
+    curl.position.set(0, top(0.72) + 0.07, b.at(0.72).z); curl.rotation.y = Math.PI / 2; root.add(curl);
+    if (kind === 'dragon') for (const s of [-1, 1]) { const horn = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.3, 8), lam(0xfff4d0)); horn.position.set(s * 0.12, top(0.8) + 0.1, b.at(0.8).z - 0.04); horn.rotation.set(-0.6, 0, -s * 0.35); root.add(horn); }
+  }
+  if (L.whiskers) for (const s of [-1, 1]) for (const d of [0, 1]) {
+    const z = b.at(0.93).z;
+    const curve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(s * b.at(0.93).rx, -0.05 - d * 0.03, z), new THREE.Vector3(s * 0.2, -0.08 - d * 0.14, z + 0.14), new THREE.Vector3(s * 0.26, -0.2 - d * 0.14, z - 0.02 - d * 0.1));
+    root.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 8, 0.008, 4), lam(L.back)));
+  }
   if (kind === 'angler') {
     const stalk = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, top(0.74), b.at(0.74).z), new THREE.Vector3(0, top(0.74) + 0.34, 0.34), new THREE.Vector3(0, top(0.74) + 0.14, nose + 0.12));
     root.add(new THREE.Mesh(new THREE.TubeGeometry(stalk, 10, 0.012, 5), lam(L.fin)));
@@ -313,9 +333,9 @@ export function makeTower(rock, colors, height, n) {
   let y = 0, r = 1.5 + (n % 3) * 0.3, k = 0;
   while (y < height) {
     const step = 1.3 + ((n + k) % 3) * 0.3;
-    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 1), stone);
+    const m = new THREE.Mesh(new THREE.DodecahedronGeometry(r, 0), stone);
     m.position.set(Math.sin(n + k * 1.7) * 0.5, y + step / 2, Math.cos(k * 2.3 + n) * 0.35);
-    m.scale.set(1, 0.85, 1); m.rotation.set(k, n + k * 0.7, k * 0.4);
+    m.scale.set(1.05, 1.35, 1); m.rotation.set(k * 0.3, n + k * 0.7, k * 0.25);
     g.add(m);
     // a little coral shelf on some storeys
     if ((n + k) % 2 === 0) {
@@ -327,7 +347,7 @@ export function makeTower(rock, colors, height, n) {
         ball(g, lam(c), a.position.x + Math.sin(-a.rotation.z) * 0.5, a.position.y + 0.45 + (j % 3) * 0.14, a.position.z, 0.15);
       }
     }
-    y += step; r = Math.max(0.65, r * 0.93); k++;
+    y += step * 0.72; r = Math.max(0.65, r * 0.94); k++;
   }
   // the crown: a brain coral, a fan and soft fingers
   const c1 = colors[n % colors.length], c2 = colors[(n + 2) % colors.length];
