@@ -243,13 +243,24 @@ class Game {
     const ev = s.drain();
     this._card(k, res, ev);
     for (const e of ev) {
-      if (e.type === 'orderDone') this._pop(I.t('orderDone'), '#ffe04a', 0);
+      if (e.type === 'orderDone') { this._pop(I.t('orderDone'), '#ffe04a', 0); this._coins(18); }
       if (e.type === 'promote' && s.state === 'play') this._promote();
       if (e.type === 'won') this._won();
     }
   }
 
   _pop(text, color, y) { const p = h('div', { class: 'ct-pop', style: `color:${color};top:${28 + y}%` }, text); this.e.scene.append(p); setTimeout(() => p.remove(), 1200); }
+
+  /** A short shower of coins and confetti over the office (a good piece of work, an order delivered). Calm mode: none. */
+  _coins(n) {
+    if (globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    for (let i = 0; i < n; i++) {
+      const p = h('div', { style: `position:absolute;left:${8 + Math.random() * 84}%;top:-6%;z-index:30;pointer-events:none;font-size:calc(var(--u)*${4 + Math.random() * 3})` }, i % 3 ? '🪙' : '🎊');
+      this.e.scene.append(p);
+      if (!p.animate) { p.remove(); continue; }
+      p.animate([{ transform: 'translateY(0) rotate(0deg)', opacity: 1 }, { transform: `translateY(${60 + Math.random() * 30}vh) rotate(${Math.random() * 540 - 270}deg)`, opacity: 0 }], { duration: 900 + Math.random() * 700, delay: Math.random() * 250, easing: 'cubic-bezier(.3,.1,.7,1)', fill: 'both' }).onfinish = () => p.remove();
+    }
+  }
 
   _card(k, res, ev) {
     const old = this.e.scene.querySelector('.ct-gc');
@@ -267,7 +278,7 @@ class Game {
     setTimeout(() => {
       if (!card.isConnected) return;
       this.office.screen(slop ? 'slop' : k, picName ? this.art[picName] : null);
-      if (slop) this.office.sad(); else if (res !== 'ok') this.office.cheer();
+      if (slop) this.office.sad(); else if (res !== 'ok') { this.office.cheer(); this._coins(10); }
       card.classList.add('done', slop ? 'slop' : res === 'ok' ? 'ok' : 'master');
       tag.textContent = slop ? I.t('slop') : res === 'ok' ? I.t('ok') : I.t('master');
       if (e0) card.append(h('div', { class: 'pls' }, `+${I.num(e0.stars)} ${I.t('stars')}`));

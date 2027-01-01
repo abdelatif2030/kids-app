@@ -7,3 +7,6 @@
 - The original video file for this game is not on this machine, so the style was matched to the toy-like 3D look already in the game, not frame by frame.
 - Checked: `npm run build`, `npm test` (6 pass); headless Chrome (software GL) at 844x390: menu, chapter 1 (green blobs), chapter 2 (pink forest, red mushrooms), chapter 3 (purple imps) with real mouse drag; sprites sit on the path, the number pills and the hero are not covered, no console errors. Frame rate in headless software rendering is 5.8 fps both with and without the art folder (no measurable difference).
 - Looks off: the cut-outs keep a faint grey ground-shadow patch under the feet of some monsters; the boss was not reached in the automated play, only seen in the earlier pass.
+
+## 2027-01-02, videos of the same kind
+Looked at storyboard frames of: BQPG-JLfVhQ rQwRnfDzZWc Wo01M79QsGM. Noted: hero against groups of monsters, big upgrade moments. No change made to the game in this round.

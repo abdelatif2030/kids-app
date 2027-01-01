@@ -24,3 +24,6 @@ Frames of the original video (purple dusk street, lit houses, orange trees, pick
 Not used: jack-o-lantern (generator returned a whole house scene), spider boss, kids/costumes, porches (animated or interactive and need the code art). Fallbacks to the code drawings remain for every picture.
 Checked in headless Edge at 390x780: menu, levels 1-7 played from startLevel (montage of all seven), dog forced awake in level 3; HUD, count tag, kids, candy and hazards stay readable; no console errors besides 404s for optional files before they existed; rAF 60 with and without pictures. `npm test` 16 pass; rebuilt.
 Still off: the painted houses sit far bigger than the code houses, so the code porches in front can look doubled; the dog is small and a 3/4 view with purple-orange fur rather than a brown side view; sound/real device not tested.
+
+## 2027-01-02, videos of the same kind
+Looked at storyboard frames of: j14glxCFiI8 gDL3MLVK8IQ. Noted: results were other platforms, little to take. No change made to the game in this round.

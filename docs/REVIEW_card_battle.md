@@ -192,3 +192,6 @@ intros use existing voice lines; no text-only feature found.
 
 **غير مؤكد (unverified):** real device/WebView, audio by ear, a full
 duel played to completion in the browser (sim robot covers wins).
+
+## 2027-01-02, videos of the same kind
+Looked at storyboard frames of: c4QJDKIg-38 3BxcrRYhBw0 ZFZGKgatIt0. Noted: card art and big readable numbers; search results were mostly about drawing cards. No change made to the game in this round.

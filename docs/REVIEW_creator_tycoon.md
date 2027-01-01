@@ -36,3 +36,9 @@ Menu, start, real mouse click on PHOTO, generating card, result card, promotion 
 - No INSTALL button (its purpose in the video is not clear), no "slop goes viral -4 stars" (kept out on purpose), no coin shower or confetti.
 - The shop is our own (GPU, wider zone, slower needle, richer clients; the video's shop was not shown).
 - Sound is synthesized, not the video's; not listened to by a person.
+
+## 2027-01-02
+Watched Game Dev Tycoon videos (EBJdypHcPJ8, Gnfv9NCnpAk): results arrive as a visible celebration. Added a coin and confetti shower on great work and delivered orders (none in calm mode).
+
+## 2027-01-02, videos of the same kind
+Looked at storyboard frames of: EBJdypHcPJ8 Gnfv9NCnpAk. Noted: staged results with a visible celebration (added). One change made.

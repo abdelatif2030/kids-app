@@ -201,3 +201,6 @@ tests; browser frames cover every chapter's first floors.
 **غير مؤكد (unverified):** real device/WebView, audio by ear, the
 in-game pause button exercised by hand (the driver used Esc, which
 this game does not bind; play continued without error).
+
+## 2027-01-02, videos of the same kind
+Looked at storyboard frames of: GVNe3zXhtEs QZLyBn7myS8. Noted: side-by-side towers, numbers over every foe. No change made to the game in this round.
