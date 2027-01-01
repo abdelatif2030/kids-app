@@ -303,6 +303,7 @@ class Game {
     // particles
     this.puff = new Glow(s, 360, 1.3, 0xd8f8c0, true, 0.9); // green-white zombie puffs
     this.smoke = new Glow(s, 260, 2.4, 0x8a7a7a, true, 0.55);
+    this.steam = new Glow(s, 90, 1.5, 0xffffff, true, 0.22);
     this.fire = new Glow(s, 320, 1.0, 0xffa83a);
     this.sparks = new Glow(s, 260, 0.35, 0xfff2a0);
     this.coinSpark = new Glow(s, 80, 0.4, 0xffe27a);
@@ -428,9 +429,10 @@ class Game {
     // roof props from the same layout the rules use
     const sim = new Rooftop(endless ? { endless: true } : { roof: index });
     this.vents = [];
+    this.steamAt = [];
     for (const p of sim.props) {
       let m;
-      if (p.kind === 'vent') { const v = makeVent(); this.vents.push(v.fan); m = v.root; m.position.set(p.x, 0, p.z); bakeInto(m, [v.fan]); } // fan keeps spinning
+      if (p.kind === 'vent') { const v = makeVent(); this.vents.push(v.fan); this.steamAt.push([p.x, p.z]); m = v.root; m.position.set(p.x, 0, p.z); bakeInto(m, [v.fan]); } // fan keeps spinning
       else if (p.kind === 'tower') { m = makeWaterTower(1); m.position.set(p.x, 0, p.z); bakeInto(m); }
       else if (p.kind === 'planter') { m = makePlanter(look); m.position.set(p.x, 0, p.z); bakeInto(m); }
       else { m = makeChimney(look); m.position.set(p.x, 0, p.z); bakeInto(m); }
@@ -1199,6 +1201,8 @@ class Game {
 
   _ambient(dt, time) {
     for (const f of this.vents ?? []) f.rotation.y = time * 9;
+    // warm steam rising from the roof vents
+    for (const [x, z] of this.steamAt ?? []) if (Math.random() < dt * 2.5) this.steam.emit(x, 1, z, (Math.random() - 0.5) * 0.3, 0.9, (Math.random() - 0.5) * 0.3, 1.4);
     if (this.crane) this.crane.jib.rotation.y = Math.sin(time * 0.15) * 0.8;
     if (this.clockTower) { this.clockTower.hands[0].rotation.z = -time * 0.5; this.clockTower.hands[1].rotation.z = -time * 0.04; }
     if (this.snow) {
@@ -1224,6 +1228,7 @@ class Game {
     }
     this.puff.update(dt, 1.2, 2.5);
     this.smoke.update(dt, 1.5, 2.2);
+    this.steam.update(dt, 0.4, 0.5);
     this.fire.update(dt, 0.5, 3.5);
     this.sparks.update(dt, -4);
     this.coinSpark.update(dt, 2);

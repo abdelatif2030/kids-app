@@ -278,7 +278,7 @@ class Game {
     show.animals.forEach((a, k) => {
       const m = makeAnimal(a.kind);
       if (k === 0) addHeadphones(m);
-      m.root.scale.setScalar(0.85);
+      m.root.scale.setScalar(1.08);
       this.scene.add(m.root);
       this.animalModels.push(m);
     });

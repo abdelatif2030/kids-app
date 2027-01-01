@@ -7,3 +7,5 @@ Added: soft shadows, reflective floor, glow and film colour, bigger bears, close
 Not done yet: richer monsters.
 
 Checked: 23 tests, headless screenshots. Not checked: a real phone, sound by ear.
+
+Second look (2027-01-02): frames from up to 7 videos of the same idea (some too blurry to use); no further change.

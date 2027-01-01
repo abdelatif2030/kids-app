@@ -7,3 +7,5 @@ Added: thick wooden blocks with painted grain and nails, cracked ice on frozen t
 Not done yet: richer dragon and portal art.
 
 Checked: 9 tests, headless screenshots upright and sideways. Not checked: a real phone, sound by ear.
+
+Second look (2027-01-02): frames from up to 7 videos of the same idea (some too blurry to use); no further change.

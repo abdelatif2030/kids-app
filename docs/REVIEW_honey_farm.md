@@ -11,3 +11,5 @@ Checked: game tests, headless screenshots. Not checked: a real phone, sound by e
 Also 2027-01-02: ten farms (Siwa to the great honey feast), each with a bigger goal and its own ground.
 
 Skimmed after the change (2027-01-02): six prompts films -qae-9sP4Zw (ambient shade, warm grade), oIGy2croA4c (emissive bloom), ysHmuJXw6cc (materials).
+
+Second look (2027-01-02): frames from up to 7 videos of the same idea (some too blurry to use); no further change.

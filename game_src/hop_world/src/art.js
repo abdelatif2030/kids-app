@@ -241,13 +241,14 @@ export function drawWater(g, world, W, H, off, ts, top, t) {
 }
 
 /** A grass tuft, sometimes with a flower, standing on top of a ground tile. */
-export function drawTuft(g, P, world, x, y, ts, n) {
+export function drawTuft(g, P, world, x, y, ts, n, t = 0) {
+  const sway = Math.sin(t * 2.2 + n) * ts * 0.06; // the wind
   const k = hash(n);
   if (world === 'cave' || world === 'temple' || world === 'snow' || k < 0.45) return;
   const bx = x + ts * (0.2 + hash(n + 5) * 0.6);
   g.strokeStyle = world === 'desert' || world === 'shore' ? '#8a9a3a' : P.topD; g.lineWidth = Math.max(1.5, ts * 0.07); g.lineCap = 'round';
   g.beginPath();
-  for (const d of [-0.14, 0, 0.14]) { g.moveTo(bx, y + 1); g.quadraticCurveTo(bx + ts * d * 0.6, y - ts * 0.14, bx + ts * d * 1.4, y - ts * (d ? 0.22 : 0.3)); }
+  for (const d of [-0.14, 0, 0.14]) { g.moveTo(bx, y + 1); g.quadraticCurveTo(bx + ts * d * 0.6, y - ts * 0.14, bx + sway + ts * d * 1.4, y - ts * (d ? 0.22 : 0.3)); }
   g.stroke();
   if (k > 0.82) {
     g.fillStyle = k > 0.91 ? '#ff7aa8' : '#fff'; g.beginPath();
@@ -493,6 +494,13 @@ export function drawMood(g, world, W, H, camX, gy, t) {
       g.beginPath(); g.moveTo(W * 0.88, H * 0.16); g.lineTo(W * 0.88 + Math.cos(a) * R, H * 0.16 + Math.sin(a) * R); g.lineTo(W * 0.88 + Math.cos(a + 0.09) * R, H * 0.16 + Math.sin(a + 0.09) * R); g.fill();
     }
     g.globalCompositeOperation = 'source-over';
+  }
+  // leaves and petals carried by the wind
+  for (let i = 0; i < 14; i++) {
+    const x = (((i * 0.618 + t * (0.03 + (i % 3) * 0.012) - camX * 0.02) % 1.1) + 1.1) % 1.1 * W - W * 0.05;
+    const y = H * (0.18 + ((i * 0.377) % 0.6)) + Math.sin(t * 1.4 + i * 2) * H * 0.025;
+    g.fillStyle = world === 'snow' ? 'rgba(255,255,255,.9)' : world === 'cave' ? 'rgba(160,240,255,.7)' : i % 3 ? 'rgba(120,190,70,.85)' : 'rgba(255,150,170,.9)';
+    g.beginPath(); g.ellipse(x, y, W * 0.009, W * 0.004, Math.sin(t * 2 + i), 0, TAU); g.fill();
   }
   const haze = g.createLinearGradient(0, gy - H * 0.22, 0, gy);
   haze.addColorStop(0, 'rgba(255,226,196,0)'); haze.addColorStop(1, world === 'cave' ? 'rgba(150,130,230,.22)' : 'rgba(255,226,196,.34)');

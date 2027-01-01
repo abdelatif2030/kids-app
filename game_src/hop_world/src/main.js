@@ -320,7 +320,7 @@ class Game {
       }
     }
     // little grass tufts and flowers along the walking surface
-    for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) if (grid[ty][tx] === '#' && ty > 0 && !solid(grid[ty - 1][tx])) drawTuft(g, P, world, sx(tx), sy(ty), ts, tx * 7 + ty);
+    for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) if (grid[ty][tx] === '#' && ty > 0 && !solid(grid[ty - 1][tx])) drawTuft(g, P, world, sx(tx), sy(ty), ts, tx * 7 + ty, this.clock);
     // earth under the level
     for (let tx = x0; tx <= x1; tx++) if (grid[w.H - 1][tx] === '#') for (let by = sy(w.H); by < H; by += T - 1) g.drawImage(sp.dirts[Math.abs(tx * 7 + Math.round((by - sy(w.H)) / T) * 3) % 4], sx(tx), by, T, T);
     // the earth gets darker the deeper it goes

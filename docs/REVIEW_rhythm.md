@@ -7,3 +7,5 @@ Added: low warm sun with shadows, cool shade, reflections, glow and film colour.
 Not done yet: larger animals.
 
 Checked: 14 tests, headless screenshots. Not checked: a real phone, sound by ear.
+
+Second look (2027-01-02): frames from 7 videos of the same idea; added the missing movement (petals, steam, wind, larger animals).

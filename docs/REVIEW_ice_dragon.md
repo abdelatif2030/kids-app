@@ -7,3 +7,5 @@ Added: wave-shader water with a low sun glitter, wind-sculpted ice ground, deepe
 Not done yet: one smooth lofted dragon body instead of rings.
 
 Checked: 13 tests, headless screenshots. Not checked: a real phone, sound by ear.
+
+Second look (2027-01-02): frames from up to 7 videos of the same idea (some too blurry to use); no further change.

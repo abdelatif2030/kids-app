@@ -94,7 +94,7 @@ class SandBurst {
       const p = this.p[this.i++ % this.n];
       const a = Math.random() * Math.PI * 2;
       const s = (1.5 + Math.random() * 3.5) * power;
-      Object.assign(p, { x, y, z, vx: Math.cos(a) * s, vy: 2 + Math.random() * 4 * power, vz: Math.sin(a) * s, life: 1.2 + Math.random() * 0.8, s: 1.4 + Math.random() * 1.6 });
+      Object.assign(p, { x, y, z, vx: Math.cos(a) * s, vy: 2 + Math.random() * 4 * power, vz: Math.sin(a) * s, life: 1.2 + Math.random() * 0.8, s: 0.8 + Math.random() * 1.0 });
     }
   }
   update(dt, time) {
@@ -364,6 +364,14 @@ class Game {
     }
     this.petals = new SandBurst(s, this.quality.low ? 220 : 400);
     this.sparks = this._sparks(s);
+    // lotus petals drifting over the courtyard
+    const leaves = new Float32Array(90 * 3);
+    for (let i = 0; i < 90; i++) leaves.set([(Math.random() - 0.5) * 26, Math.random() * 7, (Math.random() - 0.5) * 26], i * 3);
+    const lg = new THREE.BufferGeometry();
+    lg.setAttribute('position', new THREE.BufferAttribute(leaves, 3));
+    this.leaves = new THREE.Points(lg, new THREE.PointsMaterial({ color: mood.night ? 0xb8c8ff : 0xff9ab0, size: 0.2, map: dotTexture(), transparent: true, depthWrite: false }));
+    this.leaves.frustumCulled = false;
+    s.add(this.leaves);
     // drifting sand / sun motes in the air
     this._ambient(s);
     // telegraphs (red circles on the floor)
@@ -389,7 +397,7 @@ class Game {
     const pos = new Float32Array(n * 3);
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff2b0, size: 0.25, map: dotTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const pts = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfff2b0, size: 0.17, map: dotTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
     pts.frustumCulled = false;
     scene.add(pts);
     const s = { pos, vel: new Float32Array(n * 3), life: new Float32Array(n), g, i: 0, n };
@@ -1010,6 +1018,18 @@ class Game {
   }
 
   _sparkStep(dt) {
+    if (this.leaves) {
+      const a = this.leaves.geometry.attributes.position;
+      const t = performance.now() / 1000;
+      for (let i = 0; i < a.count; i++) {
+        let y = a.getY(i) - dt * 0.7;
+        let x = a.getX(i) + dt * (0.6 + Math.sin(t + i) * 0.5);
+        if (y < 0) y = 7;
+        if (x > 13) x = -13;
+        a.setXYZ(i, x, y, a.getZ(i));
+      }
+      a.needsUpdate = true;
+    }
     const s = this.sparks;
     for (let k = 0; k < s.n; k++) {
       if (s.life[k] <= 0) continue;

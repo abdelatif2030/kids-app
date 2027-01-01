@@ -9,3 +9,5 @@ Not done yet: taller rock formations on the farm itself.
 Checked: 34 tests, headless screenshots. Not checked: a real phone, sound by ear.
 
 Skimmed after the change (2027-01-02): six prompts films -qae-9sP4Zw (ambient shade, warm grade), oIGy2croA4c (emissive bloom), ysHmuJXw6cc (materials).
+
+Second look (2027-01-02): frames from up to 7 videos of the same idea (some too blurry to use); no further change.
