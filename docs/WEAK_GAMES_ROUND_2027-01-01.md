@@ -25,7 +25,7 @@ fizz_runner.
 - [ ] golden_tail
 - [ ] fox_family
 - [ ] hungry_frog
-- [ ] chomp_maze
+- [x] chomp_maze
 - [ ] tomb_puzzle
 - [ ] pin_puzzle
 - [ ] castaway_raft

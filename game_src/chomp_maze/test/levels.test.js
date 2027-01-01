@@ -67,7 +67,7 @@ const WAYS = [[0.8, 1], [0.5, 0.5], [1, 2]];
 
 function play(level, easy, seed, [care, keep]) {
   const g = new Game({ level, easy, seed });
-  for (let t = 0; g.state === 'play' && t < 300; t += 1 / 30) { bot(g, care, keep); g.step(1 / 30); }
+  for (let t = 0; g.state === 'play' && t < 900; t += 1 / 30) { bot(g, care, keep); g.step(1 / 30); }
   return g;
 }
 

@@ -3,13 +3,14 @@
 // Our own look: Sunny, a round furry creature with ears and feet, collects cookies in a maze while four bouncy one-eyed balls
 // chase; a cupcake makes them dizzy so Sunny can bump them home. Swipe (or arrows/WASD) to turn. 12 levels, easy mode for the
 // youngest. 2D canvas, art and sound made in code. No network, no ads, no tracking.
-import { Game as Maze, LEVELS, normalizeSave } from './sim.js';
+import { Game as Maze, LEVELS, ITEMS, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 
 const S = {
   title: ['الأكول', 'Chomp Maze'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], paused: ['استراحة', 'Paused'], resume: ['كمّل', 'Continue'], again: ['تاني', 'Again'],
-  next: ['المرحلة الجاية', 'Next level'], level: ['المرحلة', 'Level'], how: ['اسحب إصبعك عشان تغيّر الاتجاه — لِمّ كل البسكوت! الكب كيك بيدوّخ أبو عين', 'Swipe to turn: collect every cookie! A cupcake makes the one-eyed balls dizzy'],
+  next: ['المرحلة الجاية', 'Next level'], level: ['المرحلة', 'Level'], portals: ['ادخل من الدوّامة تطلع من التانية!', 'Step into one swirl and pop out of the other!'], tray: ['صينية', 'Tray'],
+  how: ['اسحب إصبعك عشان تغيّر الاتجاه — لِمّ كل البسكوت! الكب كيك بيدوّخ أبو عين', 'Swipe to turn: collect every cookie! A cupcake makes the one-eyed balls dizzy'],
   won: ['لمّيت كل البسكوت! 🎉', 'All cookies collected! 🎉'], lost: ['خلصت المحاولات.. جرّب تاني!', 'Out of tries.. try again!'], locked: ['خلّص المرحلة اللي قبلها', 'Finish the level before'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], score: ['النقاط', 'Score'], ready: ['استعد!', 'Ready!'],
 };
@@ -35,7 +36,22 @@ class Sound extends SynthBase {
   setMode(on) { if (!on) { this.setBed(null); this.setTune(null); return; } this.setTune({ tempo: 132, beats: 16, wave: 'square', vol: 0.03, notes: [[0, 57, 1], [1, 60, 1], [2, 64, 1], [3, 60, 1], [4, 55, 1], [5, 59, 1], [6, 62, 1], [7, 59, 1], [8, 57, 1], [9, 60, 1], [10, 64, 1], [11, 69, 1], [12, 67, 1], [13, 64, 1], [14, 60, 2], [0, 33, 2], [4, 31, 2], [8, 33, 2], [12, 36, 2]] }); }
 }
 
-const WALL_COLORS = ['#2aa88a', '#e8564a', '#7a4ad8', '#3a6ae8', '#e88a2a', '#d84a9a', '#2a9ae8', '#7aa82a'];
+// one place for each level: name, wall (top, side), floor, sky and the little pictures that drift round the tray
+const PLACES = [
+  ['مخبز الحارة', 'The bakery', '#e8a04a', '#9a5a1e', '#3a2018', '#7a3a4a', '🥖🥐🍞'],
+  ['غيطان الدلتا', 'Delta fields', '#5ac24a', '#2a7a24', '#14301a', '#2a6a5a', '🌽🌾🦆'],
+  ['كورنيش النيل', 'Nile corniche', '#3ab8e8', '#1a6a9a', '#0c2440', '#2a5aa8', '⛵🐟🌊'],
+  ['خان الخليلي', 'Khan El Khalili', '#d85ac8', '#8a2a7a', '#2a1030', '#5a2a6a', '🏮🌙⭐'],
+  ['أهرامات الجيزة', 'Giza pyramids', '#f0c04a', '#a87a1a', '#3a2a10', '#e8905a', '🐪☀️🌴'],
+  ['بحر إسكندرية', 'Alexandria sea', '#2ad0c0', '#127a72', '#08303a', '#1a7aa8', '🦀🐚🐬'],
+  ['معابد الأقصر', 'Luxor temples', '#e87a4a', '#a0421e', '#30140c', '#8a4a3a', '🏺🦅🌞'],
+  ['بيوت النوبة', 'Nubian village', '#4a8af0', '#1e4aa8', '#101a38', '#e87a5a', '🏠🌴🐊'],
+  ['سواقي الفيوم', 'Fayoum wheels', '#8ac83a', '#4a7a14', '#1a2810', '#5a9ac8', '🦩💧🌿'],
+  ['جبال سيناء', 'Sinai peaks', '#c89a7a', '#7a5238', '#1c1420', '#4a3a7a', '⛰️🌠🐐'],
+  ['واحة سيوة', 'Siwa oasis', '#e8d06a', '#9a8220', '#2a220c', '#2a8a7a', '🌴🫒🐫'],
+  ['ليلة المولد', 'Moulid night', '#ff6a8a', '#b0244a', '#1a0828', '#3a1a6a', '🎡🎈🍭'],
+];
+const placeName = (i) => PLACES[i][I.getLang() === 'en' ? 1 : 0];
 
 class Game {
   constructor(el, config, post) {
@@ -83,7 +99,7 @@ class Game {
 
   showMenu() {
     this.mode = 'menu'; this.game = new Maze({ level: 0 }); this._clear(); this.sound.setMode(false);
-    const lvs = h('div', { class: 'cm-lvs' }, Array.from({ length: LEVELS }, (_, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i + 1] || 0; return h('button', { class: `cm-lv${lock ? ' lock' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('i', {}, lock ? '🔒' : '🍪'), h('span', {}, I.num(i + 1)), h('span', {}, '⭐'.repeat(st) || '·')); }));
+    const lvs = h('div', { class: 'cm-lvs' }, Array.from({ length: LEVELS }, (_, i) => { const lock = i + 1 > this.save.unlocked; const st = this.save.stars[i + 1] || 0; return h('button', { class: `cm-lv${lock ? ' lock' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('i', {}, lock ? '🔒' : [...PLACES[i][6]][0]), h('span', {}, I.num(i + 1)), h('span', {}, '⭐'.repeat(st) || '·')); }));
     this.layer.append(h('div', { class: 'cm-dim' }, h('div', { class: 'cm-card' }, h('div', { class: 'cm-logo' }, '🍪 ', I.t('title')), h('div', { class: 'cm-small' }, I.t('how')), h('div', { class: 'cm-small' }, `🏆 ${I.t('score')}: ${I.num(this.save.best)}`), lvs, h('button', { class: 'cm-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit')))));
     this.hintEl = h('div', { class: 'cm-hint' }); this.layer.append(this.hintEl); this._soundPill();
   }
@@ -96,8 +112,8 @@ class Game {
     this.scoreEl = h('span', {}, ''); this.livesEl = h('span', {}, '');
     const back = h('button', { class: 'cm-round', 'aria-label': I.t('menu'), onclick: () => this.showMenu() }, '☰');
     const pause = h('button', { class: 'cm-round', 'aria-label': I.t('paused'), onclick: () => this.togglePause() }, '⏸');
-    this.layer.append(h('div', { class: 'cm-top' }, back, h('div', { class: 'cm-pill' }, `${I.t('level')} ${I.num(i + 1)}`), h('div', { class: 'cm-pill' }, this.scoreEl), h('div', { class: 'cm-pill' }, this.livesEl), pause));
-    this.hintEl = h('div', { class: 'cm-hint', style: 'top:calc(var(--u)*15)' }); this.layer.append(this.hintEl); this._soundPill(); this.hint(I.t('how'), 3500);
+    this.layer.append(h('div', { class: 'cm-top' }, back, (this.levelEl = h('div', { class: 'cm-pill' }, `${I.t('level')} ${I.num(i + 1)}`)), h('div', { class: 'cm-pill' }, this.scoreEl), h('div', { class: 'cm-pill' }, this.livesEl), pause));
+    this.hintEl = h('div', { class: 'cm-hint', style: 'top:calc(var(--u)*15)' }); this.layer.append(this.hintEl); this._soundPill(); this.hint(`${placeName(i)}: ${this.game.portals ? I.t('portals') : I.t('how')}`, 3500);
   }
 
   togglePause() { if (this.mode !== 'play') return; this.paused = !this.paused; if (this.paused) { this.pauseEl = h('div', { class: 'cm-dim' }, h('div', { class: 'cm-card' }, h('div', { class: 'cm-title' }, I.t('paused')), h('button', { class: 'cm-btn', onclick: () => this.togglePause() }, I.t('resume')), h('button', { class: 'cm-btn dark', onclick: () => this.start(this.levelIdx) }, I.t('again')), h('button', { class: 'cm-btn dark', onclick: () => this.showMenu() }, I.t('menu')))); this.layer.append(this.pauseEl); } else if (this.pauseEl) this.pauseEl.remove(); }
@@ -121,13 +137,19 @@ class Game {
         case 'dot': this.sound.play('dot'); break;
         case 'power': this.sound.play('power'); break;
         case 'eatGhost': this.sound.play('eatGhost', e.n); break;
+        case 'round': this.sound.play('win'); this.ready = 2; this.hint(`${I.t('tray')} ${I.num(e.round)}/${I.num(g.rounds)} 🍪`, 2200); break;
+        case 'item': { const it = ITEMS.find((x) => x.id === e.id); this.sound.play(e.id === 'freeze' ? 'power' : 'eatGhost', 2); this.hint(`${it.icon} ${I.getLang() === 'en' ? it.en : it.ar}`, 1400); break; }
+        case 'itemOut': this.sound.play('tap'); break;
+        case 'portal': this.sound.play('power'); break;
+        case 'popped': this.sound.play('caught'); this.hint('🫧', 900); break;
         case 'caught': this.sound.play('caught'); this.ready = 1.2; break;
         case 'won': this._end(true); break;
         case 'lost': this._end(false); break;
         default: break;
       }
     }
-    const score = `⭐ ${I.num(g.score)}`; const lives = '🧡'.repeat(Math.max(0, g.lives));
+    const buffs = ITEMS.filter((x) => g.buff[x.id] > 0).map((x) => x.icon).join('');
+    const score = `⭐ ${I.num(g.score)} 🍪${I.num(g.round)}/${I.num(g.rounds)}${buffs ? ` ${buffs}` : ''}`; const lives = `🧡 ${I.num(Math.max(0, g.lives))}`;
     if (this.scoreEl.textContent !== score) this.scoreEl.textContent = score;
     if (this.livesEl.textContent !== lives) this.livesEl.textContent = lives;
   }
@@ -135,10 +157,16 @@ class Game {
   _draw() {
     const c = this.g; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const W = this.cw; const H = this.ch;
-    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#0d3a48'); bg.addColorStop(1, '#3a1a5a'); c.fillStyle = bg; c.fillRect(0, 0, W, H);
-    // a baker's table around the maze, dimmed so the biscuits and the helpers stand out
-    if (!this.table) { this.table = new Image(); this.table.src = `${this.base}art/table.webp`; }
-    const pic = this.table; if (pic.complete && pic.naturalWidth) { const k = Math.max(W / pic.naturalWidth, H / pic.naturalHeight); c.drawImage(pic, (W - pic.naturalWidth * k) / 2, (H - pic.naturalHeight * k) / 2, pic.naturalWidth * k, pic.naturalHeight * k); c.fillStyle = 'rgba(20,8,30,.28)'; c.fillRect(0, 0, W, H); }
+    const place = PLACES[this.game ? this.game.level : 0];
+    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, place[5]); bg.addColorStop(1, place[4]); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    // pictures of the place drifting round the tray
+    c.globalAlpha = 0.34; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const pics = [...place[6]].filter((x) => x.codePointAt(0) > 0x2000 && x !== '\ufe0f');
+    for (let i = 0; i < 22; i++) {
+      c.font = `${this.u * (6 + (i % 4) * 2)}px system-ui`;
+      c.fillText(pics[i % pics.length], ((i * 0.618 + 0.04) % 1) * W + Math.sin(this.clock * 0.5 + i) * this.u * 3, ((i * 0.381 + this.clock * 0.008 * (1 + (i % 3))) % 1) * H);
+    }
+    c.globalAlpha = 1;
     const g = this.game; if (!g) return;
     const top = this.u * 18;
     const cell = Math.min(W / (g.w + 0.6), (H - top - this.u * 4) / g.h);
@@ -153,11 +181,22 @@ class Game {
         c.fillStyle = '#6a3a1a'; c.beginPath(); c.arc(x0 - cell * 0.04, y0 - cell * 0.03, cell * 0.03, 0, 6.3); c.arc(x0 + cell * 0.05, y0 + cell * 0.04, cell * 0.03, 0, 6.3); c.fill();
       } else if (ch === 'o') { c.font = `${cell * 0.9}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('🧁', ox + (x + 0.5) * cell, oy + (y + 0.55) * cell); }
     }
+    // the treat on the floor, and the two portal rings
+    if (g.portals && g.dots > 20) for (const q of g.portals) {
+      const x = ox + (q.x + 0.5) * cell; const y = oy + (q.y + 0.5) * cell;
+      for (let i = 0; i < 3; i++) { c.strokeStyle = ['#6af0ff', '#ff7ae0', '#ffe04a'][i]; c.lineWidth = cell * 0.1; c.beginPath(); c.arc(x, y, cell * (0.18 + i * 0.16), this.clock * (3 - i) + i, this.clock * (3 - i) + i + 4.4); c.stroke(); }
+    }
+    if (g.item && (g.item.t > 3 || Math.floor(this.clock * 6) % 2)) {
+      const x = ox + (g.item.x + 0.5) * cell; const y = oy + (g.item.y + 0.5) * cell - Math.abs(Math.sin(this.clock * 4)) * cell * 0.25;
+      c.fillStyle = 'rgba(255,240,160,.5)'; c.beginPath(); c.arc(x, y, cell * (0.7 + Math.sin(this.clock * 8) * 0.08), 0, 6.3); c.fill();
+      c.font = `${cell * 1.05}px system-ui`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.fillText(ITEMS.find((x2) => x2.id === g.item.id).icon, x, y + cell * 0.05);
+    }
     // ghosts
     for (const gh of g.ghosts) this._ghost(c, gh, ox, oy, cell, g);
     // Sunny: a round furry creature with ears, feet and two big eyes, looking where it walks
     const p = g.pm; const px = ox + (p.x + 0.5) * cell; const py = oy + (p.y + 0.5) * cell;
-    if (!(g.invuln > 0 && Math.floor(this.clock * 10) % 2)) this._sunny(c, px, py, cell * 0.44, p);
+    if (g.buff.shield > 0 || g.buff.magnet > 0) { c.strokeStyle = g.buff.shield > 0 ? 'rgba(140,220,255,.9)' : 'rgba(255,110,140,.8)'; c.lineWidth = cell * 0.12; c.beginPath(); c.arc(px, py, cell * (0.78 + Math.sin(this.clock * 6) * 0.05), 0, 6.3); c.stroke(); }
+    if (!(g.invuln > 0 && Math.floor(this.clock * 10) % 2)) this._sunny(c, px, py, cell * 0.5, p);
     if (this.ready > 0) { c.fillStyle = '#ffe04a'; c.font = `900 ${cell * 1.2}px Tajawal, system-ui`; c.textAlign = 'center'; c.fillText(I.t('ready'), W / 2, oy + g.h * cell * 0.55); }
   }
 
@@ -167,14 +206,30 @@ class Game {
     const cv = this._wallCv || (this._wallCv = document.createElement('canvas'));
     cv.width = this.cv.width; cv.height = this.cv.height; this._wallKey = key;
     const c = cv.getContext('2d'); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const col = WALL_COLORS[g.level % 8];
-    // a dark tray under the maze: the biscuits and helpers read clearly on top of the wooden table
-    c.fillStyle = 'rgba(28,10,34,.74)'; c.beginPath(); c.roundRect(ox - cell * 0.35, oy - cell * 0.35, g.w * cell + cell * 0.7, g.h * cell + cell * 0.7, cell * 0.6); c.fill();
-    c.strokeStyle = '#ffd98a'; c.lineWidth = Math.max(2, cell * 0.12); c.stroke();
+    const [, , top, side, floor] = PLACES[g.level];
+    // the tray the maze is baked in
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.roundRect(ox - cell * 0.35, oy - cell * 0.05, g.w * cell + cell * 0.7, g.h * cell + cell * 0.7, cell * 0.6); c.fill();
+    c.fillStyle = floor; c.beginPath(); c.roundRect(ox - cell * 0.35, oy - cell * 0.35, g.w * cell + cell * 0.7, g.h * cell + cell * 0.7, cell * 0.6); c.fill();
+    c.strokeStyle = top; c.lineWidth = Math.max(2, cell * 0.14); c.stroke();
+    // walls that stand up from the floor: a soft shadow, the side face, then the lit top; neighbours join into one run
+    const wall = (x, y) => y >= 0 && y < g.h && x >= 0 && x < g.w && g.map[y][x] === '#';
+    const layer = (fill, dy, pad) => {
+      c.fillStyle = fill;
+      for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
+        if (!wall(x, y)) continue;
+        const x0 = ox + x * cell + cell * pad; const y0 = oy + y * cell + cell * (pad + dy); const w = cell * (1 - 2 * pad);
+        c.beginPath(); c.roundRect(x0, y0, w, w, cell * 0.26); c.fill();
+        if (wall(x + 1, y)) c.fillRect(x0 + w / 2, y0, cell, w);
+        if (wall(x, y + 1)) c.fillRect(x0, y0 + w / 2, w, cell);
+      }
+    };
+    layer('rgba(0,0,0,.35)', 0.22, 0.14);
+    layer(side, 0.06, 0.14);
+    layer(top, -0.12, 0.14);
+    c.fillStyle = 'rgba(255,255,255,.28)';
     for (let y = 0; y < g.h; y++) for (let x = 0; x < g.w; x++) {
-      const ch = g.map[y][x];
-      if (ch === '#') { c.fillStyle = col; c.shadowColor = col; c.shadowBlur = cell * 0.25; c.beginPath(); c.roundRect(ox + x * cell + cell * 0.08, oy + y * cell + cell * 0.08, cell * 0.84, cell * 0.84, cell * 0.28); c.fill(); c.shadowBlur = 0; c.fillStyle = 'rgba(255,255,255,.18)'; c.beginPath(); c.roundRect(ox + x * cell + cell * 0.18, oy + y * cell + cell * 0.14, cell * 0.64, cell * 0.2, cell * 0.1); c.fill(); }
-      else if (ch === '-') { c.fillStyle = '#ff9ad0'; c.fillRect(ox + x * cell, oy + y * cell + cell * 0.4, cell, cell * 0.2); }
+      if (wall(x, y) && !wall(x, y - 1)) { c.beginPath(); c.roundRect(ox + x * cell + cell * 0.24, oy + y * cell + cell * 0.1, cell * 0.52, cell * 0.1, cell * 0.05); c.fill(); }
+      if (g.map[y][x] === '-') { c.fillStyle = '#ff9ad0'; c.fillRect(ox + x * cell, oy + y * cell + cell * 0.4, cell, cell * 0.2); c.fillStyle = 'rgba(255,255,255,.28)'; }
     }
     return cv;
   }

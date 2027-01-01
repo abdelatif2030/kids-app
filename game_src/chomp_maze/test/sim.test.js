@@ -23,11 +23,11 @@ function bot(g) {
   }
 }
 
-test('twelve levels over eight different mazes, each with dots, power fruits and a ghost house', () => {
+test('twelve levels, each with its own maze, dots, power fruits and a ghost house', () => {
   assert.equal(LEVELS, 12);
+  assert.equal(new Set(MAZES.map((m) => m.join('|'))).size, 12);
   for (const m of MAZES) { const j = m.join(''); assert.ok(j.includes('o') && j.includes('.') && j.includes('G') && j.includes('P')); assert.equal(m.length, 21); }
-  const g = new Game({ level: 0 });
-  assert.ok(g.total > 100);
+  for (let i = 0; i < 12; i++) assert.ok(new Game({ level: i }).total > 100, `level ${i + 1}`);
 });
 
 test('a robot chomper eats dots, scores and finishes easy levels', () => {
@@ -59,8 +59,8 @@ test('a power fruit scares ghosts and a scared ghost can be eaten; a caught chom
 
 test('damaged saves load safely', () => { assert.equal(normalizeSave(null).unlocked, 1); });
 
-test('every maze: all dots and fruits are reachable from the chomper start, and the 4 mirrored mazes differ from the originals', () => {
-  assert.equal(MAZES.length, 8);
+test('every maze: all dots and fruits are reachable from the chomper start, and the trays and treats work', () => {
+  assert.equal(MAZES.length, 12);
   for (const m of MAZES) {
     const h = m.length, w = 21; const g = m.map((r) => r.padEnd(w, ' '));
     let sx = -1, sy = -1; g.forEach((r, y) => { const x = r.indexOf('P'); if (x >= 0) { sx = x; sy = y; } });
@@ -68,6 +68,11 @@ test('every maze: all dots and fruits are reachable from the chomper start, and 
     while (q.length) { const [x, y] = q.pop(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = (x + dx + w) % w, ny = y + dy; if (ny < 0 || ny >= h) continue; const c = g[ny][nx]; if (c === '#' || c === '-' || c === 'G' || seen.has(`${nx},${ny}`)) continue; seen.add(`${nx},${ny}`); q.push([nx, ny]); } }
     g.forEach((r, y) => [...r].forEach((c, x) => { if (c === '.' || c === 'o') assert.ok(seen.has(`${x},${y}`), `unreachable ${c} at ${x},${y}`); }));
   }
-  for (let i = 0; i < 4; i++) if (MAZES[i].join('') !== MAZES[i].map((r) => r.padEnd(21, ' ')).join('')) { /* padded */ }
-  assert.notEqual(MAZES[3].map((r) => r.padEnd(21, ' ')).join('|'), MAZES[7].join('|'));
+  const g = new Game({ level: 6, seed: 4 });
+  g.dots = 0;
+  assert.ok(g.step(0.01).some((e) => e.type === 'round'));
+  assert.equal(g.dots, g.total);
+  g.item = { id: 'shield', x: g.pm.x, y: g.pm.y, t: 5 };
+  g.step(0.01);
+  assert.equal(g.buff.shield, 1);
 });
