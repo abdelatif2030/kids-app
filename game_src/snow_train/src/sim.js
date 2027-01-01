@@ -89,7 +89,7 @@ export function step(j, s, input, dt) {
   for (const d of j.drifts) {
     if (!d.broken && s.s > d.s - 3) { d.broken = true; s.smashed++; if (s.v > 7) events.push('smash'); else { s.v *= 0.6; events.push('push'); } }
   }
-  if (st && Math.abs(st.s - s.s) < ZONE && s.v < 0.25 && !input.gas) { s.at = st; s.stop = 0; s.v = 0; events.push('arrive'); }
+  if (st && Math.abs(st.s - s.s) < ZONE && s.v < 0.25 && (!input.gas || input.easy)) { s.at = st; s.stop = 0; s.v = 0; events.push('arrive'); }
   for (const q of j.stations) if (q.state === 'ahead' && s.s > q.s + ZONE) { q.state = 'missed'; events.push('missed'); }
   if (s.s >= j.length) { s.done = true; events.push('finish'); }
   return events;

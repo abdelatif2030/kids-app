@@ -36,3 +36,11 @@ test('a damaged save is put right', () => {
   const s = normalizeSave({ unlocked: 99, stars: { dusk: 9 } });
   assert.deepEqual([s.unlocked, s.stars.dusk], [1, 0]);
 });
+
+test('easy: a child who never lets go of «go» still stops, boards and moves on', () => {
+  const j = makeJourney(0);
+  const s = startState();
+  for (let i = 0; i < 60 * 900 && !s.done; i++) step(j, s, { gas: true, easy: true, whistle: s.waiting }, 1 / 60);
+  assert.ok(s.done);
+  assert.equal(s.boarded, j.stations.length);
+});
