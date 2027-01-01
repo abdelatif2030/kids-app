@@ -243,6 +243,9 @@ class Game {
     if (e.type === 'bounce') this.view.burst(p.x, p.y, [0xffffff, 0xd8f4c0], 6, 0.45);
     else if (e.type === 'spring') this.view.burst(p.x, p.y, [0xffd23a, 0xffffff], 14, 0.9);
     else if (e.type === 'star') this.view.burst(e.x, e.y, [0xffd23a, 0xfff2a8], 18, 1);
+    else if (e.type === 'bosshit') this.view.burst(e.x, e.y, [0x9a5ad8, 0xffd23a], 14, 1);
+    else if (e.type === 'bossdown') this.view.burst(e.x, e.y, [0x9a5ad8, 0xffd23a, 0xff5a8a, 0xffffff], 50, 1.8);
+    else if (e.type === 'coin') this.view.burst(e.x, e.y, [0xffd23a, 0xffffff], 6, 0.5);
     else if (e.type === 'power' || e.type === 'rescue') this.view.burst(p.x, p.y + 0.6, [0x9adcff, 0xffffff, 0xff8ac0], 16, 0.9);
     else if (e.type === 'squash') this.view.burst(p.x, p.y, [0x9a5ad8, 0xffffff], 14, 0.8);
     else if (e.type === 'crumble') this.view.burst(p.x, p.y, [0xc8904e, 0x8a5a30], 10, 0.6);
@@ -254,9 +257,9 @@ class Game {
     // the stages move a little more gently
     for (const e of c.step(this.stage && this.age <= 5 ? dt * 0.85 : dt)) {
       this._effects(e);
-      switch (e.type) { case 'star': this.sound.play('power'); break; case 'win': this.wonT = 1.4; this.wonStars = e.stars; this.voice.say('trick'); break; case 'bounce': this.sound.play('bounce'); break; case 'spring': this.sound.play('spring'); this.voice.say('nitro'); break; case 'crumble': this.sound.play('crumble'); break; case 'power': this.sound.play('power'); this.voice.say('charge'); break; case 'squash': this.sound.play('squash'); this.voice.say('trick'); break; case 'bonk': this.sound.play('bonk'); this.voice.say('bump'); break; case 'rescue': this.sound.play('power'); this.voice.say('charge'); break; case 'zone': this.sound.play('power'); this.voice.say('win'); this._showZoneBanner(e.zone); break; case 'over': this._over(); break; default: break; }
+      switch (e.type) { case 'star': this.sound.play('power'); break; case 'coin': this.sound.play('bounce'); break; case 'bosshit': this.sound.play('spring'); break; case 'bossdown': this.sound.play('power'); break; case 'win': this.wonT = 1.4; this.wonStars = e.stars; this.voice.say('trick'); break; case 'bounce': this.sound.play('bounce'); break; case 'spring': this.sound.play('spring'); this.voice.say('nitro'); break; case 'crumble': this.sound.play('crumble'); break; case 'power': this.sound.play('power'); this.voice.say('charge'); break; case 'squash': this.sound.play('squash'); this.voice.say('trick'); break; case 'bonk': this.sound.play('bonk'); this.voice.say('bump'); break; case 'rescue': this.sound.play('power'); this.voice.say('charge'); break; case 'zone': this.sound.play('power'); this.voice.say('win'); this._showZoneBanner(e.zone); break; case 'over': this._over(); break; default: break; }
     }
-    this.scoreEl.textContent = this.stage ? `⭐ ${I.num(c.starsGot)}/${I.num(3)}` : `⬆ ${I.num(c.score)}`;
+    this.scoreEl.textContent = this.stage ? `⭐ ${I.num(c.starsGot)}/${I.num(3)}  🪙 ${I.num(c.coins)}/${I.num(c.mission)}${c.coins >= c.mission ? ' ✅' : ''}${c.boss && c.boss.hp > 0 && c.height > c.level.goal - 10 ? ` 👾${I.num(c.boss.hp)}` : ''}` : `⬆ ${I.num(c.score)}`;
     if (this.goalEl) this.goalEl.style.width = `${Math.min(100, (c.height / c.level.goal) * 100)}%`;
     if (c.state === 'won') {
       // a moment of fireworks before the card
@@ -297,6 +300,13 @@ class Game {
       const r = Math.min(Wd, H) * 0.045 * (1 + (i % 3) * 0.4);
       g.beginPath(); g.arc(cx, cy, r, 0, 6.3); g.arc(cx + r * 0.9, cy + r * 0.2, r * 0.75, 0, 6.3); g.arc(cx - r * 0.9, cy + r * 0.25, r * 0.7, 0, 6.3); g.arc(cx + r * 0.2, cy - r * 0.45, r * 0.7, 0, 6.3); g.fill();
     }
+    if (c && c.wind) {
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 3; g.lineCap = 'round';
+      for (let i = 0; i < 14; i++) {
+        const k = (i * 0.618 + this.clock * 0.35) % 1; const x = (c.wind > 0 ? k : 1 - k) * (Wd + 120) - 60; const y = ((i * 0.381) % 1) * H;
+        g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x - Math.sign(c.wind) * 25, y - 7, x - Math.sign(c.wind) * 55, y); g.stroke();
+      }
+    }
     if (this.view) { this.view.draw({ w: Wd, h: H, dpr: this.dpr, cam, t: this.clock, night: zi >= 6, world: zi, c }); return; }
     if (!c) return;
     // platforms
@@ -304,7 +314,7 @@ class Game {
       if (pl.dead) continue;
       const x = pl.x * sx; const y = Y(pl.y); const w = pl.w * sx;
       if (y < -30 || y > H + 30) continue;
-      const col = { normal: '#5ac850', move: '#4a9ae8', crumble: '#b8844a', spring: '#5ac850' }[pl.kind];
+      const col = { normal: '#5ac850', move: '#4a9ae8', lift: '#ff7ab0', crumble: '#b8844a', spring: '#5ac850' }[pl.kind];
       if (ART.platform_grass && (pl.kind === 'normal' || pl.kind === 'spring')) { g.drawImage(ART.platform_grass, x - w / 2 - 3, y - 11, w + 6, 26); }
       else this._slab(g, pl, x, y, w);
       if (pl.kind === 'spring') { g.strokeStyle = '#888'; g.lineWidth = 3; g.beginPath(); for (let k = 0; k < 5; k++) { g.lineTo(x + (k % 2 ? 6 : -6), y - 6 - k * 3); } g.stroke(); g.fillStyle = '#e8564a'; g.fillRect(x - 9, y - 24, 18, 5); }

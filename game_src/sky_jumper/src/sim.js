@@ -49,7 +49,9 @@ export function passportEntries(save) {
 
 /** The stages: four in each of the nine skies. Short, kind, and each a little longer than the one before. */
 export const PER_WORLD = 4;
-export const LEVELS = ZONES.flatMap((zone, w) => [0, 1, 2, 3].map((k) => ({ n: w * PER_WORLD + k + 1, world: w, k, goal: 24 + k * 6 + w * 3 })));
+export const LEVELS = ZONES.flatMap((zone, w) => [0, 1, 2, 3].map((k) => ({ n: w * PER_WORLD + k + 1, world: w, k, goal: 110 + k * 25 + w * 10 })));
+/** What each sky adds on top of the ones before it. */
+export const FEATURES = { coins: 0, move: 1, lift: 2, wind: 3, thorns: 4 };
 export const levelInfo = (n) => LEVELS[clamp((n | 0) - 1, 0, LEVELS.length - 1)];
 
 export class Climb {
@@ -69,6 +71,10 @@ export class Climb {
     this.level = opts.level ? levelInfo(opts.level) : null;
     this.stars = [];
     if (this.level) { this.easy = true; this.rescues = 99; this.zoneIdx = this.level.world; this.starsGot = 0; }
+    this.coins = 0; this.wind = 0;
+    // every fourth stage ends with a big friendly-looking troublemaker to knock out of the sky; every stage has a coin mission
+    this.mission = this.level ? 10 + this.level.world : 0;
+    this.boss = this.level && this.level.k === 3 ? { x: W / 2, y: this.level.goal + 5.2, hp: 5, max: 5, dx: 1 } : null;
     this.plats.push({ id: this.id++, x: W / 2, y: 0, w: 2.2, kind: 'normal', vx: 0, dead: false });
     this._gen(16);
   }
@@ -82,16 +88,23 @@ export class Climb {
       this.top = Math.min(goal, this.top + 1.5 + Math.min(0.5, world * 0.07) + this.rand() * 0.6);
       if (this.top >= goal) { this.plats.push({ id: this.id++, x: W / 2, y: goal, w: W, kind: 'finish', vx: 0, dead: false }); break; }
       const r = this.rand();
-      let kind = r < 0.07 ? 'spring' : world >= 1 && r < 0.07 + Math.min(0.22, world * 0.035) ? 'move' : 'normal';
+      const moves = world >= FEATURES.move ? Math.min(0.3, 0.08 + world * 0.02 + (k === 1 ? 0.1 : 0)) : 0;
+      const lifts = world >= FEATURES.lift ? 0.1 + (k === 2 ? 0.1 : 0) : 0;
+      let kind = r < 0.07 ? (this.top < goal - 12 ? 'spring' : 'normal') : r < 0.07 + moves ? 'move' : r < 0.07 + moves + lifts ? 'lift' : 'normal';
       const prev = this.plats[this.plats.length - 1];
       const x = clamp(prev.x + (this.rand() - 0.5) * 7, 1.4, W - 1.4);
       const pl = { id: this.id++, x, y: this.top, w: kind === 'spring' ? 2 : 2.7 - Math.min(0.6, world * 0.06 + k * 0.05), kind, vx: kind === 'move' ? (this.rand() < 0.5 ? -1.2 : 1.2) : 0, dead: false };
+      if (kind === 'lift') pl.base = pl.y;
       this.plats.push(pl);
       // breaking planks are extras beside the way up, never a needed step
-      if (world >= 2 && r > 0.88) this.plats.push({ id: this.id++, x: (pl.x + 5) % W, y: this.top - 0.7, w: 1.8, kind: 'crumble', vx: 0, dead: false });
+      if (world >= 2 && r > 0.86) this.plats.push({ id: this.id++, x: (pl.x + 5) % W, y: this.top - 0.7, w: 1.8, kind: 'crumble', vx: 0, dead: false });
       const at = this.stars.length;
       if (at < 3 && this.top >= goal * [0.25, 0.55, 0.82][at]) this.stars.push({ id: this.id++, x: pl.x, y: this.top + 1, taken: false });
-      if (world >= 3 && k >= 2 && this.rand() < 0.05) this.mons.push({ id: this.id++, x: 1 + this.rand() * (W - 2), y: this.top + 1.5, hp: 1, dx: 1 });
+      if ((k >= 2 || world >= 3) && this.rand() < 0.04 + k * 0.01) this.mons.push({ id: this.id++, x: 1 + this.rand() * (W - 2), y: this.top + 1.5, hp: 1, dx: 1 });
+      // spiky balls drift beside the way up: they cannot be squashed, only steered around
+      if (world >= FEATURES.thorns && this.top > 20 && this.top < goal - 8 && this.rand() < 0.035 + k * 0.01) this.mons.push({ id: this.id++, x: (pl.x + 4.5) % W, y: this.top + 0.9, hp: 1, dx: this.rand() < 0.5 ? 0.6 : -0.6, thorn: true });
+      // a little line of coins to collect
+      if (this.rand() < 0.16) for (let i = 0; i < 3; i++) this.items.push({ id: this.id++, kind: 'coin', x: pl.x, y: this.top + 0.7 + i * 0.6 });
       if (this.rand() < 0.07 && this.top < goal - 14) this.items.push({ id: this.id++, kind: this.rand() < 0.6 ? 'propeller' : this.rand() < 0.5 ? 'jetpack' : 'bubble', x: pl.x, y: this.top + 0.8 });
     }
   }
@@ -126,7 +139,11 @@ export class Climb {
     if (dx > W / 2) dx -= W; else if (dx < -W / 2) dx += W;
     p.x += clamp(dx, -9 * dt, 9 * dt) * 1.0;
     if (Math.abs(dx) > 0.05) p.face = Math.sign(dx);
+    // windy skies blow in bands: calm, then right, calm, then left
+    this.wind = this.level && this.level.world >= FEATURES.wind ? [0, 1.6, 0, -1.6][Math.floor(p.y / 14 + 4) % 4] : 0;
+    p.x += this.wind * dt;
     if (p.x < 0) p.x += W; if (p.x > W) p.x -= W;
+    for (const pl of this.plats) if (pl.kind === 'lift') pl.y = pl.base + Math.sin(this.time * 1.8 + pl.id) * 0.45;
     p.shield = Math.max(0, p.shield - dt);
     if (p.fly > 0) { p.fly -= dt; p.vy = p.flyKind === 'jetpack' ? 15 : 11; if (p.fly <= 0) { p.flyKind = null; ev.push({ type: 'flyEnd' }); } }
     else p.vy -= G * dt;
@@ -138,6 +155,10 @@ export class Climb {
         if (pl.dead) continue;
         if (prevY >= pl.y + 0.05 && p.y <= pl.y + 0.05 && Math.abs(p.x - pl.x) < pl.w / 2 + 0.25) {
           if (pl.kind === 'crumble') { pl.dead = true; ev.push({ type: 'crumble' }); continue; }
+          if (pl.kind === 'finish' && this.boss && this.boss.hp > 0) {
+            // the landing is the arena: every bounce throws a ball at the boss by itself
+            p.y = pl.y + 0.05; p.vy = JUMP; this.shots.push({ x: p.x, y: p.y + 0.6, vy: 14, life: 1.4 }); ev.push({ type: 'bounce' }); break;
+          }
           if (pl.kind === 'finish') { p.y = pl.y; p.vy = 0; this.state = 'won'; this.height = pl.y; ev.push({ type: 'win', stars: this.rating }); return ev; }
           p.vy = pl.kind === 'spring' ? SPRING : JUMP; ev.push({ type: pl.kind === 'spring' ? 'spring' : 'bounce' }); break;
         }
@@ -148,15 +169,26 @@ export class Climb {
     // flying past the goal still lands on it
     if (this.level && p.fly > 0 && p.y > this.level.goal - 2) { p.fly = 0; p.flyKind = null; ev.push({ type: 'flyEnd' }); }
     // items, monsters, shots
-    for (const it of this.items) { if (it.taken) continue; if (Math.hypot(it.x - p.x, it.y - p.y) < 0.8) { it.taken = true; if (it.kind === 'bubble') { p.shield = 6; ev.push({ type: 'power', kind: 'bubble' }); } else { p.fly = it.kind === 'jetpack' ? 2.6 : 3.2; p.flyKind = it.kind; ev.push({ type: 'power', kind: it.kind }); } } }
+    for (const it of this.items) { if (it.taken) continue; if (Math.hypot(it.x - p.x, it.y - p.y) < 0.8) { it.taken = true; if (it.kind === 'coin') { this.coins++; ev.push({ type: 'coin', x: it.x, y: it.y }); } else if (it.kind === 'bubble') { p.shield = 6; ev.push({ type: 'power', kind: 'bubble' }); } else { p.fly = it.kind === 'jetpack' ? 2.6 : 3.2; p.flyKind = it.kind; ev.push({ type: 'power', kind: it.kind }); } } }
     for (const m of this.mons) {
       if (m.dead) continue;
       m.x += m.dx * 1.2 * dt; if (m.x < 1 || m.x > W - 1) m.dx = -m.dx;
+      if (m.thorn) { if (Math.hypot(m.x - p.x, m.y - p.y) < 0.75 && p.shield <= 0 && p.fly <= 0) { p.vy = -3; p.shield = 1.5; ev.push({ type: 'bonk' }); } continue; }
       if (Math.hypot(m.x - p.x, m.y - p.y) < 0.9) {
         if (p.vy < 0 || p.fly > 0 || this.level) { m.dead = true; p.vy = JUMP; ev.push({ type: 'squash' }); } else if (p.shield <= 0) { p.vy = -4; p.shield = 1.2; ev.push({ type: 'bonk' }); }
       }
     }
-    for (const s of this.shots) { s.y += s.vy * dt; s.life -= dt; for (const m of this.mons) if (!m.dead && Math.hypot(m.x - s.x, m.y - s.y) < 0.9) { m.dead = true; s.life = 0; ev.push({ type: 'squash' }); } }
+    for (const s of this.shots) { s.y += s.vy * dt; s.life -= dt; for (const m of this.mons) if (!m.dead && !m.thorn && Math.hypot(m.x - s.x, m.y - s.y) < 0.9) { m.dead = true; s.life = 0; ev.push({ type: 'squash' }); } }
+    const B = this.boss;
+    if (B && B.hp > 0) {
+      B.x += B.dx * 1.6 * dt; if (B.x < 2 || B.x > W - 2) B.dx = -B.dx;
+      for (const s of this.shots) {
+        if (s.life <= 0 || p.y < this.level.goal - 10) continue;
+        // balls thrown near the boss bend toward it, so a little child wins too
+        s.x += clamp(B.x - s.x, -14 * dt, 14 * dt);
+        if (Math.hypot(B.x - s.x, B.y - s.y) < 1.5) { s.life = 0; B.hp--; ev.push({ type: B.hp > 0 ? 'bosshit' : 'bossdown', x: B.x, y: B.y }); }
+      }
+    }
     this.shots = this.shots.filter((s) => s.life > 0);
     this.height = Math.max(this.height, p.y); this.best = Math.max(this.best, this.height);
     const zi = zoneIndexAt(this.height);

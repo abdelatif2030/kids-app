@@ -10,6 +10,12 @@ const TAU = Math.PI * 2;
 // every platform is built once in a unit size (width 1) and scaled to the platform's width in pixels
 function island(kind, id) {
   const g = new THREE.Group();
+  if (kind === 'lift') {
+    // a striped floating lift that goes up and down
+    for (let i = 0; i < 5; i++) box(g, 0.2, 0.12, 0.34, i % 2 ? 0xff7ab0 : 0xffd23a, -0.4 + i * 0.2, -0.06, 0);
+    for (const x of [-0.34, 0.34]) { const f = cone(g, 0.07, 0.16, 0x7a5ad8, x, -0.2, 0, 10); f.rotation.x = Math.PI; }
+    return g;
+  }
   if (kind === 'move') {
     // a puffy cloud: tall round puffs, so it stays a cloud even when a wide screen flattens the platform
     for (const [x, y, r] of [[-0.36, -0.1, 0.15], [-0.18, -0.07, 0.2], [0.02, -0.09, 0.19], [0.21, -0.08, 0.21], [0.39, -0.11, 0.14]]) ball(g, r, 0xffffff, x, y, 0).scale.set(1, 1.15, 0.8);
@@ -67,8 +73,20 @@ function monster() {
   box(g, 0.34, 0.09, 0.05, 0x3a1050, 0, 0.36, 0.43);
   return g;
 }
+function thorn() {
+  const g = new THREE.Group();
+  ball(g, 0.34, 0x4a3a6a, 0, 0.5, 0);
+  for (let i = 0; i < 10; i++) { const a = (i / 10) * TAU; cone(g, 0.09, 0.26, 0xe8564a, Math.cos(a) * 0.42, 0.5 + Math.sin(a) * 0.42, 0, 8).rotation.z = a - Math.PI / 2; }
+  for (const s of [-1, 1]) { ball(g, 0.09, 0xffffff, s * 0.12, 0.56, 0.3); ball(g, 0.045, 0x141414, s * 0.12, 0.55, 0.38); }
+  return g;
+}
 function item(kind) {
   const g = new THREE.Group();
+  if (kind === 'coin') {
+    const c = cyl(g, 0.28, 0.28, 0.08, 0xffc21a, 0, 0, 0, 20); c.rotation.x = Math.PI / 2;
+    ball(g, 0.1, 0xfff0a0, 0, 0, 0.05).scale.z = 0.4;
+    return g;
+  }
   if (kind === 'jetpack') {
     for (const s of [-1, 1]) {
       cyl(g, 0.16, 0.16, 0.62, 0xc8d4e4, s * 0.19, 0, 0, 14); ball(g, 0.16, 0xe8564a, s * 0.19, 0.31, 0);
@@ -198,11 +216,16 @@ export function makeSkyView(host, after, { assets = './', girl = false } = {}) {
           const m = get(it, () => item(it.kind)); const k = Math.min(sx, sy * 1.4) * 0.95;
           m.position.set(it.x * sx, Y(it.y) + Math.sin(S.t * 3 + it.x) * k * 0.08, 60); m.scale.setScalar(k); m.rotation.y = Math.sin(S.t * 2) * 0.5;
           const blade = m.getObjectByName('blade'); if (blade) blade.rotation.y = S.t * 14;
+          if (it.kind === 'coin') m.rotation.y = S.t * 3;
         }
         for (const mo of c.mons) {
           if (mo.dead) continue;
-          const m = get(mo, monster); const k = Math.min(sx, sy * 1.5) * 1.05;
+          const m = get(mo, mo.thorn ? thorn : monster); const k = Math.min(sx, sy * 1.5) * 1.05;
           m.position.set(mo.x * sx, Y(mo.y) - k * 0.5 + Math.sin(S.t * 4 + mo.x) * k * 0.05, 80); m.scale.setScalar(k); m.rotation.y = mo.dx * 0.4;
+        }
+        if (c.boss && c.boss.hp > 0) {
+          const m = get('boss', monster); const k = Math.min(sx * 3.2, sy * 3.6);
+          m.position.set(c.boss.x * sx, Y(c.boss.y) - k * 0.5 + Math.sin(S.t * 2) * k * 0.08, 70); m.scale.setScalar(k); m.rotation.y = c.boss.dx * 0.4;
         }
         for (const s of c.shots) { const m = get(s, () => { const g = new THREE.Group(); ball(g, 1, 0xff9a2a, 0, 0, 0); return g; }); m.position.set(s.x * sx, Y(s.y), 90); m.scale.setScalar(Math.max(6, sx * 0.12)); }
         const p = c.p; const k = Math.max(Math.min(sx, sy * 1.4) * 1.55, H * 0.13); const squash = p.vy > 9 ? 1.06 : p.vy < -9 ? 0.96 : 1;

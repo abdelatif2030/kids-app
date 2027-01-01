@@ -187,13 +187,25 @@ function climber(c) {
 }
 
 test('every stage can be finished by the robot, with its three stars placed on the way', () => {
+  const times = [];
   for (const L of LEVELS) {
     const c = new Climb({ seed: 100 + L.n, level: L.n });
     let t = 0;
-    while (c.state === 'play' && t < 240) { climber(c); c.step(1 / 60); t += 1 / 60; }
+    while (c.state === 'play' && t < 420) { climber(c); c.step(1 / 60); t += 1 / 60; }
     assert.equal(c.state, 'won', `stage ${L.n} stopped at ${c.height.toFixed(1)} of ${L.goal}`);
     assert.equal(c.stars.length, 3, `stage ${L.n}`);
+    times.push(t);
   }
+});
+
+test('each sky brings its own things: lifts, wind, spiky balls and coins', () => {
+  const kinds = (n) => { const c = new Climb({ seed: 100 + n, level: n }); c._gen(999); return c; };
+  assert.ok(!kinds(1).plats.some((p) => p.kind === 'lift' || p.kind === 'move'));
+  assert.ok(kinds(11).plats.some((p) => p.kind === 'lift'));
+  assert.ok(kinds(19).mons.some((m) => m.thorn));
+  assert.ok(kinds(1).items.some((i) => i.kind === 'coin'));
+  assert.ok(kinds(4).boss && !kinds(3).boss);
+  const w = kinds(13); w.p.y = 15; w.p.vy = 5; w.step(1 / 60); assert.ok(w.wind !== 0);
 });
 
 test('stars, the chosen friend and the next stage are remembered', () => {

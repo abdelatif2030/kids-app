@@ -21,7 +21,7 @@ fizz_runner.
 - [x] space_store
 - [x] coastal_drive (cars)
 - [x] carnival_race (cars)
-- [ ] sky_jumper
+- [x] sky_jumper
 - [ ] golden_tail
 - [ ] fox_family
 - [ ] hungry_frog
