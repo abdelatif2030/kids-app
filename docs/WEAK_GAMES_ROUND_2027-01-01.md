@@ -17,7 +17,7 @@ fizz_runner.
 - [ ] marble_dozer
 - [x] ocean_defense
 - [ ] gem_quarry
-- [ ] splash_race
+- [x] splash_race
 - [ ] space_store
 - [ ] coastal_drive (cars)
 - [ ] carnival_race (cars)

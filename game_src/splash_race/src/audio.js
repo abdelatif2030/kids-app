@@ -256,6 +256,34 @@ export class Sound {
         this._slide('sine', 1300, 500, t, 1.1, 0.07);
         this._noise(t, 1.2, 0.08, 'bandpass', 1500, 0.8, S, 700);
         break;
+      case 'shell':
+        this._pan(88 + ((this._coin = ((this._coin ?? 0) + 1) % 5) * 2), t, 0.06, S);
+        break;
+      case 'ring':
+        [79, 84, 88, 91].forEach((m, i) => this._pan(m, t + i * 0.06, 0.07, S));
+        break;
+      case 'boost':
+        this._slide('sawtooth', 180, 900, t, 0.45, 0.05);
+        this._noise(t, 0.6, 0.12, 'bandpass', 600, 0.6, S, 3200);
+        break;
+      case 'flip':
+        this._slide('triangle', 400, 1200, t, 0.35, 0.08);
+        break;
+      case 'kick':
+        this._noise(t, 0.22, 0.09, 'lowpass', 700, 0.8, S, 300);
+        this._slide('sine', 260, 420, t, 0.15, 0.04);
+        break;
+      case 'bubble':
+        for (let i = 0; i < 5; i++) this._slide('sine', 500 + i * 140, 1100 + i * 160, t + i * 0.05, 0.08, 0.05);
+        break;
+      case 'geyser':
+        this._noise(t, 0.9, 0.16, 'bandpass', 500, 0.6, S, 2600);
+        this._slide('sine', 220, 700, t, 0.6, 0.08);
+        break;
+      case 'cheer':
+        this._noise(t, 1.1, 0.07, 'bandpass', 1100, 0.5, S, 1700);
+        [72, 76, 79, 84].forEach((m, i) => this._pan(m, t + i * 0.11, 0.09, S));
+        break;
       case 'splash':
         this._noise(t, 0.5, 0.15, 'bandpass', 1300, 0.7, S, 400);
         break;
