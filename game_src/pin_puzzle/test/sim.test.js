@@ -89,3 +89,17 @@ test('damaged saves load safely', () => {
   assert.equal(normalizeSave({ unlocked: 99, stars: { 1: 9, 2: 3 } }).unlocked, 36);
   assert.deepEqual(normalizeSave({ stars: 5 }).stars, {});
 });
+
+test('a bomb pulled first goes off in the jar and beats the monster hiding there', () => {
+  let seen = 0;
+  for (let i = 0; i < LEVELS; i++) {
+    const p = new Puzzle({ level: i });
+    if (!p.monster) continue;
+    seen += 1;
+    p.pull(p.solution[0]);
+    const types = [];
+    for (let k = 0; k < 300; k++) types.push(...p.step(DT).map((e) => e.type));
+    assert.ok(types.includes('boom') && types.includes('beaten') && !p.monster, `level ${i + 1}: ${types}`);
+  }
+  assert.ok(seen >= 7);
+});

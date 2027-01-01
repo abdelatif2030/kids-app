@@ -11,7 +11,7 @@ import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 const S = {
   title: ['اسحب الدبوس', 'Pull the Pin'], play: ['يلا نلعب', 'Play'], levels: ['المراحل', 'Levels'], exit: ['خروج', 'Exit'],
   menu: ['القائمة', 'Menu'], resume: ['كمّل', 'Resume'], paused: ['استراحة', 'Paused'], again: ['من الأول', 'Try again'], next: ['المرحلة الجاية', 'Next level'],
-  stage: ['المرحلة', 'Stage'], puzzle: ['لغز', 'Puzzle'], tipGrey: ['الكور الرمادي لازم تلمس كورة ملوّنة عشان تتحسب', 'Grey candies count only after a coloured one touches them'], tipBomb: ['قنبلة! فرقعها الأول والبرطمان فاضي 💣', 'A bomb! Let it go off first, in the empty jar 💣'],
+  stage: ['المرحلة', 'Stage'], puzzle: ['لغز', 'Puzzle'], tipGrey: ['الكور الرمادي لازم تلمس كورة ملوّنة عشان تتحسب', 'Grey candies count only after a coloured one touches them'], tipMonster: ['وحش في البرطمان! فرقعه بالقنبلة الأول 👾💣', 'A monster in the jar! Blow it away with the bomb first 👾💣'], tipBomb: ['قنبلة! فرقعها الأول والبرطمان فاضي 💣', 'A bomb! Let it go off first, in the empty jar 💣'],
   how: ['اسحب الدبوس الدهبي عشان الحلويات تنزل في البرطمان. خلي بالك من الحمم!', 'Pull the golden pins so the candies drop into the jar. Watch out for the lava!'],
   tip1: ['اضغط على الدبوس الدهبي واسحبه', 'Tap the golden pin and pull it out'], tip2: ['الحمم الحمرا تحرق الحلويات: متسحبش دبوسها!', 'Lava burns candies: leave its pin alone!'],
   level: ['مرحلة', 'Level'], goal: ['الهدف', 'Goal'], undo: ['ارجع', 'Undo'], hint: ['تلميح', 'Hint'], restart: ['من الأول', 'Restart'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
@@ -216,7 +216,7 @@ class Game {
     this.tipEl = h('div', { class: 'pp-tip' }, '');
     this.layer.append(this.tipEl);
     if (this.puzzleLevel === 0) this._tip(I.t('tip1')); else if (this.puzzleLevel === 1) this._tip(I.t('tip2'));
-    if (this.p.balls.some((b) => b.bomb)) this._tip(I.t('tipBomb')); else if (this.p.balls.some((b) => b.grey)) this._tip(I.t('tipGrey'));
+    if (this.p.monster) this._tip(I.t('tipMonster')); else if (this.p.balls.some((b) => b.bomb)) this._tip(I.t('tipBomb')); else if (this.p.balls.some((b) => b.grey)) this._tip(I.t('tipGrey'));
     this._buttons(); this._soundPill();
   }
 
@@ -285,6 +285,8 @@ class Game {
         if (e.type === 'jar') { this.hop = Math.max(this.hop, 0.45); this.sound.play('plink', e.n % 11); this.fx.push({ k: 'spark', x: e.x, y: e.y, t: 0, life: 0.6 }); }
         else if (e.type === 'lost') { this.sound.play('lava'); this.fx.push({ k: 'puff', x: e.x, y: 9.3, t: 0, life: 0.8 }); }
         else if (e.type === 'goal') this.sound.play('goal');
+        else if (e.type === 'eaten') { this.sound.play('lava'); this.fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: 0.6 }); }
+        else if (e.type === 'beaten') { this.sound.play('goal'); for (let i = 0; i < 20; i++) this.fx.push({ k: 'conf', x: e.x, y: e.y, vx: (Math.random() - 0.5) * 6, vy: -Math.random() * 4, c: 4, t: 0, life: 1.2 }); }
         else if (e.type === 'paint') { this.sound.play('plink', 6); this.fx.push({ k: 'spark', x: e.x, y: e.y, t: 0, life: 0.5 }); }
         else if (e.type === 'boom') { this.sound.play('lava'); for (let i = 0; i < 26; i++) this.fx.push({ k: 'conf', x: e.x, y: e.y, vx: (Math.random() - 0.5) * 8, vy: -Math.random() * 5, c: i % 2 ? 1 : 5, t: 0, life: 1.1 }); this.fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: 0.9 }); }
         else if (e.type === 'hit') this.sound.play('hit', e.v);
@@ -425,9 +427,20 @@ class Game {
     // the jar's goal line
     const gy = this._jarLevel(p);
     g.setLineDash([s * 0.2, s * 0.2]); g.strokeStyle = '#fff'; g.lineWidth = s * 0.05; g.beginPath(); g.moveTo(this._X(JAR.x1), this._Y(gy)); g.lineTo(this._X(JAR.x2), this._Y(gy)); g.stroke(); g.setLineDash([]);
+    if (p.monster) this._monster(g, this._X((JAR.x1 + JAR.x2) / 2), this._Y(H - 0.65), s * 0.55);
     // pins
     for (const pin of p.pins) this._pin(g, pin);
     this._fx(g);
+  }
+
+  _monster(g, x, y, r) {
+    const chew = Math.abs(Math.sin(this.clock * 4));
+    g.fillStyle = '#8a48c8'; g.strokeStyle = '#3a1a5a'; g.lineWidth = r * 0.1;
+    for (const k of [-1, 1]) { g.beginPath(); g.moveTo(x + k * r * 0.35, y - r * 0.8); g.lineTo(x + k * r * 0.95, y - r * 1.4); g.lineTo(x + k * r * 0.9, y - r * 0.4); g.fill(); g.stroke(); }
+    g.beginPath(); g.ellipse(x, y, r * 1.2, r, 0, 0, 6.3); g.fill(); g.stroke();
+    for (const k of [-1, 1]) { g.fillStyle = '#fff'; g.beginPath(); g.arc(x + k * r * 0.4, y - r * 0.35, r * 0.27, 0, 6.3); g.fill(); g.fillStyle = '#141414'; g.beginPath(); g.arc(x + k * r * 0.4, y - r * 0.4, r * 0.12, 0, 6.3); g.fill(); }
+    g.fillStyle = '#3a0a30'; g.beginPath(); g.ellipse(x, y + r * 0.35, r * 0.6, r * (0.18 + chew * 0.22), 0, 0, 6.3); g.fill();
+    g.fillStyle = '#fff'; for (const k of [-0.3, 0.1]) g.fillRect(x + k * r, y + r * (0.18 - chew * 0.1), r * 0.2, r * 0.18);
   }
 
   _bomb(g, x, y, r) {

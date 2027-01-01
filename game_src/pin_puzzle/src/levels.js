@@ -31,20 +31,21 @@ const OLD = [
 ];
 
 // Twelve more cabinets with two new things. 'g6' = six grey candies: they only count once a coloured candy has touched
-// them. -1 = a bomb: pull it FIRST, so it goes off in the empty jar and not among the candies.
+// them. -1 = a bomb: pull it FIRST, so it goes off in the empty jar and not among the candies. m: 1 = a monster hides in the
+// jar and eats every candy that arrives until the bomb goes off beside him.
 const NEW = [
   { t: [{ s: 'C', c: ['g6', 8] }, { s: 'R', c: [8], d: 'lava' }], slack: 0 },
   { t: [{ s: 'L', c: ['g6'] }, { s: 'C', c: [8] }, { s: 'R', c: [6], d: 'lava' }], slack: 0 },
-  { t: [{ s: 'C', c: [-1] }, { s: 'L', c: [8] }, { s: 'R', c: [8] }], slack: 1 },
-  { t: [{ s: 'L', c: [-1] }, { s: 'C', c: [6, 6] }, { s: 'R', c: [8], d: 'lava' }], slack: 1 },
+  { t: [{ s: 'C', c: [-1] }, { s: 'L', c: [8] }, { s: 'R', c: [8] }], slack: 1, m: 1 },
+  { t: [{ s: 'L', c: [-1] }, { s: 'C', c: [6, 6] }, { s: 'R', c: [8], d: 'lava' }], slack: 1, m: 1 },
   { t: [{ s: 'L', c: ['g8'] }, { s: 'C', c: [6, 6] }, { s: 'R', c: ['g8'] }], slack: 2 },
-  { t: [{ s: 'R', c: [-1] }, { s: 'C', c: ['g6', 8], flip: 1 }, { s: 'L', c: [6], d: 'trap' }], slack: 1 },
-  { t: [{ s: 'C', c: [8, -1] }, { s: 'L', c: [8] }, { s: 'R', c: [6, 6], d: 'trap' }], slack: 2 },
+  { t: [{ s: 'R', c: [-1] }, { s: 'C', c: ['g6', 8], flip: 1 }, { s: 'L', c: [6], d: 'trap' }], slack: 1, m: 1 },
+  { t: [{ s: 'C', c: [8, -1] }, { s: 'L', c: [8] }, { s: 'R', c: [6, 6], d: 'trap' }], slack: 2, m: 1 },
   { t: [{ s: 'L', c: ['g6', 'g6'] }, { s: 'C', c: [4, 4, 4] }, { s: 'R', c: [8], d: 'lava' }], slack: 3 },
-  { t: [{ s: 'L', c: [-1] }, { s: 'C', c: [5, 5, 5] }, { s: 'R', c: ['g8'] }], slack: 2 },
-  { t: [{ s: 'L', c: [6, 6], d: 'trap' }, { s: 'C', c: [-1] }, { s: 'R', c: ['g6', 6] }], slack: 2 },
-  { t: [{ s: 'L', c: ['g5', 5, 5] }, { s: 'C', c: [8, -1] }, { s: 'R', c: [8], d: 'lava' }], slack: 2 },
-  { t: [{ s: 'L', c: [-1] }, { s: 'C', c: ['g5', 5, 'g5'], flip: 1 }, { s: 'R', c: [5, 5, 5], d: 'trap' }], slack: 3 },
+  { t: [{ s: 'L', c: [-1] }, { s: 'C', c: [5, 5, 5] }, { s: 'R', c: ['g8'] }], slack: 2, m: 1 },
+  { t: [{ s: 'L', c: [6, 6], d: 'trap' }, { s: 'C', c: [-1] }, { s: 'R', c: ['g6', 6] }], slack: 2, m: 1 },
+  { t: [{ s: 'L', c: ['g5', 5, 5] }, { s: 'C', c: [8, -1] }, { s: 'R', c: [8], d: 'lava' }], slack: 2, m: 1 },
+  { t: [{ s: 'L', c: [-1] }, { s: 'C', c: ['g5', 5, 'g5'], flip: 1 }, { s: 'R', c: [5, 5, 5], d: 'trap' }], slack: 3, m: 1 },
 ];
 
 // Twelve stages of three cabinets: the first two are plain, then every stage brings something new.

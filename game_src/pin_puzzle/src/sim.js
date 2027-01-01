@@ -111,6 +111,7 @@ export class Puzzle {
     Object.assign(this, { spec: lv.spec, segs: lv.segs, pins: lv.pins, balls: lv.balls, towers: lv.towers, target: lv.target, solution: lv.solution, jarBalls: lv.jarBalls, par: lv.par });
     this.inJar = 0; this.lost = 0; this.time = 0; this.moves = 0; this.events = []; this.state = 'play'; this.stars = 0;
     this.reachedAt = -1; this.failAt = -1; this.undoStack = [];
+    this.monster = !!this.spec.m;
     this._preroll();
   }
 
@@ -124,14 +125,14 @@ export class Puzzle {
     return {
       balls: this.balls.map((b) => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, grey: b.grey, alive: b.alive, jar: b.jar, sl: b.sl, rest: b.rest })),
       pins: this.pins.map((p) => ({ t: p.t, pulled: p.pulled })),
-      inJar: this.inJar, lost: this.lost, moves: this.moves, time: this.time,
+      monster: this.monster, inJar: this.inJar, lost: this.lost, moves: this.moves, time: this.time,
     };
   }
 
   _restore(s) {
     s.balls.forEach((o, i) => Object.assign(this.balls[i], o));
     s.pins.forEach((o, i) => Object.assign(this.pins[i], o));
-    this.inJar = s.inJar; this.lost = s.lost; this.moves = s.moves; this.time = s.time;
+    this.monster = s.monster; this.inJar = s.inJar; this.lost = s.lost; this.moves = s.moves; this.time = s.time;
     this.state = 'play'; this.reachedAt = -1; this.failAt = -1; this.stars = 0;
   }
 
@@ -300,9 +301,11 @@ export class Puzzle {
           }
           for (const o of this.balls) { o.sl = false; o.rest = 0; }
           ev.push({ type: 'boom', x: b.x, y: b.y, n: gone });
-        } else if (b.y > LAVA_Y) b.alive = false;
+          if (this.monster && inJar) { this.monster = false; ev.push({ type: 'beaten', x: (JAR.x1 + JAR.x2) / 2, y: H - 0.6 }); }
+        } else if (!inJar && b.y > LAVA_Y) b.alive = false;
         continue;
       }
+      if (this.monster && !b.jar && b.y > JAR.top && b.x > JAR.x1 && b.x < JAR.x2) { b.alive = false; this.lost += 1; ev.push({ type: 'eaten', x: b.x, y: b.y }); continue; }
       if (b.grey && this.balls.some((o) => o !== b && o.alive && !o.grey && !o.bomb && near(o, b))) {
         b.grey = false;
         if (b.jar) this.inJar += 1;
