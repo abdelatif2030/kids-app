@@ -201,6 +201,20 @@ export class Sound {
       case 'gate': [76, 83, 88].forEach((m, i) => this._tone('triangle', hz(m), t + i * 0.05, 0.25, 0.05)); this._noise(t, 0.2, 0.03, 'highpass', 5000, 1); break;
       case 'done': [72, 76, 79, 84].forEach((m, i) => this._tone('triangle', hz(m), t + i * 0.07, 0.35, 0.07)); break;
       case 'awesome': [84, 88, 91, 96].forEach((m, i) => this._tone('sine', hz(m), t + i * 0.05, 0.3, 0.06)); break;
+      case 'fill': this._slide('sine', 300 + Math.random() * 120, 120, t, 0.12, 0.07); this._noise(t, 0.08, 0.02, 'lowpass', 700, 1); break; // a marble dropping into the ditch
+      case 'knock': this._noise(t, 0.09, 0.09, 'bandpass', 900 + Math.random() * 700, 3); this._tone('triangle', 420 + Math.random() * 200, t, 0.1, 0.05); break;
+      case 'seat': this._slide('sine', 90, 45, t, 0.5, 0.22); this._noise(t, 0.35, 0.08, 'lowpass', 500, 1); [72, 79, 84, 91].forEach((m, i) => this._tone('triangle', hz(m), t + 0.12 + i * 0.08, 0.4, 0.07)); break;
+      case 'gem': [88, 95, 100].forEach((m, i) => this._tone('sine', hz(m), t + i * 0.05, 0.22, 0.06)); break;
+      case 'sweep': this._noise(t, 0.22, 0.05, 'bandpass', 2400, 0.8, this.sfx, 900); break;
+      case 'warp': this._slide('sine', 500, 1500, t, 0.18, 0.05); break;
+      case 'zone': this._noise(t, 0.6, 0.06, 'lowpass', 300, 1); [[60, 0], [67, 0.15], [72, 0.3], [76, 0.45], [79, 0.6]].forEach(([m, d]) => this._tone('triangle', hz(m), t + d, 0.45, 0.08)); break;
+      case 'amb': // the sound of the place, now and then
+        if (arg === 'shore' || arg === 'salt') this._noise(t, 2.4, 0.03, 'lowpass', 500, 0.7, this.sfx, 1200);
+        else if (arg === 'snow' || arg === 'moon') this._noise(t, 2.6, 0.018, 'bandpass', 600, 2, this.sfx, 320);
+        else if (arg === 'volcano') for (let i = 0; i < 4; i++) this._slide('sine', 90 + i * 20, 180 + i * 30, t + i * 0.4 + Math.random() * 0.2, 0.12, 0.05);
+        else if (arg === 'jungle' || arg === 'farm' || arg === 'quarry') for (let i = 0; i < 3; i++) this._slide('sine', 2200 + Math.random() * 600, 3200, t + i * 0.13, 0.08, 0.018);
+        else if (arg === 'city' || arg === 'pyramid') this._tone('sine', hz(76 + (arg === 'city' ? 7 : 0)), t, 1.2, 0.02, this.sfx, 0.3);
+        break;
       case 'tick': this._tone('square', 1200, t, 0.03, 0.025); break;
       case 'win': [[72, 0], [76, 0.12], [79, 0.24], [84, 0.36], [79, 0.55], [84, 0.68], [88, 0.85], [91, 1.05]].forEach(([m, d]) => { this._tone('triangle', hz(m), t + d, 0.5, 0.08); this._tone('sine', hz(m) * 2, t + d, 0.2, 0.03); }); for (let i = 0; i < 8; i++) this._noise(t + 0.2 + i * 0.07, 0.05, 0.025, 'highpass', 7500, 1); break;
       case 'lose': [[67, 0], [64, 0.25], [60, 0.5]].forEach(([m, d]) => this._tone('triangle', hz(m), t + d, 0.45, 0.06)); break;

@@ -14,7 +14,7 @@ fizz_runner.
 - [x] winter_camp
 - [x] deep_sea
 - [x] pumpkin_pie
-- [ ] marble_dozer
+- [x] marble_dozer
 - [x] ocean_defense
 - [x] gem_quarry
 - [x] splash_race

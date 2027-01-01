@@ -1,15 +1,22 @@
 // «جرّافة الكرات» — Marble Dozer. Entry: window.MarbleDozer.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// A physics puzzle (like the owner's video, drawn from scratch): drag to drive a little yellow bulldozer in a wooden arena on a toy mat,
-// pushing coloured marbles into the matching hole before the time runs out, with walls, bumpers, conveyor belts, ramps, moving walls and
-// multiplier gates; stars by the time left. 2D canvas with a tilted (perspective) look, all art and sound made in code. Ten levels.
-import { Game, AW, AH, MR, COLORS, LEVELS, levelDef, normalizeSave } from './sim.js';
+// Drag to drive a little yellow bulldozer up a long toy yard in 3D: push coloured marbles into their pits, build marble bridges,
+// roll giant balls home, knock pins and sweep salt. Twelve worlds, three parts each, all made in code. No way to lose.
+import { Game, ZONES, LEVELS, COLORS, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
-import { View, PLACES } from './view3d.js';
+import { makeBot } from './bot.js';
+import { View, THEMES } from './view3d.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 
 const CSS = `
-.md-root.md-land .md-card{max-height:94%;overflow:auto}
+.md-root.md-land .md-card{max-height:96%;overflow:auto}
+.md-bird{position:absolute;left:50%;top:calc(var(--u)*30 + env(safe-area-inset-top));transform:translateX(-50%) translateY(-14px);display:flex;align-items:center;gap:calc(var(--u)*2);background:#fff;border:calc(var(--u)*.6) solid #f09a48;border-radius:calc(var(--u)*5);padding:calc(var(--u)*1.6) calc(var(--u)*3);width:max-content;max-width:90%;font-weight:900;font-size:calc(var(--u)*3.8);line-height:1.35;color:#3a2a5a;box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.3);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;box-sizing:border-box}
+.md-root.md-land .md-bird{top:auto;bottom:calc(var(--u)*3)}
+.md-bird.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.md-bird span{font-size:calc(var(--u)*7)}
+.md-dots{display:flex;gap:calc(var(--u)*1.2);align-items:center}
+.md-dots i{width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%;background:rgba(255,255,255,.45);border:calc(var(--u)*.35) solid #fff;box-sizing:border-box}
+.md-dots i.on{background:#ffd23a}.md-dots i.ok{background:#4ad84a}
 .md-root.md-land .md-stars{font-size:calc(var(--u)*7)}
 .md-root .md-pill canvas{position:static;inset:auto;flex:none}
 .md-stick{position:absolute;display:none;width:calc(var(--u)*24);height:calc(var(--u)*24);margin:calc(var(--u)*-12) 0 0 calc(var(--u)*-12);border-radius:50%;border:3px solid rgba(255,255,255,.85);background:rgba(255,255,255,.16);pointer-events:none;box-sizing:border-box}
@@ -24,8 +31,8 @@ const CSS = `
 .md-layer button,.md-layer .md-card{pointer-events:auto}
 .md-top{position:absolute;top:max(calc(var(--u)*1.5),env(safe-area-inset-top));left:calc(var(--u)*2);right:calc(var(--u)*2);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.2);direction:ltr}
 .md-ribbon{background:linear-gradient(180deg,#ffb84a,#f08a1a);border:calc(var(--u)*.5) solid #fff;color:#fff;font-weight:900;font-size:calc(var(--u)*3.4);padding:calc(var(--u)*.5) calc(var(--u)*5);border-radius:calc(var(--u)*1.4);text-shadow:0 2px 0 #a85a0a;box-shadow:0 calc(var(--u)*.5) 0 rgba(90,40,140,.4)}
-.md-timer{display:flex;align-items:center;gap:calc(var(--u)*1.4);background:rgba(58,30,100,.9);border:calc(var(--u)*.4) solid #fff;border-radius:99px;padding:calc(var(--u)*.7) calc(var(--u)*2.4);color:#fff;font-weight:900;font-size:calc(var(--u)*4.4);min-width:calc(var(--u)*50)}
-.md-timer .bar{flex:1;height:calc(var(--u)*2.4);border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
+.md-timer{display:flex;align-items:center;gap:calc(var(--u)*1.4);background:rgba(58,30,100,.9);border:calc(var(--u)*.4) solid #fff;border-radius:99px;padding:calc(var(--u)*.7) calc(var(--u)*2.4);color:#fff;font-weight:900;font-size:calc(var(--u)*3.5)}
+.md-timer .bar{display:none;flex:1;height:calc(var(--u)*2.4);border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden;position:relative}
 .md-timer .bar b{display:block;height:100%;background:linear-gradient(180deg,#7af05a,#3fb82a);border-radius:99px;transition:width .2s}
 .md-timer .bar b.low{background:linear-gradient(180deg,#ff9a6a,#e8503a)}
 .md-timer .st{letter-spacing:calc(var(--u)*.2);font-size:calc(var(--u)*3.2)}
@@ -36,7 +43,7 @@ const CSS = `
 .md-pill.done{border-color:#3fb82a;background:#eaffea}
 .md-round{position:absolute;top:max(calc(var(--u)*1.5),env(safe-area-inset-top));width:calc(var(--u)*8.6);height:calc(var(--u)*8.6);border-radius:50%;font-size:calc(var(--u)*4);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;font-family:inherit;background:linear-gradient(180deg,#b88aff,#7a3ad8);border:calc(var(--u)*.5) solid #fff;color:#fff;box-shadow:0 calc(var(--u)*.5) 0 rgba(58,30,100,.5);pointer-events:auto;z-index:3}
 .md-round:active{transform:translateY(calc(var(--u)*.4))}
-.md-say{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%) scale(.9);font-weight:900;font-size:calc(var(--u)*8);color:#6ae84a;-webkit-text-stroke:calc(var(--u)*.7) #1a5a1a;paint-order:stroke fill;text-shadow:0 calc(var(--u)*.8) 0 #1a5a1a;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
+.md-say{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%) scale(.9);font-weight:900;font-size:calc(var(--u)*8);color:#6ae84a;-webkit-text-stroke:calc(var(--u)*.7) #1a5a1a;paint-order:stroke fill;text-shadow:0 calc(var(--u)*.8) 0 #1a5a1a;white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;text-align:center}
 .md-say.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
 .md-say.gold{color:#ffd23a;-webkit-text-stroke-color:#7a4a00;text-shadow:0 calc(var(--u)*.8) 0 #7a4a00}
 .md-say small{display:block;font-size:calc(var(--u)*3.6);color:#fff;-webkit-text-stroke:calc(var(--u)*.4) #3a2a5a}
@@ -53,11 +60,14 @@ const CSS = `
 .md-btn.dark{background:linear-gradient(180deg,#8a6ad8,#5a3aa8);box-shadow:0 calc(var(--u)*.8) 0 #2a1a6a;font-size:calc(var(--u)*4.2)}
 .md-btn:active{transform:translateY(calc(var(--u)*.5))}
 .md-btn:focus-visible,.md-round:focus-visible,.md-lv:focus-visible{outline:calc(var(--u)*.7) solid #ffd23a;outline-offset:calc(var(--u)*.5)}
-.md-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:calc(var(--u)*1.6);width:100%}
-.md-lv{aspect-ratio:1;border-radius:calc(var(--u)*2.6);border:none;font-family:inherit;font-weight:900;font-size:calc(var(--u)*6);color:#fff;background:linear-gradient(180deg,#ffb84a,#f08a1a);box-shadow:0 calc(var(--u)*.7) 0 #a85a0a;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}
+.md-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--u)*1.6);width:100%}
+.md-lv{min-height:max(64px,calc(var(--u)*15));border-radius:calc(var(--u)*2.6);border:calc(var(--u)*.4) solid rgba(255,255,255,.8);font-family:inherit;font-weight:900;font-size:calc(var(--u)*5);color:#fff;box-shadow:0 calc(var(--u)*.7) 0 rgba(30,10,70,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;padding:calc(var(--u)*.6);text-shadow:0 1px 3px rgba(0,0,0,.7);line-height:1.15}
+.md-lv b{font-size:calc(var(--u)*2.8);text-align:center}
 .md-lv small{font-size:calc(var(--u)*2.4)}
-.md-lv.lock{background:linear-gradient(180deg,#c8c8d8,#9a9aaa);box-shadow:0 calc(var(--u)*.7) 0 #6a6a7a}
-@media (orientation:landscape){.md-card{width:calc(var(--u)*100);max-width:94vw}.md-lv{aspect-ratio:auto;min-width:44px;min-height:max(44px,calc(var(--u)*8))}.md-btn{min-height:44px}}
+.md-lv.lock{filter:grayscale(.85) brightness(.8)}
+.md-root.md-land .md-card{width:calc(var(--u)*128);max-width:94vw}
+.md-root.md-land .md-grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+.md-root.md-land .md-btn{min-height:44px}
 .md-soundpill{position:absolute;left:50%;bottom:calc(var(--u)*22);transform:translateX(-50%);z-index:30;min-height:44px;font-family:inherit;font-weight:900;font-size:calc(var(--u)*4.6);color:#1f2a24;background:#ffd166;border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*2) calc(var(--u)*5);box-shadow:0 calc(var(--u)*1) calc(var(--u)*3) rgba(0,0,0,.4);cursor:pointer;display:none;pointer-events:auto}
 `;
 
@@ -104,7 +114,7 @@ class Game2 {
     el.append(this.root);
     this.cv = h('canvas');
     this.root.append(this.cv);
-    this.view = new View(this.cv);
+    this.view = new View(this.cv, { girl: config.gender === 'girl' });
     this.knob = h('i');
     this.stickEl = h('div', { class: 'md-stick' }, this.knob);
     this.layer = h('div', { class: 'md-layer' });
@@ -119,7 +129,6 @@ class Game2 {
     this._bind();
     this.t0 = performance.now();
     this.last = this.t0;
-    this.view.build(levelDef(1), 1);
     this._fonts().then(() => { this.showMenu(); this._loop(); });
   }
 
@@ -134,12 +143,12 @@ class Game2 {
     const r = this.el.getBoundingClientRect();
     this.cw = r.width || window.innerWidth;
     this.ch = r.height || window.innerHeight;
-    this.u = Math.min(this.cw, this.ch * (this.cw > this.ch ? 0.86 : 0.62)) / 100; // sideways: bigger words and buttons
+    this.u = Math.min(this.cw, this.ch * (this.cw > this.ch ? 0.86 : 0.62), 620) / 100; // sideways: bigger words and buttons
     this.root.style.setProperty('--u', `${this.u}px`);
     // A phone held sideways: the tall arena is seen from its side so it fills the screen.
     this.rot = this.cw > this.ch * 1.3;
     this.root.classList.toggle('md-land', this.rot);
-    this.view.resize(this.cw, this.ch, Math.min(window.devicePixelRatio || 1, 1.5), this.rot, this.rot ? Math.max(this.ch * 0.25, this.u * 19) : Math.max(this.ch * 0.14, this.u * 30));
+    this.view.resize(this.cw, this.ch, Math.min(window.devicePixelRatio || 1, 1.5), this.rot, this.rot ? this.u * 19 : this.u * 28);
   }
 
   // ---- input --------------------------------------------------------------------------------------------------------
@@ -183,7 +192,7 @@ class Game2 {
 
   // ---- screens ------------------------------------------------------------------------------------------------------
 
-  _clear() { this.layer.replaceChildren(); this.hud = null; }
+  _clear() { clearTimeout(this._wt); clearTimeout(this._bt); clearTimeout(this._hintT); this.layer.replaceChildren(); this.hud = null; this.birdEl = null; }
   _saveNow() { this.post({ type: 'save', save: JSON.parse(JSON.stringify(this.save)) }); }
   _say(text, sub = '', secs = 1.6, gold = false) {
     if (!this.sayEl) return;
@@ -200,22 +209,29 @@ class Game2 {
   }
   _exitBtn() { return h('button', { class: 'md-round', style: 'left:calc(var(--u)*2)', 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'); }
 
+  /** A still picture of a world behind the menus. */
+  _backdrop(n) {
+    this.demo = new Game(n, 7, this.easy);
+    this.view.build(this.demo);
+  }
+
   showMenu() {
     this.mode = 'menu';
     this.gm = null;
-    this.view.build(levelDef(1), 1);
+    this._backdrop(Math.min(this.save.unlocked, LEVELS));
     this.sound.setMode('menu');
     this._clear();
     const done = Object.keys(this.save.stars).length;
+    const lang = getLang() === 'en' ? 'en' : 'ar';
     this.layer.append(this._exitBtn(), this._soundBtn(),
-      h('div', { class: 'md-dim', style: 'background:none' }, h('div', { class: 'md-card' },
+      h('div', { class: 'md-dim', style: 'background:rgba(40,20,70,.25)' }, h('div', { class: 'md-card' },
         h('div', { class: 'md-logo' }, t('title')),
-        h('div', { class: 'md-small' }, '🚜 🔵 🔴 🟡'),
-        h('div', { class: 'md-grid' }, Array.from({ length: LEVELS }, (_, i) => {
+        h('div', { class: 'md-grid' }, THEMES.map((th, i) => {
           const n = i + 1;
           const locked = n > this.save.unlocked;
           const st = this.save.stars[n] ?? 0;
-          return h('button', { class: `md-lv${locked ? ' lock' : ''}`, title: PLACES[i].ar, 'aria-label': `${t('level')} ${n} ${PLACES[i][getLang() === 'en' ? 'en' : 'ar']}`, onclick: () => { if (locked) { this.sound.play('no'); return; } this.startLevel(n); } }, locked ? '🔒' : num(n), h('small', {}, locked ? '' : '⭐'.repeat(st) || '·'));
+          return h('button', { class: `md-lv${locked ? ' lock' : ''}`, 'data-level': n, style: `background:linear-gradient(160deg,${th.wall[1]},${th.ground})`, 'aria-label': `${t('level')} ${num(n)} ${th[lang]}`, onclick: () => { if (locked) { this.sound.play('no'); return; } this.startLevel(n); } },
+            h('span', {}, locked ? '🔒' : `${num(n)}`), h('b', {}, th[lang]), h('small', {}, st ? '⭐'.repeat(st) : ' '));
         })),
         h('button', { class: 'md-btn', onclick: () => this.startLevel(Math.min(this.save.unlocked, LEVELS)) }, '▶ ', t('play')),
         done >= LEVELS ? h('div', { class: 'md-small' }, t('allDone')) : null)));
@@ -227,53 +243,81 @@ class Game2 {
     this.mode = 'play';
     this.stick = null;
     this.burst = { n: 0, t: 0 };
-    this.lastTick = 99;
+    this.rivalFirst = false;
     this._build();
     this.sound.setMode('play');
-    const d = this.gm.def;
-    this.view.build(d, n);
-    this._say(`${t('level').toUpperCase()} ${num(n)}`, t(d.name), 2.2, true);
-    if (n === 1) { this.hintEl.classList.add('show'); this._hintT = setTimeout(() => this.hintEl && this.hintEl.classList.remove('show'), 9000); }
+    this.view.build(this.gm);
+    const th = THEMES[n - 1];
+    this._say(`${t('level')} ${num(n)}`, th[getLang() === 'en' ? 'en' : 'ar'], 2.2, true);
+    this._bird(t(`tip_${this.gm.def.name}`), 7);
+    if (n === 1) { this.hintEl.classList.add('show'); this._hintT = setTimeout(() => this.hintEl && this.hintEl.classList.remove('show'), 8000); }
+  }
+
+  _bird(text, secs = 5) {
+    if (!this.birdEl) return;
+    this.birdText.textContent = text;
+    this.birdEl.classList.add('show');
+    clearTimeout(this._bt);
+    this._bt = setTimeout(() => { if (this.birdEl) this.birdEl.classList.remove('show'); }, secs * 1000);
   }
 
   _build() {
     this._clear();
-    const d = this.gm.def;
-    this.hud = { time: h('span'), bar: h('b'), stars: h('span', { class: 'st' }), counts: d.holes.map((hl, i) => ({ el: h('span'), pill: null, i })) };
+    this.hud = { time: h('span'), stars: h('span', { class: 'st' }), dots: h('span', { class: 'md-dots' }), counts: h('div', { class: 'md-counts' }), key: '' };
     this.sayEl = h('div', { class: 'md-say' });
     this.hintEl = h('div', { class: 'md-hint' }, '👆 ', t('drag'));
-    const pills = d.holes.map((hl, i) => {
-      const cv = h('canvas', { width: 44, height: 44, style: 'width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)' });
-      const g = cv.getContext('2d'); g.fillStyle = RING[hl.c]; shapePath(g, hl.c, 22, 22, 18); g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke();
-      const pill = h('div', { class: 'md-pill', style: `border-color:${RING[hl.c]}` }, cv, this.hud.counts[i].el);
-      this.hud.counts[i].pill = pill;
-      return pill;
-    });
+    this.birdText = h('div');
+    this.birdEl = h('div', { class: 'md-bird', role: 'status' }, h('span', {}, '🐦'), this.birdText);
+    const th = THEMES[this.n - 1];
     this.layer.append(this._exitBtn(), h('button', { class: 'md-round', style: 'left:calc(var(--u)*2 + max(58px, var(--u)*8.6 + 12px))', 'aria-label': t('pause'), onclick: () => this._pause() }, '⏸'), this._soundBtn(),
       h('div', { class: 'md-top' },
-        h('div', { class: 'md-ribbon' }, `${num(this.n)} · ${PLACES[(this.n - 1) % PLACES.length][getLang() === 'en' ? 'en' : 'ar']}`, getLang() === 'en' ? null : h('small', {}, PLACES[(this.n - 1) % PLACES.length].en)),
-        h('div', { class: 'md-timer' }, '⏱ ', this.hud.time, h('div', { class: 'bar' }, this.hud.bar), this.hud.stars),
-        h('div', { class: 'md-counts' }, pills)),
-      this.sayEl, this.hintEl);
+        h('div', { class: 'md-ribbon' }, `${num(this.n)} · ${th[getLang() === 'en' ? 'en' : 'ar']}`),
+        h('div', { class: 'md-timer' }, this.hud.dots, '⏱ ', this.hud.time, this.hud.stars),
+        this.hud.counts),
+      this.sayEl, this.hintEl, this.birdEl);
     this._hud();
+  }
+
+  /** One chip per job: a colour shape for a pit, a picture for the rest. */
+  _chip(job) {
+    const label = h('span');
+    let icon;
+    if (job.kind === 'pit') {
+      icon = h('canvas', { width: 44, height: 44, style: 'width:calc(var(--u)*4.4);height:calc(var(--u)*4.4)' });
+      const g = icon.getContext('2d'); g.fillStyle = RING[job.c]; shapePath(g, job.c, 22, 22, 18); g.fill(); g.lineWidth = 4; g.strokeStyle = '#fff'; g.stroke();
+    } else icon = h('span', {}, { bridge: '🌉', ball: '⚪', pin: '🎳', crate: '📦', urn: '🏺', sweep: '🧹' }[job.kind]);
+    const el = h('div', { class: 'md-pill', style: `border-color:${job.kind === 'pit' ? RING[job.c] : '#8a6ad8'}` }, icon, label);
+    return { el, label };
   }
 
   _hud() {
     const g = this.gm;
     if (!g || !this.hud) return;
-    const s = Math.max(0, Math.ceil(g.timeLeft));
-    this.hud.time.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    const f = g.timeLeft / g.def.time;
-    this.hud.bar.style.width = `${f * 100}%`;
-    this.hud.bar.classList.toggle('low', f < 0.25);
-    const st = g.starsLive;
-    this.hud.stars.replaceChildren(...[1, 2, 3].map((k) => h('i', { class: k <= st ? '' : 'off' }, '⭐')));
-    this.hud.counts.forEach((c) => { const hl = g.holes[c.i]; c.el.textContent = `${num(Math.min(g.counts[c.i], hl.target))}/${num(hl.target)}`; c.pill.classList.toggle('done', g.done[c.i]); });
+    const s = Math.floor(g.t);
+    const time = `${num(Math.floor(s / 60))}:${num(String(s % 60).padStart(2, '0'))}`;
+    if (this.hud.time.textContent !== time) this.hud.time.textContent = time;
+    const jobs = g.jobs();
+    const key = `${g.zi}:${jobs.length}`;
+    if (this.hud.key !== key) {
+      this.hud.key = key;
+      this.hud.chips = jobs.map((j) => this._chip(j));
+      this.hud.counts.replaceChildren(...this.hud.chips.map((c) => c.el));
+      this.hud.dots.replaceChildren(...Array.from({ length: ZONES }, (_, k) => h('i', { class: k < g.zi ? 'ok' : k === g.zi ? 'on' : '' })));
+      this.hud.dots.setAttribute('aria-label', `${t('part')} ${num(g.zi + 1)} ${t('of')} ${num(ZONES)}`);
+    }
+    jobs.forEach((j, i) => {
+      const c = this.hud.chips[i];
+      const text = `${num(j.got)}/${num(j.need)}`;
+      if (c.label.textContent !== text) { c.label.textContent = text; c.el.classList.toggle('done', j.done); }
+    });
+    const st = g.stars;
+    if (this.hud.st !== st) { this.hud.st = st; this.hud.stars.replaceChildren(...[1, 2, 3].map((k) => h('i', { class: k <= st ? '' : 'off' }, '⭐'))); }
   }
 
   _pause() {
     if (this.mode !== 'play') return;
     this.mode = 'paused';
+    this.stick = null;
     this.layer.append(h('div', { class: 'md-dim', id: 'md-pause' }, h('div', { class: 'md-card' },
       h('div', { class: 'md-title' }, t('pause')),
       h('button', { class: 'md-btn', onclick: () => { document.getElementById('md-pause')?.remove(); this.mode = 'play'; this.last = performance.now(); } }, '▶ ', t('resume')),
@@ -281,28 +325,24 @@ class Game2 {
       h('button', { class: 'md-btn dark', onclick: () => this.showMenu() }, t('levels')))));
   }
 
-  _winCard(stars) {
+  _saveWin(stars) {
     this.save.stars[this.n] = Math.max(this.save.stars[this.n] ?? 0, stars);
     if (this.n + 1 > this.save.unlocked && this.n < LEVELS) this.save.unlocked = this.n + 1;
     this._saveNow();
-    this.sound.play('win');
-    this.mode = 'won';
-    const last = this.n >= LEVELS;
-    this.layer.append(h('div', { class: 'md-dim' }, h('div', { class: 'md-card' },
-      h('div', { class: 'md-title' }, t('complete')),
-      h('div', { class: 'md-small' }, `${t('level')} ${num(this.n)} · ${t('win')}`),
-      h('div', { class: 'md-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= stars ? '' : 'off' }, '⭐'))),
-      last ? h('div', { class: 'md-small' }, t('allDone')) : h('button', { class: 'md-btn', onclick: () => this.startLevel(this.n + 1) }, t('next'), ' ▶'),
-      h('button', { class: 'md-btn alt', onclick: () => this.startLevel(this.n) }, '↻ ', t('replay')),
-      h('button', { class: 'md-btn dark', onclick: () => this.showMenu() }, t('levels')))));
   }
 
-  _loseCard() {
-    this.sound.play('lose');
-    this.mode = 'lost';
-    this.layer.append(h('div', { class: 'md-dim' }, h('div', { class: 'md-card' },
-      h('div', { class: 'md-title' }, t('timeup')), h('div', { class: 'md-small' }, t('timeupText')),
-      h('button', { class: 'md-btn', onclick: () => this.startLevel(this.n) }, '↻ ', t('tryAgain')),
+  _winCard(stars) {
+    this.mode = 'won';
+    if (this.birdEl) this.birdEl.classList.remove('show');
+    const last = this.n >= LEVELS;
+    const total = this.gm.zones.reduce((a, z) => a + z.gems.length, 0);
+    this.layer.append(h('div', { class: 'md-dim', style: 'background:rgba(40,20,70,.3)' }, h('div', { class: 'md-card' },
+      h('div', { class: 'md-title' }, t('complete')),
+      h('div', { class: 'md-small' }, t('win')),
+      h('div', { class: 'md-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= stars ? '' : 'off' }, '⭐'))),
+      h('div', { class: 'md-small' }, `💎 ${t('gems')} ${num(this.gm.gemCount)}/${num(total)}`),
+      last ? h('div', { class: 'md-small' }, t('allDone')) : h('button', { class: 'md-btn', onclick: () => this.startLevel(this.n + 1) }, t('next'), getLang() === 'en' ? ' ▶' : ' ◀'),
+      h('button', { class: 'md-btn alt', onclick: () => this.startLevel(this.n) }, '↻ ', t('replay')),
       h('button', { class: 'md-btn dark', onclick: () => this.showMenu() }, t('levels')))));
   }
 
@@ -315,33 +355,56 @@ class Game2 {
     this.last = now;
     const time = (now - this.t0) / 1000;
     if (this.mode === 'play' && this.gm) this._tick(dt);
-    this._draw(time, dt);
+    else if (this.mode === 'won' && this.gm) this._hud();
+    this._draw(time, this.mode === 'paused' ? 0 : dt);
+  }
+
+  _every(key, ms) {
+    const now = performance.now();
+    this._at = this._at || {};
+    if (now - (this._at[key] || 0) < ms) return false;
+    this._at[key] = now;
+    return true;
   }
 
   _tick(dt) {
     const g = this.gm;
-    const inp = this._input();
-    const ev = g.step(dt, inp);
+    const ev = g.step(dt, this._input());
     let click = 0;
     for (const e of ev) {
-      if (e.type === 'score') { this.sound.play('score', (this.burst.n = this.burst.t > 0 ? this.burst.n + 1 : 1)); this.burst.t = 1.2; this.view.drop(e.x, e.y, e.c); if (this.burst.n === 8) { this._say(t('awesome'), '', 1.2); this.sound.play('awesome'); } }
-      else if (e.type === 'refill') { this.sound.play('awesome'); this._say(t('refill'), '', 1.6); }
-      else if (e.type === 'done') { this._say(`${t(COLORS[e.c])} ${t('done')}`, '', 1.5, true); this.sound.play('done'); }
-      else if (e.type === 'gate') { this.sound.play('gate'); this._pop(`+${e.mul - 1}`, e.x, e.y); }
-      else if (e.type === 'bump') { if (!this._bumpGate || performance.now() - this._bumpGate > 120) { this._bumpGate = performance.now(); this.sound.play('bump'); this.view.bump(e.x, e.y); } }
+      if (e.type === 'score') {
+        if (e.rival) continue;
+        this.burst.n = this.burst.t > 0 ? this.burst.n + 1 : 1; this.burst.t = 1.4;
+        if (this._every('score', 60)) this.sound.play('score', this.burst.n);
+        if (this.burst.n % 6 === 0) { const [px, py] = this.view.project(e.x, e.y, 6); this._pop(`×${num(this.burst.n)}`, px, py); }
+        if (this.burst.n === 10) { this._say(t('awesome'), '', 1.2); this.sound.play('awesome'); }
+      } else if (e.type === 'done') {
+        if (e.rival) { if (!g.zone.pits.every((p) => p.done)) this._bird(t('rivalDone'), 4); }
+        else { if (g.zone.rival && !g.zone.rival.done && g.zone.pits.every((p) => p.done)) this._bird(t('youFirst'), 4); this._say(`${t(COLORS[e.c])} ${t('done')}`, '', 1.5, true); this.sound.play('done'); }
+      } else if (e.type === 'gate') { if (this._every('gate', 140)) { this.sound.play('gate'); const [px, py] = this.view.project(e.x, e.y, 5); this._pop(`+${num(e.mul - 1)}`, px, py); } }
+      else if (e.type === 'bump') { if (this._every('bump', 130)) this.sound.play('bump'); }
       else if (e.type === 'push') click++;
-      else if (e.type === 'won') { this.mode = 'wait'; setTimeout(() => this._winCard(e.stars), 900); }
-      else if (e.type === 'lost') { this.mode = 'wait'; setTimeout(() => this._loseCard(), 600); }
+      else if (e.type === 'fill') { if (this._every('fill', 90)) this.sound.play('fill'); }
+      else if (e.type === 'bridge') { this._say(t('bridge'), '', 1.8, true); this.sound.play('done'); }
+      else if (e.type === 'knock') { if (this._every('knock', 60)) this.sound.play('knock'); }
+      else if (e.type === 'seat') { this._say(t('seated'), '', 1.6, true); this.sound.play('seat'); }
+      else if (e.type === 'grown') { this._say(t('grown'), '', 1.6); this.sound.play('awesome'); }
+      else if (e.type === 'gem') this.sound.play('gem');
+      else if (e.type === 'sweep') { if (this._every('sweep', 110)) this.sound.play('sweep'); }
+      else if (e.type === 'warp' || e.type === 'help') { if (this._every('warp', 120)) this.sound.play('warp'); }
+      else if (e.type === 'refill') { this.sound.play('awesome'); this._say(t('refill'), '', 1.4); }
+      else if (e.type === 'zone') { this.sound.play('zone'); this._bird(t(e.zone === 1 ? 'zone2' : 'zone3'), 4); this._say(`${t('part')} ${num(e.zone + 1)}`, '', 1.4, true); }
+      else if (e.type === 'won') { this.sound.play('win'); this._saveWin(e.stars); this.mode = 'wait'; this._wt = setTimeout(() => this._winCard(e.stars), 1800); }
+      this.view.fx(e, g);
     }
     if (this.burst.t > 0) this.burst.t -= dt;
-    if (click && Math.random() < 0.3) this.sound.play('click');
-    if (g.dz.speed > 6 && (!this._rumble || performance.now() - this._rumble > 160)) { this._rumble = performance.now(); this.sound.play('rumble'); }
-    if (g.timeLeft < 6 && g.state === 'play' && Math.ceil(g.timeLeft) !== this.lastTick) { this.lastTick = Math.ceil(g.timeLeft); this.sound.play('tick'); }
+    if (click && this._every('click', 90)) this.sound.play('click');
+    if (g.dz.speed > 6 && this._every('rumble', 150)) this.sound.play('rumble');
+    if (this._every('amb', 2600)) this.sound.play('amb', THEMES[this.n - 1].props);
     this._hud();
   }
 
-  _pop(text, x, y) {
-    const [px, py] = this.view.project(x, y, 4);
+  _pop(text, px, py) {
     const p = h('div', { class: 'md-pop', style: `left:${px}px;top:${py}px` }, text);
     this.layer.append(p);
     setTimeout(() => p.remove(), 900);
@@ -350,7 +413,10 @@ class Game2 {
   // ---- drawing ------------------------------------------------------------------------------------------------------
 
   _draw(time, dt) {
-    this.view.draw(this.gm, time, this.mode === 'paused' ? 0 : dt, this.gm ? this.gm.counts : []);
+    const g = this.gm || this.demo;
+    // after a while with nothing happening, an arrow shows where to go (at once on the first level)
+    const lost = this.mode === 'play' && g.t - g.progressT > (this.n === 1 && g.zi === 0 ? 3 : this.easy ? 8 : 12);
+    this.view.draw(g, time, dt, { playing: !!this.gm, lost });
     const s = this.stick;
     this.stickEl.style.display = s ? 'block' : 'none';
     if (s) {
@@ -363,7 +429,7 @@ class Game2 {
 
   dispose() {
     cancelAnimationFrame(this._raf);
-    clearInterval(this._pill); clearTimeout(this._st); clearTimeout(this._hintT);
+    clearInterval(this._pill); clearTimeout(this._st); clearTimeout(this._hintT); clearTimeout(this._bt); clearTimeout(this._wt);
     this.sound.dispose();
     this.view.dispose();
     if (this.ro) this.ro.disconnect();
@@ -373,9 +439,8 @@ class Game2 {
   }
 }
 
-void levelDef;
-
 const api = {
+  makeBot, // the test robot, for screenshots and checks
   start(el, config, post) {
     const g = new Game2(el, config || {}, post);
     api.last = g;
