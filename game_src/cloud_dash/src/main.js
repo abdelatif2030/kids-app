@@ -5,6 +5,7 @@
 // tiles open as you come close), dodge the slime, slide under the bars, ride the wind gusts, run along the side walls and grab a
 // shield, a coin magnet and slow motion. Reach the finish gate with your hearts. 3D (three.js), all models, textures and sound made
 // in code. Ten levels. No network, no links.
+import { polish } from '../../cozy_kit/polish.js';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -211,6 +212,7 @@ class Game {
 
   _initGL() {
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+    polish(this.renderer, { exposure: 0.94, saturation: 1.24, glow: 0.22 });
     r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     r.outputColorSpace = THREE.SRGBColorSpace;
     this.root.append(r.domElement);

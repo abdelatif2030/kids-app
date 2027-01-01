@@ -1,5 +1,6 @@
 // The climb in 3D, over the 2D sky. The camera is orthographic in screen pixels, so every thing is placed exactly
 // where the flat game had it (x * sx, Y(y)) and keeps round shapes on any screen.
+import { polish } from '../../cozy_kit/polish.js';
 import * as THREE from 'three';
 import { mat, box, cyl, ball, cone, group, hash } from '../../cozy_kit/diorama.js';
 import { makeBackdrop } from './backdrop.js';
@@ -124,6 +125,7 @@ export function makeSkyView(host, after, { assets = './', girl = false } = {}) {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  polish(renderer);
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   host.insertBefore(canvas, after.nextSibling);
   const scene = new THREE.Scene();

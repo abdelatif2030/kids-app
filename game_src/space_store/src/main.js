@@ -1,6 +1,7 @@
 // «متجر الفضاء الذكي» — Space Store Manager. Entry: window.SpaceStore.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A kid astronaut builds up twelve grocery stations in space. No network, no links, no ads, no tracking.
+import { polish } from '../../cozy_kit/polish.js';
 import * as THREE from 'three';
 import { Store, LEVELS, ITEMS, POWER_MAX, UPGRADES, SUITS, normalizeSave, levelOpen, finishLevel } from './sim.js';
 import { buildWorld, THEMES } from './world.js';
@@ -59,6 +60,7 @@ class Game {
       return;
     }
     this.renderer = new THREE.WebGLRenderer({ antialias: !this.low, powerPreference: 'high-performance' });
+    polish(this.renderer);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.low ? 1.25 : 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;

@@ -3,6 +3,7 @@
 // A 3/4-view Egyptian tomb puzzle adventure (three.js, everything drawn in code): walk the little explorer through 20 rooms in 5 tombs,
 // push stone blocks onto sun plates to open doors, fill pits, collect 8 ankh keys per tomb, light braziers, open locked doors and
 // beware of the crumbling floor. Undo, reset, hints and stars. Arabic (RTL) and English. No network, no ads, no tracking.
+import { polish } from '../../cozy_kit/polish.js';
 import * as THREE from 'three';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -105,6 +106,7 @@ class Game {
   // ---------- three.js ----------
   _three() {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    polish(this.renderer);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.prepend(this.renderer.domElement);

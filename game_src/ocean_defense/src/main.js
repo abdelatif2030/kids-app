@@ -3,6 +3,7 @@
 // A little crowned clownfish guards a coral fortress: drag to aim a stream of glowing bubbles up the reef corridor,
 // stop grumpy fish, jellyfish and pufferfish before they reach the wall, choose a power at each level up (repair,
 // spinning shell, whirlpool, more bubbles, faster), and beat the giant octopus. No network, no links, no ads.
+import { polish } from '../../cozy_kit/polish.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -145,6 +146,7 @@ class Game {
     this.loading = h('div', { class: 'od-loading' }, t('loading'));
     this.root.append(this.loading);
     this.renderer = new THREE.WebGLRenderer({ antialias: !this.quality.low, powerPreference: 'high-performance' });
+    polish(this.renderer, { exposure: 0.94, saturation: 1.24, glow: 0.22 });
     this.maxPR = Math.min(window.devicePixelRatio || 1, this.quality.low ? 1.25 : 1.5);
     this.pr = this.maxPR;
     this.renderer.setPixelRatio(this.pr);

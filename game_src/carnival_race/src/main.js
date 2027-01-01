@@ -1,3 +1,4 @@
+import { polish } from '../../cozy_kit/polish.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import { enSub } from '../../cozy_kit/ui.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -73,6 +74,7 @@ class Game {
     this.root.append(this.loading);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: !this.quality.low, powerPreference: 'high-performance' });
+    polish(this.renderer);
     this.maxPR = Math.min(window.devicePixelRatio || 1, this.quality.low ? 1.25 : 1.5);
     this.pr = this.maxPR;
     this.renderer.setPixelRatio(this.pr);

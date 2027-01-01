@@ -1,5 +1,6 @@
 // The quarry in 3D: a lit cross-section of the ground seen slightly from above, with the sky, the landmarks and the
 // animals of each site on top. Cell (x, y) sits at world (x - 4, -y, 0). Everything is built from shapes in code.
+import { polish } from '../../cozy_kit/polish.js';
 import * as THREE from 'three';
 import { T, W, SH } from './sim.js';
 
@@ -360,6 +361,7 @@ export function makeQuarryView(host, before) {
   const cv = document.createElement('canvas');
   cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   const renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' });
+  polish(renderer);
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   host.insertBefore(cv, before);
