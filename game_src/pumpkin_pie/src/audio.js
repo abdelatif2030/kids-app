@@ -302,6 +302,26 @@ export class Sound {
         this._tone('sine', 520, t, 0.1, 0.07);
         this._tone('sine', 390, t + 0.11, 0.14, 0.07);
         break;
+      case 'toTable':
+        this._tone('sine', 1760, t, 0.14, 0.05);
+        this.bell(93, t + 0.08, 0.07, S, 0.8);
+        break;
+      case 'water': // a splash
+        this._noise(t, 0.35, 0.09, 'bandpass', 1400, 0.8, S, 600);
+        this._slide('sine', 500, 1100, t + 0.05, 0.2, 0.05);
+        break;
+      case 'cartCome': // two friendly honks
+        this._tone('square', 392, t, 0.14, 0.04);
+        this._tone('square', 494, t + 0.18, 0.2, 0.04);
+        break;
+      case 'cartGo':
+        this._slide('sawtooth', 110, 240, t, 0.6, 0.035);
+        [84, 88, 91, 96].forEach((m, i) => this.bell(m, t + 0.1 + i * 0.09, 0.08, S, 1));
+        break;
+      case 'warp':
+        this._slide('sine', 300, 1600, t, 0.4, 0.07);
+        this._noise(t, 0.4, 0.04, 'highpass', 5000, 0.7);
+        break;
       case 'tap':
         this._tone('sine', 880, t, 0.06, 0.05);
         break;

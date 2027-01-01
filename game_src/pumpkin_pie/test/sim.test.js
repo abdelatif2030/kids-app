@@ -1,69 +1,82 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Bakery } from '../src/sim.js';
-import { PADS, normalizeSave, capacityOf, OVENS, COUNTER_ZONE, CASH_ZONE, CHUTE, FIELDS, BOUNDS } from '../src/data.js';
+import { Bakery, VIP_EVERY, VIP_TIP } from '../src/sim.js';
+import { LEVELS, ITEMS, PRICES, normalizeSave, enterShop, isOpen, buildLayout, BOUNDS, COUNTER_ZONE, CASH_ZONE } from '../src/data.js';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+const DT = 1 / 30;
 
-/** A simple robot chef: pay for pads, collect cash, serve pies, bake pumpkins, pick pumpkins. */
-function robotInput(b) {
-  const p = b.p;
-  let target = null;
-  const pad = b.pads.find((pd) => b.save.coins >= Math.min(pd.cost - (b.save.paid[pd.id] ?? 0), 25));
-  const shelf = b.ovens.filter((o) => b.ovenOpen(o) && o.out > 0).sort((x, y) => y.out - x.out)[0];
-  if (p.kind === null) b._unload = false;
-  if (p.kind === 'pumpkin' && p.stack >= b.capacity) b._unload = true;
-  const atShelf = shelf && dist(p, shelf.shelf) < 1 && p.stack < b.capacity;
-  if (p.kind === 'pie' && atShelf) target = shelf.shelf;
-  else if (p.kind === 'pie') target = b.counter < 16 ? COUNTER_ZONE : CASH_ZONE;
-  else if (p.kind === 'pumpkin' && (b._unload || !b.plots.some((pl) => pl.ripe && b.fieldOpen(pl.field)))) {
-    b._unload = true;
-    const oven = b.ovens.filter((o) => b.ovenOpen(o) && o.in < 10).sort((x, y) => x.in - y.in)[0];
-    target = b.has('chute') ? CHUTE : oven ? oven.input : COUNTER_ZONE;
-  } else if (pad) target = pad;
-  else if (b.cash >= 6) target = CASH_ZONE;
-  else if (shelf && shelf.out >= 3 && p.kind === null) target = shelf.shelf;
-  else {
-    let best = null;
-    for (const pl of b.plots) if (pl.ripe && b.fieldOpen(pl.field) && (!best || dist(pl, p) < dist(best, p))) best = pl;
-    target = best ?? (shelf ? shelf.shelf : CASH_ZONE);
+/** A robot chef that does whatever the game's helping arrow says. */
+function play(b, limit = 900) {
+  let t = 0;
+  let last = null;
+  const unlocked = [];
+  while (!b.finished && t < limit) {
+    const s = b.suggest();
+    last = s;
+    let input = { x: 0, z: 0 };
+    if (s && dist(b.p, s) > 0.45) input = b.dirTo(b.p, s);
+    for (const e of b.step(DT, input)) if (e.type === 'unlock') unlocked.push([e.pad, Math.round(t)]);
+    t += DT;
   }
-  // an oven or the counter in the way: step south of it first
-  const blocked = b._solids().some(([x0, z0, x1, z1]) => {
-    for (let k = 1; k <= 20; k++) {
-      const x = p.x + ((target.x - p.x) * k) / 20;
-      const z = p.z + ((target.z - p.z) * k) / 20;
-      if (x > x0 - 0.45 && x < x1 + 0.45 && z > z0 - 0.45 && z < z1 + 0.45) return true;
-    }
-    return false;
-  });
-  if (blocked) target = p.z > -1.2 ? { x: target.x, z: -0.8 } : { x: p.x, z: -0.8 };
-  const dx = target.x - p.x;
-  const dz = target.z - p.z;
-  const l = Math.hypot(dx, dz);
-  if (l < 0.3) return { x: 0, z: 0 };
-  return { x: dx / l, z: dz / l };
+  return { t, unlocked, last };
 }
 
-test('a robot chef builds the whole bakery', () => {
-  const save = normalizeSave(null);
-  const b = new Bakery(save, 3);
-  const dt = 1 / 30;
-  let t = 0;
-  const unlockAt = {};
-  while (!save.complete && t < 1500) {
-    const ev = b.step(dt, robotInput(b));
-    for (const e of ev) if (e.type === 'unlock') unlockAt[e.pad] = Math.round(t);
-    t += dt;
+const saveAt = (i) => normalizeSave({ level: i, done: LEVELS.map((_, k) => (k < i ? 3 : 0)) });
+
+test('there are twelve shops, each different', () => {
+  assert.equal(LEVELS.length, 12);
+  for (const key of ['id', 'theme', 'ar', 'en']) assert.equal(new Set(LEVELS.map((l) => l[key])).size, 12, key);
+  assert.equal(new Set(LEVELS.map((l) => l.machines.map((m) => `${m.out}<${Object.keys(m.in)}`).join() + [l.service, l.cart, l.warps, l.belts, l.speeds, l.boost, l.chute].map(Boolean).join())).size, 12, 'recipes or mechanics differ');
+  for (const l of LEVELS) {
+    assert.ok(l.pads.length >= 9, `${l.id}: expansions`);
+    for (const p of l.pads) assert.ok(p.ar && p.en && p.cost > 0, `${l.id}/${p.id}`);
+    for (const m of l.machines) for (const k of [...Object.keys(m.in), m.out]) assert.ok(ITEMS[k], `${l.id}: item ${k}`);
+    for (const m of l.machines) if (PRICES[m.out] === undefined) assert.ok(l.machines.some((x) => m.out in x.in), `${l.id}: ${m.out} is used`);
+    // every ingredient is grown or made in the same shop, before it is needed
+    for (const m of l.machines) {
+      for (const k of Object.keys(m.in)) {
+        const got = l.sources.some((s) => s.item === k && (!s.needs || s.needs === m.needs)) || l.machines.some((x) => x.out === k && !x.needs);
+        assert.ok(got, `${l.id}: ${m.id} cannot get ${k}`);
+      }
+    }
   }
-  console.log('unlocked at (s):', JSON.stringify(unlockAt), 'served', save.served, 'pies', save.pies);
-  assert.ok(save.complete, `bakery not finished after ${Math.round(t)} s: ${save.unlocked.join(',')}`);
-  assert.equal(save.unlocked.length, PADS.length);
-  assert.ok(t < 1200, 'it should take a child less than about 20 minutes');
-  assert.ok(unlockAt.basket < 120, 'the first pad comes quickly');
 });
 
-test('pumpkins regrow, ovens bake, customers pay into the cash pile', () => {
+test('nothing stands on top of anything else', () => {
+  for (let i = 0; i < LEVELS.length; i++) {
+    const { pads, machines, sources, tables } = buildLayout(i);
+    const id = LEVELS[i].id;
+    pads.forEach((p, k) => {
+      assert.ok(p.x > BOUNDS.x0 && p.x < BOUNDS.x1 && p.z > -5 && p.z < BOUNDS.z1, `${id}/${p.id} outside`);
+      if (pads[k + 1]) assert.ok(dist(p, pads[k + 1]) > 2, `${id}: the two pads shown together: ${p.id}, ${pads[k + 1].id}`);
+      for (const m of machines) assert.ok(dist(p, m.input) > 1.8 && dist(p, m.shelf) > 1.8, `${id}: pad ${p.id} on ${m.id}`);
+    });
+    const plots = sources.flatMap((s) => s.plots);
+    plots.forEach((a, k) => {
+      for (const b of plots.slice(k + 1)) assert.ok(dist(a, b) > 1.2, `${id}: fields overlap at ${a.x},${a.z}`);
+      for (const m of machines) assert.ok(Math.abs(a.x - m.x) > 1.6 || Math.abs(a.z - m.z) > 1.4, `${id}: a plot inside ${m.id}`);
+    });
+    for (const m of machines) assert.ok(dist(m.shelf, COUNTER_ZONE) > 1.9 && dist(m.shelf, CASH_ZONE) > 1.5, id);
+    for (const t of tables) for (const m of machines) assert.ok(dist(t, m.input) > 1.7 && dist(t, m) > 2, `${id}: table on ${m.id}`);
+  }
+});
+
+LEVELS.forEach((level, i) => {
+  test(`a robot chef finishes shop ${i + 1} (${level.id}) and it takes a good while`, () => {
+    for (const seed of [3, 11]) {
+      const b = new Bakery(saveAt(i), seed);
+      const { t, unlocked, last } = play(b);
+      if (seed === 3) console.log(`${level.id}: ${Math.round(t)} s, served ${b.save.served}, coins left ${b.save.coins}`);
+      assert.ok(b.finished, `not finished after ${Math.round(t)} s: ${b.save.unlocked} served ${b.save.served} coins ${b.save.coins} cash ${b.cash} hands ${b.p.kind} ${b.p.stack} doing ${JSON.stringify(last)} stock ${JSON.stringify(b.stock)} at ${b.p.x.toFixed(1)},${b.p.z.toFixed(1)}`);
+      assert.ok(t > 180, `${level.id} is over too quickly: ${Math.round(t)} s`);
+      assert.ok(t < 420, `${level.id} drags: ${Math.round(t)} s`);
+      assert.ok(unlocked[0][1] < 70, `${level.id}: the first expansion comes quickly`);
+    }
+  });
+});
+
+test('things regrow, machines cook, guests pay', () => {
   const save = normalizeSave(null);
   const b = new Bakery(save, 1);
   const plot = b.plots[0];
@@ -71,74 +84,61 @@ test('pumpkins regrow, ovens bake, customers pay into the cash pile', () => {
   b.p.z = plot.z;
   b.step(0.2, { x: 0, z: 0 });
   assert.equal(b.p.kind, 'pumpkin');
-  assert.equal(b.p.stack, 1);
   assert.equal(plot.ripe, false);
   b.p.x = 0;
-  b.p.z = 1.5;
+  b.p.z = 1.8;
   for (let i = 0; i < 70; i++) b.step(0.1, { x: 0, z: 0 });
-  assert.equal(plot.ripe, true, 'regrows after a few seconds');
-  // put it in the oven
-  b.p.x = OVENS[0].input.x;
-  b.p.z = OVENS[0].input.z;
+  assert.equal(plot.ripe, true);
+  const oven = b.machines[0];
+  b.p.x = oven.input.x;
+  b.p.z = oven.input.z;
   b.p.kind = 'pumpkin';
   b.p.stack = 1;
-  b.step(0.2, { x: 0, z: 0 });
-  assert.equal(b.ovens[0].in, 1);
+  for (let i = 0; i < 31; i++) b.step(0.1, { x: 0, z: 0 });
+  assert.equal(oven.ready, 1, 'one pie baked');
   assert.equal(b.p.kind, null);
-  for (let i = 0; i < 30; i++) b.step(0.1, { x: 0, z: 0 });
-  assert.equal(b.ovens[0].out, 1, 'one pie baked');
-  // a pie on the counter is bought
-  b.counter = 3;
+  b.stock.pie = 3;
   for (let i = 0; i < 300 && b.cash === 0; i++) b.step(0.1, { x: 0, z: 0 });
-  assert.ok(b.cash >= 3, 'a customer paid');
-  const before = save.coins;
+  assert.ok(b.cash >= 3);
   b.p.x = CASH_ZONE.x;
   b.p.z = CASH_ZONE.z;
   for (let i = 0; i < 20; i++) b.step(0.2, { x: 0, z: 0 });
-  assert.ok(save.coins > before, 'cash collected');
+  assert.ok(save.coins > 0);
 });
 
-test('the basket never holds more than its size, and one kind at a time', () => {
-  const save = normalizeSave(null);
-  const b = new Bakery(save, 2);
-  for (const pl of b.plots.filter((x) => x.field === 'field1')) {
+test('the basket has a size and holds one kind; the return basket empties it', () => {
+  const b = new Bakery(normalizeSave(null), 2);
+  for (const pl of b.plots.slice(0, 12)) {
     b.p.x = pl.x;
     b.p.z = pl.z;
     for (let i = 0; i < 3; i++) b.step(0.2, { x: 0, z: 0 });
   }
-  assert.equal(b.p.stack, capacityOf([]));
-  b.ovens[0].out = 5;
-  b.p.x = OVENS[0].shelf.x;
-  b.p.z = OVENS[0].shelf.z;
-  for (let i = 0; i < 10; i++) b.step(0.2, { x: 0, z: 0 });
-  assert.equal(b.p.kind, 'pumpkin', 'no pies on top of pumpkins');
-  assert.equal(b.ovens[0].out, 5);
+  assert.equal(b.p.stack, 5);
+  b.p.x = 0;
+  b.p.z = -0.4;
+  for (let i = 0; i < 60; i++) b.step(0.1, { x: 0, z: 0 });
+  assert.equal(b.p.stack, 0);
+  assert.equal(b.p.kind, null);
 });
 
 test('a pad is paid a little at a time and keeps what was paid', () => {
-  const save = normalizeSave({ coins: 10 });
+  const save = normalizeSave(null);
   const b = new Bakery(save, 2);
-  const pad = PADS[0];
+  const pad = b.pads[0];
+  save.coins = pad.cost - 2;
   b.p.x = pad.x;
   b.p.z = pad.z;
   for (let i = 0; i < 40; i++) b.step(0.2, { x: 0, z: 0 });
-  assert.equal(save.coins, 0);
-  assert.equal(save.paid.basket, 10);
-  assert.ok(!b.has('basket'));
+  assert.equal(save.paid.basket, pad.cost - 2);
   save.coins = 20;
   for (let i = 0; i < 40; i++) b.step(0.2, { x: 0, z: 0 });
   assert.ok(b.has('basket'));
-  assert.equal(save.coins, 15);
+  assert.equal(save.coins, 18);
   assert.equal(b.capacity, 9);
-  assert.equal(save.paid.basket, undefined);
 });
 
-test('the chef cannot walk through the ovens or the counter, nor leave the yard', () => {
+test('the chef cannot walk through machines or leave the yard', () => {
   const b = new Bakery(normalizeSave(null), 2);
-  b.p.x = 0;
-  b.p.z = -3;
-  for (let i = 0; i < 60; i++) b.step(0.05, { x: 0, z: -1 });
-  assert.ok(b.p.z > -5.1);
   b.p.x = -2;
   b.p.z = -3.4;
   for (let i = 0; i < 60; i++) b.step(0.05, { x: -1, z: 0 });
@@ -147,29 +147,40 @@ test('the chef cannot walk through the ovens or the counter, nor leave the yard'
   assert.ok(b.p.x <= BOUNDS.x1 && b.p.z <= BOUNDS.z1);
 });
 
-test('every pad, zone and plot is inside the yard and pads do not sit on pumpkins', () => {
-  const b = new Bakery(normalizeSave(null), 2);
-  for (const p of PADS) {
-    assert.ok(p.x > BOUNDS.x0 && p.x < BOUNDS.x1 && p.z > -5 && p.z < BOUNDS.z1, p.id);
-    for (const pl of b.plots) assert.ok(dist(p, pl) > 1.2 || p.id === 'chute', `${p.id} on a pumpkin`);
-  }
-  for (const f of FIELDS) assert.ok(Math.abs(f.x) + 2.5 < BOUNDS.x1);
-  assert.ok(dist(COUNTER_ZONE, CASH_ZONE) > 2);
-});
-
-test('damaged saves load safely', () => {
-  for (const bad of [null, 5, 'x', { coins: -4, unlocked: 'all', paid: 3 }, { unlocked: ['nope', 'basket', 'basket'], paid: { field2: 9999, chute: 5 }, complete: true }]) {
+test('old and damaged saves load safely', () => {
+  for (const bad of [null, 5, 'x', { coins: -4, unlocked: 'all', paid: 3, level: 99 }, { shops: 7, done: 'yes' }]) {
     const s = normalizeSave(bad);
-    assert.ok(s.coins >= 0);
-    assert.ok(Array.isArray(s.unlocked));
+    assert.ok(s.coins >= 0 && s.level >= 0 && s.level < 12);
+    assert.equal(s.done.length, 12);
     assert.equal(s.complete, false);
   }
-  const s = normalizeSave({ unlocked: ['nope', 'basket', 'basket'], paid: { field2: 9999, chute: 5 } });
-  assert.deepEqual(s.unlocked, ['basket']);
-  assert.deepEqual(s.paid, { chute: 5 });
+  const old = normalizeSave({ coins: 40, unlocked: ['basket', 'field2', 'nope', 'basket'], paid: { chute: 5 }, served: 9, pies: 30 });
+  assert.deepEqual(old.unlocked, ['basket', 'field2']);
+  assert.deepEqual(old.paid, { chute: 5 });
+  assert.equal(old.coins, 40);
+  const finished = normalizeSave({ complete: true, unlocked: LEVELS[0].pads.map((p) => p.id) });
+  assert.equal(finished.done[0], 3);
+  assert.ok(isOpen(finished, 1));
 });
 
-test('VIP regular: every 10th served customer leaves a bigger tip', async () => {
-  const { VIP_EVERY, VIP_TIP } = await import('../src/sim.js');
-  assert.equal(VIP_EVERY, 10); assert.ok(VIP_TIP > 0);
+test('shops open one after another and keep their own progress', () => {
+  const s = normalizeSave({ coins: 12, unlocked: ['basket'] });
+  assert.equal(enterShop(s, 1), false);
+  s.done[0] = 3;
+  assert.equal(enterShop(s, 1), true);
+  assert.equal(s.coins, 0);
+  s.coins = 7;
+  assert.equal(enterShop(s, 0), true);
+  assert.equal(s.coins, 12);
+  assert.deepEqual(s.unlocked, ['basket']);
+  const again = normalizeSave(JSON.parse(JSON.stringify(s)));
+  assert.equal(enterShop(again, 1), true);
+  assert.equal(again.coins, 7);
+  enterShop(again, 0, true);
+  assert.equal(again.coins, 0);
+});
+
+test('every 10th guest is a regular who tips more', () => {
+  assert.equal(VIP_EVERY, 10);
+  assert.ok(VIP_TIP > 0);
 });

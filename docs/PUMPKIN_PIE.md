@@ -52,3 +52,6 @@ empty counter).
 
 ## Not verified yet
 * Not played on a real phone or tablet; sound not listened to by Claude.
+
+## Since 2027-01-01
+The game is now 12 different shops with a level map. The current description is in `docs/REVIEW_pumpkin_pie.md`; the text above describes the earlier single shop.

@@ -13,7 +13,7 @@ fizz_runner.
 - [x] gum_ball
 - [ ] winter_camp
 - [x] deep_sea
-- [ ] pumpkin_pie
+- [x] pumpkin_pie
 - [ ] marble_dozer
 - [ ] ocean_defense
 - [ ] gem_quarry
