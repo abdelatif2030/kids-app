@@ -1,11 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Defense, LEVELS, HERO, HALF_W, WALL_Z, KINDS, normalizeSave, waveOf, guideEntries, reefBackdrop } from '../src/sim.js';
+import { Defense, LEVELS, HERO, HALF_W, WALL_Z, KINDS, normalizeSave, waveOf, guideEntries, REEFS, WAVES, BLAST_NEED } from '../src/sim.js';
+import { THEMES } from '../src/themes.js';
 
 /** A robot: aims at the enemy closest to the wall (or the octopus), picks repair when hurt, else shell / whirl / spread. */
 function play(d) {
   let t = 0;
   while (d.state === 'play' && t < 600) {
+    if (d.blastReady && d.enemies.filter((e) => e.z > -9).length >= 4) d.blast();
     if (d.choosing) {
       const order = d.wall < d.wallMax * 0.5 ? ['repair', 'shell', 'whirl', 'spread', 'rapid'] : ['shell', 'spread', 'whirl', 'rapid', 'repair'];
       d.choose(order.find((id) => d.choosing.includes(id)));
@@ -215,26 +217,136 @@ test('Batch F: scripted campaign — first reef to last, the whole tour complete
   assert.ok(guideEntries(save).every((e) => e.unlocked), 'the album is complete at the end of the campaign');
 });
 
-test('Certification Sweep B: every level has a distinct backdrop (plate + variant)', () => {
-  const seen = new Set();
-  for (let i = 0; i < LEVELS.length; i++) {
-    const b = reefBackdrop(i);
-    const key = `${b.plate}/${b.variant}`;
-    assert.ok(!seen.has(key), `levels share backdrop ${key}`);
-    seen.add(key);
-    if (i < 7) { assert.equal(b.plate, i + 1); assert.equal(b.variant, 0); }
-    else assert.ok(b.variant >= 1 && b.variant <= 3, `southern reef ${i + 1} needs a variant`);
+test('every reef is its own place: world, floor, water colour, mechanic and rival all differ', () => {
+  assert.equal(REEFS.length, LEVELS.length);
+  for (const pick of [(r) => r.world, (r) => r.gimmick, (r) => r.boss.kind, (r) => THEMES[r.world].floor, (r) => THEMES[r.world].fog]) {
+    assert.equal(new Set(REEFS.map(pick)).size, LEVELS.length);
   }
-  assert.equal(seen.size, LEVELS.length);
-});
-
-test('Certification Sweep B: every reef has a distinct visible water mood (fog + sand)', () => {
-  const fogs = new Set(); const sands = new Set();
-  for (let i = 0; i < LEVELS.length; i++) { const b = reefBackdrop(i); fogs.add(b.fog); sands.add(b.sand); }
-  assert.equal(fogs.size, LEVELS.length, 'fog colours must all differ — the fog is what the player actually sees');
+  for (const r of REEFS) for (const k of Object.keys(r.mix)) assert.ok(KINDS[k], `unknown swimmer ${k}`);
 });
 
 test('2026-12-18 easy aid: the fortress mends itself slowly in easy mode only', () => {
   const mk = (easy) => { const d = new Defense({ level: 0, easy, seed: 5 }); d.wall = d.wallMax - 30; const w0 = d.wall; for (let i = 0; i < 120; i++) d.step(1 / 30); return d.wall - w0; };
   assert.ok(mk(true) > 4); assert.ok(mk(false) <= 0.01);
+});
+
+test('every reef is long: five waves and a rival, over two minutes even for a sharp robot', () => {
+  assert.ok(WAVES >= 5);
+  for (const [i] of LEVELS.entries()) {
+    const d = new Defense({ level: i, seed: 11, up: { power: Math.min(5, i), wall: Math.min(5, i), pearl: 2 } });
+    const seen = new Set();
+    const step = d.step.bind(d);
+    d.step = (dt) => { const out = step(dt); for (const e of out) seen.add(e.type); return out; };
+    const secs = play(d);
+    assert.ok(secs >= 120, `reef ${i + 1} is over in ${Math.round(secs)}s`);
+    assert.equal(d.wave, WAVES - 1);
+    assert.ok(seen.has('boss') && seen.has('bossDown'), `reef ${i + 1} ends with its rival`);
+  }
+});
+
+const quiet = (level) => { const d = new Defense({ level, seed: 9 }); d.fireEvery = 1e9; d.fireT = 1e9; d.spawns = [[1e9, 'fish', 0]]; d.enemies = []; return d; };
+const run = (d, secs) => { const seen = []; for (let i = 0; i < secs * 30; i++) for (const e of d.step(1 / 30)) seen.push(e.type); return seen; };
+
+test('golden clam: five bubbles open it and pearls burst out', () => {
+  const d = quiet(0);
+  run(d, 8);
+  assert.ok(d.clam);
+  const coins = d.coins;
+  for (let i = 0; i < 5; i++) d._hitClam();
+  assert.equal(d.clam, null);
+  assert.ok(d.coins > coins && d.charge > 0);
+});
+
+test('dolphin friend sweeps fish back', () => {
+  const d = quiet(1);
+  d._enemy('puffer', 0, -6).hp = 99;
+  d.gimT = 0;
+  const seen = run(d, 1);
+  assert.ok(seen.includes('dolphin'));
+  assert.ok(d.enemies[0].z < -8);
+});
+
+test('currents push sideways and turn each wave; boulders stop bubbles and move each wave', () => {
+  const c = quiet(2);
+  const a = c._drift(-7);
+  assert.ok(Math.abs(a) > 1 && c._drift(-15) === -a && c._drift(-2) === 0);
+  const r = quiet(3);
+  const rock = r.rocks[0];
+  assert.ok(r._blocked({ x: rock.x, z: rock.z }));
+  const before = JSON.stringify(r.rocks);
+  r.wave = 1;
+  r._dropRocks();
+  assert.notEqual(JSON.stringify(r.rocks), before);
+});
+
+test('blue hole swirls, turtles block, lanterns weaken, geysers blow back', () => {
+  const v = quiet(4);
+  const e = v._enemy('puffer', 2, -11);
+  run(v, 1);
+  assert.ok(Math.abs(e.x - 2) > 0.5, 'swirled');
+  const t = quiet(5);
+  assert.ok(t._blocked({ x: t.turtles[0].x, z: t.turtles[0].z }));
+  const n = quiet(6);
+  const l = n.lamps[0];
+  for (let i = 0; i < 3; i++) n._blocked({ x: l.x, z: l.z });
+  assert.ok(l.lit > 0);
+  const f = n._enemy('ray', l.x, l.z);
+  const hp = f.hp;
+  n._hurt(f, 1);
+  assert.equal(f.hp, hp - 2);
+  const g = quiet(7);
+  const k = g._enemy('puffer', g.vents[0].x, g.vents[0].z);
+  k.hp = 99;
+  g.gimT = 0;
+  const seen = run(g, 1.5);
+  assert.ok(seen.includes('geyserWarn') && seen.includes('geyser'));
+  assert.ok(k.z < g.vents[0].z - 2);
+});
+
+test('tide doubles the bubbles; the lighthouse beam slows and hurts more; armour cracks first', () => {
+  const d = quiet(8);
+  d.gimT = 0;
+  assert.ok(run(d, 0.2).includes('tide'));
+  assert.ok(d.speedMul > quiet(8).speedMul);
+  const a = d._enemy('armor', 0, -12);
+  const hp = a.hp;
+  d._hurt(a, 1);
+  assert.ok(a.hp === hp && a.shield > 0);
+  d._hurt(a, 99);
+  d._hurt(a, 1);
+  assert.equal(a.hp, hp - 1);
+  const b = quiet(9);
+  run(b, 0.1);
+  assert.ok(b._inBeam(0, -12) && !b._inBeam(5.5, -2));
+});
+
+test('giant bubble blast: only when full, pushes every fish back', () => {
+  const d = quiet(0);
+  const e = d._enemy('puffer', 0, -4);
+  e.hp = 99;
+  assert.equal(d.blast(), false);
+  d.charge = BLAST_NEED;
+  assert.equal(d.blast(), true);
+  assert.equal(e.z, -10);
+  assert.equal(d.charge, 0);
+  assert.ok(d.step(1 / 30).some((x) => x.type === 'blast'), 'the drawing hears about it');
+});
+
+test('rivals: the crab hides behind its claws, the eel hides in holes, the hammerhead charges', () => {
+  const boss = (level) => { const d = quiet(level); d.spawns = []; d.wave = WAVES - 1; run(d, 6); assert.ok(d.boss); return d; };
+  const c = boss(1);
+  c.boss.guard = true;
+  const hp = c.boss.hp;
+  c._hurtBoss(5);
+  assert.equal(c.boss.hp, hp);
+  const e = boss(4);
+  e.boss.special = 0;
+  run(e, 0.1);
+  assert.equal(e.boss.hidden, true);
+  const s = boss(5);
+  s.boss.special = 0;
+  const wall = s.wall;
+  const seen = run(s, 8);
+  assert.ok(seen.includes('chargeUp') && seen.includes('bite'));
+  assert.ok(s.wall < wall);
 });

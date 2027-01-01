@@ -3,117 +3,27 @@
 // A little crowned clownfish guards a coral fortress: drag to aim a stream of glowing bubbles up the reef corridor,
 // stop grumpy fish, jellyfish and pufferfish before they reach the wall, choose a power at each level up (repair,
 // spinning shell, whirlpool, more bubbles, faster), and beat the giant octopus. No network, no links, no ads.
-import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
-import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { Defense, LEVELS, POWERS, UPGRADES, MAX_UP, upCost, HALF_W, TOP, HERO, normalizeSave, guideEntries, reefClipName, reefBackdrop } from './sim.js';
+import { Defense, LEVELS, REEFS, POWERS, UPGRADES, MAX_UP, BLAST_NEED, KINDS, upCost, HALF_W, HERO, normalizeSave, guideEntries, reefClipName } from './sim.js';
 import {
-  mat, makeClownfish, makeEnemyFish, loadRealFish, makeJelly, makePuffer, makeInk, makeOctopus, makeShell, makeTower, makeWall,
-  makeCoral, makeSeaweed, sandTexture, causticTexture, laneTexture,
+  mat, mergeParts, makeClownfish, makeEnemyFish, loadRealFish, makeJelly, makePuffer, makeInk, makeShell, makeTower, makeWall,
+  makeSeaweed, causticTexture, makeSchoolFish, makeSeahorse, makeCrab, makeSquid, makeRay, makeLantern, makeArmorFish, makeBoss,
 } from './models.js';
+import { THEMES } from './themes.js';
+import { floorMesh, dressing, weedsOf, gimmickView } from './worlds.js';
+import { Fx, Pops, setFlash, blink } from './fx.js';
+import { reefMap, MAP_CSS } from './map.js';
 import { Sound } from './audio.js';
-import { applyBackdrop } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const OCEAN_CLIPS = { trick: 3, bump: 3, lap: 2, near: 2, charge: 2, win: 2, lose: 2, count: 1 };
 const _Q0 = new THREE.Quaternion(); // identity, for instanced-bead matrix composition (G4)
 
-// ---- southern-reef backdrop variants (Certification Sweep B) ----------------
-// Levels 8–10 used to reuse plates 1–3 byte-identically (two levels sharing
-// one background = ❌). The owner's plates are never modified: a variant is
-// painted onto a canvas COPY at load — a colour grade plus soft location
-// motifs. 1 = Marsa Alam (golden wash, dugong, seagrass), 2 = Elphinstone
-// (deep violet-blue, reef wall, sharks), 3 = Brothers Islands (deep teal,
-// lighthouse island with its beam).
-const REEF_WASH = [null,
-  ['rgba(255,186,92,0.20)', 'rgba(146,96,20,0.10)'],
-  ['rgba(52,52,168,0.22)', 'rgba(8,8,64,0.30)'],
-  ['rgba(8,72,104,0.26)', 'rgba(2,24,48,0.32)']];
-
-function _silhouette(g, pts, close = true) {
-  g.beginPath();
-  pts.forEach(([x, y], k) => { if (k) g.lineTo(x, y); else g.moveTo(x, y); });
-  if (close) g.closePath();
-  g.fill();
-}
-
-function paintReefVariant(img, variant) {
-  const w = img.width || 1024;
-  const h = img.height || 576;
-  const cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  const g = cv.getContext('2d');
-  g.drawImage(img, 0, 0, w, h);
-  const [wash, deep] = REEF_WASH[variant] || REEF_WASH[1];
-  g.fillStyle = wash; g.fillRect(0, 0, w, h);
-  const dg = g.createLinearGradient(0, h * 0.45, 0, h);
-  dg.addColorStop(0, 'rgba(0,0,0,0)'); dg.addColorStop(1, deep);
-  g.fillStyle = dg; g.fillRect(0, 0, w, h);
-  // soft light rays from the surface
-  g.fillStyle = 'rgba(255,255,255,0.07)';
-  for (let k = 0; k < 3; k++) {
-    const x = w * (0.18 + 0.3 * k) + (variant - 1) * w * 0.05;
-    _silhouette(g, [[x, 0], [x + w * 0.07, 0], [x + w * 0.17, h], [x + w * 0.03, h]]);
-  }
-  const ink = variant === 1 ? 'rgba(52,74,84,0.55)' : 'rgba(10,16,40,0.55)';
-  g.fillStyle = ink;
-  if (variant === 1) {
-    // dugong: round body, small head, fluked tail — mid-water, right of centre
-    const cx = w * 0.66, cy = h * 0.36, s = w * 0.0011;
-    g.save(); g.translate(cx, cy); g.rotate(-0.06); g.scale(s, s);
-    g.beginPath(); g.ellipse(0, 0, 95, 34, 0, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.ellipse(102, 8, 30, 20, 0.3, 0, Math.PI * 2); g.fill();
-    _silhouette(g, [[-88, -6], [-138, -30], [-128, 2], [-140, 30], [-86, 10]]);
-    g.beginPath(); g.ellipse(-30, 30, 26, 10, 0.7, 0, Math.PI * 2); g.fill();
-    g.restore();
-    // seagrass tufts along the bottom (the dugong's meadow)
-    g.strokeStyle = 'rgba(24,84,44,0.6)'; g.lineWidth = Math.max(2, w * 0.004); g.lineCap = 'round';
-    for (let k = 0; k < 26; k++) {
-      const x = w * (0.04 + 0.92 * ((k * 37 % 26) / 26)) + (k % 3) * w * 0.006;
-      const tall = h * (0.05 + (k % 4) * 0.014);
-      g.beginPath(); g.moveTo(x, h);
-      g.quadraticCurveTo(x + w * 0.008, h - tall * 0.6, x + (k % 2 ? w * 0.012 : -w * 0.006), h - tall);
-      g.stroke();
-    }
-  } else if (variant === 2) {
-    // reef wall: a dark drop-off down the right side
-    const wg = g.createLinearGradient(w * 0.62, 0, w, 0);
-    wg.addColorStop(0, 'rgba(6,10,44,0)'); wg.addColorStop(1, 'rgba(6,10,44,0.42)');
-    g.fillStyle = wg; g.fillRect(w * 0.62, 0, w * 0.38, h);
-    // two sharks cruising, soft and far
-    const shark = (cx, cy, s, flip) => {
-      g.save(); g.translate(cx, cy); g.scale(s * flip, s);
-      _silhouette(g, [[-100, 0], [-40, -16], [30, -14], [86, -4], [104, -26], [112, 2], [100, 20], [40, 16], [-30, 18], [-84, 12], [-118, 26], [-106, 2], [-120, -22]]);
-      g.restore();
-    };
-    shark(w * 0.30, h * 0.30, w * 0.0011, 1);
-    shark(w * 0.52, h * 0.52, w * 0.0007, -1);
-    // a small fish school: pale dots in a loose arc
-    g.fillStyle = 'rgba(220,235,255,0.5)';
-    for (let k = 0; k < 14; k++) {
-      const x = w * 0.14 + k * w * 0.012, y = h * 0.62 + Math.sin(k * 0.9) * h * 0.03;
-      g.beginPath(); g.ellipse(x, y, w * 0.006, w * 0.003, 0.4, 0, Math.PI * 2); g.fill();
-    }
-  } else {
-    // Brothers: a low island with its lighthouse at the surface, beam sweeping
-    const ix = w * 0.70, iy = h * 0.055;
-    g.fillStyle = 'rgba(8,14,30,0.75)';
-    g.beginPath(); g.ellipse(ix, iy + h * 0.02, w * 0.13, h * 0.035, 0, Math.PI, Math.PI * 2); g.fill();
-    g.fillRect(ix - w * 0.012, iy - h * 0.085, w * 0.024, h * 0.10);
-    g.fillStyle = 'rgba(255,214,120,0.95)';
-    g.beginPath(); g.arc(ix, iy - h * 0.088, w * 0.008, 0, Math.PI * 2); g.fill();
-    const beam = g.createLinearGradient(ix, iy - h * 0.088, ix - w * 0.34, iy + h * 0.05);
-    beam.addColorStop(0, 'rgba(255,224,150,0.34)'); beam.addColorStop(1, 'rgba(255,224,150,0)');
-    g.fillStyle = beam;
-    _silhouette(g, [[ix, iy - h * 0.095], [ix - w * 0.34, iy + h * 0.01], [ix - w * 0.33, iy + h * 0.075], [ix, iy - h * 0.078]]);
-    // a second, smaller rock island far left
-    g.fillStyle = 'rgba(8,14,30,0.55)';
-    g.beginPath(); g.ellipse(w * 0.16, h * 0.045, w * 0.06, h * 0.02, 0, Math.PI, Math.PI * 2); g.fill();
-  }
-  return cv;
-}
+const POP_COLOR = { fish: ['#a05ae0', '#ffffff'], fast: ['#ffd23a', '#ff9a1a'], jelly: ['#ff8ad8', '#ffffff'], puffer: ['#f2d23a', '#ffffff'], ink: ['#6a4ab0', '#2a1a4a'], school: ['#3ad8e8', '#ffffff'], seahorse: ['#ff9a2a', '#ffe09a'], crab: ['#e8503a', '#ffd0b0'], squid: ['#ff6a9a', '#ffffff'], ray: ['#5a7ac8', '#bcd8ff'], lantern: ['#fff2a0', '#5a6ad8'], armor: ['#3aa878', '#e8c49a'] };
+// how big each swimmer is drawn (bigger than its hit circle, so small children see them)
+const SIZE = { fish: 2.2, fast: 2.0, jelly: 2.1, puffer: 1.65, ink: 1.5, school: 1.6, seahorse: 1.9, crab: 1.7, squid: 1.75, ray: 1.7, lantern: 1.9, armor: 1.7 };
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, CSS2, CSS3, h } from './ui.js';
 import { calmShake } from '../../cozy_kit/motion.js';
@@ -224,7 +134,7 @@ class Game {
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
     this.quality = { low: lowEnd() };
-    if (!document.getElementById('od-style')) document.head.append(h('style', { id: 'od-style', text: CSS + CSS2 + CSS3 }));
+    if (!document.getElementById('od-style')) document.head.append(h('style', { id: 'od-style', text: CSS + CSS2 + CSS3 + MAP_CSS }));
     this.root = h('div', { class: 'od-root', dir: getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this._unit();
@@ -257,6 +167,7 @@ class Game {
     this.goodWin = 0;
     this.clock = new THREE.Clock();
     this._buildWorld();
+    this._setWorld(this.save.unlocked - 1);
     Promise.all([this._fonts(), loadRealFish(this.base)]).then(() => {
       this.loading.remove();
       this.showMenu();
@@ -289,10 +200,10 @@ class Game {
     this.renderer.setSize(this.cw, this.ch, false);
     this.camera.aspect = this.cw / this.ch;
     const portrait = this.cw < this.ch;
-    this.camera.fov = portrait ? 58 : 46;
+    this.camera.fov = portrait ? 58 : 44;
     this.camera.updateProjectionMatrix();
     // the whole corridor from the wall to where enemies appear stays in view
-    if (portrait) { this.camera.position.set(0, 23, 9.5); this.camera.lookAt(0, 0, -9.2); } else { this.camera.position.set(0, 21, 10.5); this.camera.lookAt(0, 0, -8.6); }
+    if (portrait) { this.camera.position.set(0, 23, 9.5); this.camera.lookAt(0, 0, -9.2); } else { this.camera.position.set(0, 19.5, 10.2); this.camera.lookAt(0, 0, -8.4); }
   }
 
   // ---- the reef ----------------------------------------------------------------------------------------------------
@@ -300,23 +211,16 @@ class Game {
   _buildWorld() {
     const s = (this.scene = new THREE.Scene());
     s.background = new THREE.Color(0x2f9ad8);
-    s.fog = new THREE.Fog(0x3aa8e0, 26, 60);
-    s.add(new THREE.HemisphereLight(0xe8fbff, 0x3a6a8a, 1.9));
-    const sun = new THREE.DirectionalLight(0xfff8e0, 1.3);
-    sun.position.set(-6, 25, 6);
-    s.add(sun);
-    const sand = sandTexture();
-    sand.repeat.set(10, 10);
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshLambertMaterial({ map: sand }));
-    this._sandFloor = floor; // Sweep B: tinted per reef in _reefBackdrop
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.z = -10;
-    s.add(floor);
-    // moving light patterns on the sand
+    s.fog = new THREE.Fog(0x3aa8e0, 30, 66);
+    this.hemi = new THREE.HemisphereLight(0xe8fbff, 0x3a6a8a, 1.9);
+    s.add(this.hemi);
+    this.sun = new THREE.DirectionalLight(0xfff8e0, 1.3);
+    this.sun.position.set(-6, 25, 6);
+    s.add(this.sun);
+    // moving light patterns on the sea floor
     this.caustic = causticTexture();
     this.caustic.repeat.set(7, 7);
-    const ca = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshBasicMaterial({ map: this.caustic, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
-    ca.material.opacity = 0.11;
+    const ca = new THREE.Mesh(new THREE.PlaneGeometry(70, 70), new THREE.MeshBasicMaterial({ map: this.caustic, transparent: true, opacity: 0.11, blending: THREE.AdditiveBlending, depthWrite: false }));
     ca.rotation.x = -Math.PI / 2;
     ca.position.set(0, 0.02, -10);
     s.add(ca);
@@ -326,65 +230,12 @@ class Game {
     const ca2 = ca.clone();
     ca2.material = ca.material.clone();
     ca2.material.map = this.caustic2;
-    ca2.material.opacity = 0.07;
     ca2.position.y = 0.03;
     s.add(ca2);
-    // deeper water beyond the two banks, so the lane the child plays in stands out
-    for (const side of [-1, 1]) {
-      for (const [from, opacity] of [[HALF_W + 3.1, 0.3], [HALF_W + 6, 0.3]]) {
-        const deep = new THREE.Mesh(new THREE.PlaneGeometry(30, 70), new THREE.MeshBasicMaterial({ color: 0x0f5f9a, transparent: true, opacity, depthWrite: false }));
-        deep.rotation.x = -Math.PI / 2;
-        deep.position.set(side * (from + 15), 0.06, -10);
-        s.add(deep);
-      }
-    }
-    // the coral walls along both sides of the corridor
-    // G4: all static dressing is built into one group and merged into a single
-    // vertex-coloured mesh below (was ~420 draw calls of corals/bricks/towers).
+    this.causticMats = [ca.material, ca2.material];
+    // the fortress (the same on every reef): a wall with towers at both ends and the hero's tower in the middle
     const dress = new THREE.Group();
     s.add(dress);
-    this.weeds = [];
-    const colors = [0xff6aa8, 0xff8a3a, 0xb06ae8, 0x4ad8c8, 0xffd23a, 0xff4a6a];
-    for (const side of [-1, 1]) {
-      const bank = new THREE.Mesh(new THREE.BoxGeometry(3, 1.2, 40), mat(0xd8b884));
-      bank.position.set(side * (HALF_W + 1.6), 0.4, -10);
-      dress.add(bank);
-      for (let i = 0; i < 26; i++) {
-        const z = 2 - i * 1.0 - (i % 2) * 0.4;
-        const c = makeCoral(i % 4, colors[(i + (side > 0 ? 3 : 0)) % colors.length]);
-        c.position.set(side * (HALF_W + 0.5 + (i % 3) * 0.6), 0.9, z);
-        c.rotation.y = i * 1.3;
-        c.scale.setScalar(0.9 + (i % 3) * 0.25);
-        dress.add(c);
-        if (i % 3 === 1) {
-          const w = makeSeaweed(1.6 + (i % 4) * 0.4);
-          w.root.position.set(side * (HALF_W + 1.4 + (i % 2) * 0.8), 0.9, z - 0.5);
-          s.add(w.root);
-          this.weeds.push(w);
-        }
-      }
-    }
-    // G4: seaweed beads leave their segment skeletons and become two InstancedMeshes
-    // (one per green); _ambient drives them from the same chained segment rotations.
-    this.weedInst = [];
-    {
-      const byParity = [[], []];
-      for (const w of this.weeds) w.segs.forEach((seg, i) => {
-        const bm = seg.children.find((c) => c.isMesh);
-        if (!bm) return;
-        byParity[i % 2].push({ seg, y: bm.position.y, sx: bm.scale.x, sy: bm.scale.y, sz: bm.scale.z });
-        seg.remove(bm);
-      });
-      const wgeo = new THREE.SphereGeometry(0.12, 6, 8);
-      byParity.forEach((list, p) => {
-        if (!list.length) return;
-        const im = new THREE.InstancedMesh(wgeo, mat(p ? 0x3aa84a : 0x4fc85a), list.length);
-        im.frustumCulled = false;
-        s.add(im);
-        this.weedInst.push({ im, list });
-      });
-    }
-    // the fortress: a wall with towers at both ends and the hero's tower in the middle
     const wall = makeWall(HALF_W * 2 + 1);
     wall.position.set(0, 0, 0.3);
     dress.add(wall);
@@ -393,12 +244,12 @@ class Game {
       tw.position.set(x, 0, 0.4);
       dress.add(tw);
     }
-    this.wallGroup = wall;
     const heroTower = makeTower(1.15, 2.0);
     heroTower.position.set(HERO.x, 0, HERO.z);
     dress.add(heroTower);
     this.hero = makeClownfish();
     this.hero.root.position.set(HERO.x, 2.75, HERO.z);
+    this.hero.root.scale.setScalar(1.35);
     s.add(this.hero.root);
     // the castle behind the wall (as on the card)
     const keep = makeTower(1.6, 4.2);
@@ -408,27 +259,94 @@ class Game {
     keep2.position.set(3.8, 0, 4);
     dress.add(keep2);
     this._mergeDressing(dress);
+    this.weeds = [];
+    this.weedInst = [];
     // the aim line: little dots
     this.aimDots = [];
     for (let i = 0; i < 16; i++) {
-      const d = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }));
+      const d = new THREE.Mesh(new THREE.SphereGeometry(0.08, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.8 }));
       s.add(d);
       this.aimDots.push(d);
     }
     // shots: one instanced draw of glowing bubbles
-    this.shotMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.34, 12, 8), new THREE.MeshBasicMaterial({ color: 0x8ff0ff }), 200);
+    this.shotMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(0.27, 12, 8), new THREE.MeshBasicMaterial({ color: 0xffffff }), 200);
+    this.shotRim = new THREE.InstancedMesh(new THREE.SphereGeometry(0.4, 12, 8), new THREE.MeshBasicMaterial({ color: 0x0a78e8, side: THREE.BackSide }), 200); // a deep blue edge, so bubbles show on pale floors too
+    this.shotRim.frustumCulled = false;
+    s.add(this.shotRim);
     this.shotMesh.frustumCulled = false;
     s.add(this.shotMesh);
     this.halo = new Glow(s, 500, 1.5, 0x18a8ff, true);
     this.sparks = new Glow(s, 220, 0.45, 0xfff2a0);
     this.pearls = new Glow(s, 120, 0.55, 0xc8f8ff);
     this.bubbles = new Glow(s, 90, 0.3, 0xffffff);
+    this.fx = new Fx(s);
     this.models = new Map();
     this.shellModels = [];
     this.whirlModels = [];
     this.swirl = swirlTexture();
     this.octo = null;
+    this.bossView = null;
     this._m = new THREE.Matrix4();
+  }
+
+  /** One reef's whole look: painted floor, its sides and landmark, its light and water colour. */
+  _setWorld(i) {
+    if (this.worldIndex === i) return;
+    this.worldIndex = i;
+    const key = REEFS[i].world;
+    const th = THEMES[key];
+    if (this.world) {
+      this.scene.remove(this.world);
+      this.floorM.material.map.dispose();
+      this.floorM.material.dispose();
+      this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    }
+    const w = (this.world = new THREE.Group());
+    this.scene.add(w);
+    this.floorM = floorMesh(th.floor);
+    w.add(this.floorM);
+    const dress = dressing(key);
+    w.add(dress);
+    this._mergeDressing(dress);
+    dress.updateMatrixWorld(true);
+    mergeParts(dress); // the glowing parts: one mesh per material
+    this.scene.background.set(th.fog);
+    this.scene.fog.color.set(th.fog);
+    this.hemi.color.set(th.hemi[0]);
+    this.hemi.groundColor.set(th.hemi[1]);
+    this.hemi.intensity = th.light;
+    this.sun.color.set(th.sun);
+    this.causticMats[0].opacity = th.caustic;
+    this.causticMats[1].opacity = th.caustic * 0.6;
+    this._buildWeeds(key, w);
+    this.root.classList.toggle('od-night', key === 'night');
+  }
+
+  /** Swaying plants; G4: their beads are two InstancedMeshes driven from the segment skeletons. */
+  _buildWeeds(key, group) {
+    const { list, color } = weedsOf(key);
+    this.weeds = list.map(([x, z, height]) => {
+      const w = makeSeaweed(height);
+      w.root.position.set(x, 0.1, z);
+      group.add(w.root);
+      return w;
+    });
+    const byParity = [[], []];
+    for (const w of this.weeds) w.segs.forEach((seg, i) => {
+      const bm = seg.children.find((c) => c.isMesh);
+      if (!bm) return;
+      byParity[i % 2].push({ seg, y: bm.position.y, sx: bm.scale.x * 1.4, sy: bm.scale.y, sz: bm.scale.z * 1.4 });
+      bm.geometry.dispose();
+      seg.remove(bm);
+    });
+    this.weedInst = [];
+    byParity.forEach((items, p) => {
+      if (!items.length) return;
+      const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.12, 6, 8), mat(color[p]), items.length);
+      im.frustumCulled = false;
+      group.add(im);
+      this.weedInst.push({ im, list: items });
+    });
   }
 
   /** G4: bake the whole static dressing group (corals, sea fans, wall bricks, towers, banks)
@@ -524,6 +442,7 @@ class Game {
       const k = e.key.toLowerCase();
       if (e.type === 'keydown') {
         this.input.keys.add(k);
+        if (this.mode === 'play' && (k === ' ' || k === 'b')) { e.preventDefault(); this._blast(); }
         if (this.mode === 'play' && (k === 'escape' || k === 'p')) this.pause();
         if (this.d && this.d.choosing && ['1', '2', '3'].includes(k)) this._choose(this.d.choosing[Number(k) - 1]);
       } else this.input.keys.delete(k);
@@ -585,34 +504,27 @@ class Game {
     this.paused = false;
     this.sound.setMode('menu');
     this._clear();
-    const nodes = LEVELS.map((lv, i) => {
-      const locked = i + 1 > this.save.unlocked;
-      const stars = this.save.stars[lv.id] ?? 0;
-      return h('button', {
-        class: `od-node${locked ? ' lock' : ''}${i + 1 === this.save.unlocked ? ' next' : ''}`,
-        'aria-label': `${t('level')} ${lv.id} ${name(lv)}`,
-        title: name(lv),
-        onclick: () => {
-          if (locked) { this.sound.play('no'); this.toast(t('locked')); return; }
-          this.startLevel(i);
-        },
-      }, locked ? '🔒' : num(lv.id), h('span', { class: 'stars' }, locked ? '' : '⭐'.repeat(stars) + '☆'.repeat(3 - stars)));
-    });
+    const pick = (i, locked) => {
+      if (locked) { this.sound.play('no'); this.toast(t('locked')); return; }
+      this.startLevel(i);
+    };
+    const scroll = h('div', { class: 'od-mapscroll' }, reefMap(this.save, pick));
     this.layer.append(
+      h('div', { class: 'od-mapscreen' },
+        h('div', { class: 'od-logo' }, '🐠 ', t('title')),
+        h('div', { class: 'od-sub' }, t('hero')),
+        scroll,
+        h('div', { class: 'od-mapbar' },
+          h('button', { class: 'od-btn2 od-big', onclick: () => this.startLevel(this.save.unlocked - 1) }, '▶ ', t('play')),
+          h('button', { class: 'od-btn2 wood', onclick: () => this.showShop() }, '🐚 ', t('shop')),
+          h('button', { class: 'od-btn2 wood', onclick: () => this.showAlbum() }, '📖 ', t('album')))),
       h('button', { class: 'od-round', style: this._topLeft(), 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
       h('div', { class: 'od-top' }, this._coins()),
-      h('div', { class: 'od-dim', style: 'background:none' },
-        h('div', { class: 'od-panel' },
-          h('div', { class: 'od-logo' }, '🐠 ', t('title')),
-          h('div', { class: 'od-small', style: 'text-align:center;margin-bottom:calc(var(--u)*2)' }, t('hero')),
-          h('div', { class: 'od-map', style: 'margin-bottom:calc(var(--u)*4)' }, nodes),
-          h('div', { style: 'display:flex;gap:calc(var(--u)*2);flex-wrap:wrap;justify-content:center' },
-            h('button', { class: 'od-btn2 od-big', onclick: () => this.startLevel(this.save.unlocked - 1) }, '▶ ', t('play')),
-            h('button', { class: 'od-btn2 wood', onclick: () => this.showShop() }, '🐚 ', t('shop')),
-            h('button', { class: 'od-btn2 wood', onclick: () => this.showAlbum() }, '📖 ', t('album'))))),
-      this._mute(this._bottomEnd()),
+      this._mute(`top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3)`),
       this._toastEl(),
     );
+    const next = scroll.querySelector('.next');
+    if (next) next.scrollIntoView({ block: 'center' });
   }
 
   showShop() {
@@ -681,80 +593,30 @@ class Game {
     );
   }
 
-  /** The corridor the child defends: every reef paved its own way (shells, pearls, a ship's deck…). */
-  _lane(i) {
-    this._laneTex = this._laneTex || [];
-    if (!this._laneTex[i]) this._laneTex[i] = laneTexture(i);
-    if (!this._laneMesh) {
-      this._laneMesh = new THREE.Mesh(new THREE.PlaneGeometry(HALF_W * 2 + 0.4, 40), new THREE.MeshLambertMaterial({ transparent: true, depthWrite: false }));
-      this._laneMesh.rotation.x = -Math.PI / 2;
-      this._laneMesh.position.set(0, 0.035, -12);
-      this.scene.add(this._laneMesh);
-    }
-    this._laneMesh.material.map = this._laneTex[i];
-    this._laneMesh.material.needsUpdate = true;
-  }
-
-  /** The level's backdrop: plates 1–7 as painted; the southern reefs
-   * (levels 8–10) get their code-drawn variant painted over a canvas copy
-   * of the plate (cached per level). See paintReefVariant above. */
-  _reefBackdrop(i) {
-    const { plate, variant, fog, sand } = reefBackdrop(i);
-    this._lane(i);
-    if (this.scene.fog) this.scene.fog.color.set(fog);
-    if (this._sandFloor) this._sandFloor.material.color.set(sand);
-    if (!variant) {
-      applyBackdrop(THREE, this.scene, this.base, `bg_reef${plate}`, () => this.levelIndex === i);
-      return;
-    }
-    this._reefCache = this._reefCache || {};
-    if (this._reefCache[i]) { this.scene.background = this._reefCache[i]; return; }
-    const root = (this.base || './').replace(/\/?$/, '/');
-    try {
-      new THREE.TextureLoader().load(`${root}art/bg_reef${plate}.webp`, (tex) => {
-        const img = tex.image;
-        tex.dispose();
-        if (this.levelIndex !== i || !img) return;
-        const ct = new THREE.CanvasTexture(paintReefVariant(img, variant));
-        ct.colorSpace = THREE.SRGBColorSpace;
-        this._reefCache[i] = ct;
-        this.scene.background = ct;
-      }, undefined, () => {});
-    } catch (_) { /* keep the previous background */ }
-  }
-
-  /** Beside the fortress: each reef has its own treasures on the sand. */
-  _seabed(i) {
-    if (this.seabed) this.scene.remove(this.seabed);
-    const g = (this.seabed = new THREE.Group()); this.scene.add(g);
-    const SETS = [
-      [['coral', 0xe85a8a], ['starfish', 0xff8a4a], ['shell'], ['coral', 0xffa040]],
-      [['anchor'], ['chest'], ['shell'], ['coral', 0x8ac83a]],
-      [['columns'], ['coral', 0x7a8aff], ['starfish', 0xb07aff], ['shell']],
-      [['boat', 0x6a4a32], ['anchor'], ['chest'], ['coral', 0xff5a5a]],
-      [['coral', 0xffd23a], ['coral', 0x4ad8c8], ['lily', 0xff9ac8], ['shell']],
-    ];
-    const set = levelSet(SETS, i);
-    for (let k = 0; k < 18; k++) {
-      const side = k % 2 ? 1 : -1; const [name, ...args] = set[(k + i) % set.length];
-      prop(name, g, side * (8.2 + ((k * 7) % 5) * 0.55), 1 - Math.floor(k / 2) * 2.9, { turn: k * 1.3, size: name === 'boat' || name === 'columns' ? 0.34 : 0.5 + (k % 3) * 0.12, args });
-    }
-    this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, levelMood(i, { edge: 'rgba(0,20,60,.36)' }));
-  }
-
   startLevel(i) {
     this._endLevel();
     this.levelIndex = i;
-    this._seabed(i);
-    this._reefBackdrop(i);
+    this._setWorld(i);
     this.d = new Defense({ level: i, easy: this.age <= 4, up: this.save.up, seed: (Date.now() & 0xffff) + 1 });
+    this.gim = gimmickView(this.d);
+    this.scene.add(this.gim.group);
+    this.combo = 0;
+    this.comboT = 0;
     this.voice.say('count');
     this.mode = 'play';
     this.paused = false;
     this.input.aimed = false;
     this.sound.setMode('play');
     this._hud();
+    this._intro(`${REEFS[i].boss.icon} ${name(LEVELS[i])}`, name({ ar: REEFS[i].tip.ar, en: REEFS[i].tip.en }), 4.2);
+  }
+
+  _intro(title, text, secs) {
+    const card = this.hud.intro;
+    card.replaceChildren(h('b', {}, title), h('span', {}, text));
+    card.classList.add('show');
+    clearTimeout(this._it);
+    this._it = setTimeout(() => card.classList.remove('show'), secs * 1000);
   }
 
   _endLevel() {
@@ -765,9 +627,16 @@ class Game {
     this.shellModels = [];
     for (const w of this.whirlModels) this.scene.remove(w);
     this.whirlModels = [];
-    if (this.octo) { this.scene.remove(this.octo.root); this.octo = null; }
+    if (this.bossView) { this.scene.remove(this.bossView.root); freeTree(this.bossView.root, { materials: false }); this.bossView = null; }
+    this.octo = null;
     this.octoInst = null;
+    if (this.gim) { this.scene.remove(this.gim.group); freeTree(this.gim.group, { materials: false }); this.gim = null; }
+    this.fx.clear();
+    for (const p of [this.halo, this.sparks, this.pearls]) { p.life.fill(0); p.pos.fill(-50); p.g.attributes.position.needsUpdate = true; }
+    this.shake = 0;
+    this.scene.position.set(0, 0, 0);
     this.shotMesh.count = 0;
+    this.shotRim.count = 0;
     this.d = null;
   }
 
@@ -775,16 +644,20 @@ class Game {
     this._clear();
     const lv = LEVELS[this.levelIndex];
     this.hud = {
-      dots: h('div', { class: 'od-dots' }, [0, 1, 2].map(() => h('i'))),
+      dots: h('div', { class: 'od-dots' }, Array.from({ length: this.d.waves + 1 }, () => h('i'))),
       xp: h('i', { style: 'width:0%' }),
       xpLv: h('b', {}, num(1)),
       wall: h('i', { style: 'width:100%' }),
       wallN: h('b', {}, ''),
-      boss: h('div', { class: 'od-bossbar' }, '🐙 ', t('octopus'), h('div', {}, h('i', { style: 'width:100%' }))),
+      boss: h('div', { class: 'od-bossbar' }, `${REEFS[this.levelIndex].boss.icon} ${name(REEFS[this.levelIndex].boss)}`, h('div', {}, h('i', { style: 'width:100%' }))),
+      blast: h('button', { class: 'od-blast', 'aria-label': t('blast'), onclick: (e) => { e.stopPropagation(); this._blast(); } }, '💥'),
+      intro: h('div', { class: 'od-card-intro' }),
       aim: h('div', { class: 'od-aimhint' }, t('aim')),
       banner: h('div', { class: 'od-banner' }),
     };
+    this.pops = new Pops();
     this.layer.append(
+      this.pops.el,
       h('button', { class: 'od-round', style: this._topLeft(), 'aria-label': t('paused'), onclick: (e) => { e.stopPropagation(); this.pause(); } }, '⏸'),
       h('div', { class: 'od-hudtop' },
         h('div', { class: 'od-row' },
@@ -793,8 +666,10 @@ class Game {
         h('div', { class: 'od-xp' }, this.hud.xp, this.hud.xpLv)),
       this.hud.boss,
       h('div', { class: 'od-wallbar' }, h('span', {}, '🏰'), h('div', {}, this.hud.wall, this.hud.wallN)),
+      this.hud.blast,
       this.hud.aim,
       this.hud.banner,
+      this.hud.intro,
       this._mute(`top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3)`),
       this._toastEl(),
     );
@@ -807,6 +682,11 @@ class Game {
     this.hud.banner.classList.add('show');
     clearTimeout(this._bt);
     this._bt = setTimeout(() => this.hud && this.hud.banner.classList.remove('show'), secs * 1000);
+  }
+
+  _blast() {
+    if (this.mode !== 'play' || this.paused || !this.d) return;
+    if (!this.d.blast()) { this.sound.play('no'); this.toast(t('blastWait'), 1.4); }
   }
 
   pause() {
@@ -824,7 +704,7 @@ class Game {
 
   _powerChoice(choices) {
     this.sound.play('levelUp');
-    const dim = h('div', { class: 'od-dim' }, h('div', { class: 'od-panel', style: 'background:rgba(10,40,90,.85);border-color:#9fe8ff;color:#fff' },
+    const dim = h('div', { class: 'od-dim' }, h('div', { class: 'od-choice' },
       h('div', { class: 'od-title', style: 'color:#ffd23a' }, '✨ ', t('levelUp')),
       h('div', { class: 'od-cards' }, choices.map((id) => {
         const p = POWERS.find((x) => x.id === id);
@@ -879,54 +759,113 @@ class Game {
     const before = d.state;
     const events = d.step(dt);
     let shots = 0;
+    const pop = (x, z, text, cls) => this.pops.show(this.camera, this.cw, this.ch, x, z, text, cls);
+    this.comboT -= dt;
+    if (this.comboT <= 0) this.combo = 0;
     for (const e of events) {
       switch (e.type) {
         case 'shoot': shots++; break;
         case 'hit':
           if (e.by !== 'shot' || Math.random() < 0.35) this.sound.play('hit');
           this.sparks.burst(e.x, 1, e.z, 4, 2);
+          if (e.by !== 'shot' || Math.random() < 0.28) pop(e.x, e.z, num(Math.max(1, Math.round(e.dmg * 10))));
           break;
         case 'kill': {
           this.sound.play('kill', d.kills);
           this.voice.say('trick');
-          this.sparks.burst(e.x, 1, e.z, 16, 4);
+          const color = POP_COLOR[e.kind] || POP_COLOR.fish;
+          this.fx.burst(e.x, e.z, color, 12, 4.5);
+          this.fx.ring(e.x, e.z, color[0], KINDS[e.kind].r * 2.6);
+          this.sparks.burst(e.x, 1, e.z, 10, 4);
           this.pearls.emit(e.x, 1.2, e.z, 0, 4, 2, 0.8);
-          this._num(e.x, e.z, e.coin ? `+${num(e.coin)}🐚` : '');
+          if (e.coin) pop(e.x, e.z, `+${num(e.coin)} 🐚`, 'coin');
+          this.combo++;
+          this.comboT = 1.3;
+          if (this.combo >= 5 && this.combo % 5 === 0) pop(e.x, e.z - 1, `${t('combo')} ×${num(this.combo)}`, 'big');
           break;
         }
+        case 'clank': this.sound.play('bounce'); this.sparks.burst(e.x, 1.4, e.z, 5, 3); break;
+        case 'crack': this.sound.play('bossHit'); this.fx.burst(e.x, e.z, ['#e8c49a', '#a87a4a'], 14, 5); pop(e.x, e.z, t('crack'), 'big'); break;
+        case 'thud': if (Math.random() < 0.3) { this.sound.play('bounce'); this.sparks.burst(e.x, 1, e.z, 3, 2); } break;
         case 'wallHit':
           this.sound.play('wallHit');
           this.voice.say('bump');
           this.shake = 0.35;
           this.sparks.burst(e.x, 1.2, 0, 20, 4);
+          this.fx.ring(e.x, -0.6, '#ff6a4a', 2.6, 0.5, 1.9);
+          pop(e.x, -0.5, `-${num(e.dmg)} 🏰`, 'big');
           if (!this._warned && e.wall < d.wallMax * 0.7) { this._warned = true; this.toast(t('wallHurt'), 2.2); }
           break;
+        case 'patch': pop(0, -1.5, `+${num(e.n)} 🏰`, 'coin'); this.sound.play('repair'); break;
         case 'levelUp': this.voice.say('charge'); this._powerChoice(e.choices); break;
         case 'bounce': if (Math.random() < 0.6) this.sound.play('bounce'); break;
         case 'whirl': this.sound.play('whirl'); break;
-        case 'wave': this.sound.play('wave'); this.voice.say('lap'); this._banner(`${t('wave')} ${num(e.n)}/${num(3)}`); break;
-        case 'boss':
+        case 'wave': this.sound.play('wave'); this.voice.say('lap'); this._banner(`${t('wave')} ${num(e.n)}/${num(e.of)}`); break;
+        case 'blast':
+          this.sound.play('bossDown');
+          this.shake = 0.5;
+          for (const [size, life] of [[8, 0.55], [14, 0.75], [21, 0.95]]) this.fx.ring(e.x, e.z + 1, '#bff6ff', size, life, 1.2);
+          for (let i = 0; i < 60; i++) this.bubbles.emit((Math.random() - 0.5) * 12, 0.5, -Math.random() * 16, 0, 5, -3, 1.1);
+          break;
+        case 'clam': this.toast(t('clam'), 1.6); this.sound.play('power'); break;
+        case 'clamHit': this.sound.play('hit'); this.sparks.burst(e.x, 1.4, e.z, 8, 3); break;
+        case 'clamPop':
+          this.sound.play('levelUp');
+          this.fx.ring(e.x, e.z, '#ffe86a', 5.5, 0.7);
+          this.fx.burst(e.x, e.z, ['#ffd23a', '#ffffff', '#c8f8ff'], 40, 7);
+          this.pearls.burst(e.x, 1, e.z, 30, 5);
+          pop(e.x, e.z, t('pearls'), 'big');
+          break;
+        case 'dolphin': this.sound.play('wave'); this.toast(t('dolphin'), 1.4); break;
+        case 'rocks': this.sound.play('wallHit'); this.shake = 0.3; this.toast(t('rocks'), 1.6); break;
+        case 'flow': this.sound.play('whirl'); this.toast(t('flow'), 1.6); break;
+        case 'lamp': this.sound.play('power'); this.fx.ring(e.x, e.z, '#ffe07a', 4.6, 0.6); break;
+        case 'geyserWarn': this.sound.play('bounce'); break;
+        case 'geyser':
+          this.sound.play('whirl');
+          this.fx.ring(e.x, e.z, '#ffffff', 3.2, 0.5);
+          for (let i = 0; i < 40; i++) this.bubbles.emit(e.x + (Math.random() - 0.5) * 2, 0.4, e.z + (Math.random() - 0.5) * 2, (Math.random() - 0.5) * 2, 7 + Math.random() * 4, -2, 0.9);
+          break;
+        case 'tide': this.sound.play('wave'); this._banner(t('tide'), 1.8); break;
+        case 'boss': {
           this.voice.say('near');
           this.sound.setMode('boss');
           this.sound.play('boss');
-          this._banner(t('boss'), 2.2);
+          const who = REEFS[this.levelIndex].boss;
+          this.hud.banner.classList.remove('show');
+          this._intro(`${who.icon} ${name(who)}`, t('boss'), 3);
+          this.shake = 0.8;
           this.hud.boss.style.display = 'block';
-          this.octo = makeOctopus();
-          this.octo.root.scale.setScalar(1.05);
-          this.scene.add(this.octo.root);
-          this._octoInstancing();
+          this.bossView = makeBoss(e.kind);
+          this.scene.add(this.bossView.root);
+          if (e.kind === 'octo' || e.kind === 'king') { this.octo = this.bossView; this._octoInstancing(); }
           break;
+        }
         case 'ink': this.sound.play('ink'); break;
-        case 'bossHit':
+        case 'call': this.sound.play('ink'); this.fx.ring(e.x, e.z, '#c08aff', 3.5); break;
+        case 'shield': this.sound.play('repair'); this.toast(t('shield'), 1.4); break;
+        case 'open': this.sound.play('power'); break;
+        case 'puff': this.sound.play('bossHit'); this.fx.ring(e.x, e.z, '#ffe86a', 5); break;
+        case 'hide': case 'pop': this.sound.play('whirl'); this.fx.burst(e.x, e.z, ['#8ac8ff', '#ffffff'], 24, 6); break;
+        case 'chargeUp': this.sound.play('boss'); this._banner(t('charging'), 1.6); break;
+        case 'bite': this.shake = 0.8; this.fx.ring(e.x, -0.5, '#ff6a4a', 5, 0.6, 1.8); break;
+        case 'bossHit': {
           if (Math.random() < 0.3) this.sound.play('bossHit');
           this.hud.boss.querySelector('i').style.width = `${(e.hp / e.max) * 100}%`;
+          this._bossDmg = (this._bossDmg ?? 0) + e.dmg;
+          const now = performance.now();
+          if (now - (this._bossPop ?? 0) > 260) { pop(e.x + (Math.random() - 0.5) * 2.5, e.z, num(Math.round(this._bossDmg * 10)), 'boss'); this._bossDmg = 0; this._bossPop = now; }
           break;
+        }
         case 'bossDown':
           this.sound.play('bossDown');
           this.voice.say('win');
           this.sparks.burst(e.x, 2, e.z, 90, 8);
           this.pearls.burst(e.x, 2, e.z, 40, 5);
-          this.octoDown = 0;
+          this.fx.burst(e.x, e.z, ['#ff6ad8', '#ffd23a', '#6ae8ff', '#ffffff'], 110, 10, 2);
+          for (const [size, life] of [[5, 0.6], [9, 0.9], [13, 1.2]]) this.fx.ring(e.x, e.z, '#ffffff', size, life, 1.5);
+          this.shake = 0.9;
+          this.bossDownT = 0;
           break;
         default:
       }
@@ -949,21 +888,22 @@ class Game {
     if (kind === 'jelly') return makeJelly();
     if (kind === 'puffer') return makePuffer();
     if (kind === 'ink') { const g = makeInk(); return { root: g, body: g, tail: null, fins: [] }; }
-    return makeEnemyFish(kind);
+    const own = { school: makeSchoolFish, seahorse: makeSeahorse, crab: makeCrab, squid: makeSquid, ray: makeRay, lantern: makeLantern, armor: makeArmorFish }[kind];
+    return own ? own() : makeEnemyFish(kind);
   }
 
   _sync(dt, time) {
     const d = this.d;
     // hero faces the aim, wiggles
     this.hero.root.rotation.y = -d.aim;
-    this.hero.root.position.y = 2.75 + Math.sin(time * 3) * 0.08;
+    this.hero.root.position.y = 2.9 + Math.sin(time * 3) * 0.08;
     this.hero.tail.rotation.y = Math.sin(time * 14) * 0.4;
     this.hero.fins.forEach((f, i) => { f.rotation.z = Math.sin(time * 10 + i) * 0.4; });
     // aim dots
     this.aimDots.forEach((m, i) => {
-      const l = 1.4 + i * 1.15;
+      const l = 1.6 + i * 1.15;
       m.position.set(HERO.x + Math.sin(d.aim) * l, 1, HERO.z - Math.cos(d.aim) * l);
-      m.material.opacity = 0.75 - i * 0.04;
+      m.material.opacity = 0.8 - i * 0.04;
     });
     // shots
     this.shotMesh.count = Math.min(200, d.shots.length);
@@ -971,9 +911,12 @@ class Game {
       const s = d.shots[i];
       this._m.makeTranslation(s.x, 1, s.z);
       this.shotMesh.setMatrixAt(i, this._m);
+      this.shotRim.setMatrixAt(i, this._m);
       this.halo.emit(s.x, 1, s.z, 0, 0, 0, 0.1);
     }
+    this.shotRim.count = this.shotMesh.count;
     this.shotMesh.instanceMatrix.needsUpdate = true;
+    this.shotRim.instanceMatrix.needsUpdate = true;
     // enemies
     const seen = new Set();
     for (const e of d.enemies) {
@@ -985,10 +928,17 @@ class Game {
         m.body.scale.set(1 + Math.sin(e.t * 4) * 0.08, 1 - Math.sin(e.t * 4) * 0.1, 1 + Math.sin(e.t * 4) * 0.08);
         m.tentacles.forEach((tt, i) => { tt.rotation.x = Math.sin(e.t * 4 + i) * 0.3; });
       } else if (e.kind === 'ink') m.root.rotation.y = e.t * 4;
+      else if (e.kind === 'squid') m.tentacles.forEach((tt, i) => { tt.rotation.y = Math.sin(e.t * 6 + i) * 0.35; });
+      else m.root.rotation.y = Math.sin(e.t * 2.3) * 0.12;
       if (e.kind === 'fish' || e.kind === 'fast') m.body.rotation.z = 1.15; // the camera looks down: show the side, not a thin back
       if (m.tail) m.tail.rotation.y = Math.sin(e.t * 12) * 0.5;
-      m.fins.forEach((f, i) => { f.rotation.z = Math.sin(e.t * 9 + i) * 0.4; });
-      m.root.scale.setScalar((e.kind === 'puffer' ? 1.3 : 1.75) * (e.flash > 0 ? 1.15 : 1)); // drawn bigger than the hit circle so small children see them
+      if (e.kind === 'ray') m.fins.forEach((f, i) => { f.rotation.z = (i ? 1 : -1) * Math.sin(e.t * 4) * 0.45; });
+      else if (e.kind === 'crab') m.fins.forEach((f, i) => { f.position.z = 0.4 + Math.max(0, Math.sin(e.t * 5 + i * 3)) * 0.2; });
+      else m.fins.forEach((f, i) => { f.rotation.z = Math.sin(e.t * 9 + i) * 0.4; });
+      if (m.shell) m.shell.visible = e.shield > 0;
+      blink(m.root, e.flash > 0.06, time);
+      const grow = Math.min(1, (e.z + 22) * 0.5 + 0.4); // swims up out of the deep
+      m.root.scale.setScalar(SIZE[e.kind] * grow * (m.root.userData.flashing ? 1.12 : 1));
     }
     for (const [id, m] of this.models) if (!seen.has(id)) { this.scene.remove(m.root); freeTree(m.root, { materials: false }); this.models.delete(id); }
     // shells
@@ -1010,20 +960,22 @@ class Game {
       w.rotation.z = -time * 6;
       if (Math.random() < 0.5) { const a = Math.random() * 6.28; this.bubbles.emit(s.x + Math.cos(a) * s.r * 0.8, 0.3, s.z + Math.sin(a) * s.r * 0.8, -Math.sin(a) * 2, 1, Math.cos(a) * 2, 0.6); }
     });
-    // the octopus
+    // the rival
     const b = d.boss;
-    if (b && this.octo) {
-      const o = this.octo;
+    const v = this.bossView;
+    if (b && v) {
+      const o = v;
       if (b.hp > 0) {
-        o.root.position.set(b.x, Math.sin(b.t * 1.4) * 0.2, b.z);
-        o.root.rotation.y = Math.sin(b.t * 0.7) * 0.15;
-        o.tentacles.forEach((segs, i) => segs.forEach((s, k) => { s.rotation.x = Math.sin(b.t * 2.2 + i * 0.8 + k * 0.6) * 0.25; s.rotation.y = Math.cos(b.t * 1.6 + i + k * 0.5) * 0.2; }));
-        o.body.scale.setScalar(b.flash > 0 ? 1.05 : 1);
+        v.root.position.set(b.x, Math.sin(b.t * 1.4) * 0.2, b.z);
+        v.update(b, time);
+        blink(v.body, b.flash > 0.075, time);
       } else {
-        this.octoDown = (this.octoDown ?? 0) + dt;
-        o.root.scale.setScalar(Math.max(0.01, 1.05 * (1 - this.octoDown * 0.7)));
-        o.root.rotation.y += dt * 8;
+        this.bossDownT = (this.bossDownT ?? 0) + dt;
+        setFlash(v.body, false);
+        v.root.scale.setScalar(Math.max(0.01, 1 - this.bossDownT * 0.6));
+        v.root.rotation.y += dt * 8;
       }
+      v.root.visible = !(b.hp <= 0 && this.bossDownT > 1.5);
       // G4: write the tentacle-bead instance matrices from the segment skeletons
       if (this.octoInst) {
         o.body.updateWorldMatrix(true, true);
@@ -1041,15 +993,21 @@ class Game {
         }
       }
     }
+    this.gim.update(d, dt, time);
+    this.fx.update(dt);
+    this.fx.bars(d.enemies, this.camera);
+    if (d.tide > 0 && Math.random() < dt * 20) this.bubbles.emit((Math.random() - 0.5) * 12, 0.5, -10 - Math.random() * 10, 0, 0.5, 6, 1.2);
+    const blast = Math.round((d.charge / BLAST_NEED) * 100);
+    if (this._hc.blast !== blast) { this._hc.blast = blast; this.hud.blast.style.setProperty('--p', blast); this.hud.blast.classList.toggle('ready', d.blastReady); }
     // ambient
     if (Math.random() < dt * 8) this.bubbles.emit((Math.random() - 0.5) * 16, 0.2, -Math.random() * 24, 0, 1.2, 0, 3);
     this._ambient(dt, time);
     // shake
     this.shake = Math.max(0, (this.shake ?? 0) - dt * 2);
-    if (this.shake > 0) this.scene.position.set((Math.random() - 0.5) * this.shake * 0.4, 0, 0); else this.scene.position.set(0, 0, 0);
+    if (this.shake > 0) this.scene.position.set((Math.random() - 0.5) * this.shake * 0.5, 0, (Math.random() - 0.5) * this.shake * 0.3); else this.scene.position.set(0, 0, 0);
     // HUD
     const hc = this._hc;
-    const wv = d.boss ? 3 : d.wave + 1;
+    const wv = d.boss ? d.waves + 1 : d.wave + 1;
     if (hc.wave !== wv) { hc.wave = wv; [...this.hud.dots.children].forEach((x, i) => x.classList.toggle('on', i < wv)); }
     const xpW = Math.round((d.xp / d.xpNeed) * 100);
     if (hc.xp !== xpW) { hc.xp = xpW; this.hud.xp.style.width = `${xpW}%`; }
@@ -1101,8 +1059,9 @@ class Game {
     if (this.mode === 'play' && !this.paused && this.d && !this.d.choosing) this._playFrame(dt, time);
     else {
       this._ambient(dt, time);
+      if (this.mode === 'results' && this.fx) this.fx.update(dt);
       if (Math.random() < dt * 6) this.bubbles.emit((Math.random() - 0.5) * 16, 0.2, -Math.random() * 24, 0, 1.2, 0, 3);
-      this.hero.root.position.y = 2.75 + Math.sin(time * 3) * 0.08;
+      this.hero.root.position.y = 2.9 + Math.sin(time * 3) * 0.08;
       this.hero.tail.rotation.y = Math.sin(time * 14) * 0.4;
       if (this.mode !== 'play') this.hero.root.rotation.y = Math.sin(time * 0.8) * 0.5;
     }
@@ -1146,7 +1105,6 @@ class Game {
   }
 }
 
-void TOP;
 
 const api = {
   start(el, config, post) {

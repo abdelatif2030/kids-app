@@ -15,7 +15,7 @@ fizz_runner.
 - [x] deep_sea
 - [x] pumpkin_pie
 - [ ] marble_dozer
-- [ ] ocean_defense
+- [x] ocean_defense
 - [ ] gem_quarry
 - [ ] splash_race
 - [ ] space_store

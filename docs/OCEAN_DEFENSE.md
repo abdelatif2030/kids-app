@@ -44,3 +44,6 @@ with the child.
 
 ## Not verified yet
 * Not played on a real phone or tablet; sound not listened to by Claude.
+
+## Since 2027-01-01
+Ten reefs with five waves and a boss each. The current description is in `docs/REVIEW_ocean_defense.md`; the text above describes the earlier five-level version.

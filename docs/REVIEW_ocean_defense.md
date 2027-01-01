@@ -265,3 +265,34 @@ taken while the VM was running many parallel sprint agents — it is a
 machine-load number, not comparable to the calmer certification
 rounds; the draw-call collapse (600 → 38) is the device-relevant
 change. Still غير مؤكد: real device/WebView fps, audio by ear.
+
+## Big rebuild (2027-01-01, owner: "very strong, every level different and long")
+
+Ideas taken from short videos of AI-made games (ideas only, no art, names or characters copied): damage numbers and
+hit flashes with a top boss bar (arena survival), a giant sea monster arriving as an event (tower survivors), a
+river/current through the arena (fish school game), a stage that changes look completely and "+N" pops (koi climb),
+night water as its own level (shark game), each map a different floor plan (plants tower defence).
+
+| # | reef | look | mechanic | new swimmers | rival |
+|---|---|---|---|---|---|
+| 1 | Hurghada Shallows | sunny rippled sand, anemone gate, pier posts | golden clam (5 hits: pearls + big pop) | fish, jelly | octopus |
+| 2 | Giftun Island | white lagoon, seagrass, palms, boats | dolphin sweeps fish back | school | crab (claw shield) |
+| 3 | Ras Mohammed | coral carpet and coral arch | side currents, turn each wave | fast, puffer | giant puffer (inflates) |
+| 4 | Dahab Reefs | golden canyon walls | boulders block bubbles, move each wave | crab | seahorse sultan |
+| 5 | The Blue Hole | deep blue rings, cliffs | the hole swirls everything | squid, seahorse | eel popping from holes |
+| 6 | Tiran Island | wreck deck, ribs, masts, chests | passing turtles block bubbles | ray | hammerhead (charges) |
+| 7 | Red Sea Deep | night, glowing crystals | lanterns: light them, lit fish are weaker | lantern fish | lantern-head angler |
+| 8 | Marsa Alam | seagrass meadow with sand path | bubble geysers blow fish back | mix | squid |
+| 9 | Elphinstone | blue crystal hexes | rising tide (faster fish, double fire) | armoured fish (crack the shell) | giant nautilus (closes) |
+| 10 | Brothers | old stone tiles, lighthouse | sweeping beam dazes fish | everything | octopus king |
+
+Also: five waves then the rival on every reef (robot times about 2-4 minutes; a child also stops for power picks),
+a giant bubble blast button that fills as fish pop, shock rings, flying bits, combo words, health bars, bubbles with
+a dark edge, bigger characters, an intro card per reef and rival, and a reef map menu (portrait 2 columns,
+sideways 5). Saves, shop, power cards, album facts and voice clips are unchanged (ids and boss numbers kept; the
+fight multiplies them by 3.5; bubble streams now stop at 3; shells are earned at 0.3 per fish value so the shop
+does not fill in three levels). The old painted backdrop plates and variant painting are no longer drawn.
+
+Checked: `npm test` 28/28; headless Chrome 390x780, 844x390, 1366x1024 (all reefs; bosses on most; map, play,
+blast, pause, win, shop, album by clicks). Not checked: real phone/tablet, frame rate on a device, sound by ear.
+New texts (reef tips, rival names, toasts) are on screen only; no new voice clips.

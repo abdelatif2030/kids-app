@@ -385,23 +385,6 @@ export function makeSeaweed(h = 2) {
   return { root: g, segs };
 }
 
-/** A sandy sea floor texture with soft ripples (caustics are a second, moving texture). */
-export function sandTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  g.fillStyle = '#f0d6a0';
-  g.fillRect(0, 0, 256, 256);
-  for (let i = 0; i < 900; i++) {
-    g.fillStyle = `rgba(${200 + (i % 40)},${170 + (i % 30)},${110 + (i % 20)},0.25)`;
-    g.fillRect((i * 37) % 256, (i * 91) % 256, 2, 2);
-  }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
 export function causticTexture() {
   const c = document.createElement('canvas');
   c.width = c.height = 256;
@@ -429,40 +412,244 @@ export function causticTexture() {
   return t;
 }
 
-/** The painted corridor of reef i: its own stone, pattern and little treasures. Seen from above. */
-export function laneTexture(i) {
-  const LANES = [
-    ['#f2d89c', '#e2c07a', 'ripple'], ['#c8965a', '#a8763a', 'deck'], ['#9ac8d8', '#6aa8c0', 'stones'], ['#d8b0a0', '#f4e0d0', 'shells'],
-    ['#7888a8', '#98a8c8', 'bricks'], ['#f0b868', '#d8864a', 'stars'], ['#78c0a8', '#4aa088', 'mosaic'], ['#e8a0b0', '#fff0f2', 'pearls'],
-    ['#a888c8', '#c8b0e8', 'stones'], ['#e8c860', '#fff2b0', 'mosaic'],
-  ];
-  const [a, b, kind] = LANES[i % LANES.length];
-  const c = document.createElement('canvas');
-  c.width = 256; c.height = 768;
-  const g = c.getContext('2d');
-  const rnd = (k) => { const s = Math.sin(k * 91.7 + i * 13.1) * 43758.5453; return s - Math.floor(s); };
-  g.fillStyle = a; g.fillRect(0, 0, 256, 768);
-  g.fillStyle = b; g.strokeStyle = b; g.lineWidth = 6;
-  if (kind === 'ripple') for (let y = 20; y < 768; y += 34) { g.beginPath(); for (let x = 0; x <= 256; x += 8) g.lineTo(x, y + Math.sin(x / 22 + y) * 7); g.stroke(); }
-  else if (kind === 'deck') for (let x = 0; x < 256; x += 32) { g.fillRect(x, 0, 5, 768); for (let y = rnd(x) * 120; y < 768; y += 150) g.fillRect(x, y, 32, 5); }
-  else if (kind === 'stones') for (let k = 0; k < 120; k++) { g.beginPath(); g.ellipse(rnd(k) * 256, (k / 120) * 768, 16 + rnd(k + 7) * 18, 11 + rnd(k + 3) * 12, rnd(k) * 3, 0, 6.29); g.fill(); }
-  else if (kind === 'bricks') for (let y = 0; y < 768; y += 34) { g.fillRect(0, y, 256, 4); for (let x = (y / 34) % 2 ? 32 : 0; x < 256; x += 64) g.fillRect(x, y, 4, 34); }
-  else if (kind === 'mosaic') for (let y = 0; y < 768; y += 32) for (let x = 0; x < 256; x += 32) { if (rnd(x * 3 + y) < 0.45) g.fillRect(x + 2, y + 2, 28, 28); }
-  else if (kind === 'pearls') for (let y = 24; y < 768; y += 62) for (let x = (y % 124 > 62 ? 56 : 24); x < 256; x += 66) { g.beginPath(); g.arc(x, y, 13, 0, 6.29); g.fill(); }
-  else for (let k = 0; k < 46; k++) {
-    const x = 22 + rnd(k) * 212; const y = (k / 46) * 768 + 10; const r = 16 + rnd(k + 5) * 9;
-    g.beginPath();
-    if (kind === 'stars') for (let p = 0; p < 10; p++) { const rr = p % 2 ? r * 0.45 : r; const t = (p / 10) * 6.283 + k; g.lineTo(x + Math.cos(t) * rr, y + Math.sin(t) * rr); }
-    else { g.moveTo(x, y + r * 0.6); for (let p = 0; p <= 6; p++) { const t = Math.PI + (p / 6) * Math.PI; g.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r * (p % 2 ? 0.8 : 1)); } }
-    g.fill();
+// ---- the reef's other swimmers, designed to read from above ------------------------------------------------------------
+
+/** Two big friendly-grumpy eyes looking up and forward (+z). */
+function topEyes(g, x, y, z, r) {
+  for (const s of [-1, 1]) {
+    g.add(ball(r, mat(0xffffff), s * x, y, z, 1, 0.8, 1, 12));
+    g.add(ball(r * 0.52, mat(0x14101a), s * x * 0.94, y + r * 0.55, z + r * 0.35, 1, 0.8, 1, 10));
+    g.add(ball(r * 0.17, mat(0xffffff, 0xffffff, 0.8), s * x * 0.86, y + r * 0.95, z + r * 0.4, 1, 1, 1, 6));
+    const brow = box(r * 1.5, r * 0.28, r * 0.32, mat(0x1a1030), s * x, y + r * 0.75, z - r * 0.55);
+    brow.rotation.y = -s * 0.45;
+    g.add(brow);
   }
-  // the edges melt into the sand
-  g.globalCompositeOperation = 'destination-in';
-  const fade = g.createLinearGradient(0, 0, 256, 0);
-  fade.addColorStop(0, 'rgba(0,0,0,0)'); fade.addColorStop(0.1, 'rgba(0,0,0,.9)'); fade.addColorStop(0.9, 'rgba(0,0,0,.9)'); fade.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = fade; g.fillRect(0, 0, 256, 768);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
+}
+const shape = () => { const root = new THREE.Group(); const body = new THREE.Group(); root.add(body); return { root, body, tail: null, fins: [] }; };
+
+function tailOf(m, color, z, size = 1) {
+  const tail = new THREE.Group();
+  tail.position.z = z;
+  for (const s of [-1, 1]) { const f = ball(0.28 * size, mat(color), s * 0.16 * size, 0, -0.2 * size, 0.55, 0.2, 1.1, 8); f.rotation.y = s * 0.6; tail.add(f); }
+  m.body.add(tail);
+  m.tail = tail;
+}
+
+export function makeSchoolFish() {
+  const m = shape();
+  m.body.add(ball(0.36, mat(0x3ad8e8, 0x106878, 0.4), 0, 0, 0, 0.75, 0.7, 1.25, 12));
+  m.body.add(ball(0.2, mat(0xe8fbff), 0, 0.15, -0.05, 0.6, 0.6, 1.4, 8));
+  topEyes(m.body, 0.15, 0.17, 0.25, 0.1);
+  tailOf(m, 0x1a9ac8, -0.4, 0.8);
+  return m;
+}
+
+export function makeSeahorse(color = 0xff9a2a, dark = 0xd86a10) {
+  const m = shape();
+  const c = mat(color, dark, 0.15);
+  // curled tail, round belly, long snout: a side view laid flat so it reads from above
+  for (let i = 0; i < 9; i++) { const a = i * 0.62; const rr = 0.42 - i * 0.035; m.body.add(ball(0.17 - i * 0.012, c, -0.15 + Math.cos(a + 2) * rr, 0, -0.6 + Math.sin(a + 2) * rr, 1, 0.8, 1, 8)); }
+  m.body.add(ball(0.36, c, 0.05, 0, -0.1, 0.95, 0.75, 1.2, 14));
+  m.body.add(ball(0.22, mat(0xffe09a), 0.17, 0.1, -0.08, 0.8, 0.7, 1.3, 10));
+  m.body.add(ball(0.27, c, 0, 0.05, 0.42, 1, 0.9, 1, 12));
+  const snout = cyl(0.08, 0.11, 0.42, c, 0.28, 0.05, 0.6, 8); snout.rotation.set(Math.PI / 2, 0, -0.8); m.body.add(snout);
+  for (let i = 0; i < 4; i++) m.body.add(cone(0.08, 0.24, mat(dark), -0.34, 0, 0.45 - i * 0.24, 4).rotateZ(Math.PI / 2));
+  topEyes(m.body, 0.12, 0.24, 0.48, 0.11);
+  return m;
+}
+
+export function makeCrab(color = 0xe8503a) {
+  const m = shape();
+  const c = mat(color);
+  m.body.add(ball(0.62, c, 0, 0, 0, 1.25, 0.6, 0.85, 16));
+  for (const [x, z] of [[-0.35, -0.15], [0.3, -0.25], [0, -0.05]]) m.body.add(ball(0.14, mat(0xff8a6a), x, 0.34, z, 1.2, 0.4, 1, 8));
+  for (const s of [-1, 1]) {
+    m.body.add(cyl(0.06, 0.06, 0.3, c, s * 0.24, 0.38, 0.4, 6));
+    for (let i = 0; i < 3; i++) { const leg = box(0.6, 0.1, 0.11, c, s * 0.9, -0.1, -0.35 + i * 0.28); leg.rotation.y = s * (0.35 - i * 0.3); m.body.add(leg); }
+    const claw = new THREE.Group();
+    claw.position.set(s * 0.78, 0.05, 0.4);
+    claw.add(ball(0.3, c, s * 0.08, 0, 0.22, 0.85, 0.7, 1.1, 12));
+    claw.add(cone(0.12, 0.38, mat(0xffd0b0), s * -0.06, 0.02, 0.6, 6).rotateX(Math.PI / 2));
+    claw.add(cone(0.12, 0.38, mat(0xffd0b0), s * 0.22, 0.02, 0.6, 6).rotateX(Math.PI / 2));
+    m.body.add(claw);
+    m.fins.push(claw);
+  }
+  topEyes(m.body, 0.24, 0.58, 0.42, 0.15);
+  return m;
+}
+
+export function makeSquid(color = 0xff6a9a) {
+  const m = shape();
+  const c = mat(color, 0x80204a, 0.2);
+  m.body.add(cone(0.42, 0.95, c, 0, 0, -0.45, 14).rotateX(-Math.PI / 2));
+  m.body.add(ball(0.42, c, 0, 0, 0.05, 1, 0.8, 1, 14));
+  for (const s of [-1, 1]) m.body.add(cone(0.26, 0.5, c, s * 0.34, 0, -0.62, 4).rotateZ(-s * Math.PI / 2));
+  topEyes(m.body, 0.22, 0.25, 0.2, 0.17);
+  m.tentacles = [];
+  for (let i = 0; i < 6; i++) {
+    const t = new THREE.Group();
+    t.position.set(-0.3 + i * 0.12, -0.05, 0.38);
+    for (let k = 0; k < 4; k++) t.add(ball(0.08 - k * 0.012, c, 0, 0, 0.1 + k * 0.15, 1, 1, 1.7, 6));
+    m.body.add(t);
+    m.tentacles.push(t);
+  }
+  return m;
+}
+
+export function makeRay(color = 0x5a7ac8) {
+  const m = shape();
+  const c = mat(color);
+  m.body.add(ball(0.55, c, 0, 0, 0, 0.9, 0.45, 1.25, 14));
+  for (const s of [-1, 1]) {
+    const wing = new THREE.Group();
+    wing.position.x = s * 0.35;
+    const w = cone(0.62, 1.25, c, s * 0.55, 0, -0.05, 4);
+    w.rotation.z = -s * Math.PI / 2;
+    w.scale.set(0.2, 1, 1);
+    wing.add(w);
+    wing.add(ball(0.12, mat(0xbcd8ff), s * 0.45, 0.14, -0.1, 1, 0.4, 1, 8));
+    m.body.add(wing);
+    m.fins.push(wing);
+  }
+  topEyes(m.body, 0.22, 0.24, 0.42, 0.14);
+  const tail = new THREE.Group(); tail.position.z = -0.65; tail.add(cone(0.08, 1.2, c, 0, 0, -0.55, 6).rotateX(-Math.PI / 2)); m.body.add(tail); m.tail = tail;
+  return m;
+}
+
+export function makeLantern(color = 0x34407a) {
+  const m = shape();
+  const c = mat(color, 0x141c50, 0.5);
+  m.body.add(ball(0.52, c, 0, 0, 0, 1, 0.85, 1.05, 16));
+  m.body.add(box(0.5, 0.08, 0.1, mat(0x100818), 0, -0.02, 0.54));
+  for (let i = 0; i < 5; i++) m.body.add(cone(0.035, 0.12, mat(0xffffff), -0.2 + i * 0.1, 0.07, 0.55, 4));
+  for (const s of [-1, 1]) {
+    m.body.add(ball(0.17, mat(0xfff2a0, 0xffd830, 1), s * 0.24, 0.38, 0.28, 1, 0.9, 1, 10));
+    m.body.add(ball(0.075, mat(0x140a10), s * 0.24, 0.53, 0.33, 1, 1, 1, 8));
+    const f = ball(0.18, c, s * 0.52, -0.05, -0.05, 1, 0.2, 0.8, 8); m.body.add(f); m.fins.push(f);
+  }
+  const stalk = cyl(0.035, 0.035, 0.6, c, 0, 0.6, 0.35, 5); stalk.rotation.x = 0.8; m.body.add(stalk);
+  m.body.add(ball(0.17, mat(0xa8ffe8, 0x40ffc8, 1), 0, 0.82, 0.62, 1, 1, 1, 10));
+  tailOf(m, color, -0.52);
+  return m;
+}
+
+export function makeArmorFish() {
+  const m = shape();
+  m.body.add(ball(0.52, mat(0x3aa878), 0, 0, 0, 0.9, 0.75, 1.15, 14));
+  topEyes(m.body, 0.24, 0.24, 0.42, 0.15);
+  tailOf(m, 0x2a7a58, -0.6, 1.1);
+  const shell = new THREE.Group();
+  shell.add(ball(0.62, mat(0xe8c49a), 0, 0.22, -0.12, 1.05, 0.75, 1, 12));
+  for (let i = -2; i <= 2; i++) { const r = box(0.07, 0.06, 1.15, mat(0xa87a4a), i * 0.22, 0.68 - Math.abs(i) * 0.07, -0.12); r.rotation.y = i * 0.13; shell.add(r); }
+  m.body.add(shell);
+  m.shell = shell;
+  return m;
+}
+
+// ---- the ten rivals ------------------------------------------------------------------------------------------------
+
+function crownOn(g, x, y, z, s = 1) {
+  const gold = mat(0xffcc33, 0xaa7700, 0.5);
+  const c = new THREE.Group();
+  c.add(cyl(0.42, 0.46, 0.26, gold, 0, 0, 0, 14));
+  for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; c.add(cone(0.12, 0.38, gold, Math.cos(a) * 0.34, 0.3, Math.sin(a) * 0.34, 6)); c.add(ball(0.07, mat([0xff4a6a, 0x4ac8ff][i % 2], 0x400020, 0.5), Math.cos(a) * 0.44, 0, Math.sin(a) * 0.44, 1, 1, 1, 6)); }
+  c.position.set(x, y, z); c.scale.setScalar(s);
+  g.add(c);
+}
+
+function ringOfShield() {
+  const m = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 14), new THREE.MeshBasicMaterial({ color: 0x9ff0ff, transparent: true, opacity: 0.28, depthWrite: false, blending: THREE.AdditiveBlending }));
+  m.visible = false;
+  return m;
+}
+
+/** The rival of a reef: { root, body, update(boss, time) }; the octopus also has `tentacles` for its bead instancing. */
+export function makeBoss(kind) {
+  if (kind === 'octo' || kind === 'king') {
+    const o = makeOctopus();
+    if (kind === 'king') { crownOn(o.body, 0, 3.55, 0.1, 1.7); o.root.scale.setScalar(1.15); }
+    const shield = ringOfShield(); shield.position.y = 1.5; shield.scale.setScalar(2.6); o.root.add(shield);
+    o.update = (b, time) => {
+      o.tentacles.forEach((segs, i) => segs.forEach((s, k) => { s.rotation.x = Math.sin(b.t * 2.2 + i * 0.8 + k * 0.6) * 0.25; s.rotation.y = Math.cos(b.t * 1.6 + i + k * 0.5) * 0.2; }));
+      o.root.rotation.y = Math.sin(b.t * 0.7) * 0.15;
+      shield.visible = b.guard;
+      shield.rotation.y = time * 2;
+    };
+    return o;
+  }
+  const root = new THREE.Group();
+  const body = new THREE.Group();
+  root.add(body);
+  const shield = ringOfShield(); shield.position.y = 1; shield.scale.setScalar(2.8); root.add(shield);
+  let update = () => {};
+  const adopt = (m, s, y = 0.6) => { m.root.scale.setScalar(s); m.root.position.y = y; body.add(m.root); return m; };
+  if (kind === 'crab') {
+    const m = adopt(makeCrab(0xd8402a), 2.5);
+    update = (b, time) => { m.fins.forEach((c, i) => { const up = b.guard ? 1 : 0; c.position.set((i ? 1 : -1) * (0.78 - up * 0.35), 0.05 + up * 0.55, 0.4 + up * 0.25 + Math.sin(time * 6 + i * 3) * 0.08); c.scale.setScalar(1 + up * 0.45); }); body.rotation.z = Math.sin(time * 9) * 0.04; };
+  } else if (kind === 'puffer') {
+    const m = makePuffer(); adopt(m, 2.5, 1.6); crownOn(body, 0, 3.8, 0, 1.2);
+    let s = 1;
+    update = (b, time) => { s += ((b.puff || 1) - s) * 0.12; body.scale.setScalar(s); m.tail.rotation.y = Math.sin(time * 8) * 0.5; };
+  } else if (kind === 'horse') {
+    const m = adopt(makeSeahorse(0xffc02a, 0xd07a00), 3.1, 1.2); crownOn(m.body, 0, 0.55, 0.35, 0.5);
+    update = (b, time) => { body.rotation.y = Math.sin(time * 2.4) * 0.22; };
+  } else if (kind === 'eel') {
+    const hole = cyl(1.8, 2.1, 0.5, mat(0x0a1440), 0, 0.15, 0, 20); root.add(hole);
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.85, 0.32, 8, 24), mat(0x6a7ab0)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.42; root.add(rim);
+    const head = new THREE.Group();
+    const skin = mat(0x6ac04a, 0x204a10, 0.3);
+    const segs = [];
+    for (let i = 0; i < 9; i++) { const s = ball(0.85 - i * 0.055, i % 2 ? skin : mat(0x4a9a30, 0x143808, 0.3), 0, 0, 0, 1, 0.9, 1, 12); head.add(s); segs.push(s); }
+    const face = new THREE.Group();
+    face.add(ball(1.05, skin, 0, 0, 0, 1, 0.85, 1.15, 16));
+    topEyes(face, 0.5, 0.65, 0.55, 0.32);
+    face.add(box(0.9, 0.14, 0.2, mat(0x401018), 0, -0.1, 1.15));
+    for (let i = 0; i < 4; i++) face.add(cone(0.08, 0.22, mat(0xffffff), -0.33 + i * 0.22, -0.02, 1.18, 4).rotateX(Math.PI));
+    head.add(face);
+    body.add(head);
+    let rise = 0;
+    update = (b, time) => {
+      rise += ((b.hidden ? 0 : 1) - rise) * 0.14;
+      head.visible = rise > 0.05;
+      head.scale.setScalar(Math.max(0.01, rise));
+      face.position.set(Math.sin(time * 2.2) * 0.6, 1.5, 1.4 * rise);
+      segs.forEach((s, i) => s.position.set(Math.sin(time * 2.2 - (i + 1) * 0.55) * (0.6 + i * 0.05), 1.5 - i * 0.14, 1.4 * rise - (i + 1) * 0.52));
+    };
+  } else if (kind === 'shark') {
+    const skin = mat(0x6a8aa8); const belly = mat(0xe8f0f8);
+    body.position.y = 1;
+    body.add(ball(1.05, skin, 0, 0, -0.2, 1, 0.75, 2.1, 18));
+    body.add(ball(0.9, belly, 0, -0.25, 0.1, 0.95, 0.6, 1.9, 14));
+    body.add(box(3.6, 0.5, 0.8, skin, 0, 0.05, 1.8));
+    for (const s of [-1, 1]) {
+      body.add(ball(0.5, skin, s * 1.85, 0.05, 1.8, 1, 0.55, 1, 12));
+      body.add(ball(0.27, mat(0xffffff), s * 1.9, 0.4, 1.9, 1, 0.9, 1, 10));
+      body.add(ball(0.15, mat(0x101018), s * 1.95, 0.6, 2, 1, 1, 1, 8));
+      const brow = box(0.7, 0.14, 0.18, mat(0x2a3a50), s * 1.8, 0.62, 1.55); brow.rotation.y = -s * 0.45; body.add(brow);
+      const fin = cone(0.55, 1.5, skin, s * 1.35, -0.1, -0.1, 4); fin.rotation.z = -s * Math.PI / 2; fin.rotation.y = s * 0.5; fin.scale.x = 0.25; body.add(fin);
+    }
+    body.add(cone(0.4, 1.3, skin, 0, 1, -0.3, 4).rotateX(-0.6));
+    const tail = new THREE.Group(); tail.position.z = -2.2;
+    for (const s of [-1, 1]) { const f = cone(0.4, 1.3, skin, s * 0.5, 0, -0.6, 4); f.rotation.z = -s * Math.PI / 2; f.rotation.y = s * 0.8; f.scale.x = 0.3; tail.add(f); }
+    body.add(tail);
+    update = (b, time) => { tail.rotation.y = Math.sin(time * (b.charging ? 14 : 5)) * 0.4; body.rotation.y = b.charging ? 0 : Math.sin(time * 0.9) * 0.25; body.rotation.z = b.charging ? Math.sin(time * 20) * 0.08 : 0; };
+  } else if (kind === 'angler') {
+    const m = adopt(makeLantern(0x4a2a6a), 3, 1.2); crownOn(m.body, 0, 0.5, -0.2, 0.4);
+    update = (b, time) => { m.tail.rotation.y = Math.sin(time * 6) * 0.5; body.rotation.y = Math.sin(time * 0.8) * 0.2; };
+  } else if (kind === 'squid') {
+    const m = adopt(makeSquid(0xb04ae0), 3, 1.2); crownOn(m.body, 0, 0.5, -0.15, 0.42);
+    update = (b, time) => { m.tentacles.forEach((t, i) => { t.rotation.y = Math.sin(time * 5 + i) * 0.35; }); const k = 1 + Math.sin(time * 4) * 0.07; m.body.scale.set(k, 1, 2 - k); };
+  } else { // the giant nautilus
+    const shellA = mat(0xfff0d8); const stripe = mat(0xe8783a);
+    body.position.y = 0.5;
+    for (let i = 0; i < 16; i++) { const a = i * 0.48; const rr = 1.5 - i * 0.085; const s = 1.15 - i * 0.065; body.add(ball(s, i % 3 === 0 ? stripe : shellA, Math.sin(a) * rr, 0.7 + i * 0.07, -0.6 - Math.cos(a) * rr * 0.75, 1, 0.9, 1, 14)); }
+    const face = new THREE.Group();
+    face.add(ball(0.9, mat(0xff9ac0), 0, 0.5, 0, 1.15, 0.8, 0.9, 16));
+    topEyes(face, 0.42, 1.05, 0.35, 0.33);
+    for (let i = 0; i < 7; i++) for (let k = 0; k < 3; k++) face.add(ball(0.16 - k * 0.03, mat(0xffb8d0), -0.9 + i * 0.3, 0.3, 0.8 + k * 0.32, 1, 1, 1.5, 6));
+    face.position.z = 1.1;
+    body.add(face);
+    update = (b, time) => { face.position.z += ((b.guard ? -0.1 : 1.35) - face.position.z) * 0.15; face.position.x = Math.sin(time * 2) * 0.15; };
+  }
+  return { root, body, update: (b, time) => { shield.visible = b.guard && kind !== 'shell'; shield.rotation.y = time * 2; update(b, time); } };
 }
