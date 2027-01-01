@@ -41,7 +41,22 @@ export function makeSprites(px, world) {
     if (world === 'snow') { g.fillStyle = '#fff'; g.fillRect(0, 0, s, s * 0.34); for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(s * (0.125 + i * 0.25), s * 0.34, s * 0.13, 0, Math.PI); g.fill(); } g.fillStyle = P.topD; g.fillRect(0, s * 0.28, s, s * 0.025); }
     if (world === 'cave') { g.fillStyle = '#c8f8ff'; g.fillRect(s * 0.3, s * 0.06, s * 0.05, s * 0.08); }
   });
-  const dirt = sprite(px, body);
+  // the ground is not one tile repeated: four variations with layers of stones, soft shade and light
+  const rich = (seed) => sprite(px, (g, s) => {
+    body(g, s);
+    const band = g.createLinearGradient(0, 0, 0, s);
+    band.addColorStop(0, 'rgba(255,225,170,.16)'); band.addColorStop(0.5, 'rgba(255,225,170,0)'); band.addColorStop(1, 'rgba(40,15,0,.2)');
+    g.fillStyle = band; g.fillRect(0, 0, s, s);
+    for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? 'rgba(255,240,210,.18)' : 'rgba(50,25,5,.2)'; g.fillRect(hash(seed * 31 + i) * s, hash(seed * 17 + i * 3) * s, s * 0.028, s * 0.022); }
+    for (let i = 0; i < 1 + (seed % 3); i++) {
+      const x = s * (0.18 + hash(seed * 7 + i) * 0.64), y = s * (0.2 + hash(seed * 11 + i) * 0.62), r = s * (0.07 + hash(seed * 13 + i) * 0.09);
+      g.fillStyle = 'rgba(40,18,0,.35)'; g.beginPath(); g.ellipse(x + r * 0.2, y + r * 0.35, r * 1.15, r * 0.8, 0, 0, TAU); g.fill();
+      const st = g.createRadialGradient(x - r * 0.4, y - r * 0.4, r * 0.1, x, y, r * 1.2); st.addColorStop(0, 'rgba(255,242,220,.95)'); st.addColorStop(1, P.dirtD);
+      g.fillStyle = st; g.beginPath(); g.ellipse(x, y, r, r * 0.74, 0, 0, TAU); g.fill();
+    }
+  });
+  const dirts = [1, 2, 3, 4].map(rich);
+  const dirt = dirts[0];
   const brick = sprite(px, (g, s) => {
     g.fillStyle = P.brick; g.fillRect(0, 0, s, s);
     g.strokeStyle = P.brickD; g.lineWidth = s * 0.06;
@@ -63,7 +78,7 @@ export function makeSprites(px, world) {
     g.strokeStyle = '#6e5a3c'; g.lineWidth = s * 0.07; g.stroke();
     g.fillStyle = '#6e5a3c'; for (const [x, y] of [[0.14, 0.14], [0.86, 0.14], [0.14, 0.86], [0.86, 0.86]]) { g.beginPath(); g.arc(s * x, s * y, s * 0.05, 0, TAU); g.fill(); }
   });
-  return { top, dirt, brick, q, used };
+  return { top, dirt, dirts, brick, q, used };
 }
 
 // ---------- backgrounds ----------
@@ -451,5 +466,36 @@ export function drawCastle(g, P, s, x, groundY, t) {
   slab([[x + s * 1.0, groundY - bh * 0.72], [x + s * 0.9, groundY - bh * 0.72 - s * 0.3], [x + bw - s * 0.9, groundY - bh * 0.72 - s * 0.3], [x + bw - s * 1.0, groundY - bh * 0.72]], '#f0c040');
   g.fillStyle = '#3a2a2a'; g.fillRect(x + bw / 2 - s * 0.42, groundY - s * 1.45, s * 0.84, s * 1.45);
   g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(x + bw / 2, groundY - bh * 0.72 - s * 0.75 + Math.sin(t * 2) * s * 0.06, s * 0.32, 0, TAU); g.fill();
+  g.restore();
+}
+
+/** Low warm sun, slanting rays, drifting clouds and haze over the whole picture (the cave has only the haze). */
+export function drawMood(g, world, W, H, camX, gy, t) {
+  g.save();
+  if (world !== 'cave') {
+    for (let i = 0; i < 4; i++) {
+      const x = (((i * 0.31 + t * 0.008 - camX * 0.004) % 1.3 + 1.3) % 1.3 - 0.15) * W;
+      const y = H * (0.07 + (i % 3) * 0.07);
+      const r = W * (0.1 + (i % 2) * 0.05);
+      for (const [dx, dy, k] of [[0, 0, 1], [0.8, 0.15, 0.7], [-0.8, 0.18, 0.65], [0.15, -0.35, 0.65]]) {
+        const c = g.createRadialGradient(x + dx * r, y + dy * r, 0, x + dx * r, y + dy * r, r * k);
+        c.addColorStop(0, 'rgba(255,246,232,.5)'); c.addColorStop(1, 'rgba(255,246,232,0)');
+        g.fillStyle = c; g.fillRect(x + dx * r - r, y + dy * r - r, r * 2, r * 2);
+      }
+    }
+    g.globalCompositeOperation = 'lighter';
+    const sun = g.createRadialGradient(W * 0.88, H * 0.16, 0, W * 0.88, H * 0.16, Math.max(W, H) * 0.65);
+    sun.addColorStop(0, 'rgba(255,214,140,.5)'); sun.addColorStop(0.12, 'rgba(255,180,100,.2)'); sun.addColorStop(1, 'rgba(255,160,90,0)');
+    g.fillStyle = sun; g.fillRect(0, 0, W, H);
+    g.fillStyle = 'rgba(255,214,150,.06)';
+    for (let i = 0; i < 5; i++) {
+      const a = 1.75 + i * 0.26 + Math.sin(t * 0.25 + i) * 0.04, R = Math.max(W, H);
+      g.beginPath(); g.moveTo(W * 0.88, H * 0.16); g.lineTo(W * 0.88 + Math.cos(a) * R, H * 0.16 + Math.sin(a) * R); g.lineTo(W * 0.88 + Math.cos(a + 0.09) * R, H * 0.16 + Math.sin(a + 0.09) * R); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+  }
+  const haze = g.createLinearGradient(0, gy - H * 0.22, 0, gy);
+  haze.addColorStop(0, 'rgba(255,226,196,0)'); haze.addColorStop(1, world === 'cave' ? 'rgba(150,130,230,.22)' : 'rgba(255,226,196,.34)');
+  g.fillStyle = haze; g.fillRect(0, gy - H * 0.22, W, H * 0.22);
   g.restore();
 }

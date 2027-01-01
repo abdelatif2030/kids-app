@@ -8,7 +8,7 @@ import { h, css, makeI18n, clamp } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
 const HOP_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 2, bump: 3, lap: 1, win: 2, lose: 2 };
-import { PAL, makeSprites, drawBackground, drawWater, drawTuft, loadViews, bgVariant, drawHero, drawBug, drawMushroom, drawCoin, drawPipe, drawFlag, drawCastle, drawLandmark } from './art.js';
+import { PAL, makeSprites, drawBackground, drawMood, drawWater, drawTuft, loadViews, bgVariant, drawHero, drawBug, drawMushroom, drawCoin, drawPipe, drawFlag, drawCastle, drawLandmark } from './art.js';
 
 const S = {
   title: ['نطّات النيل', 'Nile Hops'], sub: ['اختار المستوى', 'Pick a level'], exit: ['خروج', 'Exit'], menu: ['المستويات', 'Levels'],
@@ -291,7 +291,7 @@ class Game {
     if (!w) return;
     const vw = W / ts; const vh = H / ts;
     const camX = inMenu ? (this.menuT * 1.6) % Math.max(1, w.len - vw - 2) : this.cam.x;
-    const camY = w.H + (this.portrait ? 4.2 : 1.4) - vh; // the ground sits above the thumb buttons, so they never cover the hero
+    const camY = w.H + (this.portrait ? 3.4 : 1.4) - vh; // the ground sits above the thumb buttons, so they never cover the hero
     const sx = (x) => Math.round((x - camX) * ts); const sy = (y) => Math.round((y - camY) * ts);
     const world = w.world; const P = PAL[world];
     if (inMenu) this._sprites(world);
@@ -301,6 +301,7 @@ class Game {
     const x0 = Math.max(0, Math.floor(camX) - 1); const x1 = Math.min(w.len - 1, Math.ceil(camX + vw) + 1);
     const y0 = Math.max(0, Math.floor(camY)); const y1 = Math.min(w.H - 1, Math.ceil(camY + vh));
     const solid = (c) => c === '#' || c === 'B' || c === '?' || c === 'U' || c === 'P';
+    drawMood(g, world, W, H, camX, gy, this.clock);
     drawWater(g, world, W, H, camX * ts, ts, gy + ts * 0.6, this.clock); // what a pit opens onto
     // end of the level: castle and flag
     drawCastle(g, P, ts, sx(w.flagX + 1.7), sy(12), this.clock);
@@ -312,7 +313,7 @@ class Game {
         const c = grid[ty][tx];
         if (c === ' ' || c === 'F') continue;
         let bx = sx(tx); let by = sy(ty);
-        if (c === '#') { const above = ty > 0 ? grid[ty - 1][tx] : ' '; g.drawImage(solid(above) ? sp.dirt : sp.top, bx, by, T, T); }
+        if (c === '#') { const above = ty > 0 ? grid[ty - 1][tx] : ' '; g.drawImage(solid(above) ? sp.dirts[(tx * 5 + ty * 3) % 4] : sp.top, bx, by, T, T); }
         else if (c === 'B' || c === '?' || c === 'U') { const bump = this.bumps.get(`${tx},${ty}`); if (bump !== undefined) by -= Math.sin(((this.clock - bump) / 0.25) * Math.PI) * ts * 0.3; g.drawImage(c === 'B' ? sp.brick : c === '?' ? sp.q : sp.used, bx, by, T, T); }
         else if (c === 'c') drawCoin(g, bx + ts / 2, by + ts / 2, ts, this.clock, tx * 0.7);
         else if (c === 'P') { if (tx > 0 && grid[ty][tx - 1] === 'P') continue; drawPipe(g, P, bx, by, ts, !(ty > 0 && grid[ty - 1][tx] === 'P')); }
@@ -321,7 +322,7 @@ class Game {
     // little grass tufts and flowers along the walking surface
     for (let tx = x0; tx <= x1; tx++) for (let ty = y0; ty <= y1; ty++) if (grid[ty][tx] === '#' && ty > 0 && !solid(grid[ty - 1][tx])) drawTuft(g, P, world, sx(tx), sy(ty), ts, tx * 7 + ty);
     // earth under the level
-    for (let tx = x0; tx <= x1; tx++) if (grid[w.H - 1][tx] === '#') for (let by = sy(w.H); by < H; by += T - 1) g.drawImage(sp.dirt, sx(tx), by, T, T);
+    for (let tx = x0; tx <= x1; tx++) if (grid[w.H - 1][tx] === '#') for (let by = sy(w.H); by < H; by += T - 1) g.drawImage(sp.dirts[Math.abs(tx * 7 + Math.round((by - sy(w.H)) / T) * 3) % 4], sx(tx), by, T, T);
     // the earth gets darker the deeper it goes
     const shade = g.createLinearGradient(0, gy + ts * 0.5, 0, H); shade.addColorStop(0, 'rgba(50,20,0,0)'); shade.addColorStop(1, 'rgba(50,20,0,.45)');
     g.fillStyle = shade; g.fillRect(0, gy + ts * 0.5, W, H - gy - ts * 0.5);

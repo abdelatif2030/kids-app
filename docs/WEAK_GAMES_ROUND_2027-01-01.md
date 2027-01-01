@@ -41,7 +41,7 @@ fizz_runner.
 - [x] honey_farm
 - [x] mars_farm
 - [x] gummy_squad
-- [ ] hop_world
+- [x] hop_world
 - [ ] sky_ace
 - [ ] zombie_rooftop
 - [ ] samurai
