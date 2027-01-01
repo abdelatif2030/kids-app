@@ -17,3 +17,8 @@ Search form: "one Claude prompt built this ... game PromptBase", "Claude make a 
 | gYprJKS7ScA kaiju | 5 stages, 3 sizes, boss, combos, stars | hungry_frog |
 | MqyUqkLb2Rg rolling ball | grow through waves to a giant boss | nile_roll |
 | AEmeuqkX7HA train surfer | sky trains, runaways, a chasing squall | runners, cloud_dash |
+
+## Graphics words from the strong prompt videos (owner: looks matter most)
+Use on every game: soft shadow maps, PBR materials with low roughness on paint and water, HDRI/sky reflections, normal maps, ACES tone mapping, bloom, emissive lights, particles, instancing for detail, atmospheric haze, depth of field, motion blur for speed, squash and stretch.
+Shared code that already does much of it: game_src/cozy_kit/cine.js (makeSun, envFromSky, makeCine), surfaces.js, scenery.js.
+Sources: pyezeGNTX6I, NclEDNYE7rw, oIGy2croA4c, fogWbv6EyFg, ZFPqws6XR9E, XpHLI1iLy78, 7Fo0Avv1wXg, MA63UEdcnFI.

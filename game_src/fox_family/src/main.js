@@ -7,7 +7,8 @@ import { grade, sky } from '../../cozy_kit/scenery.js';
 import { placeOf, makeLandmark, makeSide, makeGarland, makeAir, makeSparks } from './places.js';
 import { bakeStatic, mergeRigid } from '../../cozy_kit/merge_static.js';
 import * as THREE from 'three';
-import { Trip, LEVELS, COLS, normalizeSave } from './sim.js';
+import { Trip, LEVELS, COLS, normalizeSave, HEROES } from './sim.js';
+import { makeCine, makeSun, envFromSky } from '../../cozy_kit/cine.js';
 import { mat, makeFox, animateFox, makeVehicle, makeTrain, makeLog, makeBerry, makeDen, laneTexture } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
@@ -19,6 +20,43 @@ import { calmShake } from '../../cozy_kit/motion.js';
 const FOX_CLIPS = { go: 1, bump: 2, near: 1, win: 1 };
 
 const C = 1.2; // one square
+let beam = null;
+/** At night every vehicle throws a warm pool of light ahead of it (the model drives along +x). */
+function headlights(night, car) {
+  if (!night) return car;
+  if (!beam) {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 64;
+    const g = c.getContext('2d'), grad = g.createRadialGradient(14, 32, 4, 40, 32, 88);
+    grad.addColorStop(0, 'rgba(255,240,180,.95)'); grad.addColorStop(1, 'rgba(255,220,130,0)');
+    g.fillStyle = grad;
+    g.beginPath(); g.moveTo(0, 24); g.lineTo(128, 2); g.lineTo(128, 62); g.lineTo(0, 40); g.fill();
+    beam = { geo: new THREE.PlaneGeometry(2.6, 1.2), mat: new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }) };
+  }
+  const m = new THREE.Mesh(beam.geo, beam.mat);
+  m.rotation.x = -Math.PI / 2;
+  m.position.set(2.1, 0.06, 0);
+  car.add(m);
+  return car;
+}
+
+/** Soft ripples for the rivers, as a normal map drawn in code. */
+function wavesNormal() {
+  const n = 128, c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d'), img = g.createImageData(n, n), k = (Math.PI * 2) / n;
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+    const dx = Math.cos(k * (3 * x + y)) * 0.55 + Math.cos(k * (7 * x - 4 * y)) * 0.35;
+    const dy = Math.cos(k * (2 * y - x)) * 0.5 + Math.cos(k * (5 * y + 6 * x)) * 0.35;
+    const i = (y * n + x) * 4;
+    img.data[i] = 128 + dx * 90; img.data[i + 1] = 128 + dy * 90; img.data[i + 2] = 255; img.data[i + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(10, 1);
+  return t;
+}
 const lowEnd = () => (navigator.deviceMemory ?? 4) <= 3 || (navigator.hardwareConcurrency ?? 4) <= 4;
 const webglOk = () => {
   try {
@@ -67,7 +105,11 @@ class Game {
     this.renderer.setPixelRatio(this.pr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.root.prepend(this.renderer.domElement);
+    // the shared «film» pass: soft glow, filmic colours, a gentle vignette
+    this.cine = makeCine(this.renderer, { lite: this.quality.low, strength: 0.32, threshold: 1.2, exposure: 1.08, saturation: 1.2, vignette: 0.24, rays: 0 });
     this.layer = h('div', { class: 'fx-layer' });
     this.root.append(this.layer);
     this.camera = new THREE.PerspectiveCamera(48, 1, 0.5, 200);
@@ -110,6 +152,7 @@ class Game {
     this._unit();
     if (!this.renderer) return;
     this.renderer.setSize(this.cw, this.ch, false);
+    this.cine?.setSize?.(this.cw * this.pr, this.ch * this.pr);
     this.camera.aspect = this.cw / this.ch;
     this.camera.fov = this.cw < this.ch ? 62 : 46;
     this.camera.updateProjectionMatrix();
@@ -146,6 +189,41 @@ class Game {
     }
   }
 
+  /** Depth on the flat board: grass tufts and pebbles on the meadows, bright kerbs beside the roads, glints on water. */
+  _dress(s, place) {
+    const rnd = (n) => { const v = Math.sin(n * 91.7) * 43758.5453; return v - Math.floor(v); };
+    const green = !(place.desert || place.key === 'sinai');
+    const grassRows = this.trip.rows.filter((w) => w.type === 'grass' || w.type === 'den').map((w) => w.r).concat([-1, -2, -3]);
+    const many = (geo, material, per, y, sy, seed) => {
+      const m = new THREE.InstancedMesh(geo, material, grassRows.length * per);
+      const o = new THREE.Object3D();
+      let n = 0;
+      for (const r of grassRows) for (let k = 0; k < per; k++, n++) {
+        o.position.set((rnd(n + seed) - 0.5) * 13 * C, y, -r * C + (rnd(n + seed + 7) - 0.5) * C * 0.86);
+        o.rotation.set((rnd(n + 3) - 0.5) * 0.4, rnd(n + 5) * 6.3, (rnd(n + 9) - 0.5) * 0.4);
+        o.scale.set(1, sy * (0.6 + rnd(n + seed + 11) * 0.8), 1);
+        o.updateMatrix();
+        m.setMatrixAt(n, o.matrix);
+      }
+      s.add(m);
+    };
+    const blade = new THREE.ConeGeometry(0.045, 0.24, 4);
+    const tint = new THREE.Color(place.ground[0]).multiplyScalar(green ? 0.8 : 0.72);
+    many(blade, new THREE.MeshLambertMaterial({ color: tint }), green ? 44 : 14, 0.1, 1, 1);
+    many(blade, new THREE.MeshLambertMaterial({ color: new THREE.Color(place.ground[0]).lerp(new THREE.Color(0xfff2a0), 0.3) }), green ? 22 : 8, 0.09, 0.8, 400);
+    many(new THREE.DodecahedronGeometry(0.085), new THREE.MeshLambertMaterial({ color: 0xcfc6b4 }), 5, 0.04, 0.7, 900);
+    const kerb = new THREE.BoxGeometry(34, 0.09, 0.11), white = new THREE.MeshLambertMaterial({ color: 0xf2efe6 });
+    const glint = new THREE.MeshBasicMaterial({ color: 0xe8fbff, transparent: true, opacity: 0.75 });
+    const dash = new THREE.BoxGeometry(0.55, 0.012, 0.05);
+    this.glints = [];
+    for (const w of this.trip.rows) {
+      if (w.type === 'road') for (const side of [-1, 1]) { const m = new THREE.Mesh(kerb, white); m.position.set(0, 0.03, -w.r * C + side * (C / 2 - 0.05)); s.add(m); }
+      if (w.type === 'river' || w.type === 'lily') for (let k = 0; k < 9; k++) { const m = new THREE.Mesh(dash, glint); m.position.set((rnd(w.r * 13 + k) - 0.5) * 13 * C, -0.13, -w.r * C + (rnd(w.r * 7 + k) - 0.5) * C * 0.8); s.add(m); this.glints.push({ m, k: w.r + k, dir: w.dir || 1 }); }
+    }
+    // everything that stands up throws and takes the soft shadow
+    s.traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.material && !o.material.isShaderMaterial && !o.material.transparent) { o.receiveShadow = true; o.castShadow = !(o.geometry.parameters?.width >= 20) && o.geometry.type !== 'PlaneGeometry'; } });
+  }
+
   _build(i) {
     if (this.scene) this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
     this.levelIndex = i;
@@ -158,10 +236,8 @@ class Game {
     s.background = new THREE.Color(place.sky[1]);
     s.fog = new THREE.Fog(new THREE.Color(place.sky[1]), 32, 78);
     s.add(sky({ top: place.sky[0], horizon: place.sky[1], clouds: place.night ? 0.12 : 0.55, stars: place.night ? 260 : 0, radius: 150 }));
-    s.add(new THREE.HemisphereLight(place.night ? 0xb8c8ff : 0xfffbf0, place.night ? 0x4a3a58 : 0x7a7a5a, place.night ? 1.55 : 1.9));
-    const sun = new THREE.DirectionalLight(place.night ? 0xc8d0ff : 0xfff2d8, place.night ? 0.8 : 1.4);
-    sun.position.set(-8, 20, 6);
-    s.add(sun);
+    s.add(new THREE.HemisphereLight(place.night ? 0xa8bcff : 0xdcefff, place.night ? 0x3a2a4a : 0x8a7a4a, place.night ? 1.15 : 1.15));
+    const sun = (this.sun = makeSun(s, { sun: place.night ? 0xb8c4ff : 0xffe6b8, sunPower: place.night ? 1.1 : 2.3, sunDir: [-0.55, 0.75, 0.38] }, { lite: this.quality.low, span: 16 }));
     this.gradeEl?.remove();
     this.gradeEl = grade(this.renderer.domElement, { edge: place.night ? 'rgba(6,6,30,.35)' : 'rgba(40,30,5,.14)' });
     const tex = {};
@@ -172,7 +248,10 @@ class Game {
     this.trip.rows.forEach((row) => {
       const key = row.type === 'den' ? 'grass' : row.type;
       if (!tex[key]) { tex[key] = laneTexture(key, lv.season, place); tex[key].wrapS = THREE.RepeatWrapping; tex[key].repeat.set(5, 1); }
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(34, row.type === 'river' || row.type === 'lily' ? 0.1 : 0.3, C), new THREE.MeshLambertMaterial({ map: tex[key] }));
+      const wet = row.type === 'river' || row.type === 'lily';
+      const skin = wet ? new THREE.MeshStandardMaterial({ map: tex[key], roughness: 0.12, metalness: 0.3, normalMap: (this.waves = this.waves || wavesNormal()), normalScale: new THREE.Vector2(0.7, 0.7) })
+        : row.type === 'road' ? new THREE.MeshStandardMaterial({ map: tex[key], roughness: 0.62, metalness: 0.05 }) : new THREE.MeshLambertMaterial({ map: tex[key] });
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(34, wet ? 0.1 : 0.3, C), skin);
       strip.position.set(0, row.type === 'river' || row.type === 'lily' ? -0.2 : -0.15, -row.r * C);
       s.add(strip);
       // the things of this place stand beside the grass rows (never on a road or in the water)
@@ -194,7 +273,7 @@ class Game {
           if (garland) { this.lastGarland = row.r; garland.position.z = -row.r * C - C * 0.42; s.add(garland); }
         }
       }
-      if (row.type === 'road') row.items.forEach((it, k) => { const m = makeVehicle(it.kind, it.kind === 'tractor' ? 0x2f9a3a : it.kind === 'truck' ? [0xd83a3a, 0x8ac0e8, 0x3a6ad8][(row.r + k) % 3] : CAR_COLORS[(row.r + k) % CAR_COLORS.length]); m.rotation.y = row.dir > 0 ? 0 : Math.PI; s.add(m); this.vehicleModels.push({ m, it, row }); });
+      if (row.type === 'road') row.items.forEach((it, k) => { const m = headlights(place.night, makeVehicle(it.kind, it.kind === 'tractor' ? 0x2f9a3a : it.kind === 'truck' ? [0xd83a3a, 0x8ac0e8, 0x3a6ad8][(row.r + k) % 3] : CAR_COLORS[(row.r + k) % CAR_COLORS.length])); m.rotation.y = row.dir > 0 ? 0 : Math.PI; s.add(m); this.vehicleModels.push({ m, it, row }); });
       if (row.type === 'river' || row.type === 'lily') row.items.forEach((it) => { const m = makeLog(it.len * C, it.kind); s.add(m); this.platformModels.push({ m, it, row }); });
       if (row.type === 'rail') {
         const tr = makeTrain();
@@ -216,6 +295,12 @@ class Game {
       }
     });
     this._meadow(s, place, tex);
+    this._dress(s, place);
+    // glossy paint, water and eyes mirror this place's own sky
+    this.envRT?.dispose();
+    this.envRT = envFromSky(this.renderer, { top: place.sky[0], horizon: place.sky[1], sunDir: [-0.55, 0.75, 0.38], sun: 0xfff0c0 }, place.ground[0]);
+    s.environment = this.envRT.texture;
+    s.environmentIntensity = place.night ? 0.45 : 0.6;
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshLambertMaterial({ color: place.ground[1] }));
     ground.rotation.x = -Math.PI / 2;
     ground.position.set(0, -0.31, 20 - C / 2);
@@ -230,8 +315,8 @@ class Game {
     den.position.set(0, 0, -this.trip.den * C - 0.4);
     s.add(den);
     this.berryModels = this.trip.berries.map((b) => { const m = makeBerry(); m.position.set(b.x * C, 0, -b.r * C); s.add(m); return m; });
-    this.cubModels = this.trip.cubs.map((c) => { const m = makeFox(true); m.root.position.set(c.x * C, 0, -c.r * C); s.add(m.root); m.call = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mat(0xffd23a, 0xffaa00, 0.6)); m.call.position.y = 1.2; m.root.add(m.call); return m; });
-    this.fox = makeFox(false); this.restT = 1;
+    this.cubModels = this.trip.cubs.map((c) => { const m = makeFox(true, this.save.hero); m.root.position.set(c.x * C, 0, -c.r * C); s.add(m.root); m.call = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), mat(0xffd23a, 0xffaa00, 0.6)); m.call.position.y = 1.2; m.root.add(m.call); return m; });
+    this.fox = makeFox(false, this.save.hero); this.restT = 1;
     s.add(this.fox.root);
     this.shadow = new THREE.Mesh(new THREE.CircleGeometry(0.55, 20), new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25, depthWrite: false }));
     this.shadow.rotation.x = -Math.PI / 2;
@@ -379,12 +464,20 @@ class Game {
       h('button', { class: 'fx-round', style: this._topLeft(), 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
       h('div', { class: 'fx-dim', style: 'background:rgba(30,40,50,.3)' },
         h('div', { class: 'fx-card fx-menu' },
-          h('h2', {}, '🦊 ', t('title')),
+          h('h2', { style: 'margin-top:calc(var(--u)*11)' }, '🦊 ', t('title')),
+          h('div', { style: 'display:flex;gap:calc(var(--u)*1.6);justify-content:center;flex-wrap:wrap' }, HEROES.map((x) => {
+            const open = this.save.berries >= x.need;
+            return h('button', {
+              class: 'fx-cbtn alt', 'aria-label': name(x), style: `padding:calc(var(--u)*1) calc(var(--u)*2.4);font-size:calc(var(--u)*5);${this.save.hero === x.id ? 'background:#ffd23a' : ''}${open ? '' : 'opacity:.65'}`,
+              onclick: () => { if (!open) { this.sound.play('no'); this.toast(`🍓 ${num(x.need)}  ${name(x)}`); return; } this.save.hero = x.id; this._saveNow(); this.showMenu(); },
+            }, x.icon, open ? '' : h('small', { style: 'font-size:calc(var(--u)*3)' }, ` 🍓${num(x.need)}`));
+          })),
           h('div', { class: 'fx-places' }, nodes),
           h('button', { class: 'fx-cbtn', onclick: () => this.startLevel(Math.min(this.save.unlocked, LEVELS.length) - 1) }, '▶ ', t('play')))),
       this._toastEl(),
       h('div', { style: 'position:absolute;top:max(calc(var(--u)*2.4),env(safe-area-inset-top));inset-inline-end:calc(var(--u)*3);z-index:5' }, this._mute()),
     );
+    this.powerTags = [];
     this.layer.querySelector('.fx-place.next')?.scrollIntoView({ block: 'nearest' });
   }
 
@@ -435,6 +528,11 @@ class Game {
       this._toastEl(),
     );
     this._hc = {};
+    this.powerTags = tr.powers.map((p) => {
+      const g = h('div', { style: 'position:absolute;transform:translate(-50%,-50%);font-size:calc(var(--u)*8);pointer-events:none;filter:drop-shadow(0 0 6px #fff)' }, p.kind === 'shield' ? '🛡️' : '🚦');
+      this.layer.append(g);
+      return g;
+    });
   }
 
   pause() {
@@ -500,7 +598,9 @@ class Game {
       switch (e.type) {
         case 'hop': this.sound.play('hop'); break;
         case 'plop': this.sound.play('plop'); break;
-        case 'berry': this.sound.play('berry', e.n); this.sparks.burst('star', tr.fox.x * C, 0.8, -tr.fox.r * C, 9, [0xffe04a, 0xffffff, 0xff8a3a]); break;
+        case 'power': this.sound.play('cub'); this.toast(t(e.kind === 'shield' ? 'shield' : 'red'), 2.4); break;
+        case 'saved': this.sound.play('star', 1); this.toast(t('saved'), 1.6); break;
+        case 'berry': this._pop(`+${num(1)} 🍓`, tr.fox.x, tr.fox.r); this.sound.play('berry', e.n); this.sparks.burst('star', tr.fox.x * C, 0.8, -tr.fox.r * C, 9, [0xffe04a, 0xffffff, 0xff8a3a]); break;
         case 'cub': this.sound.play('cub'); this.toast(t('cub'), 1.6); this.sparks.burst('heart', tr.fox.x * C, 1.0, -tr.fox.r * C, 12, [0xff4a7a, 0xff9ac0, 0xffd23a]); break;
         case 'stop': if (Math.abs(e.r - tr.fox.r) < 4) this.sound.play('stop'); break;
         case 'bump':
@@ -541,6 +641,16 @@ class Game {
       t2.lights.forEach((l, k) => { l.material.emissiveIntensity = st.state !== 'wait' && Math.floor(time * 4 + k) % 2 ? 1 : 0; });
     }
     tr.berries.forEach((b, k) => { const m = this.berryModels[k]; if (b.taken) { m.scale.multiplyScalar(0.85); if (m.scale.x < 0.05) m.visible = false; m.position.y += dt * 2; } else { m.rotation.y = time * 1.5; m.position.y = Math.abs(Math.sin(time * 3 + k)) * 0.1; } });
+    (this.powerTags || []).forEach((g, k) => {
+      const p = tr.powers[k];
+      const v = new THREE.Vector3(p.x * C, 0.9, -p.r * C).project(this.camera);
+      g.style.display = p.taken || v.z > 1 || Math.abs(v.y) > 1.05 ? 'none' : 'block';
+      g.style.left = `${(v.x * 0.5 + 0.5) * this.cw}px`;
+      g.style.top = `${(-v.y * 0.5 + 0.5) * this.ch}px`;
+    });
+    if (this.waves) { this.waves.offset.x = time * 0.035; this.waves.offset.y = Math.sin(time * 0.7) * 0.06; }
+    for (const g of this.glints || []) { g.m.position.x += g.dir * dt * 0.5; if (Math.abs(g.m.position.x) > 7 * C) g.m.position.x *= -0.98; g.m.scale.x = 0.5 + 0.5 * Math.abs(Math.sin(time * 2 + g.k)); }
+    this.fox.root.traverse((o) => { o.visible = tr.safeT > 0 ? Math.floor(time * 12) % 2 === 0 || !o.isMesh : true; });
     tr.cubs.forEach((c, k) => {
       const m = this.cubModels[k];
       const px = c.x * C; const pz = -c.r * C;
@@ -588,7 +698,7 @@ class Game {
     const want = new THREE.Vector3(x * 0.45, portrait ? 12.6 : 8.5, z + (portrait ? 7.6 : 6.5));
     if (!this.cam) this.cam = want.clone();
     this.cam.lerp(want, Math.min(1, dt * 4));
-    const look = new THREE.Vector3(this.cam.x, 0, this.cam.z - (portrait ? 7.6 : 6.5) - (portrait ? 2.6 : 1.6));
+    const look = new THREE.Vector3(this.cam.x, 0, this.cam.z - (portrait ? 7.6 : 6.5) - (portrait ? 4.2 : 2.2));
     let eye = this.cam;
     if (this.intro > 0) {
       const lz = -tr.den * C - 8;
@@ -610,7 +720,8 @@ class Game {
     if (!this.trip) return;
     if (this.mode === 'play' && !this.paused) this._playFrame(dt, time);
     else if (this.mode !== 'play') { this.trip._traffic(dt); this.trip.events = []; this._sync(dt, time); }
-    this.renderer.render(this.scene, this.camera);
+    this.sun?.follow(this.camera.position.x, this.camera.position.z - 9);
+    this.cine.render(this.scene, this.camera, { time: performance.now() / 1000 });
   }
 
   _adapt(dt) {

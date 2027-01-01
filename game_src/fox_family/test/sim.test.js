@@ -6,7 +6,7 @@ import { Trip, LEVELS, COLS, normalizeSave } from '../src/sim.js';
 function safe(trip, r, x, secs = 0.7) {
   const row = trip.row(r);
   if (row.type === 'road') return row.items.every((it) => { const dx = (x - it.x) * row.dir; if (it.stop && it.v < 0.6) return Math.abs(dx) > it.len / 2 + 0.2; return dx < -(it.len / 2 + 0.6) || dx > it.len / 2 + 0.4 + it.v * secs; });
-  if (row.type === 'river' || row.type === 'lily') return row.items.some((it) => Math.abs(x + (row.dir || 0) * (row.speed || 0) * 0.16 - it.x) < it.len / 2 - 0.1);
+  if (row.type === 'river' || row.type === 'lily') return row.items.some((it) => Math.abs(x - (it.x + (row.dir || 0) * (row.speed || 0) * 0.16)) < it.len / 2 - 0.1);
   if (row.type === 'rail') return row.train.state === 'wait' && row.train.t > 1.2;
   return true;
 }
@@ -20,6 +20,8 @@ function think(trip) {
   const goal = goals.find((g) => g.r >= f.r) ?? goals[0] ?? { r: trip.den, x: 0 };
   const row = trip.row(f.r);
   const danger = !safe(trip, f.r, f.x, 0.5);
+  // riding a log near the edge: step back toward the middle, like a player would
+  if (row.type === 'river' && Math.abs(f.x) > 2.6 && safe(trip, f.r, f.x + (f.x > 0 ? -1 : 1))) { trip.hop(f.x > 0 ? 'left' : 'right'); return; }
   if (goal.r === f.r) {
     if (goal.x !== x && !(row.type === 'river')) trip.hop(goal.x > x ? 'right' : 'left');
     return;
@@ -33,6 +35,9 @@ function think(trip) {
     const pad = nrow.items.reduce((a, b) => (Math.abs(b.x - x) < Math.abs(a.x - x) ? b : a));
     if (pad.x !== x) { trip.hop(pad.x > x ? 'right' : 'left'); return; }
   }
+  // waiting on the grass for ages: try another column, like a player would
+  trip.waits = (trip.waits || 0) + 1;
+  if (row.type === 'grass' && trip.waits % 90 === 0) { trip.hop(f.x >= 2 ? 'left' : 'right'); return; }
   // in danger where we stand: step back
   if (danger) {
     const back = f.r + (dir === 'up' ? -1 : 1);
@@ -145,4 +150,17 @@ test('damaged saves load safely', () => {
 test('2026-12-18: twelve places of Egypt, the later ones are longer than level 4 and well formed', () => {
   assert.equal(LEVELS.length, 12);
   for (const lv of LEVELS.slice(6)) { assert.ok(lv.lanes.length > LEVELS[3].lanes.length); assert.ok(lv.lanes.startsWith('g') && lv.lanes.endsWith('d')); assert.ok(/^[grwltd]+$/.test(lv.lanes)); }
+});
+
+test('a shield takes one car bump and a red light stops the traffic', () => {
+  const trip = new Trip({ level: 5, seed: 2 });
+  assert.ok(trip.powers.length === 4);
+  trip.shield = true;
+  trip._bump('car');
+  assert.equal(trip.bumps, 0);
+  assert.equal(trip.shield, false);
+  trip.safeT = 0;
+  trip.redT = 6;
+  for (let i = 0; i < 90; i++) trip.step(1 / 30);
+  for (const row of trip.rows) if (row.type === 'road') for (const it of row.items) assert.ok(it.v < 0.2);
 });

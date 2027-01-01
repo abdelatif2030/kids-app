@@ -10,6 +10,7 @@ const S = {
   restart: ['من الأول', 'Restart'],
   goal: ['اوصل البيت بأمان', 'Hop home safely'],
   how: ['دوس على الأسهم أو اسحب عشان تنط', 'Tap the arrows or swipe to hop'],
+  shield: ['🛡️ درع: العربية الجاية مش هتخبطك', '🛡️ Shield: the next car cannot bump you'], red: ['🚦 إشارة حمرا: كل العربيات وقفت', '🚦 Red light: all traffic stops'], saved: ['الدرع حماك!', 'The shield saved you!'],
   cub: ['لقيت عيّل! بيمشي وراك 🦊', 'Found a cub! It follows you 🦊'],
   splash: ['طرطشة!', 'SPLASH!'],
   bump: ['خبطة!', 'BUMP!'],

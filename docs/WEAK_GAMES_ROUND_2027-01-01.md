@@ -23,7 +23,7 @@ fizz_runner.
 - [x] carnival_race (cars)
 - [x] sky_jumper
 - [x] golden_tail
-- [ ] fox_family
+- [x] fox_family
 - [ ] hungry_frog
 - [x] chomp_maze
 - [x] tomb_puzzle

@@ -37,11 +37,12 @@ export function cone(r, h, m, x = 0, y = 0, z = 0, seg = 10) {
 }
 
 /** A fox (facing -z, the way she hops) on four jointed legs; `cub` makes a small one. Move it with animateFox(). */
-export function makeFox(cub = false) {
+export function makeFox(cub = false, hero = 'fox') {
   const root = new THREE.Group();
   const body = new THREE.Group();
   root.add(body);
-  const fur = furMat(0xf5761f); const furDark = furMat(0xd8590f); const white = furMat(0xfff3e2); const sock = furMat(0x4a2a1a);
+  const C0 = { fox: [0xf5761f, 0xd8590f, 0x4a2a1a], rabbit: [0xcfc2d8, 0xa99cb8, 0x8d809c], snow: [0xeaf4ff, 0xb9d2ec, 0x7f9cc0], gold: [0xffc62e, 0xe09a10, 0x7a4a10] }[hero] || [0xf5761f, 0xd8590f, 0x4a2a1a];
+  const fur = furMat(C0[0]); const furDark = furMat(C0[1]); const white = furMat(0xfff3e2); const sock = furMat(C0[2]);
   const black = paintMat(0x1a1010); const shine = mat(0xffffff, 0xffffff, 0.8); const pink = furMat(0xff9aa8);
   const capsule = (r, len, m, x, y, z) => { const o = new THREE.Mesh(new THREE.CapsuleGeometry(r, len, 6, 14), m); o.position.set(x, y, z); return o; };
   const torso = capsule(0.23, 0.32, fur, 0, 0.58, 0.04); torso.rotation.x = Math.PI / 2; body.add(torso);
@@ -76,6 +77,7 @@ export function makeFox(cub = false) {
     ear.add(cone(0.13, 0.3, fur, 0, 0.12, 0, 10));
     const inner = cone(0.075, 0.2, white, 0, 0.09, -0.065, 8); ear.add(inner);
     ear.add(cone(0.062, 0.12, sock, 0, 0.23, 0, 10));
+    if (hero === 'rabbit') ear.scale.set(0.8, 2.1, 0.8);
     head.add(ear); ears.push(ear);
   }
   if (!cub) {
@@ -111,10 +113,11 @@ export function makeFox(cub = false) {
   const t3 = new THREE.Group(); t3.position.set(0, 0.1, 0.29); t2.add(t3);
   t3.add(ball(0.13, white, 0, 0.03, 0.06, 1, 1, 1.4, 12));
   t3.add(cone(0.075, 0.2, white, 0, 0.08, 0.27, 10).rotateX(1.2));
+  if (hero === 'rabbit') { tail.scale.setScalar(0.45); body.add(ball(0.13, white, 0, 0.66, 0.42, 1, 1, 1, 10)); }
   body.add(tail);
 
   root.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  root.scale.setScalar(cub ? 0.85 : 1.45);
+  root.scale.setScalar(cub ? 1.05 : 1.8);
   return { root, body, head, legs, tail, tailParts: [t2, t3], ears, eyes, stride: 0, phase: 0, yaw: 0 };
 }
 

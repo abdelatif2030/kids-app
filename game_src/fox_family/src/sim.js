@@ -27,6 +27,18 @@ export const LEVELS = [
   { id: 12, ar: 'ليالي القاهرة', en: 'Cairo Nights', season: 'autumn', float: 'boat', veh: ['car', 'toktok', 'van', 'truck'], lanes: 'ggrrrgwwgtgrrrgtlwwgttgrrrgtgrrwwlgtgrrrgd', speed: 1.65 },
 ];
 
+// from the third place each trip is two journeys in one (about three minutes): the place's road, then the one before
+const SHORT = LEVELS.map((l) => l.lanes);
+for (let i = 2; i < LEVELS.length; i++) LEVELS[i].lanes = SHORT[i].slice(0, -1) + SHORT[i - 1].slice(1);
+
+/** Mothers to play, opened with the berries gathered so far. */
+export const HEROES = [
+  { id: 'fox', ar: 'أم الثعلب', en: 'Mother Fox', icon: '🦊', need: 0 },
+  { id: 'rabbit', ar: 'أم الأرنبة', en: 'Mother Rabbit', icon: '🐰', need: 15 },
+  { id: 'snow', ar: 'ثعلبة التلج', en: 'Snow Fox', icon: '❄️', need: 40 },
+  { id: 'gold', ar: 'الثعلبة الدهبية', en: 'Golden Fox', icon: '✨', need: 90 },
+];
+
 function rng(seed) {
   let s = seed >>> 0 || 1;
   return () => {
@@ -82,11 +94,14 @@ export function buildLevel(level, rand) {
   };
   const used = new Set();
   const berries = [];
-  for (let k = 0; k < 5; k++) { const c = pickCell(used); if (c) berries.push({ ...c, taken: false }); }
+  for (let k = 0; k < Math.max(5, Math.round(rows.length / 6)); k++) { const c = pickCell(used); if (c) berries.push({ ...c, taken: false }); }
+  // from the second place: a shield (the next car or train passes harmlessly) and red lights (all traffic stops)
+  const powers = [];
+  if (level.id > 1) for (const kind of level.id > 4 ? ['shield', 'red', 'shield', 'red'] : ['shield', 'red']) { const c = pickCell(used); if (c) powers.push({ ...c, kind, taken: false }); }
   const cubs = [];
   const nCubs = Math.min(10, 2 + level.id); // a bigger family than ten is too long a parade
   for (let k = 0; k < nCubs; k++) { const c = pickCell(used); if (c) cubs.push({ ...c, id: k, found: false, x0: c.x, r0: c.r }); }
-  return { rows, berries, cubs };
+  return { rows, berries, cubs, powers };
 }
 
 export class Trip {
@@ -99,6 +114,10 @@ export class Trip {
     this.rows = b.rows;
     this.berries = b.berries;
     this.cubs = b.cubs;
+    this.powers = b.powers;
+    this.shield = false;
+    this.safeT = 0;
+    this.redT = 0;
     this.fox = { x: 0, r: 0, fx: 0, fr: 0, hop: 0, face: 0, bump: 0, lastSafe: 0, ride: 0 };
     this.trail = [{ x: 0, r: 0 }]; // every square the mother stood on, newest last
     this.parade = []; // cubs following her
@@ -119,8 +138,9 @@ export class Trip {
     if (this.fox.hop > 0 || this.fox.bump > 0) { if (this.queue.length < 2) this.queue.push(dir); return false; }
     const f = this.fox;
     const nr = f.r + (dir === 'up' ? 1 : dir === 'down' ? -1 : 0);
-    const nx = Math.round(f.x) + (dir === 'left' ? -1 : dir === 'right' ? 1 : 0);
-    if (nr < 0 || nr > this.den || Math.abs(nx) > COLS) { this.events.push({ type: 'blocked' }); return false; }
+    const onWater = this.row(nr).type === 'river';
+    const nx = (onWater ? f.x : Math.round(f.x)) + (dir === 'left' ? -1 : dir === 'right' ? 1 : 0);
+    if (nr < 0 || nr > this.den || Math.abs(Math.round(nx)) > COLS) { this.events.push({ type: 'blocked' }); return false; }
     f.fr = f.r;
     f.fx = f.x;
     f.r = nr;
@@ -135,6 +155,8 @@ export class Trip {
     this.events = [];
     if (this.state === 'done') return this.events;
     this.time += dt;
+    this.safeT = Math.max(0, this.safeT - dt);
+    this.redT = Math.max(0, this.redT - dt);
     const f = this.fox;
     this._traffic(dt);
     if (f.bump > 0) {
@@ -182,6 +204,13 @@ export class Trip {
     }
     // berries and cubs
     for (const b of this.berries) if (!b.taken && b.r === f.r && b.x === Math.round(f.x)) { b.taken = true; this.picked++; this.events.push({ type: 'berry', n: this.picked }); }
+    for (const p of this.powers) {
+      if (p.taken || p.r !== f.r || p.x !== Math.round(f.x)) continue;
+      p.taken = true;
+      if (p.kind === 'shield') this.shield = true;
+      else this.redT = 6;
+      this.events.push({ type: 'power', kind: p.kind });
+    }
     for (const c of this.cubs) {
       if (!c.found && c.r === f.r && Math.abs(c.x - f.x) < 0.6) {
         c.found = true;
@@ -214,6 +243,10 @@ export class Trip {
   _bump(why) {
     const f = this.fox;
     if (f.bump > 0) return;
+    if (why !== 'splash') {
+      if (this.safeT > 0) return;
+      if (this.shield) { this.shield = false; this.safeT = 2; this.events.push({ type: 'saved' }); return; }
+    }
     f.bump = BUMP_T;
     this.bumps++;
     this.queue = [];
@@ -232,7 +265,7 @@ export class Trip {
           const cubThere = this.parade.some((c) => c.r === row.r && ahead(c.x));
           const momThere = this.easy && this.fox.r === row.r && ahead(this.fox.x);
           const was = it.stop;
-          it.stop = cubThere || momThere;
+          it.stop = cubThere || momThere || this.redT > 0;
           if (it.stop && !was) this.events.push({ type: 'stop', r: row.r });
           it.v += ((it.stop ? 0 : row.speed) - it.v) * Math.min(1, dt * (it.stop ? 8 : 2));
           it.x += row.dir * it.v * dt;
@@ -250,7 +283,7 @@ export class Trip {
         tr.t -= dt;
         if (tr.state === 'wait' && tr.t <= 0) {
           // the log train waits while any cub is on the tracks
-          if (cubRows.has(row.r)) tr.t = 0.5;
+          if (cubRows.has(row.r) || this.redT > 0) tr.t = 0.5;
           else { tr.state = 'warn'; tr.t = 1.6; this.events.push({ type: 'trainWarn', r: row.r }); }
         } else if (tr.state === 'warn' && tr.t <= 0) {
           if (cubRows.has(row.r)) tr.t = 0.5;
@@ -297,5 +330,6 @@ export function normalizeSave(raw) {
   if (s.stars && typeof s.stars === 'object') for (const lv of LEVELS) { const v = Math.floor(Number(s.stars[lv.id])); if (v >= 1 && v <= 3) stars[lv.id] = v; }
   const u = Math.floor(Number(s.unlocked));
   const b = Math.floor(Number(s.berries));
-  return { unlocked: Math.min(LEVELS.length, Math.max(Number.isFinite(u) ? Math.max(1, u) : 1, ...Object.keys(stars).map((k) => Number(k) + 1))), stars, berries: Number.isFinite(b) && b > 0 ? b : 0, muted: s.muted === true };
+  const hero = HEROES.some((x) => x.id === s.hero) ? s.hero : 'fox';
+  return { hero, unlocked: Math.min(LEVELS.length, Math.max(Number.isFinite(u) ? Math.max(1, u) : 1, ...Object.keys(stars).map((k) => Number(k) + 1))), stars, berries: Number.isFinite(b) && b > 0 ? b : 0, muted: s.muted === true };
 }
