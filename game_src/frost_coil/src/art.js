@@ -89,28 +89,76 @@ function snowLump(g, x, y, s) {
   g.beginPath(); g.ellipse(x, y + s * 0.45, s * 0.9, s * 0.15, 0, 0, Math.PI * 2); g.fill();
 }
 
-/** One tile: wooden planks, a snow cap, the ice tube for its openings (mask), turned by `ang` while it animates. */
+/** A plank face painted once per size: grain from layered noise, knots, bevels and nails (or blue ice when frozen). */
+const faces = new Map();
+function face(size, frozen, variant) {
+  const key = `${size}|${frozen}|${variant}`;
+  let c = faces.get(key);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = c.height = size;
+  const g = c.getContext('2d');
+  const r = rng(variant * 97 + (frozen ? 5 : 1));
+  const base = g.createLinearGradient(0, 0, size, size);
+  if (frozen) { base.addColorStop(0, '#e4f4ff'); base.addColorStop(0.55, '#a8cdee'); base.addColorStop(1, '#7ea6d4'); } else { base.addColorStop(0, '#e9b06a'); base.addColorStop(0.55, '#c4864a'); base.addColorStop(1, '#9a6034'); }
+  g.fillStyle = base; g.fillRect(0, 0, size, size);
+  for (let i = 0; i < 70; i++) {
+    const y = r() * size;
+    g.strokeStyle = frozen ? `rgba(255,255,255,${0.08 + r() * 0.2})` : r() < 0.55 ? `rgba(90,44,16,${0.1 + r() * 0.22})` : `rgba(255,214,150,${0.1 + r() * 0.18})`;
+    g.lineWidth = size * (0.004 + r() * 0.012);
+    g.beginPath(); g.moveTo(0, y);
+    for (let x = 0; x <= size; x += size / 8) g.lineTo(x, y + Math.sin(x * 0.05 + i) * size * 0.012 + (r() - 0.5) * size * 0.012);
+    g.stroke();
+  }
+  if (!frozen) {
+    g.fillStyle = 'rgba(80,38,14,0.45)';
+    g.beginPath(); g.ellipse(size * (0.2 + r() * 0.6), size * (0.2 + r() * 0.6), size * 0.05, size * 0.025, 0, 0, Math.PI * 2); g.fill();
+    for (let i = 1; i < 3; i++) {
+      g.fillStyle = 'rgba(70,32,10,0.55)'; g.fillRect(0, (i * size) / 3, size, size * 0.016);
+      g.fillStyle = 'rgba(255,225,170,0.35)'; g.fillRect(0, (i * size) / 3 + size * 0.016, size, size * 0.012);
+    }
+    for (const [x, y] of [[0.09, 0.17], [0.91, 0.17], [0.09, 0.84], [0.91, 0.84]]) {
+      g.fillStyle = '#5a3a2a'; g.beginPath(); g.arc(x * size, y * size, size * 0.028, 0, Math.PI * 2); g.fill();
+      g.fillStyle = 'rgba(255,240,220,0.7)'; g.beginPath(); g.arc(x * size - size * 0.008, y * size - size * 0.008, size * 0.01, 0, Math.PI * 2); g.fill();
+    }
+  } else {
+    g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = size * 0.012;
+    for (let k = 0; k < 3; k++) {
+      let x = r() * size; let y = r() * size;
+      g.beginPath(); g.moveTo(x, y);
+      for (let i = 0; i < 4; i++) { x += (r() - 0.5) * size * 0.35; y += (r() - 0.3) * size * 0.25; g.lineTo(x, y); }
+      g.stroke();
+    }
+  }
+  // warm low-sun light from the top left, cool shade bottom right
+  const light = g.createLinearGradient(0, 0, size, size);
+  light.addColorStop(0, 'rgba(255,236,190,0.34)'); light.addColorStop(0.5, 'rgba(255,236,190,0)'); light.addColorStop(1, 'rgba(40,30,90,0.28)');
+  g.fillStyle = light; g.fillRect(0, 0, size, size);
+  faces.set(key, c);
+  return c;
+}
+
+/** One tile: a thick block with a lit face, a snow cap, and the ice tube for its openings (mask), turned by `ang`. */
 export function drawTile(g, cx, cy, s, t, ang, lit, time) {
   g.save();
   g.translate(cx, cy);
   const h = s / 2 - s * 0.03;
-  g.fillStyle = t.locked ? '#b8c8e0' : '#c98b4c';
-  rr(g, -h, -h, h * 2, h * 2, s * 0.08); g.fill();
-  if (!t.locked) {
-    g.fillStyle = '#b8783e';
-    for (let i = 1; i < 3; i++) g.fillRect(-h, -h + (i * h * 2) / 3 - s * 0.012, h * 2, s * 0.024);
-    g.fillStyle = 'rgba(255,230,180,0.25)';
-    g.fillRect(-h + s * 0.05, -h + s * 0.06, h * 2 - s * 0.1, s * 0.04);
-  } else {
-    // a frozen tile: icy, with a little crack pattern
-    g.strokeStyle = 'rgba(255,255,255,0.7)'; g.lineWidth = s * 0.015;
-    g.beginPath(); g.moveTo(-h * 0.6, -h * 0.2); g.lineTo(-h * 0.1, h * 0.1); g.lineTo(h * 0.4, -h * 0.3); g.stroke();
+  const lift = Math.min(1, Math.abs(ang) / 1.4) * s * 0.06; // a turning tile hops up
+  g.fillStyle = 'rgba(30,18,50,0.32)'; rr(g, -h + s * 0.03, -h + s * 0.09, h * 2, h * 2, s * 0.1); g.fill();
+  g.translate(0, -lift);
+  g.fillStyle = t.locked ? '#6f93c0' : '#7a4524'; rr(g, -h, -h + s * 0.05, h * 2, h * 2, s * 0.1); g.fill();
+  g.save();
+  rr(g, -h, -h, h * 2, h * 2 - s * 0.02, s * 0.1); g.clip();
+  g.drawImage(face(Math.max(16, Math.round(h * 4)), !!t.locked, (t.r * 7 + t.c * 3) % 5), -h, -h, h * 2, h * 2);
+  g.restore();
+  g.strokeStyle = 'rgba(255,240,210,0.55)'; g.lineWidth = s * 0.016; rr(g, -h + s * 0.01, -h + s * 0.01, h * 2 - s * 0.02, h * 2 - s * 0.04, s * 0.09); g.stroke();
+  // a snow cap along the top edge, shaded underneath
+  for (const [col, off] of [['rgba(120,130,200,0.5)', 0.025], ['#ffffff', 0]]) {
+    g.fillStyle = col;
+    g.beginPath(); g.moveTo(-h, -h + s * (0.07 + off));
+    for (let i = 0; i <= 6; i++) g.quadraticCurveTo(-h + (i - 0.5) * (h / 3), -h + s * off - s * 0.05, -h + i * (h / 3), -h + s * (0.045 + off) + (i % 2) * s * 0.025);
+    g.lineTo(h, -h + s * (0.02 + off)); g.lineTo(-h, -h + s * (0.02 + off)); g.fill();
   }
-  // a snow cap along the top edge
-  g.fillStyle = '#ffffff';
-  g.beginPath(); g.moveTo(-h, -h + s * 0.06);
-  for (let i = 0; i <= 6; i++) g.quadraticCurveTo(-h + (i - 0.5) * (h / 3), -h - s * 0.05, -h + i * (h / 3), -h + s * 0.04 + (i % 2) * s * 0.02);
-  g.lineTo(h, -h + s * 0.02); g.lineTo(-h, -h + s * 0.02); g.fill();
   g.rotate(ang);
   drawIce(g, s, t.mask, lit, time);
   g.restore();
@@ -133,7 +181,8 @@ function drawIce(g, s, mask, lit, time) {
     const straight = (a | b) === (N | S) || (a | b) === (E | W);
     paths.push([pa, pb, !straight]);
   }
-  for (const [lw, col] of [[tw + s * 0.06, edge], [tw, body], [tw * 0.28, hi]]) {
+  const deep = lit ? '#8fe0ff' : '#9cc6e4';
+  for (const [lw, col] of [[tw + s * 0.1, 'rgba(40,20,50,0.28)'], [tw + s * 0.06, edge], [tw, body], [tw * 0.62, deep], [tw * 0.28, hi]]) {
     g.strokeStyle = col;
     g.lineWidth = lw;
     g.lineCap = 'butt';
@@ -289,4 +338,40 @@ function head(g, x, y, s, time) {
   g.beginPath(); g.arc(x, y + s * 0.1, s * 0.08, 0.2, Math.PI - 0.2); g.stroke();
   g.fillStyle = '#ffb8d8';
   for (const sx of [-1, 1]) { g.beginPath(); g.arc(x + sx * s * 0.24, y + s * 0.06, s * 0.04, 0, Math.PI * 2); g.fill(); }
+}
+
+/** Moving light over the painted backdrop: aurora ribbons, a low warm sun with rays and drifting haze. */
+export function drawSky(g, w, h, time) {
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  for (let k = 0; k < 3; k++) {
+    const y0 = h * (0.05 + k * 0.055);
+    const grad = g.createLinearGradient(0, y0 - h * 0.06, 0, y0 + h * 0.08);
+    const col = ['80,255,190', '120,170,255', '210,140,255'][k];
+    grad.addColorStop(0, `rgba(${col},0)`); grad.addColorStop(0.5, `rgba(${col},0.15)`); grad.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = grad;
+    g.beginPath(); g.moveTo(0, y0);
+    for (let i = 0; i <= 12; i++) g.lineTo((i / 12) * w, y0 + Math.sin(i * 0.7 + time * 0.5 + k * 2) * h * 0.025 - h * 0.035);
+    for (let i = 12; i >= 0; i--) g.lineTo((i / 12) * w, y0 + Math.sin(i * 0.55 + time * 0.4 + k) * h * 0.025 + h * 0.045);
+    g.fill();
+  }
+  const sx = w * 0.04; const sy = h * 0.3; const R = Math.max(w, h) * 0.6;
+  const sun = g.createRadialGradient(sx, sy, 0, sx, sy, R);
+  sun.addColorStop(0, 'rgba(255,196,120,0.34)'); sun.addColorStop(0.35, 'rgba(255,160,110,0.12)'); sun.addColorStop(1, 'rgba(255,160,110,0)');
+  g.fillStyle = sun; g.fillRect(0, 0, w, h);
+  g.fillStyle = 'rgba(255,205,140,0.045)';
+  for (let i = 0; i < 5; i++) {
+    const a = 0.05 + i * 0.22 + Math.sin(time * 0.3 + i) * 0.03;
+    g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx + Math.cos(a) * R, sy + Math.sin(a) * R); g.lineTo(sx + Math.cos(a + 0.07) * R, sy + Math.sin(a + 0.07) * R); g.fill();
+  }
+  g.restore();
+  for (let k = 0; k < 2; k++) {
+    const y = h * (0.62 + k * 0.22);
+    for (let i = 0; i < 3; i++) {
+      const x = (((i * 0.45 + time * (0.012 + k * 0.008) + k * 0.2) % 1.4) - 0.2) * w;
+      const m = g.createRadialGradient(x, y, 0, x, y, w * 0.3);
+      m.addColorStop(0, 'rgba(225,230,255,0.15)'); m.addColorStop(1, 'rgba(225,230,255,0)');
+      g.fillStyle = m; g.fillRect(x - w * 0.3, y - w * 0.3, w * 0.6, w * 0.6);
+    }
+  }
 }

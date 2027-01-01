@@ -4,7 +4,7 @@
 // little ice dragon to the portal before the moves run out. The ice glows as far as it reaches; then the dragon slides
 // along the path into the portal. Twelve levels. 2D canvas, all art and sound made in code. No network, no links.
 import { Puzzle, LEVELS, nextFix, trace, N, E, S, W, normalizeSave } from './sim.js';
-import { paintBackground, drawBoard, drawTile, drawStar, drawPortal, drawDragon } from './art.js';
+import { paintBackground, drawBoard, drawTile, drawStar, drawPortal, drawDragon, drawSky } from './art.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 
@@ -134,7 +134,7 @@ class Game {
     // A sideways phone is short: use all the height between the counters and the bottom (the portal and dragon included).
     const wide = this.cw > this.ch * 1.35; const top = this.u * 19;
     const s = wide ? Math.min((this.cw * 0.62) / cols, (this.ch - top - 4) / (rows + 2.25), this.u * 26)
-      : Math.min((this.cw * 0.62) / cols, (this.ch * 0.4) / rows, this.u * 26);
+      : Math.min((this.cw * (cols > 5 ? 0.84 : 0.72)) / cols, (this.ch * 0.46) / rows, this.u * 26);
     const w = s * cols;
     const hh = s * rows;
     const x = (this.cw - w) / 2;
@@ -336,6 +336,7 @@ class Game {
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.drawImage(this.bg, 0, 0);
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    drawSky(g, this.cw, this.ch, time);
     if (this.mode === 'play' && this.p?.state === 'play') this._nudge(now);
     if (this.p) this._drawPuzzle(g, dt, time);
     else this._drawMenuScene(g, time);
@@ -391,6 +392,19 @@ class Game {
         if (tile.star) drawStar(g, cx, cy, s * 0.16, time);
       }
     }
+    // glints running along the ice the dragon has already reached
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    p.flow.cells.forEach((cell, i) => {
+      const k = (time * 1.3 - i * 0.22) % 2.4;
+      if (k < 0 || k > 1) return;
+      const cx = L.x + (cell.c + 0.5) * s; const cy = L.y + (cell.r + 0.5) * s;
+      const a = Math.sin(k * Math.PI);
+      const gl = g.createRadialGradient(cx, cy, 0, cx, cy, s * 0.5);
+      gl.addColorStop(0, `rgba(190,240,255,${0.55 * a})`); gl.addColorStop(1, 'rgba(120,200,255,0)');
+      g.fillStyle = gl; g.fillRect(cx - s * 0.5, cy - s * 0.5, s, s);
+    });
+    g.restore();
     // the dragon: waits on its cloud, then slides along the ice into the portal
     if (this.travel) {
       this.travel.t += dt * 0.9;

@@ -1,7 +1,7 @@
 // «طريق التنين الجليدي» — Frost Coil: the rules with no drawing. A grid of wooden tiles, each with an ice tube
 // (straight or curved; crosses and frozen tiles later). Tap a tile to turn it a quarter turn. Build an unbroken ice
 // path from the little ice dragon (it enters the bottom-left tile from the left) to the portal (it leaves the
-// top-right tile from the top) before the moves run out. A star on the path is a bonus. Twelve levels, 3x3 to 5x5.
+// top-right tile from the top) before the moves run out. A star on the path is a bonus. 24 levels, 3x3 to 7x7.
 // Each level is made from a fixed seed: a real path is laid first, then the tiles are turned, so every level can be
 // solved and the moves always leave room to spare.
 
@@ -35,6 +35,12 @@ export const LEVELS = [
   { id: 16, rows: 6, cols: 6, slack: 9, seed: 151, frozen: 4, cross: 3 },
   { id: 17, rows: 6, cols: 6, slack: 8, seed: 157, frozen: 4, cross: 4 },
   { id: 18, rows: 6, cols: 6, slack: 8, seed: 163, frozen: 5, cross: 4 },
+  { id: 19, rows: 7, cols: 6, slack: 10, seed: 167, frozen: 5, cross: 4 },
+  { id: 20, rows: 7, cols: 6, slack: 9, seed: 173, frozen: 5, cross: 4 },
+  { id: 21, rows: 7, cols: 6, slack: 9, seed: 179, frozen: 6, cross: 5 },
+  { id: 22, rows: 7, cols: 7, slack: 11, seed: 181, frozen: 6, cross: 5 },
+  { id: 23, rows: 7, cols: 7, slack: 10, seed: 191, frozen: 6, cross: 5 },
+  { id: 24, rows: 7, cols: 7, slack: 10, seed: 193, frozen: 7, cross: 6 },
 ];
 
 function rng(seed) {
