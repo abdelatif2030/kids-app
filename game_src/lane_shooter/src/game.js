@@ -6,6 +6,9 @@
 //             arc, the wind bends them, the targets are wooden dummies on the far bank.
 // three.js, everything drawn from shapes in code, sound made live. No network, no ads, no tracking.
 import * as THREE from 'three';
+import { polish } from '../../cozy_kit/polish.js';
+import { makeSkyDome } from '../../cozy_kit/cine.js';
+import { makeWater } from '../../cozy_kit/water.js';
 import { Run, ROAD, LANES, normalizeSave, BOW_COST, RANK_COST, crewAlbum, crewClipName, levelScene, windHint } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -250,12 +253,13 @@ class Game {
     const th = this.th;
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    polish(this.renderer, { exposure: 0.96, saturation: 1.2, glow: 0.28, span: 26 });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.prepend(this.renderer.domElement);
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(th.sky);
     this.scene.fog = new THREE.Fog(th.fog, 30, 120);
-    this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, 400);
+    this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, 900);
     this.scene.add(new THREE.HemisphereLight(0xeaf6ff, th.id === 'squad' ? 0x3a7a3a : 0x2a5a8a, 1.5));
     const sun = new THREE.DirectionalLight(th.id === 'squad' ? 0xfff4dc : 0xffb070, 1.2);
     sun.position.set(-20, 40, -10);
@@ -326,14 +330,21 @@ class Game {
     const sq = th.id === 'squad';
     const sc = levelScene(th.id, level);
     this.scene.background = skyTex(sc.sky, sc.fog);
-    // clouds far to both sides
-    for (let i = 0, z = 30; z < L + 190; z += 17, i++) {
-      const x = (i % 2 ? 1 : -1) * (16 + ((i * 31) % 40)); const y = 13 + ((i * 7) % 12);
-      for (let k = 0; k < 3; k++) this.world.add(mesh(geo.sphere, CLOUD, x + (k - 1) * 3.2, y + (k === 1 ? 0.9 : 0), z, k === 1 ? 6 : 4.4, k === 1 ? 3 : 2, 3));
-    }
+    // a real sky with a low sun (it changes from stop to stop) and moving water
+    const HOUR = [['#1f5fb8', '#ffb46a', 0.14], ['#1458b0', '#fff0b0', 0.3], ['#3a3a80', '#ff9a4a', 0.09]][level % 3];
+    const low = new THREE.Color(sc.fog).lerp(new THREE.Color(HOUR[1]), 0.35);
+    const dir = [level % 2 ? 0.28 : -0.28, HOUR[2], 1];
+    for (const o of [this.sky, this.water]) if (o) { this.scene.remove(o); o.geometry.dispose(); o.material.dispose(); }
+    this.sky = makeSkyDome({ top: HOUR[0], mid: sc.sky, horizon: `#${low.getHexString()}`, sun: HOUR[1], sunDir: dir, clouds: 0.85, cloudColor: '#fff4e8' });
+    this.sky.scale.setScalar(0.4);
+    this.scene.add(this.sky);
+    this.water = makeWater(sq ? ROAD * 2 + 0.6 : 300, L + (sq ? 80 : 200), { color: sc.water, low: `#${low.getHexString()}`, high: HOUR[0], sun: HOUR[1], sunDir: dir },
+      { segX: sq ? 24 : 120, segZ: 260, amp: sq ? 0.55 : 1.4, far: 150 });
+    this.water.position.set(0, sq ? 0.01 : -3.85, L / 2);
+    this.scene.add(this.water);
     if (this.scene.fog) this.scene.fog.color.set(sc.fog);
     if (sq) this.world.add(mesh(geo.box, M(sc.ground), 0, -0.6, L / 2, 120, 0.2, L + 160)); // a bridge has the river below it, not land
-    this.world.add(mesh(geo.box, M(sq ? sc.water : th.road), 0, -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
+    this.world.add(mesh(geo.box, M(sq ? sc.water : th.road), 0, sq ? -0.45 : -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
     for (let z = 4; z < L + 60; z += 6) {
       for (const x of [-1.6, 1.6]) {
         if (!sq) this.world.add(mesh(geo.box, M(0x6a6458), x, 0.02, z, 0.15, 0.02, 2.6));
@@ -390,7 +401,7 @@ class Game {
       }
     }
     if (!sq) {
-      this.world.add(mesh(geo.box, new THREE.MeshBasicMaterial({ color: sc.water }), 0, -4, L / 2, 300, 0.2, L + 200));
+      this.world.add(mesh(geo.box, new THREE.MeshBasicMaterial({ color: sc.water }), 0, -4.5, L / 2, 300, 0.2, L + 200));
       const foam = new THREE.MeshBasicMaterial({ color: new THREE.Color(sc.water).lerp(new THREE.Color(0xffffff), 0.45) });
       for (let i = 0; i < 260; i++) { const side = i % 2 ? 1 : -1; this.world.add(mesh(geo.box, foam, side * (ROAD + 3 + ((i * 37) % 41)), -3.85, (i * 17) % (L + 60), 1.6 + (i % 3), 0.04, 0.22)); }
       // the deck's stone faces and its piers standing in the water, and a few feluccas sailing by
@@ -938,6 +949,8 @@ class Game {
     this.camera.lookAt(this.camera.position.x * 0.6, 1.2, zs + 18);
     // floating text
     this._floaters();
+    this.sky?.follow(this.camera);
+    this.water?.update(performance.now() / 1000);
     this.renderer.render(this.scene, this.camera);
   }
 

@@ -30,8 +30,8 @@ fizz_runner.
 - [x] pin_puzzle
 - [x] castaway_raft
 - [x] cloud_dash
-- [ ] squad_shooter
-- [ ] archer_bridge
+- [x] squad_shooter
+- [x] archer_bridge
 - [ ] alien_sky
 - [ ] rhino_summit
 - [ ] summit_rush
