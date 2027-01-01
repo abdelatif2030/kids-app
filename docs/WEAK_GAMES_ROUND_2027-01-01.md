@@ -27,7 +27,7 @@ fizz_runner.
 - [ ] hungry_frog
 - [x] chomp_maze
 - [ ] tomb_puzzle
-- [ ] pin_puzzle
+- [x] pin_puzzle
 - [ ] castaway_raft
 - [ ] cloud_dash
 - [ ] squad_shooter

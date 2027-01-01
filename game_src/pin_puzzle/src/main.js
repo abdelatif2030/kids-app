@@ -4,12 +4,14 @@
 // bottom must be filled to the goal. Some pins let the candies fall into the lava, and some hold a ramp up. Undo, restart, hint,
 // twenty-four levels in six painted worlds, three stars. 2D canvas, all art and sound made in code.
 import { Puzzle, LEVELS, W, H, R, JAR, slide, normalizeSave } from './sim.js';
+import { STAGE } from './levels.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 
 const S = {
   title: ['اسحب الدبوس', 'Pull the Pin'], play: ['يلا نلعب', 'Play'], levels: ['المراحل', 'Levels'], exit: ['خروج', 'Exit'],
   menu: ['القائمة', 'Menu'], resume: ['كمّل', 'Resume'], paused: ['استراحة', 'Paused'], again: ['من الأول', 'Try again'], next: ['المرحلة الجاية', 'Next level'],
+  stage: ['المرحلة', 'Stage'], puzzle: ['لغز', 'Puzzle'], tipGrey: ['الكور الرمادي لازم تلمس كورة ملوّنة عشان تتحسب', 'Grey candies count only after a coloured one touches them'], tipBomb: ['قنبلة! فرقعها الأول والبرطمان فاضي 💣', 'A bomb! Let it go off first, in the empty jar 💣'],
   how: ['اسحب الدبوس الدهبي عشان الحلويات تنزل في البرطمان. خلي بالك من الحمم!', 'Pull the golden pins so the candies drop into the jar. Watch out for the lava!'],
   tip1: ['اضغط على الدبوس الدهبي واسحبه', 'Tap the golden pin and pull it out'], tip2: ['الحمم الحمرا تحرق الحلويات: متسحبش دبوسها!', 'Lava burns candies: leave its pin alone!'],
   level: ['مرحلة', 'Level'], goal: ['الهدف', 'Goal'], undo: ['ارجع', 'Undo'], hint: ['تلميح', 'Hint'], restart: ['من الأول', 'Restart'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
@@ -28,7 +30,7 @@ const WORLDS = [
   { ar: 'معبد الأدغال', en: 'Jungle temple', art: 'temple_army', wood: ['#8aa850', '#56742c', '#2e4410'], back: ['#f4f8dc', '#e0ecb8'], hot: ['#58c038', '#1e6a18', '#d0ff70'], air: ['#b8ff70', -1] },
   { ar: 'منجم الكريستال', en: 'Crystal mine', art: 'gem_quarry', wood: ['#9a78c8', '#604090', '#34185a'], back: ['#faf4ff', '#e8d8fa'], hot: ['#c050e0', '#5a1a90', '#ffb0ff'], air: ['#ffd8ff', -1] },
 ];
-const worldOf = (level) => WORLDS[Math.floor(level / 4) % WORLDS.length];
+const worldOf = (level) => WORLDS[Math.floor(level / 6) % WORLDS.length];
 
 const CANDY = [['#ff9ab0', '#e0345a'], ['#ffe27a', '#f0a010'], ['#8ef0a0', '#20a850'], ['#8ad4ff', '#2078e0'], ['#d0a0ff', '#8040d8'], ['#ffb27a', '#f06a1a']];
 const VX0 = -0.9; const VX1 = 16.9; const VY0 = -1.5; const VY1 = 10.55;
@@ -185,10 +187,13 @@ class Game {
   showLevels() {
     this.layer.replaceChildren();
     const grid = h('div', { class: 'pp-lvs' });
-    for (let i = 1; i <= LEVELS; i++) {
-      const w = worldOf(i - 1);
-      const open = i <= this.save.unlocked; const st = this.save.stars[i] || 0;
-      grid.append(h('button', { class: `pp-lv${open ? '' : ' lock'}`, style: `background:linear-gradient(${w.wood[0]},${w.wood[1]});box-shadow:0 calc(var(--u)*.8) 0 ${w.wood[2]}`, title: w[I.getLang() === 'en' ? 'en' : 'ar'], disabled: open ? null : true, 'aria-label': `${I.t('level')} ${I.num(i)}`, onclick: () => { this.sound.play('tap'); this.startLevel(i - 1); } },
+    for (let i = 1; i <= LEVELS / STAGE; i++) {
+      const first = (i - 1) * STAGE;
+      const w = worldOf(first);
+      const ids = Array.from({ length: STAGE }, (_, k) => first + k + 1);
+      const open = first + 1 <= this.save.unlocked; const st = Math.floor(ids.reduce((a, n) => a + (this.save.stars[n] || 0), 0) / STAGE);
+      const go = (ids.find((n) => !this.save.stars[n]) || first + 1) - 1;
+      grid.append(h('button', { class: `pp-lv${open ? '' : ' lock'}`, style: `background:linear-gradient(${w.wood[0]},${w.wood[1]});box-shadow:0 calc(var(--u)*.8) 0 ${w.wood[2]}`, title: w[I.getLang() === 'en' ? 'en' : 'ar'], disabled: open ? null : true, 'aria-label': `${I.t('level')} ${I.num(i)}`, onclick: () => { this.sound.play('tap'); this.startLevel(go); } },
         h('i', {}, open ? I.num(i) : '🔒'), h('span', {}, h('b', { style: 'color:#ffd23a;font-weight:900' }, '★'.repeat(st)), h('b', { style: 'opacity:.45;font-weight:900' }, '★'.repeat(open ? 3 - st : 0)))));
     }
     this.layer.append(h('div', { class: 'pp-dim' }, h('div', { class: 'pp-card' }, h('div', { class: 'pp-title' }, I.t('levels')), grid, h('button', { class: 'pp-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
@@ -205,12 +210,13 @@ class Game {
     this.undoBtn = btn('', I.t('undo'), '↶', () => this.undo());
     this.layer.append(h('div', { class: 'pp-top' },
       h('div', { class: 'pp-sbtn' }, btn('', I.t('menu'), '☰', () => this.showPause()), btn('', I.t('restart'), '↻', () => this.restart()), this.undoBtn),
-      h('div', { class: 'pp-mid' }, h('div', { class: 'pp-pill' }, `${I.t('level')} ${I.num(this.puzzleLevel + 1)}`, ' · ', this.cntEl, ' · ', worldOf(this.puzzleLevel)[I.getLang() === 'en' ? 'en' : 'ar']), h('div', { class: 'pp-bar', style: 'width:100%' }, this.barEl)),
+      h('div', { class: 'pp-mid' }, h('div', { class: 'pp-pill' }, `${I.t('stage')} ${I.num(Math.floor(this.puzzleLevel / STAGE) + 1)} · ${I.t('puzzle')} ${I.num((this.puzzleLevel % STAGE) + 1)}/${I.num(STAGE)}`, ' · ', this.cntEl, ' · ', worldOf(this.puzzleLevel)[I.getLang() === 'en' ? 'en' : 'ar']), h('div', { class: 'pp-bar', style: 'width:100%' }, this.barEl)),
       h('div', { class: 'pp-sbtn' }, btn('', I.t('hint'), '💡', () => this.showHint()), btn('', 'sound', this.sound.muted ? '🔇' : '🔊', () => { this.sound.setMuted(!this.sound.muted); this.save.muted = this.sound.muted; this.post({ type: 'save', save: this.save }); this.soundBtn.textContent = this.sound.muted ? '🔇' : '🔊'; }))));
     this.soundBtn = this.layer.querySelectorAll('.pp-sbtn')[1].lastChild;
     this.tipEl = h('div', { class: 'pp-tip' }, '');
     this.layer.append(this.tipEl);
     if (this.puzzleLevel === 0) this._tip(I.t('tip1')); else if (this.puzzleLevel === 1) this._tip(I.t('tip2'));
+    if (this.p.balls.some((b) => b.bomb)) this._tip(I.t('tipBomb')); else if (this.p.balls.some((b) => b.grey)) this._tip(I.t('tipGrey'));
     this._buttons(); this._soundPill();
   }
 
@@ -279,6 +285,8 @@ class Game {
         if (e.type === 'jar') { this.hop = Math.max(this.hop, 0.45); this.sound.play('plink', e.n % 11); this.fx.push({ k: 'spark', x: e.x, y: e.y, t: 0, life: 0.6 }); }
         else if (e.type === 'lost') { this.sound.play('lava'); this.fx.push({ k: 'puff', x: e.x, y: 9.3, t: 0, life: 0.8 }); }
         else if (e.type === 'goal') this.sound.play('goal');
+        else if (e.type === 'paint') { this.sound.play('plink', 6); this.fx.push({ k: 'spark', x: e.x, y: e.y, t: 0, life: 0.5 }); }
+        else if (e.type === 'boom') { this.sound.play('lava'); for (let i = 0; i < 26; i++) this.fx.push({ k: 'conf', x: e.x, y: e.y, vx: (Math.random() - 0.5) * 8, vy: -Math.random() * 5, c: i % 2 ? 1 : 5, t: 0, life: 1.1 }); this.fx.push({ k: 'puff', x: e.x, y: e.y, t: 0, life: 0.9 }); }
         else if (e.type === 'hit') this.sound.play('hit', e.v);
         else if (e.type === 'won') this._won();
         else if (e.type === 'failed') this._failed();
@@ -404,7 +412,11 @@ class Game {
     for (const sg of p.segs) if (sg.k === 'wood' || sg.k === 'ramp') this._plank(g, sg);
     // balls
     const d = R * 2.2 * s;
-    for (const b of p.balls) { if (!b.alive) continue; g.drawImage(this._sprite(b.c), this._X(b.x) - d / 2, this._Y(b.y) - d / 2, d, d); }
+    for (const b of p.balls) {
+      if (!b.alive) continue;
+      if (b.bomb) { this._bomb(g, this._X(b.x), this._Y(b.y), d / 2); continue; }
+      if (b.grey) { g.fillStyle = '#a8aebc'; g.strokeStyle = '#5a6070'; g.lineWidth = Math.max(1, d * 0.06); g.beginPath(); g.arc(this._X(b.x), this._Y(b.y), d * 0.45, 0, 6.3); g.fill(); g.stroke(); g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(this._X(b.x) - d * 0.14, this._Y(b.y) - d * 0.16, d * 0.1, 0, 6.3); g.fill(); continue; }
+      g.drawImage(this._sprite(b.c), this._X(b.x) - d / 2, this._Y(b.y) - d / 2, d, d); }
     // jar glass and counter
     g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(this._X(JAR.x1), this._Y(JAR.top - 0.4), (JAR.x2 - JAR.x1) * s, (H - JAR.top + 0.4) * s);
     g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = s * 0.12; g.lineCap = 'round';
@@ -416,6 +428,15 @@ class Game {
     // pins
     for (const pin of p.pins) this._pin(g, pin);
     this._fx(g);
+  }
+
+  _bomb(g, x, y, r) {
+    const beat = 1 + Math.sin(this.clock * 8) * 0.06;
+    g.fillStyle = '#22232e'; g.beginPath(); g.arc(x, y, r * 1.25 * beat, 0, 6.3); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = r * 0.16; g.stroke();
+    g.strokeStyle = '#c89a5a'; g.lineWidth = r * 0.24; g.beginPath(); g.moveTo(x + r * 0.5, y - r); g.quadraticCurveTo(x + r, y - r * 1.9, x + r * 1.5, y - r * 1.4); g.stroke();
+    g.fillStyle = Math.floor(this.clock * 10) % 2 ? '#ffd23a' : '#ff6a1a'; g.beginPath(); g.arc(x + r * 1.5, y - r * 1.4, r * 0.34, 0, 6.3); g.fill();
+    g.fillStyle = '#ff5a6a'; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.1, r * 0.2, 0, 6.3); g.arc(x + r * 0.3, y - r * 0.1, r * 0.2, 0, 6.3); g.fill();
   }
 
   _jarLevel(p) { const capacity = 36; const frac = Math.min(1, p.target / capacity); return Math.max(JAR.top - 0.4, H - 0.1 - frac * (H - 0.1 - (JAR.top - 0.4)) * 1.15); }

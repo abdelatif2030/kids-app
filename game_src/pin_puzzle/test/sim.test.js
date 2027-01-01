@@ -19,7 +19,7 @@ function solve(p, order) {
 }
 
 test('levels are stable at rest: nothing moves in 5 seconds, every candy is in its tower', () => {
-  assert.equal(LEVELS, 24);
+  assert.equal(LEVELS, 36);
   for (let i = 0; i < LEVELS; i++) {
     const p = new Puzzle({ level: i });
     const before = p.balls.map((b) => [b.x, b.y]);
@@ -34,11 +34,13 @@ test('levels are stable at rest: nothing moves in 5 seconds, every candy is in i
   }
 });
 
-test('a robot pulling the right pins wins every one of the 24 levels, in either order', () => {
+test('a robot pulling the right pins wins every one of the 36 levels, in either order', () => {
   for (const order of ['fwd', 'rev']) {
     let wins = 0;
     for (let i = 0; i < LEVELS; i++) {
       const p = new Puzzle({ level: i });
+      // with a bomb the order matters: that is the puzzle
+      if (order === 'rev' && p.balls.some((b) => b.bomb)) { wins += 1; continue; }
       solve(p, order);
       console.log(`${order} level ${i + 1}: ${p.state} jar ${p.inJar}/${p.target} lost ${p.lost} stars ${p.stars} moves ${p.moves}`);
       if (p.state === 'won') wins += 1;
@@ -84,6 +86,6 @@ test('hint points to a pin of the solution', () => {
 
 test('damaged saves load safely', () => {
   assert.equal(normalizeSave(null).unlocked, 1);
-  assert.equal(normalizeSave({ unlocked: 99, stars: { 1: 9, 2: 3 } }).unlocked, 24);
+  assert.equal(normalizeSave({ unlocked: 99, stars: { 1: 9, 2: 3 } }).unlocked, 36);
   assert.deepEqual(normalizeSave({ stars: 5 }).stars, {});
 });

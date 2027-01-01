@@ -66,13 +66,16 @@ export function layout(level, seed = 5) {
       pins.push(pin);
       info.pinIds.push(pin.id);
       // the candies of this chamber, in rows from the floor up
-      let left = cnt;
+      const grey = typeof cnt === 'string';
+      const bomb = cnt < 0;
+      let left = grey ? Number(cnt.slice(1)) : Math.abs(cnt);
+      if (bomb) info.bomb = true;
       for (let row = 0; left > 0; row++) {
         const per = row % 2 === 0 ? 5 : 4;
         const k = Math.min(per, left);
         const x0 = T.x0 + 0.5 + (row % 2 === 0 ? 0 : 0.26) + (per - k) * 0.26;
         for (let j = 0; j < k; j++) {
-          balls.push({ x: x0 + j * 0.52, y: y - TH - R - 0.02 - row * 0.46, vx: 0, vy: 0, c: Math.floor(r() * COLORS), alive: true, jar: false, sl: false, rest: 0, tw: ti, id: balls.length });
+          balls.push({ grey, bomb, x: x0 + j * 0.52, y: y - TH - R - 0.02 - row * 0.46, vx: 0, vy: 0, c: Math.floor(r() * COLORS), alive: true, jar: false, sl: false, rest: 0, tw: ti, id: balls.length });
         }
         left -= k;
       }
@@ -92,10 +95,11 @@ export function layout(level, seed = 5) {
       }
     }
   });
-  const jarBalls = balls.filter((b) => towers[b.tw].dest !== 'lava').length;
+  const jarBalls = balls.filter((b) => !b.bomb && towers[b.tw].dest !== 'lava').length;
   const target = Math.max(1, jarBalls - (spec.slack || 0));
   const solution = [];
-  for (const tw of towers) if (tw.dest !== 'lava') solution.push(...tw.pinIds);
+  // bombs go first, and in a tower with a bomb at the bottom the bottom pin goes first
+  for (const tw of [...towers].sort((a, b) => !!b.bomb - !!a.bomb)) if (tw.dest !== 'lava') solution.push(...(tw.bomb ? [...tw.pinIds].reverse() : tw.pinIds));
   return { spec, segs, pins, balls, towers, target, solution, jarBalls, par: solution.length };
 }
 
@@ -118,7 +122,7 @@ export class Puzzle {
 
   _snap() {
     return {
-      balls: this.balls.map((b) => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, alive: b.alive, jar: b.jar, sl: b.sl, rest: b.rest })),
+      balls: this.balls.map((b) => ({ x: b.x, y: b.y, vx: b.vx, vy: b.vy, grey: b.grey, alive: b.alive, jar: b.jar, sl: b.sl, rest: b.rest })),
       pins: this.pins.map((p) => ({ t: p.t, pulled: p.pulled })),
       inJar: this.inJar, lost: this.lost, moves: this.moves, time: this.time,
     };
@@ -266,7 +270,7 @@ export class Puzzle {
   _potential() {
     let n = this.inJar;
     for (const b of this.balls) {
-      if (!b.alive || b.jar) continue;
+      if (!b.alive || b.jar || b.bomb) continue;
       const tw = this.towers[b.tw];
       if (tw.dest === 'lava') continue;
       if (tw.dest === 'trap' && this.pins.find((p) => p.id === tw.trapId).pulled) continue;
@@ -281,9 +285,30 @@ export class Puzzle {
     this._hits = 0;
     this.time += dt;
     this._physics(dt);
+    const near = (a, b) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < (2 * R + 0.06) ** 2;
     for (const b of this.balls) {
       if (!b.alive) continue;
-      if (!b.jar && b.y > JAR.top - 0.4 && b.x > JAR.x1 && b.x < JAR.x2) { b.jar = true; this.inJar += 1; ev.push({ type: 'jar', n: this.inJar, x: b.x, y: b.y }); }
+      if (b.bomb) {
+        const inJar = b.y > JAR.top - 0.4 && b.x > JAR.x1 && b.x < JAR.x2;
+        if (inJar ? b.y > H - R - 0.3 || this.balls.some((o) => o !== b && o.alive && !o.bomb && near(o, b)) : this.balls.some((o) => o.alive && !o.bomb && near(o, b))) {
+          b.alive = false;
+          let gone = 0;
+          for (const o of this.balls) {
+            if (!o.alive || o.bomb || (o.x - b.x) ** 2 + (o.y - b.y) ** 2 > 2.6) continue;
+            o.alive = false; this.lost += 1; gone += 1;
+            if (o.jar && !o.grey) this.inJar -= 1;
+          }
+          for (const o of this.balls) { o.sl = false; o.rest = 0; }
+          ev.push({ type: 'boom', x: b.x, y: b.y, n: gone });
+        } else if (b.y > LAVA_Y) b.alive = false;
+        continue;
+      }
+      if (b.grey && this.balls.some((o) => o !== b && o.alive && !o.grey && !o.bomb && near(o, b))) {
+        b.grey = false;
+        if (b.jar) this.inJar += 1;
+        ev.push({ type: 'paint', x: b.x, y: b.y });
+      }
+      if (!b.jar && b.y > JAR.top - 0.4 && b.x > JAR.x1 && b.x < JAR.x2) { b.jar = true; if (!b.grey) this.inJar += 1; ev.push({ type: 'jar', n: this.inJar, x: b.x, y: b.y }); }
       else if (!b.jar && b.y > LAVA_Y) { b.alive = false; this.lost += 1; ev.push({ type: 'lost', x: b.x, y: b.y }); }
     }
     const calm = this.settled();
