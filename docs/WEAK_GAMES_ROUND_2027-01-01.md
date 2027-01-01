@@ -11,7 +11,7 @@ fizz_runner.
 
 ## Queue (weakest first)
 - [x] gum_ball
-- [ ] winter_camp
+- [x] winter_camp
 - [x] deep_sea
 - [x] pumpkin_pie
 - [ ] marble_dozer

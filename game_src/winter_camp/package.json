@@ -5,7 +5,7 @@
   "description": "Rehlaty Winter Camp survival tycoon (3D). Built into assets/games/winter_camp/game.js",
   "scripts": {
     "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/winter_camp/game.js && node ../cozy_kit/add_names.mjs",
-    "test": "node --test test/sim.test.js test/scenery.test.js"
+    "test": "node --test test/sim.test.js"
   },
   "devDependencies": {
     "esbuild": "0.24.0"

@@ -138,3 +138,30 @@ needed for this game.
 - Stage frames are captured by setting the camp stage through the game's own
   api after a real-click start (a full 376-log hand build per cycle is not
   feasible); the sim tests prove every build completable.
+
+## 2027-01-01: full rebuild (10 levels)
+
+The one-camp game was replaced by a trip over ten places. The certification above is about the OLD game and no longer applies.
+
+**Reference videos** (YouTube Shorts, watched for ideas only; nothing downloaded or copied): D3rNYCtU-Zg, HNHg5zj8cEg, MBTL5BBZ3LU, DTfalaP7tdI, Hy4Iq8YlEcs, 3i4QYk0DTa0. Taken as ideas: carried stack on the back, step-on pads with remaining cost, cook and sell stations, helpers and upgrades, lit night village, great tree, deep-snow trails, chimney smoke.
+
+| # | level | what is new in it | robot time |
+|---|---|---|---|
+| 1 | first camp | chop, carry, build tent, cabin, shed, tower | 157-174s |
+| 2 | frozen lake (sunset) | ice holes, fishing, grill, dock and boat | 171-185s |
+| 3 | snowman festival (noon) | rolling snowballs, carrot sacks, dressing snowmen | 109-142s |
+| 4 | goats home (evening) | leading a herd of 10 into a pen | 156-171s |
+| 5 | crystal cave (dark) | crystals, stream and bridge, lamps | 208-218s |
+| 6 | winter farm | planting, harvest, soup pot, customers with orders | 176-194s |
+| 7 | blizzard pass | storms, warm lanterns, husky pups | 132-146s |
+| 8 | night market | fishing and farming feed two stalls, 24 customers | 196-221s |
+| 9 | lantern night (aurora) | crafting lanterns, lighting the great tree | 205-213s |
+| 10 | summit (dawn) | two chasms, wind gusts, refuge and beacon | 204-223s |
+
+A robot that walks perfectly and buys everything gets these times; without the shop (easy mode) 173-360s. A child is expected to take longer (an estimate, not measured).
+
+Stars: one for finishing, one for all three golden snowflakes, one for the optional building. Nothing is lost for good. Old saves load (`normalizeSave`).
+
+Checked: `npm test` 20/20, `npm run build`, headless Chrome at 390x780 and 844x390 with no console errors; a real drag moves the explorer; pause and the app's back hook work. Screenshots of "finished" villages were made by marking pads done through the page.
+
+Not verified: real phone or tablet (frame rate: about 320-670 draw calls and up to 680k triangles a frame, measured before the last small changes), sound not heard, Flutter side not run, recorded voice lines were made for the old game, card/poster/hero art unchanged. `test/scenery.test.js` was removed with the old scenery code it tested.

@@ -31,6 +31,9 @@ export class Sound extends SynthBase {
       case 'gate': for (let i = 0; i < 10; i++) this.tone('sine', hz(88 + (i % 4) * 3), t + i * 0.09, 0.3, 0.08); this.slide('triangle', 90, 60, t, 1.2, 0.12); break;
       case 'win': [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => this.tone('triangle', hz(72 + s), t + i * 0.1, 0.6, 0.14)); break;
       case 'tap': this.tone('sine', 640, t, 0.06, 0.08); break;
+      case 'ting': [0, 12].forEach((s, i) => this.tone('sine', hz(86 + s), t + i * 0.04, 0.18, 0.07)); break;
+      case 'splash': this.noise(t, 0.22, 0.1, 'lowpass', 900); this.tone('sine', 300, t, 0.1, 0.06); break;
+      case 'bell': [0, 5].forEach((s, i) => this.tone('triangle', hz(79 + s), t + i * 0.12, 0.35, 0.09)); break;
       default: break;
     }
   }
