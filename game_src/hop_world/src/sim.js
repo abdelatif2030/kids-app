@@ -37,7 +37,7 @@ const JUMP = 14.4;
 export function buildLevel(level, seed) {
   const r = rng(seed + level * 59 + 7);
   const H = 14;
-  const len = 90 + level * 18;
+  const len = 240 + level * 24; // long levels (owner: not over quickly)
   const grid = Array.from({ length: H }, () => Array(len).fill(' '));
   const enemies = [];
   const cps = [{ x: 2 }];
@@ -186,7 +186,7 @@ export class World {
     }
     // power-up mushrooms
     for (const m of this.mush) { if (m.taken) continue; m.x += m.dir * 1.8 * dt; if (this.solid(this.tile(m.x + (m.dir > 0 ? 0.9 : 0), m.y + 0.5))) m.dir = -m.dir; if (!this.solid(this.tile(m.x + 0.4, m.y + 1.1))) m.y += 6 * dt; if (Math.abs(m.x - p.x) < 0.8 && Math.abs(m.y - p.y) < 1) { m.taken = true; this.big = true; p.h = 1.6; p.y -= 0.6; this.score += 500; ev.push({ type: 'power' }); } }
-    for (const c of this.cps) if (c.x > this.cp.x && p.x >= c.x) { this.cp = c; ev.push({ type: 'checkpoint', x: c.x }); }
+    for (const c of this.cps) if (c.x > this.cp.x && p.x >= c.x) { this.cp = c; this.lives = Math.min(this.maxLives, this.lives + 1); ev.push({ type: 'checkpoint', x: c.x }); } // a heart back: the road is long
     // coins
     const cx = Math.floor(p.x + p.w / 2); const cy = Math.floor(p.y + p.h / 2);
     for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) if (this.grid[cy + dy] && this.grid[cy + dy][cx + dx] === 'c') { this.grid[cy + dy][cx + dx] = ' '; this.coins += 1; this.score += 10; ev.push({ type: 'coin' }); }

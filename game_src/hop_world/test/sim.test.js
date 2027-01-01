@@ -6,9 +6,9 @@ import crypto from 'node:crypto';
 import { play } from './bot.js';
 
 const sig = (lv) => crypto.createHash('sha256').update(lv.grid.map((r) => r.join('')).join('/') + '|' + lv.enemies.map((e) => e.x + ',' + e.dir).join(';')).digest('hex').slice(0, 16);
-// Layout signatures of levels 1-8 (seed 5) pinned BEFORE the Phase 2F
-// expansion — the expansion must not change them by a single tile.
-const PINNED_1_8 = ['9e6540c51369fbc0', 'c80e0e2539835314', '06234a8e5f6e176a', '39d083d7f33a0238', '969d3b02fe1dce7d', '68f0f9d7151d3be2', '7fbd1305b8344efa', '46ea2aa6654aa370'];
+// Layout signatures of levels 1-8 (seed 5), re-pinned 2027-01-02 when every level was made much longer
+// (owner: a level must not be over quickly). Later work must not change them by accident.
+const PINNED_1_8 = ['d7f7bfd3006c209e', '25beb79d3bc6203d', '14b5aefd4c922e68', '1483d9d93bbb8fd2', 'f34868676ffe028b', 'fd0bc41def55a17d', 'f04600711d892cc0', 'df5ad64980d12da4'];
 
 test('sixteen levels over eight worlds, each longer, each ending with a flag', () => {
   assert.equal(LEVELS, 16);
