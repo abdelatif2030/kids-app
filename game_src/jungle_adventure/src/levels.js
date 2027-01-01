@@ -265,4 +265,15 @@ function oracle() {
   return b.done({ id: 'oracle', theme: 'temple', time: 110, ar: 'معبد الوحي الكبير', en: 'Great Oracle Temple', relicName: { ar: 'تاج معبد الوحي', en: 'Oracle Temple Crown' } });
 }
 
-export const LEVELS = [trail(), ruins(), temple(), falls(), qarun(), hitan(), oasis(), salt(), shali(), spring(), palms(), oracle()];
+const BASE = [trail(), ruins(), temple(), falls(), qarun(), hitan(), oasis(), salt(), shali(), spring(), palms(), oracle()];
+
+/** Longer journeys (owner: a level must not be over quickly): each level first crosses another level's road, stopping
+ *  just before its totem, then its own. Only its own relics, totem and altar count; the shared road keeps coins. */
+function journey(own, before) {
+  let cut = before.width;
+  for (const r of before.rows) { const i = r.search(/[TA]/); if (i >= 0) cut = Math.min(cut, i - 6); }
+  const rows = own.rows.map((r, y) => before.rows[y].slice(0, cut).replace(/R/g, 'o') + r);
+  const hints = [...(before.hints || []).filter((h) => h.x < cut && h.key !== 'totem' && h.key !== 'altar'), ...(own.hints || []).map((h) => ({ ...h, x: h.x + cut }))];
+  return { ...own, width: cut + own.width, rows, hints, time: own.time + before.time };
+}
+export const LEVELS = BASE.map((l, i) => journey(l, BASE[(i + 5) % BASE.length]));

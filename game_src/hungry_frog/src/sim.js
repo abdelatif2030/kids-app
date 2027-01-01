@@ -40,6 +40,8 @@ LEVELS.push(
   { ...LEVELS[7], id: 11, ar: 'ضفاف النيل', en: 'Nile Banks', start: 85, evolve: 410, boss: 690, bite: 1.65, bossKind: 'snake2', bossPower: 980, bossHp: 260 },
   { ...LEVELS[8], id: 12, ar: 'بحيرة ناصر', en: 'Lake Nasser', start: 95, evolve: 490, boss: 820, bite: 1.75, bossKind: 'heron2', bossPower: 1150, bossHp: 280 },
 );
+// longer ponds (owner: a level must not be over quickly): big meals count for less and the boss takes more hits
+for (const L of LEVELS.slice(0, 6)) { L.bite = (L.bite || 1) * 0.55; L.bossHp = Math.round(L.bossHp * 2.2); } // the late ponds are already long and dangerous
 
 /** The other hungry frogs of the pond: they eat too, race you on the board, and can be gulped once you are bigger. */
 export const RIVAL_NAMES = [{ ar: 'نونو', en: 'Nono' }, { ar: 'زيزو', en: 'Zizo' }, { ar: 'فرفورة', en: 'Farfoura' }];
