@@ -32,6 +32,16 @@ export class Mesher {
   }
 }
 
+export function makeMummy() {
+  const g = new THREE.Group();
+  const linen = M(0xeee2c2); const band = M(0xbfae82); const dark = M(0x2a1a10); const eye = M(0x7affb0, 0x2acc70);
+  g.add(mesh(geo.cyl, linen, 0, 0.32, 0, 0.42, 0.52, 0.34), mesh(geo.sphere, linen, 0, 0.76, 0, 0.46, 0.44, 0.42));
+  for (const y of [0.16, 0.34, 0.52]) g.add(mesh(geo.cyl, band, 0, y, 0, 0.45, 0.04, 0.37));
+  g.add(mesh(geo.cyl, band, 0, 0.86, 0, 0.46, 0.04, 0.42), mesh(geo.box, dark, 0, 0.76, 0.19, 0.3, 0.1, 0.05));
+  g.add(mesh(geo.sphere, eye, -0.08, 0.76, 0.22, 0.07, 0.07, 0.04), mesh(geo.sphere, eye, 0.08, 0.76, 0.22, 0.07, 0.07, 0.04));
+  for (const s of [-1, 1]) g.add(mesh(geo.box, linen, s * 0.24, 0.48, 0.18, 0.11, 0.11, 0.38), mesh(geo.cyl, band, s * 0.11, 0.05, 0, 0.15, 0.12, 0.17));
+  return g;
+}
 export function makeExplorer() {
   const g = new THREE.Group();
   const body = new THREE.Group(); g.add(body);

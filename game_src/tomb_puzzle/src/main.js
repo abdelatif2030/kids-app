@@ -12,7 +12,7 @@ import { parseLevel, Puzzle, step, stateKey, hintMove, starsFor, normalizeSave, 
 import { LEVELS, TOMBS } from './levels.js';
 import { Sound } from './audio.js';
 import * as TX from './textures.js';
-import { geo, M, mesh, Mesher, makeExplorer, makeBlock, makeKey, makeBrazier, makePlate, makeDoor, makeExit, makeArrow, makePit, GRP_COL, GRP_CSS } from './models.js';
+import { geo, M, mesh, Mesher, makeExplorer, makeMummy, makeBlock, makeKey, makeBrazier, makePlate, makeDoor, makeExit, makeArrow, makePit, GRP_COL, GRP_CSS } from './models.js';
 
 const S = {
   title: ['سليم وكنوز الفراعنة', 'Salim and the Pharaohs\' Treasure'], sub: ['مغامرة سليم المستكشف الصغير', 'Little Salim the explorer\'s adventure'], play: ['العب', 'PLAY'], cont: ['كمّل', 'CONTINUE'], levels: ['المراحل', 'LEVELS'],
@@ -20,7 +20,7 @@ const S = {
   moves: ['حركات', 'Moves'], par: ['الأفضل', 'Par'], keysWord: ['المفاتيح', 'Keys'], next: ['المرحلة التالية', 'NEXT ROOM'], replay: ['العب تاني', 'PLAY AGAIN'],
   won: ['وصلت للمخرج! 🏆', 'You found the exit! 🏆'], select: ['اختار الغرفة', 'CHOOSE A ROOM'], locked: ['خلّص الغرفة اللي قبلها', 'Finish the room before'], room: ['غرفة', 'Room'],
   st1: ['وصلت للمخرج', 'Reached the exit'], st2: ['وجدت مفتاح عنخ', 'Found an ankh key'], st3: ['جمعت كل مفاتيح الغرفة', 'Found every key in the room'], sparkle: ['✨ بريق الأفضل: خلّصت بأقل حركات!', '✨ Best-moves sparkle: fewest moves!'],
-  fall: ['انهارت الأرض! نبدأ الغرفة من جديد', 'The floor gave way! Back to the start'], stuck: ['اضغط ↩ للرجوع خطوة', 'Tap ↩ to step back'], deadRoom: ['الغرفة اتعقدت! دوس ↩ ترجع خطوة أو 🔄 تبدأ من الأول', 'This room is jammed! Tap ↩ to step back or 🔄 to restart'], thatWay: ['جرّب هذا الاتجاه!', 'Try this way!'],
+  fall: ['انهارت الأرض! نبدأ الغرفة من جديد', 'The floor gave way! Back to the start'], caught: ['المومياء مسكتك! حاول تاني', 'The mummy got you! Try again'], mummyGone: ['حبست المومياء! 🎉', 'You trapped the mummy! 🎉'], stuck: ['اضغط ↩ للرجوع خطوة', 'Tap ↩ to step back'], deadRoom: ['الغرفة اتعقدت! دوس ↩ ترجع خطوة أو 🔄 تبدأ من الأول', 'This room is jammed! Tap ↩ to step back or 🔄 to restart'], thatWay: ['جرّب هذا الاتجاه!', 'Try this way!'],
   bLock: ['الباب يحتاج مفتاحاً', 'This door needs a key'], bDoor: ['الباب مغلق: اضغط القرص الذهبي', 'Door closed: press the golden plate'], bGate: ['أشعل كل المشاعل لتفتح البوابة', 'Light every torch to open the gate'],
   bPit: ['حفرة! ادفع حجراً فيها', 'A pit! Push a block into it'], bBlock: ['الحجر لا يتحرك هناك', 'The block can\'t move there'], bBraz: ['المشعل مضاء', 'Already lit'],
   doorOpened: ['انفتح الباب!', 'A door opened!'], gateOpened: ['انفتحت البوابة!', 'The gate opened!'], keyFound: ['وجدت مفتاح عنخ!', 'Found an ankh key!'], fin: ['أنت بطل المقابر! 🌟', 'You are the tomb hero! 🌟'], fin_f: ['أنتِ بطلة المقابر! 🌟', 'You are the tomb hero! 🌟'],
@@ -66,7 +66,7 @@ const CSS = css('tp', '#6a3f1a', '#2a160a', '#ffd25a') + `
 
 
 
-const TOMB_LOOK = ['sand', 'gold', 'moon', 'tut', 'hat'];
+const TOMB_LOOK = ['sand', 'gold', 'moon', 'tut', 'hat', 'gold', 'sand', 'moon'];
 const TOMB_BTN = ['linear-gradient(180deg,#e8b868,#a8702a)', 'linear-gradient(180deg,#f4d048,#b88a10)', 'linear-gradient(180deg,#8aa0e8,#3a4c9a)', 'linear-gradient(180deg,#f7dc6a,#a87b12)', 'linear-gradient(180deg,#eec39a,#b0763f)'];
 const ANKH_SVG = '<svg class="tp-ank" viewBox="0 0 24 24" fill="none" stroke="#ffd25a" stroke-linecap="round"><ellipse cx="12" cy="7" rx="4.6" ry="5.6" stroke-width="2.4"/><path d="M12 12.8V23M6 16h12" stroke-width="2.8"/></svg>';
 const FACE = { U: Math.PI, D: 0, L: -Math.PI / 2, R: Math.PI / 2 }; // explorer model faces +z (south)
@@ -117,6 +117,7 @@ class Game {
     this.stage = new THREE.Group(); this.scene.add(this.stage);
     this.glowTex = TX.makeGlowTex('255,200,110'); this.shadowTex = TX.makeShadowTex(); this.arrowTex = TX.makeArrowTex();
     this.exp = makeExplorer(); this.scene.add(this.exp);
+    this.mum = makeMummy(); this.mum.visible = false; this.scene.add(this.mum);
     this.expShadow = mesh(geo.plane, new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false }), 0, 0.02, 0, 0.9, 0.9, 1); this.expShadow.rotation.x = -Math.PI / 2; this.scene.add(this.expShadow);
     this.hintArrow = makeArrow(this.arrowTex); this.hintArrow.scale.set(0.8, 0.8, 1); this.hintArrow.visible = false; this.hintArrow.rotation.order = 'YXZ'; this.scene.add(this.hintArrow);
     // sparkle pool + dust
@@ -271,7 +272,24 @@ class Game {
     for (const c of s.blocks) { const m = this._blockMesh(); m.position.set((c % w) + 0.5, 0, ((c / w) | 0) + 0.5); m.userData = { tx: m.position.x, tz: m.position.z, tg: 0 }; this.blockMeshes.set(c, m); }
     void snap;
   }
-  _snapExplorer() { const s = this.vs || this.P.s; const w = this.L.w; this.exX = this.exTX = (s.p % w) + 0.5; this.exZ = this.exTZ = ((s.p / w) | 0) + 0.5; this.face = 0; this.exp.rotation.y = 0; this.exp.position.set(this.exX, 0, this.exZ); this.exp.scale.setScalar(1); this.exp.visible = true; this.jumpT = -1; }
+  _snapExplorer() { const s = this.vs || this.P.s; const w = this.L.w; this.exX = this.exTX = (s.p % w) + 0.5; this.exZ = this.exTZ = ((s.p / w) | 0) + 0.5; this.face = 0; this.exp.rotation.y = 0; this.exp.position.set(this.exX, 0, this.exZ); this.exp.scale.setScalar(1); this.exp.visible = true; this._snapMummy(s); this.jumpT = -1; }
+
+  _snapMummy(s) {
+    const w = this.L.w; const here = s.m >= 0; this.mum.visible = here; this.mumPath = [];
+    if (here) this.mum.position.set((s.m % w) + 0.5, 0, ((s.m / w) | 0) + 0.5);
+  }
+
+  /** The mummy shuffles cell by cell toward where it was sent, facing the way it walks. */
+  _moveMummy(dt, t) {
+    if (!this.mum.visible || !this.mumPath) return;
+    const s = this.vs || this.P.s; const w = this.L.w;
+    if (!this.mumPath.length) { if (!this.vs && s.m < 0) this.mum.visible = false; this.mum.rotation.z = Math.sin(t * 2) * 0.03; return; }
+    const c = this.mumPath[0]; const p = this.mum.position; const dx = (c % w) + 0.5 - p.x; const dz = ((c / w) | 0) + 0.5 - p.z; const d = Math.hypot(dx, dz);
+    const go = Math.min(d, dt * 4.5);
+    if (d > 0.001) { p.x += (dx / d) * go; p.z += (dz / d) * go; this.mum.rotation.y = Math.atan2(dx, dz); }
+    this.mum.rotation.z = Math.sin(t * 12) * 0.1;
+    if (d - go < 0.02) this.mumPath.shift();
+  }
 
   // ---------- input ----------
   _bind() {
@@ -377,7 +395,9 @@ class Game {
         case 'crack': { const [x, z] = cellXZ(e.cell); this._burst(x, 0.1, z, 0xc8a070, 4); this.sound.play('crack'); break; }
         case 'crumble': { const [x, z] = cellXZ(e.cell); this._burst(x, 0.1, z, 0xc8a070, 8); this.sound.play('crumble'); break; }
         case 'bump': this._bump(e); break;
-        case 'fall': this._fall(ev, before); break;
+        case 'fall': this._fall(ev, before); if (e.caught) { this.banner(I.t('caught'), 2200); } break;
+        case 'mummy': this.mumPath = (this.mumPath || []).concat(e.path); this.sound.play('scrape'); break;
+        case 'mummyGone': { const [x, z] = cellXZ(e.cell); this._burst(x, 0.5, z, 0xeee2c2, 22); this.mum.visible = false; this.sound.play('crumble'); this.voice.say('trick'); this.banner(I.t('mummyGone'), 1900); break; }
         case 'win': this._win(); break;
         default: break;
       }
@@ -556,6 +576,7 @@ class Game {
   _visuals(dt) {
     const L = this.L; if (!L) return; const s = this.vs || this.P.s; const w = L.w; const t = this.clock;
     // explorer
+    this._moveMummy(dt, t);
     const k = Math.min(1, dt * 16); const dx = this.exTX - this.exX; const dz = this.exTZ - this.exZ; const walking = Math.hypot(dx, dz) > 0.04;
     this.exX += dx * k; this.exZ += dz * k;
     let ox = 0; let oz = 0; if (this.bumpT > 0) { this.bumpT -= dt; const f = Math.sin((1 - this.bumpT / 0.18) * Math.PI) * 0.1; const dv = DIRS[this.bumpDir]; ox = dv[0] * f; oz = dv[1] * f; }

@@ -7,11 +7,11 @@ import { PAL, variantPalette } from '../src/textures.js';
 const mk = (rows, extra = {}) => parseLevel({ id: 99, tomb: 0, rows, par: 10, ...extra });
 const run = (P, moves) => { let last; for (const m of moves) last = P.move(m); return last; };
 
-test('20 rooms in 5 tombs, 2 ankh keys each (8 per tomb), one start and one exit', () => {
-  assert.equal(LEVELS.length, 20);
-  assert.equal(TOMBS.length, 5);
-  assert.deepEqual(LEVELS.map((l) => l.id), Array.from({ length: 20 }, (_, i) => i + 1), 'room ids are sequential and never renumbered');
-  for (let t = 0; t < 5; t++) {
+test('32 rooms in 8 tombs, 2 ankh keys each (8 per tomb), one start and one exit', () => {
+  assert.equal(LEVELS.length, 32);
+  assert.equal(TOMBS.length, 8);
+  assert.deepEqual(LEVELS.map((l) => l.id), Array.from({ length: 32 }, (_, i) => i + 1), 'room ids are sequential and never renumbered');
+  for (let t = 0; t < 8; t++) {
     const ls = LEVELS.filter((l) => l.tomb === t);
     assert.equal(ls.length, 4);
     assert.equal(ls.reduce((a, l) => a + parseLevel(l).keyCells.length, 0), 8);
@@ -30,7 +30,7 @@ test('every level is solvable, within its par, and the solution replays to a win
     const L = parseLevel(d);
     const all = solve(L, undefined, { allKeys: true, maxStates: 400000 });
     assert.ok(all.found, `level ${d.id} solvable with all keys`);
-    assert.ok(all.states < 100000, `level ${d.id} small state space (${all.states})`);
+    assert.ok(all.states < 120000, `level ${d.id} small state space (${all.states})`);
     assert.ok(all.length <= d.par, `level ${d.id}: optimal ${all.length} <= par ${d.par}`);
     assert.ok(d.par <= all.length + Math.max(4, Math.ceil(all.length * 0.3)), `level ${d.id}: par not too generous`);
     const ex = solve(L);
@@ -231,8 +231,8 @@ test('stars: partial collection earns the middle star', () => {
 });
 
 test('tomb names are the real places (Saqqara / Valley of the Kings / Abu Simbel / Tutankhamun / Hatshepsut), ids append-only', () => {
-  assert.deepEqual(TOMBS.map((t) => t.id), ['sand', 'gold', 'moon', 'tut', 'hat']);
-  assert.deepEqual(TOMBS.map((t) => t.name), [['سقارة', 'Saqqara'], ['وادي الملوك', 'Valley of the Kings'], ['أبو سمبل', 'Abu Simbel'], ['مقبرة توت عنخ آمون', 'Tomb of Tutankhamun'], ['معبد حتشبسوت', 'Temple of Hatshepsut']]);
+  assert.deepEqual(TOMBS.map((t) => t.id), ['sand', 'gold', 'moon', 'tut', 'hat', 'karnak', 'dahshur', 'edfu']);
+  assert.deepEqual(TOMBS.slice(0, 5).map((t) => t.name), [['سقارة', 'Saqqara'], ['وادي الملوك', 'Valley of the Kings'], ['أبو سمبل', 'Abu Simbel'], ['مقبرة توت عنخ آمون', 'Tomb of Tutankhamun'], ['معبد حتشبسوت', 'Temple of Hatshepsut']]);
   for (const t of TOMBS) { assert.equal(t.fact.length, 2, `tomb ${t.id} has an ar+en museum fact`); assert.ok(t.fact[0].length > 10 && t.fact[1].length > 10); }
 });
 
@@ -250,7 +250,7 @@ test('no room is a copy or a horizontal mirror of another room', () => {
 test('save is sanitised', () => {
   assert.deepEqual(normalizeSave(null), { unlocked: 1, stars: {}, keys: {}, best: {}, muted: false });
   const s = normalizeSave({ unlocked: 99, stars: { 1: 3, 2: 'x' }, muted: 1 });
-  assert.equal(s.unlocked, 20); assert.deepEqual(s.stars, { 1: 3 }); assert.equal(s.muted, true);
+  assert.equal(s.unlocked, 32); assert.deepEqual(s.stars, { 1: 3 }); assert.equal(s.muted, true);
 });
 
 test('old 3-tomb save migrates cleanly: progress kept, new tombs simply locked', () => {
@@ -260,11 +260,11 @@ test('old 3-tomb save migrates cleanly: progress kept, new tombs simply locked',
   assert.deepEqual(s.stars, old.stars); assert.deepEqual(s.keys, old.keys); assert.deepEqual(s.best, old.best);
   const full = normalizeSave({ unlocked: 12, stars: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, 3])), keys: Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, 2])) });
   const entries = museumEntries(full);
-  assert.deepEqual(entries.map((e) => e.complete), [true, true, true, false, false], 'the 3 old tombs show complete, the 2 new ones locked');
+  assert.deepEqual(entries.map((e) => e.complete), [true, true, true, false, false, false, false, false], 'the 3 old tombs show complete, the 2 new ones locked');
   assert.equal(entries[0].keys, 8); assert.equal(entries[0].stars, 12);
 });
 
-test('unlock chain walks all 20 rooms in order across all 5 tombs', () => {
+test('unlock chain walks all 32 rooms in order across all 8 tombs', () => {
   // the same progression rule the game applies on a win: unlocked = max(unlocked, min(LEVELS.length, idx + 2))
   let unlocked = normalizeSave(null).unlocked;
   assert.equal(unlocked, 1);
@@ -274,13 +274,13 @@ test('unlock chain walks all 20 rooms in order across all 5 tombs', () => {
     const next = LEVELS[idx + 1];
     if (next) assert.ok(next.id <= unlocked, `winning room ${LEVELS[idx].id} unlocks room ${next.id} (tomb ${next.tomb})`);
   }
-  assert.equal(unlocked, 20);
-  for (let t = 0; t < 5; t++) assert.equal(LEVELS.filter((l) => l.tomb === t).length, 4, `tomb ${t} is crossed by the chain`);
+  assert.equal(unlocked, 32);
+  for (let t = 0; t < 8; t++) assert.equal(LEVELS.filter((l) => l.tomb === t).length, 4, `tomb ${t} is crossed by the chain`);
 });
 
 test('museum book: fresh save all locked, a finished tomb opens with its keys, stars and fact', () => {
   const fresh = museumEntries(null);
-  assert.equal(fresh.length, 5);
+  assert.equal(fresh.length, 8);
   assert.ok(fresh.every((e) => !e.complete && e.done === 0 && e.keys === 0));
   const partial = museumEntries({ stars: { 1: 3, 2: 2, 3: 1 }, keys: { 1: 2, 2: 1, 3: 2 } });
   assert.equal(partial[0].complete, false, 'a tomb with an unfinished room stays locked');
@@ -294,7 +294,7 @@ test('museum book: fresh save all locked, a finished tomb opens with its keys, s
 
 test('Certification Sweep A: every room has its own visual variant inside its tomb', () => {
   // the renderer keys carpet scheme / tints / glyph seeds off roomVariant — rooms of one tomb must all differ
-  for (let t = 0; t < 5; t++) {
+  for (let t = 0; t < 8; t++) {
     const vs = LEVELS.filter((l) => l.tomb === t).map((l) => roomVariant(l));
     assert.deepEqual(vs, [0, 1, 2, 3], `tomb ${t} rooms carry variants 0..3 in order`);
     assert.equal(new Set(vs).size, 4, `tomb ${t}: no two rooms share a variant`);
@@ -323,8 +323,8 @@ test('Certification Sweep A: a pre-2F-shaped save (12-room era) loads unbroken a
   assert.equal(s.unlocked, 12); assert.equal(s.muted, true);
   assert.deepEqual(s.stars, pre.stars); assert.deepEqual(s.best, pre.best);
   const entries = museumEntries(s);
-  assert.equal(entries.length, 5);
-  assert.deepEqual(entries.map((e) => e.complete), [true, true, true, false, false]);
+  assert.equal(entries.length, 8);
+  assert.deepEqual(entries.map((e) => e.complete), [true, true, true, false, false, false, false, false]);
   // and the chain continues: winning room 12 under the current rule opens room 13 (Tut)
   assert.equal(Math.max(s.unlocked, Math.min(LEVELS.length, 12 + 1)), 13);
 });
@@ -336,4 +336,15 @@ test('initState is a fresh copy', () => {
   assert.notEqual(a.blocks.length, b.blocks.length);
   assert.notEqual(b.terr[0], 9);
   assert.ok(step(L, b, 'U'));
+});
+
+test('the mummy walks two cells a turn, catches the explorer, and a pushed stone traps it', () => {
+  const P = new Puzzle(mk(['#######', '#@...M#', '#....E#', '#######']));
+  const r = P.move('D');
+  assert.deepEqual(r.ev.find((e) => e.type === 'mummy').path.length, 2);
+  const C = new Puzzle(mk(['######', '#@.ME#', '######']));
+  const c = C.move('R');
+  assert.ok(c.fell && c.ev.some((e) => e.caught) && C.s.p === C.L.start);
+  const B = new Puzzle(mk(['######', '#@XME#', '######']));
+  assert.ok(B.move('R').ev.some((e) => e.type === 'mummyGone') && B.s.m === -1);
 });

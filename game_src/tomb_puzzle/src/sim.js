@@ -20,7 +20,7 @@ export function parseLevel(def) {
     wall: new Uint8Array(n).fill(1), carpet: new Uint8Array(n), terr0: new Uint8Array(n),
     plateAt: new Int8Array(n).fill(-1), doorAt: new Int8Array(n).fill(-1), keyAt: new Int8Array(n).fill(-1),
     lockAt: new Int8Array(n).fill(-1), torchAt: new Int8Array(n).fill(-1), gateAt: new Uint8Array(n),
-    start: -1, exit: -1, platesByGrp: [[], [], [], []], doors: [], keyCells: [], lockCells: [], torchCells: [], gateCells: [],
+    start: -1, exit: -1, mummy0: -1, platesByGrp: [[], [], [], []], doors: [], keyCells: [], lockCells: [], torchCells: [], gateCells: [],
     blocks0: [], dyn: [],
   };
   for (let y = 0; y < h; y++) {
@@ -32,6 +32,7 @@ export function parseLevel(def) {
       if (ch === '~') L.carpet[i] = 1;
       else if (ch === '@') L.start = i;
       else if (ch === 'E') L.exit = i;
+      else if (ch === 'M') L.mummy0 = i;
       else if (ch === 'X') L.blocks0.push(i);
       else if (ch === 'K') { L.keyAt[i] = L.keyCells.length; L.keyCells.push(i); }
       else if (ch === 'L') { L.lockAt[i] = L.lockCells.length; L.lockCells.push(i); }
@@ -50,7 +51,7 @@ export function parseLevel(def) {
 }
 
 export function initState(L) {
-  return { p: L.start, blocks: L.blocks0.slice().sort((a, b) => a - b), terr: L.terr0.slice(), keys: 0, locks: 0, torches: 0, held: 0, moves: 0, falls: 0, won: false };
+  return { p: L.start, m: L.mummy0, blocks: L.blocks0.slice().sort((a, b) => a - b), terr: L.terr0.slice(), keys: 0, locks: 0, torches: 0, held: 0, moves: 0, falls: 0, won: false };
 }
 export function cloneState(s) { return { ...s, blocks: s.blocks.slice(), terr: s.terr.slice() }; }
 
@@ -83,6 +84,25 @@ function canPushTo(L, s, n) {
   if (L.keyAt[n] >= 0 && !((s.keys >> L.keyAt[n]) & 1)) return false;
   if (n === L.exit || n === s.p) return false;
   return true;
+}
+
+/** May the mummy stand on this cell? (never on holes, stones, braziers, shut doors or the exit) */
+function mummyCan(L, s, c) {
+  if (L.wall[c] || s.terr[c] === T.PIT || s.blocks.includes(c) || L.torchAt[c] >= 0 || c === L.exit) return false;
+  if (L.gateAt[c] && !gateOpen(L, s)) return false;
+  if (L.doorAt[c] >= 0 && !doorOpen(L, s, c)) return false;
+  return !(L.lockAt[c] >= 0 && !lockOpen(L, s, c));
+}
+
+/** The mummy's turn: up to two steps toward the explorer, sideways first. Returns the cells it walked through. */
+function mummyTurn(L, s) {
+  const w = L.w; const path = [];
+  for (let i = 0; i < 2 && s.m >= 0 && s.m !== s.p; i++) {
+    const mx = s.m % w; const my = (s.m / w) | 0; const dx = Math.sign((s.p % w) - mx); const dy = Math.sign(((s.p / w) | 0) - my);
+    if (dx && mummyCan(L, s, s.m + dx)) s.m += dx; else if (dy && mummyCan(L, s, s.m + dy * w)) s.m += dy * w; else break;
+    path.push(s.m);
+  }
+  return path;
 }
 
 /** One move of the explorer. Returns { s, ev, changed, fell }. A fall resets the room (the explorer is back at the entrance). */
@@ -120,6 +140,7 @@ export function step(L, s0, dir) {
       const n = ny * w + nx;
       if (!canPushTo(L, s0, n)) return bump('block');
       s.blocks.splice(bi, 1);
+      if (n === s.m) { s.m = -1; ev.push({ type: 'mummyGone', cell: n }); }
       if (s.terr[n] === T.PIT) { s.terr[n] = T.FLOOR; ev.push({ type: 'push', from: t, to: n, fill: true, dir }); } else {
         s.blocks.push(n); s.blocks.sort((a, b) => a - b); ev.push({ type: 'push', from: t, to: n, fill: false, dir });
       }
@@ -149,11 +170,20 @@ export function step(L, s0, dir) {
   s.moves++;
   const mask1 = pressedMask(L, s);
   for (let g = 0; g < 4; g++) if (((mask0 ^ mask1) >> g) & 1) ev.push({ type: 'plate', grp: g, on: !!((mask1 >> g) & 1) });
+  if (s.m >= 0) {
+    const path = s.m === s.p ? [] : mummyTurn(L, s);
+    if (path.length) ev.push({ type: 'mummy', path });
+    if (s.m === s.p) {
+      const r = initState(L); r.falls = s0.falls + 1;
+      ev.push({ type: 'fall', caught: true });
+      return { s: r, ev, changed: true, fell: true };
+    }
+  }
   return { s, ev, changed: true, fell: false };
 }
 
 export function stateKey(L, s) {
-  let k = `${s.p}|${s.blocks.join(',')}|${s.keys}|${s.locks}|${s.torches}|`;
+  let k = `${s.p}|${s.m}|${s.blocks.join(',')}|${s.keys}|${s.locks}|${s.torches}|`;
   for (const c of L.dyn) k += s.terr[c];
   return k;
 }
@@ -218,7 +248,7 @@ export function normalizeSave(sv) {
   const map = (m) => { const r = {}; if (m && typeof m === 'object') for (const k of Object.keys(m)) if (Number.isFinite(m[k])) r[k] = m[k]; return r; };
   // The cap is the room count (20 since Phase 2F). Old 3-tomb saves keep their unlocked value (<= 12) and their
   // per-room stars/keys/best maps untouched — room ids never moved, so they migrate cleanly.
-  return { unlocked: Math.max(1, Math.min(20, num(o.unlocked, 1))), stars: map(o.stars), keys: map(o.keys), best: map(o.best), muted: !!o.muted };
+  return { unlocked: Math.max(1, Math.min(LEVELS.length, num(o.unlocked, 1))), stars: map(o.stars), keys: map(o.keys), best: map(o.best), muted: !!o.muted };
 }
 
 /** A room's visual variant: its position inside its own tomb (0..3). Certification Sweep A found that the four
