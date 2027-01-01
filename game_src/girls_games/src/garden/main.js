@@ -62,7 +62,7 @@ const CSS = `
 .ga-bf img{height:calc(var(--u)*9);object-fit:contain}
 @keyframes gabf{0%{transform:translate(0,0)}50%{transform:translate(calc(var(--u)*8),calc(var(--u)*-6)) rotate(8deg)}100%{transform:translate(calc(var(--u)*-6),calc(var(--u)*-3)) rotate(-6deg)}}
 .ga-rain{position:absolute;pointer-events:none;font-size:calc(var(--u)*4);animation:gkspark .9s ease-in forwards;z-index:9}
-@media (max-aspect-ratio:1/1){.ga-bar{flex-wrap:wrap;gap:calc(var(--u)*1.6)}.ga-pots{bottom:calc(var(--u)*30)!important;flex-wrap:wrap;gap:calc(var(--u)*4);bottom:calc(var(--u)*22);align-items:flex-end}.ga-pot{width:calc(var(--u)*26)}}
+@media (max-aspect-ratio:1/1){.ga-bar{flex-wrap:wrap;gap:calc(var(--u)*1.6)}.ga-pots{bottom:calc(var(--u)*30)!important;flex-wrap:wrap;gap:calc(var(--u)*4);bottom:calc(var(--u)*22);align-items:flex-end}.ga-pot img.fl,.ga-pot .fl{max-height:70%}.ga-pot{width:calc(var(--u)*26)}}
 @media (prefers-reduced-motion:reduce){.ga-bf,.ga-pot .wig{animation:none}}
 `;
 
@@ -91,6 +91,10 @@ class Game {
     this.cloudEl = h('button', { class: 'ga-cloud', 'aria-label': this.en ? 'Rain cloud' : 'سحابة المطر', onclick: (e) => this._cloud(e) }, '🌧️');
     this.stage.layer.append(this.potsEl, h('div', { class: 'ga-bar gk-panel' }, this.seedsEl, this.canEl, this.cloudEl));
     this.stage.progress(0, this.pots);
+    // upright: both rows of pots stand above the seed panel, whatever its height
+    const bar = this.stage.layer.querySelector('.ga-bar');
+    const lift = () => { if (innerHeight > innerWidth && bar.offsetHeight) this.potsEl.style.setProperty('bottom', `${bar.offsetHeight + 24}px`, 'important'); else this.potsEl.style.removeProperty('bottom'); };
+    if (typeof ResizeObserver !== 'undefined') { this.liftWatch = new ResizeObserver(lift); this.liftWatch.observe(bar); this.liftWatch.observe(this.stage.layer); }
     this.stage.say(this.en ? 'Pick a seed and plant it in a pot!' : 'اختاري بذرة وازرعيها في أصيص!');
   }
 
