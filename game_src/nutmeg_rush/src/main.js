@@ -747,7 +747,7 @@ class Game {
           for (const l of [o.lane, o.lane2]) { l.position.x = WX(cx); l.position.z = cz; l.rotation.z = Math.atan2(d.lx, d.lz); }
           const ramp = d.state === 'windup' ? clamp(d.wt / m.def.windup, 0, 1) : 0.4;
           o.lane.material.opacity = (0.2 + 0.4 * Math.abs(Math.sin(t * (10 + ramp * 22)))) * (d.state === 'slide' ? 0.6 : 1);
-          o.lane2.material.opacity = 0.25 + 0.5 * ramp * Math.abs(Math.sin(t * 20));
+          o.lane2.material.opacity = 0.25 + 0.5 * ramp * Math.abs(Math.sin(t * 9));
         }
         o.gap.visible = d.state !== 'slide' && d.state !== 'stun' && !d.nutmegged; o.gap.material.opacity = 0.55 + 0.3 * Math.sin(t * 5 + o.ph);
         o.mark.visible = d.state === 'windup'; o.mark.position.y = 8 + Math.abs(Math.sin(t * 14)) * 0.6;
