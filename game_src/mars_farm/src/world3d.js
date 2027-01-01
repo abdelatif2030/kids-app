@@ -1,5 +1,7 @@
 // Mars Farm in 3D. The camera is orthographic and lined up exactly with the flat isometric sums in draw.js `sp()` (turned 45°,
 // looking down 30°, so a tile is 64 x 32 screen units), which keeps tapping, dragging and every label where they were.
+import { polish } from '../../cozy_kit/polish.js';
+import { strata } from '../../cozy_kit/surfaces.js';
 import * as THREE from 'three';
 import { mat, box, cyl, ball, cone, group, hash } from '../../cozy_kit/diorama.js';
 import { GRID, REGIONS, CROPS, regionOf, HQ, themeForLevel } from './sim.js';
@@ -155,6 +157,23 @@ const BUILDERS = {
   },
 };
 
+/** Rust-coloured dust clouds drifting round and under the floating farm. */
+function dustClouds(n = 18) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 20; i++) { const x = 30 + hash(i) * 68, y = 45 + hash(i + 31) * 38, r = 14 + hash(i + 77) * 22; const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.55)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+  const holder = new THREE.Group();
+  for (let i = 0; i < n; i++) {
+    const m = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0.4, color: i % 3 ? 0xff9a7a : 0xd890e0 }));
+    const a = (i / n) * TAU, r = GRID * (0.75 + hash(i + 2) * 0.35), size = 4 + hash(i + 5) * 5;
+    m.position.set(GRID / 2 + Math.cos(a) * r, -2.4 - hash(i + 9) * 1.6, GRID / 2 + Math.sin(a) * r); m.scale.set(size, size * 0.5, 1);
+    m.userData = { a, r };
+    holder.add(m);
+  }
+  return { group: holder, update(t) { for (const m of holder.children) { const a = m.userData.a + t * 0.015; m.position.x = GRID / 2 + Math.cos(a) * m.userData.r; m.position.z = GRID / 2 + Math.sin(a) * m.userData.r; } } };
+}
+
 export class MarsView {
   constructor() {
     this.canvas = document.createElement('canvas');
@@ -162,10 +181,11 @@ export class MarsView {
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    polish(this.renderer, { exposure: 1.12, saturation: 1.24, glow: 0.36, shadows: false, env: 0.3 });
     this.scene = new THREE.Scene();
-    this.scene.add(new THREE.HemisphereLight(0xffe4d8, 0x8a4a58, 1.45));
-    const sun = new THREE.DirectionalLight(0xfff0e0, 2.1);
-    sun.position.set(-6, 14, 9); sun.target.position.set(GRID / 2, 0, GRID / 2); sun.position.add(sun.target.position);
+    this.scene.add(new THREE.HemisphereLight(0xc8b8ff, 0x8a4a58, 1.15));
+    const sun = new THREE.DirectionalLight(0xffc890, 2.7);
+    sun.position.set(-11, 10, 7); sun.target.position.set(GRID / 2, 0, GRID / 2); sun.position.add(sun.target.position);
     sun.castShadow = true;
     sun.shadow.mapSize.set(this.lite ? 1024 : 2048, this.lite ? 1024 : 2048);
     const c = sun.shadow.camera; c.left = c.bottom = -11; c.right = c.top = 11; c.near = 1; c.far = 50;
@@ -176,6 +196,7 @@ export class MarsView {
     this.ground = group(this.scene);
     this.groundKey = '';
     this.blds = new Map();
+    this.dust = dustClouds(); this.scene.add(this.dust.group);
     this.walkers = [];
     this.spots = group(this.scene);
     this.spotMat = new THREE.MeshBasicMaterial({ color: 0x50ff8c, transparent: true, opacity: 0.4, depthWrite: false });
@@ -198,6 +219,18 @@ export class MarsView {
     }
   }
 
+  /** Ground with rocky grain and bumps, one material per colour. */
+  _soil(color) {
+    this.soils ??= new Map();
+    let m = this.soils.get(color);
+    if (!m) {
+      this.grain ??= strata(0xffffff, 0xb8a8a8);
+      m = new THREE.MeshStandardMaterial({ color, map: this.grain.map, normalMap: this.grain.normalMap, roughness: 0.92 });
+      this.soils.set(color, m);
+    }
+    return m;
+  }
+
   _ground(c, th) {
     const key = `${c.level}|${c.regions.map(Number).join('')}`;
     if (key === this.groundKey) return;
@@ -208,6 +241,7 @@ export class MarsView {
       const h = Math.floor(hash(x * 13 + y * 7) * 100);
       const cols = open ? th.open : th.closed;
       const t = box(this.ground, 0.985, 0.12, 0.985, cols[(x + y) % 2], x + 0.5, -0.06, y + 0.5);
+        t.material = this._soil(cols[(x + y) % 2]);
       t.castShadow = false;
       if (!open) {
         if (h % 3 === 0) for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.1 + hash(h + k) * 0.2), mat(k ? 0xa58583 : 0x7c5a58)); b.position.set(x + 0.3 + k * 0.22, 0.06, y + 0.35 + hash(h + k + 4) * 0.35); b.rotation.set(h, k, h); b.castShadow = b.receiveShadow = true; this.ground.add(b); }
@@ -325,6 +359,7 @@ export class MarsView {
       this.ship.position.set(port.x + 1, 0.14 + ((1 - e) * G.ch * 0.9) / (RISE * G.cam.s), port.y + 1);
       this.ship.userData.flame.scale.y = 0.8 + Math.random() * 0.4;
     }
+    this.dust.update(performance.now() / 1000);
     this.renderer.render(this.scene, this.camera);
   }
 

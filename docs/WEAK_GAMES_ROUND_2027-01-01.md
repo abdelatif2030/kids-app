@@ -39,7 +39,7 @@ fizz_runner.
 - [x] ice_dragon
 - [x] hot_spring
 - [x] honey_farm
-- [ ] mars_farm
+- [x] mars_farm
 - [ ] gummy_squad
 - [ ] hop_world
 - [ ] sky_ace
