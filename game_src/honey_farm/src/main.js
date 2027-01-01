@@ -3,7 +3,7 @@
 // Casual farm management: drag the farmer to collect honey jars from the beehives into a stack, drop them at the packing machine,
 // carry the finished crates to the roadside counter before customers lose patience, pick up the cash and buy upgrades (more hives,
 // bigger stack, a conveyor belt, a second machine). Grow the business to the goal. 3D oasis seen from above (view.js), art and sound in code.
-import { Farm, SPOTS, SIZE, GOAL, HIVE_COST, BAG_COST, CONVEYOR_COST, MACHINE2_COST, normalizeSave } from './sim.js';
+import { Farm, SPOTS, SIZE, GOAL, FARMS, HIVE_COST, BAG_COST, CONVEYOR_COST, MACHINE2_COST, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -130,7 +130,8 @@ class Game {
 
   start() {
     this.voice.say('go');
-    this.f = new Farm({ seed: (Date.now() & 0xffff) + 1, easy: this.age <= 3 });
+    this.f = new Farm({ seed: (Date.now() & 0xffff) + 1, easy: this.age <= 3, stage: this.save.wins });
+    this.view.setLook?.(FARMS[this.f.stage]);
     if (this.save.farm) this.f.applySnapshot(this.save.farm); // the farm you built is still there
     this.mode = 'play'; this.fx = []; this.bits = []; this.view.d.follow(this.f.me.x, this.f.me.y + 1);
     this.layer.replaceChildren(); this.sound.setMode(true);
@@ -180,7 +181,7 @@ class Game {
     for (const b of this.bits) { b.t += dt; b.x += b.vx * dt; b.y += b.vy * dt; if (!b.big) b.vy += 9 * dt; }
     this.bits = this.bits.filter((b) => b.t < 0.7);
     this.cashEl.textContent = `💵 ${I.num(f.cash)}`;
-    this.goalEl.textContent = `🍯 ${I.num(f.earned)}/${I.num(f.goal)}`;
+    this.goalEl.textContent = `${I.num(f.stage + 1)} · 🍯 ${I.num(f.earned)}/${I.num(f.goal)}`;
     this.barEl.style.width = `${Math.min(100, (f.earned / f.goal) * 100)}%`;
     const info = { hive: [f.hiveCost()], bag: [f.bagCost()], conveyor: [f.conveyor ? null : CONVEYOR_COST], machine2: [f.machine2.open ? null : MACHINE2_COST] };
     for (const k of Object.keys(this.items)) { const c = info[k][0]; const it = this.items[k]; it.cost.textContent = c === null ? '✓' : `💵 ${I.num(c)}`; it.b.classList.toggle('can', c !== null && f.cash >= c); it.b.classList.toggle('done', c === null); }

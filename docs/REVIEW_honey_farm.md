@@ -7,3 +7,5 @@ Added: ground bumps, soft shadows and reflections, warm low sun with blue shade,
 Not done yet: wave-shader water for the springs and ponds.
 
 Checked: game tests, headless screenshots. Not checked: a real phone, sound by ear.
+
+Also 2027-01-02: ten farms (Siwa to the great honey feast), each with a bigger goal and its own ground.

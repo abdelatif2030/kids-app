@@ -16,6 +16,20 @@ export const SPOTS = {
 export const GOAL = 1500;
 /** Age 3 (easy): a shorter climb, customers wait much longer, longer reach. Nothing is ever lost either way. */
 export const EASY_GOAL = 900;
+/** Ten farms across Egypt, one after the other (2027-01-02): a bigger honey goal and its own ground each time. */
+export const FARMS = [
+  { ar: 'واحة سيوة', en: 'Siwa Oasis', x: 1, sand: '#e8c887', grass: '#7cbc48' },
+  { ar: 'جناين الفيوم', en: 'Fayoum Gardens', x: 1.15, sand: '#ddc090', grass: '#5fae52' },
+  { ar: 'حقول الدلتا', en: 'Delta Fields', x: 1.3, sand: '#c9ae7a', grass: '#4fa63c' },
+  { ar: 'نخيل الأقصر', en: 'Luxor Palms', x: 1.45, sand: '#eab878', grass: '#93b83e' },
+  { ar: 'جزر أسوان', en: 'Aswan Isles', x: 1.6, sand: '#e0a86a', grass: '#3fae74' },
+  { ar: 'وادي سيناء', en: 'Sinai Valley', x: 1.75, sand: '#d89a78', grass: '#8aa84a' },
+  { ar: 'واحة الداخلة', en: 'Dakhla Oasis', x: 1.9, sand: '#f0cc80', grass: '#6aa848' },
+  { ar: 'واحة الفرافرة', en: 'Farafra Oasis', x: 2.05, sand: '#f0e4c8', grass: '#72b860' },
+  { ar: 'مزارع الإسماعيلية', en: 'Ismailia Orchards', x: 2.2, sand: '#d8c088', grass: '#58b030' },
+  { ar: 'عيد العسل الكبير', en: 'The Great Honey Feast', x: 2.5, sand: '#e8b890', grass: '#a4b040' },
+];
+
 export const FESTIVAL_EVERY = 10;
 export const HIVE_COST = [0, 0, 40, 90, 180, 320];
 export const BAG_COST = [30, 80, 180];
@@ -26,7 +40,8 @@ export class Farm {
   constructor(opts = {}) {
     this.rand = rng((opts.seed ?? 3) + 13);
     this.easy = !!opts.easy;
-    this.goal = this.easy ? EASY_GOAL : GOAL;
+    this.stage = Math.max(0, Math.floor(opts.stage ?? 0)) % FARMS.length;
+    this.goal = Math.round(((this.easy ? EASY_GOAL : GOAL) * FARMS[this.stage].x) / 50) * 50;
     this.reach = this.easy ? 1.3 : 1;
     this.me = { x: 20, y: 14, jars: 0, crates: 0, vx: 0, vy: 0, face: 1 };
     this.bag = 4;

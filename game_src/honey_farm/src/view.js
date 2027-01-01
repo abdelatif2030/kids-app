@@ -8,9 +8,9 @@ const TAU = Math.PI * 2;
 const LANES = [[[11, 6], [11, 19.5]], [[8, 7.8], [14, 7.8]], [[8, 13.8], [14, 13.8]], [[8, 19.8], [14, 19.8]], [[11, 13.8], [19, 13.8], [24, 11]], [[19, 13.8], [24, 18.6]], [[24, 11], [30, 14.5], [34, 15.5], [34, 19]]];
 const ROBES = [0xe0574f, 0x3f8fd8, 0x8a5ac8, 0x2fa878, 0xe89a2a];
 
-function paint(g, m) {
+function paint(g, m, look = {}) {
   const full = [-m, -m, SIZE.w + 2 * m, SIZE.h + 2 * m];
-  g.fillStyle = '#e8c887'; g.fillRect(...full);
+  g.fillStyle = look.sand || '#e8c887'; g.fillRect(...full);
   speckle(g, 2600, ...full, ['rgba(255,240,200,.5)', 'rgba(170,120,60,.22)', 'rgba(255,220,150,.4)'], 0.16, 1);
   // dune crests out in the desert
   g.lineCap = 'round';
@@ -21,7 +21,7 @@ function paint(g, m) {
     g.beginPath(); g.moveTo(x - 2.4, y); g.quadraticCurveTo(x, y - 1.1, x + 2.4, y + 0.2); g.stroke();
   }
   // the irrigated garden
-  g.fillStyle = '#7cbc48'; g.beginPath(); g.roundRect(0.5, 0.5, SIZE.w - 1, SIZE.h - 1, 6); g.fill();
+  g.fillStyle = look.grass || '#7cbc48'; g.beginPath(); g.roundRect(0.5, 0.5, SIZE.w - 1, SIZE.h - 1, 6); g.fill();
   speckle(g, 1500, 1, 1, SIZE.w - 2, SIZE.h - 2, ['rgba(255,255,150,.2)', 'rgba(20,100,30,.2)', 'rgba(140,210,70,.55)'], 0.3, 5);
   g.strokeStyle = 'rgba(50,120,35,.7)'; g.lineWidth = 0.07;
   for (let i = 0; i < 700; i++) { const x = 1 + hash(i + 40) * (SIZE.w - 2), y = 1 + hash(i + 900) * (SIZE.h - 2); g.beginPath(); g.moveTo(x - 0.16, y - 0.24); g.lineTo(x, y); g.lineTo(x + 0.18, y - 0.22); g.stroke(); }
@@ -161,7 +161,7 @@ export class View {
     this.d = new Diorama(root, { sky: 0xf2d9a6, sun: 0xfff0d0, fill: 0xd8ecff, earth: 0xc09060 });
     this.canvas = this.d.canvas;
     const s = this.d.scene;
-    paintedGround(s, { w: SIZE.w, h: SIZE.h, margin: 16, paint });
+    this.ground = paintedGround(s, { w: SIZE.w, h: SIZE.h, margin: 16, paint });
     scenery(s);
     counter(s, sign);
     this.hives = SPOTS.hives.map((p, i) => hive(s, p, i));
@@ -279,6 +279,15 @@ export class View {
       h.g.rotation.y = Math.atan2(-Math.sin(a) * 1.4, Math.cos(a) * 0.9);
       h.g.children[1].position.y = 0.68 - Math.max(0, Math.sin(t * 3 + h.p)) * 0.22;
     }
+  }
+
+  /** Each farm has its own ground. */
+  setLook(look) {
+    if (this.look === look) return;
+    this.look = look;
+    const old = this.ground;
+    this.ground = paintedGround(this.d.scene, { w: SIZE.w, h: SIZE.h, margin: 16, paint: (g, m) => paint(g, m, look) });
+    this.d.scene.remove(old); old.geometry.dispose(); old.material.map.dispose(); old.material.normalMap?.dispose(); old.material.dispose();
   }
 
   dispose() { this.d.dispose(); this.coinGeo.dispose(); }
