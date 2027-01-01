@@ -808,7 +808,7 @@ class Game {
     const fz = this.ball.position.z;
     this.sun.target.position.set(this.ball.position.x * 0.5, 0, fz + 6); this.sun.position.set(this.sun.target.position.x + 18, 30, fz - 12);
     if (this.rain.visible) this.rain.userData.fall(dt, this.camera.position.x, this.camera.position.z + 16);
-    this.flashes?.(dt, this.celebrate > 0 || !!this.replay || this.m?.mode === 'shoot' || this.m?.mode === 'shot', WX);
+    if (!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) this.flashes?.(dt, this.celebrate > 0 || !!this.replay || this.m?.mode === 'shoot' || this.m?.mode === 'shot', WX);
     this.cine.render(sc, this.camera, { time: t });
   }
 

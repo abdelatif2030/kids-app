@@ -1693,7 +1693,7 @@ class Game {
     this.camera.lookAt(la, 1.2, zp + 18);
     this._stepParticles(dt);
     if (this.world) {
-      if (r && this.mirrored !== this.me && this.me.parent) { this.world.mirror(this.me); this.world.mirror(this.rival); this.mirrored = this.me; }
+      if (r && this.mirrored !== this.me && this.me.parent) { this.world.unmirror(); this.world.mirror(this.me); this.world.mirror(this.rival); this.mirrored = this.me; }
       if (r) { this.world.spray(this.me.position.x, this.me.position.z, r.p.v, dt); this.world.sync(); }
       this.world.update(zp, this.camera, dt);
       this.cine.render(this.scene, this.camera, { blur: r ? Math.max(0, (r.p.v - 28) / 30) + (r.p.nitro > 0 ? 0.35 : 0) : 0, time: this.tNow });

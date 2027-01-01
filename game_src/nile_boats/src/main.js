@@ -372,7 +372,7 @@ class Game {
     });
     this.spray.update(dt);
     this.world.update(this.camera, c, time);
-    if (this.shake > 0 && !this.calm) { this.shake -= dt; this.camera.position.y += Math.sin(time * 60) * this.shake * 0.25; }
+    if (this.shake > 0 && !this.calm) { this.shake -= dt; this.camera.position.y += Math.sin(time * 24) * this.shake * 0.25; }
     this.cine.render(this.scene, this.camera, { sunDir: this.world.sky.material.uniforms.sunDir.value, blur: this.mode === 'play' && !this.calm ? (s.boost > 0 ? 0.9 : Math.max(0, s.v - 12) * 0.05) : 0, time });
   }
 

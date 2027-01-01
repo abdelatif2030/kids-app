@@ -239,6 +239,7 @@ export function makeDriveWorld(scene, { kind = 'forest', half = 6, bend = () => 
     env(renderer) { if (!envRT) envRT = envFromSky(renderer, kind === 'city' ? { ...L.sky, horizon: 0xff7ab8, mid: 0x4a3a9a, sun: 0xffd8a0, sunDir: [0.3, 0.2, 1] } : L.sky, kind === 'city' ? 0x2a2438 : 0x3a4a2a); return envRT.texture; },
     /** A real reflection in the wet road: an upside-down twin of `obj` that follows it (call sync every frame). */
     mirror(obj) { if (lite) return; const twin = obj.clone(true); twinRoot.add(twin); mirrors.push([obj, twin]); },
+    unmirror() { for (const [, twin] of mirrors) twinRoot.remove(twin); mirrors.length = 0; },
     sync() {
       for (const [src, twin] of mirrors) { twin.position.copy(src.position); twin.rotation.set(-src.rotation.x, src.rotation.y, -src.rotation.z); twin.visible = src.visible; }
     },

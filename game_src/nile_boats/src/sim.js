@@ -102,11 +102,12 @@ export function step(river, s, input, dt) {
     if (!t.got && Math.abs(t.z - s.z) < 2 && Math.abs(t.off - s.off) < 1.9) { t.got = true; s.stars++; s.fuel = Math.min(1, s.fuel + 0.12); events.push('star'); }
   }
   s.place = placeOf(s);
-  if (s.z >= river.length) { s.done = true; events.push('finish'); }
+  if (s.z >= river.length) { s.done = true; s.rich = s.stars >= river.stars.length * 0.5; events.push('finish'); }
   return events;
 }
 
-export const grade = (s) => (s.place === 1 ? 3 : s.place === 2 ? 2 : 1);
+// three stars: first place, or second with half of the river's stars picked up (little ones rarely win a race)
+export const grade = (s) => (s.place === 1 || (s.rich && s.place === 2) ? 3 : s.place === 2 ? 2 : 1);
 
 export function normalizeSave(raw) {
   const o = raw && typeof raw === 'object' ? raw : {};

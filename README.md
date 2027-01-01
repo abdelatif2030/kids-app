@@ -355,3 +355,5 @@ Read `CLAUDE.md` → this README → `docs/OVERNIGHT_REPORT_2026-12-18.md` → `
 
 ## 9. Side project (not part of the app)
 `rehlaty_ramadan_poc/`: a 20–30 s 3D cartoon proof of concept «الفانوس بتاعي!» with Adam and Nour (reference sheets, short trial clips, logo end card). Blocked on the owner's choice of video route; details in `rehlaty_ramadan_poc/README.md`.
+
+v93 (2027-01-02): Duet review fixes (parent PIN wait uses network time, memory and touch fixes, pronunciation lines), Instinct voices, own rules in look-alike games, longer levels.
