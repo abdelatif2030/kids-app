@@ -25,6 +25,7 @@ const I = makeI18n({
   done_m: ['شاطر! وصلت للآخر', 'Well done, you made it!'],
   done_f: ['شاطرة! وصلتي للآخر', 'Well done, you made it!'],
   coins: ['عملات', 'Coins'],
+  pals: ['كرات صغيرة معاك', 'marbles with you'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
 });
 const t = I.t, num = I.num;
@@ -256,6 +257,7 @@ class NileRoll {
     this.layer.append(h('div', { class: 'nr-dim' }, h('div', { class: 'nr-card' },
       h('div', { class: 'nr-title' }, t('done')),
       h('div', { class: 'nr-small' }, `${t('level')} ${num(this.n)} · 🪙 ${num(got)}/${num(this.gm.level.coins.length)}`),
+      this.gm.friends ? h('div', { class: 'nr-small' }, `🔵 ${num(this.gm.friends)} ${t('pals')}`) : null,
       h('div', { class: 'nr-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= stars ? '' : 'off' }, '⭐'))),
       this.n < LEVELS ? h('button', { class: 'nr-btn', onclick: () => this.start(this.n + 1) }, t('next'), ' ▶') : null,
       h('button', { class: 'nr-btn alt', onclick: () => this.start(this.n) }, '↻ ', t('replay')),
@@ -266,6 +268,7 @@ class NileRoll {
     const g = this.gm;
     for (const e of g.step(dt, this._input())) {
       if (e.type === 'coin') { const c = g.level.coins[e.i]; this.sound.play('coin'); this.view.burst(c.s, c.x, c.y, 0xffe04a, 6); this._pop(`+${num(1)}`); }
+      else if (e.type === 'friends') { this.sound.play('check'); this._pop(`+${num(e.add)}`); this._say(`${num(e.total - e.add)} + ${num(e.add)} = ${num(e.total)}`, 1.6); }
       else if (e.type === 'jump') this.sound.play('jump');
       else if (e.type === 'land') { this.sound.play('land'); this.view.burst(g.s, g.x, -0.5, 0xffffff, 8); }
       else if (e.type === 'boost') this.sound.play('boost');

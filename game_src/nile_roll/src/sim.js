@@ -96,7 +96,16 @@ export function buildLevel(n, easy = false) {
     else add(5);
   }
   const end = add(18);
-  return { n, easy, segs, obstacles, coins, checkpoints, finish: end.s + 8, length: len, base: (easy ? 9 : 10.5) + Math.min(3, n * 0.25) };
+  // number gates (our own idea): steer through +1, +2 or +3 and that many little marbles join and roll behind you
+  const roomy = segs.filter((g, i) => i > 1 && g.kind === 'road' && g.walls && g.w >= 5 && g.len >= 14 && !obstacles.some((o) => o.s > g.s - 4 && o.s < g.s + g.len + 4));
+  const gates = [];
+  for (let k = 0; k < 4 && k < roomy.length; k++) {
+    const g = roomy[Math.floor(((k + 0.5) * roomy.length) / Math.min(4, roomy.length))];
+    const a = 1 + Math.floor(r() * 3), b = (a % 3) + 1;
+    gates.push({ s: g.s + g.len * 0.6, left: a, right: b });
+  }
+
+  return { n, easy, segs, obstacles, coins, gates, checkpoints, finish: end.s + 8, length: len, base: (easy ? 9 : 10.5) + Math.min(3, n * 0.25) };
 }
 
 export class Game {
@@ -110,6 +119,8 @@ export class Game {
     this.t = 0; this.falls = 0; this.hitT = 0; this.boostT = 0;
     this.cp = 0;
     this.got = new Set();
+    this.friends = 0;
+    this.passed = new Set();
     this.state = 'play'; // 'play' | 'won'
     this._seg = 0;
   }
@@ -220,6 +231,13 @@ export class Game {
         this.hitT = 0.5;
       }
     }
+    // number gates: the side you roll through says how many marbles join
+    (L.gates || []).forEach((gt, i) => {
+      if (this.passed.has(i) || this.s < gt.s) return;
+      this.passed.add(i);
+      const add = this.x < 0 ? gt.left : gt.right;
+      this.friends += add; ev.push({ type: 'friends', add, total: this.friends });
+    });
     // coins
     L.coins.forEach((c, i) => {
       if (this.got.has(i) || Math.abs(c.s - this.s) > 1.1 || Math.abs(c.x - this.x) > 1.25 || Math.abs(c.y - this.y) > 1.8) return;

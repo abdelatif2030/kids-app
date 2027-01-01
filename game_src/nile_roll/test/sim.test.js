@@ -70,3 +70,16 @@ test('levels get longer and bring new things; saves are repaired', () => {
   const s = normalizeSave({ unlocked: 99, coins: -4, skin: 'x', stars: { 1: 9, 2: 2 } });
   assert.deepEqual(s, { unlocked: 12, stars: { 2: 2 }, coins: 0, skins: ['amber'], skin: 'amber', muted: false });
 });
+
+test('number gates: the side taken adds that many marbles, once', async () => {
+  const { Game, buildLevel } = await import('../src/sim.js');
+  for (let n = 1; n <= 12; n++) assert.ok(buildLevel(n, true).gates.length >= 1, `level ${n} has a gate`);
+  const g = new Game(1, true);
+  const gt = g.level.gates[0];
+  g.s = gt.s - 0.05; g.x = -1.4; g.vs = 9;
+  const ev = g.step(0.05, {});
+  assert.equal(g.friends, gt.left);
+  assert.ok(ev.some((e) => e.type === 'friends' && e.total === gt.left));
+  g.step(0.2, {});
+  assert.equal(g.friends, gt.left);
+});

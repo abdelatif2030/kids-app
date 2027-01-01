@@ -299,6 +299,21 @@ export class View {
       }
       return { g, o };
     });
+    // number gates: two coloured arches side by side, each with its number on top
+    this.gates = (level.gates || []).map((gt) => {
+      const g = new THREE.Group(); this.world.add(g);
+      for (const [side, n, col] of [[-1.55, gt.left, 0x2fc4f0], [1.55, gt.right, 0xff8ac0]]) {
+        for (const px of [-1.35, 1.35]) mesh(new THREE.CylinderGeometry(0.12, 0.14, 2.4, 8), mat(col, 90), side + px, 1.2, 0, g);
+        const label = tex(256, 96, (c) => { c.fillStyle = n === 1 ? '#1a9ad8' : n === 2 ? '#22a860' : '#e0508a'; c.fillRect(0, 0, 256, 96); c.fillStyle = '#fff'; c.font = '900 70px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(`+${String.fromCharCode(0x660 + n)}`, 128, 52); });
+        mesh(new THREE.PlaneGeometry(2.8, 1.05), new THREE.MeshBasicMaterial({ map: label, side: THREE.DoubleSide }), side, 2.9, 0, g);
+      }
+      this.place(gt.s, 0, 0, g.position); g.rotation.y = -this.heading(gt.s);
+      return g;
+    });
+    // the little marbles that follow (made once per level, shown as they join)
+    this.trail = [];
+    const small = new THREE.SphereGeometry(0.27, 12, 10);
+    this.pals = Array.from({ length: 12 }, (_, i) => { const m = mesh(small, mat([0xffd23a, 0x5ad0ff, 0xff7ab0, 0x7ae06a][i % 4], 130), 0, -50, 0, this.world); m.visible = false; return m; });
     // coins: gold discs with a raised centre
     const disc = new THREE.CylinderGeometry(0.42, 0.42, 0.1, 18); disc.rotateX(Math.PI / 2);
     const inner = new THREE.CylinderGeometry(0.2, 0.2, 0.14, 6); inner.rotateX(Math.PI / 2);
@@ -441,6 +456,18 @@ export class View {
         og.userData.swing.rotation.z = Math.asin(Math.max(-1, Math.min(1, (ox) / 5.3)));
       } else this.place(o.s, ox, 0, og.position);
       og.rotation.y = -this.heading(os);
+    }
+    // the followers roll along the very path the ball took, one behind the other
+    if (this.pals) {
+      if (!this.trail.length || Math.abs(g.s - this.trail[0].s) > 6) this.trail = [{ s: g.s, x: g.x, y: g.y }];
+      else if (g.s - this.trail[0].s > 0.15) { this.trail.unshift({ s: g.s, x: g.x, y: g.y }); if (this.trail.length > 90) this.trail.pop(); }
+      this.pals.forEach((m, i) => {
+        m.visible = i < g.friends && !g.falling;
+        if (!m.visible) return;
+        const p = this.trail[Math.min(this.trail.length - 1, (i + 1) * 5)];
+        this.place(p.s - (this.trail.length <= (i + 1) * 5 ? (i + 1) * 0.6 : 0), p.x + Math.sin(i * 2.4) * 0.22, p.y + 0.27, m.position);
+        m.rotation.x = -p.s / 0.27;
+      });
     }
     this.coins?.forEach((c, i) => { c.visible = !g.got.has(i); if (c.visible) c.rotation.y = time * 3 + i; });
     for (const p of this.sparks) {
