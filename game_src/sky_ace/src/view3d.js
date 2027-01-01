@@ -1,5 +1,6 @@
 // Planes, saucers, floating islands and clouds in 3D, between the painted land (under) and the shots and
 // effects (over). The camera looks straight down in the game's own world units, so hits stay where they look.
+import { polish } from '../../cozy_kit/polish.js';
 import * as THREE from 'three';
 import { mat, box, cyl, ball, cone, group, hash } from '../../cozy_kit/diorama.js';
 
@@ -85,10 +86,11 @@ export function makeFlightView(host, before) {
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  polish(renderer, { exposure: 1.02, saturation: 1.18, glow: 0.26, shadows: false, env: 0.4 });
   host.insertBefore(canvas, before);
   const scene = new THREE.Scene();
   const hemi = new THREE.HemisphereLight(0xe8f4ff, 0x9a7a5a, 1.5); scene.add(hemi);
-  const sun = new THREE.DirectionalLight(0xfff0d0, 2.2); sun.position.set(-0.7, 0.6, 1); scene.add(sun);
+  const sun = new THREE.DirectionalLight(0xffd29a, 2.7); sun.position.set(-1, 0.45, 0.7); scene.add(sun);
   const cam = new THREE.OrthographicCamera(0, 1, 0, -1, -500, 500);
   const things = new Map(); let size = ''; let themeKey = '';
   const get = (key, make) => { let m = things.get(key); if (!m) { m = make(); things.set(key, m); scene.add(m); } m.userData.live = true; return m; };

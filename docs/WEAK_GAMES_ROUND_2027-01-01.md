@@ -42,7 +42,7 @@ fizz_runner.
 - [x] mars_farm
 - [x] gummy_squad
 - [x] hop_world
-- [ ] sky_ace
+- [x] sky_ace
 - [ ] zombie_rooftop
 - [ ] samurai
 - [ ] rhythm

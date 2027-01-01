@@ -313,7 +313,7 @@ class App {
       drawBackground(this.bgG, this.sc, theme, this.scroll, x0, x1, this.ch / s, true);
     } else drawBackground(g, this.sc, theme, this.scroll, x0, x1, this.ch / s);
     const k3 = theme % THEMES.length;
-    const show = () => { if (V) V.draw({ w: this.cw, h: this.ch, dpr: this.dpr, s, ox: this.ox, t: this.clock, theme: k3, night: k3 === 3 || k3 === 7 || k3 === 8, T: THEMES[k3], scroll: this.scroll, sc: this.sc, W, H: this.ch / s, ...vs }); };
+    const show = () => { if (V) this._light(this.bgG, vs, x0, x1, this.ch / s, k3); if (V) V.draw({ w: this.cw, h: this.ch, dpr: this.dpr, s, ox: this.ox, t: this.clock, theme: k3, night: k3 === 3 || k3 === 7 || k3 === 8, T: THEMES[k3], scroll: this.scroll, sc: this.sc, W, H: this.ch / s, ...vs }); };
     const sh = this.shake > 0 ? this.shake * 2.5 : 0;
     if (sh) g.translate((Math.random() - 0.5) * sh, (Math.random() - 0.5) * sh);
     const skin = SKIN_COLORS[this.save.skin] || SKIN_COLORS.sunny;
@@ -359,6 +359,39 @@ class App {
     }
     show();
     this._fxDraw(g);
+  }
+
+  /** Shadows of the planes and of clouds on the land below, the low sun and a warm grade (2027-01-02). */
+  _light(g, vs, x0, x1, H, world) {
+    const night = world === 3 || world === 7 || world === 8;
+    const w = x1 - x0; const t = this.clock;
+    for (let i = 0; i < 5; i++) {
+      const y = ((i * H * 0.31 + this.scroll * 0.75) % (H + 70)) - 35;
+      const x = x0 + ((i * 0.37) % 1) * w;
+      const c = g.createRadialGradient(x, y, 0, x, y, 24 + (i % 3) * 7);
+      c.addColorStop(0, 'rgba(30,25,70,.22)'); c.addColorStop(1, 'rgba(30,25,70,0)');
+      g.fillStyle = c; g.beginPath(); g.ellipse(x, y, 24 + (i % 3) * 7, 16, 0, 0, 6.3); g.fill();
+    }
+    g.fillStyle = 'rgba(20,15,50,.26)';
+    for (const p of vs.planes) {
+      const r = 6.5 * p.s; const x = p.x + 12; const y = p.y + 16;
+      g.beginPath(); g.ellipse(x, y, r, r * 0.22, 0, 0, 6.3); g.ellipse(x, y + r * 0.1, r * 0.2, r * 0.75, 0, 0, 6.3); g.fill();
+    }
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    const sun = g.createRadialGradient(x0, H * 0.08, 0, x0, H * 0.08, H * 0.85);
+    sun.addColorStop(0, night ? 'rgba(120,150,255,.22)' : 'rgba(255,165,80,.17)'); sun.addColorStop(1, 'rgba(255,170,100,0)');
+    g.fillStyle = sun; g.fillRect(x0, 0, w, H);
+    for (let i = 0; i < 14; i++) {
+      const k = (t * 0.8 + i * 0.37) % 1.6;
+      if (k > 1) continue;
+      const x = x0 + ((i * 0.618) % 1) * w; const y = (i * 53 + this.scroll * 0.2) % H;
+      g.fillStyle = `rgba(255,245,210,${0.55 * Math.sin(k * Math.PI)})`; star4(g, x, y, 1.6);
+    }
+    g.restore();
+    const v = g.createLinearGradient(0, 0, 0, H);
+    v.addColorStop(0, 'rgba(60,40,110,.22)'); v.addColorStop(0.2, 'rgba(60,40,110,0)'); v.addColorStop(0.82, 'rgba(60,40,110,0)'); v.addColorStop(1, 'rgba(60,40,110,.3)');
+    g.fillStyle = v; g.fillRect(x0, 0, w, H);
   }
 
   _fxDraw(g) {
