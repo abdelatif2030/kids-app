@@ -34,7 +34,7 @@ fizz_runner.
 - [x] archer_bridge
 - [x] alien_sky
 - [x] rhino_summit
-- [ ] summit_rush
+- [x] summit_rush
 - [ ] frost_coil
 - [ ] ice_dragon
 - [ ] hot_spring

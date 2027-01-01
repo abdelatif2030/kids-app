@@ -5,6 +5,8 @@
 // warning ladders; a hit is a wipeout (fall on the back, a heart, some ground). Gold crystals +10, nice dodge +5,
 // overtake +20; blue ice pads and the tailwind orb give speed, the shield orb takes one hit. Reach the summit first
 // before the 60-second clock runs out. Three races. All models and sound made in code; no network, no links.
+import { polish } from '../../cozy_kit/polish.js';
+import { mesaGeometry, strata } from '../../cozy_kit/surfaces.js';
 import * as THREE from 'three';
 import { Race, COURSES, HALF, RACERS, PEAKS, peakOf, normalizeSave, COURSE_VIS } from './sim.js';
 import {
@@ -59,6 +61,7 @@ class Game {
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.root.append(this.renderer.domElement);
+    polish(this.renderer, { exposure: 0.92, saturation: 1.22, glow: 0.22, shadows: false });
     this.layer = h('div', { class: 'sr-layer' });
     this.root.append(this.layer);
     this.scene = new THREE.Scene();
@@ -161,6 +164,13 @@ class Game {
     if (this.world) { this.scene.remove(this.world); this.world.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
     const w = (this.world = new THREE.Group());
     this.scene.add(w);
+    // snowy rock walls on both sides of the climb: they give the slope its depth (owner 2027-01-01)
+    if (!this.rockMat) {
+      const t = strata(0xc8a58c, 0x6a5064);
+      t.map.repeat.set(3, 1.5); t.normalMap.repeat.set(3, 1.5);
+      this.rockMat = new THREE.MeshStandardMaterial({ map: t.map, normalMap: t.normalMap, roughness: 0.95 });
+      this.snowCap = new THREE.MeshStandardMaterial({ color: 0xf6f8ff, roughness: 0.8 });
+    }
     // Director Protocol: the peak's base look + this course's own overrides (COURSE_VIS) — every
     // course has a different background (sky, sun, pano image/offset/tint, dressing, snow).
     const vis = { ...PEAK_VIS[peakOf(course).id], ...(COURSE_VIS[course.id] || {}) };
@@ -194,6 +204,20 @@ class Game {
       bank.receiveShadow = true;
       w.add(bank);
     }
+    {
+      const rnd = (a) => { const n = Math.sin(a * 127.1 + course.id * 31.7) * 43758.5453; return n - Math.floor(n); };
+      for (let i = 0, at = -20; at < len; i++, at += 7) {
+        const side = i % 2 ? 1 : -1;
+        const h = 3 + rnd(i) * 7; const r = 2.2 + rnd(i + 5) * 2.4;
+        const x = side * (HALF + 3 + r + rnd(i + 9) * 3);
+        const y = Y(at) + Math.abs(x) * 0.1;
+        const rock = new THREE.Mesh(mesaGeometry(i % 7, { segs: 24, rings: 10, taper: 0.45, rough: 0.55 }), this.rockMat);
+        rock.scale.set(r, h, r); rock.position.set(x, y - 0.5, -at);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(r * 0.62, 16, 10), this.snowCap);
+        cap.scale.y = 0.42; cap.position.set(x, y + h - 0.8, -at);
+        w.add(rock, cap);
+      }
+    }
     // pines, rocks and pennants along the edges
     let seed = course.id * 101;
     const r = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -201,7 +225,7 @@ class Game {
       for (const side of [-1, 1]) {
         if (r() < vis.pine) {
           const p = vis.tree === 'willow' ? makeWillow(0.9 + r() * 0.8) : makePine(0.9 + r() * 0.8);
-          const x = side * (HALF + 2.5 + r() * 10);
+          const x = side * (HALF + 1.8 + r() * 4);
           p.position.set(x, Y(s) + Math.abs(x) * 0.12, -s);
           w.add(p);
         }

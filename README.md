@@ -19,6 +19,12 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - [ ] The empty «القرآن» and «الأغاني» tiles: record videos, or remove the tiles?
 - [ ] A test on a real phone (an APK can be built for it).
 
+### 2027-01-01: weak-games round, stopped here (continue from this)
+- **Done and committed, NOT published yet** (25): everything ticked in `docs/WEAK_GAMES_ROUND_2027-01-01.md`. Last ones: hungry frog, castaway raft, rescue squad, archer bridge, alien sky, rhino summit, summit rush.
+- **Next, one game at a time:** frost_coil, ice_dragon, hot_spring, honey_farm, mars_farm, gummy_squad, hop_world, sky_ace, zombie_rooftop, samurai, rhythm, jungle_adventure, air_race.
+- **How (owner's rule):** first watch 6-7 videos of the same idea, of the kind «Claude coded this game, six prompts apart» (model: `yX46otdY6KE`): terrain, materials, water, low sun and haze, clouds, film colour. Then build, test, screenshot upright and sideways, write `docs/REVIEW_<game>.md`, tick, commit. No helper agents.
+- **Then:** publish once at the end (full `flutter test`, deploy with the v89 voices), check live. Ask the owner first. `flutter test` has not been run on this round.
+
 ### Done on 2026-12-28
 
 - Creative studio: all seven activities work with sound; 63 recordings installed (22 Arabic Leda, 41 English Aoede).
