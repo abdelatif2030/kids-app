@@ -22,7 +22,7 @@ fizz_runner.
 - [x] coastal_drive (cars)
 - [x] carnival_race (cars)
 - [x] sky_jumper
-- [ ] golden_tail
+- [x] golden_tail
 - [ ] fox_family
 - [ ] hungry_frog
 - [x] chomp_maze

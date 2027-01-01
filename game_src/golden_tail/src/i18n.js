@@ -15,6 +15,7 @@ const S = {
   me: ['معاك الذيل!', 'You have it!'],
   grab: ['امسك', 'GRAB'],
   jump: ['نط', 'JUMP'],
+  gust: ['هبّة ريح! اجري على الضلّ اللي بينوّر 🌬️', 'A gust! Run to the glowing shadow 🌬️'], flying: ['طاير', 'Flying'],
   got: ['مسكت الذيل! اجري! 🏃', 'Got it! Run! 🏃'],
   lost: ['خدوه منك! امسكه تاني!', 'They took it! Grab it back!'],
   fell: ['وقعت! ارجع من البداية 🦖', 'You fell! Back to the start 🦖'],

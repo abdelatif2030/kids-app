@@ -180,7 +180,7 @@ class Game {
   _setPano(n) {
     if (this.panoMesh) { this.scene.remove(this.panoMesh); this.panoMesh.material.map.dispose(); this.panoMesh.material.dispose(); this.panoMesh = null; }
     if (!n) return;
-    const tex = new THREE.TextureLoader().load(`${this.base}art/pano${n}.webp`, () => { if (this.panoMesh && this.panoMesh.material.map === tex) this.panoMesh.visible = true; });
+    const tex = new THREE.TextureLoader().load(`${this.base}art/pano${((n - 1) % 6) + 1}.webp`, () => { if (this.panoMesh && this.panoMesh.material.map === tex) this.panoMesh.visible = true; });
     tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = THREE.MirroredRepeatWrapping; tex.repeat.set(2, 0.66); tex.offset.set(0, 0.34);
     const ring = new THREE.Mesh(new THREE.CylinderGeometry(58, 58, 42, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false }));
     ring.visible = false; ring.renderOrder = -10; this.panoMesh = ring; this.scene.add(ring);
@@ -503,6 +503,7 @@ class Game {
     const lv = LEVELS[this.levelIndex];
     this.hud = {
       timer: h('div', { class: 'gt-timer' }, ''),
+      board: h('div', { style: 'position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*34);white-space:nowrap;background:rgba(30,20,60,.65);color:#fff;border-radius:999px;padding:calc(var(--u)*.8) calc(var(--u)*2.5);font-weight:900;font-size:calc(var(--u)*3.2);pointer-events:none' }, ''),
       holder: h('div', { class: 'gt-holder' }, h('span', { class: 'f' }, ''), h('span', {}, '')),
       you: h('div', { class: 'gt-you' }, t('you'), h('br'), '▼'),
       pointer: h('div', { class: 'gt-pointer' }, '✨', h('small', {}, '')),
@@ -520,6 +521,7 @@ class Game {
       this._mute(this._topEnd()),
       this.hud.timer,
       this.hud.holder,
+      this.hud.board,
       this.hud.you,
       this.hud.pointer,
       this.hud.banner,
@@ -610,6 +612,7 @@ class Game {
           break;
         }
         case 'whiff': this.sound.play('whiff'); break;
+        case 'gust': this.sound.play('whiff'); this.voice.say('charge'); this._banner(t('gust')); break;
         case 'fell':
           this.sound.play('stolen');
           this.voice.say('bump');
@@ -664,19 +667,30 @@ class Game {
     const p = c.player;
     this._pose(this.dino, p, dt, time, true);
     c.rivals.forEach((r, i) => this._pose(this.animals[i], r, dt, time, false));
-    const holderModel = c.holder === p ? this.dino : this.animals[c.rivals.indexOf(c.holder)];
+    const holderModel = c.holder.loose ? null : c.holder === p ? this.dino : this.animals[c.rivals.indexOf(c.holder)];
     // the golden tail hangs from the holder's back and wags
     const h = c.holder;
     if (this._lastHolder !== h) { this._lastHolder = h; this.tailPop = 0; }
-    holderModel.back.updateWorldMatrix(true, false);
-    const wp = this._wp || (this._wp = new THREE.Vector3());
-    holderModel.back.getWorldPosition(wp);
-    this.tail.root.position.copy(wp);
-    this.tail.root.rotation.y = holderModel.root.rotation.y;
-    this.tailPop = Math.min(1, (this.tailPop ?? 1) + dt * 4);
-    this.tail.root.scale.setScalar(1.45 * (0.4 + 0.6 * this.tailPop));
+    if (!holderModel) {
+      // the gust carries the tail in a high arc; its glowing shadow shows where it will land
+      const f = Math.max(0, h.immune / 1.8);
+      this.tail.root.position.set(h.x + (h.fromX - h.x) * f, h.y + 0.9 + (h.fromY - h.y) * f + Math.sin(f * Math.PI) * 7, h.z + (h.fromZ - h.z) * f);
+      this.tail.root.rotation.y = time * 6;
+      this.tail.root.scale.setScalar(1.8);
+      if (!this.shadow) { this.shadow = new THREE.Mesh(new THREE.RingGeometry(0.75, 1.25, 28), new THREE.MeshBasicMaterial({ color: 0xffe03a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false })); this.shadow.rotation.x = -Math.PI / 2; this.scene.add(this.shadow); }
+      this.shadow.visible = true; this.shadow.position.set(h.x, h.y + 0.08, h.z); this.shadow.scale.setScalar(1 + Math.sin(time * 8) * 0.18);
+    } else {
+      if (this.shadow) this.shadow.visible = false;
+      holderModel.back.updateWorldMatrix(true, false);
+      const wp = this._wp || (this._wp = new THREE.Vector3());
+      holderModel.back.getWorldPosition(wp);
+      this.tail.root.position.copy(wp);
+      this.tail.root.rotation.y = holderModel.root.rotation.y;
+      this.tailPop = Math.min(1, (this.tailPop ?? 1) + dt * 4);
+      this.tail.root.scale.setScalar(1.45 * (0.4 + 0.6 * this.tailPop));
+      }
     this.tail.parts.forEach((s, i) => { s.position.x = Math.sin(time * 9 - i * 0.6) * 0.06 * i; });
-    if (Math.random() < dt * 14) this.sparkles.emit(wp.x + (Math.random() - 0.5) * 0.5, wp.y, wp.z + (Math.random() - 0.5) * 0.5, 0, 0.6, 0, 0.6);
+    if (Math.random() < dt * 14) this.sparkles.emit(this.tail.root.position.x + (Math.random() - 0.5) * 0.5, this.tail.root.position.y, this.tail.root.position.z + (Math.random() - 0.5) * 0.5, 0, 0.6, 0, 0.6);
     this.marker.position.set(h.x, h.y + 2.35 + Math.abs(Math.sin(time * 5)) * 0.25, h.z);
     this.marker.rotation.y = time * 3;
     this.marker.visible = h !== p;
@@ -710,9 +724,11 @@ class Game {
       hc.holder = h;
       const me = h === p;
       this.hud.holder.classList.toggle('me', me);
-      this.hud.holder.firstChild.textContent = FACE[h.kind] ?? '🦖';
-      this.hud.holder.lastChild.textContent = me ? t('me') : name(h.name);
+      this.hud.holder.firstChild.textContent = h.loose ? '🌬️' : FACE[h.kind] ?? '🦖';
+      this.hud.holder.lastChild.textContent = h.loose ? t('flying') : me ? t('me') : name(h.name);
     }
+    const board = [...c.all].sort((a, b) => (b.worn || 0) - (a.worn || 0)).map((e) => `${e.isPlayer ? '⭐' : FACE[e.kind] ?? '🐾'} ${num(Math.floor(e.worn || 0))}`).join('   ');
+    if (this._boardTxt !== board) { this._boardTxt = board; this.hud.board.textContent = board; }
     const sp = this._screen(p.x, p.y + 2.1, p.z);
     const yl = `${Math.round(sp[0])}px`, yt = `${Math.round(sp[1])}px`; // perf: skip identical style writes
     if (this._yl !== yl) { this._yl = yl; this.hud.you.style.left = yl; }

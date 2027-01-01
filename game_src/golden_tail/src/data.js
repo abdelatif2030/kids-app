@@ -223,7 +223,25 @@ function buildArena(def) {
   return { platforms, strips, mushrooms, trunks };
 }
 
-export const ARENAS = ARENA_DEFS.map(buildArena);
+/** The second six: each first arena turned across the diagonal, with its first rope bridge broken (jump it!) and a
+ *  new sand slide off the high deck. */
+function turned(def) {
+  let broke = false;
+  return {
+    platforms: def.platforms.map((p) => ({ ...p, x: p.z, z: -p.x })),
+    links: [
+      ...def.links.map((l) => {
+        if (l[0] === 'down') return ['down', l[1], l[2], l[4], -l[3], l[5]];
+        if (l[0] === 'bridge' && !broke) { broke = true; return ['broken', l[1], l[2]]; }
+        return l;
+      }),
+      ['down', 'slide', 'p5', -1, 1, 7],
+    ],
+    mushrooms: def.mushrooms.map((m) => ({ ...m, x: m.z, z: -m.x })),
+  };
+}
+
+export const ARENAS = [...ARENA_DEFS, ...ARENA_DEFS.map(turned)].map(buildArena);
 /** The arena of level `i` (0-based index into LEVELS). */
 export function getArena(i) { return ARENAS[Math.max(0, Math.min(ARENAS.length - 1, i | 0))]; }
 /** A stable fingerprint of an arena's geometry (for tests that prove the arenas really differ). */
@@ -235,7 +253,7 @@ export const STRIPS = ARENAS[0].strips;
 export const MUSHROOMS = ARENAS[0].mushrooms;
 export const TRUNKS = ARENAS[0].trunks;
 
-/** Six levels: longer rounds, more and faster rivals. */
+/** Twelve levels: longer rounds, more and faster rivals. */
 export const LEVELS = [
   { id: 1, ar: 'ساحة النخيل', en: 'Palm Plaza', time: 40, rivals: 2, speed: 3.7 },
   { id: 2, ar: 'جسور الواحة', en: 'Oasis Bridges', time: 45, rivals: 3, speed: 3.9 },
@@ -243,6 +261,12 @@ export const LEVELS = [
   { id: 4, ar: 'زحاليق الرمل', en: 'Sand Slides', time: 55, rivals: 4, speed: 4.2 },
   { id: 5, ar: 'برج مراقبة الواحة', en: 'Oasis Lookout', time: 60, rivals: 4, speed: 4.25 },
   { id: 6, ar: 'كأس الواحة', en: 'Oasis Cup', time: 60, rivals: 4, speed: 4.3 },
+  { id: 7, ar: 'بحيرة الملح', en: 'Salt Lake', time: 75, rivals: 3, speed: 4.1 },
+  { id: 8, ar: 'غابة الزيتون', en: 'Olive Grove', time: 80, rivals: 4, speed: 4.15 },
+  { id: 9, ar: 'عين كليوباترا', en: 'Cleopatra Spring', time: 85, rivals: 4, speed: 4.2 },
+  { id: 10, ar: 'جبل الدكرور', en: 'Dakrour Hill', time: 90, rivals: 4, speed: 4.25 },
+  { id: 11, ar: 'غروب الرمال', en: 'Sunset Dunes', time: 95, rivals: 5, speed: 4.25 },
+  { id: 12, ar: 'ليلة النجوم', en: 'Starry Night', time: 100, rivals: 5, speed: 4.3 },
 ];
 
 export const RIVALS = [

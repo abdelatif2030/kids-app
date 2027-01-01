@@ -249,7 +249,7 @@ test('every level has a shipped panorama wired as its backdrop (art/pano<level+1
   const { existsSync } = await import('node:fs');
   const { fileURLToPath } = await import('node:url');
   const artDir = fileURLToPath(new URL('../../../assets/games/golden_tail/art/', import.meta.url));
-  for (let i = 0; i < LEVELS.length; i++) assert.ok(existsSync(`${artDir}pano${i + 1}.webp`), `missing pano${i + 1}.webp for level ${i}`);
+  for (let i = 0; i < 6; i++) assert.ok(existsSync(`${artDir}pano${i + 1}.webp`), `missing pano${i + 1}.webp for level ${i}`);
   assert.ok(existsSync(`${artDir}win.webp`), 'missing win.webp');
   assert.ok(existsSync(`${artDir}icon_star.webp`), 'missing icon_star.webp');
 });
@@ -259,8 +259,8 @@ import fs from 'node:fs';
 test('Golden Tail Oasis anchor: title and levels move to the oasis', () => {
   const i18n = fs.readFileSync(new URL('../src/i18n.js', import.meta.url), 'utf8');
   assert.ok(i18n.includes("title: ['الذيل الذهبي في الواحة', 'Golden Tail Oasis']"));
-  assert.deepEqual(LEVELS.map((l) => l.en), ['Palm Plaza', 'Oasis Bridges', 'Oasis Bouncers', 'Sand Slides', 'Oasis Lookout', 'Oasis Cup']);
-  assert.deepEqual(LEVELS.map((l) => l.time), [40, 45, 50, 55, 60, 60]); // round clocks unchanged
+  assert.deepEqual(LEVELS.map((l) => l.en), ['Palm Plaza', 'Oasis Bridges', 'Oasis Bouncers', 'Sand Slides', 'Oasis Lookout', 'Oasis Cup', 'Salt Lake', 'Olive Grove', 'Cleopatra Spring', 'Dakrour Hill', 'Sunset Dunes', 'Starry Night']);
+  assert.deepEqual(LEVELS.map((l) => l.time), [40, 45, 50, 55, 60, 60, 75, 80, 85, 90, 95, 100]); // the first six unchanged
 });
 
 // ---- Phase 2F: six genuinely different arenas --------------------------------------------------------------------------------
@@ -277,7 +277,7 @@ test('level 1 keeps the original shared arena byte-for-byte (platforms, strips, 
 
 test('the six levels have six genuinely different arenas, each themed by its layout', () => {
   assert.equal(ARENAS.length, LEVELS.length);
-  assert.equal(new Set(ARENAS.map(arenaSignature)).size, 6, 'arena signatures must all differ');
+  assert.equal(new Set(ARENAS.map(arenaSignature)).size, 12, 'arena signatures must all differ');
   const kinds = ARENAS.map((a) => ({
     platforms: a.platforms.length,
     slides: a.strips.filter((s) => s.kind === 'slide').length,
@@ -389,9 +389,9 @@ test('tournament ladder: a win unlocks exactly the next level, 1→6, and old sa
     if (i + 2 > save.unlocked && i + 1 < LEVELS.length) save.unlocked = i + 2;
     save = normalizeSave(save); // round-trip through the save cleaner at every rung
   }
-  assert.equal(save.unlocked, 6);
+  assert.equal(save.unlocked, 12);
   // level ids and order never moved, so a finished pre-2F save keeps every star and unlock
-  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6]);
+  assert.deepEqual(LEVELS.map((l) => l.id).slice(0, 6), [1, 2, 3, 4, 5, 6]);
   const old = { unlocked: 6, stars: { 1: 3, 2: 2, 6: 1 }, muted: true };
   assert.deepEqual(normalizeSave(old), old);
   const mid = { unlocked: 3, stars: { 1: 3, 2: 1 } };
@@ -401,4 +401,14 @@ test('tournament ladder: a win unlocks exactly the next level, 1→6, and old sa
 test('2026-12-18 easy aid: a wider grab for the youngest (1.3x), normal radius unchanged', () => {
   const near = (easy) => { const c = new Chase({ level: 0, easy, seed: 3 }); c.state = 'play'; const h = c.holder; const p = c.player; h.immune = 0; p.x = h.x + 1.9; p.z = h.z; p.y = h.y; p.grabCd = 0; return c.grab(); };
   assert.equal(near(true), true); assert.equal(near(false), false);
+});
+
+test('from level 2 a gust throws the tail up, and whoever reaches its shadow takes it', () => {
+  const c = new Chase({ level: 1, seed: 5 });
+  while (c.state === 'ready') c.step(0.1, { x: 0, z: 0 });
+  c.gustT = 0;
+  c.step(1 / 30, { x: 0, z: 0 });
+  assert.ok(c.holder.loose);
+  for (let i = 0; i < 30 * 25 && c.holder.loose; i++) c.step(1 / 30, { x: 0, z: 0 });
+  assert.ok(!c.holder.loose, 'someone picked the tail up');
 });

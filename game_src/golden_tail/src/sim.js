@@ -64,6 +64,20 @@ export class Chase {
     this.held = 0; // seconds the dino wore the tail
     this.lost = 0; // times the tail was taken from the dino
     this.grabs = 0;
+    // from the second level a wind gust throws the tail up every so often and everyone races for its shadow
+    this.gustEvery = this.levelIndex ? 19 : 0;
+    this.gustT = this.gustEvery;
+  }
+
+  _gust() {
+    // it lands on one of the lower decks, where little players can get to it
+    const low = [...this.arena.platforms].sort((a, b) => a.y - b.y).slice(0, 3);
+    const p = low[Math.floor(this.rand() * low.length)];
+    const from = this.holder;
+    if (from === this.player) this.lost++;
+    this.holder = { loose: true, id: -1, kind: 'tail', x: p.x, y: p.y, z: p.z, fromX: from.x, fromY: from.y, fromZ: from.z, immune: 1.8, stun: 0, grabCd: 0, reach: 0 };
+    for (const r of this.rivals) r.repick = 0;
+    this.events.push({ type: 'gust' });
   }
 
   _ent(id, kind, x, y, z, speed) {
@@ -142,6 +156,12 @@ export class Chase {
     this.timeLeft -= dt;
     if (Math.ceil(this.timeLeft) !== before && this.timeLeft <= 10 && this.timeLeft > 0) this.events.push({ type: 'tick', n: Math.ceil(this.timeLeft) });
     if (this.holder === this.player) this.held += dt;
+    if (!this.holder.loose) this.holder.worn = (this.holder.worn || 0) + dt;
+    else this.holder.immune = Math.max(0, this.holder.immune - dt);
+    if (this.gustEvery) {
+      this.gustT -= dt;
+      if (this.gustT <= 0 && this.timeLeft > 8 && !this.holder.loose) { this.gustT = this.gustEvery; this._gust(); }
+    }
     for (const e of this.all) {
       e.stun = Math.max(0, e.stun - dt);
       e.immune = Math.max(0, e.immune - dt);
@@ -152,7 +172,7 @@ export class Chase {
     const l = Math.hypot(x, z);
     if (l > 1) { x /= l; z /= l; }
     this._move(this.player, x, z, this.player.speed, dt);
-    if (this.easy && this.holder !== this.player && this._canGrab(this.player, this.holder, GRAB_R * 0.8)) this._steal(this.player);
+    if ((this.easy || this.holder.loose) && this.holder !== this.player && this._canGrab(this.player, this.holder, GRAB_R * 0.8)) this._steal(this.player);
     // the animals
     for (const r of this.rivals) this._brain(r, dt);
     // animals grab when they reach the tail (after a short reaction)
