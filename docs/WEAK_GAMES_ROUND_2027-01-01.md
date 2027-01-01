@@ -20,7 +20,7 @@ fizz_runner.
 - [x] splash_race
 - [x] space_store
 - [x] coastal_drive (cars)
-- [ ] carnival_race (cars)
+- [x] carnival_race (cars)
 - [ ] sky_jumper
 - [ ] golden_tail
 - [ ] fox_family

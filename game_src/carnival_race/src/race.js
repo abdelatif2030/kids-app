@@ -1,6 +1,6 @@
 // The race simulation. Pure logic (no drawing): cars, rivals, tickets, items, hazards, bumps, places.
 // Kid rules: nobody crashes out, a hit only spins the car and slows it for a moment, every car finishes.
-import { RACERS, TRAITS, LAPS } from './data.js';
+import { RACERS, TRAITS, LAPS, EASY_LAPS, MISSIONS } from './data.js';
 
 const TAU = Math.PI * 2;
 export const ITEMS = ['rocket', 'shield', 'blast'];
@@ -69,7 +69,9 @@ export class Race {
     this.track = track;
     this.opts = opts;
     this.rand = rng(opts.seed ?? 7);
-    this.laps = opts.laps ?? LAPS;
+    this.laps = opts.laps ?? (opts.easy ? EASY_LAPS : LAPS);
+    this.mission = MISSIONS[track.def.id] ?? null;
+    this.missionCount = 0;
     this.time = 0;
     this.phase = 'countdown';
     this.countdown = 3.2;
@@ -135,7 +137,15 @@ export class Race {
     c.turbo = 1 + t.turbo * 0.25 + tb * 0.12;
   }
 
-  emit(type, data) { this.events.push({ type, ...data }); }
+  emit(type, data) {
+    this.events.push({ type, ...data });
+    const m = this.mission;
+    if (!m || m.type !== type || this.missionCount >= m.n) return;
+    // only what the child's own car does counts
+    if ((data.car ?? 0) !== 0 || (type === 'bump' && data.a !== 0 && data.b !== 0)) return;
+    if (++this.missionCount === m.n) this.events.push({ type: 'mission' });
+  }
+  get missionDone() { return !!this.mission && this.missionCount >= this.mission.n; }
 
   /**
    * Advances the race by dt seconds. input: { throttle 0..1, steer -1..1, item bool, trick -1..1 } for the player.
@@ -531,7 +541,7 @@ export class Race {
     this.phase = 'done';
     // the player's place is fixed at the line; everybody still racing finishes behind in their current order
     this._places();
-    this.result = { place: this.player.place, collected: this.player.collected, time: this.time };
+    this.result = { place: this.player.place, collected: this.player.collected, time: this.time, mission: this.missionDone };
     this.emit('finish', this.result);
   }
 

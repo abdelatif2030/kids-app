@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 //   post(message): { type: 'save', save } after every change, { type: 'exit' } when the child leaves.
 // No network, no links, no ads, no tracking. Everything is drawn from shapes in code.
 import * as THREE from 'three';
-import { RACERS, TRAITS, UPGRADES, TRACKS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer } from './data.js';
+import { RACERS, TRAITS, UPGRADES, TRACKS, MISSIONS, MISSION_BONUS, MAX_LEVEL, upgradeCost, normalizeSave, applyResult, buyUpgrade, buyRacer } from './data.js';
 import { TrackPath } from './track.js';
 import { Race } from './race.js';
 import { World, makeSky, mergeByMaterial } from './world.js';
@@ -428,6 +428,8 @@ class Game {
       h('div', { class: 'cr-row' }, this._muteBtn(),
         h('button', { class: 'cr-round', 'aria-label': t('paused'), onclick: (e) => { e.stopPropagation(); this.pause(); } }, '⏸'))));
     safe.append(this.hud.lap);
+    this.hud.mission = h('div', { class: 'cr-pill', style: 'position:absolute;left:50%;transform:translateX(-50%);top:calc(max(calc(var(--u)*2),env(safe-area-inset-top)) + var(--u)*22);font-size:calc(var(--u)*3.4);white-space:nowrap' });
+    safe.append(this.hud.mission);
     // progress bar: everyone's place on the lap, the finish flag on top
     const prog = h('div', { class: 'cr-prog' }, h('div', { class: 'flag' }, '🏁'));
     this.hud.dots = this.r.race.cars.map((c) => {
@@ -722,6 +724,7 @@ class Game {
       case 'land': if (mine) S.play('land'); break;
       case 'trick': if (mine) S.play('trick'); break;
       case 'driftTier': if (mine) S.play('driftTier', e.tier); break;
+      case 'mission': S.play('lap'); this.toast(`✅ +${num(MISSION_BONUS)} 🎟️`, 2); break;
       case 'lap': S.play(e.lap === this.r.race.laps ? 'lastLap' : 'lap'); break;
       case 'lead': S.play('lead'); break;
       case 'finish': S.engine(false); S.play('finish'); break;
@@ -812,6 +815,9 @@ class Game {
       hc.place = p.place;
       this.hud.placeNum.textContent = num(p.place || 6);
     }
+    const ms = race.mission;
+    const mtext = ms ? `${race.missionDone ? '✅' : '🎯'} ${name(ms)} ${num(Math.min(race.missionCount, ms.n))}/${num(ms.n)}` : '';
+    if (this.hud.mission && this.hud.mission.textContent !== mtext) this.hud.mission.textContent = mtext;
     const lap = clamp(p.lap + 1, 1, race.laps);
     if (hc.lap !== lap) {
       hc.lap = lap;
@@ -836,7 +842,7 @@ class Game {
     const r = this.r;
     const race = r.race;
     const place = r.result.place;
-    const res = applyResult(this.save, this.trackIndex, place, r.result.collected, this.easy);
+    const res = applyResult(this.save, this.trackIndex, place, r.result.collected, this.easy, r.result.mission);
     this._saveNow();
     const order = [...race.cars].sort((a, b) => a.place - b.place).slice(0, 3);
     const trackIndex = this.trackIndex;

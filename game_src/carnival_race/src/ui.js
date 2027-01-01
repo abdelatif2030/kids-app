@@ -100,8 +100,11 @@ export function h(tag, attrs = {}, ...kids) {
 
 export const ANIMAL_EMOJI = { raccoon: '🦝', bunny: '🐰', cat: '🐱', bear: '🐻', fox: '🦊', panda: '🐼' };
 export const ITEM_EMOJI = { rocket: '🚀', shield: '🛡️', blast: '💥' };
-export const TRACK_EMOJI = { pier: '🎡', lanterns: '🏮', stars: '🎢', pier2: '🎠', lanterns2: '🎪', stars2: '🚀', moulid: '🎈', luxor: '🏛️', matrouh: '🏖️' };
+export const TRACK_EMOJI = { pier: '🎡', lanterns: '🏮', stars: '🎢', pier2: '🎠', lanterns2: '🎪', stars2: '🚀', moulid: '🎈', luxor: '🏛️', matrouh: '🏖️', aswan: '⛵', siwa: '🌴', sinai: '⛰️' };
 export const TRACK_BG = {
+  aswan: 'linear-gradient(160deg,#1a6a9a,#f0a85a)',
+  siwa: 'linear-gradient(160deg,#2a8a5a,#e8c060)',
+  sinai: 'linear-gradient(160deg,#5a3a7a,#e8785a)',
   pier: 'linear-gradient(160deg,#ff922b,#c2255c)',
   lanterns: 'linear-gradient(160deg,#be4bdb,#5f3dc4)',
   stars: 'linear-gradient(160deg,#4dabf7,#364fc7)',

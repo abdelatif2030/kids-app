@@ -289,3 +289,7 @@ errors. Real-device frame rate remains unmeasured (see «غير مؤكد»).
 - Real-device fps (VM frame times are environment-bound).
 - The dressing's look judged from frames, not from a human watching
   a full race on a device.
+
+## 2027-01-01 weak-games round
+
+Twelve tracks (Aswan, Siwa and Sinai added), four laps (three for age 3; about 2 to 3 minutes), and one mission per track with a ticket bonus. Checked: 24 tests, headless screenshots. Not checked: a real phone, sound by ear.

@@ -32,7 +32,25 @@ export const PLACE_TICKETS = [50, 40, 32, 26, 20, 15];
 /** Stars by place: 3 for the winner, 2 for the podium, 1 for every other finish. */
 export const placeStars = (place) => (place === 1 ? 3 : place <= 3 ? 2 : 1);
 
-export const LAPS = 2;
+export const LAPS = 4;
+export const EASY_LAPS = 3;
+/** Bonus tickets for finishing a track's own mission. */
+export const MISSION_BONUS = 30;
+// one mission per track, in TRACKS order: each race asks for something different
+export const MISSIONS = {
+  pier: { type: 'ticket', n: 15, ar: 'اجمع التذاكر', en: 'Collect tickets' },
+  lanterns: { type: 'item', n: 5, ar: 'افتح صناديق المفاجآت', en: 'Open mystery boxes' },
+  stars: { type: 'jump', n: 5, ar: 'نط من المطبات', en: 'Jump the ramps' },
+  pier2: { type: 'bump', n: 8, ar: 'خبّط أصحابك', en: 'Bump your friends' },
+  lanterns2: { type: 'driftBoost', n: 4, ar: 'اعمل دريفت', en: 'Drift boosts' },
+  stars2: { type: 'trick', n: 3, ar: 'اعمل حركة في الهوا', en: 'Air tricks' },
+  moulid: { type: 'ticket', n: 30, ar: 'اجمع تذاكر المولد', en: 'Collect moulid tickets' },
+  luxor: { type: 'rocket', n: 3, ar: 'شغّل الصاروخ', en: 'Fire rockets' },
+  matrouh: { type: 'boost', n: 12, ar: 'خد سرعة زيادة', en: 'Grab speed boosts' },
+  aswan: { type: 'shield', n: 2, ar: 'استخدم الدرع', en: 'Use the shield' },
+  siwa: { type: 'jump', n: 9, ar: 'نطّط الكثبان', en: 'Jump the dunes' },
+  sinai: { type: 'ticket', n: 40, ar: 'كنز الجبل: اجمع التذاكر', en: 'Mountain treasure' },
+};
 
 export function emptySave() {
   return { v: 1, tickets: 0, upgrades: { engine: 0, grip: 0, turbo: 0 }, owned: ['raccoon'], selected: 'raccoon', unlocked: 1, best: {} };
@@ -61,8 +79,8 @@ export function normalizeSave(raw) {
 }
 
 /** Applies a finished race to the save. Returns what changed, for the results screen. */
-export function applyResult(save, trackIndex, place, collected, easy) {
-  const won = PLACE_TICKETS[place - 1] + collected;
+export function applyResult(save, trackIndex, place, collected, easy, mission = false) {
+  const won = PLACE_TICKETS[place - 1] + collected + (mission ? MISSION_BONUS : 0);
   save.tickets += won;
   const id = TRACKS[trackIndex].id;
   save.best[id] = Math.min(save.best[id] ?? 6, place);
@@ -306,6 +324,41 @@ TRACKS.push(
     hazards: [{ type: 'boat', at: 0.14 }, { type: 'hammer', at: 0.38 }, { type: 'teacups', at: 0.56 }, { type: 'boat', at: 0.74 }, { type: 'hammer', at: 0.9 }],
     tunnels: [[0.6, 0.68]],
     arches: [0.2, 0.66],
+  },
+);
+// 2027-01-01: three more places, each a ring with its own shape: a clover by the Nile, a five-point star in the
+// oasis and a long climbing oval in the mountains. r(a) = R + swell * sin(k a), so no road ever crosses itself.
+function ring({ R, k, swell, hill, hills, n = 22 }) {
+  return Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2;
+    const r = R + swell * Math.sin(k * a);
+    const y = Math.round(hill * (1 - Math.cos(hills * a))) / 2;
+    return { p: [Math.round(r * Math.cos(a) - R), y, Math.round(r * Math.sin(a))] };
+  });
+}
+const line = (list, side) => list.map((at, i) => [at, [0, 1, -1][i % 3] * side]);
+const haz = (types, ats) => ats.map((at, i) => ({ type: types[i % types.length], at }));
+TRACKS.push(
+  {
+    id: 'aswan', ar: 'ملاهي أسوان', en: 'Aswan Fair', width: 13, difficulty: 3,
+    points: ring({ R: 112, k: 3, swell: 24, hill: 5, hills: 2 }),
+    items: [0.09, 0.3, 0.51, 0.72, 0.91], tickets: line([0.04, 0.17, 0.25, 0.39, 0.46, 0.62, 0.8, 0.94], 0.45),
+    ramps: [0.35, 0.77], hazards: haz(['boat', 'teacups', 'hammer'], [0.14, 0.43, 0.66, 0.86]),
+    tunnels: [[0.54, 0.6]], arches: [0.22, 0.7],
+  },
+  {
+    id: 'siwa', ar: 'ملاهي واحة سيوة', en: 'Siwa Oasis Fair', width: 13, difficulty: 4,
+    points: ring({ R: 125, k: 5, swell: 15, hill: 7, hills: 4, n: 30 }),
+    items: [0.07, 0.27, 0.47, 0.67, 0.87], tickets: line([0.03, 0.13, 0.22, 0.33, 0.52, 0.61, 0.73, 0.94], 0.45),
+    ramps: [0.17, 0.41, 0.8], hazards: haz(['teacups', 'hammer', 'boat'], [0.1, 0.37, 0.57, 0.77, 0.92]),
+    tunnels: [], arches: [0.3, 0.64],
+  },
+  {
+    id: 'sinai', ar: 'ملاهي جبال سيناء', en: 'Sinai Mountain Fair', width: 12, difficulty: 4,
+    points: ring({ R: 130, k: 2, swell: 45, hill: 18, hills: 1, n: 26 }),
+    items: [0.08, 0.26, 0.44, 0.62, 0.8, 0.93], tickets: line([0.04, 0.15, 0.2, 0.33, 0.51, 0.57, 0.7, 0.87], 0.45),
+    ramps: [0.39, 0.74], hazards: haz(['hammer', 'boat', 'teacups'], [0.12, 0.3, 0.48, 0.66, 0.84]),
+    tunnels: [[0.22, 0.29], [0.88, 0.92]], arches: [0.5],
   },
 );
 export const TRACK_COUNT = TRACKS.length;

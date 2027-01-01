@@ -28,7 +28,7 @@ for (let i = 0; i < TRACKS.length; i++) {
   test(`track ${TRACKS[i].id}: a race finishes in a sensible time with places 1..6`, () => {
     const { race, t, seen, track } = simulate(i);
     assert.equal(race.phase, 'done');
-    assert.ok(t > 30 && t < 200, `race took ${t.toFixed(1)} s, lap ${track.length.toFixed(0)} m`);
+    assert.ok(t > 60 && t < 320, `race took ${t.toFixed(1)} s, lap ${track.length.toFixed(0)} m`);
     assert.deepEqual([...race.cars.map((c) => c.place)].sort(), [1, 2, 3, 4, 5, 6]);
     assert.ok(race.result.place >= 1 && race.result.place <= 6);
     assert.ok(seen.has('go') && seen.has('finish'));
@@ -37,9 +37,9 @@ for (let i = 0; i < TRACKS.length; i++) {
 }
 
 test('Phase 2F: nine tracks, original six unchanged and in order, three new authored tracks appended', () => {
-  assert.equal(TRACK_COUNT, 9);
-  assert.equal(TRACKS.length, 9);
-  assert.deepEqual(TRACKS.map((t) => t.id), ['pier', 'lanterns', 'stars', 'pier2', 'lanterns2', 'stars2', 'moulid', 'luxor', 'matrouh']);
+  assert.equal(TRACK_COUNT, 12);
+  assert.equal(TRACKS.length, 12);
+  assert.deepEqual(TRACKS.map((t) => t.id), ['pier', 'lanterns', 'stars', 'pier2', 'lanterns2', 'stars2', 'moulid', 'luxor', 'matrouh', 'aswan', 'siwa', 'sinai']);
   // the original six keep their identity (saves key progress by track id, order drives the unlock chain)
   const orig = [
     ['pier', 0, 15, 2], ['lanterns', 1, 14, 3], ['stars', 2, 23, 4],
@@ -58,7 +58,7 @@ test('Phase 2F: nine tracks, original six unchanged and in order, three new auth
     for (const f of [...t.items, ...t.ramps, ...t.arches, ...t.hazards.map((h) => h.at)]) assert.ok(f >= 0 && f < 1, `${t.id} fraction ${f} in [0,1)`);
     for (const [a, b] of t.tunnels) assert.ok(a >= 0 && a < b && b <= 1, `${t.id} tunnel ${a}..${b}`);
   }
-  assert.deepEqual(TRACKS.slice(6).map((t) => t.difficulty), [2, 3, 4]);
+  assert.deepEqual(TRACKS.slice(6, 9).map((t) => t.difficulty), [2, 3, 4]);
 });
 
 test('Phase 2F: the unlock chain walks all nine tracks and a finished 6-track save migrates intact', () => {
@@ -70,7 +70,7 @@ test('Phase 2F: the unlock chain walks all nine tracks and a finished 6-track sa
   assert.equal(old.best.stars2, 2);
   assert.equal(old.selected, 'cat');
   // an over-large unlocked value from a damaged save clamps to the new count, not the old one
-  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 9);
+  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 12);
   // podium finishes walk the whole chain 1 -> 9; off-podium finishes do not unlock
   const s = emptySave();
   for (let i = 0; i < TRACK_COUNT; i++) {
@@ -81,7 +81,7 @@ test('Phase 2F: the unlock chain walks all nine tracks and a finished 6-track sa
       assert.equal(s.unlocked, i + 2);
     } else {
       assert.equal(r.unlockedNext, false, 'no track after the last one');
-      assert.equal(s.unlocked, 9);
+      assert.equal(s.unlocked, 12);
     }
   }
   const s2 = emptySave();
@@ -122,8 +122,8 @@ test('Certification Sweep A: every track has a distinct sky/fog/pano variant', a
   assert.ok(m, 'TRACK_VARIANTS table exists in world.js');
   const rows = [...m[1].matchAll(/top: (0x[0-9a-f]+), mid: (0x[0-9a-f]+), horizon: (0x[0-9a-f]+), fog: (0x[0-9a-f]+), panoTint: (0x[0-9a-f]+)/gi)]
     .map((r) => r.slice(1).join('|'));
-  assert.equal(rows.length, 9, 'one variant row per track');
-  assert.equal(new Set(rows).size, 9, 'all 9 track variants are distinct');
+  assert.equal(rows.length, 12, 'one variant row per track');
+  assert.equal(new Set(rows).size, 12, 'all 12 track variants are distinct');
   // tracks 7-9 reuse pano1/2/3 (tracks 1-3's skies): their variants must differ from the donors
   for (const [t, d] of [[6, 0], [7, 1], [8, 2]]) assert.notEqual(rows[t], rows[d], `track ${t + 1} variant differs from pano donor track ${d + 1}`);
 });
@@ -189,4 +189,18 @@ test('a car that drives straight into any ride always gets through it (never stu
       }
     }
   }
+});
+
+test('every track has a mission a racing child can finish or come close to', async () => {
+  const { MISSIONS } = await import('../src/data.js');
+  let done = 0;
+  for (let i = 0; i < TRACKS.length; i++) {
+    const m = MISSIONS[TRACKS[i].id];
+    assert.ok(m && m.n > 0 && m.ar && m.en, `${TRACKS[i].id} has a mission`);
+    const { race } = simulate(i);
+    console.log(`  mission ${TRACKS[i].id} ${m.type} ${race.missionCount}/${m.n}`);
+    if (race.missionDone) done++;
+    assert.equal(race.result.mission, race.missionDone);
+  }
+  assert.ok(done >= 4, `the simple driver finishes ${done} missions`);
 });
