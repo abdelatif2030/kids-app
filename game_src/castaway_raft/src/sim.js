@@ -38,10 +38,11 @@ export const STAR_EVERY = 9;
 export const STAR_COINS = 3;
 
 export class Voyage {
-  /** opts: { level (0..7), easy, seed } */
+  /** opts: { level (0..7), easy, seed, pace (1 = the level's own length; the game sails at 0.5, so twice as long) } */
   constructor(opts = {}) {
     this.level = LEVELS[clamp(opts.level ?? 0, 0, LEVELS.length - 1)];
     this.easy = !!opts.easy;
+    this.pace = opts.pace ?? 1;
     this.rand = rng(opts.seed ?? 5);
     this.state = 'sail'; // sail -> landing -> done
     this.time = 0;
@@ -137,7 +138,7 @@ export class Voyage {
     // sailing: stops at the island until the building list is finished
     if (this.state === 'sail') {
       const full = this.progress >= 1;
-      if (!full) this.progress = Math.min(1, this.progress + (dt * this.speed) / L.len);
+      if (!full) this.progress = Math.min(1, this.progress + (dt * this.speed * this.pace) / L.len);
       if (this.progress >= 1 && this.mustDone && !this.hook.item) { this.state = 'landing'; this.landT = 0; ev.push({ type: 'landing' }); }
       if (this.progress >= 1 && !this.mustDone && !full) ev.push({ type: 'needBuild' });
     } else if (this.state === 'landing') {

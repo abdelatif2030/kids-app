@@ -102,7 +102,8 @@ class Game {
       if (this.mode !== 'play' || this.paused) return;
       const r = this.cv.getBoundingClientRect();
       const x = (e.clientX - r.left) / r.width;
-      const y = (e.clientY - r.top) / r.height;
+      const sy = (e.clientY - r.top) / r.height;
+      const y = this.view ? this.view.seaY(sy) : sy;
       if (this.v.throwHook(x, y)) this.sound.play('throw');
     });
     this._onVis = () => { if (document.hidden) this.sound.suspend(); else this.sound.resume(); };
@@ -182,7 +183,7 @@ class Game {
   start(i) {
     this.voice.say('go');
     this.levelIndex = i;
-    this.v = new Voyage({ level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
+    this.v = new Voyage({ pace: 0.5, level: i, easy: this.age <= 4, seed: (Date.now() & 0xffff) + 1 });
     this.mode = 'play';
     this.paused = false;
     this.fx = [];
@@ -347,7 +348,7 @@ class Game {
       g.clearRect(0, 0, W, H);
       this.view.frame(v, tm, { w: W, h: H, dpr: this.dpr }, look);
       if (!v) return;
-      if (v.shark.state === 'bite') this._alarm(g, v.shark.x * W, v.shark.y * H);
+      if (v.shark.state === 'bite') this._alarm(g, v.shark.x * W, this.view.horizonY(v.shark.y) * H);
       this._floatText(g, W, H);
       return;
     }
@@ -403,7 +404,7 @@ class Game {
       g.strokeStyle = 'rgba(0,40,70,.9)';
       g.lineWidth = this.u * 0.9;
       const x = f.x * W;
-      const y = f.y * H - k * this.u * 10;
+      const y = (this.view ? this.view.horizonY(f.y) : f.y) * H - k * this.u * 10;
       g.strokeText(f.text, x, y);
       g.fillText(f.text, x, y);
     }

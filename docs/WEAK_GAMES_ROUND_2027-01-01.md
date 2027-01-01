@@ -28,7 +28,7 @@ fizz_runner.
 - [x] chomp_maze
 - [x] tomb_puzzle
 - [x] pin_puzzle
-- [ ] castaway_raft
+- [x] castaway_raft
 - [x] cloud_dash
 - [ ] squad_shooter
 - [ ] archer_bridge

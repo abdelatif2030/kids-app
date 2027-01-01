@@ -5,29 +5,78 @@
 import * as THREE from 'three';
 import { box, cyl, ball, cone, group, mat, palm, hash } from '../../cozy_kit/diorama.js';
 import { Child } from '../../cozy_kit/people3d.js';
+import { makeSkyDome, makeCine, envFromSky } from '../../cozy_kit/cine.js';
+import { mesaGeometry, rockGeometry, strata } from '../../cozy_kit/surfaces.js';
 
-const PITCH = 0.93; // how steeply the camera looks down (radians from the horizon)
-const FOV = 36;
+const PITCH = 0.43; // a low chase camera: the sea runs to a real horizon
+const FOV = 46;
 
-const SEA_V = `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`;
+// Six layers, as in the «six prompts apart» films the owner asked for: 1 noise cliffs, 2 wood and cloth materials,
+// 3 a wave shader, 4 a scattering sky with a low sun and haze, 5 clouds and spray, 6 glow and film grading.
+const SEA_V = `
+uniform float uT, uDrift, uStorm; varying vec3 vW; varying vec3 vN; varying float vH;
+void wave(vec2 p, vec2 d, float f, float a, float s, inout float h, inout vec2 g){
+  float ph = dot(p, d) * f + uT * s; h += sin(ph) * a; g += d * f * a * cos(ph); }
+void main(){
+  vec4 w = modelMatrix*vec4(position,1.0);
+  vec2 p = w.xz - vec2(0.0, uDrift);
+  float h = 0.0; vec2 g = vec2(0.0);
+  float k = 1.0 + uStorm * 1.4;
+  wave(p, vec2(0.35, 0.94), 0.75, 0.075*k, 1.3, h, g);
+  wave(p, vec2(-0.72, 0.69), 1.25, 0.04*k, 1.7, h, g);
+  wave(p, vec2(0.96, 0.28), 2.1, 0.022*k, 2.4, h, g);
+  wave(p, vec2(-0.2, 0.98), 3.6, 0.011*k, 3.1, h, g);
+  w.y += h - 0.06; vH = h / (0.148*k); vN = normalize(vec3(-g.x, 1.0, -g.y)); vW = w.xyz;
+  gl_Position = projectionMatrix*viewMatrix*w; }`;
 const SEA_F = `
-uniform float uT, uDrift, uStorm; uniform vec3 uTop, uDeep; varying vec3 vW;
+uniform float uT, uDrift, uStorm; uniform vec3 uTop, uDeep, uSkyLow, uSkyHigh, uSun, uSunDir; varying vec3 vW; varying vec3 vN; varying float vH;
 float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
 float n(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x), f.y); }
 void main(){
   vec2 p = vW.xz - vec2(0.0, uDrift);
-  float a = n(p*0.9 + vec2(uT*0.35, uT*0.2)), b = n(p*2.3 - vec2(uT*0.5, uT*0.3)), c = n(p*0.28 + uT*0.05);
-  float wave = a*0.6 + b*0.4;
-  vec3 col = mix(uDeep, uTop, smoothstep(0.15, 0.95, c*0.7 + wave*0.35));
-  // light webs just under the surface and bright crests
-  float web = 1.0 - abs(n(p*1.6 + vec2(sin(uT*0.4), cos(uT*0.3))) - n(p*1.6 + 7.3 - uT*0.12))*2.6;
-  col += vec3(0.11,0.22,0.24) * pow(clamp(web,0.0,1.0), 7.0) * (1.0 - uStorm*0.7);
-  col = mix(col, vec3(0.94,0.98,1.0), smoothstep(0.80 - uStorm*0.10, 0.96, wave) * (0.3 + uStorm*0.45));
-  float spark = step(0.985, n(p*6.0 + uT*1.4)) * step(0.6, a);
-  col += spark * 0.55 * (1.0 - uStorm);
+  // small ripples on top of the big waves
+  float e = 0.06;
+  vec2 q = p*2.6 + vec2(uT*0.5, uT*0.35), q2 = p*5.3 - vec2(uT*0.6, uT*0.2);
+  float r0 = n(q) + n(q2)*0.5;
+  vec3 N = normalize(vN + vec3(r0 - n(q+vec2(e*2.6,0.0)) - n(q2+vec2(e*5.3,0.0))*0.5, 0.0, r0 - n(q+vec2(0.0,e*2.6)) - n(q2+vec2(0.0,e*5.3))*0.5) * 1.3);
+  vec3 V = normalize(cameraPosition - vW);
+  float fres = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 4.0);
+  vec3 col = mix(uDeep, uTop, clamp(0.45 + vH*0.5 + n(p*0.28 + uT*0.05)*0.35 - 0.2, 0.0, 1.0));
+  // light through the wave tops
+  col += uTop * vec3(0.5, 1.0, 0.85) * pow(clamp(vH, 0.0, 1.0), 2.0) * 0.35 * (1.0 - uStorm*0.6);
+  vec3 R = reflect(-V, N);
+  vec3 sky = mix(uSkyLow, uSkyHigh, clamp(R.y*2.2, 0.0, 1.0));
+  col = mix(col, sky, clamp(0.08 + fres*0.85, 0.0, 0.9));
+  // the sun's glitter road
+  float s = max(dot(R, uSunDir), 0.0);
+  col += uSun * (pow(s, 260.0)*3.2 + pow(s, 28.0)*0.28) * (1.0 - uStorm*0.85);
+  float foam = smoothstep(0.62, 0.98, vH*0.65 + n(p*3.0 + uT*0.4)*0.45) * (0.35 + uStorm*0.5);
+  col = mix(col, vec3(0.95,0.98,1.0), foam);
+  // haze towards the horizon
+  float d = length(vW.xz - cameraPosition.xz);
+  col = mix(col, uSkyLow, smoothstep(14.0, 75.0, d));
   gl_FragColor = vec4(col, 1.0);
   #include <colorspace_fragment>
 }`;
+
+// the sky of each stop: a bright morning, a gold afternoon, a red sunset, then the next day; storms are slate
+const SKIES = [
+  { top: '#2a58a8', mid: '#e89a68', horizon: '#ffd08a', sun: '#ffc25a', sunX: 0.1, sunY: 0.085, cloudColor: '#ffe2c0', clouds: 0.9 },
+  { top: '#0f4fa8', mid: '#3f94dc', horizon: '#a6d6f4', sun: '#fff0b8', sunX: -0.2, sunY: 0.13, cloudColor: '#ffffff', clouds: 0.8 },
+  { top: '#3a3478', mid: '#e0688a', horizon: '#ffb46a', sun: '#ffa24a', sunX: -0.12, sunY: 0.075, cloudColor: '#ffc0a8', clouds: 1.0 },
+];
+const STORM_SKY = { top: '#2a3848', mid: '#546678', horizon: '#93a4b4', sun: '#9fb0c0', sunX: 0.2, sunY: 0.2, cloudColor: '#aab8c6', clouds: 1.0 };
+export const HORIZON = 0.3; // sea positions 0..1 start this far down the screen; the sky is above
+const mapY = (y) => HORIZON + y * (1 - HORIZON);
+
+const grain = (base, dark) => {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, 64, 256);
+  g.strokeStyle = dark;
+  for (let i = 0; i < 46; i++) { g.globalAlpha = 0.18 + hash(i) * 0.4; g.lineWidth = 0.6 + hash(i + 3) * 2.4; const x = hash(i + 7) * 64; g.beginPath(); g.moveTo(x, -4); g.bezierCurveTo(x + 5, 80, x - 6, 170, x + 2, 260); g.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+};
 
 const soft = () => {
   const c = document.createElement('canvas'); c.width = c.height = 64;
@@ -48,7 +97,8 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 200);
+  const camera = new THREE.PerspectiveCamera(FOV, 1, 0.5, 4000);
+  const cine = makeCine(renderer, { lite, strength: 0.3, threshold: 1.3, exposure: 0.9, saturation: 1.22, vignette: 0.24, rays: 0.25 });
   const hemi = new THREE.HemisphereLight(0xdff2ff, 0x2a6a80, 1.5);
   const sun = new THREE.DirectionalLight(0xfff0d0, 2.0);
   sun.position.set(-6, 12, 5);
@@ -57,14 +107,47 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
   sun.shadow.mapSize.set(1024, 1024);
   scene.add(hemi, sun);
 
-  const uni = { uT: { value: 0 }, uDrift: { value: 0 }, uStorm: { value: 0 }, uTop: { value: new THREE.Color('#2a9ae0') }, uDeep: { value: new THREE.Color('#1a5eb8') } };
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: SEA_V, fragmentShader: SEA_F }));
+  const uni = { uT: { value: 0 }, uDrift: { value: 0 }, uStorm: { value: 0 }, uTop: { value: new THREE.Color('#2a9ae0') }, uDeep: { value: new THREE.Color('#1a5eb8') }, uSkyLow: { value: new THREE.Color() }, uSkyHigh: { value: new THREE.Color() }, uSun: { value: new THREE.Color() }, uSunDir: { value: new THREE.Vector3(0, 0.1, -1) } };
+  const sea = new THREE.Mesh(new THREE.PlaneGeometry(170, 170, lite ? 130 : 260, lite ? 130 : 260), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: SEA_V, fragmentShader: SEA_F }));
   sea.rotation.x = -Math.PI / 2;
   scene.add(sea);
   // shadows fall on a clear sheet above the sea (the sea's own shader ignores lights)
   const catcher = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.ShadowMaterial({ opacity: 0.22 }));
   catcher.rotation.x = -Math.PI / 2; catcher.position.y = 0.004; catcher.receiveShadow = true;
   scene.add(catcher);
+  // the sky for this stop (rebuilt when it changes), far noise cliffs on both sides and soft clouds
+  let sky = null; let skyKey = ''; let env = null;
+  const setSky = (i, storm) => {
+    const L = storm ? STORM_SKY : SKIES[i % SKIES.length];
+    const look = { ...L, sunDir: [L.sunX, L.sunY, -1] };
+    if (sky) { scene.remove(sky); sky.geometry.dispose(); sky.material.dispose(); env?.dispose?.(); }
+    sky = makeSkyDome(look); scene.add(sky);
+    env = envFromSky(renderer, look, 0x1a6a8a); scene.environment = env?.texture ?? env;
+    scene.environmentIntensity = 0.35;
+    uni.uSkyLow.value.set(L.horizon); uni.uSkyHigh.value.set(L.mid); uni.uSun.value.set(L.sun); uni.uSunDir.value.set(L.sunX, L.sunY, -1).normalize();
+    sun.color.set(L.sun).lerp(new THREE.Color(0xffffff), 0.45);
+    scene.fog = new THREE.Fog(new THREE.Color(L.horizon), 32, 120);
+    cliffMat.color.set(storm ? 0x7a8490 : 0xffffff);
+  };
+  const rockTex = strata(0xd9b48c, 0x7c5844);
+  rockTex.map.repeat.set(3, 1.4); rockTex.normalMap.repeat.set(3, 1.4);
+  const cliffMat = new THREE.MeshStandardMaterial({ map: rockTex.map, normalMap: rockTex.normalMap, roughness: 0.95 });
+  const green = mat(0x4f9a48, { rough: 1 });
+  const cliffs = [];
+  for (let i = 0; i < (lite ? 8 : 14); i++) {
+    const g = group(scene);
+    const h = 1.8 + hash(i * 5 + 1) * 4.2; const r = 1.1 + hash(i * 7 + 2) * 1.5;
+    for (let k = 0; k < 2; k++) {
+      const geo = mesaGeometry(i * 3 + k, { segs: 30, rings: 14, taper: 0.4, rough: 0.55 });
+      const m = new THREE.Mesh(geo, cliffMat);
+      const sk = k ? 0.6 : 1;
+      m.scale.set(r * sk, h * sk, r * sk); m.position.set(k ? r * 0.9 : 0, -0.2, k ? r * 0.4 : 0); g.add(m);
+      const cap = new THREE.Mesh(new THREE.SphereGeometry(r * sk * 0.62, 14, 8), green);
+      cap.scale.y = 0.35; cap.position.set(m.position.x, h * sk - 0.25, m.position.z); g.add(cap);
+    }
+    g.userData = { side: i % 2 ? 1 : -1, k: Math.floor(i / 2) / (lite ? 4 : 7) };
+    cliffs.push(g);
+  }
 
   const dot = soft();
   const foamMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.55, depthWrite: false });
@@ -78,7 +161,7 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
   // ------------------------------------------------------------- where screen points are on the sea
   const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2(); const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
   const at = (nx, ny, out = new THREE.Vector3()) => {
-    ray.setFromCamera(ndc.set(nx * 2 - 1, 1 - ny * 2), camera);
+    ray.setFromCamera(ndc.set(nx * 2 - 1, 1 - mapY(ny) * 2), camera);
     ray.ray.intersectPlane(plane, out);
     return out;
   };
@@ -91,23 +174,25 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
     renderer.setPixelRatio(dpr);
     renderer.setSize(w, h, false);
     // one world unit is one raft tile: the same share of the screen the flat drawing gave it
-    const tile = Math.min(w, h) * (h > w ? 0.155 : 0.135);
+    const tile = Math.min(w, h) * (h > w ? 0.17 : 0.15);
     const d = h / 2 / Math.tan((FOV * Math.PI) / 360) / tile;
     camera.aspect = w / h;
     camera.position.set(0, Math.sin(PITCH) * d, Math.cos(PITCH) * d);
     camera.lookAt(0, 0, 0);
-    camera.setViewOffset(w, h, 0, (0.5 - fy) * h, w, h);
+    camera.setViewOffset(w, h, 0, (0.5 - mapY(fy)) * h, w, h);
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
   };
 
   // ------------------------------------------------------------- the raft
+  const wood = [['#b9793a', '#5a3410'], ['#a86a30', '#4a2a0c'], ['#c48a46', '#6a4018'], ['#9c622c', '#40240a']].map(([a, b]) => new THREE.MeshStandardMaterial({ map: grain(a, b), roughness: 0.72 }));
   const raft = group(scene);
   const CELLS = [[1, 1], [0, 1], [1, 2], [0, 2], [1, 0], [0, 0], [2, 1], [2, 2], [2, 0]];
   const tiles = CELLS.map(([cx, cz], i) => {
     const t = group(raft, cx - 1.5, 0, cz - 1.5);
     for (let k = 0; k < 4; k++) {
-      const log = cyl(t, 0.125, 0.125, 0.99, [0xb9793a, 0xa86a30, 0xc48a46, 0x9c622c][(k + i) % 4], -0.375 + k * 0.25, 0.07, 0, undefined, 10);
+      const log = cyl(t, 0.125, 0.125, 0.99, [0xb9793a, 0xa86a30, 0xc48a46, 0x9c622c][(k + i) % 4], -0.375 + k * 0.25, 0.07, 0, undefined, 14);
+      log.material = wood[(k + i) % 4];
       log.rotation.x = Math.PI / 2;
       for (const s of [-1, 1]) { const end = cyl(t, 0.09, 0.09, 0.01, 0xe6b878, -0.375 + k * 0.25, 0.07, s * 0.5, undefined, 10); end.rotation.x = Math.PI / 2; }
     }
@@ -231,7 +316,8 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
     for (let i = 0; i < (rock ? 16 : 5); i++) {
       const a = hash(seed + i * 17) * Math.PI * 2; const d = r * (rock ? 0.2 + hash(i) * 0.8 : 0.95);
       const s = 0.16 + hash(seed + i * 19) * (rock ? 0.55 : 0.2);
-      const st = new THREE.Mesh(new THREE.IcosahedronGeometry(s, 0), mat(0x8c867c, { rough: 0.9 }));
+      const st = new THREE.Mesh(rockGeometry(seed + i, 3), cliffMat);
+      st.scale.setScalar(s * 1.25);
       st.position.set(Math.cos(a) * d, s * 0.5, Math.sin(a) * d); st.rotation.set(a, a * 2, 0); st.castShadow = true; g.add(st);
     }
     if (!full) return g;
@@ -302,6 +388,8 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
     canvas: cv,
     screen,
     /** v: the voyage (null on the menu); size: {w,h,dpr}; t: the game's clock; look: the stop's sea colours. */
+    horizonY: mapY,
+    seaY: (sy) => (sy - HORIZON) / (1 - HORIZON),
     frame(v, t, size, look) {
       const dt = Math.min(0.05, Math.max(0, t - last)); last = t;
       const fy = v ? 0.6 : 0.8;
@@ -309,6 +397,9 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
       if (k !== key) { key = k; frameCamera(size.w, size.h, size.dpr, fy); }
       const L = v ? v.level : null;
       const storm = L && L.storm ? 1 : 0;
+      const sk = `${storm}:${L ? (L.id - 1) % SKIES.length : 2}`;
+      if (sk !== skyKey) { skyKey = sk; setSky(L ? L.id - 1 : 2, storm); }
+      sky.follow(camera);
       uni.uT.value = t; uni.uStorm.value = storm;
       uni.uTop.value.set(look.sea[0]); uni.uDeep.value.set(look.sea[1]);
       const sailing = !v || v.state === 'sail';
@@ -419,11 +510,19 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
         i.visible = approach < 0.45;
       }
 
+      // the cliffs slide past on both sides, small and hazy at the horizon
+      for (const c of cliffs) {
+        const u = c.userData; const run = (u.k + drift * 0.012) % 1;
+        const z = -46 + run * 40;
+        const reach = (size.w / size.h) * (camera.position.z - z) * 0.43;
+        c.position.set(u.side * (reach * 0.9 + hash(u.k * 31 + u.side) * 1.6), 0, z);
+        c.visible = !goal || !goal.visible || run < 0.6;
+      }
       // life around
       for (const g of gulls) {
         const i = g.userData.i;
         const run = (i * 0.41 + t * (0.03 + i * 0.006)) % 1.4 - 0.2;
-        at(run, 0.22 + i * 0.24 + Math.sin(t * 0.7 + i) * 0.04, P);
+        at(run, 0.12 + i * 0.22 + Math.sin(t * 0.7 + i) * 0.04, P);
         g.position.set(P.x, 2.1, P.z - 1.4);
         g.rotation.y = Math.PI / 2;
         g.userData.wings.forEach((w, s) => { w.rotation.z = (s ? 1 : -1) * Math.sin(t * 6 + i) * 0.45; });
@@ -454,7 +553,7 @@ export function makeRaftView(host, before, { base = './', girl = false, lite = f
         }
         rain.geometry.attributes.position.needsUpdate = true;
       }
-      renderer.render(scene, camera);
+      cine.render(scene, camera, { time: t });
     },
     dispose() {
       renderer.dispose();
