@@ -3,6 +3,7 @@
 // The bear with headphones and eleven plush friends on a giant spinning record in a retro diner: hop the low bars,
 // duck the high ones, keep off the gaps and the tonearm, bump rivals, and still be on the record when the song ends.
 // No network, no links, no ads, no tracking. Everything drawn and played from code.
+import { polish } from '../../cozy_kit/polish.js';
 import { enSub } from '../../cozy_kit/ui.js';
 import { levelSet, grade, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
@@ -123,6 +124,7 @@ class Game {
     this.renderer.setPixelRatio(this.pr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    polish(this.renderer, { lite: this.quality.low, exposure: 0.9, saturation: 1.16, glow: 0.34, span: 20, env: 0.3 });
     this.root.prepend(this.renderer.domElement);
     this.layer = h('div', { class: 'rh-layer' });
     this.root.append(this.layer);
@@ -180,9 +182,9 @@ class Game {
   _buildWorld() {
     const s = (this.scene = new THREE.Scene());
     s.background = new THREE.Color(0xf2dcc0);
-    s.add(new THREE.HemisphereLight(0xfff8ee, 0x8a7a6a, 1.9));
-    const sun = new THREE.DirectionalLight(0xfff0e0, 1.3);
-    sun.position.set(-6, 22, 10);
+    s.add(new THREE.HemisphereLight(0xc8d0ff, 0x8a6a6a, 1.35));
+    const sun = new THREE.DirectionalLight(0xffc890, 2.4);
+    sun.position.set(-15, 13, 9);
     s.add(sun);
     const diner = makeDiner();
     this.dinerFloor = diner.userData.floor;

@@ -45,9 +45,9 @@ fizz_runner.
 - [x] sky_ace
 - [x] zombie_rooftop
 - [x] samurai
-- [ ] rhythm
-- [ ] jungle_adventure
-- [ ] air_race
+- [x] rhythm
+- [x] jungle_adventure
+- [x] air_race
 
 Also done in this round before the rule: temple_army (commit 54d702e7a).
 

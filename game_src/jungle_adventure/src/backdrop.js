@@ -150,12 +150,12 @@ export class Backdrop {
       }
       g.lineTo(W, h);
       g.closePath();
-      g.globalAlpha = alpha;
+      g.globalAlpha = this.pic ? alpha * 0.28 : alpha;
       g.fillStyle = col;
       g.fill();
       g.globalAlpha = 1;
     }
-    if (this.theme === 'jungle' || this.theme === 'ruins') {
+    if (!this.pic && (this.theme === 'jungle' || this.theme === 'ruins')) {
       // thin waterfalls
       const r = rng(5 + this.variant * 7);
       for (let i = 0; i < 4; i++) {

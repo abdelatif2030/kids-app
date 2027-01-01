@@ -5,7 +5,7 @@
 import { enSub } from '../../cozy_kit/ui.js';
 import { LEVELS, ROWS } from './levels.js';
 import { Sim, P } from './sim.js';
-import { setPics, THEMES, drawSolid, drawLedge, drawSpikes, drawHero, drawBeetle, drawBat, drawCoin, drawRelic, drawPower, drawFlag, drawGoal, drawShield } from './art.js';
+import { setPics, THEMES, drawSolid, drawMood, drawLedge, drawSpikes, drawHero, drawBeetle, drawBat, drawCoin, drawRelic, drawPower, drawFlag, drawGoal, drawShield } from './art.js';
 import { Backdrop, backdropVariantFor } from './backdrop.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -664,9 +664,18 @@ class Game {
     if (!sim) {
       // the menu: a slowly scrolling glimpse of the first level
       this._drawWorld(ctx, LEVELS[0], camX % 150, camY, T, viewCols, null);
+      this._mood(ctx, camX % 150);
       return;
     }
     this._drawWorld(ctx, sim.level, camX, camY, T, viewCols, sim);
+    this._mood(ctx, camX);
+  }
+
+  _mood(ctx, camX) {
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    drawMood(ctx, ctx.canvas.width, ctx.canvas.height, camX, performance.now() / 1000);
+    ctx.restore();
   }
 
   _drawWorld(ctx, level, camX, camY, T, viewCols, sim) {

@@ -99,6 +99,27 @@ export function drawSolid(ctx, x, y, th, solid, hx = x, hy = y) {
     for (let i = 0; i < 3; i++) {
       if (hash(hx, hy, i) < 0.6) ell(ctx, x + 0.15 + hash(hx, hy, i + 3) * 0.7, y + 0.2 + hash(hx, hy, i + 6) * 0.65, 0.07, 0.05, th.speck, false);
     }
+    // rounded stones with their own shade and light, a root now and then, fine grain
+    for (let i = 0; i < 1 + Math.floor(hash(hx, hy, 31) * 2); i++) {
+      const px = x + 0.22 + hash(hx, hy, i + 33) * 0.56;
+      const py = y + 0.42 + hash(hx, hy, i + 37) * 0.4;
+      const r = 0.07 + hash(hx, hy, i + 41) * 0.09;
+      ell(ctx, px + 0.02, py + 0.04, r * 1.15, r * 0.8, 'rgba(0,0,0,0.35)', false);
+      ell(ctx, px, py, r, r * 0.72, th.speck, false);
+      ell(ctx, px - r * 0.28, py - r * 0.24, r * 0.48, r * 0.3, 'rgba(255,240,210,0.38)', false);
+    }
+    for (let i = 0; i < 14; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(255,230,190,0.16)' : 'rgba(0,0,0,0.2)';
+      ctx.fillRect(x + hash(hx, hy, i + 50) * 0.96, y + hash(hx, hy, i + 70) * 0.96, 0.03, 0.025);
+    }
+    if (hash(hx, hy, 45) < 0.3) {
+      ctx.strokeStyle = 'rgba(30,12,0,0.35)';
+      ctx.lineWidth = 0.035;
+      ctx.beginPath();
+      ctx.moveTo(x + 0.3, y);
+      ctx.quadraticCurveTo(x + 0.55, y + 0.35, x + 0.38, y + 0.62);
+      ctx.stroke();
+    }
   }
   // shade the lower part of deep tiles
   if (up) {
@@ -1045,5 +1066,42 @@ export function drawShield(ctx, x, y, t) {
   ctx.strokeStyle = 'rgba(208,235,255,0.9)';
   ctx.lineWidth = 0.05;
   ctx.stroke();
+  ctx.restore();
+}
+
+/** Slanting warm light, low mist and fireflies over the whole picture (W, H in screen pixels). */
+export function drawMood(ctx, W, H, camX, t) {
+  ctx.save();
+  ctx.globalCompositeOperation = 'lighter';
+  const sun = ctx.createRadialGradient(W * 0.9, 0, 0, W * 0.9, 0, Math.max(W, H) * 0.7);
+  sun.addColorStop(0, 'rgba(255,200,120,0.24)');
+  sun.addColorStop(1, 'rgba(255,170,90,0)');
+  ctx.fillStyle = sun;
+  ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = 'rgba(255,220,150,0.028)';
+  for (let i = 0; i < 5; i++) {
+    const x = W * (0.95 - i * 0.2) + Math.sin(t * 0.3 + i) * W * 0.02 - ((camX * 6) % (W * 0.2));
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x + W * 0.05, 0);
+    ctx.lineTo(x - H * 0.45 + W * 0.09, H);
+    ctx.lineTo(x - H * 0.45, H);
+    ctx.fill();
+  }
+  for (let i = 0; i < 18; i++) {
+    const x = (((i * 0.618 - camX * 0.03 + Math.sin(t * 0.4 + i) * 0.015) % 1) + 1) % 1;
+    const y = 0.25 + ((i * 0.377) % 0.65) + Math.sin(t * 0.9 + i * 2) * 0.02;
+    const a = 0.25 + 0.35 * Math.max(0, Math.sin(t * 2 + i * 1.7));
+    ctx.fillStyle = `rgba(255,236,150,${a})`;
+    ctx.beginPath();
+    ctx.arc(x * W, y * H, Math.max(1.2, H * 0.005), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  const deep = ctx.createLinearGradient(0, H * 0.62, 0, H);
+  deep.addColorStop(0, 'rgba(10,30,25,0)');
+  deep.addColorStop(1, 'rgba(10,25,25,0.5)');
+  ctx.fillStyle = deep;
+  ctx.fillRect(0, H * 0.62, W, H * 0.38);
   ctx.restore();
 }
