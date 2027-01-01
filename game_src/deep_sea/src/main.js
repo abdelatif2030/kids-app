@@ -933,7 +933,7 @@ class Game {
     this.chomp = Math.max(0, (this.chomp ?? 0) - dt);
     const bite = Math.sin((this.chomp / 0.25) * Math.PI);
     pl.root.scale.set(L * (1 + bite * 0.12), L * (1 + bite * 0.2), L * (1 - bite * 0.1));
-    this.bubbleShield.visible = s.power.shield > 0 && (s.power.shield > 2 || Math.floor(time * 8) % 2 === 0);
+    this.bubbleShield.visible = s.power.shield > 0 && (s.power.shield > 2 || Math.floor(time * 5) % 2 === 0);
     this.bubbleShield.position.copy(pl.root.position);
     this.bubbleShield.scale.setScalar(L * 1.05);
     if (s.power.speed > 0) this.bubbles.emit(f.x - Math.sin(f.a) * L * 0.6, -f.z, 0.3, 0, 0.4, 0, 0.6);
@@ -950,7 +950,7 @@ class Game {
     this._orient(pl.root, Math.sin(f.a) * Math.hypot(f.vx, f.vz) + f.vx * 0.001, -f.vz, dt * 8);
     const sp = Math.hypot(f.vx, f.vz);
     pl.tail.rotation.y = Math.sin(time * (8 + sp * 2)) * (0.3 + Math.min(0.4, sp * 0.04));
-    pl.root.visible = !(f.invul > 0 && Math.floor(time * 12) % 2 === 0);
+    pl.root.visible = !(f.invul > 0 && Math.floor(time * 5) % 2 === 0);
     if (Math.random() < dt * (f.dashT > 0 ? 30 : 2)) this.bubbles.emit(f.x - Math.sin(f.a) * L * 0.5, -f.z + Math.cos(f.a) * L * 0.5, 0.3, 0, 0.8, 0, 1.2);
     const seen = new Set();
     for (const c of s.creatures) {

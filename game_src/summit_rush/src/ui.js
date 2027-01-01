@@ -132,7 +132,7 @@ export const CSS = `
 .sr-chips{left:calc(var(--u)*3 + 56px)}
 .land .sr-drag{left:70%;top:38%}
 /* upright: the course list scrolls inside its own space and the drag hint sits under it, never over it */
-.sr-root:not(.land) .sr-chips{max-height:calc(100% - var(--u)*53 - 84px);overflow-y:auto;overflow-x:hidden;flex-wrap:nowrap;pointer-events:auto;touch-action:pan-y}
+.sr-root:not(.land) .sr-chips{max-height:max(120px,calc(100% - var(--u)*53 - 84px));overflow-y:auto;overflow-x:hidden;flex-wrap:nowrap;pointer-events:auto;touch-action:pan-y}
 .sr-root:not(.land) .sr-chips>*{flex:0 0 auto}
 .sr-root:not(.land) .sr-layer.menu .sr-drag{top:auto;bottom:max(3px,env(safe-area-inset-bottom));white-space:nowrap;padding-block:2px}
 `;

@@ -32,6 +32,7 @@ Future<void> _runOnboarding(WidgetTester tester) async {
 }
 
 void main() {
+  setUp(() => ParentSettings.trustedClock = () async => DateTime.now());
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     FlutterSecureStorage.setMockInitialValues({});
@@ -79,6 +80,18 @@ void main() {
     await _runOnboarding(tester);
     expect(find.text('إنشاء رمز سري للوالدين'), findsNothing);
     expect(JourneyStore.instance.profiles.length, 1);
+  });
+
+  testWidgets('a forgotten PIN: with no network the clock cannot be trusted, so nothing is asked or opened', (tester) async {
+    await tester.runAsync(() => ParentSettings.instance.setPin('1111'));
+    ParentSettings.trustedClock = () async => null;
+    await tester.pumpWidget(_app(const PinEntryScreen()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('pin_forgot')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('parent_answer')), findsNothing);
+    expect(await tester.runAsync(ParentSettings.instance.pinResetLeft), isNull);
+    ParentSettings.trustedClock = () async => DateTime.now();
   });
 
   testWidgets('a forgotten PIN: a grown-up sum, then a new PIN; a wrong answer changes nothing', (tester) async {

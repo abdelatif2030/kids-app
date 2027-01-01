@@ -1,3 +1,4 @@
+import 'offline/net_time.dart';
 import 'dart:convert';
 import 'dart:math';
 
@@ -50,6 +51,9 @@ class ParentSettings {
   /// request dies the moment somebody enters the right PIN. A child can ask, but cannot get past a parent who uses the app.
   static const pinResetWait = Duration(hours: 24);
   static const _resetKey = 'pin_reset_asked_at';
+
+  /// The clock the day of waiting is measured with: the network's, never the phone's (a child can set that forward).
+  static Future<DateTime?> Function() trustedClock = fetchNetTime;
 
   /// Time still to wait, [Duration.zero] when a new PIN may be made, null when nothing was asked.
   Future<Duration?> pinResetLeft({DateTime? now}) async {

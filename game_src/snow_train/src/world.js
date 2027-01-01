@@ -127,7 +127,7 @@ function goatMesh() {
   return g;
 }
 
-export function buildWorld(renderer, scene, journey, { lite }) {
+export function buildWorld(renderer, scene, journey, { lite, en }) {
   const look = LOOKS[journey.index], line = journey.line, end = journey.length + 200;
   scene.fog = new THREE.Fog(look.horizon, look.fog[0], look.fog[1]);
   scene.background = new THREE.Color(look.horizon);
@@ -230,7 +230,7 @@ export function buildWorld(renderer, scene, journey, { lite }) {
     add(new THREE.BoxGeometry(2.6, 0.3, 4.2), std({ color: look.snow, roughness: 0.7 }), 4.6, 3.15, -9);
     for (const z of [-9.9, -8.1]) add(new THREE.BoxGeometry(0.06, 0.9, 0.8), std({ color: 0xffd890, emissive: 0xffa030, emissiveIntensity: 2.5 }), 3.63, 1.9, z);
     for (const z of [-1, 2.6]) { add(new THREE.CylinderGeometry(0.07, 0.07, 3, 8), std({ color: 0x20242c }), 4.7, 2.1, z); add(new THREE.SphereGeometry(0.22, 10, 8), std({ color: 0xffe0a0, emissive: 0xffb040, emissiveIntensity: 5 }), 4.7, 3.7, z); }
-    const board = add(new THREE.PlaneGeometry(3.4, 0.86), new THREE.MeshBasicMaterial({ map: sign(`محطة ${st.name[0]}`), side: THREE.DoubleSide }), 4.4, 3.6, 0.8); board.rotation.y = -Math.PI / 2;
+    const board = add(new THREE.PlaneGeometry(3.4, 0.86), new THREE.MeshBasicMaterial({ map: sign(en ? `${st.name[1]} station` : `محطة ${st.name[0]}`), side: THREE.DoubleSide }), 4.4, 3.6, 0.8); board.rotation.y = -Math.PI / 2;
     const people = [0, 1, 2, 3, 4].map((i) => {
       const h = new THREE.Group(); const coat = std({ color: [0xd8342a, 0x2a78c8, 0xf0b020, 0x3a9a5a, 0x8a4ab0][i], roughness: 0.9 });
       const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.55, 4, 10), coat); body.position.y = 0.75; body.castShadow = true;
@@ -266,7 +266,7 @@ export function buildWorld(renderer, scene, journey, { lite }) {
   {
     const q = line.at(journey.length + 4); const g = new THREE.Group(); g.position.set(q.x, 0, q.z); g.rotation.y = q.a; g.userData.keep = true; scene.add(g);
     for (const s of [-1, 1]) { const m = new THREE.Mesh(new THREE.BoxGeometry(0.35, 6, 0.35), wood); m.position.set(s * 2.4, 3, 0); g.add(m); }
-    const b = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.2), new THREE.MeshBasicMaterial({ map: sign('خط النهاية'), side: THREE.DoubleSide })); b.position.y = 5.6; b.rotation.y = Math.PI; g.add(b);
+    const b = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.2), new THREE.MeshBasicMaterial({ map: sign(en ? 'Finish' : 'خط النهاية'), side: THREE.DoubleSide })); b.position.y = 5.6; b.rotation.y = Math.PI; g.add(b);
   }
   // falling snow
   const count = Math.round(look.falling * (lite ? 0.6 : 1.8)); // a driving storm, lighter on phones

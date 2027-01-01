@@ -142,6 +142,11 @@ class Game {
     // the cupcake on the table
     this.tableEl.replaceChildren();
     const cakeN = this.cakeImage();
+    // her own batter, cream colour and sprinkles, drawn on the empty cup until the cherry goes on
+    if (o.step >= 2 && o.step < 5) {
+      const u = (n) => `calc(var(--u)*${n})`;
+      this.tableEl.append(h('div', { style: `position:absolute;left:22%;right:22%;bottom:52%;height:${u(o.step >= 3 ? 9 : 3.4)};z-index:2;pointer-events:none;border:${u(0.5)} solid #fff;border-radius:${o.step >= 3 ? '50% 50% 30% 30%' : '50%'};background:${o.step >= 3 ? this.creamCss(this.top) : BATTERS[this.batter].css}` }, o.step >= 4 ? '✨✨' : ''));
+    }
     if (cakeN) this.tableEl.append(h('img', { src: cakeN, alt: '', draggable: 'false' }));
     else if (o.step > 0) this.tableEl.append(h('div', { class: 'em' }, o.step >= 3 ? '🧁' : '🥣'));
     // a little recipe row under the cupcake: what the child chose so far
@@ -178,7 +183,8 @@ class Game {
     // the finished cupcakes of the sheet (cup_07..cup_12 are six finished cupcakes in different colours); earlier steps show the empty cup
     const o = this.order;
     if (o.step === 0) return null;
-    if (o.step >= 3) return this._img(`cup_${String(FINISHED[this.cup] || 3).padStart(2, '0')}`);
+    // a finished cupcake is shown only once she has added the sprinkles and the cherry herself
+    if (o.step >= 5) return this._img(`cup_${String(FINISHED[this.cup] || 3).padStart(2, '0')}`);
     return this._img(`cup_${String(this.cup || 1).padStart(2, '0')}`);
   }
 

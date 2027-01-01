@@ -303,14 +303,23 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
   /// A PIN nobody knows must not lock the parents out, and a child must not be able to replace it: after the grown-up
   /// question a day has to pass (see [ParentSettings.pinResetWait]) before a new PIN can be made.
   Future<void> _forgot() async {
-    final left = await ParentSettings.instance.pinResetLeft();
+    // measured on the network's clock: setting the phone's date forward must not shorten the wait
+    final time = await ParentSettings.trustedClock();
+    if (!mounted) return;
+    if (time == null) {
+      return _say(tr2(
+        'عشان تعمل رمز جديد لازم الإنترنت (بنتأكد من الوقت). وصّل النت وحاول تاني.',
+        'Making a new PIN needs the internet (to check the time). Connect and try again.',
+      ));
+    }
+    final left = await ParentSettings.instance.pinResetLeft(now: time);
     if (!mounted) return;
     if (left != null && left > Duration.zero) return _say(_waitText(left));
     final now = DateTime.now();
     final ok = await askParentQuestion(context, a: 13 + now.second % 7, b: 6 + now.millisecond % 4, purposeAr: 'لعمل رمز جديد', purposeEn: 'to make a new PIN');
     if (!ok || !mounted) return;
     if (left == null) {
-      await ParentSettings.instance.askPinReset();
+      await ParentSettings.instance.askPinReset(now: time);
       if (mounted) await _say(_waitText(ParentSettings.pinResetWait));
       return;
     }

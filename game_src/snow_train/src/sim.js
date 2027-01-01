@@ -47,7 +47,7 @@ export function makeJourney(index) {
   const goats = [], drifts = [];
   for (let i = 0; i < level.goats; i++) goats.push({ s: ((i + 0.5) * length) / level.goats + (r() - 0.5) * 30, gone: false, t: 0 });
   for (let i = 0; i < level.drifts; i++) drifts.push({ s: ((i + 0.8) * length) / (level.drifts + 0.6) + (r() - 0.5) * 20, broken: false });
-  for (const g of [...goats, ...drifts]) for (const st of stations) if (Math.abs(g.s - st.s) < 30) g.s = st.s + 45;
+  for (const g of [...goats, ...drifts]) for (const st of stations) if (Math.abs(g.s - st.s) < 30) g.s = st.s + 45 < length - 10 ? st.s + 45 : st.s - 45; // never past the finish line
   return { index, level, length, stations, goats, drifts, line: makeLine(level, length) };
 }
 

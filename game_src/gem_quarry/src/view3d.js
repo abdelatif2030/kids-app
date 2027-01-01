@@ -374,7 +374,7 @@ export function makeQuarryView(host, before) {
   function drop() {
     if (!S) return;
     for (const o of S.things.values()) freeOwn(o);
-    S.scene.traverse((o) => { if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
+    S.scene.traverse((o) => { o.shadow?.dispose(); if (o.geometry && !o.geometry.userData.keep) o.geometry.dispose(); if (o.isInstancedMesh) o.dispose(); });
     for (const t of S.textures) t.dispose();
     for (const m of S.owned) m.dispose();
     S = null;

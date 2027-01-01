@@ -15,7 +15,7 @@ function join(tokens) {
   let prev = '';
   tokens.forEach((tk, i) => {
     if (V[tk]) out += i === 0 ? START[tk] : (tk === 'E' || tk === 'EH') && i === tokens.length - 1 ? 'يه' : V[tk];
-    else if (tk === prev && !V[prev]) out += 'ّ';
+    else if (tk === prev && !V[prev]) { if (i < tokens.length - 1) out += 'ّ'; } // «Mann» is مان, not مانّ
     else out += tk;
     prev = tk;
   });
@@ -55,30 +55,34 @@ const IT = [
 ];
 
 const DE = [
-  [/^tsch/, ['تش']], [/^sch/, ['ش']], [/^s(?=[pt])/, ['ش'], atStart], [/^chs/, ['كس']],
+  [/^y$/, ['I']], [/^tsch/, ['تش']], [/^sch/, ['ش']], [/^s(?=[pt])/, ['ش'], atStart], [/^chs/, ['كس']],
   [/^ch/, ['خ'], (w, i) => /(a|o|u|au)$/.test(w.slice(0, i))], [/^ch/, ['ش']], [/^ck/, ['ك']], [/^ph/, ['ف']], [/^th/, ['ت']], [/^qu/, ['ك', 'ڤ']],
   [/^ie/, ['I']], [/^(ei|ai|ey|ay)/, ['AY']], [/^(eu|äu)/, ['OY']], [/^au/, ['AW']],
   [/^(ah|aa)/, ['A']], [/^(eh|ee)/, ['E']], [/^(ih)/, ['I']], [/^(oh|oo)/, ['O']], [/^uh/, ['U']], [/^äh/, ['E']], [/^öh/, ['OE']], [/^üh/, ['Y']],
   [/^er/, ['A'], atEnd], [/^e/, ['EH'], atEnd], [/^ig/, ['I', 'ش'], atEnd],
   [/^a/, ['A']], [/^ä/, ['E']], [/^e/, ['E']], [/^i/, ['I']], [/^o/, ['O']], [/^ö/, ['OE']], [/^u/, ['U']], [/^[üy]/, ['Y']],
-  [/^ss|^ß/, ['س']], [/^s(?=[aeiouäöü])/, ['ز'], atStart], [/^z|^tz/, ['تس']], [/^ng/, ['نج']], [/^w/, ['ڤ']], [/^v/, ['ف']], [/^j/, ['ي']],
+  [/^ss|^ß/, ['س']], [/^s(?=[aeiouäöü])/, ['ز'], (w, i) => i === 0 || /[aeiouäöü]$/.test(w.slice(0, i))], [/^z|^tz/, ['تس']], [/^ng/, ['نج']], [/^w/, ['ڤ']], [/^v/, ['ف']], [/^j/, ['ي']],
   [/^dt/, ['ت']], [/^d/, ['ت'], atEnd], [/^b/, ['ب']], [/^c/, ['ك']], [/^d/, ['د']], [/^f/, ['ف']], [/^g/, ['ج']], [/^h/, ['ه']], [/^k/, ['ك']], [/^l/, ['ل']],
   [/^m/, ['م']], [/^n/, ['ن']], [/^p/, ['ب']], [/^r/, ['ر']], [/^s/, ['س']], [/^t/, ['ت']], [/^x/, ['كس']],
 ];
+
+// Words the rules cannot get: loan words and doubled vowels.
+const IT_WORDS = { miei: 'مييه', jeans: 'چينز', baby: 'بيبي' };
+const DE_WORDS = { baby: 'بيبي', jeans: 'چينز' };
 
 // French words whose spelling the rules get wrong, mostly the small words of every sentence.
 const FR_WORDS = {
   est: 'إيه', et: 'إيه', es: 'إيه', les: 'ليه', des: 'ديه', mes: 'ميه', tes: 'تيه', ses: 'سيه', ces: 'سيه', je: 'چو', le: 'لو', de: 'دو', me: 'مو', te: 'تو',
   se: 'سو', ne: 'نو', ce: 'سو', que: 'كو', un: 'أن', une: 'أون', tu: 'تيو', très: 'تريه', monsieur: 'مسيو', femme: 'فام', suis: 'سوي', oui: 'وي',
-  au: 'أو', aux: 'أو', eau: 'أو', yeux: 'يو', e: 'أو', é: 'إيه', fils: 'فيس', plus: 'بليو', tout: 'تو', nous: 'نو', vous: 'ڤو', ils: 'إيل', elles: 'إيل', j: 'چ',
+  au: 'أو', aux: 'أو', eau: 'أو', yeux: 'يو', e: 'أو', é: 'إيه', fils: 'فيس', ville: 'ڤيل', villes: 'ڤيل', mille: 'ميل', village: 'ڤيلاچ', bus: 'بيس', huit: 'ويت', ananas: 'أناناس', plus: 'بليو', tout: 'تو', nous: 'نو', vous: 'ڤو', ils: 'إيل', elles: 'إيل', j: 'چ',
 };
 
 const nasalEnd = (w, i, m) => !/^[aeiouyéèêâîôûnm]/.test(w.slice(i + m.length));
 const FR = [
   [/^(eaux|eau|aux|au)/, ['O']], [/^(oi|oî)/, ['و', 'A']], [/^(ou|où|oû)/, ['U']], [/^(oeu|œu|eux|eu)/, ['OE']], [/^œ/, ['OE']],
-  [/^ain|^aim|^ein|^ien/, ['IN'], nasalEnd], [/^(an|am|en|em)/, ['AN'], nasalEnd], [/^(on|om)/, ['ON'], nasalEnd], [/^(in|im|un|yn)/, ['IN'], nasalEnd],
+  [/^ien/, ['ي', 'IN'], nasalEnd], [/^ain|^aim|^ein/, ['IN'], nasalEnd], [/^(an|am|en|em)/, ['AN'], nasalEnd], [/^(on|om)/, ['ON'], nasalEnd], [/^(in|im|un|yn)/, ['IN'], nasalEnd],
+  [/^ille/, ['I', 'ي']], [/^ail(le)?/, ['A', 'ي']], [/^eil(le)?/, ['E', 'ي']], [/^ouil(le)?/, ['U', 'ي']], [/^tion/, ['س', 'ي', 'ON']],
   [/^(ai|aî|ei)(s|t|ent)?$/, ['E']], [/^(ai|aî|ei)/, ['E']], [/^(er|ez)$/, ['E']], [/^et$/, ['E']],
-  [/^ille/, ['I', 'ي']], [/^ail(le)?/, ['A', 'ي']], [/^eil(le)?/, ['E', 'ي']], [/^ouil(le)?/, ['U', 'ي']],
   [/^es$/, []], [/^e$/, []], [/^[sxtdzp]$/, []], [/^(ts|ds|ps)$/, []],
   [/^ch/, ['ش']], [/^gn/, ['ن', 'ي']], [/^ph/, ['ف']], [/^th/, ['ت']], [/^qu/, ['ك']], [/^gu(?=[eiéèy])/, ['ج']], [/^ge(?=[aoâ])/, ['چ']],
   [/^g(?=[eiéèêy])/, ['چ']], [/^j/, ['چ']], [/^ç/, ['س']], [/^cc(?=[eiéèy])/, ['كس']], [/^c(?=[eiéèêy])/, ['س']], [/^c$/, ['ك']],
@@ -90,6 +94,7 @@ const FR = [
 ];
 
 const RULES = { it: IT, de: DE, fr: FR };
+const WORDS = { it: IT_WORDS, de: DE_WORDS, fr: FR_WORDS };
 const PLAIN = { it: { à: 'a', è: 'e', é: 'e', ì: 'i', ò: 'o', ù: 'u' } };
 
 function latin(text, lang) {
@@ -97,15 +102,15 @@ function latin(text, lang) {
   if (PLAIN[lang]) s = s.replace(/[àèéìòù]/g, (c) => PLAIN[lang][c]);
   if (lang === 'fr' || lang === 'it') s = s.replace(/(\p{L})['’](?=\p{L})/gu, '$1'); // l'eau is said as one word
   const words = s.split(/[^a-zà-öø-ÿœß]+/).filter(Boolean);
-  const said = words.map((w) => (lang === 'fr' && FR_WORDS[w]) || join(scan(w, RULES[lang])));
+  const said = words.map((w) => (Object.hasOwn(WORDS[lang], w) && WORDS[lang][w]) || join(scan(w, RULES[lang])));
   return said.filter(Boolean).join(' ');
 }
 
 // ── Chinese: pinyin syllable → Arabic ──
-const INITIALS = { zh: 'چ', ch: 'تش', sh: 'ش', b: 'ب', p: 'پ', m: 'م', f: 'ف', d: 'د', t: 'ت', n: 'ن', l: 'ل', g: 'ج', k: 'ك', h: 'ه', j: 'چ', q: 'تش', x: 'ش', r: 'ر', z: 'دز', c: 'تس', s: 'س', y: 'ي', w: 'و' };
+const INITIALS = { zh: 'دج', ch: 'تش', sh: 'ش', b: 'ب', p: 'پ', m: 'م', f: 'ف', d: 'د', t: 'ت', n: 'ن', l: 'ل', g: 'ج', k: 'ك', h: 'ه', j: 'دج', q: 'تش', x: 'ش', r: 'ر', z: 'دز', c: 'تس', s: 'س', y: 'ي', w: 'و' };
 const FINALS = {
   iang: 'يانج', iong: 'يونج', uang: 'وانج', ueng: 'وينج', iao: 'ياو', ian: 'يين', uai: 'واي', uan: 'وان', ang: 'انج', eng: 'ينج', ing: 'ينج', ong: 'ونج',
-  ai: 'اي', ei: 'يي', ao: 'او', ou: 'وو', an: 'ان', en: 'ين', er: 'ار', ia: 'يا', ie: 'ييه', iu: 'يو', in: 'ين', ua: 'وا', uo: 'وو', ue: 'يويه', ui: 'وي',
+  ai: 'اي', ei: 'ي', ao: 'او', ou: 'و', an: 'ان', en: 'ين', er: 'ار', ia: 'يا', ie: 'ييه', iu: 'يو', in: 'ين', ua: 'وا', uo: 'وو', ue: 'يويه', ui: 'وي',
   un: 'ون', üe: 'يويه', a: 'ا', o: 'و', e: 'ه', i: 'ي', u: 'و', ü: 'يو',
 };
 const SYLLABLE = /(?:zh|ch|sh|[bpmfdtnlgkhjqxrzcsyw])?(?:iang|iong|uang|ueng|iao|ian|uai|uan|ang|eng|ing|ong|ai|ei|ao|ou|an|en|er|ia|ie|iu|in|ua|uo|ue|ui|un|üe|a|o|e|i|u|ü)/g;

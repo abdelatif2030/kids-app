@@ -46,6 +46,7 @@ class Game {
   constructor(el, config, post) {
     this.post = post || (() => {});
     setLang(config.lang);
+    this.lang = config.lang;
     setGirl(config.gender === 'girl');
     this.easy = Number(config.age || 5) <= 4;
     this.save = normalizeSave(config.save);
@@ -96,6 +97,9 @@ class Game {
     this._onKey = (e) => { const down = e.type === 'keydown'; this.keys[e.key] = down; if (down && e.key === 'h') this.input.whistle = true; };
     window.addEventListener('keydown', this._onKey);
     window.addEventListener('keyup', this._onKey);
+    // a finger or key that is let go while the screen is elsewhere must not keep the train going
+    this._onBlur = () => { this.keys = {}; this.input.gas = false; this.input.brake = false; };
+    window.addEventListener('blur', this._onBlur);
     this._onVis = () => { if (document.hidden) this.pause(); };
     document.addEventListener('visibilitychange', this._onVis);
   }
@@ -115,7 +119,7 @@ class Game {
     this.journey = makeJourney(index);
     this.state = startState();
     this.scene = new THREE.Scene();
-    this.world = buildWorld(this.renderer, this.scene, this.journey, { lite: this.lite });
+    this.world = buildWorld(this.renderer, this.scene, this.journey, { lite: this.lite, en: this.lang === 'en' });
     this.cine = makeCine(this.renderer, { lite: this.lite, ...this.world.look.grade });
     this.train = makeTrain({ cars: 4 });
     for (const c of this.train.cars) this.scene.add(c);
@@ -383,6 +387,7 @@ class Game {
     this.ro?.disconnect();
     window.removeEventListener('keydown', this._onKey);
     window.removeEventListener('keyup', this._onKey);
+    window.removeEventListener('blur', this._onBlur);
     document.removeEventListener('visibilitychange', this._onVis);
     this._clear();
     this.renderer.dispose();
