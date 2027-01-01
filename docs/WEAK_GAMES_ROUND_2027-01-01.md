@@ -44,7 +44,7 @@ fizz_runner.
 - [x] hop_world
 - [x] sky_ace
 - [x] zombie_rooftop
-- [ ] samurai
+- [x] samurai
 - [ ] rhythm
 - [ ] jungle_adventure
 - [ ] air_race

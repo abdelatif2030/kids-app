@@ -7,6 +7,7 @@
 // Flutter shell and boot.js call it by that name; the Batch E reskin changed the game's identity, not its API.)
 // NOTE: the old painted cut-outs in art/ (hero/slash/dash/win/ninja_*/oni.webp) depict the previous samurai /
 // ninja / oni identity, so they are no longer loaded; the files stay on disk untouched for the owner to decide.
+import { polish } from '../../cozy_kit/polish.js';
 import { mottle, grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { floorLook } from './floors.js';
 import { prop } from '../../cozy_kit/props.js';
@@ -156,6 +157,7 @@ class Game {
     this.renderer.setPixelRatio(this.pr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    polish(this.renderer, { lite: this.quality.low, exposure: 0.9, saturation: 1.04, glow: 0.3, span: 20, env: 0.25 });
     this.root.prepend(this.renderer.domElement);
     this.layer = h('div', { class: 'sa-layer' });
     this.root.append(this.layer);
@@ -241,9 +243,9 @@ class Game {
     const s = (this.scene = new THREE.Scene());
     s.background = new THREE.Color(mood.sky);
     s.fog = new THREE.Fog(mood.fog, 26, 60);
-    s.add(new THREE.HemisphereLight(mood.hemi[0], mood.hemi[1], mood.hemi[2]));
-    const sun = new THREE.DirectionalLight(mood.sun[0], mood.sun[1]);
-    sun.position.set(-8, 20, 10);
+    s.add(new THREE.HemisphereLight(mood.hemi[0], mood.hemi[1], mood.hemi[2] * 0.72));
+    const sun = new THREE.DirectionalLight(mood.sun[0], mood.sun[1] * 1.6);
+    sun.position.set(-16, 13, 9);
     s.add(sun);
     const sand = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), new THREE.MeshLambertMaterial({ color: floorLook(stageIndex).around, map: mottle(20, 20, { base: 225, vary: 90, speck: 60 }) }));
     sand.rotation.x = -Math.PI / 2;
@@ -982,13 +984,13 @@ class Game {
     // camera follows, with a little shake
     const portrait = this.cw < this.ch;
     // closer and more tilted, following the guardian (like the video)
-    const want = new THREE.Vector3(p.x * 0.85, portrait ? 11 : 8.5, p.z * 0.85 + (portrait ? 9 : 7.5));
+    const want = new THREE.Vector3(p.x * 0.85, portrait ? 9 : 7.2, p.z * 0.85 + (portrait ? 7.4 : 6.4));
     if (!this.cam) this.cam = want.clone();
     this.cam.lerp(want, Math.min(1, rdt * 4));
     this.shake = Math.max(0, this.shake - rdt * 2);
     const sh = this.shake * 0.4;
     this.camera.position.set(this.cam.x + (Math.random() - 0.5) * sh, this.cam.y + (Math.random() - 0.5) * sh, this.cam.z);
-    this.camera.lookAt(this.cam.x, 0.8, this.cam.z - (portrait ? 9 : 7.5) - 1.5);
+    this.camera.lookAt(this.cam.x, 0.8, this.cam.z - (portrait ? 7.4 : 6.4) - 1.5);
     // HUD
     const hc = this._hc;
     if (hc.kills !== f.kills) { hc.kills = f.kills; this.hud.kills.textContent = num(f.kills); }
