@@ -2,6 +2,8 @@
 // rocket) and «سباق الغيوم» (helmeted rhino, breakaway gates, sweepers, hammers, bounce pads, golden gate). Entry: alien.js /
 // rhino.js. Drag to steer, tap/JUMP to jump, JET (alien) to recover. Three rounds: qualify, then win the final. three.js, art and
 // sound made in code. No network, no ads, no tracking. Nothing is lost: a hit pushes you back, a fall puts you back on the ledge.
+import { polish } from '../../cozy_kit/polish.js';
+import { makeWater } from '../../cozy_kit/water.js';
 import * as THREE from 'three';
 import { Race, ROUNDS, HALF, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
@@ -151,6 +153,7 @@ class Game {
     const th = this.th;
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    polish(this.renderer, { exposure: 0.95, saturation: 1.2, glow: 0.35, span: 22 });
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.prepend(this.renderer.domElement);
     this.scene = new THREE.Scene();
@@ -230,9 +233,35 @@ class Game {
     let z0 = -20;
     const cols = al ? [0x8a5ae8, 0x5ab8e8, 0xe85ab8] : [0xffffff, 0xf4f8ff, 0xe8f0ff];
     let ci = 0;
+    // a tiled deck (bevelled squares that catch the sun), glowing edge strips, and moving water far below
+    this.tiles ??= cols.map((c, k) => {
+      const cv = document.createElement('canvas'); cv.width = cv.height = 128;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, 128, 128);
+      for (let y = 0; y < 2; y++) for (let x = 0; x < 2; x++) {
+        g.fillStyle = (x + y) % 2 ? 'rgba(0,0,0,.13)' : 'rgba(255,255,255,.2)'; g.fillRect(x * 64 + 3, y * 64 + 3, 58, 58);
+        g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(x * 64 + 3, y * 64 + 3, 58, 5);
+        g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(x * 64 + 3, y * 64 + 56, 58, 5);
+      }
+      const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
+      return { t, c };
+    });
+    const deck = (len) => {
+      const { t, c } = this.tiles[ci++ % cols.length];
+      const map = t.clone(); map.needsUpdate = true; map.repeat.set(2, Math.max(1, Math.round(len / 4)));
+      return new THREE.MeshStandardMaterial({ color: c, map, roughness: 0.55 });
+    };
+    if (this.water) { this.scene.remove(this.water); this.water.geometry.dispose(); this.water.material.dispose(); }
+    this.water = makeWater(260, L + 220, al
+      ? { color: 0x5a2ac8, low: '#8a4ad8', high: '#241060', sun: '#ff9ae8', sunDir: [0.3, 0.2, 1] }
+      : { color: 0x2a9ad8, low: '#cfeeff', high: '#3a8ae0', sun: '#fff0c0', sunDir: [-0.3, 0.22, 1] }, { segX: 110, segZ: 200, amp: 2.2, far: 140 });
+    this.water.position.set(0, -11, L / 2);
+    this.scene.add(this.water);
     const slab = (a, b) => {
       const len = b - a;
-      this.world.add(mesh(geo.box, M(cols[ci++ % cols.length]), 0, -0.6, (a + b) / 2, HALF * 2 + 1.2, 1.2, len));
+      const side = deck(len);
+      this.world.add(mesh(geo.box, side, 0, -0.6, (a + b) / 2, HALF * 2 + 1.2, 1.2, len));
+      for (const e of [-1, 1]) this.world.add(mesh(geo.box, new THREE.MeshBasicMaterial({ color: al ? 0x7affe0 : 0xffd23a }), e * (HALF + 0.62), 0.02, (a + b) / 2, 0.14, 0.1, len));
       for (let z = a + 3; z < b; z += 6) this.world.add(mesh(geo.box, M(al ? 0xffffff : 0xd8e8ff), 0, 0.02, z, 0.15, 0.02, 2.4));
       this.world.add(mesh(geo.box, M(al ? 0x3a2a78 : 0xb8d0f0), -HALF - 0.9, 0.1, (a + b) / 2, 0.4, 0.5, len));
       this.world.add(mesh(geo.box, M(al ? 0x3a2a78 : 0xb8d0f0), HALF + 0.9, 0.1, (a + b) / 2, 0.4, 0.5, len));
@@ -519,6 +548,7 @@ class Game {
     this.camera.position.set(this.camera.position.x, this.cw < this.ch ? 6.4 : 5.2, pz - (this.cw < this.ch ? 9.5 : 8));
     this.camera.lookAt(this.camera.position.x * 0.5, 1.4, pz + 14);
     if (this.goldGate && play && r.p.finished) this.goldGate.rotation.z = Math.sin(this.clock * 10) * 0.05;
+    this.water?.update(this.clock);
     this.renderer.render(this.scene, this.camera);
   }
 

@@ -32,8 +32,8 @@ fizz_runner.
 - [x] cloud_dash
 - [x] squad_shooter
 - [x] archer_bridge
-- [ ] alien_sky
-- [ ] rhino_summit
+- [x] alien_sky
+- [x] rhino_summit
 - [ ] summit_rush
 - [ ] frost_coil
 - [ ] ice_dragon
