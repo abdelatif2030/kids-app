@@ -1,7 +1,7 @@
-// «فيزمان» — Fizz Man. Entry: window.FizzRunner.start(container, config, post).
+// «فيزمان» — the runner. Entry: window.FizzRunner.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A 3D endless runner with our own original hero (no real brands).
-// Run down 7 different streets: switch lanes, jump, slide, dodge cars and trucks, collect cans, grab magnets, shields and stars, do ramp
+// Run down 7 different streets: switch lanes, jump, slide, dodge cars and trucks, collect dates, grab magnets, shields and stars, do ramp
 // stunts. Menu, level select with stars, high scores, missions and achievements, pause, sound switch, game over and restart.
 // Keyboard (arrows/WASD/space) and touch (swipes). three.js, art and sound made in code. No network, no ads, no tracking.
 import * as THREE from 'three';
@@ -21,7 +21,7 @@ const S = {
   score: ['النقاط', 'SCORE'], best: ['الأفضل', 'BEST'], restart: ['إعادة', 'RESTART'], home: ['الرئيسية', 'HOME'], paused: ['استراحة', 'PAUSED'], resume: ['كمّل', 'RESUME'], sound: ['الصوت', 'Sound'],
   over: ['انتهت اللعبة', 'GAME OVER'], won: ['وصلت للنهاية! 🏆', 'LEVEL COMPLETE! 🏆'], select: ['اختار المرحلة', 'SELECT LEVEL'], locked: ['خلّص المرحلة اللي قبلها', 'Finish the level before'],
   how: ['اسحب يمين/شمال لتغيير الحارة، فوق للقفز، تحت للانزلاق', 'Swipe left/right to change lane, up to jump, down to slide'], m: ['م', 'm'], tapSound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
-  done: ['تمت', 'Done'], total: ['العلب الكلية', 'Total cans'], dist: ['المسافة الكلية', 'Total distance'], back: ['رجوع', 'Back'],
+  done: ['تمت', 'Done'], total: ['التمر كله', 'Total dates'], dist: ['المسافة الكلية', 'Total distance'], back: ['رجوع', 'Back'],
   win_m: ['شطوووووور!', 'Well done!'], win_f: ['شطووووورة!', 'Well done!'],
 };
 const I = makeI18n(S);
@@ -224,7 +224,7 @@ function makeHero() {
   return g;
 }
 
-function makeCan() { const g = new THREE.Group(); g.add(mesh(geo.cyl, M(0x1a5ae8, 0x0a2a8a), 0, 0, 0, 0.55, 0.9, 0.55), mesh(geo.cyl, M(0xd8dce8), 0, 0.47, 0, 0.5, 0.06, 0.5), mesh(geo.cyl, M(0xffffff), 0, 0, 0.0, 0.57, 0.3, 0.57)); mergeRigid(g); return g; }
+function makeCan() { const g = new THREE.Group(); const brown = M(0x8a4a1a, 0x2a1204); for (const [x, y, z] of [[-0.2, -0.18, 0], [0.2, -0.18, 0], [0, -0.3, 0.14], [0, 0.04, 0.05]]) g.add(mesh(geo.sph || (geo.sph = new THREE.SphereGeometry(0.5, 14, 10)), brown, x, y, z, 0.32, 0.5, 0.32)); g.add(mesh(geo.cyl, M(0x3a9a3a), 0, 0.34, 0, 0.07, 0.34, 0.07)); mergeRigid(g); return g; }
 const COLORS = [0xe8d83a, 0xe8452a, 0xf4f4f4, 0x3ae8a8, 0x8a5ae8, 0x3a8ae8];
 // Traffic uses the kit's true-to-life cars (arches, glass, mirrors, spoked wheels). One of each kind and colour is built,
 // the rest are copies that share its shapes.
@@ -374,7 +374,7 @@ class Game {
   showMenu() {
     this.mode = 'menu'; this.run = null; this._clear(); this.sound.setMode(false);
     this._look('city'); this._clearThings(); this.demoZ = 0;
-    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo' }, '🥤 ', I.t('title')),
+    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo' }, '🌴 ', I.t('title')),
       h('div', { class: 'fz-menu' },
         h('button', { class: 'fz-btn', onclick: () => { this.sound.play('tap'); this.start(Math.min(this.save.unlocked - 1, ENVS.length - 1)); } }, '▶ ', I.t('play')),
         h('button', { class: 'fz-btn dark', onclick: () => { this.sound.play('tap'); this.showLevels(); } }, '👑 ', I.t('levels')),
@@ -434,7 +434,7 @@ class Game {
     if (!this.save.done.cans50 && this.save.totalCans >= 50) this.save.done.cans50 = true;
     this.post({ type: 'save', save: this.save });
     this.sound.play(won ? 'win' : 'over');
-    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo', style: 'color:#ff4a4a' }, won ? I.t('won') : I.t('over')), h('div', { class: 'fz-row' }, h('span', {}, I.t('score')), h('span', {}, I.num(sc))), h('div', { class: 'fz-row' }, h('span', {}, I.t('best')), h('span', {}, I.num(this.save.best[this.envIdx] || sc))), h('div', { class: 'fz-row' }, h('span', {}, '🥤'), h('span', {}, I.num(r.cans))),
+    this.layer.append(h('div', { class: 'fz-dim' }, h('div', { class: 'fz-card' }, h('div', { class: 'fz-logo', style: 'color:#ff4a4a' }, won ? I.t('won') : I.t('over')), h('div', { class: 'fz-row' }, h('span', {}, I.t('score')), h('span', {}, I.num(sc))), h('div', { class: 'fz-row' }, h('span', {}, I.t('best')), h('span', {}, I.num(this.save.best[this.envIdx] || sc))), h('div', { class: 'fz-row' }, h('span', {}, '🌴'), h('span', {}, I.num(r.cans))),
       h('button', { class: 'fz-btn alt', onclick: () => this.start(this.envIdx) }, '🔄 ', I.t('restart')), won && this.envIdx < ENVS.length - 1 ? h('button', { class: 'fz-btn', onclick: () => this.start(this.envIdx + 1) }, '▶ ', I.t('play')) : null, h('button', { class: 'fz-btn dark', onclick: () => this.showMenu() }, '🏠 ', I.t('home')))));
   }
 
@@ -452,7 +452,7 @@ class Game {
         default: break;
       }
     }
-    this.scoreEl.textContent = `${I.t('score')} ${I.num(Math.round(r.score))}`; this.canEl.textContent = `🥤 ${I.num(r.cans)}`; this.distEl.textContent = `🏃 ${I.num(Math.round(r.z))} ${I.t('m')}`;
+    this.scoreEl.textContent = `${I.t('score')} ${I.num(Math.round(r.score))}`; this.canEl.textContent = `🌴 ${I.num(r.cans)}`; this.distEl.textContent = `🏃 ${I.num(Math.round(r.z))} ${I.t('m')}`;
     this.pwrEl.textContent = [r.magnet > 0 ? '🧲' : '', r.shield > 0 ? '🛡️' : '', r.starT > 0 ? '⭐' : ''].join(' ');
     this.pwrEl.parentElement.style.display = this.pwrEl.textContent.trim() ? 'flex' : 'none';
     for (const f of this.fx) f.t += dt; this.fx = this.fx.filter((f) => f.t < f.life);

@@ -1,7 +1,7 @@
 // «النطاط» — Sky Jumper. Entry: window.SkyJumper.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // An endless climber with an ORIGINAL doodle creature on notebook paper: it bounces up by itself; drag left/right to steer (the
-// screen wraps around), tap to shoot. Normal, moving and crumbling platforms, springs, propeller hat and jetpack, silly monsters.
+// screen wraps around), tap to shoot. Normal, moving and crumbling platforms, springs, a bunch of balloons and a kite, silly monsters.
 // 2D canvas, art and sound made in code. No network, no ads, no tracking. Falling just starts a new climb.
 import { makeSkyView } from './view3d.js';
 import { Climb, W, ZONES, LEVELS, PER_WORLD, zoneAt, zoneIndexAt, passportEntries, normalizeSave, unlockedLevel } from './sim.js';
@@ -427,30 +427,18 @@ class Game {
   _item(g, kind, x, y, w) {
     g.save(); g.translate(x, y);
     g.lineWidth = Math.max(1.5, w * 0.045); g.strokeStyle = '#2a2a3a'; g.lineJoin = 'round';
-    if (kind === 'jetpack') {
-      const flick = 0.75 + 0.25 * Math.sin(this.clock * 13 + x * 0.7);
-      for (const sgn of [-1, 1]) { // twin exhaust flames, always lit so the pickup reads as "fast!"
-        g.fillStyle = '#ff8a2a'; g.beginPath(); g.moveTo(sgn * w * 0.16 - w * 0.07, w * 0.34); g.lineTo(sgn * w * 0.16 + w * 0.07, w * 0.34); g.lineTo(sgn * w * 0.16, w * (0.34 + 0.3 * flick)); g.closePath(); g.fill();
-        g.fillStyle = '#ffd24a'; g.beginPath(); g.moveTo(sgn * w * 0.16 - w * 0.035, w * 0.34); g.lineTo(sgn * w * 0.16 + w * 0.035, w * 0.34); g.lineTo(sgn * w * 0.16, w * (0.34 + 0.17 * flick)); g.closePath(); g.fill();
-      }
-      for (const sgn of [-1, 1]) { // two silver tanks with red caps
-        const tx = sgn * w * 0.16;
-        const grad = g.createLinearGradient(tx - w * 0.13, 0, tx + w * 0.13, 0);
-        grad.addColorStop(0, '#e8eef5'); grad.addColorStop(0.5, '#aebfd2'); grad.addColorStop(1, '#7e93ab');
-        g.fillStyle = grad; g.beginPath(); g.roundRect(tx - w * 0.13, -w * 0.3, w * 0.26, w * 0.64, w * 0.1); g.fill(); g.stroke();
-        g.fillStyle = '#e8564a'; g.beginPath(); g.roundRect(tx - w * 0.09, -w * 0.42, w * 0.18, w * 0.14, w * 0.05); g.fill(); g.stroke();
-      }
-      g.fillStyle = '#5a6a86'; g.beginPath(); g.roundRect(-w * 0.3, -w * 0.05, w * 0.6, w * 0.13, w * 0.05); g.fill(); g.stroke(); // strap band
+    if (kind === 'jetpack') { // a paper kite
+      g.fillStyle = '#ff6a8a'; g.beginPath(); g.moveTo(0, -w * 0.48); g.lineTo(w * 0.34, -w * 0.08); g.lineTo(0, w * 0.34); g.lineTo(-w * 0.34, -w * 0.08); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(0, -w * 0.48); g.lineTo(0, w * 0.34); g.moveTo(-w * 0.34, -w * 0.08); g.lineTo(w * 0.34, -w * 0.08); g.stroke();
+      g.beginPath(); g.moveTo(0, w * 0.34); g.quadraticCurveTo(w * 0.16 * Math.sin(this.clock * 5), w * 0.46, 0, w * 0.6); g.stroke();
     } else if (kind === 'bubble') { // safety bubble: monsters bounce off for a few seconds
       g.fillStyle = 'rgba(150,220,255,.45)'; g.beginPath(); g.arc(0, 0, w * 0.4, 0, 6.3); g.fill(); g.stroke();
       g.fillStyle = 'rgba(255,255,255,.85)'; g.beginPath(); g.ellipse(-w * 0.14, -w * 0.15, w * 0.09, w * 0.05, -0.6, 0, 6.3); g.fill();
-    } else { // propeller hat
-      const spin = Math.abs(Math.cos(this.clock * 35 + x * 0.5));
-      g.strokeStyle = '#2a2a3a'; g.beginPath(); g.moveTo(0, w * 0.08); g.lineTo(0, -w * 0.3); g.stroke(); // mast
-      g.fillStyle = '#e8564a'; g.beginPath(); g.ellipse(0, -w * 0.36, w * (0.08 + 0.42 * spin), w * 0.075, 0, 0, 6.3); g.fill(); g.stroke(); // blade (width pulses = spinning)
-      g.fillStyle = '#ffb03a'; g.beginPath(); g.arc(0, -w * 0.36, w * 0.07, 0, 6.3); g.fill(); g.stroke(); // hub
-      g.fillStyle = '#2ab8a8'; g.beginPath(); g.arc(0, w * 0.12, w * 0.3, Math.PI, 0); g.closePath(); g.fill(); g.stroke(); // cap dome
-      g.fillStyle = '#1f8a7c'; g.beginPath(); g.roundRect(-w * 0.34, w * 0.08, w * 0.68, w * 0.09, w * 0.04); g.fill(); g.stroke(); // brim
+    } else { // a bunch of balloons
+      for (const [bx, by, c] of [[-0.22, -0.16, '#e8564a'], [0.22, -0.22, '#4ac8e8'], [0, -0.4, '#ffd24a']]) {
+        g.beginPath(); g.moveTo(0, w * 0.4); g.lineTo(bx * w, by * w); g.stroke();
+        g.fillStyle = c; g.beginPath(); g.ellipse(bx * w, by * w, w * 0.17, w * 0.21, 0, 0, 6.3); g.fill(); g.stroke();
+      }
     }
     g.restore();
   }

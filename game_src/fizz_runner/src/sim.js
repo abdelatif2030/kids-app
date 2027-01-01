@@ -1,5 +1,5 @@
-// Fizz Runner with no drawing: an endless-runner in the spirit of the classic soda-hero arcade game, with an ORIGINAL blue-and-silver
-// hero «فيزمان» (Fizz Man) and generic fizzy cans (no real brands). The hero runs forward by himself down a three-lane street; the
+// Fizz Runner with no drawing: an endless-runner with an ORIGINAL blue-and-silver
+// hero and bunches of dates to collect. The hero runs forward by himself down a three-lane street; the
 // child switches lanes, jumps (barriers, cones, ramps for stunts) and slides (overhead bars), dodges cars and trucks, collects cans,
 // magnets, shields and stars. Speed rises with distance. Six environments (city streets, downtown, shopping district, industrial
 // area, highway with moving traffic, a fizzy bonus level), each ~1200 m, with missions and a high score. Deterministic with a seed.
@@ -21,7 +21,7 @@ export const ENVS = [
 const G = 32;
 const JUMP = 12.6;
 export const MISSIONS = [
-  { id: 'cans50', ar: 'اجمع ٥٠ علبة', en: 'Collect 50 cans', kind: 'cans', goal: 50 },
+  { id: 'cans50', ar: 'اجمع ٥٠ تمرة', en: 'Collect 50 dates', kind: 'cans', goal: 50 },
   { id: 'dist1000', ar: 'اجري ١٠٠٠ متر', en: 'Run 1000 m', kind: 'dist', goal: 1000 },
   { id: 'stunt5', ar: 'اعمل ٥ حركات استعراضية', en: 'Do 5 stunts', kind: 'stunts', goal: 5 },
   { id: 'dodge30', ar: 'اتفادى ٣٠ عائق', en: 'Dodge 30 obstacles', kind: 'dodged', goal: 30 },

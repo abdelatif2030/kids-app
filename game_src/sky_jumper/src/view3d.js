@@ -88,19 +88,19 @@ function item(kind) {
     ball(g, 0.1, 0xfff0a0, 0, 0, 0.05).scale.z = 0.4;
     return g;
   }
-  if (kind === 'jetpack') {
-    for (const s of [-1, 1]) {
-      cyl(g, 0.16, 0.16, 0.62, 0xc8d4e4, s * 0.19, 0, 0, 14); ball(g, 0.16, 0xe8564a, s * 0.19, 0.31, 0);
-      const f = cone(g, 0.12, 0.34, 0xff9a2a, s * 0.19, -0.5, 0, 10); f.rotation.x = Math.PI; f.name = 'flame'; f.castShadow = false;
-    }
-    box(g, 0.66, 0.12, 0.2, 0x5a6a86, 0, -0.02, 0.1);
+  if (kind === 'jetpack') { // a paper kite
+    const sh = new THREE.Shape(); sh.moveTo(0, 0.52); sh.lineTo(0.36, 0.08); sh.lineTo(0, -0.42); sh.lineTo(-0.36, 0.08); sh.closePath();
+    g.add(new THREE.Mesh(new THREE.ShapeGeometry(sh), new THREE.MeshStandardMaterial({ color: 0xff6a8a, roughness: 0.6, side: THREE.DoubleSide })));
+    box(g, 0.04, 0.9, 0.03, 0x7a4a2a, 0, 0.05, 0.02); box(g, 0.7, 0.04, 0.03, 0x7a4a2a, 0, 0.08, 0.02);
+    for (let i = 0; i < 3; i++) ball(g, 0.07, [0xffd24a, 0x4ac8e8, 0x8ad84a][i], (i % 2 ? 0.1 : -0.1), -0.52 - i * 0.16, 0);
   } else if (kind === 'bubble') {
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.42, 18, 14), new THREE.MeshStandardMaterial({ color: 0x9adcff, roughness: 0.05, transparent: true, opacity: 0.55 })); g.add(m);
     ball(g, 0.07, 0xffffff, -0.16, 0.16, 0.36);
-  } else {
-    const d = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 8, 0, TAU, 0, Math.PI / 2), mat(0x2ab8a8)); g.add(d);
-    cyl(g, 0.38, 0.38, 0.06, 0x1f8a7c, 0, 0, 0, 18); cyl(g, 0.025, 0.025, 0.24, 0x2a2a3a, 0, 0.36, 0);
-    const blade = group(g, 0, 0.5, 0); box(blade, 0.9, 0.035, 0.12, 0xe8564a, 0, 0, 0); ball(blade, 0.07, 0xffb03a, 0, 0, 0); blade.name = 'blade';
+  } else { // a bunch of balloons
+    for (const [x, y, c] of [[-0.24, 0.34, 0xe8564a], [0.22, 0.42, 0x4ac8e8], [0.02, 0.68, 0xffd24a]]) {
+      ball(g, 0.22, c, x, y, 0).scale.y = 1.2;
+      const line = box(g, 0.018, Math.hypot(x, y), 0.018, 0x5a5a6a, x / 2, y / 2 - 0.08, 0); line.rotation.z = -Math.atan2(x, y);
+    }
   }
   return g;
 }

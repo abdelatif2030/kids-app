@@ -1,6 +1,6 @@
 // Sky Jumper with no drawing (an endless-jumper in the spirit of the classic doodle games, with an ORIGINAL creature): the creature
 // bounces up from platform to platform by itself; the child steers it left and right (the screen wraps around). Normal, moving and
-// crumbling platforms, springs, a propeller hat and a jetpack, friendly monsters that can be bounced on or shot with a tap.
+// crumbling platforms, springs, a bunch of balloons and a kite, friendly monsters that can be bounced on or shot with a tap.
 // Falling just restarts the climb (best height is kept). World units: x 0..10, y up. Deterministic with a seed.
 import { rng, clamp } from '../../cozy_kit/ui.js';
 
@@ -175,7 +175,8 @@ export class Climb {
       m.x += m.dx * 1.2 * dt; if (m.x < 1 || m.x > W - 1) m.dx = -m.dx;
       if (m.thorn) { if (Math.hypot(m.x - p.x, m.y - p.y) < 0.75 && p.shield <= 0 && p.fly <= 0) { p.vy = -3; p.shield = 1.5; ev.push({ type: 'bonk' }); } continue; }
       if (Math.hypot(m.x - p.x, m.y - p.y) < 0.9) {
-        if (p.vy < 0 || p.fly > 0 || this.level) { m.dead = true; p.vy = JUMP; ev.push({ type: 'squash' }); } else if (p.shield <= 0) { p.vy = -4; p.shield = 1.2; ev.push({ type: 'bonk' }); }
+        // no stomping: the creature is only tickled and floats off, with a small nudge so a falling child can recover
+        if (p.vy < 0 || p.fly > 0 || this.level) { m.dead = true; p.vy = Math.max(p.vy, JUMP * 0.6); ev.push({ type: 'squash' }); } else if (p.shield <= 0) { p.vy = -4; p.shield = 1.2; ev.push({ type: 'bonk' }); }
       }
     }
     for (const s of this.shots) { s.y += s.vy * dt; s.life -= dt; for (const m of this.mons) if (!m.dead && !m.thorn && Math.hypot(m.x - s.x, m.y - s.y) < 0.9) { m.dead = true; s.life = 0; ev.push({ type: 'squash' }); } }
