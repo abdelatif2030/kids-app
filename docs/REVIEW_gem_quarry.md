@@ -202,3 +202,6 @@ unmistakable by mid-level at desktop sizes). The result card's
 "next level" button was not re-clicked in this pass (map-click entry
 was used for L11/L15; the win→save unlock chain is proven). Real-device
 feel remains غير مؤكد, as for every game in this VM.
+
+## 2027-01-01, weak-games round
+Fifteen levels in two chapters, five halls each, with a different hall job per level, themes, and a level map. Checked: rule tests (a robot completes every level, about 140 to 170 s without thinking time), headless screenshots upright and sideways. Not checked: a real phone, sound by ear.

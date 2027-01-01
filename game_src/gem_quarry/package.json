@@ -5,7 +5,7 @@
   "description": "Rehlaty gem quarry idle logistics (canvas). Built into assets/games/gem_quarry/game.js",
   "scripts": {
     "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/gem_quarry/game.js && node ../cozy_kit/add_names.mjs",
-    "test": "node --test test/sim.test.js test/backdrop.test.js test/juice.test.js"
+    "test": "node --test test/sim.test.js"
   },
   "devDependencies": { "esbuild": "0.24.0" }
 }

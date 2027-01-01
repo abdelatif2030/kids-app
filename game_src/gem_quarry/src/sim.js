@@ -1,47 +1,42 @@
-// Pure, deterministic rules of «محجر الجواهر» (Gemlode Quarry). No DOM, no randomness.
-// A quarry digs crates of purple gems into a pile at the mine. The player loads the crates onto trucks (tap), the trucks
-// drive the winding road to the depot and pay coins, and the coins buy upgrade pads. If the pile is full the diggers just
-// wait a moment (production holds, nothing is lost, no coin is ever taken). Each level asks to ship N crates.
+// Pure, deterministic rules of «محاجر أسوان» (Aswan Quarries). No DOM, no Math.random.
+// Noutta («نُطّة»), a little jerboa miner, digs down through five halls of a quarry. The child taps a place and she digs
+// her way there. Each hall asks for gems plus the level's own job (carry stones, water wheel, mirrors, dynamite,
+// falling boulders, lanterns ...); then the hall door opens. Nothing can hurt her, nothing is timed, nothing is lost.
 
-export const KINDS = ['diggers', 'trucks', 'pile', 'truckCap', 'road', 'loader', 'polish', 'mine2'];
-export const MAXLV = { diggers: 8, trucks: 6, truckCap: 5, pile: 5, road: 4, loader: 3, polish: 2, mine2: 1 };
-// [first price, growth per level owned]; first price is the price of the first purchase.
-const COST = { diggers: [150, 1.7], trucks: [300, 1.9], pile: [120, 1.6], truckCap: [250, 1.8], road: [300, 1.9], loader: [350, 2.0], polish: [600, 2.2], mine2: [1350, 1] };
-const BASE = { diggers: 1, trucks: 1, pile: 0, truckCap: 0, road: 0, loader: 0, polish: 0, mine2: 0 };
+export const W = 9;            // columns
+export const ROWS = 13;        // open rows in one hall
+export const SH = 14;          // rows per hall including the stone floor with the door
+export const HALLS = 5;
+export const T = { E: 0, SOIL: 1, HARD: 2, ROCK: 3, BLACK: 4, BOULDER: 5, SAND: 6, GEM: 7, VEIN: 8, BARREL: 9, LAVA: 10, GEODE: 11, CAGE: 12, STONE: 13, DOOR: 14, MIRROR: 15, WHEEL: 16, SOURCE: 17, LANTERN: 18, SOCKET: 19, EYE: 20, CHEST: 21 };
+export const WALK_T = 0.27;
+export const HIT_T = 0.4;
+export const PERKS = ['speed', 'legs', 'magnet', 'power'];
+export const EXTRA_STAR = 10;
+const REACH = 8;  // gems beyond what the halls ask for (second star)
 
-export const TAP_LOAD = 3;          // crates moved by one tap on the pile
-export const LOADER_RATE = 1.5;     // crates/s per auto-loader level
-export const PILE_BASE = 12;
-export const PILE_STEP = 8;
-export const CAP_BASE = 6;
-export const CAP_STEP = 3;
-export const STAR_EXTRA_3 = 15;      // extra gems collected beyond the goal for 3 stars
-export const STAR_EXTRA_2 = 6;       // ... for 2 stars
+const HITS = { [T.SOIL]: 1, [T.SAND]: 1, [T.GEM]: 1, [T.HARD]: 3, [T.BOULDER]: 5, [T.VEIN]: 6, [T.GEODE]: 9 };
+const USE = new Set([T.BARREL, T.CAGE, T.STONE, T.MIRROR, T.LANTERN, T.SOCKET, T.CHEST]);
 
-const RATEFIX = (r) => Math.round(r * 1.5 * 100) / 100;
-const TRIPFIX = (t) => Math.round(t * 0.7 * 10) / 10;
-const T_ALL = ['diggers', 'trucks', 'pile', 'truckCap', 'road', 'loader', 'polish', 'mine2'];
+const rep = (k) => [k, k, k, k, k];
+// id order, names and museum facts are frozen (old saves keep their stars); what each level PLAYS is its `jobs`.
 export const LEVELS = [
-  { id: 1, goal: 30, price: 10, rate: RATEFIX(0.45), trip: TRIPFIX(5.0), coins: 0, tools: ['diggers', 'trucks'], up: {}, ar: 'بوابة المحجر', en: 'Quarry Gate' },
-  { id: 2, goal: 45, price: 11, rate: RATEFIX(0.46), trip: TRIPFIX(5.2), coins: 60, tools: ['diggers', 'trucks', 'pile'], up: {}, ar: 'تل الجرانيت الوردي', en: 'Pink Granite Hill' },
-  { id: 3, goal: 60, price: 12, rate: RATEFIX(0.47), trip: TRIPFIX(5.5), coins: 80, tools: ['diggers', 'trucks', 'pile', 'truckCap'], up: {}, ar: 'صناديق الجرانيت', en: 'Granite Crates' },
-  { id: 4, goal: 80, price: 13, rate: RATEFIX(0.48), trip: TRIPFIX(5.8), coins: 100, tools: ['diggers', 'trucks', 'pile', 'truckCap', 'road'], up: {}, ar: 'طريق النيل', en: 'Nile Road' },
-  { id: 5, goal: 100, price: 14, rate: RATEFIX(0.49), trip: TRIPFIX(6.0), coins: 120, tools: ['diggers', 'trucks', 'pile', 'truckCap', 'road', 'loader'], up: {}, ar: 'مساعد المحجر', en: 'Quarry Helper' },
-  { id: 6, goal: 130, price: 15, rate: RATEFIX(0.5), trip: TRIPFIX(6.2), coins: 150, tools: ['diggers', 'trucks', 'pile', 'truckCap', 'road', 'loader', 'polish'], up: { diggers: 2 }, ar: 'ورشة التلميع', en: 'Polish Shop' },
-  { id: 7, goal: 160, price: 16, rate: RATEFIX(0.5), trip: TRIPFIX(6.4), coins: 200, tools: T_ALL, up: { diggers: 2, trucks: 2 }, ar: 'محجر المسلة', en: 'Obelisk Quarry' },
-  { id: 8, goal: 200, price: 18, rate: RATEFIX(0.52), trip: TRIPFIX(6.6), coins: 250, tools: T_ALL, up: { diggers: 3, trucks: 2, pile: 1, truckCap: 1 }, ar: 'المحجر الكبير', en: 'The Great Quarry' },
-  { id: 9, goal: 250, price: 20, rate: RATEFIX(0.54), trip: TRIPFIX(6.8), coins: 300, tools: T_ALL, up: { diggers: 3, trucks: 3, pile: 1, truckCap: 1, road: 1 }, ar: 'فيضان الجواهر', en: 'Gem Flood' },
-  { id: 10, goal: 320, price: 22, rate: RATEFIX(0.56), trip: TRIPFIX(7.0), coins: 400, tools: T_ALL, up: { diggers: 4, trucks: 3, pile: 2, truckCap: 1, road: 1, loader: 1 }, ar: 'سيد محاجر أسوان', en: 'Master of Aswan Quarries' },
-  // ---- Phase 2G: the second quarry — Tura (طرة), the famous white-limestone quarries south of Cairo whose
-  // stone cased the Giza pyramids. Append-only: ids 11–15 come after Aswan; ids 1–10 are frozen. Same mechanics,
-  // same tools, gently rising goals/prices/trips and slightly richer starting crews so the curve stays kind.
-  { id: 11, goal: 360, price: 24, rate: RATEFIX(0.57), trip: TRIPFIX(7.2), coins: 450, tools: T_ALL, up: { diggers: 4, trucks: 3, pile: 2, truckCap: 1, road: 1, loader: 1 }, ar: 'بوابة طرة', en: 'Tura Gate', chapter: 'tura' },
-  { id: 12, goal: 420, price: 26, rate: RATEFIX(0.58), trip: TRIPFIX(7.4), coins: 500, tools: T_ALL, up: { diggers: 4, trucks: 3, pile: 2, truckCap: 2, road: 1, loader: 1 }, ar: 'الحجر الأبيض', en: 'White Limestone', chapter: 'tura' },
-  { id: 13, goal: 480, price: 28, rate: RATEFIX(0.59), trip: TRIPFIX(7.6), coins: 550, tools: T_ALL, up: { diggers: 5, trucks: 4, pile: 2, truckCap: 2, road: 2, loader: 1 }, ar: 'كسوة الأهرامات', en: 'Pyramid Casing', chapter: 'tura' },
-  { id: 14, goal: 560, price: 30, rate: RATEFIX(0.60), trip: TRIPFIX(7.8), coins: 600, tools: T_ALL, up: { diggers: 5, trucks: 4, pile: 3, truckCap: 2, road: 2, loader: 2 }, ar: 'محجر طرة الكبير', en: 'Great Tura Quarry', chapter: 'tura' },
-  { id: 15, goal: 650, price: 32, rate: RATEFIX(0.62), trip: TRIPFIX(8.0), coins: 700, tools: T_ALL, up: { diggers: 6, trucks: 4, pile: 3, truckCap: 3, road: 2, loader: 2, polish: 1 }, ar: 'سيد محاجر طرة', en: 'Master of Tura', chapter: 'tura' },
+  { id: 1, jobs: rep('gems'), quota: 27, hard: 0, sand: 0.05, ar: 'بوابة المحجر', en: 'Quarry Gate' },
+  { id: 2, jobs: rep('vein'), quota: 24, hard: 0.4, sand: 0, ar: 'تل الجرانيت الوردي', en: 'Pink Granite Hill' },
+  { id: 3, jobs: rep('keys'), quota: 15, hard: 0.08, sand: 0, ar: 'صناديق الجرانيت', en: 'Granite Crates' },
+  { id: 4, jobs: rep('water'), quota: 17, hard: 0.08, sand: 0, ar: 'طريق النيل', en: 'Nile Road' },
+  { id: 5, jobs: rep('friends'), quota: 27, hard: 0.26, sand: 0, ar: 'مساعد المحجر', en: 'Quarry Helper' },
+  { id: 6, jobs: rep('mirrors'), quota: 32, hard: 0.1, sand: 0, ar: 'ورشة التلميع', en: 'Polish Shop' },
+  { id: 7, jobs: rep('blast'), quota: 20, hard: 0.14, sand: 0, ar: 'محجر المسلة', en: 'Obelisk Quarry' },
+  { id: 8, jobs: rep('crush'), quota: 21, hard: 0.08, sand: 0, boulders: 7, ar: 'المحجر الكبير', en: 'The Great Quarry' },
+  { id: 9, jobs: rep('rain'), quota: 26, hard: 0.06, sand: 0.28, ar: 'فيضان الجواهر', en: 'Gem Flood' },
+  { id: 10, jobs: ['keys', 'blast', 'lanterns', 'crush', 'vein'], quota: 25, hard: 0.14, sand: 0.05, boulders: 4, ar: 'سيد محاجر أسوان', en: 'Master of Aswan Quarries' },
+  { id: 11, jobs: rep('lanterns'), quota: 15, hard: 0.08, sand: 0, dark: true, chapter: 'tura', ar: 'بوابة طرة', en: 'Tura Gate' },
+  { id: 12, jobs: rep('lava'), quota: 21, hard: 0.1, sand: 0.05, chapter: 'tura', ar: 'الحجر الأبيض', en: 'White Limestone' },
+  { id: 13, jobs: rep('numbers'), quota: 15, hard: 0.06, sand: 0.2, chapter: 'tura', ar: 'كسوة الأهرامات', en: 'Pyramid Casing' },
+  { id: 14, jobs: rep('pipes'), quota: 26, hard: 0.5, sand: 0.05, chapter: 'tura', ar: 'محجر طرة الكبير', en: 'Great Tura Quarry' },
+  { id: 15, jobs: ['lanterns', 'water', 'crush', 'blast', 'mirrors'], quota: 17, hard: 0.14, sand: 0.05, boulders: 3, dark: true, chapter: 'tura', ar: 'سيد محاجر طرة', en: 'Master of Tura' },
 ];
-/** The quarry chapter a level belongs to ('aswan' for the original ten, 'tura' for the Phase 2G second quarry). */
+/** The quarry chapter a level belongs to ('aswan' for the first ten, 'tura' for the second quarry). */
 export const chapterOf = (l) => l.chapter || 'aswan';
 
 /** Museum exhibits: one per quarry site, each with a true one-line fact (ar+en). Display-only text — no voices. */
@@ -76,147 +71,471 @@ export function museumEntries(save) {
 }
 export const levelCfg = (id) => LEVELS[Math.max(0, Math.min(LEVELS.length - 1, (id | 0) - 1))];
 
+function rng(seed) {
+  let s = (seed * 2654435761) >>> 0 || 1;
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; };
+}
+
 export class Quarry {
   constructor({ level = 1, easy = false } = {}) {
     const c = (this.cfg = levelCfg(level));
-    this.level = c.id;
-    this.easy = !!easy;
-    this.up = {};
-    for (const k of KINDS) this.up[k] = Math.max(BASE[k], c.up[k] || 0);
-    if (this.easy) this.up.loader = Math.max(1, this.up.loader);
-    this.coins = c.coins;
-    this.pile = 0;
-    this.prodAcc = 0;
-    this.autoAcc = 0;
-    this.produced = 0;
-    this.shipped = 0;
-    this.earned = 0;
-    this.overflowT = 0;
-    this.wasFull = false;
-    this.t = 0;
+    this.level = c.id; this.easy = !!easy;
+    this.H = HALLS * SH;
+    const n = W * this.H;
+    this.g = new Uint8Array(n); this.wet = new Uint8Array(n); this.dmg = new Uint8Array(n);
+    this.meta = new Map();          // idx -> {label, lit, state, filled, geode ...}
+    this.portal = new Map();        // idx -> partner idx
+    this.scarab = new Set();        // soil cells hiding a golden scarab
+    this.falling = new Set();
+    this.halls = [];
+    let entry = 4;
+    for (let h = 0; h < HALLS; h++) entry = this._hall(h, entry);
+    this.hero = { x: 4, y: 0, px: 4, py: 0, t: 0, dur: 0, act: 'idle', face: 1 };
+    this.g[this.I(4, 0)] = T.E;
+    this.goal = null;               // cell index the child tapped
+    this.hit = null;                // {i, t, need}
+    this.carry = 0;                 // label of the carried stone
+    this.got = 0; this.total = 0; this.scarabs = 0; this.friends = 0;
+    this.perks = [];
+    this.choices = null;
+    this.hallDone = 0;              // halls whose door is open
     this.state = 'play';
-    this.qCounter = 0;
-    this.trucks = [];
-    this.idleT = 0;
-    this.nextId = 1;
-    for (let i = 0; i < this.up.trucks; i++) this._addTruck();
-    this._slots();
+    this.t = 0; this.v = 1;
+    this._grav = 0; this._water = 0; this._rain = 0; this._fuses = []; this._respawn = [];
+    this._rr = rng(c.id * 7919 + 5);
   }
 
-  // ---- derived numbers ------------------------------------------------------------------------------------------
-  get goal() { return this.cfg.goal; }
-  has(kind) { return this.cfg.tools.includes(kind) || (kind === 'loader' && this.easy); }
-  pileCap() { return Math.round((PILE_BASE + PILE_STEP * this.up.pile) * (this.easy ? 1.5 : 1)); }
-  truckCap() { return CAP_BASE + CAP_STEP * this.up.truckCap; }
-  crateValue() { return Math.round(this.cfg.price * (1 + 0.5 * this.up.polish)); }
-  prodRate() { return this.cfg.rate * this.up.diggers * (this.up.mine2 ? 1.6 : 1); }
-  tripT() { return this.cfg.trip / (1 + 0.3 * this.up.road); }
-  loaderRate() { return LOADER_RATE * this.up.loader; }
-  /** Rough crates/s the trucks can carry: a cycle is the trip out, the trip back and the loading time. */
-  haulRate() {
-    const cap = this.truckCap();
-    const load = this.up.loader ? cap / this.loaderRate() : cap / 3 * 0.7;
-    const cycle = this.tripT() * (1 + 1 / 1.2) + load;
-    return (this.up.trucks * cap) / cycle;
+  I(x, y) { return y * W + x; }
+  X(i) { return i % W; }
+  Y(i) { return (i / W) | 0; }
+  inside(x, y) { return x >= 0 && x < W && y >= 0 && y < this.H; }
+  at(x, y) { return this.inside(x, y) ? this.g[y * W + x] : T.ROCK; }
+  get hall() { return Math.min(HALLS - 1, (this.hero.y / SH) | 0); }
+
+  // ---- building the quarry --------------------------------------------------------------------------------------
+  _hall(h, entry) {
+    const c = this.cfg; const R = rng(c.id * 1009 + h * 131 + 17);
+    const y0 = h * SH; const job = c.jobs[h];
+    const rnd = (a, b) => a + Math.floor(R() * (b - a + 1));
+    const used = new Set();
+    const put = (x, y, type, meta) => { const i = this.I(x, y0 + y); this.g[i] = type; used.add(i); if (meta) this.meta.set(i, meta); else this.meta.delete(i); return i; };
+    const keep = (x, y, type = T.SOIL) => { if (x >= 0 && x < W && y >= 0 && y < ROWS) put(x, y, type); };
+    const free = (x, y) => x >= 0 && x < W && y >= 0 && y < ROWS && !used.has(this.I(x, y0 + y)) && !(x === entry && y < 2);
+    const spot = (ya, yb, xa = 0, xb = W - 1, ok = () => true) => {
+      for (let k = 0; k < 400; k++) { const x = rnd(xa, xb); const y = rnd(ya, yb); if (free(x, y) && ok(x, y)) return [x, y]; }
+      for (let y = ya; y <= yb; y++) for (let x = xa; x <= xb; x++) if (free(x, y) && ok(x, y)) return [x, y];
+      return null;
+    };
+    const apart = (cells) => (x, y) => cells.every(([a, b]) => Math.abs(a - x) + Math.abs(b - y) > 2);
+    const hard = c.hard * (0.6 + 0.2 * h);
+    for (let y = 0; y < ROWS; y++) for (let x = 0; x < W; x++) {
+      const r = R(); this.g[this.I(x, y0 + y)] = r < hard ? T.HARD : r < hard + c.sand ? T.SAND : T.SOIL;
+    }
+    let door = rnd(1, W - 2);
+    const info = { job, door, y0, total: 0, done: 0, chan: [], open: false };
+
+    if (job === 'vein') {
+      const cells = [];
+      for (let k = 0; k < 4; k++) { const p = spot(1 + k * 3, 3 + k * 3, 0, 8, apart(cells)); if (p) { cells.push(p); put(p[0], p[1], T.VEIN); } }
+      info.total = cells.length;
+    } else if (job === 'keys' || job === 'numbers') {
+      const socks = [1, 4, 7];
+      socks.forEach((x, k) => { put(x, 9, T.SOCKET, { label: job === 'numbers' ? k + 1 : 0, filled: 0 }); keep(x, 8); keep(x, 10, T.HARD); });
+      const order = job === 'numbers' ? [2, 3, 1] : [1, 2, 3];
+      const cells = [];
+      order.forEach((label) => { const p = spot(2, 6, 0, 8, apart(cells)); if (p) { cells.push(p); put(p[0], p[1], T.STONE, { label }); } });
+      info.total = cells.length;
+    } else if (job === 'water' || job === 'lava') {
+      const dirx = R() < 0.5 ? 1 : -1;
+      const sx = dirx > 0 ? rnd(0, 1) : rnd(7, 8);
+      const top = rnd(2, 3); const deep = top + rnd(3, 5);
+      put(sx, top, T.SOURCE);
+      for (const d of [-1, 1]) keep(sx + d, top, T.HARD);
+      for (let y = top + 1; y <= deep; y++) { info.chan.push(this.I(sx, y0 + y)); keep(sx, y); }
+      let x = sx;
+      const len = rnd(3, 4);
+      for (let k = 0; k < len; k++) { x += dirx; info.chan.push(this.I(x, y0 + deep)); keep(x, deep); }
+      if (job === 'water') { put(x + dirx, deep, T.WHEEL, { on: 0 }); info.total = 1; } else {
+        for (let k = 1; k <= 2 && x + dirx * k >= 0 && x + dirx * k < W; k++) { put(x + dirx * k, deep, T.LAVA); info.total++; }
+      }
+      for (const i of info.chan) for (const d of [-1, 1]) { const nx = this.X(i) + d; if (free(nx, this.Y(i) - y0)) keep(nx, this.Y(i) - y0); }
+    } else if (job === 'friends') {
+      const cells = [];
+      for (let k = 0; k < 4; k++) { const p = spot(1 + k * 3, 3 + k * 3, 0, 8, apart(cells)); if (p) { cells.push(p); put(p[0], p[1], T.CAGE); } }
+      info.total = cells.length;
+    } else if (job === 'mirrors') {
+      const a = rnd(1, 2); const b = rnd(5, 6); const cc = 9;
+      const m1 = rnd(2, 6); const right = m1 <= 4; const m2 = right ? rnd(m1 + 2, 8) : rnd(0, m1 - 2);
+      const mk = (x, y, sol) => put(x, y, T.MIRROR, { sol, state: sol ^ 1 });
+      // state 0 = «/», 1 = «\»
+      mk(m1, a, 1); mk(m1, b, right ? 1 : 0); mk(m2, b, right ? 1 : 0);
+      put(m2, cc, T.EYE, { lit: 0 });
+      info.beam = { x: -1, y: y0 + a, dx: 1, dy: 0 }; info.total = 1;
+    } else if (job === 'blast') {
+      const sx = rnd(1, 5);
+      for (let x = sx; x < sx + 3; x++) for (let y = 5; y <= 6; y++) put(x, y, T.BLACK);
+      put(sx + 1, 4, T.BARREL, { home: 1 }); put(sx + 1, 7, T.BARREL, { home: 1 });
+      for (const y of [3, 8]) keep(sx + 1, y);
+      for (const y of [4, 7]) { keep(sx, y); keep(sx + 2, y); }
+      info.total = 6;
+    } else if (job === 'crush') {
+      const xs = [rnd(0, 2), rnd(3, 5), rnd(6, 8)];
+      xs.forEach((x, k) => {
+        const yb = 2 + ((k + h) % 3) * 2;
+        put(x, yb, T.BOULDER); keep(x, yb + 1); keep(x, yb + 2); put(x, yb + 3, T.GEODE);
+        keep(x - 1, yb + 2); keep(x + 1, yb + 2);
+        info.chan.push(this.I(x, y0 + yb + 1), this.I(x, y0 + yb + 2));
+      });
+      info.total = xs.length;
+    } else if (job === 'lanterns') {
+      const cells = [];
+      for (const [xa, xb, ya, yb] of [[0, 3, 1, 4], [5, 8, 4, 7], [0, 4, 8, 11], [5, 8, 10, 12]]) { const p = spot(ya, yb, xa, xb, apart(cells)); if (p) { cells.push(p); put(p[0], p[1], T.LANTERN, { lit: 0 }); } }
+      info.total = cells.length;
+    } else if (job === 'pipes') {
+      // a walled treasure room in a bottom corner: only the pipe goes in
+      const left = R() < 0.5; const col = (k) => (left ? k : W - 1 - k);
+      const pt = ROWS - 4;
+      for (let y = pt; y < ROWS; y++) put(col(3), y, T.ROCK);
+      for (let k = 0; k <= 2; k++) put(col(k), pt, T.ROCK);
+      for (let y = pt + 1; y < ROWS; y++) for (let k = 0; k <= 2; k++) put(col(k), y, T.SOIL);
+      const b = this.I(col(2), y0 + pt + 1); this.g[b] = T.E;
+      const p = spot(1, 4, 2, 6); put(p[0], p[1], T.E);
+      const a = this.I(p[0], y0 + p[1]);
+      this.portal.set(a, b); this.portal.set(b, a);
+      put(col(0), ROWS - 1, T.CAGE); put(col(0), pt + 1, T.GEM); put(col(1), ROWS - 1, T.GEM); put(col(2), ROWS - 1, T.GEM);
+      const q = spot(2, 6, 0, 8, (x, y) => Math.abs(x - p[0]) + Math.abs(y - p[1]) > 3); if (q) put(q[0], q[1], T.CAGE);
+      const r = spot(2, ROWS - 5, 0, 8, (x, y) => !q || Math.abs(x - q[0]) + Math.abs(y - q[1]) > 3); if (r) put(r[0], r[1], T.CAGE);
+      info.total = 1 + (q ? 1 : 0) + (r ? 1 : 0);
+      door = left ? rnd(5, 7) : rnd(1, 3); info.door = door;
+    } else if (job === 'rain') {
+      // open shafts the falling gems drop down
+      for (const x of [1, 4, 7]) for (let y = 0; y <= 5 + ((x + h) % 3); y++) put(x, y, T.E);
+    }
+
+    // loose boulders (never on a job's own cells)
+    for (let k = 0; k < (c.boulders || 0); k++) { const p = spot(1, 8, 0, 8, (x, y) => !info.chan.includes(this.I(x, y0 + y - 1))); if (p) put(p[0], p[1], T.BOULDER); }
+    // a few single pieces of bedrock to walk around
+    for (let k = 0; k < 2 + (h >> 1); k++) {
+      const p = spot(2, 9, 0, 8, (x, y) => [-1, 0, 1].every((a) => [-1, 0, 1].every((b) => this.at(x + a, y0 + y + b) !== T.ROCK)));
+      if (p && job !== 'pipes') put(p[0], p[1], T.ROCK);
+    }
+    // the gems: more than the hall asks for
+    const ngems = job === 'rain' ? 14 : c.quota + 7;
+    for (let k = 0; k < ngems; k++) { const p = spot(0, ROWS - 1); if (p) put(p[0], p[1], T.GEM); }
+    if (h % 2 === 0) { const p = spot(3, ROWS - 1); if (p) this.scarab.add(put(p[0], p[1], T.SOIL)); }
+
+    for (let x = 0; x < W; x++) this.g[this.I(x, y0 + ROWS)] = T.ROCK;
+    this.g[this.I(door, y0 + ROWS)] = T.DOOR;
+    if (this.g[this.I(door, y0 + ROWS - 1)] === T.ROCK) this.g[this.I(door, y0 + ROWS - 1)] = T.SOIL;
+    if (h === HALLS - 1) { const p = spot(ROWS - 3, ROWS - 1, 0, 8) || [door, ROWS - 1]; info.chest = put(p[0], p[1], T.CHEST); }
+    // the way in
+    this.g[this.I(entry, y0)] = T.E; this.meta.delete(this.I(entry, y0));
+    if (this.g[this.I(entry, y0 + 1)] === T.ROCK || this.g[this.I(entry, y0 + 1)] === T.BOULDER) this.g[this.I(entry, y0 + 1)] = T.SOIL;
+    this.halls.push(info);
+    return door;
   }
-  costMul() { return this.cfg.price / 10; }
-  cost(kind) {
-    if (this.up[kind] >= MAXLV[kind]) return null;
-    const [base, g] = COST[kind];
-    return Math.round((base * Math.pow(g, this.up[kind] - BASE[kind]) * this.costMul()) / 5) * 5;
-  }
-  canBuy(kind) { const c = this.cost(kind); return this.state === 'play' && this.has(kind) && c !== null && this.coins >= c; }
-  onTrucks() { return this.trucks.reduce((s, t) => s + t.load, 0); }
-  isFull() { return this.pile >= this.pileCap(); }
-  /** Every gem the quarry has collected: shipped + waiting in the pile + loaded on trucks. */
-  collected() { return this.shipped + this.pile + this.onTrucks(); }
+
+  // ---- derived ----------------------------------------------------------------------------------------------------
+  get quota() { return this.easy ? Math.ceil(this.cfg.quota * 0.75) : this.cfg.quota; }
+  perk(k) { return this.perks.includes(k); }
+  walkT() { return WALK_T * (this.perk('legs') ? 0.75 : 1); }
+  hitT() { return HIT_T * (this.perk('speed') ? 0.7 : 1); }
+  magnet() { return (this.friends >= 7 ? 1 : 0) + (this.perk('magnet') ? 1 : 0); }
+  hitsFor(type) { const n = HITS[type] || 1; return this.perk('power') && n > 1 ? Math.ceil(n * 0.6) : n; }
+  hallGems(h = this.hall) { return h === this.hallDone ? this.got : this.quota; }
+  objective(h = this.hall) { const a = this.halls[h]; return { job: a.job, done: Math.min(a.done, a.total), total: a.total }; }
+  ready(h) { const a = this.halls[h]; return this.got >= this.quota && a.done >= a.total; }
   stars() {
     if (this.state !== 'won') return 0;
-    // Kind rules (Batch C): stars come from COLLECTION, never from efficiency or
-    // time — how long the pile sat full (overflowT) no longer grades anything.
-    const extra = this.collected() - this.goal;
-    return extra >= STAR_EXTRA_3 ? 3 : extra >= STAR_EXTRA_2 ? 2 : 1;
+    return 1 + (this.total >= this.quota * HALLS + EXTRA_STAR ? 1 : 0) + (this.scarabs >= 3 ? 1 : 0);
+  }
+  /** The cells the sun beam crosses in a mirror hall (for drawing and for the eye). */
+  beamPath(h = this.hall) {
+    const a = this.halls[h]; if (!a.beam) return [];
+    let { x, y, dx, dy } = a.beam; const pts = [[x, y]];
+    for (let k = 0; k < 60; k++) {
+      x += dx; y += dy;
+      if (x < 0 || x >= W || y < a.y0 || y >= a.y0 + ROWS) break;
+      const i = this.I(x, y);
+      if (this.g[i] === T.MIRROR) { const s = this.meta.get(i).state; [dx, dy] = s ? [dy, dx] : [-dy, -dx]; pts.push([x, y]); } else if (this.g[i] === T.EYE) { pts.push([x, y]); return pts; }
+    }
+    pts.push([x, y]);
+    return pts;
   }
 
-  // ---- actions ----------------------------------------------------------------------------------------------------
-  buy(kind) {
-    if (!this.canBuy(kind)) return false;
-    this.coins -= this.cost(kind);
-    this.up[kind] += 1;
-    if (kind === 'trucks') this._addTruck();
+  // ---- the child's taps ---------------------------------------------------------------------------------------------
+  /** Noutta goes to (x, y), digging on the way, and uses what is there. Tapping the same hard thing again hurries her. */
+  tap(x, y) {
+    if (this.state !== 'play' || this.choices || !this.inside(x, y)) return false;
+    const i = this.I(x, y);
+    if (this.goal === i && this.hit) { this.hit.t += 0.12; return true; }
+    const type = this.g[i];
+    if (type === T.DOOR || type === T.LAVA || type === T.BLACK || type === T.WHEEL || type === T.SOURCE || type === T.EYE) return false;
+    if (type === T.ROCK) return false;
+    this.goal = i;
+    if (this.hit && this.hit.i !== i) this.hit = null;
     return true;
   }
 
-  /** The player taps the crate pile: up to TAP_LOAD crates go onto the truck waiting at the pad. */
-  tapLoad() {
-    if (this.state !== 'play') return 0;
-    const f = this.front();
-    if (!f) return 0;
-    let n = 0;
-    while (n < TAP_LOAD && this.pile > 0 && f.load < this.truckCap()) { this.pile -= 1; f.load += 1; n += 1; }
-    if (n) { this.idleT = 0; this._maybeDepart(f); }
-    return n;
+  _cost(i) {
+    switch (this.g[i]) {
+      case T.E: return this.wet[i] ? 1.6 : 1;
+      case T.SOIL: case T.SAND: return 2.3;
+      case T.GEM: return 1.9;
+      case T.HARD: return 1 + this.hitsFor(T.HARD) * 1.4;
+      case T.VEIN: return 9;
+      case T.BOULDER: return 1 + this.hitsFor(T.BOULDER) * 1.4;
+      case T.GEODE: return 40;
+      default: return Infinity;
+    }
   }
 
-  front() {
-    let best = null;
-    for (const t of this.trucks) if (t.st === 'wait' && (!best || t.q < best.q)) best = t;
-    return best;
+  /** Cheapest way from the hero to `goal`: the list of cells to step into (the last one is the goal). */
+  path(goal) {
+    const s = this.I(this.hero.x, this.hero.y); const n = this.g.length;
+    if (goal === s) return [];
+    const dist = new Float64Array(n).fill(Infinity); const prev = new Int32Array(n).fill(-1); const via = new Int32Array(n).fill(-1);
+    dist[s] = 0; const open = [s];
+    const lo = Math.max(0, Math.min(this.Y(s), this.Y(goal)) - SH) * W; const hi = Math.min(this.H, Math.max(this.Y(s), this.Y(goal)) + SH) * W;
+    while (open.length) {
+      let bi = 0; for (let k = 1; k < open.length; k++) if (dist[open[k]] < dist[open[bi]]) bi = k;
+      const u = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+      if (u === goal) break;
+      const ux = this.X(u); const uy = this.Y(u);
+      for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) {
+        const x = ux + dx; const y = uy + dy; if (!this.inside(x, y)) continue;
+        const v = y * W + x; if (v < lo || v >= hi) continue;
+        const c = v === goal ? 1 : this._cost(v); if (c === Infinity) continue;
+        const land = this.portal.has(v) && v !== goal ? this.portal.get(v) : v;
+        const d = dist[u] + c;
+        if (d < dist[land]) { dist[land] = d; prev[land] = u; via[land] = v; if (!open.includes(land)) open.push(land); }
+      }
+    }
+    if (prev[goal] < 0) return null;
+    const out = [];
+    for (let v = goal; v !== s; v = prev[v]) out.push(via[v]);
+    return out.reverse();
   }
 
   // ---- time -----------------------------------------------------------------------------------------------------
+  choosePerk(k) {
+    if (!this.choices || !this.choices.includes(k)) return false;
+    this.perks.push(k); this.choices = null; return true;
+  }
+
   step(dt) {
     const ev = [];
-    if (this.state !== 'play') return ev;
+    if (this.state !== 'play' || this.choices) return ev;
     this.t += dt;
-    const cap = this.pileCap();
-    // digging: when the pile is full the diggers wait (production holds, a crate is ready) and nothing is lost
-    this.prodAcc += this.prodRate() * dt;
-    while (this.prodAcc >= 1 && this.pile < cap) { this.pile += 1; this.prodAcc -= 1; this.produced += 1; ev.push({ type: 'dig' }); }
-    if (this.prodAcc > 1) this.prodAcc = 1;
-    const full = this.pile >= cap;
-    if (full) { this.overflowT += dt; if (!this.wasFull) ev.push({ type: 'overflow' }); }
-    this.wasFull = full;
-    // the helper loads automatically
-    const f = this.front();
-    if (f && this.up.loader > 0 && this.pile > 0 && f.load < this.truckCap()) {
-      this.autoAcc += this.loaderRate() * dt;
-      while (this.autoAcc >= 1 && this.pile > 0 && f.load < this.truckCap()) { this.autoAcc -= 1; this.pile -= 1; f.load += 1; this.idleT = 0; ev.push({ type: 'load' }); }
-    } else this.autoAcc = Math.min(this.autoAcc, 1);
-    if (f && f.load > 0) {
-      if (this.pile === 0) this.idleT += dt; else this.idleT = 0;
-      this._maybeDepart(f);
-      if (f.st === 'wait' && this.idleT >= 1.2) { this._depart(f); }
-    }
-    // trucks
-    const T = this.tripT();
-    for (const t of this.trucks) {
-      if (t.st === 'go') {
-        t.prog += dt / T;
-        if (t.prog >= 1) {
-          t.prog = 1;
-          const pay = t.load * this.crateValue();
-          this.coins += pay; this.earned += pay; this.shipped += t.load;
-          ev.push({ type: 'deliver', n: t.load, pay });
-          t.load = 0; t.st = 'back';
-        }
-      } else if (t.st === 'back') {
-        t.prog -= (dt / T) * 1.2;
-        if (t.prog <= 0) { t.prog = 0; t.st = 'wait'; t.q = ++this.qCounter; }
-      }
-    }
-    this._slots();
-    if (this.shipped >= this.goal) { this.state = 'won'; ev.push({ type: 'won', stars: this.stars() }); }
+    this._moveHero(dt, ev);
+    this._gravity(dt, ev);
+    this._flow(dt, ev);
+    this._timers(dt, ev);
+    this._magnet(ev);
+    this._check(ev);
     return ev;
   }
 
-  // ---- internals ------------------------------------------------------------------------------------------------
-  _addTruck() { this.trucks.push({ id: this.nextId++, st: 'wait', load: 0, prog: 0, q: ++this.qCounter, slot: 0 }); }
-  _maybeDepart(f) { if (f.st === 'wait' && f.load >= this.truckCap()) this._depart(f); }
-  _depart(f) { f.st = 'go'; f.prog = 0; this.idleT = 0; }
-  _slots() {
-    const w = this.trucks.filter((t) => t.st === 'wait').sort((a, b) => a.q - b.q);
-    w.forEach((t, i) => { t.slot = i; });
+  _moveHero(dt, ev) {
+    const h = this.hero;
+    if (h.dur) {
+      h.t += dt;
+      if (h.t < h.dur) return;
+      h.dur = 0; h.t = 0; h.act = 'idle';
+    }
+    if (this.goal === null) { h.act = 'idle'; return; }
+    const here = this.I(h.x, h.y);
+    if (this.goal === here) { this.goal = null; h.act = 'idle'; return; }
+    const way = this.path(this.goal);
+    if (!way || !way.length) { this.goal = null; this.hit = null; h.act = 'idle'; ev.push({ type: 'blocked' }); return; }
+    const next = way[0]; const type = this.g[next]; const nx = this.X(next); const ny = this.Y(next);
+    if (nx !== h.x) h.face = nx > h.x ? 1 : -1;
+    if (next === this.goal && USE.has(type)) { this._use(next, ev); this.goal = null; this.hit = null; h.dur = this.hitT() * 1.4; h.act = 'use'; return; }
+    if (HITS[type]) {
+      if (!this.hit || this.hit.i !== next) this.hit = { i: next, t: 0 };
+      // pushing a boulder sideways is the quick way past it
+      if (type === T.BOULDER && ny === h.y && this.at(nx * 2 - h.x, ny) === T.E) {
+        const to = this.I(nx * 2 - h.x, ny); this.g[to] = T.BOULDER; this.g[next] = T.E; this.hit = null; this.v++; ev.push({ type: 'push', x: nx, y: ny }); h.dur = this.walkT(); h.act = 'use'; return;
+      }
+      h.act = 'dig'; h.tx = nx; h.ty = ny;
+      this.hit.t += dt;
+      if (this.hit.t < this.hitT()) return;
+      this.hit.t = 0;
+      this.dmg[next] += 1;
+      if (this.dmg[next] < this.hitsFor(type)) { ev.push({ type: 'hit', x: nx, y: ny, cell: type }); return; }
+      this._break(next, ev); this.hit = null;
+      return;
+    }
+    // walk
+    h.px = h.x; h.py = h.y; h.x = nx; h.y = ny; h.dur = this.walkT() * (this.wet[next] ? 1.5 : 1); h.t = 0; h.act = 'walk';
+    if (this.portal.has(next)) { const to = this.portal.get(next); h.x = h.px = this.X(to); h.y = h.py = this.Y(to); ev.push({ type: 'portal', x: nx, y: ny }); if (this.goal === next) this.goal = null; else if (this.goal === to) this.goal = null; return; }
+    ev.push({ type: 'step' });
+    if (next === this.goal) this.goal = null;
+  }
+
+  _gem(i, n, ev) {
+    const h = Math.min(HALLS - 1, (this.Y(i) / SH) | 0);
+    this.total += n; if (h >= this.hallDone) this.got += n;
+    ev.push({ type: 'gem', x: this.X(i), y: this.Y(i), n });
+  }
+
+  _break(i, ev) {
+    const type = this.g[i]; const x = this.X(i); const y = this.Y(i); const h = (y / SH) | 0;
+    this.g[i] = T.E; this.dmg[i] = 0; this.v++; this.falling.delete(i);
+    ev.push({ type: 'break', x, y, cell: type });
+    if (type === T.GEODE) this._geode(i, ev);
+    if (type === T.GEM) this._gem(i, 1, ev);
+    else if (type === T.VEIN) { this._gem(i, 4, ev); if (this.halls[h].job === 'vein') { this.halls[h].done++; ev.push({ type: 'job', x, y }); } }
+    if (this.scarab.delete(i)) { this.scarabs++; ev.push({ type: 'scarab', x, y }); }
+  }
+
+  /** A geode cracks (a boulder lands on it, or she chips it open the slow way). */
+  _geode(i, ev) {
+    const h = (this.Y(i) / SH) | 0;
+    ev.push({ type: 'geode', x: this.X(i), y: this.Y(i) });
+    this._gem(i, 3, ev);
+    if (this.halls[h].job === 'crush') { this.halls[h].done++; ev.push({ type: 'job', x: this.X(i), y: this.Y(i) }); }
+  }
+
+  _use(i, ev) {
+    const type = this.g[i]; const x = this.X(i); const y = this.Y(i); const hall = this.halls[(y / SH) | 0]; const m = this.meta.get(i);
+    const job = (name) => { if (hall.job === name) { hall.done++; ev.push({ type: 'job', x, y }); } };
+    if (type === T.LANTERN) { if (!m.lit) { m.lit = 1; this.v++; ev.push({ type: 'light', x, y }); job('lanterns'); } }
+    else if (type === T.CAGE) {
+      this.dmg[i]++;
+      if (this.dmg[i] < 3) { ev.push({ type: 'hit', x, y, cell: type }); this.goal = i; return; }
+      this.g[i] = T.E; this.friends++; this.v++; ev.push({ type: 'free', x, y }); job('friends'); job('pipes');
+    } else if (type === T.MIRROR) {
+      m.state ^= 1; this.v++; ev.push({ type: 'rotate', x, y });
+      const pts = this.beamPath((y / SH) | 0); const [ex, ey] = pts[pts.length - 1]; const e = this.I(Math.max(0, Math.min(W - 1, ex)), ey);
+      if (this.g[e] === T.EYE && !this.meta.get(e).lit) { this.meta.get(e).lit = 1; ev.push({ type: 'beam', x: ex, y: ey }); job('mirrors'); }
+    } else if (type === T.STONE) {
+      const label = m.label;
+      if (this.carry) this.meta.set(i, { label: this.carry }); else { this.g[i] = T.E; this.meta.delete(i); }
+      this.carry = label; this.v++; ev.push({ type: 'pick', x, y, label });
+    } else if (type === T.SOCKET) {
+      if (m.filled || !this.carry) { ev.push({ type: 'wrong', x, y, why: m.filled ? 'full' : 'empty' }); return; }
+      if (m.label) {
+        const next = hall.done + 1;
+        if (this.carry !== next || m.label !== next) { ev.push({ type: 'wrong', x, y, why: 'order', next }); return; }
+      }
+      m.filled = this.carry; this.carry = 0; this.v++; ev.push({ type: 'place', x, y }); job('keys'); job('numbers');
+    } else if (type === T.BARREL) {
+      if (!m.fuse) { m.fuse = 1; this._fuses.push({ i, t: 1.3 }); ev.push({ type: 'fuse', x, y }); }
+    } else if (type === T.CHEST) {
+      if (this.ready(HALLS - 1)) { this.state = 'won'; ev.push({ type: 'chest', x, y }, { type: 'won', stars: this.stars() }); } else ev.push({ type: 'wrong', x, y, why: 'locked' });
+    }
+  }
+
+  _boom(i, ev) {
+    const bx = this.X(i); const by = this.Y(i); const hall = this.halls[(by / SH) | 0];
+    this.g[i] = T.E; this.meta.delete(i); this.v++;
+    ev.push({ type: 'boom', x: bx, y: by });
+    for (let y = by - 1; y <= by + 1; y++) for (let x = bx - 1; x <= bx + 1; x++) {
+      if (!this.inside(x, y)) continue;
+      const j = this.I(x, y); const t = this.g[j];
+      if (t === T.BLACK) { this.g[j] = T.E; if (hall.job === 'blast') { hall.done++; ev.push({ type: 'job', x, y }); } ev.push({ type: 'break', x, y, cell: t }); }
+      else if (t === T.SOIL || t === T.HARD || t === T.SAND || t === T.BOULDER || t === T.VEIN || t === T.GEM) this._break(j, ev);
+    }
+    if (hall.done < hall.total || hall.job !== 'blast') this._respawn.push({ i, t: 3.5 });
+  }
+
+  _timers(dt, ev) {
+    for (const f of this._fuses) { f.t -= dt; if (f.t <= 0) this._boom(f.i, ev); }
+    this._fuses = this._fuses.filter((f) => f.t > 0);
+    for (const r of this._respawn) {
+      r.t -= dt;
+      if (r.t <= 0) {
+        if (this.g[r.i] === T.E && r.i !== this.I(this.hero.x, this.hero.y)) { this.g[r.i] = T.BARREL; this.meta.set(r.i, { home: 1 }); this.v++; r.done = true; ev.push({ type: 'barrel', x: this.X(r.i), y: this.Y(r.i) }); } else r.t = 0.5;
+      }
+    }
+    this._respawn = this._respawn.filter((r) => !r.done);
+    // gem rain
+    const hall = this.halls[this.hall];
+    if (hall.job === 'rain' && !this.ready(this.hall)) {
+      this._rain += dt;
+      if (this._rain > (this.easy ? 0.9 : 1.15)) {
+        this._rain = 0;
+        const cols = [1, 4, 7]; const x = cols[Math.floor(this._rr() * 3)]; const i = this.I(x, hall.y0);
+        if (this.g[i] === T.E && i !== this.I(this.hero.x, this.hero.y)) { this.g[i] = T.GEM; this.falling.add(i); this.meta.set(i, { rain: 1 }); this.v++; ev.push({ type: 'rain', x, y: hall.y0 }); }
+        else if (this.g[i] === T.E) this._gem(i, 1, ev);
+      }
+    }
+  }
+
+  _gravity(dt, ev) {
+    this._grav += dt;
+    if (this._grav < 0.16) return;
+    this._grav = 0;
+    const heroI = this.I(this.hero.x, this.hero.y);
+    for (let i = this.g.length - W - 1; i >= 0; i--) {
+      const type = this.g[i];
+      const rainGem = type === T.GEM && this.falling.has(i);
+      if (type !== T.BOULDER && type !== T.SAND && !rainGem) continue;
+      const b = i + W; const below = this.g[b];
+      if (below === T.E) {
+        if (b === heroI) { if (rainGem) { this.g[i] = T.E; this.falling.delete(i); this.v++; this._gem(i, 1, ev); } continue; }   // she holds it up; it waits
+        this.g[b] = type; this.g[i] = T.E; this.dmg[b] = this.dmg[i]; this.dmg[i] = 0;
+        if (this.meta.has(i)) { this.meta.set(b, this.meta.get(i)); this.meta.delete(i); }
+        if (this.scarab.delete(i)) this.scarab.add(b);
+        this.falling.delete(i); this.falling.add(b); this.v++;
+        if (this.hit && this.hit.i === i) this.hit = null;
+      } else if (below === T.GEODE && type === T.BOULDER && this.falling.has(i)) {
+        this.falling.delete(i); this.g[b] = T.E; this.v++;
+        this._geode(b, ev);
+      } else if (this.falling.delete(i)) ev.push({ type: 'land', x: this.X(i), y: this.Y(i), cell: type });
+    }
+  }
+
+  _flow(dt, ev) {
+    this._water += dt;
+    if (this._water < 0.14) return;
+    this._water = 0;
+    const add = [];
+    const h = this.hall; const y0 = this.halls[h].y0;
+    for (let i = y0 * W; i < (y0 + SH) * W; i++) {
+      if (!this.wet[i] && this.g[i] !== T.SOURCE) continue;
+      // wet[] is how much further this water can still run sideways, so a hall never floods completely
+      const reach = this.g[i] === T.SOURCE ? REACH : this.wet[i];
+      const x = this.X(i); const below = i + W;
+      if (this.g[below] === T.E && !this.wet[below]) { add.push([below, reach]); continue; }
+      if (reach < 2) continue;
+      if (x > 0 && this.g[i - 1] === T.E && !this.wet[i - 1]) add.push([i - 1, reach - 1]);
+      if (x < W - 1 && this.g[i + 1] === T.E && !this.wet[i + 1]) add.push([i + 1, reach - 1]);
+    }
+    for (const [j, r] of add) { if (!this.wet[j]) { this.wet[j] = r; this.v++; ev.push({ type: 'water', x: this.X(j), y: this.Y(j) }); } }
+    const hall = this.halls[h];
+    if (hall.job !== 'water' && hall.job !== 'lava') return;
+    for (let i = y0 * W; i < (y0 + ROWS) * W; i++) {
+      const type = this.g[i];
+      if (type !== T.LAVA && type !== T.WHEEL) continue;
+      const x = this.X(i);
+      const wet = (x > 0 && this.wet[i - 1]) || (x < W - 1 && this.wet[i + 1]) || (i >= W && this.wet[i - W]) || this.wet[i + W];
+      if (!wet) continue;
+      if (type === T.LAVA) { this.g[i] = T.E; this.v++; hall.done++; ev.push({ type: 'cool', x, y: this.Y(i) }, { type: 'job', x, y: this.Y(i) }); }
+      else if (!this.meta.get(i).on) { this.meta.get(i).on = 1; this.v++; hall.done++; ev.push({ type: 'wheel', x, y: this.Y(i) }, { type: 'job', x, y: this.Y(i) }); }
+    }
+  }
+
+  _magnet(ev) {
+    const r = this.magnet(); if (!r) return;
+    const h = this.hero;
+    for (let y = h.y - r; y <= h.y + r; y++) for (let x = h.x - r; x <= h.x + r; x++) {
+      if (!this.inside(x, y) || ((y / SH) | 0) !== this.hall) continue;
+      const i = this.I(x, y);
+      if (this.g[i] === T.GEM && !this.portal.has(i)) { this.g[i] = T.E; this.v++; this.falling.delete(i); this._gem(i, 1, ev); if (this.goal === i) this.goal = null; if (this.hit && this.hit.i === i) this.hit = null; }
+    }
+  }
+
+  _check(ev) {
+    const h = this.hallDone;
+    if (h >= HALLS - 1) { if (!this._chestOpen && this.ready(HALLS - 1)) { this._chestOpen = true; ev.push({ type: 'unlock', x: this.X(this.halls[h].chest), y: this.Y(this.halls[h].chest) }); } return; }
+    if (this.hall !== h || !this.ready(h)) return;
+    const a = this.halls[h]; const i = this.I(a.door, a.y0 + ROWS);
+    a.open = true; this.g[i] = T.E; this.hallDone = h + 1; this.got = 0; this.v++;
+    ev.push({ type: 'open', x: a.door, y: a.y0 + ROWS });
+    const left = PERKS.filter((k) => !this.perks.includes(k));
+    if (left.length) { const k = (this.cfg.id + h) % left.length; this.choices = left.length === 1 ? [left[0]] : [left[k], left[(k + 1) % left.length]]; ev.push({ type: 'perk' }); }
   }
 }
 

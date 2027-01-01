@@ -1,104 +1,76 @@
-// «محجر الجواهر» — Gemlode Quarry. Entry: window.GemQuarry.start(container, config, post).
+// «محاجر أسوان» — Aswan Quarries. Entry: window.GemQuarry.start(container, config, post).
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
-// An idle logistics game: diggers fill a pile of purple-gem crates, you tap the pile to load the waiting truck, trucks drive the
-// winding road to the depot and pay coins, coins buy upgrade pads. A full pile only pauses the diggers (red "!"), nothing is lost.
-// 2.5D isometric canvas, all art and sound made in code. Rules live in sim.js.
+// Noutta the jerboa digs down through the quarry: the child taps a place and she digs there. Fifteen quarries, five halls
+// each, every quarry with its own job to solve and its own sky, stone, light and animals. Rules live in sim.js.
 import { makeQuarryView } from './view3d.js';
-import { Quarry, LEVELS, KINDS, MAXLV, normalizeSave, recordWin, museumEntries, chapterOf } from './sim.js';
+import { makeFlatView } from './view2d.js';
+import { Quarry, LEVELS, HALLS, W, T, normalizeSave, recordWin, museumEntries, chapterOf } from './sim.js';
+import { THEMES } from './themes.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 
-const GEM_CLIPS = { go: 2, pickup: 2, trick: 2, charge: 2, near: 1, win: 2 };
+const CLIPS = { go: 2, near: 1, win: 2 };
 
 const S = {
-  title: ['محاجر أسوان', 'Aswan Quarries'], play: ['يلا نبدأ', 'Play'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'],
-  banner: ['فاض المحجر! تلحق؟', 'Quarry overflow! Can you keep up?'],
-  how: ['دوس على الصناديق عشان تحمّلها على الشاحنة، والشاحنات توصّلها للمخزن وتجيب فلوس. اشتري التطويرات!', 'Tap the crates to load the truck. Trucks haul them to the depot for coins. Buy upgrades!'],
-  levels: ['اختار مرحلة', 'Choose a level'], level: ['مرحلة', 'Level'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], map: ['المراحل', 'Levels'],
-  paused: ['استراحة', 'Paused'], won: ['شطوووووور!', 'Well done!'], won_f: ['شطووووورة!', 'Well done!'], next: ['المرحلة الجاية', 'Next level'], again: ['العب تاني', 'Play again'],
-  shipped: ['صناديق اتشحنت', 'Crates shipped'], overflow: ['وقت الازدحام', 'Overflow time'], sec: ['ث', 's'],
-  warn: ['المخزن مليان!', 'Pile is full!'], tapHint: ['دوس على الصناديق عشان تحمّلها', 'Tap the crates to load the truck'],
-  goal: ['شحن', 'Ship'], max: ['أقصى', 'MAX'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'], wait: ['استنى الشاحنة', 'Truck is on its way'],
-  museum: ['كتاب المتحف', 'MUSEUM BOOK'], museumSub: ['كل محجر تخلّصه بيبقى معرض في المتحف!', 'Every quarry site you finish becomes a museum exhibit!'],
-  museumLocked: ['خلّص المحجر ده عشان تفتح المعرض', 'Finish this quarry site to open its exhibit'],
-  diggers: ['عمال حفر', 'Diggers'], trucks: ['شاحنة', 'Truck'], pile: ['مخزن أكبر', 'Bigger pile'], truckCap: ['حمولة أكبر', 'Bigger load'],
-  road: ['طريق أسرع', 'Faster road'], loader: ['عامل تحميل', 'Loader'], polish: ['ورشة تلميع', 'Polish shop'], mine2: ['منجم ثاني', 'Second mine'],
+  title: ['محاجر أسوان', 'Aswan Quarries'], sub: ['مغامرة نُطّة تحت الأرض', "Noutta's underground adventure"],
+  play: ['يلا نحفر', 'Let’s dig'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'],
+  how: ['دوس على أي مكان ونُطّة تحفر لحد هناك. اجمع الجواهر وافتح باب كل صالة!', 'Tap any place and Noutta digs her way there. Collect gems and open every hall door!'],
+  levels: ['اختار محجر', 'Choose a quarry'], level: ['محجر', 'Quarry'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], map: ['المراحل', 'Levels'],
+  paused: ['استراحة', 'Paused'], won: ['شطوووووور!', 'Well done!'], won_f: ['شطووووورة!', 'Well done!'], next: ['المحجر اللي بعده', 'Next quarry'], again: ['العب تاني', 'Play again'],
+  gems: ['جواهر', 'Gems'], friends: ['خنافس دهب', 'Golden beetles'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  museum: ['كتاب المتحف', 'Museum book'], museumSub: ['كل محجر تخلّصه بيبقى معرض في المتحف!', 'Every quarry you finish becomes a museum exhibit!'],
+  museumLocked: ['خلّص المحجر ده عشان تفتح المعرض', 'Finish this quarry to open its exhibit'],
+  hall: ['صالة', 'Hall'], doorOpen: ['الباب اتفتح! انزل', 'The door is open! Go down'], chest: ['افتح صندوق الكنز!', 'Open the treasure chest!'],
+  pickPerk: ['اختار هدية لنُطّة', 'Choose a present for Noutta'],
+  speed: ['فاس أسرع', 'Faster pick'], legs: ['رجلين أسرع', 'Quicker feet'], magnet: ['مغناطيس جواهر', 'Gem magnet'], power: ['فاس دهب', 'Golden pick'],
+  wrong_empty: ['هات حجر الأول', 'Bring a stone first'], wrong_full: ['المكان ده مليان', 'This slot is full'], wrong_order: ['الدور على رقم', 'Next comes number'], wrong_locked: ['لسه في حاجة ناقصة', 'Something is still missing'],
+  blocked: ['مش هينفع من هنا', 'No way through there'],
+  j_gems: ['اجمع الجواهر عشان الباب يفتح', 'Collect gems to open the door'],
+  j_vein: ['كسّر الكريستال الكبير: دوس عليه كذا مرة', 'Break the giant crystals: tap again and again'],
+  j_keys: ['شيل الحجر الملوّن وحطّه في مكانه تحت', 'Carry each coloured stone to a slot below'],
+  j_water: ['احفر طريق للمية لحد الساقية', 'Dig a path so the water reaches the wheel'],
+  j_friends: ['افتح الأقفاص وحرّر الخنافس', 'Open the cages and free the beetles'],
+  j_mirrors: ['لفّ المرايات لحد ما النور يوصل للعين', 'Turn the mirrors until the light reaches the orb'],
+  j_blast: ['دوس على البرميل يفرقع الصخر الأسود', 'Tap a barrel to blast the black rock'],
+  j_crush: ['احفر تحت الصخرة تقع على الحجر المنوّر', 'Dig under a boulder so it drops on the geode'],
+  j_rain: ['الجواهر بتنزل من فوق! الحقها', 'Gems are falling from above! Catch them'],
+  j_lanterns: ['نوّر كل الفوانيس', 'Light every lantern'],
+  j_lava: ['وصّل المية للحمم عشان تبرد', 'Lead the water to the lava to cool it'],
+  j_numbers: ['حط الحجارة بالترتيب: ١ وبعدين ٢ وبعدين ٣', 'Place the stones in order: 1, then 2, then 3'],
+  j_pipes: ['ادخل الحلقة الزرقا توصل للأوضة المستخبية', 'Step into the blue ring to reach the hidden room'],
 };
 const I = makeI18n(S);
-const ICON = { diggers: '⛏️', trucks: '🚚', pile: '📦', truckCap: '🧰', road: '🛣️', loader: '🧑‍🏭', polish: '✨', mine2: '⛰️' };
-
-// ---- world geometry (units; screen X = x - y, Y = (x + y) * B - z * C) -------------------------------------------------------
-// Certification Sweep C: per-level backdrop looks (see _bgRender). Aswan levels stay
-// in the warm sand family and Tura levels in the pale limestone family, but every
-// level's sky stops, hill colours and ground glow are its own — the light changes as
-// the expedition pushes deeper (morning gold → amber → rose dusk in Aswan; bright
-// cream → mint-pale → warm rose limestone in Tura).
-const LEVEL_LOOK = [
-  { sky: ['#f6dca0', '#ebce8c', '#d9b070'], hills: ['#dfc07a', '#d6b46e', '#e8cd8e', '#efd8a0'], ground: '#f0d99c', groundFade: 'rgba(240,217,156,0)' },
-  { sky: ['#f8e0aa', '#eed094', '#dcb276'], hills: ['#e2c37e', '#d8b872', '#ead292', '#f2daa4'], ground: '#f2dca2', groundFade: 'rgba(242,220,162,0)' },
-  { sky: ['#f4d28e', '#e8c078', '#d4a862'], hills: ['#dbb96e', '#d0aa5e', '#e6c684', '#eed096'], ground: '#eed294', groundFade: 'rgba(238,210,148,0)' },
-  { sky: ['#f8dcae', '#f0d49c', '#e0ba7c'], hills: ['#e6c888', '#dcbc7a', '#f0d69c', '#f6e2ae'], ground: '#f4e0aa', groundFade: 'rgba(244,224,170,0)' },
-  { sky: ['#f0c888', '#e4b468', '#ce9c54'], hills: ['#d6b264', '#caa254', '#e2c078', '#eac888'], ground: '#eac98c', groundFade: 'rgba(234,201,140,0)' },
-  { sky: ['#f6d49a', '#ecc884', '#d8ac66'], hills: ['#dec07a', '#d4b26a', '#eacc8e', '#f4daa2'], ground: '#f0d69c', groundFade: 'rgba(240,214,156,0)' },
-  { sky: ['#eec27e', '#e2ae5c', '#c89248'], hills: ['#d2aa58', '#c49c48', '#dec074', '#e8cc84'], ground: '#e6c07e', groundFade: 'rgba(230,192,126,0)' },
-  { sky: ['#f2ce96', '#e8c07e', '#d4a45e'], hills: ['#dab878', '#cfae66', '#e8cc90', '#f2dca6'], ground: '#eed09a', groundFade: 'rgba(238,208,154,0)' },
-  { sky: ['#eab87a', '#dda452', '#c48840'], hills: ['#cea252', '#c09442', '#d8b468', '#e4c67c'], ground: '#e2b878', groundFade: 'rgba(226,184,120,0)' },
-  { sky: ['#e8a878', '#d89468', '#c07c50'], hills: ['#d09a68', '#c08a58', '#dcac78', '#e8bc8c'], ground: '#e0ac7c', groundFade: 'rgba(224,172,124,0)' },
-  { sky: ['#fdf6e0', '#f7ecd2', '#eee0bc'], hills: ['#e9dcba', '#e2d2a8', '#f2e7c8', '#f8f0da'], ground: '#f8efdb', groundFade: 'rgba(248,239,219,0)' },
-  { sky: ['#fbf3d8', '#f4e8c4', '#e8d6ac'], hills: ['#e6d6ae', '#dccca0', '#efe2c0', '#f6edd2'], ground: '#f4ead0', groundFade: 'rgba(244,234,208,0)' },
-  { sky: ['#f8f0dc', '#efe4c8', '#e2d0a4'], hills: ['#e2d2a6', '#d6c294', '#ece0b8', '#f2e8cc'], ground: '#f0e4c6', groundFade: 'rgba(240,228,198,0)' },
-  { sky: ['#f4ecd8', '#eaddc2', '#dcc9a0'], hills: ['#dccda2', '#d0ba8c', '#e6dab2', '#eee2c2'], ground: '#ece0be', groundFade: 'rgba(236,224,190,0)' },
-  { sky: ['#f8e8d4', '#f0dcc0', '#e4c8a2'], hills: ['#e4cda6', '#d8bc90', '#eedab6', '#f6e8c8'], ground: '#f2e2c4', groundFade: 'rgba(242,226,196,0)' },
-];
-const B = 0.62; const C = 0.95;
-const NODES = [[10, 10], [5, 10], [5, 5], [0, 5], [0, 0]];       // pad -> depot gate, 5 units per leg
-const SEG = 5; const ROUTE_LEN = SEG * 4;
-const PAD = NODES[0]; const GATE = NODES[4];
-const BBOX = { x0: -15.5, x1: 11, y0: -12.5, y1: 19.5 };
-const PILE_AT = [8.6, 12.4];
-const DIG_POS = [[7.3, 13.6], [8.8, 15.0], [6.0, 12.6], [9.7, 16.2], [5.6, 14.8], [7.2, 16.6], [8.4, 17.6], [10.4, 14.6]];
-const CRYSTALS = [[6.4, 15.8, 3.6, 1.0], [7.8, 17.4, 2.8, 0.8], [5.2, 17.0, 2.4, 0.7], [9.0, 18.4, 2.2, 0.7], [4.6, 14.0, 2.0, 0.6], [7.0, 14.4, 1.4, 0.5], [10.0, 17.2, 1.5, 0.5]];
-const CRYSTALS2 = [[2.2, 12.2, 3.0, 0.9], [3.4, 13.4, 2.2, 0.7], [1.2, 13.6, 1.8, 0.6], [3.0, 11.0, 1.6, 0.55]];
-const SHIRTS = ['#e8564a', '#3a8ae8', '#3ac88a', '#e89a3a', '#c05ae8', '#58c8e8', '#e8d23a', '#f06aa0'];
-
-function routePos(d) {
-  d = Math.max(0, Math.min(ROUTE_LEN, d));
-  const i = Math.min(3, Math.floor(d / SEG));
-  const f = d - i * SEG; const a = NODES[i]; const b = NODES[i + 1];
-  const ax = a[0] === b[0] ? 'y' : 'x';
-  const sign = Math.sign(b[0] - a[0] + b[1] - a[1]);
-  return { x: a[0] + (b[0] - a[0]) * f / SEG, y: a[1] + (b[1] - a[1]) * f / SEG, ax, sign };
-}
-const slotPos = (k) => ({ x: PAD[0] + 1.7 * k, y: PAD[1], ax: 'x', sign: -1 });
+const JOB_ICON = { gems: '💎', vein: '⛏️', keys: '🟦', water: '💧', friends: '🪲', mirrors: '🪞', blast: '🧨', crush: '🪨', rain: '🌠', lanterns: '🏮', lava: '🌋', numbers: '🔢', pipes: '🌀' };
+const PERK_ICON = { speed: '⚡', legs: '👟', magnet: '🧲', power: '⛏️' };
+const CHIP = { [T.SOIL]: 'soil', [T.SAND]: 'soil', [T.HARD]: 'hard', [T.BOULDER]: 'hard', [T.BLACK]: 'rock' };
 
 class Game {
   constructor(el, config, post) {
     this.el = el; this.post = post || (() => {});
-    I.setLang(config.lang); I.setGirl(config.gender === 'girl');
+    I.setLang(config.lang); I.setGirl(config.gender === 'girl'); this.girl = config.gender === 'girl';
     this.save = normalizeSave(config.save);
     this.easy = Number(config.age) > 0 && Number(config.age) <= 4;
     this.base = config.base || './';
     this.sound = new Sound(); this.sound.muted = !!this.save.muted;
-    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: config.gender === 'girl', clips: GEM_CLIPS });
+    this.voice = new VoiceCoach({ base: this.base, lang: I.getLang(), girl: this.girl, clips: CLIPS });
     this.voice.setMuted(this.sound.muted);
     this._voiceArm = () => this.voice.unlock();
     document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('gq-style')) document.head.append(h('style', { id: 'gq-style' }, css('gq', '#9a4be0', '#5a1fa8', '#ffe27a') + STYLE));
     this.root = h('div', { class: 'gq-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
-    this.cv = h('canvas'); this.root.append(this.cv);
-    this.cv.style.position = 'relative';
-    // the quarry in 3D under the 2D layer; a phone without WebGL keeps the flat drawing
-    try { this.view = makeQuarryView(this.root, this.cv); } catch (e) { this.view = null; }
+    this.cv = h('canvas', { class: 'gq-fx' }); this.root.append(this.cv);
+    // the quarry in 3D under the effects layer; a phone without WebGL gets a flat drawing of the same grid
+    try { this.view = makeQuarryView(this.root, this.cv); } catch (e) { this.view = makeFlatView(this.root, this.cv); }
     this.g = this.cv.getContext('2d');
     this.layer = h('div', { class: 'gq-layer' }); this.root.append(this.layer);
-    this.mode = 'menu'; this.clock = 0; this.fx = []; this.vis = new Map(); this.digSnd = 0; this.warnT = 0; this.hintT = 0;
+    this.mode = 'menu'; this.clock = 0; this.fx = []; this.shake = 0; this.flash = 0;
     this._resize();
     this.ro = new ResizeObserver(() => this._resize()); this.ro.observe(el);
     this._bind();
     this.last = performance.now();
-    this._fonts().then(() => { this.showMenu(); this._loop(); });
+    this._fonts().then(() => { if (this.dead) return; this.showMenu(); this._loop(); });
   }
 
   async _fonts() { try { const ff = new FontFace('Tajawal', `url(${this.base}../../fonts/Tajawal-ExtraBold.ttf)`, { weight: '900' }); await Promise.race([ff.load().then((x) => document.fonts.add(x)), new Promise((r) => setTimeout(r, 900))]); } catch (_) { /* system font */ } }
@@ -106,79 +78,60 @@ class Game {
   _resize() {
     const r = this.el.getBoundingClientRect();
     this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
-    this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    this.dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
-    this.land = this.cw > this.ch * 1.15;
-    this.root.classList.toggle('land', this.land);
-    this.bg = null; this.needLayout = true;
+    this.root.classList.toggle('land', this.cw > this.ch * 1.15);
+    this.view.resize(this.cw, this.ch, this.dpr);
   }
-
-  _layout() {
-    // the scene fits in the area not covered by the HUD and the pad panel
-    const rr = this.root.getBoundingClientRect();
-    let top = 0; let bottom = this.ch; let right = this.cw;
-    if (this.hud) { const t = this.hud.getBoundingClientRect(); top = Math.max(0, t.bottom - rr.top); }
-    if (this.panel) { const p = this.panel.getBoundingClientRect(); if (this.land) right = p.left - rr.left; else bottom = p.top - rr.top; }
-    const aw = Math.max(50, right); const ah = Math.max(50, bottom - top);
-    const bw = BBOX.x1 - BBOX.x0; const bh = BBOX.y1 - BBOX.y0;
-    this.s = Math.min(aw / bw, ah / bh);
-    this.ox = (aw - bw * this.s) / 2 - BBOX.x0 * this.s;
-    this.oy = top + (ah - bh * this.s) / 2 - BBOX.y0 * this.s;
-    this.needLayout = false; this.bg = null;
-  }
-
-  P(x, y, z = 0) { return [this.ox + (x - y) * this.s, this.oy + ((x + y) * B - z * C) * this.s]; }
 
   _bind() {
     const unlock = () => this.sound.unlock();
     for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown']) this.root.addEventListener(ev, unlock, { capture: true, passive: true });
-    this.cv.addEventListener('pointerdown', () => this._tap());
-    this._onKey = (e) => { if (e.code === 'Space' || e.key === 'Enter') { if (this.mode === 'play') { e.preventDefault(); this._tap(); } } };
+    const at = (e) => { const r = this.cv.getBoundingClientRect(); return this.view.pick(e.clientX - r.left, e.clientY - r.top); };
+    this.cv.addEventListener('pointerdown', (e) => { this.down = true; const c = at(e); this.lastCell = c && c.join(); if (c) this._tap(c[0], c[1], true); });
+    this.cv.addEventListener('pointermove', (e) => { if (!this.down) return; const c = at(e); if (c && c.join() !== this.lastCell) { this.lastCell = c.join(); this._tap(c[0], c[1], false); } });
+    this._up = () => { this.down = false; };
+    window.addEventListener('pointerup', this._up); window.addEventListener('pointercancel', this._up);
+    this._onKey = (e) => {
+      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.code];
+      if (d && this.mode === 'play') { e.preventDefault(); this._tap(this.q.hero.x + d[0], this.q.hero.y + d[1], true); }
+    };
     window.addEventListener('keydown', this._onKey);
     this._onVis = () => { if (document.hidden) { this.sound.suspend(); if (this.mode === 'play') this.pauseGame(); } else this.sound.resume(); };
     document.addEventListener('visibilitychange', this._onVis);
   }
 
-  _tap() {
-    if (this.mode !== 'play') return;
-    const q = this.q; const f = q.front(); const n = q.tapLoad();
-    if (n) { this.sound.play('drop'); this.voice.say('trick'); const [x, y] = this.P(PAD[0], PAD[1], 2); this.fx.push({ kind: 'text', x, y: y - this.s, t: 0, text: `📦×${I.num(n)}`, col: '#fff' }); this.hintT = 99; for (let i = 0; i < Math.min(n, 3); i++) this._crateFly(i * 0.07); }
-    else if (!f) { this.sound.play('no'); this._hint(I.t('wait')); }
+  _tap(x, y, fresh) {
+    if (this.mode !== 'play' || this.q.choices) return;
+    if (this.q.tap(x, y)) {
+      if (fresh) { this.sound.play('tap'); this.fx.push({ kind: 'ring', cx: x, cy: y, t: 0, life: 0.5 }); }
+    } else if (fresh && this.q.inside(x, y)) { this.sound.play('no'); this._puff(x, y, '#b8b0a8', 6); }
   }
 
-  /** G5 free-dev juice: a crate arcs through the air from the pile onto the waiting truck. Pure
-   *  presentation — the sim has already moved the crates; this only shows the flight. */
-  _crateFly(delay = 0) {
-    const [x0, y0] = this.P(PILE_AT[0] + 1, PILE_AT[1] + 0.8, 2.8);
-    const [x1, y1] = this.P(PAD[0], PAD[1], 2.4);
-    this.fx.push({ kind: 'cratefly', x: x0, y: y0, tx: x1, ty: y1, t: -delay, dur: 0.5 });
-  }
-
-  /** G5 free-dev juice: a soft dust puff where a digger's pickaxe lands. */
-  _dustPuff() {
-    const d = DIG_POS[(Math.random() * Math.min(this.q.up.diggers, DIG_POS.length)) | 0] || DIG_POS[0];
-    const [x, y] = this.P(d[0], d[1], 0.4);
-    this.fx.push({ kind: 'dust', x: x + (Math.random() - 0.5) * this.s, y, t: 0, seed: Math.random() });
-  }
-
-  _hint(text) { if (!this.hintEl) return; this.hintEl.textContent = text; this.hintEl.classList.add('show'); clearTimeout(this._ht); this._ht = setTimeout(() => this.hintEl && this.hintEl.classList.remove('show'), 2200); }
+  _hint(text, time = 2600) { const e = this.hintEl; if (!e) return; e.textContent = text; e.classList.add('show'); clearTimeout(this._ht); this._ht = setTimeout(() => e.classList.remove('show'), time); }
 
   _soundPill() {
     const pill = h('button', { class: 'gq-soundpill', onclick: () => this.sound.unlock() }, I.t('sound')); this.layer.append(pill);
-    const tick = () => { if (!this.root.isConnected) return; pill.style.display = !this.sound.ctx || this.sound.on || this.sound.muted ? 'none' : 'block'; setTimeout(tick, 600); };
+    const tick = () => { if (!pill.isConnected) return; pill.style.display = !this.sound.ctx || this.sound.on || this.sound.muted ? 'none' : 'block'; setTimeout(tick, 600); };
     tick();
   }
 
   // ---- screens --------------------------------------------------------------------------------------------------
-  _clear() { this.layer.replaceChildren(); this.hud = null; this.panel = null; this.hintEl = null; this.overlay = null; }
+  _clear() { this.layer.replaceChildren(); this.hud = null; this.hintEl = null; this.overlay = null; this.fx = []; clearTimeout(this._ht); clearTimeout(this._bt); }
+
+  /** The quarry shown behind the menus: the furthest one the child has opened. */
+  _backdrop() {
+    const id = this.save.unlocked;
+    this.q = new Quarry({ level: id, easy: true }); this.level = id; this.view.setLevel(this.q, THEMES[id - 1]);
+  }
 
   showMenu() {
-    this.mode = 'menu'; this._clear(); this.sound.setMode(false); this.q = new Quarry({ level: 1, easy: true }); this.needLayout = true; this.menuT = 0;
-    this.layer.append(h('div', { class: 'gq-dim' }, h('div', { class: 'gq-card' },
+    this.mode = 'menu'; this._clear(); this.sound.setMode(false); this._backdrop();
+    this.layer.append(h('div', { class: 'gq-dim soft' }, h('div', { class: 'gq-card menu' },
       h('div', { class: 'gq-logo' }, '💎 ', I.t('title')),
-      h('div', { class: 'gq-ribbon' }, `⚠️ ${I.t('banner')}`),
+      h('div', { class: 'gq-ribbon' }, I.t('sub')),
       h('div', { class: 'gq-small' }, I.t('how')),
       h('button', { class: 'gq-btn', onclick: () => { this.sound.play('tap'); this.showMap(); } }, I.t('play')),
       h('button', { class: 'gq-btn dark', onclick: () => { this.sound.play('tap'); this.showMuseum(); } }, '🏛️ ', I.t('museum')),
@@ -188,27 +141,26 @@ class Game {
 
   showMap() {
     this.mode = 'map'; this._clear(); this.sound.setMode(false);
+    if (!this.q || this.q.state !== 'play') this._backdrop();
     const grid = h('div', { class: 'gq-lvs' });
     for (const L of LEVELS) {
-      const open = L.id <= this.save.unlocked; const st = this.save.stars[L.id] || 0;
-      grid.append(h('button', { class: `gq-lv${open ? '' : ' lock'}${chapterOf(L) === 'tura' ? ' tura' : ''}`, disabled: !open, 'aria-label': `${I.t('level')} ${L.id}`, onclick: () => { this.sound.play('tap'); this.startLevel(L.id); } },
-        h('i', {}, open ? I.num(L.id) : '🔒'), h('span', { class: 'gq-ln' }, I.getLang() === 'en' ? L.en : L.ar), h('span', { class: 'gq-st' }, open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '')));
+      const open = L.id <= this.save.unlocked; const st = this.save.stars[L.id] || 0; const th = THEMES[L.id - 1];
+      grid.append(h('button', { class: `gq-lv${open ? '' : ' lock'}${chapterOf(L) === 'tura' ? ' tura' : ''}`, disabled: !open, 'aria-label': `${I.t('level')} ${L.id}`, style: open ? `background:linear-gradient(180deg,${th.sky[0]} 0%,${th.sky[1]} 48%,${th.soil} 50%,${th.back} 100%)` : '', onclick: () => { this.sound.play('tap'); this.startLevel(L.id); } },
+        h('i', {}, open ? `${JOB_ICON[L.jobs[0]]} ${I.num(L.id)}` : '🔒'), h('span', { class: 'gq-ln' }, I.getLang() === 'en' ? L.en : L.ar), h('span', { class: 'gq-st' }, open ? '★'.repeat(st) + '☆'.repeat(3 - st) : '')));
     }
-    this.layer.append(h('div', { class: 'gq-dim' }, h('div', { class: 'gq-card' },
+    this.layer.append(h('div', { class: 'gq-dim' }, h('div', { class: 'gq-card wide' },
       h('div', { class: 'gq-title' }, I.t('levels')), grid, h('button', { class: 'gq-btn dark', onclick: () => this.showMenu() }, I.t('menu')))));
     this._soundPill();
   }
 
-  /** Museum book: one exhibit per quarry site, derived from the existing save (museumEntries). A finished site
-   *  shows its icon, name, stars and a one-line true fact; an unfinished site stays a locked silhouette with its
-   *  progress hint. Read-only — it never writes to the save. */
+  /** Museum book: one exhibit per quarry, derived from the save. Read-only. */
   showMuseum() {
     this.mode = 'museum'; this._clear(); this.sound.setMode(false);
     const en = I.getLang() === 'en';
     const cards = museumEntries(this.save).map((e) => {
       const nm = en ? e.en : e.ar; const alt = en ? e.ar : e.en;
       if (!e.complete) return h('div', { class: 'gq-exhibit lock' }, h('div', { class: 'ic' }, '🔒'), h('div', { class: 'nm' }, nm), h('div', { class: 'alt' }, alt), h('div', { class: 'fact' }, I.t('museumLocked')));
-      return h('div', { class: `gq-exhibit${e.chapter === 'tura' ? ' tura' : ''}` }, h('div', { class: 'ic' }, e.icon), h('div', { class: 'nm' }, nm), h('div', { class: 'alt' }, alt), h('div', { class: 'fact' }, en ? e.fact[1] : e.fact[0]), h('div', { class: 'meta' }, `⭐ ${I.num(e.stars)}`));
+      return h('div', { class: `gq-exhibit${e.chapter === 'tura' ? ' tura' : ''}` }, h('div', { class: 'ic' }, e.icon), h('div', { class: 'nm' }, nm), h('div', { class: 'alt' }, alt), h('div', { class: 'fact' }, en ? e.fact[1] : e.fact[0]), h('div', { class: 'meta' }, '⭐'.repeat(e.stars)));
     });
     this.layer.append(h('div', { class: 'gq-dim' }, h('div', { class: 'gq-card wide' },
       h('div', { class: 'gq-title' }, '🏛️ ', I.t('museum')), h('div', { class: 'gq-small' }, I.t('museumSub')),
@@ -218,501 +170,320 @@ class Game {
   }
 
   startLevel(id) {
-    this.voice.say('go');
+    this._clear();
     this.level = id; this.q = new Quarry({ level: id, easy: this.easy });
-    this.mode = 'play'; this.fx = []; this.vis = new Map(); this.hintT = 0; this.warnT = 0; this.endT = 0; this.needLayout = true;
-    this._clear(); this.sound.setMode(true);
-    this.coinEl = h('span', {}, ''); this.goalEl = h('span', {}, ''); this.barEl = h('b', { style: 'width:0%' });
-    this.warnEl = h('div', { class: 'gq-warn' }, `❗ ${I.t('warn')}`);
-    this.hintEl = h('div', { class: 'gq-hint' }, '');
+    this.view.setLevel(this.q, THEMES[id - 1]);
+    this.voice.say('go'); this.mode = 'play'; this.endT = 0; this.hall = 0; this.combo = 0; this.comboT = 0; this.perkWait = 0; this.idle = 0;
+    this.sound.setMode(true);
     const menu = h('button', { class: 'gq-round', 'aria-label': I.t('menu'), onclick: () => this.pauseGame() }, '☰');
+    this.gemEl = h('span', {}, ''); this.gemBar = h('b', {}); this.jobEl = h('span', {}, ''); this.scarEl = h('span', {}, ''); this.dots = h('div', { class: 'gq-dots' }, ...Array.from({ length: HALLS }, () => h('u', {})));
+    this.gemPill = h('div', { class: 'gq-pill gems' }, '💎 ', this.gemEl, h('em', {}, this.gemBar));
+    this.jobPill = h('button', { class: 'gq-pill job', onclick: () => this._tellJob() }, this.jobEl);
     this.hud = h('div', { class: 'gq-hud' },
-      h('div', { class: 'gq-top2' }, menu, h('div', { class: 'gq-pill' }, '🪙 ', this.coinEl), h('div', { class: 'gq-pill' }, '📦 ', this.goalEl)),
-      h('div', { class: 'gq-bar2' }, h('div', { class: 'gq-bar' }, this.barEl)));
-    this.pads = {};
-    this.panel = h('div', { class: 'gq-panel' });
-    for (const k of KINDS) {
-      if (!this.q.has(k) || (k === 'loader' && this.easy && !this.q.cfg.tools.includes('loader'))) continue;
-      const cost = h('small', {}, ''); const pips = h('em', {}, '');
-      const b = h('button', { class: 'gq-pad', onclick: () => { if (this.q.buy(k)) { this.sound.play('buy'); this.voice.say('charge'); this._buyFx(k); } else this.sound.play('no'); } },
-        h('i', {}, ICON[k]), h('span', {}, I.t(k)), pips, cost);
-      this.pads[k] = { b, cost, pips, key: '' }; this.panel.append(b);
-    }
-    const banner = h('div', { class: 'gq-intro' }, h('div', { class: 'gq-ribbon' }, `⚠️ ${I.t('banner')}`), h('div', { class: 'gq-small' }, `${I.t('level')} ${I.num(id)} · ${I.t('goal')} ${I.num(this.q.goal)} 📦`));
-    this.layer.append(this.hud, this.warnEl, this.hintEl, this.panel, banner);
-    setTimeout(() => banner.remove(), 3600);
+      h('div', { class: 'gq-top2' }, menu, this.gemPill, this.jobPill, h('div', { class: 'gq-pill' }, '🪲 ', this.scarEl)),
+      this.dots);
+    this.hintEl = h('div', { class: 'gq-hint' }, '');
+    const L = this.q.cfg;
+    const banner = h('div', { class: 'gq-intro' }, h('div', { class: 'gq-ribbon' }, `${I.t('level')} ${I.num(id)} · ${I.getLang() === 'en' ? L.en : L.ar}`));
+    this.layer.append(this.hud, this.hintEl, banner);
+    this._bt = setTimeout(() => { banner.remove(); this._tellJob(); }, 2400);
     this._soundPill();
-    setTimeout(() => { if (this.mode === 'play' && !this.q.easy && this.hintT < 99) this._hint(I.t('tapHint')); }, 3800);
+    this._hud();
   }
 
-  _buyFx(k) {
-    const spots = { diggers: PILE_AT, trucks: PAD, pile: PILE_AT, truckCap: PAD, road: [5, 7.5], loader: PAD, polish: [9, 3], mine2: [2.2, 12.2] };
-    const s = spots[k]; const [x, y] = this.P(s[0], s[1], 2);
-    this.fx.push({ kind: 'text', x, y, t: 0, text: '⬆️', col: '#9dffb0' });
-    for (let i = 0; i < 8; i++) this.fx.push({ kind: 'spark', x, y, t: 0, vx: (i - 3.5) * 14 * this.s / 20, vy: -30 - (i % 3) * 8, col: ['#ffe27a', '#d6a8ff', '#9dffb0'][i % 3] });
+  _tellJob() {
+    if (!this.q || this.mode !== 'play') return;
+    const q = this.q;
+    if (q.hall < q.hallDone) this._hint(I.t('doorOpen'));
+    else if (q.hall === HALLS - 1 && q.ready(q.hall)) this._hint(`🎁 ${I.t('chest')}`, 3600);
+    else this._hint(`${JOB_ICON[q.halls[q.hall].job]} ${I.t(`j_${q.halls[q.hall].job}`)}`, 4200);
+  }
+
+  _hud() {
+    const q = this.q; const o = q.objective(); const here = q.hall;
+    const got = here < q.hallDone ? q.quota : q.got;
+    this.gemEl.textContent = `${I.num(got)}/${I.num(q.quota)}`;
+    this.gemBar.style.width = `${Math.min(100, (got / q.quota) * 100)}%`;
+    this.gemPill.classList.toggle('full', got >= q.quota);
+    const txt = o.total ? `${JOB_ICON[o.job]} ${I.num(o.done)}/${I.num(o.total)}` : JOB_ICON[o.job];
+    if (this.jobEl.textContent !== txt) this.jobEl.textContent = txt;
+    this.jobPill.classList.toggle('full', o.total > 0 && o.done >= o.total);
+    this.jobPill.setAttribute('aria-label', I.t(`j_${o.job}`));
+    this.scarEl.textContent = `${I.num(q.scarabs)}/${I.num(3)}`;
+    [...this.dots.children].forEach((d, i) => { d.className = i < q.hallDone ? 'done' : i === here ? 'now' : ''; });
   }
 
   pauseGame() {
     if (this.mode !== 'play') return;
     this.mode = 'pause'; this.sound.suspend();
     this.overlay = h('div', { class: 'gq-dim' }, h('div', { class: 'gq-card' }, h('div', { class: 'gq-title' }, I.t('paused')),
-      h('button', { class: 'gq-btn', onclick: () => { this.overlay.remove(); this.mode = 'play'; this.sound.resume(); } }, I.t('resume')),
-      h('button', { class: 'gq-btn alt', onclick: () => this.startLevel(this.level) }, I.t('restart')),
-      h('button', { class: 'gq-btn dark', onclick: () => this.showMap() }, I.t('map')),
+      h('button', { class: 'gq-btn', onclick: () => { this.overlay.remove(); this.overlay = null; this.mode = 'play'; this.sound.resume(); } }, I.t('resume')),
+      h('button', { class: 'gq-btn alt', onclick: () => { this.sound.resume(); this.startLevel(this.level); } }, I.t('restart')),
+      h('button', { class: 'gq-btn dark', onclick: () => { this.sound.resume(); this.q.state = 'left'; this.showMap(); } }, I.t('map')),
       h('button', { class: 'gq-btn dark', onclick: () => this.post({ type: 'exit' }) }, I.t('exit'))));
     this.layer.append(this.overlay);
   }
 
+  _perks() {
+    const q = this.q;
+    this.overlay = h('div', { class: 'gq-dim soft' }, h('div', { class: 'gq-card' }, h('div', { class: 'gq-title' }, I.t('pickPerk')),
+      h('div', { class: 'gq-perks' }, ...q.choices.map((k) => h('button', { class: 'gq-perk', 'aria-label': I.t(k), onclick: () => { if (!q.choosePerk(k)) return; this.sound.play('buy'); this.overlay.remove(); this.overlay = null; this._burst(q.hero.x, q.hero.y, '#ffe27a', 22); this._hud(); } }, h('i', {}, PERK_ICON[k]), h('span', {}, I.t(k)))))));
+    this.layer.append(this.overlay);
+  }
+
   _won() {
-    const q = this.q; const stars = q.stars();
+    const stars = this.q.stars();
     this.save = recordWin(this.save, this.level, stars); this.post({ type: 'save', save: this.save });
     this.sound.play('win'); this.voice.say('win'); this.endT = 0.0001; this.confetti();
-    this._pendingResult = { stars };
+    this.result = stars;
   }
 
   _showResult(stars) {
-    this.mode = 'result'; const q = this.q;
+    this.mode = 'result'; const q = this.q; const en = I.getLang() === 'en';
+    const e = museumEntries(this.save)[this.level - 1];
     const starEl = h('div', { class: 'gq-stars' }, ...[0, 1, 2].map((i) => h('span', { class: i < stars ? '' : 'off' }, '⭐')));
     this.layer.append(h('div', { class: 'gq-dim' }, h('div', { class: 'gq-card' },
-      h('div', { class: 'gq-title' }, I.t('won')), starEl,
-      h('div', { class: 'gq-pill' }, `📦 ${I.t('shipped')}: ${I.num(q.shipped)}`),
-      h('div', { class: 'gq-pill' }, `🪙 ${I.num(q.earned)}`),
-      h('div', { class: 'gq-small' }, `${I.t('overflow')}: ${I.num(Math.round(q.overflowT))} ${I.t('sec')}`),
+      h('div', { class: 'gq-title' }, I.t(this.girl ? 'won_f' : 'won')), starEl,
+      h('div', { class: 'gq-pill' }, `💎 ${I.t('gems')}: ${I.num(q.total)}`),
+      h('div', { class: 'gq-pill' }, `🪲 ${I.t('friends')}: ${I.num(q.scarabs)}/${I.num(3)}`),
+      h('div', { class: 'gq-small' }, `${e.icon} ${en ? e.fact[1] : e.fact[0]}`),
       this.level < LEVELS.length ? h('button', { class: 'gq-btn', onclick: () => this.startLevel(this.level + 1) }, I.t('next')) : null,
       h('button', { class: 'gq-btn alt', onclick: () => this.startLevel(this.level) }, I.t('again')),
       h('button', { class: 'gq-btn dark', onclick: () => this.showMap() }, I.t('map')))));
   }
 
-  confetti() {
-    const [cx, cy] = [this.cw / 2, this.ch * 0.35];
-    for (let i = 0; i < 70; i++) this.fx.push({ kind: 'conf', x: cx, y: cy, t: 0, vx: (Math.sin(i * 12.9) * 170), vy: -120 - ((i * 37) % 120), col: ['#ffe27a', '#d6a8ff', '#9dffb0', '#ff8a6a', '#7ad0ff'][i % 5], r: 3 + (i % 3) });
+  // ---- effects --------------------------------------------------------------------------------------------------
+  _push(f) { if (this.fx.length < 320) this.fx.push(f); }
+  _puff(cx, cy, color, n) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283; this._push({ kind: 'dust', cx: cx + Math.cos(a) * 0.15, cy: cy + Math.sin(a) * 0.15, vx: Math.cos(a) * (0.5 + Math.random()), vy: Math.sin(a) * (0.5 + Math.random()) - 0.2, col: color, t: 0, life: 0.55, r: 0.14 + Math.random() * 0.12 }); } }
+  _chunks(cx, cy, color, n, force = 1) { for (let i = 0; i < n; i++) this._push({ kind: 'chunk', cx, cy, vx: (Math.random() - 0.5) * 4 * force, vy: (-1.5 - Math.random() * 3) * force, col: color, t: 0, life: 0.7, r: 0.07 + Math.random() * 0.1, spin: Math.random() * 12 - 6 }); }
+  _burst(cx, cy, color, n) { for (let i = 0; i < n; i++) { const a = (i / n) * 6.283 + Math.random(); const v = 1.5 + Math.random() * 3; this._push({ kind: 'star', cx, cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, col: color, t: 0, life: 0.65, r: 0.1 + Math.random() * 0.12 }); } }
+  _text(cx, cy, text, color = '#fff') { this._push({ kind: 'text', cx, cy, text, col: color, t: 0, life: 1.1 }); }
+  confetti() { for (let i = 0; i < 110; i++) this._push({ kind: 'conf', x: this.cw * (0.15 + Math.random() * 0.7), y: this.ch * 0.3, vx: (Math.random() - 0.5) * 380, vy: -160 - Math.random() * 260, col: ['#ffe27a', '#d6a8ff', '#9dffb0', '#ff8a6a', '#7ad0ff'][i % 5], r: 3 + (i % 3) * 1.4, t: 0, life: 2.8, spin: Math.random() * 9 }); }
+
+  _event(e) {
+    const q = this.q; const th = THEMES[this.level - 1];
+    const colorOf = (t) => (CHIP[t] === 'hard' ? th.hard : CHIP[t] === 'rock' ? '#3a2a58' : t === T.GEM || t === T.VEIN || t === T.GEODE ? th.gem : th.soil);
+    switch (e.type) {
+      case 'hit': this.sound.play('dig'); this._chunks(e.x, e.y, colorOf(e.cell), 5, 0.6); this.shake = Math.max(this.shake, 0.12); break;
+      case 'break': this.sound.play(e.cell === T.SOIL || e.cell === T.SAND ? 'dig' : 'drop'); this._chunks(e.x, e.y, colorOf(e.cell), 8); this._puff(e.x, e.y, th.soil, 7); break;
+      case 'gem': {
+        this.combo = this.comboT > 0 ? Math.min(12, this.combo + 1) : 0; this.comboT = 2.2;
+        this.sound.play('gem', this.combo); this._burst(e.x, e.y, th.gem, 8 + e.n * 2); this._text(e.x, e.y, `+${I.num(e.n)}`, '#ffe27a');
+        this._push({ kind: 'fly', cx: e.x, cy: e.y, col: th.gem, t: 0, life: 0.65 });
+        break;
+      }
+      case 'job': this.sound.play('buy'); this._text(e.x, e.y - 0.6, '✔', '#9dffb0'); this._burst(e.x, e.y, '#9dffb0', 14); this._hud(); break;
+      case 'scarab': this.sound.play('coin'); this._burst(e.x, e.y, '#ffd020', 22); this._text(e.x, e.y, '🪲', '#ffe27a'); break;
+      case 'free': this.sound.play('coin'); this._burst(e.x, e.y, '#ffffff', 16); this._text(e.x, e.y, '💚'); break;
+      case 'light': this.sound.play('light'); this._burst(e.x, e.y, '#ffb040', 20); break;
+      case 'beam': this.sound.play('win'); this._burst(e.x, e.y, '#ffe070', 30); this.flash = 0.35; break;
+      case 'rotate': this.sound.play('tap'); break;
+      case 'pick': this.sound.play('drop'); this._puff(e.x, e.y, th.soil, 6); break;
+      case 'place': this.sound.play('drop'); this.shake = 0.25; this._burst(e.x, e.y, '#ffd23a', 16); break;
+      case 'push': this.sound.play('drop'); this._puff(e.x, e.y, th.soil, 8); break;
+      case 'land': if (e.cell === T.BOULDER) { this.sound.play('drop'); this.shake = Math.max(this.shake, 0.4); this._puff(e.x, e.y + 0.4, th.soil, 12); } break;
+      case 'geode': this.sound.play('boom'); this.shake = 0.5; this._burst(e.x, e.y, '#6af0ff', 34); break;
+      case 'fuse': this.sound.play('warn'); break;
+      case 'boom': this.sound.play('boom'); this.shake = 1; this.flash = 0.6; this._chunks(e.x, e.y, '#ffb040', 20, 1.6); this._burst(e.x, e.y, '#ff8a20', 30); this._puff(e.x, e.y, '#c8b8a8', 22); this.voice.say('near'); break;
+      case 'barrel': this._puff(e.x, e.y, '#fff0c0', 10); break;
+      case 'water': if (Math.random() < 0.4) this.sound.play('splash'); this._puff(e.x, e.y, '#8ae0ff', 3); break;
+      case 'wheel': this.sound.play('win'); this._burst(e.x, e.y, '#6affd0', 30); break;
+      case 'cool': this.sound.play('splash'); this._puff(e.x, e.y, '#ffffff', 26); break;
+      case 'portal': this.sound.play('light'); this._burst(q.hero.x, q.hero.y, '#3ac8ff', 20); break;
+      case 'open': this.sound.play('horn'); this.shake = 0.6; this._burst(e.x, e.y, '#ffe27a', 36); this._hint(I.t('doorOpen')); break;
+      case 'unlock': this.sound.play('horn'); this._burst(e.x, e.y, '#ffe27a', 30); this._hint(`🎁 ${I.t('chest')}`, 3600); break;
+      case 'wrong': this.sound.play('no'); this._hint(e.why === 'order' ? `${I.t('wrong_order')} ${I.num(e.next)}` : I.t(`wrong_${e.why}`)); break;
+      case 'blocked': this.sound.play('no'); this._hint(I.t('blocked')); break;
+      case 'perk': this.perkWait = 0.9; break;
+      case 'won': this._won(); break;
+      default: break;
+    }
   }
 
   // ---- loop -----------------------------------------------------------------------------------------------------
   _loop() {
     const frame = (now) => {
-      if (!this.root.isConnected) return;
+      if (this.dead || !this.root.isConnected) return;
       const dt = Math.min(0.05, (now - this.last) / 1000);
       this.last = now; this.clock += dt;
       if (this.mode === 'play') this._update(dt);
-      else if (this.endT > 0) this._tickEnd(dt);
-      this.pilePop = Math.max(0, (this.pilePop || 0) - dt * 2.6);
-      for (const f of this.fx) f.t += dt;
-      this.fx = this.fx.filter((f) => f.t < (f.kind === 'conf' ? 2.6 : f.kind === 'cratefly' ? (f.dur || 0.5) : f.kind === 'dust' ? 0.7 : 1.1));
-      if (this.needLayout) this._layout();
+      else if (this.endT > 0) { this.endT += dt; if (this.endT > 2 && this.result !== undefined) { const r = this.result; this.result = undefined; this.endT = 0; this._showResult(r); } }
       this._draw(dt);
       this.raf = requestAnimationFrame(frame);
     };
     this.raf = requestAnimationFrame(frame);
   }
 
-  _tickEnd(dt) { this.endT += dt; if (this.endT > 1.3 && this._pendingResult) { const r = this._pendingResult; this._pendingResult = null; this.endT = 0; this._showResult(r.stars); } }
-
   _update(dt) {
     const q = this.q;
-    const prev = new Map(q.trucks.map((t) => [t.id, t.st]));
-    const prevPile = q.pile;
-    for (const e of q.step(dt)) {
-      switch (e.type) {
-        case 'dig': if (this.clock - this.digSnd > 0.18) { this.digSnd = this.clock; this.sound.play('dig'); } this._sparkle(); if (Math.random() < 0.45) this._dustPuff(); break;
-        case 'load': if (this.clock - (this._flyT || 0) > 0.16) { this._flyT = this.clock; this._crateFly(); } break;
-        case 'deliver': {
-          this.sound.play('coin'); this.sound.play('horn');
-          this.voice.say('pickup');
-          const [x, y] = this.P(GATE[0] - 1, GATE[1] - 1, 3.4); this.fx.push({ kind: 'text', x, y, t: 0, text: `+${I.num(e.pay)} 🪙`, col: '#ffe27a' });
-          for (let i = 0; i < 6; i++) this.fx.push({ kind: 'spark', x, y: y + this.s * 0.5, t: 0, vx: (i - 2.5) * 34, vy: -46 - (i % 3) * 26, col: i % 2 ? '#ffe27a' : '#fff3b0' });
-          break;
-        }
-        case 'overflow': this.sound.play('warn'); this.voice.say('near'); this.warnT = 0; break;
-        case 'won': this._won(); break;
-        default: break;
+    if (this.perkWait > 0) { this.perkWait -= dt; if (this.perkWait <= 0 && q.choices && !this.overlay) this._perks(); }
+    for (const e of q.step(dt)) { this._event(e); if (this.q !== q) return; }
+    // the gift cards appear after the door has had its moment
+    if (q.choices && this.perkWait <= 0 && !this.overlay && this.mode === 'play') this._perks();
+    this.comboT -= dt;
+    if (q.hall !== this.hall) { this.hall = q.hall; this._hint(`${I.t('hall')} ${I.num(this.hall + 1)} · ${JOB_ICON[q.halls[this.hall].job]} ${I.t(`j_${q.halls[this.hall].job}`)}`, 4200); }
+    this.idle = q.goal === null ? this.idle + dt : 0;
+    if (this.idle > 11) { this.idle = 0; this._tellJob(); }
+    if (this.mode === 'play') this._hud();
+  }
+
+  // ---- the effects layer ----------------------------------------------------------------------------------------
+  _draw(dt) {
+    const g = this.g; const q = this.q; if (!q) return;
+    this.shake = Math.max(0, this.shake - dt * 2.4); this.flash = Math.max(0, this.flash - dt * 2.2);
+    const playing = this.mode === 'play' || this.mode === 'pause' || this.mode === 'result' || this.endT > 0;
+    const inset = this.hud ? this.hud.offsetHeight : 0;
+    this.view.draw(q, this.clock, this.mode === 'pause' ? 0 : dt, this.shake, inset);
+    g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.cw, this.ch);
+    const P = (x, y) => this.view.project(x, y);
+    const [ax] = P(0, q.hero.y); const [bx] = P(1, q.hero.y); const s = Math.abs(bx - ax) || 30;
+    this.cell = s;
+    this._air(g, s);
+    if (playing) {
+      // twinkles on the gems
+      const glints = this.view.glints();
+      for (let i = 0; i < glints.length; i++) {
+        const c = glints[i]; const ph = (this.clock * 0.55 + ((c * 0.618) % 1)) % 1;
+        if (ph > 0.22) continue;
+        const [x, y] = P(q.X(c) + (((c * 37) % 7) - 3) * 0.07, q.Y(c) - 0.1); this._spark(g, x, y, s * 0.2 * Math.sin((ph / 0.22) * Math.PI), '#ffffff');
+      }
+      // the way she is going
+      if (q.goal !== null && this.mode === 'play') {
+        if (this._pathKey !== `${q.goal}|${q.v}|${q.hero.x}|${q.hero.y}`) { this._pathKey = `${q.goal}|${q.v}|${q.hero.x}|${q.hero.y}`; this._path = q.path(q.goal) || []; }
+        g.fillStyle = 'rgba(255,255,255,.7)';
+        for (const c of this._path.slice(0, -1)) { const [x, y] = P(q.X(c), q.Y(c)); g.beginPath(); g.arc(x, y, s * 0.07, 0, 6.3); g.fill(); }
+        const [x, y] = P(q.X(q.goal), q.Y(q.goal)); const r = s * (0.48 + Math.sin(this.clock * 8) * 0.04);
+        g.strokeStyle = '#fff6a0'; g.lineWidth = Math.max(2, s * 0.08); g.setLineDash([s * 0.22, s * 0.16]); g.lineDashOffset = -this.clock * s; g.strokeRect(x - r, y - r, r * 2, r * 2); g.setLineDash([]);
+      }
+      // the stone she carries
+      if (q.carry) {
+        const [x, y] = P(q.hero.x, q.hero.y - 0.95); const r = s * 0.3;
+        g.fillStyle = ['#e0603a', '#2f90c0', '#d89400', '#5a9a3a'][q.carry % 4]; g.strokeStyle = '#fff'; g.lineWidth = s * 0.07;
+        g.beginPath(); g.roundRect(x - r, y - r, r * 2, r * 2, r * 0.35); g.fill(); g.stroke();
+        g.fillStyle = '#fff'; g.font = `900 ${s * 0.4}px Tajawal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(q.halls[q.hall].job === 'numbers' ? I.num(q.carry) : '◆', x, y + s * 0.03);
+      }
+      // a finger shows what to do at the very start
+      if (this.mode === 'play' && this.level === 1 && q.hallDone === 0 && q.total === 0 && this.view.glints().length) {
+        const c = this.view.glints().find((i) => q.Y(i) > q.hero.y) ?? this.view.glints()[0];
+        const [x, y] = P(q.X(c), q.Y(c)); g.font = `${s * 0.9}px system-ui`; g.textAlign = 'center'; g.fillText('👆', x, y + s * 1.1 + Math.sin(this.clock * 5) * s * 0.15);
       }
     }
-    if (q.pile > prevPile) this.pilePop = 1;
-    for (const t of q.trucks) if (prev.get(t.id) === 'wait' && t.st === 'go') this.sound.play('engine');
-    if (q.isFull()) { this.warnT += dt; if (this.warnT > 6) { this.warnT = 0; this.sound.play('warn'); } }
-    this.coinEl.textContent = I.num(q.coins);
-    this.goalEl.textContent = `${I.num(q.shipped)}/${I.num(q.goal)}`;
-    this.barEl.style.width = `${Math.min(100, (q.shipped / q.goal) * 100)}%`;
-    this.warnEl.classList.toggle('show', q.isFull());
-    for (const k of Object.keys(this.pads)) {
-      const p = this.pads[k]; const c = q.cost(k); const can = q.canBuy(k);
-      const key = `${c}|${can}|${q.up[k]}`;
-      if (key === p.key) continue; p.key = key;
-      p.cost.textContent = c === null ? I.t('max') : `🪙 ${I.num(c)}`;
-      p.pips.textContent = k === 'mine2' ? (q.up[k] ? '✓' : '') : '●'.repeat(Math.min(q.up[k], 8)) + '○'.repeat(Math.max(0, Math.min(MAXLV[k], 6) - q.up[k]));
-      p.b.classList.toggle('can', can); p.b.classList.toggle('done', c === null);
+    this._fxDraw(g, s, P, dt);
+    this._vignette(g, q, P, s);
+    if (this.flash > 0) { g.fillStyle = `rgba(255,238,200,${this.flash * 0.6})`; g.fillRect(0, 0, this.cw, this.ch); }
+  }
+
+  _vignette(g, q, P, s) {
+    const th = THEMES[this.level - 1]; const dark = th.sunI < 1;
+    if (dark && this.mode !== 'menu') {
+      const [x, y] = P(q.hero.x, q.hero.y);
+      const gr = g.createRadialGradient(x, y, s * 2.4, x, y, s * 9);
+      gr.addColorStop(0, 'rgba(4,4,20,0)'); gr.addColorStop(1, 'rgba(4,4,20,.5)');
+      g.fillStyle = gr; g.fillRect(0, 0, this.cw, this.ch);
+      return;
     }
-    // visible trucks ease toward their slot so queues look smooth
-    for (const t of q.trucks) {
-      let v = this.vis.get(t.id);
-      const tgt = t.st === 'wait' ? slotPos(t.slot) : null;
-      if (!v) { v = { ...slotPos(t.slot) }; this.vis.set(t.id, v); }
-      if (tgt) { v.x += (tgt.x - v.x) * Math.min(1, dt * 5); v.y += (tgt.y - v.y) * Math.min(1, dt * 5); v.ax = 'x'; v.sign = -1; }
-    }
-    if (!q.easy && this.hintT < 99) { this.hintT += dt; }
+    const key = `${this.cw}x${this.ch}`;
+    if (this._vgKey !== key) { this._vgKey = key; const R = Math.hypot(this.cw, this.ch) / 2; this._vg = g.createRadialGradient(this.cw / 2, this.ch / 2, R * 0.55, this.cw / 2, this.ch / 2, R); this._vg.addColorStop(0, 'rgba(30,10,0,0)'); this._vg.addColorStop(1, 'rgba(30,10,0,.32)'); }
+    g.fillStyle = this._vg; g.fillRect(0, 0, this.cw, this.ch);
   }
 
-  _sparkle() {
-    const c = CRYSTALS[(Math.random() * CRYSTALS.length) | 0]; const [x, y] = this.P(c[0], c[1], c[2] * 0.6);
-    this.fx.push({ kind: 'spark', x, y, t: 0.5, vx: (Math.random() - 0.5) * 40, vy: -30 - Math.random() * 20, col: Math.random() < 0.5 ? '#d6a8ff' : '#fff' });
-  }
-
-  // ---- drawing --------------------------------------------------------------------------------------------------
-  _poly(g, pts, fill, stroke, lw) { g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw || 1; g.stroke(); } }
-
-  /** Isometric box with its minimum corner at (x, y, z); size dx, dy, dz; colours top / left / right. */
-  _box(g, x, y, z, dx, dy, dz, ct, cl, cr, line = 'rgba(40,10,70,.55)') {
-    const P = (a, b, c) => this.P(a, b, c); const lw = Math.max(1, this.s * 0.07);
-    this._poly(g, [P(x, y + dy, z), P(x + dx, y + dy, z), P(x + dx, y + dy, z + dz), P(x, y + dy, z + dz)], cl, line, lw);
-    this._poly(g, [P(x + dx, y, z), P(x + dx, y + dy, z), P(x + dx, y + dy, z + dz), P(x + dx, y, z + dz)], cr, line, lw);
-    this._poly(g, [P(x, y, z + dz), P(x + dx, y, z + dz), P(x + dx, y + dy, z + dz), P(x, y + dy, z + dz)], ct, line, lw);
-  }
-
-  _shadow(g, x, y, rx, ry) { const [sx, sy] = this.P(x, y, 0); g.fillStyle = 'rgba(70,40,10,.22)'; g.beginPath(); g.ellipse(sx, sy, rx * this.s, ry * this.s, 0, 0, 6.3); g.fill(); }
-
-  _crystal(g, x, y, H, w, glow = 0) {
-    const [bx, by] = this.P(x, y, 0); const s = this.s; const hh = H * C * s; const ww = w * s * 1.4;
-    this._shadow(g, x + 0.3, y + 0.3, w * 1.2, w * 0.5);
-    const T = [bx, by - hh]; const L = [bx - ww, by - hh * 0.38]; const R = [bx + ww, by - hh * 0.38];
-    const BL = [bx - ww * 0.8, by]; const BR = [bx + ww * 0.8, by]; const BC = [bx, by + ww * 0.4];
-    // Tura dressing: the crystals become pale white-limestone blocks (the quarry's famous stone), not purple gems.
-    const tura = this.q && chapterOf(this.q.cfg) === 'tura';
-    this._poly(g, [T, L, BL, BC], tura ? '#cfc3a4' : '#6a2bd0', tura ? '#7a6a48' : '#2e0a66', Math.max(1, s * 0.07));
-    this._poly(g, [T, R, BR, BC], tura ? '#f4ecd8' : '#a35cf5', tura ? '#7a6a48' : '#2e0a66', Math.max(1, s * 0.07));
-    this._poly(g, [T, [bx + ww * 0.25, by - hh * 0.55], [bx - ww * 0.15, by - hh * 0.4]], `rgba(255,255,255,${0.55 + glow * 0.3})`);
-    if (glow) { g.fillStyle = `rgba(230,190,255,${0.25 * glow})`; g.beginPath(); g.arc(bx, by - hh * 0.5, ww * 1.8, 0, 6.3); g.fill(); }
-  }
-
-  _crate(g, x, y, z, k = 1) {
-    const d = 0.62 * k;
-    this._box(g, x, y, z, d, d, d * 0.8, '#e8b868', '#b47a2c', '#c8923f', 'rgba(70,35,5,.7)');
-    const [ax, ay] = this.P(x + d / 2, y + d / 2, z + d * 0.8); g.fillStyle = '#8a5a1c'; g.fillRect(ax - this.s * 0.06, ay - this.s * 0.14, this.s * 0.12, this.s * 0.28);
-  }
-
-  _worker(g, x, y, i, busy, carry = 0) {
-    const [bx, by] = this.P(x, y, 0); const s = this.s; const sw = busy ? Math.sin(this.clock * 7 + i * 1.7) : 0;
-    this._shadow(g, x, y, 0.45, 0.18);
-    g.fillStyle = '#34405c'; g.fillRect(bx - s * 0.32, by - s * 0.55, s * 0.26, s * 0.55); g.fillRect(bx + s * 0.06, by - s * 0.55, s * 0.26, s * 0.55);
-    g.fillStyle = SHIRTS[i % 8]; g.beginPath(); g.roundRect(bx - s * 0.4, by - s * 1.35 + Math.abs(sw) * s * 0.06, s * 0.8, s * 0.9, s * 0.2); g.fill();
-    g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(bx, by - s * 1.6, s * 0.34, 0, 6.3); g.fill();
-    g.fillStyle = '#ffc61a'; g.beginPath(); g.arc(bx, by - s * 1.68, s * 0.37, Math.PI, 0); g.fill(); g.fillRect(bx - s * 0.42, by - s * 1.7, s * 0.84, s * 0.1);
-    if (busy) { // pickaxe
-      g.save(); g.translate(bx + s * 0.4, by - s * 1.1); g.rotate(-0.9 + sw * 0.9); g.strokeStyle = '#7a4a1c'; g.lineWidth = s * 0.12; g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -s * 0.9); g.stroke();
-      g.strokeStyle = '#c8ccd8'; g.lineWidth = s * 0.14; g.beginPath(); g.moveTo(-s * 0.34, -s * 0.85); g.lineTo(s * 0.34, -s * 0.85); g.stroke(); g.restore();
-    }
-    for (let c = 0; c < carry; c++) this._crate(g, x - 0.3, y - 0.3, 1.3 + c * 0.5, 0.6);
-  }
-
-  _truck(g, x, y, ax, sign, load, cap, bob) {
-    // lengths along the driving axis
-    const L = 1.9; const Wd = 1.0; const dx = ax === 'x' ? L : Wd; const dy = ax === 'x' ? Wd : L;
-    const x0 = x - dx / 2; const y0 = y - dy / 2;
-    this._shadow(g, x, y, 1.1, 0.45);
-    // wheels
-    const wl = (px, py) => this._box(g, px, py, 0, ax === 'x' ? 0.5 : 0.22, ax === 'x' ? 0.22 : 0.5, 0.42, '#555a66', '#1c1e24', '#2a2c34', 'rgba(0,0,0,.8)');
-    const wo = 0.22; const f1 = ax === 'x' ? x0 + 0.2 : y0 + 0.2; void f1;
-    if (ax === 'x') { wl(x0 + 0.2, y0 - 0.02); wl(x0 + dx - 0.7, y0 - 0.02); wl(x0 + 0.2, y0 + dy - 0.2); wl(x0 + dx - 0.7, y0 + dy - 0.2); }
-    else { wl(x0 - 0.02, y0 + 0.2); wl(x0 - 0.02, y0 + dy - 0.7); wl(x0 + dx - 0.2, y0 + 0.2); wl(x0 + dx - 0.2, y0 + dy - 0.7); }
-    void wo;
-    const lift = 0.28 + bob;
-    // bed (rear) and cab (front)
-    const front = sign > 0 ? 1 : 0; const cabL = 0.7;
-    let bx0 = x0; let by0 = y0; let bdx = dx; let bdy = dy; let cx0 = x0; let cy0 = y0; let cdx = dx; let cdy = dy;
-    if (ax === 'x') { bdx = L - cabL; cdx = cabL; if (front) cx0 = x0 + bdx; else bx0 = x0 + cabL; }
-    else { bdy = L - cabL; cdy = cabL; if (front) cy0 = y0 + bdy; else by0 = y0 + cabL; }
-    this._box(g, bx0, by0, lift, bdx, bdy, 0.55, '#c98f12', '#d9a017', '#f5b81c', 'rgba(70,40,0,.75)');
-    const n = Math.min(4, Math.ceil((load / cap) * 4));
+  /** What floats in the air of this quarry. */
+  _air(g, s) {
+    const kind = THEMES[this.level - 1].air; const n = 26; const t = this.clock;
+    const colors = { dust: '255,236,190', petal: '255,170,190', leaf: '150,210,90', bubble: '210,245,255', firefly: '255,240,120', spark: '220,190,255', ember: '255,150,60', flake: '255,255,250' };
+    const rise = kind === 'bubble' || kind === 'ember' ? -1 : kind === 'firefly' || kind === 'spark' ? 0 : 1;
     for (let i = 0; i < n; i++) {
-      const cx = bx0 + 0.12 + (ax === 'x' ? (i % 2) * 0.55 : (i >> 1) * 0.0); const cy = by0 + 0.12 + (ax === 'x' ? 0 : (i % 2) * 0.0);
-      const ox = ax === 'x' ? bx0 + 0.1 + (i % 2) * 0.5 : bx0 + 0.18; const oy = ax === 'x' ? by0 + 0.18 : by0 + 0.1 + (i % 2) * 0.5; void cx; void cy;
-      this._crate(g, ox, oy, lift + 0.55 + (i >> 1) * 0.45, 0.8);
-    }
-    this._box(g, cx0, cy0, lift, cdx, cdy, 1.0, '#ffd84a', '#e0a818', '#ffcb2e', 'rgba(70,40,0,.75)');
-    // windscreen
-    const wxs = ax === 'x' ? (front ? cx0 + cdx : cx0) : cx0; const wys = ax === 'x' ? cy0 : (front ? cy0 + cdy : cy0);
-    const pw = this.P(wxs, wys + (ax === 'x' ? 0.12 : 0), lift + 0.55); void pw;
-    const fa = ax === 'x' ? this.P(front ? cx0 + cdx : cx0, cy0 + dy, lift + 0.5) : this.P(cx0 + dx, front ? cy0 + cdy : cy0, lift + 0.5);
-    g.fillStyle = '#9ad8ff'; g.beginPath(); g.ellipse(fa[0] - this.s * (ax === 'x' ? 0.3 : -0.3) * (front ? -1 : 1) * 0.0, fa[1] - this.s * 0.22, this.s * 0.36, this.s * 0.2, 0, 0, 6.3); g.fill();
-  }
-
-  _building(g, x, y, w, d, hgt, wall1, wall2, roof) {
-    this._shadow(g, x + w / 2 + 0.3, y + d / 2 + 0.3, w * 0.8, d * 0.4);
-    this._box(g, x, y, 0, w, d, hgt, roof, wall1, wall2);
-    this._box(g, x - 0.25, y - 0.25, hgt, w + 0.5, d + 0.5, 0.35, roof, '#7a3a2a', '#9a4a34');
-  }
-
-  _bgRender() {
-    const c = document.createElement('canvas'); c.width = this.cv.width; c.height = this.cv.height;
-    const g = c.getContext('2d'); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    const W = this.cw; const H = this.ch; const s = this.s;
-    // Tura dressing: pale limestone world — bright cream sky, white hills, near-white ground (vs Aswan's gold sand).
-    const tura = this.q && chapterOf(this.q.cfg) === 'tura';
-    // Certification Sweep C: per-level backdrop. The backdrop used to be keyed by
-    // CHAPTER only, so levels 1-10 were one identical Aswan scene and 11-15 one
-    // identical Tura scene. LEVEL_LOOK gives every level its own sky, hills and
-    // ground glow within its chapter's family; test/backdrop.test.js pins all 15.
-    const look = LEVEL_LOOK[(this.q ? this.q.cfg.id : 1) - 1] || LEVEL_LOOK[0];
-    const sky = g.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, look.sky[0]); sky.addColorStop(0.5, look.sky[1]); sky.addColorStop(1, look.sky[2]);
-    g.fillStyle = sky; g.fillRect(0, 0, W, H);
-    // the painted quarry valley (with each level's own light over it); the drawn sky and hills stay if it is missing
-    if (!this.land3) { this.land3 = new Image(); this.land3.onload = () => { this.bg = null; }; this.land3.src = `${this.base}art/ground.webp`; }
-    const pic = this.land3; const painted = pic.complete && pic.naturalWidth > 0;
-    if (painted) { const k = Math.max(W / pic.naturalWidth, H / pic.naturalHeight); g.drawImage(pic, (W - pic.naturalWidth * k) / 2, (H - pic.naturalHeight * k) / 2, pic.naturalWidth * k, pic.naturalHeight * k); g.save(); g.globalAlpha = tura ? 0.55 : 0.24; g.fillStyle = sky; g.fillRect(0, 0, W, H); g.restore(); }
-    // dunes / hills behind the scene
-    const hill = (cx, cy, rx, ry, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, Math.PI, 0); g.fill(); };
-    const [tx, ty] = this.P(0, 0, 0);
-    const hills = look.hills;
-    if (!painted) { hill(tx - s * 9, ty - s * 2, s * 9, s * 5, hills[0]); hill(tx + s * 8, ty - s * 3, s * 10, s * 6.5, hills[1]); hill(tx, ty - s * 6, s * 13, s * 5.5, hills[2]);
-    hill(tx - s * 4, ty - s * 7.5, s * 8, s * 3.5, hills[3]); }
-    // sandy ground disc under the whole site
-    const [mx, my] = this.P(5, 9, 0);
-    const gr = g.createRadialGradient(mx, my, s * 2, mx, my, s * 16); gr.addColorStop(0, look.ground); gr.addColorStop(1, look.groundFade); g.fillStyle = gr; g.beginPath(); g.ellipse(mx, my, s * 17, s * 12, 0, 0, 6.3); g.fill();
-    // pebbles and dry tufts (fixed pattern)
-    for (let i = 0; i < 70; i++) { const x = ((i * 7.31) % 22) - 3; const y = ((i * 11.7) % 22) - 3; const [px, py] = this.P(x, y, 0); g.fillStyle = i % 3 ? 'rgba(150,110,50,.35)' : 'rgba(255,245,210,.5)'; g.beginPath(); g.ellipse(px, py, s * (0.12 + (i % 4) * 0.05), s * 0.07, 0, 0, 6.3); g.fill(); }
-    // the road (parallelogram strips on the ground)
-    const lvl = this.q ? this.q.up.road : 0; const rw = 1.15;
-    const strip = (a, b, ext = 0, col, w = rw) => {
-      const ax = a[0] === b[0] ? 'y' : 'x'; let p = [...a]; let q2 = [...b];
-      const dirx = Math.sign(b[0] - a[0]); const diry = Math.sign(b[1] - a[1]);
-      p[0] -= dirx * ext; p[1] -= diry * ext; q2[0] += dirx * ext; q2[1] += diry * ext;
-      const pts = ax === 'x' ? [[p[0], p[1] - w], [q2[0], q2[1] - w], [q2[0], q2[1] + w], [p[0], p[1] + w]] : [[p[0] - w, p[1]], [q2[0] - w, q2[1]], [q2[0] + w, q2[1]], [p[0] + w, p[1]]];
-      this._poly(g, pts.map((v) => this.P(v[0], v[1], 0)), col);
-    };
-    const segs = [[[17, 10], PAD], ...NODES.slice(0, -1).map((n, i) => [n, NODES[i + 1]])];
-    const edge = lvl >= 3 ? '#3a3a44' : lvl >= 1 ? '#8a7a64' : '#9a6a38'; const fill = lvl >= 3 ? '#5a5a68' : lvl >= 1 ? '#a8987e' : '#c08a4c';
-    for (const [a, b] of segs) strip(a, b, rw, edge, rw + 0.22);
-    for (const [a, b] of segs) strip(a, b, rw, fill);
-    // centre dashes
-    g.strokeStyle = lvl >= 3 ? '#ffe27a' : 'rgba(255,255,255,.35)'; g.lineWidth = Math.max(1, s * 0.1); g.setLineDash([s * 0.5, s * 0.5]);
-    g.beginPath(); const r0 = this.P(17, 10, 0); g.moveTo(r0[0], r0[1]); for (const n of NODES) { const p = this.P(n[0], n[1], 0); g.lineTo(p[0], p[1]); } g.stroke(); g.setLineDash([]);
-    // loading pad (hazard slab)
-    const pad = [[PAD[0] - 1.1, PAD[1] - 1.1], [PAD[0] + 1.1, PAD[1] - 1.1], [PAD[0] + 1.1, PAD[1] + 1.1], [PAD[0] - 1.1, PAD[1] + 1.1]].map((v) => this.P(v[0], v[1], 0.02));
-    this._poly(g, pad, '#ffd23a', '#3a2a00', Math.max(1.5, s * 0.1));
-    g.save(); g.beginPath(); pad.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); g.closePath(); g.clip();
-    g.strokeStyle = '#2a2a30'; g.lineWidth = s * 0.28; for (let i = -6; i < 6; i++) { const a = this.P(PAD[0] - 1.2 + i * 0.5, PAD[1] - 1.2, 0.02); const b = this.P(PAD[0] - 0.2 + i * 0.5, PAD[1] + 1.2, 0.02); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }
-    g.restore();
-    // mine floor (darker sand) and pile platform
-    const floor = (cx, cy, r, col) => { const [fx, fy] = this.P(cx, cy, 0); g.fillStyle = col; g.beginPath(); g.ellipse(fx, fy, r * s * 1.5, r * s * 0.9, 0, 0, 6.3); g.fill(); };
-    floor(7.6, 15.2, 4.4, 'rgba(120,80,40,.28)'); floor(PILE_AT[0], PILE_AT[1], 1.7, 'rgba(120,80,40,.3)');
-    if (this.q && this.q.up.mine2) floor(2.4, 12.4, 3, 'rgba(120,80,40,.28)');
-    return c;
-  }
-
-  _draw() {
-    const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    if (!this.q || !this.s) return;
-    const q = this.q;
-    if (this.view) { this._draw3d(g, q); return; }
-    const bgKey = `${this.cw}x${this.ch}|${q.up.road}|${q.up.mine2}|${chapterOf(q.cfg)}|L${q.cfg.id}`; // Sweep C: the look is per level, so the cache key is too
-    if (!this.bg || this.bgKey !== bgKey) { this.bg = this._bgRender(); this.bgKey = bgKey; }
-    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.drawImage(this.bg, 0, 0); g.restore();
-    this._birds(g);
-    const items = [];
-    const add = (d, fn) => items.push({ d, fn });
-    // the monument the crew is building beside the depot (G5 free-dev signature, see _monument)
-    add(-14, () => this._monument(g));
-    // depot
-    add(-5, () => {
-      this._building(g, -5.6, -5.6, 4, 4, 3.0, '#d0a060', '#e8c080', '#f0d8a0');
-      const [dx, dy] = this.P(-1.55, -1.55 - 0.0, 1.0); g.fillStyle = '#5a3a1a'; g.beginPath(); g.roundRect(dx - this.s * 0.7, dy - this.s * 0.7, this.s * 1.0, this.s * 1.3, this.s * 0.15); g.fill();
-      const [sx, sy] = this.P(-3.6, -3.6, 5.0); g.font = `${this.s * 1.5}px system-ui`; g.textAlign = 'center'; g.fillText('📦', sx, sy);
-    });
-    // workshop
-    if (q.up.polish > 0) add(9 + 3, () => {
-      this._building(g, 8.2, 2.2, 3.4, 3.2, 2.4, '#b88ad8', '#d8b0f0', '#e8d0ff');
-      const [sx, sy] = this.P(9.9, 3.8, 4.8 + Math.sin(this.clock * 3) * 0.15); g.font = `${this.s * (1.1 + q.up.polish * 0.3)}px system-ui`; g.textAlign = 'center'; g.fillText('💎', sx, sy);
-      if (q.up.polish > 1) { const [lx, ly] = this.P(8, 5.8, 2.5); g.font = `${this.s * 0.9}px system-ui`; g.fillText('✨', lx, ly + Math.sin(this.clock * 4) * this.s * 0.2); }
-    });
-    // crystals + diggers
-    const glow = 0.5 + 0.5 * Math.sin(this.clock * 2.5);
-    CRYSTALS.forEach((c, i) => add(c[0] + c[1], () => this._crystal(g, c[0], c[1], c[2], c[3], i === 0 ? glow : 0)));
-    if (q.up.mine2) CRYSTALS2.forEach((c) => add(c[0] + c[1], () => this._crystal(g, c[0], c[1], c[2], c[3], glow)));
-    const nd = Math.min(q.up.diggers, DIG_POS.length);
-    for (let i = 0; i < nd; i++) add(DIG_POS[i][0] + DIG_POS[i][1] + 0.2, () => this._worker(g, DIG_POS[i][0], DIG_POS[i][1], i, true));
-    if (q.up.mine2) { add(2.4 + 12.4 + 3, () => this._worker(g, 3.0, 12.4, 5, true)); add(2.4 + 13.6, () => this._worker(g, 1.6, 12.8, 6, true)); }
-    // loader helper
-    if (q.up.loader > 0) {
-      const t = (Math.sin(this.clock * 1.6) + 1) / 2; const lx = PILE_AT[0] + 1.2 + (PAD[0] - PILE_AT[0] - 2.4) * t; const ly = PILE_AT[1] - 0.6 + (PAD[1] - PILE_AT[1] + 0.4) * t;
-      add(lx + ly, () => this._worker(g, lx, ly, 3, false, q.pile > 0 ? 1 : 0));
-    }
-    // pile of crates
-    add(PILE_AT[0] + PILE_AT[1] + 1, () => this._pile(g, q));
-    // trucks
-    for (const t of q.trucks) {
-      const v = this.vis.get(t.id); if (!v) continue;
-      let p;
-      if (t.st === 'go') { p = routePos(t.prog * ROUTE_LEN); p.off = 0.5; }
-      else if (t.st === 'back') { p = routePos(t.prog * ROUTE_LEN); p.sign = -p.sign; p.off = -0.5; }
-      else p = { x: v.x, y: v.y, ax: 'x', sign: -1, off: 0 };
-      let px = p.x; let py = p.y;
-      if (t.st !== 'wait') { if (p.ax === 'x') py += p.off; else px += p.off; v.x = px; v.y = py; }
-      const bob = t.st === 'wait' ? 0 : Math.abs(Math.sin(this.clock * 14 + t.id)) * 0.04;
-      add(px + py + 0.6, () => this._truck(g, px, py, p.ax, p.sign, t.load, q.truckCap(), bob));
-    }
-    items.sort((a, b) => a.d - b.d);
-    for (const it of items) it.fn();
-    this._fxDraw(g);
-  }
-
-  _draw3d(g, q) {
-    g.clearRect(0, 0, this.cw, this.ch);
-    const tura = chapterOf(q.cfg) === 'tura';
-    const trucks = [];
-    for (const t of q.trucks) {
-      const v = this.vis.get(t.id); if (!v) continue;
-      let p = { x: v.x, y: v.y, ax: 'x', sign: -1 };
-      if (t.st === 'go') { p = routePos(t.prog * ROUTE_LEN); if (p.ax === 'x') p.y += 0.5; else p.x += 0.5; }
-      else if (t.st === 'back') { p = routePos(t.prog * ROUTE_LEN); p.sign = -p.sign; if (p.ax === 'x') p.y -= 0.5; else p.x -= 0.5; }
-      if (t.st !== 'wait') { v.x = p.x; v.y = p.y; }
-      trucks.push({ id: t.id, x: p.x, y: p.y, ax: p.ax, sign: p.sign, load: t.load, cap: q.truckCap(), moving: t.st !== 'wait' });
-    }
-    const u = q.up;
-    this.view.draw({
-      key: `${q.cfg.id}|${u.road}|${u.mine2}|${u.polish}|${u.diggers}|${u.loader > 0}`,
-      w: this.cw, h: this.ch, dpr: this.dpr, s: this.s, ox: this.ox, oy: this.oy, t: this.clock, cfg: q.cfg, up: u, tura,
-      look: LEVEL_LOOK[q.cfg.id - 1] || LEVEL_LOOK[0], route: NODES, pad: PAD, pileAt: PILE_AT, digPos: DIG_POS,
-      crystals: CRYSTALS, crystals2: CRYSTALS2, trucks, pile: q.pile, pileMax: q.pileCap(), pop: this.pilePop || 0,
-      frac: Math.min(1, q.shipped / Math.max(1, q.goal)),
-    });
-    this._birds(g);
-    this._pileMarks(g, q);
-    this._fxDraw(g);
-  }
-
-  /** G5 free-dev signature — the Batch F "build a monument" meta-goal, made visible: beside the depot
-   *  the crew raises an obelisk from the very stone the player ships. One block lands per eighth of the
-   *  level goal; at the goal a golden capstone crowns it and glows. Pure presentation: it reads only
-   *  q.shipped / q.goal, so the sim, the saves and the star rules are untouched. In Tura the blocks are
-   *  pale limestone, in Aswan pink granite. */
-  _monument(g) {
-    const q = this.q; if (!q) return;
-    const frac = Math.min(1, q.shipped / Math.max(1, q.goal));
-    const blocks = Math.floor(frac * 8 + 1e-6);
-    const tura = chapterOf(q.cfg) === 'tura';
-    const bx = -10.6; const by = -3.4;
-    // a soft ground shadow so the monument reads against the painted hills
-    const [shx, shy] = this.P(bx + 1.5, by + 1.5, 0);
-    g.fillStyle = 'rgba(60,30,10,.30)'; g.beginPath(); g.ellipse(shx, shy, this.s * 2.6, this.s * 1.1, 0, 0, 6.3); g.fill();
-    this._box(g, bx - 0.3, by - 0.3, 0, 3.0, 3.0, 0.3, tura ? '#d8cba6' : '#c8a068', tura ? '#b3a37e' : '#a87f45', tura ? '#c9bb94' : '#b98d52');
-    for (let i = 0; i < blocks; i++) {
-      const w = 2.2 * (1 - i * 0.055); const o = (2.2 - w) / 2 + 0.4;
-      // Aswan granite is PINK — the pinker faces keep the stack readable over the orange backdrop hills
-      this._box(g, bx + o, by + o, 0.3 + i * 0.6, w, w, 0.6, tura ? '#f4ecd8' : '#f6b8c8', tura ? '#cfc3a4' : '#d9738f', tura ? '#e2d6b4' : '#e58aa5');
-    }
-    if (blocks > 0) {
-      const [tx2, ty2] = this.P(bx + 1.5, by + 1.5, 0.3 + blocks * 0.6 + 0.5);
-      g.font = `${this.s * (1 + 0.18 * Math.sin(this.clock * 4))}px system-ui`; g.textAlign = 'center'; g.fillText('✨', tx2, ty2);
-    }
-    if (frac >= 1) {
-      const w = 2.2 * (1 - 8 * 0.055); const o = (2.2 - w) / 2 + 0.4; const z = 0.3 + 8 * 0.6;
-      const [cx, cy] = this.P(bx + 1.2, by + 1.2, z + 0.4);
-      g.fillStyle = `rgba(255,210,80,${0.22 + 0.13 * Math.sin(this.clock * 4)})`; g.beginPath(); g.arc(cx, cy, this.s * 1.7, 0, 6.3); g.fill();
-      this._box(g, bx + o, by + o, z, w, w, 0.5, '#ffe27a', '#d9a017', '#f5b81c');
-    }
-  }
-
-  /** G5 free-dev living world: two birds circle high over the quarry, wings flapping on the game clock.
-   *  Screen-space, two strokes per bird — no allocations, no textures. */
-  _birds(g) {
-    g.save(); g.strokeStyle = 'rgba(70,45,20,.55)'; g.lineCap = 'round';
-    for (let k = 0; k < 2; k++) {
-      const ph = k * 2.4;
-      const cx = this.cw * (0.5 + 0.36 * Math.sin(this.clock * 0.09 + ph));
-      const cy = this.ch * 0.13 + Math.sin(this.clock * 0.5 + ph) * this.s * 1.1 + k * this.s * 1.6;
-      const w = this.s * (0.85 - k * 0.18); const flap = Math.sin(this.clock * 7 + ph) * w * 0.42;
-      g.lineWidth = Math.max(1.2, this.s * 0.13);
-      g.beginPath(); g.moveTo(cx - w, cy + flap); g.quadraticCurveTo(cx - w * 0.4, cy - w * 0.45 - flap * 0.4, cx, cy);
-      g.quadraticCurveTo(cx + w * 0.4, cy - w * 0.45 - flap * 0.4, cx + w, cy + flap); g.stroke();
-    }
-    g.restore();
-  }
-
-  _pile(g, q) {
-    const shown = Math.ceil(24 * (q.pile / q.pileCap()));
-    const [x0, y0] = PILE_AT; const full = q.isFull();
-    const shake = full ? Math.sin(this.clock * 30) * 0.04 : 0;
-    this._shadow(g, x0 + 0.7, y0 + 0.5, 1.7, 0.7);
-    this._box(g, x0 - 0.2, y0 - 0.2, 0, 2.2, 1.6, 0.18, '#a07840', '#7a5a2a', '#8a6830');
-    for (let i = 0; i < shown; i++) {
-      const layer = Math.floor(i / 6); const k = i % 6; const cx = x0 + 0.05 + (k % 3) * 0.64 + shake; const cy = y0 + 0.05 + Math.floor(k / 3) * 0.64;
-      // G5: the newest crate lands with a little pop (pilePop is set when the sim pile grows)
-      this._crate(g, cx, cy, 0.18 + layer * 0.5, i === shown - 1 ? 1 + 0.3 * (this.pilePop || 0) : 1);
-    }
-    this._pileMarks(g, q);
-  }
-
-  _pileMarks(g, q) {
-    const [x0, y0] = PILE_AT; const full = q.isFull(); const shown = Math.ceil(24 * (q.pile / q.pileCap()));
-    if (full) {
-      const [sx, sy] = this.P(x0 + 1, y0 + 0.8, 0.18 + Math.ceil(shown / 6) * 0.5 + 1.1 + Math.abs(Math.sin(this.clock * 6)) * 0.3);
-      g.fillStyle = '#e8261a'; g.strokeStyle = '#fff'; g.lineWidth = this.s * 0.14; g.beginPath(); g.arc(sx, sy, this.s * 0.95, 0, 6.3); g.fill(); g.stroke();
-      g.fillStyle = '#fff'; g.font = `900 ${this.s * 1.5}px Tajawal, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', sx, sy + this.s * 0.08); g.textBaseline = 'alphabetic';
-    } else if (this.mode === 'play' && !q.easy && this.hintT < 99 && q.pile > 2 && q.front()) {
-      const [sx, sy] = this.P(x0 + 1, y0 + 0.8, 3.2 + Math.abs(Math.sin(this.clock * 5)) * 0.4); g.font = `${this.s * 1.7}px system-ui`; g.textAlign = 'center'; g.fillText('👆', sx, sy);
-    }
-  }
-
-  _fxDraw(g) {
-    g.textAlign = 'center';
-    for (const f of this.fx) {
-      if (f.kind === 'text') {
-        const a = 1 - f.t / 1.1; g.globalAlpha = Math.max(0, a); g.font = `900 ${this.s * 1.25}px Tajawal, system-ui`; g.lineWidth = this.s * 0.28; g.strokeStyle = 'rgba(60,20,90,.95)'; g.fillStyle = f.col;
-        const y = f.y - f.t * this.s * 2.6; g.strokeText(f.text, f.x, y); g.fillText(f.text, f.x, y);
-      } else if (f.kind === 'spark') {
-        g.globalAlpha = Math.max(0, 1 - f.t / 1.1); g.fillStyle = f.col; const x = f.x + f.vx * f.t; const y = f.y + f.vy * f.t * 0.6 + 60 * f.t * f.t; const r = this.s * 0.16; g.beginPath(); g.moveTo(x, y - r * 1.6); g.lineTo(x + r, y); g.lineTo(x, y + r * 1.6); g.lineTo(x - r, y); g.fill();
-      } else if (f.kind === 'cratefly') {
-        if (f.t < 0) continue;
-        const p = Math.min(1, f.t / (f.dur || 0.5)); const x = f.x + (f.tx - f.x) * p; const y = f.y + (f.ty - f.y) * p - Math.sin(p * Math.PI) * this.s * 2.3; const sz = this.s * 0.62;
-        g.save(); g.translate(x, y); g.rotate((p - 0.5) * 0.7); g.globalAlpha = 1;
-        g.fillStyle = '#e8b868'; g.fillRect(-sz / 2, -sz / 2, sz, sz); g.strokeStyle = 'rgba(70,35,5,.8)'; g.lineWidth = Math.max(1, this.s * 0.07); g.strokeRect(-sz / 2, -sz / 2, sz, sz);
-        g.beginPath(); g.moveTo(-sz / 2, -sz / 2); g.lineTo(sz / 2, sz / 2); g.moveTo(sz / 2, -sz / 2); g.lineTo(-sz / 2, sz / 2); g.stroke();
-        g.fillStyle = '#a35cf5'; g.beginPath(); g.arc(0, 0, sz * 0.16, 0, 6.3); g.fill(); g.restore();
-      } else if (f.kind === 'dust') {
-        const p = f.t / 0.7; g.globalAlpha = Math.max(0, 0.5 * (1 - p)); g.fillStyle = '#c8a061';
-        g.beginPath(); g.arc(f.x, f.y - p * this.s * 0.7, this.s * (0.3 + p * 0.85 + (f.seed || 0) * 0.2), 0, 6.3); g.fill();
-      } else if (f.kind === 'conf') {
-        g.globalAlpha = Math.max(0, 1 - f.t / 2.6); g.fillStyle = f.col; g.fillRect(f.x + f.vx * f.t, f.y + f.vy * f.t + 260 * f.t * f.t, f.r * 1.4, f.r);
+      const a = (i * 0.6180339) % 1; const b = (i * 0.4142135) % 1;
+      const x = ((a + t * 0.012 * (1 + (i % 3)) * (rise ? 1 : Math.sin(i))) % 1 + 1) % 1 * this.cw + Math.sin(t * 0.8 + i) * s * 0.4;
+      const y = ((b + rise * t * 0.022 * (1 + (i % 4) * 0.4) + (rise ? 0 : Math.sin(t * 0.5 + i) * 0.02)) % 1 + 1) % 1 * this.ch;
+      const al = kind === 'firefly' || kind === 'spark' ? 0.25 + 0.65 * Math.max(0, Math.sin(t * 2 + i * 1.7)) : 0.4;
+      const r = s * (0.04 + (i % 3) * 0.018);
+      g.fillStyle = `rgba(${colors[kind]},${al})`;
+      if (kind === 'petal' || kind === 'leaf') { g.save(); g.translate(x, y); g.rotate(t + i); g.beginPath(); g.ellipse(0, 0, r * 2, r, 0, 0, 6.3); g.fill(); g.restore(); } else if (kind === 'bubble') { g.strokeStyle = `rgba(${colors[kind]},.55)`; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r * 1.6, 0, 6.3); g.stroke(); } else {
+        g.beginPath(); g.arc(x, y, r, 0, 6.3); g.fill();
+        if (kind === 'firefly' || kind === 'ember') { g.fillStyle = `rgba(${colors[kind]},${al * 0.2})`; g.beginPath(); g.arc(x, y, r * 3.2, 0, 6.3); g.fill(); }
       }
     }
-    g.globalAlpha = 1;
+  }
+
+  _spark(g, x, y, r, color) {
+    if (r <= 0.3) return;
+    g.fillStyle = color; g.beginPath();
+    for (let i = 0; i < 8; i++) { const a = (i * Math.PI) / 4; const rr = i % 2 ? r * 0.28 : r; if (i) g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); else g.moveTo(x + rr, y); }
+    g.closePath(); g.fill();
+  }
+
+  _fxDraw(g, s, P, dt) {
+    const keep = [];
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    for (const f of this.fx) {
+      if (this.mode !== 'pause') f.t += dt;
+      if (f.t >= f.life) continue;
+      keep.push(f);
+      const p = f.t / f.life;
+      if (f.kind === 'conf') { g.globalAlpha = 1 - p; g.fillStyle = f.col; const x = f.x + f.vx * f.t; const y = f.y + f.vy * f.t + 240 * f.t * f.t; g.save(); g.translate(x, y); g.rotate(f.spin * f.t); g.fillRect(-f.r, -f.r / 2, f.r * 2, f.r); g.restore(); continue; }
+      const [x0, y0] = P(f.cx, f.cy);
+      if (f.kind === 'dust') { g.globalAlpha = 0.5 * (1 - p); g.fillStyle = f.col; g.beginPath(); g.arc(x0 + f.vx * f.t * s, y0 + f.vy * f.t * s, s * f.r * (1 + p * 1.8), 0, 6.3); g.fill(); } else if (f.kind === 'chunk') {
+        g.globalAlpha = 1 - p * p; const x = x0 + f.vx * f.t * s; const y = y0 + (f.vy * f.t + 7 * f.t * f.t) * s; g.save(); g.translate(x, y); g.rotate(f.spin * f.t); g.fillStyle = f.col; g.strokeStyle = 'rgba(40,20,5,.55)'; g.lineWidth = 1; const r = s * f.r; g.beginPath(); g.moveTo(-r, -r * 0.4); g.lineTo(r * 0.2, -r); g.lineTo(r, r * 0.2); g.lineTo(-r * 0.3, r); g.closePath(); g.fill(); g.stroke(); g.restore();
+      } else if (f.kind === 'star') { g.globalAlpha = 1 - p; const k = f.t * (1 - p * 0.5); this._spark(g, x0 + f.vx * k * s, y0 + f.vy * k * s, s * f.r * (1.4 - p), f.col); } else if (f.kind === 'ring') { g.globalAlpha = 1 - p; g.strokeStyle = '#ffffff'; g.lineWidth = s * 0.09 * (1 - p); g.beginPath(); g.arc(x0, y0, s * (0.2 + p * 0.7), 0, 6.3); g.stroke(); } else if (f.kind === 'text') {
+        g.globalAlpha = p < 0.7 ? 1 : (1 - p) / 0.3; g.font = `900 ${s * (0.55 + Math.max(0, 0.25 - f.t) * 1.6)}px Tajawal, system-ui`; g.lineWidth = s * 0.13; g.strokeStyle = 'rgba(50,20,80,.9)'; g.fillStyle = f.col;
+        const y = y0 - s * (0.5 + p * 1.1); g.strokeText(f.text, x0, y); g.fillText(f.text, x0, y);
+      } else if (f.kind === 'fly') {
+        // the gem flies up to the counter
+        const r = this.gemPill ? this.gemPill.getBoundingClientRect() : null; const rr = this.cv.getBoundingClientRect();
+        if (!r) continue;
+        const e = p * p; const x = x0 + (r.left + r.width / 2 - rr.left - x0) * e; const y = y0 + (r.top + r.height / 2 - rr.top - y0) * e - Math.sin(p * Math.PI) * s;
+        g.globalAlpha = 1; const k = s * 0.24 * (1 - p * 0.4); g.fillStyle = f.col; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y - k * 1.3); g.lineTo(x + k, y); g.lineTo(x, y + k * 1.3); g.lineTo(x - k, y); g.closePath(); g.fill(); g.stroke();
+      }
+    }
+    this.fx = keep; g.globalAlpha = 1; g.textBaseline = 'alphabetic';
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play') this.pauseGame(); }
-  dispose() { cancelAnimationFrame(this.raf); clearTimeout(this._ht); this.sound.dispose(); this.voice.dispose(); if (this.view) this.view.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
+  dispose() {
+    this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this._ht); clearTimeout(this._bt); this.ro.disconnect();
+    this.sound.dispose(); this.voice.dispose(); this.view.dispose();
+    document.removeEventListener('pointerdown', this._voiceArm, true); document.removeEventListener('visibilitychange', this._onVis);
+    window.removeEventListener('keydown', this._onKey); window.removeEventListener('pointerup', this._up); window.removeEventListener('pointercancel', this._up);
+    this.root.remove();
+  }
 }
 
 const STYLE = `
-.gq-root{background:#e6c98a}
-.gq-hint{top:calc(var(--u)*34)}
-.gq-hud{position:absolute;left:0;right:0;top:0;padding-bottom:calc(var(--u)*1);pointer-events:none}
-.gq-top2{display:flex;gap:calc(var(--u)*1.6);direction:ltr;align-items:center;justify-content:space-between;padding:max(calc(var(--u)*2.5),env(safe-area-inset-top)) calc(var(--u)*3) 0}
+.gq-root{background:#3a2414}
+.gq-fx{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.gq-hud{position:absolute;left:0;right:0;top:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding-bottom:calc(var(--u)*1)}
+.gq-top2{align-self:stretch;display:flex;gap:calc(var(--u)*1.4);direction:ltr;align-items:center;justify-content:space-between;padding:max(calc(var(--u)*2.2),env(safe-area-inset-top)) max(calc(var(--u)*2.4),env(safe-area-inset-right)) 0 max(calc(var(--u)*2.4),env(safe-area-inset-left))}
 .gq-top2 .gq-round{pointer-events:auto;flex:none}
-.gq-top2 .gq-pill{font-size:calc(var(--u)*4.2)}
-.gq-bar2{padding:calc(var(--u)*1.6) calc(var(--u)*3) 0;direction:ltr}
-.gq-warn{position:absolute;left:50%;top:calc(var(--u)*24);transform:translateX(-50%) scale(.8);background:#e8261a;border:calc(var(--u)*.5) solid #fff;border-radius:999px;color:#fff;font-weight:900;font-size:calc(var(--u)*4.2);padding:calc(var(--u)*1) calc(var(--u)*4);opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap;box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.4) rgba(0,0,0,.4)}
-.gq-warn.show{opacity:1;transform:translateX(-50%) scale(1);animation:gqwarn .7s infinite alternate}
-@keyframes gqwarn{to{transform:translateX(-50%) scale(1.08)}}
-.gq-panel{position:absolute;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.4);padding:calc(var(--u)*2) calc(var(--u)*2) max(calc(var(--u)*2.5),env(safe-area-inset-bottom));pointer-events:none;direction:ltr;background:linear-gradient(180deg,rgba(90,40,150,0),rgba(90,40,150,.28))}
-.gq-pad{pointer-events:auto;font-family:inherit;font-weight:900;color:#fff;border:calc(var(--u)*.45) solid #fff;border-radius:calc(var(--u)*3);background:linear-gradient(180deg,#8a62b8,#58348a);padding:calc(var(--u)*1) calc(var(--u)*.6);min-height:calc(var(--u)*19);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*.1);font-size:calc(var(--u)*3);box-shadow:0 calc(var(--u)*.7) 0 #2e1058,0 calc(var(--u)*1) calc(var(--u)*1.4) rgba(0,0,0,.35);line-height:1.1}
-.gq-pad i{font-style:normal;font-size:calc(var(--u)*6)}.gq-pad em{font-style:normal;font-size:calc(var(--u)*2);letter-spacing:.1em;opacity:.9;min-height:1em}
-.gq-pad small{font-size:calc(var(--u)*3.2);color:#ffe27a;background:rgba(0,0,0,.35);border-radius:99px;padding:0 calc(var(--u)*1.6)}
-.gq-pad.can{background:linear-gradient(180deg,#6ae08a,#2fa85a);box-shadow:0 0 calc(var(--u)*3) calc(var(--u)*.8) #b6ffc8,0 calc(var(--u)*.7) 0 #1a6a3a;animation:gqpulse 1s infinite}
-.gq-pad.can small{background:rgba(0,0,0,.45)}
-.gq-pad.done{opacity:.55;filter:grayscale(.6)}
-.gq-pad:active{transform:translateY(calc(var(--u)*.5))}
-@keyframes gqpulse{50%{transform:scale(1.06)}}
-.gq-intro{position:absolute;left:0;right:0;top:calc(var(--u)*28);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.4);animation:gqfade 3.6s forwards;pointer-events:none}
-@keyframes gqfade{0%{opacity:0;transform:translateY(-10px)}8%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0}}
-.gq-ribbon{background:linear-gradient(180deg,#ff5a3a,#c0200e);border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*2);color:#fff;font-weight:900;font-size:calc(var(--u)*4.4);padding:calc(var(--u)*1.2) calc(var(--u)*3.4);text-align:center;box-shadow:0 calc(var(--u)*.8) calc(var(--u)*2) rgba(0,0,0,.4)}
-.gq-intro .gq-small{background:rgba(40,10,70,.7);border-radius:99px;padding:calc(var(--u)*.8) calc(var(--u)*3)}
-.gq-ln{font-size:calc(var(--u)*2.4)}.gq-st{color:#ffe27a;font-size:calc(var(--u)*3.4);letter-spacing:.05em}
-.gq-lv{background:linear-gradient(180deg,#a870e8,#6a38b8);box-shadow:0 calc(var(--u)*.6) 0 #2e1058}
-.gq-lv.lock{background:linear-gradient(180deg,#b8b0c4,#8a8498);box-shadow:0 calc(var(--u)*.6) 0 #5a5468}
-.gq-lv.tura{background:linear-gradient(180deg,#e8c96a,#b8862e);box-shadow:0 calc(var(--u)*.6) 0 #6a4a10}
-.gq-lv.tura.lock{background:linear-gradient(180deg,#b8b0c4,#8a8498);box-shadow:0 calc(var(--u)*.6) 0 #5a5468}
-.gq-card.wide{max-width:calc(var(--u)*150)}
+.gq-top2 .gq-pill{font-size:calc(var(--u)*4.4);white-space:nowrap}
+.gq-pill.gems{position:relative;overflow:hidden}
+.gq-pill.gems em{position:absolute;left:0;right:0;bottom:0;height:18%;background:rgba(0,0,0,.25)}
+.gq-pill.gems em b{display:block;height:100%;background:#ffe27a;transition:width .25s}
+.gq-pill.full{background:linear-gradient(180deg,#6ae08a,#2fa85a);color:#fff}
+.gq-pill.job{pointer-events:auto;font-family:inherit;border:0;min-height:calc(var(--u)*9)}
+.gq-dots{display:flex;gap:calc(var(--u)*1.2);direction:ltr;margin-top:calc(var(--u)*1.2)}
+.gq-dots u{width:calc(var(--u)*3);height:calc(var(--u)*3);border-radius:50%;background:rgba(0,0,0,.35);border:calc(var(--u)*.4) solid #fff}
+.gq-dots u.done{background:#6ae08a}.gq-dots u.now{background:#ffd23a;transform:scale(1.25)}
+.gq-hint{top:auto;bottom:calc(var(--u)*5);max-width:88%;width:max-content;pointer-events:none;line-height:1.5}
+.gq-intro{position:absolute;left:0;right:0;top:32%;display:flex;flex-direction:column;align-items:center;animation:gqfade 2.4s forwards;pointer-events:none}
+@keyframes gqfade{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.06)}20%{transform:none}85%{opacity:1}100%{opacity:0}}
+.gq-ribbon{background:linear-gradient(180deg,#ff8a3a,#c0400e);border:calc(var(--u)*.5) solid #fff;border-radius:calc(var(--u)*2.4);color:#fff;font-weight:900;font-size:calc(var(--u)*4.6);padding:calc(var(--u)*1) calc(var(--u)*3.4);text-align:center}
+.gq-card{background:linear-gradient(180deg,#9a4be0,#5a1fa8)}
+.gq-dim.soft{background:rgba(20,8,30,.28)}
+.gq-card.menu{background:linear-gradient(180deg,rgba(154,75,224,.92),rgba(90,31,168,.94))}
+.gq-btn{width:100%}.gq-title{font-size:calc(var(--u)*7)}
+.gq-perks{display:flex;gap:calc(var(--u)*3);justify-content:center}
+.gq-perk{font-family:inherit;font-weight:900;color:#5a2a00;background:linear-gradient(180deg,#fff2b0,#ffc83a);border:calc(var(--u)*.6) solid #fff;border-radius:calc(var(--u)*4);width:calc(var(--u)*32);padding:calc(var(--u)*3) calc(var(--u)*1);display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*1.4);font-size:calc(var(--u)*4);cursor:pointer;animation:gqpop .5s both}
+.gq-perk:nth-child(2){animation-delay:.12s}
+.gq-perk i{font-style:normal;font-size:calc(var(--u)*11)}
+@keyframes gqpop{from{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}to{transform:none;opacity:1}}
+.gq-card.wide{max-width:calc(var(--u)*160)}
+.gq-lvs{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.8);max-height:60vh;overflow-y:auto;padding:calc(var(--u)*.6)}
+.gq-root.land .gq-lvs{grid-template-columns:repeat(5,1fr);max-height:56vh}
+.gq-lv{min-height:calc(var(--u)*19);display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:calc(var(--u)*1.2);border:calc(var(--u)*.45) solid #fff;box-shadow:0 calc(var(--u)*.6) 0 rgba(0,0,0,.35);text-shadow:0 1px 3px rgba(0,0,0,.85);color:#fff}
+.gq-lv i{font-style:normal;font-size:calc(var(--u)*4.6)}
+.gq-lv.lock{background:linear-gradient(180deg,#b8b0c4,#8a8498)}
+.gq-ln{font-size:calc(var(--u)*2.9);line-height:1.3}.gq-st{color:#ffe27a;font-size:calc(var(--u)*3.6);letter-spacing:.05em;min-height:1em}
 .gq-museum{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(var(--u)*34),1fr));gap:calc(var(--u)*1.6);max-height:52vh;overflow-y:auto;padding:calc(var(--u)*.6)}
 .gq-exhibit{background:rgba(255,255,255,.14);border:calc(var(--u)*.35) solid rgba(255,255,255,.5);border-radius:calc(var(--u)*2.4);padding:calc(var(--u)*1.6);text-align:center;color:#fff}
 .gq-exhibit.tura{background:rgba(255,240,200,.22)}
@@ -722,12 +493,7 @@ const STYLE = `
 .gq-exhibit .alt{font-size:calc(var(--u)*2.6);opacity:.85}
 .gq-exhibit .fact{font-size:calc(var(--u)*2.8);line-height:1.5;margin-top:calc(var(--u)*.8)}
 .gq-exhibit .meta{color:#ffe27a;font-weight:900;margin-top:calc(var(--u)*.6)}
-.gq-lvs{grid-template-columns:repeat(5,1fr)}
-@media (orientation:landscape){.gq-lvs{grid-template-columns:repeat(5,1fr)}.gq-root.land .gq-panel{left:auto;top:calc(var(--u)*14);bottom:0;width:calc(var(--u)*50);grid-template-columns:repeat(2,1fr);align-content:center;background:none}}
-.gq-root.land .gq-hud{right:calc(var(--u)*50)}
-.gq-root.land .gq-warn,.gq-root.land .gq-hint{left:35%}
-.gq-card{background:linear-gradient(180deg,#9a4be0,#5a1fa8)}
-.gq-btn{width:100%}.gq-title{font-size:calc(var(--u)*7)}
+@media (orientation:landscape){.gq-hint{bottom:calc(var(--u)*3);font-size:calc(var(--u)*3.6)}.gq-intro{top:38%}}
 `;
 
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };
