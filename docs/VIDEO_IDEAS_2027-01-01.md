@@ -22,3 +22,6 @@ Search form: "one Claude prompt built this ... game PromptBase", "Claude make a 
 Use on every game: soft shadow maps, PBR materials with low roughness on paint and water, HDRI/sky reflections, normal maps, ACES tone mapping, bloom, emissive lights, particles, instancing for detail, atmospheric haze, depth of field, motion blur for speed, squash and stretch.
 Shared code that already does much of it: game_src/cozy_kit/cine.js (makeSun, envFromSky, makeCine), surfaces.js, scenery.js.
 Sources: pyezeGNTX6I, NclEDNYE7rw, oIGy2croA4c, fogWbv6EyFg, ZFPqws6XR9E, XpHLI1iLy78, 7Fo0Avv1wXg, MA63UEdcnFI.
+
+## Reference bar (owner: videos must be much better, and the same idea as the game)
+Start from published professional games of the same idea (official trailers, full walkthroughs), then the AI-prompt shorts for ideas.

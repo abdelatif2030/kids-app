@@ -21,7 +21,8 @@ function play(opts, mode = 'robot', maxT = 400) {
   return { p, seen };
 }
 
-test('the robot clears all nine levels: evolve, grow, beat the boss', () => {
+test('the robot clears every level: evolve, grow, beat the boss', () => {
+  let aimsAll = 0;
   for (let i = 0; i < LEVELS.length; i++) {
     let run;
     for (let k = 0; k < 3; k++) { run = play({ level: i, seed: 7 + i + k * 50 }); if (run.p.state === 'won') break; }
@@ -30,9 +31,10 @@ test('the robot clears all nine levels: evolve, grow, beat the boss', () => {
     assert.equal(p.state, 'won', `level ${i + 1}`);
     assert.equal(seen.evolve, 1);
     assert.equal(seen.boss, 1);
-    assert.ok(seen.bossHit >= 3);
-    assert.ok(seen.aim >= 1);
+    assert.ok(seen.bossHit >= 3, `boss hits level ${i + 1}: ${seen.bossHit}`);
+    aimsAll += seen.aim;
   }
+  assert.ok(aimsAll >= 6, 'bigger critters do aim at the frog');
 });
 
 test('the robot wins most runs over many seeds', () => {

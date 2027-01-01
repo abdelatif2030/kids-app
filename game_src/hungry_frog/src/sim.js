@@ -34,6 +34,16 @@ export const LEVELS = [
   { id: 9, ar: 'عرش الضفادع', en: 'The Frog Throne', start: 65, evolve: 280, boss: 490, bite: 1.45, kinds: ['dragonfly', 'fish', 'fish', 'frog', 'frog', 'snake', 'snake', 'beetle'], heron: true, bossKind: 'heron2', bossPower: 690, bossHp: 220 },
 ];
 
+// 2026-01 round: three more Egyptian waters, longer to grow in
+LEVELS.push(
+  { ...LEVELS[6], id: 10, ar: 'بحيرة قارون', en: 'Lake Qarun', start: 75, evolve: 340, boss: 580, bite: 1.55, bossKind: 'bigbo2', bossPower: 820, bossHp: 240 },
+  { ...LEVELS[7], id: 11, ar: 'ضفاف النيل', en: 'Nile Banks', start: 85, evolve: 410, boss: 690, bite: 1.65, bossKind: 'snake2', bossPower: 980, bossHp: 260 },
+  { ...LEVELS[8], id: 12, ar: 'بحيرة ناصر', en: 'Lake Nasser', start: 95, evolve: 490, boss: 820, bite: 1.75, bossKind: 'heron2', bossPower: 1150, bossHp: 280 },
+);
+
+/** The other hungry frogs of the pond: they eat too, race you on the board, and can be gulped once you are bigger. */
+export const RIVAL_NAMES = [{ ar: 'نونو', en: 'Nono' }, { ar: 'زيزو', en: 'Zizo' }, { ar: 'فرفورة', en: 'Farfoura' }];
+
 export const BOSS = {
   bigbo: { ar: 'بيج بو', en: 'Big Bo', r: 1.6 },
   snake: { ar: 'الثعبان سلاي', en: 'Sly the Snake', r: 1.4 },
@@ -91,10 +101,49 @@ export class Pond {
     this.events = [];
     this.pending = [];
     this.heronT = 8;
-    for (let i = 0; i < 11; i++) this._spawn(true);
+    for (let i = 0; i < 20; i++) this._spawn(true);
+    this.frenzy = 0;
+    this.goldT = 14;
+    this.meals = {};
+    this.rivals = RIVAL_NAMES.map((name, i) => this._rival(name, [0.7, 1.15, 1.5][i], [[-11, -12], [11, -8], [0, -17]][i]));
   }
 
   get r() { return sizeOf(this.frog.power); }
+
+  _rival(name, share, at = null) {
+    this._spawn(false, 'frog');
+    const c = this.critters[this.critters.length - 1];
+    if (at) [c.x, c.z] = at; // each starts in its own corner, away from you
+    c.rival = name;
+    c.v = Math.max(2, Math.round(this.frog.power * share));
+    c.r = KINDS.frog.r * (0.8 + Math.min(1.8, c.v / 12) * 0.35);
+    c.grow = 3 + this.rand() * 3;
+    return c;
+  }
+
+  /** The board: you and the other frogs, biggest first. */
+  get board() { return [{ you: true, v: this.frog.power }, ...this.rivals.map((c) => ({ name: c.rival, v: c.v }))].sort((a, b) => b.v - a.v); }
+
+  _lively(dt) {
+    this.frenzy = Math.max(0, this.frenzy - dt);
+    for (const c of this.rivals) {
+      c.grow -= dt;
+      if (c.grow > 0) continue;
+      c.grow = 3 + this.rand() * 3;
+      // they grow as they eat, but never run away with the race
+      if (c.v < this.frog.power * 1.7) c.v += Math.max(1, Math.round(this.frog.power * 0.06));
+    }
+    // now and then a golden fly: gulp it and the tongue goes wild
+    this.goldT -= dt;
+    if (this.goldT <= 0) {
+      this.goldT = 22;
+      this._spawn(false, 'fly');
+      const c = this.critters[this.critters.length - 1];
+      c.gold = true;
+      c.v = 1;
+      this.events.push({ type: 'gold' });
+    }
+  }
   get goal() { return this.phase === 'grow' ? this.level.evolve : this.phase === 'grow2' ? this.level.boss : null; }
   get airborne() { return this.frog.leapT > 0; }
 
@@ -127,9 +176,9 @@ export class Pond {
     return Math.max(a, Math.min(Math.max(b, Math.round(p * 2.2)), v));
   }
 
-  _spawn(anywhere = false) {
+  _spawn(anywhere = false, only = null) {
     const kinds = this.level.kinds;
-    const kind = kinds[Math.floor(this.rand() * kinds.length)];
+    const kind = only ?? kinds[Math.floor(this.rand() * kinds.length)];
     const k = KINDS[kind];
     let x;
     let z;
@@ -142,6 +191,9 @@ export class Pond {
     if (kind === 'frog' || kind === 'snake') v = Math.max(v, Math.round(this.frog.power * (this.rand() < 0.5 ? 0.6 : 1.4)));
     const c = { id: this.nextId++, kind, x, z, v, a: this.rand() * Math.PI * 2, t: this.rand() * 10, r: k.r * (0.8 + Math.min(1.8, v / 12) * 0.35), y: k.fly ? 0.9 : 0, air: 0, aim: 0, aimX: 0, aimZ: 0, lash: 0, cool: 2 + this.rand() * 3, hopT: 0 };
     if (kind === 'fish') c.jumpT = 1 + this.rand() * 3;
+    // the pond opens calmly: no big mouth waiting next to you
+    if (anywhere && KINDS[kind].danger && Math.hypot(c.x - this.frog.x, c.z - this.frog.z) < 13) c.z = this.frog.z > 0 ? c.z - 16 : c.z + 16;
+    c.z = Math.max(-D + 1, Math.min(D - 1, c.z));
     this.critters.push(c);
     this.events.push({ type: 'spawn', id: c.id, kind });
   }
@@ -185,7 +237,7 @@ export class Pond {
       }
     }
     // dangers that are bigger hunt the frog; smaller critters run away from it
-    if (k.danger && bigger && d < 9 && this.state === 'play' && !this.airborne) c.a = turn(c.a, Math.atan2(dx, dz), 2 * dt);
+    if (k.danger && bigger && d < 9 && this.t > 7 && this.state === 'play' && !this.airborne) c.a = turn(c.a, Math.atan2(dx, dz), 2 * dt);
     else if (!bigger && d < 4.5 + this.r && !k.danger) { c.a = turn(c.a, Math.atan2(-dx, -dz), 4 * dt); sp *= 1.5; }
     if (c.aim > 0 || c.lash > 0) sp = 0;
     c.x += Math.sin(c.a) * sp * dt;
@@ -249,7 +301,7 @@ export class Pond {
 
   _tongueTarget() {
     const f = this.frog;
-    const reach = 2.4 + this.r * 2.6;
+    const reach = (2.4 + this.r * 2.6) * (this.frenzy > 0 ? 1.5 : 1);
     let best = null;
     for (const c of this.critters) {
       if (c.v > f.power || c.gone) continue;
@@ -302,7 +354,7 @@ export class Pond {
       if (tg.len <= 0) {
         if (tg.caught) this._eat(tg.caught, tg.air);
         this.tongue = null;
-        this.tongueCd = 0.4;
+        this.tongueCd = this.frenzy > 0 ? 0.08 : 0.4;
       }
     }
   }
@@ -313,8 +365,15 @@ export class Pond {
     this.combo = this.comboT > 0 ? this.combo + 1 : 1;
     this.comboT = 2.2;
     const bonus = (air ? 1 : 0) + (this.combo >= 3 ? 1 : 0);
-    f.power += Math.round(gainOf(c.v) * (this.level.bite || 1)) + bonus;
+    f.power += (c.v <= 3 ? c.v : Math.max(1, Math.round(gainOf(c.v) * (this.level.bite || 1) * (c.rival ? 0.5 : 0.34)))) + bonus;
     this.eaten++;
+    this.meals[c.kind] = (this.meals[c.kind] || 0) + 1;
+    if (c.gold) { this.frenzy = 7; this.events.push({ type: 'frenzy' }); }
+    if (c.rival) {
+      this.events.push({ type: 'gulpRival', name: c.rival });
+      const i = this.rivals.indexOf(c);
+      this.rivals[i] = this._rival(c.rival, 0.55);
+    }
     this.drops += 1 + Math.floor(c.v / 5);
     this.events.push({ type: 'eat', kind: c.kind, v: c.v, bonus, air, combo: this.combo, power: f.power });
     if (this.phase === 'grow' && f.power >= this.level.evolve) { this.phase = 'grow2'; f.stage = 2; this.events.push({ type: 'evolve', stage: 2 }); }
@@ -324,7 +383,7 @@ export class Pond {
   _bossIn() {
     const L = this.level;
     const bz = this.frog.z > 0 ? -D + 5 : D - 5;
-    this.boss = { kind: L.bossKind, x: 0, z: bz, hp: L.bossHp * (this.easy ? 0.75 : 1), max: L.bossHp * (this.easy ? 0.75 : 1), v: L.bossPower, r: BOSS[L.bossKind].r, a: 0, t: 0, aim: 0, lash: 0, cool: 3, flash: 0, y: 0, id: -1 };
+    this.boss = { kind: L.bossKind, x: 0, z: bz, hp: L.bossHp * (this.easy ? 1.2 : 1.7), max: L.bossHp * (this.easy ? 1.2 : 1.7), v: L.bossPower, r: BOSS[L.bossKind].r, a: 0, t: 0, aim: 0, lash: 0, cool: 3, flash: 0, y: 0, id: -1 };
     this.boss.max = this.boss.hp;
     this.events.push({ type: 'boss', kind: L.bossKind });
   }
@@ -438,16 +497,17 @@ export class Pond {
     this._heronStep(dt);
     this._tongueStep(dt);
     // keep the pond lively, with more food when the frog is stuck
-    const want = this.phase === 'boss' ? 7 : 10;
-    if (this.critters.length < want && this.rand() < dt * 0.45) this._spawn();
+    const want = this.phase === 'boss' ? 12 : 20;
+    if (this.critters.length < want && this.rand() < dt * 1.1) this._spawn();
+    this._lively(dt);
     // remove critters that are now far too small to matter
-    this.critters = this.critters.filter((c) => c.gone || c.v >= f.power * 0.04 || c.kind === 'fly');
+    this.critters = this.critters.filter((c) => c.gone || c.rival || c.v >= f.power * 0.04 || c.kind === 'fly');
     return this.events;
   }
 
   _result(won, by) {
     const lost = this.maxHearts - this.hearts;
-    return { won, stars: won ? 1 + (lost <= 1 ? 1 : 0) + (lost === 0 ? 1 : 0) : 0, power: this.frog.power, eaten: this.eaten, drops: this.drops, by };
+    return { won, meals: { ...this.meals }, stars: won ? 1 + (lost <= 1 ? 1 : 0) + (lost === 0 ? 1 : 0) : 0, power: this.frog.power, eaten: this.eaten, drops: this.drops, by };
   }
 }
 

@@ -11,6 +11,7 @@ import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { bakeStatic } from '../../cozy_kit/merge_static.js';
 import { Pond, LEVELS, BOSS, KINDS, W, D, sizeOf, baseKind, normalizeSave } from './sim.js';
+import { polish } from '../../cozy_kit/polish.js';
 import { mat, basic, makeFrog, makeBully, makeSnake, makeHeron, makeFly, makePad, makeLotus, makeCattail, waterTexture } from './models.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
@@ -130,6 +131,7 @@ class Game {
     this.loading = h('div', { class: 'hf-loading' }, t('loading'));
     this.root.append(this.loading);
     this.renderer = new THREE.WebGLRenderer({ antialias: !this.quality.low, powerPreference: 'high-performance' });
+    polish(this.renderer, { exposure: 0.92, saturation: 1.04, glow: 0.18 });
     this.maxPR = Math.min(window.devicePixelRatio || 1, this.quality.low ? 1.25 : 1.6);
     this.pr = this.maxPR;
     this.renderer.setPixelRatio(this.pr);
@@ -480,6 +482,7 @@ class Game {
       barT: h('span'),
       leap: h('button', { class: 'hf-leap', 'aria-label': t('leap'), onclick: (e) => { e.stopPropagation(); this._leap(); } }, '🐸'),
       big: h('div', { class: 'hf-big' }, h('b'), h('span')),
+      board: h('div', { style: 'position:absolute;inset-inline-end:calc(var(--u)*2);top:calc(var(--u)*26);background:rgba(10,30,40,.55);color:#fff;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.2) calc(var(--u)*2.4);font-weight:900;font-size:calc(var(--u)*3.4);line-height:1.5;pointer-events:none;white-space:pre;text-align:start' }),
       boss: h('div', { class: 'hf-bossbar' }, '👑 ', h('span'), h('div', {}, h('i', { style: 'width:100%' }))),
     };
     this.hud.barWrap = h('div', { class: 'hf-bar' }, this.hud.bar, this.hud.barT);
@@ -489,6 +492,7 @@ class Game {
       h('button', { class: 'hf-round', style: this._tr(), 'aria-label': t('paused'), onclick: (e) => { e.stopPropagation(); this.pause(); } }, '❚❚'),
       h('div', { class: 'hf-goal' }, this.hud.hearts, this.hud.barWrap, h('span', { class: 'hf-frogicon' }, '🐸')),
       this.hud.boss,
+      this.hud.board,
       this.hud.leap,
       this.hud.big,
       this._hintEl(),
@@ -550,7 +554,9 @@ class Game {
         h('div', { class: 'hf-face' }, '🐸'),
         h('div', { class: 'hf-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= r.stars ? '' : 'off' }, '⭐'))),
         h('div', { class: 'hf-stats' }, h('span', {}, `🐸 ${num(r.power)}`), h('span', {}, `🪰 ${num(r.eaten)}`), h('span', {}, `💧 +${num(r.drops)}`)),
-        h('div', { class: 'hf-note', style: 'background:#e8f8e0' }, t('win')),
+        // what you ate (the «lunch report» of the classic eat-and-grow games)
+        h('div', { class: 'hf-note', style: 'background:#e8f8e0' }, t('lunch'), h('br'),
+          h('span', { style: 'font-size:calc(var(--u)*5.2);line-height:1.8' }, Object.entries(r.meals).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${{ fly: '🪰', mosquito: '🦟', beetle: '🐞', dragonfly: '🦋', fish: '🐟', snake: '🐍', frog: '🐸' }[k] ?? '🍴'} ×${num(n)}`).join('   '))),
         hasNext ? h('button', { class: 'hf-btn', onclick: () => this.startLevel(i + 1) }, t('next'), ' ▶') : h('button', { class: 'hf-btn', onclick: () => this.startLevel(i) }, '↻ ', t('retry')),
         h('button', { class: 'hf-btn brown', onclick: () => this.showMap() }, t('map')))
       : h('div', { class: 'hf-card' },
@@ -606,6 +612,9 @@ class Game {
         if (this.levelIndex === 0 && p.eaten === 6) this.hint(t('growTo', { n: num(p.level.evolve) }), 3);
         break;
       }
+      case 'gold': this.hint(t('gold'), 3); S.play('airsnap'); break;
+      case 'frenzy': this.hint(t('frenzy'), 3); this.sparkle.burst(f.x, 1, f.z, 30, 4, 0.9); this.voice.say('trick'); break;
+      case 'gulpRival': this.hint(t('gulpRival', { n: name(e.name) }), 2.5); this.sparkle.burst(f.x, 1, f.z, 24, 3.5, 0.8); break;
       case 'hop': if (Math.random() < 0.5) S.play('hop'); this._ripple(f.x, f.z, sizeOf(f.power) * 1.2); break;
       case 'leap': S.play('leap'); this._ripple(f.x, f.z, 1.5); break;
       case 'land': S.play('land'); this._ripple(f.x, f.z, 2.2); this.drops.burst(f.x, 0.2, f.z, 16, 3, 0.6); break;
@@ -854,7 +863,7 @@ class Game {
     this._ambient(dt, time);
     // camera: high and steep like the video; zooms out as the frog grows
     const zoom = 1 + Math.min(1.6, (R - 0.45) * 1.1);
-    const off = this.land ? new THREE.Vector3(0, 7 * zoom, 5.5 * zoom) : new THREE.Vector3(0, 8 * zoom, 5.5 * zoom); // close on the frog, like the video
+    const off = this.land ? new THREE.Vector3(0, 10 * zoom, 7.5 * zoom) : new THREE.Vector3(0, 13 * zoom, 8.5 * zoom); // far enough to see who is around
     const cx = Math.max(-W + 4, Math.min(W - 4, f.x));
     const cz = Math.max(-D + 4, Math.min(D - 2, f.z));
     this.camLook.lerp(new THREE.Vector3(cx, 0, cz - 1), Math.min(1, dt * 4));
@@ -879,7 +888,7 @@ class Game {
       rp.m.material.opacity = (1 - rp.t) * 0.6;
       if (rp.t > 1) rp.m.visible = false;
     }
-    if (this.pondIndex === 0 && Math.random() < dt * 3) this.mist.emit((Math.random() - 0.5) * W * 2, 0.6, (Math.random() - 0.5) * D * 2, 0.3, 0.05, 0, 6);
+    if (this.pondIndex === 0 && Math.random() < dt * 0.4) this.mist.emit((Math.random() - 0.5) * W * 2, 0.6, (Math.random() - 0.5) * D * 2, 0.3, 0.05, 0, 6);
     this.sparkle.update(dt, 1);
     this.drops.update(dt, -9);
     this.mist.update(dt);
@@ -899,6 +908,8 @@ class Game {
     if (hc.cd !== cd) { hc.cd = cd; this.hud.leap.style.setProperty('--cd', cd); }
     const drops = this.dropsAtStart + p.drops;
     if (this.dropEl && hc.drops !== drops) { hc.drops = drops; this.dropEl.textContent = num(drops); }
+    const board = p.board.map((e, i) => `${num(i + 1)}. ${e.you ? `⭐ ${t('you')}` : name(e.name)}  ${num(e.v)}`).join('\n');
+    if (hc.board !== board) { hc.board = board; this.hud.board.textContent = board; }
     // number tags over the frog and the critters (red = bigger)
     const used = new Set();
     const tag = (key, x, y, z, text, cls) => {
@@ -918,7 +929,7 @@ class Game {
       if (p.tongue && p.tongue.caught === c) continue;
       if (Math.hypot(c.x - f.x, c.z - f.z) > 16) continue;
       const big = c.v > f.power;
-      tag(c.id, c.x, (c.y || 0) + (c.kind === 'frog' ? sizeOf(c.v) * 2.4 : 0.8), c.z, num(c.v), big ? 'red' : '');
+      tag(c.id, c.x, (c.y || 0) + (c.kind === 'frog' ? sizeOf(c.v) * 2.4 : 0.8), c.z, c.rival ? `${name(c.rival)} ${num(c.v)}` : c.gold ? '⭐' : num(c.v), big ? 'red' : '');
     }
     if (p.boss && p.boss.hp > 0) tag('boss', p.boss.x, baseKind(p.boss.kind) === 'heron' ? 6 : 3.4, p.boss.z, `👑 ${num(p.boss.v)}`, 'red boss');
     for (const [k, e] of this.tags) if (!used.has(k)) { e.remove(); this.tags.delete(k); }

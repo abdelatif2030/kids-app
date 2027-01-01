@@ -24,7 +24,7 @@ fizz_runner.
 - [x] sky_jumper
 - [x] golden_tail
 - [x] fox_family
-- [ ] hungry_frog
+- [x] hungry_frog
 - [x] chomp_maze
 - [x] tomb_puzzle
 - [x] pin_puzzle

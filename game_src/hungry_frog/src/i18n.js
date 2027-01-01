@@ -42,6 +42,7 @@ const S = {
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
   leap: ['قفزة', 'Leap'],
+  lunch: ['أكلت النهارده:', 'You ate today:'], you: ['أنا', 'You'], gold: ['دبانة دهبية ظهرت! ⭐', 'A golden fly appeared! ⭐'], frenzy: ['لسان خارق! ⚡', 'Super tongue! ⚡'], gulpRival: ['بلعت {n}! 😋', 'You gulped {n}! 😋'],
 };
 
 let lang = 'ar';
