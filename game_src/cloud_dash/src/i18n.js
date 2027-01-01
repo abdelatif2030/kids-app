@@ -12,6 +12,7 @@ const S = {
   gaps: ['انط فوق الفجوات', 'Jump over the gaps'],
   spikes: ['انط فوق الأشواك', 'Jump the spikes'],
   wind: ['الريح هتزقك لجنب!', 'The wind will push you!'],
+  bolt: ['برق! ⚡ غيّر الحارة', 'Lightning! ⚡ Change lane'],
   wall: ['اجري على الحيطان! اسحب لبره', 'Run on the walls! Swipe outward'],
   perfect: ['هبوط تمام!', 'Perfect landing!'],
   shield: ['درع! 🛡️', 'Shield! 🛡️'],

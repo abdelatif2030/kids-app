@@ -29,7 +29,7 @@ fizz_runner.
 - [x] tomb_puzzle
 - [x] pin_puzzle
 - [ ] castaway_raft
-- [ ] cloud_dash
+- [x] cloud_dash
 - [ ] squad_shooter
 - [ ] archer_bridge
 - [ ] alien_sky

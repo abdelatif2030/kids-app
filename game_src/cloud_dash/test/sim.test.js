@@ -11,6 +11,11 @@ function bot(run, dt = 1 / 60, maxSec = 400) {
       if (it.z < run.z - 2) continue;
       if (it.z > run.z + look + 1) break;
       if (it.lane !== run.lane) continue;
+      if (it.type === 'bolt' && it.z - run.z > 0) {
+        const clear = (l) => !run.level.items.some((o) => o.type === 'bolt' && o.lane === l && Math.abs(o.z - it.z) < 2);
+        const dir = [-1, 1].find((k) => Math.abs(run.lane + k) <= 1 && clear(run.lane + k)) ?? [-1, 1].find((k) => Math.abs(run.lane + k) <= 1);
+        run.moveLane(dir); break;
+      }
       const d = it.z - run.z;
       if (['barrier', 'slime', 'spike'].includes(it.type) && d > 0 && d < look) run.jump();
       if ((it.type === 'gap' || it.type === 'crumble') && d > -0.6 && d < look * 0.55 + 0.3) run.jump();
@@ -22,8 +27,9 @@ function bot(run, dt = 1 / 60, maxSec = 400) {
   return run;
 }
 
-test('levels: ten, a calm start, a finish gate, hazards only from the levels that introduce them', () => {
-  assert.equal(LEVELS, 10);
+test('levels: twelve, a calm start, a finish gate, hazards only from the levels that introduce them', () => {
+  assert.equal(LEVELS, 12);
+  assert.ok(generateLevel(5, 3).items.some((i) => i.type === 'bolt') && !generateLevel(2, 3).items.some((i) => i.type === 'bolt'));
   const l1 = generateLevel(1, 5);
   assert.ok(l1.items.some((i) => i.type === 'barrier') && !l1.items.some((i) => ['slime', 'bar', 'gap', 'crumble', 'spike', 'wind'].includes(i.type)));
   assert.ok(l1.items.filter((i) => i.type === 'coin').length > 30);
@@ -124,9 +130,9 @@ test('Phase 2E palettes: palette index always matches the sky name shown (runs 1
     assert.equal(skyOf(n), SKIES[n - 1], `run ${n} name`);
   }
   // endless / out-of-range runs clamp the palette exactly like the name
-  assert.equal(paletteOf(11), PALETTES[LEVELS - 1]);
-  assert.equal(paletteOf(99), paletteOf(10));
-  assert.equal(skyOf(99).en, 'Aswan Sky');
+  assert.equal(paletteOf(13), PALETTES[LEVELS - 1]);
+  assert.equal(paletteOf(99), paletteOf(12));
+  assert.equal(skyOf(99).en, 'White Desert Night');
   assert.equal(paletteOf(0), PALETTES[0]);
   assert.equal(paletteOf(-3), paletteOf(1));
 });
@@ -143,10 +149,10 @@ test('Dash Over Egypt anchor: ten named Egyptian skies, specs unchanged', () => 
   assert.equal(SKIES.length, LEVELS);
   assert.equal(skyOf(1).en, 'Cairo Sky');
   assert.equal(skyOf(10).en, 'Aswan Sky');
-  assert.equal(skyOf(99).en, 'Aswan Sky'); // clamps
+  assert.equal(skyOf(99).en, 'White Desert Night'); // clamps
   assert.ok(SKIES.every((s) => s.ar && s.en));
-  assert.equal(levelSpec(1).length, 520);
-  assert.equal(levelSpec(10).length, 520 + 90 * 9);
+  assert.equal(levelSpec(1).length, 1200);
+  assert.equal(levelSpec(12).length, 1200 + 150 * 11);
 });
 
 test('2026-12-18 easy aid: the youngest get a calm start twice as long (nothing in the first 60 m)', () => {

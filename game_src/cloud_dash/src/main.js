@@ -485,6 +485,13 @@ class Game {
     } else if (it.type === 'barrier') {
       const b = new THREE.Mesh(this.geo.box, m.stripe); b.scale.set(1.85, 0.8, 0.55); b.position.y = 0.4; g.add(b);
       for (const sx of [-1, 1]) { const f = new THREE.Mesh(this.geo.box, m.white); f.scale.set(0.12, 0.8, 0.5); f.position.set(sx * 0.8, 0.4, 0); g.add(f); }
+    } else if (it.type === 'bolt') {
+      // a zig-zag of lightning under a dark cloud, with a warning ring on the tile
+      const yellow = new THREE.MeshBasicMaterial({ color: 0xffe23a });
+      for (let k = 0; k < 4; k++) { const b = new THREE.Mesh(this.geo.box, yellow); b.scale.set(0.2, 0.95, 0.2); b.position.set(k % 2 ? 0.22 : -0.22, 0.45 + k * 0.72, 0); b.rotation.z = k % 2 ? 0.6 : -0.6; g.add(b); }
+      const dark = new THREE.MeshBasicMaterial({ color: 0x4a4a72 });
+      for (const [x, y, s] of [[0, 3.4, 0.45], [-0.35, 3.3, 0.32], [0.35, 3.3, 0.32]]) { const c = new THREE.Mesh(this.geo.sphere, dark); c.scale.setScalar(s); c.position.set(x, y, 0); g.add(c); }
+      const ring = new THREE.Mesh(this.geo.box, new THREE.MeshBasicMaterial({ color: 0xff5a3a, transparent: true, opacity: 0.75 })); ring.scale.set(1.8, 0.05, 1.8); ring.position.y = 0.06; g.add(ring);
     } else if (it.type === 'slime') {
       const b = new THREE.Mesh(this.geo.sphere, m.slime); b.scale.set(0.62, 0.8, 0.55); b.position.y = 0.7; g.add(b); g.userData.blob = b;
       for (const sx of [-1, 1]) { const e = new THREE.Mesh(this.geo.sphere, m.white); e.scale.setScalar(0.16); e.position.set(sx * 0.2, 0.95, -0.42); g.add(e); const p = new THREE.Mesh(this.geo.sphere, m.black); p.scale.setScalar(0.08); p.position.set(sx * 0.2, 0.95, -0.55); g.add(p); }
@@ -849,6 +856,7 @@ class Game {
         if (nxt.type === 'barrier' && this.n === 1) { this._say(t('tutUp'), 2); this._showHand(0, -10); }
         else if (nxt.type === 'bar') { this._say(t('tutDown'), 2); this._showHand(0, 10); }
         else if (nxt.type === 'gap' || nxt.type === 'crumble') this._say(t('gaps'), 1.8);
+        else if (nxt.type === 'bolt') { this._say(t('bolt'), 2); this.sound.play('wind'); }
         else if (nxt.type === 'wind') { this._say(t('wind'), 1.8); this.sound.play('wind'); }
       }
     }
@@ -872,7 +880,7 @@ class Game {
         this.squashT = 1; // G5: landing squash + a dust bloom at the feet
         this._spawnDust();
         if (this.jumpFrom != null) {
-          const passed = r.level.items.some((i) => ['barrier', 'slime', 'spike', 'gap', 'crumble'].includes(i.type) && i.lane === r.lane && i.z > this.jumpFrom - 0.5 && i.z < r.z + 0.5);
+          const passed = r.level.items.some((i) => ['barrier', 'slime', 'spike', 'gap', 'crumble', 'bolt'].includes(i.type) && i.lane === r.lane && i.z > this.jumpFrom - 0.5 && i.z < r.z + 0.5);
           if (passed && r.time - this.lastLandSay > 4) { this.lastLandSay = r.time; this._say(t('perfect'), 1.2, true); this.sound.play('perfect'); this.voice.say('trick'); }
           this.jumpFrom = null;
         }
@@ -1067,6 +1075,7 @@ class Game {
         else { const k = 1.5 + Math.sin(time * 4) * 0.12; ud.sprite.scale.set(k, k, 1); ud.sprite.position.y = 1.2 + Math.sin(time * 3 + i) * 0.1; }
       }
       if (it.type === 'slime') { const k = 1 + Math.sin(time * 5 + i) * 0.07; ud.blob.scale.set(0.62 * (2 - k), 0.8 * k, 0.55 * (2 - k)); }
+      if (it.type === 'bolt') { const on = Math.floor(time * 9 + i) % 3 !== 0; for (let k = 0; k < 4; k++) o.children[k].visible = on; }
       if (it.type === 'wind') o.children.forEach((c, k) => { if (c.geometry && c.geometry.type === 'TorusGeometry') c.rotation.z = time * (2 + k); });
       if (it.type === 'crumble') {
         const open = r.opened.has(i);

@@ -11,7 +11,7 @@ export function rng(seed) {
 export const LANE_W = 2.2;
 export const JUMP_V = 9.2;
 export const GRAVITY = 24;
-export const LEVELS = 10;
+export const LEVELS = 12;
 
 // Dash Over Egypt: every level runs under a named Egyptian sky (display only —
 // specs, generation and saves are unchanged).
@@ -26,6 +26,8 @@ export const SKIES = [
   { ar: 'واحات الصحراء الغربية', en: 'Western Desert Oases' },
   { ar: 'سماء الأقصر', en: 'Luxor Sky' },
   { ar: 'سماء أسوان', en: 'Aswan Sky' },
+  { ar: 'سماء الفيوم', en: 'Fayoum Sky' },
+  { ar: 'ليل الصحرا البيضا', en: 'White Desert Night' },
 ];
 export const skyIndexOf = (n) => Math.max(0, Math.min(SKIES.length - 1, n - 1));
 export const skyOf = (n) => SKIES[skyIndexOf(n)];
@@ -92,6 +94,16 @@ export const PALETTES = [
     hemiSky: '#ecf6ff', hemiGround: '#d2948b', hemiInt: 1.25,
     sun: '#ffe9cf', sunInt: 1.25, cloud: '#ffe9e3', tint: '#d4e8f7', ground: '#ffe9e2',
   },
+  { // 11 Fayoum — lake green under a lilac evening
+    top: '#7a6ac8', mid: '#a8c4d8', bottom: '#dcf2c8', fog: '#b4cccc',
+    hemiSky: '#f0eaff', hemiGround: '#8fb49a', hemiInt: 1.25,
+    sun: '#ffe2c0', sunInt: 1.2, cloud: '#efeaff', tint: '#ddd6f6', ground: '#eefbe4',
+  },
+  { // 12 White Desert — deep blue night over pale rock
+    top: '#233a78', mid: '#5a72b0', bottom: '#d8dcf0', fog: '#8494c4',
+    hemiSky: '#dfe6ff', hemiGround: '#9aa2c8', hemiInt: 1.25,
+    sun: '#dfe8ff', sunInt: 1.1, cloud: '#dfe4fa', tint: '#b8c2ee', ground: '#eef0ff',
+  },
 ];
 export const paletteOf = (n) => PALETTES[skyIndexOf(n)];
 
@@ -100,7 +112,8 @@ export function levelSpec(n, easy = false) {
   const f = (k) => n >= k;
   return {
     n,
-    length: 520 + 90 * (n - 1), // about a minute to a minute and a half of running
+    length: 1200 + 150 * (n - 1), // about two to three minutes of running
+    bolt: f(3), // lightning over the last stretch
     speed: (8.5 + 0.75 * (n - 1)) * (easy ? 0.8 : 1),
     density: Math.min(0.85, 0.34 + 0.055 * n) * (easy ? 0.7 : 1),
     barrier: true, slime: f(2), bar: f(2), gap: f(3), spike: f(4), wind: f(5), wall: f(6),
@@ -139,6 +152,16 @@ export function generateLevel(n, seed, easy = false) {
       z += len + 10;
       continue;
     }
+    // the storm cloud waits over the last stretch and throws lightning: change lane!
+    if (!inWall && spec.bolt && z > finishZ * 0.76 && r() < 0.5) {
+      const lanes = [-1, 0, 1];
+      const safe = pick(lanes);
+      const hit = lanes.filter((l) => l !== safe);
+      for (const l of r() < 0.4 && n >= 7 ? hit : [pick(hit)]) items.push({ type: 'bolt', lane: l, z });
+      for (let k = 0; k < 4; k++) items.push({ type: 'coin', lane: safe, z: z - 3 + k * 2.2 });
+      z += 16 + Math.floor(r() * 6);
+      continue;
+    }
     if (r() < spec.density) {
       // an obstacle row: a hazard in one or two lanes; at least one lane stays free (a "bar" or "gap" in every lane would still be passable by sliding / jumping)
       const kind = pick(kinds);
@@ -174,7 +197,7 @@ export function generateLevel(n, seed, easy = false) {
   return { spec, finishZ, items, walls };
 }
 
-const HAZARDS = { barrier: 0.9, slime: 1.1, spike: 0.6 };
+const HAZARDS = { barrier: 0.9, slime: 1.1, spike: 0.6, bolt: 9 };
 
 /** One run: the kid's state and every step. */
 export class Run {
