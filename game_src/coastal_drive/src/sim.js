@@ -1,71 +1,135 @@
-// «سباق الطريق الساحلي» — the rules with no drawing. A sports car speeds along a busy four-lane coastal highway (no
-// brakes): steer between the lanes, pass close to cars, vans and trucks for near misses, chain them for a combo
-// multiplier, collect coins, and fire the nitro for a burst of speed. A crash costs a heart and slows the car down;
-// the cars only bump, nobody is hurt. A level is won by reaching its distance with enough near misses.
-// Twelve levels in four worlds (Azure Coast, Nubian Nile, Red Canyon, Neon City), a garage with four cars and three upgrades.
-// Distances are metres along the road (s); x is across the road. Deterministic with a seed for the robot tests.
+// «سباق الطريق الساحلي» is a road trip, not a race: a little camper van drives along a winding road, the child steers,
+// brakes to pick friends up and deliver things, photographs what goes by, waits for animals, crosses on a ferry and
+// looks after the luggage on the roof. Nothing can be lost: a missed friend waits further on, and every road ends.
+// No drawing here. Distances are metres along the road (s), x is across it. Deterministic, for the robot tests.
 
-export const LANE_W = 3.4;
-export const LANES = [-1.5, -0.5, 0.5, 1.5].map((k) => k * LANE_W);
-export const X_MAX = 6.0; // the car's centre stays on the road
-const CAR_LEN = 4.4;
-const CAR_WID = 1.9;
+export const ROAD_HALF = 5.2;
+export const X_MAX = 8.2; // the bays beside the road
+export const COUNTDOWN = 3.2;
+export const BRAKE = 12; // m/s²
+export const FERRY_LEN = 90; // metres of water a ferry carries the van over
+const FERRY_TIME = 22;
+const DWELL = 2.6;
+export const ZONE_BEFORE = 16;
+export const ZONE_AFTER = 8;
 
-export const KINDS = {
-  sedan: { len: 4.4, wid: 1.85 },
-  hatch: { len: 3.9, wid: 1.8 },
-  van: { len: 5.0, wid: 2.0 },
-  pickup: { len: 5.2, wid: 2.0 },
-  truck: { len: 7.6, wid: 2.4 },
-};
-
-/** Four cars in the garage (like the video: Striker, Arrow GT, Nightfall, and a fourth). Speeds in m/s. */
+/** The four vans (the old save's car ids are kept, so a child keeps what was bought). */
 export const CARS = [
-  { id: 'striker', ar: 'سترايكر', en: 'Striker', price: 0, top: 44.5, accel: 0.55, handling: 0.72, nitro: 0.5 },
-  { id: 'arrow', ar: 'آرو جي تي', en: 'Arrow GT', price: 400, top: 47.3, accel: 0.62, handling: 0.82, nitro: 0.55 },
-  { id: 'nightfall', ar: 'نايتفول', en: 'Nightfall', price: 900, top: 50, accel: 0.7, handling: 0.78, nitro: 0.62 },
-  { id: 'volt', ar: 'فولت', en: 'Volt', price: 1500, top: 52.8, accel: 0.8, handling: 0.88, nitro: 0.75 },
+  { id: 'striker', ar: 'عباد الشمس', en: 'Sunflower', price: 0, speed: 15.5, body: 0xf6a81c, top: 0xfff4da },
+  { id: 'arrow', ar: 'موجة البحر', en: 'Sea Wave', price: 400, speed: 16, body: 0x12a3b4, top: 0xfff7e8 },
+  { id: 'nightfall', ar: 'التوتة', en: 'Mulberry', price: 900, speed: 16.4, body: 0x8a3fb0, top: 0xffe6f2 },
+  { id: 'volt', ar: 'البطيخة', en: 'Watermelon', price: 1500, speed: 16.8, body: 0xe8455a, top: 0xd8f2c8 },
 ];
 export const carOf = (id) => CARS.find((c) => c.id === id) || CARS[0];
 
 export const UPGRADES = [
-  { id: 'engine', icon: '⚙', ar: 'المحرك', en: 'Engine', sub: ['سرعة وتسارع أعلى', 'Top speed and acceleration'] },
-  { id: 'nitro', icon: '⚡', ar: 'النيترو', en: 'Nitro', sub: ['أطول وأقوى', 'Longer, stronger boost'] },
-  { id: 'armor', icon: '🛡', ar: 'الدرع', en: 'Armor', sub: ['خبطات أخف، المستوى ٣: +قلب', 'Softer crashes, LV 3: +1 heart'] },
+  { id: 'engine', icon: '⚙️', ar: 'المحرك', en: 'Engine', sub: ['مشوار أسرع شوية', 'A slightly quicker trip'] },
+  { id: 'nitro', icon: '📷', ar: 'الكاميرا', en: 'Camera', sub: ['تصوّر من بعيد', 'Photos from farther away'] },
+  { id: 'armor', icon: '🪢', ar: 'حبل الشنط', en: 'Luggage straps', sub: ['الشنط تثبت في المطبات', 'Bags stay on over bumps'] },
 ];
 export const MAX_UP = 3;
 export const upCost = (lvl) => 80 * (lvl + 1);
 
-/** Four worlds. km to reach, near misses needed, coin reward, traffic density.
- * `pano` (levels 7-12 only): the 1-based painted-backdrop file this level reuses. Backdrops ship per level
- * (art/pano1..6.webp for levels 1-6), so a later level reuses the pano of an earlier level in the same world
- * instead of pointing at a file that does not exist. Levels 1-6 have no `pano` field: theirs is their own id. */
+/** The friends (our own characters; Fanko the fennec is at the wheel). */
+export const FRIENDS = {
+  turtle: { ar: 'تونة', en: 'Toona', icon: '🐢' },
+  duck: { ar: 'بطوطة', en: 'Battouta', icon: '🦆' },
+  goat: { ar: 'ميزو', en: 'Mizo', icon: '🐐' },
+  cat: { ar: 'مشمشة', en: 'Mishmisha', icon: '🐱' },
+  hedgehog: { ar: 'شوكو', en: 'Shoko', icon: '🦔' },
+  frog: { ar: 'نطاط', en: 'Natat', icon: '🐸' },
+  rabbit: { ar: 'بندق', en: 'Bondoq', icon: '🐰' },
+  parrot: { ar: 'كوكو', en: 'Koko', icon: '🦜' },
+};
+
+export const SUBJECTS = {
+  dolphin: { ar: 'دولفين بينط', en: 'Leaping dolphin', icon: '🐬' },
+  lighthouse: { ar: 'الفنار', en: 'Lighthouse', icon: '🗼' },
+  sailboat: { ar: 'مركب شراعي', en: 'Sailboat', icon: '⛵' },
+  kite: { ar: 'طيارة ورق', en: 'Kite', icon: '🪁' },
+  castle: { ar: 'قلعة رمل', en: 'Sand castle', icon: '🏰' },
+  fort: { ar: 'قلعة الطين', en: 'Mud-brick fort', icon: '🛖' },
+  oasis: { ar: 'نخل البحيرة', en: 'Lake palms', icon: '🏝️' },
+  flamingo: { ar: 'فلامنجو', en: 'Flamingos', icon: '🦩' },
+  waterwheel: { ar: 'الساقية', en: 'Water wheel', icon: '🎡' },
+  moon: { ar: 'القمر الكبير', en: 'Giant moon', icon: '🌕' },
+  camel: { ar: 'جمل مبتسم', en: 'Smiling camel', icon: '🐫' },
+  felucca: { ar: 'فلوكة النيل', en: 'Nile felucca', icon: '🛶' },
+  balloon: { ar: 'منطاد ملوّن', en: 'Hot-air balloon', icon: '🎈' },
+};
+
 export const WORLDS = [
-  { id: 'azure', ar: 'الساحل الأزرق', en: 'Azure Coast' },
-  { id: 'nile', ar: 'نيل النوبة', en: 'Nubian Nile' },
-  { id: 'canyon', ar: 'الوادي الأحمر', en: 'Red Canyon' },
-  { id: 'neon', ar: 'مدينة النيون', en: 'Neon City' },
+  { id: 'azure', ar: 'الساحل الأزرق', en: 'Blue coast' },
+  { id: 'land', ar: 'الواحات والريف', en: 'Oases and fields' },
+  { id: 'night', ar: 'الليل والمطر', en: 'Night and rain' },
+  { id: 'south', ar: 'النيل والبحر الأحمر', en: 'Nile and Red Sea' },
 ];
+
+/** Every road: its length, its places, and what makes it play differently. curve/hill: how much it winds and rises. */
 export const LEVELS = [
-  { id: 1, world: 'azure', ar: 'واحة سيوة', en: 'Siwa Oasis', km: 2.6, near: 12, reward: 300, density: 1.0, swerve: 0 },
-  { id: 2, world: 'azure', ar: 'لاجون دهب', en: 'Dahab Lagoon', km: 3.0, near: 15, reward: 350, density: 1.08, swerve: 0.15 },
-  { id: 3, world: 'nile', ar: 'نوبة أسوان', en: 'Nubian Aswan', km: 3.2, near: 16, reward: 450, density: 1.12, swerve: 0.2 },
-  { id: 4, world: 'canyon', ar: 'جبل موسى', en: 'Mount Sinai', km: 3.6, near: 18, reward: 500, density: 1.16, swerve: 0.25 },
-  { id: 5, world: 'azure', ar: 'شاطئ مطروح', en: 'Matrouh Beach', km: 3.8, near: 20, reward: 600, density: 1.2, swerve: 0.25 },
-  { id: 6, world: 'neon', ar: 'العلمين الجديدة', en: 'New Alamein', km: 4.2, near: 24, reward: 750, density: 1.25, swerve: 0.3 },
-  // Phase 2F: the long coastal tour continues — real Egyptian sea places only, curves rising gently from level 6.
-  { id: 7, world: 'azure', ar: 'كورنيش الإسكندرية', en: 'Alexandria Corniche', km: 4.4, near: 26, reward: 850, density: 1.26, swerve: 0.31, pano: 1 },
-  { id: 8, world: 'azure', ar: 'رأس البر', en: 'Ras El Bar', km: 4.6, near: 27, reward: 900, density: 1.27, swerve: 0.31, pano: 2 },
-  { id: 9, world: 'azure', ar: 'مارينا الغردقة', en: 'Hurghada Marina', km: 4.7, near: 28, reward: 1000, density: 1.28, swerve: 0.32, pano: 5 },
-  { id: 10, world: 'canyon', ar: 'شرم الشيخ', en: 'Sharm El Sheikh', km: 4.9, near: 30, reward: 1100, density: 1.29, swerve: 0.32, pano: 4 },
-  { id: 11, world: 'neon', ar: 'كورنيش بورسعيد', en: 'Port Said Corniche', km: 5.0, near: 32, reward: 1250, density: 1.3, swerve: 0.33, pano: 6 },
-  { id: 12, world: 'canyon', ar: 'مرتفعات طابا', en: 'Taba Heights', km: 5.2, near: 34, reward: 1500, density: 1.31, swerve: 0.34, pano: 4 },
+  {
+    id: 1, world: 'azure', theme: 'alex', icon: '🏙️', ar: 'كورنيش الإسكندرية', en: 'Alexandria Corniche', len: 2300, curve: 1.0, hill: 0.5, reward: 300,
+    hint: ['قف عند كل صاحب وخده معاك', 'Stop beside each friend and take them along'],
+    friends: ['turtle', 'duck', 'cat', 'rabbit'], photos: ['lighthouse', 'sailboat'], greets: 3,
+  },
+  {
+    id: 2, world: 'azure', theme: 'rasbar', icon: '🍦', ar: 'رأس البر', en: 'Ras El Bar', len: 2300, curve: 1.2, hill: 0.4, reward: 350,
+    hint: ['وصّل الآيس كريم قبل ما يسيح!', 'Deliver the ice cream before it melts!'],
+    deliver: { icon: '🍦', n: 5, melt: 48 }, cross: ['duck', 'duck'], photos: ['sailboat'], greets: 2,
+  },
+  {
+    id: 3, world: 'azure', theme: 'matrouh', icon: '📸', ar: 'شاطئ مطروح', en: 'Matrouh Beach', len: 2550, curve: 1.3, hill: 1.0, reward: 450,
+    hint: ['رحلة تصوير: دوس 📷 لما المنظر يقرّب', 'Photo trip: tap 📷 when the view comes close'],
+    photos: ['dolphin', 'kite', 'castle', 'dolphin', 'sailboat', 'balloon'], friends: ['frog', 'hedgehog'], cross: ['turtle'],
+  },
+  {
+    id: 4, world: 'land', theme: 'siwa', icon: '🐪', ar: 'واحة سيوة', en: 'Siwa Oasis', len: 2350, curve: 1.0, hill: 1.5, reward: 500,
+    hint: ['امشي على أثر العجل، الرمل الناعم بيبطّأ', 'Follow the tyre tracks: soft sand is slow'],
+    deliver: { icon: '🌴', n: 4 }, sand: 9, cross: ['camel', 'camel'], photos: ['fort', 'oasis'],
+  },
+  {
+    id: 5, world: 'azure', theme: 'portsaid', icon: '⛴️', ar: 'معدية بورسعيد', en: 'Port Said Ferry', len: 2200, curve: 0.8, hill: 0.3, reward: 600,
+    hint: ['على المعدية: دوس على النوارس تأكّلها', 'On the ferry: tap the gulls to feed them'],
+    ferry: 2, friends: ['parrot', 'goat', 'duck'], photos: ['lighthouse', 'sailboat'],
+  },
+  {
+    id: 6, world: 'land', theme: 'tunis', icon: '🏺', ar: 'قرية تونس بالفيوم', en: 'Tunis Village, Fayoum', len: 2250, curve: 1.4, hill: 1.2, reward: 700,
+    hint: ['الفخار بيتكسر: هدّي قبل المطب', 'Pots are fragile: slow down before each bump'],
+    cargo: { icon: '🏺', n: 6 }, bumps: 9, deliver: { icon: '🏺', n: 3 }, cross: ['goat', 'duck'], photos: ['flamingo', 'waterwheel'],
+  },
+  {
+    id: 7, world: 'azure', theme: 'dahab', icon: '🪁', ar: 'رياح دهب', en: 'Windy Dahab', len: 2500, curve: 1.6, hill: 1.3, reward: 800,
+    hint: ['الهوا بيزق العربية: ظبّط الدركسيون', 'The wind pushes the van: keep steering'],
+    wind: 1, photos: ['kite', 'camel', 'kite', 'dolphin'], friends: ['turtle', 'frog', 'rabbit'], holes: 7,
+  },
+  {
+    id: 8, world: 'night', theme: 'sinai', icon: '🌙', ar: 'ليل سانت كاترين', en: 'Saint Catherine Night', len: 2300, curve: 1.5, hill: 2.0, reward: 900,
+    hint: ['الصحاب مستنيين بالفوانيس في الضلمة', 'Your friends wait with lanterns in the dark'],
+    friends: ['goat', 'hedgehog', 'cat', 'parrot'], cross: ['camel', 'goat'], photos: ['moon', 'camel'], holes: 5,
+  },
+  {
+    id: 9, world: 'night', theme: 'damietta', icon: '🌧️', ar: 'مطر دمياط', en: 'Rainy Damietta', len: 2250, curve: 1.3, hill: 0.4, reward: 1000,
+    hint: ['الأرض مبلولة: لف بالراحة ووصّل الكراسي', 'Wet road: steer gently and deliver the chairs'],
+    rain: 1, cargo: { icon: '🪑', n: 5 }, deliver: { icon: '🪑', n: 5 }, bumps: 4, holes: 6, cross: ['duck', 'duck', 'duck'],
+  },
+  {
+    id: 10, world: 'south', theme: 'aswan', icon: '📯', ar: 'قرى النوبة', en: 'Nubian Villages', len: 2500, curve: 1.2, hill: 0.9, reward: 1100,
+    hint: ['سلّم على أهل القرية بالكلاكس 📯', 'Honk 📯 to greet the villagers'],
+    greets: 10, deliver: { icon: '🌶️', n: 3 }, cross: ['goat', 'camel'], photos: ['felucca', 'balloon', 'felucca'],
+  },
+  {
+    id: 11, world: 'south', theme: 'hurghada', icon: '🌉', ar: 'أنفاق الغردقة', en: 'Hurghada Tunnels', len: 2500, curve: 1.5, hill: 1.6, reward: 1250,
+    hint: ['أنفاق، وكوبري بيتفتح للمراكب', 'Tunnels, and a bridge that opens for boats'],
+    tunnels: 3, bridges: 2, friends: ['duck', 'frog', 'turtle'], photos: ['dolphin', 'sailboat', 'dolphin'], holes: 4,
+  },
+  {
+    id: 12, world: 'south', theme: 'taba', icon: '🎆', ar: 'حفلة طابا', en: 'Taba Party', len: 2650, curve: 1.6, hill: 1.8, reward: 1500,
+    hint: ['لمّ كل الصحاب للحفلة من غير ما الكيكة تقع', 'Bring every friend to the party, and keep the cake on'],
+    friends: ['turtle', 'duck', 'goat', 'cat', 'rabbit', 'parrot'], cargo: { icon: '🎂', n: 4 }, bumps: 5, cross: ['camel'], photos: ['balloon', 'moon'], ferry: 1, greets: 3,
+  },
 ];
 
-export const COUNTDOWN = 3.4;
-const NITRO_MIN = 0.3;
-
-function rng(seed) {
+export function rng(seed) {
   let s = seed >>> 0 || 1;
   return () => {
     s ^= s << 13; s >>>= 0;
@@ -75,108 +139,189 @@ function rng(seed) {
   };
 }
 
-export class Race {
+/** The winding road: where its middle is across (x), how high (y) and how it bends at a distance s. */
+export function roadShape(level) {
+  const a = level.curve;
+  const h = level.hill;
+  const k = level.id * 1.7;
+  const ease = (s) => Math.min(1, Math.max(0, (s - 40) / 160)); // every road starts straight
+  return {
+    x: (s) => ease(s) * a * (13 * Math.sin(s / 92 + k) + 6 * Math.sin(s / 41 + k * 2)),
+    y: (s) => ease(s) * h * (2.4 * (1 - Math.cos(s / 118 + k)) + 0.8 * (1 - Math.cos(s / 47 + k))),
+    bend: (s) => ease(s) * a * (-13 * Math.sin(s / 92 + k) / (92 * 92) - 6 * Math.sin(s / 41 + k * 2) / (41 * 41)),
+  };
+}
+
+/** Puts everything a level holds along its road, with room between them. */
+export function layout(level) {
+  const r = rng(level.id * 977 + 13);
+  const out = { stops: [], crossings: [], photos: [], bumps: [], holes: [], sand: [], greets: [], ferries: [], bridges: [], tunnels: [], coins: [] };
+  // the big things share evenly spaced places, mixed so a level does not repeat itself
+  const big = [];
+  for (const who of level.friends || []) big.push({ t: 'friend', who });
+  for (let i = 0; i < (level.deliver?.n || 0); i++) big.push({ t: 'deliver', icon: level.deliver.icon });
+  for (const kind of level.cross || []) big.push({ t: 'cross', kind });
+  for (let i = 0; i < (level.ferry || 0); i++) big.push({ t: 'ferry' });
+  for (let i = 0; i < (level.bridges || 0); i++) big.push({ t: 'bridge' });
+  for (let i = big.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [big[i], big[j]] = [big[j], big[i]]; }
+  // a ferry is never first or last: the child learns the van before it
+  for (let i = 0; i < big.length; i++) {
+    if (big[i].t === 'ferry' && (i === 0 || i === big.length - 1)) { const j = i === 0 ? 1 : big.length - 2; [big[i], big[j]] = [big[j], big[i]]; }
+  }
+  const first = 170;
+  const last = level.len - 260;
+  const step = (last - first) / Math.max(1, big.length - 1);
+  const busy = []; // [from, to]
+  big.forEach((b, i) => {
+    const s = Math.round(first + i * step + (r() - 0.5) * Math.min(24, step * 0.2));
+    const side = r() < 0.5 ? -1 : 1;
+    if (b.t === 'friend' || b.t === 'deliver') { out.stops.push({ s, side, kind: b.t, who: b.who, icon: b.icon }); busy.push([s - 45, s + 20]); }
+    else if (b.t === 'cross') { out.crossings.push({ s, kind: b.kind, from: side }); busy.push([s - 30, s + 15]); }
+    else if (b.t === 'ferry') { out.ferries.push({ s }); busy.push([s - 50, s + FERRY_LEN + 30]); }
+    else { out.bridges.push({ s }); busy.push([s - 40, s + 25]); }
+  });
+  const free = (s, pad) => !busy.some(([a, b]) => s > a - pad && s < b + pad);
+  /** n things spread over the road, each moved on until its place is free */
+  const spread = (n, pad, make, phase = 0.5) => {
+    for (let i = 0; i < n; i++) {
+      let s = 120 + ((i + phase) / n) * (level.len - 300);
+      let tries = 0;
+      while (!free(s, pad) && tries++ < 60) s += 11;
+      if (free(s, pad) && s < level.len - 100) { make(Math.round(s), i); busy.push([s - pad, s + pad]); }
+    }
+  };
+  (level.photos || []).forEach((subject, i) => {
+    let s = 220 + ((i + 0.4) / level.photos.length) * (level.len - 420);
+    let tries = 0;
+    while (!free(s - 20, 6) && tries++ < 60) s += 13;
+    s = Math.min(s, level.len - 60);
+    out.photos.push({ s: Math.round(s), subject, side: r() < 0.5 ? -1 : 1 });
+    busy.push([s - 30, s + 10]);
+  });
+  if (level.bumps) spread(level.bumps, 22, (s) => out.bumps.push({ s }), 0.3);
+  if (level.holes) spread(level.holes, 16, (s) => out.holes.push({ s, x: (r() < 0.5 ? -1 : 1) * (1.2 + r() * 2.4) }), 0.65);
+  if (level.greets) spread(level.greets, 10, (s, i) => out.greets.push({ s, side: i % 2 ? 1 : -1 }), 0.55);
+  for (let i = 0; i < (level.sand || 0); i++) out.sand.push({ s: Math.round(200 + (i / level.sand) * (level.len - 420)), len: 55, x: Math.round((r() * 6 - 3) * 10) / 10 });
+  for (let i = 0; i < (level.tunnels || 0); i++) out.tunnels.push({ s: Math.round(320 + (i / level.tunnels) * (level.len - 520)), len: 110 });
+  // coins: gentle rows that snake over the road
+  for (let s = 100; s < level.len - 80; s += 78 + Math.floor(r() * 50)) {
+    const x = (r() * 2 - 1) * 3.4;
+    const dx = (r() * 2 - 1) * 0.5;
+    for (let i = 0; i < 5; i++) {
+      const cs = s + i * 5;
+      if (out.ferries.some((f) => cs > f.s - 6 && cs < f.s + FERRY_LEN + 6)) continue;
+      out.coins.push({ s: cs, x: Math.max(-4.4, Math.min(4.4, x + dx * i)), taken: false });
+    }
+  }
+  return out;
+}
+
+const CROSS_TIME = { duck: 4.2, goat: 3.8, camel: 5.2, turtle: 6 };
+
+export class Trip {
   /** opts: { level (0..11), car, up: {engine, nitro, armor}, easy, seed } */
   constructor(opts = {}) {
     this.levelIndex = Math.max(0, Math.min(LEVELS.length - 1, opts.level ?? 0));
-    this.level = LEVELS[this.levelIndex];
+    const lv = (this.level = LEVELS[this.levelIndex]);
     this.easy = !!opts.easy;
     this.car = carOf(opts.car);
     this.up = { engine: 0, nitro: 0, armor: 0, ...(opts.up || {}) };
     this.rand = rng(opts.seed ?? 5);
-    this.need = this.easy ? Math.ceil(this.level.near * 0.5) : this.level.near;
-    this.goal = this.level.km * 1000;
-    this.top = this.car.top * (1 + this.up.engine * 0.04) * (this.easy ? 0.9 : 1);
-    this.accel = 6 + this.car.accel * 8 + this.up.engine * 1.2;
-    this.steerRate = 8 + this.car.handling * 8;
-    this.nitroTime = 2.6 * (1 + this.up.nitro * 0.2) * (0.8 + this.car.nitro * 0.4);
-    this.nitroBoost = 1.3 + this.up.nitro * 0.04;
-    this.hearts = 3 + (this.up.armor >= 3 ? 1 : 0) + (this.easy ? 1 : 0);
-    this.maxHearts = this.hearts;
-    this.crashKeep = 0.45 + this.up.armor * 0.08; // how much speed is kept after a bump
-    this.p = { x: LANES[1], tx: LANES[1], s: 0, speed: 0, vx: 0 };
-    this.traffic = [];
-    this.coinsOnRoad = [];
-    this.nextId = 1;
-    this.spawnS = 60;
-    this.coinS = 90;
-    this.state = 'count'; // count -> race -> done | wrecked
+    this.road = roadShape(lv);
+    const L = layout(lv);
+    this.stops = L.stops.map((st, i) => ({ ...st, id: i, done: false, missed: 0 }));
+    this.crossings = L.crossings.map((c, i) => ({ ...c, id: i, t: 0, started: false, done: false, honked: false, slowed: false, waited: false }));
+    this.photos = L.photos.map((p, i) => ({ ...p, id: i, taken: false }));
+    this.bumps = L.bumps.map((b) => ({ ...b, hit: false }));
+    this.holes = L.holes.map((b) => ({ ...b, hit: false }));
+    this.greets = L.greets.map((g, i) => ({ ...g, id: i, done: false }));
+    this.ferries = L.ferries.map((f) => ({ ...f, done: false }));
+    this.bridges = L.bridges.map((b) => ({ ...b, done: false, open: 0 }));
+    this.sand = L.sand;
+    this.tunnels = L.tunnels;
+    this.coinsOnRoad = L.coins;
+    this.goal = lv.len;
+    this.cruise = this.car.speed * (1 + this.up.engine * 0.03) * (this.easy ? 0.95 : 1);
+    this.p = { x: 2.5, tx: 2.5, s: 0, speed: 0, vx: 0 };
+    this.state = 'count'; // count -> drive -> done
     this.t = 0;
-    this.raceT = 0;
-    this.nearMisses = 0;
-    this.combo = 0;
-    this.comboT = 0;
-    this.bestCombo = 0;
+    this.time = 0;
+    this.brakeHeld = false;
     this.coins = 0;
-    this.crashes = 0;
-    this.topSpeed = 0;
-    this.nitro = 0.5;
-    this.nitroOn = 0;
-    this.invul = 0;
+    this.gulls = [];
+    this.ferry = null;
+    this.hold = 0; // dwell at a stop
+    this.cargoMax = lv.cargo?.n || 0;
+    this.cargo = this.cargoMax;
+    this.dropped = [];
+    this.misses = 0;
+    this.drops = 0;
+    this.gullsFed = 0;
+    this.gullsTotal = 0;
+    this.melt = 1; // ice cream left
+    this.melted = 0;
+    this.gust = 0;
+    this.sandOn = false;
+    this.inTunnel = false;
     this.events = [];
     this.pending = [];
-    this._said = {};
-    // a few cars already on the road ahead
-    for (let s = 70; s < 200; s += 26 + this.rand() * 14) this._spawnAt(s);
-    this.spawnS = 200;
+    this._hornT = 0;
   }
 
   get kmh() { return Math.round(this.p.speed * 3.6); }
-  get mult() { return Math.max(1, Math.min(5, this.combo)); }
   get progress() { return Math.min(1, this.p.s / this.goal); }
-
-  /** Steer towards a road position (a finger dragging) */
-  setTargetX(x) { this.p.tx = Math.max(-X_MAX, Math.min(X_MAX, x)); }
-  /** One lane left (-1) or right (+1): a tap or an arrow key */
-  shiftLane(d) {
-    const cur = this._nearestLane(this.p.tx);
-    const i = Math.max(0, Math.min(LANES.length - 1, cur + d));
-    this.p.tx = LANES[i];
+  get stopsDone() { return this.stops.filter((s) => s.done).length; }
+  get photosDone() { return this.photos.filter((p) => p.taken).length; }
+  get greetsDone() { return this.greets.filter((g) => g.done).length; }
+  get nextStop() {
+    let best = null;
+    for (const s of this.stops) if (!s.done && (!best || s.s < best.s)) best = s;
+    return best;
   }
-  _nearestLane(x) { let b = 0; for (let i = 1; i < LANES.length; i++) if (Math.abs(LANES[i] - x) < Math.abs(LANES[b] - x)) b = i; return b; }
+  /** how far ahead a photo can be taken */
+  get photoRange() { return [6 - this.up.nitro, 46 + this.up.nitro * 7]; }
+  get photoReady() {
+    const [a, b] = this.photoRange;
+    return this.photos.find((p) => !p.taken && p.s - this.p.s >= a && p.s - this.p.s <= b) || null;
+  }
 
-  useNitro() {
-    if (this.state !== 'race' || this.nitroOn > 0 || this.nitro < NITRO_MIN) return false;
-    this.nitroOn = this.nitroTime * Math.min(1, this.nitro / 1);
-    this.nitroFull = this.nitroOn;
-    this.pending.push({ type: 'nitro' });
+  setTargetX(x) { this.p.tx = Math.max(-X_MAX, Math.min(X_MAX, x)); }
+  nudge(dx) { this.setTargetX(this.p.tx + dx); }
+  brake(on) { this.brakeHeld = !!on; }
+
+  honk() {
+    if (this.state !== 'drive' || this._hornT > 0) return false;
+    this._hornT = 0.5;
+    this.pending.push({ type: 'horn' });
+    for (const c of this.crossings) if (c.started && !c.done && !c.honked && c.s - this.p.s < 60) { c.honked = true; this.pending.push({ type: 'hurry', id: c.id }); }
+    for (const g of this.greets) {
+      const d = g.s - this.p.s;
+      if (!g.done && d > -6 && d < 48) { g.done = true; this.coins += 3; this.pending.push({ type: 'greet', id: g.id }); }
+    }
     return true;
   }
 
-  // ---- traffic ---------------------------------------------------------------------------------------------------------
-
-  _kind() {
-    const r = this.rand();
-    return r < 0.42 ? 'sedan' : r < 0.58 ? 'hatch' : r < 0.74 ? 'van' : r < 0.86 ? 'pickup' : 'truck';
+  snap() {
+    if (this.state !== 'drive') return false;
+    const p = this.photoReady;
+    if (!p) { this.pending.push({ type: 'noPhoto' }); return false; }
+    const d = p.s - this.p.s;
+    p.taken = true;
+    const perfect = d >= 14 && d <= 32;
+    this.coins += perfect ? 8 : 4;
+    this.pending.push({ type: 'photo', id: p.id, subject: p.subject, perfect });
+    return true;
   }
 
-  /** A car in a lane at s, unless that would block every lane near there (a gap is always left). */
-  _spawnAt(s) {
-    const kind = this._kind();
-    const k = KINDS[kind];
-    const lanes = [0, 1, 2, 3].sort(() => this.rand() - 0.5);
-    for (const lane of lanes) {
-      const near = this.traffic.filter((c) => Math.abs(c.s - s) < 34);
-      if (near.some((c) => c.lane === lane)) continue;
-      const blocked = new Set(near.map((c) => c.lane));
-      blocked.add(lane);
-      if (blocked.size >= 3) continue; // two lanes always stay open close together
-      const speed = ([17, 19.5, 22, 24.5][lane] + this.rand() * 1.6) * (this.easy ? 0.95 : 1);
-      this.traffic.push({ id: this.nextId++, kind, lane, x: LANES[lane], s, speed, len: k.len, wid: k.wid, passed: false, hit: 0, color: Math.floor(this.rand() * 6), blink: 0, toLane: lane, vx: 0 });
-      return true;
-    }
-    return false;
-  }
-
-  _spawnCoins(s) {
-    // a row of five coins in a lane, sometimes drifting to the next lane
-    const lane = Math.floor(this.rand() * 4);
-    const drift = this.rand() < 0.35 ? (lane < 2 ? 1 : -1) : 0;
-    for (let i = 0; i < 5; i++) {
-      const x = LANES[lane] + (drift * LANE_W * i) / 4;
-      if (this.traffic.some((c) => Math.abs(c.s - (s + i * 7)) < c.len + 4 && Math.abs(c.x - x) < 2)) continue;
-      this.coinsOnRoad.push({ x, s: s + i * 7, taken: false });
-    }
+  /** On the ferry: a tap on a gull */
+  feed(id) {
+    const g = this.gulls.find((x) => x.id === id);
+    if (!g || g.fed) return false;
+    g.fed = true;
+    this.gullsFed++;
+    this.coins += 2;
+    this.pending.push({ type: 'feed', id });
+    return true;
   }
 
   // ---- the step --------------------------------------------------------------------------------------------------------
@@ -190,186 +335,303 @@ export class Race {
       const before = Math.ceil(COUNTDOWN - (this.t - dt));
       const now = Math.ceil(COUNTDOWN - this.t);
       if (now !== before && now >= 1 && now <= 3) this.events.push({ type: 'count', n: now });
-      if (this.t >= COUNTDOWN) { this.state = 'race'; this.events.push({ type: 'go' }); }
-      this._moveTraffic(dt, true);
+      if (this.t >= COUNTDOWN) { this.state = 'drive'; this.events.push({ type: 'go' }); }
       return this.events;
     }
-    if (this.state !== 'race') { p.speed = Math.max(0, p.speed - 12 * dt); p.s += p.speed * dt; this._moveTraffic(dt); return this.events; }
-    this.raceT += dt;
-    // speed: no brakes, it always speeds up towards the top (more with nitro)
-    const want = this.nitroOn > 0 ? this.top * this.nitroBoost : this.top;
-    if (p.speed < want) p.speed = Math.min(want, p.speed + this.accel * (p.speed < 20 ? 1.4 : 1) * dt * (this.nitroOn > 0 ? 2 : 1));
-    else p.speed = Math.max(want, p.speed - 6 * dt);
-    if (this.nitroOn > 0) {
-      this.nitroOn -= dt;
-      this.nitro = Math.max(0, this.nitro - dt / this.nitroTime);
-      if (this.nitroOn <= 0) { this.nitroOn = 0; this.events.push({ type: 'nitroEnd' }); }
-    } else this.nitro = Math.min(1, this.nitro + dt * 0.012);
-    p.s += p.speed * dt;
-    this.topSpeed = Math.max(this.topSpeed, this.kmh);
-    // steering: slide towards the target position
-    const dx = p.tx - p.x;
-    const maxV = this.steerRate * Math.min(1, 0.4 + p.speed / 40);
-    p.vx = Math.max(-maxV, Math.min(maxV, dx * 7));
-    p.x = Math.max(-X_MAX, Math.min(X_MAX, p.x + p.vx * dt));
-    this.invul = Math.max(0, this.invul - dt);
-    this.comboT -= dt;
-    if (this.comboT <= 0 && this.combo > 0) { this.combo = 0; this.events.push({ type: 'comboEnd' }); }
-
-    this._moveTraffic(dt);
-    // more cars ahead (denser further on; extra cars next to the player's lane when near misses are still missing)
-    const dens = this.level.density * (1 + this.progress * 0.2) * (this.easy ? 0.85 : 1);
-    while (this.spawnS < p.s + 230) {
-      this._spawnAt(this.spawnS);
-      if (this.rand() < 0.35 * dens) this._spawnAt(this.spawnS + 6);
-      this.spawnS += (34 + this.rand() * 26) / dens;
-      if (p.s >= this.goal && this.nearMisses < this.need) this.spawnS -= 8;
+    if (this.state !== 'drive') {
+      p.speed = Math.max(0, p.speed - 7 * dt);
+      p.s += p.speed * dt;
+      return this.events;
     }
-    while (this.coinS < p.s + 230) { this._spawnCoins(this.coinS); this.coinS += 95 + this.rand() * 70; }
-    // collisions, near misses
-    for (const c of this.traffic) {
-      const ds = c.s - p.s;
-      const adx = Math.abs(c.x - p.x);
-      const halfW = (c.wid + CAR_WID) / 2;
-      const halfL = (c.len + CAR_LEN) / 2;
-      if (!c.hit && this.invul <= 0 && adx < halfW * 0.92 && Math.abs(ds) < halfL * 0.92) {
-        this._crash(c);
-        continue;
-      }
-      if (!c.passed && ds < -halfL) {
-        c.passed = true;
-        const gap = adx - halfW;
-        if (!c.hit && gap < (this.easy ? 2.1 : 1.65)) this._nearMiss(c, gap);
-      }
-    }
-    // coins
-    for (const k of this.coinsOnRoad) {
-      if (k.taken) continue;
-      if (Math.abs(k.s - p.s) < 2.4 && Math.abs(k.x - p.x) < 1.6) {
-        k.taken = true;
-        this.coins += this.mult;
-        this.events.push({ type: 'coin', v: this.mult, x: k.x, s: k.s });
-      }
-    }
-    this.coinsOnRoad = this.coinsOnRoad.filter((k) => !k.taken && k.s > p.s - 20);
-    this.traffic = this.traffic.filter((c) => c.s > p.s - 40 && c.s < p.s + 400);
-    // the goal
-    if (p.s >= this.goal) {
-      if (this.nearMisses >= this.need) {
-        this.state = 'done';
-        this.result = this._result(true);
-        this.events.push({ type: 'finish' });
-      } else if (!this._said.more) { this._said.more = true; this.events.push({ type: 'needMore', left: this.need - this.nearMisses }); }
+    this.time += dt;
+    this._hornT -= dt;
+    if (this.ferry) { this._sail(dt); return this.events; }
+    this._drive(dt);
+    this._world(dt);
+    if (p.s >= this.goal && this.state === 'drive') {
+      // a friend still waiting near the end is picked up on the way in: nobody is left behind
+      for (const st of this.stops) if (!st.done) { st.done = true; this.events.push({ type: 'boarded', id: st.id, kind: st.kind, who: st.who, late: true }); }
+      this.state = 'done';
+      this.result = this._result();
+      this.events.push({ type: 'finish' });
     }
     return this.events;
   }
 
-  _moveTraffic(dt, frozen = false) {
-    // drivers never form a wall across three lanes: the last one of such a group falls back, the first pulls away
-    for (const c of this.traffic) {
-      if (c.hit > 0) continue;
-      const group = this.traffic.filter((o) => o !== c && o.hit <= 0 && Math.abs(o.s - c.s) < 16 && o.lane !== c.lane);
-      if (new Set(group.map((o) => o.lane)).size < 2) continue;
-      const minS = Math.min(...group.map((o) => o.s));
-      const maxS = Math.max(...group.map((o) => o.s));
-      if (c.s <= minS) c.speed = Math.max(12, Math.min(c.speed, Math.min(...group.map((o) => o.speed)) - 3));
-      else if (c.s >= maxS) c.speed = Math.max(c.speed, Math.max(...group.map((o) => o.speed)) + 3);
-    }
-    for (const c of this.traffic) {
-      // a car coming up behind the player brakes (after a bump the player can be the slower one)
-      if (c.hit <= 0 && c.s < this.p.s && c.s > this.p.s - 16 && Math.abs(c.x - this.p.x) < 2.6) c.speed = Math.min(c.speed, this.p.speed - 1.5);
-      if (!frozen) c.s += c.speed * dt;
-      // a bumped car is nudged aside and slows a little
-      if (c.hit > 0) { c.hit -= dt; c.x += c.vx * dt; c.vx *= Math.pow(0.1, dt); c.x = Math.max(-X_MAX - 0.6, Math.min(X_MAX + 0.6, c.x)); continue; }
-      // later levels: a car may change lane (blinker first)
-      if (!frozen && this.state === 'race' && c.blink <= 0 && c.toLane === c.lane && this.rand() < this.level.swerve * dt * 0.25 && c.s > this.p.s + 60) {
-        const to = c.lane + (this.rand() < 0.5 ? -1 : 1);
-        if (to >= 0 && to <= 3 && !this.traffic.some((o) => o !== c && (o.lane === to || o.toLane === to) && Math.abs(o.s - c.s) < 20) && !(Math.abs(this.p.x - LANES[to]) < 2.6 && c.s - this.p.s < 80)) {
-          c.toLane = to;
-          c.blink = 1.1;
-          this.events.push({ type: 'blink', id: c.id });
-        }
+  _drive(dt) {
+    const p = this.p;
+    const lv = this.level;
+    let want = this.cruise;
+    let braking = this.brakeHeld;
+
+    // soft sand away from the tracks, and driving off the road
+    const patch = this.sand.find((z) => p.s > z.s && p.s < z.s + z.len);
+    const inSand = !!patch && Math.abs(p.x - patch.x) > 2;
+    if (inSand !== this.sandOn) { this.sandOn = inSand; this.events.push({ type: inSand ? 'sand' : 'sandEnd' }); }
+    if (inSand) want *= 0.65;
+    const bay = this.stops.find((st) => !st.done && p.s > st.s - 50 && p.s < st.s + ZONE_AFTER);
+    const off = Math.abs(p.x) > ROAD_HALF + 0.5 && !(bay && Math.sign(p.x) === bay.side);
+    if (off) want *= 0.65;
+    this.offRoad = off;
+
+    // easy mode, and a friend missed twice: the van parks by itself
+    for (const st of this.stops) {
+      if (st.done) continue;
+      const d = st.s - p.s;
+      if ((this.easy || st.missed >= 2) && d > -ZONE_AFTER && d < (p.speed * p.speed) / (2 * 9) + 3) {
+        braking = true;
+        p.tx += (st.side * 5.6 - p.tx) * Math.min(1, dt * 3);
       }
-      if (c.blink > 0) { c.blink -= dt; if (c.blink <= 0) c.lane = c.toLane; }
-      const tx = LANES[c.lane];
-      c.x += Math.max(-2.2 * dt, Math.min(2.2 * dt, tx - c.x));
+    }
+    // animals still on the road, a raised bridge and the water's edge: the van always stops short of them
+    let wall = Infinity;
+    for (const c of this.crossings) {
+      if (c.done || !c.started) continue;
+      if (c.t < 0.82 && c.s - 7 > p.s - 0.01) wall = Math.min(wall, c.s - 7);
+    }
+    for (const b of this.bridges) if (!b.done && b.open > 0 && b.open < 6 && b.s - 8 > p.s - 0.01) wall = Math.min(wall, b.s - 8);
+    for (const f of this.ferries) if (!f.done && f.s - p.s > -1) wall = Math.min(wall, f.s);
+    let held = false;
+    if (wall < Infinity) {
+      const room = Math.max(0, wall - p.s);
+      const safe = room > 0.3 ? Math.sqrt(2 * 9 * room) : 0;
+      if (safe < want) { want = safe; held = true; }
+    }
+
+    if (this.hold > 0) {
+      this.hold -= dt;
+      p.speed = 0;
+      if (this.hold <= 0) {
+        const st = this.stops[this.holdStop];
+        this.events.push({ type: 'boarded', id: st.id, kind: st.kind, who: st.who });
+        if (st.kind === 'deliver') { this.melt = 1; if (this.cargoMax && this.cargo > 0) this.cargo--; }
+      }
+    } else if (braking) p.speed = Math.max(0, p.speed - BRAKE * dt);
+    else if (p.speed < want) p.speed = Math.min(want, p.speed + 5.5 * dt);
+    else p.speed = Math.max(want, p.speed - (held ? 14 : 7) * dt);
+    p.s = Math.min(p.s + p.speed * dt, Math.max(p.s, wall));
+
+    // steering: slide to the finger's place; bends and wind push the van
+    const moving = Math.min(1, p.speed / 8);
+    if (!this.easy) p.tx += -this.road.bend(p.s) * p.speed * p.speed * 0.32 * dt * moving;
+    if (lv.wind) {
+      const before = this.gust;
+      const phase = (this.time % 11) / 11;
+      this.gust = phase > 0.55 && phase < 0.85 ? Math.sin(((phase - 0.55) / 0.3) * Math.PI) * (Math.floor(this.time / 11) % 2 ? 1 : -1) : 0;
+      if (!before && this.gust) this.events.push({ type: 'gust', dir: Math.sign(this.gust) });
+      p.tx += this.gust * (this.easy ? 0.8 : 2) * dt * moving;
+    }
+    p.tx = Math.max(-X_MAX, Math.min(X_MAX, p.tx));
+    const grip = lv.rain ? 2.6 : 7;
+    const maxV = 9 * Math.max(0.35, moving);
+    const wantVx = Math.max(-maxV, Math.min(maxV, (p.tx - p.x) * 5));
+    p.vx += (wantVx - p.vx) * Math.min(1, dt * grip);
+    p.x = Math.max(-X_MAX, Math.min(X_MAX, p.x + p.vx * dt));
+  }
+
+  _world(dt) {
+    const p = this.p;
+    // stops
+    for (const st of this.stops) {
+      if (st.done || this.hold > 0) continue;
+      const d = st.s - p.s;
+      if (d < 75 && !st.warned) { st.warned = true; this.events.push({ type: 'ahead', id: st.id }); }
+      if (d <= ZONE_BEFORE && d >= -ZONE_AFTER && p.speed < 0.8) {
+        if (this.easy || st.missed >= 2 || p.x * st.side > 1.6) {
+          st.done = true;
+          this.hold = DWELL;
+          this.holdStop = st.id;
+          p.speed = 0;
+          this.coins += 10;
+          this.events.push({ type: 'stopped', id: st.id, kind: st.kind, who: st.who, perfect: Math.abs(d - 2) < 5 });
+        } else if (!st.sideSaid) { st.sideSaid = true; this.events.push({ type: 'wrongSide', side: st.side }); }
+      } else if (d < -ZONE_AFTER) {
+        st.missed++;
+        this.misses++;
+        st.s = Math.round(p.s + 190);
+        st.warned = false;
+        st.sideSaid = false;
+        this._clearPlace(st);
+        if (st.s > this.goal - 60) this.goal = st.s + 90;
+        this.events.push({ type: 'missed', id: st.id });
+      }
+    }
+    // ice cream melts while there is still a cone to deliver
+    if (this.level.deliver?.melt && this.hold <= 0 && this.stops.some((s) => !s.done)) {
+      this.melt -= dt / (this.level.deliver.melt * (this.easy ? 1.6 : 1));
+      if (this.melt <= 0) { this.melted++; this.melt = 1; this.events.push({ type: 'melted' }); }
+    }
+    // animals cross
+    for (const c of this.crossings) {
+      if (c.done) continue;
+      const d = c.s - p.s;
+      if (!c.started && d < 46) { c.started = true; this.events.push({ type: 'animals', id: c.id, kind: c.kind }); }
+      if (!c.started) continue;
+      c.t += (dt / CROSS_TIME[c.kind]) * (c.honked ? 2.2 : 1);
+      if (this.brakeHeld && d > 0 && d < 40) c.slowed = true;
+      if (d > 0 && d < 8.5 && p.speed < 0.6 && !c.waited) { c.waited = true; this.events.push({ type: 'waiting', id: c.id }); }
+      if (c.t >= 1) {
+        c.done = true;
+        if (c.slowed) { this.coins += 5; this.events.push({ type: 'polite', id: c.id }); }
+      }
+    }
+    // a bridge opens for a boat, then closes
+    for (const b of this.bridges) {
+      if (b.done) continue;
+      const d = b.s - p.s;
+      if (b.open === 0 && d < 44) { b.open = 0.001; this.events.push({ type: 'bridge' }); }
+      if (b.open > 0) {
+        b.open += dt;
+        if (b.open >= 7.5) { b.done = true; this.events.push({ type: 'bridgeDown' }); }
+      }
+    }
+    // ferry
+    for (const f of this.ferries) {
+      if (!f.done && f.s - p.s < 0.6 && p.speed < 1.5) {
+        f.done = true;
+        p.s = f.s;
+        p.speed = 0;
+        this.ferry = { t: 0, from: f.s, spawn: 1.2 };
+        this.events.push({ type: 'ferry' });
+      }
+    }
+    // speed bumps and holes
+    const safe = 9 + this.up.armor * 1.6 + (this.easy ? 2 : 0);
+    for (const b of this.bumps) {
+      if (b.hit || p.s < b.s) continue;
+      b.hit = true;
+      const hard = p.speed > safe;
+      this.events.push({ type: 'bump', hard });
+      if (hard) { this._drop(); p.speed *= 0.65; }
+    }
+    for (const h of this.holes) {
+      if (h.hit || Math.abs(h.s - p.s) > 1.6 || Math.abs(h.x - p.x) > 1.5) continue;
+      h.hit = true;
+      this.events.push({ type: 'hole' });
+      p.speed *= 0.55;
+      this._drop();
+    }
+    // luggage lying on the road
+    for (const k of this.dropped) {
+      if (k.taken || Math.abs(k.s - p.s) > 2.6 || Math.abs(k.x - p.x) > 2.4) continue;
+      k.taken = true;
+      this.cargo++;
+      this.events.push({ type: 'back' });
+    }
+    this.dropped = this.dropped.filter((k) => !k.taken && k.s > p.s - 14);
+    // coins
+    for (const k of this.coinsOnRoad) {
+      if (k.taken || Math.abs(k.s - p.s) > 2.4 || Math.abs(k.x - p.x) > 1.7) continue;
+      k.taken = true;
+      this.coins++;
+      this.events.push({ type: 'coin', x: k.x, s: k.s });
+    }
+    // tunnels
+    const inT = this.tunnels.some((t) => p.s > t.s && p.s < t.s + t.len);
+    if (inT !== this.inTunnel) { this.inTunnel = inT; this.events.push({ type: 'tunnel', on: inT }); }
+    // easy mode takes the photos by itself
+    if (this.easy) {
+      const ph = this.photoReady;
+      if (ph && ph.s - p.s < 24) this.snap();
     }
   }
 
-  _crash(c) {
-    this.crashes++;
-    this.hearts--;
-    this.combo = 0;
-    this.invul = 1.6;
-    this.p.speed *= this.crashKeep;
-    c.hit = 1.2;
-    c.vx = (c.x >= this.p.x ? 1 : -1) * 3;
-    c.speed = Math.max(c.speed, this.p.speed + 4);
-    c.passed = true;
-    this.p.tx = this.p.x + (this.p.x > c.x ? 1.2 : -1.2);
-    this.events.push({ type: 'crash', x: (c.x + this.p.x) / 2, s: this.p.s + 2, hearts: this.hearts });
-    if (this.hearts <= 0) {
-      this.state = 'wrecked';
-      this.result = this._result(false);
-      this.events.push({ type: 'wrecked' });
+  /** A friend who was driven past waits further on: not inside a ferry crossing or on an animal path. */
+  _clearPlace(st) {
+    for (let i = 0; i < 30; i++) {
+      const inFerry = this.ferries.some((f) => !f.done && st.s > f.s - 40 && st.s < f.s + FERRY_LEN + 20);
+      const near = this.stops.some((o) => o !== st && !o.done && Math.abs(o.s - st.s) < 50)
+        || this.crossings.some((c) => !c.done && Math.abs(c.s - st.s) < 25) || this.bridges.some((b) => !b.done && Math.abs(b.s - st.s) < 35);
+      if (!inFerry && !near) return;
+      st.s += 40;
     }
   }
 
-  _nearMiss(c, gap) {
-    this.nearMisses++;
-    this.combo = this.comboT > 0 ? this.combo + 1 : 1;
-    this.comboT = 4;
-    this.bestCombo = Math.max(this.bestCombo, this.combo);
-    this.coins += this.mult;
-    this.nitro = Math.min(1, this.nitro + 0.18);
-    this.events.push({ type: 'nearMiss', combo: this.combo, gap, x: c.x, s: c.s, kind: c.kind, n: this.nearMisses });
+  _drop() {
+    if (this.cargo <= 0) return;
+    this.cargo--;
+    this.drops++;
+    this.dropped.push({ s: this.p.s + 26, x: Math.max(-3.5, Math.min(3.5, this.p.x + (this.rand() < 0.5 ? -2 : 2))), taken: false });
+    this.events.push({ type: 'drop' });
   }
 
-  _result(won) {
-    const stars = won ? 1 + (this.crashes <= 1 ? 1 : 0) + (this.crashes === 0 ? 1 : 0) : 0;
-    return { won, stars, coins: this.coins, nearMisses: this.nearMisses, topSpeed: this.topSpeed, crashes: this.crashes, reward: won ? this.level.reward : 0, km: this.p.s / 1000 };
+  _sail(dt) {
+    const f = this.ferry;
+    const p = this.p;
+    f.t += dt;
+    p.x += (0 - p.x) * Math.min(1, dt * 2);
+    p.tx = p.x;
+    p.vx = 0;
+    const k = Math.min(1, f.t / FERRY_TIME);
+    p.s = f.from + FERRY_LEN * (k * k * (3 - 2 * k));
+    f.spawn -= dt;
+    if (f.spawn <= 0 && f.t < FERRY_TIME - 3) {
+      f.spawn = 1.4;
+      this.gulls.push({ id: ++this.gullsTotal, born: f.t, side: this.gullsTotal % 2 ? -1 : 1, h: this.rand(), fed: false });
+    }
+    if (this.easy) for (const g of this.gulls) if (!g.fed && f.t - g.born > 1.4) this.feed(g.id);
+    if (k >= 1) {
+      this.ferry = null;
+      this.gulls = [];
+      p.speed = 4;
+      this.events.push({ type: 'ferryDone' });
+    }
+  }
+
+  /** What the child collected out of what there was: photos, greetings, gulls and coins */
+  extras() {
+    const coinsTaken = this.coinsOnRoad.filter((c) => c.taken).length;
+    const parts = [coinsTaken / Math.max(1, this.coinsOnRoad.length)];
+    if (this.photos.length) parts.push(this.photosDone / this.photos.length);
+    if (this.greets.length) parts.push(this.greetsDone / this.greets.length);
+    if (this.gullsTotal) parts.push(this.gullsFed / this.gullsTotal);
+    return parts.reduce((a, b) => a + b, 0) / parts.length;
+  }
+
+  _result() {
+    const extras = this.extras();
+    // careful: nobody driven past, no ice cream melted, no luggage left on the road
+    const careful = this.misses === 0 && this.melted === 0 && (!this.cargoMax || this.cargo >= this.cargoLeftBest());
+    const stars = 1 + (careful ? 1 : 0) + (extras >= (this.easy ? 0.4 : 0.6) ? 1 : 0);
+    return {
+      stars, careful, extras, coins: this.coins, reward: this.level.reward, time: this.time,
+      stops: this.stopsDone, stopsTotal: this.stops.length, photos: this.photosDone, photosTotal: this.photos.length,
+      greets: this.greetsDone, greetsTotal: this.greets.length, cargo: this.cargo, cargoMax: this.cargoMax,
+    };
+  }
+
+  /** what is still on the roof when every delivery was made and nothing was left behind */
+  cargoLeftBest() {
+    const delivered = this.stops.filter((s) => s.kind === 'deliver').length;
+    return Math.max(0, this.cargoMax - delivered);
   }
 }
 
-/** A careful driver for the tests: picks the lane with the most room, slides next to cars for near misses when
- * safe, uses the nitro on an empty road. Returns a target x (and maybe 'nitro'). */
+/** A careful driver for the tests. Returns { x, brake, honk, snap, feed }. */
 export function robotDrive(r) {
   const p = r.p;
-  const occupied = (lane, from, to) => r.traffic.some((c) => (Math.abs(c.x - LANES[lane]) < 2.6 || c.toLane === lane) && c.s - p.s > from && c.s - p.s < to);
-  const room = (lane) => {
-    let d = 999;
-    for (const c of r.traffic) {
-      if (!(Math.abs(c.x - LANES[lane]) < 2.6 || c.toLane === lane)) continue;
-      const ds = c.s - p.s - (c.len + 4.4) / 2;
-      if (ds > -3 && ds < d) d = ds;
-    }
-    return d;
-  };
-  const cur = r._nearestLane(p.x);
-  let goal = r._robotLane ?? cur;
-  const urgent = room(goal) < p.speed * 0.7;
-  if (Math.abs(p.x - LANES[goal]) < 0.3 || urgent) {
-    // in a lane: look for a better one
-    const reach = (i) => { const step = i > cur ? 1 : -1; for (let l = cur + step; l !== i + step; l += step) if (occupied(l, urgent ? -4.6 : -6, urgent ? 4.6 : 6 + p.speed * 0.25)) return false; return true; };
-    let best = cur;
-    let bestScore = Math.min(room(cur), 120) + (urgent ? 0 : 12);
-    const wantNear = r.nearMisses < r.need + 2;
-    for (let i = 0; i < 4; i++) {
-      if (i === cur || !reach(i)) continue;
-      let sc = Math.min(room(i), 120) - Math.abs(i - cur) * 8;
-      if (wantNear && r.traffic.some((c) => Math.abs(LANES[i] - c.x) > 3 && Math.abs(LANES[i] - c.x) < 3.8 && c.s - p.s > 10 && c.s - p.s < 40)) sc += 18;
-      if (sc > bestScore) { bestScore = sc; best = i; }
-    }
-    goal = best;
+  let x = 2.5;
+  let brake = false;
+  const st = r.nextStop;
+  if (st && st.s - p.s < 90 && st.s - p.s > -ZONE_AFTER) {
+    x = st.side * 5.4;
+    const aim = st.s - 4 - p.s;
+    if (aim <= (p.speed * p.speed) / (2 * BRAKE) + p.speed * 0.05 && r.hold <= 0) brake = true;
+  } else {
+    const coin = r.coinsOnRoad.find((c) => !c.taken && c.s > p.s + 3 && c.s < p.s + 30);
+    if (coin) x = coin.x;
+    const patch = r.sand.find((z) => p.s > z.s - 25 && p.s < z.s + z.len);
+    if (patch) x = patch.x;
+    const drop = r.dropped.find((k) => k.s > p.s);
+    if (drop) x = drop.x;
+    const hole = r.holes.find((h) => !h.hit && h.s > p.s - 1 && h.s < p.s + 22);
+    if (hole && Math.abs(hole.x - x) < 2.4) x = hole.x > 0 ? hole.x - 2.8 : hole.x + 2.8;
   }
-  // abort a lane change when a car appears beside the next lane
-  if (goal !== cur) {
-    const next = cur + (goal > cur ? 1 : -1);
-    const nearX = Math.abs(p.x - LANES[cur]) < 1.2;
-    if (nearX && occupied(next, -5.5, 5.5)) goal = cur;
-  }
-  r._robotLane = goal;
-  return { x: LANES[goal], nitro: r.nitro > 0.6 && room(goal) > 90 };
+  const bump = r.bumps.find((b) => !b.hit && b.s - p.s < 14 && b.s > p.s);
+  if (bump && p.speed > 8.5) brake = true;
+  const honk = r.greets.some((g) => !g.done && g.s - p.s > 2 && g.s - p.s < 30) || r.crossings.some((c) => c.started && !c.done && !c.honked);
+  const ph = r.photoReady;
+  return { x, brake, honk, snap: !!ph && ph.s - p.s < 26, feed: r.gulls.find((g) => !g.fed)?.id };
 }
 
 export function normalizeSave(raw) {
@@ -382,6 +644,7 @@ export function normalizeSave(raw) {
   const c = Math.floor(Number(s.coins));
   const cars = ['striker'];
   if (Array.isArray(s.cars)) for (const k of CARS) if (k.id !== 'striker' && s.cars.includes(k.id)) cars.push(k.id);
+  const album = Array.isArray(s.album) ? Object.keys(SUBJECTS).filter((k) => s.album.includes(k)) : [];
   return {
     unlocked: Number.isFinite(u) ? Math.max(1, Math.min(LEVELS.length, u)) : 1,
     stars,
@@ -389,6 +652,7 @@ export function normalizeSave(raw) {
     up,
     cars,
     car: cars.includes(s.car) ? s.car : 'striker',
+    album,
     muted: s.muted === true,
   };
 }

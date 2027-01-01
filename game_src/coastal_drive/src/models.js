@@ -1,550 +1,513 @@
-// Every model of «سباق الطريق الساحلي», built from shapes in code: the four garage cars (Striker: a rounded blue
-// coupe like the video; Arrow GT: an orange wedge with a spoiler; Nightfall: a dark-blue hypercar with a wing; Volt: a
-// green roadster), the traffic (sedans, hatchbacks, white vans, pickups, white box trucks), the road with its lane
-// lines, and the scenery of three worlds: palms, sand, sea, green hills, guard rail and street lamps on the coast;
-// red mesas, rocks and cacti in the canyon; lit towers and neon strips in the city. Cars face -z (forward).
+// Everything that moves in «سباق الطريق الساحلي», built from shapes in code (our own characters): the camper van,
+// Fanko the fennec and the eight friends, the animals that cross, the villagers, gulls, dolphins, kites and boats.
+// Each is a few meshes with vertex colours; the van's paint has its own materials so the garage can repaint it.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { Kit } from './geo.js';
 
-const cache = new Map();
+const std = (o = {}) => new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.75, metalness: 0, ...o });
+export const MAT = {
+  soft: std(),
+  gloss: std({ roughness: 0.25, metalness: 0.15 }),
+  glass: std({ roughness: 0.06, metalness: 0.6 }),
+  chrome: std({ roughness: 0.18, metalness: 0.85 }),
+  lamp: std({ emissive: 0xfff1c0, emissiveIntensity: 0.35, roughness: 0.3 }),
+  tail: std({ emissive: 0xff2a1a, emissiveIntensity: 0.5, roughness: 0.3 }),
+};
+for (const m of Object.values(MAT)) m.userData.shared = true;
 
-/** G2 perf: bake every mesh under `root` into ONE merged mesh per material (transforms
- *  relative to `root` folded into the geometry). Props and car bodies are built from
- *  dozens of tiny meshes; merging cuts the visible draw calls several-fold while the
- *  recycled prop groups / car roots keep moving exactly as before. Subtrees in
- *  `exclude` (spinning wheel groups, blinker lights) are left untouched. Source
- *  geometries are unique per mesh in this file, so they are disposed after cloning.
- *  Buckets mixing indexed and non-indexed geometry (boxes vs extruded profiles) are
- *  normalised to non-indexed first; if a bucket still cannot merge, its meshes are
- *  kept as baked clones (correct, just not fewer). */
-export function bakeMerge(root, { exclude = new Set() } = {}) {
-  root.updateMatrixWorld(true);
-  const inv = new THREE.Matrix4().copy(root.matrixWorld).invert();
-  const tmp = new THREE.Matrix4();
-  const found = [];
-  root.traverse((o) => {
-    if (!o.isMesh) return;
-    let n = o;
-    let ex = false;
-    while (n && n !== root) { if (exclude.has(n)) { ex = true; break; } n = n.parent; }
-    if (!ex) found.push(o);
-  });
-  const byMat = new Map();
-  for (const o of found) {
-    const g = o.geometry.clone().applyMatrix4(tmp.multiplyMatrices(inv, o.matrixWorld));
-    o.geometry.dispose();
-    if (!byMat.has(o.material)) byMat.set(o.material, []);
-    byMat.get(o.material).push(g);
+const group = (...kids) => { const g = new THREE.Group(); g.add(...kids.filter(Boolean)); return g; };
+const built = (fn, mat = MAT.soft) => { const k = new Kit(); fn(k); return k.mesh(mat); };
+
+// ---- the friends -------------------------------------------------------------------------------------------------------
+
+/** big friendly eyes on a head facing +z */
+function eyes(k, x, y, z, r = 0.075) {
+  for (const s of [-1, 1]) {
+    k.ball(0xffffff, r, s * x, y, z, { seg: 10 });
+    k.ball(0x1b2030, r * 0.62, s * x * 0.98, y, z + r * 0.62, { seg: 8 });
+    k.ball(0xffffff, r * 0.2, s * x * 0.98 + r * 0.2, y + r * 0.25, z + r * 1.18, { seg: 6 });
   }
-  for (const o of found) if (o.parent) o.parent.remove(o);
-  const out = [];
-  const add = (g, m) => { const mesh = new THREE.Mesh(g, m); root.add(mesh); out.push(mesh); };
-  for (const [m, gs] of byMat) {
-    if (gs.length === 1) { add(gs[0], m); continue; }
-    const mixed = gs.some((g) => !g.index) && gs.some((g) => g.index);
-    const list = mixed ? gs.map((g) => (g.index ? g.toNonIndexed() : g)) : gs;
-    const merged = mergeGeometries(list, false);
-    if (merged) {
-      for (const g of list) if (g !== merged) g.dispose();
-      if (mixed) for (const g of gs) if (!list.includes(g)) g.dispose();
-      add(merged, m);
-    } else {
-      if (mixed) for (const g of list) if (!gs.includes(g)) g.dispose();
-      for (const g of gs) add(g, m);
+  for (const s of [-1, 1]) k.ball(0xff9a9a, r * 0.6, s * (x + r * 1.1), y - r * 1.5, z - r * 0.1, { sz: 0.4, sy: 0.6, seg: 8 });
+}
+const smile = (k, y, z, w = 0.09, color = 0x7a2230) => k.torus(color, w, 0.016, 0, y, z, { rz: Math.PI, arc: Math.PI });
+
+const HEADS = {
+  turtle(k) {
+    k.ball(0x7cc95a, 0.34, 0, 0, 0);
+    eyes(k, 0.13, 0.07, 0.29);
+    smile(k, -0.09, 0.33);
+    k.dome(0x2f8f6a, 0.24, 0, 0.24, -0.03, { sy: 0.6 });
+    k.ball(0xf2c94c, 0.06, 0, 0.4, -0.02);
+  },
+  duck(k) {
+    k.ball(0xffdf3a, 0.33, 0, 0, 0);
+    eyes(k, 0.13, 0.08, 0.27);
+    k.ball(0xff8a1e, 0.14, 0, -0.07, 0.33, { sx: 1.2, sy: 0.5 });
+    k.cone(0xffdf3a, 0.06, 0.2, 0, 0.38, 0, { rz: 0.4 });
+    k.torus(0x2f7ad8, 0.22, 0.045, 0, -0.28, 0, { rx: Math.PI / 2 });
+  },
+  goat(k) {
+    k.ball(0xf1ead9, 0.31, 0, 0, 0, { sy: 1.05 });
+    k.ball(0xe0d3bc, 0.2, 0, -0.14, 0.2, { sy: 0.8 });
+    eyes(k, 0.13, 0.08, 0.26);
+    smile(k, -0.18, 0.39, 0.06);
+    k.ball(0x5a4636, 0.045, 0, -0.08, 0.4, { sx: 1.4, sy: 0.7 });
+    for (const s of [-1, 1]) {
+      k.torus(0xc9a26a, 0.15, 0.045, s * 0.17, 0.3, -0.02, { ry: Math.PI / 2, arc: Math.PI * 0.9 });
+      k.ball(0xe6d8c0, 0.11, s * 0.38, 0.03, 0, { sx: 1.4, sy: 0.55, rz: -s * 0.35 });
     }
-  }
-  return out;
-}
-export function mat(color, emissive = 0, ei = 1) {
-  const k = `${color}|${emissive}|${ei}`;
-  if (!cache.has(k)) cache.set(k, new THREE.MeshLambertMaterial({ color, emissive, emissiveIntensity: ei }));
-  return cache.get(k);
-}
-export function shiny(color) {
-  const k = `p${color}`;
-  if (!cache.has(k)) cache.set(k, new THREE.MeshPhongMaterial({ color, shininess: 90, specular: 0x8899aa }));
-  return cache.get(k);
-}
-export const basic = (color, opts = {}) => new THREE.MeshBasicMaterial({ color, ...opts });
-export function box(w, h, d, m, x = 0, y = 0, z = 0) {
-  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-  o.position.set(x, y, z);
-  return o;
-}
-export function cyl(rt, rb, h, m, x = 0, y = 0, z = 0, seg = 14) {
-  const o = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), m);
-  o.position.set(x, y, z);
-  return o;
-}
-export function ball(r, m, x = 0, y = 0, z = 0, sx = 1, sy = 1, sz = 1, seg = 14) {
-  const o = new THREE.Mesh(new THREE.SphereGeometry(r, seg, Math.max(8, seg - 4)), m);
-  o.position.set(x, y, z);
-  o.scale.set(sx, sy, sz);
-  return o;
-}
-
-/** A side profile (points along z = length, y = height) extruded across the width with soft bevels. */
-function profile(points, width, m, bevel = 0.12) {
-  const sh = new THREE.Shape();
-  sh.moveTo(points[0][0], points[0][1]);
-  for (let i = 1; i < points.length; i++) {
-    const p = points[i];
-    if (p.length === 4) sh.quadraticCurveTo(p[2], p[3], p[0], p[1]);
-    else sh.lineTo(p[0], p[1]);
-  }
-  sh.closePath();
-  const geo = new THREE.ExtrudeGeometry(sh, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 3, curveSegments: 10 });
-  geo.translate(0, 0, -(width - bevel * 2) / 2);
-  geo.rotateY(-Math.PI / 2); // shape x (length) -> world z: negative x is the front (cars face -z)
-  geo.computeVertexNormals();
-  return new THREE.Mesh(geo, m);
-}
-
-/** Rounds a car shape: sides lean in towards the roof and the nose and tail get narrower (like a real body). */
-function round(mesh, hl, top = 1.3, ends = 0.3) {
-  const pos = mesh.geometry.attributes.position;
-  for (let i = 0; i < pos.count; i++) {
-    const x = pos.getX(i);
-    const y = pos.getY(i);
-    const z = pos.getZ(i);
-    const k = Math.min(1, Math.abs(z) / (hl + 0.2));
-    const f = (1 - Math.max(0, y - 0.45) * (0.42 / top)) * (1 - Math.pow(k, 3) * ends);
-    pos.setX(i, x * f);
-  }
-  mesh.geometry.computeVertexNormals();
-  return mesh;
-}
-
-function wheel(r, w, rim = 0x2a2a30) {
-  const g = new THREE.Group();
-  const tyre = cyl(r, r, w, mat(0x141418), 0, 0, 0, 18);
-  tyre.rotation.z = Math.PI / 2;
-  g.add(tyre);
-  const hub = cyl(r * 0.62, r * 0.62, w + 0.02, shiny(rim), 0, 0, 0, 10);
-  hub.rotation.z = Math.PI / 2;
-  g.add(hub);
-  for (let i = 0; i < 5; i++) {
-    const sp = box(w + 0.04, r * 1.05, 0.06, shiny(0x9aa0aa));
-    sp.rotation.x = (i / 5) * Math.PI;
-    g.add(sp);
-  }
-  bakeMerge(g); // G2 perf: tyre + hub + spokes = 3 meshes instead of 7; the group still spins/steers
-  return g;
-}
-
-const STYLES = {
-  // [body color, profile, cabin profile, wheel radius, spoiler]
-  striker: { color: 0x1f4fd8, len: 4.5, wid: 1.95 },
-  arrow: { color: 0xe8661a, len: 4.6, wid: 1.98 },
-  nightfall: { color: 0x2433a8, len: 4.7, wid: 2.02 },
-  volt: { color: 0x2fc85a, len: 4.4, wid: 1.92 },
+    k.cone(0xf1ead9, 0.07, 0.2, 0, -0.34, 0.2, { rx: Math.PI });
+  },
+  cat(k) {
+    k.ball(0xf59a3c, 0.33, 0, 0, 0, { sx: 1.08 });
+    k.ball(0xfff0da, 0.14, 0, -0.12, 0.23, { sx: 1.3, sy: 0.75 });
+    eyes(k, 0.14, 0.07, 0.27);
+    k.ball(0xff6a7a, 0.035, 0, -0.07, 0.38);
+    smile(k, -0.15, 0.35, 0.055);
+    for (const s of [-1, 1]) {
+      k.cone(0xf59a3c, 0.12, 0.24, s * 0.22, 0.31, 0, { rz: -s * 0.35, seg: 6 });
+      k.cone(0xffb9b0, 0.065, 0.14, s * 0.22, 0.31, 0.05, { rz: -s * 0.35, seg: 6 });
+      for (const dy of [-0.08, -0.14]) k.box(0xfff6e8, 0.22, 0.012, 0.012, s * 0.33, dy, 0.24, { rz: s * (dy + 0.11) * 2 });
+    }
+    k.box(0xd77a24, 0.05, 0.13, 0.02, 0, 0.26, 0.24, { rx: -0.6 });
+  },
+  hedgehog(k) {
+    k.ball(0x7a5238, 0.34, 0, 0.02, -0.08);
+    for (let i = 0; i < 46; i++) {
+      const a = i * 2.399;
+      const h = (i / 46) * 1.6 - 0.35;
+      const x = Math.cos(a) * Math.cos(h) * 0.34;
+      const z = Math.sin(a) * Math.cos(h) * 0.34 - 0.08;
+      if (z > 0.08) continue;
+      k.cone(i % 3 ? 0x5a3a26 : 0x8a6446, 0.05, 0.17, x * 1.08, Math.sin(h) * 0.36, z * 1.05, { rz: -x * 2.4, rx: (z + 0.08) * 2.4, seg: 5 });
+    }
+    k.ball(0xf0cfa6, 0.26, 0, -0.07, 0.1);
+    k.ball(0xf0cfa6, 0.11, 0, -0.13, 0.31);
+    k.ball(0x2a2020, 0.05, 0, -0.1, 0.42);
+    eyes(k, 0.11, 0.04, 0.3, 0.062);
+    smile(k, -0.2, 0.36, 0.05);
+  },
+  frog(k) {
+    k.ball(0x4cc25a, 0.33, 0, -0.04, 0, { sx: 1.18, sy: 0.88 });
+    for (const s of [-1, 1]) {
+      k.ball(0x4cc25a, 0.14, s * 0.19, 0.23, 0.08);
+      k.ball(0xffffff, 0.1, s * 0.19, 0.25, 0.17);
+      k.ball(0x17251a, 0.055, s * 0.19, 0.25, 0.26);
+      k.ball(0xff9a9a, 0.06, s * 0.27, -0.07, 0.27, { sz: 0.35, sy: 0.6 });
+    }
+    k.torus(0x14602a, 0.19, 0.022, 0, -0.03, 0.31, { rz: Math.PI, arc: Math.PI });
+    k.ball(0xd8f08a, 0.22, 0, -0.17, 0.12, { sy: 0.6 });
+  },
+  rabbit(k) {
+    k.ball(0xf6f2f0, 0.3, 0, 0, 0);
+    for (const s of [-1, 1]) {
+      k.ball(0xf6f2f0, 0.1, s * 0.13, 0.46, -0.03, { sy: 2.6, sz: 0.55, rz: -s * 0.16 });
+      k.ball(0xffb3c0, 0.055, s * 0.135, 0.47, 0.025, { sy: 3.4, sz: 0.4, rz: -s * 0.16 });
+    }
+    eyes(k, 0.12, 0.05, 0.25);
+    k.ball(0xff7a90, 0.04, 0, -0.07, 0.3);
+    for (const s of [-1, 1]) k.box(0xffffff, 0.05, 0.08, 0.02, s * 0.03, -0.17, 0.27);
+  },
+  parrot(k) {
+    k.ball(0x1fa9d8, 0.31, 0, 0, 0);
+    k.ball(0xffffff, 0.15, 0, 0.02, 0.21, { sx: 1.5 });
+    eyes(k, 0.11, 0.08, 0.3, 0.06);
+    k.cone(0xffb21a, 0.11, 0.26, 0, -0.07, 0.38, { rx: Math.PI / 2 + 0.5, seg: 8 });
+    for (const [dx, c] of [[-0.09, 0xff4a4a], [0, 0xffd23a], [0.09, 0x4ac25a]]) k.cone(c, 0.05, 0.26, dx, 0.38, -0.04, { rz: -dx * 3, rx: -0.3, seg: 6 });
+  },
+  fennec(k) {
+    k.ball(0xf2c98a, 0.31, 0, 0, 0);
+    k.ball(0xfff4e0, 0.16, 0, -0.12, 0.2, { sx: 1.25, sy: 0.8 });
+    eyes(k, 0.13, 0.05, 0.26);
+    k.ball(0x2a2020, 0.04, 0, -0.08, 0.36);
+    smile(k, -0.16, 0.33, 0.055);
+    for (const s of [-1, 1]) {
+      k.cone(0xf2c98a, 0.17, 0.55, s * 0.29, 0.38, -0.03, { rz: -s * 0.55, seg: 7 });
+      k.cone(0xffb9a0, 0.095, 0.38, s * 0.285, 0.37, 0.05, { rz: -s * 0.55, seg: 7 });
+    }
+    // the driver's red cap
+    k.dome(0xe8455a, 0.22, 0, 0.23, -0.02, { sy: 0.65 });
+    k.box(0xc4283e, 0.24, 0.03, 0.16, 0, 0.25, -0.24);
+  },
+};
+const BODY = {
+  turtle: [0x7cc95a, 0x2f8f6a], duck: [0xffdf3a, 0xffd21a], goat: [0xf1ead9, 0x2a9a8a], cat: [0xf59a3c, 0x3a6ad8], hedgehog: [0xf0cfa6, 0x6a4632],
+  frog: [0x4cc25a, 0xffb21a], rabbit: [0xf6f2f0, 0xe8558a], parrot: [0x1fa9d8, 0x1fa9d8], fennec: [0xf2c98a, 0x2f7ad8],
 };
 
-/** A garage car. Returns { root, body, wheels, tail (tail-light material), flames, brake }. */
-export function makeSportsCar(id) {
-  const st = STYLES[id] || STYLES.striker;
-  const root = new THREE.Group();
-  const body = new THREE.Group();
-  root.add(body);
-  const paint = shiny(st.color);
-  const L = st.len;
-  const hl = L / 2;
-  let pts;
-  let cab;
-  if (id === 'arrow') {
-    // a sharp wedge
-    pts = [[-hl, 0.3], [-hl + 0.15, 0.5], [-hl + 1.3, 0.72], [0.4, 0.92], [hl - 0.2, 0.86], [hl, 0.7], [hl, 0.3], [hl - 0.4, 0.22], [-hl + 0.4, 0.22]];
-    cab = [[-0.9, 0.86], [-0.1, 1.24, -0.6, 1.24], [0.9, 0.92, 0.6, 1.2]];
-  } else if (id === 'nightfall') {
-    pts = [[-hl, 0.3], [-hl + 0.05, 0.62], [-hl + 1.0, 0.68], [-0.2, 0.8], [hl - 0.6, 0.86], [hl, 0.74], [hl, 0.32], [hl - 0.4, 0.22], [-hl + 0.4, 0.22]];
-    cab = [[-0.8, 0.78], [0.2, 1.16, -0.5, 1.2], [1.2, 0.86, 0.9, 1.1]];
-  } else if (id === 'volt') {
-    pts = [[-hl, 0.34], [-hl + 0.1, 0.7], [-hl + 1.3, 0.76], [0, 0.82], [hl - 0.5, 0.86], [hl, 0.7], [hl, 0.34], [hl - 0.4, 0.24], [-hl + 0.4, 0.24]];
-    cab = [[-0.6, 0.8], [0.1, 1.12, -0.4, 1.14], [0.9, 0.86, 0.6, 1.08]];
-  } else {
-    // Striker: a rounded coupe with a long sloping roof (the blue car of the video)
-    pts = [[-hl, 0.36], [-hl + 0.06, 0.66, -hl, 0.6], [-hl + 1.1, 0.78, -hl + 0.5, 0.74], [hl - 0.7, 0.9], [hl - 0.05, 0.76, hl - 0.2, 0.9], [hl, 0.36], [hl - 0.4, 0.24], [-hl + 0.4, 0.24]];
-    cab = [[-1.0, 0.78], [-0.1, 1.28, -0.7, 1.26], [1.55, 0.88, 1.1, 1.22]];
-  }
-  const shell = round(profile(pts, st.wid, paint, 0.16), hl, 1.0, 0.3);
-  body.add(shell);
-  // cabin: tinted glass with a painted roof
-  const glass = round(profile(cab, st.wid * 0.86, shiny(0x0e1620), 0.1), hl, 0.9, 0.2);
-  body.add(glass);
-  const roof = round(profile(cab, st.wid * 0.6, paint, 0.06), hl, 0.9, 0.2);
-  roof.position.y = 0.035;
-  roof.scale.set(1, 1, 0.8);
-  body.add(roof);
-  // tail lights: a red strip across the back (glows), headlights at the front
-  const tail = new THREE.MeshLambertMaterial({ color: 0xff2a2a, emissive: 0xc01010, emissiveIntensity: 0.9 });
-  const back = box(st.wid * 0.7, 0.07, 0.06, tail, 0, 0.64, hl + 0.14);
-  body.add(back);
-  for (const s of [-1, 1]) body.add(box(0.4, 0.12, 0.06, tail, s * st.wid * 0.3, 0.6, hl + 0.15));
-  for (const s of [-1, 1]) {
-    const head = box(0.42, 0.08, 0.08, mat(0xe8f6ff, 0xc8e8ff, 0.9), s * st.wid * 0.3, 0.56, -hl - 0.1);
-    head.rotation.y = s * 0.2;
-    body.add(head);
-  }
-  body.add(box(st.wid * 0.6, 0.12, 0.08, mat(0x14141a), 0, 0.36, hl + 0.14)); // diffuser
-  for (const s of [-1, 1]) { const ex = cyl(0.06, 0.06, 0.14, shiny(0xb8bcc4), s * 0.35, 0.32, hl + 0.2, 8); ex.rotation.x = Math.PI / 2; body.add(ex); }
-  if (id === 'arrow' || id === 'nightfall') {
-    // a rear wing
-    body.add(box(st.wid * 0.92, 0.05, 0.36, mat(0x18181e), 0, 1.06, hl - 0.25));
-    for (const s of [-1, 1]) body.add(box(0.06, 0.24, 0.12, mat(0x18181e), s * 0.6, 0.92, hl - 0.25));
-  }
-  if (id === 'nightfall') for (const s of [-1, 1]) body.add(box(0.03, 0.03, 1.0, mat(0x8ad8ff, 0x8ad8ff, 1), s * st.wid * 0.48, 0.5, -0.4)); // light lines
-  // mirrors
-  for (const s of [-1, 1]) body.add(box(0.18, 0.1, 0.12, paint, s * (st.wid / 2 + 0.05), 0.92, -0.55));
-  // wheels
-  const wheels = [];
-  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
-    const w = wheel(0.36, 0.3);
-    w.position.set(x * (st.wid / 2 - 0.08), 0.36, z * (hl - 0.85));
-    root.add(w);
-    wheels.push(w);
-  }
-  // nitro flames
-  const flames = [];
-  for (const s of [-1, 1]) {
-    const f = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.8, 10), basic(0x5ac8ff, { transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
-    f.rotation.x = -Math.PI / 2;
-    f.position.set(s * 0.35, 0.34, hl + 0.45);
-    f.visible = false;
-    root.add(f);
-    flames.push(f);
-  }
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(st.wid * 1.15, L * 1.05), basic(0x000000, { transparent: true, opacity: 0.35, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.02;
-  root.add(shadow);
-  bakeMerge(body); // G2 perf: shell + glass + roof + lights + mirrors merge to one mesh per material
-  return { root, body, wheels, tail, flames, len: L };
+export function head(kind) {
+  return built((k) => HEADS[kind](k));
 }
 
-// ---- traffic --------------------------------------------------------------------------------------------------------
-
-export const TRAFFIC_COLORS = [0xf2f2f2, 0xc8ccd2, 0x2a6ad8, 0xc8282a, 0x2a2e38, 0xe8e0c8];
-
-/** Traffic: sedan, hatch, van (white), pickup, truck (white box). Faces -z. */
-export function makeTrafficCar(kind, colorIndex) {
-  const g = new THREE.Group();
-  const color = kind === 'van' || kind === 'truck' ? 0xf4f4f2 : TRAFFIC_COLORS[colorIndex % TRAFFIC_COLORS.length];
-  const paint = shiny(color);
-  const glass = shiny(0x1a2430);
-  let len = 4.4;
-  let wid = 1.85;
-  if (kind === 'truck') {
-    len = 7.6;
-    wid = 2.4;
-    g.add(box(wid, 2.7, 5.4, mat(0xf6f6f4), 0, 1.95, 1.0)); // the white box
-    g.add(box(wid * 0.98, 0.1, 5.42, mat(0xc8c8c8), 0, 0.62, 1.0));
-    g.add(box(wid * 0.96, 1.9, 1.9, shiny(0xe8e8e8), 0, 1.45, -2.75)); // cab
-    g.add(box(wid * 0.9, 0.7, 0.05, glass, 0, 1.95, -3.72));
-    g.add(box(wid, 0.5, 0.3, mat(0x2a2a2a), 0, 0.55, -3.7));
-  } else if (kind === 'van') {
-    len = 5.0;
-    wid = 2.0;
-    const sh = profile([[-2.5, 0.4], [-2.45, 1.0], [-1.6, 1.6, -2.3, 1.5], [2.45, 2.05, 1.2, 2.1], [2.5, 0.4], [2.2, 0.3], [-2.2, 0.3]], wid, paint, 0.14);
-    g.add(sh);
-    g.add(box(wid * 0.9, 0.55, 0.9, glass, 0, 1.55, -1.75));
-    for (const s of [-1, 1]) g.add(box(0.04, 0.5, 2.0, glass, s * (wid / 2 + 0.01), 1.55, -0.2));
-  } else if (kind === 'pickup') {
-    len = 5.2;
-    wid = 2.0;
-    g.add(box(wid, 0.75, len, paint, 0, 0.75, 0));
-    g.add(box(wid * 0.96, 0.75, 1.9, paint, 0, 1.45, -0.55));
-    g.add(box(wid * 0.9, 0.55, 0.05, glass, 0, 1.5, -1.52));
-    g.add(box(wid * 0.9, 0.5, 2.0, mat(0x2a2a2a), 0, 1.05, 1.5)); // the open bed
-  } else {
-    const hatch = kind === 'hatch';
-    len = hatch ? 3.9 : 4.4;
-    wid = hatch ? 1.8 : 1.85;
-    const hl = len / 2;
-    g.add(profile(hatch
-      ? [[-hl, 0.35], [-hl + 0.05, 0.75], [-hl + 0.9, 0.85], [hl - 0.15, 0.9], [hl, 0.35], [hl - 0.3, 0.26], [-hl + 0.3, 0.26]]
-      : [[-hl, 0.35], [-hl + 0.05, 0.78], [-hl + 1.1, 0.86], [hl - 0.5, 0.88], [hl, 0.78], [hl, 0.35], [hl - 0.3, 0.26], [-hl + 0.3, 0.26]], wid, paint, 0.12));
-    g.add(profile(hatch
-      ? [[-hl + 1.0, 0.86], [-0.2, 1.42, -hl + 1.3, 1.4], [hl - 0.2, 1.38], [hl - 0.12, 0.9]]
-      : [[-0.9, 0.86], [-0.3, 1.38, -0.8, 1.36], [0.9, 1.38], [1.5, 0.88, 1.3, 1.3]], wid * 0.86, glass, 0.08));
-    g.add(box(wid * 0.72, 0.06, hatch ? 1.6 : 1.3, paint, 0, 1.42, hatch ? 0.35 : 0.3));
-  }
-  const tail = mat(0xe8302a, 0xa01010, 0.6);
-  const hl = len / 2;
-  for (const s of [-1, 1]) g.add(box(0.36, 0.16, 0.05, tail, s * (wid / 2 - 0.3), kind === 'truck' ? 0.8 : 0.72, hl + 0.01));
-  // blinkers (shown when the car changes lane)
-  const blinkMat = new THREE.MeshBasicMaterial({ color: 0xffb21a });
-  const blinkers = [-1, 1].map((s) => { const b = box(0.14, 0.14, 0.06, blinkMat, s * (wid / 2 - 0.05), kind === 'truck' ? 0.8 : 0.72, hl + 0.02); b.visible = false; g.add(b); return b; });
-  const wheels = [];
-  const wz = kind === 'truck' ? [[-2.9], [-0.2], [2.6]] : [[-(hl - 0.85)], [hl - 0.85]];
-  for (const [z] of wz) for (const s of [-1, 1]) { const w = wheel(kind === 'truck' ? 0.48 : 0.34, 0.28, 0x8a8e96); w.position.set(s * (wid / 2 - 0.1), kind === 'truck' ? 0.48 : 0.34, z); g.add(w); wheels.push(w); }
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(wid * 1.1, len * 1.05), basic(0x000000, { transparent: true, opacity: 0.3, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2;
-  shadow.position.y = 0.02;
-  g.add(shadow);
-  // G2 perf: body merges per material; wheel groups (spin) and blinkers (toggle) stay live.
-  bakeMerge(g, { exclude: new Set([...wheels, ...blinkers]) });
-  return { root: g, wheels, blinkers };
-}
-
-// ---- road and scenery ----------------------------------------------------------------------------------------------
-
-/** Asphalt with four lanes: dashed white lines between lanes, solid lines at the edges. One tile = 24 m. */
-export function roadTexture(world) {
-  const c = document.createElement('canvas');
-  c.width = 512;
-  c.height = 512;
-  const g = c.getContext('2d');
-  g.fillStyle = world === 'neon' ? '#2c2c34' : world === 'canyon' ? '#55504c' : '#4a4c52';
-  g.fillRect(0, 0, 512, 512);
-  // grain
-  for (let i = 0; i < 4000; i++) {
-    const v = Math.random() * 30 - 15;
-    g.fillStyle = `rgba(${128 + v},${128 + v},${128 + v},0.08)`;
-    g.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
-  }
-  // tyre tracks (darker) in each lane
-  for (let l = 0; l < 4; l++) for (const o of [-0.22, 0.22]) { g.fillStyle = 'rgba(0,0,0,0.08)'; g.fillRect(((l + 0.5 + o) / 4) * 448 + 32 - 8, 0, 16, 512); }
-  const X = (k) => 32 + (k / 4) * 448;
-  g.fillStyle = '#f2f2ee';
-  g.fillRect(X(0) - 5, 0, 8, 512);
-  g.fillRect(X(4) - 3, 0, 8, 512);
-  for (const k of [1, 2, 3]) for (let y = 0; y < 512; y += 128) g.fillRect(X(k) - 4, y + 10, 8, 64);
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 8;
-  return t;
-}
-
-export function makePalm(h = 6) {
-  const g = new THREE.Group();
-  const trunk = mat(0x8a6a48);
-  let x = 0;
-  for (let i = 0; i < 6; i++) {
-    const seg = cyl(0.16 - i * 0.012, 0.2 - i * 0.012, h / 6, trunk, x, (i + 0.5) * (h / 6), 0, 7);
-    seg.rotation.z = -0.06;
-    g.add(seg);
-    x += 0.08;
-  }
-  const leaf = mat(0x3a9a3a);
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2;
-    const l = box(0.5, 0.05, 2.6, leaf, x + Math.sin(a) * 1.1, h + 0.1, Math.cos(a) * 1.1);
-    l.rotation.y = a;
-    l.rotation.x = 0.35;
-    l.rotateX(0);
-    g.add(l);
-  }
-  g.add(ball(0.22, trunk, x, h - 0.1, 0)); // coconut shares the trunk bucket
-  bakeMerge(g); // G2 perf: 14 meshes → 2 (trunk+coconut, leaves)
-  return g;
-}
-
-export function makeLamp(side) {
-  const g = new THREE.Group();
-  const grey = mat(0x5a5e66);
-  g.add(cyl(0.09, 0.12, 8, grey, 0, 4, 0, 8));
-  const arm = box(2.6, 0.1, 0.1, grey, -side * 1.3, 8, 0);
-  g.add(arm);
-  g.add(box(0.7, 0.14, 0.3, grey, -side * 2.5, 7.95, 0));
-  g.add(box(0.6, 0.04, 0.24, mat(0xfff4d0, 0xfff0c0, 0.8), -side * 2.5, 7.86, 0));
-  bakeMerge(g); // G2 perf: 4 meshes → 2
-  return g;
-}
-
-export function makeRailSegment(len) {
-  const g = new THREE.Group();
-  const m = shiny(0xc8ccd4);
-  g.add(box(0.08, 0.32, len, m, 0, 0.62, 0));
-  for (let z = -len / 2 + 1; z < len / 2; z += 4) g.add(box(0.12, 0.7, 0.12, mat(0x8a8e96), 0.08, 0.35, z));
-  bakeMerge(g); // G2 perf: bar + posts = 2 meshes
-  return g;
-}
-
-export function makeHill(r, color) {
-  // a low-poly hill: flat-shaded facets with a lighter top, darker foot and patches, and a few pines on the slope (owner 2026-11-21)
-  const geo = new THREE.SphereGeometry(r, 12, 7, 0, Math.PI * 2, 0, Math.PI / 2);
-  const base = new THREE.Color(color), top = base.clone().lerp(new THREE.Color(0xa8d860), 0.45), foot = base.clone().multiplyScalar(0.62);
-  const pos = geo.attributes.position, cols = [];
-  for (let i = 0; i < pos.count; i++) {
-    const y = pos.getY(i) / r;
-    const n = Math.sin(pos.getX(i) * 0.9 + pos.getZ(i) * 1.3) * 0.5 + 0.5;
-    const c = foot.clone().lerp(top, Math.min(1, y * 1.15 + n * 0.18));
-    cols.push(c.r, c.g, c.b);
-    if (y > 0.02) pos.setXYZ(i, pos.getX(i) * (1 + (n - 0.5) * 0.08), pos.getY(i) + (n - 0.5) * r * 0.05, pos.getZ(i));
-  }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  geo.computeVertexNormals();
-  const g = new THREE.Group();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-  m.scale.set(1, 0.55, 1.3);
-  g.add(m);
-  const pine = mat(0x1f5a22), pine2 = mat(0x2a7a2c), trunk = mat(0x6a4a2a);
-  for (let i = 0; i < 9; i++) {
-    const a = (i * 2.399) % (Math.PI * 2), rr = r * (0.25 + ((i * 37) % 10) / 10 * 0.55);
-    const x = Math.cos(a) * rr, z = Math.sin(a) * rr * 1.3, y = Math.sqrt(Math.max(0, 1 - (rr / r) ** 2)) * r * 0.55;
-    const t = new THREE.Group();
-    t.add(cyl(0.18, 0.22, 0.9, trunk, 0, 0.45, 0, 5));
-    t.add(new THREE.Mesh(new THREE.ConeGeometry(1.0, 2.2, 6), i % 2 ? pine : pine2));
-    t.children[1].position.y = 1.9;
-    t.add(new THREE.Mesh(new THREE.ConeGeometry(0.75, 1.7, 6), i % 2 ? pine2 : pine));
-    t.children[2].position.y = 3.0;
-    const k = 1.1 + (i % 3) * 0.35;
-    t.scale.setScalar(k);
-    t.position.set(x, y - 0.2, z);
-    g.add(t);
-  }
-  return g;
-}
-
-/** Sun, clouds and far blue mountains painted on a big plane that follows the camera (so they never come closer). */
-export function makeBackdrop(world, fogHex = 0xcfe2ee) {
-  const W = 2048, H = 512;
-  const c = document.createElement('canvas');
-  c.width = W;
-  c.height = H;
-  const g = c.getContext('2d');
-  const sunset = world === 'canyon', night = world === 'neon';
-  if (!night) {
-    const sx = W * 0.72, sy = H * 0.34;
-    const gl = g.createRadialGradient(sx, sy, 10, sx, sy, 230);
-    gl.addColorStop(0, sunset ? 'rgba(255,240,200,1)' : 'rgba(255,255,235,1)');
-    gl.addColorStop(0.18, sunset ? 'rgba(255,214,140,.85)' : 'rgba(255,248,205,.7)');
-    gl.addColorStop(1, 'rgba(255,230,170,0)');
-    g.fillStyle = gl;
-    g.fillRect(0, 0, W, H);
-    // clouds: soft overlapping puffs
-    for (let i = 0; i < 9; i++) {
-      const cx = (i * 263 + 90) % W, cy = 70 + ((i * 97) % 150), n = 5 + (i % 3);
-      for (let k = 0; k < n; k++) {
-        const rx = 46 + ((k * 31 + i * 7) % 40), x = cx + (k - n / 2) * 46, y = cy + Math.sin(k * 1.7 + i) * 12;
-        const gr = g.createRadialGradient(x, y - 8, 4, x, y, rx);
-        gr.addColorStop(0, 'rgba(255,255,255,.95)');
-        gr.addColorStop(1, 'rgba(255,255,255,0)');
-        g.fillStyle = gr;
-        g.beginPath();
-        g.ellipse(x, y, rx, rx * 0.55, 0, 0, Math.PI * 2);
-        g.fill();
-      }
+/** A whole friend standing, about 1.2 high, facing +z; `.arm` waves. */
+export function friend(kind) {
+  const [skin, shirt] = BODY[kind];
+  const body = built((k) => {
+    k.ball(shirt, 0.25, 0, 0.42, 0, { sy: 1.15 });
+    k.ball(skin, 0.15, 0, 0.4, 0.13, { sy: 1.1, sz: 0.6 });
+    for (const s of [-1, 1]) {
+      k.cyl(skin, 0.07, 0.07, 0.22, s * 0.12, 0.13, 0, { seg: 8 });
+      k.ball(skin, 0.1, s * 0.13, 0.04, 0.05, { sy: 0.5, sz: 1.3 });
     }
-  } else {
-    const gl = g.createRadialGradient(W * 0.3, H * 0.4, 6, W * 0.3, H * 0.4, 200);
-    gl.addColorStop(0, 'rgba(255,255,255,.95)');
-    gl.addColorStop(0.2, 'rgba(210,190,255,.5)');
-    gl.addColorStop(1, 'rgba(160,120,255,0)');
-    g.fillStyle = gl;
-    g.fillRect(0, 0, W, H);
-  }
-  // two layers of far mountains on the horizon
-  const layer = (base, amp, col, seed) => {
-    g.fillStyle = col;
-    g.beginPath();
-    g.moveTo(0, H);
-    for (let x = 0; x <= W; x += 16) g.lineTo(x, base - amp * (0.55 + 0.45 * Math.sin(x * 0.006 + seed) * Math.sin(x * 0.017 + seed * 2.1)) - amp * 0.25 * Math.sin(x * 0.04 + seed));
-    g.lineTo(W, H);
-    g.fill();
-  };
-  if (night) { layer(H * 0.95, 90, 'rgba(46,24,84,.95)', 1.3); layer(H * 1.0, 60, 'rgba(30,14,60,1)', 4.1); } else if (sunset) { layer(H * 0.93, 100, 'rgba(214,132,104,.9)', 2.2); layer(H * 1.0, 62, 'rgba(176,96,72,1)', 5.3); } else { layer(H * 0.93, 105, 'rgba(120,160,206,.85)', 2.2); layer(H * 1.0, 66, 'rgba(84,134,170,1)', 5.3); }
-  const fc = new THREE.Color(fogHex);
-  const fr = Math.round(fc.r * 255), fg = Math.round(fc.g * 255), fb = Math.round(fc.b * 255);
-  const fade = g.createLinearGradient(0, H * 0.72, 0, H);
-  fade.addColorStop(0, `rgba(${fr},${fg},${fb},0)`);
-  fade.addColorStop(0.7, `rgba(${fr},${fg},${fb},0.85)`);
-  fade.addColorStop(1, `rgba(${fr},${fg},${fb},1)`);
-  g.fillStyle = fade;
-  g.fillRect(0, H * 0.72, W, H * 0.28);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(1500, 250), new THREE.MeshBasicMaterial({ map: t, transparent: true, fog: false, depthWrite: false, depthTest: false }));
-  m.renderOrder = -5;
-  m.frustumCulled = false;
-  return m;
-}
-
-export function makeBush(color = 0x3a8a3a) {
-  const g = new THREE.Group();
-  g.add(ball(0.7, mat(color), 0, 0.4, 0, 1.2, 0.8, 1));
-  g.add(ball(0.5, mat(color), 0.6, 0.3, 0.2));
-  bakeMerge(g); // G2 perf: 1 mesh
+    k.cyl(skin, 0.055, 0.065, 0.32, -0.28, 0.42, 0.02, { rz: -0.6, seg: 8 });
+    k.ball(skin, 0.075, -0.37, 0.28, 0.02);
+    if (kind === 'turtle') { k.ball(0x2f8f6a, 0.3, 0, 0.45, -0.14, { sz: 0.7 }); for (const [dx, dy] of [[0, 0.16], [-0.14, -0.02], [0.14, -0.02], [0, -0.16]]) k.ball(0x5ac08a, 0.08, dx, 0.45 + dy, -0.33, { sz: 0.4 }); }
+    // a little backpack: they are going on a trip
+    else k.soft(0xe8455a, 0.3, 0.34, 0.16, 0, 0.46, -0.25, { r: 0.07 });
+  });
+  const h = head(kind);
+  h.position.set(0, 0.92, 0.02);
+  const arm = new THREE.Group();
+  arm.position.set(0.22, 0.56, 0.02);
+  arm.add(built((k) => { k.cyl(skin, 0.055, 0.065, 0.34, 0.11, 0.12, 0, { rz: -0.75, seg: 8 }); k.ball(skin, 0.085, 0.23, 0.26, 0); }));
+  const g = group(body, h, arm);
+  g.userData = { arm, head: h };
   return g;
 }
 
-export function makeMesa(w, h, d) {
+// ---- animals that cross ------------------------------------------------------------------------------------------------
+
+function duckBody(k, s, color) {
+  k.ball(color, 0.3 * s, 0, 0.3 * s, 0, { sz: 1.3, sy: 0.85 });
+  k.cone(color, 0.14 * s, 0.3 * s, 0, 0.4 * s, -0.42 * s, { rx: -1.9 });
+  for (const d of [-1, 1]) { k.ball(color === 0xffdf3a ? 0xf2c31a : 0xe8e4da, 0.19 * s, d * 0.23 * s, 0.33 * s, -0.04 * s, { sx: 0.4, sz: 1.4 }); k.box(0xff8a1e, 0.12 * s, 0.04, 0.22 * s, d * 0.12 * s, 0.03, 0.06 * s); }
+  k.ball(color, 0.2 * s, 0, 0.68 * s, 0.26 * s);
+  k.ball(0xff8a1e, 0.085 * s, 0, 0.63 * s, 0.45 * s, { sx: 1.2, sy: 0.55 });
+  for (const d of [-1, 1]) { k.ball(0x1b2030, 0.035 * s, d * 0.1 * s, 0.73 * s, 0.43 * s, { seg: 6 }); }
+}
+
+export function duckFamily() {
   const g = new THREE.Group();
-  const cols = [0xc8603a, 0xb8502e, 0xd8784a];
-  let y = 0;
+  const mama = built((k) => duckBody(k, 1.5, 0xf6f4ee));
+  g.add(mama);
+  g.userData.parts = [mama];
   for (let i = 0; i < 4; i++) {
-    const hh = h / 4;
-    g.add(box(w * (1 - i * 0.05), hh, d * (1 - i * 0.05), mat(cols[i % 3]), 0, y + hh / 2, 0));
-    y += hh;
+    const d = built((k) => duckBody(k, 0.8, 0xffdf3a));
+    d.position.z = -1.05 - i * 0.72;
+    g.add(d);
+    g.userData.parts.push(d);
   }
   return g;
 }
 
-export function makeCactus() {
-  const g = new THREE.Group();
-  const m = mat(0x4a8a3a);
-  g.add(cyl(0.22, 0.25, 2.6, m, 0, 1.3, 0, 8));
-  g.add(cyl(0.15, 0.15, 0.9, m, 0.45, 1.4, 0, 8));
-  g.add(cyl(0.15, 0.15, 0.8, m, -0.45, 1.7, 0, 8));
-  g.add(box(0.5, 0.14, 0.14, m, 0.25, 1.0, 0));
-  g.add(box(0.5, 0.14, 0.14, m, -0.25, 1.3, 0));
-  bakeMerge(g); // G2 perf: 5 meshes → 1 (single material)
+export function goatBig() {
+  const g = group(built((k) => {
+    k.soft(0xf1ead9, 0.75, 0.62, 1.25, 0, 0.88, 0, { r: 0.28 });
+    for (const [x, z] of [[-0.24, 0.42], [0.24, 0.42], [-0.24, -0.42], [0.24, -0.42]]) { k.cyl(0xe6d8c0, 0.09, 0.08, 0.6, x, 0.34, z, { seg: 8 }); k.cyl(0x4a3a2a, 0.09, 0.1, 0.1, x, 0.05, z, { seg: 8 }); }
+    k.cone(0xf1ead9, 0.08, 0.26, 0, 1.22, -0.66, { rx: -0.7 });
+    k.ball(0xb98a5a, 0.24, 0.24, 1.02, -0.2, { sx: 0.7, sz: 1.3 });
+    k.cyl(0xf1ead9, 0.17, 0.2, 0.42, 0, 1.22, 0.55, { rx: 0.5, seg: 8 });
+  }));
+  const h = head('goat');
+  h.scale.setScalar(1.3);
+  h.position.set(0, 1.55, 0.78);
+  g.add(h);
+  g.userData.parts = [g.children[0], h];
   return g;
 }
 
-function windowTexture(lit) {
-  const c = document.createElement('canvas');
-  c.width = 64;
-  c.height = 128;
-  const g = c.getContext('2d');
-  g.fillStyle = '#1a1830';
-  g.fillRect(0, 0, 64, 128);
-  for (let y = 4; y < 128; y += 12) for (let x = 4; x < 64; x += 12) {
-    g.fillStyle = Math.random() < (lit ? 0.55 : 0.2) ? ['#ffe08a', '#8ae8ff', '#ff8ad8'][Math.floor(Math.random() * 3)] : '#2a2848';
-    g.fillRect(x, y, 7, 8);
+export function camel() {
+  const g = group(built((k) => {
+    const c = 0xd8a862;
+    k.ball(c, 0.62, 0, 1.75, -0.05, { sz: 1.55, sx: 0.85 });
+    k.ball(0xc8944e, 0.42, 0, 2.28, -0.2, { sz: 1.05, sx: 0.9 });
+    k.soft(0xe8455a, 1.14, 0.14, 0.9, 0, 2.18, 0.1, { r: 0.06 });
+    for (const d of [-1, 1]) { k.box(0xe8455a, 0.06, 0.65, 0.85, d * 0.55, 1.86, 0.1); k.box(0xffd23a, 0.07, 0.1, 0.87, d * 0.56, 1.62, 0.1); for (const z of [-0.25, 0.05, 0.35]) k.ball(0x2a9a8a, 0.07, d * 0.57, 1.5, z); }
+    for (const [x, z] of [[-0.3, 0.6], [0.3, 0.6], [-0.3, -0.7], [0.3, -0.7]]) { k.cyl(c, 0.13, 0.1, 0.9, x, 0.95, z, { seg: 8 }); k.cyl(c, 0.09, 0.11, 0.55, x, 0.33, z, { seg: 8 }); k.ball(0x8a6438, 0.14, x, 0.08, z + 0.04, { sy: 0.55, sz: 1.2 }); }
+    k.cyl(c, 0.18, 0.28, 0.9, 0, 2.2, 0.95, { rx: 0.65, seg: 9 });
+    k.cyl(c, 0.15, 0.18, 0.55, 0, 2.75, 1.33, { rx: 0.25, seg: 9 });
+    k.cyl(0x8a6438, 0.04, 0.07, 0.6, 0, 1.6, -1.05, { rx: 0.35, seg: 6 });
+  }), built((k) => {
+    const c = 0xd8a862;
+    k.ball(c, 0.27, 0, 0, 0, { sz: 1.15 });
+    k.ball(0xe8bf80, 0.2, 0, -0.09, 0.27, { sy: 0.85 });
+    eyes(k, 0.15, 0.1, 0.2, 0.07);
+    k.torus(0x7a4a30, 0.11, 0.02, 0, -0.1, 0.46, { rz: Math.PI, arc: Math.PI });
+    for (const d of [-1, 1]) { k.ball(0x7a4a30, 0.028, d * 0.07, -0.01, 0.45); k.cone(c, 0.07, 0.2, d * 0.2, 0.27, -0.08, { rz: -d * 0.5 }); k.box(0x4a3020, 0.12, 0.02, 0.03, d * 0.15, 0.2, 0.24, { rz: d * 0.25 }); }
+    k.ball(0x8a6438, 0.09, 0, 0.27, -0.02);
+  }));
+  g.children[1].position.set(0, 3.05, 1.48);
+  g.userData.parts = [g.children[0], g.children[1]];
+  return g;
+}
+
+export function turtleBig() {
+  const g = group(built((k) => {
+    k.dome(0x2f8f6a, 0.85, 0, 0.3, 0, { sy: 0.75 });
+    k.cyl(0xc9e08a, 0.86, 0.8, 0.16, 0, 0.27, 0, { seg: 16 });
+    for (let i = 0; i < 6; i++) k.ball(0x5ac08a, 0.2, Math.cos(i * 1.047) * 0.5, 0.76, Math.sin(i * 1.047) * 0.5, { sy: 0.3 });
+    k.ball(0x5ac08a, 0.22, 0, 0.93, 0, { sy: 0.3 });
+    for (const [x, z] of [[-0.6, 0.5], [0.6, 0.5], [-0.6, -0.5], [0.6, -0.5]]) k.ball(0x7cc95a, 0.24, x, 0.16, z, { sy: 0.65 });
+  }));
+  const h = head('turtle');
+  h.position.set(0, 0.62, 1.02);
+  g.add(h);
+  g.userData.parts = [g.children[0], h];
+  return g;
+}
+
+export const ANIMALS = { duck: duckFamily, goat: goatBig, camel, turtle: turtleBig };
+
+// ---- people of the villages ---------------------------------------------------------------------------------------------
+
+const TOPS = [0xe8455a, 0x2f7ad8, 0x2a9a8a, 0xffb21a, 0x8a3fb0, 0xf07a1e];
+/** A child or a grown-up waving from the pavement, facing +z. */
+export function villager(i) {
+  const skin = [0xc98a5a, 0xa86a42, 0xe0a878, 0x8a5636][i % 4];
+  const top = TOPS[i % TOPS.length];
+  const girl = i % 2 === 1;
+  const g = group(built((k) => {
+    for (const d of [-1, 1]) { k.cyl(girl ? skin : 0x2a3a5a, 0.08, 0.09, 0.6, d * 0.13, 0.3, 0, { seg: 8 }); k.ball(0x3a2a2a, 0.11, d * 0.13, 0.05, 0.05, { sy: 0.6, sz: 1.4 }); }
+    if (girl) k.cone(top, 0.42, 0.9, 0, 0.9, 0, { seg: 12 }); else k.soft(top, 0.52, 0.72, 0.32, 0, 0.95, 0, { r: 0.14 });
+    k.cyl(skin, 0.06, 0.07, 0.55, -0.34, 1.0, 0, { rz: -0.35, seg: 8 });
+    k.ball(skin, 0.26, 0, 1.56, 0);
+    k.ball(0x2a1c14, 0.28, 0, 1.63, -0.05, { sy: 0.85 });
+    if (girl) for (const d of [-1, 1]) { k.ball(0x2a1c14, 0.11, d * 0.28, 1.58, -0.04); k.ball(0xffd23a, 0.05, d * 0.27, 1.66, 0.02); }
+    eyes(k, 0.1, 1.56, 0.22, 0.045);
+    smile(k, 1.45, 0.24, 0.06);
+  }));
+  const arm = new THREE.Group();
+  arm.position.set(0.28, 1.2, 0);
+  arm.add(built((k) => { k.cyl(skin, 0.06, 0.07, 0.55, 0.13, 0.2, 0, { rz: -0.6, seg: 8 }); k.ball(skin, 0.1, 0.29, 0.43, 0); }));
+  g.add(arm);
+  g.userData = { arm };
+  return g;
+}
+
+// ---- the camper van -------------------------------------------------------------------------------------------------------
+
+/** Our own camper: two colours, a roof rack that shows the luggage, friends at the back window. Faces -z. */
+export function van() {
+  const paint = new THREE.MeshPhysicalMaterial({ color: 0xf6a81c, vertexColors: true, roughness: 0.32, metalness: 0.15, clearcoat: 1, clearcoatRoughness: 0.12 });
+  const top = new THREE.MeshPhysicalMaterial({ color: 0xfff4da, vertexColors: true, roughness: 0.38, clearcoat: 0.8, clearcoatRoughness: 0.2 });
+  const root = new THREE.Group();
+  const lean = new THREE.Group(); // the body rocks on its springs; the wheels stay on the road
+  root.add(lean);
+  const W = 0xffffff;
+  lean.add(built((k) => {
+    k.soft(W, 2.3, 1.05, 4.5, 0, 0.98, 0, { r: 0.42 });
+    for (const x of [-1.13, 1.13]) for (const z of [-1.4, 1.4]) k.torus(W, 0.52, 0.09, x, 0.52, z, { ry: Math.PI / 2, arc: Math.PI });
+    for (const x of [-1.33, 1.33]) k.soft(W, 0.16, 0.24, 0.3, x, 1.5, -1.75, { r: 0.08 });
+  }, paint));
+  lean.add(built((k) => {
+    k.soft(W, 2.18, 0.98, 4.05, 0, 1.86, 0.08, { r: 0.46 });
+    k.soft(W, 2.22, 0.16, 3.5, 0, 2.36, 0.15, { r: 0.08 });
+  }, top));
+  lean.add(built((k) => {
+    // dark glass all round (the back window is left open for the friends)
+    for (const x of [-1.095, 1.095]) for (const z of [-1.1, 0.05, 1.18]) k.soft(0x16324a, 0.05, 0.54, 0.96, x, 1.93, z, { r: 0.02 });
+    k.soft(0x16324a, 1.9, 0.62, 0.08, 0, 1.92, -1.93, { r: 0.04, rx: -0.1 });
+  }, MAT.glass));
+  lean.add(built((k) => {
+    // the open back window: a warm inside, its frame and curtains
+    k.box(0x4a2c22, 1.76, 0.66, 0.04, 0, 1.9, 2.085);
+    k.soft(0x2a2f3a, 1.9, 0.07, 0.12, 0, 2.25, 2.1, { r: 0.03 });
+    k.soft(0x2a2f3a, 1.9, 0.09, 0.2, 0, 1.54, 2.14, { r: 0.03 });
+    for (const x of [-0.93, 0.93]) k.soft(0x2a2f3a, 0.08, 0.76, 0.12, x, 1.9, 2.1, { r: 0.03 });
+    for (const s of [-1, 1]) for (let i = 0; i < 3; i++) k.cone(i % 2 ? 0xe8455a : 0xff6a7a, 0.09, 0.62, s * (0.84 - i * 0.07), 1.92, 2.11, { rx: Math.PI, seg: 6 });
+    // a stripe round the van, the door, bumpers, plate, ladder, rack
+    k.soft(0xffffff, 2.33, 0.11, 4.4, 0, 1.33, 0, { r: 0.05 });
+    k.soft(0x2a2f3a, 2.36, 0.3, 0.42, 0, 0.56, 2.16, { r: 0.13 });
+    k.soft(0x2a2f3a, 2.36, 0.3, 0.42, 0, 0.56, -2.16, { r: 0.13 });
+    k.box(0xffffff, 0.72, 0.3, 0.03, 0, 0.98, 2.265);
+    k.ball(0xffd23a, 0.08, 0, 0.98, 2.29, { sz: 0.3 });
+    for (const x of [-0.22, 0.22]) k.box(0x2f7ad8, 0.14, 0.07, 0.02, x, 0.98, 2.29);
+    for (const x of [-0.95, -0.62]) k.cyl(0xc8ccd4, 0.03, 0.03, 1.45, x, 1.72, 2.25, { seg: 6 });
+    for (let i = 0; i < 4; i++) k.cyl(0xc8ccd4, 0.025, 0.025, 0.33, -0.785, 1.2 + i * 0.36, 2.25, { rz: Math.PI / 2, seg: 6 });
+    for (const x of [-0.98, 0.98]) { k.cyl(0x6a7080, 0.04, 0.04, 3.3, x, 2.62, 0.15, { rx: Math.PI / 2, seg: 6 }); for (const z of [-1.4, 0, 1.7]) k.cyl(0x6a7080, 0.035, 0.035, 0.22, x, 2.52, z, { seg: 6 }); }
+    for (const z of [-1.5, 1.8]) k.cyl(0x6a7080, 0.035, 0.035, 2, 0, 2.62, z, { rz: Math.PI / 2, seg: 6 });
+    // the spare wheel with a flower on its cover
+    k.torus(0x22252c, 0.33, 0.13, 0.55, 1.0, 2.33);
+    k.cyl(0x14a9b8, 0.3, 0.3, 0.1, 0.55, 1.0, 2.36, { rx: Math.PI / 2, seg: 18 });
+    for (let i = 0; i < 6; i++) k.ball(0xffffff, 0.085, 0.55 + Math.cos(i * 1.047) * 0.13, 1.0 + Math.sin(i * 1.047) * 0.13, 2.41, { sz: 0.35 });
+    k.ball(0xffd23a, 0.08, 0.55, 1.0, 2.42, { sz: 0.5 });
+  }));
+  const lamps = built((k) => { for (const x of [-0.72, 0.72]) { k.ball(0xfff6d0, 0.2, x, 1.08, -2.2, { sz: 0.45 }); k.ball(0xffb21a, 0.09, x * 1.34, 0.84, -2.2, { sz: 0.5 }); } }, MAT.lamp);
+  const tailMat = MAT.tail.clone();
+  const tails = built((k) => { for (const x of [-0.97, 0.97]) { k.soft(0xff3a2a, 0.17, 0.42, 0.1, x, 1.13, 2.22, { r: 0.07 }); k.soft(0xffb21a, 0.15, 0.13, 0.11, x, 0.84, 2.22, { r: 0.05 }); } }, tailMat);
+  lean.add(lamps, tails);
+
+  const wheels = [];
+  const wheelGeo = (() => {
+    const k = new Kit();
+    k.cyl(0x22252c, 0.47, 0.47, 0.36, 0, 0, 0, { rz: Math.PI / 2, seg: 20 });
+    for (const x of [-0.17, 0.17]) k.torus(0x16181d, 0.37, 0.09, x, 0, 0, { ry: Math.PI / 2 });
+    k.cyl(0xfff4da, 0.25, 0.25, 0.4, 0, 0, 0, { rz: Math.PI / 2, seg: 16 });
+    k.cyl(0xc8ccd4, 0.1, 0.1, 0.44, 0, 0, 0, { rz: Math.PI / 2, seg: 10 });
+    for (let i = 0; i < 3; i++) k.box(0xc8ccd4, 0.42, 0.06, 0.44, 0, 0, 0, { rx: i * 1.047 });
+    return k.geometry();
+  })();
+  for (const x of [-1.08, 1.08]) for (const z of [-1.4, 1.4]) {
+    const pivot = new THREE.Group();
+    pivot.position.set(x, 0.47, z);
+    const w = new THREE.Mesh(wheelGeo, MAT.soft);
+    w.castShadow = true;
+    pivot.add(w);
+    root.add(pivot);
+    wheels.push({ pivot, w, front: z < 0 });
   }
-  const t = new THREE.CanvasTexture(c);
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+  // Fanko at the wheel (seen from the side in the menu and on bends)
+  const driver = head('fennec');
+  driver.scale.setScalar(0.72);
+  driver.position.set(-0.62, 2.0, -1.72);
+  driver.rotation.y = Math.PI;
+  lean.add(driver);
+
+  const riders = new THREE.Group();
+  const roof = new THREE.Group();
+  lean.add(riders, roof);
+  const slots = [[-0.48, 1.8], [0.06, 1.8], [0.6, 1.8], [-0.23, 2.02], [0.33, 2.02], [-0.72, 2.02]];
+  const api = {
+    root, lean, wheels, roof, riders, tailMat,
+    paint(car) { paint.color.setHex(car.body); top.color.setHex(car.top); },
+    board(kind) {
+      const i = riders.children.length;
+      if (i >= slots.length) return;
+      const h = head(kind);
+      h.scale.setScalar(0.74);
+      h.position.set(slots[i][0], slots[i][1], 2.2 + (i < 3 ? 0.05 : -0.04));
+      h.userData.phase = i * 1.7;
+      riders.add(h);
+    },
+    clearRiders() { while (riders.children.length) { const c = riders.children[0]; riders.remove(c); c.geometry.dispose(); } },
+    /** the roof: `n` things of one kind (pots, chairs, cake boxes), or the holiday bags and a surf board */
+    load(icon, n) {
+      while (roof.children.length) { const c = roof.children[0]; roof.remove(c); c.geometry.dispose(); }
+      if (!icon) {
+        roof.add(built((k) => {
+          k.soft(0xe8455a, 0.9, 0.42, 0.65, -0.4, 2.85, 0.9, { r: 0.12 });
+          k.soft(0x2f7ad8, 0.75, 0.52, 0.6, 0.45, 2.9, 1.15, { r: 0.12 });
+          k.soft(0x2a9a8a, 0.9, 0.32, 0.55, 0.3, 2.8, 0.35, { r: 0.1 });
+          k.cyl(0xffd23a, 0.22, 0.22, 1.2, -0.35, 2.9, 0.15, { rz: Math.PI / 2, seg: 12 });
+          k.soft(0xffffff, 0.62, 0.1, 2.3, -0.25, 2.74, -0.85, { r: 0.05, ry: 0.06 });
+          k.soft(0xff6a4a, 0.64, 0.11, 0.35, -0.25, 2.745, -0.9, { r: 0.04, ry: 0.06 });
+        }));
+        return;
+      }
+      for (let i = 0; i < n; i++) {
+        const m = built((k) => item(k, icon));
+        m.position.set(i % 2 ? 0.46 : -0.46, 2.66, 1.35 - Math.floor(i / 2) * 0.85);
+        roof.add(m);
+      }
+    },
+    setLoad(count) { roof.children.forEach((c, i) => { c.visible = i < count; }); },
+    spin(speed, dt, steer) { for (const w of wheels) { w.w.rotation.x -= (speed * dt) / 0.47; if (w.front) w.pivot.rotation.y = steer; } },
+  };
+  api.load(null, 0);
+  return api;
 }
-let _win;
-export function makeTower(w, h, d, neonColor) {
-  if (!_win) _win = windowTexture(true);
-  const t = _win.clone();
-  t.needsUpdate = true;
-  t.repeat.set(w / 4, h / 8);
-  const g = new THREE.Group();
-  const m = new THREE.MeshBasicMaterial({ map: t });
-  const tw = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
-  tw.position.y = h / 2;
-  g.add(tw);
-  g.add(box(w + 0.1, 0.25, d + 0.1, basic(neonColor), 0, h * 0.62, 0));
-  g.add(box(w + 0.1, 0.25, d + 0.1, basic(neonColor), 0, h, 0));
+
+/** one thing of cargo, standing on y = 0, about 0.7 high */
+export function item(k, icon) {
+  if (icon === '🏺') {
+    k.ball(0xc8683a, 0.32, 0, 0.32, 0, { sy: 1.05 }); k.cyl(0xc8683a, 0.13, 0.18, 0.22, 0, 0.66, 0, { seg: 12 }); k.torus(0xe08a54, 0.16, 0.035, 0, 0.77, 0, { rx: Math.PI / 2 });
+    k.torus(0xfff0d0, 0.31, 0.03, 0, 0.36, 0, { rx: Math.PI / 2 }); k.torus(0x2a9a8a, 0.27, 0.03, 0, 0.5, 0, { rx: Math.PI / 2 });
+  } else if (icon === '🪑') {
+    for (const x of [-0.24, 0.24]) for (const z of [-0.22, 0.22]) k.box(0x8a5a32, 0.07, 0.36, 0.07, x, 0.18, z);
+    k.soft(0xe8455a, 0.64, 0.12, 0.58, 0, 0.42, 0, { r: 0.05 });
+    for (const x of [-0.24, 0.24]) k.box(0x8a5a32, 0.07, 0.55, 0.07, x, 0.72, -0.24);
+    k.soft(0x8a5a32, 0.62, 0.16, 0.08, 0, 0.94, -0.24, { r: 0.04 });
+  } else if (icon === '🎂') {
+    k.cyl(0xffc6da, 0.36, 0.36, 0.3, 0, 0.15, 0, { seg: 18 }); k.cyl(0xfff6ec, 0.37, 0.37, 0.07, 0, 0.32, 0, { seg: 18 }); k.cyl(0xffa6c8, 0.24, 0.24, 0.24, 0, 0.47, 0, { seg: 16 });
+    for (let i = 0; i < 5; i++) k.ball(0xe8203a, 0.05, Math.cos(i * 1.257) * 0.17, 0.62, Math.sin(i * 1.257) * 0.17);
+    k.cyl(0x4ac2ff, 0.02, 0.02, 0.22, 0, 0.7, 0, { seg: 6 }); k.cone(0xffd23a, 0.04, 0.1, 0, 0.86, 0, { seg: 6 });
+  } else if (icon === '🌶️') {
+    k.cyl(0xd8b06a, 0.3, 0.24, 0.42, 0, 0.21, 0, { seg: 12 }); k.torus(0xb88a4a, 0.3, 0.04, 0, 0.42, 0, { rx: Math.PI / 2 }); k.cone(0xd8341a, 0.27, 0.34, 0, 0.58, 0, { seg: 14 });
+  } else if (icon === '🌴') {
+    k.soft(0xb07a42, 0.66, 0.36, 0.5, 0, 0.18, 0, { r: 0.06 });
+    for (let i = 0; i < 12; i++) k.ball(i % 2 ? 0x8a3a1a : 0xb8601e, 0.09, -0.23 + (i % 4) * 0.15, 0.4, -0.14 + Math.floor(i / 4) * 0.14, { sz: 1.2 });
+  } else {
+    k.soft(0xffffff, 0.6, 0.45, 0.5, 0, 0.22, 0, { r: 0.08 }); k.soft(0x4ac2ff, 0.62, 0.1, 0.52, 0, 0.46, 0, { r: 0.04 });
+    k.cone(0xd89a4a, 0.14, 0.34, 0, 0.72, 0, { rx: Math.PI, seg: 8 }); k.ball(0xff8ab0, 0.16, 0, 0.98, 0); k.ball(0xfff0c0, 0.13, 0, 1.16, 0);
+  }
+}
+
+// ---- things in the sky and on the water -----------------------------------------------------------------------------
+
+export function gull() {
+  const body = built((k) => {
+    k.ball(0xffffff, 0.3, 0, 0, 0, { sz: 1.6, sy: 0.75 });
+    k.ball(0xffffff, 0.18, 0, 0.17, 0.42);
+    k.cone(0xffa21a, 0.06, 0.24, 0, 0.14, 0.66, { rx: Math.PI / 2, seg: 8 });
+    for (const d of [-1, 1]) k.ball(0x1b2030, 0.032, d * 0.1, 0.22, 0.55, { seg: 6 });
+    k.tri(0xffffff, [0, 0, -0.35], [-0.22, 0.04, -0.75], [0.22, 0.04, -0.75]);
+  });
+  const wings = [-1, 1].map((d) => {
+    const w = new THREE.Group();
+    w.position.set(d * 0.16, 0.08, 0);
+    w.add(built((k) => {
+      k.tri(0xeef2f8, [0, 0, 0.25], [d * 0.85, 0.06, 0.06], [0, 0, -0.25]);
+      k.tri(0x5a6a80, [d * 0.85, 0.06, 0.06], [d * 1.25, 0.02, -0.2], [d * 0.5, 0.03, -0.16]);
+    }));
+    return w;
+  });
+  const g = group(body, ...wings);
+  g.userData = { wings };
   return g;
 }
 
-export function skyTexture(top, bottom) {
-  const c = document.createElement('canvas');
-  c.width = 4;
-  c.height = 256;
-  const g = c.getContext('2d');
-  const grd = g.createLinearGradient(0, 0, 0, 256);
-  grd.addColorStop(0, top);
-  grd.addColorStop(1, bottom);
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 4, 256);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+export function dolphin() {
+  return built((k) => {
+    const n = 12;
+    for (let i = 0; i < n; i++) {
+      const t = i / (n - 1);
+      const r = 0.12 + Math.sin(Math.PI * Math.min(0.95, t * 0.92 + 0.08)) * 0.42;
+      k.ball(0x5a8ab8, r, (t - 0.5) * 3.2, 0, 0, { sx: 1.25 });
+      if (i > 2 && i < 10) k.ball(0xe8f2fa, r * 0.82, (t - 0.5) * 3.2, -r * 0.3, 0, { sx: 1.2 });
+    }
+    k.cone(0x5a8ab8, 0.13, 0.65, 1.95, -0.02, 0, { rz: -Math.PI / 2 });
+    for (const d of [-1, 1]) { k.tri(0x4a78a6, [-1.65, 0, 0], [-2.25, 0.05, d * 0.6], [-1.95, 0, 0]); k.ball(0x102030, 0.055, 1.28, 0.1, d * 0.33); }
+    k.tri(0x4a78a6, [-0.1, 0.4, 0], [-0.5, 1.05, 0], [-0.6, 0.38, 0]);
+  }, MAT.gloss);
 }
 
-export function coinMesh(n) {
-  const geo = new THREE.CylinderGeometry(0.45, 0.45, 0.1, 18);
-  geo.rotateZ(Math.PI / 2);
-  const m = new THREE.InstancedMesh(geo, new THREE.MeshPhongMaterial({ color: 0xffc21a, emissive: 0x7a5000, shininess: 80 }), n);
-  m.frustumCulled = false;
-  m.count = 0;
-  return m;
+export function kite(i = 0) {
+  const a = [0xe8455a, 0x2f7ad8, 0x8a3fb0][i % 3];
+  return built((k) => {
+    k.tri(a, [0, 1.5, 0], [-1, 0.2, 0], [0, 0.2, 0.15]); k.tri(0xffd23a, [0, 1.5, 0], [0, 0.2, 0.15], [1, 0.2, 0]);
+    k.tri(0xffd23a, [-1, 0.2, 0], [0, -1.2, 0], [0, 0.2, 0.15]); k.tri(a, [0, 0.2, 0.15], [0, -1.2, 0], [1, 0.2, 0]);
+    for (let j = 1; j < 7; j++) { const x = Math.sin(j * 1.7) * 0.25; const y = -1.2 - j * 0.42; k.tri(j % 2 ? 0x2a9a8a : 0xffffff, [x - 0.18, y + 0.1, 0], [x + 0.18, y - 0.1, 0], [x, y, 0]); k.tri(j % 2 ? 0x2a9a8a : 0xffffff, [x - 0.18, y - 0.1, 0], [x + 0.18, y + 0.1, 0], [x, y, 0]); k.box(0x44506a, 0.02, 0.44, 0.02, x * 0.5, y + 0.2, 0); }
+  });
+}
+
+export function sailboat(felucca = false) {
+  return built((k) => {
+    k.soft(felucca ? 0x2f6ad8 : 0xe8455a, 1.5, 0.7, 4.4, 0, 0.35, 0, { r: 0.34 });
+    k.soft(0xfff4da, 1.56, 0.16, 4.2, 0, 0.72, 0, { r: 0.07 });
+    k.cyl(0x7a5230, 0.07, 0.09, 5.4, 0, 3.3, 0.3, { seg: 8 });
+    if (felucca) {
+      k.cyl(0x7a5230, 0.05, 0.05, 5.6, 0, 3.9, -0.5, { rx: 0.62, seg: 6 });
+      k.tri(0xfffaf0, [0, 6.3, 1.25], [0, 1.4, -2.1], [0.35, 1.1, 1.6]);
+    } else {
+      k.tri(0xfffaf0, [0, 5.9, 0.35], [0.2, 1.2, 2.3], [0, 1.2, 0.4]);
+      k.tri(0xffd23a, [0, 5.0, 0.2], [0.2, 1.2, -1.8], [0, 1.2, 0.2]);
+    }
+    k.tri(0xe8455a, [0, 6.05, 0.3], [0, 5.65, 0.3], [0.5, 5.85, 0.8]);
+  });
+}
+
+export function balloon() {
+  return built((k) => {
+    const colors = [0xe8455a, 0xffd23a, 0x2f7ad8, 0xffffff];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      k.ball(colors[i % 4], 1.55, Math.cos(a) * 1.05, 0, Math.sin(a) * 1.05, { sy: 1.6 });
+    }
+    k.cone(0xe8455a, 1.3, 1.6, 0, -2.6, 0, { rx: Math.PI, seg: 14 });
+    for (const x of [-0.4, 0.4]) for (const z of [-0.4, 0.4]) k.box(0x5a4636, 0.04, 1.2, 0.04, x, -3.7, z);
+    k.soft(0xb07a42, 1.1, 0.75, 1.1, 0, -4.5, 0, { r: 0.12 });
+  });
+}
+
+export function flamingo() {
+  return built((k) => {
+    k.ball(0xff8ab0, 0.38, 0, 1.25, 0, { sz: 1.4, sy: 0.8 });
+    k.cone(0xff6a9a, 0.2, 0.55, 0, 1.3, -0.65, { rx: -1.8 });
+    k.cyl(0xff8ab0, 0.07, 0.09, 0.8, 0, 1.6, 0.45, { rx: 0.45, seg: 8 });
+    k.ball(0xff8ab0, 0.15, 0, 2.02, 0.65);
+    k.cone(0x2a2a30, 0.06, 0.26, 0, 1.94, 0.86, { rx: 2.2, seg: 7 });
+    for (const d of [-1, 1]) k.ball(0x102030, 0.028, d * 0.11, 2.08, 0.73);
+    k.cyl(0xff7a8a, 0.035, 0.035, 1.05, 0.1, 0.55, 0, { seg: 6 });
+    k.cyl(0xff7a8a, 0.035, 0.035, 0.5, -0.1, 0.85, 0.12, { rx: -0.9, seg: 6 });
+  });
 }

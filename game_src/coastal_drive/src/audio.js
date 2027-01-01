@@ -1,7 +1,7 @@
 import { attachSamples, attachMusic } from '../../cozy_kit/sample_hook.js';
 import { SAMPLES } from './samples.js';
 import { iosKeepAlive, iosPause, iosWatch } from './ios_audio.js';
-// Highway sound, made live with Web Audio (no files). The engine is a synthesised V6: oscillators at the firing
+// Road-trip sound, made live with Web Audio (no files). The engine is a synthesised little motor: oscillators at the firing
 // frequency (from the rpm of the current gear) through soft distortion and a low-pass that opens with the throttle,
 // an intake rasp, a short cut on every gear change and a nitro roar; wind and tyre hiss grow with speed; a passing
 // car's engine swells as you slip by. Under it a sunny driving synth beat (quieter while racing). Effects: the
@@ -103,6 +103,7 @@ export class Sound {
   }
 
   dispose() {
+    this.ambient(null);
     this.engines(false);
     clearInterval(this._timer);
     if (this.ctx) this.ctx.close();
@@ -263,6 +264,59 @@ export class Sound {
     } else e.rg.gain.setTargetAtTime(0.0001, t, 0.2);
   }
 
+  /** the place you drive through: waves, rain, wind or night crickets */
+  ambient(kind) {
+    this._ambKind = kind;
+    const c = this.ctx;
+    if (!c) return;
+    if (this.amb) {
+      const a = this.amb;
+      a.g.gain.setTargetAtTime(0.0001, c.currentTime, 0.2);
+      setTimeout(() => { try { a.s.stop(); a.lfo.stop(); } catch (_) { /* fine */ } }, 900);
+      this.amb = null;
+    }
+    clearInterval(this._crickets);
+    this._crickets = null;
+    if (!kind) return;
+    const [type, freq, q, vol, rate, depth] = { sea: ['lowpass', 600, 0.6, 0.05, 0.13, 0.04], rain: ['highpass', 2200, 0.5, 0.05, 0.4, 0.008], wind: ['bandpass', 420, 1.4, 0.045, 0.09, 0.03], night: ['bandpass', 300, 1, 0.015, 0.1, 0.01] }[kind];
+    const n = this._loopNoise(type, freq, q);
+    n.g.gain.setTargetAtTime(vol, c.currentTime, 0.6);
+    const lfo = c.createOscillator();
+    lfo.frequency.value = rate;
+    const amount = c.createGain();
+    amount.gain.value = depth;
+    lfo.connect(amount).connect(n.g.gain);
+    lfo.start();
+    this.amb = { s: n.s, g: n.g, lfo };
+    if (kind === 'night') this._crickets = setInterval(() => {
+      if (!this.on) return;
+      const t = c.currentTime;
+      for (let i = 0; i < 4; i++) this._tone('sine', 4300, t + i * 0.06, 0.04, 0.012);
+    }, 900);
+  }
+
+  /** an echo while inside a tunnel */
+  tunnel(on) {
+    const c = this.ctx;
+    if (!c || !this.sfx) return;
+    if (on && !this._echo) {
+      const d = c.createDelay(0.5);
+      d.delayTime.value = 0.13;
+      const fb = c.createGain();
+      fb.gain.value = 0.45;
+      const wet = c.createGain();
+      wet.gain.value = 0.55;
+      this.sfx.connect(d);
+      d.connect(fb).connect(d);
+      d.connect(wet).connect(this.master);
+      this._echo = { d, fb, wet };
+    } else if (!on && this._echo) {
+      const e = this._echo;
+      try { this.sfx.disconnect(e.d); e.fb.disconnect(); e.wet.disconnect(); } catch (_) { /* fine */ }
+      this._echo = null;
+    }
+  }
+
   // ---- music ----------------------------------------------------------------------------------------------------
 
   _schedule() {
@@ -370,6 +424,54 @@ export class Sound {
         break;
       case 'whoosh': // menus: a soft swipe
         this._noise(t, 0.25, 0.05, 'bandpass', 1500, 1, S, 3000);
+        break;
+      case 'horn': { // our camper's friendly double beep
+        [0, 0.2].forEach((d, i) => { this._tone('square', i ? 523 : 440, t + d, 0.17, 0.05); this._tone('triangle', i ? 659 : 554, t + d, 0.17, 0.08); });
+        break;
+      }
+      case 'shutter':
+        this._noise(t, 0.05, 0.22, 'highpass', 2500, 1);
+        this._noise(t + 0.11, 0.07, 0.16, 'bandpass', 1800, 2);
+        [84, 88, 91].forEach((m, i) => this._tone('sine', hz(m), t + 0.2 + i * 0.07, 0.25, 0.05));
+        break;
+      case 'friend': // a happy little call
+        [76, 79, 84, 88].forEach((m, i) => this._tone('triangle', hz(m), t + i * 0.09, 0.22, 0.08));
+        break;
+      case 'stop':
+        this._noise(t, 0.35, 0.08, 'bandpass', 900, 1.5, S, 250);
+        [72, 79].forEach((m, i) => this._tone('sine', hz(m), t + 0.1 + i * 0.12, 0.4, 0.1));
+        break;
+      case 'ding':
+        this._tone('sine', hz(88), t, 0.5, 0.07);
+        this._tone('sine', hz(95), t + 0.08, 0.5, 0.04);
+        break;
+      case 'brake':
+        this._noise(t, 0.4, 0.05, 'bandpass', 2600, 5, S, 1200);
+        break;
+      case 'thud':
+        this._slide('sine', 130, 50, t, 0.22, 0.28);
+        this._noise(t, 0.16, 0.08, 'lowpass', 700, 0.8);
+        break;
+      case 'drop':
+        this._slide('triangle', 700, 220, t, 0.35, 0.08);
+        this._noise(t + 0.3, 0.2, 0.1, 'bandpass', 1400, 1);
+        break;
+      case 'quack':
+        [0, 0.22, 0.4].forEach((d) => { this._slide('sawtooth', 620, 380, t + d, 0.13, 0.045); this._noise(t + d, 0.1, 0.04, 'bandpass', 1200, 4); });
+        break;
+      case 'bleat': {
+        for (let i = 0; i < 7; i++) this._tone('sawtooth', 300 + (i % 2) * 34, t + i * 0.06, 0.08, 0.035);
+        break;
+      }
+      case 'gull':
+        this._slide('triangle', 1400, 2100, t, 0.12, 0.07);
+        this._slide('triangle', 1900, 1200, t + 0.13, 0.22, 0.06);
+        break;
+      case 'shipHorn':
+        [110, 138.6, 165].forEach((f) => { this._tone('sawtooth', f, t, 1.3, 0.035, S, 0.12); this._tone('sine', f * 2, t, 1.3, 0.025, S, 0.15); });
+        break;
+      case 'gust':
+        this._noise(t, 2.2, 0.13, 'bandpass', 350, 1.2, S, 1300);
         break;
       case 'tap':
         this._tone('sine', 880, t, 0.06, 0.05);

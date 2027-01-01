@@ -19,7 +19,7 @@ fizz_runner.
 - [x] gem_quarry
 - [x] splash_race
 - [ ] space_store
-- [ ] coastal_drive (cars)
+- [x] coastal_drive (cars)
 - [ ] carnival_race (cars)
 - [ ] sky_jumper
 - [ ] golden_tail
