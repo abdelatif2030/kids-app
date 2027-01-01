@@ -74,7 +74,7 @@ export function dragonSegment(color, sz, i, tail) {
 
 /** A maze wall: a low snow bank with a run of ice crystals of different heights. */
 export function crystalWalls(walls, color) {
-  const bank = S(0xf4fbff, { rough: 0.9 }); const ice = S(shade(color, 0.72), { rough: 0.12, metal: 0.25, glow: 0.16, flat: true }); const tip = S(0xf2fdff, { rough: 0.1, glow: 0.3, flat: true });
+  const bank = S(0xf4fbff, { rough: 0.9 }); const ice = S(shade(color, 0.5), { rough: 0.08, metal: 0.4, glow: 0.22, flat: true }); const tip = S(0xf2fdff, { rough: 0.1, glow: 0.3, flat: true });
   const p = []; let n = 0;
   for (const w of walls) {
     p.push(['box', bank, w.x, 0.5, w.z, w.hw * 2 + 0.1, 0.3, w.hd * 2 + 0.1]);
@@ -145,3 +145,38 @@ export const waterTexture = () => canvasTexture(256, (g, s) => {
   g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, s, s); g.strokeStyle = 'rgba(255,255,255,.95)'; g.lineWidth = 3; g.lineCap = 'round';
   for (let i = 0; i < 46; i++) { const x = hash(i) * s; const y = hash(i + 90) * s; const w = 10 + hash(i + 40) * 26; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 7, x + w, y); g.stroke(); }
 }, 14);
+
+/** Bumps for the frozen ground: wind ripples and drift mounds turned into a normal map. */
+export function reliefTexture() {
+  const N = 256;
+  const h = new Float32Array(N * N);
+  const value = (x, y, f, o) => { const fx = (x / N) * f, fy = (y / N) * f; const ix = Math.floor(fx), iy = Math.floor(fy); const tx = fx - ix, ty = fy - iy; const at = (a, b) => hash(((a + f) % f) * 57 + ((b + f) % f) * 131 + o); const s = (t) => t * t * (3 - 2 * t); return (at(ix, iy) * (1 - s(tx)) + at(ix + 1, iy) * s(tx)) * (1 - s(ty)) + (at(ix, iy + 1) * (1 - s(tx)) + at(ix + 1, iy + 1) * s(tx)) * s(ty); };
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) h[y * N + x] = value(x, y, 6, 1) * 1.6 + value(x, y, 14, 9) * 0.7 + value(x, y, 40, 23) * 0.25 + Math.sin(((x + value(x, y, 8, 5) * 50) / N) * Math.PI * 24) * 0.08;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'); const im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (h[y * N + ((x + 1) % N)] - h[y * N + ((x + N - 1) % N)]) * 2.2;
+    const dy = (h[((y + 1) % N) * N + x] - h[((y + N - 1) % N) * N + x]) * 2.2;
+    const l = Math.hypot(dx, dy, 1); const i = (y * N + x) * 4;
+    im.data[i] = (-dx / l * 0.5 + 0.5) * 255; im.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; im.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 4;
+  return t;
+}
+
+/** Soft low clouds drifting over the water round the island. */
+export function mist(n = 26) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 22; i++) { const x = 30 + hash(i) * 68; const y = 45 + hash(i + 31) * 38; const r = 14 + hash(i + 77) * 22; const gr = g.createRadialGradient(x, y, 1, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,.5)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const map = new THREE.CanvasTexture(c); map.colorSpace = THREE.SRGBColorSpace;
+  const group = new THREE.Group();
+  for (let i = 0; i < n; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthWrite: false, opacity: 0.22 + hash(i + 5) * 0.2, color: i % 3 ? 0xffffff : 0xffe4c4 }));
+    const a = i * 2.399; const r = 17 + hash(i + 9) * 18; const size = 6 + hash(i + 13) * 8;
+    s.position.set(Math.cos(a) * r, 0.2 + hash(i + 3) * 0.6, Math.sin(a) * r); s.scale.set(size, size * 0.55, 1); s.userData.a = a; s.userData.r = r;
+    group.add(s);
+  }
+  return { group, update(t) { for (const s of group.children) { const a = s.userData.a + t * 0.012; s.position.x = Math.cos(a) * s.userData.r; s.position.z = Math.sin(a) * s.userData.r; } } };
+}

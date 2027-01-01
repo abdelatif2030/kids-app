@@ -36,7 +36,7 @@ fizz_runner.
 - [x] rhino_summit
 - [x] summit_rush
 - [x] frost_coil
-- [ ] ice_dragon
+- [x] ice_dragon
 - [ ] hot_spring
 - [ ] honey_farm
 - [ ] mars_farm

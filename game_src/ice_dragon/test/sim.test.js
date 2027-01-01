@@ -22,7 +22,7 @@ function play(level, seed = 3) {
 }
 
 test('eight levels, longer dragons, a ring of channel around an ice maze', () => {
-  assert.equal(LEVELS.length, 8);
+  assert.equal(LEVELS.length, 12);
   assert.ok(LEVELS[5].seg > LEVELS[0].seg);
   const p = ringPoint(0);
   assert.equal(Math.abs(p.x), LOOP);
@@ -62,7 +62,7 @@ test('shrines give allies or the triple shot; a blast hits several segments; bar
 
 test('damaged saves load safely', () => {
   assert.equal(normalizeSave(null).unlocked, 1);
-  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 8);
+  assert.equal(normalizeSave({ unlocked: 99 }).unlocked, 12);
 });
 
 test('Phase 2F: three maze layouts, pairwise distinct, layout 1 is the original maze', () => {
@@ -77,7 +77,7 @@ test('Phase 2F: three maze layouts, pairwise distinct, layout 1 is the original 
   ]);
   assert.equal(WALLS, LAYOUTS[0].walls);
   // journey pattern: Fayoum oasis (L1-2) → Nile bend (L3-4) → Red Sea lagoon (L5-6)
-  assert.deepEqual(LEVELS.map((l) => l.layout), [0, 0, 1, 1, 2, 2, 1, 2]);
+  assert.deepEqual(LEVELS.map((l) => l.layout), [0, 0, 1, 1, 2, 2, 1, 2, 2, 1, 2, 1]);
   assert.deepEqual(LAYOUTS.map((l) => l.place), ['Fayoum oasis', 'Nile bend', 'Red Sea lagoon']);
 });
 
@@ -195,9 +195,9 @@ test('Certification Sweep A regression: pre-2F-shaped save keeps stars for hunts
 });
 
 test('Oasis Dragon anchor: eight oasis hunts, first six unchanged', () => {
-  assert.equal(LEVELS.length, 8);
-  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.deepEqual(LEVELS.map((l) => l.seg), [11, 15, 20, 23, 26, 29, 32, 34]);
+  assert.equal(LEVELS.length, 12);
+  assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+  assert.deepEqual(LEVELS.map((l) => l.seg), [11, 15, 20, 23, 26, 29, 32, 34, 36, 37, 38, 40]);
   assert.ok(LEVELS.every((l) => /Oasis|واحة|Catherine|كاترين|Turquoise|فيروز/.test(l.en + l.ar)));
 });
 

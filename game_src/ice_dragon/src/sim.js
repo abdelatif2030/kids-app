@@ -21,6 +21,11 @@ export const LEVELS = [
   // 2026-12-18: two more hunts, each with a Frost shrine (shoot it to slow the dragon for a while)
   { id: 7, ar: 'كهف الواحة الجليدي', en: 'Oasis Ice Cave', seg: 32, hp: 22, speed: 3.2, shrines: 6, barrels: 5, layout: 1, frost: true },
   { id: 8, ar: 'تاج الواحة الأخير', en: 'Oasis Last Crown', seg: 34, hp: 23, speed: 3.2, shrines: 6, barrels: 5, layout: 2, frost: true },
+  // 2027-01-02: four longer hunts
+  { id: 9, ar: 'وادي نجوم الواحة', en: 'Oasis Star Valley', seg: 36, hp: 23, speed: 3.2, shrines: 6, barrels: 5, layout: 2, frost: true },
+  { id: 10, ar: 'ممر عاصفة الواحة', en: 'Oasis Storm Pass', seg: 37, hp: 24, speed: 3.2, shrines: 6, barrels: 5, layout: 1, frost: true },
+  { id: 11, ar: 'قمة واحة كاترين', en: 'Oasis Catherine Peak', seg: 38, hp: 24, speed: 3.3, shrines: 6, barrels: 5, layout: 2, frost: true },
+  { id: 12, ar: 'قلب شتا الواحة', en: 'Oasis Winter Heart', seg: 40, hp: 25, speed: 3.3, shrines: 6, barrels: 5, layout: 1, frost: true },
 ];
 
 /** Point on the square ring for arc length s (clockwise from the top-left corner). */

@@ -4,6 +4,8 @@
 // Drag to walk; the hero fires by itself at nearby targets. Break numbered shrines for allies or the triple shot, push explosive
 // barrels into the dragon's path to blast many segments at once, and break every armored segment to win. three.js, art and sound
 // made in code. The hero is never hurt. No network, no ads, no tracking.
+import { polish } from '../../cozy_kit/polish.js';
+import { makeWater } from '../../cozy_kit/water.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -12,7 +14,7 @@ import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { Child } from '../../cozy_kit/people3d.js';
-import { S as ST, dragonHead, dragonSegment, crystalWalls, shrine, barrel, staff, snowfall, snowTexture, waterTexture } from './scene.js';
+import { S as ST, dragonHead, dragonSegment, crystalWalls, shrine, barrel, staff, snowfall, snowTexture, reliefTexture, mist } from './scene.js';
 
 const DRAGON_CLIPS = { trick: 3, nitro: 2, charge: 2, win: 2, count: 1 };
 
@@ -140,21 +142,20 @@ class Game {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.05;
     this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.root.prepend(this.renderer.domElement);
+    polish(this.renderer, { exposure: 0.78, saturation: 1.3, glow: 0.2, shadows: false, env: 0.25 });
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x9ae8f8);
     this.scene.fog = new THREE.Fog(0xbff4ff, 40, 120);
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.3, 300);
-    this.scene.add(new THREE.HemisphereLight(0xffffff, 0x5ab8c8, 1.6));
-    const sun = new THREE.DirectionalLight(0xfff2dd, 2.0); sun.position.set(-14, 26, 12); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+    this.scene.add(new THREE.HemisphereLight(0xbfd8ff, 0x2a5a88, 1.15));
+    const sun = new THREE.DirectionalLight(0xffd9a8, 2.3); sun.position.set(-20, 17, 8); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
     Object.assign(sun.shadow.camera, { left: -20, right: 20, top: 20, bottom: -20, near: 4, far: 70 }); sun.shadow.bias = -0.001; this.scene.add(sun);
     this.snow = snowfall(); this.scene.add(this.snow.points);
     // turquoise water and the ice island — dedicated materials so start() can recolour them per hunt
-    this.waterTex = waterTexture();
-    this.matWater = new THREE.MeshStandardMaterial({ color: 0x28c8d0, emissive: 0x08484a, map: this.waterTex, roughness: 0.18, metalness: 0.25 });
     this.matIsland = new THREE.MeshLambertMaterial({ color: 0xe8fbff });
-    this.matTop = new THREE.MeshStandardMaterial({ color: 0xbfeaff, map: snowTexture(), roughness: 0.75 });
+    this.matTop = new THREE.MeshStandardMaterial({ color: 0xbfeaff, map: snowTexture(), roughness: 0.6, normalMap: reliefTexture(), normalScale: new THREE.Vector2(0.9, 0.9) });
     this.matCone = new THREE.MeshLambertMaterial({ color: 0xd8f4ff });
-    this.scene.add(mesh(geo.box, this.matWater, 0, -0.6, 0, 120, 0.2, 120));
+    this.mist = mist(); this.scene.add(this.mist.group);
     this.scene.add(mesh(geo.box, this.matIsland, 0, -0.1, 0, AREA * 2 + 1, 0.8, AREA * 2 + 1));
     const floor = mesh(geo.box, this.matTop, 0, 0.31, 0, AREA * 2, 0.04, AREA * 2); floor.receiveShadow = true; this.scene.add(floor);
     // a lumpy snow rim so the island's edge is not a sharp box
@@ -167,12 +168,10 @@ class Game {
     const disc = new THREE.CylinderGeometry(0.5, 0.56, 1, 9);
     const floes = ring.map((m) => ({ x: m.x, y: -0.3, z: m.z, sx: m.w * 1.5, sy: 0.55, sz: m.w * 1.35 }));
     for (let i = 0; i < 34; i++) { const a = i * 2.399; const r = 10.5 + ((i * 7) % 17) * 0.8; const k = 0.5 + (i % 4) * 0.45; floes.push({ x: Math.cos(a) * r, y: -0.45, z: Math.sin(a) * r, sx: k * 1.6, sy: 0.25, sz: k }); }
-    const ripples = []; for (let i = 0; i < 120; i++) { const a = i * 2.399; const r = 9 + ((i * 11) % 23); ripples.push({ x: Math.cos(a) * r, y: -0.48, z: Math.sin(a) * r, sx: 0.7 + (i % 3) * 0.5, sy: 0.02, sz: 0.1 }); }
     const pines = []; const trunks = [];
     for (const m of ring) for (let k = 0; k < 3; k++) { const x = m.x + (k - 1) * m.w * 0.42; const z = m.z + m.w * (0.44 - Math.abs(k - 1) * 0.08); const h = 1.3 + ((m.i + k) % 3) * 0.35; trunks.push({ x, y: 0.15, z, sx: 0.22, sy: 0.5, sz: 0.22 }); pines.push({ x, y: 0.3 + h * 0.5, z, sx: 0.95, sy: h, sz: 0.95 }, { x, y: 0.3 + h * 0.95, z, sx: 0.66, sy: h * 0.75, sz: 0.66 }); }
     for (const [g, mat, parts] of [
       [disc, this.matIsland, floes],
-      [geo.box, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }), ripples],
       [geo.cone, this.matCone, ring.map((m) => ({ x: m.x, y: m.h / 2, z: m.z, sx: m.w, sy: m.h, sz: m.w }))],
       [geo.cone, M(0xffffff, 0x303840), ring.map((m) => ({ x: m.x, y: m.h * 0.8, z: m.z, sx: m.w * 0.43, sy: m.h * 0.42, sz: m.w * 0.43 }))],
       [geo.cone, M(0x2f8a6a), pines],
@@ -245,13 +244,13 @@ class Game {
     // per-hunt look (Certification Sweep A): recolour sky/fog/water/island/peaks/walls for THIS hunt
     const look = LEVEL_LOOKS[i % LEVEL_LOOKS.length];
     this.scene.background.set(look.sky); this.scene.fog.color.set(look.sky);
-    this.matWater.color.set(look.water); this.matWater.emissive.set(look.deep);
+    this._sea(look);
     this.matIsland.color.set(look.island); this.matTop.color.set(look.top); this.matCone.color.set(look.cone);
     this.dynamic.add(crystalWalls(r.walls, look.wall));
     this.heroM = makeHero(0x2a8ae8, this.base, this.girl); this.dynamic.add(this.heroM);
     this.segM = r.segs.map((sg, k) => {
       const g = new THREE.Group();
-      const sz = (k === 0 ? 2.2 : 1.7) * r.layout.scale;
+      const sz = (k === 0 ? 3.4 : 2.9) * r.layout.scale;
       g.add(k === 0 ? dragonHead(r.layout.head, sz) : dragonSegment(r.layout.tint, sz, k, k === r.segs.length - 1));
       g.userData.label = sprite(String(Math.ceil(sg.hp)), '#1a5a88', 0.62); g.userData.label.position.y = 3.2; g.add(g.userData.label); g.userData.hp = Math.ceil(sg.hp);
       this.dynamic.add(g); return g;
@@ -323,6 +322,15 @@ class Game {
     this.fx = this.fx.filter((f) => f.t < f.life);
   }
 
+  /** Moving water round the ice island, in this hunt's colours, with a low sun glittering on it. */
+  _sea(look) {
+    if (this.sea) { this.scene.remove(this.sea); this.sea.geometry.dispose(); this.sea.material.dispose(); }
+    const hex = (c, f, to = 0xffffff) => `#${new THREE.Color(c).lerp(new THREE.Color(to), f).getHexString()}`;
+    this.sea = makeWater(150, 150, { color: hex(look.water, 0.5, 0x0a2a6a), low: hex(look.sky, 0.35, 0x3a5aa8), high: hex(look.water, 0.6, 0x14245a), sun: '#ffb870', sunDir: [-0.35, 0.55, -0.75] }, { segX: 120, segZ: 120, amp: 2.4, far: 110 });
+    this.sea.position.y = -0.55;
+    this.scene.add(this.sea);
+  }
+
   _render(dt) {
     const r = this.run;
     if (r) {
@@ -353,13 +361,13 @@ class Game {
       for (const bl of this.blastM) { if (!bl.m) { bl.m = mesh(geo.sphere, new THREE.MeshBasicMaterial({ color: 0xffa02a, transparent: true, opacity: 0.8 }), bl.x, 1, bl.z, 1, 1, 1); this.dynamic.add(bl.m); } bl.t += dt; const k = bl.t / 0.5; bl.m.scale.setScalar(1 + k * 9); bl.m.material.opacity = Math.max(0, 0.8 - k); }
       this.blastM = this.blastM.filter((bl) => { if (bl.t > 0.5) { this.dynamic.remove(bl.m); bl.m.material.dispose(); return false; } return true; });
     }
-    this.snow.update(dt, this.clock); this.waterTex.offset.set((this.clock * 0.012) % 1, (this.clock * 0.007) % 1);
+    this.snow.update(dt, this.clock); this.sea?.update(this.clock); this.mist.update(this.clock);
     // camera looks down at the island at a slant
     const k = this.cw < this.ch ? 1.1 : 0.8;
     // close behind the child, sliding with them, so the child and the dragon are big enough to see
     const tx = r ? r.hero.x * 0.72 : 0; const tz = r ? r.hero.z * 0.62 : 0; const e = this.cam ? Math.min(1, dt * 3.5) : 1;
     this.cam = this.cam || { x: tx, z: tz }; this.cam.x += (tx - this.cam.x) * e; this.cam.z += (tz - this.cam.z) * e;
-    this.camera.position.set(this.cam.x, 22 * k, 15.5 * k + this.cam.z); this.camera.lookAt(this.cam.x, 0, this.cam.z + 0.5);
+    this.camera.position.set(this.cam.x, 19.5 * k, 17 * k + this.cam.z); this.camera.lookAt(this.cam.x, 0, this.cam.z + 0.5);
     this.renderer.render(this.scene, this.camera);
     this._floaters();
   }
