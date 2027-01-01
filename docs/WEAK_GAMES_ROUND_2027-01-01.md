@@ -50,3 +50,5 @@ fizz_runner.
 - [ ] air_race
 
 Also done in this round before the rule: temple_army (commit 54d702e7a).
+
+Owner note, later on 2027-01-01: for every remaining game also search Shorts like "how Claude make <game> game professional prompts" and watch all that help. Splash race (looks lost and not nice), gem quarry and space store must be very strong.
