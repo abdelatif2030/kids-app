@@ -26,7 +26,7 @@ export class Trail {
 /** n target points (the captain himself is not included). free(x,y) tells whether a point is walkable. */
 export function packCrowd(n, trail, cap, free) {
   const out = [];
-  const spacing = n > 150 ? 0.42 : n > 40 ? 0.5 : 0.62;
+  const spacing = n > 150 ? 0.44 : n > 40 ? 0.56 : n > 12 ? 0.7 : 0.82; // a small squad stands apart so every soldier reads
   const maxRow = Math.max(2, Math.min(16, Math.round(Math.sqrt(n) * 1.1)));
   let d = 1.1; let guard = 0;
   while (out.length < n && guard++ < 1200) {

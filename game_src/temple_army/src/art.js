@@ -146,7 +146,7 @@ export class Horde {
     hatG.translate(0, team === 'me' ? 0.8 : 0.98, 0);
     const spearG = new THREE.CylinderGeometry(0.018, 0.018, 1.0, 4); spearG.translate(0.24, 0.65, 0.05);
     const shG = new THREE.CircleGeometry(0.28, 8); shG.rotateX(-Math.PI / 2); shG.translate(0, 0.02, 0);
-    const mk = (g, m) => { const i = new THREE.InstancedMesh(g, m, capacity); i.count = 0; i.frustumCulled = false; this.group.add(i); return i; };
+    const mk = (g, m) => { const i = new THREE.InstancedMesh(g, m, capacity); i.count = 0; i.castShadow = !m.transparent; i.frustumCulled = false; this.group.add(i); return i; };
     const white = new THREE.MeshLambertMaterial({ color: 0xffffff });
     this.body = mk(bodyG, white); this.head = mk(headG, white); this.hat = mk(hatG, white); this.spear = mk(spearG, new THREE.MeshLambertMaterial({ color: 0x8a6a40 }));
     // legs, eyes, a belt and a round shield, so each little warrior reads as a person
@@ -178,7 +178,7 @@ export class Horde {
     const n = Math.min(count, this.cap); const o = this.tmp;
     for (let i = 0; i < n; i++) {
       const p = pts[i]; const bob = moving ? Math.abs(Math.sin(time * 11 + p.ph)) * 0.14 : Math.sin(time * 3 + p.ph) * 0.02;
-      o.position.set(p.x, bob, p.y); o.rotation.set(moving ? 0.18 : 0, -(p.face !== undefined ? p.face : heading) + Math.PI / 2, 0); o.scale.setScalar(2); o.updateMatrix();
+      o.position.set(p.x, bob, p.y); o.rotation.set(moving ? 0.18 : 0, -(p.face !== undefined ? p.face : heading) + Math.PI / 2, 0); o.scale.setScalar(2.35); o.updateMatrix();
       this.body.setMatrixAt(i, o.matrix); this.head.setMatrixAt(i, o.matrix); this.hat.setMatrixAt(i, o.matrix); this.spear.setMatrixAt(i, o.matrix);
       for (const m of this.extra) m.setMatrixAt(i, o.matrix);
       o.position.set(p.x, 0.02, p.y); o.rotation.set(0, 0, 0); o.updateMatrix(); this.shadow.setMatrixAt(i, o.matrix);
@@ -225,7 +225,9 @@ export function makeGate(op, v, good, label, vertical) {
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(2.0, 2.4), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false }));
   panel.position.y = 1.25; g.add(panel); g.userData.panel = panel;
   const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: labelTexture(label, '#ffffff', good ? '#1a9a5a' : '#c8302a'), transparent: true, depthWrite: false }));
-  sp.scale.set(3.4, 1.7, 1); sp.position.set(0, 4.1, 0.2); g.add(sp); g.userData.label = sp;
+  sp.scale.set(2.7, 1.35, 1); sp.position.set(0, 3.55, 0.45); // the number sits on the lintel, not floating over the way ahead
+  g.add(mesh(geo.sphere, M(0xffd23a, 0x8a5a00), -1.25, 2.95, 0, 0.5, 0.5, 0.5), mesh(geo.sphere, M(0xffd23a, 0x8a5a00), 1.25, 2.95, 0, 0.5, 0.5, 0.5));
+  g.traverse((o) => { if (o.isMesh && !o.material.transparent) { o.castShadow = true; o.receiveShadow = true; } }); g.add(sp); g.userData.label = sp;
   if (vertical) g.rotation.y = Math.PI / 2;
   g.userData.vertical = vertical; return g;
 }
@@ -350,4 +352,30 @@ export function makeTrees(W, H, rand) { // date palms around the temple
     n++;
   }
   g.add(trunk, leaf, dates); return g;
+}
+
+// ---------- volleys: short glowing bolts the warriors throw (looks only, the fight itself is the sim's) ----------
+export class Volley {
+  constructor(max = 140) {
+    const g = new THREE.BoxGeometry(0.11, 0.11, 0.85);
+    this.mesh = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }), max);
+    this.mesh.frustumCulled = false; this.max = max; this.list = []; this.o = new THREE.Object3D(); this.col = new THREE.Color(); this.mesh.count = 0;
+  }
+  shoot(ax, az, bx, bz, color) {
+    if (this.list.length >= this.max) return;
+    const d = Math.hypot(bx - ax, bz - az) || 1;
+    this.list.push({ ax, az, bx, bz, t: 0, dur: d / 17, arc: Math.min(2.4, d * 0.2), color });
+  }
+  clear() { this.list.length = 0; this.mesh.count = 0; }
+  update(dt, onHit) {
+    let n = 0;
+    this.list = this.list.filter((s) => { s.t += dt / s.dur; if (s.t >= 1) { if (onHit) onHit(s); return false; } return true; });
+    for (const s of this.list) {
+      const at = (k) => [s.ax + (s.bx - s.ax) * k, 1.2 + Math.sin(Math.PI * k) * s.arc, s.az + (s.bz - s.az) * k];
+      const p = at(s.t); const q = at(Math.min(1, s.t + 0.06));
+      this.o.position.set(p[0], p[1], p[2]); this.o.lookAt(q[0], q[1], q[2]); this.o.updateMatrix();
+      this.mesh.setMatrixAt(n, this.o.matrix); this.mesh.setColorAt(n, this.col.set(s.color).multiplyScalar(2.2)); n++;
+    }
+    this.mesh.count = n; this.mesh.instanceMatrix.needsUpdate = true; if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
+  }
 }

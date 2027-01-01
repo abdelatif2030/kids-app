@@ -9,6 +9,7 @@ import { Run, LEVELS, TILE, TRAP, SKINS, UPS, gateLabel, gateGood, normalizeSave
 import { Trail, packCrowd } from './crowd.js';
 import { Sound } from './audio.js';
 import { makeBot } from './bot.js';
+import { makeSun, makeCine } from '../../cozy_kit/cine.js';
 import * as Art from './art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -113,12 +114,17 @@ class Game {
     this.root.prepend(this.renderer.domElement);
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(46, 1, 0.5, 400);
-    this.hemi = new THREE.HemisphereLight(0xfff2d8, 0x3a5a40, 1.9); this.scene.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xffeec8, 1.6); this.sun.position.set(-18, 40, 14); this.scene.add(this.sun);
-    this.lamp = new THREE.PointLight(0xffb060, 90, 22, 2); this.scene.add(this.lamp);
+    this.hemi = new THREE.HemisphereLight(0xfff2d8, 0x3a5a40, 0.85); this.scene.add(this.hemi);
+    const lite = Math.min(window.innerWidth, window.innerHeight) < 500 && (navigator.hardwareConcurrency || 8) <= 4;
+    this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    // a low afternoon sun: long soft shadows give the temple its depth
+    this.sun = makeSun(this.scene, { sun: 0xffe0b0, sunPower: 1.75, sunDir: [-0.55, 0.72, 0.42] }, { lite, span: 30 });
+    this.cine = makeCine(this.renderer, { lite, strength: 0.32, threshold: 1.5, exposure: 0.9, saturation: 1.08, vignette: 0.3, rays: 0 });
+    this.lamp = new THREE.PointLight(0xffb060, 24, 20, 2); this.scene.add(this.lamp);
     this.stage = new THREE.Group(); this.scene.add(this.stage);
     this.glowTex = Art.glowTexture(); this.starTex = Art.starTexture();
     this.me = new Art.Horde(300, 'me', SKINS[0]); this.foe = new Art.Horde(420, 'foe'); this.scene.add(this.me.group, this.foe.group);
+    this.volley = new Art.Volley(); this.scene.add(this.volley.mesh);
     this.captain = null;
     this.pool = []; for (let i = 0; i < 140; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.starTex, transparent: true, depthWrite: false })); s.visible = false; s.userData = { life: 0 }; this.scene.add(s); this.pool.push(s); }
     this.teleGroup = new THREE.Group(); this.scene.add(this.teleGroup);
@@ -158,6 +164,28 @@ class Game {
     for (const [x, z] of [[-1.2, -1.2], [w + 1.2, -1.2], [-1.2, d + 1.2], [w + 1.2, d + 1.2]]) prop('torch', this.stage, x, z, { size: 1.1 });
   }
 
+  /** Columns with gold capitals where walls turn, and a few obelisks: the skyline of a temple, not a wall of boxes. */
+  _pillars(tiles, at, wallH, T, rand) {
+    const corner = tiles.filter(([x, y]) => (!at(x - 1, y) || !at(x + 1, y)) && (!at(x, y - 1) || !at(x, y + 1)) && (x * 5 + y * 3) % 2 === 0).slice(0, 90);
+    const far = tiles.filter(([x, y]) => !corner.some((c) => c[0] === x && c[1] === y) && (x * 13 + y * 7) % 11 === 0 && at(x, y - 1) && at(x, y - 2) && at(x, y - 3)) /* never in front of a corridor, as the camera sees it */.slice(0, 24);
+    const stone = new THREE.Color(T.wall);
+    const put = (geo, color, list, y, sx, sy, sz, ry = 0, emissive = 0) => {
+      const m = new THREE.InstancedMesh(geo, new THREE.MeshLambertMaterial({ color, emissive }), Math.max(1, list.length)); m.count = list.length;
+      const o = new THREE.Object3D();
+      list.forEach(([tx, ty], i) => { o.position.set((tx + 0.5) * TILE, y, (ty + 0.5) * TILE); o.scale.set(sx, sy, sz); o.rotation.set(0, ry, 0); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+      m.castShadow = true; m.receiveShadow = true; this.stage.add(m);
+    };
+    const cyl = new THREE.CylinderGeometry(0.5, 0.56, 1, 12); const taper = new THREE.CylinderGeometry(0.28, 0.5, 1, 4); const tip = new THREE.ConeGeometry(0.4, 1, 4);
+    const pale = stone.clone().offsetHSL(0, -0.15, -0.08); const deep = stone.clone().offsetHSL(0, 0, -0.3);
+    put(cyl, pale, corner, wallH + 0.9, 1.0, 1.3, 1.0);
+    put(cyl, deep, corner, wallH + 0.34, 1.22, 0.2, 1.22);
+    put(cyl, new THREE.Color(0x2f9a8a), corner, wallH + 1.42, 1.06, 0.14, 1.06);
+    put(cyl, new THREE.Color(0xd99a2b), corner, wallH + 1.68, 1.3, 0.3, 1.3);
+    put(taper, pale, far, wallH + 1.9, 1.1, 3.4, 1.1, Math.PI / 4);
+    put(tip, new THREE.Color(0xffd23a), far, wallH + 3.95, 0.8, 0.75, 0.8, Math.PI / 4, 0x6a4000);
+    void rand;
+  }
+
   /** Rocks, bushes and palms on the land around the temple, so it does not float on a flat colour. */
   _surroundings(w, d, rand) {
     const put = (geo, color, items) => {
@@ -193,15 +221,15 @@ class Game {
     // floor
     const floorTex = Art.floorTexture(def, W, H, wallSolid);
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(W * TILE, H * TILE), new THREE.MeshLambertMaterial({ map: floorTex }));
-    floor.rotation.x = -Math.PI / 2; floor.position.set(W * TILE / 2, 0, H * TILE / 2); floor.userData.ownTex = true; this.stage.add(floor);
+    floor.receiveShadow = true; floor.rotation.x = -Math.PI / 2; floor.position.set(W * TILE / 2, 0, H * TILE / 2); floor.userData.ownTex = true; this.stage.add(floor);
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: new THREE.Color(T.fog).lerp(new THREE.Color(0x5f9a3c), 0.6).multiplyScalar(1.15), map: mottle(70, 70, { vary: 150 }) }));
-    ground.rotation.x = -Math.PI / 2; ground.position.set(W * TILE / 2, -0.06, H * TILE / 2); this.stage.add(ground);
+    ground.receiveShadow = true; ground.rotation.x = -Math.PI / 2; ground.position.set(W * TILE / 2, -0.06, H * TILE / 2); this.stage.add(ground);
     this._surroundings(W * TILE, H * TILE, rand);
     this._landmarks(def.id, W * TILE, H * TILE, rand);
     this.gradeEl?.remove();
     this.gradeEl = grade(this.renderer.domElement, levelMood(def.id - 1, { edge: 'rgba(40,16,4,.46)', wash: 'linear-gradient(rgba(255,190,90,.10),rgba(120,60,160,.08))' }));
     // walls (only those touching a floor)
-    const WALLH = 2.1; const tiles = [];
+    const WALLH = 1.45; /* low enough to see into the next corridor */ const tiles = [];
     const at = (x, y) => (x < 0 || y < 0 || x >= W || y >= H ? 1 : wallSolid[y * W + x]);
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
       if (!wallSolid[y * W + x]) continue;
@@ -214,11 +242,14 @@ class Game {
     tiles.forEach(([x, y], i) => {
       const hh = WALLH + (rand() - 0.5) * 0.35;
       o.position.set((x + 0.5) * TILE, hh / 2, (y + 0.5) * TILE); o.scale.set(TILE * 1.0, hh, TILE * 1.0); o.rotation.set(0, 0, 0); o.updateMatrix(); wm.setMatrixAt(i, o.matrix);
-      wm.setColorAt(i, col.set(T.wall).offsetHSL((rand() - 0.5) * 0.03, 0, (rand() - 0.5) * 0.12));
+      wm.setColorAt(i, col.set(T.wall).offsetHSL(-0.02 + (rand() - 0.5) * 0.03, -0.18, -0.24 + (rand() - 0.5) * 0.1)); // walls darker than the floor, so the path reads
       o.position.y = hh + 0.12; o.scale.set(TILE * 1.04, 0.28, TILE * 1.04); o.updateMatrix(); cm.setMatrixAt(i, o.matrix);
-      cm.setColorAt(i, col.set(T.wall).offsetHSL((rand() - 0.5) * 0.03, -0.02, 0.05 + (rand() - 0.5) * 0.08)); // sandstone cap, not moss (Batch E)
+      cm.setColorAt(i, col.set(T.wall).offsetHSL((rand() - 0.5) * 0.03, -0.02, -0.12 + (rand() - 0.5) * 0.08)); // sandstone cap, not moss (Batch E)
     });
+    for (const m of [wm, cm]) { m.castShadow = true; m.receiveShadow = true; }
     this.stage.add(wm, cm);
+    this._pillars(tiles, at, WALLH, T, rand);
+    this.volley.clear();
     // torches + vines on walls that face the corridor to the south, plus a few on west/east faces
     const glow = this.glowTex; this.torches = []; let tn = 0;
     tiles.forEach(([x, y], i) => {
@@ -265,7 +296,7 @@ class Game {
     const skin = SKINS.find((s) => s.id === this.save.skin) || SKINS[0];
     this.me.setSkin(skin);
     if (this.captain) this.scene.remove(this.captain);
-    this.captain = Art.makeCaptain(skin); this.scene.add(this.captain);
+    this.captain = Art.makeCaptain(skin); this.captain.traverse((o) => { if (o.isMesh && !o.material.transparent) o.castShadow = true; }); this.scene.add(this.captain);
   }
 
   /** the static shape of a horde: points laid out along the corridor axis with the most room */
@@ -436,7 +467,7 @@ class Game {
       if (!this.paused) this._sync(dt);
       this._hud();
     }
-    this.renderer.render(this.scene, this.camera);
+    this.cine.render(this.scene, this.camera, { time: this.clock });
   }
 
   _hud() {
@@ -545,6 +576,7 @@ class Game {
     this.hit = Math.max(0, this.hit - dt * 2.5);
     this.root.style.boxShadow = this.hit > 0.01 ? `inset 0 0 ${this.u * 14}px rgba(255,40,30,${this.hit * 0.6})` : 'none';
     this.lamp.position.set(c.x, 4.5, c.y + 1);
+    this.sun.follow(c.x, c.y);
   }
 
   _army(dt) {
@@ -562,6 +594,7 @@ class Game {
     if (fight) { const hd = lv.hordes[fight.horde]; faceFoe = Math.atan2(hd.y - c.y, hd.x - c.x); }
     for (let i = 0; i < m; i++) { const f = this.fol[i]; const p = tg[i]; f.x += (p.x - f.x) * k; f.y += (p.y - f.y) * k; f.face = faceFoe !== null ? faceFoe : head; }
     this.me.update(this.fol, m, t, c.moving || !!fight, head);
+    this._volleys(dt);
     // enemies
     const foes = []; this.foeCenter = this.foeCenter || { x: 0, y: 0 };
     this.ent.hordes.forEach((hz, i) => {
@@ -580,6 +613,24 @@ class Game {
     });
     this.foe.update(foes, foes.length, t, !!fight, 0);
     if (!fight) this.lastFightN = 0;
+  }
+
+  _volleys(dt) {
+    const run = this.run; const c = run.cap; const fight = run.fight; const b = run.lv.boss; const bs = run.bossState;
+    const boss = b && bs.phase === 'fight';
+    this.volleyTick = (this.volleyTick || 0) + dt;
+    if ((fight || boss) && run.state === 'play' && !this.paused) {
+      const rate = 1 / Math.min(34, 8 + this.fol.length * 0.6);
+      while (this.volleyTick > rate) {
+        this.volleyTick -= rate;
+        const from = this.fol.length ? this.fol[(Math.random() * this.fol.length) | 0] : c;
+        const to = fight ? this.foeCenter : b;
+        const jit = () => (Math.random() - 0.5) * (fight ? 1.8 : 2.6);
+        this.volley.shoot(from.x, from.y, to.x + jit(), to.y + jit(), 0x49d8ff);
+        if (fight && Math.random() < 0.55) this.volley.shoot(to.x + jit(), to.y + jit(), from.x, from.y, 0xff7a2a);
+      }
+    } else this.volleyTick = 0;
+    this.volley.update(dt, (s) => { if (Math.random() < 0.22) this._burst(s.bx, s.bz, 1, 1.1); });
   }
 
   _captainVisual(dt) {
@@ -653,11 +704,11 @@ class Game {
     let fx = c.x; let fz = c.y; let zoom = 1 + Math.min(0.85, Math.sqrt(Math.max(1, run.n)) / 26);
     if (b && bs.phase === 'fight') { fx = c.x + (b.x - c.x) * 0.45; fz = c.y + (b.y - c.y) * 0.45; zoom += 0.3; }
     if (run.fight) zoom += 0.1;
-    const base = this.portrait ? 26 : 17; /* closer on a sideways phone */ const H = base * zoom; const D = H * 0.62;
+    const base = this.portrait ? 21 : 14; /* closer on a sideways phone */ const H = base * zoom; const D = H * 0.62;
     this.cf = this.cf || { x: fx, z: fz, h: H };
     const k = Math.min(1, dt * 4); this.cf.x += (fx - this.cf.x) * k; this.cf.z += (fz - this.cf.z) * k; this.cf.h += (H - this.cf.h) * Math.min(1, dt * 2);
     this.shake = Math.max(0, this.shake - dt * 1.8); const sh = this.shake * 0.5;
-    this.camera.position.set(this.cf.x + (Math.random() - 0.5) * sh, this.cf.h, this.cf.z + this.cf.h * 0.62 - this.ahead() + (Math.random() - 0.5) * sh);
+    this.camera.position.set(this.cf.x + (Math.random() - 0.5) * sh, this.cf.h, this.cf.z + this.cf.h * 0.82 - this.ahead() + (Math.random() - 0.5) * sh);
     this.camera.lookAt(this.cf.x, 0, this.cf.z - 1.5 - this.ahead()); void D;
   }
 

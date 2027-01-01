@@ -154,3 +154,6 @@ needed for this game.
 - Not played on a real device.
 - Levels 1 vs 7 background closeness (see inventory note) — owner's eye is the
   final call.
+
+## 2027-01-01: pass after watching similar Shorts
+Soft sun shadows and a light bloom, lower walls with columns and obelisks, darker walls so the path reads, bigger and better spaced soldiers, thrown light bolts during fights and boss fights (not captured in a screenshot yet). Sim unchanged; 26 tests pass.
