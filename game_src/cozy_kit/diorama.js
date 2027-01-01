@@ -1,6 +1,7 @@
 // A small 3D world seen from above and behind, for the walk-around games (farms, camps, springs). The game keeps its own flat
 // rules (x, y in tiles); this draws them as a diorama: x stays x, y becomes z. Everything is made in code, no files.
 import * as THREE from 'three';
+import { polish } from './polish.js';
 
 const TAU = Math.PI * 2;
 export const hash = (n) => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
@@ -34,6 +35,42 @@ export const ball = (p, r, color, x = 0, y = 0, z = 0, o) => put(p, new THREE.Me
 export const cone = (p, r, h, color, x = 0, y = 0, z = 0, sides = 16, o) => put(p, new THREE.Mesh(geo(`k${r},${h},${sides}`, () => new THREE.ConeGeometry(r, h, sides)), mat(color, o)), x, y, z);
 export const group = (p, x = 0, y = 0, z = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); if (p) p.add(g); return g; };
 
+/** Small mounds and ripples for the ground, as a normal map (layered value noise). */
+function relief(W, H) {
+  const N = 256;
+  const at = (x, y, f, o) => { const ix = Math.floor(x), iy = Math.floor(y), tx = x - ix, ty = y - iy, s = (t) => t * t * (3 - 2 * t), v = (a, b) => hash(((a + f) % f) * 57 + ((b + f) % f) * 131 + o); return (v(ix, iy) * (1 - s(tx)) + v(ix + 1, iy) * s(tx)) * (1 - s(ty)) + (v(ix, iy + 1) * (1 - s(tx)) + v(ix + 1, iy + 1) * s(tx)) * s(ty); };
+  const z = new Float32Array(N * N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) z[y * N + x] = at((x / N) * 8, (y / N) * 8, 8, 3) * 1.5 + at((x / N) * 24, (y / N) * 24, 24, 11) * 0.6 + at((x / N) * 64, (y / N) * 64, 64, 29) * 0.25;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d'); const im = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const dx = (z[y * N + ((x + 1) % N)] - z[y * N + ((x + N - 1) % N)]) * 2, dy = (z[((y + 1) % N) * N + x] - z[((y + N - 1) % N) * N + x]) * 2;
+    const l = Math.hypot(dx, dy, 1), i = (y * N + x) * 4;
+    im.data[i] = (-dx / l * 0.5 + 0.5) * 255; im.data[i + 1] = (dy / l * 0.5 + 0.5) * 255; im.data[i + 2] = (1 / l * 0.5 + 0.5) * 255; im.data[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(W / 20, H / 20);
+  return t;
+}
+
+/** Soft shadows of clouds that drift across the land. */
+function cloudShadows() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const g = c.getContext('2d');
+  for (let i = 0; i < 16; i++) {
+    const x = hash(i) * 256, y = hash(i + 40) * 256, r = 22 + hash(i + 80) * 34;
+    for (const dx of [-256, 0, 256]) for (const dy of [-256, 0, 256]) {
+      const gr = g.createRadialGradient(x + dx, y + dy, 2, x + dx, y + dy, r);
+      gr.addColorStop(0, 'rgba(30,40,90,.34)'); gr.addColorStop(1, 'rgba(30,40,90,0)');
+      g.fillStyle = gr; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+    }
+  }
+  const map = new THREE.CanvasTexture(c); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.repeat.set(2.4, 2.4);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(110, 110), new THREE.MeshBasicMaterial({ map, transparent: true, depthWrite: false, opacity: 0.75 }));
+  m.rotation.x = -Math.PI / 2; m.position.y = 0.09; m.renderOrder = 1;
+  return m;
+}
+
 /** A flat picture painted once in tile units: `paint(g)` draws with (0,0) at the world's corner. */
 export function paintedGround(scene, { w, h, margin = 14, pxPerTile = 34, paint }) {
   const W = w + margin * 2, H = h + margin * 2;
@@ -46,7 +83,7 @@ export function paintedGround(scene, { w, h, margin = 14, pxPerTile = 34, paint 
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 4;
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, roughness: 1 }));
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(W, H), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.92, normalMap: relief(w + margin * 2, h + margin * 2) }));
   m.rotation.x = -Math.PI / 2;
   m.position.set(w / 2, 0, h / 2);
   m.receiveShadow = true;
@@ -184,11 +221,12 @@ export class Diorama {
     this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    polish(this.renderer, { exposure: 0.9, saturation: 1.22, glow: 0.24, shadows: false, env: 0.22 });
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(sky);
     this.scene.fog = new THREE.Fog(sky, fogNear, fogFar);
-    this.scene.add(new THREE.HemisphereLight(fill, earth, 1.5));
-    this.sun = new THREE.DirectionalLight(sun, 2.1);
+    this.scene.add(new THREE.HemisphereLight(new THREE.Color(fill).lerp(new THREE.Color(0x7a8ae0), 0.3), earth, 1.05));
+    this.sun = new THREE.DirectionalLight(new THREE.Color(sun).lerp(new THREE.Color(0xffa050), 0.55), 2.9);
     this.sun.castShadow = true;
     const n = this.lite ? 1024 : 2048;
     this.sun.shadow.mapSize.set(n, n);
@@ -201,6 +239,7 @@ export class Diorama {
     this.across = across; this.deep = deep;
     this.v = new THREE.Vector3();
     this.w = 1; this.h = 1;
+    this.clouds = cloudShadows(); this.scene.add(this.clouds);
   }
 
   resize(w, h) {
@@ -226,7 +265,7 @@ export class Diorama {
     this.camera.lookAt(x, 0.6, y);
     this.camera.updateMatrixWorld();
     this.sun.target.position.set(x, 0, y);
-    this.sun.position.set(x - 14, 26, y + 10);
+    this.sun.position.set(x - 20, 18, y + 9);
   }
 
   /** Follow (x, y) of the flat world; `k` 1 jumps there. */
@@ -238,7 +277,15 @@ export class Diorama {
     return [(this.v.x + 1) * 0.5 * this.w, (1 - this.v.y) * 0.5 * this.h];
   }
 
-  render() { this.renderer.render(this.scene, this.camera); }
+  render() {
+    const t = performance.now() / 1000;
+    const map = this.clouds.material.map;
+    map.offset.set((t * 0.006) % 1, (t * 0.0025) % 1);
+    this.clouds.position.set(this.at.x, 0.09, this.at.y);
+    // the shadows stay with the land while the view walks over it
+    map.offset.x += (this.at.x / 110) * 2.4; map.offset.y -= (this.at.y / 110) * 2.4;
+    this.renderer.render(this.scene, this.camera);
+  }
 
   dispose() {
     this.scene.traverse((o) => { if (o.material?.map) o.material.map.dispose(); });

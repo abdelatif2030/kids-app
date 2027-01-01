@@ -37,8 +37,8 @@ fizz_runner.
 - [x] summit_rush
 - [x] frost_coil
 - [x] ice_dragon
-- [ ] hot_spring
-- [ ] honey_farm
+- [x] hot_spring
+- [x] honey_farm
 - [ ] mars_farm
 - [ ] gummy_squad
 - [ ] hop_world

@@ -182,7 +182,7 @@ export class View {
     this.canvas = this.d.canvas;
     const s = this.d.scene;
     this.d.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.d.renderer.toneMappingExposure = T.night ? 1.05 : T.snow ? 1.22 : 1.02;
+    this.d.renderer.toneMappingExposure = T.night ? 1.0 : T.snow ? 0.88 : 0.92;
     this.stride = 0;
     paintedGround(s, { w: SIZE.w, h: SIZE.h, margin: 20, paint: (g, m) => paint(g, m, cfg, T) });
     this.fx = new Effects(s);
