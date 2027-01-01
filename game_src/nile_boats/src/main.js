@@ -1,5 +1,6 @@
 // «سباق مراكب النيل»: choose a boat and a river, steer with a finger, pass the three rivals and reach the line.
 // Entry: window.NileBoats.start(container, config, post).
+import { disposeScene } from '../../cozy_kit/dispose.js';
 import * as THREE from 'three';
 import { h, makeI18n, css, clamp } from '../../cozy_kit/ui.js';
 import { calmMotion } from '../../cozy_kit/motion.js';
@@ -135,9 +136,9 @@ class Game {
   _bind() {
     this.ro = new ResizeObserver(() => this._resize());
     this.ro.observe(this.root);
-    const down = (e) => { this.sound.unlock(); iosKeepAlive(); if (e.target === this.canvas) this.drag = { x: e.clientX, off: this.state?.off ?? 0 }; };
-    const move = (e) => { if (this.drag) this.dragTo = this.drag.off - ((e.clientX - this.drag.x) / Math.max(200, this.root.clientWidth)) * 14; };
-    const up = () => { this.drag = null; this.dragTo = null; };
+    const down = (e) => { this.sound.unlock(); iosKeepAlive(); if (e.target === this.canvas && !this.drag) this.drag = { id: e.pointerId, x: e.clientX, off: this.state?.off ?? 0 }; };
+    const move = (e) => { if (this.drag?.id === e.pointerId) this.dragTo = this.drag.off - ((e.clientX - this.drag.x) / Math.max(200, this.root.clientWidth)) * 14; };
+    const up = (e) => { if (this.drag && e.pointerId !== this.drag.id) return; this.drag = null; this.dragTo = null; };
     this.root.addEventListener('pointerdown', down);
     this.root.addEventListener('pointermove', move);
     this.root.addEventListener('pointerup', up);
@@ -183,7 +184,7 @@ class Game {
     if (!this.scene) return;
     this.world.dispose();
     this.cine.dispose();
-    this.scene.traverse((o) => { if (o.geometry) o.geometry.dispose(); });
+    disposeScene(this.scene);
     this.scene = null;
   }
 
