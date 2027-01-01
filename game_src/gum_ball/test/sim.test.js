@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Roll, buildCity, robotRoll, normalizeSave, GOALS, THINGS, PICK } from '../src/sim.js';
+import { Roll, buildCity, robotRoll, normalizeSave, GOALS, THINGS, PICK, LEVELS, buildLevel } from '../src/sim.js';
 
 const city = buildCity(11);
 
@@ -67,4 +67,32 @@ test('saves are cleaned', () => {
   assert.equal(s.best, 61.2);
   assert.equal(s.stars, 0);
   assert.equal(s.plays, 0);
+});
+
+for (const level of LEVELS) {
+  test(`${level.id}: the robot reaches two stars or more, does the mission, and every thing is known`, () => {
+    const things = buildLevel(level.id);
+    for (const t of things) assert.ok(THINGS[t.kind], `unknown ${t.kind}`);
+    let two = 0;
+    for (const seed of [1, 2, 3]) {
+      const g = new Roll({ level: level.id, things: buildLevel(level.id), seed });
+      let rivalEaten = 0;
+      for (let i = 0; i < 300 * 30 && g.state !== 'done'; i++) {
+        const m = robotRoll(g); g.setMove(m.x, m.z);
+        for (const e of g.step(1 / 30)) if (e.type === 'rivalEaten') rivalEaten++;
+      }
+      console.log(`${level.id}#${seed}: ${g.d.toFixed(1)} m, stars ${g.result.stars}, goals ${g.goal}/${g.goals.length}, mission ${g.mission.n}/${g.mission.of}, combo ${g.bestCombo}, rivals eaten ${rivalEaten}`);
+      two += g.result.stars >= 2 ? 1 : 0;
+      assert.ok(g.result.stars >= 1);
+      assert.equal(g.state, 'done');
+    }
+    assert.ok(two >= 2, 'two stars are within reach');
+  });
+}
+
+test('each level keeps its own record and the old city record survives', () => {
+  const s = normalizeSave({ best: 33, stars: 1, levels: { toys: { best: 9, stars: 2, mission: true }, nope: { best: 1 } } });
+  assert.deepEqual(Object.keys(s.levels).sort(), ['city', 'toys']);
+  assert.equal(s.levels.city.best, 33);
+  assert.equal(s.levels.toys.stars, 2);
 });

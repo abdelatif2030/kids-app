@@ -3,12 +3,12 @@
 // A small pink ball of sticky gum rolls through a colourful city: drag anywhere to roll. Things small enough stick to
 // the ball and it grows: street clutter, then carts and umbrellas, cars, buses and buildings. Things still too big
 // bounce the ball. Reach a gigantic size before the time runs out (no losing). No network, no links, no ads.
-import { grade } from '../../cozy_kit/scenery.js';
-import { prop } from '../../cozy_kit/props.js';
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { Roll, buildCity, THINGS, GOALS, STARS, PICK, HALF, normalizeSave } from './sim.js';
-import { kindGeometry, vcMat, makeGum, tileTexture } from './models.js';
+import { makeCine } from '../../cozy_kit/cine.js';
+import { Child } from '../../cozy_kit/people3d.js';
+import { Roll, THINGS, PICK, LEVELS, levelById, normalizeSave } from './sim.js';
+import { kindGeometry, vcMat, makeGum } from './models.js';
+import { buildWorld, dot as dotTexture } from './world.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h } from './ui.js';
@@ -28,20 +28,9 @@ const webglOk = () => {
 const fmtD = (d) => (d < 10 ? d.toFixed(1) : String(Math.round(d)));
 const fmtT = (s) => { const m = Math.floor(s / 60); const r = Math.floor(s % 60); return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`; };
 
-let _dot;
-function dotTexture() {
-  if (_dot) return _dot;
-  const c = document.createElement('canvas');
-  c.width = c.height = 32;
-  const g = c.getContext('2d');
-  const grd = g.createRadialGradient(16, 16, 0, 16, 16, 16);
-  grd.addColorStop(0, 'rgba(255,255,255,1)');
-  grd.addColorStop(1, 'rgba(255,255,255,0)');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 32, 32);
-  _dot = new THREE.CanvasTexture(c);
-  return _dot;
-}
+const SKINS = { toys: 0xff4a4a, candy: 0xff5aa8, farm: 0xff8a2a, beach: 0x2ac0e8, city: 0xff5aa8, desert: 0x9a5ae8, snow: 0xe8483a, sea: 0xffc82a, fair: 0x4ac06a, space: 0x5ae8ff };
+const RIVAL_SKINS = [0x5a7aff, 0x6ad84a, 0xffa01a];
+const RIVAL_NAMES = [['فوفو', 'Fofo'], ['زيزو', 'Zizo'], ['لولو', 'Lulu']];
 
 class Game {
   constructor(el, config, post) {
@@ -87,9 +76,13 @@ class Game {
     this.frames = [];
     this.goodWin = 0;
     this.clock = new THREE.Clock();
-    this.city = buildCity(11);
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.cine = makeCine(this.renderer, { lite: this.quality.low, strength: 0.3, threshold: 1.25, exposure: 1.02, saturation: 1.14, vignette: 0.22, rays: 0.25 });
+    this.girl = config.gender === 'girl';
     this._fonts().then(() => {
-      this._buildScene();
+      this._setWorld(this.save.last || 'toys');
       this.loading.remove();
       this.showMenu();
       this.renderer.setAnimationLoop(() => this._frame());
@@ -121,118 +114,85 @@ class Game {
     if (!this.renderer) return;
     this.renderer.setSize(this.cw, this.ch, false);
     this.camera.aspect = this.cw / this.ch;
-    this.camera.fov = this.land ? 48 : 60;
+    this.camera.fov = this.land ? 50 : 62;
     this.camera.updateProjectionMatrix();
   }
 
-  // ---- the city ------------------------------------------------------------------------------------------------------
+  // ---- the worlds ----------------------------------------------------------------------------------------------------
 
-  _buildScene() {
-    const s = (this.scene = new THREE.Scene());
-    s.background = new THREE.Color(0x9ad4f5);
-    s.fog = new THREE.Fog(0xb8e0f8, 80, 420);
-    s.add(new THREE.HemisphereLight(0xffffff, 0x8a7a6a, 1.7));
-    const sun = new THREE.DirectionalLight(0xfff4e0, 1.5);
-    sun.position.set(-60, 120, 40);
-    s.add(sun);
-    // ground: grey streets everywhere, pavements, and the terracotta plaza in the middle
-    const road = new THREE.Mesh(new THREE.PlaneGeometry(HALF * 2 + 200, HALF * 2 + 200), new THREE.MeshLambertMaterial({ color: 0x55585e }));
-    road.rotation.x = -Math.PI / 2;
-    s.add(road);
-    const BLOCK = 46;
-    const ROAD = 14;
-    const pave = tileTexture('#cfcac2', '#c4bfb6', '#a8a39a', 4);
-    pave.repeat.set(8, 8);
-    const paveMat = new THREE.MeshLambertMaterial({ map: pave });
-    const blocks = [];
-    for (let bx = -5; bx <= 4; bx++) for (let bz = -5; bz <= 4; bz++) {
-      const g = new THREE.PlaneGeometry(BLOCK - ROAD, BLOCK - ROAD);
-      g.rotateX(-Math.PI / 2);
-      g.translate(bx * BLOCK + ROAD + (BLOCK - ROAD) / 2, 0.03, bz * BLOCK + ROAD + (BLOCK - ROAD) / 2);
-      blocks.push(g);
+  _setWorld(id) {
+    if (this.world) {
+      this.world.scene.traverse((o) => { if (o.isInstancedMesh) o.dispose(); });
+      this.world.scene.environment?.dispose();
     }
-    // lane lines: yellow middle lines and white crossings
-    const lines = [];
-    for (let k = -5; k <= 5; k++) {
-      const c = k * BLOCK + ROAD / 2;
-      for (let v = -HALF; v < HALF; v += 6) {
-        lines.push(new THREE.PlaneGeometry(0.35, 3).rotateX(-Math.PI / 2).translate(c, 0.02, v));
-        lines.push(new THREE.PlaneGeometry(3, 0.35).rotateX(-Math.PI / 2).translate(v, 0.02, c));
-      }
-    }
-    s.add(new THREE.Mesh(mergeGeometries(blocks), paveMat));
-    s.add(new THREE.Mesh(mergeGeometries(lines), new THREE.MeshBasicMaterial({ color: 0xffd23a })));
-    const plazaTex = tileTexture('#d8805a', '#cc7450', '#b8633f', 4);
-    plazaTex.repeat.set(10, 32);
-    const plaza = new THREE.Mesh(new THREE.PlaneGeometry(30, 96), new THREE.MeshLambertMaterial({ map: plazaTex }));
-    plaza.rotation.x = -Math.PI / 2;
-    plaza.position.set(0, 0.05, -25);
-    s.add(plaza);
-    // red stairs at the end of the plaza (as in the video)
-    for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(12, 0.4 * (i + 1), 1.2), new THREE.MeshLambertMaterial({ color: 0xd82a3a })); st.position.set(0, 0.2 * (i + 1), -72 - i * 1.2); s.add(st); }
-    // the things: one instanced mesh per kind
-    this.inst = new Map();
-    const byKind = new Map();
-    for (const th of this.city) { if (!byKind.has(th.kind)) byKind.set(th.kind, []); byKind.get(th.kind).push(th); }
-    const M = new THREE.Matrix4();
-    for (const [kind, list] of byKind) {
-      const mesh = new THREE.InstancedMesh(kindGeometry(kind), vcMat, list.length);
-      list.forEach((th, i) => {
-        th.slot = i;
-        const sc = THINGS[kind].g === 4 ? th.s : th.s;
-        M.compose(new THREE.Vector3(th.x, 0, th.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, th.a, 0)), new THREE.Vector3(sc, THINGS[kind].g === 4 ? th.s : sc, sc));
-        mesh.setMatrixAt(i, M);
-      });
-      mesh.instanceMatrix.needsUpdate = true;
-      mesh.computeBoundingSphere();
-      s.add(mesh);
-      this.inst.set(kind, mesh);
-    }
-    // tall colourful buildings with billboards around the plaza (the backdrop of the video)
-    const bb = [0xff5ab8, 0x5ae8ff, 0xffd23a, 0x8a5aff, 0x5aff8a];
-    for (let i = 0; i < 14; i++) {
-      const side = i % 2 ? 1 : -1;
-      const hgt = 26 + (i % 4) * 10;
-      const b = new THREE.Mesh(new THREE.BoxGeometry(12, hgt, 12), new THREE.MeshLambertMaterial({ color: [0x3a7ad8, 0xe8c87a, 0xd86a8a, 0x6ac8e8][i % 4] }));
-      b.position.set(side * 22, hgt / 2, -70 + Math.floor(i / 2) * 13);
-      s.add(b);
-      const board = new THREE.Mesh(new THREE.PlaneGeometry(9, 7), new THREE.MeshBasicMaterial({ color: bb[i % 5] }));
-      board.position.set(side * 15.9, hgt * 0.55, b.position.z);
-      board.rotation.y = -side * Math.PI / 2;
-      s.add(board);
-      this.walls = this.walls || [];
-      this.walls.push({ x: b.position.x, z: b.position.z, r: 6.5, s: hgt });
-    }
-    // the ball, the things stuck to it, and the pink trail
-    this.gum = makeGum();
-    s.add(this.gum.root);
+    const level = levelById(id);
+    const w = (this.world = buildWorld(level, this.renderer, this.quality.low));
+    this.scene = w.scene;
+    this.city = w.things;
+    this.walls = w.walls;
+    this.unit = level.unit;
+    this.gum = makeGum(SKINS[level.id]);
+    this.scene.add(this.gum.root);
     this.stuck = new THREE.Group();
     this.gum.root.add(this.stuck);
+    this.rivals = [];
+    for (let i = 0; i < level.rivals; i++) {
+      const o = makeGum(RIVAL_SKINS[i]);
+      const face = new THREE.Group(); // two friendly eyes that look the way it rolls
+      for (const x of [-0.17, 0.17]) {
+        const white = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 10), new THREE.MeshLambertMaterial({ color: 0xffffff }));
+        const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), new THREE.MeshBasicMaterial({ color: 0x1c2038 }));
+        white.position.set(x, 0.14, 0.45); pupil.position.set(x, 0.14, 0.565); face.add(white, pupil);
+      }
+      face.visible = false; this.scene.add(o.root, face); o.face = face; o.root.visible = false;
+      this.rivals.push(o);
+    }
+    this.kid = new Child(this.scene, { girl: this.girl, height: 2.4, coat: this.girl ? 0xe05a8a : 0xe9902a });
+    this.kid.g.visible = false;
     this.trail = [];
     const tg = new THREE.CircleGeometry(0.5, 14);
     tg.rotateX(-Math.PI / 2);
-    for (let i = 0; i < 60; i++) { const m = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: 0xff6ab8, transparent: true, opacity: 0, depthWrite: false })); s.add(m); this.trail.push({ m, t: 9 }); }
+    const trailColor = new THREE.Color(SKINS[level.id]).lerp(new THREE.Color(0xffffff), 0.35);
+    for (let i = 0; i < 60; i++) { const m = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: trailColor, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; this.scene.add(m); this.trail.push({ m, t: 9 }); }
     this.trailI = 0;
     this.sparks = new THREE.Points(new THREE.BufferGeometry(), new THREE.PointsMaterial({ color: 0xffe27a, size: 0.4, map: dotTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    this.spark = { pos: new Float32Array(150 * 3), vel: new Float32Array(150 * 3), life: new Float32Array(150), i: 0 };
+    this.spark = { pos: new Float32Array(150 * 3).fill(-500), vel: new Float32Array(150 * 3), life: new Float32Array(150), i: 0 };
     this.sparks.geometry.setAttribute('position', new THREE.BufferAttribute(this.spark.pos, 3));
     this.sparks.frustumCulled = false;
-    s.add(this.sparks);
+    this.scene.add(this.sparks);
+    this.picks = new Map();
+    this.flying = [];
     this.q = new THREE.Quaternion();
+    this.span = 30;
   }
 
-  _resetCity() {
-    const M = new THREE.Matrix4();
-    for (const th of this.city) {
-      th.taken = false;
-      const mesh = this.inst.get(th.kind);
-      M.compose(new THREE.Vector3(th.x0 ?? th.x, 0, th.z0 ?? th.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, th.a, 0)), new THREE.Vector3(th.s, th.s, th.s));
-      if (th.x0 !== undefined) { th.x = th.x0; th.z = th.z0; }
-      mesh.setMatrixAt(th.slot, M);
+  _hideThing(id) {
+    const th = this.city[id];
+    const mesh = this.world.inst.get(th.kind);
+    mesh.setMatrixAt(th.slot, new THREE.Matrix4().makeScale(0, 0, 0));
+    mesh.instanceMatrix.needsUpdate = true;
+    return th;
+  }
+
+  _moveThing(id) {
+    const th = this.city[id];
+    const mesh = this.world.inst.get(th.kind);
+    mesh.setMatrixAt(th.slot, new THREE.Matrix4().compose(new THREE.Vector3(th.x, 0, th.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, th.a, 0)), new THREE.Vector3(th.s, th.s, th.s)));
+    mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  _pickupModel(type) {
+    const g = new THREE.Group();
+    const mat = (c) => new THREE.MeshBasicMaterial({ color: c });
+    if (type === 'magnet') {
+      const u = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.12, 10, 20, Math.PI), mat(0xe8322a)); u.rotation.z = Math.PI; g.add(u);
+      for (const x of [-0.34, 0.34]) { const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.26, 12), mat(0xf4f4f8)); tip.position.set(x, 0.12, 0); g.add(tip); }
+    } else {
+      const r = new THREE.Mesh(kindGeometry('rocket'), vcMat); r.scale.setScalar(0.9); r.position.y = -0.45; g.add(r);
     }
-    for (const m of this.inst.values()) m.instanceMatrix.needsUpdate = true;
-    this.stuck.clear();
-    this.gum.root.quaternion.identity();
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.75, 0.05, 8, 32), mat(type === 'magnet' ? 0xff8a8a : 0xffe23a));
+    halo.rotation.x = Math.PI / 2; halo.position.y = -0.5; g.add(halo);
+    return g;
   }
 
   _burst(x, y, z, n, p) {
@@ -318,6 +278,9 @@ class Game {
     this._tt = setTimeout(() => this.toastEl && this.toastEl.classList.remove('show'), secs * 1000);
   }
 
+  _fmt(d) { return `${num(fmtD(d * this.unit.k))} ${this.unit[getLang() === 'en' ? 'en' : 'ar']}`; }
+  _fmtIn(level, d) { return `${num(fmtD(d * level.unit.k))} ${level.unit[getLang() === 'en' ? 'en' : 'ar']}`; }
+
   showMenu() {
     this.mode = 'menu';
     this.paused = false;
@@ -325,50 +288,39 @@ class Game {
     this.sound.setMode('menu');
     this.sound.roll(0, 0, false);
     this._clear();
+    const cards = LEVELS.map((l, i) => {
+      const rec = this.save.levels[l.id];
+      return h('button', { class: `gb-level${l.id === this.world.level.id ? ' on' : ''}`, style: `--c1:#${l.look.sky[0].toString(16).padStart(6, '0')};--c2:${l.look.ground[0]}`, onclick: () => this.start(l.id) },
+        h('em', {}, num(i + 1)), h('span', { class: 'ic' }, l.icon), h('b', {}, name(l)),
+        h('span', { class: 'st' }, [1, 2, 3].map((k) => h('i', { class: rec && k <= rec.stars ? '' : 'off' }, '⭐'))),
+        h('small', {}, rec ? `${t('best')}: ${this._fmtIn(l, rec.best)}${rec.mission ? ' ✅' : ''}` : t('new')));
+    });
     this.layer.append(
-      h('button', { class: 'gb-pause', style: 'top:max(calc(var(--u)*3),env(safe-area-inset-top));bottom:auto', 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
-      h('div', { class: 'gb-logo' }, t('title')),
-      h('div', { class: 'gb-menu' },
-        this.save.best ? h('div', { class: 'gb-sub', style: 'color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.4)' }, `${t('best')}: ${num(fmtD(this.save.best))} ${t('m')}  ${'⭐'.repeat(this.save.stars)}`) : null,
-        h('button', { class: 'gb-btn', onclick: () => this.start() }, '▶ ', t('play')),
-        h('div', { class: 'gb-sub', style: 'color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.4);font-size:calc(var(--u)*3.2)' }, t('starHelp'))),
-      this._mute('gb-mute'),
+      h('div', { class: 'gb-pick' },
+        h('div', { class: 'gb-pick-top' },
+          h('button', { class: 'gb-round', 'aria-label': t('exit'), onclick: () => { this._saveNow(); this.post({ type: 'exit' }); } }, getLang() === 'en' ? '←' : '→'),
+          h('h1', {}, t('title')),
+          this._mute('gb-round')),
+        h('div', { class: 'gb-levels' }, cards)),
       this._toastEl(),
     );
   }
 
-  /** Landmarks far around the city, a different skyline on each visit. */
-  _skyline() {
-    if (this.skyline) this.scene.remove(this.skyline);
-    const g = (this.skyline = new THREE.Group()); this.scene.add(g);
-    this.visit = ((this.visit ?? -1) + 1) % 4;
-    const SETS = [
-      [['tower', 0xd8c8a8], ['palace'], ['balloon', 0xe8483a], ['palm']],
-      [['pyramid'], ['obelisk'], ['palm'], ['balloon', 0xffd23a]],
-      [['windmill'], ['lighthouse'], ['balloon', 0x3a9ae8], ['house', 0xf0b888]],
-      [['citadel', true], ['tower', 0xc8b090, true], ['balloon', 0x9a5ae8], ['bridge']],
-    ];
-    const set = SETS[this.visit];
-    for (let k = 0; k < 28; k++) {
-      const a = (k / 28) * Math.PI * 2; const [name, ...args] = set[k % set.length];
-      prop(name, g, Math.cos(a) * (HALF + 45), Math.sin(a) * (HALF + 45), { turn: -a - Math.PI / 2, size: name === 'balloon' ? 1.6 : 2.4, args });
-    }
-    this.gradeEl?.remove();
-    this.gradeEl = grade(this.renderer.domElement, { edge: 'rgba(20,10,50,.3)' });
-  }
-
-  start() {
-    this._resetCity();
-    this.g = new Roll({ things: this.city, easy: this.age <= 4 });
-    this._skyline();
-    for (const th of this.city) { if (th.x0 === undefined) { th.x0 = th.x; th.z0 = th.z; } }
+  start(id = this.world.level.id) {
+    this._setWorld(id);
+    this.save.last = id;
+    this.g = new Roll({ level: id, things: this.city, easy: this.age <= 4, seed: 1 + this.save.plays });
     this.mode = 'play';
     this.paused = false;
     this.moved = false;
-    this.lastGoal = 0;
     this.sound.setMode('play');
     this._hud();
     this.camPos.set(0, 4, 18);
+    this.camLook.set(0, 0.5, 6);
+    this.kid.g.visible = true;
+    const l = this.g.level;
+    this.toast(`${l.icon} ${name(l)}  ·  ${t('mission')}: ${getLang() === 'en' ? l.mission.en : l.mission.ar}`, 4.5);
+    this.clock.getDelta();
   }
 
   _hud() {
@@ -381,10 +333,16 @@ class Game {
       time: h('b', {}, '⏱ ', h('span')),
       bigger: h('div', { class: 'gb-bigger' }, h('b', {}, t('bigger')), h('span')),
       count: h('div', { class: 'gb-count' }),
+      mission: h('div', { class: 'gb-mission' }),
+      combo: h('div', { class: 'gb-combo' }),
+      power: h('div', { class: 'gb-power' }),
     };
     this.hud.timePill = pill(t('timeLeft'), this.hud.time);
     this.layer.append(
       h('div', { class: 'gb-pills' }, pill(t('diameter'), this.hud.d), pill(t('nextGoal'), this.hud.goal, h('div', { class: 'bar' }, this.hud.goalBar)), this.hud.timePill),
+      this.hud.mission,
+      this.hud.combo,
+      this.hud.power,
       this.hud.bigger,
       this.hud.count,
       h('button', { class: 'gb-pause', 'aria-label': t('paused'), onclick: (e) => { e.stopPropagation(); this.pause(); } }, '❚❚'),
@@ -419,25 +377,30 @@ class Game {
   _results() {
     const g = this.g;
     const r = g.result;
+    const id = g.level.id;
     this.mode = 'results';
     this.sound.roll(0, 0, false);
     this.sound.setMode('menu');
-    const isBest = r.d > this.save.best;
+    const old = this.save.levels[id] || { best: 0, stars: 0, mission: false };
+    const isBest = r.d > old.best;
+    this.save.levels[id] = { best: Math.max(old.best, Math.round(r.d * 10) / 10), stars: Math.max(old.stars, r.stars), mission: old.mission || r.mission };
     this.save.best = Math.max(this.save.best, Math.round(r.d * 10) / 10);
     this.save.stars = Math.max(this.save.stars, r.stars);
     this.save.plays++;
     this._saveNow();
     this.sound.play('win');
     [0, 1, 2].forEach((k) => k < r.stars && setTimeout(() => this.sound.play('star', k), 700 + k * 280));
+    const next = LEVELS[LEVELS.findIndex((l) => l.id === id) + 1];
     this.layer.append(h('div', { class: 'gb-dim' }, h('div', { class: 'gb-card' },
       h('h2', {}, t('timeUp')),
       h('div', { class: 'gb-sub' }, t('finalSize')),
-      h('div', { class: 'gb-big' }, `${num(fmtD(r.d))} ${t('m')}`),
+      h('div', { class: 'gb-big' }, this._fmt(r.d)),
       h('div', { class: 'gb-stars' }, [1, 2, 3].map((k) => h('span', { class: k <= r.stars ? '' : 'off' }, '⭐'))),
-      h('div', { class: 'gb-sub' }, `${t('collected')} ${num(r.collected)} ${t('things')}`),
-      isBest ? h('div', { class: 'gb-sub', style: 'color:#b81a6a' }, t('newBest')) : h('div', { class: 'gb-sub' }, `${t('best')}: ${num(fmtD(this.save.best))} ${t('m')}`),
+      h('div', { class: 'gb-sub' }, `${t('collected')} ${num(r.collected)} ${t('things')}${r.mission ? '  ·  ' + t('missionDone') : ''}`),
+      isBest ? h('div', { class: 'gb-sub', style: 'color:#b81a6a' }, t('newBest')) : h('div', { class: 'gb-sub' }, `${t('best')}: ${this._fmt(this.save.levels[id].best)}`),
       h('div', { class: 'gb-sub', style: 'color:#b81a6a' }, t('win')),
-      h('button', { class: 'gb-btn', onclick: () => this.start() }, '↻ ', t('again')),
+      next ? h('button', { class: 'gb-btn', onclick: () => this.start(next.id) }, `${next.icon} ${t('next')}`) : null,
+      h('button', { class: next ? 'gb-btn blue' : 'gb-btn', onclick: () => this.start(id) }, '↻ ', t('again')),
       h('button', { class: 'gb-btn blue', onclick: () => this.showMenu() }, t('menu')))));
   }
 
@@ -473,22 +436,34 @@ class Game {
       case 'go': S.play('go'); this._count(t('go')); setTimeout(() => this.mode === 'play' && !this.moved && this.toast(t('hint'), 3), 1200); break;
       case 'tick': S.play('tick', e.n); break;
       case 'stick': {
-        const th = this.city[e.id];
+        const th = this._hideThing(e.id);
         const grp = THINGS[e.kind].g;
         const rel = Math.min(1, e.s / (e.from * PICK));
-        if (grp === 4) { S.play('rumble'); this.shake = 0.6; } else if (e.kind === 'police') S.play('siren'); else if (grp === 2 && e.kind !== 'tree') S.play('honk'); else if (grp === 3) S.play('horn'); else if (e.kind === 'duck' || e.kind === 'teddy') S.play('squeak'); else if ((this._pickT ?? 0) <= 0) { S.play('pick', rel); this._pickT = 0.04; }
-        // hide it on the ground and stick a copy onto the ball's surface
-        const mesh = this.inst.get(e.kind);
-        mesh.setMatrixAt(th.slot, new THREE.Matrix4().makeScale(0, 0, 0));
-        mesh.instanceMatrix.needsUpdate = true;
+        if (grp === 4) { S.play('rumble'); this.shake = 0.6; } else if (e.kind === 'police') S.play('siren'); else if (grp === 3) S.play('horn'); else if (['car', 'taxi', 'truck', 'tractor', 'snowmobile', 'choco'].includes(e.kind)) S.play('honk'); else if (['duck', 'teddy', 'jelly', 'chick', 'penguin', 'alien', 'plush', 'fishy'].includes(e.kind)) S.play('squeak'); else if ((this._pickT ?? 0) <= 0) { S.play('pick', rel); this._pickT = 0.05; }
         this._attach(e.kind, th);
-        const q = this._proj(th.x, Math.max(1, e.s) + g.r, th.z);
-        const pop = h('div', { class: 'gb-pop', style: `left:${q.x}px;top:${q.y}px` }, `+${name(THINGS[e.kind])}`);
-        this.layer.append(pop);
-        setTimeout(() => pop.remove(), 1100);
-        this._burst(th.x, g.r, th.z, grp >= 2 ? 20 : 5, 2 + grp * 2);
+        if (grp > 0 || (this._popT ?? 0) <= 0) {
+          this._popT = 0.22;
+          const q = this._proj(th.x, Math.max(1, e.s) + g.r, th.z);
+          const pop = h('div', { class: 'gb-pop', style: `left:${q.x}px;top:${q.y}px` }, `+${name(THINGS[e.kind])}`);
+          this.layer.append(pop);
+          setTimeout(() => pop.remove(), 1100);
+        }
+        this._burst(th.x, g.r, th.z, grp >= 2 ? 20 : 3, 2 + grp * 2);
         break;
       }
+      case 'pull': this._moveThing(e.id); break;
+      case 'combo': S.play('count'); if (this.hud.combo) { this.hud.combo.textContent = `${t('combo')} ×${num(e.n)}`; this.hud.combo.classList.remove('pop'); void this.hud.combo.offsetWidth; this.hud.combo.classList.add('pop'); } break;
+      case 'mission': S.play('bigger'); setTimeout(() => S.play('star', 2), 250); this.toast(`${t('missionDone')} ${t('grewBonus')}`, 3); this._burst(g.ball.x, g.r * 2, g.ball.z, 90, 8); break;
+      case 'pickupNew': { const m = this._pickupModel(e.p.type); m.position.set(e.p.x, 1, e.p.z); this.scene.add(m); this.picks.set(e.p.id, m); this.toast(t(e.p.type), 1.8); break; }
+      case 'pickup': case 'pickupGone': {
+        const m = this.picks.get(e.p.id); if (m) { this.scene.remove(m); this.picks.delete(e.p.id); }
+        if (e.type === 'pickup') { S.play('go'); this._burst(e.p.x, g.r, e.p.z, 40, 7); }
+        break;
+      }
+      case 'rivalStick': this._hideThing(e.id); break;
+      case 'rivalEaten': S.play('horn'); S.play('squeak'); this.shake = 0.5; this._burst(e.x, e.d, e.z, 80, 7); this.toast(t('ate', { x: RIVAL_NAMES[e.i][getLang() === 'en' ? 1 : 0] }), 2.2); break;
+      case 'rivalBack': break;
+      case 'rivalBump': S.play('bump'); this.shake = 0.35; if ((this._rivT ?? 0) <= 0) { this.toast(t('rivalBig', { x: RIVAL_NAMES[e.i][getLang() === 'en' ? 1 : 0] }), 1.8); this._rivT = 8; } break;
       case 'bump':
         S.play('bump');
         this.shake = 0.4;
@@ -496,16 +471,13 @@ class Game {
         break;
       case 'nudge': {
         S.play('nudge');
-        const th = this.city[e.id];
-        const mesh = this.inst.get(th.kind);
-        mesh.setMatrixAt(th.slot, new THREE.Matrix4().compose(new THREE.Vector3(th.x, 0, th.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, th.a, 0)), new THREE.Vector3(th.s, th.s, th.s)));
-        mesh.instanceMatrix.needsUpdate = true;
+        this._moveThing(e.id);
         break;
       }
       case 'bigger': {
         S.play('bigger');
-        const goal = GOALS[e.goal - 1];
-        const next = GOALS[e.goal];
+        const goal = g.goals[e.goal - 1];
+        const next = g.goals[e.goal];
         this.hud.bigger.lastChild.textContent = next ? t('nowRoll', { x: getLang() === 'en' ? goal.en.toUpperCase() : goal.ar }) : name(goal);
         this.hud.bigger.classList.add('show');
         clearTimeout(this._bT);
@@ -522,6 +494,7 @@ class Game {
   _attach(kind, th) {
     const g = this.g;
     const mesh = new THREE.Mesh(kindGeometry(kind), vcMat);
+    mesh.castShadow = true;
     const s = th.s / g.d; // the ball group is scaled by its diameter
     mesh.scale.setScalar(s);
     // where it touched, in the ball's local frame
@@ -556,12 +529,40 @@ class Game {
     }
     this.gum.root.position.set(b.x, r, b.z);
     this.gum.root.scale.setScalar(g.d);
+    // the child runs behind the ball and pushes it
+    if (v > 0.4) this._head = Math.atan2(b.vx, b.vz);
+    const head = this._head ?? Math.PI;
+    const k2 = Math.max(0.55, g.d * 0.36);
+    const back = r + k2 * 0.55;
+    const kx = b.x - Math.sin(head) * back + Math.cos(head) * r * 0.85;
+    const kz = b.z - Math.cos(head) * back - Math.sin(head) * r * 0.85;
+    this.kid.g.position.set(kx, 0, kz);
+    this.kid.g.rotation.y = head;
+    this.kid.g.scale.setScalar(k2);
+    this.kid.play(g.state === 'done' ? 'Cheer' : v > 0.6 ? 'Running_A' : 'Idle');
+    this.kid.update(dt, time);
+    // rival balls
+    for (let i = 0; i < g.rivals.length; i++) {
+      const o = g.rivals[i];
+      const m = this.rivals[i];
+      const on = o.out <= 0;
+      m.root.visible = m.face.visible = on;
+      if (!on) continue;
+      const ov = Math.hypot(o.vx, o.vz);
+      if (ov > 0.05) { m.root.quaternion.premultiply(this.q.setFromAxisAngle(new THREE.Vector3(o.vz, 0, -o.vx).normalize(), (ov * dt) / (o.d / 2))); m.face.rotation.y = Math.atan2(o.vx, o.vz); }
+      m.root.position.set(o.x, o.d / 2, o.z);
+      m.root.scale.setScalar(o.d);
+      m.face.position.set(o.x, o.d / 2, o.z);
+      m.face.scale.setScalar(o.d * 1.04);
+    }
+    for (const p of g.pickups) { const m = this.picks.get(p.id); if (m) { m.position.y = 0.6 + g.d * 0.45 + Math.sin(time * 4) * 0.15 * g.d; m.scale.setScalar(Math.max(1, g.d * 0.75)); m.rotation.y = time * 2.4; } }
     // pink trail spots
     this._trailD = (this._trailD ?? 0) + v * dt;
     if (this._trailD > Math.max(0.6, g.d * 0.5)) {
       this._trailD = 0;
       const tr = this.trail[this.trailI++ % this.trail.length];
       tr.t = 0;
+      tr.m.visible = true;
       tr.m.position.set(b.x + (Math.random() - 0.5) * r * 0.6, 0.06, b.z + (Math.random() - 0.5) * r * 0.6);
       tr.m.scale.setScalar(Math.max(0.3, g.d * 0.22) * (0.6 + Math.random() * 0.6));
     }
@@ -569,6 +570,8 @@ class Game {
     this.sound.roll(v, g.d, g.state === 'roll');
     this._pickT = (this._pickT ?? 0) - dt;
     this._tooBigT = (this._tooBigT ?? 0) - dt;
+    this._popT = (this._popT ?? 0) - dt;
+    this._rivT = (this._rivT ?? 0) - dt;
     // camera: behind and above, looking up the street; pulls back as the ball grows
     const z = 1 + g.d * 0.9;
     const off = this.land ? new THREE.Vector3(0, 0.75 + z * 1.1, 1.2 + z * 2.3) : new THREE.Vector3(0, 1 + z * 1.3, 1.6 + z * 2.5); // low behind the ball, looking up the street (like the video)
@@ -578,10 +581,20 @@ class Game {
     this.shake = Math.max(0, (this.shake ?? 0) - dt * 1.6);
     if (this.shake > 0) this.camera.position.add(new THREE.Vector3((Math.random() - 0.5) * this.shake * z * 0.3, 0, 0));
     this.camera.lookAt(this.camLook);
-    this.camera.far = 500 + g.d * 10;
+    this.camera.far = 2600;
     this.camera.updateProjectionMatrix();
+    // the shadow square grows with the ball
+    const span = Math.min(110, 18 + g.d * 3.2);
+    if (Math.abs(span - this.span) > this.span * 0.15) { this.span = span; const c = this.world.sun.shadow.camera; c.left = c.bottom = -span; c.right = c.top = span; c.updateProjectionMatrix(); }
+    this._ambient(dt, b.x, b.z, Math.max(1, g.d * 0.3));
     this._fx(dt);
     this._hudSync(g);
+  }
+
+  _ambient(dt, x, z, k) {
+    this.world.sky.follow(this.camera);
+    this.world.sun.follow(x, z);
+    this.world.dust?.update(dt, x, z, k);
   }
 
   _fx(dt) {
@@ -599,12 +612,16 @@ class Game {
   _hudSync(g) {
     if (!this.hud) return;
     const hc = this._hc;
-    const d = `${num(fmtD(g.d))} ${t('m')}`;
+    const d = this._fmt(g.d);
     if (hc.d !== d) { hc.d = d; this.hud.d.lastChild.textContent = d; }
     const gd = g.goalD;
-    const goal = `${num(fmtD(gd))} ${t('m')}`;
+    const goal = this._fmt(gd);
     if (hc.goal !== goal) { hc.goal = goal; this.hud.goal.lastChild.textContent = goal; }
-    const prev = g.goal > 0 ? GOALS[g.goal - 1].d : 0.5;
+    const prev = g.goal > 0 ? g.goals[g.goal - 1].d : 0.5;
+    const ms = g.mission.done ? `✅ ${t('missionDone')}` : `🎯 ${getLang() === 'en' ? g.level.mission.en : g.level.mission.ar} · ${num(g.mission.n)}/${num(g.mission.of)}`;
+    if (hc.ms !== ms) { hc.ms = ms; this.hud.mission.textContent = ms; }
+    const pw = `${g.magnetT > 0 ? '🧲 ' + num(Math.ceil(g.magnetT)) : ''} ${g.turboT > 0 ? '🚀 ' + num(Math.ceil(g.turboT)) : ''}`.trim();
+    if (hc.pw !== pw) { hc.pw = pw; this.hud.power.textContent = pw; }
     const w = Math.round(Math.max(0, Math.min(1, (g.d - prev) / (gd - prev))) * 100);
     if (hc.w !== w) { hc.w = w; this.hud.goalBar.style.width = `${w}%`; }
     const tm = fmtT(Math.ceil(g.left));
@@ -619,7 +636,8 @@ class Game {
     this._adapt(dt);
     if (this.mode === 'play' && this.g && !this.paused) this._playFrame(dt, time);
     else if (this.mode === 'results' && this.g) { this._sync(dt, time); } else if (this.mode !== 'play') {
-      // menu: the ball rolls slowly down the plaza
+      // menu: the ball rolls slowly round the world behind the level cards
+      this.kid.g.visible = false;
       const a = time * 0.4;
       this.gum.root.position.set(Math.sin(a) * 3, 0.5, 6 + Math.cos(a) * 3);
       this.gum.root.scale.setScalar(1);
@@ -628,9 +646,10 @@ class Game {
       this.camPos.lerp(want, Math.min(1, dt * 2));
       this.camera.position.copy(this.camPos);
       this.camera.lookAt(0, 1, -6);
+      this._ambient(dt, 0, 0, 1);
       this._fx(dt);
     }
-    this.renderer.render(this.scene, this.camera);
+    this.cine.render(this.scene, this.camera, { sunDir: this.world.sunDir, time });
   }
 
   _adapt(dt) {
@@ -670,7 +689,6 @@ class Game {
   }
 }
 
-void STARS;
 
 const api = {
   start(el, config, post) {

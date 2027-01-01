@@ -29,6 +29,16 @@ const S = {
   loading: ['بنجهّز المدينة...', 'Getting the city ready...'],
   noWebgl: ['الجهاز ده مش بيشغّل اللعبة ثلاثية الأبعاد.', 'This device cannot run the 3D game.'],
   sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
+  new: ['جديد!', 'New!'],
+  mission: ['المهمة', 'Mission'],
+  missionDone: ['المهمة خلصت!', 'Mission done!'],
+  grewBonus: ['كرتك كبرت زيادة 🎉', 'Bonus growth 🎉'],
+  combo: ['ورا بعض', 'Combo'],
+  magnet: ['🧲 فيه مغناطيس قدامك!', '🧲 A magnet ahead!'],
+  turbo: ['🚀 فيه صاروخ قدامك!', '🚀 A rocket ahead!'],
+  ate: ['لفّيت كورة {x}! 😄', 'You rolled up {x}! 😄'],
+  rivalBig: ['كورة {x} أكبر منك، كبّر الأول', '{x} is bigger, grow first'],
+  next: ['المستوى الجاي', 'Next level'],
 };
 
 let lang = 'ar';

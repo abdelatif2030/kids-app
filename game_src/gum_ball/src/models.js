@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 const C = (hex) => new THREE.Color(hex);
-function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
+export function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, sy = 1, sz = 1) {
   const g = geo.index ? geo.toNonIndexed() : geo.clone();
   for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'normal') g.deleteAttribute(k);
   const m = new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(rx, ry, rz)), new THREE.Vector3(sx, sy, sz));
@@ -19,13 +19,13 @@ function part(geo, color, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, sx = 1, s
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
   return g;
 }
-const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
-const S = (r, seg = 10) => new THREE.SphereGeometry(r, Math.min(seg, 8), 6);
-const Cy = (rt, rb, h, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, Math.min(seg, 8));
-const Co = (r, h, seg = 10) => new THREE.ConeGeometry(r, h, seg);
-const T = (r, t, seg = 12) => new THREE.TorusGeometry(r, t, 6, seg);
+export const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+export const S = (r, seg = 10) => new THREE.SphereGeometry(r, Math.min(seg, 8), 6);
+export const Cy = (rt, rb, h, seg = 10) => new THREE.CylinderGeometry(rt, rb, h, Math.min(seg, 8));
+export const Co = (r, h, seg = 10) => new THREE.ConeGeometry(r, h, seg);
+export const T = (r, t, seg = 12) => new THREE.TorusGeometry(r, t, 6, seg);
 
-function wheels(out, len, wid, r, y = r) {
+export function wheels(out, len, wid, r, y = r) {
   for (const z of [-len * 0.32, len * 0.32]) for (const s of [-1, 1]) out.push(part(Cy(r, r, 0.12, 12), 0x1a1a1e, s * wid * 0.5, y, z, 0, 0, Math.PI / 2));
 }
 
@@ -118,23 +118,26 @@ export function kindGeometry(kind) {
 export const vcMat = new THREE.MeshLambertMaterial({ vertexColors: true });
 
 /** The pink gum ball: a shiny pink sphere with a few darker swirls. */
-export function makeGum() {
+export function makeGum(base = 0xff5aa8) {
   const g = new THREE.Group();
   const c = document.createElement('canvas');
   c.width = 256;
   c.height = 128;
   const x = c.getContext('2d');
-  x.fillStyle = '#ff5aa8';
+  const col = new THREE.Color(base);
+  const hex = (k, w) => `#${col.clone().lerp(new THREE.Color(w), k).getHexString()}`;
+  x.fillStyle = hex(0, 0);
   x.fillRect(0, 0, 256, 128);
   for (let i = 0; i < 40; i++) {
-    x.fillStyle = i % 2 ? 'rgba(255,140,200,0.6)' : 'rgba(220,40,140,0.35)';
+    x.fillStyle = i % 2 ? hex(0.4, 0xffffff) : hex(0.3, 0x401030);
     x.beginPath();
     x.ellipse(Math.random() * 256, Math.random() * 128, 6 + Math.random() * 18, 3 + Math.random() * 8, Math.random() * 3, 0, Math.PI * 2);
     x.fill();
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const core = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 22), new THREE.MeshPhongMaterial({ map: tex, shininess: 90, specular: 0xffc8e8 }));
+  const core = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 22), new THREE.MeshPhongMaterial({ map: tex, shininess: 90, specular: 0x8a8a8a }));
+  core.castShadow = true;
   g.add(core);
   return { root: g, core };
 }

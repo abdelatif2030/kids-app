@@ -1,7 +1,8 @@
 # Weak-games round (owner, 2027-01-01)
 
 Rules: every game not built from the owner's videos is weak and gets a full upgrade; watch 2-3 similar YouTube Shorts first
-(ideas only, our own characters); car games must stay unlike each other; commit per game; **publish once, at the very end**.
+(search «Claude <game> game» / «AI made <game>» Shorts, 3-5 or more per game; ideas only, our own characters);
+every game has 8 to 12 levels, each one long (about 3 minutes, not over at once) and each looking and playing differently; car games must stay unlike each other; commit per game; **publish once, at the very end**.
 
 Counted as strong (built from the owner's videos): hero_tower, sky_capy, creator_tycoon, pearl_divers, rug_cleaning,
 hamster_warrior, viking_sling, card_battle, ice_rink, nutmeg_rush, dino_grow, barrel_knights, trick_or_treat, temple_army,
@@ -9,7 +10,7 @@ sweet_tray, ball_scoop, snow_train, nile_boats, rain_circuit, dune_titans, moto_
 fizz_runner.
 
 ## Queue (weakest first)
-- [ ] gum_ball
+- [x] gum_ball
 - [ ] winter_camp
 - [ ] deep_sea
 - [ ] pumpkin_pie
