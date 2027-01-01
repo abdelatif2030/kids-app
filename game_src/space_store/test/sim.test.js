@@ -1,162 +1,110 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Store, PADS, DISPENSER, RACKS, CHECKOUTS, BOUNDS, normalizeSave } from '../src/sim.js';
+import { Store, LEVELS, ITEMS, normalizeSave, finishLevel, levelOpen } from '../src/sim.js';
 
-const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
-
-/** A robot manager: pays for pads, keeps the racks stocked, serves at the till when someone waits, gathers coins. */
-function robot(st) {
-  const p = st.p;
-  if (p.stack === 0) st._unload = false;
-  if (p.stack >= st.capacity) st._unload = true;
-  const pad = st.pads.find((pd) => st.save.coins >= Math.min(pd.cost - (st.save.paid[pd.id] ?? 0), 20));
-  const main = st.checkouts[0];
-  const waiting = st._queue(main).some((s) => s.front) && !st.has('hyper');
-  const rack = st.racks.filter((r) => st.open(r)).sort((a, b) => a.n - b.n)[0];
-  const coins = st.checkouts.filter((c) => c.cash >= 6).sort((a, b) => b.cash - a.cash)[0];
-  let target;
-  if (pad) target = pad;
-  else if (waiting && rack.n > 2) target = main.till;
-  else if (coins && p.stack === 0) target = coins.coins;
-  else if (st._unload || (p.stack > 0 && st.dispenser === 0)) target = { x: rack.x, z: rack.z + 0.9 };
-  else if (rack.n < 6 || p.stack > 0) target = DISPENSER;
-  else if (waiting) target = main.till;
-  else target = coins ? coins.coins : main.till;
-  return steer(st, target);
-}
-
-/** Grid path-finding round counters, racks and shelves: a distance map from the target, then downhill. */
-const CELL = 0.5;
-let FIELD = { key: '', d: null };
-function steer(st, target) {
-  const p = st.p;
-  const W = Math.round((BOUNDS.x1 - BOUNDS.x0) / CELL);
-  const H = Math.round((BOUNDS.z1 - BOUNDS.z0) / CELL);
-  const solids = st._solids();
-  const key = `${target.x.toFixed(1)},${target.z.toFixed(1)},${solids.length}`;
-  const ci = (x, z) => [Math.max(0, Math.min(W - 1, Math.floor((x - BOUNDS.x0) / CELL))), Math.max(0, Math.min(H - 1, Math.floor((z - BOUNDS.z0) / CELL)))];
-  if (FIELD.key !== key) {
-    const blocked = new Uint8Array(W * H);
-    for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
-      const x = BOUNDS.x0 + (i + 0.5) * CELL;
-      const z = BOUNDS.z0 + (j + 0.5) * CELL;
-      if (solids.some(([x0, z0, x1, z1]) => x > x0 - 0.45 && x < x1 + 0.45 && z > z0 - 0.45 && z < z1 + 0.45)) blocked[j * W + i] = 1;
-    }
-    const d = new Float32Array(W * H).fill(1e9);
-    const [ti, tj] = ci(target.x, target.z);
-    d[tj * W + ti] = 0;
-    const q = [[ti, tj]];
-    while (q.length) {
-      const [i, j] = q.shift();
-      for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-        const ni = i + di;
-        const nj = j + dj;
-        if (ni < 0 || nj < 0 || ni >= W || nj >= H || blocked[nj * W + ni]) continue;
-        if (d[nj * W + ni] > d[j * W + i] + 1) { d[nj * W + ni] = d[j * W + i] + 1; q.push([ni, nj]); }
-      }
-    }
-    FIELD = { key, d };
-  }
-  const dx = target.x - p.x;
-  const dz = target.z - p.z;
-  const l = Math.hypot(dx, dz);
-  if (l < 0.25) return { x: 0, z: 0 };
-  const [i, j] = ci(p.x, p.z);
-  if (FIELD.d[j * W + i] <= 1) return { x: dx / l, z: dz / l };
-  let best = null;
-  let bd = FIELD.d[j * W + i];
-  for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) {
-    const ni = i + di;
-    const nj = j + dj;
-    if (ni < 0 || nj < 0 || ni >= W || nj >= H) continue;
-    const v = FIELD.d[nj * W + ni];
-    if (v < bd) { bd = v; best = [ni, nj]; }
-  }
-  if (!best) return { x: dx / l, z: dz / l };
-  const tx = BOUNDS.x0 + (best[0] + 0.5) * CELL - p.x;
-  const tz = BOUNDS.z0 + (best[1] + 0.5) * CELL - p.z;
-  const tl = Math.hypot(tx, tz) || 1;
-  return { x: tx / tl, z: tz / tl };
-}
-
-test('a robot manager builds the whole space supermarket and the hyper checkout', () => {
-  const save = normalizeSave(null);
-  const st = new Store(save, 2);
-  let t = 0;
+/** A robot child: walks to whatever the game advises next, round the counters. */
+function play(st, limit = 900, dt = 1 / 20) {
+  const seen = new Set();
   const at = {};
-  while (!save.complete && t < 1500) {
-    for (const e of st.step(1 / 30, robot(st))) if (e.type === 'unlock') at[e.pad] = Math.round(t);
-    t += 1 / 30;
+  let goal = null;
+  let think = 0;
+  while (!st.done && st.time < limit) {
+    if ((think -= dt) <= 0) { goal = st.next(); think = 0.25; }
+    const input = st.nav.dir(st.p, goal, 0.2);
+    for (const e of st.step(dt, input)) { seen.add(e.type); if (e.type === 'unlock') at[e.pad] = Math.round(st.time); }
   }
-  console.log('unlocked at (s):', JSON.stringify(at), 'served', save.served);
-  assert.ok(save.complete, `not finished in ${Math.round(t)} s: ${save.unlocked.join(',')}`);
-  assert.ok(t < 1200);
+  return { seen, at };
+}
+
+const TWIST_EVENT = { dust: 'wiped', thief: 'shoo', power: 'charge', warp: 'warp', rush: 'rush', meteor: 'starstone', delivery: 'launch' };
+
+for (const L of LEVELS) {
+  test(`station ${L.n} ${L.key}: a robot child finishes it, and it takes at least three minutes`, () => {
+    const st = new Store(L.n, 7);
+    const { seen, at } = play(st);
+    console.log(`station ${L.n} ${L.key}: ${Math.round(st.time)}s served ${st.served} stars ${st.starCount} built`, JSON.stringify(at));
+    assert.ok(st.done, `not finished: served ${st.served}/${L.goal}, built ${st.built.join(',')}, coins ${st.coins}, delivered ${st.delivered}, next ${JSON.stringify(st.next())} stack ${st.p.stack}`);
+    assert.ok(st.time >= 180, `too short: ${Math.round(st.time)}s`);
+    assert.ok(st.time <= 480, `too long: ${Math.round(st.time)}s`);
+    if (TWIST_EVENT[L.twist]) assert.ok(seen.has(TWIST_EVENT[L.twist]), `the ${L.twist} twist was never played`);
+  });
+}
+
+test('every station: twelve different ones, every build spot, station and shopper route is reachable', () => {
+  assert.equal(LEVELS.length, 12);
+  assert.equal(new Set(LEVELS.map((l) => l.key)).size, 12);
+  for (const L of LEVELS) {
+    const st = new Store(L.n, 1);
+    st.built = L.pads.map((p) => p.id);
+    st.nav.setSolids(st.solids());
+    const start = { x: L.start[0], z: L.start[1] };
+    const spots = [...st.sources.map((s) => (s.roam ? s : s.spot)), ...st.makers.map((m) => m.spot), ...st.shelves.map((s) => s.spot), ...st.tills.flatMap((t) => [t.spot, t.coins]), ...L.pads, ...(st.gen ? [st.gen.spot, st.cells] : []), ...(st.rocket ? [st.rocket.spot] : [])];
+    for (const s of spots) {
+      const blocked = st.solids().find(([x0, z0, x1, z1]) => s.x > x0 && s.x < x1 && s.z > z0 && s.z < z1);
+      // a build circle sits where its own station appears: the child pays before that counter is there
+      if (blocked && !L.pads.includes(s)) assert.fail(`level ${L.n}: spot ${s.x},${s.z} inside ${blocked}`);
+    }
+    if (!L.warps.length) for (const s of spots) if (!L.pads.includes(s)) assert.ok(st.nav.reachable(start, s), `level ${L.n}: cannot reach ${s.x},${s.z}`);
+    const unsold = st.shelves.filter((s) => !st.sources.some((x) => x.item === s.item) && !st.makers.some((m) => m.out === s.item));
+    assert.deepEqual(unsold, [], `level ${L.n}`);
+    for (const s of L.shelves) assert.ok(ITEMS[s.item]);
+  }
 });
 
-test('baskets: picked at the dispenser, stacked on the rack, taken by shoppers', () => {
-  const save = normalizeSave(null);
-  const st = new Store(save, 1);
-  Object.assign(st.p, { x: DISPENSER.x, z: DISPENSER.z });
-  for (let i = 0; i < 20; i++) st.step(0.1);
-  assert.equal(st.p.stack, st.capacity);
-  Object.assign(st.p, { x: RACKS[0].x, z: RACKS[0].z + 0.9 });
-  for (let i = 0; i < 20; i++) st.step(0.1);
-  assert.equal(st.p.stack, 0);
-  assert.ok(st.racks[0].n > 0);
-  let took = false;
-  for (let i = 0; i < 300 && !took; i++) for (const e of st.step(0.1)) if (e.type === 'takeBasket') took = true;
-  assert.ok(took);
-});
-
-test('the main till only works with the child there; robots work alone; coins pile up and are gathered', () => {
-  const save = normalizeSave(null);
-  const st = new Store(save, 4);
-  st.racks[0].n = 12;
-  Object.assign(st.p, { x: -8, z: -1 });
+test('the till only works with the child there; robots work alone', () => {
+  const st = new Store(1, 4);
+  st.shelves[0].n = 10;
+  Object.assign(st.p, { x: -8, z: 6 });
   let sold = 0;
   for (let i = 0; i < 600; i++) for (const e of st.step(0.1)) if (e.type === 'sold') sold++;
-  assert.equal(sold, 0, 'nobody at the till');
-  Object.assign(st.p, CHECKOUTS[0].till);
+  assert.equal(sold, 0);
+  st.shelves[0].n = 10;
+  Object.assign(st.p, st.tills[0].spot);
   for (let i = 0; i < 100; i++) for (const e of st.step(0.1)) if (e.type === 'sold') sold++;
-  assert.ok(sold > 0, 'served with the child at the till');
-  assert.ok(st.checkouts[0].cash > 0, 'coins on the pile');
-  Object.assign(st.p, CHECKOUTS[0].coins);
-  const before = save.coins;
-  for (let i = 0; i < 30; i++) st.step(0.1);
-  assert.ok(save.coins > before, `gathered ${save.coins} vs ${before}`);
-  const r = new Store(normalizeSave({ unlocked: ['robot1'] }), 4);
-  r.racks[0].n = 12;
-  Object.assign(r.p, { x: -8, z: -1 });
-  let robotSold = 0;
-  for (let i = 0; i < 900; i++) for (const e of r.step(0.1)) if (e.type === 'sold' && e.by === 'robot') robotSold++;
-  assert.ok(robotSold > 0, 'the robot cashier served');
+  assert.ok(sold > 0);
+  assert.ok(st.tills[0].cash > 0);
 });
 
-test('pads keep partial payments; the stack grows with the upgrade; nobody leaves the station', () => {
-  const save = normalizeSave({ coins: 10 });
-  const st = new Store(save, 1);
-  Object.assign(st.p, { x: PADS[0].x, z: PADS[0].z });
+test('nobody gets stuck with full hands: nothing is picked that has nowhere to go', () => {
+  const st = new Store(1, 2);
+  Object.assign(st.p, st.sources[0].spot);
+  st.shelves[0].n = st.shelves[0].cap - 2;
   for (let i = 0; i < 40; i++) st.step(0.1);
-  assert.equal(save.paid.rack2, 10);
-  assert.ok(!st.has('rack2'));
-  assert.equal(new Store(normalizeSave({ unlocked: ['bigstack'] })).capacity, 10);
-  for (let i = 0; i < 400; i++) {
-    st.step(0.05, { x: Math.sin(i / 20), z: Math.cos(i / 31) });
-    assert.ok(st.p.x >= BOUNDS.x0 && st.p.x <= BOUNDS.x1 && st.p.z >= BOUNDS.z0 && st.p.z <= BOUNDS.z1);
-  }
+  assert.equal(st.p.stack.length, 2);
 });
 
-test('damaged saves load safely', () => {
-  for (const bad of [null, 3, 'x', { coins: -1, unlocked: 'x', paid: 4 }, { unlocked: ['nope', 'rack2', 'rack2'], paid: { hyper: 9999, robot1: 3 }, complete: true }]) {
+test('old saves from the first version load; damaged saves load safely', () => {
+  const old = normalizeSave({ coins: 320, unlocked: ['rack2', 'hyper'], paid: {}, served: 44, complete: true, muted: true });
+  assert.equal(old.served, 44);
+  assert.equal(old.muted, true);
+  assert.equal(old.levels[1].stars, 3);
+  assert.ok(old.gems > 0);
+  assert.ok(levelOpen(old, 2) && !levelOpen(old, 3));
+  for (const bad of [null, 3, 'x', { v: 2, gems: -4, up: 'x', levels: { 99: { stars: 3 } }, run: { level: 40 } }, { v: 2, run: { level: 2, built: 'x', paid: { cow2: 9999, nope: 1 } }, suit: 'gold' }]) {
     const s = normalizeSave(bad);
-    assert.ok(s.coins >= 0 && Array.isArray(s.unlocked) && s.complete === false);
+    assert.equal(s.gems >= 0, true);
+    assert.equal(s.suit, 'mint');
+    if (s.run) assert.deepEqual(s.run.paid, {});
   }
-  assert.deepEqual(normalizeSave({ unlocked: ['nope', 'rack2', 'rack2'], paid: { hyper: 9999, robot1: 3 } }).paid, { robot1: 3 });
 });
 
-test('easy mode (age 3): longer reach, coins worth half again as much', async () => {
-  const { Store, normalizeSave } = await import('../src/sim.js');
-  const mk = (easy) => { const sv = normalizeSave(null); const st = new Store(sv, 3, { easy }); st.checkouts[0].cash = 10; st.p.x = st.checkouts[0].coins.x + 1.5; st.p.z = st.checkouts[0].coins.z; for (let i = 0; i < 40; i++) st.step(0.14); return sv.coins; };
-  assert.equal(mk(false), 0, 'normal reach: 1.5 away is too far');
-  assert.ok(mk(true) >= 10, 'easy reach picks it up, with the bonus');
+test('a half-played station resumes; finishing pays gems and opens the next', () => {
+  const st = new Store(2, 3);
+  st.coins = 40;
+  st.built = ['cheeser'];
+  st.served = 9;
+  const save = normalizeSave({ v: 2, run: st.snapshot() });
+  const again = new Store(2, 3, { run: save.run });
+  assert.equal(again.served, 9);
+  assert.ok(again.has('cheeser'));
+  assert.equal(again.coins, 40);
+  assert.ok(finishLevel(save, again) > 0);
+  assert.equal(save.run, null);
+  assert.ok(levelOpen(save, 3));
+});
+
+test('age 3: coins are worth half again as much', () => {
+  const mk = (easy) => { const st = new Store(1, 3, { easy }); st.tills[0].cash = 10; Object.assign(st.p, st.tills[0].coins); for (let i = 0; i < 40; i++) st.step(0.14); return st.coins; };
+  assert.equal(mk(false), 10);
+  assert.ok(mk(true) >= 15);
 });

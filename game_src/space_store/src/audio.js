@@ -14,6 +14,8 @@ export class Sound {
     this.muted = false;
     this.mode = 'off';
     this.plucks = new Map();
+    this.key = 0; // each station has its own key and speed
+    this.bpm = 112;
   }
 
   unlock() {
@@ -94,7 +96,7 @@ export class Sound {
     if (this.mode === mode && !force) return;
     this.mode = mode;
     if (!this.ctx) return;
-    this.tempo = mode === 'play' ? 112 : 100;
+    this.tempo = mode === 'play' ? this.bpm : 100;
     this.step = 0;
     this.nextTime = this.ctx.currentTime + 0.12;
   }
@@ -210,14 +212,14 @@ export class Sound {
       const bar = Math.floor(step / 16);
       const e = step % 16;
       const [root, chord] = CHORDS[bar];
-      if (e === 0) this._padChord(chord, t, sixteenth * 16, play ? 0.03 : 0.04);
+      if (e === 0) this._padChord(chord.map((m) => m + this.key), t, sixteenth * 16, play ? 0.03 : 0.04);
       if (e % 4 === 0) this._slide('sine', 140, 48, t, 0.16, play ? 0.24 : 0.16, this.music);
       if (e === 4 || e === 12) this._noise(t, 0.12, 0.07, 'bandpass', 2200, 0.8, this.music);
       if (e % 2 === 1) this._noise(t, 0.03, 0.02, 'highpass', 8000, 0.8, this.music);
-      if (e % 4 === 2) this._tone('sine', hz(root - 12), t, sixteenth * 2.5, 0.12, this.music, 0.01);
+      if (e % 4 === 2) this._tone('sine', hz(root + this.key - 12), t, sixteenth * 2.5, 0.12, this.music, 0.01);
       // a sparkly arpeggio up and down the chord
       const arp = [0, 1, 2, 3, 2, 1][e % 6];
-      this._synth(chord[arp % chord.length] + 12, t, sixteenth * 1.6, play ? 0.022 : 0.03, play ? 1800 : 2600);
+      this._synth(chord[arp % chord.length] + 12 + this.key, t, sixteenth * 1.6, play ? 0.022 : 0.03, play ? 1800 : 2600);
       this.step++;
       this.nextTime += sixteenth;
     }
@@ -275,6 +277,57 @@ export class Sound {
         break;
       case 'tap':
         this._tone('sine', 880, t, 0.06, 0.05);
+        break;
+      case 'make': // a machine pops out a product
+        this._slide('triangle', 300, 900, t, 0.12, 0.07);
+        this._tone('sine', hz(91), t + 0.1, 0.2, 0.05);
+        break;
+      case 'combo': {
+        const m = 76 + Math.min(12, (arg ?? 2) * 2);
+        [0, 4, 7, 12].forEach((d, i) => this._tone('square', hz(m + d), t + 0.25 + i * 0.05, 0.12, 0.03));
+        break;
+      }
+      case 'gold':
+        [84, 88, 91, 96, 100].forEach((m, i) => this._tone('sine', hz(m), t + i * 0.05, 0.3, 0.06));
+        break;
+      case 'storm':
+        this._noise(t, 2.4, 0.09, 'bandpass', 300, 0.7, S, 1400);
+        break;
+      case 'wipe':
+        this._noise(t, 0.15, 0.05, 'highpass', 3000, 1);
+        this._slide('sine', 900, 1500, t + 0.1, 0.15, 0.05);
+        break;
+      case 'shoo':
+        this._slide('square', 900, 250, t, 0.22, 0.05);
+        this._slide('sine', 500, 1300, t + 0.2, 0.2, 0.07);
+        break;
+      case 'thief':
+        [67, 66, 65, 64].forEach((m, i) => this._tone('triangle', hz(m), t + i * 0.12, 0.11, 0.07));
+        break;
+      case 'warp':
+        this._slide('sine', 200, 1600, t, 0.35, 0.08);
+        this._slide('sine', 1600, 400, t + 0.3, 0.3, 0.05);
+        break;
+      case 'low':
+        this._tone('square', 300, t, 0.14, 0.04);
+        this._tone('square', 240, t + 0.2, 0.18, 0.04);
+        break;
+      case 'charge':
+        this._slide('sawtooth', 120, 700, t, 0.35, 0.05);
+        break;
+      case 'rush':
+        [76, 76, 83, 88].forEach((m, i) => this._tone('square', hz(m), t + i * 0.1, 0.09, 0.05));
+        break;
+      case 'meteor':
+        this._slide('sine', 1800, 300, t, 1.1, 0.05);
+        this._noise(t + 1.05, 0.25, 0.07, 'lowpass', 700, 0.7);
+        break;
+      case 'launch':
+        this._noise(t, 2.6, 0.14, 'lowpass', 200, 0.6, S, 2500);
+        this._slide('sawtooth', 60, 300, t, 2, 0.04);
+        break;
+      case 'vip':
+        [[72, 0], [72, 0.14], [79, 0.28], [84, 0.5]].forEach(([m, d]) => this._tone('square', hz(m), t + d, 0.22, 0.045));
         break;
       case 'no':
         this._tone('square', 220, t, 0.12, 0.04);
