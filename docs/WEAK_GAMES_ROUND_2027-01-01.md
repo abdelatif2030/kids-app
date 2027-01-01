@@ -1,0 +1,51 @@
+# Weak-games round (owner, 2027-01-01)
+
+Rules: every game not built from the owner's videos is weak and gets a full upgrade; watch 2-3 similar YouTube Shorts first
+(ideas only, our own characters); car games must stay unlike each other; commit per game; **publish once, at the very end**.
+
+Counted as strong (built from the owner's videos): hero_tower, sky_capy, creator_tycoon, pearl_divers, rug_cleaning,
+hamster_warrior, viking_sling, card_battle, ice_rink, nutmeg_rush, dino_grow, barrel_knights, trick_or_treat, temple_army,
+sweet_tray, ball_scoop, snow_train, nile_boats, rain_circuit, dune_titans, moto_race, highway_race, happy_farm, mud_trail,
+fizz_runner.
+
+## Queue (weakest first)
+- [ ] gum_ball
+- [ ] winter_camp
+- [ ] deep_sea
+- [ ] pumpkin_pie
+- [ ] marble_dozer
+- [ ] ocean_defense
+- [ ] gem_quarry
+- [ ] splash_race
+- [ ] space_store
+- [ ] coastal_drive (cars)
+- [ ] carnival_race (cars)
+- [ ] sky_jumper
+- [ ] golden_tail
+- [ ] fox_family
+- [ ] hungry_frog
+- [ ] chomp_maze
+- [ ] tomb_puzzle
+- [ ] pin_puzzle
+- [ ] castaway_raft
+- [ ] cloud_dash
+- [ ] squad_shooter
+- [ ] archer_bridge
+- [ ] alien_sky
+- [ ] rhino_summit
+- [ ] summit_rush
+- [ ] frost_coil
+- [ ] ice_dragon
+- [ ] hot_spring
+- [ ] honey_farm
+- [ ] mars_farm
+- [ ] gummy_squad
+- [ ] hop_world
+- [ ] sky_ace
+- [ ] zombie_rooftop
+- [ ] samurai
+- [ ] rhythm
+- [ ] jungle_adventure
+- [ ] air_race
+
+Also done in this round before the rule: temple_army (commit 54d702e7a).
