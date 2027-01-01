@@ -197,7 +197,7 @@ test('Certification Sweep A regression: pre-2F-shaped save keeps stars for hunts
 test('Oasis Dragon anchor: eight oasis hunts, first six unchanged', () => {
   assert.equal(LEVELS.length, 12);
   assert.deepEqual(LEVELS.map((l) => l.id), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-  assert.deepEqual(LEVELS.map((l) => l.seg), [11, 15, 20, 23, 26, 29, 32, 34, 36, 37, 38, 40]);
+  assert.deepEqual(LEVELS.map((l) => l.seg), [22, 30, 40, 46, 52, 58, 64, 68, 72, 74, 76, 80]);
   assert.ok(LEVELS.every((l) => /Oasis|واحة|Catherine|كاترين|Turquoise|فيروز/.test(l.en + l.ar)));
 });
 

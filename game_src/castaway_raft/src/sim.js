@@ -31,6 +31,8 @@ export const LEVELS = [
   { id: 11, ar: 'جزيرة سهيل', en: 'Sehel Island', len: 92, spawn: 1.5, shark: true, bottles: 4, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'coral', storm: true, fact: { ar: 'على صخور جزيرة سهيل، المصريين القدام رسموا وكتبوا حكاياتهم من آلاف السنين.', en: 'On the rocks of Sehel Island, ancient Egyptians drew and wrote their stories thousands of years ago.' } },
   { id: 12, ar: 'جزيرة فيلة', en: 'Philae Island', len: 96, spawn: 1.6, shark: true, bottles: 4, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'gold', fact: { ar: 'معبد فيلة اتفك حجر حجر واتنقل لجزيرة تانية عشان المية ما تغرّقهوش.', en: 'The temple of Philae was taken apart stone by stone and moved to another island so the water would not cover it.' } },
 ];
+// longer voyages (owner: a level must not be over quickly)
+for (const L of LEVELS) L.len = Math.round(L.len * 2.5);
 
 export const KINDS = ['plank', 'barrel', 'crate', 'bottle', 'starfish'];
 /** A friendly starfish floats by every 9th spawn (fixed count, no randomness used): hooking it gives +3 coins. */

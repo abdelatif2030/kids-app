@@ -133,18 +133,18 @@ test('damaged saves load safely', () => {
 
 // ---- Phase 2H: the 9-stage campaign ---------------------------------------------------------------------------------
 
-test('Phase 2H freeze: the original six stages are byte-identical (FNV fingerprint)', () => {
+test('freeze: the first six stages, re-pinned 2027-01-02 for the longer stages (FNV fingerprint)', () => {
   const s = JSON.stringify(STAGES.slice(0, 6));
   let hsh = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { hsh ^= s.charCodeAt(i); hsh = Math.imul(hsh, 0x01000193) >>> 0; }
-  assert.equal(hsh.toString(16).padStart(8, '0'), '0e7290e0');
+  assert.equal(hsh.toString(16).padStart(8, '0'), '51862ef5');
   assert.equal(STAGES.length, 9);
   assert.deepEqual(STAGES.map((x) => x.id), [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
 
-test('Phase 2H: appended stages 7–9 keep the gentle curve (4 waves each, boss +12)', () => {
+test('Phase 2H: appended stages 7–9 keep the gentle curve (4 waves each, played twice, boss +12)', () => {
   for (const st of STAGES.slice(6)) {
-    assert.equal(st.waves.length, 4);
+    assert.equal(st.waves.length, 8);
     for (const w of st.waves) for (const [kind, n] of w) { assert.ok(['ninja', 'big', 'thrower'].includes(kind)); assert.ok(n >= 1 && n <= 13); }
   }
   assert.deepEqual(STAGES.slice(6).map((x) => x.boss), [112, 124, 136]);

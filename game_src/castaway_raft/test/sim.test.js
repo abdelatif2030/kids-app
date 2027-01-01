@@ -29,16 +29,16 @@ test('twelve levels, each a new stretch of sea that ends at an island', () => {
   for (const l of LEVELS) assert.ok(l.len > 30 && l.need && l.ar && l.en);
 });
 
-// Phase 2G freeze: stops 1-8 gameplay data is byte-identical to before the expansion.
+// Freeze: stops 1-8 gameplay data, re-pinned 2027-01-02 when the voyages were made 2.5 times longer (owner: not over quickly).
 const FROZEN = [
-  { id: 1, ar: 'رحلة جزيرة النخيل', en: 'Palm Cay Run', len: 40, spawn: 1.0, shark: false, bottles: 1, need: { tile: 1 }, isl: 'palm' },
-  { id: 2, ar: 'تيار الخشب العائم', en: 'Driftwood Current', len: 48, spawn: 1.0, shark: false, bottles: 1, need: { tile: 1, sail: 1 }, isl: 'sand' },
-  { id: 3, ar: 'شعاب القرش', en: 'Shark Shoals', len: 56, spawn: 1.1, shark: true, bottles: 2, need: { tile: 1, sail: 1, fish: 1 }, isl: 'rock' },
-  { id: 4, ar: 'صخرة الزعنفة', en: 'Fin Rock', len: 60, spawn: 1.1, shark: true, bottles: 2, need: { tile: 1, sail: 1, fish: 1, hut: 1 }, isl: 'rock' },
-  { id: 5, ar: 'مرجان تائه', en: 'Coral Drift', len: 64, spawn: 1.2, shark: true, bottles: 2, need: { tile: 2, sail: 1, fish: 1, hut: 1 }, isl: 'coral' },
-  { id: 6, ar: 'مضيق العاصفة', en: 'Storm Strait', len: 68, spawn: 1.3, shark: true, bottles: 3, need: { tile: 2, sail: 1, fish: 1, hut: 1 }, isl: 'palm', storm: true },
-  { id: 7, ar: 'بوابة الحوت', en: 'Whale Gate', len: 72, spawn: 1.3, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'sand' },
-  { id: 8, ar: 'جزيرة الكنز', en: 'Treasure Atoll', len: 80, spawn: 1.4, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'gold' },
+  { id: 1, ar: 'رحلة جزيرة النخيل', en: 'Palm Cay Run', len: 100, spawn: 1.0, shark: false, bottles: 1, need: { tile: 1 }, isl: 'palm' },
+  { id: 2, ar: 'تيار الخشب العائم', en: 'Driftwood Current', len: 120, spawn: 1.0, shark: false, bottles: 1, need: { tile: 1, sail: 1 }, isl: 'sand' },
+  { id: 3, ar: 'شعاب القرش', en: 'Shark Shoals', len: 140, spawn: 1.1, shark: true, bottles: 2, need: { tile: 1, sail: 1, fish: 1 }, isl: 'rock' },
+  { id: 4, ar: 'صخرة الزعنفة', en: 'Fin Rock', len: 150, spawn: 1.1, shark: true, bottles: 2, need: { tile: 1, sail: 1, fish: 1, hut: 1 }, isl: 'rock' },
+  { id: 5, ar: 'مرجان تائه', en: 'Coral Drift', len: 160, spawn: 1.2, shark: true, bottles: 2, need: { tile: 2, sail: 1, fish: 1, hut: 1 }, isl: 'coral' },
+  { id: 6, ar: 'مضيق العاصفة', en: 'Storm Strait', len: 170, spawn: 1.3, shark: true, bottles: 3, need: { tile: 2, sail: 1, fish: 1, hut: 1 }, isl: 'palm', storm: true },
+  { id: 7, ar: 'بوابة الحوت', en: 'Whale Gate', len: 180, spawn: 1.3, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'sand' },
+  { id: 8, ar: 'جزيرة الكنز', en: 'Treasure Atoll', len: 200, spawn: 1.4, shark: true, bottles: 3, need: { tile: 3, sail: 1, fish: 1, hut: 1 }, isl: 'gold' },
 ];
 const gameplay = (l) => { const { fact, ...rest } = l; return rest; };
 
@@ -71,7 +71,7 @@ test('a robot castaway reaches every island with stars', () => {
 
 test('the raft waits at the island until the building list is done', () => {
   const v = new Voyage({ level: 0 });
-  for (let i = 0; i < 30 * 60; i++) v.step(1 / 30);
+  for (let i = 0; i < 30 * 200; i++) v.step(1 / 30);
   assert.equal(v.progress, 1);
   assert.equal(v.state, 'sail');
   v.res.wood = 3;

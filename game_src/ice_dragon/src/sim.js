@@ -27,6 +27,8 @@ export const LEVELS = [
   { id: 11, ar: 'قمة واحة كاترين', en: 'Oasis Catherine Peak', seg: 38, hp: 24, speed: 3.3, shrines: 6, barrels: 5, layout: 2, frost: true },
   { id: 12, ar: 'قلب شتا الواحة', en: 'Oasis Winter Heart', seg: 40, hp: 25, speed: 3.3, shrines: 6, barrels: 5, layout: 1, frost: true },
 ];
+// longer hunts (owner: not over quickly): a longer, tougher dragon
+for (const L of LEVELS) { L.seg = Math.round(L.seg * 2); L.speed *= 0.75; }
 
 /** Point on the square ring for arc length s (clockwise from the top-left corner). */
 export function ringPoint(s) {

@@ -30,6 +30,8 @@ export const STAGES = [
   { id: 8, waves: [[['ninja', 11], ['thrower', 4]], [['ninja', 10], ['big', 5], ['thrower', 3]], [['ninja', 12], ['thrower', 5]], [['ninja', 11], ['big', 5], ['thrower', 5]]], boss: 124 },
   { id: 9, waves: [[['ninja', 12], ['thrower', 4]], [['ninja', 11], ['big', 5], ['thrower', 4]], [['ninja', 13], ['thrower', 5]], [['ninja', 12], ['big', 6], ['thrower', 5]]], boss: 136 },
 ];
+// longer stages (owner: not over quickly): the waves come round twice before the boss
+for (const S of STAGES) S.waves = [...S.waves, ...S.waves];
 
 /** Director Protocol (2026-11-27): per-stage traits so stages differ in MECHANIC, not just numbers.
  *  Kept OUTSIDE STAGES so the frozen fingerprint of stages 1–6 is untouched. gates = indices into
