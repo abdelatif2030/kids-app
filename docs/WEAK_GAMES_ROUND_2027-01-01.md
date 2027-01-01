@@ -43,7 +43,7 @@ fizz_runner.
 - [x] gummy_squad
 - [x] hop_world
 - [x] sky_ace
-- [ ] zombie_rooftop
+- [x] zombie_rooftop
 - [ ] samurai
 - [ ] rhythm
 - [ ] jungle_adventure

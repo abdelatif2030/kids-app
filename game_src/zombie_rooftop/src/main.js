@@ -4,6 +4,7 @@
 // parapet in waves; blue gas tanks blow up a crowd; crates give the bomb, rocket and fireworks launchers; each level up
 // offers a perk for this roof; when every wave is cleared the pink launch pad lights up and the hero leaps across the
 // gap to the next building. Eight roofs with their own look, then Endless. No network, no links, no ads, no blood.
+import { polish } from '../../cozy_kit/polish.js';
 import { enSub } from '../../cozy_kit/ui.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
@@ -211,6 +212,7 @@ class Game {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.05;
+    polish(this.renderer, { lite: this.quality.low, exposure: 0.84, saturation: 1.1, glow: 0.3, span: 22, env: 0.28 });
     this.root.prepend(this.renderer.domElement);
     this.layer = h('div', { class: 'zr-layer' });
     this.root.append(this.layer);
@@ -269,10 +271,10 @@ class Game {
 
   _buildScene() {
     const s = (this.scene = new THREE.Scene());
-    this.hemi = new THREE.HemisphereLight(0xfff0e0, 0x9a5a48, 1.7);
+    this.hemi = new THREE.HemisphereLight(0xa8b8ff, 0x6a4a58, 1.2);
     s.add(this.hemi);
-    this.sun = new THREE.DirectionalLight(0xffe2c0, 1.6);
-    this.sun.position.set(-8, 20, 6);
+    this.sun = new THREE.DirectionalLight(0xffc488, 2.5);
+    this.sun.position.set(-16, 14, 7);
     s.add(this.sun);
     this.hero = makeHero(isGirl());
     s.add(this.hero.root);
@@ -354,7 +356,7 @@ class Game {
     this.scene.fog = new THREE.Fog(look.fog, 34, 120);
     this.hemi.color.setHex(look.hemi[0]);
     this.hemi.groundColor.setHex(look.hemi[1]);
-    this.sun.color.setHex(look.sun);
+    this.sun.color.setHex(look.sun).lerp(new THREE.Color(0xffd0a0), 0.2);
     const W = roof.W;
     const D = roof.D;
     this.W = W;
