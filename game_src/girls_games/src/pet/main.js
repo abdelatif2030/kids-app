@@ -61,7 +61,7 @@ const CSS = `
 .pt-pet img{height:100%;max-width:calc(var(--u)*60);object-fit:contain;pointer-events:none}
 .pt-pet .emo{font-size:calc(var(--u)*24)}
 .pt-steps{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*19);display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*2);z-index:6;padding:calc(var(--u)*2.2)}
-.pt-step{width:calc(var(--u)*19);min-width:84px;height:auto;min-height:max(calc(var(--u)*20),74px);padding:calc(var(--u)*.6);line-height:1.15;flex-direction:column;border-radius:calc(var(--u)*4);border:calc(var(--u)*.7) solid #fff;background:linear-gradient(180deg,#fff0fa,#ffc8e8);font-size:calc(var(--u)*3.8);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*.8) 0 rgba(160,40,120,.5);font-family:inherit;padding:0 calc(var(--u)*2);color:#a82a78;font-weight:900;direction:ltr}
+.pt-step{width:calc(var(--u)*19);min-width:84px;height:auto;min-height:max(calc(var(--u)*20),74px);padding:calc(var(--u)*.6);line-height:1.15;flex-direction:column;border-radius:calc(var(--u)*4);border:calc(var(--u)*.7) solid #fff;background:linear-gradient(180deg,#fff0fa,#ffc8e8);font-size:calc(var(--u)*3.8);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*1.6);box-shadow:0 calc(var(--u)*.8) 0 rgba(160,40,120,.5);font-family:inherit;color:#a82a78;font-weight:900;direction:ltr}
 .pt-step i{font-style:normal;font-size:calc(var(--u)*7)}
 .pt-step.next{animation:gkb 1.2s infinite;background:linear-gradient(180deg,#ffe88a,#ffb030)}
 .pt-step.done{background:linear-gradient(180deg,#bff5c8,#7ad88a);opacity:.85}

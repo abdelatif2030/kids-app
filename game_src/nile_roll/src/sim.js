@@ -210,7 +210,8 @@ export class Game {
         const lim = half - R * 0.8;
         if (Math.abs(this.x) > lim) {
           const hard = Math.abs(this.vx) > 4;
-          this.x = clamp(this.x, -lim, lim); this.vx *= -0.35;
+          // ease back inside: entering a walled piece from wide of it must not snap the ball to the middle
+          this.x = Math.abs(this.x) - lim > 0.5 ? this.x - Math.sign(this.x) * 14 * dt : clamp(this.x, -lim, lim); this.vx *= -0.35;
           if (hard && this.hitT <= 0) { this.hitT = 0.25; ev.push({ type: 'tap' }); }
         }
       } else if (!this.air && Math.abs(this.x) > half + 0.15) { this.falling = true; this.vy = 0; }
