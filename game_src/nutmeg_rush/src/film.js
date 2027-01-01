@@ -92,9 +92,11 @@ export function makeFlashes(scene, tex, people) {
   const pool = [];
   for (let i = 0; i < 14; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, opacity: 0 })); s.scale.setScalar(2.4); scene.add(s); pool.push(s); }
   let k = 0;
+  let wait = 0; // never more than 2.5 flashes a second, whatever is happening (photosensitive children)
   return (dt, busy, mirror) => {
-    if (people.length && Math.random() < dt * (busy ? 30 : 3)) { const s = pool[k++ % pool.length], p = people[Math.floor(Math.random() * people.length)]; s.position.set(mirror(p.x), p.y + 0.6, p.z); s.material.opacity = 1; }
-    for (const s of pool) if (s.material.opacity > 0) s.material.opacity = Math.max(0, s.material.opacity - dt * 7);
+    wait -= dt;
+    if (people.length && wait <= 0) { wait = busy ? 0.4 : 0.9 + Math.random(); const s = pool[k++ % pool.length], p = people[Math.floor(Math.random() * people.length)]; s.position.set(mirror(p.x), p.y + 0.6, p.z); s.material.opacity = 1; }
+    for (const s of pool) if (s.material.opacity > 0) s.material.opacity = Math.max(0, s.material.opacity - dt * 2.5);
   };
 }
 
