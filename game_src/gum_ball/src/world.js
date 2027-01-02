@@ -58,19 +58,22 @@ function flat(geo, color, y, opts = {}) {
   return m;
 }
 
+/** How big a thing is drawn: the crumbs a little bigger than they count, so a child can make them out. */
+export const seen = (th) => (th.s < 0.5 ? th.s * 1.4 : th.s);
+
 export function buildWorld(level, renderer, lite) {
   const look = level.look;
   const H = level.half;
   const scene = new THREE.Scene();
   const night = level.id === 'space';
   const under = level.id === 'sea';
-  const skyLook = { top: look.sky[0], mid: look.sky[1], horizon: look.sky[2], sun: night ? 0x8ab0ff : 0xfff0d0, sunDir: [-0.45, 0.62, -0.5], lightDir: [-0.55, 0.78, 0.35], sunPower: night ? 1.5 : under ? 1.3 : 1.9, clouds: night || under || level.id === 'toys' ? 0 : 0.5, stars: night ? 1 : 0 };
+  const skyLook = { top: look.sky[0], mid: look.sky[1], horizon: look.sky[2], sun: night ? 0x8ab0ff : 0xfff0d0, sunDir: [-0.45, 0.62, -0.5], lightDir: [-0.55, 0.78, 0.35], sunPower: night ? 1.5 : under ? 1.3 : 1.55, clouds: night || under || level.id === 'toys' ? 0 : 0.5, stars: night ? 1 : 0 };
   const sky = makeSkyDome(skyLook);
   scene.add(sky);
   scene.fog = new THREE.Fog(look.fog, under ? 45 : 90, under ? 220 : night ? 520 : 430);
   scene.environment = envFromSky(renderer, skyLook, new THREE.Color(look.ground[0]).getHex());
   scene.environmentIntensity = 0.3;
-  scene.add(new THREE.HemisphereLight(under ? 0xbff4ff : 0xffffff, new THREE.Color(look.ground[2]).getHex(), night ? 1.1 : 1.25));
+  scene.add(new THREE.HemisphereLight(under ? 0xbff4ff : 0xffffff, new THREE.Color(look.ground[2]).getHex(), night ? 1.1 : 0.92));
   const sun = makeSun(scene, skyLook, { lite, span: 30, shadows: true });
 
   // ---- ground
@@ -81,7 +84,9 @@ export function buildWorld(level, renderer, lite) {
   scene.add(g0);
   if (level.id === 'city') cityStreets(scene, look);
   else if (level.id === 'toys') {
-    scene.add(flat(new THREE.CircleGeometry(17, 48), 0xe0606a, 0.03), flat(new THREE.RingGeometry(12, 14, 48), 0xffd23a, 0.05), flat(new THREE.CircleGeometry(7, 40), 0x4ab8e0, 0.06));
+    const mat = new THREE.Mesh(new THREE.PlaneGeometry(46, 46), new THREE.MeshLambertMaterial({ map: playMat() }));
+    mat.rotation.x = -Math.PI / 2; mat.position.y = 0.03; mat.receiveShadow = true; scene.add(mat);
+    for (const [x, z, c] of [[-52, -30, 0x5a8ac8], [48, 40, 0xc86a72], [44, -52, 0x5aa070]]) { const rug = flat(new THREE.PlaneGeometry(30, 22), c, 0.035); rug.position.x = x; rug.position.z = z; const edge = flat(new THREE.PlaneGeometry(33, 25), 0xf2e2bc, 0.02); edge.position.x = x; edge.position.z = z; scene.add(edge, rug); }
     for (const [x, z, w, d] of [[0, -H - 4, H * 2 + 16, 4], [0, H + 4, H * 2 + 16, 4], [-H - 4, 0, 4, H * 2 + 16], [H + 4, 0, 4, H * 2 + 16]]) {
       const wall = new THREE.Mesh(new THREE.BoxGeometry(w, 60, d), new THREE.MeshLambertMaterial({ color: 0x9ad0e8 }));
       wall.position.set(x, 30, z); scene.add(wall);
@@ -117,13 +122,24 @@ export function buildWorld(level, renderer, lite) {
     mesh.receiveShadow = false;
     list.forEach((th, i) => {
       th.slot = i; th.x0 = th.x; th.z0 = th.z;
-      M.compose(new THREE.Vector3(th.x, 0, th.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, th.a, 0)), new THREE.Vector3(th.s, th.s, th.s));
+      const v = seen(th);
+      M.compose(new THREE.Vector3(th.x, 0, th.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, th.a, 0)), new THREE.Vector3(v, v, v));
       mesh.setMatrixAt(i, M);
     });
     mesh.frustumCulled = false;
     scene.add(mesh);
     inst.set(kind, mesh);
   }
+
+  // a soft shade under every thing, so even the crumbs stand off the floor
+  const shades = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x000000, map: dot(), transparent: true, opacity: 0.55, depthWrite: false }), things.length);
+  const shade = (th, on) => {
+    const k = on ? seen(th) * 1.5 : 0;
+    shades.setMatrixAt(th.shade, M.compose(new THREE.Vector3(th.x0, 0.09, th.z0), new THREE.Quaternion(), new THREE.Vector3(k, 1, k)));
+    shades.instanceMatrix.needsUpdate = true;
+  };
+  things.forEach((th, i) => { th.shade = i; shade(th, true); });
+  shades.frustumCulled = false; shades.renderOrder = 1; scene.add(shades);
 
   // ---- far backdrop: the world's own giants, even bigger, beyond the edge
   const walls = [];
@@ -183,7 +199,7 @@ export function buildWorld(level, renderer, lite) {
       },
     };
   }
-  return { level, scene, sky, sun, things, inst, walls, dust, sunDir: new THREE.Vector3(...skyLook.sunDir).normalize() };
+  return { level, scene, sky, sun, things, inst, shade, walls, dust, sunDir: new THREE.Vector3(...skyLook.sunDir).normalize() };
 }
 
 function cityStreets(scene, look) {
@@ -214,6 +230,23 @@ function cityStreets(scene, look) {
   plaza.rotation.x = -Math.PI / 2; plaza.position.set(0, 0.05, -25); plaza.receiveShadow = true;
   scene.add(plaza);
   for (let i = 0; i < 6; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(12, 0.4 * (i + 1), 1.2), new THREE.MeshLambertMaterial({ color: 0xd82a3a })); st.position.set(0, 0.2 * (i + 1), -72 - i * 1.2); scene.add(st); }
+}
+
+/** The toy room's play mat: streets, a pond, little gardens and roofs, as on a child's real rug. */
+function playMat() {
+  const t = canvasTex(1024, (g, n) => {
+    g.fillStyle = '#7cbf5a'; g.fillRect(0, 0, n, n); noise(g, n, ['#74b552', '#86c862'], 500, 2, 7);
+    const road = (x, y, w, h) => { g.fillStyle = '#6d6f7a'; g.fillRect(x, y, w, h); g.strokeStyle = '#f4f1e6'; g.lineWidth = 6; g.setLineDash([26, 22]); g.beginPath(); if (w > h) { g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); } else { g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); } g.stroke(); g.setLineDash([]); };
+    road(0, 150, n, 96); road(0, 770, n, 96); road(150, 0, 96, n); road(770, 0, 96, n); road(150, 464, 716, 96);
+    const pond = (x, y, rx, ry) => { g.fillStyle = '#e8d49a'; g.beginPath(); g.ellipse(x, y, rx + 16, ry + 16, 0, 0, 6.29); g.fill(); g.fillStyle = '#4aaee0'; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 6.29); g.fill(); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 5; for (let i = -1; i < 2; i++) { g.beginPath(); g.arc(x + i * 46, y + i * 18, 22, 0.4, 2.7); g.stroke(); } };
+    pond(420, 345, 120, 70);
+    const house = (x, y, wall, roof) => { g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x + 10, y + 12, 110, 96); g.fillStyle = wall; g.fillRect(x, y + 36, 110, 70); g.fillStyle = roof; g.beginPath(); g.moveTo(x - 12, y + 44); g.lineTo(x + 55, y - 8); g.lineTo(x + 122, y + 44); g.fill(); g.fillStyle = '#7a4a2a'; g.fillRect(x + 44, y + 66, 24, 40); g.fillStyle = '#bfe6ff'; g.fillRect(x + 12, y + 56, 22, 22); g.fillRect(x + 78, y + 56, 22, 22); };
+    house(610, 290, '#f6e3b8', '#d8543a'); house(300, 610, '#f3c9d2', '#7a5ac8'); house(560, 620, '#cfe4f6', '#2a8a8a'); house(20, 290, '#ffe08a', '#c8482a'); house(890, 600, '#f6e3b8', '#3a78c8');
+    for (const [x, y] of [[60, 60], [330, 70], [520, 60], [680, 90], [940, 70], [70, 620], [450, 690], [710, 700], [930, 350], [330, 940], [620, 950], [930, 940], [70, 940], [700, 320], [280, 320]]) { g.fillStyle = 'rgba(0,0,0,.16)'; g.beginPath(); g.arc(x + 8, y + 9, 30, 0, 6.29); g.fill(); g.fillStyle = '#3e8a3a'; g.beginPath(); g.arc(x, y, 30, 0, 6.29); g.fill(); g.fillStyle = '#5aae4a'; g.beginPath(); g.arc(x - 8, y - 8, 17, 0, 6.29); g.fill(); }
+    g.strokeStyle = '#f2e2bc'; g.lineWidth = 34; g.strokeRect(17, 17, n - 34, n - 34); g.strokeStyle = '#d8543a'; g.lineWidth = 8; g.strokeRect(36, 36, n - 72, n - 72);
+  }, 1);
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  return t;
 }
 
 let _dot;

@@ -8,7 +8,7 @@ import { makeCine } from '../../cozy_kit/cine.js';
 import { Child } from '../../cozy_kit/people3d.js';
 import { Roll, THINGS, PICK, LEVELS, levelById, normalizeSave } from './sim.js';
 import { kindGeometry, vcMat, makeGum } from './models.js';
-import { buildWorld, dot as dotTexture } from './world.js';
+import { buildWorld, dot as dotTexture, seen } from './world.js';
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num, name } from './i18n.js';
 import { CSS, h } from './ui.js';
@@ -170,6 +170,7 @@ class Game {
     const th = this.city[id];
     const mesh = this.world.inst.get(th.kind);
     mesh.setMatrixAt(th.slot, new THREE.Matrix4().makeScale(0, 0, 0));
+    this.world.shade(th, false);
     mesh.instanceMatrix.needsUpdate = true;
     return th;
   }
@@ -177,7 +178,8 @@ class Game {
   _moveThing(id) {
     const th = this.city[id];
     const mesh = this.world.inst.get(th.kind);
-    mesh.setMatrixAt(th.slot, new THREE.Matrix4().compose(new THREE.Vector3(th.x, 0, th.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, th.a, 0)), new THREE.Vector3(th.s, th.s, th.s)));
+    mesh.setMatrixAt(th.slot, new THREE.Matrix4().compose(new THREE.Vector3(th.x, 0, th.z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, th.a, 0)), new THREE.Vector3(seen(th), seen(th), seen(th))));
+    this.world.shade(th, true);
     mesh.instanceMatrix.needsUpdate = true;
   }
 
@@ -495,7 +497,7 @@ class Game {
     const g = this.g;
     const mesh = new THREE.Mesh(kindGeometry(kind), vcMat);
     mesh.castShadow = true;
-    const s = th.s / g.d; // the ball group is scaled by its diameter
+    const s = seen(th) / g.d; // the ball group is scaled by its diameter
     mesh.scale.setScalar(s);
     // where it touched, in the ball's local frame
     const dir = new THREE.Vector3(th.x - g.ball.x, 0.15 + Math.random() * 0.5, th.z - g.ball.z).normalize();
@@ -529,13 +531,17 @@ class Game {
     }
     this.gum.root.position.set(b.x, r, b.z);
     this.gum.root.scale.setScalar(g.d);
+    // a bright ring on the floor, so the child always finds their own ball
+    if (!this.ring || this.ring.parent !== this.scene) { this.ring = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.84, 40).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false })); this.ring.renderOrder = 2; this.scene.add(this.ring); }
+    this.ring.position.set(b.x, 0.11, b.z);
+    this.ring.scale.setScalar(g.d * (1 + Math.sin(time * 4) * 0.04));
     // the child runs behind the ball and pushes it
     if (v > 0.4) this._head = Math.atan2(b.vx, b.vz);
     const head = this._head ?? Math.PI;
-    const k2 = Math.max(0.55, g.d * 0.36);
-    const back = r + k2 * 0.55;
-    const kx = b.x - Math.sin(head) * back + Math.cos(head) * r * 0.85;
-    const kz = b.z - Math.cos(head) * back - Math.sin(head) * r * 0.85;
+    const k2 = Math.max(0.4, g.d * 0.32);
+    const back = r * 0.7 + k2 * 0.45;
+    const kx = b.x - Math.sin(head) * back + Math.cos(head) * (r + k2 * 0.45);
+    const kz = b.z - Math.cos(head) * back - Math.sin(head) * (r + k2 * 0.45);
     this.kid.g.position.set(kx, 0, kz);
     this.kid.g.rotation.y = head;
     this.kid.g.scale.setScalar(k2);
@@ -574,8 +580,8 @@ class Game {
     this._rivT = (this._rivT ?? 0) - dt;
     // camera: behind and above, looking up the street; pulls back as the ball grows
     const z = 1 + g.d * 0.9;
-    const off = this.land ? new THREE.Vector3(0, 0.75 + z * 1.1, 1.2 + z * 2.3) : new THREE.Vector3(0, 1 + z * 1.3, 1.6 + z * 2.5); // low behind the ball, looking up the street (like the video)
-    this.camLook.lerp(new THREE.Vector3(b.x, r * 0.9, b.z - 2.6 - g.d * 1.7), Math.min(1, dt * 5));
+    const off = this.land ? new THREE.Vector3(0, 1.1 + z * 1.4, 0.9 + z * 1.9) : new THREE.Vector3(0, 1.4 + z * 1.65, 1.2 + z * 2.1); // behind and above, so the ball and what lies round it are clear
+    this.camLook.lerp(new THREE.Vector3(b.x, r * 0.5, b.z - 0.9 - g.d * 1.2), Math.min(1, dt * 5));
     this.camPos.lerp(new THREE.Vector3(b.x + off.x, off.y, b.z + off.z), Math.min(1, dt * 3));
     this.camera.position.copy(this.camPos);
     this.shake = Math.max(0, (this.shake ?? 0) - dt * 1.6);
