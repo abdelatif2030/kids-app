@@ -32,6 +32,8 @@ export const SHOW = 3; // a fashion show: THREE finished looks make ONE star (ag
 export const EASY_SHOW = 2;
 export const ITEMS_PER_PAGE = 4;
 const DOLLS = ['doll_light', 'doll_dark', 'doll_straight', 'doll_red'];
+/** Where each doll's two feet are (centre of each, as a share of the picture's width), measured on the pictures. */
+const FEET = { doll_light: [0.43, 0.68], doll_dark: [0.41, 0.645], doll_straight: [0.42, 0.71], doll_red: [0.43, 0.76], pose_stand: [0.42, 0.6] };
 const POSES = ['pose_stand', 'pose_wave', 'pose_twirl', 'pose_clap', 'pose_jump', 'pose_kiss', 'pose_dance'];
 const PRAISE_AR = ['جميل أوي!', 'حلو حلو!', 'برافو!', 'شكلك زي الأميرات!', 'يا سلام!'];
 const PRAISE_EN = ['So pretty!', 'Lovely!', 'Bravo!', 'Like a princess!', 'Wow!'];
@@ -69,7 +71,8 @@ const CSS = `
 .dr-doll img.base{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .dr-doll .ov{position:absolute;left:50%;transform:translateX(-50%);object-fit:contain;pointer-events:none}
 .dr-dress{top:40%;width:72%;height:45%}
-.dr-shoes{bottom:1%;width:38%;height:8%}
+.dr-doll img.dr-shoe{bottom:-1%;width:17%;height:11.5%;object-fit:fill}
+.dr-doll img.dr-shoe.tall{height:15%}
 .dr-crown{top:-1%;width:50%;height:14%}
 .dr-bow{top:3%;left:30%!important;width:26%;height:11%}
 .dr-panel{position:absolute;right:calc(var(--u)*2);top:calc(var(--u)*17);bottom:calc(var(--u)*2);width:calc(var(--u)*52);z-index:6;display:flex;flex-direction:column;gap:calc(var(--u)*1.8);align-items:center;padding:calc(var(--u)*2);direction:ltr}
@@ -94,7 +97,7 @@ const CSS = `
 .gk-btn.dr-party{position:absolute;padding:0 calc(var(--u)*1.4);font-size:calc(var(--u)*4.2);white-space:nowrap;left:calc(var(--u)*15.6);bottom:calc(var(--u)*3);z-index:7;animation:gkb 1.2s infinite}
 .dr-twirl{animation:drtw 1.1s ease-in-out 2}
 @keyframes drtw{0%{transform:rotate(0)}50%{transform:rotate(8deg) scale(1.06)}100%{transform:rotate(0)}}
-@media (max-aspect-ratio:1/1){.dr-lucky,.gk-btn.dr-party{bottom:calc(var(--u)*47)}.dr-doll{right:0;width:min(calc(var(--u)*55*var(--ar,.55)),calc(var(--u)*94));bottom:calc(var(--u)*50)}.dr-panel{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);width:calc(var(--u)*94);height:calc(var(--u)*44)}.dr-tray{grid-template-columns:repeat(4,1fr)}}
+@media (max-aspect-ratio:1/1){.dr-lucky,.gk-btn.dr-party{bottom:calc(var(--u)*47)}.dr-doll{right:0;width:min(calc(var(--u)*55*var(--ar,.55)),calc(var(--u)*94));bottom:calc(var(--u)*55)}.dr-panel{left:50%;right:auto;transform:translateX(-50%);top:auto;bottom:calc(var(--u)*2);width:calc(var(--u)*94);height:calc(var(--u)*44)}.dr-tray{grid-template-columns:repeat(4,1fr)}}
 `;
 
 class Game {
@@ -103,7 +106,7 @@ class Game {
     music.setBase(this.base);
     if (!document.getElementById('dr-style')) document.head.append(h('style', { id: 'dr-style' }, CSS));
     this.easy = isEasy(config); this.show = this.easy ? EASY_SHOW : SHOW; this.outfit = new Outfit(this.show); this.magicOpen = false; this.cat = 'dress'; this.doll = 0; this.party = false; this.disposed = false;
-    const names = [...DOLLS, ...POSES, ...CATS.filter((c) => !c.code).flatMap((c) => Array.from({ length: c.count }, (_, i) => nameOf(c.id, i + 1)))];
+    const names = [...DOLLS, ...POSES, ...CATS.filter((c) => !c.code).flatMap((c) => Array.from({ length: c.count }, (_, i) => nameOf(c.id, i + 1))), ...Array.from({ length: 12 }, (_, i) => [`${nameOf('shoes', i + 1)}_l`, `${nameOf('shoes', i + 1)}_r`]).flat()];
     loadAll(this.base, ['bgp_1', 'bgp_2', 'bgp_3', 'bgp_4', 'bgp_5', 'bgp_6', ...names, ...Array.from({ length: 12 }, (_, i) => `fairy_${String(i + 1).padStart(2, '0')}`)]).then((art) => { this.art = art; if (!this.disposed) this._build(); });
   }
 
@@ -135,8 +138,20 @@ class Game {
       const w = this.outfit.worn;
       const put = (cat, n, cls) => { if (!n) return; const src = this._img(nameOf(cat, n)); if (src) this.dollEl.append(h('img', { class: `ov ${cls}`, src, draggable: 'false', alt: '' })); else this.dollEl.append(h('div', { class: `ov ${cls}`, style: `background:${FALL[cat][n % 4]};border-radius:30%;opacity:.9` })); };
       if (w.magic) { const m = MAGIC[w.magic - 1]; const el = h('div', { class: `dr-m ${m.at}` }, m.e); if (m.at === 'back') this.dollEl.prepend(el); else this.dollEl.append(el); }
-      put('dress', w.dress, 'dr-dress'); put('shoes', w.shoes, 'dr-shoes'); put('crown', w.crown, 'dr-crown'); put('bow', w.bow, 'dr-bow');
+      put('dress', w.dress, 'dr-dress'); this._shoes(w.shoes, key); put('crown', w.crown, 'dr-crown'); put('bow', w.bow, 'dr-bow');
     }
+  }
+
+  /** One shoe on each foot (each pair is cut into its left and right picture); boots stand taller. */
+  _shoes(n, key) {
+    if (!n) return;
+    const name = nameOf('shoes', n); const feet = FEET[key] || FEET[DOLLS[this.doll]];
+    ['l', 'r'].forEach((side, i) => {
+      const src = this._img(`${name}_${side}`);
+      const style = `left:${(feet[i] * 100).toFixed(1)}%` + (src ? '' : `;width:15%;height:8%;border-radius:40%;background:${FALL.shoes[n % 4]}`);
+      const cls = `ov dr-shoe${n === 4 || n === 9 ? ' tall' : ''}`;
+      this.dollEl.append(src ? h('img', { class: cls, style, src, draggable: 'false', alt: '' }) : h('div', { class: cls, style }));
+    });
   }
 
   _tray() {
