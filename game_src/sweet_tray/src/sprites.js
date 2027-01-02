@@ -221,6 +221,7 @@ export function drawBackground(g, W, H, plate, layout, board = 'shop', variant =
     const t = (i + 0.5) / n; const x = t * W; const y = layout.buntY + 26 * 2 * t * (1 - t);
     g.beginPath(); g.moveTo(x - 15, y); g.lineTo(x + 15, y); g.lineTo(x, y + 28); g.closePath(); fillStroke(g, cols[i % 4], 2);
   }
+  dressShop(g, W, H, plate, layout, v, ty);
   // doily under the plate
   const { cx, cy, r: pr } = plate;
   g.save(); g.shadowColor = 'rgba(90,50,30,.3)'; g.shadowBlur = 14; g.shadowOffsetY = 6;
@@ -236,6 +237,65 @@ export function drawBackground(g, W, H, plate, layout, board = 'shop', variant =
   g.lineWidth = 2; g.strokeStyle = 'rgba(214,150,180,.7)'; g.stroke();
   g.beginPath(); g.arc(cx, cy, pr * 0.8, 0, TAU); g.strokeStyle = 'rgba(214,150,180,.35)'; g.stroke();
   g.fillStyle = 'rgba(255,170,200,.35)'; for (let i = 0; i < 12; i++) { const a = (i / 12) * TAU; sparkle(g, cx + Math.cos(a) * pr * 0.95, cy + Math.sin(a) * pr * 0.95, 0.5 * 0 + 5, 'rgba(255,255,255,.8)'); }
+}
+
+// The shop round the plate: a lit window, shelves of sweet jars, a hanging lamp, tea on a saucer, a tray of basbousa,
+// a sack of sugar and a warm light from above. Everything keeps to the sides, away from the plate.
+function dressShop(g, W, H, plate, layout, v, ty) {
+  const land = !!layout.land;
+  const side = plate.cx - plate.r * 1.2; // free width on the left of the plate
+  if (side < 40) return;
+  const u = Math.min(W, H) / 100;
+  const jarCols = ['#ff7aa8', '#ffb03a', '#8ad06a', '#b48aff', '#6ac8f0', '#ff6a5a'];
+  const box = (x, y, w, h, rad, fill, line) => { g.beginPath(); g.roundRect(x, y, w, h, rad); g.fillStyle = fill; g.fill(); if (line) { g.lineWidth = u * 0.45; g.strokeStyle = line; g.stroke(); } };
+  const dot = (x, y, rad, fill) => { g.beginPath(); g.arc(x, y, rad, 0, TAU); g.fillStyle = fill; g.fill(); };
+  const jar = (x, base, w, col, seed) => {
+    const h = w * 1.25;
+    box(x, base - h, w, h, w * 0.22, 'rgba(225,245,255,.75)', 'rgba(110,80,110,.55)');
+    for (let i = 0; i < 9; i++) dot(x + w * (0.22 + 0.28 * (i % 3) + ((seed + i) % 2) * 0.05), base - w * (0.2 + 0.25 * Math.floor(i / 3)), w * 0.14, jarCols[(seed + i) % jarCols.length]);
+    box(x + w * 0.12, base - h - w * 0.2, w * 0.76, w * 0.24, w * 0.08, col, 'rgba(110,60,70,.5)');
+    box(x + w * 0.14, base - h + w * 0.12, w * 0.12, h * 0.6, w * 0.06, 'rgba(255,255,255,.65)');
+  };
+  const shelf = (x, y, w, n, jw, seed) => {
+    for (let i = 0; i < n; i++) jar(x + (w - n * jw * 1.25) / 2 + i * jw * 1.25 + jw * 0.12, y, jw, jarCols[(seed + i * 2) % 6], seed + i * 3);
+    box(x, y, w, u * 1.8, u * 0.7, '#a8663a', '#7a4424');
+    box(x + u, y + u * 1.8, u * 1.4, u * 3, u * 0.5, '#8a5230'); box(x + w - u * 2.4, y + u * 1.8, u * 1.4, u * 3, u * 0.5, '#8a5230');
+  };
+  const sw = Math.min(side - 4 * u, 46 * u);
+  const jw = Math.min(sw / 4.4, 10 * u);
+  if (land) {
+    shelf(2 * u, H * 0.4, sw, 3, jw, v);
+    shelf(2 * u, H * 0.62, sw, 3, jw, v + 3);
+  } else shelf(2 * u, ty - 6 * u, sw, 3, jw, v);
+  // window with an evening sky, on the right
+  const ww = Math.min(W - (plate.cx + plate.r * 1.2) - 3 * u, 30 * u);
+  if (land && ww > 14 * u) {
+    const wx = W - ww - 2 * u, wy = H * 0.2, wh = H * 0.34;
+    box(wx - u, wy - u, ww + 2 * u, wh + 2 * u, ww * 0.5, '#b0714a', '#7a4424');
+    box(wx, wy, ww, wh, ww * 0.48, lin(g, 0, wy, 0, wy + wh, '#6a58c8', '#ffb489'));
+    dot(wx + ww * 0.68, wy + wh * 0.3, ww * 0.1, '#fff3b8');
+    for (let i = 0; i < 6; i++) dot(wx + ww * (0.16 + (i * 0.29) % 0.7), wy + wh * (0.18 + (i * 0.17) % 0.4), u * 0.35, '#fff');
+    g.strokeStyle = '#b0714a'; g.lineWidth = u * 0.9; g.beginPath(); g.moveTo(wx + ww / 2, wy); g.lineTo(wx + ww / 2, wy + wh); g.moveTo(wx, wy + wh * 0.58); g.lineTo(wx + ww, wy + wh * 0.58); g.stroke();
+    box(wx - 2 * u, wy + wh, ww + 4 * u, 2.4 * u, u, '#c68a52', '#7a4424');
+    for (let i = 0; i < 3; i++) { const px = wx + ww * (0.2 + i * 0.3); box(px - 2.2 * u, wy + wh - 3.6 * u, 4.4 * u, 3.6 * u, u * 0.6, '#d9784a'); dot(px, wy + wh - 5 * u, 2.2 * u, '#57b86a'); dot(px - u, wy + wh - 6 * u, 0.9 * u, jarCols[i]); dot(px + 1.4 * u, wy + wh - 4.8 * u, 0.9 * u, jarCols[i + 2]); }
+  }
+  // tea on a saucer and a tray of basbousa on the table
+  const by = H - 9 * u;
+  const teaX = Math.max(11 * u, side * 0.3);
+  g.beginPath(); g.ellipse(teaX, by + 4 * u, 8 * u, 2.4 * u, 0, 0, TAU); g.fillStyle = '#fffaf2'; g.fill(); g.strokeStyle = '#d696aa'; g.lineWidth = u * 0.4; g.stroke();
+  box(teaX - 4 * u, by - 6 * u, 8 * u, 10 * u, 1.6 * u, 'rgba(255,255,255,.55)', 'rgba(120,80,60,.6)');
+  box(teaX - 3.4 * u, by - 3.4 * u, 6.8 * u, 6.8 * u, 1.2 * u, '#b5561e');
+  box(teaX - 2.4 * u, by - 5 * u, 1.3 * u, 8 * u, u * 0.6, 'rgba(255,255,255,.55)');
+  for (let i = 0; i < 3; i++) dot(teaX + (i - 1) * 1.6 * u, by - 3.4 * u, 0.9 * u, '#6ab04a');
+  const trX = W - Math.max(17 * u, (W - plate.cx - plate.r) * 0.5);
+  if (land) {
+    g.beginPath(); g.ellipse(trX, by + 2 * u, 14 * u, 5 * u, 0, 0, TAU); g.fillStyle = lin(g, 0, by - 3 * u, 0, by + 7 * u, '#f2d27a', '#c8962e'); g.fill(); g.strokeStyle = '#96681a'; g.lineWidth = u * 0.4; g.stroke();
+    for (let i = 0; i < 8; i++) { const px = trX - 9 * u + (i % 4) * 6 * u - (i > 3 ? 1.5 * u : 0); const py = by - u + (i > 3 ? 3.4 * u : 0); g.beginPath(); g.moveTo(px, py - 2.2 * u); g.lineTo(px + 2.8 * u, py); g.lineTo(px, py + 2.2 * u); g.lineTo(px - 2.8 * u, py); g.closePath(); g.fillStyle = '#eaa62c'; g.fill(); g.stroke(); dot(px, py - 0.4 * u, 0.8 * u, '#fff2d0'); }
+  }
+  // warm light from above and soft shade in the corners
+  const glow = g.createRadialGradient(plate.cx, plate.cy - plate.r, plate.r * 0.2, plate.cx, plate.cy, Math.max(W, H) * 0.75);
+  glow.addColorStop(0, 'rgba(255,230,170,.22)'); glow.addColorStop(0.55, 'rgba(255,210,150,0)'); glow.addColorStop(1, 'rgba(90,40,80,.3)');
+  g.fillStyle = glow; g.fillRect(0, 0, W, H);
 }
 
 // ---------- chapter boards (Phase 2E Batch F) ----------

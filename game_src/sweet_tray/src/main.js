@@ -16,7 +16,7 @@ const S = {
   level: ['المرحلة', 'LEVEL'], pause: ['وقفة', 'Paused'], resume: ['كمّل', 'Resume'], restart: ['من الأول', 'Restart'], sound: ['🔊 دوس هنا عشان الصوت', '🔊 Tap here for sound'],
   soundOn: ['🔊 الصوت شغال', '🔊 Sound on'], soundOff: ['🔇 الصوت واقف', '🔇 Sound off'],
   undo: ['رجوع', 'Undo'], shuffle: ['اخلط', 'Shuffle'], slot: ['مكان زيادة', 'Extra slot'],
-  combo: ['كومبو', 'COMBO'], won: ['حلو أوي!', 'Sweet!'], wonText: ['فضّيت الطبق كله 🍰', 'You cleared the whole plate 🍰'],
+  yum: ['يمّي!', 'Yum!'], nice: ['برافو!', 'Nice!'], wow: ['جامد!', 'Wow!'], combo: ['كومبو', 'COMBO'], won: ['حلو أوي!', 'Sweet!'], wonText: ['فضّيت الطبق كله 🍰', 'You cleared the whole plate 🍰'],
   next: ['المرحلة الجاية', 'Next level'], replay: ['العب تاني', 'Play again'],
   full: ['مفيش مكان!', 'OUT OF SPACE!'], fullText: ['الطبق الصغير اتملى. جرّب تاني، من غير ما تخسر حاجة!', 'The tray is full. Try again, nothing is lost!'],
   stars: ['نجوم', 'Stars'], score: ['النقاط', 'Score'], wand: ['عصاية سحرية!', 'Magic wand!'], blocked: ['مغطّاة! شيل اللي فوقها الأول', 'Covered! Clear the ones on top first'],
@@ -197,7 +197,7 @@ class UI {
           const pickEv = ev.find((x) => x.type === 'pick');
           if (pickEv) for (const id of e.ids) { const k = pickEv.tray.indexOf(id); const s = this.spr.get(id); if (s && k >= 0) s.slot = k; }
           const mid = this._slotXY(pickEv ? pickEv.tray.indexOf(e.ids[1]) : 0);
-          this._float(e.combo > 1 ? `${I.t('combo')} ×${I.num(e.combo)}` : '', mid.x, L.trayY - this.u * 12, e.combo);
+          this._float(e.combo > 1 ? `${I.t('combo')} ×${I.num(e.combo)}` : I.t(['yum', 'nice', 'wow'][(this._praise = ((this._praise || 0) + 1) % 3)]), mid.x, L.trayY - this.u * 12, e.combo);
           this._float(`+${I.num(e.points)}`, mid.x, L.trayY - this.u * 4, 0);
           break;
         }
@@ -442,6 +442,14 @@ class UI {
       if (gh && gh.t < 0) { this._sprite(g, s.kind, s.x, s.y, s.s * pulse, false); continue; }
       this._sprite(g, s.kind, s.x, s.y, s.s * pulse, false);
     }
+    // warm steam curling up from the sweets
+    g.save(); g.lineCap = 'round'; g.lineWidth = this.u * 0.9;
+    for (let i = 0; i < 5; i++) {
+      const k = (this.clock * 0.22 + i * 0.2) % 1; const sx = L.bx + L.B * (0.22 + i * 0.14); const sy = L.by + L.B * 0.42 - k * L.B * 0.36;
+      g.strokeStyle = `rgba(255,255,255,${(0.34 * Math.sin(Math.PI * k)).toFixed(3)})`;
+      g.beginPath(); g.moveTo(sx, sy); g.bezierCurveTo(sx + this.u * 2.4, sy - this.u * 2, sx - this.u * 2.4, sy - this.u * 4, sx + Math.sin(this.clock + i) * this.u, sy - this.u * 6); g.stroke();
+    }
+    g.restore();
     // bonus meter + combo
     this._drawMeter(g);
     // fx
