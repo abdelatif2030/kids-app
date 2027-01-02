@@ -1,0 +1,182 @@
+{
+ "style": "Vibrant mobile kids game store key art, glossy 3D animated film look, saturated colors, soft warm lighting, friendly, one clear subject large in the foreground, centered composition, children only, no adults.",
+ "kind_sprite": "",
+ "suffix": "IMPORTANT: absolutely no letters, no numbers, no words, no logos, no signs, no UI anywhere in the picture.",
+ "jobs": [
+  {
+   "name": "card_battle",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair holding two glowing neon game cards, a small friendly round robot beside him, a hexagon battle board in purple space."
+  },
+  {
+   "name": "chomp_maze",
+   "kind": "card",
+   "prompt": "a happy round hungry cookie monster creature chomping biscuits inside a colorful maze, cupcakes around, one silly one-eyed ghost peeking."
+  },
+  {
+   "name": "creator_tycoon",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair in a green hoodie sitting at a small computer desk in a cozy kid art studio, sticky notes, plant, night window with the Nile and Cairo Tower."
+  },
+  {
+   "name": "rug_cleaning",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon girl with brown hair in an apron happily scrubbing a colorful oriental rug covered in white soap foam with a round brush, sunny Egyptian courtyard, a ginger cat, water hose."
+  },
+  {
+   "name": "marble_dozer",
+   "kind": "card",
+   "prompt": "a cute yellow toy bulldozer with big friendly cartoon eyes pushing hundreds of colorful glass marbles in a sunny playroom track, no people."
+  },
+  {
+   "name": "frost_coil",
+   "kind": "card",
+   "prompt": "a cute small baby ice dragon following a winding frozen water pipe puzzle of square wooden tiles, snowy village at dusk, no people."
+  },
+  {
+   "name": "pearl_divers",
+   "kind": "card",
+   "prompt": "two cute cartoon children scuba divers in orange wetsuits underwater in a bright coral lagoon opening a giant purple clam with a shiny pearl, a red wooden boat floating above."
+  },
+  {
+   "name": "pin_puzzle",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon girl with brown hair explorer in a pink safari hat pulling a big golden pin, colorful candy balls rolling down into a glass jar, warm Egyptian temple with lava glow."
+  },
+  {
+   "name": "sweet_tray",
+   "kind": "card",
+   "prompt": "a big round silver tray of golden Egyptian kunafa and basbousa sweets with cute smiling faces, cheerful pink bakery with bunting, no people."
+  },
+  {
+   "name": "tomb_puzzle",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair explorer in a tan safari hat holding a map inside a bright golden Egyptian pharaoh tomb with torches and a puzzle floor of stone tiles, treasure."
+  },
+  {
+   "name": "trick_or_treat",
+   "kind": "card",
+   "prompt": "a happy group of Egyptian cartoon children in colorful galabeya holding glowing Ramadan fanoos lanterns walking a festive night street with hanging lanterns and crescent moon, sweets."
+  },
+  {
+   "name": "winter_camp",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair in a warm green scarf beside a glowing campfire and a small tent in a snowy mountain camp with pine trees, a friendly husky puppy."
+  },
+  {
+   "name": "hot_spring",
+   "kind": "card",
+   "prompt": "a cute monkey and a red panda relaxing in a steaming turquoise hot spring pool in a snowy oasis village with warm lanterns, ginger tea tray."
+  },
+  {
+   "name": "cloud_dash",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair small child in a green jacket running along a pastel rainbow road in the sky among fluffy clouds, balloons and gold coins."
+  },
+  {
+   "name": "castaway_raft",
+   "kind": "card",
+   "prompt": "a cute raccoon captain with a sailor cap standing on a wooden raft on the river Nile, throwing a rope hook to floating crates, palm trees, sunset."
+  },
+  {
+   "name": "gem_quarry",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair miner with a yellow helmet and small pickaxe digging huge sparkling colorful gems in a bright desert quarry cave."
+  },
+  {
+   "name": "mars_farm",
+   "kind": "card",
+   "prompt": "a cute small friendly farming robot with big eyes watering green crops in a glass dome farm on red planet Mars, rocket in the sky."
+  },
+  {
+   "name": "sky_ace",
+   "kind": "card",
+   "prompt": "a small yellow propeller toy airplane with a smiling child pilot flying over the river Nile and green fields seen from above, clouds, two red rival planes."
+  },
+  {
+   "name": "sky_capy",
+   "kind": "card",
+   "prompt": "a cute capybara pilot with aviator goggles flying a teal seaplane over the Nile among floating green islands, balloons with caged birds, fluffy clouds."
+  },
+  {
+   "name": "squad_shooter",
+   "kind": "card",
+   "prompt": "a team of cute cartoon children in orange life jackets on a small rescue motorboat on the river Nile throwing ring buoys, sunny Cairo skyline."
+  },
+  {
+   "name": "archer_bridge",
+   "kind": "card",
+   "prompt": "a team of cute cartoon children archers with toy bows and soft arrows standing on the Qasr El Nil bridge with its big lion statues, sunny Nile."
+  },
+  {
+   "name": "dino_grow",
+   "kind": "card",
+   "prompt": "a cute small bright green baby spinosaurus with huge eyes holding a red apple on a sunny grassy meadow with round trees, little friendly dinosaurs behind."
+  },
+  {
+   "name": "samurai",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair temple guardian in a small golden pharaoh helmet holding a shiny toy sword in a sunny ancient Egyptian temple courtyard with tall columns and palm trees, petals."
+  },
+  {
+   "name": "fashion_queen",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon girl with brown hair in an elegant white and pink gown on a glittering fashion runway with racks of colorful dresses, sparkles."
+  },
+  {
+   "name": "gum_ball",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair small child in a green sweater rolling a giant pink bubblegum ball that picks up toys in a huge colorful toy room."
+  },
+  {
+   "name": "hero_tower",
+   "kind": "card",
+   "prompt": "a cute small cartoon child knight in blue armor with a wooden sword in front of a tall stone castle tower with floors, friendly green slime monsters, sunset."
+  },
+  {
+   "name": "viking_sling",
+   "kind": "card",
+   "prompt": "a funny little cartoon viking with horned helmet and red beard flying from a wooden slingshot toward a stone and wood fort with green goblins, sunny green hills, windmill."
+  },
+  {
+   "name": "mud_trail",
+   "kind": "card",
+   "prompt": "a chunky red off-road jeep splashing through mud on a pine forest trail with gold stars, snowy mountain behind, dynamic angle."
+  },
+  {
+   "name": "nile_boats",
+   "kind": "card",
+   "prompt": "a race of colorful small motor boats speeding on a turquoise river through a red desert canyon with palm trees, water splashes, gold star."
+  },
+  {
+   "name": "nile_roll",
+   "kind": "card",
+   "prompt": "a shiny golden rolling ball racing along a winding raised sandy stone track over the blue Nile with felucca sailboats, palm trees, coins."
+  },
+  {
+   "name": "snow_train",
+   "kind": "card",
+   "prompt": "a black and red steam locomotive with glowing windows crossing a tall wooden trestle bridge through snowy pine mountains at pink sunset."
+  },
+  {
+   "name": "sky_jumper",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair in a red cap jumping high between floating grassy islands above a colorful Alexandria seaside with a big rainbow and palm trees."
+  },
+  {
+   "name": "temple_army",
+   "kind": "card",
+   "prompt": "a growing squad of cute little cartoon guards in blue and gold running through glowing number gates in a sunny Karnak temple with columns."
+  },
+  {
+   "name": "barrel_knights",
+   "kind": "card",
+   "prompt": "two teams of cute round little cartoon knights in blue and red pushing a big clay jar into a goal on a sunny castle arena with cheering crowd."
+  },
+  {
+   "name": "ice_dragon",
+   "kind": "card",
+   "prompt": "a cute 7 year old Egyptian cartoon boy with short dark hair in a warm orange coat with a friendly small blue ice dragon in a snowy oasis maze of ice blocks and turquoise water, barrels."
+  }
+ ]
+}
