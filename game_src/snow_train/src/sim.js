@@ -14,7 +14,21 @@ export const LEVELS = [
   { id: 'summer', ar: 'مروج الصيف', en: 'Summer meadows', stations: 10, gap: 200, goats: 15, drifts: 0, curve: 1.7, seed: 127 },
   { id: 'festival', ar: 'ليلة المهرجان', en: 'Festival night', stations: 10, gap: 205, goats: 11, drifts: 14, curve: 1.65, seed: 139 },
 ];
-export const STATIONS = [['الصنوبر', 'Pine'], ['الغزال', 'Deer'], ['البحيرة', 'Lake'], ['القمة', 'Summit'], ['الشلال', 'Falls'], ['الوادي', 'Valley'], ['النسر', 'Eagle'], ['الكوخ', 'Cabin'], ['الجسر', 'Bridge'], ['الأرنب', 'Rabbit']];
+// The real stations of Egypt's railway, each level one stretch of a line, in the order a train meets them.
+export const LEGS = [
+  'شبرا الخيمة:Shubra El Kheima|قليوب:Qalyub|قها:Qaha|طوخ:Toukh|بنها:Banha|قويسنا:Quweisna|بركة السبع:Berket El Sabaa',
+  'طنطا:Tanta|كفر الزيات:Kafr El Zayat|إيتاي البارود:Itay El Barud|دمنهور:Damanhour|كفر الدوار:Kafr El Dawar|سيدي جابر:Sidi Gaber|الإسكندرية:Alexandria',
+  'الجيزة:Giza|الحوامدية:Hawamdiya|البدرشين:Badrashin|العياط:El Ayyat|الواسطى:El Wasta|بني سويف:Beni Suef|ببا:Biba|الفشن:El Fashn',
+  'مغاغة:Maghagha|بني مزار:Beni Mazar|مطاي:Matai|سمالوط:Samalut|المنيا:Minya|أبو قرقاص:Abu Qurqas|ملوي:Mallawi|ديروط:Dayrout',
+  'القوصية:El Qusiya|منفلوط:Manfalut|أسيوط:Asyut|أبو تيج:Abu Tig|صدفا:Sedfa|طما:Tima|طهطا:Tahta|المراغة:El Maragha',
+  'سوهاج:Sohag|المنشأة:El Mansha|جرجا:Girga|البلينا:El Balyana|أبو تشت:Abu Tesht|فرشوط:Farshut|نجع حمادي:Nag Hammadi|دشنا:Dishna|قنا:Qena',
+  'قوص:Qus|الأقصر:Luxor|أرمنت:Armant|إسنا:Esna|السباعية:El Sibaiya|إدفو:Edfu|كوم أمبو:Kom Ombo|دراو:Daraw|أسوان:Aswan',
+  'شبين القناطر:Shibin El Qanater|بلبيس:Bilbeis|الزقازيق:Zagazig|أبو حماد:Abu Hammad|التل الكبير:Tel El Kebir|القصاصين:El Qassasin|أبو صوير:Abu Suweir|الإسماعيلية:Ismailia',
+  'العامرية:El Amreya|برج العرب:Borg El Arab|الحمام:El Hammam|العلمين:El Alamein|سيدي عبد الرحمن:Sidi Abdel Rahman|غزالة:Ghazala|الضبعة:El Dabaa|فوكة:Fuka|مرسى مطروح:Marsa Matrouh',
+  'طنطا:Tanta|محلة روح:Mahallet Rouh|المحلة الكبرى:El Mahalla|سمنود:Samannoud|طلخا:Talkha|شربين:Sherbin|رأس الخليج:Ras El Khalig|كفر سعد:Kafr Saad|دمياط:Damietta',
+  'الإسكندرية:Alexandria|سيدي جابر:Sidi Gaber|كفر الدوار:Kafr El Dawar|أبو حمص:Abu Hummus|دمنهور:Damanhour|إيتاي البارود:Itay El Barud|كفر الزيات:Kafr El Zayat|طنطا:Tanta|بنها:Banha|القاهرة:Cairo',
+  'القاهرة:Cairo|الجيزة:Giza|بني سويف:Beni Suef|المنيا:Minya|أسيوط:Asyut|سوهاج:Sohag|قنا:Qena|الأقصر:Luxor|كوم أمبو:Kom Ombo|أسوان:Aswan',
+].map((l) => l.split('|').map((s) => s.split(':')));
 export const TOP = 15;
 export const ZONE = 8; // how close to the platform counts as "at the station"
 
@@ -43,7 +57,7 @@ export function makeLine(level, length) {
 export function makeJourney(index) {
   const level = LEVELS[index], r = random(level.seed * 991);
   const length = level.stations * level.gap + 30;
-  const stations = Array.from({ length: level.stations }, (_, i) => ({ s: (i + 1) * level.gap, state: 'ahead', name: STATIONS[i % STATIONS.length] }));
+  const stations = Array.from({ length: level.stations }, (_, i) => ({ s: (i + 1) * level.gap, state: 'ahead', name: LEGS[index][i % LEGS[index].length] }));
   const goats = [], drifts = [];
   for (let i = 0; i < level.goats; i++) goats.push({ s: ((i + 0.5) * length) / level.goats + (r() - 0.5) * 30, gone: false, t: 0 });
   for (let i = 0; i < level.drifts; i++) drifts.push({ s: ((i + 0.8) * length) / (level.drifts + 0.6) + (r() - 0.5) * 20, broken: false });

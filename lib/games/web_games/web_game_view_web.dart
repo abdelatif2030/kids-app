@@ -164,6 +164,13 @@ class _WebGameViewState extends State<WebGameView> {
       final dart = msg.dartify();
       if (!_disposed) widget.onMessage(jsonEncode(dart));
     }).toJS;
+    // the way out for a game screen that has no back button of its own (shared_controls.js draws one and calls this)
+    globalContext.setProperty(
+      'rkExit'.toJS,
+      (() {
+        if (!_disposed) widget.onMessage('{"type":"exit"}');
+      }).toJS,
+    );
     _handle = api.callMethod<JSObject>('start'.toJS, div, config, post);
     _addMenuPicture(div, base);
     // tell the screen as soon as the game has put its first button (its menu) on the page, so the loading poster goes away at once
@@ -185,6 +192,7 @@ class _WebGameViewState extends State<WebGameView> {
   void dispose() {
     _disposed = true;
     WebGameBridge.tryBack = null;
+    globalContext.delete('rkExit'.toJS);
     _handle?.callMethod<JSAny?>('dispose'.toJS);
     _handle = null; // the view factory stays registered for good and holds this State: it must not hold the game too
     super.dispose();

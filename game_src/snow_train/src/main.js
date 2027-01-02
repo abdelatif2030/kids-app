@@ -249,7 +249,7 @@ class Game {
     else if (this.view === 0) { cam = rel(portrait ? 10.5 : 9, portrait ? 7.5 : 9, portrait ? 6.6 : 5.2); look = rel(-3, -0.3, 1.4); } // the film view: the engine coming towards us
     else { cam = rel(-13, 6.5, 8.5); look = rel(12, 0, 0.5); } // the driver's view: the line ahead
     if (snap) this.cross = 0;
-    else if (this.cross > 0 && this.mode === 'play') {
+    else if (this.cross > 0 && this.crossAt !== undefined && this.mode === 'play') {
       const k = this.cross * this.cross * (3 - 2 * this.cross);
       const mid = clamp((this.crossAt - head) / 2 - 2, -5, 16);
       cam.lerp(rel(mid + 3, portrait ? 23 : 16, portrait ? 13 : 8.5), k);
@@ -262,7 +262,8 @@ class Game {
 
   _frame(now) {
     this._raf = requestAnimationFrame((n) => this._frame(n));
-    const dt = Math.min(0.05, (now - this._last) / 1000);
+    // the first frame's stamp can be a hair older than the start: never a negative step (it once sent the camera to nowhere)
+    const dt = Math.max(0, Math.min(0.05, (now - this._last) / 1000));
     this._last = now;
     if (!this.scene || this.mode === 'paused' || document.hidden) return;
     const time = now / 1000, s = this.state, j = this.journey;
@@ -337,8 +338,8 @@ class Game {
       if (!(i % 2)) this.voice.say('st_goat');
     }
     else if (hud.flash > 0) text = hud.note;
-    else if (st && Math.abs(gap) < ZONE) text = t('here');
-    else if (st && gap < 90) { this.voice.say('st_slow'); text = `${t('station')} ${num(Math.max(0, Math.round(gap / 5) * 5))} ${t('m')}`; }
+    else if (st && Math.abs(gap) < ZONE) text = `${st.name[t('m') === 'm' ? 1 : 0]} · ${t('here')}`;
+    else if (st && gap < 90) { this.voice.say('st_slow'); text = `${st.name[t('m') === 'm' ? 1 : 0]} · ${t('station')} ${num(Math.max(0, Math.round(gap / 5) * 5))} ${t('m')}`; }
     if (text !== hud.text) { hud.text = text; hud.say.textContent = text; }
     hud.got.textContent = `${num(s.boarded)}/${num(j.stations.length)}`;
     hud.bar.style.width = `${clamp((s.s / j.length) * 100, 0, 100)}%`;

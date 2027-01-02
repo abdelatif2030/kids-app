@@ -9,6 +9,50 @@
     d.set.call(this, v);
   } });
 })();
+// Level and section screens on a phone held sideways (owner, 2027-01-02): the lists were one thin column in a tiny window.
+// Here they get a wide card and many columns, so the levels are seen at a glance. Only screens shorter than 520px.
+(function () {
+  var H = 'html body ', I = ' !important;';
+  var card = function (c, w) { return H + c + '{width:min(96vw,' + (w || 720) + 'px)' + I + 'max-width:96vw' + I + 'max-height:96vh' + I + '}'; };
+  var grid = function (sel, n, gap) { return H + sel + '{display:grid' + I + 'grid-template-columns:repeat(' + n + ',minmax(0,1fr))' + I + 'gap:' + (gap || 6) + 'px' + I + 'width:100%' + I + 'max-width:100%' + I + '}'; };
+  var css = ''
+    // plane race: fifteen stops in four columns, the two buttons and «let us fly» side by side
+    + card('.ar-card') + H + '.ar-card{flex-direction:row' + I + 'flex-wrap:wrap' + I + 'justify-content:center' + I + 'align-content:center' + I + 'padding:22px 38px 18px' + I + '}'
+    + H + '.ar-card>.ar-big{margin:0' + I + '}' + grid('.ar-courses', 4, 4) + H + '.ar-courses{flex:0 1 100%' + I + '}'
+    + H + '.ar-course{padding:2px 6px' + I + 'gap:4px' + I + 'min-height:58px' + I + 'font-size:12px' + I + '}' + H + '.ar-course>span:last-child:not(:nth-child(2)){display:none' + I + '}'
+    + H + '.ar-course .no{min-width:0' + I + 'font-size:12px' + I + '}' + H + '.ar-course *{font-size:12px' + I + 'line-height:1.15' + I + '}'
+    + H + '.ar-duo{width:auto' + I + 'max-width:none' + I + '}'
+    // sunset highway: the roads three abreast, season names across
+    + card('.sh-card') + grid('.sh-card>div:has(>.sh-btn)', 3) + H + '.sh-card>div:has(>.sh-btn)>:not(.sh-btn){grid-column:1/-1}'
+    + H + '.sh-card>div:has(>.sh-btn)>.sh-btn{min-height:52px' + I + 'padding:4px' + I + 'margin:0' + I + '}'
+    // oasis dragon, cleopatra spring: more columns, the long how-to line steps aside on the level map
+    + card('.id-card') + grid('.id-card>div:has(>.id-btn:nth-child(6))', 4) + H + '.id-card:has(>div>.id-btn:nth-child(6))>.id-small{display:none' + I + '}'
+    + card('.hs-card') + grid('.hs-road', 6) + H + '.hs-card:has(.hs-road)>.hs-small{display:none' + I + '}'
+    // hero tower: the floors side by side
+    + card('.ht-card') + grid('.ht-tower', 4) + H + '.ht-tower>:not(.ht-seg){display:none' + I + '}' + H + '.ht-tower>.ht-seg{width:100%' + I + 'margin:0' + I + '}'
+    // fox family, space store, sky jumper, record shop, rug yard
+    + card('.fx-card.fx-menu') + grid('.fx-places', 6) + H + '.fx-places{width:100%' + I + '}'
+    + card('.ss-panel.ss-mapp') + grid('.ss-list', 6)
+    + card('.sj-card.sj-map') + grid('.sj-worlds', 4) + H + '.sj-world{padding:3px 5px' + I + 'min-height:0' + I + '}'
+    + card('.rh-panel') + grid('.rh-shelf', 3) + H + '.rh-logo{max-height:44px' + I + '}'
+    + card('.rc-card') + grid('.rc-lvs', 6) + H + '.rc-lvs>div{grid-column:1/-1}' + H + '.rc-lv{height:74px' + I + 'min-height:0' + I + 'width:100%' + I + '}'
+    // the moons: eight rounds in two rows of four
+    + card('.as-card') + grid('.as-card>div:has(>.as-btn:nth-child(6))', 4) + card('.rs-card') + grid('.rs-card>div:has(>.rs-btn:nth-child(6))', 4)
+    + H + '.as-card>div>.as-btn,' + H + '.rs-card>div>.rs-btn{min-height:0' + I + 'height:72px' + I + 'padding:2px' + I + 'font-size:12px' + I + '}'
+    // numbered level squares
+    + card('.sq-card') + card('.hw-card') + card('.cm-card') + card('.ab-card')
+    + grid('.sq-lvs', 10) + grid('.hw-lvs', 10) + grid('.cm-lvs', 10) + grid('.ab-lvs', 10)
+    + H + '.sq-lv,' + H + '.hw-lv,' + H + '.cm-lv,' + H + '.ab-lv{height:54px' + I + 'min-height:0' + I + 'width:100%' + I + '}'
+    + H + '.sq-bld,' + H + '.hw-bld,' + H + '.ab-bld{height:56px' + I + 'padding:2px' + I + '}'
+    + H + '.sq-card:has(.sq-lvs)>.sq-small,' + H + '.hw-card:has(.hw-lvs)>.hw-small,' + H + '.cm-card:has(.cm-lvs)>.cm-small,' + H + '.ab-card:has(.ab-lvs)>.ab-small{display:none' + I + '}'
+    + card('.fc-card') + grid('.fc-grid', 9) + H + '.fc-lvbtn{width:100%' + I + 'height:52px' + I + '}'
+    + card('.gq-card') + grid('.gq-lvs', 8)
+    // the road map of the coast: lower cards so two seasons show
+    + H + '.cd-detail{padding-block:4px' + I + '}' + H + '.cd-lvrow>*{height:86px' + I + 'min-height:0' + I + '}';
+  var st = document.createElement('style');
+  st.textContent = '@media (orientation:landscape) and (max-height:520px){' + css + '}';
+  document.head.appendChild(st);
+})();
 // One look for the back / sound / pause buttons in EVERY fun game: the same glossy violet round buttons (pictures in ../ui/kit).
 // It only changes how those buttons look (picture instead of an arrow/emoji); position, size class and behaviour stay the game's own.
 (function () {
@@ -75,24 +119,29 @@
   // Some menus only offer «خروج» as the last button of a card that scrolls, so on a phone a child cannot see a way out.
   // Those menus get the same round back button in the top corner as every other game; it presses the game's own exit.
   function exitCorner() {
-    var own = document.getElementById('rk-exit'), bs = document.querySelectorAll('button'), exit = null, top = false;
+    var own = document.getElementById('rk-exit'), bs = document.querySelectorAll('button'), exit = null, top = false, busyPlaying = false;
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
       if (b === own || !b.getClientRects().length) continue;
-      if (b.getAttribute('data-sk') === 'back') top = true;
+      var said = ((b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '')).trim();
+      if (b.getAttribute('data-sk') === 'back' || /(^|\s)(رجوع|back)(\s|$)/i.test(said)) top = true;
+      else if (b.getAttribute('data-sk') === 'pause') busyPlaying = true;
       else if (/^(خروج|exit)$/i.test((b.textContent || '').trim())) exit = b;
     }
-    if (!exit || top) { if (own) own.remove(); return; }
+    // a screen with no way out at all (owner, 2027-01-02: the snow train's level page): give it the back button that leaves
+    // the game. A screen that is being played has its pause button and keeps it that way.
+    var leave = !exit && window.rkExit ? window.rkExit : !exit && window.RehlatyRace ? function () { window.RehlatyRace.postMessage('{"type":"exit"}'); } : null;
+    if (top || (!exit && (busyPlaying || !leave))) { if (own) own.remove(); return; }
     if (!own) {
       own = document.createElement('button');
       own.id = 'rk-exit'; own.type = 'button';
       own.setAttribute('data-sk', 'back'); own.setAttribute('data-sk-k', 'back');
-      own.setAttribute('aria-label', (exit.textContent || '').trim());
+      own.setAttribute('aria-label', exit ? (exit.textContent || '').trim() : 'رجوع');
       own.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;cursor:pointer';
-      own.onclick = function () { if (own.rkExit && own.rkExit.isConnected) own.rkExit.click(); };
+      own.onclick = function () { if (own.rkExit) { if (own.rkExit.isConnected) own.rkExit.click(); } else if (own.rkLeave) own.rkLeave(); };
       document.body.appendChild(own);
     }
-    own.rkExit = exit;
+    own.rkExit = exit; own.rkLeave = leave;
   }
   // Games rewrite their score and bars all the time and a scan measures every button, so it runs at once after a quiet
   // moment (a new screen gets its buttons straight away) and otherwise at most five times a second.
