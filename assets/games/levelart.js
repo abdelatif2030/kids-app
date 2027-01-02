@@ -5,6 +5,19 @@
 (function () {
   // one table for both ways a game runs: its own page on phones, and inside the app's page on the web
   var GAMES = {
+    viking_sling: {cards: '.vs-lv', panel: '.vs-card'},
+    temple_army: {cards: '.ta-env', name: 'span', panel: '.ta-card'},
+    sweet_tray: {cards: '.st-lv', panel: '.st-card'},
+    splash_race: {cards: '.sp-lv', name: 'em rb-name', panel: '.sp-panel'},
+    barrel_knights: {cards: '.bk-lv', name: '.bk-lvn', panel: '.bk-card'},
+    ball_scoop: {cards: '.bs-lv', panel: '.bs-card'},
+    ice_rink: {cards: '.ir-lv', panel: '.ir-card'},
+    jungle_adventure: {cards: '.ja-card', name: '.nm', panel: '.ja-center', center: '1'},
+    ocean_defense: {cards: '.od-reef', name: '.nm'},
+    fox_family: {cards: '.fx-place', name: '.fx-names', panel: '.fx-card'},
+    fizz_runner: {cards: '.fz-env', name: 'span:nth-child(2)', panel: '.fz-card'},
+    deep_sea: {cards: '.ds-lv', name: '.nm', panel: '.ds-card'},
+    carnival_race: {stars: '.no-stars', cards: '.cr-track', name: '.nm', panel: '.cr-center', center: '1'},
     alien_sky: {cards: '.as-lv', name: 'small', panel: '.as-card'},
     archer_bridge: {cards: '.ab-lv', panel: '.ab-card'},
     castaway_raft: {cards: '.cr-lv', panel: '.cr-card'},
@@ -36,7 +49,11 @@
     '.rk-lv>:not(.rk-art):not(.rk-face):not(.rk-name){display:none!important}',
     '.rk-lv:active{transform:scale(.96)}',
     '.rk-lv::before,.rk-lv::after{display:none!important}',
-    '.rk-art{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;flex:none;pointer-events:none}',
+    '.rk-lv.rk-lv>img.rk-art{display:block!important;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:3/2!important;object-fit:cover;flex:none!important;margin:0!important;pointer-events:none}',
+    // a painted skin sizes its own cards and columns: the picture cards win
+    '.rk-lv.rk-lv.rk-lv.rk-lv{width:100%!important;min-height:0!important;padding:0!important;background:#fff6dc!important;border:3px solid #fff!important;margin:0!important}.rk-lv.rk-lv.rk-lv.rk-next{border-color:#ffd23a!important}.rk-grid.rk-grid.rk-grid{margin-top:0!important}',
+    '@media (orientation:landscape) and (max-height:520px){.rk-panel.rk-panel.rk-panel.rk-center{padding:6px 0!important}}',
+    '@media (orientation:landscape){.rk-panel.rk-center{left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important}}',
     '.rk-face{position:absolute;inset:0;pointer-events:none}',
     '.rk-lv.rk-lv>.rk-face{display:block!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv>.rk-name{display:flex!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv .rk-num,.rk-lv.rk-lv .rk-stars{display:block!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv .rk-stars{color:#fff!important;-webkit-text-fill-color:initial!important}',
     '.rk-name{flex:1;display:flex;flex-direction:column;justify-content:center;background:#fff6dc;white-space:pre-line;color:#4a2a06;padding:3px 2px;font-weight:900;font-size:clamp(11px,1.45vw,14px);line-height:1.2;text-align:center;text-shadow:none}',
@@ -100,7 +117,8 @@
       var face = document.createElement('span'); face.className = 'rk-face';
       var num = document.createElement('span'); num.className = 'rk-num'; num.textContent = digits(i + 1);
       var stars = document.createElement('span'); stars.className = 'rk-stars';
-      var got = (said.match(/⭐|★/g) || []).length;
+      var earned = cfg.stars ? c.querySelector(cfg.stars) : c; // some cards also print empty or difficulty stars
+      var got = (((earned && earned.textContent) || '').match(/⭐|★/g) || []).length;
       stars.textContent = locked ? '🔒' : got ? new Array(got + 1).join('⭐') : '';
       var name = document.createElement('span'); name.className = 'rk-name';
       var src = cfg.name && c.querySelector(cfg.name);
@@ -114,6 +132,7 @@
     var panel = cfg.panel && document.querySelector(cfg.panel);
     if (panel) {
       panel.classList.add('rk-panel');
+      if (cfg.center) panel.classList.add('rk-center');
       // on a sideways phone the headings and the way out (the corner button does that) make room for the levels
       for (var k = 0; k < panel.children.length; k++) {
         var kid = panel.children[k];
