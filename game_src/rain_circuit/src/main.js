@@ -12,7 +12,8 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Race, ROUNDS, RIDERS, LAPS, normalizeSave } from './sim.js';
 import { mergeStatic } from './merge.js';
-import { pointAt, wetAt, HALF_W, WALL } from './track.js';
+import { pointAt, wetAt, nearest, lateral, HALF_W, WALL } from './track.js';
+import { polish } from '../../cozy_kit/polish.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { loadSprites, makeBillboardVehicle, loadGLBs, makeModelVehicle } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
@@ -133,6 +134,7 @@ class Game {
     this.pr = this.maxPR;
     this.renderer.setPixelRatio(this.pr);
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    polish(this.renderer, { lite: this.quality.low, exposure: 1.0, saturation: 1.14, glow: 0.42, span: 24 }); // lamps glow, colours graded like a film
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.root.prepend(this.renderer.domElement);
     this.layer = h('div', { class: 'mr-layer' });
@@ -202,6 +204,9 @@ class Game {
     }
     if (!tex) return null;
     const cyl = new THREE.Mesh(new THREE.CylinderGeometry(780, 780, 330, 48, 1, true), new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }));
+    // a storm sky: the painted backdrop darkens and cools as the rain of the round grows
+    const storm = Math.min(1, ROUNDS[roundIndex]?.rain ?? 0.5);
+    cyl.material.color.setRGB(1 - 0.5 * storm, 1 - 0.46 * storm, 1 - 0.34 * storm);
     cyl.position.set(cx, 150, cz);
     cyl.renderOrder = -10;
     return cyl;
@@ -397,7 +402,7 @@ class Game {
       fg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
       fg.setIndex(idx);
       mt.repeat.set(1, 2.5);
-      s.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: mt, color: 0x767e8a, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide })));
+      s.add(new THREE.Mesh(fg, new THREE.MeshBasicMaterial({ map: mt, color: 0x767e8a, transparent: true, opacity: 0.6, alphaTest: 0.2, side: THREE.DoubleSide })));
       for (let i = 0; i < tr.N; i += 6) {
         const p = pointAt(tr, i, side * (WALL + 0.5));
         const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 5), mat(0x6a6e78));
@@ -414,13 +419,38 @@ class Game {
     this.bikes = this.race.riders.map((r, k) => {
       const b = gtRacer(k === 0 ? COLORS[this.save.color] : r.color);
       s.add(b.root);
+      this._lights(b.root, k === 0);
       return b;
     });
     this._reflect(s);
     this.dust = new Puffs(s, 140, 0.9, 0xc8b48a);
     this.sparks = new Puffs(s, 80, 0.35, 0xffd060);
+    this.spray = new Puffs(s, this.quality.low ? 90 : 260, 0.85, 0xdde8f4); // water thrown up by the back wheels
+    this.spray.pts.material.opacity = 0.34;
     this.cam = null;
     this._minimapPath();
+  }
+
+  /** Headlight beams and pools of light on the wet road, and the red of the tail lamps smeared behind the car. */
+  _lights(root, mine) {
+    const map = dotTexture();
+    const glow = (color, opacity, w, l, z) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(0, 0.07, z);
+      root.add(m);
+    };
+    glow(0xff3020, 0.55, 2.0, 5.2, -3.6);
+    glow(0xfff0c0, mine ? 0.34 : 0.26, 3.6, 9, 6.2);
+    if (this.quality.low) return;
+    const beam = new THREE.ConeGeometry(0.9, 5, 14, 1, true);
+    beam.rotateX(-Math.PI / 2); // the tip sits at the lamp, the wide end down the road
+    const mat2 = new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: mine ? 0.07 : 0.05, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+    for (const x of [-0.6, 0.6]) {
+      const m = new THREE.Mesh(beam, mat2);
+      m.position.set(x, 0.7, 4.3);
+      root.add(m);
+    }
   }
 
   /** A coloured band along the track between two side distances (curbs). */
@@ -924,6 +954,10 @@ class Game {
       if (r.boost > 0) b.flames.scale.setScalar(0.8 + Math.random() * 0.5);
       if (b.pic) b.setState(r.crashT > 0 ? 'crash' : 'c');
       if (r.off && r.v > 8 && Math.random() < 0.6) this.dust.emit(r.x - Math.sin(r.h) * 1, 0.4, r.z - Math.cos(r.h) * 1, (Math.random() - 0.5) * 2, 1.5, (Math.random() - 0.5) * 2, 0.6);
+      if (r.v > 14 && Math.random() < r.v / 70) {
+        const bx = -Math.sin(r.h), bz = -Math.cos(r.h), side = Math.random() < 0.5 ? -0.8 : 0.8;
+        this.spray.emit(r.x + bx * 2 - bz * side, 0.3, r.z + bz * 2 + bx * side, bx * r.v * 0.18 + (Math.random() - 0.5), 1 + Math.random() * 1.6, bz * r.v * 0.18 + (Math.random() - 0.5), 0.45);
+      }
     });
     for (const [src, twin] of this.twins || []) {
       twin.position.copy(src.position); twin.rotation.copy(src.rotation);
@@ -931,11 +965,12 @@ class Game {
     }
     if (this.rain) {
       const rp = this.rainG.attributes.position;
+      const lean = -Math.min(1.5, race.player.v * 0.028), lx = Math.sin(race.player.h) * lean, lz = Math.cos(race.player.h) * lean;
       for (let k = 0; k < rp.count; k += 2) {
         let y = rp.getY(k) - dt * 26;
         if (y < 0) y += 22;
         rp.setY(k, y);
-        rp.setY(k + 1, y + 0.75);
+        rp.setXYZ(k + 1, rp.getX(k) + lx, y + 1.1, rp.getZ(k) + lz);
       }
       rp.needsUpdate = true;
       this.rain.position.set(race.player.x, 0, race.player.z);
@@ -951,6 +986,7 @@ class Game {
       }
     }
     this.dust.update(dt);
+    this.spray.update(dt);
     this.sparks.update(dt);
     // the crowd jumps
     for (const st of this.stands) {
@@ -974,6 +1010,14 @@ class Game {
     const want = new THREE.Vector3(p.x - fx * back, up, p.z - fz * back);
     if (!this.cam) this.cam = want.clone();
     this.cam.lerp(want, Math.min(1, dt * 6));
+    const tr0 = race.track;
+    this._camI = nearest(tr0, this.cam.x, this.cam.z, this._camI ?? -1);
+    const off = lateral(tr0, this._camI, this.cam.x, this.cam.z), lim = WALL - 1.6;
+    if (Math.abs(off) > lim) {
+      const q = pointAt(tr0, this._camI, Math.sign(off) * lim), c0 = pointAt(tr0, this._camI, off);
+      this.cam.x += q.x - c0.x;
+      this.cam.z += q.z - c0.z;
+    }
     this.shake = Math.max(0, (this.shake ?? 0) - dt * 2);
     const sh = this.shake * 0.25;
     this.camera.position.set(this.cam.x + (Math.random() - 0.5) * sh, this.cam.y + (Math.random() - 0.5) * sh, this.cam.z);

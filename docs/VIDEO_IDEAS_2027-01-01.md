@@ -33,3 +33,6 @@ Start from published professional games of the same idea (official trailers, ful
 - lojDnSbsPLQ dragon: body that follows the head; sun glowing through wing skin; tall rock pillars.
 - WjM9tNHX-qo monkey swing: a jointed character with elbows and tail; vines that bend.
 Applied: nile_roll (cloud sky with a low sun, shadows and glow, textured land), archer_bridge (cut stone paving on the deck).
+
+## 2027-01-02, third round (owner: every game not yet covered)
+Order: moto_race, dune_titans, rain_circuit, highway_race, happy_farm, sky_capy, ice_rink, viking_sling, rug_cleaning, pearl_divers, nutmeg_rush, ball_scoop, barrel_knights, dino_grow, girls games (7). Tick here when done.
