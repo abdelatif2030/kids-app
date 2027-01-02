@@ -257,7 +257,11 @@ class Game {
     else { g.fillStyle = sky; g.fillRect(0, 0, cw, ch); }
     // Certification Sweep B: the chapter's colour grade over the margins.
     const GR = chapterGrade(this.level || 1);
+    // a festival evening round the ice: deep sky, a warm horizon and stars, with the chapter's colour over it
+    const eve = g.createLinearGradient(0, 0, 0, ch); eve.addColorStop(0, 'rgba(24,32,92,.94)'); eve.addColorStop(0.5, 'rgba(76,62,140,.88)'); eve.addColorStop(1, 'rgba(232,128,120,.86)');
+    g.fillStyle = eve; g.fillRect(0, 0, cw, ch);
     g.fillStyle = GR.tint; g.fillRect(0, 0, cw, ch);
+    for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,250,220,${0.35 + R() * 0.55})`; g.beginPath(); g.arc(R() * cw, R() * ch * 0.55, sc * (0.12 + R() * 0.22), 0, TAU); g.fill(); }
     for (let i = 0; i < 60; i++) R();
     // snowy hills + trees in the margins
     g.fillStyle = '#e8f1fb'; g.beginPath(); g.moveTo(0, ch); for (let x = 0; x <= cw; x += 12) g.lineTo(x, ch - 12 - Math.sin(x * 0.02) * 8 - 8); g.lineTo(cw, ch); g.fill();
@@ -272,15 +276,32 @@ class Game {
     // the places now exist (painted here into the cached bg: zero per-frame cost).
     this._scenery(g, GR);
     // crowd peeking over the rim (top and sides)
-    const crowd = (x, y) => {
-      const c = GR.bunt[(R() * GR.bunt.length) | 0]; // Sweep B: the crowd wears the chapter's colours
+    const crowd = (x, y, coat) => {
+      const c = coat || GR.bunt[(R() * GR.bunt.length) | 0];
       g.fillStyle = '#f2c9a0'; g.beginPath(); g.arc(x, y, sc * 1.3, 0, TAU); g.fill();
       g.fillStyle = c; g.beginPath(); g.arc(x, y - sc * 0.5, sc * 1.35, Math.PI, 0); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y - sc * 1.9, sc * 0.4, 0, TAU); g.fill();
       g.fillStyle = '#222'; g.beginPath(); g.arc(x - sc * 0.45, y + sc * 0.05, sc * 0.13, 0, TAU); g.fill(); g.beginPath(); g.arc(x + sc * 0.45, y + sc * 0.05, sc * 0.13, 0, TAU); g.fill();
       g.fillStyle = c; g.fillRect(x - sc * 1.0, y + sc * 1.0, sc * 2.0, sc * 1.4);
     };
+    // stepped stands up both sides, as many rows as the margin holds, higher rows in shade
+    for (let row = 0; row < 4; row++) {
+      const d = sc * (4 + row * 6);
+      if (ox - d < -sc * 2) break;
+      for (const [x, lean] of [[ox - d, 0], [ox + this.RW * sc + d, sc * 2]]) {
+        g.fillStyle = row % 2 ? '#3a2f6a' : '#463a7c'; g.fillRect(x - sc * 3, oy - sc * 2, sc * 6, this.RH * sc + sc * 4);
+        g.fillStyle = 'rgba(255,210,120,.55)'; g.fillRect(x - sc * 3, oy - sc * 2, sc * 6, sc * 0.5);
+        for (let y = oy + lean + (row % 2) * sc * 2; y < oy + this.RH * sc; y += sc * 6.4) crowd(x + (R() - 0.5) * sc * 2, y + (R() - 0.5) * sc * 1.6, ["#ff5a6a", "#ffd23a", "#4ac0ff", "#6ae07a", "#c88aff", "#ff9a3a"][(R() * 6) | 0]);
+        g.fillStyle = `rgba(14,18,60,${row * 0.07})`; g.fillRect(x - sc * 3, oy - sc * 2, sc * 6, this.RH * sc + sc * 4);
+      }
+    }
     for (let x = ox - sc * 2; x < ox + this.RW * sc + sc * 3; x += sc * 3.4) { crowd(x + R() * sc, oy - sc * 4.1 + R() * sc * 0.6); }
-    for (let y = oy; y < oy + this.RH * sc; y += sc * 5) { if (ox > sc * 5) { crowd(ox - sc * 3.4, y); crowd(ox + this.RW * sc + sc * 3.4, y + sc * 2); } }
+    // floodlights at the four corners
+    g.save(); g.globalCompositeOperation = 'lighter';
+    for (const [x, y] of [[ox - sc * 3, oy - sc * 3], [ox + this.RW * sc + sc * 3, oy - sc * 3], [ox - sc * 3, oy + this.RH * sc + sc * 3], [ox + this.RW * sc + sc * 3, oy + this.RH * sc + sc * 3]]) {
+      const l = g.createRadialGradient(x, y, 0, x, y, sc * 17); l.addColorStop(0, 'rgba(255,238,190,.85)'); l.addColorStop(0.18, 'rgba(255,214,140,.32)'); l.addColorStop(1, 'rgba(255,200,120,0)');
+      g.fillStyle = l; g.beginPath(); g.arc(x, y, sc * 17, 0, TAU); g.fill();
+    }
+    g.restore();
     // Sweep B: a bunting garland in the chapter's colours across the top
     {
       const bw = sc * 3.4, sag = sc * 1.6, top = sc * 0.7;
