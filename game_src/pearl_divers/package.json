@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty pearl diving idle (canvas). Built into assets/games/pearl_divers/game.js",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=../../assets/games/pearl_divers/game.js && node ../cozy_kit/add_names.mjs",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/pearl_divers/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js"
   },
   "devDependencies": { "esbuild": "0.24.0" }

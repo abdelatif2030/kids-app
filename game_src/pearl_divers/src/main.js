@@ -10,6 +10,7 @@ import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { makeLagoonView } from './view3d.js';
 
 const PEARL_CLIPS = { go: 2, pickup: 2, charge: 2, win: 2, zone_giftun: 1, zone_ras_temple: 1 };
 // The fact narration is not recorded yet, so its «listen» button is left out (no device voice). Set to true when the clips are in voice/<lang>/.
@@ -70,6 +71,7 @@ class Game {
     document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('pd-style')) document.head.append(h('style', { id: 'pd-style' }, css('pd', '#2ab8d8', '#1a5a98', '#ffe04a') + `
 .pd-root{background:#1a6aa8;touch-action:manipulation}
+.pd-gl,.pd-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .pd-hud{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*1.2);width:min(94%,calc(var(--u)*62));display:flex;flex-direction:column;gap:calc(var(--u)*1.2);pointer-events:none;direction:ltr}
 .pd-cashrow{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*2);position:relative}
 .pd-cash{display:flex;align-items:center;gap:calc(var(--u)*1.2);background:linear-gradient(180deg,#1a78a8,#0e4a78);border:calc(var(--u)*.6) solid #fff;border-radius:999px;padding:calc(var(--u)*.4) calc(var(--u)*3.4) calc(var(--u)*.4) calc(var(--u)*.6);font-weight:900;font-size:calc(var(--u)*6);color:#ffe04a;-webkit-text-stroke:calc(var(--u)*.25) #5a3a00;min-width:calc(var(--u)*30);box-shadow:0 calc(var(--u)*.6) calc(var(--u)*1.4) rgba(0,20,40,.4)}
@@ -111,6 +113,13 @@ class Game {
     this.cv = h('canvas');
     this.root.append(this.cv);
     this.g = this.cv.getContext('2d');
+    // the lagoon's things in 3D over the painted sky and water, with names and floating text on a see-through canvas on top; flat drawing if there is no WebGL
+    this.view = null;
+    try {
+      this.view = makeLagoonView(ZONE_THEMES.map((z) => z.motif), ROCK);
+      this.fxcv = h('canvas', { class: 'pd-fx' });
+      this.root.append(this.view.canvas, this.fxcv);
+    } catch (_) { this.view = null; }
     this.layer = h('div', { class: 'pd-layer' });
     this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.fx = []; this.coins = []; this.cam = 0;
@@ -360,6 +369,13 @@ class Game {
     const L = this._lay(); const { x0, Wc, surf, rowH } = L; const u = L.u;
     const cam = this.cam;
     const sy = surf - cam; // surface of the water on screen
+    const view = this.view; const seen = [];
+    let o = g; // where names, hints and floating text go
+    if (view) {
+      if (this.fxcv.width !== this.cv.width || this.fxcv.height !== this.cv.height) { this.fxcv.width = this.cv.width; this.fxcv.height = this.cv.height; }
+      view.resize(W, H, this.dpr);
+      o = this.fxcv.getContext('2d'); o.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); o.clearRect(0, 0, W, H); o.direction = 'inherit';
+    }
     // sky
     const sky = g.createLinearGradient(0, 0, 0, Math.max(40, surf)); sky.addColorStop(0, '#78c8ff'); sky.addColorStop(1, '#e8f6ff');
     g.fillStyle = sky; g.fillRect(0, 0, W, H);
@@ -367,15 +383,14 @@ class Game {
     g.fillStyle = 'rgba(255,255,255,.92)';
     if (!skyArt) for (const [cx, cy, s2] of [[0.15, 0.1, 1], [0.65, 0.07, 1.3], [0.9, 0.2, 0.8]]) { const x = x0 + ((cx * Wc + this.clock * 3 * s2) % (Wc + 80)) - 20; const y = cy * surf - cam * 0.3; g.beginPath(); g.ellipse(x, y, u * 6 * s2, u * 1.8 * s2, 0, 0, 6.3); g.ellipse(x + u * 3, y - u, u * 3.4 * s2, u * 2 * s2, 0, 0, 6.3); g.fill(); }
     // far island with palms
-    if (!this._pic(g, 'island', x0 + Wc * 0.55, sy + u * 0.4, Wc * 0.62)) {
+    if (!view && !this._pic(g, 'island', x0 + Wc * 0.55, sy + u * 0.4, Wc * 0.62)) {
       g.fillStyle = '#f2dca0'; g.beginPath(); g.ellipse(x0 + Wc * 0.55, sy - u * 0.4, Wc * 0.4, u * 2.6, 0, Math.PI, 0); g.fill();
       for (const px of [0.45, 0.6, 0.72]) this._palm(g, x0 + Wc * px, sy - u * 2.2, u * (px === 0.6 ? 1.1 : 0.85));
     }
     // boats
     const bob = Math.sin(this.clock * 2) * u * 0.35;
-    this._stall(g, x0 + Wc * 0.27, sy + bob, u);
-    this._yacht(g, x0 + Wc * 0.76, sy - bob, u);
-    if (this.bubbleT > 0 && this.mode === 'play') this._bubble(g, x0 + Wc * 0.62, sy - u * 17 + bob, I.t('allMine'), u);
+    if (!view) { this._stall(g, x0 + Wc * 0.27, sy + bob, u); this._yacht(g, x0 + Wc * 0.76, sy - bob, u); }
+    if (this.bubbleT > 0 && this.mode === 'play') this._bubble(o, x0 + Wc * 0.62, sy - u * 17 + bob, I.t('allMine'), u);
     // sea body
     const l = this.l;
     const n = l.areas.length;
@@ -387,60 +402,70 @@ class Game {
       const wg = g.createLinearGradient(0, top, 0, y1); wg.addColorStop(0, WATER[i][0]); wg.addColorStop(1, WATER[i][1]);
       g.fillStyle = wg; g.fillRect(0, top, W, y1 - top);
       this._cover(g, i < 2 ? 'water_a' : 'water_b', 0, top, W, y1 - top, a.isOpen ? 0.7 : 0.55);
-      if (!a.isOpen) { g.fillStyle = 'rgba(10,0,40,.62)'; g.fillRect(0, top, W, y1 - top); this._rock(g, 0, y1 - rowH * 0.2, W, rowH * 0.2, i, u); continue; }
+      if (!a.isOpen) { g.fillStyle = 'rgba(10,0,40,.62)'; g.fillRect(0, top, W, y1 - top); if (view) seen.push({ i, open: false, floor: y1 - rowH * 0.2 }); else this._rock(g, 0, y1 - rowH * 0.2, W, rowH * 0.2, i, u); continue; }
       // per-zone background tint (Director Protocol: no two zones share a background)
       g.fillStyle = ZONE_THEMES[i].overlay; g.fillRect(0, top, W, y1 - top);
       // light rays — strong in the shallows, fading with depth, gone in the abyss
       if (i < 3) { g.fillStyle = `rgba(255,255,255,${0.09 - i * 0.03})`;
         for (let k = 0; k < 4; k++) { const rx = x0 + Wc * (0.15 + k * 0.25) + Math.sin(this.clock * 0.6 + k) * u * 2; g.beginPath(); g.moveTo(rx, top); g.lineTo(rx + u * 5, top); g.lineTo(rx + u * 12, y1); g.lineTo(rx - u * 3, y1); g.fill(); } }
       const floor = y1 - rowH * 0.2;
-      this._rock(g, 0, floor, W, rowH * 0.2, i, u);
       // plants and corals only where they belong; every zone then gets its own motif
-      if (i === 0 || i === 1 || i === 4) this._reef(g, x0, Wc, floor, u, i);
-      this._zoneDress(g, i, x0, Wc, top, y1, floor, u);
+      if (!view) {
+        this._rock(g, 0, floor, W, rowH * 0.2, i, u);
+        if (i === 0 || i === 1 || i === 4) this._reef(g, x0, Wc, floor, u, i);
+        this._zoneDress(g, i, x0, Wc, top, y1, floor, u);
+      } else if (ZONE_THEMES[i].motif === 'glow_deep') { g.fillStyle = 'rgba(2,0,16,.35)'; g.fillRect(0, top, W, floor - top); }
       // ledge name
-      g.fillStyle = 'rgba(255,255,255,.55)'; g.font = `900 ${u * 2.4}px Tajawal, system-ui`; g.textAlign = I.getLang() === 'en' ? 'left' : 'right';
-      g.fillText(`${I.getLang() === 'en' ? a.en : a.ar} · ${depthOf(i)}${I.getLang() === 'en' ? 'm' : ' م'}`, I.getLang() === 'en' ? x0 + u * 2 : x0 + Wc - u * 2, top + u * 3.4);
+      o.fillStyle = view ? 'rgba(255,255,255,.85)' : 'rgba(255,255,255,.55)'; o.font = `900 ${u * 2.4}px Tajawal, system-ui`; o.textAlign = I.getLang() === 'en' ? 'left' : 'right';
+      o.fillText(`${I.getLang() === 'en' ? a.en : a.ar} · ${depthOf(i)}${I.getLang() === 'en' ? 'm' : ' م'}`, I.getLang() === 'en' ? x0 + u * 2 : x0 + Wc - u * 2, top + u * 3.4);
       // rope + ladder + bell + basket
       const bx = x0 + Wc * 0.09;
+      if (!view) {
       g.strokeStyle = '#d8b050'; g.lineWidth = u * 0.5; g.beginPath(); g.moveTo(bx - u * 1, top); g.lineTo(bx - u * 1, floor); g.moveTo(bx + u * 1, top); g.lineTo(bx + u * 1, floor); g.stroke();
       g.lineWidth = u * 0.3; for (let yy = top + u * 2; yy < floor; yy += u * 2.4) { g.beginPath(); g.moveTo(bx - u, yy); g.lineTo(bx + u, yy); g.stroke(); }
+      }
       const bellDown = floor - u * 3.6; const bellUp = i === 0 ? sy - u * 3 : top + u * 2;
       const bt = a.bellPhase === 'up' ? Math.min(1, a.bellT / BELL_TIME) : a.bellPhase === 'back' ? 1 - Math.min(1, a.bellT / (BELL_TIME * 0.6)) : 0;
       const by = bellDown + (bellUp - bellDown) * bt;
-      this._bell(g, bx, by, u, a.bellLoad > 0);
+      if (!view) this._bell(g, bx, by, u, a.bellLoad > 0);
       const kx = x0 + Wc * 0.2;
-      this._basket(g, kx, floor, u, a.basket);
+      if (!view) this._basket(g, kx, floor, u, a.basket);
       // divers and the clam
       const cx = x0 + Wc * 0.84;
       const open = a.divers.some((d) => d.phase === 'down' && d.t >= a.clam * 0.9);
-      this._clam(g, cx, floor, u, open || a.divers.some((d) => d.phase === 'down' && d.t > 0 && !d.auto), i);
+      const clamOpen = open || a.divers.some((d) => d.phase === 'down' && d.t > 0 && !d.auto);
+      const swim = [];
+      if (!view) this._clam(g, cx, floor, u, clamOpen, i);
+      else seen.push({ i, open: true, floor, top, bellY: by, load: a.bellLoad > 0, basket: Math.min(a.basket, 6), clamOpen, divers: swim });
       a.divers.forEach((d, k) => {
         const lane = (k % 3) * u * 0.8;
         const t = d.phase === 'down' ? d.t / a.clam : 1 - d.t / 1.1;
         const waiting = !d.auto && d.phase === 'down' && d.t === 0 && a.boost <= 0;
         const px = kx + u * 4 + (cx - u * 3 - (kx + u * 4)) * (waiting ? 0 : Math.max(0, Math.min(1, t)));
         const py = floor - u * 1.2 - Math.sin(Math.max(0, Math.min(1, t)) * Math.PI) * u * 3 - lane * 0.5;
-        this._diver(g, px, py, u * 0.8, d.phase === 'up', k, d.phase === 'up' ? -1 : 1);
+        const dir = d.phase === 'up' ? -1 : 1;
+        if (view) swim.push({ x: px, y: py, dir, has: d.phase === 'up', k, t: Math.max(0, Math.min(1, waiting ? 0 : t)) });
+        else this._diver(g, px, py, u * 0.8, d.phase === 'up', k, dir);
       });
       // tap to dive hint
       if (a.hired === 0 && a.boost <= 0 && (!this.tappedOnce || this.idleT > 3) && i === l.openCount - 1 && this.mode === 'play') {
         const pulse = 1 + Math.sin(this.clock * 6) * 0.06;
-        g.save(); g.translate(x0 + Wc * 0.5, floor - rowH * (this.cw > this.ch ? 0.86 : 0.34)); g.scale(pulse, pulse); // sideways the buttons take the lower half of the row
-        g.textAlign = 'center'; g.font = `900 ${u * 4.6}px Tajawal, system-ui`; g.lineWidth = u * 1; g.strokeStyle = '#0a3a60'; g.fillStyle = '#fff';
-        g.strokeText(I.t('tapDive'), 0, 0); g.fillText(I.t('tapDive'), 0, 0); g.font = `${u * 6}px system-ui`; g.fillText('👆', u * 9, u * 4); g.restore();
+        o.save(); o.translate(x0 + Wc * 0.5, floor - rowH * (this.cw > this.ch ? 0.86 : 0.34)); o.scale(pulse, pulse); // sideways the buttons take the lower half of the row
+        o.textAlign = 'center'; o.font = `900 ${u * 4.6}px Tajawal, system-ui`; o.lineWidth = u * 1; o.strokeStyle = '#0a3a60'; o.fillStyle = '#fff';
+        o.strokeText(I.t('tapDive'), 0, 0); o.fillText(I.t('tapDive'), 0, 0); o.font = `${u * 6}px system-ui`; o.fillText('👆', u * 9, u * 4); o.restore();
       }
     }
     { const yb = surf + n * rowH - cam; if (yb < H) { g.fillStyle = '#2a2058'; g.fillRect(0, yb, W, H - yb); } }
     // water line
-    g.strokeStyle = 'rgba(255,255,255,.8)'; g.lineWidth = u * 0.4; g.beginPath();
-    for (let x = 0; x <= W; x += 8) { const y = sy + Math.sin(x * 0.05 + this.clock * 2) * u * 0.35; if (x === 0) g.moveTo(x, y); else g.lineTo(x, y); }
-    g.stroke();
+    if (view) view.draw({ u, x0, Wc, rowH, sy, bob, clock: this.clock, ledges: seen });
+    o.strokeStyle = 'rgba(255,255,255,.8)'; o.lineWidth = u * 0.4; o.beginPath();
+    for (let x = 0; x <= W; x += 8) { const y = sy + Math.sin(x * 0.05 + this.clock * 2) * u * 0.35; if (x === 0) o.moveTo(x, y); else o.lineTo(x, y); }
+    o.stroke();
     // floating texts and flying coins
-    g.textAlign = 'center'; g.direction = 'ltr';
-    for (const x of this.fx) { g.globalAlpha = Math.max(0, 1 - x.t / 1.3); g.font = `900 ${u * (x.big ? 5.4 : 4)}px Tajawal, system-ui`; g.fillStyle = x.big ? '#ffe04a' : '#fff'; g.strokeStyle = 'rgba(40,20,0,.95)'; g.lineWidth = u * 0.9; const yy = x.y - x.t * u * 6; g.strokeText(x.text, x.x, yy); g.fillText(x.text, x.x, yy); }
-    g.globalAlpha = 1;
-    for (const c of this.coins) { if (c.t < 0 || c.px === undefined) continue; g.fillStyle = '#ffd23a'; g.strokeStyle = '#a87a0a'; g.lineWidth = u * 0.3; g.beginPath(); g.arc(c.px, c.py, u * 1.5, 0, 6.3); g.fill(); g.stroke(); g.fillStyle = '#fff2a0'; g.beginPath(); g.arc(c.px - u * 0.4, c.py - u * 0.4, u * 0.5, 0, 6.3); g.fill(); }
+    o.textAlign = 'center'; o.direction = 'ltr';
+    for (const x of this.fx) { o.globalAlpha = Math.max(0, 1 - x.t / 1.3); o.font = `900 ${u * (x.big ? 5.4 : 4)}px Tajawal, system-ui`; o.fillStyle = x.big ? '#ffe04a' : '#fff'; o.strokeStyle = 'rgba(40,20,0,.95)'; o.lineWidth = u * 0.9; const yy = x.y - x.t * u * 6; o.strokeText(x.text, x.x, yy); o.fillText(x.text, x.x, yy); }
+    o.globalAlpha = 1;
+    for (const c of this.coins) { if (c.t < 0 || c.px === undefined) continue; o.fillStyle = '#ffd23a'; o.strokeStyle = '#a87a0a'; o.lineWidth = u * 0.3; o.beginPath(); o.arc(c.px, c.py, u * 1.5, 0, 6.3); o.fill(); o.stroke(); o.fillStyle = '#fff2a0'; o.beginPath(); o.arc(c.px - u * 0.4, c.py - u * 0.4, u * 0.5, 0, 6.3); o.fill(); }
   }
 
   /** Director Protocol dressing: one unmistakable motif per zone, all code-drawn
@@ -576,7 +601,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); this.view?.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
 }
 
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };
