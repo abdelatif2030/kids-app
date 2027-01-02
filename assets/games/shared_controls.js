@@ -50,6 +50,11 @@
     // the road map of the coast: lower cards so two seasons show
     + H + '.cd-detail{padding-block:4px' + I + '}' + H + '.cd-lvrow>*{height:86px' + I + 'min-height:0' + I + '}';
   var st = document.createElement('style');
+  // tiles a sideways phone still could not show whole: lower them and their text
+  function low(sel, h, font) { css += sel + '{min-height:0!important;height:' + h + 'px!important;font-size:' + font + 'px!important;line-height:1.15!important;padding:2px 4px!important;gap:1px!important;overflow:hidden}' + sel + ' .rb-en{font-size:' + (font - 1) + 'px!important;line-height:1.1!important}'; }
+  low('.sh-card>div .sh-btn', 84, 12); low('.hs-road .hs-lv', 78, 11); low('.ss-list .ss-st', 88, 11); low('.gq-lvs .gq-lv', 94, 10); low('.fx-places .fx-place', 78, 10);
+  css += '.fx-places .fx-place .ic{font-size:18px!important}.fx-places .fx-place .pad{font-size:11px!important}.fx-places .fx-place .stars{font-size:9px!important}.fx-card h2{margin:0!important;font-size:18px!important}.fx-card .fx-cbtn.alt{width:34px!important;height:34px!important;min-height:0!important;font-size:12px!important}';
+  css += '.sj-card .sj-worlds{grid-template-columns:repeat(5,minmax(0,1fr))!important}.rc-card .rc-lvs .rc-lv{height:auto!important;max-height:none!important;overflow:visible!important}.sj-worlds{grid-template-columns:repeat(5,1fr)!important}.rc-lvs{grid-template-columns:repeat(6,1fr)!important;grid-auto-rows:max-content!important}.rc-lvs .rc-lv{font-size:10px!important}.rc-lvs .rc-lv canvas{height:36px!important;flex:none}.rc-lvs .rc-lv small,.rc-lvs .rc-lv .rb-en{font-size:9px!important}';
   st.textContent = '@media (orientation:landscape) and (max-height:520px){' + css + '}';
   document.head.appendChild(st);
 })();
@@ -142,6 +147,19 @@
       document.body.appendChild(own);
     }
     own.rkExit = exit; own.rkLeave = leave;
+    // the top right corner, unless a button of the game already sits there: then the first free one of the others
+    var spots = [['right', 'top'], ['left', 'top'], ['right', 'bottom'], ['left', 'bottom']];
+    for (var k = 0; k < spots.length; k++) {
+      var s = own.style; s.left = s.right = s.top = s.bottom = 'auto';
+      s[spots[k][0]] = 'max(10px,env(safe-area-inset-' + spots[k][0] + '))'; s[spots[k][1]] = 'max(10px,env(safe-area-inset-' + spots[k][1] + '))';
+      var a = own.getBoundingClientRect(), hit = false;
+      for (var j = 0; j < bs.length && !hit; j++) {
+        if (bs[j] === own || !bs[j].getClientRects().length) continue;
+        var r = bs[j].getBoundingClientRect();
+        hit = a.left < r.right && r.left < a.right && a.top < r.bottom && r.top < a.bottom;
+      }
+      if (!hit) break;
+    }
   }
   // Games rewrite their score and bars all the time and a scan measures every button, so it runs at once after a quiet
   // moment (a new screen gets its buttons straight away) and otherwise at most five times a second.
