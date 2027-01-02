@@ -146,14 +146,46 @@ class Game {
     this._particles3d();
   }
 
+  // A candy arena seen from above: wafer slabs, a chocolate running track with icing studs, a swirl medallion in the
+  // middle, jelly ponds and splashes of frosting with sprinkles. Painted once per stage from its two floor colours.
   _floorTexture(a, b) {
-    if (!this._floorCanvas) { this._floorCanvas = document.createElement('canvas'); this._floorCanvas.width = this._floorCanvas.height = 512; }
-    const c = this._floorCanvas; const x = c.getContext('2d'); const n = 8; const sz = 512 / n;
-    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { x.fillStyle = (i + j) % 2 ? a : b; x.fillRect(i * sz, j * sz, sz, sz); }
+    const S = 1024; const M = S / 2;
+    if (!this._floorCanvas) { this._floorCanvas = document.createElement('canvas'); this._floorCanvas.width = this._floorCanvas.height = S; }
+    const c = this._floorCanvas; const x = c.getContext('2d');
     let sd = 3; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
     const cols = ['#ff9ad0', '#ffe08a', '#8affd8', '#9ad0ff', '#ffffff'];
-    for (let i = 0; i < 90; i++) { x.strokeStyle = cols[i % 5]; x.lineWidth = 5; x.lineCap = 'round'; const px = r() * 512; const py = r() * 512; const an = r() * TAU; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * 12, py + Math.sin(an) * 12); x.stroke(); }
-    if (!this._floorTex) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.anisotropy = 4; this._floorTex = t; }
+    const round = (px, py, w, h, rad) => { x.beginPath(); x.moveTo(px + rad, py); x.arcTo(px + w, py, px + w, py + h, rad); x.arcTo(px + w, py + h, px, py + h, rad); x.arcTo(px, py + h, px, py, rad); x.arcTo(px, py, px + w, py, rad); x.closePath(); };
+    const disc = (px, py, rad, fill) => { x.fillStyle = fill; x.beginPath(); x.arc(px, py, rad, 0, TAU); x.fill(); };
+    x.fillStyle = a; x.fillRect(0, 0, S, S);
+    const sz = S / 10; // wafer slabs with a light top edge and a dark lower one
+    for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) {
+      const px = i * sz; const py = j * sz;
+      x.fillStyle = (i + j) % 2 ? a : b; round(px + 3, py + 3, sz - 6, sz - 6, 18); x.fill();
+      x.fillStyle = 'rgba(255,255,255,.13)'; round(px + 8, py + 8, sz - 16, 12, 6); x.fill();
+      x.fillStyle = 'rgba(40,0,60,.14)'; round(px + 8, py + sz - 20, sz - 16, 11, 6); x.fill();
+    }
+    // running track
+    x.lineWidth = 78; x.strokeStyle = 'rgba(92,40,48,.55)'; round(150, 150, S - 300, S - 300, 170); x.stroke();
+    x.lineWidth = 58; x.strokeStyle = 'rgba(150,78,60,.6)'; x.stroke();
+    x.setLineDash([2, 52]); x.lineCap = 'round'; x.lineWidth = 16; x.strokeStyle = 'rgba(255,240,200,.85)'; x.stroke(); x.setLineDash([]);
+    // medallion
+    disc(M, M, 190, 'rgba(255,255,255,.22)'); disc(M, M, 166, 'rgba(255,122,184,.4)');
+    for (let i = 0; i < 12; i++) { x.fillStyle = i % 2 ? 'rgba(255,240,250,.55)' : 'rgba(255,90,160,.42)'; x.beginPath(); x.moveTo(M, M); for (let k = 0; k <= 10; k++) { const rad = k * 15; const an = (i / 12) * TAU + k * 0.11; x.lineTo(M + Math.cos(an) * rad, M + Math.sin(an) * rad); } for (let k = 10; k >= 0; k--) { const rad = k * 15; const an = ((i + 1) / 12) * TAU + k * 0.11; x.lineTo(M + Math.cos(an) * rad, M + Math.sin(an) * rad); } x.closePath(); x.fill(); }
+    x.lineWidth = 12; x.strokeStyle = 'rgba(255,224,138,.9)'; x.beginPath(); x.arc(M, M, 178, 0, TAU); x.stroke();
+    disc(M, M, 34, '#ffe08a'); disc(M - 10, M - 10, 11, '#fff8d8');
+    // jelly ponds near the corners
+    const jelly = [['#ff5a8a', 262, 262], ['#6ae0a0', S - 262, 262], ['#ffb04a', 262, S - 262], ['#7ab0ff', S - 262, S - 262]];
+    for (const [col, px, py] of jelly) {
+      x.globalAlpha = 0.72; x.fillStyle = col; x.beginPath();
+      for (let k = 0; k <= 18; k++) { const an = (k / 18) * TAU; const rad = 56 + 16 * Math.sin(k * 2.1 + px); const qx = px + Math.cos(an) * rad; const qy = py + Math.sin(an) * rad * 0.82; if (k) x.quadraticCurveTo(px + Math.cos(an - 0.17) * (rad + 14), py + Math.sin(an - 0.17) * (rad + 14) * 0.82, qx, qy); else x.moveTo(qx, qy); }
+      x.fill(); x.globalAlpha = 1; x.lineWidth = 8; x.strokeStyle = 'rgba(255,255,255,.5)'; x.stroke();
+      disc(px - 20, py - 18, 13, 'rgba(255,255,255,.75)'); disc(px + 16, py + 12, 6, 'rgba(255,255,255,.6)');
+    }
+    // frosting splashes and sprinkles
+    for (let i = 0; i < 16; i++) { const px = r() * S; const py = r() * S; if (Math.hypot(px - M, py - M) < 230) continue; const col = cols[i % 5]; x.globalAlpha = 0.34; disc(px, py, 20 + r() * 18, col); for (let k = 0; k < 5; k++) disc(px + (r() - 0.5) * 80, py + (r() - 0.5) * 80, 5 + r() * 8, col); x.globalAlpha = 1; }
+    x.lineCap = 'round'; x.lineWidth = 6;
+    for (let i = 0; i < 130; i++) { x.strokeStyle = cols[i % 5]; const px = r() * S; const py = r() * S; const an = r() * TAU; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(an) * 13, py + Math.sin(an) * 13); x.stroke(); }
+    if (!this._floorTex) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; this._floorTex = t; }
     this._floorTex.needsUpdate = true;
     return this._floorTex;
   }
@@ -251,6 +283,33 @@ class Game {
     this.dotTex = softDot();
   }
 
+  // a damage number that pops over a sweet that was hit and floats away
+  _number(x, y, n, big) {
+    const key = `${n}${big ? 'b' : ''}`;
+    this._numTex = this._numTex || new Map();
+    let tex = this._numTex.get(key);
+    if (!tex) {
+      const c = document.createElement('canvas'); c.width = 128; c.height = 80; const g = c.getContext('2d');
+      g.font = '900 58px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round';
+      g.lineWidth = 12; g.strokeStyle = '#4a1050'; g.strokeText(I.num(n), 64, 42); g.fillStyle = big ? '#ffe04a' : '#ffffff'; g.fillText(I.num(n), 64, 42);
+      tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; this._numTex.set(key, tex);
+    }
+    this.nums = this.nums || [];
+    if (this.nums.length >= 24) { const old = this.nums.shift(); this.scene.remove(old.s); old.s.material.dispose(); }
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, fog: false }));
+    s.position.set(x + (Math.random() - 0.5) * 0.7, 2, y); s.renderOrder = 9; this.scene.add(s);
+    this.nums.push({ s, age: 0, k: big ? 1.5 : 1 });
+  }
+  _tickNumbers(dt) {
+    if (!this.nums) return;
+    this.nums = this.nums.filter((n) => {
+      n.age += dt; if (n.age > 0.7) { this.scene.remove(n.s); n.s.material.dispose(); return false; }
+      const pop = n.k * (1 + Math.max(0, 0.12 - n.age) * 4);
+      n.s.position.y += dt * 2.6; n.s.scale.set(1.5 * pop, 0.94 * pop, 1); n.s.material.opacity = Math.min(1, (0.7 - n.age) * 3.5);
+      return true;
+    });
+  }
+
   addBits(x, y, z, color, n, speed = 4, up = 4) {
     const c = new THREE.Color(color);
     for (let i = 0; i < n; i++) {
@@ -265,6 +324,7 @@ class Game {
     for (let i = 0; i < n; i++) { if (this.sparks.length >= this.sparkMax) this.sparks.shift(); const a = Math.random() * TAU; const sp = speed * Math.random(); this.sparks.push({ x, y, z, vx: Math.cos(a) * sp, vy: 1 + Math.random() * speed, vz: Math.sin(a) * sp, life: 0.5 + Math.random() * 0.5, age: 0, c }); }
   }
   _tickParticles(dt) {
+    this._tickNumbers(dt);
     const d = this._dummy; let i = 0;
     this.bitList = this.bitList.filter((b) => { b.age += dt; return b.age < b.life; });
     for (const b of this.bitList) {
@@ -509,7 +569,7 @@ class Game {
       switch (e.type) {
         case 'swing': S_.play('straw'); this.bearVis[0].userData.kick = 1; { const a = e.a; this.addSparks(e.x + Math.cos(a) * 2, 1, e.y + Math.sin(a) * 2, 0xff9ab8, 6, 2); } break;
         case 'shoot': S_.play(e.idx === 1 ? 'lime' : 'blue'); this.bearVis[e.idx].userData.kick = 1; break;
-        case 'hit': if (this._throttle('hit', 70)) S_.play('hit'); this.addSparks(e.x, 1.2, e.y, 0xffffff, 2, 2); break;
+        case 'hit': if (this._throttle('hit', 70)) S_.play('hit'); this.addSparks(e.x, 1.2, e.y, 0xffffff, 2, 2); this._number(e.x, e.y, Math.round(e.dmg), e.boss || e.dmg >= 20); break;
         case 'impact': if (e.kind === 'magic') { S_.play('limeBoom'); this.addSparks(e.x, 1, e.y, 0xb0ff6a, 12, 4); this.decal(e.x, e.y, 1.7, 0xb0ff6a, 0.35, 0.4); } else if (e.kind === 'gum') { if (this._throttle('imp', 60)) S_.play('impact'); this.addSparks(e.x, 1, e.y, 0x8ab8ff, 3, 2); } else this.addSparks(e.x, 1, e.y, 0xc08aff, 5, 2); break;
         case 'crumble': { S_.play('crumble'); this.voice.say('trick'); const c = e.kind === 'boss' ? 0xff6ab8 : KINDS[e.kind].color; this.addBits(e.x, 0.8, e.y, c, e.kind === 'tank' ? 22 : 12, 5, 5); this.addBits(e.x, 0.8, e.y, 0xffffff, 4, 4, 4); this.addSparks(e.x, 1, e.y, c, 14, 4); break; }
         case 'candy': if (this._throttle('candy', 50)) { S_.play('candy'); this.voice.say('pickup'); } break;

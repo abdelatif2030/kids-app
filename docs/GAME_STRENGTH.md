@@ -1,0 +1,28 @@
+# Game strength list (owner, 2027-01-02)
+
+Judged from a gameplay screenshot of each game at a sideways phone size, on a computer. No real phone, and nobody has played each game through by hand.
+Rule: before editing a weak game, watch 10-15 videos of its kind (the "six prompts apart" series and real games of the same idea). One game at a time.
+
+## Raised today (2027-01-02), awaiting the owner's eye
+gum_ball, winter_camp, hot_spring, ice_rink, space_store, gummy_squad
+
+## Strong enough for now
+air_race, archer_bridge, ball_scoop, barrel_knights, carnival_race, cloud_dash, coastal_drive, creator_tycoon, deep_sea, dino_grow, dune_titans, fox_family, golden_tail, happy_farm, honey_farm, hungry_frog, ice_dragon, jungle_adventure, mars_farm, moto_race, mud_trail, nile_boats, nile_roll, nutmeg_rush, rain_circuit, samurai, sky_ace, snow_train, splash_race, sunset_highway, tomb_puzzle
+
+## Weak: next, in this order
+1. sweet_tray: flat 2D table, little life
+2. temple_army: plain blocks
+3. viking_sling: empty fields round the fort
+4. ocean_defense: busy but flat
+5. trick_or_treat: flat 2D street
+6. pearl_divers: flat 2D sea
+7. hero_tower, frost_coil, card_battle, pin_puzzle, chomp_maze, gem_quarry (puzzles)
+
+## Not judged yet (the screenshot stopped at a menu)
+alien_sky, castaway_raft, hamster_warrior, hop_world, marble_dozer, pumpkin_pie, rhino_summit, rhythm, rug_cleaning, sky_capy, sky_jumper, squad_shooter, summit_rush, zombie_rooftop, fizz_runner
+
+## Made for small children, judged separately
+learn_* (ten learning games), girls games (baby_and_pet, butterfly_garden, cupcake_shop, fashion_queen, girls_world, little_princess_dress, little_salon)
+
+## Videos watched
+- 2027-01-02, gummy_squad (arena squad and boss): 71AiCmQKPEU, QZ-XvGcvNTI, eAZjMpHitnQ, oZ4GoeyOV10, vjp4yhOY17s, cpttDKC4fo0, G5MrXOWfaVI, JkhOPqIQdnY, 9XkU_cJVfM0, TYW5V6026bs, 3HLEiaPDodY, DK8-ZXZApZ8, xih63JCFrZc, HLslRtpqrtc, nrq_BkPgm0I, _PB4RjtLFwg, 6MD1-n_tj1E, A8-Xx67ChjA, noxW5v9hO0s, TldIWlSoPAs
