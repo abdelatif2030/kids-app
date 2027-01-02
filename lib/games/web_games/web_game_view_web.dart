@@ -27,6 +27,7 @@ class WebGameView extends StatefulWidget {
 class _WebGameViewState extends State<WebGameView> {
   late final String _viewType = 'web-game-${widget.game.id}-${_viewCount++}';
   JSObject? _handle;
+  JSObject? _root;
   bool _disposed = false;
 
   JSObject get _doc => globalContext.getProperty<JSObject>('document'.toJS);
@@ -46,6 +47,7 @@ class _WebGameViewState extends State<WebGameView> {
     ui_web.platformViewRegistry.registerViewFactory(_viewType, (int id) {
       final div = _doc.callMethod<JSObject>('createElement'.toJS, 'div'.toJS);
       div.getProperty<JSObject>('style'.toJS).setProperty('cssText'.toJS, 'position:relative;width:100%;height:100%;overflow:hidden'.toJS);
+      _root = div;
       _whenLoaded(() => _start(div));
       return div;
     });
@@ -193,9 +195,32 @@ class _WebGameViewState extends State<WebGameView> {
     _disposed = true;
     WebGameBridge.tryBack = null;
     globalContext.delete('rkExit'.toJS);
+    final canvases = _canvases(); // taken before the game removes them
     _handle?.callMethod<JSAny?>('dispose'.toJS);
+    canvases.forEach(_free);
+    _root = null;
     _handle = null; // the view factory stays registered for good and holds this State: it must not hold the game too
     super.dispose();
+  }
+
+  List<JSObject> _canvases() {
+    final list = _root?.callMethod<JSObject>('querySelectorAll'.toJS, 'canvas'.toJS);
+    if (list == null) return const [];
+    final n = list.getProperty<JSNumber>('length'.toJS).toDartInt;
+    return [for (var i = 0; i < n; i++) list.getProperty<JSObject>(i.toJS)];
+  }
+
+  /// A phone browser gives a page little graphics memory and reloads it when that runs out (the child is thrown out of
+  /// the app and it starts again). Each game left behind must hand its memory back at once, not when the browser likes.
+  void _free(JSObject canvas) {
+    try {
+      final gl = canvas.callMethod<JSObject?>('getContext'.toJS, 'webgl2'.toJS);
+      gl?.callMethod<JSObject?>('getExtension'.toJS, 'WEBGL_lose_context'.toJS)?.callMethod<JSAny?>('loseContext'.toJS);
+      canvas.setProperty('width'.toJS, 0.toJS);
+      canvas.setProperty('height'.toJS, 0.toJS);
+    } catch (_) {
+      // an old browser without the extension: the canvas goes with the page's own cleanup
+    }
   }
 
   @override

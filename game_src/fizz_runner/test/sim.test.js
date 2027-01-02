@@ -42,6 +42,10 @@ test('a crash ends the run, a shield absorbs one hit, jumping clears a barrier, 
   const r = new Run({ env: 0, seed: 1 });
   r.things = [{ kind: 'barrier', lane: 1, z: 5, done: false, id: 1 }];
   for (let i = 0; i < 120 && r.state === 'run'; i++) r.step(1 / 60);
+  assert.equal(r.state, 'run'); // the first bump costs a heart, not the game
+  assert.equal(r.hearts, 2);
+  r.inv = 0; r.hearts = 1; r.things = [{ kind: 'barrier', lane: 1, z: r.z + 5, done: false, id: 9 }];
+  for (let i = 0; i < 120 && r.state === 'run'; i++) r.step(1 / 60);
   assert.equal(r.state, 'over');
   const s = new Run({ env: 0, seed: 1 });
   s.shield = 5; s.things = [{ kind: 'barrier', lane: 1, z: 5, done: false, id: 1 }];

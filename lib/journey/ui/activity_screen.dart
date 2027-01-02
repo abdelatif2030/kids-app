@@ -285,7 +285,7 @@ class _Completion extends StatelessWidget {
                   width: double.infinity,
                   child: FilledButton.icon(
                     onPressed: onNext,
-                    icon: const Icon(Icons.arrow_back_rounded),
+                    icon: const Icon(Icons.arrow_back_rounded, textDirection: TextDirection.ltr),
                     label: Text(loc('المستوى التالي'), style: TextStyle(fontSize: 20)),
                   ),
                 ),

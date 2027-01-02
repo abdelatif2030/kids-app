@@ -188,6 +188,7 @@ class AuthShell extends StatelessWidget {
                       ),
                       child: const Icon(
                         Icons.arrow_back_rounded,
+                        textDirection: TextDirection.ltr,
                         color: authInk,
                         size: 28,
                       ),

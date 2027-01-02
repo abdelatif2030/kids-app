@@ -35,7 +35,7 @@ class AppButton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 22),
+                Icon(icon, size: 22, textDirection: TextDirection.ltr),
                 const SizedBox(width: 8),
               ],
               Flexible(

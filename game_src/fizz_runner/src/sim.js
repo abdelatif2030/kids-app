@@ -7,16 +7,16 @@ import { rng, clamp } from '../../cozy_kit/ui.js';
 
 export const LANES = [-2.6, 0, 2.6];
 export const ENVS = [
-  { id: 'city', ar: 'شوارع المدينة', en: 'City Streets', len: 1200 },
-  { id: 'downtown', ar: 'وسط البلد المزدحم', en: 'Busy Downtown', len: 1300 },
-  { id: 'shops', ar: 'منطقة المحلات', en: 'Shopping District', len: 1400 },
-  { id: 'industry', ar: 'المنطقة الصناعية', en: 'Industrial Area', len: 1500 },
-  { id: 'highway', ar: 'الطريق السريع', en: 'Highway', len: 1600 },
-  { id: 'bonus', ar: 'مرحلة الفيز السحرية', en: 'Fizzy Bonus', len: 1000 },
-  { id: 'seaside', ar: 'كورنيش البحر', en: 'Seaside Boardwalk', len: 1100 },
-  { id: 'oldtown', ar: 'البلد القديمة', en: 'Old Sand Town', len: 1350 },
-  { id: 'market', ar: 'توصيل سوق الليل', en: 'Night Market Delivery', len: 1400 },
-  { id: 'temple', ar: 'كنز المعبد', en: 'Temple Treasure Cart', len: 1500 },
+  { id: 'city', ar: 'شوارع المدينة', en: 'City Streets', len: 1800 },
+  { id: 'downtown', ar: 'وسط البلد المزدحم', en: 'Busy Downtown', len: 1950 },
+  { id: 'shops', ar: 'منطقة المحلات', en: 'Shopping District', len: 2100 },
+  { id: 'industry', ar: 'المنطقة الصناعية', en: 'Industrial Area', len: 2250 },
+  { id: 'highway', ar: 'الطريق السريع', en: 'Highway', len: 2400 },
+  { id: 'bonus', ar: 'مرحلة الفيز السحرية', en: 'Fizzy Bonus', len: 1500 },
+  { id: 'seaside', ar: 'كورنيش البحر', en: 'Seaside Boardwalk', len: 1650 },
+  { id: 'oldtown', ar: 'البلد القديمة', en: 'Old Sand Town', len: 2025 },
+  { id: 'market', ar: 'توصيل سوق الليل', en: 'Night Market Delivery', len: 2100 },
+  { id: 'temple', ar: 'كنز المعبد', en: 'Temple Treasure Cart', len: 2250 },
 ];
 const G = 32;
 const JUMP = 12.6;
@@ -63,7 +63,8 @@ export class Run {
     this.easy = !!opts.easy;
     this.rand = rng((opts.seed ?? 5) + this.envIdx * 31);
     this.z = 0; this.lane = 1; this.x = 0; this.y = 0; this.vy = 0; this.slide = 0; this.stunt = 0;
-    this.speed = this.easy ? 12 : 15;
+    this.speed = this.easy ? 11 : 13;
+    this.hearts = 3; // three chances (owner, 2027-01-02: one bump ended the game in half a minute)
     this.cans = 0; this.stars = 0; this.score = 0; this.stuntsDone = 0; this.dodged = 0; this.magnets = 0;
     this.magnet = 0; this.shield = this.easy ? 10 : 0; this.starT = 0; this.inv = 0; this.hit = 0;
     this.things = []; this.next = 0; this.state = 'run'; this.time = 0; this.events = [];
@@ -81,7 +82,7 @@ export class Run {
     const ev = (this.events = []);
     if (this.state !== 'run') return ev;
     this.time += dt;
-    this.speed = Math.min(this.easy ? 22 : 30, (this.easy ? 12 : 15) + this.z / 90);
+    this.speed = Math.min(this.easy ? 19 : 24, (this.easy ? 11 : 13) + this.z / 140);
     this.z += this.speed * dt;
     this.x += (LANES[this.lane] - this.x) * Math.min(1, dt * 12);
     if (this.y > 0 || this.vy > 0) { this.vy -= G * dt; this.y = Math.max(0, this.y + this.vy * dt); if (this.y === 0) { this.vy = 0; if (this.stunt > 0) { this.stuntsDone += 1; this.score += 300; ev.push({ type: 'stunt' }); } this.stunt = 0; ev.push({ type: 'land' }); } }
@@ -109,7 +110,8 @@ export class Run {
         if (this.starT > 0) { t.done = true; this.score += 100; ev.push({ type: 'smash' }); }
         else if (this.shield > 0) { this.shield = 0; this.inv = 1.2; t.done = true; ev.push({ type: 'shieldHit' }); }
         else if (this.easy) { this.inv = 1.6; t.done = true; this.speed = Math.max(10, this.speed * 0.8); this.z = Math.max(0, this.z - 2); this.stumbles = (this.stumbles || 0) + 1; ev.push({ type: 'shieldHit' }); }
-        else { this.state = 'over'; this.finalScore = Math.round(this.score); ev.push({ type: 'over' }); }
+        else if (this.hearts > 1) { this.hearts -= 1; this.inv = 2.2; t.done = true; this.speed *= 0.75; ev.push({ type: 'stumble' }); }
+        else { this.hearts = 0; this.state = 'over'; this.finalScore = Math.round(this.score); ev.push({ type: 'over' }); }
       }
     }
     this.things = this.things.filter((t) => t.z > this.z - 8 && !(t.done && t.kind !== 'ramp'));

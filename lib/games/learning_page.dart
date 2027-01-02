@@ -257,7 +257,7 @@ class _LearnLanguageGateState extends State<LearnLanguageGate> {
                   key: const ValueKey('learn_language_back'),
                   tooltip: tr2('رجوع', 'Back'),
                   onPressed: widget.onBack ?? () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back_rounded),
+                  icon: const Icon(Icons.arrow_back_rounded, textDirection: TextDirection.ltr),
                 ),
               ),
               PositionedDirectional(end: 8, top: 8, child: _speakerButton(() => LearnPickVoice.say(LearnPickVoice.gate), key: const ValueKey('learn_language_speak'))),
@@ -485,7 +485,7 @@ class _LearnModeScreenState extends State<LearnModeScreen> {
               PositionedDirectional(
                 start: 8,
                 top: 8,
-                child: IconButton.filled(key: const ValueKey('learn_mode_back'), tooltip: tr2('رجوع', 'Back'), onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded)),
+                child: IconButton.filled(key: const ValueKey('learn_mode_back'), tooltip: tr2('رجوع', 'Back'), onPressed: () => Navigator.of(context).maybePop(), icon: const Icon(Icons.arrow_back_rounded, textDirection: TextDirection.ltr)),
               ),
               PositionedDirectional(end: 8, top: 8, child: _speakerButton(() => LearnPickVoice.say(LearnPickVoice.mode(lang)), key: const ValueKey('learn_mode_speak'))),
             ]);

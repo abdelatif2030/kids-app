@@ -272,7 +272,7 @@ class _NewBookSectionScreenState extends State<NewBookSectionScreen> {
               ]),
             ),
           ),
-          Positioned(top: 8, left: 8, child: IconButton.filled(tooltip: tr2('رجوع', 'Back'), iconSize: 32, onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back))),
+          Positioned(top: 8, left: 8, child: IconButton.filled(tooltip: tr2('رجوع', 'Back'), iconSize: 32, onPressed: () => Navigator.maybePop(context), icon: const Icon(Icons.arrow_back, textDirection: TextDirection.ltr))),
         ]),
       );
 

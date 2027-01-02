@@ -50,7 +50,7 @@ class StudioCards extends StatelessWidget {
                       width: 56,
                       height: 56,
                       decoration: BoxDecoration(color: const Color(0xFF6D3FD1), shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
-                      child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 32),
+                      child: const Icon(Icons.arrow_back_rounded, textDirection: TextDirection.ltr, color: Colors.white, size: 32),
                     ),
                   ),
                 ),

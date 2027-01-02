@@ -447,12 +447,13 @@ class Game {
         case 'can': this.sound.play('can'); if (this.market) this.fx.push({ t: 0, life: 0.7, text: `+${I.num(10)}` }); break; case 'jump': this.sound.play('jump'); break; case 'slide': this.sound.play('slide'); break; case 'land': this.sound.play('land'); break;
         case 'stunt': this.sound.play('stunt'); this.fx.push({ t: 0, life: 1.1, text: '⭐ STUNT +300' }); break; case 'ramp': this.sound.play('jump'); break;
         case 'power': this.sound.play('power'); this.fx.push({ t: 0, life: 1, text: { magnet: '🧲', shield: '🛡️', star: '⭐' }[e.kind] }); break;
-        case 'shieldHit': this.sound.play('shield'); this.shake = 0.4; break; case 'smash': this.sound.play('crash'); break;
+        case 'shieldHit': this.sound.play('shield'); this.shake = 0.4; break; case 'stumble': this.sound.play('crash'); this.shake = 0.5; break; case 'smash': this.sound.play('crash'); break;
         case 'over': this.sound.play('crash'); this.shake = 0.8; this._finish(false); break; case 'won': this._finish(true); break;
         default: break;
       }
     }
-    this.scoreEl.textContent = `${I.t('score')} ${I.num(Math.round(r.score))}`; this.canEl.textContent = `🌴 ${I.num(r.cans)}`; this.distEl.textContent = `🏃 ${I.num(Math.round(r.z))} ${I.t('m')}`;
+    this.scoreEl.textContent = `${I.t('score')} ${I.num(Math.round(r.score))}`; this.canEl.textContent = `🌴 ${I.num(r.cans)}`; this.distEl.textContent = `🏃 ${I.num(Math.round(r.z))} / ${I.num(r.env.len)} ${I.t('m')}`;
+    if (!r.easy) this.canEl.textContent += `  ${'❤️'.repeat(r.hearts)}${'🤍'.repeat(3 - r.hearts)}`;
     this.pwrEl.textContent = [r.magnet > 0 ? '🧲' : '', r.shield > 0 ? '🛡️' : '', r.starT > 0 ? '⭐' : ''].join(' ');
     this.pwrEl.parentElement.style.display = this.pwrEl.textContent.trim() ? 'flex' : 'none';
     for (const f of this.fx) f.t += dt; this.fx = this.fx.filter((f) => f.t < f.life);

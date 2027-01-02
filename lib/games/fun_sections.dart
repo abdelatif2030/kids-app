@@ -123,7 +123,7 @@ Widget _backButton(BuildContext context, String key) {
       width: 56,
       height: 56,
       decoration: BoxDecoration(shape: BoxShape.circle, color: const Color(0xFF7A4AD8), border: Border.all(color: Colors.white, width: 3)),
-      child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 32),
+      child: const Icon(Icons.arrow_back_rounded, textDirection: TextDirection.ltr, color: Colors.white, size: 32),
     ),
   );
 }

@@ -476,6 +476,6 @@ class _NavButton extends StatelessWidget {
         iconSize: 40,
         style: IconButton.styleFrom(backgroundColor: color, foregroundColor: Colors.white, minimumSize: const Size(72, 72)),
         onPressed: onPressed,
-        icon: Icon(icon),
+        icon: Icon(icon, textDirection: TextDirection.ltr),
       );
 }
