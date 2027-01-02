@@ -28,6 +28,7 @@ class _WebGameViewState extends State<WebGameView> {
   late final String _viewType = 'web-game-${widget.game.id}-${_viewCount++}';
   JSObject? _handle;
   JSObject? _root;
+  JSFunction? _stopCards;
   bool _disposed = false;
 
   JSObject get _doc => globalContext.getProperty<JSObject>('document'.toJS);
@@ -89,7 +90,7 @@ class _WebGameViewState extends State<WebGameView> {
   /// The same shared scripts a game's own page loads: one look for the corner buttons, and the menu pictures.
   /// Nothing waits for them: a game plays without them.
   void _addShared() {
-    for (final name in ['shared_controls', 'menubg']) {
+    for (final name in ['shared_controls', 'menubg', 'levelart']) {
       if (_doc.callMethod<JSObject?>('getElementById'.toJS, '$name-js'.toJS) != null) continue;
       final s = _doc.callMethod<JSObject>('createElement'.toJS, 'script'.toJS);
       s.setProperty('id'.toJS, '$name-js'.toJS);
@@ -102,6 +103,17 @@ class _WebGameViewState extends State<WebGameView> {
     final folder = widget.game.folder;
     if (!_postered.contains(folder) || !globalContext.has('rkMenuBg')) return;
     globalContext.callMethod<JSAny?>('rkMenuBg'.toJS, div, base.toJS, folder.toJS);
+  }
+
+  /// The level cards with pictures. A game's own page (phones) loads them itself; here the app must start them.
+  void _addLevelCards(String base) {
+    void start() {
+      if (_disposed || _stopCards != null || !globalContext.has('rkLevelArt')) return;
+      _stopCards = globalContext.callMethod<JSFunction?>('rkLevelArt'.toJS, widget.game.folder.toJS, base.toJS);
+    }
+
+    start();
+    if (_stopCards == null) _doc.callMethod<JSObject?>('getElementById'.toJS, 'levelart-js'.toJS)?.callMethod<JSAny?>('addEventListener'.toJS, 'load'.toJS, (() => start()).toJS);
   }
 
   void _addSkin() {
@@ -175,6 +187,7 @@ class _WebGameViewState extends State<WebGameView> {
     );
     _handle = api.callMethod<JSObject>('start'.toJS, div, config, post);
     _addMenuPicture(div, base);
+    _addLevelCards(base);
     // tell the screen as soon as the game has put its first button (its menu) on the page, so the loading poster goes away at once
     var ticks = 0;
     Timer.periodic(const Duration(milliseconds: 60), (t) {
@@ -195,6 +208,8 @@ class _WebGameViewState extends State<WebGameView> {
     _disposed = true;
     WebGameBridge.tryBack = null;
     globalContext.delete('rkExit'.toJS);
+    _stopCards?.callAsFunction();
+    _stopCards = null;
     final canvases = _canvases(); // taken before the game removes them
     _handle?.callMethod<JSAny?>('dispose'.toJS);
     canvases.forEach(_free);
