@@ -55,7 +55,7 @@
     var cards = document.querySelectorAll(cfg.cards), fresh = false, next = -1;
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
-      if (!/lock/.test(c.className) && !c.disabled) next = i;
+      if (!/\b(lock|off)\b/.test(c.className) && !c.disabled) next = i;
       if (c.querySelector('.rk-art')) {
         // the second language is written into the game's own label after the card appears: copy it over
         var from = cfg.name && c.querySelector(cfg.name), to = c.querySelector('.rk-name');
@@ -63,7 +63,7 @@
         continue;
       }
       fresh = true;
-      var said = c.textContent || '', locked = /lock/.test(c.className) || c.disabled;
+      var said = c.textContent || '', locked = /\b(lock|off)\b/.test(c.className) || c.disabled;
       var im = document.createElement('img');
       im.className = 'rk-art'; im.alt = ''; im.src = 'levels/' + i + '.webp';
       var face = document.createElement('span'); face.className = 'rk-face';

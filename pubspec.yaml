@@ -856,6 +856,7 @@ flutter:
     - assets/games/hop_world/voice/en/
     - assets/games/hop_world/voice/ar/
     - assets/games/hot_spring/
+    - assets/games/hot_spring/levels/
     - assets/games/hot_spring/art/
     - assets/games/hot_spring/voice/en/
     - assets/games/hot_spring/voice/ar/
