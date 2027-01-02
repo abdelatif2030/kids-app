@@ -54,6 +54,37 @@ function dotTexture() {
   return _dot;
 }
 
+/** The two ruts a truck leaves in the sand: a short ribbon behind each back wheel that scrolls along with it. */
+class Ruts {
+  constructor(scene, color, len = 70) {
+    this.len = len;
+    this.pos = new Float32Array(len * 4 * 3).fill(-50);
+    const idx = [];
+    for (let i = 0; i < len - 1; i++) {
+      for (const o of [0, 2]) { const k = i * 4 + o; idx.push(k, k + 4, k + 1, k + 1, k + 4, k + 5); }
+    }
+    this.g = new THREE.BufferGeometry();
+    this.g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+    this.g.setIndex(idx);
+    const mesh = new THREE.Mesh(this.g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide }));
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    this.last = null;
+  }
+  /** [x, z] is the truck, [h] its heading. A new piece every 0.9 m; a jump (restart) starts a fresh trail. */
+  add(x, z, h) {
+    const d = this.last ? Math.hypot(x - this.last[0], z - this.last[1]) : Infinity;
+    if (d < 0.9) return;
+    const rx = Math.cos(h), rz = -Math.sin(h), bx = x - Math.sin(h) * 1.5, bz = z - Math.cos(h) * 1.5;
+    const row = [];
+    for (const side of [-0.95, 0.95]) for (const w of [-0.24, 0.24]) row.push(bx + rx * (side + w), 0.05, bz + rz * (side + w));
+    if (d > 12) for (let i = 0; i < this.len; i++) this.pos.set(row, i * 12);
+    else { this.pos.copyWithin(0, 12); this.pos.set(row, (this.len - 1) * 12); }
+    this.last = [x, z];
+    this.g.attributes.position.needsUpdate = true;
+  }
+}
+
 class Puffs {
   constructor(scene, n, size, color) {
     this.n = n;
@@ -272,6 +303,7 @@ class Game {
     this.dust = new Puffs(s, this.quality.lite ? 220 : 420, 0.85, this.desert.look.track[0]);
     this.dust.pts.material.opacity = 0.42;
     this.sparks = new Puffs(s, 80, 0.16, 0xffc050);
+    this.ruts = this.race.riders.map(() => new Ruts(s, new THREE.Color(this.desert.look.track[1]).multiplyScalar(0.55), this.quality.lite ? 40 : 70));
     this.spray = new Puffs(s, this.quality.lite ? 160 : 320, 0.55, 0xe8f8ff);
     this.cam = null;
     this._minimapPath();
@@ -739,6 +771,7 @@ class Game {
       b.rider.rotation.z = r.crashT > 0 ? Math.sin(time * 9) * 0.6 : -r.lean * 0.3;
       b.flag?.wave(time, r.v);
       const spin = r.v * dt / 0.36;
+      this.ruts[k]?.add(r.x, r.z, r.h);
       b.front.rotation.x += spin;
       b.back.rotation.x += spin;
       b.flames.visible = r.boost > 0;

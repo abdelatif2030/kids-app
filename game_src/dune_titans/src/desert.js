@@ -112,14 +112,21 @@ export function buildDesert(renderer, scene, tr, round, { cx, cz, lite }) {
   }
   variants.forEach((g, n) => scatter(scene, g, rockMat, mesas[n], cells, false));
 
-  if (look.dunes) {
-    const dg = new THREE.SphereGeometry(1, 28, 10, 0, Math.PI * 2, 0, Math.PI / 2);
+  { // every leg has dunes on the horizon; the sand-sea leg has the tall ones
+    const dg = new THREE.SphereGeometry(1, 28, 12, 0, Math.PI * 2, 0, Math.PI / 2);
+    const dp = dg.attributes.position; // a wind-blown shape: a long soft back, a sharp crest and a short steep face
+    for (let k = 0; k < dp.count; k++) {
+      const x = dp.getX(k);
+      dp.setXYZ(k, x > 0 ? x * 0.55 : x * 1.25, Math.pow(Math.max(0, dp.getY(k)), 1.7), dp.getZ(k));
+    }
+    dg.computeVertexNormals();
+    const tall = look.dunes ? 1.7 : 0.8;
     const dunes = [];
-    for (let i = 0; i < tr.N; i += step * 2) {
+    for (let i = 0; i < tr.N; i += step * (look.dunes ? 2 : 4)) {
       for (const side of [-1, 1]) {
         const r = 22 + rnd(i, side) * 40;
         const p = pointAt(tr, i, side * (WALL + 30 + r + rnd(side, i) * 90));
-        if (clear(p.x, p.z, r)) dunes.push([p.x, -0.3, p.z, r, 4 + rnd(i, 2) * 10, r * 0.55, rnd(i, 4) * 6, 1]);
+        if (clear(p.x, p.z, r)) dunes.push([p.x, -0.3, p.z, r, (4 + rnd(i, 2) * 10) * tall, r * 0.55, rnd(i, 4) * 6, 1]);
       }
     }
     scatter(scene, dg, new THREE.MeshStandardMaterial({ color: look.sand[0], roughness: 1 }), dunes, cells, false);

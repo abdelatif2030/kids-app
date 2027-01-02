@@ -149,3 +149,7 @@ at 1366×1024 + portrait (the pano render OOMs headless here).
 **غير مؤكد (unverified):** real device/WebView, audio by ear,
 leg frames at 1366×1024 + portrait on this VM (OOM), a full leg
 driven to the finish line in the browser (sim covers race logic).
+
+## 2027-01-02 videos watched (third round)
+pLv1S2cKbGE (Dune Safari: tall wind-shaped dunes, tyre tracks left in the sand).
+Applied: dunes on every leg with a sharp crest (tall on the sand sea), two ruts behind every truck.

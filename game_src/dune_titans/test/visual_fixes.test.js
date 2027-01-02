@@ -12,9 +12,7 @@ test('desert race: every leg has its own look, drawn by the film pass, with no t
   assert.equal((looks.match(/flag: 0x/g) || []).length, 6);
 });
 
-test('rain race: the raindrops are small round dots of a fixed size, never big squares near the camera', () => {
+test('rain race: the rain is thin falling streaks, never big squares near the camera', () => {
   const s = src('../../rain_circuit/src/main.js');
-  const i = s.indexOf('this.rain = new THREE.Points');
-  const line = s.slice(i, s.indexOf('\n', i));
-  assert.ok(line.includes('sizeAttenuation: false') && line.includes('map: dotTexture()'), line);
+  assert.ok(s.includes('this.rain = new THREE.LineSegments') && !s.includes('this.rain = new THREE.Points'));
 });
