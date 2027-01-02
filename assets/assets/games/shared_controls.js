@@ -93,6 +93,24 @@
   }
   function snd(t) { return /🔇|🔕/.test(t) ? 'off' : 'on'; }
   var busy = false;
+  // No dragging a card up to reach its buttons (owner, 2027-01-02): a result, menu or shop card taller than the screen
+  // is shrunk until all of it shows. One far too long (below 58%) still scrolls, with the whole screen height.
+  function fitCards() {
+    var all = document.querySelectorAll('[class*="-dim"]>[class*="-card"],[class*="-dim"]>[class*="-panel"]');
+    for (var i = 0; i < all.length; i++) {
+      var c = all[i], room = window.innerHeight - 10, key = window.innerWidth + 'x' + window.innerHeight + ':' + c.scrollHeight;
+      if (!c.offsetHeight || c.rkFit === key) continue;
+      if (c.rkFit) { c.style.removeProperty('zoom'); c.style.removeProperty('max-height'); }
+      var tall = c.scrollHeight + c.offsetHeight - c.clientHeight;
+      if (c.scrollHeight > c.clientHeight + 3) {
+        var z = Math.min(1, room / tall);
+        if (z >= 0.58) { c.style.setProperty('zoom', String(Math.floor(z * 100) / 100)); c.style.setProperty('max-height', Math.floor(room / z) + 'px', 'important'); }
+        else c.style.setProperty('max-height', room + 'px', 'important');
+      }
+      c.rkFit = window.innerWidth + 'x' + window.innerHeight + ':' + c.scrollHeight;
+    }
+  }
+  window.addEventListener('resize', function () { setTimeout(ask, 60); });
   function scan() {
     if (busy) return; busy = true;
     var bs = document.querySelectorAll('button');
@@ -105,6 +123,11 @@
     exitCorner();
     backLeft();
     uncover();
+    fitCards();
+    // a card is up: the score pills behind it are put away, so the back button in the corner covers nothing
+    var up = !!document.querySelector('[class*="-dim"]>[class*="-card"]');
+    document.documentElement.classList.toggle('rk-carded', up);
+    if (up && !document.getElementById('rk-carded-css')) { var st = document.createElement('style'); st.id = 'rk-carded-css'; st.textContent = ['-hud','-top','-pill'].map(function (k) { return 'html.rk-carded [class*="' + k + '"]:not([class*="-dim"],[class*="-dim"] *){visibility:hidden!important}'; }).join('') + 'html.rk-carded [class*="-dim"],html.rk-carded [class*="-dim"] *{visibility:visible}'; document.head.appendChild(st); }
     busy = false;
   }
   // The way back is always at the top LEFT, in every game and both ways of holding the phone (owner, 2027-01-02). A game

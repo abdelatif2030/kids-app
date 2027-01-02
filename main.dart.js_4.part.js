@@ -1,7 +1,7 @@
 ((a,b)=>{a[b]=a[b]||{}})(self,"$__dart_deferred_initializers__")
 $__dart_deferred_initializers__.current=function(a,b,c,$){var C,A={ac1:function ac1(d,e){this.a=d
 this.b=e},
-cd2(d){var y
+cd4(d){var y
 A:{if("p_hello"===d){y=$.m().a==="ar"?"\u0645\u0631\u062d\u0628\u0627\u064b! \ud83d\udc4b":"Hello! \ud83d\udc4b"
 break A}if("p_miss"===d){y=$.m().a==="ar"?"\u0648\u062d\u0634\u062a\u0646\u064a!":"I miss you!"
 break A}if("p_love"===d){y=$.m().a==="ar"?"\u0628\u062d\u0628\u0643 \u2764":"I love you \u2764"
@@ -25,4 +25,4 @@ G(){return"CallFrom."+this.b}}
 var z=a.updateTypes([]);(function inheritance(){var y=a.inherit
 y(A.ac1,C.pT)})();(function constants(){B.eN=new A.ac1(0,"parent")
 B.kL=new A.ac1(1,"relative")})()};
-(a=>{a["MhZMHtDCd90fmfQx0i8+udfEF2s="]=a.current})($__dart_deferred_initializers__);
+(a=>{a["EXrmhBhnp6NiKG20Q9P8ncjGjrU="]=a.current})($__dart_deferred_initializers__);

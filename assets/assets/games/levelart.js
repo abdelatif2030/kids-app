@@ -1,10 +1,35 @@
 // Level cards with a picture of the level itself (photographed inside the game, assets/games/<game>/levels/<n>.webp).
 // The card becomes the picture: the number in a medal, a lock or the stars, and the name in both languages on it.
-// A game's index.html adds: <script src="../levelart.js" data-cards="<level buttons, in level order>" data-name="<the name inside one>">.
+// A game is listed in GAMES below. Its index.html adds <script src="../levelart.js" data-game="<folder>">; on the web the
+// app calls window.rkLevelArt(folder, baseUrl) itself and keeps the function it returns to stop when the game closes.
 (function () {
-  // settings sit on the tag itself: the site's security policy blocks inline scripts
-  var tag = document.currentScript, cfg = tag && tag.dataset.cards ? Object.assign({}, tag.dataset) : null;
-  if (!cfg) return;
+  // one table for both ways a game runs: its own page on phones, and inside the app's page on the web
+  var GAMES = {
+    alien_sky: {cards: '.as-lv', name: 'small', panel: '.as-card'},
+    archer_bridge: {cards: '.ab-lv', panel: '.ab-card'},
+    castaway_raft: {cards: '.cr-lv', panel: '.cr-card'},
+    chomp_maze: {cards: '.cm-lv', panel: '.cm-card'},
+    cloud_dash: {cards: '.cd-lv', panel: '.cd-card'},
+    coastal_drive: {cards: '.cd-level', name: 'span'},
+    frost_coil: {cards: '.fc-lvbtn', panel: '.fc-card'},
+    gem_quarry: {cards: '.gq-lv', name: '.gq-ln', panel: '.gq-card'},
+    hamster_warrior: {cards: '.hw-lv', panel: '.hw-card'},
+    hop_world: {cards: '.hw-lv', name: 'small', panel: '.hw-card'},
+    hot_spring: {cards: '.hs-lv', name: 'span', panel: '.hs-card'},
+    ice_dragon: {cards: '.id-lv', name: 'small', panel: '.id-card'},
+    marble_dozer: {cards: '.md-lv', panel: '.md-card'},
+    mud_trail: {cards: '.mt-lv', panel: '.mt-card'},
+    nile_boats: {cards: '.nb-lv', panel: '.nb-card'},
+    nile_roll: {cards: '.nr-lv', title: '1', panel: '.nr-card'},
+    rhino_summit: {cards: '.rs-lv', name: 'small', panel: '.rs-card'},
+    sky_ace: {cards: '.sa-lv', panel: '.sa-card'},
+    sky_jumper: {cards: '.sj-lv', panel: '.sj-card', free: '1'},
+    snow_train: {cards: '.st-lv', panel: '.st-card'},
+    space_store: {cards: '.ss-st', name: 'span', panel: '.ss-panel'},
+    squad_shooter: {cards: '.sq-lv', panel: '.sq-card'},
+    trick_or_treat: {cards: '.tt-lv', panel: '.tt-card'},
+    winter_camp: {cards: '.wc-place', name: 'span', panel: '.wc-card'},
+  };
   var css = document.createElement('style');
   css.textContent = [
     '.rk-lv{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:hidden;height:auto!important;aspect-ratio:auto!important;min-height:0!important;min-width:0!important;width:100%!important;border-radius:14px!important;border:3px solid #fff!important;background:#fff6dc!important;font-size:0!important;box-shadow:0 5px 0 rgba(0,0,0,.3),0 8px 14px rgba(0,0,0,.25)!important;opacity:1!important;filter:none!important}',
@@ -26,6 +51,10 @@
     '@media (orientation:landscape) and (max-height:520px){.rk-panel{width:calc(100vw - 142px)!important;max-width:none!important;max-height:98vh!important;padding:8px!important;gap:0!important;overflow-y:auto!important;justify-content:safe center!important}.rk-panel>.rk-hide{display:none!important}.rk-panel>button:not(.rk-lv){flex:none;min-height:36px!important;padding:4px!important;margin:4px 0 0!important}.rk-panel .rk-name{font-size:12px!important;line-height:1.15!important;padding:2px 1px!important}.rk-panel .rk-num{min-width:18px;height:18px;line-height:18px;font-size:11px;top:3px;right:3px}.rk-panel .rk-grid{gap:6px!important}.rk-panel .rk-stars{font-size:10px;top:3px;left:3px}.rk-panel .rk-lv{border-width:2px!important;border-radius:10px!important}}',
   ].join('');
   document.head.appendChild(css);
+
+  window.rkLevelArt = function (game, base) {
+  var cfg = GAMES[game];
+  if (!cfg) return function () {};
   var digits = function (n) { return document.documentElement.lang === 'en' || cfg.western ? String(n) : String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
   // the number is already in the corner
   var bare = function (html) { return html.replace(/(^|>)\s*[0-9٠-٩]+\.\s*/g, '$1'); };
@@ -67,7 +96,7 @@
       fresh = true;
       var said = c.textContent || '', locked = /\b(lock|off)\b/.test(c.className) || c.disabled;
       var im = document.createElement('img');
-      im.className = 'rk-art'; im.alt = ''; im.src = 'levels/' + i + '.webp';
+      im.className = 'rk-art'; im.alt = ''; im.src = (base || '') + 'levels/' + i + '.webp';
       var face = document.createElement('span'); face.className = 'rk-face';
       var num = document.createElement('span'); num.className = 'rk-num'; num.textContent = digits(i + 1);
       var stars = document.createElement('span'); stars.className = 'rk-stars';
@@ -95,6 +124,12 @@
     }
     layout();
   }
-  new MutationObserver(dress).observe(document.documentElement, { childList: true, subtree: true });
+  var watch = new MutationObserver(dress);
+  watch.observe(document.documentElement, { childList: true, subtree: true });
   dress();
+  return function () { watch.disconnect(); window.removeEventListener('resize', layout); };
+  };
+
+  var tag = document.currentScript; // settings sit on the tag itself: the site's security policy blocks inline scripts
+  if (tag && tag.dataset.game) window.rkLevelArt(tag.dataset.game, '');
 })();

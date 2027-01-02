@@ -6,7 +6,7 @@ w.fz(B.fV(x,x,x,x,D.DD,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bY,x,x,x,x,x,x,x,x,x,x
 Db:function Db(d,e,f){this.c=d
 this.d=e
 this.a=f},
-cBO(d){var x,w,v,u,t,s,r=B.ar(d.h(0,"i")),q=B.ar(d.h(0,"f")),p=B.ar(d.h(0,"c")),o=B.aa(d.h(0,"n"))
+cBQ(d){var x,w,v,u,t,s,r=B.ar(d.h(0,"i")),q=B.ar(d.h(0,"f")),p=B.ar(d.h(0,"c")),o=B.aa(d.h(0,"n"))
 if(o==null)o=""
 x=B.ar(d.h(0,"r"))
 w=J.p(d.h(0,"s"),"c")?F.f9:F.oL
@@ -42,27 +42,25 @@ aOt:function aOt(d){this.a=d},
 aOq:function aOq(d){this.a=d},
 aOr:function aOr(d){this.a=d},
 aOs:function aOs(d){this.a=d},
-ve(d,e,f,g,h){return new A.ac3(d,e,f,g)},
-Jc:function Jc(d,e){this.a=d
+vf(d,e,f,g,h){return new A.ac3(d,e,f,g)},
+Jd:function Jd(d,e){this.a=d
 this.b=e},
 ac3:function ac3(d,e,f,g){var _=this
 _.a=d
 _.b=e
 _.c=f
 _.d=g},
-c17:function c17(){},
-c18:function c18(){},
 c19:function c19(){},
-c1j:function c1j(){},
-c1k:function c1k(){},
+c1a:function c1a(){},
+c1b:function c1b(){},
 c1l:function c1l(){},
 c1m:function c1m(){},
 c1n:function c1n(){},
 c1o:function c1o(){},
 c1p:function c1p(){},
 c1q:function c1q(){},
-c1a:function c1a(){},
-c1b:function c1b(){},
+c1r:function c1r(){},
+c1s:function c1s(){},
 c1c:function c1c(){},
 c1d:function c1d(){},
 c1e:function c1e(){},
@@ -70,6 +68,8 @@ c1f:function c1f(){},
 c1g:function c1g(){},
 c1h:function c1h(){},
 c1i:function c1i(){},
+c1j:function c1j(){},
+c1k:function c1k(){},
 UZ(){var x=0,w=B.l(y.y),v,u
 var $async$UZ=B.h(function(d,e){if(d===1)return B.i(e,w)
 for(;;)switch(x){case 0:u=B
@@ -108,10 +108,10 @@ Sv(d,e,f){var x,w=this,v=d==null?w.y:d
 if(e)x=null
 else x=f==null?w.z:f
 return new A.pg(w.a,w.b,w.c,w.d,w.e,w.f,w.r,w.w,w.x,v,x)},
-bcG(d){return this.Sv(null,!1,d)},
-bcp(d){return this.Sv(d,!1,null)},
-bdx(d,e){return this.Sv(d,!1,e)},
-bcw(d){return this.Sv(null,d,null)},
+bcK(d){return this.Sv(null,!1,d)},
+bct(d){return this.Sv(d,!1,null)},
+bdB(d,e){return this.Sv(d,!1,e)},
+bcA(d){return this.Sv(null,d,null)},
 cv(){var x,w=this,v=B.C(y.w,y.b)
 v.j(0,"i",w.a)
 v.j(0,"f",w.b)
@@ -136,7 +136,7 @@ s=u.a
 if(s!=null&&t===u.d){v=s
 x=1
 break}u.d=t
-v=u.a=B.uR(t,"family_outbox",A.cOF(),y.r)
+v=u.a=B.uS(t,"family_outbox",A.cOH(),y.r)
 x=1
 break
 case 1:return B.j(v,w)}})
@@ -157,8 +157,8 @@ return B.c(s.bk("String","family_outbox",D.a1.bL(r,null)),$async$o4)
 case 3:v.a3()
 return B.j(null,w)}})
 return B.k($async$o4,w)},
-V4(d,e,f){return this.bmk(d,e,f)},
-bmk(d,e,f){var x=0,w=B.l(y.f),v,u=this,t,s,r,q
+V4(d,e,f){return this.bmo(d,e,f)},
+bmo(d,e,f){var x=0,w=B.l(y.f),v,u=this,t,s,r,q
 var $async$V4=B.h(function(g,h){if(g===1)return B.i(h,w)
 for(;;)switch(x){case 0:r=B.a([],y.g)
 q=J
@@ -175,11 +175,11 @@ x=1
 break
 case 1:return B.j(v,w)}})
 return B.k($async$V4,w)},
-K1(d,e,f,g,h,i,j){return this.bfY(d,e,f,g,h,i,j)},
-bfY(d,e,f,g,h,i,j){var x=0,w=B.l(y.r),v,u=this,t,s,r,q,p,o,n,m,l
+K1(d,e,f,g,h,i,j){return this.bg1(d,e,f,g,h,i,j)},
+bg1(d,e,f,g,h,i,j){var x=0,w=B.l(y.r),v,u=this,t,s,r,q,p,o,n,m,l
 var $async$K1=B.h(function(k,a0){if(k===1)return B.i(a0,w)
 for(;;)switch(x){case 0:if(i==="voice")throw B.t(C.aq4)
-t=E.cdn(i,d)
+t=E.cdp(i,d)
 if(t!=null)throw B.t(E.oW(t,!1))
 x=3
 return B.c(u.tG(),$async$K1)
@@ -200,8 +200,8 @@ x=1
 break
 case 1:return B.j(v,w)}})
 return B.k($async$K1,w)},
-JT(d){return this.bfd(d)},
-bfd(d){var x=0,w=B.l(y.v),v=this,u
+JT(d){return this.bfh(d)},
+bfh(d){var x=0,w=B.l(y.v),v=this,u
 var $async$JT=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:u=J
 x=2
@@ -211,8 +211,8 @@ x=3
 return B.c(v.o4(),$async$JT)
 case 3:return B.j(null,w)}})
 return B.k($async$JT,w)},
-LL(d){return this.bor(d)},
-bor(d){var x=0,w=B.l(y.v),v,u=this,t,s,r
+LL(d){return this.bov(d)},
+bov(d){var x=0,w=B.l(y.v),v,u=this,t,s,r
 var $async$LL=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:x=3
 return B.c(u.tG(),$async$LL)
@@ -220,13 +220,13 @@ case 3:t=f
 s=J.d9(t)
 r=s.lK(t,new A.aOu(d))
 if(r<0){x=1
-break}s.j(t,r,s.h(t,r).bcw(!0))
+break}s.j(t,r,s.h(t,r).bcA(!0))
 x=4
 return B.c(u.o4(),$async$LL)
 case 4:case 1:return B.j(v,w)}})
 return B.k($async$LL,w)},
-LF(d){return this.bnY(d)},
-bnY(d){var x=0,w=B.l(y.v),v=this,u
+LF(d){return this.bo1(d)},
+bo1(d){var x=0,w=B.l(y.v),v=this,u
 var $async$LF=B.h(function(e,f){if(e===1)return B.i(f,w)
 for(;;)switch(x){case 0:u=J
 x=2
@@ -237,8 +237,8 @@ return B.c(v.o4(),$async$LF)
 case 3:return B.j(null,w)}})
 return B.k($async$LF,w)},
 oL(d){var x=null
-return this.bgK(d)},
-bgK(a5){var x=0,w=B.l(y.e),v,u=2,t=[],s=[],r=this,q,p,o,n,m,l,k,j,i,h,g,f,e,d,a0,a1,a2,a3,a4
+return this.bgO(d)},
+bgO(a5){var x=0,w=B.l(y.e),v,u=2,t=[],s=[],r=this,q,p,o,n,m,l,k,j,i,h,g,f,e,d,a0,a1,a2,a3,a4
 var $async$oL=B.h(function(a6,a7){if(a6===1){t.push(a7)
 x=u}for(;;)switch(x){case 0:a3=null
 if(r.b){v=0
@@ -257,11 +257,11 @@ h=0
 case 7:if(!(h<j.length)){x=9
 break}n=j[h]
 if(n.z!=null){x=8
-break}m=J.c86(p,new A.aOq(n))
+break}m=J.c88(p,new A.aOq(n))
 if(m<0){x=8
 break}x=o-n.x>6048e5?10:11
 break
-case 10:J.dr(p,m,n.bcG("too old"))
+case 10:J.dr(p,m,n.bcK("too old"))
 x=12
 return B.c(r.o4(),$async$oL)
 case 12:x=8
@@ -287,16 +287,16 @@ g=B.ac(a4)
 x=g instanceof E.jt?19:21
 break
 case 19:l=g
-k=J.c86(p,new A.aOs(n))
+k=J.c88(p,new A.aOs(n))
 if(k<0){x=8
 break}x=l.b?22:23
 break
-case 22:J.dr(p,k,J.L(p,k).bcp(J.L(p,k).y+1))
+case 22:J.dr(p,k,J.L(p,k).bct(J.L(p,k).y+1))
 x=24
 return B.c(r.o4(),$async$oL)
 case 24:x=9
 break
-case 23:J.dr(p,k,J.L(p,k).bdx(J.L(p,k).y+1,l.a))
+case 23:J.dr(p,k,J.L(p,k).bdB(J.L(p,k).y+1,l.a))
 x=25
 return B.c(r.o4(),$async$oL)
 case 25:x=20
@@ -323,7 +323,7 @@ break
 case 1:return B.j(v,w)
 case 2:return B.i(t.at(-1),w)}})
 return B.k($async$oL,w)}}
-A.Jc.prototype={
+A.Jd.prototype={
 G(){return"Availability."+this.b}}
 A.ac3.prototype={}
 var z=a.updateTypes(["G(pg)","pg(an<o,@>)"])
@@ -345,80 +345,80 @@ $S:z+0}
 A.aOs.prototype={
 $1(d){return d.a===this.a.a},
 $S:z+0}
-A.c17.prototype={
+A.c19.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a\u0629":"Learning games"},
 $S:1}
-A.c18.prototype={
+A.c1a.prototype={
 $0(){return $.m().a==="ar"?"\u062a\u0639\u0645\u0644 \u0628\u0644\u0627 \u0625\u0646\u062a\u0631\u0646\u062a: \u0643\u0644 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0648\u0627\u0644\u0635\u0648\u0631 \u062f\u0627\u062e\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u0627\u0644\u0646\u062a\u0627\u0626\u062c \u062a\u064f\u062d\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632.":"Work without internet: all content and pictures are in the app and results are saved on the device."},
 $S:1}
-A.c19.prototype={
+A.c1b.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u062d\u0631\u0648\u0641 \u0648\u0627\u0644\u0643\u0644\u0645\u0627\u062a":"Letters and words"},
 $S:1}
-A.c1j.prototype={
+A.c1l.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u062f\u0631\u0648\u0633 \u0648\u0627\u0644\u0635\u0648\u0631 \u062a\u0639\u0645\u0644 \u0628\u0644\u0627 \u0625\u0646\u062a\u0631\u0646\u062a. \u0627\u0644\u0623\u0635\u0648\u0627\u062a \u062a\u0633\u062c\u064a\u0644\u0627\u062a\u060c \u0648\u0623\u064a \u0633\u0637\u0631 \u0644\u0645 \u064a\u064f\u0633\u062c\u064e\u0651\u0644 \u0628\u0639\u062f \u064a\u0628\u0642\u0649 \u0645\u0643\u062a\u0648\u0628\u0627\u064b \u0641\u0642\u0637.":"Lessons and pictures work offline. Sounds are recordings; a line with no recording yet stays written only."},
 $S:1}
-A.c1k.prototype={
+A.c1m.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0642\u0635\u0635":"Stories"},
 $S:1}
-A.c1l.prototype={
+A.c1n.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0642\u0635\u0635 \u0645\u0643\u062a\u0648\u0628\u0629 \u062f\u0627\u062e\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u062a\u064f\u0642\u0631\u0623 \u0645\u0646 \u0627\u0644\u0634\u0627\u0634\u0629 \u062d\u062a\u0649 \u064a\u064f\u0633\u062c\u064e\u0651\u0644 \u0635\u0648\u062a\u0647\u0627\u061b \u0623\u0635\u0648\u0627\u062a \u0627\u0644\u0637\u0628\u064a\u0639\u0629 \u062f\u0627\u062e\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0623\u064a\u0636\u0627\u064b.":"Stories are inside the app and read on the screen until they are recorded; the nature sounds are bundled too."},
 $S:1}
-A.c1m.prototype={
+A.c1o.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0633\u062a\u0648\u062f\u064a\u0648 \u0627\u0644\u0625\u0628\u062f\u0627\u0639 \u0648\u0627\u0644\u0645\u0639\u0631\u0636":"Creative studio and gallery"},
 $S:1}
-A.c1n.prototype={
+A.c1p.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0631\u0633\u0645 \u0648\u0628\u0646\u0627\u0621 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0648\u0627\u0644\u0642\u0635\u0635 \u0628\u0627\u0644\u0635\u0648\u0631 \u062a\u064f\u062d\u0641\u0638 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632 \u0641\u0642\u0637.":"Drawing, word building and picture stories are saved on this device only."},
 $S:1}
-A.c1o.prototype={
+A.c1q.prototype={
 $0(){return $.m().a==="ar"?"\u0644\u0648\u062d\u0629 \u0627\u0644\u0623\u0647\u0644 \u0648\u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631":"Parent area and reports"},
 $S:1}
-A.c1p.prototype={
+A.c1r.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0648\u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631 \u0648\u0627\u0644\u0623\u0648\u0631\u0627\u0642 \u0627\u0644\u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629 \u062a\u0639\u0645\u0644 \u0628\u0644\u0627 \u0625\u0646\u062a\u0631\u0646\u062a (\u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0646\u0641\u0633\u0647\u0627 \u062a\u0639\u062a\u0645\u062f \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643).":"Settings, reports and printables work offline (printing itself depends on your device)."},
 $S:1}
-A.c1q.prototype={
+A.c1s.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a":"Videos"},
 $S:1}
-A.c1a.prototype={
+A.c1c.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0648\u0627\u0644\u0635\u0648\u0631 \u0627\u0644\u0645\u0635\u063a\u0651\u0631\u0629 \u062a\u0623\u062a\u064a \u0645\u0646 \u064a\u0648\u062a\u064a\u0648\u0628 \u0648\u062a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a.":"Videos and thumbnails come from YouTube and need internet."},
 $S:1}
-A.c1b.prototype={
+A.c1d.prototype={
 $0(){return $.m().a==="ar"?"\u0645\u062d\u0627\u062f\u062b\u0629 \u0627\u0644\u0639\u0627\u0626\u0644\u0629":"Family chat"},
 $S:1}
-A.c1c.prototype={
+A.c1e.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0648\u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0635\u0648\u062a\u064a\u0629 \u062a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a. \u0644\u0645 \u0646\u062a\u062d\u0642\u0642 \u0645\u0645\u0627 \u064a\u062d\u062f\u062b \u0644\u0631\u0633\u0627\u0644\u0629 \u0623\u064f\u0631\u0633\u0644\u062a \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644\u060c \u0641\u062a\u0623\u0643\u062f \u0623\u0646\u0647\u0627 \u0638\u0647\u0631\u062a \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062a\u0645\u0627\u062f \u0639\u0644\u064a\u0647\u0627.":"Messages and voice messages need internet. We have not verified what happens to a message sent while offline, so check that it appears before relying on it."},
 $S:1}
-A.c1d.prototype={
+A.c1f.prototype={
 $0(){return $.m().a==="ar"?"\u0645\u0643\u0627\u0644\u0645\u0627\u062a \u0627\u0644\u0635\u0648\u062a \u0648\u0627\u0644\u0641\u064a\u062f\u064a\u0648":"Voice and video calls"},
 $S:1}
-A.c1e.prototype={
+A.c1g.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0627\u062a \u062a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a \u0639\u0646\u062f \u0627\u0644\u0637\u0631\u0641\u064a\u0646. \u0628\u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u0644\u0646 \u062a\u0628\u062f\u0623 \u0645\u0643\u0627\u0644\u0645\u0629.":"Calls need internet on both sides. Without a connection a call will not start."},
 $S:1}
-A.c1f.prototype={
+A.c1h.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0645\u0639\u0644\u0645\u0648\u0646 \u0648\u0627\u0644\u062d\u062c\u0648\u0632\u0627\u062a":"Teachers and bookings"},
 $S:1}
-A.c1g.prototype={
+A.c1i.prototype={
 $0(){return $.m().a==="ar"?"\u062a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a \u0648\u062d\u0633\u0627\u0628\u0627\u064b.":"Needs internet and an account."},
 $S:1}
-A.c1h.prototype={
+A.c1j.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0646\u0633\u062e\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062a\u0635\u0641\u062d \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644":"Web version without a connection"},
 $S:1}
-A.c1i.prototype={
+A.c1k.prototype={
 $0(){return $.m().a==="ar"?"\u0644\u0645 \u0646\u062a\u062d\u0642\u0642 \u0645\u0646 \u0639\u0645\u0644 \u0635\u0641\u062d\u0629 \u0627\u0644\u0648\u064a\u0628 \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u0628\u0639\u062f \u062a\u062d\u0645\u064a\u0644\u0647\u0627.":"We have not verified that the web page works offline after loading."},
 $S:1};(function installTearOffs(){var x=a._static_1
-x(A,"cOF","cBO",1)})();(function inheritance(){var x=a.inherit,w=a.inheritMany
+x(A,"cOH","cBQ",1)})();(function inheritance(){var x=a.inherit,w=a.inheritMany
 x(A.Db,B.R)
 w(B.O,[A.pg,A.ac3])
 x(A.aen,B.k8)
 w(B.jp,[A.aOp,A.aOu,A.aOt,A.aOq,A.aOr,A.aOs])
-x(A.Jc,B.pT)
-w(B.lg,[A.c17,A.c18,A.c19,A.c1j,A.c1k,A.c1l,A.c1m,A.c1n,A.c1o,A.c1p,A.c1q,A.c1a,A.c1b,A.c1c,A.c1d,A.c1e,A.c1f,A.c1g,A.c1h,A.c1i])})()
+x(A.Jd,B.pT)
+w(B.lg,[A.c19,A.c1a,A.c1b,A.c1l,A.c1m,A.c1n,A.c1o,A.c1p,A.c1q,A.c1r,A.c1s,A.c1c,A.c1d,A.c1e,A.c1f,A.c1g,A.c1h,A.c1i,A.c1j,A.c1k])})()
 B.ni(b.typeUniverse,JSON.parse('{"Db":{"R":[],"e":[]},"aen":{"ax":[]}}'))
 var y=(function rtii(){var x=B.a1
-return{k:x("x<an<o,@>>"),g:x("x<pg>"),f:x("E<pg>"),y:x("an<o,@>"),r:x("pg"),w:x("o"),q:x("uL"),b:x("@"),e:x("v"),v:x("~")}})();(function constants(){var x=a.makeConstList
-C.wY=new A.Jc(0,"offline")
-C.FJ=new A.Jc(1,"partial")
-C.py=new A.Jc(2,"online")
-C.a9d=new A.Jc(3,"unverified")
+return{k:x("x<an<o,@>>"),g:x("x<pg>"),f:x("E<pg>"),y:x("an<o,@>"),r:x("pg"),w:x("o"),q:x("uM"),b:x("@"),e:x("v"),v:x("~")}})();(function constants(){var x=a.makeConstList
+C.wY=new A.Jd(0,"offline")
+C.FJ=new A.Jd(1,"partial")
+C.py=new A.Jd(2,"online")
+C.a9d=new A.Jd(3,"unverified")
 C.IE=new B.CM(2,"active")
 C.Jx=new B.a8(16,12,16,12)
 C.aq4=new E.jt("voice messages are not queued",!1)
@@ -426,6 +426,6 @@ C.aq5=new E.jt("too many messages are waiting",!1)
 C.L1=new B.a9(983339,"MaterialIcons",!1)
 C.SA=x([],y.g)
 C.a55=new B.F(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
-x($,"cRR","BZ",()=>new A.aen($.ad()))
-x($,"cXQ","cez",()=>B.a([A.ve("games",new A.c17(),C.wY,new A.c18(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.ve("letters",new A.c19(),C.FJ,new A.c1j(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.ve("stories",new A.c1k(),C.FJ,new A.c1l(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.ve("studio",new A.c1m(),C.wY,new A.c1n(),"lib/studio: FamilyGallery in shared_preferences"),A.ve("parent",new A.c1o(),C.wY,new A.c1p(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.ve("videos",new A.c1q(),C.py,new A.c1a(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.ve("chat",new A.c1b(),C.py,new A.c1c(),"lib/family/firebase_family_repository.dart (Firestore)"),A.ve("calls",new A.c1d(),C.py,new A.c1e(),"lib/family/call_*: WebRTC + Firestore signalling"),A.ve("teachers",new A.c1f(),C.py,new A.c1g(),"lib/teachers_*, firebase_repository.dart"),A.ve("web",new A.c1h(),C.a9d,new A.c1i(),"No service worker offline test performed")],B.a1("x<ac3>")))})()};
-(a=>{a["f7/V5oPujNBW60b1YQf460/uE4Q="]=a.current})($__dart_deferred_initializers__);
+x($,"cRT","BZ",()=>new A.aen($.ad()))
+x($,"cXS","ceB",()=>B.a([A.vf("games",new A.c19(),C.wY,new A.c1a(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.vf("letters",new A.c1b(),C.FJ,new A.c1l(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.vf("stories",new A.c1m(),C.FJ,new A.c1n(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.vf("studio",new A.c1o(),C.wY,new A.c1p(),"lib/studio: FamilyGallery in shared_preferences"),A.vf("parent",new A.c1q(),C.wY,new A.c1r(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.vf("videos",new A.c1s(),C.py,new A.c1c(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.vf("chat",new A.c1d(),C.py,new A.c1e(),"lib/family/firebase_family_repository.dart (Firestore)"),A.vf("calls",new A.c1f(),C.py,new A.c1g(),"lib/family/call_*: WebRTC + Firestore signalling"),A.vf("teachers",new A.c1h(),C.py,new A.c1i(),"lib/teachers_*, firebase_repository.dart"),A.vf("web",new A.c1j(),C.a9d,new A.c1k(),"No service worker offline test performed")],B.a1("x<ac3>")))})()};
+(a=>{a["5NkyetWcyycVHYFapJMrF26ww6w="]=a.current})($__dart_deferred_initializers__);
