@@ -9,6 +9,7 @@ import { loadArt } from '../../cozy_kit/art.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { calmShake } from '../../cozy_kit/motion.js';
+import { makeFortView } from './view3d.js';
 
 const VIKING_CLIPS = { trick: 3, nitro: 2, charge: 2, win: 2, lose: 2, count: 1 };
 
@@ -66,6 +67,7 @@ class Game {
     document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('vs-style')) document.head.append(h('style', { id: 'vs-style' }, css('vs', '#4a8ac8', '#244a80', '#ffd23a') + `
 .vs-root{background:#79c6ee}
+.vs-gl,.vs-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .vs-queue{position:absolute;left:calc(var(--u)*2);bottom:max(calc(var(--u)*2),env(safe-area-inset-bottom));display:flex;gap:calc(var(--u)*1);direction:ltr;pointer-events:none}
 .vs-gob{background:linear-gradient(180deg,#9a52e0,#5a2aa0)!important;border:calc(var(--u)*.5) solid #fff!important;font-size:calc(var(--u)*7)!important;padding:calc(var(--u)*.4) calc(var(--u)*4)!important;border-radius:999px!important;color:#fff;font-weight:900}
 .vs-intro{position:absolute;left:50%;top:34%;transform:translate(-50%,-50%);white-space:nowrap;max-width:92%;font-size:calc(var(--u)*7);font-weight:900;color:#fff;background:rgba(20,70,110,.88);border:calc(var(--u)*.5) solid #ffd23a;border-radius:999px;padding:calc(var(--u)*1.2) calc(var(--u)*5);pointer-events:none;animation:vsintro 2.2s ease forwards}
@@ -89,6 +91,13 @@ class Game {
     this.cv = h('canvas');
     this.root.append(this.cv);
     this.g = this.cv.getContext('2d');
+    // 3D fort over the painted sky, with a see-through canvas on top for aim dots, sparks and numbers; flat drawing if there is no WebGL
+    this.view = null;
+    try {
+      this.view = makeFortView(() => ART);
+      this.fx = h('canvas', { class: 'vs-fx' });
+      this.root.append(this.view.canvas, this.fx);
+    } catch (_) { this.view = null; }
     this.layer = h('div', { class: 'vs-layer' });
     this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.parts = []; this.floats = []; this.shake = 0;
@@ -109,6 +118,7 @@ class Game {
     this.cw = r.width || window.innerWidth; this.ch = r.height || window.innerHeight;
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
+    if (this.view) { this.fx.width = this.cv.width; this.fx.height = this.cv.height; this.view.resize(this.cw, this.ch, this.dpr); }
     this.u = Math.min(this.cw, this.ch) / 100;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
     const portrait = this.ch > this.cw * 1.1;
@@ -429,8 +439,9 @@ class Game {
     if (tp) for (let i = 0; i < 14; i++) { const wx = i * 5.3 + (i % 3) * 0.7; const px = (((wx - cam * 0.7) % 74) + 74) % 74 - 6; const th = (2.6 + (i % 4) * 0.5) * s; const tw = th * tp.naturalWidth / tp.naturalHeight; g.drawImage(tp, px * s - tw / 2, this.gy - th * 0.92, tw, th); }
     const sh = this.shake > 0 ? (Math.random() - 0.5) * this.shake * 10 : 0;
     g.save(); g.translate(sh, sh * 0.6);
-    // ground
     const gy = this.gy;
+    if (this.view) { g.restore(); this._draw3d(look, W, H, s, cam, sh); return; }
+    // ground
     g.fillStyle = look.ground; g.fillRect(-20, gy, W + 40, H - gy + 20);
     g.fillStyle = look.groundTop; g.fillRect(-20, gy, W + 40, s * 0.35);
     if (look.dress !== 'none') this._dress(g, look.dress, W, s, cam); // Sweep C themed silhouette behind the fort
@@ -459,13 +470,32 @@ class Game {
       this._aim(g);
       this._sling(g, false);
       this._showHow(g);
-      for (const p of this.parts) this._part(g, p);
-      if (this.booms) for (const o of this.booms) { g.strokeStyle = `rgba(255,200,80,${1 - o.t * 2})`; g.lineWidth = s * 0.3; g.beginPath(); g.arc(this._sx(o.x), this._sy(o.y), o.r * s * Math.min(1, o.t * 4), 0, 6.3); g.stroke(); }
-      g.textAlign = 'center'; g.font = `900 ${Math.max(14, s * 0.9)}px Tajawal, system-ui`;
-      for (const f of this.floats) { g.globalAlpha = 1 - f.t / 1.2; g.fillStyle = '#ffd23a'; g.strokeStyle = 'rgba(70,40,0,.9)'; g.lineWidth = s * 0.14; const tx = this._sx(f.x); const ty = this._sy(f.y) - f.t * s * 1.6; g.strokeText(f.text, tx, ty); g.fillText(f.text, tx, ty); }
-      g.globalAlpha = 1;
+      this._fxMarks(g, s);
     } else { this._sling(g, true); this._sling(g, false); this._viking(g, ANCHOR.x + 8, 0.5, 0.6, 'axe', 0, 1); }
     g.restore();
+  }
+
+  _draw3d(look, W, H, s, cam, sh) {
+    const g = this.g; const b = this.b && this.mode === 'play' ? this.b : null;
+    g.fillStyle = look.groundTop; g.fillRect(0, this.gy, W, H - this.gy);
+    if (look.dress !== 'none') this._dress(g, look.dress, W, s, cam);
+    this.view.draw({ w: W, h: H, s, camX: cam, gy: this.gy, shake: sh, level: this.li || 0, look, battle: b, pull: b && this.drag && b.state === 'aim' ? this._clampPull(this.drag) : null, clock: this.clock });
+    const f = this.fx.getContext('2d'); f.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); f.clearRect(0, 0, W, H);
+    if (!b) return;
+    f.save(); f.translate(sh, sh * 0.6);
+    this._aim(f);
+    this._showHow(f);
+    for (const o of b.world.bodies) if (o.kind === 'goblin' && o.tag === 'boss') { const r = o.r * s; const hp = Math.max(0, o.hp) / o.maxHp; const x = this._sx(o.x); const y = this._sy(o.y) - r * 2.5; f.fillStyle = 'rgba(0,0,0,.5)'; f.fillRect(x - r * 0.9, y, r * 1.8, s * 0.22); f.fillStyle = hp > 0.5 ? '#5af08a' : '#f0a02a'; f.fillRect(x - r * 0.9, y, r * 1.8 * hp, s * 0.22); }
+    this._fxMarks(f, s);
+    f.restore();
+  }
+
+  _fxMarks(g, s) {
+    for (const p of this.parts) this._part(g, p);
+    if (this.booms) for (const o of this.booms) { g.strokeStyle = `rgba(255,200,80,${1 - o.t * 2})`; g.lineWidth = s * 0.3; g.beginPath(); g.arc(this._sx(o.x), this._sy(o.y), o.r * s * Math.min(1, o.t * 4), 0, 6.3); g.stroke(); }
+    g.textAlign = 'center'; g.font = `900 ${Math.max(14, s * 0.9)}px Tajawal, system-ui`;
+    for (const f of this.floats) { g.globalAlpha = 1 - f.t / 1.2; g.fillStyle = '#ffd23a'; g.strokeStyle = 'rgba(70,40,0,.9)'; g.lineWidth = s * 0.14; const tx = this._sx(f.x); const ty = this._sy(f.y) - f.t * s * 1.6; g.strokeText(f.text, tx, ty); g.fillText(f.text, tx, ty); }
+    g.globalAlpha = 1;
   }
 
   _cloud(g, x, y, r) { g.beginPath(); g.arc(x, y, r, 0, 6.3); g.arc(x + r * 1.1, y - r * 0.3, r * 1.2, 0, 6.3); g.arc(x + r * 2.3, y, r, 0, 6.3); g.rect(x, y, r * 2.3, r); g.fill(); }
@@ -633,7 +663,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); this.view?.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); this.root.remove(); }
 }
 
 void GOBLINS;
