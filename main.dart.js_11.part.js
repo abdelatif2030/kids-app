@@ -6,7 +6,7 @@ w.fz(B.fV(x,x,x,x,D.DD,D.M,x,B.d(e,x,x,x,x,x,x,x,x,x),x,D.bY,x,x,x,x,x,x,x,x,x,x
 Db:function Db(d,e,f){this.c=d
 this.d=e
 this.a=f},
-cBK(d){var x,w,v,u,t,s,r=B.ar(d.h(0,"i")),q=B.ar(d.h(0,"f")),p=B.ar(d.h(0,"c")),o=B.aa(d.h(0,"n"))
+cBL(d){var x,w,v,u,t,s,r=B.ar(d.h(0,"i")),q=B.ar(d.h(0,"f")),p=B.ar(d.h(0,"c")),o=B.aa(d.h(0,"n"))
 if(o==null)o=""
 x=B.ar(d.h(0,"r"))
 w=J.p(d.h(0,"s"),"c")?F.f9:F.oL
@@ -50,10 +50,9 @@ _.a=d
 _.b=e
 _.c=f
 _.d=g},
-c13:function c13(){},
 c14:function c14(){},
 c15:function c15(){},
-c1f:function c1f(){},
+c16:function c16(){},
 c1g:function c1g(){},
 c1h:function c1h(){},
 c1i:function c1i(){},
@@ -61,7 +60,7 @@ c1j:function c1j(){},
 c1k:function c1k(){},
 c1l:function c1l(){},
 c1m:function c1m(){},
-c16:function c16(){},
+c1n:function c1n(){},
 c17:function c17(){},
 c18:function c18(){},
 c19:function c19(){},
@@ -70,26 +69,27 @@ c1b:function c1b(){},
 c1c:function c1c(){},
 c1d:function c1d(){},
 c1e:function c1e(){},
-UY(){var x=0,w=B.l(y.y),v,u
-var $async$UY=B.h(function(d,e){if(d===1)return B.i(e,w)
+c1f:function c1f(){},
+UZ(){var x=0,w=B.l(y.y),v,u
+var $async$UZ=B.h(function(d,e){if(d===1)return B.i(e,w)
 for(;;)switch(x){case 0:u=B
 x=3
-return B.c(B.aM(),$async$UY)
+return B.c(B.aM(),$async$UZ)
 case 3:v=u.oq(e,"family_prefs")
 x=1
 break
 case 1:return B.j(v,w)}})
-return B.k($async$UY,w)},
-V1(){var x=0,w=B.l(y.y),v,u
-var $async$V1=B.h(function(d,e){if(d===1)return B.i(e,w)
+return B.k($async$UZ,w)},
+V2(){var x=0,w=B.l(y.y),v,u
+var $async$V2=B.h(function(d,e){if(d===1)return B.i(e,w)
 for(;;)switch(x){case 0:u=B
 x=3
-return B.c(B.aM(),$async$V1)
+return B.c(B.aM(),$async$V2)
 case 3:v=u.oq(e,"family_seen")
 x=1
 break
 case 1:return B.j(v,w)}})
-return B.k($async$V1,w)}},C,E,F,G
+return B.k($async$V2,w)}},C,E,F,G
 J=c[1]
 B=c[0]
 D=c[2]
@@ -136,7 +136,7 @@ s=u.a
 if(s!=null&&t===u.d){v=s
 x=1
 break}u.d=t
-v=u.a=B.uR(t,"family_outbox",A.cOB(),y.r)
+v=u.a=B.uR(t,"family_outbox",A.cOC(),y.r)
 x=1
 break
 case 1:return B.j(v,w)}})
@@ -157,13 +157,13 @@ return B.c(s.bk("String","family_outbox",D.a1.bL(r,null)),$async$o4)
 case 3:v.a3()
 return B.j(null,w)}})
 return B.k($async$o4,w)},
-V3(d,e,f){return this.bmk(d,e,f)},
+V4(d,e,f){return this.bmk(d,e,f)},
 bmk(d,e,f){var x=0,w=B.l(y.f),v,u=this,t,s,r,q
-var $async$V3=B.h(function(g,h){if(g===1)return B.i(h,w)
+var $async$V4=B.h(function(g,h){if(g===1)return B.i(h,w)
 for(;;)switch(x){case 0:r=B.a([],y.g)
 q=J
 x=3
-return B.c(u.tF(),$async$V3)
+return B.c(u.tF(),$async$V4)
 case 3:t=q.ao(h)
 case 4:if(!t.q()){x=5
 break}s=t.gE()
@@ -174,12 +174,12 @@ case 5:v=r
 x=1
 break
 case 1:return B.j(v,w)}})
-return B.k($async$V3,w)},
+return B.k($async$V4,w)},
 K1(d,e,f,g,h,i,j){return this.bfY(d,e,f,g,h,i,j)},
 bfY(d,e,f,g,h,i,j){var x=0,w=B.l(y.r),v,u=this,t,s,r,q,p,o,n,m,l
 var $async$K1=B.h(function(k,a0){if(k===1)return B.i(a0,w)
 for(;;)switch(x){case 0:if(i==="voice")throw B.t(C.aq4)
-t=E.cdj(i,d)
+t=E.cdk(i,d)
 if(t!=null)throw B.t(E.oW(t,!1))
 x=3
 return B.c(u.tF(),$async$K1)
@@ -257,7 +257,7 @@ h=0
 case 7:if(!(h<j.length)){x=9
 break}n=j[h]
 if(n.z!=null){x=8
-break}m=J.c82(p,new A.aOo(n))
+break}m=J.c83(p,new A.aOo(n))
 if(m<0){x=8
 break}x=o-n.x>6048e5?10:11
 break
@@ -287,7 +287,7 @@ g=B.ac(a4)
 x=g instanceof E.jt?19:21
 break
 case 19:l=g
-k=J.c82(p,new A.aOq(n))
+k=J.c83(p,new A.aOq(n))
 if(k<0){x=8
 break}x=l.b?22:23
 break
@@ -345,73 +345,73 @@ $S:z+0}
 A.aOq.prototype={
 $1(d){return d.a===this.a.a},
 $S:z+0}
-A.c13.prototype={
+A.c14.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0623\u0644\u0639\u0627\u0628 \u0627\u0644\u062a\u0639\u0644\u064a\u0645\u064a\u0629":"Learning games"},
 $S:1}
-A.c14.prototype={
+A.c15.prototype={
 $0(){return $.m().a==="ar"?"\u062a\u0639\u0645\u0644 \u0628\u0644\u0627 \u0625\u0646\u062a\u0631\u0646\u062a: \u0643\u0644 \u0627\u0644\u0645\u062d\u062a\u0648\u0649 \u0648\u0627\u0644\u0635\u0648\u0631 \u062f\u0627\u062e\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u0627\u0644\u0646\u062a\u0627\u0626\u062c \u062a\u064f\u062d\u0641\u0638 \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632.":"Work without internet: all content and pictures are in the app and results are saved on the device."},
 $S:1}
-A.c15.prototype={
+A.c16.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u062d\u0631\u0648\u0641 \u0648\u0627\u0644\u0643\u0644\u0645\u0627\u062a":"Letters and words"},
 $S:1}
-A.c1f.prototype={
+A.c1g.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u062f\u0631\u0648\u0633 \u0648\u0627\u0644\u0635\u0648\u0631 \u062a\u0639\u0645\u0644 \u0628\u0644\u0627 \u0625\u0646\u062a\u0631\u0646\u062a. \u0627\u0644\u0623\u0635\u0648\u0627\u062a \u062a\u0633\u062c\u064a\u0644\u0627\u062a\u060c \u0648\u0623\u064a \u0633\u0637\u0631 \u0644\u0645 \u064a\u064f\u0633\u062c\u064e\u0651\u0644 \u0628\u0639\u062f \u064a\u0628\u0642\u0649 \u0645\u0643\u062a\u0648\u0628\u0627\u064b \u0641\u0642\u0637.":"Lessons and pictures work offline. Sounds are recordings; a line with no recording yet stays written only."},
 $S:1}
-A.c1g.prototype={
+A.c1h.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0642\u0635\u0635":"Stories"},
 $S:1}
-A.c1h.prototype={
+A.c1i.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0642\u0635\u0635 \u0645\u0643\u062a\u0648\u0628\u0629 \u062f\u0627\u062e\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0648\u062a\u064f\u0642\u0631\u0623 \u0645\u0646 \u0627\u0644\u0634\u0627\u0634\u0629 \u062d\u062a\u0649 \u064a\u064f\u0633\u062c\u064e\u0651\u0644 \u0635\u0648\u062a\u0647\u0627\u061b \u0623\u0635\u0648\u0627\u062a \u0627\u0644\u0637\u0628\u064a\u0639\u0629 \u062f\u0627\u062e\u0644 \u0627\u0644\u062a\u0637\u0628\u064a\u0642 \u0623\u064a\u0636\u0627\u064b.":"Stories are inside the app and read on the screen until they are recorded; the nature sounds are bundled too."},
 $S:1}
-A.c1i.prototype={
+A.c1j.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0633\u062a\u0648\u062f\u064a\u0648 \u0627\u0644\u0625\u0628\u062f\u0627\u0639 \u0648\u0627\u0644\u0645\u0639\u0631\u0636":"Creative studio and gallery"},
 $S:1}
-A.c1j.prototype={
+A.c1k.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0631\u0633\u0645 \u0648\u0628\u0646\u0627\u0621 \u0627\u0644\u0643\u0644\u0645\u0627\u062a \u0648\u0627\u0644\u0642\u0635\u0635 \u0628\u0627\u0644\u0635\u0648\u0631 \u062a\u064f\u062d\u0641\u0638 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632 \u0641\u0642\u0637.":"Drawing, word building and picture stories are saved on this device only."},
 $S:1}
-A.c1k.prototype={
+A.c1l.prototype={
 $0(){return $.m().a==="ar"?"\u0644\u0648\u062d\u0629 \u0627\u0644\u0623\u0647\u0644 \u0648\u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631":"Parent area and reports"},
 $S:1}
-A.c1l.prototype={
+A.c1m.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0625\u0639\u062f\u0627\u062f\u0627\u062a \u0648\u0627\u0644\u062a\u0642\u0627\u0631\u064a\u0631 \u0648\u0627\u0644\u0623\u0648\u0631\u0627\u0642 \u0627\u0644\u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0637\u0628\u0627\u0639\u0629 \u062a\u0639\u0645\u0644 \u0628\u0644\u0627 \u0625\u0646\u062a\u0631\u0646\u062a (\u0627\u0644\u0637\u0628\u0627\u0639\u0629 \u0646\u0641\u0633\u0647\u0627 \u062a\u0639\u062a\u0645\u062f \u0639\u0644\u0649 \u062c\u0647\u0627\u0632\u0643).":"Settings, reports and printables work offline (printing itself depends on your device)."},
 $S:1}
-A.c1m.prototype={
+A.c1n.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a":"Videos"},
 $S:1}
-A.c16.prototype={
+A.c17.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0641\u064a\u062f\u064a\u0648\u0647\u0627\u062a \u0648\u0627\u0644\u0635\u0648\u0631 \u0627\u0644\u0645\u0635\u063a\u0651\u0631\u0629 \u062a\u0623\u062a\u064a \u0645\u0646 \u064a\u0648\u062a\u064a\u0648\u0628 \u0648\u062a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a.":"Videos and thumbnails come from YouTube and need internet."},
 $S:1}
-A.c17.prototype={
+A.c18.prototype={
 $0(){return $.m().a==="ar"?"\u0645\u062d\u0627\u062f\u062b\u0629 \u0627\u0644\u0639\u0627\u0626\u0644\u0629":"Family chat"},
 $S:1}
-A.c18.prototype={
+A.c19.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0648\u0627\u0644\u0631\u0633\u0627\u0626\u0644 \u0627\u0644\u0635\u0648\u062a\u064a\u0629 \u062a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a. \u0644\u0645 \u0646\u062a\u062d\u0642\u0642 \u0645\u0645\u0627 \u064a\u062d\u062f\u062b \u0644\u0631\u0633\u0627\u0644\u0629 \u0623\u064f\u0631\u0633\u0644\u062a \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644\u060c \u0641\u062a\u0623\u0643\u062f \u0623\u0646\u0647\u0627 \u0638\u0647\u0631\u062a \u0642\u0628\u0644 \u0627\u0644\u0627\u0639\u062a\u0645\u0627\u062f \u0639\u0644\u064a\u0647\u0627.":"Messages and voice messages need internet. We have not verified what happens to a message sent while offline, so check that it appears before relying on it."},
 $S:1}
-A.c19.prototype={
+A.c1a.prototype={
 $0(){return $.m().a==="ar"?"\u0645\u0643\u0627\u0644\u0645\u0627\u062a \u0627\u0644\u0635\u0648\u062a \u0648\u0627\u0644\u0641\u064a\u062f\u064a\u0648":"Voice and video calls"},
 $S:1}
-A.c1a.prototype={
+A.c1b.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0645\u0643\u0627\u0644\u0645\u0627\u062a \u062a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a \u0639\u0646\u062f \u0627\u0644\u0637\u0631\u0641\u064a\u0646. \u0628\u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u0644\u0646 \u062a\u0628\u062f\u0623 \u0645\u0643\u0627\u0644\u0645\u0629.":"Calls need internet on both sides. Without a connection a call will not start."},
 $S:1}
-A.c1b.prototype={
+A.c1c.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0645\u0639\u0644\u0645\u0648\u0646 \u0648\u0627\u0644\u062d\u062c\u0648\u0632\u0627\u062a":"Teachers and bookings"},
 $S:1}
-A.c1c.prototype={
+A.c1d.prototype={
 $0(){return $.m().a==="ar"?"\u062a\u062d\u062a\u0627\u062c \u0625\u0646\u062a\u0631\u0646\u062a \u0648\u062d\u0633\u0627\u0628\u0627\u064b.":"Needs internet and an account."},
 $S:1}
-A.c1d.prototype={
+A.c1e.prototype={
 $0(){return $.m().a==="ar"?"\u0627\u0644\u0646\u0633\u062e\u0629 \u0639\u0644\u0649 \u0627\u0644\u0645\u062a\u0635\u0641\u062d \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644":"Web version without a connection"},
 $S:1}
-A.c1e.prototype={
+A.c1f.prototype={
 $0(){return $.m().a==="ar"?"\u0644\u0645 \u0646\u062a\u062d\u0642\u0642 \u0645\u0646 \u0639\u0645\u0644 \u0635\u0641\u062d\u0629 \u0627\u0644\u0648\u064a\u0628 \u062f\u0648\u0646 \u0627\u062a\u0635\u0627\u0644 \u0628\u0639\u062f \u062a\u062d\u0645\u064a\u0644\u0647\u0627.":"We have not verified that the web page works offline after loading."},
 $S:1};(function installTearOffs(){var x=a._static_1
-x(A,"cOB","cBK",1)})();(function inheritance(){var x=a.inherit,w=a.inheritMany
+x(A,"cOC","cBL",1)})();(function inheritance(){var x=a.inherit,w=a.inheritMany
 x(A.Db,B.S)
 w(B.O,[A.pg,A.ac0])
 x(A.aek,B.k9)
 w(B.jp,[A.aOn,A.aOs,A.aOr,A.aOo,A.aOp,A.aOq])
 x(A.Jc,B.pT)
-w(B.lg,[A.c13,A.c14,A.c15,A.c1f,A.c1g,A.c1h,A.c1i,A.c1j,A.c1k,A.c1l,A.c1m,A.c16,A.c17,A.c18,A.c19,A.c1a,A.c1b,A.c1c,A.c1d,A.c1e])})()
+w(B.lg,[A.c14,A.c15,A.c16,A.c1g,A.c1h,A.c1i,A.c1j,A.c1k,A.c1l,A.c1m,A.c1n,A.c17,A.c18,A.c19,A.c1a,A.c1b,A.c1c,A.c1d,A.c1e,A.c1f])})()
 B.ni(b.typeUniverse,JSON.parse('{"Db":{"S":[],"e":[]},"aek":{"ax":[]}}'))
 var y=(function rtii(){var x=B.a1
 return{k:x("x<an<o,@>>"),g:x("x<pg>"),f:x("E<pg>"),y:x("an<o,@>"),r:x("pg"),w:x("o"),q:x("uL"),b:x("@"),e:x("v"),v:x("~")}})();(function constants(){var x=a.makeConstList
@@ -426,6 +426,6 @@ C.aq5=new E.jt("too many messages are waiting",!1)
 C.L1=new B.a9(983339,"MaterialIcons",!1)
 C.SA=x([],y.g)
 C.a55=new B.F(!0,null,null,null,null,null,30,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null)})();(function lazyInitializers(){var x=a.lazyFinal
-x($,"cRN","BZ",()=>new A.aek($.ad()))
-x($,"cXM","cev",()=>B.a([A.ve("games",new A.c13(),C.wY,new A.c14(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.ve("letters",new A.c15(),C.FJ,new A.c1f(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.ve("stories",new A.c1g(),C.FJ,new A.c1h(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.ve("studio",new A.c1i(),C.wY,new A.c1j(),"lib/studio: FamilyGallery in shared_preferences"),A.ve("parent",new A.c1k(),C.wY,new A.c1l(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.ve("videos",new A.c1m(),C.py,new A.c16(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.ve("chat",new A.c17(),C.py,new A.c18(),"lib/family/firebase_family_repository.dart (Firestore)"),A.ve("calls",new A.c19(),C.py,new A.c1a(),"lib/family/call_*: WebRTC + Firestore signalling"),A.ve("teachers",new A.c1b(),C.py,new A.c1c(),"lib/teachers_*, firebase_repository.dart"),A.ve("web",new A.c1d(),C.a9d,new A.c1e(),"No service worker offline test performed")],B.a1("x<ac0>")))})()};
-(a=>{a["kkPRfmepaWWvwH1eIrFPL7kUccQ="]=a.current})($__dart_deferred_initializers__);
+x($,"cRO","BZ",()=>new A.aek($.ad()))
+x($,"cXN","cew",()=>B.a([A.ve("games",new A.c14(),C.wY,new A.c15(),"lib/games, lib/color_game.dart, lib/math_game.dart: no network calls; progress in shared_preferences"),A.ve("letters",new A.c16(),C.FJ,new A.c1g(),"lib/literacy, lib/library/vocab.dart; audio: recorded clips only, lib/media/recorded_speech.dart (owner rule: no phone voice)"),A.ve("stories",new A.c1h(),C.FJ,new A.c1i(),"lib/stories/story_data.dart; assets/audio/*.mp3 bundled; no story uses remote media"),A.ve("studio",new A.c1j(),C.wY,new A.c1k(),"lib/studio: FamilyGallery in shared_preferences"),A.ve("parent",new A.c1l(),C.wY,new A.c1m(),"lib/parent_screens.dart, dashboard_screen.dart, lib/print; local data only"),A.ve("videos",new A.c1n(),C.py,new A.c17(),"no YouTube player or thumbnails (removed 2026-12-04); owner lesson videos: lib/lessons_own"),A.ve("chat",new A.c18(),C.py,new A.c19(),"lib/family/firebase_family_repository.dart (Firestore)"),A.ve("calls",new A.c1a(),C.py,new A.c1b(),"lib/family/call_*: WebRTC + Firestore signalling"),A.ve("teachers",new A.c1c(),C.py,new A.c1d(),"lib/teachers_*, firebase_repository.dart"),A.ve("web",new A.c1e(),C.a9d,new A.c1f(),"No service worker offline test performed")],B.a1("x<ac0>")))})()};
+(a=>{a["y9+ayqC3wb357Gg1fN94948dpHM="]=a.current})($__dart_deferred_initializers__);
