@@ -186,6 +186,7 @@ export function drawCourtyard(g, W, H, u, drainY, siwa = false, lookIdx = 0) {
   g.fillStyle = '#e9b44c'; g.beginPath(); g.arc(W / 2 + u * 3.6, u * 13, u * 0.6, 0, 6.3); g.fill();
   // geranium pots
   const pot = (x, y, s) => {
+    if (g.noPots) return;
     if (ART.pot) { g.fillStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.ellipse(x, y + s * 0.15, s * 0.9, s * 0.3, 0, 0, 6.3); g.fill(); const ph = s * 2.6; const pw = ph * ART.pot.naturalWidth / ART.pot.naturalHeight; g.drawImage(ART.pot, x - pw / 2, y + s * 0.2 - ph, pw, ph); for (let i = 0; i < 7; i++) rnd(); return; }
     g.fillStyle = 'rgba(0,0,0,.14)'; g.beginPath(); g.ellipse(x, y + s * 0.15, s * 0.9, s * 0.3, 0, 0, 6.3); g.fill();
     g.fillStyle = '#c9683a'; g.beginPath(); g.moveTo(x - s * 0.7, y - s * 0.7); g.lineTo(x + s * 0.7, y - s * 0.7); g.lineTo(x + s * 0.5, y + s * 0.1); g.lineTo(x - s * 0.5, y + s * 0.1); g.fill();

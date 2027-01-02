@@ -9,6 +9,7 @@ import { Sound } from './audio.js';
 import { I } from './i18n.js';
 import { h, css } from '../../cozy_kit/ui.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
+import { makeRugView } from './view3d.js';
 
 const RUG_CLIPS = { go: 2, trick: 2, charge: 2, win: 2, lose: 2 };
 
@@ -17,6 +18,7 @@ const ic = (k) => { const e = document.createElement('span'); e.innerHTML = ICON
 const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 const STYLE = css('rc', '#d99a3a', '#9a5a1a', '#ffe29a') + `
 .rc-root{background:#e6d6b0}
+.rc-gl,.rc-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .rc-hint2{position:absolute;left:50%;top:calc(var(--u)*13.2);transform:translateX(-50%);max-width:94%;background:rgba(40,28,10,.62);border:calc(var(--u)*.35) solid rgba(255,255,255,.9);color:#fff;font-weight:900;font-size:calc(var(--u)*3.3);line-height:1.2;padding:calc(var(--u)*.5) calc(var(--u)*3.4);border-radius:999px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .rc-prog{position:absolute;left:50%;transform:translateX(-50%);top:calc(var(--u)*19.4);width:min(60%,calc(var(--u)*70));height:calc(var(--u)*1.8);border-radius:99px;background:rgba(0,0,0,.35);border:calc(var(--u)*.3) solid #fff;overflow:hidden;pointer-events:none}
 .rc-prog b{display:block;height:100%;width:0;background:linear-gradient(180deg,#9af0b8,#2fb870);border-radius:99px}
@@ -86,6 +88,13 @@ class Game {
     this.root = h('div', { class: 'rc-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
+    // 3D rug, foam and tools over the painted courtyard, with a see-through canvas on top for sparks and marks; flat drawing if there is no WebGL
+    this.view = null;
+    try {
+      this.view = makeRugView();
+      this.fxcv = h('canvas', { class: 'rc-fx' });
+      this.root.append(this.view.canvas, this.fxcv);
+    } catch (_) { this.view = null; }
     this.layer = h('div', { class: 'rc-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.paused = false; this.clock = 0; this.parts = []; this.thumbs = {};
     this.ptr = null; this.hover = null; this.shk = 0; this.frame = 0; this.lv = -1; this.progV = 0;
@@ -107,6 +116,7 @@ class Game {
     this.root.style.setProperty('--u', `${this.u}px`);
     this.land = this.cw > this.ch * 1.05;
     this.root.classList.toggle('rc-land', this.land);
+    if (this.view) { this.fxcv.width = this.cv.width; this.fxcv.height = this.cv.height; this.view.resize(this.cw, this.ch, this.dpr); }
     this._buildBg();
   }
 
@@ -125,6 +135,7 @@ class Game {
   _buildBg() {
     const mk = () => { const c = document.createElement('canvas'); c.width = Math.round(this.cw * this.dpr); c.height = Math.round(this.ch * this.dpr); const g = c.getContext('2d'); g.scale(this.dpr, this.dpr); return [c, g]; };
     const [bc, bg] = mk(); this.bg = bc;
+    bg.noPots = !!this.view; // the flower pots stand in 3D
     drawCourtyard(bg, this.cw, this.ch, this.u, this.ch - (this.land ? 7.5 : 24.4) * this.u, !!this.siwaMode, (this.rugId || 1) - 1); // Sweep C per-rug grade
     this._buildFrame();
   }
@@ -142,6 +153,7 @@ class Game {
   _newRug(def, cols, rows) {
     const mk = (w, hh) => { const c = document.createElement('canvas'); c.width = w; c.height = hh; return c; };
     const rug = mk(cols * 6, rows * 6); drawRug(rug.getContext('2d'), rug.width, rug.height, def);
+    this.skinN = (this.skinN || 0) + 1;
     return rug;
   }
 
@@ -171,6 +183,7 @@ class Game {
       g.globalCompositeOperation = 'source-atop'; g.fillStyle = this.bubblePat; g.fillRect(0, 0, w, hh); g.globalCompositeOperation = 'source-over';
     }
     this.lv = j.ver;
+    this.skinN = (this.skinN || 0) + 1;
     this.composeMs = performance.now() - t0;
   }
 
@@ -508,17 +521,51 @@ class Game {
       const por = !this.land;
       if (!this.menuRug || this.menuRug.por !== por) { this.menuRug = this._newRug(LEVELS[3], por ? ROWS : COLS, por ? COLS : ROWS); this.menuRug.por = por; this._buildFrame(); }
       const asp = this.menuRug.width / this.menuRug.height; const r = this._rect(asp);
+      if (this.view) { g.drawImage(this.frameC, 0, 0, this.cw, this.ch); this._fxClear(); this.view.draw({ u: this.u, rect: r, rugC: this.menuRug, key: `m${this.skinN}`, job: null, peek: true, shake: 0, stage: 0, tool: null, clock: this.clock, cat: null }); return; }
       g.drawImage(this.frameC, 0, 0, this.cw, this.ch); // frame matches the default rect
       g.drawImage(this.menuRug, r.x, r.y, r.w, r.h);
       return;
     }
-    if (!this.job) return;
+    if (!this.job) { this._fxClear(); this.view?.draw({ u: this.u, rect: null, shake: 0, stage: 0, tool: null, clock: this.clock, cat: null }); return; }
     g.drawImage(this.frameC, 0, 0, this.cw, this.ch);
     const R = this.rect; const sh = this.shk * Math.sin(this.clock * 70) * this.u * 0.35;
+    if (this.view) { this._draw3d(dt, sh); return; }
     g.save(); g.translate(0, sh);
     g.drawImage(this.rugC, R.x, R.y, R.w, R.h);
     if (!this.peek) { g.drawImage(this.ovC, R.x, R.y, R.w, R.h); if (this.anyFoam) g.drawImage(this.fm, R.x, R.y, R.w, R.h); }
     g.restore();
+    this._marks(g, dt);
+    this._cat(dt);
+    // the tool
+    const t = this._toolState();
+    if (t) drawTool(g, TOOL[this.stage], t.x, t.y, t.r, this.clock, t);
+  }
+
+  _fxClear() {
+    if (!this.view) return null;
+    const f = this.fxcv.getContext('2d'); f.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); f.clearRect(0, 0, this.cw, this.ch);
+    return f;
+  }
+
+  _draw3d(dt, sh) {
+    const f = this._fxClear();
+    const tool = this._toolState();
+    this.view.draw({ u: this.u, rect: this.rect, rugC: this.rugC, ovC: this.ovC, fm: this.anyFoam ? this.fm : null, key: `p${this.skinN}`, job: this.job, peek: !!this.peek, shake: sh, stage: this.stage, tool, clock: this.clock, cat: this._cat(dt) });
+    this._marks(f, dt);
+    if (tool && this.stage !== 4) { f.strokeStyle = tool.active ? 'rgba(255,255,255,.95)' : 'rgba(255,255,255,.7)'; f.lineWidth = 2.5; f.setLineDash([6, 5]); f.beginPath(); f.arc(tool.x, tool.y, tool.r, 0, 6.3); f.stroke(); f.setLineDash([]); }
+  }
+
+  _toolState() {
+    if (this.mode !== 'play' || this.paused) return null;
+    const p = this.ptr || this.hover;
+    if (!p) return null;
+    const k = { x: p.x, y: p.y, r: this._rpx(), active: !!this.ptr, hit: this.hitAnim || 0, spin: this.spin || 0, dirx: this.ptr && this.ptr.dx ? this.ptr.dx : 1, diry: this.ptr && this.ptr.dy ? this.ptr.dy : 0 };
+    if (this.stage === 4) { const a = this.ptr && this.ptr.dx !== undefined ? Math.atan2(this.ptr.dy, this.ptr.dx) : -Math.PI / 2; k.dirx = Math.cos(a); k.diry = Math.sin(a); }
+    return k;
+  }
+
+  /** Dust, foam, drops and sparks, and the ring round a stubborn stain. */
+  _marks(g, dt) {
     // particles
     const ps = this.parts;
     for (let i = ps.length - 1; i >= 0; i--) {
@@ -544,17 +591,6 @@ class Game {
       g.setLineDash([]); g.globalAlpha = 1; g.font = `${this.u * 4.4}px system-ui`; g.textAlign = 'center'; g.fillText('💢', sx, sy - rr - this.u * 1.2);
       g.restore();
     }
-    this._cat(dt);
-    // the tool
-    if (this.mode === 'play' && !this.paused) {
-      const p = this.ptr || this.hover;
-      if (p) {
-        const st = this.stage; const kind = TOOL[st];
-        const k = { active: !!this.ptr, hit: this.hitAnim || 0, spin: this.spin || 0, dirx: this.ptr && this.ptr.dx ? this.ptr.dx : 1, diry: this.ptr && this.ptr.dy ? this.ptr.dy : 0 };
-        if (st === 4) { const a = this.ptr && this.ptr.dx !== undefined ? Math.atan2(this.ptr.dy, this.ptr.dx) : -Math.PI / 2; k.dirx = Math.cos(a); k.diry = Math.sin(a); }
-        drawTool(g, kind === 'foam' ? 'foam' : kind, p.x, p.y, this._rpx(), this.clock, k);
-      }
-    }
   }
 
   /** G5 living courtyard: a ginger cat patrols the strip below the rug, tail
@@ -570,6 +606,7 @@ class Game {
     c.hop = Math.max(0, c.hop - dt * 2.2);
     const hopY = Math.sin(Math.min(1, c.hop) * Math.PI) * u * 3;
     const dir = Math.cos(this.clock * 0.07) >= 0 ? 1 : -1;
+    if (this.view) return { x: c.x, y: baseY, hop: c.hop, dir };
     const g = this.g;
     g.save(); g.translate(c.x, baseY - hopY); g.scale(dir, 1);
     g.fillStyle = '#e8973a';
@@ -586,7 +623,7 @@ class Game {
   }
 
   pause() { this.sound.silence(); this.sound.suspend(); if (this.mode === 'play') this._pause(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); this.view?.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
 }
 
 void STAGES;
