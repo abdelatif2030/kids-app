@@ -256,9 +256,27 @@ const VGLOW = new THREE.MeshBasicMaterial({ vertexColors: true });
 
 function tree(b, x, z, s, look) {
   const dead = look === 'swamp' || look === 'swamp2'; const fol = look === 'jungle' ? [0x2f9a3a, 0x3cb44a, 0x57c85a] : look === 'jungle2' ? [0x2a7a30, 0x35923c, 0x47a848] : [0x4a6a3a, 0x5a7a44, 0x3a5a34];
+  if (!dead && (look === 'jungle' || look === 'jungle2')) { palm(b, x, z, s, look === 'jungle2'); return; }
   b.add(geo.cyl, 0x6a4a2a, x, 1.6 * s, z, 0.7 * s, 3.2 * s, 0.7 * s);
   if (dead) { b.add(geo.cyl, 0x5a4a38, x + 0.5 * s, 3.2 * s, z, 0.25 * s, 2 * s, 0.25 * s, 0, 0, -0.8); b.add(geo.sphere, 0x6a8a4a, x, 3.4 * s, z, 2.4 * s, 1.2 * s, 2.4 * s); return; }
   for (let i = 0; i < 3; i++) b.add(geo.sphere, fol[i], x + (i - 1) * 0.5 * s, (3.4 + i * 0.9) * s, z + (i === 1 ? 0.4 : -0.2) * s, (3.2 - i * 0.6) * s, (2.2 - i * 0.2) * s, (3.2 - i * 0.6) * s);
+}
+/** An oasis date palm: a ringed, leaning trunk, drooping fronds and bunches of dates. */
+function palm(b, x, z, s, gold) {
+  const lean = Math.sin(x * 12.9 + z * 7.1) * 0.16;
+  for (let i = 0; i < 6; i++) {
+    const k = i / 5;
+    b.add(geo.cyl, i % 2 ? 0x8a6234 : 0x9c7440, x + lean * k * k * 3.4 * s, (0.4 + i * 0.68) * s, z, (0.58 - k * 0.22) * s, 0.72 * s, (0.58 - k * 0.22) * s, 0, 0, -lean * k);
+  }
+  const tx = x + lean * 3.4 * s; const ty = 4.15 * s;
+  const greens = gold ? [0x4e8a2c, 0x6a9c30, 0x3e7a28] : [0x2e9a36, 0x48b440, 0x23822e];
+  for (let i = 0; i < 8; i++) {
+    const a = (i / 8) * 6.283 + x; const c = greens[i % 3];
+    b.add(geo.sphere, c, tx + Math.cos(a) * 0.7 * s, ty + 0.18 * s, z + Math.sin(a) * 0.7 * s, 1.5 * s, 0.16 * s, 0.5 * s, 0, -a, 0.24);
+    b.add(geo.sphere, c, tx + Math.cos(a) * 1.75 * s, ty - 0.12 * s, z + Math.sin(a) * 1.75 * s, 1.25 * s, 0.12 * s, 0.36 * s, 0, -a, -0.42);
+  }
+  for (let i = 0; i < 3; i++) b.add(geo.sphere, 0xd8791e, tx + Math.cos(i * 2.1) * 0.3 * s, ty - 0.32 * s, z + Math.sin(i * 2.1) * 0.3 * s, 0.34 * s, 0.6 * s, 0.34 * s);
+  b.add(geo.sphere, 0x6a4a24, tx, ty, z, 0.6 * s, 0.5 * s, 0.6 * s);
 }
 function rockAt(b, x, z, r, col) { b.add(geo.sphere, col, x, r * 0.5, z, r * 2.2, r * 1.3, r * 1.9, 0, x); b.add(geo.sphere, tint(col, 1.15), x + r * 0.4, r * 0.8, z - r * 0.2, r * 1.2, r * 0.9, r * 1.1); }
 /** A fossil whale ribcage (Wadi El Hitan's identity dressing): a spine lying along Z with five bone arches. Code-drawn, merged batch. */
@@ -692,7 +710,10 @@ class Game {
     // player
     const pr = this.playerRec; this.pop = Math.max(1, (this.pop || 1) - dt * 1.4);
     pr.W.position.set(p.x, 0, p.z); pr.m.rotation.y = p.face;
-    const pm = pr.m; const sc = p.r * FM.biped * this.pop; pm.scale.setScalar(sc); pr.sh.scale.setScalar(p.r * 1.25);
+    const pm = pr.m; const sc = p.r * FM.biped * this.pop * 1.18; pm.scale.setScalar(sc); pr.sh.scale.setScalar(p.r * 1.25);
+    // a bright ring under the child's own dinosaur, so it is found at a glance
+    if (!pr.ring) { pr.ring = mesh(new THREE.RingGeometry(0.82, 1.08, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, depthWrite: false }), 0, 0.09, 0); pr.ring.rotation.x = -Math.PI / 2; pr.W.add(pr.ring); }
+    pr.ring.scale.setScalar(p.r * (1.9 + Math.sin(clock * 5) * 0.12)); pr.ring.material.opacity = 0.75;
     pm.userData.open = p.pounceT > 0 ? 1 : 0;
     const stepped = animate(pm, dt, p.speedNow * (p.pounceT > 0 ? 0.5 : 1), clock);
     pm.position.y = p.pounceT > 0 ? Math.sin((1 - p.pounceT / 0.32) * Math.PI) * 0.9 : 0; pm.rotation.x = p.pounceT > 0 ? -0.35 : 0;
@@ -747,9 +768,9 @@ class Game {
     this._parts(dt);
     // camera
     this.shake = Math.max(0, this.shake - dt * 3); const sh = Math.min(1.5, this.shake) * 0.25 * zf * (0.4 + Math.min(1, p.r / 3) * 0.6);
-    const portrait = this.cw < this.ch; const d = this.camDist * (portrait ? 1.05 : 0.8); // sideways phones have little height: come closer
+    const portrait = this.cw < this.ch; const d = this.camDist * (portrait ? 0.98 : 0.7); // sideways phones have little height: come closer
     if (this.mode === 'menu') { const a = clock * 0.25; this.camera.position.set(p.x + Math.sin(a) * 10, 6.5, p.z + Math.cos(a) * 10); this.camera.lookAt(p.x, 1.5, p.z); }
-    else { this.camera.position.set(p.x + (Math.random() - 0.5) * sh, d * 0.88, p.z + d * 0.46 + (Math.random() - 0.5) * sh); this.camera.lookAt(p.x, 0, p.z - d * 0.03); }
+    else { this.camera.position.set(p.x + (Math.random() - 0.5) * sh, d * 0.7, p.z + d * 0.68 + (Math.random() - 0.5) * sh); this.camera.lookAt(p.x, 0.6, p.z - d * 0.05); }
     this.sun.position.set(p.x - 12, 30, p.z + 10); this.sun.target.position.set(p.x, 0, p.z); this.sun.target.updateMatrixWorld();
     this.renderer.render(this.scene, this.camera);
     if (this.arrowEl) {
