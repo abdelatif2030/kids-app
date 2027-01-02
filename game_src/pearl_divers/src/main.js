@@ -362,6 +362,35 @@ class Game {
     }, 1800);
   }
 
+  /** What swims and drifts behind a depth: two schools of fish (the deeper, the darker and glowing), bubbles rising from
+   *  the floor and, near the surface, a soft net of light. */
+  _sea(g, i, top, floor, W, u) {
+    const t = this.clock; const h = floor - top; if (h < u * 8) return;
+    const cols = [['#ff9a3a', '#ffd23a'], ['#ff6a9a', '#8aff9a'], ['#ffe06a', '#c88aff'], ['#6af0ff', '#ff9ad8'], ['#8affd8', '#ffd76a'], ['#b48aff', '#6af0ff']][i % 6];
+    g.save();
+    for (let s = 0; s < 2; s++) {
+      const dir = (s + i) % 2 ? -1 : 1; const span = W + u * 40;
+      const lead = (((t * u * (2.2 + s * 1.1) + (i * 31 + s * 47) * u) % span) + span) % span - u * 20;
+      const bx = dir > 0 ? lead : W - lead; const by = top + h * (0.24 + s * 0.3);
+      g.globalAlpha = s ? 0.6 : 0.88; g.fillStyle = cols[s];
+      for (let k = 0; k < 7; k++) {
+        const x = bx - dir * ((k % 4) * u * 3.4 + (k > 3 ? u * 1.7 : 0)); const y = by + (k > 3 ? u * 2.3 : 0) + Math.sin(t * 3 + k) * u * 0.6 + (k % 2) * u * 0.7; const r = u * (s ? 0.9 : 1.25);
+        g.beginPath(); g.ellipse(x, y, r, r * 0.55, 0, 0, 6.3); g.fill();
+        g.beginPath(); g.moveTo(x - dir * r * 0.8, y); g.lineTo(x - dir * r * 1.8, y - r * 0.6 + Math.sin(t * 9 + k) * r * 0.2); g.lineTo(x - dir * r * 1.8, y + r * 0.6); g.fill();
+      }
+    }
+    g.globalAlpha = 1; g.strokeStyle = 'rgba(255,255,255,.65)'; g.lineWidth = u * 0.22;
+    for (let c = 0; c < 3; c++) {
+      const cx = W * (0.14 + c * 0.34 + (i % 2) * 0.08);
+      for (let k = 0; k < 5; k++) { const p = (t * 0.16 + k * 0.2 + c * 0.13) % 1; g.beginPath(); g.arc(cx + Math.sin(p * 11 + k) * u, floor - p * h, u * (0.35 + (k % 3) * 0.28), 0, 6.3); g.stroke(); }
+    }
+    if (i < 2) {
+      g.strokeStyle = `rgba(220,255,255,${i ? 0.1 : 0.2})`; g.lineWidth = u * 0.5;
+      for (let row = 0; row < 3; row++) { const y = top + h * (0.08 + row * 0.1); g.beginPath(); for (let x = -u * 6; x <= W + u * 6; x += u * 4) g.lineTo(x, y + Math.sin(x / (u * 5) + t * 1.4 + row * 2) * u * 1.3); g.stroke(); }
+    }
+    g.restore();
+  }
+
   _draw() {
     const g = this.g;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.direction = 'inherit';
@@ -401,12 +430,14 @@ class Game {
       const top = i === 0 ? sy : y0;
       const wg = g.createLinearGradient(0, top, 0, y1); wg.addColorStop(0, WATER[i][0]); wg.addColorStop(1, WATER[i][1]);
       g.fillStyle = wg; g.fillRect(0, top, W, y1 - top);
-      this._cover(g, i < 2 ? 'water_a' : 'water_b', 0, top, W, y1 - top, a.isOpen ? 0.7 : 0.55);
+      this._cover(g, i < 2 ? 'water_a' : 'water_b', 0, top, W, y1 - top, a.isOpen ? 0.32 : 0.4);
       if (!a.isOpen) { g.fillStyle = 'rgba(10,0,40,.62)'; g.fillRect(0, top, W, y1 - top); if (view) seen.push({ i, open: false, floor: y1 - rowH * 0.2 }); else this._rock(g, 0, y1 - rowH * 0.2, W, rowH * 0.2, i, u); continue; }
       // per-zone background tint (Director Protocol: no two zones share a background)
       g.fillStyle = ZONE_THEMES[i].overlay; g.fillRect(0, top, W, y1 - top);
+      // the life of the water: schools of little fish, bubble columns and a slow net of light
+      this._sea(g, i, top, y1 - rowH * 0.2, W, u);
       // light rays — strong in the shallows, fading with depth, gone in the abyss
-      if (i < 3) { g.fillStyle = `rgba(255,255,255,${0.09 - i * 0.03})`;
+      if (i < 3) { const rg = g.createLinearGradient(0, top, 0, y1); rg.addColorStop(0, `rgba(235,255,255,${0.34 - i * 0.09})`); rg.addColorStop(1, 'rgba(235,255,255,0)'); g.fillStyle = rg;
         for (let k = 0; k < 4; k++) { const rx = x0 + Wc * (0.15 + k * 0.25) + Math.sin(this.clock * 0.6 + k) * u * 2; g.beginPath(); g.moveTo(rx, top); g.lineTo(rx + u * 5, top); g.lineTo(rx + u * 12, y1); g.lineTo(rx - u * 3, y1); g.fill(); } }
       const floor = y1 - rowH * 0.2;
       // plants and corals only where they belong; every zone then gets its own motif
