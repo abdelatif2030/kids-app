@@ -29,7 +29,7 @@ test('G5: the landmark painters exist (Egypt places, not tints)', () => {
 test('G5: ambient snowfall — capped flakes, no gravity, drawn soft', () => {
   assert.match(main, /kind === 'flake'/);
   assert.match(main, /f < 42/);
-  assert.match(main, /g\.globalAlpha = 0\.85/);
+  assert.match(main, /[gf]\.globalAlpha = 0\.85/);
 });
 
 test('G5: the sim and its chapter grades are untouched by scenery', () => {

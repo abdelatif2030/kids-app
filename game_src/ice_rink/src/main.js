@@ -10,6 +10,7 @@ import { h, css, makeI18n } from '../../cozy_kit/ui.js';
 import { loadArt } from '../../cozy_kit/art.js';
 import { VoiceCoach } from '../../cozy_kit/voice.js';
 import { calmShake } from '../../cozy_kit/motion.js';
+import { makeRinkView } from './view3d.js';
 
 const RINK_CLIPS = { trick: 3, charge: 2, bump: 3, pickup: 2, near: 1, win: 2, lose: 2, count: 1 };
 // Pictures made for the game (assets/games/ice_rink/art/): when one is loaded it replaces the code-drawn hero or goblin.
@@ -157,6 +158,7 @@ class Game {
     document.addEventListener('pointerdown', this._voiceArm, true);
     if (!document.getElementById('ir-style')) document.head.append(h('style', { id: 'ir-style' }, css('ir', '#4a8ad8', '#1f3e7a', '#ffe27a') + `
 .ir-root{background:#d4e6f4}
+.ir-gl,.ir-fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .ir-gala{position:absolute;left:calc(var(--u)*2);right:calc(var(--u)*2);display:flex;align-items:center;gap:calc(var(--u)*1.6);background:rgba(255,255,255,.92);border-radius:99px;padding:calc(var(--u)*1.2) calc(var(--u)*2.4);pointer-events:auto;box-shadow:0 calc(var(--u)*.5) calc(var(--u)*1.4) rgba(30,60,110,.3);color:#1f3e7a;font-weight:900;font-size:calc(var(--u)*3.2);direction:ltr}
 .ir-gala .bar{flex:1;height:calc(var(--u)*2.4);border-radius:99px;background:#dbe6ef;overflow:hidden}.ir-gala .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8ae8ff,#3aa8f0)}
 .ir-gala.rdy .bar i{background:linear-gradient(90deg,#ffe27a,#f0a020);animation:irpulse .8s infinite}.ir-gala.off{opacity:.6}
@@ -198,6 +200,13 @@ class Game {
     this.bg = document.createElement('canvas');
     this.cv = h('canvas'); this.root.append(this.cv);
     this.g = this.cv.getContext('2d');
+    // 3D skaters and boards over the painted ice, with a see-through canvas on top for bars, sparks and numbers; flat drawing if there is no WebGL
+    this.view = null;
+    try {
+      this.view = makeRinkView();
+      this.fx = h('canvas', { class: 'ir-fx' });
+      this.root.append(this.view.canvas, this.fx);
+    } catch (_) { this.view = null; }
     this.layer = h('div', { class: 'ir-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.parts = []; this.texts = []; this.trails = []; this.glow = {}; this.hop = {}; this.shake = 0; this.flash = {};
     this.ff = false; this.aim = null; this.sel = 'penguin'; this.armed = {}; this.lastSq = 0;
@@ -228,6 +237,7 @@ class Game {
     const topR = uu * (this.rot ? 11 : 15); const botR = this.land ? uu * 9 : uu * 26; const colW = this.land ? uu * 36 : 0;
     this.sc = Math.max(2, Math.min((this.cw - colW) / (this.RW + 9), (this.ch - topR - botR) / (this.RH + 9)));
     this.ox = (this.cw - colW - this.RW * this.sc) / 2; this.oy = topR + (this.ch - topR - botR - this.RH * this.sc) / 2;
+    if (this.view) { this.fx.width = this.cv.width; this.fx.height = this.cv.height; this.view.resize(this.cw, this.ch, this.dpr); }
     this._buildBg();
   }
   /** Rink point -> screen point. */
@@ -372,6 +382,7 @@ class Game {
       g.fillStyle = 'rgba(235,245,252,.8)'; for (let i = 0; i < 14; i++) { const a = i * 2.4; const rr = p.r * sc * (0.2 + (i % 5) * 0.14); g.beginPath(); g.arc(this.X(p.x, p.y) + Math.cos(a) * rr, this.Y(p.x, p.y) + Math.sin(a) * rr * 0.8, sc * 0.5, 0, TAU); g.fill(); }
       g.strokeStyle = 'rgba(255,255,255,.9)'; g.lineWidth = sc * 0.3; ell(g, this.X(p.x, p.y), this.Y(p.x, p.y), p.r * sc, p.r * sc * 0.82); g.stroke();
     }
+    if (this.view) return; // the ice blocks are 3D
     for (const b of s.blocks) {
       const by0 = this.rot ? b.y + b.hh : b.y - b.hh; const x = this.X(b.x - b.hw, by0); const y = this.Y(b.x - b.hw, by0); const w = (this.rot ? b.hh : b.hw) * 2 * sc; const hh = (this.rot ? b.hw : b.hh) * 2 * sc;
       g.fillStyle = 'rgba(30,60,100,.28)'; g.beginPath(); g.roundRect(x + 2, y + sc * 0.7, w, hh, sc * 0.5); g.fill();
@@ -656,10 +667,18 @@ class Game {
   _draw() {
     const g = this.g; g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.drawImage(this.bg, 0, 0, this.cw, this.ch);
-    const s = this.sim; if (!s) return;
+    const s = this.sim;
+    const view = this.view; const f = view ? this.fx.getContext('2d') : g; // f: the things drawn above the skaters
+    if (view) { f.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); f.clearRect(0, 0, this.cw, this.ch); }
+    if (!s) { view?.draw({ sim: null }); return; }
     const sc = this.sc;
-    g.save();
-    if (this.shake > 0 && this.mode === 'play') g.translate((Math.random() - 0.5) * this.shake * 6, (Math.random() - 0.5) * this.shake * 6);
+    const shaking = this.shake > 0 && this.mode === 'play';
+    const shakeX = shaking ? (Math.random() - 0.5) * this.shake * 6 : 0, shakeY = shaking ? (Math.random() - 0.5) * this.shake * 6 : 0;
+    g.save(); g.translate(shakeX, shakeY);
+    if (view) {
+      view.draw({ sim: s, ox: this.ox, oy: this.oy, RW: this.RW, RH: this.RH, sc, rot: this.rot, X: (x, y) => this.X(x, y), Y: (x, y) => this.Y(x, y), dir: (x, y) => this.dir(x, y), glow: this.glow, hop: this.hop, clock: this.clock, shakeX, shakeY });
+      f.save(); f.translate(shakeX, shakeY);
+    }
     // clip to ice for statics and trails
     g.save(); g.beginPath(); g.roundRect(this.ox, this.oy, this.RW * sc, this.RH * sc, sc * 1.2); g.clip();
     this._drawLevelStatic(g);
@@ -673,50 +692,53 @@ class Game {
     const list = s.bodies.filter((b) => b.alive).sort((a, b) => a.y - b.y);
     for (const b of list) {
       const x = this.X(b.x, b.y); const y = this.Y(b.x, b.y);
-      if (b.kind === 'crystal') { this._crystal(g, b, x, y); continue; }
+      if (b.kind === 'crystal') { if (!view) this._crystal(g, b, x, y); continue; }
       const sp = Math.hypot(b.vx, b.vy);
       const lx = sp > 3 ? b.vx / sp : (b.kind === 'foe' ? 0 : 0); const ly = sp > 3 ? b.vy / sp : (b.kind === 'foe' ? 0.8 : -0.6);
       const hop = this.hop[b.id] ? Math.sin((1 - this.hop[b.id] / 0.35) * Math.PI) * sc * 1.1 : 0;
       const stretch = 1 + Math.min(0.12, sp / 600);
-      g.save(); g.translate(x, y - hop - (b.kind === 'hero' ? 0 : 0));
       const R = b.r * sc * 1.15;
+      if (!view) {
+      g.save(); g.translate(x, y - hop);
       g.rotate(Math.atan2(b.vx, -b.vy) * 0 + Math.sin(this.clock * 9 + b.id) * Math.min(0.15, sp / 400));
       g.scale(1 / stretch, stretch);
       const [sx, sy] = this.dir(lx, ly);
       if (b.kind === 'hero') drawHero(g, b.type, R, { lx: sx, ly: sy, t: this.clock, ko: false });
       else drawFoe(g, b, R, { lx: sx, ly: sy, t: this.clock });
       g.restore();
-      if (b.kind === 'hero' && this.sel === b.type && s.phase === 'aim') { g.strokeStyle = 'rgba(255,226,122,.9)'; g.lineWidth = 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -this.clock * 12; ell(g, x, y + R * 0.1, R * 1.25, R * 1.15); g.stroke(); g.setLineDash([]); if (s.gala >= 100 && !this.galaOff) { g.fillStyle = '#ffe27a'; star(g, x, y - R * 1.5 - Math.sin(this.clock * 5) * 2, R * 0.38, this.clock); } }
+      }
+      if (b.kind === 'hero' && this.sel === b.type && s.phase === 'aim') { g.strokeStyle = view ? '#ffb61e' : 'rgba(255,226,122,.9)'; g.lineWidth = view ? 4 : 2.5; g.setLineDash([5, 4]); g.lineDashOffset = -this.clock * 12; if (view) ell(g, x, y + R * 0.65, R * 1.3, R * 0.95); else ell(g, x, y + R * 0.1, R * 1.25, R * 1.15); g.stroke(); g.setLineDash([]); if (s.gala >= 100 && !this.galaOff) { f.fillStyle = '#ffe27a'; star(f, x, y - R * 1.7 - Math.sin(this.clock * 5) * 2, R * 0.38, this.clock); } }
       if (b.kind === 'foe') {
         const bw = Math.max(R * 1.8, sc * 4); const by = y - R * 1.6 - hop; const k = clamp(b.hp / b.maxHp, 0, 1);
-        g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); g.roundRect(x - bw / 2 - 1, by - 1, bw + 2, sc * 1.1 + 2, 4); g.fill();
-        g.fillStyle = k > 0.5 ? '#6ae08a' : k > 0.25 ? '#f0c02a' : '#e8564a'; g.beginPath(); g.roundRect(x - bw / 2, by, bw * k, sc * 1.1, 3); g.fill();
-        if (b.stun > 0) { g.font = `${sc * 2.2}px system-ui`; g.textAlign = 'center'; g.fillText('💫', x, by - 3); }
-        if (b.burn > 0) { g.font = `${sc * 2.2}px system-ui`; g.textAlign = 'center'; g.fillText('🔥', x + bw / 2, by - 3); }
-        if (b.ai === 'boss') { g.font = `900 ${sc * 2.2}px Tajawal, system-ui`; g.textAlign = 'center'; g.fillStyle = '#ffe27a'; g.strokeStyle = 'rgba(0,0,0,.7)'; g.lineWidth = 3; g.strokeText('👑', x, by - 4); g.fillText('👑', x, by - 4); }
+        f.fillStyle = 'rgba(0,0,0,.5)'; f.beginPath(); f.roundRect(x - bw / 2 - 1, by - 1, bw + 2, sc * 1.1 + 2, 4); f.fill();
+        f.fillStyle = k > 0.5 ? '#6ae08a' : k > 0.25 ? '#f0c02a' : '#e8564a'; f.beginPath(); f.roundRect(x - bw / 2, by, bw * k, sc * 1.1, 3); f.fill();
+        if (b.stun > 0) { f.font = `${sc * 2.2}px system-ui`; f.textAlign = 'center'; f.fillText('💫', x, by - 3); }
+        if (b.burn > 0) { f.font = `${sc * 2.2}px system-ui`; f.textAlign = 'center'; f.fillText('🔥', x + bw / 2, by - 3); }
+        if (b.ai === 'boss') { f.font = `900 ${sc * 2.2}px Tajawal, system-ui`; f.textAlign = 'center'; f.fillStyle = '#ffe27a'; f.strokeStyle = 'rgba(0,0,0,.7)'; f.lineWidth = 3; f.strokeText('👑', x, by - 4); f.fillText('👑', x, by - 4); }
       } else {
         const bw = R * 1.7; const by = y + R * 1.15; const k = clamp(b.hp / b.maxHp, 0, 1);
-        g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.roundRect(x - bw / 2 - 1, by - 1, bw + 2, sc * 0.9 + 2, 3); g.fill();
-        g.fillStyle = '#6ae08a'; g.beginPath(); g.roundRect(x - bw / 2, by, bw * k, sc * 0.9, 3); g.fill();
+        f.fillStyle = 'rgba(0,0,0,.45)'; f.beginPath(); f.roundRect(x - bw / 2 - 1, by - 1, bw + 2, sc * 0.9 + 2, 3); f.fill();
+        f.fillStyle = '#6ae08a'; f.beginPath(); f.roundRect(x - bw / 2, by, bw * k, sc * 0.9, 3); f.fill();
       }
     }
     // projectiles
-    for (const p of s.proj) { g.fillStyle = '#fff'; g.strokeStyle = '#9fc4e0'; g.lineWidth = 2; g.beginPath(); g.arc(this.X(p.x, p.y), this.Y(p.x, p.y), sc * 1.0, 0, TAU); g.fill(); g.stroke(); }
+    for (const p of view ? [] : s.proj) { f.fillStyle = '#fff'; f.strokeStyle = '#9fc4e0'; f.lineWidth = 2; f.beginPath(); f.arc(this.X(p.x, p.y), this.Y(p.x, p.y), sc * 1.0, 0, TAU); f.fill(); f.stroke(); }
     // particles
     for (const p of this.parts) {
       const k = p.life / p.max; let x = this.X(p.x, p.y); let y = this.Y(p.x, p.y); if (this.rot && p.kind === 'flake') { x = this.ox + (p.x / W) * this.RW * sc; y = this.oy + (p.y / H) * this.RH * sc; } // snow still falls downward
-      if (p.kind === 'ring') { g.strokeStyle = p.color; g.globalAlpha = 1 - k; g.lineWidth = sc * 0.7 * (1 - k); g.beginPath(); g.arc(x, y, p.size * sc * (0.2 + 0.8 * k), 0, TAU); g.stroke(); g.globalAlpha = 1; }
-      else if (p.kind === 'star') { g.globalAlpha = 1 - k; g.fillStyle = p.color; star(g, x, y, sc * p.size * 1.1, p.rot + p.life * 6); g.globalAlpha = 1; }
-      else if (p.kind === 'flake') { g.globalAlpha = 0.85; g.fillStyle = p.color; g.beginPath(); g.arc(x, y, sc * p.size * 0.6, 0, TAU); g.fill(); g.globalAlpha = 1; }
-      else { g.globalAlpha = 1 - k; g.fillStyle = p.color; g.beginPath(); g.arc(x, y, sc * p.size * 0.6, 0, TAU); g.fill(); g.globalAlpha = 1; }
+      if (p.kind === 'ring') { f.strokeStyle = p.color; f.globalAlpha = 1 - k; f.lineWidth = sc * 0.7 * (1 - k); f.beginPath(); f.arc(x, y, p.size * sc * (0.2 + 0.8 * k), 0, TAU); f.stroke(); f.globalAlpha = 1; }
+      else if (p.kind === 'star') { f.globalAlpha = 1 - k; f.fillStyle = p.color; star(f, x, y, sc * p.size * 1.1, p.rot + p.life * 6); f.globalAlpha = 1; }
+      else if (p.kind === 'flake') { f.globalAlpha = 0.85; f.fillStyle = p.color; f.beginPath(); f.arc(x, y, sc * p.size * 0.6, 0, TAU); f.fill(); f.globalAlpha = 1; }
+      else { f.globalAlpha = 1 - k; f.fillStyle = p.color; f.beginPath(); f.arc(x, y, sc * p.size * 0.6, 0, TAU); f.fill(); f.globalAlpha = 1; }
     }
-    g.restore();
+    f.restore();
+    if (view) g.restore();
     // string lights on the rim
-    this._lights(g);
+    if (!view) this._lights(g);
     // floating text
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    for (const t of this.texts) { const k = t.t / 1.1; g.globalAlpha = 1 - k * k; g.font = `900 ${sc * 3.2 * t.size}px Tajawal, system-ui`; g.fillStyle = t.color; g.strokeStyle = 'rgba(20,30,70,.9)'; g.lineWidth = sc * 0.7; const x = this.X(t.x, t.y); const y = this.Y(t.x, t.y) - k * sc * 6; g.strokeText(t.text, x, y); g.fillText(t.text, x, y); }
-    g.globalAlpha = 1;
+    f.textAlign = 'center'; f.textBaseline = 'alphabetic';
+    for (const t of this.texts) { const k = t.t / 1.1; f.globalAlpha = 1 - k * k; f.font = `900 ${sc * 3.2 * t.size}px Tajawal, system-ui`; f.fillStyle = t.color; f.strokeStyle = 'rgba(20,30,70,.9)'; f.lineWidth = sc * 0.7; const x = this.X(t.x, t.y); const y = this.Y(t.x, t.y) - k * sc * 6; f.strokeText(t.text, x, y); f.fillText(t.text, x, y); }
+    f.globalAlpha = 1;
   }
 
   _lights(g) {
@@ -794,7 +816,7 @@ class Game {
   }
 
   pause() { this.sound.suspend(); if (this.mode === 'play') this.showPause(); }
-  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
+  dispose() { cancelAnimationFrame(this.raf); this.sound.dispose(); this.voice.dispose(); this.view?.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect(); document.removeEventListener('visibilitychange', this._onVis); this.root.remove(); }
 }
 
 void teamHp; void teamMax; void foes;
