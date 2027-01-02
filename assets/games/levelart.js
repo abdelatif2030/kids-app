@@ -12,6 +12,7 @@
     '.rk-lv::before,.rk-lv::after{display:none!important}',
     '.rk-art{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;flex:none;pointer-events:none}',
     '.rk-face{position:absolute;inset:0;pointer-events:none}',
+    '.rk-lv.rk-lv>.rk-face{display:block!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv>.rk-name{display:flex!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv .rk-num,.rk-lv.rk-lv .rk-stars{display:block!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv .rk-stars{color:#fff!important;-webkit-text-fill-color:initial!important}',
     '.rk-name{flex:1;display:flex;flex-direction:column;justify-content:center;background:#fff6dc;white-space:pre-line;color:#4a2a06;padding:3px 2px;font-weight:900;font-size:clamp(11px,1.45vw,14px);line-height:1.2;text-align:center;text-shadow:none}',
     '.rk-name *{display:block;color:#4a2a06!important;font-size:inherit!important;margin:0!important;padding:0!important;line-height:inherit!important;text-shadow:none!important;opacity:1!important}',
     '@media (orientation:portrait){.rk-name{font-size:clamp(13px,3.6vw,16px)}}',

@@ -398,8 +398,8 @@ class Game {
     const cards = h('div', { style: `display:grid;grid-template-columns:repeat(${wide ? 4 : 1},1fr);gap:calc(var(--u)*1.6);width:100%` }, ROUNDS.map((r, i) => {
       const lock = i + 1 > this.save.unlocked;
       const st = this.save.stars[i + 1] || 0;
-      return h('button', { class: `${p}-btn${lock ? ' dark' : ''}`, style: wide ? 'min-width:0;padding:calc(var(--u)*.8) calc(var(--u)*1);font-size:calc(var(--u)*3.1);line-height:1.25' : '', onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } },
-        `${lock ? '🔒' : th.icon} ${I.t('level')} ${I.num(i + 1)} · ${(I.getLang() === 'en' ? th.namesEn : th.names)[i]} ${'⭐'.repeat(st)}`);
+      return h('button', { class: `${p}-btn ${p}-lv${lock ? ' dark lock' : ''}`, style: wide ? 'min-width:0;padding:calc(var(--u)*.8) calc(var(--u)*1);font-size:calc(var(--u)*3.1);line-height:1.25' : '', onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } },
+        h('small', {}, (I.getLang() === 'en' ? th.namesEn : th.names)[i]), h('span', {}, '⭐'.repeat(st)));
     }));
     this.layer.append(h('div', { class: `${p}-dim` }, h('div', { class: `${p}-card` },
       h('div', { class: `${p}-logo` }, th.icon + ' ', th.title[ar ? 0 : 1]),

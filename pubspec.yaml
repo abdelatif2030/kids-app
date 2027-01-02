@@ -300,6 +300,7 @@ flutter:
     - assets/games/splash_race/art/
     - assets/games/splash_race/skin/
     - assets/games/space_store/
+    - assets/games/space_store/levels/
     - assets/games/space_store/art/
     - assets/games/space_store/skin/
     - assets/games/space_store/models/
@@ -324,6 +325,7 @@ flutter:
     - assets/games/deep_sea/skin/
     - assets/games/deep_sea/art/
     - assets/games/coastal_drive/
+    - assets/games/coastal_drive/levels/
     - assets/games/coastal_drive/voice/en/
     - assets/games/coastal_drive/voice/ar/
     - assets/games/coastal_drive/models/Textures/
@@ -732,9 +734,11 @@ flutter:
     - assets/games/archer_bridge/voice/en/
     - assets/games/archer_bridge/voice/ar/
     - assets/games/alien_sky/
+    - assets/games/alien_sky/levels/
     - assets/games/alien_sky/skin/
     - assets/games/alien_sky/art/
     - assets/games/rhino_summit/
+    - assets/games/rhino_summit/levels/
     - assets/games/rhino_summit/skin/
     - assets/games/rhino_summit/art/
     - assets/games/sunset_highway/
