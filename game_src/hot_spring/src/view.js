@@ -11,7 +11,7 @@ const COATS = [0xe0503a, 0x3a8ae0, 0xe0a83a, 0x9a4ad0, 0x3ab87a, 0xe06aa8];
 
 // The look of each stop: ground colours, what grows there, the water, the sky and its menu card.
 const sand = { snow: false, ground: '#e6c384', speck: ['rgba(255,240,200,.55)', 'rgba(170,120,60,.2)'], blot: 'rgba(190,140,70,.2)', garden: '#86b84a', path: ['#b8945c', '#d3b57e'], stones: ['#dcc391', '#cfb27c', '#f2e4bd'], rim: '#c9a468', tree: 'palm', rock: [0xb08c58, 0xe8cf9e, 0xb8986a, 0xd0b07a], hill: [0xcf9a58, 0xe0b57e], peaks: false, roof: 0xc8a860, water: [0x7d9a6c, 0x1fae74], sky: 0xf4cf90, sun: 0xffe6b8, fill: 0xffeccb, earth: 0xb08858, mote: 0xffe890, ico: '🌴', card: ['#5ab04a', '#2a7a3a'] };
-const snow = { snow: true, ground: '#eef6ff', speck: ['rgba(255,255,255,.95)', 'rgba(150,185,225,.28)'], blot: 'rgba(160,195,235,.3)', garden: null, path: ['#8d8a86', '#c9c6c0'], stones: ['#d8cfc0', '#b9b4ac', '#f4f0e8'], rim: '#b9c4d2', tree: 'pine', rock: [0x8a98aa, 0xffffff, 0x93a2b4, 0xaebccc], hill: [0x8fa8cc, 0xa6bcdc], peaks: true, roof: 0x4a6a9a, water: [0x6f93b4, 0x22bcd8], sky: 0xbfd8f2, sun: 0xfff6ea, fill: 0xdcecff, earth: 0x93a8c8, mote: 0xbfe4ff, ico: '❄️', card: ['#6ab8f0', '#2a6ab0'] };
+const snow = { snow: true, ground: '#cfe0f8', speck: ['rgba(255,244,236,.95)', 'rgba(100,130,200,.3)'], blot: 'rgba(110,140,215,.34)', garden: null, path: ['#8d8a86', '#c9c6c0'], stones: ['#d8cfc0', '#b9b4ac', '#f4f0e8'], rim: '#b9c4d2', tree: 'pine', rock: [0x8a98aa, 0xffffff, 0x93a2b4, 0xaebccc], hill: [0x8fa8cc, 0xa6bcdc], peaks: true, roof: 0x4a6a9a, water: [0x6f93b4, 0x22bcd8], sky: 0xf2cfc4, sun: 0xffb070, fill: 0xc4d8ff, earth: 0x8a84b8, mote: 0xbfe4ff, ico: '❄️', card: ['#6ab8f0', '#2a6ab0'] };
 export const THEMES = {
   snow,
   oasis: sand,
@@ -203,6 +203,16 @@ export class View {
     this.foam = Array.from({ length: 34 }, (_, i) => { const a = (i / 34) * TAU; const m = new THREE.Mesh(new THREE.CircleGeometry(0.28 + hash(i + 6) * 0.2, 10), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.6, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(Math.cos(a) * (SPRING.r - 0.2), 0.37, Math.sin(a) * (SPRING.r - 0.2)); pool.add(m); return m; });
     this.floes = [0, 1, 2, 3, 4].map((i) => { const a = i * 1.3 + 0.4; const f = cyl(pool, 0.6, 0.66, 0.16, 0xeaf8ff, Math.cos(a) * SPRING.r * 0.55, 0.42, Math.sin(a) * SPRING.r * 0.5, undefined, 7); f.scale.z = 0.6; f.rotation.y = a; return f; });
     this.steam = Array.from({ length: 34 }, () => { const m = sprite(this.fx.glow, 0xffffff, 1.4); pool.add(m); return m; });
+    // lamp posts round the water with strings of coloured bulbs between them, open on the south side where guests walk in
+    const ring = [-2.75, -2.15, -1.57, -0.99, -0.39].map((a) => [SPRING.x + Math.cos(a) * (SPRING.r + 2.6), SPRING.y + Math.sin(a) * (SPRING.r + 2.6)]);
+    ring.forEach(([x, z], i) => {
+      cyl(s, 0.08, 0.11, 2.4, 0x5a3a2a, x, 1.2, z);
+      box(s, 0.34, 0.42, 0.34, 0xffc45a, x, 2.6, z, { glow: 1.4 });
+      cone(s, 0.34, 0.24, i % 2 ? 0x2a8a9a : 0xb8423a, x, 2.94, z);
+      if (!i) return;
+      const [ax, az] = ring[i - 1];
+      for (let k = 1; k < 7; k++) { const q = k / 7; ball(s, 0.1, [0xff5a6a, 0xffd23a, 0x4ac0ff, 0x6ae07a][(k + i) % 4], ax + (x - ax) * q, 2.35 - Math.sin(q * Math.PI) * 0.5, az + (z - az) * q, { glow: 1.1 }); }
+    });
     this.mills = cfg.millSpots.map((m) => mill(s, m, T));
     this.tea = teahouse(s, cfg.teahouse.x, cfg.teahouse.y, bir);
     this.lanterns = LANTERNS.map((l) => lantern(s, l, bir));
