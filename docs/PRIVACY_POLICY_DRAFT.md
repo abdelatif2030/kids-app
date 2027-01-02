@@ -17,7 +17,7 @@ this device. A parent can export or delete one child's data, or all data, in Par
 The app shows no third-party videos and no YouTube content. The only videos are the owner's own lesson videos, streamed from the owner's own storage (one address, set in the app). A parent can hide any video. The child cannot search or follow links out of the app. The storage host receives the device's IP address and the file requested, like any web request; no account, child name or age is sent.
 
 ## Lesson voices
-Arabic lesson voices are inside the app. English, German, French and Italian voice clips are downloaded from the owner's Cloudflare R2 storage when a child plays that language (the clip file name only; no account, name or age is sent). Cloudflare, like any host, sees the device's IP address. Without internet the app uses the device's own voice.
+Some voice recordings are inside the app and work offline; the others (Arabic and the other languages) are downloaded when needed from the owner's Cloudflare R2 storage (r2.dev). The same storage serves picture stories, dictionary and sentence files (chosen by the first letters of a word or by a file number; the typed text is not sent), translation files, the owner's lesson videos and a check of today's date. No account, name or age is sent; Cloudflare, like any host, sees the device's IP address, the file requested and the time, and its servers may be outside the user's country.
 
 ## Device voice and printing
 Spoken words use the voice built into the device. Printing or sharing a worksheet uses the system dialogs; the file is
