@@ -153,6 +153,11 @@ class Game {
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.root.prepend(this.renderer.domElement);
+    // the water itself, over the 3D picture and under the buttons: depth colour, shafts of sun light, rising bubbles
+    const sea = h('div', { class: 'od-sea' }, h('i', { class: 'od-deep' }),
+      ...[8, 30, 55, 78].map((x, i) => h('i', { class: 'od-shaft', style: `left:${x}%;animation-delay:${-i * 1.7}s;width:${[11, 7, 14, 8][i]}%` })),
+      ...Array.from({ length: 18 }, (_, i) => h('i', { class: 'od-bub', style: `left:${(i * 37 + 5) % 97}%;--s:${0.9 + (i % 4) * 0.55};animation-duration:${6 + (i % 5) * 1.6}s;animation-delay:${-(i * 1.3) % 9}s` })));
+    this.renderer.domElement.after(sea);
     this.layer = h('div', { class: 'od-layer' });
     this.root.append(this.layer);
     this.camera = new THREE.PerspectiveCamera(50, 1, 0.5, 120);
@@ -318,8 +323,8 @@ class Game {
     this.hemi.groundColor.set(th.hemi[1]);
     this.hemi.intensity = th.light;
     this.sun.color.set(th.sun);
-    this.causticMats[0].opacity = th.caustic;
-    this.causticMats[1].opacity = th.caustic * 0.6;
+    this.causticMats[0].opacity = th.caustic * 2.1;
+    this.causticMats[1].opacity = th.caustic * 1.2;
     this._buildWeeds(key, w);
     this.root.classList.toggle('od-night', key === 'night');
   }

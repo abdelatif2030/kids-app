@@ -4,16 +4,15 @@ Judged from a gameplay screenshot of each game at a sideways phone size, on a co
 Rule: before editing a weak game, watch 10-15 videos of its kind (the "six prompts apart" series and real games of the same idea). One game at a time.
 
 ## Raised today (2027-01-02), awaiting the owner's eye
-gum_ball, winter_camp, hot_spring, ice_rink, space_store, gummy_squad, sweet_tray, temple_army, viking_sling
+gum_ball, winter_camp, hot_spring, ice_rink, space_store, gummy_squad, sweet_tray, temple_army, viking_sling, ocean_defense
 
 ## Strong enough for now
 air_race, archer_bridge, ball_scoop, barrel_knights, carnival_race, cloud_dash, coastal_drive, creator_tycoon, deep_sea, dino_grow, dune_titans, fox_family, golden_tail, happy_farm, honey_farm, hungry_frog, ice_dragon, jungle_adventure, mars_farm, moto_race, mud_trail, nile_boats, nile_roll, nutmeg_rush, rain_circuit, samurai, sky_ace, snow_train, splash_race, sunset_highway, tomb_puzzle
 
 ## Weak: next, in this order
-1. ocean_defense: busy but flat
-2. trick_or_treat: flat 2D street
-3. pearl_divers: flat 2D sea
-4. hero_tower, frost_coil, card_battle, pin_puzzle, chomp_maze, gem_quarry (puzzles)
+1. trick_or_treat: flat 2D street
+2. pearl_divers: flat 2D sea
+3. hero_tower, frost_coil, card_battle, pin_puzzle, chomp_maze, gem_quarry (puzzles)
 
 ## Not judged yet (the screenshot stopped at a menu)
 alien_sky, castaway_raft, hamster_warrior, hop_world, marble_dozer, pumpkin_pie, rhino_summit, rhythm, rug_cleaning, sky_capy, sky_jumper, squad_shooter, summit_rush, zombie_rooftop, fizz_runner
@@ -26,3 +25,4 @@ learn_* (ten learning games), girls games (baby_and_pet, butterfly_garden, cupca
 - 2027-01-02, sweet_tray (triple match): 164XKbIHwRY, KvejjCEE5qc, b6qlidhX-qo, UTOw2n4hErw, v-uNk6W2V5I, kLpFVUGiRis, JCFg9r1xjtI, 8Ap1zR6swpk, t4KyeBsZjoY, RtEMkVuxbVA
 - 2027-01-02, temple_army (army and gates): the same ten gate-army runner videos as gummy_squad (71AiCmQKPEU … TYW5V6026bs)
 - 2027-01-02, viking_sling (slingshot and fort): llXmqwKZ3XQ, 7oJSeL-2vRA, ZSGWdtFYuYE, 3nVUg5N9_xg, K3TSYciKez0, MhwsKVoHpxY, rscOzqTFbeA, cDb4nk9qJnE, JelGCJwNigo, V7KRdqRWRF8
+- 2027-01-02, ocean_defense (castle defence under water): MTipoY8WKwo, prUH2P2gqTA, 6u1ScoaluJ8, KUkH8OOAsGY, LPvj36NlGW0, Xx8QzGdIZzY, 4VbWQu7nqEs, gErJ0M8kEVQ, 3YuitY_Nb5o, qBM8OenKArU

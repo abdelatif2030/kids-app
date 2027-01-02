@@ -31,9 +31,9 @@ export function floorTexture(kind) {
   let edge = 'rgba(255,255,255,.55)';
 
   if (kind === 'sand') {
-    grad('#e8c878', '#ffe6a8');
+    grad('#4fa9b4', '#cfe2bc');
     ripple('rgba(255,255,255,.4)', 0.16, 1.3, 0.35);
-    ripple('rgba(190,140,70,.28)', 0.1, 1.3, 0.35);
+    ripple('rgba(30,110,140,.3)', 0.1, 1.3, 0.35);
     scatter(220, (x, z) => dot(x, z, 0.07 + r() * 0.12, 0.06 + r() * 0.1, r() < 0.5 ? '#fff4d8' : '#c8985a'));
     scatter(26, (x, z, i) => star(x, z, 0.42, ['#ff7a4a', '#ff5a8a', '#ffb02a'][i % 3], r() * 6));
     scatter(30, (x, z) => { dot(x, z, 0.3, 0.24, '#ffd0e0'); for (let k = -2; k <= 2; k++) line([[x, z + 0.2], [x + k * 0.13, z - 0.2]], '#e890a8', 0.04); });

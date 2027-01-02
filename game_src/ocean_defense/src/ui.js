@@ -1,6 +1,14 @@
 // Screens on top of the 3D farm: HUD, farm map, tool shed, results. Warm wood-and-cream style; one unit = 1% of the
 // shorter side of the container, so phones, tablets and big screens all look right.
 export const CSS = `
+.od-sea{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.od-sea i{position:absolute;display:block}
+.od-deep{inset:0;background:linear-gradient(180deg,rgba(0,70,180,.62),rgba(0,150,220,.2) 36%,rgba(0,0,0,0) 62%,rgba(0,90,170,.18)),radial-gradient(ellipse at 50% 58%,transparent 50%,rgba(3,30,100,.55) 100%)}
+.od-shaft{top:-20%;height:105%;background:linear-gradient(180deg,rgba(220,255,255,.5),rgba(170,240,255,.14) 60%,transparent);transform-origin:50% 0;transform:rotate(16deg);filter:blur(6px);mix-blend-mode:screen;animation:odshaft 7s ease-in-out infinite alternate}
+@keyframes odshaft{0%{opacity:.25;transform:rotate(12deg) scaleX(.7)}100%{opacity:.75;transform:rotate(20deg) scaleX(1.25)}}
+.od-bub{bottom:-6%;width:calc(var(--u)*var(--s));height:calc(var(--u)*var(--s));border-radius:50%;border:1px solid rgba(255,255,255,.75);background:radial-gradient(circle at 32% 30%,rgba(255,255,255,.95),rgba(255,255,255,.08) 60%);animation:odbub linear infinite}
+@keyframes odbub{to{transform:translate(calc(var(--u)*3),-125vh)}}
+
 .od-root{position:absolute;inset:0;overflow:hidden;font-family:Tajawal,system-ui,sans-serif;color:#5a3a1a;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;background:#9fdcff}
 .od-root>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .od-layer{position:absolute;inset:0;pointer-events:none}
