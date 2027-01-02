@@ -211,6 +211,17 @@ export function makeLandmarks() {
     put(g, 'cone', plain('#7a8aa8', 0.5, 0.3), x, h * 1.08, z, 1, h * 0.17, 1); put(g, 'ball', gold(), x, h * 1.19, z, 0.35);
   }
 
+  /** A bronze bowl of fire on a stand; the flames flicker (the scenery moves them). */
+  function brazier(g, x, z, s = 1) {
+    const b = sub(g, x, 0, z, s);
+    put(b, 'taper', plain('#6a4418', 0.5, 0.5), 0, 2.2, 0, 0.5, 4.4, 0.5);
+    put(b, 'flare', gold(), 0, 5, 0, 1.6, 1.4, 1.6);
+    const fire = sub(b, 0, 6.6, 0); fire.userData.dynamic = true; fire.userData.flame = x + z;
+    put(fire, 'cone', plain('#ff7a18', 0.6, 0, 0.9), 0, 0.2, 0, 1.25, 2.6, 1.25);
+    put(fire, 'cone', plain('#ffd23a', 0.6, 0, 1), 0.2, -0.1, 0.5, 0.75, 1.9, 0.75);
+    put(fire, 'ball', plain('#fff4b0', 0.6, 0, 1), 0, -0.6, 0.7, 0.45);
+  }
+
   const B = {
     giza(g) {
       pyramid(g, 5, -20, 34, 28); pyramid(g, -27, -30, 28, 23, '#d8a860'); pyramid(g, 34, -8, 17, 13, '#e8bc78');
@@ -238,11 +249,13 @@ export function makeLandmarks() {
       put(g, 'box', stone('#c8884c', 1, 1), 0, 9.8, -4.4, 6.4, 1.4, 1.2);
       for (const x of [-16.5, -6.8, 6.8, 16.5]) colossus(g, x, -2.5, 1.18, stone('#e4b070', 1, 2));
       palm(g, -29, 6, 1.5, 0.1); palm(g, 29, 7, 1.4, -0.1);
+      brazier(g, -11.7, 6, 1.1); brazier(g, 11.7, 6, 1.1);
     },
     karnak(g) {
       for (const x of [-15, 15]) pylon(g, x, -12, 20, 22, '#e0b478');
       put(g, 'box', stone('#c89858', 2, 1), 0, 14, -12, 10, 3, 4);
       obelisk(g, -9, 1, 26); obelisk(g, 9, 1, 26);
+      brazier(g, -4.5, 7, 1.1); brazier(g, 4.5, 7, 1.1);
       for (let i = 0; i < 4; i++) { column(g, -29 - i * 4.6, -6, 11, 1.4); column(g, 29 + i * 4.6, -6, 11, 1.4); }
       for (let i = 0; i < 3; i++) { resting(g, -16 - i * 7, 10, 1, stone('#d8a868', 1, 1), false); resting(g, 16 + i * 7, 10, 1, stone('#d8a868', 1, 1), false); }
       colossus(g, -3.8, -8, 0.55, stone('#b87858', 1, 1), 'nemes'); colossus(g, 3.8, -8, 0.55, stone('#b87858', 1, 1), 'nemes');
@@ -253,6 +266,7 @@ export function makeLandmarks() {
       put(g, 'box', plain('#2a160a'), 0, 4, -5.8, 4, 8, 0.4);
       put(g, 'ball', gold(), 0, 18, -5.5, 1.2, 1.2, 0.5);
       for (const d of [-1, 1]) { put(g, plate('wing', [[0, 0], [7, 1.6], [7.4, 0.4], [1, -1.1]], 0.3), textured('wing', stripes('#1f4f9a', '#f0b830', 5), 1, 1, 32, 64), 0, 18, -5.7, 1).scale.x = d; }
+      brazier(g, -23, 5, 1.3); brazier(g, 23, 5, 1.3);
       // the falcon of Horus by the gate
       for (const x of [-4.6, 4.6]) {
         const dark = plain('#5a4a42', 0.4, 0.2);
@@ -272,11 +286,13 @@ export function makeLandmarks() {
       put(g, slope(0.8), stone('#a87838', 2, 1), 0, 4, -4, 16, 8, 8);
       put(g, 'box', gold(), 0, 8.5, -4, 13.5, 1, 7);
       mask(g, 0, 18, -3, 4.2);
+      brazier(g, -7.5, 5, 1.2); brazier(g, 7.5, 5, 1.2); brazier(g, -18.5, 3, 1.4); brazier(g, 18.5, 3, 1.4);
       guardian(g, -13.5, 0, 1.05, 0.25); guardian(g, 13.5, 0, 1.05, -0.25);
       for (const x of [-27, -24, 25, 28]) { put(g, 'taper', textured('jar', stripes('#f4ecd8', '#d8b878', 6), 1, 1, 32, 64), x, 2, 6, 1.4, 4, 1.4); put(g, 'ball', plain('#241a14'), x, 4.6, 6, 1, 0.9, 1); }
     },
     treasure(g) {
       put(g, 'box', carved('#b87c30', 5, 2), 0, 15, -18, 70, 32, 2);
+      brazier(g, -17, 4, 1.5); brazier(g, 17, 4, 1.5); brazier(g, -27, 3, 1.5); brazier(g, 27, 3, 1.5);
       // the golden coffin, lying on lion legs
       const s = sub(g, 0, 0, -2);
       for (const x of [-11, 11]) { put(s, 'box', gold(), x, 2.4, 0, 2, 4.8, 4); put(s, 'ball', gold(), x * 1.14, 5.4, 0, 1.4); }

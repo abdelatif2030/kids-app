@@ -212,7 +212,8 @@ export function makeScenery() {
     }
     // the level's own Egyptian landmark, standing beyond the river
     const mark = marks.build(place); land.add(mark);
-    movers.push({ mark, z: -112 });
+    const flames = []; mark.traverse((o) => { if (o.userData.flame !== undefined) flames.push(o); });
+    movers.push({ mark, z: -112, flames });
     // clouds (in the cave: drifting glow motes) and a few birds
     for (let i = 0; i < 16; i++) {
       const gx = i * 55 + R() * 30; const z = -240 - R() * 120; const y = 62 + R() * 62; const s = 5 + R() * 6;
@@ -266,6 +267,7 @@ export function makeScenery() {
           // shrink it on narrow upright screens so the whole of it is seen
           const fit = Math.min(1.25, Math.max(0.55, (W / H) * 0.75));
           mv.mark.scale.setScalar(fit);
+          for (const f of mv.flames) { const k = clock * 11 + f.userData.flame; f.scale.set(1 + Math.sin(k * 1.7) * 0.12, 1 + Math.sin(k) * 0.22 + Math.sin(k * 2.3) * 0.1, 1); f.rotation.z = Math.sin(k * 0.7) * 0.08; }
           mv.mark.position.set(wrap(AHEAD * (W < H ? 0.3 : 1), STRIDE, cx), -1, mv.z);
           continue;
         }
