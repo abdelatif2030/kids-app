@@ -91,6 +91,26 @@ const geo = {
   cone: new THREE.ConeGeometry(0.5, 1, 8),
 };
 const mats = new Map();
+// cut stone paving for a bridge deck: courses of blocks in slightly different shades, drawn once, tinted per bridge
+let paveCanvas = null;
+function paving(color, len) {
+  if (!paveCanvas) {
+    paveCanvas = document.createElement('canvas'); paveCanvas.width = paveCanvas.height = 256;
+    const g = paveCanvas.getContext('2d');
+    g.fillStyle = '#8c8c8c'; g.fillRect(0, 0, 256, 256);
+    let n = 11; const rnd = () => ((n = (n * 16807) % 2147483647) / 2147483647);
+    for (let row = 0; row < 8; row++) for (let i = -1; i < 4; i++) {
+      const x = i * 64 + (row % 2) * 32, y = row * 32, v = 208 + Math.floor(rnd() * 47);
+      g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x + 2, y + 2, 60, 28);
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x + 2, y + 2, 60, 3);
+      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x + 2, y + 27, 60, 3);
+    }
+  }
+  const map = new THREE.CanvasTexture(paveCanvas);
+  map.colorSpace = THREE.SRGBColorSpace; map.wrapS = map.wrapT = THREE.RepeatWrapping; map.anisotropy = 4;
+  map.repeat.set(2, Math.max(1, Math.round(len / 5)));
+  return new THREE.MeshLambertMaterial({ color, map });
+}
 const M = (c, em = 0) => { const k = `${c}|${em}`; if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, emissive: em })); return mats.get(k); };
 const skyCache = new Map();
 /** The sky: deeper blue on top fading into the haze on the horizon (one flat colour looked unfinished). */
@@ -344,7 +364,8 @@ class Game {
     this.scene.add(this.water);
     if (this.scene.fog) this.scene.fog.color.set(sc.fog);
     if (sq) this.world.add(mesh(geo.box, M(sc.ground), 0, -0.6, L / 2, 120, 0.2, L + 160)); // a bridge has the river below it, not land
-    this.world.add(mesh(geo.box, M(sq ? sc.water : th.road), 0, sq ? -0.45 : -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
+    this.deckMat?.map.dispose(); this.deckMat?.dispose(); this.deckMat = sq ? null : paving(th.road, L + 80);
+    this.world.add(mesh(geo.box, this.deckMat ?? M(sc.water), 0, sq ? -0.45 : -0.1, L / 2, ROAD * 2 + 0.6, 0.2, L + 80));
     for (let z = 4; z < L + 60; z += 6) {
       for (const x of [-1.6, 1.6]) {
         if (!sq) this.world.add(mesh(geo.box, M(0x6a6458), x, 0.02, z, 0.15, 0.02, 2.6));

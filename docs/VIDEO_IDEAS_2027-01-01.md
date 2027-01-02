@@ -25,3 +25,11 @@ Sources: pyezeGNTX6I, NclEDNYE7rw, oIGy2croA4c, fogWbv6EyFg, ZFPqws6XR9E, XpHLI1
 
 ## Reference bar (owner: videos must be much better, and the same idea as the game)
 Start from published professional games of the same idea (official trailers, full walkthroughs), then the AI-prompt shorts for ideas.
+
+## 2027-01-02, second round (same series as the flying and boat films)
+- ieG5IXdo-5I car «six prompts apart»: sunset sky with clouds; wet asphalt that reflects the sky in puddles; lit tunnel; motion blur on the road only, the car stays sharp.
+- 3sbl33TUzTU jet ski: fresnel reflections; light glowing through the wave crests; warm low sun; palms at the shore; spray behind.
+- 4VbWQu7nqEs reef: light nets (caustics) on sand and hull; headlight beams through floating specks; glowing jellyfish and plants in the deep.
+- lojDnSbsPLQ dragon: body that follows the head; sun glowing through wing skin; tall rock pillars.
+- WjM9tNHX-qo monkey swing: a jointed character with elbows and tail; vines that bend.
+Applied: nile_roll (cloud sky with a low sun, shadows and glow, textured land), archer_bridge (cut stone paving on the deck).
