@@ -6,6 +6,7 @@
 import { Game as Maze, LEVELS, ITEMS, normalizeSave } from './sim.js';
 import { SynthBase, hz } from '../../cozy_kit/audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
+import { makeMazeView } from './view3d.js';
 
 const S = {
   title: ['الأكول', 'Chomp Maze'], exit: ['خروج', 'Exit'], menu: ['القائمة', 'Menu'], paused: ['استراحة', 'Paused'], resume: ['كمّل', 'Continue'], again: ['تاني', 'Again'],
@@ -65,6 +66,11 @@ class Game {
     this.root = h('div', { class: 'cm-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
+    // the 3D tray sits over the flat canvas (which keeps the touches); words and rings are drawn over it
+    this.view = null;
+    this.fx = h('canvas'); this.fx.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
+    this.root.append(this.fx);
+    try { this.view = makeMazeView(this.root, this.fx); } catch (e) { this.view = null; this.fx.remove(); }
     this.layer = h('div', { class: 'cm-layer' }); this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.drag = null;
     this._resize();
@@ -158,6 +164,8 @@ class Game {
     const c = this.g; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     const W = this.cw; const H = this.ch;
     const place = PLACES[this.game ? this.game.level : 0];
+    if (this.view && this.game) { this._draw3d(place); return; }
+    if (this.view) this.fx.getContext('2d').clearRect(0, 0, this.fx.width, this.fx.height);
     const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, place[5]); bg.addColorStop(1, place[4]); c.fillStyle = bg; c.fillRect(0, 0, W, H);
     // pictures of the place drifting round the tray
     c.globalAlpha = 0.34; c.textAlign = 'center'; c.textBaseline = 'middle';
@@ -198,6 +206,28 @@ class Game {
     if (g.buff.shield > 0 || g.buff.magnet > 0) { c.strokeStyle = g.buff.shield > 0 ? 'rgba(140,220,255,.9)' : 'rgba(255,110,140,.8)'; c.lineWidth = cell * 0.12; c.beginPath(); c.arc(px, py, cell * (0.78 + Math.sin(this.clock * 6) * 0.05), 0, 6.3); c.stroke(); }
     if (!(g.invuln > 0 && Math.floor(this.clock * 10) % 2)) this._sunny(c, px, py, cell * 0.5, p);
     if (this.ready > 0) { c.fillStyle = '#ffe04a'; c.font = `900 ${cell * 1.2}px Tajawal, system-ui`; c.textAlign = 'center'; c.fillText(I.t('ready'), W / 2, oy + g.h * cell * 0.55); }
+  }
+
+  _draw3d(place) {
+    const g = this.game; const W = this.cw; const H = this.ch;
+    const top = this.u * 18;
+    const cell = Math.min(W / (g.w + 0.6), (H - top - this.u * 4) / g.h);
+    const ox = (W - cell * g.w) / 2; const oy = top + ((H - top - this.u * 4) - cell * g.h) / 2;
+    const size = `${W}x${H}x${this.dpr}`;
+    if (size !== this._size3d) { this._size3d = size; this.view.resize(W, H, this.dpr); this.fx.width = Math.round(W * this.dpr); this.fx.height = Math.round(H * this.dpr); }
+    this.view.draw(g, { W, H, ox, oy, cell, clock: this.clock, place });
+    const c = this.fx.getContext('2d'); c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, W, H);
+    c.textAlign = 'center'; c.textBaseline = 'middle';
+    if (g.item && (g.item.t > 3 || Math.floor(this.clock * 6) % 2)) {
+      const x = ox + (g.item.x + 0.5) * cell; const y = oy + (g.item.y + 0.2) * cell - Math.abs(Math.sin(this.clock * 4)) * cell * 0.25;
+      c.fillStyle = 'rgba(255,240,160,.55)'; c.beginPath(); c.arc(x, y, cell * (0.75 + Math.sin(this.clock * 8) * 0.08), 0, 6.3); c.fill();
+      c.font = `${cell * 1.1}px system-ui`; c.fillStyle = '#000'; c.fillText(ITEMS.find((x2) => x2.id === g.item.id).icon, x, y + cell * 0.05);
+    }
+    const p = g.pm; const px = ox + (p.x + 0.5) * cell; const py = oy + (p.y + 0.5) * cell;
+    // a soft light under Sunny so the child never loses them
+    c.strokeStyle = 'rgba(255,236,120,.85)'; c.lineWidth = cell * 0.08; c.beginPath(); c.ellipse(px, py + cell * 0.08, cell * 0.62, cell * 0.4, 0, 0, 6.3); c.stroke();
+    if (g.buff.shield > 0 || g.buff.magnet > 0) { c.strokeStyle = g.buff.shield > 0 ? 'rgba(140,220,255,.9)' : 'rgba(255,110,140,.8)'; c.lineWidth = cell * 0.12; c.beginPath(); c.arc(px, py - cell * 0.25, cell * (0.82 + Math.sin(this.clock * 6) * 0.05), 0, 6.3); c.stroke(); }
+    if (this.ready > 0) { c.font = `900 ${cell * 1.6}px Tajawal, system-ui`; c.lineWidth = cell * 0.3; c.strokeStyle = '#5a2408'; c.strokeText(I.t('ready'), W / 2, oy + g.h * cell * 0.55); c.fillStyle = '#ffe04a'; c.fillText(I.t('ready'), W / 2, oy + g.h * cell * 0.55); }
   }
 
   _walls(g, cell, ox, oy) {

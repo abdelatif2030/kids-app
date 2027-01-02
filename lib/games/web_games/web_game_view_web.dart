@@ -61,7 +61,7 @@ class _WebGameViewState extends State<WebGameView> {
     'alien_sky', 'rhino_summit', 'fizz_runner', 'hamster_warrior', 'space_store',
     'barrel_knights', 'deep_sea', 'fox_family', 'happy_farm', 'hungry_frog', 'pumpkin_pie', 'zombie_rooftop', 'gum_ball', 'mud_trail',
     'nile_boats', 'snow_train', 'nile_roll', 'marble_dozer', 'creator_tycoon',
-    'castaway_raft', 'viking_sling', 'ice_rink', 'sky_capy', 'rug_cleaning', 'pearl_divers', 'gem_quarry', 'sky_jumper', 'sky_ace', 'honey_farm', 'hot_spring', 'mars_farm', 'winter_camp',
+    'castaway_raft', 'viking_sling', 'ice_rink', 'sky_capy', 'rug_cleaning', 'pearl_divers', 'gem_quarry', 'sky_jumper', 'sky_ace', 'honey_farm', 'hot_spring', 'mars_farm', 'winter_camp', 'chomp_maze',
   };
 
   /// Games with their own look (assets/games/`<folder>`/skin.css). On phones the game's index.html links it; here the game
