@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Rehlaty hop world platformer (canvas). Built into assets/games/hop_world/game.js",
   "scripts": {
-    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2019 --outfile=../../assets/games/hop_world/game.js && node ../cozy_kit/add_names.mjs",
+    "build": "node ../cozy_kit/build_game.mjs src/main.js ../../assets/games/hop_world/game.js && node ../cozy_kit/add_names.mjs",
     "test": "node --test test/sim.test.js test/juice.test.js"
   },
   "devDependencies": {

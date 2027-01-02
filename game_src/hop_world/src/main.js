@@ -2,6 +2,7 @@
 //   config: { lang, age, gender, save, base }   post: { type: 'save', save } | { type: 'exit' }
 // A classic side-scrolling platformer with an original hero: run, jump over pits and palm trunks, bump star chests, grab the
 // power-up, stomp bugs, reach the flag. 16 levels in 8 worlds. Canvas 2D, all art and sound made in code.
+import { makeHopView } from './view3d.js';
 import { World, LEVELS, WORLDS, worldName, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n, clamp } from '../../cozy_kit/ui.js';
@@ -55,6 +56,10 @@ class Game {
     this.cv = h('canvas');
     this.root.append(this.cv);
     this.g = this.cv.getContext('2d');
+    // the 3D blocks and figures over the painted sky; sparks and flying coins are drawn over them
+    this.view = null;
+    this.fxcv = h('canvas'); this.fxcv.style.pointerEvents = 'none'; this.root.append(this.fxcv); this.fxg = this.fxcv.getContext('2d');
+    try { this.view = makeHopView(this.root, this.fxcv); } catch (e) { this.view = null; this.fxcv.remove(); }
     this.layer = h('div', { class: 'hw-layer' });
     this.root.append(this.layer);
     this.mode = 'menu'; this.clock = 0; this.acc = 0; this.fx = []; this.bumps = new Map(); this.keys = new Set();
@@ -78,6 +83,7 @@ class Game {
     this.dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     this.cv.width = Math.round(this.cw * this.dpr); this.cv.height = Math.round(this.ch * this.dpr);
     this.portrait = this.ch > this.cw;
+    if (this.view) { this.view.resize(this.cw, this.ch, this.dpr); this.fxcv.width = this.cv.width; this.fxcv.height = this.cv.height; }
     this.u = Math.min(this.cw, this.ch) / 100;
     this.ts = this.portrait ? this.cw / 9.5 : this.ch / 9.5;
     this.root.style.setProperty('--u', `${Math.min(this.u, 6.2)}px`);
@@ -308,6 +314,13 @@ class Game {
     drawFlag(g, ts, sx(w.flagX + 0.5), sy(5), sy(12), this.clock, '#ff5a8a');
     // the world's signature set-piece landmark (decoration only)
     if (w.landmark && w.landmark.x > camX - 5 && w.landmark.x < camX + vw + 5) drawLandmark(g, w.landmark.kind, sx(w.landmark.x), sy(12), ts, this.clock);
+    if (this.view) {
+      const sq = this.landT !== undefined ? Math.max(0, 1 - (this.clock - this.landT) / 0.18) : 0;
+      this.view.draw({ w, ts, camX, camY, vw, x0, x1, y0, y1, clock: this.clock, sprites: sp, P, bumps: this.bumps, playing: !inMenu, girl: this.girl, squash: sq });
+      const o = this.fxg; o.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); o.clearRect(0, 0, W, H);
+      if (!inMenu) this._sparks(o, sx, sy, ts);
+      return;
+    }
     for (let ty = y0; ty <= y1; ty++) {
       for (let tx = x0; tx <= x1; tx++) {
         const c = grid[ty][tx];
@@ -337,17 +350,22 @@ class Game {
       const hop = w.state === 'won' ? Math.abs(Math.sin(this.clock * 8)) * 0.3 : 0;
       const sq = this.landT !== undefined ? Math.max(0, 1 - (this.clock - this.landT) / 0.18) : 0; // G2 landing squash
       drawHero(g, { x: sx(p.x + p.w / 2), y: sy(p.y + p.h) - hop * ts, s: ts, face: p.face, vx: w.state === 'won' ? 0 : p.vx, vy: p.vy, ground: p.ground, t: this.clock, h: p.h, girl: this.girl, inv: p.inv, sq });
-      for (const f of this.fx) {
-        const k = f.t / (f.life || 0.7);
-        g.globalAlpha = Math.max(0, 1 - k);
-        if (f.kind === 'coin') drawCoin(g, sx(f.x), sy(f.y - k * 1.6), ts, this.clock * 2, 0);
-        else { g.fillStyle = f.col; const r = ts * f.r * (f.kind === 'chunk' ? 1.6 : 1); g.fillRect(sx(f.x) - r, sy(f.y) - r, r * 2, r * 2); }
-        g.globalAlpha = 1;
-      }
+      this._sparks(g, sx, sy, ts);
+    }
+  }
+
+  _sparks(g, sx, sy, ts) {
+    for (const f of this.fx) {
+      const k = f.t / (f.life || 0.7);
+      g.globalAlpha = Math.max(0, 1 - k);
+      if (f.kind === 'coin') drawCoin(g, sx(f.x), sy(f.y - k * 1.6), ts, this.clock * 2, 0);
+      else { g.fillStyle = f.col; const r = ts * f.r * (f.kind === 'chunk' ? 1.6 : 1); g.fillRect(sx(f.x) - r, sy(f.y) - r, r * 2, r * 2); }
+      g.globalAlpha = 1;
     }
   }
 
   dispose() {
+    if (this.view) { this.view.dispose(); this.view = null; }
     cancelAnimationFrame(this.raf); clearTimeout(this._hintT); this.sound.dispose(); this.voice.dispose(); document.removeEventListener('pointerdown', this._voiceArm, true); if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis); window.removeEventListener('keydown', this._onKey); window.removeEventListener('keyup', this._onKey);
     this.root.remove();
