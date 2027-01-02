@@ -1,8 +1,9 @@
 // Level cards with a picture of the level itself (photographed inside the game, assets/games/<game>/levels/<n>.webp).
 // The card becomes the picture: the number in a medal, a lock or the stars, and the name in both languages on it.
-// A game's index.html sets window.LEVEL_ART = { cards: '<level buttons, in level order>', name: '<the name inside one>' }.
+// A game's index.html adds: <script src="../levelart.js" data-cards="<level buttons, in level order>" data-name="<the name inside one>">.
 (function () {
-  var cfg = window.LEVEL_ART;
+  // settings sit on the tag itself: the site's security policy blocks inline scripts
+  var tag = document.currentScript, cfg = tag && tag.dataset.cards ? Object.assign({}, tag.dataset) : null;
   if (!cfg) return;
   var css = document.createElement('style');
   css.textContent = [
@@ -12,6 +13,7 @@
     '.rk-lv::before,.rk-lv::after{display:none!important}',
     '.rk-art{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;flex:none;pointer-events:none}',
     '.rk-face{position:absolute;inset:0;pointer-events:none}',
+    '.rk-lv.rk-lv>.rk-face{display:block!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv>.rk-name{display:flex!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv .rk-num,.rk-lv.rk-lv .rk-stars{display:block!important;visibility:visible!important;opacity:1!important}.rk-lv.rk-lv .rk-stars{color:#fff!important;-webkit-text-fill-color:initial!important}',
     '.rk-name{flex:1;display:flex;flex-direction:column;justify-content:center;background:#fff6dc;white-space:pre-line;color:#4a2a06;padding:3px 2px;font-weight:900;font-size:clamp(11px,1.45vw,14px);line-height:1.2;text-align:center;text-shadow:none}',
     '.rk-name *{display:block;color:#4a2a06!important;font-size:inherit!important;margin:0!important;padding:0!important;line-height:inherit!important;text-shadow:none!important;opacity:1!important}',
     '@media (orientation:portrait){.rk-name{font-size:clamp(13px,3.6vw,16px)}}',
@@ -55,7 +57,7 @@
     var cards = document.querySelectorAll(cfg.cards), fresh = false, next = -1;
     for (var i = 0; i < cards.length; i++) {
       var c = cards[i];
-      if (!/lock/.test(c.className) && !c.disabled) next = i;
+      if (!/\b(lock|off)\b/.test(c.className) && !c.disabled) next = i;
       if (c.querySelector('.rk-art')) {
         // the second language is written into the game's own label after the card appears: copy it over
         var from = cfg.name && c.querySelector(cfg.name), to = c.querySelector('.rk-name');
@@ -63,7 +65,7 @@
         continue;
       }
       fresh = true;
-      var said = c.textContent || '', locked = /lock/.test(c.className) || c.disabled;
+      var said = c.textContent || '', locked = /\b(lock|off)\b/.test(c.className) || c.disabled;
       var im = document.createElement('img');
       im.className = 'rk-art'; im.alt = ''; im.src = 'levels/' + i + '.webp';
       var face = document.createElement('span'); face.className = 'rk-face';
