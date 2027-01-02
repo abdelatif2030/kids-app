@@ -687,6 +687,7 @@ flutter:
     - assets/games/hero_tower/voice/ar/
     - assets/games/hero_tower/art/
     - assets/games/cloud_dash/
+    - assets/games/cloud_dash/levels/
     - assets/games/cloud_dash/models/
     - assets/games/cloud_dash/voice/en/
     - assets/games/cloud_dash/voice/ar/
@@ -696,6 +697,7 @@ flutter:
     - assets/games/sky_capy/voice/ar/
     - assets/games/sky_capy/art/
     - assets/games/marble_dozer/
+    - assets/games/marble_dozer/levels/
     - assets/games/marble_dozer/art/
     - assets/games/
     - assets/games/dune_titans/
@@ -736,10 +738,13 @@ flutter:
     - assets/games/nile_roll/
     - assets/games/nile_roll/levels/
     - assets/games/snow_train/
+    - assets/games/snow_train/levels/
     - assets/games/snow_train/voice/ar/
     - assets/games/nile_boats/
+    - assets/games/nile_boats/levels/
     - assets/games/nile_boats/voice/ar/
     - assets/games/mud_trail/
+    - assets/games/mud_trail/levels/
     - assets/games/sunset_highway/voice/ar/
     - assets/games/sunset_highway/voice/en/
     - assets/games/sunset_highway/skin/
@@ -779,6 +784,7 @@ flutter:
     - assets/games/sunset_highway/art/
     - assets/games/sections/
     - assets/games/sky_jumper/
+    - assets/games/sky_jumper/levels/
     - assets/games/sky_jumper/voice/en/
     - assets/games/sky_jumper/voice/ar/
     - assets/games/sky_jumper/art/
@@ -822,6 +828,7 @@ flutter:
     - assets/games/viking_sling/voice/ar/
     - assets/games/viking_sling/art/
     - assets/games/trick_or_treat/
+    - assets/games/trick_or_treat/levels/
     - assets/games/trick_or_treat/voice/ar/
     - assets/games/trick_or_treat/voice/en/
     - assets/games/trick_or_treat/art/
@@ -829,8 +836,10 @@ flutter:
     - assets/games/nutmeg_rush/voice/en/
     - assets/games/nutmeg_rush/voice/ar/
     - assets/games/sky_ace/
+    - assets/games/sky_ace/levels/
     - assets/games/sky_ace/art/
     - assets/games/gem_quarry/
+    - assets/games/gem_quarry/levels/
     - assets/games/gem_quarry/art/
     - assets/games/gem_quarry/voice/en/
     - assets/games/gem_quarry/voice/ar/
@@ -854,6 +863,7 @@ flutter:
     - assets/games/chomp_maze/levels/
     - assets/games/chomp_maze/art/
     - assets/games/hamster_warrior/
+    - assets/games/hamster_warrior/levels/
     - assets/games/hamster_warrior/art/
     - assets/games/ball_scoop/
     - assets/games/ball_scoop/voice/en/

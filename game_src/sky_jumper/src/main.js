@@ -84,7 +84,8 @@ class Game {
 .sj-goalbar{position:absolute;left:18%;right:18%;top:calc(var(--u)*16);height:calc(var(--u)*2.6);border-radius:99px;background:rgba(0,20,50,.45);border:calc(var(--u)*.35) solid #fff;direction:ltr}
 .sj-goalbar b{display:block;height:100%;border-radius:99px;background:linear-gradient(180deg,#ffe97a,#ffb02a)}
 .sj-goalbar i{position:absolute;right:calc(var(--u)*-4);top:calc(var(--u)*-2);font-style:normal;font-size:calc(var(--u)*4.4)}
-@media (orientation:landscape){.sj-root .sj-card.sj-map{width:calc(var(--u)*150)}.sj-worlds{grid-template-columns:repeat(3,1fr)}.sj-goalbar{left:30%;right:30%}}`));
+@media (orientation:landscape){.sj-root .sj-card.sj-map{width:calc(var(--u)*150)}.sj-worlds{grid-template-columns:repeat(3,1fr)}.sj-goalbar{left:30%;right:30%}}
+@media (orientation:landscape) and (max-height:520px){.sj-root .sj-card.sj-map.rk-panel .sj-worlds{grid-template-columns:repeat(9,minmax(0,1fr))!important;gap:5px!important}.sj-worlds .sj-world,.sj-worlds .sj-row{display:contents}.sj-world>:not(.sj-row){display:none!important}}`));
     this.root = h('div', { class: 'sj-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
     el.append(this.root);
     this.cv = h('canvas'); this.root.append(this.cv); this.g = this.cv.getContext('2d');
@@ -141,7 +142,7 @@ class Game {
         return h('button', { class: `sj-lv${lock ? ' lock' : ''}${L.n === open && !n ? ' now' : ''}`, 'aria-label': `${I.t('stage')} ${L.n}`, onclick: () => { if (lock) return; this.sound.play('tap'); this.startLevel(L.n); } },
           h('span', {}, lock ? '🔒' : I.num(L.n)), h('small', {}, lock ? '' : '★'.repeat(n) + '☆'.repeat(3 - n)));
       });
-      const box = h('div', { class: 'sj-world', style: `background:${sky}` }, `${z.icon} ${z.name[lang]}`, enSub(z.name, lang), h('div', { class: 'sj-row' }, row));
+      const box = h('div', { class: 'sj-world', style: `background:${sky}` }, h('span', {}, `${z.icon} ${z.name[lang]}`), enSub(z.name, lang), h('div', { class: 'sj-row' }, row));
       if (w === Math.floor((open - 1) / PER_WORLD)) current = box;
       return box;
     });

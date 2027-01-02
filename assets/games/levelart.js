@@ -6,7 +6,7 @@
   if (!cfg) return;
   var css = document.createElement('style');
   css.textContent = [
-    '.rk-lv{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:hidden;height:auto!important;aspect-ratio:auto!important;min-height:0!important;min-width:0!important;width:100%!important;border-radius:14px!important;border:3px solid #fff!important;background:#fff6dc!important;font-size:0!important;box-shadow:0 5px 0 rgba(0,0,0,.3),0 8px 14px rgba(0,0,0,.25)!important;opacity:1!important}',
+    '.rk-lv{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:hidden;height:auto!important;aspect-ratio:auto!important;min-height:0!important;min-width:0!important;width:100%!important;border-radius:14px!important;border:3px solid #fff!important;background:#fff6dc!important;font-size:0!important;box-shadow:0 5px 0 rgba(0,0,0,.3),0 8px 14px rgba(0,0,0,.25)!important;opacity:1!important;filter:none!important}',
     '.rk-lv>:not(.rk-art):not(.rk-face):not(.rk-name){display:none!important}',
     '.rk-lv:active{transform:scale(.96)}',
     '.rk-lv::before,.rk-lv::after{display:none!important}',
@@ -31,15 +31,22 @@
     if (!cards.length) return;
     var wide = window.innerWidth > window.innerHeight;
     for (var k = 0; k < cards.length; k++) cards[k].style.setProperty('height', 'auto', 'important');
-    var cols = wide ? (cfg.wide || (cards.length > 18 ? 8 : cards.length > 12 ? 6 : cards.length > 8 ? 6 : cards.length > 4 ? 5 : 4)) : (cfg.tall || 2);
-    var grid = cards[0].parentElement;
-    grid.classList.add('rk-grid');
-    grid.style.setProperty('grid-template-columns', 'repeat(' + cols + ',minmax(0,1fr))', 'important');
-    grid.style.setProperty('gap', wide ? '7px' : '9px', 'important');
-    grid.style.setProperty('width', '100%', 'important');
-    grid.style.setProperty('grid-auto-rows', 'max-content', 'important');
-    grid.style.setProperty('align-content', 'start', 'important');
-    if (wide) { grid.style.setProperty('flex', 'none', 'important'); grid.style.setProperty('max-height', 'none', 'important'); grid.style.setProperty('overflow', 'visible', 'important'); }
+    var cols = wide ? (cfg.wide || (cards.length > 14 ? 8 : cards.length > 12 ? 6 : cards.length > 8 ? 6 : cards.length > 4 ? 5 : 4)) : (cfg.tall || 2);
+    // a game may keep its levels in several rows (one per world): dress each of them
+    var grids = [];
+    for (var g = 0; g < cards.length; g++) if (grids.indexOf(cards[g].parentElement) < 0) grids.push(cards[g].parentElement);
+    // a game that flattens its rows into one grid on a sideways phone does that in its own style sheet
+    if (cfg.free && wide && window.innerHeight <= 520) { grids.forEach(function (grid) { grid.removeAttribute('style'); }); return; }
+    grids.forEach(function (grid) {
+      grid.classList.add('rk-grid');
+      grid.style.setProperty('grid-template-columns', 'repeat(' + cols + ',minmax(0,1fr))', 'important');
+      grid.style.setProperty('gap', wide ? '7px' : '9px', 'important');
+      grid.style.setProperty('width', '100%', 'important');
+      grid.style.setProperty('grid-auto-rows', 'max-content', 'important');
+      grid.style.setProperty('align-content', 'start', 'important');
+      if (wide) { grid.style.setProperty('flex', 'none', 'important'); grid.style.setProperty('max-height', 'none', 'important'); grid.style.setProperty('overflow', 'visible', 'important'); }
+      grid.style.setProperty('display', 'grid', 'important');
+    });
   }
   window.addEventListener('resize', layout);
   function dress() {
@@ -77,8 +84,9 @@
       // on a sideways phone the headings and the way out (the corner button does that) make room for the levels
       for (var k = 0; k < panel.children.length; k++) {
         var kid = panel.children[k];
-        if (kid.contains(cards[0])) continue;
-        if (kid.tagName !== 'BUTTON' || /خروج|رجوع|exit|back/i.test(kid.textContent)) kid.classList.add('rk-hide');
+        if (kid.querySelector('.rk-lv')) continue;
+        // rows the child presses (a choice of car, the museum) stay; headings and the way out go
+        if (kid.tagName === 'BUTTON' ? /خروج|رجوع|exit|back/i.test(kid.textContent) : !kid.querySelector('button')) kid.classList.add('rk-hide');
       }
     }
     layout();

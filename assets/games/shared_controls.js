@@ -161,7 +161,10 @@
     var own = document.getElementById('rk-exit'), bs = document.querySelectorAll('button'), exit = null, top = false, busyPlaying = false;
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
-      if (b === own || !b.getClientRects().length) continue;
+      if (b === own) continue;
+      // the way out that the level cards folded away on a sideways phone: the corner button presses it
+      if (b.classList.contains('rk-hide') && !b.getClientRects().length && b.closest('.rk-panel').getClientRects().length) { exit = b; continue; }
+      if (!b.getClientRects().length) continue;
       var said = ((b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '')).trim();
       if (b.getAttribute('data-sk') === 'back' || /(^|\s)(رجوع|back)(\s|$)/i.test(said)) top = true;
       else if (b.getAttribute('data-sk') === 'pause') busyPlaying = true;
