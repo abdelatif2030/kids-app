@@ -22,7 +22,7 @@ const S = {
   hintJump: ['دوس للنط، وكمّل دوس لنطّة أعلى', 'Tap to jump, hold to jump higher'],
   hintHedge: ['السور محتاج أطفال كتير!', 'The hedge needs a big crowd!'],
   hintBoss: ['العنكبوت المنفوخ! استنى التحذير وانط', 'The inflatable spider! Watch the warning'],
-  tRoll: ['انط فوق اليقطينة!', 'Hop the pumpkin!'], tStomp: ['انط عالي وكمّل دوس!', 'Jump high and hold!'], tSwat: ['استنى على الأرض!', 'Stay on the ground!'],
+  tRoll: ['انط فوق البطيخة!', 'Hop the watermelon!'], tStomp: ['انط عالي وكمّل دوس!', 'Jump high and hold!'], tSwat: ['استنى على الأرض!', 'Stay on the ground!'],
   hintBell: ['اجري قدّام الأبواب الدافية عشان الجرس يرنّ: أطفال أكتر!', 'Run past doors to ring the bell: more kids!'],
   hintGrumpy: ['البيت الزعلان؟ انط من فوقه!', 'Grumpy house? Jump over it!'],
   hintHold: ['كمّل دوس لنطّة أعلى', 'Hold for a bigger jump'], hintFloat: ['كمّل دوس وطير من الأبواب الطايرة', 'Hold to fly through floating doors'],
@@ -122,7 +122,7 @@ class Game {
     this.layer.append(this.card(
       h('div', { class: 'tt-logo' }, '🏮 ', I.t('title')), h('div', { class: 'tt-small' }, I.t('sub')),
       this.btn(`${I.t('play')} · ${I.t('street')} ${I.num(next)}`, () => this.startLevel(next)),
-      this.btn(I.t('levels'), () => this.showLevels(), 'dark'), this.btn(`${I.t('costumes')} 👻`, () => this.showShop(), 'dark'),
+      this.btn(I.t('levels'), () => this.showLevels(), 'dark'), this.btn(`${I.t('costumes')} 🏮`, () => this.showShop(), 'dark'),
       this.btn(I.t('settings'), () => this.showSettings(), 'dark'), this.btn(I.t('exit'), () => this.post({ type: 'exit' }), 'alt')));
     this._soundPill();
   }
@@ -224,7 +224,7 @@ class Game {
     const nextOk = this.level < NUM_LEVELS;
     this.layer.append(this.card(h('div', { class: 'tt-title' }, I.t('won')), h('div', { class: 'tt-stars' }, ...[1, 2, 3].map((i) => h('span', { class: i <= res.stars ? '' : 'off' }, '⭐'))),
       h('div', { class: 'tt-small' }, I.t('win_' + (this.girl && I.t('win_f') !== I.t('win_m') ? 'f' : 'm'))), // was: 'm' on both branches — girls never saw the feminine line
-      h('div', { class: 'tt-pill' }, `👻 ${I.num(res.kids)}`), h('div', { class: 'tt-pill' }, `${I.t('earned')} 🍬 ${I.num(res.earned)}`),
+      h('div', { class: 'tt-pill' }, `🏮 ${I.num(res.kids)}`), h('div', { class: 'tt-pill' }, `${I.t('earned')} 🍬 ${I.num(res.earned)}`),
       nextOk ? this.btn(I.t('next'), () => this.startLevel(this.level + 1)) : null, this.btn(I.t('again'), () => this.startLevel(this.level), nextOk ? 'dark' : ''), this.btn(I.t('menu'), () => this.showMenu(), 'dark')));
     this._soundPill();
   }
@@ -330,7 +330,7 @@ class Game {
     if (s.boss) this._boss(g, s, X, u, gy);
     // fx
     g.textAlign = 'center'; g.font = `900 ${u * 0.9}px Tajawal, system-ui`; g.lineJoin = 'round';
-    for (const f of this.fx) { g.globalAlpha = Math.min(1, 1.1 - f.t); g.fillStyle = f.col; g.strokeStyle = 'rgba(30,10,50,.9)'; g.lineWidth = u * 0.18; const x = X(f.x); const y = gy - (f.y + f.t * 1.2) * u; const lab = f.big ? f.text : f.text + ' 👻'; if (f.big) g.font = `900 ${u * 1.3}px Tajawal, system-ui`; g.strokeText(lab, x, y); g.fillText(lab, x, y); g.font = `900 ${u * 0.9}px Tajawal, system-ui`; }
+    for (const f of this.fx) { g.globalAlpha = Math.min(1, 1.1 - f.t); g.fillStyle = f.col; g.strokeStyle = 'rgba(30,10,50,.9)'; g.lineWidth = u * 0.18; const x = X(f.x); const y = gy - (f.y + f.t * 1.2) * u; const lab = f.big ? f.text : f.text + ' 🏮'; if (f.big) g.font = `900 ${u * 1.3}px Tajawal, system-ui`; g.strokeText(lab, x, y); g.fillText(lab, x, y); g.font = `900 ${u * 0.9}px Tajawal, system-ui`; }
     g.globalAlpha = 1;
     for (const p of this.parts) { g.globalAlpha = Math.max(0, 1 - p.t / p.life); g.fillStyle = p.col; g.fillRect(X(p.x), gy - p.y * u, p.s * u, p.s * u); } g.globalAlpha = 1;
     // foreground: fog + leaves + vignette

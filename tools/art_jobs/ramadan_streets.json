@@ -1,0 +1,56 @@
+{
+ "style": "painted 2D mobile game background, soft cartoon storybook style, rich colors, cozy Ramadan night",
+ "kind_sprite": "",
+ "suffix": "IMPORTANT: no people, no animals, no letters, no numbers, no words, no signs.",
+ "jobs": [
+  {
+   "name": "houses_lane",
+   "kind": "bg",
+   "width": 1344,
+   "height": 768,
+   "prompt": "wide side view of a row of traditional Egyptian old Cairo houses with wooden mashrabiya balconies, arched doors, strings of colorful glowing Ramadan fanoos lanterns and triangle bunting, crescent moon, deep blue night sky, flat frontal view, street level at the bottom, narrow warm orange lane, purple evening sky"
+  },
+  {
+   "name": "houses_park",
+   "kind": "bg",
+   "width": 1344,
+   "height": 768,
+   "prompt": "wide side view of a row of traditional Egyptian old Cairo houses with wooden mashrabiya balconies, arched doors, strings of colorful glowing Ramadan fanoos lanterns and triangle bunting, crescent moon, deep blue night sky, flat frontal view, street level at the bottom, garden street with palm trees and a small fountain, teal night sky"
+  },
+  {
+   "name": "houses_mansion",
+   "kind": "bg",
+   "width": 1344,
+   "height": 768,
+   "prompt": "wide side view of a row of traditional Egyptian old Cairo houses with wooden mashrabiya balconies, arched doors, strings of colorful glowing Ramadan fanoos lanterns and triangle bunting, crescent moon, deep blue night sky, flat frontal view, street level at the bottom, grand stone palace facades with domes, violet night sky"
+  },
+  {
+   "name": "houses_farm",
+   "kind": "bg",
+   "width": 1344,
+   "height": 768,
+   "prompt": "wide side view of a row of traditional Egyptian old Cairo houses with wooden mashrabiya balconies, arched doors, strings of colorful glowing Ramadan fanoos lanterns and triangle bunting, crescent moon, deep blue night sky, flat frontal view, street level at the bottom, village mud-brick houses with pigeon towers and palm trees, golden sunset sky"
+  },
+  {
+   "name": "houses_hill",
+   "kind": "bg",
+   "width": 1344,
+   "height": 768,
+   "prompt": "wide side view of a row of traditional Egyptian old Cairo houses with wooden mashrabiya balconies, arched doors, strings of colorful glowing Ramadan fanoos lanterns and triangle bunting, crescent moon, deep blue night sky, flat frontal view, street level at the bottom, hillside houses with domes and minarets, pink dusk sky"
+  },
+  {
+   "name": "houses_bridge",
+   "kind": "bg",
+   "width": 1344,
+   "height": 768,
+   "prompt": "wide side view of a row of traditional Egyptian old Cairo houses with wooden mashrabiya balconies, arched doors, strings of colorful glowing Ramadan fanoos lanterns and triangle bunting, crescent moon, deep blue night sky, flat frontal view, street level at the bottom, a Nile riverside street with felucca sails and a stone bridge, turquoise night sky"
+  },
+  {
+   "name": "houses_parade",
+   "kind": "bg",
+   "width": 1344,
+   "height": 768,
+   "prompt": "wide side view of a row of traditional Egyptian old Cairo houses with wooden mashrabiya balconies, arched doors, strings of colorful glowing Ramadan fanoos lanterns and triangle bunting, crescent moon, deep blue night sky, flat frontal view, street level at the bottom, festive market street with sweet stalls and giant lanterns, sparkling indigo sky"
+  }
+ ]
+}
