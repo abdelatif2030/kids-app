@@ -199,3 +199,7 @@ needed for this game.
   (a "rematch"), the background and hour now differ.
 - Save writes not observed in-cycle (see Cycle 1 sections note).
 - rAF/fps numbers are environment floors on this VM, not game measurements.
+
+## 2027-01-02 videos watched (third round)
+pyJkoXGB-Ls (6 prompts bike game: PBR, wet asphalt, rain, headlight god rays).
+Applied: headlight pool and beam, tail-lamp glow on wet and night cups.

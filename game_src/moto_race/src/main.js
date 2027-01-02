@@ -408,6 +408,7 @@ class Game {
       });
       if (!mine) b.root.traverse((o) => { o.castShadow = false; }); // one shadow (the child's) keeps the draws low
       s.add(b.root);
+      if (this.coast.look.wet > 0.4) this._lights(b.root, mine); // wet and night cups: the lamps show on the road
       return b;
     });
     const wet = this.coast.look.wet > 0.4;
@@ -501,6 +502,25 @@ class Game {
       iL.setMatrixAt(k, m);
     });
     this.scene.add(iT, iL);
+  }
+
+  /** A headlight pool and beam, and the red of the tail lamp lying on the wet road behind the bike. */
+  _lights(root, mine) {
+    const map = dotTexture();
+    const glow = (color, opacity, w, l, z) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, l), new THREE.MeshBasicMaterial({ color, map, transparent: true, opacity, blending: THREE.AdditiveBlending, depthWrite: false }));
+      m.rotation.x = -Math.PI / 2;
+      m.position.set(0, 0.06, z);
+      root.add(m);
+    };
+    glow(0xff3020, 0.5, 0.9, 3.6, -2.4);
+    glow(0xfff0c0, mine ? 0.34 : 0.22, 2.4, 8, 5);
+    if (this.quality.lite || !mine) return;
+    const beam = new THREE.ConeGeometry(0.8, 5, 16, 1, true);
+    beam.rotateX(-Math.PI / 2);
+    const m = new THREE.Mesh(beam, new THREE.MeshBasicMaterial({ color: 0xfff2c8, transparent: true, opacity: 0.06, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    m.position.set(0, 0.8, 3.3);
+    root.add(m);
   }
 
   _minimapPath() {
