@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import 'watch_history.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 const _weekdays = ['الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت', 'الأحد'];
 
@@ -18,7 +19,7 @@ class WatchSummaryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('ملخص المشاهدة'))),
+      appBar: RAppBar(title: Text(loc('ملخص المشاهدة'))),
       body: FutureBuilder<List<WatchEntry>>(
         future: WatchHistory.load(),
         builder: (context, snapshot) {

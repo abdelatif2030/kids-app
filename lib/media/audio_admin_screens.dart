@@ -12,6 +12,7 @@ import 'audio.dart';
 import 'audio_manifest.dart';
 import 'audio_review.dart';
 import 'audio_service.dart';
+import '../design/app_bar.dart';
 
 String statusLabel(AssetStatus s) => switch (s) {
       AssetStatus.missing => tr2('بلا ملف', 'Missing'),
@@ -71,7 +72,7 @@ class _AudioReviewScreenState extends State<AudioReviewScreen> {
           a,
     ];
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(tr2('مراجعة الصوت (للإدارة)', 'Audio review (admin)')),
         actions: [
           IconButton(
@@ -222,9 +223,9 @@ class _AudioItemReviewScreenState extends State<AudioItemReviewScreen> {
   @override
   Widget build(BuildContext context) {
     final a = AppAudio.manifest.byId(widget.assetId);
-    if (a == null) return Scaffold(appBar: AppBar(), body: Center(child: Text(tr2('العنصر غير موجود', 'Item not found'))));
+    if (a == null) return Scaffold(appBar: RAppBar(), body: Center(child: Text(tr2('العنصر غير موجود', 'Item not found'))));
     return Scaffold(
-      appBar: AppBar(title: Text(a.id, style: const TextStyle(fontSize: 14))),
+      appBar: RAppBar(title: Text(a.id, style: const TextStyle(fontSize: 14))),
       body: CenteredList(
         padding: const EdgeInsets.all(DS.s16),
         children: [
@@ -442,7 +443,7 @@ class _VoiceComparisonScreenState extends State<VoiceComparisonScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(tr2('مقارنة الأصوات', 'Voice comparison')),
         actions: [
           IconButton(

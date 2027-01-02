@@ -13,6 +13,7 @@ import 'world_art.dart';
 import 'world_collectibles.dart';
 import 'world_look.dart';
 import 'world_progress.dart';
+import '../design/app_bar.dart';
 
 /// «عالمي»: the child's islands. Places open with real finished things, collectibles stand on them once earned, and the
 /// look (colours, time of day, island name) is chosen from short approved lists. Nothing here can be bought or lost.
@@ -66,7 +67,7 @@ class _WorldScreenState extends State<WorldScreen> {
   Widget build(BuildContext context) {
     final w = _w;
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(tr2('عالمي', 'My world')),
         actions: [IconButton(key: const ValueKey('world_personalise'), tooltip: tr2('غيّر شكل عالمي', 'Change how my world looks'), onPressed: w == null ? null : _personalise, icon: const Icon(Icons.palette_rounded))],
       ),

@@ -13,6 +13,7 @@ import 'memory_view.dart';
 import 'quiz_view.dart';
 import 'sequence_view.dart';
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 class _Outcome {
   final int stars;
@@ -123,7 +124,7 @@ class _ActivityScreenState extends State<ActivityScreen> {
         SequenceView(key: ValueKey(_run), rounds: rounds, onFinished: _finish),
     };
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         leading: IconButton(

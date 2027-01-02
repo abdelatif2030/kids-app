@@ -11,6 +11,7 @@ import 'lesson_engine.dart';
 import 'lesson_runner.dart';
 import 'vocab.dart';
 import '../l10n/strings.dart';
+import '../design/app_bar.dart';
 
 /// «مكتبة الكلمات»: a searchable, age-filtered library of the approved words.
 class VocabLibraryScreen extends StatefulWidget {
@@ -31,7 +32,7 @@ class _VocabLibraryScreenState extends State<VocabLibraryScreen> {
     final items = searchVocab(query: _query, category: _category, age: _allAges ? null : widget.child.age);
     return Scaffold(
       backgroundColor: kWorldPalettes[RWorld.ocean]!.top, // the app bar blends into the sky
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(loc('مكتبة الكلمات'),

@@ -3,7 +3,7 @@
 // A classic side-scrolling platformer with an original hero: run, jump over pits and palm trunks, bump star chests, grab the
 // power-up, stomp bugs, reach the flag. 16 levels in 8 worlds. Canvas 2D, all art and sound made in code.
 import { makeHopView } from './view3d.js';
-import { PLACES, placeName } from './places.js';
+import { PLACES, placeName, shortName } from './places.js';
 import { World, LEVELS, WORLDS, worldName, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n, clamp } from '../../cozy_kit/ui.js';
@@ -49,7 +49,9 @@ class Game {
 .hw-jump.on{transform:scale(.93);background:linear-gradient(180deg,#6ae08a,#2fa85a);opacity:1}
 .hw-top{gap:calc(var(--u)*1)}
 .hw-top .hw-pill{font-size:calc(var(--u)*3.6);padding:calc(var(--u)*.8) calc(var(--u)*2.2)}
-.hw-lv.lock{opacity:.7}
+.hw-lv.lock{opacity:.92}
+.hw-lv{padding:5px!important;justify-content:flex-start;background:linear-gradient(180deg,#fff3d0,#f0d090)!important;color:#5a3408!important;border:3px solid #c8923c;box-shadow:0 4px 0 #8a5a20!important}
+.hw-lv small{color:#5a3408}
 .hw-lv small{display:block;font:800 13px/1.25 inherit;font-family:inherit;padding:0 2px}
 .hw-place{font-size:15px;max-width:46vw;line-height:1.2;text-align:center;white-space:normal;min-width:0;flex:0 1 auto}
 @media (orientation:portrait){.hw-place{font-size:12px;max-width:34vw}}
@@ -134,7 +136,7 @@ class Game {
       const open = i + 1 <= this.save.unlocked;
       const st = this.save.stars[i + 1] || 0;
       const b = h('button', { class: `hw-lv${open ? '' : ' lock'}`, 'aria-label': `${I.t('title')} ${i + 1}`, onclick: () => { if (!open) return; this.sound.play('tap'); this.startLevel(i); } },
-        h('i', {}, open ? PLACES[i].ico : '🔒'), h('span', {}, I.num(i + 1)), h('small', {}, placeName(i, I.getLang())), h('span', {}, st ? '⭐'.repeat(st) : '·'));
+        h('i', {}, open ? PLACES[i].ico : '🔒'), h('span', {}, I.num(i + 1)), h('small', {}, shortName(i, I.getLang())), h('span', {}, st ? '⭐'.repeat(st) : '·'));
       lvs.append(b);
     }
     this.layer.append(h('div', { class: 'hw-dim' }, h('div', { class: 'hw-card' },

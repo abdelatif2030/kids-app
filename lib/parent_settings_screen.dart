@@ -44,6 +44,7 @@ import 'lazy_features.dart';
 import 'content_flags.dart';
 import 'firebase_config.dart';
 import 'parent_screens.dart';
+import 'design/app_bar.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -164,7 +165,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     const blue = Color(0xFF2B6FD6);
     return Scaffold(
       backgroundColor: DS.cream,
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(loc('إعدادات الوالدين')),
         backgroundColor: const Color(0xFF2E1A6B),
         foregroundColor: Colors.white,

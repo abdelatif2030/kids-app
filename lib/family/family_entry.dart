@@ -8,6 +8,7 @@ import '../teachers_screens.dart' show AuthScreen;
 import 'family_repository.dart';
 import 'memory_family_repository.dart';
 import 'family_screens.dart';
+import '../design/app_bar.dart';
 
 /// Where the family chat starts. [asRelative] is false in Parent settings (behind the PIN) and true for the
 /// "I am family" door on the first screen. Both need a signed-in account; the repositories are injected in
@@ -48,7 +49,7 @@ class _FamilyEntryScreenState extends State<FamilyEntryScreen> {
     final title = widget.asRelative ? tr2('أنا من العائلة', 'I am family') : tr2('عائلتي: المحادثات', 'Family chat');
     if (auth == null || fam == null) {
       return Scaffold(
-        appBar: AppBar(title: Text(title)),
+        appBar: RAppBar(title: Text(title)),
         body: OnlineUnavailableView(what: tr2('المحادثات والمكالمات العائلية.', 'Family chat and calls.')),
       );
     }
@@ -63,13 +64,13 @@ class _FamilyEntryScreenState extends State<FamilyEntryScreen> {
       future: _who,
       builder: (context, snap) {
         if (snap.connectionState != ConnectionState.done) {
-          return Scaffold(appBar: AppBar(title: Text(title)), body: const Center(child: CircularProgressIndicator()));
+          return Scaffold(appBar: RAppBar(title: Text(title)), body: const Center(child: CircularProgressIndicator()));
         }
         final (role, name) = snap.data ?? (null, '');
         final want = widget.asRelative ? UserRole.relative : UserRole.parent;
         if (role != want) {
           return Scaffold(
-            appBar: AppBar(title: Text(title)),
+            appBar: RAppBar(title: Text(title)),
             body: EmptyState(
               icon: Icons.person_off_rounded,
               title: widget.asRelative ? tr2('هذا الحساب ليس حساب قريب', 'This is not a relative account') : tr2('هذا الحساب ليس حساب ولي أمر', 'This is not a parent account'),

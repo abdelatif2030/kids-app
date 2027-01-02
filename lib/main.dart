@@ -37,6 +37,7 @@ import 'ui.dart';
 import 'l10n/strings.dart';
 import 'media/rehlaty_audio_engine.dart';
 import 'subscription/service.dart';
+import 'design/app_bar.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -381,7 +382,7 @@ class _VideoListScreenState extends State<VideoListScreen> {
   Widget build(BuildContext context) {
     return PictureBackdrop(child: Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         title: Text(
           subjectById(subject ?? '')?.label ??

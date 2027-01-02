@@ -8,6 +8,7 @@ import 'activity_screen.dart';
 import '../../ui.dart' show Tappable;
 import 'kit.dart';
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 /// The path of five levels of one land: finished levels show their stars, the
 /// next one is open, and the rest are locked until the one before is finished.
@@ -40,7 +41,7 @@ class LandMapScreen extends StatelessWidget {
         final progress = JourneyStore.instance.progressOf(child.id).lands[land.id]!;
         final activities = activitiesOf(land.id);
         return Scaffold(
-          appBar: AppBar(
+          appBar: RAppBar(
             backgroundColor: Colors.transparent,
             foregroundColor: RC.ink,
             title: Text(land.title,

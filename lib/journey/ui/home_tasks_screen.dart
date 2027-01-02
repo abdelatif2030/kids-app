@@ -6,6 +6,7 @@ import '../models.dart';
 import '../repository.dart';
 import 'kit.dart';
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 /// Parent area: the real-world tasks the app suggested, waiting for a "done".
 class ParentHomeTasksScreen extends StatefulWidget {
@@ -37,7 +38,7 @@ class _ParentHomeTasksScreenState extends State<ParentHomeTasksScreen> {
     final waiting = [for (final t in tasks ?? <HomeTask>[]) if (!t.done) t];
     final done = [for (final t in tasks ?? <HomeTask>[]) if (t.done) t];
     return Scaffold(
-      appBar: AppBar(title: Text(loc('أنشطة البيت'))),
+      appBar: RAppBar(title: Text(loc('أنشطة البيت'))),
       body: tasks == null
           ? const Center(child: CircularProgressIndicator())
           : CenteredList(
@@ -119,7 +120,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final age = widget.child.age;
     final items = [for (final e in kExploreWithParents) if (age >= e.$3 && age <= e.$4) e];
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(loc('اكتشف مع ماما وبابا'),

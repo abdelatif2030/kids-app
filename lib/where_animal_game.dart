@@ -7,6 +7,7 @@ import 'design/layout.dart';
 
 import 'ui.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// فين الحيوان؟ الطفل يلمس صندوق، ويطلع الحيوان اللي جواه. مفيش غلط ومفيش خسارة.
 class WhereAnimalGame extends StatefulWidget {
@@ -48,7 +49,7 @@ class _WhereAnimalGameState extends State<WhereAnimalGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         title: Text(loc('فين الحيوان؟'), style: TextStyle(fontSize: 26)),
       ),

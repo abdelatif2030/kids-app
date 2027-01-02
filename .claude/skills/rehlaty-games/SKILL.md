@@ -66,3 +66,7 @@ Owner asked (2026-12-30): add every new lesson to this file as it is learned.
 - Hint banners need a sideways rule (`@media (orientation:landscape)`): the upright size covers the play area.
 - A follow camera that sits close beats a whole-island view: the child must find themself (a bright ring under the hero).
 - Test-screenshot the real entry point (nutmeg needs `showBrief(i)`, not `startLevel()`), or you judge the menu flyover.
+
+## Level cards (owner, 2027-01-02)
+- Every level card is a picture taken inside that level (assets/games/<game>/levels/<n>.webp, made with D:\dev-work\audit\_thumbs.mjs), dressed by assets/games/levelart.js: window.LEVEL_ART={cards, name, panel}. Short names (one line Arabic, one English), a small number in the corner, never over the words.
+- Sideways phone: as many levels as possible on one screen (16 = 6 columns, 3 rows).

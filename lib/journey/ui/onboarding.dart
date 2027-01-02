@@ -22,6 +22,7 @@ import 'kit.dart' show PastelBackground, RC, RCard;
 import 'look_picker.dart';
 import 'profile_forms.dart';
 import 'quiz_view.dart';
+import '../../design/app_bar.dart';
 
 const _kDraftKey = 'onboarding_draft';
 
@@ -486,7 +487,7 @@ class _OnboardingFlowState extends State<OnboardingFlow> {
     final showNav =
         !inQuiz && _step != 4 && !(_step == 2 && !_checkStarted && !_checkDone);
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: DS.ink,
         title: Text(_title(), style: DS.heading),

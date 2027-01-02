@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'curriculum.dart';
 import 'watch_history.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// A parent's note about the child (e.g. "struggles with the letter ع").
 /// Stored only on this device.
@@ -81,7 +82,7 @@ class _NotesScreenState extends State<NotesScreen> {
   Widget build(BuildContext context) {
     final notes = _notes;
     return Scaffold(
-      appBar: AppBar(title: Text(loc('ملاحظات'))),
+      appBar: RAppBar(title: Text(loc('ملاحظات'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: notes == null ? null : _add,
         icon: const Icon(Icons.add),

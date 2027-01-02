@@ -23,6 +23,7 @@ import 'book_new_library.dart';
 import '../l10n/strings.dart';
 import '../subscription/free_taste.dart';
 import '../subscription/gate.dart';
+import '../design/app_bar.dart';
 
 String _mmss(int s) =>
     '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
@@ -108,7 +109,7 @@ class _StoriesHomeScreenState extends State<StoriesHomeScreen> {
     return Scaffold(
       backgroundColor:
           kWorldPalettes[RWorld.story]!.top, // the app bar blends into the sky
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(
@@ -675,7 +676,7 @@ class _StoryPlayerScreenState extends State<StoryPlayerScreen> {
     return Scaffold(
       backgroundColor:
           kWorldPalettes[RWorld.story]!.top, // the app bar blends into the sky
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(

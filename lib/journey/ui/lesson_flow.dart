@@ -9,6 +9,7 @@ import '../models.dart';
 import 'kit.dart';
 import 'quiz_view.dart';
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 /// Which land's questions fit a video subject (null: no quiz, only the task).
 String? landForSubject(String subject) => switch (subject) {
@@ -88,7 +89,7 @@ class _LessonFlowScreenState extends State<LessonFlowScreen> {
   Widget build(BuildContext context) {
     final steps = _questions.isEmpty ? [loc('طبّق')] : [loc('جرّب'), loc('طبّق')];
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(loc('درس الفيديو'), style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: RC.ink)),

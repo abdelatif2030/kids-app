@@ -16,6 +16,7 @@ import '../l10n/strings.dart';
 import '../stories/story_screens.dart';
 import 'game_catalog.dart';
 import 'fun_games.dart';
+import '../design/app_bar.dart';
 
 export 'learning_page.dart';
 
@@ -361,7 +362,7 @@ class CategoryGamesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(category.title(), style: const TextStyle(fontWeight: FontWeight.w900, color: Colors.white)),
         centerTitle: true,
         backgroundColor: const Color(0xFF6B3FCB),

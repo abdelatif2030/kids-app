@@ -15,6 +15,7 @@ import 'teachers_models.dart';
 import 'teachers_time.dart';
 import 'teachers_widgets.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 String _subjectLabel(String id) => subjectById(id)?.label ?? id;
 
@@ -840,7 +841,7 @@ class CompareTeachersScreen extends StatelessWidget {
       (loc('التقييمات'), (t) => (ratings[t.uid] ?? RatingSummary.none).label),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(loc('مقارنة المدرسين'))),
+      appBar: RAppBar(title: Text(loc('مقارنة المدرسين'))),
       body: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: SingleChildScrollView(

@@ -20,6 +20,7 @@ import 'studio_cards.dart';
 import 'word_builder.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/strings.dart';
+import '../design/app_bar.dart';
 
 /// «استوديو الإبداع»: the owner's picture with seven islands (2026-11-07). Optional, calm making activities. The picture is
 /// shown whole; each island is a large invisible button, so what a child sees is exactly the design. Upright screens get
@@ -157,7 +158,7 @@ class _ChildGalleryScreenState extends State<ChildGalleryScreen> {
     return DefaultTabController(
       length: GalleryTab.values.length,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: RAppBar(
           backgroundColor: Colors.white.withValues(alpha: 0.92),
           surfaceTintColor: Colors.transparent,
           foregroundColor: RC.ink,
@@ -339,7 +340,7 @@ class _ParentGalleryScreenState extends State<ParentGalleryScreen> {
     final items = _items;
     String name(String id) => JourneyStore.instance.profileById(id)?.nickname ?? loc('طفل محذوف');
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(loc('معرض العائلة')),
         actions: [
           if (items != null && items.isNotEmpty)

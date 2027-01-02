@@ -6,6 +6,7 @@ import '../../data_reset.dart';
 import '../../legal/terms_screen.dart';
 import '../../teachers_models.dart' show AccountException, AccountPasswordNeeded, TeacherRepository;
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 /// What the app keeps, what it never does, and the parent's data reset.
 class PrivacyScreen extends StatelessWidget {
@@ -123,7 +124,7 @@ class PrivacyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('الخصوصية والبيانات'))),
+      appBar: RAppBar(title: Text(loc('الخصوصية والبيانات'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

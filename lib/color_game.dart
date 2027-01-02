@@ -10,6 +10,7 @@ import 'journey/repository.dart';
 import 'progress_store.dart';
 import 'rest_screen.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 class _GameColor {
   final String name;
@@ -118,7 +119,7 @@ class _ColorGameState extends State<ColorGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         title: Text(loc('لعبة الألوان'), style: TextStyle(fontSize: 26)),
       ),

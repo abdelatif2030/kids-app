@@ -13,6 +13,7 @@ import 'kit.dart';
 import 'look_picker.dart';
 import 'onboarding.dart';
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 /// A child profile being edited (before it is saved).
 class ProfileDraft {
@@ -360,7 +361,7 @@ class ChildrenScreen extends StatelessWidget {
       builder: (context, _) {
         final store = JourneyStore.instance;
         return Scaffold(
-          appBar: AppBar(title: Text(loc('الأطفال'))),
+          appBar: RAppBar(title: Text(loc('الأطفال'))),
           floatingActionButton: FloatingActionButton.extended(
             onPressed: () => Navigator.push(
               context,
@@ -440,7 +441,7 @@ class _ChildEditScreenState extends State<ChildEditScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.child.nickname)),
+      appBar: RAppBar(title: Text(widget.child.nickname)),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

@@ -5,6 +5,7 @@ import 'teachers_market.dart';
 import 'teachers_models.dart';
 import 'teachers_time.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 Future<void> _showError(BuildContext context, Object e) async {
   final text = e is AccountException ? e.message : loc('تعذر إكمال العملية، حاول مرة أخرى');
@@ -104,7 +105,7 @@ class _LessonReportFormState extends State<LessonReportForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('تقرير الحصة'))),
+      appBar: RAppBar(title: Text(loc('تقرير الحصة'))),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : CenteredList(
@@ -148,7 +149,7 @@ class LessonReportView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('تقرير الحصة'))),
+      appBar: RAppBar(title: Text(loc('تقرير الحصة'))),
       body: FutureBuilder<LessonReport?>(
         future: repo.lessonReportFor(booking.id),
         builder: (context, snap) {
@@ -300,7 +301,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
   Widget build(BuildContext context) {
     final me = widget.repo.currentUser!.uid;
     return Scaffold(
-      appBar: AppBar(title: Text(loc('الرسائل'))),
+      appBar: RAppBar(title: Text(loc('الرسائل'))),
       body: Column(
         children: [
           Padding(

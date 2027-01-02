@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../auth/auth_pictures.dart' show LoginPictureScreen;
 import '../l10n/strings.dart';
 import 'sync_service.dart';
+import '../design/app_bar.dart';
 
 /// «احفظ تقدّم طفلك»: it already happens by itself after sign-in; this page only says so in plain words (and lets a
 /// parent who wants to stop it).
@@ -88,7 +89,7 @@ class _SyncScreenState extends State<SyncScreen> {
   Widget build(BuildContext context) {
     final ok = _on && _result != SyncResult.failed && _result != SyncResult.notAllowed;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('احفظ تقدّم طفلك', 'Keep your child\'s progress'))),
+      appBar: RAppBar(title: Text(tr2('احفظ تقدّم طفلك', 'Keep your child\'s progress'))),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),

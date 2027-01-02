@@ -4,6 +4,7 @@ import '../design/layout.dart';
 import '../journey/ui/privacy_screen.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/strings.dart';
+import '../design/app_bar.dart';
 
 /// Terms of use (a DRAFT the owner must have checked before the store listing; the owner's name and contact go in the marked place).
 /// Apple and Google both want this reachable inside the app and on any screen that sells something or creates an account.
@@ -33,7 +34,7 @@ class TermsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final list = AppLocale.instance.isArabic ? _ar : _en;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('الشروط والأحكام', 'Terms of use'))),
+      appBar: RAppBar(title: Text(tr2('الشروط والأحكام', 'Terms of use'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

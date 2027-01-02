@@ -4,6 +4,7 @@ import '../journey/ui/kit.dart';
 import '../l10n/strings.dart';
 import 'capabilities.dart';
 import 'connectivity.dart';
+import '../design/app_bar.dart';
 
 /// A slim notice shown only while the app is offline. It says what still works and what needs internet,
 /// in words a parent can read to a child. Never shown for `unknown`, and it never blocks anything.
@@ -75,7 +76,7 @@ class OfflineGuideScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = monitor ?? ConnectivityMonitor.instance;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('العمل بلا إنترنت', 'Working offline'))),
+      appBar: RAppBar(title: Text(tr2('العمل بلا إنترنت', 'Working offline'))),
       body: ListenableBuilder(
         listenable: m,
         builder: (context, _) {

@@ -15,6 +15,7 @@ import 'adventure_logic.dart';
 import '../curriculum/learning_adventures.dart';
 import 'adventure_service.dart';
 import 'adventure_store.dart';
+import '../design/app_bar.dart';
 
 /// «مغامرة الأسبوع»: this week's path of real games and one story. Steps open the real activity; the checks come only
 /// from what the child really finished this week.
@@ -63,7 +64,7 @@ class _AdventureScreenState extends State<AdventureScreen> {
   Widget build(BuildContext context) {
     final s = _s;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('مغامرة الأسبوع', 'Weekly adventure'))),
+      appBar: RAppBar(title: Text(tr2('مغامرة الأسبوع', 'Weekly adventure'))),
       body: s == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(

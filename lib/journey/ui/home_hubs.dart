@@ -16,6 +16,7 @@ import '../models.dart';
 import '../repository.dart';
 import 'kit.dart';
 import 'land_map_screen.dart';
+import '../../design/app_bar.dart';
 
 /// One big tappable row of a hub: an emoji, a short name and a short hint.
 class _HubTile extends StatelessWidget {
@@ -92,7 +93,7 @@ class LearnHubScreen extends StatelessWidget {
     ];
     final colors = [RC.mint, RC.lavender, RC.peach, RC.sky, RC.pink];
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('اتعلم واكتشف', 'Learn and discover'))),
+      appBar: RAppBar(title: Text(tr2('اتعلم واكتشف', 'Learn and discover'))),
       body: PastelBackground(
         child: CenteredList(
           padding: const EdgeInsets.all(16),
@@ -167,7 +168,7 @@ class CartoonsHubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(tr2('الكرتون والحكايات', 'Cartoons and stories')),
       ),
       body: WorldBackground(

@@ -8,6 +8,7 @@ import '../app_info.dart';
 import '../design/layout.dart';
 import '../design/tokens.dart';
 import '../l10n/strings.dart';
+import '../design/app_bar.dart';
 
 /// «حقوق المحتوى»: the licences and credits of the third-party content the app ships or streams. Reached only from
 /// Parent settings (behind the PIN). Addresses are PLAIN TEXT: nothing here opens anything outside the app.
@@ -174,7 +175,7 @@ class _CreditsScreenState extends State<CreditsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('حقوق المحتوى', 'Credits'))),
+      appBar: RAppBar(title: Text(tr2('حقوق المحتوى', 'Credits'))),
       body: SafeArea(
         child: CenteredList(
           padding: const EdgeInsets.all(16),

@@ -13,6 +13,7 @@ import '../ui.dart' show Mascot;
 import 'ai_advisor.dart';
 import 'dictation.dart';
 import 'planner.dart';
+import '../design/app_bar.dart';
 
 /// «مساعد رحلتي»: the parent knows the child best. A few taps and a short note (typed, or dictated with the phone
 /// keyboard's own microphone button) become THREE complete plans to choose from, each with its reasons, weekly goals and
@@ -213,7 +214,7 @@ class _PlanAssistantScreenState extends State<PlanAssistantScreen> {
     final pool = landsForAge(widget.child.age, widget.child.learnLang);
     final name = widget.child.nickname;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('مساعد رحلتي', 'Rehlaty assistant'))),
+      appBar: RAppBar(title: Text(tr2('مساعد رحلتي', 'Rehlaty assistant'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

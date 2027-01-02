@@ -11,6 +11,7 @@ import '../l10n/strings.dart';
 import '../media/rehlaty_audio_engine.dart';
 import 'branching.dart';
 import 'story_store.dart';
+import '../design/app_bar.dart';
 
 /// A choose-your-path story. No choice is wrong; every path ends kindly. Reaching an ending counts as hearing the story
 /// to the end (recorded once per day, celebrated once by the companion).
@@ -61,7 +62,7 @@ class _BranchingStoryScreenState extends State<BranchingStoryScreen> {
   Widget build(BuildContext context) {
     final n = _node;
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(widget.story.title()),
         actions: [
           IconButton(key: const ValueKey('branch_read'), tooltip: tr2('اسمع هذه الصفحة', 'Listen to this page'), onPressed: _read, icon: const Icon(Icons.volume_up_rounded)),

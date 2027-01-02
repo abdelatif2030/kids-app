@@ -8,6 +8,7 @@ import '../l10n/strings.dart';
 import '../parent_screens.dart' show confirmAsParent;
 import 'everyday_data.dart';
 import 'everyday_store.dart';
+import '../design/app_bar.dart';
 
 IconData _areaIcon(EverydayArea a) => switch (a) {
       EverydayArea.selfCare => Icons.clean_hands_rounded,
@@ -47,7 +48,7 @@ class _EverydayScreenState extends State<EverydayScreen> {
     final tasks = [for (final t in kEverydayTasks) if (AllAges.on || t.fitsAge(widget.child.age)) t];
     final today = taskOfDay(widget.child.age, widget.today ?? DateTime.now());
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('تعلّم من حياتنا', 'Learning from our day'))),
+      appBar: RAppBar(title: Text(tr2('تعلّم من حياتنا', 'Learning from our day'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
@@ -131,7 +132,7 @@ class _EverydayDetailState extends State<EverydayDetail> {
   Widget build(BuildContext context) {
     final t = widget.task;
     return Scaffold(
-      appBar: AppBar(title: Text(t.title())),
+      appBar: RAppBar(title: Text(t.title())),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

@@ -5,6 +5,7 @@ import '../journey/models.dart';
 import '../journey/ui/kit.dart';
 import '../l10n/strings.dart';
 import 'museum.dart';
+import '../design/app_bar.dart';
 
 /// «متحف إنجازاتي»: only what this child really did. Empty rooms say "nothing here yet", never "you failed".
 class MuseumScreen extends StatefulWidget {
@@ -32,7 +33,7 @@ class _MuseumScreenState extends State<MuseumScreen> {
   Widget build(BuildContext context) {
     final rooms = _rooms;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('متحف إنجازاتي', 'My achievement museum'))),
+      appBar: RAppBar(title: Text(tr2('متحف إنجازاتي', 'My achievement museum'))),
       body: rooms == null
           ? const Center(child: CircularProgressIndicator())
           : ListView(

@@ -23,6 +23,7 @@ import '../l10n/strings.dart';
 import '../library/learning_records.dart';
 import '../rest_screen.dart';
 import '../safe_json.dart';
+import '../design/app_bar.dart';
 
 /// Stars for finishing one of these games. Only completion earns it, and only the
 /// first time per child: playing again is welcome but never adds more stars.
@@ -167,7 +168,7 @@ class GameScaffold extends StatelessWidget {
     // The owner's game picture is behind every game; the scaffold itself is see-through.
     return GameBackdrop(child: Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(

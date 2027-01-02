@@ -16,6 +16,7 @@ import 'parent_settings_screen.dart' deferred as settings_lib;
 import 'games/fun_sections.dart' deferred as fun_sections_lib;
 import 'games/games_choice.dart' deferred as games_choice_lib;
 import 'games/games_hub.dart' deferred as games_hub_lib;
+import 'design/app_bar.dart';
 
 /// Warms up the fun-games pages in the background a few seconds after the child's home appears (owner 2026-11-20: entering the fun games
 /// felt slow because the part of the app that holds them was only downloaded when they were opened). It downloads the deferred parts of
@@ -131,7 +132,7 @@ class _LazyLoaderState extends State<LazyLoader> {
             : const CircularProgressIndicator(),
       );
       if (!widget.route) return body;
-      return Scaffold(appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0), body: body);
+      return Scaffold(appBar: RAppBar(backgroundColor: Colors.transparent, elevation: 0), body: body);
     },
   );
 }

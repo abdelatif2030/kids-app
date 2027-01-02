@@ -5,6 +5,7 @@ import '../../design/components.dart' show showToast;
 import '../../l10n/strings.dart';
 import '../day_prefs.dart';
 import '../my_day.dart';
+import '../../design/app_bar.dart';
 
 /// Parent: which stations of «يومي» the child sees, and whether the daily surprise is offered.
 class DaySettingsScreen extends StatefulWidget {
@@ -38,7 +39,7 @@ class _DaySettingsScreenState extends State<DaySettingsScreen> {
   Widget build(BuildContext context) {
     final p = _prefs;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('محطات «يومي»', 'My day stations'))),
+      appBar: RAppBar(title: Text(tr2('محطات «يومي»', 'My day stations'))),
       body: p == null
           ? const Center(child: CircularProgressIndicator())
           : CenteredList(

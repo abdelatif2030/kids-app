@@ -15,6 +15,7 @@ import '../../stories/story_store.dart';
 import '../favorites.dart';
 import '../models.dart';
 import 'kit.dart';
+import '../../design/app_bar.dart';
 
 /// «مكتبتي»: the stories, words and games the child marked with a heart, and a light review of the
 /// words they have met. Nothing here is scored.
@@ -53,7 +54,7 @@ class _MyLibraryScreenState extends State<MyLibraryScreen> {
   Widget build(BuildContext context) {
     final c = widget.child;
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(

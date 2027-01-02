@@ -11,6 +11,7 @@ import '../l10n/app_locale.dart';
 import '../main.dart' show Video;
 import '../l10n/strings.dart';
 import '../parent_screens.dart' show askParentQuestion;
+import '../design/app_bar.dart';
 
 /// The interactive web demo. It is the SAME app with the SAME local storage (profiles, progress, stars, achievements
 /// all live in the browser's localStorage through shared_preferences); this file only adds a friendly entry: a short
@@ -197,7 +198,7 @@ class _DemoCreateChildScreenState extends State<DemoCreateChildScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('طفل جديد في التجربة', 'New child in the demo')), centerTitle: true),
+      appBar: RAppBar(title: Text(tr2('طفل جديد في التجربة', 'New child in the demo')), centerTitle: true),
       // The start button stays on screen (a phone held sideways is short): only the form scrolls.
       bottomNavigationBar: SafeArea(
         child: Padding(

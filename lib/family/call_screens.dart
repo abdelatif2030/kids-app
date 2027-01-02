@@ -11,6 +11,7 @@ import 'call_controller.dart';
 import 'call_engine.dart';
 import 'call_models.dart';
 import 'call_repository.dart';
+import '../design/app_bar.dart';
 
 /// Makes the audio engine for a new call. Tests replace it with a fake.
 CallEngine Function() newCallEngine = () => WebRtcEngine();
@@ -55,7 +56,7 @@ class _CallScreenState extends State<CallScreen> {
         if (didPop && !c.finished) c.hangUp();
       },
       child: Scaffold(
-        appBar: AppBar(title: Text(widget.title), automaticallyImplyLeading: false),
+        appBar: RAppBar(title: Text(widget.title), automaticallyImplyLeading: false),
         body: SafeArea(
           child: ListenableBuilder(
             listenable: c,

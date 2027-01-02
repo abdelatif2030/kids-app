@@ -6,6 +6,7 @@ import 'curriculum.dart';
 import 'main.dart' show Video, loadVideos;
 import 'watch_history.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// Parent-only: a weekly target of finished lessons per subject, and how many
 /// the child finished in the last 7 days. Stored on this device only.
@@ -68,7 +69,7 @@ class _PlanScreenState extends State<PlanScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('الخطة الأسبوعية'))),
+      appBar: RAppBar(title: Text(loc('الخطة الأسبوعية'))),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : CenteredList(

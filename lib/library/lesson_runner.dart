@@ -12,6 +12,7 @@ import '../rest_screen.dart';
 import 'learning_records.dart';
 import 'lesson_engine.dart';
 import '../l10n/strings.dart';
+import '../design/app_bar.dart';
 
 /// Plays a lesson built by the engine and keeps the completion record:
 /// skill events for the dashboard, and learning records that keep exposure,
@@ -124,7 +125,7 @@ class _LessonRunnerScreenState extends State<LessonRunnerScreen> {
       );
     }
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: widget.studio ? Colors.white.withValues(alpha: 0.88) : Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(widget.title.isEmpty ? widget.kind.title : widget.title,

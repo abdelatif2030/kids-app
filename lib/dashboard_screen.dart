@@ -26,6 +26,7 @@ import 'summary_screen.dart';
 import 'ui.dart';
 import 'watch_history.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 const _dayShort = [
   'الاثنين',
@@ -98,7 +99,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('لوحة متابعة الطفل'))),
+      appBar: RAppBar(title: Text(loc('لوحة متابعة الطفل'))),
       body: FutureBuilder<_Data>(
         future: _data,
         builder: (context, snapshot) {

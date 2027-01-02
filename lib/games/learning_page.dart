@@ -250,8 +250,8 @@ class _LearnLanguageGateState extends State<LearnLanguageGate> {
                   ]),
                 ),
               ),
-              PositionedDirectional(
-                start: 8,
+              Positioned(
+                left: 8,
                 top: 8,
                 child: IconButton.filled(
                   key: const ValueKey('learn_language_back'),

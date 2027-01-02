@@ -15,6 +15,7 @@ import 'teachers_models.dart';
 import 'teachers_portfolio_screens.dart';
 import 'teachers_widgets.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 String subjectLabels(List<String> ids) =>
     [for (final id in ids) subjectById(id)?.label ?? id].join(loc('، '));
@@ -71,7 +72,7 @@ class _ParentTeachersScreenState extends State<ParentTeachersScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(loc('المدرسون')),
         actions: [
           IconButton(
@@ -314,7 +315,7 @@ class TeacherDetailScreen extends StatelessWidget {
     final facts = teacherFacts(t);
     final done = profileCompleteness(t);
     return Scaffold(
-      appBar: AppBar(title: Text(t.name)),
+      appBar: RAppBar(title: Text(t.name)),
       body: CenteredList(
         maxWidth: 960,
         padding: const EdgeInsets.all(16),

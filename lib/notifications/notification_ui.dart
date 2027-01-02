@@ -11,6 +11,7 @@ import '../plan_screen.dart';
 import '../l10n/app_locale.dart';
 import '../l10n/strings.dart';
 import 'notification_store.dart';
+import '../design/app_bar.dart';
 
 /// Opens what a notification points to. [onTab] switches the child shell's tab (`tab:N`); the parent's targets push
 /// a screen. Unknown or missing routes do nothing.
@@ -263,7 +264,7 @@ class NotificationCenterScreen extends StatelessWidget {
         final clock = now ?? DateTime.now();
         return Scaffold(
           backgroundColor: DS.cream,
-          appBar: AppBar(
+          appBar: RAppBar(
             title: Text(tr2('الإشعارات', 'Notifications')),
             backgroundColor: const Color(0xFF2E1A6B),
             foregroundColor: Colors.white,

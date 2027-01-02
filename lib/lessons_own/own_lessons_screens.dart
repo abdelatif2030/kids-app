@@ -15,6 +15,7 @@ import '../session_manager.dart';
 import '../watch_history.dart';
 import 'own_lessons.dart';
 import 'video_rewards.dart';
+import '../design/app_bar.dart';
 
 const _ink = Color(0xFF3A2A6E);
 const _purple = Color(0xFF5B2BB8);
@@ -80,7 +81,7 @@ class _OwnLessonsScreenState extends State<OwnLessonsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: Colors.white,
@@ -693,7 +694,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
       return Scaffold(
         backgroundColor: const Color(0xFF1B1238),
         extendBodyBehindAppBar: true,
-        appBar: AppBar(
+        appBar: RAppBar(
           backgroundColor: Colors.transparent,
           foregroundColor: Colors.white,
           elevation: 0,
@@ -767,7 +768,7 @@ class _OwnLessonPlayerState extends State<OwnLessonPlayer> with WidgetsBindingOb
     }
     return Scaffold(
       backgroundColor: const Color(0xFF1B1238),
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
         elevation: 0,

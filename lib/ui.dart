@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'design/picture_stage.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 const kBackground = Color(0xFFFFF8E1);
 
@@ -265,7 +266,7 @@ class SceneScaffold extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
+      appBar: RAppBar(
         title: title == null ? null : Text(title!, style: const TextStyle(fontSize: 26)),
         actions: actions,
       ),

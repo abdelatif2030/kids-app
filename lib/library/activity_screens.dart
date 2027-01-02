@@ -8,6 +8,7 @@ import '../journey/ui/kit.dart';
 import 'activities.dart';
 import 'learning_records.dart';
 import '../l10n/strings.dart';
+import '../design/app_bar.dart';
 
 /// Offline activities to do together. Completion is a parent's confirmation:
 /// one tap, no photo, no recording, no typing.
@@ -51,7 +52,7 @@ class _ActivityLibraryScreenState extends State<ActivityLibraryScreen> {
   Widget build(BuildContext context) {
     final list = activitiesFor(age: _allAges ? null : widget.child.age, skill: _skill);
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(loc('أنشطة مع الأهل'),

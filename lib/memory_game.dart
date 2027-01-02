@@ -11,6 +11,7 @@ import 'journey/repository.dart';
 import 'progress_store.dart';
 import 'ui.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// لعبة الذاكرة: اقلب كرتين وافتكر الأزواج المتشابهة. مفيش غلط ومفيش خسارة.
 class MemoryGame extends StatefulWidget {
@@ -87,7 +88,7 @@ class _MemoryGameState extends State<MemoryGame> {
   Widget build(BuildContext context) {
     final done = _matched.every((m) => m);
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         title: Text(loc('لعبة الذاكرة'), style: TextStyle(fontSize: 26)),
       ),

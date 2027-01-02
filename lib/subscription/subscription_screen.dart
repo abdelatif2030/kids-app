@@ -10,6 +10,7 @@ import 'plans.dart';
 import 'promo.dart';
 import 'promo_apple.dart';
 import 'service.dart';
+import '../design/app_bar.dart';
 
 /// The subscription page. Reached ONLY from Parent settings (behind the parent PIN), never from a child screen.
 /// Apple review rules shown here: price and period from the store, auto-renew text, a Restore button as clear as Buy,
@@ -113,7 +114,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   Widget build(BuildContext context) {
     final plans = _plans;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('الاشتراك', 'Subscription')), centerTitle: true),
+      appBar: RAppBar(title: Text(tr2('الاشتراك', 'Subscription')), centerTitle: true),
       body: ResponsiveBody(
         child: ListView(
           key: const ValueKey('subscription_page'),

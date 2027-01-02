@@ -8,6 +8,7 @@ import 'audio_admin_screens.dart' show statusLabel, statusColor;
 import 'audio_button.dart';
 import 'audio_manifest.dart';
 import 'audio_status.dart';
+import '../design/app_bar.dart';
 
 String heardLabel(HeardKind k) => switch (k) {
       HeardKind.recorded => tr2('تسجيل بشري معتمد', 'Approved human recording'),
@@ -78,7 +79,7 @@ class _ParentAudioStatusScreenState extends State<ParentAudioStatusScreen> {
               ]),
             );
         return Scaffold(
-          appBar: AppBar(title: Text(tr2('حالة صوت الدروس', 'Lesson audio status'))),
+          appBar: RAppBar(title: Text(tr2('حالة صوت الدروس', 'Lesson audio status'))),
           body: Column(
             children: [
               Expanded(

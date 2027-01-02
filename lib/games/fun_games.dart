@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 
 import '../design/layout.dart';
 import '../l10n/strings.dart';
+import '../design/app_bar.dart';
 
 /// «ألعاب ترفيهية»: simple original games in the style of the casual games on a phone. They are only for fun: no
 /// stars, no scores kept, no streaks, no timers that push the child, no ads and no links. A round is short and
@@ -40,7 +41,7 @@ class _FunScaffold extends StatelessWidget {
     return GameBackdrop(
       child: Scaffold(
         backgroundColor: Colors.transparent,
-        appBar: AppBar(backgroundColor: Colors.transparent, title: Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900))),
+        appBar: RAppBar(backgroundColor: Colors.transparent, title: Text(title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900))),
         body: SafeArea(child: FitHeight(child: child)),
       ),
     );

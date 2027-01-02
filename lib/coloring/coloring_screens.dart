@@ -21,6 +21,7 @@ import 'coloring_models.dart';
 import 'coloring_print.dart';
 import 'coloring_store.dart';
 import 'region_map.dart';
+import '../design/app_bar.dart';
 
 /// Everything the colouring screens depend on, so tests can swap the books, the asset loader and the print path.
 class ColoringEnv {
@@ -195,7 +196,7 @@ class _ColoringBooksScreenState extends State<ColoringBooksScreen> {
     final books = [for (final b in widget.env.books) if (_group == BookGroup.all || bookGroupOf(b) == _group) b];
     return Scaffold(
       backgroundColor: DS.cream,
-      appBar: AppBar(title: Text(tr2('كتب التلوين', 'Colouring books')), centerTitle: true),
+      appBar: RAppBar(title: Text(tr2('كتب التلوين', 'Colouring books')), centerTitle: true),
       body: Column(children: [
         if (present.length > 1) _groups(present),
         Expanded(child: LayoutBuilder(builder: (context, box) {
@@ -321,7 +322,7 @@ class _ColoringPagesScreenState extends State<ColoringPagesScreen> {
     final b = widget.book;
     return Scaffold(
       backgroundColor: DS.cream,
-      appBar: AppBar(title: Text(b.title), centerTitle: true),
+      appBar: RAppBar(title: Text(b.title), centerTitle: true),
       body: LayoutBuilder(builder: (context, box) {
         final cols = columnsFor(box.maxWidth - DS.s16 * 2, minTileWidth: 130, maxColumns: 8, gap: DS.s12);
         return GridView.builder(
@@ -551,7 +552,7 @@ class _ColoringPageScreenState extends State<ColoringPageScreen> {
     ]);
     return Scaffold(
       backgroundColor: DS.cream,
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text('${widget.book.title}  ·  $index'),
         actions: [
           ListenableBuilder(

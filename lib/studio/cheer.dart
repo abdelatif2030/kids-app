@@ -1,3 +1,4 @@
+import '../design/app_bar.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -152,7 +153,7 @@ class StudioButton extends StatelessWidget {
 }
 
 /// A title chip readable over the studio picture.
-AppBar studioBar(String title, {List<Widget> actions = const []}) => AppBar(
+RAppBar studioBar(String title, {List<Widget> actions = const []}) => RAppBar(
       backgroundColor: Colors.white.withValues(alpha: 0.88),
       surfaceTintColor: Colors.transparent,
       foregroundColor: RC.ink,

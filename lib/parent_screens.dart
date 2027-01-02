@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'l10n/strings.dart';
 import 'parent_settings.dart';
 import 'lazy_features.dart';
+import 'design/app_bar.dart';
 
 /// Entry point from the child-facing screens: creates a PIN the first time,
 /// otherwise asks for it, then opens the settings.
@@ -215,7 +216,7 @@ class _PinSetupScreenState extends State<PinSetupScreen> {
     return PopScope(
       canPop: !widget.popWhenDone, // the first PIN cannot be skipped with the system back button
       child: Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(loc('إنشاء رمز سري للوالدين')),
         automaticallyImplyLeading: !widget.popWhenDone,
       ),
@@ -370,7 +371,7 @@ class _PinEntryScreenState extends State<PinEntryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('رمز الوالدين'))),
+      appBar: RAppBar(title: Text(loc('رمز الوالدين'))),
       body: SafeArea(child: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
         child: Column(

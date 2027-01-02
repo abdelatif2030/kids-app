@@ -7,6 +7,7 @@ import 'teachers_market.dart';
 import 'teachers_models.dart';
 import 'teachers_time.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 String _subject(String id) => subjectById(id)?.label ?? id;
 
@@ -60,7 +61,7 @@ class _MyRequestsScreenState extends State<MyRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('طلباتي التعليمية'))),
+      appBar: RAppBar(title: Text(loc('طلباتي التعليمية'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () async {
           final ok = await Navigator.push<bool>(
@@ -186,7 +187,7 @@ class _RequestFormState extends State<RequestForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('طلب تعليمي جديد'))),
+      appBar: RAppBar(title: Text(loc('طلب تعليمي جديد'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [
@@ -347,7 +348,7 @@ class _RequestDetailScreenState extends State<RequestDetailScreen> {
   Widget build(BuildContext context) {
     final r = widget.request;
     return Scaffold(
-      appBar: AppBar(title: Text(loc('الطلب والعروض'))),
+      appBar: RAppBar(title: Text(loc('الطلب والعروض'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [
@@ -474,7 +475,7 @@ class _OpenRequestsScreenState extends State<OpenRequestsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('طلبات الأهل'))),
+      appBar: RAppBar(title: Text(loc('طلبات الأهل'))),
       body: FutureBuilder<(List<LearningRequest>, List<Proposal>)>(
         future: _data,
         builder: (context, snap) {
@@ -591,7 +592,7 @@ class _ProposalFormState extends State<ProposalForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('عرض جديد'))),
+      appBar: RAppBar(title: Text(loc('عرض جديد'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

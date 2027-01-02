@@ -16,6 +16,7 @@ import '../media/audio_gate.dart';
 import 'picture_narrator.dart';
 import 'picture_stories.dart';
 import 'story_store.dart';
+import '../design/app_bar.dart';
 
 /// The way into the shelf, drawn over the stories choice picture. Nothing is shown while there is no story for this age.
 class PictureStoriesButton extends StatelessWidget {
@@ -85,7 +86,7 @@ class _PictureStoryShelfState extends State<PictureStoryShelf> {
     final stories = _stories;
     return Scaffold(
       backgroundColor: kWorldPalettes[RWorld.story]!.top,
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(tr2('حكايات مصوّرة', 'Picture stories'), style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: RC.ink)),

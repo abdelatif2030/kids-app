@@ -7,6 +7,7 @@ import 'teachers_followup.dart';
 import 'teachers_models.dart';
 import 'teachers_time.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 String _statusLabel(String s) => switch (s) {
       bookingRequested => loc('قيد الانتظار'),
@@ -116,7 +117,7 @@ class _BookingsScreenState extends State<BookingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('طلبات الحصص'))),
+      appBar: RAppBar(title: Text(loc('طلبات الحصص'))),
       body: FutureBuilder<(UserRole?, List<Booking>, Set<String>)>(
         future: _data,
         builder: (context, snapshot) {

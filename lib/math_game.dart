@@ -11,6 +11,7 @@ import 'progress_store.dart';
 import 'rest_screen.dart';
 import 'ui.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 class _Question {
   /// Objects to count (ages 4-5), or null for a written sum.
@@ -122,7 +123,7 @@ class _MathGameState extends State<MathGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         title: Text(loc('رياضيات'), style: TextStyle(fontSize: 26)),
       ),

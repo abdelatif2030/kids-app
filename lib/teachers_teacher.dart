@@ -17,6 +17,7 @@ import 'teachers_portfolio_screens.dart';
 import 'teachers_parent.dart' show TeacherDetailScreen;
 import 'teachers_widgets.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// A teacher's home: their profile (and its approval status) and incoming requests.
 class TeacherHomeScreen extends StatefulWidget {
@@ -57,7 +58,7 @@ class _TeacherHomeScreenState extends State<TeacherHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(loc('حساب المدرس')),
         actions: [
           IconButton(
@@ -397,7 +398,7 @@ class _TeacherProfileFormState extends State<TeacherProfileForm> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('الملف الشخصي'))),
+      appBar: RAppBar(title: Text(loc('الملف الشخصي'))),
       body: CenteredList(
         padding: const EdgeInsets.all(24),
         children: [

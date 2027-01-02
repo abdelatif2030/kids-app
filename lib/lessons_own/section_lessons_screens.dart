@@ -10,6 +10,7 @@ import '../subscription/free_taste.dart';
 import '../subscription/gate.dart';
 import 'own_lessons.dart';
 import 'own_lessons_screens.dart';
+import '../design/app_bar.dart';
 
 /// The owner's videos that have their own section: the drawing lessons («ارسم معايا») and the cartoon series. Both come
 /// from lessons.json, so new ones appear without a new version of the app, and only the cards on screen are built (and
@@ -157,7 +158,7 @@ class _SectionPageState extends State<_SectionPage> {
           },
           child: Scaffold(
           extendBodyBehindAppBar: true,
-          appBar: AppBar(
+          appBar: RAppBar(
             leading: inSeries ? BackButton(key: const ValueKey('series_back'), onPressed: () => setState(() => _group = null)) : null,
             backgroundColor: Colors.transparent,
             elevation: 0,

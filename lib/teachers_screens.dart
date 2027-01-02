@@ -13,6 +13,7 @@ import 'teachers_models.dart';
 import 'teachers_parent.dart';
 import 'teachers_teacher.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// Entry to teachers and accounts. Reachable only from Parent settings (behind
 /// the PIN), never from the child's screens.
@@ -61,7 +62,7 @@ class _TeachersEntryScreenState extends State<TeachersEntryScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done) {
           return Scaffold(
-            appBar: AppBar(title: Text(loc('المدرسون'))),
+            appBar: RAppBar(title: Text(loc('المدرسون'))),
             body: const Center(child: CircularProgressIndicator()),
           );
         }
@@ -89,7 +90,7 @@ class _NotActivated extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('المدرسون'))),
+      appBar: RAppBar(title: Text(loc('المدرسون'))),
       body: OnlineUnavailableView(what: tr2('خدمة المدرسين.', 'The teachers service.')),
     );
   }
@@ -102,7 +103,7 @@ class _IncompleteAccount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('المدرسون'))),
+      appBar: RAppBar(title: Text(loc('المدرسون'))),
       body: Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -406,7 +407,7 @@ class _AuthScreenState extends State<AuthScreen> {
     );
     return Scaffold(
       backgroundColor: const Color(0xFF1E1250),
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(loc('حساب الأهل والمدرسين')),
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,

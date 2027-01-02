@@ -6,6 +6,7 @@ import '../models.dart';
 import '../repository.dart';
 import 'profile_forms.dart';
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 /// Lands that can take custom multiple-choice questions.
 const kCustomLands = ['letters', 'numbers', 'colors', 'english'];
@@ -21,7 +22,7 @@ class AdminScreen extends StatelessWidget {
     return DefaultTabController(
       length: 4,
       child: Scaffold(
-        appBar: AppBar(
+        appBar: RAppBar(
           title: Text(loc('إدارة المحتوى (تجريبي)')),
           bottom: TabBar(
             isScrollable: true,
@@ -306,7 +307,7 @@ class _QuestionEditorState extends State<QuestionEditor> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.existing == null ? loc('سؤال جديد') : loc('تعديل السؤال'))),
+      appBar: RAppBar(title: Text(widget.existing == null ? loc('سؤال جديد') : loc('تعديل السؤال'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

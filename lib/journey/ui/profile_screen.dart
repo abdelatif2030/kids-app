@@ -22,6 +22,7 @@ import '../stickers.dart';
 import 'home_hubs.dart';
 import 'my_day_cards.dart';
 import '../../companion/companion_ui.dart' show CompanionCard;
+import '../../design/app_bar.dart';
 
 /// «ملفي الشخصي» (2026-11-07): the owner's picture of the child's own page. The painted numbers of the design were erased
 /// and are drawn live from what the child really did; every island and button opens a real page (the pet is the only one
@@ -247,7 +248,7 @@ class _CardPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
         extendBodyBehindAppBar: true,
-        appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, foregroundColor: _ink, centerTitle: true, title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: _ink))),
+        appBar: RAppBar(backgroundColor: Colors.transparent, elevation: 0, foregroundColor: _ink, centerTitle: true, title: Text(title, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 24, color: _ink))),
         body: PictureBackdrop(
           child: SafeArea(
             child: Center(child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 560), child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: card))),

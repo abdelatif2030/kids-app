@@ -11,6 +11,7 @@ import 'lessons/lesson_rules.dart';
 import 'lessons/lesson_store.dart';
 import 'journey/repository.dart' show JourneyStore;
 import 'main.dart' show Video, loadVideos;
+import 'design/app_bar.dart';
 
 /// The parent's own list of videos hidden from the children on this device (`video_hidden`). It can only take videos
 /// away: it can never add a video that is not in the whitelist, and it never overrides a `pending` or `rejected` status.
@@ -228,7 +229,7 @@ class _VideoReviewState extends State<VideoReviewScreen> {
     final notPreviewed = _videos.where((v) => v.minAge <= 6 && !_previewed.contains(v.youtubeId)).length;
     final inReview = _videos.where((v) => _reviews[v.youtubeId]?.status == ReviewStatus.previewed).length;
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('مكتبة الدروس', 'Lesson library'))),
+      appBar: RAppBar(title: Text(tr2('مكتبة الدروس', 'Lesson library'))),
       floatingActionButton: FloatingActionButton.extended(key: const ValueKey('add_lesson'), onPressed: _add, icon: const Icon(Icons.add_link_rounded), label: Text(tr2('أضف درساً برابط', 'Add a lesson by link'))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())

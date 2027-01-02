@@ -9,6 +9,7 @@ import 'l10n/strings.dart';
 import 'media_picker.dart';
 import 'teachers_models.dart';
 import 'teachers_portfolio.dart';
+import 'design/app_bar.dart';
 
 /// What parents see before booking: the teacher's published work samples and the intro video link.
 class PortfolioSection extends StatefulWidget {
@@ -532,7 +533,7 @@ class _TeacherPortfolioScreenState extends State<TeacherPortfolioScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('معرض أعمالي', 'My portfolio'))),
+      appBar: RAppBar(title: Text(tr2('معرض أعمالي', 'My portfolio'))),
       floatingActionButton: FutureBuilder<List<PortfolioItem>>(
         future: _items,
         builder: (context, snap) => FloatingActionButton.extended(
@@ -701,7 +702,7 @@ class _PortfolioEditScreenState extends State<PortfolioEditScreen> {
   Widget build(BuildContext context) {
     final hidden = widget.item?.hidden ?? false;
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         title: Text(
           widget.item == null
               ? tr2('عمل جديد', 'New work')

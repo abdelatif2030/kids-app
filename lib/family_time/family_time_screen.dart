@@ -6,6 +6,7 @@ import '../journey/ui/kit.dart';
 import '../l10n/strings.dart';
 import '../parent_screens.dart' show confirmAsParent;
 import 'family_time.dart';
+import '../design/app_bar.dart';
 
 String weekdayName(int d) => [
       tr2('الاثنين', 'Monday'),
@@ -69,7 +70,7 @@ class _FamilyTimeScreenState extends State<FamilyTimeScreen> {
   Widget build(BuildContext context) {
     final idea = ideaOfDay(widget.child.age, _now);
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('وقت العائلة', 'Family time'))),
+      appBar: RAppBar(title: Text(tr2('وقت العائلة', 'Family time'))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [

@@ -22,6 +22,7 @@ import 'word_tiles.dart';
 import '../journey/resume.dart';
 import 'adaptive.dart';
 import 'adaptive_session.dart';
+import '../design/app_bar.dart';
 
 /// Updates the spaced-review state of every letter in [results]: a letter
 /// moves up only if all of its questions in this session were right first time.
@@ -99,7 +100,7 @@ class _LettersHomeScreenState extends State<LettersHomeScreen> {
     final id = widget.child.id;
     return Scaffold(
       backgroundColor: kWorldPalettes[RWorld.forest]!.top, // the app bar blends into the sky
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(loc('تعلّم الحروف'),
@@ -284,7 +285,7 @@ class _LetterLessonScreenState extends State<LetterLessonScreen> {
         );
     return Scaffold(
       backgroundColor: kWorldPalettes[RWorld.forest]!.top, // the app bar blends into the sky
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(tr2('حرف ${l.name}', 'Letter ${l.name}'),
@@ -438,7 +439,7 @@ class _TraceScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: kWorldPalettes[RWorld.forest]!.top, // the app bar blends into the sky
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(tr2('تتبّع حرف ${letter.name}', 'Trace the letter ${letter.name}'),

@@ -7,6 +7,7 @@ import '../l10n/strings.dart';
 import '../library/learning_records.dart';
 import '../library/vocab.dart';
 import 'choice_games.dart';
+import '../design/app_bar.dart';
 
 /// Words a child has met in the last 30 days (opened, listened to, or practised), newest first.
 Future<List<Vocab>> wordsMetRecently(String childId, {DateTime? now}) async {
@@ -61,12 +62,12 @@ class _ReviewGameState extends State<ReviewGame> {
       builder: (context, snap) {
         final title = tr2('راجع ما تعلمته', 'Review what you learned');
         if (snap.connectionState != ConnectionState.done) {
-          return Scaffold(appBar: AppBar(title: Text(title)), body: const Center(child: CircularProgressIndicator()));
+          return Scaffold(appBar: RAppBar(title: Text(title)), body: const Center(child: CircularProgressIndicator()));
         }
         _words = snap.data ?? const [];
         if (_words.length < 3) {
           return Scaffold(
-            appBar: AppBar(title: Text(title)),
+            appBar: RAppBar(title: Text(title)),
             body: Center(
               child: Padding(
                 padding: const EdgeInsets.all(24),

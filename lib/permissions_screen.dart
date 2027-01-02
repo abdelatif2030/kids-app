@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'assistant/dictation.dart' show dictationOffered;
 import 'design/layout.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// One phone permission the app can use, in plain words. Pure data so tests can check every entry has all its text.
 class PermissionInfo {
@@ -97,7 +98,7 @@ class PermissionsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('الأذونات', 'Permissions'))),
+      appBar: RAppBar(title: Text(tr2('الأذونات', 'Permissions'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

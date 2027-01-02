@@ -11,6 +11,7 @@ import 'progress_store.dart';
 import 'rest_screen.dart';
 import 'ui.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 class _Word {
   final String emoji;
@@ -148,7 +149,7 @@ class _LettersGameState extends State<LettersGame> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         title: Text(loc('حروف وكلمات'), style: const TextStyle(fontSize: 26)),
       ),

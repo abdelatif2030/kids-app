@@ -16,6 +16,7 @@ import '../media/audio_manifest.dart';
 import '../media/audio_service.dart';
 import 'letters_data.dart';
 import 'screens.dart' show recordLetterResults;
+import '../design/app_bar.dart';
 
 /// A short guided lesson for one Arabic letter:
 /// see the letter and hear its NAME -> hear its SOUND -> an illustrated word
@@ -329,7 +330,7 @@ class _GuidedLetterLessonState extends State<GuidedLetterLesson> {
     final done = _step >= _total;
     return Scaffold(
       backgroundColor: kWorldPalettes[RWorld.forest]!.top, // the app bar blends into the sky
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: RC.ink,
         title: Text(widget.letter.letter, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w900)),

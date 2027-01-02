@@ -8,6 +8,7 @@ import '../l10n/strings.dart';
 import 'audio.dart';
 import 'voice_choice.dart';
 import 'rehlaty_audio_engine.dart';
+import '../design/app_bar.dart';
 
 String characterName(CharacterVoice c) => switch (c) {
       CharacterVoice.adam => tr2('آدم', 'Adam'),
@@ -67,7 +68,7 @@ class _EngineSettingsState extends State<EngineSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('أصوات الشخصيات', 'Character voices'))),
+      appBar: RAppBar(title: Text(tr2('أصوات الشخصيات', 'Character voices'))),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : ListenableBuilder(

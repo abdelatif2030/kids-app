@@ -8,6 +8,7 @@ import '../l10n/app_locale.dart';
 import '../l10n/strings.dart';
 import '../literacy/letters_data.dart';
 import 'worksheets.dart';
+import '../design/app_bar.dart';
 
 /// Parent tool: choose a worksheet, see a real PDF preview, print it, or save/share the file.
 /// Nothing is uploaded: the PDF is built on the device from the app's own content.
@@ -39,7 +40,7 @@ class _PrintablesScreenState extends State<PrintablesScreen> {
   Widget build(BuildContext context) {
     final info = worksheetInfo(_spec);
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('أوراق للطباعة', 'Printable worksheets'))),
+      appBar: RAppBar(title: Text(tr2('أوراق للطباعة', 'Printable worksheets'))),
       body: Column(
         children: [
           Padding(

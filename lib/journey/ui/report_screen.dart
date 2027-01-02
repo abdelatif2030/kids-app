@@ -2,6 +2,7 @@ import '../../design/layout.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 /// Parent area: report wrong or inappropriate content, or a problem. The app
 /// has no server, so this writes a short message the parent copies and sends
@@ -39,7 +40,7 @@ class _ReportProblemScreenState extends State<ReportProblemScreen> {
   Widget build(BuildContext context) {
     final text = buildReportText(type: _type, area: _area, note: _note.text, version: '1.0.0');
     return Scaffold(
-      appBar: AppBar(title: Text(loc('الإبلاغ عن مشكلة'))),
+      appBar: RAppBar(title: Text(loc('الإبلاغ عن مشكلة'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

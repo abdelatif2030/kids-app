@@ -5,6 +5,7 @@ import 'teachers_market.dart';
 import 'teachers_models.dart';
 import 'teachers_time.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// A teacher's calendar: weekly hours become real, bookable slots. A booked
 /// slot cannot be changed or deleted here; cancelled bookings free their slot.
@@ -64,7 +65,7 @@ class _TeacherAvailabilityScreenState extends State<TeacherAvailabilityScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('مواعيدي'))),
+      appBar: RAppBar(title: Text(loc('مواعيدي'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _add,
         icon: const Icon(Icons.add),

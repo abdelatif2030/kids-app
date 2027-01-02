@@ -23,6 +23,7 @@ import 'family_seen.dart';
 import 'outbox.dart';
 import 'voice_io.dart';
 import 'family_repository.dart';
+import '../design/app_bar.dart';
 
 String _err(Object e) => e is FamilyException
     ? e.message
@@ -116,7 +117,7 @@ class _FamilyParentScreenState extends State<FamilyParentScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('عائلتي: المحادثات', 'Family chat'))),
+      appBar: RAppBar(title: Text(tr2('عائلتي: المحادثات', 'Family chat'))),
       floatingActionButton: FloatingActionButton.extended(
         key: const ValueKey('invite_relative'),
         onPressed: _invite,
@@ -941,7 +942,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('كل المحادثات', 'All conversations'))),
+      appBar: RAppBar(title: Text(tr2('كل المحادثات', 'All conversations'))),
       body: FutureBuilder<List<FamilyMessage>>(
         future: _all,
         builder: (context, snap) {
@@ -1093,7 +1094,7 @@ class _ChildFamilyScreenState extends State<ChildFamilyScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('عائلتي', 'My family'))),
+      appBar: RAppBar(title: Text(tr2('عائلتي', 'My family'))),
       body: FutureBuilder<FamilyOverview>(
         future: _overview,
         builder: (context, snap) {
@@ -1517,7 +1518,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         titleSpacing: 0,
         title: Row(
           children: [
@@ -2020,7 +2021,7 @@ class _RelativeHomeScreenState extends State<RelativeHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(tr2('أنا من العائلة', 'I am family'))),
+      appBar: RAppBar(title: Text(tr2('أنا من العائلة', 'I am family'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

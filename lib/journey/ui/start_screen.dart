@@ -20,6 +20,7 @@ import 'child_shell.dart';
 import 'kit.dart';
 import 'onboarding.dart';
 import 'privacy_screen.dart';
+import '../../design/app_bar.dart';
 
 /// The first screen: a welcome for a new device, or "who is playing?".
 class StartScreen extends StatelessWidget {
@@ -33,7 +34,7 @@ class StartScreen extends StatelessWidget {
         if (AppLocale.instance.needsChoice) return const LanguageScreen();
         final store = JourneyStore.instance;
         return Scaffold(
-          appBar: AppBar(
+          appBar: RAppBar(
             backgroundColor: Colors.transparent,
             foregroundColor: RC.ink,
             actions: [

@@ -14,6 +14,7 @@ import '../../media/audio_admin_screens.dart';
 import '../../media/audio_status_screen.dart';
 import '../repository.dart';
 import '../../l10n/strings.dart';
+import '../../design/app_bar.dart';
 
 /// Parent area: sound, reading and letter-learning settings.
 class AudioSettingsScreen extends StatefulWidget {
@@ -48,7 +49,7 @@ class _AudioSettingsScreenState extends State<AudioSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(loc('الصوت والتعلّم'))),
+      appBar: RAppBar(title: Text(loc('الصوت والتعلّم'))),
       body: !_loaded
           ? const Center(child: CircularProgressIndicator())
           : ListenableBuilder(
@@ -246,7 +247,7 @@ class _DataExportScreenState extends State<DataExportScreen> {
   Widget build(BuildContext context) {
     final profiles = JourneyStore.instance.profiles;
     return Scaffold(
-      appBar: AppBar(title: Text(loc('تصدير بيانات الطفل'))),
+      appBar: RAppBar(title: Text(loc('تصدير بيانات الطفل'))),
       body: CenteredList(
         padding: const EdgeInsets.all(16),
         children: [

@@ -14,6 +14,7 @@ import 'studio/creations.dart';
 import 'studio/drawing_model.dart';
 import 'ui.dart';
 import 'l10n/strings.dart';
+import 'design/app_bar.dart';
 
 /// رسم حر: ألوان، 3 أحجام، ممحاة، تراجع. الرسمة مش بتتحفظ ولا بتتبعت لأي مكان.
 /// النجمة بتظهر لما الطفل يدوس "خلصت" بعد ما يرسم حاجة.
@@ -323,7 +324,7 @@ class _DrawingScreenState extends State<DrawingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
+      appBar: RAppBar(
         backgroundColor: Colors.transparent,
         title: Text(loc('رسم'), style: TextStyle(fontSize: 26)),
         actions: [
