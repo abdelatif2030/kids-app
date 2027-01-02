@@ -186,6 +186,66 @@ class Game {
     void rand;
   }
 
+  /** Things on the walls beside the path, where the child can see them: fire bowls, banners, clay jars and gold orbs. */
+  _wallDecor(tiles, at, wallH, rand) {
+    const L = (c, e = 0x000000) => new THREE.MeshLambertMaterial({ color: c, emissive: e });
+    const put = (geo, mat, list) => {
+      if (!list.length) return;
+      const m = new THREE.InstancedMesh(geo, mat, list.length); const o = new THREE.Object3D();
+      list.forEach(([x, y, z, sx, sy, sz], i) => { o.position.set(x, y, z); o.scale.set(sx, sy, sz); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+      m.castShadow = true; this.stage.add(m);
+    };
+    const bowls = []; const stems = []; const fire = []; const core = []; const cloth = [[], []]; const rods = []; const tips = []; const jars = []; const necks = [];
+    this.flames = [];
+    const top = wallH + 0.28;
+    tiles.forEach(([x, y]) => {
+      const south = !at(x, y + 1); const near = south || !at(x - 1, y) || !at(x + 1, y) || !at(x, y - 1);
+      if (!near) return;
+      const cx = (x + 0.5) * TILE; const cz = (y + 0.5) * TILE; const h2 = (x * 7 + y * 13) % 9;
+      if (h2 === 1 && this.flames.length < 22) {
+        stems.push([cx, top + 0.3, cz, 0.22, 0.6, 0.22]); bowls.push([cx, top + 0.72, cz, 1, 0.34, 1]);
+        fire.push([cx, top + 1.3, cz, 0.74, 0.95, 0.74]); core.push([cx, top + 1.14, cz + 0.06, 0.42, 0.62, 0.42]);
+        const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.glowTex, color: 0xffa23a, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }));
+        s.position.set(cx, top + 1.3, cz); s.scale.setScalar(2.8); this.stage.add(s); this.flames.push(s);
+      } else if (h2 === 4 || h2 === 7) {
+        const dx = (rand() - 0.5) * 1.4;
+        jars.push([cx + dx, top + 0.42, cz, 0.86, 0.9, 0.86]); necks.push([cx + dx, top + 0.95, cz, 0.44, 0.3, 0.44]);
+      }
+      if (south && (x * 5 + y) % 4 === 1) {
+        const z = (y + 1) * TILE + 0.1; const c = (x + y) % 2;
+        rods.push([cx, wallH + 0.02, z, 1.5, 0.1, 0.12]); cloth[c].push([cx, wallH - 0.52, z, 1.16, 1.0, 0.05]); tips.push([cx, wallH - 1.06, z + 0.03, 0.46, 0.46, 0.05]);
+      }
+    });
+    const cyl = new THREE.CylinderGeometry(0.5, 0.5, 1, 10); const bowl = new THREE.CylinderGeometry(0.56, 0.3, 1, 12); const cone = new THREE.ConeGeometry(0.5, 1, 7);
+    const ball = new THREE.IcosahedronGeometry(0.5, 1); const box = new THREE.BoxGeometry(1, 1, 1);
+    put(cyl, L(0x8a5a2a), stems); put(bowl, L(0xd99a2b, 0x2a1600), bowls);
+    put(cone, L(0xff7a1a, 0xc04000), fire); put(cone, L(0xffe04a, 0xd09000), core);
+    put(box, L(0xc23a32, 0x2a0806), cloth[0]); put(box, L(0x1f7a9a, 0x04202a), cloth[1]); put(box, L(0xf0b62a, 0x3a2400), rods); put(box, L(0xf0b62a, 0x3a2400), tips);
+    put(ball, L(0xc8663a), jars); put(cyl, L(0x2f9a8a), necks);
+  }
+
+  /** The river round the temple: blue water with lighter streaks and lily pads, south and north of the walls. */
+  _river(w, d, rand) {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d');
+    g.fillStyle = '#2f9ec4'; g.fillRect(0, 0, 256, 256);
+    g.lineCap = 'round';
+    for (let i = 0; i < 90; i++) { g.strokeStyle = i % 3 ? 'rgba(190,240,255,.5)' : 'rgba(20,90,140,.45)'; g.lineWidth = 2 + (i % 3); const x = rand() * 256; const y = rand() * 256; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + 10, y - 4, x + 20 + rand() * 14, y); g.stroke(); }
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set((w + 120) / 14, 3);
+    this.riverTex = t;
+    const pads = [];
+    for (const [z, dir] of [[d + 0.9, 1], [-3.2, -1]]) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w + 120, 40), new THREE.MeshLambertMaterial({ map: t }));
+      m.rotation.x = -Math.PI / 2; m.position.set(w / 2, -0.02, z + dir * 20); m.userData.ownTex = true; this.stage.add(m);
+      const bank = Art.mesh(Art.geo.box, Art.M(0xe8c88a), w / 2, 0.02, z, w + 120, 0.16, 0.9); this.stage.add(bank);
+      for (let i = 0; i < 16; i++) pads.push([rand() * (w + 8) - 4, z + dir * (1.5 + rand() * 7), 0.4 + rand() * 0.5, i % 4 === 0]);
+    }
+    const disc = new THREE.CylinderGeometry(1, 1, 0.08, 12);
+    const m = new THREE.InstancedMesh(disc, new THREE.MeshLambertMaterial({ color: 0x3f9a4a }), pads.length); const o = new THREE.Object3D();
+    pads.forEach(([x, z, s], i) => { o.position.set(x, 0.04, z); o.scale.set(s, 1, s); o.updateMatrix(); m.setMatrixAt(i, o.matrix); });
+    this.stage.add(m);
+    for (const [x, z, s, lotus] of pads) if (lotus) { this.stage.add(Art.mesh(Art.geo.box, Art.M(0xff9ac8), x, 0.2, z, s * 0.5, 0.28, s * 0.5)); this.stage.add(Art.mesh(Art.geo.box, Art.M(0xffe04a), x, 0.4, z, s * 0.22, 0.14, s * 0.22)); }
+  }
+
   /** Rocks, bushes and palms on the land around the temple, so it does not float on a flat colour. */
   _surroundings(w, d, rand) {
     const put = (geo, color, items) => {
@@ -194,7 +254,7 @@ class Game {
       this.stage.add(m);
     };
     const at = (x, y, z, sx, sy, sz, ry = 0, rz = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), new THREE.Vector3(sx, sy, sz));
-    const outside = () => { for (;;) { const x = -26 + rand() * (w + 52); const z = -26 + rand() * (d + 52); if (x < -2 || x > w + 2 || z < -2 || z > d + 2) return [x, z]; } };
+    const outside = () => { for (;;) { const x = -26 + rand() * (w + 52); const z = -26 + rand() * (d + 52); if ((x < -2 || x > w + 2 || z < -2 || z > d + 2) && !(z > d - 1 && x > -6 && x < w + 6)) return [x, z]; /* the south river stays open */ } };
     const rocks = []; const bushes = []; const trunks = []; const leaves = [];
     for (let i = 0; i < 90; i++) { const [x, z] = outside(); const s = 0.3 + rand() * 1.1; rocks.push([at(x, s * 0.35, z, s, s * 0.7, s, rand() * 6), 0.8 + rand() * 0.35]); }
     for (let i = 0; i < 110; i++) { const [x, z] = outside(); const s = 0.35 + rand() * 0.8; bushes.push([at(x, s * 0.45, z, s, s * 0.65, s, rand() * 6), 0.75 + rand() * 0.5]); }
@@ -225,6 +285,7 @@ class Game {
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 500), new THREE.MeshLambertMaterial({ color: new THREE.Color(T.fog).lerp(new THREE.Color(0x5f9a3c), 0.6).multiplyScalar(1.15), map: mottle(70, 70, { vary: 150 }) }));
     ground.receiveShadow = true; ground.rotation.x = -Math.PI / 2; ground.position.set(W * TILE / 2, -0.06, H * TILE / 2); this.stage.add(ground);
     this._surroundings(W * TILE, H * TILE, rand);
+    this._river(W * TILE, H * TILE, rand);
     this._landmarks(def.id, W * TILE, H * TILE, rand);
     this.gradeEl?.remove();
     this.gradeEl = grade(this.renderer.domElement, levelMood(def.id - 1, { edge: 'rgba(40,16,4,.46)', wash: 'linear-gradient(rgba(255,190,90,.10),rgba(120,60,160,.08))' }));
@@ -249,6 +310,7 @@ class Game {
     for (const m of [wm, cm]) { m.castShadow = true; m.receiveShadow = true; }
     this.stage.add(wm, cm);
     this._pillars(tiles, at, WALLH, T, rand);
+    this._wallDecor(tiles, at, WALLH, rand);
     this.volley.clear();
     // torches + vines on walls that face the corridor to the south, plus a few on west/east faces
     const glow = this.glowTex; this.torches = []; let tn = 0;
@@ -581,6 +643,8 @@ class Game {
 
   _army(dt) {
     const run = this.run; const c = run.cap; const lv = run.lv; const t = this.clock;
+    if (this.riverTex) this.riverTex.offset.x = (t * 0.03) % 1;
+    if (this.flames) this.flames.forEach((s, i) => s.scale.setScalar(2.8 + Math.sin(t * 9 + i * 2) * 0.3));
     if (c.moving) this.trail.push(c.x, c.y);
     const total = Math.max(0, run.n - 1); const m = Math.min(total, 299);
     const free = (x, y) => run.free(x, y, 0.2);
