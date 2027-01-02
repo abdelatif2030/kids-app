@@ -5,6 +5,7 @@
 // (Bahariya Oasis, Wadi El Hitan, the Black Desert), and in the Black Desert outgrow the giant boss. Original cartoon dinos built from
 // primitives in code, no gore (eaten creatures vanish in sparkles and leaves), sound synthesised in code. No network, no ads, no tracking.
 import * as THREE from 'three';
+import { polish } from '../../cozy_kit/polish.js';
 import { skinMerge, disposeSkinned } from '../../cozy_kit/merge_static.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { Dino, LEVELS, STAGES, SPECIES, stageOf, zoomFor, toneOf, normalizeSave, rng } from './sim.js';
@@ -394,6 +395,7 @@ class Game {
 
   _three() {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    polish(this.renderer, { exposure: 0.8, saturation: 1.02, glow: 0.24, span: 22, env: 0.1 }); // soft shadows, sky reflections, film colours
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.prepend(this.renderer.domElement);

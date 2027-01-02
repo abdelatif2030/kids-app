@@ -8,6 +8,7 @@ import { prop } from '../../cozy_kit/props.js';
 import { sky as skyDome, mottle, canvasTexture, softDot, grade, levelMood } from '../../cozy_kit/scenery.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
+import { polish } from '../../cozy_kit/polish.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Match, LEVELS, PITCH, SKINS, LEG_OFF, LANE_LEN, LANE_W, LIVES, DUMMY_R, normalizeSave, buySkin, selectSkin, venueLook } from './sim.js';
 import { Sound } from './audio.js';
@@ -186,6 +187,7 @@ class Game {
   _three() {
     const L = PITCH.L, HW = PITCH.W / 2;
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    polish(this.renderer, { exposure: 1.06, saturation: 1.14, glow: 0.42, span: 22, env: 0.3 }); // soft shadows, sky reflections, film colours
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.prepend(this.renderer.domElement);

@@ -19,3 +19,7 @@ Headless Chrome (SwiftShader) 390x780 and 844x390: plaque, kickoff, real touch o
 
 ## Still different
 Characters are chunky code-drawn knights, not the video's thin armoured figures; no dust cloud inside the gate; no camera pan toward the scoring gate; the pitch has crowd stands and torches the video lacks; hazards (trapdoors, mud, boulders) exist from round 3 on but were not in the video's match 1. Sound not heard by a person; no real device test.
+
+## 2027-01-02 videos watched (third round)
+Search results only (results page, thumbnails): football with lit stadium, eat-and-grow, ball run, arena hits (before/after lighting).
+Applied: the shared film lighting (cozy_kit/polish): soft shadows, sky reflections, glow and colour grade.

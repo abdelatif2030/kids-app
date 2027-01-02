@@ -9,6 +9,7 @@ import { grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
+import { polish } from '../../cozy_kit/polish.js';
 import { Run, LEVELS, UPG, HALF, FIN, THEMES, themeOf, panoOf, dressOf, upgradeCost, normalizeSave, goalFor, robotSteer, shovelW, STOPS, tourCards } from './sim.js';
 import { Pile, heapPoints, DECOR_MAX } from './pile.js';
 import { R, TUB, tubBoxes } from './physics.js';
@@ -189,6 +190,7 @@ class Game {
 
   _three() {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    polish(this.renderer, { exposure: 0.84, saturation: 1.08, glow: 0.28, span: 26, env: 0.12 }); // soft shadows, sky reflections, film colours
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.prepend(this.renderer.domElement);

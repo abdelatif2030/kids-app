@@ -148,3 +148,7 @@ the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
   the click flow reached real gameplay.
 
 Verdict: ✅ CERTIFIED.
+
+## 2027-01-02 videos watched (third round)
+Search results only (results page, thumbnails): football with lit stadium, eat-and-grow, ball run, arena hits (before/after lighting).
+Applied: the shared film lighting (cozy_kit/polish): soft shadows, sky reflections, glow and colour grade.

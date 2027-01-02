@@ -351,3 +351,7 @@ changing the look and feel, which this batch forbids. The driver's
 frame-time mean (4,315 ms) was again taken on the fleet-loaded
 SwiftShader VM and is a machine-load number, not device evidence.
 Still غير مؤكد: real device/WebView fps, audio by ear.
+
+## 2027-01-02 videos watched (third round)
+Search results only (results page, thumbnails): football with lit stadium, eat-and-grow, ball run, arena hits (before/after lighting).
+Applied: the shared film lighting (cozy_kit/polish): soft shadows, sky reflections, glow and colour grade.

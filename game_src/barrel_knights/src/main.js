@@ -8,6 +8,7 @@ import { mottle, grade, levelSet, levelMood } from '../../cozy_kit/scenery.js';
 import { prop } from '../../cozy_kit/props.js';
 import { freeTree } from '../../cozy_kit/free3d.js';
 import * as THREE from 'three';
+import { polish } from '../../cozy_kit/polish.js';
 import { Match, ROUNDS, PITCH, BARREL_R, KNIGHT_R, COLORS, HELMETS, RIVAL_COLOR, normalizeSave, applyResult, buy, equip } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n } from '../../cozy_kit/ui.js';
@@ -247,6 +248,7 @@ class Game {
   // ---- scene
   _three() {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
+    polish(this.renderer, { exposure: 0.9, saturation: 1.12, glow: 0.28, span: 22, env: 0.18 }); // soft shadows, sky reflections, film colours
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.root.prepend(this.renderer.domElement);
