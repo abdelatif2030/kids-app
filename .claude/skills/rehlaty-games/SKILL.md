@@ -70,3 +70,8 @@ Owner asked (2026-12-30): add every new lesson to this file as it is learned.
 ## Level cards (owner, 2027-01-02)
 - Every level card is a picture taken inside that level (assets/games/<game>/levels/<n>.webp, made with D:\dev-work\audit\_thumbs.mjs), dressed by assets/games/levelart.js: window.LEVEL_ART={cards, name, panel}. Short names (one line Arabic, one English), a small number in the corner, never over the words.
 - Sideways phone: as many levels as possible on one screen (16 = 6 columns, 3 rows).
+
+## The web app never loads a game's index.html (2027-01-02)
+- On the web the game runs inside the app's page (`lib/games/web_games/web_game_view_web.dart`). Anything a game's `index.html` loads (shared_controls, menubg, levelart, skin.css) must also be started there, or it works on a local preview and is missing for the child. Three releases shipped "picture cards" that nobody could see.
+- Test shared scripts inside an app-like page with the site's security policy (no inline scripts), not on `index.html`.
+- A new game's level pictures: `assets/games/<g>/levels/<i>.webp`, pubspec line, one row in `GAMES` in `assets/games/levelart.js`, and `data-game` on its index.html.

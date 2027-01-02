@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 // Picture level cards: one table (assets/games/levelart.js) serves the game pages on phones and the app page on the web.
 void main() {
   final script = File('assets/games/levelart.js').readAsStringSync();
-  final games = [for (final m in RegExp(r'^    (\w+): \{cards:', multiLine: true).allMatches(script)) m[1]!];
+  final games = [for (final m in RegExp(r'^    (\w+): \{', multiLine: true).allMatches(script)) m[1]!];
 
   test('every game with picture cards ships its pictures and loads the script on its own page', () {
     expect(games, isNotEmpty);
