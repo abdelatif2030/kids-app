@@ -15,7 +15,7 @@ const ITEM_COLOR = { wood: 0xc8964f, fish: 0x6ab8e8, grill: 0xe07a28, carrot: 0x
 
 // how each place looks: the air, the light, the snow and the forest round it
 export const THEMES = {
-  morning: { air: 0xcfe6fb, ground: '#dcebfa', shade: 'rgba(90,140,215,.22)', lift: 'rgba(255,255,255,.9)', path: '#c9b394', sun: 0xffe3b8, power: 3.1, dir: [-0.6, 0.62, 0.35], sky: 0xbfdcff, earth: 0x7a90b8, hemi: 1.05, lamp: 0.25, flakes: 50, rim: 'forest', expo: 1.0, bloom: 0.5 },
+  morning: { air: 0xf6d2c0, ground: '#c9dcf6', shade: 'rgba(70,105,200,.34)', lift: 'rgba(255,246,236,.92)', path: '#b9895c', sun: 0xffb56a, power: 3.2, dir: [-0.78, 0.44, 0.36], sky: 0x9fc0ff, earth: 0x7a70a8, hemi: 0.9, lamp: 0.7, flakes: 60, rim: 'forest', expo: 0.96, bloom: 0.75 },
   sunset: { air: 0xf4b8a8, ground: '#eadbea', shade: 'rgba(130,90,180,.25)', lift: 'rgba(255,236,224,.9)', path: '#c8a28e', sun: 0xffa060, power: 3.2, dir: [-0.85, 0.4, 0.2], sky: 0xc8a8f0, earth: 0x7a5a88, hemi: 1.05, lamp: 0.6, flakes: 35, rim: 'forest', expo: 1.02, bloom: 0.6 },
   bright: { air: 0x9fd4ff, ground: '#c4ddf6', shade: 'rgba(40,110,210,.32)', lift: 'rgba(250,253,255,.9)', path: '#8fb2dc', sun: 0xffeccc, power: 2.7, dir: [0.65, 0.52, 0.4], sky: 0x8cc8ff, earth: 0x6080b8, hemi: 0.95, lamp: 0.2, flakes: 40, rim: 'village', expo: 0.9, bloom: 0.3 },
   evening: { air: 0xe8c090, ground: '#e6e0ec', shade: 'rgba(100,90,170,.24)', lift: 'rgba(255,240,214,.9)', path: '#b89870', sun: 0xffb860, power: 3.0, dir: [0.8, 0.45, 0.3], sky: 0xa8b8f0, earth: 0x806858, hemi: 1.0, lamp: 0.55, flakes: 45, rim: 'hills', expo: 1.0, bloom: 0.55 },
@@ -42,7 +42,7 @@ function paintLevel(L, T) {
     const from = L.start;
     for (const p of L.pads) {
       const via = (L.bands || []).find((b) => (from.y - b.y) * (p.y - b.y) < 0);
-      for (const [w, a] of [[2.4, 0.3], [1.2, 0.45]]) {
+      for (const [w, a] of [[2.2, 0.2], [1.1, 0.34]]) {
         g.globalAlpha = a; g.strokeStyle = T.path; g.lineWidth = w; g.beginPath(); g.moveTo(from.x, from.y);
         if (via) { g.lineTo(via.x, via.y + 2); g.lineTo(via.x, via.y - 2); g.lineTo(p.x, p.y); }
         else g.quadraticCurveTo((from.x + p.x) / 2 + (hash(p.x + p.y) - 0.5) * 4, (from.y + p.y) / 2, p.x, p.y);
@@ -110,6 +110,7 @@ export class CampView {
     const still = group(s);
     this._relief(still, L, T);
     this._bands(still, L);
+    this._dress(still, L, T, c);
     bakeStatic(still, { chunk: 14 });
     this._rim(s, L, T);
     this._start(s, L);
@@ -183,6 +184,53 @@ export class CampView {
     this.t = 0;
     this.at = { x: c.me.x, y: c.me.y };
     this._aim();
+  }
+
+  // the camp is lived in: lamp posts with strings of coloured bulbs, snowy rocks, berry bushes, parcels and a sled,
+  // all kept well away from the plots, the trees and the start so nothing gets in the way
+  _dress(s, L, T, c) {
+    if (T.dark) return;
+    const W = L.w, H = L.h, seed = L.id.length * 31 + W;
+    const free = (x, y, d) => x > 1 && x < W - 1 && y > 2 && y < H - 1
+      && c.pads.every((p) => Math.hypot(p.x - x, p.y - y) > p.r + d)
+      && c.nodes.every((n) => Math.hypot(n.x - x, n.y - y) > d * 0.8)
+      && Math.hypot(L.start.x - x, L.start.y - y) > d + 1
+      && (!L.ice || Math.hypot((x - L.ice.x) / (L.ice.rx + d), (y - L.ice.y) / (L.ice.ry + d)) > 1);
+    const posts = [];
+    for (const [fx, fy] of [[-7, -3], [7, -3], [-7, 6], [7, 6], [0, 9], [-12, 1], [12, 1]]) {
+      const x = L.start.x + fx, y = L.start.y + fy;
+      if (!free(x, y, 0.9)) continue;
+      cyl(s, 0.09, 0.12, 2.3, 0x4a3428, x, 1.15, y);
+      box(s, 0.34, 0.4, 0.34, 0xffc860, x, 2.48, y, { glow: 1.5 });
+      cone(s, 0.34, 0.22, 0xb8423a, x, 2.8, y);
+      ball(s, 0.16, 0xffffff, x, 2.93, y);
+      posts.push([x, y]);
+    }
+    const lights = [0xff5a6a, 0xffd23a, 0x4ac0ff, 0x6ae07a];
+    for (let i = 0; i + 1 < posts.length; i++) {
+      const [ax, ay] = posts[i], [bx, by] = posts[i + 1], len = Math.hypot(bx - ax, by - ay);
+      if (len > 15) continue;
+      const n = Math.round(len * 1.6);
+      for (let k = 1; k < n; k++) { const q = k / n; ball(s, 0.09, lights[k % 4], ax + (bx - ax) * q, 2.25 - Math.sin(q * Math.PI) * 0.55, ay + (by - ay) * q, { glow: 1.2 }); }
+    }
+    let placed = 0;
+    for (let i = 0; i < 400 && placed < 46; i++) {
+      const x = 1.5 + hash(i + seed) * (W - 3), y = 2.5 + hash(i + seed + 911) * (H - 4);
+      if (!free(x, y, 1.6)) continue;
+      const kind = placed % 6, k = 0.7 + hash(i + 5) * 0.6; placed++;
+      if (kind === 0 || kind === 3) { // a rock wearing snow
+        ball(s, 0.55 * k, 0x8a90a8, x, 0.2 * k, y).scale.y = 0.62; ball(s, 0.44 * k, 0xffffff, x - 0.05, 0.42 * k, y).scale.y = 0.42;
+      } else if (kind === 1 || kind === 4) { // a berry bush
+        ball(s, 0.42 * k, 0x2f6a54, x, 0.3 * k, y); ball(s, 0.3 * k, 0x3d8266, x + 0.3 * k, 0.24 * k, y + 0.1);
+        for (let b = 0; b < 6; b++) ball(s, 0.075, 0xe8384a, x + Math.cos(b * 1.9) * 0.36 * k, 0.4 * k + (b % 3) * 0.1, y + Math.sin(b * 1.9) * 0.36 * k, { glow: 0.35 });
+        ball(s, 0.24 * k, 0xffffff, x, 0.66 * k, y).scale.y = 0.4;
+      } else if (kind === 2) { // dry grass poking through
+        for (let b = 0; b < 7; b++) { const t = box(s, 0.05, 0.6 * k, 0.05, 0xc89a58, x + Math.cos(b) * 0.2, 0.28 * k, y + Math.sin(b * 2.3) * 0.2); t.rotation.z = (b - 3) * 0.12; }
+      } else { // parcels left by the path
+        box(s, 0.6, 0.5, 0.6, 0xe8503a, x, 0.25, y); box(s, 0.12, 0.52, 0.62, 0xffd23a, x, 0.26, y);
+        box(s, 0.42, 0.36, 0.42, 0x2aa8e0, x + 0.55, 0.18, y + 0.2); box(s, 0.1, 0.38, 0.44, 0xffffff, x + 0.55, 0.19, y + 0.2);
+      }
+    }
   }
 
   _relief(s, L, T) {
