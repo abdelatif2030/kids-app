@@ -194,6 +194,45 @@ export function makeFortView(art) {
         for (let t = 0; t < 3; t++) cone(g, 0.5 - t * 0.12, 0.6, snow ? '#d8ecf4' : '#2f7a46', 0, 0.62 + t * 0.34, 0, 9);
       }
     }
+    // the Viking village behind the field: longhouses, shield banners, barrels, camp fires and rune stones
+    const cloth = ['#c23a32', '#2a6ab0', '#d99a2b', '#3a8a5a'];
+    const roofCol = snow ? '#eef6fc' : ['#a8452e', '#6a8a3a', '#8a5a30'];
+    for (let i = 0; i < 20; i++) {
+      const x = -5.5 + i * 2.15 + hash(i + 40) * 0.7, kind = [0, 1, 2, 1, 3, 0, 4, 1][i % 8];
+      const g = group(root, x, 0, -1.4);
+      if (kind === 0) { // longhouse
+        g.scale.setScalar(0.8 + hash(i + 2) * 0.3);
+        box(g, 1.7, 0.85, 0.3, '#9a6a3c', 0, 0.43, 0);
+        for (const dx of [-0.84, -0.42, 0.42, 0.84]) box(g, 0.08, 0.86, 0.06, '#5a3418', dx, 0.43, 0.17);
+        const rc = Array.isArray(roofCol) ? roofCol[i % 3] : roofCol;
+        for (const s of [-1, 1]) { const r = box(g, 1.15, 0.22, 0.42, rc, s * 0.46, 1.16, 0); r.rotation.z = -s * 0.52; }
+        box(g, 0.34, 0.52, 0.06, '#3a1e0c', 0, 0.26, 0.17);
+        for (const dx of [-0.62, 0.62]) box(g, 0.22, 0.22, 0.05, '#ffd76a', dx, 0.52, 0.17);
+        for (const s of [-1, 1]) { const b = box(g, 0.07, 0.5, 0.07, '#5a3418', s * 0.12, 1.62, 0.1); b.rotation.z = -s * 0.6; }
+      } else if (kind === 1) { // banner with a round shield
+        cyl(g, 0.05, 0.06, 2.1, '#6a4020', 0, 1.05, 0, undefined, 8);
+        const c = cloth[(i >> 1) % 4];
+        box(g, 0.62, 0.86, 0.04, c, 0.36, 1.55, 0); box(g, 0.62, 0.1, 0.05, '#f2d27a', 0.36, 1.62, 0.01);
+        ball(g, 0.1, '#ffd23a', 0, 2.16, 0);
+        const sh = cyl(g, 0.3, 0.3, 0.08, cloth[(i + 1) % 4], 0, 0.55, 0.14, undefined, 18); sh.rotation.x = Math.PI / 2;
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.035, 6, 22), mat('#c8c8d0')); rim.position.set(0, 0.55, 0.19); g.add(rim); own.push(rim.geometry);
+        ball(g, 0.09, '#e8e8f0', 0, 0.55, 0.2);
+      } else if (kind === 2) { // barrels
+        for (const [dx, dy] of [[-0.22, 0.24], [0.24, 0.24], [0.02, 0.68]]) {
+          cyl(g, 0.2, 0.2, 0.46, '#a8763e', dx, dy, 0, undefined, 12);
+          for (const y of [-0.14, 0.14]) cyl(g, 0.215, 0.215, 0.05, '#4a4a52', dx, dy + y, 0, undefined, 12);
+        }
+      } else if (kind === 3) { // camp fire
+        for (const s of [-1, 1]) { const l = cyl(g, 0.07, 0.07, 0.62, '#6a4020', 0, 0.1, 0.1, undefined, 8); l.rotation.z = s * 1.15; }
+        cone(g, 0.22, 0.6, '#ff7a1a', 0, 0.42, 0.1, 8); cone(g, 0.12, 0.38, '#ffe04a', 0, 0.34, 0.24, 8);
+        for (let t = 0; t < 5; t++) ball(g, 0.08, '#8a8a92', -0.4 + t * 0.2, 0.06, 0.28);
+      } else { // rune stone
+        const st = cyl(g, 0.2, 0.34, 1.05, snow ? '#b8c8d8' : '#8a8e96', 0, 0.52, 0, undefined, 6); st.scale.z = 0.5;
+        ball(g, 0.2, snow ? '#b8c8d8' : '#8a8e96', 0, 1.04, 0).scale.z = 0.5;
+        for (const [dy, r] of [[0.75, 0.5], [0.55, -0.6], [0.38, 0.2]]) { const m = box(g, 0.2, 0.035, 0.03, '#6ae0f0', 0, dy, 0.18); m.rotation.z = r; }
+      }
+      g.traverse((o) => { if (o.isMesh) o.castShadow = false; });
+    }
     // the sling: one fork arm behind the flying viking, one in front
     const ax = ANCHOR.x, ay = ANCHOR.y;
     const limb = (x0, y0, x1, y1, z, r, color) => {
