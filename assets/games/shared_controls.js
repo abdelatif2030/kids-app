@@ -127,7 +127,9 @@
     // a card is up: the score pills behind it are put away, so the back button in the corner covers nothing
     var up = !!document.querySelector('[class*="-dim"]>[class*="-card"]');
     document.documentElement.classList.toggle('rk-carded', up);
-    if (up && !document.getElementById('rk-carded-css')) { var st = document.createElement('style'); st.id = 'rk-carded-css'; st.textContent = ['-hud','-top','-pill'].map(function (k) { return 'html.rk-carded [class*="' + k + '"]:not([class*="-dim"],[class*="-dim"] *){visibility:hidden!important}'; }).join('') + 'html.rk-carded [class*="-dim"],html.rk-carded [class*="-dim"] *{visibility:visible}'; document.head.appendChild(st); }
+    if (up && !document.getElementById('rk-carded-css')) { var st = document.createElement('style'); st.id = 'rk-carded-css'; st.textContent = ['-hud','-top','-pill'].map(function (k) { return 'html.rk-carded [class*="' + k + '"]:not([class*="-dim"],[class*="-dim"] *){visibility:hidden!important}'; }).join('') + 'html.rk-carded [class*="-dim"],html.rk-carded [class*="-dim"] *{visibility:visible}'
+      // the way back and the sound switch live in those same bars: they must never go with them
+      + 'html.rk-carded [data-sk="back"],html.rk-carded [data-sk-k="snd"],html.rk-carded [data-sk="back"] *,html.rk-carded [data-sk-k="snd"] *{visibility:visible!important}'; document.head.appendChild(st); }
     busy = false;
   }
   // The way back is always at the top LEFT, in every game and both ways of holding the phone (owner, 2027-01-02). A game
