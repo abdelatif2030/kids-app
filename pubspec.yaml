@@ -260,6 +260,7 @@ flutter:
     - assets/games/jungle_adventure/skin/
     - assets/games/jungle_adventure/art/
     - assets/games/happy_farm/
+    - assets/games/happy_farm/levels/
     - assets/games/happy_farm/voice/ar/
     - assets/games/happy_farm/voice/en/
     - assets/games/happy_farm/skin/
@@ -271,11 +272,13 @@ flutter:
     - assets/games/pumpkin_pie/art/
     - assets/games/pumpkin_pie/skin/
     - assets/games/samurai/
+    - assets/games/samurai/levels/
     - assets/games/samurai/voice/en/
     - assets/games/samurai/voice/ar/
     - assets/games/samurai/skin/
     - assets/games/samurai/art/
     - assets/games/golden_tail/
+    - assets/games/golden_tail/levels/
     - assets/games/golden_tail/voice/en/
     - assets/games/golden_tail/voice/ar/
     - assets/games/golden_tail/art/
@@ -288,11 +291,13 @@ flutter:
     - assets/games/ocean_defense/art/
     - assets/games/ocean_defense/models/
     - assets/games/moto_race/
+    - assets/games/moto_race/levels/
     - assets/games/moto_race/voice/en/
     - assets/games/moto_race/voice/ar/
     - assets/games/moto_race/art/
     - assets/games/moto_race/skin/
     - assets/games/rhythm/
+    - assets/games/rhythm/levels/
     - assets/games/rhythm/voice/en/
     - assets/games/rhythm/voice/ar/
     - assets/games/rhythm/art/
@@ -315,15 +320,18 @@ flutter:
     - assets/games/fox_family/skin/
     - assets/games/fox_family/art/
     - assets/games/air_race/
+    - assets/games/air_race/levels/
     - assets/games/air_race/voice/en/
     - assets/games/air_race/voice/ar/
     - assets/games/air_race/art/
     - assets/games/air_race/skin/
     - assets/games/zombie_rooftop/
+    - assets/games/zombie_rooftop/levels/
     - assets/games/zombie_rooftop/skin/
     - assets/games/zombie_rooftop/models/
     - assets/games/zombie_rooftop/art/
     - assets/games/gum_ball/
+    - assets/games/gum_ball/levels/
     - assets/games/gum_ball/art/
     - assets/games/gum_ball/skin/
     - assets/games/deep_sea/
@@ -339,6 +347,7 @@ flutter:
     - assets/games/coastal_drive/art/
     - assets/games/coastal_drive/skin/
     - assets/games/hungry_frog/
+    - assets/games/hungry_frog/levels/
     - assets/games/hungry_frog/voice/ar/
     - assets/games/hungry_frog/voice/en/
     - assets/games/hungry_frog/art/
@@ -709,6 +718,7 @@ flutter:
     - assets/games/marble_dozer/art/
     - assets/games/
     - assets/games/dune_titans/
+    - assets/games/dune_titans/levels/
     - assets/games/dune_titans/voice/en/
     - assets/games/dune_titans/voice/ar/
     - assets/games/dune_titans/art/
@@ -725,6 +735,7 @@ flutter:
     - assets/games/winter_camp/voice/en/
     - assets/games/winter_camp/voice/ar/
     - assets/games/rain_circuit/
+    - assets/games/rain_circuit/levels/
     - assets/games/rain_circuit/voice/ar/
     - assets/games/rain_circuit/voice/en/
     - assets/games/rain_circuit/models/Textures/
@@ -825,6 +836,7 @@ flutter:
     - assets/games/sweet_tray/voice/en/
     - assets/games/sweet_tray/voice/ar/
     - assets/games/tomb_puzzle/
+    - assets/games/tomb_puzzle/levels/
     - assets/games/tomb_puzzle/art/
     - assets/games/tomb_puzzle/voice/en/
     - assets/games/tomb_puzzle/voice/ar/
@@ -862,6 +874,7 @@ flutter:
     - assets/games/gem_quarry/voice/en/
     - assets/games/gem_quarry/voice/ar/
     - assets/games/pin_puzzle/
+    - assets/games/pin_puzzle/levels/
     - assets/games/mars_farm/
     - assets/games/mars_farm/voice/en/
     - assets/games/mars_farm/voice/ar/

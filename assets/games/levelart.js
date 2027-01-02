@@ -5,6 +5,19 @@
 (function () {
   // one table for both ways a game runs: its own page on phones, and inside the app's page on the web
   var GAMES = {
+    pin_puzzle: {cards: '.pp-lv', title: '1', stars: 'b:first-child', panel: '.pp-card'},
+    tomb_puzzle: {cards: '.tp-lvb', panel: '.tp-card'},
+    hungry_frog: {cards: '.hf-node', name: '.nm', panel: '.hf-card'},
+    golden_tail: {cards: '.gt-node', title: '1', panel: '.gt-panel', center: '1'},
+    gum_ball: {stars: 'i:not(.off)', cards: '.gb-level', name: 'b', panel: '.gb-pick'},
+    dune_titans: {cards: '.mr-node', title: '1', panel: '.mr-panel', center: '1'},
+    rain_circuit: {cards: '.mr-node', title: '1', panel: '.mr-panel', center: '1'},
+    moto_race: {cards: '.mr-node', title: '1', panel: '.mr-panel', center: '1'},
+    samurai: {cards: '.sa-node', title: '1', panel: '.sa-panel', center: '1'},
+    happy_farm: {cards: '.hf-node', title: '1', panel: '.hf-panel', center: '1'},
+    air_race: {cards: '.ar-course', name: '.nm', panel: '.ar-card', center: '1'},
+    zombie_rooftop: {cards: '.zr-node', name: '.nm', panel: '.zr-panel', center: '1'},
+    rhythm: {cards: '.rh-rec', name: '.lbl', panel: '.rh-panel', row: '1'},
     viking_sling: {cards: '.vs-lv', panel: '.vs-card'},
     temple_army: {cards: '.ta-env', name: 'span', panel: '.ta-card'},
     sweet_tray: {cards: '.st-lv', panel: '.st-card'},
@@ -51,7 +64,7 @@
     '.rk-lv::before,.rk-lv::after{display:none!important}',
     '.rk-lv.rk-lv>img.rk-art{display:block!important;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;min-height:0!important;aspect-ratio:3/2!important;object-fit:cover;flex:none!important;margin:0!important;pointer-events:none}',
     // a painted skin sizes its own cards and columns: the picture cards win
-    '.rk-lv.rk-lv.rk-lv.rk-lv{width:100%!important;min-height:0!important;padding:0!important;background:#fff6dc!important;border:3px solid #fff!important;margin:0!important}.rk-lv.rk-lv.rk-lv.rk-next{border-color:#ffd23a!important}.rk-grid.rk-grid.rk-grid{margin-top:0!important}',
+    '.rk-lv.rk-lv.rk-lv.rk-lv{left:auto!important;top:auto!important;right:auto!important;bottom:auto!important;transform:none!important;height:auto!important;border-radius:12px!important;color:#4a2a06!important;width:100%!important;min-height:0!important;padding:0!important;background:#fff6dc!important;border:3px solid #fff!important;margin:0!important}.rk-lv.rk-lv.rk-lv.rk-next{border-color:#ffd23a!important}.rk-grid.rk-grid.rk-grid{margin-top:0!important}',
     '@media (orientation:landscape) and (max-height:520px){.rk-panel.rk-panel.rk-panel.rk-center{padding:6px 0!important}}',
     '@media (orientation:landscape){.rk-panel.rk-center{left:0!important;right:0!important;margin-left:auto!important;margin-right:auto!important}}',
     '.rk-face{position:absolute;inset:0;pointer-events:none}',
@@ -84,7 +97,7 @@
     var cols = wide ? (cfg.wide || (cards.length > 14 ? 8 : cards.length > 12 ? 6 : cards.length > 8 ? 6 : cards.length > 4 ? 5 : 4)) : (cfg.tall || 2);
     // a game may keep its levels in several rows (one per world): dress each of them
     var grids = [];
-    for (var g = 0; g < cards.length; g++) if (grids.indexOf(cards[g].parentElement) < 0) grids.push(cards[g].parentElement);
+    for (var g = 0; g < cards.length; g++) { var holder = cfg.row ? cards[g].parentElement.parentElement : cards[g].parentElement; if (grids.indexOf(holder) < 0) grids.push(holder); }
     // a game that flattens its rows into one grid on a sideways phone does that in its own style sheet
     if (cfg.free && wide && window.innerHeight <= 520) { grids.forEach(function (grid) { grid.removeAttribute('style'); }); return; }
     grids.forEach(function (grid) {
@@ -110,6 +123,7 @@
         if (from && to && bare(from.innerHTML).length > to.innerHTML.length) to.innerHTML = bare(from.innerHTML);
         continue;
       }
+      if (cfg.row) { var row = c.parentElement; row.style.setProperty('display', 'contents', 'important'); for (var r = 0; r < row.children.length; r++) if (row.children[r] !== c) row.children[r].style.setProperty('display', 'none', 'important'); }
       fresh = true;
       var said = c.textContent || '', locked = /\b(lock|off)\b/.test(c.className) || c.disabled;
       var im = document.createElement('img');
@@ -117,11 +131,11 @@
       var face = document.createElement('span'); face.className = 'rk-face';
       var num = document.createElement('span'); num.className = 'rk-num'; num.textContent = digits(i + 1);
       var stars = document.createElement('span'); stars.className = 'rk-stars';
-      var earned = cfg.stars ? c.querySelector(cfg.stars) : c; // some cards also print empty or difficulty stars
-      var got = (((earned && earned.textContent) || '').match(/⭐|★/g) || []).length;
+      var earned = cfg.stars ? [].map.call(c.querySelectorAll(cfg.stars), function (e) { return e.textContent; }).join('') : said; // some cards also print empty or difficulty stars
+      var got = (earned.match(/⭐|★/g) || []).length;
       stars.textContent = locked ? '🔒' : got ? new Array(got + 1).join('⭐') : '';
       var name = document.createElement('span'); name.className = 'rk-name';
-      var src = cfg.name && c.querySelector(cfg.name);
+      var src = cfg.name && (cfg.row ? c.closest('[class]:not(button)') : c).querySelector(cfg.name);
       if (src) name.innerHTML = bare(src.innerHTML); else if (cfg.title && c.title) name.textContent = c.title;
       face.appendChild(num); face.appendChild(stars);
       c.appendChild(im); if (name.textContent) c.appendChild(name); c.appendChild(face);
