@@ -63,8 +63,8 @@ function chaser(color) {
   const own = new THREE.MeshStandardMaterial({ color, roughness: 0.35 });
   const skin = [mesh(body, SPHERE, own, 0, 1, 0, 0.92), mesh(body, DISC, own, 0, 2.1, 0, 0.07, 0.6, 0.07), mesh(body, SPHERE, own, 0, 2.44, 0, 0.2)];
   const eye = new THREE.Group(); g.add(eye);
-  mesh(eye, SPHERE, mat('#ffffff', 0.2), 0, 1.26, 0.66, 0.48);
-  const pupil = mesh(eye, SPHERE, mat('#1a1030', 0.15), 0, 1.3, 1.07, 0.2);
+  mesh(eye, SPHERE, mat('#ffffff', 0.2), 0, 1.48, 0.58, 0.5);
+  const pupil = mesh(eye, SPHERE, mat('#1a1030', 0.15), 0, 1.6, 1.0, 0.22);
   g.userData = { body, eye, pupil, own, skin };
   return g;
 }
@@ -267,7 +267,7 @@ export function makeMazeView(root, before) {
         b.userData.body.visible = gh.mode !== 'eyes';
         b.userData.body.position.y = hop * 0.3; b.userData.body.scale.set(1 + (1 - hop) * 0.1, 1 - (1 - hop) * 0.1, 1 + (1 - hop) * 0.1);
         b.userData.eye.position.y = hop * 0.3;
-        b.userData.pupil.position.set(d[0] * 0.22, 1.3 - d[1] * 0.16, 1.05);
+        b.userData.pupil.position.set(d[0] * 0.24, 1.6 - d[1] * 0.16, 0.99);
         b.userData.own.color.set(scared ? (flash ? '#ffffff' : '#9aa0b8') : gh.color);
       });
       renderer.render(scene, camera);
