@@ -25,6 +25,8 @@
   ].join('');
   document.head.appendChild(css);
   var digits = function (n) { return document.documentElement.lang === 'en' || cfg.western ? String(n) : String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
+  // the number is already in the corner
+  var bare = function (html) { return html.replace(/(^|>)\s*[0-9٠-٩]+\.\s*/g, '$1'); };
   // inline and important: the shared short-screen layout squeezes plain number squares
   function layout() {
     var cards = document.querySelectorAll(cfg.cards);
@@ -57,7 +59,7 @@
       if (c.querySelector('.rk-art')) {
         // the second language is written into the game's own label after the card appears: copy it over
         var from = cfg.name && c.querySelector(cfg.name), to = c.querySelector('.rk-name');
-        if (from && to && from.innerHTML.length > to.innerHTML.length) to.innerHTML = from.innerHTML;
+        if (from && to && bare(from.innerHTML).length > to.innerHTML.length) to.innerHTML = bare(from.innerHTML);
         continue;
       }
       fresh = true;
@@ -71,7 +73,7 @@
       stars.textContent = locked ? '🔒' : got ? new Array(got + 1).join('⭐') : '';
       var name = document.createElement('span'); name.className = 'rk-name';
       var src = cfg.name && c.querySelector(cfg.name);
-      if (src) name.innerHTML = src.innerHTML; else if (cfg.title && c.title) name.textContent = c.title;
+      if (src) name.innerHTML = bare(src.innerHTML); else if (cfg.title && c.title) name.textContent = c.title;
       face.appendChild(num); face.appendChild(stars);
       c.appendChild(im); if (name.textContent) c.appendChild(name); c.appendChild(face);
       c.classList.add('rk-lv'); if (locked) c.classList.add('rk-locked');

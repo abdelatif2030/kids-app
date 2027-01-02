@@ -713,6 +713,7 @@ flutter:
     - assets/games/castaway_raft/voice/en/
     - assets/games/castaway_raft/voice/ar/
     - assets/games/winter_camp/
+    - assets/games/winter_camp/levels/
     - assets/games/winter_camp/voice/en/
     - assets/games/winter_camp/voice/ar/
     - assets/games/rain_circuit/
@@ -723,9 +724,11 @@ flutter:
     - assets/games/rain_circuit/art/
     - assets/games/rain_circuit/skin/
     - assets/games/squad_shooter/
+    - assets/games/squad_shooter/levels/
     - assets/games/squad_shooter/voice/en/
     - assets/games/squad_shooter/voice/ar/
     - assets/games/archer_bridge/
+    - assets/games/archer_bridge/levels/
     - assets/games/archer_bridge/voice/en/
     - assets/games/archer_bridge/voice/ar/
     - assets/games/alien_sky/
@@ -871,6 +874,7 @@ flutter:
     - assets/games/ball_scoop/skin/
     - assets/games/ball_scoop/art/
     - assets/games/ice_dragon/
+    - assets/games/ice_dragon/levels/
     - assets/games/ice_dragon/voice/en/
     - assets/games/ice_dragon/voice/ar/
     - assets/games/honey_farm/
