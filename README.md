@@ -19,6 +19,20 @@ Child data stays on the device and is erased with the child. No ads, no analytic
 - [ ] The empty «القرآن» and «الأغاني» tiles: record videos, or remove the tiles?
 - [ ] A test on a real phone (an APK can be built for it).
 
+### 2027-01-02 (evening): what worked, and how it was checked
+
+Checked on this computer (headless Chrome at phone sizes, unit tests). **Not yet tested on the live site or a real phone** unless said.
+
+- **Picture level cards in 52 games.** One table: `assets/games/levelart.js`; pictures in `assets/games/<game>/levels/<n>.webp`; test `test/level_cards_test.dart`.
+  How to add a game: pictures of its levels, a `pubspec.yaml` line, one row in `GAMES`, `data-game` on its `index.html`.
+- **The web app never loads a game's `index.html`.** Shared scripts must also be started in `lib/games/web_games/web_game_view_web.dart`, or they work in a local preview and the child never sees them (this is why v102 and v103 showed no cards).
+- **The site's security policy blocks inline scripts** (`web/_headers`); test `test/game_pages_csp_test.dart`.
+- **Result, menu and shop cards fit a sideways phone** without dragging (`fitCards` in `assets/games/shared_controls.js`).
+- **Back arrows point left** in the app (`textDirection: TextDirection.ltr` on the icon).
+- **Fizzo:** three hearts instead of one bump, stages 1.5 times longer, gentler speed (`game_src/fizz_runner`, its tests pass).
+- **Hungry frog:** ponds 10-12 could not start; fixed.
+- **Game leaving by itself on iPhone:** graphics memory is freed when a game closes, and an edge swipe no longer goes back (`web/nozoom.js`). The cause was inferred, not reproduced: confirm on the iPhone.
+
 ### 2027-01-02: weak-games round, queue finished, NOT published yet
 - **Done and committed:** every game ticked in `docs/WEAK_GAMES_ROUND_2027-01-01.md`, with a `docs/REVIEW_<game>.md` each.
 - **Not fully to the owner's rule:** several of the later games were upgraded from the same few «six prompts» films, not 6-7 videos of their own idea; level length (about 3 minutes) was not timed.
