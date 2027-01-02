@@ -49,8 +49,12 @@ function paintLevel(L, T) {
         g.stroke();
       }
     }
-    g.globalAlpha = 0.6;
-    for (const p of [...L.pads, from]) ell(p.x, p.y, 3.3, 2.9, T.path);
+    // trampled clearings: soft at the edge, with boot prints, so they read as walked snow and not as flat discs
+    for (const p of [...L.pads, from]) {
+      g.save(); g.translate(p.x, p.y); g.scale(2.7, 2.35); g.globalAlpha = 0.55;
+      const q = g.createRadialGradient(0, 0, 0, 0, 0, 1); q.addColorStop(0, T.path); q.addColorStop(0.55, T.path); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(-1, -1, 2, 2); g.restore();
+      g.globalAlpha = 0.28; for (let k = 0; k < 14; k++) { const a = hash(p.x * 7 + k) * 6.283, r = 1.1 + hash(p.y * 5 + k) * 1.6; ell(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r * 0.85, 0.14, 0.2, T.path); }
+    }
     g.globalAlpha = 1;
     if (L.ice) {
       const i = L.ice;
@@ -133,6 +137,18 @@ export class CampView {
       disc.rotation.x = -Math.PI / 2; disc.position.y = 0.07; ring.add(disc);
       const dashes = group(ring);
       for (let i = 0; i < 16; i++) { const a = (i / 16) * TAU; box(dashes, 0.52, 0.12, 0.2, p.optional ? 0x40b8ff : 0xffb010, Math.cos(a) * p.r, 0.1, Math.sin(a) * p.r, { glow: 0.9 }).rotation.y = -a - Math.PI / 2; }
+      // a plot waiting to be built: laid planks, roped stakes with little flags, and timber ready at the side
+      const plot = group(ring); const w = p.r * 1.24;
+      for (let i = 0; i < 6; i++) { const len = w * (i === 0 || i === 5 ? 0.82 : 1); box(plot, len, 0.09, w / 6 - 0.07, i % 2 ? 0xb9854e : 0xcd9a5e, (i % 2 ? 0.07 : -0.07), 0.07, -w / 2 + (i + 0.5) * (w / 6)); }
+      for (const [sx, sz] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) {
+        const x = sx * p.r * 0.74, z = sz * p.r * 0.74;
+        box(plot, 0.14, 1.0, 0.14, 0x7a5230, x, 0.5, z);
+        box(plot, 0.46, 0.26, 0.05, (sx + sz) ? 0xe8503a : 0x2aa8e0, x + 0.28, 0.86, z);
+        box(plot, 0.2, 0.06, 0.2, 0xffffff, x, 1.03, z);
+      }
+      for (const sz of [-1, 1]) box(plot, p.r * 1.48, 0.05, 0.05, 0xe8d0a0, 0, 0.72, sz * p.r * 0.74);
+      for (const sx of [-1, 1]) box(plot, 0.05, 0.05, p.r * 1.48, 0xe8d0a0, sx * p.r * 0.74, 0.72, 0);
+      for (let i = 0; i < 5; i++) { const row = i < 3 ? 0 : 1; box(plot, 0.28, 0.28, p.r * 0.75, i % 2 ? 0x9a6638 : 0x86562e, -p.r * 0.98 + (row ? (i - 3) * 0.3 + 0.15 : i * 0.3), 0.16 + row * 0.27, 0); }
       ring.visible = false;
       this.sites.set(p.id, { p, ring, disc, dashes, body: null, pop: 1, done: false });
     }
@@ -365,7 +381,7 @@ export class CampView {
     const p = site.p;
     const s = this.scene;
     site.ring.visible = p.open && !p.done;
-    if (site.ring.visible) { site.disc.material.opacity = 0.26 + Math.sin(this.t * 4 + p.x) * 0.12; site.dashes.rotation.y += dt * 0.7; }
+    if (site.ring.visible) { site.disc.material.opacity = 0.18 + Math.sin(this.t * 4 + p.x) * 0.1; site.dashes.rotation.y += dt * 0.7; }
     const have = Object.values(p.have).reduce((a, b) => a + b, 0);
     const total = Object.values(p.need).reduce((a, b) => a + b, 0);
     if (p.look === 'face') {
