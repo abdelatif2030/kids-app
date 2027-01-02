@@ -173,6 +173,8 @@ export class FarmWorld {
     yard.position.set(farm.pad.x - 2, 0.015, farm.pad.z);
     this.root.add(yard);
 
+    this._sky(farm, look, quality);
+
     // crops: one instanced mesh per kind, plus stubble that appears where a crop was cut
     this.uniforms = { uTime: { value: 0 } };
     this.crops = {};
@@ -527,12 +529,65 @@ export class FarmWorld {
   }
 
   /** Starts the cut animation for these cells. */
+  /** Soft cloud shadows sliding over the land, and butterflies over the crops (not at night or in bad weather). */
+  _sky(farm, look, quality) {
+    const c = document.createElement('canvas');
+    c.width = c.height = 128;
+    const g = c.getContext('2d');
+    const blob = g.createRadialGradient(64, 64, 8, 64, 64, 64);
+    blob.addColorStop(0, 'rgba(20,34,60,1)');
+    blob.addColorStop(1, 'rgba(20,34,60,0)');
+    g.fillStyle = blob;
+    g.fillRect(0, 0, 128, 128);
+    const map = new THREE.CanvasTexture(c);
+    const shade = new THREE.MeshBasicMaterial({ map, transparent: true, opacity: 0.16, depthWrite: false });
+    this.span = Math.max(farm.w, farm.d) * 0.8;
+    this.clouds = [0, 1, 2].map((k) => {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(22 + k * 6, 14 + k * 3), shade);
+      m.rotation.x = -Math.PI / 2;
+      m.position.set((k - 1) * this.span * 0.7, 1.25, (k * 13) % 30 - 15);
+      m.renderOrder = 3;
+      this.root.add(m);
+      return m;
+    });
+    const wing = new THREE.PlaneGeometry(0.2, 0.26);
+    wing.translate(0.1, 0, 0);
+    wing.rotateX(-Math.PI / 2);
+    this.flies = Array.from({ length: quality?.low ? 5 : 12 }, (_, k) => {
+      const m = new THREE.MeshBasicMaterial({ color: [0xffffff, 0xffd23a, 0xff8a3a, 0x8ad0ff][k % 4], side: THREE.DoubleSide });
+      const b = new THREE.Group();
+      const a = new THREE.Mesh(wing, m), d = new THREE.Mesh(wing, m);
+      d.scale.x = -1;
+      b.add(a, d);
+      b.userData = { x: ((k * 37) % 100 / 100 - 0.5) * farm.w * 0.8, z: ((k * 61) % 100 / 100 - 0.5) * farm.d * 0.8, k };
+      this.root.add(b);
+      return b;
+    });
+  }
+
+  _drift(dt, time) {
+    for (const m of this.clouds || []) {
+      m.position.x += dt * 1.4;
+      if (m.position.x > this.span) m.position.x = -this.span;
+    }
+    for (const b of this.flies || []) {
+      b.visible = !this.weather; // no butterflies in rain, snow or under the night glow
+      const { x, z, k } = b.userData, t = time * 0.5 + k * 2.1;
+      b.position.set(x + Math.sin(t) * 2.4 + Math.sin(t * 2.3) * 0.7, 1.3 + Math.sin(t * 3) * 0.35, z + Math.cos(t * 0.8) * 2.4);
+      b.rotation.y = t;
+      const flap = Math.sin(time * 14 + k) * 1.1;
+      b.children[0].rotation.z = flap;
+      b.children[1].rotation.z = -flap;
+    }
+  }
+
   cut(cellIdxs) {
     for (const i of cellIdxs) this.falling.push({ i, t: 0 });
   }
 
   update(dt, time) {
     this.uniforms.uTime.value = time;
+    this._drift(dt, time);
     this._roam(time);
     if (this.windmill) this.windmill.userData.blades.rotation.z = time * 0.6;
     // juicy cut: the crop squashes down and tips over, then becomes stubble

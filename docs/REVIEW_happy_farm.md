@@ -111,3 +111,7 @@ tests green) is now satisfied on `ai/moss-work`. Certification cycles have **not
 still wait for a documented ≥1500MB free-RAM slot (owner rule), then two consecutive clean
 cycles, minimum three total, per the pack's §5 checklist (D1 regression §5.3 first). **Not
 certified** — no browser cycle of any kind was run for this landing.
+
+## 2027-01-02 videos watched (third round)
+Search results only: sheep/pen farm short, 6-prompt truck short (height fog, drifting light).
+Applied (small): drifting cloud shadows and butterflies. The farm already had swaying crops, soft shadows and ACES.
