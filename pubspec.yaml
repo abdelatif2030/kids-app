@@ -336,6 +336,7 @@ flutter:
     - assets/games/hungry_frog/art/
     - assets/games/hungry_frog/skin/
     - assets/games/frost_coil/
+    - assets/games/frost_coil/levels/
     - assets/games/frost_coil/art/
     - assets/games/learn_maze/
     - assets/games/learn_sort/
@@ -705,6 +706,7 @@ flutter:
     - assets/games/dune_titans/models/
     - assets/games/dune_titans/models/Textures/
     - assets/games/castaway_raft/
+    - assets/games/castaway_raft/levels/
     - assets/games/castaway_raft/art/
     - assets/games/castaway_raft/voice/en/
     - assets/games/castaway_raft/voice/ar/
@@ -732,6 +734,7 @@ flutter:
     - assets/games/rhino_summit/art/
     - assets/games/sunset_highway/
     - assets/games/nile_roll/
+    - assets/games/nile_roll/levels/
     - assets/games/snow_train/
     - assets/games/snow_train/voice/ar/
     - assets/games/nile_boats/
@@ -848,6 +851,7 @@ flutter:
     - assets/games/fizz_runner/skin/
     - assets/games/fizz_runner/art/
     - assets/games/chomp_maze/
+    - assets/games/chomp_maze/levels/
     - assets/games/chomp_maze/art/
     - assets/games/hamster_warrior/
     - assets/games/hamster_warrior/art/

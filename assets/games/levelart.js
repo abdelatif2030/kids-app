@@ -6,12 +6,13 @@
   if (!cfg) return;
   var css = document.createElement('style');
   css.textContent = [
-    '.rk-lv{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:hidden;height:auto!important;min-height:0!important;min-width:0!important;width:100%!important;border-radius:14px!important;border:3px solid #fff!important;background:#fff6dc!important;box-shadow:0 5px 0 rgba(0,0,0,.3),0 8px 14px rgba(0,0,0,.25)!important;opacity:1!important}',
+    '.rk-lv{position:relative!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:0!important;padding:0!important;overflow:hidden;height:auto!important;aspect-ratio:auto!important;min-height:0!important;min-width:0!important;width:100%!important;border-radius:14px!important;border:3px solid #fff!important;background:#fff6dc!important;font-size:0!important;box-shadow:0 5px 0 rgba(0,0,0,.3),0 8px 14px rgba(0,0,0,.25)!important;opacity:1!important}',
     '.rk-lv>:not(.rk-art):not(.rk-face):not(.rk-name){display:none!important}',
     '.rk-lv:active{transform:scale(.96)}',
+    '.rk-lv::before,.rk-lv::after{display:none!important}',
     '.rk-art{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;flex:none;pointer-events:none}',
     '.rk-face{position:absolute;inset:0;pointer-events:none}',
-    '.rk-name{flex:1;display:flex;flex-direction:column;justify-content:center;background:#fff6dc;color:#4a2a06;padding:3px 2px;font-weight:900;font-size:clamp(11px,1.45vw,14px);line-height:1.2;text-align:center;text-shadow:none}',
+    '.rk-name{flex:1;display:flex;flex-direction:column;justify-content:center;background:#fff6dc;white-space:pre-line;color:#4a2a06;padding:3px 2px;font-weight:900;font-size:clamp(11px,1.45vw,14px);line-height:1.2;text-align:center;text-shadow:none}',
     '.rk-name *{display:block;color:#4a2a06!important;font-size:inherit!important;margin:0!important;padding:0!important;line-height:inherit!important;text-shadow:none!important;opacity:1!important}',
     '@media (orientation:portrait){.rk-name{font-size:clamp(13px,3.6vw,16px)}}',
     '.rk-num{position:absolute;top:4px;right:4px;min-width:20px;height:20px;padding:0 3px;box-sizing:border-box;border-radius:10px;background:rgba(255,255,255,.92);color:#7a4600;font-weight:900;font-size:12px;line-height:20px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.35)}',
@@ -20,7 +21,7 @@
     '.rk-locked .rk-stars{font-size:18px;top:4px;left:4px}',
     '.rk-next{border-color:#ffd23a!important;box-shadow:0 0 0 3px #ff9a1a,0 0 18px 4px rgba(255,190,40,.8)!important}',
     // sideways phone: every level on one screen, between the two corner buttons
-    '@media (orientation:landscape) and (max-height:520px){.rk-panel{width:calc(100vw - 142px)!important;max-width:none!important;max-height:98vh!important;padding:8px!important;gap:0!important;overflow-y:auto!important;justify-content:safe center!important}.rk-panel>:not(.rk-grid){display:none!important}.rk-panel .rk-name{font-size:12px!important;line-height:1.15!important;padding:2px 1px!important}.rk-panel .rk-num{min-width:18px;height:18px;line-height:18px;font-size:11px;top:3px;right:3px}.rk-panel .rk-grid{gap:6px!important}.rk-panel .rk-stars{font-size:10px;top:3px;left:3px}.rk-panel .rk-lv{border-width:2px!important;border-radius:10px!important}}',
+    '@media (orientation:landscape) and (max-height:520px){.rk-panel{width:calc(100vw - 142px)!important;max-width:none!important;max-height:98vh!important;padding:8px!important;gap:0!important;overflow-y:auto!important;justify-content:safe center!important}.rk-panel>.rk-hide{display:none!important}.rk-panel>button:not(.rk-lv){flex:none;min-height:36px!important;padding:4px!important;margin:4px 0 0!important}.rk-panel .rk-name{font-size:12px!important;line-height:1.15!important;padding:2px 1px!important}.rk-panel .rk-num{min-width:18px;height:18px;line-height:18px;font-size:11px;top:3px;right:3px}.rk-panel .rk-grid{gap:6px!important}.rk-panel .rk-stars{font-size:10px;top:3px;left:3px}.rk-panel .rk-lv{border-width:2px!important;border-radius:10px!important}}',
   ].join('');
   document.head.appendChild(css);
   var digits = function (n) { return document.documentElement.lang === 'en' || cfg.western ? String(n) : String(n).replace(/\d/g, function (d) { return '٠١٢٣٤٥٦٧٨٩'[d]; }); };
@@ -63,15 +64,23 @@
       stars.textContent = locked ? '🔒' : got ? new Array(got + 1).join('⭐') : '';
       var name = document.createElement('span'); name.className = 'rk-name';
       var src = cfg.name && c.querySelector(cfg.name);
-      if (src) name.innerHTML = src.innerHTML;
+      if (src) name.innerHTML = src.innerHTML; else if (cfg.title && c.title) name.textContent = c.title;
       face.appendChild(num); face.appendChild(stars);
-      c.appendChild(im); if (src) c.appendChild(name); c.appendChild(face);
+      c.appendChild(im); if (name.textContent) c.appendChild(name); c.appendChild(face);
       c.classList.add('rk-lv'); if (locked) c.classList.add('rk-locked');
     }
     if (!fresh) return;
     if (next >= 0) cards[next].classList.add('rk-next');
     var panel = cfg.panel && document.querySelector(cfg.panel);
-    if (panel) panel.classList.add('rk-panel');
+    if (panel) {
+      panel.classList.add('rk-panel');
+      // on a sideways phone the headings and the way out (the corner button does that) make room for the levels
+      for (var k = 0; k < panel.children.length; k++) {
+        var kid = panel.children[k];
+        if (kid.contains(cards[0])) continue;
+        if (kid.tagName !== 'BUTTON' || /خروج|رجوع|exit|back/i.test(kid.textContent)) kid.classList.add('rk-hide');
+      }
+    }
     layout();
   }
   new MutationObserver(dress).observe(document.documentElement, { childList: true, subtree: true });

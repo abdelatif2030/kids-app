@@ -170,7 +170,7 @@ class NileRoll {
     this._clear();
     const grid = h('div', { class: 'nr-lvs' }, PLACES.map((P, i) => {
       const n = i + 1, locked = n > this.save.unlocked, st = this.save.stars[n] || 0;
-      return h('button', { class: `nr-lv${locked ? ' lock' : ''}`, 'aria-label': `${t('level')} ${n}`, title: I.getLang() === 'en' ? P.en : P.ar, onclick: () => (locked ? this.sound.play('bump') : this.start(n)) },
+      return h('button', { class: `nr-lv${locked ? ' lock' : ''}`, 'aria-label': `${t('level')} ${n}`, title: `${P.ar}\n${P.en}`, onclick: () => (locked ? this.sound.play('bump') : this.start(n)) },
         h('i', {}, locked ? '🔒' : num(n)), h('div', {}, locked ? '' : '⭐'.repeat(st)));
     }));
     this.layer.append(
