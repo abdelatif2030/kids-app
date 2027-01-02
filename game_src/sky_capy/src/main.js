@@ -13,11 +13,13 @@ const CAPY_CLIPS = { go: 2, trick: 3, pickup: 2, charge: 2, bump: 3, near: 2, wi
 import { Sound } from './audio.js';
 import { setLang, setGirl, getLang, t, num } from './i18n.js';
 import { calmShake } from '../../cozy_kit/motion.js';
+import { makeSkyCapyView } from './view3d.js';
 
 const CSS = `
 .sc-root{position:absolute;inset:0;overflow:hidden;font-family:Tajawal,system-ui,sans-serif;color:#1d2a4a;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent;background:#8ac8ff}
 .sc-root canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .sc-layer{position:absolute;inset:0;pointer-events:none}
+.sc-gl,.sc-fx{pointer-events:none}
 .sc-layer button,.sc-layer .sc-card,.sc-layer .sc-btnrow{pointer-events:auto}
 .sc-hud{position:absolute;left:0;right:0;top:max(calc(var(--u)*1.5),env(safe-area-inset-top));padding:0 calc(var(--u)*2);display:flex;gap:calc(var(--u)*2);align-items:center;direction:ltr}
 .sc-hp{flex:1;display:flex;align-items:center;gap:calc(var(--u)*1.2);max-width:calc(var(--u)*60)}
@@ -153,6 +155,13 @@ class Game {
     this.cv = h('canvas');
     this.root.append(this.cv);
     this.g = this.cv.getContext('2d');
+    // 3D flyers and islands over the painted sky, with a see-through canvas on top for signs and numbers; flat drawing if there is no WebGL
+    this.view = null;
+    try {
+      this.view = makeSkyCapyView();
+      this.fxcv = h('canvas', { class: 'sc-fx' });
+      this.root.append(this.view.canvas, this.fxcv);
+    } catch (_) { this.view = null; }
     this.layer = h('div', { class: 'sc-layer' });
     this.root.append(this.layer);
     this.mode = 'menu';
@@ -191,6 +200,7 @@ class Game {
     this.fx0 = (this.cw - W * this.sc) / 2;
     this.fy0 = (this.ch - H * this.sc) / 2;
     this.skyKey = '';
+    if (this.view) { this.fxcv.width = this.cv.width; this.fxcv.height = this.cv.height; this.view.resize(this.cw, this.ch, this.dpr); }
   }
 
   _sky() {
@@ -599,6 +609,7 @@ class Game {
       for (let n = -1; n * ih - ih + off < ch; n++) { const y0 = n * ih + off - ih; g.save(); if (((n % 2) + 2) % 2) { g.translate(0, y0 + ih); g.scale(1, -1); g.drawImage(im, (cw - iw) / 2, 0, iw, ih); } else g.drawImage(im, (cw - iw) / 2, y0, iw, ih); g.restore(); }
       g.globalAlpha = 1;
     }
+    if (this.view) { this._draw3d(time, dt); return; }
     // islands and clouds scroll down (the plane flies up)
     const stage = this.run ? this.run.stage : 1;
     for (const c of this.clouds) { c.y += c.v * dt * 0.06; if (c.y > 1.1) { c.y = -0.1; c.x = Math.random(); } drawCloud(g, c.x * this.cw, c.y * this.ch, this.sc * 10 * c.s, 0.55); }
@@ -632,8 +643,6 @@ class Game {
         g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(bx, by, bw, S * 2.2);
       }
     }
-    for (const en of r.enemies) if (en.type === 'cage' && en.y > 4 && !this.run.pickups.some((p) => p.kind === 'cage')) this._tag(g, t('hintFree'), this.X(en.x), this.Y(en.y) + S * 14);
-    for (const p of r.pickups) if (p.kind === 'cage') this._tag(g, t('hintCage'), this.X(p.x), this.Y(p.y) - S * 9, true, time);
     for (const b of r.eb) drawEnemyBullet(g, this.X(b.x), this.Y(b.y), S * b.r);
     // wings
     for (const w of r.wings) drawBird(g, w.type, this.X(w.x), this.Y(w.y), S * 5.2, time);
@@ -642,7 +651,38 @@ class Game {
     if ((r.inv > 0.3 || r.shieldT > 0) && r.state === 'play') { g.strokeStyle = 'rgba(120,210,255,0.8)'; g.lineWidth = S * 0.6; g.beginPath(); g.arc(this.X(r.px), this.Y(r.py), S * 11 + Math.sin(time * 12) * S * 0.6, 0, Math.PI * 2); g.stroke(); }
     // bullets
     for (const b of r.bullets) drawBubble(g, this.X(b.x), this.Y(b.y), S * b.r * 1.4, b.kind);
-    // effects
+    this._overlay(g, r, time, dt);
+  }
+
+  _draw3d(time, dt) {
+    const S = this.sc, r = this.run;
+    const stage = r ? r.stage : 1;
+    for (const c of this.clouds) { c.y += c.v * dt * 0.06; if (c.y > 1.1) { c.y = -0.1; c.x = Math.random(); } }
+    const clouds = this.clouds.map((c) => ({ x: c.x * this.cw, y: c.y * this.ch, s: S * 7 * c.s, high: false }));
+    const islands = this.islands.map((isl, i) => ({
+      x: isl.x * this.cw, y: ((isl.y * this.ch + this.scroll * S * 0.5 * (0.6 + i * 0.06)) % (this.ch * 1.3)) - this.ch * 0.15,
+      s: S * 100 * isl.s * 1.1, kind: stage === 1 ? 0 : r ? r.islandKind : (isl.k === 2 ? 0 : isl.k),
+    }));
+    let sx = 0, sy = 0;
+    if (r && this.shake > 0) { this.shake = Math.max(0, this.shake - dt); sx = (Math.random() - 0.5) * this.shake * 14; sy = (Math.random() - 0.5) * this.shake * 14; }
+    this.view.draw({ run: r, S, X: (x) => this.X(x), Y: (y) => this.Y(y), time, islands, clouds, paint: this.save.paint, tilt: this.tilt || 0, shakeX: sx, shakeY: sy, menu: { x: this.cw / 2, y: this.ch * 0.7 } });
+    const g = this.fxcv.getContext('2d'); g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); g.clearRect(0, 0, this.cw, this.ch);
+    if (!r) return;
+    g.save(); g.translate(sx, sy);
+    for (const en of r.enemies) {
+      if (en.type !== 'boss') continue; // the captain's HP bar
+      const bw = S * 50, bx = this.cw / 2 - bw / 2, by = this.Y(2);
+      g.fillStyle = 'rgba(29,42,74,0.6)'; g.fillRect(bx, by, bw, S * 2.2); g.fillStyle = '#ff5a4a'; g.fillRect(bx, by, bw * Math.max(0, en.hp / en.hp0), S * 2.2);
+      g.strokeStyle = '#fff'; g.lineWidth = 2; g.strokeRect(bx, by, bw, S * 2.2);
+    }
+    this._overlay(g, r, time, dt);
+  }
+
+  /** Signs, popped-pirate confetti, numbers, the red edges and the bubble storm (drawn over the fight). */
+  _overlay(g, r, time, dt) {
+    const S = this.sc;
+    for (const en of r.enemies) if (en.type === 'cage' && en.y > 4 && !r.pickups.some((p) => p.kind === 'cage')) this._tag(g, t('hintFree'), this.X(en.x), this.Y(en.y) + S * 14);
+    for (const p of r.pickups) if (p.kind === 'cage') this._tag(g, t('hintCage'), this.X(p.x), this.Y(p.y) - S * 9, true, time);
     for (const f of this.fx) { f.k += dt * 2.2; if (f.kind === 'pop') drawPopBurst(g, this.X(f.x), this.Y(f.y), S * f.s, Math.min(1, f.k), f.e); }
     this.fx = this.fx.filter((f) => f.k < 1);
     g.textAlign = 'center'; g.font = `900 ${Math.max(11, S * 4)}px Tajawal, system-ui, sans-serif`; g.lineWidth = 3; g.strokeStyle = 'rgba(29,42,74,0.9)';
@@ -681,6 +721,7 @@ class Game {
     clearInterval(this._pill); clearTimeout(this._tt); clearTimeout(this._bt);
     this.sound.dispose();
     this.voice.dispose();
+    this.view?.dispose();
     document.removeEventListener('pointerdown', this._voiceArm, true);
     if (this.ro) this.ro.disconnect();
     document.removeEventListener('visibilitychange', this._onVis);
