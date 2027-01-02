@@ -217,6 +217,32 @@ export class MarsView {
       const b = new THREE.Mesh(new THREE.DodecahedronGeometry(0.25 + hash(i) * 0.45), mat(i % 3 ? 0x852f3c : 0x5a2036));
       b.position.set(side ? n : t, -0.7 - hash(i + 9) * 1.1, side ? t : n); b.rotation.set(i, i * 2, 0); this.scene.add(b);
     }
+    this._colony();
+  }
+
+  /** The colony round the field: a glass wall with lamps along the far edges, water pipes, solar panels and a rocket pad. */
+  _colony() {
+    const n = GRID, g = group(this.scene);
+    const glass = mat(0xbfe6ff, { rough: 0.08, metal: 0.3, alpha: 0.22 });
+    for (const along of [0, 1]) {
+      const put = (u, v, y) => (along ? [v, y, u] : [u, y, v]);
+      for (let i = 0; i <= n; i += 2) {
+        box(g, 0.14, 1.25, 0.14, 0xe8ecf8, ...put(i, -0.1, 0.62));
+        ball(g, 0.14, 0xffd86a, ...put(i, -0.1, 1.36)).castShadow = false;
+        if (i < n) { const w = box(g, along ? 0.04 : 1.86, 0.72, along ? 1.86 : 0.04, 0xbfe6ff, ...put(i + 1, -0.1, 0.62)); w.material = glass; w.castShadow = false; }
+      }
+      const pipe = cyl(g, 0.09, 0.09, n, 0x3ac8d8, ...put(n / 2, -0.32, 0.16)); pipe.rotation[along ? 'x' : 'z'] = Math.PI / 2;
+      for (let i = 1; i < n; i += 3) box(g, 0.24, 0.24, 0.24, 0xffb030, ...put(i, -0.32, 0.16));
+    }
+    // solar panels off the left corner, a rocket waiting off the right one
+    for (let i = 0; i < 3; i++) { const z = n - 0.9 - i * 1.25; cyl(g, 0.07, 0.07, 0.7, 0x8a90a8, -1.25, 0.1, z); const s = box(g, 0.9, 0.07, 1.05, 0x2a5ad8, -1.25, 0.5, z); s.rotation.z = -0.45; box(g, 0.92, 0.09, 0.05, 0xe8ecf8, -1.25, 0.5, z).rotation.z = -0.45; }
+    const r = group(g, n - 0.9, 0, -1.35);
+    cyl(r, 0.85, 0.95, 0.2, 0x5a5a78, 0, -0.02, 0);
+    cyl(r, 0.34, 0.4, 1.5, 0xf4f6ff, 0, 1.0, 0); cone(r, 0.36, 0.7, 0xe8503a, 0, 2.1, 0);
+    ball(r, 0.15, 0x3ac8ff, 0.24, 1.3, 0.24);
+    for (let i = 0; i < 3; i++) { const a = i * TAU / 3 + 0.6; box(r, 0.34, 0.55, 0.1, 0xe8503a, Math.cos(a) * 0.45, 0.4, Math.sin(a) * 0.45).rotation.y = -a; }
+    // crystals growing out of the rock under the edge
+    for (let i = 0; i < 14; i++) { const side = i % 2, q = hash(i * 31 + 3) * n; const c = cone(g, 0.14, 0.6 + hash(i) * 0.5, [0x6ae8ff, 0xd88aff, 0x8affc0][i % 3], side ? n + 0.12 : q, -0.45 - hash(i + 2) * 0.5, side ? q : n + 0.12); c.rotation.set(side ? 0 : 0.7, 0, side ? -0.7 : 0); c.castShadow = false; }
   }
 
   /** Ground with rocky grain and bumps, one material per colour. */
