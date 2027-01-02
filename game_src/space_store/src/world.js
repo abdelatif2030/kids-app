@@ -53,7 +53,7 @@ function floorTexture(t, w, d) {
       if (t.floor === 'marble') { x.strokeStyle = 'rgba(190,140,60,.35)'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(px, py + ((i * 47) % s)); x.bezierCurveTo(px + 40, py + 20, px + 80, py + s - 20, px + s, py + ((i * 83) % s)); x.stroke(); if (odd) { x.fillStyle = line; x.save(); x.translate(px + s / 2, py + s / 2); x.rotate(0.785); x.fillRect(-9, -9, 18, 18); x.restore(); } }
       if (t.floor === 'tiles') { x.fillStyle = 'rgba(255,255,255,.14)'; for (let k = 0; k < 5; k++) { x.beginPath(); x.arc(px + ((k * 53 + i * 31) % (s - 20)) + 10, py + ((k * 71 + i * 17) % (s - 20)) + 10, 4, 0, 7); x.fill(); } }
     }
-  }, [w / 5.5, d / 5.5]);
+  }, [w / 9, d / 9]);
 }
 
 /** Deck slab(s) with a lit rail along the back and sides and a low lip at the front (nothing hides the child). */
@@ -73,6 +73,27 @@ function makeDeck(scene, t, level) {
     g.add(top);
     rbox(g, w + 0.3, 0.7, d + 0.3, edge, 0, -0.37, (z0 + z1) / 2, 0.4);
     rbox(g, w - 0.8, 0.5, d - 0.8, mat(t.edge, { rough: 0.6 }), 0, -0.9, (z0 + z1) / 2, 0.5);
+    // a shop floor, not bare plates: a wide walkway down the middle with lit edges, and a round emblem on it
+    const aisle = new THREE.Mesh(new THREE.PlaneGeometry(4.6, d - 0.6), new THREE.MeshStandardMaterial({ color: t.trim, roughness: 0.7, transparent: true, opacity: 0.28, depthWrite: false }));
+    aisle.rotation.x = -Math.PI / 2; aisle.position.set(0, 0.012, (z0 + z1) / 2); aisle.receiveShadow = true; aisle.userData.dynamic = true; g.add(aisle);
+    for (const x of [-2.45, 2.45]) box(g, 0.14, 0.04, d - 0.6, glow(t.rail, 0.7), x, 0.02, (z0 + z1) / 2);
+    for (const [r, c] of [[2.1, t.rail], [1.35, t.trim]]) torus(g, r, 0.06, glow(c, 0.55), 0, 0.03, (z0 + z1) / 2).rotation.x = Math.PI / 2;
+    // little pods outside the rails: a glass planter, stacked crates and a lamp, turn about
+    for (let i = 0, z = z0 + 1.4; z < z1 - 0.6; i++, z += 3.4) for (const side of [-1, 1]) {
+      const x = side * (w / 2 + 1.05), kind = (i + (side > 0 ? 1 : 0)) % 3;
+      cyl(g, 0.85, 0.6, 0.5, edge, x, -0.35, z, 14);
+      torus(g, 0.85, 0.05, glow(t.rail, 1.2), x, -0.1, z).rotation.x = Math.PI / 2;
+      if (kind === 0) {
+        for (const [dx, dy, dz, r, c] of [[0, 0.35, 0, 0.42, 0x46c86a], [0.28, 0.62, 0.1, 0.28, 0x7ae08a], [-0.24, 0.7, -0.12, 0.24, 0x2aa86a]]) ball(g, r, mat(c), x + dx, dy, z + dz, 1, 1, 1, 10);
+        for (const [dx, dy, dz] of [[0.3, 0.9, 0.1], [-0.25, 0.94, 0], [0.05, 0.7, 0.42]]) ball(g, 0.11, glow(0xff8ac8, 1), x + dx, dy, z + dz, 1, 1, 1, 8);
+      } else if (kind === 1) {
+        rbox(g, 0.75, 0.6, 0.75, mat(0xffb03a), x - 0.1, 0.2, z, 0.1); rbox(g, 0.5, 0.42, 0.5, mat(0x3ac8e8), x + 0.05, 0.72, z + 0.05, 0.08); rbox(g, 0.42, 0.34, 0.42, mat(0xff5a8a), x + 0.45, 0.07, z + 0.45, 0.07);
+      } else {
+        cyl(g, 0.07, 0.1, 1.5, mat(0xe8ecf8, { metal: 0.5, rough: 0.25 }), x, 0.6, z, 8);
+        ball(g, 0.3, glow(0xffe08a, 1.5), x, 1.5, z, 1, 1, 1, 12);
+        torus(g, 0.46, 0.04, mat(t.trim, { metal: 0.3 }), x, 1.5, z).rotation.x = Math.PI / 2.4;
+      }
+    }
     for (let i = 0; i <= 12; i++) box(g, 0.5, 0.1, 0.05, glow(t.rail, 1.3), -w / 2 + 0.6 + (i * (w - 1.2)) / 12, -0.4, z1 + 0.17);
     const post = mat(0xe8ecf8, { metal: 0.5, rough: 0.25 });
     for (const x of [-w / 2, w / 2]) {
