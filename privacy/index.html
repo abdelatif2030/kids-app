@@ -16,7 +16,7 @@
 </head>
 <body><main>
 <h1>سياسة الخصوصية — رحلتي</h1>
-<small>آخر تحديث: 18 نوفمبر 2026 · النسخة الأولى (تعمل بدون إنترنت)</small>
+<small>آخر تحديث: 2 يناير 2027 · النسخة الأولى</small>
 
 <div class="box draft"><b>مسودة:</b> اسم الجهة المسؤولة وبريد التواصل يُضافان هنا قبل الرفع على المتجر: <b>[الجهة] · [البريد الإلكتروني]</b></div>
 
@@ -32,10 +32,21 @@
 <p>الاسم المستعار والعمر اللذان يختارهما وليّ الأمر، والأنشطة المنتهية والإجابات، والرسومات، والملاحظات، ووقت الاستخدام، والإعدادات، والرمز السري لوليّ الأمر (في التخزين الآمن للجهاز). صورة الطفل اختيارية ولا تُحفظ إلا بموافقة وليّ الأمر وعلى الجهاز نفسه. يستطيع وليّ الأمر تصدير بيانات طفل أو حذفها أو حذف كل البيانات من إعدادات الأهل، ويكفي أيضاً حذف التطبيق.</p>
 
 <h2>الأصوات والفيديو</h2>
-<p>أصوات الأسئلة والقصص تسجيلات أو صوت الجهاز نفسه، ولا يُرسل أي صوت إلى خارج الجهاز. أصوات العربية داخل التطبيق، أما مقاطع الإنجليزية والألمانية والفرنسية والإيطالية فتُحمَّل من مساحة التخزين الخاصة بنا على Cloudflare R2 عند لعب الطفل بتلك اللغة (يُطلب اسم ملف المقطع فقط، بدون حساب أو اسم أو عمر)، ويرى المستضيف عنوان IP الجهاز كأي طلب ويب. بدون إنترنت يستخدم التطبيق صوت الجهاز. لا يوجد محتوى من يوتيوب أو أي موقع آخر. الفيديوهات (إن وُجدت) دروس خاصة بالتطبيق تُعرض من خادمنا فقط.</p>
+<p>أصوات الأسئلة والقصص تسجيلات، ولا يُرسل أي صوت إلى خارج الجهاز. جزء من التسجيلات داخل التطبيق ويعمل بدون إنترنت، والباقي (بالعربية وبقية اللغات) يُحمَّل عند الحاجة من مساحة التخزين الخاصة بنا على <b>Cloudflare R2</b> (على عنوان r2.dev). لا يوجد محتوى من يوتيوب أو أي موقع آخر.</p>
+
+<h2>ما الذي يُحمَّل من الإنترنت</h2>
+<p>كله من مساحة التخزين الخاصة بنا على Cloudflare R2:</p>
+<ul>
+<li>مقاطع الصوت: يُطلب اسم ملف المقطع.</li>
+<li>صور الحكايات المصوّرة وتسجيلاتها.</li>
+<li>ملفات القاموس والجمل: يُطلب ملف بحسب أول حروف الكلمة أو رقم الملف الذي قد تكون فيه الجملة. النص المكتوب نفسه لا يُرسل.</li>
+<li>ملفات الترجمة على الجهاز (مرة واحدة، بعد سؤال للكبار).</li>
+<li>دروس الفيديو الخاصة بالتطبيق (إن وُجدت)، والتأكد من تاريخ اليوم.</li>
+</ul>
+<p>لا يُرسل مع هذه الطلبات حساب ولا اسم ولا عمر. لكن Cloudflare، كأي مستضيف، يرى عنوان IP للجهاز واسم الملف المطلوب ووقت الطلب. وقد تكون خوادمه خارج بلدك. بدون إنترنت يستخدم التطبيق ما بداخله.</p>
 
 <h2>القاموس والترجمة</h2>
-<p>ترجمة جملة كاملة في «القاموس» تحتاج تحميل ملفات الترجمة مرة واحدة من مساحة التخزين الخاصة بنا، بعد سؤال للكبار. الترجمة نفسها تتم على الجهاز: <b>ما يُكتب لا يغادر الجهاز</b>. الترجمة آلية وقد تخطئ.</p>
+<p>ترجمة جملة كاملة في «القاموس» تحتاج تحميل ملفات الترجمة مرة واحدة من مساحة التخزين الخاصة بنا على Cloudflare R2، بعد سؤال للكبار. الترجمة نفسها تتم على الجهاز: <b>ما يُكتب لا يُرسل</b>. الترجمة آلية وقد تخطئ.</p>
 
 <h2>الطباعة والمشاركة</h2>
 <p>أوراق العمل تُنشأ على الجهاز وتُطبع أو تُشارك عبر نوافذ النظام التي يختارها وليّ الأمر.</p>
@@ -51,14 +62,15 @@
 
 <div class="en">
 <h1>Privacy Policy — Rehlaty</h1>
-<small>Last updated: 18 Nov 2026 · Release 1 (works offline)</small>
+<small>Last updated: 2 Jan 2027 · Release 1</small>
 <div class="box draft"><b>Draft:</b> the publisher name and contact e-mail are added here before store submission: <b>[publisher] · [e-mail]</b></div>
 <ul>
 <li>No ads, no analytics, no tracking, no external links for the child.</li>
 <li>What a parent enters (child's nickname, age, progress, drawings, settings) stays <b>on your device</b>. The one exception: when a parent signs in to an account, a copy of the nickname, age, progress and game saves is kept in that account (Google Firebase) so it can be found on another device. Photos, drawings, notes and the PIN are never uploaded. A parent can stop this and erase the copy in Parent settings; deleting the account erases it too.</li>
-<li>The app does not ask for a child's real name, location or contacts, and <b>does not use the camera</b> in this version. The microphone is not used on Android; on iPhone and iPad only while a parent presses the dictation button (recognised on the device, nothing stored or sent). There are no accounts and no chat in this version.</li>
-<li>Translating a whole sentence in the dictionary downloads the translation files once from our storage, after a question for grown-ups. The translation runs on the device: <b>what is typed never leaves it</b>. Machine translation can be wrong.</li>
-<li>Spoken questions are recordings or the device's own voice; no audio leaves the device. Arabic voices are inside the app; English, German, French and Italian clips are downloaded from our Cloudflare R2 storage when a child plays in that language (only the clip file name is requested, no account, name or age), and the host sees the device's IP address like any web request. Without internet the app uses the device's own voice. No YouTube or third-party video is used.</li>
+<li>The app does not ask for a child's real name, location or contacts, and <b>does not use the camera</b> in this version. The microphone is not used on Android; on iPhone and iPad only while a parent presses the dictation button (recognised on the device, nothing stored or sent). An account is optional and for grown-ups only; there is no chat in this version.</li>
+<li>Translating a whole sentence in the dictionary downloads the translation files once from our Cloudflare R2 storage, after a question for grown-ups. The translation runs on the device: <b>what is typed is not sent</b>. Machine translation can be wrong.</li>
+<li>Spoken questions are recordings; no audio leaves the device. Some recordings are inside the app and work offline; the others (Arabic and the other languages) are downloaded when needed from our <b>Cloudflare R2</b> storage (an r2.dev address). No YouTube or third-party content is used.</li>
+<li>Downloaded from that storage: voice clips (the clip file name is requested), picture-story pictures and narration, dictionary and sentence files (a file chosen by the first letters of the word, or by a file number for a sentence; the typed text itself is not sent), translation files, the app's own lesson videos if any, and a check of today's date. No account, name or age is sent with these requests, but Cloudflare, like any host, sees the device's IP address, the file requested and the time, and its servers may be outside your country. Without internet the app uses what is inside it.</li>
 <li>A parent can export or delete one child's data, or all data, in Parent settings; uninstalling the app also removes it.</li>
 <li>Family chat, calls and the teacher service are prepared but switched off; this policy will be updated before they are enabled.</li>
 <li>Designed for ages 1–8 with a parent present. Settings are behind a parent PIN and sessions end with a timer.</li>
