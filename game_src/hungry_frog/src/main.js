@@ -268,7 +268,7 @@ class Game {
     if (this.pondIndex === index && this.pond) return;
     if (this.pond) { this.scene.remove(this.pond); this.pond.traverse((o) => { if (o.geometry) o.geometry.dispose(); }); }
     this.pondIndex = index;
-    const L = LOOKS[index];
+    const L = LOOKS[index] || LOOKS[index - 3]; // ponds 10-12 are harder copies of 7-9 and share their look
     this.look = L;
     const g = (this.pond = new THREE.Group());
     this.scene.add(g);
