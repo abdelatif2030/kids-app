@@ -1,8 +1,9 @@
 // Level cards with a picture of the level itself (photographed inside the game, assets/games/<game>/levels/<n>.webp).
 // The card becomes the picture: the number in a medal, a lock or the stars, and the name in both languages on it.
-// A game's index.html sets window.LEVEL_ART = { cards: '<level buttons, in level order>', name: '<the name inside one>' }.
+// A game's index.html adds: <script src="../levelart.js" data-cards="<level buttons, in level order>" data-name="<the name inside one>">.
 (function () {
-  var cfg = window.LEVEL_ART;
+  // settings sit on the tag itself: the site's security policy blocks inline scripts
+  var tag = document.currentScript, cfg = tag && tag.dataset.cards ? Object.assign({}, tag.dataset) : null;
   if (!cfg) return;
   var css = document.createElement('style');
   css.textContent = [
