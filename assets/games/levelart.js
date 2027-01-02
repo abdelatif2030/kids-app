@@ -5,6 +5,8 @@
 (function () {
   // one table for both ways a game runs: its own page on phones, and inside the app's page on the web
   var GAMES = {
+    sunset_highway: {cards: '.sh-lv', name: '.sh-nm', panel: '.sh-card'},
+    nutmeg_rush: {cards: '.nm-lvl', name: 'span:nth-child(2)', panel: '.nm-card'},
     pin_puzzle: {cards: '.pp-lv', title: '1', stars: 'b:first-child', panel: '.pp-card'},
     tomb_puzzle: {cards: '.tp-lvb', panel: '.tp-card'},
     hungry_frog: {cards: '.hf-node', name: '.nm', panel: '.hf-card'},

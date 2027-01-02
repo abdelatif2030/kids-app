@@ -759,6 +759,7 @@ flutter:
     - assets/games/rhino_summit/skin/
     - assets/games/rhino_summit/art/
     - assets/games/sunset_highway/
+    - assets/games/sunset_highway/levels/
     - assets/games/nile_roll/
     - assets/games/nile_roll/levels/
     - assets/games/snow_train/
@@ -863,6 +864,7 @@ flutter:
     - assets/games/trick_or_treat/voice/en/
     - assets/games/trick_or_treat/art/
     - assets/games/nutmeg_rush/
+    - assets/games/nutmeg_rush/levels/
     - assets/games/nutmeg_rush/voice/en/
     - assets/games/nutmeg_rush/voice/ar/
     - assets/games/sky_ace/

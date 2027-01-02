@@ -946,12 +946,12 @@ class Game {
     const stageBtn = (s, i) => {
       const lock = i + 1 > this.save.unlocked;
       const st = this.save.stars[i + 1] || 0;
-      return h('button', { class: `sh-btn${lock ? ' dark' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, `${lock ? '🔒' : '🏎️'} ${I.t('stage')} ${I.num(i + 1)} · ${ar ? s.ar : s.en} ${'⭐'.repeat(st)}`, h('small', { dir: 'ltr', style: 'display:block;font-size:94%;line-height:1.25;font-weight:900;letter-spacing:.01em;text-transform:none;font-style:normal;font-family:Tajawal,sans-serif' }, ar ? s.en : s.ar));
+      return h('button', { class: `sh-btn sh-lv${lock ? ' dark lock' : ''}`, onclick: () => { if (lock) { this.hint(I.t('locked')); return; } this.sound.play('tap'); this.start(i); } }, h('span', { class: 'sh-nm' }, `${lock ? '🔒' : '🏎️'} ${ar ? s.ar : s.en} ${'⭐'.repeat(st)}`, h('small', { dir: 'ltr', style: 'display:block;font-size:94%;line-height:1.25;font-weight:900;letter-spacing:.01em;text-transform:none;font-style:normal;font-family:Tajawal,sans-serif' }, ar ? s.en : s.ar)));
     };
     const seasonHead = (key) => h('div', { class: 'sh-small', style: 'font-weight:900;margin-top:calc(var(--u)*1.2)' }, I.t(key));
     const cards = h('div', { style: 'display:flex;flex-direction:column;gap:calc(var(--u)*1.6);width:100%' },
-      seasonHead('season1'), ...STAGES.slice(0, 6).map((s, i) => stageBtn(s, i)),
-      seasonHead('season2'), ...STAGES.slice(6).map((s, j) => stageBtn(s, j + 6)));
+      seasonHead('season1'), h('div', { class: 'sh-grid' }, STAGES.slice(0, 6).map((s, i) => stageBtn(s, i))),
+      seasonHead('season2'), h('div', { class: 'sh-grid' }, STAGES.slice(6).map((s, j) => stageBtn(s, j + 6))));
     const stickers = h('div', { style: 'display:flex;flex-wrap:wrap;gap:calc(var(--u)*1.2);justify-content:center' }, STAGES.map((s, i) => h('span', { style: `font-size:calc(var(--u)*5.4);opacity:${this.save.stars[i + 1] ? 1 : 0.3}` }, STAGE_EMOJI[i])));
     const colorRow = h('div', { style: 'display:flex;gap:calc(var(--u)*1.6);justify-content:center' }, HERO_COLORS.map((c, i) => {
       const unlocked = i === 0 || !!this.save.stars[[0, 2, 4, 6][i]];
