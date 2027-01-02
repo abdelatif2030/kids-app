@@ -38,3 +38,4 @@ Applied: nile_roll (cloud sky with a low sun, shadows and glow, textured land), 
 Order: moto_race, dune_titans, rain_circuit, highway_race, happy_farm, sky_capy, ice_rink, viking_sling, rug_cleaning, pearl_divers, nutmeg_rush, ball_scoop, barrel_knights, dino_grow, girls games (7). Tick here when done.
 Done 2027-01-02: rain_circuit, moto_race, dune_titans, happy_farm, nutmeg_rush, ball_scoop, barrel_knights, dino_grow. highway_race already had the layers.
 Not done: sky_capy, ice_rink, viking_sling, rug_cleaning, pearl_divers (2D games: they need a move to 3D to use the ladder; only the pearl hint fix), girls games (7).
+Girls games (2027-01-02): picture-based, the 3D ladder does not apply; cupcake shop sideways layout fixed (baker over the back button, last step cut off).

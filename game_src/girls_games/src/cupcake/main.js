@@ -83,6 +83,7 @@ const CSS = `
 .cu-wish .cu-dot{width:calc(var(--u)*4);height:calc(var(--u)*4)}
 .cu-opt.bat{padding:calc(var(--u)*.4)}
 @media (min-aspect-ratio:1/1){.cu-step .tx{display:none}.cu-step{height:calc(var(--u)*10);min-width:max(50px,calc(var(--u)*9.6));padding:0 calc(var(--u)*1.4)}.cu-baker{height:calc(var(--u)*40);bottom:calc(var(--u)*32)}.cu-table{bottom:calc(var(--u)*28);left:38%;width:calc(var(--u)*24);height:calc(var(--u)*22)}.cu-guests{top:calc(var(--u)*14)}.cu-opts{bottom:calc(var(--u)*16.5);left:auto;right:calc(var(--u)*2);max-width:calc(var(--u)*66);gap:calc(var(--u)*1.2);padding:calc(var(--u)*1)}.cu-opt{width:calc(var(--u)*9.2);height:calc(var(--u)*9.2);min-width:54px;min-height:54px}.cu-ribbon{left:auto;right:calc(var(--u)*2);width:calc(var(--u)*66);gap:calc(var(--u)*1.2);padding:calc(var(--u)*1)}}
+@media (max-height:500px) and (min-aspect-ratio:1/1){.cu-baker{bottom:calc(var(--u)*2);height:calc(var(--u)*42);width:calc(var(--u)*42*var(--ar,.6))}.cu-ribbon{gap:calc(var(--u)*.8)}.cu-step{min-width:50px;padding:0 2px}.cu-step i{font-size:calc(var(--u)*5)}}
 `;
 
 class Game {
