@@ -71,7 +71,7 @@
     + '[data-sk]:active{transform:scale(.92)}[data-sk]>*{display:none !important}'
     + '[data-sk="back"]{background-image:url(' + kit + 'back.webp) !important}[data-sk="on"]{background-image:url(' + kit + 'sound_on.webp) !important}'
     + '[data-sk="off"]{background-image:url(' + kit + 'sound_off.webp) !important}[data-sk="pause"]{background-image:url(' + kit + 'pause.webp) !important}';
-  st.textContent += '.rk-menu [data-sk="on"]:not([data-rk-own]),.rk-menu [data-sk="off"]:not([data-rk-own]){position:fixed !important;top:10px !important;left:10px !important;bottom:auto !important;right:auto !important;transform:none !important;z-index:50}';
+  st.textContent += '.rk-menu [data-sk="on"]:not([data-rk-own]),.rk-menu [data-sk="off"]:not([data-rk-own]){position:fixed !important;top:10px !important;right:10px !important;bottom:auto !important;left:auto !important;transform:none !important;z-index:50}';
   // long menu lists scroll with a slim see-through bar, never the wide white one
   st.textContent += '#game *,[class$="-panel"],[class*="-panel "]{scrollbar-width:thin;scrollbar-color:rgba(150,110,70,.55) transparent}';
   document.head.appendChild(st);
@@ -103,8 +103,42 @@
     }
     var menu = document.querySelector('[class*="-panel"],[class*="-tracks"]'); document.documentElement.classList.toggle('rk-menu', !!(menu && menu.offsetParent));
     exitCorner();
+    backLeft();
     uncover();
     busy = false;
+  }
+  // The way back is always at the top LEFT, in every game and both ways of holding the phone (owner, 2027-01-02). A game
+  // button already standing there takes the corner the back button came from.
+  function backLeft() {
+    var bs = document.querySelectorAll('button[data-sk="back"]');
+    for (var i = 0; i < bs.length; i++) {
+      var b = bs[i], hub = !!b.closest('.gw-hub');
+      var r = b.getBoundingClientRect();
+      if (!r.width || r.top > window.innerHeight * 0.3) continue; // a «رجوع» low on the screen belongs to its card
+      var s = b.style;
+      // one already on the left stays in its own row (pinning it would pull the title under it)
+      if (r.left + r.width / 2 > window.innerWidth / 2) {
+        s.setProperty('position', hub ? 'absolute' : 'fixed', 'important');
+        s.setProperty('left', 'max(10px, env(safe-area-inset-left))', 'important');
+        s.setProperty('top', 'max(10px, env(safe-area-inset-top))', 'important');
+        s.setProperty('right', 'auto', 'important'); s.setProperty('bottom', 'auto', 'important');
+        s.setProperty('margin', '0', 'important'); s.setProperty('transform', 'none', 'important');
+        if (!hub) s.setProperty('z-index', '60', 'important'); // the girls' hub lies under the open game on purpose
+      }
+      else continue;
+      var a = b.getBoundingClientRect(), others = document.querySelectorAll('button');
+      for (var j = 0; j < others.length; j++) {
+        var o = others[j];
+        if (o === b || o.getAttribute('data-sk') === 'back' || !!o.closest('.gw-hub') !== hub) continue;
+        var q = o.getBoundingClientRect();
+        if (!q.width || q.width > 220 || q.height > 110) continue;
+        if (!(a.left < q.right - 2 && q.left < a.right - 2 && a.top < q.bottom - 2 && q.top < a.bottom - 2)) continue;
+        o.style.setProperty('position', 'fixed', 'important');
+        o.style.setProperty('left', 'auto', 'important'); o.style.setProperty('right', 'max(10px, env(safe-area-inset-right))', 'important');
+        o.style.setProperty('top', Math.round(q.top) + 'px', 'important'); o.style.setProperty('bottom', 'auto', 'important');
+        o.style.setProperty('margin', '0', 'important');
+      }
+    }
   }
   // A menu's dim layer or card is often drawn after the corner buttons and then swallows their taps (the child cannot leave):
   // lift a back / sound button that such a layer covers.
@@ -127,11 +161,14 @@
     var own = document.getElementById('rk-exit'), bs = document.querySelectorAll('button'), exit = null, top = false, busyPlaying = false;
     for (var i = 0; i < bs.length; i++) {
       var b = bs[i];
-      if (b === own || !b.getClientRects().length) continue;
+      if (b === own) continue;
+      // the way out that the level cards folded away on a sideways phone: the corner button presses it
+      if (b.classList.contains('rk-hide') && !b.getClientRects().length && b.closest('.rk-panel').getClientRects().length) { exit = b; continue; }
+      if (!b.getClientRects().length) continue;
       var said = ((b.getAttribute('aria-label') || '') + ' ' + (b.textContent || '')).trim();
       if (b.getAttribute('data-sk') === 'back' || /(^|\s)(رجوع|back)(\s|$)/i.test(said)) top = true;
       else if (b.getAttribute('data-sk') === 'pause') busyPlaying = true;
-      else if (/^(خروج|exit)$/i.test((b.textContent || '').trim())) exit = b;
+      else if (/^(خروج|exit)$/i.test((b.textContent || '').replace(/[^A-Za-z\u0621-\u064A]/g, ''))) exit = b;
     }
     // a screen with no way out at all (owner, 2027-01-02: the snow train's level page): give it the back button that leaves
     // the game. A screen that is being played has its pause button and keeps it that way.
@@ -142,13 +179,13 @@
       own.id = 'rk-exit'; own.type = 'button';
       own.setAttribute('data-sk', 'back'); own.setAttribute('data-sk-k', 'back');
       own.setAttribute('aria-label', exit ? (exit.textContent || '').trim() : 'رجوع');
-      own.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));z-index:60;cursor:pointer';
+      own.style.cssText = 'position:fixed;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));z-index:60;cursor:pointer';
       own.onclick = function () { if (own.rkExit) { if (own.rkExit.isConnected) own.rkExit.click(); } else if (own.rkLeave) own.rkLeave(); };
       document.body.appendChild(own);
     }
     own.rkExit = exit; own.rkLeave = leave;
     // the top right corner, unless a button of the game already sits there: then the first free one of the others
-    var spots = [['right', 'top'], ['left', 'top'], ['right', 'bottom'], ['left', 'bottom']];
+    var spots = [['left', 'top'], ['right', 'top'], ['right', 'bottom'], ['left', 'bottom']];
     for (var k = 0; k < spots.length; k++) {
       var s = own.style; s.left = s.right = s.top = s.bottom = 'auto';
       s[spots[k][0]] = 'max(10px,env(safe-area-inset-' + spots[k][0] + '))'; s[spots[k][1]] = 'max(10px,env(safe-area-inset-' + spots[k][1] + '))';
