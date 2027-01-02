@@ -1,6 +1,8 @@
 // «كورة على النيل» in 3D: a high stone road with kerbs, copper rails, ramps over gaps, palms, temples, pyramids and the river below.
 // Drawing only; the rules live in sim.js. The road spine is built from the level: heading follows each piece's curve, height its slope.
 import { disposeScene } from '../../cozy_kit/dispose.js';
+import { polish } from '../../cozy_kit/polish.js';
+import { makeSkyDome } from '../../cozy_kit/cine.js';
 import * as THREE from 'three';
 import { R } from './sim.js';
 
@@ -57,6 +59,27 @@ function tex(w, h, draw) {
 }
 
 /** Stone paving in rows, offset like bricks. */
+/** The land below seen from the high road: a patchwork of fields with furrows and speckles, drawn once per place. */
+function fields(color) {
+  const c0 = new THREE.Color(color);
+  const t = tex(512, 512, (g) => {
+    let n = 7;
+    const rnd = () => ((n = (n * 16807) % 2147483647) / 2147483647);
+    const shade = (d, h = 0) => `#${c0.clone().offsetHSL(h, 0, d).getHexString()}`;
+    g.fillStyle = shade(0); g.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 40; i++) {
+      const x = Math.floor(rnd() * 8) * 64, y = Math.floor(rnd() * 8) * 64, w = 64 * (1 + Math.floor(rnd() * 2)), h = 64 * (1 + Math.floor(rnd() * 2));
+      g.fillStyle = shade((rnd() - 0.5) * 0.13, (rnd() - 0.5) * 0.04); g.fillRect(x + 2, y + 2, w - 4, h - 4);
+      g.fillStyle = shade(-0.07); for (let k = 10; k < h - 6; k += 12) g.fillRect(x + 6, y + k, w - 12, 2);
+    }
+    for (let i = 0; i < 2600; i++) { g.fillStyle = shade((rnd() - 0.5) * 0.2); g.fillRect(rnd() * 510, rnd() * 510, 3, 3); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(16, 16);
+  t.anisotropy = 4;
+  return t;
+}
+
 function paving(base) {
   return tex(256, 256, (g, w, h) => {
     g.fillStyle = base; g.fillRect(0, 0, w, h);
@@ -128,6 +151,7 @@ export class View {
     this.r = new THREE.WebGLRenderer({ canvas, antialias: true });
     this.cam = new THREE.PerspectiveCamera(60, 1, 0.5, 900);
     this.scene = new THREE.Scene();
+    polish(this.r, { exposure: 0.9, saturation: 1.18, glow: 0.4, span: 20 });
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x8a6a50, 1.7));
     const sun = new THREE.DirectionalLight(0xfff0d0, 1.6);
     sun.position.set(-30, 60, 20);
@@ -212,6 +236,11 @@ export class View {
     const sky = new THREE.Color(P.sky);
     this.scene.background = sky;
     this.scene.fog = new THREE.Fog(sky, 70, 260);
+    // a real sky with clouds and a low sun (owner's «six prompts apart» films); the horizon melts into the fog colour
+    if (this.dome) { this.scene.remove(this.dome); this.dome.geometry.dispose(); this.dome.material.dispose(); }
+    this.dome = makeSkyDome({ top: sky.clone().multiply(new THREE.Color(0x6890e0)).getHex(), mid: P.sky, horizon: sky.clone().lerp(new THREE.Color(P.night ? 0x4a4a8a : 0xfff0d8), 0.55).getHex(), sun: P.night ? 0xbfd0ff : 0xffdca0, sunDir: [-0.35, 0.22, -1], clouds: P.night ? 0.25 : 0.6, cloudColor: P.night ? 0x5a6090 : 0xffffff, stars: P.night ? 1 : 0 });
+    this.dome.scale.setScalar(0.5); // the camera sees 900 units
+    this.scene.add(this.dome);
     const both = { side: THREE.DoubleSide };
     this.pave?.dispose();
     this.pave = paving(P.road);
@@ -351,7 +380,7 @@ export class View {
   _ground(level, P, gy) {
     const w = this.world;
     const mid = this.place(level.length / 2, 0, 0);
-    const g = mesh(new THREE.PlaneGeometry(1400, 1400), mat(P.ground, 4), mid.x, gy, mid.z, w);
+    const g = mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshPhongMaterial({ map: fields(P.ground), shininess: 4 }), mid.x, gy, mid.z, w);
     g.rotation.x = -Math.PI / 2;
     if (P.river) {
       const water = mat(0x2a9ad8, 100);
@@ -477,6 +506,7 @@ export class View {
       if (p.k >= 1) p.m.visible = false;
     }
     if (this.water) this.water.offset.y = (time * 1.6) % 1;
+    this.dome?.follow(this.cam);
     this.r.render(this.scene, this.cam);
   }
 
