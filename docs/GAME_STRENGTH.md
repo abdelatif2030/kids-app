@@ -27,3 +27,4 @@ learn_* (ten learning games), girls games (baby_and_pet, butterfly_garden, cupca
 - 2027-01-02, pearl_divers (idle diving tycoon): ySANK6xUj9I, --TshC43q7I, bdXsvBgGLHU, 4pPlM_mNA2w, 5MylZd6AerQ, ptpDP0FeysU
 - 2027-01-02, chomp_maze (maze chase): DBqRywMM_S4, iMpg1wQ460Y, 0SOENRGh8JU, JyTHq7-mkNY, yK26TRaLR_8, 5fPmIA6OZqk, QaZ34S4tun8, 0GT4H0Up1BU, 6Qk-MBDUzKY, bWGOjqXk5JE
 - 2027-01-02, hop_world (platformer): 1xeSHiUYnkM, gcoofAxOJlg, wmoSGBOaPvw, EzfSnvFdX6M, Uht622kbJtE, QYzNQxVJfJ8, A5lxgIKlmjQ, NOq_cYSmjVE, Nywcvv3auME
+- 2027-01-02, hop_world backgrounds: sixteen Egyptian places in real 3D (pyramids and Sphinx, Tutankhamun tomb, Saqqara, St Catherine, High Dam, Abu Simbel, Qaitbay, Siwa, Memnon, golden treasure, White Desert, Saladin Citadel, Philae, Karnak, Suez Canal, Edfu); level names match.

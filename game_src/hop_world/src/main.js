@@ -3,6 +3,7 @@
 // A classic side-scrolling platformer with an original hero: run, jump over pits and palm trunks, bump star chests, grab the
 // power-up, stomp bugs, reach the flag. 16 levels in 8 worlds. Canvas 2D, all art and sound made in code.
 import { makeHopView } from './view3d.js';
+import { PLACES, placeName } from './places.js';
 import { World, LEVELS, WORLDS, worldName, normalizeSave } from './sim.js';
 import { Sound } from './audio.js';
 import { h, css, makeI18n, clamp } from '../../cozy_kit/ui.js';
@@ -49,6 +50,9 @@ class Game {
 .hw-top{gap:calc(var(--u)*1)}
 .hw-top .hw-pill{font-size:calc(var(--u)*3.6);padding:calc(var(--u)*.8) calc(var(--u)*2.2)}
 .hw-lv.lock{opacity:.7}
+.hw-lv small{display:block;font:800 13px/1.25 inherit;font-family:inherit;padding:0 2px}
+.hw-place{font-size:15px;max-width:46vw;line-height:1.2;text-align:center;white-space:normal;min-width:0;flex:0 1 auto}
+@media (orientation:portrait){.hw-place{font-size:12px;max-width:34vw}}
 .hw-flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
 `));
     this.root = h('div', { class: 'hw-root', dir: I.getLang() === 'en' ? 'ltr' : 'rtl' });
@@ -130,7 +134,7 @@ class Game {
       const open = i + 1 <= this.save.unlocked;
       const st = this.save.stars[i + 1] || 0;
       const b = h('button', { class: `hw-lv${open ? '' : ' lock'}`, 'aria-label': `${I.t('title')} ${i + 1}`, onclick: () => { if (!open) return; this.sound.play('tap'); this.startLevel(i); } },
-        h('i', {}, open ? WORLD_ICON[Math.floor(i / 2) % WORLD_ICON.length] : '🔒'), h('span', {}, I.num(i + 1)), h('span', {}, st ? '⭐'.repeat(st) : '·'));
+        h('i', {}, open ? PLACES[i].ico : '🔒'), h('span', {}, I.num(i + 1)), h('small', {}, placeName(i, I.getLang())), h('span', {}, st ? '⭐'.repeat(st) : '·'));
       lvs.append(b);
     }
     this.layer.append(h('div', { class: 'hw-dim' }, h('div', { class: 'hw-card' },
@@ -144,7 +148,6 @@ class Game {
     this.level = i;
     this.w = new World({ level: i, seed: 5, easy: this.easy });
     this.mode = 'play'; this.fx = []; this.bumps.clear(); this.timers = []; this.acc = 0; this.padDir = 0; this.jumpBtn = false; this.landT = -9; this.runDustT = 0;
-    this._sprites(this.w.world);
     this.cam.x = 0; this.camSnap = true;
     this.layer.replaceChildren(); this.sound.setMode(this.w.world);
     this.coinEl = h('span', {}, ''); this.lifeEl = h('span', {}, '');
@@ -152,7 +155,7 @@ class Game {
     const pause = h('button', { class: 'hw-round', 'aria-label': I.t('pausedT'), onclick: () => this.pauseGame() }, '⏸');
     this.hint = h('div', { class: 'hw-hint' }, '');
     this.layer.append(this.flash,
-      h('div', { class: 'hw-top' }, pause, h('div', { class: 'hw-pill' }, '🪙 ', this.coinEl), h('div', { class: 'hw-pill' }, '❤️ ', this.lifeEl), h('div', { class: 'hw-pill' }, `${WORLD_ICON[Math.max(0, WORLDS.indexOf(this.w.world))]} ${worldName(this.w.world, I.getLang())} ${I.num(i + 1)}`), this._muteBtn()),
+      h('div', { class: 'hw-top' }, pause, h('div', { class: 'hw-pill' }, '🪙 ', this.coinEl), h('div', { class: 'hw-pill' }, '❤️ ', this.lifeEl), h('div', { class: 'hw-pill hw-place' }, placeName(this.level, I.getLang())), this._muteBtn()),
       this.hint, this._pad(), this._jump());
     this._soundPill();
     if (i === 0) this._say(I.t('hint1'), 4);
@@ -255,7 +258,7 @@ class Game {
       case 'coin': s.play('coin'); this.voice.say('pickup'); this._burst(p.x + 0.4, p.y + 0.4, 5, ['#ffe45a', '#fff'], 'spark', 3); break;
       case 'block': this.bumps.set(`${e.tx},${e.ty}`, this.clock); s.play('block'); this.fx.push({ kind: 'coin', x: e.tx + 0.5, y: e.ty - 0.2, t: 0, life: 0.6 }); if (e.mush) { s.play('appear'); this._say(I.t('hintMush'), 1.8); } break;
       case 'bump': this.bumps.set(`${e.tx},${e.ty}`, this.clock); s.play('bump'); break;
-      case 'brick': s.play('brick'); this._burst(e.tx + 0.5, e.ty + 0.5, 10, [P(this.w).brick, P(this.w).brickD], 'chunk', 5); break;
+      case 'brick': s.play('brick'); this._burst(e.tx + 0.5, e.ty + 0.5, 10, [P(this.level).brick, P(this.level).brickD], 'chunk', 5); break;
       case 'stomp': s.play('stomp'); this.voice.say('trick'); this._burst(e.x + 0.45, e.y + 0.6, 8, ['#ffe45a', '#fff', '#ff9ad8'], 'spark', 4); break;
       case 'power': s.play('power'); this.voice.say('charge'); this._say(I.t('hintBig'), 2); this._burst(p.x + 0.4, p.y + 0.8, 14, ['#ffe45a', '#a05ae8', '#fff'], 'spark', 5); break;
       case 'shrink': s.play('shrink'); this.voice.say('bump'); break;
@@ -299,14 +302,17 @@ class Game {
     const camX = inMenu ? (this.menuT * 1.6) % Math.max(1, w.len - vw - 2) : this.cam.x;
     const camY = w.H + (this.portrait ? 3.4 : 1.4) - vh; // the ground sits above the thumb buttons, so they never cover the hero
     const sx = (x) => Math.round((x - camX) * ts); const sy = (y) => Math.round((y - camY) * ts);
-    const world = w.world; const P = PAL[world];
-    if (inMenu) this._sprites(world);
+    // the colours and the view belong to the level's place
+    const place = PLACES[inMenu ? 0 : this.level];
+    const world = place.ground; const P = PAL[world];
+    this._sprites(world);
     const gy = sy(12);
-    drawBackground(g, world, W, H, camX, ts, gy, this.clock, inMenu ? 0 : bgVariant(this.level));
+    if (!this.view) drawBackground(g, world, W, H, camX, ts, gy, this.clock, inMenu ? 0 : bgVariant(this.level));
     const grid = w.grid; const sp = this.sprites; const T = Math.ceil(ts) + 1;
     const x0 = Math.max(0, Math.floor(camX) - 1); const x1 = Math.min(w.len - 1, Math.ceil(camX + vw) + 1);
     const y0 = Math.max(0, Math.floor(camY)); const y1 = Math.min(w.H - 1, Math.ceil(camY + vh));
     const solid = (c) => c === '#' || c === 'B' || c === '?' || c === 'U' || c === 'P';
+    if (!this.view) {
     drawMood(g, world, W, H, camX, gy, this.clock);
     drawWater(g, world, W, H, camX * ts, ts, gy + ts * 0.6, this.clock); // what a pit opens onto
     // end of the level: castle and flag
@@ -314,9 +320,14 @@ class Game {
     drawFlag(g, ts, sx(w.flagX + 0.5), sy(5), sy(12), this.clock, '#ff5a8a');
     // the world's signature set-piece landmark (decoration only)
     if (w.landmark && w.landmark.x > camX - 5 && w.landmark.x < camX + vw + 5) drawLandmark(g, w.landmark.kind, sx(w.landmark.x), sy(12), ts, this.clock);
+    }
     if (this.view) {
       const sq = this.landT !== undefined ? Math.max(0, 1 - (this.clock - this.landT) / 0.18) : 0;
-      this.view.draw({ w, ts, camX, camY, vw, x0, x1, y0, y1, clock: this.clock, sprites: sp, P, bumps: this.bumps, playing: !inMenu, girl: this.girl, squash: sq });
+      this.view.draw({ w, ts, camX, camY, vw, x0, x1, y0, y1, clock: this.clock, sprites: sp, P, bumps: this.bumps, playing: !inMenu, girl: this.girl, squash: sq, place: place.id, look: place.look, paint: {
+        castle: (c, x, ground) => drawCastle(c, P, ts, x, ground, this.clock),
+        flag: (c, x, top, ground) => drawFlag(c, ts, x, top, ground, this.clock, '#ff5a8a'),
+        landmark: (c, x, ground) => drawLandmark(c, w.landmark.kind, x, ground, ts, this.clock),
+      } });
       const o = this.fxg; o.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); o.clearRect(0, 0, W, H);
       if (!inMenu) this._sparks(o, sx, sy, ts);
       return;
@@ -372,7 +383,7 @@ class Game {
   }
 }
 
-function P(w) { return PAL[w.world]; }
+function P(level) { return PAL[PLACES[level].ground]; }
 void WORLDS;
 const api = { start(el, config, post) { const g = new Game(el, config || {}, post); api.last = g; return { dispose: () => g.dispose(), pause: () => g.pause() }; } };
 window.HopWorld = api;

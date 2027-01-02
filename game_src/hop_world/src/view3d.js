@@ -3,6 +3,7 @@
 // same screen pixels as the flat drawing; the painted sky, water, landmarks and effects stay on the flat canvases.
 import * as THREE from 'three';
 import { polish } from '../../cozy_kit/polish.js';
+import { makeScenery } from './scenery3d.js';
 
 const PITCH = 16 * Math.PI / 180;
 const COS = Math.cos(PITCH); const SIN = Math.sin(PITCH);
@@ -71,9 +72,10 @@ function date() {
 export function makeHopView(root, before) {
   const canvas = document.createElement('canvas');
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none';
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   polish(renderer, { exposure: 1.0, saturation: 1.12, glow: 0.08 });
-  renderer.setClearColor(0x000000, 0);
+  renderer.autoClear = false;
+  const scenery = makeScenery();
   root.insertBefore(canvas, before);
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 1, 20000);
@@ -116,6 +118,37 @@ export function makeHopView(root, before) {
     kit.bugs = []; kit.dates = [];
   }
 
+  // the temple gate, the flag and the world's landmark keep their painted art, stood up inside the level
+  const boards = [];
+  function board(i, ts, wTiles, hTiles) {
+    let b = boards[i]; const key = `${Math.round(ts)}|${wTiles}x${hTiles}`;
+    if (!b) { b = { canvas: document.createElement('canvas'), mesh: new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, alphaTest: 0.05, toneMapped: false })), key: '' }; boards[i] = b; scene.add(b.mesh); }
+    if (b.key !== key) {
+      b.key = key; b.canvas.width = Math.ceil(wTiles * ts); b.canvas.height = Math.ceil(hTiles * ts);
+      if (b.tex) b.tex.dispose();
+      b.tex = new THREE.CanvasTexture(b.canvas); b.tex.colorSpace = THREE.SRGBColorSpace; b.mesh.material.map = b.tex; b.mesh.material.needsUpdate = true;
+    }
+    return b;
+  }
+  function billboards(v, X, Yp, stand) {
+    const { w, ts, camX, vw } = v;
+    const z = -ts * (DEPTH * 0.86);
+    const show = (i, tx, wTiles, hTiles, paint) => {
+      const seen = tx + wTiles > camX - 1 && tx < camX + vw + 1;
+      if (boards[i]) boards[i].mesh.visible = seen;
+      if (!seen) return;
+      const b = board(i, ts, wTiles, hTiles); const g = b.canvas.getContext('2d');
+      g.clearRect(0, 0, b.canvas.width, b.canvas.height); paint(g, b.canvas.width, b.canvas.height);
+      b.tex.needsUpdate = true; b.mesh.visible = true;
+      b.mesh.scale.set(b.canvas.width, b.canvas.height / COS, 1);
+      b.mesh.position.set(X(tx) + b.canvas.width / 2, Yp(12) - stand(z) + b.canvas.height / COS / 2, z);
+    };
+    show(0, w.flagX + 0.6, 6, 6, (g, cw, ch) => v.paint.castle(g, ts * 1.1, ch));
+    show(1, w.flagX - 0.6, 3, 8, (g, cw, ch) => v.paint.flag(g, ts * 1.1, ch - ts * 7, ch));
+    if (w.landmark) show(2, w.landmark.x - 3, 6, 7, (g, cw, ch) => v.paint.landmark(g, ts * 3, ch));
+    else if (boards[2]) boards[2].mesh.visible = false;
+  }
+
   const add = (im, x, y, z, sx, sy, sz, angle = 0, axis = Z) => {
     if (im.count >= im.instanceMatrix.count) return;
     m4.compose(p3.set(x, y, z), q.setFromAxisAngle(axis, angle), s3.set(sx, sy, sz)); im.setMatrixAt(im.count++, m4);
@@ -130,7 +163,6 @@ export function makeHopView(root, before) {
       const target = new THREE.Vector3(w / 2, -(h / 2) / COS, 0);
       camera.position.set(target.x, target.y + SIN * 6000, target.z + COS * 6000); camera.lookAt(target);
     },
-    clear() { renderer.clear(); },
     draw(v) {
       const { w, ts, camX, camY, x0, x1, y0, y1, clock, sprites, P } = v;
       if (sprites !== kitKey) { kitKey = sprites; build(sprites, P); }
@@ -234,8 +266,11 @@ export function makeHopView(root, before) {
       }
       for (let i = used; i < kit.bugs.length; i++) kit.bugs[i].visible = false;
       for (let i = ate; i < kit.dates.length; i++) kit.dates[i].visible = false;
-      renderer.render(scene, camera);
+      billboards(v, X, Yp, stand);
+      // the land far behind, then the level over it
+      scenery.draw({ W, H, ts, camX, clock, name: v.look, place: v.place, horizon: Math.max(H * 0.2, (12 - camY) * ts - H * 0.27) });
+      renderer.clear(); renderer.render(scenery.scene, scenery.camera); renderer.clearDepth(); renderer.render(scene, camera);
     },
-    dispose() { renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
+    dispose() { scenery.dispose(); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
   };
 }
