@@ -426,7 +426,7 @@ class Game {
       // tap to dive hint
       if (a.hired === 0 && a.boost <= 0 && (!this.tappedOnce || this.idleT > 3) && i === l.openCount - 1 && this.mode === 'play') {
         const pulse = 1 + Math.sin(this.clock * 6) * 0.06;
-        g.save(); g.translate(x0 + Wc * 0.5, floor - rowH * 0.34); g.scale(pulse, pulse);
+        g.save(); g.translate(x0 + Wc * 0.5, floor - rowH * (this.cw > this.ch ? 0.86 : 0.34)); g.scale(pulse, pulse); // sideways the buttons take the lower half of the row
         g.textAlign = 'center'; g.font = `900 ${u * 4.6}px Tajawal, system-ui`; g.lineWidth = u * 1; g.strokeStyle = '#0a3a60'; g.fillStyle = '#fff';
         g.strokeText(I.t('tapDive'), 0, 0); g.fillText(I.t('tapDive'), 0, 0); g.font = `${u * 6}px system-ui`; g.fillText('👆', u * 9, u * 4); g.restore();
       }

@@ -273,3 +273,6 @@ the shape of Sweeps A/B/C (full record: docs/AI_WORK_LOG_CERT_D.md).
   floor under SwiftShader, not a device figure).
 
 Verdict: ✅ CERTIFIED.
+
+## 2027-01-02
+Sideways phone: the «tap to dive» hint was hidden behind the row buttons; moved above them. The 2D art was not changed in the third video round.
